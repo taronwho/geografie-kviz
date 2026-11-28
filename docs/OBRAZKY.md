@@ -5261,7 +5261,7 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 Kam: Hnízdo – předmět (zásoba, odměny, obchod). Přiložit: `branding/sova-original.jpg` (vzor stylu)
 
 ```text
-Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small clay dish with a few cute pink cartoon earthworms curled up on fresh dark soil, friendly and not disgusting. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small clay dish with a few pink cartoon earthworms curled up on fresh dark soil; the worms are simple smooth segmented tubes with no faces at all – no eyes, no mouths, no smiles, no cheeks – friendly and not disgusting. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
 ### 651. `predmet-mysi-susenka.png` – Myší sušenka (lepší krmení)
