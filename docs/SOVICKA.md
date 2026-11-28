@@ -186,3 +186,9 @@ Zbývá:
 - Jisté základní věci také: **Dnešní otázky, Řetězovka a Tajemná otázka, Minihry dne**.
 - Lepší věci: **zhruba 1× týdně**, pojistka až **po 20 dnech**; je potřeba přesně určit, co jsou „lepší věci“.
 - **Obchod za peříčka** (měna z péče a dárků): základní věci a léky, vzácná vejce ne.
+
+**Kolo 4 – vzácné věci, druhy, mláďata, pomoc**
+- Lepší věci = **urychlovače růstu, vybavení hnízda a voliéry, vzácná vejce a pomocníci** (hlídací babička sova, lékárnička). Doplňky/oblečení na sově zatím nevybrány.
+- **Vejce napovídá barvu, druh je překvapení.**
+- Mláďata: **dvě dospělé sovy v páru, vejce dědí barvy po obou** (jednou za čas).
+- Pomoc ve hře: **nápověda ve svém oboru** (jednou denně odebere jednu špatnou možnost v otázce jejího tématu; ne v Kvízu dne a soutěžích).
