@@ -1,4 +1,6 @@
-# Sovička z vejce (návrh, zatím se nestaví)
+# Sovička z vejce – minihra Hnízdo
+
+**Stav (28. 11. 2026): první hratelná verze postavena** (`nest.js`, `nest-ui.js`, popis v README): 3 druhy, 5 fází po vylíhnutí, 4 potřeby, nemoci a léky, tolerance, hlídání, odměny z her s pojistkou, peříčka, Tržnice se skladem vajec a předáním, Sovi les, synchronizace přes `bonus-sync.js` (část `hnizdo`). Zatím chybí: obchod mezi hráči, přebarvení peří, obory a Moudrost, upozornění, mláďata v páru, zdobení voliéry, super vzácní tvorové a sezónní vejce.
 
 Dobrovolná minihra ve stylu tamagoči: hráč dostane vejce, stará se o něj, vylíhne se sovička, roste a hráč si k ní vytvoří vztah.
 Věci k péči získává hraním kvízu. Tento dokument je návrh k odsouhlasení; otevřené otázky jsou na konci.
