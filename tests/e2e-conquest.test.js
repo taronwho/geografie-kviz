@@ -2258,7 +2258,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.waitForSelector(`[data-cq-lobby-detail="${created.id}"]`);
         const join = db.calls.filter(call => call.name === 'conquest_join').pop().body;
         assert.deepEqual([join.game, join.join_code, join.colour], [created.id, '', 'modra']);
-        assert.match((await tab.textContent('[data-cq-lobby-detail] ul')).replace(/\s+/g, ' '), /Jana Nováková\s*správce lobby Čeká Petr Svoboda \(ty\) Čeká \S*Eva Mistr Pozváno\s*Volná místa: 2\./);
+        assert.match((await tab.textContent('[data-cq-lobby-detail] ul')).replace(/\s+/g, ' '), /\S*Jana Nováková\s*správce lobby Čeká \S*Petr Svoboda \(ty\) Čeká \S*Eva Mistr Pozváno\s*Volná místa: 2\./);
         assert.equal(db.invites.filter(i => i.user === 'u-2' && !i.declined).length, 0, 'pozvánka po přidání zmizela');
         assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 });
         await shot(tab, 'pozvany-v-lobby-390-dark');
