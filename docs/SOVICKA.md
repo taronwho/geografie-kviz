@@ -198,3 +198,12 @@ Zbývá:
 - Super vzácné tvory: **dráček, fénix, axolotl, tučňák, robot Šroubek, raptor, albatros, pterodaktyl, slepice, pštros, ptakopysk** (vejcorodí / ptáci a pravěcí tvorové – hezky sedí k vejci).
 - Zvuky **jemné, podle nastavení**.
 - Přátelé: **sovička v profilu** (jméno přes filtr slov), **návštěva voliéry přítele**, **dárek příteli** (jednou týdně, bez povinnosti oplatit).
+
+**Kolo 6 – začátek, upozornění, druhy, název**
+- První vejce **svěří Mudrlant** po pár dnech hraní („Našel jsem v lese vejce… postaráš se o něj?“; Teď ne = nabídne znovu za týden, nejvýš 3×).
+- Upozornění **jen při problému** (nemoc, hrozí odlet) – žádná denní připomínka.
+- **Hodně barev a hodně druhů**; hráč si druh nevolí a neví, co se vylíhne. Navíc:
+  - **Tržnice** – konkrétní vejce za peříčka, ale **dost drahá**.
+  - **Skladování vajec** (omezenou dobu), aby si hráč mohl vybrat jiné, když nechce to, co se mu nabízí.
+  - **Prodej** vejce nebo i mláděte (za peříčka).
+- Název minihry: **Hnízdo** (voliéra = Sovi les).
