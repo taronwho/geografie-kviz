@@ -7,7 +7,8 @@
 // Náhled: PREVIEW=složka npm run audit:photo-masks -- sport   uloží fotky s vykresleným zakrytím (potřebuje ImageMagick)
 //
 // Ruční zakrytí (scripts/photo-masks-manual.json, stejný tvar): nápisy, které OCR nepřečte (drobný text v pečeti, písmo
-// do oblouku – SOUTH DAKOTA, GREAT SEAL OF THE STATE OF NEVADA, REPÚBLICA DE COSTA RICA). Přidá se vždy a má přednost
+// do oblouku – SOUTH DAKOTA, GREAT SEAL OF THE STATE OF NEVADA, REPÚBLICA DE COSTA RICA; stylizovaný název na přístroji či autě
+// u fotek otázek Techniky – Nintendo GAME BOY, Sportage, číslo řady na lokomotivě, jméno na boku lodi). Přidá se vždy a má přednost
 // před nalezeným; nápis, který je celou vlajkou (OSCE, РСФСР), se nezakrývá – položka má v datech nq (viz build-vlajky.mjs).
 // Jen ruční zakrytí bez čtení: ONLY_MANUAL=1 npm run audit:photo-masks
 import fs from 'node:fs';
