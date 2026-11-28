@@ -229,3 +229,10 @@ převod atomicky na serveru (sova a peříčka najednou), žádné zprávy/chat 
 - **Bez oblečení, jen peří**; dospělé sově obor přidá jeden symbol (globus, sluchátka…).
 - Prostředí: **dutina stromu / hnízdo na větvi** (mech, lampička), pozadí podle denní doby a ročního období.
 - Vejce se liší **barvou a vzorem, tvarem a velikostí, efekty vzácnosti (třpyt, záře, duha) a tematicky** (kovové – robot, ohnivé – fénix, kamenné s otisky – pravěcí tvorové, ledové – tučňák).
+
+**Kolo 10 – vzhled, výrazy, technika, animace**
+- Druhy první verze: **sýček, puštík, sova pálená**.
+- Výrazy (vrstvy očí): **základ** (normální, mrknutí, šťastné, spící), **potřeby** (hladové, ospalé, smutné, rozcuchané), **nemoci**, **reakce** (překvapení, srdíčka, spirálky, mlsné).
+- Technika **jako u výrazů Mudrlanta**: základní kresba těla vždy ve stejné pozici a velikosti, výrazy jako stejný obrázek s jinýma očima (skript vyřízne vrstvu), barvy peří přebarví skript.
+- Animace: **líhnutí**, **péče** (jí, koupe se, hraje si, usíná), **dech, mrkání, otočení hlavy**.
+- **Létání** se líbí, ale je otázka, zda bude vypadat opravdu dobře: návrh – nejdřív jen krátký „poskok s mávnutím“ (2 vrstvy křídel) a přelet ve voliéře jako plynulý oblouk; skutečné létání až po ukázce (GIF) a schválení.
