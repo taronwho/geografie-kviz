@@ -1,0 +1,323 @@
+# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–679, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
+# Samolepky z generátoru (1024 × 1024, pozadí #2d3034, krémový okraj) se vyříznou jako ikony témat (scripts/topic-icons.py cut()):
+# průhledné je pozadí souvislé s okrajem i uzavřené mezery lemované krémovým okrajem, na hranici se průhlednost dopočítá z barvy
+# a barva se očistí od příměsi pozadí, takže okraj je hladký na světlém i tmavém pozadí.
+#  - Sovy (hnizdo-<druh>-<fáze>.png a výrazy hnizdo-<druh>-<fáze>-<zavrene|stastne|smutne|velke>.png), vejce, praskliny a skořápky:
+#    512 × 512 ve stejném rámu jako zdroj, nic se neořezává (hra mezi nimi prolíná). Jen se celé posunou svisle o celé pixely, aby
+#    spodní kraj samolepky ležel v LINE výšky (nohy, resp. spodek vejce asi v 88 %, pod nimi krémový okraj); tělo a jeho výrazy mají
+#    stejný posun. Výraz = tělo, do kterého se vloží jen změněné oči (maska z rozdílu proti tělu s měkkým okrajem) a průhlednost těla,
+#    takže tělo a výrazy jsou mimo oči pixel po pixelu stejné. Praskliny a skořápky mají posun oválného vejce, na kterém vznikly.
+#  - Přebarvení vajec a skořápek (šedá skořápka, modrý vzor): ke každému vejce-<tvar>-<vzor> a skorapka-<část> dvě masky ve stejném rámu:
+#    <název>-skorapka.webp (celá plocha skořápky uvnitř tmavého obrysu, i pod vzorem) a u vajec se vzorem <název>-vzor.webp (jen vzor).
+#    Průhlednost masky = kolik se přebarví (0–1), barva masky = šedé stínování skořápky (128 = běžná plocha, tmavší = stín, světlejší =
+#    odlesk), pod vzorem dopočítané z okolí. Hra přebarví jen CSS nebo plátnem, bez úpravy pixelů v JS (CSP style-src 'self' nevadí):
+#      CSS (jako vlajka sovy, look-flags.js): přes vejce-….webp vrstva s background-color: var(--barva) (style.setProperty) a
+#        mask-image: url(maska) (mask-size: 100 %), v ní ::after s background-image: url(maska) a mix-blend-mode: hard-light,
+#        vrstva isolation: isolate. Nejdřív skořápka, nad ní vzor. Tmavý obrys, krémový okraj a praskliny zůstanou.
+#      Plátno (jako robe-color.js tint → blob:): na pomocném plátně fillRect(barva), globalCompositeOperation 'hard-light' + drawImage(maska),
+#        'destination-in' + drawImage(maska); výsledek nakreslit přes vejce (nejdřív skořápka, pak vzor).
+#    Hard-light s šedí 128 dá přesně zvolenou barvu, tmavší šeď ji ztmaví (násobení), světlejší zesvětlí (screen), takže stínování zůstane.
+#  - Praskliny vejce-praskliny-<1–3>.png → vejce-praskliny-<n>.webp (celé prasklé oválné vejce) a vejce-praskliny-<n>-vrstva.webp: jen
+#    praskliny (rozdíl proti vejce-ovalne-hladke, barva očištěná od skořápky pod nimi) a odlétající úlomky, k položení přes libovolné vejce.
+#    Prasklé vejce se nejdřív zarovná na oválné vejce (vejce-praskliny-3 je nakreslené o kousek větší), rozdíl se bere jen uvnitř obrysu.
+#  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
+#    ikona-trznice, mudrlant-vejce): oříznuté a vycentrované ve čtverci 256 × 256 (jako ikony témat).
+#  - Pozadí hnizdo-den|soumrak|noc a sovi-les (1536 × 2720): neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů.
+# Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
+# Spuštění: python3 scripts/hnizdo-art.py [název …] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
+import glob, importlib.util, os, sys
+import numpy as np
+import cv2
+from PIL import Image, ImageDraw
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+SRC = os.path.join(ROOT, 'branding', 'hnizdo')
+OUT = os.path.join(ROOT, 'icons', 'hnizdo')
+spec = importlib.util.spec_from_file_location('topic_icons', os.path.join(ROOT, 'scripts', 'topic-icons.py'))
+icons = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(icons)
+
+SPECIES = ['sycek', 'pustik', 'palena']
+PHASES = [1, 2, 3, 4, 5]
+EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke']
+EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
+        'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke']
+SHELLS = ['skorapka-spodni', 'skorapka-vicko']
+CRACKS = ['vejce-praskliny-1', 'vejce-praskliny-2', 'vejce-praskliny-3']
+ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce']
+BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les']
+SIZE = 512        # sovy, vejce, praskliny, skořápky
+ITEM_SIZE = 256   # předměty a ikony
+BG_W = 1080
+BG_MAX = 250_000
+LINE = 0.90       # spodní kraj samolepky (krémového okraje) v podílu výšky; nohy sov a spodek vajec jsou asi v 88 %
+# Jiskry kolem předmětu mimo krémový okraj by na světlém pozadí nechaly tmavé lemy: vně okraje zmizí vše (topic-icons.py STICKER)
+icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 'predmet-zlaty-pamlsek'}
+
+
+def items():
+    return sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'predmet-*.png'))) + ITEMS
+
+
+def src(name):
+    return os.path.join(SRC, name + '.png')
+
+
+def raw(name):
+    return np.asarray(Image.open(src(name)).convert('RGB')).astype(np.float32)
+
+
+def cutout(name):
+    """RGBA (float 0–255) ve stejném rámu jako zdroj."""
+    return np.asarray(icons.cut(src(name), name, crop=False)).astype(np.float32)
+
+
+def line_shift(alpha):
+    """Svislý posun (celé pixely), aby spodní kraj samolepky ležel v LINE výšky."""
+    rows = np.nonzero((alpha > 127).any(axis=1))[0]
+    return int(round(LINE * (alpha.shape[0] - 1) - rows.max()))
+
+
+def shifted(arr, dy):
+    out = np.zeros_like(arr)
+    if dy >= 0: out[dy:] = arr[:arr.shape[0] - dy]
+    else: out[:dy] = arr[-dy:]
+    return out
+
+
+def save(arr, name, dy=0, size=SIZE, **opts):
+    im = Image.fromarray(shifted(arr, dy).round().clip(0, 255).astype(np.uint8), 'RGBA').resize((size, size), Image.LANCZOS)
+    path = os.path.join(OUT, name + '.webp')
+    im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 6} | opts))
+    return path
+
+
+def report(path):
+    print(f'{os.path.relpath(path, ROOT)}  {os.path.getsize(path) / 1024:.0f} kB')
+
+
+def eye_mask(body, expr, alpha):
+    """Měkká maska změněných očí (1024²): rozdíl proti tělu, uzavřený, bez drobností, vyplněný a rozmazaný."""
+    d = np.abs(expr - body).max(axis=2)
+    m = ((d > 40) & (alpha > 200)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(m)
+    m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 120]).astype(np.uint8)
+    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21)))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+    filled = np.zeros_like(m)
+    contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(filled, contours, -1, 1, -1)
+    return cv2.GaussianBlur(filled.astype(np.float32), (0, 0), 4) * (alpha / 255)
+
+
+def owls(species, phase, wanted):
+    base = f'hnizdo-{species}-{phase}'
+    names = [base] + [f'{base}-{e}' for e in EXPRESSIONS]
+    if wanted and not any(n in wanted for n in names): return []
+    body = cutout(base)
+    dy = line_shift(body[..., 3])
+    paths = [save(body, base, dy)]
+    for name in names[1:]:
+        expr = cutout(name)
+        m = eye_mask(raw(base), raw(name), body[..., 3])[..., None]
+        rgb = body[..., :3] * (1 - m) + expr[..., :3] * m
+        paths.append(save(np.dstack([rgb, body[..., 3]]), name, dy))
+    return paths
+
+
+def flood_outside(barrier):
+    im = Image.fromarray(((~barrier) * 255).astype(np.uint8)).copy()
+    ImageDraw.floodfill(im, (3, 3), 128)
+    return np.asarray(im) == 128
+
+
+def outline(a):
+    """Tmavě vínový obrys a čáry kresby (pozadí #2d3034 je také tmavé, ale není do červena; modrý vzor má jasnou modrou složku)."""
+    return (a.max(axis=2) < 120) & (a[..., 0] - a[..., 1] > 20)
+
+
+def recolor_masks(a):
+    """Maska skořápky a vzoru (váha 0–1) a šedé stínování (128 = běžná plocha skořápky) z obrázku šedého vejce s modrým vzorem."""
+    mx = a.max(axis=2)
+    dark = outline(a)
+    inside = ~flood_outside(cv2.dilate(dark.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~dark
+    inside = cv2.morphologyEx(inside.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+    shell = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8) * np.clip((mx - 100) / 60, 0, 1)
+    blue = a[..., 2] - (a[..., 0] + a[..., 1]) / 2
+    has_pattern = (blue[inside] > 45).mean() > 0.005
+    if has_pattern:
+        top = np.percentile(blue[inside & (blue > 45)], 90)
+        pattern = np.clip((blue - 18) / (top - 18), 0, 1) * shell
+    else:
+        pattern = np.zeros_like(shell)
+    lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    core = (shell > 0.95) & (pattern < 0.02)
+    ref = np.median(lum[core])
+    shade = np.clip(128 * lum / ref, 0, 255).astype(np.uint8)
+    holes = (~core & inside) | (cv2.dilate((pattern > 0.02).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+    shade = cv2.inpaint(shade, holes.astype(np.uint8), 6, cv2.INPAINT_TELEA).astype(np.float32)
+    return shell, (pattern if has_pattern else None), shade
+
+
+def eggs(wanted):
+    paths = []
+    shifts = {}
+    for name in EGGS + SHELLS:
+        img = cutout(name)
+        dy = shifts['vejce-ovalne-hladke'] if name in SHELLS else shifts.setdefault(name, line_shift(img[..., 3]))
+        if wanted and name not in wanted: continue
+        paths.append(save(img, name, dy))
+        shell, pattern, shade = recolor_masks(raw(name))
+        for suffix, weight in (('skorapka', shell), ('vzor', pattern)):
+            if weight is None: continue
+            paths.append(save(np.dstack([shade, shade, shade, weight * 255]), f'{name}-{suffix}', dy, quality=90))
+    return paths
+
+
+def interior(a):
+    """Vnitřek vejce bez tmavého obrysu (i s tmavými prasklinami a dírou uvnitř)."""
+    dark = outline(a)
+    inside = ~flood_outside(cv2.dilate(dark.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+    # Obrys = tmavé pixely souvislé s vnějškem; vnitřek = zbytek (tmavé praskliny uvnitř zůstanou), o kousek zúžený
+    rim = Image.fromarray(((dark | ~inside) * 255).astype(np.uint8)).copy()
+    ImageDraw.floodfill(rim, (3, 3), 128)
+    inner = (np.asarray(rim) != 128).astype(np.uint8)
+    return cv2.erode(inner, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
+
+
+def cracks(wanted):
+    paths = []
+    egg = raw('vejce-ovalne-hladke')
+    egg_alpha = cutout('vejce-ovalne-hladke')[..., 3]
+    dy = line_shift(egg_alpha)
+    for name in CRACKS:
+        if wanted and name not in wanted: continue
+        img = cutout(name)
+        # Prasklé vejce 3 je nakreslené o něco větší: obrys se zarovná na oválné vejce (afinní ECC podle průhlednosti)
+        warp = np.eye(2, 3, dtype=np.float32)
+        blur = lambda m: cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 3)
+        _, warp = cv2.findTransformECC(blur(egg_alpha), blur(img[..., 3]), warp, cv2.MOTION_AFFINE,
+                                       (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6), None, 5)
+        aligned = lambda arr: cv2.warpAffine(arr, warp, arr.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+        print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
+        img = aligned(img)
+        paths.append(save(img, name, dy))
+        a = aligned(raw(name))
+        d = cv2.GaussianBlur(np.abs(a - egg).max(axis=2), (0, 0), 0.6)
+        # Jen uvnitř tmavého obrysu obou vajec (prasklé vejce 3 je nahoře o kousek nižší, jeho obrys do vrstvy nepatří)
+        alpha = np.clip((d - 22) / 45, 0, 1) * (interior(egg) & interior(a))
+        keep = (alpha > 0.5).astype(np.uint8)
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(keep)
+        big = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 40]).astype(np.uint8)
+        alpha *= cv2.dilate(big, np.ones((5, 5), np.uint8)) > 0
+        # Barva prasklin bez skořápky pod nimi: c = (p − (1 − α) · vejce) / α
+        rgb = a.copy()
+        m = alpha > 0.05
+        rgb[m] = np.clip((a[m] - (1 - alpha[m])[:, None] * egg[m]) / alpha[m][:, None], 0, 255)
+        # Úlomky mimo vejce (praskliny 3) zůstanou celé z vyříznutého obrázku
+        far = cv2.dilate((egg_alpha > 8).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45))) == 0
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(((img[..., 3] > 128) & far).astype(np.uint8))
+        pieces = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 30]).astype(np.uint8)
+        out = far & (cv2.dilate(pieces, np.ones((5, 5), np.uint8)) > 0)
+        alpha[out] = img[..., 3][out] / 255
+        rgb[out] = img[..., :3][out]
+        paths.append(save(np.dstack([rgb, alpha * 255]), f'{name}-vrstva', dy))
+    return paths
+
+
+def item(name):
+    im = icons.cut(src(name), name)
+    inner = ITEM_SIZE - 8
+    scale = inner / max(im.size)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    canvas = Image.new('RGBA', (ITEM_SIZE, ITEM_SIZE), (0, 0, 0, 0))
+    canvas.paste(im, ((ITEM_SIZE - im.width) // 2, (ITEM_SIZE - im.height) // 2), im)
+    path = os.path.join(OUT, name + '.webp')
+    canvas.save(path, 'WEBP', quality=88, alpha_quality=100, method=6)
+    return path
+
+
+def background(name):
+    im = Image.open(src(name)).convert('RGB')
+    im = im.resize((BG_W, round(im.height * BG_W / im.width)), Image.LANCZOS)
+    path = os.path.join(OUT, name + '.webp')
+    for quality in range(86, 40, -3):
+        im.save(path, 'WEBP', quality=quality, method=6)
+        if os.path.getsize(path) <= BG_MAX: break
+    print(f'  {name}: kvalita {quality}')
+    return path
+
+
+def hard_light(color, mask):
+    """Náhled přebarvení stejně jako CSS/plátno: barva, přes ni maska v režimu hard-light, oříznuto průhledností masky."""
+    s = mask[..., :3] / 255
+    a = mask[..., 3:] / 255
+    c = np.broadcast_to(np.array(color, np.float32) / 255, s.shape)
+    hl = np.where(s <= 0.5, c * 2 * s, 1 - (1 - c) * (1 - (2 * s - 1)))
+    return np.dstack([((1 - a) * c + a * hl) * 255, a[..., 0] * a[..., 0] * 255])
+
+
+def over(under, top):
+    a = top[..., 3:] / 255
+    rgb = top[..., :3] * a + under[..., :3] * (1 - a)
+    return np.dstack([rgb, np.maximum(under[..., 3], top[..., 3])])
+
+
+def load(name):
+    return np.asarray(Image.open(os.path.join(OUT, name + '.webp')).convert('RGBA')).astype(np.float32)
+
+
+def preview(path):
+    """Přehled všech obrázků na světlém a tmavém podkladu a ukázka přebarvených vajec s prasklinami."""
+    tile = 128
+    names = [f'hnizdo-{s}-{p}{e}' for s in SPECIES for p in PHASES for e in [''] + [f'-{x}' for x in EXPRESSIONS]]
+    names += EGGS + SHELLS + CRACKS + [f'{c}-vrstva' for c in CRACKS] + items()
+    demos = []
+    colors = [((214, 170, 120), (120, 70, 40)), ((150, 200, 230), (40, 90, 160)), ((240, 220, 120), (200, 80, 60)), ((90, 70, 110), (230, 200, 90))]
+    for i, egg in enumerate(EGGS + SHELLS):
+        shell, pattern = colors[i % len(colors)]
+        im = load(egg)
+        im = over(im, hard_light(shell, load(f'{egg}-skorapka')))
+        if os.path.exists(os.path.join(OUT, f'{egg}-vzor.webp')): im = over(im, hard_light(pattern, load(f'{egg}-vzor')))
+        demos.append(im)
+    for i, crack in enumerate(CRACKS):
+        demos.append(over(demos[[1, 4, 7][i]], load(f'{crack}-vrstva')))
+    cells = [load(n) for n in names] + demos
+    cols = 10
+    rows = (len(cells) + cols - 1) // cols
+    sheet = Image.new('RGB', (cols * tile, rows * tile + 360), (45, 48, 52))
+    for i, cell in enumerate(cells):
+        x, y = (i % cols) * tile, (i // cols) * tile
+        light = (i // cols + i % cols) % 2 == 0
+        bg = Image.new('RGBA', (tile, tile), (236, 228, 214, 255) if light else (45, 48, 52, 255))
+        bg.alpha_composite(Image.fromarray(cell.round().clip(0, 255).astype(np.uint8), 'RGBA').resize((tile, tile), Image.LANCZOS))
+        sheet.paste(bg.convert('RGB'), (x, y))
+    for i, name in enumerate(BACKGROUNDS):
+        im = Image.open(os.path.join(OUT, name + '.webp')).convert('RGB')
+        im = im.resize((round(im.width * 350 / im.height), 350), Image.LANCZOS)
+        sheet.paste(im, (i * (im.width + 10) + 5, rows * tile + 5))
+    sheet.save(path)
+    print(path)
+
+
+def main(wanted, preview_path):
+    os.makedirs(OUT, exist_ok=True)
+    paths = []
+    for species in SPECIES:
+        for phase in PHASES:
+            paths += owls(species, phase, wanted)
+    paths += eggs(wanted)
+    paths += cracks(wanted)
+    paths += [item(n) for n in items() if not wanted or n in wanted]
+    paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]
+    for path in paths: report(path)
+    total = sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, '*.webp')))
+    print(f'icons/hnizdo celkem {total / 1024 / 1024:.2f} MB ({len(glob.glob(os.path.join(OUT, "*.webp")))} souborů)')
+    if preview_path: preview(preview_path)
+
+
+if __name__ == '__main__':
+    args = [x for x in sys.argv[1:] if not x.startswith('--')]
+    prev = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--preview=')), None)
+    main(set(args), prev)

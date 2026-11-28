@@ -1,0 +1,81 @@
+// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–679): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
+// sovy, vejce, praskliny i skořápky mají stejný rám (prolínání a přebarvení maskami), samolepky a masky jsou průhledné, pozadí ne.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, 'icons', 'hnizdo');
+const SPECIES = ['sycek', 'pustik', 'palena'];
+const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
+const OWLS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}`, ...EXPRESSIONS.map(e => `hnizdo-${s}-${n}-${e}`)]));
+const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
+    'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke'];
+const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
+const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
+const PATTERNED = EGGS.filter(name => !name.endsWith('-hladke'));
+const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTERNED.map(name => `${name}-vzor`));
+const LAYERS = CRACKS.map(name => `${name}-vrstva`);
+const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce'];
+const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les'];
+
+// Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
+const webp = (name) => {
+    const b = fs.readFileSync(path.join(OUT, `${name}.webp`));
+    assert.equal(b.toString('ascii', 0, 4), 'RIFF', name);
+    assert.equal(b.toString('ascii', 8, 12), 'WEBP', name);
+    const kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return { size: [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)], alpha: Boolean(b[20] & 0x10), bytes: b.length };
+    if (kind === 'VP8L') { const bits = b.readUInt32LE(21); return { size: [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)], alpha: Boolean((bits >> 28) & 1), bytes: b.length }; }
+    assert.equal(kind, 'VP8 ', name);
+    return { size: [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff], alpha: false, bytes: b.length };
+};
+
+test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
+    const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
+    const items = sources.filter(name => name.startsWith('predmet-'));
+    assert.ok(items.length >= 19, `předměty: ${items.length}`);
+    const expected = [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS];
+    assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
+    for (const name of [...expected, ...MASKS, ...LAYERS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    // Nic navíc (staré názvy po přejmenování)
+    const known = new Set([...expected, ...MASKS, ...LAYERS]);
+    for (const file of fs.readdirSync(OUT)) assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
+});
+
+test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhlednost', () => {
+    for (const name of [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...MASKS, ...LAYERS]) {
+        const info = webp(name);
+        assert.deepEqual(info.size, [512, 512], `${name}: ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+    }
+    // Tělo a výrazy: stejné rozměry (prolínání), soubory jsou malé
+    for (const s of SPECIES) for (const n of [1, 2, 3, 4, 5]) {
+        const body = webp(`hnizdo-${s}-${n}`);
+        for (const e of EXPRESSIONS) assert.deepEqual(webp(`hnizdo-${s}-${n}-${e}`).size, body.size, `hnizdo-${s}-${n}-${e}`);
+    }
+});
+
+test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na šířku 1080', () => {
+    const items = fs.readdirSync(OUT).filter(f => f.startsWith('predmet-')).map(f => f.replace(/\.webp$/, ''));
+    for (const name of [...items, ...ITEMS]) {
+        const info = webp(name);
+        assert.deepEqual(info.size, [256, 256], `${name}: ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+    }
+    for (const name of BACKGROUNDS) {
+        const info = webp(name);
+        assert.equal(info.size[0], 1080, name);
+        assert.ok(info.size[1] / info.size[0] > 1.7 && info.size[1] / info.size[0] < 1.8, `${name}: poměr stran ${info.size}`);
+        assert.ok(!info.alpha, `${name}: bez průhlednosti`);
+        assert.ok(info.bytes <= 260000, `${name}: ${info.bytes} B`);
+    }
+});
+
+test('icons/hnizdo je celkem menší než 6 MB a nasadí se na GitHub Pages', () => {
+    const total = fs.readdirSync(OUT).reduce((sum, file) => sum + fs.statSync(path.join(OUT, file)).size, 0);
+    assert.ok(total < 6 * 1024 * 1024, `celkem ${total} B`);
+    // GitHub Pages kopírují celou složku icons
+    assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
+});

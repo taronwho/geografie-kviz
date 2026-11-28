@@ -24,7 +24,8 @@ def cream_like(a, bg, cream, full):
     perp = np.sqrt((((a - bg) - t[..., None] * d) ** 2).sum(axis=-1))
     return (perp < 35) & (t > (0.85 if full else 0.15)) & (t < 1.15)
 
-def cut(path, name=''):
+def cut(path, name='', crop=True):
+    # crop=False: bez oříznutí, ve stejném rámu jako zdroj (scripts/hnizdo-art.py: sovy a vejce musí sedět na sebe)
     img = Image.open(path).convert('RGB')
     a = np.asarray(img).astype(np.float32)
     H, W, _ = a.shape
@@ -99,7 +100,7 @@ def cut(path, name=''):
     rgb[m] = np.clip((a[m] - (1 - alpha[m])[:, None] * bg) / alpha[m][:, None], 0, 255)
     rgb[ring & (alpha <= 0.02)] = cream
     im = Image.fromarray(np.dstack([rgb, alpha * 255]).round().astype(np.uint8), 'RGBA')
-    return im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox())
+    return im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()) if crop else im
 
 # Předměty do souboje s bossem týdne (docs/BOSS-PREDMETY.md): samolepky s krémovým okrajem
 STICKER |= {'boss-zmrazeni', 'boss-napoveda', 'boss-dvojity-uder', 'boss-srdce', 'boss-vybava', 'boss-pokus'}
