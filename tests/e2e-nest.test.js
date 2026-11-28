@@ -330,6 +330,80 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         await context.close();
     });
 
+    // Vývojářský režim: panel Vývojář v Hnízdě (jen s mudrlant.dev), zkouška se zálohou Hnízda a Vrátit můj postup ho vrátí
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark']]) {
+        await t.test(`vývojář: nástroje Hnízda na zkoušku a vrácení (${colorScheme})`, async () => {
+            const plain = await open({ entries: withNest(seeded({ growth: 20 })) });
+            await plain.tab.click('#nest-row');
+            await plain.tab.click('[data-action="nest-menu"]');
+            await plain.tab.waitForSelector('#dialog-overlay [data-menu="items"]');
+            assert.equal(await plain.tab.$('#dialog-overlay [data-menu="dev"]'), null, 'bez vývojářského režimu panel není');
+            await plain.context.close();
+
+            const { context, tab, problems } = await open({ viewport, colorScheme, entries: { ...withNest(seeded({ growth: 20 })), 'mudrlant.dev': '1' } });
+            await tab.click('#nest-row');
+            await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="2"]');
+            const before = await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'));
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="dev"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-dev]');
+            await assertFits(tab, 'Hnízdo s panelem Vývojář');
+            assert.ok(await tab.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), 'stránka se neposouvá, jen panel');
+            // Vejce: vzácné mramorované, zlaté, vylíhne se sova pálená
+            await tab.selectOption('#dialog-overlay select[data-dev-field="s"]', 'ovalne-mramorovane');
+            await tab.selectOption('#dialog-overlay select[data-dev-field="c"]', 'zlata');
+            await tab.selectOption('#dialog-overlay select[data-dev-field="sp"]', 'palena');
+            await tab.click('#dialog-overlay [data-nest-dev="egg"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-dev-note]');
+            let s = await nestState(tab);
+            let c = s.c[Nest.nestId(s)];
+            assert.deepEqual([c.eg.s, c.eg.c, c.sp, c.hatched], ['ovalne-mramorovane', 'zlata', 'palena', '']);
+            assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.backup.hnizdo')), before, 'záloha Hnízda před zkouškou');
+            assert.ok(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.backup') !== null), 'zkušební režim (synchronizace stojí)');
+            await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="0"]');
+            // Praskliny (náhled), fáze, druh, nemoc, potřeba, čas a předměty
+            await tab.click('#dialog-overlay [data-nest-dev="crack"][data-value="2"]');
+            assert.equal(await tab.$$eval('.hn-crack.hn-shown', els => els.length), 2);
+            await tab.click('#dialog-overlay [data-nest-dev="phase"][data-value="3"]');
+            await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="3"]');
+            await tab.click('#dialog-overlay [data-nest-dev="species"][data-value="sycek"]');
+            await tab.click('#dialog-overlay [data-nest-dev="sick"][data-value="peri"]');
+            await tab.waitForSelector('[data-nest-cure]');
+            await tab.click('#dialog-overlay [data-nest-dev="need"][data-need="hlad"][data-value="0"]');
+            s = await nestState(tab);
+            c = s.c[Nest.nestId(s)];
+            assert.equal(c.sp, 'sycek');
+            assert.ok(c.sick.peri);
+            const growth = Nest.growth(c);
+            await tab.click('#dialog-overlay [data-nest-dev="sick"][data-value="cure"]');
+            await tab.click('#dialog-overlay [data-nest-dev="day-care"]');
+            s = await nestState(tab);
+            assert.equal(Nest.growth(s.c[Nest.nestId(s)]), growth + 1, '+1 den s péčí');
+            await tab.fill('#dialog-overlay input[data-dev-field="count"]', '45');
+            await tab.click('#dialog-overlay [data-nest-dev="give"]');
+            await tab.click('#dialog-overlay [data-nest-dev="feathers"]');
+            s = await nestState(tab);
+            assert.equal(Nest.balance(s).items.brouci, 45, 'i nad strop 30');
+            assert.ok(Nest.balance(s).feathers >= 500);
+            await tab.click('#dialog-overlay [data-nest-dev="neglect"][data-value="13"]');
+            await tab.waitForSelector('[data-nest-sick]'); // 13 dní bez péče: nemoci podle potřeb a poslední varování
+            await assertFits(tab, `panel Vývojář ${colorScheme}`);
+            await shot(tab, `vyvojar-360-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-nest-dev="grow"]');
+            // Vrátit můj postup v Nastavení vrátí Hnízdo
+            await closeDialog(tab);
+            await tab.click('#btn-home');
+            await nav.waitForHome(tab);
+            await nav.settings(tab);
+            await tab.click('#settings-overlay [data-dev="restore"]');
+            await tab.waitForFunction(() => localStorage.getItem('mudrlant.dev.backup.hnizdo') === null);
+            assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo')), before, 'Hnízdo jako před zkouškou');
+            assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.backup')), null);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     // Všechny obrazovky se vejdou na 360×640 i 390×780 ve světlém i tmavém režimu (s pohybem i bez)
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`obrazovky se vejdou: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {

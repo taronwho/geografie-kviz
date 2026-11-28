@@ -387,3 +387,80 @@ test('napojení: moduly v index.html, sw.js, pages.yml a hooky v app.js; obrázk
         }
     }
 });
+
+test('vývojář: libovolné vejce a druh, fáze, nemoci, potřeby, zanedbání, +1 den, dorůst, předměty nad strop', () => {
+    let s = Nest.devEgg(Nest.emptyState('dev1'), D0, { s: 'ovalne-mramorovane', c: 'zlata', sp: 'palena' }, 1000).state;
+    const c = owl(s);
+    assert.deepEqual([c.eg.s, c.eg.c, c.sp, c.hatched], ['ovalne-mramorovane', 'zlata', 'palena', '']);
+    s = Nest.devPhase(s, D0, 'ready', 1001).state;
+    assert.ok(Nest.hatchReady(owl(s)));
+    assert.equal(Nest.hatch(s, D0, 'Test', 1002).state.c[Nest.nestId(s)].sp, 'palena', 'vylíhne se zvolený druh');
+    for (const phase of [1, 2, 3, 4]) {
+        s = Nest.devPhase(s, D0, phase, 1003).state;
+        assert.equal(Nest.phaseOf(owl(s)), phase);
+        assert.equal(Nest.checklist(s, owl(s), D0).done, 4, 'potřeby na dnes splněné');
+    }
+    s = Nest.devSpecies(s, D0, 'pustik').state;
+    assert.equal(owl(s).sp, 'pustik');
+    s = Nest.devSick(s, D0, 'stesk').state;
+    assert.deepEqual(Nest.sickList(owl(s)).map(ill => ill.id), ['stesk']);
+    s = Nest.devSick(s, D0, 'cure').state;
+    assert.deepEqual(Nest.sickList(owl(s)), []);
+    s = Nest.devNeed(s, D0, 'hlad', 50).state;
+    assert.equal(Nest.needView(s, owl(s), D0).find(n => n.id === 'hlad').level, 50);
+    s = Nest.devNeed(s, D0, 'hlad', 0).state;
+    assert.equal(Nest.needView(s, owl(s), D0).find(n => n.id === 'hlad').level, 0);
+    // Zanedbání: 13 dní hrozí odlet, 14 dní odletí
+    const risky = Nest.devNeglect(s, D0, 13).state;
+    assert.equal(owl(risky).w, 'nest');
+    assert.equal(Nest.warning(risky, owl(risky), D0).level, 3);
+    const gone = Nest.devNeglect(s, D0, 14).state;
+    assert.ok(Object.keys(gone.c).some(key => gone.c[key].end === 'flown'), 'odletěla');
+    // +1 den s péčí: roste; bez péče: potřeby klesnou
+    const base = Nest.devPhase(s, D0, 3, 2000).state;
+    const grown = Nest.devDay(base, D0, true).state;
+    assert.equal(Nest.growth(owl(grown)), Nest.growth(owl(base)) + 1);
+    assert.equal(Nest.checklist(grown, owl(grown), D0).done, 0, 'nový den, nový seznam');
+    const lazy = Nest.devDay(Nest.devDay(base, D0, false).state, D0, false).state;
+    assert.equal(Nest.growth(owl(lazy)), Nest.growth(owl(base)));
+    assert.equal(Nest.needView(lazy, owl(lazy), D0)[0].level, 50);
+    // Dorůst: další fáze, z dospívající dospělá do lesa a nové vejce
+    const teen = Nest.devPhase(s, D0, 4, 3000).state;
+    const adult = Nest.devGrow(teen, D0, 3001).state;
+    assert.equal(adult.c[Nest.nestId(teen)].w, 'forest');
+    assert.ok(Nest.nestId(adult), 'v hnízdě je nové vejce');
+    // Předměty a vejce nad strop
+    const rich = Nest.devGive(s, D0, { items: { brouci: 500, lekarnicka: 3 }, feathers: 9999, eggs: Array.from({ length: 7 }, () => ({ s: 'velke-kropenate', c: 'seda' })) }, 4000).state;
+    assert.equal(Nest.balance(rich).items.brouci, 500);
+    assert.equal(Nest.balance(rich).items.lekarnicka, 3);
+    assert.ok(Nest.balance(rich).feathers >= 9999);
+    assert.equal(Nest.stored(rich).length, 7);
+});
+
+test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkoušce žádná synchronizace do účtu', () => {
+    const store = new Map();
+    const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+    const original = JSON.stringify(careDay(hatched(), at(8)));
+    storage.setItem(Nest.KEY, original);
+    Nest.devBackup(storage);
+    assert.equal(storage.getItem(Nest.DEV_BACKUP_KEY), original);
+    storage.setItem(Nest.KEY, JSON.stringify(Nest.devEgg(Nest.parse(JSON.parse(original)), at(8), { sp: 'sycek' }, 5).state));
+    Nest.devBackup(storage);
+    assert.equal(storage.getItem(Nest.DEV_BACKUP_KEY), original, 'druhý nástroj zálohu nepřepíše');
+    assert.ok(Nest.devRestore(storage));
+    assert.equal(storage.getItem(Nest.KEY), original);
+    assert.equal(storage.getItem(Nest.DEV_BACKUP_KEY), null);
+    // Hráč bez Hnízda: po zkoušce zase žádné
+    storage.removeItem(Nest.KEY);
+    Nest.devBackup(storage);
+    storage.setItem(Nest.KEY, '{"c":{}}');
+    Nest.devRestore(storage);
+    assert.equal(storage.getItem(Nest.KEY), null);
+    assert.equal(Nest.devRestore(storage), false, 'bez zálohy nic');
+    // app.js: záloha při každém vývojářském nástroji, obnova při Vrátit i Ukončit zkoušku, synchronizace stojí při zkoušce
+    const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+    assert.match(app, /if \(kind === 'restore' \|\| kind === 'keep'\) \{\n[^\n]*\n[^\n]*\n\s*if \(Nest\) Nest\.devRestore\(localStorage\);/);
+    assert.match(app, /if \(Nest\) Nest\.devBackup\(localStorage\);/);
+    assert.match(app, /if \(!BonusSync \|\| !Social \|\| !Social\.getBonusProgress \|\| !user \|\| devActive\(\)\) return;/);
+    assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
+});

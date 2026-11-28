@@ -882,6 +882,8 @@
             // restore = Vrátit můj postup (u zkoušky jen odměn postup zůstane); keep = Ukončit zkoušku a XP si nechat (postup i poznané položky zůstanou)
             if (kind === 'restore' || kind === 'keep') {
                 const keep = kind === 'keep' || devPlain();
+                // Hnízdo se vrací vždy (i při Ukončit zkoušku, XP nechat): zkušební vejce, fáze a předměty zmizí
+                if (Nest) Nest.devRestore(localStorage);
                 localStorage.removeItem(DEV_PLAIN);
                 localStorage.removeItem(DEV_ALL);
                 localStorage.removeItem(DEV_SEASON_XP);
@@ -923,6 +925,10 @@
                 return;
             }
             if (localStorage.getItem(DEV_BACKUP) === null) { localStorage.setItem(DEV_BACKUP, localStorage.getItem(KEYS.progress) ?? 'null'); localStorage.setItem(DEV_LEARNED_BACKUP, localStorage.getItem(KEYS.learned) ?? 'null'); localStorage.setItem(DEV_PLAIN, '1'); }
+            // Snímek zkoušky obsahuje i Hnízdo (mudrlant.hnizdo); se zkušebním postupem se nic nesynchronizuje do účtu (syncBonus, devActive)
+            if (Nest) Nest.devBackup(localStorage);
+            // Nástroje Hnízda (nest-ui.js panel Vývojář): jen záloha, postup se nemění
+            if (kind === 'nest') return;
             // Nástroj, který mění postup (úroveň, odznaky, hvězdičky, prestiž na zkoušku): od teď zkouška postupu (XP sezóny stojí, Vrátit vrátí zálohu)
             if (!['chest', 'gold-chest', 'season'].includes(kind) && !kind.startsWith('pv:')) localStorage.removeItem(DEV_PLAIN);
             if (Rewards && localStorage.getItem(DEV_REWARDS_BACKUP) === null) localStorage.setItem(DEV_REWARDS_BACKUP, localStorage.getItem(Rewards.KEY) ?? 'null');
@@ -14080,7 +14086,9 @@
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
-            changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: () => touchTip('nest')
+            changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: () => touchTip('nest'),
+            // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
+            dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive()
         });
     }
     // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)
