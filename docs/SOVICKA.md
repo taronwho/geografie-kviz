@@ -207,3 +207,9 @@ Zbývá:
   - **Skladování vajec** (omezenou dobu), aby si hráč mohl vybrat jiné, když nechce to, co se mu nabízí.
   - **Prodej** vejce nebo i mláděte (za peříčka).
 - Název minihry: **Hnízdo** (voliéra = Sovi les).
+
+**Kolo 7 – sklad, předání, tržnice, povaha**
+- Sklad: **5 vajec na 60 dní** (nevyužité vejce pak vychladne a změní se v peříčka).
+- Předání: **„Předat do dobrých rukou“** za peříčka (vejce a mláďata, s potvrzením, vzpomínka zůstane). **Dospělé sovy si hráči mohou mezi sebou vyměňovat a prodávat (obchod mezi hráči)** – vyžaduje server, ochranu proti zneužití (potvrzení obou stran, limity), jen přátelé?
+- Tržnice: **běžné vejce ~2 týdny peří, vzácné ~2 měsíce**, super vzácní tvorové v tržnici nikdy.
+- Povaha: **ano (≈8 povah), ale projeví se až od určitého věku** (např. od fáze mládě/mladá sova; do té doby „???“).
