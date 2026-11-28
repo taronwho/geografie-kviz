@@ -192,3 +192,9 @@ Zbývá:
 - **Vejce napovídá barvu, druh je překvapení.**
 - Mláďata: **dvě dospělé sovy v páru, vejce dědí barvy po obou** (jednou za čas).
 - Pomoc ve hře: **nápověda ve svém oboru** (jednou denně odebere jednu špatnou možnost v otázce jejího tématu; ne v Kvízu dne a soutěžích).
+
+**Kolo 5 – vzhled a přátelé**
+- Styl **jako Mudrlant** (stejný kreslený styl a obrysy jako Mudrlant a bossové).
+- Super vzácné tvory: **dráček, fénix, axolotl, tučňák, robot Šroubek, raptor, albatros, pterodaktyl, slepice, pštros, ptakopysk** (vejcorodí / ptáci a pravěcí tvorové – hezky sedí k vejci).
+- Zvuky **jemné, podle nastavení**.
+- Přátelé: **sovička v profilu** (jméno přes filtr slov), **návštěva voliéry přítele**, **dárek příteli** (jednou týdně, bez povinnosti oplatit).
