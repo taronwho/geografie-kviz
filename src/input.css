@@ -1848,3 +1848,55 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnHeart { 0% { opacity: 0; translate: 0 0; scale: 0.6; } 25% { opacity: 1; scale: 1.1; } 100% { opacity: 0; translate: 0 -3.5rem; scale: 1; } }
 @keyframes hnItem { 0% { opacity: 0; translate: 0 1rem; } 25%, 60% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 2rem; scale: 0.6; } }
 @keyframes hnZzz { 0%, 100% { opacity: 0.4; translate: 0 0; } 50% { opacity: 1; translate: 0.3rem -0.4rem; } }
+
+/* Hnízdo – živé prostředí (nest-ui.js sceneHtml, forestSceneHtml): vrstvy přes pozadí, animuje se jen transform (translate, rotate, scale)
+   a opacity, ať je to levné na výkon. Den: pulzující paprsky, plující prach, pohupující se listy (výřezy z pozadí s měkkým okrajem);
+   soumrak: blikající lampička a světlušky; noc: měsíční světlo, třpyt hvězd, bloudící světlušky; Sovi les: kývající se a blikající lucerny,
+   světlušky, sovy se rozhlížejí a občas poskočí na místě (létání zatím ne). Při „omezit pohyb“ vše stojí:
+   pohyblivé tečky (prach, světlušky) se skryjí, záře a hvězdy zůstanou jako klidné světlo. */
+.hn-amb > * { pointer-events: none; }
+.hn-leaf, .hn-lantern { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+.hn-o-r { transform-origin: 100% 55%; }
+.hn-o-l { transform-origin: 0% 55%; }
+.hn-lantern { transform-origin: 50% 0%; }
+.hn-ray { background: linear-gradient(115deg, transparent 0 28%, rgb(255 248 214 / 0.5) 36%, transparent 44%, transparent 52%, rgb(255 248 214 / 0.38) 58%, transparent 66%); opacity: 0.35; }
+.hn-mote, .hn-firefly, .hn-star { width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 9999px; }
+.hn-mote { width: 3px; height: 3px; background: rgb(255 248 222 / 0.9); opacity: 0; }
+.hn-firefly { background: #fff6a8; box-shadow: 0 0 6px 3px rgb(255 226 110 / 0.65); opacity: 0; }
+.hn-star { width: 3px; height: 3px; background: #fff; box-shadow: 0 0 4px 1px rgb(255 255 255 / 0.75); opacity: 0.6; }
+.hn-glow { border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 196 100 / 0.6), rgb(255 170 60 / 0.2) 55%, transparent); opacity: 0.75; }
+.hn-moonglow { border-radius: 9999px; background: radial-gradient(closest-side, rgb(200 220 255 / 0.4), transparent); opacity: 0.7; }
+.hn-moonlight { background: linear-gradient(205deg, rgb(170 200 255 / 0.2), transparent 62%); opacity: 0.7; }
+.hn-a1 { animation-delay: -1.3s !important; }
+.hn-a2 { animation-delay: -2.9s !important; }
+.hn-a3 { animation-delay: -4.4s !important; }
+.hn-a4 { animation-delay: -6.1s !important; }
+.hn-a5 { animation-delay: -7.7s !important; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-leaf { animation: hnSway 6.5s ease-in-out infinite; }
+    .hn-lantern { animation: hnSwing 5.2s ease-in-out infinite; }
+    .hn-ray { animation: hnRay 7s ease-in-out infinite; }
+    .hn-mote { animation: hnMote 13s linear infinite; }
+    .hn-firefly { animation: hnFirefly 11s ease-in-out infinite; }
+    .hn-firefly:nth-child(even) { animation-name: hnFirefly2; animation-duration: 13s; }
+    .hn-star { animation: hnTwinkle 3.6s ease-in-out infinite; }
+    .hn-flicker { animation: hnFlicker 3.4s ease-in-out infinite; }
+    .hn-moonglow, .hn-moonlight { animation: hnMoon 8s ease-in-out infinite; }
+    .hn-look { animation: hnTilt 11s ease-in-out infinite; }
+    .hn-look.hn-hopper { animation: hnTilt 11s ease-in-out infinite, hnPerchHop 19s ease-out infinite; }
+    .hn-p1 { animation-delay: -3s, -7s; }
+    .hn-p2 { animation-delay: -6s, -13s; }
+    .hn-p3 { animation-delay: -1.5s, -3s; }
+    .hn-p4 { animation-delay: -8s, -10s; }
+    .hn-p5 { animation-delay: -4.5s, -16s; }
+}
+@keyframes hnSway { 0%, 100% { rotate: 0deg; } 50% { rotate: 3deg; } }
+@keyframes hnSwing { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+@keyframes hnRay { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.55; } }
+@keyframes hnMote { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 0.85; } 85% { opacity: 0.6; } 100% { opacity: 0; translate: 1.6rem 2.4rem; } }
+@keyframes hnFirefly { 0%, 100% { opacity: 0; translate: 0 0; } 20% { opacity: 1; translate: 0.8rem -0.6rem; } 45% { opacity: 0.3; translate: 1.6rem 0.4rem; } 70% { opacity: 1; translate: 0.6rem 1.1rem; } 90% { opacity: 0.4; translate: -0.4rem 0.3rem; } }
+@keyframes hnFirefly2 { 0%, 100% { opacity: 0; translate: 0 0; } 25% { opacity: 0.9; translate: -1rem -0.8rem; } 50% { opacity: 0.2; translate: -1.8rem 0.2rem; } 75% { opacity: 1; translate: -0.6rem 0.9rem; } }
+@keyframes hnTwinkle { 0%, 100% { opacity: 0.25; scale: 0.7; } 50% { opacity: 0.95; scale: 1.15; } }
+@keyframes hnFlicker { 0%, 100% { opacity: 0.75; } 18% { opacity: 0.6; } 22% { opacity: 0.82; } 50% { opacity: 0.68; } 70% { opacity: 0.85; } 74% { opacity: 0.62; } }
+@keyframes hnMoon { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.85; } }
+@keyframes hnPerchHop { 0%, 90%, 100% { translate: 0 0; scale: 1 1; } 92% { scale: 1.04 0.94; } 94.5% { translate: 0 -14%; scale: 0.97 1.04; } 97% { translate: 0 0; scale: 1.03 0.96; } }

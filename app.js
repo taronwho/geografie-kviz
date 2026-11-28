@@ -3573,6 +3573,8 @@
     const modeTile = (attrs, art, title, extra = '') => `<button type="button" ${attrs} class="${MODE_TILE}">${art}<span data-mode-title class="block max-w-full truncate text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span>${extra}</button>`;
     // Čip u nadpisu Režimy na záložce Hrát: řádek nadpisu nezvětší (záporný okraj), dotyková plocha 44 px
     const snackChip = () => !snackCtl ? '' : `<button type="button" data-action="snack-open" title="Jednohubka: jedna otázka na jedno klepnutí" aria-label="Jednohubka: jedna otázka na jedno klepnutí" class="-my-3 flex min-h-[2.75rem] shrink-0 items-center px-1"><span class="flex items-center gap-1 rounded-full bg-gold-100 px-2.5 py-1 text-[12px] font-black text-brand-950 ring-1 ring-gold-300 dark:bg-gold-500/20 dark:text-gold-200 dark:ring-gold-700/60"><i data-lucide="${Snack.ICON}" class="h-3.5 w-3.5"></i>Jednohubka</span></button>`;
+    // Hnízdo: kdo Mudrlantovo vejce odmítl („Teď ne“), najde ho tady u Režimů a může si ho vzít později (nest-ui.js offerChip)
+    const nestChip = () => (!nestCtl || !nestCtl.offerChip() ? '' : `<button type="button" data-action="nest-offer" title="Hnízdo: vejce od Mudrlanta" aria-label="Hnízdo: vejce od Mudrlanta" class="-my-3 flex min-h-[2.75rem] shrink-0 items-center px-1"><span class="flex items-center gap-1 rounded-full bg-white py-0.5 pl-1 pr-2.5 text-[12px] font-black text-slate-700 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"><img src="icons/hnizdo/ikona-hnizdo.webp" alt="" class="h-5 w-5 object-contain">Hnízdo</span></button>`);
     const renderHrat = () => {
         // Dlouhý název („Výtvarné umění“) má na dlaždici krátký název tématu (shortTitle), celý zůstane v popisku pro čtečku
         const tileTitle = (topic) => (topic.shortTitle ? `<span aria-label="${escapeHtml(topic.title)}">${escapeHtml(topic.shortTitle)}</span>` : escapeHtml(topic.title));
@@ -3618,7 +3620,7 @@
             ${mixRow}
             <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5">${ordered.map(tile).join('')}</section>
             <section aria-label="Režimy" class="flex shrink-0 flex-col gap-2 short:gap-1.5">
-                <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2>${snackChip()}</div>
+                <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2><div class="flex items-center">${nestChip()}${snackChip()}</div></div>
                 <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6'][Math.min(6, modes.length)]} ${modes.length > 5 ? 'gap-1 [&_[data-mode-title]]:text-[9.5px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
             </section>`;
     };
