@@ -223,3 +223,9 @@ Zbývá:
 Bezpečnost tržiště (návrh): nabídky jen přihlášených hráčů, cena v mezích (min/max podle vzácnosti), nejvýš 3 aktivní nabídky,
 převod atomicky na serveru (sova a peříčka najednou), žádné zprávy/chat mezi hráči (jen nabídka a koupě), sova po koupi
 48 h nejde znovu prodat, možnost nahlásit nevhodné jméno.
+
+**Kolo 9 – vzhled**
+- Styl jako Mudrlant, ale **mládě má větší hlavu, velké lesklé oči a nadýchané peří**; s věkem se proporce blíží dospělé sově.
+- **Bez oblečení, jen peří**; dospělé sově obor přidá jeden symbol (globus, sluchátka…).
+- Prostředí: **dutina stromu / hnízdo na větvi** (mech, lampička), pozadí podle denní doby a ročního období.
+- Vejce se liší **barvou a vzorem, tvarem a velikostí, efekty vzácnosti (třpyt, záře, duha) a tematicky** (kovové – robot, ohnivé – fénix, kamenné s otisky – pravěcí tvorové, ledové – tučňák).
