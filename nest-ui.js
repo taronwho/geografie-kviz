@@ -21,7 +21,23 @@
     const ART = Nest.ART;
     const img = (src, cls, alt = '') => `<img src="${esc(src)}" alt="${esc(alt)}" class="${cls}" draggable="false">`;
     const feather = (cls = 'h-5 w-5') => img(`${ART}/pericko.webp`, `${cls} shrink-0 object-contain`);
-    const eggImg = (eg, cls) => img(Nest.eggArt(eg.s), `${cls} hn-egg-${eg.c} object-contain`);
+    // Vejce a skořápky jsou šedé se vzorem; barvu doplní vrstva s maskou (icons/hnizdo/<obrázek>-skorapka a -vzor, scripts/hnizdo-art.py):
+    // barva vrstvy + maska v režimu hard-light (šeď 128 = přesně zvolená barva, stínování zůstane). Adresu masky a barvu nastaví
+    // tint() přes style.setProperty (CSP bez inline stylů). [skořápka, vzor]
+    const EGG_TINTS = {
+        kremova: ['#f3e3c2', '#b0794a'], modra: ['#9cc5e8', '#2f5d9a'], zelena: ['#b3d897', '#4a7d3a'], ruzova: ['#f2b6c6', '#b04a6e'],
+        fialova: ['#c8b0e6', '#6a4a9a'], hneda: ['#c9a27a', '#6a4428'], zlata: ['#f0cf72', '#a8741a'], seda: ['#c9c9cd', '#565a62']
+    };
+    const tintLayer = (mask, color) => `<span class="hn-tint pointer-events-none absolute inset-0" data-tint="${esc(mask)}" data-color="${color}"></span>`;
+    const tinted = (base, eg, cls, pattern) => {
+        const colors = EGG_TINTS[eg.c] || EGG_TINTS.kremova;
+        return `<span class="${/\babsolute\b/.test(cls) ? '' : 'relative '}inline-block ${cls}">${img(`${base}.webp`, 'absolute inset-0 h-full w-full object-contain')}${tintLayer(`${base}-skorapka.webp`, colors[0])}${pattern ? tintLayer(`${base}-vzor.webp`, colors[1]) : ''}</span>`;
+    };
+    const eggImg = (eg, cls) => tinted(`${ART}/vejce-${eg.s}`, eg, cls, Nest.EGG_SHAPES[eg.s].tier === 'vzacne');
+    const tint = (scope) => {
+        if (!scope) return;
+        scope.querySelectorAll('[data-tint]').forEach(el => { el.style.setProperty('--hn-mask', `url("${el.dataset.tint}")`); el.style.setProperty('--hn-color', el.dataset.color); });
+    };
     // Malý obrázek sovičky nebo vejce (řádek na Dnes, sklad, les)
     const thumb = (c, cls, expr = 'base') => (c.hatched ? img(Nest.owlArt(c.sp || 'sycek', Nest.phaseOf(c), expr), `${cls} object-contain`) : eggImg(c.eg, cls));
     const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
@@ -88,6 +104,7 @@
             wrap.querySelectorAll('[data-progress]').forEach(bar => { bar.style.width = `${bar.dataset.progress}%`; });
             wrap.querySelectorAll('[data-scale]').forEach(el => { el.style.setProperty('--hn-scale', el.dataset.scale); });
             deps.renderIcons(deps.appContent);
+            tint(deps.appContent);
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             if (name === 'forest') fitForest();
@@ -107,7 +124,7 @@
                         <span class="hn-scale relative block h-full w-full" data-scale="0.6">
                             <span class="hn-egg-wobble${v.hatchReady ? ' hn-egg-ready' : ''} relative block h-full w-full">
                                 ${eggImg(c.eg, 'absolute inset-0 h-full w-full')}
-                                <span data-nest-cracks class="absolute inset-0">${[1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}.webp`, `hn-crack hn-crack-${n} absolute inset-0 h-full w-full object-contain opacity-0`)).join('')}</span>
+                                <span data-nest-cracks class="absolute inset-0">${[1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n} absolute inset-0 h-full w-full object-contain opacity-0`)).join('')}</span>
                             </span>
                         </span>
                     </button>`;
@@ -162,7 +179,7 @@
                 <div class="flex shrink-0 items-center gap-2">
                     <div class="min-w-0 flex-1">
                         <h1 class="truncate text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">${title}</h1>
-                        <div class="mt-0.5 flex min-w-0 items-center gap-2"><span class="truncate text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">${sub}</span>${pct === null ? '' : progressBar(pct)}</div>
+                        <div class="mt-0.5 flex min-w-0 items-center gap-2"><span class="min-w-0 truncate text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">${sub}</span>${pct === null ? '' : `<span class="flex w-12 shrink-0">${progressBar(pct)}</span>`}</div>
                     </div>
                     ${featherChip(state)}
                     <button type="button" data-action="nest-market" aria-label="Tržnice" class="${CHIP} !px-1.5">${img(`${ART}/ikona-trznice.webp`, 'h-8 w-8 object-contain')}</button>
@@ -187,8 +204,8 @@
             const sit = Nest.activeSit(state, t);
             const info = v.info;
             const sub = !v.c.hatched
-                ? (v.hatchReady ? 'Vejce se líhne!' : `${Nest.EGG_TIERS[v.egg.tier]} · líhnutí za ${daysText(info.left)} péče`)
-                : info.phase >= 5 ? 'Dospělá' : `${info.name} · ${info.next} za ${daysText(info.left)} péče`;
+                ? (v.hatchReady ? 'Vejce se líhne!' : `${Nest.EGG_TIERS[v.egg.tier]} · líhnutí za ${daysText(info.left)}`)
+                : info.phase >= 5 ? 'Dospělá' : `${info.name} · ještě ${daysText(info.left)}`;
             const title = esc(v.c.hatched ? v.name : 'Vejce');
             const list = v.list;
             const cureBar = v.sick.length && !sit ? `
@@ -305,7 +322,7 @@
                     const afford = bal.feathers >= item.price;
                     return `<button type="button" data-action="nest-buy" data-item="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček${item.cure ? `, lék: ${Nest.ILLS[item.cure].name}` : ''}. Máš ${bal.items[id] || 0}`)}" class="relative flex min-h-[3.3rem] min-w-0 items-center gap-1 rounded-xl bg-white px-1 py-1 text-left shadow-sm ring-1 ${item.cure ? 'ring-rose-200 dark:ring-rose-900' : 'ring-slate-200/80 dark:ring-slate-700/70'} dark:bg-slate-800 ${afford ? '' : 'opacity-60'} short:min-h-[2.9rem]">
                         ${img(Nest.itemArt(id), 'h-8 w-8 shrink-0 object-contain short:h-7 short:w-7')}
-                        <span class="min-w-0"><span class="block truncate text-[10.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(item.name)}</span><span class="flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">${feather('h-3.5 w-3.5')}${item.price}</span></span>
+                        <span class="min-w-0"><span class="line-clamp-2 break-words text-[10.5px] font-black leading-[1.1] text-slate-800 dark:text-slate-100">${esc(item.name)}</span><span class="flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">${feather('h-3.5 w-3.5')}${item.price}</span></span>
                         ${bal.items[id] ? `<span class="absolute right-1 top-0.5 text-[9.5px] font-black tabular-nums text-slate-400">${bal.items[id]}×</span>` : ''}
                     </button>`;
                 }).join('')}</div>
@@ -348,7 +365,7 @@
         };
 
         // ----- Okna -----
-        const dialog = (title, body, onClick) => deps.showDialog(title, body, { onClick });
+        const dialog = (title, body, onClick) => { const overlay = deps.showDialog(title, body, { onClick }); tint(overlay); return overlay; };
         const showEvents = () => {
             if (!pendingEvents.length || busy) return;
             const events = pendingEvents;
@@ -641,8 +658,9 @@
                 if (!scale) { finish(); return; }
                 scale.innerHTML = `
                     ${img(Nest.owlArt(c.sp, 1, 'zavrene'), 'hn-peek absolute inset-0 h-full w-full object-contain')}
-                    ${img(`${ART}/skorapka-spodni.webp`, `${'hn-egg-' + c.eg.c} absolute inset-0 h-full w-full object-contain`)}
-                    ${img(`${ART}/skorapka-vicko.webp`, `hn-lid ${'hn-egg-' + c.eg.c} absolute inset-0 h-full w-full object-contain`)}`;
+                    ${tinted(`${ART}/skorapka-spodni`, c.eg, 'absolute inset-0 h-full w-full', false)}
+                    ${tinted(`${ART}/skorapka-vicko`, c.eg, 'hn-lid absolute inset-0 h-full w-full', false)}`;
+                tint(scale);
                 setTimeout(finish, still ? 900 : 1500);
             }, step * 4);
         };
@@ -756,7 +774,7 @@
         };
         // Na obrazovce Hnízda se překreslí po změně velikosti (voliéra drží poměr stran)
         if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (view === 'forest' && root() && root().dataset.nestScreen === 'forest') fitForest(); });
-        return { open, leave, back, place, home, reward, actions, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, place, home, reward, actions, tint, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

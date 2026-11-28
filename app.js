@@ -3630,6 +3630,8 @@
     const tabRootKey = () => `${navTab}${navSub ? `:${navSub}` : ''}`;
     const afterTabPaint = (wrap) => {
         applyProgress(wrap);
+        // Hnízdo: barva vejce v řádku na Dnes (vrstva s maskou)
+        if (nestCtl) nestCtl.tint(wrap);
         renderIcons(wrap);
         fitHome();
         watchRecentEnd();

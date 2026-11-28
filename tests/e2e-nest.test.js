@@ -2,7 +2,7 @@
 // s „Co dnes potřebuje“, péče o vejce a líhnutí s pojmenováním, sovička (výběr předmětu, nemoc a lék, pohlazení), Sovi les s dospělými
 // sovami a dárkem, Tržnice (zboží, vejce, sklad) a hlídání babičkou sovou. Obrazovky Dnes, Hnízdo, Sovi les a Tržnice se vejdou bez
 // posouvání na 360×640 i 390×780 ve světlém i tmavém režimu, bez chyb a porušení CSP. Obrázky jsou podvržené (1×1 PNG), test na nich
-// nezávisí. Snímky: SHOTS_DIR=složka (s NEST_ART=složka s obrázky <název>.png se místo podvržených ukážou skutečné).
+// nezávisí. Snímky: SHOTS_DIR=složka (s NEST_ART=1 se místo podvržených obrázků Hnízda ukážou skutečné z icons/hnizdo).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -56,13 +56,11 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
-            const art = url.pathname.match(/^\/icons\/hnizdo\/([a-z0-9-]+)\.webp$/);
-            if (art) {
-                const real = ART && path.join(ART, `${art[1]}.png`);
-                return route.fulfill({ contentType: 'image/png', body: real && fs.existsSync(real) ? fs.readFileSync(real) : PNG });
-            }
+            // Obrázky Hnízda podvržené (test na nich nezávisí); s NEST_ART=1 skutečné (snímky)
+            if (!ART && /^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.fallback();
         }
+        if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: 'Krátký popis položky pro zkoušku, dost dlouhý na to, aby ho aplikace vzala jako úvod článku z Wikipedie.' } } } } });
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
         return route.abort();
     });
@@ -308,7 +306,11 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         for (let i = 0; i < 5; i++) {
             await tab.click('[data-action="snack-choice"][data-index="0"]:not([disabled])', { timeout: 20000 });
             await tab.waitForSelector('[data-action="snack-again"]');
-            if (i < 4) await tab.click('[data-action="snack-again"]');
+            if (i < 4) {
+                await tab.waitForTimeout(800); // Jednohubka ignoruje dvojklepnutí těsně po odpovědi
+                await tab.click('[data-action="snack-again"]');
+                await tab.waitForSelector('[data-action="snack-again"]', { state: 'detached', timeout: 20000 });
+            }
         }
         await tab.waitForFunction(() => /Do Hnízda/.test((document.getElementById('toast') || {}).textContent || ''));
         const s = await nestState(tab);

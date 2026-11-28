@@ -39,7 +39,7 @@
     const NEEDS = {
         hlad: { label: 'Hlad', action: 'Nakrmit', done: 'Nakrmeno', icon: 'utensils' },
         cistota: { label: 'Čistota', action: 'Vykoupat', done: 'Vykoupáno', icon: 'droplets' },
-        nalada: { label: 'Nálada', action: 'Pohrát si', done: 'Pohráno', icon: 'heart' },
+        nalada: { label: 'Nálada', action: 'Pohrát', done: 'Pohráno', icon: 'heart' },
         odpocinek: { label: 'Odpočinek', action: 'Uspat', done: 'Vyspáno', icon: 'moon' },
         teplo: { label: 'Teplo', action: 'Zahřát', done: 'Zahřáto', icon: 'flame' }
     };

@@ -1796,7 +1796,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 
 /* Hnízdo (nest-ui.js): sovička nebo vejce na mechu v dutině stromu. Box je čtverec 62 % výšky scény, nohy (88 % obrázku) stojí na
    mechu v 60 % výšky; velikost podle věku (--hn-scale, vlastnost scale) se zmenšuje k nohám. Dech (scale), natočení hlavy (rotate),
-   mrkání (prolnutí na zavřené oči), reakce na péči (poskok a šťastné oči, srdíčka), líhnutí (praskliny, odletí vršek skořápky, holátko
+   mrkání (prolnutí na zavřené oči); vejce přebarví vrstva .hn-tint s maskou (barva + maska v hard-light), reakce na péči (poskok a šťastné oči, srdíčka), líhnutí (praskliny, odletí vršek skořápky, holátko
    vykoukne). Při „omezit pohyb“ zůstane jen prolínání: mrkání, šťastné oči, praskliny, srdíčka a skořápka se jen objeví či zmizí. */
 .hn-spot { top: 5.4%; height: 62%; aspect-ratio: 1 / 1; }
 .hn-scale { scale: var(--hn-scale, 1); transform-origin: 50% 88%; }
@@ -1815,14 +1815,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-h1 { animation-delay: 0.15s; }
 .hn-h2 { animation-delay: 0.3s; }
 .hn-perch { transform-origin: 50% 88%; }
-.hn-egg-kremova { filter: sepia(0.35) saturate(1.3) brightness(1.04); }
-.hn-egg-modra { filter: sepia(1) saturate(2.6) hue-rotate(170deg); }
-.hn-egg-zelena { filter: sepia(1) saturate(2.3) hue-rotate(55deg); }
-.hn-egg-ruzova { filter: sepia(1) saturate(2.4) hue-rotate(300deg) brightness(1.05); }
-.hn-egg-fialova { filter: sepia(1) saturate(2) hue-rotate(225deg); }
-.hn-egg-hneda { filter: sepia(1) saturate(1.5) brightness(0.86); }
-.hn-egg-zlata { filter: sepia(1) saturate(3.6) hue-rotate(5deg) brightness(1.06); }
-.hn-egg-seda { filter: grayscale(1) brightness(0.95); }
+.hn-tint { isolation: isolate; background-color: var(--hn-color, transparent); -webkit-mask-image: var(--hn-mask); mask-image: var(--hn-mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.hn-tint::after { content: ''; position: absolute; inset: 0; background-image: var(--hn-mask); background-size: 100% 100%; mix-blend-mode: hard-light; }
 @media (prefers-reduced-motion: no-preference) {
     .hn-breathe { animation: hnBreathe 3.6s ease-in-out infinite; }
     .hn-breathe.hn-d1 { animation-delay: -1.2s; }
