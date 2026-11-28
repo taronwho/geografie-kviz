@@ -55,6 +55,9 @@
     const Puzzle = window.MudrlantPuzzle || null;
     // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52): pas, poznané položky a obory, Skládačka, Seřaď to, Jednohubka a Statistiky
     const BonusSync = window.MudrlantBonusSync || null;
+    // Hnízdo (nest.js logika, nest-ui.js obrazovky): sovička z vejce; bez skriptů se řádek na Dnes ani odměny z her neukážou
+    const Nest = window.MudrlantNest || null;
+    const NestUI = window.MudrlantNestUI || null;
     // Motivace (blok 32): tematické víkendy, prestiž po úrovni 100 a Pozvi kamarády
     const Weekend = window.MudrlantWeekend || null;
     const Prestige = window.MudrlantPrestige || null;
@@ -2778,6 +2781,7 @@
         if (screen === 'chain' && chainCtl) return { ...chainCtl.place(), topic: null };
         if (screen === 'sorting' && sortingCtl) return { ...sortingCtl.place(), topic: null };
         if (screen === 'puzzle' && puzzleCtl) return { ...puzzleCtl.place(), topic: null };
+        if (screen === 'nest' && nestCtl) return { ...nestCtl.place(), topic: null };
         // Úvod: sova z loga, název a dnešní datum
         if (screen !== 'round' || !current) return { logo: true, text: `${APP_NAME} · ${shortDay(getDayKey())}`, date: shortDay(getDayKey()), topic: null };
         const topic = TOPIC_BY_ID[current.topic];
@@ -3099,6 +3103,7 @@
         else if (screen === 'chain' && chainCtl) chainCtl.leave();
         else if (screen === 'sorting' && sortingCtl) sortingCtl.leave();
         else if (screen === 'puzzle' && puzzleCtl) puzzleCtl.leave();
+        else if (screen === 'nest' && nestCtl) nestCtl.leave();
         else renderHome();
         if (navTab === 'souperi') refreshTournaments();
     };
@@ -3107,7 +3112,7 @@
     // otázky (výsledek otázky, výsledek výzvy). Skrytá je, dokud hráč odpovídá: u jedné otázky od zadání po odpověď, v režimech
     // na čas a v sérii (Kvíz dne, Řetězovka, souboj s bossem, Bleskovka, Přežití) od první otázky po výsledek, a v běžící hře
     // Dobývání (mapa přes celou plochu a tahy na čas). Výsledek jedné otázky ji má jen na vyšším displeji (viz níž).
-    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], #puzzle-intro, #puzzle-done, #puzzle-error';
+    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
     const barShown = () => {
         if (screen === 'welcome' || !appContent.firstElementChild) return false;
         if (screen === 'home') return mainShown();
@@ -3323,6 +3328,7 @@
     let chainCtl = null; // ovladač Řetězovky (chain.js), založí se níž u Kvízu dne a Tajemné otázky
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
     let puzzleCtl = null; // ovladač Skládačky (puzzle.js), založí se níž za Řetězovkou
+    let nestCtl = null; // ovladač Hnízda (nest-ui.js), založí se níž za Skládačkou
     let minigameRankCtl = null; // pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js), založí se před nimi
     const chainSnapshotSeed = (day) => `mudrlant-retezovka-${day}`;
     const chainHomeTile = () => (chainCtl ? chainCtl.homeTile() : '');
@@ -3493,6 +3499,15 @@
     const CHIP_ART = 'h-6 w-6 -my-1 -ml-1';
     const dnesExtrasHtml = () => {
         const items = [];
+        // Hnízdo (nest-ui.js): sovička, nálada a „Co dnes potřebuje“, nebo Mudrlantova nabídka vejce
+        const nest = nestCtl ? nestCtl.home() : null;
+        if (nest) {
+            items.push({
+                strip: actionRow({ id: 'nest-row', attrs: `data-action="nest-open"${nest.offer ? ' data-nest-offer' : ''} data-nest-done="${nest.done ? 1 : 0}"`, art: nest.art(ROW_ART), title: escapeHtml(nest.title), text: escapeHtml(nest.text),
+                    cta: nest.cta, icon: 'chevron-right', gold: Boolean(nest.offer), hot: false }),
+                chip: `<button type="button" data-action="nest-open" data-nest-chip class="${HOME_CHIP}">${nest.art(CHIP_ART)}<span class="truncate">${escapeHtml(nest.offer ? 'Vejce od Mudrlanta' : nest.title.split(' · ')[0])}</span>${nest.done ? '' : '<span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span>'}</button>`
+            });
+        }
         const reveal = Mystery ? mysteryRevealView() : null;
         if (reveal) {
             items.push({
@@ -3615,6 +3630,8 @@
     const tabRootKey = () => `${navTab}${navSub ? `:${navSub}` : ''}`;
     const afterTabPaint = (wrap) => {
         applyProgress(wrap);
+        // Hnízdo: barva vejce v řádku na Dnes (vrstva s maskou)
+        if (nestCtl) nestCtl.tint(wrap);
         renderIcons(wrap);
         fitHome();
         watchRecentEnd();
@@ -4912,6 +4929,7 @@
         if (screen === 'chain') return !(chainCtl && chainCtl.isPlaying());
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
+        if (screen === 'nest') return !nestCtl || nestCtl.calm();
         if (mode === 'challenge' || mode === 'quiz') return false;
         return Boolean(round && round.answered);
     };
@@ -5249,12 +5267,13 @@
         skladacka: Puzzle ? Puzzle.parse(readJson(Puzzle.STORAGE_KEY)) : null,
         sorting: Sorting ? Sorting.parse(readJson(Sorting.KEY)) : null,
         snack: Snack ? Snack.parse(readJson(Snack.STORAGE_KEY)) : null,
-        stats: Stats ? Stats.parse(readJson(Stats.KEY)) : null
+        stats: Stats ? Stats.parse(readJson(Stats.KEY)) : null,
+        hnizdo: Nest ? Nest.parse(readJson(Nest.KEY)) : null
     });
     // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo
     const bonusWrite = (states) => {
-        const parsers = { learned: null, passport: Passport && Passport.parse, obor: Obor && Obor.parse, skladacka: Puzzle && Puzzle.parse, sorting: Sorting && Sorting.parse, snack: Snack && Snack.parse, stats: Stats && Stats.parse };
-        const keys = { learned: KEYS.learned, passport: Passport && Passport.KEY, obor: Obor && Obor.STORAGE_KEY, skladacka: Puzzle && Puzzle.STORAGE_KEY, sorting: Sorting && Sorting.KEY, snack: Snack && Snack.STORAGE_KEY, stats: Stats && Stats.KEY };
+        const parsers = { learned: null, passport: Passport && Passport.parse, obor: Obor && Obor.parse, skladacka: Puzzle && Puzzle.parse, sorting: Sorting && Sorting.parse, snack: Snack && Snack.parse, stats: Stats && Stats.parse, hnizdo: Nest && Nest.parse };
+        const keys = { learned: KEYS.learned, passport: Passport && Passport.KEY, obor: Obor && Obor.STORAGE_KEY, skladacka: Puzzle && Puzzle.STORAGE_KEY, sorting: Sorting && Sorting.KEY, snack: Snack && Snack.STORAGE_KEY, stats: Stats && Stats.KEY, hnizdo: Nest && Nest.KEY };
         let changed = false;
         for (const [part, value] of Object.entries(states)) {
             if (!keys[part] || !value) continue;
@@ -6506,6 +6525,9 @@
             recordPracticeRun();
         }
         writeJson(KEYS.stats, stats);
+        // Hnízdo: Dnešní otázky (od 3 témat za den) a trénink (každá 5. odpověď)
+        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length });
+        else if (mode === 'practice') nestGame('trenink');
         // Číselná otázka se ptá na čísla, ne na položku, Časové souvislosti na vztah v čase: do chyb, opakování ani poznaných položek nejdou
         if (isNumeric(current) || isTime(current)) { awardXp(stats); return; }
         // Neuhodnutá položka jde do seznamu chyb v učení, správně uhodnutá z něj zmizí a počítá se do postupu v okruzích
@@ -8017,6 +8039,7 @@
             progress.counters.survivalBest = Math.max(progress.counters.survivalBest, game.score);
             if (game.score >= 15) progress.counters.survivalFifteen += 1;
         }
+        if (game && (game.kind === 'blitz' || game.kind === 'survival')) nestGame('trenink');
         const badgeTitles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, badgeTitles);
@@ -8338,7 +8361,7 @@
                 Object.assign(round, { answered: true, correct, answer: choice.label, resultTab: 'about' });
                 noteModeAnswer(data, correct);
             },
-            awardXp: (xp) => awardModeXp(xp),
+            awardXp: (xp) => { nestGame('trenink'); return awardModeXp(xp); },
             topicOf: (id) => TOPIC_BY_ID[id], styleOf, categoryOf, questionPanel, answerPanel, mountPanels,
             offline: (error) => error instanceof NetworkError || !navigator.onLine
         });
@@ -12521,6 +12544,7 @@
         if (summary.correct >= DailyQuiz.QUESTIONS) progress.counters.quizPerfect += 1;
         progress.counters.quizBestStreak = Math.max(progress.counters.quizBestStreak, streak);
         earnStreakFreeze('q', day, streak);
+        nestGame('kviz');
         const titles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -12750,6 +12774,7 @@
         const before = loadProgress();
         const progress = { ...before, xp: before.xp + xp };
         progress.counters.mysterySolved = (progress.counters.mysterySolved || 0) + 1;
+        nestGame('tajemna');
         const titles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -13991,6 +14016,7 @@
                 progress.counters.chainDone = (progress.counters.chainDone || 0) + 1;
                 if (summary.full) progress.counters.chainFull = (progress.counters.chainFull || 0) + 1;
                 if (summary.full && !summary.rescued) progress.counters.chainClean = (progress.counters.chainClean || 0) + 1;
+                nestGame('retezovka');
                 const titles = grantBadges(progress);
                 saveProgress(progress);
                 announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -14016,7 +14042,7 @@
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
             style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl,
             // XP jako u Bleskovky (den hraní, odznaky, cíle, sezóna); strop a výši hlídá sorting.js
-            awardXp: (xp) => awardModeXp(xp)
+            awardXp: (xp) => { nestGame('razeni'); return awardModeXp(xp); }
         });
     }
 
@@ -14033,6 +14059,7 @@
                 const progress = { ...before, xp: before.xp + xp.total };
                 if (progress.counters.lastDay !== getDayKey()) { progress.counters.days += 1; progress.counters.lastDay = getDayKey(); }
                 chronicleLog({ xp: xp.total });
+                nestGame('skladacka');
                 const badges = grantBadges(progress);
                 saveProgress(progress);
                 announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, badges);
@@ -14043,6 +14070,19 @@
             }
         });
     }
+
+    // --- Hnízdo (nest.js, nest-ui.js): sovička z vejce; obrazovky Hnízdo, Sovi les a Tržnice, okna a odměny má nest-ui.js, sem patří napojení ---
+    // Řádek na záložce Dnes (dnesExtrasHtml), odměny z her (nestGame na konci her) a synchronizace do účtu přes bonus-sync.js (část hnizdo)
+    if (Nest && NestUI) {
+        nestCtl = NestUI.createController({
+            appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
+            showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
+            seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
+            changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: () => touchTip('nest')
+        });
+    }
+    // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)
+    const nestGame = (game, ctx = {}) => { try { if (nestCtl) nestCtl.reward(game, ctx); } catch (error) { /* Hnízdo nesmí rozbít hru */ } };
 
     // --- Týdenní turnaje ---
     // Pravidla a posun kol dělá databáze (supabase/schema.sql) a čistá logika je v tournament.js; tady se zobrazí karta na záložce Soupeři,
@@ -14596,6 +14636,8 @@
             chain: Boolean(chainCtl),
             // Seřaď to: tip, dokud hráč nedohrál žádné kolo
             sorting: Boolean(sortingCtl), sortingGames: sortingCtl ? sortingCtl.games() : 0,
+            // Hnízdo: tip, když hráč má vejce nebo sovičku
+            nest: Boolean(nestCtl && Nest && Nest.started(Nest.parse(readJson(Nest.KEY)))),
             // Hlasování o speciálním turnaji: jen když ho správce zveřejnil (schéma 34) a hráč ho viděl načtené
             poll: Boolean(Tournament && Tournament.pollView(tournamentPollState))
         });
@@ -16027,6 +16069,8 @@
         ...(sortingCtl ? sortingCtl.actions : {}),
         // Skládačka (puzzle.js)
         ...(puzzleCtl ? puzzleCtl.actions : {}),
+        // Hnízdo (nest-ui.js)
+        ...(nestCtl ? nestCtl.actions : {}),
         // Pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js)
         ...(minigameRankCtl ? minigameRankCtl.actions : {}),
         'challenge-retry': () => finishChallenge(true),
@@ -16250,6 +16294,8 @@
             if (sortingCtl) sortingCtl.back(); else renderHome();
         } else if (screen === 'puzzle') {
             if (puzzleCtl) puzzleCtl.back(); else renderHome();
+        } else if (screen === 'nest') {
+            if (nestCtl) nestCtl.back(); else renderHome();
         } else if (screen === 'mode') {
             confirmLeaveMode();
         } else if (screen === 'snack') {
