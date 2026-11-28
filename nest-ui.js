@@ -116,6 +116,7 @@
         let forestPage = 0;
         let forestPick = '';
         let busy = false; // běží líhnutí
+        let devCrack = 0; // vývojářský náhled prasklin na vejci (0–3, jen na obrazovce)
         let pendingEvents = [];
         const now = () => (deps.now ? deps.now() : Date.now());
         const today = () => deps.getDayKey();
@@ -186,7 +187,7 @@
                         <span class="hn-scale relative block h-full w-full" data-scale="0.6">
                             <span class="hn-egg-wobble${v.hatchReady ? ' hn-egg-ready' : ''} relative block h-full w-full">
                                 ${eggImg(c.eg, 'absolute inset-0 h-full w-full')}
-                                <span data-nest-cracks class="absolute inset-0">${[1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n} absolute inset-0 h-full w-full object-contain opacity-0`)).join('')}</span>
+                                <span data-nest-cracks class="absolute inset-0">${[1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n}${n <= devCrack ? ' hn-shown' : ''} absolute inset-0 h-full w-full object-contain opacity-0`)).join('')}</span>
                             </span>
                         </span>
                     </button>`;
@@ -587,6 +588,7 @@
                     ${row('data-menu="sklad"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700"><i data-lucide="archive" class="h-5 w-5"></i></span>', 'Sklad vajec', `${Nest.stored(state).length}/${Nest.STORE_MAX} vajec`)}
                     ${row('data-menu="sit"', img(`${ART}/pomocnik-babicka-sova.webp`, 'h-10 w-10 object-contain'), 'Hlídání babičkou sovou', sit.active ? `Hlídá do ${shortDate(sit.active.to)}` : `Na dovolenou · letos zdarma ještě ${sit.freeLeft}×${sit.items ? `, babičky ${sit.items}×` : ''}`)}
                     ${v && Nest.canSell(v.c) ? row('data-menu="sell"', `<span class="flex h-10 w-10 items-center justify-center">${feather('h-8 w-8')}</span>`, 'Předat do dobrých rukou', `Za ${Nest.sellPrice(v.c)} peříček, vzpomínka zůstane`) : ''}
+                    ${deps.dev && deps.dev() ? `<div data-nest-dev-row class="rounded-2xl border-2 border-dashed border-amber-400/70 p-1">${row('data-menu="dev"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"><i data-lucide="settings-2" class="h-5 w-5"></i></span>', 'Vývojář', 'Vejce, fáze, nemoci, čas a předměty na zkoušku')}</div>` : ''}
                     ${v && v.c.hatched ? row('data-menu="rename"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700"><i data-lucide="pencil" class="h-5 w-5"></i></span>', 'Přejmenovat', esc(v.name)) : ''}
                 </div>`, (event) => {
                 const button = event.target.closest('[data-menu]');
@@ -597,6 +599,7 @@
                 else if (which === 'sit') openSit();
                 else if (which === 'sell' && id) confirmSell(id);
                 else if (which === 'rename' && id) openName(id, false);
+                else if (which === 'dev') openDev();
             });
         };
         const openItems = () => {
@@ -698,6 +701,92 @@
                 const c = state.c[id];
                 return `<div class="flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-white px-1 py-1.5 text-center shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">${thumb(c, 'h-12 w-12 grayscale opacity-80')}<span class="block w-full truncate text-[11px] font-black text-slate-700 dark:text-slate-200">${esc(c.hatched ? c.name : 'Vejce')}</span><span class="block w-full truncate text-[10px] font-semibold text-slate-500 dark:text-slate-400">${END[c.end] || ''}${c.endDay ? ` · ${shortDate(c.endDay)}` : ''}</span></div>`;
             }).join('')}</div>` : '<p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zatím tu nic není.</p>', null);
+        };
+
+        // ----- Vývojář (jen ve vývojářském režimu): nástroje na zkoušku. Před prvním nástrojem app.js založí zkoušku se zálohou Hnízda
+        // (devBegin); Vrátit můj postup v Nastavení Hnízdo vrátí a během zkoušky se nic nesynchronizuje do účtu. Okno se posouvá uvnitř. -----
+        const DEV_BTN = 'min-h-[2.25rem] rounded-lg bg-slate-200 px-2 text-[11.5px] font-bold text-slate-700 active:scale-95 disabled:opacity-40 dark:bg-slate-700 dark:text-slate-200';
+        const DEV_SEL = 'min-h-[2.25rem] min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-1 text-[12px] font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100';
+        const DEV_H = 'mb-1 text-[10.5px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400';
+        let devForm = { s: 'ovalne-kropenate', c: 'modra', sp: '', item: 'brouci', count: 50, feathers: 500, care: true };
+        const openDev = (note = '') => {
+            const state = load();
+            const t = today();
+            const id = Nest.nestId(state);
+            const v = id ? Nest.creatureView(state, id, t) : null;
+            const b = (attrs, label, extra = '') => `<button type="button" ${attrs} class="${DEV_BTN} ${extra}">${esc(label)}</button>`;
+            const opt = (value, label, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
+            const section = (title, body) => `<section class="rounded-xl bg-white p-2 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/70 dark:ring-slate-700/70"><h3 class="${DEV_H}">${title}</h3>${body}</section>`;
+            const eggForm = `
+                <div class="flex gap-1"><select data-dev-field="s" aria-label="Tvar a vzor" class="${DEV_SEL}">${Object.keys(Nest.EGG_SHAPES).map(shape => opt(shape, `${shape.replace('-', ' ')} (${Nest.EGG_SHAPES[shape].tier === 'vzacne' ? 'vzácné' : 'běžné'})`, devForm.s)).join('')}</select>
+                <select data-dev-field="c" aria-label="Barva" class="${DEV_SEL} !flex-none w-[6.5rem]">${Object.entries(Nest.EGG_COLORS).map(([c, label]) => opt(c, label, devForm.c)).join('')}</select></div>
+                <div class="mt-1 flex gap-1"><select data-dev-field="sp" aria-label="Druh, který se vylíhne" class="${DEV_SEL}">${opt('', 'Druh: náhodně', devForm.sp)}${Nest.SPECIES_IDS.map(sp => opt(sp, Nest.SPECIES[sp].name, devForm.sp)).join('')}</select>
+                ${b('data-nest-dev="egg"', 'Do hnízda', '!bg-amber-500 !text-white')}${b('data-nest-dev="egg-store"', 'Do skladu')}</div>`;
+            const phases = [[0, 'Vejce'], ['ready', 'K líhnutí'], [1, 'Holátko'], [2, 'Mládě'], [3, 'Mladá sova'], [4, 'Dospívající'], [5, 'Dospělá → les']];
+            const body = `
+                <div data-nest-dev class="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-amber-400/70 p-2">
+                    <p class="flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojář</span><span class="font-bold normal-case tracking-normal">${deps.devTrial && deps.devTrial() ? 'zkušební stav' : 'první nástroj založí zkoušku'}</span></p>
+                    ${note ? `<p data-nest-dev-note role="status" class="text-[12px] font-bold text-emerald-700 dark:text-emerald-300">${esc(note)}</p>` : ''}
+                    <p class="text-[11.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${v ? esc(`V hnízdě: ${v.c.hatched ? `${v.name}, ${v.phaseName.toLowerCase()} (${v.species ? v.species.short : '?'})` : 'vejce'} · růst ${Nest.growth(v.c)} dní · ${v.mood.text}`) : 'Hnízdo je prázdné.'} Vrátit vše: Nastavení → Vrátit můj postup.</p>
+                    ${section('Vejce', eggForm)}
+                    ${section('Fáze', `<div class="flex flex-wrap gap-1">${phases.map(([p, label]) => b(`data-nest-dev="phase" data-value="${p}"`, label, v ? '' : 'opacity-40')).join('')}</div>
+                        <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Praskliny:</span>${[0, 1, 2, 3].map(n => b(`data-nest-dev="crack" data-value="${n}" aria-pressed="${devCrack === n}"`, String(n), devCrack === n ? '!bg-amber-500 !text-white' : '')).join('')}
+                        <span class="ml-2 text-[11px] font-bold text-slate-500">Druh:</span>${Nest.SPECIES_IDS.map(sp => b(`data-nest-dev="species" data-value="${sp}" ${v && v.c.sp === sp ? 'aria-pressed="true"' : ''}`, Nest.SPECIES[sp].short, v && v.c.sp === sp ? '!bg-amber-500 !text-white' : '')).join('')}</div>`)}
+                    ${section('Potřeby', v && v.list.total ? v.list.needs.map(need => `<div class="mb-1 flex items-center gap-1"><span class="w-20 text-[12px] font-bold text-slate-700 dark:text-slate-200">${esc(need.label)} <span class="tabular-nums text-slate-400">${need.level}</span></span>${[0, 50, 100].map(level => b(`data-nest-dev="need" data-need="${need.id}" data-value="${level}"`, String(level), 'flex-1')).join('')}</div>`).join('') : '<p class="text-[11.5px] text-slate-500">Nic nepotřebuje.</p>')}
+                    ${section('Nemoci', `<div class="flex flex-wrap gap-1">${Object.keys(Nest.ILLS).map(ill => b(`data-nest-dev="sick" data-value="${ill}"`, Nest.ILLS[ill].name)).join('')}${b('data-nest-dev="sick" data-value="cure"', 'Vyléčit vše', '!bg-emerald-100 !text-emerald-900')}</div>`)}
+                    ${section('Zanedbání', `<div class="flex flex-wrap gap-1">${Nest.DEV_NEGLECT.map(([days, label]) => b(`data-nest-dev="neglect" data-value="${days}"`, `${label} (${days} d)`)).join('')}</div>`)}
+                    ${section('Čas', `<div class="flex flex-wrap items-center gap-1">${b('data-nest-dev="day"', '+1 den')}<label class="flex min-h-[2.25rem] items-center gap-1 px-1 text-[12px] font-bold text-slate-700 dark:text-slate-200"><input type="checkbox" data-dev-field="care" ${devForm.care ? 'checked' : ''} class="h-4 w-4">s péčí</label>${b('data-nest-dev="day-care"', '+1 den s hotovou péčí')}${b('data-nest-dev="grow"', 'Dorůst do další fáze')}</div>`)}
+                    ${section('Předměty a peříčka', `<div class="flex gap-1"><select data-dev-field="item" aria-label="Předmět" class="${DEV_SEL}">${Nest.ITEM_IDS.map(item => opt(item, Nest.ITEMS[item].name, devForm.item)).join('')}</select>
+                        <input data-dev-field="count" type="number" min="1" max="9999" value="${devForm.count}" aria-label="Počet" class="${DEV_SEL} !flex-none w-16">${b('data-nest-dev="give"', 'Přidat')}</div>
+                        <div class="mt-1 flex gap-1"><input data-dev-field="feathers" type="number" min="1" max="999999" value="${devForm.feathers}" aria-label="Peříčka" class="${DEV_SEL}">${b('data-nest-dev="feathers"', 'Přidat peříčka')}${b('data-nest-dev="all-items"', 'Vše ×99')}</div>`)}
+                </div>`;
+            deps.showDialog('Hnízdo – vývojář', body, { onClick: (event) => {
+                const button = event.target.closest('[data-nest-dev]');
+                if (button && button.tagName === 'BUTTON') devRun(button);
+            }, onInput: (event) => {
+                const field = event.target.closest('[data-dev-field]');
+                if (!field) return;
+                const key = field.dataset.devField;
+                devForm = { ...devForm, [key]: field.type === 'checkbox' ? field.checked : field.type === 'number' ? Math.max(1, Math.floor(Number(field.value) || 1)) : field.value };
+            } });
+            const overlay = typeof document !== 'undefined' && document.getElementById('dialog-overlay');
+            if (overlay) {
+                // Výběry (select) a zaškrtávátko hlásí změnu i událostí change
+                overlay.querySelectorAll('select[data-dev-field], input[type="checkbox"][data-dev-field]').forEach(field => field.addEventListener('change', () => {
+                    devForm = { ...devForm, [field.dataset.devField]: field.type === 'checkbox' ? field.checked : field.value };
+                }));
+            }
+        };
+        const devRun = (button) => {
+            const kind = button.dataset.nestDev;
+            const value = button.dataset.value;
+            if (kind === 'crack') { devCrack = Number(value) || 0; view = 'nest'; render(); openDev(`Praskliny: ${devCrack}`); return; }
+            if (deps.devBegin) deps.devBegin();
+            const t = today();
+            const state = load();
+            const egg = { s: devForm.s, c: devForm.c, sp: devForm.sp };
+            let result = null;
+            let note = button.textContent.trim();
+            if (kind === 'egg') { result = Nest.devEgg(state, t, egg, now()); devCrack = 0; }
+            else if (kind === 'egg-store') result = Nest.devGive(state, t, { eggs: [egg] }, now());
+            else if (kind === 'phase') { result = Nest.devPhase(state, t, value === 'ready' ? 'ready' : Number(value), now()); devCrack = 0; }
+            else if (kind === 'species') result = Nest.devSpecies(state, t, value, now());
+            else if (kind === 'need') { result = Nest.devNeed(state, t, button.dataset.need, Number(value), now()); note = `${Nest.NEEDS[button.dataset.need].label}: ${value}`; }
+            else if (kind === 'sick') result = Nest.devSick(state, t, value, now());
+            else if (kind === 'neglect') result = Nest.devNeglect(state, t, Number(value), now());
+            else if (kind === 'day') { result = Nest.devDay(state, t, devForm.care, now()); note = devForm.care ? '+1 den s péčí' : '+1 den bez péče'; }
+            else if (kind === 'day-care') result = Nest.devDay(state, t, true, now());
+            else if (kind === 'grow') result = Nest.devGrow(state, t, now());
+            else if (kind === 'give') { result = Nest.devGive(state, t, { items: { [devForm.item]: devForm.count } }, now()); note = `+${devForm.count}× ${Nest.ITEMS[devForm.item].name}`; }
+            else if (kind === 'feathers') { result = Nest.devGive(state, t, { feathers: devForm.feathers }, now()); note = `+${devForm.feathers} peříček`; }
+            else if (kind === 'all-items') result = Nest.devGive(state, t, { items: Object.fromEntries(Nest.ITEM_IDS.map(item => [item, 99])) }, now());
+            if (!result || !result.ok) { deps.showToast((result && result.reason) || 'Tohle nejde.'); return; }
+            save(result.state);
+            // Události (nemoc, odlet, dospělost) ukáže obrazovka až po zavření panelu; tady jen poznámka
+            if (result.events && result.events.length) note += ` · ${result.events.map(e => ({ sick: 'nemoc', flown: 'odletěla', cooled: 'vejce zchladlo', adult: 'dospělá v lese', 'new-egg': 'nové vejce', 'stored-cooled': 'vejce ve skladu vychladlo' }[e.kind] || e.kind)).join(', ')}`;
+            view = view || 'nest';
+            render();
+            openDev(note);
         };
 
         // ----- Líhnutí: praskliny 1–3, vršek skořápky odletí, z dolní půlky vykoukne holátko; při „omezit pohyb“ jen prolínání -----
