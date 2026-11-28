@@ -40,6 +40,66 @@
     };
     // Malý obrázek sovičky nebo vejce (řádek na Dnes, sklad, les)
     const thumb = (c, cls, expr = 'base') => (c.hatched ? img(Nest.owlArt(c.sp || 'sycek', Nest.phaseOf(c), expr), `${cls} object-contain`) : eggImg(c.eg, cls));
+    // ----- Živé prostředí: vrstvy přes pozadí (pozadí se nepřekresluje), jen transform a opacity; při „omezit pohyb“ stojí (src/input.css .hn-amb) -----
+    // Souřadnice jsou v obrázku pozadí (0–1); placeScene je převede na procenta vrstvy, která přesně kryje vykreslené pozadí.
+    // Listy jsou výřezy z pozadí s měkkým okrajem, které se kolem stopky jemně pohupují.
+    const LEAVES = [[0, 0.43, 0.2, 0.16, 'r'], [0.78, 0.21, 0.22, 0.14, 'l'], [0.86, 0.62, 0.14, 0.18, 'l']];
+    const at = (x, y, w = 0, h = 0) => `data-at="${x},${y},${w},${h}"`;
+    const dots = (cls, list) => list.map(([x, y], i) => `<span class="${cls} hn-a${i % 6} absolute" ${at(x, y)}></span>`).join('');
+    const sceneHtml = (tod) => {
+        const bg = `${ART}/hnizdo-${tod}.webp`;
+        const parts = LEAVES.map(([x, y, w, h, o], i) => `<span class="hn-leaf hn-o-${o} hn-a${i} absolute" ${at(x, y, w, h)} data-bg="${bg}"></span>`);
+        if (tod === 'den') {
+            // Sluneční paprsky pulzují, ve světle plují zrnka prachu
+            parts.push(`<span class="hn-ray absolute" ${at(0.3, 0.1, 0.5, 0.46)}></span>`);
+            parts.push(dots('hn-mote', [[0.42, 0.42], [0.5, 0.36], [0.58, 0.47], [0.47, 0.3], [0.62, 0.38], [0.53, 0.5]]));
+        } else if (tod === 'soumrak') {
+            // Lampička v dutině bliká, přilétne pár světlušek
+            parts.push(`<span class="hn-glow hn-flicker absolute" ${at(0.635, 0.378, 0.22, 0.124)}></span>`);
+            parts.push(dots('hn-firefly', [[0.25, 0.62], [0.7, 0.66], [0.4, 0.33], [0.82, 0.52]]));
+        } else {
+            // Měsíční světlo dýchá, hvězdy se třpytí, světlušky bloudí
+            parts.push(`<span class="hn-moonlight absolute" ${at(0.22, 0.08, 0.6, 0.5)}></span>`);
+            parts.push(`<span class="hn-moonglow absolute" ${at(0.59, 0.015, 0.3, 0.17)}></span>`);
+            parts.push(dots('hn-star', [[0.55, 0.05], [0.63, 0.19], [0.92, 0.05], [0.96, 0.2], [0.06, 0.07], [0.14, 0.18], [0.5, 0.13], [0.03, 0.3]]));
+            parts.push(dots('hn-firefly', [[0.22, 0.42], [0.74, 0.47], [0.3, 0.66], [0.68, 0.7], [0.5, 0.36]]));
+        }
+        return `<div data-nest-scene="${tod}" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${parts.join('')}</div>`;
+    };
+    // Sovi les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
+    const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];
+    const forestSceneHtml = () => `<div data-nest-scene="les" aria-hidden="true" class="hn-amb pointer-events-none absolute inset-x-0 top-[-7.143%] h-[114.286%]">
+            ${LANTERNS.map(([x, y], i) => `<span class="hn-glow hn-flicker hn-a${i} absolute" ${at(x - 0.08, y - 0.045, 0.16, 0.09)}></span><span class="hn-lantern hn-a${i} absolute" ${at(x - 0.035, y - 0.04, 0.07, 0.07)} data-bg="${ART}/sovi-les.webp"></span>`).join('')}
+            ${dots('hn-firefly', [[0.2, 0.3], [0.8, 0.4], [0.45, 0.55], [0.15, 0.78], [0.75, 0.8], [0.55, 0.22]])}
+        </div>`;
+    // Rozmístění: procenta z data-at, výřez z pozadí přes velikost a polohu obrázku pozadí (CSSOM, ne inline styl v HTML)
+    const placeScene = (scope) => {
+        scope.querySelectorAll('[data-nest-scene] [data-at]').forEach(el => {
+            const [x, y, w, h] = el.dataset.at.split(',').map(Number);
+            el.style.left = `${x * 100}%`;
+            el.style.top = `${y * 100}%`;
+            if (w) el.style.width = `${w * 100}%`;
+            if (h) el.style.height = `${h * 100}%`;
+            if (el.dataset.bg && w && h) {
+                el.style.backgroundImage = `url("${el.dataset.bg}")`;
+                el.style.backgroundSize = `${100 / w}% ${100 / h}%`;
+                el.style.backgroundPosition = `${x / (1 - w) * 100}% ${y / (1 - h) * 100}%`;
+            }
+        });
+    };
+    // Vrstva Hnízda kryje pozadí tak, jak ho vykreslí object-cover s object-position 50 % 60 % (pozadí 1080 × 1912)
+    const fitScene = (scope) => {
+        const stage = scope && scope.querySelector('[data-nest-stage]');
+        const layer = stage && stage.querySelector('[data-nest-scene]');
+        if (!layer) return;
+        const rect = stage.getBoundingClientRect();
+        const width = Math.max(rect.width, rect.height * 1080 / 1912);
+        const height = width * 1912 / 1080;
+        layer.style.width = `${width}px`;
+        layer.style.height = `${height}px`;
+        layer.style.left = `${(rect.width - width) * 0.5}px`;
+        layer.style.top = `${(rect.height - height) * 0.6}px`;
+    };
     const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
     const BTN_SOFT = 'btn-3d-light flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-white px-3 text-sm font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100';
     const ROOT = 'flex h-full min-h-0 w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:p-2 dark:bg-slate-900';
@@ -105,9 +165,11 @@
             wrap.querySelectorAll('[data-scale]').forEach(el => { el.style.setProperty('--hn-scale', el.dataset.scale); });
             deps.renderIcons(deps.appContent);
             tint(deps.appContent);
+            placeScene(deps.appContent);
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             if (name === 'forest') fitForest();
+            else fitScene(wrap);
             showEvents();
         };
 
@@ -115,7 +177,7 @@
         const owlStage = (state, v) => {
             const c = v.c;
             const tod = timeOfDay(pragueHour());
-            const bg = img(`${ART}/hnizdo-${tod}.webp`, 'absolute inset-0 h-full w-full object-cover object-[50%_60%]');
+            const bg = img(`${ART}/hnizdo-${tod}.webp`, 'absolute inset-0 h-full w-full object-cover object-[50%_60%]') + sceneHtml(tod);
             const sit = Nest.activeSit(state, today());
             let body;
             if (!c.hatched) {
@@ -190,7 +252,7 @@
                 <div id="nest-screen" data-nest-screen="nest" data-nest-empty class="fade-in ${ROOT}">
                     ${head('Hnízdo', 'Prázdné hnízdo')}
                     <div data-nest-stage class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800">
-                        ${img(`${ART}/hnizdo-${timeOfDay(pragueHour())}.webp`, 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}
+                        ${img(`${ART}/hnizdo-${timeOfDay(pragueHour())}.webp`, 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}${sceneHtml(timeOfDay(pragueHour()))}
                         <button type="button" data-action="nest-forest" class="absolute bottom-2 left-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 pl-1 pr-2.5 text-[12.5px] font-black text-white"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Sovi les</button>
                     </div>
                     <p class="shrink-0 px-1 text-center text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">V hnízdě je místo pro nové vejce. ${count ? `Ve skladu máš ${plural(count, 'vejce', 'vejce', 'vajec')}.` : 'Vejce koupíš v Tržnici za peříčka.'}</p>
@@ -247,12 +309,15 @@
                 const c = state.c[id];
                 const gift = Nest.giftReady(state, id, t);
                 const [x, y] = PERCHES[index];
+                // Sovy jen dýchají, mrkají, natáčejí hlavu a občas poskočí na místě (létání zatím ne)
                 return `
                     <button type="button" data-action="nest-owl" data-id="${esc(id)}" data-perch="${index}" aria-label="${esc(`${c.name || 'Sova'}${gift ? ', má pro tebe dárek' : ''}. Klepni a pohlaď ji`)}" class="hn-perch absolute" data-x="${x}" data-y="${y}">
                         <span class="hn-breathe hn-d${index % 3} relative block h-full w-full">
-                            ${img(Nest.owlArt(c.sp, 5), 'absolute inset-0 h-full w-full object-contain')}
-                            ${img(Nest.owlArt(c.sp, 5, 'zavrene'), `hn-blink hn-d${index % 3} absolute inset-0 h-full w-full object-contain`)}
-                            ${img(Nest.owlArt(c.sp, 5, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}
+                            <span class="hn-look hn-hopper hn-p${index} relative block h-full w-full">
+                                ${img(Nest.owlArt(c.sp, 5), 'absolute inset-0 h-full w-full object-contain')}
+                                ${img(Nest.owlArt(c.sp, 5, 'zavrene'), `hn-blink hn-d${index % 3} absolute inset-0 h-full w-full object-contain`)}
+                                ${img(Nest.owlArt(c.sp, 5, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}
+                            </span>
                         </span>
                         ${gift ? `<span class="hn-gift pointer-events-none absolute -right-1 -top-1">${img(`${ART}/darek-od-sovy.webp`, 'h-7 w-7 object-contain drop-shadow')}</span>` : ''}
                     </button>`;
@@ -280,6 +345,7 @@
                     <div data-forest-wrap class="relative flex min-h-[10rem] flex-1 items-center justify-center overflow-hidden rounded-[1.4rem] bg-slate-900">
                         <div data-forest-box class="relative h-full overflow-hidden">
                             ${img(`${ART}/sovi-les.webp`, 'absolute inset-0 h-full w-full object-cover')}
+                            ${forestSceneHtml()}
                             ${owls}
                             <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                         </div>
@@ -704,7 +770,7 @@
 
         const actions = {
             'nest-open': () => open('nest'),
-            'nest-offer': () => open('nest'),
+            'nest-offer': () => openOffer(),
             'nest-care': (button) => {
                 const need = button.dataset.need;
                 if (button.dataset.done === '1') { deps.showToast('Na dnes už hotovo.'); return; }
@@ -773,8 +839,15 @@
             'nest-memories': () => openMemories()
         };
         // Na obrazovce Hnízda se překreslí po změně velikosti (voliéra drží poměr stran)
-        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (view === 'forest' && root() && root().dataset.nestScreen === 'forest') fitForest(); });
-        return { open, leave, back, place, home, reward, actions, tint, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (view === 'forest' && root() && root().dataset.nestScreen === 'forest') fitForest(); else if (view === 'nest' && root()) fitScene(root()); });
+        // Nenápadný čip u Režimů na záložce Hrát: hráč, který vejce odmítl, si ho může vzít později (true = ukázat)
+        const offerChip = () => {
+            try {
+                const state = load();
+                return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
+            } catch (error) { return false; }
+        };
+        return { open, leave, back, place, home, reward, actions, tint, offerChip, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

@@ -132,6 +132,13 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         assert.equal(await tab.$('#nest-row'), null, 'Teď ne: nabídka až za týden');
         let state = await nestState(tab);
         assert.deepEqual(state.offer, { n: 1, next: Nest.addDays(day, 7) });
+        // Cesta zpět: nenápadný čip Hnízdo u Režimů na záložce Hrát otevře nabídku hned
+        await nav.go(tab, 'hrat');
+        await tab.waitForSelector('[data-action="nest-offer"]');
+        await assertFits(tab, 'Hrát s čipem Hnízdo');
+        await tab.click('[data-action="nest-offer"]');
+        await tab.waitForSelector('#dialog-overlay [data-offer="no"]');
+        await closeDialog(tab);
 
         // Za týden znovu: Postarám se → vejce v hnízdě
         await tab.evaluate((next) => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); s.offer.next = next; localStorage.setItem('mudrlant.hnizdo', JSON.stringify(s)); }, day);
@@ -207,6 +214,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         await tab.click('[data-action="nest-pet"]');
         assert.equal((await nestState(tab)).c['e-prvni'].pet, day);
         await assertFits(tab, 'Hnízdo, na dnes hotovo');
+        // „Omezit pohyb“: prostředí stojí (žádná animace vrstvy přes pozadí)
+        assert.equal(await tab.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-nest-scene]')).length), 0);
         // Menu: povaha zatím „???“ (mládě), sklad, hlídání
         await tab.click('[data-action="nest-menu"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-about]');
@@ -334,6 +343,17 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
             await assertFits(tab, `Hnízdo ${name}`);
             await tab.waitForTimeout(400);
             await shot(tab, `hnizdo-${name}`);
+            // Živé prostředí: vrstva kryje pozadí, listy jsou výřezy z něj; animuje se jen transform a opacity
+            const scene = await tab.evaluate(() => {
+                const layer = document.querySelector('[data-nest-stage] [data-nest-scene]');
+                const names = new Set(document.getAnimations().map(a => a.animationName).filter(n => /^hn(Sway|Ray|Mote|Firefly|Firefly2|Twinkle|Flicker|Moon)$/.test(n)));
+                const leaf = layer.querySelector('.hn-leaf');
+                return { kind: layer.dataset.nestScene, wide: layer.getBoundingClientRect().width >= layer.parentElement.getBoundingClientRect().width - 1, leafBg: getComputedStyle(leaf).backgroundImage, names: [...names] };
+            });
+            assert.ok(['den', 'soumrak', 'noc'].includes(scene.kind));
+            assert.ok(scene.wide, 'vrstva kryje celou scénu');
+            assert.match(scene.leafBg, /hnizdo-(den|soumrak|noc)\.webp/);
+            assert.ok(scene.names.includes('hnSway'), `animace prostředí běží: ${scene.names}`);
             await tab.click('[data-action="nest-forest"]');
             await tab.waitForSelector('[data-nest-screen="forest"]');
             await tab.click('[data-action="nest-owl"]');
@@ -341,6 +361,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
             await assertFits(tab, `Sovi les ${name}`);
             await tab.waitForTimeout(400);
             await shot(tab, `les-${name}`);
+            const forestAnims = await tab.evaluate(() => [...new Set(document.getAnimations().map(a => a.animationName))]);
+            for (const anim of ['hnSwing', 'hnFirefly', 'hnTilt', 'hnPerchHop']) assert.ok(forestAnims.includes(anim), `Sovi les: ${anim}`);
+            assert.ok(!forestAnims.includes('hnFlight'), 'sovy nelétají');
             await tab.click('[data-nest-feathers]');
             await tab.waitForSelector('[data-nest-screen="market"]');
             await assertFits(tab, `Tržnice ${name}`);
