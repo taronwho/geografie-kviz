@@ -344,6 +344,60 @@
         };
         return { nation, places, shows };
     };
+    // Od WORDS_FROM (29. 11. 2026, zpětná vazba hráče k Tajemné otázce 28. 11. – módní návrhář, 6. nápověda z 8 „Odpověď má 2 slova.“:
+    // „Počet slov je slabší nápověda, takže by měla být někde ze začátku, navíc u jména to není žádná nápověda vlastně“; dřívější dny,
+    // rozehrané nebo zamrzlé na serveru, zůstávají, jak byly): počet slov odpovědi je slabá nápověda (WORDS_SCORE), přijde brzy (u otázky
+    // s dost materiálem spojená se sousední slabou nápovědou, ne s textem), ale jen když něco říká. Počet slov, který má v kategorii nejvíc
+    // položek nebo aspoň USUAL_SHARE z nich (jméno a příjmení osobnosti, rodové a druhové jméno živočicha či rostliny, jednoslovný prvek),
+    // se neukáže (riddle.usualWords z dat tématu, riddleOf; u otázky sestavené bez nich jsou obvyklá jedno a dvě slova), název se závorkou
+    // také ne. Tvar názvu z dat tématu (počet slov, první písmeno – SHAPE_LABELS) mezi fakty nebude. Počet písmen (zúží hodně) zůstane
+    // záložní nápovědou, poslední před fotkou (prázdné hodiny před ním). Chudou otázku doplní nejdřív slabší existující materiál: fakta
+    // z plánu nápověd otázky na název, která vypadla jen kvůli možnostem (mají je všechny čtyři – tajemná otázka možnosti neukazuje;
+    // riddle.spare), další věty popisu, fakta a otázky ano/ne po jednom; vše seřazené od nejslabšího. První střední nápovědou nebude stát,
+    // kraj ani kuchyně, když je po ruce jiná, a suroviny jídla napoví stejně jako kuchyně (přirážka PLACE_BOOST), takže nejsou v první.
+    const WORDS_FROM = '2026-11-29';
+    const WORDS_SCORE = 0.15;
+    const USUAL_SHARE = 0.4;
+    const USUAL_FALLBACK = [1, 2];
+    const SHAPE_LABELS = new Set(['Název', 'Název má', 'Jméno']);
+    const INGREDIENT_LABELS = new Set(['Suroviny']);
+    const SPARE_FACTS = 8;
+    // Název bez závorky na konci (Vítězný oblouk (Paříž) – v závorce je jen rozlišení, odpověď ji nemá)
+    const bareName = (name) => String(name || '').replace(/\s*\([^()]*\)\s*$/u, '').trim() || String(name || '').trim();
+    // Typické počty slov názvu v kategorii položky: nejčastější a každý, který má aspoň USUAL_SHARE položek kategorie
+    const usualWordsOf = (item, items) => {
+        const counts = new Map();
+        (items || []).forEach(other => { if (other && other.c === item.c && other.n) { const n = wordCount(bareName(other.n)); counts.set(n, (counts.get(n) || 0) + 1); } });
+        const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+        if (!total) return [];
+        const top = Math.max(...counts.values());
+        return [...counts].filter(([, count]) => count === top || count >= total * USUAL_SHARE).map(([n]) => n).sort((a, b) => a - b);
+    };
+    // Čím je položka známá (Známé dílo: žárovka, fonograf) a suroviny jídla – i malými písmeny silné, chudou otázku nedoplní
+    const KNOWN_FOR_LABELS = new Set(['Známé dílo', 'Známé objevy a díla', 'Cesty a objevy', 'Díla', 'Rekord']);
+    // Fakta z plánu nápověd otázky na název (topic.hints, jinak topic.facts), kterými se doplní chudá otázka: bez tvaru názvu, bez faktů,
+    // které odpověď prozradí, a jen slabá – bez vlastních jmen (díla, osoby, kluby) a bez údajů, které už říká popis (texts) a které
+    // přísné zakrytí v popisu schová (Tesla, SpaceX; letopočet; město). Stát a kuchyně (LAND_LABELS) smí i tak: národnost nechá popis
+    // od LAND_TEXT_FROM vidět, fakt ji jen řekne dřív; ostatní místa (kraj, pohoří) s velkým písmenem, když je popis neříká.
+    const spareFactsOf = (item, ctx, question, reveals, { core = null, texts = [], typeLabel = '' } = {}) => {
+        try {
+            const type = (question && question.type) || 'name';
+            const plan = (ctx.topic.hints && ctx.topic.hints(item, ctx, type)) || (ctx.topic.facts ? [{ kind: 'facts', facts: ctx.topic.facts(item, ctx, type) }] : []);
+            const said = [typeLabel, ...(Array.isArray(texts) ? texts : [])].filter(text => typeof text === 'string' && text).join(' · ');
+            const visible = (fact) => { try { return Boolean(said) && Boolean(core && core.isFactVisible) && core.isFactVisible(fact.value, said, fact.label); } catch (error) { return true; } };
+            const seen = new Set();
+            return (Array.isArray(plan) ? plan : []).filter(step => step && step.kind === 'facts' && Array.isArray(step.facts)).flatMap(step => step.facts)
+                .filter(fact => fact && typeof fact.label === 'string' && fact.value !== undefined && fact.value !== null && String(fact.value).trim())
+                .map(fact => ({ label: fact.label.trim(), value: String(fact.value).trim() }))
+                .filter(fact => fact.label.length <= 30 && fact.value.length <= 80 && !SHAPE_LABELS.has(fact.label) && !KNOWN_FOR_LABELS.has(fact.label)
+                    && !INGREDIENT_LABELS.has(fact.label) && !reveals(fact.value))
+                .filter(fact => LAND_LABELS.has(fact.label) || (!visible(fact) && (LOCATION_LABELS.has(fact.label) || !/\p{Lu}/u.test(fact.value))))
+                .filter(fact => { const key = `${fact.label}|${fact.value}`; if (seen.has(key)) return false; seen.add(key); return true; })
+                .slice(0, SPARE_FACTS);
+        } catch (error) {
+            return [];
+        }
+    };
     // Vědecký a latinský název bývá odpovědi podobný (Canis familiaris, Hydrogenium, Origanum vulgare = oregano): u známé položky silný
     // fakt (až za větami popisu jako značka), u méně známé slabší
     const NAME_LABELS = new Set(['Vědecký název', 'Latinsky']);
@@ -370,6 +424,8 @@
         if (part.type === 'compass') return part.km <= COMPASS_NEAR_KM ? 0.18 : 0.42;
         if (part.type === 'keywords') return 0.4 + 0.03 * part.words.length;
         if (part.type === 'related') return part.strong ? 1.4 : 0.9;
+        // Počet slov odpovědi (od WORDS_FROM): slabá nápověda, slabší než doba
+        if (part.type === 'note' && part.words) return WORDS_SCORE;
         return 0.3;
     };
     const revealScore = (clue) => clue.parts.reduce((sum, part) => sum + partScore(part), 0);
@@ -808,12 +864,17 @@
             }
             const shown = core && String(day) >= NAMES_FROM && Array.isArray(texts) && texts.length
                 ? relatedNames(item, { ctx, question, facts: list, texts }) : [];
+            // Pro nápovědy od WORDS_FROM: typické počty slov názvu v kategorii a fakta, kterými se doplní chudá otázka
+            const usualWords = usualWordsOf(item, ctx.items);
+            const spare = spareFactsOf(item, ctx, question, reveals, { core, texts, typeLabel });
             return {
                 yesno: yesNoOf(item, { topicId, coords: validCoords(coords) ? { lat: Number(coords.lat), lon: Number(coords.lon) } : null, continent, year, typeLabel }),
                 era: eraOf(item, topicId, year),
                 keywords: keywords.length >= 2 ? keywords : [],
                 related,
-                ...(shown.length ? { names: shown } : {})
+                ...(shown.length ? { names: shown } : {}),
+                ...(usualWords.length ? { usualWords } : {}),
+                ...(spare.length ? { spare } : {})
             };
         } catch (error) {
             return null;
@@ -844,13 +905,16 @@
     // Uložená otázka dne pochází z localStorage: krátké nápovědy jen v očekávaném tvaru (starší otázka je nemá vůbec)
     const shortText = (value, max = 80) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
     const cleanRiddle = (raw) => {
-        if (!raw || typeof raw !== 'object') return { yesno: [], era: null, keywords: [], related: null, names: [] };
+        if (!raw || typeof raw !== 'object') return { yesno: [], era: null, keywords: [], related: null, names: [], usualWords: [], spare: [] };
         const yesno = (Array.isArray(raw.yesno) ? raw.yesno : []).filter(entry => entry && shortText(entry.q) && typeof entry.a === 'boolean').slice(0, 3).map(entry => ({ q: shortText(entry.q), a: entry.a }));
         const era = raw.era && shortText(raw.era.label, 30) && shortText(raw.era.value, 60) ? { label: shortText(raw.era.label, 30), value: shortText(raw.era.value, 60) } : null;
         const keywords = (Array.isArray(raw.keywords) ? raw.keywords : []).map(word => shortText(word, 32)).filter(Boolean).slice(0, 3);
         const related = raw.related && shortText(raw.related.name, 60) ? { name: shortText(raw.related.name, 60), strong: Boolean(raw.related.strong) } : null;
         const names = (Array.isArray(raw.names) ? raw.names : []).filter(word => typeof word === 'string' && word.length <= 40 && /^\p{Lu}[\p{L}\-']*$/u.test(word)).slice(0, MAX_NAMES);
-        return { yesno, era, keywords: keywords.length >= 2 ? keywords : [], related, names };
+        const usualWords = (Array.isArray(raw.usualWords) ? raw.usualWords : []).filter(count => Number.isInteger(count) && count >= 1 && count <= 40).slice(0, 6);
+        const spare = (Array.isArray(raw.spare) ? raw.spare : []).filter(fact => fact && shortText(fact.label, 30) && shortText(fact.value, 80) && !SHAPE_LABELS.has(shortText(fact.label, 30)))
+            .slice(0, SPARE_FACTS).map(fact => ({ label: shortText(fact.label, 30), value: shortText(fact.value, 80) }));
+        return { yesno, era, keywords: keywords.length >= 2 ? keywords : [], related, names, usualWords, spare };
     };
     // Přesný fakt přijde až po hrubé nápovědě, která o něm mluví (počet obyvatel po „Má víc než milion obyvatel?“, rok po době vzniku),
     // a nebude ani v první nápovědě – jinak by ano/ne a doba nic nepřidaly
@@ -864,14 +928,15 @@
         'Narození', 'Úmrtí', 'Život', 'Vláda', 'V úřadu', 'Kariéra', 'Termín'];
     // Osm nápověd z dat otázky (tvar createRoundData v app.js): data = { typeLabel, questionText, hints, leadFacts, photoUrl, questionImage,
     // name, coords, topic, category, isCzech, riddle, question: { choices } }. 1. druh a téma (a nejslabší fakt), pak krátké nápovědy
-    // (ano/ne, vzdálenost a směr od Prahy, doba, indicie, související jméno), fakta, obrazová nápověda tématu (slepá mapa, osa…) a věty
-    // popisu (odpověď i vlastní jména zakrytá) – seřazené od nejslabší; předposlední rozmazaná fotka; poslední ostrá fotka.
-    // Každá nápověda: { n, hour, title, icon, parts: [{ type: 'type' | 'facts' | 'text' | 'visual' | 'photo' | 'yesno' | 'compass' | 'era'
-    // | 'keywords' | 'related' | 'pattern' | 'choices' | 'note', … }] }
-    // day = den otázky (pravidla podle dne, PLACE_ORDER_FROM); bez dne jako dřív
+    // (ano/ne, vzdálenost a směr od Prahy, doba, indicie, související jméno, od WORDS_FROM počet slov), fakta, obrazová nápověda tématu
+    // (slepá mapa, osa…) a věty popisu (odpověď i vlastní jména zakrytá) – seřazené od nejslabší; předposlední rozmazaná fotka; poslední
+    // ostrá fotka. Každá nápověda: { n, hour, title, icon, parts: [{ type: 'type' | 'facts' | 'text' | 'visual' | 'photo' | 'yesno' | 'compass'
+    // | 'era' | 'keywords' | 'related' | 'pattern' | 'choices' | 'note' (počet slov s words: počet), … }] }
+    // day = den otázky (pravidla podle dne, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM); bez dne jako dřív
     const buildClues = (data, { topicTitle = '', day = '' } = {}) => {
         const placeOrder = String(day) >= PLACE_ORDER_FROM;
         const landText = String(day) >= LAND_TEXT_FROM;
+        const wordsDay = String(day) >= WORDS_FROM;
         const hints = (data && Array.isArray(data.hints)) ? data.hints : [];
         const riddle = cleanRiddle(data && data.riddle);
         // Fakt, ze kterého je indicie, odpadne celý (indicie je jeho hádankovou podobou); související jméno z výčtu ve faktu chybí
@@ -881,16 +946,31 @@
         const covered = new Set([...COVERS.filter(([pattern]) => riddle.yesno.some(entry => pattern.test(entry.q))).flatMap(([, labels]) => labels),
             ...(riddle.era ? [...ERA_COVERS, 'Století'] : [])]);
         const seen = new Set();
-        const facts = [...((data && data.leadFacts) || []), ...hints.filter(hint => hint.kind === 'facts').flatMap(hint => hint.facts || [])]
+        const cleanFacts = (list) => list
             .filter(fact => fact && fact.label && fact.value !== undefined && fact.value !== '')
             .filter(fact => { const key = `${fact.label}|${fact.value}`; if (seen.has(key)) return false; seen.add(key); return true; })
             .map(fact => ({ label: String(fact.label), value: String(fact.value), ...(data && data.known === false ? { known: false } : {}) }))
             .filter(fact => !listOf(fact.value).some(part => clueWords.has(fold(part))))
             // Výčet (Kluby: Real Madrid CF, Juventus FC) bez jména, které už je souvisejícím jménem
             .map(fact => (listOf(fact.value).length > 1 && listOf(fact.value).some(part => used.has(fold(part))) ? { ...fact, value: listOf(fact.value).filter(part => !used.has(fold(part))).join(', ') } : fact))
-            .filter(fact => fact.value && !used.has(fold(fact.value)) && !(riddle.era && fact.label === 'Století'));
+            .filter(fact => fact.value && !used.has(fold(fact.value)) && !(riddle.era && fact.label === 'Století'))
+            // Od WORDS_FROM bez tvaru názvu (počet slov a první písmeno z dat tématu)
+            .filter(fact => !(wordsDay && SHAPE_LABELS.has(fact.label)));
+        const facts = cleanFacts([...((data && data.leadFacts) || []), ...hints.filter(hint => hint.kind === 'facts').flatMap(hint => hint.facts || [])]);
+        // Fakta na doplnění chudé otázky (od WORDS_FROM, riddle.spare): jen ta, jejichž popisek ani hodnota mezi fakty otázky nejsou,
+        // a stát jen jiný, než už fakta říkají (Země původu: Itálie vedle Kuchyně: italská kuchyně nic nepřidá)
+        const countriesOf = (fact) => {
+            const api = chainApi();
+            if (!LAND_LABELS.has(fact.label) || !api || !api.COUNTRY_WORDS) return [];
+            return [...listOf(fact.value), ...(api.nationalitiesIn ? api.nationalitiesIn(fact.value) : [])].filter(name => api.COUNTRY_WORDS[name]);
+        };
+        const factCountries = new Set(wordsDay ? facts.flatMap(countriesOf) : []);
+        const spareFacts = wordsDay ? cleanFacts(riddle.spare).filter(fact => !facts.some(other => other.label === fact.label || fold(other.value) === fold(fact.value)))
+            .filter(fact => { const lands = countriesOf(fact); return !lands.length || lands.some(name => !factCountries.has(name)); }) : [];
         const narrow = (fact) => placeOrder && NARROW_LABELS.has(fact.label);
-        const weight = (fact) => factScore(fact) + (covered.has(fact.label) ? 0.15 : 0) + (narrow(fact) ? PLACE_BOOST : 0);
+        // Suroviny jídla zúží odpověď jako kuchyně nebo země původu (od WORDS_FROM)
+        const ingredient = (fact) => wordsDay && INGREDIENT_LABELS.has(fact.label);
+        const weight = (fact) => factScore(fact) + (covered.has(fact.label) ? 0.15 : 0) + (narrow(fact) || ingredient(fact) ? PLACE_BOOST : 0);
         // Jména souvisejících osob, která zůstanou vidět (riddle.names, od NAMES_FROM)
         const keepNames = riddle.names.length ? new Set(riddle.names) : null;
         // Dodatečná jména (data.shownNames: otázka sestavená bez riddle.names) se jen ukážou: pořadí nápověd se počítá z textu
@@ -937,7 +1017,7 @@
         const factQueue = ranked.filter(fact => fact !== opener);
         const takeFacts = (count, keep) => {
             const part = factQueue.splice(0, count);
-            if (part.length) queue.push({ title: 'Fakta', icon: 'info', keep, bonus: part.filter(fact => covered.has(fact.label)).length * 0.15 + part.filter(narrow).length * PLACE_BOOST, parts: [{ type: 'facts', facts: part }] });
+            if (part.length) queue.push({ title: 'Fakta', icon: 'info', keep, bonus: part.filter(fact => covered.has(fact.label)).length * 0.15 + part.filter(fact => narrow(fact) || ingredient(fact)).length * PLACE_BOOST, parts: [{ type: 'facts', facts: part }] });
         };
         if (riddle.yesno.length) queue.push({ title: 'Ano, nebo ne', icon: 'circle-check', keep: 0, parts: [{ type: 'yesno', items: riddle.yesno }] });
         const compass = compassFor(data);
@@ -945,6 +1025,14 @@
         if (riddle.era) queue.push({ title: 'Doba', icon: 'hourglass', keep: 0, parts: [{ type: 'era', label: riddle.era.label, value: riddle.era.value }] });
         if (riddle.keywords.length) queue.push({ title: 'Indicie', icon: 'lightbulb', keep: 0, parts: [{ type: 'keywords', words: riddle.keywords }] });
         if (riddle.related) queue.push({ title: 'Souvislost', icon: 'network', keep: 0, parts: [{ type: 'related', name: riddle.related.name, strong: riddle.related.strong }] });
+        // Počet slov (od WORDS_FROM): slabá nápověda brzy, jen když se liší od obvyklého počtu v kategorii; když je materiálu víc, než se
+        // vejde, vypadne první (keep 5), jinak se může spojit s jinou slabou nápovědou. Název se závorkou (C/2020 F3 (NEOWISE)) ho nemá:
+        // není jasné, co z něj hráč napíše
+        const spoken = wordsDay ? bareName(name) : name;
+        const words = wordCount(spoken);
+        if (wordsDay && words > 0 && !/[()]/.test(name) && !(riddle.usualWords.length ? riddle.usualWords : USUAL_FALLBACK).includes(words)) {
+            queue.push({ title: 'Délka odpovědi', icon: 'ruler', keep: 5, parts: [{ type: 'note', text: `Odpověď má ${plural(words, 'slovo', 'slova', 'slov')}.`, words }] });
+        }
         takeFacts(1, 1);
         // Úvodní věta popisu je definice („X je …“) a prozradí nejvíc: dostane přirážku, ať přijde až po ostatních větách
         sentences.slice(0, 3).forEach((text, i) => queue.push({ title: 'Z popisu', icon: 'quote', sentence: true, lead: i === 0, keep: i === 0 ? 1 : i === 1 ? 2 : 4, parts: [{ type: 'text', text }] }));
@@ -965,37 +1053,89 @@
         const budget = middle + 3;
         const kept = new Set([...queue].sort((a, b) => a.keep - b.keep || a.order - b.order).slice(0, budget));
         const chosen = queue.filter(entry => kept.has(entry)).sort((a, b) => a.score - b.score || a.order - b.order);
-        // První zobrazená věta je „Z popisu“, další „Další věta popisu“
-        let sentenceSeen = false;
         const landEntries = new Set(chosen.filter(entry => entry.land));
-        chosen.forEach(entry => { if (entry.sentence) { if (sentenceSeen) { entry.title = 'Další věta popisu'; entry.icon = 'book-open'; } sentenceSeen = true; } ['sentence', 'lead', 'order', 'score', 'keep', 'bonus', 'land'].forEach(key => delete entry[key]); });
-        // Záložní nápověda, když data nestačí: jen počet slov (žádná písmena ani konce odpovědi – hádanka má zůstat hádankou)
-        // Málo materiálu: nejdřív další věty popisu a článku (každá zvlášť, zakryté), až pak počet slov a téma (žádná písmena)
-        const spare = [];
-        if (chosen.length < middle) {
-            const shown = new Set(chosen.flatMap(entry => entry.parts.filter(part => part.type === 'text').map(part => part.text.toLocaleLowerCase('cs'))));
-            const more = [...sentences.slice(3).map(text => ({ text, title: 'Další věta popisu', icon: 'book-open' })),
+        // Další věty popisu (od from) a článku (každá zvlášť, zakryté), které v entries ještě nezazněly
+        const moreTexts = (entries, from) => {
+            const shown = new Set(entries.flatMap(entry => entry.parts.filter(part => part.type === 'text').map(part => part.text.toLocaleLowerCase('cs'))));
+            const more = [...sentences.slice(from).map(text => ({ text, title: 'Další věta popisu', icon: 'book-open', sentence: true })),
                 ...hints.filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text)
                     .flatMap(hint => sentencesOf(mask(hint.text)).filter(informative).map(text => ({ text, title: 'Z článku', icon: 'book-open' })))];
+            const result = [];
             for (const item of more) {
                 const key = item.text.toLocaleLowerCase('cs');
                 if (shown.has(key) || [...shown].some(text => text.includes(key) || key.includes(text))) continue;
                 shown.add(key);
-                spare.push({ title: item.title, icon: item.icon, parts: [{ type: 'text', text: briefText([item.text], 200) }] });
-                if (chosen.length + spare.length >= middle) break;
+                result.push(item);
             }
+            return result;
+        };
+        // Chudá otázka od WORDS_FROM: místo záložních nápověd nejdřív slabší existující materiál – fakta z plánu otázky na název (od
+        // nejslabšího), další věty (bez vět poslední nápovědy, když chybí fotka) a dvojice faktů po jednom; vše se seřadí podle síly
+        let filled = null;
+        if (wordsDay && chosen.length < middle) {
+            const pool = chosen.map(entry => ({ entry, score: entry.score }));
+            const room = () => middle - pool.length;
+            spareFacts.map((fact, index) => ({ fact, index })).sort((a, b) => weight(a.fact) - weight(b.fact) || a.index - b.index).slice(0, Math.max(0, room()))
+                .forEach(({ fact }) => pool.push({ entry: { title: 'Fakta', icon: 'info', parts: [{ type: 'facts', facts: [fact] }] }, score: weight(fact) }));
+            moreTexts(chosen, photo ? 3 : 5).slice(0, Math.max(0, room())).forEach(item => {
+                const entry = { title: item.title, icon: item.icon, ...(item.sentence ? { sentence: true } : {}), parts: [{ type: 'text', text: briefText([item.text], 200) }] };
+                const shows = Boolean(land) && land.shows(item.text);
+                if (shows) landEntries.add(entry);
+                pool.push({ entry, score: revealScore(entry) + (shows ? PLACE_BOOST : 0) });
+            });
+            // Dvojice faktů a otázky ano/ne po jedné (každý kousek zvlášť je slabší nápověda)
+            const split = (type, key, scoreOf) => {
+                while (room() > 0) {
+                    const index = pool.findIndex(({ entry }) => entry.parts.length === 1 && entry.parts[0].type === type && entry.parts[0][key].length > 1);
+                    if (index < 0) return;
+                    const { entry } = pool[index];
+                    const [first, ...rest] = entry.parts[0][key];
+                    pool.splice(index, 1, ...[[first], rest].map(list => ({ entry: { ...entry, parts: [{ ...entry.parts[0], [key]: list }] }, score: scoreOf(list) })));
+                }
+            };
+            split('facts', 'facts', (list) => list.reduce((sum, fact) => sum + weight(fact), 0));
+            split('yesno', 'items', (list) => partScore({ type: 'yesno', items: list }));
+            filled = pool.map((item, index) => ({ ...item, index })).sort((a, b) => a.score - b.score || a.index - b.index).map(item => item.entry);
         }
-        const fallbacks = [
-            { title: 'Délka odpovědi', icon: 'ruler', parts: [{ type: 'note', text: `Odpověď má ${plural(wordCount(name), 'slovo', 'slova', 'slov')}.` }] },
-            // Téma a druh už říká první nápověda (Co hledáme); druhá záložní je počet písmen ve slovech (bez písmen samotných)
-            { title: 'Počet písmen', icon: 'type', parts: [{ type: 'note', text: wordCount(name) > 1
-                ? `Slova mají ${String(name).trim().split(/\s+/).map(letterCount).join(', ')} písmen.` : `Odpověď má ${plural(letterCount(name), 'písmeno', 'písmena', 'písmen')}.` }] }
-        ];
+        // První zobrazená věta je „Z popisu“, další „Další věta popisu“
+        let sentenceSeen = false;
+        (filled || chosen).forEach(entry => { if (entry.sentence) { if (sentenceSeen) { entry.title = 'Další věta popisu'; entry.icon = 'book-open'; } else if (filled) { entry.title = 'Z popisu'; entry.icon = 'quote'; } sentenceSeen = true; } ['sentence', 'lead', 'order', 'score', 'keep', 'bonus', 'land'].forEach(key => delete entry[key]); });
+        // Málo materiálu (do WORDS_FROM): nejdřív další věty popisu a článku, až pak počet slov a písmen (žádná písmena ani konce odpovědi –
+        // hádanka má zůstat hádankou)
+        const spare = !filled && chosen.length < middle
+            ? moreTexts(chosen, 3).slice(0, middle - chosen.length).map(item => ({ title: item.title, icon: item.icon, parts: [{ type: 'text', text: briefText([item.text], 200) }] })) : [];
+        // Téma a druh už říká první nápověda (Co hledáme); záložní je počet písmen ve slovech (bez písmen samotných), do WORDS_FROM před ním
+        // počet slov
+        const letters = { title: 'Počet písmen', icon: 'type', parts: [{ type: 'note', text: words > 1
+            ? `Slova mají ${String(spoken).trim().split(/\s+/).map(letterCount).join(', ')} písmen.` : `Odpověď má ${plural(letterCount(spoken), 'písmeno', 'písmena', 'písmen')}.` }] };
+        const fallbacks = wordsDay ? [letters] : [{ title: 'Délka odpovědi', icon: 'ruler', parts: [{ type: 'note', text: `Odpověď má ${plural(words, 'slovo', 'slova', 'slov')}.` }] }, letters];
         const slots = [];
+        // Od WORDS_FROM nebude první střední nápovědou stát, kraj, město ani kuchyně (Kuchyně: italská kuchyně u pizzy), když je po ruce
+        // jiná nápověda bez místa: ta nejslabší z nich přijde před ně (u jídel s málo podklady by jinak zemi řekla hned 2. nápověda)
+        const placeFirst = () => {
+            const place = (entry) => landEntries.has(entry) || entry.parts.some(part => (part.type === 'facts' && part.facts.some(narrow)) || (part.type === 'text' && Boolean(land) && land.shows(part.text)));
+            if (!wordsDay || slots.length < 2 || !place(slots[0])) return;
+            const index = slots.findIndex((entry, i) => i > 0 && !place(entry));
+            if (index <= 0) return;
+            slots.unshift(...slots.splice(index, 1));
+            // První zobrazená věta popisu je pořád „Z popisu“
+            let sentenceSeen = false;
+            slots.forEach(entry => {
+                if (entry.title === 'Z popisu' || entry.title === 'Další věta popisu') Object.assign(entry, sentenceSeen ? { title: 'Další věta popisu', icon: 'book-open' } : { title: 'Z popisu', icon: 'quote' });
+                if (/Z popisu|Další věta popisu/.test(entry.title)) sentenceSeen = true;
+            });
+        };
         if (chosen.length <= middle) {
-            slots.push(...chosen, ...spare);
-            // Co nezbude ani na záložní nápovědy (velmi krátká odpověď), přidá k poslední záložní nápovědě poznámku, že nic nového nepřibylo
-            for (let i = 0; slots.length < middle; i++) slots.push(fallbacks[i] || { title: 'Bez nové nápovědy', icon: 'hourglass', parts: [{ type: 'note', text: 'Tahle hodina nic nového nepřinesla. Zkus to s tím, co už víš.' }] });
+            slots.push(...(filled || [...chosen, ...spare]));
+            placeFirst();
+            // Co nezbude ani na záložní nápovědy (velmi krátká odpověď), přidá k poslední záložní nápovědě poznámku, že nic nového nepřibylo;
+            // od WORDS_FROM je počet písmen (silná nápověda) až poslední před fotkou a prázdné hodiny před ním
+            const empty = { title: 'Bez nové nápovědy', icon: 'hourglass', parts: [{ type: 'note', text: 'Tahle hodina nic nového nepřinesla. Zkus to s tím, co už víš.' }] };
+            if (wordsDay) {
+                const missing = Math.max(0, middle - slots.length);
+                slots.push(...Array.from({ length: Math.max(0, missing - fallbacks.length) }, () => ({ ...empty, parts: empty.parts.map(part => ({ ...part })) })), ...fallbacks.slice(0, missing));
+            }
+            for (let i = 0; slots.length < middle; i++) slots.push(fallbacks[i] || { ...empty, parts: empty.parts.map(part => ({ ...part })) });
         } else {
             // Víc materiálu než míst: sousední kousky se spojí, nejdřív ty nejmenší (krátké nápovědy k sobě, delší text zůstane sám),
             // nanejvýš dva do jedné nápovědy; přesný fakt se nespojí s hrubou nápovědou o něm (rok vedle doby vzniku by ji prozradil)
@@ -1011,6 +1151,16 @@
             // Dva texty spolu jen v nouzi (byla by z nich zase stěna textu)
             const texts = (group) => group.filter(entry => entry.parts.some(part => part.type === 'text')).length;
             const groups = chosen.map(entry => [entry]);
+            // Počet slov (od WORDS_FROM) se nejdřív přidá k sousední slabé nápovědě, ne k textu (ostatní se spojí, jako by nebyl)
+            const wordsAt = groups.findIndex(group => group[0].parts.some(part => part.type === 'note' && part.words));
+            if (wordsAt >= 0 && groups.length > middle) {
+                const near = [wordsAt + 1, wordsAt - 1].filter(i => i >= 0 && i < groups.length && !texts(groups[i]) && !clash(groups[i], groups[wordsAt]))
+                    .sort((a, b) => sizeOf(groups[a]) - sizeOf(groups[b]));
+                if (near.length) {
+                    const at = Math.min(near[0], wordsAt);
+                    groups.splice(at, 2, [...groups[at], ...groups[at + 1]]);
+                }
+            }
             while (groups.length > middle) {
                 let best = -1;
                 let bestSize = Infinity;
@@ -1027,6 +1177,7 @@
                 groups.splice(best, 2, [...groups[best], ...groups[best + 1]]);
             }
             groups.forEach(group => slots.push(group.length === 1 ? group[0] : { title: group.map(entry => (entry.title === 'Další věta popisu' ? 'Z popisu' : entry.title)).filter((title, index, all) => all.indexOf(title) === index).join(' · '), icon: group[group.length - 1].icon, parts: group.flatMap(entry => entry.parts) }));
+            placeFirst();
         }
         const first = { title: 'Co hledáme', icon: 'telescope', parts: [{ type: 'type', topic: topicTitle, label: (data && data.typeLabel) || '' }, ...(opener ? [{ type: 'facts', facts: [opener] }] : [])] };
         const blurred = photo ? [{ title: 'Rozmazaná fotka', icon: 'image', parts: [{ type: 'photo', url: photo, blur: true }] }] : [];
@@ -1271,7 +1422,7 @@
         CLUES, CLUE_HOURS, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
         isDay, addDays, pragueClock, pragueDay, pragueTime, cluesAt, clueTime, hourLabel, nextClue, formatClock, formatDay, pointsWord, tipsWord, withClues, cluesWord,
         hash32, seededRandom, seedFor, topicForDay, hasPhoto, candidatesOf, pickItem, leftWord,
-        sentencesOf, answerPattern, letterCount, strongMask, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
+        sentencesOf, answerPattern, letterCount, strongMask, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
         homeText, statsHtml, screenHtml, MARK

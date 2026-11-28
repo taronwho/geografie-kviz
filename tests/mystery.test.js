@@ -753,3 +753,135 @@ test('od LAND_TEXT_FROM: národnost v popisu vidět, věta až s faktem o státu
     assert.equal(M.strongMask('Narodil se ve Francii, žil v Německé demokratické republice, v Itálii i v Japonsku.', null, dior),
         'Narodil se ve Francii, žil v [***] demokratické republice, v [***] i v Japonsku.');
 });
+
+// Christian Dior jako Tajemná otázka 28. 11. 2026: 6. nápověda z 8 byla „Odpověď má 2 slova.“ – „Počet slov je slabší nápověda, takže by
+// měla být někde ze začátku, navíc u jména to není žádná nápověda vlastně“. Od WORDS_FROM počet slov přijde brzy a jen když se liší od
+// obvyklého počtu v kategorii (riddle.usualWords); chudou otázku doplní slabší fakta (riddle.spare), počet písmen zůstane poslední.
+const wordsClues = (over = {}, day = '2026-11-29', topicTitle = 'Umění') => M.buildClues(diorRound({ questionText: '[***] byl jedním z nejvlivnějších francouzských i světových módních návrhářů.',
+    coords: null, leadFacts: [], hints: [{ key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }], ...over }), { topicTitle, day });
+const noteAt = (clues, pattern) => clues.findIndex(clue => clue.parts.some(part => part.type === 'note' && pattern.test(part.text)));
+const textsOf = (clues) => JSON.stringify(clues.map(clue => clue.parts));
+test('od WORDS_FROM: počet slov jen když něco říká a brzy, chudou otázku doplní slabší fakta, počet písmen poslední; dřívější dny beze změny', () => {
+    assert.equal(M.WORDS_FROM, '2026-11-29');
+    const riddle = { yesno: [{ q: 'Žije ještě?', a: false }], era: { label: 'Doba působení', value: '20. století' }, keywords: [], related: null,
+        usualWords: [2], spare: [{ label: 'Země', value: 'Francie' }, { label: 'Název', value: '2 slova, začíná na C' }] };
+    // 28. 11. a dřív (i bez dne) přesně jako dřív, nová data hádanky se nepoužijí: počet slov a písmen na konci
+    const legacy = wordsClues({ riddle }, '2026-11-28');
+    assert.deepEqual(wordsClues({ riddle }, '2026-11-20'), legacy);
+    assert.deepEqual(wordsClues({ riddle: { ...riddle, usualWords: undefined, spare: undefined } }, '2026-11-28'), legacy);
+    assert.equal(noteAt(legacy, /Odpověď má 2 slova\./), 4, '5. nápověda (jako 28. 11.)');
+    assert.equal(noteAt(legacy, /Slova mají 9, 4 písmen\./), 5);
+    assert.ok(!textsOf(legacy).includes('Francie'));
+    // Od 29. 11.: dvě slova u osobnosti nic neřeknou – místo nich Země (fakt z plánu otázky na název), počet písmen až před fotkou
+    for (const day of ['2026-11-29', '2027-03-01']) {
+        const clues = wordsClues({ riddle }, day);
+        assert.equal(clues.length, 8);
+        assert.equal(noteAt(clues, /slov/), -1, `${day}: bez počtu slov`);
+        assert.ok(clues.slice(1, 6).some(clue => clue.parts.some(part => part.type === 'facts' && part.facts.some(fact => fact.label === 'Země' && fact.value === 'Francie'))), day);
+        assert.equal(noteAt(clues, /Slova mají 9, 4 písmen\./), 5, `${day}: počet písmen poslední před rozmazanou fotkou`);
+        assert.doesNotMatch(textsOf(clues), /začíná na|Dior/, 'tvar názvu ani odpověď nikde');
+        // Věta s národností až po faktu o státu
+        const land = clues.findIndex(clue => clue.parts.some(part => part.type === 'facts' && part.facts.some(fact => fact.label === 'Země')));
+        const sentence = clues.findIndex(clue => clue.parts.some(part => part.type === 'text'));
+        assert.ok(land < sentence, `${day}: Země (${land + 1}.) před větou (${sentence + 1}.)`);
+    }
+    // Neobvyklý počet slov (tři slova u osobnosti) je slabá nápověda: brzy, hned po ano/ne
+    const three = wordsClues({ name: 'Christian Ernest Dior', riddle });
+    assert.equal(noteAt(three, /Odpověď má 3 slova\./), 2, '3. nápověda (po ano/ne)');
+    assert.ok(M.revealScore(three[2]) < M.revealScore({ parts: [{ type: 'era', value: 'x' }] }), 'slabší než doba');
+    // Bez typických počtů v datech (otázka sestavená dřív) jsou obvyklá jedno a dvě slova
+    const old = { ...riddle, usualWords: undefined };
+    assert.equal(noteAt(wordsClues({ riddle: old }), /slov/), -1);
+    assert.ok(noteAt(wordsClues({ name: 'Christian Ernest Dior', riddle: old }), /Odpověď má 3 slova\./) > 0);
+    // Jednoslovný druh mezi dvouslovnými (Lev mezi savci) počet slov ukáže, dvouslovný (Liška obecná) ne
+    const animal = (name) => wordsClues({ topic: 'biologie', name, typeLabel: 'savec', question: { type: 'name', accepted: [name], choices: [{ label: name, correct: true }] }, questionText: '',
+        riddle: { yesno: [{ q: 'Je to ohrožený druh?', a: true }], era: null, keywords: ['šelmy', 'kočkovití'], related: null, usualWords: [2], spare: [] } }, '2026-11-29', 'Biologie');
+    assert.ok(noteAt(animal('Lev'), /Odpověď má 1 slovo\./) > 0 && noteAt(animal('Lev'), /Odpověď má 1 slovo\./) <= 2);
+    assert.equal(noteAt(animal('Liška obecná'), /slov/), -1);
+    // Název se závorkou počet slov nemá (C/2020 F3 (NEOWISE): není jasné, co hráč napíše), písmena bez závorky
+    const comet = wordsClues({ name: 'C/2020 F3 (NEOWISE)', riddle: { ...riddle, usualWords: [1] } });
+    assert.equal(noteAt(comet, /slov/), -1);
+    assert.equal(noteAt(comet, /Slova mají 5, 2 písmen\./), 5);
+});
+
+test('od WORDS_FROM: počet slov se u bohaté otázky přidá k sousední slabé nápovědě (ne k textu), pozdější nápovědy se nemění', () => {
+    // Materiálu víc, než se vejde, ale ne přes rozpočet: počet slov se spojí s dobou, další nápovědy zůstanou, jak byly
+    const medium = (name, day) => M.buildClues(riddleRound({ name, coords: null, question: { type: 'name', accepted: [name], choices: [{ label: name, correct: true }] },
+        questionText: '[***] je kamenný most přes řeku. Most zdobí třicet soch světců.',
+        hints: [{ key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }, { key: 'facts', kind: 'facts', facts: [{ label: 'Vznik', value: '1357' }, { label: 'Délka', value: '516 m' }, { label: 'Šířka', value: '10 m' }] }],
+        riddle: { ...riddleRound().riddle, keywords: [], usualWords: [2] } }), { topicTitle: 'Architektura', day });
+    const legacy = medium('Most svatého Karla IV', '2026-11-28');
+    assert.equal(noteAt(legacy, /slov/), -1, 'otázka s dost materiálem dřív počet slov neměla');
+    const clues = medium('Most svatého Karla IV', '2026-11-29');
+    assert.equal(clues.length, 8);
+    const at = noteAt(clues, /Odpověď má 4 slova\./);
+    assert.ok(at > 0 && at <= 2, `počet slov brzy (${at + 1}.)`);
+    assert.ok(clues[at].parts.length === 2 && !clues[at].parts.some(part => part.type === 'text'), clues[at].title);
+    assert.match(clues[at].title, /Délka odpovědi · Doba/);
+    assert.deepEqual(clues.slice(3), legacy.slice(3), 'od 4. nápovědy beze změny');
+    // Obvyklý počet (dvě slova) se neukáže; u velmi bohaté otázky počet slov vypadne první (nevejde se)
+    assert.equal(noteAt(medium('Karlův most', '2026-11-29'), /slov/), -1);
+    const rich = M.buildClues(riddleRound({ name: 'Most svatého Karla IV', riddle: { ...riddleRound().riddle, usualWords: [2] } }), { topicTitle: 'Architektura', day: '2026-11-29' });
+    assert.deepEqual(rich, M.buildClues(riddleRound({ name: 'Most svatého Karla IV', riddle: { ...riddleRound().riddle, usualWords: [4] } }), { topicTitle: 'Architektura', day: '2026-11-29' }));
+    // Tvar názvu z dat tématu (počet slov, první písmeno) mezi fakty od WORDS_FROM není
+    const shaped = (day) => M.buildClues(roundData({ hints: [...roundData().hints, { key: 'facts-2', kind: 'facts', facts: [{ label: 'Název', value: '1 slovo, začíná na M' }, { label: 'Název má', value: '1 slovo' }] }] }), { topicTitle: 'Zeměpis', day });
+    assert.match(textsOf(shaped('2026-11-28')), /začíná na M/);
+    assert.doesNotMatch(textsOf(shaped('2026-11-29')), /začíná na|Název má/);
+});
+
+test('od WORDS_FROM: jídlo s málo podklady – země ani kuchyně nejsou 2. nápovědou, když je po ruce slabší; suroviny nejsou v první', () => {
+    const food = (over, day = '2026-11-29') => M.buildClues(roundData({ topic: 'jidlo', category: 'pokrmy', name: 'Falafel', typeLabel: 'pokrm', coords: null, leadFacts: [],
+        question: { type: 'name', accepted: ['Falafel'], choices: [{ label: 'Falafel', correct: true }] },
+        questionText: '[***] je fritovaná kulička nebo placka z bobů, z cizrny nebo z obojího. Je tradičním pokrmem na [***] východě.',
+        hints: [{ key: 'facts', kind: 'facts', facts: [{ label: 'Země původu', value: 'izraelská kuchyně' }] }, { key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }],
+        riddle: { yesno: [], era: null, keywords: [], related: null, usualWords: [1], spare: [{ label: 'Chod', value: 'meze' }] }, ...over }), { topicTitle: 'Jídlo a pití', day });
+    const place = (clue) => clue.parts.some(part => part.type === 'facts' && part.facts.some(fact => ['Země původu', 'Kuchyně'].includes(fact.label)));
+    const before = food({}, '2026-11-28');
+    assert.ok(place(before[1]), 'dřív země původu ve 2. nápovědě');
+    assert.ok(noteAt(before, /Odpověď má 1 slovo\./) > 0);
+    const after = food({});
+    assert.equal(after.length, 8);
+    assert.deepEqual(after[1].parts, [{ type: 'facts', facts: [{ label: 'Chod', value: 'meze' }] }], 'nejdřív chod (slabší než země původu)');
+    assert.ok(place(after[2]));
+    assert.equal(noteAt(after, /slov/), -1, 'jedno slovo je u pokrmů obvyklé');
+    // Bez slabšího faktu přijde před kuchyni obecná věta popisu
+    const pizza = food({ name: 'Pizza', question: { type: 'name', accepted: ['Pizza'], choices: [{ label: 'Pizza', correct: true }] }, questionText: 'Peče se v peci nebo troubě. Je to velký kruhový plát těsta s náplní.',
+        hints: [{ key: 'facts', kind: 'facts', facts: [{ label: 'Kuchyně', value: 'italská kuchyně' }] }, { key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }], riddle: { usualWords: [1], spare: [] } });
+    assert.equal(pizza[1].parts[0].type, 'text', pizza.map(clue => clue.title).join(' / '));
+    assert.equal(pizza[1].title, 'Z popisu');
+    assert.ok(place(pizza[2]));
+    // Suroviny napoví jako kuchyně: od WORDS_FROM nejsou v první nápovědě (Guláš)
+    const goulash = (day) => food({ name: 'Guláš', questionText: '', leadFacts: [{ label: 'Suroviny', value: 'bobkový list, olivový olej, chilli paprička' }, { label: 'Chod', value: 'hlavní chod' }],
+        hints: [{ key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }], riddle: { usualWords: [1] } }, day);
+    assert.equal(goulash('2026-11-28')[0].parts[1].facts[0].label, 'Suroviny');
+    assert.equal(goulash('2026-11-29')[0].parts[1].facts[0].label, 'Chod');
+    // Prázdné hodiny před počtem písmen, ten je poslední před fotkou
+    const bare = goulash('2026-11-29');
+    assert.equal(noteAt(bare, /Odpověď má 5 písmen\./), 5);
+    assert.ok(noteAt(bare, /nic nového/) > 0 && noteAt(bare, /nic nového/) < 5);
+});
+
+test('riddleOf od WORDS_FROM: obvyklé počty slov z dat kategorie a fakta na doplnění (bez prozrazení, jmen a toho, co říká popis)', () => {
+    // Osobnosti a druhy mají obvykle dvě slova, prvky jedno; u kapel jedno i dvě (obě jsou časté)
+    assert.deepEqual(riddleFor('umeni', 'Christian Dior').riddle.usualWords, [2]);
+    assert.deepEqual(riddleFor('biologie', 'Lev').riddle.usualWords, [2]);
+    assert.deepEqual(riddleFor('chemie', 'Vodík').riddle.usualWords, [1]);
+    assert.deepEqual(riddleFor('hudba', 'Pink Floyd').riddle.usualWords, [1, 2]);
+    assert.deepEqual(M.usualWordsOf({ c: 'x' }, [{ c: 'x', n: 'A B' }, { c: 'x', n: 'C D' }, { c: 'x', n: 'E' }, { c: 'y', n: 'F' }, { c: 'x', n: 'G H (I)' }]), [2]);
+    // Fakta z plánu otázky na název: Dior Země, Falafel chod; bez faktu, který odpověď prozradí (Surovina: kávová zrna), a bez tvaru názvu
+    assert.deepEqual(riddleFor('umeni', 'Christian Dior').riddle.spare, [{ label: 'Země', value: 'Francie' }]);
+    assert.ok(riddleFor('jidlo', 'Falafel').riddle.spare.some(fact => fact.label === 'Chod' && fact.value === 'meze'));
+    assert.ok(!(riddleFor('jidlo', 'Káva').riddle.spare || []).some(fact => /káv/i.test(fact.value)));
+    assert.ok(!(riddleFor('mytologie', 'Taoismus').riddle.spare || []).some(fact => fact.label === 'Název'));
+    // Co říká popis a přísné zakrytí v něm schová (Tesla, SpaceX), chudou otázku nedoplní; čím je kdo známý, i malými písmeny ne
+    const ctx = contextOf('technika');
+    const musk = ctx.items.find(item => item.n === 'Elon Musk');
+    const spare = (texts) => M.riddleOf(musk, { ctx, question: questionOf(musk, ctx), typeLabel: 'podnikatel', facts: ctx.topic.facts(musk, ctx, 'result'), year: 2026, day: '2026-11-29', texts }).spare || [];
+    assert.ok(!spare(['Založil kosmickou společnost SpaceX a stál u vzniku automobilky Tesla.']).some(fact => fact.label === 'Známé dílo'));
+    assert.ok(!spare([]).some(fact => fact.label === 'Známé dílo'));
+    // Uložená data z localStorage: jen celá čísla a krátké texty
+    const clean = M.cleanRiddle({ usualWords: [2, '3', 0, 2.5, 99], spare: [{ label: 'Země', value: 'Francie' }, { label: 'Název', value: '1 slovo' }, { label: 5, value: 'x' }, null, { label: 'Chod', value: 7 }] });
+    assert.deepEqual(clean.usualWords, [2]);
+    assert.deepEqual(clean.spare, [{ label: 'Země', value: 'Francie' }]);
+    assert.deepEqual(M.cleanRiddle(null).spare, []);
+});
