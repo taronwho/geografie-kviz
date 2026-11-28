@@ -70,6 +70,8 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
             localStorage.setItem('mudrlant.variant', 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
+            // Hnízdo: nabídka vejce už odmítnutá, ať na Dnes nečeká další pruh
+            localStorage.setItem('mudrlant.hnizdo', JSON.stringify({ v: 1, offer: { n: 3, next: '' } }));
             for (const [key, value] of Object.entries(data)) localStorage.setItem(key, JSON.stringify(value));
         }, { 'mudrlant.week': WEEK_LOG, 'mudrlant.progress': { xp: 1040, counters: { answered: 90, correct: 69, days: 6 }, badges: {} }, ...seed });
         const tab = await context.newPage();

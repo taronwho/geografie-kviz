@@ -46,6 +46,9 @@
     const CHIP = 'flex min-h-[2.75rem] shrink-0 items-center gap-1 rounded-2xl bg-white px-2.5 text-sm font-black text-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70';
     const NEED_ITEMS = (need) => Nest.ITEM_IDS.filter(id => Nest.ITEMS[id].need === need);
     const FREE_LABEL = { nalada: 'Pomazlit se', odpocinek: 'Zhasnout a uspat', teplo: 'Zahřát křídly' };
+    // Ikona péče zdarma: u nálady ruka (pomazlení), jinak ikona potřeby
+    const freeIcon = (need, info) => (need === FREE_PET_NEED ? 'hand' : info.icon);
+    const FREE_PET_NEED = 'nalada';
     const FREE_TEXT = { nalada: 'Pohlazení zdarma', odpocinek: 'Bez lampičky, zdarma', teplo: 'Zdarma' };
 
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,
@@ -431,7 +434,7 @@
                 </button>`).join('');
             const free = Nest.FREE_NEEDS.includes(need) ? `
                 <button type="button" data-use="" class="flex min-h-[3.25rem] w-full items-center gap-3 rounded-2xl bg-white px-3 py-1.5 text-left shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-cream"><i data-lucide="${need === 'nalada' ? 'hand' : info.icon}" class="h-5 w-5"></i></span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-cream"><i data-lucide="${freeIcon(need, info)}" class="h-5 w-5"></i></span>
                     <span class="min-w-0 flex-1"><span class="block text-[14px] font-black text-slate-800 dark:text-slate-100">${FREE_LABEL[need]}</span><span class="block text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">${FREE_TEXT[need]}</span></span>
                 </button>` : '';
             const empty = !owned.length && !free ? `<p class="rounded-2xl bg-white px-3 py-3 text-[13px] font-semibold leading-snug text-slate-600 dark:bg-slate-800 dark:text-slate-300">${need === 'hlad' ? 'Nemáš nic k jídlu. Krmení dostaneš za Kvíz dne a Dnešní otázky, nebo ho koupíš v Tržnici.' : 'Nemáš nic na koupání. Dostaneš ho za Řazení dne, Skládačku a trénink, nebo ho koupíš v Tržnici.'}</p>
