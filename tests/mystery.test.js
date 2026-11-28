@@ -709,3 +709,47 @@ test('jména souvisejících osob v popisu zůstanou vidět (od NAMES_FROM), odp
     assert.deepEqual(M.cleanRiddle({ names: ['Átrea', '<b>', 'malé', 42, 'x'.repeat(50)] }).names, ['Átrea']);
     assert.equal(M.strongMask('Syn krále Átrea a Áeropé.', new Set(['Átrea'])), 'Syn krále Átrea a [***].');
 });
+
+// Christian Dior jako Tajemná otázka 28. 11. 2026: „[***] byl jedním z nejvlivnějších [***] i světových módních návrhářů.“ – zakrytá národnost
+// z věty udělala nenápovědu. Od LAND_TEXT_FROM národnost (a stát, který je faktem otázky) zůstane vidět, věta přijde nejdřív s faktem
+// o státu a bez kompasu; věta bez údaje se neukáže. Dnešní a dřívější dny beze změny.
+const diorRound = (over = {}) => roundData({
+    topic: 'umeni', id: 'Q159694', name: 'Christian Dior', typeLabel: 'módní návrhář', coords: { lat: 48.84, lon: -1.6 },
+    question: { type: 'name', accepted: ['Christian Dior', 'Dior'], choices: [{ label: 'Christian Dior', correct: true }] },
+    questionText: '[***] byl jedním z nejvlivnějších francouzských i světových módních návrhářů. Jeho vzorem byl [***]. Proslavil se kolekcí New Look z roku 1947, která po válce vrátila do módy ženské siluety.',
+    leadFacts: [{ label: 'Narození', value: '1905' }],
+    hints: [{ key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }, { key: 'facts', kind: 'facts', facts: [{ label: 'Úmrtí', value: '1957' }, { label: 'Země', value: 'Francie' }] }],
+    riddle: { yesno: [{ q: 'Žije ještě?', a: false }], era: { label: 'Doba působení', value: '20. století' }, keywords: [], related: null },
+    ...over
+});
+test('od LAND_TEXT_FROM: národnost v popisu vidět, věta až s faktem o státu a bez kompasu, věta bez údaje pryč; dřívější dny beze změny', () => {
+    assert.equal(M.LAND_TEXT_FROM, '2026-11-29');
+    const texts = (clues) => clues.flatMap(clue => clue.parts.filter(part => part.type === 'text').map(part => part.text));
+    const at = (clues, match) => clues.findIndex(clue => clue.parts.some(match));
+    // 28. 11. a dřív (i bez dne) přesně jako dřív: národnost zakrytá, věta bez údaje („Jeho vzorem byl [***].“) zůstane
+    const legacy = M.buildClues(diorRound(), { topicTitle: 'Umění', day: '2026-11-28' });
+    assert.deepEqual(M.buildClues(diorRound(), { topicTitle: 'Umění', day: '2026-11-25' }), legacy);
+    assert.ok(texts(legacy).includes('[***] byl jedním z nejvlivnějších [***] i světových módních návrhářů.'), texts(legacy).join(' | '));
+    assert.ok(texts(legacy).some(text => text.startsWith('Jeho vzorem byl')));
+    assert.ok(texts(M.buildClues(diorRound(), { topicTitle: 'Umění' })).includes('[***] byl jedním z nejvlivnějších [***] i světových módních návrhářů.'));
+    for (const day of ['2026-11-29', '2027-02-01']) {
+        const clues = M.buildClues(diorRound(), { topicTitle: 'Umění', day });
+        assert.equal(clues.length, 8);
+        const shown = (part) => part.type === 'text' && part.text.includes('nejvlivnějších francouzských i světových');
+        assert.ok(at(clues, shown) > 0, `${day}: ${texts(clues).join(' | ')}`);
+        assert.ok(!texts(clues).some(text => text.startsWith('Jeho vzorem byl')), `${day}: věta bez údaje se neukáže`);
+        const land = at(clues, part => part.type === 'facts' && part.facts.some(fact => fact.label === 'Země'));
+        assert.ok(land >= 0 && at(clues, shown) >= land, `${day}: věta s národností (${at(clues, shown) + 1}.) ne před faktem Země (${land + 1}.)`);
+        assert.ok(!clues.some(clue => clue.parts.some(shown) && clue.parts.some(part => part.type === 'compass')), `${day}: bez kompasu`);
+        assert.ok(!JSON.stringify(clues).includes('Dior'), 'odpověď nikde');
+    }
+    // Odpověď a její části zůstanou zakryté: národnost, která sdílí začátek se jménem odpovědi (Francie, Francouzská revoluce)
+    const france = M.landShown({ name: 'Francie', question: { accepted: ['Francie', 'Francouzská republika'] } }, [{ label: 'Země', value: 'Francie' }]);
+    assert.equal(M.strongMask('Je to francouzská trikolóra, ve Francii jí říkají tricolore, německá je jiná.', null, france), 'Je to [***] trikolóra, ve [***] jí říkají tricolore, německá je jiná.');
+    const revolution = M.landShown({ name: 'Francouzská revoluce', question: { accepted: ['Francouzská revoluce'] } }, []);
+    assert.equal(M.strongMask('Změnila francouzské dějiny i ruskou politiku.', null, revolution), 'Změnila [***] dějiny i ruskou politiku.');
+    // Stát v textu jen ten z faktů (i z kuchyně), národnost jako část vlastního jména uprostřed věty ani jiná místa ne
+    const dior = M.landShown(diorRound(), [{ label: 'Země', value: 'Francie' }, { label: 'Kuchyně', value: 'japonská kuchyně' }]);
+    assert.equal(M.strongMask('Narodil se ve Francii, žil v Německé demokratické republice, v Itálii i v Japonsku.', null, dior),
+        'Narodil se ve Francii, žil v [***] demokratické republice, v [***] i v Japonsku.');
+});
