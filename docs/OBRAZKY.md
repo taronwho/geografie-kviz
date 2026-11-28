@@ -4923,6 +4923,8 @@ Návrh a rozhodnutí v `docs/SOVICKA.md`. První verze: 3 druhy (sýček, pušt�
 
 Další dávky (později, až bude první verze hotová): další druhy sov, symboly oborů dospělých sov, vybavení voliéry, tematická vejce a vzácní tvorové.
 
+**Stav: dodáno, zatím nezapojeno.** Všech 120 obrázků (č. 560–679) je v `branding/hnizdo/`. Vznikly v Seedream 5.5: čtverce 1024 × 1024, pozadí 1536 × 2720 (9 : 16). Soumrak a noc (č. 677, 678) vznikly z denního hnízda (č. 676), takže mají stejnou kompozici. Hra je zatím jen v návrhu (`docs/SOVICKA.md`).
+
 ### 560. `vejce-ovalne-hladke.png` – Vejce oválné, hladké
 
 Kam: Hnízdo – vejce (základní vejce; z něj se dělají praskliny (č. 569–571)); barvy skořápky a vzoru doplní hra přebarvením šedé a modré. Přiložit: `branding/sova-original.jpg` (vzor stylu)
