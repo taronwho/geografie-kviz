@@ -167,3 +167,22 @@ nemoci **ano, různé typy s různými léky** (tabulka v bodu 3).
 Zbývá:
 - Délka cyklu (3–4 týdny) a tolerance (14 dní) – sedí?
 - Jméno sovičky: jen v zařízení, nebo i vidět přátelům (pak filtr slov)?
+
+## 13. Odpovědi z dotazníku (28. 11. 2026)
+
+**Kolo 1 – čas**
+- Cyklus od vejce k dospělé sově **2–3 měsíce**; hráč ji ale nemusí vypustit, může se o ni starat dál, i když už to zvládne sama.
+- Tolerance **14 dní**; hlídání na dovolenou **2× ročně + za odměny**; potřeby klesají **jednou denně**.
+
+**Kolo 2 – dospělá sova**
+- Dospělá sova, o kterou se hráč dál stará: **nosí dárky, dál roste v moudrosti, pomáhá ve hře, může mít mláďata / hnízdo**.
+- Hráč ji může mít ve **velké voliéře (Sovím lese)** a mezitím vychovávat další sovu, k té dospělé se jen vracet.
+- Dospělá potřebuje **méně péče a nikdy neodletí**.
+- Dospělá se **přesune do voliéry sama**, v hnízdě je místo na nové vejce (jedno mládě + libovolně dospělých).
+- **Víc fází:** vejce 1 týden, holátko 1 týden, mládě 2 týdny, mladá sova 3 týdny, dospívající 3 týdny, dospělá (6 fází).
+
+**Kolo 3 – předměty**
+- Kvíz dne dává **většinou jen krmení**; ostatní věci z dalších her nebo z „singl“ hraní (trénink, režimy), ale **celkem rychle**.
+- Jisté základní věci také: **Dnešní otázky, Řetězovka a Tajemná otázka, Minihry dne**.
+- Lepší věci: **zhruba 1× týdně**, pojistka až **po 20 dnech**; je potřeba přesně určit, co jsou „lepší věci“.
+- **Obchod za peříčka** (měna z péče a dárků): základní věci a léky, vzácná vejce ne.
