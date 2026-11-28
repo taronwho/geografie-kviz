@@ -213,3 +213,13 @@ Zbývá:
 - Předání: **„Předat do dobrých rukou“** za peříčka (vejce a mláďata, s potvrzením, vzpomínka zůstane). **Dospělé sovy si hráči mohou mezi sebou vyměňovat a prodávat (obchod mezi hráči)** – vyžaduje server, ochranu proti zneužití (potvrzení obou stran, limity), jen přátelé?
 - Tržnice: **běžné vejce ~2 týdny peří, vzácné ~2 měsíce**, super vzácní tvorové v tržnici nikdy.
 - Povaha: **ano (≈8 povah), ale projeví se až od určitého věku** (např. od fáze mládě/mladá sova; do té doby „???“).
+
+**Kolo 8 – obchod, voliéra, rozsah**
+- Obchod s dospělými sovami **komukoli přes tržiště** (veřejné nabídky za peříčka) – nutná pravidla proti zneužití (viz bezpečnost níže).
+- Voliéra (Sovi les): **sovy žijí a pohybují se**, **dá se zdobit**, **poznávací kartička druhu**, **párování a hnízda**.
+- První verze: **střední** – 3 druhy, všech 6 fází, všechny nemoci, peříčka a obchod (~60 obrázků).
+- Stavět se začne **až po dodání obrázků**; předtím ještě dotazník na vzhled a pak prompty.
+
+Bezpečnost tržiště (návrh): nabídky jen přihlášených hráčů, cena v mezích (min/max podle vzácnosti), nejvýš 3 aktivní nabídky,
+převod atomicky na serveru (sova a peříčka najednou), žádné zprávy/chat mezi hráči (jen nabídka a koupě), sova po koupi
+48 h nejde znovu prodat, možnost nahlásit nevhodné jméno.
