@@ -13,10 +13,12 @@
 // - Do účtu jdou jen agregáty: ze Statistik souhrny po dnech, tématech a okruzích, ne jednotlivé odpovědi; rozehraná hra, poslední volba
 //   a „naposledy složené“ zůstávají jen v zařízení. Velikost je omezená (LIMIT bajtů JSON; server přijme nejvýš 512 KiB).
 (function (root, factory) {
-    const api = factory();
+    // Hnízdo (nest.js) je volitelné: bez něj se část „hnizdo“ jen přenese z účtu beze změny
+    const nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest || null;
+    const api = factory(nest);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantBonusSync = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (Nest) => {
     'use strict';
     const VERSION = 1;
     const META_KEY = 'mudrlant.bonussync';
@@ -241,7 +243,9 @@
         skladacka: { clean: cleanPuzzle, merge: mergePuzzle },
         sorting: { clean: cleanSorting, merge: mergeSorting },
         snack: { clean: cleanSnack, merge: mergeSnack },
-        stats: { clean: cleanStats, merge: mergeStats }
+        stats: { clean: cleanStats, merge: mergeStats },
+        // Hnízdo: sovičky, vejce, odměny, utracené po zařízeních a hlídání; slučuje nest.js merge (sovička se nikdy neztratí)
+        ...(Nest ? { hnizdo: { clean: (raw) => Nest.forAccount(raw), merge: (a, b) => Nest.forAccount(Nest.merge(a, b)) } } : {})
     };
     const PART_IDS = Object.keys(PARTS);
 
@@ -274,7 +278,8 @@
         skladacka: local.skladacka ? cleanPuzzle(local.skladacka) : null,
         sorting: local.sorting ? cleanSorting(local.sorting) : null,
         snack: local.snack ? cleanSnack(local.snack) : null,
-        stats: local.stats ? cleanStats(local.stats) : null
+        stats: local.stats ? cleanStats(local.stats) : null,
+        hnizdo: Nest && local.hnizdo ? Nest.forAccount(local.hnizdo) : null
     });
     // Sloučenou část a počítadla zapíše do stavu modulu (ostatní pole stavu zůstanou, jak jsou v zařízení)
     const applyParts = (local, merged, counters) => {
@@ -331,6 +336,8 @@
             out.snack = { ...snack, ...mergeDayXp(snack, merged.snack), played, correct: Math.min(c.correct || 0, played), best, past: Math.min(past, best) };
         }
         // Každé počítadlo Statistik se přepíše (chybějící = prázdné, parse v statistiky.js doplní nuly)
+        // Hnízdo: sloučený stav, místní pole (id zařízení, dnešní trénink) zůstanou
+        if (Nest && local.hnizdo) out.hnizdo = { ...merged.hnizdo, me: local.hnizdo.me || '', play: local.hnizdo.play || { d: '', n: 0 } };
         if (local.stats) out.stats = { ...local.stats, ...Object.fromEntries(STATS_COUNTERS.map(key => [key, own(counters.stats || {}, key) || {}])), since: merged.stats.since, x: mergeStats(cleanStats(local.stats), merged.stats).x };
         return out;
     };

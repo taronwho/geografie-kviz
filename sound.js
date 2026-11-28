@@ -50,7 +50,12 @@
         coins: [n(1975.53, 0, 0.06, { type: 'sine', gain: 0.16 }), n(1318.51, 0, 0.05, { type: 'sine', gain: 0.06 }), n(1760, 0.1, 0.06, { type: 'sine', gain: 0.15 }),
             n(1174.66, 0.1, 0.05, { type: 'sine', gain: 0.05 }), n(1864.66, 0.19, 0.05, { type: 'sine', gain: 0.14 }), n(1567.98, 0.27, 0.07, { type: 'sine', gain: 0.15 }),
             n(1046.5, 0.27, 0.05, { type: 'sine', gain: 0.05 }), n(1975.53, 0.36, 0.05, { type: 'sine', gain: 0.13 }), n(1760, 0.45, 0.12, { type: 'sine', gain: 0.16 }),
-            n(1318.51, 0.45, 0.12, { type: 'sine', gain: 0.07 })]
+            n(1318.51, 0.45, 0.12, { type: 'sine', gain: 0.07 })],
+        // Hnízdo (nest-ui.js): jemné „hú“ při péči, tichý trylek při pohlazení a praskání skořápky s vlídným stoupáním při líhnutí
+        nest: [n(392, 0, 0.16, { to: 349.23, type: 'sine', gain: 0.14 }), n(523.25, 0.14, 0.2, { type: 'sine', gain: 0.1 })],
+        nestPet: [n(880, 0, 0.06, { type: 'sine', gain: 0.08 }), n(987.77, 0.06, 0.06, { type: 'sine', gain: 0.08 }), n(1174.66, 0.12, 0.14, { type: 'sine', gain: 0.08 })],
+        nestHatch: [n(1567.98, 0, 0.03, { type: 'sine', gain: 0.1 }), n(1396.91, 0.3, 0.03, { type: 'sine', gain: 0.1 }), n(1760, 0.55, 0.03, { type: 'sine', gain: 0.1 }),
+            n(523.25, 0.75, 0.1, { type: 'sine', gain: 0.12 }), n(659.25, 0.83, 0.1, { type: 'sine', gain: 0.12 }), n(783.99, 0.91, 0.25, { type: 'sine', gain: 0.12 })]
     };
     // Vibrace: krátké cvrnknutí při chybě, rytmus při novém rekordu
     const VIBRATIONS = { wrong: 40, record: [70, 50, 70, 50, 160], bossHit: 25, bossStage: [60, 40, 110], snap: 12, puzzle: [30, 40, 70] };
