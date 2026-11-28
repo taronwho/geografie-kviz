@@ -227,6 +227,20 @@ test('vlajky: nápis s odpovědí na vlajce či znaku (CALIFORNIA REPUBLIC, FIFA
     assert.deepEqual(fileNameWords('Emblem of Astana (latin).svg', plain), ['astana']);
 });
 
+test('technika: název výrobku napsaný na fotce otázky (Nintendo GAME BOY, Sportage, číslo řady lokomotivy) se rozmaže', () => {
+    const photoMasks = JSON.parse(fs.readFileSync(path.join(P.ROOT, 'data', 'photo-masks.json'), 'utf8'));
+    const manual = JSON.parse(fs.readFileSync(path.join(P.ROOT, 'scripts', 'photo-masks-manual.json'), 'utf8'));
+    const ctx = P.loadContext('technika');
+    // Stylizované písmo na přístroji OCR nepřečte: ruční zakrytí (scripts/photo-masks-manual.json), a obrázek otázky ho dostane
+    for (const name of ['Game Boy', 'Nintendo Entertainment System', 'Kia Sportage', 'Lokomotiva 363', 'Airbus A320', 'HMS Victory']) {
+        const item = ctx.items.find(other => other.n === name);
+        assert.ok(item && manual[item.im], `${name}: ruční zakrytí`);
+        assert.deepEqual(photoMasks[item.im], manual[item.im], `${name}: zakrytí v data/photo-masks.json`);
+        const shown = ctx.topic.questionImage(item, ctx, 'name');
+        assert.ok(shown && shown.file === item.im, `${name}: fotka je obrázkem otázky`);
+    }
+});
+
 test('popis: přídavné jméno s c → č prozradí název (cykloadice – cykloadiční), Hradec – Hradčany ne', () => {
     assert.equal(core.censorName('1,3-dipolární cykloadiční reakce.', 'Azido-alkynová Huisgenova cykloadice'), '1,3-dipolární [***] reakce.');
     assert.equal(core.censorName('Hradčany a Hradec.', 'Hradec Králové'), 'Hradčany a [***].');
