@@ -24,6 +24,8 @@ const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-ba
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Sovi les) a panorama lesní cesty na šířku
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc'];
 const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
+// Popředí přechodu hnízdo ↔ les (kmen těsně před kamerou, průhledné okolí)
+const FOREGROUNDS = ['prechod-kmen'];
 
 // Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
 const webp = (name) => {
@@ -41,7 +43,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
     const items = sources.filter(name => name.startsWith('predmet-'));
     assert.ok(items.length >= 19, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS];
+    const expected = [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...FOREGROUNDS];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...MASKS, ...LAYERS, ...SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Nic navíc (staré názvy po přejmenování)
