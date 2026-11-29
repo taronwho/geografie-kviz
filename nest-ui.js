@@ -1250,9 +1250,9 @@
             oak: { x: -105.9, y: 13.06, k: 0.532, w: 1080, h: 1912 },
             les: { x: 1244, y: 128.5, k: 0.33, w: 1080, h: 1912 }
         };
-        const TRIP_MS = 1650;
-        // Průběh kamery: smoothstep (rozjezd i dojezd bez trhnutí, nejvyšší rychlost uprostřed)
-        const tripEase = (t) => t * t * (3 - 2 * t);
+        const TRIP_MS = 2000;
+        // Průběh kamery: sinusový rozjezd i dojezd (rychlost se mění plynule, bez špičky uprostřed)
+        const tripEase = (t) => (1 - Math.cos(Math.PI * t)) / 2;
         // Monotónní kubická interpolace (Fritsch–Butland): spojitá rychlost v uzlech a žádné přestřelení za krajní záběr
         const spline = (knots, values) => {
             const n = knots.length;
@@ -1274,6 +1274,8 @@
             };
         };
         const ramp = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
+        // Měkké prolnutí (bez ostrého začátku a konce)
+        const smooth = (v) => v * v * (3 - 2 * v);
         const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, `${ART}/cesta-do-lesa.webp`, `${ART}/sovi-les.webp`, `${ART}/hnizdo-${tod}.webp`];
         const preloaded = new Map();
         const preloadTrip = () => {
@@ -1299,13 +1301,17 @@
         let trip = null; // běžící přechod { finish }
         const finishTrip = () => { if (trip) trip.finish(); };
         // Kopie části obrazovky do vrstvy přechodu: bez id, akcí a značek, podle kterých se hledají obrazovky (nejde na ni klepnout)
-        const ghost = (el) => {
+        const TRIP_STRIP = '.hn-amb, .hn-rim, .hn-sheen, .hn-iris, .hn-glint, .hn-zzz-wrap, .hn-fxbox, .hn-glow, .hn-sparkle, .hn-spark, .hn-heat, .hn-flash';
+        const ghost = (el, strip = true) => {
             const copy = el.cloneNode(true);
             for (const node of [copy, ...copy.querySelectorAll('*')]) {
                 for (const name of ['id', 'data-action', 'data-nest-screen', 'data-nest-stage', 'data-nest-creature', 'data-forest-box', 'data-forest-wrap', 'data-nest-fx', 'data-nest-feathers', 'data-perch']) node.removeAttribute(name);
             }
             copy.setAttribute('aria-hidden', 'true');
             copy.classList.remove('fade-in');
+            // Během letu kamery pryč s nejdražšími vrstvami pro grafiku mobilu (prolínání barev, světlušky, paprsky, třpyt): při
+            // oddálení nejsou vidět a na telefonu kvůli nim snímky trhaly. Hlavní světlo na sově (.hn-shade) a stín zůstávají.
+            if (strip) copy.querySelectorAll(TRIP_STRIP).forEach(node => node.remove());
             return copy;
         };
         const rectIn = (el, base) => { const r = el.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; };
@@ -1344,7 +1350,8 @@
             overlay.style.width = `${W}px`;
             overlay.style.height = `${H}px`;
             // Výchozí obrazovka (kopie) nahoře: dokud se nic nehýbe, vypadá vrstva stejně jako obrazovka pod ní
-            const snapshot = ghost(fromRoot);
+            // Výchozí obrazovka beze změny (jen se rozplyne na místě), ať na začátku nic neproblikne
+            const snapshot = ghost(fromRoot, false);
             snapshot.classList.add('absolute', 'inset-0');
             overlay.appendChild(snapshot);
             const anims = [];
@@ -1410,7 +1417,31 @@
             const camX = spline(knots, shots.map(c => c.x));
             const camY = spline(knots, shots.map(c => c.y));
             const camZ = spline(knots, shots.map(c => Math.log(c.z)));
-            const cam = (u) => ({ x: camX(u), y: camY(u), z: Math.exp(camZ(u)) });
+            const camRaw = (u) => ({ x: camX(u), y: camY(u), z: Math.exp(camZ(u)) });
+            // Stejnoměrná rychlost na obrazovce: průběh u přepočtený podle délky dráhy (posun v obrazovkách + změna přiblížení),
+            // aby kamera mezi záběry nezrychlovala a nezpomalovala (to působilo trhaně, i když se kreslilo 60 snímků za sekundu)
+            const ARC_N = 400;
+            const arc = [0];
+            let prevCam = camRaw(0);
+            for (let i = 1; i <= ARC_N; i++) {
+                const c = camRaw(i / ARC_N);
+                const zm = Math.sqrt(c.z * prevCam.z);
+                const dx = (c.x - prevCam.x) * zm / H;
+                const dy = (c.y - prevCam.y) * zm / H;
+                const dz = Math.log(c.z / prevCam.z);
+                arc.push(arc[i - 1] + Math.sqrt(dx * dx + dy * dy + dz * dz));
+                prevCam = c;
+            }
+            const arcTotal = arc[ARC_N] || 1;
+            const uAt = (share) => {
+                const target = share * arcTotal;
+                let lo = 0;
+                let hi = ARC_N;
+                while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (arc[mid] < target) lo = mid; else hi = mid; }
+                const span = arc[hi] - arc[lo] || 1;
+                return (lo + (target - arc[lo]) / span) / ARC_N;
+            };
+            const cam = (u) => camRaw(u);
             const toScreen = (c, wx, wy) => [(wx - c.x) * c.z + W / 2, (wy - c.y) * c.z + H / 2];
             const place = (c, p) => { const [x, y] = toScreen(c, p.x, p.y); return tf(x, y, p.k * c.z); };
             // --- Vrstvy (odspodu): panorama, dub, scéna hnízda, voliéra, sova; nahoře výchozí obrazovka ---
@@ -1493,18 +1524,18 @@
                 };
             }
             // --- Snímky animace: jeden průběh t (čas 0–1) → u (kamera, smoothstep; zpět do hnízda obráceně) ---
-            const STEPS = 60;
+            const STEPS = 120;
             const frames = { pano: [], tree: [], stage: [], grove: [], owl: [] };
             for (let i = 0; i <= STEPS; i++) {
                 const t = i / STEPS;
                 const e = tripEase(t);
-                const u = forward ? e : 1 - e;
+                const u = uAt(forward ? e : 1 - e);
                 const cm = cam(u);
                 const offset = t;
                 frames.pano.push({ offset, transform: place(cm, pano) });
-                frames.tree.push({ offset, transform: place(cm, tree), opacity: 1 - ramp(u, 0.26, 0.38) });
-                if (stage) frames.stage.push({ offset, transform: place(cm, stage), opacity: 1 - ramp(u, 0.04, 0.2) });
-                if (grove) frames.grove.push({ offset, transform: place(cm, grove), opacity: ramp(u, 0.72, 0.9) });
+                frames.tree.push({ offset, transform: place(cm, tree), opacity: 1 - smooth(ramp(u, 0.22, 0.44)) });
+                if (stage) frames.stage.push({ offset, transform: place(cm, stage), opacity: 1 - smooth(ramp(u, 0.03, 0.24)) });
+                if (grove) frames.grove.push({ offset, transform: place(cm, grove), opacity: smooth(ramp(u, 0.66, 0.9)) });
                 if (owlAt) frames.owl.push({ offset, transform: owlAt(u, t, cm) });
             }
             // Výchozí stav hned (vrstvy pod výchozí obrazovkou), ať se před rozjezdem stihnou vykreslit
@@ -1523,8 +1554,9 @@
                 if (grove) list.push([grove.el, frames.grove]);
                 if (sprite) list.push([sprite, frames.owl]);
                 // Výchozí obrazovka se rozplyne v prvních chvílích pohybu, na konci se celá vrstva prolne do cílové obrazovky
-                list.push([snapshot, [{ offset: 0, opacity: 1 }, { offset: 0.14, opacity: 0 }, { offset: 1, opacity: 0 }]]);
-                list.push([overlay, [{ offset: 0, opacity: 1 }, { offset: 0.86, opacity: 1 }, { offset: 1, opacity: 0 }]]);
+                // (delší a měkké prolnutí na začátku i na konci, ať příjezd na cílovou obrazovku nepůsobí jako skok)
+                list.push([snapshot, [{ offset: 0, opacity: 1, easing: 'ease-in-out' }, { offset: 0.2, opacity: 0 }, { offset: 1, opacity: 0 }]]);
+                list.push([overlay, [{ offset: 0, opacity: 1 }, { offset: 0.8, opacity: 1, easing: 'ease-in-out' }, { offset: 1, opacity: 0 }]]);
                 const now = document.timeline ? document.timeline.currentTime : null;
                 for (const [el, kf] of list) {
                     const a = el.animate(kf, timing);
