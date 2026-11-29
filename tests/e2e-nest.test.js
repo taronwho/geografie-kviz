@@ -278,6 +278,24 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.click('[data-action="nest-memories"]');
         await tab.waitForSelector('#dialog-overlay');
         await closeDialog(tab);
+        // Vypustit do divočiny: okno o sově, druhý krok s potvrzením, sova zmizí z lesa a zůstane ve vzpomínkách
+        const feathersBefore = await tab.evaluate(() => Number(document.querySelector('[data-nest-feathers]').textContent.replace(/\D/g, '')));
+        await tab.click('[data-forest-card] [data-action="nest-owl-info"]');
+        await tab.waitForSelector('#dialog-overlay [data-release]');
+        await assertFits(tab, 'Soví les – o sově');
+        await tab.click('#dialog-overlay [data-release]');
+        await tab.waitForSelector('#dialog-overlay [data-release-yes]');
+        await tab.click('#dialog-overlay [data-release-yes]');
+        await tab.waitForFunction(() => !document.getElementById('dialog-overlay') && !document.querySelector('[data-action="nest-owl"][data-id="les-6"]'));
+        let released = await nestState(tab);
+        assert.deepEqual([released.c['les-6'].w, released.c['les-6'].end], ['memory', 'wild']);
+        assert.equal(await tab.$$eval('[data-action="nest-owl"]', els => els.length), 6, 'v lese zbylo 6 sov na jedné stránce');
+        const tier = Nest.EGG_SHAPES[released.c['les-6'].eg.s].tier;
+        assert.equal(await tab.evaluate(() => Number(document.querySelector('[data-nest-feathers]').textContent.replace(/\D/g, ''))), feathersBefore + Nest.RELEASE_FEATHERS[tier], 'peříčka na rozloučenou');
+        await tab.click('[data-action="nest-memories"]');
+        await tab.waitForSelector('#dialog-overlay');
+        assert.match(await tab.textContent('#dialog-overlay'), /V divočině/);
+        await closeDialog(tab);
         // Tržnice: zboží
         await tab.click('[data-nest-feathers]');
         await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="zbozi"]');
@@ -285,7 +303,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
         let s = await nestState(tab);
         assert.equal(Nest.balance(s).items.zizalky, 1);
-        assert.equal(Nest.balance(s).feathers, 194);
+        assert.equal(Nest.balance(s).feathers, 194 + Nest.RELEASE_FEATHERS[tier]);
         // Vejce: koupí se do skladu (v hnízdě je sovička)
         await tab.click('[data-action="nest-market-tab"][data-tab="vejce"]');
         await tab.waitForSelector('[data-market-tab="vejce"]');
@@ -294,7 +312,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.click('[data-egg-offer]:first-child [data-action="nest-buy-egg"]');
         s = await nestState(tab);
         assert.equal(Nest.stored(s).length, 2);
-        assert.equal(Nest.balance(s).feathers, 194 - Nest.EGG_PRICE.bezne);
+        assert.equal(Nest.balance(s).feathers, 194 + Nest.RELEASE_FEATHERS[tier] - Nest.EGG_PRICE.bezne);
         // Sklad: předat vejce do dobrých rukou s potvrzením
         await tab.click('[data-action="nest-market-tab"][data-tab="sklad"]');
         await tab.waitForSelector('[data-market-tab="sklad"] [data-stored]');
@@ -662,6 +680,23 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await chick.tab.waitForTimeout(2500);
         assert.equal(await chick.tab.$('.hn-wings'), null);
         await chick.context.close();
+    });
+
+    // Poskok při péči (pomazlení zdarma) je relativní k velikosti fáze: mládě se na okamžik nezvětší na velikost dospělé
+    await t.test('péče: mládě při pomazlení poskočí jen o kousek své velikosti', async () => {
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(seeded({ growth: 9 })) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="1"] [data-nest-creature="owl"] .hn-scale');
+        const width = () => tab.evaluate(() => document.querySelector('[data-nest-creature="owl"] .hn-scale').getBoundingClientRect().width);
+        const before = await width();
+        await tab.click('[data-action="nest-care"][data-need="nalada"]');
+        await tab.click('#dialog-overlay [data-use=""]');
+        await tab.waitForSelector('[data-nest-creature="owl"].hn-do-pet');
+        let peak = 0;
+        for (let i = 0; i < 12; i++) { peak = Math.max(peak, await width()); await tab.waitForTimeout(40); }
+        assert.ok(peak / before < 1.15, `nejvýš o 15 % větší: ${before} → ${peak}`);
+        assert.deepEqual(problems, []);
+        await context.close();
     });
 
     // Přechod Hnízdo ↔ Soví les: vrstva [data-nest-trip] s dubem a lesní cestou, cílová obrazovka hned pod ní, klepnutí přeskočí;

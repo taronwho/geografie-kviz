@@ -185,7 +185,7 @@
     const ALL_NEEDS = Object.keys(NEEDS);
     const ILL_IDS = Object.keys(ILLS);
     const WHERE = ['nest', 'sklad', 'forest', 'wait', 'memory'];
-    const ENDS = ['', 'flown', 'cooled', 'given'];
+    const ENDS = ['', 'flown', 'cooled', 'given', 'wild'];
     const cleanCreature = (raw) => {
         if (!isObject(raw)) return null;
         const eg = isObject(raw.eg) ? raw.eg : {};
@@ -709,6 +709,29 @@
         return { state, grant: out ? { key, game, ...out } : null };
     };
 
+    // --- Turnaj: vítěz často dostane vzácné vejce (app.js volá po skončení turnaje; klíč turnaje, takže jen jednou i na více zařízeních) ---
+    // ctx: { today, id (turnaj), place (1.–3. místo), seed (hráč), now }. Bez vejce (nebo s plným skladem) peříčka.
+    const TOURNAMENT_EGG = { 1: 0.8, 2: 0.35, 3: 0.2 };
+    const TOURNAMENT_FEATHERS = { 1: 30, 2: 20, 3: 15 };
+    const tournamentReward = (input, ctx = {}) => {
+        const today = ctx.today;
+        const place = num(ctx.place, 1000);
+        const tid = String(ctx.id || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+        if (!isDay(today) || !tid || !has(TOURNAMENT_EGG, place) || !started(input)) return { state: input, grant: null };
+        const key = `turnaj|${tid}`;
+        if (has(input.g, key)) return { state: input, grant: null };
+        const state = clone(input);
+        const seed = ctx.seed || ensureSeed(state);
+        const content = {};
+        if (rand(seed, `${key}|vejce`) < TOURNAMENT_EGG[place]) {
+            const eggId = `t-${hash(`${seed}|${key}`).toString(36)}`;
+            if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, 'vzacne'), today, 'sklad', ctx.now || Date.now()))) content.e = eggId;
+            else content.f = 40;
+        } else content.f = TOURNAMENT_FEATHERS[place];
+        const out = grant(state, key, today, content);
+        return out ? { state, grant: { key, place, ...out } } : { state: input, grant: null };
+    };
+
     // --- První vejce od Mudrlanta ---
     const offerDue = (state, today, playDays) => !started(state) && state.offer.n < OFFER_MAX && num(playDays) >= OFFER_AFTER_DAYS && (!state.offer.next || today >= state.offer.next);
     const acceptOffer = (input, today, now = Date.now()) => {
@@ -842,6 +865,17 @@
         grant(state, `prodej|${id}`, today, { f: price });
         c.w = 'memory'; c.end = 'given'; c.endDay = today; c.endCare = lastCare(c); c.at = now; c.st = '';
         return { state, ok: true, feathers: price };
+    };
+
+    // Vypuštění do divočiny: dospělá sova z lesa odletí natrvalo (vzpomínka zůstane), na rozloučenou nechá pár peříček
+    const RELEASE_FEATHERS = { bezne: 15, vzacne: 30 };
+    const release = (input, id, today, now = Date.now()) => {
+        const state = clone(input);
+        const c = state.c[id];
+        if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
+        const out = grant(state, `divocina|${id}`, today, { f: RELEASE_FEATHERS[eggTier(c)] });
+        c.w = 'memory'; c.end = 'wild'; c.endDay = today; c.endCare = lastCare(c); c.at = now; c.st = '';
+        return { state, ok: true, feathers: out ? out.f || 0 : 0 };
     };
 
     // --- Soví les: dospělé sovy, pohlazení a dárky ---
@@ -1140,7 +1174,7 @@
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, PERCHES, MARKET_ITEMS,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, petCombo, petReaction,
