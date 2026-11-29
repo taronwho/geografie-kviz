@@ -4913,8 +4913,8 @@
         card.className = 'fade-in fixed inset-x-3 bottom-24 z-[60] mx-auto flex max-w-sm cursor-pointer items-center gap-3 rounded-3xl bg-gradient-to-br from-brand-800 to-brand-950 p-3 pr-4 text-white shadow-2xl ring-2 ring-gold-400';
         card.innerHTML = `${item.art || uiArt(`sova-${item.owl}`, 'h-20 w-20 -my-4 drop-shadow-lg')}<div class="min-w-0 flex-1"><p class="text-[11px] font-black uppercase tracking-widest text-gold-300">${escapeHtml(item.title)}</p><p class="text-base font-black leading-tight">${escapeHtml(item.text)}</p></div>`;
         document.body.appendChild(card);
-        // Vlastní obrázek může mít ikony (pečeť pomůcky do Dobývání)
-        if (item.art) renderIcons(card);
+        // Vlastní obrázek může mít ikony (pečeť pomůcky do Dobývání) nebo obarvené vejce z Hnízda (turnaj)
+        if (item.art) { renderIcons(card); if (nestCtl) nestCtl.tint(card); }
         // Zvuk oslavy (nová úroveň, titul, odznak) zazní, až se karta ukáže
         if (item.sound && Sound) Sound.play(item.sound);
         const done = () => { if (!card.isConnected) return; card.remove(); setTimeout(nextCelebration, 250); };
@@ -14093,6 +14093,14 @@
     }
     // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)
     const nestGame = (game, ctx = {}) => { try { if (nestCtl) nestCtl.reward(game, ctx); } catch (error) { /* Hnízdo nesmí rozbít hru */ } };
+    // Umístění 1.–3. v turnaji: do Hnízda (vítěz často vzácné vejce); klíč je id turnaje, takže se odmění jen jednou
+    const nestTournament = (id, place) => {
+        try {
+            if (!nestCtl || !nestCtl.tournament || !id || !(place >= 1 && place <= 3)) return;
+            const got = nestCtl.tournament({ id: String(id), place, celebrate: true });
+            if (got && got.e) showCelebration('vitez', place === 1 ? 'Vzácné vejce pro vítěze' : `Vzácné vejce za ${place}. místo`, 'Čeká ve skladu v Hnízdě.', null, got.art);
+        } catch (error) { /* Hnízdo nesmí rozbít turnaj */ }
+    };
 
     // --- Týdenní turnaje ---
     // Pravidla a posun kol dělá databáze (supabase/schema.sql) a čistá logika je v tournament.js; tady se zobrazí karta na záložce Soupeři,
@@ -14244,6 +14252,7 @@
         const medals = items.filter(({ notice, info }) => notice.kind === 'result' && info.place >= 1 && info.place <= 3).map(({ info }) => info.place);
         if (items.some(({ notice }) => notice.kind === 'result')) afterNotices(() => {
             medals.forEach(place => showCelebration(place === 1 ? 'vitez' : 'oslava', place === 1 ? 'Vítěz turnaje' : `${place}. místo v turnaji`, 'Gratulujeme!'));
+            items.filter(({ notice, info }) => notice.kind === 'result' && info.place <= 3).forEach(({ notice, info }) => nestTournament(notice.tournament_id, info.place));
             applyTournamentProgress({ stats: true });
         });
         // Obrázek s umístěním: skončený turnaj ze seznamu, jeho přihlášky a zápasy se načtou na pozadí (bez spojení tlačítka prostě nepřibudou)
@@ -14648,6 +14657,7 @@
             sorting: Boolean(sortingCtl), sortingGames: sortingCtl ? sortingCtl.games() : 0,
             // Hnízdo: tip, když hráč má vejce nebo sovičku
             nest: Boolean(nestCtl && Nest && Nest.started(Nest.parse(readJson(Nest.KEY)))),
+            nestForest: nestCtl && Nest ? Nest.forest(Nest.parse(readJson(Nest.KEY))).length : 0,
             // Hlasování o speciálním turnaji: jen když ho správce zveřejnil (schéma 34) a hráč ho viděl načtené
             poll: Boolean(Tournament && Tournament.pollView(tournamentPollState))
         });
@@ -14824,6 +14834,8 @@
             }));
             if (!signedUser() || signedUser().id !== user.id) return;
             tournamentView = views.filter(view => view.tournament.status !== 'finished' || view.state.playing);
+            // Odměna do Hnízda za umístění i bez zprávy (zprávu mohlo ukázat jiné zařízení)
+            tournamentView.filter(view => view.state.phase === 'finished' && view.state.playing && view.state.place <= 3).forEach(view => afterNotices(() => nestTournament(view.tournament.id, view.state.place)));
             // Rozehraný zápas bez uložené relace: eviduje-li server odpovědi (schéma 3), karta nabídne Pokračovat místo „nedokončil“
             await Promise.all(tournamentView.filter(view => view.state.step === 'unfinished' && !tournamentServerResume.has(view.state.matchId)).map(async (view) => {
                 const rows = await Social.tournamentAnswers(user.id, view.state.matchId).catch(() => undefined);

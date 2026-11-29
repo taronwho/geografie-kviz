@@ -403,6 +403,63 @@ test('Soví les: dárek od dospělé sovy jen jednou za den, šance asi čtvrtin
     assert.ok(days > 25 && days < 80, `${days} dárků`);
 });
 
+test('vypuštění do divočiny: jen sova z lesa, natrvalo do vzpomínek, peříčka na rozloučenou jen jednou, sloučení ji nevrátí', () => {
+    const s = hatched();
+    s.c['e-prvni'] = { ...s.c['e-prvni'], w: 'forest', gn: 70, adult: at(70) };
+    const before = Nest.balance(s).feathers;
+    assert.equal(Nest.release(hatched(), 'e-prvni', at(80)).ok, false, 'sovička v hnízdě se vypustit nedá');
+    const r = Nest.release(s, 'e-prvni', at(80), 900);
+    assert.ok(r.ok);
+    assert.equal(r.feathers, Nest.RELEASE_FEATHERS.bezne);
+    const c = r.state.c['e-prvni'];
+    assert.deepEqual([c.w, c.end, c.endDay], ['memory', 'wild', at(80)]);
+    assert.deepEqual(Nest.forest(r.state), []);
+    assert.deepEqual(Nest.memories(r.state), ['e-prvni']);
+    assert.equal(Nest.balance(r.state).feathers, before + Nest.RELEASE_FEATHERS.bezne);
+    assert.equal(Nest.release(r.state, 'e-prvni', at(81)).ok, false, 'podruhé to nejde');
+    // Uložení přežije čištění a sloučení se starším zařízením (sova tam ještě v lese) ji nevrátí ani nezdvojí peříčka
+    const parsed = Nest.parse(JSON.parse(JSON.stringify(r.state)));
+    assert.equal(parsed.c['e-prvni'].end, 'wild');
+    const merged = Nest.merge(s, r.state);
+    assert.equal(merged.c['e-prvni'].w, 'memory');
+    assert.equal(Nest.balance(merged).feathers, before + Nest.RELEASE_FEATHERS.bezne);
+    assert.equal(Nest.settle(merged, at(120)).state.c['e-prvni'].w, 'memory');
+});
+
+test('turnaj: 1.–3. místo dá vzácné vejce do skladu (vítěz často), jinak peříčka; za turnaj jen jednou, i na dvou zařízeních', () => {
+    const s = fresh();
+    let eggs = 0;
+    for (let i = 0; i < 200; i++) {
+        const r = Nest.tournamentReward(s, { today: at(3), id: `t${i}`, place: 1, seed: 'hrac', now: 5 });
+        assert.ok(r.grant);
+        if (r.grant.e) {
+            eggs++;
+            const egg = r.state.c[r.grant.e];
+            assert.deepEqual([egg.w, Nest.EGG_SHAPES[egg.eg.s].tier], ['sklad', 'vzacne']);
+        } else assert.equal(r.grant.f, 30);
+    }
+    assert.ok(eggs > 140 && eggs < 185, `${eggs} vajec z 200 výher`);
+    let third = 0;
+    for (let i = 0; i < 200; i++) if (Nest.tournamentReward(s, { today: at(3), id: `t${i}`, place: 3, seed: 'hrac' }).grant.e) third++;
+    assert.ok(third > 20 && third < 65, `${third} vajec z 200 třetích míst`);
+    // Bez umístění, bez id, před prvním vejcem nic
+    assert.equal(Nest.tournamentReward(s, { today: at(3), id: 't1', place: 4 }).grant, null);
+    assert.equal(Nest.tournamentReward(s, { today: at(3), id: '', place: 1 }).grant, null);
+    assert.equal(Nest.tournamentReward(Nest.emptyState('dev1'), { today: at(3), id: 't1', place: 1 }).grant, null);
+    // Jen jednou za turnaj; druhé zařízení se stejným semínkem dá stejné vejce a sloučení ho nezdvojí
+    const id = [...Array(200).keys()].map(i => `t${i}`).find(t => Nest.tournamentReward(s, { today: at(3), id: t, place: 1, seed: 'hrac' }).grant.e);
+    const a = Nest.tournamentReward(s, { today: at(3), id, place: 1, seed: 'hrac', now: 5 });
+    assert.equal(Nest.tournamentReward(a.state, { today: at(4), id, place: 1, seed: 'hrac' }).grant, null);
+    const b = Nest.tournamentReward(s, { today: at(3), id, place: 1, seed: 'hrac', now: 9 });
+    assert.equal(a.grant.e, b.grant.e);
+    const merged = Nest.merge(a.state, b.state);
+    assert.equal(Nest.stored(merged).length, 1);
+    // Plný sklad: místo vejce 40 peříček
+    let full = s;
+    for (let i = 0; i < Nest.STORE_MAX; i++) full = Nest.devGive(full, at(3), { eggs: [{ store: true }] }, 10 + i).state;
+    if (Nest.stored(full).length >= Nest.STORE_MAX) assert.equal(Nest.tournamentReward(full, { today: at(3), id, place: 1, seed: 'hrac' }).grant.f, 40);
+});
+
 test('sloučení dvou zařízení: sovička se neztratí, péče a odměny se nesečtou dvakrát', () => {
     // Telefon A se staral, telefon B má starší stav
     const base = careDay(hatched(), at(8));

@@ -195,6 +195,12 @@
         // Hnízdo (nest.js, nest-ui.js): kdo má vejce nebo sovičku a obrazovku Hnízda ještě neotevřel
         { id: 'hnizdo', icon: 'bird', after: 3, title: 'Hnízdo', text: 'Na záložce Dnes je řádek Hnízdo. Stačí jedna krátká návštěva denně: odškrtej, co sovička dnes potřebuje (vejce hřeje pletená dečka). Věci na péči dostaneš za Kvíz dne a další hry. Když odjedeš, pohlídá ji babička sova.',
             action: { kind: 'single', label: 'Na záložku Dnes' }, ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.visited.nest) },
+        // Vypuštění sovy z lesa (nest.js release): kdo má v Sovím lese aspoň 2 sovy
+        { id: 'hnizdo-divocina', icon: 'feather', after: 10, title: 'Vypustit sovu do divočiny', text: 'Sovu v Sovím lese můžeš vypustit do divočiny. Klepni na ni a pak na její jméno v kartičce dole. Odletí natrvalo, vzpomínka na ni zůstane a na rozloučenou ti nechá pár peříček.',
+            ready: (u) => num(u.nestForest) >= 2, used: () => false },
+        // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
+        { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',
+            action: { kind: 'tournaments', label: 'Turnaje' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Můj obor a odškrtávací seznam okruhu (obor.js); kdo stránku Můj obor otevřel, tip nepotřebuje
         { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',
             action: { kind: 'learn', label: 'Do Učení' }, used: (u) => Boolean(u.visited.obor) }
