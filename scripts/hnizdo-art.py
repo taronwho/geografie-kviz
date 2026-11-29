@@ -23,9 +23,16 @@
 #  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
 #    ikona-trznice, mudrlant-vejce): oříznuté a vycentrované ve čtverci 256 × 256 (jako ikony témat).
 #  - Pozadí hnizdo-den|soumrak|noc a sovi-les (1536 × 2720): neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů.
+#  - Masky pro scénu <název>-scena.webp (sovy hnizdo-<druh>-<fáze>, vejce, skořápky a vrstvy prasklin): ve scéně (Hnízdo, Sovi les) sova
+#    a vejce nemají vypadat jako nalepená samolepka, proto se samolepka ořízne maskou bez krémového okraje (CSS mask-image, nest-ui.js
+#    data-cut). Maska = plocha uvnitř vnějšího kraje tmavého obrysu (krémový okraj a mezery jím lemované jsou venku), zúžená o SCENE_INSET
+#    pixelů zdroje (obrys je pak o kousek tenčí a na kraji masky je čistá barva obrysu bez příměsi krémové), s hladkým (vyhlazeným)
+#    okrajem. Bílá barva, jen průhlednost; stejný rám a posun jako obrázek, takže sedí pixel po pixelu. Výrazy mají průhlednost těla,
+#    proto jedna maska těla platí pro tělo i všechny výrazy (mrkání, šťastné oči). Vlastní obrázky bez okraje by zdvojnásobily velikost.
+#    Druhy sov se berou ze zdrojů (každé branding/hnizdo/hnizdo-<druh>-<1–5>.png), nový druh stačí do zdrojů přidat.
 # Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
 # Spuštění: python3 scripts/hnizdo-art.py [název …] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
-import glob, importlib.util, os, sys
+import glob, importlib.util, os, re, sys
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw
@@ -37,8 +44,8 @@ spec = importlib.util.spec_from_file_location('topic_icons', os.path.join(ROOT, 
 icons = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(icons)
 
-SPECIES = ['sycek', 'pustik', 'palena',   # docs/OBRAZKY.md č. 560–679
-           'kalous', 'vyr', 'snezna', 'kulisek', 'vyrecek', 'krahujova', 'belavy', 'rousny', 'bradaty', 'pustovka']   # č. 680–929
+# Druhy sov: všechny hnizdo-<druh>-<fáze>.png ve zdrojích (i nově přidané)
+SPECIES = sorted({m.group(1) for m in (re.match(r'^hnizdo-([a-z0-9-]+)-[1-5]\.png$', os.path.basename(p)) for p in glob.glob(os.path.join(SRC, 'hnizdo-*-*.png'))) if m})
 PHASES = [1, 2, 3, 4, 5]
 EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke']
 EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
@@ -51,6 +58,8 @@ SIZE = 512        # sovy, vejce, praskliny, skořápky
 ITEM_SIZE = 256   # předměty a ikony
 BG_W = 1080
 BG_MAX = 250_000
+SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (zdroj 1024)
+SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od vnějšího kraje tmavého obrysu (obrys má asi 9 px)
 LINE = 0.90       # spodní kraj samolepky (krémového okraje) v podílu výšky; nohy sov a spodek vajec jsou asi v 88 %
 # Jiskry kolem předmětu mimo krémový okraj by na světlém pozadí nechaly tmavé lemy: vně okraje zmizí vše (topic-icons.py STICKER)
 icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 'predmet-zlaty-pamlsek'}
@@ -114,11 +123,12 @@ def eye_mask(body, expr, alpha):
 
 def owls(species, phase, wanted):
     base = f'hnizdo-{species}-{phase}'
-    names = [base] + [f'{base}-{e}' for e in EXPRESSIONS]
-    if wanted and not any(n in wanted for n in names): return []
+    names = [base] + [f'{base}-{e}' for e in EXPRESSIONS if os.path.exists(src(f'{base}-{e}'))]
+    if wanted and not any(n in wanted for n in names + [f'{base}-scena']): return []
     body = cutout(base)
     dy = line_shift(body[..., 3])
-    paths = [save(body, base, dy)]
+    paths = [save(body, base, dy), save_scene(raw(base), body[..., 3], base, dy)]
+    if wanted and not any(n in wanted for n in names): return paths
     for name in names[1:]:
         expr = cutout(name)
         m = eye_mask(raw(base), raw(name), body[..., 3])[..., None]
@@ -136,6 +146,43 @@ def flood_outside(barrier):
 def outline(a):
     """Tmavě vínový obrys a čáry kresby (pozadí #2d3034 je také tmavé, ale není do červena; modrý vzor má jasnou modrou složku)."""
     return (a.max(axis=2) < 120) & (a[..., 0] - a[..., 1] > 20)
+
+
+def scene_alpha(a, alpha):
+    """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
+    a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné)."""
+    dark = outline(a)
+    # Krémový okraj je asi 11 px široký, za ním obrys asi 9 px: výplň od okraje smí jen do SCENE_REACH pixelů od průhledného okolí,
+    # takže mezerou v obrysu (bývá u peří) do těla neproteče
+    reach = cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > SCENE_REACH
+    barrier = dark | reach
+    outside = flood_outside(barrier)
+    # Uzavřené mezery mezi obrysy (mezi nohama, pod křídlem): krémový lem kolem průhledné díry, nebo krémový záliv okraje, který
+    # rozšířená bariéra odřízla od venku (od venku ho dělí jen pár pixelů, ne celý obrys)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats((~barrier & ~outside).astype(np.uint8), connectivity=4)
+    clear = alpha < 128
+    near_out = cv2.dilate(outside.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    for i in range(1, count):
+        x, y, w, h, area = stats[i]
+        comp = labels[y:y + h, x:x + w] == i
+        if clear[y:y + h, x:x + w][comp].mean() > 0.15 or (area < 6000 and cream_ratio(a[y:y + h, x:x + w][comp]) > 0.5 and near_out[y:y + h, x:x + w][comp].any()):
+            outside[y:y + h, x:x + w] |= comp
+    # Drobné výběžky pryč
+    solid = cv2.morphologyEx((~outside).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    inner = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
+    soft = cv2.GaussianBlur((inner > SCENE_INSET).astype(np.float32), (0, 0), 1.1)
+    return soft * (alpha / 255)
+
+
+def cream_ratio(px):
+    """Podíl skoro krémových pixelů (světlé, teplé, málo syté) – krémový okraj samolepky."""
+    return ((px.min(axis=1) > 175) & (px[:, 0] >= px[:, 2])).mean()
+
+
+def save_scene(a, alpha, name, dy):
+    """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
+    m = scene_alpha(a, alpha) * 255
+    return save(np.dstack([np.full_like(m, 255)] * 3 + [m]), f'{name}-scena', dy, quality=80)
 
 
 def recolor_masks(a):
@@ -167,6 +214,8 @@ def eggs(wanted):
     for name in EGGS + SHELLS:
         img = cutout(name)
         dy = shifts['vejce-ovalne-hladke'] if name in SHELLS else shifts.setdefault(name, line_shift(img[..., 3]))
+        if wanted and name not in wanted and f'{name}-scena' not in wanted: continue
+        paths.append(save_scene(raw(name), img[..., 3], name, dy))
         if wanted and name not in wanted: continue
         paths.append(save(img, name, dy))
         shell, pattern, shade = recolor_masks(raw(name))
@@ -224,6 +273,9 @@ def cracks(wanted):
         alpha[out] = img[..., 3][out] / 255
         rgb[out] = img[..., :3][out]
         paths.append(save(np.dstack([rgb, alpha * 255]), f'{name}-vrstva', dy))
+        # Maska scény vrstvy: na vejci celá, odlétající úlomky bez krémového okraje
+        scene = np.where(far, scene_alpha(a, img[..., 3]), 1) * 255
+        paths.append(save(np.dstack([np.full_like(scene, 255)] * 3 + [scene]), f'{name}-vrstva-scena', dy, quality=80))
     return paths
 
 

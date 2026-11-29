@@ -404,6 +404,47 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         });
     }
 
+    // Animace (src/input.css hn-*): s pohybem běží kolébání vejce, odlesk, zobání, otřepání, líhnutí se zatřesením a vyklubáním;
+    // při „omezit pohyb“ se třídy spustí také, ale běží jen prolínání (žádné hnPeck, hnEggHop, hnChickPop…)
+    const running = (tab) => tab.evaluate(() => [...new Set(document.getAnimations().map(a => a.animationName))]);
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+        await t.test(`animace Hnízda: ${reducedMotion}`, async () => {
+            const moving = reducedMotion === 'no-preference';
+            const check = (names, list, label) => { for (const name of list) assert.equal(names.includes(name), moving, `${label}: ${name} ${moving ? 'běží' : 'neběží'} (${names})`); };
+            // Vejce v klidu a líhnutí
+            const egg = await open({ reducedMotion, entries: withNest(seeded({ growth: 7, egg: true, stored: 0 })) });
+            await egg.tab.click('#nest-row');
+            await egg.tab.waitForSelector('[data-nest-creature="egg"].hn-egg-l3 .hn-cut[data-cut$="-scena.webp"]');
+            check(await running(egg.tab), ['hnEggHop2', 'hnSheen', 'hnEggBreathe'], 'vejce v klidu');
+            await egg.tab.click('[data-action="nest-hatch"]');
+            await egg.tab.waitForSelector('.hn-shake.hn-shake-go');
+            check(await running(egg.tab), ['hnCrackShake'], 'praskání');
+            await egg.tab.waitForSelector('.hn-chick', { timeout: 10000 });
+            assert.ok(await egg.tab.$('.hn-fxbox .hn-frag'), 'úlomky skořápky');
+            check(await running(egg.tab), ['hnChickPop', 'hnLid', 'hnFrag', 'hnSpark'], 'líhnutí');
+            assert.ok((await running(egg.tab)).includes('hnFlash'), 'záblesk (i bez pohybu jako prolnutí)');
+            await egg.tab.waitForSelector('#dialog-overlay #nest-name', { timeout: 10000 });
+            assert.deepEqual(egg.problems, []);
+            await egg.context.close();
+            // Sova: péče spustí třídu reakce a efekty v [data-nest-fx]
+            const { context, tab, problems } = await open({ reducedMotion, entries: withNest(seeded({ growth: 20, items: { brouci: 2, koupel: 2 } })) });
+            await tab.click('#nest-row');
+            await tab.waitForSelector('[data-nest-creature="owl"] .hn-cut[data-cut$="-scena.webp"] .hn-shade');
+            assert.ok(await tab.$('[data-nest-creature="owl"] .hn-shadow'), 'stín pod nohama');
+            check(await running(tab), ['hnBreathe', 'hnTilt', 'hnRuffle'], 'sova v klidu');
+            for (const [need, item, cls, anims] of [['hlad', 'brouci', 'hn-do-feed', ['hnPeck', 'hnFeedIn']], ['cistota', 'koupel', 'hn-do-bath', ['hnBathShake', 'hnBubble']]]) {
+                await tab.click(`[data-action="nest-care"][data-need="${need}"]`);
+                await tab.click(`#dialog-overlay [data-use="${item}"]`);
+                await tab.waitForSelector(`[data-nest-creature="owl"].${cls}`);
+                check(await running(tab), anims, need);
+                assert.ok((await running(tab)).includes('hnFxFade') || moving, `${need}: bez pohybu efekty jen prolnutím`);
+                await tab.waitForSelector(`[data-nest-creature="owl"].${cls}`, { state: 'detached', timeout: 5000 });
+            }
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     // Všechny obrazovky se vejdou na 360×640 i 390×780 ve světlém i tmavém režimu (s pohybem i bez)
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`obrazovky se vejdou: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
