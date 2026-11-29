@@ -1251,23 +1251,8 @@
             les: { x: 1244, y: 128.5, k: 0.33, w: 1080, h: 1912 }
         };
         const TRIP_MS = 3000;
-        // Průběh kamery: rychlost jako Gaussova (zvonová) křivka – pomalý rozjezd, plynulé zrychlení, nejrychleji uprostřed
-        // a pozvolné dobrzdění; na začátku i na konci je rychlost přesně nulová (od zvonu se odečte jeho hodnota na krajích)
-        const EASE_SIGMA = 0.22;
-        const EASE_TABLE = (() => {
-            const n = 1000;
-            const edge = Math.exp(-0.25 / (2 * EASE_SIGMA * EASE_SIGMA));
-            const v = (t) => Math.exp(-((t - 0.5) ** 2) / (2 * EASE_SIGMA * EASE_SIGMA)) - edge;
-            const out = [0];
-            for (let i = 1; i <= n; i++) out.push(out[i - 1] + (v((i - 1) / n) + v(i / n)) / 2);
-            return out.map(x => x / out[n]);
-        })();
-        const tripEase = (t) => {
-            const n = EASE_TABLE.length - 1;
-            const x = Math.max(0, Math.min(1, t)) * n;
-            const i = Math.min(n - 1, Math.floor(x));
-            return EASE_TABLE[i] + (EASE_TABLE[i + 1] - EASE_TABLE[i]) * (x - i);
-        };
+        // Průběh kamery: sinusový rozjezd i dojezd (rychlost se mění plynule, bez špičky uprostřed)
+        const tripEase = (t) => (1 - Math.cos(Math.PI * t)) / 2;
         // Monotónní kubická interpolace (Fritsch–Butland): spojitá rychlost v uzlech a žádné přestřelení za krajní záběr
         const spline = (knots, values) => {
             const n = knots.length;
@@ -1473,34 +1458,6 @@
             const place = (c, p) => { const [x, y] = toScreen(c, p.x, p.y); return tf(x, y, p.k * c.z); };
             // Prolnutí scén: A → B uprostřed (za pohybu obou kamer)
             const SWAP = [0.46, 0.6];
-            const SWAP_MID = (SWAP[0] + SWAP[1]) / 2;
-            // Stejnoměrný průběh: u se přepočítá podle toho, kolik se toho na obrazovce opravdu pohne (posun v obrazovkách,
-            // změna přiblížení a prolnutí scén), aby rychlost na obrazovce sledovala jednu zvonovou křivku přes celý přechod
-            const ARC_N = 600;
-            const camAt = (u, mid) => (mid < SWAP_MID ? camA(clampU(u, KA)) : camB(clampU(u, KB)));
-            const arc = [0];
-            for (let i = 1; i <= ARC_N; i++) {
-                const u0 = (i - 1) / ARC_N;
-                const u1 = i / ARC_N;
-                const mid = (u0 + u1) / 2;
-                const c0 = camAt(u0, mid);
-                const c1 = camAt(u1, mid);
-                const zm = Math.sqrt(c0.z * c1.z);
-                const dx = (c1.x - c0.x) * zm / H;
-                const dy = (c1.y - c0.y) * zm / H;
-                const dz = Math.log(c1.z / c0.z);
-                const dSwap = smooth(ramp(u1, SWAP[0], SWAP[1])) - smooth(ramp(u0, SWAP[0], SWAP[1]));
-                arc.push(arc[i - 1] + Math.sqrt(dx * dx + dy * dy + dz * dz) + 0.35 * Math.abs(dSwap));
-            }
-            const arcTotal = arc[ARC_N] || 1;
-            const uAt = (share) => {
-                const target = share * arcTotal;
-                let lo = 0;
-                let hi = ARC_N;
-                while (hi - lo > 1) { const m = (lo + hi) >> 1; if (arc[m] < target) lo = m; else hi = m; }
-                const span = arc[hi] - arc[lo] || 1;
-                return (lo + (target - arc[lo]) / span) / ARC_N;
-            };
             // --- Vrstvy (odspodu): panorama B, panorama A, dub, scéna hnízda, voliéra, sova; nahoře výchozí obrazovka ---
             // Obrázek vrstvy: přednačtený a dekódovaný prvek (je-li), jinak nový
             const imgLayer = (src, w, h, p, fresh = false) => {
@@ -1593,7 +1550,7 @@
             for (let i = 0; i <= STEPS; i++) {
                 const t = i / STEPS;
                 const e = tripEase(t);
-                const u = uAt(forward ? e : 1 - e);
+                const u = forward ? e : 1 - e;
                 const ca = camA(clampU(u, KA));
                 const cb = camB(clampU(u, KB));
                 const offset = t;
