@@ -21,7 +21,7 @@ const LAYERS = CRACKS.map(name => `${name}-vrstva`);
 // Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce, skořápky, vrstvy prasklin)
 const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS].map(name => `${name}-scena`);
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce'];
-// Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Sovi les) a panorama lesní cesty na šířku
+// Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les) a panorama lesní cesty na šířku
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc'];
 const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
 // Popředí přechodu hnízdo ↔ les (kmen těsně před kamerou, průhledné okolí)
@@ -99,7 +99,7 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
     }
     const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
     assert.match(ui, /hnizdo-strom-\$\{tod\}\.webp/);
-    // Lesní cesta a Sovi les podle denní doby (soumrak = původní název, den a noc s příponou)
+    // Lesní cesta a Soví les podle denní doby (soumrak = původní název, den a noc s příponou)
     assert.match(ui, /'cesta-do-lesa' : `cesta-do-lesa-\$\{tod\}`/);
     assert.match(ui, /'sovi-les' : `sovi-les-\$\{tod\}`/);
 });

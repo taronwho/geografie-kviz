@@ -1,6 +1,6 @@
 # Sovička z vejce – minihra Hnízdo
 
-**Stav (28. 11. 2026): první hratelná verze postavena** (`nest.js`, `nest-ui.js`, popis v README): 3 druhy, 5 fází po vylíhnutí, 4 potřeby, nemoci a léky, tolerance, hlídání, odměny z her s pojistkou, peříčka, Tržnice se skladem vajec a předáním, Sovi les, synchronizace přes `bonus-sync.js` (část `hnizdo`). Zatím chybí: obchod mezi hráči, přebarvení peří, obory a Moudrost, upozornění, mláďata v páru, zdobení voliéry, super vzácní tvorové a sezónní vejce.
+**Stav (28. 11. 2026): první hratelná verze postavena** (`nest.js`, `nest-ui.js`, popis v README): 3 druhy, 5 fází po vylíhnutí, 4 potřeby, nemoci a léky, tolerance, hlídání, odměny z her s pojistkou, peříčka, Tržnice se skladem vajec a předáním, Soví les, synchronizace přes `bonus-sync.js` (část `hnizdo`). Zatím chybí: obchod mezi hráči, přebarvení peří, obory a Moudrost, upozornění, mláďata v páru, zdobení voliéry, super vzácní tvorové a sezónní vejce.
 
 **Úpravy po zpětné vazbě hráčů (29. 11. 2026)** – rozhodnutí, která mají přednost před starším textem níže:
 - **Dospělá zůstává v hnízdě**, dokud ji hráč nepošle do Sovího lesa („Poslat do Sovího lesa“ s krátkým potvrzením). Nic nepotřebuje,
@@ -15,11 +15,11 @@
   vejci přidá **2 dečky** (řečeno v nabídce jednou větou), **denní balíček za Kvíz dne ji s vejcem v hnízdě dá vždy** (stačí hrát jen Kvíz dne),
   Dnešní otázky v 60 % a ostatní hry v 35 % případů. Teplý kámen zůstává urychlovač. Vejce ukazuje, kolik deček je a kde je vzít
   („Dečku dostaneš za Kvíz dne“, koupě přímo z Hnízda). Péče zdarma o sovičku (pomazlení, uspání) zůstává.
-- **Navigace:** Tržnice i Sovi les mají v záhlaví vedle peříček tlačítko **Hnízdo**.
+- **Navigace:** Tržnice i Soví les mají v záhlaví vedle peříček tlačítko **Hnízdo**.
 - **Srdíčka při pohlazení:** lesklá SVG srdíčka s odleskem a jiskřičkami, shluk těsně nad hlavou té sovy, na kterou se klepnulo (v hnízdě
   i v lese), postupně vyskočí, stoupají s náhodným posunem a kýváním a vyblednou; „z z z“ spící sovy je u hlavy a při pohlazení zmizí.
   Při „omezit pohyb“ se jen prolnou.
-- **Přechod Hnízdo ↔ Sovi les** (asi 1,7 s): kamera se z dutiny oddálí (scéna hnízda se zmenší přesně do dutiny dubu podle denní doby,
+- **Přechod Hnízdo ↔ Soví les** (asi 1,7 s): kamera se z dutiny oddálí (scéna hnízda se zmenší přesně do dutiny dubu podle denní doby,
   `hnizdo-strom-*`), panorama `cesta-do-lesa` přejede zleva doprava s paralaxou světlušek a přiblíží se do Sovího lesa; zpět obráceně.
   Posílaná / vracená dospělá sova jde s kamerou (poskočí a cupitá po cestě, nelétá) až na svou polici či do hnízda. Klepnutí přechod
   přeskočí, cíl je vykreslený hned pod vrstvou; při „omezit pohyb“ jen prolnutí. Jen transform a opacity, obrázky se přednačtou.
@@ -128,7 +128,7 @@ Návrh (čísla jsou k doladění):
 - **Barvy peří:** u každého druhu několik zbarvení (přirozené, světlé, tmavé, + vzácná: zlatá, stříbrná, duhová, noční s hvězdičkami) – opět dopočítané skriptem z jedné kresby.
 - **Super vzácná vejce (např. 1 : 200, nebo za velké úspěchy):** jiný tvor – **dráček, fénix, gryf, axolotl, malý jednorožec?** (navazují na Mytologii a na existující avatary drak/axolot). Mají vlastní, ale stejně jednoduchou péči.
 - **Sezónní a sváteční vejce:** vánoční, velikonoční, halloweenské, sezóny měsíce – jen v daném období.
-- **Sovi les (sbírka):** mřížka druhů × barev s „?“ u neobjevených, počty X / Y, procenta – kompletace.
+- **Soví les (sbírka):** mřížka druhů × barev s „?“ u neobjevených, počty X / Y, procenta – kompletace.
 
 ## 7. Obrazovka a ovládání
 
@@ -166,7 +166,7 @@ Ověřený postup z výrazů Mudrlanta: **obrázek těla + průhledné vrstvy + 
 | Předměty (krmení, hračky, péče, léky, doplňky) | ~32 | ikony ve stylu aplikace |
 | Vrstvy nemocí (5 nemocí × 2 stupně, sdílené mezi fázemi) | ~10 | |
 | Pozadí hnízda (den, večer, noc, zima) | 4 | |
-| Sovi les, ikona minihry, karta na Dnes | 3 | |
+| Soví les, ikona minihry, karta na Dnes | 3 | |
 | **Celkem** | **~125–135** | první fáze (MVP) jen ~25 |
 
 ## 10. Technika (stručně)
@@ -181,7 +181,7 @@ Ověřený postup z výrazů Mudrlanta: **obrázek těla + průhledné vrstvy + 
 ## 11. Postup po fázích
 
 1. **MVP:** 1 tvar vejce, 1 druh (sýček), 4 fáze, 4 potřeby, předměty z Kvízu dne a Dnešních otázek, Hnízdo a řádek na Dnes, tolerance, synchronizace. (~25 obrázků)
-2. **Sbírka:** barvy vejcí a peří (skript), 6 druhů, Sovi les, vzácnosti, dropy ze všech her, doplňky.
+2. **Sbírka:** barvy vejcí a peří (skript), 6 druhů, Soví les, vzácnosti, dropy ze všech her, doplňky.
 3. **Upozornění a hlídání na dovolenou** (schéma), Moudrost a obory dospělých sov.
 4. **Vzácní tvorové, sezónní a sváteční vejce.**
 5. **Sociální:** sovička v profilu, návštěva sov přátel, darování pamlsku příteli (opatrně, bez tlaku).
@@ -233,7 +233,7 @@ Zbývá:
   - **Tržnice** – konkrétní vejce za peříčka, ale **dost drahá**.
   - **Skladování vajec** (omezenou dobu), aby si hráč mohl vybrat jiné, když nechce to, co se mu nabízí.
   - **Prodej** vejce nebo i mláděte (za peříčka).
-- Název minihry: **Hnízdo** (voliéra = Sovi les).
+- Název minihry: **Hnízdo** (voliéra = Soví les).
 
 **Kolo 7 – sklad, předání, tržnice, povaha**
 - Sklad: **5 vajec na 60 dní** (nevyužité vejce pak vychladne a změní se v peříčka).
@@ -243,7 +243,7 @@ Zbývá:
 
 **Kolo 8 – obchod, voliéra, rozsah**
 - Obchod s dospělými sovami **komukoli přes tržiště** (veřejné nabídky za peříčka) – nutná pravidla proti zneužití (viz bezpečnost níže).
-- Voliéra (Sovi les): **sovy žijí a pohybují se**, **dá se zdobit**, **poznávací kartička druhu**, **párování a hnízda**.
+- Voliéra (Soví les): **sovy žijí a pohybují se**, **dá se zdobit**, **poznávací kartička druhu**, **párování a hnízda**.
 - První verze: **střední** – 3 druhy, všech 6 fází, všechny nemoci, peříčka a obchod (~60 obrázků).
 - Stavět se začne **až po dodání obrázků**; předtím ještě dotazník na vzhled a pak prompty.
 

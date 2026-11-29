@@ -1,4 +1,4 @@
-// Hnízdo (docs/SOVICKA.md): obrazovky Hnízdo, Sovi les a Tržnice, řádek na záložce Dnes a okna (výběr předmětu, líhnutí, hlídání,
+// Hnízdo (docs/SOVICKA.md): obrazovky Hnízdo, Soví les a Tržnice, řádek na záložce Dnes a okna (výběr předmětu, líhnutí, hlídání,
 // sklad vajec, předání do dobrých rukou). Logika je v nest.js (bez DOMu); app.js sem dává jen pomocníky (deps) a volá reward na konci her.
 // Obrazovky se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu. Pohyb (dech, mrkání, natočení hlavy, líhnutí,
 // reakce na péči) je v src/input.css (třídy hn-*); při „omezit pohyb“ zůstane jen prolínání. Zvuky jen podle nastavení (sound.js).
@@ -40,7 +40,7 @@
         scope.querySelectorAll('[data-cut]').forEach(el => { el.style.setProperty('--hn-cut', `url("${el.dataset.cut}")`); });
         scope.querySelectorAll('[data-fx-color]').forEach(el => { el.style.setProperty('--hn-color', el.dataset.fxColor); });
     };
-    // ----- Zasazení do scény (Hnízdo, Sovi les): samolepka bez krémového okraje (maska <obrázek>-scena.webp, scripts/hnizdo-art.py),
+    // ----- Zasazení do scény (Hnízdo, Soví les): samolepka bez krémového okraje (maska <obrázek>-scena.webp, scripts/hnizdo-art.py),
     // světlo denní doby (.hn-shade násobí barvou a stínem u nohou, .hn-rim přisvětlí stranu ke zdroji světla) jen uvnitř obrysu sovy,
     // měkký stín na mechu či prkně pod nohama (.hn-shadow). Ikony (řádek na Dnes, sklad, karta v lese) zůstanou samolepkami. -----
     const sceneMask = (src) => src.replace(/\.webp$/, '-scena.webp');
@@ -80,9 +80,9 @@
     // Popředí: přední okraj mechu v dutině (výřez z pozadí s měkkým horním okrajem) překryje spodek nohou, sova sedí v mechu, ne na něm.
     // Nohy sovy i spodek vejce jsou vždy v 60 % výšky pozadí (fitScene), vrstva má stejné rozměry jako vrstva prostředí.
     const frontHtml = (tod) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><span class="hn-front absolute" ${at(0.3, 0.585, 0.4, 0.06)} data-bg="${ART}/hnizdo-${tod}.webp"></span></div>`;
-    // Sovi les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
+    // Soví les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
     const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];
-    // Sovi les a lesní cesta podle denní doby (soumrak = původní obrázky; den a noc jsou jejich úpravy se stejnou kompozicí),
+    // Soví les a lesní cesta podle denní doby (soumrak = původní obrázky; den a noc jsou jejich úpravy se stejnou kompozicí),
     // aby přechod z hnízda ani obrazovka lesa nepřeskočily ze dne do tmy
     const lesBg = (tod) => `${ART}/${tod === 'soumrak' ? 'sovi-les' : `sovi-les-${tod}`}.webp`;
     const panoBg = (tod) => `${ART}/${tod === 'soumrak' ? 'cesta-do-lesa' : `cesta-do-lesa-${tod}`}.webp`;
@@ -202,7 +202,7 @@
 
         // ----- Společné kousky -----
         // Návrat do Hnízda z Tržnice a Sovího lesa (vedle peříček v záhlaví)
-        // Tlačítka přímo na obrázku scény (Sovi les v hnízdě, Hnízdo v Sovím lese): stejný vzhled i místo vlevo dole
+        // Tlačítka přímo na obrázku scény (Soví les v hnízdě, Hnízdo v Sovím lese): stejný vzhled i místo vlevo dole
         const SCENE_BTN = 'absolute bottom-2 left-2 z-10 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 pl-1 pr-2.5 text-[12.5px] font-black text-white backdrop-blur-sm';
         const homeSceneBtn = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${SCENE_BTN}"><i data-lucide="bird" class="ml-1.5 h-4 w-4"></i>Hnízdo</button>`;
         const homeChip = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${CHIP} !pl-1.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 -my-1 object-contain')}<span>Hnízdo</span></button>`;
@@ -303,7 +303,7 @@
                     ${v.evolve ? '<span aria-hidden="true" class="hn-flash hn-evolve-flash pointer-events-none absolute inset-0 opacity-0"></span>' : ''}
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                     <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1">${tags.join('')}</div>
-                    <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Sovi les</button>
+                    <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
                     <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="absolute bottom-2 right-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 px-2.5 text-[12.5px] font-black text-white backdrop-blur-sm"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
                 </div>`;
         };
@@ -350,7 +350,7 @@
                             <span class="hn-scale relative block h-full w-full" data-scale="0.6"><span class="hn-empty-egg absolute flex items-center justify-center"><i data-lucide="plus" class="h-7 w-7 text-white/90"></i></span></span>
                         </button>
                         ${frontHtml(tod)}
-                        <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Sovi les</button>
+                        <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
                         <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="absolute bottom-2 right-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 px-2.5 text-[12.5px] font-black text-white backdrop-blur-sm"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
                     </div>
                     <section data-nest-empty-panel aria-label="Hnízdo je prázdné" class="flex shrink-0 flex-col gap-1.5 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
@@ -417,7 +417,7 @@
                 </div>`;
         };
 
-        // ----- Sovi les -----
+        // ----- Soví les -----
         // Bidýlka v obrázku sovi-les (9 : 16, výřez 9 : 14 uprostřed): x a y spodku sovy v procentech
         const PERCHES = [[33, 18], [69, 28.5], [32, 37.5], [71, 49], [29, 60.5], [71, 70]];
         const forestHtml = () => {
@@ -466,7 +466,7 @@
             return `
                 <div id="nest-forest" data-nest-screen="forest" class="fade-in ${ROOT}">
                     <div class="flex shrink-0 items-center gap-2">
-                        <div class="min-w-0 flex-1"><h1 class="truncate text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">Sovi les</h1>
+                        <div class="min-w-0 flex-1"><h1 class="truncate text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">Soví les</h1>
                         <p class="truncate text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">${adults.length ? `${plural(adults.length, 'sova', 'sovy', 'sov')} ve voliéře` : 'Voliéra dospělých sov'}</p></div>
                         ${featherChip(state)}
                         <button type="button" data-action="nest-memories" class="${CHIP}" aria-label="Vzpomínky: ${memories}"><i data-lucide="feather" class="h-4 w-4"></i><span class="tabular-nums">${memories}</span></button>
@@ -1122,7 +1122,7 @@
                     ${note ? `<p data-nest-dev-note role="status" class="text-[12px] font-bold text-emerald-700 dark:text-emerald-300">${esc(note)}</p>` : ''}
                     <p class="text-[11.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${v ? esc(`V hnízdě: ${v.c.hatched ? `${v.name}, ${v.phaseName.toLowerCase()} (${v.species ? v.species.short : '?'})` : 'vejce'} · růst ${Nest.growth(v.c)} dní · ${v.mood.text}`) : 'Hnízdo je prázdné.'} Vrátit vše: Nastavení → Vrátit můj postup.</p>
                     ${section('Vejce', eggForm)}
-                    ${section('Hnízdo a Sovi les', placeTools)}
+                    ${section('Hnízdo a Soví les', placeTools)}
                     ${section('Fáze', `<div class="flex flex-wrap gap-1">${phases.map(([p, label]) => b(`data-nest-dev="phase" data-value="${p}"`, label, v ? '' : 'opacity-40')).join('')}</div>
                         <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Praskliny:</span>${[0, 1, 2, 3].map(n => b(`data-nest-dev="crack" data-value="${n}" aria-pressed="${devCrack === n}"`, String(n), devCrack === n ? '!bg-amber-500 !text-white' : '')).join('')}
                         <span class="ml-2 text-[11px] font-bold text-slate-500">Druh:</span>${Nest.SPECIES_IDS.map(sp => b(`data-nest-dev="species" data-value="${sp}" ${v && v.c.sp === sp ? 'aria-pressed="true"' : ''}`, Nest.SPECIES[sp].short, v && v.c.sp === sp ? '!bg-amber-500 !text-white' : '')).join('')}</div>`)}
@@ -1243,8 +1243,8 @@
             }, step * 4);
         };
 
-        // ----- Přechod Hnízdo ↔ Sovi les (5 s: ikony pozvolna zmizí, let kamery, ikony se vrátí): jeden plynulý pohyb kamery po „světě“ = panoramatu cesta-do-lesa (souřadnice
-        // v pixelech panoramatu). Dub (hnizdo-strom-*), panorama a Sovi les jsou do světa usazené podle změřených kotev (šablonové
+        // ----- Přechod Hnízdo ↔ Soví les (5 s: ikony pozvolna zmizí, let kamery, ikony se vrátí): jeden plynulý pohyb kamery po „světě“ = panoramatu cesta-do-lesa (souřadnice
+        // v pixelech panoramatu). Dub (hnizdo-strom-*), panorama a Soví les jsou do světa usazené podle změřených kotev (šablonové
         // porovnání: dutina dubu v panoramatu, police Sovího lesa v panoramatu), takže se při prolínání dutina i police nehnou ani
         // nezmění velikost. Scéna hnízda sedí v dutině, voliéra Sovího lesa na svém místě v panoramatu. Kamera (střed a přiblížení) jde
         // po monotónní kubické křivce přes 4 záběry (hnízdo → dub → cesta → les) s jediným easingem pro celý přechod, všechny vrstvy
@@ -1499,7 +1499,7 @@
                 copy.classList.remove('flex-1', 'shadow-sm', 'ring-1');
                 copy.classList.add('h-full', 'w-full');
                 if (owl) copy.querySelectorAll('.hn-spot').forEach(el => el.classList.add('opacity-0'));
-                // Ovládání ve scéně (Sovi les, Víc) do dutiny nepatří
+                // Ovládání ve scéně (Soví les, Víc) do dutiny nepatří
                 copy.querySelectorAll('button:not(.hn-spot)').forEach(el => el.remove());
                 const box = document.createElement('div');
                 box.className = 'hn-trip-stage';
@@ -1660,7 +1660,7 @@
         };
         const leave = () => { finishTrip(); stopLife(); view = null; busy = false; deps.renderHome(); };
         const back = () => { if (busy) return; if (view === 'forest') travel('nest'); else if (view === 'market') { view = 'nest'; render(); } else leave(); };
-        const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Sovi les' : view === 'market' ? 'Tržnice' : 'Hnízdo' });
+        const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : 'Hnízdo' });
 
         // Odměna z dohrané hry (app.js volá na konci hry); vrací udělenou odměnu, nebo null
         const reward = (game, ctx = {}) => {

@@ -1,9 +1,9 @@
 // Hnízdo (nest.js, nest-ui.js, app.js) v prohlížeči: Mudrlantova nabídka vejce na záložce Dnes (Teď ne / Postarám se), řádek Hnízda
-// s „Co dnes potřebuje“, péče o vejce a líhnutí s pojmenováním, sovička (výběr předmětu, nemoc a lék, pohlazení), Sovi les s dospělými
-// sovami a dárkem, Tržnice (zboží, vejce, sklad) a hlídání babičkou sovou. Obrazovky Dnes, Hnízdo, Sovi les a Tržnice se vejdou bez
+// s „Co dnes potřebuje“, péče o vejce a líhnutí s pojmenováním, sovička (výběr předmětu, nemoc a lék, pohlazení), Soví les s dospělými
+// sovami a dárkem, Tržnice (zboží, vejce, sklad) a hlídání babičkou sovou. Obrazovky Dnes, Hnízdo, Soví les a Tržnice se vejdou bez
 // posouvání na 360×640 i 390×780 ve světlém i tmavém režimu, bez chyb a porušení CSP. Obrázky jsou podvržené (1×1 PNG), test na nich
 // nezávisí. Navíc: prázdné hnízdo, dospělá v hnízdě a do lesa / zpět, teplo vejce s dečkou, tlačítko Hnízdo v Tržnici a lese, srdíčka nad
-// hlavou pohlazené sovy a přechod Hnízdo ↔ Sovi les (i při „omezit pohyb“). Snímky: SHOTS_DIR=složka (s NEST_ART=1 se místo podvržených obrázků Hnízda ukážou skutečné z icons/hnizdo).
+// hlavou pohlazené sovy a přechod Hnízdo ↔ Soví les (i při „omezit pohyb“). Snímky: SHOTS_DIR=složka (s NEST_ART=1 se místo podvržených obrázků Hnízda ukážou skutečné z icons/hnizdo).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -110,7 +110,7 @@ const seeded = ({ growth = 20, items = {}, feathers = 120, forest = 0, egg = fal
 };
 const withNest = (state) => ({ 'mudrlant.hnizdo': JSON.stringify(state) });
 
-test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hlídání', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a hlídání', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -256,7 +256,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         await context.close();
     });
 
-    await t.test('Sovi les a Tržnice: dospělé sovy, dárek, nákup, vejce a sklad', async () => {
+    await t.test('Soví les a Tržnice: dospělé sovy, dárek, nákup, vejce a sklad', async () => {
         const { context, tab, problems } = await open({ entries: withNest(seeded({ growth: 20, forest: 7, feathers: 200 })) });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"]');
@@ -268,7 +268,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         await tab.click('[data-action="nest-owl"]');
         await tab.waitForSelector('[data-forest-card]');
         assert.equal((await nestState(tab)).c['les-6'].pet, day);
-        await assertFits(tab, 'Sovi les');
+        await assertFits(tab, 'Soví les');
         // Sovy sedí uvnitř voliéry
         const inside = await tab.evaluate(() => {
             const box = document.querySelector('[data-forest-box]').getBoundingClientRect();
@@ -415,12 +415,12 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         assert.equal(Nest.nestId(Nest.parse(s)), '', 'hnízdo je prázdné, žádné vejce samo');
         await tab.click('[data-action="nest-home"]');
         await tab.waitForSelector('[data-nest-screen="nest"][data-nest-empty]');
-        // Sovi les: vzít zpátky do prázdného hnízda
+        // Soví les: vzít zpátky do prázdného hnízda
         await tab.click('[data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-screen="forest"]');
         await tab.click('[data-action="nest-owl"][data-id="e-prvni"]');
         await tab.waitForSelector('[data-forest-card] [data-action="nest-bring"]');
-        await assertFits(tab, 'Sovi les s Do hnízda');
+        await assertFits(tab, 'Soví les s Do hnízda');
         await tab.click('[data-forest-card] [data-action="nest-bring"]');
         await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="5"] [data-nest-adult]');
         assert.equal((await nestState(tab)).c['e-prvni'].w, 'nest');
@@ -442,7 +442,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         await context.close();
     });
 
-    await t.test('navigace: v Tržnici tlačítko Hnízdo v záhlaví, v Sovím lese na obrázku vlevo dole jako Sovi les v hnízdě', async () => {
+    await t.test('navigace: v Tržnici tlačítko Hnízdo v záhlaví, v Sovím lese na obrázku vlevo dole jako Soví les v hnízdě', async () => {
         const { context, tab, problems } = await open({ entries: withNest(seeded({ growth: 20, forest: 2 })) });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"]');
@@ -457,7 +457,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
                 return button ? { text: button.textContent.trim(), w: r.width, h: r.height, right: r.right, vw: innerWidth, cls: button.getAttribute('class') } : null;
             }, where);
             assert.ok(head, `${screen}: tlačítko Hnízdo`);
-            if (screen === 'forest') assert.equal(head.cls, sceneClass, 'Hnízdo v lese vypadá stejně jako Sovi les v hnízdě');
+            if (screen === 'forest') assert.equal(head.cls, sceneClass, 'Hnízdo v lese vypadá stejně jako Soví les v hnízdě');
             assert.equal(head.text, 'Hnízdo');
             assert.ok(head.h >= 44 && head.right <= head.vw, `${screen}: dost velké a celé vidět (${JSON.stringify(head)})`);
             await assertFits(tab, `${screen} se záhlavím`);
@@ -492,7 +492,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         assert.equal(m.hearts, 5, 'pět lesklých srdíček (SVG)');
         assert.ok(m.petting, '„z z z“ při pohlazení zmizí');
         for (const anim of ['hnHeartRise', 'hnHeartSway', 'hnSparkTwinkle']) assert.ok(m.anims.includes(anim), `${anim} běží`);
-        // Sovi les: srdíčka u té sovy, na kterou se klepnulo (ne uprostřed scény)
+        // Soví les: srdíčka u té sovy, na kterou se klepnulo (ne uprostřed scény)
         await tab.click('[data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-screen="forest"]');
         await tab.click('[data-action="nest-owl"][data-perch="3"]');
@@ -513,7 +513,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         await calm.context.close();
     });
 
-    // Přechod Hnízdo ↔ Sovi les: vrstva [data-nest-trip] s dubem a lesní cestou, cílová obrazovka hned pod ní, klepnutí přeskočí;
+    // Přechod Hnízdo ↔ Soví les: vrstva [data-nest-trip] s dubem a lesní cestou, cílová obrazovka hned pod ní, klepnutí přeskočí;
     // posílání dospělé sovy do lesa (a zpět) s postavou na cestě; při „omezit pohyb“ jen prolnutí
     const tripInfo = (tab) => tab.evaluate(() => {
         const trip = document.querySelector('[data-nest-trip]');
@@ -529,7 +529,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
             links: trip.querySelectorAll('[data-action], [data-nest-screen], [id]').length
         };
     });
-    await t.test('přechod Hnízdo ↔ Sovi les: dutina, cesta, les a zpět; přeskočení klepnutím; sova jde s kamerou', async () => {
+    await t.test('přechod Hnízdo ↔ Soví les: dutina, cesta, les a zpět; přeskočení klepnutím; sova jde s kamerou', async () => {
         const grownUp = seeded({ growth: 70, forest: 2, v: 2 });
         grownUp.c['e-prvni'].adult = ago(5);
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(grownUp) });
@@ -604,10 +604,10 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         await calm.context.close();
     });
 
-    // Sovi les: každá sova žije po svém (jiná délka a fáze dechu, mrkání a pohyby v náhodných, nezávislých chvílích, nikdy dvě naráz);
+    // Soví les: každá sova žije po svém (jiná délka a fáze dechu, mrkání a pohyby v náhodných, nezávislých chvílích, nikdy dvě naráz);
     // při „omezit pohyb“ jen mrkání
     for (const reducedMotion of ['no-preference', 'reduce']) {
-        await t.test(`Sovi les: sovy se hýbou každá zvlášť (${reducedMotion})`, async () => {
+        await t.test(`Soví les: sovy se hýbou každá zvlášť (${reducedMotion})`, async () => {
             const moving = reducedMotion === 'no-preference';
             const { context, tab, problems } = await open({ reducedMotion, entries: withNest(seeded({ growth: 20, forest: 5 })) });
             await tab.evaluate(() => {
@@ -832,11 +832,11 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
             await tab.waitForSelector('[data-nest-screen="forest"]');
             await tab.click('[data-action="nest-owl"]');
             await tab.waitForSelector('[data-forest-card]');
-            await assertFits(tab, `Sovi les ${name}`);
+            await assertFits(tab, `Soví les ${name}`);
             await tab.waitForTimeout(400);
             await shot(tab, `les-${name}`);
             const forestAnims = await tab.evaluate(() => [...new Set(document.getAnimations().map(a => a.animationName))]);
-            for (const anim of ['hnSwing', 'hnFirefly', 'hnBreathe']) assert.ok(forestAnims.includes(anim), `Sovi les: ${anim}`);
+            for (const anim of ['hnSwing', 'hnFirefly', 'hnBreathe']) assert.ok(forestAnims.includes(anim), `Soví les: ${anim}`);
             assert.ok(!forestAnims.includes('hnFlight'), 'sovy nelétají');
             await tab.click('[data-nest-feathers]');
             await tab.waitForSelector('[data-nest-screen="market"]');

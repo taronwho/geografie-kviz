@@ -14079,7 +14079,7 @@
         });
     }
 
-    // --- Hnízdo (nest.js, nest-ui.js): sovička z vejce; obrazovky Hnízdo, Sovi les a Tržnice, okna a odměny má nest-ui.js, sem patří napojení ---
+    // --- Hnízdo (nest.js, nest-ui.js): sovička z vejce; obrazovky Hnízdo, Soví les a Tržnice, okna a odměny má nest-ui.js, sem patří napojení ---
     // Řádek na záložce Dnes (dnesExtrasHtml), odměny z her (nestGame na konci her) a synchronizace do účtu přes bonus-sync.js (část hnizdo)
     if (Nest && NestUI) {
         nestCtl = NestUI.createController({

@@ -793,7 +793,7 @@
         return { state, ok: true, feathers: price };
     };
 
-    // --- Sovi les: dospělé sovy, pohlazení a dárky ---
+    // --- Soví les: dospělé sovy, pohlazení a dárky ---
     const PERCHES = 6;
     const forest = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'forest').sort((a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1));
     const memories = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'memory').sort((a, b) => (state.c[b].endDay > state.c[a].endDay ? 1 : -1));
@@ -1031,7 +1031,7 @@
     };
     const devFromForest = (input, today, now = Date.now()) => {
         const id = forest(input)[0];
-        const result = id ? bringHome(input, id, today, now) : fail(input, 'Sovi les je prázdný.');
+        const result = id ? bringHome(input, id, today, now) : fail(input, 'Soví les je prázdný.');
         return result.ok ? devDone(result.state, today, now) : result;
     };
     // Odebrat všechny kusy předmětu (např. bez dečky, ať jde vyzkoušet vejce bez tepla)
