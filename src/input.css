@@ -1825,7 +1825,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    (Web Animations, will-change jen po dobu přechodu, protože vrstva pak zmizí). Scéna hnízda a voliéra mají měkký okraj (maska),
    ať se v dutině a v panoramatu prolnou bez hrany; animace v kopiích stojí. Klepnutí přechod přeskočí. */
 .hn-trip { position: fixed; z-index: 45; overflow: hidden; background: #0f172a; contain: strict; touch-action: manipulation; }
-.hn-trip-layer, .hn-trip-owl { transform-origin: 0 0; will-change: transform, opacity; pointer-events: none; backface-visibility: hidden; }
+/* Bez will-change: to by zamklo rozlišení vrstvy na začátku pohybu (scéna malá v dutině → na konci rozmazaná); animace Web Animations
+   běží v kompozitoru i tak a prohlížeč vrstvu vykreslí v největší velikosti, jakou během přechodu má */
+.hn-trip-layer, .hn-trip-owl { transform-origin: 0 0; pointer-events: none; backface-visibility: hidden; }
+/* will-change jen u vrstev, které začínají ve své největší velikosti (rozlišení zamčené na začátku je pro ně ostré a šetří práci) */
+.hn-trip-layer.hn-wc { will-change: transform, opacity; }
 .hn-trip-layer img { max-width: none; }
 /* Kmen v popředí přechodu: večer a v noci tmavší (filtr je na obrázku uvnitř vrstvy, vykreslí se jednou, pohybuje se jen vrstva) */
 .hn-trunk-soumrak { filter: brightness(0.62) saturate(0.9); }
