@@ -321,6 +321,15 @@ def foreground(name, width=720, blur=7, shade=0.7):
     rgb_b = np.asarray(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur)), np.float32)
     alpha_b = np.asarray(Image.fromarray(a[..., 3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur)), np.float32)
     rgb_out = np.where(alpha_b[..., None] > 0, rgb_b / np.maximum(alpha_b[..., None] / 255, 1e-3), 0) * shade
+    # Listy a větve po stranách končí na okraji obrázku: k levému a pravému okraji (a k hornímu a dolnímu) plynule zmizí,
+    # jinak by byl při průletu uprostřed obrazovky vidět ostrý svislý řez. Kmen sám (sloupce 0,2–0,79) zůstane celý.
+    h, w = alpha_b.shape
+    def ramp(n, edge):
+        x = np.arange(n) / max(1, n - 1)
+        d = np.minimum(x, 1 - x) / edge
+        d = np.clip(d, 0, 1)
+        return d * d * (3 - 2 * d)
+    alpha_b = alpha_b * ramp(w, 0.17)[None, :] * ramp(h, 0.06)[:, None]
     out = np.dstack([np.clip(rgb_out, 0, 255), alpha_b]).astype(np.uint8)
     path = os.path.join(OUT, name + '.webp')
     Image.fromarray(out, 'RGBA').save(path, 'WEBP', quality=80, method=6)
