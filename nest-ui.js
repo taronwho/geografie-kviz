@@ -1301,7 +1301,7 @@
         const ramp = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
         // Měkké prolnutí (bez ostrého začátku a konce)
         const smooth = (v) => v * v * (3 - 2 * v);
-        const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), lesBg(tod), `${ART}/hnizdo-${tod}.webp`];
+        const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), lesBg(tod), `${ART}/hnizdo-${tod}.webp`, `${ART}/prechod-kmen.webp`];
         const preloaded = new Map();
         const preloadTrip = () => {
             if (typeof Image === 'undefined') return Promise.resolve(false);
@@ -1464,7 +1464,10 @@
             const toScreen = (c, wx, wy) => [(wx - c.x) * c.z + W / 2, (wy - c.y) * c.z + H / 2];
             const place = (c, p) => { const [x, y] = toScreen(c, p.x, p.y); return tf(x, y, p.k * c.z); };
             // Prolnutí scén: A → B uprostřed (za pohybu obou kamer)
-            const SWAP = [0.46, 0.6];
+            // Scény se vymění přesně za kmenem v popředí, který právě zakrývá celou obrazovku (bez dvojitého obrazu za pohybu)
+            const SWAP = [0.515, 0.545];
+            // Kmen v popředí: těsně před kamerou přejede zprava doleva (popředí se při pohybu kamery doprava míjí nejrychleji)
+            const TRUNK_U = [0.39, 0.67];
             // --- Vrstvy (odspodu): panorama B, panorama A, dub, scéna hnízda, voliéra, sova; nahoře výchozí obrazovka ---
             // Obrázek vrstvy: přednačtený a dekódovaný prvek (je-li), jinak nový
             const imgLayer = (src, w, h, p, fresh = false) => {
@@ -1551,9 +1554,23 @@
                     return tf(x - size / 2 * k, y - size * 0.88 * k, k);
                 };
             }
+            // Kmen: rozmazaný obrázek s průhledným okolím; viditelný kmen zabírá asi 59 % šířky obrázku (sloupce 0,2–0,79)
+            const TRUNK_SHARE = 0.59;
+            const trunkW = W * 1.35;
+            const trunkBoxW = trunkW / TRUNK_SHARE;
+            const trunkBoxH = trunkBoxW * 1275 / 720;
+            const trunkBox = document.createElement('div');
+            trunkBox.innerHTML = img(`${ART}/prechod-kmen.webp`, `hn-trunk-${tod} absolute inset-0 h-full w-full`);
+            const trunk = worldLayer(trunkBox, trunkBoxW, trunkBoxH, { x: 0, y: 0, k: 1 });
+            overlay.insertBefore(trunk.el, snapshot);
+            const trunkAt = (u) => {
+                const p = ramp(u, TRUNK_U[0], TRUNK_U[1]);
+                const cx = (W + trunkW / 2) - p * (W + trunkW);
+                return tf(cx - trunkBoxW * 0.495, H / 2 - trunkBoxH / 2, 1);
+            };
             // --- Snímky animace: jeden průběh t (čas 0–1) → u (sinusový rozjezd a dojezd; zpět do hnízda obráceně) ---
             const STEPS = 180;
-            const frames = { panoB: [], pano: [], tree: [], stage: [], grove: [], owl: [] };
+            const frames = { panoB: [], pano: [], tree: [], stage: [], grove: [], owl: [], trunk: [] };
             for (let i = 0; i <= STEPS; i++) {
                 const t = i / STEPS;
                 const e = tripEase(t);
@@ -1567,6 +1584,7 @@
                 frames.tree.push({ offset, transform: place(ca, tree), opacity: 1 - smooth(ramp(u, 0.24, 0.44)) });
                 if (stage) frames.stage.push({ offset, transform: place(ca, stage), opacity: 1 - smooth(ramp(u, 0.03, 0.22)) });
                 if (grove) frames.grove.push({ offset, transform: place(cb, grove), opacity: smooth(ramp(u, 0.68, 0.9)) });
+                frames.trunk.push({ offset, transform: trunkAt(u) });
                 if (owlAt) {
                     const fade = u < (SWAP[0] + SWAP[1]) / 2 ? 1 - smooth(ramp(u, SWAP[0] - 0.02, (SWAP[0] + SWAP[1]) / 2)) : smooth(ramp(u, (SWAP[0] + SWAP[1]) / 2, SWAP[1] + 0.02));
                     frames.owl.push({ offset, transform: owlAt(u, t), opacity: fade });
@@ -1580,6 +1598,7 @@
             if (stage) first(stage.el, frames.stage);
             if (grove) first(grove.el, frames.grove);
             if (sprite) first(sprite, frames.owl);
+            first(trunk.el, frames.trunk);
             const start = () => {
                 if (done) return;
                 overlay.dataset.moving = '1';
@@ -1588,6 +1607,7 @@
                 if (stage) list.push([stage.el, frames.stage]);
                 if (grove) list.push([grove.el, frames.grove]);
                 if (sprite) list.push([sprite, frames.owl]);
+                list.push([trunk.el, frames.trunk]);
                 // Výchozí obrazovka se rozplyne v prvních chvílích pohybu, na konci se celá vrstva prolne do cílové obrazovky
                 // (delší a měkké prolnutí na začátku i na konci, ať příjezd na cílovou obrazovku nepůsobí jako skok)
                 list.push([snapshot, [{ offset: 0, opacity: 1, easing: 'ease-in-out' }, { offset: 0.2, opacity: 0 }, { offset: 1, opacity: 0 }]]);

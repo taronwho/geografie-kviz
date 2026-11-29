@@ -58,6 +58,8 @@ CRACKS = ['vejce-praskliny-1', 'vejce-praskliny-2', 'vejce-praskliny-3']
 ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce']
 BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc']
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
+# Popředí přechodu hnízdo ↔ les: kmen těsně před kamerou (průhledné okolí), rozmazaný jako mimo zaostření a ztmavený
+FOREGROUNDS = ['prechod-kmen']
 SIZE = 512        # sovy, vejce, praskliny, skořápky
 ITEM_SIZE = 256   # předměty a ikony
 BG_W = 1080
@@ -308,6 +310,23 @@ def background(name, width=BG_W, limit=BG_MAX):
     return path
 
 
+def foreground(name, width=720, blur=7, shade=0.7):
+    """Kmen v popředí přechodu: zmenšený, rozmazaný (při rychlém průletu se nesmí sekat ostrými detaily) a ztmavený, s alfou."""
+    from PIL import ImageFilter
+    im = Image.open(src(name)).convert('RGBA')
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    # Rozmazat zvlášť barvu (předem vynásobenou alfou) a alfu, ať okraje nezesvětlají
+    a = np.asarray(im, np.float32)
+    rgb = a[..., :3] * (a[..., 3:] / 255)
+    rgb_b = np.asarray(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur)), np.float32)
+    alpha_b = np.asarray(Image.fromarray(a[..., 3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur)), np.float32)
+    rgb_out = np.where(alpha_b[..., None] > 0, rgb_b / np.maximum(alpha_b[..., None] / 255, 1e-3), 0) * shade
+    out = np.dstack([np.clip(rgb_out, 0, 255), alpha_b]).astype(np.uint8)
+    path = os.path.join(OUT, name + '.webp')
+    Image.fromarray(out, 'RGBA').save(path, 'WEBP', quality=80, method=6)
+    return path
+
+
 def hard_light(color, mask):
     """Náhled přebarvení stejně jako CSS/plátno: barva, přes ni maska v režimu hard-light, oříznuto průhledností masky."""
     s = mask[..., :3] / 255
@@ -371,6 +390,7 @@ def main(wanted, preview_path):
     paths += [item(n) for n in items() if not wanted or n in wanted]
     paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]
     paths += [background(n, PANO_W, PANO_MAX) for n in PANORAMAS if not wanted or n in wanted]
+    paths += [foreground(n) for n in FOREGROUNDS if not wanted or n in wanted]
     for path in paths: report(path)
     total = sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, '*.webp')))
     print(f'icons/hnizdo celkem {total / 1024 / 1024:.2f} MB ({len(glob.glob(os.path.join(OUT, "*.webp")))} souborů)')
