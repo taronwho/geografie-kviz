@@ -1810,9 +1810,25 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-do-sleep .hn-doze { animation: hnDoze 3.4s ease both; }
 .hn-crack { transition: opacity 0.3s ease; }
 .hn-crack.hn-shown { opacity: 1; }
-.hn-heart { opacity: 0; margin-left: -0.5rem; animation: hnHeartFade 1.4s ease both; }
-.hn-h1 { animation-delay: 0.15s; }
-.hn-h2 { animation-delay: 0.3s; }
+/* Srdíčka při pohlazení: shluk nad hlavou sovy, na kterou se klepnulo (poloha a náhodný posun z nest-ui.js burst přes CSS proměnné),
+   lesklá srdíčka (SVG s přechodem a odleskem) a drobné jiskřičky. Bez pohybu stojí shluk na místě a jen se prolne. */
+.hn-hearts { width: 0; height: 0; z-index: 2; }
+.hn-heart2, .hn-heal2, .hn-spark2 { position: absolute; left: 0; top: 0; --hw: calc(var(--hs, 22px) * var(--hk, 1)); width: var(--hw); height: var(--hw); margin-left: calc(var(--hw) * -0.5); margin-top: calc(var(--hw) * -1); opacity: 0; translate: var(--hx0, 0px) var(--hy0, 0px); animation: hnHeartFade 1.7s ease var(--hd, 0s) both; }
+.hn-heart2 > span, .hn-heal2 > span { display: block; width: 100%; height: 100%; }
+.hn-heal2 { color: #6ee7b7; font-size: var(--hw); line-height: 1; text-align: center; text-shadow: 0 0 6px rgb(16 185 129 / 0.7); }
+.hn-spark2 { --hw: calc(var(--hs, 22px) * 0.55); color: #fff4c2; font-size: var(--hw); line-height: 1; text-align: center; text-shadow: 0 0 5px rgb(255 214 110 / 0.9); }
+/* Spící sova: „z z z“ u hlavy (ve stejném boxu jako sova, písmo nezávislé na velikosti fáze); při pohlazení na chvíli zmizí */
+.hn-zzz-wrap { left: 64%; top: 4%; font-size: calc(1.05rem / var(--hn-scale, 1)); transition: opacity 0.3s ease; }
+.hn-petting .hn-zzz-wrap { opacity: 0; }
+/* Přechod Hnízdo ↔ Sovi les (nest-ui.js travel): vrstva přes obsah obrazovky (pod okny), kamera jen transform a opacity přes Web Animations.
+   Klepnutí přechod přeskočí. Popředí: světlušky a paprsky (paralaxa). */
+.hn-trip { position: fixed; z-index: 45; overflow: hidden; background: #0f172a; contain: layout paint; touch-action: manipulation; }
+.hn-trip-layer, .hn-trip-front, .hn-trip-owl, .hn-trip-stage { will-change: transform, opacity; pointer-events: none; }
+.hn-trip-layer img { object-fit: cover; }
+.hn-trip-fly { width: 7px; height: 7px; border-radius: 9999px; background: radial-gradient(closest-side, #fff6b0, rgb(255 214 90 / 0.75) 45%, transparent); }
+.hn-trip-ray { background: linear-gradient(180deg, rgb(255 236 180 / 0.22), transparent); rotate: 14deg; }
+/* Prázdné hnízdo: obrys vejce s plusem tam, kde by vejce sedělo */
+.hn-empty-egg { left: 30%; width: 40%; top: 36%; height: 52%; border: 3px dashed rgb(255 255 255 / 0.75); border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 40% 30%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.06) 70%); }
 .hn-perch { transform-origin: 50% 88%; }
 .hn-tint { isolation: isolate; background-color: var(--hn-color, transparent); -webkit-mask-image: var(--hn-mask); mask-image: var(--hn-mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .hn-tint::after { content: ''; position: absolute; inset: 0; background-image: var(--hn-mask); background-size: 100% 100%; mix-blend-mode: hard-light; }
@@ -1955,9 +1971,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-fly { animation: hnFlyX 1.05s cubic-bezier(0.45, 0, 0.6, 1) both; }
     .hn-fly .hn-fly-y { animation: hnFlyY 1.05s cubic-bezier(0.3, 0, 0.7, 1) both; animation-delay: inherit; }
     .hn-fly.hn-c1 { animation-delay: 0.12s; } .hn-fly.hn-c2 { animation-delay: 0.24s; } .hn-fly.hn-c3 { animation-delay: 0.36s; }
-    .hn-heart { animation: hnHeart 1.4s ease-out both; }
-    .hn-h0 { margin-left: -1.6rem; }
-    .hn-h2 { margin-left: 1.3rem; }
+    /* Srdíčka: vyskočí (zvětšení s přestřelením), stoupají s mírným náhodným posunem, kývají se a vyblednou, postupně po sobě */
+    .hn-heart2, .hn-heal2 { animation: hnHeartRise 1.9s cubic-bezier(0.25, 0.7, 0.35, 1) var(--hd, 0s) both; }
+    .hn-heart2 > span, .hn-heal2 > span { animation: hnHeartSway 0.75s ease-in-out var(--hd, 0s) infinite alternate; }
+    .hn-spark2 { animation: hnSparkTwinkle 1.2s ease var(--hd, 0s) both; }
     .hn-zzz { animation: hnZzz 2.8s ease-in-out infinite; }
     .hn-gift { animation: hnWobble 2.2s ease-in-out infinite; }
     /* Efekty péče v pohybu */
@@ -2066,7 +2083,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnBump { 0%, 100% { scale: 1; } 40% { scale: 1.16; } 70% { scale: 0.95; } }
 @keyframes hnFlyX { 0% { translate: 0 0; opacity: 0; scale: 0.5; } 12% { opacity: 1; scale: 1.15; } 90% { opacity: 1; } 100% { translate: var(--dx) 0; opacity: 0; scale: 0.7; } }
 @keyframes hnFlyY { 0% { translate: 0 0; } 30% { translate: 0 -46px; } 100% { translate: 0 var(--dy); } }
-@keyframes hnHeart { 0% { opacity: 0; translate: 0 0; scale: 0.6; } 25% { opacity: 1; scale: 1.1; } 100% { opacity: 0; translate: 0 -3.5rem; scale: 1; } }
+@keyframes hnHeartRise { 0% { opacity: 0; translate: var(--hx0, 0px) 4px; scale: 0.2; rotate: var(--hr0, 0deg); } 14% { opacity: 1; scale: 1.2; } 26% { scale: 0.92; } 36% { scale: 1; } 72% { opacity: 1; } 100% { opacity: 0; translate: var(--hx1, 0px) var(--hrise, -60px); scale: 0.8; rotate: var(--hr1, 0deg); } }
+@keyframes hnHeartSway { from { rotate: -9deg; } to { rotate: 9deg; } }
+@keyframes hnSparkTwinkle { 0% { opacity: 0; scale: 0.3; rotate: 0deg; } 40% { opacity: 1; scale: 1.15; } 100% { opacity: 0; scale: 0.6; rotate: 90deg; } }
 @keyframes hnZzz { 0%, 100% { opacity: 0.4; translate: 0 0; } 50% { opacity: 1; translate: 0.3rem -0.4rem; } }
 @keyframes hnFeedIn { 0% { opacity: 0; translate: -190% 150%; rotate: -30deg; scale: 0.7; } 12% { opacity: 1; } 40% { translate: -70% -45%; rotate: -10deg; scale: 1.05; } 58% { translate: 0 0; rotate: 0deg; scale: 1; } 66% { scale: 1.1 0.85; } 74% { scale: 0.8; opacity: 1; } 100% { scale: 0.2; opacity: 0; translate: 0 6%; } }
 @keyframes hnCrumb { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 1; } 100% { opacity: 0; translate: var(--dx) var(--dy); } }

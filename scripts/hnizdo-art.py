@@ -23,6 +23,9 @@
 #  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
 #    ikona-trznice, mudrlant-vejce): oříznuté a vycentrované ve čtverci 256 × 256 (jako ikony témat).
 #  - Pozadí hnizdo-den|soumrak|noc a sovi-les (1536 × 2720): neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů.
+#  - Přechod Hnízdo ↔ Sovi les (nest-ui.js trip): dub zvenku hnizdo-strom-den|soumrak|noc (1536 × 2720, dutina asi uprostřed šířky
+#    ve 35–42 % výšky, přesně v nest-ui.js HOLLOW) jako ostatní pozadí; lesní cesta cesta-do-lesa (2720 × 1536, vlevo dub, vpravo Sovi les)
+#    jako panorama šířky PANO_W do PANO_MAX bajtů.
 #  - Masky pro scénu <název>-scena.webp (sovy hnizdo-<druh>-<fáze>, vejce, skořápky a vrstvy prasklin): ve scéně (Hnízdo, Sovi les) sova
 #    a vejce nemají vypadat jako nalepená samolepka, proto se samolepka ořízne maskou bez krémového okraje (CSS mask-image, nest-ui.js
 #    data-cut). Maska = plocha uvnitř vnějšího kraje tmavého obrysu (krémový okraj a mezery jím lemované jsou venku), zúžená o SCENE_INSET
@@ -53,11 +56,14 @@ EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane
 SHELLS = ['skorapka-spodni', 'skorapka-vicko']
 CRACKS = ['vejce-praskliny-1', 'vejce-praskliny-2', 'vejce-praskliny-3']
 ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce']
-BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les']
+BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc']
+PANORAMAS = ['cesta-do-lesa']
 SIZE = 512        # sovy, vejce, praskliny, skořápky
 ITEM_SIZE = 256   # předměty a ikony
 BG_W = 1080
 BG_MAX = 250_000
+PANO_W = 1800
+PANO_MAX = 300_000
 SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (zdroj 1024)
 SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od vnějšího kraje tmavého obrysu (obrys má asi 9 px)
 LINE = 0.90       # spodní kraj samolepky (krémového okraje) v podílu výšky; nohy sov a spodek vajec jsou asi v 88 %
@@ -291,13 +297,13 @@ def item(name):
     return path
 
 
-def background(name):
+def background(name, width=BG_W, limit=BG_MAX):
     im = Image.open(src(name)).convert('RGB')
-    im = im.resize((BG_W, round(im.height * BG_W / im.width)), Image.LANCZOS)
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     path = os.path.join(OUT, name + '.webp')
     for quality in range(86, 40, -3):
         im.save(path, 'WEBP', quality=quality, method=6)
-        if os.path.getsize(path) <= BG_MAX: break
+        if os.path.getsize(path) <= limit: break
     print(f'  {name}: kvalita {quality}')
     return path
 
@@ -364,6 +370,7 @@ def main(wanted, preview_path):
     paths += cracks(wanted)
     paths += [item(n) for n in items() if not wanted or n in wanted]
     paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]
+    paths += [background(n, PANO_W, PANO_MAX) for n in PANORAMAS if not wanted or n in wanted]
     for path in paths: report(path)
     total = sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, '*.webp')))
     print(f'icons/hnizdo celkem {total / 1024 / 1024:.2f} MB ({len(glob.glob(os.path.join(OUT, "*.webp")))} souborů)')
