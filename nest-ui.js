@@ -202,6 +202,9 @@
 
         // ----- Společné kousky -----
         // Návrat do Hnízda z Tržnice a Sovího lesa (vedle peříček v záhlaví)
+        // Tlačítka přímo na obrázku scény (Sovi les v hnízdě, Hnízdo v Sovím lese): stejný vzhled i místo vlevo dole
+        const SCENE_BTN = 'absolute bottom-2 left-2 z-10 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 pl-1 pr-2.5 text-[12.5px] font-black text-white backdrop-blur-sm';
+        const homeSceneBtn = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${SCENE_BTN}"><i data-lucide="bird" class="ml-1.5 h-4 w-4"></i>Hnízdo</button>`;
         const homeChip = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${CHIP} !pl-1.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 -my-1 object-contain')}<span>Hnízdo</span></button>`;
         const featherChip = (state, action = 'nest-market') => `<button type="button" data-action="${action}" data-nest-feathers aria-label="Peříčka: ${Nest.balance(state).feathers}. Otevřít Tržnici" class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${Nest.balance(state).feathers}</span></button>`;
         const progressBar = (pct, cls = 'bg-gold-500') => `<span class="block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full ${cls}" data-progress="${Math.max(0, Math.min(100, pct))}"></span></span>`;
@@ -300,7 +303,7 @@
                     ${v.evolve ? '<span aria-hidden="true" class="hn-flash hn-evolve-flash pointer-events-none absolute inset-0 opacity-0"></span>' : ''}
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                     <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1">${tags.join('')}</div>
-                    <button type="button" data-action="nest-forest" class="absolute bottom-2 left-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 pl-1 pr-2.5 text-[12.5px] font-black text-white backdrop-blur-sm"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Sovi les</button>
+                    <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Sovi les</button>
                     <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="absolute bottom-2 right-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 px-2.5 text-[12.5px] font-black text-white backdrop-blur-sm"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
                 </div>`;
         };
@@ -347,7 +350,7 @@
                             <span class="hn-scale relative block h-full w-full" data-scale="0.6"><span class="hn-empty-egg absolute flex items-center justify-center"><i data-lucide="plus" class="h-7 w-7 text-white/90"></i></span></span>
                         </button>
                         ${frontHtml(tod)}
-                        <button type="button" data-action="nest-forest" class="absolute bottom-2 left-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 pl-1 pr-2.5 text-[12.5px] font-black text-white backdrop-blur-sm"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Sovi les</button>
+                        <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Sovi les</button>
                         <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="absolute bottom-2 right-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 px-2.5 text-[12.5px] font-black text-white backdrop-blur-sm"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
                     </div>
                     <section data-nest-empty-panel aria-label="Hnízdo je prázdné" class="flex shrink-0 flex-col gap-1.5 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
@@ -465,7 +468,6 @@
                     <div class="flex shrink-0 items-center gap-2">
                         <div class="min-w-0 flex-1"><h1 class="truncate text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">Sovi les</h1>
                         <p class="truncate text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">${adults.length ? `${plural(adults.length, 'sova', 'sovy', 'sov')} ve voliéře` : 'Voliéra dospělých sov'}</p></div>
-                        ${homeChip()}
                         ${featherChip(state)}
                         <button type="button" data-action="nest-memories" class="${CHIP}" aria-label="Vzpomínky: ${memories}"><i data-lucide="feather" class="h-4 w-4"></i><span class="tabular-nums">${memories}</span></button>
                     </div>
@@ -476,6 +478,7 @@
                             ${owls}
                             <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                         </div>
+                        ${homeSceneBtn()}
                         ${pages > 1 ? `<div class="absolute bottom-2 right-2 flex items-center gap-1 rounded-2xl bg-slate-900/70 text-white">
                             <button type="button" data-action="nest-forest-page" data-dir="-1" ${forestPage === 0 ? 'disabled' : ''} aria-label="Předchozí větve" class="flex h-11 w-11 items-center justify-center disabled:opacity-40"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
                             <span class="text-[12px] font-black tabular-nums">${forestPage + 1}/${pages}</span>
@@ -1240,7 +1243,7 @@
             }, step * 4);
         };
 
-        // ----- Přechod Hnízdo ↔ Sovi les (asi 1,65 s): jeden plynulý pohyb kamery po „světě“ = panoramatu cesta-do-lesa (souřadnice
+        // ----- Přechod Hnízdo ↔ Sovi les (5 s: ikony pozvolna zmizí, let kamery, ikony se vrátí): jeden plynulý pohyb kamery po „světě“ = panoramatu cesta-do-lesa (souřadnice
         // v pixelech panoramatu). Dub (hnizdo-strom-*), panorama a Sovi les jsou do světa usazené podle změřených kotev (šablonové
         // porovnání: dutina dubu v panoramatu, police Sovího lesa v panoramatu), takže se při prolínání dutina i police nehnou ani
         // nezmění velikost. Scéna hnízda sedí v dutině, voliéra Sovího lesa na svém místě v panoramatu. Kamera (střed a přiblížení) jde
@@ -1257,7 +1260,7 @@
             oak: { x: -105.9, y: 13.06, k: 0.532, w: 1080, h: 1912 },
             les: { x: 1244, y: 128.5, k: 0.33, w: 1080, h: 1912 }
         };
-        const TRIP_MS = 3000;
+        const TRIP_MS = 5000;
         // Průběh kamery: sinusový rozjezd i dojezd (rychlost se mění plynule, bez špičky uprostřed)
         const tripEase = (t) => (1 - Math.cos(Math.PI * t)) / 2;
         // Monotónní kubická interpolace (Fritsch–Butland): spojitá rychlost v uzlech a žádné přestřelení za krajní záběr
@@ -1569,15 +1572,17 @@
                 return tf(cx - trunkBoxW * 0.495, H / 2 - trunkBoxH / 2, 1);
             };
             // --- Snímky animace: jeden průběh t (čas 0–1) → u (sinusový rozjezd a dojezd; zpět do hnízda obráceně) ---
-            const STEPS = 180;
+            const STEPS = 300;
+            // Kamera letí jen v prostřední části přechodu; na začátku a na konci stojí, zatímco mizí a vracejí se ikony
+            const CAM_T = [0.17, 0.8];
             const frames = { panoB: [], pano: [], tree: [], stage: [], grove: [], owl: [], trunk: [] };
             for (let i = 0; i <= STEPS; i++) {
-                const t = i / STEPS;
+                const t = ramp(i / STEPS, CAM_T[0], CAM_T[1]);
                 const e = tripEase(t);
                 const u = forward ? e : 1 - e;
                 const ca = camA(clampU(u, KA));
                 const cb = camB(clampU(u, KB));
-                const offset = t;
+                const offset = i / STEPS;
                 const swap = smooth(ramp(u, SWAP[0], SWAP[1]));
                 frames.panoB.push({ offset, transform: place(cb, panoB), opacity: swap });
                 frames.pano.push({ offset, transform: place(ca, pano), opacity: 1 - swap });
@@ -1610,8 +1615,11 @@
                 list.push([trunk.el, frames.trunk]);
                 // Výchozí obrazovka se rozplyne v prvních chvílích pohybu, na konci se celá vrstva prolne do cílové obrazovky
                 // (delší a měkké prolnutí na začátku i na konci, ať příjezd na cílovou obrazovku nepůsobí jako skok)
-                list.push([snapshot, [{ offset: 0, opacity: 1, easing: 'ease-in-out' }, { offset: 0.2, opacity: 0 }, { offset: 1, opacity: 0 }]]);
-                list.push([overlay, [{ offset: 0, opacity: 1 }, { offset: 0.8, opacity: 1, easing: 'ease-in-out' }, { offset: 1, opacity: 0 }]]);
+                // Ikony a ovládání mizí pozvolna (asi 1,5 s) a stejně pozvolna se na konci vracejí (asi 1,6 s)
+                // Nejdřív ikony a ovládání pozvolna zmizí, zatímco scéna stojí (kopie scény pod nimi je na stejném místě), pak letí
+                // kamera, a až kamera zastaví, ikony se stejně pozvolna vrátí (cílová obrazovka pod vrstvou sedí na koncový záběr)
+                list.push([snapshot, [{ offset: 0, opacity: 1, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' }, { offset: CAM_T[0] + 0.06, opacity: 0 }, { offset: 1, opacity: 0 }]]);
+                list.push([overlay, [{ offset: 0, opacity: 1 }, { offset: CAM_T[1] - 0.02, opacity: 1, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' }, { offset: 1, opacity: 0 }]]);
                 const now = document.timeline ? document.timeline.currentTime : null;
                 for (const [el, kf] of list) {
                     const a = el.animate(kf, timing);
