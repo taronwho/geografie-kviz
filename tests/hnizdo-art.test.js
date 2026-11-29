@@ -7,7 +7,8 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'icons', 'hnizdo');
-const SPECIES = ['sycek', 'pustik', 'palena'];
+// Druhy sov podle zdrojů (scripts/hnizdo-art.py je bere stejně): každé branding/hnizdo/hnizdo-<druh>-<1–5>.png
+const SPECIES = [...new Set(fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).map(f => f.match(/^hnizdo-([a-z0-9-]+)-[1-5]\.png$/)).filter(Boolean).map(m => m[1]))].sort();
 const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
 const OWLS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}`, ...EXPRESSIONS.map(e => `hnizdo-${s}-${n}-${e}`)]));
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
@@ -17,6 +18,8 @@ const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
 const PATTERNED = EGGS.filter(name => !name.endsWith('-hladke'));
 const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTERNED.map(name => `${name}-vzor`));
 const LAYERS = CRACKS.map(name => `${name}-vrstva`);
+// Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce, skořápky, vrstvy prasklin)
+const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS].map(name => `${name}-scena`);
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce'];
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les'];
 
@@ -38,14 +41,14 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.ok(items.length >= 19, `předměty: ${items.length}`);
     const expected = [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
-    for (const name of [...expected, ...MASKS, ...LAYERS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    for (const name of [...expected, ...MASKS, ...LAYERS, ...SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...MASKS, ...LAYERS]);
+    const known = new Set([...expected, ...MASKS, ...LAYERS, ...SCENES]);
     for (const file of fs.readdirSync(OUT)) assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
 
 test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhlednost', () => {
-    for (const name of [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...MASKS, ...LAYERS]) {
+    for (const name of [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...MASKS, ...LAYERS, ...SCENES]) {
         const info = webp(name);
         assert.deepEqual(info.size, [512, 512], `${name}: ${info.size}`);
         assert.ok(info.alpha, `${name}: průhlednost`);
@@ -55,6 +58,17 @@ test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhl
         const body = webp(`hnizdo-${s}-${n}`);
         for (const e of EXPRESSIONS) assert.deepEqual(webp(`hnizdo-${s}-${n}-${e}`).size, body.size, `hnizdo-${s}-${n}-${e}`);
     }
+});
+
+test('masky scény: na každé tělo, vejce, skořápku a vrstvu prasklin jedna, malé (jen průhlednost)', () => {
+    assert.ok(SPECIES.length >= 3, `druhy: ${SPECIES}`);
+    for (const name of SCENES) {
+        const info = webp(name);
+        assert.ok(info.bytes < 16000, `${name}: ${info.bytes} B`);
+    }
+    // nest-ui.js bere masku z obrázku těla (sceneMask: <obrázek>.webp → <obrázek>-scena.webp), výrazy ji sdílejí
+    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    assert.match(ui, /-scena\.webp/);
 });
 
 test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na šířku 1080', () => {

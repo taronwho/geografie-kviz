@@ -1795,59 +1795,303 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 }
 
 /* Hnízdo (nest-ui.js): sovička nebo vejce na mechu v dutině stromu. Box je čtverec 62 % výšky scény, nohy (88 % obrázku) stojí na
-   mechu v 60 % výšky; velikost podle věku (--hn-scale, vlastnost scale) se zmenšuje k nohám. Dech (scale), natočení hlavy (rotate),
-   mrkání (prolnutí na zavřené oči); vejce přebarví vrstva .hn-tint s maskou (barva + maska v hard-light), reakce na péči (poskok a šťastné oči, srdíčka), líhnutí (praskliny, odletí vršek skořápky, holátko
-   vykoukne). Při „omezit pohyb“ zůstane jen prolínání: mrkání, šťastné oči, praskliny, srdíčka a skořápka se jen objeví či zmizí. */
+   mechu v 60 % výšky; velikost podle věku (--hn-scale, vlastnost scale) se zmenšuje k nohám. Vejce přebarví vrstva .hn-tint s maskou
+   (barva + maska v hard-light). Animuje se jen transform (translate, rotate, scale, transform) a opacity; při „omezit pohyb“ zůstane jen
+   klidné prolínání (mrkání, šťastné oči, praskliny, záblesk, ztmavnutí, efekty péče na místě), nic neskáče ani nelétá. */
 .hn-spot { top: 5.4%; height: 62%; aspect-ratio: 1 / 1; }
 .hn-scale { scale: var(--hn-scale, 1); transform-origin: 50% 88%; }
-.hn-breathe, .hn-tilt, .hn-egg-wobble { transform-origin: 50% 88%; }
-.hn-blink { opacity: 0; animation: hnBlink 5.2s linear infinite; }
-.hn-d1 .hn-blink, .hn-blink.hn-d1 { animation-delay: 1.7s; }
-.hn-d2 .hn-blink, .hn-blink.hn-d2 { animation-delay: 3.1s; }
+.hn-act, .hn-breathe, .hn-tilt, .hn-ruffle, .hn-egg-wobble, .hn-egg-idle, .hn-shake, .hn-chick, .hn-chick-shake { transform-origin: 50% 88%; }
+.hn-blink { opacity: 0; animation: hnBlink 7.4s linear infinite; }
+.hn-d1 .hn-blink, .hn-blink.hn-d1 { animation-delay: -2.3s; }
+.hn-d2 .hn-blink, .hn-blink.hn-d2 { animation-delay: -4.9s; }
 .hn-happy { transition: opacity 0.25s ease; }
 .hn-react .hn-happy { animation: hnHappy 1.5s ease both; }
+.hn-do-sleep .hn-happy { animation: none; }
+.hn-do-sleep .hn-doze { animation: hnDoze 3.4s ease both; }
 .hn-crack { transition: opacity 0.3s ease; }
 .hn-crack.hn-shown { opacity: 1; }
-.hn-lid { animation: hnFade 0.9s ease 0.2s both reverse; }
-.hn-peek { animation: hnFade 0.6s ease both; }
 .hn-heart { opacity: 0; margin-left: -0.5rem; animation: hnHeartFade 1.4s ease both; }
-.hn-item { animation: hnItemFade 1.3s ease both; }
 .hn-h1 { animation-delay: 0.15s; }
 .hn-h2 { animation-delay: 0.3s; }
 .hn-perch { transform-origin: 50% 88%; }
 .hn-tint { isolation: isolate; background-color: var(--hn-color, transparent); -webkit-mask-image: var(--hn-mask); mask-image: var(--hn-mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .hn-tint::after { content: ''; position: absolute; inset: 0; background-image: var(--hn-mask); background-size: 100% 100%; mix-blend-mode: hard-light; }
+
+/* Zasazení do scény: samolepka bez krémového okraje (maska <obrázek>-scena.webp), světlo denní doby jen uvnitř obrysu (.hn-shade násobí
+   barvou scény a stínem u nohou, .hn-rim přisvětlí stranu ke zdroji světla: slunce shora, lampička vpravo, měsíc vpravo nahoře,
+   v lese lucerny pod či nad prknem), měkký stín na mechu či prkně, ve dne vpředu okraj mechu přes nohy. Vše statické, bez filtrů. */
+.hn-cut { isolation: isolate; -webkit-mask-image: var(--hn-cut); mask-image: var(--hn-cut); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.hn-shade, .hn-rim { pointer-events: none; }
+.hn-shade { mix-blend-mode: multiply; }
+.hn-rim { mix-blend-mode: screen; }
+[data-light="den"] .hn-shade { background: radial-gradient(ellipse 34% 9% at 50% 88%, rgb(92 64 38 / 0.55), transparent), linear-gradient(180deg, rgb(255 250 238) 10%, rgb(242 230 210) 55%, rgb(206 186 160) 92%); }
+[data-light="den"] .hn-rim { background: radial-gradient(ellipse 60% 42% at 40% 6%, rgb(255 236 190 / 0.32), transparent 70%); }
+[data-light="soumrak"] .hn-shade { background: radial-gradient(ellipse 34% 9% at 50% 88%, rgb(70 40 30 / 0.6), transparent), linear-gradient(90deg, rgb(168 136 160) 0%, rgb(214 172 150) 50%, rgb(255 212 160) 100%); }
+[data-light="soumrak"] .hn-rim { background: radial-gradient(ellipse 36% 56% at 96% 44%, rgb(255 168 70 / 0.65), transparent 72%), radial-gradient(ellipse 40% 30% at 70% 30%, rgb(255 190 110 / 0.18), transparent 70%); }
+[data-light="noc"] .hn-shade { background: radial-gradient(ellipse 34% 9% at 50% 88%, rgb(20 24 50 / 0.6), transparent), linear-gradient(200deg, rgb(196 208 240) 0%, rgb(146 158 206) 55%, rgb(108 118 168) 100%); }
+[data-light="noc"] .hn-rim { background: radial-gradient(ellipse 50% 40% at 76% 4%, rgb(176 204 255 / 0.32), transparent 70%); }
+[data-light="les"] .hn-shade { background: radial-gradient(ellipse 34% 9% at 50% 88%, rgb(24 30 30 / 0.6), transparent), linear-gradient(180deg, rgb(196 210 210) 0%, rgb(160 178 180) 60%, rgb(124 140 144) 100%); }
+[data-light="les"] .hn-rim { background: radial-gradient(ellipse 50% 40% at 62% 2%, rgb(176 214 230 / 0.22), transparent 70%); }
+[data-light="les"] .hn-at0 .hn-rim, [data-light="les"] .hn-at3 .hn-rim, [data-light="les"] .hn-at4 .hn-rim { background: radial-gradient(ellipse 56% 34% at 50% 100%, rgb(255 178 90 / 0.48), transparent 72%), radial-gradient(ellipse 50% 40% at 62% 2%, rgb(176 214 230 / 0.16), transparent 70%); }
+[data-light="les"] .hn-at2 .hn-rim, [data-light="les"] .hn-at5 .hn-rim { background: radial-gradient(ellipse 50% 40% at 40% 6%, rgb(255 178 90 / 0.5), transparent 72%); }
+.hn-shadow { left: 21%; width: 58%; top: 84%; height: 9%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(30 16 6 / 0.78), rgb(30 16 6 / 0.4) 55%, transparent); mix-blend-mode: multiply; scale: var(--hn-scale, 1); transform-origin: 50% 50%; }
+[data-light="soumrak"] .hn-shadow { left: 17%; background: radial-gradient(closest-side, rgb(40 16 20 / 0.8), rgb(40 16 20 / 0.4) 55%, transparent); }
+[data-light="noc"] .hn-shadow { background: radial-gradient(closest-side, rgb(6 10 30 / 0.8), rgb(6 10 30 / 0.4) 55%, transparent); }
+.hn-perch .hn-shadow { left: 18%; width: 64%; top: 85%; height: 8%; background: radial-gradient(closest-side, rgb(18 12 6 / 0.7), rgb(18 12 6 / 0.32) 55%, transparent); }
+.hn-front { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 55%, transparent 100%); }
+.hn-dim { background: rgb(8 12 32 / 0.5); }
+.hn-dim-on { animation: hnDim 3.5s ease both; }
+
+/* Vejce: odlesk přejíždí po skořápce, u vzácných třpyt a záře, u zlatavých, mramorovaných a pruhovaných duhový lesk */
+.hn-sheen { background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%); mix-blend-mode: screen; opacity: 0; }
+.hn-iris { background: linear-gradient(125deg, rgb(255 80 170 / 0.55), rgb(255 210 80 / 0.55) 30%, rgb(80 230 255 / 0.55) 60%, rgb(170 90 255 / 0.55)); mix-blend-mode: soft-light; opacity: 0.35; }
+.hn-egg-aura { left: 24%; width: 52%; top: 36%; height: 58%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 222 130 / 0.55), rgb(255 200 90 / 0.2) 55%, transparent); opacity: 0.45; }
+.hn-sparkle { font-size: 12px; line-height: 1; color: #fff3b8; text-shadow: 0 0 6px rgb(255 214 110 / 0.9); opacity: 0.5; }
+.hn-sp0 { left: 28%; top: 44%; }
+.hn-sp1 { left: 69%; top: 52%; }
+.hn-sp2 { left: 31%; top: 74%; font-size: 9px; }
+.hn-sp3 { left: 67%; top: 79%; font-size: 10px; }
+.hn-sp4 { left: 52%; top: 34%; font-size: 9px; }
+
+/* Ukazatele potřeb se plynule plní (transform: scaleX od poslední hodnoty), fajfka se odškrtne, počítadlo peříček poskočí */
+.hn-fill { transform: scaleX(var(--p, 1)); }
+
+/* Efekty péče a líhnutí v [data-nest-fx]: .hn-fxbox má rozměry boxu sovy, --hn-scale = velikost sovy (zobák, hlava) */
+.hn-fxbox { aspect-ratio: 1 / 1; pointer-events: none; }
+.hn-fxbox > * { opacity: 0; }
+.hn-fx-item { width: 22%; height: 22%; }
+.hn-feed-item { left: 42%; width: 16%; height: 16%; top: calc(88% - 44% * var(--hn-scale, 1) - 6%); }
+.hn-bath-item { left: 72%; top: 28%; }
+.hn-pop-item { left: 39%; top: calc(88% - 76% * var(--hn-scale, 1) - 14%); }
+.hn-pillow { left: 6%; top: 70%; }
+.hn-crumb { width: 5px; height: 5px; border-radius: 9999px; background: #8a5a2b; left: 50%; top: calc(88% - 48% * var(--hn-scale, 1)); }
+.hn-crumb:nth-child(odd) { background: #c08a4a; width: 4px; height: 4px; }
+.hn-bubble { width: 12px; height: 12px; border-radius: 9999px; border: 1.5px solid rgb(255 255 255 / 0.85); background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.9) 0 18%, rgb(190 230 255 / 0.25) 30%, rgb(150 210 255 / 0.12)); }
+.hn-bubble.hn-c0 { left: 28%; top: 72%; } .hn-bubble.hn-c1 { left: 64%; top: 66%; width: 9px; height: 9px; } .hn-bubble.hn-c2 { left: 44%; top: 80%; width: 15px; height: 15px; }
+.hn-bubble.hn-c3 { left: 70%; top: 78%; } .hn-bubble.hn-c4 { left: 34%; top: 60%; width: 8px; height: 8px; } .hn-bubble.hn-c5 { left: 56%; top: 74%; width: 10px; height: 10px; }
+.hn-bubble.hn-c6 { left: 22%; top: 82%; width: 9px; height: 9px; } .hn-bubble.hn-c7 { left: 76%; top: 70%; width: 13px; height: 13px; } .hn-bubble.hn-c8 { left: 48%; top: 64%; width: 7px; height: 7px; }
+.hn-drop { left: 49%; top: calc(88% - 40% * var(--hn-scale, 1)); width: 7px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(180deg, #d9f1ff, #6cb8ef); }
+.hn-roll { left: 39%; top: 72%; width: 18%; height: 18%; }
+.hn-swing { left: 8%; top: 0; width: 22%; height: 56%; transform-origin: 50% 0%; }
+.hn-string { left: 50%; top: 0; width: 1.5px; height: 70%; background: rgb(255 255 255 / 0.7); }
+.hn-swing-item { left: 0; bottom: 0; width: 100%; height: 40%; }
+.hn-lamp { left: 74%; top: 34%; width: 20%; height: 20%; }
+.hn-lamp-glow { inset: -70%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 214 120 / 0.85), rgb(255 180 70 / 0.3) 55%, transparent); }
+.hn-z { left: 58%; top: calc(88% - 80% * var(--hn-scale, 1)); color: rgb(255 255 255 / 0.92); font-size: 18px; line-height: 1; text-shadow: 0 1px 4px rgb(0 0 30 / 0.5); }
+.hn-z.hn-c1 { font-size: 15px; } .hn-z.hn-c2 { font-size: 12px; }
+.hn-warm { left: 18%; width: 64%; top: 34%; height: 64%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 190 90 / 0.75), rgb(255 140 50 / 0.3) 55%, transparent); }
+.hn-heat { width: 16%; height: 6%; border-top: 2.5px solid rgb(255 214 150 / 0.85); border-radius: 50% 50% 0 0 / 100% 100% 0 0; top: 40%; }
+.hn-heat.hn-c0 { left: 32%; } .hn-heat.hn-c1 { left: 52%; top: 36%; } .hn-heat.hn-c2 { left: 42%; top: 44%; } .hn-heat.hn-c3 { left: 60%; top: 46%; width: 12%; }
+.hn-heal { color: #6ee7a8; font-size: 14px; line-height: 1; text-shadow: 0 0 6px rgb(52 211 153 / 0.9); }
+.hn-heal.hn-c0 { left: 24%; top: 62%; } .hn-heal.hn-c1 { left: 70%; top: 56%; } .hn-heal.hn-c2 { left: 40%; top: 74%; font-size: 11px; } .hn-heal.hn-c3 { left: 60%; top: 72%; }
+.hn-heal.hn-c4 { left: 32%; top: 48%; font-size: 10px; } .hn-heal.hn-c5 { left: 66%; top: 42%; font-size: 11px; } .hn-heal.hn-c6 { left: 50%; top: 80%; } .hn-heal.hn-c7 { left: 18%; top: 78%; font-size: 10px; } .hn-heal.hn-c8 { left: 78%; top: 74%; font-size: 10px; }
+.hn-glint { color: #ffe27a; font-size: 13px; line-height: 1; text-shadow: 0 0 6px rgb(255 200 80 / 0.9); left: 47%; top: 52%; }
+.hn-flash { background: radial-gradient(circle at 50% 46%, rgb(255 253 240 / 0.95), rgb(255 238 190 / 0.55) 26%, transparent 62%); opacity: 0; animation: hnFlash 1s ease-out both; }
+.hn-evolve-flash { animation: hnFlash 1.3s ease-out 0.2s both; }
+.hn-frag { left: 46%; top: 50%; width: 9%; height: 8%; background: var(--hn-color, #f3e3c2); border: 2px solid #4a1820; clip-path: polygon(0 30%, 30% 0, 55% 25%, 100% 10%, 85% 60%, 100% 100%, 40% 80%, 10% 100%); }
+.hn-spark { left: 50%; top: 52%; width: 12px; height: 3px; margin-left: -6px; border-radius: 9999px; background: linear-gradient(90deg, transparent, #fff6c8); transform-origin: 0 50%; }
+.hn-fall { top: -6%; }
+.hn-fall.hn-c0 { left: 18%; } .hn-fall.hn-c1 { left: 70%; } .hn-fall.hn-c2 { left: 40%; } .hn-fall.hn-c3 { left: 84%; }
+.hn-first-blink { opacity: 1; animation: hnFirstBlink 2.7s linear both; }
+.hn-chick { animation: hnFade 0.6s ease both; }
+.hn-shell-off { animation: hnFade 0.5s ease 1.1s both reverse; }
+.hn-lid { animation: hnFade 0.9s ease 0.2s both reverse; }
+.hn-fly { animation: hnFade 0.3s ease both; }
+/* Bez pohybu: efekty péče se na místě jen prolnou, létající a padající kousky se neukážou */
+.hn-fxbox > .hn-heal, .hn-fxbox > .hn-glint, .hn-fxbox > .hn-z, .hn-fxbox > .hn-warm, .hn-fxbox > .hn-fx-item, .hn-fxbox > .hn-bubble, .hn-fxbox > .hn-lamp, .hn-fxbox > .hn-swing { animation: hnFxFade 1.8s ease both; }
+.hn-lamp .hn-lamp-glow { animation: hnLampOff 1.8s ease both; }
+.hn-fxbox > .hn-drop, .hn-fxbox > .hn-crumb, .hn-fxbox > .hn-frag, .hn-fxbox > .hn-spark, .hn-fxbox > .hn-fall, .hn-fxbox > .hn-heat { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
+    /* Sova v klidu: dech, mrkání (občas dvojité), natočení hlavy vlevo a vpravo, občas protřepání peří; smutná a nemocná pomaleji a svěšeně */
     .hn-breathe { animation: hnBreathe 3.6s ease-in-out infinite; }
     .hn-breathe.hn-d1 { animation-delay: -1.2s; }
     .hn-breathe.hn-d2 { animation-delay: -2.4s; }
     .hn-tilt { animation: hnTilt 9s ease-in-out infinite; }
-    .hn-egg-wobble { animation: hnWobble 4.5s ease-in-out infinite; }
-    .hn-egg-ready { animation: hnWobble 1.1s ease-in-out infinite; }
-    .hn-react .hn-scale, .hn-react.hn-perch > span { animation: hnHop 0.55s ease-out; }
-    .hn-lid { animation: hnLid 1s cubic-bezier(0.3, 0.6, 0.4, 1) 0.15s both; }
-    .hn-peek { animation: hnPeek 0.8s ease-out both; }
+    .hn-ruffle { animation: hnRuffle 15s ease-in-out -6s infinite; }
+    .hn-low .hn-breathe { animation: hnBreatheLow 5.6s ease-in-out infinite; }
+    .hn-low .hn-tilt { animation-duration: 14s; }
+    .hn-low .hn-ruffle { animation: none; }
+    .hn-low .hn-act { translate: 0 2%; rotate: -2deg; scale: 1.02 0.96; }
+    .hn-asleep .hn-breathe { animation: hnBreatheLow 5s ease-in-out infinite; }
+    .hn-asleep .hn-tilt, .hn-asleep .hn-ruffle { animation: none; }
+    /* Vejce: kolébání a „dech“, čím blíž líhnutí, tím častěji a silněji se samo zavrtí a poskočí (l0–l3) */
+    .hn-egg-wobble { animation: hnRock 5.4s ease-in-out infinite; }
+    .hn-egg-l1 .hn-egg-wobble { animation: hnRock2 3.8s ease-in-out infinite; }
+    .hn-egg-l2 .hn-egg-wobble { animation: hnRock3 2.8s ease-in-out infinite; }
+    .hn-egg-wobble.hn-egg-ready { animation: hnWobble 1.2s ease-in-out infinite; }
+    .hn-egg-idle { animation: hnEggBreathe 3.2s ease-in-out infinite; }
+    .hn-shake { animation: hnEggHop 12s cubic-bezier(0.3, 0.7, 0.4, 1) -4s infinite; }
+    .hn-egg-l1 .hn-shake { animation: hnEggHop 7.5s cubic-bezier(0.3, 0.7, 0.4, 1) -2s infinite; }
+    .hn-egg-l2 .hn-shake { animation: hnEggHop2 4.6s cubic-bezier(0.3, 0.7, 0.4, 1) -1s infinite; }
+    .hn-egg-l3 .hn-shake { animation: hnEggHop2 2.6s cubic-bezier(0.3, 0.7, 0.4, 1) infinite; }
+    .hn-shake.hn-shake-go { animation: hnCrackShake 0.55s ease-out both; }
+    .hn-hatching .hn-egg-idle { animation: none; }
+    .hn-sheen { animation: hnSheen 9s ease-in-out 1s infinite; }
+    .hn-tier-vzacne .hn-sheen { animation-duration: 5.2s; }
+    .hn-iris { animation: hnIris 4.4s ease-in-out infinite; }
+    .hn-egg-aura { animation: hnAura 2.8s ease-in-out infinite; }
+    .hn-sparkle { opacity: 0; animation: hnSparkle 2.6s ease-in-out infinite; }
+    .hn-sp1 { animation-delay: -0.6s; } .hn-sp2 { animation-delay: -1.3s; } .hn-sp3 { animation-delay: -1.9s; } .hn-sp4 { animation-delay: -2.2s; }
+    /* Tržnice a sklad: vejce se objeví s poskokem (postupně po řádcích), při výběru (stisk řádku) poskočí */
+    .hn-egg-pick { transform-origin: 50% 90%; animation: hnPickIn 0.7s cubic-bezier(0.3, 0.7, 0.4, 1.3) both; }
+    [data-egg-offer]:nth-child(2) .hn-egg-pick, [data-stored]:nth-child(2) .hn-egg-pick { animation-delay: 0.08s; }
+    [data-egg-offer]:nth-child(3) .hn-egg-pick, [data-stored]:nth-child(3) .hn-egg-pick { animation-delay: 0.16s; }
+    [data-egg-offer]:nth-child(4) .hn-egg-pick, [data-stored]:nth-child(4) .hn-egg-pick { animation-delay: 0.24s; }
+    [data-egg-offer]:active .hn-egg-pick, [data-stored]:active .hn-egg-pick { animation: hnHop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1); }
+    .hn-drop-in { animation: hnDropIn 0.8s cubic-bezier(0.3, 0.6, 0.4, 1) both; transform-origin: 50% 88%; }
+    .hn-evolve .hn-scale { animation: hnEvolve 1.2s cubic-bezier(0.3, 0.7, 0.4, 1.2) 0.15s both; }
+    /* Reakce: pohlazení a zlepšovák poskočí, krmení zobání, koupel otřepání, hra pokukování a poskok, uspání usednutí, lék úleva */
+    .hn-do-pet .hn-scale, .hn-do-boost .hn-scale, .hn-react.hn-perch > span, .hn-do-warm .hn-scale { animation: hnHop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
+    .hn-do-feed .hn-act { animation: hnPeck 2.2s ease-in-out both; }
+    .hn-do-bath .hn-act { animation: hnBathShake 2.4s ease-in-out both; }
+    .hn-do-play .hn-act { animation: hnLookFollow 2.6s ease-in-out both; }
+    .hn-do-sleep .hn-act { animation: hnSettle 3.4s ease-in-out both; }
+    .hn-do-cure .hn-act { animation: hnRelief 2.2s ease-in-out both; }
+    .hn-do-warm .hn-egg-idle { animation: hnCozy 1.4s ease-in-out 0.5s both; }
+    .hn-tick { animation: hnTick 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.2s both; }
+    .hn-fill { animation: hnFill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
+    .hn-bump { animation: hnBump 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+    .hn-fly { animation: hnFlyX 1.05s cubic-bezier(0.45, 0, 0.6, 1) both; }
+    .hn-fly .hn-fly-y { animation: hnFlyY 1.05s cubic-bezier(0.3, 0, 0.7, 1) both; animation-delay: inherit; }
+    .hn-fly.hn-c1 { animation-delay: 0.12s; } .hn-fly.hn-c2 { animation-delay: 0.24s; } .hn-fly.hn-c3 { animation-delay: 0.36s; }
     .hn-heart { animation: hnHeart 1.4s ease-out both; }
     .hn-h0 { margin-left: -1.6rem; }
     .hn-h2 { margin-left: 1.3rem; }
-    .hn-item { animation: hnItem 1.3s ease-out both; }
     .hn-zzz { animation: hnZzz 2.8s ease-in-out infinite; }
     .hn-gift { animation: hnWobble 2.2s ease-in-out infinite; }
+    /* Efekty péče v pohybu */
+    .hn-fxbox > .hn-feed-item { animation: hnFeedIn 1.6s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
+    .hn-fxbox > .hn-crumb { display: block; animation: hnCrumb 0.9s cubic-bezier(0.4, 0, 0.9, 0.6) both; }
+    .hn-crumb.hn-c0 { --dx: -26px; --dy: 40px; animation-delay: 0.8s; } .hn-crumb.hn-c1 { --dx: 18px; --dy: 46px; animation-delay: 0.85s; } .hn-crumb.hn-c2 { --dx: -10px; --dy: 52px; animation-delay: 1.15s; }
+    .hn-crumb.hn-c3 { --dx: 24px; --dy: 36px; animation-delay: 1.2s; } .hn-crumb.hn-c4 { --dx: -18px; --dy: 44px; animation-delay: 1.5s; } .hn-crumb.hn-c5 { --dx: 8px; --dy: 56px; animation-delay: 1.55s; } .hn-crumb.hn-c6 { --dx: 30px; --dy: 30px; animation-delay: 1.6s; }
+    .hn-fxbox > .hn-bubble { animation: hnBubble 1.6s cubic-bezier(0.3, 0.5, 0.5, 1) both; }
+    .hn-bubble.hn-c1 { animation-delay: 0.15s; } .hn-bubble.hn-c2 { animation-delay: 0.3s; } .hn-bubble.hn-c3 { animation-delay: 0.45s; } .hn-bubble.hn-c4 { animation-delay: 0.2s; }
+    .hn-bubble.hn-c5 { animation-delay: 0.6s; } .hn-bubble.hn-c6 { animation-delay: 0.75s; } .hn-bubble.hn-c7 { animation-delay: 0.1s; } .hn-bubble.hn-c8 { animation-delay: 0.9s; }
+    .hn-fxbox > .hn-drop { display: block; animation: hnDrop 0.8s cubic-bezier(0.2, 0.6, 0.6, 1) both; }
+    .hn-drop.hn-c0 { --dx: -70px; --dy: -30px; --r: -60deg; animation-delay: 1.25s; } .hn-drop.hn-c1 { --dx: 66px; --dy: -26px; --r: 60deg; animation-delay: 1.3s; }
+    .hn-drop.hn-c2 { --dx: -54px; --dy: 10px; --r: -90deg; animation-delay: 1.4s; } .hn-drop.hn-c3 { --dx: 58px; --dy: 14px; --r: 90deg; animation-delay: 1.45s; }
+    .hn-drop.hn-c4 { --dx: -34px; --dy: -50px; --r: -30deg; animation-delay: 1.55s; } .hn-drop.hn-c5 { --dx: 36px; --dy: -48px; --r: 30deg; animation-delay: 1.6s; }
+    .hn-drop.hn-c6 { --dx: -80px; --dy: -6px; --r: -80deg; animation-delay: 1.7s; } .hn-drop.hn-c7 { --dx: 80px; --dy: -4px; --r: 80deg; animation-delay: 1.75s; }
+    .hn-fxbox > .hn-bath-item { animation: hnPopItem 1.6s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+    .hn-fxbox > .hn-roll { animation: hnRoll 2.4s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
+    .hn-fxbox > .hn-swing { animation: hnSwing2 2.5s ease-in-out both; }
+    .hn-fxbox > .hn-lamp { animation: hnFxFade 3.2s ease both; }
+    .hn-fxbox > .hn-pillow { animation: hnPopItem 2.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+    .hn-lamp .hn-lamp-glow { animation: hnLampOff 3.2s ease both; }
+    .hn-fxbox > .hn-z { animation: hnZ 2.4s ease-out 0.8s both; }
+    .hn-z.hn-c1 { animation-delay: 1.4s; } .hn-z.hn-c2 { animation-delay: 2s; }
+    .hn-fxbox > .hn-warm { animation: hnWarm 2.2s ease-in-out both; }
+    .hn-fxbox > .hn-heat { display: block; animation: hnHeat 1.6s ease-out both; }
+    .hn-heat.hn-c1 { animation-delay: 0.35s; } .hn-heat.hn-c2 { animation-delay: 0.7s; } .hn-heat.hn-c3 { animation-delay: 1s; }
+    .hn-fxbox > .hn-pop-item { animation: hnPopItem 1.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+    .hn-fxbox > .hn-heal { animation: hnRise 1.6s ease-out both; }
+    .hn-heal.hn-c1 { animation-delay: 0.15s; } .hn-heal.hn-c2 { animation-delay: 0.3s; } .hn-heal.hn-c3 { animation-delay: 0.45s; } .hn-heal.hn-c4 { animation-delay: 0.6s; }
+    .hn-heal.hn-c5 { animation-delay: 0.7s; } .hn-heal.hn-c6 { animation-delay: 0.2s; } .hn-heal.hn-c7 { animation-delay: 0.85s; } .hn-heal.hn-c8 { animation-delay: 0.5s; }
+    .hn-fxbox > .hn-glint { animation: hnBurst 1.1s cubic-bezier(0.2, 0.7, 0.4, 1) 0.3s both; }
+    .hn-glint.hn-c0 { --dx: -60px; --dy: -40px; } .hn-glint.hn-c1 { --dx: 58px; --dy: -46px; } .hn-glint.hn-c2 { --dx: -70px; --dy: 10px; } .hn-glint.hn-c3 { --dx: 66px; --dy: 16px; }
+    .hn-glint.hn-c4 { --dx: 0px; --dy: -70px; } .hn-glint.hn-c5 { --dx: -34px; --dy: 46px; } .hn-glint.hn-c6 { --dx: 36px; --dy: 44px; }
+    /* Líhnutí: holátko vyskočí s přestřelením a protřepe se, vršek odletí obloukem, úlomky a jiskry se rozletí, peříčka padají */
+    .hn-chick { animation: hnChickPop 2.4s ease-out both; }
+    .hn-shell-off { animation: hnFade 0.45s ease 1.75s both reverse; }
+    .hn-chick-shake { animation: hnShakeOff 0.7s ease-in-out 1.05s both; }
+    .hn-lid { animation: hnLid 1.1s cubic-bezier(0.25, 0.6, 0.45, 1) 0.05s both; }
+    .hn-fxbox > .hn-frag { display: block; animation: hnFrag 1.1s cubic-bezier(0.2, 0.6, 0.5, 1) both; }
+    .hn-frag.hn-c0 { --tx: -520%; --ty: -380%; --r: -220deg; } .hn-frag.hn-c1 { --tx: 480%; --ty: -420%; --r: 260deg; } .hn-frag.hn-c2 { --tx: -640%; --ty: -80%; --r: -160deg; scale: 0.8; }
+    .hn-frag.hn-c3 { --tx: 620%; --ty: -120%; --r: 190deg; scale: 0.7; } .hn-frag.hn-c4 { --tx: -260%; --ty: -560%; --r: -300deg; scale: 0.6; } .hn-frag.hn-c5 { --tx: 300%; --ty: -600%; --r: 320deg; scale: 0.65; }
+    .hn-frag.hn-c6 { --tx: 60%; --ty: -680%; --r: 140deg; scale: 0.5; }
+    .hn-fxbox > .hn-spark { display: block; animation: hnSpark 0.8s cubic-bezier(0.2, 0.7, 0.4, 1) 0.08s both; }
+    .hn-spark.hn-c0 { --a: 0deg; } .hn-spark.hn-c1 { --a: 36deg; } .hn-spark.hn-c2 { --a: 72deg; } .hn-spark.hn-c3 { --a: 108deg; } .hn-spark.hn-c4 { --a: 144deg; }
+    .hn-spark.hn-c5 { --a: 180deg; } .hn-spark.hn-c6 { --a: 216deg; } .hn-spark.hn-c7 { --a: 252deg; } .hn-spark.hn-c8 { --a: 288deg; } .hn-spark.hn-c9 { --a: 324deg; }
+    .hn-fxbox > .hn-fall { display: block; animation: hnFall 2.6s cubic-bezier(0.3, 0.2, 0.6, 1) both; }
+    .hn-fall.hn-c1 { animation-delay: 0.25s; } .hn-fall.hn-c2 { animation-delay: 0.5s; } .hn-fall.hn-c3 { animation-delay: 0.7s; }
+    .hn-fall-sway { animation: hnFallSway 1.1s ease-in-out infinite alternate; }
+    /* Sovi les: sovy se nesynchronizují (jiná délka dechu, rozhlížení, protřepání i poskoku) */
+    .hn-at1 .hn-breathe { animation-duration: 4.2s; } .hn-at3 .hn-breathe { animation-duration: 3.2s; } .hn-at4 .hn-breathe { animation-duration: 4.6s; } .hn-at5 .hn-breathe { animation-duration: 3.9s; }
+    .hn-look { animation: hnTilt 11s ease-in-out infinite; }
+    .hn-look.hn-hopper { animation: hnTilt 11s ease-in-out infinite, hnPerchHop 19s ease-out infinite; }
+    .hn-p1 { animation-duration: 12.5s, 23s; animation-delay: -3s, -7s; }
+    .hn-p2 { animation-duration: 10s, 17s; animation-delay: -6s, -13s; }
+    .hn-p3 { animation-duration: 13.5s, 21s; animation-delay: -1.5s, -3s; }
+    .hn-p4 { animation-duration: 9.5s, 25s; animation-delay: -8s, -10s; }
+    .hn-p5 { animation-duration: 12s, 18.5s; animation-delay: -4.5s, -16s; }
+    .hn-r0 { animation-duration: 17s; animation-delay: -3s; } .hn-r1 { animation-duration: 21s; animation-delay: -11s; } .hn-r2 { animation-duration: 14s; animation-delay: -8s; }
+    .hn-r3 { animation-duration: 23s; animation-delay: -17s; } .hn-r4 { animation-duration: 19s; animation-delay: -5s; } .hn-r5 { animation-duration: 16s; animation-delay: -13s; }
+    .hn-perch .hn-shadow { animation: hnShadowPerch 19s ease-out infinite; }
+    .hn-at1 .hn-shadow { animation-duration: 23s; animation-delay: -7s; } .hn-at2 .hn-shadow { animation-duration: 17s; animation-delay: -13s; } .hn-at3 .hn-shadow { animation-duration: 21s; animation-delay: -3s; }
+    .hn-at4 .hn-shadow { animation-duration: 25s; animation-delay: -10s; } .hn-at5 .hn-shadow { animation-duration: 18.5s; animation-delay: -16s; }
+    /* Stín se při poskoku zmenší a zesvětlí */
+    .hn-do-pet .hn-shadow, .hn-do-boost .hn-shadow, .hn-do-warm .hn-shadow, .hn-react.hn-perch .hn-shadow { animation: hnShadowHop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
+    .hn-do-play .hn-shadow { animation: hnShadowPlay 2.6s ease-in-out both; }
+    .hn-drop-in .hn-shadow { animation: hnShadowDrop 0.8s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
 }
-@keyframes hnBlink { 0%, 92%, 100% { opacity: 0; } 94%, 97% { opacity: 1; } }
+@keyframes hnBlink { 0%, 38%, 41.5%, 90%, 92.5%, 94%, 96.5%, 100% { opacity: 0; } 39%, 40.5%, 91%, 91.8%, 95%, 95.8% { opacity: 1; } }
 @keyframes hnHappy { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hnDoze { 0% { opacity: 0; } 22%, 82% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes hnFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hnFxFade { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes hnHeartFade { 0% { opacity: 0; } 25%, 70% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes hnItemFade { 0% { opacity: 0; } 20%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hnDim { 0% { opacity: 0; } 25%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hnLampOff { 0%, 30% { opacity: 1; } 34% { opacity: 0.4; } 37% { opacity: 0.9; } 42%, 100% { opacity: 0; } }
+@keyframes hnFlash { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hnFirstBlink { 0%, 32% { opacity: 1; } 37%, 88% { opacity: 0; } 90%, 93% { opacity: 1; } 96%, 100% { opacity: 0; } }
 @keyframes hnBreathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.025 1.035; } }
-@keyframes hnTilt { 0%, 62%, 100% { rotate: 0deg; } 68%, 76% { rotate: -7deg; } 84%, 90% { rotate: 5deg; } }
+@keyframes hnBreatheLow { 0%, 100% { scale: 1 1; } 50% { scale: 1.015 1.02; } }
+@keyframes hnTilt { 0%, 58%, 100% { rotate: 0deg; } 63%, 71% { rotate: -7deg; } 74% { rotate: -6deg; } 80%, 88% { rotate: 6deg; } 92% { rotate: 1deg; } }
+@keyframes hnRuffle { 0%, 88%, 100% { rotate: 0deg; scale: 1 1; } 89.5% { scale: 1.05 0.95; } 91% { rotate: -5deg; scale: 0.98 1.03; } 92.5% { rotate: 5deg; } 94% { rotate: -4deg; } 95.5% { rotate: 3deg; } 97% { rotate: -1deg; scale: 1.01 0.99; } }
+@keyframes hnRock { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+@keyframes hnRock2 { 0%, 100% { rotate: -3.5deg; } 50% { rotate: 3.5deg; } }
+@keyframes hnRock3 { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
 @keyframes hnWobble { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: -6deg; } 84% { rotate: 6deg; } 92% { rotate: -3deg; } }
-@keyframes hnHop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -9%; } 70% { translate: 0 1%; } }
-@keyframes hnLid { 0% { translate: 0 0; rotate: 0deg; opacity: 1; } 100% { translate: 30% -70%; rotate: 50deg; opacity: 0; } }
-@keyframes hnPeek { 0% { translate: 0 18%; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes hnEggBreathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 1.022; } }
+@keyframes hnEggHop { 0%, 82%, 100% { translate: 0 0; rotate: 0deg; scale: 1 1; } 85% { scale: 1.06 0.92; } 88% { translate: 0 -5%; scale: 0.95 1.06; rotate: -4deg; } 91% { translate: 0 0; scale: 1.05 0.94; rotate: 3deg; } 94% { scale: 0.98 1.02; rotate: -2deg; } 97% { scale: 1 1; rotate: 1deg; } }
+@keyframes hnEggHop2 { 0%, 62%, 100% { translate: 0 0; rotate: 0deg; scale: 1 1; } 66% { scale: 1.08 0.9; } 71% { translate: 0 -10%; scale: 0.93 1.08; rotate: 6deg; } 77% { translate: 0 0; scale: 1.08 0.9; rotate: -5deg; } 81% { translate: 0 -3%; scale: 0.97 1.03; rotate: 4deg; } 86% { translate: 0 0; scale: 1.03 0.97; rotate: -2deg; } 92% { scale: 1 1; rotate: 0deg; } }
+@keyframes hnCrackShake { 0% { rotate: 0deg; translate: 0 0; } 12% { rotate: -9deg; translate: -2% 0; } 26% { rotate: 8deg; translate: 2% -2%; } 40% { rotate: -6deg; translate: -1% 0; } 56% { rotate: 5deg; } 72% { rotate: -2deg; } 100% { rotate: 0deg; translate: 0 0; } }
+@keyframes hnCozy { 0%, 100% { scale: 1 1; } 30% { scale: 1.06 0.94; } 60% { scale: 0.97 1.04; } }
+@keyframes hnSheen { 0% { opacity: 0; translate: -110% 0; } 4% { opacity: 1; } 26% { opacity: 1; translate: 110% 0; } 30%, 100% { opacity: 0; translate: 110% 0; } }
+@keyframes hnIris { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.6; } }
+@keyframes hnAura { 0%, 100% { opacity: 0.3; scale: 0.94; } 50% { opacity: 0.75; scale: 1.06; } }
+@keyframes hnSparkle { 0%, 100% { opacity: 0; scale: 0.3; rotate: 0deg; } 40% { opacity: 1; scale: 1.15; rotate: 45deg; } 60% { opacity: 0.8; scale: 0.9; rotate: 70deg; } }
+@keyframes hnDropIn { 0% { translate: 0 -70%; scale: 0.9 1.1; opacity: 0; } 15% { opacity: 1; } 55% { translate: 0 0; scale: 1 1; } 65% { scale: 1.12 0.86; } 78% { translate: 0 -7%; scale: 0.95 1.06; } 90% { translate: 0 0; scale: 1.03 0.97; } 100% { translate: 0 0; scale: 1 1; opacity: 1; } }
+@keyframes hnEvolve { 0% { transform: scale(1); } 25% { transform: scale(0.88, 1.1); } 50% { transform: scale(1.14, 0.9); } 70% { transform: scale(0.96, 1.05); } 85% { transform: scale(1.02, 0.98); } 100% { transform: scale(1); } }
+@keyframes hnPickIn { 0% { opacity: 0; translate: 0 30%; scale: 0.7 1.2; } 50% { opacity: 1; translate: 0 -12%; scale: 0.95 1.06; } 75% { translate: 0 0; scale: 1.08 0.92; } 100% { translate: 0 0; scale: 1 1; opacity: 1; } }
+@keyframes hnHop { 0%, 100% { translate: 0 0; scale: 1 1; } 15% { scale: 1.08 0.9; } 42% { translate: 0 -11%; scale: 0.94 1.07; } 70% { translate: 0 0; scale: 1.07 0.93; } 85% { scale: 0.98 1.02; } }
+@keyframes hnPeck { 0%, 25%, 100% { rotate: 0deg; translate: 0 0; scale: 1 1; } 32% { rotate: -4deg; translate: 0 1%; } 40% { rotate: -6deg; translate: 0 5%; scale: 1.05 0.92; } 46% { rotate: -3deg; translate: 0 0; scale: 0.98 1.03; } 53% { rotate: -6deg; translate: 0 5%; scale: 1.05 0.92; } 59% { rotate: -3deg; translate: 0 0; scale: 0.98 1.03; } 66% { rotate: -5deg; translate: 0 4%; scale: 1.04 0.93; } 76% { rotate: 1deg; translate: 0 -1%; scale: 0.97 1.04; } 88% { rotate: 0deg; translate: 0 0; scale: 1.01 0.99; } }
+@keyframes hnBathShake { 0%, 100% { rotate: 0deg; scale: 1 1; } 20% { scale: 1.02 0.98; } 40% { scale: 1 1; } 47% { rotate: -9deg; scale: 1.05 0.96; } 52% { rotate: 9deg; } 57% { rotate: -8deg; } 62% { rotate: 7deg; } 67% { rotate: -5deg; } 72% { rotate: 4deg; scale: 0.98 1.03; } 80% { rotate: -1deg; scale: 1.01 0.99; } 88% { rotate: 0deg; } }
+@keyframes hnLookFollow { 0%, 100% { rotate: 0deg; translate: 0 0; scale: 1 1; } 14% { rotate: -9deg; } 34% { rotate: -2deg; } 48% { rotate: 8deg; } 58% { rotate: 6deg; scale: 1.06 0.92; translate: 0 0; } 68% { rotate: 0deg; translate: 0 -10%; scale: 0.94 1.07; } 78% { translate: 0 0; scale: 1.07 0.93; } 88% { scale: 0.98 1.02; } }
+@keyframes hnSettle { 0%, 100% { translate: 0 0; scale: 1 1; } 25%, 80% { translate: 0 1.5%; scale: 1.03 0.96; } }
+@keyframes hnRelief { 0%, 100% { scale: 1 1; translate: 0 0; } 25% { scale: 1.06 0.95; } 45% { scale: 0.96 1.05; translate: 0 -2%; } 62% { scale: 1.03 0.97; translate: 0 0; } 78% { scale: 0.99 1.01; } }
+@keyframes hnTick { 0% { opacity: 0; scale: 0.3; } 60% { opacity: 1; scale: 1.3; } 80% { scale: 0.92; } 100% { opacity: 1; scale: 1; } }
+@keyframes hnFill { from { transform: scaleX(var(--p0, 0)); } }
+@keyframes hnBump { 0%, 100% { scale: 1; } 40% { scale: 1.16; } 70% { scale: 0.95; } }
+@keyframes hnFlyX { 0% { translate: 0 0; opacity: 0; scale: 0.5; } 12% { opacity: 1; scale: 1.15; } 90% { opacity: 1; } 100% { translate: var(--dx) 0; opacity: 0; scale: 0.7; } }
+@keyframes hnFlyY { 0% { translate: 0 0; } 30% { translate: 0 -46px; } 100% { translate: 0 var(--dy); } }
 @keyframes hnHeart { 0% { opacity: 0; translate: 0 0; scale: 0.6; } 25% { opacity: 1; scale: 1.1; } 100% { opacity: 0; translate: 0 -3.5rem; scale: 1; } }
-@keyframes hnItem { 0% { opacity: 0; translate: 0 1rem; } 25%, 60% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 2rem; scale: 0.6; } }
 @keyframes hnZzz { 0%, 100% { opacity: 0.4; translate: 0 0; } 50% { opacity: 1; translate: 0.3rem -0.4rem; } }
+@keyframes hnFeedIn { 0% { opacity: 0; translate: -190% 150%; rotate: -30deg; scale: 0.7; } 12% { opacity: 1; } 40% { translate: -70% -45%; rotate: -10deg; scale: 1.05; } 58% { translate: 0 0; rotate: 0deg; scale: 1; } 66% { scale: 1.1 0.85; } 74% { scale: 0.8; opacity: 1; } 100% { scale: 0.2; opacity: 0; translate: 0 6%; } }
+@keyframes hnCrumb { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 1; } 100% { opacity: 0; translate: var(--dx) var(--dy); } }
+@keyframes hnBubble { 0% { opacity: 0; translate: 0 0; scale: 0.3; } 20% { opacity: 1; scale: 1; } 75% { opacity: 0.9; } 90% { scale: 1.25; opacity: 0.6; } 100% { opacity: 0; translate: 6px -70px; scale: 1.4; } }
+@keyframes hnDrop { 0% { opacity: 0; translate: 0 0; rotate: var(--r); } 12% { opacity: 1; } 100% { opacity: 0; translate: var(--dx) calc(var(--dy) + 30px); rotate: var(--r); } }
+@keyframes hnPopItem { 0% { opacity: 0; scale: 0.4; translate: 0 20%; } 22% { opacity: 1; scale: 1.12; translate: 0 0; } 34% { scale: 0.95; } 46%, 72% { scale: 1; opacity: 1; } 100% { opacity: 0; scale: 0.7; translate: 0 -10%; } }
+@keyframes hnRoll { 0% { opacity: 0; translate: -280% 0; rotate: -540deg; } 10% { opacity: 1; } 48% { translate: 90% 0; rotate: 160deg; } 60% { translate: 40% 0; rotate: 0deg; } 70% { translate: 60% 0; rotate: 40deg; } 85% { opacity: 1; } 100% { opacity: 0; translate: 60% 0; rotate: 40deg; } }
+@keyframes hnSwing2 { 0% { opacity: 0; rotate: 32deg; } 10% { opacity: 1; } 22% { rotate: -26deg; } 38% { rotate: 20deg; } 54% { rotate: -14deg; } 70% { rotate: 8deg; } 85% { opacity: 1; rotate: -3deg; } 100% { opacity: 0; rotate: 0deg; } }
+@keyframes hnZ { 0% { opacity: 0; translate: 0 0; scale: 0.5; } 25% { opacity: 1; } 100% { opacity: 0; translate: 26px -60px; scale: 1.3; } }
+@keyframes hnWarm { 0% { opacity: 0; scale: 0.7; } 35% { opacity: 1; scale: 1.08; } 65% { opacity: 0.85; scale: 1; } 100% { opacity: 0; scale: 1.15; } }
+@keyframes hnHeat { 0% { opacity: 0; translate: 0 0; scale: 0.6 1; } 25% { opacity: 1; } 50% { scale: 1.1 1; translate: 4px -22px; } 100% { opacity: 0; translate: -3px -50px; scale: 0.8 1; } }
+@keyframes hnRise { 0% { opacity: 0; translate: 0 0; scale: 0.4; } 30% { opacity: 1; scale: 1.15; } 100% { opacity: 0; translate: 0 -46px; scale: 0.9; } }
+@keyframes hnBurst { 0% { opacity: 0; translate: 0 0; scale: 0.3; } 25% { opacity: 1; scale: 1.2; } 100% { opacity: 0; translate: var(--dx) var(--dy); scale: 0.6; rotate: 90deg; } }
+@keyframes hnChickPop { 0% { opacity: 0; translate: 0 18%; scale: 0.8 1.15; } 10% { opacity: 1; } 20% { translate: 0 -38%; scale: 0.92 1.09; } 28% { translate: 0 -27%; scale: 1.08 0.92; } 35%, 68% { translate: 0 -30%; scale: 1 1; } 72% { translate: 0 -29%; scale: 1.06 0.94; } 80% { translate: 0 -42%; scale: 0.95 1.06; } 90% { translate: 0 0; scale: 1.1 0.88; } 95% { translate: 0 -2%; scale: 0.97 1.03; } 100% { translate: 0 0; scale: 1 1; opacity: 1; } }
+@keyframes hnShakeOff { 0%, 100% { rotate: 0deg; } 15% { rotate: -11deg; } 32% { rotate: 10deg; } 48% { rotate: -8deg; } 64% { rotate: 6deg; } 80% { rotate: -3deg; } }
+@keyframes hnLid { 0% { translate: 0 0; rotate: 0deg; opacity: 1; } 35% { translate: 30% -55%; rotate: 70deg; opacity: 1; } 70% { translate: 62% -40%; rotate: 150deg; opacity: 1; } 100% { translate: 90% 10%; rotate: 210deg; opacity: 0; } }
+@keyframes hnFrag { 0% { opacity: 1; translate: 0 0; rotate: 0deg; } 55% { opacity: 1; translate: var(--tx) var(--ty); } 100% { opacity: 0; translate: calc(var(--tx) * 1.35) calc(var(--ty) + 520%); rotate: var(--r); } }
+@keyframes hnSpark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(10px) scaleX(0.3); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(90px) scaleX(1.2); } }
+@keyframes hnFall { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 0 520%; } }
+@keyframes hnFallSway { from { translate: -10px 0; rotate: -25deg; } to { translate: 10px 0; rotate: 25deg; } }
+@keyframes hnPerchHop { 0%, 90%, 100% { translate: 0 0; scale: 1 1; } 92% { scale: 1.05 0.93; } 94.5% { translate: 0 -14%; scale: 0.96 1.05; } 97% { translate: 0 0; scale: 1.04 0.95; } 98.5% { scale: 0.99 1.01; } }
+@keyframes hnShadowPerch { 0%, 90%, 100% { transform: scale(1); opacity: 1; } 92% { transform: scale(1.06); } 94.5% { transform: scale(0.7); opacity: 0.55; } 97% { transform: scale(1.04); opacity: 1; } }
+@keyframes hnShadowHop { 0%, 100% { transform: scale(1); opacity: 1; } 15% { transform: scale(1.08); } 42% { transform: scale(0.72); opacity: 0.55; } 70% { transform: scale(1.05); opacity: 1; } }
+@keyframes hnShadowPlay { 0%, 58%, 88%, 100% { transform: scale(1); opacity: 1; } 68% { transform: scale(0.74); opacity: 0.55; } 78% { transform: scale(1.05); } }
+@keyframes hnShadowDrop { 0% { transform: scale(0.3); opacity: 0; } 55% { transform: scale(1); opacity: 1; } 65% { transform: scale(1.1); } 78% { transform: scale(0.9); } 100% { transform: scale(1); opacity: 1; } }
 
 /* Hnízdo – živé prostředí (nest-ui.js sceneHtml, forestSceneHtml): vrstvy přes pozadí, animuje se jen transform (translate, rotate, scale)
    a opacity, ať je to levné na výkon. Den: pulzující paprsky, plující prach, pohupující se listy (výřezy z pozadí s měkkým okrajem);
@@ -1882,13 +2126,6 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-star { animation: hnTwinkle 3.6s ease-in-out infinite; }
     .hn-flicker { animation: hnFlicker 3.4s ease-in-out infinite; }
     .hn-moonglow, .hn-moonlight { animation: hnMoon 8s ease-in-out infinite; }
-    .hn-look { animation: hnTilt 11s ease-in-out infinite; }
-    .hn-look.hn-hopper { animation: hnTilt 11s ease-in-out infinite, hnPerchHop 19s ease-out infinite; }
-    .hn-p1 { animation-delay: -3s, -7s; }
-    .hn-p2 { animation-delay: -6s, -13s; }
-    .hn-p3 { animation-delay: -1.5s, -3s; }
-    .hn-p4 { animation-delay: -8s, -10s; }
-    .hn-p5 { animation-delay: -4.5s, -16s; }
 }
 @keyframes hnSway { 0%, 100% { rotate: 0deg; } 50% { rotate: 3deg; } }
 @keyframes hnSwing { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
@@ -1899,4 +2136,3 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnTwinkle { 0%, 100% { opacity: 0.25; scale: 0.7; } 50% { opacity: 0.95; scale: 1.15; } }
 @keyframes hnFlicker { 0%, 100% { opacity: 0.75; } 18% { opacity: 0.6; } 22% { opacity: 0.82; } 50% { opacity: 0.68; } 70% { opacity: 0.85; } 74% { opacity: 0.62; } }
 @keyframes hnMoon { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.85; } }
-@keyframes hnPerchHop { 0%, 90%, 100% { translate: 0 0; scale: 1 1; } 92% { scale: 1.04 0.94; } 94.5% { translate: 0 -14%; scale: 0.97 1.04; } 97% { translate: 0 0; scale: 1.03 0.96; } }
