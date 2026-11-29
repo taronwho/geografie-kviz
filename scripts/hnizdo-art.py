@@ -1,4 +1,4 @@
-# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–679, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
+# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–929, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
 # Samolepky z generátoru (1024 × 1024, pozadí #2d3034, krémový okraj) se vyříznou jako ikony témat (scripts/topic-icons.py cut()):
 # průhledné je pozadí souvislé s okrajem i uzavřené mezery lemované krémovým okrajem, na hranici se průhlednost dopočítá z barvy
 # a barva se očistí od příměsi pozadí, takže okraj je hladký na světlém i tmavém pozadí.
@@ -37,7 +37,8 @@ spec = importlib.util.spec_from_file_location('topic_icons', os.path.join(ROOT, 
 icons = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(icons)
 
-SPECIES = ['sycek', 'pustik', 'palena']
+SPECIES = ['sycek', 'pustik', 'palena',   # docs/OBRAZKY.md č. 560–679
+           'kalous', 'vyr', 'snezna', 'kulisek', 'vyrecek', 'krahujova', 'belavy', 'rousny', 'bradaty', 'pustovka']   # č. 680–929
 PHASES = [1, 2, 3, 4, 5]
 EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke']
 EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
