@@ -543,7 +543,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         assert.ok(info.stage && info.grove && info.running >= 6, `kamera běží: ${JSON.stringify(info)}`);
         assert.equal(info.starts, 1, 'všechny vrstvy jedou z jednoho startu');
         assert.equal(info.durations.length, 1, `jedna délka přechodu: ${info.durations}`);
-        assert.ok(info.durations[0] >= 1400 && info.durations[0] <= 1800, `délka 1,4–1,8 s: ${info.durations}`);
+        assert.ok(info.durations[0] >= 1800 && info.durations[0] <= 2200, `délka 1,8–2,2 s: ${info.durations}`);
         // Animuje se jen transform a opacity
         const props = await tab.evaluate(() => [...new Set(document.querySelector('[data-nest-trip]').getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(key => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))]);
         assert.deepEqual(props.sort(), ['opacity', 'transform'], `jen transform a opacity: ${props}`);
