@@ -193,7 +193,7 @@
         { id: 'jednohubka', icon: 'cookie', after: 6, title: 'Jednohubka', text: 'Máš chvilku? Na záložce Hrát klepni u Režimů na Jednohubku: hned jedna otázka, odpověď a výsledek. Pak Ještě jednu, nebo Hotovo a jsi zpátky. Žádný čas, žádné tresty, jen série správných v řadě.',
             action: { kind: 'play', label: 'Na záložku Hrát' }, used: (u) => Boolean(u.visited.snack) },
         // Hnízdo (nest.js, nest-ui.js): kdo má vejce nebo sovičku a obrazovku Hnízda ještě neotevřel
-        { id: 'hnizdo', icon: 'bird', after: 3, title: 'Hnízdo', text: 'Na záložce Dnes je řádek Hnízdo. Stačí jedna krátká návštěva denně: odškrtej, co sovička dnes potřebuje. Věci na péči dostaneš za Kvíz dne a další hry. Když odjedeš, pohlídá ji babička sova.',
+        { id: 'hnizdo', icon: 'bird', after: 3, title: 'Hnízdo', text: 'Na záložce Dnes je řádek Hnízdo. Stačí jedna krátká návštěva denně: odškrtej, co sovička dnes potřebuje (vejce hřeje pletená dečka). Věci na péči dostaneš za Kvíz dne a další hry. Když odjedeš, pohlídá ji babička sova.',
             action: { kind: 'single', label: 'Na záložku Dnes' }, ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.visited.nest) },
         // Můj obor a odškrtávací seznam okruhu (obor.js); kdo stránku Můj obor otevřel, tip nepotřebuje
         { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',

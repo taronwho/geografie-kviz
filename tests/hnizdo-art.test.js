@@ -21,7 +21,9 @@ const LAYERS = CRACKS.map(name => `${name}-vrstva`);
 // Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce, skořápky, vrstvy prasklin)
 const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS].map(name => `${name}-scena`);
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce'];
-const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les'];
+// Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Sovi les) a panorama lesní cesty na šířku
+const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc'];
+const PANORAMAS = ['cesta-do-lesa'];
 
 // Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
 const webp = (name) => {
@@ -39,7 +41,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
     const items = sources.filter(name => name.startsWith('predmet-'));
     assert.ok(items.length >= 19, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS];
+    const expected = [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...MASKS, ...LAYERS, ...SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Nic navíc (staré názvy po přejmenování)
@@ -85,6 +87,17 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
         assert.ok(!info.alpha, `${name}: bez průhlednosti`);
         assert.ok(info.bytes <= 260000, `${name}: ${info.bytes} B`);
     }
+    // Panorama lesní cesty: na šířku 1800 (poměr 2720 : 1536), bez průhlednosti, do 300 kB; nest-ui.js ho při přechodu přednačte
+    for (const name of PANORAMAS) {
+        const info = webp(name);
+        assert.equal(info.size[0], 1800, name);
+        assert.ok(Math.abs(info.size[0] / info.size[1] - 2720 / 1536) < 0.01, `${name}: poměr stran ${info.size}`);
+        assert.ok(!info.alpha, `${name}: bez průhlednosti`);
+        assert.ok(info.bytes <= 300000, `${name}: ${info.bytes} B`);
+    }
+    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    assert.match(ui, /hnizdo-strom-\$\{tod\}\.webp/);
+    assert.match(ui, /cesta-do-lesa\.webp/);
 });
 
 test('icons/hnizdo je celkem menší než 16 MB a nasadí se na GitHub Pages', () => {

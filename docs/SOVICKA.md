@@ -2,6 +2,31 @@
 
 **Stav (28. 11. 2026): první hratelná verze postavena** (`nest.js`, `nest-ui.js`, popis v README): 3 druhy, 5 fází po vylíhnutí, 4 potřeby, nemoci a léky, tolerance, hlídání, odměny z her s pojistkou, peříčka, Tržnice se skladem vajec a předáním, Sovi les, synchronizace přes `bonus-sync.js` (část `hnizdo`). Zatím chybí: obchod mezi hráči, přebarvení peří, obory a Moudrost, upozornění, mláďata v páru, zdobení voliéry, super vzácní tvorové a sezónní vejce.
 
+**Úpravy po zpětné vazbě hráčů (29. 11. 2026)** – rozhodnutí, která mají přednost před starším textem níže:
+- **Dospělá zůstává v hnízdě**, dokud ji hráč nepošle do Sovího lesa („Poslat do Sovího lesa“ s krátkým potvrzením). Nic nepotřebuje,
+  nikdy neodletí. Z lesa jde vzít zpátky („Do hnízda“ na kartičce sovy), když je hnízdo prázdné (nebo v něm sedí jiná dospělá – vymění se).
+  Vejce do hnízda s dospělou nejde, nejdřív ji hráč pošle do lesa (žádný skrytý přesun).
+- **Hnízdo samo vejce nikdy nedostane.** Prázdné hnízdo má vlastní stav („Hnízdo je prázdné“, obrys vejce s plusem): vložit vejce ze skladu
+  (výběr v okně, i sovička čekající u babičky) nebo koupit v Tržnici. Řádek na Dnes: „Hnízdo je prázdné · Vložit vejce“. Výjimky = volba
+  hráče: první vejce od Mudrlanta po „Postarám se“ a vejce koupené v Tržnici do prázdného hnízda.
+- **Náhradní vejce po odletu / zchladnutí jde do skladu**, ne do hnízda. Plný sklad ho přijme i nad limit 5 (limit brání jen nákupu
+  a vzácnému vejci z her), takže se nic neztratí; jako každé vejce ve skladu po 60 dnech vychladne v peříčka.
+- **Teplo vejce není zdarma:** zahřeje ho jen **pletená dečka** (`decka`, dál i lék na vyčerpání; v Tržnici za 12). Mudrlant k prvnímu
+  vejci přidá **2 dečky** (řečeno v nabídce jednou větou), **denní balíček za Kvíz dne ji s vejcem v hnízdě dá vždy** (stačí hrát jen Kvíz dne),
+  Dnešní otázky v 60 % a ostatní hry v 35 % případů. Teplý kámen zůstává urychlovač. Vejce ukazuje, kolik deček je a kde je vzít
+  („Dečku dostaneš za Kvíz dne“, koupě přímo z Hnízda). Péče zdarma o sovičku (pomazlení, uspání) zůstává.
+- **Navigace:** Tržnice i Sovi les mají v záhlaví vedle peříček tlačítko **Hnízdo**.
+- **Srdíčka při pohlazení:** lesklá SVG srdíčka s odleskem a jiskřičkami, shluk těsně nad hlavou té sovy, na kterou se klepnulo (v hnízdě
+  i v lese), postupně vyskočí, stoupají s náhodným posunem a kýváním a vyblednou; „z z z“ spící sovy je u hlavy a při pohlazení zmizí.
+  Při „omezit pohyb“ se jen prolnou.
+- **Přechod Hnízdo ↔ Sovi les** (asi 1,7 s): kamera se z dutiny oddálí (scéna hnízda se zmenší přesně do dutiny dubu podle denní doby,
+  `hnizdo-strom-*`), panorama `cesta-do-lesa` přejede zleva doprava s paralaxou světlušek a přiblíží se do Sovího lesa; zpět obráceně.
+  Posílaná / vracená dospělá sova jde s kamerou (poskočí a cupitá po cestě, nelétá) až na svou polici či do hnízda. Klepnutí přechod
+  přeskočí, cíl je vykreslený hned pod vrstvou; při „omezit pohyb“ jen prolnutí. Jen transform a opacity, obrázky se přednačtou.
+- **Starší uložení (verze 1):** vejce, které tam dřív přidala hra, v hnízdě zůstane a dostane jednou 2 dečky (pevný klíč, dvě zařízení je
+  nesečtou); dospělé v lese zůstanou v lese. **Sloučení zařízení:** kde dospělá je (hnízdo / les), rozhodne novější přesun; když by po
+  sloučení byly v hnízdě dvě, zůstane ta, která péči potřebuje (vejce či mladá sovička), a dospělá jde do lesa – nikdy se nic neztratí.
+
 Dobrovolná minihra ve stylu tamagoči: hráč dostane vejce, stará se o něj, vylíhne se sovička, roste a hráč si k ní vytvoří vztah.
 Věci k péči získává hraním kvízu. Tento dokument je návrh k odsouhlasení; otevřené otázky jsou na konci.
 
@@ -92,7 +117,7 @@ Návrh (čísla jsou k doladění):
 - Po návratu po 1–13 dnech jde vše plně napravit – žádné trvalé následky.
 - **Jak podat „konec“** (citlivé – je to rozhodnutí pro tebe, viz otázky):
   - **Rozhodnuto: sovička odletí** – „Pírko se cítilo osaměle a odletělo do lesa k ostatním sovám. Možná se jednou vrátí.“ Je pryč, ale nezemřelo.
-  - Vzpomínka zůstane v Sovím lese (šedivý obrázek „Odletěla / Vzpomínka“), hráč dostane nové běžné vejce hned, ne trest.
+  - Vzpomínka zůstane v Sovím lese (šedivý obrázek „Odletěla / Vzpomínka“), hráč dostane nové běžné vejce do skladu (od 29. 11.; dřív hned do hnízda), ne trest.
 - Vejce, které se nevylíhne: „Vejce zchladlo“ – bez dramatu.
 
 ## 6. Vejce, druhy a barvy (sbírka)
@@ -180,7 +205,7 @@ Zbývá:
 - Dospělá sova, o kterou se hráč dál stará: **nosí dárky, dál roste v moudrosti, pomáhá ve hře, může mít mláďata / hnízdo**.
 - Hráč ji může mít ve **velké voliéře (Sovím lese)** a mezitím vychovávat další sovu, k té dospělé se jen vracet.
 - Dospělá potřebuje **méně péče a nikdy neodletí**.
-- Dospělá se **přesune do voliéry sama**, v hnízdě je místo na nové vejce (jedno mládě + libovolně dospělých).
+- Dospělá se ~~přesune do voliéry sama~~ – změněno 29. 11.: zůstane v hnízdě, dokud ji hráč nepošle do Sovího lesa (jedno mládě + libovolně dospělých).
 - **Víc fází:** vejce 1 týden, holátko 1 týden, mládě 2 týdny, mladá sova 3 týdny, dospívající 3 týdny, dospělá (6 fází).
 
 **Kolo 3 – předměty**
