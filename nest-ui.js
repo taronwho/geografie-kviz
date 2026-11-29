@@ -233,9 +233,10 @@
             placeScene(deps.appContent);
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
-            if (name === 'forest') { fitForest(); forestLife(); } else fitScene(wrap);
+            if (name === 'forest') { fitForest(); forestLife(); }
             if (name === 'nest') nestLife();
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
+            else fitScene(wrap);
             showEvents();
         };
 
@@ -1841,11 +1842,9 @@
             const anims = [];
             let done = false;
             let frame = 0;
-            let unlockTimer = 0;
             const end = () => {
                 if (done) return;
                 done = true;
-                if (unlockTimer) clearTimeout(unlockTimer);
                 if (frame) cancelAnimationFrame(frame);
                 anims.forEach(a => { try { a.cancel(); } catch (e) { /* už skončila */ } });
                 overlay.remove();
@@ -2063,9 +2062,6 @@
             if (grove) first(grove.el, frames.grove);
             if (sprite) first(sprite, frames.owl);
             first(trunk.el, frames.trunk);
-            // Během letu mají všechny vrstvy zamčené rozlišení (will-change, nejplynulejší pohyb); až kamera zastaví, scéna hnízda
-            // a voliéra zámek pustí a prohlížeč je jednou ostře překreslí ve skutečné velikosti (nic se v tu chvíli nehýbe)
-            [panoB.el, pano.el, tree.el, stage && stage.el, grove && grove.el, trunk.el].forEach(el => { if (el) el.classList.add('hn-wc'); });
             const start = () => {
                 if (done) return;
                 overlay.dataset.moving = '1';
@@ -2089,7 +2085,6 @@
                     anims.push(a);
                 }
                 anims[anims.length - 1].onfinish = end;
-                unlockTimer = setTimeout(() => { [stage && stage.el, grove && grove.el].forEach(el => { if (el) el.classList.remove('hn-wc'); }); }, TRIP_MS * CAM_T[1] + 60);
             };
             // Obrázky přechodu dekódovat předem (přednačtené už při otevření Hnízda), pak dva snímky na vykreslení vrstev a teprve pohyb
             const decodes = [...overlay.querySelectorAll('img')].map(i => (i.decode ? i.decode().catch(() => {}) : null)).filter(Boolean);
