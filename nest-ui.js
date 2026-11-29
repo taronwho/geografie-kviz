@@ -123,9 +123,15 @@
         });
     };
     const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
-    const BTN_SOFT = 'btn-3d-light flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-white px-3 text-sm font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100';
-    const ROOT = 'relative flex h-full min-h-0 w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:p-2 dark:bg-slate-900';
-    const CHIP = 'flex min-h-[2.75rem] shrink-0 items-center gap-1 rounded-2xl bg-white px-2.5 text-sm font-black text-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70';
+    // Vzhled lesa (src/input.css .hn-*): pergamen ve světlém, tmavé dřevo v tmavém režimu; hlavní tlačítko zůstává v barvě tématu
+    const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold';
+    const ROOT = 'hn-root relative flex h-full min-h-0 w-full flex-col gap-2 p-3 short:gap-1.5 short:p-2';
+    const CHIP = 'hn-chip flex min-h-[2.75rem] shrink-0 items-center gap-1 rounded-2xl px-2.5 text-sm font-black';
+    // Řádek v okně (výběr předmětu, menu, sklad): papírová (dřevěná) destička
+    const ROW = 'hn-panel flex min-h-[3.25rem] w-full items-center gap-3 rounded-2xl px-3 py-1.5 text-left';
+    const H1 = 'hn-title truncate text-[19px] font-black leading-tight';
+    const SUB = 'hn-ink-2 truncate text-[12px] font-bold leading-tight';
+    const HINT = 'hn-ink-2 shrink-0 px-1 text-center text-[11.5px] font-semibold leading-snug';
     const NEED_ITEMS = (need) => Nest.ITEM_IDS.filter(id => Nest.ITEMS[id].need === need);
     const FREE_LABEL = { nalada: 'Pomazlit se', odpocinek: 'Zhasnout a uspat' };
     // Ikona péče zdarma: u nálady ruka (pomazlení), jinak ikona potřeby
@@ -203,11 +209,13 @@
         // ----- Společné kousky -----
         // Návrat do Hnízda z Tržnice a Sovího lesa (vedle peříček v záhlaví)
         // Tlačítka přímo na obrázku scény (Soví les v hnízdě, Hnízdo v Sovím lese): stejný vzhled i místo vlevo dole
-        const SCENE_BTN = 'absolute bottom-2 left-2 z-10 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 pl-1 pr-2.5 text-[12.5px] font-black text-white backdrop-blur-sm';
+        // Dřevěné cedulky (.hn-plaque); Víc vpravo dole
+        const SCENE_BTN = 'hn-plaque absolute bottom-2 left-2 z-10 flex min-h-[2.75rem] items-center gap-1 rounded-xl pl-1 pr-2.5 text-[12.5px] font-black';
+        const SCENE_MORE = 'hn-plaque absolute bottom-2 right-2 flex min-h-[2.75rem] items-center gap-1 rounded-xl px-2.5 text-[12.5px] font-black';
         const homeSceneBtn = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${SCENE_BTN}"><i data-lucide="bird" class="ml-1.5 h-4 w-4"></i>Hnízdo</button>`;
         const homeChip = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${CHIP} !pl-1.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 -my-1 object-contain')}<span>Hnízdo</span></button>`;
         const featherChip = (state, action = 'nest-market') => `<button type="button" data-action="${action}" data-nest-feathers aria-label="Peříčka: ${Nest.balance(state).feathers}. Otevřít Tržnici" class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${Nest.balance(state).feathers}</span></button>`;
-        const progressBar = (pct, cls = 'bg-gold-500') => `<span class="block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full ${cls}" data-progress="${Math.max(0, Math.min(100, pct))}"></span></span>`;
+        const progressBar = (pct, cls = 'hn-fill-honey') => `<span class="hn-track block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full" aria-hidden="true"><span class="block h-full w-0 rounded-full ${cls}" data-progress="${Math.max(0, Math.min(100, pct))}"></span></span>`;
         const paint = (html, name) => {
             stopLife();
             deps.setScreen('nest');
@@ -303,20 +311,21 @@
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                     <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1">${tags.join('')}</div>
                     <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
-                    <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="absolute bottom-2 right-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 px-2.5 text-[12.5px] font-black text-white backdrop-blur-sm"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
+                    <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="${SCENE_MORE}"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
                 </div>`;
         };
         const needTile = (need, state, v, sit) => {
             const items = Nest.balance(state).items;
             const owned = NEED_ITEMS(need.id).reduce((sum, id) => sum + (items[id] || 0), 0);
-            const tone = need.level >= 75 ? 'bg-emerald-500' : need.level >= 50 ? 'bg-gold-500' : need.level >= 25 ? 'bg-amber-500' : 'bg-rose-500';
+            // Mech (dost), med, jantar, šípek (málo)
+            const tone = need.level >= 75 ? 'hn-fill-moss' : need.level >= 50 ? 'hn-fill-honey' : need.level >= 25 ? 'hn-fill-amber' : 'hn-fill-berry';
             const from = levels[need.id];
             levels[need.id] = need.level;
             return `
-                <button type="button" data-action="nest-care" data-need="${need.id}" data-done="${need.today ? 1 : 0}" ${sit ? 'disabled' : ''} aria-label="${esc(`${need.label}: ${need.level} %. ${need.today ? `${need.done}, na dnes hotovo` : need.action}`)}" class="relative flex min-h-[3.6rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-center ${need.today ? 'bg-emerald-50 ring-1 ring-emerald-200 dark:bg-emerald-900/30 dark:ring-emerald-800' : 'btn-3d-light bg-white dark:bg-slate-800'} disabled:opacity-60 short:min-h-[3.2rem]">
-                    <span class="flex items-center gap-1 text-[12.5px] font-black leading-tight text-slate-800 dark:text-slate-100"><i data-lucide="${need.icon}" class="h-4 w-4 ${need.today ? 'text-emerald-600 dark:text-emerald-300' : 'text-brand-700 dark:text-cream'}"></i>${esc(need.today ? need.label : need.action)}</span>
-                    <span class="flex w-full items-center gap-1 px-1"><span class="block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="hn-fill block h-full w-full origin-left rounded-full ${tone}" data-fill="${need.level}" data-fill-from="${from === undefined ? 0 : from}"></span></span></span>
-                    <span class="${justDone === need.id ? 'hn-tick ' : ''}inline-block text-[10.5px] font-bold leading-tight ${need.today ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">${need.today ? '✓ hotovo' : Nest.FREE_NEEDS.includes(need.id) ? (owned ? `${owned}× v zásobě` : 'zdarma') : need.id === 'teplo' ? (owned ? `dečka ${owned}× v zásobě` : 'chybí dečka') : owned ? `${owned}× v zásobě` : 'nic v zásobě'}</span>
+                <button type="button" data-action="nest-care" data-need="${need.id}" data-done="${need.today ? 1 : 0}" ${sit ? 'disabled' : ''} aria-label="${esc(`${need.label}: ${need.level} %. ${need.today ? `${need.done}, na dnes hotovo` : need.action}`)}" class="relative flex min-h-[3.6rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-center ${need.today ? 'hn-tile-done' : 'btn-3d-light hn-tile'} disabled:opacity-60 short:min-h-[3.2rem]">
+                    <span class="hn-ink flex items-center gap-1 text-[12.5px] font-black leading-tight"><i data-lucide="${need.icon}" class="h-4 w-4 ${need.today ? 'hn-moss-text' : 'hn-accent'}"></i>${esc(need.today ? need.label : need.action)}</span>
+                    <span class="flex w-full items-center gap-1 px-1"><span class="hn-track block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full" aria-hidden="true"><span class="hn-fill block h-full w-full origin-left rounded-full ${tone}" data-fill="${need.level}" data-fill-from="${from === undefined ? 0 : from}"></span></span></span>
+                    <span class="${justDone === need.id ? 'hn-tick ' : ''}inline-flex items-center gap-0.5 text-[10.5px] font-bold leading-tight ${need.today ? 'hn-moss-text' : 'hn-ink-2'}">${need.today ? '<span class="hn-seal" aria-hidden="true"><i data-lucide="check" class="h-2.5 w-2.5"></i></span>hotovo' : Nest.FREE_NEEDS.includes(need.id) ? (owned ? `${owned}× v zásobě` : 'zdarma') : need.id === 'teplo' ? (owned ? `dečka ${owned}× v zásobě` : 'chybí dečka') : owned ? `${owned}× v zásobě` : 'nic v zásobě'}</span>
                 </button>`;
         };
         const nestHtml = () => {
@@ -326,8 +335,8 @@
             const head = (title, sub, pct = null) => `
                 <div class="flex shrink-0 items-center gap-2">
                     <div class="min-w-0 flex-1">
-                        <h1 class="truncate text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">${title}</h1>
-                        <div class="mt-0.5 flex min-w-0 items-center gap-2"><span class="min-w-0 truncate text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">${sub}</span>${pct === null ? '' : `<span class="flex w-12 shrink-0">${progressBar(pct)}</span>`}</div>
+                        <h1 class="${H1}">${title}</h1>
+                        <div class="mt-0.5 flex min-w-0 items-center gap-2"><span class="${SUB} min-w-0">${sub}</span>${pct === null ? '' : `<span class="flex w-12 shrink-0">${progressBar(pct)}</span>`}</div>
                     </div>
                     ${featherChip(state)}
                     <button type="button" data-action="nest-market" aria-label="Tržnice" class="${CHIP} !px-1.5">${img(`${ART}/ikona-trznice.webp`, 'h-8 w-8 object-contain')}</button>
@@ -350,11 +359,11 @@
                         </button>
                         ${frontHtml(tod)}
                         <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
-                        <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="absolute bottom-2 right-2 flex min-h-[2.75rem] items-center gap-1 rounded-2xl bg-slate-900/70 px-2.5 text-[12.5px] font-black text-white backdrop-blur-sm"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
+                        <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="${SCENE_MORE}"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
                     </div>
-                    <section data-nest-empty-panel aria-label="Hnízdo je prázdné" class="flex shrink-0 flex-col gap-1.5 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
-                        <p class="text-[15px] font-black leading-tight text-slate-800 dark:text-slate-100">Hnízdo je prázdné</p>
-                        <p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(hint)}</p>
+                    <section data-nest-empty-panel aria-label="Hnízdo je prázdné" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
+                        <p class="hn-ink text-[15px] font-black leading-tight">Hnízdo je prázdné</p>
+                        <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(hint)}</p>
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" data-action="nest-pick-egg" class="${count ? BTN : BTN_SOFT}"><i data-lucide="archive" class="h-4 w-4"></i>Ze skladu${count ? ` (${count})` : ''}</button>
                             <button type="button" data-action="nest-market" data-tab="vejce" class="${count ? BTN_SOFT : BTN}">${img(`${ART}/ikona-trznice.webp`, 'h-6 w-6 -my-1 object-contain')}Koupit vejce</button>
@@ -380,30 +389,30 @@
             const warmCount = Nest.balance(state).items[Nest.WARM_ITEM] || 0;
             const warmItem = Nest.ITEMS[Nest.WARM_ITEM];
             const warmHint = !v.c.hatched && !v.hatchReady && !sit ? `
-                <div data-nest-warm data-count="${warmCount}" class="flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1.5 ring-1 ${warmCount ? 'bg-white ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70' : 'bg-amber-50 ring-amber-300 dark:bg-amber-900/30 dark:ring-amber-700'}">
+                <div data-nest-warm data-count="${warmCount}" class="${warmCount ? 'hn-panel' : 'hn-panel-warn'} flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1.5">
                     ${img(Nest.itemArt(Nest.WARM_ITEM), 'h-9 w-9 shrink-0 object-contain')}
-                    <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Vejce hřeje pletená dečka</span><span class="block text-[11.5px] font-semibold leading-tight ${warmCount ? 'text-slate-500 dark:text-slate-400' : 'text-amber-800 dark:text-amber-200'}">${warmCount ? `V zásobě ${warmCount}×, stačí 1 denně. Další za Kvíz dne.` : 'Dečku dostaneš za Kvíz dne.'}</span></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ink block truncate text-[13px] font-black leading-tight">Vejce hřeje pletená dečka</span><span class="block text-[11.5px] font-semibold leading-tight ${warmCount ? 'hn-ink-2' : 'hn-warn-text'}">${warmCount ? `V zásobě ${warmCount}×, stačí 1 denně. Další za Kvíz dne.` : 'Dečku dostaneš za Kvíz dne.'}</span></span>
                     ${warmCount ? '' : `<button type="button" data-action="nest-buy-warm" aria-label="Koupit pletenou dečku za ${warmItem.price} peříček" class="${BTN_SOFT} !min-h-[2.5rem] !px-2 shrink-0 tabular-nums">${feather('h-4 w-4')}${warmItem.price}</button>`}
                 </div>` : '';
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
             const adultPanel = v.adult && !sit ? `
-                <section data-nest-adult aria-label="Dospělá sova" class="flex shrink-0 flex-col gap-1.5 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
-                    <p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Dospělá sova nic nepotřebuje a nikdy neodletí. Může zůstat tady, nebo se přestěhovat do Sovího lesa. Pak bude hnízdo volné pro nové vejce.</p>
+                <section data-nest-adult aria-label="Dospělá sova" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Dospělá sova nic nepotřebuje a nikdy neodletí. Může zůstat tady, nebo se přestěhovat do Sovího lesa. Pak bude hnízdo volné pro nové vejce.</p>
                     <button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>
                 </section>` : '';
             const cureBar = v.sick.length && !sit ? `
-                <div data-nest-cure class="flex shrink-0 items-center gap-2 rounded-2xl bg-rose-50 px-2.5 py-1.5 ring-1 ring-rose-200 dark:bg-rose-900/30 dark:ring-rose-800">
+                <div data-nest-cure class="hn-panel-ill flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1.5">
                     ${img(Nest.itemArt(v.sick[0].cure), 'h-9 w-9 shrink-0 object-contain')}
-                    <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black leading-tight text-rose-800 dark:text-rose-200">${esc(v.sick[0].name)}</span><span class="block truncate text-[11.5px] font-semibold leading-tight text-rose-700/90 dark:text-rose-300">Pomůže ${esc(Nest.ITEMS[v.sick[0].cure].name.toLowerCase())}</span></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ill-title block truncate text-[13px] font-black leading-tight">${esc(v.sick[0].name)}</span><span class="hn-ill-text block truncate text-[11.5px] font-semibold leading-tight">Pomůže ${esc(Nest.ITEMS[v.sick[0].cure].name.toLowerCase())}</span></span>
                     <button type="button" data-action="nest-cure" data-item="${v.sick[0].cure}" class="${BTN} !min-h-[2.5rem] shrink-0">Podat lék</button>
                 </div>` : '';
             const checklist = sit ? `
-                <div class="flex shrink-0 items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
-                    <span class="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Babička sova se stará. Nic se nezhorší a sovička neroste.</span>
+                <div class="hn-panel flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2">
+                    <span class="hn-ink-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug">Babička sova se stará. Nic se nezhorší a sovička neroste.</span>
                     <button type="button" data-action="nest-sit-end" class="${BTN_SOFT} shrink-0">Jsem zpět</button>
                 </div>` : `
                 <section aria-label="Co dnes potřebuje" class="flex shrink-0 flex-col gap-1.5">
-                    <h2 class="flex items-center gap-1.5 px-1 text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Co dnes potřebuje <span data-nest-count class="tabular-nums ${list.done === list.total ? 'text-emerald-600 dark:text-emerald-300' : ''}">${list.done}/${list.total}</span>${list.done === list.total && list.total ? '<span class="ml-auto normal-case tracking-normal text-emerald-700 dark:text-emerald-300">Na dnes je vše hotovo</span>' : ''}</h2>
+                    <h2 class="hn-heading flex items-center gap-1 whitespace-nowrap px-1 text-[11px] font-black uppercase tracking-[0.08em]"><span class="hn-sprig" aria-hidden="true"></span>Co dnes potřebuje <span data-nest-count class="hn-count${list.done === list.total ? ' hn-count-done' : ''} ml-0.5 tabular-nums">${list.done}/${list.total}</span>${list.done === list.total && list.total ? '<span class="hn-moss-text ml-auto normal-case tracking-normal">Na dnes je vše hotovo</span>' : ''}</h2>
                     <div class="grid ${list.total > 1 ? 'grid-cols-4' : 'grid-cols-1'} gap-1.5">${list.needs.map(need => needTile(need, state, v, sit)).join('')}</div>
                 </section>`;
             return `
@@ -454,23 +463,23 @@
                 const v = Nest.creatureView(state, pick, t);
                 const gift = Nest.giftReady(state, pick, t);
                 return `
-                    <div data-forest-card class="flex shrink-0 items-center gap-2 rounded-2xl bg-white px-2.5 py-1.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
+                    <div data-forest-card class="hn-panel flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1.5">
                         <button type="button" data-action="nest-owl-info" data-id="${esc(pick)}" aria-label="O sově ${esc(v.name)}" class="flex min-h-[2.75rem] min-w-0 flex-1 items-center gap-2 rounded-xl text-left active:scale-[0.98]">
                         ${thumb(v.c, 'h-10 w-10 shrink-0', 'stastne')}
-                        <span class="min-w-0 flex-1"><span class="flex items-center gap-1"><span class="truncate text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(v.name)} <span class="font-bold text-slate-500 dark:text-slate-400">· ${esc(v.species ? v.species.short : 'Sova')}</span></span><i data-lucide="ellipsis" class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"></i></span>
-                        <span class="block truncate text-[11.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${v.personality ? `${esc(v.personality.name)}: ${esc(v.personality.text.toLowerCase())}` : esc(v.species ? v.species.fact : '')}</span></span>
+                        <span class="min-w-0 flex-1"><span class="flex items-center gap-1"><span class="hn-ink truncate text-[14px] font-black leading-tight">${esc(v.name)} <span class="hn-ink-2 font-bold">· ${esc(v.species ? v.species.short : 'Sova')}</span></span><i data-lucide="ellipsis" class="hn-ink-2 h-4 w-4 shrink-0"></i></span>
+                        <span class="hn-ink-2 block truncate text-[11.5px] font-semibold leading-tight">${v.personality ? `${esc(v.personality.name)}: ${esc(v.personality.text.toLowerCase())}` : esc(v.species ? v.species.fact : '')}</span></span>
                         </button>
                         ${gift ? `<button type="button" data-action="nest-gift" data-id="${esc(pick)}" class="${BTN} shrink-0">${img(`${ART}/darek-od-sovy.webp`, 'h-6 w-6 object-contain')}Dárek</button>` : ''}
                         ${Nest.canBringHome(state) ? `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do hnízda" class="${gift ? BTN_SOFT : BTN} shrink-0 !px-2.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-1 object-contain')}Do hnízda</button>` : ''}
                     </div>`;
-            })() : `<p class="shrink-0 px-1 text-center text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${adults.length ? `Klepni na sovu a pohlaď ji. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ji můžeš vzít zpátky.' : ''}` : 'Dospělou sovu sem pošleš z hnízda. Tady nic nepotřebuje a nikdy neodletí.'}</p>`;
+            })() : `<p class="hn-ink-2 shrink-0 px-1 text-center text-[12.5px] font-semibold leading-snug">${adults.length ? `Klepni na sovu a pohlaď ji. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ji můžeš vzít zpátky.' : ''}` : 'Dospělou sovu sem pošleš z hnízda. Tady nic nepotřebuje a nikdy neodletí.'}</p>`;
             return `
                 <div id="nest-forest" data-nest-screen="forest" class="fade-in ${ROOT}">
                     <div class="flex shrink-0 items-center gap-2">
-                        <div class="min-w-0 flex-1"><h1 class="truncate text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">Soví les</h1>
-                        <p class="truncate text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">${adults.length ? `${plural(adults.length, 'sova', 'sovy', 'sov')} ve voliéře` : 'Voliéra dospělých sov'}</p></div>
+                        <div class="min-w-0 flex-1"><h1 class="${H1}">Soví les</h1>
+                        <p class="${SUB}">${adults.length ? `${plural(adults.length, 'sova', 'sovy', 'sov')} ve voliéře` : 'Voliéra dospělých sov'}</p></div>
                         ${featherChip(state)}
-                        <button type="button" data-action="nest-memories" class="${CHIP}" aria-label="Vzpomínky: ${memories}"><i data-lucide="feather" class="h-4 w-4"></i><span class="tabular-nums">${memories}</span></button>
+                        <button type="button" data-action="nest-memories" class="${CHIP}" aria-label="Vzpomínky: ${memories}"><i data-lucide="feather" class="hn-accent h-4 w-4"></i><span class="tabular-nums">${memories}</span></button>
                     </div>
                     <div data-forest-wrap class="relative flex min-h-[10rem] flex-1 items-center justify-center overflow-hidden rounded-[1.4rem] bg-slate-900">
                         <div data-forest-box data-light="${lesLight(forestTod)}" class="relative h-full overflow-hidden">
@@ -480,7 +489,7 @@
                             <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                         </div>
                         ${homeSceneBtn()}
-                        ${pages > 1 ? `<div class="absolute bottom-2 right-2 flex items-center gap-1 rounded-2xl bg-slate-900/70 text-white">
+                        ${pages > 1 ? `<div class="hn-plaque absolute bottom-2 right-2 flex items-center gap-1 rounded-xl">
                             <button type="button" data-action="nest-forest-page" data-dir="-1" ${forestPage === 0 ? 'disabled' : ''} aria-label="Předchozí větve" class="flex h-11 w-11 items-center justify-center disabled:opacity-40"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
                             <span class="text-[12px] font-black tabular-nums">${forestPage + 1}/${pages}</span>
                             <button type="button" data-action="nest-forest-page" data-dir="1" ${forestPage >= pages - 1 ? 'disabled' : ''} aria-label="Další větve" class="flex h-11 w-11 items-center justify-center disabled:opacity-40"><i data-lucide="chevron-right" class="h-5 w-5"></i></button></div>` : ''}
@@ -582,20 +591,20 @@
                 body = `<div class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${Nest.MARKET_ITEMS.map(id => {
                     const item = Nest.ITEMS[id];
                     const afford = bal.feathers >= item.price;
-                    return `<button type="button" data-action="nest-buy" data-item="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček${item.cure ? `, lék: ${Nest.ILLS[item.cure].name}` : ''}. Máš ${bal.items[id] || 0}`)}" class="relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl bg-white px-1.5 py-1 text-left shadow-sm ring-1 ${item.cure ? 'ring-rose-200 dark:ring-rose-900' : 'ring-slate-200/80 dark:ring-slate-700/70'} dark:bg-slate-800 ${afford ? '' : 'opacity-60'} short:min-h-[2.9rem]">
-                        <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain short:h-7 short:w-7')}${bal.items[id] ? `<span data-item-count class="absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full bg-slate-700 px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums text-white ring-2 ring-white dark:bg-slate-600 dark:ring-slate-800">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span>` : ''}</span>
-                        <span class="min-w-0 flex-1"><span class="line-clamp-2 hyphens-auto text-[10.5px] font-black leading-[1.1] text-slate-800 dark:text-slate-100" lang="cs">${esc(item.name)}</span><span class="flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">${feather('h-3.5 w-3.5')}${item.price}</span></span>
+                    return `<button type="button" data-action="nest-buy" data-item="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček${item.cure ? `, lék: ${Nest.ILLS[item.cure].name}` : ''}. Máš ${bal.items[id] || 0}`)}" class="hn-panel${item.cure ? ' hn-cure-ring' : ''} relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left ${afford ? '' : 'opacity-60'} short:min-h-[2.9rem]">
+                        <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain short:h-7 short:w-7')}${bal.items[id] ? `<span data-item-count class="hn-badge absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span>` : ''}</span>
+                        <span class="min-w-0 flex-1"><span class="hn-ink line-clamp-2 hyphens-auto text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">${feather('h-3.5 w-3.5')}${item.price}</span></span>
                     </button>`;
                 }).join('')}</div>
-                <p class="shrink-0 px-1 text-center text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Peříčka dostáváš za péči a od dospělých sov. Léky jsou v červeném rámečku.</p>`;
+                <p class="${HINT}">Peříčka dostáváš za péči a od dospělých sov. Léky jsou v červeném rámečku.</p>`;
             } else if (marketTab === 'vejce') {
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${Nest.marketEggs(state, t).map(offer => `
-                    <div data-egg-offer="${offer.id}" class="flex min-h-0 flex-1 items-center gap-3 rounded-2xl bg-white px-3 py-1.5 shadow-sm ring-1 ${offer.tier === 'vzacne' ? 'ring-gold-300 dark:ring-gold-700' : 'ring-slate-200/80 dark:ring-slate-700/70'} dark:bg-slate-800">
+                    <div data-egg-offer="${offer.id}" class="hn-panel${offer.tier === 'vzacne' ? ' hn-rare' : ''} flex min-h-0 flex-1 items-center gap-3 rounded-2xl px-3 py-1.5">
                         ${eggImg(offer.eg, 'hn-egg-pick h-14 w-14 shrink-0 short:h-11 short:w-11')}
-                        <span class="min-w-0 flex-1"><span class="block truncate text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(Nest.EGG_TIERS[offer.tier])}</span><span class="block text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${esc(Nest.EGG_COLORS[offer.eg.c])} · co se vylíhne, je překvapení</span></span>
-                        ${offer.sold ? '<span class="shrink-0 text-[12px] font-black text-emerald-700 dark:text-emerald-300">Koupeno</span>' : `<button type="button" data-action="nest-buy-egg" data-offer="${offer.id}" ${bal.feathers >= offer.price ? '' : 'aria-disabled="true"'} class="${bal.feathers >= offer.price ? BTN : BTN_SOFT} shrink-0 tabular-nums ${bal.feathers >= offer.price ? '' : 'opacity-60'}">${feather('h-4 w-4')}${offer.price}</button>`}
+                        <span class="min-w-0 flex-1"><span class="hn-ink block truncate text-[14px] font-black leading-tight">${esc(Nest.EGG_TIERS[offer.tier])}</span><span class="hn-ink-2 block text-[11.5px] font-semibold leading-snug">${esc(Nest.EGG_COLORS[offer.eg.c])} · co se vylíhne, je překvapení</span></span>
+                        ${offer.sold ? '<span class="hn-moss-text shrink-0 text-[12px] font-black">Koupeno</span>' : `<button type="button" data-action="nest-buy-egg" data-offer="${offer.id}" ${bal.feathers >= offer.price ? '' : 'aria-disabled="true"'} class="${bal.feathers >= offer.price ? BTN : BTN_SOFT} shrink-0 tabular-nums ${bal.feathers >= offer.price ? '' : 'opacity-60'}">${feather('h-4 w-4')}${offer.price}</button>`}
                     </div>`).join('')}</div>
-                <p class="shrink-0 px-1 text-center text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Nabídka se mění každý den. Barva vejce napoví barvu peří, druh sovy je překvapení.</p>`;
+                <p class="${HINT}">Nabídka se mění každý den. Barva vejce napoví barvu peří, druh sovy je překvapení.</p>`;
             } else {
                 const eggs = Nest.stored(state);
                 const waiting = Object.keys(state.c).filter(id => state.c[id].w === 'wait');
@@ -603,24 +612,24 @@
                     const c = state.c[id];
                     const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(t) - Nest.dayNum(c.st || t))) : null;
                     return `
-                    <div data-stored="${esc(id)}" class="flex shrink-0 items-center gap-2 rounded-2xl bg-white px-2.5 py-1 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
+                    <div data-stored="${esc(id)}" class="hn-panel flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1">
                         ${thumb(c, 'hn-egg-pick h-11 w-11 shrink-0 short:h-10 short:w-10')}
-                        <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(c.hatched ? c.name : Nest.EGG_TIERS[Nest.EGG_SHAPES[c.eg.s].tier])}</span><span class="block truncate text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${c.w === 'wait' ? 'Čeká u babičky sovy' : `Vychladne za ${daysText(left)}`}</span></span>
+                        <span class="min-w-0 flex-1"><span class="hn-ink block truncate text-[13px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.EGG_TIERS[Nest.EGG_SHAPES[c.eg.s].tier])}</span><span class="hn-ink-2 block truncate text-[11px] font-semibold leading-tight">${c.w === 'wait' ? 'Čeká u babičky sovy' : `Vychladne za ${daysText(left)}`}</span></span>
                         <button type="button" data-action="nest-sell" data-id="${esc(id)}" aria-label="Předat do dobrých rukou" class="${BTN_SOFT} !px-2 shrink-0">${feather('h-4 w-4')}${Nest.sellPrice(c)}</button>
                         <button type="button" data-action="nest-to-nest" data-id="${esc(id)}" class="${BTN} !px-2.5 shrink-0">Do hnízda</button>
                     </div>`;
                 }).join('');
-                body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${rows || '<p class="px-1 py-6 text-center text-[13px] font-semibold text-slate-500 dark:text-slate-400">Sklad je prázdný. Vejce koupíš na kartě Vejce.</p>'}</div>
-                <p class="shrink-0 px-1 text-center text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Ve skladu vydrží ${Nest.STORE_MAX} vajec ${Nest.STORE_DAYS} dní, pak vychladnou a promění se v peříčka.</p>`;
+                body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${rows || '<p class="hn-ink-2 px-1 py-6 text-center text-[13px] font-semibold">Sklad je prázdný. Vejce koupíš na kartě Vejce.</p>'}</div>
+                <p class="${HINT}">Ve skladu vydrží ${Nest.STORE_MAX} vajec ${Nest.STORE_DAYS} dní, pak vychladnou a promění se v peříčka.</p>`;
             }
             return `
                 <div id="nest-market" data-nest-screen="market" data-market-tab="${marketTab}" class="fade-in ${ROOT}">
                     <div class="flex shrink-0 items-center gap-2">
-                        <div class="min-w-0 flex-1"><h1 class="truncate text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">Tržnice</h1><p class="line-clamp-2 text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">Za peříčka z péče a dárků</p></div>
+                        <div class="min-w-0 flex-1"><h1 class="${H1}">Tržnice</h1><p class="hn-ink-2 line-clamp-2 text-[12px] font-bold leading-tight">Za peříčka z péče a dárků</p></div>
                         ${homeChip()}
                         <span data-nest-feathers class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${bal.feathers}</span></span>
                     </div>
-                    <div role="tablist" class="grid shrink-0 grid-cols-3 gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">${tabs.map(([id, label]) => `<button type="button" role="tab" data-action="nest-market-tab" data-tab="${id}" aria-selected="${marketTab === id}" class="min-h-[2.5rem] rounded-xl text-[13px] font-black ${marketTab === id ? 'bg-white text-brand-800 shadow-sm dark:bg-slate-700 dark:text-cream' : 'text-slate-600 dark:text-slate-300'}">${esc(label)}</button>`).join('')}</div>
+                    <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-3 gap-1 rounded-2xl p-1">${tabs.map(([id, label]) => `<button type="button" role="tab" data-action="nest-market-tab" data-tab="${id}" aria-selected="${marketTab === id}" class="min-h-[2.5rem] rounded-xl text-[13px] font-black ${marketTab === id ? 'hn-tab-on' : 'hn-tab'}">${esc(label)}</button>`).join('')}</div>
                     ${body}
                 </div>`;
         };
@@ -689,18 +698,18 @@
             const owned = NEED_ITEMS(need).filter(id => items[id] > 0);
             const info = Nest.NEEDS[need];
             const rows = owned.map(id => `
-                <button type="button" data-use="${id}" class="flex min-h-[3.25rem] w-full items-center gap-3 rounded-2xl bg-white px-3 py-1.5 text-left shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
+                <button type="button" data-use="${id}" class="${ROW}">
                     ${img(Nest.itemArt(id), 'h-10 w-10 shrink-0 object-contain')}
-                    <span class="min-w-0 flex-1 text-[14px] font-black text-slate-800 dark:text-slate-100">${esc(Nest.ITEMS[id].name)}</span>
-                    <span class="shrink-0 text-[13px] font-black tabular-nums text-slate-500">${items[id]}×</span>
+                    <span class="hn-ink min-w-0 flex-1 text-[14px] font-black">${esc(Nest.ITEMS[id].name)}</span>
+                    <span class="hn-ink-2 shrink-0 text-[13px] font-black tabular-nums">${items[id]}×</span>
                 </button>`).join('');
             const free = Nest.FREE_NEEDS.includes(need) ? `
-                <button type="button" data-use="" class="flex min-h-[3.25rem] w-full items-center gap-3 rounded-2xl bg-white px-3 py-1.5 text-left shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-cream"><i data-lucide="${freeIcon(need, info)}" class="h-5 w-5"></i></span>
-                    <span class="min-w-0 flex-1"><span class="block text-[14px] font-black text-slate-800 dark:text-slate-100">${FREE_LABEL[need]}</span><span class="block text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">${FREE_TEXT[need]}</span></span>
+                <button type="button" data-use="" class="${ROW}">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center hn-disc rounded-full"><i data-lucide="${freeIcon(need, info)}" class="h-5 w-5"></i></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black">${FREE_LABEL[need]}</span><span class="hn-ink-2 block text-[11.5px] font-semibold">${FREE_TEXT[need]}</span></span>
                 </button>` : '';
             const warm = need === 'teplo' ? Nest.ITEMS[Nest.WARM_ITEM] : null;
-            const empty = !owned.length && !free ? `<p data-need-empty class="rounded-2xl bg-white px-3 py-3 text-[13px] font-semibold leading-snug text-slate-600 dark:bg-slate-800 dark:text-slate-300">${NEED_SOURCE[need] || NEED_SOURCE.hlad}</p>
+            const empty = !owned.length && !free ? `<p data-need-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">${NEED_SOURCE[need] || NEED_SOURCE.hlad}</p>
                 ${warm ? `<div class="grid grid-cols-2 gap-2"><button type="button" data-go-market class="${BTN_SOFT}">${img(`${ART}/ikona-trznice.webp`, 'h-6 w-6 object-contain')}Tržnice</button><button type="button" data-buy-warm class="${BTN} tabular-nums">${feather('h-5 w-5')}Koupit za ${warm.price}</button></div>`
                     : `<button type="button" data-go-market class="${BTN} w-full">${img(`${ART}/ikona-trznice.webp`, 'h-6 w-6 object-contain')}Do Tržnice</button>`}` : '';
             dialog(info.action, `<div class="flex flex-col gap-2">${free}${rows}${empty}${owned.length && Nest.FREE_NEEDS.includes(need) ? '<p class="px-1 text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">S předmětem dostaneš peříčko navíc.</p>' : ''}</div>`, (event) => {
@@ -897,22 +906,22 @@
             const bal = Nest.balance(state);
             const sit = Nest.sitInfo(state, t);
             const special = Object.keys(bal.items).filter(item => Nest.ITEMS[item].tier === 'better');
-            const row = (attrs, icon, title, text) => `<button type="button" ${attrs} class="flex min-h-[3.25rem] w-full items-center gap-3 rounded-2xl bg-white px-3 py-1.5 text-left shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">${icon}<span class="min-w-0 flex-1"><span class="block truncate text-[14px] font-black text-slate-800 dark:text-slate-100">${title}</span><span class="block truncate text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">${text}</span></span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i></button>`;
+            const row = (attrs, icon, title, text) => `<button type="button" ${attrs} class="${ROW}">${icon}<span class="min-w-0 flex-1"><span class="hn-ink block truncate text-[14px] font-black">${title}</span><span class="hn-ink-2 block truncate text-[11.5px] font-semibold">${text}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>`;
             const about = v && v.c.hatched ? `
-                <div data-nest-about class="rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
-                    <p class="text-[14px] font-black text-slate-800 dark:text-slate-100">${esc(v.name)} · ${esc(v.species.name)}</p>
-                    <p class="text-[12px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(v.species.fact)}</p>
-                    <p class="mt-1 text-[12px] font-bold text-slate-600 dark:text-slate-300">Povaha: ${v.personality ? `${esc(v.personality.name)} – ${esc(v.personality.text.toLowerCase())}` : '??? (ukáže se, až bude mladou sovou)'}</p>
+                <div data-nest-about class="hn-panel rounded-2xl px-3 py-2">
+                    <p class="hn-ink text-[14px] font-black">${esc(v.name)} · ${esc(v.species.name)}</p>
+                    <p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(v.species.fact)}</p>
+                    <p class="hn-ink-2 mt-1 text-[12px] font-bold">Povaha: ${v.personality ? `${esc(v.personality.name)} – ${esc(v.personality.text.toLowerCase())}` : '??? (ukáže se, až bude mladou sovou)'}</p>
                 </div>` : '';
             dialog('Hnízdo', `
                 <div class="flex flex-col gap-2">
                     ${about}
                     ${row('data-menu="items"', `<span class="flex h-10 w-10 items-center justify-center">${img(`${ART}/denni-balicek.webp`, 'h-10 w-10 object-contain')}</span>`, 'Zásoba', `${Object.values(bal.items).reduce((s, n) => s + n, 0)} předmětů${special.length ? ' · vzácné věci' : ''}`)}
-                    ${row('data-menu="sklad"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700"><i data-lucide="archive" class="h-5 w-5"></i></span>', 'Sklad vajec', `${Nest.stored(state).length}/${Nest.STORE_MAX} vajec`)}
+                    ${row('data-menu="sklad"', '<span class="flex h-10 w-10 items-center justify-center hn-disc rounded-full"><i data-lucide="archive" class="h-5 w-5"></i></span>', 'Sklad vajec', `${Nest.stored(state).length}/${Nest.STORE_MAX} vajec`)}
                     ${row('data-menu="sit"', img(`${ART}/pomocnik-babicka-sova.webp`, 'h-10 w-10 object-contain'), 'Hlídání babičkou sovou', sit.active ? `Hlídá do ${shortDate(sit.active.to)}` : `Na dovolenou · letos zdarma ještě ${sit.freeLeft}×${sit.items ? `, babičky ${sit.items}×` : ''}`)}
                     ${v && Nest.canSell(v.c) ? row('data-menu="sell"', `<span class="flex h-10 w-10 items-center justify-center">${feather('h-8 w-8')}</span>`, 'Předat do dobrých rukou', `Za ${Nest.sellPrice(v.c)} peříček, vzpomínka zůstane`) : ''}
                     ${deps.dev && deps.dev() ? `<div data-nest-dev-row class="rounded-2xl border-2 border-dashed border-amber-400/70 p-1">${row('data-menu="dev"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"><i data-lucide="settings-2" class="h-5 w-5"></i></span>', 'Vývojář', 'Vejce, fáze, nemoci, čas a předměty na zkoušku')}</div>` : ''}
-                    ${v && v.c.hatched ? row('data-menu="rename"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700"><i data-lucide="pencil" class="h-5 w-5"></i></span>', 'Přejmenovat', esc(v.name)) : ''}
+                    ${v && v.c.hatched ? row('data-menu="rename"', '<span class="flex h-10 w-10 items-center justify-center hn-disc rounded-full"><i data-lucide="pencil" class="h-5 w-5"></i></span>', 'Přejmenovat', esc(v.name)) : ''}
                 </div>`, (event) => {
                 const button = event.target.closest('[data-menu]');
                 if (!button) return;
@@ -932,10 +941,10 @@
             const tile = (id) => {
                 const item = Nest.ITEMS[id];
                 const usable = item.boost || item.cure === '*';
-                return `<div class="relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-white px-1 py-1.5 text-center shadow-sm ring-1 ${item.tier === 'better' ? 'ring-gold-300 dark:ring-gold-700' : 'ring-slate-200/80 dark:ring-slate-700/70'} dark:bg-slate-800">
+                return `<div class="hn-panel${item.tier === 'better' ? ' hn-rare' : ''} relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center">
                     ${img(Nest.itemArt(id), 'h-9 w-9 object-contain')}
-                    <span class="block w-full truncate text-[10.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(item.name)}</span>
-                    <span class="text-[10.5px] font-bold tabular-nums text-slate-500">${bal.items[id]}×</span>
+                    <span class="hn-ink block w-full truncate text-[10.5px] font-black leading-tight">${esc(item.name)}</span>
+                    <span class="hn-ink-2 text-[10.5px] font-bold tabular-nums">${bal.items[id]}×</span>
                     ${usable && item.boost ? `<button type="button" data-boost="${id}" class="mt-0.5 min-h-[2rem] w-full rounded-lg bg-brand-700 text-[11px] font-black text-white">Použít</button>` : ''}
                 </div>`;
             };
@@ -1087,15 +1096,15 @@
             const rows = ids.map(id => {
                 const c = state.c[id];
                 const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(t) - Nest.dayNum(c.st || t))) : null;
-                return `<button type="button" data-pick="${esc(id)}" class="flex min-h-[3.25rem] w-full items-center gap-3 rounded-2xl bg-white px-3 py-1.5 text-left shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">
+                return `<button type="button" data-pick="${esc(id)}" class="${ROW}">
                     ${thumb(c, 'hn-egg-pick h-11 w-11 shrink-0')}
-                    <span class="min-w-0 flex-1"><span class="block truncate text-[14px] font-black text-slate-800 dark:text-slate-100">${esc(c.hatched ? c.name : Nest.EGG_TIERS[Nest.EGG_SHAPES[c.eg.s].tier])}</span><span class="block truncate text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">${c.w === 'wait' ? 'Čeká u babičky sovy' : `${esc(Nest.EGG_COLORS[c.eg.c])} · ve skladu ještě ${daysText(left)}`}</span></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ink block truncate text-[14px] font-black">${esc(c.hatched ? c.name : Nest.EGG_TIERS[Nest.EGG_SHAPES[c.eg.s].tier])}</span><span class="hn-ink-2 block truncate text-[11.5px] font-semibold">${c.w === 'wait' ? 'Čeká u babičky sovy' : `${esc(Nest.EGG_COLORS[c.eg.c])} · ve skladu ještě ${daysText(left)}`}</span></span>
                     <span class="shrink-0 rounded-xl bg-brand-700 px-2.5 py-1.5 text-[12.5px] font-black text-white">Vložit</span>
                 </button>`;
             }).join('');
             dialog('Vložit vejce do hnízda', `
                 <div class="flex flex-col gap-2">
-                    ${rows || '<p data-pick-empty class="rounded-2xl bg-white px-3 py-3 text-[13px] font-semibold leading-snug text-slate-600 dark:bg-slate-800 dark:text-slate-300">Sklad je prázdný. Vejce koupíš v Tržnici za peříčka.</p>'}
+                    ${rows || '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Sklad je prázdný. Vejce koupíš v Tržnici za peříčka.</p>'}
                     <button type="button" data-pick-market class="${rows ? BTN_SOFT : BTN} w-full">${img(`${ART}/ikona-trznice.webp`, 'h-6 w-6 object-contain')}Koupit vejce v Tržnici</button>
                 </div>`, (event) => {
                 if (event.target.closest('[data-pick-market]')) { deps.closeDialog(); marketTab = 'vejce'; open('market'); return; }
@@ -1135,7 +1144,7 @@
             const END = { flown: 'Odletěla do lesa', cooled: 'Vejce zchladlo', given: 'V dobrých rukou', wild: 'V divočině' };
             dialog('Vzpomínky', ids.length ? `<div class="grid grid-cols-3 gap-2">${ids.slice(0, 60).map(id => {
                 const c = state.c[id];
-                return `<div class="flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-white px-1 py-1.5 text-center shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70">${thumb(c, 'h-12 w-12 grayscale opacity-80')}<span class="block w-full truncate text-[11px] font-black text-slate-700 dark:text-slate-200">${esc(c.hatched ? c.name : 'Vejce')}</span><span class="block w-full truncate text-[10px] font-semibold text-slate-500 dark:text-slate-400">${END[c.end] || ''}${c.endDay ? ` · ${shortDate(c.endDay)}` : ''}</span></div>`;
+                return `<div class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center">${thumb(c, 'h-12 w-12 grayscale opacity-80')}<span class="hn-ink block w-full truncate text-[11px] font-black">${esc(c.hatched ? c.name : 'Vejce')}</span><span class="hn-ink-2 block w-full truncate text-[10px] font-semibold">${END[c.end] || ''}${c.endDay ? ` · ${shortDate(c.endDay)}` : ''}</span></div>`;
             }).join('')}</div>` : '<p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zatím tu nic není.</p>', null);
         };
 

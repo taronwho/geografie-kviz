@@ -263,3 +263,13 @@ převod atomicky na serveru (sova a peříčka najednou), žádné zprávy/chat 
 - Technika **jako u výrazů Mudrlanta**: základní kresba těla vždy ve stejné pozici a velikosti, výrazy jako stejný obrázek s jinýma očima (skript vyřízne vrstvu), barvy peří přebarví skript.
 - Animace: **líhnutí**, **péče** (jí, koupe se, hraje si, usíná), **dech, mrkání, otočení hlavy**.
 - **Létání** se líbí, ale je otázka, zda bude vypadat opravdu dobře: návrh – nejdřív jen krátký „poskok s mávnutím“ (2 vrstvy křídel) a přelet ve voliéře jako plynulý oblouk; skutečné létání až po ukázce (GIF) a schválení.
+
+## 14. Vzhled obrazovek: les kolem scény (29. 11. 2026)
+
+Hráč chtěl, aby lišta potřeb, texty a panely ladily s malovanou scénou. Rozhodnutí (`src/input.css`, třídy `.hn-*`; obrázky `docs/OBRAZKY.md` č. 930–934):
+- **Dva materiály:** ve světlém režimu **pergamen** s písmem barvy kůry (#3a2716, vedlejší #6b4f35), v tmavém **tmavé dřevo** s krémovým písmem (#f6e9d0, vedlejší #cdb593). Podklad obrazovky je o stupeň tmavší než panely. Textury jsou malé bezešvé dlaždice vždy pod průsvitným přechodem, takže písmo má stálý kontrast (všude WCAG AA, hlavní písmo nad 10 : 1).
+- **Potřeby:** ukazatel je drážka s výplní podle stavu – mech (dost, s texturou mechu), med, jantar, šípek (málo). Hotová potřeba je mechová dlaždice s pečetí (zelené kolečko s fajfkou) a „hotovo“; široká dlaždice vejce má navíc dubový lístek v rohu. Nadpis „Co dnes potřebuje“ v barvě kůry s dubovou větvičkou, počet v medovém štítku (hotovo: mechovém).
+- **Scéna jako obraz v rámu:** tenká tmavá linka a světlá paspartu (v tmavém režimu dřevěný rám), vše stínem, ne okrajem, aby vrstvy scény seděly na pixel. Tlačítka na scéně (Soví les, Víc, Hnízdo, stránky voliéry) jsou **dřevěné cedulky** s jantarovými ikonami. Voliéra užší než místo pro ni má po stranách rozmazaný týž les.
+- **Hlavní tlačítko zůstává v barvě tématu** (vínová, lesní zelená…), ať Hnízdo patří do aplikace; měkká tlačítka, čipy a záložky Tržnice jsou papírové (dřevěné). Varování mají vlastní tón: chybí dečka = med, nemoc = šípek, lék v Tržnici = šípkový rámeček, vzácné vejce a věc = zlatý.
+- **Rozměry se nemění** (stejné výšky, rámečky jsou stíny), obrazovky se dál vejdou bez posouvání na 360×640 i 390×780. Nic se nehýbe navíc; jen stisk cedulky má krátký přechod, při „omezit pohyb“ bez něj.
+- **Obrys vajec ve scéně:** kreslený obrys vajec a skořápek je asi dvakrát silnější než u sov a na světlé skořápce působil jako tmavě vínový lem; maska scény ho ztenčí na tloušťku jako u sov (`scripts/hnizdo-art.py`, `EGG_RIM`). Samolepky mimo scénu (Tržnice, sklad) zůstávají beze změny.
