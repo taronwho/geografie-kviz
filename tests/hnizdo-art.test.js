@@ -1,4 +1,4 @@
-// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–679): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
+// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–929): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
 // sovy, vejce, praskliny i skořápky mají stejný rám (prolínání a přebarvení maskami), samolepky a masky jsou průhledné, pozadí ne.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'icons', 'hnizdo');
-const SPECIES = ['sycek', 'pustik', 'palena'];
+const SPECIES = ['sycek', 'pustik', 'palena', 'kalous', 'vyr', 'snezna', 'kulisek', 'vyrecek', 'krahujova', 'belavy', 'rousny', 'bradaty', 'pustovka'];
 const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
 const OWLS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}`, ...EXPRESSIONS.map(e => `hnizdo-${s}-${n}-${e}`)]));
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
@@ -73,9 +73,9 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
     }
 });
 
-test('icons/hnizdo je celkem menší než 6 MB a nasadí se na GitHub Pages', () => {
+test('icons/hnizdo je celkem menší než 16 MB a nasadí se na GitHub Pages', () => {
     const total = fs.readdirSync(OUT).reduce((sum, file) => sum + fs.statSync(path.join(OUT, file)).size, 0);
-    assert.ok(total < 6 * 1024 * 1024, `celkem ${total} B`);
+    assert.ok(total < 16 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
