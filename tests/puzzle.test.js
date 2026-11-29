@@ -134,7 +134,12 @@ test('zaměnitelné dílky z pixelů: stejné pruhy ano, i drobný rozdíl ne', 
     // Horní řada bílá (průhledná = bílá), dolní červená; v dílku 3 jedna modrá tečka
     for (let y = 0; y < width; y++) for (let x = 0; x < width; x++) paint(x, y, y < S ? (x < S ? [255, 255, 255] : [0, 0, 0, 0]) : [215, 20, 26]);
     assert.deepEqual(Puzzle.pieceGroups(pixels, side, S), [0, 0, 2, 2]);
-    paint(width - 1, width - 1, [17, 69, 126]);
+    // Propsaná barva souseda v krajním pixelu dílku (vzniká při zmenšení obrázku) dílky nerozliší: na pohled jsou stejné
+    paint(S - 1, 1, [215, 20, 26]);
+    paint(width - 1, S + 2, [17, 69, 126]);
+    assert.deepEqual(Puzzle.pieceGroups(pixels, side, S), [0, 0, 2, 2]);
+    // Skutečný rozdíl uvnitř dílku (modrá tečka) ano
+    paint(width - 2, width - 2, [17, 69, 126]);
     assert.deepEqual(Puzzle.pieceGroups(pixels, side, S), [0, 0, 2, 3]);
 });
 
