@@ -22,8 +22,8 @@ const LAYERS = CRACKS.map(name => `${name}-vrstva`);
 const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS].map(name => `${name}-scena`);
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce'];
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Sovi les) a panorama lesní cesty na šířku
-const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc'];
-const PANORAMAS = ['cesta-do-lesa'];
+const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc'];
+const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
 
 // Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
 const webp = (name) => {
@@ -97,7 +97,9 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
     }
     const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
     assert.match(ui, /hnizdo-strom-\$\{tod\}\.webp/);
-    assert.match(ui, /cesta-do-lesa\.webp/);
+    // Lesní cesta a Sovi les podle denní doby (soumrak = původní název, den a noc s příponou)
+    assert.match(ui, /'cesta-do-lesa' : `cesta-do-lesa-\$\{tod\}`/);
+    assert.match(ui, /'sovi-les' : `sovi-les-\$\{tod\}`/);
 });
 
 test('icons/hnizdo je celkem menší než 16 MB a nasadí se na GitHub Pages', () => {

@@ -82,9 +82,15 @@
     const frontHtml = (tod) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><span class="hn-front absolute" ${at(0.3, 0.585, 0.4, 0.06)} data-bg="${ART}/hnizdo-${tod}.webp"></span></div>`;
     // Sovi les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
     const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];
-    const forestSceneHtml = () => `<div data-nest-scene="les" aria-hidden="true" class="hn-amb pointer-events-none absolute inset-x-0 top-[-7.143%] h-[114.286%]">
-            ${LANTERNS.map(([x, y], i) => `<span class="hn-glow hn-flicker hn-a${i} absolute" ${at(x - 0.08, y - 0.045, 0.16, 0.09)}></span><span class="hn-lantern hn-a${i} absolute" ${at(x - 0.035, y - 0.04, 0.07, 0.07)} data-bg="${ART}/sovi-les.webp"></span>`).join('')}
-            ${dots('hn-firefly', [[0.2, 0.3], [0.8, 0.4], [0.45, 0.55], [0.15, 0.78], [0.75, 0.8], [0.55, 0.22]])}
+    // Sovi les a lesní cesta podle denní doby (soumrak = původní obrázky; den a noc jsou jejich úpravy se stejnou kompozicí),
+    // aby přechod z hnízda ani obrazovka lesa nepřeskočily ze dne do tmy
+    const lesBg = (tod) => `${ART}/${tod === 'soumrak' ? 'sovi-les' : `sovi-les-${tod}`}.webp`;
+    const panoBg = (tod) => `${ART}/${tod === 'soumrak' ? 'cesta-do-lesa' : `cesta-do-lesa-${tod}`}.webp`;
+    const lesLight = (tod) => (tod === 'soumrak' ? 'les' : tod);
+    // Ve dne lucerny nesvítí a místo světlušek plují zrnka prachu ve slunci; večer a v noci lucerny září a světlušky bloudí
+    const forestSceneHtml = (tod) => `<div data-nest-scene="les" aria-hidden="true" class="hn-amb pointer-events-none absolute inset-x-0 top-[-7.143%] h-[114.286%]">
+            ${LANTERNS.map(([x, y], i) => `${tod === 'den' ? '' : `<span class="hn-glow hn-flicker hn-a${i} absolute" ${at(x - 0.08, y - 0.045, 0.16, 0.09)}></span>`}<span class="hn-lantern hn-a${i} absolute" ${at(x - 0.035, y - 0.04, 0.07, 0.07)} data-bg="${lesBg(tod)}"></span>`).join('')}
+            ${tod === 'den' ? dots('hn-mote', [[0.3, 0.3], [0.62, 0.36], [0.45, 0.5], [0.7, 0.62], [0.36, 0.7], [0.55, 0.24]]) : dots('hn-firefly', [[0.2, 0.3], [0.8, 0.4], [0.45, 0.55], [0.15, 0.78], [0.75, 0.8], [0.55, 0.22]])}
         </div>`;
     // Rozmístění: procenta z data-at, výřez z pozadí přes velikost a polohu obrázku pozadí (CSSOM, ne inline styl v HTML)
     const placeScene = (scope) => {
@@ -414,6 +420,7 @@
         const forestHtml = () => {
             const state = current();
             const t = today();
+            const forestTod = timeOfDay(pragueHour());
             const adults = Nest.forest(state);
             const pages = Math.max(1, Math.ceil(adults.length / Nest.PERCHES));
             forestPage = Math.min(forestPage, pages - 1);
@@ -463,9 +470,9 @@
                         <button type="button" data-action="nest-memories" class="${CHIP}" aria-label="Vzpomínky: ${memories}"><i data-lucide="feather" class="h-4 w-4"></i><span class="tabular-nums">${memories}</span></button>
                     </div>
                     <div data-forest-wrap class="relative flex min-h-[10rem] flex-1 items-center justify-center overflow-hidden rounded-[1.4rem] bg-slate-900">
-                        <div data-forest-box data-light="les" class="relative h-full overflow-hidden">
-                            ${img(`${ART}/sovi-les.webp`, 'absolute inset-0 h-full w-full object-cover')}
-                            ${forestSceneHtml()}
+                        <div data-forest-box data-light="${lesLight(forestTod)}" class="relative h-full overflow-hidden">
+                            ${img(lesBg(forestTod), 'absolute inset-0 h-full w-full object-cover')}
+                            ${forestSceneHtml(forestTod)}
                             ${owls}
                             <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                         </div>
@@ -1294,7 +1301,7 @@
         const ramp = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
         // Měkké prolnutí (bez ostrého začátku a konce)
         const smooth = (v) => v * v * (3 - 2 * v);
-        const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, `${ART}/cesta-do-lesa.webp`, `${ART}/sovi-les.webp`, `${ART}/hnizdo-${tod}.webp`];
+        const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), lesBg(tod), `${ART}/hnizdo-${tod}.webp`];
         const preloaded = new Map();
         const preloadTrip = () => {
             if (typeof Image === 'undefined') return Promise.resolve(false);
@@ -1471,8 +1478,8 @@
                 box.appendChild(image);
                 return worldLayer(box, w, h, p);
             };
-            const panoB = imgLayer(`${ART}/cesta-do-lesa.webp`, WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 }, true);
-            const pano = imgLayer(`${ART}/cesta-do-lesa.webp`, WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 });
+            const panoB = imgLayer(panoBg(tod), WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 }, true);
+            const pano = imgLayer(panoBg(tod), WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 });
             const tree = imgLayer(`${ART}/hnizdo-strom-${tod}.webp`, oak.w, oak.h, { x: oak.x, y: oak.y, k: oak.k });
             const layers = [panoB, pano, tree];
             let stage = null;
@@ -1510,7 +1517,7 @@
                 const size = Math.max(nestOwl.w, perchOwl.w);
                 sprite = document.createElement('div');
                 sprite.className = 'hn-trip-owl absolute left-0 top-0';
-                sprite.dataset.light = forward ? tod : 'les';
+                sprite.dataset.light = forward ? tod : lesLight(tod);
                 sprite.style.width = `${size}px`;
                 sprite.style.height = `${size}px`;
                 sprite.innerHTML = owlCut(owl.sp, 5, img(Nest.owlArt(owl.sp, 5), 'absolute inset-0 h-full w-full object-contain'));
