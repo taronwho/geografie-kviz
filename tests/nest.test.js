@@ -1,5 +1,5 @@
 // Hnízdo (nest.js): dny a růst, potřeby a tolerance (odlet, zchladlé vejce), nemoci a léky, odměny ze semínka a pojistka,
-// strop běžných věcí, sklad vajec a jeho vychladnutí, hlídání babičkou sovou, Tržnice, předání do dobrých rukou, Sovi les
+// strop běžných věcí, sklad vajec a jeho vychladnutí, hlídání babičkou sovou, Tržnice, předání do dobrých rukou, Soví les
 // a sloučení dvou zařízení (sovička se nikdy neztratí, nic se nezapočítá dvakrát), i přes bonus-sync.js.
 // Od 29. 11.: dospělá zůstává v hnízdě (do lesa ji pošle hráč, z lesa jde vzít zpátky), hnízdo samo vejce nedostane (náhradní vejce
 // do skladu), teplo vejce jen s dečkou (start 2, Kvíz dne vždy), migrace starých uložení a sloučení hnízdo/les.
@@ -387,7 +387,7 @@ test('urychlovače: teplý kámen jen vejci, zlatý pamlsek sovičce, jeden denn
     assert.equal(Nest.growth(owl(s.state)), 8);
 });
 
-test('Sovi les: dárek od dospělé sovy jen jednou za den, šance asi čtvrtina dní', () => {
+test('Soví les: dárek od dospělé sovy jen jednou za den, šance asi čtvrtina dní', () => {
     const s = hatched();
     s.c['e-prvni'] = { ...s.c['e-prvni'], w: 'forest', gn: 70 };
     let days = 0;
