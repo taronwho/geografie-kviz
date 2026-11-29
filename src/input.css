@@ -1825,11 +1825,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    (Web Animations, will-change jen po dobu přechodu, protože vrstva pak zmizí). Scéna hnízda a voliéra mají měkký okraj (maska),
    ať se v dutině a v panoramatu prolnou bez hrany; animace v kopiích stojí. Klepnutí přechod přeskočí. */
 .hn-trip { position: fixed; z-index: 45; overflow: hidden; background: #0f172a; contain: strict; touch-action: manipulation; }
-/* Bez will-change: to by zamklo rozlišení vrstvy na začátku pohybu (scéna malá v dutině → na konci rozmazaná); animace Web Animations
-   běží v kompozitoru i tak a prohlížeč vrstvu vykreslí v největší velikosti, jakou během přechodu má */
-.hn-trip-layer, .hn-trip-owl { transform-origin: 0 0; pointer-events: none; backface-visibility: hidden; }
-/* will-change jen u vrstev, které začínají ve své největší velikosti (rozlišení zamčené na začátku je pro ně ostré a šetří práci) */
-.hn-trip-layer.hn-wc { will-change: transform, opacity; }
+.hn-trip-layer, .hn-trip-owl { transform-origin: 0 0; will-change: transform, opacity; pointer-events: none; backface-visibility: hidden; }
 .hn-trip-layer img { max-width: none; }
 /* Kmen v popředí přechodu: večer a v noci tmavší (filtr je na obrázku uvnitř vrstvy, vykreslí se jednou, pohybuje se jen vrstva) */
 .hn-trunk-soumrak { filter: brightness(0.62) saturate(0.9); }
@@ -2109,6 +2105,18 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnShadowHop { 0%, 100% { transform: scale(1); opacity: 1; } 15% { transform: scale(1.08); } 42% { transform: scale(0.72); opacity: 0.55; } 70% { transform: scale(1.05); opacity: 1; } }
 @keyframes hnShadowPlay { 0%, 58%, 88%, 100% { transform: scale(1); opacity: 1; } 68% { transform: scale(0.74); opacity: 0.55; } 78% { transform: scale(1.05); } }
 @keyframes hnShadowDrop { 0% { transform: scale(0.3); opacity: 0; } 55% { transform: scale(1); opacity: 1; } 65% { transform: scale(1.1); } 78% { transform: scale(0.9); } 100% { transform: scale(1); opacity: 1; } }
+/* Pohlazení vejce: poskok s polovičním zvětšením a vůči jeho velikosti v hnízdě (--hn-scale 0.6); obecný hnHop by vlastností scale
+   přepsal i zmenšení, takže vejce vyskočilo skoro na dvojnásobek */
+@media (prefers-reduced-motion: no-preference) {
+    .hn-do-pet[data-nest-creature="egg"] .hn-scale, .hn-do-warm[data-nest-creature="egg"] .hn-scale { animation: hnEggPet 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
+}
+@keyframes hnEggPet {
+    0%, 100% { translate: 0 0; scale: var(--hn-scale, 1) var(--hn-scale, 1); }
+    15% { scale: calc(var(--hn-scale, 1) * 1.4) calc(var(--hn-scale, 1) * 1.22); }
+    42% { translate: 0 -9%; scale: calc(var(--hn-scale, 1) * 1.26) calc(var(--hn-scale, 1) * 1.4); }
+    70% { translate: 0 0; scale: calc(var(--hn-scale, 1) * 1.36) calc(var(--hn-scale, 1) * 1.26); }
+    85% { scale: calc(var(--hn-scale, 1) * 1.15) calc(var(--hn-scale, 1) * 1.17); }
+}
 
 /* Hnízdo – živé prostředí (nest-ui.js sceneHtml, forestSceneHtml): vrstvy přes pozadí, animuje se jen transform (translate, rotate, scale)
    a opacity, ať je to levné na výkon. Den: pulzující paprsky, plující prach, pohupující se listy (výřezy z pozadí s měkkým okrajem);
