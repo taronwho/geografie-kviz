@@ -1358,6 +1358,10 @@
             const fromRoot = root();
             const go = () => { view = to; render(); };
             if (typeof document === 'undefined' || !fromRoot || !content.getBoundingClientRect || !document.body.animate) { go(); return; }
+            // Vjížděcí animace obrazovky (.fade-in: posun o 10 px zespodu) by posunula měření poloh scény a voliéry, takže by kamera
+            // dojela o kus vedle a na konci by se obraz při prolnutí posunul; pod vrstvou přechodu není vidět, proto ji vypneme
+            const settleRoot = (scope) => { if (scope) [scope, ...scope.querySelectorAll('.fade-in')].forEach(el => el.classList.remove('fade-in')); };
+            settleRoot(fromRoot);
             const base = content.getBoundingClientRect();
             const W = base.width;
             const H = base.height;
@@ -1406,6 +1410,7 @@
                 return;
             }
             const newRoot = root();
+            settleRoot(newRoot);
             const toStage = newRoot && newRoot.querySelector('[data-nest-stage]');
             const toBox = newRoot && newRoot.querySelector('[data-forest-box]');
             const toOwl = owlIn(newRoot);
