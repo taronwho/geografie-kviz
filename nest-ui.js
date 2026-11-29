@@ -1173,9 +1173,11 @@
         // (poskoky, nelétá) až na svou polici. Cílová obrazovka se vykreslí hned pod vrstvu přechodu, vrstva jen zakryje cestu; klepnutí
         // přechod přeskočí. Animuje se jen transform a opacity (Web Animations), obrázky se přednačtou. Při „omezit pohyb“ jen prolnutí. -----
         // Dutina v obrázku dubu (hnizdo-strom-*, 1536 × 2720): střed x, y a šířka, výška otvoru v podílech obrázku
-        const HOLLOW = { den: [0.5, 0.347, 0.221, 0.143], soumrak: [0.497, 0.419, 0.26, 0.19], noc: [0.503, 0.353, 0.28, 0.176] };
+        // Soumrak a noc jsou úpravy denního dubu (stejné větve i dutina), proto stejná poloha
+        const HOLLOW_DEN = [0.5, 0.347, 0.221, 0.143];
+        const HOLLOW = { den: HOLLOW_DEN, soumrak: HOLLOW_DEN, noc: HOLLOW_DEN };
         // Panorama cesta-do-lesa (2720 × 1536): dutina dubu vlevo, police Sovího lesa vpravo; cesta (zem) ve výšce PATH_Y
-        const PANO = { ratio: 2720 / 1536, dub: [0.125, 0.43], les: [0.87, 0.45] };
+        const PANO = { ratio: 2720 / 1536, dub: [0.11, 0.41], les: [0.84, 0.42] };
         const TRIP_MS = 1700;
         const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, `${ART}/cesta-do-lesa.webp`, `${ART}/sovi-les.webp`, `${ART}/hnizdo-${tod}.webp`];
         const preloaded = new Map();
