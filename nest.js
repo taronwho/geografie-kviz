@@ -25,10 +25,21 @@
     const DEV = /^[a-z0-9]{4,24}$/;
 
     // --- Druhy, fáze, potřeby, nemoci, předměty, povahy, vejce ---
+    // tier: z běžného vejce se líhnou běžnější druhy, ze vzácného vzácnější (druh je překvapení, vejce napoví jen vzácnost)
     const SPECIES = {
-        sycek: { name: 'Sýček obecný', short: 'Sýček', fact: 'Malá sova s velkýma žlutýma očima. Žije v sadech a u vesnic, loví i za soumraku.' },
-        pustik: { name: 'Puštík obecný', short: 'Puštík', fact: 'Nejčastější sova českých lesů a parků. V noci se ozývá známým „hú-hú“.' },
-        palena: { name: 'Sova pálená', short: 'Sova pálená', fact: 'Má srdčitý bílý obličej a loví hlavně myši. Hnízdí ve stodolách a věžích kostelů.' }
+        sycek: { name: 'Sýček obecný', short: 'Sýček', tier: 'bezne', fact: 'Malá sova s velkýma žlutýma očima. Žije v sadech a u vesnic, loví i za soumraku.' },
+        pustik: { name: 'Puštík obecný', short: 'Puštík', tier: 'bezne', fact: 'Nejčastější sova českých lesů a parků. V noci se ozývá známým „hú-hú“.' },
+        palena: { name: 'Sova pálená', short: 'Sova pálená', tier: 'bezne', fact: 'Má srdčitý bílý obličej a loví hlavně myši. Hnízdí ve stodolách a věžích kostelů.' },
+        kalous: { name: 'Kalous ušatý', short: 'Kalous', tier: 'bezne', fact: 'Dlouhá pérová ouška a oranžové oči. V zimě nocují kalousi ve skupinách i v městských parcích.' },
+        pustovka: { name: 'Kalous pustovka', short: 'Pustovka', tier: 'bezne', fact: 'Sova otevřené krajiny s černě „nalíčenýma“ očima. Loví i ve dne nízkým letem nad loukami.' },
+        vyrecek: { name: 'Výreček malý', short: 'Výreček', tier: 'bezne', fact: 'Drobná sova zbarvená jako kůra stromu. Ozývá se tichým pískavým „tjú“ a na zimu odlétá do Afriky.' },
+        kulisek: { name: 'Kulíšek nejmenší', short: 'Kulíšek', tier: 'bezne', fact: 'Nejmenší evropská sova, velká asi jako vrabec. Žije v horských jehličnatých lesích.' },
+        rousny: { name: 'Sýc rousný', short: 'Sýc rousný', tier: 'vzacne', fact: 'Má překvapený výraz a nohy porostlé peřím až po drápky. Hnízdí v dutinách po datlech.' },
+        belavy: { name: 'Puštík bělavý', short: 'Puštík bělavý', tier: 'vzacne', fact: 'Velký světlý puštík severských lesů. U hnízda dokáže být velmi odvážný.' },
+        krahujova: { name: 'Sovice krahujová', short: 'Sovice krahujová', tier: 'vzacne', fact: 'Dlouhým ocasem a pruhovanou hrudí připomíná jestřába. Loví i za bílého dne.' },
+        snezna: { name: 'Sovice sněžná', short: 'Sovice sněžná', tier: 'vzacne', fact: 'Sněhově bílá sova arktické tundry. Za polárního dne loví i ve světle.' },
+        bradaty: { name: 'Puštík bradatý', short: 'Puštík bradatý', tier: 'vzacne', fact: 'Obrovský obličej s kruhy a černá „bradka“. Myši slyší i pod vrstvou sněhu.' },
+        vyr: { name: 'Výr velký', short: 'Výr', tier: 'vzacne', fact: 'Největší sova Evropy s oranžovýma očima a velkými oušky. Jeho hluboké „hú-ó“ je slyšet daleko.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Fáze 0 = vejce; GROW[i] = celkový počet dnů růstu, kdy fáze i začíná (dospělá = 70)
@@ -404,7 +415,11 @@
     const addCreature = (state, id, creature) => { if (has(state.c, id) || has(state.x, id)) return false; state.c[id] = creature; return true; };
     const stored = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'sklad').sort((a, b) => (state.c[a].st < state.c[b].st ? -1 : 1));
     const eggTier = (c) => EGG_SHAPES[c.eg.s].tier;
-    const speciesFor = (seed, id) => SPECIES_IDS[hash(`${seed}|${id}|druh`) % SPECIES_IDS.length];
+    const speciesFor = (seed, id, tier = 'bezne') => {
+        const pool = SPECIES_IDS.filter(sp => SPECIES[sp].tier === tier);
+        const list = pool.length ? pool : SPECIES_IDS;
+        return list[hash(`${seed}|${id}|druh`) % list.length];
+    };
 
     // --- Usazení stavu k dnešku: nemoci, dospělost, odlet, vychladlé vejce ve skladu, nové vejce do prázdného hnízda ---
     // Vrací { state, events } (události ukáže nest-ui.js jako laskavé okno)
@@ -530,7 +545,7 @@
         const c = id ? state.c[id] : null;
         if (!c || !hatchReady(c)) return fail(input, 'Vejce se ještě nelíhne.');
         c.hatched = today;
-        c.sp = c.sp || speciesFor(ensureSeed(state), id);
+        c.sp = c.sp || speciesFor(ensureSeed(state), id, eggTier(c));
         c.name = cleanName(name) || NAMES[hash(id) % NAMES.length];
         c.nameAt = now;
         // Holátko začíná s potřebami ze včerejška (dnes čeká celý seznam, nic není nízko)
@@ -846,7 +861,7 @@
             c.done = { teplo: today };
         } else {
             const p = Math.max(1, Math.min(5, Number(phase) || 1));
-            if (!c.hatched) { c.hatched = today; c.sp = c.sp || speciesFor(ensureSeed(state), id); }
+            if (!c.hatched) { c.hatched = today; c.sp = c.sp || speciesFor(ensureSeed(state), id, eggTier(c)); }
             if (!c.name) { c.name = NAMES[hash(id) % NAMES.length]; c.nameAt = now; }
             c.gn = GROW[p];
             c.done = Object.fromEntries(OWL_NEEDS.map(need => [need, today]));
@@ -994,6 +1009,6 @@
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, cleanName, started,
-        DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive
+        DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive
     };
 });

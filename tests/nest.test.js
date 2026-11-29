@@ -464,3 +464,16 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /if \(!BonusSync \|\| !Social \|\| !Social\.getBonusProgress \|\| !user \|\| devActive\(\)\) return;/);
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
+
+test('druhy: 13 druhů, z běžného vejce běžný druh, ze vzácného vzácný', () => {
+    assert.equal(Nest.SPECIES_IDS.length, 13);
+    for (const tier of ['bezne', 'vzacne']) {
+        const seen = new Set();
+        for (let i = 0; i < 200; i++) {
+            const sp = Nest.speciesFor('semeno', `vejce-${i}`, tier);
+            assert.equal(Nest.SPECIES[sp].tier, tier, sp);
+            seen.add(sp);
+        }
+        assert.equal(seen.size, Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === tier).length, `${tier}: padnou všechny druhy`);
+    }
+});
