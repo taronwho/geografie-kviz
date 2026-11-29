@@ -200,6 +200,7 @@
         const featherChip = (state, action = 'nest-market') => `<button type="button" data-action="${action}" data-nest-feathers aria-label="Peříčka: ${Nest.balance(state).feathers}. Otevřít Tržnici" class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${Nest.balance(state).feathers}</span></button>`;
         const progressBar = (pct, cls = 'bg-gold-500') => `<span class="block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full ${cls}" data-progress="${Math.max(0, Math.min(100, pct))}"></span></span>`;
         const paint = (html, name) => {
+            stopLife();
             deps.setScreen('nest');
             if (deps.closePlaceInfo) deps.closePlaceInfo();
             const before = root();
@@ -217,7 +218,7 @@
             placeScene(deps.appContent);
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
-            if (name === 'forest') fitForest();
+            if (name === 'forest') { fitForest(); forestLife(); }
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
             showEvents();
@@ -422,16 +423,16 @@
                 const c = state.c[id];
                 const gift = Nest.giftReady(state, id, t);
                 const [x, y] = PERCHES[index];
-                // Sovy jen dýchají, mrkají, natáčejí hlavu a občas poskočí na místě (létání zatím ne)
+                // Sovy dýchají, mrkají, rozhlížejí se, protřepávají a občas poskočí na místě, každá po svém (forestLife; létání ne)
                 return `
                     <button type="button" data-action="nest-owl" data-id="${esc(id)}" data-perch="${index}" aria-label="${esc(`${c.name || 'Sova'}${gift ? ', má pro tebe dárek' : ''}. Klepni a pohlaď ji`)}" class="hn-perch hn-at${index} absolute" data-x="${x}" data-y="${y}">
                         ${shadow()}
-                        <span class="hn-breathe hn-d${index % 3} relative block h-full w-full">
-                            <span class="hn-look hn-hopper hn-p${index} relative block h-full w-full">
-                                <span class="hn-ruffle hn-r${index} relative block h-full w-full">
+                        <span class="hn-breathe relative block h-full w-full">
+                            <span class="hn-fo-look relative block h-full w-full">
+                                <span class="hn-fo-body relative block h-full w-full">
                                     ${owlCut(c.sp, 5, `
                                         ${img(Nest.owlArt(c.sp, 5), 'absolute inset-0 h-full w-full object-contain')}
-                                        ${img(Nest.owlArt(c.sp, 5, 'zavrene'), `hn-blink hn-d${index % 3} absolute inset-0 h-full w-full object-contain`)}
+                                        ${img(Nest.owlArt(c.sp, 5, 'zavrene'), 'hn-fo-blink absolute inset-0 h-full w-full object-contain')}
                                         ${img(Nest.owlArt(c.sp, 5, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}`)}
                                 </span>
                             </span>
@@ -491,6 +492,71 @@
                 el.style.height = `${size}px`;
                 el.style.left = `${Number(el.dataset.x) / 100 * width - size / 2}px`;
                 el.style.top = `${Number(el.dataset.y) / 100 * width * 14 / 9 - size * 0.88}px`;
+            });
+        };
+
+        // Život v Sovím lese: každá sova sama za sebe. Dech má jinou délku (3,2–4,6 s) a náhodný posun fáze; mrkání a drobné pohyby
+        // (rozhlédnutí, naklonění hlavy, kývnutí, protřepání, poskok) plánuje každá sova zvlášť v náhodných intervalech a nikdy dvě
+        // naráz (mezi začátky aspoň 420 ms). Pohyb se nevybírá dvakrát po sobě stejný. Při „omezit pohyb“ jen mrkání (prolnutí).
+        const life = { timers: new Set(), last: 0 };
+        const rhythm = new Map();
+        const stopLife = () => { life.timers.forEach(id => clearTimeout(id)); life.timers.clear(); };
+        const later = (fn, ms) => { const id = setTimeout(() => { life.timers.delete(id); fn(); }, ms); life.timers.add(id); };
+        const rnd = (a, b) => a + Math.random() * (b - a);
+        const deg = (v) => `${v.toFixed(1)}deg`;
+        const IDLE = {
+            blink: (o) => [[o.blink, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 180]],
+            blink2: (o) => [[o.blink, [0, 1, 1, 0, 0, 1, 1, 0].map((opacity, i) => ({ opacity, offset: [0, 0.12, 0.3, 0.42, 0.58, 0.7, 0.88, 1][i] })), 520]],
+            lookL: (o) => [[o.look, [{ rotate: '0deg' }, { rotate: deg(-8 * o.k), offset: 0.22 }, { rotate: deg(-7 * o.k), offset: 0.72 }, { rotate: '0deg' }], rnd(1500, 2400), 'ease-in-out']],
+            lookR: (o) => [[o.look, [{ rotate: '0deg' }, { rotate: deg(8 * o.k), offset: 0.22 }, { rotate: deg(7 * o.k), offset: 0.72 }, { rotate: '0deg' }], rnd(1500, 2400), 'ease-in-out']],
+            around: (o) => [[o.look, [{ rotate: '0deg' }, { rotate: deg(-7 * o.k), offset: 0.16 }, { rotate: deg(-7 * o.k), offset: 0.38 }, { rotate: deg(6 * o.k), offset: 0.54 }, { rotate: deg(6 * o.k), offset: 0.82 }, { rotate: '0deg' }], rnd(2600, 3400), 'ease-in-out']],
+            tilt: (o) => [[o.look, [{ rotate: '0deg' }, { rotate: deg(13 * o.k * o.side), offset: 0.25 }, { rotate: deg(12 * o.k * o.side), offset: 0.65 }, { rotate: '0deg' }], rnd(1100, 1500), 'ease-in-out']],
+            nod: (o) => [[o.body, [{ translate: '0 0', scale: '1 1' }, { translate: '0 3%', scale: '1.03 0.96', offset: 0.35 }, { translate: '0 0', scale: '1 1' }], 650, 'ease-in-out']],
+            ruffle: (o) => [[o.body, [{ rotate: '0deg', scale: '1 1' }, { scale: '1.05 0.95', offset: 0.12 }, { rotate: '-5deg', scale: '0.98 1.03', offset: 0.25 }, { rotate: '5deg', offset: 0.38 }, { rotate: '-4deg', offset: 0.52 }, { rotate: '3deg', offset: 0.66 }, { rotate: '-1deg', scale: '1.01 0.99', offset: 0.82 }, { rotate: '0deg', scale: '1 1' }], rnd(900, 1150)]],
+            hop: (o) => [
+                [o.body, [{ translate: '0 0', scale: '1 1' }, { scale: '1.06 0.92', offset: 0.18 }, { translate: '0 -14%', scale: '0.95 1.06', offset: 0.45 }, { translate: '0 0', scale: '1.05 0.94', offset: 0.72 }, { scale: '0.99 1.01', offset: 0.88 }, { translate: '0 0', scale: '1 1' }], 640, 'cubic-bezier(0.3, 0.7, 0.4, 1)'],
+                [o.shadow, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.05)', offset: 0.18 }, { transform: 'scale(0.7)', opacity: 0.55, offset: 0.45 }, { transform: 'scale(1.04)', opacity: 1, offset: 0.72 }, { transform: 'scale(1)', opacity: 1 }], 640, 'cubic-bezier(0.3, 0.7, 0.4, 1)']
+            ]
+        };
+        const MOVES = [['lookL', 3], ['lookR', 3], ['around', 2], ['tilt', 2], ['nod', 2], ['ruffle', 1.5], ['hop', 1.2]];
+        const idle = (o, kind) => {
+            if (!o.perch.isConnected) return;
+            const t = typeof performance !== 'undefined' ? performance.now() : Date.now();
+            // Dvě sovy nikdy nezačnou naráz: druhá chvilku počká
+            if (t - life.last < 420) { later(() => idle(o, kind), rnd(250, 700)); return; }
+            life.last = t;
+            let name = 'blink';
+            if (kind === 'blink') name = Math.random() < 0.22 ? 'blink2' : 'blink';
+            else {
+                const pool = MOVES.filter(([m]) => m !== o.lastMove);
+                let roll = Math.random() * pool.reduce((sum, [, w]) => sum + w, 0);
+                name = pool.find(([, w]) => (roll -= w) <= 0)[0];
+                o.lastMove = name;
+            }
+            if (!o.perch.classList.contains('hn-react')) {
+                for (const [el, frames, duration, easing = 'ease-out'] of IDLE[name](o)) if (el && el.animate) el.animate(frames, { duration, easing, id: `hnIdle-${name}` });
+                o.perch.dataset.idle = name;
+            }
+            later(() => idle(o, kind), kind === 'blink' ? rnd(2400, 7000) * o.rate : rnd(2000, 6500) * o.rate);
+        };
+        const forestLife = () => {
+            stopLife();
+            const box = deps.appContent.querySelector('[data-forest-box]');
+            if (!box) return;
+            const still = calm();
+            box.querySelectorAll('[data-perch]').forEach(perch => {
+                // Povaha pohybů sovy (rozsah, strana naklonění, tempo, dech) zůstane stejná i po překreslení obrazovky
+                const id = perch.dataset.id || '';
+                if (!rhythm.has(id)) rhythm.set(id, { k: rnd(0.8, 1.2), side: Math.random() < 0.5 ? -1 : 1, rate: rnd(0.8, 1.25), br: rnd(3.2, 4.6), brd: -rnd(0, 4.6) });
+                const r = rhythm.get(id);
+                const o = { perch, look: perch.querySelector('.hn-fo-look'), body: perch.querySelector('.hn-fo-body'), blink: perch.querySelector('.hn-fo-blink'), shadow: perch.querySelector('.hn-shadow'), ...r, lastMove: '' };
+                const breathe = perch.querySelector('.hn-breathe');
+                if (breathe) {
+                    breathe.style.setProperty('--hn-br', `${r.br.toFixed(2)}s`);
+                    breathe.style.setProperty('--hn-br-d', `${r.brd.toFixed(2)}s`);
+                }
+                later(() => idle(o, 'blink'), rnd(300, 4000));
+                if (!still) later(() => idle(o, 'move'), rnd(800, 5500));
             });
         };
 
@@ -1167,30 +1233,66 @@
             }, step * 4);
         };
 
-        // ----- Přechod Hnízdo ↔ Sovi les (asi 1,7 s): 1. kamera se z dutiny oddálí (scéna hnízda se zmenší přesně do dutiny dubu podle
-        // denní doby), 2. panorama přejede po lesní cestě zleva doprava (světlušky v popředí rychleji = paralaxa), 3. přiblíží se do Sovího
-        // lesa. Zpáteční cesta obráceně. Dospělá sova při posílání do lesa (a vzetí do hnízda) jde s kamerou: poskočí a cupitá po cestě
-        // (poskoky, nelétá) až na svou polici. Cílová obrazovka se vykreslí hned pod vrstvu přechodu, vrstva jen zakryje cestu; klepnutí
-        // přechod přeskočí. Animuje se jen transform a opacity (Web Animations), obrázky se přednačtou. Při „omezit pohyb“ jen prolnutí. -----
-        // Dutina v obrázku dubu (hnizdo-strom-*, 1536 × 2720): střed x, y a šířka, výška otvoru v podílech obrázku
-        // Soumrak a noc jsou úpravy denního dubu (stejné větve i dutina), proto stejná poloha
-        const HOLLOW_DEN = [0.5, 0.347, 0.221, 0.143];
-        const HOLLOW = { den: HOLLOW_DEN, soumrak: HOLLOW_DEN, noc: HOLLOW_DEN };
-        // Panorama cesta-do-lesa (2720 × 1536): dutina dubu vlevo, police Sovího lesa vpravo; cesta (zem) ve výšce PATH_Y
-        const PANO = { ratio: 2720 / 1536, dub: [0.11, 0.41], les: [0.84, 0.42] };
-        const TRIP_MS = 1700;
+        // ----- Přechod Hnízdo ↔ Sovi les (asi 1,65 s): jeden plynulý pohyb kamery po „světě“ = panoramatu cesta-do-lesa (souřadnice
+        // v pixelech panoramatu). Dub (hnizdo-strom-*), panorama a Sovi les jsou do světa usazené podle změřených kotev (šablonové
+        // porovnání: dutina dubu v panoramatu, police Sovího lesa v panoramatu), takže se při prolínání dutina i police nehnou ani
+        // nezmění velikost. Scéna hnízda sedí v dutině, voliéra Sovího lesa na svém místě v panoramatu. Kamera (střed a přiblížení) jde
+        // po monotónní kubické křivce přes 4 záběry (hnízdo → dub → cesta → les) s jediným easingem pro celý přechod, všechny vrstvy
+        // počítá z téhož průběhu (snímky Web Animations se stejným startem, běží v kompozitoru, jen transform a opacity). Dospělá sova
+        // při posílání do lesa (a vzetí do hnízda) cupitá s kamerou po cestě (poskoky, nelétá) až na svou polici či do hnízda.
+        // Cílová obrazovka se vykreslí pod vrstvu jednou předem, obrázky se přednačtou a dekódují; klepnutí přechod přeskočí.
+        // Při „omezit pohyb“ jen krátké prolnutí. -----
+        // Dutina v obrázku dubu (hnizdo-strom-*, 1080 × 1912; soumrak a noc jsou úpravy denního, stejná poloha): střed x, y, šířka, výška otvoru
+        const HOLLOW = [0.514, 0.348, 0.222, 0.146];
+        // Usazení obrázků do světa (panorama 1800 × 1016): levý horní roh a měřítko (px světa na px obrázku), změřeno šablonovým porovnáním
+        const WORLD = {
+            w: 1800, h: 1016,
+            oak: { x: -105.9, y: 13.06, k: 0.532, w: 1080, h: 1912 },
+            les: { x: 1244, y: 128.5, k: 0.33, w: 1080, h: 1912 }
+        };
+        const TRIP_MS = 1650;
+        // Průběh kamery: smoothstep (rozjezd i dojezd bez trhnutí, nejvyšší rychlost uprostřed)
+        const tripEase = (t) => t * t * (3 - 2 * t);
+        // Monotónní kubická interpolace (Fritsch–Butland): spojitá rychlost v uzlech a žádné přestřelení za krajní záběr
+        const spline = (knots, values) => {
+            const n = knots.length;
+            const h = knots.slice(1).map((k, i) => k - knots[i]);
+            const d = values.slice(1).map((v, i) => (v - values[i]) / h[i]);
+            const m = values.map((_, i) => {
+                if (i === 0) return d[0];
+                if (i === n - 1) return d[n - 2];
+                if (d[i - 1] * d[i] <= 0) return 0;
+                return 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i]);
+            });
+            return (u) => {
+                let i = 0;
+                while (i < n - 2 && u > knots[i + 1]) i++;
+                const s = Math.max(0, Math.min(1, (u - knots[i]) / h[i]));
+                const s2 = s * s;
+                const s3 = s2 * s;
+                return (2 * s3 - 3 * s2 + 1) * values[i] + (s3 - 2 * s2 + s) * h[i] * m[i] + (-2 * s3 + 3 * s2) * values[i + 1] + (s3 - s2) * h[i] * m[i + 1];
+            };
+        };
+        const ramp = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
         const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, `${ART}/cesta-do-lesa.webp`, `${ART}/sovi-les.webp`, `${ART}/hnizdo-${tod}.webp`];
         const preloaded = new Map();
         const preloadTrip = () => {
             if (typeof Image === 'undefined') return Promise.resolve(false);
-            const list = tripArt(timeOfDay(pragueHour())).map(src => {
+            // Kromě kulis i sovy druhé obrazovky (les ↔ hnízdo), ať se cílová obrazovka pod vrstvou nevykresluje s nenačtenými obrázky
+            let owls = [];
+            try {
+                const state = current();
+                const ids = view === 'nest' ? Nest.forest(state).slice(forestPage * Nest.PERCHES, (forestPage + 1) * Nest.PERCHES) : [Nest.nestId(state)];
+                owls = ids.filter(id => id && state.c[id] && state.c[id].hatched).map(id => Nest.owlArt(state.c[id].sp, view === 'nest' ? 5 : Nest.creatureView(state, id, today()).phase || 5));
+            } catch (error) { owls = []; }
+            const list = [...tripArt(timeOfDay(pragueHour())), ...owls].map(src => {
                 if (!preloaded.has(src)) {
                     const image = new Image();
                     image.decoding = 'async';
                     image.src = src;
-                    preloaded.set(src, (image.decode ? image.decode() : Promise.resolve()).then(() => true, () => false));
+                    preloaded.set(src, { image, ready: (image.decode ? image.decode() : Promise.resolve()).then(() => true, () => false) });
                 }
-                return preloaded.get(src);
+                return preloaded.get(src).ready;
             });
             return Promise.all(list).then(all => all.every(Boolean));
         };
@@ -1200,35 +1302,39 @@
         const ghost = (el) => {
             const copy = el.cloneNode(true);
             for (const node of [copy, ...copy.querySelectorAll('*')]) {
-                for (const name of ['id', 'data-action', 'data-nest-screen', 'data-nest-stage', 'data-nest-creature', 'data-forest-box', 'data-forest-wrap', 'data-nest-fx', 'data-nest-feathers']) node.removeAttribute(name);
+                for (const name of ['id', 'data-action', 'data-nest-screen', 'data-nest-stage', 'data-nest-creature', 'data-forest-box', 'data-forest-wrap', 'data-nest-fx', 'data-nest-feathers', 'data-perch']) node.removeAttribute(name);
             }
             copy.setAttribute('aria-hidden', 'true');
             copy.classList.remove('fade-in');
             return copy;
         };
         const rectIn = (el, base) => { const r = el.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; };
-        const layer = (cls, w, h) => {
-            const el = document.createElement('div');
-            el.className = `absolute left-0 top-0 ${cls}`;
+        // Vrstva světa: prvek s vlastní velikostí (w × h px), roh vlevo nahoře; do světa ho usadí poloha (x, y) a měřítko k (px světa na px prvku)
+        const worldLayer = (el, w, h, place) => {
+            el.classList.add('hn-trip-layer', 'absolute', 'left-0', 'top-0');
             el.style.width = `${w}px`;
             el.style.height = `${h}px`;
-            el.style.transformOrigin = '0 0';
-            return el;
+            return { el, ...place };
         };
-        const tf = (x, y, s) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+        const tf = (x, y, s) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
         // to = 'forest' | 'nest'; owl = { id, sp } (sova jde s kamerou); hotovo = cílová obrazovka vykreslená a vrstva pryč
         const travel = (to, owl = null) => {
             finishTrip();
             const content = deps.appContent;
             const fromRoot = root();
-            const fromStage = fromRoot && fromRoot.querySelector('[data-nest-stage]');
-            const fromPerch = owl && fromRoot && fromRoot.querySelector(`[data-action="nest-owl"][data-id="${owl.id}"]`);
-            const fromSpot = owl && fromRoot && fromRoot.querySelector('[data-nest-creature]');
             const go = () => { view = to; render(); };
             if (typeof document === 'undefined' || !fromRoot || !content.getBoundingClientRect || !document.body.animate) { go(); return; }
             const base = content.getBoundingClientRect();
             const W = base.width;
             const H = base.height;
+            const forward = to === 'forest';
+            const fromStage = fromRoot.querySelector('[data-nest-stage]');
+            const fromBox = fromRoot.querySelector('[data-forest-box]');
+            const owlIn = (scope) => scope && owl && (scope.querySelector(`[data-action="nest-owl"][data-id="${owl.id}"]`) || scope.querySelector('[data-nest-creature] .hn-scale') || scope.querySelector('[data-nest-creature]'));
+            const fromOwl = owlIn(fromRoot);
+            const fromOwlRect = fromOwl ? rectIn(fromOwl, base) : null;
+            const fromStageRect = fromStage ? rectIn(fromStage, base) : null;
+            const fromBoxRect = fromBox ? rectIn(fromBox, base) : null;
             const overlay = document.createElement('div');
             overlay.className = 'hn-trip';
             overlay.dataset.nestTrip = calm() ? 'fade' : to;
@@ -1237,15 +1343,17 @@
             overlay.style.top = `${base.top}px`;
             overlay.style.width = `${W}px`;
             overlay.style.height = `${H}px`;
+            // Výchozí obrazovka (kopie) nahoře: dokud se nic nehýbe, vypadá vrstva stejně jako obrazovka pod ní
             const snapshot = ghost(fromRoot);
             snapshot.classList.add('absolute', 'inset-0');
-            const fromOwlRect = owl ? rectIn(fromPerch || fromSpot || fromRoot, base) : null;
-            const fromStageRect = fromStage ? rectIn(fromStage, base) : null;
+            overlay.appendChild(snapshot);
             const anims = [];
             let done = false;
+            let frame = 0;
             const end = () => {
                 if (done) return;
                 done = true;
+                if (frame) cancelAnimationFrame(frame);
                 anims.forEach(a => { try { a.cancel(); } catch (e) { /* už skončila */ } });
                 overlay.remove();
                 if (trip && trip.overlay === overlay) trip = null;
@@ -1253,126 +1361,185 @@
             trip = { overlay, finish: end };
             // Klepnutí přechod přeskočí (cíl už je vykreslený pod vrstvou)
             overlay.addEventListener('pointerdown', end);
+            document.body.appendChild(overlay);
+            go();
             if (calm()) {
                 // Omezit pohyb: jen prolnutí staré obrazovky do nové
-                overlay.appendChild(snapshot);
-                document.body.appendChild(overlay);
-                go();
                 const fade = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease', fill: 'forwards' });
                 anims.push(fade);
                 fade.onfinish = end;
                 return;
             }
-            const tod = timeOfDay(pragueHour());
-            const [hx, hy, hw, hh] = HOLLOW[tod] || HOLLOW.den;
-            // Strom: obrázek pokryje vrstvu (jako object-cover), dutina v horní polovině
-            const treeW = Math.max(W, H * 1536 / 2720);
-            const treeH = treeW * 2720 / 1536;
-            const tree = layer('hn-trip-layer', treeW, treeH);
-            tree.innerHTML = img(`${ART}/hnizdo-strom-${tod}.webp`, 'absolute inset-0 h-full w-full');
-            const treeEnd = { x: (W - treeW) / 2, y: Math.min(0, Math.max(H - treeH, H * 0.42 - hy * treeH)), s: 1 };
-            const hollowEnd = { x: treeEnd.x + (hx - hw / 2) * treeW, y: treeEnd.y + (hy - hh / 2) * treeH, w: hw * treeW, h: hh * treeH };
-            // Scéna hnízda (kopie) přesně v dutině: na začátku kryje své místo na obrazovce, strom kolem ní je zvětšený stejně
-            const stageRect = fromStageRect || { x: 0, y: 0, w: W, h: H };
-            const fit = Math.max(stageRect.w / hollowEnd.w, stageRect.h / hollowEnd.h);
-            const treeStart = { s: fit, x: stageRect.x + stageRect.w / 2 - (hx * treeW) * fit, y: stageRect.y + stageRect.h / 2 - (hy * treeH) * fit };
-            // Panorama: výška vrstvy, šířka podle poměru stran
-            const panW = H * PANO.ratio;
-            const pan = layer('hn-trip-layer', panW, H);
-            pan.innerHTML = `${img(`${ART}/cesta-do-lesa.webp`, 'absolute inset-0 h-full w-full')}`;
-            const focus = ([px, py], s) => ({ x: Math.min(0, Math.max(W - panW * s, W / 2 - px * panW * s)), y: Math.min(0, Math.max(H - H * s, H / 2 - py * H * s)), s });
-            const panDub = focus(PANO.dub, 1.6);
-            const panMid = { x: W - panW, y: 0, s: 1 };
-            const panLes = focus(PANO.les, 1.9);
-            // Popředí (paralaxa): světlušky a paprsky na širší vrstvě, jedou rychleji než cesta
-            const front = layer('hn-trip-front', panW * 1.4, H);
-            front.innerHTML = [[0.08, 0.7], [0.18, 0.35], [0.27, 0.82], [0.36, 0.5], [0.45, 0.25], [0.52, 0.76], [0.6, 0.42], [0.7, 0.86], [0.78, 0.3], [0.88, 0.62], [0.95, 0.4]]
-                .map(([x, y], i) => `<span class="hn-trip-fly absolute" ${at(x, y)}></span>${i % 4 === 0 ? `<span class="hn-trip-ray absolute" ${at(x, -0.05, 0.08, 0.7)}></span>` : ''}`).join('');
-            front.querySelectorAll('[data-at]').forEach(el => { const [x, y, w, h] = el.dataset.at.split(',').map(Number); el.style.left = `${x * 100}%`; el.style.top = `${y * 100}%`; if (w) el.style.width = `${w * 100}%`; if (h) el.style.height = `${h * 100}%`; });
-            // Kopie scény hnízda, která se zmenší do dutiny (nebo z ní vyroste)
-            const stageBox = document.createElement('div');
-            stageBox.className = 'hn-trip-stage absolute left-0 top-0';
-            stageBox.style.width = `${stageRect.w}px`;
-            stageBox.style.height = `${stageRect.h}px`;
-            stageBox.style.transformOrigin = '0 0';
-            overlay.append(tree, pan, front);
-            // Sova na cestě
-            let sprite = null;
-            if (owl) {
-                sprite = layer('hn-trip-owl', 100, 100);
-                sprite.innerHTML = `<span class="hn-trip-hop block h-full w-full">${cut(sceneMask(Nest.owlArt(owl.sp, 5)), img(Nest.owlArt(owl.sp, 5), 'absolute inset-0 h-full w-full object-contain'), false)}</span>`;
-                tint(sprite);
-            }
-            // Výchozí obrazovka překryje vše a hned se prolne do kamery; cíl se vykreslí pod vrstvu
-            overlay.appendChild(snapshot);
-            document.body.appendChild(overlay);
-            go();
             const newRoot = root();
             const toStage = newRoot && newRoot.querySelector('[data-nest-stage]');
-            const toPerch = owl && newRoot && newRoot.querySelector(`[data-action="nest-owl"][data-id="${owl.id}"]`);
-            const toSpot = owl && newRoot && newRoot.querySelector('[data-nest-creature]');
-            // Scéna hnízda: výchozí (do lesa) nebo nově vykreslená (do hnízda); sova se z kopie skryje, jde jako samostatná postava
-            const nestStage = to === 'forest' ? fromStage : toStage;
+            const toBox = newRoot && newRoot.querySelector('[data-forest-box]');
+            const toOwl = owlIn(newRoot);
+            const nestStage = forward ? fromStage : toStage;
+            const forestBox = forward ? toBox : fromBox;
+            const stageRect = (forward ? fromStageRect : toStage && rectIn(toStage, base)) || { x: 0, y: 0, w: W, h: H * 0.6 };
+            const boxRect = (forward ? toBox && rectIn(toBox, base) : fromBoxRect) || { x: W * 0.15, y: 0, w: W * 0.7, h: H };
+            const nestOwl = forward ? fromOwlRect : toOwl && rectIn(toOwl, base);
+            const perchOwl = forward ? toOwl && rectIn(toOwl, base) : fromOwlRect;
+            const tod = timeOfDay(pragueHour());
+            // --- Usazení vrstev do světa ---
+            const oak = WORLD.oak;
+            const hollow = { x: oak.x + HOLLOW[0] * oak.w * oak.k, y: oak.y + HOLLOW[1] * oak.h * oak.k, w: HOLLOW[2] * oak.w * oak.k, h: HOLLOW[3] * oak.h * oak.k };
+            // Scéna hnízda v dutině: měkce zakulacený výřez scény (maska) vyplní otvor dutiny
+            const stageK = Math.min(hollow.w / (0.8 * stageRect.w), hollow.h / (0.8 * stageRect.h));
+            const stagePlace = { x: hollow.x - stageRect.w * stageK / 2, y: hollow.y - stageRect.h * stageK / 2, k: stageK };
+            // Voliéra: obrázek sovi-les v boxu jako object-cover, box tedy leží ve světě tam, kde jeho výřez obrázku
+            const les = WORLD.les;
+            const cover = Math.max(boxRect.w / les.w, boxRect.h / les.h);
+            const boxPlace = { x: les.x + (les.w * cover - boxRect.w) / 2 / cover * les.k, y: les.y + (les.h * cover - boxRect.h) / 2 / cover * les.k, k: les.k / cover };
+            // --- Záběry kamery: střed (x, y ve světě) a přiblížení z (px obrazovky na px světa) ---
+            const shot = (rect, place) => {
+                const z = 1 / place.k;
+                return { x: place.x - (rect.x - W / 2) / z, y: place.y - (rect.y - H / 2) / z, z };
+            };
+            const camNest = shot(stageRect, stagePlace);
+            const camLes = shot(boxRect, boxPlace);
+            // Záběr na dub v místě, kde se dub prolne do panoramatu: celý záběr leží v obou obrázcích (bez okrajů při prolnutí)
+            const both = { x0: Math.max(0, oak.x), x1: Math.min(WORLD.w, oak.x + oak.w * oak.k), y0: Math.max(0, oak.y), y1: Math.min(WORLD.h, oak.y + oak.h * oak.k) };
+            const oakH = Math.min(both.y1 - both.y0, (both.x1 - both.x0) * H / W) * 0.84;
+            const camOak = { x: (both.x0 + both.x1) / 2, y: Math.max(both.y0 + oakH / 2, Math.min(both.y1 - oakH / 2, hollow.y + oakH * 0.1)), z: H / oakH };
+            // Cesta: skoro celá výška panoramatu, mezi dubem a lesem
+            const roadH = WORLD.h * 0.93;
+            const camRoad = { x: camOak.x + (camLes.x - camOak.x) * 0.52, y: WORLD.h / 2, z: H / roadH };
+            const knots = [0, 0.3, 0.62, 1];
+            const shots = [camNest, camOak, camRoad, camLes];
+            const camX = spline(knots, shots.map(c => c.x));
+            const camY = spline(knots, shots.map(c => c.y));
+            const camZ = spline(knots, shots.map(c => Math.log(c.z)));
+            const cam = (u) => ({ x: camX(u), y: camY(u), z: Math.exp(camZ(u)) });
+            const toScreen = (c, wx, wy) => [(wx - c.x) * c.z + W / 2, (wy - c.y) * c.z + H / 2];
+            const place = (c, p) => { const [x, y] = toScreen(c, p.x, p.y); return tf(x, y, p.k * c.z); };
+            // --- Vrstvy (odspodu): panorama, dub, scéna hnízda, voliéra, sova; nahoře výchozí obrazovka ---
+            // Obrázek vrstvy: přednačtený a dekódovaný prvek (je-li), jinak nový
+            const imgLayer = (src, w, h, p) => {
+                const box = document.createElement('div');
+                const known = preloaded.get(src);
+                const image = known && !known.image.isConnected ? known.image : new Image();
+                image.src = src;
+                image.alt = '';
+                image.draggable = false;
+                image.className = 'absolute inset-0 h-full w-full';
+                box.appendChild(image);
+                return worldLayer(box, w, h, p);
+            };
+            const pano = imgLayer(`${ART}/cesta-do-lesa.webp`, WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 });
+            const tree = imgLayer(`${ART}/hnizdo-strom-${tod}.webp`, oak.w, oak.h, { x: oak.x, y: oak.y, k: oak.k });
+            const layers = [pano, tree];
+            let stage = null;
             if (nestStage) {
                 const copy = ghost(nestStage);
-                copy.classList.remove('flex-1');
+                copy.classList.remove('flex-1', 'shadow-sm', 'ring-1');
                 copy.classList.add('h-full', 'w-full');
                 if (owl) copy.querySelectorAll('.hn-spot').forEach(el => el.classList.add('opacity-0'));
                 // Ovládání ve scéně (Sovi les, Víc) do dutiny nepatří
                 copy.querySelectorAll('button:not(.hn-spot)').forEach(el => el.remove());
-                stageBox.appendChild(copy);
-                overlay.insertBefore(stageBox, snapshot);
-                tint(stageBox);
+                const box = document.createElement('div');
+                box.className = 'hn-trip-stage';
+                box.appendChild(copy);
+                stage = worldLayer(box, stageRect.w, stageRect.h, stagePlace);
+                layers.push(stage);
             }
-            const nestRect = to === 'forest' ? stageRect : (toStage ? rectIn(toStage, base) : stageRect);
-            const startTree = to === 'forest' ? treeStart : (() => {
-                const k = Math.max(nestRect.w / hollowEnd.w, nestRect.h / hollowEnd.h);
-                return { s: k, x: nestRect.x + nestRect.w / 2 - hx * treeW * k, y: nestRect.y + nestRect.h / 2 - hy * treeH * k };
-            })();
-            const stageK = hollowEnd.w / nestRect.w;
-            const stageIn = { x: nestRect.x, y: nestRect.y, s: 1 };
-            const stageOut = { x: hollowEnd.x + hollowEnd.w / 2 - nestRect.w * stageK / 2, y: hollowEnd.y + hollowEnd.h / 2 - nestRect.h * stageK / 2, s: stageK };
-            // Časová osa „do lesa“ (0–1); zpět do hnízda je stejná pozpátku
-            const ease = 'cubic-bezier(0.45, 0, 0.25, 1)';
-            const forward = to === 'forest';
-            const order = (frames) => (forward ? frames : frames.slice().reverse().map(f => ({ ...f, offset: 1 - f.offset })));
-            const run = (el, frames) => { const a = el.animate(order(frames), { duration: TRIP_MS, fill: 'both' }); anims.push(a); return a; };
-            const t = (p, extra = {}) => ({ transform: tf(p.x, p.y, p.s), ...extra });
-            run(tree, [{ offset: 0, ...t(startTree), opacity: 1 }, { offset: 0.08, ...t(startTree), opacity: 1, easing: ease }, { offset: 0.38, ...t(treeEnd), opacity: 1 }, { offset: 0.46, ...t(treeEnd), opacity: 0 }, { offset: 1, ...t(treeEnd), opacity: 0 }]);
-            if (nestStage) run(stageBox, [{ offset: 0, ...t(stageIn), opacity: 1 }, { offset: 0.08, ...t(stageIn), opacity: 1, easing: ease }, { offset: 0.24, opacity: 1, easing: ease }, { offset: 0.38, ...t(stageOut), opacity: 0 }, { offset: 1, ...t(stageOut), opacity: 0 }]);
-            run(pan, [{ offset: 0, ...t(panDub), opacity: 0 }, { offset: 0.34, ...t(panDub), opacity: 0, easing: 'ease-out' }, { offset: 0.46, opacity: 1, easing: ease }, { offset: 0.76, ...t(panMid), opacity: 1, easing: ease }, { offset: 1, ...t(panLes), opacity: 1 }]);
-            run(front, [{ offset: 0, transform: tf(W * 0.3, 0, 1), opacity: 0 }, { offset: 0.34, transform: tf(W * 0.3, 0, 1), opacity: 0 }, { offset: 0.44, opacity: 0.9 }, { offset: 0.8, transform: tf(W - panW * 1.4 - W * 0.2, 0, 1), opacity: 0.9 }, { offset: 0.9, opacity: 0 }, { offset: 1, transform: tf(W - panW * 1.4 - W * 0.2, 0, 1), opacity: 0 }]);
-            if (sprite && fromOwlRect) {
-                // Postava: z místa v hnízdě (výchozí obrazovka do lesa, nová do hnízda) po cestě na polici; poskoky, žádné létání
-                const nestOwl = to === 'forest' ? fromOwlRect : (toSpot ? rectIn(toSpot, base) : fromOwlRect);
-                const perch = to === 'forest' ? (toPerch ? rectIn(toPerch, base) : { x: W * 0.6, y: H * 0.3, w: W * 0.27, h: W * 0.27 }) : fromOwlRect;
-                const size = 100;
-                const p = (x, y, w) => ({ x, y, s: w / size });
-                const ground = H * 0.84;
-                const small = W * 0.2;
-                const frames = [];
-                frames.push({ offset: 0, ...t(p(nestOwl.x, nestOwl.y, nestOwl.w)) });
-                frames.push({ offset: 0.06, ...t(p(nestOwl.x, nestOwl.y - nestOwl.h * 0.14, nestOwl.w)), easing: 'ease-in' });
-                frames.push({ offset: 0.12, ...t(p(nestOwl.x, nestOwl.y, nestOwl.w)), easing: ease });
-                frames.push({ offset: 0.36, ...t(p(W * 0.12, ground - small, small)) });
-                const hops = 7;
-                for (let i = 1; i <= hops * 2; i++) {
-                    const k = i / (hops * 2);
-                    const up = i % 2 === 1;
-                    frames.push({ offset: 0.36 + 0.42 * k, ...t(p(W * 0.12 + (W * 0.66 - W * 0.12) * k, ground - small - (up ? small * 0.32 : 0), small)), easing: up ? 'ease-in' : 'ease-out' });
-                }
-                frames.push({ offset: 0.88, ...t(p((W * 0.66 + perch.x) / 2, Math.min(ground - small, perch.y) - small * 0.6, (small + perch.w) / 2)), easing: 'ease-in' });
-                frames.push({ offset: 0.95, ...t(p(perch.x, perch.y, perch.w)) });
-                frames.push({ offset: 1, ...t(p(perch.x, perch.y, perch.w)) });
+            let grove = null;
+            if (forestBox) {
+                const copy = ghost(forestBox);
+                copy.classList.add('h-full', 'w-full');
+                if (owl) copy.querySelectorAll(`[data-id="${owl.id}"]`).forEach(el => el.classList.add('opacity-0'));
+                const box = document.createElement('div');
+                box.className = 'hn-trip-grove';
+                box.appendChild(copy);
+                grove = worldLayer(box, boxRect.w, boxRect.h, boxPlace);
+                layers.push(grove);
+            }
+            layers.forEach(l => overlay.insertBefore(l.el, snapshot));
+            tint(overlay);
+            // Sova: ve světě jde od místa v hnízdě (nohy v 88 % obrázku) po cestě na polici; poskoky v čase, žádné létání
+            let sprite = null;
+            let owlAt = null;
+            if (owl && nestOwl && perchOwl) {
+                const size = Math.max(nestOwl.w, perchOwl.w);
+                sprite = document.createElement('div');
+                sprite.className = 'hn-trip-owl absolute left-0 top-0';
+                sprite.dataset.light = forward ? tod : 'les';
+                sprite.style.width = `${size}px`;
+                sprite.style.height = `${size}px`;
+                sprite.innerHTML = owlCut(owl.sp, 5, img(Nest.owlArt(owl.sp, 5), 'absolute inset-0 h-full w-full object-contain'));
+                tint(sprite);
                 overlay.insertBefore(sprite, snapshot);
-                run(sprite, frames);
+                const feet = (r, c) => { const z = c.z; return { x: c.x + (r.x + r.w / 2 - W / 2) / z, y: c.y + (r.y + r.w * 0.88 - H / 2) / z, s: r.w / z }; };
+                const a = feet(nestOwl, camNest);
+                const d = feet(perchOwl, camLes);
+                const oakView = H / camOak.z;
+                const roadView = H / camRoad.z;
+                // Na cestě je sova o něco větší než ve skutečném měřítku světa, ať je v oddáleném záběru dobře vidět
+                const b = { x: camOak.x + oakView * W / H * 0.12, y: camOak.y + oakView * 0.36, s: (a.s + (d.s - a.s) * 0.3) * 1.25 };
+                const c = { x: camRoad.x + roadView * W / H * 0.1, y: camRoad.y + roadView * 0.33, s: (a.s + (d.s - a.s) * 0.62) * 1.4 };
+                const path = [a, b, c, d];
+                const ox = spline(knots, path.map(p => p.x));
+                const oy = spline(knots, path.map(p => p.y));
+                const os = spline(knots, path.map(p => Math.log(p.s)));
+                const hops = 9;
+                owlAt = (u, t, cm) => {
+                    const s = Math.exp(os(u));
+                    // Poskoky: oblouky v čase (stejný rytmus), na začátku a na konci v klidu, aby sova seděla přesně na místě
+                    const phase = ramp(t, 0.08, 0.93);
+                    const hop = Math.abs(Math.sin(Math.PI * hops * phase)) * Math.sin(Math.PI * phase) ** 0.35 * s * 0.42;
+                    const [x, y] = toScreen(cm, ox(u), oy(u) - hop);
+                    const k = s * cm.z / size;
+                    return tf(x - size / 2 * k, y - size * 0.88 * k, k);
+                };
             }
-            // Výchozí obrazovka se prolne do kamery, na konci se vrstva prolne do cíle
-            const out = snapshot.animate([{ opacity: 1 }, { opacity: 0, offset: 0.12 }, { opacity: 0 }], { duration: TRIP_MS, fill: 'both' });
-            anims.push(out);
-            const fadeAway = overlay.animate([{ opacity: 1 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: TRIP_MS, fill: 'both' });
-            anims.push(fadeAway);
-            fadeAway.onfinish = end;
+            // --- Snímky animace: jeden průběh t (čas 0–1) → u (kamera, smoothstep; zpět do hnízda obráceně) ---
+            const STEPS = 60;
+            const frames = { pano: [], tree: [], stage: [], grove: [], owl: [] };
+            for (let i = 0; i <= STEPS; i++) {
+                const t = i / STEPS;
+                const e = tripEase(t);
+                const u = forward ? e : 1 - e;
+                const cm = cam(u);
+                const offset = t;
+                frames.pano.push({ offset, transform: place(cm, pano) });
+                frames.tree.push({ offset, transform: place(cm, tree), opacity: 1 - ramp(u, 0.26, 0.38) });
+                if (stage) frames.stage.push({ offset, transform: place(cm, stage), opacity: 1 - ramp(u, 0.04, 0.2) });
+                if (grove) frames.grove.push({ offset, transform: place(cm, grove), opacity: ramp(u, 0.72, 0.9) });
+                if (owlAt) frames.owl.push({ offset, transform: owlAt(u, t, cm) });
+            }
+            // Výchozí stav hned (vrstvy pod výchozí obrazovkou), ať se před rozjezdem stihnou vykreslit
+            const first = (l, f) => { if (l && f.length) { l.style.transform = f[0].transform; if ('opacity' in f[0]) l.style.opacity = String(f[0].opacity); } };
+            first(pano.el, frames.pano);
+            first(tree.el, frames.tree);
+            if (stage) first(stage.el, frames.stage);
+            if (grove) first(grove.el, frames.grove);
+            if (sprite) first(sprite, frames.owl);
+            const start = () => {
+                if (done) return;
+                overlay.dataset.moving = '1';
+                const timing = { duration: TRIP_MS, fill: 'both' };
+                const list = [[pano.el, frames.pano], [tree.el, frames.tree]];
+                if (stage) list.push([stage.el, frames.stage]);
+                if (grove) list.push([grove.el, frames.grove]);
+                if (sprite) list.push([sprite, frames.owl]);
+                // Výchozí obrazovka se rozplyne v prvních chvílích pohybu, na konci se celá vrstva prolne do cílové obrazovky
+                list.push([snapshot, [{ offset: 0, opacity: 1 }, { offset: 0.14, opacity: 0 }, { offset: 1, opacity: 0 }]]);
+                list.push([overlay, [{ offset: 0, opacity: 1 }, { offset: 0.86, opacity: 1 }, { offset: 1, opacity: 0 }]]);
+                const now = document.timeline ? document.timeline.currentTime : null;
+                for (const [el, kf] of list) {
+                    const a = el.animate(kf, timing);
+                    if (now !== null) a.startTime = now;
+                    anims.push(a);
+                }
+                anims[anims.length - 1].onfinish = end;
+            };
+            // Obrázky přechodu dekódovat předem (přednačtené už při otevření Hnízda), pak dva snímky na vykreslení vrstev a teprve pohyb
+            const decodes = [...overlay.querySelectorAll('img')].map(i => (i.decode ? i.decode().catch(() => {}) : null)).filter(Boolean);
+            const wait = new Promise(resolve => setTimeout(resolve, 700));
+            Promise.race([Promise.all(decodes), wait]).then(() => {
+                if (done) return;
+                frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { frame = 0; start(); }); });
+            });
         };
 
         // ----- Navigace -----
@@ -1391,7 +1558,7 @@
             if (deps.touch) deps.touch();
             render();
         };
-        const leave = () => { finishTrip(); view = null; busy = false; deps.renderHome(); };
+        const leave = () => { finishTrip(); stopLife(); view = null; busy = false; deps.renderHome(); };
         const back = () => { if (busy) return; if (view === 'forest') travel('nest'); else if (view === 'market') { view = 'nest'; render(); } else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Sovi les' : view === 'market' ? 'Tržnice' : 'Hnízdo' });
 
