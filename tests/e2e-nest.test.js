@@ -513,6 +513,157 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await calm.context.close();
     });
 
+    // Pohlazení (nest-ui.js petOwl, Nest.petReaction): klepnutí za sebou se stupňují a střídají (srdíčka → radost → rozjařená →
+    // otrávená), podržení = mazlení, sova pod dohledem babičky (spí) jen pootevře oko; efekty u hlavy mají strop a samy zmizí;
+    // v Sovím lese totéž bez překreslení obrazovky; při „omezit pohyb“ se animuje jen průhlednost
+    const petInfo = (tab, selector) => tab.evaluate((selector) => {
+        const owl = document.querySelector(selector);
+        const fx = owl.closest('[data-nest-stage], [data-forest-box]').querySelector('[data-nest-fx]');
+        return { pet: owl.dataset.pet, tier: Number(owl.dataset.petTier), n: Number(owl.dataset.petN), groups: fx.querySelectorAll(':scope > .hn-hearts, :scope > .hn-petfx').length, nodes: fx.querySelectorAll(':scope > * > *').length };
+    }, selector);
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+        await t.test(`pohlazení: stupňující se a různé reakce (${reducedMotion})`, async () => {
+            const moving = reducedMotion === 'no-preference';
+            const { context, tab, problems } = await open({ reducedMotion, entries: withNest(seeded({ growth: 30, forest: 4 })) });
+            await tab.click('#nest-row');
+            const owl = '[data-nest-creature="owl"]';
+            await tab.waitForSelector(`${owl} .hn-live[data-cut-wings$="-kridla-scena.webp"]`);
+            // Záznam všech Web Animations reakcí (id hnPet-*, hnWings*) a jejich animovaných vlastností
+            await tab.evaluate(() => {
+                window.__pet = [];
+                const animate = Element.prototype.animate;
+                Element.prototype.animate = function (frames, options) {
+                    const a = animate.call(this, frames, options);
+                    const id = (options && options.id) || '';
+                    if (/^hn(Pet|Wings)/.test(id)) window.__pet.push({ id, props: [...new Set(frames.flatMap(f => Object.keys(f)).filter(k => !['offset', 'easing', 'composite'].includes(k)))] });
+                    return a;
+                };
+            });
+            const seen = [];
+            for (let i = 0; i < 12; i++) {
+                await tab.click(owl);
+                const info = await petInfo(tab, owl);
+                seen.push(info);
+                assert.ok(info.groups <= 4, `nejvýš 4 skupiny efektů naráz: ${JSON.stringify(info)}`);
+                assert.ok(info.nodes <= 48, `málo efektů naráz: ${JSON.stringify(info)}`);
+            }
+            const ids = seen.map(s => s.pet);
+            assert.deepEqual(seen.map(s => s.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'klepnutí se sčítají');
+            assert.equal(ids[0], 'srdicka', 'první klepnutí = srdíčka');
+            assert.ok(seen.slice(1, 3).every(s => s.tier === 2 || s.tier === 0), `2.–3. radost: ${ids}`);
+            assert.ok(seen.slice(3, 7).every(s => s.tier === 3 || s.tier === 0), `4.–7. rozjařená: ${ids}`);
+            assert.equal(ids[11], 'otravena', `po mnoha klepnutích otrávená: ${ids}`);
+            assert.ok(new Set(ids).size >= 4, `reakce se střídají: ${ids}`);
+            for (let i = 1; i < 7; i++) assert.notEqual(ids[i], ids[i - 1], `stejná reakce hned po sobě: ${ids}`);
+            // Vrstvy reakcí se přidaly až při pohlazení: velké a zavřené oči
+            assert.ok(await tab.$(`${owl} .hn-live .hn-pe-big`) && await tab.$(`${owl} .hn-live .hn-pe-closed`), 'vrstvy očí');
+            const anims = await tab.evaluate(() => window.__pet);
+            assert.ok(anims.length > 10, 'reakce běží jako Web Animations');
+            if (moving) assert.ok(anims.some(a => a.props.includes('transform')), 'sova se hýbe');
+            else assert.ok(anims.every(a => a.props.every(p => p === 'opacity')), `bez pohybu jen prolínání: ${JSON.stringify(anims.filter(a => a.props.some(p => p !== 'opacity')))}`);
+            // Po pauze se počítá znovu od jedné
+            await tab.waitForTimeout(1700);
+            await tab.click(owl);
+            assert.deepEqual(await petInfo(tab, owl).then(i => [i.n, i.pet]), [1, 'srdicka']);
+            // Efekty samy zmizí
+            await tab.waitForFunction(() => !document.querySelector('[data-nest-fx] .hn-petfx, [data-nest-fx] .hn-hearts'), null, { timeout: 5000 });
+            // Podržení = mazlení (klepnutí, které po něm přijde, se nepočítá)
+            await tab.waitForTimeout(1600);
+            const box = await tab.locator(owl).boundingBox();
+            await tab.mouse.move(box.x + box.width / 2, box.y + box.height * 0.55);
+            await tab.mouse.down();
+            await tab.waitForTimeout(800);
+            assert.equal((await petInfo(tab, owl)).pet, 'mazleni');
+            await tab.mouse.up();
+            await tab.waitForTimeout(100);
+            assert.deepEqual(await petInfo(tab, owl).then(i => [i.pet, i.n]), ['mazleni', 1], 'puštění po podržení není klepnutí');
+            await assertFits(tab, `Hnízdo po hlazení (${reducedMotion})`);
+            // Soví les: stejné stupňování u té sovy, na kterou se klepe, obrazovka se po první kartičce už nepřekresluje
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-perch="1"] .hn-live');
+            await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 8000 });
+            const perch = '[data-action="nest-owl"][data-perch="1"]';
+            await tab.click(perch);
+            await tab.waitForSelector('[data-forest-card]');
+            await tab.evaluate((perch) => { document.querySelector(perch).__same = true; }, perch);
+            const forest = [];
+            for (let i = 0; i < 9; i++) { await tab.click(perch); forest.push(await petInfo(tab, perch)); }
+            assert.ok(await tab.evaluate((perch) => document.querySelector(perch).__same === true, perch), 'les se nepřekreslil');
+            assert.deepEqual(forest.map(f => f.n), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+            assert.ok(new Set(forest.map(f => f.pet)).size >= 3, `různé reakce v lese: ${forest.map(f => f.pet)}`);
+            assert.ok(forest.every(f => f.groups <= 4));
+            await assertFits(tab, `Soví les po hlazení (${reducedMotion})`);
+            assert.deepEqual(problems, []);
+            await context.close();
+            // Sova spí (hlídá babička sova): klepnutí ji nevzbudí, jen pootevře jedno oko a zabručí
+            const sit = seeded({ growth: 30 });
+            sit.sits = { [day]: { to: Nest.addDays(day, 13), i: 0 } };
+            const sleepy = await open({ reducedMotion, entries: withNest(sit) });
+            await sleepy.tab.click('#nest-row');
+            await sleepy.tab.waitForSelector(`${owl}.hn-asleep`);
+            for (let i = 0; i < 3; i++) await sleepy.tab.click(owl);
+            assert.equal((await petInfo(sleepy.tab, owl)).pet, 'rozespala');
+            assert.ok(await sleepy.tab.$(`${owl} .hn-pe-wink`), 'pootevřené oko');
+            assert.match(await sleepy.tab.textContent('[data-nest-fx] .hn-say'), /^(Mhm…|Chrr…)$/);
+            assert.deepEqual(sleepy.problems, []);
+            await sleepy.context.close();
+        });
+    }
+
+    // Protřepání křídel: snímek s křídly (icons/hnizdo/<tělo>-kridla.webp a vlastní maska scény) se v klidu občas střídá s tělem
+    // natvrdo a ve stejné chvíli se vymění maska scény (jedna časová osa); holátko snímek nemá; při „omezit pohyb“ se křídla nezvedají
+    await t.test('křídla: protřepání v hnízdě a v lese, holátko bez snímku', async () => {
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(seeded({ growth: 30, forest: 3 })) });
+        // Rychlejší náhoda: první protřepání v klidu asi za 3,6 s
+        await tab.evaluate(() => {
+            window.__wings = [];
+            const animate = Element.prototype.animate;
+            Element.prototype.animate = function (frames, options) {
+                const a = animate.call(this, frames, options);
+                if (options && /^hnWings/.test(options.id || '')) window.__wings.push({ id: options.id, at: performance.now(), frames: JSON.parse(JSON.stringify(frames)), duration: options.duration, start: a.startTime });
+                return a;
+            };
+            Math.random = () => 0.02;
+        });
+        await tab.click('#nest-row');
+        const owl = '[data-nest-creature="owl"]';
+        await tab.waitForSelector(`${owl} .hn-live .hn-wings[data-ready="1"]`, { timeout: 5000 });
+        const src = await tab.getAttribute(`${owl} .hn-wings`, 'src');
+        assert.equal(src, 'icons/hnizdo/hnizdo-pustik-3-kridla.webp');
+        assert.equal(await tab.getAttribute(`${owl} .hn-live`, 'data-cut-wings'), 'icons/hnizdo/hnizdo-pustik-3-kridla-scena.webp');
+        await tab.waitForFunction(() => window.__wings.length >= 2, null, { timeout: 8000 });
+        const flap = await tab.evaluate(() => window.__wings.slice(0, 2));
+        const layer = flap.find(f => f.id === 'hnWings');
+        const mask = flap.find(f => f.id === 'hnWings-maska');
+        assert.ok(layer && mask, JSON.stringify(flap));
+        assert.equal(layer.duration, mask.duration, 'jedna délka');
+        assert.ok(Math.abs(layer.at - mask.at) < 5, 'spuštěné spolu');
+        assert.deepEqual(layer.frames.map(f => f.offset), mask.frames.map(f => f.offset), 'stejné časy');
+        assert.ok(layer.frames.every(f => f.opacity === 0 || f.opacity === 1), 'natvrdo, bez průsvitu');
+        // Kdy je vidět snímek s křídly, je maska scény s křídly, jinak maska těla
+        layer.frames.forEach((f, i) => assert.match(mask.frames[i].maskImage, f.opacity ? /-kridla-scena\.webp/ : /pustik-3-scena\.webp/));
+        assert.ok(layer.duration >= 400 && layer.duration <= 700, `${layer.duration} ms`);
+        // Soví les: každá sova má svůj snímek s křídly (protřepání je jeden z jejích pohybů v klidu)
+        await tab.click('[data-action="nest-forest"]');
+        await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 8000 });
+        await tab.waitForFunction(() => document.querySelectorAll('[data-forest-box] [data-perch] .hn-live .hn-wings[data-ready="1"]').length === 3, null, { timeout: 6000 });
+        const forest = await tab.evaluate(() => [...document.querySelectorAll('[data-forest-box] [data-perch] .hn-live')].map(el => [el.querySelector('.hn-wings').getAttribute('src'), el.dataset.cutWings]));
+        for (const [layerSrc, maskSrc] of forest) {
+            assert.match(layerSrc, /^icons\/hnizdo\/hnizdo-[a-z]+-5-kridla\.webp$/);
+            assert.equal(maskSrc, layerSrc.replace('.webp', '-scena.webp'));
+        }
+        assert.deepEqual(problems, []);
+        await context.close();
+        // Holátko: bez snímku křídel (protřepe se jen chmýří)
+        const chick = await open({ entries: withNest(seeded({ growth: 3 })) });
+        await chick.tab.click('#nest-row');
+        await chick.tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="1"] [data-nest-creature="owl"] .hn-live');
+        assert.equal(await chick.tab.getAttribute('[data-nest-creature="owl"] .hn-live', 'data-cut-wings'), null);
+        await chick.tab.waitForTimeout(2500);
+        assert.equal(await chick.tab.$('.hn-wings'), null);
+        await chick.context.close();
+    });
+
     // Přechod Hnízdo ↔ Soví les: vrstva [data-nest-trip] s dubem a lesní cestou, cílová obrazovka hned pod ní, klepnutí přeskočí;
     // posílání dospělé sovy do lesa (a zpět) s postavou na cestě; při „omezit pohyb“ jen prolnutí
     const tripInfo = (tab) => tab.evaluate(() => {
@@ -790,7 +941,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.click('#nest-row');
             await tab.waitForSelector('[data-nest-creature="owl"] .hn-cut[data-cut$="-scena.webp"] .hn-shade');
             assert.ok(await tab.$('[data-nest-creature="owl"] .hn-shadow'), 'stín pod nohama');
-            check(await running(tab), ['hnBreathe', 'hnTilt', 'hnRuffle'], 'sova v klidu');
+            // Protřepání v klidu plánuje nest-ui.js (nestLife, Web Animations hnIdle-ruffle a křídla), viz test „křídla“
+            check(await running(tab), ['hnBreathe', 'hnTilt'], 'sova v klidu');
             for (const [need, item, cls, anims] of [['hlad', 'brouci', 'hn-do-feed', ['hnPeck', 'hnFeedIn']], ['cistota', 'koupel', 'hn-do-bath', ['hnBathShake', 'hnBubble']]]) {
                 await tab.click(`[data-action="nest-care"][data-need="${need}"]`);
                 await tab.click(`#dialog-overlay [data-use="${item}"]`);

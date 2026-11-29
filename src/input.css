@@ -1800,7 +1800,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    klidné prolínání (mrkání, šťastné oči, praskliny, záblesk, ztmavnutí, efekty péče na místě), nic neskáče ani nelétá. */
 .hn-spot { top: 5.4%; height: 62%; aspect-ratio: 1 / 1; }
 .hn-scale { scale: var(--hn-scale, 1); transform-origin: 50% 88%; }
-.hn-act, .hn-breathe, .hn-tilt, .hn-ruffle, .hn-egg-wobble, .hn-egg-idle, .hn-shake, .hn-chick, .hn-chick-shake { transform-origin: 50% 88%; }
+.hn-act, .hn-breathe, .hn-tilt, .hn-ruffle, .hn-pet, .hn-egg-wobble, .hn-egg-idle, .hn-shake, .hn-chick, .hn-chick-shake { transform-origin: 50% 88%; }
 .hn-blink { opacity: 0; animation: hnBlink 7.4s linear infinite; }
 .hn-d1 .hn-blink, .hn-blink.hn-d1 { animation-delay: -2.3s; }
 .hn-d2 .hn-blink, .hn-blink.hn-d2 { animation-delay: -4.9s; }
@@ -1817,6 +1817,28 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-heart2 > span, .hn-heal2 > span { display: block; width: 100%; height: 100%; }
 .hn-heal2 { color: #6ee7b7; font-size: var(--hw); line-height: 1; text-align: center; text-shadow: 0 0 6px rgb(16 185 129 / 0.7); }
 .hn-spark2 { --hw: calc(var(--hs, 22px) * 0.55); color: #fff4c2; font-size: var(--hw); line-height: 1; text-align: center; text-shadow: 0 0 5px rgb(255 214 110 / 0.9); }
+/* Reakce na pohlazení (nest-ui.js petOwl): vrstvy očí přes tělo (zavřené, velké, pootevřené jedno oko = tělo s otevřenýma očima
+   jen v jedné polovině), vrstva zvednutých křídel (protřepání, maska scény se při něm vymění) a drobné efekty u hlavy: bublina
+   s krátkým textem, noty, hvězdičky, spirála, obláčky, pírko, chmýří. Pohyb a průhlednost řídí Web Animations (bez pohybu jen prolnutí). */
+.hn-pe-closed, .hn-pe-big, .hn-pe-wink, .hn-wings { opacity: 0; pointer-events: none; }
+.hn-wings { -webkit-mask-image: var(--hn-wing-mask, none); mask-image: var(--hn-wing-mask, none); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.hn-pe-wink { -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 50%); mask-image: linear-gradient(90deg, #000 42%, transparent 50%); }
+.hn-live, .hn-perch, [data-nest-creature="owl"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.hn-petfx { width: 0; height: 0; z-index: 3; }
+.hn-petfx > * { left: 0; top: 0; opacity: 0; }
+.hn-say > span { position: relative; display: block; translate: -50% -100%; white-space: nowrap; border-radius: 9999px; background: #fffdf7; color: #3b1d2a; padding: 0.15em 0.6em 0.2em; font-size: calc(var(--hs, 22px) * 0.62); font-weight: 900; line-height: 1.15; box-shadow: 0 2px 6px rgb(0 0 0 / 0.28), inset 0 -2px 0 rgb(59 29 42 / 0.12); }
+.hn-say > span::after { content: ''; position: absolute; left: 22%; bottom: -0.32em; border: 0.36em solid transparent; border-top-color: #fffdf7; border-bottom: 0; }
+.hn-say-l > span::after { left: auto; right: 22%; }
+.hn-note { width: calc(var(--hs, 22px) * 0.78); height: calc(var(--hs, 22px) * 0.9); margin: calc(var(--hs, 22px) * -0.45) 0 0 calc(var(--hs, 22px) * -0.39); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+.hn-twinkle, .hn-orbit { width: calc(var(--hs, 22px) * 0.6); height: calc(var(--hs, 22px) * 0.6); margin: calc(var(--hs, 22px) * -0.3) 0 0 calc(var(--hs, 22px) * -0.3); }
+.hn-swirl { width: calc(var(--hs, 22px) * 1.1); height: calc(var(--hs, 22px) * 1.1); margin: calc(var(--hs, 22px) * -0.55) 0 0 calc(var(--hs, 22px) * -0.55); }
+.hn-puff { width: calc(var(--hs, 22px) * 0.9); height: calc(var(--hs, 22px) * 0.62); margin: calc(var(--hs, 22px) * -0.31) 0 0 calc(var(--hs, 22px) * -0.45); }
+.hn-puff-s { width: calc(var(--hs, 22px) * 0.6); height: calc(var(--hs, 22px) * 0.42); }
+.hn-feather { width: calc(var(--hs, 22px) * 0.55); height: calc(var(--hs, 22px) * 0.95); margin: calc(var(--hs, 22px) * -0.47) 0 0 calc(var(--hs, 22px) * -0.27); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35)); }
+.hn-fluff { width: calc(var(--hs, 22px) * 0.36); height: calc(var(--hs, 22px) * 0.36); margin: calc(var(--hs, 22px) * -0.18) 0 0 calc(var(--hs, 22px) * -0.18); }
+.hn-purr { width: calc(var(--hs, 22px) * 0.62); height: calc(var(--hs, 22px) * 0.62); margin: calc(var(--hs, 22px) * -0.62) 0 0 calc(var(--hs, 22px) * -0.31); }
+.hn-purr > span { display: block; width: 100%; height: 100%; }
+.hn-zz > span { display: block; color: rgb(255 255 255 / 0.92); font-size: calc(var(--hs, 22px) * 0.7); font-weight: 900; line-height: 1; text-shadow: 0 1px 4px rgb(0 0 30 / 0.6); }
 /* Spící sova: „z z z“ u hlavy (ve stejném boxu jako sova, písmo nezávislé na velikosti fáze); při pohlazení na chvíli zmizí */
 .hn-zzz-wrap { left: 64%; top: 4%; font-size: calc(1.05rem / var(--hn-scale, 1)); transition: opacity 0.3s ease; }
 .hn-petting .hn-zzz-wrap { opacity: 0; }
@@ -1931,13 +1953,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-breathe.hn-d1 { animation-delay: -1.2s; }
     .hn-breathe.hn-d2 { animation-delay: -2.4s; }
     .hn-tilt { animation: hnTilt 9s ease-in-out infinite; }
-    .hn-ruffle { animation: hnRuffle 15s ease-in-out -6s infinite; }
     .hn-low .hn-breathe { animation: hnBreatheLow 5.6s ease-in-out infinite; }
     .hn-low .hn-tilt { animation-duration: 14s; }
-    .hn-low .hn-ruffle { animation: none; }
     .hn-low .hn-act { translate: 0 2%; rotate: -2deg; scale: 1.02 0.96; }
     .hn-asleep .hn-breathe { animation: hnBreatheLow 5s ease-in-out infinite; }
-    .hn-asleep .hn-tilt, .hn-asleep .hn-ruffle { animation: none; }
+    .hn-asleep .hn-tilt { animation: none; }
     /* Vejce: kolébání a „dech“, čím blíž líhnutí, tím častěji a silněji se samo zavrtí a poskočí (l0–l3) */
     .hn-egg-wobble { animation: hnRock 5.4s ease-in-out infinite; }
     .hn-egg-l1 .hn-egg-wobble { animation: hnRock2 3.8s ease-in-out infinite; }
@@ -2051,7 +2071,6 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnBreathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.025 1.035; } }
 @keyframes hnBreatheLow { 0%, 100% { scale: 1 1; } 50% { scale: 1.015 1.02; } }
 @keyframes hnTilt { 0%, 58%, 100% { rotate: 0deg; } 63%, 71% { rotate: -7deg; } 74% { rotate: -6deg; } 80%, 88% { rotate: 6deg; } 92% { rotate: 1deg; } }
-@keyframes hnRuffle { 0%, 88%, 100% { rotate: 0deg; scale: 1 1; } 89.5% { scale: 1.05 0.95; } 91% { rotate: -5deg; scale: 0.98 1.03; } 92.5% { rotate: 5deg; } 94% { rotate: -4deg; } 95.5% { rotate: 3deg; } 97% { rotate: -1deg; scale: 1.01 0.99; } }
 @keyframes hnRock { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
 @keyframes hnRock2 { 0%, 100% { rotate: -3.5deg; } 50% { rotate: 3.5deg; } }
 @keyframes hnRock3 { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }

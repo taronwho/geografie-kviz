@@ -587,6 +587,57 @@
         return { state, ok: true };
     };
 
+    // --- Reakce na pohlazení (nest-ui.js, v hnízdě i v Sovím lese) ---
+    // Klepnutí do PET_DECAY ms od předchozího na tutéž sovu navýší počítadlo, jinak se začíná znovu od 1. Reakce se stupňuje:
+    // 1 srdíčka (vždy, i u zvídavé); 2–3 radost (větší shluk srdíček, šťastné oči, zavrtění, občas protřepání křídel); 4–7 rozjařená (noty, piruetka,
+    // „Hú!“ s načepýřením, protřepání křídel, tanec); od PET_GRUMPY klepnutí za sebou otrávená (spirálky v očích, „Hmpf!“, na chvíli
+    // otočí hlavu). Dlouhé podržení = spokojeně přivře oči (vrnící srdíčka, i ve spánku), spící sova jen pootevře jedno oko a zabručí.
+    // Vzácně (PET_SURPRISE, od druhého klepnutí) překvapení: upustí pírko, kýchne, zatancuje. Povaha (od fáze PERSONALITY_FROM) mění váhy: zvídavá se víc rozhlíží,
+    // veselá víc tančí, hravá víc točí piruetky, statečná se víc čepýří, klidná a mazlivá snesou víc klepnutí. Opakování stejné reakce
+    // hned po sobě se vyhýbá. rnd = náhoda 0–1 (testy podstrčí řadu čísel). Vrací { id, tier (0 zvláštní, 1–4 stupeň), bubble }.
+    const PET_DECAY = 1500;
+    const PET_GRUMPY = 8;
+    const PET_SURPRISE = 0.06;
+    const PET_REACTIONS = ['srdicka', 'radost', 'rozhled', 'noty', 'piruet', 'hu', 'kridla', 'tanec', 'otravena', 'mazleni', 'rozespala', 'pirko', 'kychnuti'];
+    const PET_POOLS = {
+        2: { radost: 4, kridla: 1.2, rozhled: 0.6 },
+        3: { noty: 2, piruet: 2, hu: 2, kridla: 2.2, tanec: 1, rozhled: 0.6 },
+        surprise: { pirko: 1, kychnuti: 1, tanec: 1 }
+    };
+    const PET_BIAS = {
+        zvidava: { rozhled: 3 }, vesela: { tanec: 3, noty: 1 }, hrava: { piruet: 2, tanec: 1 }, statecna: { kridla: 2, hu: 1 },
+        klidna: { radost: 2, piruet: -1.5 }, mazliva: { radost: 2 }, mlsna: { hu: 1 }, ospala: { radost: 1, piruet: -1 }
+    };
+    const PET_GRUMPY_EXTRA = { mazliva: 3, klidna: 2 };
+    const petCombo = (prev, now) => (prev && now >= prev.at && now - prev.at <= PET_DECAY ? { n: prev.n + 1, at: now } : { n: 1, at: now });
+    const petPick = (weights, rnd, avoid) => {
+        let list = Object.entries(weights).filter(([, w]) => w > 0);
+        if (list.length > 1) list = list.filter(([id]) => id !== avoid);
+        let roll = rnd() * list.reduce((sum, [, w]) => sum + w, 0);
+        for (const [id, w] of list) if ((roll -= w) < 0) return id;
+        return list[list.length - 1][0];
+    };
+    const petReaction = ({ n = 1, hold = false, asleep = false, phase = 5, pers = '', last = '', rnd = Math.random } = {}) => {
+        const p = phase >= PERSONALITY_FROM ? pers : '';
+        const bias = PET_BIAS[p] || {};
+        const weigh = (pool) => Object.fromEntries(Object.entries(pool).map(([id, w]) => [id, w + (bias[id] || 0)]));
+        const bubble = (id) => {
+            if (id === 'hu') return p === 'mlsna' && rnd() < 0.5 ? 'Mňam?' : 'Hú!';
+            if (id === 'otravena') return 'Hmpf!';
+            if (id === 'kychnuti') return 'Hepčí!';
+            if (id === 'rozhled') return '?';
+            if (id === 'rozespala') return rnd() < 0.5 ? 'Mhm…' : 'Chrr…';
+            return '';
+        };
+        const out = (id, tier) => ({ id, tier, bubble: bubble(id) });
+        if (hold) return out('mazleni', 0);
+        if (asleep) return out('rozespala', 0);
+        if (n >= PET_GRUMPY + (PET_GRUMPY_EXTRA[p] || 0)) return out('otravena', 4);
+        if (n <= 1) return out('srdicka', 1);
+        if (rnd() < PET_SURPRISE) return out(petPick(weigh(PET_POOLS.surprise), rnd, last), 0);
+        return out(petPick(weigh(PET_POOLS[n <= 3 ? 2 : 3]), rnd, last), n <= 3 ? 2 : 3);
+    };
+
     // --- Odměny z her (napojení v app.js: jedno volání na konci hry) ---
     // game: kviz (Kvíz dne → denní balíček), dnes (Dnešní otázky, od 3 témat), retezovka, tajemna, razeni, skladacka, trenink (každá 5. odpověď
     // nebo dohraný režim, nejvýš 3× denně). ctx: { today, count (dnes: témat), seed (hráč; jinak semínko hnízda) }
@@ -1080,6 +1131,8 @@
     };
     // Obrázky: tělo sovy podle druhu, fáze a výrazu; vejce podle tvaru (barvu doplní třída nest-ui.js)
     const owlArt = (sp, phase, expr = 'base') => `${ART}/hnizdo-${sp}-${Math.max(1, Math.min(5, phase))}${expr && expr !== 'base' ? `-${expr}` : ''}.webp`;
+    // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
+    const wingArt = (sp, phase) => (phase >= 2 ? `${ART}/hnizdo-${sp}-${Math.min(5, phase)}-kridla.webp` : '');
     const eggArt = (shape) => `${ART}/vejce-${shape}.webp`;
 
     return {
@@ -1090,7 +1143,7 @@
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, eggArt, itemArt, cleanName, started,
+        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive
     };
 });

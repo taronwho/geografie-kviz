@@ -44,8 +44,14 @@
     // světlo denní doby (.hn-shade násobí barvou a stínem u nohou, .hn-rim přisvětlí stranu ke zdroji světla) jen uvnitř obrysu sovy,
     // měkký stín na mechu či prkně pod nohama (.hn-shadow). Ikony (řádek na Dnes, sklad, karta v lese) zůstanou samolepkami. -----
     const sceneMask = (src) => src.replace(/\.webp$/, '-scena.webp');
-    const cut = (mask, inner, light = true, cls = '') => `<span class="hn-cut ${cls} absolute inset-0 block" data-cut="${esc(mask)}">${inner}${light ? '<span class="hn-shade absolute inset-0"></span><span class="hn-rim absolute inset-0"></span>' : ''}</span>`;
+    const cut = (mask, inner, light = true, cls = '', attrs = '') => `<span class="hn-cut ${cls} absolute inset-0 block" data-cut="${esc(mask)}"${attrs}>${inner}${light ? '<span class="hn-shade absolute inset-0"></span><span class="hn-rim absolute inset-0"></span>' : ''}</span>`;
     const owlCut = (sp, phase, inner) => cut(sceneMask(Nest.owlArt(sp, phase)), inner);
+    // Sova ve scéně, která reaguje na pohlazení (hnízdo, Soví les): data-owl (druh|fáze) pro vrstvy reakcí, které se přidají až
+    // při prvním pohlazení (prepOwl: velké, zavřené a pootevřené oko), a maska scény se zvednutými křídly (protřepání, prepWings)
+    const liveOwlCut = (sp, phase, inner) => {
+        const wing = Nest.wingArt(sp, phase);
+        return cut(sceneMask(Nest.owlArt(sp, phase)), inner, true, 'hn-live', ` data-owl="${esc(sp)}|${phase}"${wing ? ` data-cut-wings="${esc(sceneMask(wing))}"` : ''}`);
+    };
     const eggCut = (eg, cls = 'absolute inset-0 h-full w-full') => cut(sceneMask(Nest.eggArt(eg.s)), eggImg(eg, cls));
     const shellCut = (part, eg, cls) => cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full', false), true, cls);
     const shadow = (scale) => `<span class="hn-shadow pointer-events-none absolute" aria-hidden="true"${scale ? ` data-scale="${scale}"` : ''}></span>`;
@@ -228,6 +234,7 @@
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             if (name === 'forest') { fitForest(); forestLife(); }
+            if (name === 'nest') nestLife();
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
             showEvents();
@@ -270,18 +277,20 @@
                 // Smutná či nemocná sova dýchá pomaleji a drží se svěšeně
                 const low = ['sick', 'weak', 'sad'].includes(v.mood.id) && !sit;
                 body = `
-                    <button type="button" data-action="nest-pet" data-nest-creature="owl" aria-label="${esc(`${v.name}: ${v.mood.text}. Klepni a pohlaď ji`)}" class="hn-spot${low ? ' hn-low' : ''}${asleep || sit ? ' hn-asleep' : ''}${v.evolve ? ' hn-evolve' : ''} absolute left-1/2 -translate-x-1/2">
+                    <button type="button" data-action="nest-pet" data-nest-creature="owl" data-owl-id="${esc(v.id)}" data-pers="${v.personality ? v.personality.id : ''}" aria-label="${esc(`${v.name}: ${v.mood.text}. Klepni a pohlaď ji, podrž a pomazli se`)}" class="hn-spot${low ? ' hn-low' : ''}${asleep || sit ? ' hn-asleep' : ''}${v.evolve ? ' hn-evolve' : ''} absolute left-1/2 -translate-x-1/2">
                         ${shadow(v.scale)}
                         <span class="hn-scale relative block h-full w-full" data-scale="${v.scale}">
                             <span class="hn-act relative block h-full w-full">
                                 <span class="hn-breathe relative block h-full w-full">
                                     <span class="hn-tilt relative block h-full w-full">
                                         <span class="hn-ruffle relative block h-full w-full">
-                                            ${owlCut(c.sp, v.phase, `
-                                                ${img(Nest.owlArt(c.sp, v.phase, asleep ? 'zavrene' : expr), 'absolute inset-0 h-full w-full object-contain', '')}
-                                                ${asleep || expr === 'zavrene' ? '' : img(Nest.owlArt(c.sp, v.phase, 'zavrene'), 'hn-blink absolute inset-0 h-full w-full object-contain')}
-                                                ${img(Nest.owlArt(c.sp, v.phase, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}
-                                                ${asleep || expr === 'zavrene' ? '' : img(Nest.owlArt(c.sp, v.phase, 'zavrene'), 'hn-doze absolute inset-0 h-full w-full object-contain opacity-0')}`)}
+                                            <span class="hn-pet relative block h-full w-full">
+                                                ${liveOwlCut(c.sp, v.phase, `
+                                                    ${img(Nest.owlArt(c.sp, v.phase, asleep ? 'zavrene' : expr), 'absolute inset-0 h-full w-full object-contain', '')}
+                                                    ${asleep || expr === 'zavrene' ? '' : img(Nest.owlArt(c.sp, v.phase, 'zavrene'), 'hn-blink absolute inset-0 h-full w-full object-contain')}
+                                                    ${img(Nest.owlArt(c.sp, v.phase, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}
+                                                    ${asleep || expr === 'zavrene' ? '' : img(Nest.owlArt(c.sp, v.phase, 'zavrene'), 'hn-doze absolute inset-0 h-full w-full object-contain opacity-0')}`)}
+                                            </span>
                                         </span>
                                     </span>
                                 </span>
@@ -433,17 +442,20 @@
                 const c = state.c[id];
                 const gift = Nest.giftReady(state, id, t);
                 const [x, y] = PERCHES[index];
+                const pers = Nest.personality(c, id);
                 // Sovy dýchají, mrkají, rozhlížejí se, protřepávají a občas poskočí na místě, každá po svém (forestLife; létání ne)
                 return `
-                    <button type="button" data-action="nest-owl" data-id="${esc(id)}" data-perch="${index}" aria-label="${esc(`${c.name || 'Sova'}${gift ? ', má pro tebe dárek' : ''}. Klepni a pohlaď ji`)}" class="hn-perch hn-at${index} absolute" data-x="${x}" data-y="${y}">
+                    <button type="button" data-action="nest-owl" data-id="${esc(id)}" data-perch="${index}" data-pers="${pers ? pers.id : ''}" aria-label="${esc(`${c.name || 'Sova'}${gift ? ', má pro tebe dárek' : ''}. Klepni a pohlaď ji`)}" class="hn-perch hn-at${index} absolute" data-x="${x}" data-y="${y}">
                         ${shadow()}
                         <span class="hn-breathe relative block h-full w-full">
                             <span class="hn-fo-look relative block h-full w-full">
                                 <span class="hn-fo-body relative block h-full w-full">
-                                    ${owlCut(c.sp, 5, `
-                                        ${img(Nest.owlArt(c.sp, 5), 'absolute inset-0 h-full w-full object-contain')}
-                                        ${img(Nest.owlArt(c.sp, 5, 'zavrene'), 'hn-fo-blink absolute inset-0 h-full w-full object-contain')}
-                                        ${img(Nest.owlArt(c.sp, 5, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}`)}
+                                    <span class="hn-pet relative block h-full w-full">
+                                        ${liveOwlCut(c.sp, 5, `
+                                            ${img(Nest.owlArt(c.sp, 5), 'absolute inset-0 h-full w-full object-contain')}
+                                            ${img(Nest.owlArt(c.sp, 5, 'zavrene'), 'hn-fo-blink absolute inset-0 h-full w-full object-contain')}
+                                            ${img(Nest.owlArt(c.sp, 5, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}`)}
+                                    </span>
                                 </span>
                             </span>
                         </span>
@@ -543,8 +555,11 @@
                 name = pool.find(([, w]) => (roll -= w) <= 0)[0];
                 o.lastMove = name;
             }
-            if (!o.perch.classList.contains('hn-react')) {
+            // Právě hlazená sova se v klidu nehýbe (reakce má přednost)
+            if (!o.perch.classList.contains('hn-react') && !(Number(o.perch.dataset.petAt || 0) > t - 2600)) {
                 for (const [el, frames, duration, easing = 'ease-out'] of IDLE[name](o)) if (el && el.animate) el.animate(frames, { duration, easing, id: `hnIdle-${name}` });
+                // Protřepání: zvednou se i křídla (snímek s křídly, scripts/hnizdo-art.py)
+                if (name === 'ruffle') flap(o.cut);
                 o.perch.dataset.idle = name;
             }
             later(() => idle(o, kind), kind === 'blink' ? rnd(2400, 7000) * o.rate : rnd(2000, 6500) * o.rate);
@@ -559,7 +574,7 @@
                 const id = perch.dataset.id || '';
                 if (!rhythm.has(id)) rhythm.set(id, { k: rnd(0.8, 1.2), side: Math.random() < 0.5 ? -1 : 1, rate: rnd(0.8, 1.25), br: rnd(3.2, 4.6), brd: -rnd(0, 4.6) });
                 const r = rhythm.get(id);
-                const o = { perch, look: perch.querySelector('.hn-fo-look'), body: perch.querySelector('.hn-fo-body'), blink: perch.querySelector('.hn-fo-blink'), shadow: perch.querySelector('.hn-shadow'), ...r, lastMove: '' };
+                const o = { perch, look: perch.querySelector('.hn-fo-look'), body: perch.querySelector('.hn-fo-body'), blink: perch.querySelector('.hn-fo-blink'), shadow: perch.querySelector('.hn-shadow'), cut: perch.querySelector('.hn-live'), ...r, lastMove: '' };
                 const breathe = perch.querySelector('.hn-breathe');
                 if (breathe) {
                     breathe.style.setProperty('--hn-br', `${r.br.toFixed(2)}s`);
@@ -567,7 +582,30 @@
                 }
                 later(() => idle(o, 'blink'), rnd(300, 4000));
                 if (!still) later(() => idle(o, 'move'), rnd(800, 5500));
+                // Křídla se načtou až chvíli po vykreslení lesa (každá sova jindy), první protřepání počká na ně
+                if (!still) later(() => prepWings(o.cut), rnd(900, 2400));
             });
+        };
+        // Sova v hnízdě: občas (náhodně 8–17 s) se protřepe a zvedne křídla (holátko jen načepýří chmýří). Ne když spí, je smutná
+        // nebo nemocná, právě se o ni pečuje nebo ji hráč hladí; při „omezit pohyb“ vůbec.
+        const nestLife = () => {
+            const owl = deps.appContent.querySelector('[data-nest-creature="owl"]');
+            if (!owl || calm() || owl.classList.contains('hn-asleep') || owl.classList.contains('hn-low')) return;
+            const cutEl = owl.querySelector('.hn-live');
+            const body = owl.querySelector('.hn-ruffle');
+            const k = rnd(0.85, 1.15);
+            later(() => prepWings(cutEl), rnd(900, 1800));
+            const tick = () => {
+                if (!owl.isConnected) return;
+                const t = nowMs();
+                if (!(Number(owl.dataset.petAt || 0) > t - 2600) && !/\bhn-do-/.test(owl.className) && body && body.animate) {
+                    body.animate([{ rotate: '0deg', scale: '1 1' }, { scale: `${1 + 0.05 * k} ${1 - 0.05 * k}`, offset: 0.12 }, { rotate: deg(-4 * k), scale: '0.98 1.03', offset: 0.28 }, { rotate: deg(4 * k), offset: 0.44 }, { rotate: deg(-3 * k), offset: 0.6 }, { rotate: deg(2 * k), offset: 0.76 }, { rotate: '0deg', scale: '1.01 0.99', offset: 0.88 }, { rotate: '0deg', scale: '1 1' }], { duration: rnd(820, 1000), easing: 'ease-out', id: 'hnIdle-ruffle' });
+                    flap(cutEl);
+                    owl.dataset.idle = 'ruffle';
+                }
+                later(tick, rnd(8000, 17000));
+            };
+            later(tick, rnd(3500, 9000));
         };
 
         // ----- Tržnice -----
@@ -771,44 +809,55 @@
             wrap.style.top = `${rect.top - box.top + rect.height * (0.88 - 0.8 * scale) - size * 0.15}px`;
             wrap.style.setProperty('--hs', `${size}px`);
             const heal = kind === 'cure';
-            const count = heal ? 6 : 5;
+            // Radost (víc klepnutí za sebou): větší shluk, srdíčka výš a víc do stran
+            const joy = kind === 'joy';
+            const count = heal ? 6 : joy ? 8 : 5;
             const r = () => Math.random();
             for (let i = 0; i < count; i++) {
                 const el = document.createElement('span');
                 el.className = heal ? 'hn-heal2' : 'hn-heart2';
                 // Střídavě vlevo a vpravo od středu, menší vedlejší srdíčka, první největší uprostřed
-                const side = i === 0 ? 0 : (i % 2 ? -1 : 1) * (0.35 + 0.25 * Math.ceil(i / 2) + r() * 0.2);
-                const k = i === 0 ? 1.1 : 0.62 + r() * 0.3;
+                const side = i === 0 ? 0 : (i % 2 ? -1 : 1) * (0.35 + (joy ? 0.32 : 0.25) * Math.ceil(i / 2) + r() * 0.2);
+                const k = i === 0 ? (joy ? 1.3 : 1.1) : (joy ? 0.7 : 0.62) + r() * 0.3;
                 el.style.setProperty('--hk', k.toFixed(2));
                 el.style.setProperty('--hx0', `${(side * size).toFixed(1)}px`);
                 el.style.setProperty('--hy0', `${(-(i % 3) * size * 0.32).toFixed(1)}px`);
                 el.style.setProperty('--hx1', `${((side + (r() - 0.5) * 1.2) * size).toFixed(1)}px`);
-                el.style.setProperty('--hrise', `${(-(2.6 + r() * 1.3) * size).toFixed(1)}px`);
+                el.style.setProperty('--hrise', `${(-((joy ? 3.2 : 2.6) + r() * 1.3) * size).toFixed(1)}px`);
                 el.style.setProperty('--hr0', `${((r() - 0.5) * 30).toFixed(0)}deg`);
                 el.style.setProperty('--hr1', `${((r() - 0.5) * 36).toFixed(0)}deg`);
-                el.style.setProperty('--hd', `${(i * 0.13 + r() * 0.06).toFixed(2)}s`);
+                el.style.setProperty('--hd', `${(i * (joy ? 0.08 : 0.13) + r() * 0.06).toFixed(2)}s`);
                 el.innerHTML = heal ? '<span>✦</span>' : `<span>${heartSvg()}</span>`;
                 wrap.appendChild(el);
             }
             if (!heal) {
                 // Drobné jiskřičky mezi srdíčky
-                for (let i = 0; i < 2; i++) {
+                for (let i = 0; i < (joy ? 4 : 2); i++) {
                     const el = document.createElement('span');
                     el.className = 'hn-spark2';
                     el.textContent = '✦';
-                    el.style.setProperty('--hx0', `${((i ? 0.9 : -1.0) * size).toFixed(1)}px`);
-                    el.style.setProperty('--hy0', `${(-(0.9 + i * 0.7) * size).toFixed(1)}px`);
+                    el.style.setProperty('--hx0', `${((i % 2 ? 0.9 : -1.0) * (1 + (i >> 1) * 0.6) * size).toFixed(1)}px`);
+                    el.style.setProperty('--hy0', `${(-(0.9 + (i % 2) * 0.7 + (i >> 1) * 0.5) * size).toFixed(1)}px`);
                     el.style.setProperty('--hd', `${(0.25 + i * 0.3).toFixed(2)}s`);
                     wrap.appendChild(el);
                 }
             }
-            const old = fx.querySelectorAll('.hn-hearts');
-            if (old.length >= 3) old[0].remove();
+            addFx(fx, wrap, HEART_LIFE);
+            petting(fx, HEART_LIFE - 400);
+        };
+        // Skupiny efektů (srdíčka, noty, bublina…) v jedné vrstvě: nejvýš FX_MAX naráz (nejstarší zmizí), každá se po době života sama
+        // odstraní, takže ani rychlé klepání nenahromadí uzly
+        const FX_MAX = 4;
+        const addFx = (fx, wrap, life) => {
+            const old = fx.querySelectorAll(':scope > .hn-hearts, :scope > .hn-petfx');
+            for (let i = 0; i <= old.length - FX_MAX; i++) old[i].remove();
             fx.appendChild(wrap);
-            setTimeout(() => wrap.remove(), HEART_LIFE);
-            // „z z z“ spící sovy na chvíli zmizí, ať se se srdíčky nepřekrývá
+            setTimeout(() => wrap.remove(), life);
+        };
+        // „z z z“ spící sovy na chvíli zmizí, ať se s efekty nepřekrývá
+        const petting = (fx, ms) => {
             const stage = fx.closest('[data-nest-stage], [data-forest-box]');
-            if (stage) { stage.classList.add('hn-petting'); clearTimeout(stage.hnPet); stage.hnPet = setTimeout(() => stage.classList.remove('hn-petting'), HEART_LIFE - 400); }
+            if (stage) { stage.classList.add('hn-petting'); clearTimeout(stage.hnPet); stage.hnPet = setTimeout(() => stage.classList.remove('hn-petting'), ms); }
         };
         const react = (kind = 'pet', itemId = null) => {
             const wrap = root();
@@ -826,7 +875,7 @@
             if (!fx) return;
             const boxHtml = fxHtml(kind, itemId);
             const scale = target && target.querySelector('[data-scale]');
-            const clear = () => fx.querySelectorAll(':scope > :not(.hn-hearts)').forEach(el => el.remove());
+            const clear = () => fx.querySelectorAll(':scope > :not(.hn-hearts):not(.hn-petfx)').forEach(el => el.remove());
             clear();
             if (target && target.dataset.nestCreature && boxHtml) fx.insertAdjacentHTML('beforeend', `<span class="hn-fxbox hn-fx-${kind} absolute left-1/2 top-[5.4%] h-[62%] -translate-x-1/2" data-scale="${scale ? scale.dataset.scale : 1}">${boxHtml}</span>`);
             fx.querySelectorAll('[data-scale]').forEach(el => el.style.setProperty('--hn-scale', el.dataset.scale));
@@ -834,6 +883,362 @@
             clearTimeout(fx.hnTimer);
             fx.hnTimer = setTimeout(() => { if (fx.isConnected) clear(); }, (FX_TIME[kind] || 1600) + 100);
         };
+        // ----- Pohlazení sovy (v hnízdě i v Sovím lese): stupňující se a pestré reakce podle Nest.petReaction -----
+        // Každá sova má vlastní počítadlo klepnutí za sebou (Nest.petCombo, zapomene se po PET_DECAY). Pohyb je na vlastní vrstvě .hn-pet
+        // (Web Animations jen s transform, nová reakce plynule navazuje na rozběhnutou), oči jsou vrstvy přes tělo (šťastné, zavřené,
+        // velké, pootevřené jedno oko) a efekty (noty, jiskry, bublina, pírko, obláček) jsou malé SVG a text ve vrstvě [data-nest-fx]
+        // nad hlavou té sovy. Velikost efektů podle velikosti fáze. Při „omezit pohyb“ se nic nehýbe: oči, bubliny a efekty se jen
+        // prolnou na místě. Protřepání křídel (flap) prohodí masku scény za masku se zvednutými křídly a prolne vrstvu křídel.
+        const combos = new Map(); // id sovy → { n, at }
+        const lastPet = new Map(); // id sovy → poslední reakce (stejná se hned neopakuje)
+        const HOLD_MS = 520;
+        const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+        const petImg = (cutEl, src, cls) => {
+            const el = document.createElement('img');
+            el.src = src;
+            el.alt = '';
+            el.draggable = false;
+            el.className = `${cls} absolute inset-0 h-full w-full object-contain`;
+            cutEl.insertBefore(el, cutEl.querySelector(':scope > .hn-shade'));
+            return el;
+        };
+        // Vrstvy očí pro reakce: přidají se až při prvním pohlazení té sovy (první reakce jsou vždy srdíčka, než jsou potřeba, načtou se)
+        const prepOwl = (cutEl) => {
+            if (!cutEl || cutEl.dataset.prep || typeof document === 'undefined') return;
+            cutEl.dataset.prep = '1';
+            const [sp, phase] = cutEl.dataset.owl.split('|');
+            petImg(cutEl, Nest.owlArt(sp, Number(phase), 'zavrene'), 'hn-pe-closed');
+            petImg(cutEl, Nest.owlArt(sp, Number(phase), 'velke'), 'hn-pe-big');
+            if (cutEl.closest('.hn-asleep')) petImg(cutEl, Nest.owlArt(sp, Number(phase)), 'hn-pe-wink');
+        };
+        // Křídla (fáze 2–5): vrstva křídel a maska scény se načtou chvíli po vykreslení; protřepat se dá, až jsou obě dekódované
+        // (maska, která se ještě nenačetla, by sovu na okamžik skryla)
+        const prepWings = (cutEl) => {
+            if (!cutEl || !cutEl.isConnected || !cutEl.dataset.cutWings || cutEl.querySelector('.hn-wings') || typeof Image === 'undefined') return;
+            const [sp, phase] = cutEl.dataset.owl.split('|');
+            const wings = petImg(cutEl, Nest.wingArt(sp, Number(phase)), 'hn-wings');
+            // Maska s křídly je už teď na (neviditelné) vrstvě křídel: prohlížeč ji načte jako obrázek CSS, takže při první výměně
+            // masky scény sova ani na snímek nezmizí (maska, která se ještě načítá, by ji skryla)
+            wings.style.setProperty('--hn-wing-mask', `url("${cutEl.dataset.cutWings}")`);
+            const mask = new Image();
+            mask.src = cutEl.dataset.cutWings;
+            cutEl.hnWingMask = mask;
+            const ready = (el) => (el.decode ? el.decode() : Promise.resolve());
+            const frame = () => new Promise(done => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => requestAnimationFrame(done)) : done()));
+            Promise.all([ready(wings), ready(mask)]).then(frame).then(() => { wings.dataset.ready = '1'; }).catch(() => {});
+        };
+        // Protřepání křídel: dvakrát zvednout a složit. Snímek s křídly se střídá s tělem natvrdo (jako kreslená animace) a ve stejném
+        // okamžiku se vymění maska scény (obě animace mají stejný průběh, takže se nikdy nerozejdou): průsvitné prolínání by mimo
+        // obrys těla ukázalo světlo scény bez peří. Pohyb těla (přikrčení, zavrtění) dodá volající. Bez pohybu se křídla nezvedají.
+        const FLAP = [[0.06, 1], [0.36, 0], [0.5, 1], [0.86, 0]];
+        const flap = (cutEl, ms = 680) => {
+            const wings = cutEl && cutEl.querySelector('.hn-wings');
+            if (calm() || !wings || wings.dataset.ready !== '1' || !wings.animate || (wings.hnFlap && wings.hnFlap.playState === 'running')) return false;
+            const masks = [`url("${cutEl.dataset.cut}")`, `url("${cutEl.dataset.cutWings}")`];
+            const frames = (value) => {
+                const list = [{ offset: 0, ...value(0) }];
+                let up = 0;
+                for (const [offset, next] of FLAP) { list.push({ offset, ...value(up) }, { offset, ...value(next) }); up = next; }
+                list.push({ offset: 1, ...value(0) });
+                return list;
+            };
+            const timing = { duration: ms, easing: 'linear' };
+            wings.hnFlap = wings.animate(frames(on => ({ opacity: on })), { ...timing, id: 'hnWings' });
+            cutEl.animate(frames(on => ({ maskImage: masks[on], webkitMaskImage: masks[on] })), { ...timing, id: 'hnWings-maska' });
+            return true;
+        };
+        // Animace s plynulým navázáním: nová začne z právě vykreslené hodnoty (transform nebo opacity) a předchozí se zruší
+        const run = (el, prop, frames, duration, { easing = 'ease-out', delay = 0, name = 'pet' } = {}) => {
+            if (!el || !el.animate) return null;
+            const from = getComputedStyle(el)[prop];
+            if (el.hnPetAnim) { try { el.hnPetAnim.cancel(); } catch (e) { /* už doběhla */ } }
+            const list = frames.map((f, i) => (i === 0 ? { ...f, [prop]: from === 'none' && prop === 'transform' ? 'none' : from } : f));
+            const anim = el.animate(list, { duration, easing, delay, fill: 'backwards', id: `hnPet-${name}` });
+            el.hnPetAnim = anim;
+            return anim;
+        };
+        // Pohyb celé sovy (jen bez „omezit pohyb“); keyframes jako transform (počátek 50 % 88 % = u nohou)
+        const move = (o, name, frames, duration, easing) => {
+            if (calm()) return;
+            run(o.pet, 'transform', [{ transform: 'none' }, ...frames.map(([offset, transform]) => ({ offset, transform })), { transform: 'none' }], duration, { easing, name });
+        };
+        // Oči: vrstva se prolne, chvíli zůstane a zase zmizí (i při „omezit pohyb“)
+        const eyes = (el, hold, delay = 0, name = 'oci') => {
+            if (!el) return;
+            const total = hold + 340;
+            run(el, 'opacity', [{ opacity: 0 }, { opacity: 1, offset: 120 / total }, { opacity: 1, offset: (120 + hold) / total }, { opacity: 0 }], total, { easing: 'linear', delay, name });
+        };
+        // Stín u nohou se při poskoku zmenší
+        const shadowHop = (o, duration, lift = 0.7) => {
+            if (calm() || !o.shadow || !o.shadow.animate) return;
+            o.shadow.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: `scale(${lift})`, opacity: 0.55, offset: 0.45 }, { transform: 'scale(1)', opacity: 1 }], { duration, easing: 'ease-in-out', id: 'hnPet-stin' });
+        };
+        // Kde je sova ve vrstvě efektů: střed, temeno, zobák, velikost efektů a strana pro bublinu (k bližšímu okraji ne)
+        const where = (target) => {
+            const stage = target.closest('[data-nest-stage], [data-forest-box]');
+            const fx = stage && stage.querySelector('[data-nest-fx]');
+            if (!fx) return null;
+            const box = fx.getBoundingClientRect();
+            const rect = target.getBoundingClientRect();
+            const scaleEl = target.querySelector('[data-scale]');
+            const scale = scaleEl ? Number(scaleEl.dataset.scale) || 1 : 1;
+            const size = Math.max(14, Math.min(30, rect.width * scale * 0.17));
+            const x = rect.left - box.left + rect.width / 2;
+            return {
+                fx, size, x, head: rect.top - box.top + rect.height * (0.88 - 0.8 * scale), owlH: rect.height * 0.78 * scale, owlW: rect.width * scale,
+                side: x > box.width * 0.56 ? -1 : 1
+            };
+        };
+        const SVG = {
+            note: (a) => `<svg viewBox="0 0 24 28" aria-hidden="true" class="block h-full w-full"><path d="M9 4.5 21 1.5v17.2a4.3 3.6 0 1 1-2.4-3.2V7.2L11.4 9v12.7A4.3 3.6 0 1 1 9 18.5Z" fill="${a}" stroke="#3b1d2a" stroke-opacity="0.35" stroke-width="0.8"/></svg>`,
+            star: (c) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="block h-full w-full"><path d="M12 1.5l2.6 7.1 7.6.3-6 4.7 2.1 7.3L12 16.7l-6.3 4.2 2.1-7.3-6-4.7 7.6-.3z" fill="${c}" stroke="#7a4a00" stroke-opacity="0.35" stroke-width="0.8"/></svg>`,
+            swirl: () => '<svg viewBox="0 0 32 32" aria-hidden="true" class="block h-full w-full"><path d="M16 16.5c0-1.6 2.6-1.5 2.6.3 0 2.4-3.6 2.9-5 .6-1.8-2.9 1.4-6.2 4.6-5.3 4 1.1 4.7 6.6 1.7 9.2-3.6 3.2-9.8 1.6-10.9-3.2C7.8 12.4 12.6 7.4 18 8c6 .7 9 7.3 6.3 12.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M16 16.5c0-1.6 2.6-1.5 2.6.3 0 2.4-3.6 2.9-5 .6-1.8-2.9 1.4-6.2 4.6-5.3 4 1.1 4.7 6.6 1.7 9.2-3.6 3.2-9.8 1.6-10.9-3.2C7.8 12.4 12.6 7.4 18 8c6 .7 9 7.3 6.3 12.4" fill="none" stroke="#8b5cf6" stroke-width="1.1" stroke-linecap="round"/></svg>',
+            puff: () => '<svg viewBox="0 0 32 22" aria-hidden="true" class="block h-full w-full"><path d="M8 20.5a6 6 0 0 1-1.3-11.9A7.5 7.5 0 0 1 21 6.2a6.2 6.2 0 0 1 3.4 11.9 4 4 0 0 1-3.4 2.4Z" fill="#fff" fill-opacity="0.92" stroke="#94a3b8" stroke-opacity="0.6" stroke-width="1"/></svg>',
+            feather: () => '<svg viewBox="0 0 20 34" aria-hidden="true" class="block h-full w-full"><path d="M10 1.5c5.6 4.6 7.2 12.4 4.4 19.6-1.3 3.4-3 5.6-4.4 6.8-1.4-1.2-3.1-3.4-4.4-6.8C2.8 13.9 4.4 6.1 10 1.5Z" fill="#f5ead6" stroke="#8a5a3b" stroke-width="1.1"/><path d="M10 4.5v28" stroke="#8a5a3b" stroke-width="1.1" stroke-linecap="round"/><path d="M10 12 6.8 9.4M10 17l-3.6-2.8M10 12l3.2-2.6M10 17l3.6-2.8M10 22l-2.8-2.2M10 22l2.8-2.2" stroke="#c9a27a" stroke-width="0.9" stroke-linecap="round"/></svg>',
+            fluff: () => '<svg viewBox="0 0 12 12" aria-hidden="true" class="block h-full w-full"><circle cx="6" cy="6" r="4.6" fill="#fff8ec" fill-opacity="0.95" stroke="#c9a27a" stroke-opacity="0.6"/></svg>'
+        };
+        const NOTE_COLORS = ['#ffd166', '#8ecae6', '#f4a3c4', '#b5e48c'];
+        const STAR_COLORS = ['#ffe27a', '#fff3b8', '#ffd166'];
+        // Skupina efektů u hlavy sovy; part = jeden efekt s pohybem (bez „omezit pohyb“ jen prolnutí na výchozím místě)
+        const fxGroup = (a, kind, life) => {
+            const wrap = document.createElement('span');
+            wrap.className = 'hn-petfx pointer-events-none absolute';
+            wrap.setAttribute('aria-hidden', 'true');
+            wrap.dataset.petFx = kind;
+            wrap.style.left = `${a.x}px`;
+            wrap.style.top = `${a.head}px`;
+            wrap.style.setProperty('--hs', `${a.size}px`);
+            addFx(a.fx, wrap, life);
+            petting(a.fx, life);
+            return wrap;
+        };
+        const part = (wrap, cls, html, [x, y], frames, duration, { delay = 0, easing = 'ease-out', text = '' } = {}) => {
+            const el = document.createElement('span');
+            el.className = `${cls} absolute`;
+            if (text) { const inner = document.createElement('span'); inner.textContent = text; el.appendChild(inner); } else el.innerHTML = html;
+            el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+            wrap.appendChild(el);
+            if (!el.animate) return el;
+            const at = (dx, dy, extra = '') => `translate(${(x + dx).toFixed(1)}px, ${(y + dy).toFixed(1)}px)${extra ? ` ${extra}` : ''}`;
+            const still = calm();
+            const list = still ? [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }]
+                : frames.map(([offset, dx, dy, opacity, extra]) => ({ offset, transform: at(dx, dy, extra), opacity }));
+            el.animate(list, { duration, delay, easing, fill: 'both', id: `hnPet-fx-${cls}` });
+            return el;
+        };
+        // Bublina s krátkým textem („Hú!“, „Hmpf!“…) vedle hlavy, ke středu scény
+        const bubble = (a, text, delay = 0, life = 1500) => {
+            if (!text) return;
+            const wrap = fxGroup(a, 'bublina', life + delay + 200);
+            const x = a.side * (a.owlW * 0.36 + a.size * 0.4);
+            const y = a.size * 0.5;
+            part(wrap, `hn-say${a.side < 0 ? ' hn-say-l' : ''}`, '', [x, y], [[0, 0, 6, 0, 'scale(0.4)'], [0.14, 0, -2, 1, 'scale(1.1)'], [0.24, 0, 0, 1, 'scale(1)'], [0.8, 0, -2, 1, 'scale(1)'], [1, 0, -8, 0, 'scale(0.9)']], life, { delay, text, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' });
+        };
+        const notes = (a, count, life = 1800, spread = 1) => {
+            const wrap = fxGroup(a, 'noty', life + 400);
+            for (let i = 0; i < count; i++) {
+                const side = (i % 2 ? 1 : -1) * (0.5 + 0.35 * i) * spread;
+                const x = side * a.size;
+                const rise = -(2.4 + Math.random()) * a.size;
+                part(wrap, 'hn-note', SVG.note(NOTE_COLORS[i % NOTE_COLORS.length]), [x, -a.size * 0.2],
+                    [[0, 0, 6, 0, 'scale(0.4) rotate(-12deg)'], [0.18, side * 2, rise * 0.25, 1, 'scale(1.05) rotate(10deg)'], [0.45, -side * 3, rise * 0.55, 1, 'scale(1) rotate(-10deg)'], [0.75, side * 4, rise * 0.8, 1, 'rotate(8deg)'], [1, side * 2, rise, 0, 'scale(0.8) rotate(-6deg)']],
+                    life, { delay: i * 160, easing: 'ease-in-out' });
+            }
+        };
+        const sparkles = (a, count, radius = 2.2, life = 900, y0 = 0.6) => {
+            const wrap = fxGroup(a, 'jiskry', life + 300);
+            for (let i = 0; i < count; i++) {
+                const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+                const dx = Math.cos(ang) * radius * a.size;
+                const dy = Math.sin(ang) * radius * a.size * 0.8;
+                part(wrap, 'hn-twinkle', SVG.star(STAR_COLORS[i % STAR_COLORS.length]), [0, a.size * y0],
+                    [[0, 0, 0, 0, 'scale(0.2)'], [0.3, dx * 0.6, dy * 0.6, 1, 'scale(1.1) rotate(40deg)'], [1, dx, dy, 0, 'scale(0.5) rotate(120deg)']], life, { delay: i * 30 });
+            }
+        };
+        const fluffs = (a, count, life = 900) => {
+            const wrap = fxGroup(a, 'chmyri', life + 300);
+            for (let i = 0; i < count; i++) {
+                const side = i % 2 ? 1 : -1;
+                const y = a.owlH * (0.42 + 0.12 * (i >> 1));
+                part(wrap, 'hn-fluff', SVG.fluff(), [side * a.owlW * 0.3, y],
+                    [[0, 0, 0, 0, 'scale(0.4)'], [0.25, side * a.size * 0.6, -a.size * 0.2, 1, 'scale(1)'], [1, side * a.size * 1.4, a.size * 0.6, 0, 'scale(0.6)']], life, { delay: i * 50 });
+            }
+        };
+        // Jednotlivé reakce (o = sova: pet, cut, oči, stín; a = poloha efektů)
+        const PET = {
+            srdicka: (o, a) => {
+                burst(a.fx, o.target, 'pet');
+                eyes(o.happy, 900);
+                move(o, 'poskok', [[0.15, 'scale(1.07, 0.92)'], [0.42, 'translateY(-9%) scale(0.95, 1.06)'], [0.7, 'scale(1.05, 0.95)'], [0.86, 'scale(0.99, 1.01)']], 620, 'cubic-bezier(0.3, 0.7, 0.4, 1)');
+                shadowHop(o, 620);
+                return 'nestPet';
+            },
+            radost: (o, a) => {
+                burst(a.fx, o.target, 'joy');
+                eyes(o.happy, 1500);
+                move(o, 'zavrteni', [[0.12, 'scale(1.06, 0.94)'], [0.26, 'rotate(-7deg) scale(0.98, 1.03)'], [0.42, 'rotate(7deg)'], [0.58, 'rotate(-5deg)'], [0.74, 'rotate(4deg) scale(1.02, 0.98)'], [0.88, 'rotate(-1deg)']], 1000, 'ease-in-out');
+                return 'nestPet';
+            },
+            rozhled: (o, a) => {
+                eyes(o.big, 1300, 100);
+                bubble(a, o.r.bubble, 250, 1300);
+                move(o, 'rozhled', [[0.18, 'rotate(-11deg)'], [0.42, 'rotate(-10deg)'], [0.58, 'rotate(12deg)'], [0.84, 'rotate(11deg)']], 1800, 'ease-in-out');
+                return 'nestPet';
+            },
+            noty: (o, a) => {
+                notes(a, 4);
+                eyes(o.happy, 1500);
+                move(o, 'pohupovani', [[0.2, 'rotate(-6deg) translateY(-2%)'], [0.4, 'rotate(6deg)'], [0.6, 'rotate(-6deg) translateY(-2%)'], [0.8, 'rotate(5deg)']], 1500, 'ease-in-out');
+                return 'nestNotes';
+            },
+            piruet: (o, a) => {
+                eyes(o.happy, 900);
+                sparkles(a, 6, 2.2, 900, 1.2);
+                move(o, 'piruetka', [[0.14, 'translateY(0) scale(1.08, 0.9)'], [0.3, 'translateY(-15%) scale(1, 1)'], [0.4, 'translateY(-17%) scale(-1, 1)'], [0.52, 'translateY(-17%) scale(-1, 1)'], [0.64, 'translateY(-14%) scale(1, 1)'], [0.78, 'translateY(0) scale(1.07, 0.92)'], [0.9, 'translateY(0) scale(0.99, 1.01)']], 950, 'ease-in-out');
+                shadowHop(o, 900, 0.65);
+                return 'nestPet';
+            },
+            hu: (o, a) => {
+                bubble(a, o.r.bubble, 120, 1400);
+                eyes(o.big, 700);
+                move(o, 'nacepyreni', [[0.2, 'scale(1.13, 1.1)'], [0.34, 'scale(0.95, 0.97)'], [0.5, 'scale(1.06, 1.05)'], [0.7, 'scale(0.99)']], 900, 'ease-out');
+                fluffs(a, 4);
+                return 'nestHoot';
+            },
+            kridla: (o, a) => {
+                const wings = flap(o.cut);
+                if (!wings) fluffs(a, 4);
+                sparkles(a, 3, 1.8, 800, 1.6);
+                eyes(o.happy, 800);
+                move(o, 'protrepani', [[0.12, 'scale(1.06, 0.95)'], [0.3, 'rotate(-4deg) scale(1.03, 1.02)'], [0.5, 'rotate(4deg) scale(1.05, 0.97)'], [0.7, 'rotate(-2deg)'], [0.86, 'scale(1.01, 0.99)']], 680, 'ease-in-out');
+                return 'nestPet';
+            },
+            tanec: (o, a) => {
+                notes(a, 3, 1700, 1.3);
+                eyes(o.happy, 1500);
+                move(o, 'tanec', [[0.12, 'translate(-6%, -5%) rotate(-9deg)'], [0.25, 'translate(-6%, 0) rotate(-4deg) scale(1.04, 0.96)'], [0.38, 'translate(6%, -5%) rotate(9deg)'], [0.5, 'translate(6%, 0) rotate(4deg) scale(1.04, 0.96)'], [0.63, 'translate(-6%, -5%) rotate(-9deg)'], [0.76, 'translate(-4%, 0) scale(1.04, 0.96)'], [0.9, 'translateY(-6%) scale(0.97, 1.03)']], 1600, 'ease-in-out');
+                shadowHop(o, 1600, 0.85);
+                return 'nestNotes';
+            },
+            otravena: (o, a) => {
+                eyes(o.big, 500);
+                eyes(o.closed, 1000, 650, 'oci2');
+                const wrap = fxGroup(a, 'motani', 1900);
+                part(wrap, 'hn-swirl', SVG.swirl(), [0, -a.size * 0.6], [[0, 0, 0, 0, 'scale(0.3) rotate(0deg)'], [0.2, 0, 0, 1, 'scale(1) rotate(200deg)'], [0.7, 0, 0, 1, 'scale(1) rotate(560deg)'], [1, 0, -4, 0, 'scale(0.6) rotate(720deg)']], 1300, { easing: 'linear' });
+                for (let i = 0; i < 3; i++) {
+                    const steps = 8;
+                    const frames = Array.from({ length: steps + 1 }, (_, k) => {
+                        const ang = (k / steps) * Math.PI * 2 + (i * Math.PI * 2) / 3;
+                        return [k / steps, Math.cos(ang) * a.size * 1.5, -a.size * 0.5 + Math.sin(ang) * a.size * 0.45, k === 0 || k === steps ? 0 : 1, `scale(${(0.7 + 0.3 * Math.sin(ang)).toFixed(2)})`];
+                    });
+                    part(wrap, 'hn-orbit', SVG.star(STAR_COLORS[i]), [0, 0], frames, 1300, { easing: 'linear' });
+                }
+                bubble(a, o.r.bubble, 500, 1200);
+                const puffs = fxGroup(a, 'oblacek', 1500);
+                for (let i = 0; i < 2; i++) part(puffs, 'hn-puff', SVG.puff(), [a.side * (0.2 + i * 0.3) * a.size, a.owlH * 0.28], [[0, 0, 0, 0, 'scale(0.4)'], [0.3, a.side * a.size * 0.6, -a.size * 0.2, 0.9, 'scale(1)'], [1, a.side * a.size * 1.4, -a.size * 0.5, 0, 'scale(1.3)']], 800, { delay: 550 + i * 90 });
+                move(o, 'otraveni', [[0.06, 'rotate(-4deg)'], [0.12, 'rotate(4deg)'], [0.18, 'rotate(-3deg)'], [0.26, 'none'], [0.38, 'translateX(-3%) rotate(-10deg) scale(0.95, 1)'], [0.82, 'translateX(-3%) rotate(-10deg) scale(0.95, 1)']], 1900, 'ease-in-out');
+                return 'nestHmpf';
+            },
+            mazleni: (o, a) => {
+                eyes(o.closed, 2000);
+                const wrap = fxGroup(a, 'vrneni', 2400);
+                for (let i = 0; i < 3; i++) {
+                    const x = (i - 1) * a.size * 0.9;
+                    part(wrap, 'hn-purr', `<span>${heartSvg()}</span>`, [x, -a.size * (0.2 + (i % 2) * 0.4)], [[0, 0, 4, 0, 'scale(0.3)'], [0.2, 0, 0, 1, 'scale(0.9)'], [0.35, 0, -2, 1, 'scale(0.7)'], [0.5, 0, -4, 1, 'scale(0.95)'], [0.65, 0, -6, 1, 'scale(0.72)'], [1, 0, -16, 0, 'scale(0.6)']], 1900, { delay: i * 220, easing: 'ease-in-out' });
+                }
+                if (o.target.dataset.pers === 'ospala' || o.target.classList.contains('hn-asleep')) part(wrap, 'hn-zz', '', [a.side * a.size * 1.2, -a.size * 0.4], [[0, 0, 0, 0, 'scale(0.5)'], [0.3, 4, -8, 1, 'scale(1)'], [1, 12, -28, 0, 'scale(1.2)']], 1700, { delay: 500, text: 'z' });
+                move(o, 'pritulni', [[0.25, 'rotate(4deg) scale(1.03, 0.97)'], [0.5, 'rotate(3deg) scale(1.02, 0.98)'], [0.75, 'rotate(4deg) scale(1.03, 0.97)']], 2200, 'ease-in-out');
+                return 'nestPet';
+            },
+            rozespala: (o, a) => {
+                if (o.wink) eyes(o.wink, 650, 150);
+                bubble(a, o.r.bubble, 200, 1300);
+                move(o, 'zavrteni-ve-spanku', [[0.3, 'scale(1.02, 0.98)'], [0.6, 'rotate(-2deg) scale(1.01, 0.99)']], 1100, 'ease-in-out');
+                return 'nestMhm';
+            },
+            pirko: (o, a) => {
+                eyes(o.big, 1100, 150);
+                const wrap = fxGroup(a, 'pirko', 2800);
+                const fall = a.owlH * 0.5;
+                part(wrap, 'hn-feather', SVG.feather(), [a.side * a.owlW * 0.22, a.owlH * 0.45],
+                    [[0, 0, 0, 0, 'rotate(-20deg) scale(0.6)'], [0.1, a.side * 6, -8, 1, 'rotate(10deg) scale(1)'], [0.3, -a.side * 10, fall * 0.3, 1, 'rotate(-30deg)'], [0.5, a.side * 12, fall * 0.55, 1, 'rotate(25deg)'], [0.7, -a.side * 8, fall * 0.8, 1, 'rotate(-20deg)'], [0.85, a.side * 4, fall * 0.95, 1, 'rotate(10deg)'], [1, a.side * 4, fall, 0, 'rotate(60deg) scale(0.9)']],
+                    2500, { easing: 'ease-in-out' });
+                move(o, 'leknuti', [[0.15, 'translateY(-5%) scale(0.96, 1.05)'], [0.35, 'scale(1.03, 0.97)'], [0.55, 'none']], 700, 'ease-out');
+                return 'nestPet';
+            },
+            kychnuti: (o, a) => {
+                eyes(o.closed, 420);
+                bubble(a, o.r.bubble, 380, 1200);
+                const wrap = fxGroup(a, 'kychnuti', 1600);
+                for (let i = 0; i < 4; i++) {
+                    const dx = (i - 1.5) * a.size * 0.7;
+                    part(wrap, 'hn-puff hn-puff-s', SVG.puff(), [0, a.owlH * 0.26], [[0, 0, 0, 0, 'scale(0.3)'], [0.25, dx * 0.6, a.size * 0.3, 0.95, 'scale(0.8)'], [1, dx * 1.5, a.size * 0.9, 0, 'scale(1.3)']], 900, { delay: 380 + i * 40 });
+                }
+                move(o, 'kychnuti', [[0.3, 'translateY(1%) rotate(-3deg) scale(0.97, 1.05)'], [0.42, 'translateY(3%) rotate(5deg) scale(1.08, 0.9)'], [0.56, 'scale(0.98, 1.02)'], [0.7, 'scale(1.01, 0.99)']], 1000, 'ease-in-out');
+                return 'nestSneeze';
+            }
+        };
+        // Klepnutí (nebo podržení) na sovu: počítadlo, výběr reakce, provedení. Vrací reakci (pro testy a zvuk).
+        const petOwl = (target, { hold = false } = {}) => {
+            const cutEl = target && target.isConnected && target.querySelector('.hn-live');
+            if (!cutEl || typeof document === 'undefined') return null;
+            prepOwl(cutEl);
+            prepWings(cutEl);
+            const id = target.dataset.id || target.dataset.owlId || 'hnizdo';
+            const t = nowMs();
+            const combo = hold ? (combos.get(id) || { n: 0, at: t }) : Nest.petCombo(combos.get(id), t);
+            combos.set(id, combo);
+            const phase = Number(cutEl.dataset.owl.split('|')[1]) || 1;
+            // Smutná nebo nemocná sova se jen tiše raduje (srdíčka, šťastné oči), nerozjaří se ani neotráví
+            const low = target.classList.contains('hn-low');
+            const r = Nest.petReaction({ n: low ? Math.min(combo.n, 2) : combo.n, hold, asleep: target.classList.contains('hn-asleep'), phase, pers: target.dataset.pers || '', last: lastPet.get(id) || '' });
+            lastPet.set(id, r.id);
+            target.dataset.pet = r.id;
+            target.dataset.petTier = String(r.tier);
+            target.dataset.petN = String(combo.n);
+            target.dataset.petAt = String(Math.round(t));
+            const a = where(target);
+            if (!a) return r;
+            const o = {
+                r, target, cut: cutEl, pet: target.querySelector('.hn-pet'), shadow: target.querySelector('.hn-shadow'),
+                happy: cutEl.querySelector('.hn-happy'), closed: cutEl.querySelector('.hn-pe-closed'), big: cutEl.querySelector('.hn-pe-big'), wink: cutEl.querySelector('.hn-pe-wink')
+            };
+            const tone = PET[r.id](o, a);
+            sound(tone);
+            return r;
+        };
+        // Podržení prstu na sově = mazlení (klepnutí, které po něm přijde, se už nepočítá)
+        const holdOwl = (owl) => {
+            const id = owl.dataset.id || Nest.nestId(load());
+            petSave(id);
+            petOwl(owl, { hold: true });
+        };
+        const petSave = (id) => {
+            const state = load();
+            const c = id && state.c[id];
+            if (!c || !c.hatched || c.pet === today()) return;
+            const result = Nest.pet(state, id, today());
+            if (result.ok) save(result.state);
+        };
+        const held = (button) => {
+            if (!button.hnHeld || nowMs() - button.hnHeld > 1500) return false;
+            button.hnHeld = 0;
+            return true;
+        };
+        if (deps.appContent && deps.appContent.addEventListener) {
+            let press = null;
+            const OWL = '[data-nest-creature="owl"], [data-action="nest-owl"]';
+            const release = () => { if (press) { clearTimeout(press.timer); press = null; } };
+            deps.appContent.addEventListener('pointerdown', (event) => {
+                const owl = event.target && event.target.closest ? event.target.closest(OWL) : null;
+                release();
+                if (!owl || (typeof event.button === 'number' && event.button > 0)) return;
+                press = { x: event.clientX, y: event.clientY, timer: setTimeout(() => { press = null; if (!owl.isConnected) return; owl.hnHeld = nowMs(); holdOwl(owl); }, HOLD_MS) };
+            });
+            deps.appContent.addEventListener('pointermove', (event) => { if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 14) release(); });
+            for (const type of ['pointerup', 'pointercancel']) deps.appContent.addEventListener(type, release);
+            deps.appContent.addEventListener('contextmenu', (event) => { if (event.target && event.target.closest && event.target.closest(OWL)) event.preventDefault(); });
+        }
         // Peříčka za péči přiletí od sovy do počítadla (oblouk: vodorovně rovnoměrně, svisle se zrychlením), počítadlo poskočí
         const flyFeathers = (count) => {
             const wrap = root();
@@ -1691,11 +2096,10 @@
             'nest-pet': (button) => {
                 const state = load();
                 const id = Nest.nestId(state);
-                if (!id) return;
-                if (state.c[id].hatched) { const result = Nest.pet(state, id, today()); if (result.ok) save(result.state); }
-                sound('nestPet');
-                react('pet');
-                void button;
+                if (!id || held(button)) return;
+                if (!state.c[id].hatched) { sound('nestPet'); react('pet'); return; }
+                petSave(id);
+                if (!petOwl(button)) { sound('nestPet'); react('pet'); }
             },
             'nest-hatch': () => hatchNow(),
             'nest-menu': () => openMenu(),
@@ -1730,13 +2134,12 @@
             'nest-sit-end': () => openSit(),
             'nest-owl': (button) => {
                 const id = button.dataset.id;
-                const result = Nest.pet(load(), id, today());
-                if (result.ok) save(result.state);
-                forestPick = id;
-                sound('nestPet');
-                render();
+                if (held(button)) return;
+                petSave(id);
+                // Karta sovy se ukáže při prvním klepnutí; další klepnutí na tutéž sovu už obrazovku nepřekreslují (reakce se stupňují)
+                if (forestPick !== id || !deps.appContent.querySelector('[data-forest-card]')) { forestPick = id; render(); }
                 const again = deps.appContent.querySelector(`[data-action="nest-owl"][data-id="${id}"]`);
-                if (again) { again.classList.add('hn-picked'); react('pet'); }
+                if (again) { again.classList.add('hn-picked'); petOwl(again); }
             },
             'nest-gift': (button) => {
                 const result = Nest.claimGift(load(), button.dataset.id, today());

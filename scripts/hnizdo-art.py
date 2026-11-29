@@ -33,6 +33,13 @@
 #    okrajem. Bílá barva, jen průhlednost; stejný rám a posun jako obrázek, takže sedí pixel po pixelu. Výrazy mají průhlednost těla,
 #    proto jedna maska těla platí pro tělo i všechny výrazy (mrkání, šťastné oči). Vlastní obrázky bez okraje by zdvojnásobily velikost.
 #    Druhy sov se berou ze zdrojů (každé branding/hnizdo/hnizdo-<druh>-<1–5>.png), nový druh stačí do zdrojů přidat.
+#  - Sovy bez děr v peří (owl_cutout): uzavřené průhledné plochy, kolem kterých není krémový okraj samolepky (šedý závoj sýce rousného,
+#    šedé peří puštíka bradatého s bílými lemy vypadá pro cut() jako mezera) se vyplní původní kresbou; mezery mezi nohama zůstanou.
+#  - Protřepání křídel <tělo>-kridla.png (docs/OBRAZKY.md č. 930–981, fáze 2–5): generátor obrázek občas o pár pixelů posune nebo
+#    pootočí, proto se nejdřív zarovná na tělo (afinní ECC podle obličeje, jen když to obličeji zřetelně pomůže). Pak se vezmou jen
+#    velké souvislé změny (křídla; tenké čáry z drobného překreslení a oči s kořenem zobáku nikdy): <tělo>-kridla.webp je vrstva jen
+#    s křídly přes tělo (jinde průhledná, takže pod ní dál fungují výrazy a mrkání) a <tělo>-kridla-scena.webp maska scény celé sovy
+#    se zvednutými křídly (mimo křídla přesně maska těla). Hra při protřepání střídá vrstvu a masku natvrdo ve stejném okamžiku.
 # Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
 # Spuštění: python3 scripts/hnizdo-art.py [název …] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
 import glob, importlib.util, os, re, sys
@@ -51,6 +58,8 @@ spec.loader.exec_module(icons)
 SPECIES = sorted({m.group(1) for m in (re.match(r'^hnizdo-([a-z0-9-]+)-[1-5]\.png$', os.path.basename(p)) for p in glob.glob(os.path.join(SRC, 'hnizdo-*-*.png'))) if m})
 PHASES = [1, 2, 3, 4, 5]
 EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke']
+# Snímek protřepání křídel (fáze 2–5; holátko má jen chmýří, protřepe se kódem)
+WINGS = 'kridla'
 EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
         'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke']
 SHELLS = ['skorapka-spodni', 'skorapka-vicko']
@@ -129,20 +138,126 @@ def eye_mask(body, expr, alpha):
     return cv2.GaussianBlur(filled.astype(np.float32), (0, 0), 4) * (alpha / 255)
 
 
+HOLE_CREAM = 0.8  # skutečná mezera (mezi nohama) má kolem sebe celý krémový okraj samolepky; díra v peří ne
+
+
+def owl_cutout(name):
+    """Vyříznutá sova bez děr v peří: cut() z topic-icons.py dělá průhledné uzavřené plochy barvy pozadí lemované krémovou
+    barvou (mezera mezi nohama), jenže šedý závoj sýce rousného a šedé peří puštíka bradatého s bílými lemy vypadá podobně.
+    Uzavřená díra, kolem které není (skoro) celý krémový okraj (prstenec 1–6 px), se proto vyplní původní kresbou; skutečné
+    mezery mezi nohama (krémový lem kolem dokola) zůstanou průhledné."""
+    arr = cutout(name)
+    alpha = arr[..., 3]
+    clear = (alpha < 128).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(clear, connectivity=4)
+    h, w = alpha.shape
+    a = raw(name)
+    holes = []
+    for i in range(1, count):
+        x, y, ww, hh, _ = stats[i]
+        if x == 0 or y == 0 or x + ww >= w or y + hh >= h: continue
+        y0, y1, x0, x1 = max(0, y - 8), min(h, y + hh + 8), max(0, x - 8), min(w, x + ww + 8)
+        comp = (labels[y0:y1, x0:x1] == i).astype(np.uint8)
+        ring = (cv2.dilate(comp, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) > 0) & (cv2.dilate(comp, np.ones((3, 3), np.uint8)) == 0)
+        if not ring.any() or cream_ratio(a[y0:y1, x0:x1][ring]) < HOLE_CREAM: holes.append(i)
+    if holes:
+        fill = cv2.dilate(np.isin(labels, holes).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        arr = arr.copy()
+        arr[fill] = np.dstack([raw(name), np.full(alpha.shape, 255, np.float32)])[fill]
+    return arr
+
+
 def owls(species, phase, wanted):
     base = f'hnizdo-{species}-{phase}'
     names = [base] + [f'{base}-{e}' for e in EXPRESSIONS if os.path.exists(src(f'{base}-{e}'))]
-    if wanted and not any(n in wanted for n in names + [f'{base}-scena']): return []
-    body = cutout(base)
+    wings = f'{base}-{WINGS}' if os.path.exists(src(f'{base}-{WINGS}')) else ''
+    if wanted and not any(n in wanted for n in names + [f'{base}-scena'] + ([wings, f'{wings}-scena'] if wings else [])): return []
+    body = owl_cutout(base)
     dy = line_shift(body[..., 3])
-    paths = [save(body, base, dy), save_scene(raw(base), body[..., 3], base, dy)]
+    paths = []
+    if not wanted or any(n in wanted for n in names + [f'{base}-scena']):
+        paths += [save(body, base, dy), save_scene(raw(base), body[..., 3], base, dy)]
+    # Snímek křídel závisí na těle (průhlednost, maska scény mimo křídla): s tělem se dělá znovu i on
+    if wings and (not wanted or any(n in wanted for n in [base, f'{base}-scena', wings, f'{wings}-scena'])):
+        paths += wing_frame(base, body, dy)
     if wanted and not any(n in wanted for n in names): return paths
     for name in names[1:]:
-        expr = cutout(name)
+        expr = owl_cutout(name)
         m = eye_mask(raw(base), raw(name), body[..., 3])[..., None]
         rgb = body[..., :3] * (1 - m) + expr[..., :3] * m
         paths.append(save(np.dstack([rgb, body[..., 3]]), name, dy))
     return paths
+
+
+def eye_region(body_rgb, base):
+    """Oči a kořen zobáku (1024², bool): rozdíl těla proti zavřeným očím, konvexní obal rozšířený o pár pixelů."""
+    closed = raw(f'{base}-zavrene')
+    eyes = (np.abs(closed - body_rgb).max(axis=2) > 40).astype(np.uint8)
+    eyes = cv2.morphologyEx(eyes, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    pts = cv2.findNonZero(eyes)
+    hull = np.zeros_like(eyes)
+    if pts is not None: cv2.fillConvexPoly(hull, cv2.convexHull(pts), 1)
+    return cv2.dilate(hull, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))) > 0
+
+
+def align_frame(body_rgb, frame_rgb, face):
+    """Afinní posun snímku křídel na tělo podle obličeje (ECC). Generátor občas celý obrázek o pár pixelů posune nebo zvětší;
+    použije se jen tehdy, když tím obličej sedí zřetelně lépe (jinak by interpolace zbytečně rozmazala)."""
+    gray = lambda a: cv2.GaussianBlur(cv2.cvtColor(a, cv2.COLOR_RGB2GRAY) / 255, (0, 0), 2)
+    ys, xs = np.nonzero(face)
+    zone = np.zeros(face.shape, np.uint8)
+    zone[max(0, ys.min() - 80):ys.max() + 80, max(0, xs.min() - 80):xs.max() + 80] = 1
+    warp = np.eye(2, 3, dtype=np.float32)
+    try:
+        _, warp = cv2.findTransformECC(gray(body_rgb), gray(frame_rgb), warp, cv2.MOTION_AFFINE,
+                                       (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6), zone, 5)
+    except cv2.error:
+        return None
+    moved = cv2.warpAffine(frame_rgb, warp, frame_rgb.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    before = np.abs(body_rgb - frame_rgb).max(axis=2)[zone > 0].mean()
+    after = np.abs(body_rgb - moved).max(axis=2)[zone > 0].mean()
+    return warp if before > 8 and after < before * 0.75 else None
+
+
+def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face):
+    """Měkká maska změněných křídel (0–1, 1024²): velké souvislé změny barvy nebo obrysu (tenké čáry z drobného překreslení pryč),
+    nikdy oči a kořen zobáku (výrazy pod křídly zůstanou vidět)."""
+    blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
+    d = np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2)
+    da = np.abs(body_alpha - frame_alpha)
+    ch = ((d > 45) & ((body_alpha > 128) | (frame_alpha > 128)) | (da > 128)).astype(np.uint8)
+    ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(ch)
+    m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 1500]).astype(np.uint8)
+    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+    filled = np.zeros_like(m)
+    contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(filled, contours, -1, 1, -1)
+    filled[face] = 0
+    return cv2.GaussianBlur(filled.astype(np.float32), (0, 0), 5)
+
+
+def wing_frame(base, body, dy):
+    """Snímek protřepání (<tělo>-kridla.png, docs/OBRAZKY.md č. 930–981): vrstva jen se změněnými křídly přes tělo (jinde průhledná)
+    a vlastní maska scény celé sovy s křídly (křídla sahají za obrys těla). Mimo křídla je maska scény přesně maska těla, takže
+    při protřepání se mimo křídla nic nepohne ani o pixel; oči a výrazy zůstanou z těla."""
+    name = f'{base}-{WINGS}'
+    body_rgb = raw(base)
+    frame_rgb = raw(name)
+    frame = owl_cutout(name)
+    face = eye_region(body_rgb, base)
+    warp = align_frame(body_rgb, frame_rgb, face)
+    if warp is not None:
+        move = lambda arr, border: cv2.warpAffine(arr, warp, arr.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=border)
+        frame_rgb = move(frame_rgb, cv2.BORDER_REPLICATE)
+        frame = move(frame, cv2.BORDER_CONSTANT)
+        print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
+    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face)
+    layer = np.dstack([frame[..., :3], frame[..., 3] * m])
+    scene = scene_alpha(body_rgb, body[..., 3]) * (1 - m) + scene_alpha(frame_rgb, frame[..., 3]) * m
+    return [save(layer, name, dy, quality=82),
+            save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
 
 
 def flood_outside(barrier):

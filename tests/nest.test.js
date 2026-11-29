@@ -637,3 +637,59 @@ test('sloučení: dospělá v hnízdě a v lese, prázdné hnízdo a vejce, dvě
     assert.equal(Nest.nestId(phone), 'e-prvni');
     assert.equal(phone.c['e-prvni'].adult, base.c['e-prvni'].adult);
 });
+
+// Pohlazení (nest-ui.js petOwl): počítadlo klepnutí za sebou se po PET_DECAY zapomene, reakce se stupňuje (srdíčka → radost →
+// rozjařená → otrávená), podržení = mazlení, spící sova jen pootevře oko; povaha mění váhy, stejná reakce se hned neopakuje
+test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, podržení, spánku a povahy', () => {
+    assert.deepEqual(Nest.petCombo(null, 1000), { n: 1, at: 1000 });
+    assert.deepEqual(Nest.petCombo({ n: 1, at: 1000 }, 1000 + Nest.PET_DECAY), { n: 2, at: 1000 + Nest.PET_DECAY });
+    assert.deepEqual(Nest.petCombo({ n: 5, at: 1000 }, 1001 + Nest.PET_DECAY), { n: 1, at: 1001 + Nest.PET_DECAY }, 'po pauze znovu od 1');
+    assert.deepEqual(Nest.petCombo({ n: 5, at: 9000 }, 1000), { n: 1, at: 1000 }, 'čas pozpátku (jiná obrazovka) = znovu od 1');
+    // Řada náhodných čísel (opakuje se dokola)
+    const seq = (...values) => { let i = 0; return () => values[i++ % values.length]; };
+    const tier = (n, extra = {}) => Nest.petReaction({ n, rnd: seq(0.5), ...extra });
+    // 1. klepnutí jsou vždy srdíčka (i zvídavá sova, i s „překvapením“ v náhodě)
+    assert.deepEqual(Nest.petReaction({ n: 1, rnd: seq(0) }), { id: 'srdicka', tier: 1, bubble: '' });
+    assert.equal(Nest.petReaction({ n: 1, pers: 'zvidava', phase: 4, rnd: seq(0) }).id, 'srdicka');
+    for (const n of [2, 3]) { const r = tier(n); assert.equal(r.tier, 2, `${n}: ${r.id}`); assert.ok(['radost', 'kridla', 'rozhled'].includes(r.id), r.id); }
+    for (const n of [4, 5, 6, 7]) { const r = tier(n); assert.equal(r.tier, 3, `${n}: ${r.id}`); assert.ok(['noty', 'piruet', 'hu', 'kridla', 'tanec', 'rozhled'].includes(r.id), r.id); }
+    assert.deepEqual(tier(Nest.PET_GRUMPY), { id: 'otravena', tier: 4, bubble: 'Hmpf!' });
+    assert.equal(tier(20).id, 'otravena');
+    // Mazlivá a klidná snesou víc klepnutí, než se otráví (povaha až od fáze PERSONALITY_FROM)
+    assert.equal(tier(Nest.PET_GRUMPY, { pers: 'mazliva', phase: 5 }).tier, 3);
+    assert.equal(tier(Nest.PET_GRUMPY + 3, { pers: 'mazliva', phase: 5 }).id, 'otravena');
+    assert.equal(tier(Nest.PET_GRUMPY, { pers: 'mazliva', phase: 2 }).id, 'otravena', 'mládě ještě povahu nemá');
+    // Podržení = mazlení (i ve spánku), spící sova při klepnutí pootevře oko a zabručí
+    assert.equal(Nest.petReaction({ n: 9, hold: true }).id, 'mazleni');
+    assert.equal(Nest.petReaction({ n: 1, hold: true, asleep: true }).id, 'mazleni');
+    assert.deepEqual(Nest.petReaction({ n: 6, asleep: true, rnd: seq(0.2) }), { id: 'rozespala', tier: 0, bubble: 'Mhm…' });
+    assert.equal(Nest.petReaction({ n: 2, asleep: true, rnd: seq(0.8) }).bubble, 'Chrr…');
+    // Vzácné překvapení (pírko, kýchnutí, tanec) až od 2. klepnutí, ne u otrávené
+    const surprise = Nest.petReaction({ n: 3, rnd: seq(0.01, 0.1) });
+    assert.equal(surprise.tier, 0);
+    assert.ok(['pirko', 'kychnuti', 'tanec'].includes(surprise.id), surprise.id);
+    assert.deepEqual(Nest.petReaction({ n: 3, rnd: seq(0.01, 0.5) }), { id: 'kychnuti', tier: 0, bubble: 'Hepčí!' });
+    assert.equal(Nest.petReaction({ n: 9, rnd: seq(0.01) }).id, 'otravena');
+    // Stejná reakce se hned po sobě neopakuje
+    for (const last of ['radost', 'kridla', 'rozhled']) assert.notEqual(Nest.petReaction({ n: 2, last, rnd: seq(0.5) }).id, last);
+    for (const last of ['noty', 'piruet', 'hu', 'kridla', 'tanec']) for (const x of [0.1, 0.3, 0.5, 0.7, 0.95]) assert.notEqual(Nest.petReaction({ n: 5, last, rnd: seq(0.5, x) }).id, last);
+    // Povaha mění, co se objevuje: veselá víc tančí, zvídavá se víc rozhlíží, hravá víc točí piruetky (pevná řada čísel)
+    const count = (pers, id, n = 5) => Array.from({ length: 400 }, (_, i) => Nest.petReaction({ n, pers, phase: 5, rnd: seq(0.5, ((i * 37) % 400) / 400) }).id).filter(x => x === id).length;
+    assert.ok(count('vesela', 'tanec') > count('klidna', 'tanec') * 2, `veselá tančí víc: ${count('vesela', 'tanec')} / ${count('klidna', 'tanec')}`);
+    assert.ok(count('zvidava', 'rozhled') > count('', 'rozhled') * 3, `zvídavá se rozhlíží víc: ${count('zvidava', 'rozhled')} / ${count('', 'rozhled')}`);
+    assert.ok(count('hrava', 'piruet') > count('klidna', 'piruet') * 3, 'hravá točí piruetky');
+    assert.ok(count('statecna', 'kridla') > count('', 'kridla'), 'statečná se víc čepýří');
+    assert.ok(count('zvidava', 'rozhled', 2) > count('', 'rozhled', 2) * 3, 'i na 2. stupni');
+    // Texty bublin jen z pevné sady: „Hú!“ (mlsná občas „Mňam?“), „?“, „Hmpf!“, „Hepčí!“, spánek „Mhm…“ / „Chrr…“
+    const bubbles = new Set();
+    for (let i = 0; i < 400; i++) for (const pers of ['', 'mlsna', 'zvidava']) for (const n of [1, 2, 5, 9]) bubbles.add(Nest.petReaction({ n, pers, phase: 5, asleep: i % 7 === 0, rnd: seq(((i * 53) % 400) / 400, ((i * 17) % 400) / 400) }).bubble);
+    assert.deepEqual([...bubbles].sort(), ['', '?', 'Chrr…', 'Hepčí!', 'Hmpf!', 'Hú!', 'Mhm…', 'Mňam?'].sort());
+    // Každá reakce je ze seznamu a nest-ui.js ji umí zahrát
+    for (let i = 0; i < 300; i++) assert.ok(Nest.PET_REACTIONS.includes(Nest.petReaction({ n: 1 + (i % 12), hold: i % 23 === 0, asleep: i % 19 === 0, pers: Nest.PERSONALITIES[i % 8].id, phase: 1 + (i % 5) }).id));
+    const ui = fs.readFileSync(path.join(__dirname, '..', 'nest-ui.js'), 'utf8');
+    for (const id of Nest.PET_REACTIONS) assert.match(ui, new RegExp(`\\n {12}${id}: \\(o, a\\) =>`), `nest-ui.js umí reakci ${id}`);
+    // Snímek křídel jen od mláděte (holátko se načepýří kódem)
+    assert.equal(Nest.wingArt('vyr', 1), '');
+    assert.equal(Nest.wingArt('vyr', 2), 'icons/hnizdo/hnizdo-vyr-2-kridla.webp');
+    assert.equal(Nest.wingArt('vyr', 5), 'icons/hnizdo/hnizdo-vyr-5-kridla.webp');
+});
