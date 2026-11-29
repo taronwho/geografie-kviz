@@ -82,9 +82,15 @@
     const frontHtml = (tod) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><span class="hn-front absolute" ${at(0.3, 0.585, 0.4, 0.06)} data-bg="${ART}/hnizdo-${tod}.webp"></span></div>`;
     // Sovi les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
     const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];
-    const forestSceneHtml = () => `<div data-nest-scene="les" aria-hidden="true" class="hn-amb pointer-events-none absolute inset-x-0 top-[-7.143%] h-[114.286%]">
-            ${LANTERNS.map(([x, y], i) => `<span class="hn-glow hn-flicker hn-a${i} absolute" ${at(x - 0.08, y - 0.045, 0.16, 0.09)}></span><span class="hn-lantern hn-a${i} absolute" ${at(x - 0.035, y - 0.04, 0.07, 0.07)} data-bg="${ART}/sovi-les.webp"></span>`).join('')}
-            ${dots('hn-firefly', [[0.2, 0.3], [0.8, 0.4], [0.45, 0.55], [0.15, 0.78], [0.75, 0.8], [0.55, 0.22]])}
+    // Sovi les a lesní cesta podle denní doby (soumrak = původní obrázky; den a noc jsou jejich úpravy se stejnou kompozicí),
+    // aby přechod z hnízda ani obrazovka lesa nepřeskočily ze dne do tmy
+    const lesBg = (tod) => `${ART}/${tod === 'soumrak' ? 'sovi-les' : `sovi-les-${tod}`}.webp`;
+    const panoBg = (tod) => `${ART}/${tod === 'soumrak' ? 'cesta-do-lesa' : `cesta-do-lesa-${tod}`}.webp`;
+    const lesLight = (tod) => (tod === 'soumrak' ? 'les' : tod);
+    // Ve dne lucerny nesvítí a místo světlušek plují zrnka prachu ve slunci; večer a v noci lucerny září a světlušky bloudí
+    const forestSceneHtml = (tod) => `<div data-nest-scene="les" aria-hidden="true" class="hn-amb pointer-events-none absolute inset-x-0 top-[-7.143%] h-[114.286%]">
+            ${LANTERNS.map(([x, y], i) => `${tod === 'den' ? '' : `<span class="hn-glow hn-flicker hn-a${i} absolute" ${at(x - 0.08, y - 0.045, 0.16, 0.09)}></span>`}<span class="hn-lantern hn-a${i} absolute" ${at(x - 0.035, y - 0.04, 0.07, 0.07)} data-bg="${lesBg(tod)}"></span>`).join('')}
+            ${tod === 'den' ? dots('hn-mote', [[0.3, 0.3], [0.62, 0.36], [0.45, 0.5], [0.7, 0.62], [0.36, 0.7], [0.55, 0.24]]) : dots('hn-firefly', [[0.2, 0.3], [0.8, 0.4], [0.45, 0.55], [0.15, 0.78], [0.75, 0.8], [0.55, 0.22]])}
         </div>`;
     // Rozmístění: procenta z data-at, výřez z pozadí přes velikost a polohu obrázku pozadí (CSSOM, ne inline styl v HTML)
     const placeScene = (scope) => {
@@ -414,6 +420,7 @@
         const forestHtml = () => {
             const state = current();
             const t = today();
+            const forestTod = timeOfDay(pragueHour());
             const adults = Nest.forest(state);
             const pages = Math.max(1, Math.ceil(adults.length / Nest.PERCHES));
             forestPage = Math.min(forestPage, pages - 1);
@@ -463,9 +470,9 @@
                         <button type="button" data-action="nest-memories" class="${CHIP}" aria-label="Vzpomínky: ${memories}"><i data-lucide="feather" class="h-4 w-4"></i><span class="tabular-nums">${memories}</span></button>
                     </div>
                     <div data-forest-wrap class="relative flex min-h-[10rem] flex-1 items-center justify-center overflow-hidden rounded-[1.4rem] bg-slate-900">
-                        <div data-forest-box data-light="les" class="relative h-full overflow-hidden">
-                            ${img(`${ART}/sovi-les.webp`, 'absolute inset-0 h-full w-full object-cover')}
-                            ${forestSceneHtml()}
+                        <div data-forest-box data-light="${lesLight(forestTod)}" class="relative h-full overflow-hidden">
+                            ${img(lesBg(forestTod), 'absolute inset-0 h-full w-full object-cover')}
+                            ${forestSceneHtml(forestTod)}
                             ${owls}
                             <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                         </div>
@@ -1251,23 +1258,8 @@
             les: { x: 1244, y: 128.5, k: 0.33, w: 1080, h: 1912 }
         };
         const TRIP_MS = 3000;
-        // Průběh kamery: rychlost jako Gaussova (zvonová) křivka – pomalý rozjezd, plynulé zrychlení, nejrychleji uprostřed
-        // a pozvolné dobrzdění; na začátku i na konci je rychlost přesně nulová (od zvonu se odečte jeho hodnota na krajích)
-        const EASE_SIGMA = 0.22;
-        const EASE_TABLE = (() => {
-            const n = 1000;
-            const edge = Math.exp(-0.25 / (2 * EASE_SIGMA * EASE_SIGMA));
-            const v = (t) => Math.exp(-((t - 0.5) ** 2) / (2 * EASE_SIGMA * EASE_SIGMA)) - edge;
-            const out = [0];
-            for (let i = 1; i <= n; i++) out.push(out[i - 1] + (v((i - 1) / n) + v(i / n)) / 2);
-            return out.map(x => x / out[n]);
-        })();
-        const tripEase = (t) => {
-            const n = EASE_TABLE.length - 1;
-            const x = Math.max(0, Math.min(1, t)) * n;
-            const i = Math.min(n - 1, Math.floor(x));
-            return EASE_TABLE[i] + (EASE_TABLE[i + 1] - EASE_TABLE[i]) * (x - i);
-        };
+        // Průběh kamery: sinusový rozjezd i dojezd (rychlost se mění plynule, bez špičky uprostřed)
+        const tripEase = (t) => (1 - Math.cos(Math.PI * t)) / 2;
         // Monotónní kubická interpolace (Fritsch–Butland): spojitá rychlost v uzlech a žádné přestřelení za krajní záběr
         const spline = (knots, values) => {
             const n = knots.length;
@@ -1309,7 +1301,7 @@
         const ramp = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
         // Měkké prolnutí (bez ostrého začátku a konce)
         const smooth = (v) => v * v * (3 - 2 * v);
-        const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, `${ART}/cesta-do-lesa.webp`, `${ART}/sovi-les.webp`, `${ART}/hnizdo-${tod}.webp`];
+        const tripArt = (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), lesBg(tod), `${ART}/hnizdo-${tod}.webp`];
         const preloaded = new Map();
         const preloadTrip = () => {
             if (typeof Image === 'undefined') return Promise.resolve(false);
@@ -1473,34 +1465,6 @@
             const place = (c, p) => { const [x, y] = toScreen(c, p.x, p.y); return tf(x, y, p.k * c.z); };
             // Prolnutí scén: A → B uprostřed (za pohybu obou kamer)
             const SWAP = [0.46, 0.6];
-            const SWAP_MID = (SWAP[0] + SWAP[1]) / 2;
-            // Stejnoměrný průběh: u se přepočítá podle toho, kolik se toho na obrazovce opravdu pohne (posun v obrazovkách,
-            // změna přiblížení a prolnutí scén), aby rychlost na obrazovce sledovala jednu zvonovou křivku přes celý přechod
-            const ARC_N = 600;
-            const camAt = (u, mid) => (mid < SWAP_MID ? camA(clampU(u, KA)) : camB(clampU(u, KB)));
-            const arc = [0];
-            for (let i = 1; i <= ARC_N; i++) {
-                const u0 = (i - 1) / ARC_N;
-                const u1 = i / ARC_N;
-                const mid = (u0 + u1) / 2;
-                const c0 = camAt(u0, mid);
-                const c1 = camAt(u1, mid);
-                const zm = Math.sqrt(c0.z * c1.z);
-                const dx = (c1.x - c0.x) * zm / H;
-                const dy = (c1.y - c0.y) * zm / H;
-                const dz = Math.log(c1.z / c0.z);
-                const dSwap = smooth(ramp(u1, SWAP[0], SWAP[1])) - smooth(ramp(u0, SWAP[0], SWAP[1]));
-                arc.push(arc[i - 1] + Math.sqrt(dx * dx + dy * dy + dz * dz) + 0.35 * Math.abs(dSwap));
-            }
-            const arcTotal = arc[ARC_N] || 1;
-            const uAt = (share) => {
-                const target = share * arcTotal;
-                let lo = 0;
-                let hi = ARC_N;
-                while (hi - lo > 1) { const m = (lo + hi) >> 1; if (arc[m] < target) lo = m; else hi = m; }
-                const span = arc[hi] - arc[lo] || 1;
-                return (lo + (target - arc[lo]) / span) / ARC_N;
-            };
             // --- Vrstvy (odspodu): panorama B, panorama A, dub, scéna hnízda, voliéra, sova; nahoře výchozí obrazovka ---
             // Obrázek vrstvy: přednačtený a dekódovaný prvek (je-li), jinak nový
             const imgLayer = (src, w, h, p, fresh = false) => {
@@ -1514,8 +1478,8 @@
                 box.appendChild(image);
                 return worldLayer(box, w, h, p);
             };
-            const panoB = imgLayer(`${ART}/cesta-do-lesa.webp`, WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 }, true);
-            const pano = imgLayer(`${ART}/cesta-do-lesa.webp`, WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 });
+            const panoB = imgLayer(panoBg(tod), WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 }, true);
+            const pano = imgLayer(panoBg(tod), WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 });
             const tree = imgLayer(`${ART}/hnizdo-strom-${tod}.webp`, oak.w, oak.h, { x: oak.x, y: oak.y, k: oak.k });
             const layers = [panoB, pano, tree];
             let stage = null;
@@ -1553,7 +1517,7 @@
                 const size = Math.max(nestOwl.w, perchOwl.w);
                 sprite = document.createElement('div');
                 sprite.className = 'hn-trip-owl absolute left-0 top-0';
-                sprite.dataset.light = forward ? tod : 'les';
+                sprite.dataset.light = forward ? tod : lesLight(tod);
                 sprite.style.width = `${size}px`;
                 sprite.style.height = `${size}px`;
                 sprite.innerHTML = owlCut(owl.sp, 5, img(Nest.owlArt(owl.sp, 5), 'absolute inset-0 h-full w-full object-contain'));
@@ -1593,7 +1557,7 @@
             for (let i = 0; i <= STEPS; i++) {
                 const t = i / STEPS;
                 const e = tripEase(t);
-                const u = uAt(forward ? e : 1 - e);
+                const u = forward ? e : 1 - e;
                 const ca = camA(clampU(u, KA));
                 const cb = camB(clampU(u, KB));
                 const offset = t;

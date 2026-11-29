@@ -539,7 +539,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         assert.ok(await tab.$('[data-nest-trip] > [aria-hidden]:last-child'), 'nahoře kopie výchozí obrazovky, dokud se kamera nerozjede');
         await tab.waitForSelector('[data-nest-trip="forest"][data-moving]');
         let info = await tripInfo(tab);
-        assert.ok(info.art.some(src => /^hnizdo-strom-(den|soumrak|noc)\.webp$/.test(src)) && info.art.includes('cesta-do-lesa.webp'), `dub a cesta: ${info.art}`);
+        assert.ok(info.art.some(src => /^hnizdo-strom-(den|soumrak|noc)\.webp$/.test(src)) && info.art.some(src => /^cesta-do-lesa(-den|-noc)?\.webp$/.test(src)), `dub a cesta: ${info.art}`);
         assert.ok(info.stage && info.grove && info.running >= 6, `kamera běží: ${JSON.stringify(info)}`);
         assert.equal(info.starts, 1, 'všechny vrstvy jedou z jednoho startu');
         assert.equal(info.durations.length, 1, `jedna délka přechodu: ${info.durations}`);
