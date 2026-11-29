@@ -2123,7 +2123,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-star { width: 3px; height: 3px; background: #fff; box-shadow: 0 0 4px 1px rgb(255 255 255 / 0.75); opacity: 0.6; }
 .hn-glow { border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 196 100 / 0.6), rgb(255 170 60 / 0.2) 55%, transparent); opacity: 0.75; }
 .hn-moonglow { border-radius: 9999px; background: radial-gradient(closest-side, rgb(200 220 255 / 0.4), transparent); opacity: 0.7; }
-.hn-moonlight { background: linear-gradient(205deg, rgb(170 200 255 / 0.2), transparent 62%); opacity: 0.7; }
+/* Měsíční světlo: měkká elipsa, k okrajům vrstvy úplně průhledná (dřív lineární přechod nechával vidět obdélník kolem sovy) */
+.hn-moonlight { background: radial-gradient(ellipse 50% 50% at 58% 30%, rgb(170 200 255 / 0.22), rgb(170 200 255 / 0.08) 55%, transparent 100%); opacity: 0.7; }
 .hn-a1 { animation-delay: -1.3s !important; }
 .hn-a2 { animation-delay: -2.9s !important; }
 .hn-a3 { animation-delay: -4.4s !important; }
