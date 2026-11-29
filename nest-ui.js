@@ -1250,7 +1250,7 @@
             oak: { x: -105.9, y: 13.06, k: 0.532, w: 1080, h: 1912 },
             les: { x: 1244, y: 128.5, k: 0.33, w: 1080, h: 1912 }
         };
-        const TRIP_MS = 2000;
+        const TRIP_MS = 3000;
         // Průběh kamery: sinusový rozjezd i dojezd (rychlost se mění plynule, bez špičky uprostřed)
         const tripEase = (t) => (1 - Math.cos(Math.PI * t)) / 2;
         // Monotónní kubická interpolace (Fritsch–Butland): spojitá rychlost v uzlech a žádné přestřelení za krajní záběr
@@ -1271,6 +1271,24 @@
                 const s2 = s * s;
                 const s3 = s2 * s;
                 return (2 * s3 - 3 * s2 + 1) * values[i] + (s3 - 2 * s2 + s) * h[i] * m[i] + (-2 * s3 + 3 * s2) * values[i + 1] + (s3 - s2) * h[i] * m[i + 1];
+            };
+        };
+        // Hladká křivka přes body (Catmull–Rom s nerovnoměrnými uzly): rychlost v uzlech se nikdy nevynuluje, kamera se nezastaví
+        const curve = (knots, values) => {
+            const n = knots.length;
+            const m = values.map((_, i) => {
+                if (i === 0) return (values[1] - values[0]) / (knots[1] - knots[0]);
+                if (i === n - 1) return (values[n - 1] - values[n - 2]) / (knots[n - 1] - knots[n - 2]);
+                return (values[i + 1] - values[i - 1]) / (knots[i + 1] - knots[i - 1]);
+            });
+            return (u) => {
+                let i = 0;
+                while (i < n - 2 && u > knots[i + 1]) i++;
+                const h = knots[i + 1] - knots[i];
+                const s = Math.max(0, Math.min(1, (u - knots[i]) / h));
+                const s2 = s * s;
+                const s3 = s2 * s;
+                return (2 * s3 - 3 * s2 + 1) * values[i] + (s3 - 2 * s2 + s) * h * m[i] + (-2 * s3 + 3 * s2) * values[i + 1] + (s3 - s2) * h * m[i + 1];
             };
         };
         const ramp = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
@@ -1409,47 +1427,43 @@
             const both = { x0: Math.max(0, oak.x), x1: Math.min(WORLD.w, oak.x + oak.w * oak.k), y0: Math.max(0, oak.y), y1: Math.min(WORLD.h, oak.y + oak.h * oak.k) };
             const oakH = Math.min(both.y1 - both.y0, (both.x1 - both.x0) * H / W) * 0.84;
             const camOak = { x: (both.x0 + both.x1) / 2, y: Math.max(both.y0 + oakH / 2, Math.min(both.y1 - oakH / 2, hollow.y + oakH * 0.1)), z: H / oakH };
-            // Cesta: skoro celá výška panoramatu, mezi dubem a lesem
-            const roadH = WORLD.h * 0.93;
-            const camRoad = { x: camOak.x + (camLes.x - camOak.x) * 0.52, y: WORLD.h / 2, z: H / roadH };
-            const knots = [0, 0.3, 0.62, 1];
-            const shots = [camNest, camOak, camRoad, camLes];
-            const camX = spline(knots, shots.map(c => c.x));
-            const camY = spline(knots, shots.map(c => c.y));
-            const camZ = spline(knots, shots.map(c => Math.log(c.z)));
-            const camRaw = (u) => ({ x: camX(u), y: camY(u), z: Math.exp(camZ(u)) });
-            // Stejnoměrná rychlost na obrazovce: průběh u přepočtený podle délky dráhy (posun v obrazovkách + změna přiblížení),
-            // aby kamera mezi záběry nezrychlovala a nezpomalovala (to působilo trhaně, i když se kreslilo 60 snímků za sekundu)
-            const ARC_N = 400;
-            const arc = [0];
-            let prevCam = camRaw(0);
-            for (let i = 1; i <= ARC_N; i++) {
-                const c = camRaw(i / ARC_N);
-                const zm = Math.sqrt(c.z * prevCam.z);
-                const dx = (c.x - prevCam.x) * zm / H;
-                const dy = (c.y - prevCam.y) * zm / H;
-                const dz = Math.log(c.z / prevCam.z);
-                arc.push(arc[i - 1] + Math.sqrt(dx * dx + dy * dy + dz * dz));
-                prevCam = c;
-            }
-            const arcTotal = arc[ARC_N] || 1;
-            const uAt = (share) => {
-                const target = share * arcTotal;
-                let lo = 0;
-                let hi = ARC_N;
-                while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (arc[mid] < target) lo = mid; else hi = mid; }
-                const span = arc[hi] - arc[lo] || 1;
-                return (lo + (target - arc[lo]) / span) / ARC_N;
+            // Záběr kamery vždy celý uvnitř panoramatu (bez okrajů)
+            const inside = (c) => {
+                const z = Math.max(c.z, H / WORLD.h, W / WORLD.w);
+                const hw = W / z / 2;
+                const hh = H / z / 2;
+                return { x: Math.max(hw, Math.min(WORLD.w - hw, c.x)), y: Math.max(hh, Math.min(WORLD.h - hh, c.y)), z };
             };
-            const cam = (u) => camRaw(u);
+            // Les zdálky: stejně velký záběr jako na dub, střed na voliéře
+            const lesMid = { x: boxPlace.x + boxRect.w * boxPlace.k / 2, y: boxPlace.y + boxRect.h * boxPlace.k / 2 };
+            const camLesWide = inside({ x: lesMid.x, y: lesMid.y, z: camOak.z });
+            // Klidný posun do strany (asi pětina obrazovky) během prolnutí: od dubu doprava, k lesu zleva, mírně oddálený
+            const DRIFT = 0.2;
+            const camOakOn = inside({ x: camOak.x + DRIFT * W / camOak.z, y: camOak.y, z: camOak.z * 0.95 });
+            const camLesIn = inside({ x: camLesWide.x - DRIFT * W / camLesWide.z, y: camLesWide.y, z: camLesWide.z * 0.95 });
+            // Dvě kamery: A (hnízdo → dub → posun) a B (posun → les zdálky → voliéra); uprostřed se scény prolnou za pohybu.
+            // Žádný dlouhý rychlý přejezd přes celé panorama (ten při 60 snímcích za sekundu působil sekaně).
+            const KA = [0, 0.45, 0.7];
+            const KB = [0.36, 0.62, 1];
+            const camera = (knots, shots) => {
+                const cx = curve(knots, shots.map(c => c.x));
+                const cy = curve(knots, shots.map(c => c.y));
+                const cz = curve(knots, shots.map(c => Math.log(c.z)));
+                return (u) => ({ x: cx(u), y: cy(u), z: Math.exp(cz(u)) });
+            };
+            const camA = camera(KA, [camNest, camOak, camOakOn]);
+            const camB = camera(KB, [camLesIn, camLesWide, camLes]);
+            const clampU = (u, knots) => Math.max(knots[0], Math.min(knots[knots.length - 1], u));
             const toScreen = (c, wx, wy) => [(wx - c.x) * c.z + W / 2, (wy - c.y) * c.z + H / 2];
             const place = (c, p) => { const [x, y] = toScreen(c, p.x, p.y); return tf(x, y, p.k * c.z); };
-            // --- Vrstvy (odspodu): panorama, dub, scéna hnízda, voliéra, sova; nahoře výchozí obrazovka ---
+            // Prolnutí scén: A → B uprostřed (za pohybu obou kamer)
+            const SWAP = [0.46, 0.6];
+            // --- Vrstvy (odspodu): panorama B, panorama A, dub, scéna hnízda, voliéra, sova; nahoře výchozí obrazovka ---
             // Obrázek vrstvy: přednačtený a dekódovaný prvek (je-li), jinak nový
-            const imgLayer = (src, w, h, p) => {
+            const imgLayer = (src, w, h, p, fresh = false) => {
                 const box = document.createElement('div');
                 const known = preloaded.get(src);
-                const image = known && !known.image.isConnected ? known.image : new Image();
+                const image = !fresh && known && !known.image.isConnected ? known.image : new Image();
                 image.src = src;
                 image.alt = '';
                 image.draggable = false;
@@ -1457,9 +1471,10 @@
                 box.appendChild(image);
                 return worldLayer(box, w, h, p);
             };
+            const panoB = imgLayer(`${ART}/cesta-do-lesa.webp`, WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 }, true);
             const pano = imgLayer(`${ART}/cesta-do-lesa.webp`, WORLD.w, WORLD.h, { x: 0, y: 0, k: 1 });
             const tree = imgLayer(`${ART}/hnizdo-strom-${tod}.webp`, oak.w, oak.h, { x: oak.x, y: oak.y, k: oak.k });
-            const layers = [pano, tree];
+            const layers = [panoB, pano, tree];
             let stage = null;
             if (nestStage) {
                 const copy = ghost(nestStage);
@@ -1487,7 +1502,8 @@
             }
             layers.forEach(l => overlay.insertBefore(l.el, snapshot));
             tint(overlay);
-            // Sova: ve světě jde od místa v hnízdě (nohy v 88 % obrázku) po cestě na polici; poskoky v čase, žádné létání
+            // Sova: ve světě A jde z hnízda k patě dubu, ve světě B od kraje lesa na polici; při prolnutí scén se na chvilku
+            // rozplyne a objeví (jako kamera). Poskoky v čase, žádné létání.
             let sprite = null;
             let owlAt = null;
             if (owl && nestOwl && perchOwl) {
@@ -1503,43 +1519,55 @@
                 const feet = (r, c) => { const z = c.z; return { x: c.x + (r.x + r.w / 2 - W / 2) / z, y: c.y + (r.y + r.w * 0.88 - H / 2) / z, s: r.w / z }; };
                 const a = feet(nestOwl, camNest);
                 const d = feet(perchOwl, camLes);
-                const oakView = H / camOak.z;
-                const roadView = H / camRoad.z;
-                // Na cestě je sova o něco větší než ve skutečném měřítku světa, ať je v oddáleném záběru dobře vidět
-                const b = { x: camOak.x + oakView * W / H * 0.12, y: camOak.y + oakView * 0.36, s: (a.s + (d.s - a.s) * 0.3) * 1.25 };
-                const c = { x: camRoad.x + roadView * W / H * 0.1, y: camRoad.y + roadView * 0.33, s: (a.s + (d.s - a.s) * 0.62) * 1.4 };
-                const path = [a, b, c, d];
-                const ox = spline(knots, path.map(p => p.x));
-                const oy = spline(knots, path.map(p => p.y));
-                const os = spline(knots, path.map(p => Math.log(p.s)));
-                const hops = 9;
-                owlAt = (u, t, cm) => {
-                    const s = Math.exp(os(u));
-                    // Poskoky: oblouky v čase (stejný rytmus), na začátku a na konci v klidu, aby sova seděla přesně na místě
+                const at = (c, fx, fy, s) => ({ x: c.x + (fx - 0.5) * W / c.z, y: c.y + (fy - 0.5) * H / c.z, s });
+                const sMid = (a.s + d.s) / 2 * 1.3;
+                const pathA = [a, at(camOak, 0.62, 0.86, sMid), at(camOakOn, 0.74, 0.86, sMid)];
+                const pathB = [at(camLesIn, 0.26, 0.86, sMid), at(camLesWide, 0.38, 0.86, sMid), d];
+                const owlPath = (knots, pts) => {
+                    const ox = curve(knots, pts.map(p => p.x));
+                    const oy = curve(knots, pts.map(p => p.y));
+                    const os = curve(knots, pts.map(p => Math.log(p.s)));
+                    return (u) => ({ x: ox(u), y: oy(u), s: Math.exp(os(u)) });
+                };
+                const owlA = owlPath(KA, pathA);
+                const owlB = owlPath(KB, pathB);
+                const hops = 6;
+                owlAt = (u, t) => {
+                    const inB = u >= (SWAP[0] + SWAP[1]) / 2;
+                    const cm = inB ? camB(clampU(u, KB)) : camA(clampU(u, KA));
+                    const p = inB ? owlB(clampU(u, KB)) : owlA(clampU(u, KA));
+                    // Poskoky: oblouky v čase, na začátku a na konci v klidu, aby sova seděla přesně na místě
                     const phase = ramp(t, 0.08, 0.93);
-                    const hop = Math.abs(Math.sin(Math.PI * hops * phase)) * Math.sin(Math.PI * phase) ** 0.35 * s * 0.42;
-                    const [x, y] = toScreen(cm, ox(u), oy(u) - hop);
-                    const k = s * cm.z / size;
+                    const hop = Math.abs(Math.sin(Math.PI * hops * phase)) * Math.sin(Math.PI * phase) ** 0.35 * p.s * 0.4;
+                    const [x, y] = toScreen(cm, p.x, p.y - hop);
+                    const k = p.s * cm.z / size;
                     return tf(x - size / 2 * k, y - size * 0.88 * k, k);
                 };
             }
-            // --- Snímky animace: jeden průběh t (čas 0–1) → u (kamera, smoothstep; zpět do hnízda obráceně) ---
-            const STEPS = 120;
-            const frames = { pano: [], tree: [], stage: [], grove: [], owl: [] };
+            // --- Snímky animace: jeden průběh t (čas 0–1) → u (sinusový rozjezd a dojezd; zpět do hnízda obráceně) ---
+            const STEPS = 180;
+            const frames = { panoB: [], pano: [], tree: [], stage: [], grove: [], owl: [] };
             for (let i = 0; i <= STEPS; i++) {
                 const t = i / STEPS;
                 const e = tripEase(t);
-                const u = uAt(forward ? e : 1 - e);
-                const cm = cam(u);
+                const u = forward ? e : 1 - e;
+                const ca = camA(clampU(u, KA));
+                const cb = camB(clampU(u, KB));
                 const offset = t;
-                frames.pano.push({ offset, transform: place(cm, pano) });
-                frames.tree.push({ offset, transform: place(cm, tree), opacity: 1 - smooth(ramp(u, 0.22, 0.44)) });
-                if (stage) frames.stage.push({ offset, transform: place(cm, stage), opacity: 1 - smooth(ramp(u, 0.03, 0.24)) });
-                if (grove) frames.grove.push({ offset, transform: place(cm, grove), opacity: smooth(ramp(u, 0.66, 0.9)) });
-                if (owlAt) frames.owl.push({ offset, transform: owlAt(u, t, cm) });
+                const swap = smooth(ramp(u, SWAP[0], SWAP[1]));
+                frames.panoB.push({ offset, transform: place(cb, panoB), opacity: swap });
+                frames.pano.push({ offset, transform: place(ca, pano), opacity: 1 - swap });
+                frames.tree.push({ offset, transform: place(ca, tree), opacity: 1 - smooth(ramp(u, 0.24, 0.44)) });
+                if (stage) frames.stage.push({ offset, transform: place(ca, stage), opacity: 1 - smooth(ramp(u, 0.03, 0.22)) });
+                if (grove) frames.grove.push({ offset, transform: place(cb, grove), opacity: smooth(ramp(u, 0.68, 0.9)) });
+                if (owlAt) {
+                    const fade = u < (SWAP[0] + SWAP[1]) / 2 ? 1 - smooth(ramp(u, SWAP[0] - 0.02, (SWAP[0] + SWAP[1]) / 2)) : smooth(ramp(u, (SWAP[0] + SWAP[1]) / 2, SWAP[1] + 0.02));
+                    frames.owl.push({ offset, transform: owlAt(u, t), opacity: fade });
+                }
             }
             // Výchozí stav hned (vrstvy pod výchozí obrazovkou), ať se před rozjezdem stihnou vykreslit
             const first = (l, f) => { if (l && f.length) { l.style.transform = f[0].transform; if ('opacity' in f[0]) l.style.opacity = String(f[0].opacity); } };
+            first(panoB.el, frames.panoB);
             first(pano.el, frames.pano);
             first(tree.el, frames.tree);
             if (stage) first(stage.el, frames.stage);
@@ -1549,7 +1577,7 @@
                 if (done) return;
                 overlay.dataset.moving = '1';
                 const timing = { duration: TRIP_MS, fill: 'both' };
-                const list = [[pano.el, frames.pano], [tree.el, frames.tree]];
+                const list = [[panoB.el, frames.panoB], [pano.el, frames.pano], [tree.el, frames.tree]];
                 if (stage) list.push([stage.el, frames.stage]);
                 if (grove) list.push([grove.el, frames.grove]);
                 if (sprite) list.push([sprite, frames.owl]);
