@@ -292,8 +292,11 @@
         const same = (a, b) => {
             const ax = (a % side) * sample, ay = Math.floor(a / side) * sample;
             const bx = (b % side) * sample, by = Math.floor(b / side) * sample;
-            for (let y = 0; y < sample; y++) {
-                for (let x = 0; x < sample; x++) {
+            // Krajní pixel dílku se nesrovnává: při zmenšení obrázku se do něj vždy trochu propíše soused (bílý dílek vedle znaku
+            // má na okraji jiný proužek než bílý dílek vedle bílé, i když na pohled vypadají stejně a hráč je nerozliší)
+            const edge = sample >= 4 ? 1 : 0;
+            for (let y = edge; y < sample - edge; y++) {
+                for (let x = edge; x < sample - edge; x++) {
                     for (let channel = 0; channel < 3; channel++) {
                         if (Math.abs(value(ax + x, ay + y, channel) - value(bx + x, by + y, channel)) > max) return false;
                     }
