@@ -515,9 +515,14 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
     const tripInfo = (tab) => tab.evaluate(() => {
         const trip = document.querySelector('[data-nest-trip]');
         if (!trip) return null;
+        const camera = [trip, ...trip.querySelectorAll('*')].flatMap(el => el.getAnimations()).filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition));
         return {
             kind: trip.dataset.nestTrip, art: [...trip.querySelectorAll('img')].map(i => i.getAttribute('src').replace(/^.*\//, '')).filter(src => /strom|cesta/.test(src)),
-            owl: Boolean(trip.querySelector('.hn-trip-owl')), stage: Boolean(trip.querySelector('.hn-trip-stage')), running: trip.getAnimations({ subtree: true }).length,
+            owl: Boolean(trip.querySelector('.hn-trip-owl')), stage: Boolean(trip.querySelector('.hn-trip-stage')), grove: Boolean(trip.querySelector('.hn-trip-grove')),
+            // Kamera (Web Animations, ne CSS animace uvnitř kopie výchozí obrazovky): jeden průběh pro všechny vrstvy, stejný start i délka
+            running: camera.length,
+            starts: new Set(camera.map(a => Math.round(a.startTime))).size,
+            durations: [...new Set(camera.map(a => a.effect.getTiming().duration))],
             links: trip.querySelectorAll('[data-action], [data-nest-screen], [id]').length
         };
     });
@@ -531,9 +536,17 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         // Do lesa
         await tab.click('[data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-trip="forest"]');
+        assert.ok(await tab.$('[data-nest-trip] > [aria-hidden]:last-child'), 'nahoře kopie výchozí obrazovky, dokud se kamera nerozjede');
+        await tab.waitForSelector('[data-nest-trip="forest"][data-moving]');
         let info = await tripInfo(tab);
         assert.ok(info.art.some(src => /^hnizdo-strom-(den|soumrak|noc)\.webp$/.test(src)) && info.art.includes('cesta-do-lesa.webp'), `dub a cesta: ${info.art}`);
-        assert.ok(info.stage && info.running >= 4, `kamera běží: ${JSON.stringify(info)}`);
+        assert.ok(info.stage && info.grove && info.running >= 6, `kamera běží: ${JSON.stringify(info)}`);
+        assert.equal(info.starts, 1, 'všechny vrstvy jedou z jednoho startu');
+        assert.equal(info.durations.length, 1, `jedna délka přechodu: ${info.durations}`);
+        assert.ok(info.durations[0] >= 1400 && info.durations[0] <= 1800, `délka 1,4–1,8 s: ${info.durations}`);
+        // Animuje se jen transform a opacity
+        const props = await tab.evaluate(() => [...new Set(document.querySelector('[data-nest-trip]').getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(key => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))]);
+        assert.deepEqual(props.sort(), ['opacity', 'transform'], `jen transform a opacity: ${props}`);
         assert.equal(info.links, 0, 'kopie ve vrstvě nejdou klepnout ani najít jako obrazovka');
         assert.ok(await tab.$('#app-content [data-nest-screen="forest"]'), 'cíl je vykreslený pod vrstvou');
         await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 4000 });
@@ -559,9 +572,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         // Poslat do lesa: sova cupitá s kamerou a skončí na své polici (kartička vybraná)
         await tab.click('[data-action="nest-send"]');
         await tab.click('#dialog-overlay [data-send-yes]');
-        await tab.waitForSelector('[data-nest-trip="forest"] .hn-trip-owl');
+        await tab.waitForSelector('[data-nest-trip="forest"][data-moving] .hn-trip-owl');
         info = await tripInfo(tab);
-        assert.ok(info.owl);
+        assert.ok(info.owl && info.starts === 1, `sova jde s kamerou: ${JSON.stringify(info)}`);
         await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 4000 });
         await tab.waitForSelector('[data-nest-screen="forest"] [data-forest-card] [data-action="nest-bring"]');
         assert.ok(await tab.$('[data-action="nest-owl"][data-id="e-prvni"]'), 'sova sedí na polici');
@@ -587,6 +600,49 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
         assert.deepEqual(calm.problems, []);
         await calm.context.close();
     });
+
+    // Sovi les: každá sova žije po svém (jiná délka a fáze dechu, mrkání a pohyby v náhodných, nezávislých chvílích, nikdy dvě naráz);
+    // při „omezit pohyb“ jen mrkání
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+        await t.test(`Sovi les: sovy se hýbou každá zvlášť (${reducedMotion})`, async () => {
+            const moving = reducedMotion === 'no-preference';
+            const { context, tab, problems } = await open({ reducedMotion, entries: withNest(seeded({ growth: 20, forest: 5 })) });
+            await tab.evaluate(() => {
+                // Záznam začátků drobných pohybů (Web Animations s id hnIdle-*)
+                window.__idle = [];
+                const animate = Element.prototype.animate;
+                Element.prototype.animate = function (frames, options) {
+                    const a = animate.call(this, frames, options);
+                    if (options && /^hnIdle-/.test(options.id || '')) window.__idle.push({ name: options.id, at: performance.now(), owl: (this.closest('[data-perch]') || {}).dataset?.id || '' });
+                    return a;
+                };
+            });
+            await tab.click('#nest-row');
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
+            await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 4000 });
+            const breath = await tab.evaluate(() => [...document.querySelectorAll('[data-perch] .hn-breathe')].map(el => { const st = getComputedStyle(el); return { name: st.animationName, duration: st.animationDuration, delay: st.animationDelay }; }));
+            assert.equal(breath.length, 5);
+            if (moving) {
+                assert.ok(breath.every(b => b.name === 'hnBreathe'), `dech běží: ${JSON.stringify(breath)}`);
+                assert.equal(new Set(breath.map(b => b.duration)).size, 5, `každá sova dýchá jinak dlouho: ${JSON.stringify(breath)}`);
+                assert.equal(new Set(breath.map(b => b.delay)).size, 5, `každá v jiné fázi: ${JSON.stringify(breath)}`);
+                for (const b of breath) { const d = parseFloat(b.duration); assert.ok(d >= 3.2 && d <= 4.6, b.duration); assert.ok(parseFloat(b.delay) <= 0, b.delay); }
+            } else assert.ok(breath.every(b => b.name === 'none'), 'bez pohybu žádný dech');
+            await tab.waitForTimeout(9000);
+            const idle = await tab.evaluate(() => window.__idle);
+            const owls = new Set(idle.map(e => e.owl));
+            assert.ok(owls.size >= 3, `pohyby u více sov: ${JSON.stringify(idle)}`);
+            // Jeden pohyb může mít víc animací (poskok: tělo a stín) ve stejném okamžiku; mezi pohyby různých chvil aspoň 400 ms
+            const starts = idle.map(e => e.at).sort((a, b) => a - b).filter((at, i, all) => i === 0 || at - all[i - 1] > 30);
+            assert.ok(starts.every((at, i) => i === 0 || at - starts[i - 1] >= 400), `nikdy dvě sovy naráz: ${starts.map(Math.round)}`);
+            const names = new Set(idle.map(e => e.name.replace('hnIdle-', '')));
+            if (moving) assert.ok([...names].some(n => !/^blink/.test(n)) && names.size >= 3, `různé pohyby: ${[...names]}`);
+            else assert.ok([...names].every(n => /^blink2?$/.test(n)), `bez pohybu jen mrkání: ${[...names]}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
 
     await t.test('odměny z her: každá 5. odpověď v Jednohubce (trénink) dá předmět do Hnízda', async () => {
         const { context, tab, problems } = await open({ entries: withNest(seeded({ growth: 20 })) });
@@ -777,7 +833,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Sovi les, Tržnice a hl
             await tab.waitForTimeout(400);
             await shot(tab, `les-${name}`);
             const forestAnims = await tab.evaluate(() => [...new Set(document.getAnimations().map(a => a.animationName))]);
-            for (const anim of ['hnSwing', 'hnFirefly', 'hnTilt', 'hnPerchHop']) assert.ok(forestAnims.includes(anim), `Sovi les: ${anim}`);
+            for (const anim of ['hnSwing', 'hnFirefly', 'hnBreathe']) assert.ok(forestAnims.includes(anim), `Sovi les: ${anim}`);
             assert.ok(!forestAnims.includes('hnFlight'), 'sovy nelétají');
             await tab.click('[data-nest-feathers]');
             await tab.waitForSelector('[data-nest-screen="market"]');
