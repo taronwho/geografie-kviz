@@ -1977,6 +1977,11 @@
     // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
     // Posun tvora ve scéně dolů v procentech boxu (0 = nohy na spodku obrázku); nest-ui.js třída hn-sink-<n>
     const sinkOf = (look, phase) => { const sp = parseLook(look).sp; return Math.round(((SPECIES[sp] && SPECIES[sp].sink) || [])[Math.max(0, Math.min(5, phase))] * 100 || 0); };
+    // Prskavka v tlapce (docs/SOVICKA.md oddíl 21): hrot v obrázku dospělého tvora (x, y v podílu 0–1). Statické jiskry jsou z obrázků
+    // odstraněné (scripts/hnizdo-art.py SPARKLERS, zbyla tyčinka a malá záře), jiskřičky animuje nest-album.js sparkler (src/input.css
+    // .hn-prsk-<druh> má stejnou polohu, hlídá tests/nest.test.js) a fotka z foťáku je nakreslí staticky (nest-photo.js).
+    const SPARKLER = { zelvicka: [0.82, 0.466] };
+    const sparklerOf = (look, phase) => { const sp = parseLook(look).sp; return phase >= 5 && has(SPARKLER, sp) ? SPARKLER[sp] : null; };
     const wingArt = (look, phase) => {
         const { sp, p, col } = colorPath(look, phase);
         if (phase < 2 || (SPECIES[sp] && SPECIES[sp].wings === false)) return '';
@@ -1998,7 +2003,7 @@
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
         CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,

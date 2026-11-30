@@ -55,6 +55,7 @@
         scope.querySelectorAll('[data-tint]').forEach(el => { el.style.setProperty('--hn-mask', `url("${el.dataset.tint}")`); el.style.setProperty('--hn-color', el.dataset.color); });
         scope.querySelectorAll('[data-cut]').forEach(el => { el.style.setProperty('--hn-cut', `url("${el.dataset.cut}")`); });
         scope.querySelectorAll('[data-fx-color]').forEach(el => { el.style.setProperty('--hn-color', el.dataset.fxColor); });
+        Album.watchSparklers(scope);
     };
     // ----- Zasazení do scény (Hnízdo, Soví les): samolepka bez krémového okraje (maska <obrázek>-scena.webp, scripts/hnizdo-art.py),
     // světlo denní doby (.hn-shade násobí barvou a stínem u nohou, .hn-rim přisvětlí stranu ke zdroji světla) jen uvnitř obrysu sovy,
@@ -70,7 +71,8 @@
         // Tvor s dlouhým ocasem pod nohama (fénix) sedí níž, ať nohy stojí na mechu či bidýlku (Nest.sinkOf, src/input.css .hn-sink-*)
         const sink = Nest.sinkOf(sp, phase);
         // sp je vzhled (Nest.lookOf: druh, nebo druh~barva); třpytivá barva dospělého jemně jiskří v masce tvora
-        return cut(sceneMask(Nest.owlArt(sp, phase)), inner + Album.sparkle(sp, phase), true, `hn-live${sink ? ` hn-sink-${sink}` : ''}`, ` data-owl="${esc(sp)}|${phase}"${wing ? ` data-cut-wings="${esc(sceneMask(wing))}"` : ''}`);
+        // Prskavka (želvička) mimo masku: jiskry létají i za obrys, box je stejný jako obrázek, takže jde s tvorem (nest-album.js)
+        return cut(sceneMask(Nest.owlArt(sp, phase)), inner + Album.sparkle(sp, phase), true, `hn-live${sink ? ` hn-sink-${sink}` : ''}`, ` data-owl="${esc(sp)}|${phase}"${wing ? ` data-cut-wings="${esc(sceneMask(wing))}"` : ''}`) + Album.sparkler(sp, phase);
     };
     const eggCut = (eg, cls = 'absolute inset-0 h-full w-full') => cut(sceneMask(Nest.eggArt(eg.s)), eggImg(eg, cls));
     const shellCut = (part, eg, cls) => (Nest.isSuperEgg(eg)
@@ -87,7 +89,7 @@
         if (!c.hatched) return eggImg(c.eg, cls);
         const look = Nest.lookOf(c);
         const phase = Nest.phaseOf(c);
-        const shine = Album.sparkle(look, phase);
+        const shine = Album.sparkle(look, phase) + Album.sparkler(look, phase, true);
         return shine ? `<span class="${/\babsolute\b/.test(cls) ? '' : 'relative '}inline-block ${cls}">${owlPic(look, phase, expr, 'absolute inset-0 h-full w-full')}${shine}</span>` : owlPic(look, phase, expr, cls);
     };
     // ----- Živé prostředí: vrstvy přes pozadí (pozadí se nepřekresluje), jen transform a opacity; při „omezit pohyb“ stojí (src/input.css .hn-amb) -----
@@ -1618,7 +1620,7 @@
             return {
                 place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : '',
                 body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
-                scale: c.hatched ? v.scale : 0.6, sink: c.hatched ? Nest.sinkOf(look, v.phase) / 100 : 0,
+                scale: c.hatched ? v.scale : 0.6, sink: c.hatched ? Nest.sinkOf(look, v.phase) / 100 : 0, sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
                 decos: Nest.decorOf(state, DECO_PLACE(place)).map(d => ({ slot: d.slot, src: Nest.itemArt(d.id) })),
                 name: c.hatched ? v.name : Nest.eggName(c.eg), lines: lines.filter(Boolean), color,
                 mascot: 'icons/topics/sova-radost.webp', logo: 'icons/logo.webp', footer: `Mudrlant · Hnízdo · ${shortDate(today())}`
@@ -3154,7 +3156,7 @@
         let trip = null; // běžící přechod { finish }
         const finishTrip = () => { if (trip) trip.finish(); };
         // Kopie části obrazovky do vrstvy přechodu: bez id, akcí a značek, podle kterých se hledají obrazovky (nejde na ni klepnout)
-        const TRIP_STRIP = '.hn-amb, .hn-rim, .hn-sheen, .hn-iris, .hn-glint, .hn-zzz-wrap, .hn-fxbox, .hn-glow, .hn-sparkle, .hn-spark, .hn-heat, .hn-flash';
+        const TRIP_STRIP = '.hn-amb, .hn-rim, .hn-sheen, .hn-iris, .hn-glint, .hn-zzz-wrap, .hn-fxbox, .hn-glow, .hn-sparkle, .hn-spark, .hn-heat, .hn-flash, .hn-prsk-ray';
         const ghost = (el, strip = true) => {
             const copy = el.cloneNode(true);
             for (const node of [copy, ...copy.querySelectorAll('*')]) {

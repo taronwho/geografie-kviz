@@ -97,6 +97,43 @@
         return { lines, size: current };
     };
 
+    // Prskavka (Nest.SPARKLER; na obrazovce animovaná, nest-album.js): na fotce záře na hrotu a pár statických jisker do všech stran.
+    // Hrot [x, y] v podílu obrázku tvora, velikost jako box .hn-prsk (34 % obrázku); úhly a délky pevné, ať je fotka pokaždé stejná.
+    const SPARK_RAYS = [[-8, 0.92], [22, 0.62], [47, 0.85], [76, 0.55], [101, 0.8], [133, 0.66], [158, 0.9], [187, 0.6], [214, 0.84], [242, 0.7], [268, 0.95], [297, 0.58], [322, 0.8]];
+    const sparkler = (ctx, box, [x, y]) => {
+        const cx = box.x + x * box.w;
+        const cy = box.y + y * box.h;
+        const r = box.w * 0.17;
+        ctx.save();
+        const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 0.42);
+        glow.addColorStop(0, 'rgba(255, 253, 240, 1)');
+        glow.addColorStop(0.24, 'rgba(255, 232, 160, 0.95)');
+        glow.addColorStop(0.56, 'rgba(255, 196, 92, 0.5)');
+        glow.addColorStop(1, 'rgba(255, 170, 60, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.42, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(255, 200, 90, 0.9)';
+        ctx.shadowBlur = r * 0.08;
+        SPARK_RAYS.forEach(([deg, len], i) => {
+            const a = deg * Math.PI / 180;
+            const from = r * (0.3 + 0.25 * len);
+            const to = r * len;
+            const line = ctx.createLinearGradient(cx + Math.cos(a) * from, cy + Math.sin(a) * from, cx + Math.cos(a) * to, cy + Math.sin(a) * to);
+            line.addColorStop(0, 'rgba(255, 214, 110, 0)');
+            line.addColorStop(1, i % 3 === 1 ? '#ffffff' : '#ffd86b');
+            ctx.strokeStyle = line;
+            ctx.lineWidth = Math.max(1.5, r * 0.035);
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * from, cy + Math.sin(a) * from);
+            ctx.lineTo(cx + Math.cos(a) * to, cy + Math.sin(a) * to);
+            ctx.stroke();
+        });
+        ctx.restore();
+    };
+
     const draw = (canvas, model, images) => {
         const ctx = canvas.getContext('2d');
         const L = layout(model);
@@ -141,6 +178,7 @@
         ctx.fill();
         if (images.body) ctx.drawImage(images.body, c.x, c.y, c.w, c.h);
         if (images.eyes) ctx.drawImage(images.eyes, c.x, c.y, c.w, c.h);
+        if (images.body && model.sparkler) sparkler(ctx, c, model.sparkler);
         // Přední okraj mechu (hnízdo: pruh pozadí s měkkým horním okrajem) nebo hnízda v krmítku (vlastní vrstva) přes nohy
         if (L.place === 'krmitko') {
             if (images.front) ctx.drawImage(images.front, L.front.x, L.front.y, L.front.w, L.front.h);
@@ -204,7 +242,7 @@
         return L;
     };
 
-    // Plátno s fotkou; model: { place, bg, body, eyes, front, scale, sink, decos: [{ slot, src }], name, lines, color, mascot, logo, footer }
+    // Plátno s fotkou; model: { place, bg, body, eyes, front, scale, sink, sparkler, decos: [{ slot, src }], name, lines, color, mascot, logo, footer }
     const render = async (model) => {
         const decoList = (model.decos || []).filter(d => d && d.src);
         const [bg, body, eyes, front, mascot, logo, ...decoImages] = await Promise.all([
@@ -221,6 +259,7 @@
         canvas.dataset.bg = bg ? model.bg : '';
         canvas.dataset.body = body ? model.body : '';
         canvas.dataset.decos = String(Object.values(decos).filter(Boolean).length);
+        canvas.dataset.sparkler = body && model.sparkler ? '1' : '';
         return canvas;
     };
     const toBlob = (canvas) => new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('PNG se nepodařilo vytvořit'))), 'image/png'));

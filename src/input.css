@@ -2611,6 +2611,63 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 }
 @keyframes hnSpark { 0%, 62%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 74% { opacity: 1; transform: scale(1) rotate(25deg); } 86% { opacity: 0; transform: scale(0.5) rotate(45deg); } }
 
+/* Prskavka dospělé želvičky (nest-album.js sparkler, docs/SOVICKA.md oddíl 21): statické jiskry jsou z obrázku odstraněné, tady
+   je pulzující záře na hrotu a 20 jiskřiček (v Albu a malých obrázcích 10), které z hrotu rozlétají do všech stran, mizí a některé
+   na konci prasknou (hnPrskPop). Box .hn-prsk má střed na hrotu (poloha druhu .hn-prsk-<druh> = nest.js SPARKLER, hlídá test),
+   velikost je podíl obrázku tvora, takže vše roste s tvorem (hnízdo, Soví les, Album). Paprsek .hn-pr<n> je jen pootočený nosič,
+   pohybuje se tečka .hn-prsk-dot (translateX v procentech vlastní šířky = podíl paprsku). Jen transform a opacity, will-change jen
+   na tečkách; mimo obrazovku (.hn-prsk-off, IntersectionObserver v nest-album.js) a při přechodu (.hn-hold) stojí. Při „omezit pohyb“
+   jiskry nejsou, svítí jen statická záře. */
+.hn-prsk { width: 34%; aspect-ratio: 1; margin-left: -17%; margin-top: -17%; }
+.hn-prsk-zelvicka { left: 82%; top: 46.6%; }
+.hn-prsk-glow { left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 9999px; opacity: 0.9;
+    background: radial-gradient(closest-side, #fffdf0 0%, rgb(255 232 160 / 0.95) 24%, rgb(255 196 92 / 0.5) 56%, rgb(255 170 60 / 0) 100%); }
+.hn-prsk-ray { display: none; left: 50%; top: 50%; width: 50%; height: 0; transform-origin: 0 0; }
+.hn-prsk-dot { left: 0; top: 0; width: 14%; aspect-ratio: 4 / 1; margin-top: -1.75%; border-radius: 9999px; opacity: 0;
+    background: linear-gradient(90deg, rgb(255 214 110 / 0), #ffd86b 55%, #fff6cf); box-shadow: 0 0 3px rgb(255 200 90 / 0.85); }
+.hn-pr0 { transform: rotate(355deg); } .hn-pr1 { transform: rotate(14deg); } .hn-pr2 { transform: rotate(36deg); } .hn-pr3 { transform: rotate(60deg); }
+.hn-pr4 { transform: rotate(68deg); } .hn-pr5 { transform: rotate(97deg); } .hn-pr6 { transform: rotate(106deg); } .hn-pr7 { transform: rotate(132deg); }
+.hn-pr8 { transform: rotate(139deg); } .hn-pr9 { transform: rotate(160deg); } .hn-pr10 { transform: rotate(180deg); } .hn-pr11 { transform: rotate(200deg); }
+.hn-pr12 { transform: rotate(221deg); } .hn-pr13 { transform: rotate(235deg); } .hn-pr14 { transform: rotate(250deg); } .hn-pr15 { transform: rotate(264deg); }
+.hn-pr16 { transform: rotate(289deg); } .hn-pr17 { transform: rotate(313deg); } .hn-pr18 { transform: rotate(322deg); } .hn-pr19 { transform: rotate(339deg); }
+.hn-pr1 > .hn-prsk-dot, .hn-pr4 > .hn-prsk-dot, .hn-pr7 > .hn-prsk-dot, .hn-pr10 > .hn-prsk-dot, .hn-pr13 > .hn-prsk-dot, .hn-pr16 > .hn-prsk-dot, .hn-pr19 > .hn-prsk-dot { background: linear-gradient(90deg, rgb(255 255 255 / 0), #fff 65%); box-shadow: 0 0 3px rgb(255 255 255 / 0.9); }
+.hn-prsk-off .hn-prsk-dot, .hn-prsk-off .hn-prsk-glow { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-prsk-ray { display: block; }
+    .hn-prsk-dot { will-change: transform, opacity; }
+    .hn-prsk-glow { animation: hnPrskGlow 1.3s linear infinite; }
+    .hn-pr0 > .hn-prsk-dot { --hn-pd: 800%; animation: hnPrsk 0.99s cubic-bezier(0.15, 0.6, 0.4, 1) -0.47s infinite; }
+    .hn-pr1 > .hn-prsk-dot { --hn-pd: 880%; animation: hnPrsk 1.12s cubic-bezier(0.15, 0.6, 0.4, 1) -0.57s infinite; }
+    .hn-pr2 > .hn-prsk-dot { --hn-pd: 600%; animation: hnPrskPop 1.1s cubic-bezier(0.15, 0.6, 0.4, 1) -0.02s infinite; }
+    .hn-pr3 > .hn-prsk-dot { --hn-pd: 800%; animation: hnPrsk 0.6s cubic-bezier(0.15, 0.6, 0.4, 1) -0.48s infinite; }
+    .hn-pr4 > .hn-prsk-dot { --hn-pd: 600%; animation: hnPrsk 1.04s cubic-bezier(0.15, 0.6, 0.4, 1) -0.45s infinite; }
+    .hn-pr5 > .hn-prsk-dot { --hn-pd: 800%; animation: hnPrsk 0.98s cubic-bezier(0.15, 0.6, 0.4, 1) -0.03s infinite; }
+    .hn-pr6 > .hn-prsk-dot { --hn-pd: 880%; animation: hnPrskPop 1.04s cubic-bezier(0.15, 0.6, 0.4, 1) -0.67s infinite; }
+    .hn-pr7 > .hn-prsk-dot { --hn-pd: 420%; animation: hnPrsk 0.66s cubic-bezier(0.15, 0.6, 0.4, 1) -0.54s infinite; }
+    .hn-pr8 > .hn-prsk-dot { --hn-pd: 420%; animation: hnPrsk 0.87s cubic-bezier(0.15, 0.6, 0.4, 1) -0.48s infinite; }
+    .hn-pr9 > .hn-prsk-dot { --hn-pd: 880%; animation: hnPrsk 0.66s cubic-bezier(0.15, 0.6, 0.4, 1) -0.44s infinite; }
+    .hn-pr10 > .hn-prsk-dot { --hn-pd: 600%; animation: hnPrskPop 0.6s cubic-bezier(0.15, 0.6, 0.4, 1) -0.12s infinite; }
+    .hn-pr11 > .hn-prsk-dot { --hn-pd: 480%; animation: hnPrsk 0.64s cubic-bezier(0.15, 0.6, 0.4, 1) -0.3s infinite; }
+    .hn-pr12 > .hn-prsk-dot { --hn-pd: 600%; animation: hnPrsk 0.79s cubic-bezier(0.15, 0.6, 0.4, 1) -0.12s infinite; }
+    .hn-pr13 > .hn-prsk-dot { --hn-pd: 660%; animation: hnPrsk 0.81s cubic-bezier(0.15, 0.6, 0.4, 1) -0.37s infinite; }
+    .hn-pr14 > .hn-prsk-dot { --hn-pd: 880%; animation: hnPrskPop 0.82s cubic-bezier(0.15, 0.6, 0.4, 1) -0.02s infinite; }
+    .hn-pr15 > .hn-prsk-dot { --hn-pd: 880%; animation: hnPrsk 0.55s cubic-bezier(0.15, 0.6, 0.4, 1) -0.04s infinite; }
+    .hn-pr16 > .hn-prsk-dot { --hn-pd: 600%; animation: hnPrsk 0.95s cubic-bezier(0.15, 0.6, 0.4, 1) -0.3s infinite; }
+    .hn-pr17 > .hn-prsk-dot { --hn-pd: 480%; animation: hnPrsk 0.68s cubic-bezier(0.15, 0.6, 0.4, 1) -0.12s infinite; }
+    .hn-pr18 > .hn-prsk-dot { --hn-pd: 720%; animation: hnPrskPop 0.79s cubic-bezier(0.15, 0.6, 0.4, 1) -0.47s infinite; }
+    .hn-pr19 > .hn-prsk-dot { --hn-pd: 480%; animation: hnPrsk 0.67s cubic-bezier(0.15, 0.6, 0.4, 1) -0.62s infinite; }
+}
+@keyframes hnPrsk { 0% { opacity: 0; transform: translateX(30%) scaleX(0.4); } 12% { opacity: 1; } 70% { opacity: 0.95; } 100% { opacity: 0; transform: translateX(var(--hn-pd)) scaleX(1); } }
+@keyframes hnPrskPop {
+    0% { opacity: 0; transform: translateX(30%) scale(0.4); } 10% { opacity: 1; } 60% { opacity: 1; transform: translateX(var(--hn-pd)) scale(1); }
+    68% { opacity: 1; transform: translateX(var(--hn-pd)) scale(0.5, 2.4); } 76% { opacity: 0.3; transform: translateX(var(--hn-pd)) scale(1.6); }
+    84% { opacity: 1; transform: translateX(var(--hn-pd)) scale(0.6); } 100% { opacity: 0; transform: translateX(var(--hn-pd)) scale(0.2); }
+}
+@keyframes hnPrskGlow {
+    0%, 100% { opacity: 0.8; transform: scale(0.92); } 18% { opacity: 1; transform: scale(1.08); } 31% { opacity: 0.86; transform: scale(0.96); }
+    47% { opacity: 1; transform: scale(1.12); } 63% { opacity: 0.82; transform: scale(0.94); } 80% { opacity: 0.97; transform: scale(1.05); }
+}
+
 /* Půlnoční výzva (midnight.js): karta na záložce Dnes, úvod a výsledek jako noční nebe s hvězdičkami a zlatým okrajem, světle i tmavě
    stejně (texty světlé na tmavém nebi). Hvězdičky jen pomalu blikají (opacity) a při „omezit pohyb“ stojí. */
 .midnight-sky, #midnight-card {

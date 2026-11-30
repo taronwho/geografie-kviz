@@ -591,6 +591,18 @@ Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají 
   s prskavkou), barvy přebarvením (`scripts/hnizdo-barvy.py zelvicka`) a ikona karty výzvy `icons/topics/pulnocni-vyzva.webp`
   (budík na půlnoc s ohňostrojem). Do dodání hra kreslila zástupně přebarveného ptakopyska a Říční vejce (`stand` v `nest.js`).
 - **Tip Mudrlanta**: Půlnoční výzva (jen v jejím čase, tvora neprozradí).
+- **Animovaná prskavka** (přání hráče 30. 11. 2026: „nechat na konci trošku té záře a zbytek dodělat myriádou praskajících
+  animovaných jiskřiček“): z obrázků dospělé želvičky jsou statické jiskry pryč (zůstala tyčinka a malá záře, `docs/OBRAZKY.md`
+  oddíl 51), jiskry dělá hra. Hrot je v `nest.js` `SPARKLER` (`zelvicka: [0.82, 0.466]`, podíl obrázku; `Nest.sparklerOf(look, fáze)`
+  jen u dospělé, i v barvě). `nest-album.js` `sparkler` přidá nad tvora box se středem na hrotu (`src/input.css` `.hn-prsk`,
+  poloha `.hn-prsk-zelvicka` = `SPARKLER`, hlídá test): pulzující teplá záře a **20 jiskřiček** (zlaté a bílé), které rozlétají
+  do všech stran s různými délkami, rychlostmi a zpožděními a mizí; každá čtvrtá na konci prskne (krátké probliknutí). Box leží
+  mimo masku scény (jiskry létají i mimo obrys), ale uvnitř `.hn-pet`, takže jde s tvorem při dýchání, pohlazení, poskočení
+  i se zavřenýma očima (`nest-ui.js` `liveOwlCut`: hnízdo i Soví les, tam malé). V Albu a na malých obrázcích (řádek na Dnes,
+  sklad) je jiskřiček polovina, fotka z foťáku (`nest-photo.js`) má na hrotu záři a 13 statických jisker.
+  Výkon: jen CSS animace `transform` a `opacity`, `will-change` jen na jiskrách, bez inline stylů (CSP); mimo obrazovku stojí
+  (`IntersectionObserver` v `nest-album.js` `watchSparklers`, třída `.hn-prsk-off`, volá ho `tint()`), při přechodu do lesa
+  také (`.hn-hold`), ve snímku přechodu jsou jen záře (`TRIP_STRIP`). Při „omezit pohyb“ jiskry nejsou, svítí jen statická záře.
 
 ## 22. Oblíbené věci, potřeby navíc, výzdoba a foťák (30. 11. 2026)
 
