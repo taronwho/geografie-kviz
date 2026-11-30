@@ -69,7 +69,12 @@
         // ve Vánočním krmítku (home); z Sovího lesa se vrací tam, ne do hnízda. Kresba je sameček (červené bříško).
         // grow: roste rychleji než ostatní (vejce 3 dny tepla, pak fáze po 4, 5, 5 a 5 dnech péče = dospělý za 22 dní), ať ho hráč
         // vychová během Vánoc (vejce přichází od 1. 12., Vánoce končí 6. 1.)
-        hyl: { name: 'Hýl obecný', short: 'Hýlek', say: 'hýlek', tier: 'super', season: 'vanoce', home: 'krmitko', g: 'm', wings: true, grow: [0, 3, 7, 12, 17, 22], fact: 'V zimě k nám hýli přilétají ze severu a rádi chodí ke krmítkům. Sameček má červené bříško, samička šedorůžové. Hnízdí v hustých smrcích a jejich vejce jsou světle modrozelená s tmavými tečkami.' }
+        hyl: { name: 'Hýl obecný', short: 'Hýlek', say: 'hýlek', tier: 'super', season: 'vanoce', home: 'krmitko', g: 'm', wings: true, grow: [0, 3, 7, 12, 17, 22], fact: 'V zimě k nám hýli přilétají ze severu a rádi chodí ke krmítkům. Sameček má červené bříško, samička šedorůžové. Hnízdí v hustých smrcích a jejich vejce jsou světle modrozelená s tmavými tečkami.' },
+        // Novoroční tvor (docs/SOVICKA.md oddíl 21): líhne se jen z Novoročního vejce za Půlnoční výzvu (midnight.js, jednou za Silvestr,
+        // midnightReward) a bydlí v hnízdě jako ostatní. Na krunýři čtyřlístek, dospělá drží v tlapce prskavku.
+        // stand: dokud nejsou její obrázky (docs/OBRAZKY.md oddíl 51), hra kreslí zástupně ptakopyska přebarveného do zelena
+        // (owlArt, wingArt, maskArt; přebarví src/input.css [data-owl^="zelvicka"]). Až obrázky budou, stačí stand smazat.
+        zelvicka: { name: 'Želvička pro štěstí', short: 'Želvička', say: 'želvička', tier: 'super', season: 'novyrok', g: 'f', wings: false, stand: 'ptakopysk', fact: 'Želvy kladou kožovitá vejce do písku nebo do hlíny a mláďata se po vylíhnutí vyhrabou na svět sama. Některé želvy se dožívají přes sto let, a proto jsou v mnoha zemích symbolem štěstí a dlouhého života. Čtyřlístek je vzácný: najdeš ho jen mezi tisíci obyčejnými trojlístky jetele.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Fáze 0 = vejce; GROW[i] = celkový počet dnů růstu, kdy fáze i začíná (dospělá = 70); druh může mít vlastní (SPECIES[…].grow,
@@ -184,7 +189,10 @@
         // podle něj); jde rovnou do Vánočního krmítka (deliverEgg)
         vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou.', fx: '#8ccfc6', season: 'vanoce' },
         velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Malovaná kraslice.', fx: '#ef6a3a', season: 'velikonoce' },
-        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' }
+        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' },
+        // Novoroční vejce: jen za Půlnoční výzvu (31. 12. od 18:00 do 1. 1., midnightReward), jednou za Silvestr; jde do hnízda, je-li
+        // prázdné, jinak do skladu (i nad limit). stand: zástupný obrázek (Říční vejce přebarvené do zelenozlata), dokud nebude vlastní.
+        novorocni: { sp: 'zelvicka', tone: 'zelena', name: 'Novoroční vejce', hint: 'Kožovité, zelenozlaté, posázené malými čtyřlístky.', fx: '#7cc46a', season: 'novyrok', stand: 'ricni' }
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
@@ -970,7 +978,8 @@
         slepice: ['Kokoko!', 'Kokodák!', 'Ko?', 'Pí-pí!'],
         pstros: ['Bum-bum!', 'Frrr!', 'Hop!', 'Cupity!'],
         ptakopysk: ['Šplouch!', 'Plesk!', 'Mlask!', 'Čvach!'],
-        hyl: ['Tý-tý!', 'Pjů!', 'Dý-dý!', 'Čiv!']
+        hyl: ['Tý-tý!', 'Pjů!', 'Dý-dý!', 'Čiv!'],
+        zelvicka: ['Ťap-ťap!', 'Pomaloučku!', 'Hodně štěstí!', 'Prsk-prsk!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isSuperSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -1151,6 +1160,33 @@
         } else content.f = TOURNAMENT_FEATHERS[place];
         const out = grant(state, key, today, content);
         return out ? { state, grant: { key, place, ...out, super: Boolean(out.e && isSuperEgg(state.c[out.e].eg)) } } : { state: input, grant: null };
+    };
+
+    // --- Půlnoční výzva (midnight.js, napojení app.js): Novoroční vejce jednou za Silvestr ---
+    // Klíč odměny pulnoc|<rok Silvestra>, takže jen jednou i na více zařízeních (sloučení bere klíče odměn). ctx: { today, season (rok,
+    // kdy byl Silvestr), now }. Vejce jde do prázdného hnízda a Mudrlant k němu přidá 2 dečky na první zahřátí; jinak čeká ve skladu
+    // (i nad limit, nikdy nevychladne). Kdo Hnízdo ještě nemá, s Novoročním vejcem ho začne. Vrací { state, grant } (grant null = nic).
+    const MIDNIGHT_EGG = 'novorocni';
+    const midnightKey = (season) => `pulnoc|${season}`;
+    const midnightDone = (state, season) => has(state.g, midnightKey(season));
+    const midnightReward = (input, ctx = {}) => {
+        const today = ctx.today;
+        const season = num(ctx.season, 9999);
+        if (!isDay(today) || season < 2000) return { state: input, grant: null };
+        const key = midnightKey(season);
+        if (has(input.g, key)) return { state: input, grant: null };
+        const state = clone(input);
+        const seed = ensureSeed(state);
+        ensureDevice(state);
+        const now = ctx.now || Date.now();
+        const eggId = `p-${season}-${hash(`${seed}|${key}`).toString(36)}`.slice(0, 40);
+        if (!addSuperEgg(state, seed, eggId, today, now, MIDNIGHT_EGG)) return { state: input, grant: null };
+        const toNest = !nestId(state);
+        if (toNest) { state.c[eggId].w = 'nest'; state.c[eggId].st = ''; }
+        state.start = state.start || today;
+        const out = grant(state, key, today, toNest ? { e: eggId, i: { [WARM_ITEM]: WARM_START } } : { e: eggId });
+        if (!out) return { state: input, grant: null };
+        return { state, grant: { key, ...out, id: eggId, place: toNest ? 'nest' : 'sklad' } };
     };
 
     // --- První vejce od Mudrlanta ---
@@ -1660,11 +1696,15 @@
     // Místo druhu jde dát i vzhled druh~barva (lookOf): dospělý (fáze 5) v barvě má obrázky v icons/hnizdo/barvy (scripts/hnizdo-barvy.py),
     // dospívající (fáze 4) jen nádech běžné barvy; jinde (a u barvy bez obrázku) původní obrázek
     const colorPath = (look, phase) => {
-        const { sp, col } = parseLook(look);
+        const { sp: own, col } = parseLook(look);
+        const sp = artSp(own);
         const p = Math.max(1, Math.min(5, phase));
         const ok = col && col !== 'puvodni' && colorReady(col, sp) && (p === 5 || (p === 4 && COLORS[col].tier === 'bezne'));
         return { sp, p, col: ok ? col : '' };
     };
+    // Druh, jehož obrázky se kreslí (tvor bez vlastních obrázků má zástupné, SPECIES[…].stand); vejce stejně (SUPER_EGGS[…].stand)
+    const artSp = (sp) => (SPECIES[sp] && SPECIES[sp].stand) || sp;
+    const artEgg = (shape) => (EGG_SHAPES[shape] && EGG_SHAPES[shape].stand) || shape;
     const owlArt = (look, phase, expr = 'base') => {
         const { sp, p, col } = colorPath(look, phase);
         const tail = `${expr && expr !== 'base' ? `-${expr}` : ''}`;
@@ -1681,8 +1721,8 @@
     // Maska scény k obrázku tvora (i přebarvenému: tvar je stejný, maska se bere z původního obrázku) a k vejci či skořápce
     const maskArt = (src) => String(src).replace(/\/barvy\/(hnizdo-[a-z]+-[1-5](?:-kridla)?)(?:-(?:zavrene|stastne|smutne|velke|mrk))?-[a-z]+\.webp$/, '/$1.webp').replace(/\.webp$/, '-scena.webp');
     // Skořápky při líhnutí: super vzácné vejce má vlastní (z jeho obrázku, scripts/hnizdo-art.py), ostatní obecné přebarvené
-    const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${eg.s}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
-    const eggArt = (shape) => `${ART}/vejce-${shape}.webp`;
+    const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${artEgg(eg.s)}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
+    const eggArt = (shape) => `${ART}/vejce-${artEgg(shape)}.webp`;
     // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
     const sceneArt = (place, tod) => `${ART}/${place === 'krmitko' ? 'krmitko' : 'hnizdo'}-${tod}.webp`;
 
@@ -1698,8 +1738,9 @@
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
         CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
+        MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, album, albumKeys, maskArt
+        hasColors, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, album, albumKeys, maskArt
     };
 });

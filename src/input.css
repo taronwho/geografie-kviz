@@ -1988,6 +1988,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-sink-17 { translate: 0 17%; }
 .hn-sink-19 { translate: 0 19%; }
 .hn-sink-20 { translate: 0 20%; }
+/* Zástupné obrázky Novoroční želvičky a Novoročního vejce (nest.js SPECIES.zelvicka.stand, SUPER_EGGS.novorocni.stand), dokud nejsou
+   vlastní (docs/OBRAZKY.md oddíl 51): ptakopysk přebarvený do zelena, Říční vejce do zelenozlata. Statický filtr, žádná animace. */
+[data-owl^="zelvicka"] img { filter: sepia(0.5) hue-rotate(55deg) saturate(1.7); }
+[data-super-egg="novorocni"] img { filter: sepia(0.9) hue-rotate(35deg) saturate(1.9); }
 .hn-act, .hn-breathe, .hn-tilt, .hn-ruffle, .hn-pet, .hn-egg-wobble, .hn-egg-idle, .hn-shake, .hn-chick, .hn-chick-shake { transform-origin: 50% 88%; }
 .hn-blink { opacity: 0; animation: hnBlink 7.4s linear infinite; }
 .hn-d1 .hn-blink, .hn-blink.hn-d1 { animation-delay: -2.3s; }
@@ -2608,3 +2612,27 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-spark-4 { animation-delay: -2.9s; }
 }
 @keyframes hnSpark { 0%, 62%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 74% { opacity: 1; transform: scale(1) rotate(25deg); } 86% { opacity: 0; transform: scale(0.5) rotate(45deg); } }
+
+/* Půlnoční výzva (midnight.js): karta na záložce Dnes, úvod a výsledek jako noční nebe s hvězdičkami a zlatým okrajem, světle i tmavě
+   stejně (texty světlé na tmavém nebi). Hvězdičky jen pomalu blikají (opacity) a při „omezit pohyb“ stojí. */
+.midnight-sky, #midnight-card {
+    background-color: #1e1b4b;
+    background-image: linear-gradient(110deg, #1e1b4b 0%, #312e81 62%, #3730a3 100%);
+}
+#midnight-card { --tw-ring-color: #e8ae38; }
+#midnight-card .text-slate-800 { color: #fffaf0; }
+#midnight-card [data-special-text] { color: #f5dc93; }
+.midnight-stars, #midnight-card::before {
+    background-image:
+        radial-gradient(circle at 12% 28%, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 34% 72%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 57% 18%, rgba(255, 236, 170, 0.9) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle at 78% 64%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 92% 22%, rgba(255, 236, 170, 0.75) 0 1px, transparent 1.6px);
+    pointer-events: none;
+}
+#midnight-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+    .midnight-stars, #midnight-card::before { animation: midnight-twinkle 2.8s ease-in-out infinite alternate; }
+}
+@keyframes midnight-twinkle { from { opacity: 0.55; } to { opacity: 1; } }

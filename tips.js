@@ -234,6 +234,9 @@
         // Hýlek roste rychleji než sovy (nest.js SPECIES.hyl.grow): jen o Vánocích a jen tomu, kdo Hnízdo má
         { id: 'hnizdo-hylek', icon: 'sprout', after: 6, title: 'Hýlek roste rychle', text: 'Vánoční hýlek roste rychleji než sovy. Z vejce se vylíhne po 3 dnech tepla a dospělý je asi po 3 týdnech péče. Kdo se o něj stará hned od začátku, vychová ho ještě do konce Vánoc.',
             ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
+        // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
+        { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Na Silvestra od 18:00 až do konce Nového roku čeká na záložce Dnes Půlnoční výzva: 12 otázek, každá z jiného tématu. Kdo odpoví správně aspoň na 6, dostane do Hnízda Novoroční vejce.',
+            ready: (u) => Boolean(u.midnight), used: () => false },
         // Můj obor a odškrtávací seznam okruhu (obor.js); kdo stránku Můj obor otevřel, tip nepotřebuje
         { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',
             action: { kind: 'learn', label: 'Do Učení' }, used: (u) => Boolean(u.visited.obor) }

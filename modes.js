@@ -30,6 +30,15 @@
             unit: ['přežitá otázka', 'přežité otázky', 'přežitých otázek'],
             xpUnit: ['přežitou otázku', 'přežité otázky', 'přežitých otázek'],
             feedback: { correct: 500, wrong: 1700 }
+        },
+        // Půlnoční výzva (midnight.js): jen 31. 12. od 18:00 do 1. 1., proto není v IDS (dlaždice na záložce Hrát, rekordy a denní strop
+        // XP z tohoto modulu); hraje se obrazovkami režimů v app.js jako Přežití (karta odpovědi, dál klepnutím), 12 otázek
+        midnight: {
+            id: 'midnight', title: 'Půlnoční výzva', titleAcc: 'Půlnoční výzvu', icon: 'moon-star', questions: 12, xpPer: 4,
+            tagline: '12 úderů půlnoci za Novoroční vejce',
+            unit: ['správná odpověď', 'správné odpovědi', 'správných odpovědí'],
+            xpUnit: ['správnou odpověď', 'správné odpovědi', 'správných odpovědí'],
+            feedback: { correct: 500, wrong: 1700 }
         }
     };
     // Denní strop XP za každý režim zvlášť (bez bonusu za rekord), proti „farmení“; rekordy se počítají dál i po stropu
