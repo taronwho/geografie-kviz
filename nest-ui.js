@@ -769,6 +769,8 @@
         const MOVES = [['lookL', 3], ['lookR', 3], ['around', 2], ['tilt', 2], ['nod', 2], ['ruffle', 1.5], ['hop', 1.2]];
         const idle = (o, kind) => {
             if (!o.perch.isConnected) return;
+            // Během přechodu cílová obrazovka stojí (viz travel, třída hn-hold)
+            if (o.perch.closest('.hn-hold')) { later(() => idle(o, kind), 1200); return; }
             const t = typeof performance !== 'undefined' ? performance.now() : Date.now();
             // Dvě sovy nikdy nezačnou naráz: druhá chvilku počká
             if (t - life.last < 420) { later(() => idle(o, kind), rnd(250, 700)); return; }
@@ -831,6 +833,7 @@
             later(() => prepWings(cutEl), rnd(900, 1800));
             const tick = () => {
                 if (!owl.isConnected) return;
+                if (owl.closest('.hn-hold')) { later(tick, 1500); return; }
                 const t = nowMs();
                 if (!(Number(owl.dataset.petAt || 0) > t - 2600) && !/\bhn-do-/.test(owl.className) && body && body.animate) {
                     body.animate([{ rotate: '0deg', scale: '1 1' }, { scale: `${1 + 0.05 * k} ${1 - 0.05 * k}`, offset: 0.12 }, { rotate: deg(-4 * k), scale: '0.98 1.03', offset: 0.28 }, { rotate: deg(4 * k), offset: 0.44 }, { rotate: deg(-3 * k), offset: 0.6 }, { rotate: deg(2 * k), offset: 0.76 }, { rotate: '0deg', scale: '1.01 0.99', offset: 0.88 }, { rotate: '0deg', scale: '1 1' }], { duration: rnd(820, 1000), easing: 'ease-out', id: 'hnIdle-ruffle' });
@@ -2004,11 +2007,17 @@
         // Cílová obrazovka se vykreslí pod vrstvu jednou předem, obrázky se přednačtou a dekódují; klepnutí přechod přeskočí.
         // Při „omezit pohyb“ jen krátké prolnutí. -----
         // Dutina v obrázku dubu (hnizdo-strom-*, 1080 × 1912; soumrak a noc jsou úpravy denního, stejná poloha): střed x, y, šířka, výška otvoru
-        const HOLLOW = [0.514, 0.348, 0.222, 0.146];
+        const HOLLOW = [0.3309, 0.3622, 0.2207, 0.145];
+        // Obrázek hnízda (hnizdo-*, 1080 × 1912) v obrázku dubu: levý horní roh (x, y) a měřítko v podílech obrázku dubu, změřeno
+        // šablonovým porovnáním (dutina, mech, kůra kolem). Scéna hnízda se do dubu klade přesně podle něj, ať mech a dutina obou
+        // obrázků leží na sobě (jinak se při prolnutí ukážou dvě mechová hnízda nad sebou a sova změní velikost)
+        const NEST_IN_OAK = [0.1541, 0.21754, 0.338];
         // Usazení obrázků do světa (panorama 1800 × 1016): levý horní roh a měřítko (px světa na px obrázku), změřeno šablonovým porovnáním
         const WORLD = {
             w: 1800, h: 1016,
-            oak: { x: -105.9, y: 13.06, k: 0.532, w: 1080, h: 1912 },
+            // Dub = zostřený výřez panoramatu (levý okraj, 867 × 1536 px zdroje, docs/OBRAZKY.md č. 1436–1438): stejný strom jako v panoramatu,
+            // takže se při prolnutí panorama → dub nic nemění (dřív to byla jiná malba s jinými větvemi)
+            oak: { x: 0, y: 0, k: 0.5314, w: 1080, h: 1912 },
             les: { x: 1244, y: 128.5, k: 0.33, w: 1080, h: 1912 }
         };
         const TRIP_MS = 5000;
@@ -2145,9 +2154,11 @@
                 done = true;
                 if (frame) cancelAnimationFrame(frame);
                 anims.forEach(a => { try { a.cancel(); } catch (e) { /* už skončila */ } });
+                if (held) held.classList.remove('hn-hold');
                 overlay.remove();
                 if (trip && trip.overlay === overlay) trip = null;
             };
+            let held = null;
             trip = { overlay, finish: end };
             // Klepnutí přechod přeskočí (cíl už je vykreslený pod vrstvou)
             overlay.addEventListener('pointerdown', end);
@@ -2162,6 +2173,9 @@
             }
             const newRoot = root();
             settleRoot(newRoot);
+            // Cílová obrazovka pod vrstvou stojí (dech, mrkání, rozhlížení) ve stejné chvíli jako její kopie v přechodu; rozběhne se
+            // až po doletu, jinak by se při závěrečném prolnutí ukázaly dvě sovy (kopie a skutečná, která se mezitím pohnula)
+            if (newRoot) { held = newRoot; held.classList.add('hn-hold'); }
             const toStage = newRoot && newRoot.querySelector('[data-nest-stage]');
             const toBox = newRoot && newRoot.querySelector('[data-forest-box]');
             const toOwl = owlIn(newRoot);
@@ -2175,9 +2189,13 @@
             // --- Usazení vrstev do světa ---
             const oak = WORLD.oak;
             const hollow = { x: oak.x + HOLLOW[0] * oak.w * oak.k, y: oak.y + HOLLOW[1] * oak.h * oak.k, w: HOLLOW[2] * oak.w * oak.k, h: HOLLOW[3] * oak.h * oak.k };
-            // Scéna hnízda v dutině: měkce zakulacený výřez scény (maska) vyplní otvor dutiny
-            const stageK = Math.min(hollow.w / (0.8 * stageRect.w), hollow.h / (0.8 * stageRect.h));
-            const stagePlace = { x: hollow.x - stageRect.w * stageK / 2, y: hollow.y - stageRect.h * stageK / 2, k: stageK };
+            // Scéna hnízda v dutině: pozadí scény (object-cover, object-position 50 % 60 %) leží přesně na své kresbě v obrázku dubu,
+            // nezávisle na poměru stran scény na daném telefonu; měkce zakulacený okraj (maska) se prolne do dubu kolem
+            const bgS = Math.max(stageRect.w / oak.w, stageRect.h / oak.h);
+            const bgX = (stageRect.w - oak.w * bgS) * 0.5;
+            const bgY = (stageRect.h - oak.h * bgS) * 0.6;
+            const stageK = NEST_IN_OAK[2] * oak.k / bgS;
+            const stagePlace = { x: oak.x + NEST_IN_OAK[0] * oak.w * oak.k - bgX * stageK, y: oak.y + NEST_IN_OAK[1] * oak.h * oak.k - bgY * stageK, k: stageK };
             // Voliéra: obrázek sovi-les v boxu jako object-cover, box tedy leží ve světě tam, kde jeho výřez obrázku
             const les = WORLD.les;
             const cover = Math.max(boxRect.w / les.w, boxRect.h / les.h);
