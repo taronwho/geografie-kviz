@@ -147,6 +147,9 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             await assertFits(tab, `Tržnice Pamlsky ${label}`);
             await shot(tab, `barvy-pamlsky-${viewport.width}-${colorScheme}`);
             await tab.click('[data-treat="koprivy"]');
+            // Nákup se potvrdí (okno řekne, k čemu pamlsek je)
+            await tab.click('#dialog-overlay [data-buy-yes]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             await tab.waitForFunction(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).dev.dtest.b.koprivy === 1);
             await tab.click('[data-action="nest-market-tab"][data-tab="zbozi"]');
             assert.equal(await tab.$('[data-market-tab="zbozi"] [data-item="koprivy"]'), null, 'pamlsky jen na své kartě');
