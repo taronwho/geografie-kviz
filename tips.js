@@ -202,10 +202,10 @@
         { id: 'hnizdo-vetve', icon: 'map-pin', after: 8, title: 'Sovy na větvích', text: 'Sovy v Sovím lese si můžeš rozsadit, jak chceš. Klepni na sovu, pak na její jméno v kartičce a zvol Přesadit. Ukážou se volné větve, i na dalších stránkách (šipky vpravo dole). Klepnutím na jinou sovu si místa vymění.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Lék přetažením na tvora (nest-ui.js cureDrag): kdo Hnízdo má
-        { id: 'hnizdo-lek', icon: 'heart-pulse', after: 5, title: 'Lék přetažením', text: 'Když je sovička nemocná, chyť lék v liště pod obrázkem a přetáhni ho prstem přímo na ni. Lék do ní vletí a hned se jí uleví. Funguje to i s lékárničkou, s vejcem a ve Vánočním krmítku. Tlačítko Podat lék zůstává.',
+        { id: 'hnizdo-lek', icon: 'heart-pulse', after: 5, title: 'Lék přetažením', text: 'Když je sovička nemocná, otevře se pod obrázkem záložka Léky. Chyť lék a přetáhni ho prstem přímo na ni, nebo na něj jen klepni. Lék do ní vletí a hned se jí uleví. Funguje to i s lékárničkou, s vejcem a ve Vánočním krmítku.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Péče přetažením (nest-ui.js careDrag): krmení, koupel, hračky, lampička, dečka i urychlovače jdou přetáhnout na tvora
-        { id: 'hnizdo-pece-tazenim', icon: 'hand', after: 6, title: 'Péče přetažením', text: 'Nejen lék, ale každou věc na péči můžeš přetáhnout přímo na tvora. Otevři Nakrmit, Vykoupat, Pohrát nebo Uspat, chyť věc za obrázek a pusť ji na sovičku. Urychlovače takhle jdou i ze Zásoby.',
+        // Péče přetažením (nest-ui.js careDrag): krmení, koupel, hračky, lampička, dečka i posilovače jdou z karty přetáhnout na tvora
+        { id: 'hnizdo-pece-tazenim', icon: 'hand', after: 6, title: 'Péče přetažením', text: 'Nejen lék, ale každou věc na péči můžeš přetáhnout přímo na tvora. Vyber pod obrázkem Nakrmit, Vykoupat, Pohrát nebo Uspat, chyť kartu a pusť ji na sovičku. Posilovače a babička sova to umí taky.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Přesazení přetažením v Sovím lese (nest-ui.js perchDrag): kdo má v lese aspoň 2 tvory
         { id: 'hnizdo-presun-tazenim', icon: 'trees', after: 9, title: 'Přesazení prstem', text: 'V Sovím lese chyť sovu prstem a přetáhni ji na jinou větev. Volné větve se rozsvítí, na obsazené si místa vymění. Když ji podržíš u kraje obrázku, přepne se další stránka lesa.',
@@ -213,8 +213,8 @@
         // Uspání s lampičkou či polštářkem, pohrát si a uspat znovu (nest.js care, REPEAT_NEEDS): kdo Hnízdo má
         { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ lampičku nebo polštářek. Když žádný nemáš, dá ti ho denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
-        // Zásoba přímo na scéně Hnízda (nest-ui.js sceneMore): kdo Hnízdo má
-        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba v Hnízdě', text: 'Košík vpravo dole na obrázku Hnízda ukazuje, kolik věcí máš. Klepni na něj a hned uvidíš celou zásobu: krmení, hračky, léky i vzácné věci, které se tam dají rovnou použít.',
+        // Inventář pod scénou Hnízda (nest-ui.js invHtml, záložky potřeb): kdo Hnízdo má
+        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát a Uspat ukazují zeleným proužkem, jak na tom sovička je. Léky a Posilovače mají vlastní záložky.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
         { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',
