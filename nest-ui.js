@@ -1408,7 +1408,8 @@
                 save(result.state);
                 if (result.events) pendingEvents.push(...result.events);
                 deps.closeDialog();
-                deps.showToast(Nest.ITEMS[button.dataset.boost].boost === 'egg' ? 'Vejce je o den blíž k líhnutí.' : 'Sovička povyrostla o den.');
+                const grownUp = result.state.c[Nest.nestId(result.state)];
+                deps.showToast(Nest.ITEMS[button.dataset.boost].boost === 'egg' ? 'Vejce je o den blíž k líhnutí.' : grownUp && Nest.isSuperSp(grownUp.sp) ? `${grownUp.name || cap(kindWord(grownUp))} ${fem(grownUp, 'povyrostla', 'povyrostl')} o den.` : 'Sovička povyrostla o den.');
                 render();
                 react(Nest.ITEMS[button.dataset.boost].boost === 'egg' ? 'warm' : 'boost', button.dataset.boost);
             });
@@ -1430,7 +1431,8 @@
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 deps.closeDialog();
-                deps.showToast(button.dataset.sit === 'end' ? 'Vítej zpátky! Sovička se těší.' : 'Babička sova hlídá. Hezký výlet!');
+                const home = result.state.c[Nest.nestId(result.state)];
+                deps.showToast(button.dataset.sit === 'end' ? `Vítej zpátky! ${home && home.hatched && Nest.isSuperSp(home.sp) ? home.name || cap(kindWord(home)) : 'Sovička'} se těší.` : 'Babička sova hlídá. Hezký výlet!');
                 render();
             });
         };

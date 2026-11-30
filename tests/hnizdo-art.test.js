@@ -232,19 +232,38 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
                         if (l && rr && u) holes++;
                     }
                 }
+                // Uzavřené díry: průhledná místa v horní polovině těla, která nejsou spojená s okrajem obrázku (tvorové mají v obrysu
+                // přirozené zářezy – rohy, ostny, dlouhý krk –, které by předchozí odhad počítal jako díry)
+                const reach = new Uint8Array(n);
+                const stack = [];
+                const open = (p) => { if (!reach[p] && sceneBody[p * 4 + 3] <= 128) { reach[p] = 1; stack.push(p); } };
+                for (let i = 0; i < 512; i++) { open(i); open(511 * 512 + i); open(i * 512); open(i * 512 + 511); }
+                while (stack.length) {
+                    const p = stack.pop();
+                    const x = p % 512;
+                    if (x > 0) open(p - 1);
+                    if (x < 511) open(p + 1);
+                    if (p >= 512) open(p - 512);
+                    if (p < n - 512) open(p + 512);
+                }
+                let enclosed = 0;
+                for (let y = top; y < top + (bottom - top) * 0.5; y++) for (let x = 0; x < 512; x++) if (!solid(sceneBody, x, y) && !reach[y * 512 + x]) enclosed++;
                 seam.sort((x, y) => x - y);
-                return { eyePx, eyeMax, seam: seam.length ? seam[seam.length >> 1] : 99, seamPx: seam.length, outBad: outBad / outPx, ghost, wing: wingPx / n, scene: sceneChanged / n, holes };
+                return { eyePx, eyeMax, seam: seam.length ? seam[seam.length >> 1] : 99, seamPx: seam.length, outBad: outBad / outPx, ghost, wing: wingPx / n, scene: sceneChanged / n, holes, enclosed };
             }, [data(body), data(`${body}-zavrene`), data(wings), data(`${body}-scena`), data(`${wings}-scena`)]);
             results.push([wings, r]);
             if (process.env.WINGS_DEBUG) console.log(wings, JSON.stringify(r));
-            assert.ok(r.eyePx > 300, `${wings}: oči nalezené (${r.eyePx} px)`);
+            // Sovy mají velké oči zepředu; tvorové z profilu (dospělý tučňák) mají oko malé
+            const owl = !Nest.isSuperSp(body.replace(/^hnizdo-/, '').replace(/-\d$/, ''));
+            assert.ok(r.eyePx > (owl ? 300 : 30), `${wings}: oči nalezené (${r.eyePx} px)`);
             assert.ok(r.eyeMax <= 24, `${wings}: vrstva křídel nesahá na oči (${JSON.stringify(r)})`);
             assert.ok(r.seamPx > 500 && r.seam < 4, `${wings}: šev bez posunu (${JSON.stringify(r)})`);
-            assert.ok(r.outBad < 0.0005, `${wings}: mimo křídla stejná maska scény (${JSON.stringify(r)})`);
+            // U tvorů s dlouhými složenými křídly (pterodaktyl) zmizí se zvednutím i jejich špička dál od nové vrstvy: trochu víc rozdílu
+            assert.ok(r.outBad < (owl ? 0.0005 : 0.003), `${wings}: mimo křídla stejná maska scény (${JSON.stringify(r)})`);
             assert.ok(r.ghost < 40, `${wings}: maska s křídly neodkryje místo bez peří (${JSON.stringify(r)})`);
             assert.ok(r.wing > 0.012, `${wings}: křídla se pohnula (${JSON.stringify(r)})`);
             assert.ok(r.scene > 0.003, `${wings}: obrys sovy s křídly je jiný (${JSON.stringify(r)})`);
-            assert.ok(r.holes < 80, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
+            assert.ok((owl ? r.holes : r.enclosed) < 80, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
         }
         assert.equal(results.length, (SPECIES.length - WINGLESS.length) * 4);
     } finally {
