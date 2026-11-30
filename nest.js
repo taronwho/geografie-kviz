@@ -157,35 +157,30 @@
         'pomocnik-babicka-sova': { name: 'Hlídací babička sova', sit: true, tier: 'better', note: 'Pohlídá sovičku až 14 dní navíc.' },
         // --- Oddíl 22 (docs/SOVICKA.md): jídlo a hračky podle druhu, péče podle druhu, šála na zimu a výzdoba hnízda ---
         // likes = jak to zní v „má nejradši …“ (FAVS); only = jen pro tyto druhy (jinde se karta neukáže, v Tržnici je to napsané);
-        // keep = nespotřebuje se (šála, výzdoba); deco = pozice, kam ozdoba jde (DECO_SLOTS); ph = zástupný obrázek, dokud nepřijde
-        // vlastní (docs/OBRAZKY.md oddíl 52; po dodání obrázku ph smazat)
-        rybicka: { name: 'Rybička', need: 'hlad', tier: 'basic', price: 7, likes: 'rybičky', ph: 'brouci' },
-        seminka: { name: 'Semínka', need: 'hlad', tier: 'basic', price: 6, likes: 'semínka', ph: 'zizalky' },
-        olejnicka: { name: 'Olejnička', need: 'hlad', tier: 'basic', price: 7, only: ['robot'], likes: 'olejničku', ph: 'caj-s-medem' },
-        papricka: { name: 'Pálivá paprička', need: 'hlad', tier: 'basic', price: 7, likes: 'pálivé papričky', ph: 'mysi-susenka' },
-        datle: { name: 'Datle', need: 'hlad', tier: 'basic', price: 7, likes: 'datle', ph: 'orisky' },
-        maso: { name: 'Masíčko', need: 'hlad', tier: 'basic', price: 7, likes: 'masíčko', ph: 'mysi-susenka' },
-        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky', ph: 'koprivy' },
-        siska: { name: 'Šiška', need: 'nalada', tier: 'basic', price: 6, likes: 'šišku', ph: 'klubicko' },
-        zrcatko: { name: 'Zrcátko', need: 'nalada', tier: 'basic', price: 6, likes: 'zrcátko', ph: 'zvonecek' },
-        bubliny: { name: 'Bubliny', need: 'nalada', tier: 'basic', price: 6, likes: 'bubliny', ph: 'koupel' },
-        'micek-z-peri': { name: 'Míček z peří', need: 'nalada', tier: 'basic', price: 6, likes: 'míček z peří', ph: 'pericko-na-proutku' },
-        'piskova-koupel': { name: 'Písková koupel', need: 'cistota', tier: 'basic', price: 7, only: ['slepice', 'pstros'], likes: 'koupel v písku', ph: 'koupel' },
-        'snehova-koupel': { name: 'Sněhová koupel', need: 'cistota', tier: 'basic', price: 7, only: ['tucnak'], likes: 'koupel ve sněhu', ph: 'koupel' },
-        lestidlo: { name: 'Leštidlo', need: 'cistota', tier: 'basic', price: 7, only: ['robot'], likes: 'leštění', ph: 'hrebinek' },
-        sala: { name: 'Pletená šála', need: 'zima', tier: 'vybava', keep: true, price: 15, note: 'Hřeje v zimě, nespotřebuje se.', ph: 'decka' },
-        venecek: { name: 'Věneček', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 25, note: 'Věneček z lučních kvítí.', ph: 'pericka-hromadka' },
-        kaminky: { name: 'Kamínky', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hladké kamínky z potoka.', ph: 'teply-kamen' },
-        lucernicka: { name: 'Lucernička', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, note: 'Malá lucernička se světýlkem.', ph: 'lampicka' },
-        vlajecka: { name: 'Vlaječky', deco: ['nahore'], tier: 'deco', keep: true, price: 25, note: 'Řada barevných vlaječek.', ph: 'zvonecek' }
+        // keep = nespotřebuje se (šála, výzdoba); deco = pozice, kam ozdoba jde (DECO_SLOTS); obrázky icons/hnizdo/predmet-<id>.webp
+        // (docs/OBRAZKY.md oddíl 52, vlaječky široké přes celou dutinu)
+        rybicka: { name: 'Rybička', need: 'hlad', tier: 'basic', price: 7, likes: 'rybičky' },
+        seminka: { name: 'Semínka', need: 'hlad', tier: 'basic', price: 6, likes: 'semínka' },
+        olejnicka: { name: 'Olejnička', need: 'hlad', tier: 'basic', price: 7, only: ['robot'], likes: 'olejničku' },
+        papricka: { name: 'Pálivá paprička', need: 'hlad', tier: 'basic', price: 7, likes: 'pálivé papričky' },
+        datle: { name: 'Datle', need: 'hlad', tier: 'basic', price: 7, likes: 'datle' },
+        maso: { name: 'Masíčko', need: 'hlad', tier: 'basic', price: 7, likes: 'masíčko' },
+        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky' },
+        siska: { name: 'Šiška', need: 'nalada', tier: 'basic', price: 6, likes: 'šišku' },
+        zrcatko: { name: 'Zrcátko', need: 'nalada', tier: 'basic', price: 6, likes: 'zrcátko' },
+        bubliny: { name: 'Bubliny', need: 'nalada', tier: 'basic', price: 6, likes: 'bubliny' },
+        'micek-z-peri': { name: 'Míček z peří', need: 'nalada', tier: 'basic', price: 6, likes: 'míček z peří' },
+        'piskova-koupel': { name: 'Písková koupel', need: 'cistota', tier: 'basic', price: 7, only: ['slepice', 'pstros'], likes: 'koupel v písku' },
+        'snehova-koupel': { name: 'Sněhová koupel', need: 'cistota', tier: 'basic', price: 7, only: ['tucnak'], likes: 'koupel ve sněhu' },
+        lestidlo: { name: 'Leštidlo', need: 'cistota', tier: 'basic', price: 7, only: ['robot'], likes: 'leštění' },
+        sala: { name: 'Pletená šála', need: 'zima', tier: 'vybava', keep: true, price: 15, note: 'Hřeje v zimě, nespotřebuje se.' },
+        venecek: { name: 'Věneček', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 25, note: 'Věneček z lučních kvítí.' },
+        kaminky: { name: 'Kamínky', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hladké kamínky z potoka.' },
+        lucernicka: { name: 'Lucernička', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, note: 'Malá lucernička se světýlkem.' },
+        vlajecka: { name: 'Vlaječky', deco: ['nahore'], tier: 'deco', keep: true, price: 25, note: 'Řada barevných vlaječek.' }
     };
     const ITEM_IDS = Object.keys(ITEMS);
-    // Zástupný obrázek (ITEMS[…].ph) do dodání vlastního: předmět, nebo jiný obrázek Hnízda (pericka-hromadka)
-    const itemArt = (id) => {
-        const ph = ITEMS[id] && ITEMS[id].ph;
-        const name = ph || id;
-        return name === 'pomocnik-babicka-sova' || (ph && !ITEMS[ph]) ? `${ART}/${name}.webp` : `${ART}/predmet-${name}.webp`;
-    };
+    const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
     // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka
     const COMMON_CAP = 30;
     // Povaha: name a text v ženském rodě (sovy, slepice), nameM a textM v mužském (dráček, hýlek, ptakopysk…); personality() vrátí

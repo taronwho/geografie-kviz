@@ -1,4 +1,4 @@
-# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303, 1400–1435 a 1440–1442, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
+# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303, 1400–1442, 1450–1470, 1500–1526 a 1530–1553, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
 # Samolepky z generátoru (1024 × 1024, pozadí #2d3034, krémový okraj) se vyříznou jako ikony témat (scripts/topic-icons.py cut()):
 # průhledné je pozadí souvislé s okrajem i uzavřené mezery lemované krémovým okrajem, na hranici se průhlednost dopočítá z barvy
 # a barva se očistí od příměsi pozadí, takže okraj je hladký na světlém i tmavém pozadí.
@@ -28,7 +28,10 @@
 #    praskliny (rozdíl proti vejce-ovalne-hladke, barva očištěná od skořápky pod nimi) a odlétající úlomky, k položení přes libovolné vejce.
 #    Prasklé vejce se nejdřív zarovná na oválné vejce (vejce-praskliny-3 je nakreslené o kousek větší), rozdíl se bere jen uvnitř obrysu.
 #  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
-#    ikona-trznice, mudrlant-vejce): oříznuté a vycentrované ve čtverci 256 × 256 (jako ikony témat).
+#    ikona-trznice, mudrlant-vejce, ikona-fotak): oříznuté a vycentrované ve čtverci 256 × 256 (jako ikony témat).
+#  - Široké obrázky do scény (docs/OBRAZKY.md oddíl 52; WIDE): vlaječky přes celou dutinu (predmet-vlajecka, ozdoba v široké pozici
+#    „nahore“) a nepořádek na mechu (hnizdo-neporadek, sedm samostatných kousků v řadě): zdroj 16 : 9 se vyřízne jako předmět, ořízne
+#    na obsah a zmenší na šířku WIDE_W px bez čtvercového rámu, aby ve scéně (object-contain v široké pozici) vyplnil celou šířku.
 #  - Pozadí hnizdo-den|soumrak|noc, sovi-les a Vánoční krmítko krmitko-den|soumrak|noc (1536 × 2720, krmítko oříznuté podle CROPS):
 #    neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů. Ke krmítku navíc krmitko-<doba>-predek.webp (přední okraj ptačího
 #    hnízda přes tvora: výřez hotového pozadí FRONT_BOX průhledný nad horní hranou sena, front()).
@@ -67,7 +70,7 @@
 #    stejně), pootevřené oko z těla vzoru, křídla vrstva jen s křídly jako u ostatních.
 # Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
 # Spuštění: python3 scripts/hnizdo-art.py [název …] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
-import glob, importlib.util, os, re, sys
+import glob, importlib.util, io, os, re, sys
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw
@@ -94,7 +97,11 @@ CRACKS = ['vejce-praskliny-1', 'vejce-praskliny-2', 'vejce-praskliny-3']
 # Super vzácná vejce (tematická a sváteční, nest.js SUPER_EGGS): každé vejce-*.png ve zdrojích, které není v EGGS ani v CRACKS
 THEMED = sorted(n for n in (os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'vejce-*.png'))) if n not in EGGS + CRACKS)
 SHELL_CUT = 0.36   # přední hrana rozlomení v podílu výšky vejce (od vršku)
-ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce']
+ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak']
+# Široké obrázky do scény (vlaječky, nepořádek): oříznuté na obsah, šířka WIDE_W px (ve scéně asi polovina šířky pozadí, na telefonu
+# s hustotou 3 asi 600 px)
+WIDE = ['predmet-vlajecka', 'hnizdo-neporadek']
+WIDE_W = 640
 BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
                'krmitko-den', 'krmitko-soumrak', 'krmitko-noc']
 # Vánoční krmítko (docs/OBRAZKY.md oddíl 48): generátor nakreslil krmítko menší, než scéna potřebuje, proto se ze všech tří denních dob
@@ -142,10 +149,13 @@ EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát siln
 LINE = 0.90       # spodní kraj samolepky (krémového okraje) v podílu výšky; nohy sov a spodek vajec jsou asi v 88 %
 # Jiskry kolem předmětu mimo krémový okraj by na světlém pozadí nechaly tmavé lemy: vně okraje zmizí vše (topic-icons.py STICKER)
 icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 'predmet-zlaty-pamlsek', 'predmet-boruvky', 'predmet-koprivy', 'predmet-krevetky', 'predmet-orisky'}
+# Oddíl 52: plamínek u špičky papričky a záře s jiskrami kolem otazníku nad knihou nemají krémový okraj (na světlém pozadí by zůstal
+# tmavý lem); písková koupel a koště ne (zrnka a stébla mimo okraj jsou malá a čistá, režim STICKER by ubral i samostatná stébla)
+icons.STICKER |= {'predmet-papricka', 'predmet-otazka'}
 
 
 def items():
-    return sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'predmet-*.png'))) + ITEMS
+    return sorted(n for n in (os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'predmet-*.png'))) if n not in WIDE) + ITEMS
 
 
 def src(name):
@@ -654,6 +664,21 @@ def item(name):
     return path
 
 
+def wide(name):
+    """Široký obrázek do scény (WIDE): vyříznutý jako předmět, oříznutý na obsah, šířka WIDE_W px, bez čtvercového rámu.
+    Generátor dává 16 : 9 jako 1360 × 768 a první sloupec pixelů je světlý (okraj ze zmenšení), takže by se obrázek neořízl na obsah:
+    z každé strany se nejdřív odřízne pár sloupců (je tam jen pozadí)."""
+    source = Image.open(src(name)).convert('RGB')
+    buf = io.BytesIO()
+    source.crop((4, 0, source.width - 4, source.height)).save(buf, 'PNG')
+    buf.seek(0)
+    im = icons.cut(buf, name)
+    im = im.resize((WIDE_W, max(1, round(im.height * WIDE_W / im.width))), Image.LANCZOS)
+    path = os.path.join(OUT, name + '.webp')
+    im.save(path, 'WEBP', quality=88, alpha_quality=100, method=6)
+    return path
+
+
 def crop_box(name, size):
     """Výřez zdroje podle CROPS (x0, y0, x1, y1 v pixelech zdroje), bez výřezu celý obrázek."""
     if name not in CROPS: return (0, 0) + tuple(size)
@@ -890,6 +915,7 @@ def main(wanted, preview_path):
     paths += themed_eggs(wanted)
     paths += cracks(wanted)
     paths += [item(n) for n in items() if not wanted or n in wanted]
+    paths += [wide(n) for n in WIDE if not wanted or n in wanted]
     paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]
     # Přední okraj hnízda v krmítku se bere z hotového pozadí (až po něm)
     paths += [front(n) for n in FRONT if not wanted or n in wanted or f'{n}-predek' in wanted]

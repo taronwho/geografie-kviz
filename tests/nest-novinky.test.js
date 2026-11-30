@@ -258,11 +258,34 @@ test('foťák: rozvržení fotky (scéna jako na obrazovce, nohy v 60 %, výzdob
     for (const id of Nest.DECO_IDS) for (const slot of Nest.ITEMS[id].deco) assert.ok(Nest.DECO_SLOTS.includes(slot), `${id}: ${slot}`);
 });
 
-test('zástupné obrázky nových věcí míří na existující soubory', () => {
+// Obrázky oddílu 22 (docs/OBRAZKY.md oddíl 52, č. 1530–1553): každá nová věc má vlastní obrázek (dřív zástupně ITEMS[…].ph = ikona
+// jiného předmětu), karty Navíc bez předmětu misku s vodou, otázku z kvízu a koště místo ikon Lucide, cedulka Foťáku vlastní ikonu
+// a nepořádek na mechu je obrázek místo stébel z CSS a pírka
+test('vlastní obrázky nových věcí: žádný zástupný, zdroj i WebP existují a hra je kreslí', () => {
     const fs = require('node:fs');
     const path = require('node:path');
+    const ROOT = path.join(__dirname, '..');
+    const NEW = ['rybicka', 'seminka', 'olejnicka', 'papricka', 'datle', 'maso', 'pampeliska', 'siska', 'zrcatko', 'bubliny', 'micek-z-peri',
+        'piskova-koupel', 'snehova-koupel', 'lestidlo', 'sala', 'venecek', 'kaminky', 'lucernicka', 'vlajecka'];
     for (const id of Nest.ITEM_IDS) {
-        const file = path.join(__dirname, '..', Nest.itemArt(id));
-        assert.ok(fs.existsSync(file), `${id}: ${Nest.itemArt(id)}`);
+        assert.equal(Nest.ITEMS[id].ph, undefined, `${id}: bez zástupného obrázku`);
+        if (id !== 'pomocnik-babicka-sova') assert.equal(Nest.itemArt(id), `icons/hnizdo/predmet-${id}.webp`, id);
+        assert.ok(fs.existsSync(path.join(ROOT, Nest.itemArt(id))), `${id}: ${Nest.itemArt(id)}`);
     }
+    for (const id of NEW) {
+        assert.ok(Nest.ITEMS[id], id);
+        assert.ok(fs.existsSync(path.join(ROOT, 'branding', 'hnizdo', `predmet-${id}.png`)), `zdroj predmet-${id}.png`);
+    }
+    // Karty Navíc (voda, učení, úklid), cedulka Foťáku a nepořádek: vlastní obrázky v nest-ui.js
+    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    for (const name of ['predmet-miska-vody', 'predmet-otazka', 'predmet-kostet', 'ikona-fotak', 'hnizdo-neporadek']) {
+        assert.ok(ui.includes(`'${name}'`) || ui.includes(`/${name}.webp`), `nest-ui.js kreslí ${name}`);
+        assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'hnizdo', `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+        assert.ok(fs.existsSync(path.join(ROOT, 'branding', 'hnizdo', `${name}.png`)), `zdroj ${name}.png`);
+    }
+    // Zástupné náhrady jsou pryč: ikony Lucide na kartách Navíc a na cedulce foťáku, stébla z CSS a pírka v nepořádku
+    assert.doesNotMatch(ui, /icon: '(waves|graduation-cap|brush)'/);
+    assert.doesNotMatch(ui, /data-action="nest-photo"[^>]*>\s*<i data-lucide/);
+    assert.doesNotMatch(ui, /hn-mess-(stebla|pirko)/);
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8'), /hn-mess-(stebla|pirko)|\.hn-m0\b/);
 });
