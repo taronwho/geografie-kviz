@@ -87,3 +87,17 @@ test('sw: soubory aplikace z mezipaměti této verze bez čekání na síť, ost
     assert.equal((await run('https://app.test/data/fakt.json')).body, 'ze sítě', 'denní zajímavost (mimo APP_SHELL) přes síť');
     assert.equal((await run('https://app.test/data/historie.json')).body, 'ze sítě', 'chybí v mezipaměti → síť');
 });
+
+// Hlášení 30. 11. 2026 („Pořád nic“ – nový inventář se neukázal): nest-album.js byl v předběžném seznamu service workeru, ale nasazení
+// (pages.yml) ho nekopírovalo, takže na webu vracel 404, instalace nového service workeru selhala a telefony zůstaly na staré verzi.
+// Každý soubor z kořene repa, který service worker předem ukládá, musí nasazení kopírovat.
+test('nasazení (pages.yml) kopíruje všechny soubory z předběžného seznamu service workeru', () => {
+    const root = path.join(__dirname, '..');
+    const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'pages.yml'), 'utf8');
+    const copied = new Set((workflow.match(/cp -r ([^\n]+) _site\/app\//) || [, ''])[1].split(/\s+/));
+    const listed = [...new Set((source.match(/'\.?\/?[\w.-]+\.(?:js|css|html|json|webmanifest)'/g) || []).map(entry => entry.replace(/^'\.?\/?|'$/g, '')))]
+        .filter(file => fs.existsSync(path.join(root, file)) && !file.includes('/'));
+    assert.ok(listed.length > 20, `${listed.length} souborů`);
+    const missing = listed.filter(file => !copied.has(file) && file !== 'version.json');
+    assert.deepEqual(missing, []);
+});
