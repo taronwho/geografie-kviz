@@ -166,7 +166,6 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
             await openNest(tab);
             // Odhalení: rub, klepnutí ho otočí, ukáže vzácnost, styl a šanci
             await tab.waitForSelector('#dialog-overlay [data-card-reveal="neuveritelna"]', { timeout: 30000 });
-            if (process.env.DEBUG_KARTY) { await tab.waitForTimeout(4000); console.log(await tab.innerHTML('#dialog-overlay [data-card-reveal]'), problems); }
             await tab.waitForSelector('#dialog-overlay [data-card-reveal] [data-card-preview][data-style="koruna"]', { timeout: 30000 });
             await assertFits(tab, `${label}: odhalení`);
             await tab.click('#dialog-overlay [data-reveal-flip]');
