@@ -2502,6 +2502,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-inv:has(.hn-itab-on:first-child) .hn-inv-panel { border-top-left-radius: 0; }
 .hn-inv:has(.hn-itab-on:last-child) .hn-inv-panel { border-top-right-radius: 0; }
 .hn-inv-row { scroll-snap-type: x proximity; scrollbar-width: none; }
+/* Karty v řádku: prohlížeč řídí jen vodorovné posouvání; tah nahoru dostane skript (zvednutí věci, nest-ui.js dragMove) */
+.hn-inv-row [data-care-drag], .hn-inv-row [data-cure-drag] { touch-action: pan-x; }
 .hn-inv-row::-webkit-scrollbar { display: none; }
 .hn-card {
     flex: 1 0 calc((100% - 0.75rem) / 3.2); max-width: 8.5rem; scroll-snap-align: start; touch-action: pan-x; cursor: grab;

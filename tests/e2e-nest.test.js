@@ -1555,6 +1555,15 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await assertFits(tab, 'Hnízdo s lékem k přetažení');
         const h = await handleAt(tab, 'bylinkovy-caj');
         const o = await creatureAt(tab);
+        // Vodorovný tah po řádku karet je posouvání: věc se nezvedne a puštění ji ani nepodá (hlášení 30. 11. 2026)
+        await tab.mouse.move(h.x, h.y);
+        await tab.mouse.down();
+        await tab.mouse.move(h.x - 40, h.y + 2, { steps: 5 });
+        assert.equal(await tab.$('[data-cure-ghost]'), null, 'vodorovný tah věc nezvedne');
+        await tab.mouse.up();
+        assert.ok(!(await nestState(tab)).c['e-prvni'].cured.bricho, 'posouvání lék nepodá');
+        await tab.waitForTimeout(500);
+        assert.equal(await tab.$eval('[data-nest-cards] [data-care-drag="bylinkovy-caj"]', el => getComputedStyle(el).touchAction), 'pan-x', 'prohlížeč řídí jen vodorovné posouvání');
         await tab.mouse.move(h.x, h.y);
         await tab.mouse.down();
         await tab.mouse.move(h.x + 4, h.y - 3);

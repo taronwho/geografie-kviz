@@ -2209,6 +2209,8 @@
         // přejetí prstem posouvá řádek karet a tah nahoru k tvorovi věc zvedne. Klepnutí bez pohybu věc podá jako tlačítko.
         // Animuje se jen transform a opacity; při „omezit pohyb“ lék nelétá: jen se prolne pryč a reakce se prolnou na místě.
         const DRAG_SLOP = 6;
+        // Podržení prstu na kartě v posuvném řádku, po kterém jde věc táhnout i do strany (jinak jen nahoru, do strany se posouvá)
+        const DRAG_HOLD = 350;
         const DRAG_SIZE = 64;
         let drag = null; // { id, handle, item, x0, y0, x, y, lift, live, ghost, over, raf }
         let dragEnded = -1e9;
@@ -2289,7 +2291,13 @@
             d.x = event.clientX;
             d.y = event.clientY;
             if (!d.live) {
-                if (Math.hypot(d.x - d.x0, d.y - d.y0) < DRAG_SLOP) return;
+                const dx = d.x - d.x0;
+                const dy = d.y - d.y0;
+                if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+                // Karta v posuvném řádku inventáře: vodorovný tah je posouvání (prohlížeč řádek posune sám), věc se zvedne jen tahem
+                // nahoru (k tvorovi), nebo po podržení prstu (DRAG_HOLD ms) libovolným směrem. Hlášení hráče 30. 11. 2026: „hned při
+                // prvním doteku chytnu tu věc, i když chci jen scrollovat“.
+                if (d.row && nowMs() - d.t0 < DRAG_HOLD && !(dy < 0 && -dy > Math.abs(dx) * 1.2)) { dragStop(); dragEnded = nowMs(); return; }
                 dragBegin();
             }
             if (event.cancelable) event.preventDefault();
@@ -2375,7 +2383,7 @@
             dragHost.addEventListener('pointerdown', (event) => {
                 const handle = event.target && event.target.closest ? event.target.closest('[data-cure-drag], [data-care-drag]') : null;
                 if (!handle || !inNest(handle) || drag || busy || (typeof event.button === 'number' && event.button > 0)) return;
-                drag = { id: event.pointerId, handle, item: handle.dataset.cureDrag || handle.dataset.careDrag, need: handle.dataset.careNeed || 'cure', x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, lift: event.pointerType === 'touch' ? -44 : -6, live: false, ghost: null, over: false, raf: 0 };
+                drag = { id: event.pointerId, t0: nowMs(), row: Boolean(handle.closest('[data-nest-cards]')), handle, item: handle.dataset.cureDrag || handle.dataset.careDrag, need: handle.dataset.careNeed || 'cure', x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, lift: event.pointerType === 'touch' ? -44 : -6, live: false, ghost: null, over: false, raf: 0 };
                 dragListen(true);
             });
             // Po přetažení prohlížeč někdy pošle i klepnutí: to se nesmí počítat (lék by se podal dvakrát, nebo by se sova pohladila)
