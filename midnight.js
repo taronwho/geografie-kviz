@@ -26,9 +26,9 @@
     const XP_PER = 4;
     const XP_CAP = 150;
     const PASS_XP = 50;
-    // Obrázek karty a režimu (icons/topics): vlastní ilustrace pulnocni-vyzva (docs/OBRAZKY.md č. 1500), zatím zástupná sova s oslavou
-    const ART = 'sova-oslava';
+    // Obrázek karty a režimu (icons/topics, docs/OBRAZKY.md č. 1526): budík na půlnoc s ohňostrojem
     const ART_FINAL = 'pulnocni-vyzva';
+    const ART = ART_FINAL;
 
     // --- Pražský čas ---
     const pragueNow = (now = Date.now()) => {

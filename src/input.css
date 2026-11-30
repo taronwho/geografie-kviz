@@ -1988,10 +1988,6 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-sink-17 { translate: 0 17%; }
 .hn-sink-19 { translate: 0 19%; }
 .hn-sink-20 { translate: 0 20%; }
-/* Zástupné obrázky Novoroční želvičky a Novoročního vejce (nest.js SPECIES.zelvicka.stand, SUPER_EGGS.novorocni.stand), dokud nejsou
-   vlastní (docs/OBRAZKY.md oddíl 51): ptakopysk přebarvený do zelena, Říční vejce do zelenozlata. Statický filtr, žádná animace. */
-[data-owl^="zelvicka"] img { filter: sepia(0.5) hue-rotate(55deg) saturate(1.7); }
-[data-super-egg="novorocni"] img { filter: sepia(0.9) hue-rotate(35deg) saturate(1.9); }
 .hn-act, .hn-breathe, .hn-tilt, .hn-ruffle, .hn-pet, .hn-egg-wobble, .hn-egg-idle, .hn-shake, .hn-chick, .hn-chick-shake { transform-origin: 50% 88%; }
 .hn-blink { opacity: 0; animation: hnBlink 7.4s linear infinite; }
 .hn-d1 .hn-blink, .hn-blink.hn-d1 { animation-delay: -2.3s; }

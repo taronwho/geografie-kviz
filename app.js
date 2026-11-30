@@ -8151,8 +8151,8 @@
     // --- Obrazovky režimu ---
     // Symbol režimu: vlastní ilustrace (Bleskovka, Přežití; jejich odznaky zůstávají odznakům); bez obrázku barevné kolečko s ikonou
     const MODE_ART = { blitz: 'rezim-bleskovka', survival: 'rezim-preziti' };
-    // Půlnoční výzva: obrázek z midnight.js (zatím zástupná sova s oslavou)
-    MODE_ART.midnight = Midnight ? Midnight.ART : 'sova-oslava';
+    // Půlnoční výzva: obrázek z midnight.js (budík na půlnoc, icons/topics/pulnocni-vyzva.webp)
+    MODE_ART.midnight = Midnight ? Midnight.ART : 'pulnocni-vyzva';
     const modeBadge = (kind, cls = 'h-7 w-7', icon = 'h-4 w-4') => MODE_ART[kind]
         ? uiArt(MODE_ART[kind], cls)
         : `<span class="flex ${cls} shrink-0 items-center justify-center rounded-full ${MODE_BADGE[kind]}"><i data-lucide="${Modes.MODES[kind].icon}" class="${icon}"></i></span>`;

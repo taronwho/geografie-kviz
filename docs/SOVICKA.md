@@ -587,8 +587,7 @@ Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají 
     **Server ani schéma databáze se nemění.**
 - **Vývojářský režim**: v Nastavení řádek Půlnoční výzva (Hrát kdykoli, Hrát teď, Novoroční vejce) a v panelu Vývojář v Hnízdě
   Novoroční vejce do hnízda. Vejce z vývojářských nástrojů jde se zkušebním postupem (Vrátit můj postup ho vezme zpět).
-- **Obrázky** (`docs/OBRAZKY.md` oddíl 51): dokud nejsou, kreslí hra zástupně ptakopyska (`SPECIES.zelvicka.stand`) a Říční vejce
-  (`SUPER_EGGS.novorocni.stand`) přebarvené do zelena (`src/input.css` `[data-owl^="zelvicka"]`, `[data-super-egg="novorocni"]`);
-  karta výzvy má zástupně sovu s oslavou (`midnight.js` `ART`). Až obrázky budou: `python3 scripts/hnizdo-art.py`,
-  `python3 scripts/hnizdo-barvy.py zelvicka`, smazat `stand` a přebarvení v CSS, v `midnight.js` dát `ART = ART_FINAL`.
+- **Obrázky** (`docs/OBRAZKY.md` oddíl 51, vygenerované 30. 11. 2026): Novoroční vejce, želvička v 5 fázích se 4 výrazy (dospělá
+  s prskavkou), barvy přebarvením (`scripts/hnizdo-barvy.py zelvicka`) a ikona karty výzvy `icons/topics/pulnocni-vyzva.webp`
+  (budík na půlnoc s ohňostrojem). Do dodání hra kreslila zástupně přebarveného ptakopyska a Říční vejce (`stand` v `nest.js`).
 - **Tip Mudrlanta**: Půlnoční výzva (jen v jejím čase, tvora neprozradí).

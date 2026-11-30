@@ -1,6 +1,6 @@
 // Půlnoční výzva (midnight.js, app.js) a Novoroční vejce v prohlížeči: karta na záložce Dnes jen v čase výzvy (31. 12. před 18:00
 // upoutávka, od 18:00 do 1. 1. výzva, jindy nic), úvod, 12 úderů s kartou odpovědi, výsledek pod laťkou (bez vejce, hraje se znovu)
-// a nad laťkou (Novoroční vejce do hnízda jednou za Silvestr, druhé splnění už nic nedá), zástupný obrázek přebarvené želvičky.
+// a nad laťkou (Novoroční vejce do hnízda jednou za Silvestr, druhé splnění už nic nedá), želvička s vlastními obrázky.
 // Rozložení na 390×780 a 360×640 ve světlém i tmavém režimu bez posouvání. Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -190,7 +190,7 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         await play(tab, 12);
         if ((await tab.getAttribute('[data-mode-result]', 'data-midnight-pass')) === '1') assert.match(await tab.textContent('[data-midnight-verdict]'), /už letos máš/);
         assert.equal(Object.values((await storage(tab, 'mudrlant.hnizdo')).c).filter(c => c.eg.s === 'novorocni').length, 1);
-        // Karta na Dnes: hotovo; v Hnízdě vejce se zástupným přebarveným obrázkem
+        // Karta na Dnes: hotovo; v Hnízdě Novoroční vejce s vlastním obrázkem
         await tab.click('[data-action="mode-home"]');
         await nav.waitForHome(tab);
         await nav.go(tab, 'dnes');
@@ -198,14 +198,13 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         await shot(tab, 'pulnoc-karta-hotovo-390');
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-super-egg="novorocni"] img');
-        const filter = await tab.$eval('[data-super-egg="novorocni"] img', el => getComputedStyle(el).filter);
-        assert.match(filter, /hue-rotate/);
+        assert.match(await tab.$eval('[data-super-egg="novorocni"] img', el => el.getAttribute('src')), /vejce-novorocni\.webp/);
         if (SHOTS) { await tab.waitForTimeout(6000); await shot(tab, 'pulnoc-hnizdo-vejce-390'); }
         assert.deepEqual(problems, []);
         await context.close();
     });
 
-    await t.test('želvička v hnízdě: zástupný obrázek (přebarvený ptakopysk), ženský rod, scéna se vejde', async () => {
+    await t.test('želvička v hnízdě: vlastní obrázek, scéna se vejde', async () => {
         const day = '2027-01-02';
         let state = Nest.devEgg(Nest.emptyState('dev1'), day, { s: 'novorocni' }, 100).state;
         state = Nest.devPhase(state, day, 3, 101).state;
@@ -213,8 +212,8 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         assert.equal(await tab.$('#midnight-card'), null, '2. 1. už karta není');
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-owl^="zelvicka"] img');
-        assert.match(await tab.$eval('[data-owl^="zelvicka"] img', el => getComputedStyle(el).filter), /hue-rotate/);
-        assert.match(await tab.$eval('[data-owl^="zelvicka"] img', el => el.getAttribute('src')), /hnizdo-ptakopysk-3/);
+        assert.match(await tab.$eval('[data-owl^="zelvicka"] img', el => el.getAttribute('src')), /hnizdo-zelvicka-3/);
+        assert.equal(await tab.$eval('[data-owl^="zelvicka"] img', el => getComputedStyle(el).filter), 'none');
         assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
         if (SHOTS) { await tab.waitForTimeout(1500); await shot(tab, 'pulnoc-zelvicka-390'); }
         assert.deepEqual(problems, []);

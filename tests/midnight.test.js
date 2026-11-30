@@ -2,7 +2,7 @@
 // časové okno v pražském čase (31. 12. od 18:00 do 1. 1. 23:59, před tím upoutávka), výběr témat a obtížnosti úderů, kulatá výročí,
 // laťka (dohrát 12 a aspoň 6 správně), XP se stropem za Silvestr, vejce jednou za Silvestr (do prázdného hnízda s dečkami, jinak do
 // skladu i nad limit, i po sloučení dvou zařízení), tvor (rod, bez křídel, vlastní hlášky, nápověda vejce bez prozrazení tvora,
-// zástupné obrázky) a HTML bez inline stylů a zkracování.
+// vlastní obrázky) a HTML bez inline stylů a zkracování.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Midnight = require('../midnight.js');
@@ -208,20 +208,21 @@ test('želvička pro štěstí: ženský rod, bez křídel, vlastní hlášky, n
     assert.ok(Nest.album(adult).list.find(row => row.sp === 'zelvicka').seen);
 });
 
-test('zástupné obrázky: želvička kreslí přebarveného ptakopyska, vejce Říční vejce, dokud nejsou vlastní', () => {
-    assert.equal(Nest.SPECIES.zelvicka.stand, 'ptakopysk');
-    assert.equal(Nest.owlArt('zelvicka', 3, 'stastne'), 'icons/hnizdo/hnizdo-ptakopysk-3-stastne.webp');
-    assert.equal(Nest.owlArt('zelvicka~koralova', 5), 'icons/hnizdo/barvy/hnizdo-ptakopysk-5-koralova.webp');
-    assert.equal(Nest.wingArt('zelvicka', 4), '');
-    assert.equal(Nest.maskArt(Nest.owlArt('zelvicka~zlata', 5, 'mrk')), 'icons/hnizdo/hnizdo-ptakopysk-5-scena.webp');
-    assert.equal(Nest.eggArt('novorocni'), 'icons/hnizdo/vejce-ricni.webp');
-    assert.equal(Nest.shellArt({ s: 'novorocni', c: 'kremova' }, 'vicko'), 'icons/hnizdo/skorapka-ricni-vicko.webp');
-    // Ostatní beze změny
-    assert.equal(Nest.eggArt('ricni'), 'icons/hnizdo/vejce-ricni.webp');
-    assert.equal(Nest.owlArt('ptakopysk', 2), 'icons/hnizdo/hnizdo-ptakopysk-2.webp');
-    // Přebarvení v src/input.css podle data-owl a data-super-egg (nest-ui.js)
+test('obrázky: želvička a Novoroční vejce mají vlastní (docs/OBRAZKY.md oddíl 51), zástupné ani přebarvení už nejsou', () => {
     const fs = require('node:fs');
-    const css = fs.readFileSync(require('node:path').join(__dirname, '..', 'src', 'input.css'), 'utf8');
-    assert.match(css, /\[data-owl\^="zelvicka"\] img \{ filter:/);
-    assert.match(css, /\[data-super-egg="novorocni"\] img \{ filter:/);
+    const path = require('node:path');
+    assert.equal(Nest.SPECIES.zelvicka.stand, undefined);
+    assert.equal(Nest.SUPER_EGGS.novorocni.stand, undefined);
+    assert.equal(Nest.owlArt('zelvicka', 3, 'stastne'), 'icons/hnizdo/hnizdo-zelvicka-3-stastne.webp');
+    assert.equal(Nest.owlArt('zelvicka~koralova', 5), 'icons/hnizdo/barvy/hnizdo-zelvicka-5-koralova.webp');
+    assert.equal(Nest.wingArt('zelvicka', 4), '', 'želvička nemá křídla');
+    assert.equal(Nest.maskArt(Nest.owlArt('zelvicka~zlata', 5, 'mrk')), 'icons/hnizdo/hnizdo-zelvicka-5-scena.webp');
+    assert.equal(Nest.eggArt('novorocni'), 'icons/hnizdo/vejce-novorocni.webp');
+    assert.equal(Nest.shellArt({ s: 'novorocni', c: 'kremova' }, 'vicko'), 'icons/hnizdo/skorapka-novorocni-vicko.webp');
+    for (const src of [Nest.owlArt('zelvicka', 1), Nest.owlArt('zelvicka', 5, 'velke'), Nest.eggArt('novorocni'), Nest.shellArt({ s: 'novorocni' }, 'spodni'), 'icons/topics/pulnocni-vyzva.webp']) {
+        assert.ok(fs.existsSync(path.join(__dirname, '..', src)), src);
+    }
+    assert.equal(Midnight.ART, 'pulnocni-vyzva');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'input.css'), 'utf8');
+    assert.doesNotMatch(css, /data-owl\^="zelvicka"|data-super-egg="novorocni"/);
 });
