@@ -1,4 +1,4 @@
-# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–934, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
+# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303 a 1400–1432, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
 # Samolepky z generátoru (1024 × 1024, pozadí #2d3034, krémový okraj) se vyříznou jako ikony témat (scripts/topic-icons.py cut()):
 # průhledné je pozadí souvislé s okrajem i uzavřené mezery lemované krémovým okrajem, na hranici se průhlednost dopočítá z barvy
 # a barva se očistí od příměsi pozadí, takže okraj je hladký na světlém i tmavém pozadí.
@@ -27,7 +27,8 @@
 #    Prasklé vejce se nejdřív zarovná na oválné vejce (vejce-praskliny-3 je nakreslené o kousek větší), rozdíl se bere jen uvnitř obrysu.
 #  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
 #    ikona-trznice, mudrlant-vejce): oříznuté a vycentrované ve čtverci 256 × 256 (jako ikony témat).
-#  - Pozadí hnizdo-den|soumrak|noc a sovi-les (1536 × 2720): neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů.
+#  - Pozadí hnizdo-den|soumrak|noc, sovi-les a Vánoční krmítko krmitko-den|soumrak|noc (1536 × 2720, krmítko oříznuté podle CROPS):
+#    neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů.
 #  - Přechod Hnízdo ↔ Sovi les (nest-ui.js trip): dub zvenku hnizdo-strom-den|soumrak|noc (1536 × 2720, dutina asi uprostřed šířky
 #    ve 35–42 % výšky, přesně v nest-ui.js HOLLOW) jako ostatní pozadí; lesní cesta cesta-do-lesa (2720 × 1536, vlevo dub, vpravo Sovi les)
 #    jako panorama šířky PANO_W do PANO_MAX bajtů.
@@ -79,7 +80,12 @@ CRACKS = ['vejce-praskliny-1', 'vejce-praskliny-2', 'vejce-praskliny-3']
 THEMED = sorted(n for n in (os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'vejce-*.png'))) if n not in EGGS + CRACKS)
 SHELL_CUT = 0.36   # přední hrana rozlomení v podílu výšky vejce (od vršku)
 ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce']
-BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc']
+BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
+               'krmitko-den', 'krmitko-soumrak', 'krmitko-noc']
+# Vánoční krmítko (docs/OBRAZKY.md oddíl 48): generátor nakreslil krmítko menší, než scéna potřebuje, proto se ze všech tří denních dob
+# (soumrak a noc jsou úpravy denního, stejná kompozice) vyřízne stejný výřez 80 % × 80 % (přiblížení 1,25×, pořád víc než 1080 px
+# zdroje na šířku): x, y, šířka, výška v podílu obrázku. Dno krmítka (kde stojí hýlek) je pak v 60 % výšky jako mech v hnízdě.
+CROPS = {name: (0.1, 0.145, 0.8, 0.8) for name in ('krmitko-den', 'krmitko-soumrak', 'krmitko-noc')}
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Popředí přechodu hnízdo ↔ les: kmen těsně před kamerou (průhledné okolí), rozmazaný jako mimo zaostření a ztmavený
 FOREGROUNDS = ['prechod-kmen']
@@ -519,6 +525,9 @@ def item(name):
 
 def background(name, width=BG_W, limit=BG_MAX):
     im = Image.open(src(name)).convert('RGB')
+    if name in CROPS:
+        x, y, w, h = CROPS[name]
+        im = im.crop((round(x * im.width), round(y * im.height), round((x + w) * im.width), round((y + h) * im.height)))
     im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     path = os.path.join(OUT, name + '.webp')
     for quality in range(86, 40, -3):

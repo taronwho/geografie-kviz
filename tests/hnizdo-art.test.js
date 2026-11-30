@@ -1,4 +1,4 @@
-// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–1303): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
+// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–1303 a 1400–1432): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
 // sovy, super vzácní tvorové, vejce, praskliny i skořápky mají stejný rám (prolínání a přebarvení maskami), samolepky a masky jsou
 // průhledné, pozadí ne. Výrazy jsou vrstvy jen s očima (hra je klade přes tělo). Snímky protřepání křídel (fáze 2–5, jen tvorové
 // s křídly): vrstva jen s křídly a vlastní maska scény, sedí na tělo pixel po pixelu (dekódováno v Chromiu).
@@ -32,8 +32,9 @@ const LAYERS = CRACKS.map(name => `${name}-vrstva`);
 // Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce, skořápky, vrstvy prasklin)
 const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS, ...THEMED, ...THEMED_SHELLS].map(name => `${name}-scena`);
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce'];
-// Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les) a panorama lesní cesty na šířku
-const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc'];
+// Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les a Vánoční krmítko, oddíl 48) a panorama lesní cesty na šířku
+const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
+    'krmitko-den', 'krmitko-soumrak', 'krmitko-noc'];
 const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
 // Popředí přechodu hnízdo ↔ les (kmen těsně před kamerou, průhledné okolí)
 const FOREGROUNDS = ['prechod-kmen'];
@@ -60,7 +61,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
-    // Všech 24 druhů (13 sov a 11 super vzácných tvorů), bez křídel jen 4 tvorové
+    // Všech 25 druhů (13 sov, 11 super vzácných tvorů a Vánoční hýlek), bez křídel jen 4 tvorové
     assert.deepEqual(SPECIES, [...Nest.SPECIES_IDS].sort());
     assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot']);
     // Nic navíc (staré názvy po přejmenování)

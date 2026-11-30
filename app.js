@@ -14672,6 +14672,8 @@
             // Hnízdo: tip, když hráč má vejce nebo sovičku
             nest: Boolean(nestCtl && Nest && Nest.started(Nest.parse(readJson(Nest.KEY)))),
             nestForest: nestCtl && Nest ? Nest.forest(Nest.parse(readJson(Nest.KEY))).length : 0,
+            // Vánoční vejce a krmítko (nest.js): tip jen o Vánocích (1. 12.–6. 1.)
+            nestXmas: Boolean(nestCtl && Nest && Nest.isChristmas && Nest.isChristmas(getDayKey())),
             // Hlasování o speciálním turnaji: jen když ho správce zveřejnil (schéma 34) a hráč ho viděl načtené
             poll: Boolean(Tournament && Tournament.pollView(tournamentPollState))
         });
