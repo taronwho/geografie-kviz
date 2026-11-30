@@ -216,6 +216,12 @@
         // Inventář pod scénou Hnízda (nest-ui.js invHtml, záložky potřeb): kdo Hnízdo má
         { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát a Uspat ukazují zeleným proužkem, jak na tom sovička je. Léky a Posilovače mají vlastní záložky.',
             ready: (u) => Boolean(u.nest), used: () => false },
+        // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
+        { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Podobně barevné pamlsky z Tržnice postrčí barvu super vzácného tvora, od mláděte do dospívání. Barva se ustálí v dospělosti a občas je vzácná nebo třpytivá.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Album sbírky (nest-album.js): kdo Hnízdo má
+        { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Uvidíš v něm každý druh a každou barvu, která už u tebe vyrostla, i vypuštěné tvory a vzpomínky. Co dalšího se může vylíhnout, zůstává překvapením.',
+            ready: (u) => Boolean(u.nest), used: () => false },
         // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
         { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',
             action: { kind: 'tournaments', label: 'Turnaje' }, ready: (u) => Boolean(u.nest), used: () => false },

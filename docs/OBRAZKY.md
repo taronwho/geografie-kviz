@@ -7584,3 +7584,90 @@ Kam: okolí voliéry v noci. Přiložit: 1. `sovi-les-noc-ctverec-vstup.png` (p�
 ```text
 Outpaint the first attached image. It is a tall painting of a magical forest clearing at deep night, placed in the middle of a square canvas; the flat plain gray areas around it (wide strips on the left and right, thin strips at the top and bottom) are empty canvas. Fill all flat gray areas by continuing the painting naturally beyond its edges, so that the result is one seamless square painting. The second attached image shows exactly the same forest at dusk, already extended to the full square: paint the new parts with the same content at the same places as in the second image (the same big tree trunks, branches, leafy canopy, rocks, ferns, moss, grass and mushrooms), but in the night lighting of the first image: deep night, dark blue sky with small stars between the leaves, silver-blue moonlight on the bark and moss, deep blue shadows, a few tiny glowing fireflies; the moon stays only where it already is in the first image. Keep the existing painting in the middle of the first image completely unchanged: the same trees, the same six flat wooden shelves at exactly the same positions, the same glowing lanterns, ferns, moss and mushrooms, the same colors, light and scale; nothing in the middle may move, shrink, grow or be repainted. Every new part must continue the first image exactly at its borders, with no visible seam, frame, edge, line or change in color, brightness or sharpness. The same painterly hand-painted game-UI style. Do not add new shelves, platforms, lanterns, owls, birds, animals, characters, people, houses, text, letters or watermark. No gray areas may remain. Square image, aspect ratio 1:1.
 ```
+
+## 50. Hnízdo – výjimečné vzory tvorů a barevné pamlsky (č. 1450–1470)
+
+**Stav: navrženo, negenerováno (30. 11. 2026).** Barvy tvorů (`docs/SOVICKA.md` oddíl 19) vznikají přebarvením hotových obrázků (`scripts/hnizdo-barvy.py`, bez generátoru). Výjimečné vzory, které přebarvením udělat nejdou, potřebují nové obrázky: **Kostlivá** (dráček), **Duhová** (fénix) a **Hvězdná** (axolotl). Ve hře jsou připravené (`nest.js` `COLORS`, `tier: 'vzor'`, `ready: false`): dokud obrázky nejsou, nenabízejí se, nepočítají se do Alba a nikdo je nedostane. K tomu čtyři barevné pamlsky; teď mají zástupné ikony přebarvené ze Zlatého pamlsku (č. 652, `python3 scripts/hnizdo-barvy.py --pamlsky`), vlastní obrázky je nahradí.
+
+Postup (Seedream 5.5, 1 : 1, 1K, neprůhledné pozadí, jedna varianta):
+
+1. **Tělo vzoru (dospělý, fáze 5)**: úprava hotového dospělého tvora, přiložit **jen** to tělo (`hnizdo-<druh>-5.png`). Póza, obrys, oči i velikost zůstávají, mění se jen barvy a vzor, takže sedí maska scény i prolínání výrazů původního tvora.
+2. **Výrazy** (`zavrene`, `stastne`, `smutne`, `velke`) a u dráčka a fénixe **křídla**: stejné prompty jako v oddílu 46 (výrazy a protřepání křídel), přiložit **jen** hotové tělo vzoru. Pootevřené oko (`mrk`) dělá skript sám.
+3. **Zapojení**: zdroje do `branding/hnizdo/barvy/` jako `hnizdo-<druh>-5-<vzor>.png`, `hnizdo-<druh>-5-<výraz>-<vzor>.png` a `hnizdo-<druh>-5-kridla-<vzor>.png`; `scripts/hnizdo-art.py` se pak doplní (zatím to neumí), aby je zpracoval stejně jako těla (vyříznutí, vrstva očí, vrstva křídel, posun o tolik jako původní tělo) do `icons/hnizdo/barvy/` pod stejnými názvy jako barvy (`hnizdo-dracek-5-stastne-kostliva.webp`); maska scény zůstává z původního těla (`Nest.maskArt`). Pak v `nest.js` u vzoru `ready: true`; `tests/nest-barvy.test.js` ověří, že jsou všechny soubory.
+4. **Pamlsky**: přiložit maskota (vzor stylu), uložit jako `branding/hnizdo/predmet-<pamlsek>.png` (přepíše zástupnou ikonu) a spustit `python3 scripts/hnizdo-art.py predmet-<pamlsek>`.
+
+### 1450. `hnizdo-dracek-5-kostliva.png` – Dráček – vzor Kostlivá
+
+Kam: dospělý dráček ve výjimečném vzoru (super vzácná barva, jako třpytivá). Přiložit: `branding/hnizdo/hnizdo-dracek-5.png`.
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same little dragon, pose, size, position, silhouette, outline thickness, eyes and eye color, sticker border and plain dark grey background #2d3034 – and change ONLY the colors and the pattern of its scales, wings and horns into a friendly glow-in-the-dark skeleton costume look: deep charcoal-black scales with a soft blue-violet sheen, a cute simplified skeleton pattern painted on the body in warm bone-white (a gentle rounded rib cage on the belly, little bone stripes along the arms, legs and tail, bone-white tips on the back spikes), pale bone-colored horns, dark violet wing membranes with thin bone-white finger lines, a faint mint-green glow along the bone pattern. It must stay cute and friendly for children, like a Halloween pajama costume: no skull face, no scary teeth, no blood, no cracks, no torn wings. Do not move, resize, crop or redraw the shape; only the colors and the painted pattern change. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+### 1451–1454. `hnizdo-dracek-5-<výraz>-kostliva.png` – výrazy
+
+Přiložit: hotové `hnizdo-dracek-5-kostliva.png` (č. 1450). Prompty výrazů `zavrene`, `stastne`, `smutne`, `velke` z oddílu 46 beze změny (1451 zavrene, 1452 stastne, 1453 smutne, 1454 velke).
+
+### 1455. `hnizdo-dracek-5-kridla-kostliva.png` – křídla
+
+Přiložit: hotové `hnizdo-dracek-5-kostliva.png`. Prompt protřepání křídel z oddílu 46 beze změny.
+
+### 1456. `hnizdo-fenix-5-duhova.png` – Fénix – vzor Duhová
+
+Kam: dospělý fénix ve výjimečném vzoru. Přiložit: `branding/hnizdo/hnizdo-fenix-5.png`.
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same phoenix bird, pose, size, position, silhouette, outline thickness, beak and beak color, eyes and eye color, legs, sticker border and plain dark grey background #2d3034 – and change ONLY the colors of its feathers into a magical rainbow phoenix: the flame-like feathers flow through the rainbow from the head to the tail – a golden-yellow crest, then soft orange, rose pink, violet, sky blue and fresh green tail feathers – every feather keeps its own darker shade and lighter tip in the same cel-shaded style, with a few tiny white star sparkles on the tips of the crest and tail. Smooth harmonious pastel-bright colors, not neon, still clearly made of feathery flames. Do not move, resize, crop or redraw the shape; only the feather colors change. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+### 1457–1460. `hnizdo-fenix-5-<výraz>-duhova.png` – výrazy
+
+Přiložit: hotové `hnizdo-fenix-5-duhova.png` (č. 1456). Prompty výrazů z oddílu 46 (1457 zavrene, 1458 stastne, 1459 smutne, 1460 velke).
+
+### 1461. `hnizdo-fenix-5-kridla-duhova.png` – křídla
+
+Přiložit: hotové `hnizdo-fenix-5-duhova.png`. Prompt protřepání křídel z oddílu 46.
+
+### 1462. `hnizdo-axolotl-5-hvezdna.png` – Axolotl – vzor Hvězdná
+
+Kam: dospělý axolotl ve výjimečném vzoru. Přiložit: `branding/hnizdo/hnizdo-axolotl-5.png`.
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same axolotl, pose, size, position, silhouette, outline thickness, eyes and eye color, mouth, sticker border and plain dark grey background #2d3034 – and change ONLY the colors of its skin and gills into a magical starry-night axolotl: deep midnight-blue skin that softly turns violet towards the tail, sprinkled with tiny white and pale-yellow star dots and two or three small cute constellations, a lighter periwinkle belly, the feathery gills glowing in soft cyan and pink like a little nebula, the tail fin translucent indigo with tiny stars. Gentle cel shading in the same style, friendly and dreamy, not dark or scary. Do not move, resize, crop or redraw the shape; only the colors and the star pattern change. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+### 1463–1466. `hnizdo-axolotl-5-<výraz>-hvezdna.png` – výrazy
+
+Přiložit: hotové `hnizdo-axolotl-5-hvezdna.png` (č. 1462). Prompty výrazů z oddílu 46 (1463 zavrene, 1464 stastne, 1465 smutne, 1466 velke). Axolotl nemá křídla.
+
+### 1467. `predmet-boruvky.png` – Borůvková kulička (pamlsek k modré a fialové)
+
+Kam: Hnízdo – předmět (Tržnice, karta Pamlsky; denní balíček). Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of pressed blueberries, deep blue-violet with a soft frosty bloom, three whole plump blueberries with their little crowns pressed into its surface and one small green leaf on top, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1468. `predmet-koprivy.png` – Kopřivová kulička (pamlsek k mechově zelené)
+
+Kam a přiložit jako č. 1467.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of pressed fresh nettle leaves, rich moss green with darker green leaf veins on its surface, two small serrated nettle leaves sticking out on top, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1469. `predmet-krevetky.png` – Krevetková kulička (pamlsek k růžové a korálové)
+
+Kam a přiložit jako č. 1467.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball in coral pink, made of tiny pressed shrimps, with two small cute curled pink shrimps on top and a few tiny orange carrot crumbs on its surface, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1470. `predmet-orisky.png` – Oříšková kulička (pamlsek, drží přirozenou barvu)
+
+Kam a přiložit jako č. 1467.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of crushed hazelnuts and walnuts, warm nut brown with visible nut pieces, two whole hazelnuts with their little caps on top, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```

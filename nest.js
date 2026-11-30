@@ -25,7 +25,8 @@
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
-    const VERSION = 3;
+    // Verze 4: barvy tvorů (dospělý super vzácný tvor bez barvy, který dospěl dřív, dostane původní barvu, nic se nezmění)
+    const VERSION = 4;
     const ART = 'icons/hnizdo';
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     const ID = /^[a-z0-9-]{1,40}$/;
@@ -115,6 +116,13 @@
         brouci: { name: 'Miska s brouky', need: 'hlad', tier: 'basic', price: 6 },
         zizalky: { name: 'Žížalky', need: 'hlad', tier: 'basic', price: 6 },
         'mysi-susenka': { name: 'Myší sušenka', need: 'hlad', tier: 'basic', price: 9, bonus: 1 },
+        // Barevné pamlsky (docs/SOVICKA.md oddíl 19): nakrmí jako jiné jídlo a u super vzácného tvora od mláděte po
+        // dospívajícího se den s pamlskem započítá do barvy, která se ustálí v dospělosti (tone: k jakým barvám COLORS táhne, podíly).
+        // Sovám jen chutnají. Počítá se nejvýš jeden pamlsek za den (krmí se jednou denně), vzácné a třpytivé barvy jen mírně podpoří.
+        boruvky: { name: 'Borůvková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { pulnocni: 0.5, levandulova: 0.5 }, note: 'Barevný pamlsek: k modré a fialové.', fact: 'Borůvky barví modrofialové barvivo antokyan. Stejná skupina barviv dává barvu i ostružinám, červenému zelí nebo fialkám.' },
+        koprivy: { name: 'Kopřivová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { mechova: 1 }, note: 'Barevný pamlsek: k mechově zelené.', fact: 'Kopřivy jsou plné zeleného chlorofylu. Dřív se z nich barvila látka nazelenalo a dodnes se přidávají do čajů i polévek.' },
+        krevetky: { name: 'Krevetková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { koralova: 1 }, note: 'Barevný pamlsek: k růžové a korálové.', fact: 'Plameňáci se rodí šedí. Růžoví jsou z potravy: drobní korýši a řasy obsahují karotenoidy, oranžová barviva jako v mrkvi, a ta se ukládají do peří.' },
+        orisky: { name: 'Oříšková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { puvodni: 1 }, note: 'Barevný pamlsek: drží přirozenou barvu.', fact: 'Skořápky vlašských ořechů obsahují hnědé barvivo juglon. Dřív se jimi barvila vlna a dřevo do hněda.' },
         koupel: { name: 'Koupel', need: 'cistota', tier: 'basic', price: 7 },
         hrebinek: { name: 'Hřebínek', need: 'cistota', tier: 'basic', price: 7 },
         klubicko: { name: 'Klubíčko', need: 'nalada', tier: 'basic', price: 6 },
@@ -150,7 +158,7 @@
         { id: 'vesela', name: 'Veselá', text: 'Pořád má dobrou náladu.', nameM: 'Veselý', textM: 'Pořád má dobrou náladu.' }
     ];
     const PERSONALITY_FROM = 3;
-    // Vejce: 9 obrázků (tvar a vzor, vzor = vzácnost) × barvy (barva napoví barvu peří, druh je překvapení)
+    // Vejce: 9 obrázků (tvar a vzor, vzor = vzácnost) × barvy (barva vejce druh ani peří sovy neurčuje; u super vzácného tvora jen přitáhne podobnou barvu v dospělosti, viz COLORS)
     const EGG_SHAPES = {
         'ovalne-hladke': { tier: 'bezne' }, 'kulate-hladke': { tier: 'bezne' }, 'velke-hladke': { tier: 'bezne' }, 'protahle-hladke': { tier: 'bezne' },
         'ovalne-kropenate': { tier: 'vzacne' }, 'kulate-kropenate': { tier: 'vzacne' }, 'velke-kropenate': { tier: 'vzacne' },
@@ -158,24 +166,25 @@
     };
     // Super vzácná vejce: každé má vlastní obrázek (bez přebarvení) a vždy se z něj vylíhne jeho tvor (sp, hráč ho do vylíhnutí nezná). Sváteční
     // vejce (season) jsou jen v daném období. fx = barva úlomků při líhnutí; hint = popis vejce
-    // v hnízdě: jen vejce, nikdy tvor (co se vylíhne, je překvapení).
+    // v hnízdě: jen vejce, nikdy tvor (co se vylíhne, je překvapení); tone = jak vejce vypadá (EGG_COLORS): táhne tvora při ustálení
+    // barvy k podobné barvě (COLORS, colorWeights; super vejce má jinak eg.c vždy kremova).
     const SUPER_EGGS = {
-        supinate: { sp: 'dracek', name: 'Šupinaté vejce', hint: 'Šupiny a zlaté skvrnky.', fx: '#3fa45a' },
-        ohnive: { sp: 'fenix', name: 'Ohnivé vejce', hint: 'Plameny na skořápce.', fx: '#f08a2c' },
-        vodni: { sp: 'axolotl', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami.', fx: '#f2a3bd' },
-        ledove: { sp: 'tucnak', name: 'Ledové vejce', hint: 'Studené a ojíněné.', fx: '#a9dcf2' },
-        kovove: { sp: 'robot', name: 'Kovové vejce', hint: 'Nýty a šroubek.', fx: '#a7b6c6' },
-        otisky: { sp: 'raptor', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop.', fx: '#a39a8d' },
-        zkamenele: { sp: 'pterodaktyl', name: 'Zkamenělé vejce', hint: 'Zkamenělá kapradina a amonit.', fx: '#d9a86a' },
-        nebeske: { sp: 'albatros', name: 'Nebeské vejce', hint: 'Obláčky a vítr.', fx: '#9fd0f0' },
-        zlate: { sp: 'slepice', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky.', fx: '#f0c040' },
-        obri: { sp: 'pstros', name: 'Obří vejce', hint: 'Obří a těžké.', fx: '#efe3c4' },
-        ricni: { sp: 'ptakopysk', name: 'Říční vejce', hint: 'Měkké jako kůže, s vlnkami řeky.', fx: '#b98d62' },
+        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Šupiny a zlaté skvrnky.', fx: '#3fa45a' },
+        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny na skořápce.', fx: '#f08a2c' },
+        vodni: { sp: 'axolotl', tone: 'ruzova', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami.', fx: '#f2a3bd' },
+        ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Studené a ojíněné.', fx: '#a9dcf2' },
+        kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Nýty a šroubek.', fx: '#a7b6c6' },
+        otisky: { sp: 'raptor', tone: 'hneda', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop.', fx: '#a39a8d' },
+        zkamenele: { sp: 'pterodaktyl', tone: 'hneda', name: 'Zkamenělé vejce', hint: 'Zkamenělá kapradina a amonit.', fx: '#d9a86a' },
+        nebeske: { sp: 'albatros', tone: 'modra', name: 'Nebeské vejce', hint: 'Obláčky a vítr.', fx: '#9fd0f0' },
+        zlate: { sp: 'slepice', tone: 'zlata', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky.', fx: '#f0c040' },
+        obri: { sp: 'pstros', tone: 'kremova', name: 'Obří vejce', hint: 'Obří a těžké.', fx: '#efe3c4' },
+        ricni: { sp: 'ptakopysk', tone: 'hneda', name: 'Říční vejce', hint: 'Měkké jako kůže, s vlnkami řeky.', fx: '#b98d62' },
         // Vánoční vejce od Vánoc 2026 vylíhne hýlka (dřív tučňáka: vejce, která už vznikla, mají druh uložený v c.sp a líhnou se dál
         // podle něj); jde rovnou do Vánočního krmítka (deliverEgg)
-        vanocni: { sp: 'hyl', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou.', fx: '#8ccfc6', season: 'vanoce' },
-        velikonocni: { sp: 'slepice', name: 'Velikonoční vejce', hint: 'Malovaná kraslice.', fx: '#ef6a3a', season: 'velikonoce' },
-        halloweenske: { sp: 'dracek', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' }
+        vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou.', fx: '#8ccfc6', season: 'vanoce' },
+        velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Malovaná kraslice.', fx: '#ef6a3a', season: 'velikonoce' },
+        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' }
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
@@ -193,6 +202,41 @@
     const EGG_COLORS = {
         kremova: 'Krémové', modra: 'Modré', zelena: 'Zelené', ruzova: 'Růžové', fialova: 'Fialové', hneda: 'Hnědé', zlata: 'Zlatavé', seda: 'Šedé'
     };
+    // --- Barvy tvorů (docs/SOVICKA.md oddíl 19, obrázky scripts/hnizdo-barvy.py): jen super vzácní tvorové, sovy ne ---
+    // Barva se ustálí, když tvor dospěje (settle, rollColor), a pak se nemění; dospívající (fáze 4) má nádech barvy, ke které se kloní
+    // (lean). Šance: běžné asi 70 %, vzácné 25 %, třpytivé 5 % (COLOR_CHANCE); mezi běžnými táhne barva vejce (EGG_LEAN, u super vejce
+    // jeho tone) a barevné pamlsky (ITEMS[…].tone, c.tr). Vzácné a třpytivé pamlsky jen mírně podpoří (TREAT_RARE, TREAT_SHINY).
+    // Jméno je přídavné jméno k slovu barva (Barva: Půlnoční), takže sedí ke každému tvorovi; loc = „v … barvě“.
+    // Vzory (tier 'vzor', only: druhy) mají vlastní obrázky (docs/OBRAZKY.md oddíl 50); dokud nejsou (ready: false), nenabízejí se
+    // a do počítadla alba se nepočítají. Až obrázky budou (icons/hnizdo/barvy/hnizdo-<druh>-5[-…]-<vzor>.webp), stačí ready: true.
+    const COLORS = {
+        puvodni: { name: 'Původní', loc: 'původní', tier: 'bezne', hex: '' },
+        pulnocni: { name: 'Půlnoční', loc: 'půlnoční', tier: 'bezne', hex: '#3d4f9c', lean: 'do půlnoční modři' },
+        mechova: { name: 'Mechová', loc: 'mechové', tier: 'bezne', hex: '#5e7f3f', lean: 'do mechově zelené' },
+        koralova: { name: 'Korálová', loc: 'korálové', tier: 'bezne', hex: '#ef8a7a', lean: 'do korálově růžové' },
+        levandulova: { name: 'Levandulová', loc: 'levandulové', tier: 'bezne', hex: '#a68bd4', lean: 'do levandulově fialové' },
+        rubinova: { name: 'Rubínová', loc: 'rubínové', tier: 'vzacne', hex: '#a3203d' },
+        ledova: { name: 'Ledová', loc: 'ledové', tier: 'vzacne', hex: '#b9dcea' },
+        zlata: { name: 'Zlatá třpytivá', loc: 'zlaté třpytivé', tier: 'trpytiva', hex: '#e2b236' },
+        kostliva: { name: 'Kostlivá', loc: 'kostlivé', tier: 'vzor', only: ['dracek'], ready: false, hex: '#2b2b33' },
+        duhova: { name: 'Duhová', loc: 'duhové', tier: 'vzor', only: ['fenix'], ready: false, hex: '#8a6cf0' },
+        hvezdna: { name: 'Hvězdná', loc: 'hvězdné', tier: 'vzor', only: ['axolotl'], ready: false, hex: '#2d3a7a' }
+    };
+    const COLOR_IDS = Object.keys(COLORS);
+    const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor' };
+    const COLOR_CHANCE = { trpytiva: 0.05, vzacne: 0.25 };
+    const TREAT_RARE = 0.05;
+    const TREAT_SHINY = 0.01;
+    // Barva vejce → běžná barva, ke které tvora táhne (krémové a hnědé vejce k původní)
+    const EGG_LEAN = { kremova: 'puvodni', hneda: 'puvodni', modra: 'pulnocni', seda: 'pulnocni', zelena: 'mechova', ruzova: 'koralova', zlata: 'koralova', fialova: 'levandulova' };
+    const EGG_PULL = 2;
+    // Pamlsky: d dnů s pamlskem dané barvy přidá k její váze TREAT_PULL · d / (d + TREAT_HALF) (roste, ale nikdy nevynutí)
+    const TREAT_PULL = 20;
+    const TREAT_HALF = 10;
+    // Fáze, kdy se pamlsek počítá do barvy: mládě až dospívající
+    const TREAT_PHASES = [2, 3, 4];
+    // Šance na barevný pamlsek v Kvízu dne a Dnešních otázkách, když roste super vzácný tvor (reward)
+    const TREAT_CHANCE = 0.5;
     const EGG_TIERS = { bezne: 'Běžné vejce', vzacne: 'Vzácné vejce', super: 'Super vzácné vejce' };
     const EGG_PRICE = { bezne: 80, vzacne: 350 };
     const STORE_MAX = 5;
@@ -294,6 +338,24 @@
         return out;
     };
     const cleanDays = (list, max) => (Array.isArray(list) ? [...new Set(list.filter(isDay))].sort().slice(-max) : []);
+    const TREAT_IDS = Object.keys(ITEMS).filter(id => ITEMS[id].tone);
+    const cleanTreats = (raw) => {
+        const out = {};
+        if (isObject(raw)) for (const day of Object.keys(raw).filter(isDay).sort().slice(-120)) if (TREAT_IDS.includes(raw[day])) out[day] = raw[day];
+        return out;
+    };
+    // Album sbírky (state.al): klíč druh|barva → den, kdy ho hráč poprvé měl (barva dospělého tvora; sova má jen původní, počítá se
+    // od vylíhnutí), a druh → den, kdy se poprvé vylíhl. Zůstane, i když tvor odejde (výměna mezi hráči bude moci přidat klíče později).
+    const ALBUM_KEY = /^[a-z]{2,20}(\|[a-z]{2,20})?$/;
+    const cleanAlbum = (raw) => {
+        const out = {};
+        if (isObject(raw)) for (const [key, day] of Object.entries(raw)) {
+            if (!ALBUM_KEY.test(key) || !isDay(day)) continue;
+            const [sp, col] = key.split('|');
+            if (SPECIES_IDS.includes(sp) && (!col || COLOR_IDS.includes(col))) out[key] = day;
+        }
+        return out;
+    };
     const ALL_NEEDS = Object.keys(NEEDS);
     const ILL_IDS = Object.keys(ILLS);
     const WHERE = ['nest', 'krmitko', 'sklad', 'forest', 'wait', 'memory'];
@@ -303,7 +365,7 @@
         const eg = isObject(raw.eg) ? raw.eg : {};
         const got = isDay(raw.got) ? raw.got : '';
         if (!got) return null;
-        return {
+        const out = {
             eg: { s: has(EGG_SHAPES, eg.s) ? eg.s : 'ovalne-hladke', c: has(EGG_COLORS, eg.c) ? eg.c : 'kremova' },
             sp: SPECIES_IDS.includes(raw.sp) ? raw.sp : '',
             got, hatched: isDay(raw.hatched) ? raw.hatched : '', st: isDay(raw.st) ? raw.st : '',
@@ -314,6 +376,11 @@
             end: ENDS.includes(raw.end) ? raw.end : '', endDay: isDay(raw.endDay) ? raw.endDay : '', endCare: isDay(raw.endCare) ? raw.endCare : '',
             pe: Number.isInteger(raw.pe) && raw.pe >= 0 && raw.pe < MAX_PERCH ? raw.pe : -1, peAt: num(raw.peAt, 1e13)
         };
+        // Barva (jen když je): tr = dny s barevným pamlskem (den → pamlsek), col = ustálená barva dospělého tvora
+        const tr = cleanTreats(raw.tr);
+        if (Object.keys(tr).length) out.tr = tr;
+        if (COLOR_IDS.includes(raw.col)) out.col = raw.col;
+        return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
         const out = {};
@@ -349,6 +416,8 @@
         if (isObject(v.sits)) for (const [from, raw] of Object.entries(v.sits)) if (isDay(from) && isObject(raw) && isDay(raw.to) && raw.to >= from) state.sits[from] = { to: raw.to, i: raw.i === 1 ? 1 : 0 };
         if (isObject(v.base)) state.base = { before: isDay(v.base.before) ? v.base.before : '', f: num(v.base.f), i: cleanCounts(v.base.i), better: isDay(v.base.better) ? v.base.better : '' };
         if (isObject(v.play) && isDay(v.play.d)) state.play = { d: v.play.d, n: num(v.play.n, 1000) };
+        const al = cleanAlbum(v.al);
+        if (Object.keys(al).length) state.al = al;
         return state;
     };
     // Do účtu bez místních polí (id zařízení, dnešní počítadlo tréninku)
@@ -580,6 +649,102 @@
         return list[hash(`${seed}|${id}|druh`) % list.length];
     };
 
+    // --- Barvy tvorů (COLORS): váhy, ustálení v dospělosti, nádech dospívajícího, album ---
+    const hasColors = (sp) => isSuperSp(sp);
+    const colorReady = (id, sp) => has(COLORS, id) && COLORS[id].ready !== false && (!COLORS[id].only || COLORS[id].only.includes(sp));
+    const colorsFor = (sp) => (hasColors(sp) ? COLOR_IDS.filter(id => colorReady(id, sp)) : ['puvodni']);
+    const COMMON_COLORS = COLOR_IDS.filter(id => COLORS[id].tier === 'bezne');
+    // Barva vejce, jak vypadá: super vejce podle obrázku (tone), běžné podle přebarvení
+    const eggTone = (eg) => (isSuperEgg(eg) ? EGG_SHAPES[eg.s].tone || 'kremova' : eg.c);
+    // Dny s barevným pamlskem po barvách (pamlsek se dvěma barvami dá každé polovinu)
+    const treatDays = (c) => {
+        const out = {};
+        for (const item of Object.values(c.tr || {})) for (const [col, part] of Object.entries(ITEMS[item].tone)) out[col] = (out[col] || 0) + part;
+        return out;
+    };
+    // Váhy běžných barev: každá 1, barva vejce +EGG_PULL, pamlsky podle počtu dnů
+    const colorWeights = (c) => {
+        const days = treatDays(c);
+        const lean = EGG_LEAN[eggTone(c.eg)] || 'puvodni';
+        return COMMON_COLORS.map(id => [id, 1 + (id === lean ? EGG_PULL : 0) + (days[id] ? TREAT_PULL * days[id] / (days[id] + TREAT_HALF) : 0)]);
+    };
+    // K jaké barvě se tvor kloní (nejvyšší váha; při shodě dřív v COLORS, původní první)
+    const leanOf = (c) => colorWeights(c).reduce((best, item) => (item[1] > best[1] + 1e-9 ? item : best))[0];
+    // Šance na vzácnou a třpytivou barvu (pamlsky je jen mírně zvednou)
+    const colorChances = (c) => {
+        const n = Object.keys(c.tr || {}).length;
+        return { trpytiva: COLOR_CHANCE.trpytiva + Math.min(TREAT_SHINY, n * 0.001), vzacne: COLOR_CHANCE.vzacne + Math.min(TREAT_RARE, n * 0.004) };
+    };
+    // Ustálená barva ze semínka hráče a tvora (stejná na všech zařízeních): třpytivá (a hotové vzory druhu), vzácná, nebo běžná podle vah
+    const rollColor = (seed, id, c) => {
+        if (!hasColors(c.sp)) return 'puvodni';
+        const chance = colorChances(c);
+        const r = rand(seed, `${id}|barva`);
+        const ready = colorsFor(c.sp);
+        const pick = (list, key) => list[Math.floor(rand(seed, `${id}|barva|${key}`) * list.length)];
+        const shiny = ready.filter(col => COLORS[col].tier === 'trpytiva' || COLORS[col].tier === 'vzor');
+        const rare = ready.filter(col => COLORS[col].tier === 'vzacne');
+        if (r < chance.trpytiva && shiny.length) return pick(shiny, 'trpyt');
+        if (r < chance.trpytiva + chance.vzacne && rare.length) return pick(rare, 'vzacna');
+        return pickWeighted(colorWeights(c), rand(seed, `${id}|barva|bezna`));
+    };
+    // Barva, jak tvor vypadá: dospělý ustálenou (dospělý bez ní původní), dospívající nádech běžné barvy, ke které se kloní, jinak původní
+    const colorOf = (c) => {
+        if (!c || !c.hatched || !hasColors(c.sp)) return 'puvodni';
+        const phase = phaseOf(c);
+        if (phase >= 5) return c.col || 'puvodni';
+        return phase === 4 ? leanOf(c) : 'puvodni';
+    };
+    // Vzhled pro obrázky: druh, nebo druh~barva (owlArt, wingArt, maskArt); u dospívajícího jde o nádech (obrázky fáze 4)
+    const lookOf = (c) => {
+        const sp = (c && c.sp) || 'sycek';
+        const col = colorOf(c);
+        return col === 'puvodni' ? sp : `${sp}~${col}`;
+    };
+    const parseLook = (look) => { const [sp, col] = String(look).split('~'); return { sp, col: col && has(COLORS, col) ? col : '' }; };
+    // Co o barvě říct v info o tvorovi: { col, name, tier, text, lean } (text tajemně naznačí, kam to směřuje)
+    const colorInfo = (c) => {
+        if (!c || !c.hatched || !hasColors(c.sp)) return null;
+        const phase = phaseOf(c);
+        if (phase >= 5) {
+            const col = c.col || 'puvodni';
+            return { col, name: COLORS[col].name, tier: COLORS[col].tier, text: '', lean: '' };
+        }
+        const lean = leanOf(c);
+        const treats = Object.keys(c.tr || {}).length;
+        let text;
+        if (phase <= 1) text = 'Barvu prozradí až dospělost. Od mláděte ji můžou postrčit barevné pamlsky.';
+        else if (phase < 4) text = treats && lean !== 'puvodni' ? `Barva se teprve ukáže. Možná se zbarví ${COLORS[lean].lean}…` : 'Barva se teprve ukáže. Postrčit ji můžou barevné pamlsky.';
+        else text = lean === 'puvodni' ? 'Zatím drží svou původní barvu. Kdo ví, třeba se v dospělosti zatřpytí…' : `Pomalu se barví ${COLORS[lean].lean}. Ustálí se v dospělosti, vzácná barva ale může všechno změnit.`;
+        return { col: '', name: '', tier: '', text, lean };
+    };
+    // Album: co hráč už měl (state.al a tvorové v c, i ve vzpomínkách). Sovy mají jen původní barvu, počítají se od vylíhnutí.
+    // Vrací { list: [{ sp, seen, colors: [{ id, got }] }], have, total } (vzory bez obrázků se nepočítají ani neukazují).
+    const albumKeys = (state) => {
+        const out = { ...(state.al || {}) };
+        const put = (key, day) => { if (isDay(day) && (!out[key] || day < out[key])) out[key] = day; };
+        for (const c of Object.values(state.c)) {
+            if (!c.hatched || !c.sp) continue;
+            put(c.sp, c.hatched);
+            if (!hasColors(c.sp)) put(`${c.sp}|puvodni`, c.hatched);
+            else if (phaseOf(c) >= 5 || c.col) put(`${c.sp}|${c.col || 'puvodni'}`, c.adult || c.hatched);
+        }
+        return out;
+    };
+    const album = (state) => {
+        const keys = albumKeys(state);
+        const list = SPECIES_IDS.map(sp => ({ sp, seen: keys[sp] || '', colors: colorsFor(sp).map(id => ({ id, got: keys[`${sp}|${id}`] || '' })) }));
+        const total = list.reduce((sum, item) => sum + item.colors.length, 0);
+        const have = list.reduce((sum, item) => sum + item.colors.filter(col => col.got).length, 0);
+        return { list, have, total };
+    };
+    // Zapíše album do stavu (settle), ať zůstane i po odchodu tvora
+    const keepAlbum = (state) => {
+        const keys = albumKeys(state);
+        if (!Object.keys(keys).length) return;
+        state.al = keys;
+    };
+
     // --- Usazení stavu k dnešku: nemoci, dospělost, odlet, vychladlé vejce ve skladu ---
     // Vrací { state, events } (události ukáže nest-ui.js jako laskavé okno). Do hnízda se tu nikdy nic nepřidá.
     const settle = (input, today, now = Date.now()) => {
@@ -595,8 +760,12 @@
         // v krmítku, u babičky), dostane jednou oboje (pevný klíč, dvě zařízení je nesečtou), ať ho změna pravidla nezaskočí a den
         // změny se nepočítá jako vynechané uspání.
         if (state.v < 3 && Object.values(state.c).some(c => c.hatched && !isAdult(c) && (inHome(c) || c.w === 'wait')) && grant(state, 'mig3|spanek', today, { i: SLEEP_START })) events.push({ kind: 'sleep-items' });
+        // Verze 4: barvy tvorů. Super vzácný tvor, který dospěl dřív, zůstane, jak ho hráč zná (původní barva); mladší se zbarví v dospělosti.
+        if (state.v < 4) for (const c of Object.values(state.c)) if (c.hatched && hasColors(c.sp) && !c.col && (c.adult || growth(c) >= growOf(c.sp)[5])) c.col = 'puvodni';
         if (state.v < VERSION) state.v = VERSION;
         for (const [id, c] of Object.entries(state.c)) {
+            // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
+            if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = rollColor(ensureSeed(state), id, c);
             if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
                 delete state.c[id];
@@ -639,6 +808,7 @@
             }
         }
         resolveNest(state, today, now);
+        keepAlbum(state);
         return { state, events };
     };
     // Nejvýš jedna sovička v hnízdě a jeden tvor ve Vánočním krmítku (po sloučení dvou zařízení): zůstane ten, kdo potřebuje péči a je
@@ -694,10 +864,13 @@
             useItem(state, itemId);
         } else if (!FREE_NEEDS.includes(need)) return fail(input, need === 'teplo' ? 'Vejce zahřeje pletená dečka.' : need === 'odpocinek' ? 'Na uspání potřebuješ lampičku nebo polštářek.' : 'Potřebuješ předmět.');
         c.done[need] = today;
+        // Barevný pamlsek: den se počítá do barvy jen super vzácnému tvorovi od mláděte po dospívajícího, nejvýš jeden za den
+        const treat = Boolean(itemId && ITEMS[itemId].tone && hasColors(c.sp) && TREAT_PHASES.includes(phaseOf(c)) && !(c.tr && c.tr[today]));
+        if (treat) c.tr = { ...(c.tr || {}), [today]: itemId };
         grant(state, `p|${id}|${today}|${need}`, today, { f: 1 + (itemId ? 1 + (ITEMS[itemId].bonus || 0) : 0) });
         const grew = settleDay(state, id, today);
         const after = settle(state, today, now);
-        return { state: after.state, ok: true, grew, events: after.events };
+        return { state: after.state, ok: true, grew, events: after.events, treat };
     };
     const cure = (input, today, itemId, now = Date.now(), place = 'nest') => {
         const state = clone(input);
@@ -894,6 +1067,10 @@
         } else {
             add(pickWeighted(GAME_ITEMS[game] || GAME_ITEMS.basic, rand(seed, `${key}|1`)));
         }
+        // Barevný pamlsek: Kvíz dne a Dnešní otázky ho dají s poloviční šancí, když v hnízdě nebo krmítku roste super vzácný tvor,
+        // jehož barvu pamlsek ještě ovlivní (mládě až dospívající)
+        const colorful = HOMES.some(place => { const id = homeId(state, place); const c = id && state.c[id]; return Boolean(c) && c.hatched && hasColors(c.sp) && TREAT_PHASES.includes(phaseOf(c)); });
+        if ((game === 'kviz' || game === 'dnes') && colorful && rand(seed, `${key}|pamlsek`) < TREAT_CHANCE) add(TREAT_IDS[Math.floor(rand(seed, `${key}|pamlsek|co`) * TREAT_IDS.length)]);
         // Ostatní hry dají s vejcem v hnízdě dečku občas (Dnešní otázky častěji)
         if (game !== 'kviz' && eggsInHomes(state) && rand(seed, `${key}|decka`) < (game === 'dnes' ? 0.6 : WARM_CHANCE)) add(WARM_ITEM);
         // Lepší věc: malá šance, nejvýš jedna denně, po 20 dnech jistě
@@ -1206,6 +1383,12 @@
             w: y.at === x.at && [x.w, y.w].includes('krmitko') && [x.w, y.w].includes('sklad') ? 'krmitko' : newer.w, at: newer.at, adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare,
             pe: y.peAt > x.peAt ? y.pe : x.pe, peAt: Math.max(x.peAt, y.peAt)
         };
+        // Pamlsky: sjednocené dny (stejný den z obou zařízení: ten dřív v abecedě, ať je výsledek všude stejný); barva: kdo ji má
+        const tr = { ...(y.tr || {}), ...(x.tr || {}) };
+        for (const [day, item] of Object.entries(y.tr || {})) if (item < tr[day]) tr[day] = item;
+        if (Object.keys(tr).length) out.tr = cleanTreats(tr);
+        const col = [x.col, y.col].filter(Boolean).sort()[0];
+        if (col) out.col = col;
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
             const alive = [x, y].find(item => item.w !== 'memory');
@@ -1253,6 +1436,9 @@
                 out.sits[from] = mine ? { to: minDay(mine.to, sit.to), i: Math.max(mine.i, sit.i) } : { ...sit };
             }
         }
+        const al = { ...(b.al || {}) };
+        for (const [key, day] of Object.entries(a.al || {})) al[key] = minDay(al[key], day);
+        if (Object.keys(al).length) out.al = al;
         trimGrants(out);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01', now);
         return out;
@@ -1471,11 +1657,29 @@
     const krmitkoShown = (state) => Object.values(state.c).some(c => placeOf(c) === 'krmitko' && ['krmitko', 'sklad', 'wait', 'forest'].includes(c.w));
     const isChristmas = (day) => { const season = seasonOf(day); return Boolean(season) && season.id === 'vanoce'; };
     // Obrázky: tělo sovy podle druhu, fáze a výrazu; vejce podle tvaru (barvu doplní třída nest-ui.js)
-    const owlArt = (sp, phase, expr = 'base') => `${ART}/hnizdo-${sp}-${Math.max(1, Math.min(5, phase))}${expr && expr !== 'base' ? `-${expr}` : ''}.webp`;
+    // Místo druhu jde dát i vzhled druh~barva (lookOf): dospělý (fáze 5) v barvě má obrázky v icons/hnizdo/barvy (scripts/hnizdo-barvy.py),
+    // dospívající (fáze 4) jen nádech běžné barvy; jinde (a u barvy bez obrázku) původní obrázek
+    const colorPath = (look, phase) => {
+        const { sp, col } = parseLook(look);
+        const p = Math.max(1, Math.min(5, phase));
+        const ok = col && col !== 'puvodni' && colorReady(col, sp) && (p === 5 || (p === 4 && COLORS[col].tier === 'bezne'));
+        return { sp, p, col: ok ? col : '' };
+    };
+    const owlArt = (look, phase, expr = 'base') => {
+        const { sp, p, col } = colorPath(look, phase);
+        const tail = `${expr && expr !== 'base' ? `-${expr}` : ''}`;
+        return col ? `${ART}/barvy/hnizdo-${sp}-${p}${tail}-${col}.webp` : `${ART}/hnizdo-${sp}-${p}${tail}.webp`;
+    };
     // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
     // Posun tvora ve scéně dolů v procentech boxu (0 = nohy na spodku obrázku); nest-ui.js třída hn-sink-<n>
-    const sinkOf = (sp, phase) => Math.round(((SPECIES[sp] && SPECIES[sp].sink) || [])[Math.max(0, Math.min(5, phase))] * 100 || 0);
-    const wingArt = (sp, phase) => (phase >= 2 && !(SPECIES[sp] && SPECIES[sp].wings === false) ? `${ART}/hnizdo-${sp}-${Math.min(5, phase)}-kridla.webp` : '');
+    const sinkOf = (look, phase) => { const sp = parseLook(look).sp; return Math.round(((SPECIES[sp] && SPECIES[sp].sink) || [])[Math.max(0, Math.min(5, phase))] * 100 || 0); };
+    const wingArt = (look, phase) => {
+        const { sp, p, col } = colorPath(look, phase);
+        if (phase < 2 || (SPECIES[sp] && SPECIES[sp].wings === false)) return '';
+        return col ? `${ART}/barvy/hnizdo-${sp}-${p}-kridla-${col}.webp` : `${ART}/hnizdo-${sp}-${p}-kridla.webp`;
+    };
+    // Maska scény k obrázku tvora (i přebarvenému: tvar je stejný, maska se bere z původního obrázku) a k vejci či skořápce
+    const maskArt = (src) => String(src).replace(/\/barvy\/(hnizdo-[a-z]+-[1-5](?:-kridla)?)(?:-(?:zavrene|stastne|smutne|velke|mrk))?-[a-z]+\.webp$/, '/$1.webp').replace(/\.webp$/, '-scena.webp');
     // Skořápky při líhnutí: super vzácné vejce má vlastní (z jeho obrázku, scripts/hnizdo-art.py), ostatní obecné přebarvené
     const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${eg.s}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
     const eggArt = (shape) => `${ART}/vejce-${shape}.webp`;
@@ -1494,6 +1698,8 @@
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
         CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
-        HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt
+        HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,
+        COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
+        hasColors, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, album, albumKeys, maskArt
     };
 });

@@ -327,7 +327,16 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.click('[data-nest-feathers]');
         await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="zbozi"]');
         await assertFits(tab, 'Tržnice – zboží');
+        // Nákup se nejdřív potvrdí a okno řekne, k čemu věc je; Zpět nic nekoupí
         await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
+        await tab.waitForSelector('#dialog-overlay [data-buy-yes]');
+        assert.match(await tab.textContent('#dialog-overlay'), /Koupit: Žížalky\?[\s\S]*Splní potřebu Hlad/);
+        await assertFits(tab, 'Tržnice – potvrzení nákupu');
+        await closeDialog(tab);
+        assert.equal(Nest.balance(await nestState(tab)).items.zizalky || 0, 0);
+        await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
+        await tab.click('#dialog-overlay [data-buy-yes]');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         let s = await nestState(tab);
         assert.equal(Nest.balance(s).items.zizalky, 1);
         assert.equal(Nest.balance(s).feathers, 194 + Nest.RELEASE_FEATHERS[tier]);
@@ -337,6 +346,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await assertFits(tab, 'Tržnice – vejce');
         assert.equal(await tab.$$eval('[data-egg-offer]', els => els.length), 3);
         await tab.click('[data-egg-offer]:first-child [data-action="nest-buy-egg"]');
+        await tab.click('#dialog-overlay [data-buy-yes]');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         s = await nestState(tab);
         assert.equal(Nest.stored(s).length, 2);
         assert.equal(Nest.balance(s).feathers, 194 + Nest.RELEASE_FEATHERS[tier] - Nest.EGG_PRICE.bezne);
