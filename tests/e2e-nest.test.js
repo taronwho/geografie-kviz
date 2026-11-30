@@ -1659,8 +1659,10 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             for (let i = 1; i <= 12; i++) await touch('touchMove', { x: h.x + (to.x - h.x) * i / 12, y: h.y + (to.y - h.y) * i / 12 });
             await tab.waitForSelector('[data-cure-ghost]');
             await tab.waitForSelector('[data-nest-stage].hn-cure-hover');
+            // Kopie se kreslí v requestAnimationFrame: počká se na snímek po posledním pohybu prstu
+            const above = await tab.waitForFunction((y) => { const el = document.querySelector('[data-cure-ghost]'); if (!el) return false; const r = el.getBoundingClientRect(); return r.top + r.height / 2 < y - 30; }, to.y, { timeout: 2000 }).then(() => true, () => false);
             const ghost = await tab.$eval('[data-cure-ghost]', el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
-            assert.ok(ghost < to.y - 30, `${reducedMotion}: lék nad prstem (${ghost} < ${to.y})`);
+            assert.ok(above, `${reducedMotion}: lék nad prstem (${ghost} < ${to.y})`);
             await touch('touchEnd');
             if (reducedMotion === 'reduce') {
                 // Bez pohybu: lék nelétá, jen se prolne (animace jen opacity)
