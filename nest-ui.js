@@ -621,7 +621,15 @@
             box.querySelectorAll('[data-perch]').forEach(perch => {
                 // Povaha pohybů sovy (rozsah, strana naklonění, tempo, dech) zůstane stejná i po překreslení obrazovky
                 const id = perch.dataset.id || '';
-                if (!rhythm.has(id)) rhythm.set(id, { k: rnd(0.8, 1.2), side: Math.random() < 0.5 ? -1 : 1, rate: rnd(0.8, 1.25), br: rnd(3.2, 4.6), brd: -rnd(0, 4.6) });
+                if (!rhythm.has(id)) {
+                    // Délka a fáze dechu se u sov nikdy neshodují (aspoň 0,05 s od ostatních), ať nedýchají dvě stejně
+                    const taken = [...rhythm.values()];
+                    let br = rnd(3.2, 4.6);
+                    let brd = -rnd(0, 4.6);
+                    for (let i = 0; i < 20 && taken.some(o => Math.abs(o.br - br) < 0.05); i++) br = rnd(3.2, 4.6);
+                    for (let i = 0; i < 20 && taken.some(o => Math.abs(o.brd - brd) < 0.05); i++) brd = -rnd(0, 4.6);
+                    rhythm.set(id, { k: rnd(0.8, 1.2), side: Math.random() < 0.5 ? -1 : 1, rate: rnd(0.8, 1.25), br, brd });
+                }
                 const r = rhythm.get(id);
                 const o = { perch, look: perch.querySelector('.hn-fo-look'), body: perch.querySelector('.hn-fo-body'), blink: perch.querySelector('.hn-fo-blink'), shadow: perch.querySelector('.hn-shadow'), cut: perch.querySelector('.hn-live'), ...r, lastMove: '' };
                 const breathe = perch.querySelector('.hn-breathe');

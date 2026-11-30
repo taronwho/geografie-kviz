@@ -11,6 +11,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const NestUI = require('../nest-ui.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -1064,7 +1065,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.waitForTimeout(400);
             await shot(tab, `les-${name}`);
             const forestAnims = await tab.evaluate(() => [...new Set(document.getAnimations().map(a => a.animationName))]);
-            for (const anim of ['hnSwing', 'hnFirefly', 'hnBreathe']) assert.ok(forestAnims.includes(anim), `Soví les: ${anim}`);
+            // Ve dne v lese poletuje prach, večer a v noci světlušky (podle pražské hodiny)
+            const lesDay = NestUI.timeOfDay(NestUI.pragueHour()) === 'den';
+            for (const anim of ['hnSwing', lesDay ? 'hnMote' : 'hnFirefly', 'hnBreathe']) assert.ok(forestAnims.includes(anim), `Soví les: ${anim}`);
             assert.ok(!forestAnims.includes('hnFlight'), 'sovy nelétají');
             await tab.click('[data-nest-feathers]');
             await tab.waitForSelector('[data-nest-screen="market"]');
