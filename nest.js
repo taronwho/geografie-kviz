@@ -4,7 +4,9 @@
 // Čas se počítá jen z pražských dnů (klíče RRRR-MM-DD), žádný běžící časovač: potřeba klesne o 25 za každý den bez péče, dny hlídání
 // (babička sova) se nepočítají. Růst počítá jen dny, kdy je „Co dnes potřebuje“ celé hotové a sovička není nemocná.
 // Fáze: vejce 7 dní, holátko 7, mládě 14, mladá sova 21, dospívající 21, pak dospělá (zůstane v hnízdě, dokud ji hráč nepošle do Sovího
-// lesa; nic nepotřebuje a nikdy neodletí; z lesa se dá vzít zpátky do prázdného hnízda). Vejce hřeje pletená dečka (1 denně, denní balíček
+// lesa; nic nepotřebuje a nikdy neodletí; z lesa se dá vzít zpátky do prázdného hnízda). Vánoční hýlek roste rychleji (SPECIES.hyl.grow:
+// vejce 3 dny, fáze 4/5/5/5, dospělý za 22 dní péče), ostatní druhy podle GROW. První uspání za den potřebuje lampičku nebo polštářek,
+// pohrát si a uspat jde pak znovu, kolikrát hráč chce (jen pro radost, bez odměn; docs/SOVICKA.md oddíl 17). Vejce hřeje pletená dečka (1 denně, denní balíček
 // za Kvíz dne ji s vejcem v hnízdě dá vždy). Nemoc přijde po 5 dnech bez dané potřeby a vyléčí ji jen její lék (nebo lékárnička); 14 dní
 // bez péče = vejce zchladne / sovička odletí do lesa (vzpomínka zůstane, nové běžné vejce do skladu). Hnízdo samo vejce nikdy nedostane:
 // vejce do něj vloží hráč (ze skladu nebo z Tržnice), jen první vejce od Mudrlanta jde rovnou do hnízda, když ho hráč přijme.
@@ -22,7 +24,8 @@
     'use strict';
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
-    const VERSION = 2;
+    // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
+    const VERSION = 3;
     const ART = 'icons/hnizdo';
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     const ID = /^[a-z0-9-]{1,40}$/;
@@ -61,16 +64,20 @@
         ptakopysk: { name: 'Ptakopysk podivný', short: 'Ptakopysk', tier: 'super', g: 'm', wings: false, fact: 'Savec, který klade vejce. Mláďata pijí mléko, které matce vytéká přímo z kůže na břiše.' },
         // Vánoční tvor (docs/SOVICKA.md oddíl 16): líhne se jen z Vánočního vejce (sváteční, season) a bydlí ve vlastním hnízdě navíc,
         // ve Vánočním krmítku (home); z Sovího lesa se vrací tam, ne do hnízda. Kresba je sameček (červené bříško).
-        hyl: { name: 'Hýl obecný', short: 'Hýlek', say: 'hýlek', tier: 'super', season: 'vanoce', home: 'krmitko', g: 'm', wings: true, fact: 'V zimě k nám hýli přilétají ze severu a rádi chodí ke krmítkům. Sameček má červené bříško, samička šedorůžové. Hnízdí v hustých smrcích a jejich vejce jsou světle modrozelená s tmavými tečkami.' }
+        // grow: roste rychleji než ostatní (vejce 3 dny tepla, pak fáze po 4, 5, 5 a 5 dnech péče = dospělý za 22 dní), ať ho hráč
+        // vychová během Vánoc (vejce přichází od 1. 12., Vánoce končí 6. 1.)
+        hyl: { name: 'Hýl obecný', short: 'Hýlek', say: 'hýlek', tier: 'super', season: 'vanoce', home: 'krmitko', g: 'm', wings: true, grow: [0, 3, 7, 12, 17, 22], fact: 'V zimě k nám hýli přilétají ze severu a rádi chodí ke krmítkům. Sameček má červené bříško, samička šedorůžové. Hnízdí v hustých smrcích a jejich vejce jsou světle modrozelená s tmavými tečkami.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
-    // Fáze 0 = vejce; GROW[i] = celkový počet dnů růstu, kdy fáze i začíná (dospělá = 70)
+    // Fáze 0 = vejce; GROW[i] = celkový počet dnů růstu, kdy fáze i začíná (dospělá = 70); druh může mít vlastní (SPECIES[…].grow,
+    // growOf). Vejce zná druh jen u super vzácných vajec (c.sp od vzniku), běžné vejce se líhne podle GROW.
     const PHASES = ['Vejce', 'Holátko', 'Mládě', 'Mladá sova', 'Dospívající', 'Dospělá'];
     // Fáze super vzácných tvorů (nejsou to sovy): poslední podle rodu tvora (dospělý / dospělá)
     const CREATURE_PHASES = ['Vejce', 'Mláďátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
     const isSuperSp = (sp) => Boolean(SPECIES[sp]) && SPECIES[sp].tier === 'super';
     const phaseNames = (sp) => (isSuperSp(sp) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
     const GROW = [0, 7, 14, 28, 49, 70];
+    const growOf = (sp) => (SPECIES[sp] && SPECIES[sp].grow) || GROW;
     const SCALES = [1, 0.5, 0.62, 0.74, 0.87, 1];
     const EXPRESSIONS = ['base', 'zavrene', 'stastne', 'smutne', 'velke'];
     const NEEDS = {
@@ -81,8 +88,15 @@
         teplo: { label: 'Teplo', action: 'Zahřát', done: 'Zahřáto', icon: 'flame' }
     };
     const OWL_NEEDS = ['hlad', 'cistota', 'nalada', 'odpocinek'];
-    // Potřeby, které jdou splnit i bez předmětu (mazlení, zhasnutí); za předmět je peříčko navíc. Vejce zahřeje jen dečka (WARM_ITEM).
-    const FREE_NEEDS = ['nalada', 'odpocinek'];
+    // Potřeby, které jdou splnit i bez předmětu (mazlení); za předmět je peříčko navíc. Vejce zahřeje jen dečka (WARM_ITEM), první
+    // uspání za den jen lampička nebo polštářek (od 30. 11. 2026, docs/SOVICKA.md oddíl 17).
+    const FREE_NEEDS = ['nalada'];
+    // Potřeby, které jdou po splnění zopakovat ještě ten den, kolikrát hráč chce (pohrát si, uspat): jen pro radost, zdarma a bez
+    // předmětu, peříček a růstu (nic se nedá „vyfarmit“)
+    const REPEAT_NEEDS = ['nalada', 'odpocinek'];
+    // Předměty na uspání (první uspání za den); Mudrlant je dá k vylíhnutí (SLEEP_START) a denní balíček za Kvíz dne, když žádný není
+    const SLEEP_ITEMS = ['lampicka', 'polstarek'];
+    const SLEEP_START = { lampicka: 1, polstarek: 1 };
     const WARM_ITEM = 'decka';
     const WARM_START = 2;
     const ILLS = {
@@ -370,31 +384,34 @@
     const phaseOf = (c) => {
         if (!c.hatched) return 0;
         const g = growth(c);
+        const grow = growOf(c.sp);
         let phase = 1;
-        for (let i = 1; i < GROW.length; i++) if (g >= GROW[i]) phase = i;
+        for (let i = 1; i < grow.length; i++) if (g >= grow[i]) phase = i;
         return phase;
     };
-    const hatchReady = (c) => !c.hatched && growth(c) >= GROW[1];
+    const hatchReady = (c) => !c.hatched && growth(c) >= growOf(c.sp)[1];
     const isAdult = (c) => Boolean(c && c.hatched) && phaseOf(c) >= 5;
     // Velikost podle věku: od měřítka fáze plynule k další (dospělá 1)
     const scaleOf = (c) => {
         const phase = phaseOf(c);
         if (phase === 0 || phase === 5) return SCALES[phase];
         const g = growth(c);
-        const part = Math.min(1, (g - GROW[phase]) / (GROW[phase + 1] - GROW[phase]));
+        const grow = growOf(c.sp);
+        const part = Math.min(1, (g - grow[phase]) / (grow[phase + 1] - grow[phase]));
         return Math.round((SCALES[phase] + (SCALES[phase + 1] - SCALES[phase]) * part) * 100) / 100;
     };
     const phaseInfo = (c) => {
         const phase = phaseOf(c);
         const g = growth(c);
         const names = phaseNames(c.sp);
+        const grow = growOf(c.sp);
         if (phase === 0) {
-            const left = Math.max(0, GROW[1] - g);
-            return { phase, name: names[0], left, pct: Math.min(100, Math.round(g / GROW[1] * 100)), next: names[1], scale: 1 };
+            const left = Math.max(0, grow[1] - g);
+            return { phase, name: names[0], left, pct: Math.min(100, Math.round(g / grow[1] * 100)), next: names[1], scale: 1 };
         }
         if (phase === 5) return { phase, name: names[5], left: 0, pct: 100, next: '', scale: 1 };
-        const span = GROW[phase + 1] - GROW[phase];
-        return { phase, name: names[phase], left: GROW[phase + 1] - g, pct: Math.round((g - GROW[phase]) / span * 100), next: names[phase + 1], scale: scaleOf(c) };
+        const span = grow[phase + 1] - grow[phase];
+        return { phase, name: names[phase], left: grow[phase + 1] - g, pct: Math.round((g - grow[phase]) / span * 100), next: names[phase + 1], scale: scaleOf(c) };
     };
     // Péči potřebuje tvor v hnízdě, v krmítku a mladý tvor, který čeká u babičky sovy (po návratu do hnízda)
     const inHome = (c) => Boolean(c) && HOMES.includes(c.w);
@@ -562,11 +579,15 @@
         const events = [];
         // Starší uložení (verze 1): vejce v hnízdě se dřív zahřívalo zdarma, teď potřebuje dečku, tak jednou 2 dečky (pevný klíč,
         // dvě zařízení je nedají dvakrát)
-        if (state.v < VERSION) {
+        if (state.v < 2) {
             const id = nestId(state);
             if (id && !state.c[id].hatched && !has(state.g, 'start|decky')) grant(state, 'mig2|decky', today, { i: { [WARM_ITEM]: WARM_START } });
-            state.v = VERSION;
         }
+        // Verze 3: uspání dřív bylo zdarma, teď první uspání za den potřebuje lampičku nebo polštářek. Kdo má mladého tvora (v hnízdě,
+        // v krmítku, u babičky), dostane jednou oboje (pevný klíč, dvě zařízení je nesečtou), ať ho změna pravidla nezaskočí a den
+        // změny se nepočítá jako vynechané uspání.
+        if (state.v < 3 && Object.values(state.c).some(c => c.hatched && !isAdult(c) && (inHome(c) || c.w === 'wait')) && grant(state, 'mig3|spanek', today, { i: SLEEP_START })) events.push({ kind: 'sleep-items' });
+        if (state.v < VERSION) state.v = VERSION;
         for (const [id, c] of Object.entries(state.c)) {
             if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
@@ -586,7 +607,7 @@
                 if (day <= today && (c.sick[kind] || '') < day) { c.sick[kind] = day; events.push({ kind: 'sick', id, ill: kind }); }
             }
             // Dospělá zůstane v hnízdě, dokud ji hráč nepošle do Sovího lesa; nic nepotřebuje a nikdy neodletí
-            if (c.hatched && growth(c) >= GROW[5]) {
+            if (c.hatched && growth(c) >= growOf(c.sp)[5]) {
                 if (!c.adult) {
                     c.adult = today; c.gn = growth(c); c.grown = []; c.boost = []; c.sick = {}; c.cured = {};
                     events.push({ kind: 'adult', id });
@@ -637,7 +658,7 @@
         const c = state.c[id];
         const list = checklist(state, c, today);
         if (!list.total || list.done < list.total || sickList(c).length || c.grown.includes(today)) return false;
-        if (!c.hatched && growth(c) >= GROW[1]) return false;
+        if (!c.hatched && growth(c) >= growOf(c.sp)[1]) return false;
         c.grown.push(today);
         grant(state, `k|${id}|${today}`, today, { f: 2 });
         return true;
@@ -652,12 +673,18 @@
         if (!c) return fail(input, emptyText(place));
         if (inSit(state, today)) return fail(input, 'Teď hlídá babička sova.');
         if (!needsOf(c).includes(need)) return fail(input, 'Tohle teď nepotřebuje.');
-        if (c.done[need] === today) return fail(input, 'Na dnes už hotovo.');
+        if (c.done[need] === today) {
+            if (!REPEAT_NEEDS.includes(need)) return fail(input, 'Na dnes už hotovo.');
+            // Znovu ještě ten den (pohrát si, uspat): jen pro radost, předmět se nespotřebuje a nic se nepřičte (stav beze změny)
+            if (itemId && (!ITEMS[itemId] || ITEMS[itemId].need !== need)) return fail(input, 'Tenhle předmět se sem nehodí.');
+            if (itemId && !(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
+            return { state: input, ok: true, repeat: true, grew: false, events: [] };
+        }
         if (itemId) {
             if (!ITEMS[itemId] || ITEMS[itemId].need !== need) return fail(input, 'Tenhle předmět se sem nehodí.');
             if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
             useItem(state, itemId);
-        } else if (!FREE_NEEDS.includes(need)) return fail(input, need === 'teplo' ? 'Vejce zahřeje pletená dečka.' : 'Potřebuješ předmět.');
+        } else if (!FREE_NEEDS.includes(need)) return fail(input, need === 'teplo' ? 'Vejce zahřeje pletená dečka.' : need === 'odpocinek' ? 'Na uspání potřebuješ lampičku nebo polštářek.' : 'Potřebuješ předmět.');
         c.done[need] = today;
         grant(state, `p|${id}|${today}|${need}`, today, { f: 1 + (itemId ? 1 + (ITEMS[itemId].bonus || 0) : 0) });
         const grew = settleDay(state, id, today);
@@ -705,7 +732,9 @@
         c.nameAt = now;
         // Holátko začíná s potřebami ze včerejška (dnes čeká celý seznam, nic není nízko)
         for (const need of OWL_NEEDS) c.done[need] = addDays(today, -1);
-        return { state, ok: true, id };
+        // K vylíhnutí Mudrlant přidá lampičku a polštářek na první uspání (pevný klíč podle tvora, dvě zařízení je nesečtou)
+        const gift = grant(state, `spanek|${id}`, today, { i: SLEEP_START });
+        return { state, ok: true, id, sleep: Boolean(gift) };
     };
     const rename = (input, id, name, now = Date.now()) => {
         const state = clone(input);
@@ -825,6 +854,10 @@
                 if (id) for (const ill of sickList(state.c[id])) cures[ill.cure] = (cures[ill.cure] || 0) + 1;
             }
             for (const [cureId, n] of Object.entries(cures)) for (let k = items[cureId] || 0; k < n && !(items.lekarnicka > 0); k++) add(cureId);
+            // Mladý tvor v hnízdě i v krmítku potřebuje denně uspat: když lampička ani polštářek v zásobě nejsou, balíček jeden dá
+            const sleepy = HOMES.filter(place => { const id = homeId(state, place); return Boolean(id) && needsOf(state.c[id]).includes('odpocinek'); }).length;
+            const pillows = SLEEP_ITEMS.reduce((sum, id) => sum + (items[id] || 0), 0);
+            for (let k = pillows; k < sleepy; k++) add(SLEEP_ITEMS[rand(seed, `${key}|spanek${k}`) < 0.5 ? 0 : 1]);
             // S vejcem v hnízdě vždy dečka na další zahřátí (stačí hrát jen Kvíz dne); s vejcem i v krmítku dvě
             for (let n = eggsInHomes(state); n > 0; n--) add(WARM_ITEM);
         } else if (game === 'dnes') {
@@ -1149,7 +1182,7 @@
             out.w = alive ? alive.w : placeOf(out); out.end = ''; out.endDay = ''; out.endCare = '';
         }
         // Dospělá zůstane dospělá, i kdyby druhé zařízení mělo starší stav; kde je (hnízdo, nebo les), rozhodne novější přesun
-        if (out.gn >= GROW[5] && out.hatched) { out.grown = []; out.boost = []; out.sick = {}; out.cured = {}; }
+        if (out.gn >= growOf(out.sp)[5] && out.hatched) { out.grown = []; out.boost = []; out.sick = {}; out.cured = {}; }
         return out;
     };
     const merge = (left, right, today = '', now = Date.now()) => {
@@ -1225,14 +1258,14 @@
         c.grown = []; c.boost = []; c.sick = {}; c.cured = {};
         if (phase === 0 || phase === 'ready') {
             c.hatched = '';
-            c.gn = phase === 'ready' ? GROW[1] : 0;
+            c.gn = phase === 'ready' ? growOf(c.sp)[1] : 0;
             c.done = { teplo: today };
             c.adult = '';
         } else {
             const p = Math.max(1, Math.min(5, Number(phase) || 1));
             if (!c.hatched) { c.hatched = today; c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c))); }
             if (!c.name) { c.name = NAMES[hash(id) % NAMES.length]; c.nameAt = now; }
-            c.gn = GROW[p];
+            c.gn = growOf(c.sp)[p];
             c.done = Object.fromEntries(OWL_NEEDS.map(need => [need, today]));
             if (p < 5) c.adult = '';
         }
@@ -1418,7 +1451,7 @@
     const sceneArt = (place, tod) => `${ART}/${place === 'krmitko' ? 'krmitko' : 'hnizdo'}-${tod}.webp`;
 
     return {
-        KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, PERSONALITIES, PERSONALITY_FROM,
+        KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, PERSONALITIES, PERSONALITY_FROM,
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, PERCHES, MARKET_ITEMS,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
