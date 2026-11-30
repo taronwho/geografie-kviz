@@ -1352,7 +1352,8 @@
             const x = rect.left - box.left + rect.width / 2;
             return {
                 fx, size, x, head: rect.top - box.top + rect.height * (0.88 - 0.8 * scale), owlH: rect.height * 0.78 * scale, owlW: rect.width * scale,
-                side: x > box.width * 0.56 ? -1 : 1
+                // V hnízdě a krmítku vždy vlevo: vpravo nahoře je cedulka Krmítko / Hnízdo, bublina by se schovala za ni
+                side: stage.matches('[data-nest-stage]') || x > box.width * 0.56 ? -1 : 1
             };
         };
         const SVG = {
