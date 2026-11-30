@@ -143,7 +143,7 @@
     // = úroveň, podle které se v truhle řadí), rare (vzácný dárek z Truhly Mudrlanta a ze Zlaté truhly), referral a prestige (jako rámečky
     // PERK_FRAMES níž; bonus = album je ukáže, jen když je hráč má), album: true = odměna za Album sbírky samo (jako rámeček Sběratelský,
     // do procent alba se nepočítá, jinak by se točila v kruhu). První tři jsou snadné (do úrovně 20 nebo snadný odznak).
-    // V pořadí, jak je ukáže výběr obrázku (zhruba od nejsnazší); krab kadeřník (č. 339) se přidá na konec seznamu.
+    // V pořadí, jak je ukáže výběr obrázku (zhruba od nejsnazší); krab kadeřník (č. 339) je na konci seznamu.
     // colors podle python3 scripts/avatar-icons.py --colors (u Kapybary bez černé vody).
     const NEW_AVATARS = [
         { id: 'vacice', title: 'Vačice gothička', level: 10, parts: ['Obojek', 'Uši'], colors: [[1, 2, 3, 4, 5, 6, 7, 8], [3, 4, 5, 6, 7, 8, 9]] },
@@ -169,7 +169,7 @@
         { id: 'zmrzl', title: 'Zmrzlinový kornout', rare: true, parts: ['Jahodový kopeček', 'Pistáciový kopeček'], colors: [[2, 3, 4, 5, 6, 7, 9], ALL] },
         { id: 'kosatk', title: 'Kosatka komorník', referral: ['pritel-3'], bonus: true, parts: ['Motýlek'], colors: [[2, 3, 4, 5, 6, 7, 9]] },
         { id: 'avokad', title: 'Avokádo jogín', prestige: 1, bonus: true, parts: ['Lotos', 'Slupka'], colors: [[2, 3, 4, 5, 6, 7, 9], [1, 2, 3, 4, 5, 6, 7, 8]] },
-        // č. 341–357 (krab kadeřník č. 339 ještě chybí): zase zhruba od nejsnazší. Strašidelné za tematické zdroje (Duch s lucernou za Řetězovku 30,
+        // č. 341–357: zase zhruba od nejsnazší. Strašidelné za tematické zdroje (Duch s lucernou za Řetězovku 30,
         // Černá kočka čarodějnice a Vlkodlak za Bosse Alchymistu a Druida, Mumie, Kostlivec a Havran za Historii, Biologii a Literaturu,
         // Dýňový strašák jen z truhly)
         { id: 'ponozk', title: 'Ztracená ponožka', badge: 'vsestrannost-3', parts: ['Proužky', 'Ponožka'], colors: [[1, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 6, 7, 8, 9]] },
@@ -237,11 +237,13 @@
         { id: 'pivonk', title: 'Pivoňka', badge: 'zbehly-biologie-5', parts: ['Pivo', 'Květ'], colors: [[1, 4, 5, 6, 7, 8, 9], [2, 3, 4, 5, 6, 7, 9]] },
         { id: 'kaprad', title: 'Kapradí', badge: 'zbehly-zemepis-5', parts: ['Klobouk', 'Plášť'], colors: [[1, 2, 3, 4, 5, 6, 7, 8], ALL] },
         { id: 'husita', title: 'Husita', badge: 'zbehly-historie-5', parts: ['Přilba', 'Kalich'], colors: [ALL, [3, 4, 5, 6, 7, 8, 9]] },
-        { id: 'hermel', title: 'Hermelín', badge: 'perfektni-vyzvy-5', parts: ['Koruna', 'Sýr uvnitř'], colors: [[1, 4, 5, 6, 7, 8, 9], [1, 4, 5, 6, 7, 8, 9]] }
+        { id: 'hermel', title: 'Hermelín', badge: 'perfektni-vyzvy-5', parts: ['Koruna', 'Sýr uvnitř'], colors: [[1, 4, 5, 6, 7, 8, 9], [1, 4, 5, 6, 7, 8, 9]] },
+        // Krab kadeřník (č. 339, dodaný naposledy): krab jako plod moře za odznak Jídla a pití
+        { id: 'krab', title: 'Krab kadeřník', badge: 'tema-jidlo-100', parts: ['Účes', 'Krunýř'], colors: [[1, 2, 3, 4, 5, 6, 7, 8], [3, 4, 5, 6, 7, 8, 9]] }
     ];
     AVATARS.push(...NEW_AVATARS);
     // Robotí postavičky z Dobývání (docs/DOBYVANI-BOTI.md): robot se odemkne, když ho hráč porazí třikrát (rewards.js noteRobots; dar v účtu),
-    // oba Robosovy (rmudra = Mudrlátko, rsuper = Super Mudrlant) až se všemi 26 roboty. Obrázek má jednu část, Plátování (barvy jako u bota);
+    // všechny tři Robosovy (rmudra = Mudrlátko, rmudrl = Mudrlant, rsuper = Super Mudrlant) až se všemi 27 roboty (ROBOT_COUNT). Obrázek má jednu část, Plátování (barvy jako u bota);
     // roboti bez vrstvy červené (ROBOT_NO_RED v conquest.js) mají barvy 2–9. Do procent alba se nepočítají (bonus).
     const ROBOT_NO_RED_IDS = ['rdrak', 'rmudra', 'rslon', 'rlout', 'rbrouk', 'rlekar', 'rpest', 'rmask', 'rrez', 'rblaz'];
     const ROBOT_AVATARS = [
@@ -249,9 +251,12 @@
         ['rkudla', 'Robo-kudlanka'], ['rslon', 'Robo-slon'], ['rbouri', 'Robo-zlobr'], ['rstras', 'Robo-strašák'], ['rpanen', 'Robo-panenka'], ['rhodin', 'Robo-hodinář'],
         ['rzubar', 'Robo-zubař'], ['rhlub', 'Robo-hlubinná ryba'], ['rcert', 'Robo-čertík'], ['rmor', 'Robo-morový doktor'], ['rlout', 'Robo-loutka'], ['rpauk', 'Robo-pavouk'],
         ['rklaun', 'Robo-klaun'], ['rbrouk', 'Robo-brouk'], ['rhrub', 'Robo-hrubián'], ['rlekar', 'Robo-lékař'], ['rpest', 'Robo-zahradník'], ['rmask', 'Robo-maškara'],
-        ['rrez', 'Robo-rezavec'], ['rblaz', 'Robo-šílenec'], ['rmudra', 'Robosova Mudrlátko', true], ['rsuper', 'Robosova Super Mudrlant', true]
+        ['rrez', 'Robo-rezavec'], ['rblaz', 'Robo-šílenec'], ['rtucn', 'Robo-tučňák'],
+        ['rmudra', 'Robosova Mudrlátko', true], ['rmudrl', 'Robosova Mudrlant', true], ['rsuper', 'Robosova Super Mudrlant', true]
     ].map(([id, title, all]) => ({ id, title, robot: true, ...(all ? { robotAll: true } : {}), bonus: true, parts: ['Plátování'], colors: [ROBOT_NO_RED_IDS.includes(id) ? [2, 3, 4, 5, 6, 7, 8, 9] : ALL] }));
     AVATARS.push(...ROBOT_AVATARS);
+    // Kolik robotů (bez Robosov) je ve sbírce: tolik jich musí hráč porazit pro Robosovy
+    const ROBOT_COUNT = ROBOT_AVATARS.filter(item => !item.robotAll).length;
     // Témata diplomů legendárních postaviček (název pro „Diplom: Zeměpis“; app.js a rewards.js mají vlastní seznam témat)
     const DIPLOMA_TOPICS = {
         zemepis: 'Zeměpis', vlajky: 'Vlajky a znaky', historie: 'Historie', mytologie: 'Mytologie', biologie: 'Biologie', geologie: 'Geologie', chemie: 'Chemie',
@@ -332,6 +337,8 @@
         { id: 'globus', hidesHand: true, fixed: true, title: 'Globus', slot: 'hand', hue: 205, badge: 'tema-zemepis-1000' },
         { id: 'namornicka-cepice', hidesHat: true, title: 'Námořnická čepice', slot: 'head', hue: 220, badge: 'tema-vlajky-300' },
         { id: 'praporky', title: 'Signální praporky', slot: 'neck', hue: 0, badge: 'tema-vlajky-1000' },
+        // Dvourohý klobouk (č. 181): černá plocha se přebarvuje, peří hlavy pod ním a zlatý lem jsou v <id>-zaklad.webp
+        { id: 'dvourohy-klobouk', hidesHat: true, fixed: true, title: 'Dvourohý klobouk', slot: 'head', hue: 40, badge: 'tema-historie-300' },
         { id: 'krejzlik', title: 'Krejzlík', slot: 'neck', hue: 0, badge: 'tema-historie-1000' },
         { id: 'blesk', hidesHand: true, fixed: true, title: 'Blesk vládce hromu', slot: 'hand', hue: 45, badge: 'tema-mytologie-300' },
         { id: 'zlate-rouno', title: 'Zlaté rouno', slot: 'neck', hue: 40, badge: 'tema-mytologie-1000' },
@@ -621,7 +628,7 @@
         : item.referral ? (item.referral.includes('pritel-10') ? 'Pozvi 10 kamarádů (Soupeři → Přátelé → Pozvi kamarády)' : item.referral.includes('pritel-3') ? 'Pozvi 3 kamarády (Soupeři → Přátelé → Pozvi kamarády)'
             : 'Pozvi kamaráda, nebo přijď na jeho pozvánku (Soupeři → Přátelé → Pozvi kamarády)')
         : item.prestige ? `${item.prestige > 1 ? `${item.prestige}. prestiž` : 'Prestiž'} po úrovni 100 (Postup → Úrovně a tituly)`
-        : item.robot ? (item.robotAll ? 'Poraz v Dobývání všech 26 robotů (boti ve hře)' : 'Poraz ho třikrát v Dobývání (hra s boty)')
+        : item.robot ? (item.robotAll ? `Poraz v Dobývání všech ${ROBOT_COUNT} robotů (boti ve hře)` : 'Poraz ho třikrát v Dobývání (hra s boty)')
         : item.rare ? 'Vzácný dárek z Truhly Mudrlanta' : item.chest ? 'Z Truhly Mudrlanta' : item.diploma ? `Diplom: ${DIPLOMA_TOPICS[item.diploma] || item.diploma}`
             : item.league ? `Ligová sezóna: vrchol ${item.leagueName}` : item.badge ? `Odznak: ${badgeTitle || item.badge}` : `Úroveň ${item.level}`;
     const categoryOf = (item) => CATEGORY_OF.get(item) || null;
@@ -776,7 +783,7 @@
         // Legendární postavičky za diplom tématu
         DIPLOMA_TOPICS, isLegendary, rewardsForDiploma,
         // Další postavičky (č. 317–408)
-        NEW_AVATARS, ROBOT_AVATARS,
+        NEW_AVATARS, ROBOT_AVATARS, ROBOT_COUNT,
         // Sezóna a série dní
         SEASON_MONTHS, SEASON_ADJECTIVES, SEASON_FRAMES, SEASON_MID_FRAMES, SEASON_AVATARS, STREAK_FRAMES, TITLES, SEASON_BUNDLES, seasonBundle, seasonMidFrame, titleItem,
         // Rámečky ligových sezón (schéma 18)

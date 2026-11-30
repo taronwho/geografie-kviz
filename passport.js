@@ -275,8 +275,8 @@
     };
 
     // --- Napojení do hry (app.js) ---
-    // Dlaždice Pas v Mém postupu: obrázek (zatím razítko z Lucide), hodnota a popis; ready = čekají nová razítka (zlatý lem)
-    const TILE_ART = '<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-800 text-gold-300 shadow-inner short:h-8 short:w-8 tiny:h-6 tiny:w-6" aria-hidden="true"><i data-lucide="stamp" class="h-5 w-5 tiny:h-4 tiny:w-4"></i></span>';
+    // Dlaždice Pas v Mém postupu: obrázek (icons/topics/cestovni-pas.webp, docs/OBRAZKY.md č. 1307), hodnota a popis; ready = čekají nová razítka (zlatý lem)
+    const TILE_ART = '<img src="icons/topics/cestovni-pas.webp" alt="" aria-hidden="true" draggable="false" class="h-9 w-9 shrink-0 select-none object-contain drop-shadow-sm short:h-8 short:w-8 tiny:h-6 tiny:w-6">';
     const tile = (stateInput) => {
         const state = parse(stateInput);
         const have = Object.keys(state.stamps).length;

@@ -818,7 +818,7 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
             };
             await scene(tab, 'Nastavení – Mudrlant (všechny sezónní, hlava)', size, async () => {
                 await openSlot('head', 'slamak');
-                assert.equal(await tab.locator('[data-owl-pick^="head:"]').count(), 27, '„bez doplňku“ a 26 doplňků na hlavu (se sadami k tématům)');
+                assert.equal(await tab.locator('[data-owl-pick^="head:"]').count(), 28, '„bez doplňku“ a 27 doplňků na hlavu (se sadami k tématům)');
                 await tab.waitForSelector('[data-owl-color="head:modra"]');
             });
             await scene(tab, 'Nastavení – Mudrlant (všechny sezónní, ruka)', size, async () => {

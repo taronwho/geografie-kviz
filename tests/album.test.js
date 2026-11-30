@@ -349,12 +349,12 @@ test('napojení: album.js v index.html, service workeru, nasazení a Tailwindu; 
 });
 
 test('Sady témat: 16 looků s počtem kusů pod doplňky, celá sada se zlatým lemem, nošená s fajfkou; procenta alba se nemění', () => {
-    const badges = { 'zbehly-zemepis': 'x', 'tema-zemepis-300': 'x', 'tema-zemepis-1000': 'x', 'zbehly-historie': 'x', 'tema-historie-1000': 'x', 'zbehly-sport': 'x' };
+    const badges = { 'zbehly-zemepis': 'x', 'tema-zemepis-300': 'x', 'tema-zemepis-1000': 'x', 'zbehly-historie': 'x', 'tema-historie-300': 'x', 'tema-historie-1000': 'x', 'zbehly-sport': 'x' };
     const album = Album.build(input({ badges }));
     assert.equal(album.looks.length, 16);
     const byTopic = Object.fromEntries(album.looks.map(look => [look.topic, look]));
     assert.deepEqual([byTopic.zemepis.title, byTopic.zemepis.owned, byTopic.zemepis.total, byTopic.zemepis.complete], ['Cestovatel', 3, 3, true]);
-    assert.deepEqual([byTopic.historie.title, byTopic.historie.owned, byTopic.historie.total, byTopic.historie.complete], ['Vojevůdce', 2, 2, true], 'Historie zatím bez dvourohého klobouku');
+    assert.deepEqual([byTopic.historie.title, byTopic.historie.owned, byTopic.historie.total, byTopic.historie.complete], ['Vojevůdce', 3, 3, true], 'Historie s dvourohým kloboukem');
     assert.deepEqual([byTopic.sport.owned, byTopic.sport.total, byTopic.sport.complete], [1, 3, false]);
     assert.deepEqual(byTopic.sport.pieces.map(piece => [piece.id, piece.owned]), [['celenka', true], ['pistalka', false], ['pohar', false]]);
     assert.equal(album.looks.filter(look => look.complete).length, 2);

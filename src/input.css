@@ -589,7 +589,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 #settings-overlay.fit-short, #play-chooser.fit-short { padding-left: 0.375rem; padding-right: 0.375rem; padding-top: 0.375rem; }
 
 /* Zlatá otázka (gold.js, app.js oddíl „Zlatá otázka“). Obrazovka má nahoře teplou zlatou záři (.gold-screen), karta otázky zlatý rámeček
-   s jemnou texturou zlaté fólie (.gold-card; do dodání obrázku č. 210 z přechodů) a jednou za pár sekund ji přejede třpyt (::after);
+   s jemnou texturou zlaté fólie (.gold-card; obrázek č. 210 textura-zlato, bez něj z přechodů) a jednou za pár sekund ji přejede třpyt (::after);
    na horním okraji karty je zlatý štítek (.gold-ribbon). Po správné odpovědi vyletí z místa odpovědi zlaté jiskřičky (.gold-spark)
    a střípek (.gold-flyer) přiletí do počítadla (.gold-slot), které se rozzáří. Zlatá truhla je Truhla Mudrlanta ve zlatém (.gold-chest).
    Při „omezit pohyb“ bez pohybu: rámeček a štítek stojí, střípek se do počítadla jen doplní. */
@@ -647,7 +647,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     }
     .gold-card::after, .gold-frame::after { background: linear-gradient(105deg, rgb(255 255 255 / 0) 40%, rgb(255 236 179 / 0.42) 48.5%, rgb(255 220 140 / 0.26) 51.5%, rgb(255 255 255 / 0) 60%); }
 }
-/* Broušený zlatý střípek z CSS (do dodání obrázku č. 207): nepravidelný úlomek se světlou horní plochou a tmavší pravou */
+/* Broušený zlatý střípek z CSS (záloha bez obrázku č. 207 zlaty-stripek, který je dodaný): nepravidelný úlomek se světlou horní plochou a tmavší pravou */
 .gold-shard {
     display: inline-block; position: relative;
     background: linear-gradient(140deg, #fff8dc 0%, #f5dc93 24%, #e8ae38 50%, #b9771b 72%, #f2cf73 88%, #fff3c9 100%);
@@ -668,7 +668,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     color: #3b1e0a; border-bottom-color: #94571a;
     background-color: #e8ae38; background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 55%), linear-gradient(180deg, #f5dc93, #e8ae38 60%, #d69725);
 }
-/* Zlatá truhla v okně truhly (rewards.js chestHtml s gold.js chestOptions) a pozlacený obrázek truhly do dodání č. 208 a 209 */
+/* Zlatá truhla v okně truhly (rewards.js chestHtml s gold.js chestOptions) a pozlacený obrázek truhly jako záloha bez obrázků č. 208 a 209 (dodané) */
 .gold-tint { filter: grayscale(1) sepia(1) saturate(3) hue-rotate(5deg) brightness(1.15) contrast(1.15); }
 .gold-chest { --tw-ring-color: #f5dc93; background-image: radial-gradient(90% 52% at 50% 33%, rgb(255 236 179 / 0.32), rgb(255 236 179 / 0) 70%), linear-gradient(180deg, #94571a, #673b1a 52%, #2a1606); }
 .gold-chest .chest-halo { background: radial-gradient(closest-side, rgb(255 250 230 / 0.95), rgb(245 220 147 / 0.65) 38%, rgb(239 197 92 / 0.2) 68%, rgb(239 197 92 / 0) 100%); }
@@ -704,7 +704,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes goldHudIn { from { opacity: 0; translate: 0 -0.6rem; } to { opacity: 1; translate: 0 0; } }
 
 /* ===== Boss týdne (boss.js) =====
-   Aréna: tmavé pozadí s reflektorem shora, barevnou září bosse zespodu a stínem na zemi (do dodání textury textura-arena, č. 231).
+   Aréna: tmavé pozadí s reflektorem shora, barevnou září bosse zespodu a stínem na zemi (pod obrázkem arény arena-<id>, č. 231 a další).
    Barva bosse je v proměnných --boss a --boss-2 (třída boss-theme-<id>). Portrét má vrstvy: záře, stín, tělo (obrázek stupně), praskliny,
    pot, kouř a hvězdičky po porážce; stupeň říká třída boss-stage-1 až 4, zástupný obrázek (stejný ve stupni 1–3) dostane filtr boss-standin-*.
    Pohyby (nástup, dýchání, zásah, smích, třes, létající čísla, ohňostroj) jsou jen bez prefers-reduced-motion; jinak jen prolnutí. */
@@ -774,7 +774,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .boss-stars i:nth-child(1) { translate: -2.1em 0; }
 .boss-stars i:nth-child(2) { translate: 0.9em -0.6em; }
 .boss-stars i:nth-child(3) { translate: -0.4em -1em; }
-/* Zástupný obrázek ve stupni 2 a 3 (do dodání ilustrací): jemně vybledne, ve stupni 3 zešedne a zrudne */
+/* Zástupný obrázek ve stupni 2 a 3 (boss bez vlastní ilustrace stupně, boss.js isStandIn; dodaní bossové ho nepoužijí): jemně vybledne, ve stupni 3 zešedne a zrudne */
 .boss-standin-2 .boss-face { filter: saturate(0.85) brightness(0.95) drop-shadow(0 6px 10px rgb(0 0 0 / 0.55)); }
 .boss-standin-3 .boss-face { filter: saturate(0.45) sepia(0.25) brightness(0.85) contrast(1.05) drop-shadow(0 0 8px rgb(239 68 68 / 0.75)); }
 .boss-stage-4 .boss-face { filter: grayscale(0.15) drop-shadow(0 4px 8px rgb(0 0 0 / 0.6)); }
@@ -1415,7 +1415,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes cqBoost { 0% { transform: scale(1); } 30% { transform: scale(1.18); box-shadow: 0 0 0 4px rgb(242 193 78 / 0.55); } 100% { transform: scale(1); } }
 @keyframes cqItemGlint { 0%, 70%, 100% { transform: rotate(0) scale(1); } 80% { transform: rotate(-10deg) scale(1.08); } 90% { transform: rotate(8deg) scale(1.04); } }
 
-/* Kamarádské sázky (bets.js): mince a hromádka mincí z CSS (do dodání obrázků č. 241 a 242), zlatá záře nabídky sázky, letící mince
+/* Kamarádské sázky (bets.js): mince a hromádka mincí z CSS jako záloha bez obrázků č. 241 a 242 (dodané, bets.js ART), zlatá záře nabídky sázky, letící mince
    (pohyb dělá element.animate v bets.js pour; při „omezit pohyb“ se nespustí a záře nepulzuje) */
 .bet-coin {
     position: relative; display: inline-block; flex-shrink: 0; border-radius: 9999px;

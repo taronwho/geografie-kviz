@@ -7872,7 +7872,8 @@ language sql immutable set search_path = public as $$
         ('accessories', 'svatozar', 'level:99'), ('accessories', 'piratsky-klobouk', 'badge:vyhry-25'), ('accessories', 'maska', 'badge:turnaj-zlato'), ('accessories', 'mec', 'badge:turnaj-postupy-15'),
         ('accessories', 'plast', 'badge:serie-100'), ('accessories', 'pochoden', 'league:diamant'), ('accessories', 'vrtulka', 'gift'), ('accessories', 'srdickove-bryle', 'gift'),
         ('accessories', 'vencek', 'gift'), ('accessories', 'paska', 'gift'), ('accessories', 'hrnek', 'gift'), ('accessories', 'cestovatelsky-klobouk', 'badge:tema-zemepis-300'),
-        ('accessories', 'globus', 'badge:tema-zemepis-1000'), ('accessories', 'namornicka-cepice', 'badge:tema-vlajky-300'), ('accessories', 'praporky', 'badge:tema-vlajky-1000'), ('accessories', 'krejzlik', 'badge:tema-historie-1000'),
+        ('accessories', 'globus', 'badge:tema-zemepis-1000'), ('accessories', 'namornicka-cepice', 'badge:tema-vlajky-300'), ('accessories', 'praporky', 'badge:tema-vlajky-1000'),
+        ('accessories', 'dvourohy-klobouk', 'badge:tema-historie-300'), ('accessories', 'krejzlik', 'badge:tema-historie-1000'),
         ('accessories', 'blesk', 'badge:tema-mytologie-300'), ('accessories', 'zlate-rouno', 'badge:tema-mytologie-1000'), ('accessories', 'hnizdo', 'badge:tema-biologie-300'), ('accessories', 'dalekohled', 'badge:tema-biologie-1000'),
         ('accessories', 'kladivko', 'badge:tema-geologie-300'), ('accessories', 'krystal', 'badge:tema-geologie-1000'), ('accessories', 'banka', 'badge:tema-chemie-300'), ('accessories', 'vybuch', 'badge:tema-chemie-1000'),
         ('accessories', 'magnet', 'badge:tema-fyzika-300'), ('accessories', 'jablko', 'badge:tema-fyzika-1000'), ('accessories', 'paleta', 'badge:tema-umeni-300'), ('accessories', 'dali-knir', 'badge:tema-umeni-1000'),
@@ -8537,7 +8538,7 @@ grant execute on function public.dev_tournament_poll_set(text[], boolean) to aut
 -- stupňů Sezóny a Zlaté truhly, Jednorožec mrzout jako vzácný dárek; Kaktus, který chce obejmout, za pozvánku, Kuře influencer za 10 kamarádů,
 -- Smrtka na dovolené za druhou prestiž). Funkce se
 -- jen nahradí, takže stačí soubor spustit znovu; se starší databází je server nezná a uloží je volně (neznámý obrázek), nic neodmítne.
--- Krab kadeřník (č. 339) se připíše sem na konec seznamu. Shodu s look.js hlídá tests/motivace.test.js.
+-- Krab kadeřník (č. 339, schéma 54) je na konci seznamu postaviček. Shodu s look.js hlídá tests/motivace.test.js.
 create or replace function public.unlock_catalog_more() returns table (cat text, item text, rule text)
 language sql immutable set search_path = public as $$
     select * from (values
@@ -8562,7 +8563,7 @@ language sql immutable set search_path = public as $$
         ('avatars', 'tchyne', 'badge:retezovka-cela-5'), ('avatars', 'kuryr', 'level:45'), ('avatars', 'kocov', 'badge:serie-60'), ('avatars', 'gauc', 'badge:dny-100'),
         ('avatars', 'podnaj', 'badge:dobyvatel-25'), ('avatars', 'upir', 'badge:boss-reziser'), ('avatars', 'plivak', 'badge:boss-rytir'),
         ('avatars', 'bricho', 'badge:boss-olympan'), ('avatars', 'papous', 'badge:boss-maestro'), ('avatars', 'syr', 'badge:vsechna-temata-1'),
-        ('avatars', 'prd', 'gift'), ('avatars', 'jednor', 'gift'), ('avatars', 'kure', 'referral:pritel-10'), ('avatars', 'smrtka', 'prestige:2'), ('avatars', 'brokik', 'badge:tema-chemie-100'), ('avatars', 'zampio', 'badge:boss-amper'), ('avatars', 'chrest', 'badge:tema-mytologie-100'), ('avatars', 'celerb', 'badge:hvezdy-2'), ('avatars', 'candid', 'badge:uroven-20'), ('avatars', 'hrozny', 'badge:tema-fyzika-100'), ('avatars', 'sob', 'badge:odpovedi-500'), ('avatars', 'cocka', 'badge:tema-vlajky-100'), ('avatars', 'pazitk', 'badge:dokonale-7'), ('avatars', 'brusin', 'badge:zbehly-mytologie-5'), ('avatars', 'pivonk', 'badge:zbehly-biologie-5'), ('avatars', 'kaprad', 'badge:zbehly-zemepis-5'), ('avatars', 'husita', 'badge:zbehly-historie-5'), ('avatars', 'hermel', 'badge:perfektni-vyzvy-5'),
+        ('avatars', 'prd', 'gift'), ('avatars', 'jednor', 'gift'), ('avatars', 'kure', 'referral:pritel-10'), ('avatars', 'smrtka', 'prestige:2'), ('avatars', 'brokik', 'badge:tema-chemie-100'), ('avatars', 'zampio', 'badge:boss-amper'), ('avatars', 'chrest', 'badge:tema-mytologie-100'), ('avatars', 'celerb', 'badge:hvezdy-2'), ('avatars', 'candid', 'badge:uroven-20'), ('avatars', 'hrozny', 'badge:tema-fyzika-100'), ('avatars', 'sob', 'badge:odpovedi-500'), ('avatars', 'cocka', 'badge:tema-vlajky-100'), ('avatars', 'pazitk', 'badge:dokonale-7'), ('avatars', 'brusin', 'badge:zbehly-mytologie-5'), ('avatars', 'pivonk', 'badge:zbehly-biologie-5'), ('avatars', 'kaprad', 'badge:zbehly-zemepis-5'), ('avatars', 'husita', 'badge:zbehly-historie-5'), ('avatars', 'hermel', 'badge:perfektni-vyzvy-5'), ('avatars', 'krab', 'badge:tema-jidlo-100'),
         -- Robotí postavičky z Dobývání (look.js ROBOT_AVATARS): 'gift' = dar v účtu za porážky robotů (rewards.js noteRobots)
         ('avatars', 'rliska', 'gift'), ('avatars', 'rmedv', 'gift'), ('avatars', 'rkocka', 'gift'), ('avatars', 'rzelva', 'gift'),
         ('avatars', 'rchobo', 'gift'), ('avatars', 'rdrak', 'gift'), ('avatars', 'rkudla', 'gift'), ('avatars', 'rslon', 'gift'),
@@ -8570,7 +8571,8 @@ language sql immutable set search_path = public as $$
         ('avatars', 'rzubar', 'gift'), ('avatars', 'rhlub', 'gift'), ('avatars', 'rcert', 'gift'), ('avatars', 'rmor', 'gift'),
         ('avatars', 'rlout', 'gift'), ('avatars', 'rpauk', 'gift'), ('avatars', 'rklaun', 'gift'), ('avatars', 'rbrouk', 'gift'),
         ('avatars', 'rhrub', 'gift'), ('avatars', 'rlekar', 'gift'), ('avatars', 'rpest', 'gift'), ('avatars', 'rmask', 'gift'),
-        ('avatars', 'rrez', 'gift'), ('avatars', 'rblaz', 'gift'), ('avatars', 'rmudra', 'gift'), ('avatars', 'rsuper', 'gift')
+        ('avatars', 'rrez', 'gift'), ('avatars', 'rblaz', 'gift'), ('avatars', 'rtucn', 'gift'), ('avatars', 'rmudra', 'gift'),
+        ('avatars', 'rmudrl', 'gift'), ('avatars', 'rsuper', 'gift')
     ) as t (cat, item, rule);
 $$;
 revoke all on function public.unlock_catalog_more() from public, anon, authenticated;
@@ -10306,7 +10308,9 @@ grant execute on function public.minigame_submit(text, date, integer, text), pub
 --     a Můj obor, Skládačka, Seřaď to, Jednohubka a souhrny Statistik, slučuje bonus-sync.js.
 -- 53: pořadí dne v Řazení dne a Skládačce dne (minigame_results, minigame_submit, minigame_board, minigame_friends; export_my_data má
 --     i 'minihry_dne'), jen mezi hráči stejné varianty (vlastnost dne, vlajka / obrys státu), zobrazuje minigame-rank.js.
+-- 54: chybějící obrázky v katalogu odemykání: postavička Krab kadeřník (avatars/krab za odznak tema-jidlo-100), Robo-tučňák (rtucn)
+--     a Robosova Mudrlant (rmudrl) mezi roboty z Dobývání ('gift'), doplněk Dvourohý klobouk (accessories/dvourohy-klobouk za tema-historie-300).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 53 $$;
+language sql immutable as $$ select 54 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

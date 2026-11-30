@@ -16,7 +16,8 @@
     'use strict';
     const STORAGE_KEY = 'mudrlant.snack';
     const TITLE = 'Jednohubka';
-    // Lucide ikona čipu a štítku v hlavičce (do dodání vlastního obrázku, viz shrnutí v README)
+    // Obrázek čipu a štítku v hlavičce: icons/topics/jednohubka.webp (docs/OBRAZKY.md č. 1306); ikona Lucide jen jako záloha bez obrázku
+    const ART = 'jednohubka';
     const ICON = 'cookie';
     // XP: záměrně méně než v běžné hře (10 + 5 za bod) i než Bleskovka (3 za správnou), jen za pokus 1 XP, ať se nic neztrácí
     const XP_CORRECT = 3;
@@ -268,7 +269,7 @@
             // Štítek v hlavičce: Jednohubka a téma otázky (barva tématu)
             place: () => {
                 const topic = game && game.data && game.phase !== 'loading' ? deps.topicOf(game.data.topic) : null;
-                return { icon: ICON, text: topic ? `${TITLE} · ${topic.title}` : TITLE, topic, topicArt: Boolean(topic) };
+                return { icon: ICON, ...(topic ? {} : { art: ART }), text: topic ? `${TITLE} · ${topic.title}` : TITLE, topic, topicArt: Boolean(topic) };
             },
             // Oslavy (nová úroveň, odznak) až po odpovědi, ne přes otázku
             calm: () => !game || game.phase !== 'question',
@@ -284,7 +285,7 @@
     };
 
     return {
-        STORAGE_KEY, TITLE, ICON, XP_CORRECT, XP_TRY, DAILY_XP_CAP, DOUBLE_TAP_MS, EMPTY,
+        STORAGE_KEY, TITLE, ART, ICON, XP_CORRECT, XP_TRY, DAILY_XP_CAP, DOUBLE_TAP_MS, EMPTY,
         plural, parse, forDay, xpLeftToday, answer, streakLabel, streakChip, verdictText, createController
     };
 });

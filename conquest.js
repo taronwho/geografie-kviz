@@ -100,16 +100,20 @@
         const xp = place <= 3 && (place === 1 || place < players) ? Math.round(REWARD_XP[place - 1] * share / 100) : 0;
         return share < 100 ? { badge: place === 1, xp, share } : { badge: place === 1, xp };
     };
-    // Boti (blok 42, docs/DOBYVANI-BOTI.md): tři obtížnosti s krátkým popisem a podílem XP za hru. ART = obrázky robotích postaviček
-    // podle obtížnosti (docs/OBRAZKY.md §37, č. 459–468: robotí sovy a robotí zvířata s vínovým plátováním); zatím null = štítek s ikonou
-    // bota a avatar 🤖 z profilu bota. Až obrázky budou, stačí sem doplnit seznam názvů souborů (icons/boti/…).
+    // Boti (blok 42, docs/DOBYVANI-BOTI.md): tři obtížnosti s krátkým popisem a podílem XP za hru. BOT_ART = Robosova obtížnosti
+    // (icons/avatars/<id>.webp, docs/OBRAZKY.md §37, č. 459–461): obrázek ve štítku bota a v kartách okna Boti; tvář bota na mapě
+    // a v pořadí dává robotOf (níž).
     const BOT_LEVELS = [
         { id: 'easy', name: 'Mudrlátko', text: 'Správně asi v polovině otázek, přemýšlí dlouho, útočí skoro náhodně.', xp: 20 },
         { id: 'medium', name: 'Mudrlant', text: 'Správně asi ve dvou třetinách otázek, útočí s rozmyslem a občas staví.', xp: 50 },
         { id: 'hard', name: 'Super Mudrlant', text: 'Skoro vždy správně a rychle. Dokončuje regiony a brání se věžemi.', xp: 100 }
     ];
     const BOT_BY_ID = Object.fromEntries(BOT_LEVELS.map(level => [level.id, level]));
-    const BOT_ART = { easy: null, medium: null, hard: null };
+    const BOT_ART = { easy: 'rmudra', medium: 'rmudrl', hard: 'rsuper' };
+    // Robosova obtížnosti jako obrázek (cls = velikost); bez obrázku ikona Lucide bot
+    const botLevelArt = (level, cls) => (BOT_ART[level]
+        ? `<img src="icons/avatars/${BOT_ART[level]}.webp" alt="" aria-hidden="true" draggable="false" class="pointer-events-none ${cls} shrink-0 select-none object-contain">`
+        : `<i data-lucide="bot" class="${cls} shrink-0"></i>`);
     // Podíl XP podle obtížností botů ve hře (stejně jako conquest_xp_share na serveru): bez botů a se Super Mudrlantem 100 %
     const botXpShare = (levels) => {
         const list = (levels || []).filter(level => BOT_BY_ID[level]);
@@ -2971,10 +2975,12 @@
         <button type="button" data-cq-step="${key}" data-delta="-1" ${value <= min ? 'disabled' : ''} class="flex h-8 w-9 items-center justify-center rounded-md disabled:opacity-30" aria-label="Méně"><i data-lucide="minus" class="h-4 w-4"></i></button>
         <span class="min-w-0 truncate text-center text-[13px] font-black"><output class="text-[16px]" data-cq-value="${key}">${value}</output> ${esc(unit)}</span>
         <button type="button" data-cq-step="${key}" data-delta="1" ${value >= max ? 'disabled' : ''} class="flex h-8 w-9 items-center justify-center rounded-md disabled:opacity-30" aria-label="Víc"><i data-lucide="plus" class="h-4 w-4"></i></button></div>`;
-    // Robotí postavičky botů (docs/OBRAZKY.md §37, scripts/avatar-icons.py): Robosova Mudrlátko a Super Mudrlant mají svou, ostatní boti
+    // Robotí postavičky botů (docs/OBRAZKY.md §37, scripts/avatar-icons.py): Robosova Mudrlátko a Super Mudrlant mají svou, střední boti
     // jednoho z robotů podle id; barva plátování podle barvy vlajky (jinak profilu) bota. Robot bez vrstvy barvy 1 má vínovou jako základ.
+    // Robosova Mudrlant (rmudrl) je obrázek obtížnosti Mudrlant (BOT_ART) a odměna za všechny roboty, tvář středních botů ale zůstává
+    // robot ze sbírky: jinak by se roboti ve hrách neukázali a nešlo by je porážet a sbírat (rewards.js noteRobots).
     const ROBOT_POOL = ['rliska', 'rmedv', 'rkocka', 'rzelva', 'rchobo', 'rdrak', 'rkudla', 'rslon', 'rbouri', 'rstras', 'rpanen', 'rhodin', 'rzubar', 'rhlub', 'rcert',
-        'rmor', 'rlout', 'rpauk', 'rklaun', 'rbrouk', 'rhrub', 'rlekar', 'rpest', 'rmask', 'rrez', 'rblaz'];
+        'rmor', 'rlout', 'rpauk', 'rklaun', 'rbrouk', 'rhrub', 'rlekar', 'rpest', 'rmask', 'rrez', 'rblaz', 'rtucn'];
     const ROBOT_NO_RED = new Set(['rdrak', 'rmudra', 'rslon', 'rlout', 'rbrouk', 'rlekar', 'rpest', 'rmask', 'rrez', 'rblaz']);
     const ROBOT_FLAG_COLORS = { cervena: 1, oranzova: 2, zluta: 3, zelena: 4, tyrkysova: 5, nebeska: 6, modra: 6, fialova: 7, ruzova: 8, hneda: 2, bila: 9, cerna: 9 };
     const ROBOT_PROFILE_COLORS = { emerald: 4, sky: 6, violet: 7, rose: 8, amber: 3, teal: 5, orange: 2, indigo: 6 };
@@ -3004,7 +3010,7 @@
     const botBadgeHtml = (level, { short = false, cls = '' } = {}) => {
         const item = BOT_BY_ID[level];
         if (!item) return '';
-        return `<span class="cq-bot-badge cq-bot-${item.id} inline-flex shrink-0 items-center gap-0.5 rounded-full ${short ? 'p-0.5' : 'py-px pl-1 pr-1.5'} text-[10.5px] font-black leading-tight ${cls}" title="Bot: ${esc(item.name)}" data-cq-bot-badge="${item.id}"><i data-lucide="bot" class="h-3 w-3 shrink-0"></i>${short ? `<span class="sr-only">Bot ${esc(item.name)}</span>` : `<span class="sr-only">Bot </span>${esc(item.name)}`}</span>`;
+        return `<span class="cq-bot-badge cq-bot-${item.id} inline-flex shrink-0 items-center gap-0.5 rounded-full ${short ? 'p-0.5' : 'py-px pl-1 pr-1.5'} text-[10.5px] font-black leading-tight ${cls}" title="Bot: ${esc(item.name)}" data-cq-bot-badge="${item.id}">${botLevelArt(item.id, '-my-0.5 h-3.5 w-3.5')}${short ? `<span class="sr-only">Bot ${esc(item.name)}</span>` : `<span class="sr-only">Bot </span>${esc(item.name)}`}</span>`;
     };
     // Štítek správce lobby (schéma 43): kdo smí přidávat a odebírat boty
     const adminBadgeHtml = () => '<span class="cq-admin-badge inline-flex shrink-0 items-center gap-0.5 rounded-full py-px pl-1 pr-1.5 text-[10.5px] font-black leading-tight" data-cq-admin title="Správce lobby: může přidávat a odebírat boty"><i data-lucide="shield-check" class="h-3 w-3 shrink-0"></i>správce lobby</span>';
@@ -3025,7 +3031,7 @@
         return `<div data-cq-bots class="flex flex-col gap-2">
             <p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Boti hrají jako lidé: tahy si rozloží do kola, chvíli přemýšlí, útočí a přidávají se do bitev. Obtížnosti jde míchat.</p>
             <ul class="flex flex-col gap-1.5">${BOT_LEVELS.map(level => `<li class="cq-bot-card flex items-center gap-2 rounded-2xl p-1.5 pl-2" data-cq-bot-level="${level.id}">
-                <span class="cq-bot-face cq-bot-${level.id} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"><i data-lucide="bot" class="h-6 w-6"></i></span>
+                <span class="cq-bot-face cq-bot-${level.id} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">${botLevelArt(level.id, 'h-9 w-9')}</span>
                 <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5"><span class="truncate text-[14px] font-black text-slate-800 dark:text-slate-100">${esc(level.name)}</span><span class="shrink-0 text-[11px] font-black text-slate-500 dark:text-slate-400">XP ${level.xp} %</span></span>
                     <span class="block text-[11.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(level.text)}</span></span>
                 <span class="cq-bot-stepper flex shrink-0 flex-col items-center rounded-xl" role="group" aria-label="${esc(level.name)}: počet">
@@ -3071,7 +3077,7 @@
                 <i data-lucide="${item.icon}" class="h-4 w-4"></i><span class="max-w-full truncate text-[12.5px] font-black leading-tight">${esc(item.name)}</span><span class="max-w-full truncate text-[11px] font-bold leading-tight opacity-80">${esc(minutesLabel(item.minutes))}</span></button>`).join('')}</div>`;
         const toggle = `<button type="button" data-cq="tempo-custom" class="cq-form-link flex items-center gap-0.5 normal-case tracking-normal">${custom ? '<i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>Předvolby' : 'Vlastní<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>'}</button>`;
         const botRow = `<button type="button" data-cq="bots-pick" class="cq-opt flex min-h-[2.5rem] min-w-0 short:min-h-[2.25rem] items-center gap-1.5 rounded-lg px-1.5 text-left" aria-label="Boti: ${esc(botsSummary(bots))}, XP za hru ${share} %">
-                <span class="cq-bot-face cq-bot-${strongest} flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"><i data-lucide="bot" class="h-4 w-4"></i></span>
+                <span class="cq-bot-face cq-bot-${strongest} flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">${botLevelArt(strongest, 'h-6 w-6')}</span>
                 <span class="min-w-0 flex-1 leading-tight"><span class="block truncate text-[12.5px] font-black">${botTotal ? esc(plural(botTotal, 'bot', 'boti', 'botů')) : 'Bez botů'}</span><span class="block truncate text-[10.5px] font-bold opacity-80" data-cq-xp-share>XP za hru: ${share} %</span></span>
                 <i data-lucide="plus" class="h-4 w-4 shrink-0 opacity-70"></i></button>`;
         const visibility = `<div role="radiogroup" aria-label="Kdo se přidá" class="grid grid-cols-2 gap-1">${[['public', 'Kdokoli', 'Kdokoli z Lobby', 'globe'], ['private', 'S kódem', 'Jen s kódem', 'lock']].map(([id, label, full, icon]) => `

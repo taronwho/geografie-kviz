@@ -187,8 +187,8 @@ CHARACTERS.update({
         {'title': 'Maska', 'rules': [{'hue': (245, 305), 'smin': 0.25, 'vmin': 0.3}]},
         {'title': 'Serpentina', 'rules': [{'hue': (320, 20), 'smin': 0.4, 'vmin': 0.35, 'box': [(0.76, 0.0, 1.0, 0.48)]}]}]},
     'snezen': {'src': 'snezen', 'parts': [
-        {'title': 'Květ', 'rules': [{'smin': 0, 'smax': 0.16, 'vmin': 0.6, 'box': [(0.2, 0.12, 0.72, 0.66)]}]},
-        {'title': 'Listy', 'rules': [{'hue': (65, 150), 'smin': 0.3, 'vmin': 0.25, 'out': [(0.36, 0.3, 0.56, 0.46)]}]}]},
+        {'title': 'Květ', 'rules': [{'smin': 0, 'smax': 0.11, 'vmin': 0.6, 'box': [(0.15, 0.1, 0.64, 0.62)]}]},
+        {'title': 'Listy', 'rules': [{'hue': (65, 150), 'smin': 0.3, 'vmin': 0.25}]}]},
     'kapka': {'src': 'kapka', 'parts': [
         {'title': 'Kapka', 'rules': [{'hue': (185, 228), 'smin': 0.3, 'vmin': 0.3}]},
         {'title': 'Deštník', 'rules': [{'hue': (35, 62), 'smin': 0.4, 'vmin': 0.4, 'box': [(0.0, 0.64, 0.42, 1.0)]}]}]},
@@ -472,6 +472,11 @@ NEW_CHARACTERS = {
     'hermel': {'src': 'hermelin', 'parts': [
         {'title': 'Koruna', 'rules': [{'hue': (35, 60), 'smin': 0.5, 'vmin': 0.55, 'box': [(0.25, 0.0, 0.65, 0.3)]}]},
         {'title': 'Sýr uvnitř', 'rules': [{'hue': (38, 62), 'smin': 0.25, 'vmin': 0.6, 'box': [(0.4, 0.4, 0.78, 0.68)]}]}]},
+    # Krab kadeřník (č. 339): účes je tmavší hnědá, krunýř a klepeta světlá korálová (stejný odstín, liší se jasem)
+    'krab': {'src': 'krab-kadernik', 'parts': [
+        {'title': 'Účes', 'rules': [{'hue': (0, 40), 'smin': 0.3, 'vmin': 0.15, 'vmax': 0.72, 'box': [(0.05, 0.0, 0.98, 0.6)], 'out': [(0.28, 0.36, 0.62, 0.56)]}]},
+        {'title': 'Krunýř', 'rules': [{'hue': (0, 30), 'smin': 0.45, 'vmin': 0.55, 'box': [(0.05, 0.6, 0.98, 1.0)]},
+                                     {'hue': (0, 30), 'smin': 0.45, 'vmin': 0.78, 'box': [(0.28, 0.12, 0.7, 0.42)]}]}]},
     'rchobo': {'src': 'bot-chobo', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
     'rdrak': {'src': 'bot-drak', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
     'rzelva': {'src': 'bot-zelva', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
@@ -480,6 +485,8 @@ NEW_CHARACTERS = {
     'rliska': {'src': 'bot-liska', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
     'rsuper': {'src': 'bot-sova3', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
     'rmudra': {'src': 'bot-sova1', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
+    'rmudrl': {'src': 'bot-sova2', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
+    'rtucn': {'src': 'bot-tucnak', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (330, 356), 'smin': 0.35, 'vmin': 0.25}]}]},
     'rkudla': {'src': 'bot-kudlanka', 'holes': True, 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
     'rslon': {'src': 'bot-slon', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},
     'rbouri': {'src': 'bot-bouri', 'parts': [{'title': 'Plátování', 'rules': [{'hue': (335, 15), 'smin': 0.35, 'vmin': 0.25}]}]},

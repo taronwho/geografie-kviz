@@ -89,5 +89,5 @@ test('ovladač: akce Jednohubky a stav obrazovky bez DOMu', () => {
     assert.deepEqual(Object.keys(ctl.actions).sort(), ['snack-again', 'snack-choice', 'snack-done', 'snack-open', 'snack-retry']);
     assert.equal(ctl.calm(), true);
     assert.equal(ctl.playing(), false);
-    assert.deepEqual(ctl.place(), { icon: Snack.ICON, text: 'Jednohubka', topic: null, topicArt: false });
+    assert.deepEqual(ctl.place(), { icon: Snack.ICON, art: Snack.ART, text: 'Jednohubka', topic: null, topicArt: false });
 });

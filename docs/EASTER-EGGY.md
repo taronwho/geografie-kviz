@@ -43,9 +43,13 @@ je odložená. Až se k nim vrátíme, začít podle oddílu „Stav a postup“
 - **Skript:** `python3 scripts/owl-expressions.py [výraz …] [--preview=soubor.png]` vyrobí z `branding/vyrazy/<výraz>-vek<n>.jpg`
   vrstvy `icons/vyrazy/<výraz>-vek<n>[-monokl].webp`; barvy taláru pak `ONLY=… python3 scripts/owl-robes.py` (seznam souborů ve vyrazy).
   Zdroj pro generování: `branding/sova-bez-monoklu.jpg` (stupeň 1) a `branding/sova-vek-2.jpg` … `sova-vek-5.jpg`.
-- **Hotové výrazy:** spánek (1–5), překvapení (1–5), spirálky (1–5), mrknutí (1–5), uražený pohled (1–5), srdíčka (1, 2, 4, 5).
-- **Chybí:** srdíčka pro stupeň 3; překvapení stupně 1 přegenerovat (generátor přebarvil obočí na šedé, má zůstat hnědé).
-- **Ještě nevygenerováno:** samostatný robot Šroubek (2–3 fáze chůze + mávání), lampička, párty klobouček, zlatý monokl (doplňky),
-  Stínový Mudrlant (portrét + aréna; fáze filtrem), ikony odznaků Lovec tajemství a Noční sova.
+- **Hotové výrazy:** spánek, překvapení, spirálky, mrknutí, uražený pohled a srdíčka, každý pro stupně 1–5 (srdíčka stupně 3
+  a nové překvapení stupně 1 s hnědým obočím přibyly 30. 11., docs/OBRAZKY.md č. 1309 a 1310).
+- **Hotové obrázky (30. 11., docs/OBRAZKY.md oddíl 47, č. 1311–1317), zatím nezapojené:** doplňky lampička, párty klobouček a zlatý monokl
+  (vrstvy a ikony v `icons/doplnky/`, do `look.js` ACCESSORIES se přidají s easter eggem), Stínový Mudrlant (portrét `icons/topics/boss-stinovy.webp`
+  a aréna `arena-stinovy.webp`; fáze filtrem, do rotace bossů v `boss.js` se nepřidává) a symboly odznaků Lovec tajemství a Noční sova
+  (`icons/topics/odznak-lovec-tajemstvi.webp`, `odznak-nocni-sova.webp`; odznaky samy v `quiz-core.js` ani ve schématu nejsou).
+- **Robot Šroubek** se samostatně negeneroval: Utíkající Šroubek použije robota Šroubka z Hnízda (`icons/hnizdo/hnizdo-robot-5.webp`
+  a jeho výrazy, třeba `-stastne` na mávnutí) a chůzi udělá pohyb v kódu. Vlastní fáze chůze až kdyby pohyb samotný nestačil.
 - **Mezifáze** (napůl zavřené oči apod.): u spánku podle uživatele zatím netřeba; případně doplnit později.
 - Ukázka usínání (GIF) potvrdila, že pohyb + vrstva očí působí jako animace.

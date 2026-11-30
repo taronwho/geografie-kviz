@@ -138,6 +138,28 @@ CLIP_BOTTOM['celovka'] = 0.345
 PROTECT_HUE['panev'] = (55, 110, 30)
 # Peří hlavy pod kuchařskou čepicí (převzaté z obrázku) zůstane v barvě sovy
 PROTECT_HUE['kucharska-cepice'] = (40, 110, 14)
+# Dvourohý klobouk (č. 181, Historie) a doplňky pro odložené easter eggy (č. 1311–1313, docs/EASTER-EGGY.md; vrstvy jsou hotové,
+# v look.js zatím nejsou): obrázky 2048 × 2048, zarovnání podle významných bodů. Klobouk a párty klobouček nahrazují čepici (černý klobouk
+# má plochu skoro v barvě pozadí, OUTER_BG), lampičku drží nová ruka, zlatý monokl je kreslený na sově bez monoklu (s řetízkem až k talári).
+# Sova na obrázcích klobouku, kloboučku a lampičky monokl má.
+EXTRA = {'dvourohy-klobouk', 'lampicka', 'party-klobouk', 'zlaty-monokl'}
+SETS |= EXTRA
+SIFT_ALIGN |= EXTRA
+NO_MONOCLE |= {'zlaty-monokl'}
+HATS |= {'dvourohy-klobouk', 'party-klobouk'}
+FILL |= {'dvourohy-klobouk', 'party-klobouk'}
+OUTER_BG |= {'dvourohy-klobouk'}
+SET_SLOT.update({'dvourohy-klobouk': 'head', 'party-klobouk': 'head', 'lampicka': 'hand', 'zlaty-monokl': 'face'})
+HAND_POSE |= {'lampicka'}
+ROBE_FREE |= {'lampicka', 'dvourohy-klobouk', 'party-klobouk'}
+CLIP_BOTTOM['zlaty-monokl'] = 0.86
+# Cípy dvourohého klobouku sahají až k očím: oříznutí zdola níž než u ostatních pokrývek hlavy; černá plocha klobouku je od pozadí vidět
+# málo, přebarví se jako cylindr (DARKFILL); peří hlavy převzaté pod kloboukem a kloboučkem a zlatý lem zůstanou v původní barvě
+CLIP_BOTTOM['dvourohy-klobouk'] = 0.5
+DARKFILL_EXTRA = {'dvourohy-klobouk'}
+DARK_HAT = {'dvourohy-klobouk'}
+PROTECT_HUE['dvourohy-klobouk'] = (40, 110, 14)
+PROTECT_HUE['party-klobouk'] = (40, 110, 14)
 FIXED_SPLIT = (HAND_POSE & SETS) | set(PROTECT_HUE)
 
 
@@ -674,6 +696,13 @@ def clip_set(name, base, warped, mask, frame, border=BORDER):
     if name not in NO_DEGHOST:
         ext = cv2.copyMakeBorder(base, border, border, border, border, cv2.BORDER_REPLICATE)
         mask = deghost(ext, warped, mask, keep, tol=DEGHOST_TOL.get(name, 42))
+    if name in DARK_HAT:
+        # černá plocha klobouku se od tmavého pozadí liší málo (cípy nad pozadím v rozdílu chybí): přidají se celé černé plochy,
+        # které se masky dotýkají (zorničky sovy jsou samostatné plochy a zůstanou mimo)
+        dark = (warped.max(axis=2) < 34).astype(np.uint8)
+        _, labels = cv2.connectedComponents(dark, connectivity=8)
+        hit = np.unique(labels[(mask > 0) & (dark > 0)])
+        mask = np.maximum(mask, np.isin(labels, hit[hit > 0]).astype(np.uint8))
     if slot != 'hand':
         mask = np.where(hand > 0, 0, mask).astype(np.uint8)
     bottom = CLIP_BOTTOM.get(name, CLIP_BOTTOM.get(slot))
@@ -900,6 +929,7 @@ TINT.update({'kladivko': 0.9, 'krejzlik': 1.0, 'vybuch': 0.9, 'filmovy-pas': 0.8
 # bílé praporky leží těsně u okraje vrstvy: border_zone by je vzala za krémový okraj nálepky, kolorují se celé
 CREAM_TINT |= {'praporky'}
 DARKFILL |= {'dali-knir'}
+DARKFILL |= DARKFILL_EXTRA
 # Technika a Jídlo: ocelový klíč, ozubené kolo, čelovka a pánev jsou šedé, kuchařská čepice bílá: kolorují se
 TINT.update({'klic': 0.9, 'ozubene-kolo': 0.9, 'celovka': 0.8, 'kucharska-cepice': 0.8, 'panev': 1.0})
 

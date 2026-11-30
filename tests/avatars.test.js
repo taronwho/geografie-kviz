@@ -20,12 +20,12 @@ const REPLACED = {
     '🎯': ['zabak', { badge: 'odhad-25' }], '🧩': ['myval', { badge: 'serad-25' }]
 };
 
-test('katalog: postavičky s 1–2 částmi (21 místo emoji odměn, 84 dalších, 12 sezónních, 16 legendárních), id do 6 písmen, žádná odměna už není emoji', () => {
+test('katalog: postavičky s 1–2 částmi (21 místo emoji odměn, 85 dalších, 12 sezónních, 16 legendárních), id do 6 písmen, žádná odměna už není emoji', () => {
     assert.equal(CHARACTERS.length, Look.AVATARS.length - Look.ROBOT_AVATARS.length);
     assert.equal(Look.AVATARS.filter(item => item.was).length, 21);
     assert.equal(Look.AVATARS.filter(item => item.source === 'season').length, 12);
-    assert.equal(CHARACTERS.filter(item => !item.diploma && !item.exclusive).length, 21 + 84);
-    assert.equal(Look.NEW_AVATARS.length, 84);
+    assert.equal(CHARACTERS.filter(item => !item.diploma && !item.exclusive).length, 21 + 85);
+    assert.equal(Look.NEW_AVATARS.length, 85);
     assert.equal(CHARACTERS.filter(item => item.diploma).length, 16);
     for (const item of CHARACTERS) {
         assert.match(item.id, /^[a-z]{1,6}$/, item.id);
@@ -272,7 +272,7 @@ const NEW = {
     pizza: { badge: 'vyhry-5' }, jezek: { badge: 'sberatel-50', album: true }, zirafa: { level: 31 }, vydra: { badge: 'preziti-35' }, hroch: { badge: 'tezke-50' },
     lama: { badge: 'tema-hudba-100' }, pavouk: { badge: 'retezovka-10' }, krava: { badge: 'dobyvatel-3' }, velbl: { badge: 'boss-kapitan' },
     kapyba: { chest: 15 }, zmrzl: { rare: true }, kosatk: { referral: ['pritel-3'] }, avokad: { prestige: 1 },
-    // č. 341–357 (krab kadeřník č. 339 chybí): strašidelné postavičky hlavně za Řetězovku, Bosse týdne, témata a truhlu
+    // č. 341–357: strašidelné postavičky hlavně za Řetězovku, Bosse týdne, témata a truhlu
     ponozk: { badge: 'vsestrannost-3' }, mrak: { badge: 'odhad-5' }, priser: { level: 14 }, zombie: { badge: 'poznane-100' }, kohout: { badge: 'kviz-serie-14' },
     kostli: { badge: 'tema-biologie-100' }, havran: { badge: 'tema-literatura-100' }, holub: { badge: 'sazky-v-rade-3' }, medoj: { badge: 'vyzvy-25' },
     buldok: { badge: 'turnaj-semifinale' }, nosoro: { badge: 'vyhry-v-rade-5' }, duch: { badge: 'retezovka-30' }, mumie: { badge: 'tema-historie-600' },
@@ -284,7 +284,7 @@ const NEW = {
     rohlik: { level: 33 }, komar: { badge: 'psani-100' }, trpas: { badge: 'bez-napovedy-100' }, tchyne: { badge: 'retezovka-cela-5' }, kuryr: { level: 45 },
     kocov: { badge: 'serie-60' }, gauc: { badge: 'dny-100' }, podnaj: { badge: 'dobyvatel-25' }, upir: { badge: 'boss-reziser' }, plivak: { badge: 'boss-rytir' },
     bricho: { badge: 'boss-olympan' }, papous: { badge: 'boss-maestro' }, syr: { badge: 'vsechna-temata-1' }, prd: { chest: 30 }, jednor: { rare: true },
-    kure: { referral: ['pritel-10'] }, smrtka: { prestige: 2 }, brokik: { badge: 'tema-chemie-100' }, zampio: { badge: 'boss-amper' }, chrest: { badge: 'tema-mytologie-100' }, celerb: { badge: 'hvezdy-2' }, candid: { badge: 'uroven-20' }, hrozny: { badge: 'tema-fyzika-100' }, sob: { badge: 'odpovedi-500' }, cocka: { badge: 'tema-vlajky-100' }, pazitk: { badge: 'dokonale-7' }, brusin: { badge: 'zbehly-mytologie-5' }, pivonk: { badge: 'zbehly-biologie-5' }, kaprad: { badge: 'zbehly-zemepis-5' }, husita: { badge: 'zbehly-historie-5' }, hermel: { badge: 'perfektni-vyzvy-5' }
+    kure: { referral: ['pritel-10'] }, smrtka: { prestige: 2 }, brokik: { badge: 'tema-chemie-100' }, zampio: { badge: 'boss-amper' }, chrest: { badge: 'tema-mytologie-100' }, celerb: { badge: 'hvezdy-2' }, candid: { badge: 'uroven-20' }, hrozny: { badge: 'tema-fyzika-100' }, sob: { badge: 'odpovedi-500' }, cocka: { badge: 'tema-vlajky-100' }, pazitk: { badge: 'dokonale-7' }, brusin: { badge: 'zbehly-mytologie-5' }, pivonk: { badge: 'zbehly-biologie-5' }, kaprad: { badge: 'zbehly-zemepis-5' }, husita: { badge: 'zbehly-historie-5' }, hermel: { badge: 'perfektni-vyzvy-5' }, krab: { badge: 'tema-jidlo-100' }
 };
 // Zdrojový obrázek branding/ikony/avatar-<název>.png
 const NEW_SRC = {
@@ -299,7 +299,7 @@ const NEW_SRC = {
     husa: 'husa-vytrznice', tousto: 'toustovac-krize', racek: 'zebrak-racek', sandal: 'ponozka-sandal', aligat: 'aligator-kanal', zralok: 'zralok-vegan',
     snob: 'snob-kocka', rohlik: 'nasrany-rohlik', komar: 'komar-upir', trpas: 'zlobivy-trpaslik', tchyne: 'tchyne-nuzky', kuryr: 'lenochod-dodavka',
     kocov: 'opilec-kost', gauc: 'brambora-gauc', podnaj: 'bezdomovec-pavouk', upir: 'upir-vegetarian', plivak: 'hulvat-velbloud', bricho: 'pivni-bricho',
-    papous: 'drzy-papousek', syr: 'syr-slechtic', prd: 'prd-v-lahvi', jednor: 'jednorozec-mrzout', kure: 'influencer-kure', smrtka: 'smrtka-dovolena', brokik: 'brokolik', zampio: 'zampion', chrest: 'chrestys', celerb: 'celerbrita', candid: 'candidat', hrozny: 'hroznys', sob: 'sob', cocka: 'cocka', pazitk: 'pazitka', brusin: 'brusinka', pivonk: 'pivonka', kaprad: 'kapradi', husita: 'husita', hermel: 'hermelin'
+    papous: 'drzy-papousek', syr: 'syr-slechtic', prd: 'prd-v-lahvi', jednor: 'jednorozec-mrzout', kure: 'influencer-kure', smrtka: 'smrtka-dovolena', brokik: 'brokolik', zampio: 'zampion', chrest: 'chrestys', celerb: 'celerbrita', candid: 'candidat', hrozny: 'hroznys', sob: 'sob', cocka: 'cocka', pazitk: 'pazitka', brusin: 'brusinka', pivonk: 'pivonka', kaprad: 'kapradi', husita: 'husita', hermel: 'hermelin', krab: 'krab-kadernik'
 };
 
 test('další postavičky: odměny z různých částí hry, odznaky existují, první tři snadno, server je zná', () => {
@@ -410,10 +410,11 @@ test('další postavičky: odměny z různých částí hry, odznaky existují, 
     }
 });
 
-test('robotí postavičky: 26 robotů a oba Robosovy, jedna část Plátování, id z písmen, obrázky a barvy podle vrstev, odemykají se jen darem', () => {
+test('robotí postavičky: 27 robotů a tři Robosovy, jedna část Plátování, id z písmen, obrázky a barvy podle vrstev, odemykají se jen darem', () => {
     const robots = Look.ROBOT_AVATARS;
-    assert.equal(robots.length, 28);
-    assert.equal(robots.filter(item => item.robotAll).length, 2);
+    assert.equal(robots.length, 30);
+    assert.equal(robots.filter(item => item.robotAll).length, 3);
+    assert.equal(Look.ROBOT_COUNT, 27);
     for (const item of robots) {
         assert.match(item.id, /^[a-z]{1,6}$/, item.id);
         assert.deepEqual(item.parts, ['Plátování']);

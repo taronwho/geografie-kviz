@@ -16,8 +16,8 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const STORAGE_KEY = 'mudrlant.skladacka';
-    // Obrázek režimu (dlaždice, úvod): do dodání obrázku č. 560 (sova skládá dílky) odznak s ikonou Lucide puzzle
-    const ART = null; // č. 560 'skladacka'
+    // Obrázek režimu (dlaždice, úvod, Skládačka dne): icons/topics/skladacka.webp (docs/OBRAZKY.md č. 1304); bez uiArt odznak s ikonou Lucide puzzle
+    const ART = 'skladacka';
     const VARIANTS = {
         flag: { id: 'flag', title: 'Vlajka', plural: 'Vlajky', icon: 'flag', topic: 'vlajky', what: 'vlajku státu' },
         outline: { id: 'outline', title: 'Obrys státu', plural: 'Obrysy států', icon: 'map', topic: 'zemepis', what: 'obrys státu' }
@@ -1244,7 +1244,7 @@
             }
         };
         // Popis místa v hlavičce aplikace
-        const placeLabel = () => ({ icon: 'puzzle', text: game && phase !== 'intro' ? (game.daily ? 'Skládačka dne' : `Skládačka · ${VARIANTS[game.variant].title}`) : 'Skládačka' });
+        const placeLabel = () => ({ icon: 'puzzle', ...(deps.uiArt ? { art: ART } : {}), text: game && phase !== 'intro' ? (game.daily ? 'Skládačka dne' : `Skládačka · ${VARIANTS[game.variant].title}`) : 'Skládačka' });
         const homeTile = () => ({ title: 'Skládačka', label: 'Skládačka: slož vlajku nebo obrys státu z dílků', art: (cls) => badge(cls, 'h-5 w-5', deps.uiArt) });
         // Šipka zpět: ze hry (načítání, chyby, výsledku) na úvod Skládačky (rozehraná skládačka zůstane), z úvodu domů
         const back = () => {

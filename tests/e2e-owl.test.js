@@ -70,7 +70,7 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
             assert.equal(await tab.locator(`[data-owl-pick]:not([data-owl-pick^="${slot}:"])`).count(), 0, 'jen doplňky otevřeného místa');
             tiles += await tab.locator('[data-owl-pick]').count();
         }
-        assert.equal(tiles, 79, '3 × „bez doplňku“, Monokl a Bez monoklu + 74 doplňků');
+        assert.equal(tiles, 80, '3 × „bez doplňku“, Monokl a Bez monoklu + 75 doplňků');
         // Zamčený doplněk se nenasadí a ukáže, jak se odemkne
         await pickAcc(tab, 'hand:lupa', { force: true });
         await tab.waitForFunction(() => /Lupa: Úroveň 24/.test(document.querySelector('[data-look="owl"]').textContent));
@@ -193,8 +193,8 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
     await t.test('celý look tématu: štítek pod sovou, oslava poprvé (jen jednou), Obléknout celou sadu v Mistrovství a Sady témat v albu', async () => {
         const SHOTS = process.env.SHOTS_DIR || '';
         const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, name) }); };
-        // Celá sada Zeměpis (kompas, klobouk, globus) a Historie (svitek, krejzlík; dvourohý klobouk zatím chybí), z Vlajek jen vlaječka
-        const badges = Object.fromEntries(['zbehly-zemepis', 'tema-zemepis-300', 'tema-zemepis-1000', 'zbehly-historie', 'tema-historie-1000', 'zbehly-vlajky'].map(id => [id, '2026-11-01']));
+        // Celá sada Zeměpis (kompas, klobouk, globus) a Historie (svitek, dvourohý klobouk, krejzlík), z Vlajek jen vlaječka
+        const badges = Object.fromEntries(['zbehly-zemepis', 'tema-zemepis-300', 'tema-zemepis-1000', 'zbehly-historie', 'tema-historie-300', 'tema-historie-1000', 'zbehly-vlajky'].map(id => [id, '2026-11-01']));
         const progress = JSON.stringify({ xp: 11000, counters: { topics: { zemepis: 1200, historie: 1000 } }, badges });
         const { context, tab, problems } = await open(progress);
         await nav.settings(tab);
@@ -257,10 +257,10 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
         assert.match(await tab.textContent('[data-mastery-look]'), /Vojevůdce · Mudrlant ho právě nosí/);
         assert.match(await tab.textContent('#dialog-overlay'), /Mistrovství: Historie/, 'okno zůstane otevřené');
         assert.equal(await tab.locator('#dialog-overlay [data-dialog-back]').count(), 1, 'cesta zpět zůstane');
-        // Svitek a krejzlík nasazené (klobouk Zeměpisu na hlavě zůstal, Historie hlavu zatím nemá), kompas nahradil krejzlík
+        // Celá Historie nasazená: dvourohý klobouk nahradil klobouk Zeměpisu, krejzlík kompas, svitek globus
         await tab.waitForFunction(() => document.querySelectorAll('#status-icon-slot [data-owl-layer]').length >= 3);
         const header = (await layers(tab)).map(src => src.replace('icons/doplnky/', '').replace('.webp', ''));
-        assert.deepEqual(header.filter(src => !src.endsWith('-zaklad')), ['krejzlik', 'cestovatelsky-klobouk', 'svitek']);
+        assert.deepEqual(header.filter(src => !src.endsWith('-zaklad')), ['krejzlik', 'dvourohy-klobouk', 'svitek']);
         await tab.waitForFunction(() => /Celý look: Vojevůdce/.test((document.getElementById('celebration-mini') || {}).textContent || ''));
         await shot(tab, 'look-mistrovstvi-obleceno-390.png');
 
