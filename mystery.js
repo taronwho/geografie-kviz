@@ -287,6 +287,11 @@
     const NARROW_LABELS = new Set(['Stát', 'Státy', 'Země', 'Země původu', 'Země vynálezce', 'Místo', 'Místo vzniku', 'Město', 'Kraj', 'Krajské město', 'Hlavní město',
         'Správní centrum', 'Sídlo', 'Umístění', 'Pořadatel', 'Patří k', 'Kde', 'Kde to je', 'Kde je dnes', 'Kde vzniklo', 'Pohoří', 'Ostrov', 'Region', 'Kuchyně']);
     const PLACE_BOOST = 0.35;
+    // Od MAP_LATE_FROM (1. 12. 2026, zpětná vazba hráče u Pyšel: „Slepá mapa by asi měla být až po kraji, je to větší nápověda“;
+    // dřívější dny, rozehrané nebo zamrzlé na serveru, zůstávají, jak byly): slepá mapa s tečkou ukáže místo přesněji než kraj nebo
+    // stát, takže dostane přirážku a přijde až po faktech o poloze (ty mají PLACE_BOOST)
+    const MAP_LATE_FROM = '2026-12-01';
+    const MAP_LATE_BOOST = 0.4;
     // Od LAND_TEXT_FROM (29. 11. 2026, zpětná vazba hráče u Christiana Diora: „[***] byl jedním z nejvlivnějších [***] i světových módních
     // návrhářů.“ – „Bez toho slova to totiž není žádná nápověda.“; dřívější dny, rozehrané nebo zamrzlé na serveru, zůstávají, jak byly):
     // přídavné jméno národnosti (francouzských, japonského) a název státu, který je zároveň faktem otázky (Země: Francie, Kuchyně:
@@ -1146,7 +1151,8 @@
         sentences.slice(0, 3).forEach((text, i) => queue.push({ title: 'Z popisu', icon: 'quote', sentence: true, lead: i === 0, keep: i === 0 ? 1 : i === 1 ? 2 : 4, parts: [{ type: 'text', text }] }));
         takeFacts(2, 2);
         // Obrázek tématu (slepá mapa, osa) není text: zůstane vždy
-        visuals.slice(0, 2).forEach((visual, i) => queue.push({ title: visual.label.charAt(0).toUpperCase() + visual.label.slice(1), icon: visual.icon, keep: i === 0 ? 0 : 3, parts: [{ type: 'visual', spec: visual.spec }] }));
+        const mapLate = String(day) >= MAP_LATE_FROM;
+        visuals.slice(0, 2).forEach((visual, i) => queue.push({ title: visual.label.charAt(0).toUpperCase() + visual.label.slice(1), icon: visual.icon, keep: i === 0 ? 0 : 3, ...(mapLate && visual.icon === 'map' ? { bonus: MAP_LATE_BOOST } : {}), parts: [{ type: 'visual', spec: visual.spec }] }));
         extraTexts.slice(0, 1).forEach(text => queue.push({ title: 'Z článku', icon: 'book-open', keep: 4, parts: [{ type: 'text', text }] }));
         while (factQueue.length) takeFacts(2, 3);
         queue.forEach((entry, index) => { entry.order = index; entry.score = revealScore(entry) + (entry.lead ? 0.35 : 0) + (entry.bonus || 0); });
@@ -1648,7 +1654,7 @@
     };
 
     return {
-        CLUES, CLUE_HOURS, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
+        CLUES, CLUE_HOURS, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
         isDay, addDays, pragueClock, pragueDay, pragueTime, cluesAt, clueTime, hourLabel, nextClue, formatClock, formatDay, pointsWord, tipsWord, withClues, cluesWord,
         hash32, seededRandom, seedFor, topicForDay, hasPhoto, candidatesOf, pickItem, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,

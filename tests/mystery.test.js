@@ -590,7 +590,9 @@ test('od PLACE_ORDER_FROM: nejdřív směr a vzdálenost od Prahy, státy až po
         assert.ok(!together(clues), `${day}: kompas a státy zvlášť`);
         assert.ok(at(clues, states) > at(clues, compass), `${day}: státy až po kompasu`);
         assert.ok(at(clues, states) > 2, `${day}: státy ne ve 3. nápovědě`);
-        assert.ok(at(clues, states) > at(clues, part => part.type === 'visual'), `${day}: státy až po slepé mapě`);
+        // Od MAP_LATE_FROM je slepá mapa (přesnější než stát) až po státech
+        if (day >= M.MAP_LATE_FROM) assert.ok(at(clues, states) < at(clues, part => part.type === 'visual'), `${day}: slepá mapa až po státech`);
+        else assert.ok(at(clues, states) > at(clues, part => part.type === 'visual'), `${day}: státy až po slepé mapě`);
         assert.ok(at(clues, states) < 6, `${day}: státy pořád před fotkou`);
     }
     // Ani jiný fakt o poloze (pohoří, kontinent) se s kompasem nespojí; stát hory přijde po kompasu
@@ -960,7 +962,8 @@ test('od FILL_FROM: Pyšely 30. 11. – odkryté nápovědy beze změny, 5. a 6.
     const next = M.buildClues(pyselyRound({ extra: { near } }), { topicTitle: 'Vlajky a znaky', day: M.FILL_ORDER_FROM });
     assertFull(next, '1. 12.');
     const at = (type) => next.findIndex(clue => clue.parts.some(part => part.type === type));
-    assert.ok(at('others') > at('visual') && at('near') > at('facts') && at('near') <= 5, titles(next).join(' / '));
+    // Od MAP_LATE_FROM (také 1. 12.) slepá mapa až po kraji
+    assert.ok(at('visual') > at('facts') && at('near') > at('facts') && at('near') <= 5, titles(next).join(' / '));
     // Vykreslení: „Není to Český Brod, Sázava ani Hořovice.“, nejbližší místo se vzdáleností, bez inline stylů
     const h = { photoFrame: (attrs) => `<div ${attrs}></div>`, visualFrame: (spec, id) => `<div id="${id}"></div>`, avatarHtml: () => '<span></span>', xpLine: () => '' };
     const screen = M.screenHtml({ day: M.FILL_FROM, shown: 8, next: null, clues: today, entry: M.newEntry({}), canGuess: true, pointsNow: 3 }, h);

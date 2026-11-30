@@ -53,6 +53,14 @@
 - **Vánoční hýlek a Vánoční krmítko (30. 11. 2026, oddíl 16):** Vánoční vejce vylíhne hýlka (dřív tučňáka; vejce, která už vznikla,
   zůstanou tučňákem) a jde rovnou do Vánočního krmítka, hnízda navíc jen pro Vánočního tvora. O Vánocích (1. 12.–6. 1.) v Hnízdě,
   krmítku i Sovím lese padá sníh a blikají světýlka (vrstva přes obrázky, scény se nemění; přechod do lesa beze změny).
+- **Opravy po hlášení hráče (30. 11.):** ve Vánočním krmítku tvor i vejce sedí uvnitř ptačího hnízda (výřez krmítka posunutý,
+  `CROPS` y 0,101: na čáře nohou je vnitřek hnízda těsně za předním okrajem; přední okraj kryje nožky ostrou hranou podle elipsy
+  otvoru, světýlka a jiskřičky jsou posunuté s výřezem). Spící tvor po klepnutí pootevře jedno oko a druhé zůstane celé zavřené:
+  pootevřené oko je vlastní vrstva jen s levým okem (`<tělo>-mrk.webp`, `scripts/hnizdo-art.py` `one_eye`, ostrý řez v mezeře mezi
+  očima); dřív to bylo tělo s maskou přes půl obličeje, která u tvorů s očima blízko sebe (dráček, raptor, hýlek) zprůsvitnila druhé
+  oko. Sluneční paprsky a měsíční světlo v dutině jsou k okrajům vrstvy průhledné (dřív svislá čára vlevo v dutině). Povahy, hlášky
+  a texty o tvorovi jsou v jeho rodě: sovy a slepice ženský, ostatní tvorové mužský („Veselý: pořád má dobrou náladu“, `PERSONALITIES`
+  `nameM`/`textM`, `isMasc`); texty o hlídání a předání jsou bez rodu.
 - **Starší uložení (verze 1):** vejce, které tam dřív přidala hra, v hnízdě zůstane a dostane jednou 2 dečky (pevný klíč, dvě zařízení je
   nesečtou); dospělé v lese zůstanou v lese. **Sloučení zařízení:** kde dospělá je (hnízdo / les), rozhodne novější přesun; když by po
   sloučení byly v hnízdě dvě, zůstane ta, která péči potřebuje (vejce či mladá sovička), a dospělá jde do lesa – nikdy se nic neztratí.
@@ -338,7 +346,7 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
 - **Super vzácné vejce nikdy nevychladne:** ve skladu nemá 60denní lhůtu a sklad ho přijme i nad limit 5; v hnízdě bez péče nezchladne,
   Mudrlant ho po 14 dnech uklidí do skladu (teplo, které už mělo, mu zůstane). Vylíhnutý tvor se ale chová jako sovička (může odletět).
 - **Hodnota:** předání do dobrých rukou 150 peříček za vejce (vylíhnutý +100 proti běžné sově), vypuštění 60 peříček.
-- **Ve hře:** super vejce má vlastní obrázek (nepřebarvuje se), v hnízdě zlatou záři a jiskry, nápovědu („Že by dráček?“) a v nadpisu své
+- **Ve hře:** super vejce má vlastní obrázek (nepřebarvuje se), v hnízdě zlatou záři a jiskry, krátký popis vejce (od 30. 11. bez hádání tvora, žádné spoilery) a v nadpisu své
   jméno; líhne se z vlastních skořápek. Zisk oslaví karta s obrázkem vejce (série, štěstí, svátek, turnaj), ve skladu má řádek
   „Nikdy nevychladne“ (fialový lem). Vývojářský režim umí libovolné super vejce i tvora.
 - **Obrázky:** 5 fází × 4 výrazy + křídla jako u sov. Výrazy jsou nově **vrstvy jen s očima** pro všechny druhy (i sovy), aby se
@@ -348,7 +356,7 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
 
 - **Ptačí hnízdo v krmítku (30. 11.):** hýlek ani vejce nestojí na holém prkénku, ale sedí v ptačím hnízdě z větviček, trávy a mechu
   (pozadí č. 1433–1435, výřez krmítka posunutý tak, aby hnízdo bylo uprostřed). Přední okraj hnízda je jako u mechu v dutině výřez
-  z pozadí přes tvora (`krmitkoFrontHtml`), takže hýlek v hnízdě opravdu sedí. Světýlka na krmítku jsou posunutá s výřezem.
+  z pozadí přes tvora (`krmitkoFrontHtml`), takže hýlek v hnízdě opravdu sedí (za předním okrajem, ne před ním). Světýlka na krmítku jsou posunutá s výřezem.
 
 Rozhodnutí z dotazníku (obrázky `docs/OBRAZKY.md` oddíl 48, logika `nest.js`, obrazovka `nest-ui.js`):
 - **Tvor: Hýlek** (hýl obecný, *Pyrrhula pyrrhula*), skutečný pták, který se opravdu líhne z vejce (hvězda, perníček ani sob ne).
@@ -362,7 +370,7 @@ Rozhodnutí z dotazníku (obrázky `docs/OBRAZKY.md` oddíl 48, logika `nest.js`
 - **Vejce:** Vánoční vejce (`SUPER_EGGS.vanocni`) je nově **světle modrozelené s tmavými tečkami jako u hýla, se zlatou stužkou**
   a vylíhne hýlka. Doručení se nemění: jen o Vánocích přes Kvíz dne, šance 25 % každý Kvíz dne, nejpozději 7. Kvíz dne v období,
   nejvýš jedno za sezónu. Druh je ve vejci uložený od jeho vzniku (`c.sp`), takže vejce, která vznikla dřív s tučňákem, se líhnou
-  dál jako tučňák v hnízdě a napovídají tučňáka (`eggHint`); uložení hráčů se nemění.
+  dál jako tučňák v hnízdě (popis `eggHint` je jen o vejci); uložení hráčů se nemění.
 - **Vánoční krmítko = hnízdo navíc** (`c.w === 'krmitko'`, nejvýš jeden tvor, `krmitkoId`): ozdobené zimní krmítko (dřevěná
   stříška se sněhem, jablko, semínka, smrkové větvičky, zvoneček, mašle a jeřabiny – tradice dát ptáčkům na Štědrý den něco
   dobrého). Bydlí v něm jen Vánoční tvor a ten jen tam (sova do krmítka nesmí, hýlek do hnízda taky ne; poškozený stav po sloučení
@@ -406,9 +414,10 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
   se lék s pružným překmitem vrátí do lišty. Klepnutí na lék (bez tažení) ho podá jako dřív, tlačítko **Podat lék** zůstává
   (přístupná cesta; bez léku nabídne koupi). Platí v Hnízdě i ve Vánočním krmítku. Jen transform a opacity; při „omezit pohyb“
   lék nelétá (jen se prolne) a reakce se prolnou na místě. Klepnutí, které prohlížeč pošle po přetažení, se nepočítá.
-- **Stránky Sovího lesa** (`turnPage`): pozadí voliéry stojí a větve se sovami (při přesazování i volné kroužky) odjedou do strany,
-  nové přijedou z druhé (540 ms, měkký rozjezd i dojezd). Obrazovka se vykreslí jednou, sovy z předchozí stránky jsou jen kopie
-  ve stejné voliéře, které po posunu zmizí. Kartička vybrané sovy při přepnutí zůstane, ať se voliéra nezmenší ani neposkočí.
+- **Stránky Sovího lesa** (`turnPage`, od 30. 11. večer podle přání hráče): posune se **celý obraz voliéry** jako pohled k vedlejším
+  stromům – pozadí, dokreslené okolí, lucerny, ozdoby, větve i sovy (při přesazování i volné kroužky) odjedou jako jeden celek
+  o šířku plochy do strany a nová stránka (týž les) přijede z druhé (540 ms, měkký rozjezd i dojezd). Obrazovka se vykreslí jednou,
+  předchozí stránka je jen kopie obrazu (bez odkazů), která po posunu zmizí; ovládání a tlačítko Hnízdo stojí. Kartička vybrané sovy při přepnutí zůstane, ať se voliéra nezmenší ani neposkočí.
   Další klepnutí předchozí posun hned dokončí; při „omezit pohyb“ se stránka vymění hned. Přechod Hnízdo ↔ Soví les se nemění.
 - **Vánoční hýlek roste rychleji** (`SPECIES.hyl.grow`, `growOf`): vejce se vylíhne po **3 dnech** tepla, pak fáze po **4, 5, 5
   a 5 dnech** péče (prahy 0/3/7/12/17/22), dospělý za 22 dní. Vánoční vejce přichází od 1. 12., takže kdo začne hned, má hýlka
@@ -433,3 +442,25 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
   mají dost místa). Víc má Zásobu dál.
 - **Tipy Mudrlanta**: Lék přetažením, Uspávání a hraní, Zásoba v Hnízdě a (jen o Vánocích) Hýlek roste rychle; tip Sovy na větvích
   zmiňuje šipky stránek.
+
+## 18. Opravy a přání hráče, večer 30. 11. 2026
+
+- **Péče přetažením** (`careDrag`, rozšíření léku přetažením): v okně Nakrmit, Vykoupat, Pohrát, Uspat i Zahřát jde každou věc
+  chytit za obrázek (úchyt s měkkým světlem) a pustit na tvora; urychlovač (vitamíny, teplý kámen) stejně ze Zásoby. Při tažení se
+  okno skoro zprůhlední a nepřekáží, kolem tvora svítí záře; puštění nad tvorem okno zavře a udělá totéž co klepnutí (stejná
+  animace péče, peříčko, odškrtnutí), mimo tvora se věc s překmitem vrátí a okno se zase ukáže. Klepnutí na řádek funguje dál.
+- **Přesazení přetažením v Sovím lese** (`perchDrag`): tvora jde chytit prstem či myší a táhnout; po kousku pohybu se zapne
+  přesazování (volné větve svítí kroužky, obsazené ukážou výměnu), větev pod kopií se rozzáří. Puštění zavolá `movePerch` (let
+  z místa puštění, výměna, uložení), netrefa tvora vrátí. Chvíli u levého či pravého kraje voliéry = sousední stránka (i prázdná
+  navíc). Klepnutí dál otevře kartičku, Přesadit v okně zůstává. Při „omezit pohyb“ se kopie jen prolne.
+- **Stránky lesa**: posouvá se celý obraz voliéry (oddíl 17).
+- **Hlášky tvorů** (`PET_CALLS`, `petCall`): „Hú!“ říkají jen sovy; každý další tvor má 4 vlastní krátké hlášky (dráček „Fff!“,
+  robot „Píp-píp!“, slepice „Kokoko!“, hýlek „Tý-tý!“…), zvuk houkání jen u sov. „Hmpf!“, „Hepčí!“ a „Chrr…“ jsou společné.
+- **Žádné spoilery ve vejci**: popis super vejce (`SUPER_EGGS[…].hint`, `eggHint`) mluví jen o vejci („Studené a ojíněné.“), nikdy
+  o tvorovi; ani tip Vánoční krmítko neprozradí, co se vylíhne.
+- **Vejce bez děr**: vyříznutí super vajec (`scripts/hnizdo-art.py` `egg_cutout`) vyplní každé uzavřené průhledné místo uvnitř
+  obrysu (šedé kamínky Vejce s otisky, tečky Vánočního vejce, šrouby kovového vejce), skořápky pro líhnutí taky.
+- **Fénix sedí** (`SPECIES.fenix.sink`, `sinkOf`, `.hn-sink-*`): od fáze 3 má fénix nohy asi v 70 % obrázku a pod nimi dlouhý ocas,
+  takže se vznášel. Ve scéně (hnízdo, Soví les) se obrázek posune o 17–20 % boxu dolů: nohy stojí na mechu či bidýlku, ocas leží
+  přes okraj; efekty u hlavy se posunou s ním.
+- **Tipy Mudrlanta**: Péče přetažením a Přesazení prstem.

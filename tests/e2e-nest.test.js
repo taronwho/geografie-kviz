@@ -674,7 +674,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await sleepy.tab.waitForSelector(`${owl}.hn-asleep`);
             for (let i = 0; i < 3; i++) await sleepy.tab.click(owl);
             assert.equal((await petInfo(sleepy.tab, owl)).pet, 'rozespala');
-            assert.ok(await sleepy.tab.$(`${owl} .hn-pe-wink`), 'pootevřené oko');
+            // Pootevřené oko je vrstva jen s jedním okem (-mrk), ne tělo s maskou přes půl obličeje (druhé oko by zprůsvitnělo)
+            assert.match(await sleepy.tab.getAttribute(`${owl} .hn-pe-wink`, 'src'), /-mrk\.webp$/, 'pootevřené oko');
             assert.match(await sleepy.tab.textContent('[data-nest-fx] .hn-say'), /^(Mhm…|Chrr…)$/);
             assert.deepEqual(sleepy.problems, []);
             await sleepy.context.close();
@@ -1165,7 +1166,8 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp: 'dracek', egg: true, stored: 1 })) });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"] [data-super-egg="supinate"]');
-        assert.match(await tab.textContent('[data-nest-super-hint]'), /Že by dráček\?/);
+        assert.match(await tab.textContent('[data-nest-super-hint]'), /Šupiny a zlaté skvrnky/);
+        assert.doesNotMatch(await tab.textContent('#nest-screen'), /dráč|Že by/i, 'žádný spoiler tvora');
         assert.match(await tab.textContent('#nest-screen'), /Šupinaté vejce/);
         assert.ok(await tab.$('[data-nest-stage] .hn-egg-halo'), 'záře kolem vejce');
         await assertFits(tab, 'Hnízdo se super vejcem');
@@ -1421,7 +1423,8 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: XMAS, entries: withNest(xmasSeed({ phase: 'ready' })) });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="krmitko"] [data-super-egg="vanocni"]');
-        assert.match(await tab.textContent('[data-nest-super-hint]'), /Že by zimní ptáček\?/);
+        assert.match(await tab.textContent('[data-nest-super-hint]'), /zlatou stužkou/);
+        assert.doesNotMatch(await tab.textContent('[data-nest-super-hint]'), /Že by|ptáček|hýl/i);
         await tab.click('[data-action="nest-hatch"]');
         await tab.waitForSelector('#dialog-overlay #nest-name', { timeout: 10000 });
         assert.match(await tab.textContent('#dialog-overlay'), /Je to hýlek!/);
@@ -1687,7 +1690,7 @@ test('Hnízdo: lék přetažením, stránky lesa, hýlek, pohrát a uspat znovu,
         await context.close();
     });
 
-    await t.test('Soví les: přepnutí stránky plynule posune sovy do strany, pozadí stojí, nic neposkočí', async () => {
+    await t.test('Soví les: přepnutí stránky plynule posune celý obraz voliéry do strany (k vedlejším stromům), nic neposkočí', async () => {
         const { context, tab, problems } = await open({ entries: withNest(seeded({ growth: 20, forest: 9 })) });
         await tab.click('#nest-row');
         await tab.click('[data-action="nest-forest"]');
@@ -1698,7 +1701,7 @@ test('Hnízdo: lék přetažením, stránky lesa, hýlek, pohrát a uspat znovu,
         assert.equal(await tab.$('.hn-page-old'), null);
         assert.equal(await tab.$$eval('[data-perch]', els => els.length), 3);
         await tab.click('[data-action="nest-forest-page"][data-dir="-1"]');
-        // S pohybem: kartička sovy zůstane, posun jen v boxu voliéry
+        // S pohybem: kartička sovy i ovládání zůstanou, posune se celý obraz (pozadí, okolí, lucerny, sovy)
         await tab.emulateMedia({ reducedMotion: 'no-preference' });
         await tab.click('[data-action="nest-owl"][data-id="les-0"]');
         await tab.waitForSelector('[data-forest-card]');
@@ -1709,28 +1712,29 @@ test('Hnízdo: lék přetažením, stránky lesa, hýlek, pohrát a uspat znovu,
             const b = document.querySelector('[data-forest-box]');
             const anims = document.getAnimations().filter(a => /^hnPage-/.test(a.id));
             return {
-                dir: b.dataset.pageSlide, old: b.querySelectorAll('.hn-page-old').length, fresh: b.querySelectorAll('[data-perch]').length, bg: b.querySelectorAll(':scope > img').length,
-                anims: anims.length, running: anims.filter(a => a.playState === 'running').length, links: b.querySelectorAll('.hn-page-old[data-action], .hn-page-old [data-action]').length,
+                dir: b.dataset.pageSlide, old: document.querySelectorAll('.hn-page-old').length, fresh: b.querySelectorAll('[data-perch]').length, bg: b.querySelectorAll(':scope > img').length,
+                oldOwls: document.querySelectorAll('.hn-page-old .hn-perch').length, oldBg: document.querySelectorAll('.hn-page-old img').length > 1,
+                anims: anims.length, running: anims.filter(a => a.playState === 'running').length, links: document.querySelectorAll('.hn-page-old[data-action], .hn-page-old [data-action], .hn-page-old [data-forest-box]').length,
                 duration: [...new Set(anims.map(a => a.effect.getTiming().duration))], page: document.querySelector('[data-action="nest-forest-page"] + span').textContent
             };
         });
-        assert.deepEqual([slide.dir, slide.old, slide.fresh, slide.bg, slide.links], ['next', 6, 3, 1, 0], `kopie 6 sov z 1. stránky, 3 nové, jedno pozadí: ${JSON.stringify(slide)}`);
-        assert.equal(slide.anims, 9);
-        assert.equal(slide.running, 9, JSON.stringify(slide));
+        assert.deepEqual([slide.dir, slide.old, slide.oldOwls, slide.oldBg, slide.fresh, slide.bg, slide.links], ['next', 1, 6, true, 3, 1, 0], `kopie celého obrazu 1. stránky (pozadí, okolí, 6 sov), 3 nové: ${JSON.stringify(slide)}`);
+        assert.equal(slide.anims, 3, 'stará stránka, nové okolí a nová voliéra');
+        assert.equal(slide.running, 3, JSON.stringify(slide));
         assert.ok(slide.duration.length === 1 && slide.duration[0] >= 450 && slide.duration[0] <= 600, `délka ${slide.duration}`);
         assert.equal(slide.page, '2/2');
         const pageProps = await tab.evaluate(() => [...new Set(document.getAnimations().filter(a => /^hnPage-/.test(a.id)).flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(key => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))]);
         assert.deepEqual(pageProps, ['transform']);
-        // Uprostřed posunu: staré sovy odjíždějí doleva, nové přijíždějí zprava
+        // Uprostřed posunu: stará stránka celá odjíždí doleva, nové pozadí s okolím a sovami přijíždí zprava
         const mid = await tab.evaluate(() => {
             document.getAnimations().filter(a => /^hnPage-/.test(a.id)).forEach(a => a.pause());
             document.getAnimations().filter(a => /^hnPage-/.test(a.id)).forEach(a => { a.currentTime = 270; });
             const x = (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
-            const r = { old: [...document.querySelectorAll('.hn-page-old')].map(x), fresh: [...document.querySelectorAll('[data-forest-box] [data-perch]')].map(x) };
+            const r = { old: [...document.querySelectorAll('.hn-page-old')].map(x), fresh: [...document.querySelectorAll('[data-forest-box], [data-forest-ext]')].map(x) };
             document.getAnimations().filter(a => /^hnPage-/.test(a.id)).forEach(a => a.play());
             return r;
         });
-        assert.ok(mid.old.every(v => v < -20) && mid.fresh.every(v => v > 20), `posun: ${JSON.stringify(mid)}`);
+        assert.ok(mid.old.length === 1 && mid.old.every(v => v < -20) && mid.fresh.length === 2 && mid.fresh.every(v => v > 20) && Math.abs(mid.fresh[0] - mid.fresh[1]) < 0.5, `posun: ${JSON.stringify(mid)}`);
         await tab.waitForFunction(() => !document.querySelector('.hn-page-old') && !document.querySelector('[data-forest-box]').dataset.pageSlide, null, { timeout: 3000 });
         assert.deepEqual(await box(), before, 'voliéra se nepohnula ani nezměnila velikost');
         assert.ok(await tab.$('[data-forest-card]'), 'kartička sovy zůstala');
@@ -1738,7 +1742,7 @@ test('Hnízdo: lék přetažením, stránky lesa, hýlek, pohrát a uspat znovu,
         // Rychlé klepání tam a zpět: předchozí posun se dokončí, nic nezůstane
         await tab.click('[data-action="nest-forest-page"][data-dir="-1"]');
         await tab.click('[data-action="nest-forest-page"][data-dir="1"]');
-        assert.equal(await tab.$$eval('.hn-page-old', els => els.length), 6, 'jen jedna sada kopií');
+        assert.equal(await tab.$$eval('.hn-page-old', els => els.length), 1, 'jen jedna kopie');
         await tab.waitForFunction(() => !document.querySelector('.hn-page-old'), null, { timeout: 3000 });
         // Při přesazování se posunou i volné větve
         await tab.click('[data-action="nest-owl"][data-id="les-6"]');
@@ -1760,7 +1764,8 @@ test('Hnízdo: lék přetažením, stránky lesa, hýlek, pohrát a uspat znovu,
             await tab.waitForSelector('[data-nest-screen]');
             if (!(await tab.$('[data-nest-screen="krmitko"]'))) await tab.click('[data-action="nest-switch"]');
             await tab.waitForSelector('#nest-krmitko');
-            assert.match(await tab.textContent('#nest-krmitko > div:first-child'), sub, `fáze ${phase}`);
+            // Podnadpis drží slova pohromadě nezlomitelnými mezerami (together)
+            assert.match((await tab.textContent('#nest-krmitko > div:first-child')).replace(/\u00a0/g, ' '), sub, `fáze ${phase}`);
             assert.deepEqual(problems, []);
             await context.close();
         }
@@ -1875,6 +1880,131 @@ test('Hnízdo: lék přetažením, stránky lesa, hýlek, pohrát a uspat znovu,
             assert.deepEqual(problems, []);
             await context.close();
         }
+    });
+
+    // Péče přetažením (přání hráče 30. 11.): věc z okna péče i urychlovač ze Zásoby jde přetáhnout na tvora jako lék
+    await t.test('péče přetažením: krmení z okna Nakrmit na tvora, mimo tvora se vrátí do okna, urychlovač ze Zásoby', async () => {
+        const state = seeded({ items: { brouci: 2, vitaminy: 1 } });
+        state.v = Nest.VERSION;
+        state.g['mig3|spanek'] = { d: ago(2), i: {} };
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(state) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-stage] [data-nest-creature]');
+        if (await tab.$('#dialog-overlay [data-close]')) await closeDialog(tab);
+        await tab.click('[data-action="nest-care"][data-need="hlad"]');
+        await tab.waitForSelector('#dialog-overlay [data-care-drag="brouci"][data-care-need="hlad"]');
+        assert.match(await tab.textContent('#dialog-overlay [data-need-drag]'), /přetáhni/);
+        const grab = () => tab.$eval('#dialog-overlay [data-care-drag="brouci"]', el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        // Mimo tvora: okno se při tažení zprůhlední, věc se vrátí a okno se zase ukáže, nic se nespotřebuje
+        let h = await grab();
+        const corner = await tab.$eval('[data-nest-stage]', el => { const r = el.getBoundingClientRect(); return { x: r.left + 24, y: r.top + 30 }; });
+        await tab.mouse.move(h.x, h.y);
+        await tab.mouse.down();
+        await tab.mouse.move(corner.x, corner.y, { steps: 8 });
+        await tab.waitForSelector('[data-cure-ghost="brouci"]');
+        assert.ok(await tab.$('#dialog-overlay.hn-dialog-drag'), 'okno je při tažení průhledné');
+        assert.ok(await tab.$('[data-nest-stage].hn-cure-aiming'), 'kolem tvora svítí záře');
+        await tab.mouse.up();
+        await tab.waitForSelector('[data-cure-ghost]', { state: 'detached', timeout: 3000 });
+        assert.equal(await tab.$('#dialog-overlay.hn-dialog-drag'), null, 'okno se zase ukázalo');
+        assert.ok(await tab.$('#dialog-overlay [data-care-drag="brouci"]'));
+        let s = await nestState(tab);
+        assert.equal(Nest.balance(s).items.brouci, 2, 'nic se nespotřebovalo');
+        assert.notEqual(s.c['e-prvni'].done.hlad, day);
+        // Na tvora: okno se zavře, nakrmí se (stejná reakce jako klepnutím)
+        await tab.waitForTimeout(500);
+        h = await grab();
+        const o = await creatureAt(tab);
+        await tab.mouse.move(h.x, h.y);
+        await tab.mouse.down();
+        await tab.mouse.move(o.x, o.y + 6, { steps: 12 });
+        await tab.waitForSelector('[data-nest-stage].hn-cure-hover');
+        await tab.mouse.up();
+        await tab.waitForSelector('[data-cure-ghost]', { state: 'detached', timeout: 3000 });
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+        await tab.waitForSelector('[data-nest-creature].hn-do-feed', { state: 'attached' });
+        s = await nestState(tab);
+        assert.equal(s.c['e-prvni'].done.hlad, day, 'nakrmeno');
+        assert.equal(Nest.balance(s).items.brouci, 1, 'spotřeboval se jeden kus');
+        assert.equal(s.c['e-prvni'].pet, '', 'puštění nad tvorem ho nepohladí');
+        // Urychlovač ze Zásoby přetažením
+        await tab.waitForTimeout(600);
+        await tab.click('[data-action="nest-items"]');
+        await tab.waitForSelector('#dialog-overlay [data-care-drag="vitaminy"][data-care-need="boost"]');
+        h = await tab.$eval('#dialog-overlay [data-care-drag="vitaminy"]', el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        const o2 = await creatureAt(tab);
+        await tab.mouse.move(h.x, h.y);
+        await tab.mouse.down();
+        await tab.mouse.move(o2.x, o2.y + 6, { steps: 12 });
+        await tab.mouse.up();
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached', timeout: 3000 });
+        s = await nestState(tab);
+        assert.ok(s.c['e-prvni'].boost.includes(day), 'urychlovač použit');
+        assert.equal(Nest.balance(s).items.vitaminy, undefined);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    // Přesazení přetažením v Sovím lese (přání hráče 30. 11.): výměna, jiná stránka přes okraj, netrefa vrátí, klepnutí dál kartička
+    await t.test('Soví les: tvora jde přesadit přetažením (výměna, přes okraj na další stránku, netrefa se vrátí)', async () => {
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(seeded({ growth: 20, forest: 9 })) });
+        await tab.click('#nest-row');
+        await tab.click('[data-action="nest-forest"]');
+        await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
+        await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 9000 });
+        const at = (sel) => tab.$eval(sel, el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        // Větev každého tvora (forestSlots vrací větev → tvor)
+        const slots = async () => { const m = Nest.forestSlots(await nestState(tab)); return Object.fromEntries(Object.entries(m).map(([k, v]) => [v, Number(k)])); };
+        const start = await slots();
+        // Výměna: les-0 na větev les-1
+        let a = await at('[data-action="nest-owl"][data-id="les-0"]');
+        let b = await at('[data-action="nest-owl"][data-id="les-1"]');
+        await tab.mouse.move(a.x, a.y);
+        await tab.mouse.down();
+        await tab.mouse.move(a.x + 15, a.y + 5, { steps: 3 });
+        await tab.waitForSelector('[data-perch-ghost="les-0"]');
+        assert.ok(await tab.$('[data-perch-move]') || await tab.$('.hn-swap'), 'přesazování je zapnuté: ostatní tvorové ukazují výměnu');
+        b = await at('[data-action="nest-owl"][data-id="les-1"]');
+        await tab.mouse.move(b.x, b.y, { steps: 10 });
+        await tab.waitForSelector('[data-action="nest-owl"][data-id="les-1"].hn-drop-on');
+        await tab.mouse.up();
+        await tab.waitForSelector('[data-perch-ghost]', { state: 'detached' });
+        let now = await slots();
+        assert.equal(now['les-0'], start['les-1'], 'les-0 sedí na místě les-1');
+        assert.equal(now['les-1'], start['les-0'], 'a naopak');
+        assert.equal(await tab.$('.hn-free-perch, .hn-swap'), null, 'přesazování skončilo');
+        assert.equal(await tab.$('[data-forest-card]'), null, 'puštění neotevřelo kartičku');
+        // Netrefa: tvor se vrátí, nic se nezmění
+        await tab.waitForTimeout(800);
+        a = await at('[data-action="nest-owl"][data-id="les-2"]');
+        const wrap = await tab.$eval('[data-forest-wrap]', el => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+        await tab.mouse.move(a.x, a.y);
+        await tab.mouse.down();
+        await tab.mouse.move((wrap.l + wrap.r) / 2, wrap.b - 12, { steps: 8 });
+        await tab.mouse.up();
+        await tab.waitForSelector('[data-perch-ghost]', { state: 'detached', timeout: 3000 });
+        assert.deepEqual(await slots(), now, 'netrefa nic nepřesadila');
+        // Přes okraj na další stránku a na volnou větev
+        await tab.waitForTimeout(500);
+        a = await at('[data-action="nest-owl"][data-id="les-2"]');
+        await tab.mouse.move(a.x, a.y);
+        await tab.mouse.down();
+        await tab.mouse.move(wrap.r - 8, a.y, { steps: 10 });
+        await tab.waitForFunction(() => /^2\//.test(document.querySelector('[data-action="nest-forest-page"] + span').textContent), null, { timeout: 4000 });
+        await tab.waitForSelector('[data-forest-box] [data-free-perch]');
+        await tab.waitForTimeout(700);
+        const free = await at('[data-forest-box] [data-free-perch]');
+        await tab.mouse.move(free.x, free.y, { steps: 10 });
+        await tab.mouse.up();
+        await tab.waitForSelector('[data-perch-ghost]', { state: 'detached', timeout: 3000 });
+        now = await slots();
+        assert.ok(now['les-2'] >= Nest.PERCHES, `les-2 na 2. stránce: ${now['les-2']}`);
+        // Klepnutí dál otevře kartičku
+        await tab.waitForTimeout(600);
+        await tab.click('[data-forest-box] [data-action="nest-owl"]');
+        await tab.waitForSelector('[data-forest-card]');
+        assert.deepEqual(problems, []);
+        await context.close();
     });
 
     // Lišta nemoci s léky k přetažení a dlaždice „znovu“ se vejdou bez posouvání (světlý i tmavý režim)

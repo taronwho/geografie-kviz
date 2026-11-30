@@ -204,6 +204,12 @@
         // Lék přetažením na tvora (nest-ui.js cureDrag): kdo Hnízdo má
         { id: 'hnizdo-lek', icon: 'heart-pulse', after: 5, title: 'Lék přetažením', text: 'Když je sovička nemocná, chyť lék v liště pod obrázkem a přetáhni ho prstem přímo na ni. Lék do ní vletí a hned se jí uleví. Funguje to i s lékárničkou, s vejcem a ve Vánočním krmítku. Tlačítko Podat lék zůstává.',
             ready: (u) => Boolean(u.nest), used: () => false },
+        // Péče přetažením (nest-ui.js careDrag): krmení, koupel, hračky, lampička, dečka i urychlovače jdou přetáhnout na tvora
+        { id: 'hnizdo-pece-tazenim', icon: 'hand', after: 6, title: 'Péče přetažením', text: 'Nejen lék, ale každou věc na péči můžeš přetáhnout přímo na tvora. Otevři Nakrmit, Vykoupat, Pohrát nebo Uspat, chyť věc za obrázek a pusť ji na sovičku. Urychlovače takhle jdou i ze Zásoby.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Přesazení přetažením v Sovím lese (nest-ui.js perchDrag): kdo má v lese aspoň 2 tvory
+        { id: 'hnizdo-presun-tazenim', icon: 'trees', after: 9, title: 'Přesazení prstem', text: 'V Sovím lese chyť sovu prstem a přetáhni ji na jinou větev. Volné větve se rozsvítí, na obsazené si místa vymění. Když ji podržíš u kraje obrázku, přepne se další stránka lesa.',
+            ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Uspání s lampičkou či polštářkem, pohrát si a uspat znovu (nest.js care, REPEAT_NEEDS): kdo Hnízdo má
         { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ lampičku nebo polštářek. Když žádný nemáš, dá ti ho denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
@@ -217,7 +223,7 @@
         { id: 'hnizdo-super', icon: 'sparkles', after: 6, title: 'Super vzácná vejce', text: 'Z některých vajec se vylíhne super vzácný tvor: dráček, tučňák, robot Šroubek a další. Taková vejce padají vzácně za Kvíz dne, za sérii 100 a 365 dní nebo v turnaji. O Vánocích, Velikonocích a Halloweenu přináší Kvíz dne sváteční vejce.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Vánoční vejce, hýlek a Vánoční krmítko (nest.js deliverEgg): jen o Vánocích a jen tomu, kdo Hnízdo má
-        { id: 'hnizdo-krmitko', icon: 'bell', after: 4, title: 'Vánoční krmítko', text: 'O Vánocích může Kvíz dne přinést Vánoční vejce. Vylíhne se z něj hýlek a bydlí ve Vánočním krmítku, hnízdě navíc. Staráš se o něj vedle sovičky, do krmítka vede cedulka v Hnízdě vpravo nahoře.',
+        { id: 'hnizdo-krmitko', icon: 'bell', after: 4, title: 'Vánoční krmítko', text: 'O Vánocích může Kvíz dne přinést Vánoční vejce. Patří do Vánočního krmítka, hnízda navíc. Staráš se o něj vedle sovičky, do krmítka vede cedulka v Hnízdě vpravo nahoře.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
         // Hýlek roste rychleji než sovy (nest.js SPECIES.hyl.grow): jen o Vánocích a jen tomu, kdo Hnízdo má
         { id: 'hnizdo-hylek', icon: 'sprout', after: 6, title: 'Hýlek roste rychle', text: 'Vánoční hýlek roste rychleji než sovy. Z vejce se vylíhne po 3 dnech tepla a dospělý je asi po 3 týdnech péče. Kdo se o něj stará hned od začátku, vychová ho ještě do konce Vánoc.',
