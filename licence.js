@@ -40,7 +40,7 @@
     const tableHtml = (rows, needle) => {
         const shown = rows.filter(([name, entry]) => matches(name, entry, needle));
         if (!shown.length) return '<p class="px-3 pb-3 text-sm text-slate-500 dark:text-slate-400">Nic nenalezeno.</p>';
-        const more = shown.length > ROW_LIMIT ? `<p class="px-3 pb-3 text-xs text-slate-500 dark:text-slate-400">… a dalších ${shown.length - ROW_LIMIT} souborů. Zužte hledání, nebo otevřete téma na Wikimedia Commons přes odkaz u souboru.</p>` : '';
+        const more = shown.length > ROW_LIMIT ? `<p class="px-3 pb-3 text-xs text-slate-500 dark:text-slate-400">A dalších ${shown.length - ROW_LIMIT} souborů. Zužte hledání, nebo otevřete téma na Wikimedia Commons přes odkaz u souboru.</p>` : '';
         return `<div class="overflow-x-auto"><table class="licence-table"><thead><tr><th>Soubor</th><th>Autor</th><th>Licence</th></tr></thead><tbody>${shown.slice(0, ROW_LIMIT).map(([name, entry]) => rowHtml(name, entry)).join('')}</tbody></table></div>${more}`;
     };
 

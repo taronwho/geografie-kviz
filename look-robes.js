@@ -119,7 +119,7 @@
                 </button>`;
             }).join('');
             const current = Look.find('robes', chosen) || Look.ROBES[0];
-            const heading = `<div class="flex items-baseline justify-between gap-2"><h3 class="shrink-0 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Barva obleku</h3><span class="min-w-0 truncate text-[11px] font-bold ${note ? 'text-brand-700 dark:text-brand-300' : 'text-slate-600 dark:text-slate-300'}">${esc(note || current.title)}</span></div>`;
+            const heading = `<div class="flex items-baseline justify-between gap-2"><h3 class="shrink-0 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Barva obleku</h3><span class="min-w-0 wrap-anywhere text-[11px] font-bold ${note ? 'text-brand-700 dark:text-brand-300' : 'text-slate-600 dark:text-slate-300'}">${esc(note || current.title)}</span></div>`;
             return `${headRow(ctx, heading)}
                 <div class="-mx-1 grid grid-cols-8" role="group" aria-label="Barva obleku Mudrlanta">${tiles}</div>`;
         },

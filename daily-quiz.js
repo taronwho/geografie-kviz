@@ -372,7 +372,7 @@
             <span data-place="${row.rank}" class="w-7 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${row.rank === 1 ? '🏆' : `${row.rank}.`}</span>
             ${h.avatarHtml(row, 'h-8 w-8 text-base', !row.me)}
             <button type="button" data-action="quiz-breakdown" data-player="${esc(row.id)}" aria-label="${esc(`Rozpis odpovědí: ${row.display_name || 'Hráč'}`)}" class="flex min-w-0 flex-1 items-center gap-2 text-left">
-                <span data-player-name class="min-w-0 flex-1 truncate text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
+                <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
                 <span class="shrink-0 text-right"><span class="block text-sm font-black text-slate-800 dark:text-slate-100">${esc(pointsWord(row.score))}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.correct}/${QUESTIONS} · ${esc(formatTime(row.time_ms))}</span></span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-slate-400"><path d="M10 6h11M10 12h11M10 18h11M4 6h1M4 12h1M4 18h1"/></svg>
             </button>

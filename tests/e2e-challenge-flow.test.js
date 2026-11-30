@@ -502,7 +502,7 @@ test('hra více hráčů: výzvy, obnova, okna a profil', { skip: !chromium && '
             assert.deepEqual(petr.log.errors, []);
             assert.deepEqual(petr.log.csp, []);
             await petr.context.close();
-            // Zakladatelka (Jana) hraje proti vyzvanému: dlouhá přezdívka se zkrátí a nic nepřesahuje
+            // Zakladatelka (Jana) hraje proti vyzvanému: dlouhá přezdívka je celá (nikdy tři tečky, zalomí se) a nic nepřesahuje
             const jana = await start(db, 'tok-u1', { viewport, colorScheme });
             await jana.tab.click('[data-action="join-challenge"]');
             await jana.tab.fill('#challenge-code', 'AAAAAA');
@@ -511,7 +511,12 @@ test('hra více hráčů: výzvy, obnova, okna a profil', { skip: !chromium && '
             await jana.tab.waitForSelector('[data-opponent-chip]', { timeout: 30000 });
             const own = await opponentHeader(jana.tab);
             assert.deepEqual([own.kind, own.name, own.avatar, own.topRight, own.clear, own.scroll], ['player', 'Petr Svoboda s dlouhou přezdívkou', '🐼', true, true, 0]);
-            assert.ok(await jana.tab.evaluate(() => { const name = document.querySelector('[data-opponent-name]'); return name.scrollWidth > name.clientWidth; }), 'dlouhá přezdívka je zkrácená');
+            assert.ok(await jana.tab.evaluate(() => {
+                const name = document.querySelector('[data-opponent-name]');
+                const chip = name.closest('[data-opponent-chip]').getBoundingClientRect();
+                const text = name.getBoundingClientRect();
+                return name.scrollWidth <= name.clientWidth + 0.5 && text.right <= chip.right + 0.5 && text.bottom <= chip.bottom + 0.5 && getComputedStyle(name).textOverflow !== 'ellipsis';
+            }), 'dlouhá přezdívka je celá uvnitř čipu');
             // Moje výzva pro kohokoli, kterou ještě nikdo nepřijal
             await jana.tab.click('#btn-home');
             await waitForHome(jana.tab);

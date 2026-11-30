@@ -204,7 +204,7 @@
             <div class="rounded-2xl bg-white shadow-sm dark:bg-slate-800/70 ${stake ? 'ring-2 ring-gold-400 dark:ring-gold-500' : ''}" data-stake-card>
                 <button type="button" data-ch-open="stake" aria-expanded="${open}" class="flex w-full items-center gap-3 px-3 py-2 text-left short:py-1.5">
                     ${coinHtml('h-5 w-5')}
-                    <span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Sázka</span><span data-stake-summary class="block truncate text-[14px] font-bold ${stake ? 'text-gold-800 dark:text-gold-200' : 'text-slate-800 dark:text-slate-100'}">${h.esc(summary)}</span></span>
+                    <span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Sázka</span><span data-stake-summary class="block wrap-anywhere text-[14px] font-bold short:text-[13px] short:leading-tight ${stake ? 'text-gold-800 dark:text-gold-200' : 'text-slate-800 dark:text-slate-100'}">${h.esc(summary)}</span></span>
                     <i data-lucide="${open ? 'chevron-down' : 'chevron-right'}" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
                 </button>
                 ${body}
@@ -268,7 +268,7 @@
             return `<span data-bet-side="${who}" class="relative flex ${compact ? 'w-12' : 'w-[4.5rem]'} shrink-0 flex-col items-center gap-0.5">
                 ${winner ? `<span aria-hidden="true" class="absolute ${compact ? '-top-2' : '-top-2.5'} z-10 text-gold-500 drop-shadow-sm dark:text-gold-300"><i data-lucide="crown" class="h-4 w-4 fill-gold-300 dark:fill-gold-500"></i></span>` : ''}
                 <span class="rounded-full ${winner ? 'ring-[3px] ring-gold-400 ring-offset-2 ring-offset-gold-50 dark:ring-offset-slate-800' : 'opacity-90'}">${h.avatar(player, compact ? 'h-9 w-9 text-lg' : 'h-11 w-11 text-xl')}</span>
-                ${compact ? '' : `<span class="max-w-full truncate text-[10px] font-black text-slate-600 dark:text-slate-300">${who === 'me' ? 'Ty' : h.esc(h.name(player))}</span>`}</span>`;
+                ${compact ? '' : `<span class="max-w-full wrap-anywhere text-[10px] font-black text-slate-600 dark:text-slate-300">${who === 'me' ? 'Ty' : h.esc(h.name(player))}</span>`}</span>`;
         };
         const lane = `<span class="relative flex min-w-0 flex-1 ${align} px-1" data-bet-lane><span aria-hidden="true" class="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-gold-300 dark:border-gold-700"></span><span class="relative${compact ? ' scale-90' : ''}">${pileHtml()}</span></span>`;
         const delta = view.kind === 'draw' ? '' : `<span class="tabular-nums">${h.esc(formatDelta(view.delta))}</span>`;

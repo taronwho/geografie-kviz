@@ -344,8 +344,8 @@
                 <div data-sort-card data-pos="${position}" data-item="${index}" class="sort-card ${anim} flex ${tight} touch-none select-none items-center gap-2 rounded-2xl border-2 py-0.5 pl-1.5 pr-0.5 ${locked ? CARD_LOCKED : picked ? CARD_PICKED : CARD_FREE}">
                     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black tabular-nums ${locked ? BADGE_LOCKED : BADGE_FREE}" aria-hidden="true">${position + 1}</span>
                     <button type="button" data-action="sorting-card" data-pos="${position}" ${locked ? 'aria-disabled="true"' : `aria-pressed="${picked}"`} aria-label="${escapeHtml(cardLabel(round, position))}" class="min-w-0 flex-1 self-stretch py-1 text-left ${locked ? 'cursor-default' : 'cursor-grab'}">
-                        <span class="line-clamp-1 break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
-                        ${card.detail ? `<span class="block truncate text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
+                        <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
+                        ${card.detail ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
                     </button>
                     ${locked ? '<span class="flex h-10 w-12 shrink-0 items-center justify-center text-emerald-700 dark:text-emerald-300" aria-hidden="true"><i data-lucide="lock" class="h-4 w-4"></i></span>' : `
                     <span class="flex shrink-0" data-sort-arrow>
@@ -393,8 +393,8 @@
                     <button type="button" data-action="item-info" data-topic="${escapeHtml(round.topic)}" data-id="${escapeHtml(card.id)}" aria-label="${escapeHtml(`${position + 1}. ${card.name}, ${card.label}. Klepnutím zobrazíš popis.`)}" class="sort-reveal sort-d${Math.min(7, position + 1)} flex ${round.order.length >= 7 || ui.rankHtml ? 'min-h-[2.75rem]' : 'min-h-[3rem]'} w-full items-center gap-2 rounded-2xl border-2 px-1.5 py-0.5 text-left ${CARD_LOCKED}">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black tabular-nums ${BADGE_LOCKED}" aria-hidden="true">${position + 1}</span>
                         <span class="min-w-0 flex-1">
-                            <span class="line-clamp-1 break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
-                            ${card.detail ? `<span class="block truncate text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
+                            <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
+                            ${card.detail ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
                         </span>
                         <span class="shrink-0 pr-1 text-right text-[13px] font-black tabular-nums leading-tight text-emerald-800 dark:text-emerald-200">${escapeHtml(card.label)}</span>
                     </button>
@@ -449,7 +449,7 @@
                 <div class="flex items-center gap-3">
                     <div class="min-w-0 flex-1">
                         <h2 id="sorting-daily-title" class="${ui.cardTitle}"><i data-lucide="calendar-days" class="h-4 w-4 ${ui.style.text}"></i> Řazení dne${streak > 1 ? ` <span class="rounded-md bg-gold-100 px-1.5 py-0.5 text-[10px] text-gold-800 dark:bg-gold-900/50 dark:text-gold-200">série ${streak}</span>` : ''}</h2>
-                        <p class="mt-0.5 truncate text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(spec ? specLabel(spec) : '')}</p>
+                        <p class="mt-0.5 wrap-anywhere text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(spec ? specLabel(spec) : '')}</p>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done ? `Hotovo · ${attemptsText(done.attempts)}` : `${LEVELS[DAILY_LEVEL].cards} karet · stejné pro všechny`}</p>
                     </div>
                     <button type="button" data-action="sorting-daily" class="${done ? 'btn-3d-light bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100' : `btn-3d text-white ${ui.style.button}`} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">

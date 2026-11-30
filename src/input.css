@@ -3,6 +3,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Text se nikdy nezkracuje třemi tečkami (třídy a styly na zkracování jsou zakázané, hlídá tests/no-ellipsis.test.js): zalomí se
+   na další řádek. wrap-anywhere = dlouhé slovo bez místa na zalomení (jméno hráče, název) se zalomí i uvnitř a nevytlačí rozvržení
+   do šířky (na rozdíl od break-words zmenší i nejmenší šířku prvku ve flexu a mřížce). Česká slova dělí hyphens-auto (lang="cs"). */
+@layer utilities {
+    .wrap-anywhere { overflow-wrap: anywhere; }
+}
+
 @layer base {
     /* Hlavní barva brand-* z proměnných (kanály RGB); téma = atribut data-theme na <html> (look-themes.js), výchozí vínové jako dřív */
     :root,

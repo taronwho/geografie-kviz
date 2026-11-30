@@ -865,7 +865,7 @@
                 ${arenaOf(boss) ? img(arenaOf(boss), 'pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70', 'aria-hidden="true"') : ''}
                 <span class="boss-beams" aria-hidden="true"></span>
                 <div class="relative z-10 flex items-center justify-between gap-2">
-                    <p class="flex min-w-0 items-center gap-1.5 rounded-full bg-black/35 py-1 pl-1 pr-2.5 text-[11px] font-black uppercase tracking-widest text-gold-200 ring-1 ring-white/15">${h.topicIcon ? h.topicIcon(boss.topic) : ''}<span class="truncate">Boss týdne · ${esc(weekLabel(week))}</span></p>
+                    <p class="flex min-w-0 items-center gap-1.5 rounded-full bg-black/35 py-1 pl-1 pr-2.5 text-[11px] font-black uppercase tracking-widest text-gold-200 ring-1 ring-white/15">${h.topicIcon ? h.topicIcon(boss.topic) : ''}<span class="wrap-anywhere">Boss týdne · ${esc(weekLabel(week))}</span></p>
                     <span class="flex shrink-0 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-black text-white/90 ring-1 ring-white/15">Pokusy ${attemptsDots(used, cap)}</span>
                 </div>
                 <div class="relative z-10 mt-1 flex flex-col items-center">
@@ -905,7 +905,7 @@
                 ${portraitHtml(boss, status.stage, { size: 'h-28 w-28 [@media(max-height:770px)]:h-[4.5rem] [@media(max-height:770px)]:w-[4.5rem]', id: 'boss-portrait' })}
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="truncate text-[15px] font-black leading-tight">${esc(boss.name)}</p>
+                        <p class="wrap-anywhere text-[15px] font-black leading-tight">${esc(boss.name)}</p>
                         <span data-boss-stage-label class="boss-stage-chip shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">${esc(stageName(status.stage))}</span>
                     </div>
                     <div class="mt-1.5">${hpBarHtml(status.hp, { max: status.max })}</div>

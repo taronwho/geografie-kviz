@@ -385,9 +385,16 @@ test('Minihry dne na záložce Dnes: Řazení dne a Skládačka dne, rovnou do k
         assert.match((await specials(page.tab)).heading, /0\/5 hotovo/);
         info = await row(page.tab);
         assert.deepEqual({ status: info.status, text: info.text, cta: info.cta }, { status: 'new', text: Sorting.rowText(Sorting.SPEC_BY_ID.get(daily.spec)), cta: 'Hrát' });
+        // Celé a na jednom řádku (text se nikdy nezkracuje třemi tečkami; dlouhý by se zalomil a řádek zvýšil)
         const cut = await page.tab.evaluate((texts) => {
             const el = document.querySelector('#sorting-card [data-special-text]');
-            return texts.filter(text => { el.textContent = text; return el.scrollWidth > el.clientWidth + 1; });
+            const lines = () => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const tops = [...range.getClientRects()].filter(rect => rect.width > 0).map(rect => rect.top).sort((a, b) => a - b);
+                return tops.filter((top, i) => i === 0 || top - tops[i - 1] > 3).length;
+            };
+            return texts.filter(text => { el.textContent = text; return lines() > 1 || el.scrollWidth > el.clientWidth + 1; });
         }, rowTexts);
         assert.deepEqual(cut, [], `názvy vlastností se vejdou (${label})`);
         await repaint(page.tab);

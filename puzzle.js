@@ -622,7 +622,7 @@
             const share = stats && stats.total ? Math.round(stats.have / stats.total * 100) : 0;
             return `
                 <button type="button" data-action="puzzle-variant" data-variant="${variant}" aria-pressed="${on}" class="flex min-h-[4.5rem] min-w-0 flex-col items-start gap-1 rounded-2xl border-2 px-3 py-2 text-left transition-colors short:min-h-[4rem] short:py-1.5 ${on ? 'border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-100' : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}">
-                    <span class="flex w-full items-center gap-1.5 text-[15px] font-black leading-tight"><i data-lucide="${def.icon}" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1 truncate">${esc(def.title)}</span><i data-lucide="${on ? 'circle-check' : 'circle'}" class="h-4 w-4 shrink-0 ${on ? '' : 'opacity-40'}"></i></span>
+                    <span class="flex w-full items-center gap-1.5 text-[15px] font-black leading-tight"><i data-lucide="${def.icon}" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1 wrap-anywhere">${esc(def.title)}</span><i data-lucide="${on ? 'circle-check' : 'circle'}" class="h-4 w-4 shrink-0 ${on ? '' : 'opacity-40'}"></i></span>
                     <span data-puzzle-count="${variant}" class="text-xs font-bold tabular-nums leading-tight text-slate-600 dark:text-slate-300">${stats ? `Sbírka ${stats.have} / ${stats.total}` : 'Sbírka …'}</span>
                     <span class="block h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span data-puzzle-bar="${share}" class="block h-full rounded-full bg-teal-500"></span></span>
                 </button>`;
@@ -642,7 +642,7 @@
                 <section data-puzzle-daily="${info.done ? 'done' : 'open'}" class="${CARD} flex items-center gap-3 px-3 py-2.5 short:py-2" aria-labelledby="puzzle-daily-title">
                     <div class="min-w-0 flex-1">
                         <h3 id="puzzle-daily-title" class="flex items-center gap-1.5 text-[15px] font-black leading-tight text-slate-800 dark:text-slate-50"><i data-lucide="${info.done ? 'circle-check' : 'calendar-days'}" class="h-4 w-4 shrink-0 ${info.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-teal-600 dark:text-teal-400'}"></i> Skládačka dne</h3>
-                        <p data-puzzle-daily-label class="mt-0.5 truncate text-[13px] font-bold leading-snug ${info.done ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}">${esc(info.done ? info.label : `${info.label} · +${DAILY_XP} XP`)}</p>
+                        <p data-puzzle-daily-label class="mt-0.5 wrap-anywhere text-[13px] font-bold leading-snug ${info.done ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}">${esc(info.done ? info.label : `${info.label} · +${DAILY_XP} XP`)}</p>
                     </div>
                     <button type="button" data-action="puzzle-daily" class="${button} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
                         <i data-lucide="${info.done ? 'eye' : 'play'}" class="h-4 w-4"></i> ${info.done ? 'Ukázat' : info.playing ? 'Pokračovat' : 'Hrát'}
@@ -727,7 +727,7 @@
                         <span class="${CHIP}" aria-label="Složeno ${placedCount(g)} z ${g.size}"><i data-lucide="puzzle" class="h-4 w-4 text-teal-600 dark:text-teal-400"></i><span data-pz-placed>${placedCount(g)}</span><span class="text-xs font-bold text-slate-500 dark:text-slate-400">/ ${g.size}</span></span>
                         <span class="${CHIP}" aria-label="Tahy: ${g.moves}"><span class="text-xs font-bold text-slate-500 dark:text-slate-400">Tahy</span><span data-pz-moves>${g.moves}</span></span>
                         <span class="min-w-0 flex-1"></span>
-                        ${name ? `<span data-pz-named class="min-w-0 truncate rounded-xl bg-emerald-50 px-2.5 py-1.5 text-sm font-black text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-800">${esc(name)}</span>` : ''}
+                        ${name ? `<span data-pz-named class="min-w-0 wrap-anywhere rounded-xl bg-emerald-50 px-2.5 py-1.5 text-sm font-black text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-800">${esc(name)}</span>` : ''}
                         ${canGuess(g) ? `<button type="button" data-action="puzzle-guess" aria-expanded="${guessing}" class="flex min-h-[2.5rem] shrink-0 items-center gap-1.5 rounded-xl btn-3d-light bg-white px-2.5 text-sm font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="circle-help" class="h-4 w-4 text-gold-600 dark:text-gold-400"></i> Co to je?</button>` : ''}
                     </div>
                     <div data-pz-area class="flex min-h-0 flex-1 items-center justify-center">

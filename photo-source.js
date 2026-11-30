@@ -31,7 +31,18 @@
         const named = NAMED[body.toLowerCase()];
         return named === undefined ? whole : named;
     });
-    const clip = (text, max) => text.length <= max ? text : `${text.slice(0, max - 1).replace(/[\s,;:.–-]+\S*$/, '').trimEnd() || text.slice(0, max - 1)}…`;
+    // Delší text se nikdy neukáže zkrácený třemi tečkami: zůstanou jen celé věty, které se vejdou do max; když ani první věta ne, údaj se
+    // vynechá (celé podrobnosti jsou po odpovědi na Wikimedia Commons)
+    const clip = (text, max) => {
+        if (text.length <= max) return text;
+        let out = '';
+        for (const sentence of text.match(/[^.!?]+[.!?]+(?=\s|$)/g) || []) {
+            const next = `${out} ${sentence.trim()}`.trim();
+            if (next.length > max) break;
+            out = next;
+        }
+        return out;
+    };
     // HTML z metadat Commons na prostý text: bez skrytých značek (date QS:…), skriptů a stylů, bez značek, s dekódovanými entitami
     // a jednou mezerou místo bílých znaků; nejvýš max znaků
     const cleanText = (html, max = 200) => {
@@ -118,8 +129,7 @@
             const value = row.href
                 ? `<a href="${escapeHtml(row.href)}" target="_blank" rel="noopener noreferrer" class="${LINK}">${escapeHtml(row.value)}</a>`
                 : escapeHtml(row.value);
-            const clamp = row.key === 'description' ? 'line-clamp-3' : 'line-clamp-2';
-            return `<div data-source-row="${escapeHtml(row.key)}" class="flex gap-2"><dt class="w-16 shrink-0 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(row.label)}</dt><dd class="${clamp} min-w-0 break-words text-sm font-semibold text-slate-800 dark:text-slate-100">${value}</dd></div>`;
+            return `<div data-source-row="${escapeHtml(row.key)}" class="flex gap-2"><dt class="w-16 shrink-0 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(row.label)}</dt><dd class="min-w-0 wrap-anywhere text-sm font-semibold text-slate-800 dark:text-slate-100">${value}</dd></div>`;
         }).join('');
         const status = view.loading ? '<p data-source-status class="text-xs font-semibold text-slate-500 dark:text-slate-400" role="status">Načítám podrobnosti…</p>'
             : view.error ? `<p data-source-status class="text-xs font-semibold text-slate-500 dark:text-slate-400" role="status">${escapeHtml(view.error)}</p>` : '';
