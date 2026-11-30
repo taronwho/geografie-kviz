@@ -2640,11 +2640,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-card-fav { color: #fff; background: radial-gradient(circle at 35% 30%, #ff9ab8, #d4245c 75%); box-shadow: 0 0 0 1.5px #fbf3e0, 0 1px 2px rgb(120 20 50 / 0.4); }
 .hn-card-fav svg { fill: currentColor; stroke-width: 2.5; }
 .hn-deco { filter: drop-shadow(0 3px 2px rgb(30 15 5 / 0.45)); }
-.hn-mess { display: block; }
-.hn-mess-stebla > span { position: absolute; left: 0; top: 45%; width: 100%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #c9a45c, #e9cf8a 60%, #b48a42); box-shadow: 0 1px 0 rgb(60 35 10 / 0.45); }
-.hn-mess-stebla > span + span { top: 65%; left: 18%; width: 72%; rotate: 9deg; }
-.hn-mess-pirko img { filter: drop-shadow(0 1px 1px rgb(30 15 5 / 0.5)); }
-.hn-m0 { rotate: -18deg; } .hn-m1 { rotate: 24deg; } .hn-m2 { rotate: 14deg; } .hn-m3 { rotate: -30deg; } .hn-m4 { rotate: 6deg; } .hn-m5 { rotate: 40deg; }
+.hn-mess { display: block; filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)); }
 .hn-sweep { left: 46%; top: 80%; width: 22px; height: 14px; }
 .hn-straw { border-radius: 2px; background: linear-gradient(180deg, transparent 40%, #e0c37a 40%, #e0c37a 62%, transparent 62%); }
 .hn-fxbox > .hn-sip, .hn-fxbox > .hn-sweep { display: none; }

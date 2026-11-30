@@ -300,11 +300,11 @@
     const EXTRA_TAB = { id: 'navic', label: 'Navíc', icon: 'star' };
     // Animace péče navíc (react): voda kapky, úklid odlétající stébla, zima teplo, učení srdíčka
     const EXTRA_FX = { voda: 'drink', uklid: 'sweep', zima: 'warm', uceni: 'pet' };
-    // Karty potřeb navíc bez předmětu (ikona Lucide jako zástupný obrázek, docs/OBRAZKY.md oddíl 52)
+    // Karty potřeb navíc bez předmětu: vlastní obrázek (icons/hnizdo/<art>.webp, docs/OBRAZKY.md oddíl 52), ve skladu nejsou
     const EXTRA_CARD = {
-        voda: { icon: 'waves', effect: 'Zdarma · peříčko' },
-        uceni: { name: 'Otázka z kvízu', icon: 'graduation-cap', effect: 'Správně = peříčka' },
-        uklid: { name: 'Vymést hnízdo', icon: 'brush', effect: 'Zdarma · peříčka' }
+        voda: { art: 'predmet-miska-vody', effect: 'Zdarma · peříčko' },
+        uceni: { name: 'Otázka z kvízu', art: 'predmet-otazka', effect: 'Správně = peříčka' },
+        uklid: { name: 'Vymést hnízdo', art: 'predmet-kostet', effect: 'Zdarma · peříčka' }
     };
     const EXTRA_SOURCE = {
         zima: 'V zimě hřeje pletená šála (nespotřebuje se) nebo dečka. Šálu dá Mudrlant, další je v Tržnici.'
@@ -317,10 +317,13 @@
         const spots = Photo.DECO_AT[DECO_PLACE(place)];
         return `<div data-nest-layer="vyzdoba" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${list.map(d => `<img src="${esc(Nest.itemArt(d.id))}" alt="" draggable="false" data-deco="${d.id}" data-slot="${d.slot}" class="hn-deco absolute object-contain" ${at(...spots[d.slot])}>`).join('')}</div>`;
     };
-    // Nepořádek v hnízdě (úklid čeká): pár stébel a pírek na mechu kolem nohou (souřadnice pozadí; zástupně CSS stébla a obrázek
-    // pírka, docs/OBRAZKY.md oddíl 52 má obrázek nepořádku)
-    const MESS = [[0.25, 0.55, 'stebla', -18], [0.33, 0.565, 'pirko', 24], [0.63, 0.56, 'stebla', 14], [0.7, 0.548, 'pirko', -30], [0.41, 0.572, 'stebla', 6], [0.54, 0.57, 'pirko', 40]];
-    const messLayer = (place) => `<div data-nest-layer="neporadek" data-nest-mess aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${MESS.map(([x, y, kind, deg], i) => `<span class="hn-mess hn-mess-${kind} hn-m${i} absolute" data-deg="${deg}" ${at(x, place === 'krmitko' ? y + 0.07 : y, 0.06, 0.03)}>${kind === 'pirko' ? img(`${ART}/pericko.webp`, 'h-full w-full object-contain') : '<span></span><span></span>'}</span>`).join('')}</div>`;
+    // Nepořádek v hnízdě (úklid čeká): obrázek stébel, větviček a pírek v řadě na mechu kolem nohou, za tvorem (souřadnice pozadí,
+    // x, y, šířka, výška; icons/hnizdo/hnizdo-neporadek.webp, docs/OBRAZKY.md č. 1548); ve Vánočním krmítku o kus níž na seně
+    const MESS_AT = [0.25, 0.56, 0.5, 0.046];
+    const messLayer = (place) => {
+        const [x, y, w, h] = MESS_AT;
+        return `<div data-nest-layer="neporadek" data-nest-mess aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${ART}/hnizdo-neporadek.webp" alt="" draggable="false" class="hn-mess absolute object-contain" ${at(x, place === 'krmitko' ? y + 0.07 : y, w, h)}></div>`;
+    };
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
     const MARKET_CATS = [
         { id: 'jidlo', label: 'Jídlo', has: (item) => item.need === 'hlad' && !item.tone },
@@ -462,7 +465,7 @@
         // Vpravo dole: Víc (zásoba jako přehled, sklad vajec, hlídání…); věci se používají ze záložek pod scénou (invHtml)
         // (s tvorem či vejcem ve scéně i Foťák: fotka na sdílení, oddíl 22)
         const sceneMore = (photo = false) => `<div class="absolute bottom-2 right-2 z-10 flex items-end gap-1.5">
-                ${photo ? '<button type="button" data-action="nest-photo" aria-label="Foťák: fotka na sdílení" class="hn-plaque flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-xl px-2"><i data-lucide="image" class="h-[18px] w-[18px]"></i></button>' : ''}
+                ${photo ? `<button type="button" data-action="nest-photo" aria-label="Foťák: fotka na sdílení" class="hn-plaque flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-xl px-1.5">${img(`${ART}/ikona-fotak.webp`, 'h-8 w-8 object-contain')}</button>` : ''}
                 <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="${SCENE_MORE}"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
             </div>`;
         const homeSceneBtn = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${SCENE_BTN}"><i data-lucide="bird" class="ml-1.5 h-4 w-4"></i>Hnízdo</button>`;
@@ -681,7 +684,7 @@
                 }
                 const card = EXTRA_CARD[x.id];
                 cards.push({
-                    item: '', kind: x.id === 'uceni' ? 'learn' : 'extra', need: x.id, name: x.id === 'voda' ? x.water.name : card.name, icon: card.icon, ready: !x.today,
+                    item: '', kind: x.id === 'uceni' ? 'learn' : 'extra', need: x.id, name: x.id === 'voda' ? x.water.name : card.name, art: card.art, ready: !x.today,
                     why: x.id === 'uceni' ? 'Na dnes je naučeno. Další otázka přijde za pár dní.' : 'Na dnes už hotovo.', effect: x.today ? 'Na dnes hotovo' : card.effect, free: x.id !== 'uceni'
                 });
             }
@@ -702,7 +705,7 @@
             const buy = cd.kind === 'buy';
             const drag = cd.ready && !buy && (cd.item || cd.free) ? ` data-care-drag="${cd.item}" data-care-need="${cd.kind === 'care' || cd.kind === 'extra' ? cd.need : cd.kind}"` : '';
             const label = buy ? `${name}: ${cd.effect}. Koupit za ${item.price} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${cd.effect}. ${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
-            const art = cd.item ? img(Nest.itemArt(cd.item), 'h-full w-full object-contain') : `<span class="hn-disc flex h-full w-full items-center justify-center rounded-full"><i data-lucide="${cd.icon}" class="h-5 w-5"></i></span>`;
+            const art = cd.item ? img(Nest.itemArt(cd.item), 'h-full w-full object-contain') : cd.art ? img(`${ART}/${cd.art}.webp`, 'h-full w-full object-contain') : `<span class="hn-disc flex h-full w-full items-center justify-center rounded-full"><i data-lucide="${cd.icon}" class="h-5 w-5"></i></span>`;
             return `<button type="button" data-action="${buy ? 'nest-buy-item' : 'nest-use'}" data-kind="${cd.kind}" data-item="${cd.item}"${cd.need ? ` data-need="${cd.need}"` : ''} data-ready="${cd.ready ? 1 : 0}"${cd.ready ? '' : ` data-why="${esc(cd.why)}"`}${drag} aria-label="${esc(label)}" class="hn-card hn-card-${buy ? 'buy' : item ? item.tier : 'free'}${cd.hot ? ' hn-card-hot' : ''}${cd.ready ? '' : ' hn-card-off'} relative flex flex-col items-center rounded-xl px-1 pb-1.5 pt-1.5 text-center">
                 ${cd.n ? `<span class="hn-card-n absolute right-1.5 top-1 text-[11px] font-black leading-none tabular-nums">${cd.n}×</span>` : ''}
                 ${cd.fav ? '<span data-card-fav class="hn-card-fav absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded-full" aria-hidden="true"><i data-lucide="heart" class="h-2.5 w-2.5"></i></span>' : ''}
