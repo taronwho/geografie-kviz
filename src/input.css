@@ -2062,6 +2062,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 [data-light="soumrak"] .hn-shadow { left: 17%; background: radial-gradient(closest-side, rgb(40 16 20 / 0.8), rgb(40 16 20 / 0.4) 55%, transparent); }
 [data-light="noc"] .hn-shadow { background: radial-gradient(closest-side, rgb(6 10 30 / 0.8), rgb(6 10 30 / 0.4) 55%, transparent); }
 .hn-perch .hn-shadow { left: 18%; width: 64%; top: 85%; height: 8%; background: radial-gradient(closest-side, rgb(18 12 6 / 0.7), rgb(18 12 6 / 0.32) 55%, transparent); }
+/* Vánoční krmítko: přední okraj ptačího hnízda. Krytý je jen pod otvorem hnízda (elipsa otvoru zhruba x 0,31–0,66, okraj vpředu
+   na 0,515 výšky obrázku), nad okrajem je tvor celý vidět – žádné průsvitné prolnutí přes hýlka */
+.hn-front-krm { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(ellipse 37% 34% at 50% 9%, transparent 94%, #000 100%); mask-image: radial-gradient(ellipse 37% 34% at 50% 9%, transparent 94%, #000 100%); }
 .hn-front { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 55%, transparent 100%); }
 .hn-dim { background: rgb(8 12 32 / 0.5); }
 .hn-dim-on { animation: hnDim 3.5s ease both; }
