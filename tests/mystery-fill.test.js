@@ -137,6 +137,10 @@ test('denní výběr tajemné otázky na čtvrt roku od FILL_FROM (možnosti jak
         assert.deepEqual(clues.slice(0, 4), before.slice(0, 4));
         assert.deepEqual(clues.map(clue => clue.title).slice(1, 4), ['Od Prahy', 'Slepá mapa', 'Fakta']);
         assert.deepEqual(clues.slice(4, 6).map(clue => clue.parts[0].type).sort(), ['near', 'others'], titles(clues));
+        // Od 1. 12. (MAP_LATE_FROM): slepá mapa až po kraji – ukáže místo přesněji
+        const later = M.buildClues(data, { topicTitle: ctx.topic.title, day: M.MAP_LATE_FROM }).map(clue => clue.title);
+        assert.ok(later.indexOf('Slepá mapa') > later.findIndex(title => /Fakta/.test(title)), later.join(' / '));
+        t.diagnostic(`Pyšely od 1. 12.: ${later.join(' / ')}`);
         t.diagnostic(`Pyšely 30. 11.: ${clues.map(clue => `${clue.n}. ${clue.title}: ${clue.parts.map(part => part.type === 'facts' ? part.facts.map(fact => `${fact.label} ${fact.value}`).join(', ')
             : part.type === 'others' ? part.names.join(', ') : part.type === 'near' ? `${part.name} (${part.km} km)` : part.text || part.type).join(' + ')}`).join(' | ')}`);
     }
