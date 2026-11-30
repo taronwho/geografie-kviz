@@ -322,6 +322,6 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
 - **Hodnota:** předání do dobrých rukou 150 peříček za vejce (vylíhnutý +100 proti běžné sově), vypuštění 60 peříček.
 - **Ve hře:** super vejce má vlastní obrázek (nepřebarvuje se), v hnízdě zlatou záři a jiskry, nápovědu („Že by dráček?“) a v nadpisu své
   jméno; líhne se z vlastních skořápek. Zisk oslaví karta s obrázkem vejce (série, štěstí, svátek, turnaj), ve skladu má řádek
-  „Super vzácné · nevychladne“. Vývojářský režim umí libovolné super vejce i tvora.
+  „Nikdy nevychladne“ (fialový lem). Vývojářský režim umí libovolné super vejce i tvora.
 - **Obrázky:** 5 fází × 4 výrazy + křídla jako u sov. Výrazy jsou nově **vrstvy jen s očima** pro všechny druhy (i sovy), aby se
   `icons/hnizdo` vešlo pod 18 MB; hra je vždy klade přes tělo, takže vypadají stejně.
