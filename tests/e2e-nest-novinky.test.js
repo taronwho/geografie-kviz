@@ -1,4 +1,4 @@
-// Hnízdo, oddíl 21 (docs/SOVICKA.md) v prohlížeči: záložka Navíc (miska s vodou, úklid přetažením karty na hnízdo, učení otázkou
+// Hnízdo, oddíl 22 (docs/SOVICKA.md) v prohlížeči: záložka Navíc (miska s vodou, úklid přetažením karty na hnízdo, učení otázkou
 // z kvízu, v zimě šála, tučňák zimu miluje), oblíbené jídlo se srdíčkem po objevu, výzdoba (koupě, umístění, nezakryje tvora ani
 // ovládání), foťák (fotka 1080 × 1350, sdílení souborem přes navigator.share, jinak stažení PNG), migrace staršího uložení a telefon:
 // Hnízdo se záložkou Navíc a okna Učení, Výzdoba a Fotka se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu,
@@ -118,7 +118,7 @@ const dragToCreature = async (tab, from) => {
 const rect = (box) => box && { l: box.x, t: box.y, r: box.x + box.width, b: box.y + box.height };
 const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
 
-test('Hnízdo oddíl 21: Navíc, oblíbené jídlo, učení, úklid, zima, výzdoba, foťák a telefon', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzdoba, foťák a telefon', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -302,7 +302,7 @@ test('Hnízdo oddíl 21: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
             for (const colorScheme of ['light', 'dark']) {
                 const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-                const { context, tab, problems } = await open({ state: seeded({ day: WINTER, sp: 'robot', items: { venecek: 1, lucernicka: 1, olejnicka: 1 }, extra: { fv: { hlad: Nest.addDays(WINTER, -3) } } }), day: WINTER, viewport, colorScheme });
+                const { context, tab, problems } = await open({ state: seeded({ day: WINTER, sp: 'robot', items: { venecek: 1, lucernicka: 1, olejnicka: 1 }, extra: { fv: { hlad: Nest.addDays(WINTER, -3), nalada: Nest.addDays(WINTER, -2) } } }), day: WINTER, viewport, colorScheme });
                 await tab.click('[data-action="nest-tab"][data-tab="navic"]');
                 await assertFits(tab, `${label}: Hnízdo, záložka Navíc`);
                 // Sedm záložek v jednom řádku, žádná nepřetéká

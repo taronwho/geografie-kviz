@@ -1,4 +1,4 @@
-// Hnízdo, oddíl 21 (docs/SOVICKA.md): oblíbené jídlo a hračka podle druhu, věci jen pro některé druhy, potřeby navíc (voda, učení,
+// Hnízdo, oddíl 22 (docs/SOVICKA.md): oblíbené jídlo a hračka podle druhu, věci jen pro některé druhy, potřeby navíc (voda, učení,
 // úklid, teplo v zimě), výzdoba, migrace uložení na verzi 5, sloučení zařízení a rozvržení fotky z foťáku (nest-photo.js layout).
 const test = require('node:test');
 const assert = require('node:assert/strict');

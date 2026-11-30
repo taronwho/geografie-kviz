@@ -7674,13 +7674,155 @@ Kam a přiložit jako č. 1467.
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of crushed hazelnuts and walnuts, warm nut brown with visible nut pieces, two whole hazelnuts with their little caps on top, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-## 52. Hnízdo – oblíbené jídlo, hračky, péče podle druhu, výzdoba a foťák (č. 1500–1522)
+## 51. Hnízdo – Novoroční želvička a Půlnoční výzva (č. 1500–1526)
 
-**Stav: prompty napsané, obrázky zatím nevygenerované (30. 11. 2026).** Ve hře jsou zástupné obrázky: předměty mají v `nest.js` `ITEMS[…].ph` (existující ikona předmětu), karty Navíc a Foťák ikonu Lucide a nepořádek pírko a stébla z CSS (`docs/SOVICKA.md` oddíl 21). Po vygenerování: uložit do `branding/hnizdo/` pod názvem z nadpisu, spustit `python3 scripts/hnizdo-art.py <název bez přípony>` (předměty se zpracují jako ostatní `predmet-*`, `hnizdo-neporadek` a `ikona-fotak` jako ozdoby; seznam v `tests/hnizdo-art.test.js` doplnit), u předmětu smazat `ph` v `nest.js`, u karet Navíc a Foťáku přepnout ikonu na obrázek (`nest-ui.js` `EXTRA_CARD`, `sceneMore`, `messLayer`).
+**Stav: dodáno, zapojeno (30. 11. 2026).** Novoroční tvor **Želvička pro štěstí** (`nest.js` `SPECIES.zelvicka`) se líhne z **Novoročního vejce** (`SUPER_EGGS.novorocni`), které hráč dostane za **Půlnoční výzvu** (`midnight.js`, 31. 12. od 18:00 do 1. 1.); pravidla v `docs/SOVICKA.md` (oddíl 21). Všech 27 obrázků je v `branding/hnizdo/` (ikona v `branding/ikony/`), `python3 scripts/hnizdo-art.py` z nich udělal `icons/hnizdo/*.webp` (i skořápky a pootevřené oko), `python3 scripts/hnizdo-barvy.py zelvicka` barvy v `icons/hnizdo/barvy/` a `python3 scripts/topic-icons.py pulnocni-vyzva` ikonu karty. Zástupné obrázky (přebarvený ptakopysk a Říční vejce, `stand`) jsou pryč.
 
-Postup jako u předmětů v oddílech 45 a 50: Seedream 5.5, přiložit **jen** maskota `branding/sova-original.jpg` (vzor stylu), neprůhledné tmavě šedé pozadí #2d3034 (skript ho vyřízne), jedna varianta. Čtverec 1 : 1 (1K), jen vlaječky a nepořádek 16 : 9 (široké pozice ve scéně). Celkem 23 obrázků.
+Vznikly v Seedream 5.5 (ElevenLabs, flow `z9RwWAm8DBjyQtzr0wQv`, uzly pojmenované `<č.> <soubor>`), vždy jedna varianta, neprůhledné pozadí, 1 : 1, 1K. Přílohy: maskot (uzel `HjhKht9wU4yNBH5DV347`), šedé oválné vejce (uzel `Ns2Ir19jeOgnHSpQRavE`), pro fáze 1–4 a výrazy dospělé přímo uzel hotové dospělé (`78YlAgntcjTE6xLWGzCe`), pro výrazy fází 1–4 uzel hotového těla té fáze. Celkem 28 generací za **3 001 kreditů** (stav účtu před a po: 90 039 → 93 040): vejce a fáze 1–4 po 131, dospělá, 20 výrazů a ikona po 102. Jednou se opakovala ikona karty (č. 1526): první návrh měl ručičky na čtyři hodiny místo na dvanáct, uzel má v názvu „(zamítnuto: ručičky ne na 12)“; oprava promptu (obě ručičky svisle nahoru, bez čísel a čárek) je níž. Mladší fáze vyšly velikostí podobné dospělé (rozdíl dělá hra měřítkem fáze), liší se hlavou, očima a krunýřem; prskavku má jen dospělá.
 
-### 1500. `predmet-rybicka.png` – Rybička (oblíbené jídlo tučňáka, albatrosa a pterodaktyla)
+Celkem **27 obrázků**: Novoroční vejce (č. 1500), 5 fází těla (č. 1501–1505), 4 výrazy ke každé fázi (č. 1506–1525) a ikona karty Půlnoční výzvy (č. 1526). Želvička nemá křídla (`wings: false`), takže snímky křídel nejsou; skořápky na líhnutí (`skorapka-novorocni-spodni`, `-vicko`) a pootevřené oko (`-mrk`) dělá skript sám. Odhad: asi 2 900 kreditů (vejce a fáze 1–4 se dvěma přílohami 5 × 131, dospělá, 20 výrazů a ikona s jednou přílohou 22 × 102).
+
+Postup (Seedream 5.5, 1 : 1, rozlišení 1K, neprůhledné pozadí, vždy jedna varianta) jako u super vzácných tvorů (oddíl 46) a hýlka (oddíl 48):
+
+1. **Novoroční vejce**: přiložit maskota (`branding/sova-original.jpg`, vzor stylu) a šedé oválné vejce `branding/hnizdo/vejce-ovalne-hladke.png` (jen velikost, poloha a tloušťka obrysu).
+2. **Dospělá želvička (fáze 5)**: přiložit jen maskota.
+3. **Fáze 1–4**: přiložit maskota a hotovou dospělou (č. 1505).
+4. **Výrazy**: úprava hotového těla, přiložit **jen** to tělo.
+5. **Ikona karty**: přiložit jen maskota.
+
+Zapojení (provedeno 30. 11. 2026): vejce a těla do `branding/hnizdo/` (`vejce-novorocni.png`, `hnizdo-zelvicka-<1–5>[-<výraz>].png`) a `python3 scripts/hnizdo-art.py`; pak `python3 scripts/hnizdo-barvy.py zelvicka` (barvy, pravidlo je připravené), v `nest.js` smazat `stand` u `zelvicka` a `novorocni`, v `src/input.css` smazat přebarvení zástupných obrázků (`[data-owl^="zelvicka"]`, `[data-super-egg="novorocni"]`) a v testech `tests/hnizdo-art.test.js` přibude druh sám. Ikona do `branding/ikony/pulnocni-vyzva.png`, `python3 scripts/topic-icons.py pulnocni-vyzva` a v `midnight.js` `ART = ART_FINAL`.
+
+### Vejce (č. 1500)
+
+### 1500. `vejce-novorocni.png` – Novoroční vejce (želvička)
+
+Kam: Hnízdo – sváteční super vzácné vejce (jen za Půlnoční výzvu na Silvestra), vylíhne se z něj Želvička pro štěstí; v hnízdě, ve skladu a v oslavě. Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a festive New Year egg that looks like a real leathery turtle egg: slightly oval, a soft matte leathery shell with a few gentle dimples and one small soft wrinkle, colored fresh spring green that blends into warm shiny gold towards the top, decorated with several small bright green four-leaf clovers scattered over the shell (each with four rounded heart-shaped leaves and a tiny stem), a soft white highlight; bold, simple and clearly readable even as a small 48 px icon. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no sand, no shadow, and nothing around the egg: no glow, no sparkles, no fireworks, no confetti floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### Želvička – těla (č. 1501–1505)
+
+Šablona těla je stejná jako v oddíle 46 (KIND, POSE, MOUTH = mouth, DESC níže; YOUNGER pro fázi 5, ADULT pro fáze 1–4, STAGE 1–5 doplněné o krunýř a čtyřlístek; prskavka jen u dospělé, mladším ji věta „Important“ zakazuje). Plné prompty:
+
+- KIND: `a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal`
+- POSE: `standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible`
+- DESC: `a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail`
+
+### 1505. `hnizdo-zelvicka-5.png` – Želvička pro štěstí – dospělá
+
+Kam: Hnízdo – novoroční tvor (fáze dospělá, v tlapce prskavka); tělo pro výrazy a animace, v hnízdě, v Sovím lese, v Albu sbírky a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it is the same individual creature one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same creature growing up. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 5 of 5 – adult: the full adult look with accurate features, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look, lifting its front left paw a little and proudly holding a small lit golden New Year sparkler in it, with a few tiny golden star-shaped sparks close to the sparkler tip, all inside its outline area (no glow around the turtle, no confetti, no other props). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1501. `hnizdo-zelvicka-1.png` – Želvička pro štěstí – mláďátko
+
+Kam: Hnízdo – novoroční tvor (fáze mláďátko); tělo pro výrazy a animace, v hnízdě, v Sovím lese a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotovou dospělou `hnizdo-zelvicka-5.png` (č. 1505).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 1 of 5 – newly hatched baby: a tiny round chubby body, a very oversized head and huge round eyes in the species' eye color, tiny stubby limbs, a freshly hatched turtle with a small soft rounded shell that is still pale green-gold, the four-leaf clover on it tiny and faint, a tiny pale egg tooth on the tip of the snout. Important: a newly hatched turtle has a SMALL, soft, pale shell and a very big head, NO sparkler and NO accessories. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1502. `hnizdo-zelvicka-2.png` – Želvička pro štěstí – mládě
+
+Kam: Hnízdo – novoroční tvor (fáze mládě); tělo pro výrazy a animace, v hnízdě, v Sovím lese a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotovou dospělou `hnizdo-zelvicka-5.png` (č. 1505).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 2 of 5 – small baby: a round chubby body, a big head and big eyes in the species' eye color, still very young but clearly a little older than a newly hatched baby (a slightly longer body, limbs and tail), the shell a little bigger and turning golden brown, the four-leaf clover on it small but clear. Important: still a tiny baby turtle, NO sparkler and NO accessories. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1503. `hnizdo-zelvicka-3.png` – Želvička pro štěstí – odrostlé mládě
+
+Kam: Hnízdo – novoroční tvor (fáze odrostlé mládě); tělo pro výrazy a animace, v hnízdě, v Sovím lese a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotovou dospělou `hnizdo-zelvicka-5.png` (č. 1505).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 3 of 5 – chubby clumsy youngster, clearly still a baby: a round plump body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy, the shell rounder and smoother than an adult's, with the four-leaf clover clearly visible. Important: NO sparkler and NO accessories yet. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1504. `hnizdo-zelvicka-4.png` – Želvička pro štěstí – dospívající
+
+Kam: Hnízdo – novoroční tvor (fáze dospívající); tělo pro výrazy a animace, v hnízdě, v Sovím lese a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotovou dospělou `hnizdo-zelvicka-5.png` (č. 1505).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a youngster, a bit awkward, long legs, almost the full adult look and markings, the head slightly larger than an adult's, a curious, slightly unsure look, the shell almost as high as an adult's. Important: NO sparkler yet. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### Želvička – výrazy (č. 1506–1525)
+
+Každé tělo dostane 4 výrazy jako úpravu hotového obrázku: přiložit **jen** dané tělo. Prompty jsou stejné jako v oddílech 46 a 48 (u dospělé zůstane prskavka beze změny, mění se jen oči):
+
+**Výraz `zavrene` – zavřené oči (spánek, mrknutí)** (soubor `<tělo>-zavrene.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes peacefully closed, drawn as gentle downward-curved lines, the eyelids in the surrounding skin, scale, metal or feather color, a relaxed sleepy face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**Výraz `stastne` – šťastné oči** (soubor `<tělo>-stastne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes happily squeezed shut as upward-curved arcs like ^ ^, a joyful smiling face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**Výraz `smutne` – smutné oči** (soubor `<tělo>-smutne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes open but sad: the eyelids drooping halfway down towards the outer corners, the pupils looking slightly down, a small shine in the eyes, a sad face, no tears. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**Výraz `velke` – velké lesklé oči (hlad, překvapení)** (soubor `<tělo>-velke.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes opened extra wide and round with large pupils and two big white sparkle highlights in each eye, an eager hopeful look. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1506 | `hnizdo-zelvicka-1-zavrene.png` | `hnizdo-zelvicka-1.png` (Želvička – mláďátko) |
+| 1507 | `hnizdo-zelvicka-1-stastne.png` | `hnizdo-zelvicka-1.png` (Želvička – mláďátko) |
+| 1508 | `hnizdo-zelvicka-1-smutne.png` | `hnizdo-zelvicka-1.png` (Želvička – mláďátko) |
+| 1509 | `hnizdo-zelvicka-1-velke.png` | `hnizdo-zelvicka-1.png` (Želvička – mláďátko) |
+| 1510 | `hnizdo-zelvicka-2-zavrene.png` | `hnizdo-zelvicka-2.png` (Želvička – mládě) |
+| 1511 | `hnizdo-zelvicka-2-stastne.png` | `hnizdo-zelvicka-2.png` (Želvička – mládě) |
+| 1512 | `hnizdo-zelvicka-2-smutne.png` | `hnizdo-zelvicka-2.png` (Želvička – mládě) |
+| 1513 | `hnizdo-zelvicka-2-velke.png` | `hnizdo-zelvicka-2.png` (Želvička – mládě) |
+| 1514 | `hnizdo-zelvicka-3-zavrene.png` | `hnizdo-zelvicka-3.png` (Želvička – odrostlé mládě) |
+| 1515 | `hnizdo-zelvicka-3-stastne.png` | `hnizdo-zelvicka-3.png` (Želvička – odrostlé mládě) |
+| 1516 | `hnizdo-zelvicka-3-smutne.png` | `hnizdo-zelvicka-3.png` (Želvička – odrostlé mládě) |
+| 1517 | `hnizdo-zelvicka-3-velke.png` | `hnizdo-zelvicka-3.png` (Želvička – odrostlé mládě) |
+| 1518 | `hnizdo-zelvicka-4-zavrene.png` | `hnizdo-zelvicka-4.png` (Želvička – dospívající) |
+| 1519 | `hnizdo-zelvicka-4-stastne.png` | `hnizdo-zelvicka-4.png` (Želvička – dospívající) |
+| 1520 | `hnizdo-zelvicka-4-smutne.png` | `hnizdo-zelvicka-4.png` (Želvička – dospívající) |
+| 1521 | `hnizdo-zelvicka-4-velke.png` | `hnizdo-zelvicka-4.png` (Želvička – dospívající) |
+| 1522 | `hnizdo-zelvicka-5-zavrene.png` | `hnizdo-zelvicka-5.png` (Želvička – dospělá) |
+| 1523 | `hnizdo-zelvicka-5-stastne.png` | `hnizdo-zelvicka-5.png` (Želvička – dospělá) |
+| 1524 | `hnizdo-zelvicka-5-smutne.png` | `hnizdo-zelvicka-5.png` (Želvička – dospělá) |
+| 1525 | `hnizdo-zelvicka-5-velke.png` | `hnizdo-zelvicka-5.png` (Želvička – dospělá) |
+
+### Ikona karty (č. 1526)
+
+### 1526. `pulnocni-vyzva.png` – Půlnoční výzva
+
+Kam: záložka Dnes (karta Půlnoční výzvy, 31. 12. a 1. 1.), úvod a výsledek výzvy, štítek v hlavičce během hry. Do `branding/ikony/`, převést `python3 scripts/topic-icons.py pulnocni-vyzva`. Karta je tmavomodrá jako noční nebe, ikona na ní musí být dobře vidět. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: one very simple, bold, chunky round golden alarm clock with two little bells on top, its face cream-white with both hands pointing straight up to twelve (midnight), and behind its upper right edge one bright firework burst in magenta and gold with a few simple star sparks; the clock outline stays clearly separated from the firework. No numbers on the clock face, no text, no extra props, no small details. Must stay clearly readable as a tiny 28 px icon on a dark navy card. Colors: warm gold, cream white, magenta, a touch of light blue. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+Použitá oprava (první návrh měl ručičky na čtyři hodiny):
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: one very simple, bold, chunky round golden alarm clock with two little bells on top, its face plain cream-white showing exactly midnight: BOTH clock hands point straight up, vertically, from the center to the top of the face, the short thick hour hand lying exactly on top of the long minute hand so they look like one single upright line pointing at the top (12 o'clock position); behind its upper right edge one bright firework burst in magenta and gold with a few simple star sparks; the clock outline stays clearly separated from the firework. No numbers and no tick marks on the clock face, no text, no extra props, no small details. Must stay clearly readable as a tiny 28 px icon on a dark navy card. Colors: warm gold, cream white, magenta, a touch of light blue. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+
+## 52. Hnízdo – oblíbené jídlo, hračky, péče podle druhu, výzdoba a foťák (č. 1530–1553)
+
+**Stav: prompty napsané, obrázky zatím nevygenerované (30. 11. 2026).** Ve hře jsou zástupné obrázky: předměty mají v `nest.js` `ITEMS[…].ph` (existující ikona předmětu), karty Navíc a Foťák ikonu Lucide a nepořádek pírko a stébla z CSS (`docs/SOVICKA.md` oddíl 22). Po vygenerování: uložit do `branding/hnizdo/` pod názvem z nadpisu, spustit `python3 scripts/hnizdo-art.py <název bez přípony>` (předměty se zpracují jako ostatní `predmet-*`, `hnizdo-neporadek` a `ikona-fotak` jako ozdoby; seznam v `tests/hnizdo-art.test.js` doplnit), u předmětu smazat `ph` v `nest.js`, u karet Navíc a Foťáku přepnout ikonu na obrázek (`nest-ui.js` `EXTRA_CARD`, `sceneMore`, `messLayer`).
+
+Postup jako u předmětů v oddílech 45 a 50: Seedream 5.5, přiložit **jen** maskota `branding/sova-original.jpg` (vzor stylu), neprůhledné tmavě šedé pozadí #2d3034 (skript ho vyřízne), jedna varianta. Čtverec 1 : 1 (1K), jen vlaječky a nepořádek 16 : 9 (široké pozice ve scéně). Celkem 24 obrázků.
+
+### 1530. `predmet-rybicka.png` – Rybička (oblíbené jídlo tučňáka, albatrosa a pterodaktyla)
 
 Kam: Hnízdo – jídlo (karta Nakrmit, Tržnice › Jídlo). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7688,7 +7830,7 @@ Kam: Hnízdo – jídlo (karta Nakrmit, Tržnice › Jídlo). Přiložit: `brand
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: one small plump cartoon silver sardine fish with a soft blue back, shiny silver belly and a little forked tail, lying on a single green leaf, fresh and appetizing, simple friendly shape, the fish has a plain round dot eye and no smile. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1501. `predmet-seminka.png` – Semínka (oblíbené jídlo hýla, slepice a pštrosa)
+### 1531. `predmet-seminka.png` – Semínka (oblíbené jídlo hýla, slepice a pštrosa)
 
 Kam: Hnízdo – jídlo. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7696,7 +7838,7 @@ Kam: Hnízdo – jídlo. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small open burlap sack pouring a little heap of mixed bird seeds: striped sunflower seeds, round golden millet and a few pumpkin seeds spilling in front of it, warm natural colors. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1502. `predmet-olejnicka.png` – Olejnička (oblíbené „jídlo“ robota Šroubka)
+### 1532. `predmet-olejnicka.png` – Olejnička (oblíbené „jídlo“ robota Šroubka)
 
 Kam: Hnízdo – jídlo jen pro robota. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7704,7 +7846,7 @@ Kam: Hnízdo – jídlo jen pro robota. Přiložit: `branding/sova-original.jpg`
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a cute small vintage oil can made of polished brass and teal-painted metal, round body, long thin curved spout with one shiny golden oil drop at its tip, a little thumb pump lever on the handle, friendly toy-like look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1503. `predmet-papricka.png` – Pálivá paprička (oblíbené jídlo dráčka)
+### 1533. `predmet-papricka.png` – Pálivá paprička (oblíbené jídlo dráčka)
 
 Kam: Hnízdo – jídlo. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7712,7 +7854,7 @@ Kam: Hnízdo – jídlo. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: one glossy bright red chili pepper with a curly green stem, slightly curved, with a tiny cartoon warm glow around its tip suggesting it is hot, appetizing and cute, no face. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1504. `predmet-datle.png` – Datle (oblíbené jídlo fénixe)
+### 1534. `predmet-datle.png` – Datle (oblíbené jídlo fénixe)
 
 Kam: Hnízdo – jídlo. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7720,7 +7862,7 @@ Kam: Hnízdo – jídlo. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small bunch of five shiny amber-brown dates on a short golden stalk lying on a green palm leaf, glossy highlights, warm and appetizing. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1505. `predmet-maso.png` – Masíčko (oblíbené jídlo raptora)
+### 1535. `predmet-maso.png` – Masíčko (oblíbené jídlo raptora)
 
 Kam: Hnízdo – jídlo. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7728,7 +7870,7 @@ Kam: Hnízdo – jídlo. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small cartoon chunk of meat on a little white bone like in old cartoons, pink-red with a light marbling, sitting on a small wooden board, clean and friendly for children, no blood. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1506. `predmet-siska.png` – Šiška (hračka)
+### 1536. `predmet-siska.png` – Šiška (hračka)
 
 Kam: Hnízdo – hračka (karta Pohrát, Tržnice › Hračky). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7736,7 +7878,7 @@ Kam: Hnízdo – hračka (karta Pohrát, Tržnice › Hračky). Přiložit: `bra
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: one brown spruce cone with neatly overlapping scales, a tiny sprig of green needles attached at the top, warm brown shades, a toy for a little bird. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1507. `predmet-zrcatko.png` – Zrcátko (hračka)
+### 1537. `predmet-zrcatko.png` – Zrcátko (hračka)
 
 Kam: Hnízdo – hračka. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7744,7 +7886,7 @@ Kam: Hnízdo – hračka. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small round hand mirror with a carved light wooden frame and short handle, the glass shows a soft blue sky reflection with two white sparkle highlights, nothing reflected inside. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1508. `predmet-bubliny.png` – Bubliny (hračka)
+### 1538. `predmet-bubliny.png` – Bubliny (hračka)
 
 Kam: Hnízdo – hračka. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7752,7 +7894,7 @@ Kam: Hnízdo – hračka. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small bottle of soap bubble liquid with a round bubble wand, and four floating soap bubbles of different sizes with rainbow iridescent shine and white highlights. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1509. `predmet-micek-z-peri.png` – Míček z peří (hračka)
+### 1539. `predmet-micek-z-peri.png` – Míček z peří (hračka)
 
 Kam: Hnízdo – hračka. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7760,7 +7902,7 @@ Kam: Hnízdo – hračka. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small round woven wicker ball with a little jingle bell inside, three colorful soft feathers sticking out of it – orange, teal and pink – a playful pet toy. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1510. `predmet-piskova-koupel.png` – Písková koupel (péče slepice a pštrosa)
+### 1540. `predmet-piskova-koupel.png` – Písková koupel (péče slepice a pštrosa)
 
 Kam: Hnízdo – péče (karta Vykoupat, jen slepice a pštros). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7768,7 +7910,7 @@ Kam: Hnízdo – péče (karta Vykoupat, jen slepice a pštros). Přiložit: `br
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a shallow round wooden tray filled with fine golden sand, a small heap in the middle, a few grains flying up like a tiny dust puff, simple and clean. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1511. `predmet-snehova-koupel.png` – Sněhová koupel (péče tučňáka)
+### 1541. `predmet-snehova-koupel.png` – Sněhová koupel (péče tučňáka)
 
 Kam: Hnízdo – péče (karta Vykoupat, jen tučňák). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7776,7 +7918,7 @@ Kam: Hnízdo – péče (karta Vykoupat, jen tučňák). Přiložit: `branding/s
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small round light-blue tub full of fluffy white snow piled into a little mound, a few big snowflakes and tiny ice crystals around it, cold and sparkly. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1512. `predmet-lestidlo.png` – Leštidlo (péče robota Šroubka)
+### 1542. `predmet-lestidlo.png` – Leštidlo (péče robota Šroubka)
 
 Kam: Hnízdo – péče (karta Vykoupat, jen robot). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7784,7 +7926,7 @@ Kam: Hnízdo – péče (karta Vykoupat, jen robot). Přiložit: `branding/sova-
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small round tin of metal polish with a teal lid and a folded soft yellow polishing cloth leaning on it, two bright star-shaped shine sparkles. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1513. `predmet-sala.png` – Pletená šála (teplo v zimě)
+### 1543. `predmet-sala.png` – Pletená šála (teplo v zimě)
 
 Kam: Hnízdo – teplo v zimě (karta Navíc, Tržnice › Spánek). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7792,7 +7934,7 @@ Kam: Hnízdo – teplo v zimě (karta Navíc, Tržnice › Spánek). Přiložit:
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a cozy hand-knitted scarf in warm red and cream stripes, loosely coiled, with little fringes at both ends and a visible knit texture, soft and warm. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1514. `predmet-venecek.png` – Věneček (výzdoba hnízda)
+### 1544. `predmet-venecek.png` – Věneček (výzdoba hnízda)
 
 Kam: Hnízdo – ozdoba na stěně dutiny (Víc › Výzdoba, Tržnice › Výzdoba); obrázek je i ve scéně, proto čistý obrys bez stínu. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7800,7 +7942,7 @@ Kam: Hnízdo – ozdoba na stěně dutiny (Víc › Výzdoba, Tržnice › Výzd
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small round wreath woven from green grass and twigs with little meadow flowers – daisies, blue cornflowers and yellow buttercups – and a small pink ribbon bow at the bottom. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1515. `predmet-kaminky.png` – Kamínky (výzdoba hnízda)
+### 1545. `predmet-kaminky.png` – Kamínky (výzdoba hnízda)
 
 Kam: Hnízdo – ozdoba na mechu (vlevo či vpravo dole v dutině). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7808,7 +7950,7 @@ Kam: Hnízdo – ozdoba na mechu (vlevo či vpravo dole v dutině). Přiložit: 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small group of five smooth polished river pebbles of different sizes, grey, sandy, rusty and one white with a thin stripe, lying close together, shiny wet highlights. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1516. `predmet-lucernicka.png` – Lucernička (výzdoba hnízda)
+### 1546. `predmet-lucernicka.png` – Lucernička (výzdoba hnízda)
 
 Kam: Hnízdo – ozdoba na stěně dutiny. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7816,7 +7958,7 @@ Kam: Hnízdo – ozdoba na stěně dutiny. Přiložit: `branding/sova-original.j
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small hanging lantern with a dark bronze frame, a little ring on top and warm glass windows, a soft yellow candle glow inside, cozy fairy-tale look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1517. `predmet-vlajecka.png` – Vlaječky (výzdoba hnízda, široký obrázek)
+### 1547. `predmet-vlajecka.png` – Vlaječky (výzdoba hnízda, široký obrázek)
 
 Kam: Hnízdo – ozdoba nahoře přes dutinu (pozice „nahore“ je široká, proto 16 : 9). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7824,7 +7966,7 @@ Kam: Hnízdo – ozdoba nahoře přes dutinu (pozice „nahore“ je široká, p
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a festive bunting garland: a gently sagging thin string across the whole width with nine small triangular pennant flags in red, yellow, teal, pink and white, some with tiny dots, both string ends finish in a small knot. Wide image, aspect ratio 16:9, 1344 × 768 px. --ar 16:9
 ```
 
-### 1518. `hnizdo-neporadek.png` – Nepořádek v hnízdě (úklid čeká)
+### 1548. `hnizdo-neporadek.png` – Nepořádek v hnízdě (úklid čeká)
 
 Kam: Hnízdo – vrstva na mechu, když čeká úklid (zatím pírka a stébla z CSS). Široký obrázek, ve hře se položí přes přední okraj mechu a po vymetení zmizí. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7832,7 +7974,7 @@ Kam: Hnízdo – vrstva na mechu, když čeká úklid (zatím pírka a stébla z
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a loose scattered mess of a few dry yellow straws, small twigs, two little fluffy grey feathers and a few seed husks, spread thinly in one horizontal row with gaps between the pieces, as if lying on a nest floor seen from the front, every piece clearly separated. Wide image, aspect ratio 16:9, 1344 × 768 px. --ar 16:9
 ```
 
-### 1519. `predmet-miska-vody.png` – Miska s vodou (žízeň)
+### 1549. `predmet-miska-vody.png` – Miska s vodou (žízeň)
 
 Kam: Hnízdo – karta Navíc (napojit), zatím ikona Lucide. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7840,7 +7982,7 @@ Kam: Hnízdo – karta Navíc (napojit), zatím ikona Lucide. Přiložit: `brand
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small shallow ceramic bowl in light blue with clear fresh water, a little ripple and a shiny reflection, one water drop splashing above it. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1520. `predmet-kostet.png` – Koště (úklid hnízda)
+### 1550. `predmet-kostet.png` – Koště (úklid hnízda)
 
 Kam: Hnízdo – karta Navíc (vymést hnízdo), zatím ikona Lucide. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7848,7 +7990,7 @@ Kam: Hnízdo – karta Navíc (vymést hnízdo), zatím ikona Lucide. Přiložit
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small handmade twig broom with a light wooden handle and golden straw bristles tied with a red string, with a tiny puff of dust and two straws flying next to it. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1521. `predmet-otazka.png` – Otázka z kvízu (učení)
+### 1551. `predmet-otazka.png` – Otázka z kvízu (učení)
 
 Kam: Hnízdo – karta Navíc (učení), zatím ikona Lucide. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
@@ -7856,10 +7998,18 @@ Kam: Hnízdo – karta Navíc (učení), zatím ikona Lucide. Přiložit: `brand
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small open book with cream pages and a dark red cover, a big friendly golden question mark shape floating above the pages made of light, and three tiny golden sparkles; the pages show only simple wavy lines, no readable letters. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1522. `ikona-fotak.png` – Foťák (cedulka na scéně)
+### 1552. `ikona-fotak.png` – Foťák (cedulka na scéně)
 
 Kam: Hnízdo – cedulka Foťák vpravo dole na scéně (zatím ikona Lucide). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a cute small retro instant camera in warm brown leather and cream plastic with a big round lens and a little flash, a printed photo with a tiny owl silhouette sliding out of its front slot. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1553. `predmet-pampeliska.png` – Pampeliška (oblíbené jídlo želvičky)
+
+Kam: Hnízdo – jídlo (karta Nakrmit, Tržnice › Jídlo; zatím zástupně Kopřivová kulička). Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small fresh bunch of dandelion greens – three jagged green dandelion leaves and two bright yellow dandelion flowers on short stems, with one small red wild strawberry tucked in front, fresh and appetizing for a tortoise. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```

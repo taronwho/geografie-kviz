@@ -26,7 +26,7 @@
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
     // Verze 4: barvy tvorů (dospělý super vzácný tvor bez barvy, který dospěl dřív, dostane původní barvu, nic se nezmění)
-    // Verze 5: potřeby navíc, oblíbené věci a výzdoba (docs/SOVICKA.md oddíl 21): jen nová nepovinná pole (c.fv, c.ln, dz, dzAt),
+    // Verze 5: potřeby navíc, oblíbené věci a výzdoba (docs/SOVICKA.md oddíl 22): jen nová nepovinná pole (c.fv, c.ln, dz, dzAt),
     // nic se nepřepočítává; potřeby navíc nikdy nezpůsobí nemoc ani nezastaví růst, takže starší uložení nic nezaskočí
     const VERSION = 5;
     const ART = 'icons/hnizdo';
@@ -71,7 +71,11 @@
         // ve Vánočním krmítku (home); z Sovího lesa se vrací tam, ne do hnízda. Kresba je sameček (červené bříško).
         // grow: roste rychleji než ostatní (vejce 3 dny tepla, pak fáze po 4, 5, 5 a 5 dnech péče = dospělý za 22 dní), ať ho hráč
         // vychová během Vánoc (vejce přichází od 1. 12., Vánoce končí 6. 1.)
-        hyl: { name: 'Hýl obecný', short: 'Hýlek', say: 'hýlek', tier: 'super', season: 'vanoce', home: 'krmitko', g: 'm', wings: true, grow: [0, 3, 7, 12, 17, 22], fact: 'V zimě k nám hýli přilétají ze severu a rádi chodí ke krmítkům. Sameček má červené bříško, samička šedorůžové. Hnízdí v hustých smrcích a jejich vejce jsou světle modrozelená s tmavými tečkami.' }
+        hyl: { name: 'Hýl obecný', short: 'Hýlek', say: 'hýlek', tier: 'super', season: 'vanoce', home: 'krmitko', g: 'm', wings: true, grow: [0, 3, 7, 12, 17, 22], fact: 'V zimě k nám hýli přilétají ze severu a rádi chodí ke krmítkům. Sameček má červené bříško, samička šedorůžové. Hnízdí v hustých smrcích a jejich vejce jsou světle modrozelená s tmavými tečkami.' },
+        // Novoroční tvor (docs/SOVICKA.md oddíl 21): líhne se jen z Novoročního vejce za Půlnoční výzvu (midnight.js, jednou za Silvestr,
+        // midnightReward) a bydlí v hnízdě jako ostatní. Na krunýři čtyřlístek, dospělá drží v tlapce prskavku.
+        // Obrázky docs/OBRAZKY.md oddíl 51 (vygenerované 30. 11. 2026).
+        zelvicka: { name: 'Želvička pro štěstí', short: 'Želvička', say: 'želvička', tier: 'super', season: 'novyrok', g: 'f', wings: false, fact: 'Želvy kladou kožovitá vejce do písku nebo do hlíny a mláďata se po vylíhnutí vyhrabou na svět sama. Některé želvy se dožívají přes sto let, a proto jsou v mnoha zemích symbolem štěstí a dlouhého života. Čtyřlístek je vzácný: najdeš ho jen mezi tisíci obyčejnými trojlístky jetele.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Fáze 0 = vejce; GROW[i] = celkový počet dnů růstu, kdy fáze i začíná (dospělá = 70); druh může mít vlastní (SPECIES[…].grow,
@@ -92,7 +96,7 @@
         odpocinek: { label: 'Odpočinek', action: 'Uspat', done: 'Vyspáno', icon: 'moon' },
         teplo: { label: 'Teplo', action: 'Zahřát', done: 'Zahřáto', icon: 'flame' }
     };
-    // Potřeby navíc (docs/SOVICKA.md oddíl 21): jen pro vylíhnutého mladého tvora v hnízdě či krmítku, nikdy nejsou v „Co dnes
+    // Potřeby navíc (docs/SOVICKA.md oddíl 22): jen pro vylíhnutého mladého tvora v hnízdě či krmítku, nikdy nejsou v „Co dnes
     // potřebuje“, nezastaví růst a nezpůsobí nemoc. Za splnění peříčka a radost. every = po kolika dnech od posledního splnění se
     // objeví znovu, winter = jen v zimě (prosinec až únor, pražský den). Logika je v oddílu „Potřeby navíc“ níže (extrasOf, careExtra, learn).
     const EXTRA_NEEDS = {
@@ -151,7 +155,7 @@
         vitaminy: { name: 'Vitamíny', boost: 'owl', tier: 'better', note: 'Sovička vyroste o den navíc.' },
         'teply-kamen': { name: 'Teplý kámen', boost: 'egg', tier: 'better', note: 'Vejce se vylíhne o den dřív.' },
         'pomocnik-babicka-sova': { name: 'Hlídací babička sova', sit: true, tier: 'better', note: 'Pohlídá sovičku až 14 dní navíc.' },
-        // --- Oddíl 21 (docs/SOVICKA.md): jídlo a hračky podle druhu, péče podle druhu, šála na zimu a výzdoba hnízda ---
+        // --- Oddíl 22 (docs/SOVICKA.md): jídlo a hračky podle druhu, péče podle druhu, šála na zimu a výzdoba hnízda ---
         // likes = jak to zní v „má nejradši …“ (FAVS); only = jen pro tyto druhy (jinde se karta neukáže, v Tržnici je to napsané);
         // keep = nespotřebuje se (šála, výzdoba); deco = pozice, kam ozdoba jde (DECO_SLOTS); ph = zástupný obrázek, dokud nepřijde
         // vlastní (docs/OBRAZKY.md oddíl 52; po dodání obrázku ph smazat)
@@ -161,6 +165,7 @@
         papricka: { name: 'Pálivá paprička', need: 'hlad', tier: 'basic', price: 7, likes: 'pálivé papričky', ph: 'mysi-susenka' },
         datle: { name: 'Datle', need: 'hlad', tier: 'basic', price: 7, likes: 'datle', ph: 'orisky' },
         maso: { name: 'Masíčko', need: 'hlad', tier: 'basic', price: 7, likes: 'masíčko', ph: 'mysi-susenka' },
+        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky', ph: 'koprivy' },
         siska: { name: 'Šiška', need: 'nalada', tier: 'basic', price: 6, likes: 'šišku', ph: 'klubicko' },
         zrcatko: { name: 'Zrcátko', need: 'nalada', tier: 'basic', price: 6, likes: 'zrcátko', ph: 'zvonecek' },
         bubliny: { name: 'Bubliny', need: 'nalada', tier: 'basic', price: 6, likes: 'bubliny', ph: 'koupel' },
@@ -222,7 +227,10 @@
         // podle něj); jde rovnou do Vánočního krmítka (deliverEgg)
         vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou.', fx: '#8ccfc6', season: 'vanoce' },
         velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Malovaná kraslice.', fx: '#ef6a3a', season: 'velikonoce' },
-        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' }
+        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' },
+        // Novoroční vejce: jen za Půlnoční výzvu (31. 12. od 18:00 do 1. 1., midnightReward), jednou za Silvestr; jde do hnízda, je-li
+        // prázdné, jinak do skladu (i nad limit)
+        novorocni: { sp: 'zelvicka', tone: 'zelena', name: 'Novoroční vejce', hint: 'Kožovité, zelenozlaté, posázené malými čtyřlístky.', fx: '#7cc46a', season: 'novyrok' }
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
@@ -418,7 +426,7 @@
         const tr = cleanTreats(raw.tr);
         if (Object.keys(tr).length) out.tr = tr;
         if (COLOR_IDS.includes(raw.col)) out.col = raw.col;
-        // Oddíl 21: fv = objevené oblíbené věci (potřeba → den objevu), ln = co se naučil (den → věta)
+        // Oddíl 22: fv = objevené oblíbené věci (potřeba → den objevu), ln = co se naučil (den → věta)
         const fv = cleanDayMap(raw.fv, FAV_NEEDS);
         if (Object.keys(fv).length) out.fv = fv;
         const ln = cleanLearned(raw.ln);
@@ -461,7 +469,7 @@
         if (isObject(v.play) && isDay(v.play.d)) state.play = { d: v.play.d, n: num(v.play.n, 1000) };
         const al = cleanAlbum(v.al);
         if (Object.keys(al).length) state.al = al;
-        // Výzdoba (oddíl 21): místo|pozice → ozdoba, dzAt = kdy hráč výzdobu naposledy změnil (sloučení: novější vyhrává)
+        // Výzdoba (oddíl 22): místo|pozice → ozdoba, dzAt = kdy hráč výzdobu naposledy změnil (sloučení: novější vyhrává)
         const dz = cleanDecor(v.dz);
         if (Object.keys(dz).length) state.dz = dz;
         if (num(v.dzAt, 1e13)) state.dzAt = num(v.dzAt, 1e13);
@@ -537,7 +545,7 @@
     // Holátko bez odpočinku (tepla v hnízdě) a vejce bez tepla dostanou rýmu, jinak nemoc podle potřeby
     const illFor = (c, need) => (need === 'teplo' || (need === 'odpocinek' && phaseOf(c) === 1) ? 'ryma' : ILL_IDS.find(id => ILLS[id].need === need));
     const startOf = (c) => maxDay(c.got, c.hatched);
-    // (potřeby navíc z oddílu 21 se do péče nepočítají: pravidla zanedbání a odletu se nemění)
+    // (potřeby navíc z oddílu 22 se do péče nepočítají: pravidla zanedbání a odletu se nemění)
     const lastCare = (c) => maxDay(startOf(c), ...Object.entries(c.done).filter(([need]) => has(NEEDS, need)).map(([, day]) => day));
     const needDays = (state, c, need, today) => effDays(state, maxDay(c.done[need], startOf(c)), today);
     const needView = (state, c, today) => needsOf(c).map(need => {
@@ -810,7 +818,7 @@
         if (state.v < 3 && Object.values(state.c).some(c => c.hatched && !isAdult(c) && (inHome(c) || c.w === 'wait')) && grant(state, 'mig3|spanek', today, { i: SLEEP_START })) events.push({ kind: 'sleep-items' });
         // Verze 4: barvy tvorů. Super vzácný tvor, který dospěl dřív, zůstane, jak ho hráč zná (původní barva); mladší se zbarví v dospělosti.
         if (state.v < 4) for (const c of Object.values(state.c)) if (c.hatched && hasColors(c.sp) && !c.col && (c.adult || growth(c) >= growOf(c.sp)[5])) c.col = 'puvodni';
-        // Verze 5 (oddíl 21): nic se nepřepočítává, nová pole jsou nepovinná a potřeby navíc nikdy nic nezhorší
+        // Verze 5 (oddíl 22): nic se nepřepočítává, nová pole jsou nepovinná a potřeby navíc nikdy nic nezhorší
         if (state.v < VERSION) state.v = VERSION;
         // V zimě dá Mudrlant jednou šálu (nespotřebuje se), když je komu zima; pevný klíč, dvě zařízení ji nesečtou. Bez okna: šála
         // čeká v záložce Navíc s popiskem „Dárek od Mudrlanta“
@@ -920,7 +928,7 @@
         // Barevný pamlsek: den se počítá do barvy jen super vzácnému tvorovi od mláděte po dospívajícího, nejvýš jeden za den
         const treat = Boolean(itemId && ITEMS[itemId].tone && hasColors(c.sp) && TREAT_PHASES.includes(phaseOf(c)) && !(c.tr && c.tr[today]));
         if (treat) c.tr = { ...(c.tr || {}), [today]: itemId };
-        // Oblíbená věc druhu (FAVS, oddíl 21): peříčko navíc a radost; poprvé se objeví (c.fv), pak ji karta ukáže se srdíčkem
+        // Oblíbená věc druhu (FAVS, oddíl 22): peříčko navíc a radost; poprvé se objeví (c.fv), pak ji karta ukáže se srdíčkem
         const fav = Boolean(itemId) && favOf(c.sp, need) === itemId;
         const found = fav && !(c.fv && c.fv[need]);
         if (found) c.fv = { ...(c.fv || {}), [need]: today };
@@ -1027,7 +1035,8 @@
         slepice: ['Kokoko!', 'Kokodák!', 'Ko?', 'Pí-pí!'],
         pstros: ['Bum-bum!', 'Frrr!', 'Hop!', 'Cupity!'],
         ptakopysk: ['Šplouch!', 'Plesk!', 'Mlask!', 'Čvach!'],
-        hyl: ['Tý-tý!', 'Pjů!', 'Dý-dý!', 'Čiv!']
+        hyl: ['Tý-tý!', 'Pjů!', 'Dý-dý!', 'Čiv!'],
+        zelvicka: ['Ťap-ťap!', 'Pomaloučku!', 'Hodně štěstí!', 'Prsk-prsk!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isSuperSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -1128,7 +1137,7 @@
         // jehož barvu pamlsek ještě ovlivní (mládě až dospívající)
         const colorful = HOMES.some(place => { const id = homeId(state, place); const c = id && state.c[id]; return Boolean(c) && c.hatched && hasColors(c.sp) && TREAT_PHASES.includes(phaseOf(c)); });
         if ((game === 'kviz' || game === 'dnes') && colorful && rand(seed, `${key}|pamlsek`) < TREAT_CHANCE) add(TREAT_IDS[Math.floor(rand(seed, `${key}|pamlsek|co`) * TREAT_IDS.length)]);
-        // Jídlo, hračka či péče podle druhu (oddíl 21): Kvíz dne a Dnešní otázky občas dají věc, která se hodí mladému tvorovi doma
+        // Jídlo, hračka či péče podle druhu (oddíl 22): Kvíz dne a Dnešní otázky občas dají věc, která se hodí mladému tvorovi doma
         if (game === 'kviz' || game === 'dnes') {
             const young = HOMES.map(place => homeId(state, place)).map(id => id && state.c[id]).find(c => c && c.hatched && !isAdult(c));
             const pool = young ? SPECIES_ITEMS.filter(id => fitsSpecies(id, young.sp)) : [];
@@ -1214,6 +1223,33 @@
         } else content.f = TOURNAMENT_FEATHERS[place];
         const out = grant(state, key, today, content);
         return out ? { state, grant: { key, place, ...out, super: Boolean(out.e && isSuperEgg(state.c[out.e].eg)) } } : { state: input, grant: null };
+    };
+
+    // --- Půlnoční výzva (midnight.js, napojení app.js): Novoroční vejce jednou za Silvestr ---
+    // Klíč odměny pulnoc|<rok Silvestra>, takže jen jednou i na více zařízeních (sloučení bere klíče odměn). ctx: { today, season (rok,
+    // kdy byl Silvestr), now }. Vejce jde do prázdného hnízda a Mudrlant k němu přidá 2 dečky na první zahřátí; jinak čeká ve skladu
+    // (i nad limit, nikdy nevychladne). Kdo Hnízdo ještě nemá, s Novoročním vejcem ho začne. Vrací { state, grant } (grant null = nic).
+    const MIDNIGHT_EGG = 'novorocni';
+    const midnightKey = (season) => `pulnoc|${season}`;
+    const midnightDone = (state, season) => has(state.g, midnightKey(season));
+    const midnightReward = (input, ctx = {}) => {
+        const today = ctx.today;
+        const season = num(ctx.season, 9999);
+        if (!isDay(today) || season < 2000) return { state: input, grant: null };
+        const key = midnightKey(season);
+        if (has(input.g, key)) return { state: input, grant: null };
+        const state = clone(input);
+        const seed = ensureSeed(state);
+        ensureDevice(state);
+        const now = ctx.now || Date.now();
+        const eggId = `p-${season}-${hash(`${seed}|${key}`).toString(36)}`.slice(0, 40);
+        if (!addSuperEgg(state, seed, eggId, today, now, MIDNIGHT_EGG)) return { state: input, grant: null };
+        const toNest = !nestId(state);
+        if (toNest) { state.c[eggId].w = 'nest'; state.c[eggId].st = ''; }
+        state.start = state.start || today;
+        const out = grant(state, key, today, toNest ? { e: eggId, i: { [WARM_ITEM]: WARM_START } } : { e: eggId });
+        if (!out) return { state: input, grant: null };
+        return { state, grant: { key, ...out, id: eggId, place: toNest ? 'nest' : 'sklad' } };
     };
 
     // --- První vejce od Mudrlanta ---
@@ -1454,7 +1490,7 @@
         if (Object.keys(tr).length) out.tr = cleanTreats(tr);
         const col = [x.col, y.col].filter(Boolean).sort()[0];
         if (col) out.col = col;
-        // Oddíl 21: objevené oblíbené věci (dřívější den objevu) a naučené věty (sjednocené dny; stejný den ta dřív v abecedě)
+        // Oddíl 22: objevené oblíbené věci (dřívější den objevu) a naučené věty (sjednocené dny; stejný den ta dřív v abecedě)
         const fv = { ...(y.fv || {}) };
         for (const [need, day] of Object.entries(x.fv || {})) fv[need] = minDay(fv[need], day);
         if (Object.keys(fv).length) out.fv = fv;
@@ -1704,7 +1740,7 @@
         return true;
     };
 
-    // --- Oddíl 21 (docs/SOVICKA.md): oblíbené věci, potřeby navíc (voda, učení, úklid, zima) a výzdoba hnízda ---
+    // --- Oddíl 22 (docs/SOVICKA.md): oblíbené věci, potřeby navíc (voda, učení, úklid, zima) a výzdoba hnízda ---
     // Oblíbené věci podle druhu: hlad (jídlo), nalada (hračka), u některých i cistota (písková či sněhová koupel, leštidlo). Oblíbená věc
     // dá peříčko navíc a radost, poprvé se „objeví“ (c.fv) a Mudrlant řekne pravdivý fakt o tom, co druh jí (fact). Druh bez řádku
     // (třeba nový tvor) oblíbené věci nemá, jinak se nic nemění: nový tvor = jeden řádek tady.
@@ -1735,7 +1771,8 @@
         slepice: { hlad: 'seminka', nalada: 'zrcatko', cistota: 'piskova-koupel', fact: 'Slepice nemá zuby. Zrní jí rozemele svalnatý žaludek, ve kterém má spolknuté drobné kamínky.' },
         pstros: { hlad: 'seminka', nalada: 'micek-z-peri', cistota: 'piskova-koupel', fact: 'Pštros jí hlavně rostliny a semena. Zuby nemá, a tak polyká kamínky, které mu v žaludku drtí potravu.' },
         ptakopysk: { hlad: 'krevetky', nalada: 'bubliny', fact: 'Ptakopysk loví pod vodou se zavřenýma očima. Krevetky a larvy najde zobákem, který cítí slabé elektrické signály jejich svalů.' },
-        hyl: { hlad: 'seminka', nalada: 'siska', fact: 'Hýl louská semínka krátkým silným zobákem. Na jaře rád ozobává i pupeny ovocných stromů.' }
+        hyl: { hlad: 'seminka', nalada: 'siska', fact: 'Hýl louská semínka krátkým silným zobákem. Na jaře rád ozobává i pupeny ovocných stromů.' },
+        zelvicka: { hlad: 'pampeliska', nalada: 'siska', fact: 'Suchozemské želvy jsou hlavně býložravé: rády spásají listy a květy pampelišek, jetel i jahody. Zuby nemají, jídlo ukusují ostrým rohovitým zobákem.' }
     };
     const favOf = (sp, need) => (FAVS[sp] && FAVS[sp][need]) || '';
     // Jak věc zní v „má nejradši …“ (nové věci mají ITEMS[…].likes, starší tady)
@@ -1748,7 +1785,7 @@
     const ONLY_FOR = { robot: 'robota Šroubka', slepice: 'slepici', pstros: 'pštrosa', tucnak: 'tučňáka' };
     const onlyText = (itemId) => `${ITEMS[itemId].name} je jen pro ${ITEMS[itemId].only.map(sp => ONLY_FOR[sp] || SPECIES[sp].short.toLowerCase()).join(' a ')}.`;
     // Věci podle druhu, které občas přidá Kvíz dne a Dnešní otázky (jen ty, které se mladému tvorovi doma hodí)
-    const SPECIES_ITEMS = ['rybicka', 'seminka', 'olejnicka', 'papricka', 'datle', 'maso', 'siska', 'zrcatko', 'bubliny', 'micek-z-peri', 'piskova-koupel', 'snehova-koupel', 'lestidlo'];
+    const SPECIES_ITEMS = ['rybicka', 'seminka', 'olejnicka', 'papricka', 'datle', 'maso', 'pampeliska', 'siska', 'zrcatko', 'bubliny', 'micek-z-peri', 'piskova-koupel', 'snehova-koupel', 'lestidlo'];
     const SPECIES_ITEM_CHANCE = 0.3;
 
     // Potřeby navíc (EXTRA_NEEDS): voda každý den, učení nejdřív 2 dny po posledním (asi 3× týdně), úklid po 4 dnech, v zimě teplo.
@@ -1904,7 +1941,7 @@
             personality: pers, egg: { ...c.eg, tier: eggTier(c) }, hatchReady: hatchReady(c), adult: isAdult(c),
             sick: sickList(c), mood: mood(state, c, today), warning: warning(state, c, today),
             list: inHome(c) ? checklist(state, c, today) : { total: 0, done: 0, needs: [] }, place: c.w, hint: eggHint(c),
-            // Oddíl 21: potřeby navíc (nepovinné) a co o oblíbených věcech hráč už ví
+            // Oddíl 22: potřeby navíc (nepovinné) a co o oblíbených věcech hráč už ví
             extras: extrasOf(state, c, today), favs: favsKnown(c)
         };
     };
@@ -1927,11 +1964,16 @@
     // Místo druhu jde dát i vzhled druh~barva (lookOf): dospělý (fáze 5) v barvě má obrázky v icons/hnizdo/barvy (scripts/hnizdo-barvy.py),
     // dospívající (fáze 4) jen nádech běžné barvy; jinde (a u barvy bez obrázku) původní obrázek
     const colorPath = (look, phase) => {
-        const { sp, col } = parseLook(look);
+        const { sp: own, col } = parseLook(look);
+        const sp = artSp(own);
         const p = Math.max(1, Math.min(5, phase));
         const ok = col && col !== 'puvodni' && colorReady(col, sp) && (p === 5 || (p === 4 && COLORS[col].tier === 'bezne'));
         return { sp, p, col: ok ? col : '' };
     };
+    // Druh, jehož obrázky se kreslí: tvor, který ještě nemá vlastní obrázky, může dostat zástupné (SPECIES[…].stand: druh), vejce stejně
+    // (SUPER_EGGS[…].stand: jiné vejce); tak hrála Novoroční želvička před dodáním obrázků. Teď žádný druh ani vejce stand nemá.
+    const artSp = (sp) => (SPECIES[sp] && SPECIES[sp].stand) || sp;
+    const artEgg = (shape) => (EGG_SHAPES[shape] && EGG_SHAPES[shape].stand) || shape;
     const owlArt = (look, phase, expr = 'base') => {
         const { sp, p, col } = colorPath(look, phase);
         const tail = `${expr && expr !== 'base' ? `-${expr}` : ''}`;
@@ -1948,8 +1990,8 @@
     // Maska scény k obrázku tvora (i přebarvenému: tvar je stejný, maska se bere z původního obrázku) a k vejci či skořápce
     const maskArt = (src) => String(src).replace(/\/barvy\/(hnizdo-[a-z]+-[1-5](?:-kridla)?)(?:-(?:zavrene|stastne|smutne|velke|mrk))?-[a-z]+\.webp$/, '/$1.webp').replace(/\.webp$/, '-scena.webp');
     // Skořápky při líhnutí: super vzácné vejce má vlastní (z jeho obrázku, scripts/hnizdo-art.py), ostatní obecné přebarvené
-    const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${eg.s}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
-    const eggArt = (shape) => `${ART}/vejce-${shape}.webp`;
+    const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${artEgg(eg.s)}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
+    const eggArt = (shape) => `${ART}/vejce-${artEgg(shape)}.webp`;
     // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
     const sceneArt = (place, tod) => `${ART}/${place === 'krmitko' ? 'krmitko' : 'hnizdo'}-${tod}.webp`;
 
@@ -1965,10 +2007,11 @@
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
         CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
+        MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, album, albumKeys, maskArt,
-        // Oddíl 21: oblíbené věci, potřeby navíc, učení a výzdoba
+        hasColors, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, album, albumKeys, maskArt,
+        // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco
     };

@@ -1,4 +1,4 @@
-// Foťák Hnízda (docs/SOVICKA.md oddíl 21): hezký obrázek tvora ve scéně na sdílení, bez serveru. Plátno 1080 × 1350 (4 : 5):
+// Foťák Hnízda (docs/SOVICKA.md oddíl 22): hezký obrázek tvora ve scéně na sdílení, bez serveru. Plátno 1080 × 1350 (4 : 5):
 // dřevěný rámeček Mudrlanta, scéna hnízda (nebo Vánočního krmítka) podle denní doby výřezem jako na obrazovce (object-cover, poloha
 // 50 % 60 %, pozadí 1080 × 1912), výzdoba na svých pozicích, tvor ve šťastném výrazu (nohy v 60 % výšky scény, velikost podle fáze
 // jako .hn-spot a .hn-scale v src/input.css), přední okraj mechu přes nohy, pod scénou pergamen se jménem, druhem, fází a barvou,

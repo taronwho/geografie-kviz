@@ -1896,7 +1896,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
             assert.equal(await tab.$('[data-action="nest-items"]'), null, 'košík Zásoba na scéně už není');
             const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => ({ id: el.dataset.tab, text: el.textContent.trim().replace(/\s+/g, ' '), bar: Boolean(el.querySelector('.hn-track .hn-fill[data-fill]')), count: (el.querySelector('[data-tab-count]') || {}).textContent || '', on: el.getAttribute('aria-selected'), role: el.getAttribute('role') })));
-            // (Navíc = potřeby navíc z oddílu 21: voda, učení, úklid, v zimě teplo; počet podle toho, co dnes čeká)
+            // (Navíc = potřeby navíc z oddílu 22: voda, učení, úklid, v zimě teplo; počet podle toho, co dnes čeká)
             assert.deepEqual(tabs.map(x => x.id), ['hlad', 'cistota', 'nalada', 'odpocinek', 'navic', 'leky', 'posily']);
             assert.deepEqual(tabs.map(x => x.text.replace(/\d+$/, '').trim()), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Uspat', 'Navíc', 'Léky', 'Posilovače']);
             assert.deepEqual(tabs.map(x => x.bar), [true, true, true, true, false, false, false], 'potřeby mají ukazatel, Navíc, Léky a Posilovače počet');

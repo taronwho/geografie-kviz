@@ -11,7 +11,7 @@
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
     // Barvy tvorů a Album sbírky (nest-album.js): okno Album, řádek s barvou, karta Pamlsky a třpyt třpytivých barev
     const Album = typeof module === 'object' && module.exports ? require('./nest-album.js') : root.MudrlantNestAlbum;
-    // Foťák a pozice výzdoby (nest-photo.js, docs/SOVICKA.md oddíl 21)
+    // Foťák a pozice výzdoby (nest-photo.js, docs/SOVICKA.md oddíl 22)
     const Photo = typeof module === 'object' && module.exports ? require('./nest-photo.js') : root.MudrlantNestPhoto;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
@@ -47,7 +47,7 @@
     const kindWord = (c) => (c && Nest.isSuperSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     const adultWord = (c) => `${fem(c, 'Dospělá', 'Dospělý')} ${kindWord(c)}`;
     const tint = (scope) => {
@@ -294,7 +294,7 @@
     const glue = (text) => String(text).replace(/(?<=^|\s)([vVkKsSzZoOuUaAiI]) /g, '$1\u00a0');
     const cheapest = (ids) => ids.filter(id => Nest.ITEMS[id].price).sort((a, b) => Nest.ITEMS[a].price - Nest.ITEMS[b].price)[0] || '';
 
-    // ----- Oddíl 21 (docs/SOVICKA.md): potřeby navíc, oblíbené věci, výzdoba a foťák -----
+    // ----- Oddíl 22 (docs/SOVICKA.md): potřeby navíc, oblíbené věci, výzdoba a foťák -----
     // Potřeby navíc mají jednu společnou záložku Navíc (za potřebami, před Léky): místo ukazatele hvězdička s počtem toho, co dnes
     // ještě čeká, po splnění všeho pečeť. Do „Co dnes potřebuje X/Y“ se nepočítají (jsou jen pro radost a peříčka).
     const EXTRA_TAB = { id: 'navic', label: 'Navíc', icon: 'star' };
@@ -460,7 +460,7 @@
         const SCENE_BTN = 'hn-plaque absolute bottom-2 left-2 z-10 flex min-h-[2.75rem] items-center gap-1 rounded-xl pl-1 pr-2.5 text-[12.5px] font-black';
         const SCENE_MORE = 'hn-plaque flex min-h-[2.75rem] items-center gap-1 rounded-xl px-2.5 text-[12.5px] font-black';
         // Vpravo dole: Víc (zásoba jako přehled, sklad vajec, hlídání…); věci se používají ze záložek pod scénou (invHtml)
-        // (s tvorem či vejcem ve scéně i Foťák: fotka na sdílení, oddíl 21)
+        // (s tvorem či vejcem ve scéně i Foťák: fotka na sdílení, oddíl 22)
         const sceneMore = (photo = false) => `<div class="absolute bottom-2 right-2 z-10 flex items-end gap-1.5">
                 ${photo ? '<button type="button" data-action="nest-photo" aria-label="Foťák: fotka na sdílení" class="hn-plaque flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-xl px-2"><i data-lucide="image" class="h-[18px] w-[18px]"></i></button>' : ''}
                 <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="${SCENE_MORE}"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
@@ -493,7 +493,7 @@
             deps.updateControlsUI();
             if (name === 'forest') { fitForest(); forestLife(); }
             if (name === 'nest' || name === 'krmitko') nestLife();
-            // Naučená věta v bublině (oddíl 21): občas při příchodu na obrazovku, ne po každém překreslení
+            // Naučená věta v bublině (oddíl 22): občas při příchodu na obrazovku, ne po každém překreslení
             if ((name === 'nest' || name === 'krmitko') && !(same && wrap.dataset.nestScreen === same)) maybeSay();
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
@@ -587,7 +587,7 @@
             else if (v.warning) tags.push(`<span data-nest-warning class="rounded-full bg-amber-600/90 px-2 py-0.5 text-[11.5px] font-bold text-white">${esc(v.warning.text)}</span>`);
             else if (!c.hatched && Nest.isSuperEgg(c.eg)) tags.push(`<span data-nest-super-hint class="hn-super-tag rounded-full px-2 py-0.5 text-[11.5px] font-bold">✦ ${esc(v.hint || Nest.EGG_SHAPES[c.eg.s].hint)}</span>`);
             const sw = switchPlaque(state, place);
-            // Výzdoba za tvorem a nepořádek na mechu, když čeká úklid (oddíl 21)
+            // Výzdoba za tvorem a nepořádek na mechu, když čeká úklid (oddíl 22)
             const mess = !sit && (v.extras || []).some(extra => extra.id === 'uklid' && !extra.today);
             return `
                 <div data-nest-stage data-light="${tod}" data-nest-place="${place}" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
@@ -616,7 +616,7 @@
             return `<span class="hn-track block h-1.5 w-full overflow-hidden rounded-full" aria-hidden="true"><span class="hn-fill block h-full w-full origin-left rounded-full ${tone}" data-fill="${need.level}" data-fill-from="${from === undefined ? 0 : from}"></span></span>`;
         };
         // Záložky pro tvora: potřeby z dnešního seznamu (vejce jen Zahřát), pak další druhy věcí
-        // (za potřebami záložka Navíc s potřebami navíc, když nějaká dnes je, nebo když tučňák slaví zimu; oddíl 21)
+        // (za potřebami záložka Navíc s potřebami navíc, když nějaká dnes je, nebo když tučňák slaví zimu; oddíl 22)
         const invTabs = (v) => [...v.list.needs.map(need => ({ id: need.id, need })), ...((v.extras || []).length || Nest.winterJoke(v.c, today()) ? [{ id: EXTRA_TAB.id, extras: v.extras || [] }] : []), ...SHELVES.map(shelf => ({ id: shelf.id, shelf }))];
         // Výchozí záložka: nemoc → Léky, jinak první nesplněná potřeba (vše hotovo: první potřeba)
         const pickTab = (v, tabs) => {
@@ -667,7 +667,7 @@
                 return { item: id, kind, n: items[id] || 0, ready: !why, why, effect: kind === 'sit' && !items[id] ? `Zdarma ještě ${sit.freeLeft}×` : effectOf(id) };
             });
         };
-        // Karty záložky Navíc (oddíl 21): voda a úklid zdarma (jdou i přetáhnout na tvora), otázka z kvízu (okno), v zimě šála a dečka;
+        // Karty záložky Navíc (oddíl 22): voda a úklid zdarma (jdou i přetáhnout na tvora), otázka z kvízu (okno), v zimě šála a dečka;
         // tučňák v zimě jen hláška. Hotové jsou zašedlé s „Na dnes hotovo“.
         const extraCards = (tab, items, v) => {
             const cards = [];
@@ -1255,7 +1255,7 @@
                 body = Album.treatsTab(bal, { hint: HINT, feather: feather('h-4 w-4') });
             } else if (marketTab === 'zbozi') {
                 // Barevné pamlsky mají vlastní kartu (Pamlsky), ať je hned vidět, co dělají; zboží je rozdělené do kategorií (MARKET_CATS),
-                // ať se vejde bez posouvání i s jídlem, hračkami a výzdobou podle druhu (oddíl 21)
+                // ať se vejde bez posouvání i s jídlem, hračkami a výzdobou podle druhu (oddíl 22)
                 const cat = MARKET_CATS.find(item => item.id === marketCat) || MARKET_CATS[0];
                 const chips = `<div role="tablist" aria-label="Druh zboží" class="flex shrink-0 gap-1">${MARKET_CATS.map(item => `<button type="button" role="tab" data-action="nest-market-cat" data-cat="${item.id}" aria-selected="${item.id === cat.id}" class="${item.id === cat.id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[11px] font-black leading-tight">${esc(item.label)}</button>`).join('')}</div>`;
                 body = `${chips}<div data-market-cat="${cat.id}" class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${Nest.MARKET_ITEMS.filter(id => !Nest.ITEMS[id].tone && cat.has(Nest.ITEMS[id])).map(id => {
@@ -1324,7 +1324,7 @@
             const main = events.find(e => e.kind === 'flown') || events.find(e => e.kind === 'cooled') || events.find(e => e.kind === 'super-stored') || events.find(e => e.kind === 'adult') || events.find(e => e.kind === 'sick') || events.find(e => e.kind === 'stored-cooled');
             // Nové pravidlo uspání (verze 3): jednou krátká zpráva, s jiným oknem jako věta navíc
             const sleepNews = events.some(e => e.kind === 'sleep-items') ? 'Uspávání teď potřebuje lampičku nebo polštářek, Mudrlant ti dal oboje. Další uspání ten den je zdarma.' : '';
-            // Zima (oddíl 21): Mudrlant jednou dal šálu, věta navíc nebo krátká zpráva
+            // Zima (oddíl 22): Mudrlant jednou dal šálu, věta navíc nebo krátká zpráva
             const scarfNews = events.some(e => e.kind === 'winter-scarf') ? 'Je zima. Mudrlant ti dal pletenou šálu: najdeš ji v záložce Navíc a nespotřebuje se.' : '';
             if (!main) { if (sleepNews || scarfNews) deps.showToast([sleepNews, scarfNews].filter(Boolean).join(' ')); return; }
             const who = whoOf();
@@ -1408,14 +1408,14 @@
             react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const list = Nest.creatureView(result.state, hereId(result.state), today());
-            // Oblíbená věc druhu: radost navíc (srdíčka); poprvé objev a u jídla pravdivý fakt od Mudrlanta (oddíl 21)
+            // Oblíbená věc druhu: radost navíc (srdíčka); poprvé objev a u jídla pravdivý fakt od Mudrlanta (oddíl 22)
             if (result.fav) setTimeout(() => favJoy(), calm() ? 0 : 700);
             if (result.found && list) deps.showToast(`Objev! ${list.name} má nejradši ${Nest.likesOf(itemId)}.${need === 'hlad' && Nest.FAVS[list.c.sp] ? ` Mudrlant: ${Nest.FAVS[list.c.sp].fact}` : ''}`);
             // Barevný pamlsek se započítal do barvy: Mudrlant přidá krátký fakt (plameňáci, karotenoidy…)
             else if (result.treat) deps.showToast(`Mudrlant: ${Nest.ITEMS[itemId].fact}`);
             else if (list && list.list.total && list.list.done === list.list.total) deps.showToast(list.c.hatched ? (Nest.isSuperSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.');
         };
-        // ----- Oddíl 21: potřeby navíc, učení, bublina s naučenou větou, výzdoba a foťák -----
+        // ----- Oddíl 22: potřeby navíc, učení, bublina s naučenou větou, výzdoba a foťák -----
         // Co má tvor nejradši (Víc, info o tvorovi): jen objevené věci, zbytek je překvapení
         const favLine = (v) => {
             const fav = Nest.FAVS[v.c.sp];
@@ -1423,7 +1423,7 @@
             const known = Object.values(v.favs || {}).map(id => Nest.likesOf(id));
             const total = Nest.FAV_NEEDS.filter(need => fav[need]).length;
             // (pokračuje řádek Povaha, ať je okno Víc nízké)
-            return ` <span data-nest-favs class="block">${known.length ? `Má nejradši: ${esc(known.join(', '))}` : 'Co má nejradši? Zkoušej jídlo a hračky.'}${known.length && known.length < total ? ' · ještě něco objevíš' : ''}</span>`;
+            return ` <span data-nest-favs>· ${known.length ? `Má nejradši: ${esc(known.join(', '))}` : 'Co má nejradši? Zkoušej jídlo a hračky.'}${known.length && known.length < total ? ' · ještě něco objevíš' : ''}</span>`;
         };
         // Oblíbená věc: větší shluk srdíček a šťastné oči (navíc k animaci péče)
         const favJoy = () => {
@@ -1452,7 +1452,7 @@
                 : `${name} je v teple. ${itemId === 'sala' ? 'Šála zůstává na další mrazivé dny.' : 'Dečka hřeje.'}`;
             deps.showToast(text);
         };
-        // Učení (oddíl 21): otázka z kvízu (deps.question, stejná příprava jako Jednohubka), bez sítě záložní otázka z nest.js.
+        // Učení (oddíl 22): otázka z kvízu (deps.question, stejná příprava jako Jednohubka), bez sítě záložní otázka z nest.js.
         // Správně = potřeba splněná, tvor si větu zapamatuje (Nest.learn) a občas ji řekne v bublině; špatně = bez trestu, jiná otázka.
         let learnTries = 0;
         let learnSeq = 0;
@@ -1670,7 +1670,7 @@
             else if (kind === 'sleep') box = `${itemId && itemId !== 'lampicka' ? `<span class="hn-fx-item hn-pillow absolute">${art(itemId, 'h-full w-full')}</span>` : ''}<span class="hn-lamp absolute"><span class="hn-lamp-glow absolute"></span>${art('lampicka', 'relative h-full w-full')}</span>${many(3, i => `<span class="hn-z hn-c${i} absolute font-black">z</span>`)}`;
             else if (kind === 'warm') box = `<span class="hn-warm absolute"></span>${many(4, i => `<span class="hn-heat hn-c${i} absolute"></span>`)}${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}`;
             else if (kind === 'cure') box = `${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}${many(9, i => `<span class="hn-heal hn-c${i} absolute">✚</span>`)}`;
-            // Oddíl 21: napití (kapky vody stoupají k zobáku) a úklid (stébla a pírka odletí do stran)
+            // Oddíl 22: napití (kapky vody stoupají k zobáku) a úklid (stébla a pírka odletí do stran)
             else if (kind === 'drink') box = many(8, i => `<span class="hn-drop hn-sip hn-c${i} absolute"></span>`);
             else if (kind === 'sweep') box = many(8, i => `<span class="hn-sweep hn-c${i} absolute">${i % 2 ? img(`${ART}/pericko.webp`, 'h-full w-full object-contain') : '<span class="hn-straw block h-full w-full"></span>'}</span>`);
             else if (kind === 'boost') box = `${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}${many(7, i => `<span class="hn-glint hn-c${i} absolute">✦</span>`)}`;
@@ -2400,8 +2400,8 @@
                 <div data-nest-about class="hn-panel rounded-2xl px-3 py-2">
                     <p class="hn-ink flex items-start gap-1 text-[14px] font-black"><span class="min-w-0 flex-1 wrap-anywhere">${esc(v.name)} · ${esc(v.species.name)}</span><button type="button" data-menu="rename" aria-label="${esc(`Přejmenovat: ${v.name}`)}" class="hn-disc -my-1.5 -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full"><i data-lucide="pencil" class="h-4 w-4"></i></button></p>
                     ${Album.colorLine(v.c)}
-                    <p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(v.species.fact)}</p>
-                    <p class="hn-ink-2 mt-1 text-[12px] font-bold">Povaha: ${v.personality ? `${esc(v.personality.name)} – ${esc(v.personality.text.toLowerCase())}` : `??? (ukáže se, až ${Nest.isSuperSp(v.c.sp) ? 'bude odrostlým mládětem' : 'bude mladou sovou'})`}${favLine(v)}</p>
+                    <p class="hn-ink-2 text-[11.5px] font-semibold leading-[1.3]">${esc(v.species.fact)}</p>
+                    <p class="hn-ink-2 mt-0.5 text-[12px] font-bold leading-snug">Povaha: ${v.personality ? `${esc(v.personality.name)} – ${esc(v.personality.text.toLowerCase())}` : `??? (ukáže se, až ${Nest.isSuperSp(v.c.sp) ? 'bude odrostlým mládětem' : 'bude mladou sovou'})`}${favLine(v)}</p>
                 </div>` : '';
             dialog('Hnízdo', `
                 <div class="flex flex-col gap-1.5">
@@ -2509,7 +2509,7 @@
             if (item.note) parts.push(item.note);
             else if (item.cure && Nest.ILLS[item.cure]) parts.push(`Lék na nemoc ${Nest.ILLS[item.cure].name}. Poznáš ji takhle: ${Nest.ILLS[item.cure].sign}`);
             if (item.need && Nest.NEEDS[item.need] && !item.note) parts.push(`Splní potřebu ${Nest.NEEDS[item.need].label} (${Nest.NEEDS[item.need].action}).${item.bonus ? ' Za použití dostaneš peříčko navíc.' : ''}`);
-            // Oddíl 21: věc jen pro některé druhy, výzdoba
+            // Oddíl 22: věc jen pro některé druhy, výzdoba
             if (item.only) parts.push(Nest.onlyText(id));
             if (item.deco) parts.push('Ozdobu umístíš v Hnízdě pod tlačítkem Víc, Výzdoba.');
             return parts.join(' ');
@@ -2913,6 +2913,7 @@
             const krm = here() === 'krmitko';
             const home = krm ? 'krmítko' : 'hnízdo';
             const placeTools = `<div class="flex flex-wrap gap-1">${b('data-nest-dev="empty"', krm ? 'Prázdné krmítko' : 'Prázdné hnízdo', v ? '' : 'opacity-40')}${b('data-nest-dev="to-forest"', 'Dospělého do lesa', v && v.adult ? '' : 'opacity-40')}${b(`data-nest-dev="from-forest"`, `Z lesa do: ${home} (${adults})`, adults ? '' : 'opacity-40')}</div>
+                <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Nový rok:</span>${b('data-nest-dev="egg-newyear"', 'Novoroční vejce do hnízda')}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Vánoce:</span>${b('data-nest-dev="egg-xmas"', 'Vánoční vejce do krmítka')}${b(`data-nest-dev="xmas" aria-pressed="${devXmas}"`, devXmas ? 'Ozdoby: zapnuté' : 'Ozdoby: podle data', devXmas ? '!bg-amber-500 !text-white' : '')}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Dečky (teplo vejce): <span data-dev-warm class="tabular-nums">${warmN}</span></span>${b('data-nest-dev="warm-add"', '+5 deček')}${b('data-nest-dev="warm-none"', 'Bez deček', warmN ? '' : 'opacity-40')}</div>`;
             const body = `
@@ -2967,6 +2968,7 @@
                 // Vejce Vánočního tvora jde do krmítka: obrazovka se přepne tam
                 if (result.ok) { const fresh = Object.keys(result.state.c).find(key => !state.c[key]); if (fresh) view = result.state.c[fresh].w === 'krmitko' ? 'krmitko' : 'nest'; }
             }
+            else if (kind === 'egg-newyear') { result = Nest.devEgg(state, t, { s: Nest.MIDNIGHT_EGG, c: 'kremova', sp: '' }, now()); devCrack = 0; view = 'nest'; }
             else if (kind === 'egg-xmas') { result = Nest.devEgg(state, t, { s: 'vanocni', c: 'kremova', sp: '' }, now()); devCrack = 0; view = 'krmitko'; }
             else if (kind === 'egg-store') result = Nest.devGive(state, t, { eggs: [egg] }, now());
             else if (kind === 'phase') { result = Nest.devPhase(state, t, value === 'ready' ? 'ready' : Number(value), now(), place); devCrack = 0; }
@@ -3628,6 +3630,19 @@
             } catch (error) { return null; }
         };
 
+        // Půlnoční výzva (app.js po splněné výzvě): Novoroční vejce jednou za Silvestr do prázdného hnízda, jinak do skladu; vrací odměnu, nebo null
+        const midnight = (ctx = {}) => {
+            try {
+                const result = Nest.midnightReward(load(), { today: today(), now: now(), ...ctx });
+                if (!result.grant) return null;
+                save(result.state);
+                const eg = result.state.c[result.grant.id].eg;
+                if ((view === 'nest' || view === 'krmitko') && root() && !busy) render();
+                return { ...result.grant, name: Nest.eggName(eg), hint: Nest.eggHint(result.state.c[result.grant.id]), art: eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') };
+            } catch (error) { return null; }
+        };
+        const midnightDone = (season) => { try { return Nest.midnightDone(load(), season); } catch (error) { return false; } };
+
         const actions = {
             'nest-open': () => open(rowPlace()),
             'nest-switch': (button) => { const to = button.dataset.to === 'krmitko' ? 'krmitko' : 'nest'; if (deps.touch) deps.touch(); switchTo(to, to === 'krmitko' ? 1 : -1); },
@@ -3720,7 +3735,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, place, home, reward, tournament, actions, tint, offerChip, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, place, home, reward, tournament, midnight, midnightDone, actions, tint, offerChip, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

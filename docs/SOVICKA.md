@@ -555,9 +555,46 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
   jen transform a opacity (karty po přepnutí záložky vyjedou, léky se pohupují); při „omezit pohyb“ nic nejede.
 - **Tipy Mudrlanta**: Zásoba pod obrázkem, Lék přetažením a Péče přetažením mluví o záložkách.
 
-## 21. Oblíbené věci, potřeby navíc, výzdoba a foťák (30. 11. 2026)
+## 21. Novoroční želvička a Půlnoční výzva (30. 11. 2026)
 
-Výběr hráče z brainstormu (logika `nest.js` oddíl „Oddíl 21“, obrazovky `nest-ui.js`, foťák `nest-photo.js`, vzhled `src/input.css`,
+Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají koupit ani vylosovat, jen vyhrát v silvestrovském kvízu.
+
+- **Tvor**: **Želvička pro štěstí** (`nest.js` `SPECIES.zelvicka`): roztomilá želvička se čtyřlístkem na krunýři, dospělá drží
+  v tlapce prskavku. Ženský rod (`g: 'f'`: „Je spokojená“, fáze Dospělá), bez křídel (protřepe se kódem jako holátko), vlastní
+  hlášky při rozjaření (`PET_CALLS`: „Ťap-ťap!“, „Pomaloučku!“, „Hodně štěstí!“, „Prsk-prsk!“), roste jako ostatní super tvorové
+  (70 dní péče) a bydlí v hnízdě. Fakt pro děti: želvy kladou kožovitá vejce do písku nebo hlíny, mláďata se vyhrabou sama, některé
+  želvy se dožívají přes sto let, proto jsou symbolem štěstí a dlouhého života; čtyřlístek je mezi trojlístky jetele vzácný.
+- **Barvy**: jako ostatní super tvorové (`COLORS`, pamlsky, Album sbírky). V Albu je želvička až po objevení (vylíhnutí), jako všichni.
+  Pravidlo přebarvení je ve `scripts/hnizdo-barvy.py` (zelená kůže a krunýř); spustí se, až budou obrázky.
+- **Vejce**: **Novoroční vejce** (`SUPER_EGGS.novorocni`): kožovité, zelenozlaté, posázené malými čtyřlístky. Popis mluví jen
+  o vejci (žádné „Že by…“). Sváteční (`season: 'novyrok'`), takže ho `superPick` nikdy nevybere a Kvíz dne ho nedává.
+- **Jak se získá: Půlnoční výzva** (`midnight.js`, napojení v `app.js` v oddílu Bleskovka a Přežití, druh režimu `midnight`):
+  - Hraje se **31. 12. od 18:00 do 1. 1. 23:59** pražského času. 31. 12. do 18:00 ukáže záložka Dnes upoutávku („Dnes od 18:00“),
+    jindy karta není. Karta je nahoře v Dnešních výzvách jako noční nebe se zlatým okrajem (na 360×640 se záložka vejde bez posouvání).
+  - **12 úderů půlnoci**: 12 otázek, každá z jiného tématu (ze všech témat, pořadí náhodné v každém pokusu), vždy výběr ze 4 možností,
+    bez nápověd a bez spěchu; po odpovědi karta s popisem z Wikipedie a dál tlačítkem (jako Přežití). Prvních 8 úderů ze známých
+    položek, poslední 4 i z méně známých (střední obtížnost). Údery 4, 8 a 11 dají přednost položce s **kulatým výročím** v roce
+    Silvestra (50, 100, 150… let; 25 a 75 ne) a karta odpovědi to ukáže štítkem, co se tehdy stalo („Před 100 lety: premiéra“,
+    „Před 150 lety: narození“). Výročí jen tam, kde rok jasně znamená událost (`midnight.js` `EVENTS` podle tématu a kategorie: vznik
+    stavby, premiéra, vydání díla, bitva a historická událost, vynález, založení, první ročník soutěže); u osobností jen narození
+    nebo úmrtí (`f.born`, `f.died`), rodově neutrálně, a bez roku narození žádné výročí. Rok kariéry či nástupu (třeba u kuchaře
+    nebo státníka) se nebere. Události uplynulého roku v datech nejsou, proto výročí a pestrý mix.
+  - **Laťka**: dohrát všech 12 a odpovědět správně aspoň na **6**. Pak Mudrlant dá **Novoroční vejce** (`Nest.midnightReward`):
+    do prázdného hnízda (s 2 dečkami na zahřátí), jinak do skladu i nad limit (nikdy nevychladne). Kdo Hnízdo ještě nemá, s vejcem
+    ho začne. Jednou za Silvestr: klíč odměny `pulnoc|<rok>` hlídá i dvě zařízení (sloučení). Hrát jde znovu, kolikrát hráč chce:
+    o rekord a XP (+4 XP za správnou odpověď, za Silvestr nejvýš 150 XP, +50 XP za první splnění).
+  - Stav výzvy (pokusy, rekord, XP) je jen v zařízení (`mudrlant.pulnoc`); vejce v Hnízdě se synchronizuje s účtem jako dosud.
+    **Server ani schéma databáze se nemění.**
+- **Vývojářský režim**: v Nastavení řádek Půlnoční výzva (Hrát kdykoli, Hrát teď, Novoroční vejce) a v panelu Vývojář v Hnízdě
+  Novoroční vejce do hnízda. Vejce z vývojářských nástrojů jde se zkušebním postupem (Vrátit můj postup ho vezme zpět).
+- **Obrázky** (`docs/OBRAZKY.md` oddíl 51, vygenerované 30. 11. 2026): Novoroční vejce, želvička v 5 fázích se 4 výrazy (dospělá
+  s prskavkou), barvy přebarvením (`scripts/hnizdo-barvy.py zelvicka`) a ikona karty výzvy `icons/topics/pulnocni-vyzva.webp`
+  (budík na půlnoc s ohňostrojem). Do dodání hra kreslila zástupně přebarveného ptakopyska a Říční vejce (`stand` v `nest.js`).
+- **Tip Mudrlanta**: Půlnoční výzva (jen v jejím čase, tvora neprozradí).
+
+## 22. Oblíbené věci, potřeby navíc, výzdoba a foťák (30. 11. 2026)
+
+Výběr hráče z brainstormu (logika `nest.js` oddíl „Oddíl 22“, obrazovky `nest-ui.js`, foťák `nest-photo.js`, vzhled `src/input.css`,
 testy `tests/nest-novinky.test.js` a `tests/e2e-nest-novinky.test.js`, obrázky `docs/OBRAZKY.md` oddíl 52, zatím zástupné).
 
 **Hlavní zásada: víc věcí, ne víc povinností.** Čtyři základní potřeby (hlad, čistota, nálada, odpočinek; u vejce teplo) zůstávají
@@ -565,10 +602,10 @@ jediné povinné: jen ony jsou v „Co dnes potřebuje X/Y“ (na Dnes i v Hníz
 smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost, nikdy nic nezhorší, nezastaví růst ani nezpůsobí nemoc
 (ani zima). Den péče ani zanedbání se podle nich nepočítá (`lastCare` bere jen základní potřeby), takže pravidla oddílu 5 platí beze změny.
 
-- **Oblíbené jídlo a hračka podle druhu** (`FAVS`, jeden řádek na druh; nový tvor, třeba Želvička, = jeden řádek, bez řádku
+- **Oblíbené jídlo a hračka podle druhu** (`FAVS`, jeden řádek na druh; nový tvor = jeden řádek, bez řádku
   oblíbené věci nemá): realistické a naučné – sovy myší sušenku, sýček a výreček brouky (hodně loví hmyz), tučňák, albatros
   a pterodaktyl rybičku, hýl, slepice a pštros semínka, axolotl žížalky, ptakopysk krevetkovou kuličku (loví sladkovodní krevety),
-  robot olejničku, dráček pálivou papričku, fénix datle, raptor masíčko. Hračky: šiška, zrcátko, bubliny, míček z peří (nové) a klubíčko,
+  robot olejničku, dráček pálivou papričku, fénix datle, raptor masíčko, Želvička pampelišku (želvy jsou býložravé). Hračky: šiška, zrcátko, bubliny, míček z peří (nové) a klubíčko,
   peříčko na proutku, zvoneček. Péče podle druhu: písková koupel (slepice, pštros – skutečně se koupou v prachu), sněhová koupel
   (tučňák), leštidlo (robot); tyhle věci mají `only`, jiným druhům se v inventáři neukážou a Tržnice to řekne.
   Oblíbená věc (jídlo, hračka, péče) dá **peříčko navíc** a radost (větší shluk srdíček). Poprvé se **objeví** (`c.fv`: potřeba →

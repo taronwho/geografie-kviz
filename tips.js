@@ -219,7 +219,7 @@
         // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
         { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Podobně barevné pamlsky z Tržnice postrčí barvu super vzácného tvora, od mláděte do dospívání. Barva se ustálí v dospělosti a občas je vzácná nebo třpytivá.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Oblíbené jídlo a hračka podle druhu (nest.js FAVS, docs/SOVICKA.md oddíl 21): kdo Hnízdo má
+        // Oblíbené jídlo a hračka podle druhu (nest.js FAVS, docs/SOVICKA.md oddíl 22): kdo Hnízdo má
         { id: 'hnizdo-oblibene', icon: 'heart', after: 7, title: 'Oblíbené jídlo a hračka', text: 'Každý tvor má oblíbené jídlo a hračku. Tučňák třeba rybičky, slepice semínka. Zkoušej různé věci: oblíbená dá peříčko navíc a radost, na kartě se pak objeví srdíčko a Mudrlant prozradí, proč to tvor jí.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Potřeby navíc: voda, učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS): kdo Hnízdo má
@@ -246,6 +246,9 @@
         // Hýlek roste rychleji než sovy (nest.js SPECIES.hyl.grow): jen o Vánocích a jen tomu, kdo Hnízdo má
         { id: 'hnizdo-hylek', icon: 'sprout', after: 6, title: 'Hýlek roste rychle', text: 'Vánoční hýlek roste rychleji než sovy. Z vejce se vylíhne po 3 dnech tepla a dospělý je asi po 3 týdnech péče. Kdo se o něj stará hned od začátku, vychová ho ještě do konce Vánoc.',
             ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
+        // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
+        { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Na Silvestra od 18:00 až do konce Nového roku čeká na záložce Dnes Půlnoční výzva: 12 otázek, každá z jiného tématu. Kdo odpoví správně aspoň na 6, dostane do Hnízda Novoroční vejce.',
+            ready: (u) => Boolean(u.midnight), used: () => false },
         // Můj obor a odškrtávací seznam okruhu (obor.js); kdo stránku Můj obor otevřel, tip nepotřebuje
         { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',
             action: { kind: 'learn', label: 'Do Učení' }, used: (u) => Boolean(u.visited.obor) }
