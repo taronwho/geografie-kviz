@@ -103,7 +103,10 @@ ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek'
 WIDE = ['predmet-vlajecka', 'hnizdo-neporadek']
 WIDE_W = 640
 BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
-               'krmitko-den', 'krmitko-soumrak', 'krmitko-noc']
+               'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
+               # Další hnízda ze stavby (docs/OBRAZKY.md oddíl 54, docs/SOVICKA.md oddíl 25): dutina staré lípy u potoka a skalní výklenek;
+               # mech, resp. vnitřek hnízda je jako v dubu uprostřed šířky v 60 % výšky, takže se neořezávají
+               'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc']
 # Vánoční krmítko (docs/OBRAZKY.md oddíl 48): generátor nakreslil krmítko menší, než scéna potřebuje, proto se ze všech tří denních dob
 # (soumrak a noc jsou úpravy denního, stejná kompozice) vyřízne stejný výřez 80 % × 80 % (přiblížení 1,25×, pořád víc než 1080 px
 # zdroje na šířku): x, y, šířka, výška v podílu obrázku. Tvor stojí v 60 % výšky jako sova na mechu v hnízdě.
