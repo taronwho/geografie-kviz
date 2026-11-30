@@ -8966,15 +8966,25 @@
         const result = Showcase.toggle(myShowcase, entry);
         if (result.full) return `Vitrína je plná (${Showcase.MAX} z ${Showcase.MAX}). Nejdřív něco odeber v okně Vitrína (Nastavení → Profil).`;
         if (!result.changed) return '';
+        // Ve vývojářském režimu se postup do účtu nenahrává (syncProgress), takže odznak získaný tady server nezná
+        if (result.added && entry.startsWith('b:') && devActive()) return 'Ve vývojářském režimu se odznaky do účtu neukládají, takže je vystavit nejde. Vypni vývojářský režim.';
         const before = myShowcase;
         myShowcase = result.list;
         showcaseBusy = true;
         try {
             // Odznak musí být v účtu: nově získaný se tam nejdřív nahraje
-            if (result.added && entry.startsWith('b:')) await syncProgress();
+            // Probíhající sloučení (spuštěné jinde) by nové nahrání přeskočilo: nejdřív se počká, až doběhne
+            const waitSync = async () => { for (let waited = 0; syncingProgress && waited < 6000; waited += 100) await new Promise(resolve => setTimeout(resolve, 100)); };
+            if (result.added && entry.startsWith('b:')) { await waitSync(); await syncProgress(); }
             // Titul a věc ze Sezóny musí být mezi dary v účtu (profiles.rewards): nejdřív se nahrají odměny ze zařízení
             if (result.added && /^[ts]:/.test(entry)) await syncRewards();
-            const saved = await Social.saveShowcase(user.id, result.list);
+            let saved = await Social.saveShowcase(user.id, result.list);
+            // Server odznak ještě nemá (sloučení se nepovedlo nebo běželo souběžně): nahraje se znovu a uloží se ještě jednou
+            if (saved !== null && result.added && entry.startsWith('b:') && !saved.includes(entry)) {
+                await waitSync();
+                await syncProgress();
+                saved = await Social.saveShowcase(user.id, result.list);
+            }
             if (saved === null) { myShowcase = null; return 'Vitrína zatím není k dispozici (databáze potřebuje nejnovější schema.sql).'; }
             myShowcase = saved;
             myShowcaseAt = Date.now();
