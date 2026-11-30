@@ -1,8 +1,8 @@
 // Sběratelská karta tvora z Hnízda (docs/SOVICKA.md oddíl 23): plátno 1080 × 1512 se skutečnými daty tvora (Nest.cardData: jméno,
 // druh, vzácnost, sériové číslo, datum vylíhnutí, povaha, 4 vlastnosti, talent, nejlepší obor, naučená věta nebo fakt, znamení).
-// Styl karty je samostatná vlastnost tvora (c.card, id z CARD_STYLES); když chybí, vybere se podle vzácnosti (defaultStyle): sova
-// Přírodovědný list, super tvor v běžné barvě Obrázek z čokolády, vzácná barva Karta souhvězdí, třpytivá barva a vzory Duhová fólie.
-// Lesní kronika je připravená pro budoucí padání stylů. Nový styl = řádek v CARD_STYLES s vlastní kreslicí funkcí.
+// Styl karty je samostatná vlastnost tvora (c.card, id z CARD_STYLES); padá a vylepšuje se podle nest-cards.js (oddíl 24, vzácnosti stylů
+// v jediné tabulce STYLE_TIER). Bez c.card: dospělý jako dřív podle vzácnosti (defaultStyle), mládě náhled v Základním stylu.
+// Tady jsou styly 1–5, styly 6–30 přidá nest-card-styles.js přes addStyles. Nový styl = řádek v registru s vlastní kreslicí funkcí.
 // Kreslí se jen plátnem a obrázky ze stejného původu (CSP beze změny, plátno se nezamkne); písma jsou přibalená woff2 (fonts/, licence
 // SIL OFL 1.1 v licence.html a fonts/OFL.txt) a načtou se přes FontFace, až když je karta potřeba. Bez písma se kreslí záložním.
 // Sdílení souborem přes navigator.share (nest-photo.js share), jinak se PNG stáhne.
@@ -30,7 +30,28 @@
         cormorant: { family: 'Cormorant Garamond', file: 'cormorant-garamond', weight: '500 700', style: 'normal' },
         cormorantItalic: { family: 'Cormorant Garamond', file: 'cormorant-garamond-italic', weight: '500 700', style: 'italic' },
         pirata: { family: 'Pirata One', file: 'pirata-one', weight: '400', style: 'normal' },
-        baloo: { family: 'Baloo 2', file: 'baloo-2', weight: '400 800', style: 'normal' }
+        baloo: { family: 'Baloo 2', file: 'baloo-2', weight: '400 800', style: 'normal' },
+        // Písma stylů 6–30 (nest-card-styles.js); ext: false = jen latin (UnifrakturMaguntia jinou podmnožinu nemá)
+        abril: { family: 'Abril Fatface', file: 'abril-fatface', weight: '400', style: 'normal' },
+        oldStd: { family: 'Old Standard TT', file: 'old-standard-tt', weight: '400', style: 'normal' },
+        oldStdBold: { family: 'Old Standard TT', file: 'old-standard-tt-bold', weight: '700', style: 'normal' },
+        oldStdItalic: { family: 'Old Standard TT', file: 'old-standard-tt-italic', weight: '400', style: 'italic' },
+        kalam: { family: 'Kalam', file: 'kalam', weight: '400', style: 'normal' },
+        kalamBold: { family: 'Kalam', file: 'kalam-bold', weight: '700', style: 'normal' },
+        patrick: { family: 'Patrick Hand', file: 'patrick-hand', weight: '400', style: 'normal' },
+        shantell: { family: 'Shantell Sans', file: 'shantell-sans', weight: '400 800', style: 'normal' },
+        bebas: { family: 'Bebas Neue', file: 'bebas-neue', weight: '400', style: 'normal' },
+        playfair: { family: 'Playfair Display', file: 'playfair-display', weight: '400 900', style: 'normal' },
+        playfairItalic: { family: 'Playfair Display', file: 'playfair-display-italic', weight: '400 900', style: 'italic' },
+        fraktur: { family: 'UnifrakturMaguntia', file: 'unifrakturmaguntia', weight: '400', style: 'normal', ext: false },
+        lilita: { family: 'Lilita One', file: 'lilita-one', weight: '400', style: 'normal' },
+        jetbrains: { family: 'JetBrains Mono', file: 'jetbrains-mono', weight: '400 800', style: 'normal' },
+        fredoka: { family: 'Fredoka', file: 'fredoka', weight: '400 700', style: 'normal' },
+        comfortaa: { family: 'Comfortaa', file: 'comfortaa', weight: '400 700', style: 'normal' },
+        dancing: { family: 'Dancing Script', file: 'dancing-script', weight: '400 700', style: 'normal' },
+        chakra: { family: 'Chakra Petch', file: 'chakra-petch-medium', weight: '500', style: 'normal' },
+        chakraBold: { family: 'Chakra Petch', file: 'chakra-petch-bold', weight: '700', style: 'normal' },
+        rubik: { family: 'Rubik', file: 'rubik', weight: '400 900', style: 'normal' }
     };
     const FALLBACK = { serif: 'Georgia, "Times New Roman", serif', sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', mono: '"Courier New", monospace', hand: '"Comic Sans MS", "Segoe Print", cursive' };
     const fam = (key, fb = 'serif') => `"${FONTS[key].family}", ${FALLBACK[fb]}`;
@@ -42,7 +63,7 @@
             if (loaded.has(key) || !FONTS[key]) continue;
             loaded.add(key);
             const f = FONTS[key];
-            for (const [part, range] of [['latin', LATIN], ['latin-ext', LATIN_EXT]]) {
+            for (const [part, range] of f.ext === false ? [['latin', LATIN]] : [['latin', LATIN], ['latin-ext', LATIN_EXT]]) {
                 try {
                     const face = new root.FontFace(f.family, `url(fonts/${f.file}-${part}.woff2) format('woff2')`, { style: f.style, weight: f.weight, unicodeRange: range, display: 'block' });
                     root.document.fonts.add(face);
@@ -1115,22 +1136,34 @@
     };
 
     // ---------- Registr stylů karty ----------
-    // id → { name, rarity (vzácnost stylu: bezna, neobvykla, vzacna, epicka), fonts (klíče FONTS), draw(ctx, data, obrázky) }.
-    // Nový styl = nový řádek s vlastní kreslicí funkcí; tvor ho dostane do c.card (budoucí padání a vylepšování stylů).
-    const CARD_STYLES = {
-        list: { id: 'list', name: 'Přírodovědný list', rarity: 'bezna', fonts: ['fraunces', 'frauncesItalic', 'courier', 'courierBold', 'caveat'], draw: drawList },
-        cokolada: { id: 'cokolada', name: 'Obrázek z čokolády', rarity: 'neobvykla', fonts: ['alfa', 'oswald', 'fraunces'], draw: drawChocolate },
-        souhvezdi: { id: 'souhvezdi', name: 'Karta souhvězdí', rarity: 'vzacna', fonts: ['cinzel', 'cinzelDeco', 'cormorant', 'cormorantItalic'], draw: drawStars },
-        kronika: { id: 'kronika', name: 'Lesní kronika', rarity: 'vzacna', fonts: ['pirata', 'cormorant', 'cormorantItalic'], draw: drawChronicle },
-        folie: { id: 'folie', name: 'Duhová fólie', rarity: 'epicka', fonts: ['baloo'], draw: drawFoil }
+    // id → { name, rarity (vzácnost stylu z JEDINÉ tabulky STYLE_TIER v nest-cards.js), fonts (klíče FONTS), draw(ctx, data, obrázky),
+    // assets (obrázky navíc), prep (úprava obrázků před kreslením), live (animace v okně náhledu u nejvzácnějších stylů) }.
+    // Styly 6–30 přidá nest-card-styles.js přes addStyles. Tvor nosí styl v c.card; padání a leštění má nest-cards.js.
+    const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
+    const CARD_STYLES = {};
+    const ASSETS = {};
+    const PREP = {};
+    const addStyles = (defs) => {
+        for (const [id, def] of Object.entries(defs)) {
+            CARD_STYLES[id] = { id, name: def.name, no: Cards.STYLE_NO[id] || 0, get rarity() { return Cards.tierOf(id); }, fonts: def.fonts || [], draw: def.draw, live: def.live || '' };
+            ASSETS[id] = def.assets || {};
+            if (def.prep) PREP[id] = def.prep;
+        }
     };
-    const STYLE_RARITY = { bezna: 'běžná', neobvykla: 'neobvyklá', vzacna: 'vzácná', epicka: 'epická' };
-    // Výchozí styl podle vzácnosti tvora, když c.card chybí (rozhodnutí 30. 11. 2026): sova list, super tvor čokoláda, vzácná barva
-    // souhvězdí, třpytivá barva a vzory fólie
+    addStyles({
+        list: { name: 'Přírodovědný list', fonts: ['fraunces', 'frauncesItalic', 'courier', 'courierBold', 'caveat'], draw: drawList, assets: { paperLight: 'icons/textury/textura-pergamen-svetly.webp', leaf: 'icons/hnizdo/ozdoba-list.webp', twig: 'icons/hnizdo/ozdoba-vetvicka.webp', logo: 'icons/logo.webp' }, prep: (A) => { A.leafOff = gray(A.leaf); A.stampLogo = A.logo ? ink(A.logo, [91, 59, 140], 0.85) : null; } },
+        cokolada: { name: 'Obrázek z čokolády', fonts: ['alfa', 'oswald', 'fraunces'], draw: drawChocolate, assets: { paper: 'icons/textury/textura-pergamen.webp', logo: 'icons/logo.webp' } },
+        souhvezdi: { name: 'Karta souhvězdí', fonts: ['cinzel', 'cinzelDeco', 'cormorant', 'cormorantItalic'], draw: drawStars, assets: { emblem: 'icons/znaky/sova-mudrlant.webp' }, prep: (A) => { A.emblemGold = A.emblem ? gold(A.emblem) : null; } },
+        kronika: { name: 'Lesní kronika', fonts: ['pirata', 'cormorant', 'cormorantItalic'], draw: drawChronicle, assets: { paper: 'icons/textury/textura-pergamen.webp', goldTex: 'icons/textury/textura-zlato.webp', emblem: 'icons/znaky/sova-mudrlant.webp', quill: 'icons/hnizdo/pericko.webp' }, prep: (A) => { A.quillOff = gray(A.quill, 0.25); A.emblemSeal = A.emblem ? ink(A.emblem, [70, 10, 10], 0.8) : null; A.topicRef = { image: A.topic }; } },
+        folie: { name: 'Duhová fólie', fonts: ['baloo'], draw: drawFoil, assets: { logo: 'icons/logo.webp' } }
+    });
+    // Vzácnosti stylů (id → název) pro okna
+    const STYLE_RARITY = Object.fromEntries(Cards.TIERS.map(t => [t.id, t.name.toLowerCase()]));
+    // Styl bez c.card: dospělý jako před losováním (legacyStyle), mládě náhled ze Základních stylů (karta padne v dospělosti)
     const defaultStyle = (d) => {
-        if (!d || d.tier !== 'super') return 'list';
-        const tier = d.color ? d.color.tier : 'bezne';
-        return tier === 'vzacne' ? 'souhvezdi' : tier === 'trpytiva' || tier === 'vzor' ? 'folie' : 'cokolada';
+        if (!d) return 'list';
+        if (d.adult === false && d.id) return Cards.previewStyle(d.id);
+        return Cards.legacyStyle(d.tier, d.color ? d.color.tier : 'bezne');
     };
     const styleOf = (d, wanted = '') => (CARD_STYLES[wanted] ? wanted : d && CARD_STYLES[d.card] ? d.card : defaultStyle(d));
 
@@ -1142,32 +1175,25 @@
         image.onerror = () => resolve(null);
         image.src = src;
     });
-    const ASSETS = {
-        list: { paperLight: 'icons/textury/textura-pergamen-svetly.webp', leaf: 'icons/hnizdo/ozdoba-list.webp', twig: 'icons/hnizdo/ozdoba-vetvicka.webp', logo: 'icons/logo.webp' },
-        cokolada: { paper: 'icons/textury/textura-pergamen.webp', logo: 'icons/logo.webp' },
-        souhvezdi: { emblem: 'icons/znaky/sova-mudrlant.webp' },
-        kronika: { paper: 'icons/textury/textura-pergamen.webp', goldTex: 'icons/textury/textura-zlato.webp', emblem: 'icons/znaky/sova-mudrlant.webp', quill: 'icons/hnizdo/pericko.webp' },
-        folie: { logo: 'icons/logo.webp' }
-    };
     const loadAssets = async (d, style) => {
         const list = { body: d.art, eyes: d.eyes, topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
         const keys = Object.keys(list);
         const images = await Promise.all(keys.map(key => loadImage(list[key])));
         const A = Object.fromEntries(keys.map((key, i) => [key, images[i]]));
-        if (style === 'list') { A.leafOff = gray(A.leaf); A.stampLogo = A.logo ? ink(A.logo, [91, 59, 140], 0.85) : null; }
-        if (style === 'souhvezdi') A.emblemGold = A.emblem ? gold(A.emblem) : null;
-        if (style === 'kronika') { A.quillOff = gray(A.quill, 0.25); A.emblemSeal = A.emblem ? ink(A.emblem, [70, 10, 10], 0.8) : null; A.topicRef = { image: A.topic }; }
+        if (PREP[style]) PREP[style](A, d);
         return A;
     };
     // Plátno s kartou; vrací canvas s dataset (styl a co se nakreslilo, pro testy)
-    const render = async (d, { style = '' } = {}) => {
+    // live = náhled v okně u nejvzácnějších stylů: pohyblivé prvky (záře, paprsky, jiskry) nekreslí plátno, ale vrstvy nad ním
+    const render = async (d, { style = '', live = false } = {}) => {
         const id = styleOf(d, style);
         const def = CARD_STYLES[id];
         const [, A] = await Promise.all([loadFonts(def.fonts), loadAssets(d, id)]);
         const el = canvas(W, H);
         const ctx = el.getContext('2d');
-        def.draw(ctx, d, A);
+        def.draw(ctx, d, A, Boolean(live && def.live));
         el.dataset.style = id;
+        el.dataset.live = live && def.live ? def.live : '';
         el.dataset.body = A.body ? d.art : '';
         el.dataset.fonts = def.fonts.every(key => loaded.has(key)) && root.document && root.document.fonts ? def.fonts.filter(key => root.document.fonts.check(`${FONTS[key].style} ${FONTS[key].weight.split(' ')[0]} 20px "${FONTS[key].family}"`, 'Žluťoučký')).length : 0;
         return el;
@@ -1183,5 +1209,7 @@
         try { file = new root.File([blob], name, { type: 'image/png' }); } catch (error) { file = null; }
         return { blob, file, name, url: root.URL.createObjectURL(blob), width: el.width, height: el.height, style: el.dataset.style, drawn: { ...el.dataset } };
     };
-    return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, defaultStyle, styleOf, loadFonts, render, prepare, fileName, textsOf, LATIN, LATIN_EXT };
+    // Pomůcky pro styly v dalších souborech (nest-card-styles.js)
+    const HELP = { W, H, fam, FALLBACK, font, textWidth, text, fitSize, glue, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf, shadow, noShadow, linear, radial, holo, HOLO, sorted, TRAIT_ORDER, TRAIT_NAMES, starText, date, textsOf, signBadge, archPath };
+    return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, LATIN, LATIN_EXT };
 });

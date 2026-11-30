@@ -17,11 +17,13 @@
 // dne a hry, takže se nedá „přehodit“ a dvě zařízení ho po sloučení nezapočítají dvakrát. Co hráč utratil nebo spotřeboval, je v dev
 // po zařízeních jako jen rostoucí počítadla (sloučení = maximum). Zůstatek = součet g − součet dev (u předmětů + koupené).
 (function (root, factory) {
-    const api = factory();
+    const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNest = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    // Karty tvorů (nest-cards.js, docs/SOVICKA.md oddíl 24): vzácnosti stylů, šance, pojistka, leštění a sloučení záznamu c.kr
+    const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
@@ -451,6 +453,9 @@
         if (SIGN_IDS.includes(raw.zn) || raw.zn === 'zadne') out.zn = raw.zn;
         if (typeof raw.no === 'string' && SERIAL_RE.test(raw.no)) out.no = raw.no;
         if (typeof raw.card === 'string' && CARD_ID.test(raw.card)) out.card = raw.card;
+        // Oddíl 24: kr = karta tvora (styly, losy, leštění, úkol, viděné losy, čas volby stylu; nest-cards.js clean)
+        const kr = Cards.clean(raw.kr);
+        if (kr) out.kr = kr;
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -489,6 +494,9 @@
         if (isObject(v.play) && isDay(v.play.d)) state.play = { d: v.play.d, n: num(v.play.n, 1000) };
         const al = cleanAlbum(v.al);
         if (Object.keys(al).length) state.al = al;
+        // Oddíl 24: ka = album stylů karet (styl → den, kdy ho hráč poprvé měl); zůstane, i když tvor odejde
+        const ka = Cards.cleanAlbum(v.ka);
+        if (Object.keys(ka).length) state.ka = ka;
         // Výzdoba (oddíl 22): místo|pozice → ozdoba, dzAt = kdy hráč výzdobu naposledy změnil (sloučení: novější vyhrává)
         const dz = cleanDecor(v.dz);
         if (Object.keys(dz).length) state.dz = dz;
@@ -914,6 +922,7 @@
         resolveNest(state, today, now);
         keepAlbum(state);
         settleSkills(state, today, events, migrate);
+        settleCards(state, today);
         return { state, events };
     };
     // Nejvýš jedna sovička v hnízdě a jeden tvor ve Vánočním krmítku (po sloučení dvou zařízení): zůstane ten, kdo potřebuje péči a je
@@ -1594,8 +1603,13 @@
         if (zn) out.zn = zn;
         const no = [x.no, y.no].filter(Boolean).sort()[0];
         if (no) out.no = no;
-        const card = [x.card, y.card].filter(Boolean).sort()[0];
+        // Nasazený styl karty: z novější volby (kr.wa), jinak ten dřív v abecedě; karta tvora (nest-cards.js merge) nic neztratí
+        const wx = (x.kr && x.kr.wa) || 0;
+        const wy = (y.kr && y.kr.wa) || 0;
+        const card = wx !== wy ? (wy > wx ? y.card || x.card : x.card || y.card) : [x.card, y.card].filter(Boolean).sort()[0];
         if (card) out.card = card;
+        const kr = Cards.merge(x.kr, y.kr);
+        if (kr) out.kr = kr;
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
             const alive = [x, y].find(item => item.w !== 'memory');
@@ -1651,6 +1665,9 @@
         const al = { ...(b.al || {}) };
         for (const [key, day] of Object.entries(a.al || {})) al[key] = minDay(al[key], day);
         if (Object.keys(al).length) out.al = al;
+        const ka = { ...(b.ka || {}) };
+        for (const [key, day] of Object.entries(a.ka || {})) ka[key] = minDay(ka[key], day);
+        if (Object.keys(ka).length) out.ka = ka;
         // Výzdoba: celá z novějšího stavu (tam ji hráč naposledy upravil)
         const dzFrom = (b.dzAt || 0) > (a.dzAt || 0) ? b : a;
         if (dzFrom.dz) out.dz = clone(dzFrom.dz);
@@ -2421,7 +2438,7 @@
         for (let i = 0; i < 4; i++) { tail += SERIAL_ABC[h % SERIAL_ABC.length]; h = Math.floor(h / SERIAL_ABC.length); }
         return `${SPECIES_CODE[c.sp] || 'TVR'}-${(c.hatched || '2000').slice(2, 4)}-${tail}`;
     };
-    // Styl sběratelské karty (nest-card.js CARD_STYLES): c.card, když ho tvor dostane (budoucí padání a vylepšování), jinak podle vzácnosti
+    // Styl sběratelské karty (nest-card.js CARD_STYLES): c.card, padá a leští se podle nest-cards.js (oddíl 24), jinak podle vzácnosti
     const CARD_ID = /^[a-z0-9-]{2,24}$/;
 
     // Hráčova témata a hry (state.pf, nest-ui.js z app.js): t = správné odpovědi po tématech, a = váhy vlastností z dosavadního hraní.
@@ -2533,6 +2550,8 @@
             for (const id of who) {
                 const c = state.c[id];
                 c.kp = { ...(c.kp || {}), [topic]: Math.min(DROP_MAX, ((c.kp && c.kp[topic]) || 0) + 1) };
+                // Oddíl 24: den se správnou odpovědí s tvorem (doma nebo parťák) se počítá do úkolu k leštění karty
+                if (c.kr && c.kr.r && !(c.kr.q || []).includes(today)) c.kr = Cards.clean({ ...c.kr, q: [...(c.kr.q || []), today] });
                 if (fact && !(c.ln && c.ln[today]) && rand(ensureSeed(state), `${id}|${today}|veta|${dropsTotal(c)}`) < LEARN_DROP_CHANCE) {
                     c.ln = cleanLearned({ ...(c.ln || {}), [today]: fact });
                     c.lt = cleanDayTopics({ ...(c.lt || {}), [today]: topic }, c.ln);
@@ -2593,6 +2612,100 @@
             egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : ''
         };
     };
+
+    // --- Oddíl 24: karty tvorů (padání, milník, leštění, album; pravidla a tabulky v nest-cards.js) ---
+    // Vzácnost tvora pro tabulku šancí: druh a u super tvora ustálená barva
+    const cardClass = (c) => Cards.classOf(SPECIES[c.sp] ? SPECIES[c.sp].tier : 'bezne', c.col && COLORS[c.col] ? COLORS[c.col].tier : '');
+    // Milník pro druhý los: Pouto 5, nebo obor na stupni Mistr (★★★)
+    const cardMilestone = (state, c, id, today) => (traitsOf(state, c, id, today).p >= TRAIT_MAX) || oboryOf(c).some(o => o.stars >= 3);
+    const rollCard = (state, id, kind, today) => {
+        const c = state.c[id];
+        const pity = Cards.pityOf(state.c);
+        const roll = Cards.roll(ensureSeed(state), id, kind, cardClass(c), pity.floor, today);
+        const kr = { ...(c.kr || {}) };
+        kr.r = [...(kr.r || []), roll];
+        kr.s = { ...(kr.s || {}), [roll.s]: minDay((kr.s || {})[roll.s], today) };
+        if (kind === 'g') {
+            // První karta po vydání: dosavadní výchozí styl (který hráč už viděl a sdílel) zůstane ve sbírce; nasadí se vyšší z obou
+            const legacy = Cards.legacyStyle(SPECIES[c.sp].tier, c.col && COLORS[c.col] ? COLORS[c.col].tier : '');
+            kr.s[legacy] = minDay(kr.s[legacy], today);
+            const keep = CARD_ID.test(c.card || '') && kr.s[c.card] ? c.card : legacy;
+            c.card = Cards.tierIndex(roll.t) > Cards.tierIndex(Cards.tierOf(keep)) ? roll.s : keep;
+        } else if (kind === 'd') c.card = roll.s;
+        c.kr = Cards.clean(kr);
+        return roll;
+    };
+    // Karta padne jednou, když tvor dospěje (ve stejném usazení, kdy se ustálí barva). Dospělý, který kartu ještě nemá a dospěl
+    // dřív (než karty existovaly, nebo na jiném zařízení před vydáním), dostane jeden los se stejnými pravidly (druh 'g') a jeho
+    // dosavadní výchozí styl mu zůstane. Druhý los za milník nejvýš jednou. Vzpomínky se nelosují.
+    const settleCards = (state, today) => {
+        for (const id of Object.keys(state.c).sort()) {
+            const c = state.c[id];
+            if (!c.hatched || !c.sp || c.w === 'memory' || !isAdult(c)) continue;
+            const kinds = ((c.kr && c.kr.r) || []).map(r => r.k);
+            if (!kinds.includes('d') && !kinds.includes('g')) {
+                // Los bez okna události: nest-ui.js odhalí každý neviděný los (Cards.unseen, c.kr.v) otočením karty
+                const kind = c.adult === today ? 'd' : 'g';
+                rollCard(state, id, kind, today);
+                // Dospělý z doby před kartami, který milník už má, dostane i druhý los hned (obojí se pak oznámí jen krátce)
+                if (kind === 'g' && cardMilestone(state, c, id, today)) rollCard(state, id, 'm', today);
+            } else if (!kinds.includes('m') && cardMilestone(state, c, id, today)) rollCard(state, id, 'm', today);
+        }
+        const ka = { ...(state.ka || {}) };
+        for (const c of Object.values(state.c)) for (const [style, day] of Object.entries((c.kr && c.kr.s) || {})) ka[style] = minDay(ka[style], day);
+        if (Object.keys(ka).length) state.ka = Cards.cleanAlbum(ka);
+    };
+    // Přehled karty tvora pro okna: nasazený styl, sbírka stylů, losy, neviděné losy, šance (podle vzácnosti tvora a pojistky),
+    // pojistka a leštění
+    const cardView = (state, id, today) => {
+        const c = state.c[id];
+        if (!c || !c.hatched || !c.sp) return null;
+        const kr = c.kr || {};
+        const pity = Cards.pityOf(state.c);
+        const cls = cardClass(c);
+        const owned = Object.keys(kr.s || {}).sort((a, b) => Cards.STYLE_NO[a] - Cards.STYLE_NO[b]);
+        return {
+            id, has: Boolean(kr.r && kr.r.length), card: CARD_ID.test(c.card || '') ? c.card : '', owned, rolls: kr.r || [], unseen: Cards.unseen(kr), cls, className: Cards.CLASSES[cls].name,
+            chances: Cards.chancesFor(cls), pityChances: Cards.chancesFor(cls, pity.floor), pity, milestone: !(kr.r || []).some(r => r.k === 'm'),
+            polish: Cards.polishInfo(ensureSeedView(state), id, c, today, balance(state).feathers), polished: kr.l || []
+        };
+    };
+    const ensureSeedView = (state) => state.seed || 'semeno';
+    // Hráč viděl odhalení všech losů tvora
+    const seeCards = (input, id) => {
+        const c = input.c[id];
+        if (!c || !c.kr || !c.kr.r) return { state: input, ok: false };
+        if ((c.kr.v || 0) >= c.kr.r.length) return { state: input, ok: true };
+        const state = clone(input);
+        state.c[id].kr = Cards.clean({ ...state.c[id].kr, v: state.c[id].kr.r.length });
+        return { state, ok: true };
+    };
+    // Nasadit kartě jiný styl ze sbírky (nic se neztratí, jen se mění vzhled)
+    const wearCard = (input, id, style, now = Date.now()) => {
+        const c = input.c[id];
+        if (!c || !c.kr || !c.kr.s || !c.kr.s[style]) return fail(input, 'Tenhle styl karta ještě nemá.');
+        const state = clone(input);
+        state.c[id].card = style;
+        state.c[id].kr = Cards.clean({ ...state.c[id].kr, wa: now });
+        return { state, ok: true };
+    };
+    // Vyleštit kartu o stupeň: peříčka a splněný úkol, nejvýš jednou za 7 dní, hráč vybere jeden ze tří stylů (jistý výsledek)
+    const polishCard = (input, id, style, today, now = Date.now()) => {
+        const c = input.c[id];
+        if (!c || !c.hatched) return fail(input, 'Tvor tu není.');
+        const info = Cards.polishInfo(ensureSeedView(input), id, c, today, balance(input).feathers);
+        if (!info.can) return fail(input, info.reason);
+        if (!info.options.includes(style)) return fail(input, 'Tenhle styl teď vybrat nejde.');
+        const state = clone(input);
+        spend(state, info.cost);
+        const t = state.c[id];
+        t.kr = Cards.clean({ ...t.kr, l: [...(t.kr.l || []), { d: today, s: style, t: info.to }], s: { ...(t.kr.s || {}), [style]: minDay((t.kr.s || {})[style], today) }, wa: now });
+        t.card = style;
+        state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
+        return { state, ok: true, style, tier: info.to, cost: info.cost };
+    };
+    // Album stylů karet hráče: styl → { day, id } (u kterého tvora ho hráč poprvé měl)
+    const cardAlbum = (state) => Cards.albumOf(state.c, state.ka || {});
 
     // --- Přehled pro obrazovky a řádek na záložce Dnes ---
     const creatureView = (state, id, today) => {
@@ -2691,6 +2804,7 @@
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
-        hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias
+        hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
+        Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards
     };
 });

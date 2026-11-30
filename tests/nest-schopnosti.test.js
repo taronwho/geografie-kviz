@@ -368,10 +368,10 @@ test('karta: registr stylů s kreslicí funkcí, výchozí styl podle vzácnosti
     const families = new Set(Licence.FONTS.map(f => f.family));
     for (const f of Object.values(Card.FONTS)) {
         assert.ok(families.has(f.family), `licence: ${f.family}`);
-        for (const part of ['latin', 'latin-ext']) assert.ok(fs.existsSync(path.join(ROOT, 'fonts', `${f.file}-${part}.woff2`)), `${f.file}-${part}`);
+        for (const part of f.ext === false ? ['latin'] : ['latin', 'latin-ext']) assert.ok(fs.existsSync(path.join(ROOT, 'fonts', `${f.file}-${part}.woff2`)), `${f.file}-${part}`);
     }
     const files = fs.readdirSync(path.join(ROOT, 'fonts')).filter(n => n.endsWith('.woff2'));
-    assert.equal(files.length, Object.keys(Card.FONTS).length * 2, 'žádné nepoužité písmo navíc');
+    assert.equal(files.length, Object.values(Card.FONTS).reduce((n, f) => n + (f.ext === false ? 1 : 2), 0), 'žádné nepoužité písmo navíc');
     assert.match(fs.readFileSync(path.join(ROOT, 'fonts', 'OFL.txt'), 'utf8'), /SIL OPEN FONT LICENSE Version 1\.1/);
     const d = (tier, col) => ({ tier, color: col ? { tier: col } : null, card: '' });
     assert.deepEqual([d('bezne'), d('vzacne'), d('super', 'bezne'), d('super', null), d('super', 'vzacne'), d('super', 'trpytiva'), d('super', 'vzor')].map(Card.defaultStyle), ['list', 'list', 'cokolada', 'cokolada', 'souhvezdi', 'folie', 'folie']);

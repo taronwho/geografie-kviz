@@ -25,7 +25,22 @@
         { family: 'Cinzel Decorative', authors: 'Natanael Gama', url: 'https://fonts.google.com/specimen/Cinzel+Decorative' },
         { family: 'Cormorant Garamond', authors: 'Christian Thalmann (Catharsis Fonts)', url: 'https://fonts.google.com/specimen/Cormorant+Garamond' },
         { family: 'Pirata One', authors: 'Rodrigo Fuenzalida, Nicolás Massi', url: 'https://fonts.google.com/specimen/Pirata+One' },
-        { family: 'Baloo 2', authors: 'Ek Type', url: 'https://fonts.google.com/specimen/Baloo+2' }
+        { family: 'Baloo 2', authors: 'Ek Type', url: 'https://fonts.google.com/specimen/Baloo+2' },
+        { family: 'Abril Fatface', authors: 'TypeTogether (Veronika Burian, José Scaglione)', url: 'https://fonts.google.com/specimen/Abril+Fatface' },
+        { family: 'Old Standard TT', authors: 'Alexey Kryukov', url: 'https://fonts.google.com/specimen/Old+Standard+TT' },
+        { family: 'Kalam', authors: 'Indian Type Foundry', url: 'https://fonts.google.com/specimen/Kalam' },
+        { family: 'Patrick Hand', authors: 'Patrick Wagesreiter', url: 'https://fonts.google.com/specimen/Patrick+Hand' },
+        { family: 'Shantell Sans', authors: 'Shantell Martin, Arrow Type, Anya Danilova', url: 'https://fonts.google.com/specimen/Shantell+Sans' },
+        { family: 'Bebas Neue', authors: 'Ryoichi Tsunekawa (Dharma Type)', url: 'https://fonts.google.com/specimen/Bebas+Neue' },
+        { family: 'Playfair Display', authors: 'Claus Eggers Sørensen', url: 'https://fonts.google.com/specimen/Playfair+Display' },
+        { family: 'UnifrakturMaguntia', authors: 'j. \'mach\' wust', url: 'https://fonts.google.com/specimen/UnifrakturMaguntia' },
+        { family: 'Lilita One', authors: 'Juan Montoreano', url: 'https://fonts.google.com/specimen/Lilita+One' },
+        { family: 'JetBrains Mono', authors: 'JetBrains', url: 'https://fonts.google.com/specimen/JetBrains+Mono' },
+        { family: 'Fredoka', authors: 'Milena Brandão, Hafontia', url: 'https://fonts.google.com/specimen/Fredoka' },
+        { family: 'Comfortaa', authors: 'Johan Aakerlund', url: 'https://fonts.google.com/specimen/Comfortaa' },
+        { family: 'Dancing Script', authors: 'Pablo Impallari', url: 'https://fonts.google.com/specimen/Dancing+Script' },
+        { family: 'Chakra Petch', authors: 'Cadson Demak', url: 'https://fonts.google.com/specimen/Chakra+Petch' },
+        { family: 'Rubik', authors: 'Hubert and Fischer, Meir Sadan, Cyreal', url: 'https://fonts.google.com/specimen/Rubik' }
     ];
     const fontsHtml = () => FONTS.map(f => `<li><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.family)}</a> (${escapeHtml(f.authors)}), <a href="https://openfontlicense.org" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a></li>`).join('');
     // Nejvýš tolik řádků na téma při hledání i bez něj (zbytek řádek „a dalších…“)

@@ -237,6 +237,9 @@
         // Strážce hnízda (oddíl 23, talent druhu): kdo má v lese aspoň jednoho dospělého
         { id: 'hnizdo-strazce', icon: 'shield-check', after: 13, title: 'Strážce hnízda', text: 'Dospělého tvora ze Sovího lesa můžeš ve Víc vybrat za strážce hnízda. Podle talentu svého druhu občas přinese mláděti něco užitečného, třeba žížalky nebo dečku. Čím víc pírek Pouta, tím častěji.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
+        // Karty tvorů (oddíl 24, nest-cards.js): kdo má v lese aspoň jednoho dospělého
+        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Dospělý tvor dostane sběratelskou kartu v jednom z 30 stylů. Šance vidíš u karty a pojistka zaručí aspoň Vzácnou nejpozději každou 8. kartu. Jednou za týden ji můžeš za peříčka vyleštit o stupeň a vybrat si ze tří stylů.',
+            ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
             ready: (u) => Boolean(u.nest), used: () => false },
