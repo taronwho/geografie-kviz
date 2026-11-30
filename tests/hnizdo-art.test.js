@@ -1,4 +1,4 @@
-// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–981): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
+// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–986): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
 // sovy, vejce, praskliny i skořápky mají stejný rám (prolínání a přebarvení maskami), samolepky a masky jsou průhledné, pozadí ne.
 // Snímky protřepání křídel (fáze 2–5): vrstva jen s křídly a vlastní maska scény, sedí na tělo pixel po pixelu (dekódováno v Chromiu).
 const test = require('node:test');
@@ -30,6 +30,9 @@ const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', '
 const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
 // Popředí přechodu hnízdo ↔ les (kmen těsně před kamerou, průhledné okolí)
 const FOREGROUNDS = ['prechod-kmen'];
+// Vzhled obrazovek (src/input.css .hn-*): bezešvé textury (strana dlaždice v px) a malé průhledné ozdoby
+const TEXTURES = { 'textura-pergamen': 512, 'textura-drevo': 512, 'textura-mech': 256 };
+const DECOR = ['ozdoba-vetvicka', 'ozdoba-list'];
 
 // Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
 const webp = (name) => {
@@ -47,7 +50,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
     const items = sources.filter(name => name.startsWith('predmet-'));
     assert.ok(items.length >= 19, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...WINGS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...FOREGROUNDS];
+    const expected = [...OWLS, ...WINGS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Nic navíc (staré názvy po přejmenování)
@@ -108,6 +111,23 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
     // Lesní cesta a Soví les podle denní doby (soumrak = původní název, den a noc s příponou)
     assert.match(ui, /'cesta-do-lesa' : `cesta-do-lesa-\$\{tod\}`/);
     assert.match(ui, /'sovi-les' : `sovi-les-\$\{tod\}`/);
+});
+
+test('textury a ozdoby vzhledu obrazovek: malé dlaždice bez průhlednosti, ozdoby s průhledností, styly je používají', () => {
+    for (const [name, size] of Object.entries(TEXTURES)) {
+        const info = webp(name);
+        assert.deepEqual(info.size, [size, size], `${name}: ${info.size}`);
+        assert.ok(!info.alpha, `${name}: bez průhlednosti`);
+        assert.ok(info.bytes <= 40000, `${name}: ${info.bytes} B`);
+    }
+    for (const name of DECOR) {
+        const info = webp(name);
+        assert.equal(Math.max(...info.size), 192, `${name}: ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+        assert.ok(info.bytes <= 20000, `${name}: ${info.bytes} B`);
+    }
+    const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
+    for (const name of [...Object.keys(TEXTURES), ...DECOR]) assert.ok(css.includes(`icons/hnizdo/${name}.webp`), `src/input.css používá ${name}`);
 });
 
 test('icons/hnizdo je celkem menší než 18 MB a nasadí se na GitHub Pages', () => {

@@ -1,4 +1,4 @@
-# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–929, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
+# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–934, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
 # Samolepky z generátoru (1024 × 1024, pozadí #2d3034, krémový okraj) se vyříznou jako ikony témat (scripts/topic-icons.py cut()):
 # průhledné je pozadí souvislé s okrajem i uzavřené mezery lemované krémovým okrajem, na hranici se průhlednost dopočítá z barvy
 # a barva se očistí od příměsi pozadí, takže okraj je hladký na světlém i tmavém pozadí.
@@ -26,12 +26,18 @@
 #  - Přechod Hnízdo ↔ Sovi les (nest-ui.js trip): dub zvenku hnizdo-strom-den|soumrak|noc (1536 × 2720, dutina asi uprostřed šířky
 #    ve 35–42 % výšky, přesně v nest-ui.js HOLLOW) jako ostatní pozadí; lesní cesta cesta-do-lesa (2720 × 1536, vlevo dub, vpravo Sovi les)
 #    jako panorama šířky PANO_W do PANO_MAX bajtů.
+#  - Textury vzhledu obrazovek (textura-pergamen, textura-drevo, textura-mech; src/input.css .hn-*): z obrázku 1024 × 1024 se udělá
+#    bezešvá dlaždice (posun o polovinu a prolnutí švů, seamless()), zmenší se s opakováním okrajů (wrap_resize) na TEXTURES px
+#    a uloží jako neprůhledný WebP v kvalitě TEX_Q (pár desítek kB).
+#  - Ozdoby (ozdoba-vetvicka, ozdoba-list): průhledné obrázky z generátoru oříznuté na obsah, delší strana DECOR_SIZE px.
 #  - Masky pro scénu <název>-scena.webp (sovy hnizdo-<druh>-<fáze>, vejce, skořápky a vrstvy prasklin): ve scéně (Hnízdo, Sovi les) sova
 #    a vejce nemají vypadat jako nalepená samolepka, proto se samolepka ořízne maskou bez krémového okraje (CSS mask-image, nest-ui.js
 #    data-cut). Maska = plocha uvnitř vnějšího kraje tmavého obrysu (krémový okraj a mezery jím lemované jsou venku), zúžená o SCENE_INSET
 #    pixelů zdroje (obrys je pak o kousek tenčí a na kraji masky je čistá barva obrysu bez příměsi krémové), s hladkým (vyhlazeným)
 #    okrajem. Bílá barva, jen průhlednost; stejný rám a posun jako obrázek, takže sedí pixel po pixelu. Výrazy mají průhlednost těla,
 #    proto jedna maska těla platí pro tělo i všechny výrazy (mrkání, šťastné oči). Vlastní obrázky bez okraje by zdvojnásobily velikost.
+#    Vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (ve scéně působil jako tmavý lem): jejich maska se zúží o tolik
+#    navíc, jako by obrys měl jen EGG_RIM pixelů zdroje (tloušťku změří scene_alpha, parametr rim).
 #    Druhy sov se berou ze zdrojů (každé branding/hnizdo/hnizdo-<druh>-<1–5>.png), nový druh stačí do zdrojů přidat.
 #  - Sovy bez děr v peří (owl_cutout): uzavřené průhledné plochy, kolem kterých není krémový okraj samolepky (šedý závoj sýce rousného,
 #    šedé peří puštíka bradatého s bílými lemy vypadá pro cut() jako mezera) se vyplní původní kresbou; mezery mezi nohama zůstanou.
@@ -69,6 +75,11 @@ BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-l
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Popředí přechodu hnízdo ↔ les: kmen těsně před kamerou (průhledné okolí), rozmazaný jako mimo zaostření a ztmavený
 FOREGROUNDS = ['prechod-kmen']
+# Textury panelů a tlačítek (bezešvé dlaždice) a malé ozdoby (src/input.css .hn-*): název → strana dlaždice v px
+TEXTURES = {'textura-pergamen': 512, 'textura-drevo': 512, 'textura-mech': 256}
+TEX_Q = 74
+DECOR = ['ozdoba-vetvicka', 'ozdoba-list']
+DECOR_SIZE = 192
 SIZE = 512        # sovy, vejce, praskliny, skořápky
 ITEM_SIZE = 256   # předměty a ikony
 BG_W = 1080
@@ -77,6 +88,7 @@ PANO_W = 1800
 PANO_MAX = 300_000
 SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (zdroj 1024)
 SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od vnějšího kraje tmavého obrysu (obrys má asi 9 px)
+EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 LINE = 0.90       # spodní kraj samolepky (krémového okraje) v podílu výšky; nohy sov a spodek vajec jsou asi v 88 %
 # Jiskry kolem předmětu mimo krémový okraj by na světlém pozadí nechaly tmavé lemy: vně okraje zmizí vše (topic-icons.py STICKER)
 icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 'predmet-zlaty-pamlsek'}
@@ -271,9 +283,10 @@ def outline(a):
     return (a.max(axis=2) < 120) & (a[..., 0] - a[..., 1] > 20)
 
 
-def scene_alpha(a, alpha):
+def scene_alpha(a, alpha, rim=None):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
-    a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné)."""
+    a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
+    silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý."""
     dark = outline(a)
     # Krémový okraj je asi 11 px široký, za ním obrys asi 9 px: výplň od okraje smí jen do SCENE_REACH pixelů od průhledného okolí,
     # takže mezerou v obrysu (bývá u peří) do těla neproteče
@@ -293,7 +306,15 @@ def scene_alpha(a, alpha):
     # Drobné výběžky pryč
     solid = cv2.morphologyEx((~outside).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     inner = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
-    soft = cv2.GaussianBlur((inner > SCENE_INSET).astype(np.float32), (0, 0), 1.1)
+    inset = SCENE_INSET
+    if rim:
+        # Průměrná tloušťka obrysu = tmavé pixely v pásu podél kraje / délka kraje
+        contours, _ = cv2.findContours(solid, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        length = sum(cv2.arcLength(c, True) for c in contours)
+        width = (dark & (inner > 0) & (inner < 40)).sum() / max(length, 1)
+        inset += max(0.0, width - rim)
+        print(f'  obrys {width:.1f} px, maska zúžená o {inset:.1f} px')
+    soft = cv2.GaussianBlur((inner > inset).astype(np.float32), (0, 0), 1.1)
     return soft * (alpha / 255)
 
 
@@ -302,9 +323,9 @@ def cream_ratio(px):
     return ((px.min(axis=1) > 175) & (px[:, 0] >= px[:, 2])).mean()
 
 
-def save_scene(a, alpha, name, dy):
+def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
-    m = scene_alpha(a, alpha) * 255
+    m = scene_alpha(a, alpha, rim) * 255
     return save(np.dstack([np.full_like(m, 255)] * 3 + [m]), f'{name}-scena', dy, quality=80)
 
 
@@ -338,7 +359,7 @@ def eggs(wanted):
         img = cutout(name)
         dy = shifts['vejce-ovalne-hladke'] if name in SHELLS else shifts.setdefault(name, line_shift(img[..., 3]))
         if wanted and name not in wanted and f'{name}-scena' not in wanted: continue
-        paths.append(save_scene(raw(name), img[..., 3], name, dy))
+        paths.append(save_scene(raw(name), img[..., 3], name, dy, EGG_RIM))
         if wanted and name not in wanted: continue
         paths.append(save(img, name, dy))
         shell, pattern, shade = recolor_masks(raw(name))
@@ -451,6 +472,49 @@ def foreground(name, width=720, blur=7, shade=0.7):
     return path
 
 
+def seamless(a, band=0.22):
+    """Bezešvá dlaždice: obrázek posunutý o polovinu (švy uprostřed) prolnutý s původním kolem středových os; na okrajích zůstane
+    posunutý obrázek, takže levý a pravý (horní a dolní) okraj na sebe navazují."""
+    h, w = a.shape[:2]
+    r = np.roll(a, (h // 2, w // 2), axis=(0, 1))
+    step = lambda v: (lambda c: c * c * (3 - 2 * c))(np.clip(v, 0, 1))
+    x, y = np.arange(w) + 0.5, np.arange(h) + 0.5
+    cx, cy = step(1 - np.abs(x - w / 2) / (w * band)), step(1 - np.abs(y - h / 2) / (h * band))
+    ex, ey = step(np.minimum(x, w - x) / (w * band * 0.6)), step(np.minimum(y, h - y) / (h * band * 0.6))
+    m = np.maximum(cx[None, :] * ey[:, None], cy[:, None] * ex[None, :])[..., None]
+    return r * (1 - m) + a * m
+
+
+def wrap_resize(im, size):
+    """Zmenšení dlaždice tak, aby navazovala i po zmenšení (zmenší se 3 × 3 kopie a vezme prostřední)."""
+    big = Image.new(im.mode, (im.width * 3, im.height * 3))
+    for i in range(3):
+        for j in range(3):
+            big.paste(im, (i * im.width, j * im.height))
+    return big.resize((size * 3, size * 3), Image.LANCZOS).crop((size, size, size * 2, size * 2))
+
+
+def texture(name):
+    a = np.asarray(Image.open(src(name)).convert('RGB'), np.float32)
+    im = wrap_resize(Image.fromarray(seamless(a).round().clip(0, 255).astype(np.uint8)), TEXTURES[name])
+    path = os.path.join(OUT, name + '.webp')
+    im.save(path, 'WEBP', quality=TEX_Q, method=6)
+    return path
+
+
+def decor(name):
+    im = Image.open(src(name)).convert('RGBA')
+    alpha = np.asarray(im)[..., 3]
+    ys, xs = np.nonzero(alpha > 8)
+    pad = 6
+    im = im.crop((max(0, xs.min() - pad), max(0, ys.min() - pad), min(im.width, xs.max() + pad + 1), min(im.height, ys.max() + pad + 1)))
+    scale = DECOR_SIZE / max(im.size)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    path = os.path.join(OUT, name + '.webp')
+    im.save(path, 'WEBP', quality=88, alpha_quality=100, method=6)
+    return path
+
+
 def hard_light(color, mask):
     """Náhled přebarvení stejně jako CSS/plátno: barva, přes ni maska v režimu hard-light, oříznuto průhledností masky."""
     s = mask[..., :3] / 255
@@ -515,6 +579,8 @@ def main(wanted, preview_path):
     paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]
     paths += [background(n, PANO_W, PANO_MAX) for n in PANORAMAS if not wanted or n in wanted]
     paths += [foreground(n) for n in FOREGROUNDS if not wanted or n in wanted]
+    paths += [texture(n) for n in TEXTURES if not wanted or n in wanted]
+    paths += [decor(n) for n in DECOR if not wanted or n in wanted]
     for path in paths: report(path)
     total = sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, '*.webp')))
     print(f'icons/hnizdo celkem {total / 1024 / 1024:.2f} MB ({len(glob.glob(os.path.join(OUT, "*.webp")))} souborů)')
