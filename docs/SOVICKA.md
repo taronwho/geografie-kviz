@@ -506,9 +506,9 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   v hnízdě i krmítku, ve všech výrazech, při mrkání, pohlazení, protřepání, na Dnes, v lese, při přechodu i přesazování.
 - **Třpyt**: třpytivá barva (a vzory) má v obrysu tvora pět jemných jiskřiček (`.hn-spark`, jen transform a opacity), při „omezit
   pohyb“ stojí jako slabé tečky.
-- **Album sbírky** (Hnízdo › Víc › Album sbírky): počítadlo X/Y (Y = sovy po jedné barvě + super tvorové po 8 barvách), mřížka
-  druh × barva; co hráč měl (i vypuštění, předaní a ve vzpomínkách), je v barvě, zbytek silueta s otazníkem, neznámý druh bez
-  jména a chybějící třpytivá barva jako „Tajemná“. Sova se počítá od vylíhnutí, super tvor v barvě, ve které dospěl (mladý jen
+- **Album sbírky** (Hnízdo › Víc › Album sbírky): jen to, co hráč objevil (i vypuštění, předaní a ve vzpomínkách), a počet
+  objevených. Neobjevené druhy ani barvy se neukazují a celkový počet taky ne: co se dá ještě sehnat, má být vždycky překvapení
+  (přání hráče 30. 11. 2026; dřív siluety s otazníkem a X/Y). Sova se počítá od vylíhnutí, super tvor v barvě, ve které dospěl (mladý jen
   odhalí druh). Záznam `state.al` (`druh` a `druh|barva` → první den) se ukládá při `settle`, při sloučení se sjednotí (dřívější
   den) a zůstane, i když tvor zmizí. **Výměna mezi hráči** se zatím nedělá; data na ni jsou připravená: barva je vlastnost tvora
   (`c.col`), takže se dá předat s ním, a album jsou jen klíče, které výměna může přidat.
