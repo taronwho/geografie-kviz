@@ -113,9 +113,76 @@
             ${LANTERNS.map(([x, y], i) => `${tod === 'den' ? '' : `<span class="hn-glow hn-flicker hn-a${i} absolute" ${at(x - 0.08, y - 0.045, 0.16, 0.09)}></span>`}<span class="hn-lantern hn-a${i} absolute" ${at(x - 0.035, y - 0.04, 0.07, 0.07)} data-bg="${lesBg(tod)}"></span>`).join('')}
             ${tod === 'den' ? dots('hn-mote', [[0.3, 0.3], [0.62, 0.36], [0.45, 0.5], [0.7, 0.62], [0.36, 0.7], [0.55, 0.24]]) : dots('hn-firefly', [[0.2, 0.3], [0.8, 0.4], [0.45, 0.55], [0.15, 0.78], [0.75, 0.8], [0.55, 0.22]])}
         </div>`;
+    // Vánoční krmítko (Nest.sceneArt, výřez obrázku podle scripts/hnizdo-art.py CROPS): ve dne i v noci se na sněhu třpytí pár
+    // jiskřiček, za soumraku teple; jen klidné třpytivé tečky (sníh a světýlka přidají o Vánocích ozdoby, decorHtml)
+    const krmitkoSceneHtml = (tod) => `<div data-nest-scene="krmitko-${tod}" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">
+            ${dots(tod === 'soumrak' ? 'hn-star hn-star-warm' : 'hn-star', [[0.06, 0.36], [0.95, 0.4], [0.9, 0.72], [0.08, 0.76], [0.36, 0.8], [0.66, 0.82], [0.97, 0.6]])}
+        </div>`;
+    // ----- Vánoční ozdoby (1. 12.–6. 1. podle pražského dne, Nest.isChristmas): padající sníh a blikající řetězy světýlek po větvích.
+    // Jen vrstva přes obrázek (obrázky scén zůstávají stejné), souřadnice v obrázku pozadí (0–1): Hnízdo (hnizdo-*), Vánoční krmítko
+    // (krmitko-*, výřez) a Soví les (sovi-les*, celý obrázek 9 : 16). Řetěz = lomená čára kotev, mezi kotvami se drát lehce prověsí;
+    // žárovky jsou po celé délce v pravidelných rozestupech. Animuje se jen transform a opacity (src/input.css .hn-flake, .hn-bulb),
+    // při „omezit pohyb“ sníh stojí na místě a světýlka svítí bez blikání. Vrstva má třídu hn-amb, takže ji přechod do lesa ve
+    // vrstvách kamery vynechá (v kopii výchozí obrazovky zůstane). -----
+    const LIGHTS = {
+        // Hnízdo: girlanda kolem okraje dutiny (zleva dolů pod mech a zpátky nahoru), sova sedí uvnitř a girlanda ji nikdy nepřekryje
+        nest: [[[0.1, 0.3], [0.055, 0.4], [0.06, 0.5], [0.12, 0.6], [0.24, 0.672], [0.38, 0.703], [0.5, 0.71], [0.62, 0.703], [0.76, 0.672], [0.86, 0.6], [0.915, 0.5], [0.92, 0.4], [0.885, 0.3]]],
+        // Vánoční krmítko: po levém sloupku dolů, podél přední hrany prkénka a po pravém sloupku nahoru
+        krmitko: [[[0.17, 0.37], [0.165, 0.6], [0.07, 0.635], [0.3, 0.652], [0.5, 0.66], [0.7, 0.655], [0.93, 0.645], [0.78, 0.605], [0.775, 0.37]]],
+        // Soví les: pod přední hranou každé police (sovy sedí nahoře, řetěz visí pod nimi)
+        les: [
+            [[0.17, 0.238], [0.48, 0.238]], [[0.53, 0.328], [0.86, 0.328]], [[0.14, 0.405], [0.48, 0.405]],
+            [[0.52, 0.503], [0.85, 0.503]], [[0.1, 0.602], [0.48, 0.602]], [[0.52, 0.683], [0.85, 0.683]]
+        ]
+    };
+    // Rozestup žárovek a prověšení drátu (podíl šířky obrázku); obrázek má poměr 9 : 16
+    const BULB_GAP = 0.05;
+    const SAG = 0.012;
+    const strand = (anchors) => {
+        const pts = [];
+        anchors.forEach((p, i) => {
+            if (!i) { pts.push(p); return; }
+            const q = anchors[i - 1];
+            const len = Math.hypot((p[0] - q[0]) * 9, (p[1] - q[1]) * 16) / 9;
+            const steps = Math.max(2, Math.round(len / 0.02));
+            for (let k = 1; k <= steps; k++) {
+                const t = k / steps;
+                // Drát se mezi kotvami prověsí (parabola), u svislých úseků skoro vůbec
+                const sag = SAG * Math.min(1, Math.abs(p[0] - q[0]) / 0.08) * 4 * t * (1 - t);
+                pts.push([q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t + sag]);
+            }
+        });
+        return pts;
+    };
+    const bulbsOn = (pts) => {
+        const seg = pts.slice(1).map((b, i) => Math.hypot((b[0] - pts[i][0]) * 9, (b[1] - pts[i][1]) * 16) / 9);
+        const total = seg.reduce((sum, len) => sum + len, 0);
+        const out = [];
+        for (let pos = BULB_GAP / 2; pos < total; pos += BULB_GAP) {
+            let i = 0;
+            let rest = pos;
+            while (i < seg.length - 1 && rest > seg[i]) { rest -= seg[i]; i++; }
+            const t = seg[i] ? Math.min(1, rest / seg[i]) : 0;
+            // Žárovka visí kousek pod drátem
+            out.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t + 0.004]);
+        }
+        return out;
+    };
+    // Vločky: x v obrázku a varianta (velikost, rychlost, zpoždění, výchozí výška při „omezit pohyb“ – src/input.css .hn-f0–.hn-f8)
+    const FLAKES = [0.04, 0.13, 0.21, 0.29, 0.36, 0.44, 0.52, 0.6, 0.67, 0.74, 0.81, 0.88, 0.95, 0.09, 0.33, 0.56, 0.78, 0.98];
+    const decorHtml = (kind) => {
+        const lines = LIGHTS[kind] || [];
+        const strands = lines.map(strand);
+        const wire = strands.map(pts => `<polyline class="hn-wire" vector-effect="non-scaling-stroke" points="${pts.map(([x, y]) => `${(x * 900).toFixed(1)},${(y * 1600).toFixed(1)}`).join(' ')}"></polyline>`).join('');
+        let n = 0;
+        const bulbs = strands.flatMap(bulbsOn).map(([x, y]) => `<span class="hn-bulb hn-b${n % 5} hn-t${(n++ * 3) % 7} absolute" ${at(x.toFixed(4), y.toFixed(4))}></span>`).join('');
+        const flakes = FLAKES.slice(0, kind === 'les' ? 15 : 18).map((x, i) => `<span class="hn-flake hn-f${i % 9} absolute" ${at(x, 0, 0, 1)}><span></span></span>`).join('');
+        return `<div data-nest-decor="${kind}" aria-hidden="true" class="hn-amb hn-xmas pointer-events-none absolute ${kind === 'les' ? 'inset-x-0 top-[-7.143%] h-[114.286%]' : 'left-0 top-0 h-full w-full'}">
+            <svg class="hn-wires absolute inset-0 h-full w-full" viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true" focusable="false">${wire}</svg>${bulbs}${flakes}</div>`;
+    };
     // Rozmístění: procenta z data-at, výřez z pozadí přes velikost a polohu obrázku pozadí (CSSOM, ne inline styl v HTML)
     const placeScene = (scope) => {
-        scope.querySelectorAll('[data-nest-scene] [data-at]').forEach(el => {
+        scope.querySelectorAll('[data-nest-scene] [data-at], [data-nest-decor] [data-at]').forEach(el => {
             const [x, y, w, h] = el.dataset.at.split(',').map(Number);
             el.style.left = `${x * 100}%`;
             el.style.top = `${y * 100}%`;
@@ -128,10 +195,11 @@
             }
         });
     };
-    // Vrstva Hnízda kryje pozadí tak, jak ho vykreslí object-cover s object-position 50 % 60 % (pozadí 1080 × 1912)
-    const fitScene = (scope) => {
+    // Vrstva Hnízda kryje pozadí tak, jak ho vykreslí object-cover s object-position 50 % 60 % (pozadí 1080 × 1912); sel = které vrstvy
+    // (ozdoby se usazují vždy, aby světýlka seděla na větvích; vrstvy prostředí Hnízda volá jen změna velikosti, jako dřív)
+    const fitScene = (scope, sel = '[data-nest-scene]') => {
         const stage = scope && scope.querySelector('[data-nest-stage]');
-        const layers = stage ? stage.querySelectorAll('[data-nest-scene]') : [];
+        const layers = stage ? stage.querySelectorAll(sel) : [];
         if (!layers.length) return;
         const rect = stage.getBoundingClientRect();
         const width = Math.max(rect.width, rect.height * 1080 / 1912);
@@ -173,7 +241,9 @@
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,
     // showToast, sound, playDays() (dny hraní), seed() (id účtu nebo ''), changed() (po změně: synchronizace do účtu), reducedMotion(), now()
     const createController = (deps) => {
-        let view = null; // 'nest' | 'forest' | 'market'
+        let view = null; // 'nest' | 'krmitko' (Vánoční krmítko) | 'forest' | 'market'
+        let lastHome = 'nest'; // odkud hráč přišel do Tržnice (hnízdo, nebo krmítko), tam ho vrátí Zpět
+        let devXmas = false; // vývojářský náhled vánočních ozdob mimo Vánoce (jen na obrazovce)
         let marketTab = 'zbozi';
         let forestPage = 0;
         let forestPick = '';
@@ -190,11 +260,18 @@
             try {
                 const all = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {};
                 if (phase === undefined) return typeof all[id] === 'number' ? all[id] : -1;
-                localStorage.setItem(SEEN_KEY, JSON.stringify({ [id]: phase }));
+                // Hnízdo a Vánoční krmítko: pamatují se poslední tři tvorové, ať se proměna při přepínání neztratí
+                const keep = Object.keys(all).filter(key => key !== id && typeof all[key] === 'number').slice(-2);
+                localStorage.setItem(SEEN_KEY, JSON.stringify({ ...Object.fromEntries(keep.map(key => [key, all[key]])), [id]: phase }));
             } catch (e) { /* bez úložiště bez proměny */ }
             return -1;
         };
         const today = () => deps.getDayKey();
+        // Obrazovka hnízda, nebo Vánočního krmítka: s kým se právě pečuje (Nest.care … place)
+        const here = () => (view === 'krmitko' ? 'krmitko' : 'nest');
+        const hereId = (state) => Nest.homeId(state, here());
+        // Vánoční ozdoby (sníh, světýlka): 1. 12.–6. 1. podle pražského dne, ve vývojářském režimu i na zkoušku
+        const christmas = () => devXmas || Nest.isChristmas(today());
         const calm = () => (deps.reducedMotion ? deps.reducedMotion() : false);
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
@@ -218,9 +295,33 @@
                 const view = Nest.homeView(state, today(), deps.playDays ? deps.playDays() : 0);
                 if (!view) return null;
                 if (view.kind === 'offer') return { art: (cls) => img(`${ART}/mudrlant-vejce.webp`, `${cls} object-contain`), title: 'Mudrlant něco našel', text: 'Vejce v lese. Postaráš se o něj?', cta: 'Ukázat', hot: true, offer: true };
+                const k = view.krmitko;
+                // Tvor ve Vánočním krmítku: co dnes potřebuje (seznam péče hnízda a krmítka se sčítá)
+                const leftOf = (x) => (x ? x.list.total - x.list.done : 0);
+                if (view.kind === 'empty' && k) {
+                    if (view.sit) return { art: (cls) => thumb(k.c, cls, 'zavrene'), title: `Krmítko · ${k.name}`, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít', place: 'krmitko' };
+                    if (k.hatchReady) return { art: (cls) => thumb(k.c, cls), title: 'Vánoční krmítko', text: 'Vejce se líhne!', cta: 'Otevřít', hot: true, place: 'krmitko' };
+                    const kLeft = leftOf(k);
+                    return { art: (cls) => thumb(k.c, cls, k.mood.expr || 'base'), title: `Krmítko · ${k.name}`, text: `${kLeft ? `Co dnes potřebuje ${k.list.done}/${k.list.total}` : k.adult ? 'Nic nepotřebuje' : 'Na dnes hotovo'} · Hnízdo je prázdné`, cta: kLeft ? 'Pečovat' : 'Otevřít', done: !kLeft && !k.sick.length, hot: Boolean(kLeft) && k.sick.length > 0, place: 'krmitko' };
+                }
                 if (view.kind === 'empty') return { art: (cls) => img(`${ART}/ikona-hnizdo.webp`, `${cls} object-contain`), title: 'Hnízdo', text: 'Hnízdo je prázdné · Vložit vejce', cta: 'Vložit', empty: true };
                 const v = view.view;
                 const c = v.c;
+                if (k) {
+                    // Hnízdo i Vánoční krmítko: oba obrázky (krmítko menší v rohu), jeden společný seznam péče
+                    const art = (cls) => `<span class="relative inline-block ${cls}">${thumb(c, 'absolute inset-0 h-full w-full', view.sit ? 'zavrene' : 'base')}<span class="absolute -bottom-1 -right-1.5 h-[62%] w-[62%]">${thumb(k.c, 'absolute inset-0 h-full w-full', view.sit ? 'zavrene' : 'base')}</span></span>`;
+                    const title = `Hnízdo · ${v.name} a ${k.name}`;
+                    if (view.sit) return { art, title, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít' };
+                    if (v.hatchReady || k.hatchReady) return { art, title, text: 'Vejce se líhne!', cta: 'Otevřít', hot: true, place: v.hatchReady ? 'nest' : 'krmitko' };
+                    const nLeft = leftOf(v);
+                    const kLeft = leftOf(k);
+                    const total = v.list.total + k.list.total;
+                    const done = v.list.done + k.list.done;
+                    const sick = v.sick.length > 0 || k.sick.length > 0;
+                    const where = nLeft && kLeft ? 'hnízdo i krmítko' : kLeft ? `krmítko: ${k.mood.text.toLowerCase()}` : nLeft ? v.mood.text : 'hnízdo i krmítko';
+                    const status = nLeft + kLeft ? `Co dnes potřebuje ${done}/${total}` : total ? 'Na dnes hotovo' : 'Nic nepotřebují';
+                    return { art, title, text: `${status} · ${where}`, cta: nLeft + kLeft ? 'Pečovat' : 'Otevřít', done: !(nLeft + kLeft) && !sick, hot: Boolean(nLeft + kLeft) && sick, place: !nLeft && kLeft ? 'krmitko' : 'nest' };
+                }
                 if (view.sit) return { art: (cls) => thumb(c, cls, 'zavrene'), title: `Hnízdo · ${v.name}`, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít' };
                 if (v.adult) return { art: (cls) => thumb(c, cls), title: `Hnízdo · ${v.name}`, text: `${adultWord(c)} · nic nepotřebuje`, cta: 'Otevřít', done: true };
                 if (v.hatchReady) return { art: (cls) => thumb(c, cls), title: 'Hnízdo', text: 'Vejce se líhne!', cta: 'Otevřít', hot: true };
@@ -260,17 +361,33 @@
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             if (name === 'forest') { fitForest(); forestLife(); }
-            if (name === 'nest') nestLife();
+            if (name === 'nest' || name === 'krmitko') nestLife();
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
+            // Vánoční ozdoby sedí na obrázku pozadí (v Hnízdě se vrstvy prostředí dál neusazují, jak to bylo; ozdoby mají vlastní vrstvu)
+            fitScene(wrap, '[data-nest-decor]');
+            if (name === 'nest' || name === 'krmitko') setTimeout(preloadSwitch, 500);
             showEvents();
         };
 
-        // ----- Hnízdo -----
-        const owlStage = (state, v) => {
+        // ----- Hnízdo a Vánoční krmítko (stejná obrazovka, place = 'nest' | 'krmitko') -----
+        // Cedulka vpravo nahoře na scéně: z Hnízda do Vánočního krmítka (když ho hráč má) a zpátky. Obrázek toho, kdo tam bydlí,
+        // a zlatá tečka, když tam dnes něco čeká (seznam péče, líhnutí).
+        const SWITCH_BTN = 'hn-plaque absolute right-2 top-2 z-10 flex min-h-[2.75rem] items-center gap-1 rounded-xl pl-1 pr-2.5 text-[12.5px] font-black';
+        const switchPlaque = (state, place) => {
+            const to = place === 'krmitko' ? 'nest' : 'krmitko';
+            if (to === 'krmitko' && !Nest.krmitkoShown(state)) return '';
+            const id = Nest.homeId(state, to);
+            const v = id ? Nest.creatureView(state, id, today()) : null;
+            const due = Boolean(v) && !Nest.activeSit(state, today()) && (v.hatchReady || v.list.done < v.list.total);
+            const art = v ? thumb(v.c, 'h-8 w-8 -my-1 shrink-0') : to === 'nest' ? img(`${ART}/ikona-hnizdo.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain') : '<i data-lucide="bell" class="ml-1.5 h-4 w-4"></i>';
+            const label = to === 'krmitko' ? 'Krmítko' : 'Hnízdo';
+            return `<button type="button" data-action="nest-switch" data-to="${to}" aria-label="${esc(`${to === 'krmitko' ? 'Vánoční krmítko' : 'Zpět do Hnízda'}${v ? `: ${v.name}` : ''}${due ? ', dnes čeká na péči' : ''}`)}" class="${SWITCH_BTN}">${art}<span>${label}</span>${due ? '<span aria-hidden="true" data-switch-due class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
+        };
+        const owlStage = (state, v, place = 'nest') => {
             const c = v.c;
             const tod = timeOfDay(pragueHour());
-            const bg = img(`${ART}/hnizdo-${tod}.webp`, 'absolute inset-0 h-full w-full object-cover object-[50%_60%]') + sceneHtml(tod);
+            const bg = img(Nest.sceneArt(place, tod), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]') + (place === 'krmitko' ? krmitkoSceneHtml(tod) : sceneHtml(tod));
             const sit = Nest.activeSit(state, today());
             let body;
             if (!c.hatched) {
@@ -332,16 +449,19 @@
             if (sit) tags.push(`<span class="flex items-center gap-1 rounded-full bg-slate-900/75 py-0.5 pl-0.5 pr-2 text-[11.5px] font-bold text-white">${img(`${ART}/pomocnik-babicka-sova.webp`, 'h-6 w-6 object-contain')}Hlídá babička sova do ${shortDate(sit.to)}</span>`);
             else if (v.sick.length) tags.push(`<span data-nest-sick class="rounded-full bg-rose-700/90 px-2 py-0.5 text-[11.5px] font-bold text-white">${esc(v.sick.map(ill => ill.name).join(', '))}</span>`);
             else if (v.warning) tags.push(`<span data-nest-warning class="rounded-full bg-amber-600/90 px-2 py-0.5 text-[11.5px] font-bold text-white">${esc(v.warning.text)}</span>`);
-            else if (!c.hatched && Nest.isSuperEgg(c.eg)) tags.push(`<span data-nest-super-hint class="hn-super-tag rounded-full px-2 py-0.5 text-[11.5px] font-bold">✦ ${esc(Nest.EGG_SHAPES[c.eg.s].hint)}</span>`);
+            else if (!c.hatched && Nest.isSuperEgg(c.eg)) tags.push(`<span data-nest-super-hint class="hn-super-tag rounded-full px-2 py-0.5 text-[11.5px] font-bold">✦ ${esc(v.hint || Nest.EGG_SHAPES[c.eg.s].hint)}</span>`);
+            const sw = switchPlaque(state, place);
             return `
-                <div data-nest-stage data-light="${tod}" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
+                <div data-nest-stage data-light="${tod}" data-nest-place="${place}" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
                     ${bg}
                     ${body}
-                    ${frontHtml(tod)}
+                    ${place === 'krmitko' ? '' : frontHtml(tod)}
+                    ${christmas() ? decorHtml(place) : ''}
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
                     ${v.evolve ? '<span aria-hidden="true" class="hn-flash hn-evolve-flash pointer-events-none absolute inset-0 opacity-0"></span>' : ''}
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
-                    <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1">${tags.join('')}</div>
+                    <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1${sw ? ' pr-[7.25rem]' : ''}">${tags.join('')}</div>
+                    ${sw}
                     <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
                     <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="${SCENE_MORE}"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
                 </div>`;
@@ -360,10 +480,11 @@
                     <span class="${justDone === need.id ? 'hn-tick ' : ''}inline-flex items-center gap-0.5 text-[10.5px] font-bold leading-tight ${need.today ? 'hn-moss-text' : 'hn-ink-2'}">${need.today ? '<span class="hn-seal" aria-hidden="true"><i data-lucide="check" class="h-2.5 w-2.5"></i></span>hotovo' : Nest.FREE_NEEDS.includes(need.id) ? (owned ? `${owned}× v zásobě` : 'zdarma') : need.id === 'teplo' ? (owned ? `dečka ${owned}× v zásobě` : 'chybí dečka') : owned ? `${owned}× v zásobě` : 'nic v zásobě'}</span>
                 </button>`;
         };
-        const nestHtml = () => {
+        const nestHtml = (place = 'nest') => {
             const state = current();
             const t = today();
-            const id = Nest.nestId(state);
+            const id = Nest.homeId(state, place);
+            const krm = place === 'krmitko';
             const head = (title, sub, pct = null) => `
                 <div class="flex shrink-0 items-center gap-2">
                     <div class="min-w-0 flex-1">
@@ -373,6 +494,7 @@
                     ${featherChip(state)}
                     <button type="button" data-action="nest-market" aria-label="Tržnice" class="${CHIP} !px-1.5">${img(`${ART}/ikona-trznice.webp`, 'h-8 w-8 object-contain')}</button>
                 </div>`;
+            if (!id && krm) return krmitkoEmptyHtml(state, head);
             if (!id) {
                 // Prázdné hnízdo: vejce sem nikdy nepřijde samo, vloží ho hráč (ze skladu, nebo koupí v Tržnici); dospělou sovu lze vzít z lesa
                 const count = Nest.stored(state).length + Nest.waiting(state).length;
@@ -390,6 +512,8 @@
                             <span class="hn-scale relative block h-full w-full" data-scale="0.6"><span class="hn-empty-egg absolute flex items-center justify-center"><i data-lucide="plus" class="h-7 w-7 text-white/90"></i></span></span>
                         </button>
                         ${frontHtml(tod)}
+                        ${christmas() ? decorHtml('nest') : ''}
+                        ${switchPlaque(state, 'nest')}
                         <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
                         <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="${SCENE_MORE}"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
                     </div>
@@ -430,7 +554,7 @@
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
             const adultPanel = v.adult && !sit ? `
                 <section data-nest-adult aria-label="${esc(adultWord(v.c))}" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
-                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy neodletí. Může zůstat tady, nebo se přestěhovat do Sovího lesa. Pak bude hnízdo volné pro nové vejce.</p>
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy neodletí. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další Vánoční vejce.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
                     <button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>
                 </section>` : '';
             const cureBar = v.sick.length && !sit ? `
@@ -449,12 +573,45 @@
                     <div class="grid ${list.total > 1 ? 'grid-cols-4' : 'grid-cols-1'} gap-1.5">${list.needs.map(need => needTile(need, state, v, sit)).join('')}</div>
                 </section>`;
             return `
-                <div id="nest-screen" data-nest-screen="nest" data-nest-phase="${v.phase}" class="fade-in ${ROOT}">
+                <div id="${krm ? 'nest-krmitko' : 'nest-screen'}" data-nest-screen="${krm ? 'krmitko' : 'nest'}" data-nest-phase="${v.phase}" class="fade-in ${ROOT}">
                     ${head(title, esc(sub), v.c.hatched && info.phase < 5 ? info.pct : !v.c.hatched ? info.pct : null)}
-                    ${owlStage(state, v)}
+                    ${owlStage(state, v, place)}
                     ${cureBar}
                     ${adultPanel || checklist}
                     ${warmHint}
+                </div>`;
+        };
+
+        // Prázdné Vánoční krmítko: Vánoční tvor jde vložit ze skladu (vejce, mládě u babičky), nebo vzít ze Sovího lesa; jinak jen
+        // vysvětlení, odkud Vánoční vejce přichází (bez nabídky koupě: super vzácná vejce v Tržnici nejsou)
+        const krmitkoEmptyHtml = (state, head) => {
+            const tod = timeOfDay(pragueHour());
+            const mine = (w) => Object.keys(state.c).filter(id => state.c[id].w === w && Nest.placeOf(state.c[id]) === 'krmitko');
+            const stored = [...mine('wait'), ...mine('sklad')];
+            const away = mine('forest');
+            const guest = away.length ? state.c[away[0]] : null;
+            const hint = stored.length ? `Ve skladu ${stored.length >= 2 && stored.length <= 4 ? 'čekají' : 'čeká'} ${plural(stored.length, 'Vánoční vejce', 'Vánoční vejce', 'Vánočních vajec')}. Vlož ho do krmítka.`
+                : guest ? `${guest.name || 'Hýlek'} je v Sovím lese. Do krmítka ${fem(guest, 'ji', 'ho')} můžeš vzít zpátky.`
+                : 'Vánoční vejce přináší o Vánocích Kvíz dne. Krmítko na něj počká.';
+            return `
+                <div id="nest-krmitko" data-nest-screen="krmitko" data-nest-empty class="fade-in ${ROOT}">
+                    ${head('Vánoční krmítko', 'Krmítko je prázdné')}
+                    <div data-nest-stage data-light="${tod}" data-nest-place="krmitko" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
+                        ${img(Nest.sceneArt('krmitko', tod), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}${krmitkoSceneHtml(tod)}
+                        ${stored.length ? `<button type="button" data-action="nest-pick-egg" data-place="krmitko" aria-label="Vložit vejce do krmítka" class="hn-spot absolute left-1/2 -translate-x-1/2">
+                            <span class="hn-scale relative block h-full w-full" data-scale="0.6"><span class="hn-empty-egg absolute flex items-center justify-center"><i data-lucide="plus" class="h-7 w-7 text-white/90"></i></span></span>
+                        </button>` : ''}
+                        ${christmas() ? decorHtml('krmitko') : ''}
+                        ${switchPlaque(state, 'krmitko')}
+                        <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
+                        <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="${SCENE_MORE}"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
+                    </div>
+                    <section data-nest-empty-panel aria-label="Krmítko je prázdné" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
+                        <p class="hn-ink text-[15px] font-black leading-tight">Krmítko je prázdné</p>
+                        <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(hint)}</p>
+                        ${stored.length ? `<button type="button" data-action="nest-pick-egg" data-place="krmitko" class="${BTN} w-full"><i data-lucide="archive" class="h-4 w-4"></i>Ze skladu (${stored.length})</button>`
+                            : guest ? `<button type="button" data-action="nest-bring" data-id="${esc(away[0])}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Vzít ze Sovího lesa</button>` : ''}
+                    </section>
                 </div>`;
         };
 
@@ -521,7 +678,9 @@
                         <span class="hn-ink-2 block truncate text-[11.5px] font-semibold leading-tight">${v.personality ? `${esc(v.personality.name)}: ${esc(v.personality.text.toLowerCase())}` : esc(v.species ? v.species.fact : '')}</span></span>
                         </button>
                         ${gift ? `<button type="button" data-action="nest-gift" data-id="${esc(pick)}" class="${BTN} shrink-0">${img(`${ART}/darek-od-sovy.webp`, 'h-6 w-6 object-contain')}Dárek</button>` : ''}
-                        ${Nest.canBringHome(state) ? `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do hnízda" class="${gift ? BTN_SOFT : BTN} shrink-0 !px-2.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-1 object-contain')}Do hnízda</button>` : ''}
+                        ${Nest.canBringHome(state, pick) ? (Nest.placeOf(v.c) === 'krmitko'
+                            ? `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do Vánočního krmítka" class="${gift ? BTN_SOFT : BTN} shrink-0 !px-2.5"><i data-lucide="bell" class="h-4 w-4"></i>Do krmítka</button>`
+                            : `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do hnízda" class="${gift ? BTN_SOFT : BTN} shrink-0 !px-2.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-1 object-contain')}Do hnízda</button>`) : ''}
                     </div>`;
             })() : `<p class="hn-ink-2 shrink-0 px-1 text-center text-[12.5px] font-semibold leading-snug">${adults.length ? (mixed ? `Klepni na obyvatele lesa a pohlaď ho. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ho můžeš vzít zpátky.' : ''}` : `Klepni na sovu a pohlaď ji. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ji můžeš vzít zpátky.' : ''}`) : 'Dospělou sovu sem pošleš z hnízda. Tady nic nepotřebuje a nikdy neodletí.'}</p>`);
             return `
@@ -536,6 +695,7 @@
                         <div data-forest-box data-light="${lesLight(forestTod)}" class="relative h-full overflow-hidden">
                             ${img(lesBg(forestTod), 'absolute inset-0 h-full w-full object-cover')}
                             ${forestSceneHtml(forestTod)}
+                            ${christmas() ? decorHtml('les') : ''}
                             ${owls}
                             <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                         </div>
@@ -701,7 +861,7 @@
                         ${thumb(c, 'hn-egg-pick h-11 w-11 shrink-0 short:h-10 short:w-10')}
                         <span class="min-w-0 flex-1"><span class="hn-ink block truncate text-[13px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c.eg) : Nest.EGG_TIERS[Nest.EGG_SHAPES[c.eg.s].tier])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block truncate text-[11px] font-semibold leading-tight">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Nikdy nevychladne' : `Vychladne za ${daysText(left)}`}</span></span>
                         <button type="button" data-action="nest-sell" data-id="${esc(id)}" aria-label="Předat do dobrých rukou" class="${BTN_SOFT} !px-2 shrink-0">${feather('h-4 w-4')}${Nest.sellPrice(c)}</button>
-                        <button type="button" data-action="nest-to-nest" data-id="${esc(id)}" class="${BTN} !px-2.5 shrink-0">Do hnízda</button>
+                        <button type="button" data-action="nest-to-nest" data-id="${esc(id)}" class="${BTN} !px-2.5 shrink-0">${Nest.placeOf(c) === 'krmitko' ? 'Do krmítka' : 'Do hnízda'}</button>
                     </div>`;
                 }).join('');
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${rows || '<p class="hn-ink-2 px-1 py-6 text-center text-[13px] font-semibold">Sklad je prázdný. Vejce koupíš na kartě Vejce.</p>'}</div>
@@ -737,8 +897,8 @@
             const texts = {
                 flown: () => [`${nameOf(main.id)} ${fem(who, 'odletěla', 'odletěl')} do lesa`, `${nameOf(main.id)} se ${fem(who, 'cítila', 'cítil')} osaměle a ${fem(who, 'odletěla', 'odletěl')} do lesa k ostatním ${owlish ? 'sovám' : 'tvorům'}. Možná se jednou vrátí. Vzpomínka na ${fem(who, 'ni', 'něj')} zůstává v Sovím lese.`, 'feather'],
                 cooled: () => ['Vejce zchladlo', 'Vejce dlouho nikdo nezahřál a zchladlo. Nic se neděje, vzpomínka zůstává v Sovím lese.', 'feather'],
-                'super-stored': () => [`${state.c[main.id] ? Nest.eggName(state.c[main.id].eg) : 'Super vzácné vejce'} je ve skladu`, 'Vejce dlouho nikdo nezahřál. Super vzácné vejce ale nevychladne: Mudrlant ho uklidil do skladu. Až budeš mít čas, vlož ho zpátky do hnízda.', 'feather'],
-                adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}. ${adultWord(who)} nic nepotřebuje a nikdy neodletí. Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`, 'trees'],
+                'super-stored': () => [`${state.c[main.id] ? Nest.eggName(state.c[main.id].eg) : 'Super vzácné vejce'} je ve skladu`, `Vejce dlouho nikdo nezahřál. Super vzácné vejce ale nevychladne: Mudrlant ho uklidil do skladu. Až budeš mít čas, vlož ho zpátky do ${who && Nest.placeOf(who) === 'krmitko' ? 'krmítka' : 'hnízda'}.`, 'feather'],
+                adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}. ${adultWord(who)} nic nepotřebuje a nikdy neodletí. ${who && who.w === 'krmitko' ? `Může zůstat v krmítku, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude krmítko volné pro další Vánoční vejce.` : `Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`}`, 'trees'],
                 sick: () => [owlish ? `Sovička onemocněla: ${Nest.ILLS[main.ill].name}` : `${nameOf(main.id)} ${fem(who, 'onemocněla', 'onemocněl')}: ${Nest.ILLS[main.ill].name}`, `${Nest.ILLS[main.ill].sign} Pomůže ${Nest.ITEMS[Nest.ILLS[main.ill].cure].name.toLowerCase()}. Když lék nemáš, dostaneš ho s denním balíčkem za Kvíz dne, nebo ho koupíš v Tržnici.`, 'heart'],
                 'stored-cooled': () => ['Vejce ve skladu vychladlo', `Jedno vejce bylo ve skladu moc dlouho a proměnilo se v ${main.feathers} peříček.`, 'feather']
             }[main.kind]();
@@ -812,7 +972,7 @@
         };
         const doCare = (need, itemId) => {
             const before = load();
-            const result = Nest.care(before, today(), need, itemId, now());
+            const result = Nest.care(before, today(), need, itemId, now(), here());
             if (!result.ok) { deps.showToast(result.reason); return; }
             save(result.state);
             if (result.events && result.events.length) pendingEvents.push(...result.events);
@@ -822,7 +982,7 @@
             justDone = '';
             react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
-            const list = Nest.creatureView(result.state, Nest.nestId(result.state), today());
+            const list = Nest.creatureView(result.state, hereId(result.state), today());
             if (list && list.list.total && list.list.done === list.list.total) deps.showToast(list.c.hatched ? (Nest.isSuperSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.');
         };
         // Reakce na péči (src/input.css .hn-do-*, efekty v [data-nest-fx]): krmení (předmět přiletí, sova se nakloní a zobe, padají
@@ -1345,11 +1505,11 @@
                 });
                 return;
             }
-            const result = Nest.cure(state, today(), useId, now());
+            const result = Nest.cure(state, today(), useId, now(), here());
             if (!result.ok) { deps.showToast(result.reason); return; }
             save(result.state);
             sound('nest');
-            const healed = Nest.nestId(result.state) ? result.state.c[Nest.nestId(result.state)] : null;
+            const healed = hereId(result.state) ? result.state.c[hereId(result.state)] : null;
             const well = healed && Nest.isSuperSp(healed.sp) ? `${healed.name || cap(kindWord(healed))} je ${fem(healed, 'zdravá', 'zdravý')}.` : 'Sovička je zdravá.';
             deps.showToast(useId === 'lekarnicka' ? `Lékárnička pomohla. ${well}` : `Lék pomohl. ${well}`);
             render();
@@ -1359,7 +1519,7 @@
         const openMenu = () => {
             const state = load();
             const t = today();
-            const id = Nest.nestId(state);
+            const id = hereId(state);
             const v = id ? Nest.creatureView(state, id, t) : null;
             const bal = Nest.balance(state);
             const sit = Nest.sitInfo(state, t);
@@ -1413,12 +1573,12 @@
                 </div>`, (event) => {
                 const button = event.target.closest('[data-boost]');
                 if (!button) return;
-                const result = Nest.boost(load(), today(), button.dataset.boost, now());
+                const result = Nest.boost(load(), today(), button.dataset.boost, now(), here());
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 if (result.events) pendingEvents.push(...result.events);
                 deps.closeDialog();
-                const grownUp = result.state.c[Nest.nestId(result.state)];
+                const grownUp = result.state.c[hereId(result.state)];
                 deps.showToast(Nest.ITEMS[button.dataset.boost].boost === 'egg' ? 'Vejce je o den blíž k líhnutí.' : grownUp && Nest.isSuperSp(grownUp.sp) ? `${grownUp.name || cap(kindWord(grownUp))} ${fem(grownUp, 'povyrostla', 'povyrostl')} o den.` : 'Sovička povyrostla o den.');
                 render();
                 react(Nest.ITEMS[button.dataset.boost].boost === 'egg' ? 'warm' : 'boost', button.dataset.boost);
@@ -1441,7 +1601,7 @@
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 deps.closeDialog();
-                const home = result.state.c[Nest.nestId(result.state)];
+                const home = result.state.c[hereId(result.state)];
                 deps.showToast(button.dataset.sit === 'end' ? `Vítej zpátky! ${home && home.hatched && Nest.isSuperSp(home.sp) ? home.name || cap(kindWord(home)) : 'Sovička'} se těší.` : 'Babička sova hlídá. Hezký výlet!');
                 render();
             });
@@ -1481,9 +1641,14 @@
             const c = state.c[id];
             if (!c || !Nest.isAdult(c)) return;
             const name = c.name || 'Sova';
+            // Vánoční tvor (z krmítka) se do lesa stěhuje stejně, zpátky jde do krmítka
+            const krm = c.w === 'krmitko';
+            const text = krm
+                ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další Vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude krmítko prázdné.`
+                : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isSuperSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude hnízdo prázdné.`;
             dialog('Poslat do Sovího lesa?', `
                 <div class="flex flex-col gap-3">
-                    <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(name)} se přestěhuje do Sovího lesa k ostatním sovám. Hnízdo bude volné pro nové vejce. Zpátky ji můžeš vzít, kdykoli bude hnízdo prázdné.</p></div>
+                    <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</p></div>
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}">Nechat tady</button><button type="button" data-send-yes data-autofocus class="${BTN}">Poslat</button></div>
                 </div>`, (event) => {
                 if (!event.target.closest('[data-send-yes]')) return;
@@ -1497,6 +1662,7 @@
                 forestPage = Math.floor(Nest.forest(result.state).indexOf(id) / Nest.PERCHES);
                 forestPick = id;
                 if (view === 'nest' && root()) travel('forest', { id, sp: c.sp });
+                else if (view === 'krmitko' && root()) switchTo('forest', 1);
                 else { view = 'forest'; render(); }
             });
         };
@@ -1586,10 +1752,12 @@
             dialog(name, ask, onClick);
         };
         // Vložit vejce do prázdného hnízda: výběr ze skladu (i sovička, která čeká u babičky), jinak cesta do Tržnice
-        const openPickEgg = () => {
+        // place: do hnízda (sovy a tvorové), nebo do Vánočního krmítka (jen Vánoční tvor); nabídka jen toho, co tam patří
+        const openPickEgg = (place = 'nest') => {
             const state = load();
             const t = today();
-            const ids = [...Nest.waiting(state), ...Nest.stored(state)];
+            const krm = place === 'krmitko';
+            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => (Nest.placeOf(state.c[id]) === 'krmitko') === krm);
             const rows = ids.map(id => {
                 const c = state.c[id];
                 const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(t) - Nest.dayNum(c.st || t))) : null;
@@ -1599,10 +1767,10 @@
                     <span class="shrink-0 rounded-xl bg-brand-700 px-2.5 py-1.5 text-[12.5px] font-black text-white">Vložit</span>
                 </button>`;
             }).join('');
-            dialog('Vložit vejce do hnízda', `
+            dialog(krm ? 'Vložit do krmítka' : 'Vložit vejce do hnízda', `
                 <div class="flex flex-col gap-2">
-                    ${rows || '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Sklad je prázdný. Vejce koupíš v Tržnici za peříčka.</p>'}
-                    <button type="button" data-pick-market class="${rows ? BTN_SOFT : BTN} w-full">${img(`${ART}/ikona-trznice.webp`, 'h-6 w-6 object-contain')}Koupit vejce v Tržnici</button>
+                    ${rows || (krm ? '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Ve skladu není žádné Vánoční vejce. Přináší ho o Vánocích Kvíz dne.</p>' : '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Sklad je prázdný. Vejce koupíš v Tržnici za peříčka.</p>')}
+                    ${krm ? '' : `<button type="button" data-pick-market class="${rows ? BTN_SOFT : BTN} w-full">${img(`${ART}/ikona-trznice.webp`, 'h-6 w-6 object-contain')}Koupit vejce v Tržnici</button>`}
                 </div>`, (event) => {
                 if (event.target.closest('[data-pick-market]')) { deps.closeDialog(); marketTab = 'vejce'; open('market'); return; }
                 const button = event.target.closest('[data-pick]');
@@ -1611,7 +1779,7 @@
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 deps.closeDialog();
-                view = 'nest';
+                view = result.place === 'krmitko' ? 'krmitko' : 'nest';
                 dropIn = true;
                 render();
             });
@@ -1656,7 +1824,7 @@
         const openDev = (note = '') => {
             const state = load();
             const t = today();
-            const id = Nest.nestId(state);
+            const id = hereId(state);
             const v = id ? Nest.creatureView(state, id, t) : null;
             const b = (attrs, label, extra = '') => `<button type="button" ${attrs} class="${DEV_BTN} ${extra}">${esc(label)}</button>`;
             const opt = (value, label, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
@@ -1668,16 +1836,20 @@
                 ${b('data-nest-dev="egg"', 'Do hnízda', '!bg-amber-500 !text-white')}${b('data-nest-dev="egg-store"', 'Do skladu')}</div>`;
             const phases = [[0, 'Vejce'], ['ready', 'K líhnutí'], [1, 'Holátko'], [2, 'Mládě'], [3, 'Mladá sova'], [4, 'Dospívající'], [5, 'Dospělá (v hnízdě)']];
             const warmN = Nest.balance(state).items[Nest.WARM_ITEM] || 0;
-            const adults = Nest.forest(state).length;
-            const placeTools = `<div class="flex flex-wrap gap-1">${b('data-nest-dev="empty"', 'Prázdné hnízdo', v ? '' : 'opacity-40')}${b('data-nest-dev="to-forest"', 'Dospělou do lesa', v && v.adult ? '' : 'opacity-40')}${b(`data-nest-dev="from-forest"`, `Z lesa do hnízda (${adults})`, adults && Nest.canBringHome(state) ? '' : 'opacity-40')}</div>
+            const adults = Nest.forest(state).filter(f => Nest.placeOf(state.c[f]) === here()).length;
+            // Nástroje pracují s tím, odkud se panel otevřel: hnízdo, nebo Vánoční krmítko
+            const krm = here() === 'krmitko';
+            const home = krm ? 'krmítko' : 'hnízdo';
+            const placeTools = `<div class="flex flex-wrap gap-1">${b('data-nest-dev="empty"', krm ? 'Prázdné krmítko' : 'Prázdné hnízdo', v ? '' : 'opacity-40')}${b('data-nest-dev="to-forest"', 'Dospělého do lesa', v && v.adult ? '' : 'opacity-40')}${b(`data-nest-dev="from-forest"`, `Z lesa do: ${home} (${adults})`, adults ? '' : 'opacity-40')}</div>
+                <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Vánoce:</span>${b('data-nest-dev="egg-xmas"', 'Vánoční vejce do krmítka')}${b(`data-nest-dev="xmas" aria-pressed="${devXmas}"`, devXmas ? 'Ozdoby: zapnuté' : 'Ozdoby: podle data', devXmas ? '!bg-amber-500 !text-white' : '')}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Dečky (teplo vejce): <span data-dev-warm class="tabular-nums">${warmN}</span></span>${b('data-nest-dev="warm-add"', '+5 deček')}${b('data-nest-dev="warm-none"', 'Bez deček', warmN ? '' : 'opacity-40')}</div>`;
             const body = `
                 <div data-nest-dev class="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-amber-400/70 p-2">
                     <p class="flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojář</span><span class="font-bold normal-case tracking-normal">${deps.devTrial && deps.devTrial() ? 'zkušební stav' : 'první nástroj založí zkoušku'}</span></p>
                     ${note ? `<p data-nest-dev-note role="status" class="text-[12px] font-bold text-emerald-700 dark:text-emerald-300">${esc(note)}</p>` : ''}
-                    <p class="text-[11.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${v ? esc(`V hnízdě: ${v.c.hatched ? `${v.name}, ${v.phaseName.toLowerCase()} (${v.species ? v.species.short : '?'})` : 'vejce'} · růst ${Nest.growth(v.c)} dní · ${v.mood.text}`) : 'Hnízdo je prázdné.'} Vrátit vše: Nastavení → Vrátit můj postup.</p>
+                    <p class="text-[11.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${v ? esc(`${krm ? 'V krmítku' : 'V hnízdě'}: ${v.c.hatched ? `${v.name}, ${v.phaseName.toLowerCase()} (${v.species ? v.species.short : '?'})` : 'vejce'} · růst ${Nest.growth(v.c)} dní · ${v.mood.text}`) : krm ? 'Krmítko je prázdné.' : 'Hnízdo je prázdné.'} Vrátit vše: Nastavení → Vrátit můj postup.</p>
                     ${section('Vejce', eggForm)}
-                    ${section('Hnízdo a Soví les', placeTools)}
+                    ${section(krm ? 'Krmítko a Soví les' : 'Hnízdo a Soví les', placeTools)}
                     ${section('Fáze', `<div class="flex flex-wrap gap-1">${phases.map(([p, label]) => b(`data-nest-dev="phase" data-value="${p}"`, label, v ? '' : 'opacity-40')).join('')}</div>
                         <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Praskliny:</span>${[0, 1, 2, 3].map(n => b(`data-nest-dev="crack" data-value="${n}" aria-pressed="${devCrack === n}"`, String(n), devCrack === n ? '!bg-amber-500 !text-white' : '')).join('')}
                         <span class="ml-2 text-[11px] font-bold text-slate-500">Druh:</span>${Nest.SPECIES_IDS.map(sp => b(`data-nest-dev="species" data-value="${sp}" ${v && v.c.sp === sp ? 'aria-pressed="true"' : ''}`, Nest.SPECIES[sp].short, v && v.c.sp === sp ? '!bg-amber-500 !text-white' : '')).join('')}</div>`)}
@@ -1709,28 +1881,35 @@
         const devRun = (button) => {
             const kind = button.dataset.nestDev;
             const value = button.dataset.value;
-            if (kind === 'crack') { devCrack = Number(value) || 0; view = 'nest'; render(); openDev(`Praskliny: ${devCrack}`); return; }
+            if (kind === 'crack') { devCrack = Number(value) || 0; view = here(); render(); openDev(`Praskliny: ${devCrack}`); return; }
+            if (kind === 'xmas') { devXmas = !devXmas; view = view || 'nest'; render(); openDev(devXmas ? 'Vánoční ozdoby zapnuté' : 'Vánoční ozdoby podle data'); return; }
+            const place = here();
             if (deps.devBegin) deps.devBegin();
             const t = today();
             const state = load();
             const egg = { s: devForm.s, c: devForm.c, sp: devForm.sp };
             let result = null;
             let note = button.textContent.trim();
-            if (kind === 'egg') { result = Nest.devEgg(state, t, egg, now()); devCrack = 0; }
+            if (kind === 'egg') {
+                result = Nest.devEgg(state, t, egg, now()); devCrack = 0;
+                // Vejce Vánočního tvora jde do krmítka: obrazovka se přepne tam
+                if (result.ok) { const fresh = Object.keys(result.state.c).find(key => !state.c[key]); if (fresh) view = result.state.c[fresh].w === 'krmitko' ? 'krmitko' : 'nest'; }
+            }
+            else if (kind === 'egg-xmas') { result = Nest.devEgg(state, t, { s: 'vanocni', c: 'kremova', sp: '' }, now()); devCrack = 0; view = 'krmitko'; }
             else if (kind === 'egg-store') result = Nest.devGive(state, t, { eggs: [egg] }, now());
-            else if (kind === 'phase') { result = Nest.devPhase(state, t, value === 'ready' ? 'ready' : Number(value), now()); devCrack = 0; }
-            else if (kind === 'species') result = Nest.devSpecies(state, t, value, now());
-            else if (kind === 'need') { result = Nest.devNeed(state, t, button.dataset.need, Number(value), now()); note = `${Nest.NEEDS[button.dataset.need].label}: ${value}`; }
-            else if (kind === 'sick') result = Nest.devSick(state, t, value, now());
-            else if (kind === 'neglect') result = Nest.devNeglect(state, t, Number(value), now());
+            else if (kind === 'phase') { result = Nest.devPhase(state, t, value === 'ready' ? 'ready' : Number(value), now(), place); devCrack = 0; }
+            else if (kind === 'species') result = Nest.devSpecies(state, t, value, now(), place);
+            else if (kind === 'need') { result = Nest.devNeed(state, t, button.dataset.need, Number(value), now(), place); note = `${Nest.NEEDS[button.dataset.need].label}: ${value}`; }
+            else if (kind === 'sick') result = Nest.devSick(state, t, value, now(), place);
+            else if (kind === 'neglect') result = Nest.devNeglect(state, t, Number(value), now(), place);
             else if (kind === 'day') { result = Nest.devDay(state, t, devForm.care, now()); note = devForm.care ? '+1 den s péčí' : '+1 den bez péče'; }
             else if (kind === 'day-care') result = Nest.devDay(state, t, true, now());
-            else if (kind === 'grow') result = Nest.devGrow(state, t, now());
+            else if (kind === 'grow') result = Nest.devGrow(state, t, now(), place);
             else if (kind === 'give') { result = Nest.devGive(state, t, { items: { [devForm.item]: devForm.count } }, now()); note = `+${devForm.count}× ${Nest.ITEMS[devForm.item].name}`; }
             else if (kind === 'feathers') { result = Nest.devGive(state, t, { feathers: devForm.feathers }, now()); note = `+${devForm.feathers} peříček`; }
-            else if (kind === 'empty') { result = Nest.devEmpty(state, t, now()); devCrack = 0; }
-            else if (kind === 'to-forest') result = Nest.devToForest(state, t, now());
-            else if (kind === 'from-forest') result = Nest.devFromForest(state, t, now());
+            else if (kind === 'empty') { result = Nest.devEmpty(state, t, now(), place); devCrack = 0; }
+            else if (kind === 'to-forest') result = Nest.devToForest(state, t, now(), place);
+            else if (kind === 'from-forest') result = Nest.devFromForest(state, t, now(), place);
             else if (kind === 'warm-add') result = Nest.devGive(state, t, { items: { [Nest.WARM_ITEM]: 5 } }, now());
             else if (kind === 'warm-none') result = Nest.devTake(state, t, Nest.WARM_ITEM, now());
             else if (kind === 'all-items') result = Nest.devGive(state, t, { items: Object.fromEntries(Nest.ITEM_IDS.map(item => [item, 99])) }, now());
@@ -1749,9 +1928,9 @@
         const hatchNow = () => {
             if (busy) return;
             const state = load();
-            const id = Nest.nestId(state);
+            const id = hereId(state);
             if (!id || !Nest.hatchReady(state.c[id])) return;
-            const result = Nest.hatch(state, today(), '', now());
+            const result = Nest.hatch(state, today(), '', now(), here());
             if (!result.ok) return;
             busy = true;
             const c = result.state.c[id];
@@ -2197,10 +2376,92 @@
             });
         };
 
+        // ----- Přechod Hnízdo ↔ Vánoční krmítko (i krmítko ↔ Soví les): obě obrazovky leží vedle sebe a kamera se posune o šířku
+        // obrazovky (SWITCH_MS, jeden měkký průběh). Kopie výchozí a cílové obrazovky jsou ve vlastní vrstvě nad obsahem, cíl je pod ní
+        // už vykreslený; animuje se jen transform (Web Animations), obrázky cíle se před rozjezdem dekódují. Klepnutí přechod přeskočí,
+        // při „omezit pohyb“ se obrazovka vymění hned. Přechod Hnízdo ↔ Soví les (travel) zůstává beze změny.
+        // dir: 1 = cíl přijede zprava (krmítko je vpravo od hnízda, les za krmítkem), -1 = zleva.
+        const SWITCH_MS = 1400;
+        let slide = null; // ukončení běžícího posunu
+        const finishSlide = () => { if (slide) slide(); };
+        const switchTo = (to, dir = 1) => {
+            finishSlide();
+            finishTrip();
+            const content = deps.appContent;
+            const fromRoot = root();
+            const go = () => { view = to; if (to === 'nest' || to === 'krmitko') lastHome = to; render(); };
+            if (calm() || typeof document === 'undefined' || !fromRoot || !content.getBoundingClientRect || !document.body.animate) { go(); return; }
+            const base = content.getBoundingClientRect();
+            const W = base.width;
+            const overlay = document.createElement('div');
+            overlay.className = 'hn-switch';
+            overlay.dataset.nestSwitch = to;
+            overlay.setAttribute('aria-hidden', 'true');
+            overlay.style.left = `${base.left}px`;
+            overlay.style.top = `${base.top}px`;
+            overlay.style.width = `${W}px`;
+            overlay.style.height = `${base.height}px`;
+            const from = ghost(fromRoot, false);
+            from.classList.add('absolute', 'inset-0');
+            overlay.appendChild(from);
+            document.body.appendChild(overlay);
+            go();
+            const next = root();
+            if (!next) { overlay.remove(); return; }
+            [next, ...next.querySelectorAll('.fade-in')].forEach(el => el.classList.remove('fade-in'));
+            const into = ghost(next, false);
+            into.classList.add('absolute', 'inset-0');
+            into.style.transform = `translateX(${dir * W}px)`;
+            overlay.appendChild(into);
+            const anims = [];
+            let done = false;
+            let frame = 0;
+            const end = () => {
+                if (done) return;
+                done = true;
+                if (frame) cancelAnimationFrame(frame);
+                anims.forEach(a => { try { a.cancel(); } catch (e) { /* už skončila */ } });
+                overlay.remove();
+                if (slide === end) slide = null;
+            };
+            slide = end;
+            overlay.addEventListener('pointerdown', end);
+            const start = () => {
+                if (done) return;
+                overlay.dataset.moving = '1';
+                const timing = { duration: SWITCH_MS, easing: 'cubic-bezier(0.55, 0, 0.25, 1)', fill: 'both' };
+                anims.push(from.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * W}px)` }], timing));
+                anims.push(into.animate([{ transform: `translateX(${dir * W}px)` }, { transform: 'translateX(0)' }], timing));
+                anims[1].onfinish = end;
+            };
+            const decodes = [...into.querySelectorAll('img')].map(i => (i.decode ? i.decode().catch(() => {}) : null)).filter(Boolean);
+            Promise.race([Promise.all(decodes), new Promise(resolve => setTimeout(resolve, 600))]).then(() => {
+                if (done) return;
+                frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { frame = 0; start(); }); });
+            });
+        };
+        // Obrázky Vánočního krmítka (pozadí a tvor) se přednačtou, když je hráč v Hnízdě, ať posun nezačne s prázdnou scénou
+        const preloadSwitch = () => {
+            if (typeof Image === 'undefined' || !root()) return;
+            try {
+                const state = load();
+                if (!Nest.krmitkoShown(state)) return;
+                const tod = timeOfDay(pragueHour());
+                const list = [Nest.sceneArt('krmitko', tod), Nest.sceneArt('nest', tod)];
+                for (const place of Nest.HOMES) {
+                    const id = Nest.homeId(state, place);
+                    const c = id && state.c[id];
+                    if (c) list.push(c.hatched ? Nest.owlArt(c.sp, Nest.phaseOf(c)) : Nest.eggArt(c.eg.s));
+                }
+                list.forEach(src => { if (!preloaded.has(src)) { const image = new Image(); image.decoding = 'async'; image.src = src; preloaded.set(src, { image, ready: (image.decode ? image.decode() : Promise.resolve()).then(() => true, () => false) }); } });
+            } catch (error) { /* přednačtení je jen pro plynulost */ }
+        };
+
         // ----- Navigace -----
         const render = () => {
             if (view === 'forest') paint(forestHtml(), 'forest');
             else if (view === 'market') paint(marketHtml(), 'market');
+            else if (view === 'krmitko') paint(nestHtml('krmitko'), 'krmitko');
             else paint(nestHtml(), 'nest');
         };
         const open = (name = 'nest') => {
@@ -2210,12 +2471,15 @@
                 if (name === 'nest') { deps.showToast('Hnízdo zatím nemáš. Mudrlant ti brzy něco přinese.'); return; }
             }
             view = name;
+            if (name === 'nest' || name === 'krmitko') lastHome = name;
             if (deps.touch) deps.touch();
             render();
         };
-        const leave = () => { finishTrip(); stopLife(); view = null; busy = false; forestMove = ''; deps.renderHome(); };
-        const back = () => { if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest') travel('nest'); else if (view === 'market') { view = 'nest'; render(); } else leave(); };
-        const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : 'Hnízdo' });
+        const leave = () => { finishTrip(); finishSlide(); stopLife(); view = null; busy = false; forestMove = ''; deps.renderHome(); };
+        const back = () => { if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest') travel('nest'); else if (view === 'market') { view = lastHome; render(); } else if (view === 'krmitko') switchTo('nest', -1); else leave(); };
+        const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : 'Hnízdo' });
+        // Kam vede řádek na Dnes: do krmítka, když tam dnes něco čeká a v hnízdě ne (nebo je hnízdo prázdné)
+        const rowPlace = () => { const row = home(); return row && row.place === 'krmitko' ? 'krmitko' : 'nest'; };
 
         // Odměna z dohrané hry (app.js volá na konci hry); vrací udělenou odměnu, nebo null
         const reward = (game, ctx = {}) => {
@@ -2233,7 +2497,7 @@
                 if (g.f) parts.push(`${g.f} peříček`);
                 if (parts.length && deps.showToast && !ctx.quiet) deps.showToast(`${game === 'kviz' ? 'Denní balíček do Hnízda' : 'Do Hnízda'}: ${parts.join(', ')}`);
                 if (eggs.length && deps.showToast && !ctx.celebrate && !ctx.quiet) deps.showToast(eggs.map(egg => `${egg.title}: ${egg.name}`).join(' · '));
-                if (eggs.length && view === 'nest' && root() && !busy) render();
+                if (eggs.length && (view === 'nest' || view === 'krmitko') && root() && !busy) render();
                 return { ...g, eggs };
             } catch (error) { return null; }
         };
@@ -2245,8 +2509,14 @@
             const title = egg.why === 'svatek' ? `${shape.name} k svátkům`
                 : streak ? `Super vzácné vejce za ${streak} dní Kvízu dne`
                 : 'Super vzácné vejce!';
-            return { id: egg.id, why: egg.why, name: shape.name, title, text: `${shape.name} čeká ve skladu v Hnízdě a nikdy nevychladne. ${shape.hint}`,
-                art: eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') };
+            // Vánoční vejce jde rovnou do Vánočního krmítka (dospělý obyvatel krmítka se přestěhoval do lesa), s dvěma dečkami
+            const moved = egg.moved && state.c[egg.moved] ? state.c[egg.moved] : null;
+            const text = egg.place === 'krmitko'
+                ? `${shape.name} je ve Vánočním krmítku v Hnízdě, hned vedle hnízda. Mudrlant k němu přidal 2 dečky na zahřátí.${moved ? ` ${moved.name || 'Hýlek'} se ${fem(moved, 'přestěhovala', 'přestěhoval')} do Sovího lesa.` : ''} ${Nest.eggHint(state.c[egg.id])}`
+                : Nest.placeOf(state.c[egg.id]) === 'krmitko'
+                    ? `${shape.name} čeká ve skladu v Hnízdě, dokud krmítko nebude volné. Nikdy nevychladne. ${Nest.eggHint(state.c[egg.id])}`
+                    : `${shape.name} čeká ve skladu v Hnízdě a nikdy nevychladne. ${shape.hint}`;
+            return { id: egg.id, why: egg.why, name: shape.name, title, text, art: eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') };
         };
 
         // Umístění v turnaji (app.js volá po skončení turnaje): vítěz často vzácné vejce do skladu, jinak peříčka; vrací odměnu, nebo null
@@ -2268,7 +2538,8 @@
         };
 
         const actions = {
-            'nest-open': () => open('nest'),
+            'nest-open': () => open(rowPlace()),
+            'nest-switch': (button) => { const to = button.dataset.to === 'krmitko' ? 'krmitko' : 'nest'; if (deps.touch) deps.touch(); switchTo(to, to === 'krmitko' ? 1 : -1); },
             'nest-offer': () => openOffer(),
             'nest-care': (button) => {
                 const need = button.dataset.need;
@@ -2278,7 +2549,7 @@
             'nest-cure': (button) => openCure(button.dataset.item),
             'nest-pet': (button) => {
                 const state = load();
-                const id = Nest.nestId(state);
+                const id = hereId(state);
                 if (!id || held(button)) return;
                 if (!state.c[id].hatched) { sound('nestPet'); react('pet'); return; }
                 petSave(id);
@@ -2286,7 +2557,7 @@
             },
             'nest-hatch': () => hatchNow(),
             'nest-menu': () => openMenu(),
-            'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else open('forest'); },
+            'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else if (view === 'krmitko' && root()) switchTo('forest', 1); else open('forest'); },
             'nest-market': (button) => { if (button && button.dataset.tab) marketTab = button.dataset.tab; open('market'); },
             'nest-market-tab': (button) => { marketTab = button.dataset.tab; render(); },
             'nest-buy': (button) => {
@@ -2309,7 +2580,8 @@
                 const result = Nest.moveToNest(load(), button.dataset.id, today(), now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
-                view = 'nest';
+                view = result.place === 'krmitko' ? 'krmitko' : 'nest';
+                lastHome = view;
                 dropIn = true;
                 render();
             },
@@ -2334,7 +2606,7 @@
                 sound('nest');
                 render();
             },
-            'nest-home': () => { if (deps.touch) deps.touch(); forestMove = ''; if (view === 'forest') travel('nest'); else { view = 'nest'; render(); } },
+            'nest-home': () => { if (deps.touch) deps.touch(); forestMove = ''; if (view === 'forest') travel('nest'); else { view = view === 'market' ? lastHome : 'nest'; render(); } },
             'nest-send': (button) => confirmSend(button.dataset.id),
             'nest-bring': (button) => {
                 const result = Nest.bringHome(load(), button.dataset.id, today(), now());
@@ -2342,12 +2614,19 @@
                 save(result.state);
                 sound('nest');
                 const c = result.state.c[button.dataset.id];
-                deps.showToast(`${c.name || 'Sova'} je zpátky v hnízdě.`);
                 forestPick = '';
+                // Vánoční tvor se vrací do krmítka (posun obrazovky), sova do hnízda cestou s kamerou
+                if (result.place === 'krmitko') {
+                    deps.showToast(`${c.name || 'Hýlek'} je zpátky v krmítku.`);
+                    if (view === 'forest' && root()) switchTo('krmitko', -1);
+                    else { view = 'krmitko'; lastHome = view; render(); }
+                    return;
+                }
+                deps.showToast(`${c.name || 'Sova'} je zpátky v hnízdě.`);
                 if (view === 'forest' && root()) travel('nest', { id: button.dataset.id, sp: c.sp });
                 else { view = 'nest'; render(); }
             },
-            'nest-pick-egg': () => openPickEgg(),
+            'nest-pick-egg': (button) => openPickEgg(button && button.dataset.place === 'krmitko' ? 'krmitko' : 'nest'),
             'nest-buy-warm': () => { if (buyWarm()) render(); },
             'nest-forest-page': (button) => { forestPage = Math.max(0, forestPage + Number(button.dataset.dir)); if (!forestMove) forestPick = ''; render(); },
             'nest-perch': (button) => movePerch(Number(button.dataset.slot)),
@@ -2356,7 +2635,7 @@
             'nest-owl-info': (button) => openOwlInfo(button.dataset.id)
         };
         // Na obrazovce Hnízda se překreslí po změně velikosti (voliéra drží poměr stran)
-        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (view === 'forest' && root() && root().dataset.nestScreen === 'forest') fitForest(); else if (view === 'nest' && root()) fitScene(root()); });
+        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (view === 'forest' && root() && root().dataset.nestScreen === 'forest') fitForest(); else if ((view === 'nest' || view === 'krmitko') && root()) { fitScene(root()); fitScene(root(), '[data-nest-decor]'); } });
         // Nenápadný čip u Režimů na záložce Hrát: hráč, který vejce odmítl, si ho může vzít později (true = ukázat)
         const offerChip = () => {
             try {

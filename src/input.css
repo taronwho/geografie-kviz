@@ -1915,7 +1915,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-plaque svg { color: #f3c66d; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
 .hn-plaque:active { translate: 0 2px; box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.24), inset 0 1px 0 rgb(255 236 200 / 0.22), 0 0 0 rgb(24 15 8 / 0.6), 0 3px 6px -3px rgb(0 0 0 / 0.55); }
 /* Obraz scény v rámu: tenká tmavá linka, světlá paspartu a jemný stín (stín, ne okraj: vrstvy scény sedí na pixel) */
-#nest-screen [data-nest-stage], #nest-forest [data-forest-wrap] { box-shadow: 0 0 0 1px rgb(96 62 30 / 0.5), 0 0 0 3px rgb(255 249 234 / 0.75), 0 0 0 4px rgb(150 108 62 / 0.32), 0 10px 20px -12px rgb(60 35 10 / 0.65); }
+#nest-screen [data-nest-stage], #nest-krmitko [data-nest-stage], #nest-forest [data-forest-wrap] { box-shadow: 0 0 0 1px rgb(96 62 30 / 0.5), 0 0 0 3px rgb(255 249 234 / 0.75), 0 0 0 4px rgb(150 108 62 / 0.32), 0 10px 20px -12px rgb(60 35 10 / 0.65); }
 /* Voliéra je užší než místo pro ni: po stranách rozmazaný a ztmavený týž les místo prázdných pruhů */
 #nest-forest [data-forest-wrap]::before { content: ''; position: absolute; inset: -32px; background: url(icons/hnizdo/sovi-les.webp) 50% 12% / auto 240% no-repeat; filter: blur(20px) brightness(0.8) saturate(1.15); pointer-events: none; }
 #nest-forest [data-forest-box] { box-shadow: 0 0 22px 4px rgb(0 0 0 / 0.4); }
@@ -1966,7 +1966,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-badge { color: #2a1b0d; background-color: #dcbb80; box-shadow: 0 0 0 2px #33281d; }
     .hn-tabs { background-color: rgb(0 0 0 / 0.34); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 230 190 / 0.06); }
     .hn-tab-on { box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 236 200 / 0.12), 0 2px 5px -1px rgb(0 0 0 / 0.7); }
-    #nest-screen [data-nest-stage], #nest-forest [data-forest-wrap] { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), 0 0 0 3px rgb(104 78 50 / 0.55), 0 0 0 4px rgb(0 0 0 / 0.45), 0 12px 24px -12px rgb(0 0 0 / 0.95); }
+    #nest-screen [data-nest-stage], #nest-krmitko [data-nest-stage], #nest-forest [data-forest-wrap] { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), 0 0 0 3px rgb(104 78 50 / 0.55), 0 0 0 4px rgb(0 0 0 / 0.45), 0 12px 24px -12px rgb(0 0 0 / 0.95); }
 }
 
 /* Hnízdo (nest-ui.js): sovička nebo vejce na mechu v dutině stromu. Box je čtverec 62 % výšky scény, nohy (88 % obrázku) stojí na
@@ -2382,3 +2382,52 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-moving::before { animation: hnRingPulse 1.6s ease-in-out infinite; }
 }
 @keyframes hnRingPulse { 0%, 100% { opacity: 0.7; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
+
+/* Vánoční krmítko (nest-ui.js nestHtml('krmitko'), docs/SOVICKA.md oddíl 16): stejná obrazovka jako Hnízdo, hýlek je menší ptáček,
+   proto má box 85 % velikosti hnízda; nohy stojí na prkénku krmítka ve stejných 60 % výšky scény jako sova na mechu. Efekty péče
+   a líhnutí mají stejný box. Cedulka Krmítko / Hnízdo vpravo nahoře má zlatou tečku, když tam dnes něco čeká. */
+[data-nest-place="krmitko"] .hn-spot, [data-nest-place="krmitko"] .hn-fxbox { top: 13.62%; height: 52.7%; }
+.hn-due { background: #f0b43c; box-shadow: 0 0 0 1.5px #3a2817, 0 0 6px rgb(255 200 90 / 0.8); }
+.hn-star-warm { background: #ffe6b8; box-shadow: 0 0 4px 1px rgb(255 190 120 / 0.75); }
+/* Posun Hnízdo ↔ Vánoční krmítko (nest-ui.js switchTo): vlastní vrstva nad obsahem (pod okny) s kopiemi obou obrazovek vedle sebe;
+   animuje se jen transform. Nesouvisí s přechodem do Sovího lesa (.hn-trip). */
+.hn-switch { position: fixed; z-index: 45; overflow: hidden; background: #0f172a; contain: strict; touch-action: manipulation; }
+.hn-switch > * { will-change: transform; backface-visibility: hidden; pointer-events: none; }
+
+/* Vánoční ozdoby 1. 12.–6. 1. (nest-ui.js decorHtml): padající sníh a řetězy světýlek po větvích jako vrstva přes obrázek scény.
+   Vločka = sloupec výšky celé vrstvy (posun o 100 % = celá výška scény) s tečkou nahoře, tečka se kolébá do stran; jen transform
+   a opacity. Při „omezit pohyb“ vločky stojí ve své výšce (--hn-y) a světýlka svítí bez blikání. */
+.hn-wires { overflow: visible; }
+.hn-wire { fill: none; stroke: rgb(46 34 22 / 0.75); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.hn-bulb { width: 7px; height: 9px; margin: -3px 0 0 -3.5px; border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%; background: var(--hn-bulb); box-shadow: 0 0 5px 2px var(--hn-glow), inset 0 -2px 2px rgb(0 0 0 / 0.18), inset 1px 1px 1px rgb(255 255 255 / 0.55); }
+.hn-b0 { --hn-bulb: #fff1bf; --hn-glow: rgb(255 222 140 / 0.75); }
+.hn-b1 { --hn-bulb: #ff5b52; --hn-glow: rgb(255 80 70 / 0.65); }
+.hn-b2 { --hn-bulb: #ffc83a; --hn-glow: rgb(255 190 60 / 0.7); }
+.hn-b3 { --hn-bulb: #5ee08c; --hn-glow: rgb(70 220 130 / 0.6); }
+.hn-b4 { --hn-bulb: #6cc8ff; --hn-glow: rgb(90 175 255 / 0.65); }
+[data-light="noc"] .hn-bulb, [data-light="soumrak"] .hn-bulb { box-shadow: 0 0 7px 3px var(--hn-glow), inset 0 -2px 2px rgb(0 0 0 / 0.18), inset 1px 1px 1px rgb(255 255 255 / 0.55); }
+.hn-flake { top: 0; width: 0; height: 100%; transform: translateY(var(--hn-y, 30%)); }
+.hn-flake > span { position: absolute; left: 0; top: 0; width: var(--hn-fs, 4px); height: var(--hn-fs, 4px); margin-left: calc(var(--hn-fs, 4px) * -0.5); border-radius: 9999px; background: rgb(255 255 255 / 0.95); box-shadow: 0 0 2px 0.5px rgb(110 130 160 / 0.55); opacity: var(--hn-fo, 0.9); }
+.hn-f0 { --hn-y: 6%; --hn-fs: 4px; --hn-fd: 9s; --hn-fl: -1s; }
+.hn-f1 { --hn-y: 38%; --hn-fs: 3px; --hn-fd: 12s; --hn-fl: -7s; --hn-fo: 0.75; }
+.hn-f2 { --hn-y: 64%; --hn-fs: 5px; --hn-fd: 8s; --hn-fl: -3.5s; }
+.hn-f3 { --hn-y: 22%; --hn-fs: 3px; --hn-fd: 11s; --hn-fl: -9s; --hn-fo: 0.7; }
+.hn-f4 { --hn-y: 82%; --hn-fs: 4px; --hn-fd: 10s; --hn-fl: -5s; }
+.hn-f5 { --hn-y: 50%; --hn-fs: 6px; --hn-fd: 7.5s; --hn-fl: -2s; --hn-fo: 0.85; }
+.hn-f6 { --hn-y: 14%; --hn-fs: 3px; --hn-fd: 13s; --hn-fl: -11s; --hn-fo: 0.7; }
+.hn-f7 { --hn-y: 72%; --hn-fs: 4px; --hn-fd: 9.5s; --hn-fl: -6.5s; }
+.hn-f8 { --hn-y: 30%; --hn-fs: 5px; --hn-fd: 8.5s; --hn-fl: -4.2s; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-flake { animation: hnSnowFall var(--hn-fd, 10s) linear var(--hn-fl, 0s) infinite; }
+    .hn-flake > span { animation: hnSnowSway calc(var(--hn-fd, 10s) * 0.3) ease-in-out var(--hn-fl, 0s) infinite alternate; }
+    .hn-bulb { animation: hnBulb 2.4s ease-in-out infinite; }
+    .hn-t1 { animation-duration: 2.9s; animation-delay: -0.7s; }
+    .hn-t2 { animation-duration: 2.1s; animation-delay: -1.5s; }
+    .hn-t3 { animation-duration: 3.3s; animation-delay: -2.2s; }
+    .hn-t4 { animation-duration: 2.6s; animation-delay: -0.3s; }
+    .hn-t5 { animation-duration: 3.6s; animation-delay: -1.9s; }
+    .hn-t6 { animation-duration: 2.2s; animation-delay: -2.8s; }
+}
+@keyframes hnSnowFall { 0% { transform: translateY(-3%); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+@keyframes hnSnowSway { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+@keyframes hnBulb { 0%, 100% { opacity: 1; transform: scale(1); } 45% { opacity: 0.45; transform: scale(0.82); } 60% { opacity: 0.95; transform: scale(1.06); } }
