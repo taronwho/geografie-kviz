@@ -109,6 +109,10 @@
     // aby přechod z hnízda ani obrazovka lesa nepřeskočily ze dne do tmy
     const lesBg = (tod) => `${ART}/${tod === 'soumrak' ? 'sovi-les' : `sovi-les-${tod}`}.webp`;
     const panoBg = (tod) => `${ART}/${tod === 'soumrak' ? 'cesta-do-lesa' : `cesta-do-lesa-${tod}`}.webp`;
+    // Okolí voliéry: týž les dokreslený do stran, nahoru i dolů (sovi-les-siroky*, docs/OBRAZKY.md oddíl 49), čtverec LES_EXT.w × h,
+    // v němž původní obrázek (ow × oh jako sovi-les*.webp) leží na (x, y). Prostředek pod voliérou je ve WebP jen plocha (překryje ho voliéra).
+    const lesExt = (tod) => `${ART}/${tod === 'soumrak' ? 'sovi-les-siroky' : `sovi-les-siroky-${tod}`}.webp`;
+    const LES_EXT = { w: 2160, h: 2160, x: 540, y: 124, ow: 1080, oh: 1912 };
     const lesLight = (tod) => (tod === 'soumrak' ? 'les' : tod);
     // Ve dne lucerny nesvítí a místo světlušek plují zrnka prachu ve slunci; večer a v noci lucerny září a světlušky bloudí
     const forestSceneHtml = (tod) => `<div data-nest-scene="les" aria-hidden="true" class="hn-amb pointer-events-none absolute inset-x-0 top-[-7.143%] h-[114.286%]">
@@ -381,6 +385,7 @@
             if (name === 'nest' || name === 'krmitko') nestLife();
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
+            if (name === 'nest') setTimeout(warmForestExt, 450);
             // Vánoční ozdoby sedí na obrázku pozadí (v Hnízdě se vrstvy prostředí dál neusazují, jak to bylo; ozdoby mají vlastní vrstvu)
             fitScene(wrap, '[data-nest-decor]');
             if (name === 'nest' || name === 'krmitko') setTimeout(preloadSwitch, 500);
@@ -709,6 +714,7 @@
                         <button type="button" data-action="nest-memories" class="${CHIP}" aria-label="Vzpomínky: ${memories}"><i data-lucide="feather" class="hn-accent h-4 w-4"></i><span class="tabular-nums">${memories}</span></button>
                     </div>
                     <div data-forest-wrap class="relative flex min-h-[10rem] flex-1 items-center justify-center overflow-hidden rounded-[1.4rem] bg-slate-900">
+                        <div data-forest-ext aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-0 w-0">${img(lesExt(forestTod), 'h-full w-full')}</div>
                         <div data-forest-box data-light="${lesLight(forestTod)}" class="relative h-full overflow-hidden">
                             ${img(lesBg(forestTod), 'absolute inset-0 h-full w-full object-cover')}
                             ${forestSceneHtml(forestTod)}
@@ -741,6 +747,28 @@
                 el.style.left = `${Number(el.dataset.x) / 100 * width - size / 2}px`;
                 el.style.top = `${Number(el.dataset.y) / 100 * width * 14 / 9 - size * 0.88}px`;
             });
+            // Okolí voliéry (místo prázdných pruhů): dokreslený les leží tak, že jeho původní obrázek je přesně pod obrázkem voliéry
+            // (object-cover: na šířku voliéry, svisle uprostřed), takže les plynule pokračuje do stran i nahoru a dolů. Poloha se počítá
+            // od středu plochy jako u voliéry (ta je v ní vycentrovaná), takže sedí, i kdyby se plocha později trochu změnila.
+            const ext = wrap.querySelector('[data-forest-ext]');
+            if (ext) {
+                const base = wrap.getBoundingClientRect();
+                const at = box.getBoundingClientRect();
+                const k = Math.max(at.width / LES_EXT.ow, at.height / LES_EXT.oh);
+                const cx = at.left + at.width / 2 - (base.left + base.width / 2);
+                const cy = at.top + at.height / 2 - (base.top + base.height / 2);
+                ext.style.width = `${LES_EXT.w * k}px`;
+                ext.style.height = `${LES_EXT.h * k}px`;
+                ext.style.left = `calc(50% + ${(cx - LES_EXT.ow * k / 2 - LES_EXT.x * k).toFixed(3)}px)`;
+                ext.style.top = `calc(50% + ${(cy - LES_EXT.oh * k / 2 - LES_EXT.y * k).toFixed(3)}px)`;
+            }
+        };
+        // Okolí voliéry se přednačte už v Hnízdě, ať je po přechodu do lesa hned celé
+        const warmForestExt = () => {
+            if (typeof Image === 'undefined') return;
+            const image = new Image();
+            image.decoding = 'async';
+            image.src = lesExt(timeOfDay(pragueHour()));
         };
 
         // Život v Sovím lese: každá sova sama za sebe. Dech má jinou délku (3,2–4,6 s) a náhodný posun fáze; mrkání a drobné pohyby
