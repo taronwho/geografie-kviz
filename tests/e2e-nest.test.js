@@ -1754,7 +1754,7 @@ test('Hnízdo: lék přetažením, stránky lesa, hýlek, pohrát a uspat znovu,
     });
 
     await t.test('hýlek roste rychleji: líhnutí za 3 dny, fáze po 4–5 dnech (záhlaví krmítka)', async () => {
-        for (const [phase, sub] of [[0, /Super vzácné vejce · líhnutí za 1 den/], [2, /Mládě · ještě 4 dny/], [4, /Dospívající · ještě 4 dny/]]) {
+        for (const [phase, sub] of [[0, /Super\svzácné\svejce\s·\slíhnutí\sza\s1\sden/], [2, /Mládě\s·\sještě\s4\sdny/], [4, /Dospívající\s·\sještě\s4\sdny/]]) {
             const { context, tab, problems } = await open({ time: XMAS, entries: withNest(xmasSeed({ phase })) });
             await tab.click('#nest-row');
             await tab.waitForSelector('[data-nest-screen]');
