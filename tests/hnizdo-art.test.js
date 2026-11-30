@@ -16,6 +16,8 @@ const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
 const OWLS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}`, ...EXPRESSIONS.map(e => `hnizdo-${s}-${n}-${e}`)]));
 // Pootevřené jedno oko spícího tvora (odvozené z výrazu zavrene, bez vlastního zdroje): vrstva jen s levým otevřeným okem
 const WINKS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-mrk`));
+// Přední okraj ptačího hnízda ve Vánočním krmítku (výřez pozadí průhledný nad horní hranou sena, scripts/hnizdo-art.py front)
+const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
 // Tvorové bez křídel (axolotl, robot, raptor, ptakopysk; nest.js wingArt) snímek nemají, protřepou se kódem v každé fázi.
 const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings === false);
@@ -64,12 +66,12 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.ok(items.length >= 19, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
-    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 25 druhů (13 sov, 11 super vzácných tvorů a Vánoční hýlek), bez křídel jen 4 tvorové
     assert.deepEqual(SPECIES, [...Nest.SPECIES_IDS].sort());
     assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
@@ -291,4 +293,22 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
     } finally {
         await browser.close();
     }
+});
+
+test('Vánoční krmítko: přední okraj hnízda je vrstva z obrázku (výřez pozadí s průhledností), ne maska v CSS', () => {
+    const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8');
+    const box = script.match(/^FRONT_BOX = \((\d+), (\d+), (\d+), (\d+)\)/m).slice(1).map(Number);
+    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    // nest-ui.js klade vrstvu přesně na výřez FRONT_BOX (pixely pozadí 1080 × 1912)
+    assert.deepEqual(ui.match(/const KRM_FRONT = \[(\d+), (\d+), (\d+), (\d+)\];/).slice(1).map(Number), box);
+    assert.match(ui, /krmitko-\$\{tod\}-predek\.webp/);
+    for (const name of FRONTS) {
+        const info = webp(name);
+        assert.deepEqual(info.size, [box[2] - box[0], box[3] - box[1]], `${name}: ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+        assert.ok(info.bytes < 40000, `${name}: ${info.bytes} B`);
+    }
+    // Žádná eliptická maska přes pozadí (hranice musí kopírovat seno)
+    const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
+    assert.doesNotMatch(css.match(/\.hn-front-krm \{[^}]*\}/)[0], /mask/);
 });

@@ -46,48 +46,34 @@
         return `<div data-treats class="flex min-h-0 flex-1 flex-col gap-1.5">${rows}</div>
             <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám jen chutná.</p>`;
     };
-    // Okno Album: počítadlo a mřížka druh × barva. Co hráč měl (i vypuštěné a ve vzpomínkách), je v barvě; zbytek jako silueta
-    // s otazníkem. Neznámý druh nemá jméno, třpytivá a vzory bez jména („Tajemná“), ať zůstane překvapení.
+    // Okno Album: jen to, co hráč už objevil (i vypuštění a ve vzpomínkách). Neobjevené druhy ani barvy se neukazují ani nepočítají
+    // (žádné siluety, žádné „X z Y“), aby každé líhnutí a každá dospělost zůstaly překvapením (přání hráče 30. 11. 2026).
     const albumHtml = (state) => {
         const data = Nest.album(state);
-        const pct = data.total ? Math.round(data.have / data.total * 100) : 0;
-        const tile = (sp, col, got, seen) => {
+        const tile = (sp, col) => {
             const look = col === 'puvodni' ? sp : `${sp}~${col}`;
-            const name = Nest.hasColors(sp) ? Nest.COLORS[col].name : 'Původní';
-            const secret = !got && SHINY.includes(Nest.COLORS[col].tier);
-            const label = got ? name : secret ? 'Tajemná' : name;
-            const who = seen ? Nest.SPECIES[sp].short : 'Neznámý tvor';
-            return `<div data-album-tile="${sp}|${col}"${got ? ' data-got' : ''} class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center" aria-label="${esc(`${who}: ${got ? name : `${label}, zatím chybí`}`)}" role="img">
-                <span class="relative block h-11 w-11">${got ? img(Nest.owlArt(look, 5), 'absolute inset-0 h-full w-full object-contain') + sparkle(look) : `${img(Nest.owlArt(sp, 5), 'hn-silhouette absolute inset-0 h-full w-full object-contain')}<span class="hn-ink-2 absolute inset-0 flex items-center justify-center text-[17px] font-black">?</span>`}</span>
-                <span class="${got ? 'hn-ink' : 'hn-ink-2'} block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${esc(label)}</span>
+            const name = Nest.hasColors(sp) ? Nest.COLORS[col].name : Nest.SPECIES[sp].short;
+            return `<div data-album-tile="${sp}|${col}" data-got role="img" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}`)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center">
+                <span class="relative block h-11 w-11">${img(Nest.owlArt(look, 5), 'absolute inset-0 h-full w-full object-contain')}${sparkle(look)}</span>
+                <span class="hn-ink block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${esc(name)}</span>
             </div>`;
         };
-        const owls = data.list.filter(item => !Nest.hasColors(item.sp));
-        const creatures = data.list.filter(item => Nest.hasColors(item.sp));
-        const owlHave = owls.filter(item => item.colors[0].got).length;
-        const section = (title, count, inner) => `<section class="flex flex-col gap-1.5"><h3 class="hn-ink flex items-baseline justify-between gap-2 px-0.5 text-[13px] font-black"><span>${esc(title)}</span><span class="hn-ink-2 text-[11.5px] tabular-nums">${count}</span></h3>${inner}</section>`;
-        const owlGrid = `<div class="grid grid-cols-4 gap-1">${owls.map(item => {
-            const got = item.colors[0].got;
-            return `<div data-album-tile="${item.sp}|puvodni"${got ? ' data-got' : ''} role="img" aria-label="${esc(got ? Nest.SPECIES[item.sp].name : 'Neznámá sova, zatím chybí')}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center">
-                <span class="relative block h-11 w-11">${got ? img(Nest.owlArt(item.sp, 5), 'absolute inset-0 h-full w-full object-contain') : `${img(Nest.owlArt(item.sp, 5), 'hn-silhouette absolute inset-0 h-full w-full object-contain')}<span class="hn-ink-2 absolute inset-0 flex items-center justify-center text-[17px] font-black">?</span>`}</span>
-                <span class="${got ? 'hn-ink' : 'hn-ink-2'} block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${esc(got ? Nest.SPECIES[item.sp].short : '???')}</span>
-            </div>`;
-        }).join('')}</div>`;
-        const creatureRows = creatures.map(item => {
-            const have = item.colors.filter(col => col.got).length;
-            return `<div data-album-species="${item.sp}" class="flex flex-col gap-1">
-                <p class="flex items-baseline justify-between gap-2 px-0.5 text-[12px] font-black"><span class="${item.seen ? 'hn-ink' : 'hn-ink-2'}">${esc(item.seen ? Nest.SPECIES[item.sp].name : 'Neznámý tvor')}</span><span class="hn-ink-2 text-[11px] tabular-nums">${have}/${item.colors.length}</span></p>
-                <div class="grid grid-cols-4 gap-1">${item.colors.map(col => tile(item.sp, col.id, col.got, item.seen)).join('')}</div>
-            </div>`;
-        }).join('');
+        const owls = data.list.filter(item => !Nest.hasColors(item.sp) && item.colors[0].got);
+        const creatures = data.list.filter(item => Nest.hasColors(item.sp) && item.colors.some(col => col.got));
+        const section = (title, inner) => `<section class="flex flex-col gap-1.5"><h3 class="hn-ink px-0.5 text-[13px] font-black">${esc(title)}</h3>${inner}</section>`;
+        const owlGrid = `<div class="grid grid-cols-4 gap-1">${owls.map(item => tile(item.sp, 'puvodni')).join('')}</div>`;
+        const creatureRows = creatures.map(item => `<div data-album-species="${item.sp}" class="flex flex-col gap-1">
+                <p class="hn-ink px-0.5 text-[12px] font-black">${esc(Nest.SPECIES[item.sp].name)}</p>
+                <div class="grid grid-cols-4 gap-1">${item.colors.filter(col => col.got).map(col => tile(item.sp, col.id)).join('')}</div>
+            </div>`).join('');
         return `<div data-nest-album class="flex flex-col gap-3">
-            <div class="hn-panel flex flex-col gap-1.5 rounded-2xl px-3 py-2">
-                <p class="hn-ink flex items-baseline justify-between gap-2 text-[14px] font-black"><span>Sbírka</span><span data-album-count class="tabular-nums">${data.have}/${data.total}</span></p>
-                <progress class="hn-progress block h-2 w-full" max="${data.total}" value="${data.have}" aria-label="${esc(`Sbírka: ${data.have} z ${data.total} (${pct} %)`)}"></progress>
-                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Tvorové a barvy, které už u tebe vyrostly, i vypuštění a ti ve vzpomínkách. Barva se ukáže v dospělosti, sovy mají jen jednu.</p>
+            <div class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2">
+                <p class="hn-ink flex items-baseline justify-between gap-2 text-[14px] font-black"><span>Objeveno</span><span data-album-count class="tabular-nums">${data.have}</span></p>
+                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Tvorové a barvy, které už u tebe vyrostly, i vypuštění a ti ve vzpomínkách. Co dalšího se může vylíhnout, je vždycky překvapení.</p>
             </div>
-            ${section('Super vzácní tvorové', `${creatures.reduce((s, item) => s + item.colors.filter(col => col.got).length, 0)}/${creatures.reduce((s, item) => s + item.colors.length, 0)}`, creatureRows)}
-            ${section('Sovy', `${owlHave}/${owls.length}`, owlGrid)}
+            ${creatures.length ? section('Super vzácní tvorové', creatureRows) : ''}
+            ${owls.length ? section('Sovy', owlGrid) : ''}
+            ${creatures.length || owls.length ? '' : '<p class="hn-ink-2 px-1 text-[12.5px] font-semibold leading-snug">Zatím tu nic není. Až tvor u tebe doroste, objeví se tady.</p>'}
         </div>`;
     };
     return { sparkle, isShiny, swatch, colorLine, treatsTab, albumHtml };

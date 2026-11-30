@@ -30,7 +30,8 @@
 #  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
 #    ikona-trznice, mudrlant-vejce): oříznuté a vycentrované ve čtverci 256 × 256 (jako ikony témat).
 #  - Pozadí hnizdo-den|soumrak|noc, sovi-les a Vánoční krmítko krmitko-den|soumrak|noc (1536 × 2720, krmítko oříznuté podle CROPS):
-#    neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů.
+#    neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů. Ke krmítku navíc krmitko-<doba>-predek.webp (přední okraj ptačího
+#    hnízda přes tvora: výřez hotového pozadí FRONT_BOX průhledný nad horní hranou sena, front()).
 #  - Přechod Hnízdo ↔ Sovi les (nest-ui.js trip): dub zvenku hnizdo-strom-den|soumrak|noc (1536 × 2720, dutina asi uprostřed šířky
 #    ve 35–42 % výšky, přesně v nest-ui.js HOLLOW) jako ostatní pozadí; lesní cesta cesta-do-lesa (2720 × 1536, vlevo dub, vpravo Sovi les)
 #    jako panorama šířky PANO_W do PANO_MAX bajtů.
@@ -100,8 +101,21 @@ BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-l
 # (soumrak a noc jsou úpravy denního, stejná kompozice) vyřízne stejný výřez 80 % × 80 % (přiblížení 1,25×, pořád víc než 1080 px
 # zdroje na šířku): x, y, šířka, výška v podílu obrázku. Tvor stojí v 60 % výšky jako sova na mechu v hnízdě.
 # Výřez krmítka: ptačí hnízdo na prkénku (č. 1433–1435) je uprostřed výřezu. Na čáře 60 % výšky (nohy tvora, object-position
-# 50 % 60 %) leží vnitřek hnízda kousek pod předním okrajem otvoru (zdroj y 0,581), takže tvor sedí v hnízdě za předním okrajem.
-CROPS = {name: (0.06, 0.101, 0.8, 0.8) for name in ('krmitko-den', 'krmitko-soumrak', 'krmitko-noc')}
+# 50 % 60 %, pozadí y 1147) leží vnitřek hnízda asi 43 px pozadí pod horní hranou sena předního okraje (y 0,0956 = 260 px zdroje):
+# vejce má schovaných asi 18–25 % výšky (podle velikosti obrazovky: tvor se řídí výškou scény, pozadí šířkou), tvor sedí v hnízdě.
+CROPS = {name: (0.06, 0.0956, 0.8, 0.8) for name in ('krmitko-den', 'krmitko-soumrak', 'krmitko-noc')}
+# Přední okraj hnízda v krmítku přes tvora (nest-ui.js krmitkoFrontHtml): vrstva krmitko-<doba>-predek.webp = výřez pozadí FRONT_BOX
+# (x0, y0, x1, y1 v pixelech hotového pozadí 1080 × 1912), průhledná nad horní hranou sena přední části hnízda. Hrana je ručně
+# odečtená z obrázku (FRONT_EDGE: lomená čára v pixelech zdroje 1536 × 2720, zleva doprava: vnější kraj levé stěny, vršek levé stěny,
+# přední okraj otvoru po stébla a pírka, která na něm leží, vršek pravé stěny a vnější kraj), proložená hladkou křivkou a uprostřed
+# otvoru doladěná podle světlého sena proti tmavé dutině (front_edge). Všechny tři denní doby mají stejnou kompozici, hrana se hledá
+# na denním obrázku. Pod hranou vrstva kryje celé sloupce až do spodního kraje FRONT_BOX (pod hnízdem je prkénko a jablko, tvor tam
+# nesahá). Okraj je vyhlazený (jemné vzorkování, asi 1 px), ne rozmazaný.
+FRONT = ['krmitko-den', 'krmitko-soumrak', 'krmitko-noc']
+FRONT_EDGE = [(473, 1498), (502, 1464), (542, 1453), (573, 1466), (601, 1479), (638, 1502), (661, 1512), (684, 1513), (715, 1510), (737, 1504),
+              (760, 1498), (786, 1483), (809, 1486), (847, 1484), (885, 1475), (919, 1458), (945, 1453), (968, 1481)]
+FRONT_BOX = (330, 1029, 776, 1223)
+FRONT_SNAP = (440, 565)   # úsek hrany (x v pixelech pozadí), který se doladí podle obrázku: přední okraj otvoru před tmavou dutinou (vpravo je za okrajem osvětlené seno, tam jen ruční křivka)
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
 EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']
@@ -640,17 +654,84 @@ def item(name):
     return path
 
 
+def crop_box(name, size):
+    """Výřez zdroje podle CROPS (x0, y0, x1, y1 v pixelech zdroje), bez výřezu celý obrázek."""
+    if name not in CROPS: return (0, 0) + tuple(size)
+    x, y, w, h = CROPS[name]
+    return (round(x * size[0]), round(y * size[1]), round((x + w) * size[0]), round((y + h) * size[1]))
+
+
 def background(name, width=BG_W, limit=BG_MAX):
     im = Image.open(src(name)).convert('RGB')
-    if name in CROPS:
-        x, y, w, h = CROPS[name]
-        im = im.crop((round(x * im.width), round(y * im.height), round((x + w) * im.width), round((y + h) * im.height)))
+    im = im.crop(crop_box(name, im.size))
     im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     path = os.path.join(OUT, name + '.webp')
     for quality in range(86, 40, -3):
         im.save(path, 'WEBP', quality=quality, method=6)
         if os.path.getsize(path) <= limit: break
     print(f'  {name}: kvalita {quality}')
+    return path
+
+
+def catmull_rom(points, steps=24):
+    """Hladká křivka (Catmull–Rom) přes body; vrací hustě vzorkované body."""
+    p = np.array(points, np.float64)
+    p = np.vstack([p[0] * 2 - p[1], p, p[-1] * 2 - p[-2]])
+    out = []
+    for i in range(1, len(p) - 2):
+        p0, p1, p2, p3 = p[i - 1], p[i], p[i + 1], p[i + 2]
+        for t in np.linspace(0, 1, steps, endpoint=False):
+            out.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+    out.append(p[-2])
+    return np.array(out)
+
+
+def front_edge():
+    """Horní hrana sena přední části hnízda v krmítku: y (float, pixely pozadí) pro každý sloupec FRONT_BOX, NaN mimo hnízdo."""
+    im = Image.open(src(FRONT[0])).convert('RGB')
+    x0, y0, x1, y1 = crop_box(FRONT[0], im.size)
+    sx, sy = BG_W / (x1 - x0), round((y1 - y0) * BG_W / (x1 - x0)) / (y1 - y0)
+    curve = catmull_rom([((x - x0) * sx, (y - y0) * sy) for x, y in FRONT_EDGE])
+    curve = curve[np.argsort(curve[:, 0])]
+    bx0, by0, bx1, by1 = FRONT_BOX
+    cols = np.arange(bx0, bx1) + 0.5
+    edge = np.interp(cols, curve[:, 0], curve[:, 1], left=np.nan, right=np.nan)
+    # Doladění podle obrázku (přední okraj otvoru): v okolí ±6 px křivky první řádek, kde tmavá dutina přejde ve světlé seno
+    lum = np.asarray(Image.open(os.path.join(OUT, FRONT[0] + '.webp')).convert('L'), np.float64)
+    a, b = FRONT_SNAP
+    shift = np.zeros_like(edge)
+    for i, x in enumerate(cols):
+        if not a <= x < b or np.isnan(edge[i]): continue
+        c, e = int(x), int(round(edge[i]))
+        strip = lum[:, c - 1:c + 2].mean(axis=1)
+        dark, bright = np.median(strip[e - 14:e - 7]), np.median(strip[e + 3:e + 10])
+        if bright - dark < 20: continue
+        thr = (dark + bright) / 2
+        for y in range(e - 6, e + 7):
+            if strip[y:y + 3].mean() > thr:
+                shift[i] = y - edge[i]
+                break
+    inside = (cols >= a) & (cols < b)
+    shift = np.clip(shift, -6, 6)
+    shift[inside] = cv2.GaussianBlur(cv2.medianBlur(np.float32(shift[inside])[None, :], 5), (0, 0), 1.2)[0]
+    # Na koncích úseku plynule zpět na ruční křivku
+    ramp = np.clip(np.minimum(cols - a, b - cols) / 10, 0, 1)
+    return edge + shift * ramp * inside
+
+
+def front(name):
+    """Přední okraj hnízda v krmítku: výřez hotového pozadí (stejné pixely jako pod ním) FRONT_BOX, průhledný nad hranou sena."""
+    bx0, by0, bx1, by1 = FRONT_BOX
+    rgb = np.asarray(Image.open(os.path.join(OUT, name + '.webp')).convert('RGB'))[by0:by1, bx0:bx1]
+    # Pokrytí pixelu: 4 vzorky na šířku (hrana v půlkách čtvrtin sloupce), na výšku přesně podle polohy hrany v řádku
+    edge = front_edge()
+    fine = np.interp(np.arange((bx1 - bx0) * 4) / 4 + 0.125, np.arange(bx1 - bx0), edge - by0, left=np.nan, right=np.nan)
+    rows = np.arange(by1 - by0)[:, None]
+    cover = np.where(np.isnan(fine)[None, :], 0, np.clip(rows + 1 - np.nan_to_num(fine, nan=1e9)[None, :], 0, 1))
+    alpha = cover.reshape(by1 - by0, bx1 - bx0, 4).mean(axis=2)
+    out = np.dstack([rgb, np.round(alpha * 255).astype(np.uint8)])
+    path = os.path.join(OUT, name + '-predek.webp')
+    Image.fromarray(out, 'RGBA').save(path, 'WEBP', quality=92, alpha_quality=100, method=6)
     return path
 
 
@@ -810,6 +891,8 @@ def main(wanted, preview_path):
     paths += cracks(wanted)
     paths += [item(n) for n in items() if not wanted or n in wanted]
     paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]
+    # Přední okraj hnízda v krmítku se bere z hotového pozadí (až po něm)
+    paths += [front(n) for n in FRONT if not wanted or n in wanted or f'{n}-predek' in wanted]
     paths += [background(n, PANO_W, PANO_MAX) for n in PANORAMAS if not wanted or n in wanted]
     paths += [extended(n) for n in EXTENDED if not wanted or n in wanted]
     paths += [foreground(n) for n in FOREGROUNDS if not wanted or n in wanted]

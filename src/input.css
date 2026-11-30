@@ -2072,10 +2072,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 [data-light="soumrak"] .hn-shadow { left: 17%; background: radial-gradient(closest-side, rgb(40 16 20 / 0.8), rgb(40 16 20 / 0.4) 55%, transparent); }
 [data-light="noc"] .hn-shadow { background: radial-gradient(closest-side, rgb(6 10 30 / 0.8), rgb(6 10 30 / 0.4) 55%, transparent); }
 .hn-perch .hn-shadow { left: 18%; width: 64%; top: 85%; height: 8%; background: radial-gradient(closest-side, rgb(18 12 6 / 0.7), rgb(18 12 6 / 0.32) 55%, transparent); }
-/* Vánoční krmítko: přední okraj ptačího hnízda. Vrstva začíná ve středu otvoru hnízda (y 0,5375 obrázku, nest-ui.js krmitkoFrontHtml)
-   a kryje jen to, co je pod přední půlkou elipsy otvoru (x 0,31–0,64, přední okraj na 0,565): tvor sedí uvnitř hnízda (nohy na
-   0,6 = vnitřek hnízda za předním okrajem), nožky a spodek bříška schová přední okraj. Hrana je ostrá – žádné průsvitné prolnutí */
-.hn-front-krm { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(ellipse 35.1% 20.8% at 47.9% 0%, transparent 97%, #000 100%); mask-image: radial-gradient(ellipse 35.1% 20.8% at 47.9% 0%, transparent 97%, #000 100%); }
+/* Vánoční krmítko: přední okraj ptačího hnízda (nest-ui.js krmitkoFrontHtml). Obrázek krmitko-<doba>-predek.webp je výřez pozadí
+   průhledný nad skutečnou horní hranou sena přední části hnízda (scripts/hnizdo-art.py front), žádná maska v CSS: tvor sedí v hnízdě,
+   spodek vejce a nožky schová přední okraj přesně po stéblech. Rozměry a poloha z data-at (placeScene), proto bez omezení šířky */
+.hn-front-krm { display: block; max-width: none; user-select: none; }
 .hn-front { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 55%, transparent 100%); }
 .hn-dim { background: rgb(8 12 32 / 0.5); }
 .hn-dim-on { animation: hnDim 3.5s ease both; }
@@ -2482,7 +2482,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Pohrát si a uspat znovu (Nest.REPEAT_NEEDS): hotová mechová dlaždice, která jde stisknout (mechový lem tlačítka) */
 .hn-tile-again { border-color: rgb(98 140 48 / 0.3) rgb(98 140 48 / 0.3) rgb(74 112 34 / 0.55); }
 @media (prefers-color-scheme: dark) { .hn-tile-again { border-color: rgb(160 210 100 / 0.14) rgb(160 210 100 / 0.14) #0c1206; } }
-/* Stránky Sovího lesa (nest-ui.js turnPage): kopie obrazu předchozí stránky odjíždí do strany, nejde na ni klepnout */
+/* Stránky Sovího lesa (nest-ui.js turnPage): kopie obrazu předchozí stránky odjíždí do strany, nejde na ni klepnout. Je oříznutá na šířku
+   plochy + úzký pruh prolnutí na náběžné hraně (maska z JS), takže přesah okolí lesa nepřekryje novou stránku ani nezůstane u kraje. */
 .hn-page-old { pointer-events: none; }
 
 /* Péče přetažením (nest-ui.js careDrag): v okně péče a v Zásobě jde věc chytit za obrázek a přetáhnout na tvora. Při tažení se

@@ -45,7 +45,10 @@ export const KNOWN_HISTORICAL = ['Sovětský svaz', 'Československo', 'Jugoslá
 // u Československa to nejde (vlajka je táž jako česká, otázka by neměla jedinou odpověď), u Rakouska-Uherska je soubor ručně
 // U Habsburské monarchie a Uherska mají Wikidata víc ukončených vlajek bez pořadí – ručně ta, která tu byla dosud
 export const HISTORICAL_FILES = { Q28513: 'Flag of Austria-Hungary (1867–1918).svg', Q153136: 'Banner of the Holy Roman Emperor with Arms (1437-1493).svg',
-    Q171150: 'Flag of Hungary (1848-1849, 1867-1869).svg' };
+    Q171150: 'Flag of Hungary (1848-1849, 1867-1869).svg',
+    // Čínská republika (1912–1949): Wikidata mají obrázek obou vlajek; spodní (od 1928) je dnešní vlajka Tchaj-wanu a mátla by,
+    // proto jen pětibarevná vlajka z let 1912–1928, kterou měl jen zaniklý stát
+    Q13426199: 'Flag of China (1912–1928).svg' };
 export const HISTORICAL_SKIP_FILE = /nazi|hakenkreuz|swastika|reichskriegs|reichsdienst|reichskommissariat|generalgouvernement/i;
 // Další zaniklé státy z Wikidat (třída „historická země“ s vlajkou, datem zániku a článkem na české Wikipedii) od tohoto počtu
 // jazykových verzí; bez států nacistického Německa a jeho okupačních správ (vlajka s hákovým křížem)

@@ -54,8 +54,10 @@
   zůstanou tučňákem) a jde rovnou do Vánočního krmítka, hnízda navíc jen pro Vánočního tvora. O Vánocích (1. 12.–6. 1.) v Hnízdě,
   krmítku i Sovím lese padá sníh a blikají světýlka (vrstva přes obrázky, scény se nemění; přechod do lesa beze změny).
 - **Opravy po hlášení hráče (30. 11.):** ve Vánočním krmítku tvor i vejce sedí uvnitř ptačího hnízda (výřez krmítka posunutý,
-  `CROPS` y 0,101: na čáře nohou je vnitřek hnízda těsně za předním okrajem; přední okraj kryje nožky ostrou hranou podle elipsy
-  otvoru, světýlka a jiskřičky jsou posunuté s výřezem). Spící tvor po klepnutí pootevře jedno oko a druhé zůstane celé zavřené:
+  `CROPS` y 0,0956: na čáře nohou je vnitřek hnízda kousek za předním okrajem; přední okraj kryje spodek tvora vrstvou
+  `krmitko-<doba>-predek.webp`, výřezem pozadí průhledným nad skutečnou horní hranou sena přední části hnízda, odečtenou z obrázku
+  (`scripts/hnizdo-art.py` `front`, dřív elipsa v CSS); vejce má za okrajem schovaných asi 18–25 % výšky, světýlka a jiskřičky
+  jsou posunuté s výřezem). Spící tvor po klepnutí pootevře jedno oko a druhé zůstane celé zavřené:
   pootevřené oko je vlastní vrstva jen s levým okem (`<tělo>-mrk.webp`, `scripts/hnizdo-art.py` `one_eye`, ostrý řez v mezeře mezi
   očima); dřív to bylo tělo s maskou přes půl obličeje, která u tvorů s očima blízko sebe (dráček, raptor, hýlek) zprůsvitnila druhé
   oko. Sluneční paprsky a měsíční světlo v dutině jsou k okrajům vrstvy průhledné (dřív svislá čára vlevo v dutině). Povahy, hlášky
@@ -356,7 +358,7 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
 
 - **Ptačí hnízdo v krmítku (30. 11.):** hýlek ani vejce nestojí na holém prkénku, ale sedí v ptačím hnízdě z větviček, trávy a mechu
   (pozadí č. 1433–1435, výřez krmítka posunutý tak, aby hnízdo bylo uprostřed). Přední okraj hnízda je jako u mechu v dutině výřez
-  z pozadí přes tvora (`krmitkoFrontHtml`), takže hýlek v hnízdě opravdu sedí (za předním okrajem, ne před ním). Světýlka na krmítku jsou posunutá s výřezem.
+  z pozadí přes tvora (`krmitkoFrontHtml`, vrstva `krmitko-<doba>-predek.webp` s hranou přesně po horní hraně sena), takže hýlek v hnízdě opravdu sedí (za předním okrajem, ne před ním). Světýlka na krmítku jsou posunutá s výřezem.
 
 Rozhodnutí z dotazníku (obrázky `docs/OBRAZKY.md` oddíl 48, logika `nest.js`, obrazovka `nest-ui.js`):
 - **Tvor: Hýlek** (hýl obecný, *Pyrrhula pyrrhula*), skutečný pták, který se opravdu líhne z vejce (hvězda, perníček ani sob ne).
@@ -472,10 +474,10 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
 - **Komu**: jen super vzácní tvorové (dráček, fénix, axolotl, tučňák, robot Šroubek, raptor, pterodaktyl, albatros, slepice,
   pštros, ptakopysk, hýlek), sovy ne (`hasColors`). Super vejce s pevným druhem taky.
 - **Barvy** (jméno je přídavné jméno k slovu barva, takže sedí ke každému tvorovi: „Barva: Půlnoční“): běžné **Původní,
-  Půlnoční, Mechová, Korálová, Levandulová**, vzácné **Rubínová, Ledová**, třpytivá **Zlatá třpytivá**; výjimečné vzory
-  **Kostlivá** (dráček), **Duhová** (fénix), **Hvězdná** (axolotl) s vlastními obrázky (`docs/OBRAZKY.md` oddíl 50) padají spolu
-  s třpytivou barvou (super vzácné, dohromady 5 %; nový vzor bez obrázků dostane `ready: false` a nenabízí se). Druh má 8 barev,
-  dráček, fénix a axolotl 9.
+  Půlnoční, Mechová, Korálová, Levandulová**, vzácné **Rubínová, Ledová**, třpytivá **Zlatá třpytivá**; připravené vzory
+  **Kostlivá** (dráček), **Duhová** (fénix), **Hvězdná** (axolotl) mají vlastní obrázky (`docs/OBRAZKY.md` oddíl 50, vygenerované
+  30. 11. 2026) a padají spolu s třpytivou barvou (super vzácné, dohromady 5 %; nový vzor bez obrázků dostane `ready: false`
+  a nenabízí se). Druh má 8 barev, dráček, fénix a axolotl 9.
 - **Kdy a jak**: barva se **ustálí, když tvor dospěje** (`settle`, `rollColor`), uloží se do `c.col` a pak se nemění.
   Ze semínka hráče a id tvora (`rand`), takže je stejná na všech zařízeních. Šance: třpytivá 5 %, vzácná 25 %, jinak běžná
   (asi 70 %). Mezi běžnými má každá váhu 1, barva vejce přidá 2 té podobné (`EGG_LEAN`: modré a šedé vejce → Půlnoční, zelené →
@@ -505,9 +507,9 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   v hnízdě i krmítku, ve všech výrazech, při mrkání, pohlazení, protřepání, na Dnes, v lese, při přechodu i přesazování.
 - **Třpyt**: třpytivá barva (a vzory) má v obrysu tvora pět jemných jiskřiček (`.hn-spark`, jen transform a opacity), při „omezit
   pohyb“ stojí jako slabé tečky.
-- **Album sbírky** (Hnízdo › Víc › Album sbírky): počítadlo X/Y (Y = sovy po jedné barvě + super tvorové po 8 barvách, dráček, fénix a axolotl po 9), mřížka
-  druh × barva; co hráč měl (i vypuštění, předaní a ve vzpomínkách), je v barvě, zbytek silueta s otazníkem, neznámý druh bez
-  jména a chybějící třpytivá barva jako „Tajemná“. Sova se počítá od vylíhnutí, super tvor v barvě, ve které dospěl (mladý jen
+- **Album sbírky** (Hnízdo › Víc › Album sbírky): jen to, co hráč objevil (i vypuštění, předaní a ve vzpomínkách), a počet
+  objevených. Neobjevené druhy ani barvy se neukazují a celkový počet taky ne: co se dá ještě sehnat, má být vždycky překvapení
+  (přání hráče 30. 11. 2026; dřív siluety s otazníkem a X/Y). Sova se počítá od vylíhnutí, super tvor v barvě, ve které dospěl (mladý jen
   odhalí druh). Záznam `state.al` (`druh` a `druh|barva` → první den) se ukládá při `settle`, při sloučení se sjednotí (dřívější
   den) a zůstane, i když tvor zmizí. **Výměna mezi hráči** se zatím nedělá; data na ni jsou připravená: barva je vlastnost tvora
   (`c.col`), takže se dá předat s ním, a album jsou jen klíče, které výměna může přidat.

@@ -172,8 +172,10 @@ test('album: druhy × barvy, i vypuštění a vzpomínky; zůstane i po odchodu 
     assert.equal(Nest.album(kept).have, 2);
     // HTML okna: počítadlo, siluety s otazníkem, třpyt jen u třpytivé barvy, žádné inline styly a zkracování
     const html = Album.albumHtml(kept);
-    assert.match(html, new RegExp(`data-album-count[^>]*>2/${total}<`));
-    assert.ok((html.match(/hn-silhouette/g) || []).length === total - 2);
+    // Jen objevené (žádné siluety ani celkový počet, ať zůstane překvapení)
+    assert.match(html, /data-album-count[^>]*>2</);
+    assert.doesNotMatch(html, /hn-silhouette|Neznám|\?<\/span>/);
+    assert.equal((html.match(/data-album-tile=/g) || []).length, 2);
     assert.equal((html.match(/data-nest-sparkle/g) || []).length, 1);
     assert.doesNotMatch(html, /style=|truncate|line-clamp|…/);
     assert.match(Album.colorLine(kept.c.y), /data-nest-color-hint/);

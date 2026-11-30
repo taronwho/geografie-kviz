@@ -158,7 +158,7 @@
         { id: 'vesela', name: 'Veselá', text: 'Pořád má dobrou náladu.', nameM: 'Veselý', textM: 'Pořád má dobrou náladu.' }
     ];
     const PERSONALITY_FROM = 3;
-    // Vejce: 9 obrázků (tvar a vzor, vzor = vzácnost) × barvy (barva napoví barvu peří, druh je překvapení)
+    // Vejce: 9 obrázků (tvar a vzor, vzor = vzácnost) × barvy (barva vejce druh ani peří sovy neurčuje; u super vzácného tvora jen přitáhne podobnou barvu v dospělosti, viz COLORS)
     const EGG_SHAPES = {
         'ovalne-hladke': { tier: 'bezne' }, 'kulate-hladke': { tier: 'bezne' }, 'velke-hladke': { tier: 'bezne' }, 'protahle-hladke': { tier: 'bezne' },
         'ovalne-kropenate': { tier: 'vzacne' }, 'kulate-kropenate': { tier: 'vzacne' }, 'velke-kropenate': { tier: 'vzacne' },
