@@ -8025,3 +8025,59 @@ Kam: Hnízdo – jídlo (karta Nakrmit, Tržnice › Jídlo). Přiložit: `brand
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small fresh bunch of dandelion greens – three jagged green dandelion leaves and two bright yellow dandelion flowers on short stems, with one small red wild strawberry tucked in front, fresh and appetizing for a tortoise. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
+
+## 53. Hnízdo – šest dalších barevných pamlsků (č. 1560–1565)
+
+**Stav: vygenerováno, zapojeno (30. 11. 2026).** Ke Slunečné, Mandarinkové, Tyrkysové, Růžové, Čokoládové a Popelavé barvě (`docs/SOVICKA.md` oddíl 19, `nest.js` `COLORS`) přibyl ke každé barevný pamlsek. Obrázky jsou v `branding/hnizdo/predmet-<pamlsek>.png`, `python3 scripts/hnizdo-art.py predmet-kukurice predmet-mrkev predmet-rasy predmet-maliny predmet-kakao predmet-mak` z nich udělal `icons/hnizdo/predmet-*.webp` (256 × 256, 15–21 kB, režim `STICKER` jako u ostatních pamlsků: bublinky u Řasové kuličky mimo krémový okraj zmizí). Barvy tvorů samy vznikly přebarvením (`python3 scripts/hnizdo-barvy.py --colors=slunecna,mandarinkova,tyrkysova,ruzova,cokoladova,popelava`), bez generátoru.
+
+Vznikly v Seedream 5.5 (ElevenLabs, flow `z9RwWAm8DBjyQtzr0wQv`, uzly pojmenované `<č.> <soubor>`), 1 : 1, 1K, neprůhledné pozadí, vždy jedna varianta. Příloha: jen maskot (uzel `E6CZXIk47imj6mPA6iK2`, stejný jako v oddílu 52). Celkem **6 generací po 102 kreditech = 612 kreditů** (stav účtu před a po: 95 590 → 96 202), žádná se neopakovala. Kakaové boby vyšly s rýhou uprostřed (spíš jako kávová zrna); pro ikonu to stačí, oprava by stála další generaci.
+
+Postup jako u pamlsků v oddílu 50 (č. 1467–1470): přiložit maskota `branding/sova-original.jpg` (vzor stylu), uložit jako `branding/hnizdo/predmet-<pamlsek>.png` a spustit `python3 scripts/hnizdo-art.py predmet-<pamlsek>`.
+
+### 1560. `predmet-kukurice.png` – Kukuřičná kulička (pamlsek ke Slunečné)
+
+Kam: Hnízdo – předmět (Tržnice, karta Pamlsky; denní balíček; inventář pod Nakrmit). Přiložit: `branding/sova-original.jpg` (vzor stylu). Uzel `YUrYvtby089S7B7NpeqJ`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of pressed sweet corn, sunny golden yellow with neat rows of plump corn kernels on its surface, a small pale green corn husk leaf curling on top and two loose golden kernels in front of it, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1561. `predmet-mrkev.png` – Mrkvová kulička (pamlsek k Mandarinkové)
+
+Kam a přiložit jako č. 1560. Uzel `OHm7oJ9yqFjDamw6ZLoc`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of finely grated carrots, bright mandarin orange with little orange carrot shreds on its surface, a small fresh green carrot top with feathery leaves sticking out on top and one tiny baby carrot leaning against it, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1562. `predmet-rasy.png` – Řasová kulička ze spiruliny (pamlsek k Tyrkysové)
+
+Kam a přiložit jako č. 1560. Uzel `fx8tGZZkt86CZxSo3idR`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of spirulina algae, vivid turquoise blue-green with tiny darker teal spiral swirls on its surface, a small wavy turquoise seaweed ribbon on top and two tiny clear water bubbles beside it, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1563. `predmet-maliny.png` – Malinová kulička (pamlsek k Růžové)
+
+Kam a přiložit jako č. 1560. Uzel `wgRyAVGp3YDTP4BY93lY`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of pressed raspberries, bright raspberry pink with a soft bumpy berry texture, two whole plump pink raspberries and one small serrated green leaf on top, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1564. `predmet-kakao.png` – Kakaová kulička (pamlsek k Čokoládové)
+
+Kam a přiložit jako č. 1560. Uzel `dzHu5sOIQaB73StO1h4k`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of cocoa, rich chocolate brown lightly dusted with fine cocoa powder, two shiny oval cocoa beans and one small green cocoa leaf on top, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1565. `predmet-mak.png` – Maková kulička (pamlsek k Popelavé)
+
+Kam a přiložit jako č. 1560. Uzel `w27U11PFsX0uObMIXTjE`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball rolled in blue poppy seeds, soft ash silver-grey with many tiny dark blue-grey seed dots all over its surface, one small dried poppy seed head with its little crown on top, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```

@@ -24,7 +24,8 @@ test('barvy: jen super vzácní tvorové, sovy mají jen původní; jména jsou 
     for (const sp of OWLS) assert.deepEqual(Nest.colorsFor(sp), ['puvodni'], sp);
     for (const sp of SUPER) {
         const list = Nest.colorsFor(sp);
-        assert.ok(list.length >= 6 && list.length <= 9, `${sp}: ${list.length}`);
+        // 11 běžných (od 30. 11. 2026 i Slunečná, Mandarinková, Tyrkysová, Růžová, Čokoládová, Popelavá), 2 vzácné, třpytivá, případně vzor
+        assert.ok(list.length >= 14 && list.length <= 15, `${sp}: ${list.length}`);
         for (const tier of ['bezne', 'vzacne', 'trpytiva']) assert.ok(list.some(id => Nest.COLORS[id].tier === tier), `${sp} ${tier}`);
         for (const id of list) assert.notEqual(Nest.COLORS[id].ready, false, `${sp} ${id}`);
     }
@@ -59,7 +60,12 @@ test('barva vejce táhne k podobné barvě (u super vejce podle toho, jak vypad�
     const blue = roll(creature({ sp: 'tucnak', eg: { s: 'ledove', c: 'kremova' } }));
     const green = roll(creature({ sp: 'dracek', eg: { s: 'supinate', c: 'kremova' } }));
     assert.ok(share(blue, id => id === 'pulnocni') > share(green, id => id === 'pulnocni') * 2);
-    assert.ok(share(green, id => id === 'mechova') > 0.25);
+    assert.ok(share(green, id => id === 'mechova') > 0.2);
+    // Nové běžné barvy: zlatavé vejce táhne ke Slunečné, hnědé k Čokoládové, šedé k Popelavé, růžové k Růžové
+    for (const [c, col] of [['zlata', 'slunecna'], ['hneda', 'cokoladova'], ['seda', 'popelava'], ['ruzova', 'ruzova']]) {
+        assert.equal(Nest.leanOf(creature({ eg: { s: 'ovalne-hladke', c } })), col, c);
+        assert.ok(share(roll(creature({ eg: { s: 'ovalne-hladke', c } }), 3000), id => id === col) > 0.18, col);
+    }
     // Vzácné a třpytivé stejně často bez ohledu na vejce
     assert.ok(Math.abs(share(blue, id => Nest.COLORS[id].tier !== 'bezne') - share(green, id => Nest.COLORS[id].tier !== 'bezne')) < 0.03);
 });
@@ -78,6 +84,14 @@ test('pamlsky: posunou šanci k barvě, ale nic nevynutí; vzácné a třpytivé
     assert.equal(Nest.leanOf({ ...plain, tr: treats('boruvky', 20) }), 'pulnocni');
     assert.equal(Nest.leanOf({ ...plain, tr: treats('orisky', 20) }), 'puvodni');
     assert.equal(Nest.leanOf({ ...plain, tr: treats('koprivy', 3) }), 'mechova');
+    // Šest dalších pamlsků, každý k jedné nové běžné barvě
+    for (const [item, col] of [['kukurice', 'slunecna'], ['mrkev', 'mandarinkova'], ['rasy', 'tyrkysova'], ['maliny', 'ruzova'], ['kakao', 'cokoladova'], ['mak', 'popelava']]) {
+        assert.deepEqual(Nest.ITEMS[item].tone, { [col]: 1 }, item);
+        assert.equal(Nest.COLORS[col].tier, 'bezne', col);
+        assert.equal(Nest.leanOf({ ...plain, tr: treats(item, 3) }), col, item);
+    }
+    // Každá běžná barva má aspoň jeden pamlsek (původní drží oříšky)
+    for (const col of Nest.COMMON_COLORS) assert.ok(Nest.TREAT_IDS.some(id => Nest.ITEMS[id].tone[col]), col);
 });
 
 test('péče s pamlskem: počítá se jen super vzácnému tvorovi od mláděte po dospívajícího a nejvýš jednou za den; sovám jen chutná', () => {
@@ -233,5 +247,7 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     for (const file of files) assert.ok(expected.has(file), `nečekaný soubor icons/hnizdo/barvy/${file}`);
     // Velikost: stahuje se jen to, co hráč vidí, ale celá složka se nasazuje (GitHub Pages)
     const total = [...files].reduce((sum, file) => sum + fs.statSync(path.join(dir, file)).size, 0);
-    assert.ok(total < 12 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 20 MiB: od 30. 11. 2026 jedenáct běžných barev (dřív pět), asi 2 000 souborů a 17,7 MiB. Hráč stahuje jen obrázky svých
+    // tvorů (sada barvy asi 70 kB), složka zvětšuje jen nasazení; nižší kvalita WebP by viditelně zhoršila velké obrázky tvorů.
+    assert.ok(total < 20 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });
