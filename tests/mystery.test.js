@@ -114,14 +114,17 @@ test('nápovědy: osm od nejslabší po nejsilnější, poslední ostrá fotka (
     const facts = clues.flatMap(clue => clue.parts.filter(part => part.type === 'facts').flatMap(part => part.facts.map(fact => fact.label)));
     assert.deepEqual([...facts].sort(), ['Prvovýstup', 'Pohoří', 'Stát', 'Výška'].sort());
     assert.ok(!JSON.stringify(clues).includes('Matterhorn'), 'odpověď není v žádné nápovědě');
-    // Chudá data: počet slov a počet písmen ve slovech (žádná písmena ani konce odpovědi), téma se neopakuje (říká ho už první nápověda); bez fotky není rozmazaná fotka
+    // Chudá data: počet slov a počet písmen ve slovech, až po nich písmena odpovědi (bez dat, fotky i možností nic jiného není; celá
+    // odpověď nikdy), téma se neopakuje (říká ho už první nápověda); bez fotky není rozmazaná fotka a poslední nápověda není prázdná
     const poor = M.buildClues(roundData({ name: 'Karel IV.', hints: [], questionText: '', photoUrl: null, question: { choices: [] } }), { topicTitle: 'Historie' });
     assert.equal(poor.length, 8);
     assert.ok(!poor.some(clue => clue.parts.some(part => part.type === 'photo')));
     assert.match(JSON.stringify(poor), /Odpověď má 2 slova\./);
     assert.match(JSON.stringify(poor), /Slova mají 5, 2 písmen\./);
-    assert.doesNotMatch(JSON.stringify(poor), /začíná na|končí na|Hledáš něco z tématu/);
-    assert.equal(poor[7].parts[0].type, 'note', 'bez fotky závěrečná poznámka');
+    assert.doesNotMatch(JSON.stringify(poor), /začíná na|končí na|Hledáš něco z tématu|neprozradí|nic nového/);
+    assert.equal(new Set(poor.map(clue => JSON.stringify(clue.parts))).size, 8, 'žádná nápověda dvakrát');
+    assert.equal(poor[7].parts[0].type, 'pattern', 'bez fotky poslední nápověda s písmeny');
+    assert.ok(poor[7].parts[0].text.includes('_'), 'celá odpověď nikdy');
     // Obrázek otázky (obraz, vlajka) je fotkou nápovědy
     const shown = M.buildClues(roundData({ hints: [], questionImage: { url: 'https://upload.wikimedia.org/obraz.jpg' } }));
     assert.equal(shown[6].parts[0].url, 'https://upload.wikimedia.org/obraz.jpg');
@@ -855,10 +858,17 @@ test('od WORDS_FROM: jídlo s málo podklady – země ani kuchyně nejsou 2. n�
         hints: [{ key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }], riddle: { usualWords: [1] } }, day);
     assert.equal(goulash('2026-11-28')[0].parts[1].facts[0].label, 'Suroviny');
     assert.equal(goulash('2026-11-29')[0].parts[1].facts[0].label, 'Chod');
-    // Prázdné hodiny před počtem písmen, ten je poslední před fotkou
-    const bare = goulash('2026-11-29');
-    assert.equal(noteAt(bare, /Odpověď má 5 písmen\./), 5);
-    assert.ok(noteAt(bare, /nic nového/) > 0 && noteAt(bare, /nic nového/) < 5);
+    // Hodiny, které dřív zůstaly prázdné („Bez nové nápovědy“), mají i zpětně záložní nápovědu (bez dat a možností hodně rozmazanou
+    // fotku a písmena); počet písmen před vzorem s písmeny, vše před rozmazanou fotkou
+    for (const day of ['2026-11-29', M.FILL_FROM, M.FILL_ORDER_FROM]) {
+        const bare = goulash(day);
+        assert.equal(noteAt(bare, /nic nového/), -1, day);
+        const count = noteAt(bare, /Odpověď má 5 písmen\./);
+        const letters = bare.findIndex(clue => clue.parts.some(part => part.type === 'pattern'));
+        assert.ok(count > 0 && letters > count && letters < 6, `${day}: ${bare.map(clue => clue.title).join(' / ')}`);
+        assert.ok(bare.slice(1, 6).some(clue => clue.parts.some(part => part.type === 'photo' && part.heavy)), day);
+        assert.equal(new Set(bare.map(clue => JSON.stringify(clue.parts))).size, 8, `${day}: žádná nápověda dvakrát`);
+    }
 });
 
 test('riddleOf od WORDS_FROM: obvyklé počty slov z dat kategorie a fakta na doplnění (bez prozrazení, jmen a toho, co říká popis)', () => {
@@ -884,4 +894,143 @@ test('riddleOf od WORDS_FROM: obvyklé počty slov z dat kategorie a fakta na do
     assert.deepEqual(clean.usualWords, [2]);
     assert.deepEqual(clean.spare, [{ label: 'Země', value: 'Francie' }]);
     assert.deepEqual(M.cleanRiddle(null).spare, []);
+});
+
+// --- Od FILL_FROM: každá hodina má skutečnou novou nápovědu (žádná prázdná ani opakovaná) ---
+// Tajemná otázka 30. 11. 2026: znak Pyšel (Vlajky a znaky, „Napiš kraj nebo město…“) – 3. slepá mapa, 4. Kraj: Středočeský kraj,
+// 5. „Bez nové nápovědy“ (13:00). Hráč: „Tohle jsem říkal, že nechci, aby se dělo... Vždycky musí být nějaká nápověda.“ (už 18. 11.:
+// „Chci nápovědy vždy, aspoň malé, cokoliv“). Data otázky jako createRoundData (otázka zamrzlá na serveru je bez riddle.extra)
+const pyselyRound = (over = {}) => ({
+    topic: 'vlajky', id: 'Q668247', name: 'Pyšely', typeLabel: 'město', category: 'cesko', isCzech: true, coords: { lat: 49.877, lon: 14.677 },
+    question: { type: 'name', accepted: ['Pyšely'], placeholder: 'Napiš kraj nebo město…',
+        choices: [{ id: 'Q668247', label: 'Pyšely', correct: true }, { id: 'Q1', label: 'Český Brod' }, { id: 'Q2', label: 'Sázava' }, { id: 'Q3', label: 'Hořovice' }] },
+    questionText: '', photoUrl: 'https://upload.wikimedia.org/pysely.jpg', questionImage: { url: 'https://upload.wikimedia.org/pysely.jpg', label: 'Znak', icon: 'shield' },
+    leadFacts: [],
+    hints: [{ key: 'facts', kind: 'facts', facts: [{ label: 'Počet obyvatel', value: '2 301' }] }, { key: 'visual', kind: 'visual', spec: { type: 'map', lat: 49.877, lon: 14.677, span: 6 }, label: 'slepá mapa', icon: 'map' }],
+    resultFacts: [{ label: 'Kraj', value: 'Středočeský kraj' }, { label: 'Počet obyvatel', value: '2 301' }],
+    riddle: { yesno: [], era: null, keywords: [], related: null, usualWords: [1], spare: [{ label: 'Počet obyvatel', value: '2 301' }, { label: 'Kraj', value: 'Středočeský kraj' }] },
+    ...over
+});
+const EMPTY_CLUE = /Bez nové nápovědy|nic nového|neprozradí/;
+// Osm nápověd v hodinách dne, každá s obsahem, žádná prázdná ani stejná jako jiná, žádný fakt ani věta dvakrát
+const assertFull = (clues, label) => {
+    assert.equal(clues.length, 8, label);
+    assert.deepEqual(clues.map(clue => clue.hour), M.CLUE_HOURS, label);
+    for (const clue of clues) {
+        assert.ok(clue.title && clue.icon && clue.parts.length && !clue.gap, `${label}: ${clue.n}. nápověda bez obsahu`);
+        assert.ok(!EMPTY_CLUE.test(clue.title) && !clue.parts.some(part => part.type === 'note' && EMPTY_CLUE.test(part.text)), `${label}: ${clue.n}. ${clue.title}`);
+    }
+    const keys = clues.map(clue => JSON.stringify(clue.parts));
+    assert.equal(new Set(keys).size, 8, `${label}: dvě stejné nápovědy (${clues.map(clue => clue.title).join(' / ')})`);
+    const pieces = clues.flatMap(clue => clue.parts.filter(part => part.type !== 'photo' && part.type !== 'type')
+        .flatMap(part => (part.type === 'facts' ? part.facts.map(fact => `fakt ${fact.label}|${fact.value}`) : part.type === 'yesno' ? part.items.map(entry => `ano/ne ${entry.q}`) : [JSON.stringify(part)])));
+    assert.equal(new Set(pieces).size, pieces.length, `${label}: něco dvakrát (${pieces.filter((piece, i) => pieces.indexOf(piece) !== i).join(', ')})`);
+};
+const near = { name: 'Velké Popovice', km: 6 };
+
+test('od FILL_FROM: Pyšely 30. 11. – odkryté nápovědy beze změny, 5. a 6. hodina z dat (co to není, nejbližší místo), žádná prázdná', () => {
+    assert.equal(M.FILL_FROM, '2026-11-30');
+    assert.equal(M.FILL_ORDER_FROM, '2026-12-01');
+    const titles = (clues) => clues.map(clue => clue.title);
+    // Den už rozehraný: 1.–4. nápověda jako dřív (slepá mapa v 9:00, kraj v 11:00); záložní nápovědy z dat otázky (nesprávné možnosti)
+    // a z dat tématu (data.extra – app.js je spočítá při otevření, otázka zamrzlá na serveru je nemá)
+    const before = M.buildClues(pyselyRound(), { topicTitle: 'Vlajky a znaky', day: '2026-11-29' });
+    const today = M.buildClues(pyselyRound({ extra: { near } }), { topicTitle: 'Vlajky a znaky', day: M.FILL_FROM });
+    assertFull(today, '30. 11.');
+    assert.deepEqual(today.slice(0, 4), before.slice(0, 4));
+    assert.deepEqual(titles(today).slice(1, 4), ['Od Prahy', 'Slepá mapa', 'Fakta']);
+    assert.deepEqual(today[3].parts, [{ type: 'facts', facts: [{ label: 'Kraj', value: 'Středočeský kraj' }] }]);
+    assert.deepEqual(today[4], { title: 'Co to není', icon: 'circle-x', parts: [{ type: 'others', names: ['Český Brod', 'Sázava', 'Hořovice'] }], n: 5, hour: 13 });
+    assert.deepEqual(today[5].parts, [{ type: 'near', name: 'Velké Popovice', km: 6 }]);
+    assert.equal(today[5].title, 'Nejbližší známé místo');
+    assert.deepEqual(titles(today).slice(6), ['Rozmazaná fotka', 'Ostrá fotka']);
+    assert.ok(!today.some(clue => clue.parts.some(part => part.type === 'pattern' || (part.type === 'note' && /písmen/.test(part.text)))), 'písmena nejsou potřeba');
+    // Totéž s extra už v otázce (riddle.extra, otázka sestavená od FILL_FROM)
+    assert.deepEqual(M.buildClues(pyselyRound({ riddle: { ...pyselyRound().riddle, extra: { near } } }), { topicTitle: 'Vlajky a znaky', day: M.FILL_FROM }), today);
+    // Bez dat tématu (téma se nenačetlo) zbude po nesprávných možnostech počet písmen – pořád žádná prázdná hodina
+    const offline = M.buildClues(pyselyRound(), { topicTitle: 'Vlajky a znaky', day: M.FILL_FROM });
+    assertFull(offline, 'bez dat tématu');
+    assert.deepEqual(titles(offline).slice(4, 6), ['Co to není', 'Počet písmen']);
+    // Dřívější den (29. 11., v úvodu „Včerejší záhada“): místo prázdné hodiny záložní nápověda na stejném místě, počet písmen zůstane
+    const yesterday = M.buildClues(pyselyRound({ extra: { near } }), { topicTitle: 'Vlajky a znaky', day: '2026-11-29' });
+    assertFull(yesterday, '29. 11.');
+    assert.deepEqual(titles(yesterday).slice(4, 6), ['Nejbližší známé místo', 'Počet písmen']);
+    assert.deepEqual(yesterday.slice(0, 4), before.slice(0, 4));
+    // Od FILL_ORDER_FROM se záložní nápovědy z dat řadí mezi ostatní podle síly; nejbližší místo (silné) až po kraji
+    const next = M.buildClues(pyselyRound({ extra: { near } }), { topicTitle: 'Vlajky a znaky', day: M.FILL_ORDER_FROM });
+    assertFull(next, '1. 12.');
+    const at = (type) => next.findIndex(clue => clue.parts.some(part => part.type === type));
+    assert.ok(at('others') > at('visual') && at('near') > at('facts') && at('near') <= 5, titles(next).join(' / '));
+    // Vykreslení: „Není to Český Brod, Sázava ani Hořovice.“, nejbližší místo se vzdáleností, bez inline stylů
+    const h = { photoFrame: (attrs) => `<div ${attrs}></div>`, visualFrame: (spec, id) => `<div id="${id}"></div>`, avatarHtml: () => '<span></span>', xpLine: () => '' };
+    const screen = M.screenHtml({ day: M.FILL_FROM, shown: 8, next: null, clues: today, entry: M.newEntry({}), canGuess: true, pointsNow: 3 }, h);
+    assert.match(screen, /data-mystery-others[^>]*>Není to <b[^>]*>Český Brod<\/b>, <b[^>]*>Sázava<\/b> ani <b[^>]*>Hořovice<\/b>\.<\/p>/);
+    assert.match(sp(screen), /data-mystery-near[\s\S]*Velké Popovice<\/b> <span[^>]*>asi 6 km odtud<\/span>/);
+    assert.match(screen, /data-lucide="map-pin"[\s\S]*data-lucide="circle-x"/, 'nejnovější nápověda nahoře');
+    assert.doesNotMatch(screen, / style=/);
+    assert.doesNotMatch(screen, /Pyšely/, 'odpověď nikde');
+});
+
+test('záložní nápovědy: nic dvakrát, z dat dřív než písmena, nesprávné možnosti bez slov odpovědi, uložená data jen v očekávaném tvaru', () => {
+    // Fakta z dat tématu, která už zazněla (i pod jiným popiskem), se neopakují; nový fakt má přednost před písmeny
+    const round = pyselyRound({ extra: { facts: [{ label: 'Kraj', value: 'Středočeský kraj' }, { label: 'Obyvatel', value: '2 301' }, { label: 'Nadmořská výška', value: '372 m' }],
+        words: ['Menší města'], yesno: [{ q: 'Je to v Evropě?', a: true }], near } });
+    const clues = M.buildClues(round, { topicTitle: 'Vlajky a znaky', day: M.FILL_ORDER_FROM });
+    assertFull(clues, 's fakty');
+    const facts = clues.flatMap(clue => clue.parts.filter(part => part.type === 'facts').flatMap(part => part.facts.map(fact => fact.label)));
+    assert.equal(facts.filter(label => label === 'Kraj').length, 1);
+    assert.ok(!facts.includes('Obyvatel'), 'stejná hodnota jako Počet obyvatel');
+    assert.ok(facts.includes('Nadmořská výška'), 'nový fakt z dat má přednost');
+    assert.ok(!clues.some(clue => clue.parts.some(part => part.type === 'pattern' || part.letters)), 'z dat dost, písmena ne');
+    // Nesprávná možnost se slovem odpovědi (Velké Pyšely, Pyšelský mlýn) by ji napověděla: vynechá se; jedna zbylá: „Není to Sázava.“
+    const twins = M.buildClues(pyselyRound({ question: { ...pyselyRound().question, choices: [{ label: 'Pyšely', correct: true }, { label: 'Velké Pyšely' }, { label: 'Pyšelský mlýn' }, { label: 'Sázava' }] } }), { day: M.FILL_FROM });
+    assert.deepEqual(twins.find(clue => clue.title === 'Co to není').parts[0].names, ['Sázava']);
+    const h = { photoFrame: () => '', visualFrame: () => '', xpLine: () => '' };
+    assert.match(M.screenHtml({ day: M.FILL_FROM, shown: 8, clues: twins, entry: M.newEntry({}), canGuess: false, pointsNow: 3 }, h), /Není to <b[^>]*>Sázava<\/b>\.<\/p>/);
+    // Bez dat, fotky i možností: počet písmen, pak písmena po jednom (první, poslední…) – celá odpověď nikdy
+    const bare = M.buildClues(roundData({ name: 'Guláš', typeLabel: 'pokrm', questionText: '', hints: [], photoUrl: null, question: { accepted: ['Guláš'], choices: [] } }), { topicTitle: 'Jídlo a pití', day: M.FILL_ORDER_FROM });
+    assertFull(bare, 'bez dat');
+    const patterns = bare.filter(clue => clue.parts.some(part => part.type === 'pattern')).map(clue => clue.parts[0].text);
+    assert.deepEqual(patterns.slice(0, 2), ['G _ _ _ _', 'G _ _ _ š']);
+    assert.ok(patterns.every(text => text.includes('_')));
+    assert.ok(bare.findIndex(clue => clue.title === 'Počet písmen') < bare.findIndex(clue => clue.title === 'První písmeno'));
+    // S fotkou: hodně rozmazaná fotka (jen barvy a obrys) před počtem písmen; rozmazaná víc než rozmazaná fotka před ostrou
+    const haze = M.buildClues(roundData({ name: 'Guláš', typeLabel: 'pokrm', questionText: '', hints: [{ key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }], question: { accepted: ['Guláš'], choices: [] } }),
+        { topicTitle: 'Jídlo a pití', day: M.FILL_ORDER_FROM });
+    assertFull(haze, 's fotkou');
+    const heavy = haze.findIndex(clue => clue.parts.some(part => part.type === 'photo' && part.heavy));
+    assert.ok(heavy > 0 && heavy < haze.findIndex(clue => clue.title === 'Počet písmen'), haze.map(clue => clue.title).join(' / '));
+    const html = M.screenHtml({ day: M.FILL_ORDER_FROM, shown: 8, clues: haze, entry: M.newEntry({}), canGuess: true, pointsNow: 3 }, h);
+    assert.match(html, /data-mystery-photo="blur"[^>]*class="[^"]*blur-xl[^"]*"[^>]*><\/div><span[^>]*>Hodně rozmazaná fotka</);
+    assert.match(html, /data-mystery-photo="blur"[^>]*class="[^"]*blur-lg[^"]*"[^>]*><\/div><span[^>]*>Rozmazaná fotka</);
+    // Uložená data (localStorage, server): jen v očekávaném tvaru
+    assert.deepEqual(M.cleanExtra({ yesno: [{ q: 'Je to v Evropě?', a: true }, { q: 7, a: true }, { q: 'x', a: 'ano' }], facts: [{ label: 'Výška', value: '372 m' }, { label: 'Název', value: '6 písmen' }, { label: 'X', value: 5 }],
+        words: ['Hory', 3, ''], near: { name: 'Benešov', km: 2.5 } }), { yesno: [{ q: 'Je to v Evropě?', a: true }], facts: [{ label: 'Výška', value: '372 m' }], words: ['Hory'], near: null });
+    assert.deepEqual(M.cleanExtra('x'), { yesno: [], facts: [], words: [], near: null });
+    assert.deepEqual(M.cleanRiddle({ extra: { near: { name: 'Benešov', km: 12 } } }).extra.near, { name: 'Benešov', km: 12 });
+});
+
+test('riddleOf: záložní nápovědy z dat tématu – nejbližší známé místo téže kategorie, další výroky ano/ne a fakta bez prozrazení', () => {
+    // Pyšely: nejbližší známé město aspoň stejně velké, do pár desítek kilometrů; app.js stejné spočítá pro otázku bez nich (extraOf)
+    const { item, ctx, riddle } = riddleFor('vlajky', 'Pyšely');
+    assert.ok(riddle.extra && riddle.extra.near, JSON.stringify(riddle.extra));
+    const other = ctx.items.find(entry => entry.n === riddle.extra.near.name);
+    assert.ok(other && other.c === 'cesko' && other.k === 1 && other.f.pop >= item.f.pop, riddle.extra.near.name);
+    assert.ok(riddle.extra.near.km > 0 && riddle.extra.near.km <= 30);
+    assert.deepEqual(M.extraOf(item, { ctx, question: questionOf(item, ctx), typeLabel: item.ty, facts: ctx.topic.facts(item, ctx, 'result'), year: 2026 }), riddle.extra);
+    // Hora: nejbližší známá hora; stát ani řeka nejbližší místo nemají (nejsou bodové)
+    const matterhorn = riddleFor('zemepis', 'Matterhorn').riddle.extra;
+    assert.ok(matterhorn && matterhorn.near && contextOf('zemepis').items.find(entry => entry.n === matterhorn.near.name).c === 'hora', JSON.stringify(matterhorn));
+    for (const name of ['Francie', 'Vltava']) {
+        const extra = riddleFor('zemepis', name).riddle.extra;
+        assert.ok(!extra || !extra.near, `${name}: ${JSON.stringify(extra)}`);
+    }
+    // Výroky ano/ne: první tři jako dřív, další jsou záložní
+    const france = riddleFor('zemepis', 'Francie');
+    const all = M.yesNoOf(france.item, { topicId: 'zemepis', coords: { lat: france.item.la, lon: france.item.lo }, continent: 'EU', year: 2026, all: true });
+    assert.deepEqual(france.riddle.yesno, all.slice(0, 3));
+    assert.deepEqual((france.riddle.extra || { yesno: [] }).yesno, all.slice(3, 7));
+    // Fakta bez prozrazení: Banán bez čeledi banánovníkovitých
+    const banana = riddleFor('jidlo', 'Banán').riddle.extra;
+    assert.ok(!banana || !banana.facts.some(fact => /banán/i.test(fact.value)), JSON.stringify(banana));
 });
