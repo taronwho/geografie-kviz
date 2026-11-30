@@ -80,11 +80,8 @@
     const activityDot = (level, extra = '') => DOT[level] ? `<span aria-hidden="true" class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white dark:ring-slate-800 ${DOT[level]} ${extra}"></span>` : '';
 
     // --- Jména a bilance ---
-    // Dlouhé jméno zkrátit (ať se pás nerozjede): „Lenka Dvořáková“ → „Lenka Dv…“
-    const shortName = (name, max = 9) => {
-        const text = String(name || 'Hráč').trim();
-        return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
-    };
+    // Jméno hráče vždy celé, nikdy zkrácené třemi tečkami (dlouhé se v rozvržení zalomí, třída wrap-anywhere)
+    const displayName = (name) => String(name || 'Hráč').trim();
     const plural = (count, one, few, many) => `${count} ${count === 1 ? one : count >= 2 && count <= 4 ? few : many}`;
     // Vzájemná bilance: „3 : 1“ (výhry : prohry) a pod ní slovy
     const balanceText = (row) => {
@@ -123,7 +120,7 @@
     const friendButton = (state, { busy = false, blocked = false } = {}) => {
         if (blocked) return '';
         const item = FRIEND_BUTTON[state] || FRIEND_BUTTON.none;
-        return `<button type="button" data-friend="${item.action}" ${busy ? 'disabled' : ''} class="flex min-h-[2.5rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl px-3 text-[13px] font-black disabled:opacity-50 ${item.tone}"><i data-lucide="${item.icon}" class="h-4 w-4 shrink-0"></i><span class="truncate">${busy ? 'Chvilku…' : item.label}</span></button>`;
+        return `<button type="button" data-friend="${item.action}" ${busy ? 'disabled' : ''} class="flex min-h-[2.5rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl px-3 text-[13px] font-black disabled:opacity-50 ${item.tone}"><i data-lucide="${item.icon}" class="h-4 w-4 shrink-0"></i><span class="wrap-anywhere">${busy ? 'Chvilku…' : item.label}</span></button>`;
     };
     // Menu „⋯“ v profilu: Nahlásit, Zablokovat / Odblokovat
     const moreButton = (open) => `<button type="button" data-more aria-label="Další možnosti" aria-expanded="${open}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-slate-600 shadow-sm active:scale-95 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="ellipsis" class="h-5 w-5"></i></button>`;
@@ -185,7 +182,7 @@
         return `
         <div data-friend-request="${esc(row.id)}" data-wait="friend" class="flex min-h-[3.5rem] items-center gap-3 rounded-[1.15rem] bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/80 max-[379px]:gap-2 max-[379px]:px-2.5 short:min-h-[3.1rem] short:py-1.5 dark:bg-slate-800/80 dark:ring-slate-700/70">
             ${h.avatarHtml(row, 'h-10 w-10 text-xl short:h-9 short:w-9', true)}
-            <span class="min-w-0 flex-1"><span class="block truncate text-[15px] font-extrabold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name)}</span><span class="block truncate text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] dark:text-slate-400">tě chce mít v přátelích</span></span>
+            <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[15px] font-extrabold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name)}</span><span class="block wrap-anywhere text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] dark:text-slate-400">tě chce mít v přátelích</span></span>
             <button type="button" data-action="friend-decline" data-id="${esc(row.id)}" aria-label="Odmítnout žádost od ${esc(row.display_name)}" title="Odmítnout" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 ring-1 ring-slate-200 active:scale-95 short:h-9 short:w-9 dark:bg-slate-700/70 dark:text-slate-300 dark:ring-slate-600"><i data-lucide="x" class="h-4 w-4"></i></button>
             <button type="button" data-action="friend-accept" data-id="${esc(row.id)}" data-cta aria-label="Přijmout žádost od ${esc(row.display_name)}" class="btn-3d flex h-10 w-[6rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-700 pl-2.5 pr-1.5 text-[13px] font-black leading-none text-white short:h-9"><i data-lucide="check" class="h-4 w-4 shrink-0"></i><span data-cta-label class="min-w-0 flex-1 text-center">Přijmout</span></button>
         </div>`;
@@ -196,7 +193,7 @@
         return `
             <div id="quick-friends" class="mt-2 flex items-center gap-2">
                 <p class="shrink-0 pl-1 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Přátelé</p>
-                <div class="-my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-1">${friends.slice(0, 20).map(row => `<button type="button" data-pick-opp="${esc(row.id)}" class="flex max-w-[9rem] shrink-0 items-center gap-1.5 rounded-xl bg-white py-1 pl-1 pr-2.5 text-left shadow-sm active:scale-[0.98] dark:bg-slate-800">${h.avatarHtml(row, 'h-7 w-7 text-sm')}<span class="truncate text-[12px] font-bold text-slate-800 dark:text-slate-100">${esc(shortName(row.display_name, 12))}</span></button>`).join('')}</div>
+                <div class="-my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-1">${friends.slice(0, 20).map(row => `<button type="button" data-pick-opp="${esc(row.id)}" class="flex max-w-[9rem] shrink-0 items-center gap-1.5 rounded-xl bg-white py-1 pl-1 pr-2.5 text-left shadow-sm active:scale-[0.98] dark:bg-slate-800">${h.avatarHtml(row, 'h-7 w-7 text-sm')}<span class="wrap-anywhere text-[12px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(displayName(row.display_name))}</span></button>`).join('')}</div>
             </div>`;
     };
     // Řada reakcí po zápase; chosen = moje už poslaná reakce, unlocked = reakce, které hráč má (výchozí jen základní). Víc reakcí se zalomí
@@ -205,7 +202,7 @@
         const list = ALL_REACTIONS.filter(emoji => (unlocked || REACTIONS).includes(emoji) || emoji === chosen);
         return `
         <div data-reactions class="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-2.5 shadow-sm dark:bg-slate-800">
-            <p class="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${chosen ? `Reakce odeslána: ${esc(REACTION_LABELS[chosen] ? REACTION_LABELS[chosen].toLowerCase() : chosen)}` : `Pošli reakci${name ? ` hráči ${esc(shortName(name, 14))}` : ''}`}</p>
+            <p class="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${chosen ? `Reakce odeslána: ${esc(REACTION_LABELS[chosen] ? REACTION_LABELS[chosen].toLowerCase() : chosen)}` : `Pošli reakci${name ? ` hráči ${esc(displayName(name))}` : ''}`}</p>
             <div class="flex flex-wrap justify-center gap-2">${list.map(emoji => `<button type="button" data-action="react" data-emoji="${emoji}" data-to="${esc(toId)}" aria-label="${esc(REACTION_LABELS[emoji])}" aria-pressed="${chosen === emoji}" title="${esc(REACTION_LABELS[emoji])}" ${busy ? 'disabled' : ''} class="flex h-11 w-11 items-center justify-center rounded-full text-2xl active:scale-90 disabled:opacity-50 ${chosen === emoji ? 'bg-brand-100 ring-2 ring-brand-600 dark:bg-brand-900/50' : chosen ? 'bg-slate-50 opacity-50 dark:bg-slate-700/60' : 'bg-slate-100 dark:bg-slate-700'}">${emoji}</button>`).join('')}</div>
             ${more ? `<button type="button" data-action="reactions-info" class="-mb-1 flex min-h-[2rem] items-center gap-1 px-2 text-[11px] font-black text-brand-700 dark:text-brand-300"><i data-lucide="sparkles" class="h-3.5 w-3.5"></i>Další reakce a vítězné efekty (${list.length}/${ALL_REACTIONS.length})</button>` : ''}
         </div>`;
@@ -243,8 +240,8 @@
             const how = item ? perkHow(item) : 'Od začátku';
             return `<li data-perk-reaction="${emoji}" data-unlocked="${open}" title="${esc(`${REACTION_LABELS[emoji]}: ${open ? 'odemčeno' : how}`)}" aria-label="${esc(`Reakce ${REACTION_LABELS[emoji]}${open ? '' : ` (zamčeno: ${how})`}`)}" class="flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 py-1 text-center ${open ? 'bg-white shadow-sm dark:bg-slate-800' : 'bg-slate-100 dark:bg-slate-800/50'}">
                 <span class="text-[1.4rem] leading-none ${open ? '' : 'opacity-40 grayscale'}">${emoji}</span>
-                <span class="block w-full truncate text-[10px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(REACTION_LABELS[emoji])}</span>
-                ${open ? '' : `<span class="block w-full truncate text-[9px] font-bold leading-tight text-slate-500 dark:text-slate-400">${esc(item ? (item.level ? `úr. ${item.level}` : item.badge ? 'odznak' : item.season ? `sezóna ${item.season}.` : 'pozvánky') : '')}</span>`}
+                <span class="block w-full wrap-anywhere text-[10px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(REACTION_LABELS[emoji])}</span>
+                ${open ? '' : `<span class="block w-full wrap-anywhere text-[9px] font-bold leading-tight text-slate-500 dark:text-slate-400">${esc(item ? (item.level ? `úr. ${item.level}` : item.badge ? 'odznak' : item.season ? `sezóna ${item.season}.` : 'pozvánky') : '')}</span>`}
             </li>`;
         };
         const effectTile = (item) => {
@@ -255,7 +252,7 @@
             const how = item ? perkHow(item) : '';
             return `<button type="button" ${open ? `data-fx-pick="${id}"` : `data-fx-locked="${id}" aria-disabled="true"`} role="radio" aria-checked="${on}" ${busy || !canSave ? 'disabled' : ''} aria-label="${esc(`${title}${open ? '' : ` (zamčeno: ${how})`}`)}" class="flex min-h-[2.75rem] min-w-0 items-center gap-1.5 rounded-xl px-2 py-1 text-left active:scale-[0.98] disabled:opacity-60 ${on ? 'bg-brand-700 text-white ring-2 ring-gold-400' : open ? 'bg-white text-slate-800 shadow-sm dark:bg-slate-800 dark:text-slate-100' : 'bg-slate-100 text-slate-500 dark:bg-slate-800/50 dark:text-slate-400'}">
                 <span class="vfx-swatch vfx-swatch-${id || 'zadny'} h-6 w-6 shrink-0 rounded-full${open ? '' : ' opacity-40 grayscale'}" aria-hidden="true"></span>
-                <span class="min-w-0 flex-1"><span class="block truncate text-[12px] font-black leading-tight">${esc(title)}</span>${open ? '' : `<span class="block truncate text-[10px] font-bold leading-tight">${esc(how)}</span>`}</span>
+                <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[12px] font-black leading-tight">${esc(title)}</span>${open ? '' : `<span class="block wrap-anywhere text-[10px] font-bold leading-tight">${esc(how)}</span>`}</span>
                 ${!open ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0"></i>' : on ? '<i data-lucide="check" class="h-4 w-4 shrink-0"></i>' : ''}
             </button>`;
         };
@@ -281,7 +278,7 @@
         return `<ul id="blocked-list" class="flex flex-col gap-1.5">${list.map(row => `
             <li class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800">
                 ${h.avatarHtml(row.player, 'h-9 w-9 text-lg')}
-                <span class="min-w-0 flex-1 truncate text-[13px] font-black text-slate-800 dark:text-slate-100">${esc(row.player.display_name || 'Hráč')}</span>
+                <span class="min-w-0 flex-1 wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${esc(row.player.display_name || 'Hráč')}</span>
                 <button type="button" data-unblock="${esc(row.id)}" class="flex h-9 shrink-0 items-center rounded-xl bg-slate-100 px-3 text-[12px] font-black text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Odblokovat</button>
             </li>`).join('')}</ul>`;
     };
@@ -296,12 +293,12 @@
             return `
             <li data-report-id="${esc(row.id)}" class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800 ${done ? 'opacity-60' : ''}">
                 ${h.avatarHtml(reported, 'h-9 w-9 text-lg', true)}
-                <span class="min-w-0 flex-1 text-[12px] leading-tight"><span class="block truncate font-black text-slate-800 dark:text-slate-100">${esc(row.reported_name)} <span class="font-bold text-rose-700 dark:text-rose-300">· ${esc(reasonLabel(reasons, row.reason))}</span></span><span class="block truncate font-semibold text-slate-500 dark:text-slate-400">od ${esc(row.reporter_name)} · ${esc(when(row.created_at))}${row.note ? ` · ${esc(row.note)}` : ''}</span></span>
+                <span class="min-w-0 flex-1 text-[12px] leading-tight"><span class="block wrap-anywhere font-black text-slate-800 dark:text-slate-100">${esc(row.reported_name)} <span class="font-bold text-rose-700 dark:text-rose-300">· ${esc(reasonLabel(reasons, row.reason))}</span></span><span class="block wrap-anywhere font-semibold text-slate-500 dark:text-slate-400">od ${esc(row.reporter_name)} · ${esc(when(row.created_at))}${row.note ? ` · ${esc(row.note)}` : ''}</span></span>
                 ${done ? '<span class="shrink-0 text-[11px] font-black text-emerald-700 dark:text-emerald-400">vyřešeno</span>' : `<button type="button" data-resolve="${esc(row.id)}" class="flex h-9 shrink-0 items-center rounded-xl bg-emerald-600 px-2.5 text-[12px] font-black text-white active:scale-95">Vyřešeno</button>`}
             </li>`;
         }).join('')}</ul>`;
     };
 
-    return { REACTIONS, EXTRA_REACTIONS, ALL_REACTIONS, REACTION_LABELS, VICTORY_EFFECTS, findEffect, perkUnlocked, unlockedReactions, unlockedEffects, perkHow, effectHtml, perksHtml, FRIEND_LIMIT, activity, shortName, balanceText, split, relation, atLimit, friendButton, moreButton, moreMenu, blockConfirm, blockedNote, reportBody, reasonLabel,
+    return { REACTIONS, EXTRA_REACTIONS, ALL_REACTIONS, REACTION_LABELS, VICTORY_EFFECTS, findEffect, perkUnlocked, unlockedReactions, unlockedEffects, perkHow, effectHtml, perksHtml, FRIEND_LIMIT, activity, displayName, balanceText, split, relation, atLimit, friendButton, moreButton, moreMenu, blockConfirm, blockedNote, reportBody, reasonLabel,
         friendsStrip, requestRows, quickFriends, reactionBar, reactionBadge, reactionFor, myReactionFor, blockedList, devReports };
 });

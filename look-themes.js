@@ -29,7 +29,7 @@
                 ${dot}<span class="sr-only">${theme.title}${open ? '' : `, ${lockText}`}</span>
             </button>`;
         }).join('');
-        return `<div class="flex items-baseline justify-between gap-2 px-1"><h3 class="${HEADING}">Barevné téma</h3><p class="min-w-0 truncate text-[11px] font-bold ${note ? 'text-brand-700 dark:text-brand-300' : 'text-slate-600 dark:text-slate-300'}" role="status">${note || current.title}</p></div>
+        return `<div class="flex items-baseline justify-between gap-2 px-1"><h3 class="${HEADING}">Barevné téma</h3><p class="min-w-0 wrap-anywhere text-[11px] font-bold ${note ? 'text-brand-700 dark:text-brand-300' : 'text-slate-600 dark:text-slate-300'}" role="status">${note || current.title}</p></div>
             <div class="grid grid-cols-8" role="group" aria-label="Barevné téma">${swatches}</div>`;
     };
 

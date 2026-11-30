@@ -369,9 +369,9 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(await tab.locator('#dialog-overlay [data-dialog-back]').count(), 0);
         await closeDialogs(tab);
         assert.equal(await nav.currentTab(tab), 'postup');
-        // Výsledek u dnešní otázky je v okně Dnešní otázky vidět celý (ne zkrácený na „4 bod…“)
+        // Výsledek u dnešní otázky je v okně Dnešní otázky vidět celý (nikdy zkrácený na „4 bod…“, text se zalomí)
         await nav.dailySheet(tab);
-        const cut = await tab.evaluate(() => [...document.querySelectorAll('#daily-sheet [data-action="daily"] span.truncate')].filter(span => span.scrollWidth > span.clientWidth).map(span => span.textContent));
+        const cut = await tab.evaluate(() => [...document.querySelectorAll('#daily-sheet [data-action="daily"] span.wrap-anywhere')].filter(span => span.scrollWidth > span.clientWidth).map(span => span.textContent));
         assert.deepEqual(cut, []);
         await nav.daily(tab, 'zemepis');
         await waitForResult(tab);

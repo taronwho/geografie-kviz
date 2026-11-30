@@ -1581,7 +1581,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         await tab.waitForSelector('#archive-podium');
         assert.equal(await title(), 'Turnaj z archivu');
         assert.match((await tab.locator('#dialog-overlay').innerText()).replace(/\s+/g, ' '), /Týden 2\.–8\. 11\. 2026 · 8 hráčů · Mix všech témat/);
-        const podiumOf = () => tab.locator('#archive-podium li[data-podium]').evaluateAll(list => list.map(item => [item.dataset.podium, item.querySelector('span.line-clamp-2').textContent.trim(), item.hasAttribute('data-me')]));
+        const podiumOf = () => tab.locator('#archive-podium li[data-podium]').evaluateAll(list => list.map(item => [item.dataset.podium, item.querySelector('span.wrap-anywhere').textContent.trim(), item.hasAttribute('data-me')]));
         assert.deepEqual(await podiumOf(), [['1', 'Petr Svoboda', false], ['2', 'Jana Nováková (ty)', true], ['3', 'Barbora 2', false]]);
         // 2. vlevo, 1. uprostřed a nejvýš, 3. vpravo
         const spots = await tab.locator('#archive-podium li[data-podium]').evaluateAll(list => list.map(item => { const rect = item.getBoundingClientRect(); return { left: rect.left, top: rect.top }; }));

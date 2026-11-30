@@ -522,8 +522,8 @@
                 <span data-order-badge class="${position >= 0 ? `${BADGE_ON} ${solidOf(ui.style)}` : BADGE_OFF}" aria-hidden="true">${position >= 0 ? position + 1 : ''}</span>
                 ${thumb(row.photo)}
                 <span class="min-w-0 flex-1">
-                    <span class="line-clamp-2 break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
-                    ${row.detail ? `<span class="block truncate text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</span>` : ''}
+                    <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
+                    ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</span>` : ''}
                 </span>
             </button>
         </li>`;
@@ -564,7 +564,7 @@
                     <div class="min-w-0 flex-1">
                         <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">${escapeHtml(n.categoryLabel)}</p>
                         <p class="text-xl font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(row.name)}</p>
-                        ${row.detail ? `<p class="truncate text-sm font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</p>` : ''}
+                        ${row.detail ? `<p class="wrap-anywhere text-sm font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</p>` : ''}
                     </div>
                 </section>
                 <section class="${ui.card} p-3">
@@ -606,7 +606,7 @@
                 </div>
                 <div class="sticky bottom-0 z-20 flex gap-2 border-t border-slate-200/70 bg-slate-50/95 px-4 pb-4 pt-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
                     <button type="button" data-action="next" class="btn-3d flex min-w-0 flex-1 items-center justify-center gap-2 rounded-[1.2rem] py-3.5 text-lg font-bold text-white shadow-lg transition-all active:scale-95 max-[389px]:text-base ${ui.style.button}">
-                        <span class="truncate">${escapeHtml(ui.nextLabel)}</span> <i data-lucide="arrow-right" class="h-5 w-5 shrink-0"></i>
+                        <span class="wrap-anywhere">${escapeHtml(ui.nextLabel)}</span> <i data-lucide="arrow-right" class="h-5 w-5 shrink-0"></i>
                     </button>
                 </div>
             </div>`;
@@ -631,8 +631,8 @@
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black text-white ${solidOf(ui.style)}" aria-hidden="true">${position + 1}</span>
                             ${thumb(row.photo, 'h-9 w-9')}
                             <span class="min-w-0 flex-1">
-                                <span class="line-clamp-2 break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
-                                ${row.detail ? `<span class="block truncate text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</span>` : ''}
+                                <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
+                                ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</span>` : ''}
                             </span>
                             <span class="flex shrink-0 flex-col items-end" aria-hidden="true">
                                 <span class="text-sm font-black tabular-nums text-slate-800 dark:text-slate-100">${escapeHtml(row.label)}</span>
@@ -668,7 +668,7 @@
                         <div class="min-w-0">
                             <span class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white ${ui.style.solid}"><i data-lucide="${escapeHtml(n.categoryIcon)}" class="h-3.5 w-3.5"></i> ${escapeHtml(n.categoryLabel || data.typeLabel)}</span>
                             <h1 class="mt-0.5 text-2xl font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(row.name)}</h1>
-                            ${row.detail ? `<p class="truncate text-sm font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</p>` : ''}
+                            ${row.detail ? `<p class="wrap-anywhere text-sm font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</p>` : ''}
                         </div>
                     </div>
                     <section class="${ui.card} p-3">

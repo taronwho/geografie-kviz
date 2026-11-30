@@ -201,11 +201,15 @@
                 <span class="whitespace-nowrap text-[7px] font-black uppercase leading-none">${esc(dayLabel(continent.doneDay))}</span>`}
             </span>
         </span>`;
+    // Název státu v buňce razítka je vždy celý (nikdy zkrácený třemi tečkami) a vejde se na dva řádky úzké buňky; jen oficiální
+    // název, který by potřeboval tři řádky, má v buňce běžný krátký tvar (celý je v popisku buňky)
+    const CELL_NAMES = { 'Konžská demokratická republika': 'DR Kongo' };
+    const cellName = (name) => CELL_NAMES[name] || name;
     const cellHtml = (cell, continent, order, reduced) => {
         if (!cell.have) {
             return `<li data-pas-cell="${esc(cell.id)}" title="${esc(`${cell.name}: zatím bez razítka`)}" class="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-dashed border-slate-300 px-0.5 py-0.5 text-center dark:border-slate-600">
                 <span class="h-4 w-6 rounded-sm border border-dashed border-slate-300 dark:border-slate-600 short:h-3.5 short:w-5" aria-hidden="true"></span>
-                <span class="line-clamp-2 max-w-full text-[10px] font-bold leading-[1.25] text-slate-400 dark:text-slate-500">${esc(cell.name)}</span>
+                <span class="hyphens-auto wrap-anywhere max-w-full text-[10px] font-bold leading-[1.25] text-slate-400 dark:text-slate-500">${esc(cellName(cell.name))}</span>
                 <span class="sr-only">zatím bez razítka</span>
             </li>`;
         }
@@ -214,8 +218,8 @@
             : `<i data-lucide="flag" class="h-4 w-4 short:h-3.5 short:w-3.5" aria-hidden="true"></i>`;
         return `<li data-pas-cell="${esc(cell.id)}" data-pas-have${cell.fresh ? ' data-pas-fresh' : ''} title="${esc(`${cell.name}: razítko ${dayLabel(cell.day)}`)}" class="relative min-w-0 ${tiltOf(cell.id)}">
             <span class="pas-ink ${cell.fresh && !reduced ? `pas-thud ${delayOf(order)}` : ''} flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-xl border-2 ${continent.border} ${continent.soft} ${continent.ink} px-0.5 py-0.5 text-center">
-                <span class="flex max-w-full items-center gap-1">${flag}<span class="truncate text-[8.5px] font-bold leading-none opacity-80">${esc(dayLabel(cell.day))}</span></span>
-                <span class="line-clamp-2 max-w-full text-[10px] font-black leading-[1.25]">${esc(cell.name)}</span>
+                <span class="flex max-w-full items-center gap-1">${flag}<span class="wrap-anywhere text-[8.5px] font-bold leading-none opacity-80">${esc(dayLabel(cell.day))}</span></span>
+                <span class="hyphens-auto wrap-anywhere max-w-full text-[10px] font-black leading-[1.25]">${esc(cellName(cell.name))}</span>
             </span>
             ${cell.fresh ? '<span class="absolute -right-1 -top-1.5 rounded-full bg-gold-500 px-1 text-[8px] font-black uppercase leading-[1.4] text-brand-950 shadow-sm">Nové</span>' : ''}
         </li>`;
@@ -233,7 +237,7 @@
         <ul class="flex flex-col gap-1.5 short:gap-1">${pass.continents.map(continent => `
             <li><button type="button" data-pas-go="${continent.firstPage}" class="flex min-h-[2.6rem] w-full items-center gap-2.5 rounded-xl bg-white px-2.5 py-1 text-left shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70 short:min-h-[2.3rem]" aria-label="${esc(`${continent.name}: ${continent.have} z ${continent.total} států${continent.complete ? ', kompletní' : ''}`)}">
                 <span class="min-w-0 flex-1">
-                    <span class="flex items-baseline justify-between gap-2"><span class="truncate text-[13px] font-black leading-tight ${continent.ink}">${esc(continent.name)}</span><span class="shrink-0 text-[12px] font-black tabular-nums text-slate-600 dark:text-slate-300" data-pas-count="${continent.id}">${continent.have} / ${continent.total}</span></span>
+                    <span class="flex items-baseline justify-between gap-2"><span class="wrap-anywhere text-[13px] font-black leading-tight ${continent.ink}">${esc(continent.name)}</span><span class="shrink-0 text-[12px] font-black tabular-nums text-slate-600 dark:text-slate-300" data-pas-count="${continent.id}">${continent.have} / ${continent.total}</span></span>
                     <span class="mt-0.5 block">${bar(continent.have, continent.total, continent.bar)}</span>
                 </span>
                 ${continent.complete ? bigStampHtml(continent, { size: 'h-9 w-9', mini: true, reduced }) : continent.fresh ? `<span class="shrink-0 rounded-full bg-gold-500 px-1.5 text-[10px] font-black leading-5 text-brand-950">+${continent.fresh}</span>` : '<i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>'}
@@ -246,7 +250,7 @@
         <div class="relative flex min-h-[3rem] items-center gap-2 short:min-h-[2.6rem]${continent.complete ? ' pr-16' : ''}">
             <span class="min-w-0 flex-1">
                 <span class="flex items-baseline justify-between gap-2">
-                    <span class="truncate text-base font-black leading-tight ${continent.ink}" data-pas-continent="${continent.id}">${esc(continent.name)}</span>
+                    <span class="wrap-anywhere text-base font-black leading-tight ${continent.ink}" data-pas-continent="${continent.id}">${esc(continent.name)}</span>
                     <span class="shrink-0 text-sm font-black tabular-nums text-slate-700 dark:text-slate-200">${continent.have} / ${continent.total}</span>
                 </span>
                 <span class="mt-1 block">${bar(continent.have, continent.total, continent.bar)}</span>
@@ -268,7 +272,7 @@
             <div data-pas-book class="pas-page flex h-[27rem] touch-pan-y select-none flex-col gap-2 rounded-2xl border-l-8 border-brand-800 bg-[#fbf7ec] p-3 shadow-inner ring-1 ring-slate-200 dark:border-brand-950 dark:bg-slate-800/70 dark:ring-slate-700 short:h-[24.5rem] short:gap-1.5 short:p-2.5" aria-live="polite" aria-label="${esc(`Stránka ${at + 1} z ${pass.pages.length}: ${label}`)}">${body}</div>
             <div class="flex items-center justify-between gap-2">
                 ${arrow('prev', at === 0)}
-                <span class="min-w-0 truncate text-center text-[12px] font-bold text-slate-600 dark:text-slate-300" data-pas-where>${esc(label)} · ${at + 1} / ${pass.pages.length}</span>
+                <span class="min-w-0 wrap-anywhere text-center text-[12px] font-bold text-slate-600 dark:text-slate-300" data-pas-where>${esc(label)} · ${at + 1} / ${pass.pages.length}</span>
                 ${arrow('next', at === pass.pages.length - 1)}
             </div>
         </div>`;

@@ -23,9 +23,10 @@ test('aktivita podle poslední návštěvy', () => {
 });
 
 test('jména, bilance a vztahy', () => {
-    assert.equal(F.shortName('Lenka Dvořáková'), 'Lenka Dv…');
-    assert.equal(F.shortName('Eva'), 'Eva');
-    assert.equal(F.shortName(''), 'Hráč');
+    // Jméno se nikdy nezkracuje třemi tečkami (dlouhé se v rozvržení zalomí)
+    assert.equal(F.displayName('Lenka Dvořáková-Nováková'), 'Lenka Dvořáková-Nováková');
+    assert.equal(F.displayName(' Eva '), 'Eva');
+    assert.equal(F.displayName(''), 'Hráč');
     assert.equal(F.balanceText({ wins: 0, losses: 0, draws: 0 }), '');
     assert.equal(F.balanceText({ wins: 3, losses: 1, draws: 0 }), '3:1');
     assert.equal(F.balanceText({ wins: 3, losses: 1, draws: 2 }), '3:1 (2 remízy)');

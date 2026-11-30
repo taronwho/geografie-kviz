@@ -383,7 +383,7 @@ test('upozornění (push) v Nastavení', { skip: !chromium && 'Playwright není 
         if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, 'upozorneni-zapnuto-360-tmavy.png') });
         // Panel s upozorněním se vejde do šířky, názvy voleb nejsou uříznuté a karta Hra se zapnutými upozorněními se vejde i na 360×640 bez posouvání
         assert.deepEqual(await tab.evaluate(() => { const panel = document.querySelector('[data-push-toggle]').parentElement; const box = document.querySelector('#settings-overlay > div'); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, panel: panel.scrollWidth - panel.clientWidth, outside: [...panel.querySelectorAll('button')].filter(el => el.getBoundingClientRect().right > box.getBoundingClientRect().right).length }; }), { page: 0, panel: 0, outside: 0 });
-        assert.deepEqual(await tab.$$eval('[data-push-pref] span.truncate', nodes => nodes.filter(node => node.scrollWidth > node.clientWidth).map(node => node.textContent)), []);
+        assert.deepEqual(await tab.$$eval('[data-push-pref] span', nodes => nodes.filter(node => node.scrollWidth > node.clientWidth).map(node => node.textContent)), []);
         // Tři dlaždice (Turnaje, Výzvy, Dobývání): popisky se vejdou do dlaždic, nápis Upozornění vedle nich není uříznutý
         assert.deepEqual(await tab.$$eval('[data-push-pref] span', nodes => nodes.map(node => ({ text: node.textContent, fits: node.scrollWidth <= node.clientWidth + 0.5 && node.getBoundingClientRect().width <= node.parentElement.getBoundingClientRect().width + 0.5 }))),
             [{ text: 'Turnaje', fits: true }, { text: 'Výzvy', fits: true }, { text: 'Dobývání', fits: true }]);
@@ -416,8 +416,8 @@ test('upozornění (push) v Nastavení', { skip: !chromium && 'Playwright není 
         assert.equal(await row('permission'), 'granted');
         assert.match(await row('sw'), /^ano \(activated\)/);
         assert.equal(await row('ready'), 'ano');
-        assert.equal(await row('subscription'), 'push.example.com/…send/abc');
-        assert.equal(await row('vapid'), `${VAPID.slice(0, 8)}…`);
+        assert.equal(await row('subscription'), 'push.example.com, konec send/abc');
+        assert.equal(await row('vapid'), VAPID.slice(0, 8));
         assert.match(await row('server'), /odpovídá, odběrů účtu 1, toto zařízení ano/);
         assert.doesNotMatch(await tab.textContent('#push-diagnostics'), /BNcRdreALRFX|tBHItJI5/, 'klíče předplatného se neukazují');
         assert.deepEqual(await overflow(tab, '#dialog-overlay > div'), { page: 0, box: 0 });

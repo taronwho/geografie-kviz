@@ -179,13 +179,13 @@
                 <button type="button" data-checklist-row data-action="item-info" data-topic="${escapeHtml(topic)}" data-id="${escapeHtml(row.id)}" data-known="1" class="flex min-h-[2.75rem] w-full items-center gap-2.5 px-3 py-1.5 text-left">
                     <span class="w-8 shrink-0 text-right text-[11px] font-bold tabular-nums text-slate-400 dark:text-slate-500">${row.n}.</span>
                     ${CHECKED}
-                    <span class="min-w-0 flex-1 truncate text-[14px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
+                    <span class="min-w-0 flex-1 wrap-anywhere text-[14px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
                     <span class="sr-only">umíš</span>
                 </button>` : `
                 <div data-checklist-row data-id="${escapeHtml(row.id)}" data-known="0" class="flex min-h-[2.75rem] w-full items-center gap-2.5 px-3 py-1.5">
                     <span class="w-8 shrink-0 text-right text-[11px] font-bold tabular-nums text-slate-400 dark:text-slate-500">${row.n}.</span>
                     ${UNCHECKED}
-                    <span class="min-w-0 flex-1 truncate text-[14px] font-black tracking-widest text-slate-400 dark:text-slate-500" aria-hidden="true">${HIDDEN_NAME}</span>
+                    <span class="min-w-0 flex-1 wrap-anywhere text-[14px] font-black tracking-widest text-slate-400 dark:text-slate-500" aria-hidden="true">${HIDDEN_NAME}</span>
                     <span class="sr-only">zatím nepoznaná položka</span>
                 </div>`}
             </li>`).join('')}
@@ -201,11 +201,12 @@
             <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-gold-700 dark:text-gold-300"></i>
         </button>`;
 
-    // Dlaždice Můj obor v mřížce Učení; span = celá třída col-span-N (kvůli Tailwindu), wide = vejde se i název oboru
+    // Dlaždice Můj obor v mřížce Učení; span = celá třída col-span-N (kvůli Tailwindu), wide = vejde se i název oboru (pak je obrázek
+    // vedle textu, jinak by se celý název nevešel do řádku mřížky)
     const tileHtml = ({ span = 'col-span-2', label = '', wide = true } = {}) => `
-        <button type="button" data-action="learn-obor" class="${span} flex min-h-[4rem] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border border-gold-300 bg-gold-50 p-2 text-center shadow-sm transition-all active:scale-[0.98] dark:border-gold-700 dark:bg-gold-900/20">
+        <button type="button" data-action="learn-obor" class="${span} flex min-h-[4rem] min-w-0 ${wide ? 'flex-row gap-2 text-left' : 'flex-col gap-1 text-center'} items-center justify-center rounded-2xl border border-gold-300 bg-gold-50 p-2 shadow-sm transition-all active:scale-[0.98] dark:border-gold-700 dark:bg-gold-900/20">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-200 text-gold-900 dark:bg-gold-800 dark:text-gold-100"><i data-lucide="target" class="h-6 w-6"></i></span>
-            <span class="w-full text-[11.5px] font-black leading-tight text-slate-800 dark:text-slate-100">Můj obor${wide ? `<span class="block truncate text-[10px] font-semibold text-slate-500 dark:text-slate-400">${label ? escapeHtml(label) : 'Jeden okruh popořadě'}</span>` : ''}</span>
+            <span class="${wide ? 'min-w-0' : 'w-full'} text-[11.5px] font-black leading-tight text-slate-800 dark:text-slate-100">Můj obor${wide ? `<span class="block wrap-anywhere text-[10px] font-semibold text-slate-500 dark:text-slate-400">${label ? escapeHtml(label) : 'Jeden okruh popořadě'}</span>` : ''}</span>
         </button>`;
 
     // Stránka Můj obor bez zvoleného oboru: co to je a jak si obor vybrat
@@ -235,8 +236,8 @@
             <button type="button" data-obor-switch="${escapeHtml(key)}"${current ? ' aria-current="true"' : ''} class="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border-2 bg-white p-3 text-left dark:bg-slate-800 ${current ? 'border-gold-400 dark:border-gold-600' : 'border-transparent'}">
                 ${sealed ? sealHtml({ size: 'md' }) : `<span class="shrink-0 rounded-xl p-2 ${softClass}"><i data-lucide="target" class="h-5 w-5"></i></span>`}
                 <span class="min-w-0 flex-1">
-                    <span class="block truncate font-black text-slate-800 dark:text-slate-100">${escapeHtml(label)}</span>
-                    <span class="block truncate text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(topicTitle)} · ${num(summary.done)} / ${num(summary.total)} · ${summary.percent} %</span>
+                    <span class="block wrap-anywhere font-black text-slate-800 dark:text-slate-100">${escapeHtml(label)}</span>
+                    <span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(topicTitle)} · ${num(summary.done)} / ${num(summary.total)} · ${summary.percent} %</span>
                 </span>
             </button>
             <button type="button" data-obor-remove="${escapeHtml(key)}" aria-label="Odebrat ze seznamu: ${escapeHtml(label)}" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
