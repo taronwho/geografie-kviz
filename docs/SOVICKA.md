@@ -54,8 +54,10 @@
   zůstanou tučňákem) a jde rovnou do Vánočního krmítka, hnízda navíc jen pro Vánočního tvora. O Vánocích (1. 12.–6. 1.) v Hnízdě,
   krmítku i Sovím lese padá sníh a blikají světýlka (vrstva přes obrázky, scény se nemění; přechod do lesa beze změny).
 - **Opravy po hlášení hráče (30. 11.):** ve Vánočním krmítku tvor i vejce sedí uvnitř ptačího hnízda (výřez krmítka posunutý,
-  `CROPS` y 0,101: na čáře nohou je vnitřek hnízda těsně za předním okrajem; přední okraj kryje nožky ostrou hranou podle elipsy
-  otvoru, světýlka a jiskřičky jsou posunuté s výřezem). Spící tvor po klepnutí pootevře jedno oko a druhé zůstane celé zavřené:
+  `CROPS` y 0,0956: na čáře nohou je vnitřek hnízda kousek za předním okrajem; přední okraj kryje spodek tvora vrstvou
+  `krmitko-<doba>-predek.webp`, výřezem pozadí průhledným nad skutečnou horní hranou sena přední části hnízda, odečtenou z obrázku
+  (`scripts/hnizdo-art.py` `front`, dřív elipsa v CSS); vejce má za okrajem schovaných asi 18–25 % výšky, světýlka a jiskřičky
+  jsou posunuté s výřezem). Spící tvor po klepnutí pootevře jedno oko a druhé zůstane celé zavřené:
   pootevřené oko je vlastní vrstva jen s levým okem (`<tělo>-mrk.webp`, `scripts/hnizdo-art.py` `one_eye`, ostrý řez v mezeře mezi
   očima); dřív to bylo tělo s maskou přes půl obličeje, která u tvorů s očima blízko sebe (dráček, raptor, hýlek) zprůsvitnila druhé
   oko. Sluneční paprsky a měsíční světlo v dutině jsou k okrajům vrstvy průhledné (dřív svislá čára vlevo v dutině). Povahy, hlášky
@@ -356,7 +358,7 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
 
 - **Ptačí hnízdo v krmítku (30. 11.):** hýlek ani vejce nestojí na holém prkénku, ale sedí v ptačím hnízdě z větviček, trávy a mechu
   (pozadí č. 1433–1435, výřez krmítka posunutý tak, aby hnízdo bylo uprostřed). Přední okraj hnízda je jako u mechu v dutině výřez
-  z pozadí přes tvora (`krmitkoFrontHtml`), takže hýlek v hnízdě opravdu sedí (za předním okrajem, ne před ním). Světýlka na krmítku jsou posunutá s výřezem.
+  z pozadí přes tvora (`krmitkoFrontHtml`, vrstva `krmitko-<doba>-predek.webp` s hranou přesně po horní hraně sena), takže hýlek v hnízdě opravdu sedí (za předním okrajem, ne před ním). Světýlka na krmítku jsou posunutá s výřezem.
 
 Rozhodnutí z dotazníku (obrázky `docs/OBRAZKY.md` oddíl 48, logika `nest.js`, obrazovka `nest-ui.js`):
 - **Tvor: Hýlek** (hýl obecný, *Pyrrhula pyrrhula*), skutečný pták, který se opravdu líhne z vejce (hvězda, perníček ani sob ne).
