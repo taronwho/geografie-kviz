@@ -574,8 +574,11 @@ Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají 
   - **12 úderů půlnoci**: 12 otázek, každá z jiného tématu (ze všech témat, pořadí náhodné v každém pokusu), vždy výběr ze 4 možností,
     bez nápověd a bez spěchu; po odpovědi karta s popisem z Wikipedie a dál tlačítkem (jako Přežití). Prvních 8 úderů ze známých
     položek, poslední 4 i z méně známých (střední obtížnost). Údery 4, 8 a 11 dají přednost položce s **kulatým výročím** v roce
-    Silvestra (25, 50, 75… let od roku položky v datech, `f.y`: rok vzniku, vydání, nástupu) a karta odpovědi to ukáže štítkem
-    („Kulaté výročí: rok 1926, letos je to 100 let“). Události uplynulého roku v datech nejsou, proto výročí a pestrý mix.
+    Silvestra (50, 100, 150… let; 25 a 75 ne) a karta odpovědi to ukáže štítkem, co se tehdy stalo („Před 100 lety: premiéra“,
+    „Před 150 lety: narození“). Výročí jen tam, kde rok jasně znamená událost (`midnight.js` `EVENTS` podle tématu a kategorie: vznik
+    stavby, premiéra, vydání díla, bitva a historická událost, vynález, založení, první ročník soutěže); u osobností jen narození
+    nebo úmrtí (`f.born`, `f.died`), rodově neutrálně, a bez roku narození žádné výročí. Rok kariéry či nástupu (třeba u kuchaře
+    nebo státníka) se nebere. Události uplynulého roku v datech nejsou, proto výročí a pestrý mix.
   - **Laťka**: dohrát všech 12 a odpovědět správně aspoň na **6**. Pak Mudrlant dá **Novoroční vejce** (`Nest.midnightReward`):
     do prázdného hnízda (s 2 dečkami na zahřátí), jinak do skladu i nad limit (nikdy nevychladne). Kdo Hnízdo ještě nemá, s vejcem
     ho začne. Jednou za Silvestr: klíč odměny `pulnoc|<rok>` hlídá i dvě zařízení (sloučení). Hrát jde znovu, kolikrát hráč chce:
