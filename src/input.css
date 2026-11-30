@@ -1794,13 +1794,182 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     100% { opacity: 0; transform: scale(1.18); }
 }
 
+/* Hnízdo – vzhled obrazovek (nest-ui.js: Hnízdo, Soví les, Tržnice a řádky v jejich oknech). Všechno kolem malované scény patří
+   do stejného lesa: ve světlém režimu pergamen s písmem barvy kůry, v tmavém tmavé dřevo s krémovým písmem. Hotová potřeba je
+   mechově zelená s dubovým lístkem, ukazatele jsou mech, med, jantar a šípek v drážce, tlačítka na scéně dřevěné cedulky.
+   Textury jsou malé bezešvé dlaždice (icons/hnizdo/textura-*.webp, scripts/hnizdo-art.py), vždy pod průsvitným přechodem, aby
+   písmo mělo stálý kontrast (WCAG AA, i na nejtmavším místě textury). Rámečky jsou stíny (inset), ne okraje, takže se rozměry
+   nemění a obrazovky se dál vejdou bez posouvání. Barvy písma jsou proměnné --hn-* (platí i v oknech mimo obrazovku). */
+:root {
+    --hn-ink: #3a2716;      /* hlavní písmo: tmavá kůra */
+    --hn-ink-2: #6b4f35;    /* vedlejší písmo */
+    --hn-head: #7a5633;     /* nadpis oddílu */
+    --hn-moss: #3f6a1c;     /* hotovo */
+    --hn-accent: #94571a;   /* ikony potřeb: med */
+    --hn-line: rgb(133 92 50 / 0.3);
+    --hn-paper: url(icons/hnizdo/textura-pergamen.webp);
+    --hn-wood: url(icons/hnizdo/textura-drevo.webp);
+    --hn-mossy: url(icons/hnizdo/textura-mech.webp);
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --hn-ink: #f6e9d0;
+        --hn-ink-2: #cdb593;
+        --hn-head: #d8bf93;
+        --hn-moss: #b6dc7e;
+        --hn-accent: #f1c56d;
+        --hn-line: rgb(255 226 178 / 0.13);
+    }
+}
+.hn-ink { color: var(--hn-ink); }
+.hn-ink-2 { color: var(--hn-ink-2); }
+.hn-moss-text { color: var(--hn-moss); }
+.hn-accent { color: var(--hn-accent); }
+.hn-title { color: var(--hn-ink); text-shadow: 0 1px 0 rgb(255 250 238 / 0.7); }
+/* Podklad obrazovky: pergamen s jemnou světlou září nahoře; v tmavém režimu skoro černé dřevo s nádechem mechu */
+.hn-root {
+    color: var(--hn-ink);
+    background-color: #ebdfc2;
+    background-image: radial-gradient(120% 55% at 50% 0%, rgb(255 250 236 / 0.55), transparent 70%), linear-gradient(180deg, rgb(242 233 210 / 0.45), rgb(230 216 186 / 0.6)), var(--hn-paper);
+    background-size: auto, auto, 420px 420px;
+}
+/* Plochy: panel, dlaždice, čip, měkké tlačítko a vybraná záložka mají stejný papír (dřevo) pod průsvitným přechodem */
+.hn-panel, .hn-tile, .hn-chip, .hn-soft, .hn-tab-on {
+    background-color: #fbf3e0;
+    background-image: linear-gradient(180deg, rgb(255 252 244 / 0.86), rgb(250 240 218 / 0.8)), var(--hn-paper);
+    background-size: auto, 300px 300px;
+}
+.hn-panel { box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.75), 0 1px 1px rgb(110 70 30 / 0.06), 0 8px 16px -12px rgb(70 40 12 / 0.5); }
+.hn-chip { color: var(--hn-ink); box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 -2px 0 rgb(133 92 50 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.8), 0 5px 10px -8px rgb(70 40 12 / 0.6); }
+/* Tlačítka a dlaždice potřeb se stisknou jako .btn-3d-light (tloušťka = spodní okraj), jen v barvách dřeva */
+.hn-soft, .hn-tile { color: var(--hn-ink); border-color: rgb(160 118 70 / 0.34) rgb(160 118 70 / 0.34) rgb(124 84 44 / 0.55); }
+.hn-tile { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 6px 12px -9px rgb(80 46 14 / 0.55); }
+/* Hotová potřeba: mechová dlaždice s dubovým lístkem v rohu */
+.hn-tile-done {
+    background-color: #e4ecc8;
+    background-image: linear-gradient(180deg, rgb(244 248 228 / 0.9), rgb(222 233 190 / 0.88)), var(--hn-mossy);
+    background-size: auto, 140px 140px;
+    box-shadow: inset 0 0 0 1px rgb(98 140 48 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.7), 0 6px 12px -10px rgb(60 90 20 / 0.55);
+}
+/* Široká dlaždice (vejce má jedinou potřebu) má navíc lístek v rohu; v úzkých by překážel popisku */
+.grid-cols-1 > .hn-tile-done::after {
+    content: ''; position: absolute; right: 6px; top: 5px; width: 18px; height: 18px; pointer-events: none;
+    background: url(icons/hnizdo/ozdoba-list.webp) center / contain no-repeat; rotate: 24deg;
+    filter: drop-shadow(0 1px 1px rgb(40 60 10 / 0.35));
+}
+/* Pečeť hotovo: mechové kolečko s fajfkou */
+.hn-seal { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; border-radius: 9999px; color: #fff; background: radial-gradient(circle at 35% 30%, #9fcf60, #4a8222 75%); box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 1px rgb(40 70 10 / 0.3); }
+.hn-seal svg { stroke-width: 3.5; }
+/* Drážka ukazatele a výplně: mech (dost), med, jantar, šípek (málo); lesklá horní hrana */
+.hn-track { background-color: rgb(112 76 38 / 0.17); box-shadow: inset 0 1px 1.5px rgb(80 50 20 / 0.3), 0 1px 0 rgb(255 255 255 / 0.6); }
+.hn-fill-moss { background-image: linear-gradient(180deg, rgb(196 232 140 / 0.7), rgb(108 160 52 / 0.55) 55%, rgb(74 120 34 / 0.8)), var(--hn-mossy); background-color: #6f9f38; background-size: auto, 48px 48px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45); }
+.hn-fill-honey { background-image: linear-gradient(180deg, #f9d983, #e3a63c 55%, #c9861f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+.hn-fill-amber { background-image: linear-gradient(180deg, #f8b673, #db782b 55%, #c2621c); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45); }
+.hn-fill-berry { background-image: linear-gradient(180deg, #f3929a, #d34c5e 55%, #b3334a); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45); }
+.hn-tile-done .hn-track { box-shadow: inset 0 1px 1.5px rgb(60 80 20 / 0.3), 0 0 6px rgb(130 190 60 / 0.35); }
+/* Nadpis oddílu s dubovou větvičkou, počet v medovém (hotovo: mechovém) štítku */
+.hn-heading { color: var(--hn-head); }
+.hn-sprig { flex-shrink: 0; width: 21px; height: 12px; margin: -2px 0 0 -2px; background: url(icons/hnizdo/ozdoba-vetvicka.webp) center / contain no-repeat; }
+.hn-count { padding: 2px 6px; border-radius: 9999px; line-height: 1; letter-spacing: 0.04em; color: #7a4a0c; background-color: rgb(214 151 37 / 0.2); box-shadow: inset 0 0 0 1px rgb(185 119 27 / 0.28); }
+.hn-count-done { color: #35601a; background-color: rgb(120 170 60 / 0.2); box-shadow: inset 0 0 0 1px rgb(98 140 48 / 0.35); }
+/* Vejce bez dečky (med) a nemoc (šípek) */
+.hn-panel-warn {
+    background-color: #f9e3b2;
+    background-image: linear-gradient(180deg, rgb(253 240 204 / 0.9), rgb(247 222 166 / 0.88)), var(--hn-paper);
+    background-size: auto, 300px 300px;
+    box-shadow: inset 0 0 0 1px rgb(201 138 40 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.6), 0 8px 16px -12px rgb(120 70 10 / 0.5);
+}
+.hn-warn-text { color: #7a4a0c; }
+.hn-panel-ill {
+    background-color: #f8d9d3;
+    background-image: linear-gradient(180deg, rgb(253 234 230 / 0.9), rgb(246 214 207 / 0.88)), var(--hn-paper);
+    background-size: auto, 300px 300px;
+    box-shadow: inset 0 0 0 1px rgb(190 80 80 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.6), 0 8px 16px -12px rgb(120 30 30 / 0.45);
+}
+.hn-ill-title { color: #7d1f2a; }
+.hn-ill-text { color: #8e3440; }
+.hn-cure-ring { box-shadow: inset 0 0 0 1.5px rgb(196 74 84 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.75), 0 6px 12px -10px rgb(70 40 12 / 0.5); }
+.hn-rare { box-shadow: inset 0 0 0 1.5px rgb(214 151 37 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.75), 0 0 14px -6px rgb(232 174 56 / 0.6), 0 8px 16px -12px rgb(70 40 12 / 0.5); }
+/* Kolečko s ikonou v řádku okna (sklad, přejmenovat, péče zdarma) */
+.hn-disc { color: var(--hn-accent); background: radial-gradient(circle at 35% 30%, rgb(255 251 240), rgb(236 220 186)); box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 -2px 0 rgb(133 92 50 / 0.16); }
+/* Počet kusů na rohu obrázku zboží: hnědý štítek s okrajem barvy papíru */
+.hn-badge { color: #fff6e4; background-color: #6a4527; box-shadow: 0 0 0 2px #fbf3e0; }
+/* Záložky Tržnice: vyrytá drážka, vybraná záložka jako vystouplá destička */
+.hn-tabs { background-color: rgb(118 82 44 / 0.14); box-shadow: inset 0 1px 2px rgb(80 50 20 / 0.22), 0 1px 0 rgb(255 255 255 / 0.5); }
+.hn-tab { color: var(--hn-ink-2); }
+.hn-tab-on { color: var(--hn-ink); box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.8), 0 2px 4px -1px rgb(80 46 14 / 0.3); }
+/* Dřevěné cedulky přímo na scéně (Soví les, Víc, Hnízdo, stránky voliéry): v obou režimech stejné, jantarové ikony */
+.hn-plaque {
+    color: #fcefd6;
+    background-color: #3a2817;
+    background-image: linear-gradient(180deg, rgb(255 228 184 / 0.16), rgb(255 228 184 / 0) 50%, rgb(0 0 0 / 0.16)), linear-gradient(rgb(52 34 19 / 0.35), rgb(52 34 19 / 0.35)), var(--hn-wood);
+    background-size: auto, auto, 220px 220px;
+    box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.24), inset 0 1px 0 rgb(255 236 200 / 0.22), 0 2px 0 rgb(24 15 8 / 0.6), 0 6px 12px -4px rgb(0 0 0 / 0.55);
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
+}
+@media (prefers-reduced-motion: no-preference) { .hn-plaque { transition: translate 80ms ease, box-shadow 80ms ease; } }
+.hn-plaque svg { color: #f3c66d; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
+.hn-plaque:active { translate: 0 2px; box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.24), inset 0 1px 0 rgb(255 236 200 / 0.22), 0 0 0 rgb(24 15 8 / 0.6), 0 3px 6px -3px rgb(0 0 0 / 0.55); }
+/* Obraz scény v rámu: tenká tmavá linka, světlá paspartu a jemný stín (stín, ne okraj: vrstvy scény sedí na pixel) */
+#nest-screen [data-nest-stage], #nest-forest [data-forest-wrap] { box-shadow: 0 0 0 1px rgb(96 62 30 / 0.5), 0 0 0 3px rgb(255 249 234 / 0.75), 0 0 0 4px rgb(150 108 62 / 0.32), 0 10px 20px -12px rgb(60 35 10 / 0.65); }
+/* Voliéra je užší než místo pro ni: po stranách rozmazaný a ztmavený týž les místo prázdných pruhů */
+#nest-forest [data-forest-wrap]::before { content: ''; position: absolute; inset: -32px; background: url(icons/hnizdo/sovi-les.webp) 50% 12% / auto 240% no-repeat; filter: blur(20px) brightness(0.8) saturate(1.15); pointer-events: none; }
+#nest-forest [data-forest-box] { box-shadow: 0 0 22px 4px rgb(0 0 0 / 0.4); }
+#nest-forest [data-forest-wrap]:has([data-light="den"])::before { background-image: url(icons/hnizdo/sovi-les-den.webp); }
+#nest-forest [data-forest-wrap]:has([data-light="noc"])::before { background-image: url(icons/hnizdo/sovi-les-noc.webp); }
+@media (prefers-color-scheme: dark) {
+    .hn-title { text-shadow: 0 1px 0 rgb(0 0 0 / 0.55); }
+    .hn-root {
+        background-color: #16130e;
+        background-image: radial-gradient(120% 55% at 50% 0%, rgb(84 104 50 / 0.2), transparent 70%), linear-gradient(180deg, rgb(24 20 14 / 0.9), rgb(16 13 9 / 0.94)), var(--hn-wood);
+    }
+    .hn-panel, .hn-tile, .hn-chip, .hn-soft, .hn-tab-on {
+        background-color: #33281d;
+        background-image: linear-gradient(180deg, rgb(62 49 35 / 0.9), rgb(42 33 24 / 0.93)), var(--hn-wood);
+    }
+    .hn-panel { box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 236 200 / 0.09), 0 10px 18px -12px rgb(0 0 0 / 0.9); }
+    .hn-chip { box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 -2px 0 rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 236 200 / 0.1), 0 6px 12px -8px rgb(0 0 0 / 0.85); }
+    .hn-soft, .hn-tile { border-color: rgb(255 226 178 / 0.1) rgb(255 226 178 / 0.1) #0f0b07; }
+    .hn-tile { box-shadow: inset 0 1px 0 rgb(255 236 200 / 0.1), 0 6px 12px -8px rgb(0 0 0 / 0.85); }
+    .hn-tile-done {
+        background-color: #2c3a1f;
+        background-image: linear-gradient(180deg, rgb(48 66 32 / 0.9), rgb(30 42 20 / 0.93)), var(--hn-mossy);
+        box-shadow: inset 0 0 0 1px rgb(160 210 100 / 0.3), inset 0 1px 0 rgb(220 255 180 / 0.08), 0 0 16px -6px rgb(140 200 80 / 0.4);
+    }
+    .hn-track { background-color: rgb(0 0 0 / 0.42); box-shadow: inset 0 1px 1.5px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 230 190 / 0.07); }
+    .hn-tile-done .hn-track { box-shadow: inset 0 1px 1.5px rgb(0 0 0 / 0.6), 0 0 8px rgb(150 215 90 / 0.35); }
+    .hn-fill-moss { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 0 6px rgb(150 215 90 / 0.5); }
+    .hn-count { color: #f3cf86; background-color: rgb(240 190 90 / 0.14); box-shadow: inset 0 0 0 1px rgb(240 190 90 / 0.25); }
+    .hn-count-done { color: #c2e48e; background-color: rgb(150 210 90 / 0.15); box-shadow: inset 0 0 0 1px rgb(150 210 90 / 0.28); }
+    .hn-panel-warn {
+        background-color: #46341a;
+        background-image: linear-gradient(180deg, rgb(84 62 26 / 0.9), rgb(58 42 18 / 0.93)), var(--hn-wood);
+        box-shadow: inset 0 0 0 1px rgb(240 190 90 / 0.42), inset 0 1px 0 rgb(255 236 200 / 0.1), 0 10px 18px -12px rgb(0 0 0 / 0.9);
+    }
+    .hn-warn-text { color: #f3cf86; }
+    .hn-panel-ill {
+        background-color: #44221f;
+        background-image: linear-gradient(180deg, rgb(82 38 34 / 0.9), rgb(56 26 24 / 0.93)), var(--hn-wood);
+        box-shadow: inset 0 0 0 1px rgb(240 130 130 / 0.35), inset 0 1px 0 rgb(255 220 210 / 0.08), 0 10px 18px -12px rgb(0 0 0 / 0.9);
+    }
+    .hn-ill-title { color: #f8c0b8; }
+    .hn-ill-text { color: #f0a49c; }
+    .hn-cure-ring { box-shadow: inset 0 0 0 1.5px rgb(240 120 130 / 0.45), inset 0 1px 0 rgb(255 236 200 / 0.08), 0 10px 18px -12px rgb(0 0 0 / 0.9); }
+    .hn-rare { box-shadow: inset 0 0 0 1.5px rgb(240 196 92 / 0.6), inset 0 1px 0 rgb(255 236 200 / 0.1), 0 0 16px -6px rgb(240 190 80 / 0.45), 0 10px 18px -12px rgb(0 0 0 / 0.9); }
+    .hn-disc { background: radial-gradient(circle at 35% 30%, rgb(88 70 50), rgb(46 36 26)); box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 -2px 0 rgb(0 0 0 / 0.3); }
+    .hn-badge { color: #2a1b0d; background-color: #dcbb80; box-shadow: 0 0 0 2px #33281d; }
+    .hn-tabs { background-color: rgb(0 0 0 / 0.34); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 230 190 / 0.06); }
+    .hn-tab-on { box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 236 200 / 0.12), 0 2px 5px -1px rgb(0 0 0 / 0.7); }
+    #nest-screen [data-nest-stage], #nest-forest [data-forest-wrap] { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), 0 0 0 3px rgb(104 78 50 / 0.55), 0 0 0 4px rgb(0 0 0 / 0.45), 0 12px 24px -12px rgb(0 0 0 / 0.95); }
+}
+
 /* Hnízdo (nest-ui.js): sovička nebo vejce na mechu v dutině stromu. Box je čtverec 62 % výšky scény, nohy (88 % obrázku) stojí na
    mechu v 60 % výšky; velikost podle věku (--hn-scale, vlastnost scale) se zmenšuje k nohám. Vejce přebarví vrstva .hn-tint s maskou
    (barva + maska v hard-light). Animuje se jen transform (translate, rotate, scale, transform) a opacity; při „omezit pohyb“ zůstane jen
    klidné prolínání (mrkání, šťastné oči, praskliny, záblesk, ztmavnutí, efekty péče na místě), nic neskáče ani nelétá. */
 .hn-spot { top: 5.4%; height: 62%; aspect-ratio: 1 / 1; }
 .hn-scale { scale: var(--hn-scale, 1); transform-origin: 50% 88%; }
-.hn-act, .hn-breathe, .hn-tilt, .hn-ruffle, .hn-egg-wobble, .hn-egg-idle, .hn-shake, .hn-chick, .hn-chick-shake { transform-origin: 50% 88%; }
+.hn-act, .hn-breathe, .hn-tilt, .hn-ruffle, .hn-pet, .hn-egg-wobble, .hn-egg-idle, .hn-shake, .hn-chick, .hn-chick-shake { transform-origin: 50% 88%; }
 .hn-blink { opacity: 0; animation: hnBlink 7.4s linear infinite; }
 .hn-d1 .hn-blink, .hn-blink.hn-d1 { animation-delay: -2.3s; }
 .hn-d2 .hn-blink, .hn-blink.hn-d2 { animation-delay: -4.9s; }
@@ -1817,6 +1986,28 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-heart2 > span, .hn-heal2 > span { display: block; width: 100%; height: 100%; }
 .hn-heal2 { color: #6ee7b7; font-size: var(--hw); line-height: 1; text-align: center; text-shadow: 0 0 6px rgb(16 185 129 / 0.7); }
 .hn-spark2 { --hw: calc(var(--hs, 22px) * 0.55); color: #fff4c2; font-size: var(--hw); line-height: 1; text-align: center; text-shadow: 0 0 5px rgb(255 214 110 / 0.9); }
+/* Reakce na pohlazení (nest-ui.js petOwl): vrstvy očí přes tělo (zavřené, velké, pootevřené jedno oko = tělo s otevřenýma očima
+   jen v jedné polovině), vrstva zvednutých křídel (protřepání, maska scény se při něm vymění) a drobné efekty u hlavy: bublina
+   s krátkým textem, noty, hvězdičky, spirála, obláčky, pírko, chmýří. Pohyb a průhlednost řídí Web Animations (bez pohybu jen prolnutí). */
+.hn-pe-closed, .hn-pe-big, .hn-pe-wink, .hn-wings { opacity: 0; pointer-events: none; }
+.hn-wings { -webkit-mask-image: var(--hn-wing-mask, none); mask-image: var(--hn-wing-mask, none); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.hn-pe-wink { -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 50%); mask-image: linear-gradient(90deg, #000 42%, transparent 50%); }
+.hn-live, .hn-perch, [data-nest-creature="owl"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.hn-petfx { width: 0; height: 0; z-index: 3; }
+.hn-petfx > * { left: 0; top: 0; opacity: 0; }
+.hn-say > span { position: relative; display: block; translate: -50% -100%; white-space: nowrap; border-radius: 9999px; background: #fffdf7; color: #3b1d2a; padding: 0.15em 0.6em 0.2em; font-size: calc(var(--hs, 22px) * 0.62); font-weight: 900; line-height: 1.15; box-shadow: 0 2px 6px rgb(0 0 0 / 0.28), inset 0 -2px 0 rgb(59 29 42 / 0.12); }
+.hn-say > span::after { content: ''; position: absolute; left: 22%; bottom: -0.32em; border: 0.36em solid transparent; border-top-color: #fffdf7; border-bottom: 0; }
+.hn-say-l > span::after { left: auto; right: 22%; }
+.hn-note { width: calc(var(--hs, 22px) * 0.78); height: calc(var(--hs, 22px) * 0.9); margin: calc(var(--hs, 22px) * -0.45) 0 0 calc(var(--hs, 22px) * -0.39); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+.hn-twinkle, .hn-orbit { width: calc(var(--hs, 22px) * 0.6); height: calc(var(--hs, 22px) * 0.6); margin: calc(var(--hs, 22px) * -0.3) 0 0 calc(var(--hs, 22px) * -0.3); }
+.hn-swirl { width: calc(var(--hs, 22px) * 1.1); height: calc(var(--hs, 22px) * 1.1); margin: calc(var(--hs, 22px) * -0.55) 0 0 calc(var(--hs, 22px) * -0.55); }
+.hn-puff { width: calc(var(--hs, 22px) * 0.9); height: calc(var(--hs, 22px) * 0.62); margin: calc(var(--hs, 22px) * -0.31) 0 0 calc(var(--hs, 22px) * -0.45); }
+.hn-puff-s { width: calc(var(--hs, 22px) * 0.6); height: calc(var(--hs, 22px) * 0.42); }
+.hn-feather { width: calc(var(--hs, 22px) * 0.55); height: calc(var(--hs, 22px) * 0.95); margin: calc(var(--hs, 22px) * -0.47) 0 0 calc(var(--hs, 22px) * -0.27); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35)); }
+.hn-fluff { width: calc(var(--hs, 22px) * 0.36); height: calc(var(--hs, 22px) * 0.36); margin: calc(var(--hs, 22px) * -0.18) 0 0 calc(var(--hs, 22px) * -0.18); }
+.hn-purr { width: calc(var(--hs, 22px) * 0.62); height: calc(var(--hs, 22px) * 0.62); margin: calc(var(--hs, 22px) * -0.62) 0 0 calc(var(--hs, 22px) * -0.31); }
+.hn-purr > span { display: block; width: 100%; height: 100%; }
+.hn-zz > span { display: block; color: rgb(255 255 255 / 0.92); font-size: calc(var(--hs, 22px) * 0.7); font-weight: 900; line-height: 1; text-shadow: 0 1px 4px rgb(0 0 30 / 0.6); }
 /* Spící sova: „z z z“ u hlavy (ve stejném boxu jako sova, písmo nezávislé na velikosti fáze); při pohlazení na chvíli zmizí */
 .hn-zzz-wrap { left: 64%; top: 4%; font-size: calc(1.05rem / var(--hn-scale, 1)); transition: opacity 0.3s ease; }
 .hn-petting .hn-zzz-wrap { opacity: 0; }
@@ -1931,13 +2122,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-breathe.hn-d1 { animation-delay: -1.2s; }
     .hn-breathe.hn-d2 { animation-delay: -2.4s; }
     .hn-tilt { animation: hnTilt 9s ease-in-out infinite; }
-    .hn-ruffle { animation: hnRuffle 15s ease-in-out -6s infinite; }
     .hn-low .hn-breathe { animation: hnBreatheLow 5.6s ease-in-out infinite; }
     .hn-low .hn-tilt { animation-duration: 14s; }
-    .hn-low .hn-ruffle { animation: none; }
     .hn-low .hn-act { translate: 0 2%; rotate: -2deg; scale: 1.02 0.96; }
     .hn-asleep .hn-breathe { animation: hnBreatheLow 5s ease-in-out infinite; }
-    .hn-asleep .hn-tilt, .hn-asleep .hn-ruffle { animation: none; }
+    .hn-asleep .hn-tilt { animation: none; }
     /* Vejce: kolébání a „dech“, čím blíž líhnutí, tím častěji a silněji se samo zavrtí a poskočí (l0–l3) */
     .hn-egg-wobble { animation: hnRock 5.4s ease-in-out infinite; }
     .hn-egg-l1 .hn-egg-wobble { animation: hnRock2 3.8s ease-in-out infinite; }
@@ -1966,6 +2155,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-evolve .hn-scale { animation: hnEvolve 1.2s cubic-bezier(0.3, 0.7, 0.4, 1.2) 0.15s both; }
     /* Reakce: pohlazení a zlepšovák poskočí, krmení zobání, koupel otřepání, hra pokukování a poskok, uspání usednutí, lék úleva */
     .hn-do-pet .hn-scale, .hn-do-boost .hn-scale, .hn-react.hn-perch > span, .hn-do-warm .hn-scale { animation: hnHop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
+    /* Sova při péči poskočí relativně ke své velikosti (--hn-scale), mládě se na okamžik nezvětší na dospělou */
+    .hn-do-pet[data-nest-creature="owl"] .hn-scale, .hn-do-boost[data-nest-creature="owl"] .hn-scale, .hn-do-warm[data-nest-creature="owl"] .hn-scale { animation: hnOwlHop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
     .hn-do-feed .hn-act { animation: hnPeck 2.2s ease-in-out both; }
     .hn-do-bath .hn-act { animation: hnBathShake 2.4s ease-in-out both; }
     .hn-do-play .hn-act { animation: hnLookFollow 2.6s ease-in-out both; }
@@ -2051,7 +2242,6 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnBreathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.025 1.035; } }
 @keyframes hnBreatheLow { 0%, 100% { scale: 1 1; } 50% { scale: 1.015 1.02; } }
 @keyframes hnTilt { 0%, 58%, 100% { rotate: 0deg; } 63%, 71% { rotate: -7deg; } 74% { rotate: -6deg; } 80%, 88% { rotate: 6deg; } 92% { rotate: 1deg; } }
-@keyframes hnRuffle { 0%, 88%, 100% { rotate: 0deg; scale: 1 1; } 89.5% { scale: 1.05 0.95; } 91% { rotate: -5deg; scale: 0.98 1.03; } 92.5% { rotate: 5deg; } 94% { rotate: -4deg; } 95.5% { rotate: 3deg; } 97% { rotate: -1deg; scale: 1.01 0.99; } }
 @keyframes hnRock { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
 @keyframes hnRock2 { 0%, 100% { rotate: -3.5deg; } 50% { rotate: 3.5deg; } }
 @keyframes hnRock3 { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
@@ -2069,6 +2259,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnEvolve { 0% { transform: scale(1); } 25% { transform: scale(0.88, 1.1); } 50% { transform: scale(1.14, 0.9); } 70% { transform: scale(0.96, 1.05); } 85% { transform: scale(1.02, 0.98); } 100% { transform: scale(1); } }
 @keyframes hnPickIn { 0% { opacity: 0; translate: 0 30%; scale: 0.7 1.2; } 50% { opacity: 1; translate: 0 -12%; scale: 0.95 1.06; } 75% { translate: 0 0; scale: 1.08 0.92; } 100% { translate: 0 0; scale: 1 1; opacity: 1; } }
 @keyframes hnHop { 0%, 100% { translate: 0 0; scale: 1 1; } 15% { scale: 1.08 0.9; } 42% { translate: 0 -11%; scale: 0.94 1.07; } 70% { translate: 0 0; scale: 1.07 0.93; } 85% { scale: 0.98 1.02; } }
+@keyframes hnOwlHop { 0%, 100% { translate: 0 0; scale: var(--hn-scale, 1); } 15% { scale: calc(var(--hn-scale, 1) * 1.08) calc(var(--hn-scale, 1) * 0.9); } 42% { translate: 0 -11%; scale: calc(var(--hn-scale, 1) * 0.94) calc(var(--hn-scale, 1) * 1.07); } 70% { translate: 0 0; scale: calc(var(--hn-scale, 1) * 1.07) calc(var(--hn-scale, 1) * 0.93); } 85% { scale: calc(var(--hn-scale, 1) * 0.98) calc(var(--hn-scale, 1) * 1.02); } }
 @keyframes hnPeck { 0%, 25%, 100% { rotate: 0deg; translate: 0 0; scale: 1 1; } 32% { rotate: -4deg; translate: 0 1%; } 40% { rotate: -6deg; translate: 0 5%; scale: 1.05 0.92; } 46% { rotate: -3deg; translate: 0 0; scale: 0.98 1.03; } 53% { rotate: -6deg; translate: 0 5%; scale: 1.05 0.92; } 59% { rotate: -3deg; translate: 0 0; scale: 0.98 1.03; } 66% { rotate: -5deg; translate: 0 4%; scale: 1.04 0.93; } 76% { rotate: 1deg; translate: 0 -1%; scale: 0.97 1.04; } 88% { rotate: 0deg; translate: 0 0; scale: 1.01 0.99; } }
 @keyframes hnBathShake { 0%, 100% { rotate: 0deg; scale: 1 1; } 20% { scale: 1.02 0.98; } 40% { scale: 1 1; } 47% { rotate: -9deg; scale: 1.05 0.96; } 52% { rotate: 9deg; } 57% { rotate: -8deg; } 62% { rotate: 7deg; } 67% { rotate: -5deg; } 72% { rotate: 4deg; scale: 0.98 1.03; } 80% { rotate: -1deg; scale: 1.01 0.99; } 88% { rotate: 0deg; } }
 @keyframes hnLookFollow { 0%, 100% { rotate: 0deg; translate: 0 0; scale: 1 1; } 14% { rotate: -9deg; } 34% { rotate: -2deg; } 48% { rotate: 8deg; } 58% { rotate: 6deg; scale: 1.06 0.92; translate: 0 0; } 68% { rotate: 0deg; translate: 0 -10%; scale: 0.94 1.07; } 78% { translate: 0 0; scale: 1.07 0.93; } 88% { scale: 0.98 1.02; } }

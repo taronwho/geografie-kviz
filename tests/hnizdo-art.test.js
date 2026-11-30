@@ -1,5 +1,6 @@
-// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–929): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
+// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–986): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
 // sovy, vejce, praskliny i skořápky mají stejný rám (prolínání a přebarvení maskami), samolepky a masky jsou průhledné, pozadí ne.
+// Snímky protřepání křídel (fáze 2–5): vrstva jen s křídly a vlastní maska scény, sedí na tělo pixel po pixelu (dekódováno v Chromiu).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -11,6 +12,9 @@ const OUT = path.join(ROOT, 'icons', 'hnizdo');
 const SPECIES = [...new Set(fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).map(f => f.match(/^hnizdo-([a-z0-9-]+)-[1-5]\.png$/)).filter(Boolean).map(m => m[1]))].sort();
 const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
 const OWLS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}`, ...EXPRESSIONS.map(e => `hnizdo-${s}-${n}-${e}`)]));
+// Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly
+const WINGS = SPECIES.flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla`));
+const WING_SCENES = WINGS.map(name => `${name}-scena`);
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
     'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke'];
 const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
@@ -26,6 +30,9 @@ const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', '
 const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
 // Popředí přechodu hnízdo ↔ les (kmen těsně před kamerou, průhledné okolí)
 const FOREGROUNDS = ['prechod-kmen'];
+// Vzhled obrazovek (src/input.css .hn-*): bezešvé textury (strana dlaždice v px) a malé průhledné ozdoby
+const TEXTURES = { 'textura-pergamen': 512, 'textura-drevo': 512, 'textura-mech': 256 };
+const DECOR = ['ozdoba-vetvicka', 'ozdoba-list'];
 
 // Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
 const webp = (name) => {
@@ -43,16 +50,16 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
     const items = sources.filter(name => name.startsWith('predmet-'));
     assert.ok(items.length >= 19, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...FOREGROUNDS];
+    const expected = [...OWLS, ...WINGS, ...EGGS, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
-    for (const name of [...expected, ...MASKS, ...LAYERS, ...SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    for (const name of [...expected, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...MASKS, ...LAYERS, ...SCENES]);
+    const known = new Set([...expected, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]);
     for (const file of fs.readdirSync(OUT)) assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
 
 test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhlednost', () => {
-    for (const name of [...OWLS, ...EGGS, ...SHELLS, ...CRACKS, ...MASKS, ...LAYERS, ...SCENES]) {
+    for (const name of [...OWLS, ...WINGS, ...EGGS, ...SHELLS, ...CRACKS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]) {
         const info = webp(name);
         assert.deepEqual(info.size, [512, 512], `${name}: ${info.size}`);
         assert.ok(info.alpha, `${name}: průhlednost`);
@@ -66,10 +73,12 @@ test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhl
 
 test('masky scény: na každé tělo, vejce, skořápku a vrstvu prasklin jedna, malé (jen průhlednost)', () => {
     assert.ok(SPECIES.length >= 3, `druhy: ${SPECIES}`);
-    for (const name of SCENES) {
+    for (const name of [...SCENES, ...WING_SCENES]) {
         const info = webp(name);
         assert.ok(info.bytes < 16000, `${name}: ${info.bytes} B`);
     }
+    // Vrstva křídel je skoro celá průhledná (jen křídla), proto malá
+    for (const name of WINGS) assert.ok(webp(name).bytes < 40000, `${name}: ${webp(name).bytes} B`);
     // nest-ui.js bere masku z obrázku těla (sceneMask: <obrázek>.webp → <obrázek>-scena.webp), výrazy ji sdílejí
     const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
     assert.match(ui, /-scena\.webp/);
@@ -104,9 +113,125 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
     assert.match(ui, /'sovi-les' : `sovi-les-\$\{tod\}`/);
 });
 
-test('icons/hnizdo je celkem menší než 16 MB a nasadí se na GitHub Pages', () => {
+test('textury a ozdoby vzhledu obrazovek: malé dlaždice bez průhlednosti, ozdoby s průhledností, styly je používají', () => {
+    for (const [name, size] of Object.entries(TEXTURES)) {
+        const info = webp(name);
+        assert.deepEqual(info.size, [size, size], `${name}: ${info.size}`);
+        assert.ok(!info.alpha, `${name}: bez průhlednosti`);
+        assert.ok(info.bytes <= 40000, `${name}: ${info.bytes} B`);
+    }
+    for (const name of DECOR) {
+        const info = webp(name);
+        assert.equal(Math.max(...info.size), 192, `${name}: ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+        assert.ok(info.bytes <= 20000, `${name}: ${info.bytes} B`);
+    }
+    const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
+    for (const name of [...Object.keys(TEXTURES), ...DECOR]) assert.ok(css.includes(`icons/hnizdo/${name}.webp`), `src/input.css používá ${name}`);
+});
+
+test('icons/hnizdo je celkem menší než 18 MB a nasadí se na GitHub Pages', () => {
+    // Do mezipaměti se neukládá při instalaci (jen při použití); snímky křídel přidaly asi 1,5 MB (52 vrstev a masek scény)
     const total = fs.readdirSync(OUT).reduce((sum, file) => sum + fs.statSync(path.join(OUT, file)).size, 0);
-    assert.ok(total < 16 * 1024 * 1024, `celkem ${total} B`);
+    assert.ok(total < 18 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
+});
+
+// Snímky křídel sedí na tělo: dekódování WebP v Chromiu (jako ve hře), porovnání pixelů ve 512 × 512.
+//  - oči a obličej zůstanou z těla a výrazů: vrstva křídel je v místě očí (rozdíl těla a zavřených očí) průhledná,
+//  - šev: kde vrstva křídel přechází do průhledna (měkký okraj), se výsledek skoro neliší od těla (medián; posun by tu zdvojil čáry),
+//  - mimo křídla jsou masky scény těla a s křídly stejné (při výměně masky se nic jiného nepohne),
+//  - křídla se opravdu pohnula (vrstva i obrys sovy se změnily),
+//  - tělo nemá v obličeji díry (šedý závoj sýce rousného a puštíka bradatého není mezera mezi nohama); snímek s křídly mimo
+//    křídla kopíruje masku těla (předchozí bod), pod zvednutým křídlem smí být mezera.
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (e) { /* bez Playwrightu se kontrola pixelů přeskočí */ }
+test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou z těla', { skip: !chromium && 'Playwright není nainstalovaný' }, async () => {
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    try {
+        const page = await browser.newPage();
+        const data = (name) => `data:image/webp;base64,${fs.readFileSync(path.join(OUT, `${name}.webp`)).toString('base64')}`;
+        const results = [];
+        for (const wings of WINGS) {
+            const body = wings.replace(/-kridla$/, '');
+            const r = await page.evaluate(async (urls) => {
+                const read = async (url) => {
+                    const img = new Image();
+                    img.src = url;
+                    await img.decode();
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 512;
+                    canvas.height = 512;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(img, 0, 0);
+                    return ctx.getImageData(0, 0, 512, 512).data;
+                };
+                const [body, closed, layer, sceneBody, sceneWings] = await Promise.all(urls.map(read));
+                const n = 512 * 512;
+                let eyePx = 0, eyeMax = 0, outPx = 0, outBad = 0, ghost = 0, wingPx = 0, sceneChanged = 0, holes = 0;
+                const seam = [];
+                // Okolí křídel: vrstva (průhlednost > 0) rozšířená o 40 px (posuvné okno přes součty v řádcích a pak ve sloupcích)
+                const R = 40;
+                const grow = (mask, step, len, lines, lineStep) => {
+                    const out = new Uint8Array(n);
+                    for (let l = 0; l < lines; l++) {
+                        let count = 0;
+                        const at = (i) => l * lineStep + i * step;
+                        for (let i = 0; i < Math.min(R, len); i++) count += mask[at(i)];
+                        for (let i = 0; i < len; i++) {
+                            if (i + R < len) count += mask[at(i + R)];
+                            if (i - R - 1 >= 0) count -= mask[at(i - R - 1)];
+                            out[at(i)] = count > 0 ? 1 : 0;
+                        }
+                    }
+                    return out;
+                };
+                const has = new Uint8Array(n);
+                for (let i = 0; i < n; i++) has[i] = layer[i * 4 + 3] > 0 ? 1 : 0;
+                const near = grow(grow(has, 1, 512, 512, 512), 512, 512, 512, 1);
+                for (let i = 0; i < n; i++) {
+                    const k = i * 4;
+                    const la = layer[k + 3];
+                    const eye = Math.max(Math.abs(body[k] - closed[k]), Math.abs(body[k + 1] - closed[k + 1]), Math.abs(body[k + 2] - closed[k + 2])) > 60 && body[k + 3] > 250;
+                    if (eye) { eyePx++; eyeMax = Math.max(eyeMax, la); }
+                    // Měkký okraj vrstvy: o kolik se tu výsledek (vrstva přes tělo) liší od těla
+                    if (la > 5 && la < 120 && body[k + 3] > 250) seam.push(la / 255 * (Math.abs(layer[k] - body[k]) + Math.abs(layer[k + 1] - body[k + 1]) + Math.abs(layer[k + 2] - body[k + 2])) / 3);
+                    // Daleko od křídel stejné masky scény; nikde nesmí maska s křídly odkrýt místo, kde vrstva nic nemaluje
+                    // (ukázalo by se tam jen světlo scény). Mezera pod zvednutým křídlem (tělo zmizí) je v pořádku.
+                    if (la === 0 && !near[i]) { outPx++; if (Math.abs(sceneBody[k + 3] - sceneWings[k + 3]) > 12) outBad++; }
+                    if (la === 0 && sceneWings[k + 3] - sceneBody[k + 3] > 40) ghost++;
+                    if (la > 128) wingPx++;
+                    if (Math.abs(sceneBody[k + 3] - sceneWings[k + 3]) > 128) sceneChanged++;
+                }
+                // Díry v obličeji: průhledné místo (maska scény) v horní polovině sovy, obklopené sovou ze všech stran ve stejném řádku i sloupci
+                const solid = (scene, x, y) => scene[(y * 512 + x) * 4 + 3] > 128;
+                let top = 512, bottom = 0;
+                for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) if (solid(sceneBody, x, y)) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
+                for (const scene of [sceneBody]) {
+                    for (let y = top; y < top + (bottom - top) * 0.5; y++) for (let x = 0; x < 512; x++) {
+                        if (solid(scene, x, y)) continue;
+                        let l = false, rr = false, u = false;
+                        for (let d = 1; d < 120 && !(l && rr && u); d++) { l = l || (x - d >= 0 && solid(scene, x - d, y)); rr = rr || (x + d < 512 && solid(scene, x + d, y)); u = u || (y - d >= 0 && solid(scene, x, y - d)); }
+                        if (l && rr && u) holes++;
+                    }
+                }
+                seam.sort((x, y) => x - y);
+                return { eyePx, eyeMax, seam: seam.length ? seam[seam.length >> 1] : 99, seamPx: seam.length, outBad: outBad / outPx, ghost, wing: wingPx / n, scene: sceneChanged / n, holes };
+            }, [data(body), data(`${body}-zavrene`), data(wings), data(`${body}-scena`), data(`${wings}-scena`)]);
+            results.push([wings, r]);
+            if (process.env.WINGS_DEBUG) console.log(wings, JSON.stringify(r));
+            assert.ok(r.eyePx > 300, `${wings}: oči nalezené (${r.eyePx} px)`);
+            assert.ok(r.eyeMax <= 24, `${wings}: vrstva křídel nesahá na oči (${JSON.stringify(r)})`);
+            assert.ok(r.seamPx > 500 && r.seam < 4, `${wings}: šev bez posunu (${JSON.stringify(r)})`);
+            assert.ok(r.outBad < 0.0005, `${wings}: mimo křídla stejná maska scény (${JSON.stringify(r)})`);
+            assert.ok(r.ghost < 40, `${wings}: maska s křídly neodkryje místo bez peří (${JSON.stringify(r)})`);
+            assert.ok(r.wing > 0.012, `${wings}: křídla se pohnula (${JSON.stringify(r)})`);
+            assert.ok(r.scene > 0.003, `${wings}: obrys sovy s křídly je jiný (${JSON.stringify(r)})`);
+            assert.ok(r.holes < 80, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
+        }
+        assert.equal(results.length, SPECIES.length * 4);
+    } finally {
+        await browser.close();
+    }
 });

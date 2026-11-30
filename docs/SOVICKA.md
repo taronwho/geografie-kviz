@@ -19,6 +19,22 @@
 - **Srdíčka při pohlazení:** lesklá SVG srdíčka s odleskem a jiskřičkami, shluk těsně nad hlavou té sovy, na kterou se klepnulo (v hnízdě
   i v lese), postupně vyskočí, stoupají s náhodným posunem a kýváním a vyblednou; „z z z“ spící sovy je u hlavy a při pohlazení zmizí.
   Při „omezit pohyb“ se jen prolnou.
+- **Pestré reakce na pohlazení (29. 11. 2026, `Nest.petReaction`, `nest-ui.js` petOwl):** každá sova počítá klepnutí za sebou (po 1,5 s
+  pauzy znovu od jedné) a reakce se stupňuje: 1. klepnutí srdíčka; 2.–3. radost (větší shluk srdíček, šťastné oči, zavrtění, občas
+  protřepání křídel, zvídavá se rozhlédne s „?“); 4.–7. rozjařená (noty a pohupování, piruetka s hvězdičkami, „Hú!“ s načepýřením,
+  protřepání křídel, tanec); od 8. klepnutí za sebou mírně otrávená (velké oči, spirála a hvězdičky kolem hlavy, „Hmpf!“ s obláčkem,
+  pak na chvíli uraženě odvrátí hlavu se zavřenýma očima). Podržení prstu = mazlení (spokojeně přivře oči, vrnící srdíčka, ospalá
+  i „z“), spící sova (i u babičky) jen pootevře jedno oko a zabručí („Mhm…“, „Chrr…“). Vzácně (6 %, od 2. klepnutí) překvapení: upustí
+  pírko, kýchne („Hepčí!“), zatancuje. Povaha mění váhy (veselá víc tančí, zvídavá se víc rozhlíží, hravá víc točí piruetky, statečná
+  se víc čepýří, mlsná občas „Mňam?“; mazlivá a klidná snesou víc klepnutí). Stejná reakce se hned neopakuje. Smutná
+  či nemocná sova se jen tiše raduje (srdíčka, šťastné oči), nerozjaří se ani neotráví. Efekty jsou malé SVG
+  a krátké texty u hlavy té sovy (velikost podle fáze), nejvýš 4 skupiny naráz a samy zmizí; zvuky jen přes `sound.js` (tiché „hú“,
+  noty, „hmpf“, kýchnutí, zabručení). V lese se po první kartičce sovy obrazovka nepřekresluje, takže se reakce stupňují i tam.
+  Při „omezit pohyb“ se nic nehýbe: oči, bubliny a efekty se jen prolnou.
+- **Křídla (protřepání):** ke každému tělu od mláděte snímek se zvednutými křídly (`docs/OBRAZKY.md` č. 930–981). Sova se v klidu
+  občas protřepe (v hnízdě náhodně po 8–17 s, v lese jako jeden z pohybů každé sovy) a protřepání je i jednou z reakcí na pohlazení:
+  přikrčí se a zavrtí, křídla se dvakrát zvednou a složí (snímek a maska scény se střídají natvrdo ve stejném okamžiku, asi 0,6 s).
+  Holátko křídla nemá: načepýří chmýří. Spící, smutná a nemocná sova se neprotřepává, při „omezit pohyb“ se křídla nezvedají.
 - **Přechod Hnízdo ↔ Soví les** (asi 1,7 s): kamera se z dutiny oddálí (scéna hnízda se zmenší přesně do dutiny dubu podle denní doby,
   `hnizdo-strom-*`), panorama `cesta-do-lesa` přejede zleva doprava s paralaxou světlušek a přiblíží se do Sovího lesa; zpět obráceně.
   Posílaná / vracená dospělá sova jde s kamerou (poskočí a cupitá po cestě, nelétá) až na svou polici či do hnízda. Klepnutí přechod
@@ -263,3 +279,13 @@ převod atomicky na serveru (sova a peříčka najednou), žádné zprávy/chat 
 - Technika **jako u výrazů Mudrlanta**: základní kresba těla vždy ve stejné pozici a velikosti, výrazy jako stejný obrázek s jinýma očima (skript vyřízne vrstvu), barvy peří přebarví skript.
 - Animace: **líhnutí**, **péče** (jí, koupe se, hraje si, usíná), **dech, mrkání, otočení hlavy**.
 - **Létání** se líbí, ale je otázka, zda bude vypadat opravdu dobře: návrh – nejdřív jen krátký „poskok s mávnutím“ (2 vrstvy křídel) a přelet ve voliéře jako plynulý oblouk; skutečné létání až po ukázce (GIF) a schválení.
+
+## 14. Vzhled obrazovek: les kolem scény (29. 11. 2026)
+
+Hráč chtěl, aby lišta potřeb, texty a panely ladily s malovanou scénou. Rozhodnutí (`src/input.css`, třídy `.hn-*`; obrázky `docs/OBRAZKY.md` č. 982–986):
+- **Dva materiály:** ve světlém režimu **pergamen** s písmem barvy kůry (#3a2716, vedlejší #6b4f35), v tmavém **tmavé dřevo** s krémovým písmem (#f6e9d0, vedlejší #cdb593). Podklad obrazovky je o stupeň tmavší než panely. Textury jsou malé bezešvé dlaždice vždy pod průsvitným přechodem, takže písmo má stálý kontrast (všude WCAG AA, hlavní písmo nad 10 : 1).
+- **Potřeby:** ukazatel je drážka s výplní podle stavu – mech (dost, s texturou mechu), med, jantar, šípek (málo). Hotová potřeba je mechová dlaždice s pečetí (zelené kolečko s fajfkou) a „hotovo“; široká dlaždice vejce má navíc dubový lístek v rohu. Nadpis „Co dnes potřebuje“ v barvě kůry s dubovou větvičkou, počet v medovém štítku (hotovo: mechovém).
+- **Scéna jako obraz v rámu:** tenká tmavá linka a světlá paspartu (v tmavém režimu dřevěný rám), vše stínem, ne okrajem, aby vrstvy scény seděly na pixel. Tlačítka na scéně (Soví les, Víc, Hnízdo, stránky voliéry) jsou **dřevěné cedulky** s jantarovými ikonami. Voliéra užší než místo pro ni má po stranách rozmazaný týž les.
+- **Hlavní tlačítko zůstává v barvě tématu** (vínová, lesní zelená…), ať Hnízdo patří do aplikace; měkká tlačítka, čipy a záložky Tržnice jsou papírové (dřevěné). Varování mají vlastní tón: chybí dečka = med, nemoc = šípek, lék v Tržnici = šípkový rámeček, vzácné vejce a věc = zlatý.
+- **Rozměry se nemění** (stejné výšky, rámečky jsou stíny), obrazovky se dál vejdou bez posouvání na 360×640 i 390×780. Nic se nehýbe navíc; jen stisk cedulky má krátký přechod, při „omezit pohyb“ bez něj.
+- **Obrys vajec ve scéně:** kreslený obrys vajec a skořápek je asi dvakrát silnější než u sov a na světlé skořápce působil jako tmavě vínový lem; maska scény ho ztenčí na tloušťku jako u sov (`scripts/hnizdo-art.py`, `EGG_RIM`). Samolepky mimo scénu (Tržnice, sklad) zůstávají beze změny.

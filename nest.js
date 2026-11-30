@@ -121,6 +121,8 @@
     const EGG_TIERS = { bezne: 'Běžné vejce', vzacne: 'Vzácné vejce' };
     const EGG_PRICE = { bezne: 80, vzacne: 350 };
     const STORE_MAX = 5;
+    // Nejvyšší číslo větve v Sovím lese (100 stránek po 6 větvích)
+    const MAX_PERCH = 600;
     const STORE_DAYS = 60;
     const STORE_COOL_FEATHERS = 10;
     // Hlídání: 2× za kalendářní rok zdarma, další s babičkou sovou; každé nejvýš 14 dní
@@ -199,7 +201,8 @@
             done: cleanDayMap(raw.done, ALL_NEEDS), sick: cleanDayMap(raw.sick, ILL_IDS), cured: cleanDayMap(raw.cured, ILL_IDS),
             name: cleanName(raw.name), nameAt: num(raw.nameAt, 1e13), pet: isDay(raw.pet) ? raw.pet : '',
             w: WHERE.includes(raw.w) ? raw.w : 'sklad', at: num(raw.at, 1e13), adult: isDay(raw.adult) ? raw.adult : '',
-            end: ENDS.includes(raw.end) ? raw.end : '', endDay: isDay(raw.endDay) ? raw.endDay : '', endCare: isDay(raw.endCare) ? raw.endCare : ''
+            end: ENDS.includes(raw.end) ? raw.end : '', endDay: isDay(raw.endDay) ? raw.endDay : '', endCare: isDay(raw.endCare) ? raw.endCare : '',
+            pe: Number.isInteger(raw.pe) && raw.pe >= 0 && raw.pe < MAX_PERCH ? raw.pe : -1, peAt: num(raw.peAt, 1e13)
         };
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -420,7 +423,7 @@
         const colors = Object.keys(EGG_COLORS);
         return { s: shapes[Math.floor(rand(seed, `${key}|tvar`) * shapes.length)], c: colors[Math.floor(rand(seed, `${key}|barva`) * colors.length)] };
     };
-    const newCreature = (eg, day, w, now) => ({ eg, sp: '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '' });
+    const newCreature = (eg, day, w, now) => ({ eg, sp: '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 });
     const addCreature = (state, id, creature) => { if (has(state.c, id) || has(state.x, id)) return false; state.c[id] = creature; return true; };
     const stored = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'sklad').sort((a, b) => (state.c[a].st < state.c[b].st ? -1 : 1));
     const waiting = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'wait');
@@ -585,6 +588,57 @@
         if (!c || !c.hatched) return fail(input, '');
         c.pet = today;
         return { state, ok: true };
+    };
+
+    // --- Reakce na pohlazení (nest-ui.js, v hnízdě i v Sovím lese) ---
+    // Klepnutí do PET_DECAY ms od předchozího na tutéž sovu navýší počítadlo, jinak se začíná znovu od 1. Reakce se stupňuje:
+    // 1 srdíčka (vždy, i u zvídavé); 2–3 radost (větší shluk srdíček, šťastné oči, zavrtění, občas protřepání křídel); 4–7 rozjařená (noty, piruetka,
+    // „Hú!“ s načepýřením, protřepání křídel, tanec); od PET_GRUMPY klepnutí za sebou otrávená (spirálky v očích, „Hmpf!“, na chvíli
+    // otočí hlavu). Dlouhé podržení = spokojeně přivře oči (vrnící srdíčka, i ve spánku), spící sova jen pootevře jedno oko a zabručí.
+    // Vzácně (PET_SURPRISE, od druhého klepnutí) překvapení: upustí pírko, kýchne, zatancuje. Povaha (od fáze PERSONALITY_FROM) mění váhy: zvídavá se víc rozhlíží,
+    // veselá víc tančí, hravá víc točí piruetky, statečná se víc čepýří, klidná a mazlivá snesou víc klepnutí. Opakování stejné reakce
+    // hned po sobě se vyhýbá. rnd = náhoda 0–1 (testy podstrčí řadu čísel). Vrací { id, tier (0 zvláštní, 1–4 stupeň), bubble }.
+    const PET_DECAY = 1500;
+    const PET_GRUMPY = 8;
+    const PET_SURPRISE = 0.06;
+    const PET_REACTIONS = ['srdicka', 'radost', 'rozhled', 'noty', 'piruet', 'hu', 'kridla', 'tanec', 'otravena', 'mazleni', 'rozespala', 'pirko', 'kychnuti'];
+    const PET_POOLS = {
+        2: { radost: 4, kridla: 1.2, rozhled: 0.6 },
+        3: { noty: 2, piruet: 2, hu: 2, kridla: 2.2, tanec: 1, rozhled: 0.6 },
+        surprise: { pirko: 1, kychnuti: 1, tanec: 1 }
+    };
+    const PET_BIAS = {
+        zvidava: { rozhled: 3 }, vesela: { tanec: 3, noty: 1 }, hrava: { piruet: 2, tanec: 1 }, statecna: { kridla: 2, hu: 1 },
+        klidna: { radost: 2, piruet: -1.5 }, mazliva: { radost: 2 }, mlsna: { hu: 1 }, ospala: { radost: 1, piruet: -1 }
+    };
+    const PET_GRUMPY_EXTRA = { mazliva: 3, klidna: 2 };
+    const petCombo = (prev, now) => (prev && now >= prev.at && now - prev.at <= PET_DECAY ? { n: prev.n + 1, at: now } : { n: 1, at: now });
+    const petPick = (weights, rnd, avoid) => {
+        let list = Object.entries(weights).filter(([, w]) => w > 0);
+        if (list.length > 1) list = list.filter(([id]) => id !== avoid);
+        let roll = rnd() * list.reduce((sum, [, w]) => sum + w, 0);
+        for (const [id, w] of list) if ((roll -= w) < 0) return id;
+        return list[list.length - 1][0];
+    };
+    const petReaction = ({ n = 1, hold = false, asleep = false, phase = 5, pers = '', last = '', rnd = Math.random } = {}) => {
+        const p = phase >= PERSONALITY_FROM ? pers : '';
+        const bias = PET_BIAS[p] || {};
+        const weigh = (pool) => Object.fromEntries(Object.entries(pool).map(([id, w]) => [id, w + (bias[id] || 0)]));
+        const bubble = (id) => {
+            if (id === 'hu') return p === 'mlsna' && rnd() < 0.5 ? 'Mňam?' : 'Hú!';
+            if (id === 'otravena') return 'Hmpf!';
+            if (id === 'kychnuti') return 'Hepčí!';
+            if (id === 'rozhled') return '?';
+            if (id === 'rozespala') return rnd() < 0.5 ? 'Mhm…' : 'Chrr…';
+            return '';
+        };
+        const out = (id, tier) => ({ id, tier, bubble: bubble(id) });
+        if (hold) return out('mazleni', 0);
+        if (asleep) return out('rozespala', 0);
+        if (n >= PET_GRUMPY + (PET_GRUMPY_EXTRA[p] || 0)) return out('otravena', 4);
+        if (n <= 1) return out('srdicka', 1);
+        if (rnd() < PET_SURPRISE) return out(petPick(weigh(PET_POOLS.surprise), rnd, last), 0);
+        return out(petPick(weigh(PET_POOLS[n <= 3 ? 2 : 3]), rnd, last), n <= 3 ? 2 : 3);
     };
 
     // --- Odměny z her (napojení v app.js: jedno volání na konci hry) ---
@@ -786,7 +840,7 @@
         const state = clone(input);
         const c = state.c[id];
         if (!c || c.w !== 'nest' || !isAdult(c)) return fail(input, 'Do Sovího lesa může jen dospělá sova.');
-        c.w = 'forest'; c.at = now;
+        c.w = 'forest'; c.at = now; c.pe = -1; c.peAt = now;
         return { state, ok: true };
     };
     const canBringHome = (state) => { const id = nestId(state); return !id || isAdult(state.c[id]); };
@@ -796,8 +850,8 @@
         if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
         if (!canBringHome(state)) return fail(input, 'Hnízdo není prázdné.');
         const current = nestId(state);
-        if (current) { state.c[current].w = 'forest'; state.c[current].at = now; }
-        c.w = 'nest'; c.at = now; c.adult = c.adult || today;
+        if (current) { state.c[current].w = 'forest'; state.c[current].at = now; state.c[current].pe = -1; state.c[current].peAt = now; }
+        c.w = 'nest'; c.at = now; c.adult = c.adult || today; c.pe = -1; c.peAt = now;
         return { state, ok: true, swapped: current };
     };
     const sellPrice = (c) => {
@@ -830,6 +884,39 @@
     // --- Soví les: dospělé sovy, pohlazení a dárky ---
     const PERCHES = 6;
     const forest = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'forest').sort((a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1));
+    // Větve v lese: { číslo větve: id }. Sova s vybranou větví (pe ≥ 0) sedí na ní (o stejnou větev z dvou zařízení rozhodne novější
+    // přesazení), ostatní v pořadí příletu na první volné. Větve 0–5 jsou 1. stránka, 6–11 druhá…
+    const forestSlots = (state) => {
+        const ids = forest(state);
+        const slots = {};
+        const placed = ids.filter(id => state.c[id].pe >= 0).sort((a, b) => (state.c[b].peAt - state.c[a].peAt) || (a < b ? -1 : 1));
+        const seated = new Set();
+        for (const id of placed) { const p = state.c[id].pe; if (!has(slots, p)) { slots[p] = id; seated.add(id); } }
+        let next = 0;
+        for (const id of ids) {
+            if (seated.has(id)) continue;
+            while (has(slots, next)) next++;
+            slots[next] = id;
+        }
+        return slots;
+    };
+    const forestPages = (state) => Math.max(1, Math.ceil((Math.max(-1, ...Object.keys(forestSlots(state)).map(Number)) + 1) / PERCHES));
+    // Přesadit sovu na jinou větev (i na jinou stránku); obsazenou větev si sovy vymění. Při prvním přesazení se ostatním sovám
+    // jejich větve zapamatují (peAt 0), ať se nic samo nepřeskupí, když se nějaká větev uvolní.
+    const movePerch = (input, id, slot, now = Date.now()) => {
+        const c = input.c[id];
+        if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
+        if (!Number.isInteger(slot) || slot < 0 || slot >= MAX_PERCH) return fail(input, 'Tahle větev neexistuje.');
+        const slots = forestSlots(input);
+        const from = Number(Object.keys(slots).find(key => slots[key] === id));
+        if (from === slot) return { state: input, ok: true, moved: false, swapped: '' };
+        const state = clone(input);
+        for (const [key, other] of Object.entries(slots)) if (state.c[other].pe < 0) { state.c[other].pe = Number(key); state.c[other].peAt = 0; }
+        const other = slots[slot] || '';
+        state.c[id].pe = slot; state.c[id].peAt = now;
+        if (other) { state.c[other].pe = from; state.c[other].peAt = now; }
+        return { state, ok: true, moved: true, swapped: other };
+    };
     const memories = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'memory').sort((a, b) => (state.c[b].endDay > state.c[a].endDay ? 1 : -1));
     const giftReady = (state, id, today) => {
         const c = state.c[id];
@@ -858,7 +945,8 @@
             grown: unionDays(x.grown, y.grown, 120), gn: Math.max(x.gn, y.gn), boost: unionDays(x.boost, y.boost, 120),
             done: maxMap(x.done, y.done), sick: maxMap(x.sick, y.sick), cured: maxMap(x.cured, y.cured),
             name: y.nameAt > x.nameAt ? y.name : x.name || y.name, nameAt: Math.max(x.nameAt, y.nameAt), pet: maxDay(x.pet, y.pet),
-            w: newer.w, at: newer.at, adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare
+            w: newer.w, at: newer.at, adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare,
+            pe: y.peAt > x.peAt ? y.pe : x.pe, peAt: Math.max(x.peAt, y.peAt)
         };
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
@@ -1114,6 +1202,8 @@
     };
     // Obrázky: tělo sovy podle druhu, fáze a výrazu; vejce podle tvaru (barvu doplní třída nest-ui.js)
     const owlArt = (sp, phase, expr = 'base') => `${ART}/hnizdo-${sp}-${Math.max(1, Math.min(5, phase))}${expr && expr !== 'base' ? `-${expr}` : ''}.webp`;
+    // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
+    const wingArt = (sp, phase) => (phase >= 2 ? `${ART}/hnizdo-${sp}-${Math.min(5, phase)}-kridla.webp` : '');
     const eggArt = (shape) => `${ART}/vejce-${shape}.webp`;
 
     return {
@@ -1121,10 +1211,10 @@
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, PERCHES, MARKET_ITEMS,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, eggArt, itemArt, cleanName, started,
+        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive
     };
 });
