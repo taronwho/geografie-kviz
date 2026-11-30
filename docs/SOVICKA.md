@@ -31,6 +31,11 @@
   a krátké texty u hlavy té sovy (velikost podle fáze), nejvýš 4 skupiny naráz a samy zmizí; zvuky jen přes `sound.js` (tiché „hú“,
   noty, „hmpf“, kýchnutí, zabručení). V lese se po první kartičce sovy obrazovka nepřekresluje, takže se reakce stupňují i tam.
   Při „omezit pohyb“ se nic nehýbe: oči, bubliny a efekty se jen prolnou.
+- **Větve v Sovím lese (30. 11.):** hráč si sovy rozsadí sám (okno sovy → Přesadit; volné větve svítí, k dispozici je i jedna prázdná
+  stránka navíc, na obsazené větvi se sovy vymění). Číslo větve `pe` (0–599) a čas přesazení `peAt` jsou u sovy; při prvním přesazení
+  se ostatním zapamatují jejich větve, ať se nic samo nepřeskupí. Nová sova v lese sedne na první volnou větev.
+- **Vypuštění do divočiny (29. 11.):** sova z lesa jde po potvrzení vypustit natrvalo (vzpomínka „V divočině“, 15 peříček, ze vzácného
+  vejce 30). **Turnaj:** 1.–3. místo dá odměnu do Hnízda (vítěz 80 % vzácné vejce, 2. místo 35 %, 3. místo 20 %, jinak peříčka).
 - **Křídla (protřepání):** ke každému tělu od mláděte snímek se zvednutými křídly (`docs/OBRAZKY.md` č. 930–981). Sova se v klidu
   občas protřepe (v hnízdě náhodně po 8–17 s, v lese jako jeden z pohybů každé sovy) a protřepání je i jednou z reakcí na pohlazení:
   přikrčí se a zavrtí, křídla se dvakrát zvednou a složí (snímek a maska scény se střídají natvrdo ve stejném okamžiku, asi 0,6 s).

@@ -198,6 +198,9 @@
         // Vypuštění sovy z lesa (nest.js release): kdo má v Sovím lese aspoň 2 sovy
         { id: 'hnizdo-divocina', icon: 'feather', after: 10, title: 'Vypustit sovu do divočiny', text: 'Sovu v Sovím lese můžeš vypustit do divočiny. Klepni na ni a pak na její jméno v kartičce dole. Odletí natrvalo, vzpomínka na ni zůstane a na rozloučenou ti nechá pár peříček.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
+        // Přesazení sovy na jinou větev (nest.js movePerch): kdo má v Sovím lese aspoň 2 sovy
+        { id: 'hnizdo-vetve', icon: 'map-pin', after: 8, title: 'Sovy na větvích', text: 'Sovy v Sovím lese si můžeš rozsadit, jak chceš. Klepni na sovu, pak na její jméno v kartičce a zvol Přesadit. Ukážou se volné větve, i na dalších stránkách. Klepnutím na jinou sovu si místa vymění.',
+            ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
         { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',
             action: { kind: 'tournaments', label: 'Turnaje' }, ready: (u) => Boolean(u.nest), used: () => false },

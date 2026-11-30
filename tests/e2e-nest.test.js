@@ -332,6 +332,47 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await context.close();
     });
 
+    await t.test('Soví les: sova jde přesadit na libovolnou větev i na další stránku, na obsazené se sovy vymění', async () => {
+        const { context, tab, problems } = await open({ entries: withNest(seeded({ growth: 20, forest: 3 })) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.click('[data-action="nest-forest"]');
+        await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="les-0"]');
+        await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 8000 });
+        assert.equal(await tab.$('[data-free-perch]'), null, 'bez přesazování žádné kroužky');
+        await tab.click('[data-action="nest-owl"][data-id="les-0"]');
+        await tab.click('[data-forest-card] [data-action="nest-owl-info"]');
+        await tab.click('#dialog-overlay [data-perch-start]');
+        await tab.waitForSelector('[data-perch-move] [data-perch-bar]');
+        assert.equal(await tab.$$eval('[data-free-perch]', els => els.length), 3, 'tři volné větve na první stránce');
+        assert.ok(await tab.$('.hn-moving[data-id="les-0"]'), 'přesazovaná sova svítí');
+        await assertFits(tab, 'Soví les – přesazování');
+        await shot(tab, 'les-presazovani');
+        // Na volnou větev
+        await tab.click('[data-free-perch="4"]');
+        await tab.waitForFunction(() => { const el = document.querySelector('[data-action="nest-owl"][data-id="les-0"]'); return el && el.dataset.perch === '4'; });
+        let slots = Nest.forestSlots(await nestState(tab));
+        assert.deepEqual([slots[0], slots[4]], [undefined, 'les-0']);
+        assert.ok(await tab.$('[data-free-perch="0"]'), 'uvolněná větev je volná');
+        // Na obsazenou: výměna
+        await tab.click('[data-action="nest-owl"][data-id="les-1"]');
+        await tab.waitForFunction(() => { const el = document.querySelector('[data-action="nest-owl"][data-id="les-0"]'); return el && el.dataset.perch === '1'; });
+        slots = Nest.forestSlots(await nestState(tab));
+        assert.deepEqual([slots[1], slots[4]], ['les-0', 'les-1']);
+        // Na další stránku
+        await tab.click('[data-action="nest-forest-page"][data-dir="1"]');
+        await tab.waitForSelector('[data-free-perch="2"]');
+        await tab.click('[data-free-perch="2"]');
+        await tab.waitForSelector('[data-action="nest-owl"][data-id="les-0"][data-slot="8"]');
+        await tab.click('[data-action="nest-perch-cancel"]');
+        await tab.waitForFunction(() => !document.querySelector('[data-perch-move]'));
+        assert.equal(await tab.$('[data-free-perch]'), null);
+        assert.equal(Nest.forestSlots(await nestState(tab))[8], 'les-0');
+        assert.match(await tab.textContent('[data-action="nest-forest-page"][data-dir="1"] + span, [data-action="nest-forest-page"][data-dir="-1"] + span'), /2\/2/);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('prázdné hnízdo: řádek na Dnes, vejce samo nepřibude, vložit ze skladu nebo koupit v Tržnici', async () => {
         const { context, tab, problems } = await open({ entries: withNest(seeded({ place: 'forest', stored: 2, v: 2 })) });
         assert.match(await tab.textContent('#nest-row'), /Hnízdo je prázdné · Vložit vejce/);
