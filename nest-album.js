@@ -70,15 +70,18 @@
     };
     // Okno Album: jen to, co hráč už objevil (i vypuštění a ve vzpomínkách). Neobjevené druhy ani barvy se neukazují ani nepočítají
     // (žádné siluety, žádné „X z Y“), aby každé líhnutí a každá dospělost zůstaly překvapením (přání hráče 30. 11. 2026).
-    const albumHtml = (state) => {
+    // owned (oddíl 23): klíč druh|barva → id tvorů, které hráč má (les, hnízdo, vzpomínky); jejich dlaždice je tlačítko na sběratelskou kartu
+    const albumHtml = (state, owned = {}) => {
         const data = Nest.album(state);
         const tile = (sp, col) => {
             const look = col === 'puvodni' ? sp : `${sp}~${col}`;
             const name = Nest.hasColors(sp) ? Nest.COLORS[col].name : Nest.SPECIES[sp].short;
-            return `<div data-album-tile="${sp}|${col}" data-got role="img" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}`)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center">
-                <span class="relative block h-11 w-11">${img(Nest.owlArt(look, 5), 'absolute inset-0 h-full w-full object-contain')}${sparkle(look)}${sparkler(look, 5, true)}</span>
-                <span class="hn-ink block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${esc(name)}</span>
-            </div>`;
+            const ids = owned[`${sp}|${col}`] || [];
+            const inner = `<span class="relative block h-11 w-11">${img(Nest.owlArt(look, 5), 'absolute inset-0 h-full w-full object-contain')}${sparkle(look)}${sparkler(look, 5, true)}</span>
+                <span class="hn-ink block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${esc(name)}</span>`;
+            return ids.length
+                ? `<button type="button" data-album-tile="${sp}|${col}" data-got data-album-card="${esc(ids.join(','))}" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}. Ukázat sběratelskou kartu`)}" class="hn-panel relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center"><i data-lucide="layers" class="hn-accent absolute right-0.5 top-0.5 h-3 w-3" aria-hidden="true"></i>${inner}</button>`
+                : `<div data-album-tile="${sp}|${col}" data-got role="img" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}`)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center">${inner}</div>`;
         };
         const owls = data.list.filter(item => !Nest.hasColors(item.sp) && item.colors[0].got);
         const creatures = data.list.filter(item => Nest.hasColors(item.sp) && item.colors.some(col => col.got));
@@ -91,7 +94,7 @@
         return `<div data-nest-album class="flex flex-col gap-3">
             <div class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2">
                 <p class="hn-ink flex items-baseline justify-between gap-2 text-[14px] font-black"><span>Objeveno</span><span data-album-count class="tabular-nums">${data.have}</span></p>
-                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Tvorové a barvy, které už u tebe vyrostly, i vypuštění a ti ve vzpomínkách. Co dalšího se může vylíhnout, je vždycky překvapení.</p>
+                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Tvorové a barvy, které už u tebe vyrostly, i vypuštění a ti ve vzpomínkách. Co dalšího se může vylíhnout, je vždycky překvapení. Klepnutím na tvora, kterého máš, ukážeš jeho kartu.</p>
             </div>
             ${creatures.length ? section('Super vzácní tvorové', creatureRows) : ''}
             ${owls.length ? section('Sovy', owlGrid) : ''}

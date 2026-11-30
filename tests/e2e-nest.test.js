@@ -100,7 +100,7 @@ const seeded = ({ growth = 20, items = {}, feathers = 120, forest = 0, egg = fal
     const grown = Array.from({ length: growth }, (_, i) => ago(growth + 3 - i));
     const owl = {
         eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: 'pustik', got: ago(growth + 10), hatched: egg ? '' : ago(growth), grown, gn: 0, boost: [],
-        done: egg ? { teplo: ago(1) } : { hlad: ago(1 + sickDays), cistota: ago(1), nalada: ago(1), odpocinek: ago(1) }, sick: {}, cured: {},
+        done: egg ? { teplo: ago(1) } : { hlad: ago(1 + sickDays), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {},
         name: egg ? '' : 'Pírko', nameAt: 1, pet: '', w: place, at: 1, end: '', endDay: '', endCare: ''
     };
     if (place === 'forest') Object.assign(owl, { gn: 70, grown: [], done: {}, adult: ago(5) });
@@ -208,7 +208,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         assert.equal(after.c['e-prvni'].name, 'Hvězdička');
         assert.ok(Nest.SPECIES_IDS.includes(after.c['e-prvni'].sp));
         assert.match(await tab.textContent('#nest-screen h1'), /Hvězdička/);
-        assert.match(await tab.textContent('[data-nest-count]'), /0\/4/);
+        assert.match(await tab.textContent('[data-nest-count]'), /0\/5/);
         assert.deepEqual(problems, []);
         await context.close();
     });
@@ -216,7 +216,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
     await t.test('sovička: péče s předmětem i zdarma, nemoc a lék, pohlazení', async () => {
         const state = seeded({ growth: 20, items: { brouci: 2, koupel: 1 }, sickDays: 5 });
         const { context, tab, problems } = await open({ entries: withNest(state) });
-        assert.match(await tab.textContent('#nest-row'), /Co dnes potřebuje 0\/4/);
+        assert.match(await tab.textContent('#nest-row'), /Co dnes potřebuje 0\/5/);
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="2"]');
         // Hlad 6 dní: bolení bříška; výchozí záložka Léky, lék chybí → výzva s koupí rovnou v záložce
@@ -240,8 +240,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await pickTab(tab, 'odpocinek');
         await tab.waitForSelector(cardSel('lampicka'));
         assert.equal(await tab.$(cardSel('')), null, 'první uspání za den zdarma nejde');
-        for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', ''], ['odpocinek', 'lampicka']]) await useCard(tab, need, item);
-        assert.match(await tab.textContent('[data-nest-count]'), /4\/4/);
+        for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', ''], ['odpocinek', 'lampicka'], ['voda', '']]) await useCard(tab, need, item);
+        assert.match(await tab.textContent('[data-nest-count]'), /5\/5/);
         s = await nestState(tab);
         assert.ok(s.c['e-prvni'].grown.includes(day), 'celý seznam a zdravá: den se počítá do růstu');
         assert.equal(Nest.balance(s).items.lampicka, undefined, 'lampička se spotřebovala');
@@ -1360,13 +1360,13 @@ const xago = (n) => Nest.addDays(XDAY, -n);
 // '' = žádný) nebo jinde (w); forest = druhy v lese
 const xmasSeed = ({ phase = 3, w = 'krmitko', forest = [], day = XDAY } = {}) => {
     const back = (n) => Nest.addDays(day, -n);
-    const base = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: 'pustik', got: back(30), hatched: back(25), grown: [], gn: Nest.GROW[2] + 2, boost: [], done: { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
+    const base = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: 'pustik', got: back(30), hatched: back(25), grown: [], gn: Nest.GROW[2] + 2, boost: [], done: { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1), voda: back(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
     const c = { 'e-prvni': base };
     if (phase !== '') {
         const egg = phase === 0 || phase === 'ready';
         // Hýlek roste rychleji (Nest.growOf('hyl'): vejce 3 dny, fáze 4/5/5/5)
         c.hyl = { ...JSON.parse(JSON.stringify(base)), eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', w, at: 2, name: egg ? '' : 'Červánek', hatched: egg ? '' : back(20), got: egg ? back(7) : back(25),
-            gn: phase === 'ready' ? Nest.growOf('hyl')[1] : egg ? 2 : phase >= 5 ? 75 : Nest.growOf('hyl')[phase] + 1, done: egg ? { teplo: back(1) } : { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1) }, adult: phase >= 5 ? back(3) : '' };
+            gn: phase === 'ready' ? Nest.growOf('hyl')[1] : egg ? 2 : phase >= 5 ? 75 : Nest.growOf('hyl')[phase] + 1, done: egg ? { teplo: back(1) } : { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1), voda: back(1) }, adult: phase >= 5 ? back(3) : '' };
     }
     forest.forEach((sp, i) => { c[`les-${i}`] = { ...JSON.parse(JSON.stringify(base)), sp, gn: 75, w: 'forest', at: 3 + i, name: ['Hůhů', 'Mžourek', 'Šiška'][i % 3], done: {}, adult: back(9) }; });
     return { v: 2, seed: 'testseed', start: back(40), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: back(2), f: 150, i: { decka: 3, brouci: 4, koupel: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
@@ -1388,11 +1388,11 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
 
     await t.test('cedulka Krmítko v Hnízdě, posun do krmítka a zpět, péče v krmítku, řádek na Dnes s oběma, vánoční ozdoby', async () => {
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: XMAS, entries: withNest(xmasSeed({ phase: 3 })) });
-        // Dnes: jeden řádek pro hnízdo i krmítko (oba obrázky, společný seznam péče 0/8)
+        // Dnes: jeden řádek pro hnízdo i krmítko (oba obrázky, společný seznam péče 0/10: od verze 6 pět potřeb u každého)
         await tab.waitForSelector('#nest-row');
         const row = await tab.textContent('#nest-row');
         assert.match(row, /Pírko a Červánek/);
-        assert.match(row, /Co dnes potřebuje 0\/8/);
+        assert.match(row, /Co dnes potřebuje 0\/10/);
         assert.equal(await tab.$$eval('#nest-row img', imgs => imgs.filter(i => /hnizdo-(pustik|hyl)-/.test(i.getAttribute('src'))).length), 2);
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"]');
@@ -1894,7 +1894,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
 
     await t.test('pohrát si a uspat znovu: zdarma, jen pro radost, bez odměn; krmení dál jednou', async () => {
         const state = seeded({ growth: 20, items: { klubicko: 1, brouci: 1 }, v: Nest.VERSION });
-        state.c['e-prvni'].done = { hlad: day, cistota: ago(1), nalada: day, odpocinek: day };
+        state.c['e-prvni'].done = { hlad: day, cistota: ago(1), nalada: day, odpocinek: day, voda: day };
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(state) });
         await tab.click('#nest-row');
         // Výchozí záložka je první nesplněná potřeba (Vykoupat); hotové záložky jsou mechové s pečetí a ukazatelem
@@ -1921,7 +1921,9 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         assert.match(await tab.textContent(cardSel('')), /Uspat znovu/);
         await tab.click(cardSel(''));
         await tab.waitForSelector('[data-nest-creature].hn-do-sleep');
-        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo')), before, 'stav beze změny: žádná peříčka, růst ani útrata');
+        // (od oddílu 23 se hraní a uspání pro radost zapíše jen do záznamu dne pro schopnosti, state.act; jinak se nic nezmění)
+        const plain = (text) => { const st = Nest.parse(JSON.parse(text)); delete st.act; return JSON.stringify(st); };
+        assert.equal(plain(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))), plain(before), 'stav beze změny: žádná peříčka, růst ani útrata');
         // Krmení: na dnes hotovo, karta je vidět, ale nejde použít ani přetáhnout
         await pickTab(tab, 'hlad');
         assert.match(await tab.textContent(cardSel('brouci')), /Na dnes hotovo/);
@@ -1930,7 +1932,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await tab.click(cardSel('brouci'));
         await tab.waitForFunction(() => /Na dnes už hotovo/.test((document.getElementById('toast') || {}).textContent || ''));
         assert.equal(await tab.$('#dialog-overlay'), null);
-        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo')), before);
+        assert.equal(plain(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))), plain(before));
         await assertFits(tab, 'Hnízdo se znovu hratelnými záložkami');
         assert.deepEqual(problems, []);
         await context.close();
@@ -1975,15 +1977,15 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
             assert.equal(await tab.$('[data-action="nest-items"]'), null, 'košík Zásoba na scéně už není');
             const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => ({ id: el.dataset.tab, text: el.textContent.trim().replace(/\s+/g, ' '), bar: Boolean(el.querySelector('.hn-track .hn-fill[data-fill]')), count: (el.querySelector('[data-tab-count]') || {}).textContent || '', on: el.getAttribute('aria-selected'), role: el.getAttribute('role') })));
-            // (Navíc = potřeby navíc z oddílu 22: voda, učení, úklid, v zimě teplo; počet podle toho, co dnes čeká)
-            assert.deepEqual(tabs.map(x => x.id), ['hlad', 'cistota', 'nalada', 'odpocinek', 'navic', 'leky', 'posily']);
-            assert.deepEqual(tabs.map(x => x.text.replace(/\d+$/, '').trim()), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Uspat', 'Navíc', 'Léky', 'Posilovače']);
-            assert.deepEqual(tabs.map(x => x.bar), [true, true, true, true, false, false, false], 'potřeby mají ukazatel, Navíc, Léky a Posilovače počet');
-            assert.match(tabs[4].count, /^[1-4]$/, 'potřeby navíc, které dnes čekají');
-            assert.deepEqual(tabs.map(x => x.count).filter((x, i) => i !== 4), ['', '', '', '', '1', '1'], 'lékárnička, vitamíny (teplý kámen je jen pro vejce)');
-            assert.deepEqual(tabs.map(x => x.on), ['true', 'false', 'false', 'false', 'false', 'false', 'false'], 'výchozí: první nesplněná potřeba');
+            // (od verze 6 je miska s vodou pátá potřeba se zeleným ukazatelem; Navíc = učení, úklid, v zimě teplo; počet podle toho, co dnes čeká)
+            assert.deepEqual(tabs.map(x => x.id), ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda', 'navic', 'leky', 'posily']);
+            assert.deepEqual(tabs.map(x => x.text.replace(/\d+$/, '').trim()), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Uspat', 'Napojit', 'Navíc', 'Léky', 'Posilovače']);
+            assert.deepEqual(tabs.map(x => x.bar), [true, true, true, true, true, false, false, false], 'potřeby mají ukazatel, Navíc, Léky a Posilovače počet');
+            assert.match(tabs[5].count, /^[1-3]$/, 'potřeby navíc, které dnes čekají');
+            assert.deepEqual(tabs.map(x => x.count).filter((x, i) => i !== 5), ['', '', '', '', '', '1', '1'], 'lékárnička, vitamíny (teplý kámen je jen pro vejce)');
+            assert.deepEqual(tabs.map(x => x.on), ['true', 'false', 'false', 'false', 'false', 'false', 'false', 'false'], 'výchozí: první nesplněná potřeba');
             assert.ok(tabs.every(x => x.role === 'tab'));
-            assert.match(await tab.textContent('[data-nest-count]'), /0\/4/);
+            assert.match(await tab.textContent('[data-nest-count]'), /0\/5/);
             // Karty: obrázek, název, počet, účinek, rámeček podle vzácnosti
             assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.item)), ['brouci', 'zizalky', 'mysi-susenka']);
             assert.match(await tab.textContent(cardSel('brouci')), /2×\s*Miska s brouky\s*Hlad \+1/);
@@ -2014,7 +2016,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             await tab.click('[data-action="nest-switch"]');
             await tab.waitForSelector('#nest-krmitko [data-nest-inv][data-tab="hlad"]');
             assert.equal(await tab.$('#nest-krmitko [data-action="nest-items"]'), null);
-            assert.equal(await tab.$$eval('#nest-krmitko [data-action="nest-tab"]', els => els.length), 7, 'i s Navíc');
+            assert.equal(await tab.$$eval('#nest-krmitko [data-action="nest-tab"]', els => els.length), 8, 'i s miskou s vodou a Navíc');
             await assertFits(tab, `Krmítko s inventářem ${viewport.width} ${colorScheme}`);
             // Víc: Zásoba zůstala jako přehled (bez Použít), s vysvětlením, kde se věci používají
             await tab.click('#nest-krmitko [data-action="nest-menu"]');

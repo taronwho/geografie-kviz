@@ -609,6 +609,14 @@ Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají 
 Výběr hráče z brainstormu (logika `nest.js` oddíl „Oddíl 22“, obrazovky `nest-ui.js`, foťák `nest-photo.js`, vzhled `src/input.css`,
 testy `tests/nest-novinky.test.js` a `tests/e2e-nest-novinky.test.js`, obrázky `docs/OBRAZKY.md` oddíl 52, vygenerované a zapojené).
 
+**Změna 30. 11. 2026 večer (přání hráče, verze uložení 6): miska s vodou je pátá povinná potřeba**, už ne bonus v záložce Navíc.
+Počítá se do „Co dnes potřebuje 0/5“ (Hnízdo, krmítko i Dnes), do růstu, do jisker z oddílu 23 i do zanedbání; 5 dní bez vody =
+nemoc **Žízeň** („Má sucho v krku a nechce si hrát.“), lék **Čerstvá voda s minerály** (12 peříček, chybějící dá denní balíček)
+nebo lékárnička. Miska je zdarma (`FREE_NEEDS`) a má vlastní záložku **Napojit** se zeleným ukazatelem mezi základními potřebami
+(osm záložek v jednom řádku, `hn-itabs-full`). **Robot nepije**: tutéž potřebu má jako **olejíček** (záložka Namazat, `WATER_NEED`).
+Vejce potřebuje dál jen teplo. Starší uložení: voda dostane den poslední dosavadní péče (nepočítá se zpětně, den přechodu nikoho
+nepotrestá, dosavadní růst platí). Text níže o „čtyřech“ potřebách platí od té doby o pěti.
+
 **Hlavní zásada: víc věcí, ne víc povinností.** Čtyři základní potřeby (hlad, čistota, nálada, odpočinek; u vejce teplo) zůstávají
 jediné povinné: jen ony jsou v „Co dnes potřebuje X/Y“ (na Dnes i v Hnízdě), jen ony počítají růst a jen z nich přichází nemoc,
 smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost, nikdy nic nezhorší, nezastaví růst ani nezpůsobí nemoc
@@ -627,8 +635,8 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
 - **Potřeby navíc** (`EXTRA_NEEDS`, jen vylíhnutý mladý tvor doma, ne vejce, dospělý ani při hlídání), všechny v jedné záložce
   **Navíc** (za potřebami, s hvězdičkou a počtem toho, co dnes čeká; vše hotovo = pečeť). Výchozí záložka se na Navíc přepne až po
   splnění základní péče. Na Dnes se nic nemění.
-  - **Miska s vodou** (žízeň): každý den, zdarma, 1 peříčko. Speciality: tučňák ledová voda a albatros (oba pijí mořskou vodu, sůl
-    vylučují žlázou), axolotl a ptakopysk čerstvá voda s faktem; **robot nepije** (potřebu nemá).
+  - **Miska s vodou** (od verze 6 základní potřeba, viz výše): každý den, zdarma, 1 peříčko. Speciality: tučňák ledová voda a albatros
+    (oba pijí mořskou vodu, sůl vylučují žlázou), axolotl a ptakopysk čerstvá voda s faktem; robot místo vody olejíček.
   - **Učení** (otázka z kvízu): **občas, ne denně** – objeví se nejdřív 2 dny po posledním naučení (od vylíhnutí), tedy asi 3× týdně.
     Otázka je jedna výběrová otázka připravená stejně jako Jednohubka (`deps.question` v `app.js`, náhodné téma z Mixu, krátký
     popis do 200 znaků po celých větách, nikdy třemi tečkami); bez sítě záložní otázky o přírodě z `nest.js` (`LEARN_BANK`).
@@ -660,3 +668,64 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
   (kniha s otazníkem) a koště (`nest-ui.js` `EXTRA_CARD.art`), cedulka Foťáku `ikona-fotak.webp` a nepořádek je jeden široký obrázek
   `hnizdo-neporadek.webp` (sedm kousků v řadě na mechu za tvorem, `MESS_AT`); zástupné obrázky (`ph`) jsou pryč.
 - **Tipy Mudrlanta**: Oblíbené jídlo a hračka, Potřeby navíc, Výzdoba hnízda, Foťák.
+
+## 23. Schopnosti tvorů a sběratelská karta (30. 11. 2026)
+
+Hráč schválil celý systém schopností a sběratelské karty (logika `nest.js` oddíl „Oddíl 23“, okna `nest-skills.js`, karta
+`nest-card.js` a písma `fonts/`, napojení `nest-ui.js` a `app.js`, testy `tests/nest-schopnosti.test.js`
+a `tests/e2e-nest-schopnosti.test.js`). Vše je jen bonus: nic nikdy neklesá, vynechaný den nic nebere, v soutěžích nic nepůsobí
+a barva ani vzor sílu nemění.
+
+- **Vlastnosti** (`TRAITS`: Moudrost, Odvaha, Hravost, Pouto; 1–5 pírek). Každý den s hotovou péčí („Co dnes potřebuje“ celé,
+  `c.grown`) dá tvorovi **jiskru** (`c.sk`: den → vlastnost). Kam jde, rozhodne záznam dne `state.act` (`sparkTrait`): správná
+  odpověď v klidné hře (Kvíz dne, Dnešní otázky, trénink, Učení, učení tvora) půl bodu Moudrosti, dohraná odvážná hra (Bleskovka,
+  Přežití, Boss týdne, výzva, zápas turnaje, Dobývání, Půlnoční výzva) 5 bodů Odvahy, minihra dne (Řetězovka, Skládačka, Řazení dne,
+  Tajemná otázka) 3 body Hravosti, oblíbená hračka a hraní pro radost 1 bod, první péče dne 1 bod Pouta, první mazlení 2, oblíbené
+  jídlo 1, lék 2, uspání pro radost 1. Vyhraje nejvíc bodů, při shodě povaha, jinak Pouto; **den bez záznamu jde do Pouta**.
+  Jiskra se přidělí až další den (dnešní se v okně ukáže „naoko“). Pírko navíc za každých 6 jisker, **povaha** (od fáze 3) +1 své
+  vlastnosti (Zvídavá a Klidná Moudrost, Statečná Odvaha, Hravá a Veselá Hravost, Mazlivá, Mlsná a Ospalá Pouto), strop 5
+  a součet 16. `c.pk` je nejvyšší stav, který tvor ukázal: podlaha, pod kterou nic neklesne (ani po sloučení). **Dospělý** roste
+  dál jen jako parťák či strážce: nejvýš jedna jiskra za 7 dní, ve dny, kdy hráč hrál nebo pečoval.
+- **Obory**: každá správná odpověď s tématem dá **kapku** (`c.kp`) tvorovi doma (hnízdo, krmítko) a parťákovi z lesa (`Nest.note`,
+  `app.js` `nestNote` u běžného kola, Bleskovky, Přežití a Půlnoční výzvy). Sloty (`slotsOf`): 1. obor v dospívání, 2. v dospělosti,
+  sova 3. po 300 kapkách; ustálí se téma s nejvíc kapkami, bez kapek podle hráčových témat (`state.pf`). Úrovně ★ Učeň, ★★ Znalec
+  (150 kapek), ★★★ Mistr (500). **Naučené věty**: navazují na učení z oddílu 22 (`c.ln`), nově i s tématem (`c.lt`); při kapce si tvor
+  občas (3 %, nejvýš jednu denně) zapamatuje první větu popisu otázky. Karta ukáže větu z nejlepšího oboru.
+- **Nápověda parťáka** (`hintAllowed`, `hintInfo`, `useHint`): **parťák** je vybraný dospělý z lesa (`state.pt`), jinak tvor doma. V otázce
+  z tématu svého oboru odebere jednu špatnou možnost, každý obor tolikrát denně, kolik má hvězdiček (`state.np`). Otázka je pak
+  za bod méně, stejně jako s každou jinou nápovědou. **Jen trénink a procvičování** (Téma, Mix, Učení: okruh, Můj obor, chyby,
+  opakování): rozhoduje výčet POVOLENÝCH míst `HINT_PLACES` (whitelist), `app.js` jen předává, kde hráč je. Kvíz dne, Dnešní otázky,
+  výzvy, turnaj, liga, Boss, Bleskovka, Přežití, Půlnoční výzva, Tajemná otázka, Jednohubka, Dobývání a každý budoucí režim nikdy;
+  test projde všechny obrazovky a režimy aplikace a nový `mode` v `app.js` ho shodí, dokud se o něm nerozhodne.
+- **Talent druhu** (`TALENTS`, 26 druhů, každý vlastní): působí jen u **strážce hnízda** (`state.gd`, vybraný dospělý z lesa), když
+  je doma mládě nebo vejce a nehlídá babička. Talent je jen dárek do zásoby pod pevným klíčem `talent|…` (žížalky, myší sušenka,
+  dečka, koupel, lampička, peříčka…), nikdy v kvízu; nemoci, tolerance ani pravidla péče se nemění. Úroveň podle Pouta strážce:
+  ★ (1–2 pírka) jednou za 7 dní, ★★ (3–4) za 5, ★★★ (5) za 4; fénix (lékárnička) jednou za měsíc, axolotl (vitamíny) za 14 dní,
+  slepice Kvočna jednou za vejce (teplý kámen). Jeden společný rytmus pro všechny strážce, výměna strážce dárky nezrychlí.
+- **Znamení** (`SIGNS`, `c.zn`, jen ozdoba): prvorozený, jubilant (10., 25., 50., 100. tvor), sváteční (24.–26. 12., Silvestr, Velký
+  pátek až Velikonoční pondělí), **úplněk** (okamžik úplňku podle Meeuse, kap. 49, na minuty, převedený na pražský den včetně letního
+  času; `isFullMoon`), náhodné ze semínka hvězdné pírko (3 %) a leváček (5 %). Ustálí se při vylíhnutí. Úplňkový tvor v noci jemně svítí.
+- **Sériové číslo** `KÓD-RR-XXXX` (`serialOf`, `c.no`): kód druhu (SYC, DRA, RAP…), rok vylíhnutí a 4 znaky z hashe semínka a id
+  tvora bez 0, O, 1 a I. Uloží se a už se nemění. Všechno, co tvor umí, je na něm (vlastnosti, jiskry, kapky, obory, věty, znamení,
+  číslo, styl karty), takže **budoucí výměna mezi hráči** ho může předat celého (výměna sama se zatím nedělá).
+- **Reakce na pohlazení** (`petReaction` s `traits`): Hravost 4–5 víc tančí a točí piruetky, Odvaha 4–5 se víc čepýří a houká,
+  Pouto 4–5 snese víc klepnutí, Moudrost 4–5 občas řekne naučenou větu v bublině.
+- **Okna**: ve Víc souhrn čtyř vlastností a nejlepšího oboru (otevře **Schopnosti**: pírka a jedna věta, kdy vlastnost roste,
+  dnešní jiskra, talent, obory s kapkami, věta, znamení, číslo, tlačítko Karta) a dlaždice **Parťák a strážce** (záložky, mřížka
+  dospělých z lesa po 6). Okno tvora v lese má stejný souhrn; Schopnosti dospělého v lese mají tlačítka Za parťáka a Za strážce.
+  V tréninku je pod možnostmi klidné tlačítko s obrázkem parťáka. Vše se vejde na 360×640 i 390×780, světle i tmavě.
+- **Sběratelská karta** (`nest-card.js`, plátno 1080 × 1512, skutečná data `Nest.cardData`): registr `CARD_STYLES` (id, název,
+  vzácnost stylu, písma, vlastní kreslicí funkce): Přírodovědný list, Obrázek z čokolády, Karta souhvězdí, Lesní kronika, Duhová
+  fólie. Styl je vlastnost tvora `c.card` (připraveno pro budoucí padání a vylepšování stylů); bez ní podle vzácnosti: sova list,
+  super tvor v běžné barvě čokoláda, vzácná barva (Rubínová, Ledová) souhvězdí, třpytivá barva a vzory fólie. Kartu nabídne foťák
+  (přepínač Fotka / Karta), okno Schopnosti a Album sbírky u tvorů, které hráč má (les, hnízdo, vzpomínky). Sdílí se souborem přes
+  `navigator.share`, jinak se stáhne PNG. Jen plátno a obrázky ze stejného původu (CSP beze změny). **Písma**: nezměněné woff2
+  z Google Fonts (latin a latin-ext, asi 0,85 MB, stáhnou se jen pro styl, který se kreslí, a service worker je uloží až při použití),
+  SIL OFL 1.1 v `licence.html` a `fonts/OFL.txt`; systémová písma by ruční návrhy nepřenesla.
+- **Starší uložení** (verze 6): tvor vylíhnutý dřív dostane jiskry za dny péče (mladý z `c.grown`, dospělý z růstu) rozdělené podle
+  hráčova dosavadního hraní (`state.pf` z `app.js`: správné odpovědi po tématech, odvážné hry, minihry, dny hraní) a stop tvora
+  (věty → Moudrost, objevy a vyléčení → Pouto); bez historie péče 2 pírka všude. Obor podle hráčových témat, znamení a číslo se
+  doplní. Současně miska s vodou jako pátá potřeba (oddíl 22). Sloučení zařízení: jiskry sjednocené (stejný den z obou zařízení
+  dá obě jiskry), pírka, kapky, dopočítané jiskry a nápovědy na maximum, obory sjednocené, záznam dne na maximum, parťák a strážce
+  z novější volby. Účet ukládá dál přes `bonus-sync.js`, **schéma databáze se nemění**.
+- **Tipy Mudrlanta**: Miska s vodou, Schopnosti tvora, Parťák v tréninku, Strážce hnízda; Foťák zmiňuje kartu.
