@@ -276,7 +276,7 @@
     ];
     // Péče zdarma (karta bez předmětu): pomazlení, a po splnění pohrát si a uspat znovu (Nest.REPEAT_NEEDS, jen pro radost)
     // Miska s vodou (od verze 6 pátá povinná potřeba) je vždy zdarma; robot má místo ní olejíček (Nest.waterOf)
-    const FREE_CARD = { nalada: { name: 'Pomazlit se', icon: 'hand' }, voda: { name: '', icon: 'waves', effect: 'Zdarma · peříčko' } };
+    const FREE_CARD = { nalada: { name: 'Pomazlit se', icon: 'hand' }, voda: { name: '', icon: 'droplets', effect: 'Zdarma · peříčko' } };
     const AGAIN_CARD = { nalada: { name: 'Pohladit znovu', icon: 'hand' }, odpocinek: { name: 'Uspat znovu', icon: 'moon' } };
     const REPEAT_DONE = { nalada: 'pohráno', odpocinek: 'vyspáno' };
     // Nemoc ve 4. pádě pro účinek léku („Na rýmu“)
