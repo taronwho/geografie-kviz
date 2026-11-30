@@ -331,6 +331,10 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
 
 ## 16. Vánoční hýlek a Vánoční krmítko (30. 11. 2026)
 
+- **Ptačí hnízdo v krmítku (30. 11.):** hýlek ani vejce nestojí na holém prkénku, ale sedí v ptačím hnízdě z větviček, trávy a mechu
+  (pozadí č. 1433–1435, výřez krmítka posunutý tak, aby hnízdo bylo uprostřed). Přední okraj hnízda je jako u mechu v dutině výřez
+  z pozadí přes tvora (`krmitkoFrontHtml`), takže hýlek v hnízdě opravdu sedí. Světýlka na krmítku jsou posunutá s výřezem.
+
 Rozhodnutí z dotazníku (obrázky `docs/OBRAZKY.md` oddíl 48, logika `nest.js`, obrazovka `nest-ui.js`):
 - **Tvor: Hýlek** (hýl obecný, *Pyrrhula pyrrhula*), skutečný pták, který se opravdu líhne z vejce (hvězda, perníček ani sob ne).
   Kresba je sameček: červené bříško a tváře, černá čepička, modrošedá záda, černá křídla se světlou páskou, bílý kostřec, krátký
