@@ -207,6 +207,9 @@
         // Super vzácní tvorové a sváteční vejce (nest.js quizEggs): kdo Hnízdo má
         { id: 'hnizdo-super', icon: 'sparkles', after: 6, title: 'Super vzácná vejce', text: 'Z některých vajec se vylíhne super vzácný tvor: dráček, tučňák, robot Šroubek a další. Taková vejce padají vzácně za Kvíz dne, za sérii 100 a 365 dní nebo v turnaji. O Vánocích, Velikonocích a Halloweenu přináší Kvíz dne sváteční vejce.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
+        // Vánoční vejce, hýlek a Vánoční krmítko (nest.js deliverEgg): jen o Vánocích a jen tomu, kdo Hnízdo má
+        { id: 'hnizdo-krmitko', icon: 'bell', after: 4, title: 'Vánoční krmítko', text: 'O Vánocích může Kvíz dne přinést Vánoční vejce. Vylíhne se z něj hýlek a bydlí ve Vánočním krmítku, hnízdě navíc. Staráš se o něj vedle sovičky, do krmítka vede cedulka v Hnízdě vpravo nahoře.',
+            action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
         // Můj obor a odškrtávací seznam okruhu (obor.js); kdo stránku Můj obor otevřel, tip nepotřebuje
         { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',
             action: { kind: 'learn', label: 'Do Učení' }, used: (u) => Boolean(u.visited.obor) }

@@ -115,7 +115,7 @@ test('sovička: celý seznam = den růstu, fáze 7/14/21/21, měřítko a dospě
     assert.ok(sent.ok);
     assert.equal(sent.state.c['e-prvni'].w, 'forest');
     assert.equal(Nest.nestId(sent.state), '');
-    assert.deepEqual(Nest.homeView(sent.state, at(70), 10), { kind: 'empty', stored: 0, forest: 1 });
+    assert.deepEqual(Nest.homeView(sent.state, at(70), 10), { kind: 'empty', stored: 0, forest: 1, krmitko: null, sit: null });
     assert.equal(Nest.settle(sent.state, at(80)).state.c['e-prvni'].w, 'forest');
     // Vzít zpátky do prázdného hnízda; s vejcem v hnízdě to nejde, s jinou dospělou se vymění
     const home = Nest.bringHome(sent.state, 'e-prvni', at(71), 600);
@@ -693,10 +693,10 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 13 sov a 11 super vzácných tvorů, z běžného vejce běžný druh, ze vzácného vzácný', () => {
-    assert.equal(Nest.SPECIES_IDS.length, 24);
+test('druhy: 13 sov a 12 super vzácných tvorů (i Vánoční hýlek), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+    assert.equal(Nest.SPECIES_IDS.length, 25);
     assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 13);
-    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 11);
+    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 12);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
         for (let i = 0; i < 200; i++) {
@@ -802,7 +802,7 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
 });
 
 // --- Super vzácní tvorové (blok 46): 11 tvorů z vlastních vajec, zdroje a šance, sváteční vejce, sloučení a čištění ---
-const SUPER_SP = ['albatros', 'axolotl', 'dracek', 'fenix', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'slepice', 'tucnak'];
+const SUPER_SP = ['albatros', 'axolotl', 'dracek', 'fenix', 'hyl', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'slepice', 'tucnak'];
 const superOf = (state, id) => Nest.EGG_SHAPES[state.c[id].eg.s];
 // Hráč s jedním vejcem a s danými super vzácnými tvory (vylíhnutými v lese)
 const withSuper = (sps) => {
@@ -814,7 +814,9 @@ const withSuper = (sps) => {
     return Nest.parse(s);
 };
 
-test('super vzácní tvorové: 11 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
+// Tvor v místě, kde bydlí (sova a tvorové v hnízdě, Vánoční hýlek ve Vánočním krmítku)
+const home = (s, sp) => s.c[Nest.homeId(s, Nest.homeOf(sp))];
+test('super vzácní tvorové: 12 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isSuperSp).sort(), SUPER_SP);
     for (const sp of SUPER_SP) {
         const info = Nest.SPECIES[sp];
@@ -822,8 +824,9 @@ test('super vzácní tvorové: 11 tvorů s českým jménem a faktem, každé su
         assert.ok(['m', 'f'].includes(info.g), sp);
         // Pohádkoví tvorové to mají ve faktu napsané
         if (info.kind === 'pohadka') assert.match(info.fact, /pohádk|bájn|nikdy nežil/i, sp);
-        // Každý tvor má celoroční vejce (sváteční vejce jsou navíc jen v období svátku)
-        assert.ok(Nest.SUPER_SHAPES.some(id => Nest.EGG_SHAPES[id].sp === sp && !Nest.EGG_SHAPES[id].season), sp);
+        // Každý tvor má celoroční vejce (sváteční vejce jsou navíc jen v období svátku); Vánoční tvor (hýlek) jen to sváteční
+        if (info.season) assert.deepEqual(Nest.SUPER_SHAPES.filter(id => Nest.EGG_SHAPES[id].sp === sp).map(id => Nest.EGG_SHAPES[id].season), [info.season], sp);
+        else assert.ok(Nest.SUPER_SHAPES.some(id => Nest.EGG_SHAPES[id].sp === sp && !Nest.EGG_SHAPES[id].season), sp);
     }
     assert.deepEqual(Nest.SUPER_SHAPES.filter(id => Nest.EGG_SHAPES[id].season).map(id => [id, Nest.EGG_SHAPES[id].season]),
         [['vanocni', 'vanoce'], ['velikonocni', 'velikonoce'], ['halloweenske', 'halloween']]);
@@ -831,10 +834,10 @@ test('super vzácní tvorové: 11 tvorů s českým jménem a faktem, každé su
         const egg = Nest.EGG_SHAPES[shape];
         assert.ok(/vejce/i.test(egg.name) && egg.hint.includes('Že by'), shape);
         let s = Nest.devEgg(fresh(), D0, { s: shape }, 100).state;
-        assert.equal(owl(s).sp, egg.sp, 'druh je daný už ve vejci');
-        assert.equal(Nest.eggName(owl(s).eg), egg.name);
-        s = Nest.devPhase(s, D0, 'ready', 101).state;
-        const h = Nest.hatch(s, D0, 'Jiskra', 102);
+        assert.equal(home(s, egg.sp).sp, egg.sp, 'druh je daný už ve vejci');
+        assert.equal(Nest.eggName(home(s, egg.sp).eg), egg.name);
+        s = Nest.devPhase(s, D0, 'ready', 101, Nest.homeOf(egg.sp)).state;
+        const h = Nest.hatch(s, D0, 'Jiskra', 102, Nest.homeOf(egg.sp));
         assert.ok(h.ok, shape);
         assert.equal(h.state.c[h.id].sp, egg.sp, shape);
     }
@@ -923,7 +926,7 @@ test('sváteční vejce: jen v období svátku přes Kvíz dne, nejvýš jednou 
     assert.deepEqual(['2026-10-19', '2026-10-20', '2026-10-31', '2026-11-02', '2026-11-03'].map(season), ['', 'halloween-2026', 'halloween-2026', 'halloween-2026', '']);
     assert.deepEqual(['2026-03-22', '2026-03-23', '2026-04-05', '2026-04-06', '2026-04-07'].map(season), ['', 'velikonoce-2026', 'velikonoce-2026', 'velikonoce-2026', '']);
     assert.equal(Nest.seasonOf('2026-12-24').egg, 'vanocni');
-    // Hraje každý den Vánoc: vejce přijde nejpozději 7. den, je vánoční (tučňák) a do konce sezóny už žádné další; další Vánoce zase
+    // Hraje každý den Vánoc: vejce přijde nejpozději 7. den, je vánoční (hýlek, od Vánoc 2026) a do konce sezóny už žádné další; další Vánoce zase
     for (const seed of ['a', 'b', 'c', 'd', 'e']) {
         let s = fresh();
         const got = [];
@@ -934,7 +937,7 @@ test('sváteční vejce: jen v období svátku přes Kvíz dne, nejvýš jednou 
         }
         assert.equal(got.length, 1, `${seed}: ${JSON.stringify(got)}`);
         assert.ok(got[0][0] <= 6, `${seed}: ${got[0][0] + 1}. den`);
-        assert.deepEqual(got[0].slice(1), ['vanocni', 'tucnak']);
+        assert.deepEqual(got[0].slice(1), ['vanocni', 'hyl']);
         let nextYear = 0;
         for (let i = 0; i < 37; i++) {
             const r = Nest.reward(s, 'kviz', { today: Nest.addDays('2027-12-01', i), seed, streak: 1 });
@@ -1011,4 +1014,222 @@ test('super vzácná vejce: nevychladnou (ve skladu ani v hnízdě), sklad je p�
     const rel = Nest.release(h, hid, D0, 503);
     assert.ok(rel.ok, rel.reason);
     assert.equal(Nest.balance(rel.state).feathers, before + 60);
+});
+
+// --- Vánoční hýlek a Vánoční krmítko (docs/SOVICKA.md oddíl 16): hnízdo navíc jen pro Vánočního tvora ---
+// Hráč s vejcem v hnízdě a s Vánočním vejcem z Kvízu dne (první den Vánoc, kdy padne; nejpozději 7. Kvíz dne)
+// Vánoce 2026: hráč začal den před nimi (ať vejce v hnízdě do testovaných dní nevychladne)
+const X0 = '2026-11-30';
+const freshX = () => Nest.acceptOffer(Nest.emptyState('dev1'), X0, 1).state;
+const withXmasEgg = (state = freshX(), seed = 'a') => {
+    let s = state;
+    for (let i = 0; i < 7; i++) {
+        const day = Nest.addDays('2026-12-01', i);
+        const r = Nest.reward(s, 'kviz', { today: day, seed, now: 50 });
+        s = r.state;
+        const egg = r.eggs.find(e => e.why === 'svatek');
+        if (egg) return { s, egg, day };
+    }
+    throw new Error('Vánoční vejce nepřišlo');
+};
+const kid = (s) => s.c[Nest.krmitkoId(s)];
+
+test('Vánoční vejce: vylíhne hýlka, jde rovnou do krmítka s dvěma dečkami; dřívější vejce s tučňákem zůstanou tučňákem', () => {
+    assert.equal(Nest.SUPER_EGGS.vanocni.sp, 'hyl');
+    assert.equal(Nest.homeOf('hyl'), 'krmitko');
+    assert.equal(Nest.homeOf('tucnak'), 'nest');
+    const { s, egg, day } = withXmasEgg();
+    assert.equal(egg.place, 'krmitko');
+    assert.equal(s.c[egg.id].w, 'krmitko');
+    assert.equal(s.c[egg.id].sp, 'hyl');
+    assert.equal(Nest.nestId(s), 'e-prvni', 'hnízdo zůstalo, jak bylo');
+    assert.deepEqual(s.g[egg.key].i, { decka: 2 }, 'k vejci 2 dečky');
+    assert.ok(Nest.krmitkoShown(s));
+    // Péče o vejce v krmítku (teplo) nezávisle na hnízdě
+    const before = owl(s).done.teplo;
+    const warmK = Nest.care(s, day, 'teplo', 'decka', 60, 'krmitko');
+    assert.ok(warmK.ok, warmK.reason);
+    assert.equal(kid(warmK.state).done.teplo, day);
+    assert.equal(owl(warmK.state).done.teplo, before, 'hnízdo se nezahřálo');
+    // Dřívější Vánoční vejce (uložené s tučňákem) se líhne dál jako tučňák v hnízdě a napovídá tučňáka
+    const old = JSON.parse(JSON.stringify(fresh()));
+    old.c['v-stare'] = { ...JSON.parse(JSON.stringify(old.c['e-prvni'])), eg: { s: 'vanocni', c: 'kremova' }, sp: 'tucnak', w: 'sklad', st: D0 };
+    const parsed = Nest.parse(old);
+    assert.equal(parsed.c['v-stare'].sp, 'tucnak');
+    assert.equal(Nest.placeOf(parsed.c['v-stare']), 'nest');
+    assert.equal(Nest.eggHint(parsed.c['v-stare']), Nest.SUPER_EGGS.ledove.hint);
+    assert.equal(Nest.eggHint(s.c[egg.id]), Nest.SUPER_EGGS.vanocni.hint);
+    let t = Nest.devEmpty(parsed, D0, 70).state;
+    t = Nest.moveToNest(t, 'v-stare', D0, 71).state;
+    assert.equal(t.c['v-stare'].w, 'nest');
+    t = Nest.devPhase(t, D0, 'ready', 72).state;
+    const h = Nest.hatch(t, D0, 'Ledňák', 73);
+    assert.ok(h.ok, h.reason);
+    assert.equal(h.state.c['v-stare'].sp, 'tucnak');
+});
+
+test('Vánoční krmítko: kam jde nové vejce (dospělý do lesa, mládě zůstane a vejce do skladu), přesuny a z lesa zpátky', () => {
+    // V krmítku dospělý hýlek: přestěhuje se do lesa, vejce jde do krmítka
+    let s = Nest.devEgg(freshX(), X0, { s: 'vanocni' }, 100).state;
+    const first = Nest.krmitkoId(s);
+    assert.ok(first);
+    s = Nest.devPhase(s, X0, 5, 101, 'krmitko').state;
+    assert.ok(Nest.isAdult(kid(s)));
+    let r = withXmasEgg(s);
+    assert.equal(r.egg.place, 'krmitko');
+    assert.equal(r.egg.moved, first);
+    assert.equal(r.s.c[first].w, 'forest');
+    assert.equal(Nest.krmitkoId(r.s), r.egg.id);
+    // V krmítku mládě: nové vejce počká ve skladu (nikdy nevychladne), mládě zůstane
+    s = Nest.devPhase(Nest.devEgg(freshX(), X0, { s: 'vanocni' }, 200).state, X0, 2, 201, 'krmitko').state;
+    const young = Nest.krmitkoId(s);
+    r = withXmasEgg(s);
+    assert.equal(r.egg.place, 'sklad');
+    assert.equal(r.s.c[r.egg.id].w, 'sklad');
+    assert.equal(Nest.krmitkoId(r.s), young);
+    assert.equal(Nest.settle(r.s, Nest.addDays(r.day, 300), 300).state.c[r.egg.id].w, 'sklad', 've skladu nevychladne');
+    // Vejce ze skladu jde do krmítka (ne do hnízda); s mládětem v krmítku nejde, s dospělým taky ne (nejdřív do lesa)
+    assert.equal(Nest.moveToNest(r.s, r.egg.id, r.day, 301).ok, false);
+    let adult = Nest.devPhase(r.s, r.day, 5, 302, 'krmitko').state;
+    assert.match(Nest.moveToNest(adult, r.egg.id, r.day, 303).reason, /krmítku/);
+    adult = Nest.sendToForest(adult, young, 304).state;
+    assert.equal(adult.c[young].w, 'forest');
+    const moved = Nest.moveToNest(adult, r.egg.id, r.day, 305);
+    assert.ok(moved.ok, moved.reason);
+    assert.equal(moved.place, 'krmitko');
+    assert.equal(moved.state.c[r.egg.id].w, 'krmitko');
+    assert.equal(Nest.nestId(moved.state), 'e-prvni', 'hnízdo beze změny');
+    // Z lesa zpátky: hýlek do krmítka (ne do hnízda); s vejcem v krmítku nejde, s prázdným ano
+    assert.equal(Nest.canBringHome(moved.state, young), false);
+    assert.equal(Nest.bringHome(moved.state, young, r.day, 306).ok, false);
+    const empty = Nest.devEmpty(moved.state, r.day, 307, 'krmitko').state;
+    assert.equal(empty.c[r.egg.id].w, 'sklad');
+    assert.ok(Nest.canBringHome(empty, young));
+    const back = Nest.bringHome(empty, young, r.day, 308);
+    assert.ok(back.ok, back.reason);
+    assert.equal(back.place, 'krmitko');
+    assert.equal(back.state.c[young].w, 'krmitko');
+    assert.equal(Nest.nestId(back.state), 'e-prvni');
+    // Sova z lesa jde do hnízda, i když je krmítko obsazené
+    let owls = Nest.devPhase(back.state, r.day, 5, 309).state;
+    owls = Nest.sendToForest(owls, 'e-prvni', 310).state;
+    assert.ok(Nest.canBringHome(owls, 'e-prvni'));
+    const home2 = Nest.bringHome(owls, 'e-prvni', r.day, 311);
+    assert.equal(home2.place, 'nest');
+    assert.equal(home2.state.c['e-prvni'].w, 'nest');
+});
+
+test('Vánoční krmítko: péče, růst, léky, urychlovače, líhnutí a tolerance jako v hnízdě; denní balíček myslí na obě', () => {
+    let s = Nest.devEgg(fresh(), D0, { s: 'vanocni' }, 100).state;
+    const id = Nest.krmitkoId(s);
+    // Kvíz dne: dečka za každé vejce (hnízdo i krmítko)
+    const pack = Nest.reward(s, 'kviz', { today: at(1), seed: 'x' });
+    assert.equal(pack.grant.i.decka, 2, JSON.stringify(pack.grant.i));
+    assert.equal(Nest.eggsInHomes(s), 2);
+    // Vejce v krmítku: teplo jen tam (hnízdo se ho netýká), každý den péče = den růstu
+    s = give(s, { decka: 7 }, 'test|decky-k');
+    for (let d = 1; d <= 7; d++) {
+        const r = Nest.care(s, at(d), 'teplo', 'decka', 110 + d, 'krmitko');
+        assert.ok(r.ok, `${d}: ${r.reason}`);
+        s = r.state;
+    }
+    assert.ok(Nest.hatchReady(s.c[id]));
+    assert.equal(Nest.hatch(s, at(7), 'X', 120).ok, false, 'v hnízdě se nic nelíhne');
+    const h = Nest.hatch(s, at(7), 'Červánek', 121, 'krmitko');
+    assert.ok(h.ok, h.reason);
+    s = h.state;
+    assert.deepEqual([s.c[id].sp, s.c[id].name, s.c[id].w], ['hyl', 'Červánek', 'krmitko']);
+    assert.deepEqual(Nest.phaseNames('hyl').slice(1), ['Mláďátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý']);
+    // Potřeby mláďátka v krmítku a seznam na dnešek
+    const view = Nest.creatureView(s, id, at(8));
+    assert.equal(view.list.total, 4);
+    assert.equal(view.place, 'krmitko');
+    // Bez péče: po 5 dnech nemoc (v krmítku), lék z denního balíčku, vyléčení lékem v krmítku
+    const ill = Nest.settle(s, at(13), 130);
+    assert.ok(ill.events.some(e => e.kind === 'sick' && e.id === id));
+    assert.ok(Nest.sickList(ill.state.c[id]).length);
+    assert.match(Nest.mood(ill.state, ill.state.c[id], at(13)).text, /Nemocný/, 'hýlek je on');
+    const kit = Nest.reward(ill.state, 'kviz', { today: at(13), seed: 'x' });
+    const cureId = Nest.sickList(ill.state.c[id])[0].cure;
+    assert.ok(kit.grant.i[cureId] >= 1, `lék v balíčku: ${JSON.stringify(kit.grant.i)}`);
+    const cured = Nest.cure(kit.state, at(13), cureId, 131, 'krmitko');
+    assert.ok(cured.ok, cured.reason);
+    // Varování po 8 dnech bez péče je v rodu hýlka
+    const weak = Nest.settle(s, at(16), 140).state;
+    assert.match(Nest.warning(weak, weak.c[id], at(16)).text, /hýlek je velmi slabý/);
+    // 14 dní bez péče: odletí jako sovička (vzpomínka) a Mudrlant dá běžné vejce do skladu
+    const gone = Nest.settle(s, at(22), 150);
+    assert.equal(gone.state.c[id].w, 'memory');
+    assert.equal(gone.state.c[id].end, 'flown');
+    assert.ok(gone.events.some(e => e.kind === 'new-egg'));
+    assert.ok(!Nest.krmitkoId(gone.state));
+    // Urychlovač v krmítku
+    const boosted = Nest.boost(give(s, { vitaminy: 1 }, 'test|vit'), at(8), 'vitaminy', 160, 'krmitko');
+    assert.ok(boosted.ok, boosted.reason);
+    assert.equal(boosted.state.c[id].boost.length, 1);
+    // Dospělý v krmítku nic nepotřebuje, jde do lesa
+    const grown = Nest.devPhase(s, at(8), 5, 170, 'krmitko').state;
+    assert.ok(Nest.isAdult(grown.c[id]));
+    assert.equal(Nest.needsOf(grown.c[id]).length, 0);
+    assert.ok(Nest.sendToForest(grown, id, 171).ok);
+    // Hlídání babičkou: v krmítku se nepečuje a konec hlídání posune potřeby v hnízdě i v krmítku
+    const sit = Nest.startSit(s, at(8)).state;
+    assert.equal(Nest.care(sit, at(9), 'nalada', null, 180, 'krmitko').ok, false);
+    const back = Nest.endSit(sit, at(11)).state;
+    assert.equal(back.c[id].done.nalada, at(10));
+});
+
+test('Vánoční krmítko: uložení a sloučení zařízení (nic se neztratí ani nezdvojí), starší verze, vývojář a Vánoce', () => {
+    const { s, egg } = withXmasEgg();
+    // parse a forAccount krmítko zachovají
+    const again = Nest.parse(JSON.parse(JSON.stringify(Nest.forAccount(s))));
+    assert.equal(again.c[egg.id].w, 'krmitko');
+    // Stejný stav ze dvou zařízení: jedno vejce v krmítku
+    const twice = Nest.merge(s, JSON.parse(JSON.stringify(s)), '2026-12-10', 500);
+    assert.equal(Object.values(twice.c).filter(c => c.w === 'krmitko').length, 1);
+    // Starší verze aplikace (bez krmítka) ho uložila jako vejce ve skladu bez druhu: sloučení vrátí krmítko i hýlka
+    const old = JSON.parse(JSON.stringify(s));
+    old.c[egg.id].w = 'sklad';
+    old.c[egg.id].sp = '';
+    for (const [x, y] of [[s, old], [old, s]]) {
+        const m = Nest.merge(x, y, '2026-12-10', 500);
+        assert.deepEqual([m.c[egg.id].w, m.c[egg.id].sp], ['krmitko', 'hyl']);
+    }
+    // Dvě různá vejce v krmítku po sloučení: zůstane to dál vyvinuté, druhé jde do skladu
+    const a = Nest.devPhase(s, '2026-12-10', 2, 600, 'krmitko').state;
+    const b = JSON.parse(JSON.stringify(s));
+    b.c['v-jine'] = { ...JSON.parse(JSON.stringify(b.c[egg.id])), at: 601 };
+    delete b.c[egg.id];
+    const m = Nest.merge(a, b, '2026-12-10', 602);
+    assert.equal(Nest.krmitkoId(m), egg.id);
+    assert.equal(m.c['v-jine'].w, 'sklad');
+    // Kdo do krmítka nepatří (sova), uhne; hýlek v hnízdě taky (poškozený stav, běžná hra ho nevytvoří)
+    const bad = JSON.parse(JSON.stringify(s));
+    // (oba v čase Vánoc, ať vejce v hnízdě mezitím nevychladne)
+    bad.c['e-prvni'].w = 'krmitko';
+    bad.c[egg.id].w = 'nest';
+    const fixed = Nest.settle(Nest.parse(bad), '2026-12-10', 700).state;
+    assert.equal(fixed.c['e-prvni'].w, 'sklad');
+    assert.equal(fixed.c[egg.id].w, 'sklad');
+    // Vývojář: Vánoční vejce jde do krmítka, hýlek do hnízda nejde, sova do krmítka taky ne, +1 den s péčí v hnízdě i v krmítku
+    let d = Nest.devEgg(fresh(), D0, { s: 'vanocni' }, 800).state;
+    assert.ok(Nest.krmitkoId(d) && Nest.nestId(d) === 'e-prvni');
+    assert.equal(Nest.devSpecies(d, D0, 'hyl', 801).ok, false);
+    assert.equal(Nest.devSpecies(d, D0, 'sycek', 802, 'krmitko').ok, false);
+    d = Nest.devDay(d, D0, true, 803).state;
+    assert.equal(kid(d).done.teplo, at(-1));
+    assert.equal(owl(d).done.teplo, at(-1));
+    // Přehled na Dnes: hnízdo i krmítko
+    const hv = Nest.homeView(d, D0, 10);
+    assert.equal(hv.kind, 'nest');
+    assert.equal(hv.krmitko.c.sp, 'hyl');
+    // Vánoce (ozdoby) 1. 12.–6. 1. podle pražského dne
+    assert.deepEqual(['2026-11-30', '2026-12-01', '2026-12-24', '2027-01-06', '2027-01-07', '2027-07-01'].map(Nest.isChristmas), [false, true, true, true, false, false]);
+    // Hýlek v lese: krmítko zůstane vidět (dá se do něj vrátit), po vypuštění do divočiny už ne
+    let f = Nest.devPhase(Nest.devEgg(fresh(), D0, { s: 'vanocni' }, 900).state, D0, 5, 901, 'krmitko').state;
+    const hid = Nest.krmitkoId(f);
+    f = Nest.sendToForest(f, hid, 902).state;
+    assert.ok(Nest.krmitkoShown(f));
+    f = Nest.release(f, hid, D0, 903).state;
+    assert.ok(!Nest.krmitkoShown(f));
 });
