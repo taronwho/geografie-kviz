@@ -1,0 +1,231 @@
+// Barvy tvorů a Album sbírky (nest.js COLORS, rollColor, colorOf, album; nest-album.js; scripts/hnizdo-barvy.py, docs/SOVICKA.md oddíl 19):
+// určení barvy ze semínka (šance běžná / vzácná / třpytivá, tah barvy vejce a barevných pamlsků, které vzácnou ani třpytivou barvu
+// nevynutí), ustálení v dospělosti, nádech dospívajícího, pamlsek nejvýš jednou za den, sovy beze změny, migrace starších uložení
+// (dospělý tvor bez barvy dostane původní), sloučení dvou zařízení, album (i vypuštění a vzpomínky, vzory bez obrázku se nepočítají)
+// a obrázky všech barev ve stejném rámu jako původní.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Nest = require('../nest.js');
+const Album = require('../nest-album.js');
+
+const ROOT = path.join(__dirname, '..');
+const DAY = '2026-11-30';
+const SUPER = Nest.SPECIES_IDS.filter(sp => Nest.isSuperSp(sp));
+const OWLS = Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp));
+const creature = (over = {}) => ({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: '2026-09-01', hatched: '2026-09-08', st: '', grown: [], gn: 0, boost: [], done: { hlad: '2026-11-29', cistota: '2026-11-29', nalada: '2026-11-29', odpocinek: '2026-11-29' }, sick: {}, cured: {}, name: 'Ohníček', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
+const days = (n, from = '2026-10-01') => Array.from({ length: n }, (_, i) => Nest.addDays(from, i));
+const treats = (item, n) => Object.fromEntries(days(n).map(d => [d, item]));
+const share = (list, pred) => list.filter(pred).length / list.length;
+const roll = (c, n = 4000, seed = 'semeno1') => Array.from({ length: n }, (_, i) => Nest.rollColor(seed, `t${i}`, c));
+
+test('barvy: jen super vzácní tvorové, sovy mají jen původní; jména jsou přídavná jména k „barva“, vzory bez obrázku se nenabízejí', () => {
+    for (const sp of OWLS) assert.deepEqual(Nest.colorsFor(sp), ['puvodni'], sp);
+    for (const sp of SUPER) {
+        const list = Nest.colorsFor(sp);
+        assert.ok(list.length >= 6 && list.length <= 9, `${sp}: ${list.length}`);
+        for (const tier of ['bezne', 'vzacne', 'trpytiva']) assert.ok(list.some(id => Nest.COLORS[id].tier === tier), `${sp} ${tier}`);
+        for (const id of list) assert.notEqual(Nest.COLORS[id].ready, false, `${sp} ${id}`);
+    }
+    for (const [id, col] of Object.entries(Nest.COLORS)) {
+        assert.match(col.name, /^\p{Lu}\p{Ll}+(á|í)( \p{Ll}+á)?$/u, `${id}: ${col.name}`);
+        if (col.tier === 'vzor') { assert.ok(col.only && col.only.length, id); assert.equal(col.ready, false, `${id}: vzor bez obrázků se nesmí nabízet`); }
+    }
+    assert.equal(Nest.colorOf(creature({ sp: 'sycek', eg: { s: 'ovalne-hladke', c: 'modra' }, gn: 80, adult: DAY })), 'puvodni');
+});
+
+test('určení barvy: deterministicky ze semínka, asi 70 % běžné, 25 % vzácné, 5 % třpytivé', () => {
+    const c = creature();
+    assert.equal(Nest.rollColor('s1', 'a', c), Nest.rollColor('s1', 'a', c));
+    const list = roll(c, 6000);
+    const tier = (t) => share(list, id => Nest.COLORS[id].tier === t);
+    assert.ok(Math.abs(tier('bezne') - 0.7) < 0.03, `běžné ${tier('bezne')}`);
+    assert.ok(Math.abs(tier('vzacne') - 0.25) < 0.03, `vzácné ${tier('vzacne')}`);
+    assert.ok(Math.abs(tier('trpytiva') - 0.05) < 0.015, `třpytivé ${tier('trpytiva')}`);
+    assert.equal(share(list, id => Nest.COLORS[id].tier === 'vzor'), 0);
+    // Sova: vždy původní
+    assert.equal(Nest.rollColor('s1', 'a', creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' } })), 'puvodni');
+});
+
+test('barva vejce táhne k podobné barvě (u super vejce podle toho, jak vypadá), vzácné a třpytivé zůstávají náhodné', () => {
+    assert.equal(Nest.eggTone({ s: 'ledove', c: 'kremova' }), 'modra');
+    assert.equal(Nest.eggTone({ s: 'ovalne-hladke', c: 'fialova' }), 'fialova');
+    for (const shape of Nest.SUPER_SHAPES) assert.ok(Nest.EGG_COLORS[Nest.SUPER_EGGS[shape].tone], shape);
+    const blue = roll(creature({ sp: 'tucnak', eg: { s: 'ledove', c: 'kremova' } }));
+    const green = roll(creature({ sp: 'dracek', eg: { s: 'supinate', c: 'kremova' } }));
+    assert.ok(share(blue, id => id === 'pulnocni') > share(green, id => id === 'pulnocni') * 2);
+    assert.ok(share(green, id => id === 'mechova') > 0.25);
+    // Vzácné a třpytivé stejně často bez ohledu na vejce
+    assert.ok(Math.abs(share(blue, id => Nest.COLORS[id].tier !== 'bezne') - share(green, id => Nest.COLORS[id].tier !== 'bezne')) < 0.03);
+});
+
+test('pamlsky: posunou šanci k barvě, ale nic nevynutí; vzácné a třpytivé jen mírně', () => {
+    const plain = creature({ eg: { s: 'obri', c: 'kremova' }, sp: 'pstros' });
+    const fed = { ...plain, tr: treats('krevetky', 40) };
+    const a = roll(plain);
+    const b = roll(fed);
+    assert.ok(share(b, id => id === 'koralova') > share(a, id => id === 'koralova') * 3, `${share(a, id => id === 'koralova')} → ${share(b, id => id === 'koralova')}`);
+    assert.ok(share(b, id => id === 'koralova') < 0.7, 'pamlsek barvu nevynutí');
+    const chance = Nest.colorChances(fed);
+    assert.ok(chance.vzacne <= Nest.COLOR_CHANCE.vzacne + 0.05 + 1e-9 && chance.vzacne > Nest.COLOR_CHANCE.vzacne);
+    assert.ok(chance.trpytiva <= Nest.COLOR_CHANCE.trpytiva + 0.01 + 1e-9);
+    // Borůvky dělí tah mezi půlnoční a levandulovou, oříšky drží původní
+    assert.equal(Nest.leanOf({ ...plain, tr: treats('boruvky', 20) }), 'pulnocni');
+    assert.equal(Nest.leanOf({ ...plain, tr: treats('orisky', 20) }), 'puvodni');
+    assert.equal(Nest.leanOf({ ...plain, tr: treats('koprivy', 3) }), 'mechova');
+});
+
+test('péče s pamlskem: počítá se jen super vzácnému tvorovi od mláděte po dospívajícího a nejvýš jednou za den; sovám jen chutná', () => {
+    const give = (c) => {
+        let state = Nest.emptyState('dev1');
+        state.seed = 'semeno1';
+        state.c.t1 = c;
+        state = Nest.devGive(state, DAY, { items: { krevetky: 3, boruvky: 3 } }, 5).state;
+        return state;
+    };
+    // Mládě (fáze 2): započítá se
+    let state = give(creature({ gn: 15 }));
+    assert.equal(Nest.phaseOf(state.c.t1), 2);
+    let r = Nest.care(state, DAY, 'hlad', 'krevetky', 10);
+    assert.ok(r.ok && r.treat);
+    assert.deepEqual(r.state.c.t1.tr, { [DAY]: 'krevetky' });
+    assert.equal(Nest.balance(r.state).items.krevetky, 2);
+    // Druhý pamlsek ten den nejde (hlad je hotový)
+    const again = Nest.care(r.state, DAY, 'hlad', 'boruvky', 11);
+    assert.equal(again.ok, false);
+    // Holátko (fáze 1) a sova: nakrmí, barva se nezapíše
+    for (const c of [creature({ gn: 0 }), creature({ sp: 'sycek', eg: { s: 'ovalne-hladke', c: 'ruzova' }, gn: 30 })]) {
+        r = Nest.care(give(c), DAY, 'hlad', 'krevetky', 10);
+        assert.ok(r.ok);
+        assert.ok(!r.treat);
+        assert.equal(r.state.c.t1.tr, undefined);
+    }
+    // Pamlsky jsou v Tržnici (karta Pamlsky) a krmí jako jiné jídlo
+    for (const id of Nest.TREAT_IDS) { assert.equal(Nest.ITEMS[id].need, 'hlad'); assert.ok(Nest.MARKET_ITEMS.includes(id)); assert.ok(Nest.ITEMS[id].fact.length > 40); }
+});
+
+test('ustálení v dospělosti, nádech dospívajícího a migrace starších uložení (nikdo nic neztratí)', () => {
+    const young = creature({ gn: 49, tr: treats('boruvky', 25) });
+    assert.equal(Nest.phaseOf(young), 4);
+    assert.equal(Nest.colorOf(young), 'pulnocni');
+    assert.equal(Nest.lookOf(young), 'dracek~pulnocni');
+    assert.match(Nest.colorInfo(young).text, /půlnoční/);
+    assert.equal(Nest.colorOf(creature({ gn: 20, tr: treats('boruvky', 25) })), 'puvodni', 'mladší než dospívající bez nádechu');
+    // Dospěje: barva se ustálí (stejná jako rollColor) a už se nemění
+    let state = Nest.emptyState('dev1');
+    state.seed = 'semeno1';
+    state.c.t1 = { ...young, gn: 70 };
+    const done = Nest.settle(state, DAY, 5).state;
+    assert.equal(done.c.t1.col, Nest.rollColor('semeno1', 't1', { ...young, gn: 70 }));
+    const later = Nest.settle({ ...done, c: { t1: { ...done.c.t1, tr: treats('krevetky', 60) } } }, Nest.addDays(DAY, 3), 6).state;
+    assert.equal(later.c.t1.col, done.c.t1.col);
+    // Verze 3: dospělý tvor bez barvy dostane původní, mladý se zbarví až v dospělosti
+    const old = Nest.parse({ v: 3, seed: 'semeno1', c: { a1: creature({ gn: 70, adult: '2026-10-01', w: 'forest' }), a2: creature({ gn: 30 }) } });
+    const migrated = Nest.settle(old, DAY, 7).state;
+    assert.equal(migrated.c.a1.col, 'puvodni');
+    assert.equal(migrated.c.a2.col, undefined);
+    assert.equal(migrated.v, Nest.VERSION);
+    // Uložení se zachová (parse), neznámá barva a cizí pamlsek se zahodí
+    const parsed = Nest.parse({ c: { z: { ...creature(), col: 'neonova', tr: { [DAY]: 'brouci', '2026-11-29': 'koprivy' } } } });
+    assert.equal(parsed.c.z.col, undefined);
+    assert.deepEqual(parsed.c.z.tr, { '2026-11-29': 'koprivy' });
+});
+
+test('sloučení dvou zařízení: barva, pamlsky i album se neztratí', () => {
+    const a = Nest.parse({ seed: 'abc1', c: { t1: creature({ gn: 70, adult: DAY, col: 'rubinova', at: 2 }) }, al: { 'dracek|ledova': '2026-08-01' } });
+    const b = Nest.parse({ seed: 'abc1', c: { t1: creature({ gn: 40, at: 1, tr: treats('koprivy', 3) }) }, al: { 'dracek|ledova': '2026-07-01', pstros: '2026-06-01' } });
+    const m = Nest.merge(a, b, DAY, 9);
+    assert.equal(m.c.t1.col, 'rubinova');
+    assert.equal(Object.keys(m.c.t1.tr).length, 3);
+    assert.equal(m.al['dracek|ledova'], '2026-07-01');
+    assert.equal(m.al.pstros, '2026-06-01');
+    assert.deepEqual(Nest.merge(b, a, DAY, 9).c.t1.col, 'rubinova');
+});
+
+test('album: druhy × barvy, i vypuštění a vzpomínky; zůstane i po odchodu tvora; vzory bez obrázku se nepočítají', () => {
+    const total = Nest.SPECIES_IDS.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0);
+    let state = Nest.emptyState('dev1');
+    let a = Nest.album(state);
+    assert.equal(a.have, 0);
+    assert.equal(a.total, total);
+    assert.equal(a.total, OWLS.length + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0));
+    state = Nest.parse({ seed: 's1', c: {
+        o: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' }, gn: 20, w: 'memory', end: 'flown' }),
+        d: creature({ gn: 70, adult: '2026-10-10', col: 'zlata', w: 'memory', end: 'wild' }),
+        y: creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' }, gn: 30 })
+    } });
+    a = Nest.album(state);
+    assert.equal(a.have, 2);
+    const row = (sp) => a.list.find(item => item.sp === sp);
+    assert.ok(row('pustik').colors[0].got);
+    assert.ok(row('dracek').colors.find(col => col.id === 'zlata').got);
+    assert.ok(row('robot').seen && !row('robot').colors.some(col => col.got), 'mladý tvor: druh znám, barva ještě ne');
+    // Po settle je album ve stavu a zůstane, i když tvor zmizí (výměna mezi hráči bude moci album doplnit)
+    const kept = Nest.settle(state, DAY, 3).state;
+    assert.equal(kept.al['dracek|zlata'], '2026-10-10');
+    delete kept.c.d;
+    assert.equal(Nest.album(kept).have, 2);
+    // HTML okna: počítadlo, siluety s otazníkem, třpyt jen u třpytivé barvy, žádné inline styly a zkracování
+    const html = Album.albumHtml(kept);
+    // Jen objevené (žádné siluety ani celkový počet, ať zůstane překvapení)
+    assert.match(html, /data-album-count[^>]*>2</);
+    assert.doesNotMatch(html, /hn-silhouette|Neznám|\?<\/span>/);
+    assert.equal((html.match(/data-album-tile=/g) || []).length, 2);
+    assert.equal((html.match(/data-nest-sparkle/g) || []).length, 1);
+    assert.doesNotMatch(html, /style=|truncate|line-clamp|…/);
+    assert.match(Album.colorLine(kept.c.y), /data-nest-color-hint/);
+    assert.match(Album.colorLine({ ...kept.c.y, gn: 80, col: 'ledova' }), /Ledová/);
+    assert.equal(Album.colorLine(kept.c.o), '');
+});
+
+test('odměny: s rostoucím super vzácným tvorem dává Kvíz dne občas barevný pamlsek, se sovou nikdy', () => {
+    const count = (sp) => {
+        let n = 0;
+        for (let i = 0; i < 60; i++) {
+            const day = Nest.addDays('2026-01-01', i);
+            const state = Nest.parse({ seed: 'semeno1', c: { t1: creature({ sp, eg: sp === 'sycek' ? { s: 'ovalne-hladke', c: 'modra' } : { s: 'supinate', c: 'kremova' }, gn: 20 }) } });
+            const r = Nest.reward(state, 'kviz', { today: day, seed: 'semeno1' });
+            if (r.grant && Object.keys(r.grant.i || {}).some(id => Nest.TREAT_IDS.includes(id))) n++;
+        }
+        return n;
+    };
+    const fed = count('dracek');
+    assert.ok(fed > 15 && fed < 45, `pamlsky: ${fed}`);
+    assert.equal(count('sycek'), 0);
+});
+
+test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rámu, maska scény je z původního', () => {
+    assert.equal(Nest.owlArt('dracek~rubinova', 5, 'stastne'), 'icons/hnizdo/barvy/hnizdo-dracek-5-stastne-rubinova.webp');
+    assert.equal(Nest.owlArt('dracek~rubinova', 4), 'icons/hnizdo/hnizdo-dracek-4.webp', 'vzácná barva nemá nádech');
+    assert.equal(Nest.owlArt('dracek~mechova', 3), 'icons/hnizdo/hnizdo-dracek-3.webp');
+    assert.equal(Nest.owlArt('dracek~kostliva', 5), 'icons/hnizdo/hnizdo-dracek-5.webp', 'vzor bez obrázku = původní');
+    assert.equal(Nest.wingArt('robot~zlata', 5), '');
+    assert.equal(Nest.maskArt(Nest.owlArt('fenix~zlata', 5, 'mrk')), 'icons/hnizdo/hnizdo-fenix-5-scena.webp');
+    assert.equal(Nest.maskArt(Nest.wingArt('fenix~zlata', 5)), 'icons/hnizdo/hnizdo-fenix-5-kridla-scena.webp');
+    assert.equal(Nest.sinkOf('fenix~zlata', 5), Nest.sinkOf('fenix', 5));
+    const dir = path.join(ROOT, 'icons', 'hnizdo', 'barvy');
+    const files = new Set(fs.readdirSync(dir));
+    const header = (file) => { const b = fs.readFileSync(path.join(dir, file)); return b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP'; };
+    const expected = new Set();
+    for (const sp of SUPER) {
+        for (const col of Nest.colorsFor(sp).filter(id => id !== 'puvodni')) {
+            for (const phase of [4, 5]) {
+                if (phase === 4 && Nest.COLORS[col].tier !== 'bezne') continue;
+                const look = `${sp}~${col}`;
+                const list = [Nest.owlArt(look, phase), ...['zavrene', 'stastne', 'smutne', 'velke', 'mrk'].map(e => Nest.owlArt(look, phase, e))];
+                if (Nest.wingArt(look, phase)) list.push(Nest.wingArt(look, phase));
+                for (const src of list) {
+                    const file = path.basename(src);
+                    assert.ok(src.includes('/barvy/') && files.has(file), file);
+                    assert.ok(header(file), file);
+                    expected.add(file);
+                }
+            }
+        }
+    }
+    for (const file of files) assert.ok(expected.has(file), `nečekaný soubor icons/hnizdo/barvy/${file}`);
+    // Velikost: stahuje se jen to, co hráč vidí, ale celá složka se nasazuje (GitHub Pages)
+    const total = [...files].reduce((sum, file) => sum + fs.statSync(path.join(dir, file)).size, 0);
+    assert.ok(total < 12 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+});

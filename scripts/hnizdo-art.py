@@ -135,7 +135,7 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 LINE = 0.90       # spodní kraj samolepky (krémového okraje) v podílu výšky; nohy sov a spodek vajec jsou asi v 88 %
 # Jiskry kolem předmětu mimo krémový okraj by na světlém pozadí nechaly tmavé lemy: vně okraje zmizí vše (topic-icons.py STICKER)
-icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 'predmet-zlaty-pamlsek'}
+icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 'predmet-zlaty-pamlsek', 'predmet-boruvky', 'predmet-koprivy', 'predmet-krevetky', 'predmet-orisky'}
 
 
 def items():
