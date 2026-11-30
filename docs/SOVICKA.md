@@ -44,6 +44,9 @@
   `hnizdo-strom-*`), panorama `cesta-do-lesa` přejede zleva doprava s paralaxou světlušek a přiblíží se do Sovího lesa; zpět obráceně.
   Posílaná / vracená dospělá sova jde s kamerou (poskočí a cupitá po cestě, nelétá) až na svou polici či do hnízda. Klepnutí přechod
   přeskočí, cíl je vykreslený hned pod vrstvou; při „omezit pohyb“ jen prolnutí. Jen transform a opacity, obrázky se přednačtou.
+- **Vánoční hýlek a Vánoční krmítko (30. 11. 2026, oddíl 16):** Vánoční vejce vylíhne hýlka (dřív tučňáka; vejce, která už vznikla,
+  zůstanou tučňákem) a jde rovnou do Vánočního krmítka, hnízda navíc jen pro Vánočního tvora. O Vánocích (1. 12.–6. 1.) v Hnízdě,
+  krmítku i Sovím lese padá sníh a blikají světýlka (vrstva přes obrázky, scény se nemění; přechod do lesa beze změny).
 - **Starší uložení (verze 1):** vejce, které tam dřív přidala hra, v hnízdě zůstane a dostane jednou 2 dečky (pevný klíč, dvě zařízení je
   nesečtou); dospělé v lese zůstanou v lese. **Sloučení zařízení:** kde dospělá je (hnízdo / les), rozhodne novější přesun; když by po
   sloučení byly v hnízdě dvě, zůstane ta, která péči potřebuje (vejce či mladá sovička), a dospělá jde do lesa – nikdy se nic neztratí.
@@ -313,7 +316,7 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
   - **turnaj:** vejce za umístění je super vzácné u vítěze ve 25 %, u 2. místa v 15 %, u 3. místa v 10 % případů,
   - **nikdy v Tržnici** (nabídka zná jen běžná a vzácná vejce).
   Vybírá se tvor, kterého hráč ještě nemá (ani ve vzpomínkách), aby šla sbírka dokončit; když má všechny, kterýkoli celoroční.
-- **Sváteční vejce** jen v období svátku a jen přes Kvíz dne, **nejvýš jedno za sezónu**: Vánoce 1. 12.–6. 1. (Vánoční vejce → tučňák),
+- **Sváteční vejce** jen v období svátku a jen přes Kvíz dne, **nejvýš jedno za sezónu**: Vánoce 1. 12.–6. 1. (Vánoční vejce → tučňák, od Vánoc 2026 hýlek, oddíl 16),
   Halloween 20. 10.–2. 11. (Halloweenské → dráček), Velikonoce od soboty dva týdny před Velikonoční nedělí do Velikonočního pondělí
   (Velikonoční → slepice; datum Velikonoc se počítá, `easter`). Každý Kvíz dne v období má šanci 25 %, nejpozději 7. dohraný Kvíz dne
   v období ho dá jistě (kdo hraje, dostane ho; kdo nehraje, nepřijde o nic jiného).
@@ -325,3 +328,49 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
   „Nikdy nevychladne“ (fialový lem). Vývojářský režim umí libovolné super vejce i tvora.
 - **Obrázky:** 5 fází × 4 výrazy + křídla jako u sov. Výrazy jsou nově **vrstvy jen s očima** pro všechny druhy (i sovy), aby se
   `icons/hnizdo` vešlo pod 18 MB; hra je vždy klade přes tělo, takže vypadají stejně.
+
+## 16. Vánoční hýlek a Vánoční krmítko (30. 11. 2026)
+
+Rozhodnutí z dotazníku (obrázky `docs/OBRAZKY.md` oddíl 48, logika `nest.js`, obrazovka `nest-ui.js`):
+- **Tvor: Hýlek** (hýl obecný, *Pyrrhula pyrrhula*), skutečný pták, který se opravdu líhne z vejce (hvězda, perníček ani sob ne).
+  Kresba je sameček: červené bříško a tváře, černá čepička, modrošedá záda, černá křídla se světlou páskou, bílý kostřec, krátký
+  silný černý zobák. Mláďata jsou šedohnědá bez čepičky a bez červené (jako skutečná mladá hýlata), červená a čepička přibývají
+  v dospívání. Fakt: *V zimě k nám hýli přilétají ze severu a rádi chodí ke krmítkům. Sameček má červené bříško, samička
+  šedorůžové. Hnízdí v hustých smrcích a jejich vejce jsou světle modrozelená s tmavými tečkami.* `SPECIES.hyl`: `tier: 'super'`
+  (stejná péče, ceny, vypuštění 60 peříček a pravidla jako ostatní super vzácní tvorové), navíc `season: 'vanoce'` (vlastní vejce
+  má jen sváteční, celoroční super vejce ho nikdy nevylosují) a `home: 'krmitko'` (bydlí ve Vánočním krmítku). Rod mužský (`g: 'm'`),
+  fáze Mláďátko, Mládě, Odrostlé mládě, Dospívající, Dospělý, křídla má.
+- **Vejce:** Vánoční vejce (`SUPER_EGGS.vanocni`) je nově **světle modrozelené s tmavými tečkami jako u hýla, se zlatou stužkou**
+  a vylíhne hýlka. Doručení se nemění: jen o Vánocích přes Kvíz dne, šance 25 % každý Kvíz dne, nejpozději 7. Kvíz dne v období,
+  nejvýš jedno za sezónu. Druh je ve vejci uložený od jeho vzniku (`c.sp`), takže vejce, která vznikla dřív s tučňákem, se líhnou
+  dál jako tučňák v hnízdě a napovídají tučňáka (`eggHint`); uložení hráčů se nemění.
+- **Vánoční krmítko = hnízdo navíc** (`c.w === 'krmitko'`, nejvýš jeden tvor, `krmitkoId`): ozdobené zimní krmítko (dřevěná
+  stříška se sněhem, jablko, semínka, smrkové větvičky, zvoneček, mašle a jeřabiny – tradice dát ptáčkům na Štědrý den něco
+  dobrého). Bydlí v něm jen Vánoční tvor a ten jen tam (sova do krmítka nesmí, hýlek do hnízda taky ne; poškozený stav po sloučení
+  oprava odsune jako v hnízdě). Péče, potřeby, nemoci a léky, urychlovače, líhnutí, růst, tolerance (nemoc po 5 dnech, odlet po 14,
+  super vejce se uklidí do skladu), hlídání babičkou sovou, dospělost i předání do dobrých rukou platí v krmítku stejně jako
+  v hnízdě (`care`, `cure`, `boost`, `hatch` mají parametr `place`). Denní balíček za Kvíz dne dá dečku za každé vejce (v hnízdě
+  i v krmítku) a lék každému nemocnému tvorovi.
+- **Kam jde nové Vánoční vejce** (`deliverEgg`): rovnou do krmítka a s ním **2 dečky** (pevný klíč odměny svátku, dvě zařízení je
+  nesečtou). Bydlí-li v krmítku **dospělý** hýlek, přestěhuje se do Sovího lesa a vejce zaujme jeho místo. Je-li v krmítku **vejce
+  nebo mládě**, o které se hráč stará, zůstane a nové vejce počká ve **skladu** (nikdy nevychladne). Oslava to řekne jednou větou.
+- **Pohyb:** dospělý hýlek jde z krmítka do Sovího lesa („Poslat do Sovího lesa“) a zpátky tlačítkem **Do krmítka** na kartičce
+  v lese (krmítko prázdné, nebo v něm dospělý – vymění se). Vejce ze skladu (i čekající mládě) jde do krmítka („Do krmítka“ ve
+  skladu, výběr v prázdném krmítku); s dospělým v krmítku nejdřív do lesa, jako u hnízda. Krmítko je vidět (cedulka v Hnízdě), dokud
+  má hráč Vánočního tvora v krmítku, ve skladu, u babičky nebo v lese.
+- **Obrazovka Vánoční krmítko:** stejná jako Hnízdo (záhlaví, scéna s tvorem, potřeby, panely, Víc, Soví les), pozadí krmítka podle
+  denní doby (soumrak a noc jsou úpravy denního obrázku). Hýlek je malý ptáček, jeho box má 85 % velikosti sovy. **Cedulka vpravo
+  nahoře na scéně**: v Hnízdě „Krmítko“ (s obrázkem hýlka, zlatá tečka, když tam dnes něco čeká), v krmítku „Hnízdo“. Přepnutí je
+  **posun obrazovky do strany** (krmítko je vpravo od hnízda, 1,4 s, jen transform, klepnutí přeskočí, při „omezit pohyb“ hned);
+  stejně krmítko ↔ Soví les. Přechod Hnízdo ↔ Soví les (kamera přes dub a lesní cestu) zůstal beze změny.
+- **Řádek na Dnes** ukáže oba (obrázek sovičky a v rohu hýlka) a společný seznam péče („Co dnes potřebuje 2/8 · hnízdo i krmítko“);
+  vede tam, kde dnes něco čeká (jen krmítko, nebo prázdné hnízdo → do krmítka).
+- **Vánoční ozdoby 1. 12.–6. 1.** (pražský den, `isChristmas`): v Hnízdě, ve Vánočním krmítku a v Sovím lese **padá sníh** a na větvích
+  **blikají řetězy světýlek** (girlanda kolem dutiny dubu, po sloupcích a prkénku krmítka, pod policemi v lese). Jen vrstva přes
+  obrázek (souřadnice v obrázku pozadí, drát je SVG, žárovky a vločky jsou tečky), obrázky scén zůstávají stejné; animuje se jen
+  transform a opacity, při „omezit pohyb“ vločky stojí a světýlka svítí bez blikání. Při přechodu do lesa ozdoby zůstanou jen
+  v kopii výchozí obrazovky (vrstvy kamery je vynechají jako ostatní živé prostředí). Vývojář je umí zapnout i mimo Vánoce.
+- **Synchronizace:** nové místo `krmitko` projde čištěním (`parse`) i sloučením (`merge`, `resolveNest` hlídá jednoho tvora
+  v krmítku); kdyby ho starší verze aplikace uložila jako vejce ve skladu bez druhu, sloučení vrátí krmítko i hýlka (stejný čas
+  přesunu). Nic se neztratí ani nezdvojí.
+- **Tip Mudrlanta** „Vánoční krmítko“ jen o Vánocích a jen hráčům s Hnízdem.

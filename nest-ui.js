@@ -1,4 +1,4 @@
-// Hnízdo (docs/SOVICKA.md): obrazovky Hnízdo, Soví les a Tržnice, řádek na záložce Dnes a okna (výběr předmětu, líhnutí, hlídání,
+// Hnízdo (docs/SOVICKA.md): obrazovky Hnízdo, Vánoční krmítko (oddíl 16), Soví les a Tržnice, řádek na záložce Dnes a okna (výběr předmětu, líhnutí, hlídání,
 // sklad vajec, předání do dobrých rukou). Logika je v nest.js (bez DOMu); app.js sem dává jen pomocníky (deps) a volá reward na konci her.
 // Obrazovky se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu. Pohyb (dech, mrkání, natočení hlavy, líhnutí,
 // reakce na péči) je v src/input.css (třídy hn-*); při „omezit pohyb“ zůstane jen prolínání. Zvuky jen podle nastavení (sound.js).

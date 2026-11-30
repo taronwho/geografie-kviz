@@ -8,6 +8,8 @@
 // za Kvíz dne ji s vejcem v hnízdě dá vždy). Nemoc přijde po 5 dnech bez dané potřeby a vyléčí ji jen její lék (nebo lékárnička); 14 dní
 // bez péče = vejce zchladne / sovička odletí do lesa (vzpomínka zůstane, nové běžné vejce do skladu). Hnízdo samo vejce nikdy nedostane:
 // vejce do něj vloží hráč (ze skladu nebo z Tržnice), jen první vejce od Mudrlanta jde rovnou do hnízda, když ho hráč přijme.
+// Vánoční krmítko (c.w = 'krmitko', docs/SOVICKA.md oddíl 16) je hnízdo navíc jen pro Vánočního tvora (hýlek z Vánočního vejce):
+// stejná péče a pravidla jako v hnízdě, Vánoční vejce jde rovnou tam (deliverEgg).
 //
 // Předměty a peříčka: co hra dala (odměny, péče, dárky, prodej), je v g pod pevným klíčem (den|hra…) – obsah je ze semínka hráče,
 // dne a hry, takže se nedá „přehodit“ a dvě zařízení ho po sloučení nezapočítají dvakrát. Co hráč utratil nebo spotřeboval, je v dev

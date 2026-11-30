@@ -43,7 +43,8 @@ const startServer = () => new Promise(resolve => {
 });
 
 // Nová stránka s aplikací (host, bez tipů a průvodce); entries = localStorage před spuštěním
-const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce', entries = {} } = {}) => {
+// time = podvržený čas (Date) pro datum a denní dobu v Praze (testy Vánoc a Vánočního krmítka nezávisí na dnešku)
+const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce', entries = {}, time = null } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
     await context.addInitScript((entries) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
@@ -70,6 +71,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
     const problems = [];
     tab.on('pageerror', error => problems.push(error.message));
     tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+    if (time) await tab.clock.setFixedTime(time);
     await tab.goto(`${origin}/`);
     await nav.waitForHome(tab);
     return { context, tab, problems };
@@ -1238,6 +1240,237 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
                     await assertFits(tab, `Soví les s tvory ${name}`);
                     await shot(tab, `tvorove-les-${name}`);
                 }
+                assert.deepEqual(problems, []);
+                await context.close();
+            }
+        });
+    }
+});
+
+// Vánoční hýlek a Vánoční krmítko (docs/SOVICKA.md oddíl 16, obrázky oddíl 48): cedulka v Hnízdě, posun do krmítka a zpět, péče
+// v krmítku, řádek na Dnes s oběma, hýlek do lesa a Do krmítka, líhnutí hýlka, vánoční sníh a světýlka jen o Vánocích. Datum
+// a hodina jsou podvržené (page.clock), takže testy nezávisí na dnešku ani na denní době.
+const XDAY = '2026-12-10';
+const XMAS = new Date(`${XDAY}T11:20:00+01:00`);
+const AFTER = new Date('2027-02-10T11:20:00+01:00');
+const xago = (n) => Nest.addDays(XDAY, -n);
+// Sovička „e-prvni“ v hnízdě (fáze 2, včera postaráno) a hýlek „hyl“ v krmítku (fáze phase, 0 = vejce, 'ready' = vejce k líhnutí,
+// '' = žádný) nebo jinde (w); forest = druhy v lese
+const xmasSeed = ({ phase = 3, w = 'krmitko', forest = [], day = XDAY } = {}) => {
+    const back = (n) => Nest.addDays(day, -n);
+    const base = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: 'pustik', got: back(30), hatched: back(25), grown: [], gn: Nest.GROW[2] + 2, boost: [], done: { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
+    const c = { 'e-prvni': base };
+    if (phase !== '') {
+        const egg = phase === 0 || phase === 'ready';
+        c.hyl = { ...JSON.parse(JSON.stringify(base)), eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', w, at: 2, name: egg ? '' : 'Červánek', hatched: egg ? '' : back(20), got: egg ? back(7) : back(25),
+            gn: phase === 'ready' ? Nest.GROW[1] : egg ? 2 : phase >= 5 ? 75 : Nest.GROW[phase] + 1, done: egg ? { teplo: back(1) } : { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1) }, adult: phase >= 5 ? back(3) : '' };
+    }
+    forest.forEach((sp, i) => { c[`les-${i}`] = { ...JSON.parse(JSON.stringify(base)), sp, gn: 75, w: 'forest', at: 3 + i, name: ['Hůhů', 'Mžourek', 'Šiška'][i % 3], done: {}, adult: back(9) }; });
+    return { v: 2, seed: 'testseed', start: back(40), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: back(2), f: 150, i: { decka: 3, brouci: 4, koupel: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
+};
+// Ozdoby ve scéně: počet žárovek a vloček a jestli běží jejich animace
+const decor = (tab, sel) => tab.evaluate((sel) => {
+    const layer = document.querySelector(sel);
+    if (!layer) return null;
+    const names = new Set(layer.getAnimations({ subtree: true }).map(a => a.animationName));
+    return { bulbs: layer.querySelectorAll('.hn-bulb').length, flakes: layer.querySelectorAll('.hn-flake').length, wires: layer.querySelectorAll('polyline').length, snow: names.has('hnSnowFall'), twinkle: names.has('hnBulb'), amb: layer.classList.contains('hn-amb') };
+}, sel);
+
+test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+
+    await t.test('cedulka Krmítko v Hnízdě, posun do krmítka a zpět, péče v krmítku, řádek na Dnes s oběma, vánoční ozdoby', async () => {
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: XMAS, entries: withNest(xmasSeed({ phase: 3 })) });
+        // Dnes: jeden řádek pro hnízdo i krmítko (oba obrázky, společný seznam péče 0/8)
+        await tab.waitForSelector('#nest-row');
+        const row = await tab.textContent('#nest-row');
+        assert.match(row, /Pírko a Červánek/);
+        assert.match(row, /Co dnes potřebuje 0\/8/);
+        assert.equal(await tab.$$eval('#nest-row img', imgs => imgs.filter(i => /hnizdo-(pustik|hyl)-/.test(i.getAttribute('src'))).length), 2);
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        // Cedulka vpravo nahoře: obrázek hýlka a zlatá tečka (v krmítku dnes něco čeká)
+        const plaque = await tab.$('[data-nest-screen="nest"] [data-action="nest-switch"][data-to="krmitko"]');
+        assert.ok(plaque, 'cedulka Krmítko');
+        assert.match(await plaque.textContent(), /Krmítko/);
+        assert.ok(await plaque.$('[data-switch-due]'));
+        assert.ok(await plaque.$('img[src*="hnizdo-hyl-3"]'));
+        // Vánoce: sníh a světýlka v Hnízdě (vrstva hn-amb, přechod do lesa ji ve vrstvách kamery vynechá)
+        const nestDecor = await decor(tab, '[data-nest-stage] [data-nest-decor="nest"]');
+        assert.ok(nestDecor && nestDecor.bulbs >= 12 && nestDecor.flakes === 18 && nestDecor.wires === 1 && nestDecor.amb, JSON.stringify(nestDecor));
+        assert.ok(nestDecor.snow && nestDecor.twinkle, `sníh padá a světýlka blikají: ${JSON.stringify(nestDecor)}`);
+        await assertFits(tab, 'Hnízdo s cedulkou Krmítko');
+        // Posun do krmítka: vrstva s kopiemi obou obrazovek, jen transform (Web Animations), asi 1,4 s
+        await tab.click('[data-action="nest-switch"]');
+        await tab.waitForSelector('[data-nest-switch="krmitko"][data-moving]');
+        const slide = await tab.evaluate(() => {
+            const layer = document.querySelector('[data-nest-switch]');
+            const anims = [...layer.querySelectorAll(':scope > *')].flatMap(el => el.getAnimations()).filter(a => !(a instanceof CSSAnimation));
+            return { n: anims.length, props: [...new Set(anims.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(key => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))], duration: anims.map(a => a.effect.getTiming().duration), links: layer.querySelectorAll('[data-action], [data-nest-screen], [id]').length };
+        });
+        assert.equal(slide.n, 2);
+        assert.deepEqual(slide.props, ['transform']);
+        assert.ok(slide.duration.every(d => d >= 1200 && d <= 1600), `délka ${slide.duration}`);
+        assert.equal(slide.links, 0, 'kopie nejdou klepnout');
+        assert.ok(await tab.$('#app-content [data-nest-screen="krmitko"]'), 'krmítko je pod vrstvou už vykreslené');
+        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        // Krmítko: scéna krmítka s hýlkem, ozdoby, menší box (hýlek je malý ptáček), cedulka zpátky do Hnízda
+        const info = await tab.evaluate(() => {
+            const root = document.querySelector('#nest-krmitko');
+            const stage = root.querySelector('[data-nest-stage]');
+            const spot = stage.querySelector('[data-action="nest-pet"]').getBoundingClientRect();
+            const box = stage.getBoundingClientRect();
+            return { bg: [...stage.querySelectorAll('img')].map(i => i.getAttribute('src')).filter(s => /krmitko|hyl/.test(s)), place: stage.dataset.nestPlace, spot: spot.height / box.height, head: root.textContent };
+        });
+        assert.equal(info.place, 'krmitko');
+        assert.ok(info.bg.some(s => /krmitko-den\.webp$/.test(s)), `pozadí ${info.bg}`);
+        assert.ok(info.bg.includes('icons/hnizdo/hnizdo-hyl-3.webp'), `hýlek ${info.bg}`);
+        assert.ok(Math.abs(info.spot - 0.527) < 0.01, `box hýlka ${info.spot}`);
+        assert.match(info.head, /Červánek/);
+        assert.match(info.head, /Odrostlé mládě/);
+        assert.ok(await tab.$('[data-nest-decor="krmitko"] .hn-bulb'));
+        assert.ok(await tab.$('#nest-krmitko [data-action="nest-switch"][data-to="nest"]'));
+        await assertFits(tab, 'Vánoční krmítko');
+        // Péče v krmítku: pomazlení zdarma platí jen pro hýlka (sovička v hnízdě beze změny)
+        await tab.click('#nest-krmitko [data-action="nest-care"][data-need="nalada"]');
+        await tab.click('#dialog-overlay [data-use=""]');
+        await tab.waitForSelector('#nest-krmitko [data-need="nalada"][data-done="1"]');
+        let state = await nestState(tab);
+        assert.equal(state.c.hyl.done.nalada, XDAY);
+        assert.equal(state.c['e-prvni'].done.nalada, xago(1));
+        // Pohlazení hýlka: srdíčka a protřepání křídel snímkem hýlka
+        await tab.click('#nest-krmitko [data-action="nest-pet"]');
+        await tab.waitForSelector('#nest-krmitko [data-nest-fx] .hn-hearts', { state: 'attached' });
+        // Zpátky do Hnízda cedulkou (posun zleva), šipka zpět z krmítka také vede do Hnízda
+        await tab.click('#nest-krmitko [data-action="nest-switch"]');
+        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.click('[data-action="nest-switch"]');
+        await tab.waitForSelector('[data-nest-screen="krmitko"]');
+        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        await tab.click('#btn-home');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        assert.deepEqual(problems, []);
+        await context.close();
+        // Omezit pohyb: přepnutí hned, bez vrstvy; sníh stojí, světýlka svítí
+        const calm = await open({ time: XMAS, entries: withNest(xmasSeed({ phase: 3 })) });
+        await calm.tab.click('#nest-row');
+        await calm.tab.waitForSelector('[data-nest-screen="nest"]');
+        const still = await decor(calm.tab, '[data-nest-decor="nest"]');
+        assert.ok(still && still.flakes === 18 && !still.snow && !still.twinkle, JSON.stringify(still));
+        await calm.tab.click('[data-action="nest-switch"]');
+        await calm.tab.waitForSelector('[data-nest-screen="krmitko"]');
+        assert.equal(await calm.tab.$('[data-nest-switch]'), null);
+        assert.deepEqual(calm.problems, []);
+        await calm.context.close();
+    });
+
+    await t.test('dospělý hýlek do Sovího lesa a tlačítkem Do krmítka zpátky; Soví les s ozdobami', async () => {
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: XMAS, entries: withNest(xmasSeed({ phase: 5, forest: ['sycek', 'palena'] })) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.click('[data-action="nest-switch"]');
+        await tab.waitForSelector('#nest-krmitko [data-nest-adult]');
+        assert.match(await tab.textContent('#nest-krmitko [data-nest-adult]'), /krmítko volné pro další Vánoční vejce/);
+        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        await tab.click('#nest-krmitko [data-action="nest-send"]');
+        assert.match(await tab.textContent('#dialog-overlay'), /Krmítko bude volné/);
+        await tab.click('#dialog-overlay [data-send-yes]');
+        await tab.waitForSelector('[data-nest-switch="forest"]');
+        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        await tab.waitForSelector('[data-nest-screen="forest"] [data-forest-card]');
+        let state = await nestState(tab);
+        assert.equal(state.c.hyl.w, 'forest');
+        // V lese: hýlek na větvi, ozdoby (řetězy pod policemi, sníh), kartička s tlačítkem Do krmítka
+        assert.ok(await tab.$('[data-action="nest-owl"][data-id="hyl"] img[src*="hnizdo-hyl-5"]'));
+        const lesDecor = await decor(tab, '[data-forest-box] [data-nest-decor="les"]');
+        assert.ok(lesDecor && lesDecor.wires === 6 && lesDecor.bulbs >= 30 && lesDecor.flakes === 15, JSON.stringify(lesDecor));
+        const bring = await tab.$('[data-forest-card] [data-action="nest-bring"]');
+        assert.match(await bring.textContent(), /Do krmítka/);
+        await assertFits(tab, 'Soví les s hýlkem');
+        await bring.click();
+        await tab.waitForSelector('[data-nest-switch="krmitko"]');
+        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        await tab.waitForSelector('#nest-krmitko [data-nest-adult]');
+        state = await nestState(tab);
+        assert.equal(state.c.hyl.w, 'krmitko');
+        assert.equal(state.c['e-prvni'].w, 'nest', 'sovička zůstala v hnízdě');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('Vánoční vejce v krmítku se vylíhne v hýlka; prázdné krmítko a vejce ze skladu do krmítka', async () => {
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: XMAS, entries: withNest(xmasSeed({ phase: 'ready' })) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="krmitko"] [data-super-egg="vanocni"]');
+        assert.match(await tab.textContent('[data-nest-super-hint]'), /Že by zimní ptáček\?/);
+        await tab.click('[data-action="nest-hatch"]');
+        await tab.waitForSelector('#dialog-overlay #nest-name', { timeout: 10000 });
+        assert.match(await tab.textContent('#dialog-overlay'), /Je to hýlek!/);
+        await tab.fill('#nest-name', 'Šípek');
+        await tab.click('#dialog-overlay button[type="submit"]');
+        await tab.waitForSelector('[data-nest-screen="krmitko"][data-nest-phase="1"]');
+        const state = await nestState(tab);
+        assert.deepEqual([state.c.hyl.sp, state.c.hyl.name, state.c.hyl.w], ['hyl', 'Šípek', 'krmitko']);
+        assert.deepEqual(problems, []);
+        await context.close();
+        // Vánoční vejce ve skladu: prázdné krmítko nabídne vložení, ve skladu má tlačítko Do krmítka
+        const store = await open({ reducedMotion: 'no-preference', time: XMAS, entries: withNest(xmasSeed({ phase: 0, w: 'sklad' })) });
+        await store.tab.click('#nest-row');
+        await store.tab.waitForSelector('[data-nest-screen="nest"]');
+        await store.tab.click('[data-action="nest-switch"]');
+        await store.tab.waitForSelector('#nest-krmitko[data-nest-empty] [data-nest-empty-panel]');
+        await store.tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        assert.match(await store.tab.textContent('#nest-krmitko'), /Krmítko je prázdné/);
+        await assertFits(store.tab, 'Prázdné krmítko');
+        await store.tab.click('[data-nest-empty-panel] [data-action="nest-pick-egg"]');
+        await store.tab.waitForSelector('#dialog-overlay [data-pick="hyl"]');
+        assert.equal(await store.tab.$('#dialog-overlay [data-pick="e-prvni"]'), null);
+        await store.tab.click('#dialog-overlay [data-pick="hyl"]');
+        await store.tab.waitForSelector('#nest-krmitko [data-super-egg="vanocni"]');
+        assert.equal((await nestState(store.tab)).c.hyl.w, 'krmitko');
+        assert.deepEqual(store.problems, []);
+        await store.context.close();
+    });
+
+    await t.test('mimo Vánoce bez sněhu a světýlek (krmítko zůstává)', async () => {
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: AFTER, entries: withNest(xmasSeed({ phase: 3, day: '2027-02-10', forest: ['sycek'] })) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        assert.equal(await tab.$('[data-nest-decor]'), null);
+        assert.ok(await tab.$('[data-action="nest-switch"][data-to="krmitko"]'), 'krmítko je pořád vidět');
+        await tab.click('[data-action="nest-switch"]');
+        await tab.waitForSelector('[data-nest-screen="krmitko"]');
+        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        assert.equal(await tab.$('[data-nest-decor]'), null);
+        await tab.click('[data-action="nest-forest"]');
+        await tab.waitForSelector('[data-nest-screen="forest"]');
+        assert.equal(await tab.$('[data-nest-decor]'), null);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        await t.test(`krmítko se vejde: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
+            const name = `${viewport.width}-${colorScheme}`;
+            for (const [label, state] of [['hyl-1', xmasSeed({ phase: 1 })], ['vejce', xmasSeed({ phase: 0 })], ['dospely', xmasSeed({ phase: 5 })], ['prazdne', xmasSeed({ phase: 5, w: 'forest' })]]) {
+                const { context, tab, problems } = await open({ viewport, colorScheme, reducedMotion: 'reduce', time: XMAS, entries: withNest(state) });
+                await tab.waitForSelector('#nest-row');
+                await assertFits(tab, `Dnes s krmítkem ${label} ${name}`);
+                await tab.click('#nest-row');
+                await tab.waitForSelector('[data-nest-screen]');
+                if (!(await tab.$('[data-nest-screen="krmitko"]'))) await tab.click('[data-action="nest-switch"]');
+                await tab.waitForSelector('[data-nest-screen="krmitko"]');
+                await assertFits(tab, `Krmítko ${label} ${name}`);
+                await shot(tab, `krmitko-${label}-${name}`);
+                await tab.click('[data-action="nest-menu"]');
+                await tab.waitForSelector('#dialog-overlay');
+                await assertFits(tab, `Krmítko – Víc ${label} ${name}`);
+                await closeDialog(tab).catch(() => {});
                 assert.deepEqual(problems, []);
                 await context.close();
             }
