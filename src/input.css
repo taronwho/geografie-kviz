@@ -2452,13 +2452,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnSnowSway { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
 @keyframes hnBulb { 0%, 100% { opacity: 1; transform: scale(1); } 45% { opacity: 0.45; transform: scale(0.82); } 60% { opacity: 0.95; transform: scale(1.06); } }
 
-/* Lék přetažením na tvora (nest-ui.js cureDrag, docs/SOVICKA.md oddíl 17): lék v liště nemoci je „úchyt“ (měkké světlo a přerušovaný
-   lem, jemně se pohupuje), jeho kopie jde za prstem (zvednutá, se stínem: stín je statický filtr, pohybuje se jen transform). Kolem
-   tvora svítí záře, dokud se táhne, a zesílí, když je lék nad ním. Po podání se tvor rozzáří (.hn-heal-glow). Animuje se jen
-   transform a opacity, při „omezit pohyb“ se nic nepohupuje ani neletí. */
-.hn-med { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: grab; background: radial-gradient(closest-side, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 78%); box-shadow: inset 0 0 0 1.5px rgb(196 74 84 / 0.4); }
-.hn-med::after { content: ''; position: absolute; inset: 2px; border-radius: 0.6rem; border: 1.5px dashed rgb(196 74 84 / 0.5); pointer-events: none; }
-.hn-drag-src .hn-med-img { opacity: 0.28; }
+/* Věc přetažením na tvora (nest-ui.js careDrag, docs/SOVICKA.md oddíly 17, 18 a 20): kopie věci z karty inventáře jde za prstem (zvednutá,
+   se stínem: stín je statický filtr, pohybuje se jen transform). Kolem tvora svítí záře, dokud se táhne, a zesílí, když je věc nad
+   ním. Po léku se tvor rozzáří (.hn-heal-glow). Animuje se jen transform a opacity, při „omezit pohyb“ se nic nepohupuje ani neletí. */
 .hn-drag { position: fixed; left: 0; top: 0; z-index: 70; width: 64px; height: 64px; pointer-events: none; will-change: transform; }
 .hn-drag::before { content: ''; position: absolute; inset: -16px; border-radius: 9999px; background: radial-gradient(closest-side, rgb(214 255 200 / 0.85), rgb(140 230 170 / 0.35) 55%, transparent); opacity: 0; transition: opacity 0.2s ease; }
 .hn-drag-over::before { opacity: 1; }
@@ -2467,14 +2463,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-cure-aiming .hn-cure-aim { opacity: 0.5; }
 .hn-cure-hover .hn-cure-aim { opacity: 1; }
 .hn-heal-glow { width: var(--hg, 120px); height: var(--hg, 120px); margin: calc(var(--hg, 120px) * -0.5) 0 0 calc(var(--hg, 120px) * -0.5); border-radius: 9999px; background: radial-gradient(closest-side, rgb(236 255 214 / 0.55), rgb(170 240 186 / 0.42) 40%, rgb(110 220 170 / 0.18) 70%, transparent); mix-blend-mode: screen; }
-@media (prefers-color-scheme: dark) {
-    .hn-med { background: radial-gradient(closest-side, rgb(255 236 220 / 0.22), rgb(255 236 220 / 0) 78%); box-shadow: inset 0 0 0 1.5px rgb(240 130 130 / 0.35); }
-    .hn-med::after { border-color: rgb(248 170 160 / 0.5); }
-}
 @media (prefers-reduced-motion: no-preference) {
-    .hn-med-img { animation: hnMedBob 2.6s ease-in-out infinite; }
-    .hn-med + .hn-med .hn-med-img { animation-delay: -1.3s; }
-    .hn-drag-src .hn-med-img { animation: none; }
     .hn-cure-aim { transition: opacity 0.25s ease, scale 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.3); }
     .hn-cure-hover .hn-cure-aim { scale: 1.1; }
 }
@@ -2482,16 +2471,104 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Pohrát si a uspat znovu (Nest.REPEAT_NEEDS): hotová mechová dlaždice, která jde stisknout (mechový lem tlačítka) */
 .hn-tile-again { border-color: rgb(98 140 48 / 0.3) rgb(98 140 48 / 0.3) rgb(74 112 34 / 0.55); }
 @media (prefers-color-scheme: dark) { .hn-tile-again { border-color: rgb(160 210 100 / 0.14) rgb(160 210 100 / 0.14) #0c1206; } }
+
+/* Inventář pod scénou (nest-ui.js invHtml, docs/SOVICKA.md oddíl 20): řádek „Co dnes potřebuje“ je přepínač zásoby. Záložky potřeb
+   mají vzhled dřívějších dlaždic (papír, hotovo mechově s pečetí, ukazatel mech/med/jantar/šípek v drážce), Léky a Posilovače počet.
+   Vybraná záložka splyne s policí pod ní (stejný papír, v tmavém režimu dřevo; přesah 2 px zakryje horní linku police) a nahoře má
+   proužek barvy druhu (--hn-tc). Karty věcí mají rámeček podle vzácnosti (běžná, lék, vzácná zlatě) a jdou vodorovně posouvat
+   uvnitř police (touch-action: pan-x: přejetí do strany posouvá, tah nahoru zvedne věc). Nový druh věcí dostane barvu třídou
+   hn-cat-<id>; bez ní je medový. */
+.hn-cat-hlad { --hn-tc: #c2700f; --hn-tc-ink: #8f4f06; }
+.hn-cat-cistota { --hn-tc: #1f7fb5; --hn-tc-ink: #145b85; }
+.hn-cat-nalada { --hn-tc: #c8436f; --hn-tc-ink: #9c2d55; }
+.hn-cat-odpocinek { --hn-tc: #6f55c9; --hn-tc-ink: #4f3aa3; }
+.hn-cat-teplo { --hn-tc: #c8541c; --hn-tc-ink: #9a3d0f; }
+.hn-cat-leky { --hn-tc: #2b8a57; --hn-tc-ink: #1d6a41; }
+.hn-cat-posily { --hn-tc: #b08408; --hn-tc-ink: #805f02; }
+.hn-itab { color: var(--hn-ink-2); margin-bottom: 6px; -webkit-tap-highlight-color: transparent; }
+.hn-itab-icon { color: var(--hn-tc, var(--hn-accent)); }
+.hn-itab.hn-tile-done .hn-itab-icon { color: var(--hn-moss); }
+.hn-itab-on { color: var(--hn-ink); z-index: 1; margin-bottom: -2px; padding-bottom: 14px !important; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.hn-itab-alert:not(.hn-itab-on) { box-shadow: inset 0 0 0 1.5px rgb(196 74 84 / 0.55), 0 6px 12px -9px rgb(120 30 30 / 0.5); }
+.hn-itab-n { color: #fff; background-color: var(--hn-tc, var(--hn-accent)); box-shadow: 0 0 0 2px #fbf3e0; }
+.hn-itab-alert .hn-itab-n { background-color: #c03a4a; }
+.hn-itab-on, .hn-inv-panel {
+    background-color: #fbf3e0;
+    background-image: linear-gradient(180deg, rgb(255 252 244 / 0.9), rgb(250 240 218 / 0.86)), var(--hn-paper);
+    background-size: auto, 300px 300px;
+}
+.hn-itab-on { box-shadow: inset 0 3px 0 var(--hn-tc, var(--hn-accent)), inset 1px 0 0 var(--hn-line), inset -1px 0 0 var(--hn-line), inset 0 1px 0 var(--hn-line); }
+.hn-inv-panel { position: relative; box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.75), 0 8px 16px -12px rgb(70 40 12 / 0.5); }
+.hn-inv:has(.hn-itab-on:first-child) .hn-inv-panel { border-top-left-radius: 0; }
+.hn-inv:has(.hn-itab-on:last-child) .hn-inv-panel { border-top-right-radius: 0; }
+.hn-inv-row { scroll-snap-type: x proximity; scrollbar-width: none; }
+.hn-inv-row::-webkit-scrollbar { display: none; }
+.hn-card {
+    flex: 1 0 calc((100% - 0.75rem) / 3.2); max-width: 8.5rem; scroll-snap-align: start; touch-action: pan-x; cursor: grab;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    background: radial-gradient(circle at 50% 28%, rgb(255 253 247), rgb(244 231 202) 82%);
+    box-shadow: inset 0 0 0 1.5px rgb(150 108 62 / 0.3), 0 2px 3px rgb(80 46 14 / 0.16);
+}
+.hn-card-art img { filter: drop-shadow(0 2px 1.5px rgb(60 35 12 / 0.3)); }
+.hn-card-fx { color: var(--hn-tc-ink, var(--hn-ink-2)); }
+.hn-card-n { color: var(--hn-ink-2); }
+.hn-card-lek { box-shadow: inset 0 0 0 1.5px rgb(58 140 92 / 0.5), 0 2px 3px rgb(80 46 14 / 0.16); }
+.hn-card-better { box-shadow: inset 0 0 0 1.5px rgb(214 151 37 / 0.85), 0 0 12px -4px rgb(232 174 56 / 0.7), 0 2px 3px rgb(80 46 14 / 0.16); }
+.hn-card-free { cursor: pointer; }
+.hn-card-buy { cursor: pointer; background: rgb(255 250 238 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(150 108 62 / 0.2); }
+.hn-card-buy::after, .hn-card-hot::after { content: ''; position: absolute; inset: 3px; border-radius: 0.55rem; border: 1.5px dashed rgb(150 108 62 / 0.45); pointer-events: none; }
+.hn-card-buy .hn-card-art { opacity: 0.5; }
+.hn-card-hot { box-shadow: inset 0 0 0 1.5px rgb(196 74 84 / 0.6), 0 0 12px -4px rgb(214 90 100 / 0.6), 0 2px 3px rgb(80 46 14 / 0.16); }
+.hn-card-hot::after { border-color: rgb(196 74 84 / 0.5); }
+.hn-card-off { cursor: pointer; }
+.hn-card-off .hn-card-art { opacity: 0.42; }
+.hn-card.hn-drag-src { box-shadow: inset 0 0 0 1.5px rgb(214 151 37 / 0.9), 0 0 12px rgb(232 174 56 / 0.45); }
+.hn-card.hn-drag-src .hn-card-art { opacity: 0.28; }
+@media (prefers-color-scheme: dark) {
+    .hn-cat-hlad { --hn-tc: #f2a93b; --hn-tc-ink: #f6bd62; }
+    .hn-cat-cistota { --hn-tc: #5cc3f0; --hn-tc-ink: #86d3f4; }
+    .hn-cat-nalada { --hn-tc: #f27aa6; --hn-tc-ink: #f59bbb; }
+    .hn-cat-odpocinek { --hn-tc: #a990f7; --hn-tc-ink: #bfaefa; }
+    .hn-cat-teplo { --hn-tc: #f5925a; --hn-tc-ink: #f7aa7c; }
+    .hn-cat-leky { --hn-tc: #5fd39a; --hn-tc-ink: #85dfb2; }
+    .hn-cat-posily { --hn-tc: #f5c542; --hn-tc-ink: #f7d36e; }
+    .hn-itab-n { color: #1c130a; box-shadow: 0 0 0 2px #33281d; }
+    .hn-itab-alert .hn-itab-n { color: #fff; background-color: #d9566a; }
+    .hn-itab-alert:not(.hn-itab-on) { box-shadow: inset 0 0 0 1.5px rgb(240 130 130 / 0.45), 0 6px 12px -8px rgb(0 0 0 / 0.85); }
+    .hn-itab-on, .hn-inv-panel {
+        background-color: #3a2817;
+        background-image: linear-gradient(180deg, rgb(74 54 32 / 0.93), rgb(50 36 21 / 0.95)), var(--hn-wood);
+        background-size: auto, 220px 220px;
+    }
+    .hn-itab-on { box-shadow: inset 0 3px 0 var(--hn-tc, var(--hn-accent)), inset 1px 0 0 rgb(255 214 150 / 0.2), inset -1px 0 0 rgb(255 214 150 / 0.2), inset 0 1px 0 rgb(255 214 150 / 0.2); }
+    .hn-inv-panel { background-image: linear-gradient(180deg, rgb(50 36 21 / 0.95), rgb(36 26 15 / 0.96)), var(--hn-wood); box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.2), 0 10px 18px -10px rgb(0 0 0 / 0.9); }
+    .hn-card { background: radial-gradient(circle at 50% 30%, rgb(98 68 40 / 0.92), rgb(40 27 15 / 0.96) 80%); box-shadow: inset 0 0 0 1.5px rgb(255 214 150 / 0.2), 0 2px 3px rgb(0 0 0 / 0.45); }
+    .hn-card-art img { filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)); }
+    .hn-card-n { color: #fff8e8; text-shadow: 0 1px 2px rgb(0 0 0 / 0.8); }
+    .hn-card-lek { box-shadow: inset 0 0 0 1.5px rgb(110 210 150 / 0.42), 0 2px 3px rgb(0 0 0 / 0.45); }
+    .hn-card-better { box-shadow: inset 0 0 0 1.5px rgb(240 196 92 / 0.75), 0 0 12px -4px rgb(240 190 80 / 0.55), 0 2px 3px rgb(0 0 0 / 0.45); }
+    .hn-card-buy { background: rgb(0 0 0 / 0.18); box-shadow: inset 0 0 0 1.5px rgb(255 214 150 / 0.14); }
+    .hn-card-buy::after { border-color: rgb(255 214 150 / 0.3); }
+    .hn-card-hot { box-shadow: inset 0 0 0 1.5px rgb(240 130 130 / 0.55), 0 0 12px -4px rgb(240 120 130 / 0.5), 0 2px 3px rgb(0 0 0 / 0.45); }
+    .hn-card-hot::after { border-color: rgb(248 170 160 / 0.5); }
+    .hn-card.hn-drag-src { box-shadow: inset 0 0 0 1.5px rgb(255 222 150 / 0.9), 0 0 12px rgb(255 200 100 / 0.45); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .hn-card { transition: translate 80ms ease; }
+    .hn-card:active { translate: 0 1px; }
+    .hn-card-hot .hn-card-art img { animation: hnMedBob 2.6s ease-in-out infinite; }
+    .hn-card.hn-drag-src .hn-card-art img { animation: none; }
+    /* Přepnutí záložky: karty police vyjedou zespodu a rozsvítí se, každá o chvilku později */
+    .hn-inv-in .hn-card, .hn-inv-in [data-nest-empty-tab] { animation: hnCardIn 0.3s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+    .hn-inv-in .hn-card:nth-child(2) { animation-delay: 40ms; }
+    .hn-inv-in .hn-card:nth-child(3) { animation-delay: 80ms; }
+    .hn-inv-in .hn-card:nth-child(n+4) { animation-delay: 120ms; }
+}
+@keyframes hnCardIn { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
 /* Stránky Sovího lesa (nest-ui.js turnPage): kopie obrazu předchozí stránky odjíždí do strany, nejde na ni klepnout. Je oříznutá na šířku
    plochy + úzký pruh prolnutí na náběžné hraně (maska z JS), takže přesah okolí lesa nepřekryje novou stránku ani nezůstane u kraje. */
 .hn-page-old { pointer-events: none; }
 
-/* Péče přetažením (nest-ui.js careDrag): v okně péče a v Zásobě jde věc chytit za obrázek a přetáhnout na tvora. Při tažení se
-   okno skoro zprůhlední a nepřekáží (tvor je vidět), po vrácení věci se zase ukáže. */
-.hn-grab { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: grab; border-radius: 0.75rem; background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 80%); }
-.hn-drag-src.hn-grab > img { opacity: 0.28; }
-#dialog-overlay.hn-dialog-drag { opacity: 0.08; pointer-events: none; transition: opacity 0.18s ease; }
-@media (prefers-color-scheme: dark) { .hn-grab { background: radial-gradient(closest-side, rgb(255 236 220 / 0.2), rgb(255 236 220 / 0) 80%); } }
 /* Přesazení přetažením v Sovím lese (nest-ui.js perchDrag): tvora jde táhnout prstem (bez posouvání stránky), jeho kopie jde za
    prstem, původní místo zeslábne a větev pod kopií se rozzáří (volná: větší kroužek, obsazená: záře k výměně) */
 [data-nest-screen="forest"] .hn-perch { touch-action: none; }

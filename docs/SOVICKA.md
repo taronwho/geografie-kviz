@@ -439,7 +439,7 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
   lampičku a polštářek (`mig3|spanek`, pevný klíč, dvě zařízení je po sloučení nesečtou) a krátkou zprávu, takže den změny
   pravidla jde uspat hned a změna nikoho nezaskočí ani neonemocní. Nová pole stavu nejsou (dárky jsou běžné odměny v `g`),
   `parse` i `merge` je zachovají; sloučení bere nejstarší verzi rozehraných stavů, migrace se tak udělá jednou.
-- **Zásoba přímo na scéně**: v Hnízdě i ve Vánočním krmítku je vpravo dole vedle Víc dřevěná cedulka s **košíkem** (obrázek
+- **Zásoba přímo na scéně** (od 30. 11. večer nahrazeno inventářem pod scénou, oddíl 20): v Hnízdě i ve Vánočním krmítku je vpravo dole vedle Víc dřevěná cedulka s **košíkem** (obrázek
   denního balíčku, stejný jako u Zásoby ve Víc) a počtem věcí; otevře okno Zásoba hned. Záhlaví zůstalo beze změny (jméno a fáze
   mají dost místa). Víc má Zásobu dál.
 - **Tipy Mudrlanta**: Lék přetažením, Uspávání a hraní, Zásoba v Hnízdě a (jen o Vánocích) Hýlek roste rychle; tip Sovy na větvích
@@ -447,7 +447,7 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
 
 ## 18. Opravy a přání hráče, večer 30. 11. 2026
 
-- **Péče přetažením** (`careDrag`, rozšíření léku přetažením): v okně Nakrmit, Vykoupat, Pohrát, Uspat i Zahřát jde každou věc
+- **Péče přetažením** (`careDrag`, rozšíření léku přetažením; okna péče a lišta nemoci od oddílu 20 nahrazené kartami inventáře): v okně Nakrmit, Vykoupat, Pohrát, Uspat i Zahřát jde každou věc
   chytit za obrázek (úchyt s měkkým světlem) a pustit na tvora; urychlovač (vitamíny, teplý kámen) stejně ze Zásoby. Při tažení se
   okno skoro zprůhlední a nepřekáží, kolem tvora svítí záře; puštění nad tvorem okno zavře a udělá totéž co klepnutí (stejná
   animace péče, peříčko, odškrtnutí), mimo tvora se věc s překmitem vrátí a okno se zase ukáže. Klepnutí na řádek funguje dál.
@@ -518,3 +518,39 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   sloučení bere sjednocené pamlsky a barvu z kteréhokoli zařízení. Účet ukládá Hnízdo jako dosud v `bonus-sync.js`, schéma
   databáze se nemění.
 - **Tipy Mudrlanta**: Barevné pamlsky (plameňáci) a Album sbírky.
+
+## 20. Inventář pod scénou: záložky potřeb (30. 11. 2026)
+
+Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHtml`, `SHELVES`, vzhled `src/input.css` `.hn-itab`, `.hn-card`, testy
+`tests/e2e-nest.test.js`). Zásoby se používají přímo na hlavní obrazovce Hnízda i Vánočního krmítka, bez oken:
+- **Řádek „Co dnes potřebuje 0/4“ je přepínač inventáře.** Pod ním jsou záložky **Nakrmit, Vykoupat, Pohrát, Uspat** (podle
+  dnešního seznamu péče tvora; vejce má jen **Zahřát**), **Léky** a **Posilovače**. Záložky potřeb si nechaly dosavadní zelené
+  ukazatele (drážka, mech/med/jantar/šípek s texturou, plynulé plnění) a stav splněno (mechová dlaždice s pečetí, která se
+  odškrtne); Léky a Posilovače mají místo ukazatele odznak s počtem kusů, Léky při nemoci šípkový lem. Vybraná záložka splyne
+  s policí pod ní (papír, v tmavém režimu dřevo) a má nahoře proužek barvy druhu. Vpravo v řádku „Táhni na sovičku“ (hýlka, vejce…).
+- **Výchozí záložka**: při nemoci Léky, jinak první nesplněná potřeba. Po splnění potřeby (nebo po léku) inventář sám přejde na
+  další nesplněnou. Volba záložky platí, dokud hráč neodejde k jinému tvorovi; přepnutí nepřekresluje scénu (tvor dál dýchá).
+- **Karty věcí**: obrázek, název, počet a účinek („Hlad +1 · peříčko navíc“, „Na rýmu“, „Na každou nemoc“, „Růst o den navíc“,
+  „Líhnutí o den dřív“, „Hlídá až 14 dní“), rámeček podle vzácnosti (běžná, lék, vzácná zlatě). Lék, který teď pomůže, je první
+  a svítí; nepomůže-li žádný z mých, první karta nabídne koupi toho správného. Hotová péče („Na dnes hotovo“) a nepoužitelná věc
+  jsou zašedlé a klepnutí řekne proč. Pohrát a Uspat po splnění nabídnou „Pohladit znovu“ / „Uspat znovu“ zdarma a věci se
+  nespotřebují (oddíl 17); Pohrát má vždy i „Pomazlit se“ zdarma.
+- **Přetažení i klepnutí**: kartu jde chytit prstem či myší a pustit na tvora (stejná logika jako lék přetažením: zvednutí, záře,
+  tvor zvedne hlavu, let do tvora, minutí → návrat na kartu); klepnutí je záloha. Puštění udělá totéž co klepnutí: péče se
+  svou animací a peříčky, lék s úlevou, posilovač, u babičky sovy okno hlídání s potvrzením. Karty mají `touch-action: pan-x`:
+  přejetí do strany posouvá **řádek karet uvnitř police** (stránka se neposouvá, čtvrtá karta vykukuje), tah nahoru věc zvedne.
+- **Prázdná záložka**: krátká výzva, kde věc vzít („Nic k jídlu. Krmení dávají Kvíz dne a Dnešní otázky, nebo je v Tržnici.“),
+  koupě té nejlevnější rovnou z police a tlačítko Tržnice. Posilovače se nekupují (vzácné věci za hraní).
+- **Kategorie, které nedávají smysl, se skryjí**: vejce nemá Nakrmit, Vykoupat, Pohrát ani Uspat; v Posilovačích je u vejce jen
+  teplý kámen, u vylíhnutého tvora jen vitamíny a zlatý pamlsek (a vždy babička sova, i když je hlídání zdarma). Dospělý tvor
+  a hlídání babičkou inventář nemají (nic nepotřebují).
+- **Nový druh věcí**: věc patří do záložky podle `Nest.ITEMS` – `need` → záložka té potřeby (např. pamlsek s `need: 'hlad'` se
+  ukáže pod Nakrmit bez úprav UI; barevné pamlsky z oddílu 19 tam jsou, karta ukáže „Hlad +1 · k modré a fialové“, nebo „jen chutná“), `cure` → Léky, `boost`/`sit` → Posilovače. Úplně nový druh = řádek v `SHELVES` (id, název,
+  ikona, které věci, co karta udělá) a barva třídou `hn-cat-<id>`.
+- **Zrušeno**: košík Zásoba na scéně, okno výběru předmětu (Nakrmit…), lišta nemoci s tlačítkem Podat lék a pruh „Vejce hřeje
+  pletená dečka“. **Zásoba ve Víc** zůstala jen jako přehled všeho (i věcí, jejichž záložka teď není vidět) s vysvětlením, že se
+  věci používají v záložkách.
+- **Telefon**: vše se vejde bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu, scéna s tvorem zůstane velká (aspoň
+  38 % výšky displeje), záložky v jednom řádku, texty se nezkracují (zalomí se, jednopísmenné předložky drží se slovem). Animace
+  jen transform a opacity (karty po přepnutí záložky vyjedou, léky se pohupují); při „omezit pohyb“ nic nejede.
+- **Tipy Mudrlanta**: Zásoba pod obrázkem, Lék přetažením a Péče přetažením mluví o záložkách.
