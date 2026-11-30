@@ -16,6 +16,8 @@
     // Schopnosti tvorů a sběratelská karta (nest-skills.js, nest-card.js, docs/SOVICKA.md oddíl 23)
     const Skills = typeof module === 'object' && module.exports ? require('./nest-skills.js') : root.MudrlantNestSkills;
     const Card = typeof module === 'object' && module.exports ? null : root.MudrlantNestCard;
+    // Karty tvorů: padání, odhalení, šance, leštění a album stylů (nest-cards.js, nest-cards-ui.js, docs/SOVICKA.md oddíl 24)
+    const CardsUi = typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -582,6 +584,8 @@
             fitScene(wrap, '[data-nest-decor], [data-nest-layer]');
             if (isHome(name)) setTimeout(preloadSwitch, 500);
             showEvents();
+            // Oddíl 24: nová karta (dospělost, milník) se odhalí, když není otevřené jiné okno
+            if (!(typeof document !== 'undefined' && document.getElementById('dialog-overlay'))) revealCards();
         };
 
         // ----- Hnízdo a Vánoční krmítko (stejná obrazovka, place = 'nest' | 'krmitko') -----
@@ -1455,6 +1459,9 @@
                 sick: () => [owlish ? `Sovička onemocněla: ${Nest.ILLS[main.ill].name}` : `${nameOf(main.id)} ${fem(who, 'onemocněla', 'onemocněl')}: ${Nest.ILLS[main.ill].name}`, `${Nest.ILLS[main.ill].sign} Pomůže ${Nest.ITEMS[Nest.ILLS[main.ill].cure].name.toLowerCase()}. Když lék nemáš, dostaneš ho s denním balíčkem za Kvíz dne, nebo ho koupíš v Tržnici.`, 'heart'],
                 'stored-cooled': () => ['Vejce ve skladu vychladlo', `Jedno vejce bylo ve skladu moc dlouho a proměnilo se v ${main.feathers} peříček.`, 'feather']
             }[main.kind]();
+            // Dospělost s novou kartou: karta se odhalí přímo v okně Dospělost (rub, klepnutím se otočí)
+            const intro = `${texts[1]}${newEgg ? ' Mudrlant ti dal nové vejce do skladu. Do hnízda ho vložíš, až budeš chtít.' : ''}${sleepNews ? ` ${sleepNews}` : ''}${scarfNews ? ` ${scarfNews}` : ''}${skillNews ? ` ${skillNews}` : ''}`;
+            if (main.kind === 'adult' && who && who.kr && Nest.Cards.unseen(who.kr).some(r => r.k === 'd') && openReveal(main.id, { title: texts[0], intro })) return;
             dialog(texts[0], `
                 <div class="flex flex-col gap-3">
                     <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(texts[1])}${newEgg ? ' Mudrlant ti dal nové vejce do skladu. Do hnízda ho vložíš, až budeš chtít.' : ''}${sleepNews ? ` ${sleepNews}` : ''}${scarfNews ? ` ${scarfNews}` : ''}${skillNews ? ` ${esc(skillNews)}` : ''}</p>
@@ -3150,7 +3157,10 @@
                 const col = Nest.hasColors(c.sp) ? (Nest.isAdult(c) ? c.col || 'puvodni' : '') : 'puvodni';
                 if (col) (owned[`${c.sp}|${col}`] = owned[`${c.sp}|${col}`] || []).push(id);
             }
-            dialog('Album sbírky', Album.albumHtml(state, owned), (event) => {
+            const cardStyles = Object.keys(Nest.cardAlbum(state)).length;
+            const stylesBtn = `<button type="button" data-card-album-open class="${ROW} mb-2"><i data-lucide="layers" class="hn-accent h-5 w-5 shrink-0"></i><span class="hn-ink min-w-0 flex-1 text-[14px] font-black">Styly karet</span><span class="hn-ink-2 text-[12px] font-bold tabular-nums">${cardStyles}</span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4"></i></button>`;
+            dialog('Album sbírky', `${stylesBtn}${Album.albumHtml(state, owned)}`, (event) => {
+                if (event.target.closest('[data-card-album-open]')) { openCardAlbum(); return; }
                 const tile = event.target.closest('[data-album-card]');
                 if (!tile) return;
                 const ids = tile.dataset.albumCard.split(',').filter(Boolean);
@@ -3206,41 +3216,187 @@
             <button type="button" role="tab" data-shot-tab="card" aria-selected="${on === 'card'}" ${can ? '' : 'disabled'} class="min-h-[2.5rem] rounded-xl text-[13px] font-black disabled:opacity-50 ${on === 'card' ? 'hn-tab-on' : 'hn-tab'}">Karta</button>
         </div>`;
         let cardNow = null;
-        const openCard = (id, fromPhoto = false) => {
+        let cardUrls = [];
+        const dropUrls = () => { for (const url of cardUrls) { try { URL.revokeObjectURL(url); } catch (e) { /* nic */ } } cardUrls = []; };
+        const blobUrl = (canvas) => new Promise(resolve => canvas.toBlob(blob => { const url = blob ? URL.createObjectURL(blob) : ''; if (url) cardUrls.push(url); resolve(url); }, 'image/png'));
+        // Náhled karty do okna: nejvzácnější styly se kreslí bez pohyblivých prvků a ty přidají vrstvy nad obrázkem (CardsUi.liveHtml)
+        const previewInto = (box, data, style, alt) => Card.render(data, { style, live: true }).then(blobUrl).then(url => {
+            if (!box || !box.isConnected || !url) return;
+            const def = Card.CARD_STYLES[style];
+            box.innerHTML = `<img src="${esc(url)}" alt="${esc(alt)}" data-card-preview data-style="${esc(style)}" class="h-full w-full object-contain" draggable="false">${def && def.live ? CardsUi.liveHtml(def.live) : ''}`;
+        });
+        // Sběratelská karta: náhled (u nejvzácnějších stylů animovaný), stažení a sdílení statického PNG; u dospělého šance,
+        // styly karty a leštění. style = ukázat v jiném stylu ze sbírky (album stylů)
+        const openCard = (id, fromPhoto = false, wanted = '') => {
             const state = load();
             const data = Nest.cardData(state, id, today());
             if (!data || !Card) { deps.showToast('Kartu má jen vylíhnutý tvor.'); return; }
-            if (cardNow) { try { root.URL.revokeObjectURL(cardNow.url); } catch (e) { /* nic */ } cardNow = null; }
-            const style = Card.CARD_STYLES[Card.styleOf(data)];
+            if (cardNow) { try { URL.revokeObjectURL(cardNow.url); } catch (e) { /* nic */ } cardNow = null; }
+            dropUrls();
+            const view = Nest.cardView(state, id, today());
+            const styleId = Card.styleOf(data, wanted);
+            const style = Card.CARD_STYLES[styleId];
+            const name = data.name;
             const overlay = dialog('Sběratelská karta', `
                 <div data-nest-card="${esc(style.id)}" class="flex flex-col items-center gap-2">
                     ${fromPhoto ? shotTabs('card', true) : ''}
-                    <div data-card-box class="hn-panel flex aspect-[5/7] h-[min(46vh,24rem)] items-center justify-center overflow-hidden rounded-2xl short:h-[min(42vh,22rem)]"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
-                    <p class="hn-ink-2 text-center text-[11.5px] font-bold leading-snug">${esc(style.name)} · č. ${esc(data.serial)}</p>
+                    <div data-card-box class="hn-panel relative flex aspect-[5/7] h-[min(44vh,23rem)] items-center justify-center overflow-hidden rounded-2xl short:h-[min(38vh,20rem)]"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
+                    <p class="hn-ink-2 flex flex-wrap items-center justify-center gap-1.5 text-center text-[11.5px] font-bold leading-snug">${CardsUi.chip(style.rarity)}<span>${esc(style.name)} · č. ${esc(data.serial)}</span></p>
                     <div class="grid w-full grid-cols-2 gap-2">
                         <button type="button" data-card-do="save" disabled class="${BTN_SOFT}"><i data-lucide="download" class="h-4 w-4"></i>Stáhnout</button>
                         <button type="button" data-card-do="share" disabled class="${BTN}"><i data-lucide="share-2" class="h-4 w-4"></i>Sdílet</button>
                     </div>
+                    ${view && view.has ? `<div class="grid w-full grid-cols-3 gap-1.5">
+                        <button type="button" data-card-do="odds" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="dices" class="h-4 w-4"></i>Šance</button>
+                        <button type="button" data-card-do="styles" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="layers" class="h-4 w-4"></i>Styly ${view.owned.length}</button>
+                        <button type="button" data-card-do="polish" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="sparkles" class="h-4 w-4"></i>Vyleštit</button>
+                    </div>` : `<button type="button" data-card-do="odds" class="${BTN_SOFT} w-full"><i data-lucide="dices" class="h-4 w-4"></i>Karta padne v dospělosti: šance</button>`}
                 </div>`, async (event) => {
                 const tab = event.target.closest('[data-shot-tab]');
                 if (tab && tab.dataset.shotTab === 'photo') { openPhoto(); return; }
                 const button = event.target.closest('[data-card-do]');
-                if (!button || !cardNow) return;
-                if (button.dataset.cardDo === 'save') { Photo.download(cardNow); deps.showToast('Karta je uložená ve stažených souborech'); return; }
-                const how = await Photo.share(cardNow, { title: `${data.name}: sběratelská karta`, text: 'Moje karta z Hnízda v Mudrlantovi' });
+                if (!button) return;
+                const act = button.dataset.cardDo;
+                if (act === 'odds') { openOdds(id); return; }
+                if (act === 'styles') { openStyles(id); return; }
+                if (act === 'polish') { openPolish(id); return; }
+                if (!cardNow) return;
+                if (act === 'save') { Photo.download(cardNow); deps.showToast('Karta je uložená ve stažených souborech'); return; }
+                const how = await Photo.share(cardNow, { title: `${name}: sběratelská karta`, text: 'Moje karta z Hnízda v Mudrlantovi' });
                 if (how === 'downloaded') deps.showToast('Sdílení tu nejde, karta je uložená ve stažených souborech');
                 else if (how === 'failed') deps.showToast('Kartu se nepodařilo uložit');
             });
-            Card.prepare(data).then(card => {
-                cardNow = card;
-                const box = overlay && overlay.isConnected && overlay.querySelector('[data-card-box]');
-                if (!box) return;
-                box.innerHTML = `<img src="${esc(card.url)}" alt="${esc(`Sběratelská karta: ${data.name}`)}" data-card-preview data-style="${esc(card.style)}" class="h-full w-full object-contain">`;
-                overlay.querySelectorAll('[data-card-do]').forEach(el => { el.disabled = false; });
-            }, () => {
-                const box = overlay && overlay.isConnected && overlay.querySelector('[data-card-box]');
-                if (box) box.innerHTML = '<p class="hn-ink-2 px-3 text-center text-[13px] font-bold">Kartu se nepodařilo vytvořit.</p>';
+            const box = overlay && overlay.querySelector('[data-card-box]');
+            const failed = () => { const b = overlay && overlay.isConnected && overlay.querySelector('[data-card-box]'); if (b) b.innerHTML = '<p class="hn-ink-2 px-3 text-center text-[13px] font-bold">Kartu se nepodařilo vytvořit.</p>'; };
+            // Statický PNG pro sdílení a stažení (u animovaných stylů zvlášť, náhled je bez pohyblivých prvků)
+            const ready = (card) => { cardNow = card; if (overlay && overlay.isConnected) overlay.querySelectorAll('[data-card-do="save"], [data-card-do="share"]').forEach(el => { el.disabled = false; }); };
+            if (style.live) previewInto(box, data, styleId, `Sběratelská karta: ${name}`).then(() => Card.prepare(data, { style: styleId })).then(ready, failed);
+            else Card.prepare(data, { style: styleId }).then(card => { ready(card); const b = overlay && overlay.isConnected && overlay.querySelector('[data-card-box]'); if (b) b.innerHTML = `<img src="${esc(card.url)}" alt="${esc(`Sběratelská karta: ${name}`)}" data-card-preview data-style="${esc(card.style)}" class="h-full w-full object-contain">`; }, failed);
+        };
+        // Šance a pojistka (otevřeně, pro vzácnost tohoto tvora)
+        const openOdds = (id) => {
+            const view = Nest.cardView(load(), id, today());
+            if (!view) return;
+            dialog('Jakou kartu může dostat?', `${CardsUi.oddsHtml(view)}<button type="button" data-odds-back class="${BTN_SOFT} mt-2 w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button>`, (event) => { if (event.target.closest('[data-odds-back]')) openCard(id); });
+        };
+        // Styly karty: který styl karta nosí (nic se neztratí)
+        const openStyles = (id) => {
+            const view = Nest.cardView(load(), id, today());
+            if (!view || !view.has) return;
+            dialog('Styly karty', `${CardsUi.stylesHtml(view, Card.CARD_STYLES)}<button type="button" data-styles-back class="${BTN_SOFT} mt-2 w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button>`, (event) => {
+                if (event.target.closest('[data-styles-back]')) { openCard(id); return; }
+                const b = event.target.closest('[data-wear-style]');
+                if (!b) return;
+                const result = Nest.wearCard(load(), id, b.dataset.wearStyle, now());
+                if (!result.ok) { deps.showToast(result.reason); return; }
+                save(result.state);
+                openCard(id);
             });
+        };
+        // Leštění: tři styly o stupeň výš na výběr (náhledy karty tvora v každém z nich), peříčka a úkol
+        let polishPick = '';
+        const openPolish = (id, pick = '') => {
+            const state = load();
+            const view = Nest.cardView(state, id, today());
+            const data = Nest.cardData(state, id, today());
+            if (!view || !view.has || !data) return;
+            polishPick = view.polish.options.includes(pick) ? pick : '';
+            dropUrls();
+            const overlay = dialog('Vyleštit kartu', `${CardsUi.polishHtml(view, Card.CARD_STYLES, Nest.balance(state).feathers, polishPick, feather('h-4 w-4'))}<button type="button" data-polish-back class="${BTN_SOFT} mt-2 w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button>`, (event) => {
+                if (event.target.closest('[data-polish-back]')) { openCard(id); return; }
+                const tile = event.target.closest('[data-polish-pick]');
+                if (tile && !tile.disabled) {
+                    polishPick = tile.dataset.polishPick;
+                    overlay.querySelectorAll('[data-polish-pick]').forEach(el => el.setAttribute('aria-pressed', String(el === tile)));
+                    const go = overlay.querySelector('[data-polish-do]'); if (go) go.disabled = !view.polish.can;
+                    return;
+                }
+                if (!event.target.closest('[data-polish-do]') || !polishPick) return;
+                const result = Nest.polishCard(load(), id, polishPick, today(), now());
+                if (!result.ok) { deps.showToast(result.reason); return; }
+                save(result.state);
+                deps.showToast(`Karta je vyleštěná: ${Card.CARD_STYLES[result.style].name}.`);
+                openCard(id);
+            });
+            // Náhledy postupně (jedno plátno po druhém), zmenšené na šířku dlaždice
+            (async () => {
+                for (const style of view.polish.options) {
+                    const slot = overlay && overlay.isConnected && overlay.querySelector(`[data-polish-thumb="${style}"]`);
+                    if (!slot) return;
+                    const big = await Card.render(data, { style });
+                    const small = document.createElement('canvas');
+                    small.width = 216; small.height = 302;
+                    small.getContext('2d').drawImage(big, 0, 0, 216, 302);
+                    const url = await blobUrl(small);
+                    if (slot.isConnected && url) slot.innerHTML = `<img src="${esc(url)}" alt="" class="h-full w-full object-contain" draggable="false">`;
+                }
+            })().catch(() => {});
+        };
+        // Album stylů karet (jen objevené styly, podle vzácnosti); klepnutí ukáže kartu tvora v tom stylu
+        const openCardAlbum = () => {
+            const state = load();
+            const album = Nest.cardAlbum(state);
+            dialog('Styly karet', CardsUi.albumHtml(album, Card ? Card.CARD_STYLES : {}, (cid) => (state.c[cid] ? thumb(state.c[cid], 'h-9 w-9 shrink-0', 'stastne') : '')), (event) => {
+                const b = event.target.closest('[data-card-album-style]');
+                if (b && b.dataset.creature) openCard(b.dataset.creature, false, b.dataset.cardAlbumStyle);
+            });
+        };
+        // Odhalení nové karty (dospělost, milník): rub se zatřese, klepnutí ho otočí; u Legendární a výš paprsky a jiskry
+        // opts: title a intro z okna Dospělost (pak se karta zapíše jako viděná hned, okno ji ukázalo)
+        const openReveal = (id, opts = {}) => {
+            const state = load();
+            const view = Nest.cardView(state, id, today());
+            const data = Nest.cardData(state, id, today());
+            if (!view || !data || !view.unseen.length || !Card) return false;
+            const roll = view.unseen[0];
+            const chances = Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '');
+            const chance = chances[Nest.Cards.tierIndex(roll.t)];
+            dropUrls();
+            if (opts.intro) { const seen = Nest.seeCards(state, id); if (seen.ok) save(seen.state); }
+            const overlay = dialog(opts.title || 'Nová karta', CardsUi.revealHtml({ name: data.name, roll, styles: Card.CARD_STYLES, chance, pity: opts.intro ? '' : CardsUi.pityText(view.pity), logo: 'icons/logo.webp', intro: opts.intro || '' }), (event) => {
+                const flip = event.target.closest('[data-reveal-flip]');
+                if (flip && !flip.dataset.flipped) {
+                    flip.dataset.flipped = '1';
+                    overlay.querySelector('[data-card-reveal]').dataset.open = '1';
+                    const seen = Nest.seeCards(load(), id);
+                    if (seen.ok) save(seen.state);
+                    sound(Nest.Cards.tierIndex(roll.t) >= 5 ? 'nestPet' : 'nest');
+                    return;
+                }
+                const b = event.target.closest('[data-reveal-do]');
+                if (!b) return;
+                const seen = Nest.seeCards(load(), id);
+                if (seen.ok) save(seen.state);
+                if (b.dataset.revealDo === 'wear') {
+                    const result = Nest.wearCard(load(), id, roll.s, now());
+                    if (result.ok) { save(result.state); deps.showToast(`${data.name} teď nosí styl ${Card.CARD_STYLES[roll.s].name}.`); }
+                }
+                if (b.dataset.revealDo === 'album') { openCardAlbum(); return; }
+                if (b.dataset.revealDo === 'card') { openCard(id); return; }
+                if (!revealCards()) deps.closeDialog();
+            });
+            const box = overlay && overlay.querySelector('[data-card-box]');
+            previewInto(box, { ...data, card: roll.s }, roll.s, `Sběratelská karta: ${data.name}`).catch(() => {});
+            return true;
+        };
+        // Neodhalené karty: los za dospělost a za milník se odhalí otočením; první karty po vydání (už dospělí tvorové) jen krátkou
+        // zprávou, ať hráče nezahltí řada oken
+        const revealCards = () => {
+            if (!Card || busy) return false;
+            let state = load();
+            const quiet = Object.keys(state.c).filter(id => {
+                const c = state.c[id];
+                const first = c.kr && c.kr.r && c.kr.r[0];
+                const unseen = c.kr ? Nest.Cards.unseen(c.kr) : [];
+                return unseen.length && first.k === 'g' && unseen.every(r => r.d === first.d && (r.k === 'g' || r.k === 'm'));
+            });
+            if (quiet.length) {
+                for (const id of quiet) { const r = Nest.seeCards(state, id); if (r.ok) state = r.state; }
+                save(state);
+                deps.showToast(quiet.length === 1 ? 'Tvůj dospělý tvor dostal sběratelskou kartu. Najdeš ji ve Stylech karet v Albu.' : 'Tví dospělí tvorové dostali sběratelské karty. Najdeš je ve Stylech karet v Albu.');
+            }
+            const next = Object.keys(state.c).sort().find(id => { const c = state.c[id]; return c.kr && Nest.Cards.unseen(c.kr).length; });
+            return next ? openReveal(next) : false;
         };
         const openMemories = () => {
             const state = load();

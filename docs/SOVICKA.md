@@ -812,3 +812,52 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   pohyb“ se nic nehýbe. Vánoční ozdoby mají světýlka i kolem dutiny lípy a výklenku skály (`LIGHTS.lipa`, `LIGHTS.skala`).
 - **Tip Mudrlanta**: Stavba dalších hnízd.
 
+## 24. Styly karet: padání, vzácnosti a leštění (30. 11. 2026)
+
+Hráč schválil systém padání a vylepšování stylů sběratelské karty podle návrhu `system-karet.md` (logika `nest-cards.js`, napojení
+`nest.js` „Oddíl 24“, kreslení stylů 6–30 `nest-card-styles.js`, okna `nest-cards-ui.js` a `nest-ui.js`, styly `src/input.css`,
+testy `tests/nest-karty.test.js` a `tests/e2e-nest-karty.test.js`). Styl je jen vzhled: nic nepřidává, v soutěžích nehraje roli,
+nekupuje se a nic se neztrácí.
+
+- **30 stylů** podle návrhů 1–30 (styly 1–5 v `nest-card.js`, 6–30 v `nest-card-styles.js`, kreslí se plátnem 1080 × 1512 ze
+  skutečných dat tvora; CSS efekty návrhů napodobuje plátno: šum a zrno, rastr novin, plakátování linorytu, křížkový steh, lavírování,
+  rozmazání skla, Voroného vitráž a mozaika, hologram s barevným posunem, ražba, záře). Nová písma (Abril Fatface, Old Standard TT,
+  Kalam, Patrick Hand, Shantell Sans, Bebas Neue, Playfair Display, UnifrakturMaguntia, Lilita One, JetBrains Mono, Fredoka, Comfortaa,
+  Dancing Script, Chakra Petch, Rubik) jsou nezměněná woff2 z Google Fonts pod SIL OFL 1.1 (`licence.html`, `licence.js`,
+  `fonts/OFL.txt`) a načtou se jen pro styl, který se právě kreslí.
+- **8 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná. Zařazení
+  stylů je **jediná tabulka `STYLE_TIER`** v `nest-cards.js` (id stylu → vzácnost, číslo návrhu v komentáři). Přesun stylu = přepsat
+  řádek; šance platí pro vzácnost, uvnitř vzácnosti mají styly stejnou šanci, nápisy vzácnosti na kartách (Hologram, Ražba, 26–30) se
+  berou z tabulky. Prázdná vzácnost (kdyby tabulka přesunula všechny její styly) předá šanci nejbližší nižší.
+- **Šance podle vzácnosti tvora** (`CLASSES`, každý sloupec 100 %): sova běžná 55/25/12/5/2,3/0,6/0,08/0,02, sova vzácná
+  35/28/20/10/5/1,6/0,3/0,1, super tvor v běžné barvě 20/25/25/16/9,5/3,6/0,7/0,2, vzácná barva 10/18/25/24/15/6,5/1,2/0,3,
+  třpytivá barva či vzor 0/5/20/30/25/15/3,5/1,5. Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
+- **Kdy karta padne**: jednou, když tvor dospěje (los `d`, styl se nasadí), druhý los za **milník** (Pouto 5 nebo obor ★★★ Mistr, los
+  `m`, nejvýš jednou; hráč při odhalení vybere Nasadit, nebo Ponechat dosavadní). Los je ze semínka hráče a id tvora (stejný na všech
+  zařízeních, nejde přelosovat). Vzpomínky a mláďata se nelosují; mládě má do dospělosti náhled v jednom ze Základních stylů.
+- **Dospělí z doby před kartami** (rozhodnutí podle `system-karet.md`: „jeden los, stejná pravidla“): dostanou jeden los `g`. Navíc jim
+  zůstane dosavadní výchozí styl podle vzácnosti (sova list, super tvor čokoláda, vzácná barva souhvězdí, třpytivá a vzory fólie),
+  protože ho hráč už viděl a sdílel, a karta nosí vyšší z obou. Kdo už milník má, dostane i druhý los hned. Takové karty se neodhalují
+  okny (při prvním otevření Hnízda by jich přišla řada), ale jednou krátkou zprávou; najdou se ve Stylech karet.
+- **Pojistka proti smůle** (ukázaná otevřeně v okně Šance i u odhalení): počítadlo losů hráče ze všech tvorů. Nejpozději každá 8. karta je
+  aspoň Vzácná, každá 25. aspoň Epická (šance nižších vzácností se přičtou zaručené); na dvě nejvyšší vzácnosti pojistka není. Los, kterému
+  pojistka pomohla, má značku `p` a odhalení to řekne.
+- **Odhalení**: rub s logem Mudrlanta se občas zatřese, klepnutí kartu otočí (rotateY; při „omezit pohyb“ prolnutí). Záblesk barvy
+  vzácnosti, u Legendární a výš točící se paprsky a stoupající jiskry, u dvou nejvyšších delší a s nápisem vzácnosti. Pod kartou styl,
+  vzácnost a „Šance na tuto vzácnost byla X %“, tlačítka Do alba a Karta (u milníku Ponechat dosavadní a Nasadit).
+- **Leštění** (tlačítko Vyleštit u karty): o jeden stupeň nad nejvyšší vzácnost, kterou karta má (od Základní až po Legendární), za
+  peříčka (→ Obyčejná 20, → Neobvyklá 40, → Vzácná 80, → Epická 150, → Legendární 300) **a úkol**: 3 dny se správnou odpovědí v kvízu,
+  kdy je tvor doma nebo parťák (`c.kr.q`, zapisuje `Nest.note`). Nejvýš jednou za 7 dní. Hráč vybere ze **tří stylů** cílové vzácnosti
+  (nejdřív ty, které karta ještě nemá, pořadí ze semínka) s náhledy karty tvora v každém z nich, výsledek je jistý. Extrémně
+  a Neuvěřitelně vzácné styly se leštěním nezískají. Peříčka se nevracejí, nic se nerozebírá.
+- **Styly karty** (tlačítko Styly N): všechny styly, které karta kdy měla, klepnutím se nasadí. **Styly karet** v Albu sbírky: jen
+  objevené styly seskupené podle vzácnosti a jejich počet (žádné „X z 30“); klepnutí ukáže kartu tvora, který styl má, v tom stylu.
+- **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna): v okně karty se plátno nakreslí bez
+  pohyblivých prvků a nad ním běží vrstvy (`.hn-live`: vlnící se záře, lesk a bublinky, blikající jiskry, planety na drahách, otáčející
+  se paprsky, stoupající uhlíky; jen transform a opacity, při „omezit pohyb“ stojí). Sdílení a stažení je vždy statický PNG.
+- **Data** (`c.kr`, `nest-cards.js` clean a merge): `s` styly karty (styl → den), `r` losy `{ k, d, s, t, p }`, `l` leštění, `q` dny
+  úkolu, `v` kolik losů hráč viděl odhalit, `wa` kdy hráč naposledy zvolil styl (`c.card`). Album stylů hráče `ka` (styl → den) zůstane,
+  i když tvor odejde. **Sloučení zařízení** nic neztratí: styly a dny úkolu sjednocené, losy po druzích (stejné ze semínka), leštění
+  sjednocená, viděné na maximum, nasazený styl z novější volby. Karta jde s tvorem do účtu (`bonus-sync.js`, schéma beze změny), takže
+  budoucí výměna ji předá celou i se všemi dřívějšími styly.
+- **Tipy Mudrlanta**: Styly karet (kdo má v lese dospělého).

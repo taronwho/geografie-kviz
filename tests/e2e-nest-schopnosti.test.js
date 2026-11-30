@@ -111,7 +111,8 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
 
     await t.test('karta: všech 5 stylů z registru, 1080 × 1512, písma, tvor a barvy pozadí podle stylu; výchozí styl podle vzácnosti', async () => {
         const { context, tab, problems } = await open();
-        const styles = await tab.evaluate(() => Object.values(window.MudrlantNestCard.CARD_STYLES).map(s => ({ id: s.id, name: s.name, rarity: s.rarity, draw: typeof s.draw, fonts: s.fonts })));
+        // Prvních pět stylů (návrhy 1–5); všech 30 stylů hlídá tests/e2e-nest-karty.test.js
+        const styles = await tab.evaluate(() => Object.values(window.MudrlantNestCard.CARD_STYLES).filter(s => s.no <= 5).sort((a, b) => a.no - b.no).map(s => ({ id: s.id, name: s.name, rarity: s.rarity, draw: typeof s.draw, fonts: s.fonts })));
         assert.deepEqual(styles.map(s => s.id), ['list', 'cokolada', 'souhvezdi', 'kronika', 'folie']);
         assert.deepEqual(styles.map(s => s.name), ['Přírodovědný list', 'Obrázek z čokolády', 'Karta souhvězdí', 'Lesní kronika', 'Duhová fólie']);
         assert.ok(styles.every(s => s.draw === 'function' && s.rarity && s.fonts.length));
@@ -124,7 +125,8 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             const own = N.parse({ ...s, c: { ...s.c, kal: { ...s.c.kal, card: 'kronika' } } });
             return { tvor: style('tvor'), raptor: style('raptor'), drak: style('drak'), axo: style('axo'), kal: style('kal'), override: C.styleOf(N.cardData(own, 'kal', day)), unknown: C.styleOf({ ...N.cardData(s, 'kal', day), card: 'neznamy-styl' }) };
         }, DAY);
-        assert.deepEqual(defaults, { tvor: 'list', raptor: 'souhvezdi', drak: 'folie', axo: 'folie', kal: 'list', override: 'kronika', unknown: 'list' });
+        // Mládě (tvor) má do dospělosti náhled v jednom ze Základních stylů (oddíl 24, Cards.previewStyle)
+        assert.deepEqual(defaults, { tvor: 'louka', raptor: 'souhvezdi', drak: 'folie', axo: 'folie', kal: 'list', override: 'kronika', unknown: 'list' });
         // Kreslení všech stylů a pixely: rozměr, styl, nakreslený tvor, načtená písma, barva pozadí v rohu a pestrost uprostřed
         const runs = [['tvor', 'list'], ['raptor', 'cokolada'], ['raptor', 'souhvezdi'], ['axo', 'kronika'], ['drak', 'folie']];
         for (const [id, style] of runs) {
@@ -183,7 +185,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             await shot(tab, `schopnosti-${viewport.width}-${colorScheme}`);
             await tab.click('#dialog-overlay [data-skills-card]');
             await tab.waitForSelector('#dialog-overlay [data-card-preview]', { timeout: 30000 });
-            assert.equal(await tab.getAttribute('#dialog-overlay [data-card-preview]', 'data-style'), 'list');
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-card-preview]', 'data-style'), 'louka', 'mládě: náhled v Základním stylu');
             await assertFits(tab, `${label}: Karta`);
             await tab.click('#dialog-overlay [data-close]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });

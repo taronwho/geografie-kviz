@@ -1,5 +1,5 @@
 Písma sběratelské karty Hnízda (nest-card.js) jsou nezměněné soubory WOFF2 ze služby Google Fonts
-(podmnožiny latin a latin-ext). Všechna jsou pod licencí SIL Open Font License 1.1, jejíž plné znění je níže.
+(podmnožiny latin a latin-ext; UnifrakturMaguntia má jen latin). Všechna jsou pod licencí SIL Open Font License 1.1, jejíž plné znění je níže.
 
 Fraunces: Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 Caveat: Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
@@ -11,6 +11,21 @@ Cinzel Decorative: Copyright 2020 The Cinzel Project Authors (https://github.com
 Cormorant Garamond: Copyright 2015 The Cormorant Project Authors (https://github.com/CatharsisFonts/Cormorant)
 Pirata One: Copyright 2012 The Pirata One Project Authors, Rodrigo Fuenzalida, Nicolás Massi (https://fonts.google.com/specimen/Pirata+One)
 Baloo 2: Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+Abril Fatface: Copyright 2011 The Abril Fatface Project Authors (https://github.com/TypeTogether/Abril-Fatface)
+Old Standard TT: Copyright 2006-2011 Alexey Kryukov (https://fonts.google.com/specimen/Old+Standard+TT)
+Kalam: Copyright 2014 Indian Type Foundry (https://github.com/itfoundry/kalam)
+Patrick Hand: Copyright 2012 Patrick Wagesreiter (https://fonts.google.com/specimen/Patrick+Hand)
+Shantell Sans: Copyright 2022 The Shantell Sans Project Authors (https://github.com/arrowtype/shantell-sans)
+Bebas Neue: Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)
+Playfair Display: Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display)
+UnifrakturMaguntia: Copyright 2010 j. 'mach' wust (https://fonts.google.com/specimen/UnifrakturMaguntia)
+Lilita One: Copyright 2011 Juan Montoreano (https://fonts.google.com/specimen/Lilita+One)
+JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Fredoka: Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+Comfortaa: Copyright 2011 The Comfortaa Project Authors (https://github.com/googlefonts/comfortaa)
+Dancing Script: Copyright 2016 The Dancing Script Project Authors (https://github.com/impallari/DancingScript)
+Chakra Petch: Copyright 2018 The Chakra Petch Project Authors (https://github.com/cadsondemak/Chakra-Petch)
+Rubik: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
