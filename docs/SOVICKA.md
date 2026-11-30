@@ -472,9 +472,10 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
 - **Komu**: jen super vzácní tvorové (dráček, fénix, axolotl, tučňák, robot Šroubek, raptor, pterodaktyl, albatros, slepice,
   pštros, ptakopysk, hýlek), sovy ne (`hasColors`). Super vejce s pevným druhem taky.
 - **Barvy** (jméno je přídavné jméno k slovu barva, takže sedí ke každému tvorovi: „Barva: Půlnoční“): běžné **Původní,
-  Půlnoční, Mechová, Korálová, Levandulová**, vzácné **Rubínová, Ledová**, třpytivá **Zlatá třpytivá**; připravené vzory
-  **Kostlivá** (dráček), **Duhová** (fénix), **Hvězdná** (axolotl) s `ready: false`, dokud nebudou obrázky (`docs/OBRAZKY.md`
-  oddíl 50): bez nich se nenabízejí ani nepočítají do Alba. Druh má 8 barev.
+  Půlnoční, Mechová, Korálová, Levandulová**, vzácné **Rubínová, Ledová**, třpytivá **Zlatá třpytivá**; výjimečné vzory
+  **Kostlivá** (dráček), **Duhová** (fénix), **Hvězdná** (axolotl) s vlastními obrázky (`docs/OBRAZKY.md` oddíl 50) padají spolu
+  s třpytivou barvou (super vzácné, dohromady 5 %; nový vzor bez obrázků dostane `ready: false` a nenabízí se). Druh má 8 barev,
+  dráček, fénix a axolotl 9.
 - **Kdy a jak**: barva se **ustálí, když tvor dospěje** (`settle`, `rollColor`), uloží se do `c.col` a pak se nemění.
   Ze semínka hráče a id tvora (`rand`), takže je stejná na všech zařízeních. Šance: třpytivá 5 %, vzácná 25 %, jinak běžná
   (asi 70 %). Mezi běžnými má každá váhu 1, barva vejce přidá 2 té podobné (`EGG_LEAN`: modré a šedé vejce → Půlnoční, zelené →
@@ -504,7 +505,7 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   v hnízdě i krmítku, ve všech výrazech, při mrkání, pohlazení, protřepání, na Dnes, v lese, při přechodu i přesazování.
 - **Třpyt**: třpytivá barva (a vzory) má v obrysu tvora pět jemných jiskřiček (`.hn-spark`, jen transform a opacity), při „omezit
   pohyb“ stojí jako slabé tečky.
-- **Album sbírky** (Hnízdo › Víc › Album sbírky): počítadlo X/Y (Y = sovy po jedné barvě + super tvorové po 8 barvách), mřížka
+- **Album sbírky** (Hnízdo › Víc › Album sbírky): počítadlo X/Y (Y = sovy po jedné barvě + super tvorové po 8 barvách, dráček, fénix a axolotl po 9), mřížka
   druh × barva; co hráč měl (i vypuštění, předaní a ve vzpomínkách), je v barvě, zbytek silueta s otazníkem, neznámý druh bez
   jména a chybějící třpytivá barva jako „Tajemná“. Sova se počítá od vylíhnutí, super tvor v barvě, ve které dospěl (mladý jen
   odhalí druh). Záznam `state.al` (`druh` a `druh|barva` → první den) se ukládá při `settle`, při sloučení se sjednotí (dřívější

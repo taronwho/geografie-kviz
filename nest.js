@@ -207,8 +207,8 @@
     // (lean). Šance: běžné asi 70 %, vzácné 25 %, třpytivé 5 % (COLOR_CHANCE); mezi běžnými táhne barva vejce (EGG_LEAN, u super vejce
     // jeho tone) a barevné pamlsky (ITEMS[…].tone, c.tr). Vzácné a třpytivé pamlsky jen mírně podpoří (TREAT_RARE, TREAT_SHINY).
     // Jméno je přídavné jméno k slovu barva (Barva: Půlnoční), takže sedí ke každému tvorovi; loc = „v … barvě“.
-    // Vzory (tier 'vzor', only: druhy) mají vlastní obrázky (docs/OBRAZKY.md oddíl 50); dokud nejsou (ready: false), nenabízejí se
-    // a do počítadla alba se nepočítají. Až obrázky budou (icons/hnizdo/barvy/hnizdo-<druh>-5[-…]-<vzor>.webp), stačí ready: true.
+    // Vzory (tier 'vzor', only: druhy) mají vlastní obrázky (docs/OBRAZKY.md oddíl 50, od 30. 11. 2026 vygenerované) a padají spolu
+    // s třpytivou barvou (super vzácné). Nový vzor bez obrázků dostane ready: false: pak se nenabízí a do alba se nepočítá.
     const COLORS = {
         puvodni: { name: 'Původní', loc: 'původní', tier: 'bezne', hex: '' },
         pulnocni: { name: 'Půlnoční', loc: 'půlnoční', tier: 'bezne', hex: '#3d4f9c', lean: 'do půlnoční modři' },
@@ -218,9 +218,9 @@
         rubinova: { name: 'Rubínová', loc: 'rubínové', tier: 'vzacne', hex: '#a3203d' },
         ledova: { name: 'Ledová', loc: 'ledové', tier: 'vzacne', hex: '#b9dcea' },
         zlata: { name: 'Zlatá třpytivá', loc: 'zlaté třpytivé', tier: 'trpytiva', hex: '#e2b236' },
-        kostliva: { name: 'Kostlivá', loc: 'kostlivé', tier: 'vzor', only: ['dracek'], ready: false, hex: '#2b2b33' },
-        duhova: { name: 'Duhová', loc: 'duhové', tier: 'vzor', only: ['fenix'], ready: false, hex: '#8a6cf0' },
-        hvezdna: { name: 'Hvězdná', loc: 'hvězdné', tier: 'vzor', only: ['axolotl'], ready: false, hex: '#2d3a7a' }
+        kostliva: { name: 'Kostlivá', loc: 'kostlivé', tier: 'vzor', only: ['dracek'], hex: '#2b2b33' },
+        duhova: { name: 'Duhová', loc: 'duhové', tier: 'vzor', only: ['fenix'], hex: '#8a6cf0' },
+        hvezdna: { name: 'Hvězdná', loc: 'hvězdné', tier: 'vzor', only: ['axolotl'], hex: '#2d3a7a' }
     };
     const COLOR_IDS = Object.keys(COLORS);
     const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor' };
