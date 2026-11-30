@@ -116,7 +116,7 @@
         brouci: { name: 'Miska s brouky', need: 'hlad', tier: 'basic', price: 6 },
         zizalky: { name: 'Žížalky', need: 'hlad', tier: 'basic', price: 6 },
         'mysi-susenka': { name: 'Myší sušenka', need: 'hlad', tier: 'basic', price: 9, bonus: 1 },
-        // Barevné pamlsky (docs/SOVICKA.md oddíl Barvy tvorů): nakrmí jako jiné jídlo a u super vzácného tvora od mláděte po
+        // Barevné pamlsky (docs/SOVICKA.md oddíl 19): nakrmí jako jiné jídlo a u super vzácného tvora od mláděte po
         // dospívajícího se den s pamlskem započítá do barvy, která se ustálí v dospělosti (tone: k jakým barvám COLORS táhne, podíly).
         // Sovám jen chutnají. Počítá se nejvýš jeden pamlsek za den (krmí se jednou denně), vzácné a třpytivé barvy jen mírně podpoří.
         boruvky: { name: 'Borůvková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { pulnocni: 0.5, levandulova: 0.5 }, note: 'Barevný pamlsek: k modré a fialové.', fact: 'Borůvky barví modrofialové barvivo antokyan. Stejná skupina barviv dává barvu i ostružinám, červenému zelí nebo fialkám.' },
@@ -202,7 +202,7 @@
     const EGG_COLORS = {
         kremova: 'Krémové', modra: 'Modré', zelena: 'Zelené', ruzova: 'Růžové', fialova: 'Fialové', hneda: 'Hnědé', zlata: 'Zlatavé', seda: 'Šedé'
     };
-    // --- Barvy tvorů (docs/SOVICKA.md oddíl Barvy tvorů, obrázky scripts/hnizdo-barvy.py): jen super vzácní tvorové, sovy ne ---
+    // --- Barvy tvorů (docs/SOVICKA.md oddíl 19, obrázky scripts/hnizdo-barvy.py): jen super vzácní tvorové, sovy ne ---
     // Barva se ustálí, když tvor dospěje (settle, rollColor), a pak se nemění; dospívající (fáze 4) má nádech barvy, ke které se kloní
     // (lean). Šance: běžné asi 70 %, vzácné 25 %, třpytivé 5 % (COLOR_CHANCE); mezi běžnými táhne barva vejce (EGG_LEAN, u super vejce
     // jeho tone) a barevné pamlsky (ITEMS[…].tone, c.tr). Vzácné a třpytivé pamlsky jen mírně podpoří (TREAT_RARE, TREAT_SHINY).

@@ -1,7 +1,9 @@
-# Barevné varianty super vzácných tvorů Hnízda (docs/SOVICKA.md oddíl Barvy tvorů, nest.js COLORS): přebarvení hotových obrázků
+# Barevné varianty super vzácných tvorů Hnízda (docs/SOVICKA.md oddíl 19, nest.js COLORS): přebarvení hotových obrázků
 # icons/hnizdo/hnizdo-<druh>-<4|5>[-<výraz>|-kridla].webp → icons/hnizdo/barvy/hnizdo-<druh>-<fáze>[-<výraz>|-kridla]-<barva>.webp
 #  - Sovy barvy nemají (jen tvorové s tier 'super'). Barva se ustálí v dospělosti (fáze 5, všechny barvy); dospívající (fáze 4) má jen
-#    nádech běžné barvy, ke které se kloní (TINT_4 síly přebarvení, jen běžné barvy). Fáze 1–3 zůstávají v původních barvách.
+#    nádech běžné barvy, ke které se kloní (jen běžné barvy): barví se od hlavy, plnou barvu má horní část těla a dolů plynule
+#    odezní (TINT_TOP, TINT_FADE v podílu výšky tvora); prosté smíchání by dalo šedohnědou a částečné otočení odstínu zavádí
+#    (zelená → levandulová přes tyrkysovou). Fáze 1–3 zůstávají v původních barvách.
 #  - Obrázky mají stejný rám, posun i průhlednost jako původní, takže masky scény (<obrázek>-scena.webp) a prolínání platí beze změny;
 #    výrazy zůstávají vrstvy jen s očima (víčka mají barvu těla, proto se přebarví i ony) a křídla vrstva jen s křídly.
 #  - Co se přebarví: jen plocha uvnitř obrysu (maska scény) a v ní jen „tělo“ podle pravidel druhu (SPECIES níže): odstín (OKLCh)
@@ -11,7 +13,8 @@
 #  - Přebarvení drží stínování a sytost: v OKLab se odstín posune k cílovému (rozdíly odstínů těla se zachovají, jen zúžené),
 #    sytost se přepočítá poměrem k průměru těla a světlost se posune o krok barvy. Žádné prosté otočení odstínu.
 #  - Třpytivá barva má navíc jemně zesílené odlesky; vlastní třpyt (jiskřičky) dělá hra v CSS (src/input.css .hn-sparkle).
-# Spuštění: python3 scripts/hnizdo-barvy.py [druh …] [--preview=soubor.png] [--dark]   (Pillow, numpy, opencv)
+# Spuštění: python3 scripts/hnizdo-barvy.py [druh …] [--preview=soubor.png] [--dark] [--only-preview]   (Pillow, numpy, opencv; druhy paralelně)
+#          python3 scripts/hnizdo-barvy.py --pamlsky   (zástupné zdroje barevných pamlsků, pak scripts/hnizdo-art.py predmet-<pamlsek>)
 import os, sys
 import numpy as np
 import cv2
@@ -20,7 +23,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'icons', 'hnizdo')
 OUT = os.path.join(SRC, 'barvy')
-EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke']
+EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke', 'mrk']
 
 # Barvy (stejná id jako nest.js COLORS): cílový odstín (stupně OKLCh), sytost (OKLab C), posun světlosti
 COLORS = {
@@ -33,7 +36,8 @@ COLORS = {
     'zlata': {'h': 84, 'c': 0.14, 'l': 0.06, 'shine': 1},
 }
 COMMON = ['pulnocni', 'mechova', 'koralova', 'levandulova']
-TINT_4 = 0.5
+TINT_TOP = 0.3
+TINT_FADE = 0.78
 
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a černé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax); thick = jen tlusté tmavé plochy (ne obrys);
@@ -43,13 +47,13 @@ SPECIES = {
     'dracek': {'hue': [(105, 175)], 'cmin': 0.05, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
     'fenix': {'hue': [(0, 62), (345, 360)], 'cmin': 0.09, 'over': {'koralova': {'h': 350, 'c': 0.15, 'l': 0.04}, 'rubinova': {'h': 355, 'c': 0.17, 'l': -0.1}}},
     'axolotl': {'hue': [(320, 360), (0, 45)], 'cmin': 0.015, 'lmin': 0.45, 'over': {'koralova': {'h': 48, 'c': 0.11, 'l': 0.02}}},
-    'tucnak': {'neutral': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4},
-    'robot': {'neutral': True, 'lmin': 0.42, 'lmax': 0.97, 'cmax': 0.04},
+    'tucnak': {'neutral': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
+    'robot': {'neutral': True, 'lmin': 0.42, 'lmax': 0.97, 'cmax': 0.04, 'over': {'rubinova': {'h': 10, 'c': 0.19, 'l': -0.22}}},
     'raptor': {'hue': [(40, 95)], 'cmin': 0.025, 'lmin': 0.3},
-    'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025},
-    'albatros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.62, 'cmax': 0.05, 'thick': 4},
+    'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025, 'over': {'ledova': {'h': 240, 'c': 0.035, 'l': 0.22}}},
+    'albatros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.62, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
     'slepice': {'hue': [(40, 72)], 'cmin': 0.05},
-    'pstros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.5, 'cmax': 0.05, 'thick': 3},
+    'pstros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.5, 'cmax': 0.05, 'thick': 3, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
     'ptakopysk': {'hue': [(45, 95)], 'cmin': 0.03, 'lmin': 0.25},
     'hyl': {'hue': [(0, 40), (340, 360)], 'cmin': 0.06, 'over': {'koralova': {'h': 55, 'c': 0.12, 'l': 0.04}, 'rubinova': {'h': 0, 'c': 0.16, 'l': -0.12}}},
 }
@@ -148,12 +152,6 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nc = C * (target['c'] / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
         nL = L + target['l']
-        if strength < 1:
-            # Nádech: jen část cesty po kruhu odstínů (míchání v OKLab by dalo šedohnědou), sytost a světlost úměrně
-            nh = h + (((nh - h + 180) % 360) - 180) * strength
-            nc = C + (nc - C) * strength
-            nL = L + (nL - L) * strength
-            strength = 1.0
     if target.get('shine'):
         # Zlatá třpytivá: odlesky jasnější (kontrast světlosti kolem průměru těla)
         nL = ref['L'] + (nL - ref['L']) * 1.18
@@ -206,6 +204,11 @@ def build(sp, colors=None, write=True):
         sel = w_b > 0.6
         ref = {'h': float(np.degrees(np.arctan2(np.median(lab_b[..., 2][sel]), np.median(lab_b[..., 1][sel]))) % 360) if sel.any() else 0.0,
                'c': float(np.median(C_b[sel])) if sel.any() else 0.05, 'L': float(np.median(lab_b[..., 0][sel])) if sel.any() else 0.5}
+        # Nádech dospívajícího: plná barva nahoře, dolů odezní (podle obrysu těla, stejné pro tělo, výrazy i křídla)
+        rows = np.nonzero((body[..., 3] > 127).any(axis=1))[0]
+        top, height = rows.min(), rows.max() - rows.min() + 1
+        y = (np.arange(body.shape[0], dtype=np.float32) - top) / height
+        tint4 = np.repeat((1 - smooth(y, TINT_TOP, TINT_FADE))[:, None], body.shape[1], axis=1)
         for name in names:
             img = body if name == base else load(name)
             if name.endswith('-kridla'):
@@ -213,14 +216,15 @@ def build(sp, colors=None, write=True):
                 prot = np.zeros(inside.shape, np.float32)
             else:
                 inside = scene
-                prot = eye_protect(over(img, body) if name != base else body, closed)
+                # Pootevřené oko (mrk) leží přes zavřené oči, ostatní výrazy přes tělo
+                prot = eye_protect(body if name == base else over(img, closed if name.endswith('-mrk') else body), closed)
             thick = thick_mask(img[..., :3], rule, inside) if rule.get('thick') else None
             w, lab, C, h = body_weight(img[..., :3], rule, thick)
             w = w * inside * (1 - prot)
             for col in (colors or COLORS):
                 if phase == 4 and col not in COMMON: continue
                 target = {**COLORS[col], **rule.get('over', {}).get(col, {})}
-                rgb = recolor(img[..., :3], w, lab, C, h, rule, target, ref, TINT_4 if phase == 4 else 1.0)
+                rgb = recolor(img[..., :3], w, lab, C, h, rule, target, ref, tint4 if phase == 4 else 1.0)
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'
                 made[out_name] = arr
@@ -256,6 +260,11 @@ def treats():
         print(path)
 
 
+def build_one(sp):
+    build(sp)
+    return sp
+
+
 def preview(path, species, dark=False):
     """Mřížka druh × barva (dospělý, fáze 5) a vpravo nádechy dospívajícího (fáze 4), světlé nebo tmavé pozadí."""
     cell = 150
@@ -286,7 +295,9 @@ if __name__ == '__main__':
         treats()
         sys.exit(0)
     if 'only-preview' not in opts:
-        for sp in species:
-            build(sp)
-            print(sp)
+        # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 6)
+        from multiprocessing import Pool
+        with Pool(min(len(species), max(1, (os.cpu_count() or 2)))) as pool:
+            for sp in pool.imap_unordered(build_one, species):
+                print(sp, flush=True)
     if 'preview' in opts: preview(opts['preview'], species, 'dark' in opts)
