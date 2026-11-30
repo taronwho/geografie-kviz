@@ -8,6 +8,8 @@
 #    stejný posun. Výraz = vrstva jen se změněnýma očima (maska z rozdílu proti tělu s měkkým okrajem, jinde průhledná), kterou hra
 #    vždy klade přes tělo (nest-ui.js): výsledek je pixel po pixelu tělo s jinýma očima a soubor má pár kB místo celé sovy (od 30. 11.
 #    2026, kvůli super vzácným tvorům, docs/OBRAZKY.md oddíl 46). Praskliny a skořápky mají posun oválného vejce, na kterém vznikly.
+#    Pootevřené jedno oko spící sovy (<tělo>-mrk.webp, hra ho klade přes zavřené oči): otevřené levé oko těla v masce zavřených očí,
+#    oříznuté ostře v mezeře mezi očima (sloupec s nejmenší maskou mezi středy očí), takže druhé oko zůstane celé zavřené.
 #  - Super vzácná vejce vejce-<téma>.png (docs/OBRAZKY.md oddíl 46, ve zdrojích každé vejce-*.png mimo EGGS a CRACKS): barevná, bez masek
 #    přebarvení, jen obrázek a maska scény. Skořápky pro líhnutí (skorapka-<téma>-spodni a -vicko) se z nich vyříznou (themed_shells):
 #    vejce se rozlomí zubatou čarou asi ve třetině výšky, spodní skořápka má nad přední hranou vidět vnitřek a zadní okraj, víčko je
@@ -76,6 +78,8 @@ PHASES = [1, 2, 3, 4, 5]
 EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke']
 # Snímek protřepání křídel (fáze 2–5; holátko má jen chmýří, protřepe se kódem)
 WINGS = 'kridla'
+# Pootevřené jedno oko (vrstva přes zavřené oči, z masky výrazu zavrene)
+WINK = 'mrk'
 EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
         'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke']
 SHELLS = ['skorapka-spodni', 'skorapka-vicko']
@@ -88,9 +92,10 @@ BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-l
                'krmitko-den', 'krmitko-soumrak', 'krmitko-noc']
 # Vánoční krmítko (docs/OBRAZKY.md oddíl 48): generátor nakreslil krmítko menší, než scéna potřebuje, proto se ze všech tří denních dob
 # (soumrak a noc jsou úpravy denního, stejná kompozice) vyřízne stejný výřez 80 % × 80 % (přiblížení 1,25×, pořád víc než 1080 px
-# zdroje na šířku): x, y, šířka, výška v podílu obrázku. Dno krmítka (kde stojí hýlek) je pak v 60 % výšky jako mech v hnízdě.
-# Výřez krmítka: ptačí hnízdo na prkénku (č. 1433–1435) je uprostřed výřezu, kde sedí hýlek
-CROPS = {name: (0.06, 0.145, 0.8, 0.8) for name in ('krmitko-den', 'krmitko-soumrak', 'krmitko-noc')}
+# zdroje na šířku): x, y, šířka, výška v podílu obrázku. Tvor stojí v 60 % výšky jako sova na mechu v hnízdě.
+# Výřez krmítka: ptačí hnízdo na prkénku (č. 1433–1435) je uprostřed výřezu. Na čáře 60 % výšky (nohy tvora, object-position
+# 50 % 60 %) leží vnitřek hnízda kousek pod předním okrajem otvoru (zdroj y 0,581), takže tvor sedí v hnízdě za předním okrajem.
+CROPS = {name: (0.06, 0.101, 0.8, 0.8) for name in ('krmitko-den', 'krmitko-soumrak', 'krmitko-noc')}
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
 EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']
@@ -181,6 +186,21 @@ def eye_mask(body, expr, alpha):
     return cv2.GaussianBlur(filled.astype(np.float32), (0, 0), 4) * (alpha / 255)
 
 
+def one_eye(m):
+    """Maska jen levého oka (na obrázku) z masky zavřených očí: ostrý svislý řez ve sloupci s nejmenší maskou mezi středy očí.
+    Oči z profilu nebo blízko sebe můžou mít masku spojenou v jeden celek: pak se hledá mezi 30 a 70 % jeho šířky."""
+    count, labels, stats, cents = cv2.connectedComponentsWithStats((m > 0.5).astype(np.uint8))
+    comps = sorted((i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 200), key=lambda i: cents[i][0])
+    if len(comps) >= 2: lo, hi = int(cents[comps[0]][0]), int(cents[comps[1]][0])
+    else:
+        x, w = stats[comps[0], cv2.CC_STAT_LEFT], stats[comps[0], cv2.CC_STAT_WIDTH]
+        lo, hi = int(x + 0.3 * w), int(x + 0.7 * w)
+    split = lo + int(np.argmin(m.sum(axis=0)[lo:hi + 1]))
+    out = m.copy()
+    out[:, split:] = 0
+    return out
+
+
 HOLE_CREAM = 0.8  # skutečná mezera (mezi nohama) má kolem sebe celý krémový okraj samolepky; díra v peří ne
 
 
@@ -214,7 +234,8 @@ def owls(species, phase, wanted):
     base = f'hnizdo-{species}-{phase}'
     names = [base] + [f'{base}-{e}' for e in EXPRESSIONS if os.path.exists(src(f'{base}-{e}'))]
     wings = f'{base}-{WINGS}' if os.path.exists(src(f'{base}-{WINGS}')) else ''
-    if wanted and not any(n in wanted for n in names + [f'{base}-scena'] + ([wings, f'{wings}-scena'] if wings else [])): return []
+    wink = f'{base}-{WINK}'
+    if wanted and not any(n in wanted for n in names + [f'{base}-scena', wink] + ([wings, f'{wings}-scena'] if wings else [])): return []
     body = owl_cutout(base)
     dy = line_shift(body[..., 3])
     paths = []
@@ -223,10 +244,15 @@ def owls(species, phase, wanted):
     # Snímek křídel závisí na těle (průhlednost, maska scény mimo křídla): s tělem se dělá znovu i on
     if wings and (not wanted or any(n in wanted for n in [base, f'{base}-scena', wings, f'{wings}-scena'])):
         paths += wing_frame(base, body, dy)
-    if wanted and not any(n in wanted for n in names): return paths
+    if wanted and not any(n in wanted for n in names + [wink]): return paths
     for name in names[1:]:
-        expr = owl_cutout(name)
+        if wanted and name not in wanted and not (name.endswith('-zavrene') and wink in wanted) and base not in wanted: continue
         m = eye_mask(raw(base), raw(name), body[..., 3])
+        if name.endswith('-zavrene') and (not wanted or wink in wanted or name in wanted or base in wanted):
+            # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
+            paths.append(save(np.dstack([body[..., :3], one_eye(m) * body[..., 3]]), wink, dy, quality=84))
+        if wanted and name not in wanted and base not in wanted: continue
+        expr = owl_cutout(name)
         # Vrstva jen s očima (přes tělo dá totéž co tělo s vloženýma očima); barva mimo oči z těla, ať okraj masky nemá lem
         rgb = body[..., :3] * (1 - m[..., None]) + expr[..., :3] * m[..., None]
         paths.append(save(np.dstack([rgb, m * body[..., 3]]), name, dy, quality=84))
@@ -401,12 +427,33 @@ def eggs(wanted):
     return paths
 
 
+def egg_cutout(name):
+    """Vyříznuté vejce bez děr: vejce nemá žádnou skutečnou mezeru, ale cut() z topic-icons.py udělá průhledné každé uzavřené
+    místo barvy pozadí (šedé kamínky na Vejci s otisky, tmavé tečky Vánočního vejce, šrouby kovového vejce). Každá uzavřená
+    průhledná plocha uvnitř obrysu se proto vyplní původní kresbou (i se skořápkami, které se z vejce vyřezávají)."""
+    arr = cutout(name)
+    alpha = arr[..., 3]
+    clear = (alpha < 250).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(clear, connectivity=4)
+    h, w = alpha.shape
+    holes = [i for i in range(1, count) if not (stats[i, 0] == 0 or stats[i, 1] == 0 or stats[i, 0] + stats[i, 2] >= w or stats[i, 1] + stats[i, 3] >= h)]
+    if not holes: return arr
+    fill = cv2.dilate(np.isin(labels, holes).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    inside = np.zeros((h, w), np.uint8)
+    contours, _ = cv2.findContours((alpha >= 128).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cv2.drawContours(inside, contours, -1, 1, -1)
+    fill &= inside > 0
+    arr = arr.copy()
+    arr[fill] = np.dstack([raw(name), np.full(alpha.shape, 255, np.float32)])[fill]
+    return arr
+
+
 def themed_eggs(wanted):
     paths = []
     for name in THEMED:
         shells = [f'skorapka-{name[len("vejce-"):]}-{part}' for part in ('spodni', 'vicko')]
         if wanted and not any(n in wanted for n in [name, f'{name}-scena'] + shells): continue
-        img = cutout(name)
+        img = egg_cutout(name)
         dy = line_shift(img[..., 3])
         a = raw(name)
         paths += [save(img, name, dy), save_scene(a, img[..., 3], name, dy, EGG_RIM)]
