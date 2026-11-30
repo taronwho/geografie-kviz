@@ -2353,3 +2353,15 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnTwinkle { 0%, 100% { opacity: 0.25; scale: 0.7; } 50% { opacity: 0.95; scale: 1.15; } }
 @keyframes hnFlicker { 0%, 100% { opacity: 0.75; } 18% { opacity: 0.6; } 22% { opacity: 0.82; } 50% { opacity: 0.68; } 70% { opacity: 0.85; } 74% { opacity: 0.62; } }
 @keyframes hnMoon { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.85; } }
+
+/* Přesazování sov v Sovím lese (nest-ui.js movePerch): volná větev = svítící přerušovaný kroužek, přesazovaná sova má za sebou
+   teplou záři (ne filtr: ten by s vrstvami stínů a světla sovy udělal obdélník), ostatní sovy nabízejí výměnu kroužkem u nohou */
+.hn-free-perch { display: block; }
+.hn-free-ring { left: 14%; width: 72%; top: 64%; height: 30%; border-radius: 9999px; border: 2.5px dashed rgb(255 240 190 / 0.95); background: radial-gradient(closest-side, rgb(255 214 120 / 0.5), rgb(255 214 120 / 0.12) 70%, transparent); box-shadow: 0 0 18px 2px rgb(255 214 120 / 0.6); }
+.hn-moving::before { content: ''; position: absolute; left: -6%; right: -6%; top: -2%; bottom: -4%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 226 150 / 0.85), rgb(255 222 140 / 0.3) 58%, transparent); pointer-events: none; }
+.hn-swap::after { content: ''; position: absolute; left: 22%; width: 56%; top: 82%; height: 11%; border-radius: 9999px; border: 2px dashed rgb(255 236 179 / 0.65); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-free-ring { animation: hnRingPulse 1.6s ease-in-out infinite; }
+    .hn-moving::before { animation: hnRingPulse 1.6s ease-in-out infinite; }
+}
+@keyframes hnRingPulse { 0%, 100% { opacity: 0.7; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }

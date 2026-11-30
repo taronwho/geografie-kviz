@@ -160,6 +160,7 @@
         let marketTab = 'zbozi';
         let forestPage = 0;
         let forestPick = '';
+        let forestMove = ''; // sova, které hráč právě vybírá novou větev (Přesadit); jinak ''
         let busy = false; // běží líhnutí
         let devCrack = 0; // vývojářský náhled prasklin na vejci (0–3, jen na obrazovce)
         let pendingEvents = [];
@@ -443,18 +444,24 @@
             const t = today();
             const forestTod = timeOfDay(pragueHour());
             const adults = Nest.forest(state);
-            const pages = Math.max(1, Math.ceil(adults.length / Nest.PERCHES));
+            if (forestMove && !(state.c[forestMove] && state.c[forestMove].w === 'forest')) forestMove = '';
+            // Větve: každá sova má svou (Nest.forestSlots); při přesazování je navíc jedna prázdná stránka, kdyby byly všechny plné
+            const slots = Nest.forestSlots(state);
+            const pages = Nest.forestPages(state) + (forestMove ? 1 : 0);
             forestPage = Math.min(forestPage, pages - 1);
-            const shown = adults.slice(forestPage * Nest.PERCHES, (forestPage + 1) * Nest.PERCHES);
             const memories = Nest.memories(state).length;
-            const owls = shown.map((id, index) => {
+            const owls = PERCHES.map(([x, y], index) => {
+                const slot = forestPage * Nest.PERCHES + index;
+                const id = slots[slot];
+                // Volná větev: při přesazování se na ní ukáže kroužek, kam sovu posadit
+                if (!id) return forestMove ? `<button type="button" data-action="nest-perch" data-slot="${slot}" data-free-perch="${index}" data-x="${x}" data-y="${y}" aria-label="Posadit sem (větev ${index + 1})" class="hn-free-perch absolute"><span class="hn-free-ring absolute" aria-hidden="true"></span></button>` : '';
                 const c = state.c[id];
                 const gift = Nest.giftReady(state, id, t);
-                const [x, y] = PERCHES[index];
                 const pers = Nest.personality(c, id);
+                const moving = forestMove === id;
                 // Sovy dýchají, mrkají, rozhlížejí se, protřepávají a občas poskočí na místě, každá po svém (forestLife; létání ne)
                 return `
-                    <button type="button" data-action="nest-owl" data-id="${esc(id)}" data-perch="${index}" data-pers="${pers ? pers.id : ''}" aria-label="${esc(`${c.name || 'Sova'}${gift ? ', má pro tebe dárek' : ''}. Klepni a pohlaď ji`)}" class="hn-perch hn-at${index} absolute" data-x="${x}" data-y="${y}">
+                    <button type="button" data-action="nest-owl" data-id="${esc(id)}" data-perch="${index}" data-slot="${slot}" data-pers="${pers ? pers.id : ''}" aria-label="${esc(forestMove ? (moving ? `${c.name || 'Sova'}: vyber pro ni jinou větev` : `Vyměnit místo s ${c.name || 'sovou'}`) : `${c.name || 'Sova'}${gift ? ', má pro tebe dárek' : ''}. Klepni a pohlaď ji`)}" class="hn-perch hn-at${index}${moving ? ' hn-moving' : ''}${forestMove && !moving ? ' hn-swap' : ''} absolute" data-x="${x}" data-y="${y}">
                         ${shadow()}
                         <span class="hn-breathe relative block h-full w-full">
                             <span class="hn-fo-look relative block h-full w-full">
@@ -472,7 +479,14 @@
                     </button>`;
             }).join('');
             const pick = forestPick && state.c[forestPick] && state.c[forestPick].w === 'forest' ? forestPick : '';
-            const card = pick ? (() => {
+            const moveBar = forestMove ? `
+                    <div data-perch-bar class="hn-panel flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1.5">
+                        ${thumb(state.c[forestMove], 'h-10 w-10 shrink-0', 'stastne')}
+                        <span class="min-w-0 flex-1"><span class="hn-ink block truncate text-[14px] font-black leading-tight">Kam posadit ${esc(state.c[forestMove].name || 'sovu')}?</span>
+                        <span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">Klepni na volnou větev, nebo na sovu a vymění se. Další větve najdeš na dalších stránkách.</span></span>
+                        <button type="button" data-action="nest-perch-cancel" class="${BTN_SOFT} shrink-0">Hotovo</button>
+                    </div>` : '';
+            const card = moveBar || (pick ? (() => {
                 const v = Nest.creatureView(state, pick, t);
                 const gift = Nest.giftReady(state, pick, t);
                 return `
@@ -485,9 +499,9 @@
                         ${gift ? `<button type="button" data-action="nest-gift" data-id="${esc(pick)}" class="${BTN} shrink-0">${img(`${ART}/darek-od-sovy.webp`, 'h-6 w-6 object-contain')}Dárek</button>` : ''}
                         ${Nest.canBringHome(state) ? `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do hnízda" class="${gift ? BTN_SOFT : BTN} shrink-0 !px-2.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-1 object-contain')}Do hnízda</button>` : ''}
                     </div>`;
-            })() : `<p class="hn-ink-2 shrink-0 px-1 text-center text-[12.5px] font-semibold leading-snug">${adults.length ? `Klepni na sovu a pohlaď ji. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ji můžeš vzít zpátky.' : ''}` : 'Dospělou sovu sem pošleš z hnízda. Tady nic nepotřebuje a nikdy neodletí.'}</p>`;
+            })() : `<p class="hn-ink-2 shrink-0 px-1 text-center text-[12.5px] font-semibold leading-snug">${adults.length ? `Klepni na sovu a pohlaď ji. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ji můžeš vzít zpátky.' : ''}` : 'Dospělou sovu sem pošleš z hnízda. Tady nic nepotřebuje a nikdy neodletí.'}</p>`);
             return `
-                <div id="nest-forest" data-nest-screen="forest" class="fade-in ${ROOT}">
+                <div id="nest-forest" data-nest-screen="forest" ${forestMove ? 'data-perch-move' : ''} class="fade-in ${ROOT}">
                     <div class="flex shrink-0 items-center gap-2">
                         <div class="min-w-0 flex-1"><h1 class="${H1}">Soví les</h1>
                         <p class="${SUB}">${adults.length ? `${plural(adults.length, 'sova', 'sovy', 'sov')} ve voliéře` : 'Voliéra dospělých sov'}</p></div>
@@ -519,7 +533,7 @@
             const width = Math.min(rect.width, rect.height * 9 / 14);
             box.style.width = `${Math.floor(width)}px`;
             box.style.height = `${Math.floor(width * 14 / 9)}px`;
-            box.querySelectorAll('[data-perch]').forEach(el => {
+            box.querySelectorAll('[data-perch], [data-free-perch]').forEach(el => {
                 const size = width * 0.27;
                 el.style.width = `${size}px`;
                 el.style.height = `${size}px`;
@@ -1447,6 +1461,33 @@
             });
         };
         // Sova v Sovím lese: kdo je zač, a vypuštění do divočiny (natrvalo, až po potvrzení; vzpomínka zůstane, na rozloučenou peříčka)
+        // Přesadit sovu (forestMove) na větev slot: obsazená větev = výměna. Sova přeskočí na nové místo (FLIP: z původní polohy
+        // obloukem na novou), na jinou stránku se jen objeví. Přesazování pokračuje, dokud hráč neklepne na Hotovo.
+        const movePerch = (slot) => {
+            const id = forestMove;
+            if (!id || !Number.isInteger(slot)) return;
+            const before = new Map([...deps.appContent.querySelectorAll('[data-action="nest-owl"]')].map(el => [el.dataset.id, el.getBoundingClientRect()]));
+            const result = Nest.movePerch(load(), id, slot, now());
+            if (!result.ok) { deps.showToast(result.reason); return; }
+            if (!result.moved) return;
+            save(result.state);
+            sound('nestPet');
+            render();
+            if (calm()) return;
+            for (const owl of [id, result.swapped].filter(Boolean)) {
+                const el = deps.appContent.querySelector(`[data-action="nest-owl"][data-id="${owl}"]`);
+                const from = before.get(owl);
+                if (!el || !from || !el.animate) continue;
+                const to = el.getBoundingClientRect();
+                const dx = from.left - to.left;
+                const dy = from.top - to.top;
+                el.animate([
+                    { transform: `translate(${dx}px, ${dy}px)` },
+                    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - Math.max(30, Math.abs(dx) * 0.25)}px) scale(1.04)`, offset: 0.5 },
+                    { transform: 'translate(0, 0)' }
+                ], { duration: 650, easing: 'cubic-bezier(.4,.1,.3,1)' });
+            }
+        };
         const openOwlInfo = (id) => {
             const state = load();
             const c = state.c[id];
@@ -1461,7 +1502,7 @@
             const ask = `
                 <div class="flex flex-col gap-3">${info}
                     ${v.species ? `<p class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(v.species.fact)}</p>` : ''}
-                    <div class="grid grid-cols-2 gap-2"><button type="button" data-close data-autofocus class="${BTN_SOFT}">Zavřít</button><button type="button" data-release class="${BTN_SOFT} !text-rose-700 dark:!text-rose-300"><i data-lucide="feather" class="h-4 w-4"></i>Vypustit</button></div>
+                    <div class="grid grid-cols-2 gap-2"><button type="button" data-perch-start data-autofocus class="${BTN}"><i data-lucide="map-pin" class="h-4 w-4"></i>Přesadit</button><button type="button" data-release class="${BTN_SOFT} !text-rose-700 dark:!text-rose-300"><i data-lucide="feather" class="h-4 w-4"></i>Vypustit</button></div>
                 </div>`;
             const sure = `
                 <div class="flex flex-col gap-3">${info}
@@ -1469,6 +1510,16 @@
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-close data-autofocus class="${BTN_SOFT}">Nechat v lese</button><button type="button" data-release-yes class="${BTN} !bg-rose-600">Vypustit</button></div>
                 </div>`;
             const onClick = (event) => {
+                if (event.target.closest('[data-perch-start]')) {
+                    // Přesazení: okno se zavře a v lese se ukážou volné větve (sova, kterou hráč přesazuje, svítí)
+                    deps.closeDialog();
+                    forestMove = id;
+                    forestPick = id;
+                    const slot = Number(Object.keys(Nest.forestSlots(load())).find(key => Nest.forestSlots(load())[key] === id));
+                    if (Number.isFinite(slot)) forestPage = Math.floor(slot / Nest.PERCHES);
+                    render();
+                    return;
+                }
                 if (event.target.closest('[data-release]')) {
                     // Druhý krok ve stejném okně: opravdu vypustit?
                     const overlay = dialog(name, sure, onClick);
@@ -2120,8 +2171,8 @@
             if (deps.touch) deps.touch();
             render();
         };
-        const leave = () => { finishTrip(); stopLife(); view = null; busy = false; deps.renderHome(); };
-        const back = () => { if (busy) return; if (view === 'forest') travel('nest'); else if (view === 'market') { view = 'nest'; render(); } else leave(); };
+        const leave = () => { finishTrip(); stopLife(); view = null; busy = false; forestMove = ''; deps.renderHome(); };
+        const back = () => { if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest') travel('nest'); else if (view === 'market') { view = 'nest'; render(); } else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : 'Hnízdo' });
 
         // Odměna z dohrané hry (app.js volá na konci hry); vrací udělenou odměnu, nebo null
@@ -2208,6 +2259,7 @@
             'nest-sit-end': () => openSit(),
             'nest-owl': (button) => {
                 const id = button.dataset.id;
+                if (forestMove) { if (id !== forestMove) movePerch(Number(button.dataset.slot)); return; }
                 if (held(button)) return;
                 petSave(id);
                 // Karta sovy se ukáže při prvním klepnutí; další klepnutí na tutéž sovu už obrazovku nepřekreslují (reakce se stupňují)
@@ -2224,7 +2276,7 @@
                 sound('nest');
                 render();
             },
-            'nest-home': () => { if (deps.touch) deps.touch(); if (view === 'forest') travel('nest'); else { view = 'nest'; render(); } },
+            'nest-home': () => { if (deps.touch) deps.touch(); forestMove = ''; if (view === 'forest') travel('nest'); else { view = 'nest'; render(); } },
             'nest-send': (button) => confirmSend(button.dataset.id),
             'nest-bring': (button) => {
                 const result = Nest.bringHome(load(), button.dataset.id, today(), now());
@@ -2239,7 +2291,9 @@
             },
             'nest-pick-egg': () => openPickEgg(),
             'nest-buy-warm': () => { if (buyWarm()) render(); },
-            'nest-forest-page': (button) => { forestPage = Math.max(0, forestPage + Number(button.dataset.dir)); forestPick = ''; render(); },
+            'nest-forest-page': (button) => { forestPage = Math.max(0, forestPage + Number(button.dataset.dir)); if (!forestMove) forestPick = ''; render(); },
+            'nest-perch': (button) => movePerch(Number(button.dataset.slot)),
+            'nest-perch-cancel': () => { forestMove = ''; render(); },
             'nest-memories': () => openMemories(),
             'nest-owl-info': (button) => openOwlInfo(button.dataset.id)
         };
