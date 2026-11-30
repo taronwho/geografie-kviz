@@ -55,7 +55,13 @@
         nest: [n(392, 0, 0.16, { to: 349.23, type: 'sine', gain: 0.14 }), n(523.25, 0.14, 0.2, { type: 'sine', gain: 0.1 })],
         nestPet: [n(880, 0, 0.06, { type: 'sine', gain: 0.08 }), n(987.77, 0.06, 0.06, { type: 'sine', gain: 0.08 }), n(1174.66, 0.12, 0.14, { type: 'sine', gain: 0.08 })],
         nestHatch: [n(1567.98, 0, 0.03, { type: 'sine', gain: 0.1 }), n(1396.91, 0.3, 0.03, { type: 'sine', gain: 0.1 }), n(1760, 0.55, 0.03, { type: 'sine', gain: 0.1 }),
-            n(523.25, 0.75, 0.1, { type: 'sine', gain: 0.12 }), n(659.25, 0.83, 0.1, { type: 'sine', gain: 0.12 }), n(783.99, 0.91, 0.25, { type: 'sine', gain: 0.12 })]
+            n(523.25, 0.75, 0.1, { type: 'sine', gain: 0.12 }), n(659.25, 0.83, 0.1, { type: 'sine', gain: 0.12 }), n(783.99, 0.91, 0.25, { type: 'sine', gain: 0.12 })],
+        // Reakce sovy na pohlazení (nest-ui.js petOwl): tiché „hú-hú“, veselé noty, uražené „hmpf“, kýchnutí a ospalé zabručení
+        nestHoot: [n(440, 0, 0.16, { to: 392, type: 'sine', gain: 0.12 }), n(440, 0.22, 0.24, { to: 370, type: 'sine', gain: 0.12 })],
+        nestNotes: [n(783.99, 0, 0.09, { type: 'sine', gain: 0.08 }), n(987.77, 0.1, 0.09, { type: 'sine', gain: 0.08 }), n(1174.66, 0.2, 0.09, { type: 'sine', gain: 0.08 }), n(1567.98, 0.3, 0.18, { type: 'sine', gain: 0.07 })],
+        nestHmpf: [n(330, 0, 0.12, { to: 247, type: 'sine', gain: 0.12 }), n(196, 0.1, 0.16, { to: 165, gain: 0.08 })],
+        nestSneeze: [n(1046.5, 0, 0.08, { to: 1396.91, type: 'sine', gain: 0.07 }), n(523.25, 0.14, 0.12, { to: 261.63, gain: 0.1 })],
+        nestMhm: [n(261.63, 0, 0.2, { to: 246.94, type: 'sine', gain: 0.1 }), n(293.66, 0.24, 0.22, { to: 261.63, type: 'sine', gain: 0.09 })]
     };
     // Vibrace: krátké cvrnknutí při chybě, rytmus při novém rekordu
     const VIBRATIONS = { wrong: 40, record: [70, 50, 70, 50, 160], bossHit: 25, bossStage: [60, 40, 110], snap: 12, puzzle: [30, 40, 70] };

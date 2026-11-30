@@ -19,6 +19,22 @@
 - **Srdíčka při pohlazení:** lesklá SVG srdíčka s odleskem a jiskřičkami, shluk těsně nad hlavou té sovy, na kterou se klepnulo (v hnízdě
   i v lese), postupně vyskočí, stoupají s náhodným posunem a kýváním a vyblednou; „z z z“ spící sovy je u hlavy a při pohlazení zmizí.
   Při „omezit pohyb“ se jen prolnou.
+- **Pestré reakce na pohlazení (29. 11. 2026, `Nest.petReaction`, `nest-ui.js` petOwl):** každá sova počítá klepnutí za sebou (po 1,5 s
+  pauzy znovu od jedné) a reakce se stupňuje: 1. klepnutí srdíčka; 2.–3. radost (větší shluk srdíček, šťastné oči, zavrtění, občas
+  protřepání křídel, zvídavá se rozhlédne s „?“); 4.–7. rozjařená (noty a pohupování, piruetka s hvězdičkami, „Hú!“ s načepýřením,
+  protřepání křídel, tanec); od 8. klepnutí za sebou mírně otrávená (velké oči, spirála a hvězdičky kolem hlavy, „Hmpf!“ s obláčkem,
+  pak na chvíli uraženě odvrátí hlavu se zavřenýma očima). Podržení prstu = mazlení (spokojeně přivře oči, vrnící srdíčka, ospalá
+  i „z“), spící sova (i u babičky) jen pootevře jedno oko a zabručí („Mhm…“, „Chrr…“). Vzácně (6 %, od 2. klepnutí) překvapení: upustí
+  pírko, kýchne („Hepčí!“), zatancuje. Povaha mění váhy (veselá víc tančí, zvídavá se víc rozhlíží, hravá víc točí piruetky, statečná
+  se víc čepýří, mlsná občas „Mňam?“; mazlivá a klidná snesou víc klepnutí). Stejná reakce se hned neopakuje. Smutná
+  či nemocná sova se jen tiše raduje (srdíčka, šťastné oči), nerozjaří se ani neotráví. Efekty jsou malé SVG
+  a krátké texty u hlavy té sovy (velikost podle fáze), nejvýš 4 skupiny naráz a samy zmizí; zvuky jen přes `sound.js` (tiché „hú“,
+  noty, „hmpf“, kýchnutí, zabručení). V lese se po první kartičce sovy obrazovka nepřekresluje, takže se reakce stupňují i tam.
+  Při „omezit pohyb“ se nic nehýbe: oči, bubliny a efekty se jen prolnou.
+- **Křídla (protřepání):** ke každému tělu od mláděte snímek se zvednutými křídly (`docs/OBRAZKY.md` č. 930–981). Sova se v klidu
+  občas protřepe (v hnízdě náhodně po 8–17 s, v lese jako jeden z pohybů každé sovy) a protřepání je i jednou z reakcí na pohlazení:
+  přikrčí se a zavrtí, křídla se dvakrát zvednou a složí (snímek a maska scény se střídají natvrdo ve stejném okamžiku, asi 0,6 s).
+  Holátko křídla nemá: načepýří chmýří. Spící, smutná a nemocná sova se neprotřepává, při „omezit pohyb“ se křídla nezvedají.
 - **Přechod Hnízdo ↔ Soví les** (asi 1,7 s): kamera se z dutiny oddálí (scéna hnízda se zmenší přesně do dutiny dubu podle denní doby,
   `hnizdo-strom-*`), panorama `cesta-do-lesa` přejede zleva doprava s paralaxou světlušek a přiblíží se do Sovího lesa; zpět obráceně.
   Posílaná / vracená dospělá sova jde s kamerou (poskočí a cupitá po cestě, nelétá) až na svou polici či do hnízda. Klepnutí přechod
