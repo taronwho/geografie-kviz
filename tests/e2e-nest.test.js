@@ -1896,11 +1896,13 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
             assert.equal(await tab.$('[data-action="nest-items"]'), null, 'košík Zásoba na scéně už není');
             const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => ({ id: el.dataset.tab, text: el.textContent.trim().replace(/\s+/g, ' '), bar: Boolean(el.querySelector('.hn-track .hn-fill[data-fill]')), count: (el.querySelector('[data-tab-count]') || {}).textContent || '', on: el.getAttribute('aria-selected'), role: el.getAttribute('role') })));
-            assert.deepEqual(tabs.map(x => x.id), ['hlad', 'cistota', 'nalada', 'odpocinek', 'leky', 'posily']);
-            assert.deepEqual(tabs.map(x => x.text.replace(/\d+$/, '').trim()), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Uspat', 'Léky', 'Posilovače']);
-            assert.deepEqual(tabs.map(x => x.bar), [true, true, true, true, false, false], 'potřeby mají ukazatel, Léky a Posilovače počet');
-            assert.deepEqual(tabs.map(x => x.count), ['', '', '', '', '1', '1'], 'lékárnička, vitamíny (teplý kámen je jen pro vejce)');
-            assert.deepEqual(tabs.map(x => x.on), ['true', 'false', 'false', 'false', 'false', 'false'], 'výchozí: první nesplněná potřeba');
+            // (Navíc = potřeby navíc z oddílu 21: voda, učení, úklid, v zimě teplo; počet podle toho, co dnes čeká)
+            assert.deepEqual(tabs.map(x => x.id), ['hlad', 'cistota', 'nalada', 'odpocinek', 'navic', 'leky', 'posily']);
+            assert.deepEqual(tabs.map(x => x.text.replace(/\d+$/, '').trim()), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Uspat', 'Navíc', 'Léky', 'Posilovače']);
+            assert.deepEqual(tabs.map(x => x.bar), [true, true, true, true, false, false, false], 'potřeby mají ukazatel, Navíc, Léky a Posilovače počet');
+            assert.match(tabs[4].count, /^[1-4]$/, 'potřeby navíc, které dnes čekají');
+            assert.deepEqual(tabs.map(x => x.count).filter((x, i) => i !== 4), ['', '', '', '', '1', '1'], 'lékárnička, vitamíny (teplý kámen je jen pro vejce)');
+            assert.deepEqual(tabs.map(x => x.on), ['true', 'false', 'false', 'false', 'false', 'false', 'false'], 'výchozí: první nesplněná potřeba');
             assert.ok(tabs.every(x => x.role === 'tab'));
             assert.match(await tab.textContent('[data-nest-count]'), /0\/4/);
             // Karty: obrázek, název, počet, účinek, rámeček podle vzácnosti
@@ -1933,7 +1935,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             await tab.click('[data-action="nest-switch"]');
             await tab.waitForSelector('#nest-krmitko [data-nest-inv][data-tab="hlad"]');
             assert.equal(await tab.$('#nest-krmitko [data-action="nest-items"]'), null);
-            assert.equal(await tab.$$eval('#nest-krmitko [data-action="nest-tab"]', els => els.length), 6);
+            assert.equal(await tab.$$eval('#nest-krmitko [data-action="nest-tab"]', els => els.length), 7, 'i s Navíc');
             await assertFits(tab, `Krmítko s inventářem ${viewport.width} ${colorScheme}`);
             // Víc: Zásoba zůstala jako přehled (bez Použít), s vysvětlením, kde se věci používají
             await tab.click('#nest-krmitko [data-action="nest-menu"]');

@@ -1,0 +1,268 @@
+// Hnízdo, oddíl 21 (docs/SOVICKA.md): oblíbené jídlo a hračka podle druhu, věci jen pro některé druhy, potřeby navíc (voda, učení,
+// úklid, teplo v zimě), výzdoba, migrace uložení na verzi 5, sloučení zařízení a rozvržení fotky z foťáku (nest-photo.js layout).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Nest = require('../nest.js');
+const Photo = require('../nest-photo.js');
+
+const DAY = '2026-11-20';
+const WINTER = '2026-12-15';
+const NOW = 1764000000000;
+// Mladý tvor v hnízdě (fáze mládě), základní péče včera, zásoba a peříčka
+const young = ({ sp = 'tucnak', today = DAY, items = {}, feathers = 100, hatchedAgo = 20, v = Nest.VERSION, done = null } = {}) => {
+    const ago = (n) => Nest.addDays(today, -n);
+    const grown = Array.from({ length: 15 }, (_, i) => ago(17 - i));
+    return Nest.parse({
+        v, seed: 'testseed', start: ago(40), offer: { n: 0, next: '' },
+        c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(hatchedAgo + 7), hatched: ago(hatchedAgo), grown, gn: 0, boost: [], done: done || { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1 } },
+        x: {}, g: { 'test|start': { d: ago(2), f: feathers, ...(Object.keys(items).length ? { i: items } : {}) } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+    });
+};
+const feathers = (state) => Nest.balance(state).feathers;
+const extras = (state, today = DAY) => Nest.extrasOf(state, state.c.tvor, today).map(x => `${x.id}${x.today ? ':hotovo' : ''}`);
+
+test('oblíbené věci: každý řádek FAVS míří na existující druh a věc, fakty jsou celé věty', () => {
+    for (const [sp, fav] of Object.entries(Nest.FAVS)) {
+        assert.ok(Nest.SPECIES[sp], `druh ${sp}`);
+        assert.ok(fav.hlad && fav.nalada, `${sp}: jídlo i hračka`);
+        for (const need of Nest.FAV_NEEDS) if (fav[need]) {
+            const item = Nest.ITEMS[fav[need]];
+            assert.ok(item && item.need === need, `${sp}: ${fav[need]} patří k potřebě ${need}`);
+            assert.ok(Nest.likesOf(fav[need]), `${fav[need]}: jak zní v „má nejradši“`);
+            assert.ok(Nest.fitsSpecies(fav[need], sp), `${sp} smí ${fav[need]}`);
+        }
+        assert.match(fav.fact, /^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ].{20,200}\.$/, `${sp}: fakt`);
+    }
+    // Všechny dnešní druhy mají oblíbené věci (nový tvor = jeden řádek; bez řádku nic nespadne, jen oblíbené nemá)
+    for (const sp of Nest.SPECIES_IDS) assert.ok(Nest.FAVS[sp], `oblíbené věci pro ${sp}`);
+    assert.equal(Nest.FAVS.tucnak.hlad, 'rybicka');
+    assert.equal(Nest.FAVS.slepice.hlad, 'seminka');
+    assert.equal(Nest.FAVS.robot.hlad, 'olejnicka');
+    assert.equal(Nest.FAVS.slepice.cistota, 'piskova-koupel');
+    assert.equal(Nest.favOf('neexistuje', 'hlad'), '');
+});
+
+test('oblíbené jídlo: peříčko navíc, první objev se zapamatuje, karta pak ví, co tvor miluje', () => {
+    const s = young({ sp: 'tucnak', items: { rybicka: 2, brouci: 2 } });
+    assert.deepEqual(Nest.favsKnown(s.c.tvor), {});
+    const fav = Nest.care(s, DAY, 'hlad', 'rybicka', NOW);
+    assert.ok(fav.ok && fav.fav && fav.found);
+    assert.equal(fav.state.c.tvor.fv.hlad, DAY);
+    assert.deepEqual(Nest.creatureView(fav.state, 'tvor', DAY).favs, { hlad: 'rybicka' });
+    const plain = Nest.care(s, DAY, 'hlad', 'brouci', NOW);
+    assert.ok(plain.ok && !plain.fav && !plain.found);
+    assert.equal(feathers(fav.state) - feathers(plain.state), Nest.FAV_BONUS, 'oblíbené jídlo dá peříčko navíc');
+    // Další den už bez objevu, peříčko navíc dál; nedá se vyfarmit (jednou denně)
+    const next = Nest.care(fav.state, Nest.addDays(DAY, 1), 'hlad', 'rybicka', NOW);
+    assert.ok(next.ok && next.fav && !next.found);
+    assert.equal(next.state.c.tvor.fv.hlad, DAY, 'den objevu zůstává');
+    assert.equal(Nest.care(fav.state, DAY, 'hlad', 'rybicka', NOW).ok, false);
+    // Oblíbená hračka
+    const toy = Nest.care(young({ sp: 'tucnak', items: { klubicko: 1 } }), DAY, 'nalada', 'klubicko', NOW);
+    assert.ok(toy.found);
+});
+
+test('věci jen pro některé druhy: olejnička a leštidlo pro robota, písková koupel pro slepici a pštrosa', () => {
+    const owl = young({ sp: 'sycek', items: { olejnicka: 1, 'piskova-koupel': 1 } });
+    const r1 = Nest.care(owl, DAY, 'hlad', 'olejnicka', NOW);
+    assert.equal(r1.ok, false);
+    assert.match(r1.reason, /jen pro robota Šroubka/);
+    assert.match(Nest.care(owl, DAY, 'cistota', 'piskova-koupel', NOW).reason, /jen pro slepici a pštrosa/);
+    assert.ok(Nest.care(young({ sp: 'robot', items: { olejnicka: 1 } }), DAY, 'hlad', 'olejnicka', NOW).found);
+    assert.ok(Nest.care(young({ sp: 'pstros', items: { 'piskova-koupel': 1 } }), DAY, 'cistota', 'piskova-koupel', NOW).found);
+});
+
+test('potřeby navíc: voda denně, učení po 2 dnech, úklid po 4 dnech, zima jen v zimě; vejce, dospělý a hlídání nic', () => {
+    assert.deepEqual(extras(young({ hatchedAgo: 20 })), ['voda', 'uceni', 'uklid']);
+    // Den po vylíhnutí jen voda, učení až po 2 dnech, úklid po 4
+    assert.deepEqual(extras(young({ hatchedAgo: 1 })), ['voda']);
+    assert.deepEqual(extras(young({ hatchedAgo: 2 })), ['voda', 'uceni']);
+    assert.deepEqual(extras(young({ hatchedAgo: 4 })), ['voda', 'uceni', 'uklid']);
+    // Robot nepije
+    assert.deepEqual(extras(young({ sp: 'robot' })), ['uceni', 'uklid']);
+    // Zima (prosinec až únor): všem kromě tučňáka, ten má hlášku
+    assert.deepEqual(extras(young({ sp: 'sycek', today: WINTER }), WINTER), ['voda', 'uceni', 'uklid', 'zima']);
+    assert.deepEqual(extras(young({ sp: 'tucnak', today: WINTER }), WINTER), ['voda', 'uceni', 'uklid']);
+    assert.match(Nest.winterJoke(young({ sp: 'tucnak', today: WINTER }).c.tvor, WINTER), /Tučňák zimu miluje/);
+    assert.equal(Nest.winterJoke(young({ sp: 'sycek', today: WINTER }).c.tvor, WINTER), '');
+    assert.deepEqual(['2026-11-30', '2026-12-01', '2027-01-15', '2027-02-28', '2027-03-01'].map(Nest.isWinter), [false, true, true, true, false]);
+    // Vejce, dospělý, hlídání: nic
+    const egg = young();
+    egg.c.tvor.hatched = '';
+    assert.deepEqual(extras(egg), []);
+    const adult = young();
+    adult.c.tvor.gn = 70;
+    assert.deepEqual(extras(adult), []);
+    const sit = young();
+    sit.sits[DAY] = { to: Nest.addDays(DAY, 3), i: 0 };
+    assert.deepEqual(extras(sit), []);
+});
+
+test('potřeby navíc dají peříčka jednou za den a nikdy nic nezhorší (seznam, růst, nemoc, odlet beze změny)', () => {
+    const s = young();
+    const water = Nest.careExtra(s, DAY, 'voda', null, NOW);
+    assert.ok(water.ok);
+    assert.equal(feathers(water.state) - feathers(s), 1);
+    assert.equal(Nest.careExtra(water.state, DAY, 'voda', null, NOW).reason, 'Na dnes už hotovo.');
+    assert.deepEqual(extras(water.state), ['voda:hotovo', 'uceni', 'uklid']);
+    const clean = Nest.careExtra(water.state, DAY, 'uklid', null, NOW);
+    assert.equal(feathers(clean.state) - feathers(water.state), 2);
+    // Úklid se pak 4 dny neukáže
+    assert.ok(!extras(clean.state, Nest.addDays(DAY, 3)).includes('uklid'));
+    assert.ok(extras(clean.state, Nest.addDays(DAY, 4)).includes('uklid'));
+    // Do „Co dnes potřebuje“ se nepočítají a nerostou
+    const list = Nest.checklist(clean.state, clean.state.c.tvor, DAY);
+    assert.deepEqual([list.done, list.total], [0, 4]);
+    assert.deepEqual(clean.state.c.tvor.grown, s.c.tvor.grown);
+    // Den péče (zanedbání) se podle nich nepočítá: jen voda 6 dní za sebou, nemoc z hladu přijde stejně jako bez ní
+    let only = young({ done: { hlad: Nest.addDays(DAY, -1), cistota: Nest.addDays(DAY, -1), nalada: Nest.addDays(DAY, -1), odpocinek: Nest.addDays(DAY, -1) } });
+    let none = only;
+    for (let i = 1; i <= 6; i++) {
+        const d = Nest.addDays(DAY, i);
+        only = Nest.settle(Nest.careExtra(only, d, 'voda', null, NOW).state, d, NOW).state;
+        none = Nest.settle(none, d, NOW).state;
+    }
+    const end = Nest.addDays(DAY, 6);
+    assert.deepEqual(Nest.sickList(only.c.tvor).map(x => x.id), Nest.sickList(none.c.tvor).map(x => x.id));
+    assert.equal(Nest.neglect(only, only.c.tvor, end), Nest.neglect(none, none.c.tvor, end));
+    // Učení jde jen přes learn, ostatní nesmí s předmětem (kromě zimy)
+    assert.equal(Nest.careExtra(s, DAY, 'uceni', null, NOW).ok, false);
+    assert.equal(Nest.careExtra(s, DAY, 'voda', 'brouci', NOW).reason, 'Tohle jde bez předmětu.');
+    assert.equal(Nest.careExtra(s, DAY, 'zima', 'sala', NOW).reason, 'Tohle teď nepotřebuje.');
+});
+
+test('zima: Mudrlant jednou dá šálu, šála se nespotřebuje, dečka ano; tučňák šálu nedostane', () => {
+    const s = Nest.settle(young({ sp: 'sycek', today: WINTER, items: { decka: 1 } }), WINTER, NOW).state;
+    assert.equal(Nest.balance(s).items.sala, 1, 'šála od Mudrlanta');
+    assert.equal(Nest.balance(Nest.settle(s, WINTER, NOW).state).items.sala, 1, 'jen jednou');
+    assert.equal(Nest.balance(Nest.settle(young({ sp: 'tucnak', today: WINTER }), WINTER, NOW).state).items.sala, undefined);
+    assert.equal(Nest.careExtra(s, WINTER, 'zima', null, NOW).reason, 'Zahřeje pletená šála nebo dečka.');
+    assert.equal(Nest.careExtra(s, WINTER, 'zima', 'brouci', NOW).reason, 'Tenhle předmět se sem nehodí.');
+    const warm = Nest.careExtra(s, WINTER, 'zima', 'sala', NOW);
+    assert.ok(warm.ok);
+    assert.equal(Nest.balance(warm.state).items.sala, 1, 'šála zůstává');
+    const next = Nest.addDays(WINTER, 1);
+    const blanket = Nest.careExtra(warm.state, next, 'zima', 'decka', NOW);
+    assert.equal(Nest.balance(blanket.state).items.decka, undefined, 'dečka se spotřebovala');
+    // Šálu (a výzdobu) jde mít jen jednou
+    assert.equal(Nest.buyItem(s, 'sala').reason, 'Tohle už máš.');
+});
+
+test('učení: věta se zapamatuje, jednou za 2 dny, záložní otázka má právě jednu správnou odpověď', () => {
+    const s = young();
+    assert.equal(Nest.learn(s, DAY, '', NOW).ok, false);
+    assert.equal(Nest.learn(s, DAY, 'x'.repeat(Nest.LEARN_KEEP + 300), NOW).ok, false, 'dlouhá věta ne');
+    const done = Nest.learn(s, DAY, 'Praha je hlavní město České republiky.', NOW);
+    assert.ok(done.ok);
+    assert.equal(feathers(done.state) - feathers(s), 2);
+    assert.deepEqual(Nest.learnedFacts(done.state.c.tvor), ['Praha je hlavní město České republiky.']);
+    assert.equal(Nest.learn(done.state, DAY, 'Jiná věta.', NOW).ok, false);
+    assert.ok(!extras(done.state, Nest.addDays(DAY, 1)).includes('uceni'));
+    assert.ok(extras(done.state, Nest.addDays(DAY, 2)).includes('uceni'));
+    // Pamatuje si nejvýš LEARN_KEEP vět (nejnovější), nebezpečné znaky se vyčistí
+    const many = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [Nest.addDays(DAY, i), `Věta <b>${i}</b>.`]));
+    const st = Nest.parse({ ...done.state, c: { tvor: { ...done.state.c.tvor, ln: many } } });
+    assert.equal(Nest.learnedFacts(st.c.tvor).length, Nest.LEARN_KEEP);
+    assert.equal(Nest.learnedFacts(st.c.tvor)[0], 'Věta b 19 /b .');
+    for (let tries = 0; tries < Nest.LEARN_BANK.length; tries++) {
+        const q = Nest.learnQuestion('testseed', DAY, tries);
+        assert.equal(q.choices.filter(ch => ch.correct).length, 1);
+        assert.equal(q.choices.length, 4);
+        assert.deepEqual(q, Nest.learnQuestion('testseed', DAY, tries), 'stejně na všech zařízeních');
+    }
+    assert.notEqual(Nest.learnQuestion('testseed', DAY, 0).title, Nest.learnQuestion('testseed', DAY, 1).title, 'Jiná otázka dá jinou');
+});
+
+test('výzdoba: koupit jednou, umístit na své pozice, přesunout, sundat; parse a sloučení', () => {
+    let s = young({ items: {}, feathers: 100 });
+    assert.equal(Nest.placeDeco(s, 'nest', 'venecek', 'vlevo', NOW).reason, 'Tuhle ozdobu nemáš.');
+    s = Nest.buyItem(s, 'venecek').state;
+    assert.equal(feathers(s), 100 - Nest.ITEMS.venecek.price);
+    assert.equal(Nest.buyItem(s, 'venecek').reason, 'Tohle už máš.');
+    assert.equal(Nest.placeDeco(s, 'nest', 'venecek', 'nahore', NOW).reason, 'Sem se tahle ozdoba nehodí.');
+    s = Nest.placeDeco(s, 'nest', 'venecek', 'vlevo', NOW).state;
+    assert.deepEqual(Nest.decorOf(s, 'nest'), [{ slot: 'vlevo', id: 'venecek' }]);
+    s = Nest.placeDeco(s, 'nest', 'venecek', 'vpravo', NOW + 1).state;
+    assert.deepEqual(Nest.decorOf(s, 'nest'), [{ slot: 'vpravo', id: 'venecek' }], 'přesun, ne kopie');
+    s = Nest.placeDeco(s, 'krmitko', 'venecek', 'vlevo', NOW + 2).state;
+    assert.deepEqual(Nest.decorOf(s, 'krmitko'), [{ slot: 'vlevo', id: 'venecek' }], 'krmítko se zdobí zvlášť');
+    const off = Nest.placeDeco(s, 'nest', 'venecek', '', NOW + 3).state;
+    assert.deepEqual(Nest.decorOf(off, 'nest'), []);
+    // Ozdoba se nespotřebuje ani nepočítá do stropu běžných věcí
+    assert.equal(Nest.commonCount(Nest.balance(s).items), 0);
+    // parse zahodí cizí pozice a ozdoby
+    const parsed = Nest.parse({ ...s, dz: { 'nest|vpravo': 'venecek', 'nest|nahore': 'venecek', 'les|vlevo': 'kaminky', 'nest|mech-l': 'brouci', 'krmitko|mech-l': 'kaminky' }, dzAt: 5 });
+    assert.deepEqual(parsed.dz, { 'nest|vpravo': 'venecek', 'krmitko|mech-l': 'kaminky' });
+    // Sloučení: celá výzdoba z novějšího zařízení
+    const older = { ...s, dz: { 'nest|vlevo': 'venecek' }, dzAt: 10 };
+    const newer = { ...s, dz: { 'nest|vpravo': 'venecek' }, dzAt: 20 };
+    assert.deepEqual(Nest.merge(older, newer, DAY, NOW).dz, { 'nest|vpravo': 'venecek' });
+    assert.deepEqual(Nest.merge(newer, older, DAY, NOW).dz, { 'nest|vpravo': 'venecek' });
+});
+
+test('migrace na verzi 5: starší uložení se nezmění, jen dostane verzi; sloučení sjednotí objevy a naučené věty', () => {
+    const old = young({ v: 4 });
+    const after = Nest.settle(old, DAY, NOW).state;
+    assert.equal(after.v, 5);
+    assert.deepEqual({ ...after, v: 4, al: undefined }, { ...old, al: undefined });
+    // Neznámé hodnoty nových polí parse zahodí
+    const dirty = Nest.parse({ ...old, c: { tvor: { ...old.c.tvor, fv: { hlad: DAY, letani: DAY, nalada: 'zitra' }, ln: { [DAY]: 'Věta.', spatne: 'x', [Nest.addDays(DAY, -1)]: 5 } } } });
+    assert.deepEqual(dirty.c.tvor.fv, { hlad: DAY });
+    assert.deepEqual(dirty.c.tvor.ln, { [DAY]: 'Věta.' });
+    // Dvě zařízení: objev dřívějším dnem, věty sjednocené, peříčka za vodu jen jednou
+    const a = Nest.learn(Nest.care(young({ items: { rybicka: 1 } }), DAY, 'hlad', 'rybicka', NOW).state, DAY, 'Věta A.', NOW).state;
+    const later = Nest.addDays(DAY, 2);
+    let b = Nest.care(young({ items: { rybicka: 1 } }), later, 'hlad', 'rybicka', NOW).state;
+    b = Nest.learn(b, later, 'Věta B.', NOW).state;
+    const w1 = Nest.careExtra(a, DAY, 'voda', null, NOW).state;
+    const w2 = Nest.careExtra(b, DAY, 'voda', null, NOW).state;
+    const m = Nest.merge(w1, w2, later, NOW);
+    assert.equal(m.c.tvor.fv.hlad, DAY);
+    assert.deepEqual(Nest.learnedFacts(m.c.tvor), ['Věta B.', 'Věta A.']);
+    assert.equal(Object.keys(m.g).filter(k => k.endsWith(`|${DAY}|voda`)).length, 1, 'odměna za vodu pod pevným klíčem');
+    assert.equal(m.v, 5);
+});
+
+test('odměny: Kvíz dne občas přidá věc podle druhu, jen takovou, která se tvorovi hodí', () => {
+    const got = { robot: new Set(), sycek: new Set() };
+    for (const sp of Object.keys(got)) {
+        for (let i = 0; i < 80; i++) {
+            const d = Nest.addDays(DAY, i);
+            const r = Nest.reward(young({ sp, today: d }), 'kviz', { today: d, seed: 'testseed', now: NOW });
+            for (const id of Object.keys((r.grant && r.grant.i) || {})) if (Nest.SPECIES_ITEMS.includes(id)) got[sp].add(id);
+        }
+    }
+    assert.ok(got.robot.size >= 3 && got.sycek.size >= 3, JSON.stringify({ robot: [...got.robot], sycek: [...got.sycek] }));
+    assert.ok(![...got.sycek].some(id => Nest.ITEMS[id].only), 'sova nedostane olejničku ani pískovou koupel');
+});
+
+test('foťák: rozvržení fotky (scéna jako na obrazovce, nohy v 60 %, výzdoba na okrajích, krmítko menší)', () => {
+    const L = Photo.layout({ place: 'nest', scale: 1, decos: [{ slot: 'vlevo', src: 'a' }, { slot: 'nahore', src: 'b' }, { slot: 'kdesi', src: 'c' }] });
+    assert.deepEqual([L.W, L.H], [1080, 1350]);
+    const feet = L.creature.y + L.creature.h * 0.88;
+    assert.ok(Math.abs(feet - (L.scene.y + L.scene.h * 0.6)) < 1, 'nohy v 60 % výšky scény');
+    assert.ok(Math.abs(L.bg.y + L.bg.h * 0.6 - (L.scene.y + L.scene.h * 0.6)) < 1, 'pozadí výřezem 50 % 60 %');
+    assert.equal(L.decos.length, 2, 'neznámá pozice se nekreslí');
+    for (const d of L.decos) {
+        assert.ok(d.x >= L.scene.x - 1 && d.x + d.w <= L.scene.x + L.scene.w + 1, `${d.slot} ve scéně`);
+    }
+    // Výzdoba nezakryje tvora: boční ozdoby jsou mimo prostřední pás s tvorem
+    const side = L.decos.find(d => d.slot === 'vlevo');
+    assert.ok(side.x + side.w <= L.creature.x + L.creature.w * 0.2, 'věneček vlevo od tvora');
+    const small = Photo.layout({ place: 'krmitko', scale: 1 });
+    assert.ok(small.creature.w < L.creature.w, 'hýlek v krmítku je menší');
+    assert.ok(Photo.layout({ place: 'nest', scale: 0.5 }).creature.w < L.creature.w, 'mládě menší');
+    assert.equal(Photo.fileName('Pírko Šroubek', DAY), `mudrlant-hnizdo-pirko-sroubek-${DAY}.png`);
+    // Pozice výzdoby v nest-photo.js odpovídají pozicím v nest.js
+    for (const place of ['nest', 'krmitko']) assert.deepEqual(Object.keys(Photo.DECO_AT[place]).sort(), [...Nest.DECO_SLOTS].sort());
+    for (const id of Nest.DECO_IDS) for (const slot of Nest.ITEMS[id].deco) assert.ok(Nest.DECO_SLOTS.includes(slot), `${id}: ${slot}`);
+});
+
+test('zástupné obrázky nových věcí míří na existující soubory', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    for (const id of Nest.ITEM_IDS) {
+        const file = path.join(__dirname, '..', Nest.itemArt(id));
+        assert.ok(fs.existsSync(file), `${id}: ${Nest.itemArt(id)}`);
+    }
+});
