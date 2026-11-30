@@ -12803,18 +12803,28 @@
     });
     // Jména souvisejících osob pro otázku dne sestavenou bez nich (riddle.names chybí: sestavená nebo zamrzlá na serveru před
     // MudrlantMystery.NAMES_FROM): spočítají se při otevření z dat otázky a tématu a nápovědy je jen ukážou (pořadí ani tipy se nemění).
-    // Od SHOWN_NAMES_FROM, tedy i pro rozehraný 24. 11. 2026; jen v paměti, uložená otázka dne zůstává, jak byla
-    const mysteryNames = new Map(); // den → jména
-    const prepareMysteryNames = async (day) => {
+    // Od SHOWN_NAMES_FROM, tedy i pro rozehraný 24. 11. 2026. Stejně záložní nápovědy z dat (riddle.extra chybí: otázka sestavená před
+    // MudrlantMystery.FILL_FROM, i rozehraný 30. 11. 2026): doplní hodiny, kterým by jinak nápověda chyběla. Jen v paměti, uložená otázka
+    // dne zůstává, jak byla
+    const mysteryExtras = new Map(); // den → { names, extra }
+    const prepareMysteryExtras = async (day) => {
         const data = loadMystery().rounds[day];
-        if (!Mystery.relatedNames || !data || mysteryNames.has(day) || day < Mystery.SHOWN_NAMES_FROM || (data.riddle && Array.isArray(data.riddle.names) && data.riddle.names.length)) return;
+        if (!data || mysteryExtras.has(day)) return;
+        const riddle = data.riddle || {};
+        const wantsNames = Boolean(Mystery.relatedNames) && day >= Mystery.SHOWN_NAMES_FROM && !(Array.isArray(riddle.names) && riddle.names.length);
+        const wantsExtra = Boolean(Mystery.extraOf) && !riddle.extra;
+        if (!wantsNames && !wantsExtra) return;
         try {
             const ctx = await loadTopic(data.topic);
             const item = ctx && ctx.byId.get(data.id);
-            mysteryNames.set(day, item && data.question ? Mystery.relatedNames(item, { ctx, question: data.question, facts: data.resultFacts || [], texts: Mystery.roundTexts(data) }) : []);
+            const ready = Boolean(item && data.question);
+            mysteryExtras.set(day, {
+                names: ready && wantsNames ? Mystery.relatedNames(item, { ctx, question: data.question, facts: data.resultFacts || [], texts: Mystery.roundTexts(data) }) : [],
+                extra: ready && wantsExtra ? Mystery.extraOf(item, { ctx, question: data.question, typeLabel: data.typeLabel || '', facts: data.resultFacts || [], year: Number(day.slice(0, 4)) }) : null
+            });
         } catch (error) {
             console.error(error);
-            mysteryNames.set(day, []);
+            mysteryExtras.set(day, { names: [], extra: null });
         }
     };
     const renderMystery = () => {
@@ -12823,7 +12833,8 @@
         const state = loadMystery();
         const stored = state.rounds[view.day];
         if (!stored) return;
-        const data = mysteryNames.get(view.day) && mysteryNames.get(view.day).length ? { ...stored, shownNames: mysteryNames.get(view.day) } : stored;
+        const more = mysteryExtras.get(view.day) || {};
+        const data = (more.names && more.names.length) || more.extra ? { ...stored, ...(more.names && more.names.length ? { shownNames: more.names } : {}), ...(more.extra ? { extra: more.extra } : {}) } : stored;
         const now = Date.now();
         const entry = state.days[view.day] || Mystery.newEntry({ name: data.name });
         const status = Mystery.statusOf(entry);
@@ -12832,9 +12843,11 @@
         screen = 'mystery';
         closePlaceInfo();
         const topic = TOPIC_BY_ID[data.topic];
+        // Stejné nápovědy pro výpis i dokreslení obrazových nápověd (záložní nápovědy berou v úvahu i název tématu)
+        const clues = Mystery.buildClues(data, { topicTitle: topic ? topic.title : '', day: view.day });
         appContent.innerHTML = Mystery.screenHtml({
             day: view.day, past: view.past, shown, next: view.past ? null : Mystery.nextClue(now),
-            clues: Mystery.buildClues(data, { topicTitle: topic ? topic.title : '', day: view.day }), entry, name: entry.name || data.name, info: { topic: data.topic, id: data.id },
+            clues, entry, name: entry.name || data.name, info: { topic: data.topic, id: data.id },
             canGuess: !view.past && (status === 'new' || status === 'open'), finished: view.past || status === 'solved',
             guest: !mysteryRanked(), canLogin: Boolean(Auth && Auth.isConfigured() && Social) && !signedUser(),
             stats: view.stats, friends: view.friends, notice: view.notice,
@@ -12851,7 +12864,7 @@
         });
         appContent.querySelectorAll('[data-mystery-photo="sharp"]').forEach(element => { const url = element.dataset.url; delete element.dataset.url; showPhoto(element, url, null, false, data.photoMasks); });
         appContent.querySelectorAll('[id^="mystery-visual-"]').forEach(element => {
-            const clue = Mystery.buildClues(data, { day: view.day }).find(entry => `mystery-visual-${entry.n}` === element.id);
+            const clue = clues.find(entry => `mystery-visual-${entry.n}` === element.id);
             const part = clue && clue.parts.find(item => item.type === 'visual');
             if (part) Visuals.render(element, part.spec, visualDeps);
         });
@@ -12897,7 +12910,7 @@
             closePlaceInfo();
             appContent.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">${uiArt(Mystery.ART, 'h-24 w-24')}<p class="text-sm font-bold text-slate-600 dark:text-slate-300">Načítám tajemnou otázku…</p></div>`;
             updateControlsUI();
-            try { await mysteryRoundFor(day); await prepareMysteryNames(day); } catch (error) {
+            try { await mysteryRoundFor(day); await prepareMysteryExtras(day); } catch (error) {
                 console.error(error);
                 if (screen === 'mystery') { showToast('Tajemnou otázku se teď nepodařilo načíst.'); renderHome(); }
                 return;
