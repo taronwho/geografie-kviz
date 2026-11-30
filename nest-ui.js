@@ -2031,6 +2031,57 @@
                 render();
             });
         };
+        // K čemu předmět je (potvrzení nákupu v Tržnici): vlastní poznámka, lék na nemoc s příznakem, nebo potřeba, kterou splní
+        const itemPurpose = (id) => {
+            const item = Nest.ITEMS[id];
+            if (!item) return '';
+            const parts = [];
+            if (item.note) parts.push(item.note);
+            else if (item.cure && Nest.ILLS[item.cure]) parts.push(`Lék na nemoc ${Nest.ILLS[item.cure].name}. Poznáš ji takhle: ${Nest.ILLS[item.cure].sign}`);
+            if (item.need && Nest.NEEDS[item.need] && !item.note) parts.push(`Splní potřebu ${Nest.NEEDS[item.need].label} (${Nest.NEEDS[item.need].action}).${item.bonus ? ' Za použití dostaneš peříčko navíc.' : ''}`);
+            return parts.join(' ');
+        };
+        // Nákup v Tržnici: nejdřív se zeptá a řekne, k čemu věc je (hráč klepnutím nekoupí omylem)
+        const confirmBuy = (id) => {
+            const item = Nest.ITEMS[id];
+            if (!item) return;
+            const bal = Nest.balance(load());
+            const afford = bal.feathers >= item.price;
+            dialog(`Koupit: ${item.name}?`, `
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center gap-3">${img(Nest.itemArt(id), 'h-16 w-16 shrink-0 object-contain')}<div class="min-w-0 flex-1"><p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(itemPurpose(id))}</p><p class="mt-1 text-[12.5px] font-bold text-slate-500 dark:text-slate-400">Máš ${bal.items[id] || 0}× · cena ${item.price} peříček (máš ${bal.feathers})</p></div></div>
+                    <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}">Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}Koupit za ${item.price}</button></div>
+                </div>`, (event) => {
+                if (!event.target.closest('[data-buy-yes]')) return;
+                const result = Nest.buyItem(load(), id);
+                if (!result.ok) { deps.showToast(result.reason); return; }
+                save(result.state);
+                sound('nest');
+                deps.closeDialog();
+                deps.showToast(`Koupeno: ${item.name}`);
+                render();
+            });
+        };
+        const confirmBuyEgg = (offerId) => {
+            const state = load();
+            const offer = Nest.marketEggs(state, today()).find(entry => entry.id === offerId);
+            if (!offer || offer.sold) return;
+            const afford = Nest.balance(state).feathers >= offer.price;
+            dialog(`Koupit: ${Nest.EGG_TIERS[offer.tier]}?`, `
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center gap-3">${eggImg(offer.eg, 'h-16 w-16 shrink-0')}<p class="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(Nest.EGG_COLORS[offer.eg.c])} vejce. Půjde do prázdného hnízda, jinak do skladu. Co se z něj vylíhne, je překvapení.</p></div>
+                    <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}">Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}Koupit za ${offer.price}</button></div>
+                </div>`, (event) => {
+                if (!event.target.closest('[data-buy-yes]')) return;
+                const result = Nest.buyEgg(load(), today(), offerId, now());
+                if (!result.ok) { deps.showToast(result.reason); return; }
+                save(result.state);
+                deps.closeDialog();
+                deps.showToast(result.toNest ? 'Vejce je v hnízdě.' : 'Vejce je ve skladu.');
+                if (result.toNest) { view = 'nest'; dropIn = true; }
+                render();
+            });
+        };
         // Dečka na zahřátí vejce (nebo lampička na uspání) rovnou z Hnízda bez cesty do Tržnice; true = koupeno
         const buyNow = (itemId = Nest.WARM_ITEM) => {
             const result = Nest.buyItem(load(), itemId);
@@ -3127,22 +3178,8 @@
             'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else if (view === 'krmitko' && root()) switchTo('forest', 1); else open('forest'); },
             'nest-market': (button) => { if (button && button.dataset.tab) marketTab = button.dataset.tab; open('market'); },
             'nest-market-tab': (button) => { marketTab = button.dataset.tab; render(); },
-            'nest-buy': (button) => {
-                const result = Nest.buyItem(load(), button.dataset.item);
-                if (!result.ok) { deps.showToast(result.reason); return; }
-                save(result.state);
-                sound('nest');
-                deps.showToast(`Koupeno: ${Nest.ITEMS[button.dataset.item].name}`);
-                render();
-            },
-            'nest-buy-egg': (button) => {
-                const result = Nest.buyEgg(load(), today(), button.dataset.offer, now());
-                if (!result.ok) { deps.showToast(result.reason); return; }
-                save(result.state);
-                deps.showToast(result.toNest ? 'Vejce je v hnízdě.' : 'Vejce je ve skladu.');
-                if (result.toNest) { view = 'nest'; dropIn = true; }
-                render();
-            },
+            'nest-buy': (button) => confirmBuy(button.dataset.item),
+            'nest-buy-egg': (button) => confirmBuyEgg(button.dataset.offer),
             'nest-to-nest': (button) => {
                 const result = Nest.moveToNest(load(), button.dataset.id, today(), now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
