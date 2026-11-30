@@ -6263,7 +6263,7 @@ A single fresh green oak leaf for a game interface badge: one lobed oak leaf (th
 
 **Stav: dodáno, zapojeno (30. 11. 2026).** Všech 317 obrázků je v `branding/hnizdo/`, `python3 scripts/hnizdo-art.py` z nich dělá `icons/hnizdo/*.webp`, hra je v `nest.js` a `nest-ui.js`, pravidla v `docs/SOVICKA.md` (oddíl Super vzácní tvorové).
 
-Jedenáct super vzácných tvorů, každý z vlastního vejce: dráček a fénix (pohádkoví), axolotl, tučňák císařský, robot Šroubek (pohádkový), velociraptor a pterodaktyl (pravěcí), albatros stěhovavý, slepice, pštros a ptakopysk. Ke každému 5 fází těla (č. 1001–1055), ke každé fázi 4 výrazy (č. 1056–1275) a tvorové s křídly snímek protřepání křídel ve fázích 2–5 (č. 1276–1303); bezkřídlí (axolotl, robot, raptor, ptakopysk) se protřepou kódem. K tomu 14 vajec (č. 987–1000): 11 celoročních (jedno na tvora) a 3 sváteční (vánoční → tučňák, velikonoční → slepice, halloweenské → dráček).
+Jedenáct super vzácných tvorů, každý z vlastního vejce: dráček a fénix (pohádkoví), axolotl, tučňák císařský, robot Šroubek (pohádkový), velociraptor a pterodaktyl (pravěcí), albatros stěhovavý, slepice, pštros a ptakopysk. Ke každému 5 fází těla (č. 1001–1055), ke každé fázi 4 výrazy (č. 1056–1275) a tvorové s křídly snímek protřepání křídel ve fázích 2–5 (č. 1276–1303); bezkřídlí (axolotl, robot, raptor, ptakopysk) se protřepou kódem. K tomu 14 vajec (č. 987–1000): 11 celoročních (jedno na tvora) a 3 sváteční (vánoční → tučňák, od 30. 11. 2026 nové Vánoční vejce → hýlek, oddíl 48; velikonoční → slepice, halloweenské → dráček).
 
 Vznikly v Seedream 5.5 (ElevenLabs, flow `z9RwWAm8DBjyQtzr0wQv`, uzly pojmenované `<č.> <soubor>`): 1 : 1, rozlišení 1K, neprůhledné pozadí, vždy jedna varianta (102 kreditů s jednou přílohou, 131 se dvěma). Postup:
 
