@@ -2416,7 +2416,9 @@
             overlay.style.top = `${base.top}px`;
             overlay.style.width = `${W}px`;
             overlay.style.height = `${base.height}px`;
+            // Obě kopie leží přes sebe na stejném místě (obrazovka má třídu relative, ta by přebila absolute a druhá kopie by byla pod první)
             const from = ghost(fromRoot, false);
+            from.classList.remove('relative');
             from.classList.add('absolute', 'inset-0');
             overlay.appendChild(from);
             document.body.appendChild(overlay);
@@ -2425,6 +2427,7 @@
             if (!next) { overlay.remove(); return; }
             [next, ...next.querySelectorAll('.fade-in')].forEach(el => el.classList.remove('fade-in'));
             const into = ghost(next, false);
+            into.classList.remove('relative');
             into.classList.add('absolute', 'inset-0');
             into.style.transform = `translateX(${dir * W}px)`;
             overlay.appendChild(into);

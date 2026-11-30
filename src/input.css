@@ -2392,7 +2392,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Posun Hnízdo ↔ Vánoční krmítko (nest-ui.js switchTo): vlastní vrstva nad obsahem (pod okny) s kopiemi obou obrazovek vedle sebe;
    animuje se jen transform. Nesouvisí s přechodem do Sovího lesa (.hn-trip). */
 .hn-switch { position: fixed; z-index: 45; overflow: hidden; background: #0f172a; contain: strict; touch-action: manipulation; }
-.hn-switch > * { will-change: transform; backface-visibility: hidden; pointer-events: none; }
+.hn-switch > * { pointer-events: none; }
 
 /* Vánoční ozdoby 1. 12.–6. 1. (nest-ui.js decorHtml): padající sníh a řetězy světýlek po větvích jako vrstva přes obrázek scény.
    Vločka = sloupec výšky celé vrstvy (posun o 100 % = celá výška scény) s tečkou nahoře, tečka se kolébá do stran; jen transform

@@ -1310,9 +1310,13 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         const slide = await tab.evaluate(() => {
             const layer = document.querySelector('[data-nest-switch]');
             const anims = [...layer.querySelectorAll(':scope > *')].flatMap(el => el.getAnimations()).filter(a => !(a instanceof CSSAnimation));
-            return { n: anims.length, props: [...new Set(anims.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(key => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))], duration: anims.map(a => a.effect.getTiming().duration), links: layer.querySelectorAll('[data-action], [data-nest-screen], [id]').length };
+            // Obě kopie leží ve vrstvě nahoře (vedle sebe, ne pod sebou) a mají celou výšku
+            const top = layer.getBoundingClientRect().top;
+            const copies = [...layer.children].map(el => [Math.round(el.getBoundingClientRect().top - top), Math.round(el.getBoundingClientRect().height - layer.getBoundingClientRect().height)]);
+            return { n: anims.length, copies, props: [...new Set(anims.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(key => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))], duration: anims.map(a => a.effect.getTiming().duration), links: layer.querySelectorAll('[data-action], [data-nest-screen], [id]').length };
         });
         assert.equal(slide.n, 2);
+        assert.deepEqual(slide.copies, [[0, 0], [0, 0]], 'výchozí a cílová obrazovka vedle sebe');
         assert.deepEqual(slide.props, ['transform']);
         assert.ok(slide.duration.every(d => d >= 1200 && d <= 1600), `délka ${slide.duration}`);
         assert.equal(slide.links, 0, 'kopie nejdou klepnout');
