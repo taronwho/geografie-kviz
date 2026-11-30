@@ -1731,10 +1731,20 @@ test('Hnízdo: lék přetažením, stránky lesa, hýlek, pohrát a uspat znovu,
             document.getAnimations().filter(a => /^hnPage-/.test(a.id)).forEach(a => { a.currentTime = 270; });
             const x = (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
             const r = { old: [...document.querySelectorAll('.hn-page-old')].map(x), fresh: [...document.querySelectorAll('[data-forest-box], [data-forest-ext]')].map(x) };
-            document.getAnimations().filter(a => /^hnPage-/.test(a.id)).forEach(a => a.play());
+            // Stará stránka je oříznutá (přesah okolí nepřekryje novou) a na konci posunu leží celá mimo plochu (u kraje nezůstane pruh)
+            const shot = document.querySelector('.hn-page-old');
+            const wrap = document.querySelector('[data-forest-wrap]').getBoundingClientRect();
+            r.clipped = getComputedStyle(shot).overflow === 'hidden';
+            const anims = document.getAnimations().filter(a => /^hnPage-/.test(a.id));
+            anims.forEach(a => { a.currentTime = a.effect.getTiming().duration; });
+            const end = shot.getBoundingClientRect();
+            r.leftover = Math.max(0, Math.min(end.right, wrap.right) - Math.max(end.left, wrap.left));
+            anims.forEach(a => { a.currentTime = 270; });
+            anims.forEach(a => a.play());
             return r;
         });
         assert.ok(mid.old.length === 1 && mid.old.every(v => v < -20) && mid.fresh.length === 2 && mid.fresh.every(v => v > 20) && Math.abs(mid.fresh[0] - mid.fresh[1]) < 0.5, `posun: ${JSON.stringify(mid)}`);
+        assert.ok(mid.clipped && mid.leftover === 0, `stará stránka oříznutá a po dojezdu celá mimo plochu: ${JSON.stringify(mid)}`);
         await tab.waitForFunction(() => !document.querySelector('.hn-page-old') && !document.querySelector('[data-forest-box]').dataset.pageSlide, null, { timeout: 3000 });
         assert.deepEqual(await box(), before, 'voliéra se nepohnula ani nezměnila velikost');
         assert.ok(await tab.$('[data-forest-card]'), 'kartička sovy zůstala');

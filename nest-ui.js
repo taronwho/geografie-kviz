@@ -808,12 +808,16 @@
         };
 
         // Přepnutí stránky v Sovím lese (i při přesazování): posune se celý obraz voliéry jako pohled k vedlejším stromům – pozadí,
-        // dokreslené okolí ([data-forest-ext]), lucerny, ozdoby, větve i sovy odjedou jako jeden celek o šířku plochy do strany a nová
-        // stránka (týž les) přijede z druhé (PAGE_MS, měkký rozjezd i dojezd). Obrazovka se vykreslí jednou s novou stránkou (rozměry
-        // se nemění, kartička sovy i ovládání zůstanou na místě); stará stránka je jen kopie obrazu (.hn-page-old, bez odkazů) přes
-        // celou plochu, která po posunu zmizí. Jen transform; další klepnutí předchozí posun hned dokončí, při „omezit pohyb“ se
-        // stránka vymění hned.
+        // dokreslené okolí ([data-forest-ext]), lucerny, ozdoby, větve i sovy odjedou jako jeden celek do strany a nová stránka (týž les)
+        // přijede z druhé (PAGE_MS, měkký rozjezd i dojezd). Obrazovka se vykreslí jednou s novou stránkou (rozměry se nemění, kartička
+        // sovy i ovládání zůstanou na místě); stará stránka je jen kopie obrazu (.hn-page-old, bez odkazů).
+        // Obě stránky jsou jeden pás: stará zabírá přesně šířku plochy (okolí přesahující do strany se ořízne, jinak by kus starého lesa
+        // překryl okraj nové stránky a po dojezdu zůstal u kraje jako svislý pruh) a na náběžné hraně má úzký pruh (PAGE_SEAM), ve kterém
+        // se plynule prolne do okolí nové stránky pod ní. Obě se posunou o šířku plochy + pruh stejnou rychlostí, takže se nikdy
+        // nerozestoupí ani nepřekryjí jinak než v pruhu a pruh na začátku i na konci leží celý mimo plochu (nic neposkočí, po dojezdu
+        // nezůstane ani kousek). Jen transform; další klepnutí předchozí posun hned dokončí, při „omezit pohyb“ se stránka vymění hned.
         const PAGE_MS = 540;
+        const PAGE_SEAM = 28; // px, pruh prolnutí na spoji stránek
         let pageSlide = null; // dokončení běžícího posunu
         const finishPage = () => { if (pageSlide) pageSlide(); };
         const turnPage = (dir) => {
@@ -821,11 +825,27 @@
             const wrap = deps.appContent.querySelector('[data-forest-wrap]');
             const motion = Boolean(wrap) && !calm() && typeof wrap.animate === 'function';
             const width = wrap ? wrap.getBoundingClientRect().width : 0;
+            const boxWidth = wrap && wrap.querySelector(':scope > [data-forest-box]') ? wrap.querySelector(':scope > [data-forest-box]').getBoundingClientRect().width : 0;
+            // Pruh prolnutí: úzký, a jen tak široký, aby pod ním ještě bylo okolí nové stránky (to přesahuje voliéru o její půlku)
+            const seam = Math.max(0, Math.min(PAGE_SEAM, Math.round(width * 0.09), Math.floor(boxWidth - width / 2)));
             let shot = null;
-            if (motion) {
+            if (motion && width) {
+                // shot = okno široké jako plocha + pruh (ořízne přesah okolí, na náběžné hraně maska do průhledna), inner = stará stránka
                 shot = document.createElement('div');
-                shot.className = 'hn-page-old pointer-events-none absolute inset-0 flex items-center justify-center';
+                shot.className = 'hn-page-old pointer-events-none absolute inset-y-0 overflow-hidden';
                 shot.setAttribute('aria-hidden', 'true');
+                shot.style.width = `${width + seam}px`;
+                shot.style.left = dir > 0 ? '0px' : `${-seam}px`;
+                if (seam) {
+                    const fade = `linear-gradient(${dir > 0 ? 90 : 270}deg, #000 calc(100% - ${seam}px), rgb(0 0 0 / 0.5) calc(100% - ${seam / 2}px), transparent)`;
+                    shot.style.webkitMaskImage = fade;
+                    shot.style.maskImage = fade;
+                }
+                const inner = document.createElement('div');
+                inner.className = 'absolute inset-y-0 flex items-center justify-center';
+                inner.style.width = `${width}px`;
+                inner.style.left = dir > 0 ? '0px' : `${seam}px`;
+                shot.appendChild(inner);
                 for (const el of wrap.querySelectorAll(':scope > [data-forest-ext], :scope > [data-forest-box]')) {
                     const copy = el.cloneNode(true);
                     for (const node of [copy, ...copy.querySelectorAll('*')]) {
@@ -833,19 +853,19 @@
                         if (node.tabIndex >= 0 && node.matches('button, a')) node.tabIndex = -1;
                     }
                     copy.querySelectorAll('.hn-picked, .hn-react').forEach(node => node.classList.remove('hn-picked', 'hn-react'));
-                    shot.appendChild(copy);
+                    inner.appendChild(copy);
                 }
             }
             forestPage = Math.max(0, forestPage + dir);
             render();
             const next = deps.appContent.querySelector('[data-forest-box]');
             const nextWrap = deps.appContent.querySelector('[data-forest-wrap]');
-            if (!shot || !next || !nextWrap || !width) return;
+            if (!shot || !next || !nextWrap) return;
             // Pořadí vrstev: nové okolí, stará stránka, nová voliéra (přijíždějící voliéra je navrchu, okolí pod odjíždějící stránkou)
             nextWrap.insertBefore(shot, next);
             const fresh = [nextWrap.querySelector(':scope > [data-forest-ext]'), next].filter(Boolean);
             const timing = { duration: PAGE_MS, easing: 'cubic-bezier(0.45, 0.05, 0.2, 1)' };
-            const shift = (dir * width).toFixed(1);
+            const shift = dir * (width + seam);
             const anims = [
                 shot.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-shift}px)` }], { ...timing, fill: 'forwards', id: 'hnPage-out' }),
                 ...fresh.map(el => el.animate([{ transform: `translateX(${shift}px)` }, { transform: 'translateX(0)' }], { ...timing, fill: 'backwards', id: 'hnPage-in' }))
