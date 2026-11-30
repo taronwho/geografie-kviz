@@ -237,6 +237,9 @@
         // Strážce hnízda (oddíl 23, talent druhu): kdo má v lese aspoň jednoho dospělého
         { id: 'hnizdo-strazce', icon: 'shield-check', after: 13, title: 'Strážce hnízda', text: 'Dospělého tvora ze Sovího lesa můžeš ve Víc vybrat za strážce hnízda. Podle talentu svého druhu občas přinese mláděti něco užitečného, třeba žížalky nebo dečku. Čím víc pírek Pouta, tím častěji.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
+        // Další hnízda ze stavby (nest.js buildStage, docs/SOVICKA.md oddíl 25): kdo Hnízdo má a ještě je co stavět
+        { id: 'hnizdo-stavba', icon: 'hammer', after: 7, title: 'Stavba dalších hnízd', text: 'Za hraní a péči sbíráš větvičky, mech a chomáčky vlny. Z nich postavíš po třech etapách hnízdo v lípě u potoka a pak ve skalním výklenku. V každém hnízdě může růst jeden tvor, takže vychováš víc tvorů naráz. Stavbu najdeš na cedulce v Hnízdě.',
+            ready: (u) => Boolean(u.nest), used: () => false },
         // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
             ready: (u) => Boolean(u.nest), used: () => false },

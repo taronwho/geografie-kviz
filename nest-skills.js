@@ -81,8 +81,9 @@
         const pages = Math.max(1, Math.ceil((adults.length + 1) / HELPERS_PER_PAGE));
         const at = Math.max(0, Math.min(pages - 1, page));
         const current = role === 'pt' ? (Nest.validHelper(state, state.pt) ? state.pt : '') : Nest.guardianId(state);
-        const homeId = Nest.homeId(state, 'nest');
-        const home = homeId && state.c[homeId].hatched ? state.c[homeId] : null;
+        // Tvor doma: první vylíhnutý v pořadí míst (dub, lípa, skála, krmítko; docs/SOVICKA.md oddíl 25), jako Nest.partnerId
+        const homeId = Nest.HOMES.map(place => Nest.homeId(state, place)).find(id => id && state.c[id].hatched) || '';
+        const home = homeId ? state.c[homeId] : null;
         const tiles = [{ id: '' }, ...adults.map(id => ({ id }))].slice(at * HELPERS_PER_PAGE, (at + 1) * HELPERS_PER_PAGE).map(({ id }) => {
             const on = id === current;
             if (!id) {

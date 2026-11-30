@@ -60,7 +60,7 @@
         const decos = (model.decos || []).filter(d => DECO_AT[place][d.slot]).map(d => ({ ...d, ...map(DECO_AT[place][d.slot]) }));
         const front = place === 'krmitko'
             ? { ...map([KRM_FRONT[0] / BG.w, KRM_FRONT[1] / BG.h, (KRM_FRONT[2] - KRM_FRONT[0]) / BG.w, (KRM_FRONT[3] - KRM_FRONT[1]) / BG.h]), src: KRM_FRONT }
-            : { ...map([0.3, 0.585, 0.4, 0.06]), src: [0.3 * BG.w, 0.585 * BG.h, 0.4 * BG.w, 0.06 * BG.h] };
+            : (([fx, fy, fw, fh]) => ({ ...map([fx, fy, fw, fh]), src: [fx * BG.w, fy * BG.h, fw * BG.w, fh * BG.h] }))(Array.isArray(model.frontAt) && model.frontAt.length === 4 ? model.frontAt : [0.3, 0.585, 0.4, 0.06]);
         const caption = { x: pad, y: scene.y + scene.h + 28, w: W - 2 * pad, h: H - (scene.y + scene.h + 28) - pad };
         return { W, H, pad, scene, bg: { x: bx, y: by, w: bw, h: bh }, creature, decos, front, caption, place };
     };

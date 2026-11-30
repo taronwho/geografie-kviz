@@ -117,7 +117,7 @@ test('sovička: celý seznam = den růstu, fáze 7/14/21/21, měřítko a dospě
     assert.ok(sent.ok);
     assert.equal(sent.state.c['e-prvni'].w, 'forest');
     assert.equal(Nest.nestId(sent.state), '');
-    assert.deepEqual(Nest.homeView(sent.state, at(70), 10), { kind: 'empty', stored: 0, forest: 1, krmitko: null, sit: null });
+    assert.deepEqual(Nest.homeView(sent.state, at(70), 10), { kind: 'empty', stored: 0, forest: 1, krmitko: null, sit: null, homes: [{ place: 'nest', id: '', view: null }], others: [], empty: ['nest'] });
     assert.equal(Nest.settle(sent.state, at(80)).state.c['e-prvni'].w, 'forest');
     // Vzít zpátky do prázdného hnízda; s vejcem v hnízdě to nejde, s jinou dospělou se vymění
     const home = Nest.bringHome(sent.state, 'e-prvni', at(71), 600);
