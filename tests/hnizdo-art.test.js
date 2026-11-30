@@ -1,4 +1,4 @@
-// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–1303 a 1400–1432): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
+// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–1303, 1400–1435 a 1440–1442): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
 // sovy, super vzácní tvorové, vejce, praskliny i skořápky mají stejný rám (prolínání a přebarvení maskami), samolepky a masky jsou
 // průhledné, pozadí ne. Výrazy jsou vrstvy jen s očima (hra je klade přes tělo). Snímky protřepání křídel (fáze 2–5, jen tvorové
 // s křídly): vrstva jen s křídly a vlastní maska scény, sedí na tělo pixel po pixelu (dekódováno v Chromiu).
@@ -36,6 +36,8 @@ const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-ba
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc'];
 const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
+// Okolí voliéry Sovího lesa (oddíl 49): týž les dokreslený do stran, nahoru i dolů, čtverec v měřítku sovi-les*.webp
+const EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc'];
 // Popředí přechodu hnízdo ↔ les (kmen těsně před kamerou, průhledné okolí)
 const FOREGROUNDS = ['prechod-kmen'];
 // Vzhled obrazovek (src/input.css .hn-*): bezešvé textury (strana dlaždice v px) a malé průhledné ozdoby
@@ -58,7 +60,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
     const items = sources.filter(name => name.startsWith('predmet-'));
     assert.ok(items.length >= 19, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
+    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 25 druhů (13 sov, 11 super vzácných tvorů a Vánoční hýlek), bez křídel jen 4 tvorové
@@ -126,6 +128,18 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
     // Lesní cesta a Soví les podle denní doby (soumrak = původní název, den a noc s příponou)
     assert.match(ui, /'cesta-do-lesa' : `cesta-do-lesa-\$\{tod\}`/);
     assert.match(ui, /'sovi-les' : `sovi-les-\$\{tod\}`/);
+    // Okolí voliéry: čtverec 2160 × 2160 (původní obrázek 1080 × 1912 na (540, 124), nest-ui.js LES_EXT), bez průhlednosti, malé
+    // (zakrytý prostředek je jednolitý); podle denní doby jako Soví les
+    for (const name of EXTENDED) {
+        const info = webp(name);
+        assert.deepEqual(info.size, [2160, 2160], `${name}: ${info.size}`);
+        assert.ok(!info.alpha, `${name}: bez průhlednosti`);
+        assert.ok(info.bytes <= 340000, `${name}: ${info.bytes} B`);
+    }
+    assert.match(ui, /'sovi-les-siroky' : `sovi-les-siroky-\$\{tod\}`/);
+    assert.match(ui, /LES_EXT = \{ w: 2160, h: 2160, x: 540, y: 124, ow: 1080, oh: 1912 \}/);
+    const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8');
+    assert.match(script, /EXT_SIZE = 2160\nEXT_AT = \(540, 124\)/);
 });
 
 test('textury a ozdoby vzhledu obrazovek: malé dlaždice bez průhlednosti, ozdoby s průhledností, styly je používají', () => {

@@ -1,4 +1,4 @@
-# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303 a 1400–1432, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
+# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303, 1400–1435 a 1440–1442, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
 # Samolepky z generátoru (1024 × 1024, pozadí #2d3034, krémový okraj) se vyříznou jako ikony témat (scripts/topic-icons.py cut()):
 # průhledné je pozadí souvislé s okrajem i uzavřené mezery lemované krémovým okrajem, na hranici se průhlednost dopočítá z barvy
 # a barva se očistí od příměsi pozadí, takže okraj je hladký na světlém i tmavém pozadí.
@@ -32,6 +32,10 @@
 #  - Přechod Hnízdo ↔ Sovi les (nest-ui.js trip): dub zvenku hnizdo-strom-den|soumrak|noc (1536 × 2720, dutina asi uprostřed šířky
 #    ve 35–42 % výšky, přesně v nest-ui.js HOLLOW) jako ostatní pozadí; lesní cesta cesta-do-lesa (2720 × 1536, vlevo dub, vpravo Sovi les)
 #    jako panorama šířky PANO_W do PANO_MAX bajtů.
+#  - Okolí voliéry Sovího lesa sovi-les-siroky|-den|-noc (docs/OBRAZKY.md oddíl 49, složené scripts/sovi-les-siroky.py: čtverec
+#    3072 × 3072, uprostřed na (768, 176) původní sovi-les*.png): WebP EXT_SIZE × EXT_SIZE ve stejném měřítku jako sovi-les*.webp
+#    (původní obrázek přesně 1080 × 1912 na EXT_AT, nest-ui.js LES_EXT). Prostředek, který vždy zakryje voliéra (výřez 9 : 14
+#    s rezervou, hrany v makroblocích 16 px), je jednolitá plocha v průměrné barvě obrázku, takže skoro nic neváží.
 #  - Textury vzhledu obrazovek (textura-pergamen, textura-drevo, textura-mech; src/input.css .hn-*): z obrázku 1024 × 1024 se udělá
 #    bezešvá dlaždice (posun o polovinu a prolnutí švů, seamless()), zmenší se s opakováním okrajů (wrap_resize) na TEXTURES px
 #    a uloží jako neprůhledný WebP v kvalitě TEX_Q (pár desítek kB).
@@ -88,6 +92,12 @@ BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-l
 # Výřez krmítka: ptačí hnízdo na prkénku (č. 1433–1435) je uprostřed výřezu, kde sedí hýlek
 CROPS = {name: (0.06, 0.145, 0.8, 0.8) for name in ('krmitko-den', 'krmitko-soumrak', 'krmitko-noc')}
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
+# Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
+EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']
+EXT_SIZE = 2160
+EXT_AT = (540, 124)
+EXT_HOLE = (560, 256, 1600, 1904)
+EXT_MAX = 340_000
 # Popředí přechodu hnízdo ↔ les: kmen těsně před kamerou (průhledné okolí), rozmazaný jako mimo zaostření a ztmavený
 FOREGROUNDS = ['prechod-kmen']
 # Textury panelů a tlačítek (bezešvé dlaždice) a malé ozdoby (src/input.css .hn-*): název → strana dlaždice v px
@@ -544,6 +554,28 @@ def background(name, width=BG_W, limit=BG_MAX):
     return path
 
 
+def extended(name):
+    """Okolí voliéry: čtverec 3072 (původní 1536 × 2720 na (768, 176)) → EXT_SIZE v měřítku sovi-les*.webp, zakrytý prostředek jednolitý."""
+    im = Image.open(src(name)).convert('RGB')
+    ox, oy, ow, oh = 768, 176, 1536, 2720
+    sx, sy = BG_W / ow, round(oh * BG_W / ow) / oh
+    # Výřez zdroje, který připadne na EXT_SIZE × EXT_SIZE (svisle o zlomek pixelu přes okraj: zdroj se o pár řádků opakováním prodlouží)
+    x0, y0 = ox - EXT_AT[0] / sx, oy - EXT_AT[1] / sy
+    pad = 4
+    padded = Image.fromarray(np.pad(np.asarray(im), ((pad, pad), (pad, pad), (0, 0)), mode='edge'))
+    out = padded.resize((EXT_SIZE, EXT_SIZE), Image.LANCZOS, box=(x0 + pad, y0 + pad, x0 + pad + EXT_SIZE / sx, y0 + pad + EXT_SIZE / sy))
+    a = np.asarray(out).copy()
+    hx0, hy0, hx1, hy1 = EXT_HOLE
+    a[hy0:hy1, hx0:hx1] = a[hy0:hy1, hx0:hx1].reshape(-1, 3).mean(axis=0).round().astype(np.uint8)
+    out = Image.fromarray(a)
+    path = os.path.join(OUT, name + '.webp')
+    for quality in range(86, 40, -3):
+        out.save(path, 'WEBP', quality=quality, method=6)
+        if os.path.getsize(path) <= EXT_MAX: break
+    print(f'  {name}: kvalita {quality}')
+    return path
+
+
 def foreground(name, width=720, blur=7, shade=0.7):
     """Kmen v popředí přechodu: zmenšený, rozmazaný (při rychlém průletu se nesmí sekat ostrými detaily) a ztmavený, s alfou."""
     from PIL import ImageFilter
@@ -677,6 +709,7 @@ def main(wanted, preview_path):
     paths += [item(n) for n in items() if not wanted or n in wanted]
     paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]
     paths += [background(n, PANO_W, PANO_MAX) for n in PANORAMAS if not wanted or n in wanted]
+    paths += [extended(n) for n in EXTENDED if not wanted or n in wanted]
     paths += [foreground(n) for n in FOREGROUNDS if not wanted or n in wanted]
     paths += [texture(n) for n in TEXTURES if not wanted or n in wanted]
     paths += [decor(n) for n in DECOR if not wanted or n in wanted]
