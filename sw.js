@@ -51,7 +51,7 @@ const APP_SHELL = [
     // Pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js)
     'minigame-rank.js',
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ se uloží až při použití (minihra je dobrovolná)
-    'nest.js', 'nest-album.js', 'nest-photo.js', 'nest-skills.js', 'nest-card.js', 'nest-ui.js',
+    'nest-cards.js', 'nest.js', 'nest-album.js', 'nest-photo.js', 'nest-skills.js', 'nest-card.js', 'nest-card-styles.js', 'nest-cards-ui.js', 'nest-ui.js',
     // Písma sběratelské karty (fonts/, nest-card.js) se tu nepřednačítají: stáhnou se, až hráč kartu poprvé vytvoří (networkFirst níž)
     // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52)
     'bonus-sync.js',

@@ -1,0 +1,265 @@
+// Hnízdo, oddíl 24 (docs/SOVICKA.md) v prohlížeči: všech 30 stylů sběratelské karty se vykreslí skutečným kódem hry (1080 × 1512,
+// přibalená písma, tvor, kontrola pixelů), odhalení nové karty otočením (při „omezit pohyb“ prolnutí), šance a pojistka v okně,
+// styly karty a nasazení, leštění (výběr ze tří stylů, peříčka a úkol), album stylů karet, animované vrstvy nejvzácnějších stylů.
+// Telefon: okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
+// CARDS_DIR = kam uložit všech 30 karet (karta-01.png … karta-30.png), SHOTS_DIR = kam uložit snímky oken.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const nav = require('./nav.js');
+const Nest = require('../nest.js');
+const Cards = require('../nest-cards.js');
+
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (e) {}
+
+const ROOT = path.join(__dirname, '..');
+const SHOTS = process.env.SHOTS_DIR || '';
+const CARDS = process.env.CARDS_DIR || '';
+const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const DAY = '2026-11-20';
+const ago = (n) => Nest.addDays(DAY, -n);
+
+const startServer = () => new Promise(resolve => {
+    const server = http.createServer((request, response) => {
+        const pathname = new URL(request.url, 'http://localhost').pathname;
+        const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
+        if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+        const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+        if (file.endsWith('.html')) headers['content-security-policy'] = CSP;
+        response.writeHead(200, headers);
+        response.end(fs.readFileSync(file));
+    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+});
+
+// Tvor pro každý styl jako v návrhu (druh, barva, jméno)
+const SPEC = {
+    1: ['sycek', '', 'Pírko'], 2: ['raptor', 'rubinova', 'Drápek'], 3: ['dracek', 'kostliva', 'Uhlík'], 4: ['axolotl', 'zlata', 'Zlatoun'], 5: ['fenix', 'duhova', 'Plamínek'],
+    6: ['pustik', '', 'Bukvice'], 7: ['palena', '', 'Mlíčko'], 8: ['tucnak', 'puvodni', 'Frak'], 9: ['pstros', 'levandulova', 'Cvalík'], 10: ['albatros', 'pulnocni', 'Bosman'],
+    11: ['vyrecek', '', 'Kůrka'], 12: ['vyr', '', 'Ozvěna'], 13: ['slepice', 'rubinova', 'Jeřabina'], 14: ['hyl', 'puvodni', 'Pupínek'], 15: ['ptakopysk', 'koralova', 'Šnorchl'],
+    16: ['snezna', '', 'Vločka'], 17: ['rousny', '', 'Bačkůrka'], 18: ['pterodaktyl', 'mechova', 'Kapradík'], 19: ['robot', 'ledova', 'Ampér'], 20: ['zelvicka', 'zlata', 'Zlatka'],
+    21: ['kalous', '', 'Ouško'], 22: ['pustovka', '', 'Rosička'], 23: ['belavy', '', 'Mlha'], 24: ['kulisek', '', 'Drobek'], 25: ['krahujova', '', 'Pruhatka'],
+    26: ['bradaty', '', 'Severka'], 27: ['raptor', 'puvodni', 'Jantárek'], 28: ['dracek', 'levandulova', 'Ametyst'], 29: ['axolotl', 'hvezdna', 'Mlhovina'], 30: ['fenix', 'zlata', 'Slunovrat']
+};
+const TOPICS = ['hudba', 'zemepis', 'sport', 'vlajky', 'biologie', 'historie', 'mytologie', 'chemie', 'technika', 'literatura', 'film', 'architektura'];
+const SENT = ['Vltava je jedna ze šesti skladeb cyklu Má vlast od Bedřicha Smetany.', 'Hlavní město Austrálie je Canberra, ne Sydney.', 'Maraton měří 42,195 kilometru.', 'Včely si ukazují cestu ke květům tancem.'];
+const STYLE_OF = Object.fromEntries(Object.entries(Cards.STYLE_NO).map(([id, n]) => [n, id]));
+const creature = (n) => {
+    const [sp, col, name] = SPEC[n];
+    const t = TOPICS[n % TOPICS.length];
+    return {
+        eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(120), hatched: ago(110 - n), grown: [], gn: 90, boost: [], done: {}, sick: {}, cured: {}, name, nameAt: 1, pet: '', w: 'forest', at: n, adult: ago(13),
+        end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...(col ? { col } : {}), kp: { [t]: 160 + n * 13 }, ob: [t], sb: { m: 10 + n * 3 % 40, o: 8 + n * 7 % 30, h: n * 5 % 35, p: 12 + n * 11 % 30 },
+        ln: { [ago(3)]: SENT[n % SENT.length] }, lt: { [ago(3)]: t }, ...(n % 4 === 1 ? { zn: 'uplnek' } : {}), fv: { hlad: ago(5) },
+        // Karta už odhalená (viděná) ve stylu svého návrhu, i los za milník už proběhl (nic nového se nelosuje)
+        card: STYLE_OF[n], kr: { r: [{ k: 'g', d: ago(5), s: STYLE_OF[n], t: Cards.tierOf(STYLE_OF[n]) }, { k: 'm', d: ago(5), s: STYLE_OF[n], t: Cards.tierOf(STYLE_OF[n]) }], s: { [STYLE_OF[n]]: ago(5) }, v: 2 }
+    };
+};
+// Hnízdo s mládětem, 30 dospělých v lese (každý ve svém stylu) a nový dospělý s neodhalenou kartou; kalous Ouško má splněný úkol k leštění
+const seeded = ({ reveal = 'koruna' } = {}) => {
+    const c = {};
+    for (let n = 1; n <= 30; n++) c[`s${n}`] = creature(n);
+    c.s21.kr = { ...c.s21.kr, r: [{ k: 'g', d: ago(20), s: 'les', t: 'zakladni' }, { k: 'm', d: ago(20), s: 'les', t: 'zakladni' }], s: { les: ago(20) }, q: [ago(3), ago(2), ago(1)] };
+    if (reveal) c.nov = { ...creature(29), name: 'Hvězdička', card: reveal, kr: { r: [{ k: 'd', d: DAY, s: reveal, t: Cards.tierOf(reveal) }], s: { [reveal]: DAY } } };
+    c.tvor = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(57), hatched: ago(50), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 29, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, skd: ago(30) };
+    return { v: Nest.VERSION, seed: 'testseed', start: ago(130), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: { brouci: 3 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
+};
+
+const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce' } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, acceptDownloads: true });
+    await context.addInitScript(({ entries }) => {
+        window.MUDRLANT_NUMERIC_RATE = 0;
+        if (sessionStorage.getItem('seeded')) return;
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
+        localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
+        localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
+        for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state) } });
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin) return route.fallback();
+        if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: 'Krátký popis položky pro zkoušku, dost dlouhý na to, aby ho aplikace vzala jako úvod článku z Wikipedie.' } } } } });
+        if (/\.(png|jpe?g|webp)$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
+        return route.abort();
+    });
+    const tab = await context.newPage();
+    const problems = [];
+    tab.on('pageerror', error => problems.push(error.message));
+    tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+    await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
+    await tab.goto(`${origin}/`);
+    await nav.waitForHome(tab);
+    return { context, tab, problems };
+};
+const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
+const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
+const fits = (tab) => tab.evaluate(async () => {
+    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    const main = document.getElementById('app-content');
+    const overlay = document.getElementById('dialog-overlay');
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0 };
+});
+const assertFits = async (tab, label) => {
+    const fit = await fits(tab);
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+};
+const openNest = async (tab) => { await tab.click('[data-action="nest-open"]'); await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]'); };
+
+test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly karty, leštění, album stylů', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+
+    await t.test('všech 30 stylů skutečným kódem hry: 1080 × 1512, písma, tvor, pestrost a barva pozadí podle návrhu', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ reveal: '' }) });
+        const ids = await tab.evaluate(() => Object.values(window.MudrlantNestCard.CARD_STYLES).sort((a, b) => a.no - b.no).map(s => s.id));
+        assert.equal(ids.length, 30);
+        assert.deepEqual(ids, Array.from({ length: 30 }, (_, k) => STYLE_OF[k + 1]));
+        for (let n = 1; n <= 30; n++) {
+            const style = STYLE_OF[n];
+            const out = await tab.evaluate(async ([cid, st, day, save]) => {
+                const N = window.MudrlantNest;
+                const s = N.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+                const data = N.cardData(s, cid, day);
+                const canvas = await window.MudrlantNestCard.render(data, { style: st });
+                const ctx = canvas.getContext('2d');
+                const block = ctx.getImageData(300, 300, 480, 480).data;
+                const colors = new Set();
+                for (let i = 0; i < block.length; i += 4 * 37) colors.add(`${block[i] >> 4},${block[i + 1] >> 4},${block[i + 2] >> 4}`);
+                // Celá karta: průměrný jas a podíl průhledných pixelů (karta je celá vykreslená)
+                const all = ctx.getImageData(0, 0, 1080, 1512).data;
+                let lum = 0; let clear = 0;
+                for (let i = 0; i < all.length; i += 4 * 101) { lum += 0.3 * all[i] + 0.59 * all[i + 1] + 0.11 * all[i + 2]; if (all[i + 3] < 200) clear++; }
+                const samples = Math.ceil(all.length / (4 * 101));
+                const def = window.MudrlantNestCard.CARD_STYLES[st];
+                const png = save ? canvas.toDataURL('image/png') : '';
+                return { w: canvas.width, h: canvas.height, style: canvas.dataset.style, body: canvas.dataset.body, fonts: Number(canvas.dataset.fonts), want: def.fonts.length, colors: colors.size, lum: lum / samples, clear: clear / samples, png };
+            }, [`s${n}`, style, DAY, Boolean(CARDS)]);
+            assert.deepEqual([out.w, out.h, out.style], [1080, 1512, style], style);
+            assert.match(out.body, /icons\/hnizdo\//, `${style}: tvor nakreslený`);
+            assert.equal(out.fonts, out.want, `${style}: přibalená písma načtená (${out.fonts} z ${out.want})`);
+            assert.ok(out.colors > 40, `${style}: v místě tvora je obrázek (${out.colors} barev)`);
+            assert.ok(out.clear < 0.02, `${style}: karta je celá vykreslená`);
+            const dark = ['folie', 'souhvezdi', 'vitraz', 'hologram', 'polarni', 'geoda', 'klenot', 'koruna', 'linoryt', 'akvarium', 'mraz', 'jantar', 'cokolada', 'kronika'];
+            if (dark.includes(style)) assert.ok(out.lum < 175, `${style}: tmavší karta (${out.lum})`);
+            else assert.ok(out.lum > 120, `${style}: světlejší karta (${out.lum})`);
+            if (CARDS) fs.writeFileSync(path.join(CARDS, `karta-${String(n).padStart(2, '0')}.png`), Buffer.from(out.png.split(',')[1], 'base64'));
+        }
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`telefon ${label}: odhalení, karta s animací, šance, styly, leštění a album stylů`, async () => {
+            const { context, tab, problems } = await open({ viewport, colorScheme, reducedMotion: viewport.width === 390 ? 'no-preference' : 'reduce' });
+            await openNest(tab);
+            // Odhalení: rub, klepnutí ho otočí, ukáže vzácnost, styl a šanci
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal="neuveritelna"]', { timeout: 30000 });
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal] [data-card-preview][data-style="koruna"]', { timeout: 30000 });
+            await assertFits(tab, `${label}: odhalení`);
+            await tab.click('#dialog-overlay [data-reveal-flip]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
+            await tab.waitForTimeout(1600);
+            const info = await tab.textContent('#dialog-overlay [data-reveal-info]');
+            assert.match(info, /Neuvěřitelně vzácná/);
+            assert.match(info, /Sluneční koruna/);
+            assert.match(info, /Šance na tuto vzácnost byla 1,5 %/);
+            assert.equal(await tab.$$eval('#dialog-overlay [data-card-live="sun"] i', els => els.length), 12, 'animované vrstvy nad náhledem');
+            await assertFits(tab, `${label}: odhalená karta`);
+            await shot(tab, `odhaleni-${viewport.width}-${colorScheme}`);
+            let st = Nest.parse(await nestState(tab));
+            assert.equal(Cards.unseen(st.c.nov.kr).length, 0, 'odhalení se zapíše');
+            // Karta tvora: náhled, Šance, Styly, Vyleštit
+            await tab.click('#dialog-overlay [data-reveal-do="card"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-card="koruna"] [data-card-preview]', { timeout: 30000 });
+            await tab.waitForSelector('#dialog-overlay [data-card-do="share"]:not([disabled])', { timeout: 30000 });
+            await assertFits(tab, `${label}: karta`);
+            await shot(tab, `karta-koruna-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-card-do="odds"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-odds]');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-odds-tier]', els => els.length), 8);
+            assert.match(await tab.textContent('#dialog-overlay [data-card-pity]'), /každá 8\. karta je aspoň Vzácná a každá 25\. aspoň Epická/);
+            assert.match(await tab.textContent('#dialog-overlay [data-odds-tier="neuveritelna"]'), /1,5 %/);
+            await assertFits(tab, `${label}: šance`);
+            await shot(tab, `sance-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Album sbírky → Styly karet → karta tvora ve stylu
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="album"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-album-open]');
+            await tab.click('#dialog-overlay [data-card-album-open]');
+            await tab.waitForSelector('#dialog-overlay [data-card-album]');
+            assert.equal(await tab.textContent('#dialog-overlay [data-card-album-count]'), '30');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-card-album-style]', els => els.length), 30);
+            await shot(tab, `album-stylu-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-card-album-style="vitraz"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-preview][data-style="vitraz"]', { timeout: 30000 });
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Leštění karty Ouška (Základní → Obyčejná): tři styly, výběr, peříčka
+            await tab.evaluate(() => window.scrollTo(0, 0));
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="album"]');
+            await tab.click('#dialog-overlay [data-card-album-open]');
+            await tab.click('#dialog-overlay [data-card-album-style="les"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-card="les"] [data-card-preview]', { timeout: 30000 });
+            await tab.click('#dialog-overlay [data-card-do="polish"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-polish]');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-polish-pick]', els => els.length), 3);
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-polish-thumb] img').length === 3, null, { timeout: 30000 });
+            const options = await tab.$$eval('#dialog-overlay [data-polish-pick]', els => els.map(el => el.dataset.polishPick));
+            assert.ok(options.every(id => Cards.tierOf(id) === 'obycejna'));
+            await tab.click(`#dialog-overlay [data-polish-pick="${options[2]}"]`);
+            await tab.waitForSelector('#dialog-overlay [data-polish-do]:not([disabled])');
+            await assertFits(tab, `${label}: leštění`);
+            await shot(tab, `lesteni-${viewport.width}-${colorScheme}`);
+            const before = Nest.balance(Nest.parse(await nestState(tab))).feathers;
+            await tab.click('#dialog-overlay [data-polish-do]');
+            await tab.waitForSelector(`#dialog-overlay [data-nest-card="${options[2]}"] [data-card-preview]`, { timeout: 30000 });
+            st = Nest.parse(await nestState(tab));
+            assert.equal(st.c.s21.card, options[2]);
+            assert.ok(st.c.s21.kr.s.les, 'dřívější styl zůstal');
+            assert.equal(Nest.balance(st).feathers, before - 20);
+            // Styly karty: vrátit dřívější styl
+            await tab.click('#dialog-overlay [data-card-do="styles"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-styles]');
+            await assertFits(tab, `${label}: styly karty`);
+            await tab.click('#dialog-overlay [data-wear-style="les"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-card="les"] [data-card-preview]', { timeout: 30000 });
+            assert.equal(Nest.parse(await nestState(tab)).c.s21.card, 'les');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('nejvzácnější styly mají v okně animované vrstvy (jen transform a opacity), ostatní ne; „omezit pohyb“ je zastaví', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ reveal: '' }), viewport: { width: 390, height: 780 }, reducedMotion: 'no-preference' });
+        const live = await tab.evaluate(() => Object.fromEntries(Object.values(window.MudrlantNestCard.CARD_STYLES).filter(s => s.live).map(s => [s.id, s.live])));
+        assert.deepEqual(live, { polarni: 'aurora', jantar: 'amber', geoda: 'geode', klenot: 'cosmic', koruna: 'sun' });
+        const props = await tab.evaluate(() => {
+            const out = new Set();
+            for (const sheet of document.styleSheets) {
+                let rules = [];
+                try { rules = [...sheet.cssRules]; } catch (e) { continue; }
+                const walk = (list) => { for (const r of list) { if (r.cssRules) walk(r.cssRules); if (r.type === CSSRule.KEYFRAMES_RULE && /^hn(Card|Sway|Gloss|Drift|Glint|Orbit|Spin|Pulse|Rise)/.test(r.name)) for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) out.add(k.style[i]); } };
+                walk(rules);
+            }
+            return [...out].sort();
+        });
+        assert.deepEqual(props.filter(p => !['transform', 'opacity'].includes(p)), [], `animace jen transform a opacity (${props})`);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+});
