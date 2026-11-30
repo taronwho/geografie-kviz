@@ -1096,3 +1096,148 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         });
     }
 });
+
+// Super vzácní tvorové (blok 46): tvor v hnízdě v různých fázích (obrázek druhu, výraz jen s očima, křídla jen u okřídlených),
+// super vzácné vejce (aura, nápověda, líhnutí s vlastními skořápkami), Soví les s tvory a okno s faktem; vše se vejde
+const SUPER_SHAPE = (sp) => Object.keys(Nest.SUPER_EGGS).find(id => Nest.SUPER_EGGS[id].sp === sp && !Nest.SUPER_EGGS[id].season);
+// Sovička „e-prvni“ jako tvor sp ve fázi phase (5 = dospělý v hnízdě); forest = druhy v lese (tvorové i sovy)
+const creatureSeed = ({ sp = 'dracek', phase = 3, egg = false, forest = [], stored = 0 } = {}) => {
+    const growth = egg ? 7 : phase >= 5 ? 75 : Nest.GROW[phase] + 1;
+    const state = seeded({ growth, egg, stored, forest: forest.length, v: 2 });
+    const c = state.c['e-prvni'];
+    c.eg = { s: SUPER_SHAPE(sp), c: 'kremova' };
+    c.sp = sp;
+    if (!egg) c.name = 'Jiskra';
+    if (phase >= 5 && !egg) c.adult = ago(5);
+    forest.forEach((fsp, i) => { const owl = state.c[`les-${i}`]; owl.sp = fsp; if (Nest.isSuperSp(fsp)) owl.eg = { s: SUPER_SHAPE(fsp), c: 'kremova' }; });
+    return state;
+};
+
+test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+
+    await t.test('tvor v hnízdě: fáze 1, 3 a 5, obrázek druhu, výraz přes tělo, křídla jen s křídly, pohlazení', async () => {
+        for (const [sp, phase] of [['dracek', 1], ['robot', 3], ['slepice', 5], ['pstros', 3], ['ptakopysk', 5]]) {
+            const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp, phase })) });
+            await tab.click('#nest-row');
+            await tab.waitForSelector(`[data-nest-screen="nest"][data-nest-phase="${phase}"]`);
+            const info = await tab.evaluate(() => {
+                const spot = document.querySelector('[data-nest-stage] [data-action="nest-pet"]');
+                return { srcs: [...spot.querySelectorAll('img')].map(el => el.getAttribute('src')), label: spot.getAttribute('aria-label'), head: document.querySelector('#nest-screen').textContent };
+            });
+            assert.ok(info.srcs.includes(`icons/hnizdo/hnizdo-${sp}-${phase}.webp`), `${sp}: tělo ${info.srcs}`);
+            assert.ok(info.srcs.includes(`icons/hnizdo/hnizdo-${sp}-${phase}-zavrene.webp`), `${sp}: mrknutí (vrstva s očima)`);
+            assert.ok(info.srcs.filter(src => /\/hnizdo-[a-z]+-\d/.test(src)).every(src => src.includes(`/hnizdo-${sp}-${phase}`)), `${sp}: jen obrázky druhu (${info.srcs})`);
+            assert.match(info.label, Nest.SPECIES[sp].g === 'f' ? /pohlaď ji/ : /pohlaď ho/, `${sp}: rod v popisku`);
+            assert.ok(info.head.includes('Jiskra'), `${sp}: jméno v záhlaví`);
+            await assertFits(tab, `Hnízdo ${sp} ${phase}`);
+            await shot(tab, `tvor-${sp}-${phase}`);
+            // Pohlazení: tvor s křídly od mláděte protřepe křídla snímkem, bez křídel (robot, ptakopysk) jen kódem
+            await tab.click('[data-action="nest-pet"]');
+            await tab.waitForTimeout(250);
+            const wings = await tab.evaluate(() => [...document.querySelectorAll('[data-nest-stage] .hn-wings')].map(el => el.getAttribute('src')));
+            if (Nest.wingArt(sp, phase)) assert.ok(wings.every(src => src === Nest.wingArt(sp, phase)), `${sp}: křídla ${wings}`);
+            else assert.deepEqual(wings, [], `${sp}: bez snímku křídel`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
+    await t.test('super vzácné vejce: aura a nápověda, ve skladu nevychladne, líhnutí vylíhne tvora z vejce', async () => {
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp: 'dracek', egg: true, stored: 1 })) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="nest"] [data-super-egg="supinate"]');
+        assert.match(await tab.textContent('[data-nest-super-hint]'), /Že by dráček\?/);
+        assert.match(await tab.textContent('#nest-screen'), /Šupinaté vejce/);
+        assert.ok(await tab.$('[data-nest-stage] .hn-egg-halo'), 'záře kolem vejce');
+        await assertFits(tab, 'Hnízdo se super vejcem');
+        await shot(tab, 'super-vejce-hnizdo');
+        await tab.click('[data-action="nest-hatch"]');
+        await tab.waitForSelector('#dialog-overlay #nest-name', { timeout: 10000 });
+        const text = await tab.textContent('#dialog-overlay');
+        assert.match(text, /Z vejce se vyklubalo mládě!/);
+        assert.match(text, /Je to dráček!/);
+        assert.match(text, /Super vzácný tvor/);
+        await tab.fill('#nest-name', 'Plamínek');
+        await tab.click('#dialog-overlay button[type="submit"]');
+        await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="1"]');
+        const after = await nestState(tab);
+        assert.deepEqual([after.c['e-prvni'].sp, after.c['e-prvni'].name], ['dracek', 'Plamínek']);
+        assert.deepEqual(problems, []);
+        await context.close();
+
+        // Sklad v Tržnici: super vejce má vlastní řádek „nevychladne“
+        const state = creatureSeed({ sp: 'robot', phase: 2, stored: 1 });
+        state.c['super-1'] = { ...state.c['sklad-0'], eg: { s: 'ohnive', c: 'kremova' }, sp: 'fenix', st: ago(80) };
+        const store = await open({ entries: withNest(state) });
+        await store.tab.click('#nest-row');
+        await store.tab.waitForSelector('[data-nest-screen="nest"]');
+        await store.tab.click('[data-action="nest-market"]');
+        await store.tab.click('[data-action="nest-market-tab"][data-tab="sklad"]');
+        await store.tab.waitForSelector('[data-market-tab="sklad"] [data-stored="super-1"].hn-super-row');
+        assert.match(await store.tab.textContent('[data-stored="super-1"]'), /Ohnivé vejce/);
+        assert.match(await store.tab.textContent('[data-stored="super-1"]'), /nevychladne/);
+        assert.ok(await store.tab.$('[data-stored="super-1"] [data-super-egg="ohnive"]'));
+        await assertFits(store.tab, 'Sklad se super vejcem');
+        await shot(store.tab, 'super-vejce-sklad');
+        assert.deepEqual(store.problems, []);
+        await store.context.close();
+    });
+
+    await t.test('Soví les s tvory: obrázky druhů na větvích, karta a okno s faktem', async () => {
+        const forest = ['dracek', 'robot', 'tucnak', 'sycek', 'albatros', 'axolotl'];
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp: 'fenix', phase: 4, forest })) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.click('[data-action="nest-forest"]');
+        await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
+        const perches = await tab.$$eval('[data-action="nest-owl"]', els => els.map(el => [el.dataset.id, [...el.querySelectorAll('img')].map(img => img.getAttribute('src')).join(' ')]));
+        assert.equal(perches.length, 6);
+        for (const [id, srcs] of perches) assert.ok(srcs.includes(`hnizdo-${forest[Number(id.split('-')[1])]}-5`), `${id}: ${srcs}`);
+        await tab.click('[data-action="nest-owl"][data-id="les-1"]');
+        await tab.waitForSelector('[data-forest-card]');
+        await assertFits(tab, 'Soví les s tvory');
+        await shot(tab, 'tvorove-les');
+        await tab.click('[data-forest-card] [data-action="nest-owl-info"]');
+        await tab.waitForSelector('#dialog-overlay [data-release]');
+        const text = await tab.textContent('#dialog-overlay');
+        assert.match(text, /Robot Šroubek/);
+        assert.match(text, /pohádkový tvor/);
+        assert.match(text, /Čapek/);
+        await assertFits(tab, 'Soví les – o tvorovi');
+        await shot(tab, 'tvorove-les-okno');
+        await closeDialog(tab);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        await t.test(`tvorové se vejdou: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
+            const name = `${viewport.width}-${colorScheme}`;
+            for (const [label, state, ready] of [
+                ['pstros-5', creatureSeed({ sp: 'pstros', phase: 5, forest: ['albatros', 'pterodaktyl', 'raptor'] }), '[data-nest-adult]'],
+                ['super-vejce', creatureSeed({ sp: 'tucnak', egg: true }), '[data-nest-super-hint]']
+            ]) {
+                const { context, tab, problems } = await open({ viewport, colorScheme, reducedMotion: 'no-preference', entries: withNest(state) });
+                await tab.click('#nest-row');
+                await tab.waitForSelector(`[data-nest-screen="nest"] ${ready}`);
+                await assertFits(tab, `Hnízdo ${label} ${name}`);
+                await shot(tab, `tvor-${label}-${name}`);
+                if (label === 'pstros-5') {
+                    await tab.click('[data-action="nest-forest"]');
+                    await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
+                    await tab.click('[data-action="nest-owl"]');
+                    await tab.waitForSelector('[data-forest-card]');
+                    await assertFits(tab, `Soví les s tvory ${name}`);
+                    await shot(tab, `tvorove-les-${name}`);
+                }
+                assert.deepEqual(problems, []);
+                await context.close();
+            }
+        });
+    }
+});

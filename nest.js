@@ -42,11 +42,29 @@
         krahujova: { name: 'Sovice krahujová', short: 'Sovice krahujová', tier: 'vzacne', fact: 'Dlouhým ocasem a pruhovanou hrudí připomíná jestřába. Loví i za bílého dne.' },
         snezna: { name: 'Sovice sněžná', short: 'Sovice sněžná', tier: 'vzacne', fact: 'Sněhově bílá sova arktické tundry. Za polárního dne loví i ve světle.' },
         bradaty: { name: 'Puštík bradatý', short: 'Puštík bradatý', tier: 'vzacne', fact: 'Obrovský obličej s kruhy a černá „bradka“. Myši slyší i pod vrstvou sněhu.' },
-        vyr: { name: 'Výr velký', short: 'Výr', tier: 'vzacne', fact: 'Největší sova Evropy s oranžovýma očima a velkými oušky. Jeho hluboké „hú-ó“ je slyšet daleko.' }
+        vyr: { name: 'Výr velký', short: 'Výr', tier: 'vzacne', fact: 'Největší sova Evropy s oranžovýma očima a velkými oušky. Jeho hluboké „hú-ó“ je slyšet daleko.' },
+        // Super vzácní tvorové (docs/SOVICKA.md, kolo 5): líhnou se jen ze svého tematického (nebo svátečního) vejce, nikdy z Tržnice.
+        // kind: pohádkový / pravěký tvor (štítek v okně), g: rod (texty „vyrostl“ / „vyrostla“), wings: snímek protřepání křídel
+        // (bez křídel se protřepe kódem jako holátko), say: jak zní v „Je to …!“ (jinak name malými písmeny)
+        dracek: { name: 'Dráček', short: 'Dráček', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pohádkový tvor: skuteční draci nikdy nežili. Největší žijící ještěr, varan komodský, se ale komodský drak opravdu jmenuje.' },
+        fenix: { name: 'Fénix', short: 'Fénix', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný pták ze starých pověstí: když zestárne, shoří a z popela vstane znovu mladý. Ve skutečnosti nikdy nežil.' },
+        axolotl: { name: 'Axolotl mexický', short: 'Axolotl', tier: 'super', g: 'm', wings: false, fact: 'Mexický mlok, který celý život zůstává napůl mládětem s péřovitými žábrami. Ztracenou nohu si umí nechat znovu dorůst.' },
+        tucnak: { name: 'Tučňák císařský', short: 'Tučňák', tier: 'super', g: 'm', wings: true, fact: 'Hnízdí uprostřed antarktické zimy. Vejce asi dva měsíce zahřívá sameček na nohou pod kožní řasou.' },
+        robot: { name: 'Robot Šroubek', short: 'Robot Šroubek', say: 'robot Šroubek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Vymyšlený pohádkový robot. Slovo robot vymyslel malíř Josef Čapek pro hru svého bratra Karla Čapka R.U.R. z roku 1920.' },
+        raptor: { name: 'Velociraptor', short: 'Raptor', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Dinosaurus, který žil asi před 75 miliony let na území dnešního Mongolska. Byl velký asi jako krocan a měl peří.' },
+        pterodaktyl: { name: 'Pterodaktyl', short: 'Pterodaktyl', tier: 'super', kind: 'pravek', g: 'm', wings: true, fact: 'Pravěký létající plaz, ne dinosaurus. Křídlo z kožní blány měl napjaté na jediném, hodně dlouhém prstu.' },
+        albatros: { name: 'Albatros stěhovavý', short: 'Albatros', tier: 'super', g: 'm', wings: true, fact: 'Má největší rozpětí křídel ze všech žijících ptáků, až 3,5 metru. Nad mořem umí plachtit celé hodiny skoro bez mávnutí.' },
+        slepice: { name: 'Slepice domácí', short: 'Slepice', tier: 'super', g: 'f', wings: true, fact: 'Pochází z kura bankivského z lesů jihovýchodní Asie. Koupe se v prachu, aby měla čisté peří.' },
+        pstros: { name: 'Pštros dvouprstý', short: 'Pštros', tier: 'super', g: 'm', wings: true, fact: 'Největší žijící pták, snáší i největší vejce. Létat neumí, ale běží rychlostí až 70 km/h.' },
+        ptakopysk: { name: 'Ptakopysk podivný', short: 'Ptakopysk', tier: 'super', g: 'm', wings: false, fact: 'Savec, který klade vejce. Mláďata pijí mléko, které matce vytéká přímo z kůže na břiše.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Fáze 0 = vejce; GROW[i] = celkový počet dnů růstu, kdy fáze i začíná (dospělá = 70)
     const PHASES = ['Vejce', 'Holátko', 'Mládě', 'Mladá sova', 'Dospívající', 'Dospělá'];
+    // Fáze super vzácných tvorů (nejsou to sovy): poslední podle rodu tvora (dospělý / dospělá)
+    const CREATURE_PHASES = ['Vejce', 'Mláďátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
+    const isSuperSp = (sp) => Boolean(SPECIES[sp]) && SPECIES[sp].tier === 'super';
+    const phaseNames = (sp) => (isSuperSp(sp) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
     const GROW = [0, 7, 14, 28, 49, 70];
     const SCALES = [1, 0.5, 0.62, 0.74, 0.87, 1];
     const EXPRESSIONS = ['base', 'zavrene', 'stastne', 'smutne', 'velke'];
@@ -115,10 +133,31 @@
         'ovalne-kropenate': { tier: 'vzacne' }, 'kulate-kropenate': { tier: 'vzacne' }, 'velke-kropenate': { tier: 'vzacne' },
         'ovalne-pruhovane': { tier: 'vzacne' }, 'ovalne-mramorovane': { tier: 'vzacne' }
     };
+    // Super vzácná vejce: každé má vlastní obrázek (bez přebarvení) a vždy se z něj vylíhne jeho tvor (vejce napoví, sp). Sváteční
+    // vejce (season) jsou jen v daném období. fx = barva úlomků při líhnutí; hint = nápověda u vejce v hnízdě.
+    const SUPER_EGGS = {
+        supinate: { sp: 'dracek', name: 'Šupinaté vejce', hint: 'Šupiny a zlaté skvrnky… Že by dráček?', fx: '#3fa45a' },
+        ohnive: { sp: 'fenix', name: 'Ohnivé vejce', hint: 'Plameny na skořápce… Že by fénix?', fx: '#f08a2c' },
+        vodni: { sp: 'axolotl', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami… Že by axolotl?', fx: '#f2a3bd' },
+        ledove: { sp: 'tucnak', name: 'Ledové vejce', hint: 'Studené a ojíněné… Že by tučňák?', fx: '#a9dcf2' },
+        kovove: { sp: 'robot', name: 'Kovové vejce', hint: 'Nýty a šroubek… Že by robot?', fx: '#a7b6c6' },
+        otisky: { sp: 'raptor', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop… Že by dinosaurus?', fx: '#a39a8d' },
+        zkamenele: { sp: 'pterodaktyl', name: 'Zkamenělé vejce', hint: 'Zkamenělá kapradina a amonit… Že by pravěký letec?', fx: '#d9a86a' },
+        nebeske: { sp: 'albatros', name: 'Nebeské vejce', hint: 'Obláčky a vítr… Že by mořský plachtař?', fx: '#9fd0f0' },
+        zlate: { sp: 'slepice', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky… Že by slepička?', fx: '#f0c040' },
+        obri: { sp: 'pstros', name: 'Obří vejce', hint: 'Obří a těžké… Že by největší pták?', fx: '#efe3c4' },
+        ricni: { sp: 'ptakopysk', name: 'Říční vejce', hint: 'Měkké jako kůže, s vlnkami řeky… Že by ptakopysk?', fx: '#b98d62' },
+        vanocni: { sp: 'tucnak', name: 'Vánoční vejce', hint: 'Sněhové vločky a cesmína… Že by někdo z ledové Antarktidy?', fx: '#d9443c', season: 'vanoce' },
+        velikonocni: { sp: 'slepice', name: 'Velikonoční vejce', hint: 'Malovaná kraslice… Že by slepička?', fx: '#ef6a3a', season: 'velikonoce' },
+        halloweenske: { sp: 'dracek', name: 'Halloweenské vejce', hint: 'Dýně a netopýři… Že by dráček?', fx: '#8a55c4', season: 'halloween' }
+    };
+    for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
+    const SUPER_SHAPES = Object.keys(SUPER_EGGS);
+    const isSuperEgg = (eg) => Boolean(eg) && has(EGG_SHAPES, eg.s) && EGG_SHAPES[eg.s].tier === 'super';
     const EGG_COLORS = {
         kremova: 'Krémové', modra: 'Modré', zelena: 'Zelené', ruzova: 'Růžové', fialova: 'Fialové', hneda: 'Hnědé', zlata: 'Zlatavé', seda: 'Šedé'
     };
-    const EGG_TIERS = { bezne: 'Běžné vejce', vzacne: 'Vzácné vejce' };
+    const EGG_TIERS = { bezne: 'Běžné vejce', vzacne: 'Vzácné vejce', super: 'Super vzácné vejce' };
     const EGG_PRICE = { bezne: 80, vzacne: 350 };
     const STORE_MAX = 5;
     // Nejvyšší číslo větve v Sovím lese (100 stránek po 6 větvích)
@@ -136,6 +175,16 @@
     const OFFER_AFTER_DAYS = 3;
     const OFFER_MAX = 3;
     const OFFER_GAP = 7;
+    // Super vzácná vejce (docs/SOVICKA.md, oddíl Super vzácní tvorové): vzácné vejce z her (lepší věc) a vejce za turnaj je s touto
+    // šancí super vzácné; Kvíz dne má navíc šanci 1 : 200 každý den; série Kvízu dne 100 a 365 dní dá super vejce jistě (jednou).
+    // Sváteční vejce jen v období svátku (seasonOf): každý Kvíz dne v období s šancí SEASON_CHANCE, nejpozději 7. dohraný Kvíz dne
+    // v období, nejvýš jedno za svátek. Super vzácná vejce sklad přijme i nad limit a nevychladnou v něm (jsou moc vzácná, aby se ztratila).
+    const SUPER_FROM_RARE = 1 / 6;
+    const SUPER_DAILY = 1 / 200;
+    const TOURNAMENT_SUPER = { 1: 0.25, 2: 0.15, 3: 0.1 };
+    const STREAK_EGGS = [100, 365];
+    const SEASON_CHANCE = 0.25;
+    const SEASON_PITY = 7;
     const NAMES = ['Pírko', 'Hůhů', 'Mžourek', 'Chmýří', 'Bambulka', 'Kulička', 'Sovinka', 'Puntík', 'Hvězdička', 'Lískáček', 'Mechulka', 'Šiška'];
     const MAX_GRANTS = 600;
     const MAX_DEVICES = 12;
@@ -151,6 +200,31 @@
     const maxDay = (...days) => days.filter(isDay).sort().pop() || '';
     const minDay = (...days) => days.filter(isDay).sort()[0] || '';
     const clone = (value) => JSON.parse(JSON.stringify(value));
+    // Velikonoční neděle (gregoriánský kalendář, anonymní algoritmus) jako RRRR-MM-DD
+    const easter = (year) => {
+        const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    };
+    // Sváteční období (pražský den): Vánoce 1. 12. – 6. 1., Velikonoce 13 dní před Velikonoční nedělí až Velikonoční pondělí,
+    // Halloween 20. 10. – 2. 11. Vrací { id, key (svátek a rok, kdy začal), from, to, egg } nebo null.
+    const SEASONS = { vanoce: 'vanocni', velikonoce: 'velikonocni', halloween: 'halloweenske' };
+    const seasonOf = (day) => {
+        if (!isDay(day)) return null;
+        const year = Number(day.slice(0, 4));
+        const md = day.slice(5);
+        const out = (id, start, from, to) => ({ id, key: `${id}-${start}`, from, to, egg: SEASONS[id] });
+        if (md >= '12-01') return out('vanoce', year, `${year}-12-01`, `${year + 1}-01-06`);
+        if (md <= '01-06') return out('vanoce', year - 1, `${year - 1}-12-01`, `${year}-01-06`);
+        if (md >= '10-20' && md <= '11-02') return out('halloween', year, `${year}-10-20`, `${year}-11-02`);
+        const sunday = easter(year);
+        const from = addDays(sunday, -13);
+        const to = addDays(sunday, 1);
+        if (day >= from && day <= to) return out('velikonoce', year, from, to);
+        return null;
+    };
     // FNV-1a + promíchání (stejné číslo na všech zařízeních)
     const hash = (text) => {
         let h = 2166136261;
@@ -293,13 +367,14 @@
     const phaseInfo = (c) => {
         const phase = phaseOf(c);
         const g = growth(c);
+        const names = phaseNames(c.sp);
         if (phase === 0) {
             const left = Math.max(0, GROW[1] - g);
-            return { phase, name: PHASES[0], left, pct: Math.min(100, Math.round(g / GROW[1] * 100)), next: PHASES[1], scale: 1 };
+            return { phase, name: names[0], left, pct: Math.min(100, Math.round(g / GROW[1] * 100)), next: names[1], scale: 1 };
         }
-        if (phase === 5) return { phase, name: PHASES[5], left: 0, pct: 100, next: '', scale: 1 };
+        if (phase === 5) return { phase, name: names[5], left: 0, pct: 100, next: '', scale: 1 };
         const span = GROW[phase + 1] - GROW[phase];
-        return { phase, name: PHASES[phase], left: GROW[phase + 1] - g, pct: Math.round((g - GROW[phase]) / span * 100), next: PHASES[phase + 1], scale: scaleOf(c) };
+        return { phase, name: names[phase], left: GROW[phase + 1] - g, pct: Math.round((g - GROW[phase]) / span * 100), next: names[phase + 1], scale: scaleOf(c) };
     };
     const needsOf = (c) => (c.w !== 'nest' && c.w !== 'wait' ? [] : !c.hatched ? ['teplo'] : phaseOf(c) >= 5 ? [] : OWL_NEEDS);
     // Holátko bez odpočinku (tepla v hnízdě) a vejce bez tepla dostanou rýmu, jinak nemoc podle potřeby
@@ -423,11 +498,26 @@
         const colors = Object.keys(EGG_COLORS);
         return { s: shapes[Math.floor(rand(seed, `${key}|tvar`) * shapes.length)], c: colors[Math.floor(rand(seed, `${key}|barva`) * colors.length)] };
     };
-    const newCreature = (eg, day, w, now) => ({ eg, sp: '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 });
+    const newCreature = (eg, day, w, now) => ({ eg, sp: isSuperEgg(eg) ? EGG_SHAPES[eg.s].sp : '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 });
     const addCreature = (state, id, creature) => { if (has(state.c, id) || has(state.x, id)) return false; state.c[id] = creature; return true; };
     const stored = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'sklad').sort((a, b) => (state.c[a].st < state.c[b].st ? -1 : 1));
     const waiting = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'wait');
     const eggTier = (c) => EGG_SHAPES[c.eg.s].tier;
+    // Super vzácné vejce: tvor, kterého hráč ještě nemá (ani ve vzpomínkách), aby šla sbírka dokončit; když má všechny, kterýkoli.
+    // Sváteční vejce se tu nevybírají (jsou jen ve svém období). Ze semínka a stavu, takže stejné na všech zařízeních.
+    const superPick = (state, seed, key) => {
+        const list = SUPER_SHAPES.filter(id => !EGG_SHAPES[id].season);
+        const had = new Set(Object.values(state.c).map(c => c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : '')));
+        const missing = list.filter(id => !had.has(EGG_SHAPES[id].sp));
+        const pool = missing.length ? missing : list;
+        return pool[hash(`${seed}|${key}|tvor`) % pool.length];
+    };
+    // Super vzácné vejce do skladu (i nad limit, nikdy nevychladne); shape = konkrétní vejce (sváteční), jinak superPick
+    const addSuperEgg = (state, seed, eggId, today, now, shape = '') => {
+        const s = shape || superPick(state, seed, eggId);
+        return addCreature(state, eggId, newCreature({ s, c: 'kremova' }, today, 'sklad', now)) ? eggId : '';
+    };
+    const eggName = (eg) => (isSuperEgg(eg) ? EGG_SHAPES[eg.s].name : `${EGG_COLORS[eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[EGG_SHAPES[eg.s] ? EGG_SHAPES[eg.s].tier : 'bezne'].toLowerCase()}`);
     const speciesFor = (seed, id, tier = 'bezne') => {
         const pool = SPECIES_IDS.filter(sp => SPECIES[sp].tier === tier);
         const list = pool.length ? pool : SPECIES_IDS;
@@ -447,7 +537,7 @@
             state.v = VERSION;
         }
         for (const [id, c] of Object.entries(state.c)) {
-            if (c.w === 'sklad' && c.st && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
+            if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
                 delete state.c[id];
                 state.x[id] = today;
@@ -473,6 +563,12 @@
                 continue;
             }
             const left = neglect(state, c, today);
+            if (left >= END_AFTER && !c.hatched && isSuperEgg(c.eg)) {
+                // Super vzácné vejce nevychladne ani v hnízdě: Mudrlant ho uklidí do skladu (teplo, které už mělo, mu zůstane)
+                c.w = 'sklad'; c.st = today; c.at = now;
+                events.push({ kind: 'super-stored', id });
+                continue;
+            }
             if (left >= END_AFTER) {
                 c.w = 'memory'; c.at = now; c.end = c.hatched ? 'flown' : 'cooled'; c.endCare = lastCare(c); c.endDay = addEff(state, c.endCare, END_AFTER);
                 events.push({ kind: c.end, id });
@@ -566,7 +662,7 @@
         const c = id ? state.c[id] : null;
         if (!c || !hatchReady(c)) return fail(input, 'Vejce se ještě nelíhne.');
         c.hatched = today;
-        c.sp = c.sp || speciesFor(ensureSeed(state), id, eggTier(c));
+        c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c)));
         c.name = cleanName(name) || NAMES[hash(id) % NAMES.length];
         c.nameAt = now;
         // Holátko začíná s potřebami ze včerejška (dnes čeká celý seznam, nic není nízko)
@@ -704,12 +800,36 @@
             const better = pickWeighted(BETTER_POOL, rand(seed, `${key}|co`));
             if (better === 'vejce') {
                 const eggId = `g-${hash(`${seed}|${key}`).toString(36)}`;
-                if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, 'vzacne'), today, 'sklad', ctx.now || Date.now()))) content.e = eggId;
+                // Vzácné vejce je s šancí SUPER_FROM_RARE super vzácné (to sklad přijme vždy)
+                if (rand(seed, `${key}|super`) < SUPER_FROM_RARE && addSuperEgg(state, seed, eggId, today, ctx.now || Date.now())) content.e = eggId;
+                else if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, 'vzacne'), today, 'sklad', ctx.now || Date.now()))) content.e = eggId;
                 else content.f = 40;
             } else add(better);
         }
         const out = grant(state, key, today, content);
-        return { state, grant: out ? { key, game, ...out } : null };
+        const eggs = out && out.e && isSuperEgg(state.c[out.e].eg) ? [{ key, id: out.e, why: 'lepsi' }] : [];
+        if (game === 'kviz' && out) eggs.push(...quizEggs(state, seed, today, ctx));
+        return { state, grant: out ? { key, game, ...out } : null, eggs };
+    };
+    // Super vzácná a sváteční vejce za Kvíz dne (každé pod vlastním klíčem odměny, takže jen jednou i na více zařízeních):
+    // série 100 a 365 dní (ctx.streak z app.js), šance 1 : 200 každý den a sváteční vejce v období svátku. Vrací [{ key, id, why }].
+    const quizEggs = (state, seed, today, ctx) => {
+        const now = ctx.now || Date.now();
+        const eggs = [];
+        const give = (key, eggId, why, shape = '') => {
+            if (has(state.g, key) || !addSuperEgg(state, seed, eggId, today, now, shape)) return;
+            grant(state, key, today, { e: eggId });
+            eggs.push({ key, id: eggId, why });
+        };
+        for (const n of STREAK_EGGS) if (num(ctx.streak, 100000) >= n) give(`serie|${n}`, `s-${n}-${hash(`${seed}|serie|${n}`).toString(36)}`, 'serie');
+        if (rand(seed, `${today}|super`) < SUPER_DAILY) give(`${today}|super`, `u-${hash(`${seed}|${today}|super`).toString(36)}`, 'stesti');
+        const season = seasonOf(today);
+        if (season && !has(state.g, `svatek|${season.key}`)) {
+            // Dohrané Kvízy dne v období (klíče denních balíčků); 7. z nich vejce dá jistě
+            const played = Object.keys(state.g).filter(k => /^\d{4}-\d{2}-\d{2}\|kviz$/.test(k) && k.slice(0, 10) >= season.from && k.slice(0, 10) <= today).length;
+            if (played >= SEASON_PITY || rand(seed, `${today}|svatek`) < SEASON_CHANCE) give(`svatek|${season.key}`, `v-${season.key}-${hash(`${seed}|${season.key}`).toString(36)}`.slice(0, 40), 'svatek', season.egg);
+        }
+        return eggs;
     };
 
     // --- Turnaj: vítěz často dostane vzácné vejce (app.js volá po skončení turnaje; klíč turnaje, takže jen jednou i na více zařízeních) ---
@@ -728,11 +848,13 @@
         const content = {};
         if (rand(seed, `${key}|vejce`) < TOURNAMENT_EGG[place]) {
             const eggId = `t-${hash(`${seed}|${key}`).toString(36)}`;
-            if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, 'vzacne'), today, 'sklad', ctx.now || Date.now()))) content.e = eggId;
+            // Vejce za umístění je někdy super vzácné (vítěz nejčastěji)
+            if (rand(seed, `${key}|super`) < TOURNAMENT_SUPER[place] && addSuperEgg(state, seed, eggId, today, ctx.now || Date.now())) content.e = eggId;
+            else if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, 'vzacne'), today, 'sklad', ctx.now || Date.now()))) content.e = eggId;
             else content.f = 40;
         } else content.f = TOURNAMENT_FEATHERS[place];
         const out = grant(state, key, today, content);
-        return out ? { state, grant: { key, place, ...out } } : { state: input, grant: null };
+        return out ? { state, grant: { key, place, ...out, super: Boolean(out.e && isSuperEgg(state.c[out.e].eg)) } } : { state: input, grant: null };
     };
 
     // --- První vejce od Mudrlanta ---
@@ -855,9 +977,9 @@
         return { state, ok: true, swapped: current };
     };
     const sellPrice = (c) => {
-        const rare = eggTier(c) === 'vzacne';
-        if (!c.hatched) return rare ? 60 : 20;
-        return 20 + 10 * phaseOf(c) + (rare ? 40 : 0);
+        const tier = eggTier(c);
+        if (!c.hatched) return tier === 'super' ? 150 : tier === 'vzacne' ? 60 : 20;
+        return 20 + 10 * phaseOf(c) + (tier === 'super' ? 100 : tier === 'vzacne' ? 40 : 0);
     };
     const canSell = (c) => Boolean(c) && (c.w === 'sklad' || c.w === 'wait' || (c.w === 'nest' && phaseOf(c) < 5));
     const sell = (input, id, today, now = Date.now()) => {
@@ -871,7 +993,7 @@
     };
 
     // Vypuštění do divočiny: dospělá sova z lesa odletí natrvalo (vzpomínka zůstane), na rozloučenou nechá pár peříček
-    const RELEASE_FEATHERS = { bezne: 15, vzacne: 30 };
+    const RELEASE_FEATHERS = { bezne: 15, vzacne: 30, super: 60 };
     const release = (input, id, today, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];
@@ -941,7 +1063,7 @@
     const mergeCreature = (x, y) => {
         const newer = y.at > x.at ? y : x;
         const out = {
-            eg: x.eg, sp: x.sp || y.sp, got: minDay(x.got, y.got), hatched: minDay(x.hatched, y.hatched), st: newer.st,
+            eg: !isSuperEgg(x.eg) && isSuperEgg(y.eg) ? y.eg : x.eg, sp: x.sp || y.sp, got: minDay(x.got, y.got), hatched: minDay(x.hatched, y.hatched), st: newer.st,
             grown: unionDays(x.grown, y.grown, 120), gn: Math.max(x.gn, y.gn), boost: unionDays(x.boost, y.boost, 120),
             done: maxMap(x.done, y.done), sick: maxMap(x.sick, y.sick), cured: maxMap(x.cured, y.cured),
             name: y.nameAt > x.nameAt ? y.name : x.name || y.name, nameAt: Math.max(x.nameAt, y.nameAt), pet: maxDay(x.pet, y.pet),
@@ -1033,7 +1155,7 @@
             c.adult = '';
         } else {
             const p = Math.max(1, Math.min(5, Number(phase) || 1));
-            if (!c.hatched) { c.hatched = today; c.sp = c.sp || speciesFor(ensureSeed(state), id, eggTier(c)); }
+            if (!c.hatched) { c.hatched = today; c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c))); }
             if (!c.name) { c.name = NAMES[hash(id) % NAMES.length]; c.nameAt = now; }
             c.gn = GROW[p];
             c.done = Object.fromEntries(OWL_NEEDS.map(need => [need, today]));
@@ -1186,7 +1308,7 @@
         const pers = personality(c, id);
         return {
             id, c, phase: info.phase, phaseName: info.name, info, scale: info.scale, species: c.sp ? SPECIES[c.sp] : null,
-            name: c.name || (c.hatched ? 'Sovička' : `${EGG_COLORS[c.eg.c]} ${EGG_TIERS[eggTier(c)].toLowerCase()}`),
+            name: c.name || (c.hatched ? (c.sp && isSuperSp(c.sp) ? SPECIES[c.sp].short : 'Sovička') : eggName(c.eg)),
             personality: pers, egg: { ...c.eg, tier: eggTier(c) }, hatchReady: hatchReady(c), adult: isAdult(c),
             sick: sickList(c), mood: mood(state, c, today), warning: warning(state, c, today),
             list: c.w === 'nest' ? checklist(state, c, today) : { total: 0, done: 0, needs: [] }
@@ -1203,7 +1325,9 @@
     // Obrázky: tělo sovy podle druhu, fáze a výrazu; vejce podle tvaru (barvu doplní třída nest-ui.js)
     const owlArt = (sp, phase, expr = 'base') => `${ART}/hnizdo-${sp}-${Math.max(1, Math.min(5, phase))}${expr && expr !== 'base' ? `-${expr}` : ''}.webp`;
     // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
-    const wingArt = (sp, phase) => (phase >= 2 ? `${ART}/hnizdo-${sp}-${Math.min(5, phase)}-kridla.webp` : '');
+    const wingArt = (sp, phase) => (phase >= 2 && !(SPECIES[sp] && SPECIES[sp].wings === false) ? `${ART}/hnizdo-${sp}-${Math.min(5, phase)}-kridla.webp` : '');
+    // Skořápky při líhnutí: super vzácné vejce má vlastní (z jeho obrázku, scripts/hnizdo-art.py), ostatní obecné přebarvené
+    const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${eg.s}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
     const eggArt = (shape) => `${ART}/vejce-${shape}.webp`;
 
     return {
@@ -1215,6 +1339,8 @@
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, petCombo, petReaction,
-        DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive
+        DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
+        CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter
     };
 });
