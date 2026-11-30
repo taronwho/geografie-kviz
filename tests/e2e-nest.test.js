@@ -1254,6 +1254,74 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         await context.close();
     });
 
+    // Prskavka dospělé želvičky (docs/SOVICKA.md oddíl 21): záře a 20 jiskřiček u hrotu (Nest.SPARKLER) mimo masku scény, ale v boxu
+    // tvora (jde s ním při pohlazení i poskočení), v lese taky; jen transform a opacity, bez inline stylů; při „omezit pohyb“ jen záře.
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+        await t.test(`prskavka dospělé želvičky: jiskry v hnízdě a v lese (${reducedMotion})`, async () => {
+            const moving = reducedMotion === 'no-preference';
+            const { context, tab, problems } = await open({ reducedMotion, entries: withNest(creatureSeed({ sp: 'zelvicka', phase: 5, forest: ['zelvicka', 'dracek'] })) });
+            const sparks = (sel) => tab.evaluate((sel) => [...document.querySelectorAll(sel)].map(box => {
+                const holder = box.closest('.hn-pet');
+                const img = holder.querySelector('.hn-cut > img');
+                const r = box.getBoundingClientRect();
+                const i = img.getBoundingClientRect();
+                const anims = box.getAnimations({ subtree: true });
+                const props = new Set(anims.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(p => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))));
+                return {
+                    dots: box.querySelectorAll('.hn-prsk-dot').length, inMask: Boolean(box.closest('.hn-cut')), inPet: Boolean(holder),
+                    center: [(r.left + r.width / 2 - i.left) / i.width, (r.top + r.height / 2 - i.top) / i.height],
+                    running: anims.filter(a => a.playState === 'running').length, props: [...props],
+                    styled: [box, ...box.querySelectorAll('*')].some(el => el.hasAttribute('style')),
+                    glow: Number(getComputedStyle(box.querySelector('.hn-prsk-glow')).opacity),
+                    rays: getComputedStyle(box.querySelector('.hn-prsk-ray')).display,
+                    willChange: [...new Set([box, ...box.querySelectorAll('*')].filter(el => getComputedStyle(el).willChange !== 'auto').map(el => el.className.split(' ')[0]))]
+                };
+            }), sel);
+            const check = (list, label) => {
+                for (const s of list) {
+                    assert.equal(s.dots, 20, `${label}: 20 jiskřiček`);
+                    assert.ok(s.inPet && !s.inMask, `${label}: v boxu tvora mimo masku scény`);
+                    assert.ok(Math.abs(s.center[0] - Nest.SPARKLER.zelvicka[0]) < 0.02 && Math.abs(s.center[1] - Nest.SPARKLER.zelvicka[1]) < 0.02, `${label}: střed na hrotu ${s.center}`);
+                    assert.equal(s.styled, false, `${label}: bez inline stylů`);
+                    assert.ok(s.glow > 0.5, `${label}: záře svítí (${s.glow})`);
+                    if (moving) {
+                        assert.equal(s.rays, 'block');
+                        assert.ok(s.running >= 21, `${label}: jiskry a záře se animují (${s.running})`);
+                        assert.deepEqual(s.props.sort(), ['opacity', 'transform'], `${label}: jen transform a opacity`);
+                        assert.deepEqual(s.willChange, ['hn-prsk-dot'], `${label}: will-change jen na jiskrách`);
+                    } else {
+                        assert.equal(s.rays, 'none', `${label}: při „omezit pohyb“ bez jisker`);
+                        assert.equal(s.running, 0, `${label}: při „omezit pohyb“ nic neběží`);
+                    }
+                }
+            };
+            await tab.click('#nest-row');
+            await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="5"]');
+            const nest = await sparks('[data-nest-stage] [data-nest-sparkler]');
+            assert.equal(nest.length, 1, 'hnízdo: jedna prskavka');
+            check(nest, 'hnízdo');
+            await shot(tab, `prskavka-hnizdo-${reducedMotion}`);
+            // Pohlazení: vrstvy reakcí (zavřené oči) přibudou, prskavka zůstane v boxu tvora a dál jiskří
+            await tab.click('[data-action="nest-pet"]');
+            await tab.waitForTimeout(300);
+            check(await sparks('[data-nest-stage] [data-nest-sparkler]'), 'hnízdo po pohlazení');
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
+            // Během přechodu do lesa jiskry stojí (.hn-hold), pak se rozběhnou
+            await tab.waitForFunction(() => !document.querySelector('.hn-hold, .hn-prsk-off'), null, { timeout: 8000 });
+            const forest = await sparks('[data-nest-screen="forest"] [data-nest-sparkler]');
+            assert.equal(forest.length, 1, 'les: jen želvička, dráček ne');
+            check(forest, 'les');
+            if (moving) {
+                // Fotka z foťáku je obrázek: pár statických jisker (nest-photo.js)
+                const drawn = await tab.evaluate(async (at) => (await window.MudrlantNestPhoto.render({ place: 'nest', body: 'icons/hnizdo/hnizdo-zelvicka-5.webp', scale: 1, sparkler: at, name: 'Jiskra' })).dataset.sparkler, Nest.SPARKLER.zelvicka);
+                assert.equal(drawn, '1');
+            }
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`tvorové se vejdou: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
             const name = `${viewport.width}-${colorScheme}`;

@@ -1476,3 +1476,34 @@ test('usazení: fénix od fáze 3 sedí níž (nohy na mechu), ostatní druhy be
     const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'input.css'), 'utf8');
     for (const n of [17, 19, 20]) assert.match(css, new RegExp(`\\.hn-sink-${n} \\{ translate: 0 ${n}%; \\}`));
 });
+
+// Prskavka dospělé želvičky (docs/SOVICKA.md oddíl 21): hrot v obrázku je jen v nest.js SPARKLER, CSS ho má stejně, HTML bez inline stylů
+test('prskavka: jen dospělá želvička, poloha hrotu v CSS jako v nest.js, jiskry jako třídy', () => {
+    const Album = require('../nest-album.js');
+    assert.deepEqual(Object.keys(Nest.SPARKLER), ['zelvicka']);
+    assert.deepEqual(Nest.sparklerOf('zelvicka', 5), Nest.SPARKLER.zelvicka);
+    assert.deepEqual(Nest.sparklerOf('zelvicka~zlata', 5), Nest.SPARKLER.zelvicka, 'i v barvě');
+    for (const p of [1, 2, 3, 4]) assert.equal(Nest.sparklerOf('zelvicka', p), null, `fáze ${p}`);
+    for (const sp of Nest.SPECIES_IDS.filter(sp => sp !== 'zelvicka')) assert.equal(Nest.sparklerOf(sp, 5), null, sp);
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'input.css'), 'utf8');
+    for (const [sp, [x, y]] of Object.entries(Nest.SPARKLER)) {
+        const rule = css.match(new RegExp(`\\.hn-prsk-${sp} \\{ left: ([\\d.]+)%; top: ([\\d.]+)%; \\}`));
+        assert.ok(rule, `${sp}: .hn-prsk-${sp} v CSS`);
+        assert.deepEqual([Number(rule[1]), Number(rule[2])], [x * 100, y * 100].map(v => Math.round(v * 10) / 10));
+    }
+    const html = Album.sparkler('zelvicka~mechova', 5);
+    assert.equal((html.match(/hn-prsk-dot/g) || []).length, 20);
+    assert.equal((Album.sparkler('zelvicka', 5, true).match(/hn-prsk-dot/g) || []).length, 10, 'malá velikost: polovina jisker');
+    assert.match(html, /class="hn-prsk hn-prsk-zelvicka /);
+    assert.match(html, /hn-prsk-glow/);
+    assert.doesNotMatch(html, /style=/);
+    assert.equal(Album.sparkler('zelvicka', 4), '');
+    assert.equal(Album.sparkler('dracek', 5), '');
+    // Každá jiskra má v CSS úhel a animaci, animuje se jen transform a opacity
+    for (let i = 0; i < 20; i++) assert.match(css, new RegExp(`\\.hn-pr${i} > \\.hn-prsk-dot \\{ --hn-pd: \\d+%; animation: hnPrsk(Pop)? `), `jiskra ${i}`);
+    for (const name of ['hnPrsk', 'hnPrskPop', 'hnPrskGlow']) {
+        const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n?\\}\\n`))[1];
+        const props = [...body.matchAll(/([a-z-]+):/g)].map(m => m[1]);
+        assert.ok(props.length && props.every(p => p === 'opacity' || p === 'transform'), `${name}: ${props}`);
+    }
+});

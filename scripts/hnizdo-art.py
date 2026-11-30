@@ -146,6 +146,18 @@ PANO_MAX = 300_000
 SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (zdroj 1024)
 SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od vnějšího kraje tmavého obrysu (obrys má asi 9 px)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
+# Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
+# výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
+# a malá teplá záře na hrotu; jiskry animuje hra (nest.js SPARKLER, nest-ui.js). Souřadnice v pixelech zdroje 1024²:
+# center, r = kruh, ve kterém jiskry jsou; edge = vnější kraj krémového okraje hlavy (lomená čára zhora dolů, vlevo od ní se nic
+# nemění); tip, hand = hrot a spodek tyčinky, stick = polovina šířky tyčinky s tmavým obrysem; rim, rim_from = do jaké vzdálenosti
+# od osy a od kolika px pod hrotem patří k tyčince krémový okraj; glow, glow_r = střed a poloměr záře.
+SPARKLERS = {
+    'hnizdo-zelvicka-5': {'center': (845, 358), 'r': 125, 'tip': (837, 374), 'hand': (762, 640), 'stick': 13, 'rim': 30, 'rim_from': 28,
+                          'glow': (840, 366), 'glow_r': 15,
+                          'edge': [(735, 225), (743, 240), (760, 257), (773, 273), (785, 300), (792, 330), (793, 360), (791, 387), (785, 413),
+                                   (777, 433), (770, 447), (755, 470), (740, 490)]},
+}
 LINE = 0.90       # spodní kraj samolepky (krémového okraje) v podílu výšky; nohy sov a spodek vajec jsou asi v 88 %
 # Jiskry kolem předmětu mimo krémový okraj by na světlém pozadí nechaly tmavé lemy: vně okraje zmizí vše (topic-icons.py STICKER)
 icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 'predmet-zlaty-pamlsek', 'predmet-boruvky', 'predmet-koprivy', 'predmet-krevetky', 'predmet-orisky'}
@@ -159,7 +171,100 @@ def items():
 
 
 def src(name):
-    return os.path.join(SRC, name + '.png')
+    path = os.path.join(SRC, name + '.png')
+    base = next((b for b in SPARKLERS if name == b or name.startswith(b + '-')), None)
+    return sparkler_src(name, base, path) if base and os.path.exists(path) else path
+
+
+_SPARKLER_CACHE = {}
+
+
+def sparkler_zone(spec, shape):
+    """Oblast prskavky (zdroj 1024²): zone = kruh kolem jisker vpravo od hlavy (bool), keep = co v ní zůstane (0–1: tyčinka,
+    její krémový okraj níž na tyčince a malá záře na hrotu), glow = jen záře mimo tyčinku (0–1)."""
+    h, w = shape
+    yy, xx = np.mgrid[:h, :w].astype(np.float32)
+    cx, cy = spec['center']
+    ey, ex = zip(*[(p[1], p[0]) for p in spec['edge']])
+    edge = np.interp(yy, ey, ex, left=w, right=w)
+    zone = ((xx - cx) ** 2 + (yy - cy) ** 2 < spec['r'] ** 2) & (xx > edge + 1)
+    tip, hand = np.array(spec['tip'], np.float32), np.array(spec['hand'], np.float32)
+    d = hand - tip
+    length = float(np.hypot(*d))
+    u = d / length
+    t = (xx - tip[0]) * u[0] + (yy - tip[1]) * u[1]
+    dist = np.abs((xx - tip[0]) * u[1] - (yy - tip[1]) * u[0])
+    stick = (t >= 0) & (t <= length) & (dist < spec['stick'])
+    gx, gy = spec['glow']
+    gd = np.hypot(xx - gx, yy - gy)
+    glow = np.clip((spec['glow_r'] - gd) / 6 + 1, 0, 1) * ~stick
+    return zone, stick, glow, t, dist
+
+
+def sparkler_src(name, base, path):
+    """Zdroj bez statických paprsků a jisker prskavky (docs/OBRAZKY.md oddíl 51): v oblasti jisker se vše kromě tyčinky (s krémovým
+    okrajem níž na tyčince) a malé záře na hrotu přebarví na pozadí samolepky, takže je cut() odřízne. Výrazy mají oblast z těla
+    (generátor jiskry v každém výrazu nakreslil trochu jinak a rozdíl by se jinak vzal jako změna očí). Upravený zdroj se uloží
+    do dočasné složky a dál se pracuje s ním (raw, cut, maska scény, výrazy)."""
+    if name in _SPARKLER_CACHE: return _SPARKLER_CACHE[name]
+    spec = SPARKLERS[base]
+    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    if name != base:
+        body = np.asarray(Image.open(src(base)).convert('RGB')).astype(np.float32)
+        zone = sparkler_zone(spec, a.shape[:2])[0]
+        zone = cv2.dilate(zone.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        a[zone] = body[zone]
+    else:
+        zone, stick, glow, t, dist = sparkler_zone(spec, a.shape[:2])
+        border = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
+        bg = np.median(border, axis=0)
+        # Krémový okraj tyčinky (níž, kam záře nesahá): světlé, teplé, málo syté pixely u tyčinky (žluté paprsky mají modrou složku nízko)
+        cream = (a.min(axis=2) > 175) & (a[..., 0] >= a[..., 2]) & (t > spec['rim_from']) & (dist < spec['rim'])
+        cream = cv2.dilate(cream.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        solid = (stick | cream | (glow > 0)).astype(np.uint8)
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(solid)
+        solid = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 300])   # odlétlé kousky jisker pryč
+        keep = np.maximum(solid.astype(np.float32), glow)
+        keep = np.where(zone, cv2.GaussianBlur(keep, (0, 0), 0.8), 1.0)
+        # Mezi krémovým okrajem hlavy a ručně odečtenou čarou zbyde tmavé pozadí prosvícené září: kousek vlevo od čáry se na pozadí
+        # přebarví vše, co není krémové (krémový okraj je asi 11 px široký, k tmavému obrysu hlavy se tak nedojde)
+        near = sparkler_zone(dict(spec, edge=[(x - 8, y) for x, y in spec['edge']]), a.shape[:2])[0] & ~zone
+        keep[near & ~((a.min(axis=2) > 150) & (a[..., 0] >= a[..., 2]))] = 0
+        keep = keep[..., None]
+        a = a * keep + bg * (1 - keep)
+    out = os.path.join(_tmp_dir(), name.replace('/', '_') + '.png')
+    Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).save(out)
+    _SPARKLER_CACHE[name] = out
+    return out
+
+
+def _tmp_dir():
+    import tempfile
+    if 'dir' not in _SPARKLER_CACHE: _SPARKLER_CACHE['dir'] = tempfile.mkdtemp(prefix='hnizdo-prskavka-')
+    return _SPARKLER_CACHE['dir']
+
+
+def sparkler_glow(name, arr):
+    """Záře na hrotu jako průsvitná vrstva: barva se odečte od pozadí (α = jak moc je jasnější než pozadí, barva odmíchaná),
+    jinak by cut() z tmavého pozadí prosvíceného září udělal neprůhledný tmavě oranžový kotouč."""
+    base = next((b for b in SPARKLERS if name == b or name.startswith(b + '-')), None)
+    if not base: return arr
+    spec = SPARKLERS[base]
+    a = raw(name)
+    zone, stick, glow, _, _ = sparkler_zone(spec, a.shape[:2])
+    border = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
+    bg = np.median(border, axis=0)
+    region = zone & (glow > 0)
+    alpha = np.clip(((a - bg) / (255 - bg)).max(axis=2), 0, 1)
+    # Měkký okraj: průsvitnost plynule ubývá ke kraji kruhu záře (jinak by byl vidět jeho ostrý obvod)
+    yy, xx = np.mgrid[:a.shape[0], :a.shape[1]].astype(np.float32)
+    gd = np.hypot(xx - spec['glow'][0], yy - spec['glow'][1]) / (spec['glow_r'] + 6)
+    fade = np.clip(1 - gd ** 2, 0, 1) ** 1.5
+    rgb = np.clip((a - bg * (1 - alpha[..., None])) / np.maximum(alpha[..., None], 1e-3), 0, 255)
+    arr = arr.copy()
+    arr[region, :3] = rgb[region]
+    arr[region, 3] = (alpha * fade)[region] * 255
+    return arr
 
 
 def raw(name):
@@ -257,7 +362,7 @@ def owl_cutout(name):
         fill = cv2.dilate(np.isin(labels, holes).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
         arr = arr.copy()
         arr[fill] = np.dstack([raw(name), np.full(alpha.shape, 255, np.float32)])[fill]
-    return arr
+    return sparkler_glow(name, arr)
 
 
 def owls(species, phase, wanted):
@@ -461,6 +566,14 @@ def cream_ratio(px):
 def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
     m = scene_alpha(a, alpha, rim) * 255
+    base = SPARKLERS.get(name)
+    if base:
+        # Záře na hrotu prskavky leží mimo obrys, ve scéně se ale oříznout nemá
+        # a tyčinka bez krémového okraje u hrotu (výplň od okraje by do ní vtekla hrotem): celá tyčinka zúžená o SCENE_INSET
+        zone, stick, glow, _, dist = sparkler_zone(base, alpha.shape)
+        stick = cv2.GaussianBlur((stick & (dist < base['stick'] - SCENE_INSET)).astype(np.float32), (0, 0), 1.1)
+        m = np.where(zone & (glow > 0), np.maximum(m, alpha), m)
+        m = np.maximum(m, stick * alpha)
     return save(np.dstack([np.full_like(m, 255)] * 3 + [m]), f'{name}-scena', dy, quality=80)
 
 
