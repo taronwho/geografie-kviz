@@ -56,7 +56,10 @@
         albatros: { name: 'Albatros stěhovavý', short: 'Albatros', tier: 'super', g: 'm', wings: true, fact: 'Má největší rozpětí křídel ze všech žijících ptáků, až 3,5 metru. Nad mořem umí plachtit celé hodiny skoro bez mávnutí.' },
         slepice: { name: 'Slepice domácí', short: 'Slepice', tier: 'super', g: 'f', wings: true, fact: 'Pochází z kura bankivského z lesů jihovýchodní Asie. Koupe se v prachu, aby měla čisté peří.' },
         pstros: { name: 'Pštros dvouprstý', short: 'Pštros', tier: 'super', g: 'm', wings: true, fact: 'Největší žijící pták, snáší i největší vejce. Létat neumí, ale běží rychlostí až 70 km/h.' },
-        ptakopysk: { name: 'Ptakopysk podivný', short: 'Ptakopysk', tier: 'super', g: 'm', wings: false, fact: 'Savec, který klade vejce. Mláďata pijí mléko, které matce vytéká přímo z kůže na břiše.' }
+        ptakopysk: { name: 'Ptakopysk podivný', short: 'Ptakopysk', tier: 'super', g: 'm', wings: false, fact: 'Savec, který klade vejce. Mláďata pijí mléko, které matce vytéká přímo z kůže na břiše.' },
+        // Vánoční tvor (docs/SOVICKA.md oddíl 16): líhne se jen z Vánočního vejce (sváteční, season) a bydlí ve vlastním hnízdě navíc,
+        // ve Vánočním krmítku (home); z Sovího lesa se vrací tam, ne do hnízda. Kresba je sameček (červené bříško).
+        hyl: { name: 'Hýl obecný', short: 'Hýlek', say: 'hýlek', tier: 'super', season: 'vanoce', home: 'krmitko', g: 'm', wings: true, fact: 'V zimě k nám hýli přilétají ze severu a rádi chodí ke krmítkům. Sameček má červené bříško, samička šedorůžové. Hnízdí v hustých smrcích a jejich vejce jsou světle modrozelená s tmavými tečkami.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Fáze 0 = vejce; GROW[i] = celkový počet dnů růstu, kdy fáze i začíná (dospělá = 70)
@@ -147,13 +150,28 @@
         zlate: { sp: 'slepice', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky… Že by slepička?', fx: '#f0c040' },
         obri: { sp: 'pstros', name: 'Obří vejce', hint: 'Obří a těžké… Že by největší pták?', fx: '#efe3c4' },
         ricni: { sp: 'ptakopysk', name: 'Říční vejce', hint: 'Měkké jako kůže, s vlnkami řeky… Že by ptakopysk?', fx: '#b98d62' },
-        vanocni: { sp: 'tucnak', name: 'Vánoční vejce', hint: 'Sněhové vločky a cesmína… Že by někdo z ledové Antarktidy?', fx: '#d9443c', season: 'vanoce' },
+        // Vánoční vejce od Vánoc 2026 vylíhne hýlka (dřív tučňáka: vejce, která už vznikla, mají druh uložený v c.sp a líhnou se dál
+        // podle něj); jde rovnou do Vánočního krmítka (deliverEgg)
+        vanocni: { sp: 'hyl', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou… Že by zimní ptáček?', fx: '#8ccfc6', season: 'vanoce' },
         velikonocni: { sp: 'slepice', name: 'Velikonoční vejce', hint: 'Malovaná kraslice… Že by slepička?', fx: '#ef6a3a', season: 'velikonoce' },
         halloweenske: { sp: 'dracek', name: 'Halloweenské vejce', hint: 'Dýně a netopýři… Že by dráček?', fx: '#8a55c4', season: 'halloween' }
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
     const isSuperEgg = (eg) => Boolean(eg) && has(EGG_SHAPES, eg.s) && EGG_SHAPES[eg.s].tier === 'super';
+    // Kde tvor bydlí (c.w): hnízdo, nebo Vánoční krmítko – hnízdo navíc jen pro Vánočního tvora (SPECIES[…].home). Vejce zná svůj druh
+    // už od vzniku (c.sp), takže i vejce ví, kam patří.
+    const HOMES = ['nest', 'krmitko'];
+    const homeOf = (sp) => (SPECIES[sp] && SPECIES[sp].home) || 'nest';
+    const placeOf = (c) => homeOf(c && c.sp);
+    // Nápověda u super vejce: vejce, které vzniklo dřív s jiným tvorem (Vánoční vejce s tučňákem), napoví podle svého tvora
+    const eggHint = (c) => {
+        const shape = c && EGG_SHAPES[c.eg.s];
+        if (!shape || shape.tier !== 'super') return '';
+        if (!c.sp || shape.sp === c.sp) return shape.hint;
+        const own = SUPER_SHAPES.find(id => SUPER_EGGS[id].sp === c.sp && !SUPER_EGGS[id].season);
+        return own ? SUPER_EGGS[own].hint : shape.hint;
+    };
     const EGG_COLORS = {
         kremova: 'Krémové', modra: 'Modré', zelena: 'Zelené', ruzova: 'Růžové', fialova: 'Fialové', hneda: 'Hnědé', zlata: 'Zlatavé', seda: 'Šedé'
     };
@@ -260,7 +278,7 @@
     const cleanDays = (list, max) => (Array.isArray(list) ? [...new Set(list.filter(isDay))].sort().slice(-max) : []);
     const ALL_NEEDS = Object.keys(NEEDS);
     const ILL_IDS = Object.keys(ILLS);
-    const WHERE = ['nest', 'sklad', 'forest', 'wait', 'memory'];
+    const WHERE = ['nest', 'krmitko', 'sklad', 'forest', 'wait', 'memory'];
     const ENDS = ['', 'flown', 'cooled', 'given', 'wild'];
     const cleanCreature = (raw) => {
         if (!isObject(raw)) return null;
@@ -376,7 +394,9 @@
         const span = GROW[phase + 1] - GROW[phase];
         return { phase, name: names[phase], left: GROW[phase + 1] - g, pct: Math.round((g - GROW[phase]) / span * 100), next: names[phase + 1], scale: scaleOf(c) };
     };
-    const needsOf = (c) => (c.w !== 'nest' && c.w !== 'wait' ? [] : !c.hatched ? ['teplo'] : phaseOf(c) >= 5 ? [] : OWL_NEEDS);
+    // Péči potřebuje tvor v hnízdě, v krmítku a mladý tvor, který čeká u babičky sovy (po návratu do hnízda)
+    const inHome = (c) => Boolean(c) && HOMES.includes(c.w);
+    const needsOf = (c) => (!inHome(c) && c.w !== 'wait' ? [] : !c.hatched ? ['teplo'] : phaseOf(c) >= 5 ? [] : OWL_NEEDS);
     // Holátko bez odpočinku (tepla v hnízdě) a vejce bez tepla dostanou rýmu, jinak nemoc podle potřeby
     const illFor = (c, need) => (need === 'teplo' || (need === 'odpocinek' && phaseOf(c) === 1) ? 'ryma' : ILL_IDS.find(id => ILLS[id].need === need));
     const startOf = (c) => maxDay(c.got, c.hatched);
@@ -389,7 +409,10 @@
     const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...ILLS[id], since: c.sick[id] }));
     const neglect = (state, c, today) => effDays(state, lastCare(c), today);
     const personality = (c, id) => (phaseOf(c) >= PERSONALITY_FROM ? PERSONALITIES[hash(`${id}|povaha`) % PERSONALITIES.length] : null);
-    const nestId = (state) => Object.keys(state.c).find(id => state.c[id].w === 'nest') || '';
+    // Kdo je v hnízdě (place 'nest'), nebo ve Vánočním krmítku ('krmitko'); v každém nejvýš jeden (resolveNest)
+    const homeId = (state, place = 'nest') => Object.keys(state.c).find(id => state.c[id].w === place) || '';
+    const nestId = (state) => homeId(state, 'nest');
+    const krmitkoId = (state) => homeId(state, 'krmitko');
     const checklist = (state, c, today) => {
         const needs = needView(state, c, today);
         return { total: needs.length, done: needs.filter(need => need.today).length, needs };
@@ -403,27 +426,33 @@
             if (left >= 3) return { id: 'cold', expr: 'base', text: 'Vejce chladne' };
             return { id: 'ok', expr: 'base', text: hatchReady(c) ? 'Už se líhne!' : 'Vejce je v teple' };
         }
-        if (phaseOf(c) >= 5) return { id: 'adult', expr: 'base', text: 'Je spokojená' };
-        if (phaseOf(c) >= 5) return { id: 'adult', expr: 'base', text: 'Je spokojená' };
+        // Texty podle rodu tvora (sovy a slepice ženský, ostatní tvorové mužský)
+        const f = (fem, masc) => (SPECIES[c.sp] && SPECIES[c.sp].g === 'm' ? masc : fem);
+        if (phaseOf(c) >= 5) return { id: 'adult', expr: 'base', text: f('Je spokojená', 'Je spokojený') };
         const sick = sickList(c);
-        if (sick.length) return { id: 'sick', expr: 'smutne', text: `Nemocná: ${sick[0].name}` };
+        if (sick.length) return { id: 'sick', expr: 'smutne', text: `${f('Nemocná', 'Nemocný')}: ${sick[0].name}` };
         const left = neglect(state, c, today);
-        if (left >= 8) return { id: 'weak', expr: 'smutne', text: 'Je velmi slabá' };
-        if (left >= 3) return { id: 'sad', expr: 'smutne', text: 'Je smutná' };
+        if (left >= 8) return { id: 'weak', expr: 'smutne', text: f('Je velmi slabá', 'Je velmi slabý') };
+        if (left >= 3) return { id: 'sad', expr: 'smutne', text: f('Je smutná', 'Je smutný') };
         const list = checklist(state, c, today);
-        if (list.total && list.done === list.total) return { id: 'happy', expr: 'stastne', text: 'Je spokojená' };
+        if (list.total && list.done === list.total) return { id: 'happy', expr: 'stastne', text: f('Je spokojená', 'Je spokojený') };
         const hungry = list.needs.find(need => need.id === 'hlad' && !need.today);
         if (hungry && hungry.days >= 1) return { id: 'hungry', expr: 'velke', text: 'Má hlad' };
         return { id: 'ok', expr: 'base', text: 'Čeká na péči' };
     };
     // Varování podle dnů bez péče (oddíl 5 návrhu): null = vše v pořádku
     const warning = (state, c, today) => {
-        if (!c || c.w !== 'nest' || phaseOf(c) >= 5) return null;
+        if (!c || !inHome(c) || phaseOf(c) >= 5) return null;
         const left = neglect(state, c, today);
         const egg = !c.hatched;
-        if (left >= 8) return { level: 3, text: egg ? 'Poslední varování: vejce skoro vychladlo. Zahřej ho, ať se vylíhne.' : 'Poslední varování: sovička je velmi slabá a sedí schoulená. Postarej se o ni, ať neodletí.' };
-        if (left >= 5) return { level: 2, text: egg ? 'Vejce dlouho nikdo nezahřál.' : 'Sovička je dlouho bez péče.' };
-        if (left >= 3) return { level: 1, text: egg ? 'Vejce chladne a líhnutí stojí.' : 'Sovička je smutná a neroste.' };
+        // Sovička, nebo super vzácný tvor jménem druhu (hýlek, dráček…) a v jeho rodu
+        const sp = isSuperSp(c.sp) ? SPECIES[c.sp] : null;
+        const who = sp ? sp.say || sp.short.toLowerCase() : 'sovička';
+        const Who = who.charAt(0).toUpperCase() + who.slice(1);
+        const f = (fem, masc) => (sp && sp.g === 'm' ? masc : fem);
+        if (left >= 8) return { level: 3, text: egg ? 'Poslední varování: vejce skoro vychladlo. Zahřej ho, ať se vylíhne.' : `Poslední varování: ${who} je velmi ${f('slabá', 'slabý')} a sedí ${f('schoulená', 'schoulený')}. Postarej se o ${f('ni', 'něj')}, ať neodletí.` };
+        if (left >= 5) return { level: 2, text: egg ? 'Vejce dlouho nikdo nezahřál.' : `${Who} je dlouho bez péče.` };
+        if (left >= 3) return { level: 1, text: egg ? 'Vejce chladne a líhnutí stojí.' : `${Who} je ${f('smutná', 'smutný')} a neroste.` };
         return null;
     };
 
@@ -544,7 +573,7 @@
                 events.push({ kind: 'stored-cooled', id, feathers: STORE_COOL_FEATHERS });
                 continue;
             }
-            if (c.w !== 'nest') continue;
+            if (!inHome(c)) continue;
             // Při hlídání a u vejce, které se už líhne (čeká jen na hráče), se nic nezhorší
             if (inSit(state, today) || hatchReady(c)) continue;
             // Nemoc: 5 dnů bez potřeby (od péče nebo posledního vyléčení)
@@ -581,17 +610,22 @@
         resolveNest(state, today, now);
         return { state, events };
     };
-    // Nejvýš jedna sovička v hnízdě (po sloučení dvou zařízení): zůstane ta, která potřebuje péči a je dál (dospělá ustoupí, nic
-    // nepotřebuje); vejce jde do skladu, mladá sovička čeká u babičky, dospělá do Sovího lesa
+    // Nejvýš jedna sovička v hnízdě a jeden tvor ve Vánočním krmítku (po sloučení dvou zařízení): zůstane ten, kdo potřebuje péči a je
+    // dál (dospělý ustoupí, nic nepotřebuje); vejce jde do skladu, mladý tvor čeká u babičky, dospělý do Sovího lesa. Kdo do místa
+    // nepatří (v krmítku bydlí jen Vánoční tvor a ten jen tam), uhne stejně; běžná hra to nedovolí, jen poškozený či cizí stav.
+    const moveAside = (c, today, now) => {
+        c.at = now;
+        if (!c.hatched) { c.w = 'sklad'; c.st = today; } else if (isAdult(c)) { c.w = 'forest'; c.adult = c.adult || today; } else c.w = 'wait';
+    };
     const resolveNest = (state, today, now) => {
-        const ids = Object.keys(state.c).filter(id => state.c[id].w === 'nest');
-        if (ids.length <= 1) return;
-        const rank = (c) => (isAdult(c) ? -1 : growth(c));
-        ids.sort((a, b) => rank(state.c[b]) - rank(state.c[a]) || (lastCare(state.c[b]) > lastCare(state.c[a]) ? 1 : lastCare(state.c[b]) < lastCare(state.c[a]) ? -1 : a < b ? -1 : 1));
-        for (const id of ids.slice(1)) {
-            const c = state.c[id];
-            c.at = now;
-            if (!c.hatched) { c.w = 'sklad'; c.st = today; } else if (isAdult(c)) { c.w = 'forest'; c.adult = c.adult || today; } else c.w = 'wait';
+        for (const place of HOMES) {
+            const here = () => Object.keys(state.c).filter(id => state.c[id].w === place);
+            for (const id of here()) if (placeOf(state.c[id]) !== place) moveAside(state.c[id], today, now);
+            const ids = here();
+            if (ids.length <= 1) continue;
+            const rank = (c) => (isAdult(c) ? -1 : growth(c));
+            ids.sort((a, b) => rank(state.c[b]) - rank(state.c[a]) || (lastCare(state.c[b]) > lastCare(state.c[a]) ? 1 : lastCare(state.c[b]) < lastCare(state.c[a]) ? -1 : a < b ? -1 : 1));
+            for (const id of ids.slice(1)) moveAside(state.c[id], today, now);
         }
     };
 
@@ -607,11 +641,13 @@
         return true;
     };
     const fail = (state, reason) => ({ state, ok: false, reason });
-    const care = (input, today, need, itemId = null, now = Date.now()) => {
+    // place: 'nest' (hnízdo), nebo 'krmitko' (Vánoční krmítko); péče, léky, urychlovače i líhnutí fungují v obou stejně
+    const emptyText = (place) => (place === 'krmitko' ? 'Krmítko je prázdné.' : 'Hnízdo je prázdné.');
+    const care = (input, today, need, itemId = null, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const id = nestId(state);
+        const id = homeId(state, place);
         const c = id ? state.c[id] : null;
-        if (!c) return fail(input, 'Hnízdo je prázdné.');
+        if (!c) return fail(input, emptyText(place));
         if (inSit(state, today)) return fail(input, 'Teď hlídá babička sova.');
         if (!needsOf(c).includes(need)) return fail(input, 'Tohle teď nepotřebuje.');
         if (c.done[need] === today) return fail(input, 'Na dnes už hotovo.');
@@ -626,9 +662,9 @@
         const after = settle(state, today, now);
         return { state: after.state, ok: true, grew, events: after.events };
     };
-    const cure = (input, today, itemId, now = Date.now()) => {
+    const cure = (input, today, itemId, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const id = nestId(state);
+        const id = homeId(state, place);
         const c = id ? state.c[id] : null;
         const item = ITEMS[itemId];
         if (!c || !item || !item.cure) return fail(input, 'Tohle není lék.');
@@ -641,9 +677,9 @@
         settleDay(state, id, today);
         return { state: settle(state, today, now).state, ok: true, cured: targets.map(ill => ill.id) };
     };
-    const boost = (input, today, itemId, now = Date.now()) => {
+    const boost = (input, today, itemId, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const id = nestId(state);
+        const id = homeId(state, place);
         const c = id ? state.c[id] : null;
         const item = ITEMS[itemId];
         if (!c || !item || !item.boost) return fail(input, 'Tohle není urychlovač.');
@@ -656,9 +692,9 @@
         const after = settle(state, today, now);
         return { state: after.state, ok: true, events: after.events };
     };
-    const hatch = (input, today, name, now = Date.now()) => {
+    const hatch = (input, today, name, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const id = nestId(state);
+        const id = homeId(state, place);
         const c = id ? state.c[id] : null;
         if (!c || !hatchReady(c)) return fail(input, 'Vejce se ještě nelíhne.');
         c.hatched = today;
@@ -753,6 +789,8 @@
     const TRAINING_MAX = 3;
     const started = (state) => Boolean(Object.keys(state.c).length);
     const eggInNest = (state) => { const id = nestId(state); return Boolean(id) && !state.c[id].hatched; };
+    // Kolik vajec se zahřívá (hnízdo a Vánoční krmítko): každé potřebuje denně dečku
+    const eggsInHomes = (state) => HOMES.filter(place => { const id = homeId(state, place); return Boolean(id) && !state.c[id].hatched; }).length;
     const WARM_CHANCE = 0.35;
     const reward = (input, game, ctx = {}) => {
         const today = ctx.today;
@@ -777,13 +815,16 @@
             add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|1`)));
             add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|2`)));
             if (rand(seed, `${key}|3`) < 0.3) add(rand(seed, `${key}|4`) < 0.6 ? 'koupel' : 'hrebinek');
-            const id = nestId(state);
-            if (id) {
-                const items = balance(state).items;
-                for (const ill of sickList(state.c[id])) if (!(items[ill.cure] > 0) && !(items.lekarnicka > 0)) add(ill.cure);
+            // (v hnízdě i ve Vánočním krmítku: každý nemocný tvor potřebuje svůj lék, lékárnička vyléčí kohokoli)
+            const items = balance(state).items;
+            const cures = {};
+            for (const place of HOMES) {
+                const id = homeId(state, place);
+                if (id) for (const ill of sickList(state.c[id])) cures[ill.cure] = (cures[ill.cure] || 0) + 1;
             }
-            // S vejcem v hnízdě vždy dečka na další zahřátí (stačí hrát jen Kvíz dne)
-            if (eggInNest(state)) add(WARM_ITEM);
+            for (const [cureId, n] of Object.entries(cures)) for (let k = items[cureId] || 0; k < n && !(items.lekarnicka > 0); k++) add(cureId);
+            // S vejcem v hnízdě vždy dečka na další zahřátí (stačí hrát jen Kvíz dne); s vejcem i v krmítku dvě
+            for (let n = eggsInHomes(state); n > 0; n--) add(WARM_ITEM);
         } else if (game === 'dnes') {
             add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|1`)));
             add(pickWeighted(GAME_ITEMS.basic, rand(seed, `${key}|2`)));
@@ -791,7 +832,7 @@
             add(pickWeighted(GAME_ITEMS[game] || GAME_ITEMS.basic, rand(seed, `${key}|1`)));
         }
         // Ostatní hry dají s vejcem v hnízdě dečku občas (Dnešní otázky častěji)
-        if (game !== 'kviz' && eggInNest(state) && rand(seed, `${key}|decka`) < (game === 'dnes' ? 0.6 : WARM_CHANCE)) add(WARM_ITEM);
+        if (game !== 'kviz' && eggsInHomes(state) && rand(seed, `${key}|decka`) < (game === 'dnes' ? 0.6 : WARM_CHANCE)) add(WARM_ITEM);
         // Lepší věc: malá šance, nejvýš jedna denně, po 20 dnech jistě
         const betterToday = Object.values(state.g).some(g => g.b && g.d === today);
         const pity = dayNum(today) - dayNum(lastBetter(state) || today) >= PITY_DAYS;
@@ -818,8 +859,10 @@
         const eggs = [];
         const give = (key, eggId, why, shape = '') => {
             if (has(state.g, key) || !addSuperEgg(state, seed, eggId, today, now, shape)) return;
-            grant(state, key, today, { e: eggId });
-            eggs.push({ key, id: eggId, why });
+            // Vánoční vejce jde rovnou do Vánočního krmítka (deliverEgg) a Mudrlant k němu přidá 2 dečky na první zahřátí
+            const home = deliverEgg(state, eggId, today, now);
+            grant(state, key, today, placeOf(state.c[eggId]) === 'krmitko' ? { e: eggId, i: { [WARM_ITEM]: WARM_START } } : { e: eggId });
+            eggs.push({ key, id: eggId, why, place: home.place, moved: home.moved });
         };
         for (const n of STREAK_EGGS) if (num(ctx.streak, 100000) >= n) give(`serie|${n}`, `s-${n}-${hash(`${seed}|serie|${n}`).toString(36)}`, 'serie');
         if (rand(seed, `${today}|super`) < SUPER_DAILY) give(`${today}|super`, `u-${hash(`${seed}|${today}|super`).toString(36)}`, 'stesti');
@@ -830,6 +873,19 @@
             if (played >= SEASON_PITY || rand(seed, `${today}|svatek`) < SEASON_CHANCE) give(`svatek|${season.key}`, `v-${season.key}-${hash(`${seed}|${season.key}`).toString(36)}`.slice(0, 40), 'svatek', season.egg);
         }
         return eggs;
+    };
+
+    // Nové vejce Vánočního tvora jde rovnou do Vánočního krmítka (hnízdo navíc: hráč ho vychovává vedle hnízda). Dospělý obyvatel
+    // krmítka se přestěhuje do Sovího lesa (nic nepotřebuje, nikdy neodletí); vejce nebo mládě, o které se hráč v krmítku stará, zůstane
+    // a nové vejce počká ve skladu (nikdy nevychladne). Vrací { place: 'krmitko' | 'sklad', moved: id dospělého, který šel do lesa }.
+    const deliverEgg = (state, id, today, now) => {
+        const c = state.c[id];
+        if (!c || c.w !== 'sklad' || placeOf(c) !== 'krmitko') return { place: c ? c.w : '', moved: '' };
+        const cur = krmitkoId(state);
+        if (cur && !isAdult(state.c[cur])) return { place: 'sklad', moved: '' };
+        if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = now; o.pe = -1; o.peAt = now; o.adult = o.adult || today; }
+        c.w = 'krmitko'; c.st = ''; c.at = now;
+        return { place: 'krmitko', moved: cur };
     };
 
     // --- Turnaj: vítěz často dostane vzácné vejce (app.js volá po skončení turnaje; klíč turnaje, takže jen jednou i na více zařízeních) ---
@@ -901,9 +957,11 @@
         if (!active) return fail(input, 'Nikdo nehlídá.');
         if (active.from === today) delete state.sits[today];
         else state.sits[active.from].to = addDays(today, -1);
-        // Potřeby se po návratu počítají ode dneška (hlídání je „pohlídalo“)
-        const id = nestId(state);
-        if (id) for (const need of needsOf(state.c[id])) state.c[id].done[need] = maxDay(state.c[id].done[need], addDays(today, -1));
+        // Potřeby se po návratu počítají ode dneška (hlídání je „pohlídalo“), v hnízdě i v krmítku
+        for (const place of HOMES) {
+            const id = homeId(state, place);
+            if (id) for (const need of needsOf(state.c[id])) state.c[id].done[need] = maxDay(state.c[id].done[need], addDays(today, -1));
+        }
         return { state, ok: true };
     };
 
@@ -940,48 +998,61 @@
         state.start = state.start || today;
         return { state, ok: true, toNest };
     };
-    // Vejce ze skladu do hnízda (v hnízdě může být jen nevylíhnuté vejce, to se vymění do skladu) a čekající sovička zpět do hnízda
+    // Vejce ze skladu do hnízda (v hnízdě může být jen nevylíhnuté vejce, to se vymění do skladu) a čekající sovička zpět do hnízda.
+    // Vánoční tvor (vejce i mládě) jde do Vánočního krmítka se stejnými pravidly; vrací i place, kam šel.
     const moveToNest = (input, id, today, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];
         if (!c || (c.w !== 'sklad' && c.w !== 'wait')) return fail(input, 'Tohle nejde.');
-        const current = nestId(state);
+        const place = placeOf(c);
+        const current = homeId(state, place);
         if (current) {
             const other = state.c[current];
-            if (isAdult(other)) return fail(input, 'V hnízdě je dospělá sova. Nejdřív ji pošli do Sovího lesa.');
-            if (other.hatched) return fail(input, 'V hnízdě už je sovička.');
+            if (place === 'krmitko') {
+                if (isAdult(other)) return fail(input, 'V krmítku bydlí dospělý hýlek. Nejdřív ho pošli do Sovího lesa.');
+                if (other.hatched) return fail(input, 'V krmítku už je mládě.');
+            } else {
+                if (isAdult(other)) return fail(input, 'V hnízdě je dospělá sova. Nejdřív ji pošli do Sovího lesa.');
+                if (other.hatched) return fail(input, 'V hnízdě už je sovička.');
+            }
             other.w = 'sklad'; other.st = today; other.at = now;
         }
-        if (c.w === 'wait') for (const need of needsOf({ ...c, w: 'nest' })) c.done[need] = maxDay(c.done[need], addDays(today, -1));
+        if (c.w === 'wait') for (const need of needsOf({ ...c, w: place })) c.done[need] = maxDay(c.done[need], addDays(today, -1));
         else c.got = maxDay(c.got, addDays(today, -1));
-        c.w = 'nest'; c.st = ''; c.at = now;
-        return { state, ok: true };
+        c.w = place; c.st = ''; c.at = now;
+        return { state, ok: true, place };
     };
     // Dospělá z hnízda do Sovího lesa (hnízdo pak zůstane prázdné) a zpátky do prázdného hnízda (nebo výměnou za dospělou v hnízdě)
     const sendToForest = (input, id, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];
-        if (!c || c.w !== 'nest' || !isAdult(c)) return fail(input, 'Do Sovího lesa může jen dospělá sova.');
+        if (!c || !inHome(c) || !isAdult(c)) return fail(input, 'Do Sovího lesa může jen dospělá sova.');
         c.w = 'forest'; c.at = now; c.pe = -1; c.peAt = now;
         return { state, ok: true };
     };
-    const canBringHome = (state) => { const id = nestId(state); return !id || isAdult(state.c[id]); };
+    // Z lesa domů: sova do hnízda, Vánoční tvor do Vánočního krmítka (id = kdo jde domů; bez id se ptá na hnízdo)
+    const canBringHome = (state, id = '') => {
+        const place = id && state.c[id] ? placeOf(state.c[id]) : 'nest';
+        const cur = homeId(state, place);
+        return !cur || isAdult(state.c[cur]);
+    };
     const bringHome = (input, id, today, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];
         if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
-        if (!canBringHome(state)) return fail(input, 'Hnízdo není prázdné.');
-        const current = nestId(state);
+        const place = placeOf(c);
+        if (!canBringHome(state, id)) return fail(input, place === 'krmitko' ? 'Krmítko není prázdné.' : 'Hnízdo není prázdné.');
+        const current = homeId(state, place);
         if (current) { state.c[current].w = 'forest'; state.c[current].at = now; state.c[current].pe = -1; state.c[current].peAt = now; }
-        c.w = 'nest'; c.at = now; c.adult = c.adult || today; c.pe = -1; c.peAt = now;
-        return { state, ok: true, swapped: current };
+        c.w = place; c.at = now; c.adult = c.adult || today; c.pe = -1; c.peAt = now;
+        return { state, ok: true, swapped: current, place };
     };
     const sellPrice = (c) => {
         const tier = eggTier(c);
         if (!c.hatched) return tier === 'super' ? 150 : tier === 'vzacne' ? 60 : 20;
         return 20 + 10 * phaseOf(c) + (tier === 'super' ? 100 : tier === 'vzacne' ? 40 : 0);
     };
-    const canSell = (c) => Boolean(c) && (c.w === 'sklad' || c.w === 'wait' || (c.w === 'nest' && phaseOf(c) < 5));
+    const canSell = (c) => Boolean(c) && (c.w === 'sklad' || c.w === 'wait' || (inHome(c) && phaseOf(c) < 5));
     const sell = (input, id, today, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];
@@ -1067,13 +1138,13 @@
             grown: unionDays(x.grown, y.grown, 120), gn: Math.max(x.gn, y.gn), boost: unionDays(x.boost, y.boost, 120),
             done: maxMap(x.done, y.done), sick: maxMap(x.sick, y.sick), cured: maxMap(x.cured, y.cured),
             name: y.nameAt > x.nameAt ? y.name : x.name || y.name, nameAt: Math.max(x.nameAt, y.nameAt), pet: maxDay(x.pet, y.pet),
-            w: newer.w, at: newer.at, adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare,
+            w: y.at === x.at && [x.w, y.w].includes('krmitko') && [x.w, y.w].includes('sklad') ? 'krmitko' : newer.w, at: newer.at, adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare,
             pe: y.peAt > x.peAt ? y.pe : x.pe, peAt: Math.max(x.peAt, y.peAt)
         };
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
             const alive = [x, y].find(item => item.w !== 'memory');
-            out.w = alive ? alive.w : 'nest'; out.end = ''; out.endDay = ''; out.endCare = '';
+            out.w = alive ? alive.w : placeOf(out); out.end = ''; out.endDay = ''; out.endCare = '';
         }
         // Dospělá zůstane dospělá, i kdyby druhé zařízení mělo starší stav; kde je (hnízdo, nebo les), rozhodne novější přesun
         if (out.gn >= GROW[5] && out.hatched) { out.grown = []; out.boost = []; out.sick = {}; out.cured = {}; }
@@ -1126,16 +1197,18 @@
     // a do účtu se nesynchronizuje). Každá funkce vrací { state, ok } jako ostatní a na konci stav usadí k dnešku. ---
     const DEV_NEGLECT = [[0, 'V pořádku'], [3, 'Smutná'], [5, 'Nemocná'], [8, 'Poslední varování'], [13, 'Hrozí odlet'], [14, 'Odletí']];
     const devDone = (state, today, now) => { const after = settle(state, today, now); return { state: after.state, ok: true, events: after.events }; };
-    const devNest = (state) => { const id = nestId(state); return id ? [id, state.c[id]] : [null, null]; };
+    // place: s kým nástroj pracuje – hnízdo ('nest'), nebo Vánoční krmítko ('krmitko'); panel ho bere z obrazovky, ze které se otevřel
+    const devNest = (state, place = 'nest') => { const id = homeId(state, place); return id ? [id, state.c[id]] : [null, null]; };
     // Libovolné vejce do hnízda (co v hnízdě bylo, uhne jako u devEmpty: vejce do skladu, dospělá do lesa, mladá sovička k babičce);
-    // sp = druh, který se vylíhne ('' = náhodně podle vejce)
+    // sp = druh, který se vylíhne ('' = náhodně podle vejce). Vejce Vánočního tvora (Vánoční vejce, hýlek) jde do Vánočního krmítka.
     const devEgg = (input, today, { s: shape = 'ovalne-hladke', c: color = 'kremova', sp = '' } = {}, now = Date.now()) => {
         const state = clone(input);
-        const [, old] = devNest(state);
-        if (old) { old.at = now; if (!old.hatched) { old.w = 'sklad'; old.st = today; } else if (isAdult(old)) old.w = 'forest'; else old.w = 'wait'; }
         const id = `dev-${now.toString(36)}`;
         const egg = newCreature({ s: has(EGG_SHAPES, shape) ? shape : 'ovalne-hladke', c: has(EGG_COLORS, color) ? color : 'kremova' }, today, 'nest', now);
         if (SPECIES_IDS.includes(sp)) egg.sp = sp;
+        egg.w = placeOf(egg);
+        const [, old] = devNest(state, egg.w);
+        if (old) { old.at = now; if (!old.hatched) { old.w = 'sklad'; old.st = today; } else if (isAdult(old)) old.w = 'forest'; else old.w = 'wait'; }
         state.c[id] = egg;
         ensureSeed(state);
         ensureDevice(state);
@@ -1143,10 +1216,10 @@
         return devDone(state, today, now);
     };
     // Fáze: 0 vejce, 'ready' vejce k líhnutí, 1–4 sovička, 5 dospělá (zůstane v hnízdě); potřeby se splní dnešním dnem
-    const devPhase = (input, today, phase, now = Date.now()) => {
+    const devPhase = (input, today, phase, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const [id, c] = devNest(state);
-        if (!c) return fail(input, 'Hnízdo je prázdné.');
+        const [id, c] = devNest(state, place);
+        if (!c) return fail(input, emptyText(place));
         c.grown = []; c.boost = []; c.sick = {}; c.cured = {};
         if (phase === 0 || phase === 'ready') {
             c.hatched = '';
@@ -1164,27 +1237,28 @@
         c.got = minDay(c.got, c.hatched || c.got);
         return devDone(state, today, now);
     };
-    const devSpecies = (input, today, sp, now = Date.now()) => {
+    const devSpecies = (input, today, sp, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const [, c] = devNest(state);
+        const [, c] = devNest(state, place);
         if (!c || !SPECIES_IDS.includes(sp)) return fail(input, 'Tohle nejde.');
+        if (homeOf(sp) !== place) return fail(input, place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : 'Tenhle tvor bydlí ve Vánočním krmítku.');
         c.sp = sp;
         return devDone(state, today, now);
     };
     // Nemoc hned (kind), nebo 'cure' = vyléčit vše
-    const devSick = (input, today, kind, now = Date.now()) => {
+    const devSick = (input, today, kind, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const [, c] = devNest(state);
-        if (!c) return fail(input, 'Hnízdo je prázdné.');
+        const [, c] = devNest(state, place);
+        if (!c) return fail(input, emptyText(place));
         if (kind === 'cure') { for (const ill of ILL_IDS) if (c.sick[ill]) c.cured[ill] = maxDay(today, c.sick[ill]); }
         else if (ILL_IDS.includes(kind)) { c.sick[kind] = today; delete c.cured[kind]; }
         else return fail(input, 'Taková nemoc není.');
         return devDone(state, today, now);
     };
     // Potřeba na úroveň (0–100 po 25): poslední péče před tolika dny, kolik je potřeba na úroveň
-    const devNeed = (input, today, need, level, now = Date.now()) => {
+    const devNeed = (input, today, need, level, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const [, c] = devNest(state);
+        const [, c] = devNest(state, place);
         if (!c || !needsOf(c).includes(need)) return fail(input, 'Tohle teď nepotřebuje.');
         const days = Math.max(0, Math.min(4, Math.round((100 - Number(level)) / 25)));
         const day = addDays(today, -days);
@@ -1194,10 +1268,10 @@
         return devDone(state, today, now);
     };
     // Zanedbání: poslední péče o všechno před N dny (5 = nemoci, 13 = hrozí odlet, 14 = odletí / vejce zchladne)
-    const devNeglect = (input, today, days, now = Date.now()) => {
+    const devNeglect = (input, today, days, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const [, c] = devNest(state);
-        if (!c) return fail(input, 'Hnízdo je prázdné.');
+        const [, c] = devNest(state, place);
+        if (!c) return fail(input, emptyText(place));
         const day = addDays(today, -Math.max(0, Math.floor(days)));
         for (const need of needsOf(c)) c.done[need] = day;
         if (c.got > day) c.got = day;
@@ -1218,24 +1292,25 @@
         state.sits = Object.fromEntries(Object.entries(state.sits).map(([from, sit]) => [shift(from), { ...sit, to: shift(sit.to) }]));
         state.offer.next = shift(state.offer.next);
     };
+    // (s péčí v hnízdě i ve Vánočním krmítku: den, kdy hráč udělal všechno)
     const devDay = (input, today, care = true, now = Date.now()) => {
         const state = clone(input);
         shiftDays(state, -1);
-        const [id, c] = devNest(state);
         const yesterday = addDays(today, -1);
-        if (c && care) {
+        for (const place of HOMES) {
+            const [, c] = devNest(state, place);
+            if (!c || !care) continue;
             for (const need of needsOf(c)) c.done[need] = yesterday;
             if (!sickList(c).length && !hatchReady(c) && phaseOf(c) < 5 && !c.grown.includes(yesterday)) c.grown.push(yesterday);
         }
-        void id;
         return devDone(state, today, now);
     };
     // Dorůst do další fáze (vejce: připravené k líhnutí)
-    const devGrow = (input, today, now = Date.now()) => {
-        const [, c] = devNest(input);
-        if (!c) return fail(input, 'Hnízdo je prázdné.');
-        if (!c.hatched) return devPhase(input, today, 'ready', now);
-        return devPhase(input, today, Math.min(5, phaseOf(c) + 1), now);
+    const devGrow = (input, today, now = Date.now(), place = 'nest') => {
+        const [, c] = devNest(input, place);
+        if (!c) return fail(input, emptyText(place));
+        if (!c.hatched) return devPhase(input, today, 'ready', now, place);
+        return devPhase(input, today, Math.min(5, phaseOf(c) + 1), now, place);
     };
     // Předměty v libovolném počtu (i nad strop), peříčka a vejce do skladu (i nad 5)
     const devGive = (input, today, { items = {}, feathers = 0, eggs = [] } = {}, now = Date.now()) => {
@@ -1258,24 +1333,25 @@
     };
 
     // Prázdné hnízdo: co v něm je, nezmizí (vejce do skladu, dospělá do Sovího lesa, mladá sovička čeká u babičky)
-    const devEmpty = (input, today, now = Date.now()) => {
+    const devEmpty = (input, today, now = Date.now(), place = 'nest') => {
         const state = clone(input);
-        const [id, c] = devNest(state);
-        if (!c) return fail(input, 'Hnízdo už je prázdné.');
+        const [id, c] = devNest(state, place);
+        if (!c) return fail(input, place === 'krmitko' ? 'Krmítko už je prázdné.' : 'Hnízdo už je prázdné.');
         c.at = now;
         if (!c.hatched) { c.w = 'sklad'; c.st = today; } else if (isAdult(c)) c.w = 'forest'; else c.w = 'wait';
         void id;
         return devDone(state, today, now);
     };
     // Dospělá z hnízda do lesa a první (nejstarší) sova z lesa do hnízda
-    const devToForest = (input, today, now = Date.now()) => {
-        const [id] = devNest(input);
-        const result = id ? sendToForest(input, id, now) : fail(input, 'V hnízdě není dospělá sova.');
+    const devToForest = (input, today, now = Date.now(), place = 'nest') => {
+        const [id] = devNest(input, place);
+        const result = id ? sendToForest(input, id, now) : fail(input, place === 'krmitko' ? 'V krmítku není dospělý tvor.' : 'V hnízdě není dospělá sova.');
         return result.ok ? devDone(result.state, today, now) : result;
     };
-    const devFromForest = (input, today, now = Date.now()) => {
-        const id = forest(input)[0];
-        const result = id ? bringHome(input, id, today, now) : fail(input, 'Soví les je prázdný.');
+    // První (nejstarší) obyvatel lesa, který bydlí v place (sova do hnízda, Vánoční tvor do krmítka)
+    const devFromForest = (input, today, now = Date.now(), place = 'nest') => {
+        const id = forest(input).find(f => placeOf(input.c[f]) === place);
+        const result = id ? bringHome(input, id, today, now) : fail(input, place === 'krmitko' ? 'V lese není Vánoční tvor.' : 'Soví les je prázdný.');
         return result.ok ? devDone(result.state, today, now) : result;
     };
     // Odebrat všechny kusy předmětu (např. bez dečky, ať jde vyzkoušet vejce bez tepla)
@@ -1311,17 +1387,24 @@
             name: c.name || (c.hatched ? (c.sp && isSuperSp(c.sp) ? SPECIES[c.sp].short : 'Sovička') : eggName(c.eg)),
             personality: pers, egg: { ...c.eg, tier: eggTier(c) }, hatchReady: hatchReady(c), adult: isAdult(c),
             sick: sickList(c), mood: mood(state, c, today), warning: warning(state, c, today),
-            list: c.w === 'nest' ? checklist(state, c, today) : { total: 0, done: 0, needs: [] }
+            list: inHome(c) ? checklist(state, c, today) : { total: 0, done: 0, needs: [] }, place: c.w, hint: eggHint(c)
         };
     };
+    // Řádek na Dnes: hnízdo a k němu tvor ve Vánočním krmítku (krmitko: jeho přehled, nebo null)
     const homeView = (state, today, playDays) => {
         if (offerDue(state, today, playDays)) return { kind: 'offer' };
         if (!started(state)) return null;
         const id = nestId(state);
-        if (!id) return { kind: 'empty', stored: stored(state).length + waiting(state).length, forest: forest(state).length };
+        const kid = krmitkoId(state);
+        const krmitko = kid ? creatureView(state, kid, today) : null;
+        if (!id) return { kind: 'empty', stored: stored(state).length + waiting(state).length, forest: forest(state).length, krmitko, sit: activeSit(state, today) };
         const view = creatureView(state, id, today);
-        return { kind: 'nest', view, sit: activeSit(state, today) };
+        return { kind: 'nest', view, sit: activeSit(state, today), krmitko };
     };
+    // Vánoční krmítko je vidět (cedulka v Hnízdě), když v něm někdo bydlí, nebo má hráč Vánočního tvora jinde (vejce ve skladu,
+    // mládě u babičky, dospělý v lese), aby ho mohl do krmítka vrátit. Ozdoby (sníh, světýlka) jen o Vánocích (1. 12.–6. 1.).
+    const krmitkoShown = (state) => Object.values(state.c).some(c => placeOf(c) === 'krmitko' && ['krmitko', 'sklad', 'wait', 'forest'].includes(c.w));
+    const isChristmas = (day) => { const season = seasonOf(day); return Boolean(season) && season.id === 'vanoce'; };
     // Obrázky: tělo sovy podle druhu, fáze a výrazu; vejce podle tvaru (barvu doplní třída nest-ui.js)
     const owlArt = (sp, phase, expr = 'base') => `${ART}/hnizdo-${sp}-${Math.max(1, Math.min(5, phase))}${expr && expr !== 'base' ? `-${expr}` : ''}.webp`;
     // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
@@ -1329,6 +1412,8 @@
     // Skořápky při líhnutí: super vzácné vejce má vlastní (z jeho obrázku, scripts/hnizdo-art.py), ostatní obecné přebarvené
     const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${eg.s}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
     const eggArt = (shape) => `${ART}/vejce-${shape}.webp`;
+    // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
+    const sceneArt = (place, tod) => `${ART}/${place === 'krmitko' ? 'krmitko' : 'hnizdo'}-${tod}.webp`;
 
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, PERSONALITIES, PERSONALITY_FROM,
@@ -1341,6 +1426,7 @@
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
         CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
-        STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter
+        STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
+        HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt
     };
 });
