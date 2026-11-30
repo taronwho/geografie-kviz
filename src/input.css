@@ -2499,3 +2499,35 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-perch-src { opacity: 0.3; }
 .hn-free-perch.hn-drop-on .hn-free-ring { border-style: solid; background: radial-gradient(closest-side, rgb(255 226 140 / 0.85), rgb(255 214 120 / 0.3) 70%, transparent); }
 .hn-perch.hn-drop-on::before { content: ''; position: absolute; left: -8%; right: -8%; top: -4%; bottom: -6%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 226 150 / 0.9), rgb(255 222 140 / 0.35) 58%, transparent); pointer-events: none; }
+
+/* Barvy tvorů a Album sbírky (nest-album.js, docs/SOVICKA.md oddíl 19). Vzorek barvy: --hn-color nastaví nest-ui.js tint() z data-fx-color.
+   Siluety neodhalených tvorů v Albu (jen tvar, bez barvy) a jemný třpyt třpytivých barev: pět jiskřiček v obrysu tvora, jen transform
+   a opacity, při „omezit pohyb“ stojí jako slabé tečky. */
+.hn-swatch { background-color: var(--hn-color, #d9c6a0); box-shadow: inset 0 0 0 1px rgb(60 40 20 / 0.35), 0 1px 0 rgb(255 255 255 / 0.5); }
+.hn-swatch-orig { background-image: conic-gradient(#7fb069, #e8a85a, #d8737f, #7a9bd8, #7fb069); }
+.hn-swatch-mystery { background-color: rgb(120 90 60 / 0.16); color: var(--hn-ink); }
+.hn-silhouette { filter: brightness(0); opacity: 0.16; }
+.hn-progress { appearance: none; -webkit-appearance: none; border: 0; border-radius: 9999px; overflow: hidden; background: rgb(120 90 60 / 0.18); color: #c9952f; }
+.hn-progress::-webkit-progress-bar { background: rgb(120 90 60 / 0.18); border-radius: 9999px; }
+.hn-progress::-webkit-progress-value { background: linear-gradient(90deg, #e2b236, #c98a2a); border-radius: 9999px; }
+.hn-progress::-moz-progress-bar { background: linear-gradient(90deg, #e2b236, #c98a2a); border-radius: 9999px; }
+.hn-spark { width: 9%; aspect-ratio: 1; opacity: 0.55; background: radial-gradient(closest-side, #fffbe6, rgb(255 236 160 / 0.9) 35%, rgb(255 214 110 / 0) 72%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.hn-spark-0 { left: 30%; top: 28%; }
+.hn-spark-1 { left: 60%; top: 40%; width: 7%; }
+.hn-spark-2 { left: 40%; top: 58%; width: 6%; }
+.hn-spark-3 { left: 66%; top: 66%; width: 8%; }
+.hn-spark-4 { left: 24%; top: 46%; width: 5%; }
+@media (prefers-color-scheme: dark) {
+    .hn-swatch { box-shadow: inset 0 0 0 1px rgb(255 236 200 / 0.3); }
+    .hn-swatch-mystery { background-color: rgb(255 236 200 / 0.12); }
+    .hn-silhouette { filter: brightness(0) invert(1); opacity: 0.14; }
+    .hn-progress, .hn-progress::-webkit-progress-bar { background: rgb(255 236 200 / 0.12); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .hn-spark { opacity: 0; animation: hnSpark 3.4s ease-in-out infinite; }
+    .hn-spark-1 { animation-delay: -0.7s; }
+    .hn-spark-2 { animation-delay: -1.5s; }
+    .hn-spark-3 { animation-delay: -2.2s; }
+    .hn-spark-4 { animation-delay: -2.9s; }
+}
+@keyframes hnSpark { 0%, 62%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 74% { opacity: 1; transform: scale(1) rotate(25deg); } 86% { opacity: 0; transform: scale(0.5) rotate(45deg); } }
