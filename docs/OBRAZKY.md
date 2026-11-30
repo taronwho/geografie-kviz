@@ -7322,7 +7322,7 @@ Zdroje `branding/sova-vek-2.jpg` … `sova-vek-5.jpg` (úprava `branding/sova-be
 `ONLY=logo-vek2,logo-vek2-bez-monoklu,… python3 scripts/owl-robes.py` (oči se nepřebarví). Stupně a texty: `look.js AGE_STAGES`,
 zobrazení `look-owl.js` (část `age=n` v textu sovy), oslava `app.js noteAge`, náhled ve vývojářském režimu (Věk sovy).
 
-## 48. Hnízdo – Vánoční hýlek a Vánoční krmítko (č. 1400–1435)
+## 48. Hnízdo – Vánoční hýlek a Vánoční krmítko (č. 1400–1435) a dub z panoramatu (č. 1436–1438)
 
 **Stav: dodáno, zapojeno (30. 11. 2026).** Všech 33 obrázků je v `branding/hnizdo/`, `python3 scripts/hnizdo-art.py` z nich dělá `icons/hnizdo/*.webp`, hra je v `nest.js` (druh `hyl`, místo `krmitko`) a `nest-ui.js` (obrazovka Vánoční krmítko, vánoční ozdoby), pravidla v `docs/SOVICKA.md` (oddíl 16).
 
@@ -7512,4 +7512,28 @@ Kam: pozadí krmítka v noci (nahrazuje č. 1432). Úprava denního obrázku: p�
 
 ```text
 Edit the attached background illustration. Keep absolutely everything identical – the same composition and framing, the same wooden bird feeder, snowy roof, red berry garland, red bow and golden bell, spruce branches and twigs, the cup-shaped bird nest of twigs, grass, moss and feathers in the middle of the tray, the seeds and the apple on the tray, the snowy garden and the painterly style – and change ONLY the time of day and the light: a calm winter night, a deep blue night sky with a soft round moon and small stars between the snowy branches, silver-blue moonlight on the snow, the roof and the wood, the inside of the feeder and the nest in soft deep blue shade, the red bow, the berries, the nest and the apple still readable in muted night colors. Do not add, move, remove or redraw any object: no lights, no lanterns, no candles, no falling snowflakes, no birds or animals, no eggs, no people. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
+```
+
+### 1436. `hnizdo-strom-den.png` – Dub do přechodu z panoramatu – den
+
+Kam: obrázek dubu v přechodu Hnízdo ↔ Soví les (nahrazuje dřívější `hnizdo-strom-den`, který byl jiná malba: při prolnutí z panoramatu se strom měnil, chyběla větev). Je to zostřený výřez panoramatu `cesta-do-lesa-den` (levý okraj, 867 × 1536 px zdroje, zvětšený na 1536 × 2720: `branding/hnizdo-vyrezy/dub-z-panoramatu-den.jpg`), takže tvar kmene, dutina i větve jsou přesně jako v panoramatu. Přiložit jen ten výřez. 9 : 16, 2K. Ve hře `WORLD.oak` = výřez (x 0, y 0), poloha obrázku hnízda v dubu `NEST_IN_OAK` změřená šablonovým porovnáním.
+
+```text
+Edit the attached image. It is an enlarged crop of a painted forest background and looks a little soft. Redraw it as a crisp, high-resolution version of exactly the same painting: keep absolutely everything identical – the same composition and framing, the same oak tree with exactly the same trunk shape, width and outline, the same tree hollow with the moss and feathers inside it, exactly the same branches, twigs and leaves in the same places, sizes and directions, the same background trees, ferns, light and colors – and only add fine painterly detail and sharpness (bark texture, leaf edges, moss, soft light) in the same hand-painted storybook style. Do not add, remove, move, rotate, lengthen or reshape anything: no new branches, no new leaves, no animals, no birds, no nest objects. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
+```
+
+### 1437. `hnizdo-strom-soumrak.png` – Dub do přechodu z panoramatu – soumrak
+
+Kam: obrázek dubu v přechodu Hnízdo ↔ Soví les (nahrazuje dřívější `hnizdo-strom-soumrak`, který byl jiná malba: při prolnutí z panoramatu se strom měnil, chyběla větev). Je to zostřený výřez panoramatu `cesta-do-lesa` (levý okraj, 867 × 1536 px zdroje, zvětšený na 1536 × 2720: `branding/hnizdo-vyrezy/dub-z-panoramatu-soumrak.jpg`), takže tvar kmene, dutina i větve jsou přesně jako v panoramatu. Přiložit jen ten výřez. 9 : 16, 2K. Ve hře `WORLD.oak` = výřez (x 0, y 0), poloha obrázku hnízda v dubu `NEST_IN_OAK` změřená šablonovým porovnáním.
+
+```text
+Edit the attached image. It is an enlarged crop of a painted forest background at dusk and looks a little soft. Redraw it as a crisp, high-resolution version of exactly the same painting: keep absolutely everything identical – the same composition and framing, the same oak tree with exactly the same trunk shape, width and outline, the same tree hollow with the moss and feathers inside it, exactly the same branches, twigs and leaves in the same places, sizes and directions, the same background trees, ferns, the same warm dusk light and colors – and only add fine painterly detail and sharpness (bark texture, leaf edges, moss, soft light) in the same hand-painted storybook style. Do not add, remove, move, rotate, lengthen or reshape anything: no new branches, no new leaves, no animals, no birds, no nest objects, no lanterns or lights. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
+```
+
+### 1438. `hnizdo-strom-noc.png` – Dub do přechodu z panoramatu – noc
+
+Kam: obrázek dubu v přechodu Hnízdo ↔ Soví les (nahrazuje dřívější `hnizdo-strom-noc`, který byl jiná malba: při prolnutí z panoramatu se strom měnil, chyběla větev). Je to zostřený výřez panoramatu `cesta-do-lesa-noc` (levý okraj, 867 × 1536 px zdroje, zvětšený na 1536 × 2720: `branding/hnizdo-vyrezy/dub-z-panoramatu-noc.jpg`), takže tvar kmene, dutina i větve jsou přesně jako v panoramatu. Přiložit jen ten výřez. 9 : 16, 2K. Ve hře `WORLD.oak` = výřez (x 0, y 0), poloha obrázku hnízda v dubu `NEST_IN_OAK` změřená šablonovým porovnáním.
+
+```text
+Edit the attached image. It is an enlarged crop of a painted forest background at night and looks a little soft. Redraw it as a crisp, high-resolution version of exactly the same painting: keep absolutely everything identical – the same composition and framing, the same oak tree with exactly the same trunk shape, width and outline, the same tree hollow with the moss and feathers inside it, exactly the same branches, twigs and leaves in the same places, sizes and directions, the same background trees, ferns, the same moonlit night light and colors – and only add fine painterly detail and sharpness (bark texture, leaf edges, moss, soft moonlight) in the same hand-painted storybook style. Do not add, remove, move, rotate, lengthen or reshape anything: no new branches, no new leaves, no animals, no birds, no nest objects, no moon or lights that are not in the attached image. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
 ```

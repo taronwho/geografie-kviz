@@ -31,6 +31,11 @@
   a krátké texty u hlavy té sovy (velikost podle fáze), nejvýš 4 skupiny naráz a samy zmizí; zvuky jen přes `sound.js` (tiché „hú“,
   noty, „hmpf“, kýchnutí, zabručení). V lese se po první kartičce sovy obrazovka nepřekresluje, takže se reakce stupňují i tam.
   Při „omezit pohyb“ se nic nehýbe: oči, bubliny a efekty se jen prolnou.
+- **Přechod Hnízdo ↔ Soví les (30. 11.):** dub v přechodu je zostřený výřez panoramatu lesní cesty (č. 1436–1438), takže se strom
+  při prolnutí z panoramatu nemění. Scéna hnízda se do dutiny dubu klade podle změřené polohy obrázku hnízda v dubu (`NEST_IN_OAK`,
+  šablonové porovnání), nezávisle na poměru stran scény na telefonu: mech a dutina obou obrázků leží na sobě (dřív dvě mechová
+  hnízda nad sebou). Cílová obrazovka pod přechodem stojí (třída `hn-hold`) stejně jako její kopie a rozběhne se až po doletu,
+  takže se na konci neukážou dvě sovy.
 - **Větve v Sovím lese (30. 11.):** hráč si sovy rozsadí sám (okno sovy → Přesadit; volné větve svítí, k dispozici je i jedna prázdná
   stránka navíc, na obsazené větvi se sovy vymění). Číslo větve `pe` (0–599) a čas přesazení `peAt` jsou u sovy; při prvním přesazení
   se ostatním zapamatují jejich větve, ať se nic samo nepřeskupí. Nová sova v lese sedne na první volnou větev.
