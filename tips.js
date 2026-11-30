@@ -219,6 +219,18 @@
         // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
         { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Podobně barevné pamlsky z Tržnice postrčí barvu super vzácného tvora, od mláděte do dospívání. Barva se ustálí v dospělosti a občas je vzácná nebo třpytivá.',
             ready: (u) => Boolean(u.nest), used: () => false },
+        // Oblíbené jídlo a hračka podle druhu (nest.js FAVS, docs/SOVICKA.md oddíl 22): kdo Hnízdo má
+        { id: 'hnizdo-oblibene', icon: 'heart', after: 7, title: 'Oblíbené jídlo a hračka', text: 'Každý tvor má oblíbené jídlo a hračku. Tučňák třeba rybičky, slepice semínka. Zkoušej různé věci: oblíbená dá peříčko navíc a radost, na kartě se pak objeví srdíčko a Mudrlant prozradí, proč to tvor jí.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Potřeby navíc: voda, učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS): kdo Hnízdo má
+        { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložka Navíc pod obrázkem Hnízda je jen pro radost: miska s vodou, občas otázka z kvízu, úklid po pár dnech a v zimě šála. Nic se nezhorší, když ji vynecháš, ale dá peříčka a tvor si zapamatuje, co se naučil.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
+        { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Foťák (nest-photo.js): kdo Hnízdo má
+        { id: 'hnizdo-fotak', icon: 'image', after: 10, title: 'Foťák v Hnízdě', text: 'Cedulka s obrázkem vpravo dole na scéně Hnízda udělá hezkou fotku tvora i s výzdobou, jménem a druhem. Můžeš ji poslat přes sdílení v telefonu, nebo si ji stáhnout.',
+            ready: (u) => Boolean(u.nest), used: () => false },
         // Album sbírky (nest-album.js): kdo Hnízdo má
         { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Uvidíš v něm každý druh a každou barvu, která už u tebe vyrostla, i vypuštěné tvory a vzpomínky. Co dalšího se může vylíhnout, zůstává překvapením.',
             ready: (u) => Boolean(u.nest), used: () => false },

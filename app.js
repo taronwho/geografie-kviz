@@ -14244,6 +14244,8 @@
 
     // --- Hnízdo (nest.js, nest-ui.js): sovička z vejce; obrazovky Hnízdo, Soví les a Tržnice, okna a odměny má nest-ui.js, sem patří napojení ---
     // Řádek na záložce Dnes (dnesExtrasHtml), odměny z her (nestGame na konci her) a synchronizace do účtu přes bonus-sync.js (část hnizdo)
+    // Otázky, které tvor v Hnízdě dostal k učení (ať se v jedné návštěvě aplikace neopakují)
+    const nestSeen = new Set();
     if (Nest && NestUI) {
         nestCtl = NestUI.createController({
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
@@ -14251,7 +14253,10 @@
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
             changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: () => touchTip('nest'),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
-            dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive()
+            dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
+            // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
+            // vezme nest-ui.js záložní otázku z nest.js
+            question: Modes ? () => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: nestSeen, asked: 0 }) : null
         });
     }
     // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)

@@ -51,7 +51,7 @@ const APP_SHELL = [
     // Pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js)
     'minigame-rank.js',
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ se uloží až při použití (minihra je dobrovolná)
-    'nest.js', 'nest-album.js', 'nest-ui.js',
+    'nest.js', 'nest-album.js', 'nest-photo.js', 'nest-ui.js',
     // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52)
     'bonus-sync.js',
     // Fotky otázek jako blob: bez názvu souboru (photo-blob.js; samotné fotky z Commons se do mezipaměti neukládají)

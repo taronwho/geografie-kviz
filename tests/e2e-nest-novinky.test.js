@@ -1,0 +1,335 @@
+// Hnízdo, oddíl 22 (docs/SOVICKA.md) v prohlížeči: záložka Navíc (miska s vodou, úklid přetažením karty na hnízdo, učení otázkou
+// z kvízu, v zimě šála, tučňák zimu miluje), oblíbené jídlo se srdíčkem po objevu, výzdoba (koupě, umístění, nezakryje tvora ani
+// ovládání), foťák (fotka 1080 × 1350, sdílení souborem přes navigator.share, jinak stažení PNG), migrace staršího uložení a telefon:
+// Hnízdo se záložkou Navíc a okna Učení, Výzdoba a Fotka se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu,
+// bez chyb a porušení CSP. Obrázky Hnízda jsou podvržené (1×1 PNG), jen foťák kreslí skutečné. Čas je pevný (Praha, 10:00 UTC).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const nav = require('./nav.js');
+const Nest = require('../nest.js');
+
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (e) {}
+
+const ROOT = path.join(__dirname, '..');
+const SHOTS = process.env.SHOTS_DIR || '';
+const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const AUTUMN = '2026-11-20';
+const WINTER = '2026-12-15';
+
+const startServer = () => new Promise(resolve => {
+    const server = http.createServer((request, response) => {
+        const pathname = new URL(request.url, 'http://localhost').pathname;
+        const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
+        if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+        const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+        if (file.endsWith('.html')) headers['content-security-policy'] = CSP;
+        response.writeHead(200, headers);
+        response.end(fs.readFileSync(file));
+    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+});
+
+// Stav: mladý tvor v hnízdě (fáze mládě), základní péče včera, zásoba a peříčka; v = verze uložení
+const seeded = ({ day = AUTUMN, sp = 'tucnak', items = {}, feathers = 200, v = Nest.VERSION, extra = {} } = {}) => {
+    const ago = (n) => Nest.addDays(day, -n);
+    const grown = Array.from({ length: 15 }, (_, i) => ago(17 - i));
+    return {
+        v, seed: 'testseed', start: ago(40), offer: { n: 0, next: '' },
+        c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(27), hatched: ago(20), grown, gn: 0, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', ...extra } },
+        x: {}, g: { 'test|start': { d: ago(2), f: feathers, ...(Object.keys(items).length ? { i: items } : {}) } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+    };
+};
+
+const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { width: 360, height: 640 }, colorScheme = 'light', art = false, share = '' } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce', acceptDownloads: true });
+    await context.addInitScript(({ entries, share }) => {
+        window.MUDRLANT_NUMERIC_RATE = 0;
+        // Systémové sdílení: 'files' = umí sdílet soubor (zaznamená, co dostalo), jinak ho prohlížeč nemá (stažení)
+        if (share === 'files') {
+            window.__shared = [];
+            navigator.canShare = (data) => Boolean(data && data.files && data.files.length);
+            navigator.share = async (data) => { window.__shared.push({ name: data.files[0].name, type: data.files[0].type, size: data.files[0].size, title: data.title }); };
+        }
+        if (sessionStorage.getItem('seeded')) return;
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
+        localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
+        localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
+        for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state) }, share });
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin) {
+            if (!art && /^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
+            return route.fallback();
+        }
+        if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: 'Krátký popis položky pro zkoušku, dost dlouhý na to, aby ho aplikace vzala jako úvod článku z Wikipedie.' } } } } });
+        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+        return route.abort();
+    });
+    const tab = await context.newPage();
+    const problems = [];
+    tab.on('pageerror', error => problems.push(error.message));
+    tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+    // (systémový čas, ne pevný: s pevným by stál i performance.now a klepnutí po přetažení by se nepočítalo)
+    await tab.clock.setSystemTime(new Date(`${day}T10:00:00Z`));
+    await tab.goto(`${origin}/`);
+    await nav.waitForHome(tab);
+    await tab.click('[data-action="nest-open"]');
+    await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
+    return { context, tab, problems };
+};
+
+const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
+const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
+const feathers = async (tab) => Nest.balance(Nest.parse(await nestState(tab))).feathers;
+const toast = (tab, re) => tab.waitForFunction((source) => new RegExp(source).test((document.getElementById('toast') || {}).textContent || ''), re.source);
+// Obrazovka bez posouvání; otevřené okno bez posouvání vlastního panelu
+const fits = (tab) => tab.evaluate(async () => {
+    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    const main = document.getElementById('app-content');
+    const overlay = document.getElementById('dialog-overlay');
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0 };
+});
+const assertFits = async (tab, label) => {
+    const fit = await fits(tab);
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+};
+const closeDialog = async (tab) => { await tab.click('#dialog-overlay [data-close]'); await tab.waitForSelector('#dialog-overlay', { state: 'detached' }); };
+// Přetažení karty myší na tvora (stejně jako lék přetažením)
+const dragToCreature = async (tab, from) => {
+    const card = await tab.locator(from).boundingBox();
+    const owl = await tab.locator('[data-nest-creature] .hn-scale').boundingBox();
+    await tab.mouse.move(card.x + card.width / 2, card.y + card.height / 2);
+    await tab.mouse.down();
+    const tx = owl.x + owl.width / 2;
+    const ty = owl.y + owl.height * 0.55;
+    for (let i = 1; i <= 8; i++) await tab.mouse.move(card.x + card.width / 2 + (tx - card.x - card.width / 2) * i / 8, card.y + card.height / 2 + (ty - card.y - card.height / 2) * i / 8);
+    await tab.mouse.up();
+};
+const rect = (box) => box && { l: box.x, t: box.y, r: box.x + box.width, b: box.y + box.height };
+const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+
+test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzdoba, foťák a telefon', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+
+    await t.test('záložka Navíc: voda, úklid přetažením, učení; do „Co dnes potřebuje“ se nepočítá', async () => {
+        const { context, tab, problems } = await open({ state: seeded() });
+        const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab));
+        assert.deepEqual(tabs, ['hlad', 'cistota', 'nalada', 'odpocinek', 'navic', 'leky', 'posily']);
+        assert.equal(await tab.textContent('[data-nest-count]'), '0/4', 'potřeby navíc se do seznamu nepočítají');
+        assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="navic"] [data-tab-count]'), '3');
+        assert.ok(await tab.$('[data-nest-stage] [data-nest-mess]'), 'nepořádek na mechu');
+        await assertFits(tab, 'Hnízdo se záložkou Navíc');
+        await tab.click('[data-action="nest-tab"][data-tab="navic"]');
+        await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
+        // Voda klepnutím
+        const before = await feathers(tab);
+        await tab.click('[data-nest-cards] [data-kind="extra"][data-need="voda"]');
+        await toast(tab, /Mudrlant: Tučňáci umí pít i slanou mořskou vodu/);
+        assert.equal(await feathers(tab), before + 1);
+        assert.equal(await tab.getAttribute('[data-nest-cards] [data-kind="extra"][data-need="voda"]', 'data-ready'), '0');
+        // Úklid přetažením karty na hnízdo: nepořádek zmizí
+        await dragToCreature(tab, '[data-nest-cards] [data-kind="extra"][data-need="uklid"]');
+        await tab.waitForSelector('[data-nest-stage] [data-nest-mess]', { state: 'detached' });
+        assert.equal(await feathers(tab), before + 3);
+        // (klepnutí hned po přetažení se nepočítá: prohlížeč ho někdy pošle po puštění, nest-ui.js dragEnded)
+        await tab.waitForTimeout(500);
+        // Učení: okno s otázkou; špatná odpověď = jiná otázka bez trestu, správná splní potřebu a tvor si větu zapamatuje
+        await tab.click('[data-nest-cards] [data-kind="learn"]');
+        // (otázka z kvízu se chystá nejvýš 7 s, pak záložní; pod zátěží i déle)
+        await tab.waitForSelector('#dialog-overlay [data-learn-choice]', { timeout: 45000 });
+        await assertFits(tab, 'okno Učení');
+        await shot(tab, 'novinky-uceni');
+        let learned = false;
+        for (let i = 0; i < 30 && !learned; i++) {
+            const n = await tab.$$eval('#dialog-overlay [data-learn-choice]', els => els.length);
+            await tab.click(`#dialog-overlay [data-learn-choice="${i % n}"]`);
+            await tab.waitForSelector('#dialog-overlay [data-learn-done], #dialog-overlay [data-learn-miss]');
+            if (await tab.$('#dialog-overlay [data-learn-done]')) learned = true;
+            else {
+                assert.equal(await feathers(tab), before + 3, 'špatná odpověď nic nebere');
+                await tab.click('#dialog-overlay [data-learn-next]');
+                await tab.waitForSelector('#dialog-overlay [data-learn-choice]:not([disabled])', { timeout: 45000 });
+            }
+        }
+        assert.ok(learned, 'správná odpověď');
+        await closeDialog(tab);
+        const s = Nest.parse(await nestState(tab));
+        assert.equal(Nest.learnedFacts(s.c.tvor).length, 1);
+        assert.equal(await feathers(tab), before + 5);
+        // Vše navíc hotovo: pečeť, seznam dál 0/4 (základní péče je pořád jen čtyři)
+        await tab.waitForSelector('[data-action="nest-tab"][data-tab="navic"][data-done="1"]');
+        assert.equal(await tab.textContent('[data-nest-count]'), '0/4');
+        // Bublina s naučenou větou (po naučení)
+        await tab.waitForSelector('[data-nest-fx] [data-nest-say]', { timeout: 5000 });
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('oblíbené jídlo: objev s faktem, pak srdíčko na kartě; věc jen pro jiný druh se neukáže', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ items: { rybicka: 2, brouci: 1, olejnicka: 1 } }) });
+        await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+        assert.equal(await tab.$('[data-nest-cards] [data-item="olejnicka"]'), null, 'olejnička je jen pro robota');
+        assert.equal(await tab.$('[data-nest-cards] [data-card-fav]'), null, 'srdíčko až po objevu');
+        const before = await feathers(tab);
+        await tab.click('[data-nest-cards] [data-action="nest-use"][data-item="rybicka"]');
+        await toast(tab, /Objev! Pírko má nejradši rybičky\. Mudrlant: Tučňák císařský/);
+        assert.equal(await feathers(tab), before + 3, 'péče s předmětem 2 a oblíbené jídlo 1');
+        await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+        await tab.waitForSelector('[data-nest-cards] [data-item="rybicka"] [data-card-fav]');
+        assert.match(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), /oblíbené/);
+        await tab.click('[data-action="nest-menu"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-favs]');
+        assert.match(await tab.textContent('#dialog-overlay [data-nest-favs]'), /Má nejradši: rybičky/);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('výzdoba: koupě a umístění, za tvorem, mimo tvora i tlačítka; foťák se sdílením a stažením', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ items: { venecek: 1, kaminky: 1 }, feathers: 100 }), share: 'files' });
+        await tab.click('[data-action="nest-menu"]');
+        await tab.click('#dialog-overlay [data-menu="decor"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-decor-list]');
+        await assertFits(tab, 'okno Výzdoba');
+        await tab.click('#dialog-overlay [data-deco-buy="vlajecka"]');
+        await tab.waitForSelector('#dialog-overlay [data-deco-slot="nahore"][data-deco="vlajecka"]');
+        assert.equal(await feathers(tab), 100 - Nest.ITEMS.vlajecka.price);
+        for (const [deco, slot] of [['vlajecka', 'nahore'], ['venecek', 'vlevo'], ['kaminky', 'mech-r']]) {
+            await tab.click(`#dialog-overlay [data-deco-slot="${slot}"][data-deco="${deco}"]`);
+            await tab.waitForSelector(`[data-nest-stage] [data-nest-layer="vyzdoba"] [data-deco="${deco}"][data-slot="${slot}"]`);
+        }
+        // Přesun věnečku doprava a zase sundat
+        await tab.click('#dialog-overlay [data-deco-slot="vpravo"][data-deco="venecek"]');
+        await tab.waitForSelector('[data-nest-layer="vyzdoba"] [data-deco="venecek"][data-slot="vpravo"]');
+        assert.equal(await tab.$$eval('[data-nest-layer="vyzdoba"] [data-deco="venecek"]', els => els.length), 1);
+        await closeDialog(tab);
+        // Vrstva výzdoby je v pořadí před tvorem (za ním) a ozdoby nepřekrývají cedulky na scéně; boční ozdoby ani tvora
+        assert.ok(await tab.evaluate(() => { const deco = document.querySelector('[data-nest-layer="vyzdoba"]'); const owl = document.querySelector('[data-nest-creature]'); return Boolean(deco.compareDocumentPosition(owl) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'výzdoba za tvorem');
+        const buttons = await Promise.all((await tab.$$('[data-nest-stage] button:not([data-nest-creature])')).map(async el => rect(await el.boundingBox())));
+        const owl = rect(await tab.locator('[data-nest-creature] .hn-scale').boundingBox());
+        for (const el of await tab.$$('[data-nest-layer="vyzdoba"] [data-deco]')) {
+            const box = rect(await el.boundingBox());
+            const name = await el.getAttribute('data-deco');
+            for (const b of buttons) assert.equal(overlap(box, b), 0, `${name} nezakryje tlačítko`);
+            if (name === 'venecek') assert.ok(overlap(box, { l: owl.l + (owl.r - owl.l) * 0.25, r: owl.r - (owl.r - owl.l) * 0.25, t: owl.t, b: owl.b }) === 0, 'věneček je vedle tvora');
+        }
+        await shot(tab, 'novinky-vyzdoba');
+        // Foťák: náhled, sdílení souborem PNG
+        await tab.click('[data-action="nest-photo"]');
+        await tab.waitForSelector('#dialog-overlay [data-photo-preview]', { timeout: 20000 });
+        await assertFits(tab, 'okno Fotka');
+        assert.deepEqual(await tab.$eval('#dialog-overlay [data-photo-preview]', img => [img.naturalWidth, img.naturalHeight]), [1080, 1350]);
+        await tab.click('#dialog-overlay [data-photo="share"]');
+        await tab.waitForFunction(() => window.__shared && window.__shared.length === 1);
+        const shared = await tab.evaluate(() => window.__shared[0]);
+        assert.equal(shared.type, 'image/png');
+        assert.match(shared.name, /^mudrlant-hnizdo-pirko-\d{4}-\d{2}-\d{2}\.png$/);
+        assert.ok(shared.size > 5000, `velikost ${shared.size}`);
+        // Stáhnout
+        const [download] = await Promise.all([tab.waitForEvent('download'), tab.click('#dialog-overlay [data-photo="save"]')]);
+        assert.match(download.suggestedFilename(), /\.png$/);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('foťák bez systémového sdílení obrázek stáhne; skutečná fotka se nakreslí ze skutečných obrázků', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ sp: 'slepice', items: { kaminky: 1 } }), art: true });
+        await tab.click('[data-action="nest-photo"]');
+        await tab.waitForSelector('#dialog-overlay [data-photo-preview]', { timeout: 20000 });
+        // Fotka není jednobarevná: uprostřed (tvor) jiné barvy než v rámu
+        const colors = await tab.$eval('#dialog-overlay [data-photo-preview]', img => {
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth; c.height = img.naturalHeight;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const px = (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data).slice(0, 3).join(',');
+            return [px(10, 10), px(540, 450), px(540, 1150)];
+        });
+        assert.equal(new Set(colors).size, 3, `rám, scéna a pergamen: ${colors.join(' | ')}`);
+        const [download] = await Promise.all([tab.waitForEvent('download'), tab.click('#dialog-overlay [data-photo="share"]')]);
+        assert.match(download.suggestedFilename(), /^mudrlant-hnizdo-pirko-.*\.png$/);
+        if (SHOTS) await download.saveAs(path.join(SHOTS, 'novinky-fotka.png'));
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('zima: šála od Mudrlanta v záložce Navíc (nespotřebuje se), tučňák zimu miluje', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ day: WINTER, sp: 'sycek' }), day: WINTER });
+        await tab.click('[data-action="nest-tab"][data-tab="navic"]');
+        await tab.waitForSelector('[data-nest-cards] [data-kind="extra"][data-item="sala"]');
+        await tab.click('[data-nest-cards] [data-kind="extra"][data-item="sala"]');
+        await toast(tab, /je v teple/);
+        const s = Nest.parse(await nestState(tab));
+        assert.equal(s.c.tvor.done.zima, WINTER);
+        assert.equal(Nest.balance(s).items.sala, 1, 'šála zůstala');
+        assert.equal(await tab.textContent('[data-nest-count]'), '0/4');
+        await context.close();
+        const penguin = await open({ state: seeded({ day: WINTER, sp: 'tucnak' }), day: WINTER });
+        await penguin.tab.click('[data-action="nest-tab"][data-tab="navic"]');
+        assert.equal(await penguin.tab.$('[data-nest-cards] [data-need="zima"]'), null);
+        await penguin.tab.click('[data-nest-cards] [data-kind="info"]');
+        await toast(penguin.tab, /Tučňák zimu miluje/);
+        assert.deepEqual([...problems, ...penguin.problems], []);
+        await penguin.context.close();
+    });
+
+    await t.test('starší uložení (verze 4) se otevře beze ztráty a dostane verzi 5', async () => {
+        const old = seeded({ v: 4, items: { brouci: 3 } });
+        const { context, tab, problems } = await open({ state: old });
+        const s = await nestState(tab);
+        assert.equal(s.v, 5);
+        assert.equal(s.c.tvor.name, 'Pírko');
+        assert.deepEqual(s.c.tvor.grown, old.c.tvor.grown);
+        assert.equal(Nest.balance(Nest.parse(s)).items.brouci, 3);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('telefon: Hnízdo s Navíc, Výzdoba a Fotka se vejdou na 360×640 i 390×780, světle i tmavě', async () => {
+        for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
+            for (const colorScheme of ['light', 'dark']) {
+                const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+                const { context, tab, problems } = await open({ state: seeded({ day: WINTER, sp: 'robot', items: { venecek: 1, lucernicka: 1, olejnicka: 1 }, extra: { fv: { hlad: Nest.addDays(WINTER, -3), nalada: Nest.addDays(WINTER, -2) } } }), day: WINTER, viewport, colorScheme });
+                await tab.click('[data-action="nest-tab"][data-tab="navic"]');
+                await assertFits(tab, `${label}: Hnízdo, záložka Navíc`);
+                // Sedm záložek v jednom řádku, žádná nepřetéká
+                const row = await tab.$eval('[data-nest-inv] [role="tablist"]', el => ({ scroll: el.scrollWidth - el.clientWidth, tabs: [...el.children].map(c => c.getBoundingClientRect().right <= el.getBoundingClientRect().right + 0.5) }));
+                assert.equal(row.scroll, 0, `${label}: záložky v jednom řádku`);
+                assert.ok(row.tabs.every(Boolean), `${label}: žádná záložka neuteče`);
+                await shot(tab, `novinky-navic-${viewport.width}-${colorScheme}`);
+                await tab.click('[data-action="nest-menu"]');
+                await tab.waitForSelector('#dialog-overlay [data-menu="decor"]');
+                await assertFits(tab, `${label}: Víc`);
+                await tab.click('#dialog-overlay [data-menu="decor"]');
+                await tab.waitForSelector('#dialog-overlay [data-nest-decor-list]');
+                await assertFits(tab, `${label}: Výzdoba`);
+                await closeDialog(tab);
+                await tab.click('[data-action="nest-photo"]');
+                await tab.waitForSelector('#dialog-overlay [data-photo-preview]', { timeout: 20000 });
+                await assertFits(tab, `${label}: Fotka`);
+                await closeDialog(tab);
+                await tab.click('[data-action="nest-market"]');
+                for (const cat of ['jidlo', 'pece', 'hracky', 'spanek', 'leky', 'vyzdoba']) {
+                    await tab.click(`[data-action="nest-market-cat"][data-cat="${cat}"]`);
+                    await tab.waitForSelector(`[data-market-cat="${cat}"]`);
+                    await assertFits(tab, `${label}: Tržnice ${cat}`);
+                }
+                assert.deepEqual(problems, [], label);
+                await context.close();
+            }
+        }
+    });
+});

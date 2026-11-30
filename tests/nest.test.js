@@ -85,7 +85,8 @@ test('sovička: celý seznam = den růstu, fáze 7/14/21/21, měřítko a dospě
     s = careDay(s, at(8));
     assert.equal(Nest.growth(owl(s)), 8);
     assert.equal(Nest.care(s, at(8), 'hlad', 'brouci').ok, false, 'na dnes hotovo');
-    assert.equal(Nest.balance(s).feathers, 7 * 4 + 2 + 2 + 1 + 2 + 2, 'peříčka: 7 dnů tepla s dečkou (péče a hotový den), péče s předměty i bez a hotový den');
+    // (sýček a výreček mají brouky jako oblíbené jídlo: peříčko navíc, docs/SOVICKA.md oddíl 22; druh je ze semínka)
+    assert.equal(Nest.balance(s).feathers, 7 * 4 + 2 + 2 + 1 + 2 + 2 + (Nest.favOf(owl(s).sp, 'hlad') === 'brouci' ? Nest.FAV_BONUS : 0), 'peříčka: 7 dnů tepla s dečkou (péče a hotový den), péče s předměty i bez a hotový den');
     for (let d = 9; d < 15; d++) s = careDay(s, at(d));
     assert.equal(Nest.phaseOf(owl(s)), 2, 'po 7 dnech holátka mládě');
     assert.equal(Nest.scaleOf(owl(s)), 0.62);
