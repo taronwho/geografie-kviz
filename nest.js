@@ -138,6 +138,13 @@
         koprivy: { name: 'Kopřivová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { mechova: 1 }, note: 'Barevný pamlsek: k mechově zelené.', fact: 'Kopřivy jsou plné zeleného chlorofylu. Dřív se z nich barvila látka nazelenalo a dodnes se přidávají do čajů i polévek.' },
         krevetky: { name: 'Krevetková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { koralova: 1 }, note: 'Barevný pamlsek: k růžové a korálové.', fact: 'Plameňáci se rodí šedí. Růžoví jsou z potravy: drobní korýši a řasy obsahují karotenoidy, oranžová barviva jako v mrkvi, a ta se ukládají do peří.' },
         orisky: { name: 'Oříšková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { puvodni: 1 }, note: 'Barevný pamlsek: drží přirozenou barvu.', fact: 'Skořápky vlašských ořechů obsahují hnědé barvivo juglon. Dřív se jimi barvila vlna a dřevo do hněda.' },
+        // Šest dalších barevných pamlsků (přání hráče 30. 11. 2026), každý k jedné nové běžné barvě
+        kukurice: { name: 'Kukuřičná kulička', need: 'hlad', tier: 'basic', price: 8, tone: { slunecna: 1 }, note: 'Barevný pamlsek: k slunečně žluté.', fact: 'Žlutá kukuřice obsahuje karotenoidy, žlutá a oranžová barviva. Slepice krmené kukuřicí snášejí vejce se sytě žlutým žloutkem a chovatelé kanárů dávají ptákům karotenoidy, aby měli sytější peří.' },
+        mrkev: { name: 'Mrkvová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { mandarinkova: 1 }, note: 'Barevný pamlsek: k mandarinkově oranžové.', fact: 'Mrkev je oranžová díky betakarotenu. Karotenoidy z potravy barví i lososy: jejich maso je růžovooranžové, protože jedí drobné korýše, kteří tato barviva obsahují.' },
+        rasy: { name: 'Řasová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { tyrkysova: 1 }, note: 'Barevný pamlsek: k tyrkysové.', fact: 'Spirulina je drobná modrozelená sinice, které se říká řasa. Její modré barvivo se přidává do cukrovinek. Plameňáci malí ji spásají v afrických jezerech a karotenoidy z ní jim barví peří do růžova, skoro jako ohnivému fénixovi.' },
+        maliny: { name: 'Malinová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { ruzova: 1 }, note: 'Barevný pamlsek: k růžové.', fact: 'Maliny barví antokyany, stejná skupina barviv jako u borůvek. Antokyany mění barvu podle kyselosti: šťáva z červeného zelí s octem zrůžoví a se sodou zmodrá až zezelená.' },
+        kakao: { name: 'Kakaová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { cokoladova: 1 }, note: 'Barevný pamlsek: k čokoládově hnědé.', fact: 'Kakaové boby rostou v plodech kakaovníku a hnědé jsou až po kvašení a pražení. Pozor: skutečným ptákům, psům ani kočkám kakao a čokoláda nesmí, látka teobromin jim škodí. Tahle kulička je jen pro pohádkové tvory.' },
+        mak: { name: 'Maková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { popelava: 1 }, note: 'Barevný pamlsek: k popelavě šedé.', fact: 'Modrý mák má drobná šedomodrá semínka, jedna makovice jich ukrývá stovky. Česko patří k největším pěstitelům máku na světě, proto u nás nechybí na koláčích ani v buchtách.' },
         koupel: { name: 'Koupel', need: 'cistota', tier: 'basic', price: 7 },
         hrebinek: { name: 'Hřebínek', need: 'cistota', tier: 'basic', price: 7 },
         klubicko: { name: 'Klubíčko', need: 'nalada', tier: 'basic', price: 6 },
@@ -212,7 +219,7 @@
         vodni: { sp: 'axolotl', tone: 'ruzova', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami.', fx: '#f2a3bd' },
         ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Studené a ojíněné.', fx: '#a9dcf2' },
         kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Nýty a šroubek.', fx: '#a7b6c6' },
-        otisky: { sp: 'raptor', tone: 'hneda', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop.', fx: '#a39a8d' },
+        otisky: { sp: 'raptor', tone: 'seda', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop.', fx: '#a39a8d' },
         zkamenele: { sp: 'pterodaktyl', tone: 'hneda', name: 'Zkamenělé vejce', hint: 'Zkamenělá kapradina a amonit.', fx: '#d9a86a' },
         nebeske: { sp: 'albatros', tone: 'modra', name: 'Nebeské vejce', hint: 'Obláčky a vítr.', fx: '#9fd0f0' },
         zlate: { sp: 'slepice', tone: 'zlata', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky.', fx: '#f0c040' },
@@ -256,6 +263,12 @@
         mechova: { name: 'Mechová', loc: 'mechové', tier: 'bezne', hex: '#5e7f3f', lean: 'do mechově zelené' },
         koralova: { name: 'Korálová', loc: 'korálové', tier: 'bezne', hex: '#ef8a7a', lean: 'do korálově růžové' },
         levandulova: { name: 'Levandulová', loc: 'levandulové', tier: 'bezne', hex: '#a68bd4', lean: 'do levandulově fialové' },
+        slunecna: { name: 'Slunečná', loc: 'slunečné', tier: 'bezne', hex: '#f2c62e', lean: 'do slunečně žluté' },
+        mandarinkova: { name: 'Mandarinková', loc: 'mandarinkové', tier: 'bezne', hex: '#f08a24', lean: 'do mandarinkově oranžové' },
+        tyrkysova: { name: 'Tyrkysová', loc: 'tyrkysové', tier: 'bezne', hex: '#2fb5b0', lean: 'do tyrkysové' },
+        ruzova: { name: 'Růžová', loc: 'růžové', tier: 'bezne', hex: '#f07fb2', lean: 'do růžové' },
+        cokoladova: { name: 'Čokoládová', loc: 'čokoládové', tier: 'bezne', hex: '#6e4429', lean: 'do čokoládově hnědé' },
+        popelava: { name: 'Popelavá', loc: 'popelavé', tier: 'bezne', hex: '#a9aeb5', lean: 'do popelavě stříbrné' },
         rubinova: { name: 'Rubínová', loc: 'rubínové', tier: 'vzacne', hex: '#a3203d' },
         ledova: { name: 'Ledová', loc: 'ledové', tier: 'vzacne', hex: '#b9dcea' },
         zlata: { name: 'Zlatá třpytivá', loc: 'zlaté třpytivé', tier: 'trpytiva', hex: '#e2b236' },
@@ -268,11 +281,12 @@
     const COLOR_CHANCE = { trpytiva: 0.05, vzacne: 0.25 };
     const TREAT_RARE = 0.05;
     const TREAT_SHINY = 0.01;
-    // Barva vejce → běžná barva, ke které tvora táhne (krémové a hnědé vejce k původní)
-    const EGG_LEAN = { kremova: 'puvodni', hneda: 'puvodni', modra: 'pulnocni', seda: 'pulnocni', zelena: 'mechova', ruzova: 'koralova', zlata: 'koralova', fialova: 'levandulova' };
-    const EGG_PULL = 2;
+    // Barva vejce → běžná barva, ke které tvora táhne (krémové k původní; od 30. 11. 2026 hnědé k čokoládové, šedé k popelavé,
+    // růžové k růžové a zlatavé ke slunečné). S 11 běžnými barvami je tah vejce i pamlsků silnější, aby měl pořád znát.
+    const EGG_LEAN = { kremova: 'puvodni', hneda: 'cokoladova', modra: 'pulnocni', seda: 'popelava', zelena: 'mechova', ruzova: 'ruzova', zlata: 'slunecna', fialova: 'levandulova' };
+    const EGG_PULL = 4;
     // Pamlsky: d dnů s pamlskem dané barvy přidá k její váze TREAT_PULL · d / (d + TREAT_HALF) (roste, ale nikdy nevynutí)
-    const TREAT_PULL = 20;
+    const TREAT_PULL = 30;
     const TREAT_HALF = 10;
     // Fáze, kdy se pamlsek počítá do barvy: mládě až dospívající
     const TREAT_PHASES = [2, 3, 4];

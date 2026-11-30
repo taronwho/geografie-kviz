@@ -217,7 +217,7 @@
         { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát a Uspat ukazují zeleným proužkem, jak na tom sovička je. Léky a Posilovače mají vlastní záložky.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
-        { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Podobně barevné pamlsky z Tržnice postrčí barvu super vzácného tvora, od mláděte do dospívání. Barva se ustálí v dospělosti a občas je vzácná nebo třpytivá.',
+        { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Podobně deset barevných pamlsků z Tržnice, od kukuřičné po makovou kuličku, postrčí barvu super vzácného tvora, od mláděte do dospívání. Barva se ustálí v dospělosti a občas je vzácná nebo třpytivá.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Oblíbené jídlo a hračka podle druhu (nest.js FAVS, docs/SOVICKA.md oddíl 22): kdo Hnízdo má
         { id: 'hnizdo-oblibene', icon: 'heart', after: 7, title: 'Oblíbené jídlo a hračka', text: 'Každý tvor má oblíbené jídlo a hračku. Tučňák třeba rybičky, slepice semínka. Zkoušej různé věci: oblíbená dá peříčko navíc a radost, na kartě se pak objeví srdíčko a Mudrlant prozradí, proč to tvor jí.',

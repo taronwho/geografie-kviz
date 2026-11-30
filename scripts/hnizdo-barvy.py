@@ -13,7 +13,7 @@
 #  - Přebarvení drží stínování a sytost: v OKLab se odstín posune k cílovému (rozdíly odstínů těla se zachovají, jen zúžené),
 #    sytost se přepočítá poměrem k průměru těla a světlost se posune o krok barvy. Žádné prosté otočení odstínu.
 #  - Třpytivá barva má navíc jemně zesílené odlesky; vlastní třpyt (jiskřičky) dělá hra v CSS (src/input.css .hn-sparkle).
-# Spuštění: python3 scripts/hnizdo-barvy.py [druh …] [--preview=soubor.png] [--dark] [--only-preview]   (Pillow, numpy, opencv; druhy paralelně)
+# Spuštění: python3 scripts/hnizdo-barvy.py [druh …] [--colors=barva,…] [--preview=soubor.png] [--dark] [--only-preview]   (Pillow, numpy, opencv; druhy paralelně)
 import os, sys
 import numpy as np
 import cv2
@@ -30,11 +30,18 @@ COLORS = {
     'mechova': {'h': 128, 'c': 0.10, 'l': -0.03},
     'koralova': {'h': 28, 'c': 0.13, 'l': 0.04},
     'levandulova': {'h': 305, 'c': 0.10, 'l': 0.05},
+    # Šest dalších běžných barev (přání hráče 30. 11. 2026, docs/SOVICKA.md oddíl 19)
+    'slunecna': {'h': 93, 'c': 0.16, 'l': 0.15},
+    'mandarinkova': {'h': 58, 'c': 0.15, 'l': 0.03},
+    'tyrkysova': {'h': 195, 'c': 0.10, 'l': 0.02},
+    'ruzova': {'h': 352, 'c': 0.12, 'l': 0.07},
+    'cokoladova': {'h': 50, 'c': 0.07, 'l': -0.17},
+    'popelava': {'h': 255, 'c': 0.018, 'l': 0.06},
     'rubinova': {'h': 12, 'c': 0.17, 'l': -0.06},
     'ledova': {'h': 215, 'c': 0.07, 'l': 0.12},
     'zlata': {'h': 84, 'c': 0.14, 'l': 0.06, 'shine': 1},
 }
-COMMON = ['pulnocni', 'mechova', 'koralova', 'levandulova']
+COMMON = ['pulnocni', 'mechova', 'koralova', 'levandulova', 'slunecna', 'mandarinkova', 'tyrkysova', 'ruzova', 'cokoladova', 'popelava']
 TINT_TOP = 0.3
 TINT_FADE = 0.78
 
@@ -44,17 +51,20 @@ TINT_FADE = 0.78
 SOFT = 8
 SPECIES = {
     'dracek': {'hue': [(105, 175)], 'cmin': 0.05, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
-    'fenix': {'hue': [(0, 62), (345, 360)], 'cmin': 0.09, 'over': {'koralova': {'h': 350, 'c': 0.15, 'l': 0.04}, 'rubinova': {'h': 355, 'c': 0.17, 'l': -0.1}}},
-    'axolotl': {'hue': [(320, 360), (0, 45)], 'cmin': 0.015, 'lmin': 0.45, 'over': {'koralova': {'h': 48, 'c': 0.11, 'l': 0.02}}},
-    'tucnak': {'neutral': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
-    'robot': {'neutral': True, 'lmin': 0.42, 'lmax': 0.97, 'cmax': 0.04, 'over': {'rubinova': {'h': 10, 'c': 0.19, 'l': -0.22}}},
-    'raptor': {'hue': [(40, 95)], 'cmin': 0.025, 'lmin': 0.3, 'iris': (0.1, 0.55)},
-    'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025, 'over': {'ledova': {'h': 240, 'c': 0.035, 'l': 0.22}}},
-    'albatros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.62, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
-    'slepice': {'hue': [(40, 72)], 'cmin': 0.05},
-    'pstros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.5, 'cmax': 0.05, 'thick': 3, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
-    'ptakopysk': {'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55},
-    'hyl': {'hue': [(0, 40), (340, 360)], 'cmin': 0.06, 'over': {'koralova': {'h': 55, 'c': 0.12, 'l': 0.04}, 'rubinova': {'h': 0, 'c': 0.16, 'l': -0.12}}},
+    'fenix': {'hue': [(0, 62), (345, 360)], 'cmin': 0.09, 'over': {'koralova': {'h': 350, 'c': 0.15, 'l': 0.04}, 'rubinova': {'h': 355, 'c': 0.17, 'l': -0.1}, 'ruzova': {'h': 0, 'c': 0.08, 'l': 0.13}}},
+    'axolotl': {'hue': [(320, 360), (0, 45)], 'cmin': 0.015, 'lmin': 0.45, 'over': {'koralova': {'h': 48, 'c': 0.11, 'l': 0.02}, 'mandarinkova': {'h': 64, 'c': 0.16, 'l': 0.0}}},
+    'tucnak': {'neutral': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36},
+                 'slunecna': {'h': 95, 'c': 0.15, 'l': 0.95}, 'mandarinkova': {'h': 58, 'c': 0.16, 'l': 0.45}, 'tyrkysova': {'h': 195, 'c': 0.10, 'l': 0.40}, 'ruzova': {'h': 352, 'c': 0.13, 'l': 0.50}, 'cokoladova': {'h': 50, 'c': 0.09, 'l': 0.22}, 'popelava': {'h': 255, 'c': 0.02, 'l': 0.55}}},
+    'robot': {'neutral': True, 'lmin': 0.42, 'lmax': 0.97, 'cmax': 0.04, 'over': {'rubinova': {'h': 10, 'c': 0.19, 'l': -0.22}, 'popelava': {'h': 60, 'c': 0.012, 'l': -0.3}}},
+    'raptor': {'hue': [(40, 95)], 'cmin': 0.025, 'lmin': 0.3, 'iris': (0.1, 0.55), 'over': {'cokoladova': {'h': 38, 'c': 0.08, 'l': -0.24}}},
+    'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025, 'over': {'ledova': {'h': 240, 'c': 0.035, 'l': 0.22}, 'tyrkysova': {'h': 188, 'c': 0.12, 'l': 0.1}}},
+    'albatros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.62, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36},
+                 'slunecna': {'h': 95, 'c': 0.15, 'l': 0.95}, 'mandarinkova': {'h': 58, 'c': 0.16, 'l': 0.45}, 'tyrkysova': {'h': 195, 'c': 0.10, 'l': 0.40}, 'ruzova': {'h': 352, 'c': 0.13, 'l': 0.50}, 'cokoladova': {'h': 50, 'c': 0.09, 'l': 0.22}, 'popelava': {'h': 255, 'c': 0.02, 'l': 0.55}}},
+    'slepice': {'hue': [(40, 72)], 'cmin': 0.05, 'over': {'mandarinkova': {'h': 64, 'c': 0.17, 'l': 0.1}, 'cokoladova': {'h': 45, 'c': 0.07, 'l': -0.25}}},
+    'pstros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.5, 'cmax': 0.05, 'thick': 3, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36},
+                 'slunecna': {'h': 95, 'c': 0.15, 'l': 0.95}, 'mandarinkova': {'h': 58, 'c': 0.16, 'l': 0.45}, 'tyrkysova': {'h': 195, 'c': 0.10, 'l': 0.40}, 'ruzova': {'h': 352, 'c': 0.13, 'l': 0.50}, 'cokoladova': {'h': 50, 'c': 0.09, 'l': 0.22}, 'popelava': {'h': 255, 'c': 0.02, 'l': 0.55}}},
+    'ptakopysk': {'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55, 'over': {'slunecna': {'h': 90, 'c': 0.2, 'l': 0.24}}},
+    'hyl': {'hue': [(0, 40), (340, 360)], 'cmin': 0.06, 'over': {'koralova': {'h': 55, 'c': 0.12, 'l': 0.04}, 'rubinova': {'h': 0, 'c': 0.16, 'l': -0.12}, 'mandarinkova': {'h': 66, 'c': 0.17, 'l': 0.08}}},
     # Novoroční želvička (docs/OBRAZKY.md oddíl 51): zelená kůže a zelenohnědý krunýř se přebarví, zlatá prskavka a čtyřlístek ne
     # (čtyřlístek na krunýři je také zelený a přebarví se s ním; po dodání obrázků zkontrolovat náhled --preview)
     'zelvicka': {'hue': [(100, 165)], 'cmin': 0.04, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
@@ -263,8 +273,9 @@ def build(sp, colors=None, write=True):
     return made
 
 
-def build_one(sp):
-    build(sp)
+def build_one(args):
+    sp, colors = args
+    build(sp, colors)
     return sp
 
 
@@ -299,6 +310,8 @@ if __name__ == '__main__':
         # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 6)
         from multiprocessing import Pool
         with Pool(min(len(species), max(1, (os.cpu_count() or 2)))) as pool:
-            for sp in pool.imap_unordered(build_one, species):
+            # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)
+            only = [c for c in opts['colors'].split(',') if c in COLORS] if 'colors' in opts else None
+            for sp in pool.imap_unordered(build_one, [(sp, only) for sp in species]):
                 print(sp, flush=True)
     if 'preview' in opts: preview(opts['preview'], species, 'dark' in opts)

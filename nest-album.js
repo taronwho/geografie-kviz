@@ -53,19 +53,19 @@
         }
         return `<p data-nest-color-hint="${info.lean || ''}" class="flex items-start gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span class="hn-swatch hn-swatch-mystery mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[9px] font-black" aria-hidden="true">?</span><span>${esc(info.text)}</span></p>`;
     };
-    // Karta Pamlsky v Tržnici: velké řádky, ať je na první pohled jasné, co pamlsek dělá (cls = třídy tlačítek a nápovědy z nest-ui.js)
+    // Karta Pamlsky v Tržnici: dva sloupce velkých karet (10 pamlsků od 30. 11. 2026), ať je na první pohled jasné, co pamlsek dělá
+    // (cls = třídy tlačítek a nápovědy z nest-ui.js)
     const treatsTab = (bal, cls) => {
         const rows = Nest.TREAT_IDS.map(id => {
             const item = Nest.ITEMS[id];
             const afford = bal.feathers >= item.price;
             const tones = Object.keys(item.tone);
-            return `<button type="button" data-action="nest-buy" data-item="${id}" data-treat="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček. ${item.note} Máš ${bal.items[id] || 0}`)}" class="hn-panel relative flex min-h-0 flex-1 items-center gap-2 rounded-2xl px-2.5 py-1 text-left ${afford ? '' : 'opacity-60'}">
-                <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-11 w-11 object-contain short:h-9 short:w-9')}${bal.items[id] ? `<span data-item-count class="hn-badge absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span>` : ''}</span>
-                <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13.5px] font-black leading-tight">${esc(item.name)}</span><span class="hn-ink-2 flex flex-wrap items-center gap-1 text-[11px] font-semibold leading-tight">${tones.map(col => swatch(col, 'h-3 w-3')).join('')}<span>${esc(item.note.replace(/^Barevný pamlsek: /, ''))}</span></span></span>
-                <span class="flex shrink-0 items-center gap-0.5 text-[12px] font-black tabular-nums text-gold-700 dark:text-gold-300">${cls.feather}${item.price}</span>
+            return `<button type="button" data-action="nest-buy" data-item="${id}" data-treat="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček. ${item.note} Máš ${bal.items[id] || 0}`)}" class="hn-panel relative flex min-h-0 min-w-0 items-center gap-1.5 rounded-2xl px-1.5 py-1 text-left ${afford ? '' : 'opacity-60'}">
+                <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-10 w-10 object-contain short:h-8 short:w-8')}${bal.items[id] ? `<span data-item-count class="hn-badge absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span>` : ''}</span>
+                <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere hyphens-auto text-[12px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="hn-ink-2 mt-0.5 flex flex-wrap items-center gap-x-1 text-[10.5px] font-semibold leading-tight">${tones.map(col => swatch(col, 'h-2.5 w-2.5')).join('')}<span>${esc(item.note.replace(/^Barevný pamlsek: /, ''))}</span></span><span class="mt-0.5 flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">${cls.feather}${item.price}</span></span>
             </button>`;
         }).join('');
-        return `<div data-treats class="flex min-h-0 flex-1 flex-col gap-1.5">${rows}</div>
+        return `<div data-treats class="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-1.5">${rows}</div>
             <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám jen chutná.</p>`;
     };
     // Okno Album: jen to, co hráč už objevil (i vypuštění a ve vzpomínkách). Neobjevené druhy ani barvy se neukazují ani nepočítají
