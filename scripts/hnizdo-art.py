@@ -1,4 +1,4 @@
-# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303, 1400–1442, 1450–1470, 1500–1526 a 1530–1553, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
+# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303, 1400–1442, 1450–1470, 1500–1526, 1530–1553, 1560–1565 a 1570–1578, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
 # Samolepky z generátoru (1024 × 1024, pozadí #2d3034, krémový okraj) se vyříznou jako ikony témat (scripts/topic-icons.py cut()):
 # průhledné je pozadí souvislé s okrajem i uzavřené mezery lemované krémovým okrajem, na hranici se průhlednost dopočítá z barvy
 # a barva se očistí od příměsi pozadí, takže okraj je hladký na světlém i tmavém pozadí.

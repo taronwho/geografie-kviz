@@ -42,7 +42,9 @@ const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-ba
 const WIDE = ['predmet-vlajecka', 'hnizdo-neporadek'];
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les a Vánoční krmítko, oddíl 48) a panorama lesní cesty na šířku
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
-    'krmitko-den', 'krmitko-soumrak', 'krmitko-noc'];
+    'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
+    // Další hnízda ze stavby (docs/OBRAZKY.md oddíl 54): lípa u potoka a skalní výklenek
+    'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc'];
 const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
 // Okolí voliéry Sovího lesa (oddíl 49): týž les dokreslený do stran, nahoru i dolů, čtverec v měřítku sovi-les*.webp
 const EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc'];
@@ -183,11 +185,12 @@ test('textury a ozdoby vzhledu obrazovek: malé dlaždice bez průhlednosti, ozd
     for (const name of [...Object.keys(TEXTURES), ...DECOR]) assert.ok(css.includes(`icons/hnizdo/${name}.webp`), `src/input.css používá ${name}`);
 });
 
-test('icons/hnizdo je celkem menší než 18 MB a nasadí se na GitHub Pages', () => {
+test('icons/hnizdo je celkem menší než 20 MB a nasadí se na GitHub Pages', () => {
     // Do mezipaměti se neukládá při instalaci (jen při použití); snímky křídel přidaly asi 1,5 MB (52 vrstev a masek scény).
     // Super vzácní tvorové (oddíl 46) se vešli díky výrazům jen s očima (dřív celé tělo, 30–45 kB na výraz).
     const total = fs.readdirSync(OUT).reduce((sum, file) => sum + fs.statSync(path.join(OUT, file)).size, 0);
-    assert.ok(total < 18 * 1024 * 1024, `celkem ${total} B`);
+    // Další hnízda ze stavby (oddíl 54) přidala 6 pozadí a 3 ikony materiálu (asi 1,3 MB), proto strop 20 MB
+    assert.ok(total < 20 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });

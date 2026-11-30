@@ -2762,3 +2762,44 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-moonlit::before { animation: hnMoonlit 4.5s ease-in-out infinite; }
 }
 @keyframes hnMoonlit { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* ----- Oddíl 25 (docs/SOVICKA.md): další hnízda ze stavby ----- */
+/* Rám scény lípy a skály jako u hnízda v dubu */
+#nest-lipa [data-nest-stage], #nest-skala [data-nest-stage] { box-shadow: 0 0 0 1px rgb(96 62 30 / 0.5), 0 0 0 3px rgb(255 249 234 / 0.75), 0 0 0 4px rgb(150 108 62 / 0.32), 0 10px 20px -12px rgb(60 35 10 / 0.65); }
+@media (prefers-color-scheme: dark) {
+    #nest-lipa [data-nest-stage], #nest-skala [data-nest-stage] { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), 0 0 0 3px rgb(104 78 50 / 0.55), 0 0 0 4px rgb(0 0 0 / 0.45), 0 12px 24px -12px rgb(0 0 0 / 0.95); }
+}
+/* Malý obrázek místa (cedulka, výběr hnízda) */
+.hn-place-thumb { box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.4), 0 1px 2px rgb(0 0 0 / 0.4); }
+/* Tečky pod scénou: kde hráč je (pořadí míst jako posun obrazovky) */
+.hn-dots { background-color: rgb(30 20 10 / 0.5); box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.2); }
+.hn-dot { width: 6px; height: 6px; background-color: rgb(252 239 214 / 0.55); }
+.hn-dot-on { width: 8px; height: 8px; background-color: #f0b43c; box-shadow: 0 0 5px rgb(255 200 90 / 0.8); }
+/* Okno Stavba hnízda: obrázek místa (poměr 16 : 9 kolem hnízda), mlha ubývá s etapami, materiál se objeví uprostřed */
+.hn-bld-scene { aspect-ratio: 16 / 8.2; box-shadow: inset 0 0 0 1px rgb(96 62 30 / 0.4), 0 6px 14px -10px rgb(60 35 10 / 0.7); }
+/* Rozestavěné hnízdo zakrývá mlha (elipsa kolem hnízda), s každou etapou řídne; hromádky materiálu postavených etap stojí před ním */
+.hn-bld-fog { background: radial-gradient(ellipse 40% 34% at 50% 58%, rgb(246 238 220 / 0.96) 0%, rgb(246 238 220 / 0.9) 55%, rgb(246 238 220 / 0) 100%); }
+.hn-bld-fog-1 { opacity: 0.75; }
+.hn-bld-fog-2 { opacity: 0.45; }
+.hn-bld-fog-3 { opacity: 0; }
+.hn-bld-layer { width: 20%; height: 38%; top: 52%; opacity: 0.4; filter: grayscale(1); scale: 0.82; }
+.hn-bld-l1 { left: 19%; rotate: -10deg; }
+.hn-bld-l2 { left: 40%; top: 56%; }
+.hn-bld-l3 { left: 61%; rotate: 8deg; }
+.hn-bld-on { opacity: 1; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35)); scale: 1; }
+.hn-bld-spark { font-size: 14px; }
+.hn-step-done { box-shadow: inset 0 0 0 2px #6f9f38; }
+.hn-step-now { box-shadow: inset 0 0 0 2px #c98a1a, 0 4px 10px -6px rgb(120 70 10 / 0.6); }
+.hn-step-ok { color: #fff; background-color: #5f8f2c; }
+@media (prefers-color-scheme: dark) {
+    .hn-bld-fog { background: radial-gradient(ellipse 40% 34% at 50% 58%, rgb(28 22 16 / 0.96) 0%, rgb(28 22 16 / 0.9) 55%, rgb(28 22 16 / 0) 100%); }
+    .hn-step-done { box-shadow: inset 0 0 0 2px #9ccc5c; }
+    .hn-step-now { box-shadow: inset 0 0 0 2px #f1c56d, 0 4px 10px -6px rgb(0 0 0 / 0.8); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .hn-bld-fog { transition: opacity 0.9s ease; }
+    .hn-bld-pop { animation: hnBuildPop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+    .hn-bld-party img { animation: hnBuildZoom 1.6s ease-out both; }
+}
+@keyframes hnBuildPop { 0% { opacity: 0; scale: 0.3; translate: 0 -40%; } 60% { opacity: 1; scale: 1.12; translate: 0 4%; } 100% { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes hnBuildZoom { 0% { scale: 1.12; opacity: 0.6; } 100% { scale: 1; opacity: 1; } }
