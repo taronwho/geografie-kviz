@@ -85,7 +85,8 @@ BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-l
 # Vánoční krmítko (docs/OBRAZKY.md oddíl 48): generátor nakreslil krmítko menší, než scéna potřebuje, proto se ze všech tří denních dob
 # (soumrak a noc jsou úpravy denního, stejná kompozice) vyřízne stejný výřez 80 % × 80 % (přiblížení 1,25×, pořád víc než 1080 px
 # zdroje na šířku): x, y, šířka, výška v podílu obrázku. Dno krmítka (kde stojí hýlek) je pak v 60 % výšky jako mech v hnízdě.
-CROPS = {name: (0.1, 0.145, 0.8, 0.8) for name in ('krmitko-den', 'krmitko-soumrak', 'krmitko-noc')}
+# Výřez krmítka: ptačí hnízdo na prkénku (č. 1433–1435) je uprostřed výřezu, kde sedí hýlek
+CROPS = {name: (0.06, 0.145, 0.8, 0.8) for name in ('krmitko-den', 'krmitko-soumrak', 'krmitko-noc')}
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Popředí přechodu hnízdo ↔ les: kmen těsně před kamerou (průhledné okolí), rozmazaný jako mimo zaostření a ztmavený
 FOREGROUNDS = ['prechod-kmen']
@@ -154,9 +155,15 @@ def eye_mask(body, expr, alpha):
     d = np.abs(expr - body).max(axis=2)
     m = ((d > 40) & (alpha > 200)).astype(np.uint8)
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    count, labels, stats, _ = cv2.connectedComponentsWithStats(m)
-    m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 120]).astype(np.uint8)
-    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21)))
+    count, labels, stats, cents = cv2.connectedComponentsWithStats(m)
+    big = [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 120]
+    # Druhé oko z profilu (hýl, tučňák) je malé a v tmavém peří změní jen pár pixelů: drobné změny (od 25 px) ve stejné výšce jako
+    # velké oko a nejvýš 300 px od něj se berou taky a rozšíří se víc, ať zakryjí celé otevřené oko těla (jinak zůstane jedno oko otevřené)
+    near = [i for i in range(1, count) if 25 <= stats[i, cv2.CC_STAT_AREA] < 120 and any(
+        abs(cents[i][1] - cents[j][1]) < 70 and abs(cents[i][0] - cents[j][0]) < 300 for j in big)]
+    small = cv2.dilate(np.isin(labels, near).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+    m = np.isin(labels, big).astype(np.uint8)
+    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))) | small
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
     filled = np.zeros_like(m)
     contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)

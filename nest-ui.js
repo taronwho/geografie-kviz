@@ -101,6 +101,8 @@
     // Popředí: přední okraj mechu v dutině (výřez z pozadí s měkkým horním okrajem) překryje spodek nohou, sova sedí v mechu, ne na něm.
     // Nohy sovy i spodek vejce jsou vždy v 60 % výšky pozadí (fitScene), vrstva má stejné rozměry jako vrstva prostředí.
     const frontHtml = (tod) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><span class="hn-front absolute" ${at(0.3, 0.585, 0.4, 0.06)} data-bg="${ART}/hnizdo-${tod}.webp"></span></div>`;
+    // Vánoční krmítko: přední okraj ptačího hnízda na prkénku (výřez z pozadí) překryje hýlkovi nožky a spodek bříška, takže sedí v hnízdě
+    const krmitkoFrontHtml = (tod) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><span class="hn-front absolute" ${at(0.3, 0.52, 0.4, 0.085)} data-bg="${ART}/krmitko-${tod}.webp"></span></div>`;
     // Soví les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
     const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];
     // Soví les a lesní cesta podle denní doby (soumrak = původní obrázky; den a noc jsou jejich úpravy se stejnou kompozicí),
@@ -128,7 +130,7 @@
         // Hnízdo: girlanda kolem okraje dutiny (zleva dolů pod mech a zpátky nahoru), sova sedí uvnitř a girlanda ji nikdy nepřekryje
         nest: [[[0.1, 0.3], [0.055, 0.4], [0.06, 0.5], [0.12, 0.6], [0.24, 0.672], [0.38, 0.703], [0.5, 0.71], [0.62, 0.703], [0.76, 0.672], [0.86, 0.6], [0.915, 0.5], [0.92, 0.4], [0.885, 0.3]]],
         // Vánoční krmítko: po levém sloupku dolů, podél přední hrany prkénka a po pravém sloupku nahoru
-        krmitko: [[[0.17, 0.37], [0.165, 0.6], [0.07, 0.635], [0.3, 0.652], [0.5, 0.66], [0.7, 0.655], [0.93, 0.645], [0.78, 0.605], [0.775, 0.37]]],
+        krmitko: [[[0.22, 0.37], [0.215, 0.6], [0.12, 0.635], [0.35, 0.652], [0.55, 0.66], [0.75, 0.655], [0.98, 0.645], [0.83, 0.605], [0.825, 0.37]]],
         // Soví les: pod přední hranou každé police (sovy sedí nahoře, řetěz visí pod nimi)
         les: [
             [[0.17, 0.238], [0.48, 0.238]], [[0.53, 0.328], [0.86, 0.328]], [[0.14, 0.405], [0.48, 0.405]],
@@ -470,7 +472,7 @@
                 <div data-nest-stage data-light="${tod}" data-nest-place="${place}" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
                     ${bg}
                     ${body}
-                    ${place === 'krmitko' ? '' : frontHtml(tod)}
+                    ${place === 'krmitko' ? krmitkoFrontHtml(tod) : frontHtml(tod)}
                     ${christmas() ? decorHtml(place) : ''}
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
                     ${v.evolve ? '<span aria-hidden="true" class="hn-flash hn-evolve-flash pointer-events-none absolute inset-0 opacity-0"></span>' : ''}

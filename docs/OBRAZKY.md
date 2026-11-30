@@ -7322,7 +7322,7 @@ Zdroje `branding/sova-vek-2.jpg` … `sova-vek-5.jpg` (úprava `branding/sova-be
 `ONLY=logo-vek2,logo-vek2-bez-monoklu,… python3 scripts/owl-robes.py` (oči se nepřebarví). Stupně a texty: `look.js AGE_STAGES`,
 zobrazení `look-owl.js` (část `age=n` v textu sovy), oslava `app.js noteAge`, náhled ve vývojářském režimu (Věk sovy).
 
-## 48. Hnízdo – Vánoční hýlek a Vánoční krmítko (č. 1400–1432)
+## 48. Hnízdo – Vánoční hýlek a Vánoční krmítko (č. 1400–1435)
 
 **Stav: dodáno, zapojeno (30. 11. 2026).** Všech 33 obrázků je v `branding/hnizdo/`, `python3 scripts/hnizdo-art.py` z nich dělá `icons/hnizdo/*.webp`, hra je v `nest.js` (druh `hyl`, místo `krmitko`) a `nest-ui.js` (obrazovka Vánoční krmítko, vánoční ozdoby), pravidla v `docs/SOVICKA.md` (oddíl 16).
 
@@ -7466,7 +7466,7 @@ Edit the attached creature image. Keep absolutely everything identical – the s
 
 ### Vánoční krmítko – pozadí (č. 1430–1432)
 
-### 1430. `krmitko-den.png` – Vánoční krmítko – den
+### 1430. `krmitko-den.png` – Vánoční krmítko – den *(nahrazeno č. 1433: krmítko s ptačím hnízdem)*
 
 Kam: pozadí obrazovky Vánoční krmítko přes den (hýlek stojí na prkénku). Přiložit: `icons/hnizdo/hnizdo-den.webp` (jen vzor malby). 9 : 16, 2K.
 
@@ -7474,7 +7474,7 @@ Kam: pozadí obrazovky Vánoční krmítko přes den (hýlek stojí na prkénku)
 Tall background illustration for a mobile game screen, in painterly hand-painted game-UI quality. Use the attached nest background ONLY as a reference for the painting style, brush work, level of detail and soft lighting; do not copy its tree, hollow or moss. NOT a sticker: no outline, no border, no frame. Scene: a cozy decorated Christmas bird feeder in a snowy winter garden, seen straight from the front and close up, filling most of the image: a small wooden bird feeder house hanging from a snowy spruce branch, with a pitched wooden roof covered in a thick soft layer of white snow, a short garland of red rowan berries along the roof edge, a red ribbon bow and a small golden bell hanging under the front of the roof, a few spruce twigs tucked in at the sides. The feeder is open at the front: a tall wide opening between the roof and a wide flat wooden tray floor with a low front rim; the opening spans about 70 % of the image width and goes from about 20 % to 60 % of the image height. On the tray floor a few sunflower seeds and grains are scattered near the sides and half a red apple lies at the right side; the wide flat empty middle of the tray floor, at about 60 % of the image height, is where a small bird will be placed later, so nothing stands there. Around the feeder: snowy spruce branches, below it a softly blurred snowy garden. Time of day: bright winter daytime, soft cool daylight, a pale blue sky, gentle sunshine sparkling on the snow, the inside of the feeder in soft light shade. Colors: warm wood browns, snowy whites, spruce greens, festive red and gold accents and charcoal close to #2d3034 in the darker parts. No falling snowflakes in the air (the game adds its own snow), no string lights. No characters, no birds, no animals, no people. Keep the top fifth and the bottom fifth calm and low in contrast, because the game places a header, need bars and buttons there; keep the important parts near the middle, the top and bottom may be cropped on shorter phones. No text, no letters, no numbers, no logo, no watermark. Tall portrait image, aspect ratio 9:16, 1080 × 1920 px. --ar 9:16
 ```
 
-### 1431. `krmitko-soumrak.png` – Vánoční krmítko – soumrak
+### 1431. `krmitko-soumrak.png` – Vánoční krmítko – soumrak *(nahrazeno č. 1434: krmítko s ptačím hnízdem)*
 
 Kam: pozadí krmítka večer a ráno. Úprava denního obrázku: přiložit jen `krmitko-den.png` (č. 1430). 9 : 16, 2K.
 
@@ -7482,10 +7482,34 @@ Kam: pozadí krmítka večer a ráno. Úprava denního obrázku: přiložit jen 
 Edit the attached background illustration. Keep absolutely everything identical – the same composition and framing, the same wooden bird feeder, snowy roof, red berry garland, red bow and golden bell, spruce branches and twigs, the tray with the seeds and the apple, the snowy garden and the painterly style – and change ONLY the time of day and the light: winter dusk, a warm orange and pink evening sky glowing between the snowy branches, the snow tinted soft pink and lilac, warm low golden sunlight on the wooden feeder and its roof, the inside of the feeder in soft warm shade. Do not add, move, remove or redraw any object: no lights, no lanterns, no candles, no falling snowflakes, no birds or animals, no people. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
 ```
 
-### 1432. `krmitko-noc.png` – Vánoční krmítko – noc
+### 1432. `krmitko-noc.png` – Vánoční krmítko – noc *(nahrazeno č. 1435: krmítko s ptačím hnízdem)*
 
 Kam: pozadí krmítka v noci. Úprava denního obrázku: přiložit jen `krmitko-den.png` (č. 1430). 9 : 16, 2K.
 
 ```text
 Edit the attached background illustration. Keep absolutely everything identical – the same composition and framing, the same wooden bird feeder, snowy roof, red berry garland, red bow and golden bell, spruce branches and twigs, the tray with the seeds and the apple, the snowy garden and the painterly style – and change ONLY the time of day and the light: a calm winter night, a deep blue night sky with a soft round moon and small stars between the snowy branches, silver-blue moonlight on the snow, the roof and the wood, the inside of the feeder in soft deep blue shade, the red bow, the berries and the apple still readable in muted night colors. Do not add, move, remove or redraw any object: no lights, no lanterns, no candles, no falling snowflakes, no birds or animals, no people. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
+```
+
+### 1433. `krmitko-den.png` – Vánoční krmítko s ptačím hnízdem – den
+
+Kam: pozadí obrazovky Vánoční krmítko přes den (nahrazuje č. 1430; hýlek a vejce sedí v ptačím hnízdě na prkénku, přední okraj hnízda je ve hře výřez z pozadí přes ně). Úprava č. 1430: přiložit jen původní `krmitko-den.png` (č. 1430). 9 : 16, 2K. `scripts/hnizdo-art.py` krmítko ořízne (`CROPS`, od 30. 11. s posunem doleva, aby hnízdo bylo uprostřed výřezu).
+
+```text
+Edit the attached background illustration. Keep absolutely everything identical – the same composition and framing, the same wooden bird feeder, snowy roof, red berry garland, red bow and golden bell, spruce branches and twigs, the sunflower seeds on the left of the tray, the red apple on the right of the tray, the snowy garden, the daylight and the painterly style – and change ONLY this: ADD a cozy round cup-shaped songbird nest sitting in the empty middle of the wooden tray floor, between the seeds and the apple, centered horizontally in the image. The nest is woven from thin brown twigs and dry golden grass, lined with soft green moss, with a few tiny white downy feathers and two or three short spruce twigs tucked into its rim; it is about one third as wide as the feeder opening and low (its rim about as high as the apple), seen slightly from above so the shallow, soft, empty hollow inside the cup is visible. Painted in exactly the same painterly style, brush work and lighting as the rest of the image, sitting naturally on the tray with a soft contact shadow. The nest is empty: no eggs, no birds, no animals. Do not move, resize, crop or redraw anything else. No falling snowflakes, no lights. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
+```
+
+### 1434. `krmitko-soumrak.png` – Vánoční krmítko s ptačím hnízdem – soumrak
+
+Kam: pozadí krmítka večer a ráno (nahrazuje č. 1431). Úprava denního obrázku: přiložit jen č. 1433. 9 : 16, 2K.
+
+```text
+Edit the attached background illustration. Keep absolutely everything identical – the same composition and framing, the same wooden bird feeder, snowy roof, red berry garland, red bow and golden bell, spruce branches and twigs, the cup-shaped bird nest of twigs, grass, moss and feathers in the middle of the tray, the seeds and the apple on the tray, the snowy garden and the painterly style – and change ONLY the time of day and the light: winter dusk, a warm orange and pink evening sky glowing between the snowy branches, the snow tinted soft pink and lilac, warm low golden sunlight on the wooden feeder and its roof, the inside of the feeder and the nest in soft warm shade. Do not add, move, remove or redraw any object: no lights, no lanterns, no candles, no falling snowflakes, no birds or animals, no eggs, no people. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
+```
+
+### 1435. `krmitko-noc.png` – Vánoční krmítko s ptačím hnízdem – noc
+
+Kam: pozadí krmítka v noci (nahrazuje č. 1432). Úprava denního obrázku: přiložit jen č. 1433. 9 : 16, 2K.
+
+```text
+Edit the attached background illustration. Keep absolutely everything identical – the same composition and framing, the same wooden bird feeder, snowy roof, red berry garland, red bow and golden bell, spruce branches and twigs, the cup-shaped bird nest of twigs, grass, moss and feathers in the middle of the tray, the seeds and the apple on the tray, the snowy garden and the painterly style – and change ONLY the time of day and the light: a calm winter night, a deep blue night sky with a soft round moon and small stars between the snowy branches, silver-blue moonlight on the snow, the roof and the wood, the inside of the feeder and the nest in soft deep blue shade, the red bow, the berries, the nest and the apple still readable in muted night colors. Do not add, move, remove or redraw any object: no lights, no lanterns, no candles, no falling snowflakes, no birds or animals, no eggs, no people. No text, no letters, no watermark. Tall portrait image, aspect ratio 9:16, the same framing as the attached image. --ar 9:16
 ```
