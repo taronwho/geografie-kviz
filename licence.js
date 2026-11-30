@@ -13,6 +13,21 @@
         vynalezy: 'Objevy a vynálezy'
     };
     const FLAG_LABELS = { 'nc-nd': 'NC-ND', nc: 'nekomerční', nd: 'bez odvozenin', fair: 'fair use', none: 'bez licence', missing: 'chybí' };
+    // Písma sběratelské karty Hnízda (nest-card.js, složka fonts/): nezměněné soubory z Google Fonts pod SIL Open Font License 1.1
+    // (plné znění a autorská práva ve fonts/OFL.txt). tests/nest-schopnosti.test.js hlídá, že je tu každé písmo, které karta používá.
+    const FONTS = [
+        { family: 'Fraunces', authors: 'Undercase Type (Phaedra Charles, Flavia Zimbardi)', url: 'https://fonts.google.com/specimen/Fraunces' },
+        { family: 'Caveat', authors: 'Impallari Type', url: 'https://fonts.google.com/specimen/Caveat' },
+        { family: 'Courier Prime', authors: 'Alan Dague-Greene', url: 'https://fonts.google.com/specimen/Courier+Prime' },
+        { family: 'Alfa Slab One', authors: 'JM Solé', url: 'https://fonts.google.com/specimen/Alfa+Slab+One' },
+        { family: 'Oswald', authors: 'Vernon Adams, Kalapi Gajjar, Cyreal', url: 'https://fonts.google.com/specimen/Oswald' },
+        { family: 'Cinzel', authors: 'Natanael Gama', url: 'https://fonts.google.com/specimen/Cinzel' },
+        { family: 'Cinzel Decorative', authors: 'Natanael Gama', url: 'https://fonts.google.com/specimen/Cinzel+Decorative' },
+        { family: 'Cormorant Garamond', authors: 'Christian Thalmann (Catharsis Fonts)', url: 'https://fonts.google.com/specimen/Cormorant+Garamond' },
+        { family: 'Pirata One', authors: 'Rodrigo Fuenzalida, Nicolás Massi', url: 'https://fonts.google.com/specimen/Pirata+One' },
+        { family: 'Baloo 2', authors: 'Ek Type', url: 'https://fonts.google.com/specimen/Baloo+2' }
+    ];
+    const fontsHtml = () => FONTS.map(f => `<li><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.family)}</a> (${escapeHtml(f.authors)}), <a href="https://openfontlicense.org" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a></li>`).join('');
     // Nejvýš tolik řádků na téma při hledání i bez něj (zbytek řádek „a dalších…“)
     const ROW_LIMIT = 400;
 
@@ -67,6 +82,8 @@
     };
 
     const init = async () => {
+        const fonts = root.document && root.document.getElementById('licence-fonts');
+        if (fonts) fonts.innerHTML = fontsHtml();
         const container = root.document && root.document.getElementById('licence-topics');
         if (!container) return;
         const summary = root.document.getElementById('licence-summary');
@@ -97,5 +114,5 @@
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', init);
         else init();
     }
-    return { TOPIC_LABELS, FLAG_LABELS, groupByTopic, rowHtml, tableHtml, render, pageUrl, matches };
+    return { TOPIC_LABELS, FLAG_LABELS, FONTS, fontsHtml, groupByTopic, rowHtml, tableHtml, render, pageUrl, matches };
 });

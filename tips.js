@@ -214,7 +214,7 @@
         { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ lampičku nebo polštářek. Když žádný nemáš, dá ti ho denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Inventář pod scénou Hnízda (nest-ui.js invHtml, záložky potřeb): kdo Hnízdo má
-        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát a Uspat ukazují zeleným proužkem, jak na tom sovička je. Léky a Posilovače mají vlastní záložky.',
+        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Uspat a Napojit ukazují zeleným proužkem, jak na tom sovička je. Léky a Posilovače mají vlastní záložky.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
         { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Podobně barevné pamlsky z Tržnice postrčí barvu super vzácného tvora, od mláděte do dospívání. Barva se ustálí v dospělosti a občas je vzácná nebo třpytivá.',
@@ -222,14 +222,26 @@
         // Oblíbené jídlo a hračka podle druhu (nest.js FAVS, docs/SOVICKA.md oddíl 22): kdo Hnízdo má
         { id: 'hnizdo-oblibene', icon: 'heart', after: 7, title: 'Oblíbené jídlo a hračka', text: 'Každý tvor má oblíbené jídlo a hračku. Tučňák třeba rybičky, slepice semínka. Zkoušej různé věci: oblíbená dá peříčko navíc a radost, na kartě se pak objeví srdíčko a Mudrlant prozradí, proč to tvor jí.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Potřeby navíc: voda, učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS): kdo Hnízdo má
-        { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložka Navíc pod obrázkem Hnízda je jen pro radost: miska s vodou, občas otázka z kvízu, úklid po pár dnech a v zimě šála. Nic se nezhorší, když ji vynecháš, ale dá peříčka a tvor si zapamatuje, co se naučil.',
+        // Miska s vodou: od verze 6 pátá povinná potřeba (nest.js NEEDS.voda, docs/SOVICKA.md oddíl 22 a 23): kdo Hnízdo má
+        { id: 'hnizdo-voda', icon: 'waves', after: 3, title: 'Miska s vodou', text: 'Mládě v Hnízdě potřebuje každý den i misku s vodou. Je zdarma v záložce Napojit a počítá se do Co dnes potřebuje. Robot nepije, dostává olejíček. Kdo by dlouho neměl vodu, dostane žízeň a pomůže čerstvá voda s minerály.',
             ready: (u) => Boolean(u.nest), used: () => false },
+        // Potřeby navíc: učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS): kdo Hnízdo má
+        { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložka Navíc pod obrázkem Hnízda je jen pro radost: občas otázka z kvízu, úklid po pár dnech a v zimě šála. Nic se nezhorší, když ji vynecháš, ale dá peříčka a tvor si zapamatuje, co se naučil.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Schopnosti tvorů (oddíl 23): vlastnosti, obory, talent a znamení
+        { id: 'hnizdo-schopnosti', icon: 'sparkles', after: 9, title: 'Schopnosti tvora', text: 'Každý tvor má čtyři vlastnosti: Moudrost, Odvahu, Hravost a Pouto. Za každý den s hotovou péčí dostane jiskru podle toho, co ten den hraješ nejvíc. Nic nikdy neklesá. Najdeš je v Hnízdě pod Víc.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Parťák v tréninku (oddíl 23, Nest.hintAllowed): jen trénink a procvičování
+        { id: 'hnizdo-partak', icon: 'graduation-cap', after: 12, title: 'Parťák v tréninku', text: 'Tvor sbírá kapky v tématech, ve kterých spolu správně odpovídáte, a dospívající dostane obor. V tréninku a procvičování ti pak v otázce z oboru odebere jednu špatnou možnost. V Kvízu dne ani v soutěžích nepomáhá.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Strážce hnízda (oddíl 23, talent druhu): kdo má v lese aspoň jednoho dospělého
+        { id: 'hnizdo-strazce', icon: 'shield-check', after: 13, title: 'Strážce hnízda', text: 'Dospělého tvora ze Sovího lesa můžeš ve Víc vybrat za strážce hnízda. Podle talentu svého druhu občas přinese mláděti něco užitečného, třeba žížalky nebo dečku. Čím víc pírek Pouta, tím častěji.',
+            ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Foťák (nest-photo.js): kdo Hnízdo má
-        { id: 'hnizdo-fotak', icon: 'image', after: 10, title: 'Foťák v Hnízdě', text: 'Cedulka s obrázkem vpravo dole na scéně Hnízda udělá hezkou fotku tvora i s výzdobou, jménem a druhem. Můžeš ji poslat přes sdílení v telefonu, nebo si ji stáhnout.',
+        { id: 'hnizdo-fotak', icon: 'image', after: 10, title: 'Foťák v Hnízdě', text: 'Cedulka s obrázkem vpravo dole na scéně Hnízda udělá hezkou fotku tvora i s výzdobou, jménem a druhem. Vedle fotky je i sběratelská karta s vlastnostmi a sériovým číslem. Obojí můžeš poslat přes sdílení v telefonu, nebo si stáhnout.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Album sbírky (nest-album.js): kdo Hnízdo má
         { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Uvidíš v něm každý druh a každou barvu, která už u tebe vyrostla, i vypuštěné tvory a vzpomínky. Co dalšího se může vylíhnout, zůstává překvapením.',

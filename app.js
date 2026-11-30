@@ -60,6 +60,8 @@
     // Hnízdo (nest.js logika, nest-ui.js obrazovky): sovička z vejce; bez skriptů se řádek na Dnes ani odměny z her neukážou
     const Nest = window.MudrlantNest || null;
     const NestUI = window.MudrlantNestUI || null;
+    // Schopnosti tvorů (nest-skills.js): tlačítko nápovědy parťáka v tréninku (jen kde Nest.hintAllowed, docs/SOVICKA.md oddíl 23)
+    const NestSkills = window.MudrlantNestSkills || null;
     // Motivace (blok 32): tematické víkendy, prestiž po úrovni 100 a Pozvi kamarády
     const Weekend = window.MudrlantWeekend || null;
     const Prestige = window.MudrlantPrestige || null;
@@ -3994,7 +3996,7 @@
         if (!data.hints.length) return '';
         // Všechny nápovědy odemčené: stejně vysoký klidný pruh, ať se odpovědi nic neposune
         if (!next) return `<div data-hints-done class="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-400"><i data-lucide="lightbulb" class="h-4 w-4"></i> Všechny nápovědy jsou odemčené</div>`;
-        const nextCost = formatPoints(pointsFor(round.hintLevel + 1, roundTyped()));
+        const nextCost = formatPoints(pointsFor(round.hintLevel + 1 + nestHintPoints(), roundTyped()));
         const note = cost ? cost.note : `pak ${nextCost}`;
         return `
             <button type="button" data-action="${action}" title="Nápověda: ${escapeHtml(next.label)} – ${escapeHtml(cost ? cost.title : `odpověď pak za ${nextCost}`)}" class="btn-3d flex min-h-[3rem] w-full shrink-0 items-center gap-3 rounded-2xl bg-gradient-to-b from-gold-400 to-gold-600 px-3 py-1 text-left text-brand-950">
@@ -4021,12 +4023,42 @@
                     </button>
                 </form>`;
         }
+        // Parťák z Hnízda odebral jednu špatnou možnost (round.nestHint): tlačítko zůstane na místě, jen zprůhlední a nejde zvolit
+        const gone = (index) => round.nestHint === index;
         const choicesHtml = data.question.choices.map((choice, index) => `
-            <button type="button" data-action="choice" data-index="${index}" class="btn-3d-light min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 dark:bg-slate-700 dark:text-slate-100">
+            <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? 'disabled aria-hidden="true" data-nest-removed' : ''} class="btn-3d-light min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100">
                 ${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}
             </button>
         `).join('');
-        return `<div class="grid grid-cols-2 gap-2">${choicesHtml}</div>`;
+        const partner = nestHintInfo(data);
+        return `<div class="grid grid-cols-2 gap-2">${choicesHtml}</div>${partner && NestSkills ? `<div data-nest-hint class="mt-2">${NestSkills.hintButton(partner, partner.art, Number.isInteger(round.nestHint))}</div>` : ''}`;
+    };
+    // --- Nápověda parťáka z Hnízda (docs/SOVICKA.md oddíl 23): jen trénink a procvičování. Rozhoduje Nest.hintAllowed (výčet POVOLENÝCH
+    // míst, nikdy výčet zakázaných), tady se jen předá, kde hráč je. Kvíz dne, Dnešní otázky, výzva, turnaj, Boss, Bleskovka, Přežití,
+    // Půlnoční výzva a další mají jiný mode nebo obrazovku, takže nápověda se tam nikdy neukáže (tests/nest-schopnosti.test.js).
+    // Otázka s nápovědou parťáka je za bod méně, stejně jako s každou jinou nápovědou (žádná výhoda ani v XP).
+    const nestHintWhere = () => ({
+        screen, mode, pool: pool && pool.kind, daily: Boolean(current && current.dailyDate), challenge: mode === 'challenge' || Boolean(challenge && mode !== 'practice'),
+        quiz: mode === 'quiz', timed: false
+    });
+    const nestHintInfo = (data) => {
+        if (!Nest || !nestCtl || !nestCtl.hint || !round || !data || !data.question || !Array.isArray(data.question.choices) || !Nest.hintAllowed(nestHintWhere())) return null;
+        if (isNumeric(data) || (round.variant === 'typed' && !choicesOnly(data))) return null;
+        if (data.question.choices.filter(choice => choice && !choice.correct).length < 2) return null;
+        return nestCtl.hint(data.topic);
+    };
+    const nestHintPoints = () => (round && Number.isInteger(round.nestHint) ? 1 : 0);
+    const useNestHint = () => {
+        if (!round || round.answered || Number.isInteger(round.nestHint) || !current || !Nest.hintAllowed(nestHintWhere())) return;
+        const info = nestHintInfo(current);
+        if (!info || !info.left) return;
+        const wrong = current.question.choices.map((choice, index) => (choice.correct ? -1 : index)).filter(index => index >= 0);
+        const used = nestCtl.useHint(current.topic);
+        if (!used.ok) { showToast(used.reason); return; }
+        round.nestHint = wrong[Math.floor(Math.random() * wrong.length)];
+        persistState();
+        renderRound({ keepScroll: true });
+        showToast(`${info.name} ${info.fem ? 'odebrala' : 'odebral'} jednu špatnou možnost.`);
     };
 
     // Obsah panelů dokreslíme až v DOM (fotka se načítá, mapa a nápovědy potřebují rozměry)
@@ -4206,7 +4238,7 @@
         const answerCard = `
             <section class="${CARD} p-3">
                 <div class="mb-2 flex items-center justify-between gap-2">
-                    <h3 class="${CARD_TITLE} shrink-0"><i data-lucide="target" class="w-4 h-4 ${style.text}"></i> Za ${formatPoints(pointsFor(level, typedScale(typed)))}</h3>
+                    <h3 class="${CARD_TITLE} shrink-0"><i data-lucide="target" class="w-4 h-4 ${style.text}"></i> Za ${formatPoints(pointsFor(level + nestHintPoints(), typedScale(typed)))}</h3>
                     ${data.hints.length ? `<span class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400" title="Použité nápovědy">Nápovědy ${level - 1}/${data.hints.length}<span class="flex gap-1" aria-hidden="true">${data.hints.map((_, index) => `<span class="h-2 w-2 rounded-full ${index < level - 1 ? 'bg-gold-500' : 'bg-slate-300 dark:bg-slate-600'}"></span>`).join('')}</span></span>` : ''}
                 </div>
                 ${renderAnswerInput(data)}
@@ -6599,7 +6631,7 @@
     // jinak podle nápověd; extra = další údaje do kola (tip na mapě)
     const submitAnswer = ({ correct, typed, answer, answerRef = null, gaveUp = false, points: given = null, extra = null }) => {
         if (!round || round.answered) return;
-        const points = correct ? (Number.isInteger(given) ? given : pointsFor(round.hintLevel, typedScale(typed))) : 0;
+        const points = correct ? (Number.isInteger(given) ? given : pointsFor(round.hintLevel + nestHintPoints(), typedScale(typed))) : 0;
         const ref = !correct && isKnownRef(answerRef) ? answerRef : null;
         Object.assign(round, extra || {}, { answered: true, correct, typed, answer, answerRef: ref, gaveUp, points });
         mapZoom = DEFAULT_MAP_ZOOM;
@@ -6608,6 +6640,8 @@
         recordResult();
         statsLog();
         recordAnswerStat({ correct, answerRef, gaveUp });
+        // Hnízdo: kapka v tématu (Moudrost jen v klidných hrách: trénink, Učení, Dnešní otázky, Kvíz dne; výzva a turnaj jsou Odvaha)
+        if (correct && current) nestNote('answer', { topic: current.topic, correct: true, calm: mode !== 'challenge', fact: nestFact(current) });
         renderRound();
         // Odpověď výzvy (zápasu turnaje) hned na server; bez spojení počká v zařízení
         if (mode === 'challenge' && challenge) syncAnswers(challenge);
@@ -8065,6 +8099,8 @@
     };
     // Chyby a procvičování jako v běžné hře: špatně = do Mých chyb a karta opakování, správně = z chyb pryč a do poznaných položek
     const noteModeAnswer = (data, correct) => {
+        // Hnízdo: kapka v tématu (Bleskovka, Přežití a Půlnoční výzva se počítají do Odvahy celou hrou, ne odpověďmi)
+        if (correct) nestNote('answer', { topic: data.topic, correct: true, calm: false, fact: nestFact(data) });
         const key = `${data.topic}:${data.id}`;
         writeJson(KEYS.mistakes, updateMistakes(loadMistakes(), key, correct));
         if (reviewEnabled()) saveReview(Review.onAnswer(loadReview(), key, correct, getDayKey(), { force: false }));
@@ -8092,7 +8128,7 @@
             progress.counters.survivalBest = Math.max(progress.counters.survivalBest, game.score);
             if (game.score >= 15) progress.counters.survivalFifteen += 1;
         }
-        if (game && (game.kind === 'blitz' || game.kind === 'survival')) nestGame('trenink');
+        if (game && (game.kind === 'blitz' || game.kind === 'survival')) { nestGame('trenink'); nestNote('odvaha'); }
         const badgeTitles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, badgeTitles);
@@ -8400,6 +8436,7 @@
     const finishMidnight = (game) => {
         const outcome = Midnight.finish(loadMidnight(), game.season, { score: game.score, asked: game.asked });
         writeJson(Midnight.KEY, outcome.state);
+        nestNote('odvaha');
         game.outcome = outcome;
         game.phase = 'result';
         game.had = midnightEgg(game.season);
@@ -12192,6 +12229,7 @@
                 if (won) { counters.wins += 1; counters.winRun += 1; counters.bestWinRun = Math.max(counters.bestWinRun, counters.winRun); }
                 else if (rivals.length) counters.winRun = 0;
                 chronicleLog({ challenge: won ? 'win' : rivals.length ? 'loss' : 'played' });
+                nestNote('odvaha');
                 if (correct === c.count) counters.perfectChallenges += 1;
                 const titles = grantBadges(progress);
                 saveProgress(progress);
@@ -13365,6 +13403,7 @@
         const before = loadProgress();
         const progress = { ...before, xp: before.xp + (xp ? xp.total : 0) };
         if (fought) {
+            nestNote('odvaha');
             progress.counters.bossFights += 1;
             if (progress.counters.lastDay !== getDayKey()) { progress.counters.days += 1; progress.counters.lastDay = getDayKey(); }
         }
@@ -14256,9 +14295,25 @@
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
             // vezme nest-ui.js záložní otázku z nest.js
-            question: Modes ? () => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: nestSeen, asked: 0 }) : null
+            question: Modes ? () => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: nestSeen, asked: 0 }) : null,
+            // Schopnosti (docs/SOVICKA.md oddíl 23): hráčova témata (správné odpovědi) a dosavadní hraní pro tvory vylíhnuté dřív
+            profile: () => {
+                const c = loadProgress().counters;
+                return {
+                    t: c.topics || {},
+                    a: { m: (c.correct || 0) / 2, o: 5 * ((c.blitzGames || 0) + (c.survivalGames || 0) + (c.challenges || 0) + (c.tourPlayed || 0) + (c.bossFights || 0) + (c.conquestWins || 0)), h: 3 * ((c.chainDone || 0) + (c.mysterySolved || 0)), p: 2 * (c.days || 0) }
+                };
+            }
         });
     }
+    // Schopnosti tvorů (oddíl 23): správná odpověď (kapky v tématu tvorovi doma a parťákovi; v klidné hře i Moudrost) a dohraná odvážná
+    // hra (Odvaha). Jen záznam, nic se tím v kvízu nemění; bez Hnízda nic.
+    const nestNote = (kind, ctx = {}) => { try { if (nestCtl && nestCtl.note) nestCtl.note(kind, ctx); } catch (error) { /* Hnízdo nesmí rozbít hru */ } };
+    // Věta k zapamatování z otázky (první věta popisu do 200 znaků s doplněným názvem), jako u učení tvora v Hnízdě
+    const nestFact = (data) => {
+        const first = String((data && data.questionText) || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ0-9„])/)[0] || '';
+        return first && first.length <= 200 && first.includes('[***]') ? first.replace(/\[\*\*\*\]/g, data.name || '') : '';
+    };
     // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)
     // Super vzácné a sváteční vejce (got.eggs) dostanou oslavu s obrázkem vejce
     const nestGame = (game, ctx = {}) => {
@@ -15906,6 +15961,7 @@
     const finishTournamentMatch = async () => {
         const c = challenge;
         if (!c || !c.tournament || !signedUser() || c.sending) return;
+        if (!c.done) nestNote('odvaha');
         c.sending = true;
         c.done = true;
         renderTournamentDone('sending');
@@ -16147,6 +16203,7 @@
                 const before = loadProgress();
                 const progress = { ...before, xp: before.xp + xp };
                 if (badge) progress.counters.conquestWins = (progress.counters.conquestWins || 0) + 1;
+                if (xp || badge) nestNote('odvaha');
                 if (xp) chronicleLog({ xp });
                 const titles = grantBadges(progress);
                 saveProgress(progress);
@@ -16298,6 +16355,7 @@
         'open-fact': () => openFact(),
         'open-learn': () => openLearn('home'),
         hint: () => showNextHint(),
+        'nest-hint': () => useNestHint(),
         'hint-tab': (button) => switchTab('hint-tab', button.dataset.step),
         'result-tab': (button) => switchTab('result-tab', button.dataset.step),
         'give-up': () => submitAnswer({ correct: false, typed: false, answer: null, gaveUp: true }),
@@ -16350,7 +16408,7 @@
             const choice = current && current.question.choices[Number(button.dataset.index)];
             if (!choice) return;
             // Otázka jen s výběrem ve variantě psaní: body jako u psaní (jako u číselných otázek), napsaná odpověď to není
-            const points = choicesOnly(current) && round.variant === 'typed' ? pointsFor(round.hintLevel, roundTyped()) : null;
+            const points = choicesOnly(current) && round.variant === 'typed' ? pointsFor(round.hintLevel + nestHintPoints(), roundTyped()) : null;
             submitAnswer({ correct: choice.correct, typed: false, answer: choice.label, answerRef: choice.id ? { topic: choice.topic || current.topic, id: choice.id } : null, points });
         }
     };

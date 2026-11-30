@@ -16,10 +16,11 @@ const fresh = () => Nest.acceptOffer(Nest.emptyState('dev1'), D0, 1).state;
 const give = (state, items, key = 'test|dar', day = D0) => { const s = JSON.parse(JSON.stringify(state)); s.g[key] = { d: day, i: items }; return s; };
 // Péče o vejce n dní po sobě (od dne „from“): každý den jedna dečka (dárek pod klíčem dne, ať se nesčítá se startovními)
 const warm = (state, from, n) => { let s = state; for (let i = 0; i < n; i++) { s = give(s, { decka: 1 }, `test|decka|${from + i}`, at(from + i)); const r = Nest.care(s, at(from + i), 'teplo', 'decka', 10); assert.ok(r.ok, r.reason); s = r.state; } return s; };
-// Celodenní péče o sovičku (krmení, koupel a uspání z předmětů, nálada zdarma; od 30. 11. první uspání za den potřebuje lampičku)
+// Celodenní péče o sovičku (krmení, koupel a uspání z předmětů, nálada a miska s vodou zdarma; od 30. 11. první uspání za den potřebuje lampičku,
+// od verze 6 je voda pátá povinná potřeba)
 const careDay = (state, day) => {
     let s = give(state, { brouci: 1, koupel: 1, lampicka: 1 }, `test|${day}`, day);
-    for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka']]) {
+    for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka'], ['voda', null]]) {
         const r = Nest.care(s, day, need, item, 10);
         assert.ok(r.ok, `${day} ${need}: ${r.reason}`);
         s = r.state;
@@ -86,7 +87,7 @@ test('sovička: celý seznam = den růstu, fáze 7/14/21/21, měřítko a dospě
     assert.equal(Nest.growth(owl(s)), 8);
     assert.equal(Nest.care(s, at(8), 'hlad', 'brouci').ok, false, 'na dnes hotovo');
     // (sýček a výreček mají brouky jako oblíbené jídlo: peříčko navíc, docs/SOVICKA.md oddíl 22; druh je ze semínka)
-    assert.equal(Nest.balance(s).feathers, 7 * 4 + 2 + 2 + 1 + 2 + 2 + (Nest.favOf(owl(s).sp, 'hlad') === 'brouci' ? Nest.FAV_BONUS : 0), 'peříčka: 7 dnů tepla s dečkou (péče a hotový den), péče s předměty i bez a hotový den');
+    assert.equal(Nest.balance(s).feathers, 7 * 4 + 2 + 2 + 1 + 2 + 1 + 2 + (Nest.favOf(owl(s).sp, 'hlad') === 'brouci' ? Nest.FAV_BONUS : 0), 'peříčka: 7 dnů tepla s dečkou (péče a hotový den), péče s předměty i bez (i miska s vodou) a hotový den');
     for (let d = 9; d < 15; d++) s = careDay(s, at(d));
     assert.equal(Nest.phaseOf(owl(s)), 2, 'po 7 dnech holátka mládě');
     assert.equal(Nest.scaleOf(owl(s)), 0.62);
@@ -96,7 +97,7 @@ test('sovička: celý seznam = den růstu, fáze 7/14/21/21, měřítko a dospě
     assert.equal(Nest.personality(owl(s), 'e-prvni').id.length > 0, true);
     const r = Nest.care(give(s, { brouci: 1, koupel: 1, lampicka: 1 }, 'x|1', at(70)), at(70), 'hlad', 'brouci');
     let t = r.state;
-    for (const [need, item] of [['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka']]) t = Nest.care(t, at(70), need, item).state;
+    for (const [need, item] of [['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka'], ['voda', null]]) t = Nest.care(t, at(70), need, item).state;
     const adult = t.c['e-prvni'];
     assert.equal(adult.w, 'nest', 'dospělá zůstane v hnízdě, dokud ji hráč nepošle do lesa');
     assert.equal(adult.gn, 70);
@@ -161,7 +162,7 @@ test('teplo vejce: jen s dečkou, Mudrlant dá 2 dečky na začátek, Kvíz dne 
     // Dečka je i lék na vyčerpání; v Tržnici za 12
     assert.equal(Nest.ITEMS.decka.cure, 'vycerpani');
     assert.ok(Nest.MARKET_ITEMS.includes('decka'));
-    assert.deepEqual(Nest.FREE_NEEDS, ['nalada'], 'zdarma jen pomazlení (uspání od 30. 11. s předmětem)');
+    assert.deepEqual(Nest.FREE_NEEDS, ['nalada', 'voda'], 'zdarma jen pomazlení a miska s vodou (uspání od 30. 11. s předmětem)');
     assert.deepEqual(Nest.REPEAT_NEEDS, ['nalada', 'odpocinek']);
 });
 
@@ -202,7 +203,7 @@ test('tolerance: 1–2 dny nic, 3+ smutná, 5 dní nemoc, 8+ poslední varován�
     assert.equal(Nest.mood(s, owl(s), at(11)).id, 'sad');
     assert.equal(Nest.warning(s, owl(s), at(11)).level, 1);
     const sick = Nest.settle(s, at(13));
-    assert.deepEqual(Nest.sickList(owl(sick.state)).map(ill => ill.id).sort(), ['bricho', 'peri', 'ryma', 'stesk'], 'holátko bez všeho: nemoci podle potřeb (bez odpočinku rýma)');
+    assert.deepEqual(Nest.sickList(owl(sick.state)).map(ill => ill.id).sort(), ['bricho', 'peri', 'ryma', 'stesk', 'zizen'], 'holátko bez všeho: nemoci podle potřeb (bez odpočinku rýma, bez vody žízeň)');
     assert.ok(sick.events.some(event => event.kind === 'sick'));
     assert.equal(Nest.warning(s, owl(s), at(16)).level, 3);
     const gone = Nest.settle(s, at(22));
@@ -238,7 +239,7 @@ test('nemoci: holátko bez odpočinku má rýmu, vejce bez tepla také; lék vyl
     // Všechno kromě odpočinku 6 dní: rýma (holátko)
     for (let d = 8; d < 14; d++) {
         s = give(s, { brouci: 1, koupel: 1 }, `t|${d}`, at(d));
-        for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null]]) s = Nest.care(s, at(d), need, item).state;
+        for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['voda', null]]) s = Nest.care(s, at(d), need, item).state;
     }
     assert.deepEqual(Nest.sickList(owl(s)).map(ill => ill.id), ['ryma']);
     assert.equal(Nest.growth(owl(s)), 7, 'bez celého seznamu neroste');
@@ -613,7 +614,7 @@ test('vývojář: libovolné vejce a druh, fáze, nemoci, potřeby, zanedbání,
     for (const phase of [1, 2, 3, 4]) {
         s = Nest.devPhase(s, D0, phase, 1003).state;
         assert.equal(Nest.phaseOf(owl(s)), phase);
-        assert.equal(Nest.checklist(s, owl(s), D0).done, 4, 'potřeby na dnes splněné');
+        assert.equal(Nest.checklist(s, owl(s), D0).done, 5, 'potřeby na dnes splněné (i miska s vodou)');
     }
     s = Nest.devSpecies(s, D0, 'pustik').state;
     assert.equal(owl(s).sp, 'pustik');
@@ -1151,7 +1152,7 @@ test('Vánoční krmítko: péče, růst, léky, urychlovače, líhnutí a toler
     assert.deepEqual(Nest.phaseNames('hyl').slice(1), ['Mláďátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý']);
     // Potřeby mláďátka v krmítku a seznam na dnešek
     const view = Nest.creatureView(s, id, at(8));
-    assert.equal(view.list.total, 4);
+    assert.equal(view.list.total, 5);
     assert.equal(view.place, 'krmitko');
     // Bez péče: po 5 dnech nemoc (v krmítku), lék z denního balíčku, vyléčení lékem v krmítku
     const ill = Nest.settle(s, at(13), 130);
@@ -1269,7 +1270,7 @@ test('hýlek: vejce se vylíhne za 3 dny, každá fáze 4–5 dní (dospělý za
     const phases = [];
     for (let d = 4; d <= 26; d++) {
         let t = give(s, { brouci: 1, koupel: 1, lampicka: 1 }, `test|h${d}`, at(d));
-        for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka']]) {
+        for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka'], ['voda', null]]) {
             const r = Nest.care(t, at(d), need, item, 200 + d, 'krmitko');
             if (!r.ok) break;
             t = r.state;

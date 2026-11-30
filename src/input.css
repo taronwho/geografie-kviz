@@ -2683,3 +2683,29 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-itabs-many { gap: 3px; }
 .hn-itabs-many > .hn-itab { padding-left: 1px; padding-right: 1px; }
 .hn-itabs-many > .hn-itab > span.whitespace-nowrap { font-size: 9.5px; letter-spacing: -0.015em; }
+/* Osm záložek (5 potřeb s miskou s vodou, Navíc, Léky, Posilovače): ještě užší, ať se vejdou do jednoho řádku i na 360 px */
+.hn-itabs-full { gap: 2px; }
+.hn-itabs-full > .hn-itab { padding-left: 0; padding-right: 0; }
+.hn-itabs-full > .hn-itab > span.whitespace-nowrap { font-size: 8.75px; letter-spacing: -0.03em; }
+/* Oddíl 23: schopnosti tvorů (nest-skills.js) – vypnutá pírka, ikony vlastností, hvězdičky oborů, zvolený parťák či strážce,
+   úplňkový tvor v noci jemně svítí (jen opacity; při „omezit pohyb“ svítí bez pulzu) a tlačítko nápovědy parťáka v tréninku */
+.hn-pip-off { filter: grayscale(1); opacity: 0.25; }
+.hn-trait { color: #fff; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18); }
+.hn-trait-m { background-color: #3d6fb8; }
+.hn-trait-o { background-color: #b8323a; }
+.hn-trait-h { background-color: #b06f0c; }
+.hn-trait-p { background-color: #c24a7c; }
+.hn-stars { color: #94571a; font-size: 12px; letter-spacing: -0.04em; }
+.hn-stars-off { opacity: 0.3; }
+.hn-role-on { color: var(--hn-ink); background-color: #f3e2b5; box-shadow: inset 0 0 0 2px #c98a1a, 0 4px 10px -6px rgb(120 70 10 / 0.6); }
+.hn-moonlit::before { content: ''; position: absolute; inset: 6% 10% 4%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 246 200 / 0.38), transparent); pointer-events: none; }
+.hn-hint-btn { background-color: #fdf6e3; }
+@media (prefers-color-scheme: dark) {
+    .hn-stars { color: #f1c56d; }
+    .hn-role-on { background-color: #5a4426; box-shadow: inset 0 0 0 2px #f1c56d, 0 4px 10px -6px rgb(0 0 0 / 0.8); }
+    .hn-hint-btn { background-color: #33302a; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .hn-moonlit::before { animation: hnMoonlit 4.5s ease-in-out infinite; }
+}
+@keyframes hnMoonlit { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }

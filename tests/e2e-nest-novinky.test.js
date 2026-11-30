@@ -41,7 +41,7 @@ const seeded = ({ day = AUTUMN, sp = 'tucnak', items = {}, feathers = 200, v = N
     const grown = Array.from({ length: 15 }, (_, i) => ago(17 - i));
     return {
         v, seed: 'testseed', start: ago(40), offer: { n: 0, next: '' },
-        c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(27), hatched: ago(20), grown, gn: 0, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', ...extra } },
+        c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(27), hatched: ago(20), grown, gn: 0, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', ...extra } },
         x: {}, g: { 'test|start': { d: ago(2), f: feathers, ...(Object.keys(items).length ? { i: items } : {}) } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
     };
 };
@@ -125,22 +125,26 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
 
-    await t.test('záložka Navíc: voda, úklid přetažením, učení; do „Co dnes potřebuje“ se nepočítá', async () => {
+    await t.test('miska s vodou je pátá potřeba (záložka Napojit), záložka Navíc: úklid přetažením, učení; navíc se do seznamu nepočítá', async () => {
         const { context, tab, problems } = await open({ state: seeded() });
         const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab));
-        assert.deepEqual(tabs, ['hlad', 'cistota', 'nalada', 'odpocinek', 'navic', 'leky', 'posily']);
-        assert.equal(await tab.textContent('[data-nest-count]'), '0/4', 'potřeby navíc se do seznamu nepočítají');
-        assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="navic"] [data-tab-count]'), '3');
+        assert.deepEqual(tabs, ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda', 'navic', 'leky', 'posily']);
+        assert.equal(await tab.textContent('[data-nest-count]'), '0/5', 'miska s vodou je pátá potřeba, potřeby navíc se nepočítají');
+        assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="navic"] [data-tab-count]'), '2');
         assert.ok(await tab.$('[data-nest-stage] [data-nest-mess]'), 'nepořádek na mechu');
-        await assertFits(tab, 'Hnízdo se záložkou Navíc');
-        await tab.click('[data-action="nest-tab"][data-tab="navic"]');
-        await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
-        // Voda klepnutím
+        await assertFits(tab, 'Hnízdo s osmi záložkami');
+        // Voda klepnutím v záložce Napojit (zdarma, peříčko, fakt o druhu)
         const before = await feathers(tab);
-        await tab.click('[data-nest-cards] [data-kind="extra"][data-need="voda"]');
+        await tab.click('[data-action="nest-tab"][data-tab="voda"]');
+        await tab.waitForSelector('[data-nest-inv][data-tab="voda"]');
+        assert.match(await tab.textContent('[data-nest-cards] [data-kind="care"][data-need="voda"]'), /Ledová voda/);
+        await tab.click('[data-nest-cards] [data-kind="care"][data-need="voda"]');
         await toast(tab, /Mudrlant: Tučňáci umí pít i slanou mořskou vodu/);
         assert.equal(await feathers(tab), before + 1);
-        assert.equal(await tab.getAttribute('[data-nest-cards] [data-kind="extra"][data-need="voda"]', 'data-ready'), '0');
+        await tab.waitForSelector('[data-action="nest-tab"][data-tab="voda"][data-done="1"]');
+        assert.equal(await tab.textContent('[data-nest-count]'), '1/5');
+        await tab.click('[data-action="nest-tab"][data-tab="navic"]');
+        await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
         // Úklid přetažením karty na hnízdo: nepořádek zmizí
         await dragToCreature(tab, '[data-nest-cards] [data-kind="extra"][data-need="uklid"]');
         await tab.waitForSelector('[data-nest-stage] [data-nest-mess]', { state: 'detached' });
@@ -170,9 +174,9 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         const s = Nest.parse(await nestState(tab));
         assert.equal(Nest.learnedFacts(s.c.tvor).length, 1);
         assert.equal(await feathers(tab), before + 5);
-        // Vše navíc hotovo: pečeť, seznam dál 0/4 (základní péče je pořád jen čtyři)
+        // Vše navíc hotovo: pečeť, seznam dál 1/5 (navíc se do základní péče nepočítá)
         await tab.waitForSelector('[data-action="nest-tab"][data-tab="navic"][data-done="1"]');
-        assert.equal(await tab.textContent('[data-nest-count]'), '0/4');
+        assert.equal(await tab.textContent('[data-nest-count]'), '1/5');
         // Bublina s naučenou větou (po naučení)
         await tab.waitForSelector('[data-nest-fx] [data-nest-say]', { timeout: 5000 });
         assert.deepEqual(problems, []);
@@ -275,7 +279,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         const s = Nest.parse(await nestState(tab));
         assert.equal(s.c.tvor.done.zima, WINTER);
         assert.equal(Nest.balance(s).items.sala, 1, 'šála zůstala');
-        assert.equal(await tab.textContent('[data-nest-count]'), '0/4');
+        assert.equal(await tab.textContent('[data-nest-count]'), '0/5');
         await context.close();
         const penguin = await open({ state: seeded({ day: WINTER, sp: 'tucnak' }), day: WINTER });
         await penguin.tab.click('[data-action="nest-tab"][data-tab="navic"]');
@@ -286,11 +290,12 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         await penguin.context.close();
     });
 
-    await t.test('starší uložení (verze 4) se otevře beze ztráty a dostane verzi 5', async () => {
+    await t.test('starší uložení (verze 4) se otevře beze ztráty a dostane aktuální verzi (od verze 6 i misku s vodou bez zpětného počítání)', async () => {
         const old = seeded({ v: 4, items: { brouci: 3 } });
         const { context, tab, problems } = await open({ state: old });
         const s = await nestState(tab);
-        assert.equal(s.v, 5);
+        assert.equal(s.v, Nest.VERSION);
+        assert.equal(s.c.tvor.done.voda, old.c.tvor.done.hlad, 'voda od poslední dosavadní péče');
         assert.equal(s.c.tvor.name, 'Pírko');
         assert.deepEqual(s.c.tvor.grown, old.c.tvor.grown);
         assert.equal(Nest.balance(Nest.parse(s)).items.brouci, 3);

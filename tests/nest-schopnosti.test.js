@@ -1,0 +1,383 @@
+// Hnízdo, oddíl 23 (docs/SOVICKA.md): schopnosti tvorů. Vlastnosti a jiskry (den s hotovou péčí, kam jiskra jde, povaha, strop,
+// nic neklesá), obory z kapek (sloty, úrovně, naučené věty), nápověda parťáka JEN v tréninku (whitelist pro všechny režimy aplikace),
+// talenty všech druhů a strážce hnízda (dárek podle Pouta, nic nemění na nemocech ani toleranci), znamení včetně fáze Měsíce,
+// sériové číslo, migrace starších uložení a sloučení dvou zařízení na maximum.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Nest = require('../nest.js');
+const Skills = require('../nest-skills.js');
+
+const ROOT = path.join(__dirname, '..');
+const DAY = '2026-11-20';
+const NOW = 1764000000000;
+const ago = (n) => Nest.addDays(DAY, -n);
+// Mladý tvor v hnízdě (vylíhnutý před hatchedAgo dny, celá péče včera), volitelně dospělí v lese
+const young = ({ sp = 'sycek', hatchedAgo = 20, grown = 15, v = Nest.VERSION, extra = {}, forest = {}, act = null, pf = null } = {}) => {
+    const c = { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(hatchedAgo + 7), hatched: ago(hatchedAgo), grown: Array.from({ length: grown }, (_, i) => ago(grown - i)), gn: 7, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, ...extra } };
+    for (const [id, more] of Object.entries(forest)) c[id] = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(120), hatched: ago(113), grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: id, nameAt: 1, pet: '', w: 'forest', at: 2, adult: ago(40), ...more };
+    return Nest.parse({ v, seed: 'testseed', start: ago(150), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 100 } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }, ...(act ? { act } : {}), ...(pf ? { pf } : {}) });
+};
+const careAll = (state, day) => {
+    let s = Nest.devGive(state, day, { items: { brouci: 1, koupel: 1, lampicka: 1 } }, NOW).state;
+    for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka'], ['voda', null]]) {
+        const r = Nest.care(s, day, need, item, NOW);
+        assert.ok(r.ok, `${day} ${need}: ${r.reason}`);
+        s = r.state;
+    }
+    return s;
+};
+
+test('vlastnosti: jiskra za den s hotovou péčí jde podle toho, co hráč ten den dělal nejvíc; bez záznamu do Pouta', () => {
+    assert.deepEqual(Nest.TRAITS, ['m', 'o', 'h', 'p']);
+    assert.equal(Nest.sparkTrait(null, '', DAY), 'p', 'bez záznamu Pouto');
+    assert.equal(Nest.sparkTrait({ m: 8, p: 3 }, '', DAY), 'm', 'Kvíz dne s 8 správnými: Moudrost');
+    assert.equal(Nest.sparkTrait({ m: 6, o: 1 }, '', DAY), 'o', 'dohraná Bleskovka: Odvaha');
+    assert.equal(Nest.sparkTrait({ h: 3, p: 1 }, '', DAY), 'h', 'minihra dne: Hravost');
+    assert.equal(Nest.sparkTrait({ p: 1 }, '', DAY), 'p', 'jen péče: Pouto');
+    // Shoda: rozhodne povaha, jinak Pouto
+    assert.equal(Nest.sparkTrait({ m: 6, h: 3 }, 'hrava', DAY), 'h');
+    assert.equal(Nest.sparkTrait({ m: 6, h: 3 }, 'zvidava', DAY), 'm');
+    assert.equal(Nest.sparkTrait({ m: 2, p: 1 }, '', DAY), 'p');
+    // Každá věta, kdy vlastnost roste, je jedna věta bez rodu hráče
+    for (const t of Nest.TRAITS) assert.match(Nest.TRAIT_INFO[t].grows, /^Roste, když [^.]+\.$/);
+    // Den po dni: jiskra až další den (dnes jen „naoko“), podle záznamu dne
+    let s = young({ grown: 0, hatchedAgo: 3 });
+    const base = Nest.traitsOf(s, s.c.tvor, 'tvor', DAY);
+    assert.deepEqual(base, { m: 1, o: 1, h: 1, p: 1 }, 'vylíhnutí: 4 vlastnosti po 1 pírku');
+    for (let i = 0; i < 12; i++) {
+        const d = Nest.addDays(DAY, i);
+        s = Nest.settle(s, d, NOW).state;
+        s = careAll(s, d);
+        for (let k = 0; k < 8; k++) s = Nest.note(s, 'answer', { today: d, topic: 'zemepis', correct: true, calm: true }).state;
+    }
+    const after = Nest.settle(s, Nest.addDays(DAY, 12), NOW).state;
+    const sk = after.c.tvor.sk;
+    assert.equal(Object.keys(sk).length, 12, 'každý den s péčí jedna jiskra');
+    assert.ok(Object.values(sk).every(v => v === 'm'), 'hrál hlavně kvíz: Moudrost');
+    assert.equal(Nest.traitsOf(after, after.c.tvor, 'tvor', Nest.addDays(DAY, 12)).m, 3, '12 jisker = 2 pírka navíc');
+    assert.deepEqual(after.c.tvor.pk, { m: 3, o: 1, h: 1, p: 1 }, 'podlaha pírek uložená');
+    // Kapky v tématu tvorovi doma
+    assert.equal(after.c.tvor.kp.zemepis, 96);
+});
+
+test('vlastnosti: povaha +1, strop 5 a součet 16, nic nikdy neklesá; dospělý roste jako parťák 1 jiskrou týdně', () => {
+    const c = { hatched: ago(80), grown: [], gn: 70, sp: 'sycek', boost: [], sb: { m: 999, o: 999, h: 999, p: 999 } };
+    const t = Nest.traitsFrom(Nest.sparkCounts({}, c, 'x', DAY), c, 'x');
+    assert.equal(Object.values(t).reduce((a, b) => a + b, 0), Nest.TRAITS_CAP, 'součet nejvýš 16');
+    assert.ok(Object.values(t).every(v => v <= Nest.TRAIT_MAX));
+    // Povaha (od fáze 3) přidá pírko své vlastnosti
+    const pers = Nest.personality({ ...c }, 'x').id;
+    const own = Nest.PERS_TRAIT[pers];
+    const plain = Nest.traitsFrom({ m: 0, o: 0, h: 0, p: 0 }, { ...c, sb: {} }, 'x');
+    assert.equal(plain[own], 2, `povaha ${pers} → ${own}`);
+    // Podlaha: co tvor měl, už neklesne ani při menším počtu jisker (třeba po sloučení)
+    const floor = Nest.traitsFrom({ m: 0, o: 0, h: 0, p: 0 }, { ...c, sb: {}, pk: { m: 4, o: 3, h: 2, p: 5 } }, 'x');
+    assert.ok(floor.m >= 4 && floor.o >= 3 && floor.p >= 5);
+    // Dospělý parťák: nejvýš 1 jiskra za 7 dní, jen ve dny, kdy hráč hrál nebo pečoval
+    const act = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [ago(20 - i), { m: 4 }]));
+    let s = young({ forest: { sova: { skd: ago(60), zn: 'zadne', no: 'SYC-26-2222' } }, act });
+    s = Nest.setHelper(s, 'pt', 'sova', ago(20), NOW).state;
+    s = Nest.settle(s, DAY, NOW).state;
+    const days = Object.keys(s.c.sova.sk || {}).sort();
+    assert.ok(days.length >= 2 && days.length <= 3, `jiskry parťáka: ${days}`);
+    for (let i = 1; i < days.length; i++) assert.ok(Nest.dayNum(days[i]) - Nest.dayNum(days[i - 1]) >= 7);
+    assert.equal(Nest.partnerId(s), 'sova');
+    assert.equal(Nest.setHelper(s, 'pt', 'tvor', DAY, NOW).ok, false, 'parťák z lesa jen dospělý');
+});
+
+test('obory: 1. v dospívání, 2. v dospělosti, sova 3. po 300 kapkách; úrovně ★/★★/★★★ (150/500); bez kapek podle hráčových témat', () => {
+    assert.equal(Nest.TOPIC_IDS.length, 16);
+    // Témata se shodují s moduly témat aplikace
+    const topics = fs.readdirSync(path.join(ROOT, 'topics')).map(file => require(path.join(ROOT, 'topics', file))).map(t => [t.id, t.title]).sort();
+    assert.deepEqual(topics, Object.entries(Nest.TOPIC_NAMES).sort());
+    const s = young({ extra: { gn: 49 - 15, kp: { zemepis: 160, historie: 40 } } });
+    assert.equal(Nest.phaseOf(s.c.tvor), 4);
+    const teen = Nest.settle(s, DAY, NOW);
+    assert.deepEqual(teen.state.c.tvor.ob, ['zemepis']);
+    assert.ok(teen.events.some(e => e.kind === 'obor' && e.topic === 'zemepis'));
+    assert.deepEqual(Nest.oboryOf(teen.state.c.tvor).map(o => [o.topic, o.stars, o.level]), [['zemepis', 2, 'Znalec']]);
+    const adult = Nest.settle({ ...teen.state, c: { tvor: { ...teen.state.c.tvor, gn: 70 } } }, DAY, NOW).state;
+    assert.deepEqual(adult.c.tvor.ob, ['zemepis', 'historie']);
+    assert.equal(Nest.slotsOf(adult.c.tvor), 2);
+    const big = { ...adult.c.tvor, kp: { zemepis: 520, historie: 40, chemie: 10 } };
+    assert.equal(Nest.slotsOf(big), 3, 'sova po 300 kapkách');
+    assert.equal(Nest.oborLevel(520).stars, 3);
+    assert.equal(Nest.slotsOf({ ...big, sp: 'dracek' }), 2, 'super tvor jen 2 sloty');
+    // Bez kapek: hráčova témata (state.pf)
+    const none = young({ extra: { gn: 49 - 15 }, pf: { t: { hudba: 40, film: 10 } } });
+    assert.deepEqual(Nest.settle(none, DAY, NOW).state.c.tvor.ob, ['hudba']);
+    // Naučená věta: k tématu z učení i z kapek, karta bere větu z nejlepšího oboru
+    const learned = Nest.learn(young(), DAY, 'Hlavní město Austrálie je Canberra.', NOW, 'nest', 'zemepis').state;
+    assert.equal(learned.c.tvor.lt[DAY], 'zemepis');
+    assert.equal(Nest.sentenceOf({ ...learned.c.tvor, ob: ['zemepis'] }).text, 'Hlavní město Austrálie je Canberra.');
+    let many = young();
+    for (let i = 0; i < 400; i++) many = Nest.note(many, 'answer', { today: Nest.addDays(DAY, Math.floor(i / 10)), topic: 'chemie', correct: true, calm: true, fact: 'Značka zlata Au pochází z latiny.' }).state;
+    const ln = Object.keys(many.c.tvor.ln || {});
+    assert.ok(ln.length >= 1 && ln.length <= 12, `věty občas, nejvýš jedna denně (${ln.length})`);
+    assert.equal(many.c.tvor.kp.chemie, 400);
+});
+
+// Kde smí parťák pomoct: výčet POVOLENÝCH míst (whitelist). Tady jsou všechna místa aplikace, kde se odpovídá; povolený je jen trénink
+// a procvičování. Přibude-li v app.js nový režim (mode = '…'), test ho najde a musí se sem zapsat i s rozhodnutím.
+const APP_MODES = ['practice', 'daily', 'quiz', 'challenge', 'boss', 'snack'];
+const SCREENS = ['round', 'mode', 'boss', 'boss-done', 'snack', 'mystery', 'quiz', 'quiz-done', 'chain', 'sorting', 'puzzle', 'conquest', 'nest', 'learn', 'home', 'challenge-done'];
+const POOLS = ['topic', 'mix', 'collection', 'obor', 'mistakes', 'review', 'map', 'blitz', 'survival', 'midnight', 'unsupported', ''];
+test('nápověda parťáka JEN v tréninku a procvičování: whitelist pro všechny režimy, soutěže a výzvy nikdy', () => {
+    assert.deepEqual(Object.keys(Nest.HINT_PLACES), ['practice']);
+    assert.deepEqual(Nest.HINT_PLACES.practice, ['topic', 'mix', 'collection', 'obor', 'mistakes', 'review']);
+    const allowed = [];
+    for (const screen of SCREENS) for (const mode of [...APP_MODES, 'blitz', 'survival', 'midnight', 'liga', 'turnaj', 'tajemna', '']) for (const pool of POOLS) {
+        for (const flags of [{}, { daily: true }, { challenge: true }, { quiz: true }, { timed: true }, { ranked: true }]) {
+            if (Nest.hintAllowed({ screen, mode, pool, ...flags })) allowed.push(`${screen}|${mode}|${pool}|${Object.keys(flags).join(',')}`);
+        }
+    }
+    assert.deepEqual(allowed.sort(), ['collection', 'mistakes', 'mix', 'obor', 'review', 'topic'].map(p => `round|practice|${p}|`));
+    assert.equal(Nest.hintAllowed({}), false);
+    assert.equal(Nest.hintAllowed(null), false);
+    // app.js: všechny režimy (mode = '…') jsou v seznamu výše, nápověda se rozhoduje jen přes Nest.hintAllowed a předává Kvíz dne,
+    // Dnešní otázky i výzvu jako zákaz; Bleskovka, Přežití, Půlnoční výzva a Boss mají vlastní obrazovku, kam se tlačítko nekreslí
+    const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+    const modes = [...new Set([...app.matchAll(/\bmode = '([a-z]+)'/g)].map(m => m[1]))];
+    assert.deepEqual(modes.filter(m => !APP_MODES.includes(m)), [], 'nový režim v app.js: rozhodni o nápovědě parťáka');
+    assert.match(app, /const nestHintWhere = \(\) => \(\{\s*screen, mode, pool: pool && pool\.kind, daily: Boolean\(current && current\.dailyDate\), challenge: mode === 'challenge'/);
+    assert.equal((app.match(/Nest\.hintAllowed\(nestHintWhere\(\)\)/g) || []).length, 2, 'zobrazení i použití hlídá hintAllowed');
+    assert.equal((app.match(/NestSkills\.hintButton\(/g) || []).length, 1, 'tlačítko jen v odpovědích běžného kola');
+    assert.equal((app.match(/data-action="nest-hint"|'nest-hint'/g) || []).length, 1);
+    for (const fn of ['paintBossQuestion', 'renderModeScreen']) {
+        const at = app.indexOf(`const ${fn} = `);
+        assert.ok(at > 0, fn);
+        assert.ok(!app.slice(at, at + 6000).includes('nestHint'), `${fn}: bez nápovědy parťáka`);
+    }
+});
+
+test('nápověda parťáka: obor tvora doma nebo vybraného dospělého z lesa, každý obor tolikrát denně, kolik má hvězdiček', () => {
+    let s = young({ extra: { gn: 49 - 15, kp: { zemepis: 160 }, ob: ['zemepis'] }, forest: { mistr: { kp: { historie: 600 }, ob: ['historie'], sb: {}, skd: ago(50), zn: 'zadne', no: 'SYC-26-3333' } } });
+    assert.equal(Nest.partnerId(s), 'tvor', 'bez volby tvor doma');
+    assert.equal(Nest.hintInfo(s, 'historie', DAY), null, 'jiné téma neumí');
+    const info = Nest.hintInfo(s, 'zemepis', DAY);
+    assert.deepEqual([info.id, info.stars, info.left], ['tvor', 2, 2]);
+    s = Nest.useHint(s, 'zemepis', DAY).state;
+    s = Nest.useHint(s, 'zemepis', DAY).state;
+    assert.equal(Nest.useHint(s, 'zemepis', DAY).ok, false, '★★ = 2× denně');
+    assert.equal(Nest.hintInfo(s, 'zemepis', Nest.addDays(DAY, 1)).left, 2, 'další den znovu');
+    s = Nest.setHelper(s, 'pt', 'mistr', DAY, NOW).state;
+    assert.equal(Nest.hintInfo(s, 'historie', DAY).left, 3, '★★★ = 3×');
+    assert.equal(Nest.hintInfo(s, 'zemepis', DAY), null, 'jen jeden parťák');
+    // Tlačítko v tréninku: text a obrázek, po použití klidný štítek
+    assert.match(Skills.hintButton({ ...Nest.hintInfo(s, 'historie', DAY) }, 'x.webp'), /odebere jednu špatnou možnost · dnes ještě 3×/);
+    assert.match(Skills.hintButton({ ...Nest.hintInfo(s, 'historie', DAY) }, '', true), /disabled/);
+});
+
+test('talent druhu pro všech 26 druhů a strážce hnízda: dárek podle Pouta, jen v péči, nemoci ani tolerance se nemění', () => {
+    assert.deepEqual(Object.keys(Nest.TALENTS).sort(), [...Nest.SPECIES_IDS].sort());
+    assert.equal(Nest.SPECIES_IDS.length, 26);
+    const names = new Set();
+    for (const [sp, t] of Object.entries(Nest.TALENTS)) {
+        assert.match(t.name, /^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/, sp);
+        assert.match(t.text, /^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ].{10,120}\.$/, sp);
+        assert.ok(t.gift.f || Object.keys(t.gift.i || {}).every(id => Nest.ITEMS[id]), `${sp}: dárek je skutečná věc`);
+        assert.ok(!names.has(t.name), `${sp}: talent má vlastní jméno`);
+        names.add(t.name);
+    }
+    assert.deepEqual([1, 2, 3, 4, 5].map(Nest.talentStars), [1, 1, 2, 2, 3]);
+    assert.deepEqual(Nest.TALENT_EVERY, { 1: 7, 2: 5, 3: 4 });
+    // Strážce: sýček s Poutem 5 (★★★) dá mláděti žížalky jednou za 4 dny, ne častěji; výměna strážce rytmus nezrychlí
+    const guard = { pk: { m: 1, o: 1, h: 1, p: 5 }, skd: ago(50), zn: 'zadne', no: 'SYC-26-4444' };
+    let s = young({ forest: { strazce: guard, druhy: { ...guard, sp: 'palena', no: 'PAL-26-5555' } } });
+    s = Nest.setHelper(s, 'gd', 'strazce', DAY, NOW).state;
+    const first = Nest.settle(s, DAY, NOW);
+    assert.ok(first.events.some(e => e.kind === 'talent' && e.items.zizalky === 1));
+    assert.equal(Nest.balance(first.state).items.zizalky, 1);
+    let t = first.state;
+    for (let i = 1; i <= 8; i++) t = Nest.settle(t, Nest.addDays(DAY, i), NOW).state;
+    const gifts = Object.keys(t.g).filter(k => k.startsWith('talent|')).sort();
+    assert.deepEqual(gifts, [`talent|${DAY}`, `talent|${Nest.addDays(DAY, 4)}`, `talent|${Nest.addDays(DAY, 8)}`]);
+    const swapped = Nest.settle(Nest.setHelper(first.state, 'gd', 'druhy', DAY, NOW).state, Nest.addDays(DAY, 1), NOW).state;
+    assert.equal(Object.keys(swapped.g).filter(k => k.startsWith('talent|')).length, 1, 'jiný strážce dárek dřív nedá');
+    // Nemoci a tolerance stejné se strážcem i bez něj
+    const sick = (st) => Nest.sickList(Nest.settle(st, Nest.addDays(DAY, 6), NOW).state.c.tvor).map(x => x.id);
+    assert.deepEqual(sick(s), sick(young({ forest: { strazce: guard } })));
+    // Bez mláděte doma (dospělý v hnízdě) ani při hlídání nic
+    const sit = { ...s, sits: { [DAY]: { to: Nest.addDays(DAY, 3), i: 0 } } };
+    assert.equal(Nest.settle(sit, DAY, NOW).events.some(e => e.kind === 'talent'), false);
+    // Kvočna jen s vejcem, jednou za vejce
+    const hen = { ...guard, sp: 'slepice', no: 'SLE-26-6666' };
+    const egg = young({ extra: { hatched: '', sp: '', grown: [], gn: 2, done: { teplo: ago(1) } }, forest: { kvocna: hen } });
+    const kv = Nest.settle(Nest.setHelper(egg, 'gd', 'kvocna', DAY, NOW).state, DAY, NOW).state;
+    assert.equal(Nest.balance(kv).items['teply-kamen'], 1);
+    assert.equal(Nest.balance(Nest.settle(kv, Nest.addDays(DAY, 9), NOW).state).items['teply-kamen'], 1, 'jednou za vejce');
+});
+
+test('znamení: úplněk podle pražského dne, sváteční, prvorozený, jubilant, náhodná ze semínka; jen ozdoba', () => {
+    // Úplňky 2026 v pražském čase (29. 6. ve 23:57 UTC je v Praze už 30. 6.)
+    const full = ['2026-01-03', '2026-02-01', '2026-03-03', '2026-04-02', '2026-05-01', '2026-05-31', '2026-06-30', '2026-07-29', '2026-08-28', '2026-09-26', '2026-10-26', '2026-11-24', '2026-12-24'];
+    for (const day of full) assert.ok(Nest.isFullMoon(day), day);
+    let count = 0;
+    for (let i = 0; i < 365; i++) if (Nest.isFullMoon(Nest.addDays('2026-01-01', i))) count++;
+    assert.equal(count, full.length);
+    assert.ok(Math.abs(Nest.fullMoonNear('2026-08-28') - Date.UTC(2026, 7, 28, 4, 18)) < 5 * 60000, 'na minuty (Meeus)');
+    assert.equal(Nest.pragueDayOf(Date.UTC(2026, 5, 29, 23, 57)), '2026-06-30', 'letní čas');
+    assert.equal(Nest.pragueDayOf(Date.UTC(2026, 11, 31, 23, 30)), '2027-01-01', 'zimní čas');
+    assert.ok(['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2026-04-03', '2026-04-06'].every(Nest.isHolidayDay));
+    assert.ok(!['2026-12-27', '2026-04-07', '2026-07-01'].some(Nest.isHolidayDay));
+    // Prvorozený a jubilant podle pořadí vylíhnutí
+    const s = young();
+    for (let i = 2; i <= 10; i++) s.c[`t${i}`] = { ...s.c.tvor, hatched: Nest.addDays(DAY, i), w: 'memory' };
+    assert.equal(Nest.signFor(s, 'tvor', s.c.tvor), 'prvorozeny');
+    assert.equal(Nest.signFor(s, 't10', s.c.t10), 'jubilant');
+    const moon = { ...s.c.tvor, hatched: '2026-11-24' };
+    s.c.mesic = moon;
+    s.c.tvor.hatched = '2026-01-01';
+    assert.equal(Nest.signFor(s, 'mesic', moon), 'uplnek');
+    // Náhodná znamení zhruba 3 % a 5 %
+    const counts = { hvezdne: 0, levacek: 0, zadne: 0 };
+    const base = { ...s.c.tvor, hatched: '2026-11-10' };
+    for (let i = 0; i < 4000; i++) { const st = { ...s, c: { a: { ...base, hatched: '2026-01-02' }, b: base } }; counts[Nest.signFor(st, `b${i}`, base)] += 1; }
+    assert.ok(counts.hvezdne > 60 && counts.hvezdne < 200 && counts.levacek > 100 && counts.levacek < 300, JSON.stringify(counts));
+    // Ustálí se při vylíhnutí a v rodu tvora
+    const egg = Nest.devPhase(young(), DAY, 'ready', NOW).state;
+    const h = Nest.hatch(egg, '2026-11-24', 'Luna', NOW);
+    assert.ok(['prvorozeny', 'uplnek'].includes(h.state.c.tvor.zn));
+    assert.equal(Nest.signOf({ ...h.state.c.tvor, sp: 'dracek', zn: 'uplnek' }).text, 'Vylíhl se za úplňku. V noci jemně svítí.');
+    assert.equal(Nest.signOf({ ...h.state.c.tvor, sp: 'sycek', zn: 'levacek' }).name, 'Levačka');
+});
+
+test('sériové číslo KÓD-RR-XXXX: kód druhu, rok, 4 znaky bez 0/O/1/I; stejné na všech zařízeních a uložené k tvorovi', () => {
+    assert.equal(Object.keys(Nest.SPECIES_CODE).sort().join(), [...Nest.SPECIES_IDS].sort().join());
+    assert.equal(new Set(Object.values(Nest.SPECIES_CODE)).size, Nest.SPECIES_IDS.length, 'kódy se neopakují');
+    const seen = new Set();
+    for (let i = 0; i < 2000; i++) {
+        const no = Nest.serialOf('semeno', `t${i}`, { sp: 'sycek', hatched: '2026-08-12' });
+        assert.match(no, Nest.SERIAL_RE);
+        assert.match(no, /^SYC-26-[^01OI]{4}$/);
+        seen.add(no);
+    }
+    assert.ok(seen.size > 1990, 'skoro bez shod');
+    assert.equal(Nest.serialOf('a', 'x', { sp: 'raptor', hatched: '2027-01-01' }), Nest.serialOf('a', 'x', { sp: 'raptor', hatched: '2027-01-01' }));
+    const s = Nest.settle(young(), DAY, NOW).state;
+    assert.match(s.c.tvor.no, /^SYC-\d{2}-/);
+    // Číslo se nezmění, ani když se změní semínko (budoucí výměna mezi hráči)
+    const other = Nest.settle({ ...s, seed: 'jinesemeno' }, DAY, NOW).state;
+    assert.equal(other.c.tvor.no, s.c.tvor.no);
+    assert.equal(Nest.parse({ ...s, c: { tvor: { ...s.c.tvor, no: 'SYC-26-0OI1' } } }).c.tvor.no, undefined, 'neplatné číslo parse zahodí');
+});
+
+test('migrace na verzi 6: tvorové vylíhnutí dřív dostanou vlastnosti z historie péče (jinak 2 pírka), obor podle témat, znamení a číslo', () => {
+    const pf = { t: { biologie: 300, zemepis: 100 }, a: { m: 300, o: 50, h: 20, p: 30 } };
+    const old = young({ v: 5, grown: 25, hatchedAgo: 30, extra: { gn: 49 - 25 }, pf, forest: { stara: { sp: 'vyr' } } });
+    const after = Nest.settle(old, DAY, NOW).state;
+    assert.equal(after.v, Nest.VERSION);
+    const c = after.c.tvor;
+    assert.equal(c.skd, DAY);
+    assert.equal(Object.values(c.sb).reduce((a, b) => a + b, 0), 25, 'jiskra za každý den péče');
+    assert.ok(c.sb.m > c.sb.o, 'hráč hlavně odpovídal: víc Moudrosti');
+    assert.deepEqual(c.ob, ['biologie'], 'obor podle hráčových témat');
+    assert.ok(Nest.SIGN_IDS.includes(c.zn) || c.zn === 'zadne');
+    assert.match(c.no, Nest.SERIAL_RE);
+    // Dospělý v lese: dny péče z růstu
+    const adult = after.c.stara;
+    assert.equal(Object.values(adult.sb).reduce((a, b) => a + b, 0), 70 - 7);
+    assert.deepEqual(adult.ob, ['biologie', 'zemepis']);
+    // Bez historie péče: 2 pírka všude (podlaha)
+    const fresh = young({ v: 5, grown: 2, hatchedAgo: 2 });
+    const f = Nest.settle(fresh, DAY, NOW).state.c.tvor;
+    assert.deepEqual(f.pk, { m: 2, o: 2, h: 2, p: 2 });
+    // Opakované usazení nic nepřepočítá
+    assert.deepEqual(Nest.settle(after, DAY, NOW).state.c.tvor.sb, c.sb);
+});
+
+test('sloučení dvou zařízení: jiskry, pírka, kapky, obory, znamení, číslo, záznam dne, nápovědy a role na maximum, nic se neztratí', () => {
+    const base = Nest.settle(young(), DAY, NOW).state;
+    const a = JSON.parse(JSON.stringify(base));
+    const b = JSON.parse(JSON.stringify(base));
+    a.c.tvor.sk = { [ago(3)]: 'm', [ago(2)]: 'o' };
+    b.c.tvor.sk = { [ago(2)]: 'h', [ago(1)]: 'p' };
+    a.c.tvor.pk = { m: 3, o: 1, h: 1, p: 2 };
+    b.c.tvor.pk = { m: 2, o: 2, h: 1, p: 4 };
+    a.c.tvor.kp = { zemepis: 50, historie: 3 };
+    b.c.tvor.kp = { zemepis: 20, chemie: 9 };
+    a.c.tvor.ob = ['zemepis'];
+    b.c.tvor.ob = ['chemie'];
+    a.act = { [DAY]: { m: 5 } };
+    b.act = { [DAY]: { m: 2, o: 1 } };
+    a.np = { d: DAY, u: { zemepis: 1 } };
+    b.np = { d: DAY, u: { zemepis: 2 } };
+    b.pt = 'tvor'; b.ptAt = NOW + 5; b.ptd = DAY;
+    const m = Nest.merge(a, b, DAY, NOW);
+    const c = m.c.tvor;
+    assert.deepEqual(c.sk, { [ago(3)]: 'm', [ago(2)]: 'oh', [ago(1)]: 'p' }, 'stejný den z obou zařízení: obě jiskry');
+    assert.deepEqual(c.pk, { m: 3, o: 2, h: 1, p: 4 });
+    assert.deepEqual(c.kp, { zemepis: 50, historie: 3, chemie: 9 });
+    assert.deepEqual(c.ob, ['zemepis', 'chemie']);
+    assert.deepEqual(m.act[DAY], { m: 5, o: 1 });
+    assert.equal(m.np.u.zemepis, 2, 'nápověd nikdy víc');
+    assert.equal(m.pt, 'tvor');
+    assert.equal(c.no, base.c.tvor.no);
+    // Pírka po sloučení nikdy pod to, co bylo na kterémkoli zařízení
+    for (const src of [a, b]) for (const t of Nest.TRAITS) assert.ok(Nest.traitsOf(m, c, 'tvor', DAY)[t] >= Nest.traitsOf(Nest.parse(src), Nest.parse(src).c.tvor, 'tvor', DAY)[t], t);
+    // Účet (bonus-sync) nese všechna pole
+    const acc = Nest.forAccount(m);
+    assert.ok(acc.act && acc.np && acc.c.tvor.sk && acc.c.tvor.kp);
+});
+
+test('reakce na pohlazení podle vlastností: hravý víc tančí, odvážný se čepýří, mazel snese víc klepnutí, moudrý občas řekne větu', () => {
+    const seq = (values) => { let i = 0; return () => values[i++ % values.length]; };
+    const pick = (traits, n = 2, rounds = 600) => {
+        const out = {};
+        let a = 12345;
+        const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+        for (let i = 0; i < rounds; i++) { const x = Nest.petReaction({ n, traits, rnd }); out[x.id] = (out[x.id] || 0) + 1; if (x.say) out.say = (out.say || 0) + 1; }
+        return out;
+    };
+    const plain = pick({ m: 1, o: 1, h: 1, p: 1 }, 5);
+    const playful = pick({ m: 1, o: 1, h: 5, p: 1 }, 5);
+    assert.ok((playful.tanec || 0) > (plain.tanec || 0));
+    const brave = pick({ m: 1, o: 5, h: 1, p: 1 }, 5);
+    assert.ok((brave.kridla || 0) > (plain.kridla || 0));
+    assert.equal(Nest.petReaction({ n: Nest.PET_GRUMPY, traits: { m: 1, o: 1, h: 1, p: 1 }, rnd: seq([0.5]) }).id, 'otravena');
+    assert.notEqual(Nest.petReaction({ n: Nest.PET_GRUMPY, traits: { m: 1, o: 1, h: 1, p: 5 }, rnd: seq([0.5]) }).id, 'otravena', 'Pouto 5 snese víc');
+    assert.ok((pick({ m: 5, o: 1, h: 1, p: 1 }, 2).say || 0) > 0);
+    assert.equal(pick({ m: 1, o: 1, h: 1, p: 1 }, 2).say, undefined);
+});
+
+test('okno Schopnosti pro děti: pírka, věta u každé vlastnosti, talent, obory, číslo; texty bez rodu hráče a bez tří teček', () => {
+    const s = Nest.settle(young({ extra: { gn: 49 - 15, kp: { zemepis: 160 } } }), DAY, NOW).state;
+    const v = Nest.creatureView(s, 'tvor', DAY);
+    const html = Skills.skillsHtml(v, v.skills, { thumb: '', roles: false });
+    for (const t of Nest.TRAITS) assert.ok(html.includes(Nest.TRAIT_INFO[t].grows));
+    assert.match(html, /Soumračná lovkyně/);
+    assert.match(html, /data-obor="zemepis"/);
+    assert.match(html, /č\. SYC-/);
+    assert.doesNotMatch(html, /style=|…|pečoval\b|hrál\b|hrála\b/);
+    const helpers = Skills.helpersHtml(s, DAY, 'pt', 0, () => '');
+    assert.match(helpers, /V Kvízu dne, Dnešních otázkách, výzvách, turnaji ani v žádné soutěži nepomáhá/);
+    assert.doesNotMatch(helpers, /style=/);
+});
+
+test('karta: registr stylů s kreslicí funkcí, výchozí styl podle vzácnosti, písma přibalená a zapsaná v licenci', () => {
+    const Card = require('../nest-card.js');
+    const Licence = require('../licence.js');
+    assert.deepEqual(Object.keys(Card.CARD_STYLES), ['list', 'cokolada', 'souhvezdi', 'kronika', 'folie']);
+    for (const style of Object.values(Card.CARD_STYLES)) {
+        assert.equal(typeof style.draw, 'function', style.id);
+        assert.ok(Card.STYLE_RARITY[style.rarity], style.id);
+        for (const key of style.fonts) assert.ok(Card.FONTS[key], `${style.id}: ${key}`);
+    }
+    const families = new Set(Licence.FONTS.map(f => f.family));
+    for (const f of Object.values(Card.FONTS)) {
+        assert.ok(families.has(f.family), `licence: ${f.family}`);
+        for (const part of ['latin', 'latin-ext']) assert.ok(fs.existsSync(path.join(ROOT, 'fonts', `${f.file}-${part}.woff2`)), `${f.file}-${part}`);
+    }
+    const files = fs.readdirSync(path.join(ROOT, 'fonts')).filter(n => n.endsWith('.woff2'));
+    assert.equal(files.length, Object.keys(Card.FONTS).length * 2, 'žádné nepoužité písmo navíc');
+    assert.match(fs.readFileSync(path.join(ROOT, 'fonts', 'OFL.txt'), 'utf8'), /SIL OPEN FONT LICENSE Version 1\.1/);
+    const d = (tier, col) => ({ tier, color: col ? { tier: col } : null, card: '' });
+    assert.deepEqual([d('bezne'), d('vzacne'), d('super', 'bezne'), d('super', null), d('super', 'vzacne'), d('super', 'trpytiva'), d('super', 'vzor')].map(Card.defaultStyle), ['list', 'list', 'cokolada', 'cokolada', 'souhvezdi', 'folie', 'folie']);
+    assert.equal(Card.styleOf({ ...d('bezne'), card: 'kronika' }), 'kronika', 'c.card přebije výchozí styl');
+    assert.equal(Card.styleOf({ ...d('bezne'), card: 'neznamy' }), 'list');
+    // Texty karty v rodu tvora, ne hráče
+    const t = Card.textsOf({ fem: false, tier: 'super', color: { id: 'rubinova', tier: 'vzacne', name: 'Rubínová' }, hatched: '2026-08-28', sentence: null, favs: [], obor: null, talent: null, sign: null });
+    assert.deepEqual([t.hatchedWord, t.color, t.date], ['Vylíhl se', 'vzácná barva Rubínová', '28. 8. 2026']);
+});

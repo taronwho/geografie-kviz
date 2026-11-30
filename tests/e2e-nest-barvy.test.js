@@ -90,7 +90,7 @@ const day = pragueToday();
 const ago = (n) => Nest.addDays(day, -n);
 // Tvor v hnízdě: druh, dny růstu, pamlsky, barva; v lese a ve vzpomínkách další tvorové (album)
 const creature = (over) => ({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: ago(90), hatched: ago(80), st: '', grown: [], gn: 70, boost: [],
-    done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1) }, sick: {}, cured: {}, name: 'Ohníček', nameAt: 1, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
+    done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Ohníček', nameAt: 1, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
 const seeded = (nest, extra = {}) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' },
     c: { t1: nest, les: creature({ sp: 'tucnak', eg: { s: 'ledove', c: 'kremova' }, name: 'Ledňák', w: 'forest', adult: ago(10), col: 'pulnocni', at: 2, pe: 1 }), pryc: creature({ sp: 'fenix', eg: { s: 'ohnive', c: 'kremova' }, name: 'Jiskra', w: 'memory', end: 'wild', endDay: ago(3), adult: ago(20), col: 'rubinova', at: 3 }), ...extra },
