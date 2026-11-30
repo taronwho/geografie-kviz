@@ -41,7 +41,7 @@ TINT_FADE = 0.78
 
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a černé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax); thick = jen tlusté tmavé plochy (ne obrys);
-# over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
+# iris = (sytost, světlost) duhovky podobné kůži, která v očích zůstane vždy; csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
 SOFT = 8
 SPECIES = {
     'dracek': {'hue': [(105, 175)], 'cmin': 0.05, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
@@ -49,12 +49,12 @@ SPECIES = {
     'axolotl': {'hue': [(320, 360), (0, 45)], 'cmin': 0.015, 'lmin': 0.45, 'over': {'koralova': {'h': 48, 'c': 0.11, 'l': 0.02}}},
     'tucnak': {'neutral': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
     'robot': {'neutral': True, 'lmin': 0.42, 'lmax': 0.97, 'cmax': 0.04, 'over': {'rubinova': {'h': 10, 'c': 0.19, 'l': -0.22}}},
-    'raptor': {'hue': [(40, 95)], 'cmin': 0.025, 'lmin': 0.3},
+    'raptor': {'hue': [(40, 95)], 'cmin': 0.025, 'lmin': 0.3, 'iris': (0.1, 0.55)},
     'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025, 'over': {'ledova': {'h': 240, 'c': 0.035, 'l': 0.22}}},
     'albatros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.62, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
     'slepice': {'hue': [(40, 72)], 'cmin': 0.05},
     'pstros': {'neutral': True, 'lmin': 0.0, 'lmax': 0.5, 'cmax': 0.05, 'thick': 3, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36}}},
-    'ptakopysk': {'hue': [(45, 95)], 'cmin': 0.03, 'lmin': 0.25},
+    'ptakopysk': {'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55},
     'hyl': {'hue': [(0, 40), (340, 360)], 'cmin': 0.06, 'over': {'koralova': {'h': 55, 'c': 0.12, 'l': 0.04}, 'rubinova': {'h': 0, 'c': 0.16, 'l': -0.12}}},
 }
 
@@ -149,7 +149,7 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
     else:
         dh = ((h - ref['h'] + 180) % 360) - 180
         nh = target['h'] + dh * 0.55
-        nc = C * (target['c'] / max(ref['c'], 0.02))
+        nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
         nL = L + target['l']
     if target.get('shine'):
@@ -168,12 +168,37 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
     return rgb * (1 - w) + out * w
 
 
-def eye_protect(over_base, closed):
-    """Kde se obrázek (složený přes tělo) liší od těla se zavřenýma očima: duhovka, zornička, odlesky. 0–1."""
+def eye_protect(over_base, closed, img_rgb, skin, iris=None):
+    """Duhovka a odlesky: kde se obrázek (složený přes tělo) liší od těla se zavřenýma očima A barvou se nepodobá kůži či peří
+    kolem očí (skin = vzorek barev OKLab z okolí očí, které se přebarví). Víčka, obočí a tváře nového výrazu mají barvu kůže,
+    takže se přebarví s tělem; jinak by kolem očí zůstaly skvrny původní barvy. 0–1."""
     d = np.abs(over_base[..., :3] - closed[..., :3]).max(axis=2)
-    p = smooth(d, 14, 34)
+    region = smooth(d, 14, 34)
+    ys, xs = np.nonzero(region > 0.05)
+    p = np.zeros(region.shape, np.float32)
+    if len(ys) and len(skin):
+        lab = to_oklab(img_rgb[ys, xs])
+        dist = np.sqrt(((lab[:, None, :] - skin[None, :, :]) ** 2).sum(-1)).min(axis=1)
+        p[ys, xs] = region[ys, xs] * smooth(dist, 0.045, 0.085)
+        if iris:
+            # Duhovka podobná kůži (raptor: jantarová v hnědé): jasná a sytá místa v očích zůstanou vždy
+            C = np.hypot(lab[:, 1], lab[:, 2])
+            p[ys, xs] = np.maximum(p[ys, xs], region[ys, xs] * smooth(C, iris[0] - 0.015, iris[0] + 0.015) * smooth(lab[:, 0], iris[1] - 0.03, iris[1] + 0.03))
     p = cv2.dilate(p, np.ones((3, 3), np.uint8))
     return cv2.GaussianBlur(p, (0, 0), 0.8)
+
+
+def skin_sample(body, closed, w_body, n=700):
+    """Barvy kůže či peří kolem očí (prstenec kolem místa, kde se oči mění), které se přebarví: vzorek OKLab."""
+    d = np.abs(body[..., :3] - closed[..., :3]).max(axis=2) > 20
+    m = d.astype(np.uint8)
+    ring = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))) & (1 - cv2.dilate(m, np.ones((5, 5), np.uint8)))
+    ys, xs = np.nonzero((ring > 0) & (w_body > 0.5))
+    # Víčka zavřených očí jsou taky kůže
+    ys2, xs2 = np.nonzero(d & (to_oklab(closed[..., :3])[..., 0] > 0.3))
+    pts = np.concatenate([to_oklab(body[ys, xs, :3]), to_oklab(closed[ys2, xs2, :3])]) if len(ys) or len(ys2) else np.zeros((0, 3))
+    if len(pts) > n: pts = pts[np.random.default_rng(1).choice(len(pts), n, replace=False)]
+    return pts
 
 
 def over(top, bottom):
@@ -209,6 +234,7 @@ def build(sp, colors=None, write=True):
         top, height = rows.min(), rows.max() - rows.min() + 1
         y = (np.arange(body.shape[0], dtype=np.float32) - top) / height
         tint4 = np.repeat((1 - smooth(y, TINT_TOP, TINT_FADE))[:, None], body.shape[1], axis=1)
+        skin = skin_sample(body, closed, w_b)
         for name in names:
             img = body if name == base else load(name)
             if name.endswith('-kridla'):
@@ -217,7 +243,7 @@ def build(sp, colors=None, write=True):
             else:
                 inside = scene
                 # Pootevřené oko (mrk) leží přes zavřené oči, ostatní výrazy přes tělo
-                prot = eye_protect(body if name == base else over(img, closed if name.endswith('-mrk') else body), closed)
+                prot = eye_protect(body if name == base else over(img, closed if name.endswith('-mrk') else body), closed, img[..., :3], skin, rule.get('iris'))
             thick = thick_mask(img[..., :3], rule, inside) if rule.get('thick') else None
             w, lab, C, h = body_weight(img[..., :3], rule, thick)
             w = w * inside * (1 - prot)
