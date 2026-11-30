@@ -104,7 +104,7 @@
             if (g.phase !== 'answered') {
                 return `
                     <div data-snack-status class="flex min-h-[1.75rem] items-center gap-2">
-                        <span class="min-w-0 flex-1 truncate text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${escapeHtml(state.best > 0 ? `Nejlepší série ${state.best}` : 'Bez spěchu a bez nápověd')}</span>
+                        <span class="min-w-0 flex-1 wrap-anywhere text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${escapeHtml(state.best > 0 ? `Nejlepší série ${state.best}` : 'Bez spěchu a bez nápověd')}</span>
                         ${chip()}<i data-lucide="zap" class="h-3.5 w-3.5"></i><span data-snack-streak>${escapeHtml(streakChip(state.streak))}</span></span>
                     </div>`;
             }

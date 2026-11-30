@@ -252,7 +252,7 @@ test('Rozpis otázek po výzvě a průběžné body', { skip: !chromium && 'Play
             assert.match(first, /Praha/, 'Janina odpověď');
             assert.match(first, /4 b/);
             assert.match(await compact(tab, '#breakdown-list [data-bd-row="3"]'), /Nevím/);
-            const titles = await tab.$$eval('#breakdown-list [data-bd-row] [data-bd-info] span.truncate', items => items.map(item => item.textContent.trim()));
+            const titles = await tab.$$eval('#breakdown-list [data-bd-row] [data-bd-info] [data-bd-title]', items => items.map(item => item.textContent.trim()));
             assert.equal(titles.length, 5, 'zadání otázek ze semínka');
             assert.ok(titles.every(text => text.length > 3), titles.join(' | '));
             // poslední Janina odpověď je starší (bez podrobností): poznámka
@@ -312,7 +312,7 @@ test('Rozpis otázek po výzvě a průběžné body', { skip: !chromium && 'Play
         for (const colorScheme of ['light', 'dark']) {
             const { context, tab, log } = await start(both, 'tok-u1', { viewport: { width: 360, height: 640 }, colorScheme });
             // klepnutí na název tématu (ne na obrázek soupeře, ten otevírá jeho profil)
-            await tab.locator('[data-action="challenge-open"][data-code="DVAHRA"] span.truncate').first().click();
+            await tab.locator('[data-action="challenge-open"][data-code="DVAHRA"] span.wrap-anywhere').first().click();
             await tab.click('[data-ch-breakdown]');
             await tab.waitForSelector('#breakdown-list [data-bd-row]');
             assert.equal(await tab.locator('#breakdown-list [data-bd-row]').count(), 5);

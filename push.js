@@ -145,7 +145,8 @@
         };
 
         // Diagnostika pro vývojářský režim: co prohlížeč a server o upozorněních vědí (bez klíčů předplatného; endpoint jen zkráceně)
-        const shortEndpoint = (endpoint) => { try { const url = new URL(endpoint); return `${url.host}/…${String(endpoint).slice(-8)}`; } catch (error) { return '?'; } };
+        // Adresa odběru obsahuje tajný token: jen server a posledních 8 znaků (bez tří teček, ať nevypadá jako uříznutý text)
+        const shortEndpoint = (endpoint) => { try { const url = new URL(endpoint); return `${url.host}, konec ${String(endpoint).slice(-8)}`; } catch (error) { return '?'; } };
         const diagnose = async () => {
             const sw = nav().serviceWorker;
             const rawKey = String(config().vapidPublicKey || '').trim();

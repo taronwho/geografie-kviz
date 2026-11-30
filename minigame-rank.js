@@ -81,7 +81,7 @@
         <li data-mg-row="${esc(row.id)}" class="flex min-h-[2rem] items-center gap-2 rounded-xl px-1.5 py-0.5 ${row.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}">
             <span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${row.rank === 1 ? '🏆' : `${row.rank}.`}</span>
             ${h && h.avatarHtml ? h.avatarHtml(row, 'h-6 w-6 text-xs', !row.me) : ''}
-            <span data-player-name class="min-w-0 flex-1 truncate text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
+            <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
             <span class="shrink-0 text-right text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(row.value === GAMES[game].best ? `${GAMES[game].word(row.value)} ✓` : GAMES[game].word(row.value))}</span>
         </li>`;
     const note = (text) => `<p class="rounded-2xl bg-white px-3 py-3 text-center text-sm font-semibold text-slate-500 shadow-sm dark:bg-slate-800 dark:text-slate-400">${esc(text)}</p>`;

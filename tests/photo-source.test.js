@@ -44,9 +44,10 @@ test('photo-source: HTML na prostý text – bez značek, skrytých dat a skript
     assert.equal(Source.cleanText('&lt;img src=x onerror=alert(1)&gt; &amp; &quot;x&quot; &#39;y&#39; &#x10D;&#269; &ndash; &bogus;'), '<img src=x onerror=alert(1)> & "x" \'y\' čč – &bogus;');
     assert.equal(Source.cleanText('&amp;lt;b&amp;gt;'), '&lt;b&gt;', 'dekóduje se jen jednou');
     assert.equal(Source.cleanText(null), '');
-    const long = Source.cleanText('slovo '.repeat(80), 50);
-    assert.ok(long.length <= 50 && long.endsWith('…'), long);
-    assert.ok(!/\bslov…$/.test(long), 'krátí se na celé slovo');
+    // Delší text se nikdy nezkrátí třemi tečkami: zůstanou celé věty, které se vejdou; bez celé věty se údaj vynechá
+    assert.equal(Source.cleanText('První věta je krátká. Druhá věta už se do limitu nevejde, protože je dlouhá.', 50), 'První věta je krátká.');
+    assert.equal(Source.cleanText('slovo '.repeat(80), 50), '');
+    assert.equal(Source.cleanText('Krátký popis bez zkracování', 50), 'Krátký popis bez zkracování');
 });
 
 test('photo-source: metadata z odpovědi API', () => {

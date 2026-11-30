@@ -316,6 +316,10 @@ npm run build:css     # styles.css (Tailwind 3.4.17 přes npx)
 npm run build:icons   # icons.js (seznam ikon je ve scripts/build-icons.mjs)
 ```
 
+Pravidla rozhraní (podrobně v `docs/NOVE-MODY.md`): hlavní obrazovky a okna se vejdou bez posouvání na 360×640 i 390×780 ve světlém
+i tmavém režimu a **text se nikdy nezkracuje třemi tečkami** – žádné `truncate`, `line-clamp-*` ani `text-overflow: ellipsis`, dlouhý text
+se zalomí (`wrap-anywhere`, `hyphens-auto`), přeformuluje nebo se změní rozvržení; jména hráčů a sov jsou vždy celá (`tests/no-ellipsis.test.js`).
+
 Data témat se generují z Wikidat (zeměpis a historie přes query.wikidata.org, biologie, chemie a fyzika přes [QLever](https://qlever.dev), který zvládne i strom taxonů). Pravidla – co je „známé“, okruhy, co do tématu nepatří – jsou v příslušném skriptu. S proměnnou `BUILD_CACHE=složka` se mezivýsledky ukládají a pravidla jde ladit bez opakovaného stahování.
 
 ```sh

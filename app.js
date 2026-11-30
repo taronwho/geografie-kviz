@@ -277,7 +277,7 @@
     };
     // Úrovně obtížnosti se sčítají: Mudrlant obsahuje i základní otázky, Expert všechny (quiz-core filterItems)
     const TIERS = {
-        known: { title: 'Základní', short: 'Základní', text: 'Hlavní města, slavné osobnosti, běžná zvířata…' },
+        known: { title: 'Základní', short: 'Základní', text: 'Hlavní města, slavné osobnosti, běžná zvířata a další' },
         all: { title: 'Mudrlant', short: 'Mudrlant', text: 'I méně známé věci – pro zvídavé' },
         expert: { title: 'Mudrlant Expert', short: 'Expert', text: 'Všechno včetně perliček pro fajnšmekry' }
     };
@@ -1214,7 +1214,7 @@
         const when = (text) => { const date = new Date(text); return Number.isNaN(date.getTime()) ? '' : `${date.toLocaleDateString('cs-CZ')} ${date.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}`; };
         const list = rows.length ? `<ul id="client-errors" class="flex max-h-[60dvh] flex-col gap-2 overflow-y-auto">${rows.map(row => `
             <li data-error-hash="${escapeHtml(row.hash)}" class="rounded-xl bg-white p-2.5 text-[12px] shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70">
-                <p class="flex items-center justify-between gap-2"><span class="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-black text-rose-800 dark:bg-rose-900/40 dark:text-rose-200">${Number(row.count) || 1}×</span><span class="truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(when(row.last_at))}${row.app_version ? ` · ${escapeHtml(row.app_version)}` : ''}${row.kind === 'rejection' ? ' · promise' : ''}</span></p>
+                <p class="flex items-center justify-between gap-2"><span class="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-black text-rose-800 dark:bg-rose-900/40 dark:text-rose-200">${Number(row.count) || 1}×</span><span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(when(row.last_at))}${row.app_version ? ` · ${escapeHtml(row.app_version)}` : ''}${row.kind === 'rejection' ? ' · promise' : ''}</span></p>
                 <p class="mt-1 break-words font-bold text-slate-800 dark:text-slate-100">${escapeHtml(row.message || '')}</p>
                 ${row.stack ? `<pre class="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-all text-[10px] leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(row.stack)}</pre>` : ''}
                 <p class="mt-1 break-all text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(row.url || '')}${row.user_agent ? `<br>${escapeHtml(row.user_agent)}` : ''}</p>
@@ -1625,7 +1625,7 @@
                 <div class="flex items-center${on && pushPrefs ? ' gap-1 pr-2' : ''}">
                 <button type="button" data-push-toggle="${on ? 'off' : 'on'}" role="switch" aria-checked="${on}"${pushBusy ? ' disabled aria-busy="true"' : ''} class="${on && pushPrefs ? SETTING_HALF : SETTING_ROW} min-w-0 flex-1">
                     <i data-lucide="${busyText ? 'hourglass' : on ? 'bell' : 'bell-off'}" class="h-5 w-5 shrink-0 ${busyText ? 'animate-pulse text-brand-700 dark:text-brand-300' : on ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'}"></i>
-                    <span class="min-w-0 flex-1"><span class="block text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Upozornění</span><span data-push-status class="mt-0.5 block text-[11px] font-semibold leading-snug ${busyText || (note && note.tone === 'error') ? 'short:truncate' : 'short:hidden'} ${note ? PUSH_TONE[note.tone] : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(busyText || (note ? note.short : text))}</span></span>
+                    <span class="min-w-0 flex-1"><span class="block text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Upozornění</span><span data-push-status class="mt-0.5 block text-[11px] font-semibold leading-snug ${busyText || (note && note.tone === 'error') ? '' : 'short:hidden'} ${note ? PUSH_TONE[note.tone] : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(busyText || (note ? note.short : text))}</span></span>
                     ${switchMark(on)}
                 </button>
                 ${on && pushPrefs ? `<div class="flex shrink-0 gap-0.5" role="group" aria-label="Co posílat">${pref('tournament', 'trophy', 'Turnaje', 'Upozornění: kola a zprávy turnaje')}${pref('challenge', 'swords', 'Výzvy', 'Upozornění: výzvy od hráčů')}${typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: útoky, pozvánky a konec kola v Dobývání') : ''}</div>` : ''}
@@ -1755,7 +1755,7 @@
             ['ready', 'Service worker připravený (3 s)', yes(d.ready), d.ready ? 'ok' : 'bad'],
             ['subscription', 'Předplatné v prohlížeči', !sub ? 'nezjištěno' : sub.error ? `chyba: ${sub.error}` : sub.none ? 'žádné' : sub.endpoint, sub && sub.endpoint ? 'ok' : 'warn'],
             ['key', 'Předplatné má klíč aplikace', !sub || !sub.endpoint || sub.keyMatches === null || sub.keyMatches === undefined ? 'nezjištěno' : yes(sub.keyMatches), sub && sub.keyMatches === false ? 'bad' : 'info'],
-            ['vapid', 'Klíč VAPID (prvních 8 znaků)', d.vapid ? `${d.vapid}…${d.vapidValid ? '' : ' (neplatný tvar)'}` : 'chybí', d.vapidValid ? 'ok' : 'bad'],
+            ['vapid', 'Klíč VAPID (prvních 8 znaků)', d.vapid ? `${d.vapid}${d.vapidValid ? '' : ' (neplatný tvar)'}` : 'chybí', d.vapidValid ? 'ok' : 'bad'],
             ['signed', 'Přihlášený účet', yes(d.signedIn), d.signedIn ? 'ok' : 'warn'],
             ['server', 'Server (push_subscriptions)', !server ? 'nezkoušeno' : server.status === 200 ? `odpovídá, odběrů účtu ${server.count}, toto zařízení ${yes(server.thisDevice)}` : `chyba ${server.status || server.kind}${server.status === 404 ? ' – tabulka chybí, spusť schema.sql' : ''}`, server && server.status === 200 ? (server.thisDevice || !sub || !sub.endpoint ? 'ok' : 'warn') : server ? 'bad' : 'info'],
             ['agent', 'Prohlížeč', String(navigator.userAgent || '').slice(0, 140), 'info'],
@@ -2089,7 +2089,7 @@
         // upozornění) jako řádky jednoho seznamu a pod ním účet (přijímané výzvy, zablokovaní, odhlášení) – vejde se bez posouvání
         // Účet jako poslední řádek seznamu se třemi buňkami (ikona nad názvem): přijímané výzvy, zablokovaní hráči (počet na ikoně), odhlášení
         const ACCOUNT_CELL = 'flex min-h-[2.75rem] min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-center transition-colors active:bg-slate-50 dark:active:bg-slate-700/40';
-        const ACCOUNT_LABEL = 'block max-w-full truncate text-[11px] font-black leading-tight text-slate-700 dark:text-slate-200';
+        const ACCOUNT_LABEL = 'block max-w-full wrap-anywhere text-[11px] font-black leading-tight text-slate-700 dark:text-slate-200';
         const accountRow = user && Social ? `
             <div data-account-row class="grid ${Friends ? 'grid-cols-3' : 'grid-cols-2'} divide-x divide-slate-100 dark:divide-slate-700/70">
                 <button type="button" data-open-accept title="${escapeHtml(`Přijímané výzvy: ${acceptSummary()}`)}" aria-label="${escapeHtml(`Přijímané výzvy: ${acceptSummary()}`)}" class="${ACCOUNT_CELL}"><i data-lucide="shield-check" class="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="${ACCOUNT_LABEL}">Přijímané výzvy</span></button>
@@ -2125,7 +2125,7 @@
             return `
             <form id="profile-form" class="flex flex-col gap-2 short:gap-1.5" autocomplete="off">
                 <section data-picture aria-label="Profilový obrázek" class="flex min-w-0 flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm dark:bg-slate-800">
-                    <div role="tablist" aria-label="Profilový obrázek" class="grid ${pictureGroups().length > 4 ? 'grid-cols-5' : pictureGroups().length > 3 ? 'grid-cols-4' : 'grid-cols-3'} gap-0.5 rounded-xl bg-slate-100 p-0.5 dark:bg-slate-900/60">${pictureGroups().map(([id, label]) => `<button type="button" role="tab" data-pic-group="${id}" aria-selected="${group === id}" class="min-h-[2.25rem] min-w-0 truncate rounded-[0.6rem] ${pictureGroups().length > 4 ? 'px-0.5 text-[11px]' : 'px-1 text-[12px] max-[380px]:px-0.5 max-[380px]:text-[11.5px]'} font-black ${group === id ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200 dark:bg-slate-700 dark:text-white dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('')}</div>
+                    <div role="tablist" aria-label="Profilový obrázek" class="grid ${pictureGroups().length > 4 ? 'grid-cols-5' : pictureGroups().length > 3 ? 'grid-cols-4' : 'grid-cols-3'} gap-0.5 rounded-xl bg-slate-100 p-0.5 dark:bg-slate-900/60">${pictureGroups().map(([id, label]) => `<button type="button" role="tab" data-pic-group="${id}" aria-selected="${group === id}" class="min-h-[2.25rem] min-w-0 wrap-anywhere rounded-[0.6rem] leading-tight ${pictureGroups().length > 4 ? 'px-0.5 text-[11px]' : 'px-1 text-[12px] max-[380px]:px-0.5 max-[380px]:text-[11.5px]'} font-black ${group === id ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200 dark:bg-slate-700 dark:text-white dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('')}</div>
                     <div data-avatar-strip data-group="${group}" class="grid max-h-[9.125rem] min-h-[7.75rem] grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] content-start justify-items-center gap-0.5 overflow-y-auto overscroll-contain">${pictureTiles(group)}</div>
                     ${pictureColors()}
                 </section>
@@ -2142,8 +2142,8 @@
                 <div class="flex items-center gap-3">
                     ${shown ? avatarHtml(shown, 'h-14 w-14 text-3xl short:h-12 short:w-12') : owlLogo('shrink-0 mt-1', 'h-14 w-auto drop-shadow-md short:h-12')}
                     <div class="min-w-0 flex-1">
-                        <h2 id="settings-title" class="${nameField ? 'sr-only' : 'truncate text-lg font-black leading-tight text-slate-800 dark:text-slate-100'}">${user ? escapeHtml(playerName(profile)) : 'Nastavení'}</h2>
-                        ${nameField || `<p class="truncate text-xs text-slate-500 short:hidden dark:text-slate-400">${user ? escapeHtml(user.email || user.name) : 'Hraješ bez účtu'}</p>`}
+                        <h2 id="settings-title" class="${nameField ? 'sr-only' : 'wrap-anywhere text-lg font-black leading-tight text-slate-800 dark:text-slate-100'}">${user ? escapeHtml(playerName(profile)) : 'Nastavení'}</h2>
+                        ${nameField || `<p class="wrap-anywhere text-xs text-slate-500 short:hidden dark:text-slate-400">${user ? escapeHtml(user.email || user.name) : 'Hraješ bez účtu'}</p>`}
                         ${meTab === 'profile' && profileBody && showcaseMiniButton() ? `<div class="mt-1.5 flex items-center justify-between gap-2"><button type="button" data-open-progress class="flex min-w-0 items-center gap-1 text-left text-[11px] font-black text-brand-700 dark:text-cream">${escapeHtml(ownTitleText(level.level))} <i data-lucide="chevron-right" class="h-3 w-3 shrink-0"></i></button>${showcaseMiniButton()}</div>`
                             : `<button type="button" data-open-progress class="mt-0.5 flex items-center gap-1 text-[11px] font-black text-brand-700 dark:text-cream">${escapeHtml(ownTitleText(level.level))} <i data-lucide="chevron-right" class="h-3 w-3"></i></button>`}
                     </div>
@@ -2872,7 +2872,7 @@
             // zmenší písmo už slovo delší než 6 písmen (ZEMĚPIS, MYTOLOGIE) a šipka změny tématu se skryje (index.html), ať se slovo vejde celé
             const longest = Math.max(0, ...String(place.text).split(/\s+/).map(word => word.length));
             const size = longest > 10 ? 'text-[10px] tracking-tight max-[370px]:text-[9px]' : longest > 6 ? 'text-[11px] max-[370px]:text-[10px] max-[370px]:tracking-tight' : 'text-[11px]';
-            text.className = `line-clamp-2 break-words text-left uppercase leading-tight ${size} ${style ? '' : 'text-slate-700 dark:text-slate-200'}`;
+            text.className = `wrap-anywhere break-words text-left uppercase leading-tight ${size} ${style ? '' : 'text-slate-700 dark:text-slate-200'}`;
         }
     };
 
@@ -2994,7 +2994,7 @@
                 <span aria-hidden="true" class="absolute -top-2 left-9 h-4 w-4 rotate-45 rounded-sm bg-white dark:bg-slate-800"></span>
                 <div class="relative max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-3xl bg-white p-4 shadow-2xl ring-2 ring-gold-400 dark:bg-slate-800">
                     <button type="button" data-fact-close aria-label="Zavřít" class="absolute right-1 top-1 rounded-full p-2.5 text-slate-500 dark:text-slate-400 active:scale-95"><i data-lucide="x" class="h-5 w-5"></i></button>
-                    <p class="flex items-center gap-1.5 whitespace-nowrap pr-8 text-[10px] font-black uppercase tracking-wide text-gold-700 min-[400px]:text-[11px] dark:text-gold-400"><img src="icons/topics/napoveda.webp" alt="" class="-my-1 h-7 w-7 shrink-0 -rotate-12 object-contain drop-shadow-[0_0_4px_rgba(239,197,92,0.8)]"><span class="min-w-0 truncate">Tento den v dějinách · ${escapeHtml(shortDay(getDayKey()))}${Number.isInteger(dailyFact.year) ? ` ${dailyFact.year}` : ''}</span></p>
+                    <p class="flex items-center gap-1.5 pr-8 text-[10px] font-black uppercase tracking-wide text-gold-700 min-[400px]:text-[11px] dark:text-gold-400"><img src="icons/topics/napoveda.webp" alt="" class="-my-1 h-7 w-7 shrink-0 -rotate-12 object-contain drop-shadow-[0_0_4px_rgba(239,197,92,0.8)]"><span class="min-w-0 wrap-anywhere">Tento den v dějinách · ${escapeHtml(shortDay(getDayKey()))}${Number.isInteger(dailyFact.year) ? ` ${dailyFact.year}` : ''}</span></p>
                     <h2 id="fact-title" class="mt-1.5 text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(dailyFact.title)}</h2>
                     <p class="mt-2 text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(dailyFact.text)}</p>
                     <a data-fact-link href="${escapeHtml(dailyFact.url)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 text-[15px] font-black text-white"><i data-lucide="external-link" class="h-5 w-5"></i> Číst víc na Wikipedii</a>
@@ -3301,8 +3301,8 @@
     const HOME_ROW = `group relative flex w-full min-w-0 items-center gap-3 ${CARD_R} ${SURFACE} px-3 py-2 text-left max-[379px]:gap-2 max-[379px]:px-2.5 transition-transform active:scale-[0.985]`;
     // Zvýrazněný řádek (to nejbližší, co je na řadě): okraj a jemný přechod zleva v barvě tématu aplikace (--brand-*)
     const HOME_ROW_HOT = 'data-[hot]:bg-gradient-to-r data-[hot]:from-brand-100 data-[hot]:to-white data-[hot]:ring-2 data-[hot]:ring-brand-500 dark:data-[hot]:from-brand-900/60 dark:data-[hot]:to-slate-800/80 dark:data-[hot]:ring-brand-400';
-    const ROW_TITLE = 'block truncate text-[15px] font-extrabold leading-tight text-slate-800 dark:text-slate-100';
-    const ROW_SUB = 'block truncate text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] max-[379px]:tracking-tight dark:text-slate-400';
+    const ROW_TITLE = 'block wrap-anywhere text-[15px] font-extrabold leading-tight text-slate-800 dark:text-slate-100';
+    const ROW_SUB = 'block wrap-anywhere text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] max-[379px]:tracking-tight dark:text-slate-400';
     // Tlačítko akce v řádku: všechna mají stejnou šířku i výšku (sloupec vpravo, 96 × 40 px, na nízkém displeji 36 px), ikonu na
     // stejném místě vlevo a popisek vystředěný ve zbytku. Jsou plastická jako ostatní tlačítka aplikace (btn-3d: tmavší spodní hrana,
     // při stisku se zmáčknou): hlavní (to nejbližší, co je na řadě) v barvě tématu, ostatní světlá s písmem v barvě tématu, zlaté
@@ -3377,7 +3377,7 @@
             <button type="button" id="${item.id}" data-action="${item.action}" data-special-tile data-done="${item.done ? 1 : 0}" ${item.attrs || ''} aria-label="${escapeHtml(item.label)}" class="${MINI_ROW} ${HOME_ROW_HOT} min-h-[3.75rem] short:min-h-[3.1rem] short:py-1.5 tiny:min-h-[2.75rem] tiny:py-1${item.done ? ' opacity-60' : ''}">
                 <span class="flex shrink-0">${item.art(HALF_ART)}</span>
                 <span class="min-w-0 flex-1">
-                    <span class="block truncate text-[14px] font-extrabold leading-tight text-slate-800 max-[379px]:text-[13px] dark:text-slate-100">${escapeHtml(item.half)}</span>
+                    <span class="block wrap-anywhere text-[14px] font-extrabold leading-tight text-slate-800 max-[379px]:text-[13px] dark:text-slate-100">${escapeHtml(item.half)}</span>
                     <span data-special-text class="${ROW_SUB}">${escapeHtml(item.short)}</span>
                 </span>
                 ${item.done ? '<span data-cta-done class="flex shrink-0 text-emerald-600 dark:text-emerald-400"><i data-lucide="circle-check" class="h-5 w-5"></i></span>'
@@ -3459,8 +3459,8 @@
             return `
                 <button type="button" data-action="daily" data-topic="${topic.id}" title="Dnešní otázka – ${escapeHtml(topic.title)}" aria-label="Dnešní otázka – ${escapeHtml(topic.title)}: ${escapeHtml(status.text)}" class="relative flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-white px-0.5 py-1.5 shadow-sm ring-1 ring-slate-200/70 transition-transform active:scale-95 short:min-h-[3.6rem] short:py-1 dark:bg-slate-800 dark:ring-slate-700/70">
                     ${topicIcon(topic, 'h-8 w-8 short:h-7 short:w-7', `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5')}
-                    <span class="block max-w-full truncate text-[10.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(topic.shortTitle || topic.title)}</span>
-                    <span class="block max-w-full truncate text-[10px] font-bold leading-tight short:hidden ${status.tone}">${status.text}</span>
+                    <span class="block max-w-full wrap-anywhere text-[10.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(topic.shortTitle || topic.title)}</span>
+                    <span class="block max-w-full wrap-anywhere text-[10px] font-bold leading-tight short:hidden ${status.tone}">${status.text}</span>
                     ${mark}
                     ${streak ? `<span class="absolute -left-1 -top-1.5 flex items-center rounded-lg bg-slate-900/85 py-px pl-0 pr-1.5 text-[10px] font-black text-white shadow ring-1 ring-white/20" title="${escapeHtml(streakRewardTitle(streak, badges))}">${uiArt('serie', 'h-4 w-4')}${streak}</span>` : ''}
                 </button>`;
@@ -3485,7 +3485,7 @@
     // tlačítko (čeká odměna: truhla, Sezóna), řádek sám zůstává klidný, ať je zvýrazněný vždy jen jeden. wrap = podtitulek smí na dva řádky.
     const ROW_ART = 'h-10 w-10 short:h-9 short:w-9 tiny:h-8 tiny:w-8';
     const dismissHtml = ({ action, label }) => `<button type="button" data-action="${action}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" class="group/x absolute -right-2 -top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full active:scale-95"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-slate-600 shadow ring-2 ring-slate-50 dark:bg-slate-600 dark:text-slate-100 dark:ring-slate-900"><i data-lucide="x" class="h-3.5 w-3.5"></i></span></button>`;
-    const ROW_SUB_WRAP = 'line-clamp-2 text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] dark:text-slate-400';
+    const ROW_SUB_WRAP = 'wrap-anywhere text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] dark:text-slate-400';
     const actionRow = ({ id = '', attrs = '', wrapAttrs = '', art, title, text = '', cta, icon = 'play', hot = false, gold = false, wrap = false, dismiss = null }) => {
         const row = `
             <button type="button" ${id && !dismiss ? `id="${id}" ` : ''}${attrs}${hot ? ' data-hot' : ''} class="${HOME_ROW} ${HOME_ROW_HOT} min-h-[3.5rem] short:min-h-[3rem] short:py-1.5 tiny:min-h-[2.75rem] tiny:py-1">
@@ -3515,7 +3515,7 @@
             items.push({
                 strip: actionRow({ id: 'nest-row', attrs: `data-action="nest-open"${nest.offer ? ' data-nest-offer' : ''} data-nest-done="${nest.done ? 1 : 0}"`, art: nest.art(ROW_ART), title: escapeHtml(nest.title), text: escapeHtml(nest.text),
                     cta: nest.cta, icon: 'chevron-right', gold: Boolean(nest.offer), hot: false }),
-                chip: `<button type="button" data-action="nest-open" data-nest-chip class="${HOME_CHIP}">${nest.art(CHIP_ART)}<span class="truncate">${escapeHtml(nest.offer ? 'Vejce od Mudrlanta' : nest.title.split(' · ')[0])}</span>${nest.done ? '' : '<span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span>'}</button>`
+                chip: `<button type="button" data-action="nest-open" data-nest-chip class="${HOME_CHIP}">${nest.art(CHIP_ART)}<span class="wrap-anywhere">${escapeHtml(nest.offer ? 'Vejce od Mudrlanta' : nest.title.split(' · ')[0])}</span>${nest.done ? '' : '<span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span>'}</button>`
             });
         }
         const reveal = Mystery ? mysteryRevealView() : null;
@@ -3523,7 +3523,7 @@
             items.push({
                 strip: actionRow({ id: 'mystery-reveal', wrapAttrs: 'data-mystery-kind="reveal"', attrs: 'data-action="mystery-reveal"', art: uiArt('sova-dalekohled', ROW_ART), title: 'Včerejší záhada', text: escapeHtml(Mystery.homeText(reveal)),
                     cta: 'Zobrazit', icon: 'chevron-right', wrap: true, dismiss: { action: 'mystery-dismiss', label: 'Skrýt včerejší tajemnou otázku' } }),
-                chip: `<button type="button" data-action="mystery-reveal" title="Včerejší tajemná otázka: odpověď" class="${HOME_CHIP}">${uiArt('sova-dalekohled', CHIP_ART)}<span class="truncate">Včerejší záhada</span></button>`
+                chip: `<button type="button" data-action="mystery-reveal" title="Včerejší tajemná otázka: odpověď" class="${HOME_CHIP}">${uiArt('sova-dalekohled', CHIP_ART)}<span class="wrap-anywhere">Včerejší záhada</span></button>`
             });
         }
         const season = seasonStripView();
@@ -3531,7 +3531,7 @@
             items.push({
                 strip: actionRow({ id: 'season-strip', attrs: 'data-action="season-claim" data-season-ready', art: Season.emblemHtml(season.id, 'mx-1 h-8 w-8 season-mini tiny:h-7 tiny:w-7', 'text-[1.2rem]'), title: escapeHtml(season.title), text: escapeHtml(season.text),
                     cta: 'Vzít', icon: 'chevron-right', gold: true }),
-                chip: `<button type="button" data-action="season-claim" data-season-ready data-chip class="${HOME_CHIP}">${uiArt('sezona', CHIP_ART)}<span class="truncate">Odměna Sezóny</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
+                chip: `<button type="button" data-action="season-claim" data-season-ready data-chip class="${HOME_CHIP}">${uiArt('sezona', CHIP_ART)}<span class="wrap-anywhere">Odměna Sezóny</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
             });
         }
         const chronicle = chronicleStripView();
@@ -3539,13 +3539,13 @@
             items.push({
                 strip: actionRow({ id: 'chronicle-strip', wrapAttrs: `data-chronicle-strip="${escapeHtml(chronicle.week)}"`, attrs: `data-action="chronicle-open" aria-label="${escapeHtml(`Tvůj týden v kostce je hotový: ${chronicle.title}. Otevřít kroniku týdne`)}"`,
                     art: uiArt('sova-kronika', ROW_ART), title: 'Kronika týdne', text: escapeHtml(`${chronicle.title} · ${chronicle.label}`), cta: 'Otevřít', icon: 'chevron-right', wrap: true, dismiss: { action: 'chronicle-dismiss', label: 'Skrýt kroniku týdne' } }),
-                chip: `<button type="button" data-action="chronicle-open" class="${HOME_CHIP}">${uiArt('sova-kronika', CHIP_ART)}<span class="truncate">Kronika týdne</span></button>`
+                chip: `<button type="button" data-action="chronicle-open" class="${HOME_CHIP}">${uiArt('sova-kronika', CHIP_ART)}<span class="wrap-anywhere">Kronika týdne</span></button>`
             });
         }
         if (Gold && Rewards && loadGold().ready > 0) {
             items.push({
                 strip: actionRow({ id: 'gold-chest-row', attrs: 'data-action="gold-chest"', art: uiArt('zlata-truhla', ROW_ART), title: 'Zlatá truhla', text: 'Čeká za pět zlatých střípků', cta: 'Otevřít', icon: 'chevron-right', gold: true }),
-                chip: `<button type="button" data-action="gold-chest" class="${HOME_CHIP}">${uiArt('zlata-truhla', CHIP_ART)}<span class="truncate">Zlatá truhla</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
+                chip: `<button type="button" data-action="gold-chest" class="${HOME_CHIP}">${uiArt('zlata-truhla', CHIP_ART)}<span class="wrap-anywhere">Zlatá truhla</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
             });
         }
         // Včera nevyšla série tématu Dnešních otázek a hráč má ochranu: nabídka Zachránit sérii (ochrana se u Dnešních otázek sama nepoužije)
@@ -3555,7 +3555,7 @@
             items.push({
                 strip: actionRow({ id: 'streak-rescue-row', attrs: 'data-action="streak-rescue"', art: Rewards.freezeArt(ROW_ART), title: 'Zachránit sérii?', text: escapeHtml(`Včera nevyšla série: ${names}`),
                     cta: 'Zachránit', icon: 'chevron-right', gold: true, wrap: true }),
-                chip: `<button type="button" data-action="streak-rescue" data-chip class="${HOME_CHIP}">${Rewards.freezeArt(CHIP_ART)}<span class="truncate">Zachránit sérii</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
+                chip: `<button type="button" data-action="streak-rescue" data-chip class="${HOME_CHIP}">${Rewards.freezeArt(CHIP_ART)}<span class="wrap-anywhere">Zachránit sérii</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
             });
         }
         const weekend = weekendNow();
@@ -3564,7 +3564,7 @@
             const attrs = `data-action="weekend-play" data-topic="${escapeHtml(weekend.topic)}" data-weekend-state="${weekend.state}" aria-label="${label}" title="${label}"`;
             items.push({
                 strip: actionRow({ id: 'weekend-banner', attrs, art: uiArt('vikend', ROW_ART), title: escapeHtml(weekend.title), text: escapeHtml(Weekend.rowText(weekend)), cta: 'Hrát' }),
-                chip: `<button type="button" id="weekend-chip" ${attrs} class="${HOME_CHIP}">${topicIcon(TOPIC_BY_ID[weekend.topic], CHIP_ART)}<span class="truncate">${escapeHtml(weekend.title)}</span><span class="shrink-0 rounded-md bg-gold-400 px-1 py-0.5 text-[10px] font-black leading-none text-brand-950">2×</span></button>`
+                chip: `<button type="button" id="weekend-chip" ${attrs} class="${HOME_CHIP}">${topicIcon(TOPIC_BY_ID[weekend.topic], CHIP_ART)}<span class="wrap-anywhere">${escapeHtml(weekend.title)}</span><span class="shrink-0 rounded-md bg-gold-400 px-1 py-0.5 text-[10px] font-black leading-none text-brand-950">2×</span></button>`
             });
         }
         if (!items.length) return '';
@@ -3579,8 +3579,9 @@
     // ----- Záložka Hrát: volná hra podle chuti (Mix, 14 témat, režimy) -----
     // Rozehraná otázka tréninku (Domů uprostřed otázky, obnovená relace) jde dohrát tlačítkem vedle Mixu
     const practiceOpen = () => Boolean(current && mode === 'practice' && round && !round.answered && TOPIC_BY_ID[current.topic]);
-    const MODE_TILE = `relative flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-1 ${CARD_R} ${TILE_3D} px-0.5 py-1.5 text-center short:min-h-[3.75rem] short:gap-0.5 tiny:min-h-[3.25rem]`;
-    const modeTile = (attrs, art, title, extra = '') => `<button type="button" ${attrs} class="${MODE_TILE}">${art}<span data-mode-title class="block max-w-full truncate text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span>${extra}</button>`;
+    // Název režimu se nikdy nezkracuje třemi tečkami: na úzkém displeji (do 340 px) dlaždice bez vnitřního okraje a menší písmo (níž u #mode-tiles)
+    const MODE_TILE = `relative flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-1 ${CARD_R} ${TILE_3D} px-0.5 py-1.5 text-center max-[340px]:px-0 short:min-h-[3.75rem] short:gap-0.5 tiny:min-h-[3.25rem]`;
+    const modeTile = (attrs, art, title, extra = '') => `<button type="button" ${attrs} class="${MODE_TILE}">${art}<span data-mode-title class="block max-w-full wrap-anywhere text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span>${extra}</button>`;
     // Čip u nadpisu Režimy na záložce Hrát: řádek nadpisu nezvětší (záporný okraj), dotyková plocha 44 px
     const snackChip = () => !snackCtl ? '' : `<button type="button" data-action="snack-open" title="Jednohubka: jedna otázka na jedno klepnutí" aria-label="Jednohubka: jedna otázka na jedno klepnutí" class="-my-3 flex min-h-[2.75rem] shrink-0 items-center px-1"><span class="flex items-center gap-1 rounded-full bg-gold-100 px-2.5 py-1 text-[12px] font-black text-brand-950 ring-1 ring-gold-300 dark:bg-gold-500/20 dark:text-gold-200 dark:ring-gold-700/60">${Snack.ART ? uiArt(Snack.ART, '-my-1 h-5 w-5') : `<i data-lucide="${Snack.ICON}" class="h-3.5 w-3.5"></i>`}Jednohubka</span></button>`;
     // Hnízdo: kdo Mudrlantovo vejce odmítl („Teď ne“), najde ho tady u Režimů a může si ho vzít později (nest-ui.js offerChip)
@@ -3598,9 +3599,9 @@
             const doubled = weekend && weekend.state === 'active' && weekend.topic === topic.id;
             const name = topic.shortTitle || topic.title;
             return `
-                <button type="button" data-action="play-topic" data-topic="${topic.id}" title="${escapeHtml(scope ? `${topic.title} · ${scope}` : topic.title)}" class="btn-3d relative flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-1 overflow-hidden ${CARD_R} bg-gradient-to-br p-1 text-center text-white max-[379px]:px-0.5 short:min-h-[3.4rem] short:gap-0.5 short:p-0.5 tiny:min-h-[2.9rem] ${styleOf(topic).tile}">
+                <button type="button" data-action="play-topic" data-topic="${topic.id}" title="${escapeHtml(scope ? `${topic.title} · ${scope}` : topic.title)}" class="btn-3d relative flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-1 overflow-hidden ${CARD_R} bg-gradient-to-br p-1 text-center text-white max-[379px]:px-0.5 max-[340px]:px-0 short:min-h-[3.4rem] short:gap-0.5 short:p-0.5 tiny:min-h-[2.9rem] ${styleOf(topic).tile}">
                     ${topicArt(topic) ? topicIcon(topic, 'h-10 w-10 short:h-8 short:w-8 tiny:h-7 tiny:w-7') : `<i data-lucide="${topic.icon}" class="h-[1.625rem] w-[1.625rem]"></i>`}
-                    <span class="block max-w-full truncate ${name.length > 12 ? 'text-[10.5px] max-[379px]:text-[10px]' : name.length > 10 ? 'text-[10.5px]' : 'text-[12px]'} font-black leading-tight tracking-tight short:leading-none">${tileTitle(topic)}</span>
+                    <span class="block max-w-full wrap-anywhere ${name.length > 12 ? 'text-[10.5px] max-[379px]:text-[10px] max-[340px]:text-[9.5px]' : name.length > 10 ? 'text-[10.5px]' : 'text-[12px]'} font-black leading-tight tracking-tight short:leading-none">${tileTitle(topic)}</span>
                     ${doubled ? '<span data-weekend-tile class="pointer-events-none absolute right-1 top-1 rounded-md bg-gold-400 px-1 text-[9px] font-black leading-tight text-brand-950 shadow">2× XP</span>' : ''}
                 </button>`;
         };
@@ -3610,9 +3611,9 @@
             <div class="flex shrink-0 gap-2">
                 <button type="button" data-action="play-mix" title="${escapeHtml(`Mix · ${mixScope}`)}" class="btn-3d relative flex min-h-[4.25rem] min-w-0 flex-1 items-center justify-center gap-3 overflow-hidden rounded-[1.4rem] bg-gradient-to-br px-3 py-2 text-left text-white short:min-h-[3.5rem] tiny:min-h-[3rem] ${styleOf(MIX).tile}">
                     ${topicIcon(MIX, 'h-12 w-12 short:h-10 short:w-10')}
-                    <span class="min-w-0"><span class="block truncate text-xl font-black leading-tight short:text-lg">${resume || settings.topics.length !== TOPICS.length ? 'Mix' : 'Mix všech témat'}</span>${settings.topics.length === TOPICS.length ? '' : `<span class="block truncate text-[11.5px] font-bold leading-tight text-white/85">${escapeHtml(mixScope)}</span>`}</span>
+                    <span class="min-w-0"><span class="block wrap-anywhere text-xl font-black leading-tight short:text-lg">${resume || settings.topics.length !== TOPICS.length ? 'Mix' : 'Mix všech témat'}</span>${settings.topics.length === TOPICS.length ? '' : `<span class="block wrap-anywhere text-[11.5px] font-bold leading-tight text-white/85">${escapeHtml(mixScope)}</span>`}</span>
                 </button>
-                ${resume ? `<button type="button" data-action="resume-practice" title="Dohrát rozehranou otázku" class="flex min-h-[4.25rem] w-[6.5rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.4rem] btn-3d bg-gradient-to-b from-gold-300 to-gold-500 px-2 text-center text-brand-950 short:min-h-[3.5rem] tiny:min-h-[3rem]"><span class="flex items-center gap-1 text-[13.5px] font-black leading-tight"><i data-lucide="play" class="h-4 w-4"></i>Pokračovat</span><span class="block max-w-full truncate text-[10.5px] font-bold leading-tight">${escapeHtml(TOPIC_BY_ID[current.topic].shortTitle || TOPIC_BY_ID[current.topic].title)}</span></button>` : ''}
+                ${resume ? `<button type="button" data-action="resume-practice" title="Dohrát rozehranou otázku" class="flex min-h-[4.25rem] w-[6.5rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.4rem] btn-3d bg-gradient-to-b from-gold-300 to-gold-500 px-2 text-center text-brand-950 short:min-h-[3.5rem] tiny:min-h-[3rem]"><span class="flex items-center gap-1 text-[13.5px] font-black leading-tight"><i data-lucide="play" class="h-4 w-4"></i>Pokračovat</span><span class="block max-w-full wrap-anywhere text-[10.5px] font-bold leading-tight">${escapeHtml(TOPIC_BY_ID[current.topic].shortTitle || TOPIC_BY_ID[current.topic].title)}</span></button>` : ''}
             </div>`;
         const ordered = groupedTopics().flatMap(group => group.topics);
         const due = reviewDueCount();
@@ -3631,7 +3632,7 @@
             <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5">${ordered.map(tile).join('')}</section>
             <section aria-label="Režimy" class="flex shrink-0 flex-col gap-2 short:gap-1.5">
                 <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2><div class="flex items-center">${nestChip()}${snackChip()}</div></div>
-                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6'][Math.min(6, modes.length)]} ${modes.length > 5 ? 'gap-1 [&_[data-mode-title]]:text-[9.5px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
+                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6'][Math.min(6, modes.length)]} ${modes.length > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
             </section>`;
     };
 
@@ -3972,11 +3973,11 @@
         const nextCost = formatPoints(pointsFor(round.hintLevel + 1, roundTyped()));
         const note = cost ? cost.note : `pak ${nextCost}`;
         return `
-            <button type="button" data-action="${action}" title="Nápověda: ${escapeHtml(next.label)} – ${escapeHtml(cost ? cost.title : `odpověď pak za ${nextCost}`)}" class="btn-3d flex h-12 w-full shrink-0 items-center gap-3 rounded-2xl bg-gradient-to-b from-gold-400 to-gold-600 px-3 text-left text-brand-950">
+            <button type="button" data-action="${action}" title="Nápověda: ${escapeHtml(next.label)} – ${escapeHtml(cost ? cost.title : `odpověď pak za ${nextCost}`)}" class="btn-3d flex min-h-[3rem] w-full shrink-0 items-center gap-3 rounded-2xl bg-gradient-to-b from-gold-400 to-gold-600 px-3 py-1 text-left text-brand-950">
                 ${uiArt('napoveda', 'h-9 w-9 -my-1')}
                 <span class="min-w-0 flex-1">
                     <span class="block text-[11px] font-black uppercase tracking-wider opacity-90">Nápověda ${round.hintLevel}/${data.hints.length}</span>
-                    <span class="flex items-baseline gap-1.5 text-sm font-black leading-tight"><span class="truncate">${escapeHtml(capitalize(next.label))}</span><span class="shrink-0 text-xs font-bold opacity-90">· ${escapeHtml(note)}</span></span>
+                    <span class="flex items-baseline gap-1.5 text-sm font-black leading-tight"><span class="wrap-anywhere">${escapeHtml(capitalize(next.label))}</span><span class="shrink-0 text-xs font-bold opacity-90">· ${escapeHtml(note)}</span></span>
                 </span>
                 <i data-lucide="${next.icon}" class="h-5 w-5 shrink-0 opacity-70"></i>
             </button>`;
@@ -3990,7 +3991,7 @@
             return `
                 <form id="answer-form" class="flex gap-2" autocomplete="off">
                     <label for="answer-input" class="sr-only">Odpověď</label>
-                    <input id="answer-input" name="answer" type="text" enterkeyhint="send" placeholder="${escapeHtml(data.question.placeholder)}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[16px] text-slate-800 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
+                    <input id="answer-input" name="answer" type="text" maxlength="120" enterkeyhint="send" placeholder="${escapeHtml(data.question.placeholder)}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[16px] text-slate-800 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
                     <button type="submit" aria-label="Odeslat odpověď" class="flex items-center justify-center rounded-xl px-4 text-white shadow-md transition-all active:scale-95 ${style.button} btn-3d">
                         <i data-lucide="send" class="w-5 h-5"></i>
                     </button>
@@ -4138,18 +4139,18 @@
         if (challenge.invited && challenge.invited.id !== meId) return { player: challenge.invited };
         return creator ? { open: true } : null;
     };
-    const OPPONENT_CHIP = 'inline-flex min-w-0 max-w-[65%] items-center gap-1 rounded-full bg-white py-px pl-px pr-2 text-[11px] font-bold leading-4 text-slate-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700';
+    const OPPONENT_CHIP = 'inline-flex min-w-0 max-w-[75%] items-center gap-1 rounded-[0.6rem] bg-white py-px pl-px pr-2 text-[11px] font-bold leading-4 text-slate-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700';
     const OPPONENT_BUBBLE = 'flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] text-slate-500 dark:bg-slate-700 dark:text-slate-300';
     const opponentChip = (opponent) => {
         if (opponent.player) {
             const name = playerName(opponent.player);
-            return `<span data-opponent-chip="player" class="${OPPONENT_CHIP}" title="Hraješ proti: ${escapeHtml(name)}">${avatarHtml(opponent.player, 'h-[18px] w-[18px] text-[11px]')}<span class="shrink-0 font-semibold text-slate-500 dark:text-slate-400">proti</span><span data-opponent-name class="truncate">${escapeHtml(name)}</span></span>`;
+            return `<span data-opponent-chip="player" class="${OPPONENT_CHIP}" title="Hraješ proti: ${escapeHtml(name)}">${avatarHtml(opponent.player, 'h-[18px] w-[18px] text-[11px]')}<span class="shrink-0 font-semibold text-slate-500 dark:text-slate-400">proti</span><span data-opponent-name class="wrap-anywhere">${escapeHtml(name)}</span></span>`;
         }
         if (opponent.group) {
             const icon = String(opponent.group.icon || '').trim();
-            return `<span data-opponent-chip="group" class="${OPPONENT_CHIP}" title="Výzva skupiny ${escapeHtml(opponent.group.name)}"><span aria-hidden="true" class="${OPPONENT_BUBBLE}">${icon ? escapeHtml(icon) : '<i data-lucide="users" class="h-3 w-3"></i>'}</span><span class="shrink-0 font-semibold text-slate-500 dark:text-slate-400">skupina</span><span data-opponent-name class="truncate">${escapeHtml(opponent.group.name)}</span></span>`;
+            return `<span data-opponent-chip="group" class="${OPPONENT_CHIP}" title="Výzva skupiny ${escapeHtml(opponent.group.name)}"><span aria-hidden="true" class="${OPPONENT_BUBBLE}">${icon ? escapeHtml(icon) : '<i data-lucide="users" class="h-3 w-3"></i>'}</span><span class="shrink-0 font-semibold text-slate-500 dark:text-slate-400">skupina</span><span data-opponent-name class="wrap-anywhere">${escapeHtml(opponent.group.name)}</span></span>`;
         }
-        return `<span data-opponent-chip="open" class="${OPPONENT_CHIP}" title="Výzvu zatím nikdo nepřijal: hraje ji, kdo dostane odkaz"><span aria-hidden="true" class="${OPPONENT_BUBBLE}"><i data-lucide="share-2" class="h-3 w-3"></i></span><span data-opponent-name class="truncate">Otevřená výzva</span></span>`;
+        return `<span data-opponent-chip="open" class="${OPPONENT_CHIP}" title="Výzvu zatím nikdo nepřijal: hraje ji, kdo dostane odkaz"><span aria-hidden="true" class="${OPPONENT_BUBBLE}"><i data-lucide="share-2" class="h-3 w-3"></i></span><span data-opponent-name class="wrap-anywhere">Otevřená výzva</span></span>`;
     };
     // Záhlaví otázky: ve hře proti hráči řádek „body (a čas) vlevo – soupeř vpravo“ nad štítkem druhu otázky, který pak má celou šířku
     // (vedle čipů by na telefonu zbylo na štítek jen pár písmen); jinak body vlevo a čas vpravo vedle štítku jako dřív.
@@ -4630,7 +4631,7 @@
                             <i data-lucide="house" class="h-5 w-5"></i> <span class="max-[389px]:sr-only">Menu</span>
                         </button>` : ''}
                     <button type="button" data-action="next" class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-[1.2rem] py-3.5 text-lg max-[389px]:text-base font-bold text-white shadow-lg transition-all active:scale-95 ${style.button} btn-3d">
-                        <span class="truncate">${escapeHtml(getNextLabel())}</span> <i data-lucide="arrow-right" class="h-5 w-5 shrink-0"></i>
+                        <span class="wrap-anywhere">${escapeHtml(getNextLabel())}</span> <i data-lucide="arrow-right" class="h-5 w-5 shrink-0"></i>
                     </button>
                 </div>
             </div>
@@ -4953,8 +4954,8 @@
         chip.id = 'celebration-mini';
         chip.setAttribute('role', 'status');
         chip.className = `fade-in ${MINI_CELEBRATION}`;
-        // Krátký štítek během hry: text se zalomí nejvýš do dvou řádků (celá karta se ukáže, až bude klid)
-        chip.innerHTML = `<i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0"></i><span class="line-clamp-2">${escapeHtml(item.title)}: ${escapeHtml(item.text)}</span>`;
+        // Krátký štítek během hry: celý text, zalomí se (celá karta se ukáže, až bude klid)
+        chip.innerHTML = `<i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere">${escapeHtml(item.title)}: ${escapeHtml(item.text)}</span>`;
         document.body.appendChild(chip);
         renderIcons(chip);
         setTimeout(() => chip.remove(), 2500);
@@ -5411,7 +5412,7 @@
         const chip = ({ goal, value, done }) => `
             <span data-goal="${escapeHtml(goal.id)}" class="relative flex min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden rounded-lg px-1 py-1 text-[10.5px] font-black tabular-nums ${done ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200' : 'bg-slate-100 text-slate-600 dark:bg-slate-700/70 dark:text-slate-200'}">
                 ${done ? '<i data-lucide="circle-check" class="h-3 w-3 shrink-0"></i>' : goalArt(goal, 'h-4 w-4 -my-1')}
-                <span class="truncate">${done ? 'Hotovo' : `${value}/${goal.target}`}</span>
+                <span class="wrap-anywhere">${done ? 'Hotovo' : `${value}/${goal.target}`}</span>
                 ${done ? '' : `<span class="absolute inset-x-0 bottom-0 h-[3px] bg-slate-200 dark:bg-slate-600" aria-hidden="true"><span class="block h-full w-0 bg-gold-500" data-progress="${Math.round(value / goal.target * 100)}"></span></span>`}
             </span>`;
         const label = `Cíle týdne: splněno ${done} ze ${rows.length}, ${goalsLeftText()}. Zobrazit podrobnosti`;
@@ -5419,7 +5420,7 @@
             <button type="button" id="weekly-goals" data-action="goals-open" aria-label="${escapeHtml(label)}" title="${escapeHtml(rows.map(row => row.goal.title).join('\n'))}" class="${HOME_ROW} min-h-[3.5rem] shrink-0 !gap-2.5 short:min-h-[3rem] short:py-1.5 tiny:min-h-[2.75rem] tiny:py-1">
                 ${uiArt('cile', 'h-10 w-10 short:h-9 short:w-9 tiny:h-8 tiny:w-8')}
                 <span class="min-w-0 flex-1">
-                    <span class="flex items-baseline justify-between gap-2"><span class="whitespace-nowrap text-[15px] font-extrabold leading-tight text-slate-800 dark:text-slate-100">Cíle týdne <span class="${state.bonus ? 'text-emerald-600 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">${done}/${rows.length}</span></span><span class="truncate text-[11px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(goalsLeftText())}</span></span>
+                    <span class="flex items-baseline justify-between gap-2"><span class="whitespace-nowrap text-[15px] font-extrabold leading-tight text-slate-800 dark:text-slate-100">Cíle týdne <span class="${state.bonus ? 'text-emerald-600 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">${done}/${rows.length}</span></span><span class="min-w-0 wrap-anywhere text-right text-[11px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(goalsLeftText())}</span></span>
                     <span class="mt-1 flex min-w-0 gap-1">${rows.map(chip).join('')}</span>
                 </span>
                 <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>
@@ -5618,7 +5619,7 @@
             const topic = TOPIC_BY_ID[item.id];
             return `<li><button type="button" data-action="rescue-topic" data-topic="${item.id}" class="flex w-full items-center gap-2.5 rounded-2xl bg-white p-2 text-left shadow-sm ring-1 ring-slate-200/70 active:scale-[0.99] dark:bg-slate-800/70 dark:ring-slate-700/70">
                 ${topicIcon(topic, 'h-9 w-9 shrink-0', `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-6 w-6')}
-                <span class="min-w-0 flex-1"><span class="block truncate text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(topic.title)}</span>
+                <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(topic.title)}</span>
                     <span class="block text-[12px] font-semibold leading-tight text-slate-500 dark:text-slate-400">Série ${plural(item.length, 'den', 'dny', 'dní')} · včera ${escapeHtml(topicMissText(item.id, item.day, stats))}</span></span>
                 <span class="shrink-0 rounded-xl bg-brand-700 px-2.5 py-1.5 text-[12px] font-black text-white">Zachránit</span></button></li>`;
         }).join('');
@@ -6500,13 +6501,14 @@
     };
 
     // Podrobnosti odpovědi do Rozpisu otázek: text odpovědi (zvolená možnost, napsaný text, u mapy a čísel krátké shrnutí; „Nevím“ = vzdal),
-    // počet použitých nápověd (0–4) a čas od ukázání otázky (nejvýš hodina)
+    // počet použitých nápověd (0–4) a čas od ukázání otázky (nejvýš hodina). Databáze bere nejvýš 120 znaků: pole odpovědi má maxlength
+    // stejně dlouhý a možnosti jsou kratší, takže se text nikdy nezkracuje (pojistka bez tří teček jen pro jistotu databáze)
     const ANSWER_LABEL_MAX = 120;
     const answerDetails = () => {
         const text = round.gaveUp ? 'Nevím' : String(round.answer || '').replace(/\s+/g, ' ').trim();
         const since = round.shownAt || round.timerStart;
         return {
-            answer: text ? (text.length > ANSWER_LABEL_MAX ? `${text.slice(0, ANSWER_LABEL_MAX - 1)}…` : text) : null,
+            answer: text ? text.slice(0, ANSWER_LABEL_MAX).trim() : null,
             hints: Math.max(0, Math.min(4, (round.hintLevel || 1) - 1)),
             ms: Number.isFinite(since) ? Math.max(0, Math.min(3600000, Date.now() - since)) : null
         };
@@ -7304,6 +7306,9 @@
         const due = Review ? Review.dueCount(cards, today) : 0;
         const next = Review ? Review.nextDueText(cards, today) : '';
         const reviewText = reviewSummary ? reviewSummary.text : due ? 'Špatné odpovědi se vrací po 1, 3, 7, 14 a 30 dnech' : next ? `Nic na řadě, ${next}` : 'Co v kvízu spleteš, sem přijde k procvičení';
+        // Široká dlaždice Moje chyby (a Můj obor vedle ní) má obrázek vedle textu: s obrázkem nad podtitulkem by se do řádku mřížky
+        // nevešla a podtitulek by přetékal přes okraj
+        const mistakesWide = !(Obor ? oborSpans().mistakes < 2 : TOPICS.length % 4 === 3);
         const reviewSection = reviewEnabled() ? `
             <section data-review-section class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800">
                 ${uiArt('procvicovani', 'h-11 w-11 -my-1')}
@@ -7321,9 +7326,9 @@
             ${reviewSection}
             <div class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2">
                 ${tiles}
-                <button type="button" data-action="learn-mistakes" class="${Obor ? MISTAKES_SPAN[4 - oborSpans().mistakes] : MISTAKES_SPAN[TOPICS.length % 4]} flex min-h-[4rem] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border border-rose-200 bg-rose-50 p-2 text-center shadow-sm transition-all active:scale-[0.98] dark:border-rose-900/60 dark:bg-rose-900/20">
-                    ${uiArt('chyby', 'h-11 w-11')}
-                    <span class="text-[11.5px] font-black leading-tight text-slate-800 dark:text-slate-100">Moje chyby${mistakes.length ? ` (${mistakes.length})` : ''}${(Obor ? oborSpans().mistakes < 2 : TOPICS.length % 4 === 3) ? '' : '<span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Co ti nevyšlo, ze všech témat</span>'}</span>
+                <button type="button" data-action="learn-mistakes" class="${Obor ? MISTAKES_SPAN[4 - oborSpans().mistakes] : MISTAKES_SPAN[TOPICS.length % 4]} flex min-h-[4rem] min-w-0 ${mistakesWide ? 'flex-row gap-2 text-left' : 'flex-col gap-1 text-center'} items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 p-2 shadow-sm transition-all active:scale-[0.98] dark:border-rose-900/60 dark:bg-rose-900/20">
+                    ${uiArt('chyby', 'h-11 w-11 shrink-0')}
+                    <span class="min-w-0 text-[11.5px] font-black leading-tight text-slate-800 dark:text-slate-100">Moje chyby${mistakes.length ? ` (${mistakes.length})` : ''}${mistakesWide ? '<span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Co ti nevyšlo, ze všech témat</span>' : ''}</span>
                 </button>
                 ${oborTile()}
             </div>`;
@@ -7342,7 +7347,7 @@
                         <span class="min-w-0 font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(label)}</span>
                         <span class="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">${done ? `${done} / ` : ''}${items.length}</span>
                     </span>
-                    ${text ? `<span class="mt-0.5 block line-clamp-2 text-xs leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(text)}</span>` : ''}
+                    ${text ? `<span class="mt-0.5 block wrap-anywhere text-xs leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(text)}</span>` : ''}
                     ${progressBar(done, items.length)}
                 </span>
             </button>`;
@@ -7447,7 +7452,7 @@
         return `
             <button type="button" data-action="learn-list" data-checklist-card class="${CARD} w-full p-4 text-left transition-all active:scale-[0.99] short:p-3.5">
                 <h2 class="text-2xl font-black leading-tight text-slate-800 short:text-xl dark:text-slate-50">${escapeHtml(collectionLabel(ctx, learn.collection))}</h2>
-                ${collection && collection.text ? `<p class="mt-0.5 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">${escapeHtml(collection.text)}</p>` : ''}
+                ${collection && collection.text ? `<p class="mt-0.5 wrap-anywhere text-sm text-slate-500 dark:text-slate-400">${escapeHtml(collection.text)}</p>` : ''}
                 <div class="mt-2">${Obor.meterHtml(view.summary, { sealed: view.sealed, animate: view.animate,
                     link: '<span class="flex shrink-0 items-center gap-0.5 text-[13px] font-black text-brand-700 dark:text-brand-300">Seznam položek <i data-lucide="chevron-right" class="h-4 w-4"></i></span>' })}</div>
             </button>`;
@@ -7481,7 +7486,7 @@
         return `
             <button type="button" data-action="learn-collection" data-collection="${escapeHtml(learn.collection || '')}" class="${BACK_LINK} -my-1 shrink-0"><i data-lucide="chevron-left" class="h-4 w-4"></i> ${escapeHtml(collectionLabel(ctx, learn.collection))}</button>
             <section class="${CARD} shrink-0 p-4 short:p-3">
-                <h2 class="truncate text-lg font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(collectionLabel(ctx, learn.collection))} <span class="text-sm font-bold text-slate-500 dark:text-slate-400">· ${escapeHtml(ctx.topic.title)}</span></h2>
+                <h2 class="wrap-anywhere text-lg font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(collectionLabel(ctx, learn.collection))} <span class="text-sm font-bold text-slate-500 dark:text-slate-400">· ${escapeHtml(ctx.topic.title)}</span></h2>
                 <div class="mt-2">${Obor.meterHtml(view.summary, { sealed: view.sealed, animate: view.animate })}</div>
             </section>
             ${checklistBody(ctx, view)}`;
@@ -7548,7 +7553,7 @@
             <div class="flex shrink-0 items-center justify-between">${back}${change}</div>
             <section data-obor-card class="${CARD} shrink-0 p-4 short:p-3">
                 <p class="text-[11px] font-black uppercase tracking-widest text-gold-700 dark:text-gold-300">Můj obor · ${escapeHtml(ctx.topic.title)}</p>
-                <h2 class="truncate text-xl font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(collectionLabel(ctx, field.collection))}</h2>
+                <h2 class="wrap-anywhere text-xl font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(collectionLabel(ctx, field.collection))}</h2>
                 <div class="mt-2">${Obor.meterHtml(view.summary, { sealed: view.sealed, animate: view.animate })}</div>
             </section>
             ${play}
@@ -7663,8 +7668,8 @@
                 <button type="button" data-action="item-info" data-topic="${ctx.topic.id}" data-id="${escapeHtml(item.q)}" class="${LEARN_ROW}">
                     <span class="shrink-0 rounded-xl p-2 ${styleOf(ctx.topic).soft}"><i data-lucide="${categoryOf(ctx.topic, item.c).icon}" class="h-5 w-5"></i></span>
                     <span class="min-w-0 flex-1">
-                        <span class="block truncate font-bold text-slate-800 dark:text-slate-100">${escapeHtml(item.n)}</span>
-                        <span class="block truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ctx.topic.title)} · ${escapeHtml(ctx.topic.subtitle(item, ctx))}</span>
+                        <span class="block wrap-anywhere font-bold text-slate-800 dark:text-slate-100">${escapeHtml(item.n)}</span>
+                        <span class="block wrap-anywhere text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ctx.topic.title)} · ${escapeHtml(ctx.topic.subtitle(item, ctx))}</span>
                     </span>
                     <i data-lucide="info" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
                 </button>
@@ -8735,7 +8740,7 @@
             <button type="button" data-action="challenge-open" data-code="${escapeHtml(row.challenge_id)}" class="relative flex min-h-[2.75rem] w-full items-center gap-2 overflow-hidden ${CARD_R} ${SURFACE} py-1.5 pl-3.5 pr-2.5 text-left active:scale-[0.98]">
                 <span aria-hidden="true" class="absolute inset-y-0 left-0 w-1.5 ${look[0]}"></span>
                 <span class="flex shrink-0 -space-x-2">${rivals || `<span class="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:text-slate-400 dark:bg-slate-700"><i data-lucide="users" class="h-4 w-4"></i></span>`}</span>
-                <span class="min-w-0 flex-1 truncate text-[13px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(row.challenge ? challengeTopicTitle(row.challenge.topic) : '')}</span>
+                <span class="min-w-0 flex-1 wrap-anywhere text-[13px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(row.challenge ? challengeTopicTitle(row.challenge.topic) : '')}</span>
                 ${Friends && signedUser() ? Friends.reactionBadge(Friends.reactionFor(recentReactions, row.challenge_id, signedUser().id), row.others[0] ? playerName(row.others[0].player) : '') : ''}
                 ${betBadge(row.challenge_id)}
                 <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${look[1]}">${outcome}</span>
@@ -8747,7 +8752,7 @@
             ${avatarHtml(invite.creator, 'h-10 w-10 text-xl short:h-9 short:w-9', true)}
             <span class="min-w-0 flex-1">
                 <span class="${ROW_TITLE}">${escapeHtml(playerName(invite.creator))} tě vyzývá</span>
-                <span class="flex min-w-0 items-center gap-1.5 text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] dark:text-slate-400"><span class="truncate">${escapeHtml(challengeTopicTitle(invite.topic))} · ${invite.count} otázek</span>${betBadge(invite.id)}</span>
+                <span class="flex min-w-0 items-center gap-1.5 text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] dark:text-slate-400"><span class="wrap-anywhere">${escapeHtml(challengeTopicTitle(invite.topic))} · ${invite.count} otázek</span>${betBadge(invite.id)}</span>
             </span>
             ${ctaHtml('Hrát', CTA_BRAND)}
         </button>`;
@@ -8777,9 +8782,9 @@
               <div class="flex items-center gap-2.5">
                 ${leagueBubble(progress.league, 'h-10 w-10')}
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-[15px] font-black leading-tight text-slate-800 dark:text-slate-100"><span class="sr-only">Moje liga </span>${escapeHtml(progress.league.name)} · ${myRating.rating}</p>
+                    <p class="wrap-anywhere text-[15px] font-black leading-tight text-slate-800 dark:text-slate-100"><span class="sr-only">Moje liga </span>${escapeHtml(progress.league.name)} · ${myRating.rating}</p>
                     <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}" aria-label="Postup do další ligy"><div class="league-${progress.league.id} h-full rounded-full ${BAR_WIDTHS[Math.round(progress.percent / 10)]}"></div></div>
-                    <p class="mt-0.5 truncate text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${myRating.games ? hint : 'Rating se mění výzvami'}</p>
+                    <p class="mt-0.5 wrap-anywhere text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${myRating.games ? hint : 'Rating se mění výzvami'}</p>
                 </div>
                 <button type="button" data-action="weekly-board" class="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gold-50 px-3 text-[12px] font-black text-brand-950 ring-1 ring-gold-300/70 active:scale-95 dark:bg-gold-900/20 dark:text-gold-200 dark:ring-gold-700/60"><i data-lucide="trophy" class="h-4 w-4"></i> Týden</button>
                 <button type="button" data-action="league-help" aria-label="Jak fungují ligy" title="Jak to funguje?" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[13px] font-black text-brand-700 active:scale-95 dark:bg-slate-700 dark:text-cream">?</button>
@@ -8804,7 +8809,7 @@
         const leagues = Rating.LEAGUES.map((league, index) => `
             <li data-league="${league.id}" class="flex items-center gap-2 rounded-xl bg-white p-1.5 shadow-sm dark:bg-slate-800 ${mine && mine.id === league.id ? 'ring-2 ring-brand-600' : ''}">
                 ${leagueBubble(league, 'h-8 w-8')}
-                <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(league.name)}${mine && mine.id === league.id ? ' (ty)' : ''}</span><span class="block truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${range(league, index)}</span></span>
+                <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(league.name)}${mine && mine.id === league.id ? ' (ty)' : ''}</span><span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${range(league, index)}</span></span>
             </li>`).join('');
         const POINT = 'flex gap-2 text-[13px] leading-snug text-slate-600 dark:text-slate-300';
         const DOT = '<span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500"></span>';
@@ -8852,8 +8857,8 @@
                     <span class="w-5 shrink-0 text-center text-sm font-black text-slate-500 dark:text-slate-400">${index === 0 ? '🏆' : index + 1}</span>
                     ${avatarHtml(row, 'h-9 w-9 text-lg', true)}
                     <span class="min-w-0 flex-1">
-                        <span class="block truncate text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row))}${row.id === user.id ? ' (ty)' : ''}</span>
-                        <span class="flex items-center gap-1.5 truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">Úr. ${levelProgress(row.xp || 0).level} · ${leagueChip(row.rating)}</span>
+                        <span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row))}${row.id === user.id ? ' (ty)' : ''}</span>
+                        <span class="flex items-center gap-1.5 wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">Úr. ${levelProgress(row.xp || 0).level} · ${leagueChip(row.rating)}</span>
                     </span>
                     <span class="shrink-0 text-right"><span class="block text-base font-black ${row.week_delta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${Rating.formatDelta(row.week_delta)}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.week_wins}/${row.week_games} výher</span></span>
                 </li>`).join('')}</ol>
@@ -9095,7 +9100,7 @@
                 <button type="button" data-action="join-challenge" class="${QUICK_TILE} ${QUICK_LIGHT}">${uiArt('kod', QUICK_ART)}Zadat kód</button>
             </div>
             <div class="flex max-w-full items-center justify-center gap-1.5">
-                <button type="button" data-action="open-accept" title="Změnit, z jakých témat přijímám výzvy" class="${CHIP_TAP} !shrink max-w-full">${uiArt('vyzva', 'h-6 w-6 -my-1 -ml-1')}<span class="min-w-0 truncate font-bold text-slate-500 dark:text-slate-400">Přijímám výzvy z: <b class="font-black text-slate-700 dark:text-slate-200">${escapeHtml(acceptSummary())}</b></span><i data-lucide="pencil" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i></button>
+                <button type="button" data-action="open-accept" title="Změnit, z jakých témat přijímám výzvy" class="${CHIP_TAP} !shrink max-w-full">${uiArt('vyzva', 'h-6 w-6 -my-1 -ml-1')}<span class="min-w-0 wrap-anywhere font-bold text-slate-500 dark:text-slate-400">Přijímám výzvy z: <b class="font-black text-slate-700 dark:text-slate-200">${escapeHtml(acceptSummary())}</b></span><i data-lucide="pencil" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i></button>
                 ${Bets && betsReady() ? `<button type="button" data-action="bets-help" title="Kamarádské sázky: pravidla a moje bilance" class="${CHIP_TAP}"><img src="icons/topics/mince.webp" alt="" class="-my-1 -ml-1 h-5 w-5 object-contain">Sázky</button>` : ''}
             </div>
         </div>`;
@@ -9194,12 +9199,12 @@
             </section>`;
     };
     // Velká dlaždice (dveře do vlastního okna): obrázek, název, řádek stavu a zlatý odznak s počtem čekajících věcí
-    const BIG_TILE = `relative flex min-h-[7.5rem] min-w-0 flex-col items-start gap-1 rounded-[1.4rem] ${TILE_3D} p-3 text-left short:min-h-[6rem] short:gap-0.5 short:p-2.5 tiny:min-h-[5rem]`;
+    const BIG_TILE = `relative flex min-h-[7.5rem] min-w-0 flex-col items-start gap-1 rounded-[1.4rem] ${TILE_3D} p-3 text-left short:min-h-[6rem] short:gap-0.5 short:p-2.5 tiny:min-h-[5rem] tiny:gap-0 tiny:p-2`;
     const bigTile = ({ id = '', attrs, art, title, text, badge = 0 }) => `
             <button type="button" ${id ? `id="${id}" ` : ''}${attrs} class="${BIG_TILE}">
-                ${uiArt(art, 'h-11 w-11 short:h-9 short:w-9 tiny:h-8 tiny:w-8')}
+                ${uiArt(art, 'h-11 w-11 short:h-9 short:w-9 tiny:h-7 tiny:w-7')}
                 <span class="block text-[17px] font-black leading-tight text-brand-800 short:text-[15.5px] dark:text-brand-100">${title}</span>
-                <span data-tile-text class="line-clamp-2 text-[12px] font-semibold leading-snug text-slate-500 short:text-[11.5px] short:leading-tight dark:text-slate-400">${text}</span>
+                <span data-tile-text class="wrap-anywhere text-[12px] font-semibold leading-snug text-slate-500 short:text-[11.5px] short:leading-tight dark:text-slate-400">${text}</span>
                 ${badge ? `<span data-tile-badge class="absolute right-2.5 top-2.5 ${BADGE}">${badge}</span>` : ''}
             </button>`;
     // Dlaždice Turnaje: co se právě děje (dnešní zápas, běžící kolo, otevřené přihlášky, hlasování o tématu)
@@ -9238,7 +9243,7 @@
             <div class="flex shrink-0 items-center gap-2.5">
                 <button type="button" data-action="souperi-back" aria-label="Zpět na Soupeře" title="Zpět na Soupeře" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl btn-3d-light bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
                 ${uiArt(art, 'h-10 w-10 -my-1')}
-                <h1 data-sub-title class="min-w-0 flex-1 truncate text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${title}</h1>
+                <h1 data-sub-title class="min-w-0 flex-1 wrap-anywhere text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${title}</h1>
             </div>`;
     const SCROLL_PANEL = '-mx-3 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-y-contain px-3 pb-1 short:-mx-2.5 short:gap-2 short:px-2.5 [&>*]:shrink-0';
     // Okno Výzvy: nahoře rychlé akce (vždy vidět), pod nimi panel, který vyplní zbytek a posouvá se jen uvnitř: co čeká, liga a poslední výzvy
@@ -9271,8 +9276,8 @@
                 ${subHead('Turnaje', 'turnaj')}
                 <div data-scroll-list class="${SCROLL_PANEL}">${card || empty}</div>
                 <div class="grid shrink-0 grid-cols-2 gap-2 ${tournamentsMissing ? 'hidden' : ''}">
-                    <button type="button" data-action="tournament-archive" class="${LINK}">${uiArt('archiv-turnaju', 'h-8 w-8 -my-1')}<span class="truncate">Archiv turnajů</span></button>
-                    <button type="button" data-action="tournament-help" class="${LINK}"><i data-lucide="info" class="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="truncate">Jak to funguje</span></button>
+                    <button type="button" data-action="tournament-archive" class="${LINK}">${uiArt('archiv-turnaju', 'h-8 w-8 -my-1')}<span class="wrap-anywhere">Archiv turnajů</span></button>
+                    <button type="button" data-action="tournament-help" class="${LINK}"><i data-lucide="info" class="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="wrap-anywhere">Jak to funguje</span></button>
                 </div>
             </section>`;
     };
@@ -9342,7 +9347,7 @@
         const helpers = friendsHelpers();
         const person = (row, sub) => {
             helpers.register(row);
-            return `<li><button type="button" data-friend-open="${escapeHtml(row.id)}" class="flex min-h-[3rem] w-full items-center gap-2.5 rounded-2xl bg-white px-2.5 py-1.5 text-left shadow-sm ring-1 ring-slate-200/70 active:scale-[0.99] dark:bg-slate-800 dark:ring-slate-700/70">${avatarHtml(row, 'h-9 w-9 text-lg')}<span class="min-w-0 flex-1"><span class="block truncate text-[13.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row))}</span>${sub ? `<span class="block truncate text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(sub)}</span>` : ''}</span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i></button></li>`;
+            return `<li><button type="button" data-friend-open="${escapeHtml(row.id)}" class="flex min-h-[3rem] w-full items-center gap-2.5 rounded-2xl bg-white px-2.5 py-1.5 text-left shadow-sm ring-1 ring-slate-200/70 active:scale-[0.99] dark:bg-slate-800 dark:ring-slate-700/70">${avatarHtml(row, 'h-9 w-9 text-lg')}<span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row))}</span>${sub ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(sub)}</span>` : ''}</span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i></button></li>`;
         };
         const results = friendsDraft.results === null ? ''
             : friendsDraft.results.length ? `<ul data-friends-results class="flex flex-col gap-1.5">${friendsDraft.results.map(row => person(row, 'Otevřít profil')).join('')}</ul>`
@@ -9747,7 +9752,7 @@
         if (!AnswerStats || !round || navigator.onLine === false || isTime(data)) return '';
         const stat = AnswerStats.statFor(answerStatsIndex(data.topic), data.id, data.question.type, round.variant);
         const text = AnswerStats.lineFor(stat, round.variant);
-        return text ? `<p data-answer-stats title="${escapeHtml(AnswerStats.sampleText(stat))}" class="mt-0.5 flex items-center gap-1 text-xs font-semibold leading-tight ${tone}"><i data-lucide="users" class="h-3.5 w-3.5 shrink-0"></i><span class="truncate">${escapeHtml(text)}</span></p>` : '';
+        return text ? `<p data-answer-stats title="${escapeHtml(AnswerStats.sampleText(stat))}" class="mt-0.5 flex items-center gap-1 text-xs font-semibold leading-tight ${tone}"><i data-lucide="users" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere">${escapeHtml(text)}</span></p>` : '';
     };
     // Odpověď do fronty: bez opakování karet a procvičování chyb (odpověď už hráč viděl) a bez dnešní otázky zodpovězené podruhé
     const recordAnswerStat = ({ correct, answerRef, gaveUp }) => {
@@ -9856,7 +9861,7 @@
             if (!draft.found.length) return `<div class="flex items-center gap-2.5 px-1">${uiArt('sova-dalekohled', 'h-12 w-12')}<p class="min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400">Žádný takový hráč. Zkus jinou přezdívku.</p></div>`;
             return draft.found.map(player => `
                 <button type="button" data-pick-opp="${escapeHtml(player.id)}" class="flex w-full items-center gap-3 rounded-xl bg-white p-2 text-left shadow-sm active:scale-[0.99] dark:bg-slate-800">
-                    ${avatarHtml(player, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 truncate text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(player))}</span>
+                    ${avatarHtml(player, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(player))}</span>
                 </button>`).join('');
         };
         // Výzva podle témat, která soupeř nepřijímá (blocked): Mix se zúží o jeho zakázaná témata, výslovně vybrané téma zakázané nejde
@@ -9884,7 +9889,7 @@
         };
         const opponentSearch = () => {
             if (draft.opponent) {
-                return `<div class="mt-2 short:mt-1.5"><div class="flex items-center gap-3 rounded-xl bg-white p-2 shadow-sm ring-2 ring-brand-600 short:py-1.5 dark:bg-slate-800">${avatarHtml(draft.opponent, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 truncate text-sm font-black text-slate-800 dark:text-slate-100">${escapeHtml(playerName(draft.opponent))}</span><button type="button" data-clear-opp class="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 underline dark:text-slate-400">Změnit</button></div>${blockNote()}</div>`;
+                return `<div class="mt-2 short:mt-1.5"><div class="flex items-center gap-3 rounded-xl bg-white p-2 shadow-sm ring-2 ring-brand-600 short:py-1.5 dark:bg-slate-800">${avatarHtml(draft.opponent, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 wrap-anywhere text-sm font-black text-slate-800 dark:text-slate-100">${escapeHtml(playerName(draft.opponent))}</span><button type="button" data-clear-opp class="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 underline dark:text-slate-400">Změnit</button></div>${blockNote()}</div>`;
             }
             // Přátelé k rychlému výběru (friends.js) nad hledáním podle přezdívky
             const quick = Friends ? Friends.quickFriends(Friends.split(friendRows).friends, friendsHelpers()) : '';
@@ -9897,7 +9902,7 @@
                 <div>
                     <button type="button" data-ch-who="${id}" role="radio" aria-checked="${active}" class="flex min-h-[2.75rem] w-full items-center gap-3 rounded-2xl border-2 px-3 py-1.5 text-left active:scale-[0.99] ${active ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/40' : 'border-transparent bg-white dark:bg-slate-800'}">
                         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full short:h-7 short:w-7 ${active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300'}"><i data-lucide="${icon}" class="h-[1.125rem] w-[1.125rem]"></i></span>
-                        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span class="block truncate text-[11px] text-slate-500 dark:text-slate-400${active && !(id === 'player' && draft.opponent) ? '' : ' short:hidden'}">${text}</span></span>
+                        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span class="block wrap-anywhere text-[11px] text-slate-500 dark:text-slate-400${active && !(id === 'player' && draft.opponent) ? '' : ' short:hidden'}">${text}</span></span>
                         <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 dark:border-slate-600'}">${active ? '<i data-lucide="check" class="h-3 w-3"></i>' : ''}</span>
                     </button>
                     ${active && id === 'player' ? opponentSearch() : ''}
@@ -9910,7 +9915,7 @@
                 <div class="rounded-2xl bg-white shadow-sm dark:bg-slate-800/70">
                     <button type="button" data-ch-open="${id}" aria-expanded="${open}" class="flex w-full items-center gap-3 px-3 py-2 text-left short:py-1.5">
                         <i data-lucide="${icon}" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
-                        <span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${label}</span><span class="block truncate text-[14px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(summary)}</span></span>
+                        <span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${label}</span><span class="block wrap-anywhere text-[14px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(summary)}</span></span>
                         <i data-lucide="${open ? 'chevron-down' : 'chevron-right'}" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
                     </button>
                     ${open ? `<div class="border-t border-slate-100 px-3 pb-3 pt-3 dark:border-slate-700">${body}</div>` : ''}
@@ -9942,8 +9947,8 @@
             draw();
         };
         const draw = () => showDialog('Nová výzva', `
-            <div class="flex flex-col gap-2.5 short:gap-2">
-                ${draft.group ? `<div data-ch-group class="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm ring-2 ring-brand-600 dark:bg-slate-800"><span aria-hidden="true" class="text-2xl">${escapeHtml(draft.group.icon)}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Výzva skupině</span><span class="block truncate text-[14px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(draft.group.name)}</span></span></div>` : `
+            <div class="flex flex-col gap-2.5 short:gap-1.5">
+                ${draft.group ? `<div data-ch-group class="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm ring-2 ring-brand-600 dark:bg-slate-800"><span aria-hidden="true" class="text-2xl">${escapeHtml(draft.group.icon)}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Výzva skupině</span><span class="block wrap-anywhere text-[14px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(draft.group.name)}</span></span></div>` : `
                 <div role="radiogroup" aria-label="Koho vyzvat" class="flex flex-col gap-1.5">
                     <p class="${LABEL} short:hidden">Koho vyzvat</p>
                     ${whoCard('player', 'user-round', 'Konkrétního hráče', 'Najdeš ho podle přezdívky')}
@@ -10127,7 +10132,7 @@
         <li class="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm dark:bg-slate-800 ${row.user_id === meId ? 'ring-2 ring-brand-600' : ''}">
             <span data-place="${rankingPlace(rows, row)}" class="w-5 text-center text-sm font-black text-slate-500 dark:text-slate-400">${rankingPlace(rows, row) === 1 ? '🏆' : rankingPlace(rows, row)}</span>
             ${avatarHtml(row.player, 'h-9 w-9 text-lg', true)}
-            <span class="min-w-0 flex-1 truncate text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row.player))}${row.user_id === meId ? ' (ty)' : ''}</span>
+            <span class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row.player))}${row.user_id === meId ? ' (ty)' : ''}</span>
             <span class="text-right"><span class="block text-base font-black text-slate-800 dark:text-slate-100">${escapeHtml(formatPoints(row.points))}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.correct}/${count} správně</span></span>
         </li>`).join('');
     // Výzvu zatím nikdo nehrál: sova s kapesními hodinkami trpělivě čeká
@@ -10144,7 +10149,7 @@
         return `<ol data-ch-waiting class="flex flex-col gap-1.5">${rows.map(row => `
             <li data-ch-player="${escapeHtml(row.id)}" data-ch-state="${row.done ? 'done' : 'waiting'}" class="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm dark:bg-slate-800">
                 ${avatarHtml(row.player, 'h-9 w-9 text-lg', true)}
-                <span class="min-w-0 flex-1 truncate text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row.player))}</span>
+                <span class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row.player))}</span>
                 <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ${row.done ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">${row.done ? 'dohráno' : 'ještě nehrál'}</span>
             </li>`).join('')}</ol>
             ${done.length ? '<p class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">Výsledky ostatních uvidíš, až výzvu dohraješ.</p>' : ''}`;
@@ -10279,7 +10284,7 @@
                 <li data-title-row="${entry.from}"${here ? ' data-here' : ''} class="flex items-center gap-3 rounded-2xl p-2 shadow-sm ${here ? 'bg-brand-700 text-white ring-2 ring-gold-400' : reached ? 'bg-white dark:bg-slate-800' : 'bg-white/60 dark:bg-slate-800/50'}">
                     ${uiArt(titleOwlArt(entry.from), `h-14 w-14 ${reached ? '' : 'opacity-40 grayscale'}`)}
                     <div class="min-w-0 flex-1">
-                        <p class="flex items-baseline justify-between gap-2"><span class="truncate text-[15px] font-black leading-tight ${here ? '' : reached ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(entry.title)}</span><span class="shrink-0 text-[11px] font-bold ${here ? 'text-gold-300' : 'text-slate-500 dark:text-slate-400'}">úr. ${entry.from === last ? entry.from : `${entry.from}–${last}`}</span></p>
+                        <p class="flex items-baseline justify-between gap-2"><span class="wrap-anywhere text-[15px] font-black leading-tight ${here ? '' : reached ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(entry.title)}</span><span class="shrink-0 text-[11px] font-bold ${here ? 'text-gold-300' : 'text-slate-500 dark:text-slate-400'}">úr. ${entry.from === last ? entry.from : `${entry.from}–${last}`}</span></p>
                         <p class="mt-0.5 text-[11px] font-semibold leading-snug ${here ? 'text-white/85' : 'text-slate-500 dark:text-slate-400'}">od ${formatXp(xpForLevel(entry.from))} XP</p>
                         ${rewardChips(entry.from, last, here)}
                         ${levels.length > 1 ? `<p class="mt-0.5 text-[10px] leading-snug ${here ? 'text-white/70' : 'text-slate-500 dark:text-slate-400'}">${levels.map(level => `<span class="${level === current ? 'font-black underline' : ''}">${level}: ${formatXp(xpForLevel(level))}</span>`).join(' · ')}</p>` : ''}
@@ -10326,8 +10331,8 @@
     const postupTile = ({ attrs, art, title, value, valueAttrs = '', ready = false }) => `
             <button type="button" ${attrs} class="${POSTUP_TILE}${ready ? ` ${POSTUP_READY}` : ''}">
                 ${art}
-                <span class="block max-w-full truncate text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span>
-                <span ${valueAttrs} class="block max-w-full truncate text-[11px] font-bold leading-tight ${ready ? 'text-gold-800 dark:text-gold-200' : 'text-slate-500 dark:text-slate-400'}">${value}</span>
+                <span class="block max-w-full wrap-anywhere text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span>
+                <span ${valueAttrs} class="block max-w-full wrap-anywhere text-[11px] font-bold leading-tight ${ready ? 'text-gold-800 dark:text-gold-200' : 'text-slate-500 dark:text-slate-400'}">${value}</span>
             </button>`;
     const postupArt = (name) => uiArt(name, 'h-9 w-9 short:h-8 short:w-8 tiny:h-6 tiny:w-6');
     const renderPostup = () => {
@@ -10343,9 +10348,9 @@
         const goals = badgeGoals(progress).slice(0, 2);
         const badgeRow = (goal) => {
             const reward = badgeReward(goal.badge);
-            return `<li class="flex items-center gap-2 ${CARD_R} ${SURFACE} px-2.5 py-1.5" title="${escapeHtml(`${goal.badge.title}: ${goal.badge.text}${reward ? ` ${reward}` : ''}`)}">${medalHtml(goal.badge, false, 'h-8 w-8', 'h-4 w-4')}<span class="min-w-0 flex-1"><span class="flex items-baseline justify-between gap-2"><span class="truncate text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(goal.badge.title)}</span><span class="shrink-0 text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">${goal.value} / ${goal.badge.goal}</span></span>${reward
-                ? `<span class="block truncate text-[10px] font-bold leading-tight text-gold-800 dark:text-gold-300" data-badge-reward>${escapeHtml(reward)}</span>`
-                : `<span class="block truncate text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(goal.badge.text)}</span>`}${goalBar(goal.ratio)}</span></li>`;
+            return `<li class="flex items-center gap-2 ${CARD_R} ${SURFACE} px-2.5 py-1.5" title="${escapeHtml(`${goal.badge.title}: ${goal.badge.text}${reward ? ` ${reward}` : ''}`)}">${medalHtml(goal.badge, false, 'h-8 w-8', 'h-4 w-4')}<span class="min-w-0 flex-1"><span class="flex items-baseline justify-between gap-2"><span class="wrap-anywhere text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(goal.badge.title)}</span><span class="shrink-0 text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">${goal.value} / ${goal.badge.goal}</span></span>${reward
+                ? `<span class="block wrap-anywhere text-[10px] font-bold leading-tight text-gold-800 dark:text-gold-300" data-badge-reward>${escapeHtml(reward)}</span>`
+                : `<span class="block wrap-anywhere text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(goal.badge.text)}</span>`}${goalBar(goal.ratio)}</span></li>`;
         };
         const chest = rewardsState ? Rewards.pendingChest(rewardsState) : null;
         const gold = Gold && Rewards ? Gold.progressTile(loadGold()) : null;
@@ -10369,10 +10374,10 @@
             <button type="button" data-open-levels class="btn-3d flex w-full shrink-0 items-center gap-3 rounded-[1.4rem] bg-gradient-to-br from-brand-700 to-brand-900 p-3 text-left text-white short:p-2.5 tiny:py-1.5" aria-label="Tabulka úrovní a titulů">
                 <span class="relative h-16 w-16 shrink-0 short:h-14 short:w-14 tiny:h-12 tiny:w-12" data-title-owl>${uiArt(titleOwlArt(level.realLevel, level.prestige), 'h-full w-full')}<span class="absolute -bottom-1 -right-1.5 flex h-8 w-8 flex-col items-center justify-center rounded-full ${level.prestige ? 'prestige-orb' : 'bg-gold-500 text-brand-950'} shadow-md ring-2 ring-brand-800"><span class="text-[7px] font-black uppercase leading-none">${level.prestige ? `★${level.prestige}` : 'úr.'}</span><span class="text-[13px] font-black leading-none">${level.level}</span></span></span>
                 <span class="min-w-0 flex-1">
-                    <span class="flex min-w-0 items-center gap-1.5 text-xl font-black leading-tight short:text-lg"><span data-level-title class="truncate">${escapeHtml(titleForLevel(level.realLevel))}</span>${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1.5 h-9 w-9 drop-shadow-md short:h-8 short:w-8') : ''}</span>
+                    <span class="flex min-w-0 items-center gap-1.5 text-xl font-black leading-tight short:text-lg"><span data-level-title class="wrap-anywhere">${escapeHtml(titleForLevel(level.realLevel))}</span>${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1.5 h-9 w-9 drop-shadow-md short:h-8 short:w-8') : ''}</span>
                     <span class="mt-1 block h-2 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-400" data-progress="${Math.round(level.ratio * 100)}"></span></span>
                     <span class="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-bold text-white/85"><span>${level.needed ? `${formatXp(level.into)} / ${formatXp(level.needed)} XP` : level.canPrestige ? '<span data-prestige-ready class="text-gold-300">Můžeš do prestiže ★</span>' : 'Nejvyšší úroveň'}</span>${level.needed ? `<span>do úr. ${level.level + 1}</span>` : ''}</span>
-                    <span class="flex items-center justify-between gap-2 text-[11px] font-semibold leading-tight tiny:hidden"><span class="min-w-0 truncate text-gold-300">${next ? `Další titul: ${escapeHtml(next.title)} (úr. ${next.from})` : ''}</span><span data-total-xp class="shrink-0 text-white/80" title="Celkem získané XP">celkem ${formatXp(xp)} XP</span></span>
+                    <span class="flex items-center justify-between gap-2 text-[11px] font-semibold leading-tight tiny:hidden"><span class="min-w-0 wrap-anywhere text-gold-300">${next ? `Další titul: ${escapeHtml(next.title)} (úr. ${next.from})` : ''}</span><span data-total-xp class="shrink-0 text-white/80" title="Celkem získané XP">celkem ${formatXp(xp)} XP</span></span>
                 </span>
                 <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-white/60"></i>
             </button>
@@ -10396,7 +10401,7 @@
                 <li>
                     <button type="button" data-mastery="${topic.id}" class="flex min-h-[4.25rem] w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-white px-1 py-1.5 short:min-h-[3.6rem] short:py-1 shadow-sm ring-1 ring-slate-200/70 active:scale-95 dark:bg-slate-800 dark:ring-slate-700/70" title="${escapeHtml(`${topic.title}: ${known} poznaných${goal ? ` · další hvězda za ${goal}` : ' · plné mistrovství'}`)}" aria-label="${escapeHtml(topic.title)}: ${stars} z ${MASTERY_STEPS.length} hvězd, klepnutím se dozvíš víc">
                         ${topicIcon(topic, 'h-8 w-8', `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5')}
-                        <span class="block max-w-full truncate text-[10.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(topic.shortTitle || topic.title)}</span>
+                        <span class="block max-w-full wrap-anywhere text-[10.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(topic.shortTitle || topic.title)}</span>
                         <span class="flex" aria-hidden="true">${MASTERY_STEPS.map((_, index) => `<i data-lucide="star" class="h-2.5 w-2.5 ${index < stars ? 'fill-gold-500 text-gold-500' : 'text-slate-300 dark:text-slate-600'}"></i>`).join('')}</span>
                     </button>
                 </li>`;
@@ -10485,9 +10490,9 @@
             <div id="ja-card" class="flex shrink-0 items-center gap-3 rounded-[1.4rem] ${SURFACE} p-3 short:p-2.5">
                 ${profile ? prestigeGlow(profile, avatarHtml(profile, 'h-16 w-16 text-4xl short:h-14 short:w-14 short:text-3xl')) : owlLogo('shrink-0', 'h-16 w-auto drop-shadow-md short:h-14')}
                 <div class="min-w-0 flex-1">
-                    <p data-ja-name class="truncate text-xl font-black leading-tight text-slate-800 short:text-lg dark:text-slate-100">${user ? escapeHtml(playerName(profile)) : 'Hraješ bez účtu'}</p>
-                    <button type="button" data-ja="progress" class="-my-2.5 flex min-h-[2.5rem] max-w-full items-center gap-1 text-left text-[12.5px] font-black text-brand-700 dark:text-cream"><span class="truncate">${escapeHtml(ownTitleText(level.level))}</span><i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0"></i></button>
-                    ${league ? `<p data-ja-league class="mt-1 flex items-center gap-1.5 text-[12px] font-bold text-slate-600 dark:text-slate-300">${leagueEmblem(league, 'h-5 w-5')}<span class="truncate">Liga ${escapeHtml(league.name)} · ${myRating.rating}</span></p>` : user ? `<p class="mt-1 truncate text-[12px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>` : '<p class="mt-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Postup se ukládá jen v tomhle zařízení</p>'}
+                    <p data-ja-name class="wrap-anywhere text-xl font-black leading-tight text-slate-800 short:text-lg dark:text-slate-100">${user ? escapeHtml(playerName(profile)) : 'Hraješ bez účtu'}</p>
+                    <button type="button" data-ja="progress" class="-my-2.5 flex min-h-[2.5rem] max-w-full items-center gap-1 text-left text-[12.5px] font-black text-brand-700 dark:text-cream"><span class="wrap-anywhere">${escapeHtml(ownTitleText(level.level))}</span><i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0"></i></button>
+                    ${league ? `<p data-ja-league class="mt-1 flex items-center gap-1.5 text-[12px] font-bold text-slate-600 dark:text-slate-300">${leagueEmblem(league, 'h-5 w-5')}<span class="wrap-anywhere">Liga ${escapeHtml(league.name)} · ${myRating.rating}</span></p>` : user ? `<p class="mt-1 wrap-anywhere text-[12px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>` : '<p class="mt-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Postup se ukládá jen v tomhle zařízení</p>'}
                 </div>
             </div>`;
         const rows = [
@@ -10508,7 +10513,7 @@
         return `
             ${card}
             ${login}
-            <section id="ja-rows" aria-label="Nastavení" class="flex shrink-0 flex-col gap-2 short:gap-1.5">${rows.join('')}</section>
+            <section id="ja-rows" aria-label="Nastavení" class="flex shrink-0 flex-col gap-2 short:gap-1.5 tiny:gap-1">${rows.join('')}</section>
             <div class="mt-auto flex shrink-0 flex-wrap items-center justify-center gap-x-0.5 pt-1 text-xs text-slate-500 dark:text-slate-400">
                 <button type="button" data-ja="tutorial" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Tutoriál</button>
                 <a href="soukromi.html" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Osobní údaje</a>
@@ -10519,10 +10524,10 @@
     const openAccount = () => {
         const user = signedUser();
         if (!user || !Social) { openLoginDialog(); return; }
-        const row = (attr, icon, title, text) => `<button type="button" ${attr} class="btn-3d-light flex min-h-[3rem] w-full items-center gap-3 rounded-2xl bg-white px-3 py-2 text-left dark:bg-slate-800"><i data-lucide="${icon}" class="h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="min-w-0 flex-1"><span class="block text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span class="block truncate text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${text}</span></span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i></button>`;
+        const row = (attr, icon, title, text) => `<button type="button" ${attr} class="btn-3d-light flex min-h-[3rem] w-full items-center gap-3 rounded-2xl bg-white px-3 py-2 text-left dark:bg-slate-800"><i data-lucide="${icon}" class="h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="min-w-0 flex-1"><span class="block text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span class="block wrap-anywhere text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${text}</span></span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i></button>`;
         showDialog('Účet', `
             <div id="account-dialog" class="flex flex-col gap-2">
-                <p class="truncate text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>
+                <p class="wrap-anywhere text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>
                 ${row('data-open-accept', 'shield-check', 'Přijímané výzvy', escapeHtml(acceptSummary()))}
                 ${Friends ? row('data-open-blocked', 'ban', 'Zablokovaní hráči', myBlocks ? (myBlocks.length ? `Zablokováno: ${myBlocks.length}` : 'Nikoho neblokuješ') : 'Načítám…') : ''}
                 ${row('data-open-privacy', 'download', 'Moje data', 'Stažení dat a smazání účtu')}
@@ -10590,9 +10595,9 @@
         }).join('');
         const badgeRow = (goal) => {
             const reward = badgeReward(goal.badge);
-            return `<li class="flex items-center gap-2 rounded-xl bg-white px-2 py-1.5 shadow-sm dark:bg-slate-800" title="${escapeHtml(`${goal.badge.title}: ${goal.badge.text}${reward ? ` ${reward}` : ''}`)}">${medalHtml(goal.badge, false, 'h-8 w-8', 'h-4 w-4')}<span class="min-w-0 flex-1"><span class="flex items-baseline justify-between gap-2"><span class="truncate text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(goal.badge.title)}</span><span class="shrink-0 text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">${goal.value} / ${goal.badge.goal}</span></span>${reward
-                ? `<span class="block truncate text-[10px] font-bold leading-tight text-gold-800 dark:text-gold-300" data-badge-reward>${escapeHtml(reward)}</span>`
-                : `<span class="block truncate text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(goal.badge.text)}</span>`}${goalBar(goal.ratio)}</span></li>`;
+            return `<li class="flex items-center gap-2 rounded-xl bg-white px-2 py-1.5 shadow-sm dark:bg-slate-800" title="${escapeHtml(`${goal.badge.title}: ${goal.badge.text}${reward ? ` ${reward}` : ''}`)}">${medalHtml(goal.badge, false, 'h-8 w-8', 'h-4 w-4')}<span class="min-w-0 flex-1"><span class="flex items-baseline justify-between gap-2"><span class="wrap-anywhere text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(goal.badge.title)}</span><span class="shrink-0 text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">${goal.value} / ${goal.badge.goal}</span></span>${reward
+                ? `<span class="block wrap-anywhere text-[10px] font-bold leading-tight text-gold-800 dark:text-gold-300" data-badge-reward>${escapeHtml(reward)}</span>`
+                : `<span class="block wrap-anywhere text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(goal.badge.text)}</span>`}${goalBar(goal.ratio)}</span></li>`;
         };
         const rewardsState = Rewards ? loadRewards() : null;
         const season = seasonView();
@@ -10601,10 +10606,10 @@
                 <button type="button" data-open-levels class="btn-3d flex w-full items-center gap-2.5 rounded-2xl bg-gradient-to-br from-brand-700 to-brand-900 p-2.5 text-left text-white" aria-label="Tabulka úrovní">
                     <span class="relative h-14 w-14 shrink-0" data-title-owl>${uiArt(titleOwlArt(level.realLevel, level.prestige), 'h-full w-full')}<span class="absolute -bottom-1 -right-1.5 flex h-8 w-8 flex-col items-center justify-center rounded-full ${level.prestige ? 'prestige-orb' : 'bg-gold-500 text-brand-950'} shadow-md ring-2 ring-brand-800"><span class="text-[7px] font-black uppercase leading-none">${level.prestige ? `★${level.prestige}` : 'úr.'}</span><span class="text-[13px] font-black leading-none">${level.level}</span></span></span>
                     <span class="min-w-0 flex-1">
-                        <span class="flex min-w-0 items-center gap-1.5 text-lg font-black leading-tight"><span class="truncate">${escapeHtml(titleForLevel(level.realLevel))}</span>${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1.5 h-8 w-8 drop-shadow-md') : ''}</span>
+                        <span class="flex min-w-0 items-center gap-1.5 text-lg font-black leading-tight"><span class="wrap-anywhere">${escapeHtml(titleForLevel(level.realLevel))}</span>${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1.5 h-8 w-8 drop-shadow-md') : ''}</span>
                         <span class="mt-1 block h-2 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-400" data-progress="${Math.round(level.ratio * 100)}"></span></span>
                         <span class="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-bold text-white/85"><span>${level.needed ? `${formatXp(level.into)} / ${formatXp(level.needed)} XP` : level.canPrestige ? '<span data-prestige-ready class="text-gold-300">Můžeš do prestiže ★</span>' : 'Nejvyšší úroveň'}</span>${level.needed ? `<span>do úr. ${level.level + 1}</span>` : ''}</span>
-                        ${next ? `<span class="block truncate text-[11px] font-semibold leading-tight text-gold-300">Další titul: ${escapeHtml(next.title)} (úr. ${next.from})</span>` : ''}
+                        ${next ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-gold-300">Další titul: ${escapeHtml(next.title)} (úr. ${next.from})</span>` : ''}
                     </span>
                     <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-white/60"></i>
                 </button>
@@ -11057,7 +11062,7 @@
         const lookStatus = !look ? '' : lookWorn ? 'Mudrlant ho právě nosí' : lookState.complete ? 'máš všechny kusy' : `chybí ${plural(lookState.total - lookState.owned, 'kus', 'kusy', 'kusů')}`;
         const lookHtml = look ? `<div data-mastery-look="${lookWorn ? 'worn' : lookState.complete ? 'complete' : 'missing'}" class="flex items-center gap-2 rounded-xl px-2 py-1 ${lookWorn || lookState.complete ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-900/20 dark:ring-gold-700' : 'bg-slate-50 dark:bg-slate-700/50'}">
                 <i data-lucide="${lookWorn ? 'circle-check' : 'sparkles'}" class="h-4 w-4 shrink-0 ${lookWorn ? 'text-emerald-600 dark:text-emerald-400' : lookState.complete ? 'text-gold-600 dark:text-gold-300' : 'text-slate-400 dark:text-slate-500'}"></i>
-                <p role="status" class="line-clamp-2 min-w-0 flex-1 text-[11px] leading-tight text-slate-600 dark:text-slate-300"><b class="text-slate-800 dark:text-slate-100">Celý look: ${escapeHtml(look.title)}</b> · ${escapeHtml(lookStatus)}</p>
+                <p role="status" class="wrap-anywhere min-w-0 flex-1 text-[11px] leading-tight text-slate-600 dark:text-slate-300"><b class="text-slate-800 dark:text-slate-100">Celý look: ${escapeHtml(look.title)}</b> · ${escapeHtml(lookStatus)}</p>
                 ${lookState.complete && !lookWorn ? `<button type="button" data-wear-set="${topic.id}" class="flex min-h-[2.5rem] shrink-0 items-center gap-1.5 rounded-xl btn-3d bg-brand-700 px-2 py-1 text-left text-[11.5px] font-black leading-tight text-white"><i data-lucide="sparkles" class="h-4 w-4 shrink-0"></i><span class="max-w-[5.5rem]">Obléknout celou sadu</span></button>` : ''}
             </div>` : '';
         const setHtml = pieces.length > 1 ? `<div data-mastery-set class="flex flex-col gap-1">
@@ -11216,14 +11221,14 @@
         const titleLine = (value) => {
             const pref = titlePref(value);
             if (pref === 'none') return '';
-            if (pref !== 'level' && BADGE_BY_ID[pref]) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream">${medalHtml(BADGE_BY_ID[pref], true, 'h-6 w-6', 'h-3 w-3')}<span class="truncate">${escapeHtml(BADGE_BY_ID[pref].title)}</span></p>`;
+            if (pref !== 'level' && BADGE_BY_ID[pref]) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream">${medalHtml(BADGE_BY_ID[pref], true, 'h-6 w-6', 'h-3 w-3')}<span class="wrap-anywhere">${escapeHtml(BADGE_BY_ID[pref].title)}</span></p>`;
             // Vlastní titul (Šampion sezóny ze Sezóny Mudrlanta): zlatá korunka
             const ownTitle = pref !== 'level' && Look && Look.titleItem ? Look.titleItem(pref) : null;
-            if (ownTitle) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream" data-own-title><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-200 to-gold-500 text-brand-950 ring-2 ring-gold-300 shadow-sm"><i data-lucide="crown" class="h-3.5 w-3.5"></i></span><span class="truncate">${escapeHtml(ownTitle.title)}</span></p>`;
+            if (ownTitle) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream" data-own-title><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-200 to-gold-500 text-brand-950 ring-2 ring-gold-300 shadow-sm"><i data-lucide="crown" class="h-3.5 w-3.5"></i></span><span class="wrap-anywhere">${escapeHtml(ownTitle.title)}</span></p>`;
             const level = levelProgress(value.xp || 0).level;
             // Prestiž (blok 32): „★1 · úr. 7 · Mudrlant“
             const pv = Prestige && value.prestige ? Prestige.view(value.xp || 0, { n: value.prestige, at: value.prestige_xp }) : null;
-            return `<p class="flex min-w-0 items-center gap-1 text-sm font-bold text-brand-700 dark:text-cream">${pv ? Prestige.medalHtml(pv.prestige, 'h-5 w-5') : ''}<span class="truncate">Úr. ${pv ? pv.level : level} · ${escapeHtml(titleForLevel(level))}</span></p>`;
+            return `<p class="flex min-w-0 items-center gap-1 text-sm font-bold text-brand-700 dark:text-cream">${pv ? Prestige.medalHtml(pv.prestige, 'h-5 w-5') : ''}<span class="wrap-anywhere">Úr. ${pv ? pv.level : level} · ${escapeHtml(titleForLevel(level))}</span></p>`;
         };
         // Odznaky (jen u titulu podle úrovně): jedna řada malých medailí, „+N“ rozbalí všechny
         let badgesOpen = false;
@@ -11279,7 +11284,7 @@
             showDialog(view === 'report' ? 'Nahlásit hráče' : 'Profil hráče', `
                 <div class="flex flex-col gap-3${showcaseRow ? ' short:gap-2' : ''}">
                     <div class="flex items-center gap-3" data-profile-head>${prestigeGlow(headPlayer, avatarHtml(headPlayer, 'h-16 w-16 text-4xl'))}
-                        <div class="min-w-0 flex-1"><p class="truncate text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(player))}</p>${theirProgress ? titleLine({ ...theirProgress, ...(theirPrestige || {}) }) : ''}${theirRating || look ? `<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">${theirRating ? `<span id="player-league">${leagueChip(theirRating.rating)}</span>` : ''}${look ? Owl.lookTagHtml(look) : ''}</p>` : ''}</div>
+                        <div class="min-w-0 flex-1"><p class="wrap-anywhere text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(player))}</p>${theirProgress ? titleLine({ ...theirProgress, ...(theirPrestige || {}) }) : ''}${theirRating || look ? `<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">${theirRating ? `<span id="player-league">${leagueChip(theirRating.rating)}</span>` : ''}${look ? Owl.lookTagHtml(look) : ''}</p>` : ''}</div>
                     </div>
                     ${showcaseRow}
                     ${theirProgress && view !== 'report' && badgesRow(theirProgress) ? (showcaseRow ? `<div class="short:hidden">${badgesRow(theirProgress)}</div>` : badgesRow(theirProgress)) : ''}
@@ -11500,7 +11505,7 @@
             <div class="flex flex-col gap-4">
                 <div class="flex items-center gap-3">
                     ${avatarHtml(def.creator, 'h-12 w-12 text-2xl', true)}
-                    <div class="min-w-0"><p class="truncate text-base font-black text-slate-800 dark:text-slate-100">${escapeHtml(own ? 'Ty' : playerName(def.creator))}${own ? '' : ' tě vyzývá'}</p>
+                    <div class="min-w-0"><p class="wrap-anywhere text-base font-black text-slate-800 dark:text-slate-100">${escapeHtml(own ? 'Ty' : playerName(def.creator))}${own ? '' : ' tě vyzývá'}</p>
                     <p class="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400"><i data-lucide="${challengeTopicIcon(def.topic)}" class="h-4 w-4"></i> ${escapeHtml(challengeTopicTitle(def.topic))} · ${def.count} otázek</p></div>
                 </div>
                 ${(() => {
@@ -11714,7 +11719,7 @@
                 </div>
                 ${state === 'ok' && c.betPanel ? `<div id="bet-result">${c.betPanel}</div>` : ''}
                 ${body}
-                ${invitedWaiting ? `<p data-invited-note class="text-center text-sm font-semibold leading-relaxed text-slate-600 dark:text-slate-300"><span class="inline-flex max-w-full items-center gap-1.5 align-middle">${avatarHtml(c.invited, 'h-6 w-6 text-sm')}<b class="truncate">${escapeHtml(playerName(c.invited))}</b></span> uvidí výzvu na úvodní stránce.</p>` : ''}
+                ${invitedWaiting ? `<p data-invited-note class="text-center text-sm font-semibold leading-relaxed text-slate-600 dark:text-slate-300"><span class="inline-flex max-w-full items-center gap-1.5 align-middle">${avatarHtml(c.invited, 'h-6 w-6 text-sm')}<b class="wrap-anywhere">${escapeHtml(playerName(c.invited))}</b></span> uvidí výzvu na úvodní stránce.</p>` : ''}
                 ${state === 'ok' && rivals.length ? `<button type="button" data-action="challenge-breakdown" class="${SECONDARY_BUTTON}"><i data-lucide="list-ordered" class="h-5 w-5"></i> Rozpis otázek</button>` : ''}
                 <button type="button" data-action="challenge-share" data-code="${escapeHtml(c.code)}" data-text="Zahrál jsem výzvu v Mudrlantu: ${correct}/${c.count}. Zvládneš to líp?" class="${SECONDARY_BUTTON}"><i data-lucide="share-2" class="h-5 w-5"></i> Sdílet výzvu · ${escapeHtml(c.code)}</button>
                 ${outcome === 'vyhra' && ShareCard ? `<button type="button" data-action="challenge-share-image" class="${SECONDARY_BUTTON}"><i data-lucide="image" class="h-5 w-5"></i> Sdílet obrázek</button>` : ''}
@@ -11816,7 +11821,7 @@
         if (Number.isInteger(row.hints)) facts.push(`<span class="inline-flex items-center gap-0.5" title="Použité nápovědy"><i data-lucide="lightbulb" class="h-3 w-3"></i>${row.hints}<span class="sr-only"> nápověd</span></span>`);
         if (Number.isInteger(row.ms)) facts.push(`<span class="inline-flex items-center gap-0.5" title="Čas na otázku"><i data-lucide="timer" class="h-3 w-3"></i>${escapeHtml(formatQuestionTime(row.ms))}</span>`);
         return `<div data-bd-cell="${row.correct ? 'ok' : 'bad'}" class="min-w-0 rounded-xl px-2 py-1 ${tone}">
-                <p class="flex items-center gap-1 text-[12.5px] font-bold leading-tight"><span class="sr-only">${escapeHtml(who)}: </span><i data-lucide="${row.correct ? 'check' : 'x'}" class="h-3.5 w-3.5 shrink-0"></i><span class="line-clamp-2 break-words">${escapeHtml(text)}</span><span class="sr-only">${row.correct ? ' (správně)' : ' (špatně)'}</span></p>
+                <p class="flex items-center gap-1 text-[12.5px] font-bold leading-tight"><span class="sr-only">${escapeHtml(who)}: </span><i data-lucide="${row.correct ? 'check' : 'x'}" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere break-words">${escapeHtml(text)}</span><span class="sr-only">${row.correct ? ' (správně)' : ' (špatně)'}</span></p>
                 <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10.5px] font-semibold tabular-nums opacity-80">${facts.join('')}</p>
             </div>`;
     };
@@ -11824,8 +11829,8 @@
     const breakdownHead = (entry, label) => `
         <div class="flex min-w-0 items-center gap-1.5">
             ${avatarHtml(entry.player, 'h-7 w-7 text-sm')}
-            <span class="min-w-0"><span class="block truncate text-[12.5px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(label)}</span>
-            <span ${entry.note ? `data-bd-forfeit="${escapeHtml(entry.note)}"` : ''} class="block truncate text-[10.5px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">${entry.correct === null ? escapeHtml(entry.note || '') : `<b class="font-black text-slate-700 dark:text-slate-200">${entry.points} b</b> · ${entry.correct}/${entry.count}${Number.isInteger(entry.time_ms) ? ` · ${formatQuestionTime(entry.time_ms)}` : ''}${entry.note ? ` · ${escapeHtml(entry.note)}` : ''}`}</span></span>
+            <span class="min-w-0"><span class="block wrap-anywhere text-[12.5px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(label)}</span>
+            <span ${entry.note ? `data-bd-forfeit="${escapeHtml(entry.note)}"` : ''} class="block wrap-anywhere text-[10.5px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">${entry.correct === null ? escapeHtml(entry.note || '') : `<b class="font-black text-slate-700 dark:text-slate-200">${entry.points} b</b> · ${entry.correct}/${entry.count}${Number.isInteger(entry.time_ms) ? ` · ${formatQuestionTime(entry.time_ms)}` : ''}${entry.note ? ` · ${escapeHtml(entry.note)}` : ''}`}</span></span>
         </div>`;
     // Věta pod rozpisem ke kontumaci (schéma 31): kdo zápas (výzvu) nedohrál nebo vůbec neodehrál
     const forfeitNote = (entry, who, tournament) => entry.note === 'neodehráno'
@@ -11855,8 +11860,8 @@
             const question = state.questions ? state.questions[index] : null;
             const head = `<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-black text-slate-600 dark:bg-slate-700 dark:text-slate-200">${index + 1}</span>
                 <span class="min-w-0 flex-1">
-                    <span class="block truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(question ? `${question.title}${question.subject ? ` · ${question.subject}` : ''}` : `Otázka ${index + 1}`)}</span>
-                    ${question ? `<span class="line-clamp-2 break-words text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(question.answer)}</span>` : ''}
+                    <span data-bd-title class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(question ? `${question.title}${question.subject ? ` · ${question.subject}` : ''}` : `Otázka ${index + 1}`)}</span>
+                    ${question ? `<span class="block wrap-anywhere break-words text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(question.answer)}</span>` : ''}
                 </span>`;
             return `<li data-bd-row="${index}" class="rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800">
                 ${question && isKnownRef(question) ? `<button type="button" data-bd-info data-topic="${escapeHtml(question.topic)}" data-id="${escapeHtml(question.id)}" class="flex w-full items-start gap-2 rounded-xl text-left" aria-label="${escapeHtml(`Otázka ${index + 1}: ${question.answer} – popis`)}">${head}<i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"></i></button>`
@@ -11864,7 +11869,7 @@
                 <div class="mt-1.5 grid grid-cols-2 gap-1.5">${breakdownCell(mineRows[index] || null, meLabel, question)}${rival ? breakdownCell(rivalRows[index] || null, playerName(rival.player), question) : ''}</div>
             </li>`;
         }).join('');
-        const picker = rivals.length > 1 ? `<div role="group" aria-label="Porovnat s hráčem" class="flex gap-1.5 overflow-x-auto pb-1">${rivals.slice(0, 20).map(row => `<button type="button" data-bd-rival="${escapeHtml(row.user_id)}" aria-pressed="${rival && row.user_id === rival.user_id}" class="flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[12px] font-bold ${rival && row.user_id === rival.user_id ? 'bg-brand-700 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${avatarHtml(row.player, 'h-5 w-5 text-[11px]')}<span class="max-w-[7rem] truncate">${escapeHtml(playerName(row.player))}</span></button>`).join('')}</div>` : '';
+        const picker = rivals.length > 1 ? `<div role="group" aria-label="Porovnat s hráčem" class="flex gap-1.5 overflow-x-auto pb-1">${rivals.slice(0, 20).map(row => `<button type="button" data-bd-rival="${escapeHtml(row.user_id)}" aria-pressed="${rival && row.user_id === rival.user_id}" class="flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1 text-left text-[12px] font-bold leading-tight ${rival && row.user_id === rival.user_id ? 'bg-brand-700 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${avatarHtml(row.player, 'h-5 w-5 text-[11px]')}<span class="max-w-[8rem] wrap-anywhere">${escapeHtml(playerName(row.player))}</span></button>`).join('')}</div>` : '';
         return `<div class="flex flex-col gap-2">
                 ${picker}
                 <div class="sticky top-11 z-10 -mx-1 grid grid-cols-2 gap-1.5 bg-slate-50 px-1 py-1.5 dark:bg-slate-900">
@@ -14620,7 +14625,7 @@
             const list = seasonTrophies();
             const row = ({ entry, category, item }) => `<li class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center">${seasonTrophyArt(category, item, 'h-9 w-9')}</span>
-                    <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(item.title)}</span><span class="block truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(category === 'titles' ? 'Titul sezóny' : `${SEASON_KINDS[category]} · ${item.month && Look ? Look.SEASON_MONTHS[item.month - 1] : 'Sezóna'}`)}</span></span>
+                    <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(item.title)}</span><span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(category === 'titles' ? 'Titul sezóny' : `${SEASON_KINDS[category]} · ${item.month && Look ? Look.SEASON_MONTHS[item.month - 1] : 'Sezóna'}`)}</span></span>
                     ${showcaseToggle(entry)}
                 </li>`;
             showDialog('Odměny ze Sezóny', `<div class="flex flex-col gap-2">
@@ -14909,7 +14914,7 @@
     };
     // Tlačítka Sdílet umístění a Stáhnout (na úzkém displeji jen ikona)
     const tourShareButtons = (card) => (card ? `<div data-t-share-row class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-            <button type="button" data-t-share class="flex min-w-0 items-center justify-center gap-1.5 rounded-2xl btn-3d bg-brand-700 px-3 py-2.5 text-[15px] font-black text-white"><i data-lucide="share-2" class="h-5 w-5 shrink-0"></i><span class="truncate">Sdílet umístění</span></button>
+            <button type="button" data-t-share class="flex min-w-0 items-center justify-center gap-1.5 rounded-2xl btn-3d bg-brand-700 px-3 py-2.5 text-[15px] font-black text-white"><i data-lucide="share-2" class="h-5 w-5 shrink-0"></i><span class="wrap-anywhere">Sdílet umístění</span></button>
             <button type="button" data-t-save aria-label="Stáhnout obrázek s umístěním" class="flex items-center justify-center gap-1.5 rounded-2xl bg-slate-200 px-3 py-2.5 text-[15px] font-bold text-slate-800 dark:bg-slate-700 dark:text-slate-100"><i data-lucide="download" class="h-5 w-5 shrink-0"></i><span class="hidden min-[380px]:inline">Stáhnout</span></button>
         </div>` : '');
 
@@ -14945,8 +14950,8 @@
                 <div data-tournament-row="open" ${special ? 'data-special' : ''} class="flex items-center gap-2.5 py-2 first:pt-0 last:pb-0">
                     ${art}
                     <button type="button" data-action="tournament-open" data-tid="${id}" class="min-w-0 flex-1 text-left" aria-label="${special ? escapeHtml(`${Tournament.titleOf(tournament)}: přihlášení hráči`) : 'Přihlášení hráči'}">
-                        <span class="block truncate text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${special ? escapeHtml(tournament.title) : 'Přihlášky otevřené'}</span>
-                        <span class="flex items-center gap-1 truncate text-[11px] font-semibold text-slate-600 dark:text-slate-300">${state.joined ? '<i data-lucide="circle-check" class="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"></i>' : ''}<span class="truncate">${escapeHtml(line)}</span></span>
+                        <span class="block wrap-anywhere text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${special ? escapeHtml(tournament.title) : 'Přihlášky otevřené'}</span>
+                        <span class="flex items-center gap-1 wrap-anywhere text-[11px] font-semibold text-slate-600 dark:text-slate-300">${state.joined ? '<i data-lucide="circle-check" class="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"></i>' : ''}<span class="wrap-anywhere">${escapeHtml(line)}</span></span>
                         <span class="mt-1 flex items-center gap-2">${fillBar(state.percent, state.count)}<span data-tournament-count class="text-[11px] font-black tabular-nums text-slate-700 dark:text-slate-200">${state.count}/${state.capacity}</span></span>
                     </button>
                     ${entryButton(state, tournament.id)}
@@ -14970,7 +14975,7 @@
             <div data-tournament-row="${state.phase}" ${special ? 'data-special' : ''} ${state.step ? `data-step="${state.step}"` : ''} class="flex items-center gap-2.5 py-2 first:pt-0 last:pb-0">
                 ${art}
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(title)}</p>
+                    <p class="wrap-anywhere text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(title)}</p>
                     <p data-tournament-text class="flex flex-wrap items-center gap-x-1 text-[11px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${state.step === 'play' && opponent ? `<span>Dnes hraješ proti</span> <span class="inline-flex items-center gap-1">${avatarHtml(opponent.player, 'h-4 w-4 text-[10px]')}<b class="text-slate-800 dark:text-slate-100">${escapeHtml(playerName(opponent.player))}</b></span>` : escapeHtml(text)}</p>
                 </div>
                 <div class="flex shrink-0 items-center gap-1.5">${playing ? open + play : open + share}</div>
@@ -14991,12 +14996,12 @@
                     class="relative flex min-h-[2.5rem] min-w-0 items-center gap-1.5 overflow-hidden rounded-xl px-2 py-1 text-left active:scale-[0.98] disabled:opacity-60 ${active ? 'bg-white ring-2 ring-brand-600 dark:bg-slate-800 dark:ring-brand-400' : 'bg-white/80 ring-1 ring-gold-300/70 dark:bg-slate-900/50 dark:ring-gold-700/60'}">
                     ${bar}
                     <i data-lucide="${pollBusy === option.id ? 'hourglass' : active ? 'circle-check' : option.icon}" class="relative h-4 w-4 shrink-0 ${active ? 'text-brand-700 dark:text-brand-200' : 'text-gold-700 dark:text-gold-300'}"></i>
-                    <span class="relative min-w-0 flex-1 truncate text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(option.title)}</span>
+                    <span class="relative min-w-0 flex-1 wrap-anywhere text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(option.title)}</span>
                     ${poll.counted ? `<span class="relative shrink-0 text-[11px] font-black tabular-nums ${option.leader ? 'text-gold-800 dark:text-gold-200' : 'text-slate-600 dark:text-slate-300'}">${option.percent} %</span>` : ''}
                 </button>`;
         }).join('');
         return `<div id="tournament-poll" data-poll-id="${escapeHtml(String(poll.id))}" ${poll.voted ? 'data-voted' : ''} class="relative mt-2 border-t border-gold-300 pt-2 dark:border-slate-700">
-                <p class="mb-1.5 flex items-center justify-between gap-2"><span class="flex min-w-0 items-center gap-1.5 truncate text-[12px] font-black text-slate-800 dark:text-slate-100"><i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-gold-700 dark:text-gold-300"></i><span class="truncate">Hlasování: jaké téma příště?</span></span>
+                <p class="mb-1.5 flex items-center justify-between gap-2"><span class="flex min-w-0 items-center gap-1.5 wrap-anywhere text-[12px] font-black text-slate-800 dark:text-slate-100"><i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-gold-700 dark:text-gold-300"></i><span class="wrap-anywhere">Hlasování: jaké téma příště?</span></span>
                     <span data-poll-note class="shrink-0 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">${poll.counted && poll.total !== null ? escapeHtml(Tournament.votesWord(poll.total)) : 'Hlasuj klepnutím'}</span></p>
                 <div class="grid grid-cols-2 gap-1.5">${options}</div>
                 ${poll.voted ? '<p class="mt-1 text-[10.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Hlas můžeš změnit, dokud hlasování běží. Na vítězné téma vyhlásíme speciální turnaj.</p>' : ''}
@@ -15062,7 +15067,7 @@
                 : partial ? `nedohráno · ${result.points} b · ${result.correct}/${Tournament.QUESTIONS}` : match.winner ? 'neodehráno' : '';
             return `<div class="flex items-center gap-2 ${match.winner && !won ? 'opacity-60' : ''}">
                 ${avatarHtml(entry ? entry.player : null, 'h-7 w-7 text-sm')}
-                <span class="min-w-0 flex-1 truncate text-[12.5px] ${won ? 'font-black' : 'font-bold'} text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry ? entry.player : null))}${id === meId ? ' (ty)' : ''}</span>
+                <span class="min-w-0 flex-1 wrap-anywhere text-[12.5px] ${won ? 'font-black' : 'font-bold'} text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry ? entry.player : null))}${id === meId ? ' (ty)' : ''}</span>
                 <span class="shrink-0 text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">${escapeHtml(score)}</span>
                 <span class="flex h-4 w-4 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400">${won ? '<i data-lucide="check" class="h-4 w-4"></i>' : ''}</span>
             </div>`;
@@ -15081,7 +15086,7 @@
             const decidedCount = group.matches.filter(Tournament.decided).length;
             return `<details data-round="${group.key}" data-keep="${group.key}" data-open="${open ? 1 : 0}" ${open ? 'open' : ''} class="group rounded-2xl bg-slate-100/70 p-1.5 dark:bg-slate-800/50">
                 <summary class="flex cursor-pointer list-none items-center gap-2 rounded-xl px-1.5 py-1 [&::-webkit-details-marker]:hidden">
-                    <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(group.name)}</span><span class="block truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(Tournament.isSpecial(tournament) ? Tournament.whenText(Tournament.roundStart(tournament, group.round)) : Tournament.dayWord(group.day, today))} · ${decidedCount}/${group.matches.length} rozhodnuto</span></span>
+                    <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(group.name)}</span><span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(Tournament.isSpecial(tournament) ? Tournament.whenText(Tournament.roundStart(tournament, group.round)) : Tournament.dayWord(group.day, today))} · ${decidedCount}/${group.matches.length} rozhodnuto</span></span>
                     <i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180 dark:text-slate-400"></i>
                 </summary>
                 <ul class="mt-1.5 flex flex-col gap-1.5">${group.matches.map(match => tournamentMatchHtml(match, players, meId, { breakdown: true, tid: tournament.id, matches })).join('')}</ul>
@@ -15099,7 +15104,7 @@
             return `<li data-rank data-names="${escapeHtml(name)}" ${mine ? 'data-me' : ''} class="flex items-center gap-2 rounded-xl px-2 py-1 ${mine ? 'bg-brand-50 ring-2 ring-brand-600 dark:bg-brand-900/40' : 'bg-white dark:bg-slate-800'}">
                 ${individual && place ? `<span class="w-6 shrink-0 text-center text-[12px] font-black ${place === 1 ? 'text-gold-600 dark:text-gold-300' : 'text-slate-500 dark:text-slate-400'}">${place}.</span>` : ''}
                 ${avatarHtml(entry.player, 'h-7 w-7 text-sm')}
-                <span class="min-w-0 flex-1 truncate text-[12.5px] ${mine ? 'font-black' : 'font-bold'} text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${mine ? ' (ty)' : ''}</span>
+                <span class="min-w-0 flex-1 wrap-anywhere text-[12.5px] ${mine ? 'font-black' : 'font-bold'} text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${mine ? ' (ty)' : ''}</span>
                 ${individual && label ? `<span class="shrink-0 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(label)}</span>` : ''}
                 ${individual && points != null ? `<span data-rank-total class="shrink-0 text-right text-[10.5px] font-black tabular-nums text-slate-700 dark:text-slate-200" title="Body celkem · celkový čas">${points} b · ${Tournament.formatDuration(timeMs)}</span>` : ''}
             </li>`;
@@ -15129,9 +15134,9 @@
         const mine = side.id === ctx.me;
         const tone = side.won ? 'font-black text-slate-900 dark:text-white' : side.lost ? 'font-semibold text-slate-400 dark:text-slate-500' : mine ? 'font-black text-brand-700 dark:text-brand-200' : 'font-bold text-slate-700 dark:text-slate-200';
         const score = side.points != null ? `${side.points} b` : '—';
-        return `<button type="button" data-bp="${escapeHtml(side.id)}" data-bk="${card.key}" aria-pressed="${ctx.focus === side.id}" aria-label="${escapeHtml(`${name}${mine ? ' (ty)' : ''}: ${side.won ? 'vítěz, ' : ''}zvýraznit cestu pavoukem`)}" class="flex h-5 w-full items-center gap-1 px-1.5 text-left ${ctx.focus === side.id ? 'bg-gold-100 dark:bg-gold-900/40' : ''}">
+        return `<button type="button" data-bp="${escapeHtml(side.id)}" data-bk="${card.key}" aria-pressed="${ctx.focus === side.id}" aria-label="${escapeHtml(`${name}${mine ? ' (ty)' : ''}: ${side.won ? 'vítěz, ' : ''}zvýraznit cestu pavoukem`)}" class="flex min-h-[1.25rem] w-full items-center gap-1 px-1.5 py-px text-left ${ctx.focus === side.id ? 'bg-gold-100 dark:bg-gold-900/40' : ''}">
             ${avatarHtml(entry ? entry.player : null, 'h-4 w-4 text-[10px]')}
-            <span class="min-w-0 flex-1 truncate text-[11px] leading-none ${tone}">${escapeHtml(name)}</span>
+            <span class="min-w-0 flex-1 wrap-anywhere text-[11px] leading-tight ${tone}">${escapeHtml(name)}</span>
             <span class="shrink-0 text-[10px] leading-none tabular-nums ${side.won ? 'font-black text-slate-700 dark:text-slate-200' : 'font-semibold text-slate-400 dark:text-slate-500'}">${score}</span>
             <span class="flex h-3 w-3 shrink-0 items-center justify-center">${side.won ? BRACKET_CHECK : ''}</span>
         </button>`;
@@ -15177,17 +15182,18 @@
                 : column.cards.reduce((pairs, card, index) => { if (index % 2 === 0) pairs.push([card]); else pairs[pairs.length - 1].push(card); return pairs; }, [])
                     .map(pair => `<div class="relative flex flex-1 flex-col">${pair.map(card => cell(card, true)).join('')}<span class="pointer-events-none absolute -right-4 top-1/2 w-2 border-t-2 ${line(pair.some(card => path.won.has(card.key)))}"></span></div>`).join('');
             const sub = column.current ? 'běží' : Tournament.roundWhen(tournament, column.round, today);
-            return `<div data-bcol="${column.round}" class="flex w-[176px] shrink-0 snap-start flex-col pr-4">
-                <div class="sticky top-0 z-10 bg-slate-50 pb-1 dark:bg-slate-900"><p class="truncate text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(column.name)}</p><p class="truncate text-[10px] font-bold leading-tight ${column.current ? 'text-gold-700 dark:text-gold-300' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(sub)}${column.cards.length > 1 ? ` · ${column.cards.length} zápasů` : ''}</p></div>
+            // Sloupec je široký tak, aby se běžné jméno (Jana Nováková) vešlo celé na řádek karty; delší se zalomí (nikdy tři tečky)
+            return `<div data-bcol="${column.round}" class="flex w-[200px] shrink-0 snap-start flex-col pr-4">
+                <div class="sticky top-0 z-10 bg-slate-50 pb-1 dark:bg-slate-900"><p class="wrap-anywhere text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(column.name)}</p><p class="wrap-anywhere text-[10px] font-bold leading-tight ${column.current ? 'text-gold-700 dark:text-gold-300' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(sub)}${column.cards.length > 1 ? ` · ${column.cards.length} zápasů` : ''}</p></div>
                 <div class="flex flex-1 flex-col">${body}</div>
             </div>`;
         }).join('');
         const champion = bracket.champion ? players.get(bracket.champion) : null;
         const cup = `<div data-bcol="cup" class="flex w-[84px] shrink-0 snap-start flex-col">
-            <div class="sticky top-0 z-10 bg-slate-50 pb-1 dark:bg-slate-900"><p class="truncate text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">Vítěz</p><p class="truncate text-[10px] font-bold leading-tight text-slate-500 dark:text-slate-400">turnaje</p></div>
+            <div class="sticky top-0 z-10 bg-slate-50 pb-1 dark:bg-slate-900"><p class="wrap-anywhere text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">Vítěz</p><p class="wrap-anywhere text-[10px] font-bold leading-tight text-slate-500 dark:text-slate-400">turnaje</p></div>
             <div class="flex flex-1 flex-col items-center justify-center gap-1 text-center">
                 <span class="flex h-11 w-11 items-center justify-center rounded-full ${champion ? 'bg-gradient-to-br from-gold-300 to-gold-600 text-brand-950 shadow-md ring-2 ring-white/70 dark:ring-slate-700' : 'bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-600'}"><i data-lucide="trophy" class="h-6 w-6"></i></span>
-                ${champion ? `<button type="button" data-bp="${escapeHtml(bracket.champion)}" data-bk="cup" aria-pressed="${ctx.focus === bracket.champion}" aria-label="${escapeHtml(`${playerName(champion.player)}: vítěz turnaje, zvýraznit cestu pavoukem`)}" class="flex w-full flex-col items-center gap-0.5 rounded-lg px-0.5 py-0.5 ${ctx.focus === bracket.champion ? 'bg-gold-100 dark:bg-gold-900/40' : ''}">${avatarHtml(champion.player, 'h-7 w-7 text-sm')}<span class="line-clamp-2 break-words text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(champion.player))}</span></button>` : '<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">zatím nikdo</span>'}
+                ${champion ? `<button type="button" data-bp="${escapeHtml(bracket.champion)}" data-bk="cup" aria-pressed="${ctx.focus === bracket.champion}" aria-label="${escapeHtml(`${playerName(champion.player)}: vítěz turnaje, zvýraznit cestu pavoukem`)}" class="flex w-full flex-col items-center gap-0.5 rounded-lg px-0.5 py-0.5 ${ctx.focus === bracket.champion ? 'bg-gold-100 dark:bg-gold-900/40' : ''}">${avatarHtml(champion.player, 'h-7 w-7 text-sm')}<span class="wrap-anywhere break-words text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(champion.player))}</span></button>` : '<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">zatím nikdo</span>'}
             </div>
         </div>`;
         const chip = 'flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 active:scale-95';
@@ -15196,7 +15202,7 @@
         const controls = `<div class="flex flex-wrap items-center gap-1.5">
             ${start > 1 ? `<button type="button" data-b-full aria-pressed="${full}" class="${chip} ${full ? on : off}"><i data-lucide="network" class="h-3.5 w-3.5"></i>Celý pavouk</button>` : ''}
             ${playing ? `<button type="button" data-b-me class="${chip} ${off}"><i data-lucide="crosshair" class="h-3.5 w-3.5"></i>Moje místo</button>` : ''}
-            ${bracketFocus ? `<button type="button" data-b-clear class="${chip} bg-gold-100 text-gold-900 ring-gold-400 dark:bg-gold-900/40 dark:text-gold-100 dark:ring-gold-600"><i data-lucide="x" class="h-3.5 w-3.5"></i><span class="max-w-[9rem] truncate">${escapeHtml(playerName((players.get(bracketFocus) || {}).player))}</span></button>` : ''}
+            ${bracketFocus ? `<button type="button" data-b-clear class="${chip} bg-gold-100 text-gold-900 ring-gold-400 dark:bg-gold-900/40 dark:text-gold-100 dark:ring-gold-600"><i data-lucide="x" class="h-3.5 w-3.5"></i><span class="max-w-[9rem] wrap-anywhere">${escapeHtml(playerName((players.get(bracketFocus) || {}).player))}</span></button>` : ''}
         </div>`;
         return `${controls}
             <div id="bracket-scroll" tabindex="0" role="region" aria-label="Pavouk turnaje, posouvej do stran" data-from="${from}" data-focus-round="${focusRound}" class="-mx-5 max-h-[60dvh] snap-x snap-mandatory scroll-pl-5 overflow-auto overscroll-x-contain">
@@ -15250,7 +15256,7 @@
                 ${state.canLeave ? `<button type="button" data-t-leave class="${SECONDARY_BUTTON}" ${tournamentBusy ? 'disabled' : ''}>Odhlásit se</button>` : ''}
                 <details data-keep="entries" class="group rounded-2xl bg-slate-100/70 p-1.5 dark:bg-slate-800/50">
                     <summary class="flex cursor-pointer list-none items-center gap-2 px-1.5 py-1 text-[13px] font-black text-slate-800 dark:text-slate-100 [&::-webkit-details-marker]:hidden"><span class="flex-1">Přihlášení hráči (${entries.length})</span><i data-lucide="chevron-down" class="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180 dark:text-slate-400"></i></summary>
-                    <ol id="tournament-entries" class="mt-1.5 flex flex-col gap-1">${entries.map((entry, index) => `<li class="flex items-center gap-2 rounded-xl bg-white px-2 py-1 dark:bg-slate-800"><span class="w-6 text-center text-[11px] font-black text-slate-500 dark:text-slate-400">${index + 1}</span>${avatarHtml(entry.player, 'h-7 w-7 text-sm')}<span class="min-w-0 flex-1 truncate text-[12.5px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${entry.user_id === user.id ? ' (ty)' : ''}</span></li>`).join('')}</ol>
+                    <ol id="tournament-entries" class="mt-1.5 flex flex-col gap-1">${entries.map((entry, index) => `<li class="flex items-center gap-2 rounded-xl bg-white px-2 py-1 dark:bg-slate-800"><span class="w-6 text-center text-[11px] font-black text-slate-500 dark:text-slate-400">${index + 1}</span>${avatarHtml(entry.player, 'h-7 w-7 text-sm')}<span class="min-w-0 flex-1 wrap-anywhere text-[12.5px] font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${entry.user_id === user.id ? ' (ty)' : ''}</span></li>`).join('')}</ol>
                 </details>
                 ${rules}`;
         } else {
@@ -15277,7 +15283,7 @@
                 ${state.role === 'player' || (state.phase === 'finished' && state.playing) ? `<div class="sticky top-11 z-20 -mx-1 -my-1 bg-slate-50 px-1 py-1 dark:bg-slate-900"><div id="tournament-status" class="flex items-center gap-2.5 rounded-2xl bg-gold-50 p-2.5 ring-1 ring-gold-300/70 dark:bg-gold-900/20 dark:ring-gold-700/60"><p class="min-w-0 flex-1 text-[13px] font-bold leading-snug text-slate-800 dark:text-slate-100">${state.roundName ? `<span class="font-black">${escapeHtml(state.roundName)}:</span> ` : ''}${escapeHtml(status)}</p>${state.step === 'play' || state.step === 'resume' ? `<button type="button" data-t-play class="shrink-0 rounded-xl bg-gold-500 px-3.5 py-2 text-[13px] font-black text-brand-950 shadow-sm active:scale-[0.97]">${state.step === 'resume' ? 'Pokračovat' : 'Hrát'}</button>` : ''}</div></div>` : `<p id="tournament-status" class="text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(status)}</p>`}
                 ${tourShareButtons(shareCard)}
                 ${lastBreakdown}
-                ${podium.length ? `<ol id="tournament-podium" class="flex flex-col gap-1">${podium.map(entry => `<li class="flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 shadow-sm dark:bg-slate-800 ${entry.user_id === user.id ? 'ring-2 ring-brand-600' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}"><span class="flex w-8 shrink-0 items-center justify-center gap-0.5 text-sm font-black ${medals[entry.place - 1]}">${entry.place}.${entry.place === 1 ? '<i data-lucide="trophy" class="h-3.5 w-3.5"></i>' : ''}</span>${avatarHtml(entry.player, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 truncate text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${entry.user_id === user.id ? ' (ty)' : ''}</span></li>`).join('')}</ol>` : ''}
+                ${podium.length ? `<ol id="tournament-podium" class="flex flex-col gap-1">${podium.map(entry => `<li class="flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 shadow-sm dark:bg-slate-800 ${entry.user_id === user.id ? 'ring-2 ring-brand-600' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}"><span class="flex w-8 shrink-0 items-center justify-center gap-0.5 text-sm font-black ${medals[entry.place - 1]}">${entry.place}.${entry.place === 1 ? '<i data-lucide="trophy" class="h-3.5 w-3.5"></i>' : ''}</span>${avatarHtml(entry.player, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${entry.user_id === user.id ? ' (ty)' : ''}</span></li>`).join('')}</ol>` : ''}
                 ${rankingHtml(view, user.id)}`;
             body += `
                 ${hasBracket ? `<div role="group" aria-label="Pohled na turnaj" class="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800">${[['rounds', 'Seznam kol'], ['bracket', 'Pavouk']].map(([mode, title]) => `<button type="button" data-t-mode="${mode}" aria-pressed="${(mode === 'bracket') === bracketOn}" class="rounded-lg px-2 py-1.5 text-[13px] font-black ${(mode === 'bracket') === bracketOn ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300'}">${title}</button>`).join('')}</div>` : ''}
@@ -15441,10 +15447,10 @@
             <button type="button" data-archive-open="${id}" class="flex w-full items-center gap-2.5 rounded-2xl bg-white p-2.5 text-left shadow-sm active:scale-[0.99] dark:bg-slate-800 ${played ? 'ring-2 ring-brand-600/70 dark:ring-brand-400/70' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}">
                 <span class="relative shrink-0">${face}${winner ? cup : ''}</span>
                 <span class="min-w-0 flex-1">
-                    <span data-archive-week class="block truncate text-[13.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${Tournament.isSpecial(tournament) ? `${escapeHtml(tournament.title)} · ${escapeHtml(Tournament.dateLabel(tournament.week_start))}` : `Týden ${escapeHtml(Tournament.archiveWeekLabel(tournament.week_start))}`}</span>
-                    <span class="block truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${Tournament.isSpecial(tournament) ? 'Speciální turnaj' : escapeHtml(challengeTopicTitle(tournament.topic))}${tournament.size ? ` · ${escapeHtml(Tournament.playersWord(tournament.size))}` : ''}</span>
-                    <span data-archive-winner class="mt-0.5 flex min-w-0 items-center gap-1 text-[12px] font-bold text-slate-700 dark:text-slate-200"><span class="shrink-0 font-black text-gold-700 dark:text-gold-300">Vítěz:</span><span class="truncate">${winner ? `${escapeHtml(playerName(winner.player))}${winner.user_id === meId ? ' (ty)' : ''}` : 'neznámý'}</span></span>
-                    ${me ? `<span data-archive-me class="mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-full px-2 py-0.5 text-[11px] font-black ${medal ? 'bg-gold-100 text-gold-900 dark:bg-gold-900/50 dark:text-gold-100' : 'bg-brand-50 text-brand-800 dark:bg-brand-900/50 dark:text-brand-100'}">${medal ? '<i data-lucide="medal" class="h-3 w-3 shrink-0"></i>' : ''}${escapeHtml(me)}</span>` : ''}
+                    <span data-archive-week class="block wrap-anywhere text-[13.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${Tournament.isSpecial(tournament) ? `${escapeHtml(tournament.title)} · ${escapeHtml(Tournament.dateLabel(tournament.week_start))}` : `Týden ${escapeHtml(Tournament.archiveWeekLabel(tournament.week_start))}`}</span>
+                    <span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${Tournament.isSpecial(tournament) ? 'Speciální turnaj' : escapeHtml(challengeTopicTitle(tournament.topic))}${tournament.size ? ` · ${escapeHtml(Tournament.playersWord(tournament.size))}` : ''}</span>
+                    <span data-archive-winner class="mt-0.5 flex min-w-0 items-center gap-1 text-[12px] font-bold text-slate-700 dark:text-slate-200"><span class="shrink-0 font-black text-gold-700 dark:text-gold-300">Vítěz:</span><span class="wrap-anywhere">${winner ? `${escapeHtml(playerName(winner.player))}${winner.user_id === meId ? ' (ty)' : ''}` : 'neznámý'}</span></span>
+                    ${me ? `<span data-archive-me class="mt-1 inline-flex max-w-full items-center gap-1 wrap-anywhere rounded-full px-2 py-0.5 text-[11px] font-black ${medal ? 'bg-gold-100 text-gold-900 dark:bg-gold-900/50 dark:text-gold-100' : 'bg-brand-50 text-brand-800 dark:bg-brand-900/50 dark:text-brand-100'}">${medal ? '<i data-lucide="medal" class="h-3 w-3 shrink-0"></i>' : ''}${escapeHtml(me)}</span>` : ''}
                 </span>
                 <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"></i>
             </button>
@@ -15561,7 +15567,7 @@
             return `<li data-podium="${place}" ${mine ? 'data-me' : ''} class="${look.order} flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
                 ${place === 1 ? '<i data-lucide="crown" class="h-5 w-5 text-gold-500 dark:text-gold-300"></i>' : ''}
                 ${avatarHtml(entry.player, look.face)}
-                <span class="line-clamp-2 w-full break-words text-center text-[12px] font-black leading-tight ${mine ? 'text-brand-700 dark:text-brand-200' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(playerName(entry.player))}${mine ? ' (ty)' : ''}</span>
+                <span class="wrap-anywhere w-full break-words text-center text-[12px] font-black leading-tight ${mine ? 'text-brand-700 dark:text-brand-200' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(playerName(entry.player))}${mine ? ' (ty)' : ''}</span>
                 <span class="flex w-full ${look.step} items-start justify-center rounded-t-xl pt-1 text-base font-black ${look.tone} ${mine ? 'ring-2 ring-brand-600 dark:ring-brand-400' : ''}"><span class="sr-only">místo </span>${place}.</span>
             </li>`;
         };

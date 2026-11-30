@@ -838,6 +838,22 @@
 
     const NICE_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
     const CHAR = 6.1;
+    // Výška řádku popisku (px): dlouhý popisek má víc řádků nad pruhem
+    const LINE = 14;
+    // Popisek po slovech do řádků nejvýš room znaků (nikdy se nezkracuje třemi tečkami); slovo delší než řádek se rozdělí
+    const wrapLabel = (text, room) => {
+        const lines = [];
+        let line = '';
+        for (let word of String(text).split(' ').filter(Boolean)) {
+            while (word.length > room) { if (line) { lines.push(line); line = ''; } lines.push(word.slice(0, room)); word = word.slice(room); }
+            if (!word) continue;
+            if (!line) line = word;
+            else if (line.length + 1 + word.length <= room) line = `${line} ${word}`;
+            else { lines.push(line); line = word; }
+        }
+        if (line) lines.push(line);
+        return lines.length ? lines : [''];
+    };
     const chronologyLayout = (spec, width, height) => {
         const rows = (spec && spec.rows) || [];
         const years = [...rows.flatMap(row => [row.from, row.to]), ...(spec.band ? [spec.band.from, spec.band.to] : [])].filter(Number.isFinite);
@@ -858,18 +874,18 @@
         const placed = rows.map((row, i) => {
             const x1 = x(row.from);
             const x2 = row.point ? x1 : Math.max(x(row.to), x1 + 6);
-            // Dlouhý název se zkrátí (roky zůstanou celé)
+            // Dlouhý název se zalomí do víc řádků nad pruhem (nikdy se nezkracuje třemi tečkami); roky zůstanou celé za názvem
             const room = Math.floor((right - left) / CHAR);
-            const name = row.label.length + row.sub.length + 1 > room ? `${row.label.slice(0, Math.max(6, room - row.sub.length - 2)).trimEnd()}…` : row.label;
-            const text = `${name} ${row.sub}`;
-            const textWidth = text.length * CHAR;
+            const lines = wrapLabel(`${row.label} ${String(row.sub).replace(/ /g, '\u00a0')}`, room);
+            const text = lines.join(' ');
+            const textWidth = Math.max(...lines.map(line => line.length)) * CHAR;
             // Popisek nad pruhem: od začátku pruhu, a když by vyčníval, zarovnaný ke konci (nikdy mimo osu)
             let anchor = 'start';
             let tx = x1;
             if (tx + textWidth > right) { anchor = 'end'; tx = Math.max(x2, left + textWidth); }
             if (anchor === 'end' && tx > right) tx = right;
             const y = top + i * rowHeight;
-            return { ...row, text, x1, x2, y, barY: y + rowHeight - 12, textY: y + rowHeight - 16, tx, anchor };
+            return { ...row, text, lines, lineHeight: LINE, x1, x2, y, barY: y + rowHeight - 12, textY: y + rowHeight - 16, tx, anchor };
         });
         const axisY = top + rows.length * rowHeight + 4;
         const ticks = [];

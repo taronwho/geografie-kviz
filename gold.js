@@ -247,7 +247,7 @@
             </div>
             <div class="flex items-center justify-between gap-2">
                 ${slotsHtml(filled, { fresh, size: 'h-6 w-6' })}
-                ${ready > 0 ? `<button type="button" data-action="gold-chest" class="btn-3d gold-cta inline-flex min-h-[2.5rem] min-w-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-black">${chestArt('h-6 w-6 -my-1')}<span class="truncate">Otevřít truhlu</span></button>`
+                ${ready > 0 ? `<button type="button" data-action="gold-chest" class="btn-3d gold-cta inline-flex min-h-[2.5rem] min-w-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-black">${chestArt('h-6 w-6 -my-1')}<span class="wrap-anywhere">Otevřít truhlu</span></button>`
                     : `<span class="text-[11px] font-bold tabular-nums text-gold-900 dark:text-gold-100">${Math.min(filled, SHARDS)} z ${SHARDS}</span>`}
             </div>
         </div>`;

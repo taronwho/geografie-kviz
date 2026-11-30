@@ -30,6 +30,7 @@ Na nízkém displeji je dlaždice vodorovná: obrázek je vedle textu.
 Pravidla pro všechno nové (platí v celé hře):
 - **Přísná CSP**: žádné inline styly ani skripty. Animace dělej třídami v `src/input.css` (`@keyframes`), nebo přes Web Animations API (`element.animate`); `element.style.x = …` z JS je povolené. Po změně tříd spusť `npm run build:css`.
 - **Telefon na prvním místě**: okna se vejdou bez posouvání na 360×640 a 390×780 (testy `tests/e2e-dialogs-fit.test.js` a `tests/e2e-ui-audit.test.js`). Dotykové plochy aspoň 40 px a kontrast v obou režimech.
+- **Text se nikdy nezkracuje třemi tečkami** („Super vzácné vejce · líh…“ je chyba): žádné `truncate`, `line-clamp-*`, `text-ellipsis`, `text-overflow: ellipsis` ani zkracování řetězce v JS (`slice` + „…“). Dlouhý text se zalomí na další řádek (třída `wrap-anywhere` ze `src/input.css`, u úzkých dlaždic navíc `hyphens-auto`), nebo se přeformuluje kratší, zmenší písmo či změní rozvržení (třeba ukazatel pod podtitulek místo vedle něj). Jména hráčů, skupin a sov jsou vždy celá. Když se pak obrazovka nevejde, zhustí se mezery (`short:`), ne text. Hlídá `tests/no-ellipsis.test.js`.
 - **`prefers-reduced-motion`**: všechny pohyby mají klidnou variantu, tedy jen prolnutí, nebo nic.
 - **Texty**:
   - česky a genderově neutrálně (ne „získal jsi“, ale „získáváš“ nebo „máš“);

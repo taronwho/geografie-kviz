@@ -332,7 +332,7 @@
                 <div class="w-full rounded-2xl bg-white/10 p-2.5 text-left" data-kr-discovery>
                     <p class="text-[11px] font-black uppercase tracking-wider text-gold-300">Objev týdne</p>
                     <p class="text-base font-black leading-tight">${s.learned ? `${plural(s.learned, 'nová poznaná položka', 'nové poznané položky', 'nových poznaných položek')}` : 'Tentokrát bez nových položek'}</p>
-                    ${example ? `<p class="mt-0.5 truncate text-[13px] font-semibold text-white/90">Třeba <b class="text-white" data-kr-example>${esc(example)}</b>${s.example.topic && topicOf(s.example.topic) ? ` · ${esc(topicOf(s.example.topic).title)}` : ''}</p>` : s.learned ? '' : '<p class="mt-0.5 text-[13px] font-semibold text-white/90">Každá nová správná odpověď se zapíše do kroniky.</p>'}
+                    ${example ? `<p class="mt-0.5 wrap-anywhere text-[13px] font-semibold text-white/90">Třeba <b class="text-white" data-kr-example>${esc(example)}</b>${s.example.topic && topicOf(s.example.topic) ? ` · ${esc(topicOf(s.example.topic).title)}` : ''}</p>` : s.learned ? '' : '<p class="mt-0.5 text-[13px] font-semibold text-white/90">Každá nová správná odpověď se zapíše do kroniky.</p>'}
                 </div>`;
         } else if (page === 'souboje') {
             const c = s.challenges;

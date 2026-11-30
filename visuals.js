@@ -220,10 +220,12 @@
             const fill = CHRONOLOGY_FILL[row.role] || CHRONOLOGY_FILL.wrong;
             if (row.point) svg.appendChild(svgElement('circle', { cx: row.x1, cy: row.barY + 4, r: 6, 'stroke-width': 2, class: `${fill} stroke-white dark:stroke-slate-800` }));
             else svg.appendChild(svgElement('rect', { x: row.x1, y: row.barY, width: Math.max(row.x2 - row.x1, 6), height: 8, rx: 4, class: fill }));
-            svg.appendChild(svgText(row.text, {
-                x: row.tx, y: row.textY, 'text-anchor': row.anchor, 'font-size': 12, 'font-weight': row.role === 'wrong' ? 600 : 800,
+            // Dlouhý popisek má víc řádků (poslední těsně nad pruhem, předchozí nad ním), nikdy se nezkracuje třemi tečkami
+            const lines = row.lines || [row.text];
+            lines.forEach((line, index) => svg.appendChild(svgText(line, {
+                x: row.tx, y: row.textY - (lines.length - 1 - index) * (row.lineHeight || 14), 'text-anchor': row.anchor, 'font-size': 12, 'font-weight': row.role === 'wrong' ? 600 : 800,
                 'paint-order': 'stroke', 'stroke-width': 3, 'stroke-linejoin': 'round', class: `${CHRONOLOGY_TEXT[row.role] || CHRONOLOGY_TEXT.wrong} stroke-white dark:stroke-slate-800`
-            }));
+            })));
         }
         container.prepend(svg);
     };
