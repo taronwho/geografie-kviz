@@ -403,6 +403,48 @@ test('Soví les: dárek od dospělé sovy jen jednou za den, šance asi čtvrtin
     assert.ok(days > 25 && days < 80, `${days} dárků`);
 });
 
+test('větve v lese: sova jde přesadit na libovolnou větev i stránku, obsazená se vymění, ostatní zůstanou, sloučení drží novější', () => {
+    const s = hatched();
+    for (let i = 0; i < 8; i++) s.c[`les-${i}`] = { ...s.c['e-prvni'], w: 'forest', gn: 70, at: 10 + i, pe: -1, peAt: 0 };
+    const slots = Nest.forestSlots(s);
+    assert.deepEqual(Object.keys(slots).map(Number), [0, 1, 2, 3, 4, 5, 6, 7], 'bez výběru v pořadí příletu');
+    assert.equal(slots[0], 'les-0');
+    assert.equal(Nest.forestPages(s), 2);
+    // Na volnou větev na 3. stránce
+    const a = Nest.movePerch(s, 'les-0', 14, 100);
+    assert.ok(a.ok && a.moved && !a.swapped);
+    let after = Nest.forestSlots(a.state);
+    assert.equal(after[14], 'les-0');
+    assert.equal(after[0], undefined, 'uvolněná větev zůstane volná, nikdo se nepřesune');
+    assert.equal(after[1], 'les-1');
+    assert.equal(Nest.forestPages(a.state), 3);
+    // Na obsazenou větev: výměna
+    const b = Nest.movePerch(a.state, 'les-3', 14, 200);
+    assert.equal(b.swapped, 'les-0');
+    after = Nest.forestSlots(b.state);
+    assert.deepEqual([after[14], after[3]], ['les-3', 'les-0']);
+    assert.equal(Nest.movePerch(b.state, 'e-prvni', 2).ok, false, 'sova v hnízdě se nepřesazuje');
+    assert.equal(Nest.movePerch(b.state, 'les-1', Nest.MAX_PERCH).ok, false);
+    // Nová sova v lese sedne na první volnou větev (0)
+    const sent = JSON.parse(JSON.stringify(b.state));
+    sent.c.nova = { ...sent.c['les-1'], at: 999, pe: -1, peAt: 0 };
+    assert.equal(Nest.forestSlots(sent)[0], 'nova');
+    // Uložení přežije čištění; sloučení s jiným zařízením vezme novější přesazení
+    const parsed = Nest.parse(JSON.parse(JSON.stringify(b.state)));
+    assert.equal(parsed.c['les-3'].pe, 14);
+    const other = Nest.movePerch(s, 'les-3', 20, 300).state;
+    const merged = Nest.merge(b.state, other);
+    assert.equal(Nest.forestSlots(merged)[20], 'les-3', 'novější přesazení vyhraje');
+    assert.equal(new Set(Object.values(Nest.forestSlots(merged))).size, 8, 'žádná sova se neztratí ani nezdvojí');
+    // Návrat do hnízda a zpět: sova sedne na první volnou větev
+    const empty = JSON.parse(JSON.stringify(merged));
+    delete empty.c['e-prvni'];
+    const home = Nest.bringHome(empty, 'les-3', at(80), 400);
+    assert.ok(home.ok);
+    assert.equal(home.state.c['les-3'].pe, -1);
+    assert.equal(Nest.forestSlots(Nest.sendToForest(home.state, 'les-3', 500).state)[0], 'les-3', 'zpátky v lese na první volné větvi');
+});
+
 test('vypuštění do divočiny: jen sova z lesa, natrvalo do vzpomínek, peříčka na rozloučenou jen jednou, sloučení ji nevrátí', () => {
     const s = hatched();
     s.c['e-prvni'] = { ...s.c['e-prvni'], w: 'forest', gn: 70, adult: at(70) };
