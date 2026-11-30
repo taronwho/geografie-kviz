@@ -14,7 +14,6 @@
 #    sytost se přepočítá poměrem k průměru těla a světlost se posune o krok barvy. Žádné prosté otočení odstínu.
 #  - Třpytivá barva má navíc jemně zesílené odlesky; vlastní třpyt (jiskřičky) dělá hra v CSS (src/input.css .hn-sparkle).
 # Spuštění: python3 scripts/hnizdo-barvy.py [druh …] [--preview=soubor.png] [--dark] [--only-preview]   (Pillow, numpy, opencv; druhy paralelně)
-#          python3 scripts/hnizdo-barvy.py --pamlsky   (zástupné zdroje barevných pamlsků, pak scripts/hnizdo-art.py predmet-<pamlsek>)
 import os, sys
 import numpy as np
 import cv2
@@ -264,31 +263,6 @@ def build(sp, colors=None, write=True):
     return made
 
 
-# Barevné pamlsky (nest.js ITEMS[…].tone): dočasné zdroje branding/hnizdo/predmet-<pamlsek>.png přebarvené ze zlatého pamlsku
-# (zlatá kulička → barva pamlsku), dokud nebudou vlastní obrázky (docs/OBRAZKY.md oddíl 50). WebP z nich dělá scripts/hnizdo-art.py
-# jako z ostatních předmětů. Vlastní obrázek z generátoru stačí uložit pod stejným názvem (a tenhle krok už nespouštět).
-TREATS = {
-    'predmet-boruvky': {'h': 285, 'c': 0.13, 'l': -0.2},
-    'predmet-koprivy': {'h': 135, 'c': 0.14, 'l': -0.12},
-    'predmet-krevetky': {'h': 25, 'c': 0.14, 'l': -0.02},
-    'predmet-orisky': {'h': 62, 'c': 0.08, 'l': -0.25},
-}
-
-
-def treats():
-    src = os.path.join(ROOT, 'branding', 'hnizdo')
-    rgb = np.asarray(Image.open(os.path.join(src, 'predmet-zlaty-pamlsek.png')).convert('RGB')).astype(np.float32)
-    rule = {'hue': [(55, 115)], 'cmin': 0.08}
-    w, lab, C, h = body_weight(rgb, rule)
-    sel = w > 0.6
-    ref = {'h': float(np.median(h[sel])), 'c': float(np.median(C[sel])), 'L': float(np.median(lab[..., 0][sel]))}
-    for name, target in TREATS.items():
-        out = recolor(rgb, w, lab, C, h, rule, target, ref)
-        path = os.path.join(src, name + '.png')
-        Image.fromarray(out.round().clip(0, 255).astype(np.uint8), 'RGB').save(path, optimize=True)
-        print(path)
-
-
 def build_one(sp):
     build(sp)
     return sp
@@ -321,9 +295,6 @@ if __name__ == '__main__':
     opts = dict(a[2:].split('=', 1) if '=' in a else (a[2:], '1') for a in sys.argv[1:] if a.startswith('--'))
     # Bez výčtu druhů jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
     species = args or [sp for sp in SPECIES if os.path.exists(os.path.join(SRC, f'hnizdo-{sp}-5.webp'))]
-    if 'pamlsky' in opts:
-        treats()
-        sys.exit(0)
     if 'only-preview' not in opts:
         # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 6)
         from multiprocessing import Pool

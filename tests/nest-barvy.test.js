@@ -30,7 +30,8 @@ test('barvy: jen super vzácní tvorové, sovy mají jen původní; jména jsou 
     }
     for (const [id, col] of Object.entries(Nest.COLORS)) {
         assert.match(col.name, /^\p{Lu}\p{Ll}+(á|í)( \p{Ll}+á)?$/u, `${id}: ${col.name}`);
-        if (col.tier === 'vzor') { assert.ok(col.only && col.only.length, id); assert.equal(col.ready, false, `${id}: vzor bez obrázků se nesmí nabízet`); }
+        // Vzor jen pro své druhy; nabízí se (ready není false), jen když má obrázek (tělo, výrazy a křídla ověří test obrázků)
+        if (col.tier === 'vzor') { assert.ok(col.only && col.only.length, id); if (col.ready !== false) for (const sp of col.only) assert.ok(fs.existsSync(path.join(ROOT, Nest.owlArt(`${sp}~${id}`, 5))), `${id}: obrázek ${sp}`); }
     }
     assert.equal(Nest.colorOf(creature({ sp: 'sycek', eg: { s: 'ovalne-hladke', c: 'modra' }, gn: 80, adult: DAY })), 'puvodni');
 });
@@ -42,8 +43,11 @@ test('určení barvy: deterministicky ze semínka, asi 70 % běžné, 25 % vzác
     const tier = (t) => share(list, id => Nest.COLORS[id].tier === t);
     assert.ok(Math.abs(tier('bezne') - 0.7) < 0.03, `běžné ${tier('bezne')}`);
     assert.ok(Math.abs(tier('vzacne') - 0.25) < 0.03, `vzácné ${tier('vzacne')}`);
-    assert.ok(Math.abs(tier('trpytiva') - 0.05) < 0.015, `třpytivé ${tier('trpytiva')}`);
-    assert.equal(share(list, id => Nest.COLORS[id].tier === 'vzor'), 0);
+    // Super vzácné: třpytivá a vzory druhu (dráček: Kostlivá) dohromady asi 5 %
+    const superShare = tier('trpytiva') + tier('vzor');
+    assert.ok(Math.abs(superShare - 0.05) < 0.015, `třpytivé a vzory ${superShare}`);
+    assert.ok(tier('vzor') > 0.01, 'vzor se nabízí');
+    assert.equal(share(roll(creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' } })), id => Nest.COLORS[id].tier === 'vzor'), 0, 'cizí vzor ne');
     // Sova: vždy původní
     assert.equal(Nest.rollColor('s1', 'a', creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' } })), 'puvodni');
 });
@@ -199,7 +203,9 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     assert.equal(Nest.owlArt('dracek~rubinova', 5, 'stastne'), 'icons/hnizdo/barvy/hnizdo-dracek-5-stastne-rubinova.webp');
     assert.equal(Nest.owlArt('dracek~rubinova', 4), 'icons/hnizdo/hnizdo-dracek-4.webp', 'vzácná barva nemá nádech');
     assert.equal(Nest.owlArt('dracek~mechova', 3), 'icons/hnizdo/hnizdo-dracek-3.webp');
-    assert.equal(Nest.owlArt('dracek~kostliva', 5), 'icons/hnizdo/hnizdo-dracek-5.webp', 'vzor bez obrázku = původní');
+    assert.equal(Nest.owlArt('dracek~kostliva', 5), 'icons/hnizdo/barvy/hnizdo-dracek-5-kostliva.webp', 'vzor s obrázkem');
+    assert.equal(Nest.owlArt('dracek~kostliva', 4), 'icons/hnizdo/hnizdo-dracek-4.webp', 'vzor nemá nádech');
+    assert.equal(Nest.owlArt('robot~kostliva', 5), 'icons/hnizdo/hnizdo-robot-5.webp', 'cizí vzor = původní');
     assert.equal(Nest.wingArt('robot~zlata', 5), '');
     assert.equal(Nest.maskArt(Nest.owlArt('fenix~zlata', 5, 'mrk')), 'icons/hnizdo/hnizdo-fenix-5-scena.webp');
     assert.equal(Nest.maskArt(Nest.wingArt('fenix~zlata', 5)), 'icons/hnizdo/hnizdo-fenix-5-kridla-scena.webp');

@@ -170,11 +170,12 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await tab.waitForSelector('#dialog-overlay [data-nest-color-hint="pulnocni"]');
         assert.match(await tab.textContent('#dialog-overlay [data-nest-color-hint]'), /Pomalu se barví do půlnoční modři/);
         await closeDialog(tab);
-        // Krmení pamlskem: v okně je vidět, co pamlsek udělá, po podání fakt od Mudrlanta a den v c.tr
-        await tab.click('[data-action="nest-care"][data-need="hlad"]');
-        await tab.waitForSelector('#dialog-overlay [data-use="krevetky"]');
-        assert.match(await tab.textContent('#dialog-overlay [data-use="krevetky"] [data-treat-note]'), /k růžové a korálové/);
-        await tab.click('#dialog-overlay [data-use="krevetky"]');
+        // Krmení pamlskem: pamlsek je v inventáři pod Nakrmit, karta ukáže, co udělá; po podání fakt od Mudrlanta a den v c.tr
+        await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+        const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="krevetky"]';
+        await tab.waitForSelector(card);
+        assert.match(await tab.textContent(card), /Hlad \+1 · k\u00a0růžové a\u00a0korálové/);
+        await tab.click(card);
         await tab.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return s.c.t1.tr && Object.values(s.c.t1.tr).includes('krevetky'); });
         await tab.waitForFunction(() => /Plameňáci/.test(document.body.textContent));
         const state = await nestState(tab);

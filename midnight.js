@@ -1,4 +1,4 @@
-// Půlnoční výzva (docs/SOVICKA.md oddíl 20): silvestrovský kvíz „12 úderů půlnoci“. Hraje se jen od 31. 12. 18:00 do 1. 1. 23:59
+// Půlnoční výzva (docs/SOVICKA.md oddíl 21): silvestrovský kvíz „12 úderů půlnoci“. Hraje se jen od 31. 12. 18:00 do 1. 1. 23:59
 // (pražský čas); 31. 12. dopoledne a odpoledne ukáže záložka Dnes jen upoutávku, jindy nic. Dvanáct otázek z dvanácti různých témat
 // (každé téma jednou, pořadí náhodné v každém pokusu), prvních osm ze známých položek, poslední čtyři údery i z méně známých; tři údery
 // (VYROCI) dají přednost položce, která má v roce Silvestra kulaté výročí (25, 50, 75… let od roku, ke kterému patří). Kdo dohraje

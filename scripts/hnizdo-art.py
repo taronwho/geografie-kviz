@@ -59,6 +59,12 @@
 #    velké souvislé změny (křídla; tenké čáry z drobného překreslení a oči s kořenem zobáku nikdy): <tělo>-kridla.webp je vrstva jen
 #    s křídly přes tělo (jinde průhledná, takže pod ní dál fungují výrazy a mrkání) a <tělo>-kridla-scena.webp maska scény celé sovy
 #    se zvednutými křídly (mimo křídla přesně maska těla). Hra při protřepání střídá vrstvu a masku natvrdo ve stejném okamžiku.
+#  - Výjimečné vzory tvorů (docs/OBRAZKY.md oddíl 50, nest.js COLORS tier 'vzor'): zdroje branding/hnizdo/barvy/hnizdo-<druh>-5-<vzor>.png,
+#    výrazy hnizdo-<druh>-5-<výraz>-<vzor>.png a křídla hnizdo-<druh>-5-kridla-<vzor>.png (úpravy hotového těla v generátoru) →
+#    icons/hnizdo/barvy/ pod stejnými názvy jako přebarvené barvy (scripts/hnizdo-barvy.py), aby je hra brala stejně (Nest.owlArt).
+#    Tělo vzoru se zarovná na původní tělo (afinní ECC podle obličeje, jako křídla) a dostane jeho průhlednost a posun: maska scény
+#    zůstává z původního obrázku (Nest.maskArt) a sedí pixel po pixelu. Výrazy jsou vrstvy jen s očima proti tělu vzoru (zarovnané
+#    stejně), pootevřené oko z těla vzoru, křídla vrstva jen s křídly jako u ostatních.
 # Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
 # Spuštění: python3 scripts/hnizdo-art.py [název …] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
 import glob, importlib.util, os, re, sys
@@ -270,6 +276,53 @@ def owls(species, phase, wanted):
         # Vrstva jen s očima (přes tělo dá totéž co tělo s vloženýma očima); barva mimo oči z těla, ať okraj masky nemá lem
         rgb = body[..., :3] * (1 - m[..., None]) + expr[..., :3] * m[..., None]
         paths.append(save(np.dstack([rgb, m * body[..., 3]]), name, dy, quality=84))
+    return paths
+
+
+PATTERN = re.compile(r'^hnizdo-([a-z]+)-5-([a-z]+)\.png$')
+
+
+def patterns(wanted):
+    """Výjimečné vzory: tělo, výrazy, pootevřené oko a křídla do icons/hnizdo/barvy (viz hlavička)."""
+    paths = []
+    for path in sorted(glob.glob(os.path.join(SRC, 'barvy', 'hnizdo-*-5-*.png'))):
+        m = PATTERN.match(os.path.basename(path))
+        if not m or m.group(2) in EXPRESSIONS + [WINGS, WINK]: continue
+        sp, vzor = m.groups()
+        orig = f'hnizdo-{sp}-5'
+        name = f'barvy/{orig}-{vzor}'
+        exprs = [e for e in EXPRESSIONS if os.path.exists(src(f'barvy/{orig}-{e}-{vzor}'))]
+        wings = os.path.exists(src(f'barvy/{orig}-{WINGS}-{vzor}'))
+        if wanted and not any(n in wanted for n in [name, sp, vzor]): continue
+        body0 = owl_cutout(orig)
+        alpha = body0[..., 3]
+        dy = line_shift(alpha)
+        orig_rgb = raw(orig)
+        face = eye_region(orig_rgb, orig)
+        warp = align_frame(orig_rgb, raw(name), face)
+        move = (lambda a: cv2.warpAffine(a, warp, a.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)) if warp is not None else (lambda a: a)
+        if warp is not None: print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
+        pat_rgb = move(raw(name))
+        body = np.dstack([pat_rgb, alpha])
+        paths.append(save(body, name, dy))
+        for e in exprs:
+            ename = f'barvy/{orig}-{e}-{vzor}'
+            e_rgb = move(raw(ename))
+            mask = eye_mask(pat_rgb, e_rgb, alpha)
+            if e == 'zavrene':
+                paths.append(save(np.dstack([pat_rgb, one_eye(mask) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
+            rgb = pat_rgb * (1 - mask[..., None]) + e_rgb * mask[..., None]
+            paths.append(save(np.dstack([rgb, mask * alpha]), ename, dy, quality=84))
+        if wings:
+            wname = f'barvy/{orig}-{WINGS}-{vzor}'
+            frame_rgb = raw(wname)
+            frame = owl_cutout(wname)
+            w2 = align_frame(pat_rgb, frame_rgb, face)
+            if w2 is not None:
+                mv = lambda a, border: cv2.warpAffine(a, w2, a.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=border)
+                frame_rgb, frame = mv(frame_rgb, cv2.BORDER_REPLICATE), mv(frame, cv2.BORDER_CONSTANT)
+            wm = wing_mask(pat_rgb, frame_rgb, alpha, frame[..., 3], face)
+            paths.append(save(np.dstack([frame[..., :3], frame[..., 3] * wm]), wname, dy, quality=82))
     return paths
 
 
@@ -831,6 +884,8 @@ def main(wanted, preview_path):
     for species in SPECIES:
         for phase in PHASES:
             paths += owls(species, phase, wanted)
+    os.makedirs(os.path.join(OUT, 'barvy'), exist_ok=True)
+    paths += patterns(wanted)
     paths += eggs(wanted)
     paths += themed_eggs(wanted)
     paths += cracks(wanted)

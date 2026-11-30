@@ -8363,7 +8363,7 @@
         updateControlsUI();
     };
 
-    // --- Půlnoční výzva (midnight.js): silvestrovský kvíz za Novoroční vejce (docs/SOVICKA.md oddíl 20) ---
+    // --- Půlnoční výzva (midnight.js): silvestrovský kvíz za Novoroční vejce (docs/SOVICKA.md oddíl 21) ---
     // Hraje se obrazovkami režimů (druh 'midnight': karta odpovědi po každé otázce jako Přežití); úvod a výsledek má vlastní.
     // Čas určuje pražský čas zařízení (31. 12. od 18:00 do 1. 1. 23:59); ve vývojářském režimu jde přepínačem hrát kdykoli
     // (DEV_MIDNIGHT) a vejce se pak dává se zkušebním postupem (Hnízdo se zazálohuje, Vrátit můj postup ho vrátí).
