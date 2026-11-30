@@ -16,10 +16,10 @@ const fresh = () => Nest.acceptOffer(Nest.emptyState('dev1'), D0, 1).state;
 const give = (state, items, key = 'test|dar', day = D0) => { const s = JSON.parse(JSON.stringify(state)); s.g[key] = { d: day, i: items }; return s; };
 // Péče o vejce n dní po sobě (od dne „from“): každý den jedna dečka (dárek pod klíčem dne, ať se nesčítá se startovními)
 const warm = (state, from, n) => { let s = state; for (let i = 0; i < n; i++) { s = give(s, { decka: 1 }, `test|decka|${from + i}`, at(from + i)); const r = Nest.care(s, at(from + i), 'teplo', 'decka', 10); assert.ok(r.ok, r.reason); s = r.state; } return s; };
-// Celodenní péče o sovičku (krmení a koupel z předmětů, nálada a odpočinek zdarma)
+// Celodenní péče o sovičku (krmení, koupel a uspání z předmětů, nálada zdarma; od 30. 11. první uspání za den potřebuje lampičku)
 const careDay = (state, day) => {
-    let s = give(state, { brouci: 1, koupel: 1 }, `test|${day}`, day);
-    for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', null]]) {
+    let s = give(state, { brouci: 1, koupel: 1, lampicka: 1 }, `test|${day}`, day);
+    for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka']]) {
         const r = Nest.care(s, day, need, item, 10);
         assert.ok(r.ok, `${day} ${need}: ${r.reason}`);
         s = r.state;
@@ -85,7 +85,7 @@ test('sovička: celý seznam = den růstu, fáze 7/14/21/21, měřítko a dospě
     s = careDay(s, at(8));
     assert.equal(Nest.growth(owl(s)), 8);
     assert.equal(Nest.care(s, at(8), 'hlad', 'brouci').ok, false, 'na dnes hotovo');
-    assert.equal(Nest.balance(s).feathers, 7 * 4 + 2 + 2 + 1 + 1 + 2, 'peříčka: 7 dnů tepla s dečkou (péče a hotový den), péče s předměty i bez a hotový den');
+    assert.equal(Nest.balance(s).feathers, 7 * 4 + 2 + 2 + 1 + 2 + 2, 'peříčka: 7 dnů tepla s dečkou (péče a hotový den), péče s předměty i bez a hotový den');
     for (let d = 9; d < 15; d++) s = careDay(s, at(d));
     assert.equal(Nest.phaseOf(owl(s)), 2, 'po 7 dnech holátka mládě');
     assert.equal(Nest.scaleOf(owl(s)), 0.62);
@@ -93,9 +93,9 @@ test('sovička: celý seznam = den růstu, fáze 7/14/21/21, měřítko a dospě
     assert.equal(Nest.growth(owl(s)), 69);
     assert.equal(Nest.phaseOf(owl(s)), 4);
     assert.equal(Nest.personality(owl(s), 'e-prvni').id.length > 0, true);
-    const r = Nest.care(give(s, { brouci: 1, koupel: 1 }, 'x|1', at(70)), at(70), 'hlad', 'brouci');
+    const r = Nest.care(give(s, { brouci: 1, koupel: 1, lampicka: 1 }, 'x|1', at(70)), at(70), 'hlad', 'brouci');
     let t = r.state;
-    for (const [need, item] of [['cistota', 'koupel'], ['nalada', null], ['odpocinek', null]]) t = Nest.care(t, at(70), need, item).state;
+    for (const [need, item] of [['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka']]) t = Nest.care(t, at(70), need, item).state;
     const adult = t.c['e-prvni'];
     assert.equal(adult.w, 'nest', 'dospělá zůstane v hnízdě, dokud ji hráč nepošle do lesa');
     assert.equal(adult.gn, 70);
@@ -160,7 +160,8 @@ test('teplo vejce: jen s dečkou, Mudrlant dá 2 dečky na začátek, Kvíz dne 
     // Dečka je i lék na vyčerpání; v Tržnici za 12
     assert.equal(Nest.ITEMS.decka.cure, 'vycerpani');
     assert.ok(Nest.MARKET_ITEMS.includes('decka'));
-    assert.deepEqual(Nest.FREE_NEEDS, ['nalada', 'odpocinek']);
+    assert.deepEqual(Nest.FREE_NEEDS, ['nalada'], 'zdarma jen pomazlení (uspání od 30. 11. s předmětem)');
+    assert.deepEqual(Nest.REPEAT_NEEDS, ['nalada', 'odpocinek']);
 });
 
 test('migrace starých uložení: vejce v hnízdě dostane jednou 2 dečky, nic se neztratí, dospělé zůstanou v lese', () => {
@@ -246,7 +247,7 @@ test('nemoci: holátko bez odpočinku má rýmu, vejce bez tepla také; lék vyl
     assert.ok(cured.ok);
     assert.deepEqual(Nest.sickList(owl(cured.state)), []);
     // Nemocná neroste, ani když má hotový seznam
-    let t = Nest.care(s, at(13), 'odpocinek', null).state;
+    let t = Nest.care(s, at(13), 'odpocinek', 'lampicka').state;
     assert.equal(Nest.growth(owl(t)), 7);
     t = Nest.cure(give(t, { lekarnicka: 1 }, 'lek2'), at(13), 'lekarnicka').state;
     assert.equal(Nest.growth(owl(t)), 8, 'po vyléčení se den počítá');
@@ -308,7 +309,7 @@ test('lepší věci: zhruba jednou týdně, nejvýš jedna denně, pojistka po 2
 });
 
 test('strop běžných věcí: nad 30 se mění v peříčka', () => {
-    const s = give(hatched(), { brouci: 30 }, 'plno');
+    const s = give(hatched(), { brouci: 30 - 2 }, 'plno'); // + lampička a polštářek k vylíhnutí
     const before = Nest.balance(s).feathers;
     const r = Nest.reward(s, 'retezovka', { today: at(9), seed: 'x' });
     assert.equal(Nest.commonCount(Nest.balance(r.state).items), 30);
@@ -1232,4 +1233,162 @@ test('Vánoční krmítko: uložení a sloučení zařízení (nic se neztratí 
     assert.ok(Nest.krmitkoShown(f));
     f = Nest.release(f, hid, D0, 903).state;
     assert.ok(!Nest.krmitkoShown(f));
+});
+
+// Vánoční hýlek roste rychleji (docs/SOVICKA.md oddíl 17): vejce 3 dny, fáze 4/5/5/5, dospělý za 22 dní péče; ostatní druhy beze změny
+test('hýlek: vejce se vylíhne za 3 dny, každá fáze 4–5 dní (dospělý za 22 dní); ostatní druhy beze změny', () => {
+    assert.deepEqual(Nest.growOf('hyl'), [0, 3, 7, 12, 17, 22]);
+    for (const sp of Nest.SPECIES_IDS.filter(id => id !== 'hyl')) assert.deepEqual(Nest.growOf(sp), Nest.GROW, sp);
+    assert.deepEqual(Nest.growOf(''), Nest.GROW, 'běžné vejce (druh je překvapení) podle GROW');
+    const spans = Nest.growOf('hyl').slice(2).map((g, i) => g - Nest.growOf('hyl')[i + 1]);
+    assert.deepEqual(spans, [4, 5, 5, 5], 'fáze po 4–5 dnech');
+    // Vánoční vejce v krmítku: 3 dny tepla = líhne se, nadpis „líhnutí za X dní“ podle hýlka
+    let s = Nest.devEgg(fresh(), D0, { s: 'vanocni' }, 100).state;
+    const id = Nest.krmitkoId(s);
+    assert.equal(Nest.phaseInfo(s.c[id]).left, 3);
+    s = give(s, { decka: 5 }, 'test|decky-h');
+    for (let d = 1; d <= 2; d++) s = Nest.care(s, at(d), 'teplo', 'decka', 110 + d, 'krmitko').state;
+    assert.equal(Nest.phaseInfo(s.c[id]).left, 1);
+    assert.equal(Nest.hatchReady(s.c[id]), false);
+    s = Nest.care(s, at(3), 'teplo', 'decka', 113, 'krmitko').state;
+    assert.ok(Nest.hatchReady(s.c[id]), 'po 3 dnech tepla');
+    const before = Nest.balance(s).items;
+    const h = Nest.hatch(s, at(3), 'Červánek', 120, 'krmitko');
+    assert.ok(h.ok && h.sleep, 'k vylíhnutí lampička a polštářek');
+    s = h.state;
+    assert.equal((Nest.balance(s).items.lampicka || 0) - (before.lampicka || 0), 1);
+    // Mláďátko: 4 dny do Mláděte, pak 5, 5, 5 (péče každý den, uspání lampičkou)
+    const phases = [];
+    for (let d = 4; d <= 26; d++) {
+        let t = give(s, { brouci: 1, koupel: 1, lampicka: 1 }, `test|h${d}`, at(d));
+        for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka']]) {
+            const r = Nest.care(t, at(d), need, item, 200 + d, 'krmitko');
+            if (!r.ok) break;
+            t = r.state;
+        }
+        s = t;
+        phases.push(Nest.phaseOf(s.c[id]));
+    }
+    // Růst po dni d je d: 3 dny tepla vejce a pak každý den péče
+    assert.deepEqual(phases.slice(0, 4), [1, 1, 1, 2], 'Mládě po 4 dnech péče');
+    assert.equal(phases.indexOf(3), 3 + 5, 'Odrostlé mládě po dalších 5');
+    assert.equal(phases.indexOf(4), 3 + 5 + 5);
+    assert.equal(phases.indexOf(5), 3 + 5 + 5 + 5, 'dospělý za 22 dní péče');
+    assert.ok(Nest.isAdult(s.c[id]));
+    assert.equal(s.c[id].adult, at(22));
+    // „ještě X dní“ v záhlaví podle hýlka
+    const young = Nest.devPhase(s, at(30), 2, 300, 'krmitko').state;
+    assert.equal(Nest.growth(young.c[id]), 7);
+    assert.deepEqual([Nest.phaseInfo(young.c[id]).left, Nest.phaseInfo(young.c[id]).name], [5, 'Mládě']);
+    // Vývojář: fáze podle hýlka, vejce k líhnutí = 3 dny
+    const ready = Nest.devPhase(Nest.devEgg(fresh(), D0, { s: 'vanocni' }, 400).state, D0, 'ready', 401, 'krmitko').state;
+    assert.equal(Nest.growth(kid(ready)), 3);
+    assert.ok(Nest.hatchReady(kid(ready)));
+    const adult = Nest.devPhase(ready, D0, 5, 402, 'krmitko').state;
+    assert.equal(Nest.growth(kid(adult)), 22);
+    assert.ok(Nest.isAdult(kid(adult)));
+    // Sova ve stejném stavu růstu je pořád mládě (GROW beze změny)
+    const owlish = hatched();
+    owl(owlish).gn = 22 - Nest.growth(owl(owlish));
+    assert.equal(Nest.phaseOf(owl(owlish)), 2);
+    // Sloučení: dospělý hýlek zůstane dospělý (prahy podle druhu)
+    const m = Nest.merge(Nest.parse(JSON.parse(JSON.stringify(adult))), JSON.parse(JSON.stringify(ready)), D0, 500);
+    assert.ok(Nest.isAdult(kid(m)));
+});
+
+// Pohrát si a uspat jde kolikrát za den hráč chce: poprvé růst a peříčka, pak už jen pro radost (stav se nezmění)
+test('pohrát si a uspat znovu: zdarma a bez odměn, předmět se nespotřebuje; ostatní potřeby jen jednou', () => {
+    let s = careDay(hatched(), at(8));
+    const before = JSON.stringify(s);
+    const feathers = Nest.balance(s).feathers;
+    for (let i = 0; i < 5; i++) {
+        const play = Nest.care(s, at(8), 'nalada', null, 50 + i);
+        assert.ok(play.ok && play.repeat, play.reason);
+        assert.equal(play.grew, false);
+        assert.equal(JSON.stringify(play.state), before, 'stav beze změny: žádný růst, peříčka ani útrata');
+    }
+    const sleep = Nest.care(s, at(8), 'odpocinek', null, 60);
+    assert.ok(sleep.ok && sleep.repeat, 'další uspání ten den zdarma');
+    assert.equal(Nest.balance(sleep.state).feathers, feathers);
+    // S hračkou či lampičkou, kterou hráč má: nespotřebuje se; kterou nemá, nejde
+    s = give(s, { klubicko: 1, lampicka: 1 }, 'test|hracky', at(8));
+    const toy = Nest.care(s, at(8), 'nalada', 'klubicko', 61);
+    assert.ok(toy.ok && toy.repeat);
+    assert.equal(Nest.balance(toy.state).items.klubicko, 1, 'hračka zůstala');
+    assert.equal(Nest.balance(Nest.care(s, at(8), 'odpocinek', 'lampicka', 62).state).items.lampicka, Nest.balance(s).items.lampicka);
+    assert.equal(Nest.care(s, at(8), 'nalada', 'zvonecek').ok, false, 'hračku, kterou nemá, nejde');
+    assert.equal(Nest.care(s, at(8), 'nalada', 'brouci').ok, false, 'krmení není hračka');
+    // Krmení a koupel dál jen jednou za den
+    assert.equal(Nest.care(s, at(8), 'hlad', 'brouci').reason, 'Na dnes už hotovo.');
+    assert.equal(Nest.care(s, at(8), 'cistota', 'koupel').reason, 'Na dnes už hotovo.');
+    // Druhý den: první pohrání zase s peříčkem a do růstu
+    const next = Nest.care(s, at(9), 'nalada', null, 70);
+    assert.ok(next.ok && !next.repeat);
+    assert.equal(Nest.balance(next.state).feathers, Nest.balance(s).feathers + 1);
+    // Při hlídání a u dospělé se nepečuje
+    assert.equal(Nest.care(Nest.startSit(s, at(8)).state, at(8), 'nalada', null).ok, false);
+    const grown = Nest.devPhase(s, at(8), 5, 80).state;
+    assert.equal(Nest.care(grown, at(8), 'nalada', null).ok, false);
+});
+
+// Uspání (docs/SOVICKA.md oddíl 17): poprvé za den lampička nebo polštářek, pak zdarma; zásoba: k vylíhnutí, Kvíz dne, Tržnice, migrace
+test('uspání: poprvé za den jen s lampičkou či polštářkem, potom zdarma; Mudrlant a Kvíz dne hlídají zásobu', () => {
+    const s = hatched();
+    assert.deepEqual([Nest.balance(s).items.lampicka, Nest.balance(s).items.polstarek], [1, 1], 'k vylíhnutí lampička a polštářek');
+    assert.equal(Nest.care(s, at(8), 'odpocinek', null).reason, 'Na uspání potřebuješ lampičku nebo polštářek.');
+    assert.equal(Nest.care(s, at(8), 'odpocinek', 'klubicko').ok, false, 'hračka neuspí');
+    const first = Nest.care(s, at(8), 'odpocinek', 'polstarek', 10);
+    assert.ok(first.ok && !first.repeat);
+    assert.equal(Nest.balance(first.state).items.polstarek, undefined, 'polštářek se spotřeboval');
+    assert.equal(Nest.balance(first.state).feathers - Nest.balance(s).feathers, 2, 'peříčko za péči a za předmět');
+    const again = Nest.care(first.state, at(8), 'odpocinek', null, 11);
+    assert.ok(again.ok && again.repeat, 'podruhé ten den zdarma');
+    assert.equal(Nest.balance(again.state).items.lampicka, 1);
+    // Dárek k vylíhnutí jen jednou za tvora (pevný klíč)
+    assert.ok(s.g['spanek|e-prvni']);
+    assert.equal(Object.keys(s.g).filter(k => k.startsWith('spanek|')).length, 1);
+    // Kvíz dne: lampička či polštářek jen tomu, kdo žádný nemá a má mladého tvora
+    const empty = Nest.devTake(Nest.devTake(s, at(8), 'lampicka', 20).state, at(8), 'polstarek', 21).state;
+    for (let d = 9; d < 20; d++) {
+        const pack = Nest.reward(empty, 'kviz', { today: at(d), seed: `h${d}` }).grant.i;
+        assert.equal(Nest.SLEEP_ITEMS.reduce((sum, id) => sum + (pack[id] || 0), 0), 1, `${at(d)}: ${JSON.stringify(pack)}`);
+    }
+    const stocked = Nest.reward(s, 'kviz', { today: at(9), seed: 'h9' }).grant.i;
+    assert.ok(!stocked.lampicka && !stocked.polstarek, 'kdo má, nedostane');
+    const eggPack = Nest.reward(fresh(), 'kviz', { today: at(1), seed: 'h1' }).grant.i;
+    assert.ok(!eggPack.lampicka && !eggPack.polstarek, 'vejce se neuspává');
+    // Hnízdo i krmítko s mladým tvorem: dva
+    let both = Nest.devPhase(Nest.devEgg(empty, at(8), { s: 'vanocni' }, 30).state, at(8), 2, 31, 'krmitko').state;
+    const two = Nest.reward(both, 'kviz', { today: at(9), seed: 'x' }).grant.i;
+    assert.equal(Nest.SLEEP_ITEMS.reduce((sum, id) => sum + (two[id] || 0), 0), 2, JSON.stringify(two));
+    // Tržnice: obojí za 6 peříček; jen Kvíz dne stačí (balíček dá uspání i krmení, pomazlení je zdarma)
+    for (const id of Nest.SLEEP_ITEMS) { assert.equal(Nest.ITEMS[id].need, 'odpocinek'); assert.equal(Nest.ITEMS[id].price, 6); assert.ok(Nest.MARKET_ITEMS.includes(id)); }
+    both = Nest.reward(both, 'kviz', { today: at(9), seed: 'x' }).state;
+    const sleepy = Nest.SLEEP_ITEMS.find(id => Nest.balance(both).items[id] > 0);
+    assert.ok(Nest.care(both, at(9), 'odpocinek', sleepy, 40).ok);
+});
+
+test('migrace na verzi 3: mladý tvor dostane jednou lampičku a polštářek, nic se nesečte ani neztratí', () => {
+    const v2 = Nest.parse({ ...JSON.parse(JSON.stringify(hatched())), v: 2 });
+    delete v2.g['spanek|e-prvni'];
+    const r = Nest.settle(v2, at(9), 10);
+    assert.equal(r.state.v, Nest.VERSION);
+    assert.deepEqual(r.state.g['mig3|spanek'].i, Nest.SLEEP_START);
+    assert.ok(r.events.some(e => e.kind === 'sleep-items'));
+    assert.ok(Nest.care(r.state, at(9), 'odpocinek', 'lampicka').ok, 'den změny jde uspat hned');
+    assert.equal(Nest.settle(r.state, at(10)).events.filter(e => e.kind === 'sleep-items').length, 0, 'jen jednou');
+    // Dvě zařízení se starým stavem: sloučení dárek nesečte
+    const a = Nest.settle(Nest.parse(JSON.parse(JSON.stringify(v2))), at(9), 11).state;
+    const b = Nest.settle(Nest.parse({ ...JSON.parse(JSON.stringify(v2)), me: 'dev2' }), at(9), 12).state;
+    assert.equal(Nest.balance(Nest.merge(a, b, at(9), 13)).items.lampicka, 1);
+    // Starý stav v účtu a nové zařízení: verze z rozehraného stavu, migrace po sloučení jen jednou
+    const m = Nest.merge(a, JSON.parse(JSON.stringify(v2)), at(9), 14);
+    assert.equal(m.v, 2);
+    assert.equal(Nest.balance(Nest.settle(m, at(9)).state).items.lampicka, 1);
+    // Jen vejce, dospělá nebo prázdné hnízdo: nic (lampičku dá Mudrlant k vylíhnutí)
+    const egg = Nest.settle(Nest.parse({ ...JSON.parse(JSON.stringify(fresh())), v: 2 }), D0);
+    assert.ok(!egg.state.g['mig3|spanek'] && !egg.events.length);
+    // parse a forAccount dárky zachovají (žádná nová pole stavu)
+    const again = Nest.parse(JSON.parse(JSON.stringify(Nest.forAccount(r.state))));
+    assert.deepEqual(again.g['mig3|spanek'], r.state.g['mig3|spanek']);
 });

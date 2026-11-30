@@ -199,8 +199,17 @@
         { id: 'hnizdo-divocina', icon: 'feather', after: 10, title: 'Vypustit sovu do divočiny', text: 'Sovu v Sovím lese můžeš vypustit do divočiny. Klepni na ni a pak na její jméno v kartičce dole. Odletí natrvalo, vzpomínka na ni zůstane a na rozloučenou ti nechá pár peříček.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Přesazení sovy na jinou větev (nest.js movePerch): kdo má v Sovím lese aspoň 2 sovy
-        { id: 'hnizdo-vetve', icon: 'map-pin', after: 8, title: 'Sovy na větvích', text: 'Sovy v Sovím lese si můžeš rozsadit, jak chceš. Klepni na sovu, pak na její jméno v kartičce a zvol Přesadit. Ukážou se volné větve, i na dalších stránkách. Klepnutím na jinou sovu si místa vymění.',
+        { id: 'hnizdo-vetve', icon: 'map-pin', after: 8, title: 'Sovy na větvích', text: 'Sovy v Sovím lese si můžeš rozsadit, jak chceš. Klepni na sovu, pak na její jméno v kartičce a zvol Přesadit. Ukážou se volné větve, i na dalších stránkách (šipky vpravo dole). Klepnutím na jinou sovu si místa vymění.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
+        // Lék přetažením na tvora (nest-ui.js cureDrag): kdo Hnízdo má
+        { id: 'hnizdo-lek', icon: 'heart-pulse', after: 5, title: 'Lék přetažením', text: 'Když je sovička nemocná, chyť lék v liště pod obrázkem a přetáhni ho prstem přímo na ni. Lék do ní vletí a hned se jí uleví. Funguje to i s lékárničkou, s vejcem a ve Vánočním krmítku. Tlačítko Podat lék zůstává.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Uspání s lampičkou či polštářkem, pohrát si a uspat znovu (nest.js care, REPEAT_NEEDS): kdo Hnízdo má
+        { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ lampičku nebo polštářek. Když žádný nemáš, dá ti ho denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
+            action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
+        // Zásoba přímo na scéně Hnízda (nest-ui.js sceneMore): kdo Hnízdo má
+        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba v Hnízdě', text: 'Košík vpravo dole na obrázku Hnízda ukazuje, kolik věcí máš. Klepni na něj a hned uvidíš celou zásobu: krmení, hračky, léky i vzácné věci, které se tam dají rovnou použít.',
+            ready: (u) => Boolean(u.nest), used: () => false },
         // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
         { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',
             action: { kind: 'tournaments', label: 'Turnaje' }, ready: (u) => Boolean(u.nest), used: () => false },
@@ -210,6 +219,9 @@
         // Vánoční vejce, hýlek a Vánoční krmítko (nest.js deliverEgg): jen o Vánocích a jen tomu, kdo Hnízdo má
         { id: 'hnizdo-krmitko', icon: 'bell', after: 4, title: 'Vánoční krmítko', text: 'O Vánocích může Kvíz dne přinést Vánoční vejce. Vylíhne se z něj hýlek a bydlí ve Vánočním krmítku, hnízdě navíc. Staráš se o něj vedle sovičky, do krmítka vede cedulka v Hnízdě vpravo nahoře.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
+        // Hýlek roste rychleji než sovy (nest.js SPECIES.hyl.grow): jen o Vánocích a jen tomu, kdo Hnízdo má
+        { id: 'hnizdo-hylek', icon: 'sprout', after: 6, title: 'Hýlek roste rychle', text: 'Vánoční hýlek roste rychleji než sovy. Z vejce se vylíhne po 3 dnech tepla a dospělý je asi po 3 týdnech péče. Kdo se o něj stará hned od začátku, vychová ho ještě do konce Vánoc.',
+            ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
         // Můj obor a odškrtávací seznam okruhu (obor.js); kdo stránku Můj obor otevřel, tip nepotřebuje
         { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',
             action: { kind: 'learn', label: 'Do Učení' }, used: (u) => Boolean(u.visited.obor) }
