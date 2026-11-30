@@ -2482,7 +2482,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Pohrát si a uspat znovu (Nest.REPEAT_NEEDS): hotová mechová dlaždice, která jde stisknout (mechový lem tlačítka) */
 .hn-tile-again { border-color: rgb(98 140 48 / 0.3) rgb(98 140 48 / 0.3) rgb(74 112 34 / 0.55); }
 @media (prefers-color-scheme: dark) { .hn-tile-again { border-color: rgb(160 210 100 / 0.14) rgb(160 210 100 / 0.14) #0c1206; } }
-/* Stránky Sovího lesa (nest-ui.js turnPage): kopie obrazu předchozí stránky odjíždí do strany, nejde na ni klepnout */
+/* Stránky Sovího lesa (nest-ui.js turnPage): kopie obrazu předchozí stránky odjíždí do strany, nejde na ni klepnout. Je oříznutá na šířku
+   plochy + úzký pruh prolnutí na náběžné hraně (maska z JS), takže přesah okolí lesa nepřekryje novou stránku ani nezůstane u kraje. */
 .hn-page-old { pointer-events: none; }
 
 /* Péče přetažením (nest-ui.js careDrag): v okně péče a v Zásobě jde věc chytit za obrázek a přetáhnout na tvora. Při tažení se
