@@ -497,7 +497,7 @@
             if (!id && krm) return krmitkoEmptyHtml(state, head);
             if (!id) {
                 // Prázdné hnízdo: vejce sem nikdy nepřijde samo, vloží ho hráč (ze skladu, nebo koupí v Tržnici); dospělou sovu lze vzít z lesa
-                const count = Nest.stored(state).length + Nest.waiting(state).length;
+                const count = [...Nest.stored(state), ...Nest.waiting(state)].filter(key => Nest.placeOf(state.c[key]) === 'nest').length;
                 const adults = Nest.forest(state).length;
                 const tod = timeOfDay(pragueHour());
                 const hint = count
@@ -1428,7 +1428,7 @@
         };
         // Podržení prstu na sově = mazlení (klepnutí, které po něm přijde, se už nepočítá)
         const holdOwl = (owl) => {
-            const id = owl.dataset.id || Nest.nestId(load());
+            const id = owl.dataset.id || owl.dataset.owlId || hereId(load());
             petSave(id);
             petOwl(owl, { hold: true });
         };
