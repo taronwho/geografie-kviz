@@ -392,9 +392,11 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ## 5. Google Play
 
-### 46. `google-play-banner.png` – grafika záhlaví v obchodě (1024 × 500)
+### 46. `google-play-banner.png` – grafika záhlaví v obchodě (1024 × 500) – ✅ dodáno (jen pro obchod, hra ho nepoužívá)
 
-Přiložit: `branding/sova-original.jpg` (postava). Název „Mudrlant“ do pravé části doplním sám písmem aplikace.
+Přiložit: `branding/sova-original.jpg` (postava). Hotová grafika je `branding/google-play-banner.png` (1024 × 500): kresba ze Seedream 5.5
+(2048 × 1000, bez písma v `branding/google-play-banner-podklad.jpg`) zmenšená na 1024 × 500 a vpravo od kresby doplněný název „Mudrlant“
+a podtitul písmem Inter jako u náhledu odkazu (`scripts/og-image.py`).
 
 ```text
 Wide horizontal banner in exactly the same cartoon sticker art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading. Use the attached owl mascot as the character: keep its face, monocle with chain, white eyebrows and whiskers, golden-brown feathers and wine-red academic robe with cap exactly as they are; change only the pose and props described here. The wine-red color must appear only on the robe and cap: all props must be in other colors (no red, pink or wine-colored props). The owl stands in the left third of the banner, proudly holding an open book, surrounded by small floating colorful topic icons: a globe, a parchment scroll, a green leaf, a chemistry flask, an atom, a waving flag, a music note, a film clapper, a paint palette, a greek column, a gem, a trophy, a winged helmet and an open book. Background: smooth dark grey to deep wine-red gradient. Leave the right third of the banner empty (only background) for a title that will be added later. No text, no letters, no numbers, no logo, no watermark. Wide image, aspect ratio 2:1 (for example 2048 × 1000 px); 16:9 is also fine, it will be cropped to 1024 × 500. --ar 2:1
@@ -412,10 +414,10 @@ Přiložit: `branding/sova-original.jpg` (vzor stylu)
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl. Subject: A shiny golden pocket stopwatch standing in front of a small cream tear-off calendar page, with a tiny sparkle on the stopwatch button. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 47a. `odznak-detektiv.png` – Detektiv (Tajemná otázka dne)
+### 47a. `odznak-detektiv.png` – Detektiv (Tajemná otázka dne) – ✅ dodáno, zapojeno
 
-**Stav: zatím zástupný obrázek** (kopie `sova-dalekohled.png`, sova s dalekohledem z pruhu Tajemné otázky dne). Až vznikne vlastní symbol, nahradí se soubor
-a spustí `python3 scripts/topic-icons.py odznak-detektiv`.
+**Stav: dodáno a zapojeno** (30. 11.): vlastní symbol místo dřívější kopie `sova-dalekohled.png`, převedený `python3 scripts/topic-icons.py odznak-detektiv`
+(app.js `BADGE_ART`).
 
 Přiložit: `branding/sova-original.jpg` (vzor stylu)
 
@@ -1314,12 +1316,15 @@ Cartoon sticker character portrait in exactly the same art style as the attached
 
 #### 153. `avatar-snezen.png` – Sněženka (březen)
 
-Odemkne: Sezónní truhla ve březnu (20. stupeň Sezóny Mudrlanta; id `snezen`, přebarvitelné části Květ a Listy). Dodáno a zapojeno. Dodaný květ připomíná spíš poupě tulipánu; případná nová verze může mít převislé bílé zvonky sněženky. Paprsek slunce nemá krémový okraj.
+Odemkne: Sezónní truhla ve březnu (20. stupeň Sezóny Mudrlanta; id `snezen`, přebarvitelné části Květ a Listy). Dodáno a zapojeno.
+**Nová verze (30. 11.):** první dodaný květ připomínal poupě tulipánu a paprsek slunce neměl krémový okraj, proto je ve hře nová kresba
+podle upraveného promptu níž (převislý bílý zvonek sněženky na zahnutém stonku, slunce uvnitř okraje samolepky); části Květ a Listy
+jsou v `scripts/avatar-icons.py` upravené pro novou kresbu.
 
 Přiložit: `branding/sova-original.jpg` (vzor stylu)
 
 ```text
-Cartoon sticker character portrait in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole character. A single funny, delightfully weird, original seasonal character (an object or food brought to life, NOT an animal and NOT a person), shown from the chest up or as a whole small figure, big expressive face looking at the viewer, centered and filling about 85 % of the frame, readable even as a tiny 40 px profile picture (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, shading); do not draw the owl and do not copy any existing cartoon character. Character: A sleepy snowdrop flower bud waking up, yawning and stretching its two green leaf arms, a little patch of melting snow at its base, one sunbeam. Colors: white petals, fresh green, pale yellow sun. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+Cartoon sticker character portrait in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole character. A single funny, delightfully weird, original seasonal character (an object or food brought to life, NOT an animal and NOT a person), shown from the chest up or as a whole small figure, big expressive face looking at the viewer, centered and filling about 85 % of the frame, readable even as a tiny 40 px profile picture (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, shading); do not draw the owl and do not copy any existing cartoon character. Character: A sleepy snowdrop flower waking up: one drooping white bell-shaped snowdrop blossom hanging down from the top of a curved green stem like a little lamp (three long white outer petals around a small white inner cup with a tiny green tip), a sleepy yawning face on the white blossom, two long narrow green leaves at the base stretching like arms, a little patch of melting snow at its base and one small round pale-yellow sun with short rays peeking from behind the stem; everything inside the cream sticker border, no loose parts floating outside it. Colors: white petals, fresh green, pale yellow sun. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
 #### 154. `avatar-kapka.png` – Aprílová kapka (duben)
@@ -1590,7 +1595,7 @@ Edit the attached image. Keep the chest EXACTLY the same size, position, perspec
 
 Každé téma dostane ke stávajícímu doplňku za zběhlost ještě dva kusy na jiných místech, takže jedna sada obsadí tři ze čtyř míst (hlava, obličej, krk, ruka) a dá dohromady celý look Mudrlanta v tématu. Kusy jedné sady se k sobě hodí a nepřekážejí si.
 
-**Stav: 27 z 28 dodáno a zapojeno** (`look.js` ACCESSORIES, vrstvy `scripts/owl-accessories.py`, podrobnosti v `docs/DOPLNKY-TEMAT.md`). Čeká jen č. 181 `dvourohy-klobouk` (Historie).
+**Stav: všech 28 dodáno a zapojeno** (`look.js` ACCESSORIES, vrstvy `scripts/owl-accessories-sady.py`, podrobnosti v `docs/DOPLNKY-TEMAT.md`); poslední byl č. 181 `dvourohy-klobouk` (Historie, 30. 11.).
 
 **Jak se kusy získají:**
 
@@ -1598,7 +1603,7 @@ Každé téma dostane ke stávajícímu doplňku za zběhlost ještě dva kusy n
 2. Druhý kus: odznak tématu 3. stupně (300 správných odpovědí v tématu, `tema-<téma>-300`).
 3. Třetí kus: odznak tématu 5. stupně (1000 správných odpovědí v tématu, `tema-<téma>-1000`). Odznaky počítají odpovědi, ne různé položky, takže je jde získat v každém tématu.
 4. Okno Mistrovství tématu (Můj postup) ukazuje celou sadu a jak se který kus získá.
-5. Celý look (zapojeno): kdo nasadí všechny kusy sady najednou (v jakýchkoli barvách), má celý look tématu (`Look.activeTopicLook`, názvy v tabulce níže). Ukáže se zlatým štítkem „Celý look: Cestovatel“ pod sovou v Nastavení → Mudrlant a u sovy v Profilu hráče (odvozeno z uložené sovy, bez změny databáze), poprvé ho oslaví oslava, Mistrovství tématu má řádek looku s tlačítkem Obléknout celou sadu a Album sbírky v sekci Doplňky přehled Sady témat (do procent se nepočítá). Look chce všechny kusy, které v katalogu jsou: Historii zatím stačí svitek a krejzlík, po dodání dvourohého klobouku bude chtít i ten. Odznak za celé sady (Módní ikona) není: nové odznaky musí být v `badge_catalog()` ve schématu.
+5. Celý look (zapojeno): kdo nasadí všechny kusy sady najednou (v jakýchkoli barvách), má celý look tématu (`Look.activeTopicLook`, názvy v tabulce níže). Ukáže se zlatým štítkem „Celý look: Cestovatel“ pod sovou v Nastavení → Mudrlant a u sovy v Profilu hráče (odvozeno z uložené sovy, bez změny databáze), poprvé ho oslaví oslava, Mistrovství tématu má řádek looku s tlačítkem Obléknout celou sadu a Album sbírky v sekci Doplňky přehled Sady témat (do procent se nepočítá). Look chce všechny kusy, které v katalogu jsou: u Historie svitek, dvourohý klobouk a krejzlík. Odznak za celé sady (Módní ikona) není: nové odznaky musí být v `badge_catalog()` ve schématu.
 
 **Postup:** stejně jako u ostatních doplňků (`scripts/owl-accessories.py`). Soubor pojmenuj `branding/doplnky/<id>.jpg`.
 
@@ -1666,12 +1671,14 @@ Edit the attached image. Keep the owl mascot EXACTLY as it is: same pose, same p
 
 Stávající kus: Svitek s pečetí (ruka).
 
-#### 181. `dvourohy-klobouk` – Dvourohý klobouk (hlava) – ⏳ čeká na obrázek
+#### 181. `dvourohy-klobouk` – Dvourohý klobouk (hlava) – ✅ dodáno, zapojeno
 
-Odemkne: odznak Pán času – 300 správných odpovědí v tématu (`tema-historie-300`). Přiložit: `branding/sova-original.jpg`
+Odemkne: odznak Pán času – 300 správných odpovědí v tématu (`tema-historie-300`). Přiložit: `branding/sova-original.jpg`. Prompt je
+upravený (klobouk místo čepice): první pokus nechal čepici viditelnou nad kloboukem. Klobouk nahrazuje čepici (`hidesHat`), černá plocha
+se přebarvuje jako u cylindru, peří hlavy pod kloboukem a zlatý lem jsou v pevné vrstvě `dvourohy-klobouk-zaklad.webp` (`fixed`).
 
 ```text
-Edit the attached image. Keep the owl mascot EXACTLY as it is: same pose, same proportions, same colors, same outline style, same flat dark background. Do not redraw, move or recolor the owl. Only ADD the accessory described below, drawn in the same cartoon sticker style with the same thick dark outline and the same lighting, sitting naturally on the owl. The accessory should be mostly one dominant color (not wine red) so it can be recolored later. Do not add anything else. Accessory: A big black bicorne hat worn sideways across the owl's head like a 19th-century general, with a small round cockade on the side and thin golden edging.
+Edit the attached image. Keep the owl mascot EXACTLY as it is: same pose, same proportions, same colors, same outline style, same flat dark background. Do not redraw, move or recolor the owl. Only ADD the accessory described below, drawn in the same cartoon sticker style with the same thick dark outline and the same lighting, sitting naturally on the owl. The accessory should be mostly one dominant color (not wine red) so it can be recolored later. Do not add anything else. Accessory: A big black bicorne hat worn sideways across the owl's head like a 19th-century general, instead of its cap (the wine-red cap is not visible at all, the hat sits directly on the head feathers), with a small round cockade on the side and thin golden edging.
 ```
 
 #### 182. `krejzlik` – Krejzlík (krk) – ✅ dodáno, zapojeno
@@ -2259,9 +2266,9 @@ Kam: ozdoba na moři mapy Dobývání. Do dodání se nekreslí. Přiložit: `br
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl. Subject: A small plump sailing ship drawn like a decoration on an antique map, with a hint of fine engraved hatching in the shading, but in the same cartoon sticker style: a round wooden hull, two masts with full cream sails puffed by the wind, a small plain teal pennant at the top of the main mast (no symbols), sitting on a few stylized curly waves. Colors: warm wood brown, cream sails, teal, blue waves. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 239. `hradba.png` – Kamenná hradba s věží – ✅ dodáno, zapojeno; nová verze s praporkem čeká na dodání (zatím se k hradbě na mapě přidá praporek z pevnosti)
+#### 239. `hradba.png` – Kamenná hradba s věží – ✅ dodáno, zapojeno (od 30. 11. nová verze s vlastním praporkem na věži)
 
-Kam: ikona opevnění 2. stupně (Hradba) na území mapy Dobývání (vyroste ze země s obláčkem prachu, po úspěšném útoku praskne) a v kartě území; 1. stupeň je Palisáda (č. 260), 3. stupeň Pevnost (č. 261). Musí být čitelná i jako ikona 28–36 px. Do dodání jednoduchá značka ze SVG. Přiložit: `branding/sova-original.jpg` (vzor stylu)
+Kam: ikona opevnění 2. stupně (Hradba) na území mapy Dobývání (vyroste ze země s obláčkem prachu, po úspěšném útoku praskne) a v kartě území; 1. stupeň je Palisáda (č. 260), 3. stupeň Pevnost (č. 261). Musí být čitelná i jako ikona 28–36 px. Přiložit: `branding/sova-original.jpg` (vzor stylu), `palisada.png` a `pevnost.png` (sousední stupně). Praporek na věži se barví barvou hráče (`scripts/building-art.py`, vlajka v `BUILDINGS['hradba']`).
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 28 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: This is one of three matching fortification icons that clearly escalate in strength (level 1: a low wooden stake palisade, level 2: a stone wall with a small tower, level 3: a tall stone fortress tower with a pennant); all three share the same three-quarter front view, the same base width (about 80 % of the image width), the bottom edge on the same flat ground line (no grass, no ground patch) and the same colors of stone and wood, and each level is taller and grander than the one before. If an image of another level is attached, match its view, size and style exactly. LEVEL 2: a sturdy, medium-height section of grey stone castle wall with crenellations and a small round stone tower with battlements on one side, a small arched wooden gate in the wall, big simple stone blocks, and a plain golden pennant flying from a short pole on top of the tower (no symbols). Colors: warm grey stone, wood brown, gold. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
@@ -2701,7 +2708,7 @@ Kam: vzácný znak hráče v Dobývání (úroveň 50; docs/ODMENY-DOBYVANI.md):
 Heraldic emblem as ONE flat solid black silhouette on a pure white background, square 1024 × 1024 px, centered, filling about 80 % of the frame. Crisp clean edges, no gradients, no grey, no colored outline, no texture, no shadow, no shield or frame around it. Only a few small white negative-space cuts inside the silhouette (eye, wing feathers, mane or tail strands) so that it stays readable as a tiny 24 px wax-seal stamp. Classic medieval heraldry style, bold, simple and elegant. No text, no letters, no numbers, no logo, no watermark. Subject: a wise owl sitting on an open book, front view, big round eyes (white cuts), small ear tufts, wings folded. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 297. `hrad-goticky-0.png` – Gotický hrad, stupeň 0 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 297. `hrad-goticky-0.png` – Gotický hrad, stupeň 0 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (Postav Pevnost na domovském hradu 10×; docs/ODMENY-DOBYVANI.md), stupeň opevnění 0 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262).
 
@@ -2709,7 +2716,7 @@ Kam: sada domovského hradu v Dobývání (Postav Pevnost na domovském hradu 10
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 0 of 3: a small Gothic castle: a slender tall keep with a very steep pointed slate-blue spire, narrow lancet windows, two small corner turrets with pointed roofs, a pointed-arch wooden gate and one plain golden pennant on the top spire. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 298. `hrad-goticky-1.png` – Gotický hrad, stupeň 1 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 298. `hrad-goticky-1.png` – Gotický hrad, stupeň 1 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (Postav Pevnost na domovském hradu 10×; docs/ODMENY-DOBYVANI.md), stupeň opevnění 1 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 297).
 
@@ -2717,7 +2724,7 @@ Kam: sada domovského hradu v Dobývání (Postav Pevnost na domovském hradu 10
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 1 of 3: the same Gothic castle, now with a low ring of sharpened wooden stakes (palisade) tied with rope in front of it and a small wooden gate in line with the castle gate. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 299. `hrad-goticky-2.png` – Gotický hrad, stupeň 2 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 299. `hrad-goticky-2.png` – Gotický hrad, stupeň 2 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (Postav Pevnost na domovském hradu 10×; docs/ODMENY-DOBYVANI.md), stupeň opevnění 2 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 298).
 
@@ -2725,7 +2732,7 @@ Kam: sada domovského hradu v Dobývání (Postav Pevnost na domovském hradu 10
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 2 of 3: the same Gothic castle surrounded by a crenellated stone wall with two slim Gothic corner towers with steep slate-blue spires and a pointed-arch gatehouse; golden pennants on the corner towers. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 300. `hrad-goticky-3.png` – Gotický hrad, stupeň 3 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 300. `hrad-goticky-3.png` – Gotický hrad, stupeň 3 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (Postav Pevnost na domovském hradu 10×; docs/ODMENY-DOBYVANI.md), stupeň opevnění 3 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 299).
 
@@ -2733,7 +2740,7 @@ Kam: sada domovského hradu v Dobývání (Postav Pevnost na domovském hradu 10
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 3 of 3 (the maximum): the Gothic castle grown into a grand cathedral-like citadel: double crenellated walls, four tall towers with steep slate-blue spires, flying buttresses, a big rose window on the keep, a stone bridge to a massive pointed-arch gatehouse, a large golden banner on the highest spire and golden pennants on all towers. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 301. `hrad-orientalni-0.png` – Orientální palác, stupeň 0 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 301. `hrad-orientalni-0.png` – Orientální palác, stupeň 0 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (25 vyhraných bitev; docs/ODMENY-DOBYVANI.md), stupeň opevnění 0 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262).
 
@@ -2741,7 +2748,7 @@ Kam: sada domovského hradu v Dobývání (25 vyhraných bitev; docs/ODMENY-DOBY
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 0 of 3: a small oriental palace: a sandstone hall with one big slate-blue onion dome topped with a small golden pennant, two slim minaret towers with small slate-blue onion domes, horseshoe-arch doorway, warm sandstone colors. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 302. `hrad-orientalni-1.png` – Orientální palác, stupeň 1 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 302. `hrad-orientalni-1.png` – Orientální palác, stupeň 1 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (25 vyhraných bitev; docs/ODMENY-DOBYVANI.md), stupeň opevnění 1 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 301).
 
@@ -2749,7 +2756,7 @@ Kam: sada domovského hradu v Dobývání (25 vyhraných bitev; docs/ODMENY-DOBY
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 1 of 3: the same oriental palace, now behind a low fence of sharpened wooden stakes tied with rope, with a simple wooden gate in line with the palace doorway. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 303. `hrad-orientalni-2.png` – Orientální palác, stupeň 2 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 303. `hrad-orientalni-2.png` – Orientální palác, stupeň 2 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (25 vyhraných bitev; docs/ODMENY-DOBYVANI.md), stupeň opevnění 2 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 302).
 
@@ -2757,7 +2764,7 @@ Kam: sada domovského hradu v Dobývání (25 vyhraných bitev; docs/ODMENY-DOBY
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 2 of 3: the same oriental palace surrounded by a crenellated sandstone wall with two round corner towers topped with small slate-blue onion domes and a horseshoe-arch gatehouse; golden pennants on the corner towers. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 304. `hrad-orientalni-3.png` – Orientální palác, stupeň 3 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 304. `hrad-orientalni-3.png` – Orientální palác, stupeň 3 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (25 vyhraných bitev; docs/ODMENY-DOBYVANI.md), stupeň opevnění 3 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 303).
 
@@ -2765,7 +2772,7 @@ Kam: sada domovského hradu v Dobývání (25 vyhraných bitev; docs/ODMENY-DOBY
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 3 of 3 (the maximum): the oriental palace grown into a magnificent citadel: double sandstone walls, four tall minarets with slate-blue onion domes, a huge central slate-blue onion dome, arcades with horseshoe arches, a monumental gatehouse, a large golden banner on the central dome and golden pennants on all minarets. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 305. `hrad-japonsky-0.png` – Japonský hrad, stupeň 0 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 305. `hrad-japonsky-0.png` – Japonský hrad, stupeň 0 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (15. stupeň Sezóny ve 3 různých sezónách; docs/ODMENY-DOBYVANI.md), stupeň opevnění 0 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262).
 
@@ -2773,7 +2780,7 @@ Kam: sada domovského hradu v Dobývání (15. stupeň Sezóny ve 3 různých se
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 0 of 3: a small Japanese castle: a two-storey white-walled tower (tenshu) with curved slate-blue tiled roofs and upturned eaves, standing on a sloped grey stone base, a dark wooden gate, and one plain golden nobori banner on a pole beside it. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 306. `hrad-japonsky-1.png` – Japonský hrad, stupeň 1 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 306. `hrad-japonsky-1.png` – Japonský hrad, stupeň 1 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (15. stupeň Sezóny ve 3 různých sezónách; docs/ODMENY-DOBYVANI.md), stupeň opevnění 1 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 305).
 
@@ -2781,7 +2788,7 @@ Kam: sada domovského hradu v Dobývání (15. stupeň Sezóny ve 3 různých se
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 1 of 3: the same Japanese castle, now with a low bamboo-and-wood stake fence tied with rope in front of it and a small wooden gate in line with the castle gate. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 307. `hrad-japonsky-2.png` – Japonský hrad, stupeň 2 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 307. `hrad-japonsky-2.png` – Japonský hrad, stupeň 2 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (15. stupeň Sezóny ve 3 různých sezónách; docs/ODMENY-DOBYVANI.md), stupeň opevnění 2 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 306).
 
@@ -2789,7 +2796,7 @@ Kam: sada domovského hradu v Dobývání (15. stupeň Sezóny ve 3 různých se
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 32 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the basic home castle of the game (č. 262): match its three-quarter front view, size and sticker style. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). Subject: LEVEL 2 of 3: the same Japanese castle surrounded by white plastered walls with slate-blue tiled wall roofs on stone bases, two small corner turrets with curved slate-blue roofs and a wooden gatehouse; golden nobori banners at the corners. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 308. `hrad-japonsky-3.png` – Japonský hrad, stupeň 3 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 308. `hrad-japonsky-3.png` – Japonský hrad, stupeň 3 – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: sada domovského hradu v Dobývání (15. stupeň Sezóny ve 3 různých sezónách; docs/ODMENY-DOBYVANI.md), stupeň opevnění 3 (0 = bez opevnění, 3 = Pevnost). Střechy a praporky se v aplikaci přebarví barvou hráče (scripts/building-art.py). Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hrad-domov.png` (č. 262) a předchozí stupeň téže sady (č. 307).
 
@@ -2869,10 +2876,10 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 Další postavičky do skupiny Postavičky (Nastavení → Profil → Profilový obrázek), stejný styl jako č. 58–78. Každá má vlastní hlavní barvy, ať se v malém kolečku nepletou. Soubory pojmenuj podle názvu u promptu, zbytek (vyříznutí, katalog, odemykání) udělám já.
 
-**Stav: 40 dodáno a zapojeno (č. 317–338 a 340–357).** Vyříznuté jako celé samolepky a s přebarvitelnými částmi (`python3 scripts/avatar-icons.py <id>`,
+**Stav: všech 41 dodáno a zapojeno (č. 317–357), poslední krab kadeřník (č. 339, 30. 11., schéma 54).** Vyříznuté jako celé samolepky a s přebarvitelnými částmi (`python3 scripts/avatar-icons.py <id>`,
 `NEW_CHARACTERS`), v katalogu `look.js` (`NEW_AVATARS`), v `sw.js` (`AVATAR_ART`), v kontrole odemčení na serveru (blok 35 ve `schema.sql`,
 `unlock_catalog_more`) a v Albu sbírky. Odměny jsou rozdělené do různých částí hry; první tři jsou snadné (do úrovně 20 nebo snadný odznak).
-Ve výběru obrázku jsou v tomto pořadí (zhruba od nejsnazší; č. 341–357 za prvními 23), zamčené ukazují, jak se odemknou. Čeká jen č. 339 (krab kadeřník).
+Ve výběru obrázku jsou v tomto pořadí (zhruba od nejsnazší; č. 341–357 za prvními 23), zamčené ukazují, jak se odemknou. Krab kadeřník je na konci seznamu.
 
 | Č. | Postavička | id | Jak se odemkne | Přebarvitelné části |
 | --- | --- | --- | --- | --- |
@@ -2916,6 +2923,7 @@ Ve výběru obrázku jsou v tomto pořadí (zhruba od nejsnazší; č. 341–357
 | 354 | Vlkodlak | `vlkodl` | emblém Přemožitel Druida (`boss-druid`, Boss týdne Druid, mudrc lesa) | Košile, Měsíc |
 | 347 | Krysa pirátka | `krysa` | odznak Zlatokop II (`zlatokop-50`, 50 zlatých otázek; pirátský poklad) | Šátek, Vesta |
 | 351 | Dýňový strašák | `dynak` | Truhla Mudrlanta (jen z truhly, řadí se jako úroveň 25), stupně Sezóny Mudrlanta a Zlatá truhla | Košile, Klobouk |
+| 339 | Krab kadeřník | `krab` | odznak Jídla a pití `tema-jidlo-100` (100 správných odpovědí v Jídle a pití; krab jako plod moře) | Účes, Krunýř |
 
 Pavouk pletař (pletení: očko za očkem, jako řetěz) patří od schématu 36 k odznakům Řetězovky dne (`retezovka-10`); kdo ho dřív odemkl za 5 vyhraných
 zápasů v turnajích a má ho v profilu, o něj nepřijde. Turnaje dávají dál Křečka, Pásovce, Narvala a Želvu. Kosatka a Avokádo jsou bonus: Album
@@ -2925,8 +2933,8 @@ sbírky je ukáže, až je hráč má, a do procent je nepočítá (jako rámeč
 databáze bez nového spuštění bloku je nezná a uloží je volně, nic neodmítne). Strašidelné mají tematické zdroje: Duch s lucernou je plánovaná
 odměna za Řetězovku 30 (jediná druhá postavička téže skupiny odznaků, Pavouk má Řetězovku 10), Černá kočka čarodějnice a Vlkodlak za Bosse
 týdne Alchymistu (kotlík) a Druida (les), Mumie za Historii, Kostlivec za Biologii, Havran za Literaturu a Dýňový strašák jen z truhly.
-Soubory č. 343, 344, 349, 350, 355, 356 a 357 byly při dodání pojmenované s posunem, obsah teď odpovídá názvu. Čeká jen krab kadeřník
-(č. 339): přidá se na konec `NEW_AVATARS` a `unlock_catalog_more`.
+Soubory č. 343, 344, 349, 350, 355, 356 a 357 byly při dodání pojmenované s posunem, obsah teď odpovídá názvu. Krab kadeřník
+(č. 339) je na konci `NEW_AVATARS` a `unlock_catalog_more` (schéma 54): odemkne ho odznak Jídla a pití `tema-jidlo-100` (krab jako plod moře).
 
 #### 317. `avatar-vacice-goth.png` – Vačice gothička – ✅ dodáno, zapojeno (`vacice`, úroveň 10)
 
@@ -3104,7 +3112,7 @@ Přiložit: `branding/sova-original.jpg` (vzor stylu)
 Cartoon sticker character portrait in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole character. A single funny, original character shown from the chest up, big expressive face looking at the viewer, centered and filling about 85 % of the frame, readable even as a tiny 40 px profile picture (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, shading); do not draw the owl and do not copy any existing cartoon character. Character: A triangular pizza slice superhero with a flowing red cape, a little black eye mask and fists on its hips, pepperoni circles like a chest emblem and stretchy cheese dripping from its crust. Colors: crust golden, cheese yellow, pepperoni red, cape red. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 339. `avatar-krab-kadernik.png` – Krab kadeřník – čeká na dodání
+#### 339. `avatar-krab-kadernik.png` – Krab kadeřník – ✅ dodáno, zapojeno (`krab`, odznak Jídla a pití 100)
 
 Přiložit: `branding/sova-original.jpg` (vzor stylu)
 
@@ -3282,9 +3290,9 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ## 28. Pomůcka Záchrana navíc do Řetězovky (č. 360)
 
-Pečeť pomůcky Záchrana navíc (schéma 37): zachrání řetěz v Řetězovce dne ještě jednou, když už je Záchrana použitá. **Stav: dodáno a zapojeno** (dříve zástupná pečeť) – tyrkysová kulatá pečeť s ikonou štítu s plusem a „+1“ (conquest.js `ITEMS.chain_rescue`, `art: null`, styl
-`.cq-item-chain_rescue`). Až obrázek dorazí, uložím ho do `branding/ikony/`, spustím `python3 scripts/topic-icons.py zachrana-navic`,
-nastavím `art: 'zachrana-navic'` a přidám ho do `sw.js`.
+Pečeť pomůcky Záchrana navíc (schéma 37): zachrání řetěz v Řetězovce dne ještě jednou, když už je Záchrana použitá. **Stav: dodáno a zapojeno**
+(dříve zástupná tyrkysová pečeť s ikonou štítu s plusem): `branding/ikony/zachrana-navic.png` → `icons/topics/zachrana-navic.webp`
+(`python3 scripts/topic-icons.py zachrana-navic`), conquest.js `ITEMS.chain_rescue` má `art: 'zachrana-navic'` a obrázek je v `sw.js`.
 
 #### 360. `zachrana-navic.png` – Pomůcka Záchrana navíc – ✅ dodáno, zapojeno
 
@@ -3311,7 +3319,7 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 Sada hradu (č. 297–308) mění jen domovský hrad. Ostatní území hráče mají dvě úrovně opevnění (1. Palisáda, 2. Hradba) a dnes vždy základní vzhled (č. 260 a 239). Ke každé sadě proto patří i palisáda a hradba v jejím stylu: hráč se sadou je pak poznat na celé mapě. Generujte je až po stupni 0 příslušné sady (přiložit ho jako vzor stylu) a s hotovou `palisada.png` / `hradba.png` jako vzorem pohledu a velikosti, ať na mapě sedí na stejnou čáru jako ostatní stavby. Střechy břidlicově modré a praporky plné zlaté (aplikace je přebarví barvou hráče).
 
-#### 362. `opevneni-goticky-1.png` – Gotická palisáda, opevnění 1 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 362. `opevneni-goticky-1.png` – Gotická palisáda, opevnění 1 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: opevnění 1. stupně (Palisáda) na území mapy Dobývání u hráče se sadou Gotický hrad (domovský hrad č. 297–300); stejně velká ikona jako `palisada.png`. Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `palisada.png` (vzor pohledu a velikosti) a `hrad-goticky-0.png` (vzor stylu sady)
 
@@ -3319,7 +3327,7 @@ Kam: opevnění 1. stupně (Palisáda) na území mapy Dobývání u hráče se 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 28 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the fortification icon of the same level from the basic set: match its three-quarter front view, its base width (about 80 % of the image width), its size and its sticker style exactly, only change the architecture to the style described here. The third attached image is the home castle of this style: use the same materials, roof shapes and colors so that both clearly belong to one set. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). This is a small outpost, not a castle: it must stay clearly smaller and simpler than the home castle. Subject: LEVEL 1 of 2: a small Gothic watch-hut of grey stone with a very steep pointed slate-blue roof and one narrow lancet window, standing behind a low arc of sharpened wooden stakes tied with rope, one plain golden pennant on the tip of the roof. Colors: warm grey stone, wood brown, slate blue, gold. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 363. `opevneni-goticky-2.png` – Gotická hradba, opevnění 2 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 363. `opevneni-goticky-2.png` – Gotická hradba, opevnění 2 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: opevnění 2. stupně (Hradba) na území mapy Dobývání u hráče se sadou Gotický hrad (domovský hrad č. 297–300); stejně velká ikona jako `hradba.png`. Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hradba.png` (vzor pohledu a velikosti) a `hrad-goticky-0.png` (vzor stylu sady)
 
@@ -3327,7 +3335,7 @@ Kam: opevnění 2. stupně (Hradba) na území mapy Dobývání u hráče se sad
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 28 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the fortification icon of the same level from the basic set: match its three-quarter front view, its base width (about 80 % of the image width), its size and its sticker style exactly, only change the architecture to the style described here. The third attached image is the home castle of this style: use the same materials, roof shapes and colors so that both clearly belong to one set. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). This is a small outpost, not a castle: it must stay clearly smaller and simpler than the home castle. Subject: LEVEL 2 of 2: a sturdy section of grey stone wall with crenellations and a pointed-arch wooden gate, and one slim Gothic tower on one side with a very steep pointed slate-blue spire and a narrow lancet window; a plain golden pennant on the spire. Colors: warm grey stone, wood brown, slate blue, gold. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 364. `opevneni-orientalni-1.png` – Orientální palisáda, opevnění 1 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 364. `opevneni-orientalni-1.png` – Orientální palisáda, opevnění 1 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: opevnění 1. stupně (Palisáda) na území mapy Dobývání u hráče se sadou Orientální palác (domovský hrad č. 301–304); stejně velká ikona jako `palisada.png`. Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `palisada.png` (vzor pohledu a velikosti) a `hrad-orientalni-0.png` (vzor stylu sady)
 
@@ -3335,7 +3343,7 @@ Kam: opevnění 1. stupně (Palisáda) na území mapy Dobývání u hráče se 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 28 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the fortification icon of the same level from the basic set: match its three-quarter front view, its base width (about 80 % of the image width), its size and its sticker style exactly, only change the architecture to the style described here. The third attached image is the home castle of this style: use the same materials, roof shapes and colors so that both clearly belong to one set. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). This is a small outpost, not a castle: it must stay clearly smaller and simpler than the home castle. Subject: LEVEL 1 of 2: a small sandstone guard-house with a flat roof and one small slate-blue onion dome, a horseshoe-arch doorway, standing behind a low arc of sharpened wooden stakes tied with rope, one small plain golden pennant on top of the dome. Colors: warm sandstone, wood brown, slate blue, gold. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 365. `opevneni-orientalni-2.png` – Orientální hradba, opevnění 2 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 365. `opevneni-orientalni-2.png` – Orientální hradba, opevnění 2 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: opevnění 2. stupně (Hradba) na území mapy Dobývání u hráče se sadou Orientální palác (domovský hrad č. 301–304); stejně velká ikona jako `hradba.png`. Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hradba.png` (vzor pohledu a velikosti) a `hrad-orientalni-0.png` (vzor stylu sady)
 
@@ -3343,7 +3351,7 @@ Kam: opevnění 2. stupně (Hradba) na území mapy Dobývání u hráče se sad
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 28 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the fortification icon of the same level from the basic set: match its three-quarter front view, its base width (about 80 % of the image width), its size and its sticker style exactly, only change the architecture to the style described here. The third attached image is the home castle of this style: use the same materials, roof shapes and colors so that both clearly belong to one set. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). This is a small outpost, not a castle: it must stay clearly smaller and simpler than the home castle. Subject: LEVEL 2 of 2: a sturdy section of crenellated sandstone wall with a horseshoe-arch wooden gate, and one round sandstone tower on one side topped with a small slate-blue onion dome; a plain golden pennant on the dome. Colors: warm sandstone, wood brown, slate blue, gold. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 366. `opevneni-japonsky-1.png` – Japonská palisáda, opevnění 1 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 366. `opevneni-japonsky-1.png` – Japonská palisáda, opevnění 1 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: opevnění 1. stupně (Palisáda) na území mapy Dobývání u hráče se sadou Japonský hrad (domovský hrad č. 305–308); stejně velká ikona jako `palisada.png`. Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `palisada.png` (vzor pohledu a velikosti) a `hrad-japonsky-0.png` (vzor stylu sady)
 
@@ -3351,7 +3359,7 @@ Kam: opevnění 1. stupně (Palisáda) na území mapy Dobývání u hráče se 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 28 px map icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. The second attached image is the fortification icon of the same level from the basic set: match its three-quarter front view, its base width (about 80 % of the image width), its size and its sticker style exactly, only change the architecture to the style described here. The third attached image is the home castle of this style: use the same materials, roof shapes and colors so that both clearly belong to one set. All roofs must be slate blue and all flags and banners plain solid gold without any symbol (the app recolors roofs and flags to the player's color). The whole group stands on one flat ground line at the bottom (no grass, no ground patch). This is a small outpost, not a castle: it must stay clearly smaller and simpler than the home castle. Subject: LEVEL 1 of 2: a small white-walled Japanese guard-hut with one curved slate-blue tiled roof with upturned eaves, standing behind a low fence of bamboo and wooden stakes tied with rope, and one plain golden nobori banner on a pole beside it. Colors: white plaster, dark wood, bamboo beige, slate blue, gold. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 367. `opevneni-japonsky-2.png` – Japonská hradba, opevnění 2 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojení probíhá
+#### 367. `opevneni-japonsky-2.png` – Japonská hradba, opevnění 2 mimo domovský hrad – ✅ dodáno (icons/stavby, scripts/building-art.py), zapojeno (conquest.js CASTLE_SETS)
 
 Kam: opevnění 2. stupně (Hradba) na území mapy Dobývání u hráče se sadou Japonský hrad (domovský hrad č. 305–308); stejně velká ikona jako `hradba.png`. Přiložit: `branding/sova-original.jpg` (vzor stylu), hotový `hradba.png` (vzor pohledu a velikosti) a `hrad-japonsky-0.png` (vzor stylu sady)
 
@@ -3363,7 +3371,7 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 Prestiž po úrovni 100 (prestige.js): medailon podle stupně prestiže se ukáže v rohu avataru všude, kde jsou vidět hráči (žebříčky, přátelé, výzvy, turnaje, Dobývání, profil), v hlavičce u úrovně a velký v Úrovních a titulech. ★1 bronz, ★2 stříbro, ★3 zlato, ★4 smaragd, ★5 ametyst, ★6 rubín, ★7 safír, ★8 obsidián s ohněm, ★9 vesmír, ★10 a výš legendární (od ★10 číslo prestiže dopíše aplikace; další medailony č. 374–378). Generujte je postupně od ★1 a ke každému dalšímu přiložte předchozí, ať jsou stejně velké a stejného tvaru. Do dodání kreslí aplikace medailon v SVG.
 
-#### 368. `prestiz-1.png` – Medailon prestiže ★1 (bronz) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 368. `prestiz-1.png` – Medailon prestiže ★1 (bronz) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a velký v Úrovních a titulech a při oslavě prestiže. Přiložit: `branding/sova-original.jpg` (vzor stylu); od ★2 i předchozí medailon
 
@@ -3371,7 +3379,7 @@ Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 1 of 10: a round bronze medallion with a simple thick bronze rim decorated with small round studs, and one big bold five-pointed star embossed in the middle. Warm bronze and copper colors with simple shine. Colors: bronze, copper, dark brown. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 369. `prestiz-2.png` – Medailon prestiže ★2 (stříbro) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 369. `prestiz-2.png` – Medailon prestiže ★2 (stříbro) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a velký v Úrovních a titulech a při oslavě prestiže. Přiložit: `branding/sova-original.jpg` (vzor stylu); od ★2 i předchozí medailon
 
@@ -3379,7 +3387,7 @@ Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 2 of 10: a round polished silver medallion with a thick silver rim with small studs and a thin engraved inner ring, and two big bold five-pointed stars side by side in the middle. Cool bright silver with simple shine. Colors: silver, light steel blue, white highlights. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 370. `prestiz-3.png` – Medailon prestiže ★3 (zlato) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 370. `prestiz-3.png` – Medailon prestiže ★3 (zlato) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a velký v Úrovních a titulech a při oslavě prestiže. Přiložit: `branding/sova-original.jpg` (vzor stylu); od ★2 i předchozí medailon
 
@@ -3387,7 +3395,7 @@ Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 3 of 10: a round shiny gold medallion with a thick gold rim, two small golden laurel branches curving along the lower part of the rim, and three big bold five-pointed stars in a gentle arc in the middle. Rich warm gold with bright shine. Colors: gold, warm yellow, deep amber. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 371. `prestiz-4.png` – Medailon prestiže ★4 (smaragd) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 371. `prestiz-4.png` – Medailon prestiže ★4 (smaragd) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a velký v Úrovních a titulech a při oslavě prestiže. Přiložit: `branding/sova-original.jpg` (vzor stylu); od ★2 i předchozí medailon
 
@@ -3395,7 +3403,7 @@ Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 4 of 10: a round gold medallion with a thick gold rim and a big faceted emerald-green gem in the middle, three small gold stars above the gem on the rim, and two small white-gold feathered wings spreading from the left and right side of the medallion. Colors: gold, emerald green, white. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 372. `prestiz-5.png` – Medailon prestiže ★5 (ametyst) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 372. `prestiz-5.png` – Medailon prestiže ★5 (ametyst) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a velký v Úrovních a titulech a při oslavě prestiže. Přiložit: `branding/sova-original.jpg` (vzor stylu); od ★2 i předchozí medailon
 
@@ -3403,7 +3411,7 @@ Kam: odznáček prestiže v rohu avataru (16–20 px), v hlavičce u úrovně a 
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 5 of 10: a round gold medallion with a thick gold rim, a deep violet enamel face with a big faceted amethyst-violet gem in the middle, five small gold stars around the gem and two gold feathered wings on the sides. Colors: deep violet, gold, white highlights. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 374. `prestiz-6.png` – Medailon prestiže ★6 (rubín) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 374. `prestiz-6.png` – Medailon prestiže ★6 (rubín) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a tituly, oslava). Přiložit: `branding/sova-original.jpg` (vzor stylu) a předchozí medailon
 
@@ -3411,7 +3419,7 @@ Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a t
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 6 of 10: a round gold medallion with a thick ornate gold rim, a big faceted ruby-red gem in the middle surrounded by six small gold stars, two larger gold feathered wings on the sides and a small simple gold crown on top. Colors: ruby red, gold, white highlights. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 375. `prestiz-7.png` – Medailon prestiže ★7 (safír) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 375. `prestiz-7.png` – Medailon prestiže ★7 (safír) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a tituly, oslava). Přiložit: `branding/sova-original.jpg` (vzor stylu) a předchozí medailon
 
@@ -3419,7 +3427,7 @@ Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a t
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 7 of 10: a round white-gold medallion with a thick ornate rim, a big faceted ice-blue sapphire gem in the middle with small frost crystals around it, seven small silver stars, two large white-and-silver feathered wings on the sides and a gold crown with small blue gems on top. Colors: ice blue, white gold, silver. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 376. `prestiz-8.png` – Medailon prestiže ★8 (obsidián s ohněm) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 376. `prestiz-8.png` – Medailon prestiže ★8 (obsidián s ohněm) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a tituly, oslava). Přiložit: `branding/sova-original.jpg` (vzor stylu) a předchozí medailon
 
@@ -3427,7 +3435,7 @@ Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a t
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 8 of 10: a round medallion with a thick dark obsidian-black rim edged with gold, a glowing orange-gold fire gem in the middle, bold orange flames rising behind the whole medallion, two large dark gold wings on the sides and a gold crown with flames on top. Colors: black obsidian, gold, fiery orange. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 377. `prestiz-9.png` – Medailon prestiže ★9 (vesmír) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 377. `prestiz-9.png` – Medailon prestiže ★9 (vesmír) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a tituly, oslava). Přiložit: `branding/sova-original.jpg` (vzor stylu) a předchozí medailon
 
@@ -3435,14 +3443,14 @@ Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a t
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 9 of 10: a round gold medallion with a thick ornate rim whose face is a deep blue starry night sky with a small ringed planet and a crescent moon in the middle, nine tiny gold stars around, two large silver-blue wings on the sides and a gold crown with a glowing star on top. Colors: midnight blue, gold, silver, soft cyan glow. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 378. `prestiz-10.png` – Medailon prestiže ★10 a výš (legendární) – ✅ dodáno (icons/topics), zapojení probíhá
+#### 378. `prestiz-10.png` – Medailon prestiže ★10 a výš (legendární) – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: jako č. 368–372 (odznáček prestiže u avataru, hlavička, Úrovně a tituly, oslava). Přiložit: `branding/sova-original.jpg` (vzor stylu) a předchozí medailon
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a tiny 16 px icon in the corner of a player avatar (bold simple round silhouette, few large shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. This is one of ten matching prestige medallions of a quiz game that clearly escalate in rank: the same round shape, the same size, the same front view and the same thick rim, each level richer and more precious than the one before. If an image of another level is attached, match its shape, size and style exactly. Subject: LEVEL 10 of 10, the highest, legendary rank: a magnificent round radiant white-gold medallion with a thick ornate rim, a big faceted rainbow-prism diamond in the middle, a ring of golden sun rays behind the whole medallion, two large majestic white-gold wings on the sides and a tall jeweled gold crown on top. Colors: white gold, warm gold, soft rainbow prism highlights. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
-#### 373. `sova-prestiz.png` – Sova prestiže – ✅ dodáno (icons/topics), zapojení probíhá
+#### 373. `sova-prestiz.png` – Sova prestiže – ✅ dodáno (icons/topics), zapojeno (prestige.js ART)
 
 Kam: sova titulu po přechodu do prestiže (Úrovně a tituly, Můj postup, oslava prestiže, profilovka pro hráče v prestiži). Barvy obleku vyrobí aplikace přebarvením vínové (scripts/owl-robes.py), proto vínová jen na taláru a čepici. Přiložit: `branding/sova-original.jpg` (postava)
 
@@ -4130,7 +4138,7 @@ Přiložit: `branding/sova-original.jpg` (vzor stylu)
 Cartoon sticker character portrait in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole character. A single funny, original character shown from the chest up, big expressive face looking at the viewer, centered and filling about 85 % of the frame, readable even as a tiny 40 px profile picture (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, shading); do not draw the owl and do not copy any existing cartoon or robot character. The robot's main body plating must be one clean flat wine-red color (the app recolors this plating into other colors), all other parts in metal grey, gold and glowing cyan. Character: A small cute round robot owl made of riveted wine-red metal plates, big round glowing cyan lens eyes, a tiny antenna with a blinking bulb on its head instead of ear tufts, a little academic mortarboard cap made of metal, holding a tiny wrench, curious innocent expression. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 460. `bot-sova-2.png` – Robosova Mudrlant (střední) – čeká na dodání
+#### 460. `bot-sova-2.png` – Robosova Mudrlant (střední) – ✅ dodáno, zapojeno (`rmudrl`, obrázek obtížnosti Mudrlant v conquest.js `BOT_ART`, odměna za všechny roboty)
 
 Přiložit: `branding/sova-original.jpg` (vzor stylu)
 
@@ -4178,7 +4186,7 @@ Přiložit: `branding/sova-original.jpg` (vzor stylu)
 Cartoon sticker character portrait in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole character. A single funny, original character shown from the chest up, big expressive face looking at the viewer, centered and filling about 85 % of the frame, readable even as a tiny 40 px profile picture (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, shading); do not draw the owl and do not copy any existing cartoon or robot character. The robot's main body plating must be one clean flat wine-red color (the app recolors this plating into other colors), all other parts in metal grey, gold and glowing cyan. Character: A slow but clever robot turtle with a domed wine-red metal shell with hexagon plates, a grey metal head with glowing cyan goggle eyes, a tiny satellite dish on top of the shell, a wise patient smile. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 466. `bot-tucnak.png` – Robo-tučňák – čeká na dodání
+#### 466. `bot-tucnak.png` – Robo-tučňák – ✅ dodáno, zapojeno (`rtucn`, conquest.js `ROBOT_POOL`, look.js `ROBOT_AVATARS`)
 
 Přiložit: `branding/sova-original.jpg` (vzor stylu)
 
@@ -4386,7 +4394,7 @@ Přiložit: `branding/sova-original.jpg` (vzor stylu)
 Cartoon sticker character portrait in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole character. A single creepy-but-funny, original character shown from the chest up, big expressive face looking at the viewer, centered and filling about 85 % of the frame, readable even as a tiny 40 px profile picture (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no floor, no frame. No text, no letters, no numbers, no logo, no speech bubble, no watermark, no blood, no gore. Use the attached owl image only as a style reference (line weight, shading); do not draw the owl and do not copy any existing cartoon or robot character. The robot's main body plating must be one clean flat wine-red color (the app recolors this plating into other colors), all other parts in metal grey, gold and glowing cyan. Character: A creepy robot jack-in-the-box: a wine-red metal box with grey gold-edged hinges and an open lid, and a grey metal spring-loaded clown-like head popping out on a coiled gold spring, with a huge fixed grin, wide round glowing cyan eyes and a floppy wine-red cap with a small bell, a crank handle on the side of the box. Startling, silly toy mood. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-## 38. Boss týdne – obrázky pomůcek (č. 492–497, zatím nezapojeno, docs/BOSS-PREDMETY.md)
+## 38. Boss týdne – obrázky pomůcek (č. 492–497, docs/BOSS-PREDMETY.md) – ✅ dodáno, zapojeno (conquest.js ITEMS)
 
 Ostatní pomůcky do bosse: 50/50 už obrázek má (č. 310), použije se stejný. Obrázky jsou kulaté předměty na tmavém pozadí jako ostatní pomůcky (zpracují se `scripts/topic-icons.py`). Ke každému přilož `branding/sova-original.jpg` (vzor stylu).
 
@@ -4923,7 +4931,7 @@ Návrh a rozhodnutí v `docs/SOVICKA.md`. První verze: 3 druhy (sýček, pušt�
 
 Další dávky (později, až bude první verze hotová): další druhy sov, symboly oborů dospělých sov, vybavení voliéry, tematická vejce a vzácní tvorové.
 
-**Stav: dodáno, zatím nezapojeno.** Všech 120 obrázků (č. 560–679) je v `branding/hnizdo/`. Vznikly v Seedream 5.5: čtverce 1024 × 1024, pozadí 1536 × 2720 (9 : 16). Soumrak a noc (č. 677, 678) vznikly z denního hnízda (č. 676), takže mají stejnou kompozici. Hra je zatím jen v návrhu (`docs/SOVICKA.md`).
+**Stav: dodáno, zapojeno.** Všech 120 obrázků (č. 560–679) je v `branding/hnizdo/` a převedené v `icons/hnizdo/` (`scripts/hnizdo-art.py`, minihra Hnízdo v `nest.js` a `nest-ui.js`). Vznikly v Seedream 5.5: čtverce 1024 × 1024, pozadí 1536 × 2720 (9 : 16). Soumrak a noc (č. 677, 678) vznikly z denního hnízda (č. 676), takže mají stejnou kompozici. Popis hry je v `docs/SOVICKA.md`.
 
 ### 560. `vejce-ovalne-hladke.png` – Vejce oválné, hladké
 
@@ -5498,7 +5506,7 @@ Tall background illustration for a mobile game screen, in painterly hand-painted
 
 ## 43. Hnízdo – další druhy sov (č. 680–929)
 
-**Stav: dodáno, zatím nezapojeno.**
+**Stav: dodáno, zapojeno** (`icons/hnizdo/`, `scripts/hnizdo-art.py`, druhy sov v `nest.js`).
 
 Deset dalších druhů sov pro Hnízdo, každý v 5 fázích (č. 680–729) a se 4 výrazy ke každé fázi (č. 730–929). Stejná pravidla, styl, póza, rám a pozadí jako v oddílu 42; postup také stejný: u každého druhu fáze 1, 2, 5 a nakonec 3 a 4 (k nim přiložit dospělou sovu), pak výrazy. Uložit do `branding/hnizdo/`. U fáze 2 výra, kulíška, výrečka, puštíka bělavého a puštíka bradatého a u fáze 3 výrečka a kulíška vyšlo napoprvé skoro dospělé peří, proto je na konci promptu přidaná věta „Important: …“ (prompty níže jsou ty použité).
 
@@ -7151,6 +7159,153 @@ Edit the attached creature image. Keep absolutely everything identical – the s
 | 1301 | `hnizdo-pstros-3-kridla.png` | `hnizdo-pstros-3.png` (Pštros dvouprstý – odrostlé mládě) |
 | 1302 | `hnizdo-pstros-4-kridla.png` | `hnizdo-pstros-4.png` (Pštros dvouprstý – dospívající) |
 | 1303 | `hnizdo-pstros-5-kridla.png` | `hnizdo-pstros-5.png` (Pštros dvouprstý – dospělý) |
+
+## 47. Doplnění chybějících obrázků: zástupné ikony a easter eggy (č. 1304–1317)
+
+Obrázky, se kterými kód počítal, ale prompt nikdy nevznikl (hra místo nich ukazovala ikonu z Lucide), a obrázky k odloženým easter eggům
+(`docs/EASTER-EGGY.md`). Všechny vznikly 30. 11. v Seedream 5.5 (2048 × 2048, aréna 1536 × 2720) se stejnou hlavičkou promptu jako
+sousední oddíly. **Stav: č. 1304–1308 dodané a zapojené, č. 1309–1317 dodané a převedené** (easter eggy samy zůstávají odložené;
+zapojené jsou jen vrstvy výrazů, které hra skládá stejně jako ostatní).
+
+### Zástupné ikony ve hře (č. 1304–1308)
+
+Předměty jako u režimů v oddílu 10 (ne sova), převod `python3 scripts/topic-icons.py <název>` do `icons/topics/`, v mezipaměti `sw.js`.
+
+#### 1304. `skladacka.png` – Skládačka – ✅ dodáno, zapojeno
+
+Kam: dlaždice Skládačka v Režimech na záložce Hrát, úvod a výsledek Skládačky a polovina řádku Skládačka dne na záložce Dnes (`puzzle.js` `ART`;
+dřív odznak s ikonou Lucide `puzzle`). Přiložit: `branding/sova-original.jpg` (vzor stylu)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: Four chunky rounded jigsaw puzzle pieces fitting together into a square picture of one simple bold green country silhouette on a light sky-blue sea: three pieces are already joined, the fourth top-right piece hovers slightly tilted just above its gap, ready to click into place, with one small golden sparkle next to it. No flags with symbols, no small details. Must stay clearly readable as a tiny 28 px icon. Colors: light sky blue, fresh green, a touch of gold. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1305. `serad-to.png` – Seřaď to a Řazení dne – ✅ dodáno, zapojeno
+
+Kam: dlaždice Seřaď to v Režimech a polovina řádku Řazení dne na záložce Dnes (`app.js` `SORTING_ART`; dřív modré kolečko s ikonou
+`list-ordered`). Odznak Seřaď bez chyby (č. 54, kostky) zůstává odznakem. Přiložit: `branding/sova-original.jpg` (vzor stylu)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: Three chunky rounded picture cards standing upright side by side in a neat row, each card a bit taller than the one before (teal, sky blue and golden yellow, each with a plain lighter inner panel), and one big bold curved cream arrow sweeping over their tops from the shortest card to the tallest one. No numbers, no letters, no symbols on the cards, no small details. Must stay clearly readable as a tiny 28 px icon. Colors: teal, sky blue, golden yellow, cream. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1306. `jednohubka.png` – Jednohubka – ✅ dodáno, zapojeno
+
+Kam: čip Jednohubka u nadpisu Režimy na záložce Hrát (20 px) a štítek v hlavičce, než se načte téma otázky (`snack.js` `ART`; dřív ikona
+`cookie`). Přiložit: `branding/sova-original.jpg` (vzor stylu)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: One single bite-sized party canapé seen slightly from the side: a small round golden cracker topped with a thick slice of yellow cheese, half a red cherry tomato and a tiny green herb leaf, pierced from the top by a short wooden toothpick with a tiny plain teal pennant flag. No plate, no crumbs, no small details. Must stay clearly readable as a tiny 20 px icon. Colors: golden cracker, cheese yellow, tomato red, fresh green, teal. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1307. `cestovni-pas.png` – Cestovní pas – ✅ dodáno, zapojeno
+
+Kam: dlaždice Pas v Mém postupu (`passport.js` `TILE_ART`; dřív razítko z Lucide na vínovém čtverci). Vínová obálka jako pas ve hře
+(a český pas). Přiložit: `branding/sova-original.jpg` (vzor stylu)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: A chunky closed travel passport booklet standing slightly tilted, with a deep wine-red cover, a simple embossed golden globe emblem in the middle of the cover (no text) and cream page edges, a round wooden rubber stamp with a golden-yellow handle leaning against its lower corner, and one round teal stamp mark on a cream page sticking out of the booklet. No small details. Must stay clearly readable as a tiny 28 px icon. Colors: deep wine red, gold, cream, wood brown, teal. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1308. `odznak-sazky-v-rade.png` – Vyhrané sázky v řadě (Šťastná ruka) – ✅ dodáno, zapojeno
+
+Kam: symbol odznaků Vyhrané sázky v řadě (Šťastná ruka, Neomylný sázkař, Sázková smršť, Zlatá ruka, Legenda sázek; app.js a sw.js `BADGE_ART`).
+Dřív zástupná hromádka mincí `mince-hromadka` (č. 242). Přiložit: `branding/sova-original.jpg` (vzor stylu)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl. Subject: Three shiny gold coins standing on their edges in a rising row like steps, each one a bit bigger and higher than the one before, each embossed with the same simple owl-head silhouette (two ear tufts, two round eyes), and a small lucky green four-leaf clover tucked behind the biggest coin, one tiny golden sparkle above it. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### Easter eggy (č. 1309–1317, docs/EASTER-EGGY.md)
+
+Samotné easter eggy jsou odložené; obrázky jsou hotové a převedené, aby šly zapojit bez dalšího generování. Robot Šroubek z easter eggu
+Utíkající Šroubek se negeneroval znovu: stačí robot Šroubek z Hnízda (`icons/hnizdo/hnizdo-robot-5.webp` a jeho výrazy
+`-stastne`, `-zavrene` a další, č. 1025 a 1152–1155), chůzi přes obrazovku a mávání udělá pohyb v kódu (CSS), jak to pro easter eggy počítá
+`docs/EASTER-EGGY.md` (vrstvy + pohyb).
+
+#### 1309. `srdicka-vek3.jpg` – Výraz Srdíčka, 3. stupeň stárnutí – ✅ dodáno, převedeno
+
+Kam: vrstva očí `icons/vyrazy/srdicka-vek3[-monokl][-<barva>].webp` (`python3 scripts/owl-expressions.py srdicka`, barvy
+`ONLY=srdicka-vek3,srdicka-vek3-monokl python3 scripts/owl-robes.py`); doplňuje srdíčka stupňů 1, 2, 4 a 5. Přiložit: `branding/sova-vek-3.jpg`
+(sova, kterou generátor upravuje; uložit jako `branding/vyrazy/srdicka-vek3.jpg`)
+
+```text
+Edit the attached image. Keep the owl EXACTLY as it is: same pose, same proportions, same framing and size, same colors, same outline style, same flat dark background. Do not redraw, move, crop or recolor anything: the eyebrows, the feathers around the eyes, the beak, the raised wing, the cap and the robe stay exactly as they are. Change ONLY the two eyes: replace each eye with a big glossy red cartoon heart (love-struck heart eyes), each heart about the size of the eye it replaces, with a small white shine highlight and the same thick dark maroon outline. Do not add anything else. Square image, aspect ratio 1:1.
+```
+
+#### 1310. `prekvapeni-vek1.jpg` – Výraz Překvapení, 1. stupeň (nová verze) – ✅ dodáno, převedeno
+
+Kam: vrstva očí `icons/vyrazy/prekvapeni-vek1[-monokl][-<barva>].webp` místo první verze, ve které generátor obarvil obočí na šedo (u sovy
+1. stupně je hnědé). Přiložit: `branding/sova-bez-monoklu.jpg` (uložit jako `branding/vyrazy/prekvapeni-vek1.jpg`)
+
+```text
+Edit the attached image. Keep the owl EXACTLY as it is: same pose, same proportions, same framing and size, same colors, same outline style, same flat dark background. Do not redraw, move, crop or recolor anything: the feathers around the eyes, the beak, the raised wing, the cap and the robe stay exactly as they are. Change ONLY the two eyes: open them wide in surprise, big perfectly round white eyes with small black pupils in the middle and a small white shine, and raise the eyebrows a little higher in surprise. The eyebrows must keep exactly their current golden-brown color and feather shape: do NOT make them grey or white. Do not add anything else. Square image, aspect ratio 1:1.
+```
+
+#### 1311. `lampicka` – Lampička (ruka, Půlnoční sova) – ✅ dodáno, převedeno (v katalogu doplňků zatím není)
+
+Kam: doplněk k easter eggu Půlnoční sova („sova s lampičkou“). Vrstvy `icons/doplnky/lampicka[-<barva>|-zaklad|-ikona].webp`
+(`scripts/owl-accessories-sady.py`, nová ruka drží lampu jako u globusu, `scripts/owl-accessory-icons.py`). Do `look.js` se přidá až s easter eggem
+(nejspíš s `hidesHand: true, fixed: true`). Přiložit: `branding/sova-original.jpg` (uložit jako `branding/doplnky/lampicka.jpg`)
+
+```text
+Edit the attached image. Keep the owl mascot EXACTLY as it is: same pose, same proportions, same colors, same outline style, same flat dark background. Do not redraw, move or recolor the owl. Only ADD the accessory described below, drawn in the same cartoon sticker style with the same thick dark outline and the same lighting, sitting naturally on the owl. The accessory should be mostly one dominant color (not wine red) so it can be recolored later. Do not add anything else. Accessory: A small old-fashioned brass oil lamp with a round glass chimney and a little curved handle, held up in the owl's wing at shoulder height like a night watchman, with a calm yellow-orange flame drawn as one simple solid shape inside the glass (no glow, no light rays and no sparkles around it).
+```
+
+#### 1312. `party-klobouk` – Párty klobouček (hlava, narozeniny hráče) – ✅ dodáno, převedeno (v katalogu doplňků zatím není)
+
+Kam: doplněk k easter eggu Narozeniny hráče („párty klobouček místo čepice“). Vrstvy `icons/doplnky/party-klobouk[-<barva>|-zaklad|-ikona].webp`,
+klobouček nahrazuje čepici (v `look.js` pak `hidesHat: true, fixed: true`). Přiložit: `branding/sova-original.jpg` (uložit jako `branding/doplnky/party-klobouk.jpg`)
+
+```text
+Edit the attached image. Keep the owl mascot EXACTLY as it is: same pose, same proportions, same colors, same outline style, same flat dark background. Do not redraw, move or recolor the owl. Only ADD the accessory described below, drawn in the same cartoon sticker style with the same thick dark outline and the same lighting, sitting naturally on the owl. The accessory should be mostly one dominant color (not wine red) so it can be recolored later. Do not add anything else. Accessory: A cone-shaped paper birthday party hat in bright sky blue with a few white polka dots and a fluffy white pompom on its tip, worn slightly tilted on the owl's head instead of its cap (the wine-red cap is not visible at all, the hat sits directly on the head feathers).
+```
+
+#### 1313. `zlaty-monokl` – Zlatý monokl (obličej, Lovec tajemství) – ✅ dodáno, převedeno (v katalogu doplňků zatím není)
+
+Kam: odměna za všechna tajemství (skrytý odznak Lovec tajemství). Vrstvy `icons/doplnky/zlaty-monokl[-<barva>|-ikona].webp` nad sovou
+bez monoklu (logo-bez-monoklu), jako ostatní doplňky v obličeji. Přiložit: `branding/sova-bez-monoklu.jpg` (uložit jako `branding/doplnky/zlaty-monokl.jpg`)
+
+```text
+Edit the attached image. Keep the owl mascot EXACTLY as it is: same pose, same proportions, same colors, same outline style, same flat dark background. Do not redraw, move or recolor the owl. Only ADD the accessory described below, drawn in the same cartoon sticker style with the same thick dark outline and the same lighting, sitting naturally on the owl. The accessory should be mostly one dominant color (not wine red) so it can be recolored later. Do not add anything else. Accessory: A magnificent golden monocle over the owl's left eye (the eye on the right side of the image): a thick polished gold rim with a few tiny engraved swirls, one small sparkling cyan gem set at the top of the rim, clear glass with a small white shine through which the eye stays visible, and a fine golden chain hanging from the rim down to the robe.
+```
+
+#### 1314. `boss-stinovy.png` – Stínový Mudrlant (17. boss), portrét – ✅ dodáno, převedeno (do rotace bossů se nepřidává)
+
+Kam: tajný 17. boss (po poražení všech 16 bossů jednou ročně, ptá se na dřív pokažené otázky). Jen portrét; fáze Zraněný, V koncích a Poražený
+udělá filtr (jako `boss-standin-*` v `src/input.css`). Převod `python3 scripts/boss-art.py boss-stinovy` → `icons/topics/boss-stinovy.webp`;
+v `boss.js` (ROSTER) není, `scripts/boss-zapoj.mjs` ho proto nezařadí. Přiložit: `branding/sova-original.jpg` (postava)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 90 % of the frame, readable even as a small 64 px picture (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot as the character: keep the shapes of its face, monocle with chain, eyebrows, whiskers, feathers, academic robe and cap exactly as they are. This is a secret BOSS, the Shadow Mudrlant: the mascot's own mysterious shadow twin who remembers every question the player ever got wrong. This image will not be recolored, so the rule about wine red only on the robe and cap does not apply: draw the whole owl, its robe, cap, monocle and props strictly in black and white like a living ink drawing, only in shades of charcoal, ink grey, silver grey and white (no gold, no brown, no wine red, no other colors), with a bright silver-white rim light along its edges so it stands out from the dark background, and only its two eyes glowing a soft pale violet. Props: an open ancient book with blank grey pages held in one wing, a few loose blank pages floating close around it (no writing on them) and a few curls of grey ink smoke rising from the hem of its robe, everything inside the sticker border. Stage 1 of 4, FULL STRENGTH: a dramatic but funny video-game boss pose, dynamic, leaning toward the viewer with a big theatrical gesture and a slightly menacing, playful grin; keep the head and chest in the central circle of the image so it can also be cropped into a round emblem. It points its other wing tip straight at the viewer as if it remembers exactly which question they got wrong, a knowing, mysterious smile. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1315. `arena-stinovy.jpg` – Aréna: Stínový Mudrlant (síň vzpomínek) – ✅ dodáno, převedeno
+
+Kam: aréna souboje se Stínovým Mudrlantem, `branding/areny/arena-stinovy.jpg` → `icons/topics/arena-stinovy.webp` (`python3 scripts/boss-art.py arena-stinovy`).
+Na jedné létající kartě je drobný otazník (kartička s otázkou), jinak bez písma. Přiložit: `branding/sova-original.jpg` (vzor stylu, jen kvůli barvám)
+
+```text
+Tall background illustration for a mobile game screen, in painterly hand-painted game-UI quality. Use the attached owl mascot image only as a loose color reference; do not draw the owl and do not copy its outline or sticker style. NOT a sticker: no outline, no border, no frame. Scene: an empty, mysterious hall of memories inside an old library at midnight, drawn almost entirely in black, white and shades of grey like an ink drawing: tall dark bookshelves fading into shadow on both sides, a few blank grey pages and blank question cards (no writing) floating slowly in the air, a big round window with a pale full moon high above, thin wisps of grey ink mist drifting along the floor, a cold silver moonbeam making a bright, empty round pool of light on the stone floor slightly below the middle of the image, where a character will be placed later, a few faint pale violet sparks in the air. Colors: charcoal, ink grey and silver close to #2d3034, with soft silver moonlight and a few tiny pale violet accents. No characters, no people, no animals, no audience, nothing standing in the empty spot in the middle. Overall dark and calm so white text stays readable; keep the top third and the bottom third low in contrast, because the game places text, a health bar and answer buttons there and the image will be used as a background behind them. Keep the important parts near the middle, the top and bottom may be cropped on shorter phones. No text, no letters, no numbers, no logo, no watermark. Tall portrait image, aspect ratio 9:16 (for example 1080 × 1920 px). --ar 9:16
+```
+
+#### 1316. `odznak-lovec-tajemstvi.png` – Odznak Lovec tajemství – ✅ dodáno, převedeno
+
+Kam: symbol skrytého odznaku Lovec tajemství („??? (zbývá najít 17)“), `icons/topics/odznak-lovec-tajemstvi.webp`. Odznak v `quiz-core.js`
+ani v `badge_catalog()` zatím není; s ním se přidá do `BADGE_ART` v app.js a sw.js. Přiložit: `branding/sova-original.jpg` (vzor stylu)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl. Subject: An antique golden skeleton key whose ornate bow is shaped like a simple owl-head silhouette (two ear tufts, two round holes as eyes), lying diagonally across a small rolled cream parchment treasure map tied with a teal ribbon, a few tiny golden sparkles around the key. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1317. `odznak-nocni-sova.png` – Odznak Noční sova – ✅ dodáno, převedeno
+
+Kam: symbol jednorázového odznaku Noční sova z easter eggu Půlnoční sova (0:00–0:05), `icons/topics/odznak-nocni-sova.webp`; zapojí se spolu
+s odznakem. Přiložit: `branding/sova-original.jpg` (vzor stylu)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl. Subject: A pale golden crescent moon with a small round brass pocket watch hanging from its lower tip on a short chain, the plain cream watch face showing only small tick marks (no numbers) and both hands pointing straight up to midnight, two small twinkling cream stars beside the moon. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
 
 ## Co udělám po dodání
 

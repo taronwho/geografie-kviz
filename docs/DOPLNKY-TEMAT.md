@@ -70,7 +70,7 @@ Barvy a vlastní odstín fungují jen na barevných částech (bílý knír, še
 
 ## Sady k tématům (č. 177–204): stav
 
-Dodáno a zapojeno 27 z 28 kusů. Kus sady se odemkne odznakem tématu: první nový kus (v tabulce níže vlevo) odznakem 3. stupně
+Dodáno a zapojeno všech 28 kusů (poslední dvourohý klobouk 30. 11., schéma 54). Kus sady se odemkne odznakem tématu: první nový kus (v tabulce níže vlevo) odznakem 3. stupně
 (300 správných odpovědí v tématu, `tema-<téma>-300`), druhý odznakem 5. stupně (1000 správných, `tema-<téma>-1000`). Oslava odznaku
 i jeho popis odměnu zmíní samy (`Look.badgeRewardText`), okno Mistrovství tématu (Můj postup) ukazuje celou sadu tématu s tím,
 jak se který kus získá, a kolik správných odpovědí v tématu hráč má (`Look.topicSet`).
@@ -83,7 +83,7 @@ s tlačítkem Obléknout celou sadu (`Look.wearTopicSet`) a v Albu sbírky (sekc
 |---|---|---|
 | Zeměpis | Cestovatelský klobouk (hlava, místo čepice) | Globus (ruka, nová ruka) |
 | Vlajky | Námořnická čepice (hlava, místo čepice) | Signální praporky (krk) |
-| Historie | **Dvourohý klobouk – čeká na obrázek** (č. 181; odznak zatím nic nedává) | Krejzlík (krk) |
+| Historie | Dvourohý klobouk (hlava, místo čepice) | Krejzlík (krk) |
 | Mytologie | Blesk vládce hromu (ruka, nová ruka) | Zlaté rouno (krk) |
 | Biologie | Ptačí hnízdo (hlava, místo čepice) | Dalekohled (krk) |
 | Geologie | Geologické kladívko (ruka, drží ho druhá ruka, prst zůstává) | Krystal na šňůrce (krk) |
@@ -99,9 +99,11 @@ s tlačítkem Obléknout celou sadu (`Look.wearTopicSet`) a v Albu sbírky (sekc
 Technicky: obrázky jsou v `branding/doplnky/<id>.jpg` (dodané PNG s průhledným pozadím položené na tmavé pozadí #2d3034), vrstvy, barvy
 a ikony dělá `scripts/owl-accessories-sady.py` (sada `SETS`: sova na obrázcích je bez monoklu, zarovnání podle významných bodů SIFT, nová ruka
 a nepřebarvitelné části ve vrstvě `<id>-zaklad.webp`, `FIXED_SPLIT`) a `scripts/owl-accessory-icons.py` (ikona z vrstvy).
-Čeká jediný kus: **dvourohý klobouk** (`dvourohy-klobouk`, Historie, hlava, za 300 správných). Po dodání stačí uložit obrázek, přidat id do `SETS`
-(a `HATS`, nahrazuje-li čepici), spustit oba skripty a přidat položku do `ACCESSORIES` v `look.js` s `badge: 'tema-historie-300'`.
-Kompletní sada (název looku v Profilu, sekce Sady témat v albu) zatím zapojená není.
+Dvourohý klobouk (`dvourohy-klobouk`, č. 181) je v `SETS` a `HATS` (blok `EXTRA` ve skriptu: černá plocha klobouku se do vrstvy bere celá,
+`DARK_HAT`, a přebarvuje se jako cylindr, `DARKFILL`; peří hlavy a zlatý lem jsou v pevné vrstvě) a v `look.js` s `badge: 'tema-historie-300'`
+(`hidesHat`, `fixed`). Server ho zná od schématu 54 (`unlock_catalog()`). Look Vojevůdce teď chce všechny tři kusy Historie.
+Ve stejném bloku skriptu jsou i vrstvy doplňků k odloženým easter eggům (lampička, párty klobouček, zlatý monokl, docs/OBRAZKY.md č. 1311–1313),
+v katalogu `look.js` zatím nejsou.
 
 ## Nová témata Technika a vynálezy a Jídlo a pití (č. 512–514 a 517–519): stav
 

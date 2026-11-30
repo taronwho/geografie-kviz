@@ -285,7 +285,7 @@
         return { state: { ...s, diplomas: { ...s.diplomas, ...Object.fromEntries(fresh.map(topic => [topic, today])) } }, fresh };
     };
     // Roboti (hra s boty v Dobývání): porážky v robots ({ id robota: počet, nejvýš ROBOT_WINS }); po třetí porážce je robot postavička
-    // (dar v gifts.avatars), po všech 26 oba Robosovy. Vrací { state, news: [{ id, title, count, unlocked, final }] } za roboty, kterých se týká porážka
+    // (dar v gifts.avatars), po všech (Look.ROBOT_COUNT) všechny tři Robosovy. Vrací { state, news: [{ id, title, count, unlocked, final }] } za roboty, kterých se týká porážka
     const robotPool = () => (Look ? Look.AVATARS.filter(item => item.robot && !item.robotAll) : []);
     const noteRobots = (state, defeated) => {
         let s = parse(state);

@@ -17,6 +17,8 @@
     const { escapeHtml, shuffle, normalizeAnswer, createSeededRandom } = core;
 
     const KEY = 'mudrlant.sorting';
+    // Obrázek režimu (dlaždice Seřaď to, Řazení dne, štítek v hlavičce): icons/topics/serad-to.webp (docs/OBRAZKY.md č. 1305)
+    const ART = 'serad-to';
     const HISTORY_DAYS = 60;
     // Obtížnost: počet karet, jen známé položky a jak daleko od sebe hodnoty jsou (spread násobí odstup z numeric-questions.js SPECS.gap;
     // close = karty kolem jedné hodnoty, ne z celé škály)
@@ -758,7 +760,7 @@
             today: () => ({ ...homeView(load(), today()), action: 'sorting-today' }),
             // Rozehrané kolo (oslavy úrovně počkají na výsledek); spodní lišta je jen na úvodu (app.js CALM_SCREENS), ať se 7 karet vejde
             isPlaying: () => deps.getScreen() === 'sorting' && (view === 'play' || view === 'loading'),
-            place: () => ({ icon: 'list-ordered', text: round && view !== 'intro' && round.mode === 'daily' ? 'Řazení dne' : 'Seřaď to' }),
+            place: () => ({ icon: 'list-ordered', art: ART, text: round && view !== 'intro' && round.mode === 'daily' ? 'Řazení dne' : 'Seřaď to' }),
             games: () => load().games,
             // Jen pro testy: stav kola
             debug: () => ({ view, round })
@@ -766,7 +768,7 @@
     };
 
     return {
-        KEY, LEVELS, LEVEL_IDS, XP_PER_CARD, FIRST_TRY_XP, DAILY_XP_CAP, DAILY_XP, DAILY_FIRST_XP, DAILY_SPECS, DAILY_LEVEL, TOPIC_IDS,
+        KEY, ART, LEVELS, LEVEL_IDS, XP_PER_CARD, FIRST_TRY_XP, DAILY_XP_CAP, DAILY_XP, DAILY_FIRST_XP, DAILY_SPECS, DAILY_LEVEL, TOPIC_IDS,
         SPEC_BY_ID, specsFor, specLabel, dirOf, dailySpecId, apart, chooseCards, makeRound, dailyRound, placedCount,
         freePositions, movedOrder, moveCard, stepCard, swapCards, neighbour, check,
         parse, forDay, xpLeftToday, dailyDone, dailyStreak, restorePlay, savePlay, finish, homeView, rowText,

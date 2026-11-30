@@ -2,7 +2,7 @@
 # Základ je vyříznutá ikona 192×192 jako u ikon témat (scripts/topic-icons.py). Vrstva -barva nese jen střechy a vlaječky:
 # šedé stínování (světlá i stinná strana střechy) s průhledností podle toho, jak moc pixel patří ke střeše nebo vlajce.
 # conquest.js ji na mapě položí přes základ a filtrem (feColorMatrix) vynásobí barvou hráče, který území drží.
-# Hradba (č. 239) vlajku nemá: dostane vlajku z pevnosti (č. 261), zapíchnutou za hradbou.
+# Hradba (č. 239) má od nové verze vlastní praporek na věži (dřív se jí přidával praporek z pevnosti).
 # Spuštění: python3 scripts/building-art.py [stavba …]   (Pillow, numpy, scipy)
 import sys, os, importlib.util
 import numpy as np
@@ -23,7 +23,7 @@ BUILDINGS = {
     'hrad-domov-2': {'roof': 'blue', 'flags': [(95, 15, 120, 34), (20, 70, 38, 85), (166, 70, 185, 85)]},
     'hrad-domov-3': {'roof': 'blue', 'flags': [(95, 10, 120, 30), (24, 37, 43, 52), (162, 37, 185, 52), (49, 63, 66, 75), (138, 63, 155, 75)]},
     'palisada': {'roof': [[(64, 30), (132, 33), (163, 76), (100, 86)], [(62, 29), (68, 34), (38, 80), (27, 79)]], 'flags': [(104, 5, 133, 28)]},
-    'hradba': {'roof': None, 'flags': [], 'flag_from': 'pevnost'},
+    'hradba': {'roof': None, 'flags': [(136, 10, 176, 32)]},
     'pevnost': {'roof': None, 'flags': [(95, 6, 142, 32)]},
     # Sady hradů (č. 297–308): domovský hrad stupeň 0–3; opevnění ostatních území (č. 362–367): 1 = palisáda, 2 = hradba
     'hrad-goticky-0': {'roof': 'blue', 'flags': [(93, 8, 117, 27)]},
@@ -93,9 +93,6 @@ BUILDINGS = {
     'zricenina-ledovy': {'tint': False, 'ground': True},
 }
 SETS = ('goticky', 'orientalni', 'japonsky', 'pernikovy', 'parostrojni', 'ledovy')
-# Vlajka pevnosti s žerdí (bez cimbuří pod ní): výřez z pevnosti, žerď v x = POLE_X výřezu
-FLAG_CROP = (86, 0, 146, 37)
-FLAG_BOX = (98, 6, 142, 32)
 
 def channels(im):
     a = np.asarray(im).astype(np.float32) / 255
@@ -130,21 +127,6 @@ def polygon_planks(lum, alpha, polygons):
     # Tmavé čáry mezi prkny uvnitř střechy patří ke střeše taky (ztmaví se do barvy hráče, obrys střechy zůstane)
     grown = ndi.binary_closing(mask, iterations=2) & inside & (alpha > 0.9)
     return np.maximum(mask.astype(np.float32), grown.astype(np.float32) * 0.85)
-
-def with_flag(base, donor):
-    # Vlajka z pevnosti za hradbou: žerď na hřebenu hlavní zdi, spodek žerdi schovaný za zdí
-    flag = donor.crop(FLAG_CROP)
-    alpha = np.asarray(base)[..., 3] > 128
-    xs = np.where(alpha.any(0))[0]
-    x = int(xs.min() + (xs.max() - xs.min()) * 0.3)  # třetina šířky: nad zdí, vlajka vlaje doprava k věži
-    top = int(np.where(alpha[:, x - 3:x + 4].any(1))[0].min())
-    pole_x = 10  # žerď ve výřezu
-    out = Image.new('RGBA', base.size, (0, 0, 0, 0))
-    ox, oy = x - pole_x, top + 7 - flag.height
-    out.paste(flag, (ox, oy), flag)
-    out.alpha_composite(base)
-    box = (FLAG_BOX[0] - FLAG_CROP[0] + ox, FLAG_BOX[1] - FLAG_CROP[1] + oy, FLAG_BOX[2] - FLAG_CROP[0] + ox, FLAG_BOX[3] - FLAG_CROP[1] + oy)
-    return out, box
 
 def plain_icon(path, size=192):
     # Obrázek bez krémového obrysu samolepky (hrad-parostrojni-3): pozadí = vše od okraje obrázku skoro v barvě pozadí (tmavé obrysy
@@ -217,9 +199,6 @@ def main(wanted):
         im = base_of(name)
         if spec.get('ground'): im = on_ground(im)
         flags = list(spec.get('flags', []))
-        if spec.get('flag_from'):
-            im, box = with_flag(im, base_of(spec['flag_from']))
-            flags.append(box)
         out = os.path.join(root, 'icons', 'stavby', name + '.webp')
         im.save(out, 'WEBP', quality=90, method=6)
         if spec.get('tint') is False:

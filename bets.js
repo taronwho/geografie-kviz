@@ -16,8 +16,9 @@
         coin: 'mince', // č. 241 mince s Mudrlantem
         pile: 'mince-hromadka', // č. 242 mince-hromadka (hromádka mincí)
         owl: 'sova-sazka', // č. 243 sova-sazka (sova s měšcem)
-        // Symboly skupin odznaků (icons/topics/<jméno>.webp, app.js badgeArtOf): sova s měšcem za výhry v sázkách, hromádka mincí za řadu výher
-        badges: { sazky: 'sova-sazka', 'sazky-v-rade': 'mince-hromadka' }
+        // Symboly skupin odznaků (icons/topics/<jméno>.webp, app.js badgeArtOf): sova s měšcem za výhry v sázkách; řada výher (Šťastná ruka…)
+        // má vlastní symbol odznak-sazky-v-rade (docs/OBRAZKY.md č. 1308) v BADGE_ART v app.js
+        badges: { sazky: 'sova-sazka' }
     };
     const STAKES = [10, 25, 50];
     const MAX_STAKE = 50;

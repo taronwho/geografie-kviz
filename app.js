@@ -128,7 +128,9 @@
     // do účtu neuloží, zůstane jen v zařízení).
     // 52 = Postup bonusových funkcí v účtu (bonus_progress, bonus_progress_save; bonus-sync.js): pas, poznané položky a Můj obor, Skládačka,
     // Seřaď to, Jednohubka a Statistiky (se starší databází zůstanou jen v zařízení jako dřív).
-    const REQUIRED_SCHEMA = 53;
+    // 54 = Krab kadeřník, Robo-tučňák, Robosova Mudrlant a Dvourohý klobouk v kontrole odemčení na serveru (se starší databází je server
+    // nezná a uloží je volně).
+    const REQUIRED_SCHEMA = 54;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1411,8 +1413,8 @@
     };
     // Sovy titulů (icons/topics/sova-titul-<n>.webp): ilustrace stupně titulu podle úrovně; barvu obleku jí dá look-robes.js
     const titleOwlPose = (level) => `titul-${titleOwlTier(level)}`;
-    // Sova prestiže (docs/OBRAZKY.md č. 373, sova-prestiz): po dodání sem její název a ukáže se místo sovy titulu na kartě úrovně
-    // (Postup, Můj postup) hráči v prestiži; zatím null = sova titulu podle skutečné úrovně jako dosud
+    // Sova prestiže (docs/OBRAZKY.md č. 373, sova-prestiz): ukáže se místo sovy titulu na kartě úrovně (Postup, Můj postup) hráči
+    // v prestiži; null by znamenalo sovu titulu podle skutečné úrovně
     const PRESTIGE_OWL_ART = 'sova-prestiz';
     const titleOwlArt = (level, prestige = 0) => (prestige > 0 && PRESTIGE_OWL_ART ? PRESTIGE_OWL_ART : `sova-${titleOwlPose(level)}`);
     // Tituly jednoho stupně sovy (např. Učeň, Žák)
@@ -1426,10 +1428,10 @@
     // Popis odznaku jako doplněk věty: „(v Bleskovce 12 správných odpovědí za 60 sekund)“
     const badgeGoalText = (badge) => badge.text.charAt(0).toLocaleLowerCase('cs') + badge.text.slice(1).replace(/\.$/, '');
     const pillIcon = (name) => `<i data-lucide="${name}" class="my-px h-2.5 w-2.5"></i>`;
-    // Robotí postavičky (rewards.js noteRobots): kolik porážek robota hráč má (z ROBOT_WINS), u Robosov kolik z 26 robotů má
+    // Robotí postavičky (rewards.js noteRobots): kolik porážek robota hráč má (z ROBOT_WINS), u Robosov kolik ze všech robotů (Look.ROBOT_COUNT) má
     const robotProgress = (item) => {
         const state = Rewards ? loadRewards() : null;
-        if (!state) return { have: 0, need: item.robotAll ? 26 : 3 };
+        if (!state) return { have: 0, need: item.robotAll ? Look.ROBOT_COUNT : 3 };
         if (item.robotAll) return { have: Rewards.robotPool().filter(robot => state.gifts.avatars.includes(robot.id)).length, need: Rewards.robotPool().length };
         return { have: state.gifts.avatars.includes(item.id) ? Rewards.ROBOT_WINS : state.robots[item.id] || 0, need: Rewards.ROBOT_WINS };
     };
@@ -3345,13 +3347,15 @@
     // Každá polovina je samostatná dnešní výzva (data-special-tile, počítá se do „x/N hotovo“). Bez modulu (nebo jeho API) se minihra
     // neukáže. Položka: { id, action, art(třídy velikosti) → HTML, title, half (název v polovině řádku), text, short, label, cta, status, done }.
     const MINI_ART = 'h-10 w-10 short:h-9 short:w-9 tiny:h-8 tiny:w-8';
+    // Obrázek Seřaď to a Řazení dne (sorting.js ART, docs/OBRAZKY.md č. 1305; icons/topics, scripts/topic-icons.py)
+    const SORTING_ART = (Sorting && Sorting.ART) || 'serad-to';
     const HALF_ART = 'h-9 w-9 short:h-8 short:w-8 max-[379px]:h-8 max-[379px]:w-8';
     const sortingToday = () => {
         if (!sortingCtl) return null;
         const view = sortingCtl.today();
         return { ...view, id: 'sorting-card', title: 'Řazení dne', half: 'Řazení', done: view.status === 'done', attrs: `data-sorting-status="${view.status}"`,
-            // Obrázek jako dlaždice Seřaď to na záložce Hrát (kolečko s ikonou, do dodání vlastního obrázku)
-            art: (cls) => `<span class="flex ${cls} shrink-0 items-center justify-center rounded-full bg-sky-600 text-white"><i data-lucide="list-ordered" class="h-5 w-5 tiny:h-4 tiny:w-4"></i></span>` };
+            // Obrázek jako dlaždice Seřaď to na záložce Hrát (č. 1305 serad-to)
+            art: (cls) => uiArt(SORTING_ART, cls) };
     };
     // Skládačka dne (puzzle.js): puzzleCtl.daily() → { done, moves, variant, playing, label… }; akce puzzle-today otevře rovnou
     // Skládačku dne (ne úvod Skládačky) a Zpět vede zpátky na Dnes. Bez puzzle.js (nebo jeho API) se neukáže.
@@ -3578,7 +3582,7 @@
     const MODE_TILE = `relative flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-1 ${CARD_R} ${TILE_3D} px-0.5 py-1.5 text-center short:min-h-[3.75rem] short:gap-0.5 tiny:min-h-[3.25rem]`;
     const modeTile = (attrs, art, title, extra = '') => `<button type="button" ${attrs} class="${MODE_TILE}">${art}<span data-mode-title class="block max-w-full truncate text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span>${extra}</button>`;
     // Čip u nadpisu Režimy na záložce Hrát: řádek nadpisu nezvětší (záporný okraj), dotyková plocha 44 px
-    const snackChip = () => !snackCtl ? '' : `<button type="button" data-action="snack-open" title="Jednohubka: jedna otázka na jedno klepnutí" aria-label="Jednohubka: jedna otázka na jedno klepnutí" class="-my-3 flex min-h-[2.75rem] shrink-0 items-center px-1"><span class="flex items-center gap-1 rounded-full bg-gold-100 px-2.5 py-1 text-[12px] font-black text-brand-950 ring-1 ring-gold-300 dark:bg-gold-500/20 dark:text-gold-200 dark:ring-gold-700/60"><i data-lucide="${Snack.ICON}" class="h-3.5 w-3.5"></i>Jednohubka</span></button>`;
+    const snackChip = () => !snackCtl ? '' : `<button type="button" data-action="snack-open" title="Jednohubka: jedna otázka na jedno klepnutí" aria-label="Jednohubka: jedna otázka na jedno klepnutí" class="-my-3 flex min-h-[2.75rem] shrink-0 items-center px-1"><span class="flex items-center gap-1 rounded-full bg-gold-100 px-2.5 py-1 text-[12px] font-black text-brand-950 ring-1 ring-gold-300 dark:bg-gold-500/20 dark:text-gold-200 dark:ring-gold-700/60">${Snack.ART ? uiArt(Snack.ART, '-my-1 h-5 w-5') : `<i data-lucide="${Snack.ICON}" class="h-3.5 w-3.5"></i>`}Jednohubka</span></button>`;
     // Hnízdo: kdo Mudrlantovo vejce odmítl („Teď ne“), najde ho tady u Režimů a může si ho vzít později (nest-ui.js offerChip)
     const nestChip = () => (!nestCtl || !nestCtl.offerChip() ? '' : `<button type="button" data-action="nest-offer" title="Hnízdo: vejce od Mudrlanta" aria-label="Hnízdo: vejce od Mudrlanta" class="-my-3 flex min-h-[2.75rem] shrink-0 items-center px-1"><span class="flex items-center gap-1 rounded-full bg-white py-0.5 pl-1 pr-2.5 text-[12px] font-black text-slate-700 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"><img src="icons/hnizdo/ikona-hnizdo.webp" alt="" class="h-5 w-5 object-contain">Hnízdo</span></button>`);
     const renderHrat = () => {
@@ -3615,8 +3619,8 @@
         const modes = [
             ...(Modes ? Modes.IDS.map(id => modeTile(`data-action="mode-tile" data-mode="${id}" title="${escapeHtml(`${Modes.MODES[id].title}: ${Modes.MODES[id].tagline}`)}"`, modeBadge(id, 'h-9 w-9 short:h-8 short:w-8', 'h-5 w-5'), escapeHtml(Modes.MODES[id].title))) : []),
             ...(MapQuestion ? [modeTile('data-action="map-tile" title="Ukaž na mapě: jen otázky na mapě, zkušební režim"', uiArt('rezim-mapa', 'h-9 w-9 short:h-8 short:w-8'), 'Na mapě')] : []),
-            // Seřaď to (sorting.js): do dodání vlastního obrázku kolečko s ikonou
-            ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', '<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white short:h-8 short:w-8"><i data-lucide="list-ordered" class="h-5 w-5"></i></span>', 'Seřaď to')] : []),
+            // Seřaď to (sorting.js): vlastní obrázek (č. 1305 serad-to)
+            ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
             // Skládačka (puzzle.js): vlajka nebo obrys státu z dílků
             ...(puzzleCtl ? [modeTile(`data-action="puzzle-open" title="${escapeHtml(puzzleCtl.homeTile().label)}"`, puzzleCtl.homeTile().art('h-9 w-9 short:h-8 short:w-8'), 'Skládačka')] : []),
             modeTile(`data-action="open-learn" title="Učení: okruhy, atlas a chyby k zopakování" aria-label="${due ? `Učení – k procvičení: ${due}` : 'Učení'}"`, uiArt('ucit-procvicit', 'h-9 w-9 short:h-8 short:w-8'), 'Učení',
@@ -5516,7 +5520,7 @@
         writeJson(Rewards.KEY, state);
         if (Look) Look.setGifts(Rewards.gifts(state));
     };
-    // Roboti poražení ve hře s boty: porážky do odměn (po třetí je robot postavička, po všech 26 i oba Robosovy) a hláška
+    // Roboti poražení ve hře s boty: porážky do odměn (po třetí je robot postavička, po všech i tři Robosovy) a hláška
     const noteRobotWins = (ids) => {
         if (!Rewards || !Look) return;
         const { state, news } = Rewards.noteRobots(loadRewards(), ids);
@@ -10157,14 +10161,15 @@
     // Skupiny odznaků s ilustrovaným symbolem (branding/ikony/odznak-<skupina>.png → scripts/topic-icons.py; stejný seznam má sw.js)
     const BADGE_ART = new Set(['sberatel', 'odpovedi', 'rada', 'serie', 'dny', 'dokonale', 'dnes', 'bez-napovedy', 'psani', 'tezke', 'chyby', 'vyzvy', 'vyhry',
         'vyhry-v-rade', 'zalozene', 'perfektni-vyzvy', 'uroven', 'poznane', 'vsestrannost', 'hvezdy', 'vsechna-temata', 'turnaje', 'turnaj-postupy',
-        'tydenni-cile', 'kviz-dne', 'kviz-serie', 'kviz-perfekt', 'bleskovka', 'preziti', 'mapa', 'odhad', 'serad', 'detektiv', 'dobyvatel', 'retezovka', 'retezovka-cela']);
+        'tydenni-cile', 'kviz-dne', 'kviz-serie', 'kviz-perfekt', 'bleskovka', 'preziti', 'mapa', 'odhad', 'serad', 'detektiv', 'dobyvatel', 'retezovka', 'retezovka-cela',
+        'sazky-v-rade']);
     // Obrázek symbolu skupiny (bez přípony); odznaky alba sbírky mají obrázek Sběratel (Album.BADGE_ART)
     const badgeArtOf = (group) => BADGE_ART.has(group) ? `odznak-${group}` : Album && Album.isAlbumGroup(BADGE_GROUPS.find(entry => entry.id === group)) ? Album.BADGE_ART
-        // Odznaky Zlatokop: symbol z gold.js (ART.badge, do dodání č. 211 zástupný obrázek)
+        // Odznaky Zlatokop: symbol z gold.js (ART.badge, č. 211 zlatokop)
         : Gold && group === Gold.BADGE_GROUP ? Gold.ART.badge
-        // Kamarádské sázky: zástupný obrázek z bets.js (ART.badges), než přijde vlastní symbol
+        // Kamarádské sázky (Odehrané sázky): sova s měšcem z bets.js (ART.badges); řada výher má vlastní symbol v BADGE_ART
         : Bets && Bets.ART.badges[group] ? Bets.ART.badges[group]
-        // Řetězovka dne: symbol z chain.js (ART.badge: do dodání č. 358 a 359 sova se řetězem)
+        // Řetězovka dne: symboly č. 358 a 359 jsou v BADGE_ART; chain.js ART.badge (sova se řetězem) je jen záloha pro další skupinu Řetězovky
         : Chain && Chain.BADGE_GROUPS.includes(group) ? Chain.ART.badge : null;
     // Nezískaný odznak ukazuje svou ikonu zašedlou a ztlumenou, přes ni malý zámek v rohu
     const medalHtml = (badge, earned, size = 'h-11 w-11', iconSize = 'h-5 w-5') => {
@@ -11040,8 +11045,8 @@
         const pieceHow = ({ step, badge }) => step === 'skill' ? '3 hvězdičky nebo 12 správně v řadě' : `${step} správných${BADGE_BY_ID[badge] ? ` (odznak ${BADGE_BY_ID[badge].title})` : ''}`;
         const piece = (entry) => {
             const owned = Look.isUnlocked(entry.item, ctx);
-            return `<li data-set-piece="${entry.item.id}" class="flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-slate-50 px-1 py-1.5 text-center dark:bg-slate-700/50">
-                <span class="relative"><img src="icons/doplnky/${entry.item.id}-ikona.webp" alt="" class="h-8 w-8 object-contain ${owned ? '' : 'opacity-50 grayscale'}">${owned ? '<i data-lucide="circle-check" class="absolute -bottom-1 -right-1.5 h-4 w-4 rounded-full bg-white text-emerald-600 dark:bg-slate-800 dark:text-emerald-400"></i>' : ''}</span>
+            return `<li data-set-piece="${entry.item.id}" class="flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-slate-50 px-1 py-1.5 text-center short:py-1 dark:bg-slate-700/50">
+                <span class="relative"><img src="icons/doplnky/${entry.item.id}-ikona.webp" alt="" class="h-8 w-8 object-contain short:h-7 short:w-7 ${owned ? '' : 'opacity-50 grayscale'}">${owned ? '<i data-lucide="circle-check" class="absolute -bottom-1 -right-1.5 h-4 w-4 rounded-full bg-white text-emerald-600 dark:bg-slate-800 dark:text-emerald-400"></i>' : ''}</span>
                 <b class="text-[11px] leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(entry.item.title)}</b>
                 <span class="text-[10px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${escapeHtml(pieceHow(entry))}</span></li>`;
         };
@@ -11063,7 +11068,7 @@
         const star = (filled) => `<i data-lucide="star" class="h-4 w-4 ${filled ? 'fill-gold-500 text-gold-500' : 'text-slate-300 dark:text-slate-600'}"></i>`;
         const reward = (needed, html) => `<li class="flex items-start gap-2 text-[12px] leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${stars >= needed ? 'circle-check' : 'star'}" class="mt-0.5 h-4 w-4 shrink-0 ${stars >= needed ? 'text-emerald-600 dark:text-emerald-400' : 'text-gold-600 dark:text-gold-400'}"></i><span><b>${needed} ${needed < 5 ? 'hvězdičky' : 'hvězdiček'}:</b> ${html}</span></li>`;
         showDialog(`Mistrovství: ${topic.title}`, `
-            <div class="flex flex-col gap-3" data-mastery-info>
+            <div class="flex flex-col gap-3 short:gap-2" data-mastery-info>
                 <div class="flex items-center gap-3">
                     ${topicIcon(topic, 'h-12 w-12', `rounded-xl p-2 ${styleOf(topic).soft}`, 'h-8 w-8')}
                     <div class="min-w-0 flex-1">

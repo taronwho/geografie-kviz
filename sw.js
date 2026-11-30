@@ -7,7 +7,7 @@ const PRESTIGE_ART = [...Array.from({ length: 10 }, (_, i) => `prestiz-${i + 1}`
     ...['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'violet'].map(color => `prestiz-10-gem-${color}`)];
 const BADGE_ART = ['sberatel', 'odpovedi', 'rada', 'serie', 'dny', 'dokonale', 'dnes', 'bez-napovedy', 'psani', 'tezke', 'chyby', 'vyzvy', 'vyhry', 'vyhry-v-rade', 'zalozene',
     'perfektni-vyzvy', 'uroven', 'poznane', 'vsestrannost', 'hvezdy', 'vsechna-temata', 'turnaje', 'turnaj-postupy', 'tydenni-cile', 'kviz-dne',
-    'kviz-serie', 'kviz-perfekt', 'bleskovka', 'preziti', 'mapa', 'odhad', 'serad', 'detektiv', 'dobyvatel', 'retezovka', 'retezovka-cela'];
+    'kviz-serie', 'kviz-perfekt', 'bleskovka', 'preziti', 'mapa', 'odhad', 'serad', 'detektiv', 'dobyvatel', 'retezovka', 'retezovka-cela', 'sazky-v-rade'];
 // Postavičky (profilové obrázky za odměny, icons/avatars/<id>.webp); stejný seznam má look.js (AVATARS s parts), hlídá tests/avatars.test.js.
 // Vrstvy přebarvených částí (<id>-<část><barva>.webp) se uloží až při použití.
 const AVATAR_ART = ['cervik', 'axolot', 'kaktus', 'drak', 'mamut', 'meduza', 'lenoch', 'tukan', 'lev', 'fenix', 'krecek', 'rytir', 'narval', 'zelva',
@@ -22,7 +22,7 @@ const AVATAR_ART = ['cervik', 'axolot', 'kaktus', 'drak', 'mamut', 'meduza', 'le
     'krysa', 'dynak',
     // č. 379–408 (absurdní)
     'kafe', 'holubz', 'kachna', 'slepic', 'nuget', 'kaktik', 'husa', 'tousto', 'racek', 'sandal', 'aligat', 'zralok', 'snob', 'rohlik', 'komar', 'trpas',
-    'tchyne', 'kuryr', 'kocov', 'gauc', 'podnaj', 'upir', 'plivak', 'bricho', 'papous', 'syr', 'prd', 'jednor', 'kure', 'smrtka', 'brokik', 'zampio', 'chrest', 'celerb', 'candid', 'hrozny', 'sob', 'cocka', 'pazitk', 'brusin', 'pivonk', 'kaprad', 'husita', 'hermel',
+    'tchyne', 'kuryr', 'kocov', 'gauc', 'podnaj', 'upir', 'plivak', 'bricho', 'papous', 'syr', 'prd', 'jednor', 'kure', 'smrtka', 'brokik', 'zampio', 'chrest', 'celerb', 'candid', 'hrozny', 'sob', 'cocka', 'pazitk', 'brusin', 'pivonk', 'kaprad', 'husita', 'hermel', 'krab',
     // Sezónní postavičky ze Sezónní truhly (look.js SEASON_AVATARS)
     'ramp', 'kobliz', 'snezen', 'kapka', 'pampel', 'vysved', 'meloun', 'hvezda', 'aktovk', 'drakpa', 'caj', 'pernik'];
 // Obrázkové rámečky profilu (icons/frames/<id>.webp); stejný seznam má look.js (FRAMES s art: true), hlídá tests/look-frames.test.js
@@ -60,6 +60,8 @@ const APP_SHELL = [
     'icons/logo.webp', 'icons/logo-maska.webp', 'icons/logo-maska-ruka.webp', 'icons/logo-maska-oba.webp', 'icons/logo-bez-monoklu.webp', ...[2, 3, 4, 5].flatMap(n => [`icons/logo-vek${n}.webp`, `icons/logo-vek${n}-bez-monoklu.webp`]), ...['zemepis', 'vlajky', 'historie', 'mytologie', 'biologie', 'geologie', 'chemie', 'fyzika', 'umeni', 'architektura', 'hudba', 'literatura', 'film', 'sport', 'technika', 'jidlo', 'mix', 'chyby', 'dnes', 'vyzva', 'napoveda', 'stopky', 'serie', 'sova-radost', 'sova-smutek', 'sova-premysleni', 'sova-oslava', 'sova-vitez', 'sova-prohra', 'sova-vitej', 'sova-vyzva', 'sova-serie', 'sova-spi', 'liga-bronz', 'liga-stribro', 'liga-zlato', 'liga-platina', 'liga-diamant', 'liga-mistr', 'turnaj', 'nahodny', 'kod', 'cile', 'procvicovani', 'sova-tip', 'sova-titul-1', 'sova-titul-2', 'sova-titul-3', 'sova-titul-4', 'sova-titul-5', 'sova-titul-6', 'sova-titul-7', 'sova-titul-8', 'sova-titul-9', 'sova-titul-10', 'sova-titul-11', 'truhla', 'ochrana-serie', 'diplom', 'truhla-otevrena',
         // Režimy, Učení, Skupiny, Archiv turnajů a pózy sovy do prázdných míst (docs/OBRAZKY.md č. 79–89)
         'rezim-bleskovka', 'rezim-preziti', 'rezim-mapa', 'ucit-prohlizet', 'ucit-procvicit', 'skupiny', 'archiv-turnaju', 'sova-zvonek', 'sova-dalekohled', 'sova-ceka', 'sova-prazdna-posta', 'sova-cisty-sesit', 'sova-prach',
+        // Skládačka, Seřaď to, Jednohubka a Cestovní pas (docs/OBRAZKY.md č. 1304–1307)
+        'skladacka', 'serad-to', 'jednohubka', 'cestovni-pas',
         // Sezóna, album sbírky a vitrína (docs/OBRAZKY.md č. 133, 148, 150; odznak Sběratel č. 149 je v BADGE_ART)
         'sezona', 'album', 'vitrina',
         // Sezónní truhly podle ročního období (season.js CHEST_READY, docs/OBRAZKY.md č. 175–176)

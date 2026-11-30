@@ -285,10 +285,11 @@ test('Truhla Mudrlanta a pomůcka do Dobývání: ISO týden jako na serveru a �
     assert.doesNotMatch(html, /style=/);
 });
 
-test('roboti: třetí porážka robota ho dá jako postavičku, po všech 26 i oba Robosovy; porážky se slučují nejvyšším počtem', () => {
+test('roboti: třetí porážka robota ho dá jako postavičku, po všech 27 i tři Robosovy; porážky se slučují nejvyšším počtem', () => {
     const Look = require('../look.js');
     const pool = Rewards.robotPool().map(item => item.id);
-    assert.equal(pool.length, 26);
+    assert.equal(pool.length, 27);
+    assert.ok(pool.includes('rtucn'), 'Robo-tučňák je mezi roboty');
     let state = Rewards.empty();
     let result = Rewards.noteRobots(state, ['rkudla', 'rkudla', 'rmudra', 'neznamy']);
     assert.deepEqual(result.news.map(entry => [entry.id, entry.count, entry.unlocked]), [['rkudla', 1, false]], 'duplicita ve hře se počítá jednou, Robosovy a neznámé se nepočítají');
@@ -300,7 +301,7 @@ test('roboti: třetí porážka robota ho dá jako postavičku, po všech 26 i o
     assert.equal(Rewards.parse(Rewards.payload(result.state)).robots.rkudla, 3);
     state = result.state;
     for (const id of pool) for (let n = 0; n < 3; n++) state = Rewards.noteRobots(state, [id]).state;
-    assert.ok(['rmudra', 'rsuper'].every(id => state.gifts.avatars.includes(id)), 'Robosovy za všech 26');
+    assert.ok(['rmudra', 'rmudrl', 'rsuper'].every(id => state.gifts.avatars.includes(id)), 'Robosovy za všech 27');
     assert.ok(pool.every(id => Look.isUnlocked(Look.find('avatars', id), { level: 1, badges: {}, gifts: state.gifts })));
 });
 

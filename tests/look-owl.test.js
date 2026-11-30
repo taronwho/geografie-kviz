@@ -5,9 +5,9 @@ const path = require('node:path');
 const Look = require('../look.js');
 const Owl = require('../look-owl.js');
 
-test('doplňky sovy: katalog má 86 doplňků ve čtyřech místech a každý má obrázky ve všech barvách (kromě doplňků s pevnými barvami)', () => {
-    assert.equal(Look.ACCESSORIES.length, 86);
-    assert.equal(new Set(Look.ACCESSORIES.map(item => item.id)).size, 86, 'id jsou jedinečná');
+test('doplňky sovy: katalog má 87 doplňků ve čtyřech místech a každý má obrázky ve všech barvách (kromě doplňků s pevnými barvami)', () => {
+    assert.equal(Look.ACCESSORIES.length, 87);
+    assert.equal(new Set(Look.ACCESSORIES.map(item => item.id)).size, 87, 'id jsou jedinečná');
     assert.deepEqual(Look.SLOTS.map(slot => slot.id), ['head', 'face', 'neck', 'hand']);
     for (const item of Look.ACCESSORIES) {
         assert.ok(Look.SLOTS.some(slot => slot.id === item.slot), item.id);
@@ -48,7 +48,7 @@ test('doplňky sovy: barevné varianty mají stejný rám jako vrstva a skutečn
 
 test('doplňky sovy: výchozí čepici skrývá jen doplněk, který ji nahrazuje (helma, přilba, baret, klobouky); koruna, svatozář a síťka sedí na čepici nebo vedle ní', () => {
     const hiding = Look.ACCESSORIES.filter(item => item.hidesHat).map(item => item.id).sort();
-    assert.deepEqual(hiding, ['baret', 'cepice-zimni', 'cestovatelsky-klobouk', 'cylindr', 'helma', 'hnizdo', 'knihy', 'kouzelnicky-klobouk', 'kucharska-cepice', 'namornicka-cepice', 'piratsky-klobouk', 'prilba', 'slamak', 'vrtulka']);
+    assert.deepEqual(hiding, ['baret', 'cepice-zimni', 'cestovatelsky-klobouk', 'cylindr', 'dvourohy-klobouk', 'helma', 'hnizdo', 'knihy', 'kouzelnicky-klobouk', 'kucharska-cepice', 'namornicka-cepice', 'piratsky-klobouk', 'prilba', 'slamak', 'vrtulka']);
     for (const id of ['koruna', 'sitka', 'kvetina', 'vavrin', 'sluchatka', 'celenka', 'svatozar', 'jarni-venecek', 'dyne', 'destnik', 'vybuch', 'jablko', 'tesarska-tuzka', 'celovka']) assert.ok(!Look.find('accessories', id).hidesHat, id);
     assert.ok(Look.ACCESSORIES.filter(item => item.hidesHat).every(item => item.slot === 'head'));
     assert.match(Owl.logoHtml('', '', { head: { id: 'helma', color: 'cerna' } }), /data-owl class="[^"]*owl-nohat/);
@@ -173,7 +173,7 @@ test('nové doplňky (obrázky č. 92–108): odemykání úrovní, odznakem, li
     // Každý doplněk má hue (vlastní barva z palety) a sedí ve svém místě
     const counts = {};
     for (const item of Look.ACCESSORIES) counts[item.slot] = (counts[item.slot] || 0) + 1;
-    assert.deepEqual(counts, { head: 26, face: 14, neck: 20, hand: 26 });
+    assert.deepEqual(counts, { head: 27, face: 14, neck: 20, hand: 26 });
     assert.ok(Look.ACCESSORIES.every(item => Number.isInteger(item.hue)), 'hue');
 });
 
@@ -374,12 +374,12 @@ test('sady doplňků k tématům: ke kusu za zběhlost kus za 300 a za 1000 spr�
     }
     assert.deepEqual(sets, {
         zemepis: ['kompas', 'cestovatelsky-klobouk', 'globus'], vlajky: ['vlajka', 'namornicka-cepice', 'praporky'],
-        historie: ['svitek', 'krejzlik'], mytologie: ['helma', 'blesk', 'zlate-rouno'], biologie: ['sitka', 'hnizdo', 'dalekohled'],
+        historie: ['svitek', 'dvourohy-klobouk', 'krejzlik'], mytologie: ['helma', 'blesk', 'zlate-rouno'], biologie: ['sitka', 'hnizdo', 'dalekohled'],
         geologie: ['prilba', 'kladivko', 'krystal'], chemie: ['lab-bryle', 'banka', 'vybuch'], fyzika: ['knir', 'magnet', 'jablko'],
         umeni: ['baret', 'paleta', 'dali-knir'], architektura: ['metr', 'plany', 'tesarska-tuzka'], hudba: ['mikrofon', 'hvezdne-bryle', 'kytara'],
         literatura: ['brk', 'knihy', 'pulmesicove-bryle'], film: ['3d-bryle', 'popcorn', 'filmovy-pas'], sport: ['celenka', 'pistalka', 'pohar']
-    }, 'Historii zatím chybí dvourohý klobouk (odznak tema-historie-300 nic nedává)');
-    assert.equal(Look.badgeRewardText('tema-historie-300'), '');
+    }, 'všech 16 témat má celou sadu tří kusů (Historie od dodání dvourohého klobouku)');
+    assert.match(Look.badgeRewardText('tema-historie-300'), /Dvourohý klobouk/);
     assert.deepEqual(Look.topicSet('neexistuje'), []);
     // Pevná část (nová ruka, popcorn) je samostatná vrstva bez otočení odstínu, jako tyčka vlaječky
     const imgs = Owl.layersHtml({ hand: { id: 'popcorn', color: 'h120' } }).match(/<img [^>]*>/g);
@@ -389,7 +389,7 @@ test('sady doplňků k tématům: ke kusu za zběhlost kus za 300 a za 1000 spr�
     assert.doesNotMatch(imgs[1], /hue-rotate-/);
 });
 
-test('celý look tématu: sova nosí všechny kusy sady (v jakýchkoli barvách), Historie zatím se dvěma kusy', () => {
+test('celý look tématu: sova nosí všechny kusy sady (v jakýchkoli barvách), Historie se třemi kusy', () => {
     const topics = ['zemepis', 'vlajky', 'historie', 'mytologie', 'biologie', 'geologie', 'chemie', 'fyzika', 'umeni', 'architektura', 'hudba', 'literatura', 'film', 'sport', 'technika', 'jidlo'];
     assert.deepEqual(Look.topicLooks().map(look => look.topic), topics, 'všech 16 témat v pořadí');
     assert.deepEqual(Look.topicLooks().map(look => look.title), ['Cestovatel', 'Praporečník', 'Vojevůdce', 'Hrdina bájí', 'Přírodovědec', 'Badatel podzemí', 'Šílený chemik', 'Génius', 'Umělec', 'Stavitel', 'Rocková hvězda', 'Spisovatel', 'Filmový fanoušek', 'Trenér', 'Vynálezce', 'Šéfkuchař']);
@@ -408,8 +408,9 @@ test('celý look tématu: sova nosí všechny kusy sady (v jakýchkoli barvách)
     // Zeměpis i se čtvrtým doplňkem (brýle v obličeji); cizí doplněk v místě kusu sady look zruší
     assert.equal(Look.activeTopicLook({ ...full('zemepis'), face: { id: 'bryle', color: 'modra' } }).title, 'Cestovatel');
     assert.equal(Look.activeTopicLook({ ...full('zemepis'), hand: { id: 'lupa', color: 'original' } }), null);
-    // Historie: svitek + krejzlík stačí, dokud dvourohý klobouk není v katalogu (pak ho topicSet vrátí a look ho bude chtít)
-    assert.equal(Look.activeTopicLook({ hand: { id: 'svitek', color: 'original' }, neck: { id: 'krejzlik', color: 'cervena' } }).title, 'Vojevůdce');
+    // Historie: svitek a krejzlík bez dvourohého klobouku už nestačí, se všemi třemi kusy look je
+    assert.equal(Look.activeTopicLook({ hand: { id: 'svitek', color: 'original' }, neck: { id: 'krejzlik', color: 'cervena' } }), null);
+    assert.equal(Look.activeTopicLook({ hand: { id: 'svitek', color: 'original' }, neck: { id: 'krejzlik', color: 'cervena' }, head: { id: 'dvourohy-klobouk', color: 'modra' } }).title, 'Vojevůdce');
     assert.equal(Look.activeTopicLook({ hand: { id: 'svitek', color: 'original' } }), null, 'jeden kus nestačí');
     // Neplatné vstupy
     for (const value of [null, undefined, {}, 'text', { head: null }, { hand: 'svitek' }]) assert.equal(Look.activeTopicLook(value), null);
@@ -419,7 +420,8 @@ test('celý look tématu: sova nosí všechny kusy sady (v jakýchkoli barvách)
     assert.deepEqual(Look.topicLookProgress('zemepis', { level: 1, badges: {} }), { owned: 0, total: 3, complete: false });
     assert.deepEqual(Look.topicLookProgress('zemepis', { level: 1, badges: { 'zbehly-zemepis': 'x', 'tema-zemepis-300': 'x' } }), { owned: 2, total: 3, complete: false });
     assert.deepEqual(Look.topicLookProgress('zemepis', { level: 1, badges: { 'zbehly-zemepis': 'x', 'tema-zemepis-300': 'x', 'tema-zemepis-1000': 'x' } }), { owned: 3, total: 3, complete: true });
-    assert.deepEqual(Look.topicLookProgress('historie', { level: 1, badges: { 'zbehly-historie': 'x', 'tema-historie-1000': 'x' } }), { owned: 2, total: 2, complete: true });
+    assert.deepEqual(Look.topicLookProgress('historie', { level: 1, badges: { 'zbehly-historie': 'x', 'tema-historie-1000': 'x' } }), { owned: 2, total: 3, complete: false });
+    assert.deepEqual(Look.topicLookProgress('historie', { level: 1, badges: { 'zbehly-historie': 'x', 'tema-historie-300': 'x', 'tema-historie-1000': 'x' } }), { owned: 3, total: 3, complete: true });
     assert.deepEqual(Look.topicLookProgress('neexistuje', { level: 1, badges: {} }), { owned: 0, total: 0, complete: false });
     // Obléknout celou sadu: kusy do svých míst, už nasazený kus si nechá barvu, čtvrté místo zůstane, „Bez monoklu“ nahradí kus v obličeji
     assert.deepEqual(Look.wearTopicSet({ neck: { id: 'kompas', color: 'modra' }, face: { id: 'bryle', color: 'zelena' }, head: { id: 'koruna', color: 'cervena' } }, 'zemepis'), {

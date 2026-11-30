@@ -1019,8 +1019,10 @@ test('přehrání podle období a odměny (jen poctivá hra, poslední místo be
     assert.deepEqual(C.rewardFor({ place: 1, players: 3, eligible: true, xp_share: 100 }), { badge: true, xp: 150 });
     assert.deepEqual([C.botXpShare([]), C.botXpShare(['easy', 'easy']), C.botXpShare(['easy', 'medium']), C.botXpShare(['medium', 'hard', 'easy'])], [100, 20, 50, 100]);
     assert.deepEqual(C.BOT_LEVELS.map(level => [level.id, level.name, level.xp]), [['easy', 'Mudrlátko', 20], ['medium', 'Mudrlant', 50], ['hard', 'Super Mudrlant', 100]]);
-    assert.deepEqual(C.BOT_ART, { easy: null, medium: null, hard: null }, 'obrázky botů zatím nejsou (docs/OBRAZKY.md §37)');
-    assert.match(C.botBadgeHtml('hard'), /data-cq-bot-badge="hard"[^]*Super Mudrlant/);
+    assert.deepEqual(C.BOT_ART, { easy: 'rmudra', medium: 'rmudrl', hard: 'rsuper' }, 'Robosovy obtížností (docs/OBRAZKY.md §37, č. 459–461)');
+    for (const id of Object.values(C.BOT_ART)) assert.ok(require('node:fs').existsSync(`icons/avatars/${id}.webp`), id);
+    assert.match(C.botBadgeHtml('hard'), /data-cq-bot-badge="hard"[^]*rsuper\.webp[^]*Super Mudrlant/);
+    assert.match(C.botsDialogHtml({ counts: {}, max: 3 }), /cq-bot-medium[^]*icons\/avatars\/rmudrl\.webp/, 'karta obtížnosti má Robosovu');
     assert.equal(C.botBadgeHtml(null), '', 'člověk štítek nemá');
     assert.deepEqual(C.botLevelsOf({ easy: 1, hard: 2, medium: 'x' }), ['easy', 'hard', 'hard']);
     const dialog = C.botsDialogHtml({ counts: { easy: 1 }, max: 1, have: ['medium'], lobby: true });
@@ -1854,7 +1856,7 @@ test('boti mají robotí postavičku: Mudrlátko a Super Mudrlant svou, ostatní
     assert.equal(face({ id: 'abc', bot: 'medium', flag_color: 'zelena' }), face({ id: 'abc', bot: 'medium', flag_color: 'zelena' }), 'stejný bot má vždy stejného robota');
     assert.equal(face({ id: 'u1', display_name: 'Jana' }), '');
     const fs = require('node:fs');
-    for (const robot of ['rmudra', 'rsuper', 'rliska', 'rmedv', 'rkocka', 'rzelva', 'rchobo', 'rdrak', 'rkudla', 'rpauk', 'rklaun', 'rblaz']) assert.ok(fs.existsSync(`icons/avatars/${robot}.webp`), robot);
+    for (const robot of ['rmudra', 'rmudrl', 'rsuper', 'rtucn', 'rliska', 'rmedv', 'rkocka', 'rzelva', 'rchobo', 'rdrak', 'rkudla', 'rpauk', 'rklaun', 'rblaz']) assert.ok(fs.existsSync(`icons/avatars/${robot}.webp`), robot);
     const lobby = C.lobbyDetailHtml({ game: { id: 'g', players: [{ id: 'b1', display_name: 'Otazník', bot: 'medium', flag_color: 'fialova', emblem: 'lev', ready: true }], max_players: 4, status: 'lobby' } });
     assert.match(lobby, /data-bot-face/);
 });

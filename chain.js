@@ -22,13 +22,13 @@
     else root.MudrlantChain = api;
 })(typeof self !== 'undefined' ? self : this, (core) => {
     'use strict';
-    // Obrázky (icons/topics/<název>.webp): do dodání vlastních (docs/NOVE-MODY.md č. 212–214) stávající; vyměnit stačí tady
+    // Obrázky (icons/topics/<název>.webp, docs/OBRAZKY.md č. 212–214); vyměnit stačí tady
     const ART = {
         tile: 'retezovka', // č. 212 sova se zlatým řetězem (dlaždice na úvodu, úvod Řetězovky, tip)
         intro: 'retezovka', // č. 212
         full: 'sova-vitez', // celý řetěz
         broken: 'sova-smutek', // přetržený řetěz (články řetězu č. 213 a 214 kreslí linkSvg z icons/retez)
-        badge: 'retezovka' // symbol odznaků Řetězovky (quiz-core.js skupiny BADGE_GROUPS); do dodání č. 358 a 359 sova se řetězem (č. 212)
+        badge: 'retezovka' // záložní symbol odznaků Řetězovky; skupiny retezovka a retezovka-cela mají vlastní symboly č. 358 a 359 (app.js BADGE_ART)
     };
     // Skupiny odznaků Řetězovky (quiz-core.js): dohrané dny a celé řetězy bez Záchrany
     const BADGE_GROUPS = ['retezovka', 'retezovka-cela'];

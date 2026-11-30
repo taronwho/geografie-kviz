@@ -76,8 +76,8 @@
         { id: 'legendarni', name: 'Legendární', rim: '#f8e7a6', light: '#ffffff', face: '#fffbeb', shade: '#f3dc9a', star: '#f6c445', gem: '#ffffff', gemLight: '#ffffff', rainbow: true, wing: '#fffdf5', wingShade: '#e8c76a', wingSize: 1.3, crown: 'tall', crownColor: '#f6c445', rays: '#fcd34d' }
     ];
     const TOP_TIER = TIERS.length - 1;
-    // Obrázky medailonů (icons/topics/<název>.webp) po dodání: zatím null, kreslí se SVG. Zapojení = doplnit název (např. 3: 'prestiz-3');
-    // že soubor existuje, hlídá tests/prestige-medal.test.js.
+    // Obrázky medailonů (icons/topics/prestiz-<n>.webp, docs/OBRAZKY.md č. 368–378); bez obrázku (null) by se kreslilo SVG.
+    // Že soubory existují, hlídá tests/prestige-medal.test.js.
     const ART = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, `prestiz-${i + 1}`]));
     // Stupeň vzhledu medailonu (0 = bez prestiže, 10 = legendární pro ★10 a výš) a jeho název
     const tierOf = (n) => { const value = whole(n, MAX_PRESTIGE); return value ? Math.min(TOP_TIER, value) : 0; };
