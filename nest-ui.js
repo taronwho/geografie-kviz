@@ -106,8 +106,14 @@
     // Popředí: přední okraj mechu v dutině (výřez z pozadí s měkkým horním okrajem) překryje spodek nohou, sova sedí v mechu, ne na něm.
     // Nohy sovy i spodek vejce jsou vždy v 60 % výšky pozadí (fitScene), vrstva má stejné rozměry jako vrstva prostředí.
     const frontHtml = (tod) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><span class="hn-front absolute" ${at(0.3, 0.585, 0.4, 0.06)} data-bg="${ART}/hnizdo-${tod}.webp"></span></div>`;
-    // Vánoční krmítko: přední okraj ptačího hnízda na prkénku (výřez z pozadí) překryje hýlkovi nožky a spodek bříška, takže sedí v hnízdě
-    const krmitkoFrontHtml = (tod) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><span class="hn-front-krm absolute" ${at(0.25, 0.5375, 0.47, 0.13)} data-bg="${ART}/krmitko-${tod}.webp"></span></div>`;
+    // Vánoční krmítko: přední okraj ptačího hnízda na prkénku překryje hýlkovi nožky a spodek bříška (vejci spodek), takže sedí v hnízdě.
+    // Vrstva krmitko-<doba>-predek.webp je výřez pozadí KRM_FRONT (x0, y0, x1, y1 v pixelech pozadí 1080 × 1912, scripts/hnizdo-art.py
+    // FRONT_BOX) průhledný nad skutečnou horní hranou sena přední části hnízda (odečtenou z obrázku), takže hranice sedí přesně na seně
+    const KRM_FRONT = [330, 1029, 776, 1223];
+    const krmitkoFrontHtml = (tod) => {
+        const [x0, y0, x1, y1] = KRM_FRONT;
+        return `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${ART}/krmitko-${tod}-predek.webp" alt="" class="hn-front-krm absolute" ${at(x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912)} draggable="false"></div>`;
+    };
     // Soví les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
     const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];
     // Soví les a lesní cesta podle denní doby (soumrak = původní obrázky; den a noc jsou jejich úpravy se stejnou kompozicí),
@@ -127,7 +133,7 @@
     // Vánoční krmítko (Nest.sceneArt, výřez obrázku podle scripts/hnizdo-art.py CROPS): ve dne i v noci se na sněhu třpytí pár
     // jiskřiček, za soumraku teple; jen klidné třpytivé tečky (sníh a světýlka přidají o Vánocích ozdoby, decorHtml)
     const krmitkoSceneHtml = (tod) => `<div data-nest-scene="krmitko-${tod}" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">
-            ${dots(tod === 'soumrak' ? 'hn-star hn-star-warm' : 'hn-star', [[0.06, 0.415], [0.95, 0.455], [0.9, 0.775], [0.08, 0.815], [0.36, 0.855], [0.66, 0.875], [0.97, 0.655]])}
+            ${dots(tod === 'soumrak' ? 'hn-star hn-star-warm' : 'hn-star', [[0.06, 0.422], [0.95, 0.462], [0.9, 0.782], [0.08, 0.822], [0.36, 0.862], [0.66, 0.882], [0.97, 0.662]])}
         </div>`;
     // ----- Vánoční ozdoby (1. 12.–6. 1. podle pražského dne, Nest.isChristmas): padající sníh a blikající řetězy světýlek po větvích.
     // Jen vrstva přes obrázek (obrázky scén zůstávají stejné), souřadnice v obrázku pozadí (0–1): Hnízdo (hnizdo-*), Vánoční krmítko
@@ -139,7 +145,7 @@
         // Hnízdo: girlanda kolem okraje dutiny (zleva dolů pod mech a zpátky nahoru), sova sedí uvnitř a girlanda ji nikdy nepřekryje
         nest: [[[0.1, 0.3], [0.055, 0.4], [0.06, 0.5], [0.12, 0.6], [0.24, 0.672], [0.38, 0.703], [0.5, 0.71], [0.62, 0.703], [0.76, 0.672], [0.86, 0.6], [0.915, 0.5], [0.92, 0.4], [0.885, 0.3]]],
         // Vánoční krmítko: po levém sloupku dolů, podél přední hrany prkénka a po pravém sloupku nahoru
-        krmitko: [[[0.22, 0.425], [0.215, 0.655], [0.12, 0.69], [0.35, 0.707], [0.55, 0.715], [0.75, 0.71], [0.98, 0.7], [0.83, 0.66], [0.825, 0.425]]],
+        krmitko: [[[0.22, 0.432], [0.215, 0.662], [0.12, 0.697], [0.35, 0.714], [0.55, 0.722], [0.75, 0.717], [0.98, 0.707], [0.83, 0.667], [0.825, 0.432]]],
         // Soví les: pod přední hranou každé police (sovy sedí nahoře, řetěz visí pod nimi)
         les: [
             [[0.17, 0.238], [0.48, 0.238]], [[0.53, 0.328], [0.86, 0.328]], [[0.14, 0.405], [0.48, 0.405]],
@@ -808,12 +814,16 @@
         };
 
         // Přepnutí stránky v Sovím lese (i při přesazování): posune se celý obraz voliéry jako pohled k vedlejším stromům – pozadí,
-        // dokreslené okolí ([data-forest-ext]), lucerny, ozdoby, větve i sovy odjedou jako jeden celek o šířku plochy do strany a nová
-        // stránka (týž les) přijede z druhé (PAGE_MS, měkký rozjezd i dojezd). Obrazovka se vykreslí jednou s novou stránkou (rozměry
-        // se nemění, kartička sovy i ovládání zůstanou na místě); stará stránka je jen kopie obrazu (.hn-page-old, bez odkazů) přes
-        // celou plochu, která po posunu zmizí. Jen transform; další klepnutí předchozí posun hned dokončí, při „omezit pohyb“ se
-        // stránka vymění hned.
+        // dokreslené okolí ([data-forest-ext]), lucerny, ozdoby, větve i sovy odjedou jako jeden celek do strany a nová stránka (týž les)
+        // přijede z druhé (PAGE_MS, měkký rozjezd i dojezd). Obrazovka se vykreslí jednou s novou stránkou (rozměry se nemění, kartička
+        // sovy i ovládání zůstanou na místě); stará stránka je jen kopie obrazu (.hn-page-old, bez odkazů).
+        // Obě stránky jsou jeden pás: stará zabírá přesně šířku plochy (okolí přesahující do strany se ořízne, jinak by kus starého lesa
+        // překryl okraj nové stránky a po dojezdu zůstal u kraje jako svislý pruh) a na náběžné hraně má úzký pruh (PAGE_SEAM), ve kterém
+        // se plynule prolne do okolí nové stránky pod ní. Obě se posunou o šířku plochy + pruh stejnou rychlostí, takže se nikdy
+        // nerozestoupí ani nepřekryjí jinak než v pruhu a pruh na začátku i na konci leží celý mimo plochu (nic neposkočí, po dojezdu
+        // nezůstane ani kousek). Jen transform; další klepnutí předchozí posun hned dokončí, při „omezit pohyb“ se stránka vymění hned.
         const PAGE_MS = 540;
+        const PAGE_SEAM = 28; // px, pruh prolnutí na spoji stránek
         let pageSlide = null; // dokončení běžícího posunu
         const finishPage = () => { if (pageSlide) pageSlide(); };
         const turnPage = (dir) => {
@@ -821,11 +831,27 @@
             const wrap = deps.appContent.querySelector('[data-forest-wrap]');
             const motion = Boolean(wrap) && !calm() && typeof wrap.animate === 'function';
             const width = wrap ? wrap.getBoundingClientRect().width : 0;
+            const boxWidth = wrap && wrap.querySelector(':scope > [data-forest-box]') ? wrap.querySelector(':scope > [data-forest-box]').getBoundingClientRect().width : 0;
+            // Pruh prolnutí: úzký, a jen tak široký, aby pod ním ještě bylo okolí nové stránky (to přesahuje voliéru o její půlku)
+            const seam = Math.max(0, Math.min(PAGE_SEAM, Math.round(width * 0.09), Math.floor(boxWidth - width / 2)));
             let shot = null;
-            if (motion) {
+            if (motion && width) {
+                // shot = okno široké jako plocha + pruh (ořízne přesah okolí, na náběžné hraně maska do průhledna), inner = stará stránka
                 shot = document.createElement('div');
-                shot.className = 'hn-page-old pointer-events-none absolute inset-0 flex items-center justify-center';
+                shot.className = 'hn-page-old pointer-events-none absolute inset-y-0 overflow-hidden';
                 shot.setAttribute('aria-hidden', 'true');
+                shot.style.width = `${width + seam}px`;
+                shot.style.left = dir > 0 ? '0px' : `${-seam}px`;
+                if (seam) {
+                    const fade = `linear-gradient(${dir > 0 ? 90 : 270}deg, #000 calc(100% - ${seam}px), rgb(0 0 0 / 0.5) calc(100% - ${seam / 2}px), transparent)`;
+                    shot.style.webkitMaskImage = fade;
+                    shot.style.maskImage = fade;
+                }
+                const inner = document.createElement('div');
+                inner.className = 'absolute inset-y-0 flex items-center justify-center';
+                inner.style.width = `${width}px`;
+                inner.style.left = dir > 0 ? '0px' : `${seam}px`;
+                shot.appendChild(inner);
                 for (const el of wrap.querySelectorAll(':scope > [data-forest-ext], :scope > [data-forest-box]')) {
                     const copy = el.cloneNode(true);
                     for (const node of [copy, ...copy.querySelectorAll('*')]) {
@@ -833,19 +859,19 @@
                         if (node.tabIndex >= 0 && node.matches('button, a')) node.tabIndex = -1;
                     }
                     copy.querySelectorAll('.hn-picked, .hn-react').forEach(node => node.classList.remove('hn-picked', 'hn-react'));
-                    shot.appendChild(copy);
+                    inner.appendChild(copy);
                 }
             }
             forestPage = Math.max(0, forestPage + dir);
             render();
             const next = deps.appContent.querySelector('[data-forest-box]');
             const nextWrap = deps.appContent.querySelector('[data-forest-wrap]');
-            if (!shot || !next || !nextWrap || !width) return;
+            if (!shot || !next || !nextWrap) return;
             // Pořadí vrstev: nové okolí, stará stránka, nová voliéra (přijíždějící voliéra je navrchu, okolí pod odjíždějící stránkou)
             nextWrap.insertBefore(shot, next);
             const fresh = [nextWrap.querySelector(':scope > [data-forest-ext]'), next].filter(Boolean);
             const timing = { duration: PAGE_MS, easing: 'cubic-bezier(0.45, 0.05, 0.2, 1)' };
-            const shift = (dir * width).toFixed(1);
+            const shift = dir * (width + seam);
             const anims = [
                 shot.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-shift}px)` }], { ...timing, fill: 'forwards', id: 'hnPage-out' }),
                 ...fresh.map(el => el.animate([{ transform: `translateX(${shift}px)` }, { transform: 'translateX(0)' }], { ...timing, fill: 'backwards', id: 'hnPage-in' }))
@@ -2005,6 +2031,57 @@
                 render();
             });
         };
+        // K čemu předmět je (potvrzení nákupu v Tržnici): vlastní poznámka, lék na nemoc s příznakem, nebo potřeba, kterou splní
+        const itemPurpose = (id) => {
+            const item = Nest.ITEMS[id];
+            if (!item) return '';
+            const parts = [];
+            if (item.note) parts.push(item.note);
+            else if (item.cure && Nest.ILLS[item.cure]) parts.push(`Lék na nemoc ${Nest.ILLS[item.cure].name}. Poznáš ji takhle: ${Nest.ILLS[item.cure].sign}`);
+            if (item.need && Nest.NEEDS[item.need] && !item.note) parts.push(`Splní potřebu ${Nest.NEEDS[item.need].label} (${Nest.NEEDS[item.need].action}).${item.bonus ? ' Za použití dostaneš peříčko navíc.' : ''}`);
+            return parts.join(' ');
+        };
+        // Nákup v Tržnici: nejdřív se zeptá a řekne, k čemu věc je (hráč klepnutím nekoupí omylem)
+        const confirmBuy = (id) => {
+            const item = Nest.ITEMS[id];
+            if (!item) return;
+            const bal = Nest.balance(load());
+            const afford = bal.feathers >= item.price;
+            dialog(`Koupit: ${item.name}?`, `
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center gap-3">${img(Nest.itemArt(id), 'h-16 w-16 shrink-0 object-contain')}<div class="min-w-0 flex-1"><p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(itemPurpose(id))}</p><p class="mt-1 text-[12.5px] font-bold text-slate-500 dark:text-slate-400">Máš ${bal.items[id] || 0}× · cena ${item.price} peříček (máš ${bal.feathers})</p></div></div>
+                    <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}">Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}Koupit za ${item.price}</button></div>
+                </div>`, (event) => {
+                if (!event.target.closest('[data-buy-yes]')) return;
+                const result = Nest.buyItem(load(), id);
+                if (!result.ok) { deps.showToast(result.reason); return; }
+                save(result.state);
+                sound('nest');
+                deps.closeDialog();
+                deps.showToast(`Koupeno: ${item.name}`);
+                render();
+            });
+        };
+        const confirmBuyEgg = (offerId) => {
+            const state = load();
+            const offer = Nest.marketEggs(state, today()).find(entry => entry.id === offerId);
+            if (!offer || offer.sold) return;
+            const afford = Nest.balance(state).feathers >= offer.price;
+            dialog(`Koupit: ${Nest.EGG_TIERS[offer.tier]}?`, `
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center gap-3">${eggImg(offer.eg, 'h-16 w-16 shrink-0')}<p class="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(Nest.EGG_COLORS[offer.eg.c])} vejce. Půjde do prázdného hnízda, jinak do skladu. Co se z něj vylíhne, je překvapení.</p></div>
+                    <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}">Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}Koupit za ${offer.price}</button></div>
+                </div>`, (event) => {
+                if (!event.target.closest('[data-buy-yes]')) return;
+                const result = Nest.buyEgg(load(), today(), offerId, now());
+                if (!result.ok) { deps.showToast(result.reason); return; }
+                save(result.state);
+                deps.closeDialog();
+                deps.showToast(result.toNest ? 'Vejce je v hnízdě.' : 'Vejce je ve skladu.');
+                if (result.toNest) { view = 'nest'; dropIn = true; }
+                render();
+            });
+        };
         // Dečka na zahřátí vejce (nebo lampička na uspání) rovnou z Hnízda bez cesty do Tržnice; true = koupeno
         const buyNow = (itemId = Nest.WARM_ITEM) => {
             const result = Nest.buyItem(load(), itemId);
@@ -3101,22 +3178,8 @@
             'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else if (view === 'krmitko' && root()) switchTo('forest', 1); else open('forest'); },
             'nest-market': (button) => { if (button && button.dataset.tab) marketTab = button.dataset.tab; open('market'); },
             'nest-market-tab': (button) => { marketTab = button.dataset.tab; render(); },
-            'nest-buy': (button) => {
-                const result = Nest.buyItem(load(), button.dataset.item);
-                if (!result.ok) { deps.showToast(result.reason); return; }
-                save(result.state);
-                sound('nest');
-                deps.showToast(`Koupeno: ${Nest.ITEMS[button.dataset.item].name}`);
-                render();
-            },
-            'nest-buy-egg': (button) => {
-                const result = Nest.buyEgg(load(), today(), button.dataset.offer, now());
-                if (!result.ok) { deps.showToast(result.reason); return; }
-                save(result.state);
-                deps.showToast(result.toNest ? 'Vejce je v hnízdě.' : 'Vejce je ve skladu.');
-                if (result.toNest) { view = 'nest'; dropIn = true; }
-                render();
-            },
+            'nest-buy': (button) => confirmBuy(button.dataset.item),
+            'nest-buy-egg': (button) => confirmBuyEgg(button.dataset.offer),
             'nest-to-nest': (button) => {
                 const result = Nest.moveToNest(load(), button.dataset.id, today(), now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
