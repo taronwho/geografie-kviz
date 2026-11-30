@@ -1,4 +1,4 @@
-// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–1303, 1400–1435 a 1440–1442): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
+// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–1303, 1400–1442, 1450–1470, 1500–1526 a 1530–1553): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
 // sovy, super vzácní tvorové, vejce, praskliny i skořápky mají stejný rám (prolínání a přebarvení maskami), samolepky a masky jsou
 // průhledné, pozadí ne. Výrazy jsou vrstvy jen s očima (hra je klade přes tělo). Snímky protřepání křídel (fáze 2–5, jen tvorové
 // s křídly): vrstva jen s křídly a vlastní maska scény, sedí na tělo pixel po pixelu (dekódováno v Chromiu).
@@ -37,7 +37,9 @@ const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTER
 const LAYERS = CRACKS.map(name => `${name}-vrstva`);
 // Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce, skořápky, vrstvy prasklin)
 const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS, ...THEMED, ...THEMED_SHELLS].map(name => `${name}-scena`);
-const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce'];
+const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak'];
+// Široké obrázky do scény (oddíl 52): vlaječky přes celou dutinu a nepořádek na mechu, oříznuté na obsah, bez čtvercového rámu
+const WIDE = ['predmet-vlajecka', 'hnizdo-neporadek'];
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les a Vánoční krmítko, oddíl 48) a panorama lesní cesty na šířku
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc'];
@@ -64,9 +66,9 @@ const webp = (name) => {
 
 test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
-    const items = sources.filter(name => name.startsWith('predmet-'));
-    assert.ok(items.length >= 19, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
+    const items = sources.filter(name => name.startsWith('predmet-') && !WIDE.includes(name));
+    assert.ok(items.length >= 40, `předměty: ${items.length}`);
+    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 26 druhů s vlastními obrázky (13 sov, 11 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel 5 tvorů. Druh se zástupnými
@@ -116,11 +118,19 @@ test('masky scény: na každé tělo, vejce, skořápku a vrstvu prasklin jedna,
 });
 
 test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na šířku 1080', () => {
-    const items = fs.readdirSync(OUT).filter(f => f.startsWith('predmet-')).map(f => f.replace(/\.webp$/, ''));
+    const items = fs.readdirSync(OUT).filter(f => f.startsWith('predmet-')).map(f => f.replace(/\.webp$/, '')).filter(name => !WIDE.includes(name));
     for (const name of [...items, ...ITEMS]) {
         const info = webp(name);
         assert.deepEqual(info.size, [256, 256], `${name}: ${info.size}`);
         assert.ok(info.alpha, `${name}: průhlednost`);
+    }
+    // Vlaječky a nepořádek: šířka 640, oříznuté na obsah (mnohem širší než vysoké, ve scéně vyplní širokou pozici), s průhledností
+    for (const name of WIDE) {
+        const info = webp(name);
+        assert.equal(info.size[0], 640, `${name}: ${info.size}`);
+        assert.ok(info.size[0] / info.size[1] > 3, `${name}: oříznuté na obsah ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+        assert.ok(info.bytes <= 40000, `${name}: ${info.bytes} B`);
     }
     for (const name of BACKGROUNDS) {
         const info = webp(name);

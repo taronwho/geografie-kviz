@@ -595,7 +595,7 @@ Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají 
 ## 22. Oblíbené věci, potřeby navíc, výzdoba a foťák (30. 11. 2026)
 
 Výběr hráče z brainstormu (logika `nest.js` oddíl „Oddíl 22“, obrazovky `nest-ui.js`, foťák `nest-photo.js`, vzhled `src/input.css`,
-testy `tests/nest-novinky.test.js` a `tests/e2e-nest-novinky.test.js`, obrázky `docs/OBRAZKY.md` oddíl 52, zatím zástupné).
+testy `tests/nest-novinky.test.js` a `tests/e2e-nest-novinky.test.js`, obrázky `docs/OBRAZKY.md` oddíl 52, vygenerované a zapojené).
 
 **Hlavní zásada: víc věcí, ne víc povinností.** Čtyři základní potřeby (hlad, čistota, nálada, odpočinek; u vejce teplo) zůstávají
 jediné povinné: jen ony jsou v „Co dnes potřebuje X/Y“ (na Dnes i v Hnízdě), jen ony počítají růst a jen z nich přichází nemoc,
@@ -643,6 +643,8 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
 - **Starší uložení** (verze 5): nic se nepřepočítává, nová pole (`c.fv`, `c.ln`, `dz`, `dzAt`) jsou nepovinná a `parse` zahodí neznámé
   hodnoty. Sloučení: objevy oblíbených věcí dřívějším dnem, naučené věty sjednocené po dnech, výzdoba z novějšího zařízení, odměny
   pod pevnými klíči (`p|tvor|den|voda`…) se nesečtou. Účet ukládá Hnízdo dál přes `bonus-sync.js`, schéma databáze se nemění.
-- **Obrázky**: zatím zástupné (`ITEMS[…].ph` = existující ikona předmětu, karty bez předmětu mají ikonu Lucide, nepořádek je
-  pírko a stébla z CSS). Prompty pro Seedream 5.5 jsou v `docs/OBRAZKY.md` oddíl 52; po dodání stačí obrázek uložit a smazat `ph`.
+- **Obrázky** (`docs/OBRAZKY.md` oddíl 52, Seedream 5.5, 30. 11. 2026): každá nová věc má vlastní `icons/hnizdo/predmet-<id>.webp`
+  (vlaječky jsou široké, aby vyplnily pozici nahoře přes dutinu), karty Navíc bez předmětu mají misku s vodou, otázku z kvízu
+  (kniha s otazníkem) a koště (`nest-ui.js` `EXTRA_CARD.art`), cedulka Foťáku `ikona-fotak.webp` a nepořádek je jeden široký obrázek
+  `hnizdo-neporadek.webp` (sedm kousků v řadě na mechu za tvorem, `MESS_AT`); zástupné obrázky (`ph`) jsou pryč.
 - **Tipy Mudrlanta**: Oblíbené jídlo a hračka, Potřeby navíc, Výzdoba hnízda, Foťák.
