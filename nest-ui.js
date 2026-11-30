@@ -1030,7 +1030,7 @@
                         <span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">${esc(Nest.EGG_TIERS[offer.tier])}</span><span class="hn-ink-2 block text-[11.5px] font-semibold leading-snug">${esc(Nest.EGG_COLORS[offer.eg.c])} · co se vylíhne, je překvapení</span></span>
                         ${offer.sold ? '<span class="hn-moss-text shrink-0 text-[12px] font-black">Koupeno</span>' : `<button type="button" data-action="nest-buy-egg" data-offer="${offer.id}" ${bal.feathers >= offer.price ? '' : 'aria-disabled="true"'} class="${bal.feathers >= offer.price ? BTN : BTN_SOFT} shrink-0 tabular-nums ${bal.feathers >= offer.price ? '' : 'opacity-60'}">${feather('h-4 w-4')}${offer.price}</button>`}
                     </div>`).join('')}</div>
-                <p class="${HINT}">Nabídka se mění každý den. Barva vejce napoví barvu peří, druh sovy je překvapení.</p>`;
+                <p class="${HINT}">Nabídka se mění každý den. Co se z vejce vylíhne, je vždycky překvapení.</p>`;
             } else {
                 const eggs = Nest.stored(state);
                 const waiting = Object.keys(state.c).filter(id => state.c[id].w === 'wait');
