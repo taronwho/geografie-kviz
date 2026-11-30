@@ -17,6 +17,28 @@
     // Jen dospělý (barva se ustálí v dospělosti); ve scéně leží v masce tvora (nest-ui.js liveOwlCut), takže jiskří jen na něm.
     const sparkle = (look, phase = 5) => (phase >= 5 && isShiny(look)
         ? `<span data-nest-sparkle class="hn-sparkle pointer-events-none absolute inset-0" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="hn-spark hn-spark-${i} absolute"></span>`).join('')}</span>` : '');
+    // Prskavka v tlapce dospělého tvora (Nest.SPARKLER, docs/SOVICKA.md oddíl 21): záře na hrotu a jiskřičky rozlétající do všech
+    // stran (src/input.css .hn-prsk). Leží mimo masku scény (jiskry létají i mimo obrys), ve stejném boxu jako obrázek tvora, takže
+    // se s ním hýbe (pohlazení, poskočení, dýchání). small = jen každá druhá jiskra (Album, řádek na Dnes, sklad). Pozice i vzhled
+    // jsou třídy, žádné inline styly (CSP).
+    const SPARKS = 20;
+    const sparkler = (look, phase = 5, small = false) => {
+        if (!Nest.sparklerOf || !Nest.sparklerOf(look, phase)) return '';
+        const sp = Nest.parseLook(look).sp;
+        const rays = Array.from({ length: SPARKS }, (_, i) => i).filter(i => !small || i % 2 === 0)
+            .map(i => `<span class="hn-prsk-ray hn-pr${i} absolute"><span class="hn-prsk-dot absolute"></span></span>`).join('');
+        return `<span data-nest-sparkler="${esc(sp)}" class="hn-prsk hn-prsk-${esc(sp)}${small ? ' hn-prsk-sm' : ''} pointer-events-none absolute" aria-hidden="true"><span class="hn-prsk-glow absolute"></span>${rays}</span>`;
+    };
+    // Jiskřičky mimo obrazovku stojí (třída hn-prsk-off pozastaví animace): nest-ui.js tint() po každém vykreslení předá nové prvky
+    let watcher = null;
+    const watched = new Set();
+    const watchSparklers = (scope) => {
+        if (!scope || !scope.querySelectorAll || !root.IntersectionObserver) return;
+        if (!watcher) watcher = new root.IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('hn-prsk-off', !entry.isIntersecting)));
+        // Prvky, které z obrazovky zmizely (nové vykreslení), už se nehlídají
+        watched.forEach(el => { if (!el.isConnected) { watcher.unobserve(el); watched.delete(el); } });
+        scope.querySelectorAll('[data-nest-sparkler]').forEach(el => { if (!watched.has(el)) { watched.add(el); watcher.observe(el); } });
+    };
     const swatch = (col, cls = 'h-3.5 w-3.5') => (col && Nest.COLORS[col].hex
         ? `<span class="hn-swatch inline-block shrink-0 rounded-full ${cls}" data-fx-color="${Nest.COLORS[col].hex}" aria-hidden="true"></span>`
         : `<span class="hn-swatch hn-swatch-orig inline-block shrink-0 rounded-full ${cls}" aria-hidden="true"></span>`);
@@ -55,7 +77,7 @@
             const look = col === 'puvodni' ? sp : `${sp}~${col}`;
             const name = Nest.hasColors(sp) ? Nest.COLORS[col].name : Nest.SPECIES[sp].short;
             const ids = owned[`${sp}|${col}`] || [];
-            const inner = `<span class="relative block h-11 w-11">${img(Nest.owlArt(look, 5), 'absolute inset-0 h-full w-full object-contain')}${sparkle(look)}</span>
+            const inner = `<span class="relative block h-11 w-11">${img(Nest.owlArt(look, 5), 'absolute inset-0 h-full w-full object-contain')}${sparkle(look)}${sparkler(look, 5, true)}</span>
                 <span class="hn-ink block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${esc(name)}</span>`;
             return ids.length
                 ? `<button type="button" data-album-tile="${sp}|${col}" data-got data-album-card="${esc(ids.join(','))}" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}. Ukázat sběratelskou kartu`)}" class="hn-panel relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center"><i data-lucide="layers" class="hn-accent absolute right-0.5 top-0.5 h-3 w-3" aria-hidden="true"></i>${inner}</button>`
@@ -79,5 +101,5 @@
             ${creatures.length || owls.length ? '' : '<p class="hn-ink-2 px-1 text-[12.5px] font-semibold leading-snug">Zatím tu nic není. Až tvor u tebe doroste, objeví se tady.</p>'}
         </div>`;
     };
-    return { sparkle, isShiny, swatch, colorLine, treatsTab, albumHtml };
+    return { sparkle, sparkler, watchSparklers, isShiny, swatch, colorLine, treatsTab, albumHtml };
 });

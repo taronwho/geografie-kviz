@@ -132,12 +132,24 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.equal(await tab.textContent('[data-nest-count]'), '0/5', 'miska s vodou je pátá potřeba, potřeby navíc se nepočítají');
         assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="navic"] [data-tab-count]'), '2');
         assert.ok(await tab.$('[data-nest-stage] [data-nest-mess]'), 'nepořádek na mechu');
+        // Vlastní obrázky (docs/OBRAZKY.md oddíl 52): nepořádek je jeden obrázek, cedulka Foťáku má ikonu foťáku, ne ikonu Lucide
+        assert.ok(await tab.$('[data-nest-mess] img.hn-mess[src$="/hnizdo-neporadek.webp"]'), 'nepořádek jako obrázek');
+        assert.equal(await tab.$$eval('[data-nest-mess] > *', els => els.length), 1, 'jen obrázek, žádná stébla z CSS');
+        assert.ok(await tab.$('[data-action="nest-photo"] img[src$="/ikona-fotak.webp"]'), 'cedulka Foťáku s obrázkem');
+        assert.equal(await tab.$('[data-action="nest-photo"] [data-lucide], [data-action="nest-photo"] svg'), null);
         await assertFits(tab, 'Hnízdo s osmi záložkami');
-        // Voda klepnutím v záložce Napojit (zdarma, peříčko, fakt o druhu)
+        // Karty Navíc bez předmětu: otázka z kvízu, koště (miska s vodou je v záložce Napojit)
+        await tab.click('[data-action="nest-tab"][data-tab="navic"]');
+        await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
+        for (const [sel, art] of [['[data-kind="learn"]', 'predmet-otazka'], ['[data-need="uklid"]', 'predmet-kostet']]) {
+            assert.ok(await tab.$(`[data-nest-cards] ${sel} .hn-card-art img[src$="/${art}.webp"]`), `karta ${sel}: ${art}`);
+        }
+        // Voda klepnutím v záložce Napojit (zdarma, peříčko, fakt o druhu, vlastní obrázek misky)
         const before = await feathers(tab);
         await tab.click('[data-action="nest-tab"][data-tab="voda"]');
         await tab.waitForSelector('[data-nest-inv][data-tab="voda"]');
         assert.match(await tab.textContent('[data-nest-cards] [data-kind="care"][data-need="voda"]'), /Ledová voda/);
+        assert.ok(await tab.$('[data-nest-cards] [data-need="voda"] .hn-card-art img[src$="/predmet-miska-vody.webp"]'), 'miska s vodou s vlastním obrázkem');
         await tab.click('[data-nest-cards] [data-kind="care"][data-need="voda"]');
         await toast(tab, /Mudrlant: Tučňáci umí pít i slanou mořskou vodu/);
         assert.equal(await feathers(tab), before + 1);
@@ -213,7 +225,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.equal(await feathers(tab), 100 - Nest.ITEMS.vlajecka.price);
         for (const [deco, slot] of [['vlajecka', 'nahore'], ['venecek', 'vlevo'], ['kaminky', 'mech-r']]) {
             await tab.click(`#dialog-overlay [data-deco-slot="${slot}"][data-deco="${deco}"]`);
-            await tab.waitForSelector(`[data-nest-stage] [data-nest-layer="vyzdoba"] [data-deco="${deco}"][data-slot="${slot}"]`);
+            await tab.waitForSelector(`[data-nest-stage] [data-nest-layer="vyzdoba"] [data-deco="${deco}"][data-slot="${slot}"][src$="/predmet-${deco}.webp"]`);
         }
         // Přesun věnečku doprava a zase sundat
         await tab.click('#dialog-overlay [data-deco-slot="vpravo"][data-deco="venecek"]');

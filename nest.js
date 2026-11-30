@@ -163,35 +163,30 @@
         'pomocnik-babicka-sova': { name: 'Hlídací babička sova', sit: true, tier: 'better', note: 'Pohlídá sovičku až 14 dní navíc.' },
         // --- Oddíl 22 (docs/SOVICKA.md): jídlo a hračky podle druhu, péče podle druhu, šála na zimu a výzdoba hnízda ---
         // likes = jak to zní v „má nejradši …“ (FAVS); only = jen pro tyto druhy (jinde se karta neukáže, v Tržnici je to napsané);
-        // keep = nespotřebuje se (šála, výzdoba); deco = pozice, kam ozdoba jde (DECO_SLOTS); ph = zástupný obrázek, dokud nepřijde
-        // vlastní (docs/OBRAZKY.md oddíl 52; po dodání obrázku ph smazat)
-        rybicka: { name: 'Rybička', need: 'hlad', tier: 'basic', price: 7, likes: 'rybičky', ph: 'brouci' },
-        seminka: { name: 'Semínka', need: 'hlad', tier: 'basic', price: 6, likes: 'semínka', ph: 'zizalky' },
-        olejnicka: { name: 'Olejnička', need: 'hlad', tier: 'basic', price: 7, only: ['robot'], likes: 'olejničku', ph: 'caj-s-medem' },
-        papricka: { name: 'Pálivá paprička', need: 'hlad', tier: 'basic', price: 7, likes: 'pálivé papričky', ph: 'mysi-susenka' },
-        datle: { name: 'Datle', need: 'hlad', tier: 'basic', price: 7, likes: 'datle', ph: 'orisky' },
-        maso: { name: 'Masíčko', need: 'hlad', tier: 'basic', price: 7, likes: 'masíčko', ph: 'mysi-susenka' },
-        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky', ph: 'koprivy' },
-        siska: { name: 'Šiška', need: 'nalada', tier: 'basic', price: 6, likes: 'šišku', ph: 'klubicko' },
-        zrcatko: { name: 'Zrcátko', need: 'nalada', tier: 'basic', price: 6, likes: 'zrcátko', ph: 'zvonecek' },
-        bubliny: { name: 'Bubliny', need: 'nalada', tier: 'basic', price: 6, likes: 'bubliny', ph: 'koupel' },
-        'micek-z-peri': { name: 'Míček z peří', need: 'nalada', tier: 'basic', price: 6, likes: 'míček z peří', ph: 'pericko-na-proutku' },
-        'piskova-koupel': { name: 'Písková koupel', need: 'cistota', tier: 'basic', price: 7, only: ['slepice', 'pstros'], likes: 'koupel v písku', ph: 'koupel' },
-        'snehova-koupel': { name: 'Sněhová koupel', need: 'cistota', tier: 'basic', price: 7, only: ['tucnak'], likes: 'koupel ve sněhu', ph: 'koupel' },
-        lestidlo: { name: 'Leštidlo', need: 'cistota', tier: 'basic', price: 7, only: ['robot'], likes: 'leštění', ph: 'hrebinek' },
-        sala: { name: 'Pletená šála', need: 'zima', tier: 'vybava', keep: true, price: 15, note: 'Hřeje v zimě, nespotřebuje se.', ph: 'decka' },
-        venecek: { name: 'Věneček', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 25, note: 'Věneček z lučních kvítí.', ph: 'pericka-hromadka' },
-        kaminky: { name: 'Kamínky', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hladké kamínky z potoka.', ph: 'teply-kamen' },
-        lucernicka: { name: 'Lucernička', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, note: 'Malá lucernička se světýlkem.', ph: 'lampicka' },
-        vlajecka: { name: 'Vlaječky', deco: ['nahore'], tier: 'deco', keep: true, price: 25, note: 'Řada barevných vlaječek.', ph: 'zvonecek' }
+        // keep = nespotřebuje se (šála, výzdoba); deco = pozice, kam ozdoba jde (DECO_SLOTS); obrázky icons/hnizdo/predmet-<id>.webp
+        // (docs/OBRAZKY.md oddíl 52, vlaječky široké přes celou dutinu)
+        rybicka: { name: 'Rybička', need: 'hlad', tier: 'basic', price: 7, likes: 'rybičky' },
+        seminka: { name: 'Semínka', need: 'hlad', tier: 'basic', price: 6, likes: 'semínka' },
+        olejnicka: { name: 'Olejnička', need: 'hlad', tier: 'basic', price: 7, only: ['robot'], likes: 'olejničku' },
+        papricka: { name: 'Pálivá paprička', need: 'hlad', tier: 'basic', price: 7, likes: 'pálivé papričky' },
+        datle: { name: 'Datle', need: 'hlad', tier: 'basic', price: 7, likes: 'datle' },
+        maso: { name: 'Masíčko', need: 'hlad', tier: 'basic', price: 7, likes: 'masíčko' },
+        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky' },
+        siska: { name: 'Šiška', need: 'nalada', tier: 'basic', price: 6, likes: 'šišku' },
+        zrcatko: { name: 'Zrcátko', need: 'nalada', tier: 'basic', price: 6, likes: 'zrcátko' },
+        bubliny: { name: 'Bubliny', need: 'nalada', tier: 'basic', price: 6, likes: 'bubliny' },
+        'micek-z-peri': { name: 'Míček z peří', need: 'nalada', tier: 'basic', price: 6, likes: 'míček z peří' },
+        'piskova-koupel': { name: 'Písková koupel', need: 'cistota', tier: 'basic', price: 7, only: ['slepice', 'pstros'], likes: 'koupel v písku' },
+        'snehova-koupel': { name: 'Sněhová koupel', need: 'cistota', tier: 'basic', price: 7, only: ['tucnak'], likes: 'koupel ve sněhu' },
+        lestidlo: { name: 'Leštidlo', need: 'cistota', tier: 'basic', price: 7, only: ['robot'], likes: 'leštění' },
+        sala: { name: 'Pletená šála', need: 'zima', tier: 'vybava', keep: true, price: 15, note: 'Hřeje v zimě, nespotřebuje se.' },
+        venecek: { name: 'Věneček', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 25, note: 'Věneček z lučních kvítí.' },
+        kaminky: { name: 'Kamínky', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hladké kamínky z potoka.' },
+        lucernicka: { name: 'Lucernička', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, note: 'Malá lucernička se světýlkem.' },
+        vlajecka: { name: 'Vlaječky', deco: ['nahore'], tier: 'deco', keep: true, price: 25, note: 'Řada barevných vlaječek.' }
     };
     const ITEM_IDS = Object.keys(ITEMS);
-    // Zástupný obrázek (ITEMS[…].ph) do dodání vlastního: předmět, nebo jiný obrázek Hnízda (pericka-hromadka)
-    const itemArt = (id) => {
-        const ph = ITEMS[id] && ITEMS[id].ph;
-        const name = ph || id;
-        return name === 'pomocnik-babicka-sova' || (ph && !ITEMS[ph]) ? `${ART}/${name}.webp` : `${ART}/predmet-${name}.webp`;
-    };
+    const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
     // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka
     const COMMON_CAP = 30;
     // Povaha: name a text v ženském rodě (sovy, slepice), nameM a textM v mužském (dráček, hýlek, ptakopysk…); personality() vrátí
@@ -2654,6 +2649,11 @@
     // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
     // Posun tvora ve scéně dolů v procentech boxu (0 = nohy na spodku obrázku); nest-ui.js třída hn-sink-<n>
     const sinkOf = (look, phase) => { const sp = parseLook(look).sp; return Math.round(((SPECIES[sp] && SPECIES[sp].sink) || [])[Math.max(0, Math.min(5, phase))] * 100 || 0); };
+    // Prskavka v tlapce (docs/SOVICKA.md oddíl 21): hrot v obrázku dospělého tvora (x, y v podílu 0–1). Statické jiskry jsou z obrázků
+    // odstraněné (scripts/hnizdo-art.py SPARKLERS, zbyla tyčinka a malá záře), jiskřičky animuje nest-album.js sparkler (src/input.css
+    // .hn-prsk-<druh> má stejnou polohu, hlídá tests/nest.test.js) a fotka z foťáku je nakreslí staticky (nest-photo.js).
+    const SPARKLER = { zelvicka: [0.82, 0.466] };
+    const sparklerOf = (look, phase) => { const sp = parseLook(look).sp; return phase >= 5 && has(SPARKLER, sp) ? SPARKLER[sp] : null; };
     const wingArt = (look, phase) => {
         const { sp, p, col } = colorPath(look, phase);
         if (phase < 2 || (SPECIES[sp] && SPECIES[sp].wings === false)) return '';
@@ -2675,7 +2675,7 @@
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
         CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,

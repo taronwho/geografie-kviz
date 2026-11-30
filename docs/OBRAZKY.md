@@ -7816,9 +7816,15 @@ Použitá oprava (první návrh měl ručičky na čtyři hodiny):
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: one very simple, bold, chunky round golden alarm clock with two little bells on top, its face plain cream-white showing exactly midnight: BOTH clock hands point straight up, vertically, from the center to the top of the face, the short thick hour hand lying exactly on top of the long minute hand so they look like one single upright line pointing at the top (12 o'clock position); behind its upper right edge one bright firework burst in magenta and gold with a few simple star sparks; the clock outline stays clearly separated from the firework. No numbers and no tick marks on the clock face, no text, no extra props, no small details. Must stay clearly readable as a tiny 28 px icon on a dark navy card. Colors: warm gold, cream white, magenta, a touch of light blue. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 
+### Úprava: animovaná prskavka dospělé želvičky (30. 11. 2026)
+
+Přání hráče: „Ta prskavka by měla být animovaná, to prskání. Asi tam stačí nechat na konci trošku té záře a zbytek dodělat myriádou praskajících animovaných jiskřiček.“ Statické paprsky a hvězdičky kolem hrotu prskavky (a tmavý prosvícený kotouč, který z nich ve scéně zbyl) jsou z obrázků dospělé želvičky **odstraněné skriptem**, nic se negenerovalo: `scripts/hnizdo-art.py` (`SPARKLERS`, `sparkler_src`, `sparkler_glow`) v kruhu kolem jisker vpravo od hlavy přebarví zdroj na pozadí samolepky, nechá jen tyčinku (s krémovým okrajem níž na tyčince) a malou záři na hrotu, kterou uloží jako průsvitnou vrstvu s měkkým okrajem (barva odečtená od pozadí). Výrazy berou oblast prskavky z těla, maska scény má tyčinku i záři. Týká se `hnizdo-zelvicka-5.webp`, `-scena`, výrazů `-zavrene|-stastne|-smutne|-velke` a `-mrk` (ten se nezměnil) a všech barev `icons/hnizdo/barvy/hnizdo-zelvicka-5-*.webp` (`python3 scripts/hnizdo-barvy.py zelvicka`). Znovu: `python3 scripts/hnizdo-art.py hnizdo-zelvicka-5 && python3 scripts/hnizdo-barvy.py zelvicka`. Zdroje v `branding/hnizdo/` zůstaly beze změny. Jiskřičky animuje hra (`nest.js` `SPARKLER`, `docs/SOVICKA.md` oddíl 21); kontrolu, že kolem hrotu nic statického nezůstalo, má `tests/hnizdo-art.test.js`.
+
 ## 52. Hnízdo – oblíbené jídlo, hračky, péče podle druhu, výzdoba a foťák (č. 1530–1553)
 
-**Stav: prompty napsané, obrázky zatím nevygenerované (30. 11. 2026).** Ve hře jsou zástupné obrázky: předměty mají v `nest.js` `ITEMS[…].ph` (existující ikona předmětu), karty Navíc a Foťák ikonu Lucide a nepořádek pírko a stébla z CSS (`docs/SOVICKA.md` oddíl 22). Po vygenerování: uložit do `branding/hnizdo/` pod názvem z nadpisu, spustit `python3 scripts/hnizdo-art.py <název bez přípony>` (předměty se zpracují jako ostatní `predmet-*`, `hnizdo-neporadek` a `ikona-fotak` jako ozdoby; seznam v `tests/hnizdo-art.test.js` doplnit), u předmětu smazat `ph` v `nest.js`, u karet Navíc a Foťáku přepnout ikonu na obrázek (`nest-ui.js` `EXTRA_CARD`, `sceneMore`, `messLayer`).
+**Stav: vygenerováno, zapojeno (30. 11. 2026).** Všech 24 obrázků je v `branding/hnizdo/` pod názvy z nadpisů, `python3 scripts/hnizdo-art.py` z nich udělal `icons/hnizdo/*.webp`: předměty a ikona foťáku jako ostatní předměty (čtverec 256 × 256), vlaječky a nepořádek jako široké obrázky oříznuté na obsah, šířka 640 px (`WIDE`, aby ve scéně vyplnily širokou pozici nahoře přes dutinu, resp. řadu na mechu). U papričky a otazníku nad knihou zmizí plamínek, záře a jiskry mimo krémový okraj (`STICKER`). Zástupné obrázky jsou pryč: v `nest.js` žádné `ITEMS[…].ph` (`itemArt` = `predmet-<id>.webp`), karty Navíc mají misku s vodou, otázku z kvízu a koště (`nest-ui.js` `EXTRA_CARD.art`), cedulka Foťáku `ikona-fotak.webp` a nepořádek je jeden obrázek `hnizdo-neporadek.webp` na mechu za tvorem (`MESS_AT`, místo stébel z CSS a pírek). Testy ověřují vlastní obrázky (`tests/nest-novinky.test.js`, `tests/hnizdo-art.test.js`, `tests/e2e-nest-novinky.test.js`). `icons/hnizdo` vyrostlo o 24 souborů a 0,41 MB (16,17 → 16,58 MB, 1 273 → 1 297 souborů; limit testu 18 MB, průměr asi 17 kB na ikonu).
+
+Vznikly v Seedream 5.5 (ElevenLabs, flow `z9RwWAm8DBjyQtzr0wQv`, uzly pojmenované `<č.> <soubor>`), vždy jedna varianta, neprůhledné pozadí, 1K, 1 : 1 (vlaječky a nepořádek 16 : 9, generátor vrací 1360 × 768). Příloha: jen maskot (uzel `E6CZXIk47imj6mPA6iK2`, `sova-original (oddíl 52)`), stejný uzel pro všechny. Celkem **25 generací po 102 kreditech = 2 550 kreditů** (stav účtu před a po: 93 040 → 95 590). Jednou se opakoval nepořádek (č. 1548): první návrh dal stébla, větvičky a pírka na jednu společnou krémovou plochu (ve hře by to byla světlá deska na mechu), uzel má v názvu „(zamítnuto: kousky na společné krémové ploše)“; oprava promptu (sedm samostatných kousků, každý s vlastním okrajem, mezi nimi pozadí) je níž. Ostatních 23 obrázků prošlo napoprvé (olejnička vypadá spíš jako konvička s kapkou oleje na hubičce, pro ikonu stačí).
 
 Postup jako u předmětů v oddílech 45 a 50: Seedream 5.5, přiložit **jen** maskota `branding/sova-original.jpg` (vzor stylu), neprůhledné tmavě šedé pozadí #2d3034 (skript ho vyřízne), jedna varianta. Čtverec 1 : 1 (1K), jen vlaječky a nepořádek 16 : 9 (široké pozice ve scéně). Celkem 24 obrázků.
 
@@ -7968,15 +7974,21 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 1548. `hnizdo-neporadek.png` – Nepořádek v hnízdě (úklid čeká)
 
-Kam: Hnízdo – vrstva na mechu, když čeká úklid (zatím pírka a stébla z CSS). Široký obrázek, ve hře se položí přes přední okraj mechu a po vymetení zmizí. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+Kam: Hnízdo – vrstva na mechu, když čeká úklid (`nest-ui.js` `messLayer`). Široký obrázek, ve hře leží v řadě na mechu kolem nohou za tvorem (ve Vánočním krmítku na prkénku) a po vymetení zmizí. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a loose scattered mess of a few dry yellow straws, small twigs, two little fluffy grey feathers and a few seed husks, spread thinly in one horizontal row with gaps between the pieces, as if lying on a nest floor seen from the front, every piece clearly separated. Wide image, aspect ratio 16:9, 1344 × 768 px. --ar 16:9
 ```
 
+Použitá oprava (první návrh měl kousky na společné krémové ploše):
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference; do not draw the owl. Subject: seven small separate pieces of nest mess lying loosely in one horizontal row across the middle of the image, the row spanning about 80 % of the image width: three short dry yellow straws, two small brown twigs and two little fluffy grey feathers, some pieces slightly tilted. Each piece is its own tiny separate sticker with its own thin cream-colored border. The pieces do not touch or overlap each other, there are wide gaps of the plain dark grey background between all of them. No shared base, no cream patch, no plate, no pile and no nest under the pieces. Wide image, aspect ratio 16:9, 1344 × 768 px. --ar 16:9
+```
+
 ### 1549. `predmet-miska-vody.png` – Miska s vodou (žízeň)
 
-Kam: Hnízdo – karta Navíc (napojit), zatím ikona Lucide. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+Kam: Hnízdo – karta Navíc (napojit). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small shallow ceramic bowl in light blue with clear fresh water, a little ripple and a shiny reflection, one water drop splashing above it. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
@@ -7984,7 +7996,7 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 1550. `predmet-kostet.png` – Koště (úklid hnízda)
 
-Kam: Hnízdo – karta Navíc (vymést hnízdo), zatím ikona Lucide. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+Kam: Hnízdo – karta Navíc (vymést hnízdo). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small handmade twig broom with a light wooden handle and golden straw bristles tied with a red string, with a tiny puff of dust and two straws flying next to it. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
@@ -7992,7 +8004,7 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 1551. `predmet-otazka.png` – Otázka z kvízu (učení)
 
-Kam: Hnízdo – karta Navíc (učení), zatím ikona Lucide. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+Kam: Hnízdo – karta Navíc (učení). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small open book with cream pages and a dark red cover, a big friendly golden question mark shape floating above the pages made of light, and three tiny golden sparkles; the pages show only simple wavy lines, no readable letters. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
@@ -8000,7 +8012,7 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 1552. `ikona-fotak.png` – Foťák (cedulka na scéně)
 
-Kam: Hnízdo – cedulka Foťák vpravo dole na scéně (zatím ikona Lucide). Přiložit: `branding/sova-original.jpg` (vzor stylu).
+Kam: Hnízdo – cedulka Foťák vpravo dole na scéně. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a cute small retro instant camera in warm brown leather and cream plastic with a big round lens and a little flash, a printed photo with a tiny owl silhouette sliding out of its front slot. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
@@ -8008,7 +8020,7 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 1553. `predmet-pampeliska.png` – Pampeliška (oblíbené jídlo želvičky)
 
-Kam: Hnízdo – jídlo (karta Nakrmit, Tržnice › Jídlo; zatím zástupně Kopřivová kulička). Přiložit: `branding/sova-original.jpg` (vzor stylu).
+Kam: Hnízdo – jídlo (karta Nakrmit, Tržnice › Jídlo). Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small fresh bunch of dandelion greens – three jagged green dandelion leaves and two bright yellow dandelion flowers on short stems, with one small red wild strawberry tucked in front, fresh and appetizing for a tortoise. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1

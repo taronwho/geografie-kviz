@@ -1,4 +1,4 @@
-// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–1303, 1400–1435 a 1440–1442): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
+// Obrázky minihry Hnízdo (scripts/hnizdo-art.py, docs/OBRAZKY.md č. 560–1303, 1400–1442, 1450–1470, 1500–1526 a 1530–1553): každý zdroj v branding/hnizdo má WebP v icons/hnizdo,
 // sovy, super vzácní tvorové, vejce, praskliny i skořápky mají stejný rám (prolínání a přebarvení maskami), samolepky a masky jsou
 // průhledné, pozadí ne. Výrazy jsou vrstvy jen s očima (hra je klade přes tělo). Snímky protřepání křídel (fáze 2–5, jen tvorové
 // s křídly): vrstva jen s křídly a vlastní maska scény, sedí na tělo pixel po pixelu (dekódováno v Chromiu).
@@ -37,7 +37,9 @@ const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTER
 const LAYERS = CRACKS.map(name => `${name}-vrstva`);
 // Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce, skořápky, vrstvy prasklin)
 const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS, ...THEMED, ...THEMED_SHELLS].map(name => `${name}-scena`);
-const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce'];
+const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak'];
+// Široké obrázky do scény (oddíl 52): vlaječky přes celou dutinu a nepořádek na mechu, oříznuté na obsah, bez čtvercového rámu
+const WIDE = ['predmet-vlajecka', 'hnizdo-neporadek'];
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les a Vánoční krmítko, oddíl 48) a panorama lesní cesty na šířku
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc'];
@@ -64,9 +66,9 @@ const webp = (name) => {
 
 test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
-    const items = sources.filter(name => name.startsWith('predmet-'));
-    assert.ok(items.length >= 19, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
+    const items = sources.filter(name => name.startsWith('predmet-') && !WIDE.includes(name));
+    assert.ok(items.length >= 40, `předměty: ${items.length}`);
+    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 26 druhů s vlastními obrázky (13 sov, 11 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel 5 tvorů. Druh se zástupnými
@@ -116,11 +118,19 @@ test('masky scény: na každé tělo, vejce, skořápku a vrstvu prasklin jedna,
 });
 
 test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na šířku 1080', () => {
-    const items = fs.readdirSync(OUT).filter(f => f.startsWith('predmet-')).map(f => f.replace(/\.webp$/, ''));
+    const items = fs.readdirSync(OUT).filter(f => f.startsWith('predmet-')).map(f => f.replace(/\.webp$/, '')).filter(name => !WIDE.includes(name));
     for (const name of [...items, ...ITEMS]) {
         const info = webp(name);
         assert.deepEqual(info.size, [256, 256], `${name}: ${info.size}`);
         assert.ok(info.alpha, `${name}: průhlednost`);
+    }
+    // Vlaječky a nepořádek: šířka 640, oříznuté na obsah (mnohem širší než vysoké, ve scéně vyplní širokou pozici), s průhledností
+    for (const name of WIDE) {
+        const info = webp(name);
+        assert.equal(info.size[0], 640, `${name}: ${info.size}`);
+        assert.ok(info.size[0] / info.size[1] > 3, `${name}: oříznuté na obsah ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+        assert.ok(info.bytes <= 40000, `${name}: ${info.bytes} B`);
     }
     for (const name of BACKGROUNDS) {
         const info = webp(name);
@@ -316,4 +326,51 @@ test('Vánoční krmítko: přední okraj hnízda je vrstva z obrázku (výřez 
     // Žádná eliptická maska přes pozadí (hranice musí kopírovat seno)
     const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
     assert.doesNotMatch(css.match(/\.hn-front-krm \{[^}]*\}/)[0], /mask/);
+});
+
+// Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, scripts/hnizdo-art.py SPARKLERS): statické paprsky a jiskry jsou z těla, výrazů,
+// masky scény i barevných variant pryč (jiskry animuje hra, nest-album.js sparkler), zůstala tyčinka a malá záře na hrotu (Nest.SPARKLER).
+test('prskavka želvičky: kolem hrotu nejsou statické jiskry, jen tyčinka a záře', { skip: !chromium && 'Playwright není nainstalovaný' }, async () => {
+    const [tx, ty] = Nest.SPARKLER.zelvicka;
+    const barvy = fs.readdirSync(path.join(OUT, 'barvy')).filter(f => /^hnizdo-zelvicka-5-(?!kridla)[a-z-]+\.webp$/.test(f)).map(f => `barvy/${f.replace(/\.webp$/, '')}`);
+    const names = ['hnizdo-zelvicka-5', 'hnizdo-zelvicka-5-scena', ...EXPRESSIONS.map(e => `hnizdo-zelvicka-5-${e}`), 'hnizdo-zelvicka-5-mrk', ...barvy];
+    assert.ok(barvy.length >= 7 * 6, `barevné varianty: ${barvy.length}`);
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    try {
+        const page = await browser.newPage();
+        for (const name of names) {
+            const url = `data:image/webp;base64,${fs.readFileSync(path.join(OUT, `${name}.webp`)).toString('base64')}`;
+            const r = await page.evaluate(async ({ url, tx, ty }) => {
+                const img = new Image();
+                img.src = url;
+                await img.decode();
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 512;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0);
+                const d = ctx.getImageData(0, 0, 512, 512).data;
+                const cx = tx * 512, cy = ty * 512;
+                // Tyčinka míří od hrotu dolů doleva (ke tlapce): pás 11 px kolem ní se nepočítá (dřív tu bylo přes 2000 neprůhledných pixelů jisker)
+                const ux = -0.27, uy = 0.963;
+                let ring = 0, opaque = 0;
+                for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) {
+                    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
+                    // Mezikruží, kde bývaly paprsky; vlevo od hrotu jen kousek (dál je hlava)
+                    if (r < 14 || r > 56 || dx < -12) continue;
+                    const t = dx * ux + dy * uy;
+                    if (t > 0 && Math.abs(dx * uy - dy * ux) < 11) continue;
+                    ring++;
+                    if (d[(y * 512 + x) * 4 + 3] > 40) opaque++;
+                }
+                const k = (Math.round(cy) * 512 + Math.round(cx)) * 4;
+                return { ring, opaque, tip: d[k + 3], bright: d[k] + d[k + 1] + d[k + 2] };
+            }, { url, tx, ty });
+            assert.ok(r.ring > 4000, `${name}: ${JSON.stringify(r)}`);
+            assert.ok(r.opaque < 40, `${name}: kolem hrotu nejsou statické jiskry (${JSON.stringify(r)})`);
+            // Tělo a jeho barevné varianty: na hrotu svítí záře (výrazy jsou vrstvy jen s očima, maska scény jen průhlednost)
+            if (!/-(zavrene|stastne|smutne|velke|mrk|scena)(-|$)/.test(name)) assert.ok(r.tip > 100 && r.bright > 600, `${name}: záře na hrotu (${JSON.stringify(r)})`);
+        }
+    } finally {
+        await browser.close();
+    }
 });
