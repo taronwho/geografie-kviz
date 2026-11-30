@@ -1,7 +1,8 @@
 // Půlnoční výzva (docs/SOVICKA.md oddíl 21): silvestrovský kvíz „12 úderů půlnoci“. Hraje se jen od 31. 12. 18:00 do 1. 1. 23:59
 // (pražský čas); 31. 12. dopoledne a odpoledne ukáže záložka Dnes jen upoutávku, jindy nic. Dvanáct otázek z dvanácti různých témat
 // (každé téma jednou, pořadí náhodné v každém pokusu), prvních osm ze známých položek, poslední čtyři údery i z méně známých; tři údery
-// (VYROCI) dají přednost položce, která má v roce Silvestra kulaté výročí (25, 50, 75… let od roku, ke kterému patří). Kdo dohraje
+// (VYROCI) dají přednost položce, která má v roce Silvestra kulaté výročí (50, 100, 150… let) jasné události: vznik stavby, premiéra,
+// vydání díla, bitva a historická událost, vynález, založení (EVENTS), u osobností narození nebo úmrtí (f.born, f.died). Kdo dohraje
 // všech 12 a odpoví správně aspoň na PASS, dostane jednou za Silvestr Novoroční vejce do Hnízda (nest.js midnightReward: do prázdného
 // hnízda, jinak do skladu i nad limit) a hrát jde znovu, kolikrát chce (o rekord a XP se stropem za Silvestr).
 // Čistá logika bez DOMu a sítě (časové okno, výběr témat, výročí, laťka, XP, uložený stav, texty karty a obrazovek jako HTML);
@@ -20,7 +21,7 @@
     // Údery (od 0) s kulatým výročím a od kterého úderu se berou i méně známé položky
     const VYROCI = [3, 7, 10];
     const HARD_FROM = 8;
-    const ANNIVERSARY_STEP = 25;
+    const ANNIVERSARY_STEP = 50;
     // XP: za každou správnou odpověď, za Silvestr nejvýš XP_CAP (bez bonusu), bonus za první splněnou výzvu
     const XP_PER = 4;
     const XP_CAP = 150;
@@ -70,18 +71,38 @@
     // Obtížnost úderu (quiz-core filterItems): 'known' (známé), poslední údery 'all'
     const tierOf = (slot) => (slot >= HARD_FROM ? 'all' : 'known');
     const isAnniversarySlot = (slot) => VYROCI.includes(slot);
-    // Kulaté výročí položky v roce year: počet let (25, 50, 75…), jinak 0. Rok položky je data f.y (rok vzniku, vydání, nástupu…)
-    const anniversary = (item, year) => {
-        const y = item && item.f && item.f.y;
+    // Co rok položky (data f.y) znamená, podle tématu a kategorie: jen kategorie, kde je to jasná událost. Jinde (sloh, postava, auto,
+    // osobnost s rokem nástupu či vrcholu kariéry) se f.y nebere; osobnosti mají výročí narození a úmrtí (f.born, f.died), když je data mají.
+    const EVENTS = {
+        architektura: { stavby: 'vznik stavby', mrakodrapy: 'vznik stavby', hrady: 'vznik stavby', mosty: 'vznik stavby' },
+        film: { filmy: 'premiéra', animovane: 'premiéra', serialy: 'premiéra', vecernicky: 'premiéra', komiksy: 'vydání' },
+        fyzika: { vynalezy: 'vynález' },
+        historie: { bitva: 'bitva', udalosti: 'historická událost', organizace: 'založení' },
+        hudba: { opery: 'premiéra', kapely: 'založení' },
+        literatura: { dila: 'vydání', hry: 'vznik hry' },
+        sport: { kluby: 'založení', souteze: 'první ročník' },
+        technika: { vynalezy: 'vynález', firmy: 'založení', stavby: 'vznik stavby', software: 'vydání' },
+        umeni: { obrazy: 'vznik díla', sochy: 'vznik díla' }
+    };
+    const roundYears = (year, y) => {
         if (!Number.isInteger(y) || !Number.isInteger(year)) return 0;
         const diff = year - y;
         return diff >= ANNIVERSARY_STEP && diff % ANNIVERSARY_STEP === 0 ? diff : 0;
     };
-    // „před 100 lety“ / „před 25 lety“; rok před naším letopočtem jako „150 př. n. l.“
-    const yearText = (y) => (y < 0 ? `${-y} př. n. l.` : String(y));
-    const anniversaryText = (item, year) => {
-        const diff = anniversary(item, year);
-        return diff ? `Kulaté výročí: rok ${yearText(item.f.y)}, letos je to ${diff} let` : '';
+    // Kulaté výročí položky v roce year: { years, what } (událost, narození, úmrtí), nebo null
+    const anniversary = (item, year, topicId = '') => {
+        const f = item && item.f;
+        if (!f) return null;
+        const what = (EVENTS[topicId] || {})[item.c];
+        if (what && roundYears(year, f.y)) return { years: roundYears(year, f.y), what };
+        if (roundYears(year, f.born)) return { years: roundYears(year, f.born), what: 'narození' };
+        if (roundYears(year, f.died)) return { years: roundYears(year, f.died), what: 'úmrtí' };
+        return null;
+    };
+    // Štítek na kartě odpovědi: „Před 100 lety: premiéra“, „Před 150 lety: narození“ (rodově neutrálně)
+    const anniversaryText = (item, year, topicId = '') => {
+        const hit = anniversary(item, year, topicId);
+        return hit ? `Před ${hit.years} lety: ${hit.what}` : '';
     };
 
     // --- Laťka a XP ---
@@ -123,7 +144,7 @@
     const rules = () => [
         { icon: 'clock', text: `${QUESTIONS} úderů půlnoci: ${QUESTIONS} otázek, každá z jiného tématu` },
         { icon: 'sparkles', text: `Aspoň ${PASS} správně a Mudrlant ti dá Novoroční vejce do Hnízda` },
-        { icon: 'calendar', text: 'Některé údery připomenou kulatá výročí letošního roku' },
+        { icon: 'calendar', text: 'Některé údery připomenou kulatá výročí: před 50, 100 i více lety' },
         { icon: 'repeat', text: 'Bez spěchu a bez nápověd, hrát jde znovu, kolikrát chceš' }
     ];
     // Karta na záložce Dnes: { title, text, cta, done, status } podle okna a stavu (egg = Novoroční vejce letos už je)
@@ -175,7 +196,7 @@
     };
 
     return {
-        KEY, QUESTIONS, PASS, OPEN_HOUR, VYROCI, HARD_FROM, ANNIVERSARY_STEP, XP_PER, XP_CAP, PASS_XP, ART, ART_FINAL,
+        KEY, QUESTIONS, PASS, OPEN_HOUR, VYROCI, HARD_FROM, ANNIVERSARY_STEP, EVENTS, XP_PER, XP_CAP, PASS_XP, ART, ART_FINAL,
         pragueNow, windowOf, isOpen, shuffle, topicsFor, tierOf, isAnniversarySlot, anniversary, anniversaryText, passed,
         parse, seasonOf, finish, rules, homeTile, statusHtml, noteHtml, introHtml, verdictText
     };

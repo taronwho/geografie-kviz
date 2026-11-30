@@ -7923,7 +7923,7 @@
             const chosen = slot >= 0 ? ctx.topic.categories.map(category => category.key) : selectedCategories(ctx.topic);
             const inCategories = ctx.items.filter(item => chosen.includes(item.c));
             const base = inCategories.length ? inCategories : ctx.items;
-            const jubilee = slot >= 0 && Midnight.isAnniversarySlot(slot) ? filterItems(base, { tier: 'known' }).filter(item => Midnight.anniversary(item, game.season) && !game.seen.has(`${topicId}:${item.q}`)) : [];
+            const jubilee = slot >= 0 && Midnight.isAnniversarySlot(slot) ? filterItems(base, { tier: 'known' }).filter(item => Midnight.anniversary(item, game.season, topicId) && !game.seen.has(`${topicId}:${item.q}`)) : [];
             const tiered = jubilee.length ? jubilee : filterItems(base, { tier: slot >= 0 ? Midnight.tierOf(slot) : game.kind === 'survival' ? Modes.survivalTier(game.asked, Math.random) : settings.tier });
             const candidates = tiered.length ? tiered : base;
             const fresh = candidates.filter(item => !game.seen.has(`${topicId}:${item.q}`));
@@ -7934,7 +7934,7 @@
             // Jen otázky s výběrem z možností; chudý popis (bez nápověd by nešlo odpovědět) nejvýš dvakrát vymění
             if (!Modes.playable(data) || (data.thin && attempt < 2 && !wikiPaused())) continue;
             rememberPlayed(item);
-            if (slot >= 0) data.midnightNote = Midnight.anniversaryText(item, game.season);
+            if (slot >= 0) data.midnightNote = Midnight.anniversaryText(item, game.season, topicId);
             return data;
         }
         throw new Error('Není z čeho vybírat');

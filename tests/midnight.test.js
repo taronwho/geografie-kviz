@@ -29,7 +29,7 @@ test('časové okno: 31. 12. od 18:00 do 1. 1. 23:59 pražského času, před t�
     assert.equal(Midnight.windowOf(at('2026-12-31T10:00:00+01:00'), { force: true }).phase, 'open');
 });
 
-test('údery: 12 různých témat, prvních 8 známé položky, poslední 4 i méně známé; výročí jen kulatá', () => {
+test('údery: 12 různých témat, prvních 8 známé položky, poslední 4 i méně známé; výročí jen jasných událostí, od 50 let', () => {
     const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p'];
     for (let seed = 1; seed < 30; seed++) {
         let k = seed;
@@ -41,14 +41,33 @@ test('údery: 12 různých témat, prvních 8 známé položky, poslední 4 i m�
     assert.equal(Midnight.topicsFor(['a', 'b', 'c']).length, 12);
     assert.deepEqual(Array.from({ length: 12 }, (_, i) => Midnight.tierOf(i)), [...Array(8).fill('known'), ...Array(4).fill('all')]);
     assert.deepEqual(Midnight.VYROCI.filter(Midnight.isAnniversarySlot), [3, 7, 10]);
-    assert.equal(Midnight.anniversary({ f: { y: 1926 } }, 2026), 100);
-    assert.equal(Midnight.anniversary({ f: { y: 2001 } }, 2026), 25);
-    assert.equal(Midnight.anniversary({ f: { y: 2016 } }, 2026), 0);
-    assert.equal(Midnight.anniversary({ f: { y: 2026 } }, 2026), 0);
-    assert.equal(Midnight.anniversary({ f: {} }, 2026), 0);
-    assert.equal(Midnight.anniversary(null, 2026), 0);
-    assert.equal(Midnight.anniversaryText({ f: { y: 1926 } }, 2026), 'Kulaté výročí: rok 1926, letos je to 100 let');
-    assert.equal(Midnight.anniversaryText({ f: { y: -474 } }, 2026), 'Kulaté výročí: rok 474 př. n. l., letos je to 2500 let');
+    // Jen jasné události (EVENTS podle tématu a kategorie), u osobností narození a úmrtí; nejmenší výročí 50 let, po 50
+    assert.deepEqual(Midnight.anniversary({ c: 'filmy', f: { y: 1926 } }, 2026, 'film'), { years: 100, what: 'premiéra' });
+    assert.deepEqual(Midnight.anniversary({ c: 'stavby', f: { y: 1876 } }, 2026, 'architektura'), { years: 150, what: 'vznik stavby' });
+    assert.deepEqual(Midnight.anniversary({ c: 'bitva', f: { y: 1526 } }, 2026, 'historie'), { years: 500, what: 'bitva' });
+    assert.equal(Midnight.anniversary({ c: 'filmy', f: { y: 2001 } }, 2026, 'film'), null, '25 let se nebere');
+    assert.equal(Midnight.anniversary({ c: 'filmy', f: { y: 1951 } }, 2026, 'film'), null, '75 let se nebere');
+    assert.equal(Midnight.anniversary({ c: 'filmy', f: { y: 2026 } }, 2026, 'film'), null);
+    // Rok, který nic jasného neznamená (kuchař, sloh, postava): bez výročí; osobnost jen narozením či úmrtím
+    assert.equal(Midnight.anniversary({ c: 'kuchari', f: { y: 1976, born: 1958 } }, 2026, 'jidlo'), null, 'kuchař s rokem kariéry');
+    assert.equal(Midnight.anniversary({ c: 'slohy', f: { y: 1926 } }, 2026, 'architektura'), null);
+    assert.equal(Midnight.anniversary({ c: 'statnik', f: { y: 1926 } }, 2026, 'historie'), null, 'rok nástupu se nebere');
+    assert.deepEqual(Midnight.anniversary({ c: 'statnik', f: { y: 1952, born: 1926 } }, 2026, 'historie'), { years: 100, what: 'narození' });
+    assert.deepEqual(Midnight.anniversary({ c: 'spisovatele', f: { born: 1890, died: 1976 } }, 2026, 'literatura'), { years: 50, what: 'úmrtí' });
+    assert.equal(Midnight.anniversary({ c: 'herci', f: { y: 1976 } }, 2026, 'film'), null, 'bez roku narození nic');
+    assert.equal(Midnight.anniversary({ f: {} }, 2026, 'film'), null);
+    assert.equal(Midnight.anniversary(null, 2026, 'film'), null);
+    assert.equal(Midnight.anniversaryText({ c: 'filmy', f: { y: 1926 } }, 2026, 'film'), 'Před 100 lety: premiéra');
+    assert.equal(Midnight.anniversaryText({ c: 'sochy', f: { y: -474 } }, 2026, 'umeni'), 'Před 2500 lety: vznik díla');
+    assert.equal(Midnight.anniversaryText({ c: 'skladatele', f: { born: 1876 } }, 2026, 'hudba'), 'Před 150 lety: narození');
+    assert.equal(Midnight.anniversaryText({ c: 'kuchari', f: { y: 2001, born: 1958 } }, 2026, 'jidlo'), '');
+    // Témata a kategorie v EVENTS opravdu existují (topics/*.js)
+    const fs = require('node:fs');
+    const path = require('node:path');
+    for (const [topic, cats] of Object.entries(Midnight.EVENTS)) {
+        const source = fs.readFileSync(path.join(__dirname, '..', 'topics', `${topic}.js`), 'utf8');
+        for (const cat of Object.keys(cats)) assert.match(source, new RegExp(`key: '${cat}'`), `${topic}: ${cat}`);
+    }
 });
 
 test('laťka: dohrát všech 12 úderů a aspoň 6 správně', () => {
