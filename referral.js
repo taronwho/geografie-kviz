@@ -102,7 +102,7 @@
         return `
             <button type="button" id="referral-card" data-action="referral-open" class="flex min-h-[3rem] w-full items-center gap-2.5 rounded-2xl bg-white px-2.5 py-1.5 text-left shadow-sm ring-1 ${ready ? 'ring-2 ring-gold-400' : 'ring-slate-200/70 dark:ring-slate-700/70'} active:scale-[0.98] dark:bg-slate-800/70">
                 <img src="icons/topics/sova-pozvanka.webp" alt="" class="h-10 w-10 shrink-0 object-contain drop-shadow-sm" data-referral-art>
-                <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Pozvi kamarády</span><span class="block truncate text-[11px] font-semibold leading-tight ${ready ? 'text-gold-800 dark:text-gold-300' : 'text-slate-500 dark:text-slate-400'}">${esc(sub)}</span></span>
+                <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Pozvi kamarády</span><span class="block wrap-anywhere text-[11px] font-semibold leading-tight ${ready ? 'text-gold-800 dark:text-gold-300' : 'text-slate-500 dark:text-slate-400'}">${esc(sub)}</span></span>
                 ${ready ? `<span class="shrink-0 rounded-lg bg-gold-500 px-2 py-1 text-[11px] font-black text-brand-950">Vyzvednout</span>` : '<i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>'}
             </button>`;
     };
@@ -122,7 +122,7 @@
                 ${h.frameClass && reward.frame ? `<span class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[1.1rem]${h.frameClass(reward.frame)}"><img src="icons/logo.webp" alt="" class="h-[78%] w-[78%] object-contain"></span>` : reward.avatar ? `<img src="icons/avatars/${esc(reward.avatar)}.webp" alt="" class="h-8 w-8 shrink-0 object-contain">` : reward.reaction ? `<span class="shrink-0 text-xl leading-none" aria-hidden="true">${reward.reaction}</span>` : ''}
             </li>`;
         };
-        const invitedRow = (row) => `<li class="flex items-center gap-2 rounded-xl bg-white px-2 py-1 shadow-sm dark:bg-slate-800">${h.avatarHtml ? h.avatarHtml(row, 'h-7 w-7 text-sm') : ''}<span class="min-w-0 flex-1 truncate text-[12px] font-black text-slate-800 dark:text-slate-100">${esc(row.display_name)}</span><span class="shrink-0 text-[11px] font-bold ${row.qualified ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">${row.qualified ? 'počítá se' : `${Math.min(row.games, QUALIFY_GAMES)}/${QUALIFY_GAMES} ${QUALIFY_GAMES === 3 ? 'hry' : 'her'}`}</span></li>`;
+        const invitedRow = (row) => `<li class="flex items-center gap-2 rounded-xl bg-white px-2 py-1 shadow-sm dark:bg-slate-800">${h.avatarHtml ? h.avatarHtml(row, 'h-7 w-7 text-sm') : ''}<span class="min-w-0 flex-1 wrap-anywhere text-[12px] font-black text-slate-800 dark:text-slate-100">${esc(row.display_name)}</span><span class="shrink-0 text-[11px] font-bold ${row.qualified ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">${row.qualified ? 'počítá se' : `${Math.min(row.games, QUALIFY_GAMES)}/${QUALIFY_GAMES} ${QUALIFY_GAMES === 3 ? 'hry' : 'her'}`}</span></li>`;
         const newcomer = status.inviter ? (() => {
             const done = claimed.includes('novacek');
             const ready = status.ready.includes('novacek');

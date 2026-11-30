@@ -2614,7 +2614,7 @@
     const itemsStripHtml = (items) => {
         if (!items) return '';
         const kinds = itemIdsFor(items);
-        const tile = (kind) => `<span class="flex min-w-0 items-center gap-1.5" data-cq-item="${kind}">${itemSealHtml(kind, 'h-7 w-7', { empty: !items[kind] })}<span class="flex min-w-0 flex-col leading-none"><span class="truncate text-[11px] font-black">${esc(ITEMS[kind].name)}</span><span class="mt-0.5 text-[12.5px] font-black tabular-nums">${stockText(items, kind)}</span></span></span>`;
+        const tile = (kind) => `<span class="flex min-w-0 items-center gap-1.5" data-cq-item="${kind}">${itemSealHtml(kind, 'h-7 w-7', { empty: !items[kind] })}<span class="flex min-w-0 flex-col leading-none"><span class="wrap-anywhere text-[11px] font-black">${esc(ITEMS[kind].name)}</span><span class="mt-0.5 text-[12.5px] font-black tabular-nums">${stockText(items, kind)}</span></span></span>`;
         const label = `Pomůcky: ${kinds.map(kind => `${ITEMS[kind].name} ${stockLabel(items, kind)}`).join(', ')}. Co dělají a jak je získat`;
         return `<button type="button" data-cq="items" data-cq-items class="cq-items flex min-h-[2.75rem] w-full items-center gap-2 rounded-2xl px-2.5 py-1 text-left" aria-label="${esc(label)}">
             <span class="cq-ledger-title shrink-0${kinds.length > 2 ? ' max-[400px]:hidden' : ''}">Pomůcky</span>
@@ -2685,7 +2685,7 @@
     const reviveRowHtml = (view) => (reviveOn(view) && outOfGame(view) && view.state.items.can_revive ? `<button type="button" data-cq="revive-use" class="cq-extra-offer flex min-h-[2.75rem] w-full items-center gap-2 rounded-xl px-2 py-1 text-left">
             ${itemSealHtml('revive', 'h-8 w-8')}<span class="min-w-0 flex-1 leading-tight"><span class="block text-[13.5px] font-black">Použít Ankh vzkříšení</span><span class="block text-[11.5px] font-semibold opacity-80">vyber si území na mapě · máš ${stockLabel(view.state.items, 'revive')}</span></span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0"></i></button>` : '');
     // Štítek dole na mapě, když hráči došly tahy a Tah navíc jde použít
-    const extraChipHtml = (view) => (extraReady(view) && view.budget && view.budget.left <= 0 ? `<button type="button" data-cq="extra-use" class="cq-extra-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('extra_move', 'h-6 w-6', { mark: 'text-[8px]' })}<span class="min-w-0 truncate">Tah navíc</span></button>` : '');
+    const extraChipHtml = (view) => (extraReady(view) && view.budget && view.budget.left <= 0 ? `<button type="button" data-cq="extra-use" class="cq-extra-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('extra_move', 'h-6 w-6', { mark: 'text-[8px]' })}<span class="min-w-0 wrap-anywhere">Tah navíc</span></button>` : '');
     // --- Ankh vzkříšení (blok 39): okno po ztrátě všech území, výběr území na mapě, štítek dole na mapě ---
     // Okno „Všechna tvá území padla“: s Ankhem vzkříšení nabídka (Použít → výběr území), bez něj jak ho získat; jinak proč teď nejde
     const reviveOfferHtml = (items) => {
@@ -2719,8 +2719,8 @@
         if (!reviveOn(view) || !outOfGame(view)) return '';
         const items = view.state.items;
         return items.can_revive
-            ? `<button type="button" data-cq="revive-use" class="cq-extra-chip cq-revive-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('revive', 'h-6 w-6')}<span class="min-w-0 truncate">Ankh vzkříšení ${stockText(items, 'revive')}</span></button>`
-            : `<button type="button" data-cq="revive-how" class="cq-out-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('revive', 'h-6 w-6', { empty: true })}<span class="min-w-0 truncate">Mimo hru · jak se vrátit</span></button>`;
+            ? `<button type="button" data-cq="revive-use" class="cq-extra-chip cq-revive-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('revive', 'h-6 w-6')}<span class="min-w-0 wrap-anywhere">Ankh vzkříšení ${stockText(items, 'revive')}</span></button>`
+            : `<button type="button" data-cq="revive-how" class="cq-out-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('revive', 'h-6 w-6', { empty: true })}<span class="min-w-0 wrap-anywhere">Mimo hru · jak se vrátit</span></button>`;
     };
     // Tlačítko 50/50 v záhlaví otázky: nabídka (offer), potvrzení (confirm: druhé klepnutí použije) nebo použito (used)
     const fiftyButtonHtml = (fifty) => {
@@ -2740,14 +2740,18 @@
     // Několik obrázků přes sebe (vybraní přátelé ve formuláři Založit hru)
     const avatarStack = (players, avatar, cls = 'h-7 w-7 text-sm', max = 2) => `<span class="flex shrink-0 -space-x-2.5">${players.slice(0, max)
         .map(player => `<span class="rounded-full ring-2 ring-white dark:ring-slate-800">${avatarFn(avatar)(player, cls)}</span>`).join('')}</span>`;
-    const shortName = (name, max = 12) => { const text = String(name || 'Hráč').trim(); return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`; };
+    // Pozvaní přátelé v řádku formuláře: celá jména (nikdy zkrácená třemi tečkami), víc než dva jako „Jana, Petr +3“
+    const inviteNames = (invites) => {
+        const names = invites.map(friend => String(friend.display_name || 'Hráč').trim());
+        return names.length <= 2 ? names.join(', ') : `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
+    };
     const inviterName = (invite) => (invite && invite.invited_by && invite.invited_by.display_name) || 'Kamarád';
     const inviteFacts = (invite) => `${mapTitle(invite.map)} · ${minutesLabel(gameMinutes(invite))} · ${(invite.players || []).length}/${invite.max_players}`;
     // „Petr Svoboda tě zve do hry“, „Pozvánka od Petr Svoboda“: dlouhé jméno se zkrátí, zbytek věty zůstane vidět
-    const nameLine = (invite, { before = '', after = '', cls = '' } = {}) => `<span class="flex min-w-0 ${cls}">${before ? `<span class="shrink-0 whitespace-pre">${esc(before)}</span>` : ''}<span class="truncate">${esc(inviterName(invite))}</span>${after ? `<span class="shrink-0 whitespace-pre">${esc(after)}</span>` : ''}</span>`;
+    const nameLine = (invite, { before = '', after = '', cls = '' } = {}) => `<span class="flex min-w-0 ${cls}">${before ? `<span class="shrink-0 whitespace-pre">${esc(before)}</span>` : ''}<span class="wrap-anywhere">${esc(inviterName(invite))}</span>${after ? `<span class="shrink-0 whitespace-pre">${esc(after)}</span>` : ''}</span>`;
     // „Pozvánka od Petr Svoboda“; bez toho, kdo zve (smazaný účet), jen „Pozvánka do hry“ (ne „od Kamarád“)
     const fromLine = (invite, cls) => (invite && invite.invited_by && invite.invited_by.display_name ? nameLine(invite, { before: 'Pozvánka od ', cls })
-        : `<span class="truncate ${cls}">Pozvánka do hry</span>`);
+        : `<span class="wrap-anywhere ${cls}">Pozvánka do hry</span>`);
 
     // Moje hra v rozcestníku (lobby: owners = { území: místo hráče }), ve které mi nezbylo žádné území (blok 39), a kolik tahů v ní můžu hrát
     const gameOut = (game) => {
@@ -2780,7 +2784,7 @@
             const more = running.length > 1 ? ` · +${running.length - 1}` : '';
             const row = `<button type="button" data-action="conquest-open" class="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label="Otevřít Dobývání">
                     <span class="cq-thumb-frame flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">${data ? thumbSvg(data, first.owners || {}, seatColors, 'h-12 w-14', seatPatterns, first.status === 'finished' ? first.monument : null) : art(ART.card, 'h-10 w-10')}</span>
-                    ${head}<span class="truncate text-[11.5px] font-bold text-slate-600 dark:text-slate-300">${esc(mapTitle(first.map))} · zbývá ${esc(timeLeft((parseTime(first.ends_at) || now) - now))}${esc(more)}</span>
+                    ${head}<span class="wrap-anywhere text-[11.5px] font-bold text-slate-600 dark:text-slate-300">${esc(mapTitle(first.map))} · zbývá ${esc(timeLeft((parseTime(first.ends_at) || now) - now))}${esc(more)}</span>
                     <span class="flex items-center gap-1 text-[11.5px] font-black text-brand-800 dark:text-gold-200" data-conquest-moves>${meSeat !== undefined ? pennantSvg(first.players.find(p => p.me).flag_color, first.players.find(p => p.me).emblem, 'h-3.5 w-4') : ''}Tahy ${budget.left}/${budget.total}</span></span>
                 </button>
                 <button type="button" data-action="conquest-play" data-game="${esc(first.id)}" data-cta class="${HOME_CTA}"><i data-lucide="play" class="h-4 w-4 shrink-0"></i><span data-cta-label class="min-w-0 flex-1 text-center">Hrát</span></button>`;
@@ -2789,7 +2793,7 @@
                 <div class="flex items-center gap-2.5">${row}</div>
                 <div data-cq-card-invite="${esc(invite.id)}" class="flex items-center gap-2 border-t border-amber-900/15 pt-1.5 dark:border-gold-200/15">
                     ${draw(invite.invited_by || {}, 'h-8 w-8 text-base')}
-                    <span class="flex min-w-0 flex-1 flex-col leading-tight">${fromLine(invite, 'text-[12px] font-bold text-slate-700 dark:text-slate-200')}<span class="truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(mapTitle(invite.map))} · ${esc(minutesLabel(gameMinutes(invite)))}${esc(moreInvites)}</span></span>
+                    <span class="flex min-w-0 flex-1 flex-col leading-tight">${fromLine(invite, 'text-[12px] font-bold text-slate-700 dark:text-slate-200')}<span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(mapTitle(invite.map))} · ${esc(minutesLabel(gameMinutes(invite)))}${esc(moreInvites)}</span></span>
                     <button type="button" data-action="conquest-invite" data-game="${esc(invite.id)}" data-cta class="${HOME_CTA}"><i data-lucide="user-plus" class="h-4 w-4 shrink-0"></i><span data-cta-label class="min-w-0 flex-1 text-center">Přidat se</span></button>
                 </div>
             </div>`;
@@ -2799,7 +2803,7 @@
                 <button type="button" data-action="conquest-open" class="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label="Otevřít Dobývání">
                     <span class="relative shrink-0">${art(ART.card, 'h-11 w-11 -my-1')}<span class="absolute -bottom-1.5 -right-1.5 rounded-full ring-2 ring-white dark:ring-slate-800">${draw(invite.invited_by || {}, 'h-6 w-6 text-xs')}</span></span>
                     ${head}${fromLine(invite, 'text-[12px] font-bold text-slate-600 dark:text-slate-300')}
-                    <span class="truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(mapTitle(invite.map))} · ${esc(minutesLabel(gameMinutes(invite)))}${esc(moreInvites)}</span></span>
+                    <span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(mapTitle(invite.map))} · ${esc(minutesLabel(gameMinutes(invite)))}${esc(moreInvites)}</span></span>
                 </button>
                 <button type="button" data-action="conquest-invite" data-game="${esc(invite.id)}" data-cta class="${HOME_CTA}"><i data-lucide="user-plus" class="h-4 w-4 shrink-0"></i><span data-cta-label class="min-w-0 flex-1 text-center">Přidat se</span></button>
             </div>`;
@@ -2807,7 +2811,7 @@
         const text = loading && !games ? 'Načítám hry…' : waiting.length ? (waiting.length === 1 ? 'Tvoje hra čeká na další hráče' : `Tvoje hry čekají na další hráče (${waiting.length})`) : 'Najdi hru nebo založ vlastní';
         return `<div id="conquest-card" class="flex items-center gap-2.5 ${HOME_CARD} cq-card-paper p-2 pr-3 max-[379px]:pr-2.5">
             <button type="button" data-action="conquest-open" class="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-                ${art(ART.card, 'h-11 w-11 -my-1')}${head}<span class="truncate text-[12px] font-bold text-slate-600 dark:text-slate-300">${esc(text)}</span></span>
+                ${art(ART.card, 'h-11 w-11 -my-1')}${head}<span class="wrap-anywhere text-[12px] font-bold text-slate-600 dark:text-slate-300">${esc(text)}</span></span>
             </button>
             <button type="button" data-action="conquest-open" class="${BRAND_BUTTON} shrink-0"><i data-lucide="swords" class="h-4 w-4"></i> Otevřít</button>
         </div>`;
@@ -2877,9 +2881,9 @@
         return `<li data-cq-game="${esc(game.id)}" class="flex items-center gap-2 ${CARD} p-1.5">
             <span class="cq-thumb-frame flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">${data ? thumbSvg(data, game.owners || {}, seatColors, 'h-12 w-14', seatPatterns, game.status === 'finished' ? game.monument : null) : ''}</span>
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span class="flex min-w-0 items-center gap-1.5"><span class="truncate text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(mapTitle(game.map))}</span>${game.preset ? chip(PRESET_NAMES[game.preset] || 'Rychlá hra', 'zap') : ''}${game.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>' : ''}</span>
-                <span class="truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(game.status === 'lobby' ? `${minutesLabel(gameMinutes(game))} · ${actionsLabel(game.actions, game.period)}` : status)}</span>
-                <span class="flex min-w-0 items-center gap-1.5">${playerDots(game)}${game.status === 'lobby' ? `<span class="truncate text-[11px] font-bold text-slate-600 dark:text-slate-300">${esc(status)}</span>` : ''}</span>
+                <span class="flex min-w-0 items-center gap-1.5"><span class="wrap-anywhere text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(mapTitle(game.map))}</span>${game.preset ? chip(PRESET_NAMES[game.preset] || 'Rychlá hra', 'zap') : ''}${game.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>' : ''}</span>
+                <span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(game.status === 'lobby' ? `${minutesLabel(gameMinutes(game))} · ${actionsLabel(game.actions, game.period)}` : status)}</span>
+                <span class="flex min-w-0 items-center gap-1.5">${playerDots(game)}${game.status === 'lobby' ? `<span class="wrap-anywhere text-[11px] font-bold text-slate-600 dark:text-slate-300">${esc(status)}</span>` : ''}</span>
             </span>
             ${button}
         </li>`;
@@ -2893,7 +2897,7 @@
             <div class="flex items-center gap-2">
                 ${avatarFn(avatar)(invite.invited_by || {}, 'h-10 w-10 text-xl')}
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">${nameLine(invite, { after: ' tě zve do hry', cls: 'text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100' })}
-                    <span class="flex min-w-0 items-center gap-1 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="truncate">${esc(inviteFacts(invite))}</span>${invite.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>' : ''}</span></span>
+                    <span class="flex min-w-0 items-center gap-1 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="wrap-anywhere">${esc(inviteFacts(invite))}</span>${invite.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>' : ''}</span></span>
                 <span class="cq-thumb-frame flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl">${data ? thumbSvg(data, {}, seatColors, 'h-10 w-12') : ''}</span>
             </div>
             <div class="grid grid-cols-[1fr_auto] gap-1.5">
@@ -2962,18 +2966,18 @@
         <button type="button" data-cq-step="${key}" data-delta="1" ${value >= max ? 'disabled' : ''} class="flex h-9 w-10 items-center justify-center rounded-lg text-slate-700 active:scale-95 disabled:opacity-30 dark:text-slate-200" aria-label="${esc(name)}: víc"><i data-lucide="plus" class="h-4 w-4"></i></button></div>`;
     const field = (label, inner, extra = '') => `<div class="flex min-w-0 flex-col gap-0.5 ${extra}"><span class="px-1 text-[10px] font-black uppercase leading-3 tracking-widest text-slate-500 dark:text-slate-400">${esc(label)}</span>${inner}</div>`;
     // Řádek-tlačítko formuláře (popisek a hodnota); half = polovina šířky vedle Pozvat přátele (bez tužky, popisek se zkrátí)
-    const pickRow = (action, icon, label, value, half) => `<button type="button" data-cq="${action}" class="cq-pick flex min-h-[2.75rem] min-w-0 short:min-h-[2.5rem] items-center gap-2 ${CARD} ${half ? 'px-2' : 'px-2.5'} text-left">${icon}<span class="min-w-0 flex-1"><span class="block truncate text-[10px] font-black uppercase leading-3 ${half ? 'tracking-wider' : 'tracking-widest'} text-slate-500 dark:text-slate-400">${esc(label)}</span><span class="block truncate text-[13px] font-bold text-slate-700 dark:text-slate-200">${esc(value)}</span></span>${half ? '' : '<i data-lucide="pencil" class="h-4 w-4 text-brand-700 dark:text-cream"></i>'}</button>`;
+    const pickRow = (action, icon, label, value, half) => `<button type="button" data-cq="${action}" class="cq-pick flex min-h-[2.75rem] min-w-0 short:min-h-[2.5rem] items-center gap-2 ${CARD} ${half ? 'px-2' : 'px-2.5'} text-left">${icon}<span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[10px] font-black uppercase leading-3 ${half ? 'tracking-wider' : 'tracking-widest'} text-slate-500 dark:text-slate-400">${esc(label)}</span><span class="block wrap-anywhere text-[13px] font-bold text-slate-700 dark:text-slate-200">${esc(value)}</span></span>${half ? '' : '<i data-lucide="pencil" class="h-4 w-4 text-brand-700 dark:text-cream"></i>'}</button>`;
     const lookRow = (draft, half) => pickRow('look', pennantSvg(draft.color, draft.emblem, 'h-7 w-9'), 'Barva a znak', `${colorOf(draft.color).name} · ${emblemOf(draft.emblem).name}${patternOf(draft.pattern) ? ` · ${patternOf(draft.pattern).name}` : ''}${castleSetOf(draft.castle) ? ` · ${castleSetOf(draft.castle).name}` : ''}`, half);
     const inviteRow = (invites, avatar) => pickRow('invite-pick', invites.length ? avatarStack(invites, avatar)
         : '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-800 dark:bg-gold-900/40 dark:text-gold-200"><i data-lucide="user-plus" class="h-4 w-4"></i></span>',
-        invites.length ? `Pozvánky (${invites.length})` : 'Pozvat přátele', invites.length ? invites.map(friend => shortName(friend.display_name)).join(', ') : 'Zatím nikoho', true);
+        invites.length ? `Pozvánky (${invites.length})` : 'Pozvat přátele', invites.length ? inviteNames(invites) : 'Zatím nikoho', true);
     // Prvky formuláře Založit hru: nadpis skupiny (kapitálky), řada voleb jako segmenty a krokování počtu
     const formLabel = (text, extra = '') => `<span class="cq-form-label flex items-center justify-between gap-2 px-0.5">${esc(text)}${extra}</span>`;
     const optionRow = (name, key, options, current, cls = '') => `<div role="radiogroup" aria-label="${esc(name)}" class="grid gap-1 ${cls}">${options.map(([id, label]) => `
         <button type="button" role="radio" aria-checked="${String(id) === String(current)}" data-cq-set="${key}" data-value="${esc(id)}" class="cq-opt flex min-h-[2.125rem] min-w-0 items-center justify-center rounded-lg px-1 text-[13px] font-black">${esc(label)}</button>`).join('')}</div>`;
     const formStepper = (name, key, value, min, max, unit) => `<div class="cq-opt-box flex items-center justify-between gap-1 rounded-lg p-0.5" role="group" aria-label="${esc(name)}">
         <button type="button" data-cq-step="${key}" data-delta="-1" ${value <= min ? 'disabled' : ''} class="flex h-8 w-9 items-center justify-center rounded-md disabled:opacity-30" aria-label="Méně"><i data-lucide="minus" class="h-4 w-4"></i></button>
-        <span class="min-w-0 truncate text-center text-[13px] font-black"><output class="text-[16px]" data-cq-value="${key}">${value}</output> ${esc(unit)}</span>
+        <span class="min-w-0 wrap-anywhere text-center text-[13px] font-black"><output class="text-[16px]" data-cq-value="${key}">${value}</output> ${esc(unit)}</span>
         <button type="button" data-cq-step="${key}" data-delta="1" ${value >= max ? 'disabled' : ''} class="flex h-8 w-9 items-center justify-center rounded-md disabled:opacity-30" aria-label="Víc"><i data-lucide="plus" class="h-4 w-4"></i></button></div>`;
     // Robotí postavičky botů (docs/OBRAZKY.md §37, scripts/avatar-icons.py): Robosova Mudrlátko a Super Mudrlant mají svou, střední boti
     // jednoho z robotů podle id; barva plátování podle barvy vlajky (jinak profilu) bota. Robot bez vrstvy barvy 1 má vínovou jako základ.
@@ -3032,7 +3036,7 @@
             <p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Boti hrají jako lidé: tahy si rozloží do kola, chvíli přemýšlí, útočí a přidávají se do bitev. Obtížnosti jde míchat.</p>
             <ul class="flex flex-col gap-1.5">${BOT_LEVELS.map(level => `<li class="cq-bot-card flex items-center gap-2 rounded-2xl p-1.5 pl-2" data-cq-bot-level="${level.id}">
                 <span class="cq-bot-face cq-bot-${level.id} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">${botLevelArt(level.id, 'h-9 w-9')}</span>
-                <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5"><span class="truncate text-[14px] font-black text-slate-800 dark:text-slate-100">${esc(level.name)}</span><span class="shrink-0 text-[11px] font-black text-slate-500 dark:text-slate-400">XP ${level.xp} %</span></span>
+                <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5"><span class="wrap-anywhere text-[14px] font-black text-slate-800 dark:text-slate-100">${esc(level.name)}</span><span class="shrink-0 text-[11px] font-black text-slate-500 dark:text-slate-400">XP ${level.xp} %</span></span>
                     <span class="block text-[11.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(level.text)}</span></span>
                 <span class="cq-bot-stepper flex shrink-0 flex-col items-center rounded-xl" role="group" aria-label="${esc(level.name)}: počet">
                     <button type="button" data-cq-bot-step="${level.id}" data-delta="1" ${total >= max ? 'disabled' : ''} class="flex h-7 w-9 items-center justify-center rounded-t-xl disabled:opacity-30" aria-label="${esc(level.name)}: víc"><i data-lucide="plus" class="h-4 w-4"></i></button>
@@ -3066,22 +3070,22 @@
         const summary = `<div class="flex items-center gap-2.5 px-0.5">
                 <span class="cq-thumb-frame flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl short:h-9 short:w-12">${data ? thumbSvg(data, {}, {}, 'h-11 w-14 short:h-9 short:w-12') : ''}</span>
                 <span class="min-w-0 flex-1">
-                    <span class="flex min-w-0 items-center gap-1.5"><span class="cq-ledger-title truncate text-[16px] leading-tight">${esc(map.title)}</span><span class="cq-tempo-badge inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[11px] font-black"><i data-lucide="${tempo ? tempo.icon : 'settings-2'}" class="h-3 w-3"></i>${esc(tempo ? tempo.name : 'Vlastní')}</span></span>
-                    <span class="block truncate text-[12px] font-bold text-amber-950/80 dark:text-gold-100/85" data-cq-summary>Hra ${esc(minutesLabel(minutes))} · ${esc(plural(rounds, 'kolo', 'kola', 'kol'))} po ${esc(roundLabel(period))}</span>
-                    <span class="block truncate text-[12px] font-semibold text-amber-950/65 short:hidden dark:text-gold-100/65">${esc(movesWord(draft.actions))} za kolo · až ${players} hráčů${botTotal ? ` · ${esc(plural(botTotal, 'bot', 'boti', 'botů'))}` : ''}</span>
+                    <span class="flex min-w-0 items-center gap-1.5"><span class="cq-ledger-title wrap-anywhere text-[16px] leading-tight">${esc(map.title)}</span><span class="cq-tempo-badge inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[11px] font-black"><i data-lucide="${tempo ? tempo.icon : 'settings-2'}" class="h-3 w-3"></i>${esc(tempo ? tempo.name : 'Vlastní')}</span></span>
+                    <span class="block wrap-anywhere text-[12px] font-bold text-amber-950/80 dark:text-gold-100/85" data-cq-summary>Hra ${esc(minutesLabel(minutes))} · ${esc(plural(rounds, 'kolo', 'kola', 'kol'))} po ${esc(roundLabel(period))}</span>
+                    <span class="block wrap-anywhere text-[12px] font-semibold text-amber-950/65 short:hidden dark:text-gold-100/65">${esc(movesWord(draft.actions))} za kolo · až ${players} hráčů${botTotal ? ` · ${esc(plural(botTotal, 'bot', 'boti', 'botů'))}` : ''}</span>
                 </span></div>`;
         const tempos = custom
             ? `<div class="flex items-center gap-1"><span class="cq-form-label w-9 shrink-0" aria-hidden="true">Kolo</span>${optionRow('Délka kola', 'period', PERIODS.map(id => [id, roundLabel(id)]), period, 'min-w-0 flex-1 grid-cols-4')}</div>
                <div class="flex items-center gap-1"><span class="cq-form-label w-9 shrink-0" aria-hidden="true">Hra</span>${optionRow('Délka hry', 'minutes', LENGTHS[period].map(value => [value, minutesLabel(value)]), minutes, `min-w-0 flex-1 ${LENGTHS[period].length === 3 ? 'grid-cols-3' : 'grid-cols-4'}`)}</div>`
             : `<div role="radiogroup" aria-label="Tempo" class="grid grid-cols-4 gap-1">${TEMPOS.map(item => `<button type="button" role="radio" aria-checked="${item.id === tempo.id}" data-cq-tempo="${item.id}" class="cq-opt cq-tempo flex min-w-0 flex-col items-center justify-center rounded-lg px-0.5 py-0.5">
-                <i data-lucide="${item.icon}" class="h-4 w-4"></i><span class="max-w-full truncate text-[12.5px] font-black leading-tight">${esc(item.name)}</span><span class="max-w-full truncate text-[11px] font-bold leading-tight opacity-80">${esc(minutesLabel(item.minutes))}</span></button>`).join('')}</div>`;
+                <i data-lucide="${item.icon}" class="h-4 w-4"></i><span class="max-w-full wrap-anywhere text-[12.5px] font-black leading-tight">${esc(item.name)}</span><span class="max-w-full wrap-anywhere text-[11px] font-bold leading-tight opacity-80">${esc(minutesLabel(item.minutes))}</span></button>`).join('')}</div>`;
         const toggle = `<button type="button" data-cq="tempo-custom" class="cq-form-link flex items-center gap-0.5 normal-case tracking-normal">${custom ? '<i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>Předvolby' : 'Vlastní<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>'}</button>`;
         const botRow = `<button type="button" data-cq="bots-pick" class="cq-opt flex min-h-[2.5rem] min-w-0 short:min-h-[2.25rem] items-center gap-1.5 rounded-lg px-1.5 text-left" aria-label="Boti: ${esc(botsSummary(bots))}, XP za hru ${share} %">
                 <span class="cq-bot-face cq-bot-${strongest} flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">${botLevelArt(strongest, 'h-6 w-6')}</span>
-                <span class="min-w-0 flex-1 leading-tight"><span class="block truncate text-[12.5px] font-black">${botTotal ? esc(plural(botTotal, 'bot', 'boti', 'botů')) : 'Bez botů'}</span><span class="block truncate text-[10.5px] font-bold opacity-80" data-cq-xp-share>XP za hru: ${share} %</span></span>
+                <span class="min-w-0 flex-1 leading-tight"><span class="block wrap-anywhere text-[12.5px] font-black">${botTotal ? esc(plural(botTotal, 'bot', 'boti', 'botů')) : 'Bez botů'}</span><span class="block wrap-anywhere text-[10.5px] font-bold opacity-80" data-cq-xp-share>XP za hru: ${share} %</span></span>
                 <i data-lucide="plus" class="h-4 w-4 shrink-0 opacity-70"></i></button>`;
         const visibility = `<div role="radiogroup" aria-label="Kdo se přidá" class="grid grid-cols-2 gap-1">${[['public', 'Kdokoli', 'Kdokoli z Lobby', 'globe'], ['private', 'S kódem', 'Jen s kódem', 'lock']].map(([id, label, full, icon]) => `
-                <button type="button" role="radio" aria-checked="${draft.visibility === id}" aria-label="${full}" data-cq-set="visibility" data-value="${id}" class="cq-opt flex min-h-[2.5rem] min-w-0 short:min-h-[2.25rem] flex-col items-center justify-center rounded-lg px-0.5 text-[12px] font-black leading-tight"><i data-lucide="${icon}" class="h-3.5 w-3.5"></i><span class="max-w-full truncate">${label}</span></button>`).join('')}</div>`;
+                <button type="button" role="radio" aria-checked="${draft.visibility === id}" aria-label="${full}" data-cq-set="visibility" data-value="${id}" class="cq-opt flex min-h-[2.5rem] min-w-0 short:min-h-[2.25rem] flex-col items-center justify-center rounded-lg px-0.5 text-[12px] font-black leading-tight"><i data-lucide="${icon}" class="h-3.5 w-3.5"></i><span class="max-w-full wrap-anywhere">${label}</span></button>`).join('')}</div>`;
         return `<form data-cq-form class="cq-form flex flex-col gap-1.5 rounded-2xl p-2 short:gap-1 short:p-1.5" autocomplete="off">
             ${summary}
             <section class="cq-group flex flex-col gap-[5px] rounded-xl p-1.5 short:p-1" aria-label="Mapa a tempo">
@@ -3243,7 +3247,7 @@
             const on = chosen.has(friend.id) && !status;
             const off = Boolean(status) || (!on && count >= limit);
             return `<li><button type="button" role="checkbox" aria-checked="${on}" data-cq-friend="${esc(friend.id)}" ${off ? 'disabled' : ''} class="cq-friend flex min-h-[2.75rem] w-full items-center gap-2 rounded-xl px-1.5 py-1 text-left disabled:opacity-50">
-                ${draw(friend, 'h-9 w-9 text-lg')}<span class="min-w-0 flex-1 truncate text-[14px] font-bold text-slate-800 dark:text-slate-100">${esc(friend.display_name || 'Hráč')}</span>
+                ${draw(friend, 'h-9 w-9 text-lg')}<span class="min-w-0 flex-1 wrap-anywhere text-[14px] font-bold text-slate-800 dark:text-slate-100">${esc(friend.display_name || 'Hráč')}</span>
                 ${status ? `<span class="shrink-0 text-[11.5px] font-black text-amber-900/75 dark:text-gold-200/75">${status}</span>` : `<span class="cq-check flex h-6 w-6 shrink-0 items-center justify-center rounded-md">${on ? '<i data-lucide="check" class="h-4 w-4"></i>' : ''}</span>`}</button></li>`;
         }).join('')}</ul>`;
         const hint = !any || loading ? '' : limit <= 0 ? 'Volná místa ve hře už čekají na pozvané přátele.'
@@ -3282,11 +3286,11 @@
         const draw = avatarFn(avatar);
         const owner = Boolean(me && botsOn && (game.admin !== undefined ? game.admin : game.creator && !game.preset));
         const rows = (game.players || []).map(player => `<li class="flex items-center gap-2 rounded-2xl bg-white p-1.5 pr-2.5 shadow-sm short:py-1 dark:bg-slate-800 ${player.me ? 'ring-2 ring-brand-600 dark:ring-brand-400' : ''}" ${player.bot ? `data-cq-bot-row="${esc(player.id)}"` : ''}>
-                ${player.bot ? `<span class="relative h-8 w-9 shrink-0">${botFaceHtml(player, 'h-8 w-8')}${pennantSvg(player.flag_color, player.emblem, 'absolute -bottom-0.5 -right-0.5 h-3.5 w-[1.15rem]')}</span>` : `<span class="relative h-8 w-9 shrink-0" data-cq-player-face>${draw(player, 'h-8 w-8 text-base')}${pennantSvg(player.flag_color, player.emblem, 'absolute -bottom-0.5 -right-0.5 h-3.5 w-[1.15rem]')}</span>`}<span class="flex min-w-0 flex-1 items-center gap-1.5"><span class="min-w-0 truncate text-[13.5px] font-bold text-slate-800 dark:text-slate-100">${esc(player.display_name || 'Hráč')}${player.me ? ' (ty)' : ''}</span>${botBadgeHtml(player.bot)}${player.admin && !player.bot ? adminBadgeHtml() : ''}</span>
+                ${player.bot ? `<span class="relative h-8 w-9 shrink-0">${botFaceHtml(player, 'h-8 w-8')}${pennantSvg(player.flag_color, player.emblem, 'absolute -bottom-0.5 -right-0.5 h-3.5 w-[1.15rem]')}</span>` : `<span class="relative h-8 w-9 shrink-0" data-cq-player-face>${draw(player, 'h-8 w-8 text-base')}${pennantSvg(player.flag_color, player.emblem, 'absolute -bottom-0.5 -right-0.5 h-3.5 w-[1.15rem]')}</span>`}<span class="flex min-w-0 flex-1 items-center gap-1.5"><span class="min-w-0 wrap-anywhere text-[13.5px] font-bold text-slate-800 dark:text-slate-100">${esc(player.display_name || 'Hráč')}${player.me ? ' (ty)' : ''}</span>${botBadgeHtml(player.bot)}${player.admin && !player.bot ? adminBadgeHtml() : ''}</span>
                 <span class="flex shrink-0 items-center gap-1 text-[11.5px] font-black ${player.ready ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}"><i data-lucide="${player.ready ? 'circle-check' : 'clock'}" class="h-4 w-4"></i>${player.bot ? '<span class="sr-only">Chce hrát</span>' : player.ready ? 'Chce hrát' : 'Čeká'}</span>
                 ${player.bot && owner ? `<button type="button" data-cq="bot-remove" data-bot="${esc(player.id)}" class="-my-1 -mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 active:scale-95 dark:text-slate-400" aria-label="Odebrat bota ${esc(player.display_name || '')}"><i data-lucide="x" class="h-4 w-4"></i></button>` : ''}</li>`).join('');
         const invitedRows = (me ? game.invited || [] : []).map(friend => `<li data-cq-invited="${esc(friend.id)}" class="flex items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 p-0.5 pl-1.5 pr-2 dark:border-slate-600">
-                <span class="flex w-9 shrink-0 justify-center opacity-60 grayscale">${draw(friend, 'h-6 w-6 text-xs')}</span><span class="min-w-0 flex-1 truncate text-[13.5px] font-bold text-slate-500 dark:text-slate-400">${esc(friend.display_name || 'Hráč')}</span>
+                <span class="flex w-9 shrink-0 justify-center opacity-60 grayscale">${draw(friend, 'h-6 w-6 text-xs')}</span><span class="min-w-0 flex-1 wrap-anywhere text-[13.5px] font-bold text-slate-500 dark:text-slate-400">${esc(friend.display_name || 'Hráč')}</span>
                 <span class="flex shrink-0 items-center gap-1 text-[11.5px] font-black text-slate-500 dark:text-slate-400"><i data-lucide="send" class="h-4 w-4"></i>Pozváno</span></li>`).join('');
         const empty = Math.max(0, game.max_players - (game.players || []).length);
         const canInvite = Boolean(me && invitable && empty > 0);
@@ -3304,7 +3308,7 @@
                 <span class="flex min-w-0 flex-1 flex-wrap gap-1">${paramChips(game)}</span>
             </div>
             <ul class="flex flex-col gap-1.5 short:gap-1">${rows}${invitedRows}${owner && empty ? `<li><button type="button" data-cq="bot-add" class="cq-bot-add flex min-h-[2.75rem] w-full short:min-h-[2.375rem] items-center gap-2 rounded-2xl border-2 border-dashed p-1 pl-1.5 pr-2.5 text-left active:scale-[0.99]">
-                    <span class="cq-bot-face cq-bot-none flex h-8 w-9 shrink-0 items-center justify-center rounded-xl"><i data-lucide="bot" class="h-5 w-5"></i></span><span class="min-w-0 flex-1 truncate text-[13.5px] font-black">Přidat bota</span>
+                    <span class="cq-bot-face cq-bot-none flex h-8 w-9 shrink-0 items-center justify-center rounded-xl"><i data-lucide="bot" class="h-5 w-5"></i></span><span class="min-w-0 flex-1 wrap-anywhere text-[13.5px] font-black">Přidat bota</span>
                     <span class="cq-xp-share shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-black" data-cq-lobby-xp>XP za hru: ${botXpShare((game.players || []).map(player => player.bot))} %</span></button></li>` : ''}${empty ? `<li class="px-2 text-[12px] font-semibold text-slate-500 dark:text-slate-400 ${owner ? 'short:hidden' : ''}">Volná místa: ${empty}. Hra začne, až bude plná, nebo až budou chtít hrát všichni (aspoň dva).</li>` : ''}</ul>
             ${dev && me ? devBarHtml({ kind: 'lobby', free: empty }) : ''}
             ${me ? `<button type="button" role="switch" aria-checked="${Boolean(me.ready)}" data-cq="ready" ${busy ? 'disabled' : ''} class="${me.ready ? BRAND_BUTTON : GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="${me.ready ? 'square-check-big' : 'square'}" class="h-5 w-5"></i> Chci hrát${me.ready ? ': ano' : ''}</button>` : ''}
@@ -3328,8 +3332,8 @@
                 <button type="button" data-cq="hub" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl btn-3d-light bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-label="Moje hry"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
                 <div class="flex min-w-0 flex-1 justify-center">
                     <div class="${ART.cartouche ? `cq-cartouche-art aspect-[29/10] h-[4rem] max-w-full px-[15%] ${roundsInfo(game) ? 'cq-cartouche-rounds' : 'pt-px'}` : 'cq-cartouche min-h-10 w-full rounded-xl px-2 py-0.5'} flex min-w-0 flex-col items-center justify-center text-center">
-                        <span class="cq-cartouche-title max-w-full truncate">${esc(mapTitle(game.map))}</span>
-                        <span class="max-w-full truncate text-[10.5px] font-bold leading-3 text-amber-900/80" data-cq-clock>${esc(status)}</span>
+                        <span class="cq-cartouche-title max-w-full wrap-anywhere">${esc(mapTitle(game.map))}</span>
+                        <span class="max-w-full wrap-anywhere text-[10.5px] font-bold leading-3 text-amber-900/80" data-cq-clock>${esc(status)}</span>
                         ${roundsHtml(game)}
                     </div>
                 </div>
@@ -3356,7 +3360,7 @@
     // Kolo pod časem v kartuši (v posledním kole zvýrazněné); conquest-ui.js updateClock ho obnovuje
     const roundsHtml = (state) => {
         const info = roundsInfo(state);
-        return `<span data-cq-rounds class="cq-rounds${info && info.last ? ' cq-rounds-last' : ''}${info ? '' : ' hidden'} max-w-full truncate">${esc(roundsText(state))}</span>`;
+        return `<span data-cq-rounds class="cq-rounds${info && info.last ? ' cq-rounds-last' : ''}${info ? '' : ' hidden'} max-w-full wrap-anywhere">${esc(roundsText(state))}</span>`;
     };
     // Počítadlo tahů v liště hry (3/5); po ztrátě domovského hradu (server: budget.penalty) navíc červené „−1“ s hradem
     // Klepnutí na počítadlo otevře okno Pomůcky; s použitým Tahem navíc (budget.extra, blok 30) zlaté „+1“ v rohu
@@ -3440,14 +3444,14 @@
             const label = `${player.place}. ${name}: ${pointsWord(player.score)}, ${territoriesWord(count)}${regions ? `, ${regionsWord(regions)}` : ''}`;
             if (compact) {
                 return `<li class="cq-rank-row${player.me ? ' cq-rank-me' : ''} flex min-w-0 items-center gap-1.5 rounded-lg px-1 py-0.5" aria-label="${esc(label)}">${medal}${player.bot ? botFaceHtml(player, 'h-5 w-5') : pennantSvg(player.flag_color, player.emblem, 'h-4 w-5 shrink-0')}
-                    <span class="min-w-0 flex-1"><span class="flex items-center gap-1"><span class="min-w-0 flex-1 truncate text-[12px] font-bold text-slate-800 dark:text-slate-100">${esc(name)}</span>${botBadgeHtml(player.bot, { short: true })}${movesChip(view, player, true)}<b class="shrink-0 text-[13px] font-black text-slate-900 dark:text-white">${player.score}</b></span>${bar}</span></li>`;
+                    <span class="min-w-0 flex-1"><span class="flex items-center gap-1"><span class="min-w-0 flex-1 wrap-anywhere text-[12px] font-bold text-slate-800 dark:text-slate-100">${esc(name)}</span>${botBadgeHtml(player.bot, { short: true })}${movesChip(view, player, true)}<b class="shrink-0 text-[13px] font-black text-slate-900 dark:text-white">${player.score}</b></span>${bar}</span></li>`;
             }
             const detail = `${territoriesWord(count)}${regions ? ` · ${regionsWord(regions)}` : ''}`;
             return `<li class="cq-rank-row${player.me ? ' cq-rank-me' : ''} flex min-w-0 items-center gap-2 rounded-xl px-1.5 py-1 short:py-0.5" aria-label="${esc(label)}">${medal}${player.bot ? botFaceHtml(player, 'h-6 w-[1.6rem]') : pennantSvg(player.flag_color, player.emblem, 'h-5 w-[1.6rem] shrink-0')}
-                <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5"><span class="min-w-0 truncate text-[13.5px] font-black text-slate-800 dark:text-slate-100">${esc(name)}</span>${botBadgeHtml(player.bot, { short: true })}<span class="min-w-0 flex-1 truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(detail)}</span>${movesChip(view, player)}</span>${bar}</span>
+                <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5"><span class="min-w-0 wrap-anywhere text-[13.5px] font-black text-slate-800 dark:text-slate-100">${esc(name)}</span>${botBadgeHtml(player.bot, { short: true })}<span class="min-w-0 flex-1 wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(detail)}</span>${movesChip(view, player)}</span>${bar}</span>
                 <span class="flex w-9 shrink-0 flex-col items-end leading-none"><b class="text-[17px] font-black text-slate-900 dark:text-white">${player.score}</b><span class="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-500 short:hidden dark:text-slate-400">${esc(pointsWord(player.score).replace(/^\d+ /, ''))}</span></span></li>`;
         }).join('');
-        return `<div class="flex items-baseline justify-between gap-2"><h2 class="cq-ledger-title">Pořadí</h2><span data-cq-next class="truncate text-[11px] font-bold text-amber-900/75 dark:text-gold-200/80">${esc(periodLine(view, now))}</span></div>
+        return `<div class="flex items-baseline justify-between gap-2"><h2 class="cq-ledger-title">Pořadí</h2><span data-cq-next class="wrap-anywhere text-[11px] font-bold text-amber-900/75 dark:text-gold-200/80">${esc(periodLine(view, now))}</span></div>
             <ol class="mt-0.5 ${compact ? 'grid grid-cols-2 gap-x-1.5 gap-y-0.5' : 'flex flex-col gap-0.5'}">${rows}</ol>`;
     };
     // Poslední události pod mapou (klepnutí otevře celou kroniku); karta vyplní zbytek obrazovky, kolik se vejde, tolik je vidět.
@@ -3459,8 +3463,8 @@
         // Dva řádky: území a co se stalo vlevo, vpravo kdo (jméno, za ním praporec, praporce pod sebou v jednom sloupci) a kdy
         const rows = items.map(item => `<span class="cq-feed-row flex min-w-0 shrink-0 items-center gap-2 py-1 short:py-[3px]">
                 <span class="cq-tone cq-tone-${item.tone} flex h-6 w-6 shrink-0 items-center justify-center rounded-full short:h-5 short:w-5"><i data-lucide="${item.icon}" class="h-3.5 w-3.5"></i></span>
-                <span class="min-w-0 flex-1 leading-tight short:flex short:items-baseline short:gap-1"><b class="block truncate text-[12.5px] font-black text-slate-900 short:max-w-[60%] short:shrink-0 dark:text-white">${esc(item.title)}</b><span class="block truncate text-[11.5px] font-semibold text-slate-600 short:min-w-0 short:flex-1 dark:text-slate-300">${esc(item.text)}</span></span>
-                <span class="flex min-w-0 max-w-[45%] shrink-0 flex-col items-end leading-tight short:flex-row short:items-center short:gap-1.5">${item.actor ? `<span class="flex min-w-0 max-w-full items-center gap-1 text-[11.5px] font-bold text-slate-700 dark:text-slate-200"><span class="min-w-0 truncate">${esc(item.actor.me ? 'ty' : item.actor.display_name)}</span>${pennantSvg(item.actor.flag_color, item.actor.emblem, 'h-3 w-4')}</span>` : ''}
+                <span class="min-w-0 flex-1 leading-tight short:flex short:items-baseline short:gap-1"><b class="block wrap-anywhere text-[12.5px] font-black text-slate-900 short:max-w-[60%] short:shrink-0 dark:text-white">${esc(item.title)}</b><span class="block wrap-anywhere text-[11.5px] font-semibold text-slate-600 short:min-w-0 short:flex-1 dark:text-slate-300">${esc(item.text)}</span></span>
+                <span class="flex min-w-0 max-w-[45%] shrink-0 flex-col items-end leading-tight short:flex-row short:items-center short:gap-1.5">${item.actor ? `<span class="flex min-w-0 max-w-full items-center gap-1 text-[11.5px] font-bold text-slate-700 dark:text-slate-200"><span class="min-w-0 wrap-anywhere">${esc(item.actor.me ? 'ty' : item.actor.display_name)}</span>${pennantSvg(item.actor.flag_color, item.actor.emblem, 'h-3 w-4')}</span>` : ''}
                     <span class="text-[10.5px] font-semibold tabular-nums text-slate-400 dark:text-slate-500">${esc(agoLabel(item.at, now))}</span></span></span>`).join('');
         return `${head}<span class="cq-feed-list flex min-h-0 w-full flex-1 flex-col overflow-hidden">${rows}</span>`;
     };
@@ -3509,7 +3513,7 @@
             action = `<p class="text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">${esc(why)}</p>`;
         }
         return `<div class="cq-siege-box rounded-xl px-2.5 py-2" data-cq-siege-box="${esc(siege.id)}">
-            <div class="flex items-center gap-1.5"><i data-lucide="swords" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1 truncate text-[13px] font-black">Probíhá bitva</span>
+            <div class="flex items-center gap-1.5"><i data-lucide="swords" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1 wrap-anywhere text-[13px] font-black">Probíhá bitva</span>
                 ${open && !siege.mine && (!mineOwner || siege.can_defend) ? `<span class="shrink-0 text-[12px] font-black tabular-nums">${mineOwner ? 'bránit' : 'přidat se'}: <span data-cq-until="${joinUntil}">${clockText(joinUntil - now)}</span></span>` : ''}</div>
             <div class="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[12px] font-bold">${fighters}</div>
         </div>${action}`;
@@ -3523,8 +3527,8 @@
     const buildHtml = (set, colorId) => `<div class="cq-build flex flex-col gap-1" data-cq-build-options>
             <span class="text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">Postavit</span>
             <div class="grid grid-cols-3 gap-1.5">${BUILD_OPTIONS.map(option => `<button type="button" data-cq="build" data-build="${option.id}" class="cq-build-option btn-3d-light flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 pb-1.5 pt-1 text-center active:scale-95">
-                ${buildArtSvg(option.icon, set, colorId)}<b class="w-full truncate text-[12.5px] font-black leading-tight text-slate-900 dark:text-white">${esc(option.name)}</b>
-                <span class="w-full truncate text-[10.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(option.effect)}</span>
+                ${buildArtSvg(option.icon, set, colorId)}<b class="w-full wrap-anywhere text-[12.5px] font-black leading-tight text-slate-900 dark:text-white">${esc(option.name)}</b>
+                <span class="w-full wrap-anywhere text-[10.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(option.effect)}</span>
                 <span class="cq-build-cost mt-0.5 rounded-full px-1.5 text-[10.5px] font-black leading-[1.35]">1 tah</span></button>`).join('')}</div></div>`;
     const sheetHtml = (view, id, { source = null, offset = 0, now = Date.now() } = {}) => {
         const item = view.index.byId.get(id);
@@ -3562,7 +3566,7 @@
         // Útok s bitvami: ostatní se můžou přidat, vyhraje nejrychlejší správná odpověď
         const race = actions.attack && view.battles ? '<p class="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">Na odpověď máš 60 s. Kdo s územím sousedí, může se k bitvě přidat; vyhraje nejrychlejší správná odpověď.</p>' : '';
         return `<div class="cq-sheet cq-sheet-in rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="${esc(item.n)}">
-            <div class="flex items-start gap-2"><div class="min-w-0 flex-1"><h2 class="truncate text-[17px] font-black leading-tight text-slate-900 dark:text-white">${esc(item.n)}</h2>
+            <div class="flex items-start gap-2"><div class="min-w-0 flex-1"><h2 class="wrap-anywhere text-[17px] font-black leading-tight text-slate-900 dark:text-white">${esc(item.n)}</h2>
                 <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-semibold text-slate-600 dark:text-slate-300">${facts}</div></div>
                 <button type="button" data-cq="sheet-close" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
             <div class="mt-2 flex flex-col gap-1.5">${battle}${harder}${race}${buttons}${hint}</div>
@@ -3608,8 +3612,8 @@
             ].join('');
             return `<div class="cq-sheet relative rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Otázka">
                 ${joinedSlot()}
-                <div class="flex items-center gap-2"><span class="min-w-0 flex-1 truncate text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">${esc(title)}</span>${stars}</div>
-                <p class="mt-1 line-clamp-2 text-[13.5px] font-bold leading-snug text-slate-700 dark:text-slate-200">${esc(question.prompt)}</p>
+                <div class="flex items-center gap-2"><span class="min-w-0 flex-1 wrap-anywhere text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">${esc(title)}</span>${stars}</div>
+                <p class="mt-1 wrap-anywhere text-[13.5px] font-bold leading-snug text-slate-700 dark:text-slate-200">${esc(question.prompt)}</p>
                 <div class="mt-1 flex flex-col gap-0.5 text-[13px] font-black">${lines}</div>
                 ${footer}
             </div>`;
@@ -3642,7 +3646,7 @@
         // Po odpovědi se list jen překreslí (bez nového vyjetí)
         return `<div class="cq-sheet${answered === null ? ' cq-sheet-in' : ''} relative rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Otázka">
             ${battle ? joinedSlot() : ''}
-            <div class="flex items-center gap-2"><span class="min-w-0 flex-1 truncate text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">${esc(title)}</span>${fiftyButtonHtml(fifty)}${stars}</div>
+            <div class="flex items-center gap-2"><span class="min-w-0 flex-1 wrap-anywhere text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">${esc(title)}</span>${fiftyButtonHtml(fifty)}${stars}</div>
             ${battleBarHtml(battle, view)}
             <p class="mt-1 text-[15px] font-black leading-snug text-slate-900 dark:text-white">${esc(question.prompt)}</p>
             ${visual ? `<div class="mt-1.5">${visual}</div>` : ''}
@@ -3653,9 +3657,9 @@
     };
     // Účastníci bitvy v otázce: praporky a jména (já = „ty“)
     const fightersHtml = (view, fighters = []) => `<i data-lucide="swords" class="h-3.5 w-3.5 shrink-0 text-rose-700 dark:text-rose-300"></i><span class="sr-only">V bitvě: </span>`
-        + fighters.map(player => `<span class="flex min-w-0 items-center gap-1" data-cq-fighter="${esc(player.id)}">${view ? fighterFlag(view, player, 'h-3 w-4') : ''}<span class="truncate">${esc(view ? fighterName(view, player) : player.display_name || 'Hráč')}</span>${halfBadge(player)}</span>`).join('<span aria-hidden="true">·</span>');
+        + fighters.map(player => `<span class="flex min-w-0 items-center gap-1" data-cq-fighter="${esc(player.id)}">${view ? fighterFlag(view, player, 'h-3 w-4') : ''}<span class="wrap-anywhere">${esc(view ? fighterName(view, player) : player.display_name || 'Hráč')}</span>${halfBadge(player)}</span>`).join('<span aria-hidden="true">·</span>');
     // Vyskakovací zpráva během otázky: kdo se k bitvě právě přidal
-    const joinedHtml = (view, player) => `<div class="cq-joined cq-joined-in flex max-w-full items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13.5px]" role="status"><i data-lucide="swords" class="h-4 w-4 shrink-0"></i>${fighterFlag(view, player, 'h-4 w-5')}<span class="min-w-0 truncate">Do bitvy vstupuje ${esc(fighterName(view, player))}!</span></div>`;
+    const joinedHtml = (view, player) => `<div class="cq-joined cq-joined-in flex max-w-full items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13.5px]" role="status"><i data-lucide="swords" class="h-4 w-4 shrink-0"></i>${fighterFlag(view, player, 'h-4 w-5')}<span class="min-w-0 wrap-anywhere">Do bitvy vstupuje ${esc(fighterName(view, player))}!</span></div>`;
     // Čekání po odpovědi: moje odpověď (správně a čas, nebo špatně), ostatní (odpovězeno, nebo kolik jim zbývá) a co teď rozhodne
     const battleWaitHtml = (view, siege, { correct = false, answerMs = null, late = false, offset = 0, now = Date.now() } = {}) => {
         const rows = siege.participants.map(player => {
@@ -3664,7 +3668,7 @@
             const status = mine ? (correct ? `<span class="text-emerald-700 dark:text-emerald-300">správně${answerMs !== null ? ` · ${seconds(answerMs)}` : ''}</span>` : `<span class="text-rose-700 dark:text-rose-300">${late ? 'pozdě' : 'špatně'}</span>`)
                 : player.answered ? '<span class="flex items-center gap-0.5"><i data-lucide="check" class="h-3.5 w-3.5"></i>odpovězeno</span>'
                     : `<span class="flex items-center gap-0.5"><i data-lucide="hourglass" class="h-3.5 w-3.5"></i>přemýšlí${deadline !== null ? ` · <span class="tabular-nums" data-cq-until="${deadline}">${clockText(deadline - now)}</span>` : ''}</span>`;
-            return `<li class="flex items-center gap-1.5">${fighterFlag(view, player)}<span class="min-w-0 truncate">${esc(fighterName(view, player))}</span>${halfBadge(player)}<span class="flex-1"></span><span class="shrink-0">${status}</span></li>`;
+            return `<li class="flex items-center gap-1.5">${fighterFlag(view, player)}<span class="min-w-0 wrap-anywhere">${esc(fighterName(view, player))}</span>${halfBadge(player)}<span class="flex-1"></span><span class="shrink-0">${status}</span></li>`;
         }).join('');
         const text = correct ? 'Teď rozhoduje čas: území získá nejrychlejší správná odpověď.' : 'Tuhle bitvu už nevyhraješ. Výsledek uvidíš, jakmile skončí.';
         // Proč se čeká: někdo ještě odpovídá, majitel věže se může bránit, nebo se ještě mohou přidat boti (prvních 10 s od začátku)
@@ -3700,10 +3704,10 @@
                 : `<span class="text-rose-700 dark:text-rose-300">${player.answered ? 'špatně' : 'bez odpovědi'}</span>`);
         return `<div class="cq-sheet cq-sheet-in rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Výsledek bitvy">
             <div class="flex items-start gap-2"><div class="min-w-0 flex-1"><span class="block text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">Výsledek bitvy</span>
-                <h2 class="truncate text-[17px] font-black leading-tight text-slate-900 dark:text-white">${esc(item ? item.n : '')}</h2></div>
+                <h2 class="wrap-anywhere text-[17px] font-black leading-tight text-slate-900 dark:text-white">${esc(item ? item.n : '')}</h2></div>
                 <button type="button" data-cq="sheet-close" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
             <p class="mt-1 text-[13px] font-bold leading-snug text-slate-700 dark:text-slate-200">${esc(outcome)}</p>
-            <ol class="cq-ledger mt-1.5 flex flex-col gap-0.5 rounded-xl px-2 py-1.5 text-[12.5px] font-bold">${fighters.map(player => `<li class="flex items-center gap-1.5" data-cq-result-player="${esc(player.id)}">${fighterFlag(view, player, 'h-4 w-5')}<span class="min-w-0 truncate">${esc(fighterName(view, player))}</span>${halfBadge(player)}<span class="flex-1"></span><span class="shrink-0">${label(player)}</span></li>`).join('')}</ol>
+            <ol class="cq-ledger mt-1.5 flex flex-col gap-0.5 rounded-xl px-2 py-1.5 text-[12.5px] font-bold">${fighters.map(player => `<li class="flex items-center gap-1.5" data-cq-result-player="${esc(player.id)}">${fighterFlag(view, player, 'h-4 w-5')}<span class="min-w-0 wrap-anywhere">${esc(fighterName(view, player))}</span>${halfBadge(player)}<span class="flex-1"></span><span class="shrink-0">${label(player)}</span></li>`).join('')}</ol>
         </div>`;
     };
     // Bitvy, do kterých se můžu přidat (nebo se do své vrátit), jako štítky dole na mapě; klepnutí otevře list území s oknem bitvy
@@ -3713,7 +3717,7 @@
             const item = view.index.byId.get(siege.territory);
             const until = siege.mine ? localTime(siege.deadline, offset) : localTime(siege.can_defend && siege.defend_until ? siege.defend_until : siege.join_until, offset);
             return `<button type="button" data-cq-siege-open="${esc(siege.territory)}" class="cq-siege-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black">
-                <i data-lucide="${siege.can_defend && !siege.mine ? 'shield-check' : 'swords'}" class="h-4 w-4 shrink-0"></i><span class="min-w-0 truncate">${esc(siege.mine ? 'Vrátit se do bitvy' : siege.can_defend ? `Bránit: ${item.n}` : `Bitva o ${accusativeOf(item)}`)}</span>
+                <i data-lucide="${siege.can_defend && !siege.mine ? 'shield-check' : 'swords'}" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">${esc(siege.mine ? 'Vrátit se do bitvy' : siege.can_defend ? `Bránit: ${item.n}` : `Bitva o ${accusativeOf(item)}`)}</span>
                 ${until !== null ? `<span class="shrink-0 tabular-nums opacity-80" data-cq-until="${until}">${clockText(until - now)}</span>` : ''}</button>`;
         }).join('');
     // --- Další kolo (blok 26): když všichni odehrají své tahy, okno s hráči a políčky; kdo chce další kolo hned, má fajfku. Až ji mají
@@ -3732,7 +3736,7 @@
             return `<li class="flex min-w-0 flex-col items-center gap-0.5" data-cq-round-player="${esc(player.id)}">
                 <span class="relative">${avatarFn(avatar)(player, 'h-11 w-11 text-xl')}<span class="absolute -bottom-1 -left-1">${pennantSvg(player.flag_color, player.emblem, 'h-3.5 w-[1.15rem]')}</span>
                     <span class="cq-tick ${on ? 'cq-tick-on' : 'cq-tick-off'} absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-md" aria-label="${on ? 'chce další kolo' : 'zatím ne'}">${on ? '<i data-lucide="check" class="h-3.5 w-3.5"></i>' : ''}</span></span>
-                <span class="max-w-full truncate text-[11.5px] font-black leading-tight">${esc(player.me ? 'Ty' : player.display_name || 'Hráč')}</span></li>`;
+                <span class="max-w-full wrap-anywhere text-[11.5px] font-black leading-tight">${esc(player.me ? 'Ty' : player.display_name || 'Hráč')}</span></li>`;
         }).join('')}</ul>`;
         if (next !== null) {
             const left = Math.max(0, Math.ceil((next - now) / 1000));
@@ -3759,14 +3763,14 @@
     const roundChipHtml = (view, round) => {
         if (!round || !round.done || round.next_at || round.last) return '';
         const ready = new Set(round.ready || []);
-        return `<button type="button" data-cq="round-open" class="cq-siege-chip cq-round-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i><span class="min-w-0 truncate">Další kolo?</span><span class="shrink-0 tabular-nums opacity-80">${view.players.filter(player => ready.has(player.id)).length}/${view.players.length}</span></button>`;
+        return `<button type="button" data-cq="round-open" class="cq-siege-chip cq-round-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">Další kolo?</span><span class="shrink-0 tabular-nums opacity-80">${view.players.filter(player => ready.has(player.id)).length}/${view.players.length}</span></button>`;
     };
     // Otázka Mudrlanta na pergamenu: záhlaví s tahem a hvězdami, otázka, rámeček s popisem, fakty nebo obrázkem a štítkem druhu, pod ním
     // čtyři možnosti ve dvou sloupcích; po odpovědi správná možnost. Popis a fakta: list je vysoký podle obsahu (krátký popis = list
     // dole, nad ním je vidět mapa), nejvýš přes celou obrazovku hry, delší text se pak posouvá ve svém rámečku. Obrázek: celá obrazovka.
     const fullQuestionHtml = (question, { title, answered, kind, right = null, battle = null, view = null, fifty = null, gone = new Set(), fresh = false, photos = {} }) => {
         const content = question.content;
-        const type = content.type ? `<span class="cq-qtype mb-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-0.5 text-[11.5px] font-black"><i data-lucide="tag" class="h-3.5 w-3.5 shrink-0"></i><span class="truncate">${esc(content.type)}</span></span>` : '';
+        const type = content.type ? `<span class="cq-qtype mb-1.5 inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-0.5 text-[11.5px] font-black"><i data-lucide="tag" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere">${esc(content.type)}</span></span>` : '';
         // Rozlišující údaj (content.clue) je první fakt seznamu
         const clueCount = (content.clue || []).length;
         const facts = (list, marked = false) => `<dl class="flex flex-col gap-1" aria-label="Fakta">${list.map((fact, i) => `<div${marked && i < clueCount ? ' data-cq-clue' : ''} class="cq-fact flex items-baseline gap-2 rounded-lg px-2 py-1"><dt class="w-[36%] shrink-0 text-[11px] font-black uppercase leading-tight tracking-wide text-amber-900/80 dark:text-gold-200/80">${esc(fact.label)}</dt><dd class="min-w-0 break-words text-[14px] font-bold leading-snug text-slate-900 dark:text-white">${esc(fact.value)}</dd></div>`).join('')}</dl>`;
@@ -3787,7 +3791,7 @@
         return `<div data-cq-full class="cq-sheet cq-qfull${answered === null ? ' cq-sheet-in' : ''} pointer-events-auto relative flex ${tall ? 'h-full' : 'max-h-full'} flex-col rounded-t-2xl p-2.5 pb-3 short:p-2" role="dialog" aria-label="Otázka">
             ${battle ? joinedSlot('top-11') : ''}
             <div class="flex shrink-0 items-center gap-2"><span class="cq-tone cq-tone-${fortify ? 'fortify' : 'capture'} flex h-7 w-7 shrink-0 items-center justify-center rounded-full"><i data-lucide="${icon}" class="h-4 w-4"></i></span>
-                <h2 class="cq-ledger-title min-w-0 flex-1 truncate">${esc(title)}</h2>${fiftyButtonHtml(fifty)}${starsHtml(question.difficulty)}</div>
+                <h2 class="cq-ledger-title min-w-0 flex-1 wrap-anywhere">${esc(title)}</h2>${fiftyButtonHtml(fifty)}${starsHtml(question.difficulty)}</div>
             ${battleBarHtml(battle, view)}
             <p class="mt-1.5 shrink-0 text-[16px] font-black leading-snug text-slate-900 dark:text-white">${esc(question.prompt)}</p>
             <div class="cq-qbox mt-1.5 flex min-h-0 ${tall ? 'flex-1' : 'shrink'} flex-col overflow-hidden rounded-xl">${body}</div>
@@ -3802,7 +3806,7 @@
         const TONES = { capture: 'text-rose-700 dark:text-rose-300', breach: 'text-orange-700 dark:text-orange-300', fortify: 'text-emerald-700 dark:text-emerald-300', defend: 'text-sky-700 dark:text-sky-300', gold: 'text-amber-700 dark:text-amber-300', revive: 'text-orange-600 dark:text-orange-300', neutral: 'text-slate-600 dark:text-slate-300' };
         return `<ol class="flex flex-col gap-1">${items.map(item => `<li class="flex items-center gap-2 rounded-xl bg-white px-2 py-1.5 shadow-sm dark:bg-slate-800">
             <i data-lucide="${item.icon}" class="h-4 w-4 shrink-0 ${TONES[item.tone] || ''}"></i>
-            <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(item.title)}: ${esc(item.text)}</span>
+            <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(item.title)}: ${esc(item.text)}</span>
             <span class="flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">${item.actor ? `${esc(item.actor.me ? 'ty' : item.actor.display_name)}${botBadgeHtml(item.actor.bot, { short: true })}${pennantSvg(item.actor.flag_color, item.actor.emblem, 'h-3 w-4')}` : ''}${item.victim && item.victim !== item.actor ? ` · dosud ${esc(item.victim.me ? 'ty' : item.victim.display_name)}` : ''}${item.at ? ` · ${esc(clock(item.at))}` : ''}</span></span></li>`).join('')}</ol>`;
     };
     const clock = (at) => {
@@ -3834,7 +3838,7 @@
             const first = player.place === 1;
             const flag = `<span class="relative flex h-16 w-16 items-end justify-center">${first ? (ART.laurel ? `<img src="${artUrl(ART.laurel)}" alt="" class="cq-laurel-art">` : LAUREL) : ''}<svg viewBox="0 0 40 52" class="relative h-14 w-11" aria-hidden="true" focusable="false"><path d="M4 2V50" stroke="#4a2f16" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="2.5" r="2.4" fill="#d69725" stroke="#7a461b" stroke-width="0.8"/><g class="cq-wave" transform="translate(5 4) scale(1.05)">${pennantGroup(player.flag_color, player.emblem)}</g></svg></span>`;
             return `<div class="cq-podium-step flex min-w-0 flex-1 flex-col items-center" data-place="${player.place}">${flag}
-                <span class="cq-ledger-title max-w-full truncate text-[13px]">${esc(player.me ? 'Ty' : player.display_name || 'Hráč')}</span>
+                <span class="cq-ledger-title max-w-full wrap-anywhere text-[13px]">${esc(player.me ? 'Ty' : player.display_name || 'Hráč')}</span>
                 <span class="text-[11px] font-black text-amber-900/80 dark:text-gold-200/80">${esc(pointsWord(player.score))}</span>
                 <span class="cq-pedestal cq-pedestal-${player.place <= 3 ? player.place : 'x'} mt-0.5 flex w-full ${height} items-start justify-center rounded-t-lg pt-1">${player.place <= 3 ? ROMAN[player.place - 1] : player.place}</span></div>`;
         }).join('');

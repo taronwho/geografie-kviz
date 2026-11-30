@@ -393,7 +393,7 @@
     const streakRewardHtml = (next, h = {}, cls = '') => !next ? '' : `
         <p data-streak-reward class="flex min-w-0 items-center gap-1.5 text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-300 ${cls}" title="${esc(streakRewardText(next))}">
             <span class="flex h-5 w-5 shrink-0 items-center justify-center text-[0.75rem]">${previewHtml(next.rewards[0], h, 'h-5 w-5')}</span>
-            <span class="min-w-0 truncate">Další odměna za sérii: <b class="text-slate-800 dark:text-slate-100">${esc(next.rewards.map(entry => entry.item.title).join(' a '))}</b> za ${next.goal} dní <span class="whitespace-nowrap text-gold-700 dark:text-gold-300">(zbývá ${next.left})</span></span>
+            <span class="min-w-0 wrap-anywhere">Další odměna za sérii: <b class="text-slate-800 dark:text-slate-100">${esc(next.rewards.map(entry => entry.item.title).join(' a '))}</b> za ${next.goal} dní <span class="whitespace-nowrap text-gold-700 dark:text-gold-300">(zbývá ${next.left})</span></span>
         </p>`;
     // Okno truhly (animace v src/input.css, .chest-*). Zavřená: truhla je velké tlačítko, za ní pulzuje zlatá záře, kolem se třpytí
     // jiskry a pod ní je nápověda. Po otevření (opened) je na stejném místě otevřená truhla: obě truhly leží v jedné buňce mřížky ve
@@ -471,7 +471,7 @@
         const tile = (kind, icon, title, value, attrs = '', tone = 'bg-white dark:bg-slate-800', ready = false, wide = false) => `
                 <button type="button" data-rewards-info="${kind}" class="${wide ? 'col-span-2 short:col-span-1 ' : ''}flex min-w-0 items-center gap-1.5 rounded-xl ${tone} p-1.5 text-left shadow-sm${squeeze ? ' short:flex-col short:gap-0.5 short:px-0.5 short:py-1 short:text-center' : ''}">
                     ${icon}
-                    <span class="min-w-0${squeeze ? ' short:w-full' : ''}"><span class="block truncate text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span ${attrs} class="block truncate text-[10.5px] font-bold leading-tight ${ready ? 'text-gold-800 dark:text-gold-200' : 'text-slate-500 dark:text-slate-400'}">${value}</span></span>
+                    <span class="min-w-0${squeeze ? ' short:w-full' : ''}"><span class="block wrap-anywhere text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span ${attrs} class="block wrap-anywhere text-[10.5px] font-bold leading-tight ${ready ? 'text-gold-800 dark:text-gold-200' : 'text-slate-500 dark:text-slate-400'}">${value}</span></span>
                 </button>`;
         const more = extra.map((entry, index) => tile(esc(entry.kind), entry.icon, entry.short ? `<span class="short:hidden">${esc(entry.title)}</span><span class="hidden short:inline">${esc(entry.short)}</span>` : esc(entry.title),
             esc(entry.value), `data-${esc(entry.kind)}-tile-value`, entry.ready ? READY : 'bg-white dark:bg-slate-800', Boolean(entry.ready), count === 5 && index === extra.length - 1));

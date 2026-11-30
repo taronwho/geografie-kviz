@@ -158,7 +158,15 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
     await t.test('dlaždice Skládačka na záložce Hrát, úvod s volbou varianty a počtu dílků, vlajka klepnutím, tažením myší i prstem, tip a výsledek', async () => {
         const { context, tab, problems, flagRequests } = await open({ seed: { 'mudrlant.skladacka': { variant: 'outline', size: 9, got: { flag: OTHERS } } } });
         await nav.go(tab, 'hrat');
-        const tiles = await tab.$$eval('#mode-tiles > button', list => list.map(el => ({ title: el.querySelector('[data-mode-title]').textContent.trim(), cut: el.querySelector('[data-mode-title]').scrollWidth > el.querySelector('[data-mode-title]').clientWidth + 1, h: el.getBoundingClientRect().height, w: el.getBoundingClientRect().width })));
+        // Název režimu na jednom řádku a celý (text se nikdy nezkracuje třemi tečkami; zalomení by dlaždici zbytečně zvýšilo)
+        const tiles = await tab.$$eval('#mode-tiles > button', list => list.map(el => {
+            const title = el.querySelector('[data-mode-title]');
+            const range = document.createRange();
+            range.selectNodeContents(title);
+            const tops = [...range.getClientRects()].filter(rect => rect.width > 0).map(rect => rect.top).sort((a, b) => a - b);
+            const lines = tops.filter((top, i) => i === 0 || top - tops[i - 1] > 3).length;
+            return { title: title.textContent.trim(), cut: lines > 1 || title.scrollWidth > title.clientWidth + 1, h: el.getBoundingClientRect().height, w: el.getBoundingClientRect().width };
+        }));
         assert.ok(tiles.some(tile => tile.title === 'Skládačka'), tiles.map(tile => tile.title).join(', '));
         for (const tile of tiles) {
             assert.ok(!tile.cut, `název ${tile.title} se vejde`);

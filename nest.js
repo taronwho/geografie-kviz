@@ -53,7 +53,9 @@
         // kind: pohádkový / pravěký tvor (štítek v okně), g: rod (texty „vyrostl“ / „vyrostla“), wings: snímek protřepání křídel
         // (bez křídel se protřepe kódem jako holátko), say: jak zní v „Je to …!“ (jinak name malými písmeny)
         dracek: { name: 'Dráček', short: 'Dráček', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pohádkový tvor: skuteční draci nikdy nežili. Největší žijící ještěr, varan komodský, se ale komodský drak opravdu jmenuje.' },
-        fenix: { name: 'Fénix', short: 'Fénix', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný pták ze starých pověstí: když zestárne, shoří a z popela vstane znovu mladý. Ve skutečnosti nikdy nežil.' },
+        // sink: o kolik (podíl boxu) tvora ve scéně posunout dolů, když mu pod nohama visí dlouhý ocas (fénix od fáze 3 má nohy asi
+        // v 70 % obrázku a ocas až dole): nohy pak sedí na mechu či bidýlku a ocas leží přes okraj, nevznáší se
+        fenix: { name: 'Fénix', short: 'Fénix', tier: 'super', kind: 'pohadka', g: 'm', wings: true, sink: [0, 0, 0, 0.17, 0.19, 0.2], fact: 'Bájný pták ze starých pověstí: když zestárne, shoří a z popela vstane znovu mladý. Ve skutečnosti nikdy nežil.' },
         axolotl: { name: 'Axolotl mexický', short: 'Axolotl', tier: 'super', g: 'm', wings: false, fact: 'Mexický mlok, který celý život zůstává napůl mládětem s péřovitými žábrami. Ztracenou nohu si umí nechat znovu dorůst.' },
         tucnak: { name: 'Tučňák císařský', short: 'Tučňák', tier: 'super', g: 'm', wings: true, fact: 'Hnízdí uprostřed antarktické zimy. Vejce asi dva měsíce zahřívá sameček na nohou pod kožní řasou.' },
         robot: { name: 'Robot Šroubek', short: 'Robot Šroubek', say: 'robot Šroubek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Vymyšlený pohádkový robot. Slovo robot vymyslel malíř Josef Čapek pro hru svého bratra Karla Čapka R.U.R. z roku 1920.' },
@@ -105,7 +107,7 @@
         peri: { name: 'Svědění peří', need: 'cistota', cure: 'levandulova-koupel', sign: 'Škrábe se a peří má rozčepýřené.' },
         stesk: { name: 'Stesk', need: 'nalada', cure: 'hudebni-skrinka', sign: 'Sedí zády a smutně kouká.' },
         vycerpani: { name: 'Vyčerpání', need: 'odpocinek', cure: 'decka', sign: 'Klimbá a má kruhy pod očima.' },
-        ryma: { name: 'Rýma', need: 'teplo', cure: 'caj-s-medem', sign: 'Kýchá, chybí jí teplo.' }
+        ryma: { name: 'Rýma', need: 'teplo', cure: 'caj-s-medem', sign: 'Kýchá a potřebuje teplo.' }
     };
     // Prahy dnů bez péče (oddíl 5 návrhu)
     const SICK_AFTER = 5;
@@ -143,15 +145,17 @@
     const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
     // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka
     const COMMON_CAP = 30;
+    // Povaha: name a text v ženském rodě (sovy, slepice), nameM a textM v mužském (dráček, hýlek, ptakopysk…); personality() vrátí
+    // tvar podle rodu tvora (SPECIES[…].g)
     const PERSONALITIES = [
-        { id: 'zvidava', name: 'Zvídavá', text: 'Všechno chce prozkoumat.' },
-        { id: 'mazliva', name: 'Mazlivá', text: 'Nejradši se mazlí.' },
-        { id: 'hrava', name: 'Hravá', text: 'Pořád by si hrála.' },
-        { id: 'klidna', name: 'Klidná', text: 'Nic ji nerozhodí.' },
-        { id: 'statecna', name: 'Statečná', text: 'Ničeho se nebojí.' },
-        { id: 'mlsna', name: 'Mlsná', text: 'Ráda ochutná něco dobrého.' },
-        { id: 'ospala', name: 'Ospalá', text: 'Nejlíp se jí spí v teple.' },
-        { id: 'vesela', name: 'Veselá', text: 'Pořád má dobrou náladu.' }
+        { id: 'zvidava', name: 'Zvídavá', text: 'Všechno chce prozkoumat.', nameM: 'Zvídavý', textM: 'Všechno chce prozkoumat.' },
+        { id: 'mazliva', name: 'Mazlivá', text: 'Nejradši se mazlí.', nameM: 'Mazlivý', textM: 'Nejradši se mazlí.' },
+        { id: 'hrava', name: 'Hravá', text: 'Pořád by si hrála.', nameM: 'Hravý', textM: 'Pořád by si hrál.' },
+        { id: 'klidna', name: 'Klidná', text: 'Nic ji nerozhodí.', nameM: 'Klidný', textM: 'Nic ho nerozhodí.' },
+        { id: 'statecna', name: 'Statečná', text: 'Ničeho se nebojí.', nameM: 'Statečný', textM: 'Ničeho se nebojí.' },
+        { id: 'mlsna', name: 'Mlsná', text: 'Ráda ochutná něco dobrého.', nameM: 'Mlsný', textM: 'Rád ochutná něco dobrého.' },
+        { id: 'ospala', name: 'Ospalá', text: 'Nejlíp se jí spí v teple.', nameM: 'Ospalý', textM: 'Nejlíp se mu spí v teple.' },
+        { id: 'vesela', name: 'Veselá', text: 'Pořád má dobrou náladu.', nameM: 'Veselý', textM: 'Pořád má dobrou náladu.' }
     ];
     const PERSONALITY_FROM = 3;
     // Vejce: 9 obrázků (tvar a vzor, vzor = vzácnost) × barvy (barva napoví barvu peří, druh je překvapení)
@@ -160,26 +164,27 @@
         'ovalne-kropenate': { tier: 'vzacne' }, 'kulate-kropenate': { tier: 'vzacne' }, 'velke-kropenate': { tier: 'vzacne' },
         'ovalne-pruhovane': { tier: 'vzacne' }, 'ovalne-mramorovane': { tier: 'vzacne' }
     };
-    // Super vzácná vejce: každé má vlastní obrázek (bez přebarvení) a vždy se z něj vylíhne jeho tvor (vejce napoví, sp). Sváteční
-    // vejce (season) jsou jen v daném období. fx = barva úlomků při líhnutí; hint = nápověda u vejce v hnízdě; tone = jak vejce
-    // vypadá (EGG_COLORS): táhne tvora při ustálení barvy k podobné barvě (COLORS, colorWeights; super vejce má jinak eg.c vždy kremova).
+    // Super vzácná vejce: každé má vlastní obrázek (bez přebarvení) a vždy se z něj vylíhne jeho tvor (sp, hráč ho do vylíhnutí nezná). Sváteční
+    // vejce (season) jsou jen v daném období. fx = barva úlomků při líhnutí; hint = popis vejce
+    // v hnízdě: jen vejce, nikdy tvor (co se vylíhne, je překvapení); tone = jak vejce vypadá (EGG_COLORS): táhne tvora při ustálení
+    // barvy k podobné barvě (COLORS, colorWeights; super vejce má jinak eg.c vždy kremova).
     const SUPER_EGGS = {
-        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Šupiny a zlaté skvrnky… Že by dráček?', fx: '#3fa45a' },
-        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny na skořápce… Že by fénix?', fx: '#f08a2c' },
-        vodni: { sp: 'axolotl', tone: 'ruzova', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami… Že by axolotl?', fx: '#f2a3bd' },
-        ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Studené a ojíněné… Že by tučňák?', fx: '#a9dcf2' },
-        kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Nýty a šroubek… Že by robot?', fx: '#a7b6c6' },
-        otisky: { sp: 'raptor', tone: 'hneda', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop… Že by dinosaurus?', fx: '#a39a8d' },
-        zkamenele: { sp: 'pterodaktyl', tone: 'hneda', name: 'Zkamenělé vejce', hint: 'Zkamenělá kapradina a amonit… Že by pravěký letec?', fx: '#d9a86a' },
-        nebeske: { sp: 'albatros', tone: 'modra', name: 'Nebeské vejce', hint: 'Obláčky a vítr… Že by mořský plachtař?', fx: '#9fd0f0' },
-        zlate: { sp: 'slepice', tone: 'zlata', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky… Že by slepička?', fx: '#f0c040' },
-        obri: { sp: 'pstros', tone: 'kremova', name: 'Obří vejce', hint: 'Obří a těžké… Že by největší pták?', fx: '#efe3c4' },
-        ricni: { sp: 'ptakopysk', tone: 'hneda', name: 'Říční vejce', hint: 'Měkké jako kůže, s vlnkami řeky… Že by ptakopysk?', fx: '#b98d62' },
+        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Šupiny a zlaté skvrnky.', fx: '#3fa45a' },
+        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny na skořápce.', fx: '#f08a2c' },
+        vodni: { sp: 'axolotl', tone: 'ruzova', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami.', fx: '#f2a3bd' },
+        ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Studené a ojíněné.', fx: '#a9dcf2' },
+        kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Nýty a šroubek.', fx: '#a7b6c6' },
+        otisky: { sp: 'raptor', tone: 'hneda', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop.', fx: '#a39a8d' },
+        zkamenele: { sp: 'pterodaktyl', tone: 'hneda', name: 'Zkamenělé vejce', hint: 'Zkamenělá kapradina a amonit.', fx: '#d9a86a' },
+        nebeske: { sp: 'albatros', tone: 'modra', name: 'Nebeské vejce', hint: 'Obláčky a vítr.', fx: '#9fd0f0' },
+        zlate: { sp: 'slepice', tone: 'zlata', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky.', fx: '#f0c040' },
+        obri: { sp: 'pstros', tone: 'kremova', name: 'Obří vejce', hint: 'Obří a těžké.', fx: '#efe3c4' },
+        ricni: { sp: 'ptakopysk', tone: 'hneda', name: 'Říční vejce', hint: 'Měkké jako kůže, s vlnkami řeky.', fx: '#b98d62' },
         // Vánoční vejce od Vánoc 2026 vylíhne hýlka (dřív tučňáka: vejce, která už vznikla, mají druh uložený v c.sp a líhnou se dál
         // podle něj); jde rovnou do Vánočního krmítka (deliverEgg)
-        vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou… Že by zimní ptáček?', fx: '#8ccfc6', season: 'vanoce' },
-        velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Malovaná kraslice… Že by slepička?', fx: '#ef6a3a', season: 'velikonoce' },
-        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři… Že by dráček?', fx: '#8a55c4', season: 'halloween' }
+        vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou.', fx: '#8ccfc6', season: 'vanoce' },
+        velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Malovaná kraslice.', fx: '#ef6a3a', season: 'velikonoce' },
+        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' }
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
@@ -189,13 +194,10 @@
     const HOMES = ['nest', 'krmitko'];
     const homeOf = (sp) => (SPECIES[sp] && SPECIES[sp].home) || 'nest';
     const placeOf = (c) => homeOf(c && c.sp);
-    // Nápověda u super vejce: vejce, které vzniklo dřív s jiným tvorem (Vánoční vejce s tučňákem), napoví podle svého tvora
+    // Popis super vejce (jen jak vypadá, tvora neprozradí; i vejce, které vzniklo dřív s jiným tvorem, popisuje samo sebe)
     const eggHint = (c) => {
         const shape = c && EGG_SHAPES[c.eg.s];
-        if (!shape || shape.tier !== 'super') return '';
-        if (!c.sp || shape.sp === c.sp) return shape.hint;
-        const own = SUPER_SHAPES.find(id => SUPER_EGGS[id].sp === c.sp && !SUPER_EGGS[id].season);
-        return own ? SUPER_EGGS[own].hint : shape.hint;
+        return shape && shape.tier === 'super' ? shape.hint : '';
     };
     const EGG_COLORS = {
         kremova: 'Krémové', modra: 'Modré', zelena: 'Zelené', ruzova: 'Růžové', fialova: 'Fialové', hneda: 'Hnědé', zlata: 'Zlatavé', seda: 'Šedé'
@@ -496,7 +498,13 @@
     });
     const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...ILLS[id], since: c.sick[id] }));
     const neglect = (state, c, today) => effDays(state, lastCare(c), today);
-    const personality = (c, id) => (phaseOf(c) >= PERSONALITY_FROM ? PERSONALITIES[hash(`${id}|povaha`) % PERSONALITIES.length] : null);
+    // Rod tvora pro texty: sovy (bez g) a slepice ženský, ostatní super vzácní tvorové mužský
+    const isMasc = (c) => Boolean(c && SPECIES[c.sp] && SPECIES[c.sp].g === 'm');
+    const personality = (c, id) => {
+        if (phaseOf(c) < PERSONALITY_FROM) return null;
+        const p = PERSONALITIES[hash(`${id}|povaha`) % PERSONALITIES.length];
+        return isMasc(c) ? { id: p.id, name: p.nameM, text: p.textM } : { id: p.id, name: p.name, text: p.text };
+    };
     // Kdo je v hnízdě (place 'nest'), nebo ve Vánočním krmítku ('krmitko'); v každém nejvýš jeden (resolveNest)
     const homeId = (state, place = 'nest') => Object.keys(state.c).find(id => state.c[id].w === place) || '';
     const nestId = (state) => homeId(state, 'nest');
@@ -885,9 +893,9 @@
         const c = id ? state.c[id] : null;
         const item = ITEMS[itemId];
         if (!c || !item || !item.boost) return fail(input, 'Tohle není urychlovač.');
-        if (item.boost === 'egg' ? c.hatched || hatchReady(c) : !c.hatched || phaseOf(c) >= 5) return fail(input, item.boost === 'egg' ? 'Teplý kámen pomůže jen vejci.' : 'Tohle pomůže jen vylíhnuté sovičce.');
-        if (c.boost.includes(today)) return fail(input, 'Dnes už dostala jeden urychlovač.');
-        if (sickList(c).length) return fail(input, 'Nejdřív ji vyléč.');
+        if (item.boost === 'egg' ? c.hatched || hatchReady(c) : !c.hatched || phaseOf(c) >= 5) return fail(input, item.boost === 'egg' ? 'Teplý kámen pomůže jen vejci.' : isSuperSp(c.sp) ? 'Tohle pomůže jen vylíhnutému mláděti.' : 'Tohle pomůže jen vylíhnuté sovičce.');
+        if (c.boost.includes(today)) return fail(input, isMasc(c) ? 'Dnes už dostal jeden urychlovač.' : 'Dnes už dostala jeden urychlovač.');
+        if (sickList(c).length) return fail(input, isMasc(c) ? 'Nejdřív ho vyléč.' : 'Nejdřív ji vyléč.');
         if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
         useItem(state, itemId);
         c.boost.push(today);
@@ -929,7 +937,7 @@
     // --- Reakce na pohlazení (nest-ui.js, v hnízdě i v Sovím lese) ---
     // Klepnutí do PET_DECAY ms od předchozího na tutéž sovu navýší počítadlo, jinak se začíná znovu od 1. Reakce se stupňuje:
     // 1 srdíčka (vždy, i u zvídavé); 2–3 radost (větší shluk srdíček, šťastné oči, zavrtění, občas protřepání křídel); 4–7 rozjařená (noty, piruetka,
-    // „Hú!“ s načepýřením, protřepání křídel, tanec); od PET_GRUMPY klepnutí za sebou otrávená (spirálky v očích, „Hmpf!“, na chvíli
+    // „Hú!“ s načepýřením – jiný tvor vlastní hláška z PET_CALLS, sp = druh –, protřepání křídel, tanec); od PET_GRUMPY klepnutí za sebou otrávená (spirálky v očích, „Hmpf!“, na chvíli
     // otočí hlavu). Dlouhé podržení = spokojeně přivře oči (vrnící srdíčka, i ve spánku), spící sova jen pootevře jedno oko a zabručí.
     // Vzácně (PET_SURPRISE, od druhého klepnutí) překvapení: upustí pírko, kýchne, zatancuje. Povaha (od fáze PERSONALITY_FROM) mění váhy: zvídavá se víc rozhlíží,
     // veselá víc tančí, hravá víc točí piruetky, statečná se víc čepýří, klidná a mazlivá snesou víc klepnutí. Opakování stejné reakce
@@ -948,6 +956,26 @@
         klidna: { radost: 2, piruet: -1.5 }, mazliva: { radost: 2 }, mlsna: { hu: 1 }, ospala: { radost: 1, piruet: -1 }
     };
     const PET_GRUMPY_EXTRA = { mazliva: 3, klidna: 2 };
+    // Zvolání při rozjaření (reakce „hu“): sovy houkají, ostatní tvorové mají vlastní krátké hlášky (žádný tvor kromě sov nehouká)
+    const PET_CALLS = {
+        sova: ['Hú!', 'Hú-hú!'],
+        dracek: ['Fff!', 'Pfff, jiskra!', 'Grrr!', 'Uf, to hřeje!'],
+        fenix: ['Fíí!', 'Žhnu!', 'Plápol!', 'Fíu-fíu!'],
+        axolotl: ['Blub!', 'Blub-blub!', 'Šplouch!', 'Bublinka!'],
+        tucnak: ['Kvak-kvak!', 'Klouzačka!', 'Brr, zima!', 'Ťap-ťap!'],
+        robot: ['Píp-píp!', 'Bzzz!', 'Píp-bup!', 'Cvak-cvak!'],
+        raptor: ['Rrrr!', 'Rawr!', 'Ťap-ťap!', 'Skřek!'],
+        pterodaktyl: ['Kraa!', 'Kra-kra!', 'Vžum!', 'Šup nahoru!'],
+        albatros: ['Kjá!', 'Kjá-kjá!', 'Fiuu!', 'Vlnka!'],
+        slepice: ['Kokoko!', 'Kokodák!', 'Ko?', 'Pí-pí!'],
+        pstros: ['Bum-bum!', 'Frrr!', 'Hop!', 'Cupity!'],
+        ptakopysk: ['Šplouch!', 'Plesk!', 'Mlask!', 'Čvach!'],
+        hyl: ['Tý-tý!', 'Pjů!', 'Dý-dý!', 'Čiv!']
+    };
+    const petCall = (sp, rnd = Math.random) => {
+        const list = PET_CALLS[isSuperSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
+        return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
+    };
     const petCombo = (prev, now) => (prev && now >= prev.at && now - prev.at <= PET_DECAY ? { n: prev.n + 1, at: now } : { n: 1, at: now });
     const petPick = (weights, rnd, avoid) => {
         let list = Object.entries(weights).filter(([, w]) => w > 0);
@@ -956,12 +984,12 @@
         for (const [id, w] of list) if ((roll -= w) < 0) return id;
         return list[list.length - 1][0];
     };
-    const petReaction = ({ n = 1, hold = false, asleep = false, phase = 5, pers = '', last = '', rnd = Math.random } = {}) => {
+    const petReaction = ({ n = 1, hold = false, asleep = false, phase = 5, pers = '', last = '', sp = '', rnd = Math.random } = {}) => {
         const p = phase >= PERSONALITY_FROM ? pers : '';
         const bias = PET_BIAS[p] || {};
         const weigh = (pool) => Object.fromEntries(Object.entries(pool).map(([id, w]) => [id, w + (bias[id] || 0)]));
         const bubble = (id) => {
-            if (id === 'hu') return p === 'mlsna' && rnd() < 0.5 ? 'Mňam?' : 'Hú!';
+            if (id === 'hu') return p === 'mlsna' && rnd() < 0.5 ? 'Mňam?' : petCall(sp, rnd);
             if (id === 'otravena') return 'Hmpf!';
             if (id === 'kychnuti') return 'Hepčí!';
             if (id === 'rozhled') return '?';
@@ -1224,8 +1252,10 @@
                 if (isAdult(other)) return fail(input, 'V krmítku bydlí dospělý hýlek. Nejdřív ho pošli do Sovího lesa.');
                 if (other.hatched) return fail(input, 'V krmítku už je mládě.');
             } else {
-                if (isAdult(other)) return fail(input, 'V hnízdě je dospělá sova. Nejdřív ji pošli do Sovího lesa.');
-                if (other.hatched) return fail(input, 'V hnízdě už je sovička.');
+                const sp = isSuperSp(other.sp) ? SPECIES[other.sp] : null;
+                const who = sp ? sp.say || sp.short.toLowerCase() : '';
+                if (isAdult(other)) return fail(input, sp ? `V hnízdě ${isMasc(other) ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do Sovího lesa.` : 'V hnízdě je dospělá sova. Nejdřív ji pošli do Sovího lesa.');
+                if (other.hatched) return fail(input, sp ? 'V hnízdě už je mládě.' : 'V hnízdě už je sovička.');
             }
             other.w = 'sklad'; other.st = today; other.at = now;
         }
@@ -1238,7 +1268,7 @@
     const sendToForest = (input, id, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];
-        if (!c || !inHome(c) || !isAdult(c)) return fail(input, 'Do Sovího lesa může jen dospělá sova.');
+        if (!c || !inHome(c) || !isAdult(c)) return fail(input, c && isSuperSp(c.sp) ? 'Do Sovího lesa může jen dospělý tvor.' : 'Do Sovího lesa může jen dospělá sova.');
         c.w = 'forest'; c.at = now; c.pe = -1; c.peAt = now;
         return { state, ok: true };
     };
@@ -1641,13 +1671,15 @@
         return col ? `${ART}/barvy/hnizdo-${sp}-${p}${tail}-${col}.webp` : `${ART}/hnizdo-${sp}-${p}${tail}.webp`;
     };
     // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
+    // Posun tvora ve scéně dolů v procentech boxu (0 = nohy na spodku obrázku); nest-ui.js třída hn-sink-<n>
+    const sinkOf = (look, phase) => { const sp = parseLook(look).sp; return Math.round(((SPECIES[sp] && SPECIES[sp].sink) || [])[Math.max(0, Math.min(5, phase))] * 100 || 0); };
     const wingArt = (look, phase) => {
         const { sp, p, col } = colorPath(look, phase);
         if (phase < 2 || (SPECIES[sp] && SPECIES[sp].wings === false)) return '';
         return col ? `${ART}/barvy/hnizdo-${sp}-${p}-kridla-${col}.webp` : `${ART}/hnizdo-${sp}-${p}-kridla.webp`;
     };
     // Maska scény k obrázku tvora (i přebarvenému: tvar je stejný, maska se bere z původního obrázku) a k vejci či skořápce
-    const maskArt = (src) => String(src).replace(/\/barvy\/(hnizdo-[a-z]+-[1-5](?:-kridla)?)(?:-(?:zavrene|stastne|smutne|velke))?-[a-z]+\.webp$/, '/$1.webp').replace(/\.webp$/, '-scena.webp');
+    const maskArt = (src) => String(src).replace(/\/barvy\/(hnizdo-[a-z]+-[1-5](?:-kridla)?)(?:-(?:zavrene|stastne|smutne|velke|mrk))?-[a-z]+\.webp$/, '/$1.webp').replace(/\.webp$/, '-scena.webp');
     // Skořápky při líhnutí: super vzácné vejce má vlastní (z jeho obrázku, scripts/hnizdo-art.py), ostatní obecné přebarvené
     const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${eg.s}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
     const eggArt = (shape) => `${ART}/vejce-${shape}.webp`;
@@ -1659,10 +1691,10 @@
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, PERCHES, MARKET_ITEMS,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
         CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,

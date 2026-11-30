@@ -301,7 +301,7 @@
             <span class="min-w-0 flex-1">
                 <span class="flex items-center justify-between gap-2"><span class="flex items-baseline gap-1.5"><span data-album-percent class="text-2xl font-black leading-none tabular-nums">${album.percent}&nbsp;%</span><span class="text-[12px] font-bold text-white/85">sbírky</span></span><span class="flex shrink-0 gap-0.5" aria-hidden="true">${medals}</span></span>
                 <span class="mt-1 block">${BAR(album.percent, 'bg-gold-400', 'bg-white/25', 'h-2')}</span>
-                <span class="mt-0.5 flex items-center gap-1 text-[11px] font-semibold leading-tight text-gold-300"><span class="min-w-0 truncate">${next ? `Další titul: ${esc(next.title)} (${next.goal}${NB}%)` : 'Celé album! Legenda sbírky'}</span><i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0 text-white/60"></i></span>
+                <span class="mt-0.5 flex items-center gap-1 text-[11px] font-semibold leading-tight text-gold-300"><span class="min-w-0 wrap-anywhere">${next ? `Další titul: ${esc(next.title)} (${next.goal}${NB}%)` : 'Celé album! Legenda sbírky'}</span><i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0 text-white/60"></i></span>
             </span>
         </button>`;
     };
@@ -309,7 +309,7 @@
     const tabsHtml = (album, current) => `<div role="tablist" aria-label="Sekce alba" class="grid shrink-0 grid-cols-4 gap-1">${album.sections.map(entry => {
         const on = entry.id === current;
         return `<button type="button" role="tab" data-album-tab="${esc(entry.id)}" aria-selected="${on}" aria-label="${esc(`${entry.title}: ${entry.owned} z ${entry.total}`)}" class="flex min-h-[2.75rem] min-w-0 flex-col justify-center gap-0.5 rounded-xl px-1 py-1 text-left short:min-h-[2.5rem] ${on ? 'btn-3d bg-brand-700 text-white' : 'bg-white text-slate-800 shadow-sm dark:bg-slate-800 dark:text-slate-100'}">
-            <span class="block truncate text-[11px] font-black leading-tight max-[380px]:text-[10px] max-[380px]:tracking-tight">${esc(entry.short)}</span>
+            <span class="block wrap-anywhere text-[11px] font-black leading-tight max-[380px]:text-[10px] max-[380px]:tracking-tight">${esc(entry.short)}</span>
             <span class="flex items-center gap-1"><span class="shrink-0 text-[10px] font-bold leading-none tabular-nums ${on ? 'text-white/85' : 'text-slate-500 dark:text-slate-400'}">${entry.owned}/${entry.total}</span><span class="min-w-0 flex-1">${BAR(entry.percent, entry.complete ? 'bg-emerald-500' : on ? 'bg-gold-400' : 'bg-gold-500', on ? 'bg-white/25' : 'bg-slate-200 dark:bg-slate-700', 'h-1')}</span></span>
         </button>`;
     }).join('')}</div>`;
@@ -325,12 +325,12 @@
             const state = on ? 'Mudrlant ho nosí' : look.complete ? 'celá sada' : `${look.owned} z ${look.total} kusů`;
             // Nahoře název looku a počet kusů, dole ikony kusů a téma (název se tak vejde celý i na 360 px)
             return `<li class="min-w-0"><button type="button" data-album-look="${esc(look.topic)}" data-state="${on ? 'worn' : look.complete ? 'complete' : 'missing'}" aria-label="${esc(`${look.title} (${look.topicTitle}): ${state}`)}" class="flex min-h-[2.75rem] w-full flex-col justify-center gap-0.5 rounded-xl px-1.5 py-1 text-left active:scale-95 ${tone}">
-                <span class="flex w-full items-center gap-1"><span class="min-w-0 flex-1 truncate text-[11.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(look.title)}</span><span class="shrink-0 text-[10.5px] font-black leading-none tabular-nums ${on || look.complete ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">${on ? '<i data-lucide="circle-check" class="h-3.5 w-3.5"></i>' : `${look.owned}/${look.total}`}</span></span>
-                <span class="flex w-full items-center gap-1"><span class="flex shrink-0 -space-x-0.5" aria-hidden="true">${icons}</span><span class="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(look.topicTitle)}</span></span>
+                <span class="flex w-full items-center gap-1"><span class="min-w-0 flex-1 wrap-anywhere text-[11.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(look.title)}</span><span class="shrink-0 text-[10.5px] font-black leading-none tabular-nums ${on || look.complete ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">${on ? '<i data-lucide="circle-check" class="h-3.5 w-3.5"></i>' : `${look.owned}/${look.total}`}</span></span>
+                <span class="flex w-full items-center gap-1"><span class="flex shrink-0 -space-x-0.5" aria-hidden="true">${icons}</span><span class="min-w-0 flex-1 wrap-anywhere text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(look.topicTitle)}</span></span>
             </button></li>`;
         };
         return `<div data-album-looks class="flex flex-col gap-1 border-t border-slate-200 pt-2 dark:border-slate-700">
-            <div class="flex items-baseline justify-between gap-2 px-0.5"><h4 class="flex min-w-0 items-center gap-1 truncate text-[12.5px] font-black text-slate-800 dark:text-slate-100"><i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-gold-600 dark:text-gold-300"></i>Sady témat</h4><span data-album-looks-count class="shrink-0 text-[11px] font-black tabular-nums ${done === looks.length ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}">${done} / ${looks.length} celých</span></div>
+            <div class="flex items-baseline justify-between gap-2 px-0.5"><h4 class="flex min-w-0 items-center gap-1 wrap-anywhere text-[12.5px] font-black text-slate-800 dark:text-slate-100"><i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-gold-600 dark:text-gold-300"></i>Sady témat</h4><span data-album-looks-count class="shrink-0 text-[11px] font-black tabular-nums ${done === looks.length ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}">${done} / ${looks.length} celých</span></div>
             <p class="px-0.5 text-[10.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Všechny kusy sady najednou = celý look Mudrlanta. Do procent sbírky se nepočítají.</p>
             <ul class="grid grid-cols-2 gap-1" aria-label="Sady témat">${looks.map(card).join('')}</ul>
         </div>`;
@@ -345,9 +345,9 @@
         const earned = reward && badges[reward.id];
         const note = entry.ended ? `<p class="text-[10.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Sezónní věci, které už nejde získat, se do procent nepočítají.</p>` : '';
         return `<section data-album-section="${esc(entry.id)}" class="flex min-h-0 flex-1 flex-col gap-1.5 rounded-2xl bg-white/60 p-2 ring-1 ring-slate-200/70 dark:bg-slate-800/50 dark:ring-slate-700/70" role="tabpanel" aria-label="${esc(entry.title)}">
-            <div class="flex items-baseline justify-between gap-2 px-0.5"><h3 class="min-w-0 truncate text-sm font-black text-slate-800 dark:text-slate-100">${esc(entry.title)}</h3><span data-album-count class="shrink-0 text-[12px] font-black tabular-nums ${entry.complete ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}">${entry.owned} / ${entry.total}</span></div>
+            <div class="flex items-baseline justify-between gap-2 px-0.5"><h3 class="min-w-0 wrap-anywhere text-sm font-black text-slate-800 dark:text-slate-100">${esc(entry.title)}</h3><span data-album-count class="shrink-0 text-[12px] font-black tabular-nums ${entry.complete ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}">${entry.owned} / ${entry.total}</span></div>
             <span class="px-0.5">${BAR(entry.percent, entry.complete ? 'bg-emerald-500' : 'bg-gold-500')}</span>
-            ${reward ? `<p data-album-section-title class="flex items-center gap-1 px-0.5 text-[11px] font-bold leading-snug ${earned ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}"><i data-lucide="${earned ? 'circle-check' : 'award'}" class="h-3.5 w-3.5 shrink-0"></i><span class="min-w-0 truncate">${earned ? `Celá sekce: titul „${esc(reward.title)}“ je tvůj` : `Za celou sekci titul „${esc(reward.title)}“`}</span></p>` : ''}
+            ${reward ? `<p data-album-section-title class="flex items-center gap-1 px-0.5 text-[11px] font-bold leading-snug ${earned ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}"><i data-lucide="${earned ? 'circle-check' : 'award'}" class="h-3.5 w-3.5 shrink-0"></i><span class="min-w-0 wrap-anywhere">${earned ? `Celá sekce: titul „${esc(reward.title)}“ je tvůj` : `Za celou sekci titul „${esc(reward.title)}“`}</span></p>` : ''}
             <div data-album-scroll data-scroll-list class="-m-2 mt-0 flex min-h-0 flex-col gap-1.5 overflow-y-auto overscroll-y-contain p-2 pt-0.5">
                 <ul class="grid shrink-0 grid-cols-6 gap-1 ${dense ? 'min-[385px]:grid-cols-7' : ''}" aria-label="${esc(entry.title)}">${entry.entries.map(item => tileHtml(item, h, worn)).join('')}</ul>
                 ${note}${extra}
@@ -368,7 +368,7 @@
     // Stupně skupiny odznaků v podrobnostech: ve dvou sloupcích medaile a název (získané barevně), i deset stupňů se vejde bez posouvání
     const tiersHtml = (entry, badges, h) => `<ul class="grid grid-cols-2 gap-1" data-album-tiers aria-label="Stupně">${entry.group.badges.map(badge => `
         <li class="flex min-w-0 items-center gap-1.5 rounded-xl bg-white px-1.5 py-1 shadow-sm dark:bg-slate-800" title="${esc(`${badge.title}: ${badge.text}`)}">${h.medal ? h.medal(badge, Boolean(badges[badge.id]), 'h-7 w-7', 'h-3.5 w-3.5') : ''}
-            <span class="line-clamp-2 min-w-0 flex-1 text-[11px] font-bold leading-tight ${badges[badge.id] ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}">${esc(badge.title)}</span></li>`).join('')}</ul>`;
+            <span class="wrap-anywhere min-w-0 flex-1 text-[11px] font-bold leading-tight ${badges[badge.id] ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}">${esc(badge.title)}</span></li>`).join('')}</ul>`;
     // Podrobnosti věci: obrázek, druh, název, stav, jak ji získat a akce (wear = { label, on } nebo null; note = věta pod akcí)
     const detailHtml = (found, { badges = {}, wear = null, note = '' } = {}, h = {}) => {
         const { section: owner, entry } = found;
@@ -403,7 +403,7 @@
             return `<li data-album-milestone="${milestone.goal}" class="flex min-w-0 flex-col items-center gap-0.5 rounded-xl bg-white px-0.5 py-1.5 text-center shadow-sm dark:bg-slate-800 ${have ? 'ring-2 ring-gold-400' : ''}">
                 ${h.medal ? h.medal(badge, have, 'h-9 w-9', 'h-4 w-4') : ''}
                 <span class="text-[13px] font-black leading-none tabular-nums text-slate-800 dark:text-slate-100">${milestone.goal}${NB}%</span>
-                <span class="line-clamp-2 w-full text-[10px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(badge.title)}</span>
+                <span class="hyphens-auto wrap-anywhere w-full text-[10px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(badge.title)}</span>
             </li>`;
         }).join('');
         const titles = album.sections.filter(entry => entry.reward).map(entry => {
@@ -411,7 +411,7 @@
             if (!badge) return '';
             const have = Boolean(badges[badge.id]);
             return `<li class="flex items-center gap-2 rounded-xl bg-white px-2 py-1 shadow-sm dark:bg-slate-800">${h.medal ? h.medal(badge, have, 'h-7 w-7', 'h-3.5 w-3.5') : ''}
-                <span class="min-w-0 flex-1"><span class="block truncate text-[12.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(badge.title)}</span><span class="block truncate text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">Celá sekce ${esc(entry.title)}</span></span>
+                <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[12.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(badge.title)}</span><span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">Celá sekce ${esc(entry.title)}</span></span>
                 <span class="shrink-0 text-[11px] font-black tabular-nums ${have ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">${have ? '<i data-lucide="circle-check" class="h-4 w-4"></i>' : `${entry.owned}/${entry.total}`}</span></li>`;
         }).join('');
         return `<div data-album-rewards-list class="flex flex-col gap-2">

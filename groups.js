@@ -76,11 +76,12 @@
         return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
     };
     const formatXp = (value) => String(Math.round(value || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    const shortName = (name, max = 14) => { const text = String(name || 'Hráč').trim(); return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`; };
+    // Jméno hráče vždy celé (nikdy zkrácené třemi tečkami); dlouhé se zalomí
+    const displayName = (name) => String(name || 'Hráč').trim();
     // Řádek v seznamu skupin: kdo dnes vede Kvíz dne
     const leaderText = (group) => {
         if (!group.leader) return 'Kvíz dne dnes ještě nikdo nedohrál';
-        return `Dnes vede ${group.leader.me ? 'ty' : shortName(group.leader.display_name)} · ${pointsWord(group.leader.score)}`;
+        return `Dnes vede ${group.leader.me ? 'ty' : displayName(group.leader.display_name)} · ${pointsWord(group.leader.score)}`;
     };
 
     // --- Vykreslení ---
@@ -107,8 +108,8 @@
         <li><button type="button" data-group-open="${esc(group.id)}" class="flex w-full items-center gap-2.5 ${CARD} p-2 text-left active:scale-[0.99]">
             ${iconBubble(group.icon)}
             <span class="min-w-0 flex-1">
-                <span class="block truncate text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(group.name)}</span>
-                <span class="block truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(membersWord(group.members))} · ${esc(leaderText(group))}</span>
+                <span class="block wrap-anywhere text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(group.name)}</span>
+                <span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(membersWord(group.members))} · ${esc(leaderText(group))}</span>
             </span>
             ${group.played_today ? '' : '<span aria-hidden="true" title="Dnešní Kvíz dne ještě nemáš" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span>'}
             <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>
@@ -151,8 +152,8 @@
         const found = preview ? `
             <div data-group-preview class="flex items-center gap-3 ${CARD} p-2.5">
                 ${iconBubble(preview.icon, 'h-12 w-12 text-2xl')}
-                <span class="min-w-0 flex-1"><span class="block truncate text-[15px] font-black text-slate-800 dark:text-slate-100">${esc(preview.name)}</span>
-                <span class="block truncate text-[12px] font-semibold text-slate-500 dark:text-slate-400">${esc(membersWord(preview.members))}${preview.owner ? ` · zakladatel: ${esc(preview.owner.display_name)}` : ''}</span></span>
+                <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[15px] font-black text-slate-800 dark:text-slate-100">${esc(preview.name)}</span>
+                <span class="block wrap-anywhere text-[12px] font-semibold text-slate-500 dark:text-slate-400">${esc(membersWord(preview.members))}${preview.owner ? ` · zakladatel: ${esc(preview.owner.display_name)}` : ''}</span></span>
             </div>
             ${preview.member ? `<button type="button" data-group-open="${esc(preview.id)}" class="${BRAND_BUTTON} w-full py-3 text-base"><i data-lucide="users" class="h-5 w-5"></i> Už jsi členem: otevřít</button>`
                 : `<button type="button" data-group-join ${busy ? 'disabled' : ''} class="${BRAND_BUTTON} w-full py-3 text-base"><i data-lucide="user-plus" class="h-5 w-5"></i> ${busy ? 'Přidávám…' : 'Přidat se'}</button>`}` : '';
@@ -170,7 +171,7 @@
         <li data-group-row="${esc(row.id)}" class="flex items-center gap-2.5 rounded-2xl bg-white p-1 pr-2.5 shadow-sm dark:bg-slate-800 ${row.me ? 'ring-2 ring-brand-600 dark:ring-brand-400' : ''}">
             <span data-place="${row.place}" class="w-6 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${row.place === 1 ? '🏆' : `${row.place}.`}</span>
             ${h.avatarHtml(row, 'h-8 w-8 text-base', !row.me)}
-            <span class="min-w-0 flex-1 truncate text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
+            <span class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
             <span class="shrink-0 text-right leading-tight"><span class="block text-sm font-black leading-tight text-slate-800 dark:text-slate-100">${esc(main)}</span>${sub ? `<span class="block text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(sub)}</span>` : ''}</span>
         </li>`;
     // Kdo v pořadí ještě není: malé obrázky v jedné řadě
@@ -201,8 +202,8 @@
         return `
             <div data-group-challenge class="flex items-center gap-2.5 ${CARD} p-1.5">
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"><i data-lucide="${esc(h.topicIcon(c.topic))}" class="h-5 w-5"></i></span>
-                <span class="min-w-0 flex-1"><span class="block truncate text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Výzva skupiny · ${esc(h.topicTitle(c.topic))}</span>
-                <span class="block truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${c.creator ? `${esc(shortName(c.creator.display_name))} · ` : ''}hotovo ${c.results.length} z ${detail.members}</span></span>
+                <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Výzva skupiny · ${esc(h.topicTitle(c.topic))}</span>
+                <span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${c.creator ? `${esc(displayName(c.creator.display_name))} · ` : ''}hotovo ${c.results.length} z ${detail.members}</span></span>
                 <button type="button" data-group-play="${esc(c.id)}" class="${mine ? LIGHT_BUTTON : BRAND_BUTTON} shrink-0"><i data-lucide="${mine ? 'trophy' : 'play'}" class="h-4 w-4"></i>${mine ? 'Výsledky' : 'Hrát'}</button>
             </div>`;
     };
@@ -218,11 +219,11 @@
             <div id="group-detail" data-group-id="${esc(detail.id)}" class="flex flex-col gap-2">
                 <div class="flex items-center gap-2.5">
                     ${iconBubble(detail.icon, 'h-10 w-10 text-2xl')}
-                    <div class="min-w-0 flex-1"><p data-group-name class="truncate text-[16px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(detail.name)}</p>
-                    <p class="truncate text-[12px] font-semibold text-slate-500 dark:text-slate-400">${esc(membersWord(detail.members))}${detail.is_owner ? ' · jsi zakladatel' : ''}</p></div>
+                    <div class="min-w-0 flex-1"><p data-group-name class="wrap-anywhere text-[16px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(detail.name)}</p>
+                    <p class="wrap-anywhere text-[12px] font-semibold text-slate-500 dark:text-slate-400">${esc(membersWord(detail.members))}${detail.is_owner ? ' · jsi zakladatel' : ''}</p></div>
                 </div>
                 <div class="flex items-center gap-2 ${CARD} py-1 pl-3 pr-1">
-                    <span class="flex min-w-0 flex-1 items-baseline gap-2"><span class="shrink-0 ${LABEL}">Kód</span><span data-group-code-value class="truncate font-mono text-lg font-black tracking-[0.2em] text-slate-800 dark:text-slate-100">${esc(detail.code)}</span></span>
+                    <span class="flex min-w-0 flex-1 items-baseline gap-2"><span class="shrink-0 ${LABEL}">Kód</span><span data-group-code-value class="wrap-anywhere font-mono text-lg font-black tracking-[0.2em] text-slate-800 dark:text-slate-100">${esc(detail.code)}</span></span>
                     <button type="button" data-group-share class="${LIGHT_BUTTON} shrink-0"><i data-lucide="share-2" class="h-4 w-4"></i> Pozvat</button>
                 </div>
                 <div role="tablist" class="flex gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">${tab('day', 'Dnes')}${tab('week', 'Týden')}</div>
@@ -246,7 +247,7 @@
         const members = others.length ? `<ul class="flex flex-col gap-1.5">${others.map(row => `
             <li data-group-member="${esc(row.id)}" class="flex items-center gap-2.5 rounded-2xl bg-white p-1.5 shadow-sm dark:bg-slate-800">
                 ${h.avatarHtml(row, 'h-8 w-8 text-base', false)}
-                <span class="min-w-0 flex-1 truncate text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}</span>
+                <span class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}</span>
                 <button type="button" data-group-remove="${esc(row.id)}" class="${confirm === `remove:${row.id}` ? DANGER_BUTTON : LIGHT_BUTTON} shrink-0 px-2.5"><i data-lucide="user-minus" class="h-4 w-4"></i>${confirm === `remove:${row.id}` ? 'Opravdu?' : '<span class="sr-only">Odebrat</span>'}</button>
             </li>`).join('')}</ul>` : nobodyHtml();
         return `

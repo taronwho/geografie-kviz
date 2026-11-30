@@ -3,6 +3,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Text se nikdy nezkracuje třemi tečkami (třídy a styly na zkracování jsou zakázané, hlídá tests/no-ellipsis.test.js): zalomí se
+   na další řádek. wrap-anywhere = dlouhé slovo bez místa na zalomení (jméno hráče, název) se zalomí i uvnitř a nevytlačí rozvržení
+   do šířky (na rozdíl od break-words zmenší i nejmenší šířku prvku ve flexu a mřížce). Česká slova dělí hyphens-auto (lang="cs"). */
+@layer utilities {
+    .wrap-anywhere { overflow-wrap: anywhere; }
+}
+
 @layer base {
     /* Hlavní barva brand-* z proměnných (kanály RGB); téma = atribut data-theme na <html> (look-themes.js), výchozí vínové jako dřív */
     :root,
@@ -1977,6 +1984,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    klidné prolínání (mrkání, šťastné oči, praskliny, záblesk, ztmavnutí, efekty péče na místě), nic neskáče ani nelétá. */
 .hn-spot { top: 5.4%; height: 62%; aspect-ratio: 1 / 1; }
 .hn-scale { scale: var(--hn-scale, 1); transform-origin: 50% 88%; }
+/* Tvor s dlouhým ocasem pod nohama (fénix od fáze 3, nest.js sinkOf): obrázek sedí o kus níž, nohy na mechu, ocas přes okraj */
+.hn-sink-17 { translate: 0 17%; }
+.hn-sink-19 { translate: 0 19%; }
+.hn-sink-20 { translate: 0 20%; }
 .hn-act, .hn-breathe, .hn-tilt, .hn-ruffle, .hn-pet, .hn-egg-wobble, .hn-egg-idle, .hn-shake, .hn-chick, .hn-chick-shake { transform-origin: 50% 88%; }
 .hn-blink { opacity: 0; animation: hnBlink 7.4s linear infinite; }
 .hn-d1 .hn-blink, .hn-blink.hn-d1 { animation-delay: -2.3s; }
@@ -1994,12 +2005,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-heart2 > span, .hn-heal2 > span { display: block; width: 100%; height: 100%; }
 .hn-heal2 { color: #6ee7b7; font-size: var(--hw); line-height: 1; text-align: center; text-shadow: 0 0 6px rgb(16 185 129 / 0.7); }
 .hn-spark2 { --hw: calc(var(--hs, 22px) * 0.55); color: #fff4c2; font-size: var(--hw); line-height: 1; text-align: center; text-shadow: 0 0 5px rgb(255 214 110 / 0.9); }
-/* Reakce na pohlazení (nest-ui.js petOwl): vrstvy očí přes tělo (zavřené, velké, pootevřené jedno oko = tělo s otevřenýma očima
-   jen v jedné polovině), vrstva zvednutých křídel (protřepání, maska scény se při něm vymění) a drobné efekty u hlavy: bublina
+/* Reakce na pohlazení (nest-ui.js petOwl): vrstvy očí přes tělo (zavřené, velké, pootevřené jedno oko = vrstva jen s levým otevřeným
+   okem, -mrk.webp, ostře oříznutá v mezeře mezi očima), vrstva zvednutých křídel (protřepání, maska scény se při něm vymění) a drobné efekty u hlavy: bublina
    s krátkým textem, noty, hvězdičky, spirála, obláčky, pírko, chmýří. Pohyb a průhlednost řídí Web Animations (bez pohybu jen prolnutí). */
 .hn-pe-closed, .hn-pe-big, .hn-pe-wink, .hn-wings { opacity: 0; pointer-events: none; }
 .hn-wings { -webkit-mask-image: var(--hn-wing-mask, none); mask-image: var(--hn-wing-mask, none); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.hn-pe-wink { -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 50%); mask-image: linear-gradient(90deg, #000 42%, transparent 50%); }
 .hn-live, .hn-perch, [data-nest-creature="owl"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .hn-petfx { width: 0; height: 0; z-index: 3; }
 .hn-petfx > * { left: 0; top: 0; opacity: 0; }
@@ -2062,6 +2072,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 [data-light="soumrak"] .hn-shadow { left: 17%; background: radial-gradient(closest-side, rgb(40 16 20 / 0.8), rgb(40 16 20 / 0.4) 55%, transparent); }
 [data-light="noc"] .hn-shadow { background: radial-gradient(closest-side, rgb(6 10 30 / 0.8), rgb(6 10 30 / 0.4) 55%, transparent); }
 .hn-perch .hn-shadow { left: 18%; width: 64%; top: 85%; height: 8%; background: radial-gradient(closest-side, rgb(18 12 6 / 0.7), rgb(18 12 6 / 0.32) 55%, transparent); }
+/* Vánoční krmítko: přední okraj ptačího hnízda. Vrstva začíná ve středu otvoru hnízda (y 0,5375 obrázku, nest-ui.js krmitkoFrontHtml)
+   a kryje jen to, co je pod přední půlkou elipsy otvoru (x 0,31–0,64, přední okraj na 0,565): tvor sedí uvnitř hnízda (nohy na
+   0,6 = vnitřek hnízda za předním okrajem), nožky a spodek bříška schová přední okraj. Hrana je ostrá – žádné průsvitné prolnutí */
+.hn-front-krm { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(ellipse 35.1% 20.8% at 47.9% 0%, transparent 97%, #000 100%); mask-image: radial-gradient(ellipse 35.1% 20.8% at 47.9% 0%, transparent 97%, #000 100%); }
 .hn-front { background-repeat: no-repeat; -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 55%, transparent 100%); }
 .hn-dim { background: rgb(8 12 32 / 0.5); }
 .hn-dim-on { animation: hnDim 3.5s ease both; }
@@ -2340,7 +2354,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-o-r { transform-origin: 100% 55%; }
 .hn-o-l { transform-origin: 0% 55%; }
 .hn-lantern { transform-origin: 50% 0%; }
-.hn-ray { background: linear-gradient(115deg, transparent 0 28%, rgb(255 248 214 / 0.5) 36%, transparent 44%, transparent 52%, rgb(255 248 214 / 0.38) 58%, transparent 66%); opacity: 0.35; }
+/* Sluneční paprsky: šikmé pruhy by na kraji vrstvy končily ostrou hranou (svislá čára vlevo v dutině, vodorovná nahoře), proto je
+   vrstva k okrajům maskou úplně průhledná */
+.hn-ray { background: linear-gradient(115deg, transparent 0 28%, rgb(255 248 214 / 0.5) 36%, transparent 44%, transparent 52%, rgb(255 248 214 / 0.38) 58%, transparent 66%); opacity: 0.35; -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent); mask-image: radial-gradient(closest-side, #000 55%, transparent); }
 .hn-mote, .hn-firefly, .hn-star { width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 9999px; }
 .hn-mote { width: 3px; height: 3px; background: rgb(255 248 222 / 0.9); opacity: 0; }
 .hn-firefly { background: #fff6a8; box-shadow: 0 0 6px 3px rgb(255 226 110 / 0.65); opacity: 0; }
@@ -2348,7 +2364,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-glow { border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 196 100 / 0.6), rgb(255 170 60 / 0.2) 55%, transparent); opacity: 0.75; }
 .hn-moonglow { border-radius: 9999px; background: radial-gradient(closest-side, rgb(200 220 255 / 0.4), transparent); opacity: 0.7; }
 /* Měsíční světlo: měkká elipsa, k okrajům vrstvy úplně průhledná (dřív lineární přechod nechával vidět obdélník kolem sovy) */
-.hn-moonlight { background: radial-gradient(ellipse 50% 50% at 58% 30%, rgb(170 200 255 / 0.22), rgb(170 200 255 / 0.08) 55%, transparent 100%); opacity: 0.7; }
+.hn-moonlight { background: radial-gradient(ellipse 50% 50% at 58% 30%, rgb(170 200 255 / 0.22), rgb(170 200 255 / 0.08) 55%, transparent 100%); opacity: 0.7; -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); }
 .hn-a1 { animation-delay: -1.3s !important; }
 .hn-a2 { animation-delay: -2.9s !important; }
 .hn-a3 { animation-delay: -4.4s !important; }
@@ -2388,7 +2404,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnRingPulse { 0%, 100% { opacity: 0.7; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
 
 /* Vánoční krmítko (nest-ui.js nestHtml('krmitko'), docs/SOVICKA.md oddíl 16): stejná obrazovka jako Hnízdo, hýlek je menší ptáček,
-   proto má box 85 % velikosti hnízda; nohy stojí na prkénku krmítka ve stejných 60 % výšky scény jako sova na mechu. Efekty péče
+   proto má box 85 % velikosti hnízda; nohy jsou ve vnitřku ptačího hnízda za jeho předním okrajem ve stejných 60 % výšky scény jako sova na mechu. Efekty péče
    a líhnutí mají stejný box. Cedulka Krmítko / Hnízdo vpravo nahoře má zlatou tečku, když tam dnes něco čeká. */
 [data-nest-place="krmitko"] .hn-spot, [data-nest-place="krmitko"] .hn-fxbox { top: 13.62%; height: 52.7%; }
 .hn-due { background: #f0b43c; box-shadow: 0 0 0 1.5px #3a2817, 0 0 6px rgb(255 200 90 / 0.8); }
@@ -2466,5 +2482,19 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Pohrát si a uspat znovu (Nest.REPEAT_NEEDS): hotová mechová dlaždice, která jde stisknout (mechový lem tlačítka) */
 .hn-tile-again { border-color: rgb(98 140 48 / 0.3) rgb(98 140 48 / 0.3) rgb(74 112 34 / 0.55); }
 @media (prefers-color-scheme: dark) { .hn-tile-again { border-color: rgb(160 210 100 / 0.14) rgb(160 210 100 / 0.14) #0c1206; } }
-/* Stránky Sovího lesa (nest-ui.js turnPage): kopie sov z předchozí stránky odjíždějí do strany, nejde na ně klepnout */
+/* Stránky Sovího lesa (nest-ui.js turnPage): kopie obrazu předchozí stránky odjíždí do strany, nejde na ni klepnout */
 .hn-page-old { pointer-events: none; }
+
+/* Péče přetažením (nest-ui.js careDrag): v okně péče a v Zásobě jde věc chytit za obrázek a přetáhnout na tvora. Při tažení se
+   okno skoro zprůhlední a nepřekáží (tvor je vidět), po vrácení věci se zase ukáže. */
+.hn-grab { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: grab; border-radius: 0.75rem; background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 80%); }
+.hn-drag-src.hn-grab > img { opacity: 0.28; }
+#dialog-overlay.hn-dialog-drag { opacity: 0.08; pointer-events: none; transition: opacity 0.18s ease; }
+@media (prefers-color-scheme: dark) { .hn-grab { background: radial-gradient(closest-side, rgb(255 236 220 / 0.2), rgb(255 236 220 / 0) 80%); } }
+/* Přesazení přetažením v Sovím lese (nest-ui.js perchDrag): tvora jde táhnout prstem (bez posouvání stránky), jeho kopie jde za
+   prstem, původní místo zeslábne a větev pod kopií se rozzáří (volná: větší kroužek, obsazená: záře k výměně) */
+[data-nest-screen="forest"] .hn-perch { touch-action: none; }
+.hn-perch-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; will-change: transform; }
+.hn-perch-src { opacity: 0.3; }
+.hn-free-perch.hn-drop-on .hn-free-ring { border-style: solid; background: radial-gradient(closest-side, rgb(255 226 140 / 0.85), rgb(255 214 120 / 0.3) 70%, transparent); }
+.hn-perch.hn-drop-on::before { content: ''; position: absolute; left: -8%; right: -8%; top: -4%; bottom: -6%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 226 150 / 0.9), rgb(255 222 140 / 0.35) 58%, transparent); pointer-events: none; }

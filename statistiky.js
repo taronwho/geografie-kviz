@@ -450,7 +450,7 @@
         const total = rows.reduce((sum, row) => sum + row.answered, 0);
         return `<ul class="${CARD} flex flex-col gap-2">${rows.map(row => rateRow(row, withShare ? rateOf(row.answered, total) : null)).join('')}</ul>`;
     };
-    const tile = (label, value, note = '', attrs = '') => `<div ${attrs} class="${CARD} flex min-w-0 flex-col"><span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${esc(label)}</span><span class="text-lg font-black leading-tight tabular-nums text-slate-800 dark:text-slate-100">${value}</span>${note ? `<span class="truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">${note}</span>` : ''}</div>`;
+    const tile = (label, value, note = '', attrs = '') => `<div ${attrs} class="${CARD} flex min-w-0 flex-col"><span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${esc(label)}</span><span class="text-lg font-black leading-tight tabular-nums text-slate-800 dark:text-slate-100">${value}</span>${note ? `<span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${note}</span>` : ''}</div>`;
     const sinceNote = (view) => (view.since
         ? `Každá odpověď se do Statistik počítá od ${longDay(view.since)}. Z doby předtím jsou tu dnešní otázky, Kvíz dne a posledních 10 týdnů z kroniky.`
         : 'Každá další odpověď se do Statistik započítá. Z doby předtím jsou tu dnešní otázky, Kvíz dne a posledních 10 týdnů z kroniky.');
@@ -630,7 +630,7 @@
     // Okno: přepínač pěti částí a obsah vybrané. ui = { tab, sort: { key, dir }, open (téma s rozbalenými okruhy), period ('weeks' | 'months') }
     const pageHtml = (view, ui = {}) => {
         const tab = TABS.some(([id]) => id === ui.tab) ? ui.tab : 'prehled';
-        const tabs = TABS.map(([id, label]) => `<button type="button" role="tab" id="st-tab-${id}" data-st-tab="${id}" aria-selected="${tab === id}" aria-controls="st-panel" class="min-h-[2.5rem] min-w-0 truncate rounded-[0.6rem] px-0.5 text-[11.5px] font-black ${tab === id ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200 dark:bg-slate-700 dark:text-white dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('');
+        const tabs = TABS.map(([id, label]) => `<button type="button" role="tab" id="st-tab-${id}" data-st-tab="${id}" aria-selected="${tab === id}" aria-controls="st-panel" class="min-h-[2.5rem] min-w-0 wrap-anywhere rounded-[0.6rem] px-0.5 text-[11.5px] font-black leading-tight ${tab === id ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200 dark:bg-slate-700 dark:text-white dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('');
         const body = tab === 'temata' ? topicsHtml(view, ui) : tab === 'vyvoj' ? trendHtml(view, ui) : tab === 'zameny' ? pairsHtml(view) : tab === 'rekordy' ? recordsHtml(view) : overviewHtml(view);
         return `
             <div class="flex flex-col gap-3" data-stats data-st-current="${tab}">

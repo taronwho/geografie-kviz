@@ -14,6 +14,8 @@ const Nest = require('../nest.js');
 const SPECIES = [...new Set(fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).map(f => f.match(/^hnizdo-([a-z0-9-]+)-[1-5]\.png$/)).filter(Boolean).map(m => m[1]))].sort();
 const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
 const OWLS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}`, ...EXPRESSIONS.map(e => `hnizdo-${s}-${n}-${e}`)]));
+// Pootevřené jedno oko spícího tvora (odvozené z výrazu zavrene, bez vlastního zdroje): vrstva jen s levým otevřeným okem
+const WINKS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-mrk`));
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
 // Tvorové bez křídel (axolotl, robot, raptor, ptakopysk; nest.js wingArt) snímek nemají, protřepou se kódem v každé fázi.
 const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings === false);
@@ -62,12 +64,12 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.ok(items.length >= 19, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
-    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 25 druhů (13 sov, 11 super vzácných tvorů a Vánoční hýlek), bez křídel jen 4 tvorové
     assert.deepEqual(SPECIES, [...Nest.SPECIES_IDS].sort());
     assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS]);
     for (const file of fs.readdirSync(OUT)) assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
 
@@ -85,6 +87,10 @@ test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhl
             assert.deepEqual(expr.size, body.size, `hnizdo-${s}-${n}-${e}`);
             assert.ok(expr.bytes < 24000, `hnizdo-${s}-${n}-${e}: ${expr.bytes} B (vrstva jen s očima)`);
         }
+        // Jedno pootevřené oko: menší než zavřené oči (jen jedno oko)
+        const wink = webp(`hnizdo-${s}-${n}-mrk`);
+        assert.deepEqual(wink.size, body.size, `hnizdo-${s}-${n}-mrk`);
+        assert.ok(wink.alpha && wink.bytes < webp(`hnizdo-${s}-${n}-zavrene`).bytes + 2000, `hnizdo-${s}-${n}-mrk: ${wink.bytes} B`);
     }
 });
 

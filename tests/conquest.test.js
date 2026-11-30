@@ -1057,12 +1057,12 @@ test('kolo hry v kartuši: „kolo 3 z 8“, kolo začaté dřív, poslední kol
     assert.equal(C.roundsText({ status: 'running', period: 'day', started_at: at(0), ends_at: at(3 * 1440), budget: { period: 1 } }), 'kolo 2 z 3');
     for (const other of [{ ...state(2), status: 'finished' }, { ...state(2), budget: null }, { ...state(2), started_at: null }]) assert.equal(C.roundsInfo(other), null);
     const html = C.roundsHtml(state(7));
-    assert.match(html, /data-cq-rounds class="cq-rounds cq-rounds-last max-w-full truncate">poslední kolo</);
-    assert.match(C.roundsHtml(state(2)), /class="cq-rounds max-w-full truncate">kolo 3 z 8</);
+    assert.match(html, /data-cq-rounds class="cq-rounds cq-rounds-last max-w-full wrap-anywhere">poslední kolo</);
+    assert.match(C.roundsHtml(state(2)), /class="cq-rounds max-w-full wrap-anywhere">kolo 3 z 8</);
     assert.match(C.roundsHtml({ ...state(2), status: 'finished' }), /class="cq-rounds hidden/);
     // V kartuši obrazovky hry pod časem
     const game = { ...sampleState(), started_at: '2026-11-12T08:00:00Z', ends_at: '2026-11-15T08:00:00Z', budget: { ...sampleState().budget, period: 0 } };
-    assert.match(C.gameScreenHtml(C.viewOf(game, maps.evropa, 'A'), { now: Date.parse('2026-11-12T10:00:00Z') }), /data-cq-clock>zbývá [^<]+<\/span>\s*<span data-cq-rounds class="cq-rounds max-w-full truncate">kolo 1 z 3</);
+    assert.match(C.gameScreenHtml(C.viewOf(game, maps.evropa, 'A'), { now: Date.parse('2026-11-12T10:00:00Z') }), /data-cq-clock>zbývá [^<]+<\/span>\s*<span data-cq-rounds class="cq-rounds max-w-full wrap-anywhere">kolo 1 z 3</);
 });
 
 test('ztracený hrad: nápověda (záložka Stavby) říká, že kdo přijde o domovský hrad, má v příštím kole o tah méně; počítadlo tahů a toast', () => {
@@ -1234,7 +1234,7 @@ test('pořadí u mapy s tahy každého hráče (schéma 27), kronika ve dvou ř�
     assert.match(C.playersStripHtml(C.viewOf(many, maps.evropa, 'A')), /Eva[^]*2\/5/, 'i v užším pořadí pro víc hráčů');
     // Kronika: území a událost vlevo, vpravo jméno, za ním praporec, pod ním čas
     const recent = C.recentHtml(view, { now: Date.parse('2026-11-12T10:20:00Z') });
-    assert.match(recent, /cq-feed-row[^]*<b class="block truncate[^>]*>Česko<\/b><span class="block truncate[^>]*>[^<]+<\/span><\/span>[^]*<span class="min-w-0 truncate">Petr<\/span><svg[^]*před 10 min/);
+    assert.match(recent, /cq-feed-row[^]*<b class="block wrap-anywhere[^>]*>Česko<\/b><span class="block wrap-anywhere[^>]*>[^<]+<\/span><\/span>[^]*<span class="min-w-0 wrap-anywhere">Petr<\/span><svg[^]*před 10 min/);
 });
 
 test('stavby: domovský hrad podle úrovně (č. 275–277), střechy a vlaječky v barvě majitele, obrázky v mezipaměti', () => {

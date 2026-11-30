@@ -791,7 +791,7 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
     // Texty bublin jen z pevné sady: „Hú!“ (mlsná občas „Mňam?“), „?“, „Hmpf!“, „Hepčí!“, spánek „Mhm…“ / „Chrr…“
     const bubbles = new Set();
     for (let i = 0; i < 400; i++) for (const pers of ['', 'mlsna', 'zvidava']) for (const n of [1, 2, 5, 9]) bubbles.add(Nest.petReaction({ n, pers, phase: 5, asleep: i % 7 === 0, rnd: seq(((i * 53) % 400) / 400, ((i * 17) % 400) / 400) }).bubble);
-    assert.deepEqual([...bubbles].sort(), ['', '?', 'Chrr…', 'Hepčí!', 'Hmpf!', 'Hú!', 'Mhm…', 'Mňam?'].sort());
+    assert.deepEqual([...bubbles].sort(), ['', '?', 'Chrr…', 'Hepčí!', 'Hmpf!', 'Hú!', 'Hú-hú!', 'Mhm…', 'Mňam?'].sort());
     // Každá reakce je ze seznamu a nest-ui.js ji umí zahrát
     for (let i = 0; i < 300; i++) assert.ok(Nest.PET_REACTIONS.includes(Nest.petReaction({ n: 1 + (i % 12), hold: i % 23 === 0, asleep: i % 19 === 0, pers: Nest.PERSONALITIES[i % 8].id, phase: 1 + (i % 5) }).id));
     const ui = fs.readFileSync(path.join(__dirname, '..', 'nest-ui.js'), 'utf8');
@@ -833,7 +833,11 @@ test('super vzácní tvorové: 12 tvorů s českým jménem a faktem, každé su
         [['vanocni', 'vanoce'], ['velikonocni', 'velikonoce'], ['halloweenske', 'halloween']]);
     for (const shape of Nest.SUPER_SHAPES) {
         const egg = Nest.EGG_SHAPES[shape];
-        assert.ok(/vejce/i.test(egg.name) && egg.hint.includes('Že by'), shape);
+        // Popis vejce nikdy neprozradí, co se vylíhne (hráč nechce spoilery): žádné „Že by…“, jméno ani název druhu
+        assert.ok(/vejce/i.test(egg.name) && egg.hint.length > 5, shape);
+        const sp = Nest.SPECIES[egg.sp];
+        assert.doesNotMatch(egg.hint, /Že by|\?/, shape);
+        for (const word of [sp.short, sp.name, sp.say || '', 'dinosaur', 'ptá', 'pták', 'slepič', 'letec', 'plachtař'].filter(Boolean)) assert.ok(!egg.hint.toLowerCase().includes(word.toLowerCase()), `${shape}: ${egg.hint} (${word})`);
         let s = Nest.devEgg(fresh(), D0, { s: shape }, 100).state;
         assert.equal(home(s, egg.sp).sp, egg.sp, 'druh je daný už ve vejci');
         assert.equal(Nest.eggName(home(s, egg.sp).eg), egg.name);
@@ -1058,7 +1062,7 @@ test('Vánoční vejce: vylíhne hýlka, jde rovnou do krmítka s dvěma dečkam
     const parsed = Nest.parse(old);
     assert.equal(parsed.c['v-stare'].sp, 'tucnak');
     assert.equal(Nest.placeOf(parsed.c['v-stare']), 'nest');
-    assert.equal(Nest.eggHint(parsed.c['v-stare']), Nest.SUPER_EGGS.ledove.hint);
+    assert.equal(Nest.eggHint(parsed.c['v-stare']), Nest.SUPER_EGGS.vanocni.hint, 'popisuje vejce, ne tvora');
     assert.equal(Nest.eggHint(s.c[egg.id]), Nest.SUPER_EGGS.vanocni.hint);
     let t = Nest.devEmpty(parsed, D0, 70).state;
     t = Nest.moveToNest(t, 'v-stare', D0, 71).state;
@@ -1391,4 +1395,80 @@ test('migrace na verzi 3: mladý tvor dostane jednou lampičku a polštářek, n
     // parse a forAccount dárky zachovají (žádná nová pole stavu)
     const again = Nest.parse(JSON.parse(JSON.stringify(Nest.forAccount(r.state))));
     assert.deepEqual(again.g['mig3|spanek'], r.state.g['mig3|spanek']);
+});
+
+// Texty o tvorovi v jeho rodě (oprava 30. 11.): sovy a slepice ženský, ostatní super vzácní tvorové (ptakopysk, dráček…) mužský
+test('rod: povaha, nálada a varování mužských tvorů jsou v mužském rodě, sovy zůstávají v ženském', () => {
+    const grown = (sp) => {
+        const s = Nest.devSpecies(Nest.devPhase(fresh(), D0, 3, 700).state, D0, sp).state;
+        return { s, id: Nest.nestId(s), c: owl(s) };
+    };
+    const male = grown('ptakopysk');
+    assert.ok(Nest.isMasc(male.c) && !Nest.isMasc(grown('pustik').c) && !Nest.isMasc(grown('slepice').c));
+    // Každá povaha má mužský tvar (jméno na -ý, text bez ženských tvarů) a personality() ho vrátí podle druhu
+    // Ženské tvary z povah, nálad a varování (\b v JS nezná česká písmena)
+    const FEMININE = /(?<!\p{L})(zvídavá|mazlivá|hravá|klidná|statečná|mlsná|ospalá|veselá|hrála|ráda|spokojená|nemocná|slabá|smutná|schoulená|ji|jí|ni)(?!\p{L})/iu;
+    for (const p of Nest.PERSONALITIES) {
+        assert.match(p.nameM, /ý$/, p.id);
+        assert.doesNotMatch(p.textM, FEMININE, `${p.id}: ${p.textM}`);
+    }
+    for (let i = 0; i < 40; i++) {
+        const id = `les-${i}`;
+        const m = Nest.personality(male.c, id);
+        const f = Nest.personality(grown('pustik').c, id);
+        assert.equal(m.id, f.id, 'rod nemění povahu');
+        assert.match(m.name, /ý$/);
+        assert.match(f.name, /á$/);
+        assert.doesNotMatch(`${m.name}: ${m.text}`, FEMININE);
+    }
+    // Ukázka z hlášení: „Veselý: pořád má dobrou náladu.“
+    const vesela = Nest.PERSONALITIES.find(p => p.id === 'vesela');
+    assert.equal(`${vesela.nameM}: ${vesela.textM.toLowerCase()}`, 'Veselý: pořád má dobrou náladu.');
+    // Nálada a varování po dnech bez péče
+    const view = Nest.creatureView(male.s, male.id, at(0));
+    assert.equal(view.personality.name, Nest.personality(male.c, male.id).name);
+    for (const n of [0, 3, 8]) {
+        const mood = Nest.mood(male.s, male.c, at(n));
+        const warn = Nest.warning(male.s, male.c, at(n));
+        assert.doesNotMatch(mood.text, FEMININE, mood.text);
+        if (warn) assert.doesNotMatch(warn.text, FEMININE, warn.text);
+    }
+    assert.match(Nest.mood(male.s, male.c, at(3)).text, /smutný/);
+    assert.match(Nest.warning(male.s, male.c, at(9)).text, /slabý a sedí schoulený.*o něj/);
+    assert.match(Nest.mood(grown('pustik').s, grown('pustik').c, at(3)).text, /smutná/);
+    // Hlášky akcí
+    const sick = JSON.parse(JSON.stringify(male.s));
+    sick.c[male.id].sick = { bricho: at(0) };
+    assert.equal(Nest.boost(give(sick, { vitaminy: 1 }), at(0), 'vitaminy').reason, 'Nejdřív ho vyléč.');
+    assert.doesNotMatch(Nest.ILLS.ryma.sign, FEMININE);
+});
+
+// Hlášky při rozjaření (hráč: „jiná zvířata než sovy by neměla dělat hú“): sovy houkají, každý jiný tvor má 3–5 vlastních krátkých hlášek
+test('pohlazení: jen sovy houkají, ostatní tvorové mají vlastní hlášky', () => {
+    const owls = Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp));
+    for (const sp of Nest.SPECIES_IDS.filter(Nest.isSuperSp)) {
+        const list = Nest.PET_CALLS[sp];
+        assert.ok(Array.isArray(list) && list.length >= 3 && list.length <= 5, sp);
+        assert.equal(new Set(list).size, list.length, `${sp}: bez opakování`);
+        for (const line of list) {
+            assert.doesNotMatch(line, /h[úu]/i, `${sp}: ${line}`);
+            assert.ok(line.length <= 16, `${sp}: krátká hláška ${line}`);
+        }
+        // Všechny reakce a náhody: z tvora nikdy nevyjde „Hú“
+        for (let i = 0; i < 400; i++) {
+            const r = Nest.petReaction({ n: 1 + (i % 12), phase: 1 + (i % 5), pers: Nest.PERSONALITIES[i % 8].id, sp, rnd: (() => { let k = i; return () => ((k = (k * 9301 + 49297) % 233280) / 233280); })() });
+            assert.doesNotMatch(r.bubble, /h[úu]/i, `${sp}: ${r.id} ${r.bubble}`);
+        }
+        for (let k = 0; k < list.length; k++) assert.equal(Nest.petCall(sp, () => (k + 0.5) / list.length), list[k]);
+    }
+    for (const sp of owls) assert.match(Nest.petCall(sp, () => 0), /^Hú/);
+    assert.match(Nest.petCall('', () => 0), /^Hú/, 'bez druhu jako sova');
+});
+
+// Fénix od fáze 3 nesedí na ocasu: ve scéně se posune dolů (nest-ui.js hn-sink-*, src/input.css), ostatní druhy beze změny
+test('usazení: fénix od fáze 3 sedí níž (nohy na mechu), ostatní druhy bez posunu', () => {
+    assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.sinkOf('fenix', p)), [0, 0, 17, 19, 20]);
+    for (const sp of Nest.SPECIES_IDS.filter(sp => sp !== 'fenix')) for (const p of [1, 2, 3, 4, 5]) assert.equal(Nest.sinkOf(sp, p), 0, `${sp} ${p}`);
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'input.css'), 'utf8');
+    for (const n of [17, 19, 20]) assert.match(css, new RegExp(`\\.hn-sink-${n} \\{ translate: 0 ${n}%; \\}`));
 });

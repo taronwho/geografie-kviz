@@ -367,11 +367,16 @@ test('rozvržení osy výsledku: řádky uvnitř šířky, nejvýš pět značek
         assert.ok(layout.ticks.length <= 5 && layout.ticks.length >= 2);
         for (const row of layout.rows) {
             assert.ok(row.x1 >= 0 && row.x2 <= width);
-            const textWidth = row.text.length * 6.1;
+            const textWidth = Math.max(...row.lines.map(line => line.length)) * 6.1;
             const left = row.anchor === 'start' ? row.tx : row.tx - textWidth;
             assert.ok(left >= 0 && left + textWidth <= width + 1, `${row.text} (${width})`);
+            // Popisek celý (nikdy zkrácený třemi tečkami), roky na konci
+            assert.equal(row.lines.join(' ').replace(/\u00a0/g, ' '), `${row.label} ${row.sub}`);
+            assert.ok(!row.text.includes('…'));
         }
-        assert.ok(layout.rows[1].text.includes('…'));
+        // Dlouhý název se zalomí do dvou řádků nad pruhem, krátké zůstanou na jednom
+        assert.equal(layout.rows[1].lines.length, 2);
+        assert.equal(layout.rows[0].lines.length, 1);
         assert.ok(layout.band.x1 < layout.band.x2);
     }
 });

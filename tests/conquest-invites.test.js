@@ -106,8 +106,8 @@ test('Moje hry: pozvánky od přátel nahoře (kdo zve, mapa, délka, obsazenost
     assert.match(html, /data-cq-accept="g-2"[\s\S]*data-cq-decline="g-2"[\s\S]*data-cq-accept="g-3"/);
     assert.doesNotMatch(html, /Zatím nehraješ žádnou hru/, 's pozvánkou bez rady „Zatím nehraješ“');
     assert.match(html, /data-cq-tab="lobby"/, 'Lobby a Založit hru zůstanou');
-    // Dlouhé jméno: zkrátí se jen jméno, „tě zve do hry“ zůstane
-    assert.match(C.inviteCardHtml(invite({ invited_by: person('u-9', 'Alexandra Dlouhájménová-Nováková') })), /<span class="truncate">Alexandra Dlouhájménová-Nováková<\/span><span class="shrink-0 whitespace-pre"> tě zve do hry<\/span>/);
+    // Dlouhé jméno: celé (zalomí se, nikdy tři tečky), „tě zve do hry“ zůstane vcelku
+    assert.match(C.inviteCardHtml(invite({ invited_by: person('u-9', 'Alexandra Dlouhájménová-Nováková') })), /<span class="wrap-anywhere">Alexandra Dlouhájménová-Nováková<\/span><span class="shrink-0 whitespace-pre"> tě zve do hry<\/span>/);
     // Bez pozvánek jako dřív
     assert.match(text(C.mineHtml({ games: [], maps })), /^Zatím nehraješ žádnou hru/);
     assert.doesNotMatch(C.mineHtml({ games: [], maps }), /Pozvánky od přátel/);

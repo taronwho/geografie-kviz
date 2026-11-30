@@ -2573,11 +2573,13 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.waitForSelector('[data-cq-bot-row]');
         assert.deepEqual(db.calls.filter(call => call.name === 'conquest_add_bots').map(call => call.body.difficulty), ['hard']);
         assert.equal(await tab.locator('[data-cq-bot-row] [data-cq-admin]').count(), 0, 'bot správcem není');
-        // Každé jméno z nabídky v řádku Super Mudrlanta (nejširší štítek, křížek Odebrat) se vejde celé
+        // Každé jméno z nabídky v řádku Super Mudrlanta (nejširší štítek, křížek Odebrat) se vejde celé na jeden řádek
+        // (text se nikdy nezkracuje třemi tečkami, dlouhé jméno by se zalomilo; boti mají jména tak krátká, že se nezalomí)
         const clipped = (row, names) => tab.evaluate(([row, names]) => {
-            const el = document.querySelector(row).querySelector('span.truncate');
+            const el = document.querySelector(row).querySelector('span.wrap-anywhere');
             const old = el.textContent;
-            const bad = names.filter(name => { el.textContent = name; return el.scrollWidth > el.clientWidth; }).map(name => { el.textContent = name; return `${name} (${el.scrollWidth} > ${el.clientWidth})`; });
+            const lines = () => { const range = document.createRange(); range.selectNodeContents(el); return new Set([...range.getClientRects()].filter(rect => rect.width > 0).map(rect => Math.round(rect.top))).size; };
+            const bad = names.filter(name => { el.textContent = name; return lines() > 1 || el.scrollWidth > el.clientWidth; }).map(name => { el.textContent = name; return `${name} (${lines()} ř., ${el.scrollWidth} > ${el.clientWidth})`; });
             el.textContent = old;
             return bad;
         }, [row, names]);

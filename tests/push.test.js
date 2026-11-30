@@ -162,7 +162,7 @@ test('push.js: diagnostika ukáže povolení, service worker, předplatné (zkr�
     assert.deepEqual(d.registration, { scope: 'https://app.test/', active: 'activated', waiting: false, installing: false });
     assert.equal(d.controlled, true);
     assert.equal(d.ready, true);
-    assert.equal(d.subscription.endpoint, 'push.example.com/…send/abc');
+    assert.equal(d.subscription.endpoint, 'push.example.com, konec send/abc');
     assert.deepEqual(d.server, { status: 200, count: 1, thisDevice: true });
     assert.doesNotMatch(JSON.stringify(d), new RegExp(`${P256DH}|${AUTH}|${ENDPOINT.replace(/\//g, '\\/')}`), 'klíče ani celá adresa odběru se neukazují');
     // tabulka chybí (404), bez předplatného, nepřihlášený

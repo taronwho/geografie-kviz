@@ -351,4 +351,41 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         assert.deepEqual(log.errors, []);
         await context.close();
     });
+
+    // Tajemná otázka 30. 11. 2026 (znak Pyšel): 5. nápověda „Bez nové nápovědy“ – „Vždycky musí být nějaká nápověda.“ Chudá otázka
+    // uložená dřív (bez riddle.extra, jako zamrzlá na serveru): nejbližší známé místo spočítá aplikace z dat tématu při otevření
+    await t.test('chudá otázka bez záložních nápověd v datech: každá hodina má novou nápovědu (co to není, nejbližší místo), žádná prázdná', async () => {
+        const day = '2026-12-01';
+        const round = {
+            topic: 'zemepis', id: 'Q5000', title: 'Testov', name: 'Testov', category: 'mesto', known: true, typeLabel: 'město', isCzech: true, coords: { lat: 50, lon: 15 },
+            question: { type: 'name', title: 'Které je to město?', showName: false, accepted: ['Testov'], placeholder: 'Název města', answerLabel: 'Testov',
+                choices: [{ id: 'Q5000', label: 'Testov', correct: true }, { id: 'Q64', label: 'Berlín' }, { id: 'Q1741', label: 'Vídeň' }, { id: 'Q220', label: 'Řím' }] },
+            questionText: '', photoUrl: 'https://upload.wikimedia.org/testov.jpg', leadFacts: [], resultFacts: [{ label: 'Počet obyvatel', value: '120 000' }],
+            hints: [{ key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }, { key: 'facts', kind: 'facts', facts: [{ label: 'Počet obyvatel', value: '120 000' }] }],
+            riddle: { yesno: [], era: null, keywords: [], related: null, usualWords: [1] }
+        };
+        const { context, tab, log } = await open(browser, { 'mudrlant.mystery': JSON.stringify({ v: 1, days: {}, rounds: { [day]: round } }) }, { time: prague('20:30', day) });
+        await openScreen(tab);
+        const clues = await tab.$$eval('[data-mystery-clue]', items => items.map(item => ({ n: Number(item.dataset.mysteryClue), text: item.textContent.replace(/\s+/g, ' ').trim() })));
+        assert.deepEqual(clues.map(clue => clue.n), [8, 7, 6, 5, 4, 3, 2, 1]);
+        assert.ok(clues.every(clue => !/Bez nové nápovědy|nic nového|neprozradí/.test(clue.text)), clues.map(clue => clue.text).join(' | '));
+        const bodies = clues.map(clue => clue.text.replace(/^\d+\. /, '').replace(/\d+:00/, ''));
+        assert.equal(new Set(bodies).size, 8, 'žádná nápověda dvakrát');
+        // Nejbližší známé město z dat tématu (Vídeň), co to není bez něj (nesprávné možnosti), písmena až nakonec
+        assert.match(await compact(tab, '[data-mystery-near]'), /^Vídeň asi \d+ km odtud$/);
+        assert.equal(await compact(tab, '[data-mystery-others]'), 'Není to Berlín ani Řím.');
+        assert.ok(await tab.$('[data-mystery-photo="blur"].blur-lg'), 'rozmazaná fotka');
+        assert.doesNotMatch(await compact(tab, '#mystery-screen'), /Testov/, 'odpověď nikde');
+        await audit(tab, 'chudá otázka, všechny nápovědy');
+        await shot(tab, 'chuda-otazka-360x640');
+        if (SHOTS) {
+            for (const n of [6, 3]) {
+                await tab.$eval(`[data-mystery-clue="${n}"]`, element => element.scrollIntoView({ block: 'start' }));
+                await shot(tab, `chuda-otazka-${n}-360x640`);
+            }
+        }
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
+        await context.close();
+    });
 });
