@@ -593,7 +593,9 @@
         const shownPlaces = (state) => Nest.HOMES.filter(place => (place === 'krmitko' ? Nest.krmitkoShown(state) : Nest.siteBuilt(state, place)));
         const placeLabel = (state, place) => (place === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Dub' : 'Hnízdo') : Nest.SITE_INFO[place].short);
         const placeThumb = (place, cls) => `<span class="hn-place-thumb relative ${cls} shrink-0 overflow-hidden rounded-lg">${img(Nest.sceneArt(place, timeOfDay(pragueHour())), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}</span>`;
-        const switchPlaque = (state, place) => {
+        // compact: jen obrázek bez popisku (s vlaječkami nahoře, ať je cedulka v rohu mimo ozdobu; popisek zůstane v aria-label)
+        const flagsUp = (state, place) => Nest.decorOf(state, DECO_PLACE(place)).some(d => d.slot === 'nahore');
+        const switchPlaque = (state, place, compact = flagsUp(state, place)) => {
             const places = shownPlaces(state);
             if (places.length < 2) return '';
             const to = places[(places.indexOf(place) + 1) % places.length];
@@ -602,19 +604,20 @@
             const due = Boolean(v) && !Nest.activeSit(state, today()) && (v.hatchReady || v.list.done < v.list.total);
             const art = v ? thumb(v.c, 'h-8 w-8 -my-1 shrink-0') : to === 'nest' ? img(`${ART}/ikona-hnizdo.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain') : to === 'krmitko' ? '<i data-lucide="bell" class="ml-1.5 h-4 w-4"></i>' : placeThumb(to, 'h-7 w-7');
             const name = to === 'krmitko' ? 'Vánoční krmítko' : to === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Zpět do hnízda v dubu' : 'Zpět do Hnízda') : Nest.SITE_INFO[to].name;
-            return `<button type="button" data-action="nest-switch" data-to="${to}" aria-label="${esc(`${name}${v ? `: ${v.name}` : ''}${due ? ', dnes čeká na péči' : ''}`)}" class="${SWITCH_BTN}">${art}<span>${esc(placeLabel(state, to))}</span>${due ? '<span aria-hidden="true" data-switch-due class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
+            return `<button type="button" data-action="nest-switch" data-to="${to}" aria-label="${esc(`${name}${v ? `: ${v.name}` : ''}${due ? ', dnes čeká na péči' : ''}`)}" class="${SWITCH_BTN}${compact ? ' !pr-1' : ''}">${art}${compact ? '' : `<span>${esc(placeLabel(state, to))}</span>`}${due ? '<span aria-hidden="true" data-switch-due class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
         };
         // Tečky pod scénou: která místa hráč má a kde je (jen obrázek, pořadí jako posun)
-        const placeDots = (state, place) => {
+        const placeDots = (state, place, raised = false) => {
             const places = shownPlaces(state);
             if (places.length < 2 || Nest.builtNests(state).length < 2) return '';
-            return `<span data-place-dots aria-hidden="true" class="hn-dots pointer-events-none absolute bottom-3.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2 py-1">${places.map(p => `<span class="hn-dot${p === place ? ' hn-dot-on' : ''} block rounded-full"></span>`).join('')}</span>`;
+            return `<span data-place-dots aria-hidden="true" class="hn-dots pointer-events-none absolute ${raised ? 'bottom-[3.6rem]' : 'bottom-3.5'} left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2 py-1">${places.map(p => `<span class="hn-dot${p === place ? ' hn-dot-on' : ''} block rounded-full"></span>`).join('')}</span>`;
         };
         // Cedulka Stavba (oddíl 25) v hnízdě v dubu pod cedulkou míst: kolik je hotovo a zlatá tečka, když jde postavit další etapu
-        const buildPlaque = (state, place, below) => {
+        // (dole uprostřed mezi Sovím lesem a Víc: v rozích nahoře visí ozdoby a cedulka míst)
+        const buildPlaque = (state, place) => {
             if (place !== 'nest' || !Nest.building(state)) return '';
             const b = Nest.buildInfo(state, today());
-            return `<button type="button" data-action="nest-build" aria-label="${esc(`Stavba hnízda ${b.info.where}: hotovo ${b.pct} %${b.can ? ', další etapa jde postavit' : ''}`)}" class="hn-plaque absolute right-2 ${below ? 'top-[3.5rem]' : 'top-2'} z-10 flex min-h-[2.75rem] items-center gap-1 rounded-xl pl-1 pr-2.5 text-[12.5px] font-black">${img(`${ART}/predmet-vetvicky.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain')}<span>Stavba</span><span class="tabular-nums text-[11.5px] font-bold opacity-80">${b.pct} %</span>${b.can ? '<span aria-hidden="true" data-build-ready class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
+            return `<button type="button" data-action="nest-build" aria-label="${esc(`Stavba hnízda ${b.info.where}: hotovo ${b.pct} %${b.can ? ', další etapa jde postavit' : ''}`)}" class="hn-plaque absolute bottom-2 left-1/2 z-10 flex min-h-[2.75rem] -translate-x-1/2 items-center gap-1 rounded-xl pl-1 pr-2 text-[12.5px] font-black">${img(`${ART}/predmet-vetvicky.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain')}<span class="tabular-nums">${b.pct} %</span>${b.can ? '<span aria-hidden="true" data-build-ready class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
         };
         const owlStage = (state, v, place = 'nest') => {
             const c = v.c;
@@ -685,7 +688,7 @@
             else if (v.warning) tags.push(`<span data-nest-warning class="rounded-full bg-amber-600/90 px-2 py-0.5 text-[11.5px] font-bold text-white">${esc(v.warning.text)}</span>`);
             else if (!c.hatched && Nest.isSuperEgg(c.eg)) tags.push(`<span data-nest-super-hint class="hn-super-tag rounded-full px-2 py-0.5 text-[11.5px] font-bold">✦ ${esc(v.hint || Nest.EGG_SHAPES[c.eg.s].hint)}</span>`);
             const sw = switchPlaque(state, place);
-            const bp = buildPlaque(state, place, Boolean(sw));
+            const bp = buildPlaque(state, place);
             // Výzdoba za tvorem a nepořádek na mechu, když čeká úklid (oddíl 22)
             const mess = !sit && (v.extras || []).some(extra => extra.id === 'uklid' && !extra.today);
             return `
@@ -699,9 +702,9 @@
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
                     ${v.evolve ? '<span aria-hidden="true" class="hn-flash hn-evolve-flash pointer-events-none absolute inset-0 opacity-0"></span>' : ''}
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
-                    <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1${sw || bp ? ' pr-[7.25rem]' : ''}">${tags.join('')}</div>
+                    <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1${sw ? ' pr-[7.25rem]' : ''}">${tags.join('')}</div>
                     ${sw}${bp}
-                    ${placeDots(state, place)}
+                    ${placeDots(state, place, Boolean(bp))}
                     <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
                     ${sceneMore(true)}
                 </div>`;
@@ -942,7 +945,7 @@
                     ? `Ve skladu ${count >= 2 && count <= 4 ? 'čekají' : 'čeká'} ${plural(count, 'vejce', 'vejce', 'vajec')}. Vyber, co do hnízda vložíš.`
                     : `Vejce koupíš v Tržnici za peříčka.${adults ? ' Nebo si vezmi dospělou sovu ze Sovího lesa.' : ''}`;
                 const sw = switchPlaque(state, place);
-                const bp = buildPlaque(state, place, Boolean(sw));
+                const bp = buildPlaque(state, place);
                 return `
                 <div id="${screenId}" data-nest-screen="${place}" data-nest-empty class="fade-in ${ROOT}">
                     ${head(placeTitle, 'Hnízdo je prázdné')}
@@ -954,7 +957,7 @@
                         ${frontHtml(tod, place)}
                         ${christmas() ? decorHtml(place) : ''}
                         ${sw}${bp}
-                        ${placeDots(state, place)}
+                        ${placeDots(state, place, Boolean(bp))}
                         <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
                         ${sceneMore()}
                     </div>
@@ -1412,7 +1415,7 @@
         };
 
         // ----- Okna -----
-        const dialog = (title, body, onClick) => { const overlay = deps.showDialog(title, body, { onClick }); tint(overlay); return overlay; };
+        const dialog = (title, body, onClick) => { const overlay = deps.showDialog(title, body, { onClick }); tint(overlay); if (overlay && overlay.querySelectorAll) overlay.querySelectorAll('[data-progress]').forEach(bar => { bar.style.width = `${bar.dataset.progress}%`; }); return overlay; };
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
             const info = c ? Nest.colorInfo(c) : null;
@@ -2549,7 +2552,6 @@
                         ${id ? half('data-menu="decor"', 'flag', 'Výzdoba', plural(Nest.decorOf(state, DECO_PLACE(here())).length, 'ozdoba', 'ozdoby', 'ozdob')) : ''}
                         ${half('data-menu="album"', 'book-open', 'Album sbírky', `${albumCount.have} objeveno`)}
                         ${half('data-menu="helpers"', 'shield-check', 'Parťák a strážce', esc(Skills.helpersLine(state)))}
-                        ${Nest.building(state) ? half('data-menu="build"', img(`${ART}/predmet-vetvicky.webp`, 'h-9 w-9 shrink-0 object-contain'), 'Stavba hnízda', `${esc(Nest.SITE_INFO[Nest.buildSite(state)].short)} · ${Nest.buildInfo(state).pct} %`) : ''}
                         ${half('data-menu="sit"', img(`${ART}/pomocnik-babicka-sova.webp`, 'h-9 w-9 shrink-0 object-contain'), 'Hlídání', sit.active ? `Hlídá do ${shortDate(sit.active.to)}` : `Zdarma ještě ${sit.freeLeft}×${sit.items ? `, babičky ${sit.items}×` : ''}`)}
                     </div>
                     ${v && Nest.canSell(v.c) ? row('data-menu="sell"', `<span class="flex h-10 w-10 items-center justify-center">${feather('h-8 w-8')}</span>`, 'Předat do dobrých rukou', `Za ${Nest.sellPrice(v.c)} peříček, vzpomínka zůstane`) : ''}
@@ -2563,7 +2565,6 @@
                 else if (which === 'sit') openSit();
                 else if (which === 'album') openAlbum();
                 else if (which === 'helpers') openHelpers('pt');
-                else if (which === 'build') openBuild();
                 else if (which === 'skills' && id) openSkills(id);
                 else if (which === 'decor') openDecor();
                 else if (which === 'sell' && id) confirmSell(id);
@@ -2779,12 +2780,13 @@
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}">Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}Koupit za ${offer.price}</button></div>
                 </div>`, (event) => {
                 if (!event.target.closest('[data-buy-yes]')) return;
-                const result = Nest.buyEgg(load(), today(), offerId, now());
+                // Do hnízda, odkud hráč přišel, je-li prázdné (oddíl 25), jinak do prvního prázdného, jinak do skladu
+                const result = Nest.buyEgg(load(), today(), offerId, now(), lastHome);
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 deps.closeDialog();
-                deps.showToast(result.toNest ? 'Vejce je v hnízdě.' : 'Vejce je ve skladu.');
-                if (result.toNest) { view = 'nest'; dropIn = true; }
+                deps.showToast(result.toNest ? (result.place === 'nest' ? 'Vejce je v hnízdě.' : `Vejce je v hnízdě ${Nest.SITE_INFO[result.place].where}.`) : 'Vejce je ve skladu.');
+                if (result.toNest) { view = result.place; lastHome = view; dropIn = true; }
                 render();
             });
         };

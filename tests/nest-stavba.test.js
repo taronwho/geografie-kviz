@@ -198,6 +198,8 @@ test('více hnízd: péče podle místa, vejce ze skladu do volného hnízda i d
     const home2 = Nest.bringHome(freeSkala, 'kal', DAY, NOW);
     assert.ok(home2.ok);
     assert.equal(home2.place, 'skala');
+    assert.equal(Nest.buyEgg(s, DAY, market.id, NOW, 'skala').place, 'skala', 'Tržnice do hnízda, odkud hráč přišel');
+    assert.equal(Nest.buyEgg(s, DAY, market.id, NOW, 'nest').place, 'lipa', 'obsazený dub: první volné hnízdo');
     const toLipa = Nest.bringHome(s, 'kal', DAY, NOW, 'skala');
     assert.equal(toLipa.place, 'skala', 'z lesa do vybraného hnízda');
     // Půlnoční výzva: Novoroční vejce do prvního volného hnízda

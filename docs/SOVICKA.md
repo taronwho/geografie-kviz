@@ -771,8 +771,8 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   ne po zařízeních. **Tempo** (simulace v testu, semínko pevné): Kvíz dne, péče a 1 hra denně: lípa za 91 dní, skála celkem za 189;
   se 2 hrami 66 a 145 dní; kdo hraje hodně (strop) 59 a 124 dní; jen Kvíz dne a péče 126 a 256 dní. Běžné hraní tedy dá 2. hnízdo za
   2–3 měsíce a 3. za 5–6 měsíců.
-- **Okno Stavba hnízda** (cedulka **Stavba** v hnízdě v dubu pod cedulkou míst s procenty a zlatou tečkou, když jde postavit další
-  etapu; Víc › Stavba hnízda): obrázek místa (výřez kolem hnízda), nad hnízdem mlha, která s každou etapou řídne, a před ním hromádky
+- **Okno Stavba hnízda** (cedulka **Stavba** dole uprostřed scény hnízda v dubu: svazek větviček, procenta a zlatá tečka, když jde
+  postavit další etapu; v horních rozích visí ozdoby a cedulka míst, ta má s vlaječkami nahoře jen obrázek; okno Víc má jen přehledy, ať se vejde na 360×640): obrázek místa (výřez kolem hnízda), nad hnízdem mlha, která s každou etapou řídne, a před ním hromádky
   materiálu postavených etap (nová vyskočí s jiskřičkami), postup v procentech, tři etapy (hotové s fajfkou, rozestavěná zvýrazněná),
   věta o etapě, materiál na rozestavěnou etapu (obrázek, má/potřeba, ukazatel), „Z her dnes X z 5 kusů“ a odkud materiál je,
   tlačítko **Postavit: …** (bez materiálu „Ještě chybí 20 větviček, 30 mechu“). Po třetí etapě **oslava**: „Hnízdo v lípě je

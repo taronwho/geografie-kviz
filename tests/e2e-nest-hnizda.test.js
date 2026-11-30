@@ -109,7 +109,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
     const open = opener(browser, origin);
 
     await t.test('řádek na Dnes ukáže obě hnízda se společným seznamem péče', async () => {
-        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
             const { context, tab, problems } = await open({ viewport, colorScheme });
             const row = await tab.waitForSelector('#nest-row');
             const text = await row.textContent();
@@ -136,11 +136,11 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             assert.equal(await tab.$$eval('#nest-screen [data-place-dots] .hn-dot', els => els.length), 2);
             const build = await tab.$('#nest-screen [data-action="nest-build"]');
             assert.ok(build, 'cedulka Stavba');
-            assert.match(await build.textContent(), /Stavba\s*\d+ %/);
+            assert.match(await build.textContent(), /\d+ %/);
             assert.ok(await tab.$('#nest-screen [data-build-ready]'), 'na 2. etapu skály je materiál');
             assert.deepEqual(await plaquesFit(tab), []);
             await assertFits(tab, `Hnízdo v dubu ${viewport.width}×${viewport.height} ${colorScheme}`);
-            if (viewport.width === 390 && colorScheme === 'light') await shot(tab, 'dub-cedulky');
+            if (viewport.width === 390) await shot(tab, `dub-cedulky-${colorScheme}`);
             await tab.click('[data-action="nest-switch"][data-to="lipa"]');
             await tab.waitForSelector('#nest-lipa[data-nest-screen="lipa"] [data-nest-creature="egg"]');
             assert.equal(await tab.$eval('#nest-lipa [data-nest-stage]', el => el.dataset.nestPlace), 'lipa');
@@ -168,7 +168,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
     });
 
     await t.test('okno Stavba hnízda: etapa, materiál, oslava a nové hnízdo ve skále; vše se vejde', async () => {
-        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
             const { context, tab, problems } = await open({ viewport, colorScheme });
             await tab.click('[data-action="nest-open"]');
             await tab.waitForSelector('#nest-screen [data-nest-inv]');

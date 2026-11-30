@@ -1440,13 +1440,14 @@
         dev.b[itemId] = (dev.b[itemId] || 0) + 1;
         return { state, ok: true };
     };
-    const buyEgg = (input, today, offerId, now = Date.now()) => {
+    // target (oddíl 25): hnízdo, kam vejce dát, je-li prázdné a postavené (jinak první prázdné, jinak sklad)
+    const buyEgg = (input, today, offerId, now = Date.now(), target = '') => {
         const offer = marketEggs(input, today).find(item => item.id === offerId);
         if (!offer || offer.sold) return fail(input, 'Tohle vejce už je pryč.');
         const state = clone(input);
         if (balance(state).feathers < offer.price) return fail(input, 'Nemáš dost peříček.');
         // Do prázdného hnízda (s více hnízdy do prvního prázdného), jinak do skladu
-        const free = freeHome(state, 'nest');
+        const free = NESTS.includes(target) && siteBuilt(state, target) && !homeId(state, target) ? target : freeHome(state, 'nest');
         const toNest = Boolean(free);
         if (!toNest && stored(state).length >= STORE_MAX) return fail(input, `Sklad je plný (${STORE_MAX} vajec).`);
         spend(state, offer.price);
