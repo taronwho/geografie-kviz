@@ -7671,3 +7671,138 @@ Kam a přiložit jako č. 1467.
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a round pet treat ball made of crushed hazelnuts and walnuts, warm nut brown with visible nut pieces, two whole hazelnuts with their little caps on top, glossy highlight. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
+
+## 51. Hnízdo – Novoroční želvička a Půlnoční výzva (č. 1500–1526)
+
+**Stav: navrženo, negenerováno (30. 11. 2026).** Novoroční tvor **Želvička pro štěstí** (`nest.js` `SPECIES.zelvicka`) se líhne z **Novoročního vejce** (`SUPER_EGGS.novorocni`), které hráč dostane za **Půlnoční výzvu** (`midnight.js`, 31. 12. od 18:00 do 1. 1.); pravidla v `docs/SOVICKA.md` (oddíl 20). Dokud obrázky nejsou, hra kreslí zástupně ptakopyska a Říční vejce přebarvené do zelena (`stand` v `nest.js`, filtr v `src/input.css`) a kartu výzvy se sovou s oslavou (`midnight.js` `ART`).
+
+Celkem **27 obrázků**: Novoroční vejce (č. 1500), 5 fází těla (č. 1501–1505), 4 výrazy ke každé fázi (č. 1506–1525) a ikona karty Půlnoční výzvy (č. 1526). Želvička nemá křídla (`wings: false`), takže snímky křídel nejsou; skořápky na líhnutí (`skorapka-novorocni-spodni`, `-vicko`) a pootevřené oko (`-mrk`) dělá skript sám. Odhad: asi 2 900 kreditů (vejce a fáze 1–4 se dvěma přílohami 5 × 131, dospělá, 20 výrazů a ikona s jednou přílohou 22 × 102).
+
+Postup (Seedream 5.5, 1 : 1, rozlišení 1K, neprůhledné pozadí, vždy jedna varianta) jako u super vzácných tvorů (oddíl 46) a hýlka (oddíl 48):
+
+1. **Novoroční vejce**: přiložit maskota (`branding/sova-original.jpg`, vzor stylu) a šedé oválné vejce `branding/hnizdo/vejce-ovalne-hladke.png` (jen velikost, poloha a tloušťka obrysu).
+2. **Dospělá želvička (fáze 5)**: přiložit jen maskota.
+3. **Fáze 1–4**: přiložit maskota a hotovou dospělou (č. 1505).
+4. **Výrazy**: úprava hotového těla, přiložit **jen** to tělo.
+5. **Ikona karty**: přiložit jen maskota.
+
+Zapojení: vejce a těla do `branding/hnizdo/` (`vejce-novorocni.png`, `hnizdo-zelvicka-<1–5>[-<výraz>].png`) a `python3 scripts/hnizdo-art.py`; pak `python3 scripts/hnizdo-barvy.py zelvicka` (barvy, pravidlo je připravené), v `nest.js` smazat `stand` u `zelvicka` a `novorocni`, v `src/input.css` smazat přebarvení zástupných obrázků (`[data-owl^="zelvicka"]`, `[data-super-egg="novorocni"]`) a v testech `tests/hnizdo-art.test.js` přibude druh sám. Ikona do `branding/ikony/pulnocni-vyzva.png`, `python3 scripts/topic-icons.py pulnocni-vyzva` a v `midnight.js` `ART = ART_FINAL`.
+
+### Vejce (č. 1500)
+
+### 1500. `vejce-novorocni.png` – Novoroční vejce (želvička)
+
+Kam: Hnízdo – sváteční super vzácné vejce (jen za Půlnoční výzvu na Silvestra), vylíhne se z něj Želvička pro štěstí; v hnízdě, ve skladu a v oslavě. Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a festive New Year egg that looks like a real leathery turtle egg: slightly oval, a soft matte leathery shell with a few gentle dimples and one small soft wrinkle, colored fresh spring green that blends into warm shiny gold towards the top, decorated with several small bright green four-leaf clovers scattered over the shell (each with four rounded heart-shaped leaves and a tiny stem), a soft white highlight; bold, simple and clearly readable even as a small 48 px icon. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no sand, no shadow, and nothing around the egg: no glow, no sparkles, no fireworks, no confetti floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### Želvička – těla (č. 1501–1505)
+
+Šablona těla je stejná jako v oddíle 46 (KIND, POSE, MOUTH = mouth, DESC níže; YOUNGER pro fázi 5, ADULT pro fáze 1–4, STAGE 1–5 doplněné o krunýř a čtyřlístek; prskavka jen u dospělé, mladším ji věta „Important“ zakazuje). Plné prompty:
+
+- KIND: `a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal`
+- POSE: `standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible`
+- DESC: `a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail`
+
+### 1505. `hnizdo-zelvicka-5.png` – Želvička pro štěstí – dospělá
+
+Kam: Hnízdo – novoroční tvor (fáze dospělá, v tlapce prskavka); tělo pro výrazy a animace, v hnízdě, v Sovím lese, v Albu sbírky a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it is the same individual creature one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same creature growing up. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 5 of 5 – adult: the full adult look with accurate features, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look, lifting its front left paw a little and proudly holding a small lit golden New Year sparkler in it, with a few tiny golden star-shaped sparks close to the sparkler tip, all inside its outline area (no glow around the turtle, no confetti, no other props). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1501. `hnizdo-zelvicka-1.png` – Želvička pro štěstí – mláďátko
+
+Kam: Hnízdo – novoroční tvor (fáze mláďátko); tělo pro výrazy a animace, v hnízdě, v Sovím lese a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotovou dospělou `hnizdo-zelvicka-5.png` (č. 1505).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 1 of 5 – newly hatched baby: a tiny round chubby body, a very oversized head and huge round eyes in the species' eye color, tiny stubby limbs, a freshly hatched turtle with a small soft rounded shell that is still pale green-gold, the four-leaf clover on it tiny and faint, a tiny pale egg tooth on the tip of the snout. Important: a newly hatched turtle has a SMALL, soft, pale shell and a very big head, NO sparkler and NO accessories. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1502. `hnizdo-zelvicka-2.png` – Želvička pro štěstí – mládě
+
+Kam: Hnízdo – novoroční tvor (fáze mládě); tělo pro výrazy a animace, v hnízdě, v Sovím lese a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotovou dospělou `hnizdo-zelvicka-5.png` (č. 1505).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 2 of 5 – small baby: a round chubby body, a big head and big eyes in the species' eye color, still very young but clearly a little older than a newly hatched baby (a slightly longer body, limbs and tail), the shell a little bigger and turning golden brown, the four-leaf clover on it small but clear. Important: still a tiny baby turtle, NO sparkler and NO accessories. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1503. `hnizdo-zelvicka-3.png` – Želvička pro štěstí – odrostlé mládě
+
+Kam: Hnízdo – novoroční tvor (fáze odrostlé mládě); tělo pro výrazy a animace, v hnízdě, v Sovím lese a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotovou dospělou `hnizdo-zelvicka-5.png` (č. 1505).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 3 of 5 – chubby clumsy youngster, clearly still a baby: a round plump body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy, the shell rounder and smoother than an adult's, with the four-leaf clover clearly visible. Important: NO sparkler and NO accessories yet. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1504. `hnizdo-zelvicka-4.png` – Želvička pro štěstí – dospívající
+
+Kam: Hnízdo – novoroční tvor (fáze dospívající); tělo pro výrazy a animace, v hnízdě, v Sovím lese a ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotovou dospělou `hnizdo-zelvicka-5.png` (č. 1505).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real young turtle (a small land tortoise), drawn as a friendly cartoon animal. Pose (identical in every image of this set): standing on its four short legs in a three-quarter view turned slightly to the right, the head raised and turned to face the viewer, the domed shell clearly visible from the side and a little from above so the top of the shell can be seen, all four feet and the short tail visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, mouth closed, calm content expression. No ground, no water, no nest, no sand, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a cute turtle with smooth olive-green skin, a round friendly face with a small smiling mouth, round dark brown eyes with a white shine (drawn bigger than in reality for a friendly look), a high domed shell in warm golden brown with darker green-brown plates outlined in dark brown, and ONE bright green four-leaf clover clearly painted in the middle of the top of the shell, a pale cream-yellow belly plate, short sturdy legs with small rounded claws, a short pointed tail. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a youngster, a bit awkward, long legs, almost the full adult look and markings, the head slightly larger than an adult's, a curious, slightly unsure look, the shell almost as high as an adult's. Important: NO sparkler yet. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### Želvička – výrazy (č. 1506–1525)
+
+Každé tělo dostane 4 výrazy jako úpravu hotového obrázku: přiložit **jen** dané tělo. Prompty jsou stejné jako v oddílech 46 a 48 (u dospělé zůstane prskavka beze změny, mění se jen oči):
+
+**Výraz `zavrene` – zavřené oči (spánek, mrknutí)** (soubor `<tělo>-zavrene.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes peacefully closed, drawn as gentle downward-curved lines, the eyelids in the surrounding skin, scale, metal or feather color, a relaxed sleepy face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**Výraz `stastne` – šťastné oči** (soubor `<tělo>-stastne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes happily squeezed shut as upward-curved arcs like ^ ^, a joyful smiling face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**Výraz `smutne` – smutné oči** (soubor `<tělo>-smutne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes open but sad: the eyelids drooping halfway down towards the outer corners, the pupils looking slightly down, a small shine in the eyes, a sad face, no tears. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**Výraz `velke` – velké lesklé oči (hlad, překvapení)** (soubor `<tělo>-velke.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes opened extra wide and round with large pupils and two big white sparkle highlights in each eye, an eager hopeful look. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1506 | `hnizdo-zelvicka-1-zavrene.png` | `hnizdo-zelvicka-1.png` (Želvička – mláďátko) |
+| 1507 | `hnizdo-zelvicka-1-stastne.png` | `hnizdo-zelvicka-1.png` (Želvička – mláďátko) |
+| 1508 | `hnizdo-zelvicka-1-smutne.png` | `hnizdo-zelvicka-1.png` (Želvička – mláďátko) |
+| 1509 | `hnizdo-zelvicka-1-velke.png` | `hnizdo-zelvicka-1.png` (Želvička – mláďátko) |
+| 1510 | `hnizdo-zelvicka-2-zavrene.png` | `hnizdo-zelvicka-2.png` (Želvička – mládě) |
+| 1511 | `hnizdo-zelvicka-2-stastne.png` | `hnizdo-zelvicka-2.png` (Želvička – mládě) |
+| 1512 | `hnizdo-zelvicka-2-smutne.png` | `hnizdo-zelvicka-2.png` (Želvička – mládě) |
+| 1513 | `hnizdo-zelvicka-2-velke.png` | `hnizdo-zelvicka-2.png` (Želvička – mládě) |
+| 1514 | `hnizdo-zelvicka-3-zavrene.png` | `hnizdo-zelvicka-3.png` (Želvička – odrostlé mládě) |
+| 1515 | `hnizdo-zelvicka-3-stastne.png` | `hnizdo-zelvicka-3.png` (Želvička – odrostlé mládě) |
+| 1516 | `hnizdo-zelvicka-3-smutne.png` | `hnizdo-zelvicka-3.png` (Želvička – odrostlé mládě) |
+| 1517 | `hnizdo-zelvicka-3-velke.png` | `hnizdo-zelvicka-3.png` (Želvička – odrostlé mládě) |
+| 1518 | `hnizdo-zelvicka-4-zavrene.png` | `hnizdo-zelvicka-4.png` (Želvička – dospívající) |
+| 1519 | `hnizdo-zelvicka-4-stastne.png` | `hnizdo-zelvicka-4.png` (Želvička – dospívající) |
+| 1520 | `hnizdo-zelvicka-4-smutne.png` | `hnizdo-zelvicka-4.png` (Želvička – dospívající) |
+| 1521 | `hnizdo-zelvicka-4-velke.png` | `hnizdo-zelvicka-4.png` (Želvička – dospívající) |
+| 1522 | `hnizdo-zelvicka-5-zavrene.png` | `hnizdo-zelvicka-5.png` (Želvička – dospělá) |
+| 1523 | `hnizdo-zelvicka-5-stastne.png` | `hnizdo-zelvicka-5.png` (Želvička – dospělá) |
+| 1524 | `hnizdo-zelvicka-5-smutne.png` | `hnizdo-zelvicka-5.png` (Želvička – dospělá) |
+| 1525 | `hnizdo-zelvicka-5-velke.png` | `hnizdo-zelvicka-5.png` (Želvička – dospělá) |
+
+### Ikona karty (č. 1526)
+
+### 1526. `pulnocni-vyzva.png` – Půlnoční výzva
+
+Kam: záložka Dnes (karta Půlnoční výzvy, 31. 12. a 1. 1.), úvod a výsledek výzvy, štítek v hlavičce během hry. Do `branding/ikony/`, převést `python3 scripts/topic-icons.py pulnocni-vyzva`. Karta je tmavomodrá jako noční nebe, ikona na ní musí být dobře vidět. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl and do not copy any existing cartoon or game artwork. Subject: one very simple, bold, chunky round golden alarm clock with two little bells on top, its face cream-white with both hands pointing straight up to twelve (midnight), and behind its upper right edge one bright firework burst in magenta and gold with a few simple star sparks; the clock outline stays clearly separated from the firework. No numbers on the clock face, no text, no extra props, no small details. Must stay clearly readable as a tiny 28 px icon on a dark navy card. Colors: warm gold, cream white, magenta, a touch of light blue. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```

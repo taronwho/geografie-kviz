@@ -45,7 +45,7 @@
     const kindWord = (c) => (c && Nest.isSuperSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     const adultWord = (c) => `${fem(c, 'Dospělá', 'Dospělý')} ${kindWord(c)}`;
     const tint = (scope) => {
@@ -2476,6 +2476,7 @@
             const krm = here() === 'krmitko';
             const home = krm ? 'krmítko' : 'hnízdo';
             const placeTools = `<div class="flex flex-wrap gap-1">${b('data-nest-dev="empty"', krm ? 'Prázdné krmítko' : 'Prázdné hnízdo', v ? '' : 'opacity-40')}${b('data-nest-dev="to-forest"', 'Dospělého do lesa', v && v.adult ? '' : 'opacity-40')}${b(`data-nest-dev="from-forest"`, `Z lesa do: ${home} (${adults})`, adults ? '' : 'opacity-40')}</div>
+                <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Nový rok:</span>${b('data-nest-dev="egg-newyear"', 'Novoroční vejce do hnízda')}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Vánoce:</span>${b('data-nest-dev="egg-xmas"', 'Vánoční vejce do krmítka')}${b(`data-nest-dev="xmas" aria-pressed="${devXmas}"`, devXmas ? 'Ozdoby: zapnuté' : 'Ozdoby: podle data', devXmas ? '!bg-amber-500 !text-white' : '')}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Dečky (teplo vejce): <span data-dev-warm class="tabular-nums">${warmN}</span></span>${b('data-nest-dev="warm-add"', '+5 deček')}${b('data-nest-dev="warm-none"', 'Bez deček', warmN ? '' : 'opacity-40')}</div>`;
             const body = `
@@ -2530,6 +2531,7 @@
                 // Vejce Vánočního tvora jde do krmítka: obrazovka se přepne tam
                 if (result.ok) { const fresh = Object.keys(result.state.c).find(key => !state.c[key]); if (fresh) view = result.state.c[fresh].w === 'krmitko' ? 'krmitko' : 'nest'; }
             }
+            else if (kind === 'egg-newyear') { result = Nest.devEgg(state, t, { s: Nest.MIDNIGHT_EGG, c: 'kremova', sp: '' }, now()); devCrack = 0; view = 'nest'; }
             else if (kind === 'egg-xmas') { result = Nest.devEgg(state, t, { s: 'vanocni', c: 'kremova', sp: '' }, now()); devCrack = 0; view = 'krmitko'; }
             else if (kind === 'egg-store') result = Nest.devGive(state, t, { eggs: [egg] }, now());
             else if (kind === 'phase') { result = Nest.devPhase(state, t, value === 'ready' ? 'ready' : Number(value), now(), place); devCrack = 0; }
@@ -3191,6 +3193,19 @@
             } catch (error) { return null; }
         };
 
+        // Půlnoční výzva (app.js po splněné výzvě): Novoroční vejce jednou za Silvestr do prázdného hnízda, jinak do skladu; vrací odměnu, nebo null
+        const midnight = (ctx = {}) => {
+            try {
+                const result = Nest.midnightReward(load(), { today: today(), now: now(), ...ctx });
+                if (!result.grant) return null;
+                save(result.state);
+                const eg = result.state.c[result.grant.id].eg;
+                if ((view === 'nest' || view === 'krmitko') && root() && !busy) render();
+                return { ...result.grant, name: Nest.eggName(eg), hint: Nest.eggHint(result.state.c[result.grant.id]), art: eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') };
+            } catch (error) { return null; }
+        };
+        const midnightDone = (season) => { try { return Nest.midnightDone(load(), season); } catch (error) { return false; } };
+
         const actions = {
             'nest-open': () => open(rowPlace()),
             'nest-switch': (button) => { const to = button.dataset.to === 'krmitko' ? 'krmitko' : 'nest'; if (deps.touch) deps.touch(); switchTo(to, to === 'krmitko' ? 1 : -1); },
@@ -3286,7 +3301,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, place, home, reward, tournament, actions, tint, offerChip, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, place, home, reward, tournament, midnight, midnightDone, actions, tint, offerChip, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

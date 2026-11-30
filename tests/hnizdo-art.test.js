@@ -27,8 +27,10 @@ const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pru
     'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke'];
 const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
 // Super vzácná vejce (barevná, bez masek přebarvení) a jejich skořápky na líhnutí, vyříznuté z vejce
-const THEMED = Object.keys(Nest.SUPER_EGGS).map(id => `vejce-${id}`);
-const THEMED_SHELLS = Object.keys(Nest.SUPER_EGGS).flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
+// (vejce, které má zatím jen zástupný obrázek jiného vejce, SUPER_EGGS[…].stand, tu chybí: přibude se svým obrázkem, docs/OBRAZKY.md oddíl 51)
+const OWN_EGGS = Object.keys(Nest.SUPER_EGGS).filter(id => !Nest.SUPER_EGGS[id].stand);
+const THEMED = OWN_EGGS.map(id => `vejce-${id}`);
+const THEMED_SHELLS = OWN_EGGS.flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
 const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
 const PATTERNED = EGGS.filter(name => !name.endsWith('-hladke'));
 const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTERNED.map(name => `${name}-vzor`));
@@ -67,8 +69,11 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
-    // Všech 25 druhů (13 sov, 11 super vzácných tvorů a Vánoční hýlek), bez křídel jen 4 tvorové
-    assert.deepEqual(SPECIES, [...Nest.SPECIES_IDS].sort());
+    // Všech 25 druhů s vlastními obrázky (13 sov, 11 super vzácných tvorů a Vánoční hýlek), bez křídel jen 4 tvorové. Druh se zástupnými
+    // obrázky jiného druhu (SPECIES[…].stand: Novoroční želvička, dokud nejsou obrázky z oddílu 51) tu chybí a hra kreslí ten zástupný.
+    assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand).sort());
+    for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
+    for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot']);
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]);

@@ -517,3 +517,38 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   sloučení bere sjednocené pamlsky a barvu z kteréhokoli zařízení. Účet ukládá Hnízdo jako dosud v `bonus-sync.js`, schéma
   databáze se nemění.
 - **Tipy Mudrlanta**: Barevné pamlsky (plameňáci) a Album sbírky.
+
+## 20. Novoroční želvička a Půlnoční výzva (30. 11. 2026)
+
+Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají koupit ani vylosovat, jen vyhrát v silvestrovském kvízu.
+
+- **Tvor**: **Želvička pro štěstí** (`nest.js` `SPECIES.zelvicka`): roztomilá želvička se čtyřlístkem na krunýři, dospělá drží
+  v tlapce prskavku. Ženský rod (`g: 'f'`: „Je spokojená“, fáze Dospělá), bez křídel (protřepe se kódem jako holátko), vlastní
+  hlášky při rozjaření (`PET_CALLS`: „Ťap-ťap!“, „Pomaloučku!“, „Hodně štěstí!“, „Prsk-prsk!“), roste jako ostatní super tvorové
+  (70 dní péče) a bydlí v hnízdě. Fakt pro děti: želvy kladou kožovitá vejce do písku nebo hlíny, mláďata se vyhrabou sama, některé
+  želvy se dožívají přes sto let, proto jsou symbolem štěstí a dlouhého života; čtyřlístek je mezi trojlístky jetele vzácný.
+- **Barvy**: jako ostatní super tvorové (`COLORS`, pamlsky, Album sbírky). V Albu je želvička až po objevení (vylíhnutí), jako všichni.
+  Pravidlo přebarvení je ve `scripts/hnizdo-barvy.py` (zelená kůže a krunýř); spustí se, až budou obrázky.
+- **Vejce**: **Novoroční vejce** (`SUPER_EGGS.novorocni`): kožovité, zelenozlaté, posázené malými čtyřlístky. Popis mluví jen
+  o vejci (žádné „Že by…“). Sváteční (`season: 'novyrok'`), takže ho `superPick` nikdy nevybere a Kvíz dne ho nedává.
+- **Jak se získá: Půlnoční výzva** (`midnight.js`, napojení v `app.js` v oddílu Bleskovka a Přežití, druh režimu `midnight`):
+  - Hraje se **31. 12. od 18:00 do 1. 1. 23:59** pražského času. 31. 12. do 18:00 ukáže záložka Dnes upoutávku („Dnes od 18:00“),
+    jindy karta není. Karta je nahoře v Dnešních výzvách jako noční nebe se zlatým okrajem (na 360×640 se záložka vejde bez posouvání).
+  - **12 úderů půlnoci**: 12 otázek, každá z jiného tématu (ze všech témat, pořadí náhodné v každém pokusu), vždy výběr ze 4 možností,
+    bez nápověd a bez spěchu; po odpovědi karta s popisem z Wikipedie a dál tlačítkem (jako Přežití). Prvních 8 úderů ze známých
+    položek, poslední 4 i z méně známých (střední obtížnost). Údery 4, 8 a 11 dají přednost položce s **kulatým výročím** v roce
+    Silvestra (25, 50, 75… let od roku položky v datech, `f.y`: rok vzniku, vydání, nástupu) a karta odpovědi to ukáže štítkem
+    („Kulaté výročí: rok 1926, letos je to 100 let“). Události uplynulého roku v datech nejsou, proto výročí a pestrý mix.
+  - **Laťka**: dohrát všech 12 a odpovědět správně aspoň na **6**. Pak Mudrlant dá **Novoroční vejce** (`Nest.midnightReward`):
+    do prázdného hnízda (s 2 dečkami na zahřátí), jinak do skladu i nad limit (nikdy nevychladne). Kdo Hnízdo ještě nemá, s vejcem
+    ho začne. Jednou za Silvestr: klíč odměny `pulnoc|<rok>` hlídá i dvě zařízení (sloučení). Hrát jde znovu, kolikrát hráč chce:
+    o rekord a XP (+4 XP za správnou odpověď, za Silvestr nejvýš 150 XP, +50 XP za první splnění).
+  - Stav výzvy (pokusy, rekord, XP) je jen v zařízení (`mudrlant.pulnoc`); vejce v Hnízdě se synchronizuje s účtem jako dosud.
+    **Server ani schéma databáze se nemění.**
+- **Vývojářský režim**: v Nastavení řádek Půlnoční výzva (Hrát kdykoli, Hrát teď, Novoroční vejce) a v panelu Vývojář v Hnízdě
+  Novoroční vejce do hnízda. Vejce z vývojářských nástrojů jde se zkušebním postupem (Vrátit můj postup ho vezme zpět).
+- **Obrázky** (`docs/OBRAZKY.md` oddíl 51): dokud nejsou, kreslí hra zástupně ptakopyska (`SPECIES.zelvicka.stand`) a Říční vejce
+  (`SUPER_EGGS.novorocni.stand`) přebarvené do zelena (`src/input.css` `[data-owl^="zelvicka"]`, `[data-super-egg="novorocni"]`);
+  karta výzvy má zástupně sovu s oslavou (`midnight.js` `ART`). Až obrázky budou: `python3 scripts/hnizdo-art.py`,
+  `python3 scripts/hnizdo-barvy.py zelvicka`, smazat `stand` a přebarvení v CSS, v `midnight.js` dát `ART = ART_FINAL`.
+- **Tip Mudrlanta**: Půlnoční výzva (jen v jejím čase, tvora neprozradí).

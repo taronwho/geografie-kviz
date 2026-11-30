@@ -40,6 +40,8 @@ const APP_SHELL = [
     'data/countries.json', 'data/world.json', 'data/mapa.json', 'data/mapa-tvary.json', 'data/mapa-opravy.json', 'data/regiony.json', 'data/photo-text.json', 'data/photo-masks.json',
     // Režimy Bleskovka a Přežití, zvuky a vibrace
     'modes.js', 'sound.js',
+    // Půlnoční výzva (silvestrovský kvíz za Novoroční vejce)
+    'midnight.js',
     // Jednohubka (jedna otázka na jedno klepnutí)
     'snack.js',
     // Odškrtávací seznam okruhu a Můj obor v Učení

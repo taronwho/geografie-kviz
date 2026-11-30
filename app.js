@@ -29,6 +29,8 @@
     const Stats = window.MudrlantStatistiky || null;
     // Režimy Bleskovka a Přežití (modes.js) a zvuky s vibracemi (sound.js); bez skriptu se jen nenabídnou, hra zůstane potichu
     const Modes = window.MudrlantModes || null;
+    // Půlnoční výzva (midnight.js): silvestrovský kvíz za Novoroční vejce, jen 31. 12. od 18:00 do 1. 1.; bez skriptu (nebo modes.js) se nenabídne
+    const Midnight = window.MudrlantMidnight || null;
     // Minihra Seřaď to (sorting.js): klidné řazení karet podle vlastnosti, bez časovače; bez skriptu se jen nenabídne
     const Sorting = window.MudrlantSorting || null;
     const Sound = window.MudrlantSound || null;
@@ -1281,6 +1283,8 @@
     // Mudrlant stárne: náhled podoby sovy ve vývojářském režimu (jen v zařízení, do účtu se neuloží; Podle dní = skutečný stupeň)
     let devAgeNow = null;
     const devAgeRow = () => `<div data-dev-age class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Věk sovy: náhled</span>${[[null, 'Podle dní'], ...Look.AGE_STAGES.map(item => [item.stage, String(item.stage)])].map(([stage, text]) => `<button type="button" data-dev="age:${stage === null ? 'auto' : stage}" aria-pressed="${devAgeNow === stage}" title="${escapeHtml(stage === null ? 'Podle dní ve hře' : Look.AGE_STAGES[stage - 1].title)}" class="min-w-[2rem] rounded-lg px-1.5 py-1 text-[11px] font-black ${devAgeNow === stage ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${text}</button>`).join('')}</div>`;
+    // Půlnoční výzva na zkoušku: hrát kdykoli (přepínač) a Novoroční vejce do hnízda hned (se zálohou Hnízda jako ostatní nástroje Hnízda)
+    const devMidnightRow = () => `<div data-dev-midnight class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Půlnoční výzva</span><button type="button" data-dev="midnight-force" aria-pressed="${midnightForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${midnightForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${midnightForced() ? 'Kdykoli: zapnuto' : 'Hrát kdykoli'}</button><button type="button" data-dev="midnight-play" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Hrát teď</button><button type="button" data-dev="midnight-egg" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Novoroční vejce</button></div>`;
     const renderDevPanel = () => !devOn() ? '' : `
         <div class="mt-3 rounded-2xl border-2 border-dashed border-amber-400/70 p-2.5">
             <p class="mb-1.5 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojářský režim</span><span class="font-bold normal-case tracking-normal">${devPlain() ? 'zkušební odměny' : devActive() ? 'zkušební postup' : 'tvůj postup'}</span></p>
@@ -1288,6 +1292,7 @@
             <div class="flex flex-wrap gap-1">${[['all', 'Odemknout úplně vše'], ['chest', 'Otevřít Truhlu Mudrlanta'], ['season', 'Sezóna: všech 20 stupňů'], ['max', 'Vše (úr. 100)'], ['level:10', 'Úr. 10'], ['level:25', 'Úr. 25'], ['level:50', 'Úr. 50'], ['level:75', 'Úr. 75'], ['badges', 'Všechny odznaky'], ['nobadges', 'Žádné odznaky'], ['nostars', 'Vymazat hvězdičky'], ['bulb', 'Vrátit žárovku'], ['tips', 'Obnovit tipy'], ['gold', 'Příští otázka zlatá'], ['gold-chest', 'Otevřít Zlatou truhlu'], ...(Prestige ? [['prestige', 'Prestiž na zkoušku']] : [])].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">${label}</button>`).join('')}${devActive() ? '<button type="button" data-dev="restore" class="rounded-lg bg-amber-700 px-2 py-1 text-[11px] font-black text-white active:scale-95">Vrátit můj postup</button>' : ''}${devSeasonFrozen() ? '<button type="button" data-dev="keep" title="Ukončí zkoušku, odměny vrátí a XP i odznaky z doby zkoušky nechá (jen když jsi neměnil úroveň ani odznaky)" class="rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-900 ring-1 ring-amber-400 active:scale-95 dark:bg-amber-900/40 dark:text-amber-100">Ukončit zkoušku, XP nechat</button>' : ''}</div>
             ${Prestige ? devPrestigeRow() : ''}
             ${Look && Look.setDevAge ? devAgeRow() : ''}
+            ${Midnight ? devMidnightRow() : ''}
             ${Social ? `<p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Turnaj (boti)</p>
             <div class="flex flex-wrap gap-1">${[['tour-bots', '+31 botů'], ['tour-start', 'Spustit hned'], ['tour-play', 'Boti odehrají kolo'], ['tour-next', 'Další kolo'], ['tour-reset', 'Smazat odehraný turnaj'], ['tour-clear', 'Smazat boty']].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-900 active:scale-95 dark:bg-emerald-900/50 dark:text-emerald-100">${label}</button>`).join('')}</div>
             <p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Speciální turnaj a hlasování</p>
@@ -2453,6 +2458,24 @@
             if (devButton && devButton.dataset.dev === 'sp-poll-set') { closeSettings(); openPollSetup(); return; }
             if (devButton && devButton.dataset.dev.startsWith('sp-')) { devTournamentAction(devButton.dataset.dev); return; }
             if (devButton && devButton.dataset.dev === 'errors') { closeSettings(); openClientErrors(); return; }
+            if (devButton && devButton.dataset.dev === 'midnight-force') {
+                try { if (midnightForced()) localStorage.removeItem(DEV_MIDNIGHT); else localStorage.setItem(DEV_MIDNIGHT, '1'); } catch (e) { /* bez úložiště nic */ }
+                openSettings(midnightForced() ? 'Půlnoční výzva jde hrát kdykoli' : 'Půlnoční výzva podle data', '[data-dev="midnight-force"]');
+                return;
+            }
+            if (devButton && devButton.dataset.dev === 'midnight-play') {
+                try { localStorage.setItem(DEV_MIDNIGHT, '1'); } catch (e) { /* bez úložiště nic */ }
+                closeSettings();
+                openMidnight();
+                return;
+            }
+            if (devButton && devButton.dataset.dev === 'midnight-egg') {
+                const season = Midnight.windowOf(Date.now(), { force: true }).season;
+                devApply('nest');
+                const got = nestCtl && nestCtl.midnight ? nestCtl.midnight({ season }) : null;
+                openSettings(got ? `Novoroční vejce: ${got.place === 'nest' ? 'v hnízdě' : 've skladu'}` : 'Novoroční vejce letos už je (Vrátit můj postup ho vezme zpět)', '[data-dev="midnight-egg"]');
+                return;
+            }
             if (devButton && devButton.dataset.dev === 'push-diag') { openPushDiagnostics(); return; }
             if (devButton && devButton.dataset.dev === 'push-local') { devPushLocal(); return; }
             if (devButton && devButton.dataset.dev === 'push-server') { devPushServer(); return; }
@@ -2819,7 +2842,7 @@
     const updateControlsUI = () => {
         // Procvičování okruhu nebo chyb patří k učení
         const fromLearn = mode === 'practice' && (pool.kind === 'collection' || pool.kind === 'mistakes' || pool.kind === 'review' || pool.kind === 'obor');
-        const section = screen === 'learn' ? 'learn' : screen === 'mode' ? 'practice' : screen === 'round' ? (mode === 'daily' || mode === 'challenge' || mode === 'quiz' ? 'home' : fromLearn ? 'learn' : 'practice') : 'home';
+        const section = screen === 'learn' ? 'learn' : screen === 'mode' ? (modeGame && modeGame.kind === 'midnight' ? 'home' : 'practice') : screen === 'round' ? (mode === 'daily' || mode === 'challenge' || mode === 'quiz' ? 'home' : fromLearn ? 'learn' : 'practice') : 'home';
         updateProfileButton();
         const settingsButton = document.getElementById('btn-settings');
         settingsButton.disabled = isLoading;
@@ -3404,7 +3427,8 @@
     };
     const specialsSection = () => {
         // Minihry dne mezi denními hrami, před týdenním Bossem
-        const rows = [quizHomeCard(), chainHomeTile(), mysteryHomeCard(), minisHomeRow(), bossHomeTile()].filter(Boolean);
+        // Půlnoční výzva (jen 31. 12. a 1. 1.) nahoře, ať je vidět
+        const rows = [midnightHomeTile(), quizHomeCard(), chainHomeTile(), mysteryHomeCard(), minisHomeRow(), bossHomeTile()].filter(Boolean);
         if (!rows.length) return '';
         // Výzvy se počítají po řádcích i polovinách řádku (Minihry dne); zvýrazní se první nehotová
         const count = (html, text) => html.split(text).length - 1;
@@ -4933,7 +4957,7 @@
         // Otevřené okno (třeba rozpis otázek po výzvě, nebo Nastavení, kde hráč obléká Mudrlanta) má přednost: oslavy počkají, až se zavře
         if (document.getElementById('dialog-overlay') || document.getElementById('settings-overlay')) return false;
         if (screen === 'snack') return !snackCtl || snackCtl.calm();
-        if (mode === 'blitz' || mode === 'survival') return !modeGame || modeGame.phase === 'result' || screen !== 'mode';
+        if (mode === 'blitz' || mode === 'survival' || mode === 'midnight') return !modeGame || modeGame.phase === 'result' || screen !== 'mode';
         // Boss týdne: během souboje ne, na úvodu a výsledku ano
         if (screen === 'boss') return !bossFight;
         if (screen === 'boss-done') return true;
@@ -7803,6 +7827,7 @@
     // Štítek v hlavičce: režim a téma v barvě tématu (při mixu téma právě hrané otázky); klepnutím nic nemění
     const modePlace = (game) => {
         const def = Modes.MODES[game.kind];
+        if (game.kind === 'midnight') return { icon: def.icon, art: MODE_ART.midnight, text: game.asked && game.phase !== 'result' ? `${def.title} · ${Math.min(game.asked, def.questions)}/${def.questions}` : def.title, topic: current && (game.phase === 'question' || game.phase === 'feedback') ? TOPIC_BY_ID[current.topic] : null };
         const scopeTopic = modeTopicOf(game);
         const playing = current && (game.phase === 'question' || game.phase === 'feedback') ? TOPIC_BY_ID[current.topic] : null;
         return { icon: def.icon, art: MODE_ART[game.kind], text: `${def.title} · ${scopeTopic.title}`, topic: playing || scopeTopic };
@@ -7837,6 +7862,8 @@
     };
     const startModeGame = (kind = modeGame && modeGame.kind, gamePool = modeGame && modeGame.pool) => {
         if (!Modes || !Modes.MODES[kind] || !gamePool) return;
+        // Půlnoční výzva jen v jejím čase (31. 12. od 18:00 do 1. 1.; ve vývojářském režimu kdykoli)
+        if (kind === 'midnight' && !midnightOpen()) { showToast('Půlnoční výzva se hraje 31. 12. od 18:00 do 1. 1.'); leaveMode(); return; }
         const def = Modes.MODES[kind];
         stopModeTimers();
         closePlaceInfo();
@@ -7848,7 +7875,9 @@
             kind, pool: { ...gamePool }, scope: Modes.scopeOf(gamePool), phase: 'loading',
             score: 0, asked: 0, wrong: 0, lives: def.lives || 0, picked: null, penalty: false, lostLife: false,
             clock: kind === 'blitz' ? Modes.createClock(def.seconds) : null, shown: def.seconds || 0,
-            seen: new Set(), missed: [], next: null, outcome: null, xp: null
+            seen: new Set(), missed: [], next: null, outcome: null, xp: null,
+            // Půlnoční výzva: 12 témat (každé jednou), rok Silvestra a kolik otázek už se chystalo (úder další připravované)
+            ...(kind === 'midnight' ? { topics: Midnight.topicsFor(TOPICS.map(topic => topic.id)), season: midnightWindow().season, queued: 0, lives: 1 } : {})
         };
         modeTimer = setInterval(modeTick, 100);
         showNextModeQuestion(modeGame);
@@ -7883,15 +7912,19 @@
 
     // Další otázka: položka z vybraných kategorií (mix: náhodné téma z vybraných), bez opakování v jedné hře.
     // Bleskovka bere známost z výběru, Přežití podle počtu položených otázek (modes.js: survivalTier).
+    // Půlnoční výzva: úder (slot) určí téma (každé jednou, ze všech témat), obtížnost (Midnight.tierOf) a u výročních úderů přednost
+    // položce s kulatým výročím v roce Silvestra (štítek nad kartou odpovědi, data.midnightNote)
     const prepareModeQuestion = async (game) => {
         const history = readJson(KEYS.history) || [];
+        const slot = game.kind === 'midnight' ? game.queued++ : -1;
         for (let attempt = 0; attempt < 4; attempt++) {
-            const topicId = game.pool.kind === 'topic' ? game.pool.topic : pickRandom(settings.topics, Math.random);
+            const topicId = slot >= 0 ? game.topics[(slot + attempt) % game.topics.length] : game.pool.kind === 'topic' ? game.pool.topic : pickRandom(settings.topics, Math.random);
             const ctx = await loadTopic(topicId);
-            const chosen = selectedCategories(ctx.topic);
+            const chosen = slot >= 0 ? ctx.topic.categories.map(category => category.key) : selectedCategories(ctx.topic);
             const inCategories = ctx.items.filter(item => chosen.includes(item.c));
             const base = inCategories.length ? inCategories : ctx.items;
-            const tiered = filterItems(base, { tier: game.kind === 'survival' ? Modes.survivalTier(game.asked, Math.random) : settings.tier });
+            const jubilee = slot >= 0 && Midnight.isAnniversarySlot(slot) ? filterItems(base, { tier: 'known' }).filter(item => Midnight.anniversary(item, game.season) && !game.seen.has(`${topicId}:${item.q}`)) : [];
+            const tiered = jubilee.length ? jubilee : filterItems(base, { tier: slot >= 0 ? Midnight.tierOf(slot) : game.kind === 'survival' ? Modes.survivalTier(game.asked, Math.random) : settings.tier });
             const candidates = tiered.length ? tiered : base;
             const fresh = candidates.filter(item => !game.seen.has(`${topicId}:${item.q}`));
             const item = pickItem(fresh.length ? fresh : candidates, Math.random, history, ctx.topic.categories.map(category => category.key), null, { balanced: true });
@@ -7901,6 +7934,7 @@
             // Jen otázky s výběrem z možností; chudý popis (bez nápověd by nešlo odpovědět) nejvýš dvakrát vymění
             if (!Modes.playable(data) || (data.thin && attempt < 2 && !wikiPaused())) continue;
             rememberPlayed(item);
+            if (slot >= 0) data.midnightNote = Midnight.anniversaryText(item, game.season);
             return data;
         }
         throw new Error('Není z čeho vybírat');
@@ -7938,8 +7972,8 @@
         current = slot.data;
         round = { hintLevel: 1, variant: 'choices', answered: false, correct: false, points: 0, typed: false, answer: null, gaveUp: false, review: false, gold: rollGold(game.kind) };
         renderModeScreen();
-        // Další otázka se chystá hned, dokud hráč přemýšlí
-        game.next = queueModeQuestion(game);
+        // Další otázka se chystá hned, dokud hráč přemýšlí (Půlnoční výzva po posledním úderu už ne)
+        game.next = game.kind === 'midnight' && game.asked >= Modes.MODES.midnight.questions ? null : queueModeQuestion(game);
     };
 
     // Hodiny Bleskovky: běží, jen když je vidět otázka (ne při načítání, po odpovědi, ve skryté aplikaci ani pod otevřeným oknem)
@@ -8010,7 +8044,7 @@
         game.answeredAt = now;
         renderModeScreen();
         if (round.gold) goldModeAnswer(game, Boolean(choice.correct));
-        const over = game.kind === 'survival' ? game.lives <= 0 : Modes.clockLeft(game.clock, now) <= 0;
+        const over = game.kind === 'blitz' ? Modes.clockLeft(game.clock, now) <= 0 : !modeGoesOn(game);
         if (modeReads(game)) return;
         modeFeedbackTimer = setTimeout(() => {
             if (!modeLive(game) || game.phase !== 'feedback') return;
@@ -8019,12 +8053,14 @@
         }, choice.correct ? def.feedback.correct : def.feedback.wrong);
     };
     // Režim s kartou odpovědi po každé otázce (Přežití); Bleskovka jde po krátkém ukázání správné odpovědi rovnou dál
-    const modeReads = (game) => Boolean(game) && game.kind === 'survival';
+    const modeReads = (game) => Boolean(game) && (game.kind === 'survival' || game.kind === 'midnight');
+    // Jde po kartě odpovědi další otázka? Přežití dokud zbývá život, Půlnoční výzva do 12. úderu
+    const modeGoesOn = (game) => (game.kind === 'midnight' ? game.asked < Modes.MODES.midnight.questions : game.lives > 0);
     // Další otázka po kartě odpovědi (po posledním životě výsledek hry); dvojí klepnutí na možnost ji hned nepřeskočí
     const nextModeQuestion = () => {
         const game = modeGame;
         if (!modeLive(game) || game.phase !== 'feedback' || !modeReads(game) || Date.now() - (game.answeredAt || 0) < 400) return;
-        if (game.lives <= 0) finishModeGame(game);
+        if (!modeGoesOn(game)) finishModeGame(game);
         else showNextModeQuestion(game);
     };
     // Chyby a procvičování jako v běžné hře: špatně = do Mých chyb a karta opakování, správně = z chyb pryč a do poznaných položek
@@ -8078,6 +8114,7 @@
             renderModeScreen();
             return;
         }
+        if (game.kind === 'midnight') { finishMidnight(game); return; }
         const def = Modes.MODES[game.kind];
         const outcome = Modes.finish(loadModeState(), game.kind, game.scope, game.score, getDayKey());
         writeJson(Modes.STORAGE_KEY, outcome.state);
@@ -8114,6 +8151,8 @@
     // --- Obrazovky režimu ---
     // Symbol režimu: vlastní ilustrace (Bleskovka, Přežití; jejich odznaky zůstávají odznakům); bez obrázku barevné kolečko s ikonou
     const MODE_ART = { blitz: 'rezim-bleskovka', survival: 'rezim-preziti' };
+    // Půlnoční výzva: obrázek z midnight.js (zatím zástupná sova s oslavou)
+    MODE_ART.midnight = Midnight ? Midnight.ART : 'sova-oslava';
     const modeBadge = (kind, cls = 'h-7 w-7', icon = 'h-4 w-4') => MODE_ART[kind]
         ? uiArt(MODE_ART[kind], cls)
         : `<span class="flex ${cls} shrink-0 items-center justify-center rounded-full ${MODE_BADGE[kind]}"><i data-lucide="${Modes.MODES[kind].icon}" class="${icon}"></i></span>`;
@@ -8125,6 +8164,7 @@
     const modeScoreChip = (game) => `<span class="flex shrink-0 items-center gap-1 rounded-xl bg-emerald-50 px-2.5 py-1.5 text-lg font-black tabular-nums leading-none text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-800" aria-label="Správně: ${game.score}"><i data-lucide="check" class="h-4 w-4"></i>${game.score}</span>`;
     // Horní řádek hry: Bleskovka = zbývající čas s pruhem, Přežití = srdíčka a obtížnost; vpravo počet správných
     const modeStatus = (game) => {
+        if (game.kind === 'midnight') return Midnight.statusHtml(game.asked, game.score);
         if (game.kind === 'blitz') {
             return `
                 <div data-mode-timer class="flex items-center gap-2.5">
@@ -8149,6 +8189,7 @@
             </div>`;
     };
     const renderModeIntro = (game) => {
+        if (game.kind === 'midnight') { renderMidnightIntro(); return; }
         const def = Modes.MODES[game.kind];
         const topic = modeTopicOf(game);
         const style = styleOf(topic);
@@ -8203,8 +8244,8 @@
         const quit = `<button type="button" data-action="mode-quit" class="${reading ? 'shrink-0' : 'mx-auto'} flex min-h-[2.75rem] items-center gap-2 px-3 text-sm font-semibold text-slate-500 underline-offset-4 hover:underline dark:text-slate-400"><i data-lucide="flag" class="h-4 w-4"></i> Ukončit hru</button>`;
         const bottom = !reading ? quit : `
             <div class="flex items-center gap-2">
-                ${game.lives > 0 ? quit : ''}
-                <button type="button" data-action="mode-next" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white shadow-lg ${style.button}">${game.lives > 0 ? 'Další otázka' : 'Výsledek hry'} <i data-lucide="${game.lives > 0 ? 'arrow-right' : 'trophy'}" class="h-5 w-5 shrink-0"></i></button>
+                ${modeGoesOn(game) ? quit : ''}
+                <button type="button" data-action="mode-next" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white shadow-lg ${style.button}">${modeGoesOn(game) ? 'Další otázka' : 'Výsledek hry'} <i data-lucide="${modeGoesOn(game) ? 'arrow-right' : 'trophy'}" class="h-5 w-5 shrink-0"></i></button>
             </div>`;
         appContent.innerHTML = `
             <div data-mode-question="${game.kind}" data-phase="${game.phase}" data-asked="${game.asked}" class="flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 pb-2 dark:bg-slate-900">
@@ -8213,6 +8254,7 @@
                     <span class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white shadow-sm ${style.solid}"><i data-lucide="${category.icon}" class="h-3 w-3"></i> ${escapeHtml(data.typeLabel)}</span>
                     <h2 class="text-[22px] font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(data.question.title)}</h2>
                 </div>
+                ${reading && game.kind === 'midnight' && data.midnightNote ? Midnight.noteHtml(data.midnightNote) : ''}
                 ${reading ? answerPanel(data) : questionPanel(data)}
                 <section class="${CARD} p-3"><div class="grid grid-cols-2 gap-2">${choices}</div></section>
                 <p class="sr-only" role="status">${escapeHtml(verdict)}</p>
@@ -8250,6 +8292,7 @@
         renderIcons(appContent);
     };
     const renderModeResult = (game) => {
+        if (game.kind === 'midnight') { renderMidnightResult(game); return; }
         const def = Modes.MODES[game.kind];
         const topic = modeTopicOf(game);
         const style = styleOf(topic);
@@ -8318,6 +8361,92 @@
             if (game.phase !== 'loading') appContent.scrollTo(0, 0);
         }
         updateControlsUI();
+    };
+
+    // --- Půlnoční výzva (midnight.js): silvestrovský kvíz za Novoroční vejce (docs/SOVICKA.md oddíl 20) ---
+    // Hraje se obrazovkami režimů (druh 'midnight': karta odpovědi po každé otázce jako Přežití); úvod a výsledek má vlastní.
+    // Čas určuje pražský čas zařízení (31. 12. od 18:00 do 1. 1. 23:59); ve vývojářském režimu jde přepínačem hrát kdykoli
+    // (DEV_MIDNIGHT) a vejce se pak dává se zkušebním postupem (Hnízdo se zazálohuje, Vrátit můj postup ho vrátí).
+    const DEV_MIDNIGHT = 'mudrlant.dev.pulnoc';
+    const midnightForced = () => { try { return devOn() && localStorage.getItem(DEV_MIDNIGHT) === '1'; } catch (e) { return false; } };
+    const midnightWindow = () => (Midnight ? Midnight.windowOf(Date.now(), { force: midnightForced() }) : { phase: '', season: 0 });
+    const midnightOpen = () => Boolean(Midnight && Modes && Modes.MODES.midnight) && midnightWindow().phase === 'open';
+    const loadMidnight = () => Midnight.parse(readJson(Midnight.KEY));
+    const midnightEgg = (season) => Boolean(nestCtl && nestCtl.midnightDone && nestCtl.midnightDone(season));
+    // Karta na záložce Dnes (mezi dnešními výzvami nahoře): 31. 12. před 18:00 upoutávka, pak výzva; jindy nic
+    const midnightHomeTile = () => {
+        if (!Midnight || !Modes || !Modes.MODES.midnight) return '';
+        const win = midnightWindow();
+        if (!win.phase) return '';
+        const row = Midnight.seasonOf(loadMidnight(), win.season);
+        const tile = Midnight.homeTile({ phase: win.phase, best: row.best, plays: row.plays, egg: midnightEgg(win.season) });
+        if (!tile) return '';
+        return specialTile({ id: 'midnight-card', action: 'midnight-open', art: Midnight.ART, title: tile.title, text: tile.text, cta: tile.cta, done: tile.done,
+            label: `${tile.title}: ${tile.text}`, attrs: `data-midnight-status="${tile.status}"`, doneIcon: 'circle-check' });
+    };
+    const openMidnight = () => {
+        if (!midnightOpen()) {
+            showToast(midnightWindow().phase === 'soon' ? `Půlnoční výzva začne dnes v ${Midnight.OPEN_HOUR}:00.` : 'Půlnoční výzva se hraje 31. 12. od 18:00 do 1. 1.');
+            return;
+        }
+        openModeIntro('midnight', { kind: 'mix' });
+    };
+    const renderMidnightIntro = () => {
+        const win = midnightWindow();
+        const row = Midnight.seasonOf(loadMidnight(), win.season);
+        appContent.innerHTML = Midnight.introHtml({ art: (cls) => uiArt(Midnight.ART, cls), egg: midnightEgg(win.season), best: row.best, plays: row.plays, season: win.season });
+    };
+    // Konec výzvy: rekord a XP (midnight.js), při splnění Novoroční vejce do Hnízda (jednou za Silvestr) s oslavou
+    const finishMidnight = (game) => {
+        const outcome = Midnight.finish(loadMidnight(), game.season, { score: game.score, asked: game.asked });
+        writeJson(Midnight.KEY, outcome.state);
+        game.outcome = outcome;
+        game.phase = 'result';
+        game.had = midnightEgg(game.season);
+        game.reward = null;
+        if (outcome.pass && !game.had && nestCtl && nestCtl.midnight) {
+            if (midnightForced()) devApply('nest');
+            game.reward = nestCtl.midnight({ season: game.season });
+        }
+        if (outcome.pass && Sound) { Sound.play('record'); Sound.vibrate('record'); }
+        game.xp = awardModeXp(outcome.xp, game);
+        renderModeScreen();
+        if (game.reward) showCelebration('vitez', 'Novoroční vejce!', game.reward.place === 'nest' ? 'Je v hnízdě, Mudrlant k němu přidal 2 dečky. Šťastný nový rok!' : 'Čeká ve skladu v Hnízdě a nikdy nevychladne. Šťastný nový rok!', null, game.reward.art);
+    };
+    const renderMidnightResult = (game) => {
+        const { outcome } = game;
+        const Q = Midnight.QUESTIONS;
+        const pass = outcome.pass;
+        const text = Midnight.verdictText({ score: game.score, asked: game.asked, reward: game.reward, had: game.had });
+        const missed = game.missed.filter(isKnownRef);
+        appContent.innerHTML = `
+            <div data-mode-result="midnight" data-midnight-pass="${pass ? 1 : 0}" class="fade-in flex min-h-full w-full flex-col bg-slate-50 dark:bg-slate-900">
+                <div class="flex flex-grow flex-col gap-3 p-4 short:gap-2.5 short:p-3">
+                    <div data-verdict tabindex="-1" class="midnight-sky relative flex items-center gap-3 overflow-hidden rounded-2xl p-3 text-white shadow-md outline-none">
+                        <span aria-hidden="true" class="midnight-stars absolute inset-0"></span>
+                        <span class="relative flex shrink-0">${game.reward ? game.reward.art : uiArt(pass ? Midnight.ART : 'sova-premysleni', 'h-20 w-20 -my-2')}</span>
+                        <div class="relative min-w-0 flex-1">
+                            <p class="text-[11px] font-black uppercase tracking-widest text-gold-200">Půlnoční výzva · Silvestr ${escapeHtml(game.season)}</p>
+                            <p class="mt-1 flex items-baseline gap-2"><span data-mode-score class="text-5xl font-black tabular-nums leading-none">${game.score}</span><span class="text-sm font-bold leading-tight text-gold-100">z ${Q} správně</span></p>
+                            ${outcome.record ? '<p data-mode-new-record class="mode-pop mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3 py-1 text-sm font-black text-brand-950 shadow"><i data-lucide="trophy" class="h-4 w-4"></i> Nový rekord!</p>' : ''}
+                        </div>
+                    </div>
+                    <p data-midnight-verdict class="rounded-2xl px-3 py-2 text-[13px] font-bold leading-snug ${pass ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200' : 'bg-gold-100 text-gold-900 dark:bg-gold-900/40 dark:text-gold-100'}">${escapeHtml(text)}</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        ${modeStat('Nejlépe', `${outcome.row.best}/${Q}`)}
+                        ${modeStat('Pokusů', outcome.row.plays)}
+                        ${modeStat('Na vejce', `${Midnight.PASS}/${Q}`)}
+                    </div>
+                    ${game.xp && (game.xp.total || game.xp.note) ? `<div data-mode-xp class="rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70">${xpLine(game.xp, 'text-slate-700 dark:text-slate-200')}${game.xp.note ? `<p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(game.xp.note)}</p>` : ''}</div>` : ''}
+                    ${missed.length ? `<p class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(`Co ti uteklo (${missed.length}): ${reviewEnabled() ? 'vrátí se ti v procvičování chyb' : 'najdeš v Mých chybách v Učení'}.`)}</p>` : ''}
+                </div>
+                <div class="sticky bottom-0 z-20 flex gap-2 border-t border-slate-200/70 bg-slate-50/95 px-4 pb-4 pt-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+                    <button type="button" data-action="mode-home" class="flex ${midnightOpen() ? 'shrink-0' : 'flex-1'} items-center justify-center gap-1.5 rounded-[1.2rem] bg-slate-200 px-4 py-3.5 text-base font-bold text-slate-700 transition-all active:scale-95 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="house" class="h-5 w-5"></i> Úvod</button>
+                    ${midnightOpen() ? '<button type="button" data-action="mode-again" class="btn-3d flex min-w-0 flex-1 items-center justify-center gap-2 rounded-[1.2rem] bg-brand-700 py-3.5 text-lg font-bold text-white shadow-lg transition-all active:scale-95 max-[389px]:text-base"><i data-lucide="repeat" class="h-5 w-5 shrink-0"></i> Hrát znovu</button>' : ''}
+                </div>
+            </div>`;
+        const verdict = appContent.querySelector('[data-verdict]');
+        if (verdict) verdict.focus({ preventScroll: true });
     };
     // Tlačítko režimu v okně Co hrát (pod Hrát, všechna v jednom řádku): po dvou široké s obrázkem vedle názvu,
     // po třech (s Ukaž na mapě) svislé dlaždice s obrázkem nad názvem, ať se okno vejde na telefon bez posouvání
@@ -14702,6 +14831,8 @@
             nestForest: nestCtl && Nest ? Nest.forest(Nest.parse(readJson(Nest.KEY))).length : 0,
             // Vánoční vejce a krmítko (nest.js): tip jen o Vánocích (1. 12.–6. 1.)
             nestXmas: Boolean(nestCtl && Nest && Nest.isChristmas && Nest.isChristmas(getDayKey())),
+            // Půlnoční výzva: tip jen v jejím čase
+            midnight: midnightOpen(),
             // Hlasování o speciálním turnaji: jen když ho správce zveřejnil (schéma 34) a hráč ho viděl načtené
             poll: Boolean(Tournament && Tournament.pollView(tournamentPollState))
         });
@@ -16151,6 +16282,7 @@
         'daily-sheet': () => openDailySheet(),
         // Režimy na záložce Hrát: Bleskovka a Přežití s Mixem (s tématem jdou z okna Co hrát), Ukaž na mapě a rozehraná otázka tréninku
         'mode-tile': (button) => openModeIntro(button.dataset.mode, { kind: 'mix' }),
+        'midnight-open': () => openMidnight(),
         'map-tile': () => startPractice({ kind: 'map', topic: null }),
         'resume-practice': () => showPractice(),
         // Tematický víkend: pruh na úvodu hraje téma víkendu (v pátek před 18:00 jen připomene, kdy začne)
