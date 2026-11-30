@@ -5,8 +5,13 @@
 #  - Sovy (hnizdo-<druh>-<fáze>.png a výrazy hnizdo-<druh>-<fáze>-<zavrene|stastne|smutne|velke>.png), vejce, praskliny a skořápky:
 #    512 × 512 ve stejném rámu jako zdroj, nic se neořezává (hra mezi nimi prolíná). Jen se celé posunou svisle o celé pixely, aby
 #    spodní kraj samolepky ležel v LINE výšky (nohy, resp. spodek vejce asi v 88 %, pod nimi krémový okraj); tělo a jeho výrazy mají
-#    stejný posun. Výraz = tělo, do kterého se vloží jen změněné oči (maska z rozdílu proti tělu s měkkým okrajem) a průhlednost těla,
-#    takže tělo a výrazy jsou mimo oči pixel po pixelu stejné. Praskliny a skořápky mají posun oválného vejce, na kterém vznikly.
+#    stejný posun. Výraz = vrstva jen se změněnýma očima (maska z rozdílu proti tělu s měkkým okrajem, jinde průhledná), kterou hra
+#    vždy klade přes tělo (nest-ui.js): výsledek je pixel po pixelu tělo s jinýma očima a soubor má pár kB místo celé sovy (od 30. 11.
+#    2026, kvůli super vzácným tvorům, docs/OBRAZKY.md oddíl 46). Praskliny a skořápky mají posun oválného vejce, na kterém vznikly.
+#  - Super vzácná vejce vejce-<téma>.png (docs/OBRAZKY.md oddíl 46, ve zdrojích každé vejce-*.png mimo EGGS a CRACKS): barevná, bez masek
+#    přebarvení, jen obrázek a maska scény. Skořápky pro líhnutí (skorapka-<téma>-spodni a -vicko) se z nich vyříznou (themed_shells):
+#    vejce se rozlomí zubatou čarou asi ve třetině výšky, spodní skořápka má nad přední hranou vidět vnitřek a zadní okraj, víčko je
+#    vršek vejce; obě s tmavým obrysem a krémovým okrajem jako samolepka, ve stejném rámu a posunu jako vejce.
 #  - Přebarvení vajec a skořápek (šedá skořápka, modrý vzor): ke každému vejce-<tvar>-<vzor> a skorapka-<část> dvě masky ve stejném rámu:
 #    <název>-skorapka.webp (celá plocha skořápky uvnitř tmavého obrysu, i pod vzorem) a u vajec se vzorem <název>-vzor.webp (jen vzor).
 #    Průhlednost masky = kolik se přebarví (0–1), barva masky = šedé stínování skořápky (128 = běžná plocha, tmavší = stín, světlejší =
@@ -70,6 +75,9 @@ EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane
         'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke']
 SHELLS = ['skorapka-spodni', 'skorapka-vicko']
 CRACKS = ['vejce-praskliny-1', 'vejce-praskliny-2', 'vejce-praskliny-3']
+# Super vzácná vejce (tematická a sváteční, nest.js SUPER_EGGS): každé vejce-*.png ve zdrojích, které není v EGGS ani v CRACKS
+THEMED = sorted(n for n in (os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'vejce-*.png'))) if n not in EGGS + CRACKS)
+SHELL_CUT = 0.36   # přední hrana rozlomení v podílu výšky vejce (od vršku)
 ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce']
 BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc']
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
@@ -195,9 +203,10 @@ def owls(species, phase, wanted):
     if wanted and not any(n in wanted for n in names): return paths
     for name in names[1:]:
         expr = owl_cutout(name)
-        m = eye_mask(raw(base), raw(name), body[..., 3])[..., None]
-        rgb = body[..., :3] * (1 - m) + expr[..., :3] * m
-        paths.append(save(np.dstack([rgb, body[..., 3]]), name, dy))
+        m = eye_mask(raw(base), raw(name), body[..., 3])
+        # Vrstva jen s očima (přes tělo dá totéž co tělo s vloženýma očima); barva mimo oči z těla, ať okraj masky nemá lem
+        rgb = body[..., :3] * (1 - m[..., None]) + expr[..., :3] * m[..., None]
+        paths.append(save(np.dstack([rgb, m * body[..., 3]]), name, dy, quality=84))
     return paths
 
 
@@ -367,6 +376,79 @@ def eggs(wanted):
             if weight is None: continue
             paths.append(save(np.dstack([shade, shade, shade, weight * 255]), f'{name}-{suffix}', dy, quality=90))
     return paths
+
+
+def themed_eggs(wanted):
+    paths = []
+    for name in THEMED:
+        shells = [f'skorapka-{name[len("vejce-"):]}-{part}' for part in ('spodni', 'vicko')]
+        if wanted and not any(n in wanted for n in [name, f'{name}-scena'] + shells): continue
+        img = cutout(name)
+        dy = line_shift(img[..., 3])
+        a = raw(name)
+        paths += [save(img, name, dy), save_scene(a, img[..., 3], name, dy, EGG_RIM)]
+        paths += themed_shells(name, a, img, dy)
+    return paths
+
+
+def themed_shells(name, a, egg, dy):
+    """Skořápky super vzácného vejce pro líhnutí (nest-ui.js shellCut): spodní a víčko ze samotného vejce. Přední hrana zlomu je
+    zubatá čára v SHELL_CUT výšky vejce; spodní skořápka má nad ní zadní okraj (o kus výš, mělčí zuby) a mezi nimi stinný vnitřek,
+    víčko je vršek nad přední hranou. Hrany mají tmavý obrys (barva obrysu vejce) a vně krémový okraj jako samolepka."""
+    h, w = egg.shape[:2]
+    alpha = egg[..., 3] / 255
+    scene = scene_alpha(a, egg[..., 3], EGG_RIM)
+    ys, xs = np.nonzero(alpha > 0.5)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    eh, ew = y1 - y0, x1 - x0
+    X = np.arange(w, dtype=np.float32)
+    tri = lambda t: 2 * np.abs(2 * (t - np.floor(t + 0.5))) - 1
+    front = y0 + SHELL_CUT * eh + 0.045 * eh * tri((X - x0) / (ew / 5.5))
+    back = y0 + (SHELL_CUT - 0.2) * eh + 0.03 * eh * tri((X - x0) / (ew / 7) + 0.3)
+    Y = np.arange(h, dtype=np.float32)[:, None]
+    dark = outline(a)
+    line_rgb = np.median(a[dark & (alpha > 0.9)], axis=0)
+    ring = a[(alpha > 0.9) & (scene < 0.05) & ~dark]
+    light = ring[ring.min(axis=1) > 175]
+    cream = np.median(light, axis=0) if len(light) else np.array([246, 236, 214], np.float32)
+    inside = scene > 0.5
+    shell_rgb = np.median(a[inside], axis=0)
+    rim = 9.0     # tloušťka obrysu hrany (px zdroje, obrys vajec ve scéně je asi EGG_RIM)
+    border = 11.0 # krémový okraj
+    soft = lambda d: np.clip(d + 0.5, 0, 1)   # vyhlazená hrana: d = vzdálenost do oblasti (kladná uvnitř)
+    # --- Spodní skořápka ---
+    below_front = Y - front[None, :]
+    below_back = Y - back[None, :]
+    body_b = soft(below_front)                                   # vejce pod přední hranou
+    wall = soft(below_back) * (1 - body_b) * inside              # vnitřek mezi zadním okrajem a přední hranou (jen uvnitř obrysu)
+    out = a.copy()
+    # stinný vnitřek: barva skořápky ztmavená a do vínova, světlejší u zadního okraje
+    depth = np.clip((Y - (y0 + (SHELL_CUT - 0.2) * eh)) / (0.2 * eh), 0, 1) * np.ones((1, w), np.float32)
+    interior = (shell_rgb * 0.55 + cream * 0.45) * (1 - 0.38 * depth[..., None]) + line_rgb * (0.12 * depth[..., None])
+    out = out * (1 - wall[..., None]) + interior * wall[..., None]
+    # obrys podél zadního okraje a přední hrany (uvnitř vejce), krémový okraj nad zadním okrajem
+    stroke_back = soft(rim / 2 - np.abs(below_back)) * inside
+    stroke_front = soft(rim / 2 - np.abs(below_front)) * (alpha > 0.5)
+    for stroke in (stroke_back, stroke_front):
+        out = out * (1 - stroke[..., None]) + line_rgb * stroke[..., None]
+    cream_band = soft(below_back + rim / 2 + border) * (1 - soft(below_back + rim / 2)) * (alpha > 0.5)
+    out = out * (1 - cream_band[..., None]) + cream * cream_band[..., None]
+    a_b = alpha * soft(below_back + rim / 2 + border)
+    # --- Víčko ---
+    above = front[None, :] - Y
+    out_t = a.copy()
+    stroke_t = soft(rim / 2 - np.abs(above)) * (alpha > 0.5)
+    out_t = out_t * (1 - stroke_t[..., None]) + line_rgb * stroke_t[..., None]
+    cream_t = soft(above + rim / 2 + border) * (1 - soft(above + rim / 2)) * (alpha > 0.5)
+    out_t = out_t * (1 - cream_t[..., None]) + cream * cream_t[..., None]
+    a_t = alpha * soft(above + rim / 2 + border)
+    # Maska scény: uvnitř obrysu vejce a uvnitř hran (krémový okraj venku)
+    scene_b = scene * soft(below_back - rim * 0.25)
+    scene_t = scene * soft(above - rim * 0.25)
+    base = f'skorapka-{name[len("vejce-"):]}'
+    white = lambda m: np.dstack([np.full_like(m, 255)] * 3 + [m * 255])
+    return [save(np.dstack([out, a_b * 255]), f'{base}-spodni', dy), save(white(scene_b), f'{base}-spodni-scena', dy, quality=80),
+            save(np.dstack([out_t, a_t * 255]), f'{base}-vicko', dy), save(white(scene_t), f'{base}-vicko-scena', dy, quality=80)]
 
 
 def interior(a):
@@ -574,6 +656,7 @@ def main(wanted, preview_path):
         for phase in PHASES:
             paths += owls(species, phase, wanted)
     paths += eggs(wanted)
+    paths += themed_eggs(wanted)
     paths += cracks(wanted)
     paths += [item(n) for n in items() if not wanted or n in wanted]
     paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]

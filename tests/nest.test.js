@@ -477,7 +477,8 @@ test('turnaj: 1.–3. místo dá vzácné vejce do skladu (vítěz často), jina
         if (r.grant.e) {
             eggs++;
             const egg = r.state.c[r.grant.e];
-            assert.deepEqual([egg.w, Nest.EGG_SHAPES[egg.eg.s].tier], ['sklad', 'vzacne']);
+            // Vítěz dostane někdy super vzácné vejce (TOURNAMENT_SUPER), jinak vzácné
+            assert.deepEqual([egg.w, Nest.EGG_SHAPES[egg.eg.s].tier], ['sklad', r.grant.super ? 'super' : 'vzacne']);
         } else assert.equal(r.grant.f, 30);
     }
     assert.ok(eggs > 140 && eggs < 185, `${eggs} vajec z 200 výher`);
@@ -489,7 +490,7 @@ test('turnaj: 1.–3. místo dá vzácné vejce do skladu (vítěz často), jina
     assert.equal(Nest.tournamentReward(s, { today: at(3), id: '', place: 1 }).grant, null);
     assert.equal(Nest.tournamentReward(Nest.emptyState('dev1'), { today: at(3), id: 't1', place: 1 }).grant, null);
     // Jen jednou za turnaj; druhé zařízení se stejným semínkem dá stejné vejce a sloučení ho nezdvojí
-    const id = [...Array(200).keys()].map(i => `t${i}`).find(t => Nest.tournamentReward(s, { today: at(3), id: t, place: 1, seed: 'hrac' }).grant.e);
+    const id = [...Array(200).keys()].map(i => `t${i}`).find(t => { const g = Nest.tournamentReward(s, { today: at(3), id: t, place: 1, seed: 'hrac' }).grant; return g.e && !g.super; });
     const a = Nest.tournamentReward(s, { today: at(3), id, place: 1, seed: 'hrac', now: 5 });
     assert.equal(Nest.tournamentReward(a.state, { today: at(4), id, place: 1, seed: 'hrac' }).grant, null);
     const b = Nest.tournamentReward(s, { today: at(3), id, place: 1, seed: 'hrac', now: 9 });
@@ -586,6 +587,11 @@ test('napojení: moduly v index.html, sw.js, pages.yml a hooky v app.js; obrázk
         for (const id of Nest.ITEM_IDS) assert.ok(files.has(path.basename(Nest.itemArt(id))), id);
         for (const sp of Nest.SPECIES_IDS) for (let p = 1; p <= 5; p++) for (const e of Nest.EXPRESSIONS) assert.ok(files.has(path.basename(Nest.owlArt(sp, p, e))), `${sp} ${p} ${e}`);
         for (const shape of Object.keys(Nest.EGG_SHAPES)) {
+            // Super vzácná vejce se nepřebarvují: vlastní obrázek, maska scény a vlastní skořápky na líhnutí
+            if (Nest.EGG_SHAPES[shape].tier === 'super') {
+                for (const file of [`vejce-${shape}`, `vejce-${shape}-scena`, `skorapka-${shape}-spodni`, `skorapka-${shape}-vicko`, `skorapka-${shape}-spodni-scena`, `skorapka-${shape}-vicko-scena`]) assert.ok(files.has(`${file}.webp`), file);
+                continue;
+            }
             assert.ok(files.has(`vejce-${shape}.webp`) && files.has(`vejce-${shape}-skorapka.webp`), shape);
             if (Nest.EGG_SHAPES[shape].tier === 'vzacne') assert.ok(files.has(`vejce-${shape}-vzor.webp`), `${shape} vzor`);
         }
@@ -687,8 +693,10 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 13 druhů, z běžného vejce běžný druh, ze vzácného vzácný', () => {
-    assert.equal(Nest.SPECIES_IDS.length, 13);
+test('druhy: 13 sov a 11 super vzácných tvorů, z běžného vejce běžný druh, ze vzácného vzácný', () => {
+    assert.equal(Nest.SPECIES_IDS.length, 24);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 13);
+    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 11);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
         for (let i = 0; i < 200; i++) {
@@ -791,4 +799,216 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
     assert.equal(Nest.wingArt('vyr', 1), '');
     assert.equal(Nest.wingArt('vyr', 2), 'icons/hnizdo/hnizdo-vyr-2-kridla.webp');
     assert.equal(Nest.wingArt('vyr', 5), 'icons/hnizdo/hnizdo-vyr-5-kridla.webp');
+});
+
+// --- Super vzácní tvorové (blok 46): 11 tvorů z vlastních vajec, zdroje a šance, sváteční vejce, sloučení a čištění ---
+const SUPER_SP = ['albatros', 'axolotl', 'dracek', 'fenix', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'slepice', 'tucnak'];
+const superOf = (state, id) => Nest.EGG_SHAPES[state.c[id].eg.s];
+// Hráč s jedním vejcem a s danými super vzácnými tvory (vylíhnutými v lese)
+const withSuper = (sps) => {
+    const s = fresh();
+    sps.forEach((sp, i) => {
+        const shape = Nest.SUPER_SHAPES.find(id => Nest.EGG_SHAPES[id].sp === sp);
+        s.c[`x-${sp}`] = { ...JSON.parse(JSON.stringify(s.c['e-prvni'])), eg: { s: shape, c: 'kremova' }, sp, hatched: D0, gn: 70, w: 'forest', at: 10 + i };
+    });
+    return Nest.parse(s);
+};
+
+test('super vzácní tvorové: 11 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isSuperSp).sort(), SUPER_SP);
+    for (const sp of SUPER_SP) {
+        const info = Nest.SPECIES[sp];
+        assert.ok(info.name && info.short && info.fact.length > 40, sp);
+        assert.ok(['m', 'f'].includes(info.g), sp);
+        // Pohádkoví tvorové to mají ve faktu napsané
+        if (info.kind === 'pohadka') assert.match(info.fact, /pohádk|bájn|nikdy nežil/i, sp);
+        // Každý tvor má celoroční vejce (sváteční vejce jsou navíc jen v období svátku)
+        assert.ok(Nest.SUPER_SHAPES.some(id => Nest.EGG_SHAPES[id].sp === sp && !Nest.EGG_SHAPES[id].season), sp);
+    }
+    assert.deepEqual(Nest.SUPER_SHAPES.filter(id => Nest.EGG_SHAPES[id].season).map(id => [id, Nest.EGG_SHAPES[id].season]),
+        [['vanocni', 'vanoce'], ['velikonocni', 'velikonoce'], ['halloweenske', 'halloween']]);
+    for (const shape of Nest.SUPER_SHAPES) {
+        const egg = Nest.EGG_SHAPES[shape];
+        assert.ok(/vejce/i.test(egg.name) && egg.hint.includes('Že by'), shape);
+        let s = Nest.devEgg(fresh(), D0, { s: shape }, 100).state;
+        assert.equal(owl(s).sp, egg.sp, 'druh je daný už ve vejci');
+        assert.equal(Nest.eggName(owl(s).eg), egg.name);
+        s = Nest.devPhase(s, D0, 'ready', 101).state;
+        const h = Nest.hatch(s, D0, 'Jiskra', 102);
+        assert.ok(h.ok, shape);
+        assert.equal(h.state.c[h.id].sp, egg.sp, shape);
+    }
+    // Názvy fází (tvorové nejsou sovy), rod a křídla: bezkřídlí tvorové nemají snímek křídel (nest-ui.js je načepýří kódem)
+    assert.deepEqual(Nest.phaseNames('dracek'), Nest.CREATURE_PHASES);
+    assert.equal(Nest.phaseNames('slepice')[5], 'Dospělá');
+    assert.deepEqual(Nest.phaseNames('vyr'), Nest.PHASES);
+    for (const sp of ['axolotl', 'robot', 'raptor', 'ptakopysk']) assert.equal(Nest.wingArt(sp, 3), '', sp);
+    for (const sp of ['dracek', 'fenix', 'tucnak', 'albatros', 'pterodaktyl', 'slepice', 'pstros']) assert.equal(Nest.wingArt(sp, 3), `icons/hnizdo/hnizdo-${sp}-3-kridla.webp`);
+    assert.equal(Nest.shellArt({ s: 'supinate', c: 'kremova' }, 'vicko'), 'icons/hnizdo/skorapka-supinate-vicko.webp');
+    assert.equal(Nest.shellArt({ s: 'ovalne-hladke', c: 'kremova' }, 'vicko'), 'icons/hnizdo/skorapka-vicko.webp');
+    // Vývojář: libovolný super vzácný druh i u sovičky
+    assert.equal(owl(Nest.devSpecies(Nest.devPhase(fresh(), D0, 2, 300).state, D0, 'ptakopysk').state).sp, 'ptakopysk');
+});
+
+test('super vzácná vejce: zdroje a šance (vzácné vejce 1 : 6, Kvíz dne 1 : 200, turnaj), nikdy v Tržnici', () => {
+    const s = fresh();
+    // Kvíz dne mimo svátky: šance SUPER_DAILY (různá semínka = různí hráči)
+    let lucky = 0;
+    for (let i = 0; i < 6000; i++) {
+        const r = Nest.reward(s, 'kviz', { today: Nest.addDays('2027-06-01', i % 60), seed: `h${i}`, now: 5 });
+        for (const egg of r.eggs) {
+            assert.equal(r.state.c[egg.id].w, 'sklad');
+            assert.equal(superOf(r.state, egg.id).tier, 'super');
+            if (egg.why === 'stesti') lucky++;
+        }
+    }
+    assert.ok(lucky > 12 && lucky < 52, `${lucky} šťastných super vajec z 6000 Kvízů dne (čeká se 30)`);
+    // Vzácné vejce (lepší věc) je asi v 1 ze 6 případů super vzácné; jiné hry než Kvíz dne super vejce za štěstí nedávají
+    let rare = 0;
+    let sup = 0;
+    for (let i = 0; i < 40000; i++) {
+        const r = Nest.reward(s, 'retezovka', { today: Nest.addDays('2027-06-01', i % 60), seed: `r${i}`, now: 5 });
+        if (!r.grant || !r.grant.e) continue;
+        if (superOf(r.state, r.grant.e).tier === 'super') { sup++; assert.deepEqual(r.eggs.map(e => e.why), ['lepsi']); } else rare++;
+    }
+    assert.ok(sup + rare > 60, `${sup + rare} vajec`);
+    assert.ok(sup / (sup + rare) > 0.06 && sup / (sup + rare) < 0.3, `${sup} super z ${sup + rare} vzácných vajec`);
+    // Turnaj: super vzácné vejce nejčastěji vítěz
+    const count = (place) => { let n = 0; for (let i = 0; i < 400; i++) if (Nest.tournamentReward(s, { today: at(3), id: `s${i}`, place, seed: 'hrac' }).grant.super) n++; return n; };
+    const first = count(1);
+    const third = count(3);
+    assert.ok(first > 45 && first < 120, `${first} super vajec ze 400 výher (čeká se 80)`);
+    assert.ok(third < first, `třetí místo méně (${third})`);
+    // Tržnice super vzácná vejce nikdy nenabízí
+    for (let i = 0; i < 400; i++) for (const offer of Nest.marketEggs(s, Nest.addDays(D0, i))) {
+        assert.notEqual(offer.tier, 'super');
+        assert.ok(!Nest.isSuperEgg(offer.eg), offer.eg.s);
+    }
+    // Stejné semínko a den = stejné vejce na všech zařízeních (deterministické) a sloučení ho nezdvojí
+    const day = [...Array(1500).keys()].map(i => Nest.addDays('2027-06-01', i)).find(d => !Nest.seasonOf(d) && Nest.reward(s, 'kviz', { today: d, seed: 'hrac' }).eggs.length);
+    const a = Nest.reward(s, 'kviz', { today: day, seed: 'hrac', now: 1 });
+    const b = Nest.reward(s, 'kviz', { today: day, seed: 'hrac', now: 2 });
+    assert.deepEqual(a.eggs.map(e => [e.id, a.state.c[e.id].eg.s]), b.eggs.map(e => [e.id, b.state.c[e.id].eg.s]));
+    assert.equal(Nest.stored(Nest.merge(a.state, b.state)).length, Nest.stored(a.state).length, 'sloučení vejce nezdvojí');
+});
+
+test('super vzácná vejce: série Kvízu dne 100 a 365 dní, jednou za život; přednost mají chybějící tvorové', () => {
+    let s = fresh();
+    const r99 = Nest.reward(s, 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 99 });
+    assert.ok(!r99.eggs.some(e => e.why === 'serie'));
+    const r = Nest.reward(s, 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 100 });
+    assert.deepEqual(r.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|100']);
+    s = r.state;
+    const again = Nest.reward(s, 'kviz', { today: '2027-06-02', seed: 'hrac', streak: 101 });
+    assert.ok(!again.eggs.some(e => e.why === 'serie'), 'série 100 jen jednou');
+    const year = Nest.reward(again.state, 'kviz', { today: '2028-06-01', seed: 'hrac', streak: 400 });
+    assert.deepEqual(year.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|365']);
+    // Kdo sérii dohání pozdě (už má 400 dní), dostane obě najednou
+    assert.deepEqual(Nest.reward(fresh(), 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 400 }).eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|100', 'serie|365']);
+    // Super vejce je tvor, který hráči ještě chybí; když má všechny, kterýkoli (sváteční ne)
+    const missing = withSuper(SUPER_SP.filter(sp => sp !== 'robot'));
+    for (let i = 0; i < 20; i++) assert.equal(Nest.EGG_SHAPES[Nest.superPick(missing, 'hrac', `k${i}`)].sp, 'robot');
+    const all = withSuper(SUPER_SP);
+    const picks = new Set(Array.from({ length: 200 }, (_, i) => Nest.superPick(all, 'hrac', `k${i}`)));
+    assert.equal(picks.size, Nest.SUPER_SHAPES.length - 3);
+    for (const shape of picks) assert.ok(!Nest.EGG_SHAPES[shape].season, shape);
+});
+
+test('sváteční vejce: jen v období svátku přes Kvíz dne, nejvýš jednou za sezónu, nejpozději 7. Kvíz dne', () => {
+    assert.equal(Nest.easter(2026), '2026-04-05');
+    assert.equal(Nest.easter(2027), '2027-03-28');
+    assert.equal(Nest.easter(2028), '2028-04-16');
+    const season = (d) => { const x = Nest.seasonOf(d); return x ? x.key : ''; };
+    assert.deepEqual(['2026-11-30', '2026-12-01', '2026-12-24', '2027-01-06', '2027-01-07'].map(season), ['', 'vanoce-2026', 'vanoce-2026', 'vanoce-2026', '']);
+    assert.deepEqual(['2026-10-19', '2026-10-20', '2026-10-31', '2026-11-02', '2026-11-03'].map(season), ['', 'halloween-2026', 'halloween-2026', 'halloween-2026', '']);
+    assert.deepEqual(['2026-03-22', '2026-03-23', '2026-04-05', '2026-04-06', '2026-04-07'].map(season), ['', 'velikonoce-2026', 'velikonoce-2026', 'velikonoce-2026', '']);
+    assert.equal(Nest.seasonOf('2026-12-24').egg, 'vanocni');
+    // Hraje každý den Vánoc: vejce přijde nejpozději 7. den, je vánoční (tučňák) a do konce sezóny už žádné další; další Vánoce zase
+    for (const seed of ['a', 'b', 'c', 'd', 'e']) {
+        let s = fresh();
+        const got = [];
+        for (let i = 0; i < 37; i++) {
+            const r = Nest.reward(s, 'kviz', { today: Nest.addDays('2026-12-01', i), seed, streak: 1 });
+            s = r.state;
+            for (const egg of r.eggs.filter(e => e.why === 'svatek')) got.push([i, s.c[egg.id].eg.s, s.c[egg.id].sp]);
+        }
+        assert.equal(got.length, 1, `${seed}: ${JSON.stringify(got)}`);
+        assert.ok(got[0][0] <= 6, `${seed}: ${got[0][0] + 1}. den`);
+        assert.deepEqual(got[0].slice(1), ['vanocni', 'tucnak']);
+        let nextYear = 0;
+        for (let i = 0; i < 37; i++) {
+            const r = Nest.reward(s, 'kviz', { today: Nest.addDays('2027-12-01', i), seed, streak: 1 });
+            s = r.state;
+            nextYear += r.eggs.filter(e => e.why === 'svatek').length;
+        }
+        assert.equal(nextYear, 1, 'další Vánoce zase jedno');
+    }
+    // Mimo svátky sváteční vejce nikdy; jiné hry než Kvíz dne ho nedávají ani ve svátek
+    let s = fresh();
+    for (let i = 0; i < 300; i++) {
+        const d = Nest.addDays('2027-03-01', i);
+        const r = Nest.reward(s, Nest.seasonOf(d) ? 'retezovka' : 'kviz', { today: d, seed: 'x', streak: 1 });
+        s = r.state;
+        assert.ok(!r.eggs.some(e => e.why === 'svatek'), d);
+    }
+    // Velikonoce a Halloween: správné vejce a tvor
+    const first = (from, days) => {
+        let st = fresh();
+        for (let i = 0; i < days; i++) {
+            const r = Nest.reward(st, 'kviz', { today: Nest.addDays(from, i), seed: 'y' });
+            st = r.state;
+            const e = r.eggs.find(x => x.why === 'svatek');
+            if (e) return [st.c[e.id].eg.s, st.c[e.id].sp];
+        }
+        return null;
+    };
+    assert.deepEqual(first('2027-03-15', 15), ['velikonocni', 'slepice']);
+    assert.deepEqual(first('2027-10-20', 14), ['halloweenske', 'dracek']);
+});
+
+test('super vzácná vejce: nevychladnou (ve skladu ani v hnízdě), sklad je přijme i plný, cena a peříčka, čištění a sloučení', () => {
+    // Ve skladu ani po roce nevychladne
+    const s = Nest.devGive(fresh(), D0, { eggs: [{ s: 'zlate' }, { s: 'ovalne-hladke' }] }, 10).state;
+    const after = Nest.settle(s, at(400), 20).state;
+    assert.equal(after.c['dev-a-0'].w, 'sklad', 'zlaté vejce ve skladu zůstane');
+    assert.ok(!after.c['dev-a-1'], 'obyčejné vejce ve skladu vychladne');
+    // V hnízdě bez péče: nevychladne, Mudrlant ho uklidí do skladu (žádné náhradní vejce)
+    const n = Nest.devEgg(fresh(), D0, { s: 'otisky' }, 30).state;
+    const id = Nest.nestId(n);
+    const left = Nest.settle(n, at(20), 40);
+    assert.equal(left.state.c[id].w, 'sklad');
+    assert.ok(left.events.some(e => e.kind === 'super-stored'));
+    assert.ok(!left.events.some(e => e.kind === 'cooled' || e.kind === 'new-egg'), 'nezchladne, žádné náhradní vejce');
+    assert.ok(Nest.moveToNest(left.state, id, at(20), 50).ok, 'jde vrátit do hnízda');
+    // Plný sklad: super vejce z turnaje i tak přijde
+    let full = fresh();
+    for (let i = 0; i < Nest.STORE_MAX; i++) full = Nest.devGive(full, at(3), { eggs: [{ store: true }] }, 100 + i).state;
+    const tid = [...Array(400).keys()].map(i => `u${i}`).find(t => Nest.tournamentReward(full, { today: at(3), id: t, place: 1, seed: 'hrac' }).grant.super);
+    const won = Nest.tournamentReward(full, { today: at(3), id: tid, place: 1, seed: 'hrac' });
+    assert.equal(Nest.stored(won.state).length, Nest.STORE_MAX + 1);
+    // Cena při předání a peříčka na rozloučenou
+    const egg = won.state.c[won.grant.e];
+    assert.equal(Nest.sellPrice(egg), 150);
+    assert.equal(Nest.RELEASE_FEATHERS.super, 60);
+    // Čištění uložení zachová vejce, druh i tvar; neznámý druh neprojde
+    const parsed = Nest.parse(JSON.parse(JSON.stringify(won.state)));
+    assert.deepEqual([parsed.c[won.grant.e].eg.s, parsed.c[won.grant.e].sp], [egg.eg.s, egg.sp]);
+    const bad = JSON.parse(JSON.stringify(won.state));
+    bad.c[won.grant.e].sp = 'jednorozec';
+    const cleaned = Nest.parse(bad).c[won.grant.e];
+    assert.ok(!cleaned || cleaned.sp !== 'jednorozec');
+    // Sloučení se zařízením bez vejce: super vejce se neztratí
+    const merged = Nest.merge(won.state, full);
+    assert.equal(merged.c[won.grant.e].eg.s, egg.eg.s);
+    assert.equal(Nest.stored(merged).length, Nest.STORE_MAX + 1);
+    // Vylíhnutý tvor: vyroste, jde do lesa jako sova; vypuštění dá 60 peříček
+    let h = Nest.devPhase(Nest.devEgg(fresh(), D0, { s: 'nebeske' }, 500).state, D0, 5, 501).state;
+    const hid = Nest.nestId(h);
+    assert.equal(h.c[hid].sp, 'albatros');
+    h = Nest.sendToForest(h, hid, 502).state;
+    assert.ok(Nest.forest(h).includes(hid));
+    const before = Nest.balance(h).feathers;
+    const rel = Nest.release(h, hid, D0, 503);
+    assert.ok(rel.ok, rel.reason);
+    assert.equal(Nest.balance(rel.state).feathers, before + 60);
 });

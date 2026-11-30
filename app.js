@@ -12552,7 +12552,8 @@
         if (summary.correct >= DailyQuiz.QUESTIONS) progress.counters.quizPerfect += 1;
         progress.counters.quizBestStreak = Math.max(progress.counters.quizBestStreak, streak);
         earnStreakFreeze('q', day, streak);
-        nestGame('kviz');
+        // Série Kvízu dne: za 100 a 365 dní super vzácné vejce do Hnízda (jednou za život)
+        nestGame('kviz', { streak });
         const titles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -14092,13 +14093,21 @@
         });
     }
     // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)
-    const nestGame = (game, ctx = {}) => { try { if (nestCtl) nestCtl.reward(game, ctx); } catch (error) { /* Hnízdo nesmí rozbít hru */ } };
+    // Super vzácné a sváteční vejce (got.eggs) dostanou oslavu s obrázkem vejce
+    const nestGame = (game, ctx = {}) => {
+        try {
+            if (!nestCtl) return;
+            const got = nestCtl.reward(game, { ...ctx, celebrate: true });
+            if (got && got.eggs) got.eggs.forEach(egg => showCelebration('vitez', egg.title, egg.text, null, egg.art));
+        } catch (error) { /* Hnízdo nesmí rozbít hru */ }
+    };
     // Umístění 1.–3. v turnaji: do Hnízda (vítěz často vzácné vejce); klíč je id turnaje, takže se odmění jen jednou
     const nestTournament = (id, place) => {
         try {
             if (!nestCtl || !nestCtl.tournament || !id || !(place >= 1 && place <= 3)) return;
             const got = nestCtl.tournament({ id: String(id), place, celebrate: true });
-            if (got && got.e) showCelebration('vitez', place === 1 ? 'Vzácné vejce pro vítěze' : `Vzácné vejce za ${place}. místo`, 'Čeká ve skladu v Hnízdě.', null, got.art);
+            const kind = got && got.super ? 'Super vzácné vejce' : 'Vzácné vejce';
+            if (got && got.e) showCelebration('vitez', place === 1 ? `${kind} pro vítěze` : `${kind} za ${place}. místo`, got.super ? `${got.name} čeká ve skladu v Hnízdě. ${got.hint}` : 'Čeká ve skladu v Hnízdě.', null, got.art);
         } catch (error) { /* Hnízdo nesmí rozbít turnaj */ }
     };
 
