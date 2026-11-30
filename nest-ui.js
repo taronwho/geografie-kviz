@@ -286,6 +286,20 @@
             return result.state;
         };
         const root = () => deps.appContent.firstElementChild;
+        // Vánoční ozdoby běží podle společných hodin dokumentu (startTime 0, pak už jen zpoždění vločky): kopie obrazovky v přechodu
+        // do lesa či do krmítka má vločky a světýlka přesně tam, kde byly, takže na začátku přechodu nic neposkočí. Kopie přechodu
+        // do lesa se srovnají, jakmile se jeho vrstva objeví v dokumentu (přechod samotný se tím nemění).
+        const syncDecor = (scope) => {
+            if (!scope || !scope.querySelectorAll) return;
+            scope.querySelectorAll('[data-nest-decor] .hn-flake, [data-nest-decor] .hn-flake > span, [data-nest-decor] .hn-bulb').forEach(el => {
+                if (el.getAnimations) el.getAnimations().forEach(anim => { try { anim.startTime = 0; } catch (e) { /* bez Web Animations */ } });
+            });
+        };
+        if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.body) {
+            new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+                if (node.classList && (node.classList.contains('hn-trip') || node.classList.contains('hn-switch'))) syncDecor(node);
+            }))).observe(document.body, { childList: true });
+        }
 
         // ----- Řádek na záložce Dnes -----
         // { art, title, text, cta, hot, label } nebo null (hráč ještě nemá hnízdo a nabídka nečeká)
@@ -358,6 +372,7 @@
             deps.renderIcons(deps.appContent);
             tint(deps.appContent);
             placeScene(deps.appContent);
+            syncDecor(deps.appContent);
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             if (name === 'forest') { fitForest(); forestLife(); }
@@ -2413,6 +2428,7 @@
             into.classList.add('absolute', 'inset-0');
             into.style.transform = `translateX(${dir * W}px)`;
             overlay.appendChild(into);
+            syncDecor(overlay);
             const anims = [];
             let done = false;
             let frame = 0;
