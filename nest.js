@@ -152,7 +152,9 @@
         mrkev: { name: 'Mrkvová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { mandarinkova: 1 }, note: 'Barevný pamlsek: k mandarinkově oranžové.', fact: 'Mrkev je oranžová díky betakarotenu. Karotenoidy z potravy barví i lososy: jejich maso je růžovooranžové, protože jedí drobné korýše, kteří tato barviva obsahují.' },
         rasy: { name: 'Řasová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { tyrkysova: 1 }, note: 'Barevný pamlsek: k tyrkysové.', fact: 'Spirulina je drobná modrozelená sinice, které se říká řasa. Její modré barvivo se přidává do cukrovinek. Plameňáci malí ji spásají v afrických jezerech a karotenoidy z ní jim barví peří do růžova, skoro jako ohnivému fénixovi.' },
         maliny: { name: 'Malinová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { ruzova: 1 }, note: 'Barevný pamlsek: k růžové.', fact: 'Maliny barví antokyany, stejná skupina barviv jako u borůvek. Antokyany mění barvu podle kyselosti: šťáva z červeného zelí s octem zrůžoví a se sodou zmodrá až zezelená.' },
-        kakao: { name: 'Kakaová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { cokoladova: 1 }, note: 'Barevný pamlsek: k čokoládově hnědé.', fact: 'Kakaové boby rostou v plodech kakaovníku a hnědé jsou až po kvašení a pražení. Pozor: skutečným ptákům, psům ani kočkám kakao a čokoláda nesmí, látka teobromin jim škodí. Tahle kulička je jen pro pohádkové tvory.' },
+        // Kaštanová kulička nahradila Kakaovou (1. 12. 2026): kakao je skutečným zvířatům jedovaté. Starší uložení s kakaem se převede
+        // (RENAMED_ITEMS), nic se neztratí
+        kastany: { name: 'Kaštanová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { cokoladova: 1 }, note: 'Barevný pamlsek: k čokoládově hnědé.', fact: 'Jedlé kaštany rostou na kaštanovníku setém v ostnatých slupkách a v zimě se prodávají pražené na vánočních trzích. Pozor: koňské kaštany z jírovce maďalu jsou jiný strom a jíst se nedají.' },
         mak: { name: 'Maková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { popelava: 1 }, note: 'Barevný pamlsek: k popelavě šedé.', fact: 'Modrý mák má drobná šedomodrá semínka, jedna makovice jich ukrývá stovky. Česko patří k největším pěstitelům máku na světě, proto u nás nechybí na koláčích ani v buchtách.' },
         koupel: { name: 'Koupel', need: 'cistota', tier: 'basic', price: 7 },
         hrebinek: { name: 'Hřebínek', need: 'cistota', tier: 'basic', price: 7 },
@@ -202,6 +204,8 @@
         vlna: { name: 'Chomáček vlny', mat: true, tier: 'mat', note: 'Na teplou výstelku nového hnízda.' }
     };
     const ITEM_IDS = Object.keys(ITEMS);
+    // Předměty s novým id (staré id → nové): uložení ze starších verzí a z jiných zařízení se při načtení převedou (parse)
+    const RENAMED_ITEMS = { kakao: 'kastany' };
     const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
     // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka
     const COMMON_CAP = 30;
@@ -418,7 +422,10 @@
     const TREAT_IDS = Object.keys(ITEMS).filter(id => ITEMS[id].tone);
     const cleanTreats = (raw) => {
         const out = {};
-        if (isObject(raw)) for (const day of Object.keys(raw).filter(isDay).sort().slice(-120)) if (TREAT_IDS.includes(raw[day])) out[day] = raw[day];
+        if (isObject(raw)) for (const day of Object.keys(raw).filter(isDay).sort().slice(-120)) {
+            const id = RENAMED_ITEMS[raw[day]] || raw[day];
+            if (TREAT_IDS.includes(id)) out[day] = id;
+        }
         return out;
     };
     // Album sbírky (state.al): klíč druh|barva → den, kdy ho hráč poprvé měl (barva dospělého tvora; sova má jen původní, počítá se
@@ -488,7 +495,10 @@
     };
     const cleanCounts = (raw, max = 1e6) => {
         const out = {};
-        if (isObject(raw)) for (const id of ITEM_IDS) if (num(raw[id], max)) out[id] = num(raw[id], max);
+        if (!isObject(raw)) return out;
+        for (const id of ITEM_IDS) if (num(raw[id], max)) out[id] = num(raw[id], max);
+        // Přejmenované předměty: počty pod starým id (zásoba, nákupy, spotřeba, odměny) se přičtou k novému
+        for (const [old, id] of Object.entries(RENAMED_ITEMS)) if (num(raw[old], max)) out[id] = Math.min(max, (out[id] || 0) + num(raw[old], max));
         return out;
     };
     const cleanGrant = (raw) => {
@@ -2986,7 +2996,7 @@
     const sceneArt = (place, tod) => `${ART}/${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : 'hnizdo'}-${tod}.webp`;
 
     return {
-        KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, PERSONALITIES, PERSONALITY_FROM,
+        KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, PERCHES, MARKET_ITEMS,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
