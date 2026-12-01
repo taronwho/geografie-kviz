@@ -315,7 +315,9 @@ test('póza tvora na kartě: ze semínka (88/10/2 % oči, 5 % moment, 15 % zrcad
     const forced = Nest.devPose(st, DAY, 'kal', { e: 'm', a: 'k', f: 1 }, 12).state;
     const d = Nest.cardData(forced, 'kal', DAY);
     assert.deepEqual(d.pose, { e: 'm', a: 'k', f: 1 });
-    assert.match(d.eyes, /hnizdo-kalous-5-mrk\.webp$/);
+    // Mrknutí = zavřené oči a přes ně jedno pootevřené oko (vrstva -mrk se klade přes zavřené oči, hlášení 1. 12. 2026)
+    assert.match(d.eyes, /hnizdo-kalous-5-zavrene\.webp$/);
+    assert.match(d.wink, /hnizdo-kalous-5-mrk\.webp$/);
     assert.match(d.wings, /hnizdo-kalous-5-kridla\.webp$/);
     assert.equal(Cards.poseNote(d.pose), 'Mrká na tebe! Taková karta je vzácná.');
     assert.equal(Nest.cardData(Nest.devPose(st, DAY, 'kal', {}, 13).state, 'kal', DAY).eyes, '', 'otevřené oči: jen tělo');

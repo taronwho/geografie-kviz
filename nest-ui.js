@@ -1776,6 +1776,8 @@
                 place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
                 body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
                 scale: c.hatched ? v.scale : 0.6, sink: c.hatched ? Nest.sinkOf(look, v.phase) / 100 : 0, sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
+                // Třpytivá barva, vzor a Měsíční sova: na fotce statické jiskřičky jako na obrazovce (zlatavé, Měsíční stříbřité)
+                shine: c.hatched && v.phase >= 5 ? Album.shineOf(look) : '',
                 decos: Nest.decorOf(state, DECO_PLACE(place)).map(d => ({ slot: d.slot, src: Nest.itemArt(d.id) })),
                 name: c.hatched ? v.name : Nest.eggName(c.eg), lines: lines.filter(Boolean), color,
                 mascot: 'icons/topics/sova-radost.webp', logo: 'icons/logo.webp', footer: `Mudrlant · Hnízdo · ${shortDate(today())}`
@@ -1812,7 +1814,7 @@
                 photoNow = photo;
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
                 if (!box) return;
-                box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview class="h-full w-full object-contain">`;
+                box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview data-shine="${esc(photo.drawn.shine || '')}" class="h-full w-full object-contain">`;
                 overlay.querySelectorAll('[data-photo]').forEach(el => { el.disabled = false; });
             }, () => {
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
@@ -3219,7 +3221,7 @@
                 const c = state.c[x.id];
                 const col = Nest.hasColors(c.sp) && Nest.isAdult(c) ? c.col || 'puvodni' : 'puvodni';
                 return {
-                    ...x, key: binderKey(state, x.id, x.style),
+                    ...x, key: binderKey(state, x.id, x.style), shine: Nest.isAdult(c) ? Album.shineOf(Nest.lookOf(c)) : '',
                     label: `${c.name || Nest.SPECIES[c.sp].short}, ${Nest.SPECIES[c.sp].short}${col !== 'puvodni' && Nest.COLORS[col] ? ` ${Nest.COLORS[col].name}` : ''}: karta ${Card && Card.CARD_STYLES[x.style] ? Card.CARD_STYLES[x.style].name : ''}. ${Album.GROUP_NAMES[x.group]}`,
                     attrs: { 'data-album-card': x.id, 'data-album-tile': `${c.sp}|${col}` }
                 };

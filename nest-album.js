@@ -18,8 +18,10 @@
     // Jen dospělý (barva se ustálí v dospělosti); ve scéně leží v masce tvora (nest-ui.js liveOwlCut), takže jiskří jen na něm.
     // Mladší tvor, který míří k třpytivé barvě či vzoru (vzhled …~jiskra, Nest.omenOf, oddíl 26), jen občas tajemně zajiskří (dvě
     // jiskřičky, src/input.css .hn-omen-star); nic víc neprozradí
+    // Měsíční sova (oddíl 27) jiskří stříbřitě modrobíle (.hn-sparkle-moon), ostatní třpytivé barvy a vzory zlatavě
+    const shineOf = (look) => (!isShiny(look) ? '' : Nest.parseLook(look).col === 'mesicni' ? 'moon' : 'gold');
     const sparkle = (look, phase = 5) => (phase >= 5 && isShiny(look)
-        ? `<span data-nest-sparkle class="hn-sparkle pointer-events-none absolute inset-0" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="hn-spark hn-spark-${i} absolute"></span>`).join('')}</span>`
+        ? `<span data-nest-sparkle="${shineOf(look)}" class="hn-sparkle${shineOf(look) === 'moon' ? ' hn-sparkle-moon' : ''} pointer-events-none absolute inset-0" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="hn-spark hn-spark-${i} absolute"></span>`).join('')}</span>`
         : phase >= 2 && phase < 5 && Nest.parseLook(look).omen
             ? '<span data-nest-omen class="pointer-events-none absolute inset-0" aria-hidden="true"><span class="hn-omen-star hn-om0 absolute"></span><span class="hn-omen-star hn-om1 absolute"></span></span>' : '');
     // Prskavka v tlapce dospělého tvora (Nest.SPARKLER, docs/SOVICKA.md oddíl 21): záře na hrotu a jiskřičky rozlétající do všech
@@ -105,5 +107,5 @@
         const head = `<p data-album-groups class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">Objeveno druhů a barev: <b data-album-count class="hn-ink tabular-nums">${data.have}</b>${cards.length ? ` · ${groups.map((n, g) => (n ? `${GROUP_NAMES[g]} ${n}` : '')).filter(Boolean).join(' · ')}` : ''}</p>`;
         return `<div data-nest-album class="flex flex-col gap-2">${Binder.shellHtml({ kind: 'sbirka', count: cards.length, head, empty: 'Zatím tu nic není. Až se ti vylíhne tvor, jeho karta bude tady.' })}</div>`;
     };
-    return { sparkle, sparkler, watchSparklers, isShiny, swatch, colorLine, treatsTab, albumHtml, albumCards, cardStyle, GROUP_NAMES };
+    return { sparkle, sparkler, watchSparklers, isShiny, shineOf, swatch, colorLine, treatsTab, albumHtml, albumCards, cardStyle, GROUP_NAMES };
 });

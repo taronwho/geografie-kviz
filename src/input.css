@@ -2593,6 +2593,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-spark-2 { left: 40%; top: 58%; width: 6%; }
 .hn-spark-3 { left: 66%; top: 66%; width: 8%; }
 .hn-spark-4 { left: 24%; top: 46%; width: 5%; }
+/* Měsíční sova (oddíl 27): stříbřitě modrobílé jiskřičky místo zlatavých (nest-album.js shineOf) */
+.hn-sparkle-moon .hn-spark { background: radial-gradient(closest-side, #ffffff, rgb(150 192 255 / 0.95) 35%, rgb(110 160 255 / 0) 72%); filter: drop-shadow(0 0 2px rgb(70 120 220 / 0.85)); }
 @media (prefers-color-scheme: dark) {
     .hn-swatch { box-shadow: inset 0 0 0 1px rgb(255 236 200 / 0.3); }
     .hn-swatch-mystery { background-color: rgb(255 236 200 / 0.12); }
@@ -3133,6 +3135,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-pocket-glint { position: absolute; inset: 3px; overflow: hidden; border-radius: 6% / 4.3%; pointer-events: none; }
 .hn-pocket-glint i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55) 50%, transparent); opacity: 0; transform: translateX(-140%) skewX(-16deg); }
 .hn-pocket-glint::after { content: ''; position: absolute; right: 14%; top: 12%; width: 18%; aspect-ratio: 1; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; }
+.hn-pocket-moon .hn-pocket-glint::after { background: #e4eeff; }
+.hn-pocket-moon .hn-pocket-glint i { background: linear-gradient(100deg, transparent, rgb(214 230 255 / 0.6) 50%, transparent); }
+/* Při „omezit pohyb“ ukáže třpytivý tvor v kapse stálou jiskřičku */
+@media (prefers-reduced-motion: reduce) { .hn-pocket[data-shine] .hn-pocket-glint::after { opacity: 0.6; transform: scale(0.6); } }
 /* Vyjmutá karta nad albem: ztmavení, karta uprostřed (naklápí ji nest-binder.js přes style.setProperty), odlesk, dvě tlačítka */
 .hn-zoom { position: absolute; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; }
 .hn-zoom-dim { position: absolute; inset: 0; background: rgb(8 10 20 / 0.74); }

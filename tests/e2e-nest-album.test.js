@@ -76,6 +76,8 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) return route.fallback();
+        // Aplikace si na pozadí přednačítá úvody otázek z Wikipedie (dlouhé testy na Hnízdo by jinak hlásily chybu sítě)
+        if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: 'Krátký popis položky pro zkoušku, dost dlouhý na to, aby ho aplikace vzala jako úvod článku z Wikipedie.' } } } } });
         if (/\.(png|jpe?g|webp)$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
         return route.abort();
     });
@@ -248,6 +250,125 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         });
     }
 
+    // Pózy karty (hlášení 1. 12. 2026): mrknutí má jedno oko otevřené a jedno zavřené (vrstva -mrk přes zavřené oči) a zvětšený tvor
+    // se vejde do okna každého z 30 stylů i u vysokých tvorů (dráček s rohy, pštros, fénix s chocholem), v barvách i vzorech
+    await t.test('pózy karty: mrknutí v pixelech, zvětšený tvor nepřesahuje okno stylu (30 stylů, vysocí tvorové, barvy a vzory)', async () => {
+        const state = seeded({ count: 0 });
+        const tall = { d1: ['dracek', 'kostliva'], d2: ['pstros', 'puvodni'], d3: ['fenix', 'duhova'], d4: ['dracek', 'zlata'], d5: ['pustik', ''] };
+        for (const [id, [sp, col]] of Object.entries(tall)) state.c[id] = adult(1, { sp, ...(col ? { col } : {}), name: `Tvor ${id}`, card: 'les', kr: { r: [{ k: 'g', d: ago(5), s: 'les', t: 'zakladni' }], s: { les: ago(5) }, v: 1, o: {} } });
+        const { context, tab, problems } = await open({ state, viewport: { width: 390, height: 780 } });
+        const result = await tab.evaluate(async ([ids, day]) => {
+            const N = window.MudrlantNest;
+            const C = window.MudrlantNestCard;
+            const base = N.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            const dataWith = (id, pose) => { const s = JSON.parse(JSON.stringify(base)); s.c[id].kr.o = pose; return N.cardData(s, id, day); };
+            const blankUrl = await new Promise(resolve => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; c.toBlob(b => resolve(URL.createObjectURL(b))); });
+            const pixels = async (data, style) => { const el = await C.render(data, { style }); return { px: el.getContext('2d').getImageData(0, 0, 1080, 1512).data, zoom: el.dataset.zoom }; };
+            const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n; };
+            // 1. Mrknutí: liší se od otevřených i od zavřených očí (dřív se kreslilo jako otevřené)
+            const wink = [];
+            for (const id of ['d1', 'd2', 'd5']) {
+                const open = (await pixels(dataWith(id, {}), 'les')).px;
+                const closed = (await pixels(dataWith(id, { e: 'z' }), 'les')).px;
+                const winked = await pixels(dataWith(id, { e: 'm' }), 'les');
+                wink.push({ id, vsOpen: diff(open, winked.px), vsClosed: diff(closed, winked.px), wink: dataWith(id, { e: 'm' }).wink });
+            }
+            // 2. Zvětšený tvor: plocha tvora (rozdíl proti kartě bez tvora) naroste o druhou mocninu zvětšení, nic se neusekne
+            const zoom = [];
+            const styles = Object.keys(C.CARD_STYLES);
+            for (const id of ['d1', 'd2', 'd3']) {
+                for (const style of styles) {
+                    const plain = dataWith(id, {});
+                    const empty = (await pixels({ ...plain, art: blankUrl, eyes: '', wink: '', wings: '' }, style)).px;
+                    const a = diff(empty, (await pixels(plain, style)).px);
+                    const big = await pixels(dataWith(id, { z: 1 }), style);
+                    const b = diff(empty, big.px);
+                    const turned = await pixels(dataWith(id, { z: 1, t: 1, f: 1, a: 'k' }), style);
+                    zoom.push({ id, style, s: Number(big.zoom), ratio: b / a, want: Number(big.zoom) ** 2, tilted: diff(empty, turned.px) / a, tz: Number(turned.zoom) });
+                }
+            }
+            return { wink, zoom };
+        }, [Object.keys(tall), DAY]);
+        for (const w of result.wink) {
+            assert.match(w.wink, /-mrk/, `${w.id}: vrstva mrknutí`);
+            assert.ok(w.vsOpen > 150 && w.vsClosed > 150, `${w.id}: mrknutí je jiné než otevřené i zavřené oči (${JSON.stringify(w)})`);
+        }
+        for (const z of result.zoom) {
+            assert.ok(z.s >= 1 && z.s <= 1.1, `${z.id} ${z.style}: zvětšení ${z.s} (vysoký tvor bez místa nahoře se nezvětší)`);
+            if (z.id === 'd1') assert.ok(z.s > 1, `dráček se zvětší, jen méně (${z.s})`);
+            assert.ok(z.ratio >= 0.93 * z.want, `${z.id} ${z.style}: zvětšený tvor je celý v okně stylu (plocha ×${z.ratio.toFixed(3)}, čekáno ×${z.want.toFixed(3)})`);
+            // Náklon vysokého tvora (pštros) zvětšení případně zmenší pod 1, aby se natočený tvor vešel; plocha odpovídá tomu měřítku
+            assert.ok(z.tz >= 0.85 && z.tilted >= 0.93 * z.tz ** 2, `${z.id} ${z.style}: zvětšený, nakloněný a zrcadlený tvor s křídly je celý (×${z.tilted.toFixed(3)}, měřítko ${z.tz})`);
+        }
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    // Měsíční sova (oddíl 27): jemný stříbřitě modrobílý třpyt jako u Zlaté třpytivé barvy všude, kde je sova vidět (hnízdo, les,
+    // album, fotka, karta); při „omezit pohyb“ statické tečky
+    for (const motion of ['no-preference', 'reduce']) {
+        await t.test(`Měsíční sova jiskří stříbřitě: hnízdo, les, album, fotka a karta (${motion})`, async () => {
+            const state = seeded({ count: 2 });
+            delete state.c.tvor;
+            state.c.m1 = adult(3, { sp: 'pustik', col: 'mesicni', w: 'nest', name: 'Luna', card: 'list', kr: { r: [{ k: 'g', d: ago(5), s: 'list', t: 'obycejna' }], s: { list: ago(5) }, v: 1, o: {} } });
+            state.c.m2 = adult(4, { sp: 'sycek', col: 'mesicni', name: 'Svit' });
+            const { context, tab, problems } = await open({ state, viewport: { width: 390, height: 780 }, colorScheme: 'dark', reducedMotion: motion });
+            // Dospělý tvor v hnízdě: obrazovka bez inventáře péče
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-sparkle]', { timeout: 30000 });
+            await tab.waitForTimeout(800);
+            if (await tab.$('#dialog-overlay')) { await tab.click('#dialog-overlay [data-close]'); await tab.waitForSelector('#dialog-overlay', { state: 'detached' }); }
+            await shot(tab, `mesicni-hnizdo-${motion}`);
+            const sparkleInfo = () => tab.evaluate(() => {
+                const box = document.querySelector('[data-nest-sparkle="moon"]');
+                if (!box) return null;
+                const spark = box.querySelector('.hn-spark');
+                const cs = getComputedStyle(spark);
+                return { moon: box.classList.contains('hn-sparkle-moon'), bg: cs.backgroundImage, opacity: cs.opacity, anim: cs.animationName };
+            });
+            let info = await sparkleInfo();
+            assert.ok(info && info.moon, 'hnízdo: Měsíční třpyt');
+            assert.match(info.bg, /150, 192, 255/, 'stříbřitě modrobílé jiskřičky');
+            if (motion === 'reduce') assert.deepEqual([info.anim, info.opacity], ['none', '0.55'], 'omezit pohyb: statické tečky');
+            else assert.equal(info.anim, 'hnSpark');
+            // Fotka
+            await tab.click('[data-action="nest-photo"]');
+            await tab.waitForSelector('#dialog-overlay [data-photo-preview][data-shine="moon"]', { timeout: 30000 });
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Album: kapsa Měsíční sovy se třpytí stříbřitě
+            await openAlbum(tab);
+            assert.ok(await tab.$('#dialog-overlay [data-pocket][data-album-card="m1"][data-shine="moon"].hn-pocket-moon .hn-pocket-glint'));
+            assert.ok(await tab.$('#dialog-overlay [data-pocket][data-album-card="m2"][data-shine="moon"]'));
+            // Karta: jiskry jako u třpytivé barvy, stříbřité (Lesní kronika: jiskry jen u třpytivých a vzácných barev)
+            const card = await tab.evaluate(async (day) => {
+                const N = window.MudrlantNest;
+                const s = N.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+                const data = N.cardData(s, 'm1', day);
+                const plain = { ...data, color: { ...data.color, id: 'puvodni', tier: 'bezne' } };
+                const px = async (d) => (await window.MudrlantNestCard.render(d, { style: 'kronika' })).getContext('2d').getImageData(0, 0, 1080, 1512).data;
+                const a = await px(data);
+                const b = await px(plain);
+                let n = 0; let blue = 0;
+                for (let i = 0; i < a.length; i += 4) { if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40) { n++; if (a[i + 2] >= a[i]) blue++; } }
+                return { color: data.color.id, n, blue };
+            }, DAY);
+            assert.equal(card.color, 'mesicni');
+            assert.ok(card.n > 200 && card.blue > card.n / 2, `karta: stříbřité jiskry (${JSON.stringify(card)})`);
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Soví les
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-nest-sparkle="moon"]', { timeout: 15000 });
+            info = await sparkleInfo();
+            assert.ok(info && info.moon, 'les: Měsíční třpyt');
+            await shot(tab, `mesicni-les-${motion}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     await t.test('album: bez tvorů je prázdné, bez siluet', async () => {
         const state = seeded({ count: 0 });
         delete state.c.pryc;
@@ -267,6 +388,16 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
     for (const [style, tier] of [['list', 'obycejna'], ['folie', 'legendarni'], ['koruna', 'neuveritelna']]) {
         await t.test(`odhalení ${tier}: přílet, záře, otočení, hotovo; jen transform a opacity`, async () => {
             const { context, tab, problems } = await open({ state: seeded({ count: 3, reveal: style }), viewport: { width: 390, height: 780 }, colorScheme: tier === 'obycejna' ? 'light' : 'dark', reducedMotion: 'no-preference' });
+            // Fáze zapisuje pozorovatel změn hned, jak nastanou (snímky obrazovky jsou na krátký přílet moc pomalé)
+            await tab.evaluate(() => {
+                window.__phases = [];
+                new MutationObserver(list => list.forEach(m => {
+                    const el = m.target;
+                    if (!el.matches || !el.matches('[data-card-reveal]')) return;
+                    const now = `${el.dataset.phase}${el.querySelector('[data-reveal-flip]').dataset.flipped ? '+' : ''}`;
+                    if (window.__phases[window.__phases.length - 1] !== now) window.__phases.push(now);
+                })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-phase'] });
+            });
             await tab.click('[data-action="nest-open"]');
             await tab.waitForSelector(`#dialog-overlay [data-card-reveal="${tier}"]`, { timeout: 30000 });
             const phases = [];
@@ -278,7 +409,8 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
                 if (now === 'done+' && k > 3) break;
                 await tab.waitForTimeout(tier === 'obycejna' ? 160 : 230);
             }
-            assert.deepEqual(phases.filter(p => ['fly', 'charge', 'flip+', 'done+'].includes(p)), ['fly', 'charge', 'flip+', 'done+'], `fáze v pořadí (${phases})`);
+            const seen = await tab.evaluate(() => window.__phases);
+            assert.deepEqual(seen.filter(p => ['fly', 'charge', 'flip+', 'done+'].includes(p)), ['fly', 'charge', 'flip+', 'done+'], `fáze v pořadí (${seen}; snímky ${phases})`);
             assert.ok(Date.now() - t0 < 15000);
             // Paprsky od Vzácné, déšť jen u dvou nejvyšších
             assert.equal(Boolean(await tab.$('#dialog-overlay .hn-reveal-rays')), tier !== 'obycejna');

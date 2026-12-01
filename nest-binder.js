@@ -52,8 +52,9 @@
     const pocketHtml = (item, index) => {
         if (!item) return '<span class="hn-pocket hn-pocket-empty" aria-hidden="true"><span class="hn-pocket-sleeve"></span></span>';
         const attrs = Object.entries(item.attrs || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
-        const rare = RARE.includes(item.tier);
-        return `<button type="button" data-pocket="${index}" data-pocket-key="${esc(item.key)}" data-tier="${esc(item.tier || '')}"${attrs} aria-label="${esc(item.label)}" class="hn-pocket${rare ? ' hn-pocket-rare' : ''}${item.back ? ' hn-pocket-back' : ''}">
+        // Třpyt: vzácné styly a třpytivé tvory (třpytivá barva, vzor, Měsíční sova stříbřitě: item.shine)
+        const rare = RARE.includes(item.tier) || Boolean(item.shine);
+        return `<button type="button" data-pocket="${index}" data-pocket-key="${esc(item.key)}" data-tier="${esc(item.tier || '')}"${item.shine ? ` data-shine="${esc(item.shine)}"` : ''}${attrs} aria-label="${esc(item.label)}" class="hn-pocket${rare ? ' hn-pocket-rare' : ''}${item.shine === 'moon' ? ' hn-pocket-moon' : ''}${item.back ? ' hn-pocket-back' : ''}">
             <span class="hn-pocket-card" data-pocket-card>${item.back ? '<span class="hn-card-back"></span>' : '<span class="hn-pocket-wait" aria-hidden="true"></span>'}</span>
             ${rare ? '<span class="hn-pocket-glint" aria-hidden="true"><i></i></span>' : ''}
             <span class="hn-pocket-sleeve" aria-hidden="true"></span>

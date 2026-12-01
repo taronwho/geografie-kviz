@@ -915,6 +915,11 @@ nekupuje se a nic se neztrácí.
   jednoho obrázku (`posedBody`), takže pózu kreslí všech 30 stylů, náhledy, album, leštění i sdílené PNG; prskavka želvičky je
   součástí obrázku a zrcadlí se s ním. Okno karty ukáže jednu větu jen u vzácných póz („Mrká na tebe! Taková karta je vzácná.“,
   „Roztáhl křídla! Taková karta je vzácná.“). Dřív karta kreslila vždy šťastné oči ^ ^, hráč to vnímal jako zavřené oči.
+  **Opravy 1. 12. 2026** (hlášení z ukázky odhalení, Kostlivý dráček): mrknutí se kreslilo s oběma očima otevřenýma, protože vrstva
+  `-mrk` je jen jedno pootevřené oko, které se klade přes zavřené oči (`scripts/hnizdo-art.py` WINK); karta teď skládá tělo, zavřené oči
+  a přes ně `-mrk` (`cardData` `eyes` + `wink`). „Větší tvor“ zvětšuje kolem spodku tvora a jen tolik, aby tvor i s rohy, chocholem,
+  křídly, náklonem a zrcadlením zůstal v obrázku s okrajem 2 % (`nest-card.js` `poseFit` podle obrysu tvora), takže ho okno žádného
+  stylu neusekne; tvor až po horní okraj obrázku (pštros) se nezvětší. Hlídá to e2e test s kontrolou pixelů ve všech 30 stylech.
 - **Vývojář** (panel Vývojář v Hnízdě, vše jde vrátit přes Vrátit můj postup): Barva tvora (mřížka tvora v barvách a vzorech druhu,
   `devColor`, mladý „Dospělý v této barvě“; styl karty a album zůstanou), Karty (libovolnému tvorovi z hnízda, lesa i krmítka
   kterýkoli z 30 stylů z mřížky náhledů podle vzácnosti `devCard`, Vyleštit hned bez peříček, úkolu a čekání `devPolish`, póza
@@ -1049,6 +1054,10 @@ a jídlem se změnit nedá. Rozdíl samce a samice nebo mláděte a dospělého 
 - **Album a karty**: Album ukáže sovu v každé formě, ve které u hráče dospěla (dlaždice „Puštík“ a pod ním „Rezavá“); mladá sova
   odhalí jen druh (dřívější záznamy `druh|puvodni` zůstávají). Karta sovy v Měsíční má šance jako třpytivá barva (`classOf` →
   `trpyt`, výchozí styl Duhová fólie) a jiskří; forma vzácnost karty nemění.
+- **Třpyt Měsíční sovy** (přání hráče 1. 12. 2026): stejný jemný třpyt jako Zlatá třpytivá barva (`nest-album.js` `sparkle`,
+  `.hn-spark`), jen stříbřitě modrobílé jiskřičky (`shineOf` → `moon`, `.hn-sparkle-moon`). Všude, kde je sova vidět: hnízdo, Soví
+  les, Album sbírky (kapsa s třpytem `.hn-pocket-moon`), fotka z foťáku (statické jiskřičky `nest-photo.js` `shine`, i u zlatavých
+  třpytivých barev) a karta (jiskry stylů jako u třpytivé barvy, stříbřité). Při „omezit pohyb“ statické tečky.
 - **Migrace** (verze 8): sova, která už dospěla, dostane `col: 'puvodni'` a vypadá jako dosud; mladší dostane formu v dospělosti.
   Dospělá sova bez barvy z jiného zařízení se starší verzí (má `adult`) také dostane Původní, nikdy náhodnou formu.
 - **Obrázky** (`python3 scripts/hnizdo-barvy.py pustik vyrecek palena belavy sycek kalous pustovka kulisek rousny krahujova snezna

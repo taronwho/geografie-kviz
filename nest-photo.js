@@ -97,6 +97,34 @@
         return { lines, size: current };
     };
 
+    // Jemný třpyt třpytivé barvy, vzoru a Měsíční sovy (na obrazovce .hn-spark v nest-album.js): pět čtyřcípých jiskřiček na stejných
+    // místech jako ve scéně (podíl obrázku tvora: x, y, šířka), zlatavé, u Měsíční stříbřitě modrobílé
+    const SHINE_AT = [[0.30, 0.28, 0.09], [0.60, 0.40, 0.07], [0.40, 0.58, 0.06], [0.66, 0.66, 0.08], [0.24, 0.46, 0.05]];
+    const SHINE_COLORS = { gold: ['rgba(255, 251, 230, 1)', 'rgba(255, 236, 160, 0.9)', 'rgba(255, 214, 110, 0)'], moon: ['rgba(255, 255, 255, 1)', 'rgba(150, 192, 255, 0.95)', 'rgba(110, 160, 255, 0)'] };
+    const shine = (ctx, box, kind) => {
+        const [c0, c1, c2] = SHINE_COLORS[kind] || SHINE_COLORS.gold;
+        ctx.save();
+        for (const [x, y, s] of SHINE_AT) {
+            const r = (box.w * s) / 2;
+            const cx = box.x + x * box.w + r;
+            const cy = box.y + y * box.h + r;
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+            g.addColorStop(0, c0);
+            g.addColorStop(0.35, c1);
+            g.addColorStop(0.72, c2);
+            ctx.fillStyle = g;
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath();
+            for (let k = 0; k < 8; k++) {
+                const a = (k * Math.PI) / 4 - Math.PI / 2;
+                const rr = k % 2 ? r * 0.28 : r;
+                ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+    };
     // Prskavka (Nest.SPARKLER; na obrazovce animovaná, nest-album.js): na fotce záře na hrotu a pár statických jisker do všech stran.
     // Hrot [x, y] v podílu obrázku tvora, velikost jako box .hn-prsk (34 % obrázku); úhly a délky pevné, ať je fotka pokaždé stejná.
     const SPARK_RAYS = [[-8, 0.92], [22, 0.62], [47, 0.85], [76, 0.55], [101, 0.8], [133, 0.66], [158, 0.9], [187, 0.6], [214, 0.84], [242, 0.7], [268, 0.95], [297, 0.58], [322, 0.8]];
@@ -178,6 +206,7 @@
         ctx.fill();
         if (images.body) ctx.drawImage(images.body, c.x, c.y, c.w, c.h);
         if (images.eyes) ctx.drawImage(images.eyes, c.x, c.y, c.w, c.h);
+        if (images.body && model.shine) shine(ctx, c, model.shine);
         if (images.body && model.sparkler) sparkler(ctx, c, model.sparkler);
         // Přední okraj mechu (hnízdo: pruh pozadí s měkkým horním okrajem) nebo hnízda v krmítku (vlastní vrstva) přes nohy
         if (L.place === 'krmitko') {
@@ -260,6 +289,7 @@
         canvas.dataset.body = body ? model.body : '';
         canvas.dataset.decos = String(Object.values(decos).filter(Boolean).length);
         canvas.dataset.sparkler = body && model.sparkler ? '1' : '';
+        canvas.dataset.shine = body && model.shine ? model.shine : '';
         return canvas;
     };
     const toBlob = (canvas) => new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('PNG se nepodařilo vytvořit'))), 'image/png'));
