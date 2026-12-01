@@ -1,5 +1,5 @@
 // Barvy tvorů a Album sbírky v prohlížeči (nest.js, nest-album.js, nest-ui.js; docs/SOVICKA.md oddíl 19): dospělý tvor v barvě
-// v hnízdě (tělo, výrazy a třpyt), dospívající s nádechem a tajemnou nápovědou ve Víc, okno Album (počítadlo, siluety), karta Pamlsky
+// v hnízdě (tělo, výrazy a třpyt), dospívající s nádechem a tajemnou nápovědou ve Víc, okno Album (počítadlo, karty v kapsách, žádné siluety), karta Pamlsky
 // v Tržnici, krmení pamlskem s faktem od Mudrlanta a tvor v barvě v Sovím lese s barvou v info. Vše na 360×640 i 390×780 ve světlém
 // i tmavém režimu bez posouvání, bez chyb a porušení CSP. Obrázky Hnízda podvržené (1×1 PNG), přebarvené z icons/hnizdo/barvy
 // skutečné; s NEST_ART=1 skutečné všechny. Snímky: SHOTS_DIR=složka.
@@ -130,10 +130,11 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             await tab.waitForSelector('#dialog-overlay [data-nest-album]');
             // Jen objevené, bez celkového počtu: co se dá ještě sehnat, je překvapení
             assert.equal((await tab.textContent('#dialog-overlay [data-album-count]')).trim(), '3', 'dráček zlatý, tučňák půlnoční v lese, vypuštěný rubínový fénix');
-            assert.ok(await tab.$('#dialog-overlay [data-album-tile="fenix|rubinova"][data-got]'), 'vypuštěný tvor zůstává v albu');
-            assert.ok(await tab.$('#dialog-overlay [data-album-tile="tucnak|pulnocni"][data-got] img[src*="barvy/hnizdo-tucnak-5-pulnocni"]'));
+            // Sběratelské album (oddíl 24): v kapsách karty tvorů hráče, nejdřív hnízdo, pak les, pak vzpomínky (i vypuštěný fénix)
+            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-binder-page]');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-pocket]', list => list.map(el => el.dataset.albumTile)), ['dracek|zlata', 'tucnak|pulnocni', 'fenix|rubinova'], 'vypuštěný tvor zůstává v albu');
             assert.equal(await tab.$$eval('#dialog-overlay .hn-silhouette', list => list.length), 0);
-            assert.equal(await tab.$$eval('#dialog-overlay [data-album-tile]', list => list.length), 3);
+            await tab.waitForFunction(() => [...document.querySelectorAll('#dialog-overlay [data-pocket]')].every(el => el.dataset.drawn), null, { timeout: 60000 });
             await assertDialogFits(tab, `Album ${label}`);
             await shot(tab, `barvy-album-${viewport.width}-${colorScheme}`);
             await closeDialog(tab);

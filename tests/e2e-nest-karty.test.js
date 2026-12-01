@@ -122,6 +122,14 @@ const assertFits = async (tab, label) => {
     const fit = await fits(tab);
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1 && fit.side <= 1 && !fit.out.length, `${label}: vejde se bez posouvání a nic nepřesahuje do stran (${JSON.stringify(fit)})`);
 };
+// Album stylů karet (nest-binder.js): najde kapsu stylu (listuje šipkou), kartu vyjme a otevře okno karty v tom stylu
+const openPocket = async (tab, style) => {
+    await tab.waitForSelector('#dialog-overlay [data-binder="styly"] [data-binder-page]');
+    for (let k = 0; k < 8 && !(await tab.$(`#dialog-overlay [data-card-album-style="${style}"]`)); k++) { await tab.click('#dialog-overlay [data-binder-next]'); await tab.waitForTimeout(700); }
+    await tab.click(`#dialog-overlay [data-card-album-style="${style}"]`);
+    await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-open]');
+    await tab.click('#dialog-overlay [data-zoom-open]');
+};
 const openNest = async (tab) => { await tab.click('[data-action="nest-open"]'); await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]'); };
 
 test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly karty, leštění, album stylů', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
@@ -216,10 +224,11 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
             await tab.click('#dialog-overlay [data-card-album-open]');
             await tab.waitForSelector('#dialog-overlay [data-card-album]');
             assert.equal(await tab.textContent('#dialog-overlay [data-card-album-count]'), '30');
-            assert.equal(await tab.$$eval('#dialog-overlay [data-card-album-style]', els => els.length), 30);
+            assert.equal(await tab.$eval('#dialog-overlay [data-binder="styly"]', el => el.dataset.binderCount), '30');
             await shot(tab, `album-stylu-${viewport.width}-${colorScheme}`);
-            await tab.click('#dialog-overlay [data-card-album-style="vitraz"]');
-            await tab.waitForSelector('#dialog-overlay [data-card-preview][data-style="vitraz"]', { timeout: 30000 });
+            // Vitráž (Epická) je v albu od nejvzácnějších na některém z dalších listů: listovat, vyjmout, otevřít kartu ve stylu
+            await openPocket(tab, 'vitraz');
+            await tab.waitForSelector('#dialog-overlay [data-nest-card="vitraz"] [data-card-preview][data-style="vitraz"]', { timeout: 30000 });
             await tab.click('#dialog-overlay [data-close]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             // Leštění karty Ouška (Základní → Obyčejná): tři styly, výběr, peříčka
@@ -227,7 +236,7 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
             await tab.click('[data-action="nest-menu"]');
             await tab.click('#dialog-overlay [data-menu="album"]');
             await tab.click('#dialog-overlay [data-card-album-open]');
-            await tab.click('#dialog-overlay [data-card-album-style="les"]');
+            await openPocket(tab, 'les');
             await tab.waitForSelector('#dialog-overlay [data-nest-card="les"] [data-card-preview]', { timeout: 30000 });
             await tab.click('#dialog-overlay [data-card-do="polish"]');
             await tab.waitForSelector('#dialog-overlay [data-card-polish]');
@@ -305,7 +314,7 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
             for (const sheet of document.styleSheets) {
                 let rules = [];
                 try { rules = [...sheet.cssRules]; } catch (e) { continue; }
-                const walk = (list) => { for (const r of list) { if (r.cssRules) walk(r.cssRules); if (r.type === CSSRule.KEYFRAMES_RULE && /^hn(Card|Polish|Sway|Gloss|Drift|Glint|Orbit|Spin|Pulse|Rise)/.test(r.name)) for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) out.add(k.style[i]); } };
+                const walk = (list) => { for (const r of list) { if (r.cssRules) walk(r.cssRules); if (r.type === CSSRule.KEYFRAMES_RULE && /^hn(Card|Album|Polish|Sway|Gloss|Drift|Glint|Orbit|Spin|Pulse|Rise)/.test(r.name)) for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) out.add(k.style[i]); } };
                 walk(rules);
             }
             return [...out].sort();

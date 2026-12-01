@@ -1,5 +1,5 @@
-// Hnízdo: barvy tvorů a Album sbírky (docs/SOVICKA.md oddíl 19). Jen skládání HTML bez stavu a bez DOMu, logiku má nest.js
-// (COLORS, album, colorInfo, lookOf); nest-ui.js odsud bere okno Album, řádek s barvou v info o tvorovi, kartu Pamlsky v Tržnici
+// Hnízdo: barvy tvorů a Album sbírky (docs/SOVICKA.md oddíl 19, album karet oddíl 24). Jen skládání HTML bez stavu a bez DOMu, logiku
+// má nest.js (COLORS, album, colorInfo, lookOf), listy alba nest-binder.js; nest-ui.js odsud bere okno Album (karty v kapsách), řádek s barvou v info o tvorovi, kartu Pamlsky v Tržnici
 // a jemný třpyt třpytivých barev. Odděleně od nest-ui.js, ať se dá snadno slučovat se změnami obrazovek.
 // Bez inline stylů (CSP style-src 'self'): barva vzorku přes data-fx-color (nest-ui.js tint), třpyt a siluety jsou třídy v src/input.css.
 (function (root, factory) {
@@ -9,6 +9,7 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
+    const Binder = typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const img = (src, cls, alt = '') => `<img src="${esc(src)}" alt="${esc(alt)}" class="${cls}" draggable="false" loading="lazy" decoding="async">`;
     const SHINY = ['trpytiva', 'vzor'];
@@ -72,38 +73,35 @@
         return `<div data-treats class="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-1.5">${rows}</div>
             <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám jen chutná.</p>`;
     };
-    // Okno Album: jen to, co hráč už objevil (i vypuštění a ve vzpomínkách). Neobjevené druhy ani barvy se neukazují ani nepočítají
-    // (žádné siluety, žádné „X z Y“), aby každé líhnutí a každá dospělost zůstaly překvapením (přání hráče 30. 11. 2026).
-    // owned (oddíl 23): klíč druh|barva → id tvorů, které hráč má (les, hnízdo, vzpomínky); jejich dlaždice je tlačítko na sběratelskou kartu
-    const albumHtml = (state, owned = {}) => {
-        const data = Nest.album(state);
-        const tile = (sp, col) => {
-            const look = col === 'puvodni' ? sp : `${sp}~${col}`;
-            const name = Nest.hasColors(sp) ? Nest.COLORS[col].name : Nest.SPECIES[sp].short;
-            const ids = owned[`${sp}|${col}`] || [];
-            const inner = `<span class="relative block h-11 w-11">${img(Nest.owlArt(look, 5), 'absolute inset-0 h-full w-full object-contain')}${sparkle(look)}${sparkler(look, 5, true)}</span>
-                <span class="hn-ink block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${esc(name)}</span>`;
-            return ids.length
-                ? `<button type="button" data-album-tile="${sp}|${col}" data-got data-album-card="${esc(ids.join(','))}" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}. Ukázat sběratelskou kartu`)}" class="hn-panel relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center"><i data-lucide="layers" class="hn-accent absolute right-0.5 top-0.5 h-3 w-3" aria-hidden="true"></i>${inner}</button>`
-                : `<div data-album-tile="${sp}|${col}" data-got role="img" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}`)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center">${inner}</div>`;
-        };
-        const owls = data.list.filter(item => !Nest.hasColors(item.sp) && item.colors[0].got);
-        const creatures = data.list.filter(item => Nest.hasColors(item.sp) && item.colors.some(col => col.got));
-        const section = (title, inner) => `<section class="flex flex-col gap-1.5"><h3 class="hn-ink px-0.5 text-[13px] font-black">${esc(title)}</h3>${inner}</section>`;
-        const owlGrid = `<div class="grid grid-cols-4 gap-1">${owls.map(item => tile(item.sp, 'puvodni')).join('')}</div>`;
-        const creatureRows = creatures.map(item => `<div data-album-species="${item.sp}" class="flex flex-col gap-1">
-                <p class="hn-ink px-0.5 text-[12px] font-black">${esc(Nest.SPECIES[item.sp].name)}</p>
-                <div class="grid grid-cols-4 gap-1">${item.colors.filter(col => col.got).map(col => tile(item.sp, col.id)).join('')}</div>
-            </div>`).join('');
-        return `<div data-nest-album class="flex flex-col gap-3">
-            <div class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2">
-                <p class="hn-ink flex items-baseline justify-between gap-2 text-[14px] font-black"><span>Objeveno</span><span data-album-count class="tabular-nums">${data.have}</span></p>
-                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Tvorové a barvy, které už u tebe vyrostly, i vypuštění a ti ve vzpomínkách. Co dalšího se může vylíhnout, je vždycky překvapení. Klepnutím na tvora, kterého máš, ukážeš jeho kartu.</p>
-            </div>
-            ${creatures.length ? section('Super vzácní tvorové', creatureRows) : ''}
-            ${owls.length ? section('Sovy', owlGrid) : ''}
-            ${creatures.length || owls.length ? '' : '<p class="hn-ink-2 px-1 text-[12.5px] font-semibold leading-snug">Zatím tu nic není. Až tvor u tebe doroste, objeví se tady.</p>'}
-        </div>`;
+    // Okno Album sbírky jako skutečné sběratelské album (oddíl 24, přání hráče 1. 12. 2026, nest-binder.js): v kapsách listů jsou
+    // skutečné karty tvorů hráče v jejich stylu a póze. Jen to, co hráč má nebo měl (hnízda, pak Soví les, pak vzpomínky, i vypuštění);
+    // neobjevené druhy ani barvy se neukazují ani nepočítají (žádné siluety, žádné „X z Y“), aby každé líhnutí a každá dospělost
+    // zůstaly překvapením (přání hráče 30. 11. 2026). Počítadlo Objeveno = druhy a barvy, které už u hráče vyrostly.
+    const Cards = Nest.Cards;
+    const GROUP_NAMES = ['V hnízdě', 'V Sovím lese', 'Vzpomínky'];
+    const groupOf = (c) => (!c || !c.hatched || !c.sp ? -1 : Nest.inHome(c) || c.w === 'wait' ? 0 : c.w === 'forest' ? 1 : c.w === 'memory' ? 2 : -1);
+    // Styl, který karta tvora nosí (stejně jako nest-card.js styleOf bez přání): nasazený, u mláděte náhled, jinak výchozí podle vzácnosti
+    const cardStyle = (c, id) => {
+        if (Cards.isStyle(c.card)) return c.card;
+        if (!Nest.isAdult(c)) return Cards.previewStyle(id);
+        const col = Nest.hasColors(c.sp) && c.col && Nest.COLORS[c.col] ? Nest.COLORS[c.col].tier : 'bezne';
+        return Cards.legacyStyle(Nest.SPECIES[c.sp].tier, col);
     };
-    return { sparkle, sparkler, watchSparklers, isShiny, swatch, colorLine, treatsTab, albumHtml };
+    // Karty v albu v pořadí kapes: { id, style, tier, group }
+    const albumCards = (state) => {
+        const order = Nest.hatchOrder(state);
+        return [0, 1, 2].flatMap(g => order.filter(id => groupOf(state.c[id]) === g).map(id => {
+            const style = cardStyle(state.c[id], id);
+            return { id, style, tier: Cards.tierOf(style), group: g };
+        }));
+    };
+    const albumHtml = (state) => {
+        const data = Nest.album(state);
+        const cards = albumCards(state);
+        const groups = [0, 1, 2].map(g => cards.filter(x => x.group === g).length);
+        // Jeden řádek nad albem (ať má album na telefonu co nejvíc místa): počet objevených druhů a barev, kolik karet je odkud
+        const head = `<p data-album-groups class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">Objeveno druhů a barev: <b data-album-count class="hn-ink tabular-nums">${data.have}</b>${cards.length ? ` · ${groups.map((n, g) => (n ? `${GROUP_NAMES[g]} ${n}` : '')).filter(Boolean).join(' · ')}` : ''}</p>`;
+        return `<div data-nest-album class="flex flex-col gap-2">${Binder.shellHtml({ kind: 'sbirka', count: cards.length, head, empty: 'Zatím tu nic není. Až se ti vylíhne tvor, jeho karta bude tady.' })}</div>`;
+    };
+    return { sparkle, sparkler, watchSparklers, isShiny, swatch, colorLine, treatsTab, albumHtml, albumCards, cardStyle, GROUP_NAMES };
 });

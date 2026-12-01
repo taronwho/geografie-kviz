@@ -749,7 +749,7 @@ a barva ani vzor sílu nemění.
   vzácnost stylu, písma, vlastní kreslicí funkce): Přírodovědný list, Obrázek z čokolády, Karta souhvězdí, Lesní kronika, Duhová
   fólie. Styl je vlastnost tvora `c.card` (připraveno pro budoucí padání a vylepšování stylů); bez ní podle vzácnosti: sova list,
   super tvor v běžné barvě čokoláda, vzácná barva (Rubínová, Ledová) souhvězdí, třpytivá barva a vzory fólie. Kartu nabídne foťák
-  (přepínač Fotka / Karta), okno Schopnosti a Album sbírky u tvorů, které hráč má (les, hnízdo, vzpomínky). Sdílí se souborem přes
+  (přepínač Fotka / Karta), okno Schopnosti a Album sbírky (karty tvorů v kapsách alba, vyjmutá karta má tlačítko Karta; oddíl 24). Sdílí se souborem přes
   `navigator.share`, jinak se stáhne PNG. Jen plátno a obrázky ze stejného původu (CSP beze změny). **Písma**: nezměněné woff2
   z Google Fonts (latin a latin-ext, asi 0,85 MB, stáhnou se jen pro styl, který se kreslí, a service worker je uloží až při použití),
   SIL OFL 1.1 v `licence.html` a `fonts/OFL.txt`; systémová písma by ruční návrhy nepřenesla.
@@ -860,13 +860,20 @@ nekupuje se a nic se neztrácí.
 - **Dospělí z doby před kartami** (rozhodnutí podle `system-karet.md`: „jeden los, stejná pravidla“): dostanou jeden los `g`. Navíc jim
   zůstane dosavadní výchozí styl podle vzácnosti (sova list, super tvor čokoláda, vzácná barva souhvězdí, třpytivá a vzory fólie),
   protože ho hráč už viděl a sdílel, a karta nosí vyšší z obou. Kdo už milník má, dostane i druhý los hned. Takové karty se neodhalují
-  okny (při prvním otevření Hnízda by jich přišla řada), ale jednou krátkou zprávou; najdou se ve Stylech karet.
+  okny (při prvním otevření Hnízda by jich přišla řada), ale jednou krátkou zprávou; najdou se v Albu sbírky.
 - **Pojistka proti smůle** (od 1. 12. 2026 se hráči nevysvětluje, mechanika platí dál): počítadlo losů hráče ze všech tvorů. Nejpozději každá 8. karta je
   aspoň Vzácná, každá 25. aspoň Epická (šance nižších vzácností se přičtou zaručené); na dvě nejvyšší vzácnosti pojistka není. Los, kterému
   pojistka pomohla, má značku `p` (okno ji nezmiňuje).
-- **Odhalení**: rub s logem Mudrlanta se občas zatřese, klepnutí kartu otočí (rotateY; při „omezit pohyb“ prolnutí). Záblesk barvy
-  vzácnosti, u Legendární a výš točící se paprsky a stoupající jiskry, u dvou nejvyšších delší a s nápisem vzácnosti. Pod kartou styl,
-  vzácnost a „Šance na tuto vzácnost byla X %“, tlačítka Do alba a Karta (u milníku Ponechat dosavadní a Nasadit).
+- **Odhalení** (přání hráče 1. 12. 2026, `nest-reveal.js` fáze, `nest-cards-ui.js` `revealHtml`, `src/input.css` `.hn-reveal`):
+  karta **přiletí rubem** (ozdobný rub `icons/textury/karta-rub.webp` s logem Mudrlanta v medailonu, `docs/OBRAZKY.md` oddíl 55),
+  **třese se a září** v barvě vzácnosti s rostoucí intenzitou (Základní až Neobvyklá 1,2 s, Vzácná a Epická 1,6 s, od Legendární
+  2,1 s) a pak se **sama otočí**. Při otočení záblesk a rozlet jisker z prostředku karty; od Vzácné točící se paprsky; od Legendární
+  pomalejší dramatičtější otočení s nadzvednutím (1,5 s), velký záblesk a stoupající jiskry; u dvou nejvyšších vzácností navíc
+  **déšť jisker** (Extrémně vzácná zlatý, Neuvěřitelně vzácná duhový) a nápis vzácnosti. **Klepnutí urychlí**: během příletu a záře
+  kartu hned otočí, během otočení ho zrychlí. Otočení počká na nakreslený líc (nejdéle 4 s). Fáze jsou v `data-phase` (fly, charge,
+  flip, done), animace jen transform a opacity; při **„omezit pohyb“** karta nepřiletí ani se netřese, rub chvíli stále září a pak
+  se rub a líc prolnou. Navazuje na proměnu tvora (`nest-promena.js`, oddíl 26): nejdřív proměna, pak okno Dospělost s odhalením.
+  Pod kartou styl, vzácnost a „Šance na tuto vzácnost byla X %“, tlačítka Do alba a Karta (u milníku Nechat starou a Vzít novou).
 - **Leštění** (tlačítko Vyleštit u karty): o jeden stupeň nad nejvyšší vzácnost, kterou karta má (od Základní až po Legendární), za
   peříčka (→ Obyčejná 20, → Neobvyklá 40, → Vzácná 80, → Epická 150, → Legendární 300) **a úkol**: 3 dny se správnou odpovědí v kvízu,
   kdy je tvor doma nebo parťák (`c.kr.q`, zapisuje `Nest.note`). Nejvýš jednou za 7 dní. Hráč vybere ze **tří stylů** cílové vzácnosti
@@ -894,8 +901,23 @@ nekupuje se a nic se neztrácí.
   `devColor`, mladý „Dospělý v této barvě“; styl karty a album zůstanou), Karty (libovolnému tvorovi z hnízda, lesa i krmítka
   kterýkoli z 30 stylů z mřížky náhledů podle vzácnosti `devCard`, Vyleštit hned bez peříček, úkolu a čekání `devPolish`, póza
   a zrcadlení `devPose`, ukázka odhalení pro zvolený styl bez uložení).
-- **Styly karty** (tlačítko Styly N): všechny styly, které karta kdy měla, klepnutím se nasadí. **Styly karet** v Albu sbírky: jen
-  objevené styly seskupené podle vzácnosti a jejich počet (žádné „X z 30“); klepnutí ukáže kartu tvora, který styl má, v tom stylu.
+- **Styly karty** (tlačítko Styly N): všechny styly, které karta kdy měla, klepnutím se nasadí.
+- **Sběratelské album** (přání hráče 1. 12. 2026, `nest-binder.js`): **Album sbírky** (Hnízdo › Víc) i **Album stylů karet** vypadají
+  jako skutečné album. Kožené desky (`icons/textury/textura-kuze.webp`), list papíru (světle pergamen, tmavě tmavý list) s dírkami
+  u hřbetu a průhledné kapsy s leskem fólie; v nich skutečné malé karty nakreslené kódem hry (`nest-card.js`) v jejich stylu a póze,
+  se zaoblenými rohy a stínem, u Vzácné a vyšších vzácností jemný třpyt (přejíždějící lesk a blikající hvězdička). List má 3 × 3
+  kapes, když se karty vejdou skoro stejně velké jako při 2 × 3, jinak 2 × 3 (na hodně nízkém okně 2 × 2); výška alba se dopočítá,
+  aby se okno vešlo bez posouvání. **Pořadí** v Albu sbírky: tvorové v hnízdech (i krmítko a čekající), pak Soví les, pak
+  vzpomínky (i vypuštění), uvnitř podle vylíhnutí; v Albu stylů objevené styly od nejvzácnějších. **Jen objevené**: žádné siluety
+  ani „X z Y“, prázdné kapsy na konci posledního listu jsou jen fólie. Nad albem jeden řádek (Objeveno druhů a barev N, kolik karet
+  je odkud; v Albu stylů počet a nejvzácnější vzácnost). **Listování** šipkami, tažením prstem nebo myší do strany a klávesami
+  (šipky, Page Up/Down): list se otočí kolem hřbetu (jen transform a opacity, další listování rozpracované otočení hned dokončí),
+  při „omezit pohyb“ se listy prolnou. **Klepnutí** kartu vyjme z kapsy a zvětší (doletí z místa kapsy doprostřed), prstem nebo
+  myší se naklápí ve 3D s odleskem (při „omezit pohyb“ bez náklonu); u nejvzácnějších stylů běží animované vrstvy. Tlačítka Do alba
+  (i Escape a klepnutí vedle) a Karta (okno karty se sdílením, styly a leštěním; v Albu stylů ve zvoleném stylu). Styl, který
+  už žádný tvor nemá, ukáže rub karty. **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
+  druhé s pauzou (`requestIdleCallback`), zmenšené na velikost kapsy jako WebP; mezipaměť (nejvýš 160 karet) vydrží mezi otevřeními
+  alba, klíč obsahuje záznam tvora, takže se změněná karta překreslí.
 - **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna): v okně karty se plátno nakreslí bez
   pohyblivých prvků a nad ním běží vrstvy (`.hn-live`: vlnící se záře, lesk a bublinky, blikající jiskry, planety na drahách, otáčející
   se paprsky, stoupající uhlíky; jen transform a opacity, při „omezit pohyb“ stojí). Sdílení a stažení je vždy statický PNG.
@@ -904,7 +926,7 @@ nekupuje se a nic se neztrácí.
   i když tvor odejde. **Sloučení zařízení** nic neztratí: styly a dny úkolu sjednocené, losy po druzích (stejné ze semínka), leštění
   sjednocená, viděné na maximum, nasazený styl z novější volby. Karta jde s tvorem do účtu (`bonus-sync.js`, schéma beze změny), takže
   budoucí výměna ji předá celou i se všemi dřívějšími styly.
-- **Tipy Mudrlanta**: Styly karet (kdo má v lese dospělého).
+- **Tipy Mudrlanta**: Styly karet (kdo má v lese dospělého), Album sbírky (album s kapsami, listování a vyjmutí karty).
 
 ## 26. Proměna do další fáze a nádechy barev od mláděte (1. 12. 2026)
 
