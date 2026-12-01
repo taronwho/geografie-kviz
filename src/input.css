@@ -3270,14 +3270,13 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-pocket-moon .hn-pocket-glint i { background: linear-gradient(100deg, transparent, rgb(214 230 255 / 0.6) 50%, transparent); }
 /* Při „omezit pohyb“ ukáže třpytivý tvor v kapse stálou jiskřičku */
 @media (prefers-reduced-motion: reduce) { .hn-pocket[data-shine] .hn-pocket-glint::after { opacity: 0.6; transform: scale(0.6); } }
-/* Vyjmutá karta nad albem: ztmavení, karta uprostřed (naklápí ji nest-binder.js přes style.setProperty), odlesk, dvě tlačítka */
+/* Vyjmutá karta nad albem: ztmavení, karta uprostřed (otáčí ji nest-tilt.js přes style.setProperty, odlesk .hn-spin-shine), dvě tlačítka */
 .hn-zoom { position: absolute; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; }
 .hn-zoom-dim { position: absolute; inset: 0; background: rgb(8 10 20 / 0.74); }
 .hn-zoom-stage { position: relative; perspective: 1100px; }
 .hn-zoom-card { position: relative; height: min(62dvh, 30rem, calc((100vw - 2.5rem) * 1.4)); aspect-ratio: 1080 / 1512; transform-style: preserve-3d; transition: transform 0.16s ease-out; border-radius: 2.6% / 1.9%; box-shadow: 0 30px 60px -18px rgb(0 0 0 / 0.85); }
 .hn-zoom-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: inherit; background: #1f1238; }
 .hn-zoom-face img { width: 100%; height: 100%; object-fit: contain; }
-.hn-zoom-glare { position: absolute; inset: -30%; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12) 30%, transparent 55%); opacity: 0; transition: opacity 0.2s ease; }
 .hn-zoom-bar { position: relative; width: min(100%, 22rem); }
 .hn-zoom-fly { transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .hn-zoom-out { opacity: 0; transition: opacity 0.22s ease; }
@@ -3314,3 +3313,35 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnAlbumUnder { 0% { opacity: 0.35; transform: scale(0.97); } 100% { opacity: 1; transform: none; } }
 @keyframes hnAlbumUnderOut { 0% { opacity: 1; transform: none; } 100% { opacity: 0.2; transform: scale(0.97); } }
 @keyframes hnAlbumFade { from { opacity: 0; } to { opacity: 1; } }
+/* Oddíl 24: otáčení velké karty (nest-tilt.js, přání hráče 1. 12. 2026). Vyjmutá karta v albu, okno karty a odhalená karta po
+   dokončení odhalení se dají volně otáčet prstem nebo myší; přes 90° je vidět rub (icons/textury/karta-rub.webp s logem), mezi lícem
+   a rubem tenká hrana z vrstev .hn-spin-edge (translateZ nastaví skript), odlesk po obou stranách. Otočení, odlesk i tlačítko zpět
+   čelem jen transform a opacity; touch-action: none jen na kartě (listování albem a posouvání stránky beze změny). */
+.hn-spin-card { transform-style: preserve-3d; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.hn-spin-card:active { cursor: grabbing; }
+.hn-zoom-card.hn-spin-card { transition: none; }
+.hn-spin-host { position: relative; }
+/* Větší vzdálenost oka, ať natočená karta nevystupuje moc přes tlačítka pod ní */
+.hn-zoom-stage.hn-spin-host { perspective: 1500px; }
+.hn-spin-stage { display: inline-flex; perspective: 1300px; }
+.hn-spin-wrap { position: relative; display: flex; }
+.hn-spin-wrap > .hn-spin-front { background-color: #1f1238; }
+.hn-spin-front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hn-spin-edge { position: absolute; inset: 0; border-radius: var(--hn-spin-r, 2.6% / 1.9%); background-color: #e2d9c6; box-shadow: inset 0 0 0 1px rgb(84 64 36 / 0.4); pointer-events: none; }
+.hn-spin-back { position: absolute; inset: 0; border-radius: var(--hn-spin-r, 2.6% / 1.9%); overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: inset 0 0 0 2px rgb(222 190 120 / 0.55); }
+.hn-spin-shine { position: absolute; inset: 0; overflow: hidden; border-radius: var(--hn-spin-r, 2.6% / 1.9%); backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: 0; pointer-events: none; }
+.hn-spin-shine i { position: absolute; inset: -45%; background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.13) 26%, transparent 50%); }
+/* Odhalení: záře za kartou kousek dozadu (jinak by se s lícem prokreslovaly) a při pohledu na rub zhasne */
+.hn-spin-reveal .hn-reveal-glow { transform: translateZ(-30px); }
+.hn-spin-reveal .hn-reveal-fly[data-spin-side="back"] .hn-reveal-glow { opacity: 0 !important; }
+.hn-spin-reset { position: absolute; z-index: 5; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 9999px; color: #3b2a14; background-color: #f3e6c8; box-shadow: inset 0 0 0 1px rgb(150 110 50 / 0.45), 0 4px 10px -3px rgb(0 0 0 / 0.55); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.hn-spin-turned > .hn-spin-reset { opacity: 1; pointer-events: auto; }
+.hn-spin-reset:focus-visible { outline: 3px solid #c98a1a; outline-offset: 2px; }
+.hn-spin-tip { position: absolute; z-index: 4; width: max-content; max-width: 13rem; transform: translate(-50%, -100%); border-radius: 9999px; padding: 3px 10px; text-align: center; font-size: 11.5px; font-weight: 800; line-height: 1.25; color: #fff; background-color: rgb(12 10 24 / 0.74); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); pointer-events: none; transition: opacity 0.3s ease; }
+.hn-spin-tip-off, .hn-spin-turned > .hn-spin-tip { opacity: 0; }
+@media (prefers-color-scheme: dark) {
+    .hn-spin-reset { color: #f3e6c8; background-color: #3a2f22; box-shadow: inset 0 0 0 1px rgb(222 190 120 / 0.4), 0 4px 10px -3px rgb(0 0 0 / 0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hn-spin-reset, .hn-spin-tip { transition: none; }
+}

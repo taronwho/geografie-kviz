@@ -966,11 +966,27 @@ nekupuje se a nic se neztrácí.
   je odkud; v Albu stylů počet a nejvzácnější vzácnost). **Listování** šipkami, tažením prstem nebo myší do strany a klávesami
   (šipky, Page Up/Down): list se otočí kolem hřbetu (jen transform a opacity, další listování rozpracované otočení hned dokončí),
   při „omezit pohyb“ se listy prolnou. **Klepnutí** kartu vyjme z kapsy a zvětší (doletí z místa kapsy doprostřed), prstem nebo
-  myší se naklápí ve 3D s odleskem (při „omezit pohyb“ bez náklonu); u nejvzácnějších stylů běží animované vrstvy. Tlačítka Do alba
+  myší se dá otáčet (viz Otáčení karty); u nejvzácnějších stylů běží animované vrstvy. Tlačítka Do alba
   (i Escape a klepnutí vedle) a Karta (okno karty se sdílením, styly a leštěním; v Albu stylů ve zvoleném stylu). Styl, který
   už žádný tvor nemá, ukáže rub karty. **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
   druhé s pauzou (`requestIdleCallback`), zmenšené na velikost kapsy jako WebP; mezipaměť (nejvýš 160 karet) vydrží mezi otevřeními
   alba, klíč obsahuje záznam tvora, takže se změněná karta překreslí.
+- **Otáčení karty** (přání hráče 1. 12. 2026: „přidej možnost si s kartou jen tak otáčet, aby byl dojem, že je trojrozměrná“,
+  `nest-tilt.js`, `src/input.css` `.hn-spin-*`): velká karta se chová jako skutečný předmět. Kde: **vyjmutá karta v albu**
+  (`Tilt.zoom`), **okno karty** (náhled `[data-card-box]` obalí `Tilt.wrap`) a **odhalená karta** až po dokončení odhalení
+  (`Tilt.reveal` čeká na `data-phase="done"`, ať nic neruší přílet, záři ani otočení). Malé karty v kapsách alba ne.
+  Tažení prstem nebo myší kartu volně otáčí kolem svislé i vodorovné osy (otočení se skládá jako čtveřice, takže karta jde vždy za
+  prstem, i když je už natočená; přes celou šířku karty asi o 180°), po puštění jemně **doběhne** (setrvačnost, zpomaluje se).
+  Přes 90° je vidět **rub** (stejný jako v odhalení: `karta-rub.webp` s logem, v odhalení i s rámečkem vzácnosti), mezi lícem
+  a rubem tenká **hrana** ze 6 vrstev (`translateZ`, tloušťka asi 1,6 % šířky karty, 3 až 7 px) a po líci i rubu se podle úhlu
+  posouvá **odlesk**. **Dvojklepnutí** nebo kulaté tlačítko v pravém dolním rohu (ukáže se, jen když je karta natočená víc než o 20°)
+  kartu plynule vrátí čelem. Tip pro nováčka „Kartou můžeš otáčet prstem“ (s myší „myší“) leží jako malý štítek dole na kartě,
+  takže se vejde všude bez posouvání; zmizí po prvním otočení a pak už se neukáže (`localStorage` `mudrlant.nestSpinTip`).
+  Jen transform a opacity, hodnoty přes `style.setProperty` (CSP). `touch-action: none` jen na otáčené kartě: listování albem
+  tažením i posouvání stránky zůstává, otáčí se jen vyjmutá karta. **„Omezit pohyb“**: jen náklon do ±15° přesně za prstem, bez
+  setrvačnosti, bez dobíhání a bez animovaného návratu (dvojklepnutí kartu narovná hned). Důvod: velké otáčení celé plochy
+  a dobíhání po puštění je přesně pohyb, který lidem citlivým na pohyb vadí; malý náklon pod prstem je přímá odezva na dotyk
+  a pocit trojrozměrné karty (hrana, odlesk) zůstane. Hlídá `tests/e2e-nest-otaceni.test.js` (360×640 a 390×780, světle i tmavě).
 - **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna a Mega vzácné 31–35): v okně karty se plátno nakreslí bez
   pohyblivých prvků a nad ním běží vrstvy (`.hn-live`: vlnící se záře, lesk a bublinky, blikající jiskry, planety na drahách, otáčející
   se paprsky, stoupající uhlíky; jen transform a opacity, při „omezit pohyb“ stojí). Sdílení a stažení je vždy statický PNG.

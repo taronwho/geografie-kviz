@@ -160,7 +160,8 @@ Statická stránka bez serveru a bez build kroku. Nasazuje se na **GitHub Pages*
 | `nest-card-mega.js` | Hnízdo: Mega vzácné styly karty 31–35 (malovaný podklad `icons/karty/`, tvor a texty plátnem) |
 | `nest-cards.js` | Hnízdo: vzácnosti stylů (jediná tabulka `STYLE_TIER`), šance, pojistka, los, leštění, album stylů a sloučení karty tvora |
 | `nest-cards-ui.js` | Hnízdo: okna karet (odhalení, šance, styly karty, leštění, Album stylů karet) jako HTML |
-| `nest-binder.js` | Hnízdo: sběratelské album s kapsami (rozvržení listu 3 × 3 nebo 2 × 3, líné kreslení malých karet s mezipamětí, listování, vyjmutí a 3D náklon karty) – testované |
+| `nest-binder.js` | Hnízdo: sběratelské album s kapsami (rozvržení listu 3 × 3 nebo 2 × 3, líné kreslení malých karet s mezipamětí, listování, vyjmutí karty) – testované |
+| `nest-tilt.js` | Hnízdo: otáčení velké karty prstem nebo myší (vyjmutá karta v albu, okno karty, odhalená karta): rub přes 90°, hrana, odlesk, dobíhání, dvojklepnutí zpět čelem, při „omezit pohyb“ jen náklon do ±15° – testované |
 | `nest-reveal.js` | Hnízdo: fáze odhalení nové karty (přílet rubem, třes a záře, otočení, klepnutí urychlí, „omezit pohyb“ prolnutí) |
 | `nest-album.js` | Hnízdo: okno Album sbírky (karty tvorů v pořadí hnízda, les, vzpomínky), řádek s barvou tvora, karta Pamlsky v Tržnici a třpyt třpytivých barev (jen HTML, logika v `nest.js`) |
 | `nest-promena.js` | Hnízdo: proměna tvora do další fáze ve scéně (stará podoba, záře a jiskry, nová podoba s hláškou; Web Animations, jen transform a opacity) |
