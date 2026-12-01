@@ -192,6 +192,7 @@
     // „německé“, „Německa“), vlastní jména uprostřed věty („Západní [***]“ → „[***]“) a letopočty („1961–1989“ → „****–****“).
     // Zůstane, o jaký druh věci jde a co se o ní ví obecně; sousední zakrytá slova se slijí do jednoho [***]. Od NAMES_FROM zůstanou
     // vidět jména souvisejících osob z dat, která odpověď neprozradí (rodiče, manželka, děti, autor – riddle.names, shownNamesOf).
+    // Od OPEN_TEXT_FROM (1. 12. 2026) přísné zakrytí jen určuje výběr a pořadí nápověd; hráč vidí text zakrytý jen kvůli odpovědi (openText).
     const chainApi = () => {
         try { if (typeof module === 'object' && module.exports && typeof require === 'function') return require('./chain.js'); } catch (error) { /* bez řetězovky jen vlastní jména */ }
         return (typeof self !== 'undefined' && self.MudrlantChain) || null;
@@ -354,6 +355,63 @@
             return Boolean(nat) && [...value.matchAll(nat)].some(match => nation(match[0]));
         };
         return { nation, places, shows };
+    };
+    // Od OPEN_TEXT_FROM (1. 12. 2026, hlášení hráče u Robina van Persieho: „Naposledy hrál za klub [***].“ a „Nyní působí v klubu [***]
+    // jako asistent trenéra a hlavní trenér [***]16.“ – „V tajemné otázce nemůžou být zakryté zásadní věci, které jsou kořenem nápovědy,
+    // ty týmy tam právě musí být vidět. Obecně to tak musí být.“; dřívější dny, rozehrané nebo zamrzlé na serveru, zůstávají, jak byly):
+    // v textových nápovědách se zakrývá jen to, co prozrazuje odpověď – jméno či název odpovědi a jeho tvary, přezdívky a přijímané
+    // odpovědi, části víceslovného názvu a přímé odvozeniny (to zakryje už quiz-core hideAnswer při sestavení otázky, tady je jen pojistka:
+    // vlastní jméno nebo národnost se stejným začátkem jako výrazné slovo odpovědi, francouzský u Francie). Kluby, týmy, místa, díla,
+    // letopočty, související osoby a národnosti zůstanou vidět – jsou smyslem nápovědy; když fakt zazní i jinde (Kluby: Feyenoord),
+    // věta ho prostě zopakuje. Nic se nezakrývá napůl (dřív „Feyenoord U16“ → „[***]16“: velké U se vzalo jako vlastní jméno).
+    // Výběr a pořadí nápověd se dál počítají z přísně zakrytého textu (strongMask) – přísné zakrytí je jen odhad síly nápovědy –, takže
+    // i rozehraný den 1. 12. má tytéž nápovědy ve stejných hodinách, jen bez zbytečně zakrytých slov (openText: zobrazený text se
+    // dohledá v textech otázky zakrytých jen kvůli odpovědi). Server ukládá data otázky (popis a úryvky už bez odpovědi), ne texty
+    // nápověd: nápovědy z nich sestaví buildClues v zařízení při každém zobrazení, takže oprava platí i pro uloženou dnešní otázku.
+    const OPEN_TEXT_FROM = '2026-12-01';
+    // Kmeny výrazných slov odpovědi a přijímaných odpovědí (bez obecných slov názvu: Most u Karlova mostu není odpovědí; bareName je
+    // definovaná níž, volá se až při sestavení nápověd)
+    const answerStemsOf = (data) => {
+        const core = coreApi();
+        const answers = [data && data.name, ...((data && data.question && Array.isArray(data.question.accepted)) ? data.question.accepted : [])]
+            .filter(value => typeof value === 'string' && value);
+        // Závorka je jen rozlišení (Pieta (Michelangelo)): Michelangela v textu odpověď neprozradí
+        return new Set(answers.flatMap(value => bareName(value).split(/[^\p{L}]+/u))
+            .filter(word => word.length >= 4 && !(core && core.isGenericWord && core.isGenericWord(word))).map(word => fold(word).slice(0, 4)));
+    };
+    // Text otázky (už bez odpovědi z quiz-core) jen s pojistkou proti tvarům a odvozeninám odpovědi; nic jiného se nezakrývá
+    const openMask = (text, stems) => {
+        const hit = (word) => { const plain = fold(word); return plain.length >= 4 && stems.has(plain.slice(0, 4)); };
+        let out = String(text || '');
+        const nat = nationalityPattern();
+        if (nat) out = out.replace(nat, (word) => (hit(word) ? MARK : word));
+        // Vlastní jméno jen uprostřed věty (na začátku věty bývá velkým písmenem i druh: „Dalekohled na oběžné dráze…“)
+        out = out.replace(/(?<![\p{L}\p{N}])\p{Lu}[\p{L}\-']*/gu, (word, offset, whole) => (midSentence(whole, offset) && hit(word) ? MARK : word));
+        return out.replace(/\[\*\*\*\](?:\s+\[\*\*\*\])+/g, MARK);
+    };
+    // Zobrazený text nápovědy: přísně zakrytý text (celé věty, případně spojené mezerou) se dohledá v textech otázky (sources: popis
+    // a úryvky, odpověď zakrytá už quiz-core) – každé [***] a **** přísného zakrytí odpovídá úseku textu – a ukáže se nalezený úsek
+    // zakrytý jen pojistkou proti odpovědi (openMask); když se nenajde, zůstane, jak byl
+    const openText = (strict, sources, stems = new Set()) => {
+        const value = String(strict || '');
+        if (!value.includes(MARK) && !value.includes('****')) return value;
+        const pieces = value.split(/(\[\*\*\*\]|\*{4})/);
+        const source = pieces.map((piece, i) => {
+            if (i % 2 === 0) return piece.split(/\s+/).map(escapeRe).join('\\s+');
+            // Zakrytý úsek končí na konci slova, pokud za ním hned nenavazuje písmeno či číslice (zbytek „16“)
+            const next = pieces[i + 1] || '';
+            return /^[\p{L}\p{N}]/u.test(next) ? '(.+?)' : '(.+?)(?![\\p{L}\\p{N}])';
+        }).join('');
+        const pattern = new RegExp(source, 'uy');
+        for (const open of sources) {
+            const starts = [0, ...[...open.matchAll(/[.!?]["“”)]?\s+/gu)].map(match => match.index + match[0].length)];
+            for (const start of starts) {
+                pattern.lastIndex = start;
+                const match = pattern.exec(open);
+                if (match && (match.index + match[0].length === open.length || /^\s/u.test(open.slice(match.index + match[0].length)))) return openMask(match[0], stems);
+            }
+        }
+        return value;
     };
     // Od WORDS_FROM (29. 11. 2026, zpětná vazba hráče k Tajemné otázce 28. 11. – módní návrhář, 6. nápověda z 8 „Odpověď má 2 slova.“:
     // „Počet slov je slabší nápověda, takže by měla být někde ze začátku, navíc u jména to není žádná nápověda vlastně“; dřívější dny,
@@ -1044,12 +1102,14 @@
     // | 'era' | 'keywords' | 'related' | 'pattern' (shown: kolik písmen je vidět) | 'choices' | 'note' (počet slov s words: počet, počet písmen
     // s letters) | 'others' (co to není: names) | 'near' (nejbližší známé místo: name, km), … }] }; photo s heavy = hodně rozmazaná fotka
     // day = den otázky (pravidla podle dne, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM); bez dne jako dřív
-    const buildClues = (data, { topicTitle = '', day = '' } = {}) => {
+    // strictText = text nápověd přísně zakrytý jako před OPEN_TEXT_FROM (pro porovnání v testech: nápovědy se jinak neliší)
+    const buildClues = (data, { topicTitle = '', day = '', strictText = false } = {}) => {
         const placeOrder = String(day) >= PLACE_ORDER_FROM;
         const landText = String(day) >= LAND_TEXT_FROM;
         const wordsDay = String(day) >= WORDS_FROM;
         const fillDay = String(day) >= FILL_FROM;
         const fillOrder = String(day) >= FILL_ORDER_FROM;
+        const openDay = String(day) >= OPEN_TEXT_FROM && !strictText;
         const hints = (data && Array.isArray(data.hints)) ? data.hints : [];
         const riddle = cleanRiddle(data && data.riddle);
         // Fakt, ze kterého je indicie, odpadne celý (indicie je jeho hádankovou podobou); související jméno z výčtu ve faktu chybí
@@ -1088,7 +1148,7 @@
         const keepNames = riddle.names.length ? new Set(riddle.names) : null;
         // Dodatečná jména (data.shownNames: otázka sestavená bez riddle.names) se jen ukážou: pořadí nápověd se počítá z textu
         // zakrytého jako dřív a ve výsledku se věty zakryté postaru vymění za věty se jmény
-        const extraNames = !keepNames && Array.isArray(data && data.shownNames)
+        const extraNames = !openDay && !keepNames && Array.isArray(data && data.shownNames)
             ? new Set(data.shownNames.filter(word => typeof word === 'string' && word.length <= 40 && /^\p{Lu}[\p{L}\-']*$/u.test(word)).slice(0, MAX_NAMES)) : null;
         const display = new Map();
         // Národnosti a státy z faktů, které zůstanou vidět (od LAND_TEXT_FROM, landShown)
@@ -1406,6 +1466,12 @@
             : sentences.length > 3 ? { title: 'Poslední nápověda', icon: 'sparkles', parts: [{ type: 'text', text: sentences.slice(3, 5).join(' ') }] }
                 : strongest ? strongest.entry : lengthNote();
         const clues = [first, ...slots, ...blurred, final].map((clue, index) => ({ ...clue, n: index + 1, hour: CLUE_HOURS[index] }));
+        // Od OPEN_TEXT_FROM se ukáže text zakrytý jen kvůli odpovědi (openText); nápovědy i jejich pořadí zůstanou stejné
+        if (openDay) {
+            const stems = answerStemsOf(data);
+            const sources = roundTexts(data);
+            return clues.map(clue => ({ ...clue, parts: clue.parts.map(part => (part.type === 'text' ? { ...part, text: openText(part.text, sources, stems) } : part)) }));
+        }
         return display.size ? clues.map(clue => ({ ...clue, parts: clue.parts.map(part => (part.type === 'text' ? { ...part, text: reveal(part.text) } : part)) })) : clues;
     };
 
@@ -1657,7 +1723,7 @@
         CLUES, CLUE_HOURS, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
         isDay, addDays, pragueClock, pragueDay, pragueTime, cluesAt, clueTime, hourLabel, nextClue, formatClock, formatDay, pointsWord, tipsWord, withClues, cluesWord,
         hash32, seededRandom, seedFor, topicForDay, hasPhoto, candidatesOf, pickItem, leftWord,
-        sentencesOf, answerPattern, letterCount, strongMask, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
+        sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
         FILL_FROM, FILL_ORDER_FROM, extraOf, cleanExtra,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
