@@ -3216,9 +3216,9 @@
         const view = creatureView(state, id, today);
         return { kind: 'nest', view, sit: activeSit(state, today), krmitko, ...extra };
     };
-    // Vánoční krmítko je vidět (cedulka v Hnízdě), když v něm někdo bydlí, nebo má hráč Vánočního tvora jinde (vejce ve skladu,
-    // mládě u babičky, dospělý v lese), aby ho mohl do krmítka vrátit. Ozdoby (sníh, světýlka) jen o Vánocích (1. 12.–6. 1.).
-    const krmitkoShown = (state) => Object.values(state.c).some(c => placeOf(c) === 'krmitko' && ['krmitko', 'sklad', 'wait', 'forest'].includes(c.w));
+    // Vánoční krmítko je vidět (cedulka v Hnízdě, přejetí prstem, tečky, řádek na Dnes), jen když v něm je tvor nebo vejce. Hýlek
+    // v Sovím lese se vrací tlačítkem Do krmítka v lese, Vánoční vejce ze skladu přes sklad. Ozdoby (sníh, světýlka) jen o Vánocích (1. 12.–6. 1.).
+    const krmitkoShown = (state) => Object.values(state.c).some(c => placeOf(c) === 'krmitko' && c.w === 'krmitko');
     const isChristmas = (day) => { const season = seasonOf(day); return Boolean(season) && season.id === 'vanoce'; };
     // Obrázky: tělo sovy podle druhu, fáze a výrazu; vejce podle tvaru (barvu doplní třída nest-ui.js)
     // Místo druhu jde dát i vzhled druh~barva (lookOf): dospělý (fáze 5) v barvě má obrázky v icons/hnizdo/barvy (scripts/hnizdo-barvy.py),

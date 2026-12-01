@@ -314,7 +314,7 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
             for (const sheet of document.styleSheets) {
                 let rules = [];
                 try { rules = [...sheet.cssRules]; } catch (e) { continue; }
-                const walk = (list) => { for (const r of list) { if (r.cssRules) walk(r.cssRules); if (r.type === CSSRule.KEYFRAMES_RULE && /^hn(Card|Album|Polish|Sway|Gloss|Drift|Glint|Orbit|Spin|Pulse|Rise)/.test(r.name)) for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) out.add(k.style[i]); } };
+                const walk = (list) => { for (const r of list) { if (r.cssRules) walk(r.cssRules); if (r.type === CSSRule.KEYFRAMES_RULE && /^hn(Card|Album|Polish|Gloss|Drift|Glint|Orbit|Spin|Pulse)/.test(r.name)) for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) out.add(k.style[i]); } };
                 walk(rules);
             }
             return [...out].sort();

@@ -594,6 +594,8 @@
             tint(deps.appContent);
             placeScene(deps.appContent);
             syncDecor(deps.appContent);
+            // Přejetí prstem mezi hnízdy (oddíl 25), jen když je kam (scéna pak má touch-action: pan-y, src/input.css)
+            if (isHome(name)) { const stage = wrap.querySelector('[data-nest-stage]'); if (stage && shownPlaces(load()).length > 1) stage.dataset.nestSwipe = '1'; }
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             if (name === 'forest') { fitForest(); forestLife(); }
@@ -603,8 +605,9 @@
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
             if (name === 'nest') setTimeout(warmForestExt, 450);
-            // Vánoční ozdoby sedí na obrázku pozadí (v Hnízdě se vrstvy prostředí dál neusazují, jak to bylo; ozdoby mají vlastní vrstvu)
-            fitScene(wrap, '[data-nest-decor], [data-nest-layer]');
+            // Vánoční ozdoby i živé prostředí (listy, paprsky, prach…) sedí na obrázku pozadí: listy jsou výřezy z pozadí a na nesrovnané
+            // vrstvě by ukázaly zmáčknutý kus obrázku (světlá skvrna kolem listu); přední okraj hnízda (front) zůstává, jak byl
+            fitScene(wrap, '[data-nest-decor], [data-nest-layer], .hn-amb[data-nest-scene]');
             if (isHome(name)) setTimeout(preloadSwitch, 500);
             // Proměna tvora běží dřív než okno dospělosti a odhalení karty (busy je odloží, startMorph je pak ukáže)
             startMorph(wrap);
@@ -616,24 +619,28 @@
         // ----- Hnízdo a Vánoční krmítko (stejná obrazovka, place = 'nest' | 'krmitko') -----
         // Cedulka vpravo nahoře na scéně: z Hnízda do Vánočního krmítka (když ho hráč má) a zpátky. Obrázek toho, kdo tam bydlí,
         // a zlatá tečka, když tam dnes něco čeká (seznam péče, líhnutí).
-        const SWITCH_BTN = 'hn-plaque absolute right-2 top-2 z-10 flex min-h-[2.75rem] items-center gap-1 rounded-xl pl-1 pr-2.5 text-[12.5px] font-black';
-        // Oddíl 25: s dalšími hnízdy cedulka ukáže další místo vpravo (dub → lípa → skála → krmítko) a z posledního vede zpátky do dubu;
-        // posun obrazovky jde směrem podle pořadí míst. Pod scénou je navíc tečkový ukazatel, kde hráč je (placeDots).
+        // Všechny cedulky míst stejně velké (čtverec 2,75 rem): obrázek tvora, nebo místa, zlatá tečka v rohu, popisek v aria-label
+        const SWITCH_BTN = 'hn-plaque hn-place-btn pointer-events-auto relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl p-1';
+        // Oddíl 25: s dalšími hnízdy jsou vpravo nahoře pod sebou cedulky všech ostatních míst (pořadí dub → lípa → skála → krmítko,
+        // stejné jako tečky pod scénou) s obrázkem tvora či místa a zlatou tečkou, když tam dnes něco čeká; posun obrazovky jde směrem
+        // podle pořadí míst. Mezi místy jde i přejet prstem (swipe, viz Přejetí prstem mezi hnízdy). Pod scénou je tečkový ukazatel, kde hráč je (placeDots).
         const shownPlaces = (state) => Nest.HOMES.filter(place => (place === 'krmitko' ? Nest.krmitkoShown(state) : Nest.siteBuilt(state, place)));
         const placeLabel = (state, place) => (place === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Dub' : 'Hnízdo') : Nest.SITE_INFO[place].short);
         const placeThumb = (place, cls) => `<span class="hn-place-thumb relative ${cls} shrink-0 overflow-hidden rounded-lg">${img(Nest.sceneArt(place, timeOfDay(pragueHour())), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}</span>`;
-        // compact: jen obrázek bez popisku (s vlaječkami nahoře, ať je cedulka v rohu mimo ozdobu; popisek zůstane v aria-label)
-        const flagsUp = (state, place) => Nest.decorOf(state, DECO_PLACE(place)).some(d => d.slot === 'nahore');
-        const switchPlaque = (state, place, compact = flagsUp(state, place)) => {
+        const switchPlaque = (state, place) => {
             const places = shownPlaces(state);
             if (places.length < 2) return '';
-            const to = places[(places.indexOf(place) + 1) % places.length];
+            const others = places.filter(p => p !== place);
+            return `<div data-place-switch class="pointer-events-none absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">${others.map(to => switchOne(state, to)).join('')}</div>`;
+        };
+        const switchOne = (state, to) => {
             const id = Nest.homeId(state, to);
             const v = id ? Nest.creatureView(state, id, today()) : null;
             const due = Boolean(v) && !Nest.activeSit(state, today()) && (v.hatchReady || v.list.done < v.list.total);
-            const art = v ? thumb(v.c, 'h-8 w-8 -my-1 shrink-0') : to === 'nest' ? img(`${ART}/ikona-hnizdo.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain') : to === 'krmitko' ? '<i data-lucide="bell" class="ml-1.5 h-4 w-4"></i>' : placeThumb(to, 'h-7 w-7');
-            const name = to === 'krmitko' ? 'Vánoční krmítko' : to === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Zpět do hnízda v dubu' : 'Zpět do Hnízda') : Nest.SITE_INFO[to].name;
-            return `<button type="button" data-action="nest-switch" data-to="${to}" aria-label="${esc(`${name}${v ? `: ${v.name}` : ''}${due ? ', dnes čeká na péči' : ''}`)}" class="${SWITCH_BTN}${compact ? ' !pr-1' : ''}">${art}${compact ? '' : `<span>${esc(placeLabel(state, to))}</span>`}${due ? '<span aria-hidden="true" data-switch-due class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
+            const art = v ? thumb(v.c, 'h-9 w-9 shrink-0') : to === 'nest' ? img(`${ART}/ikona-hnizdo.webp`, 'h-9 w-9 shrink-0 object-contain') : placeThumb(to, 'h-9 w-9');
+            const name = to === 'krmitko' ? 'Vánoční krmítko' : to === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Hnízdo v dubu' : 'Zpět do Hnízda') : Nest.SITE_INFO[to].name;
+            const label = `${name}${v ? `: ${v.name || (v.c.hatched ? 'tvor' : 'vejce')}` : ''}${due ? ', dnes čeká na péči' : ''}`;
+            return `<button type="button" data-action="nest-switch" data-to="${to}" aria-label="${esc(label)}" title="${esc(placeLabel(state, to))}" class="${SWITCH_BTN}">${art}${due ? '<span aria-hidden="true" data-switch-due class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>' : ''}</button>`;
         };
         // Tečky pod scénou: která místa hráč má a kde je (jen obrázek, pořadí jako posun)
         const placeDots = (state, place, raised = false) => {
@@ -731,7 +738,7 @@
                     ${christmas() ? decorHtml(place) : ''}
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
-                    <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1${sw ? ' pr-[7.25rem]' : ''}">${tags.join('')}</div>
+                    <div data-nest-tags class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1${sw ? ' pr-[3.5rem]' : ''}">${tags.join('')}</div>
                     ${sw}${bp}
                     ${placeDots(state, place, Boolean(bp))}
                     <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
@@ -1703,11 +1710,16 @@
                 const fx = wrap.querySelector('[data-nest-fx]');
                 if (!fx) return;
                 fx.querySelectorAll('[data-nest-say]').forEach(el => el.remove());
+                // Bublina vlevo nahoře ve scéně, vpravo nechá místo cedulkám hnízd; spící tvor mumlá ze spaní (jiný nadpis, kurzíva)
+                const asleep = Boolean(wrap.querySelector('[data-nest-creature].hn-asleep'));
                 const say = document.createElement('span');
-                say.className = 'hn-say pointer-events-none absolute';
-                say.dataset.nestSay = '1';
+                say.className = `hn-say pointer-events-none absolute${wrap.querySelector('[data-place-switch]') ? ' hn-say-side' : ''}${asleep ? ' hn-say-sleep' : ''}`;
+                say.dataset.nestSay = asleep ? 'sleep' : '1';
                 say.setAttribute('role', 'status');
-                say.innerHTML = `<span class="hn-say-who">Pamatuju si:</span> ${esc(text)}`;
+                say.innerHTML = `<span class="hn-say-who block">${asleep ? 'Ze spaní mumlá: Pamatuju si…' : 'Pamatuju si:'}</span><span class="hn-say-text block">${esc(text)}</span>`;
+                // Pod štítky (nemoc, varování, hlídání) vlevo nahoře, ať je nic nezakryje
+                const tags = wrap.querySelector('[data-nest-tags]');
+                if (tags && tags.children.length) say.style.top = `${tags.getBoundingClientRect().bottom - fx.getBoundingClientRect().top + 6}px`;
                 fx.appendChild(say);
                 setTimeout(() => say.remove(), SAY_LIFE);
             }, delay);
@@ -1770,8 +1782,19 @@
             const color = info && info.col && info.col !== 'puvodni' ? { name: Nest.COLORS[info.col].name, hex: Nest.COLORS[info.col].hex } : null;
             const lines = c.hatched
                 ? [`${v.species ? v.species.name : 'Sova'} · ${v.phaseName}`, color ? `Barva: ${color.name}` : v.personality ? `Povaha: ${v.personality.name}` : '']
-                : [Nest.eggName(c.eg), v.hatchReady ? 'Už se líhne!' : `Líhnutí za ${daysText(v.info.left)}`];
+                : [v.hatchReady ? 'Už se líhne!' : `Líhnutí za ${daysText(v.info.left)}`];
+            const where = (Nest.SITE_INFO[place] || Nest.SITE_INFO.nest).name;
+            // Scéna tak, jak ji hráč vidí (nest-photo.js snapshot): výřez pozadí, velikost a poloha tvora, výzdoba, světýlka, přední okraj;
+            // sova na fotce vždy se šťastnýma očima (ne spící), vejce s přebarvením z obrazovky
+            const stage = deps.appContent && deps.appContent.querySelector('[data-nest-screen] [data-nest-stage]');
+            const scene = stage && Photo.snapshot ? Photo.snapshot(stage, {
+                layers: c.hatched ? [{ src: Nest.owlArt(look, v.phase) }, { src: Nest.owlArt(look, v.phase, 'stastne') }] : null,
+                sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
+                // Třpyt třpytivé barvy, vzoru a Měsíční sovy (statické jiskřičky; .hn-sparkle se ze scény nepřenáší)
+                shine: c.hatched && v.phase >= 5 ? Album.shineOf(look) : ''
+            }) : null;
             return {
+                scene,
                 // (další hnízda z oddílu 25: přední okraj podle místa, FRONT_AT)
                 place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
                 body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
@@ -1780,7 +1803,7 @@
                 shine: c.hatched && v.phase >= 5 ? Album.shineOf(look) : '',
                 decos: Nest.decorOf(state, DECO_PLACE(place)).map(d => ({ slot: d.slot, src: Nest.itemArt(d.id) })),
                 name: c.hatched ? v.name : Nest.eggName(c.eg), lines: lines.filter(Boolean), color,
-                mascot: 'icons/topics/sova-radost.webp', logo: 'icons/logo.webp', footer: `Mudrlant · Hnízdo · ${shortDate(today())}`
+                mascot: 'icons/topics/sova-radost.webp', logo: 'icons/logo.webp', footer: `Mudrlant · ${where} · ${shortDate(today())}`
             };
         };
         const openPhoto = () => {
@@ -1814,7 +1837,7 @@
                 photoNow = photo;
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
                 if (!box) return;
-                box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview data-shine="${esc(photo.drawn.shine || '')}" class="h-full w-full object-contain">`;
+                box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview data-shine="${esc(photo.drawn.shine || '')}" data-stage="${esc(photo.drawn.stage || '')}" data-creature="${esc(photo.drawn.creature || '')}" data-footer="${esc(model.footer)}" class="h-full w-full object-contain">`;
                 overlay.querySelectorAll('[data-photo]').forEach(el => { el.disabled = false; });
             }, () => {
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
@@ -4187,7 +4210,7 @@
         const SWITCH_MS = 1400;
         let slide = null; // ukončení běžícího posunu
         const finishSlide = () => { if (slide) slide(); };
-        const switchTo = (to, dir = 1) => {
+        const switchTo = (to, dir = 1, start0 = 0) => {
             finishSlide();
             finishTrip();
             const content = deps.appContent;
@@ -4217,8 +4240,9 @@
             const into = ghost(next, false);
             into.classList.remove('relative');
             into.classList.add('absolute', 'inset-0');
-            into.style.transform = `translateX(${dir * W}px)`;
+            into.style.transform = `translateX(${dir * W + start0}px)`;
             overlay.appendChild(into);
+            from.style.transform = `translateX(${start0}px)`;
             syncDecor(overlay);
             const anims = [];
             let done = false;
@@ -4236,9 +4260,11 @@
             const start = () => {
                 if (done) return;
                 overlay.dataset.moving = '1';
-                const timing = { duration: SWITCH_MS, easing: 'cubic-bezier(0.55, 0, 0.25, 1)', fill: 'both' };
-                anims.push(from.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * W}px)` }], timing));
-                anims.push(into.animate([{ transform: `translateX(${dir * W}px)` }, { transform: 'translateX(0)' }], timing));
+                // Po tahu prstem dojede jen zbytek cesty (kratší doba, bez rozjezdu)
+                const rest = Math.max(0.15, 1 - Math.abs(start0) / W);
+                const timing = start0 ? { duration: Math.round(Math.max(260, 620 * rest)), easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'both' } : { duration: SWITCH_MS, easing: 'cubic-bezier(0.55, 0, 0.25, 1)', fill: 'both' };
+                anims.push(from.animate([{ transform: `translateX(${start0}px)` }, { transform: `translateX(${-dir * W}px)` }], timing));
+                anims.push(into.animate([{ transform: `translateX(${dir * W + start0}px)` }, { transform: 'translateX(0)' }], timing));
                 anims[1].onfinish = end;
             };
             const decodes = [...into.querySelectorAll('img')].map(i => (i.decode ? i.decode().catch(() => {}) : null)).filter(Boolean);
@@ -4247,6 +4273,78 @@
                 frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { frame = 0; start(); }); });
             });
         };
+        // ----- Přejetí prstem mezi hnízdy (oddíl 25): na scéně tah doleva = další místo v pořadí teček, doprava = předchozí. Obrazovka jde
+        // za prstem (jen transform), po puštění za čtvrtinou šířky (nebo rychlým švihem) dojede posunem switchTo na sousední místo, jinak
+        // se vrátí. Tah se rozhodne až po 10 px: svisle = posouvání stránky (scéna má touch-action: pan-y), vodorovně = swipe. Netýká se
+        // cedulek a tlačítek scény ani tažení věcí z inventáře (začíná pod scénou); z tvora jde přejet také, klepnutí po přejetí se zahodí
+        // (pomazlení podržením se pohybem zruší samo). Na kraji pořadí se obrazovka jen pružně pohne. Při „omezit pohyb“ se přepne hned.
+        const SWIPE_SKIP = 'button:not([data-nest-creature]), a, input, [data-care-drag], [data-cure-drag], [data-place-switch]';
+        let swipe = null;
+        const swipeNeighbors = () => {
+            const places = shownPlaces(load());
+            const i = places.indexOf(here());
+            return { prev: i > 0 ? places[i - 1] : '', next: i >= 0 && i < places.length - 1 ? places[i + 1] : '' };
+        };
+        const swipeEnd = (event, cancel = false) => {
+            const s = swipe;
+            swipe = null;
+            if (!s || !s.on) return;
+            const wrap = s.wrap;
+            if (s.pointer !== undefined && s.stage.hasPointerCapture && s.stage.hasPointerCapture(s.pointer)) { try { s.stage.releasePointerCapture(s.pointer); } catch (e) { /* nic */ } }
+            // Klepnutí, které by po přejetí vzniklo (na tvora), se zahodí
+            s.stage.hnSwiped = nowMs();
+            const dx = s.dx;
+            const W = s.width;
+            const fast = Math.abs(s.vx) > 0.6 && Math.abs(dx) > 30;
+            const to = dx < 0 ? s.next : s.prev;
+            if (!cancel && to && (Math.abs(dx) > W * 0.25 || fast)) {
+                wrap.style.transform = '';
+                switchTo(to, dx < 0 ? 1 : -1, calm() ? 0 : dx);
+                return;
+            }
+            if (calm() || !wrap.animate) { wrap.style.transform = ''; return; }
+            wrap.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: 260, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
+            wrap.style.transform = '';
+        };
+        if (deps.appContent && deps.appContent.addEventListener) {
+            deps.appContent.addEventListener('pointerdown', (event) => {
+                swipe = null;
+                if (typeof event.button === 'number' && event.button > 0) return;
+                const t = event.target && event.target.closest ? event.target : null;
+                const stage = t && t.closest('[data-nest-stage][data-nest-swipe]');
+                if (!stage || t.closest(SWIPE_SKIP) || busy || slide || !isHome(view)) return;
+                const n = swipeNeighbors();
+                if (!n.prev && !n.next) return;
+                swipe = { stage, wrap: root(), x: event.clientX, y: event.clientY, t: nowMs(), dx: 0, vx: 0, on: false, pointer: event.pointerId, width: (root() && root().getBoundingClientRect().width) || 360, ...n };
+            });
+            deps.appContent.addEventListener('pointermove', (event) => {
+                const s = swipe;
+                if (!s || event.pointerId !== s.pointer) return;
+                const dx = event.clientX - s.x;
+                const dy = event.clientY - s.y;
+                if (!s.on) {
+                    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { swipe = null; return; }
+                    if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+                    s.on = true;
+                    s.x0 = event.clientX;
+                    try { s.stage.setPointerCapture(event.pointerId); } catch (e) { /* nic */ }
+                }
+                const now = nowMs();
+                s.vx = (dx - s.dx) / Math.max(1, now - s.t);
+                s.t = now;
+                // Na kraji pořadí (žádné místo tím směrem) jen pružný odpor
+                s.dx = (dx < 0 ? s.next : s.prev) ? dx : dx * 0.25;
+                if (!calm() && s.wrap) s.wrap.style.transform = `translateX(${s.dx}px)`;
+                if (event.cancelable) event.preventDefault();
+            });
+            deps.appContent.addEventListener('pointerup', (event) => { if (swipe && event.pointerId === swipe.pointer) swipeEnd(event); });
+            deps.appContent.addEventListener('pointercancel', (event) => { if (swipe && event.pointerId === swipe.pointer) swipeEnd(event, true); });
+            // Klepnutí hned po přejetí (pustil prst na tvorovi) se nepočítá
+            deps.appContent.addEventListener('click', (event) => {
+                const stage = event.target && event.target.closest ? event.target.closest('[data-nest-stage]') : null;
+                if (stage && stage.hnSwiped && nowMs() - stage.hnSwiped < 400) { stage.hnSwiped = 0; event.stopPropagation(); event.preventDefault(); }
+            }, true);
+        }
         // Obrázky Vánočního krmítka (pozadí a tvor) se přednačtou, když je hráč v Hnízdě, ať posun nezačne s prázdnou scénou
         const preloadSwitch = () => {
             if (typeof Image === 'undefined' || !root()) return;
@@ -4266,6 +4364,8 @@
 
         // ----- Navigace -----
         const render = () => {
+            // Prázdné Vánoční krmítko se nenabízí (Nest.krmitkoShown): kdo by do něj zamířil (zpět z Tržnice), skončí v hnízdě v dubu
+            if (view === 'krmitko' && !Nest.krmitkoShown(load())) { view = 'nest'; lastHome = 'nest'; }
             if (view === 'forest') paint(forestHtml(), 'forest');
             else if (view === 'market') paint(marketHtml(), 'market');
             else if (isHome(view) && view !== 'nest') paint(nestHtml(view), view);
