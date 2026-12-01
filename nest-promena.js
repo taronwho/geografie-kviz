@@ -15,7 +15,7 @@
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const img = (src, cls) => `<img src="${esc(src)}" alt="" class="${cls}" draggable="false" decoding="async">`;
     const isMasc = (c) => Boolean(c && Nest.SPECIES[c.sp] && Nest.SPECIES[c.sp].g === 'm');
-    const kindWord = (c) => (c && Nest.isSuperSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
+    const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     // Jméno barvy jako přídavné jméno k tvorovi: „Kostlivá“ → „Kostlivý“ (dráček), „Zlatá třpytivá“ → „Zlatý třpytivý“; měkká (Půlnoční) zůstanou
     const colorAdj = (col, masc) => (masc ? Nest.COLORS[col].name.replace(/á(?=\s|$)/g, 'ý') : Nest.COLORS[col].name);
 
@@ -27,7 +27,9 @@
             const adj = col && col !== 'puvodni' ? colorAdj(col, masc) : masc ? 'dospělý' : 'dospělá';
             // Sova (oddíl 27): „Je z ní Rezavá sova!“ s podtitulem „Přirozená barevná forma“, Měsíční „Super vzácné“
             const tier = col && col !== 'puvodni' ? Nest.COLORS[col].tier : 'bezne';
-            return { title: `Je z ${masc ? 'něj' : 'ní'} ${adj} ${kindWord(c)}!`, sub: tier === 'bezne' ? '' : tier === 'vzacne' ? 'Vzácná barva' : tier === 'forma' ? 'Přirozená barevná forma' : 'Super vzácné' };
+            // Vzor s celým jménem (COLORS[…].noun, Hvězdný jezdec): „Je z něj Hvězdný jezdec!“ bez druhu za ním
+            const who = col && col !== 'puvodni' && Nest.COLORS[col].noun ? Nest.COLORS[col].name : `${adj} ${kindWord(c)}`;
+            return { title: `Je z ${masc ? 'něj' : 'ní'} ${who}!`, sub: tier === 'bezne' ? '' : tier === 'vzacne' ? 'Vzácná barva' : tier === 'forma' ? 'Přirozená barevná forma' : 'Super vzácné' };
         }
         return { title: masc ? 'Povyrostl!' : 'Povyrostla!', sub: Nest.phaseNames ? Nest.phaseNames(c.sp)[to] : '' };
     };

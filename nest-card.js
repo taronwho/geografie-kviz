@@ -915,7 +915,9 @@
         ctx.strokeStyle = '#5e3a0c'; ctx.lineWidth = 2.5; ctx.stroke(frame);
         ctx.stroke(new root.Path2D('M20 620 L20 248 C 20 96, 222 14, 390 -14 C 558 14, 760 96, 760 248 L760 620'));
         ctx.fillStyle = goldStroke; ctx.fillRect(6, 596, 768, 30); ctx.strokeRect(6, 596, 768, 30);
-        if (d.color && (d.color.tier === 'trpytiva' || d.color.tier === 'vzor' || d.color.tier === 'vzacne')) for (const [x, y, s] of [[150, 250, 22], [620, 210, 26], [690, 430, 16], [112, 470, 18], [520, 120, 14], [270, 140, 12], [600, 560, 18]]) sparkle(ctx, x, y, s, '#fff8dc', 'rgba(255,215,110,1)');
+        // Měsíční sova (oddíl 27) jiskří stříbřitě modrobíle, ostatní zlatavě
+        const moon = d.color && d.color.id === 'mesicni';
+        if (d.color && (d.color.tier === 'trpytiva' || d.color.tier === 'vzor' || d.color.tier === 'vzacne')) for (const [x, y, s] of [[150, 250, 22], [620, 210, 26], [690, 430, 16], [112, 470, 18], [520, 120, 14], [270, 140, 12], [600, 560, 18]]) sparkle(ctx, x, y, s, moon ? '#f6f9ff' : '#fff8dc', moon ? 'rgba(170,205,255,1)' : 'rgba(255,215,110,1)');
         ctx.restore();
         // Pečeť
         ctx.save();
@@ -1180,31 +1182,75 @@
     // ukáže všude (okno, album, leštění, sdílené PNG). Bez pózy (otevřené oči) je tělo beze změny.
     const ZOOM = 1.1;
     const TILT = -6 * Math.PI / 180;
-    const posedBody = (body, eyes, wings, pose) => {
+    const EDGE = 0.02;
+    // Obrys tvora (neprůhledné pixely těla a křídel) ve zmenšené kopii: z něj se pozná, kolik místa má tvor kolem sebe
+    const contentBox = (images, w, h) => {
+        const n = 128;
+        const c = canvas(n, n);
+        const cx = c.getContext('2d');
+        for (const image of images) if (image) cx.drawImage(image, 0, 0, n, n);
+        let data = null;
+        try { data = cx.getImageData(0, 0, n, n).data; } catch (e) { return { x0: 0, y0: 0, x1: w, y1: h }; }
+        let x0 = n; let y0 = n; let x1 = -1; let y1 = -1;
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (data[(y * n + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 < 0) return { x0: 0, y0: 0, x1: w, y1: h };
+        return { x0: (x0 / n) * w, y0: (y0 / n) * h, x1: ((x1 + 1) / n) * w, y1: ((y1 + 1) / n) * h };
+    };
+    // Rozložení pózy: zvětšení (kolem spodku tvora, ať stojí na stejném místě), náklon a zrcadlení. Zvětšení se zmenší tak, aby tvor
+    // (i rohy, chochol, křídla, natočený náklonem) zůstal v obrázku s okrajem 2 % (nebo aspoň tam, kde byl bez pózy). Styly kreslí
+    // obrázek těla do svého okna celé, takže pak nic neusekne ani ořez okna (hlášení 1. 12. 2026: dráčkovi chyběl roh).
+    const poseFit = (box, w, h, pose) => {
         const p = pose || {};
-        if (!body || (!eyes && !wings && !p.f && !p.z && !p.t)) return body;
+        const ay = box.y1 - h / 2;
+        const angle = p.t ? (p.f ? -TILT : TILT) : 0;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const lim = { x0: Math.min(w * EDGE, box.x0), y0: Math.min(h * EDGE, box.y0), x1: Math.max(w * (1 - EDGE), box.x1), y1: Math.max(h * (1 - EDGE), box.y1) };
+        const fits = (scale) => [[box.x0, box.y0], [box.x1, box.y0], [box.x0, box.y1], [box.x1, box.y1]].every(([x, y]) => {
+            let X = x - w / 2;
+            let Y = y - h / 2;
+            if (p.f) X = -X;
+            X *= scale;
+            Y = ay + (Y - ay) * scale;
+            const rx = X * cos - Y * sin + w / 2;
+            const ry = X * sin + Y * cos + h / 2;
+            return rx >= lim.x0 - 0.5 && rx <= lim.x1 + 0.5 && ry >= lim.y0 - 0.5 && ry <= lim.y1 + 0.5;
+        });
+        let scale = p.z ? ZOOM : 1;
+        while (scale > 0.8 && !fits(scale)) scale = Math.round((scale - 0.01) * 100) / 100;
+        return { scale, angle, ay };
+    };
+    const posedBody = (body, eyes, wings, pose, wink = null) => {
+        const p = pose || {};
+        if (!body || (!eyes && !wings && !wink && !p.f && !p.z && !p.t)) return body;
         const w = body.naturalWidth || body.width;
         const h = body.naturalHeight || body.height;
         if (!w || !h) return body;
+        const fit = p.z || p.t ? poseFit(contentBox([body, wings], w, h), w, h, p) : { scale: 1, angle: 0, ay: 0 };
         const el = canvas(w, h);
         const ctx = el.getContext('2d');
         ctx.translate(w / 2, h / 2);
-        if (p.t) ctx.rotate(p.f ? -TILT : TILT);
-        if (p.z) { ctx.translate(0, h * 0.4); ctx.scale(ZOOM, ZOOM); ctx.translate(0, -h * 0.4); }
+        if (fit.angle) ctx.rotate(fit.angle);
+        if (fit.scale !== 1) { ctx.translate(0, fit.ay); ctx.scale(fit.scale, fit.scale); ctx.translate(0, -fit.ay); }
         if (p.f) ctx.scale(-1, 1);
         ctx.translate(-w / 2, -h / 2);
         ctx.drawImage(body, 0, 0, w, h);
         if (eyes) ctx.drawImage(eyes, 0, 0, w, h);
+        // Mrknutí: přes zavřené oči jedno pootevřené oko
+        if (wink) ctx.drawImage(wink, 0, 0, w, h);
         if (wings) ctx.drawImage(wings, 0, 0, w, h);
+        el.dataset.zoom = String(fit.scale);
         return el;
     };
     const loadAssets = async (d, style) => {
-        const list = { body: d.art, eyes: d.eyes, wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
+        const list = { body: d.art, eyes: d.eyes, wink: d.wink || '', wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
         const keys = Object.keys(list);
         const images = await Promise.all(keys.map(key => loadImage(list[key])));
         const A = Object.fromEntries(keys.map((key, i) => [key, images[i]]));
-        A.body = posedBody(A.body, A.eyes, A.wings, d.pose);
+        A.body = posedBody(A.body, A.eyes, A.wings, d.pose, A.wink);
         A.eyes = null;
+        A.wink = null;
+        A.zoom = A.body && A.body.dataset && A.body.dataset.zoom ? A.body.dataset.zoom : '';
         A.wings = null;
         if (PREP[style]) PREP[style](A, d);
         return A;
@@ -1221,6 +1267,7 @@
         el.dataset.style = id;
         el.dataset.live = live && def.live ? def.live : '';
         el.dataset.body = A.body ? d.art : '';
+        el.dataset.zoom = A.zoom || '';
         el.dataset.pose = d.pose ? Object.entries(d.pose).map(([k, v]) => `${k}${v}`).join(' ') : '';
         el.dataset.fonts = def.fonts.every(key => loaded.has(key)) && root.document && root.document.fonts ? def.fonts.filter(key => root.document.fonts.check(`${FONTS[key].style} ${FONTS[key].weight.split(' ')[0]} 20px "${FONTS[key].family}"`, 'Žluťoučký')).length : 0;
         return el;

@@ -8185,3 +8185,848 @@ Kam a přiložit jako č. 1576. Uzel `pwLsitON9V1fKtufVyfV`.
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a fluffy little tuft of soft white sheep wool for the warm lining of a bird nest, cloud-like and curly with gentle cream shadows, a couple of loose wisps curling out at the sides and one tiny dry grass stem caught in it. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
+
+## 55. Hnízdo – sběratelské album a rub karty (č. 1580–1581)
+
+**Stav: vygenerováno, zapojeno (1. 12. 2026).** Přání hráče: karty jako ve skutečném sběratelském albu a hezčí odhalení karty (`docs/SOVICKA.md` oddíl 24, `nest-binder.js`, `nest-reveal.js`). Vygenerovaly se jen dvě věci, které CSS ani plátno hezky neudělají: kožené desky alba a ozdobný rub karty. List papíru je dřívější `textura-pergamen-svetly.webp` (tmavě jen CSS přechody), kapsy, lesk fólie, třpyt, paprsky, jiskry a déšť jisker jsou CSS.
+
+Vznikly v Seedream 5.5 (ElevenLabs, flow `z9RwWAm8DBjyQtzr0wQv`, uzly pojmenované `<č.> <soubor>`), vždy jedna varianta, neprůhledné pozadí, rozlišení 1K. Celkem **2 generace = 146 kreditů** (2 × 73; stav účtu před a po: 97 474 → 97 620 z 121 359), žádná se neopakovala ani neopravovala.
+
+Převod (Pillow): kůže zmenšená na 512 × 512 a navazující do všech stran (prolnutí se stejným obrázkem posunutým o půl, váha podle vzdálenosti od okraje), WebP kvalita 78 → `icons/textury/textura-kuze.webp` (3 kB, v CSS `background-size: 256px`). Rub ořezaný o bílé zaoblené rohy (18 a 25 px), zmenšený na 480 × 672 (5 : 7), WebP kvalita 78 → `icons/textury/karta-rub.webp` (77 kB). Logo Mudrlanta (`icons/logo.webp`) se do prázdného medailonu vkládá v CSS (`.hn-card-back-logo`), takže zůstane vždy aktuální. Oba soubory jsou v předběžném seznamu `sw.js` (bezešvé textury).
+
+### 1580. `textura-kuze.webp` – kožené desky sběratelského alba
+
+Kam: desky alba kolem listu (`.hn-binder-cover`), světle i tmavě. 1 : 1, 1K. Uzel `tndL918TIXWFUF4U2GOf`.
+
+```text
+Seamless tileable texture, top-down flat scan, no perspective, no lighting gradient, even illumination across the whole square: rich deep bottle-green bookbinding leather of an old collector's album cover, fine natural pebble grain, subtle tiny creases and pores, very slightly worn, soft matte sheen. No objects, no stitching, no border, no frame, no text, no logo, no vignette. The pattern must tile seamlessly on all four edges.
+```
+
+### 1581. `karta-rub.webp` – rub sběratelské karty
+
+Kam: rub karty při odhalení (přílet, třes, záře) a kapsa stylu, který už žádný tvor nemá (`.hn-card-back`); v medailonu logo Mudrlanta. 1000 × 1400 px (vlastní rozměr), 1K. Uzel `jF2Hus58PF2lFC61swbN`.
+
+```text
+The back side of a premium collectible trading card, flat front view filling the entire image edge to edge, no perspective, no table, no shadow around it, no rounded outside corners (the image itself is the card face). Deep midnight indigo-violet background with a fine engraved guilloche pattern of thin concentric gold lines, a symmetric ornate gold filigree frame with small feathers and leaves along the border, delicate tiny stars, and in the exact center a large empty round medallion (plain dark velvet circle with a thin double gold ring), left completely empty for a logo to be placed later. Elegant, magical, cozy fantasy game quality, crisp details, perfectly symmetric left-right and top-bottom. No text, no letters, no numbers, no logo, no owl, no characters.
+## 56. Hnízdo – legendární tvorové pták Noh a hipogryf (č. 1700–1771)
+
+**Stav: vygenerováno, zapojeno (1. 12. 2026).** Dva legendární (super vzácní, pohádkoví) tvorové z vlastních vajec: **pták Noh** (obří pták z pohádek o Sindibádovi v Tisíci a jedné noci, anglicky roc) z **Balvanového vejce** a **hipogryf** (napůl orel, napůl kůň, z Ariostova Zuřivého Rolanda) z **Peřitého vejce**. Pravidla `docs/SOVICKA.md` oddíl 28, hra `nest.js` (`SPECIES.noh`, `SPECIES.hipogryf`, `SUPER_EGGS.balvanove`, `SUPER_EGGS.perite`, vzory `COLORS.bourkova` a `COLORS.jezdec`). Všech 72 obrázků je v `branding/hnizdo/` (vzory v `branding/hnizdo/barvy/`), `python3 scripts/hnizdo-art.py` z nich dělá `icons/hnizdo/*.webp` (i skořápky, pootevřené oko a masky scény), `python3 scripts/hnizdo-barvy.py noh hipogryf` barvy a nádechy v `icons/hnizdo/barvy/`.
+
+Celkem **72 obrázků**: 2 vejce (č. 1700–1701), 5 fází těla ke každému tvorovi (č. 1702–1711), 4 výrazy ke každé fázi (č. 1712–1751), protřepání křídel ve fázích 2–5 (č. 1752–1759; oba tvorové mají křídla, `wings: true`) a výjimečné vzory jako v oddílu 50: **Bouřková** pro ptáka Noha (tmavé peří s modrými blesky, č. 1760–1765) a **Hvězdný jezdec** pro hipogryfa (tmavomodrý s hvězdami v hřívě, ocasu a křídlech, č. 1766–1771), každý s tělem, 4 výrazy a křídly.
+
+Vznikly v Seedream 5.5 (ElevenLabs), vždy jedna varianta, neprůhledné pozadí, 1 : 1, 1K. Dospělí a mladší fáze ptáka Noha i hipogryfa jsou ve flow `z9RwWAm8DBjyQtzr0wQv` (uzly `<č.> <soubor>`, maskot uzel `E6CZXIk47imj6mPA6iK2`); flow tím došlo na strop 1 000 uzlů, proto zbytek (výrazy, křídla, vzory, vejce) vznikl v novém flow **`VD6BT9GI1HsXsVoL8QjK`** („Hnízdo – pták Noh a hipogryf (OBRAZKY oddíl 56)“), kam jsou hotová těla přenesená jako uzly obrázků (podle `generation_id`), maskot a šedé vejce přiložené z větve `ccr-1065f6ff-x6y4mz` (`branding/sova-original.jpg`, `branding/hnizdo/vejce-ovalne-hladke.png`). První dva výrazy hipogryfa (č. 1732 a 1733) jsou ještě ve starém flow.
+
+**Kredity: 7 736** (76 generací): vejce a fáze 1–4 se dvěma přílohami 10 × 131, dospělí, 40 výrazů, 8 křídel a 12 obrázků vzorů s jednou přílohou 66 × 102 (z toho jedna oprava). Stav účtu před a po: 97 620 → 115 068 použitých znaků/kreditů; rozdíl je větší, protože ve stejné chvíli generoval i souběžný úkol se sovami a ptáky (výr Blakistonův a další), jeho část se z účtu oddělit nedá.
+
+Opravy a odchylky (jedna oprava promptu na obrázek, nic se neopakovalo naslepo):
+
+- **č. 1706 pták Noh dospělý**: první návrh měl hlavu z profilu (jedno oko schované za zobákem, přísné obočí), výrazy by nešly. Jedna oprava promptu (věta začínající „Important: the head faces the viewer straight on“, celý prompt níže) v tomtéž uzlu, druhý návrh je použitý (první zůstal v historii uzlu). Mladší fáze ptáka Noha dostaly stejnou větu o pohledu zepředu rovnou.
+- **č. 1705 pták Noh dospívající** vyšel s bílým čtvercovým rámečkem kolem tmavého pozadí (jako kdysi slepice 3). Negeneroval se znovu: rámeček (asi 58 px u kraje) se před uložením do `branding/hnizdo/` přebarvil na pozadí #2d3034 (stejně u jeho 4 výrazů a křídel, které z něj vznikly i s rámečkem). Tvor je proto o kousek menší než ostatní fáze, hra ho stejně zmenšuje podle fáze.
+- Hipogryf ve fázích 2 a 3 vyšel velikostí a pózou podobný dospělému (liší se chmýřím, kratšími křídly a ocasem, rozdíl dělá i měřítko fáze ve hře), dospělý má křídla napůl zvednutá; ponecháno, ať zbydou kredity.
+
+Postup (jako u super vzácných tvorů v oddílu 46, želvičky v oddílu 51 a vzorů v oddílu 50):
+
+1. **Dospělý (fáze 5)**: přiložit jen maskota.
+2. **Fáze 1–4**: přiložit maskota a hotového dospělého (věta ADULT z oddílu 46).
+3. **Výrazy a křídla**: úprava hotového těla té fáze, přiložit **jen** to tělo; prompty výrazů a protřepání křídel z oddílu 46 beze změny. Pootevřené oko (`mrk`) dělá skript sám.
+4. **Vzor**: úprava hotového dospělého (jen to tělo), pak 4 výrazy a křídla z hotového těla vzoru (oddíl 50).
+5. **Vejce**: přiložit maskota (vzor stylu) a šedé oválné vejce (jen velikost, poloha a tloušťka obrysu). Skořápky na líhnutí (`skorapka-balvanove-*`, `skorapka-perite-*`) vyřízne skript.
+
+### Tvorové (klíč – název: KIND / POSE / MOUTH / DESC)
+
+- `noh` – Pták Noh: a cute friendly giant fairy-tale bird, the Roc from the Arabian Nights tales of Sinbad the Sailor (a storybook giant eagle-like bird, drawn cuddly and not scary) / standing upright and facing the viewer, the big wings folded at its sides, the short tail fanned behind its legs, both feet visible / beak / a mighty but cuddly giant eagle-like bird: a big round strong broad-shouldered body with thick fluffy feathers in warm golden brown, a cream-white head and a fluffy cream-white neck ruff, a small crest of three golden feathers on top of the head, big strong wings with darker chocolate-brown feathers and golden-tan edges, a short fan-shaped brown tail, a big strong hooked golden-yellow beak, big friendly amber eyes with black pupils, thick feathered legs with strong yellow feet and short blunt dark talons
+- `hipogryf` – Hipogryf: a cute friendly hippogriff from old legends and fairy tales: half eagle and half horse, the front of an eagle with wings and the back of a horse (a storybook creature, drawn cuddly and not scary) / sitting on its horse hindquarters like a sitting dog and facing the viewer, standing on its two front eagle legs, the hind horse legs folded with both hooves visible in front, the wings folded on its back, the long horse tail curled around beside its feet / beak / a hippogriff: the head, neck, chest and front legs of an eagle covered in soft white and pale silver-grey feathers, a curved golden-yellow eagle beak, small feathered ear tufts, big friendly sky-blue eyes with black pupils, front legs ending in yellow scaly eagle feet with short blunt talons; big feathered wings in silvery grey and white with darker grey tips folded on its back; the rear body and hind legs of a horse with a sleek dapple-grey coat, little dark grey hooves and a long flowing silvery-white horse tail
+
+### Vejce (č. 1700–1701)
+
+### 1700. `vejce-balvanove.png` – Balvanové vejce
+
+Kam: Hnízdo – legendární super vzácné vejce (Balvanové vejce, vylíhne se z něj pták Noh); ve skladu, v hnízdě se září a v oslavě. Celoroční, ale jen v 6 % super vajec. Popis ve hře: „Obří a těžké jako balvan, protkané zlatými žilkami.“ Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a gigantic heavy egg that looks like a smooth round granite boulder, noticeably bigger and rounder than the attached egg (filling about 85 % of the frame height): a warm grey stone shell speckled with darker grey and white flecks, crossed by thin shining gold veins like gold ore in a rock, two or three tiny green moss spots at the bottom. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1701. `vejce-perite.png` – Peřité vejce
+
+Kam: Hnízdo – legendární super vzácné vejce (Peřité vejce, vylíhne se z něj hipogryf); ve skladu, v hnízdě se září a v oslavě. Celoroční, ale jen v 6 % super vajec. Popis ve hře: „Stříbřité, celé posázené jemnými peříčky.“ Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a magical silvery egg: a pearly silver-white shell with a soft lilac-blue sheen, covered all over with a pattern of small overlapping painted feathers in silver, white and pale grey, each feather with a thin darker grey edge, a soft white highlight. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### Tvorové – těla (č. 1702–1711)
+
+### 1702. `hnizdo-noh-1.png` – Pták Noh – mláďátko
+
+Kam: Hnízdo – legendární tvor (Pták Noh, fáze mláďátko); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-noh-5.png`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly giant fairy-tale bird, the Roc from the Arabian Nights tales of Sinbad the Sailor (a storybook giant eagle-like bird, drawn cuddly and not scary). Pose (identical in every image of this set): standing upright and facing the viewer, the big wings folded at its sides, the short tail fanned behind its legs, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a mighty but cuddly giant eagle-like bird: a big round strong broad-shouldered body with thick fluffy feathers in warm golden brown, a cream-white head and a fluffy cream-white neck ruff, a small crest of three golden feathers on top of the head, big strong wings with darker chocolate-brown feathers and golden-tan edges, a short fan-shaped brown tail, a big strong hooked golden-yellow beak, big friendly amber eyes with black pupils, thick feathered legs with strong yellow feet and short blunt dark talons. Growth stage 1 of 5 – newly hatched baby: a tiny round chubby body, a very oversized head and huge round eyes in the species' eye color, tiny stubby limbs, covered all over in fluffy pale golden-cream down like a round ball of fluff, a small soft yellow beak, tiny wing stubs, no crest yet. Important: a newly hatched chick is a round ball of fluffy pale golden-cream down: NO adult feathers, NO crest, NO white neck ruff and only tiny wing stubs; the head faces the viewer straight on in a front view like the adult, both round eyes clearly visible on either side of the beak, a cute friendly face with NO frowning brows. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1703. `hnizdo-noh-2.png` – Pták Noh – mládě
+
+Kam: Hnízdo – legendární tvor (Pták Noh, fáze mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-noh-5.png`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly giant fairy-tale bird, the Roc from the Arabian Nights tales of Sinbad the Sailor (a storybook giant eagle-like bird, drawn cuddly and not scary). Pose (identical in every image of this set): standing upright and facing the viewer, the big wings folded at its sides, the short tail fanned behind its legs, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a mighty but cuddly giant eagle-like bird: a big round strong broad-shouldered body with thick fluffy feathers in warm golden brown, a cream-white head and a fluffy cream-white neck ruff, a small crest of three golden feathers on top of the head, big strong wings with darker chocolate-brown feathers and golden-tan edges, a short fan-shaped brown tail, a big strong hooked golden-yellow beak, big friendly amber eyes with black pupils, thick feathered legs with strong yellow feet and short blunt dark talons. Growth stage 2 of 5 – small baby: a round chubby body, a big head and big eyes in the species' eye color, still very young but clearly a little older than a newly hatched baby (a slightly longer body, limbs and tail), fluffy golden-cream down with the first short brown feathers on the small wings, a tiny tuft of down on the head. Important: still a fluffy chick: only short new wing feathers, a tiny tuft instead of the crest and a short tail stub, all much smaller than the adult's; the head faces the viewer straight on in a front view like the adult, both round eyes clearly visible on either side of the beak, a cute friendly face with NO frowning brows. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1704. `hnizdo-noh-3.png` – Pták Noh – odrostlé mládě
+
+Kam: Hnízdo – legendární tvor (Pták Noh, fáze odrostlé mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-noh-5.png`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly giant fairy-tale bird, the Roc from the Arabian Nights tales of Sinbad the Sailor (a storybook giant eagle-like bird, drawn cuddly and not scary). Pose (identical in every image of this set): standing upright and facing the viewer, the big wings folded at its sides, the short tail fanned behind its legs, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a mighty but cuddly giant eagle-like bird: a big round strong broad-shouldered body with thick fluffy feathers in warm golden brown, a cream-white head and a fluffy cream-white neck ruff, a small crest of three golden feathers on top of the head, big strong wings with darker chocolate-brown feathers and golden-tan edges, a short fan-shaped brown tail, a big strong hooked golden-yellow beak, big friendly amber eyes with black pupils, thick feathered legs with strong yellow feet and short blunt dark talons. Growth stage 3 of 5 – chubby clumsy youngster, clearly still a baby: a round plump body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy, half fluffy, half feathered: patches of golden-cream down mixed with new golden-brown feathers, the first short cream-white ruff, a small crest. Important: still clearly a chubby chick: tufts of fluffy down remain on the head, chest and belly, the wings are still short; the head faces the viewer straight on in a front view like the adult, both round eyes clearly visible on either side of the beak, a cute friendly face with NO frowning brows. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1705. `hnizdo-noh-4.png` – Pták Noh – dospívající
+
+Kam: Hnízdo – legendární tvor (Pták Noh, fáze dospívající); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-noh-5.png`. Bílý rámeček odstraněný skriptem (viz výše).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly giant fairy-tale bird, the Roc from the Arabian Nights tales of Sinbad the Sailor (a storybook giant eagle-like bird, drawn cuddly and not scary). Pose (identical in every image of this set): standing upright and facing the viewer, the big wings folded at its sides, the short tail fanned behind its legs, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a mighty but cuddly giant eagle-like bird: a big round strong broad-shouldered body with thick fluffy feathers in warm golden brown, a cream-white head and a fluffy cream-white neck ruff, a small crest of three golden feathers on top of the head, big strong wings with darker chocolate-brown feathers and golden-tan edges, a short fan-shaped brown tail, a big strong hooked golden-yellow beak, big friendly amber eyes with black pupils, thick feathered legs with strong yellow feet and short blunt dark talons. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a youngster, a bit awkward, long legs, almost the full adult look and markings, the head slightly larger than an adult's, a curious, slightly unsure look, almost the full adult golden-brown feathers and the cream-white ruff, a few last tufts of down on the head, wings a bit too big for the slim body. Important: the head faces the viewer straight on in a front view like the adult, both round eyes clearly visible on either side of the beak, a cute friendly face with NO frowning brows. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1706. `hnizdo-noh-5.png` – Pták Noh – dospělý
+
+Kam: Hnízdo – legendární tvor (Pták Noh, fáze dospělý); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu). Oprava promptu 1 z 1: první návrh z profilu, druhý (s větou Important) použitý.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly giant fairy-tale bird, the Roc from the Arabian Nights tales of Sinbad the Sailor (a storybook giant eagle-like bird, drawn cuddly and not scary). Pose (identical in every image of this set): standing upright and facing the viewer, the big wings folded at its sides, the short tail fanned behind its legs, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it is the same individual creature one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same creature growing up. Creature: a mighty but cuddly giant eagle-like bird: a big round strong broad-shouldered body with thick fluffy feathers in warm golden brown, a cream-white head and a fluffy cream-white neck ruff, a small crest of three golden feathers on top of the head, big strong wings with darker chocolate-brown feathers and golden-tan edges, a short fan-shaped brown tail, a big strong hooked golden-yellow beak, big friendly amber eyes with black pupils, thick feathered legs with strong yellow feet and short blunt dark talons. Growth stage 5 of 5 – adult: the full adult look with accurate features, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look. Important: the head faces the viewer straight on in a front view, not in profile and not turned to the side: both round eyes clearly visible on either side of the beak, the beak pointing at the viewer and slightly down; a cute friendly face with soft round eyes and NO frowning brows, a big round cartoon head and a chubby round body like a plush toy. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1707. `hnizdo-hipogryf-1.png` – Hipogryf – mláďátko
+
+Kam: Hnízdo – legendární tvor (Hipogryf, fáze mláďátko); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-hipogryf-5.png`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly hippogriff from old legends and fairy tales: half eagle and half horse, the front of an eagle with wings and the back of a horse (a storybook creature, drawn cuddly and not scary). Pose (identical in every image of this set): sitting on its horse hindquarters like a sitting dog and facing the viewer, standing on its two front eagle legs, the hind horse legs folded with both hooves visible in front, the wings folded on its back, the long horse tail curled around beside its feet, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a hippogriff: the head, neck, chest and front legs of an eagle covered in soft white and pale silver-grey feathers, a curved golden-yellow eagle beak, small feathered ear tufts, big friendly sky-blue eyes with black pupils, front legs ending in yellow scaly eagle feet with short blunt talons; big feathered wings in silvery grey and white with darker grey tips folded on its back; the rear body and hind legs of a horse with a sleek dapple-grey coat, little dark grey hooves and a long flowing silvery-white horse tail. Growth stage 1 of 5 – newly hatched baby: a tiny round chubby body, a very oversized head and huge round eyes in the species' eye color, tiny stubby limbs, the eagle front covered in fluffy white down with a small soft beak, only tiny wing buds, the back a tiny round dapple-grey foal body with short stubby legs and a short fluffy tail tuft. Important: a newly hatched baby has only tiny wing buds (NO big wings), fluffy white down instead of feathers on the front and only a short fluffy tail tuft instead of the long horse tail. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1708. `hnizdo-hipogryf-2.png` – Hipogryf – mládě
+
+Kam: Hnízdo – legendární tvor (Hipogryf, fáze mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-hipogryf-5.png`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly hippogriff from old legends and fairy tales: half eagle and half horse, the front of an eagle with wings and the back of a horse (a storybook creature, drawn cuddly and not scary). Pose (identical in every image of this set): sitting on its horse hindquarters like a sitting dog and facing the viewer, standing on its two front eagle legs, the hind horse legs folded with both hooves visible in front, the wings folded on its back, the long horse tail curled around beside its feet, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a hippogriff: the head, neck, chest and front legs of an eagle covered in soft white and pale silver-grey feathers, a curved golden-yellow eagle beak, small feathered ear tufts, big friendly sky-blue eyes with black pupils, front legs ending in yellow scaly eagle feet with short blunt talons; big feathered wings in silvery grey and white with darker grey tips folded on its back; the rear body and hind legs of a horse with a sleek dapple-grey coat, little dark grey hooves and a long flowing silvery-white horse tail. Growth stage 2 of 5 – small baby: a round chubby body, a big head and big eyes in the species' eye color, still very young but clearly a little older than a newly hatched baby (a slightly longer body, limbs and tail), fluffy white down on the eagle front with the first short silver feathers, small soft wings, a little dapple-grey foal body, a short wispy tail. Important: still a small baby: small soft wings much smaller than the adult's, fluffy down on the head and chest and a short wispy tail. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1709. `hnizdo-hipogryf-3.png` – Hipogryf – odrostlé mládě
+
+Kam: Hnízdo – legendární tvor (Hipogryf, fáze odrostlé mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-hipogryf-5.png`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly hippogriff from old legends and fairy tales: half eagle and half horse, the front of an eagle with wings and the back of a horse (a storybook creature, drawn cuddly and not scary). Pose (identical in every image of this set): sitting on its horse hindquarters like a sitting dog and facing the viewer, standing on its two front eagle legs, the hind horse legs folded with both hooves visible in front, the wings folded on its back, the long horse tail curled around beside its feet, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a hippogriff: the head, neck, chest and front legs of an eagle covered in soft white and pale silver-grey feathers, a curved golden-yellow eagle beak, small feathered ear tufts, big friendly sky-blue eyes with black pupils, front legs ending in yellow scaly eagle feet with short blunt talons; big feathered wings in silvery grey and white with darker grey tips folded on its back; the rear body and hind legs of a horse with a sleek dapple-grey coat, little dark grey hooves and a long flowing silvery-white horse tail. Growth stage 3 of 5 – chubby clumsy youngster, clearly still a baby: a round plump body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy, the eagle front still partly fluffy with new silver feathers, small wings, a round foal belly, knobbly foal knees, a short tail. Important: still clearly a chubby baby: fluffy down on the head and chest, wings and tail much shorter than the adult's. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1710. `hnizdo-hipogryf-4.png` – Hipogryf – dospívající
+
+Kam: Hnízdo – legendární tvor (Hipogryf, fáze dospívající); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-hipogryf-5.png`.
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly hippogriff from old legends and fairy tales: half eagle and half horse, the front of an eagle with wings and the back of a horse (a storybook creature, drawn cuddly and not scary). Pose (identical in every image of this set): sitting on its horse hindquarters like a sitting dog and facing the viewer, standing on its two front eagle legs, the hind horse legs folded with both hooves visible in front, the wings folded on its back, the long horse tail curled around beside its feet, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a hippogriff: the head, neck, chest and front legs of an eagle covered in soft white and pale silver-grey feathers, a curved golden-yellow eagle beak, small feathered ear tufts, big friendly sky-blue eyes with black pupils, front legs ending in yellow scaly eagle feet with short blunt talons; big feathered wings in silvery grey and white with darker grey tips folded on its back; the rear body and hind legs of a horse with a sleek dapple-grey coat, little dark grey hooves and a long flowing silvery-white horse tail. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a youngster, a bit awkward, long legs, almost the full adult look and markings, the head slightly larger than an adult's, a curious, slightly unsure look, long gangly foal legs, almost the full adult feathers and coat, the wings almost adult but a bit too big for the slim body, a longer tail. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+### 1711. `hnizdo-hipogryf-5.png` – Hipogryf – dospělý
+
+Kam: Hnízdo – legendární tvor (Hipogryf, fáze dospělý); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute friendly hippogriff from old legends and fairy tales: half eagle and half horse, the front of an eagle with wings and the back of a horse (a storybook creature, drawn cuddly and not scary). Pose (identical in every image of this set): sitting on its horse hindquarters like a sitting dog and facing the viewer, standing on its two front eagle legs, the hind horse legs folded with both hooves visible in front, the wings folded on its back, the long horse tail curled around beside its feet, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it is the same individual creature one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same creature growing up. Creature: a hippogriff: the head, neck, chest and front legs of an eagle covered in soft white and pale silver-grey feathers, a curved golden-yellow eagle beak, small feathered ear tufts, big friendly sky-blue eyes with black pupils, front legs ending in yellow scaly eagle feet with short blunt talons; big feathered wings in silvery grey and white with darker grey tips folded on its back; the rear body and hind legs of a horse with a sleek dapple-grey coat, little dark grey hooves and a long flowing silvery-white horse tail. Growth stage 5 of 5 – adult: the full adult look with accurate features, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### Výrazy (č. 1712–1751)
+
+Každé tělo dostane 4 výrazy jako úpravu hotového obrázku: přiložit **jen** dané tělo a použít jeden ze čtyř promptů výrazů z oddílu 46 (`zavrene`, `stastne`, `smutne`, `velke`, beze změny).
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1712 | `hnizdo-noh-1-zavrene.png` | `hnizdo-noh-1.png` (Pták Noh – mláďátko) |
+| 1713 | `hnizdo-noh-1-stastne.png` | `hnizdo-noh-1.png` (Pták Noh – mláďátko) |
+| 1714 | `hnizdo-noh-1-smutne.png` | `hnizdo-noh-1.png` (Pták Noh – mláďátko) |
+| 1715 | `hnizdo-noh-1-velke.png` | `hnizdo-noh-1.png` (Pták Noh – mláďátko) |
+| 1716 | `hnizdo-noh-2-zavrene.png` | `hnizdo-noh-2.png` (Pták Noh – mládě) |
+| 1717 | `hnizdo-noh-2-stastne.png` | `hnizdo-noh-2.png` (Pták Noh – mládě) |
+| 1718 | `hnizdo-noh-2-smutne.png` | `hnizdo-noh-2.png` (Pták Noh – mládě) |
+| 1719 | `hnizdo-noh-2-velke.png` | `hnizdo-noh-2.png` (Pták Noh – mládě) |
+| 1720 | `hnizdo-noh-3-zavrene.png` | `hnizdo-noh-3.png` (Pták Noh – odrostlé mládě) |
+| 1721 | `hnizdo-noh-3-stastne.png` | `hnizdo-noh-3.png` (Pták Noh – odrostlé mládě) |
+| 1722 | `hnizdo-noh-3-smutne.png` | `hnizdo-noh-3.png` (Pták Noh – odrostlé mládě) |
+| 1723 | `hnizdo-noh-3-velke.png` | `hnizdo-noh-3.png` (Pták Noh – odrostlé mládě) |
+| 1724 | `hnizdo-noh-4-zavrene.png` | `hnizdo-noh-4.png` (Pták Noh – dospívající) |
+| 1725 | `hnizdo-noh-4-stastne.png` | `hnizdo-noh-4.png` (Pták Noh – dospívající) |
+| 1726 | `hnizdo-noh-4-smutne.png` | `hnizdo-noh-4.png` (Pták Noh – dospívající) |
+| 1727 | `hnizdo-noh-4-velke.png` | `hnizdo-noh-4.png` (Pták Noh – dospívající) |
+| 1728 | `hnizdo-noh-5-zavrene.png` | `hnizdo-noh-5.png` (Pták Noh – dospělý) |
+| 1729 | `hnizdo-noh-5-stastne.png` | `hnizdo-noh-5.png` (Pták Noh – dospělý) |
+| 1730 | `hnizdo-noh-5-smutne.png` | `hnizdo-noh-5.png` (Pták Noh – dospělý) |
+| 1731 | `hnizdo-noh-5-velke.png` | `hnizdo-noh-5.png` (Pták Noh – dospělý) |
+| 1732 | `hnizdo-hipogryf-1-zavrene.png` | `hnizdo-hipogryf-1.png` (Hipogryf – mláďátko) |
+| 1733 | `hnizdo-hipogryf-1-stastne.png` | `hnizdo-hipogryf-1.png` (Hipogryf – mláďátko) |
+| 1734 | `hnizdo-hipogryf-1-smutne.png` | `hnizdo-hipogryf-1.png` (Hipogryf – mláďátko) |
+| 1735 | `hnizdo-hipogryf-1-velke.png` | `hnizdo-hipogryf-1.png` (Hipogryf – mláďátko) |
+| 1736 | `hnizdo-hipogryf-2-zavrene.png` | `hnizdo-hipogryf-2.png` (Hipogryf – mládě) |
+| 1737 | `hnizdo-hipogryf-2-stastne.png` | `hnizdo-hipogryf-2.png` (Hipogryf – mládě) |
+| 1738 | `hnizdo-hipogryf-2-smutne.png` | `hnizdo-hipogryf-2.png` (Hipogryf – mládě) |
+| 1739 | `hnizdo-hipogryf-2-velke.png` | `hnizdo-hipogryf-2.png` (Hipogryf – mládě) |
+| 1740 | `hnizdo-hipogryf-3-zavrene.png` | `hnizdo-hipogryf-3.png` (Hipogryf – odrostlé mládě) |
+| 1741 | `hnizdo-hipogryf-3-stastne.png` | `hnizdo-hipogryf-3.png` (Hipogryf – odrostlé mládě) |
+| 1742 | `hnizdo-hipogryf-3-smutne.png` | `hnizdo-hipogryf-3.png` (Hipogryf – odrostlé mládě) |
+| 1743 | `hnizdo-hipogryf-3-velke.png` | `hnizdo-hipogryf-3.png` (Hipogryf – odrostlé mládě) |
+| 1744 | `hnizdo-hipogryf-4-zavrene.png` | `hnizdo-hipogryf-4.png` (Hipogryf – dospívající) |
+| 1745 | `hnizdo-hipogryf-4-stastne.png` | `hnizdo-hipogryf-4.png` (Hipogryf – dospívající) |
+| 1746 | `hnizdo-hipogryf-4-smutne.png` | `hnizdo-hipogryf-4.png` (Hipogryf – dospívající) |
+| 1747 | `hnizdo-hipogryf-4-velke.png` | `hnizdo-hipogryf-4.png` (Hipogryf – dospívající) |
+| 1748 | `hnizdo-hipogryf-5-zavrene.png` | `hnizdo-hipogryf-5.png` (Hipogryf – dospělý) |
+| 1749 | `hnizdo-hipogryf-5-stastne.png` | `hnizdo-hipogryf-5.png` (Hipogryf – dospělý) |
+| 1750 | `hnizdo-hipogryf-5-smutne.png` | `hnizdo-hipogryf-5.png` (Hipogryf – dospělý) |
+| 1751 | `hnizdo-hipogryf-5-velke.png` | `hnizdo-hipogryf-5.png` (Hipogryf – dospělý) |
+
+#### Křídla – protřepání (č. 1752–1759)
+
+Fáze 2–5, přiložit **jen** dané tělo, prompt protřepání křídel z oddílu 46 beze změny.
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1752 | `hnizdo-noh-2-kridla.png` | `hnizdo-noh-2.png` (Pták Noh – mládě) |
+| 1753 | `hnizdo-noh-3-kridla.png` | `hnizdo-noh-3.png` (Pták Noh – odrostlé mládě) |
+| 1754 | `hnizdo-noh-4-kridla.png` | `hnizdo-noh-4.png` (Pták Noh – dospívající) |
+| 1755 | `hnizdo-noh-5-kridla.png` | `hnizdo-noh-5.png` (Pták Noh – dospělý) |
+| 1756 | `hnizdo-hipogryf-2-kridla.png` | `hnizdo-hipogryf-2.png` (Hipogryf – mládě) |
+| 1757 | `hnizdo-hipogryf-3-kridla.png` | `hnizdo-hipogryf-3.png` (Hipogryf – odrostlé mládě) |
+| 1758 | `hnizdo-hipogryf-4-kridla.png` | `hnizdo-hipogryf-4.png` (Hipogryf – dospívající) |
+| 1759 | `hnizdo-hipogryf-5-kridla.png` | `hnizdo-hipogryf-5.png` (Hipogryf – dospělý) |
+
+### Výjimečné vzory (č. 1760–1771)
+
+### 1760. `barvy/hnizdo-noh-5-bourkova.png` – Pták Noh – vzor Bouřková
+
+Kam: dospělý pták Noh ve výjimečném vzoru (tmavé peří s modrými blesky; super vzácná barva jen pro tento druh, padá spolu s třpytivou). Přiložit: `branding/hnizdo/hnizdo-noh-5.png`.
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same giant eagle-like bird, pose, size, position, silhouette, outline thickness, beak and beak color, eyes and eye color, feet, sticker border and plain dark grey background #2d3034 – and change ONLY the colors and the pattern of its feathers into a magical storm bird: deep dark slate-grey and storm-blue feathers, a dark charcoal-blue head and neck ruff with lighter blue-grey feather tips, and bright electric-blue zigzag lightning bolt markings painted on both wings, the chest and the tail, each bolt with a thin white core, a few small pale-blue spark dots near the bolts. Every feather keeps its own darker shade and lighter edge in the same cel-shaded style. It must stay cute and friendly for children: no rain, no clouds, no real lightning or glow around the bird. Do not move, resize, crop or redraw the shape; only the colors and the painted pattern change. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+### 1761–1764. `barvy/hnizdo-noh-5-<výraz>-bourkova.png` – výrazy
+
+Přiložit: hotové `hnizdo-noh-5-bourkova.png` (č. 1760). Prompty výrazů z oddílu 46 (1761 zavrene, 1762 stastne, 1763 smutne, 1764 velke).
+
+### 1765. `barvy/hnizdo-noh-5-kridla-bourkova.png` – křídla
+
+Přiložit: hotové `hnizdo-noh-5-bourkova.png`. Prompt protřepání křídel z oddílu 46 beze změny.
+
+### 1766. `barvy/hnizdo-hipogryf-5-jezdec.png` – Hipogryf – vzor Hvězdný jezdec
+
+Kam: dospělý hipogryf ve výjimečném vzoru (tmavomodrý s hvězdami v hřívě, ocasu a křídlech; super vzácná barva jen pro tento druh, padá spolu s třpytivou). Přiložit: `branding/hnizdo/hnizdo-hipogryf-5.png`.
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same hippogriff, pose, size, position, silhouette, outline thickness, beak and beak color, eyes and eye color, talons, hooves, sticker border and plain dark grey background #2d3034 – and change ONLY the colors and the pattern of its feathers, coat, mane and tail into a magical night-sky rider: deep midnight-blue feathers and coat with a soft violet sheen, a deep blue feathered neck ruff like a mane and a long tail in dark indigo, both sprinkled with many tiny bright golden and white stars, and the folded wings dark navy blue with small golden and white stars and thin silver feather edges like a starry sky. Every feather keeps its own darker shade and lighter tip in the same cel-shaded style. No glow or stars floating outside the outline. Do not move, resize, crop or redraw the shape; only the colors and the painted pattern change. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+### 1767–1770. `barvy/hnizdo-hipogryf-5-<výraz>-jezdec.png` – výrazy
+
+Přiložit: hotové `hnizdo-hipogryf-5-jezdec.png` (č. 1766). Prompty výrazů z oddílu 46 (1767 zavrene, 1768 stastne, 1769 smutne, 1770 velke).
+
+### 1771. `barvy/hnizdo-hipogryf-5-kridla-jezdec.png` – křídla
+
+Přiložit: hotové `hnizdo-hipogryf-5-jezdec.png`. Prompt protřepání křídel z oddílu 46 beze změny.
+
+## 58. Hnízdo – podklady Mega vzácných karet (č. 1900–1904)
+
+**Stav: vygenerováno, zapojeno (1. 12. 2026).** Hráč chtěl 5 MEGA vzácných stylů sběratelské karty jako novou nejvyšší vzácnost Mega vzácná (`docs/SOVICKA.md` oddíl 24, `nest-cards.js` `STYLE_TIER`, kreslení `nest-card-mega.js`) a výslovně podklady z ElevenLabs. Obrázek je jen **pozadí s rámem a ornamenty** (bez textu, střed volný pro tvora, dole klidnější plocha); tvora, štítek Mega vzácná, jméno, vlastnosti, talent a obor kreslí přes něj plátno 1080 × 1512 jako u ostatních stylů a texty leží na panelech kreslených kódem.
+
+Vznikly v Seedream 5.5 (ElevenLabs), vždy jedna varianta, **3 : 4, 2K** (1760 × 2352), neprůhledné pozadí. Flow `z9RwWAm8DBjyQtzr0wQv` už měl plný limit 1 000 uzlů, proto nový flow **„Mudrlant – Mega vzácné karty“ `P1PxYHZGPzFWjGHGFlfd`** (uzly pojmenované `<č.> <soubor>`). Postup: `creative_generate_image` s `estimate_only` (98 kreditů za obrázek) → `creative_update_node` (3 : 4, 2K, opaque) → `creative_run_flow_nodes` s `generations_count` 1 → stažení `content_url`. Pak ořez na poměr karty 5 : 7 (40 px z každé strany šířky), zmenšení na 1080 × 1512 a WebP kvalita 80 do `icons/karty/mega-<id>.webp` (145–280 kB, dohromady asi 1 MB). Do předem ukládaných souborů `sw.js` nejdou: načtou se líně, až když se mega karta kreslí.
+
+Celkem **5 generací = 490 kreditů** (5 × 98), žádná se neopakovala ani neopravovala (všech pět mělo volný střed, klidný spodek a žádný text). Stav účtu před: 99 076 z 121 359; po: 115 068 (rozdíl zahrnuje i souběžně generované tvory, tento oddíl jen 490).
+
+Ve hře nad podkladem kreslí plátno ještě záři za tvorem, ztmavení dolní části a ve sdíleném PNG statické jiskry (galaxie, odlesk, záblesk bouře, kapky v duze, třpyt drahokamů); v okně karty je místo nich pohyb ve vrstvách `.hn-live-nebula`, `-mirror`, `-storm`, `-falls`, `-tree` (`src/input.css`, pozice v % podle podkladů: jádro galaxie 44 % × 27 %, vodopád 42–61 % šířky, duha 6–94 %, drahokamy v rozích).
+
+Společný konec všech pěti promptů (v každém bloku níž je celý):
+
+```text
+Composition rules: the middle of the image, from about 18 % to 60 % of the height and 20 % to 80 % of the width, is kept open – only soft background there, no objects, no figures, reserved for a character that will be painted in later. The bottom 38 % of the image inside the frame is a calm, darker, low-detail area with soft even tones, suitable for text panels overlaid later. The frame runs along all four edges, about 7 % of the image width thick, with the richest ornaments in the four corners. Absolutely no text, no letters, no numbers, no runes, no logos, no signature, no watermark, no animals, no birds, no people, no characters. Highly detailed luminous digital painting, premium fantasy collectible trading card frame and background, crisp sharp details, rich saturated colors, vertical portrait card.
+```
+
+### 1900. `mega-mlhovina.webp` – styl 31 Kosmická mlhovina
+
+Kam: podklad stylu Kosmická mlhovina (temný kovový rám se zářícími souhvězdími, průhled do vesmíru se spirální galaxií; ve hře se ramena galaxie pomalu otáčejí a hvězdy blikají). Odlišení od stylu 29 Kosmický klenot: žádné zlato, planety ani dráhy, studený kov a jedna velká galaxie. 3 : 4, 2K. Uzel `kJDkOr44Slae6NF0KfRe`, generace `ONAFUPdhTKToOoho6sBH`.
+
+```text
+Vertical collectible card artwork: a window into deep outer space framed by a heavy frame of dark gunmetal and blackened steel with fine engraved lines and rivets. Glowing ice-blue and white constellations are inlaid into the dark metal frame on all four sides – small bright star points connected by thin luminous lines – with a larger glowing six-pointed star gem in each corner. Through the window: a huge majestic spiral galaxy seen almost face-on, its bright golden-white core at about 40 % of the image height in the middle, two long sweeping spiral arms of blue, violet and magenta stars and dark dust lanes curling around it, tiny distant galaxies and countless pin-point stars on velvet black space. The galaxy is soft and luminous behind the open middle area, nothing stands in front of it. Lower part: quiet dark deep space with only a few faint stars. Cool palette: black, deep indigo, ice blue, violet, magenta and a warm golden core. Composition rules: the middle of the image, from about 18 % to 60 % of the height and 20 % to 80 % of the width, is kept open – only soft background there, no objects, no figures, reserved for a character that will be painted in later. The bottom 38 % of the image inside the frame is a calm, darker, low-detail area with soft even tones, suitable for text panels overlaid later. The frame runs along all four edges, about 7 % of the image width thick, with the richest ornaments in the four corners. Absolutely no text, no letters, no numbers, no runes, no logos, no signature, no watermark, no animals, no birds, no people, no characters. Highly detailed luminous digital painting, premium fantasy collectible trading card frame and background, crisp sharp details, rich saturated colors, vertical portrait card.
+```
+
+Výsledek: galaxie vyšla šikmo vlevo nahoře (jádro 44 % × 27 %), ne uprostřed; pro tvora je to lepší, vrstva otáčení sedí na jádro.
+
+### 1901. `mega-zrcadla.webp` – styl 32 Zrcadlový labyrint
+
+Kam: podklad stylu Zrcadlový labyrint (stříbrný rám, nekonečné odrazy mizející do dálky; ve hře přes zrcadla přejíždí odlesk). 3 : 4, 2K. Uzel `IP0R13rbb2KreAFt9OIF`, generace `ZsQscKKgSk6782ufi8Gy`.
+
+```text
+Vertical collectible card artwork: an ornate polished silver frame with baroque scrolls, beaded edges and small clear crystals, cool bright chrome reflections. Inside the frame: an infinite mirror labyrinth – a hall of mirrors where silver-framed mirrors reflect each other endlessly, creating a tunnel of ever smaller nested silver frames and arches that recede into the distance toward a soft glowing vanishing point in the center at about 40 % of the image height. The receding frames fade into a pale luminous lavender and ice-blue mist far away. Subtle diagonal light glints on the glass, faint prismatic edges. The reflected frames are empty – nothing is reflected in them except more frames and light. Lower part: a calm reflective floor of dark polished glass with soft mirrored gradients. Palette: silver, pearl white, cool blue-grey, pale lavender, deep slate shadows. Composition rules: the middle of the image, from about 18 % to 60 % of the height and 20 % to 80 % of the width, is kept open – only soft background there, no objects, no figures, reserved for a character that will be painted in later. The bottom 38 % of the image inside the frame is a calm, darker, low-detail area with soft even tones, suitable for text panels overlaid later. The frame runs along all four edges, about 7 % of the image width thick, with the richest ornaments in the four corners. Absolutely no text, no letters, no numbers, no runes, no logos, no signature, no watermark, no animals, no birds, no people, no characters. Highly detailed luminous digital painting, premium fantasy collectible trading card frame and background, crisp sharp details, rich saturated colors, vertical portrait card.
+```
+
+Výsledek je světlý, proto mají texty tmavé skleněné panely a kód dokreslí zmenšující se stříbrné rámy (odrazy) kolem tvora.
+
+### 1902. `mega-bourka.webp` – styl 33 Bouřkové nebe
+
+Kam: podklad stylu Bouřkové nebe (vrchol skály nad mraky, blesky, rám z kovaného stříbra s bouřkovými krystaly v rozích; ve hře občas blikne blesk). Tvor stojí na vrcholu skály (asi 59 % výšky). 3 : 4, 2K. Uzel `wK1MAQNNQC0DbFsmX3Ei`, generace `agZ4W4onpAViMfPL4kR1`.
+
+```text
+Vertical collectible card artwork: the bare flat summit of a dark rocky mountain peak rising above a sea of clouds, the flat rock top lies at about 58–64 % of the image height in the middle, ready for a character to stand on it. All around, a dramatic night storm: towering dark blue-violet thunderclouds, several bright jagged white-violet lightning bolts striking down on the left and right sides of the image (none in the middle), glowing edges of clouds lit from within. The frame is made of hand-forged hammered silver with dark oxidized recesses, rivets and twisted rope edges; in each of the four corners a cluster of glowing electric-blue and violet storm crystals with tiny sparks crackling around them. Lower part: the rock face of the mountain fading into dark rolling clouds, calm and dim. Palette: deep navy, storm violet, slate grey, silver, electric white-blue light. Composition rules: the middle of the image, from about 18 % to 60 % of the height and 20 % to 80 % of the width, is kept open – only soft background there, no objects, no figures, reserved for a character that will be painted in later. The bottom 38 % of the image inside the frame is a calm, darker, low-detail area with soft even tones, suitable for text panels overlaid later. The frame runs along all four edges, about 7 % of the image width thick, with the richest ornaments in the four corners. Absolutely no text, no letters, no numbers, no runes, no logos, no signature, no watermark, no animals, no birds, no people, no characters. Highly detailed luminous digital painting, premium fantasy collectible trading card frame and background, crisp sharp details, rich saturated colors, vertical portrait card.
+```
+
+### 1903. `mega-vodopad.webp` – styl 34 Duhový vodopád
+
+Kam: podklad stylu Duhový vodopád (skála pod vodopádem s duhou, rám z mechu, květin a perel; ve hře teče voda a třpytí se duha). Tvor sedí na mechové skále (asi 58 % výšky). 3 : 4, 2K. Uzel `fUx7bQeTytH1Wf7GpbHb`, generace `yZ2S2Cqk9d6qmOR16SM8`.
+
+```text
+Vertical collectible card artwork: a sunny magical waterfall scene. A tall waterfall falls from high cliffs in the upper background and splashes into a clear turquoise pool; a bright vivid rainbow arcs across the mist through the upper half of the image. In the middle at about 58–64 % of the image height, a flat mossy rock ledge in front of the falling water, ready for a character to sit on it. Sparkling spray and mist, glittering droplets. The frame is made of lush green moss with tiny wildflowers – pink, white, yellow and lilac – small ferns and strings of lustrous white and pale pink pearls winding along all four edges, with larger flower and pearl clusters in the corners. Lower part: a calm turquoise pool with soft ripples and gentle reflections, low detail. Palette: fresh green, turquoise, white water, rainbow colors, pearl pink. Composition rules: the middle of the image, from about 18 % to 60 % of the height and 20 % to 80 % of the width, is kept open – only soft background there, no objects, no figures, reserved for a character that will be painted in later. The bottom 38 % of the image inside the frame is a calm, darker, low-detail area with soft even tones, suitable for text panels overlaid later. The frame runs along all four edges, about 7 % of the image width thick, with the richest ornaments in the four corners. Absolutely no text, no letters, no numbers, no runes, no logos, no signature, no watermark, no animals, no birds, no people, no characters. Highly detailed luminous digital painting, premium fantasy collectible trading card frame and background, crisp sharp details, rich saturated colors, vertical portrait card.
+```
+
+### 1904. `mega-strom.webp` – styl 35 Strom života
+
+Kam: podklad stylu Strom života (obří zlatý strom, kořeny a větve tvoří rám, drahokamy místo plodů; ve hře se listí třpytí a drahokamy pulzují). 3 : 4, 2K. Uzel `qgojGnGAipL8cj2D58V6`, generace `g2VROc0vCBE1zkHsMNd9`.
+
+```text
+Vertical collectible card artwork: an enormous ancient golden tree of life whose shapes form the whole frame of the card. Its golden roots spread and intertwine along the bottom edge and lower sides, its massive golden trunk splits low into two great limbs that rise along the left and right edges, and its golden branches arch over the top edge, forming a natural archway around an open glowing center. The branches carry shimmering golden leaves and many faceted precious gems instead of fruits – rubies, emeralds, sapphires, amethysts and topazes – glowing softly. Inside the archway: a warm soft luminous background of golden light and pale emerald haze with tiny floating sparkles. Lower part: the calm space between the roots, dim soft warm green-gold glow, low detail. Palette: rich gold, warm amber, deep emerald green, jewel tones. Composition rules: the middle of the image, from about 18 % to 60 % of the height and 20 % to 80 % of the width, is kept open – only soft background there, no objects, no figures, reserved for a character that will be painted in later. The bottom 38 % of the image inside the frame is a calm, darker, low-detail area with soft even tones, suitable for text panels overlaid later. The frame runs along all four edges, about 7 % of the image width thick, with the richest ornaments in the four corners. Absolutely no text, no letters, no numbers, no runes, no logos, no signature, no watermark, no animals, no birds, no people, no characters. Highly detailed luminous digital painting, premium fantasy collectible trading card frame and background, crisp sharp details, rich saturated colors, vertical portrait card.
+```
+
+## 59. Hnízdo – noví skuteční ptáci ze vzácných vajec (č. 1600–1688 a 1780–1838)
+
+**Stav: výr Blakistonův, kulíšek trpasličí a ledňáček říční dodáni a zapojeni (1. 12. 2026, 87 obrázků); tukan obrovský a plameňák růžový jen prompty, vygenerují se po obnově kreditů 28. 12. 2026** (do té doby mají v `nest.js` `ready: false` a z vajec nepadají). Pravidla a fakta v `docs/SOVICKA.md` oddíl 28. Uložit do `branding/hnizdo/`, převést `python3 scripts/hnizdo-art.py` (těla, výrazy jako vrstvy s očima, mrk, křídla, maska scény), pak `python3 scripts/hnizdo-barvy.py <druh>` (Měsíční a u sov bez forem nic dalšího).
+
+Vznikly v Seedream 5.5 (ElevenLabs): 1 : 1, rozlišení 1K, neprůhledné pozadí, vždy jedna varianta (102 kreditů s jednou přílohou, 131 se dvěma). Dospělí (fáze 5) jsou ve flow `z9RwWAm8DBjyQtzr0wQv` (uzly „1600 hnizdo-blakiston-5“, „1630 hnizdo-trpaslici-5“, „1660 hnizdo-lednacek-5“, ostatní fáze výra Blakistonova „1601–1604“); flow se tím zaplnil (strop 1 000 uzlů), proto zbytek vznikl ve flow `EXJw30p3K8q0kjFPVoe5` („Hnízdo – noví ptáci (oddíl 59)“, maskot přiložený z `branding/sova-original.jpg` přes GitHub, dospělí jako uzly obrázků z první flow). Postup:
+
+1. **Dospělý (fáze 5)**: přiložit jen maskota `branding/sova-original.jpg`. Prohlédnout.
+2. **Fáze 1–4**: přiložit maskota a hotového dospělého (věta „If a second image is attached, it shows the same creature as a grown-up adult“, u sov „second owl image“ a „same bird“). U fáze 2 sov je na konci věta „Important: this is still a baby“ (z oddílu 43 víme, že jinak vychází skoro dospělé peří).
+3. **Výrazy** (`zavrene`, `stastne`, `smutne`, `velke`) a **křídla** (fáze 2–5): úprava hotového těla, přiložit **jen** to tělo. Sovy mají prompty z oddílů 43 a 44, ptáci, kteří nejsou sovy, prompty tvorů z oddílu 46.
+
+Všech 87 obrázků vyšlo napoprvé, nic se neopakovalo (9 222 kreditů: 3 × 102 za dospělé, 12 × 131 za fáze 1–4, 72 × 102 za výrazy a křídla). U výra Blakistonova vyšla fáze 3 (mladá sova) dospělejší, než prompt chtěl (skoro bez chmýří, jen větší hlava); ve hře se kreslí menší a mezi fází 2 a 4 je to sotva vidět, proto zůstala. Ledňáček je kreslený z poloprofilu (dlouhý zobák do strany), druhé oko je schované; výrazy a mrk pak mění jen viditelné oko. Holátko ledňáčka je holé růžové s modrými brky jako skutečné holátko.
+
+Tukan a plameňák: stejný postup a ceny (29 obrázků na druh, 2 × 3 074 = asi 6 150 kreditů). Prompty níže jsou hotové, stačí je použít v tomto pořadí; po dodání v `nest.js` smazat `ready: false` a spustit testy (`tests/hnizdo-art.test.js` pak obrázky vyžaduje).
+
+Druhy (klíč – název: popis v promptu):
+
+- `blakiston` – Výr Blakistonův (*Bubo blakistoni*, dnes *Ketupa blakistoni*): sova, šablona sov z oddílu 43
+- `trpaslici` – Kulíšek trpasličí (*Micrathene whitneyi*, anglicky elf owl): sova, šablona sov z oddílu 43
+- `lednacek` – Ledňáček říční (*Alcedo atthis*): pták, šablona tvorů z oddílu 46
+- `tukan` – Tukan obrovský (*Ramphastos toco*): pták, šablona tvorů z oddílu 46 (zatím negenerováno)
+- `plamenak` – Plameňák růžový (*Phoenicopterus roseus*): pták, šablona tvorů z oddílu 46 (zatím negenerováno)
+
+### Výr Blakistonův (č. 1600–1628)
+
+#### 1600. `hnizdo-blakiston-5.png` – Výr Blakistonův – dospělá
+
+Kam: Hnízdo – sova (Výr Blakistonův, fáze dospělá); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it is the same individual bird one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same bird growing up. Species: a Blakiston's Fish Owl (Bubo blakistoni, also called Ketupa blakistoni), the largest owl in the world: a very big, bulky, broad-shouldered body, a broad head with wide, ragged, floppy ear tufts that hang slightly out to the sides, buff-brown plumage with dense dark brown streaks, paler buff-brown underparts with fine dark streaks and faint barring, a white throat patch, bright yellow eyes with black pupils, a rather long dark grey beak, thickly feathered legs and strong pale grey toes with sharp dark talons for gripping slippery fish. Growth stage 5 of 5 – adult: full adult plumage with accurate species markings, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1601. `hnizdo-blakiston-1.png` – Výr Blakistonův – holátko
+
+Kam: Hnízdo – sova (Výr Blakistonův, fáze holátko); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-blakiston-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it shows the same bird as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Species: a Blakiston's Fish Owl (Bubo blakistoni, also called Ketupa blakistoni), the largest owl in the world: a very big, bulky, broad-shouldered body, a broad head with wide, ragged, floppy ear tufts that hang slightly out to the sides, buff-brown plumage with dense dark brown streaks, paler buff-brown underparts with fine dark streaks and faint barring, a white throat patch, bright yellow eyes with black pupils, a rather long dark grey beak, thickly feathered legs and strong pale grey toes with sharp dark talons for gripping slippery fish. Growth stage 1 of 5 – newly hatched chick: tiny round body completely covered from head to toe in soft fluffy plain off-white down, no real feathers yet, no brown feathers, no spots and no markings on the wings or body, a very oversized head and huge round eyes in the species' eye color, tiny stubby fluffy wing nubs, small pale beak, short pale legs. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1602. `hnizdo-blakiston-2.png` – Výr Blakistonův – mládě
+
+Kam: Hnízdo – sova (Výr Blakistonův, fáze mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-blakiston-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it shows the same bird as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Species: a Blakiston's Fish Owl (Bubo blakistoni, also called Ketupa blakistoni), the largest owl in the world: a very big, bulky, broad-shouldered body, a broad head with wide, ragged, floppy ear tufts that hang slightly out to the sides, buff-brown plumage with dense dark brown streaks, paler buff-brown underparts with fine dark streaks and faint barring, a white throat patch, bright yellow eyes with black pupils, a rather long dark grey beak, thickly feathered legs and strong pale grey toes with sharp dark talons for gripping slippery fish. Growth stage 2 of 5 – fluffy nestling: a round ball of thick fluffy down in the species' young coloring, the first real feathers appearing on the wings and around the face, big head and big eyes in the species' eye color. Important: this is still a baby, a round fluffy ball of pale grey-white down with only tiny stubs of ear tufts, not an adult owl. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1603. `hnizdo-blakiston-3.png` – Výr Blakistonův – mladá sova
+
+Kam: Hnízdo – sova (Výr Blakistonův, fáze mladá sova); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-blakiston-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it shows the same bird as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Species: a Blakiston's Fish Owl (Bubo blakistoni, also called Ketupa blakistoni), the largest owl in the world: a very big, bulky, broad-shouldered body, a broad head with wide, ragged, floppy ear tufts that hang slightly out to the sides, buff-brown plumage with dense dark brown streaks, paler buff-brown underparts with fine dark streaks and faint barring, a white throat patch, bright yellow eyes with black pupils, a rather long dark grey beak, thickly feathered legs and strong pale grey toes with sharp dark talons for gripping slippery fish. Growth stage 3 of 5 – chubby scruffy fledgling, clearly still a baby: a round plump body with big messy tufts of fluffy pale down sticking out all over the head, cheeks and belly, real feathers in the species colors only on the wings and back, a very short stubby tail, wings too short for the body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1604. `hnizdo-blakiston-4.png` – Výr Blakistonův – dospívající
+
+Kam: Hnízdo – sova (Výr Blakistonův, fáze dospívající); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-blakiston-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it shows the same bird as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Species: a Blakiston's Fish Owl (Bubo blakistoni, also called Ketupa blakistoni), the largest owl in the world: a very big, bulky, broad-shouldered body, a broad head with wide, ragged, floppy ear tufts that hang slightly out to the sides, buff-brown plumage with dense dark brown streaks, paler buff-brown underparts with fine dark streaks and faint barring, a white throat patch, bright yellow eyes with black pupils, a rather long dark grey beak, thickly feathered legs and strong pale grey toes with sharp dark talons for gripping slippery fish. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a fledgling, a bit awkward, long legs, almost full adult plumage and markings, only two or three small wisps of down left on top of the head, the tail still a little short, the head slightly larger than an adult's, a curious, slightly unsure look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### Výrazy a křídla (Výr Blakistonův)
+
+Přiložit **jen** dané tělo. Prompty:
+
+**`zavrene` – zavřené oči (spánek, mrknutí)** (soubor `<tělo>-zavrene.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes peacefully closed, drawn as gentle downward-curved lines, the eyelids in the surrounding feather color, a relaxed sleepy face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`stastne` – šťastné oči** (soubor `<tělo>-stastne.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes happily squeezed shut as upward-curved arcs like ^ ^, a joyful smiling face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`smutne` – smutné oči** (soubor `<tělo>-smutne.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes open but sad: the eyelids drooping halfway down towards the outer corners, the pupils looking slightly down, a small shine in the eyes, a sad face, no tears. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`velke` – velké lesklé oči (hlad, překvapení)** (soubor `<tělo>-velke.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes opened extra wide and round with large pupils and two big white sparkle highlights in each eye, an eager hopeful look. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`kridla` – protřepání křídel (fáze 2–5)** (soubor `<tělo>-kridla.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, head, face, eyes, beak, body, legs, feet, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the wings: both wings slightly lifted away from the body and spread a little outward, the wing feathers fluffed up, as in the middle of a quick happy feather ruffle. The wings stay attached at the same shoulders and keep their colors and markings; the thick dark outline and the thin cream sticker border follow the new wing outline. Do not move, resize, crop or redraw anything else: the head, face, eyes, beak, chest, legs and feet stay exactly in place, pixel for pixel. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1605 | `hnizdo-blakiston-1-zavrene.png` | `hnizdo-blakiston-1.png` (Výr Blakistonův – holátko) |
+| 1606 | `hnizdo-blakiston-1-stastne.png` | `hnizdo-blakiston-1.png` (Výr Blakistonův – holátko) |
+| 1607 | `hnizdo-blakiston-1-smutne.png` | `hnizdo-blakiston-1.png` (Výr Blakistonův – holátko) |
+| 1608 | `hnizdo-blakiston-1-velke.png` | `hnizdo-blakiston-1.png` (Výr Blakistonův – holátko) |
+| 1609 | `hnizdo-blakiston-2-zavrene.png` | `hnizdo-blakiston-2.png` (Výr Blakistonův – mládě) |
+| 1610 | `hnizdo-blakiston-2-stastne.png` | `hnizdo-blakiston-2.png` (Výr Blakistonův – mládě) |
+| 1611 | `hnizdo-blakiston-2-smutne.png` | `hnizdo-blakiston-2.png` (Výr Blakistonův – mládě) |
+| 1612 | `hnizdo-blakiston-2-velke.png` | `hnizdo-blakiston-2.png` (Výr Blakistonův – mládě) |
+| 1613 | `hnizdo-blakiston-3-zavrene.png` | `hnizdo-blakiston-3.png` (Výr Blakistonův – mladá sova) |
+| 1614 | `hnizdo-blakiston-3-stastne.png` | `hnizdo-blakiston-3.png` (Výr Blakistonův – mladá sova) |
+| 1615 | `hnizdo-blakiston-3-smutne.png` | `hnizdo-blakiston-3.png` (Výr Blakistonův – mladá sova) |
+| 1616 | `hnizdo-blakiston-3-velke.png` | `hnizdo-blakiston-3.png` (Výr Blakistonův – mladá sova) |
+| 1617 | `hnizdo-blakiston-4-zavrene.png` | `hnizdo-blakiston-4.png` (Výr Blakistonův – dospívající) |
+| 1618 | `hnizdo-blakiston-4-stastne.png` | `hnizdo-blakiston-4.png` (Výr Blakistonův – dospívající) |
+| 1619 | `hnizdo-blakiston-4-smutne.png` | `hnizdo-blakiston-4.png` (Výr Blakistonův – dospívající) |
+| 1620 | `hnizdo-blakiston-4-velke.png` | `hnizdo-blakiston-4.png` (Výr Blakistonův – dospívající) |
+| 1621 | `hnizdo-blakiston-5-zavrene.png` | `hnizdo-blakiston-5.png` (Výr Blakistonův – dospělá) |
+| 1622 | `hnizdo-blakiston-5-stastne.png` | `hnizdo-blakiston-5.png` (Výr Blakistonův – dospělá) |
+| 1623 | `hnizdo-blakiston-5-smutne.png` | `hnizdo-blakiston-5.png` (Výr Blakistonův – dospělá) |
+| 1624 | `hnizdo-blakiston-5-velke.png` | `hnizdo-blakiston-5.png` (Výr Blakistonův – dospělá) |
+| 1625 | `hnizdo-blakiston-2-kridla.png` | `hnizdo-blakiston-2.png` (Výr Blakistonův – mládě) |
+| 1626 | `hnizdo-blakiston-3-kridla.png` | `hnizdo-blakiston-3.png` (Výr Blakistonův – mladá sova) |
+| 1627 | `hnizdo-blakiston-4-kridla.png` | `hnizdo-blakiston-4.png` (Výr Blakistonův – dospívající) |
+| 1628 | `hnizdo-blakiston-5-kridla.png` | `hnizdo-blakiston-5.png` (Výr Blakistonův – dospělá) |
+
+### Kulíšek trpasličí (č. 1630–1658)
+
+#### 1630. `hnizdo-trpaslici-5.png` – Kulíšek trpasličí – dospělá
+
+Kam: Hnízdo – sova (Kulíšek trpasličí, fáze dospělá); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it is the same individual bird one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same bird growing up. Species: an Elf Owl (Micrathene whitneyi), the smallest owl in the world, about as small as a sparrow: a tiny round owl with a round head without ear tufts, grey-brown plumage with small buff and pale spots, thin white eyebrows above the eyes, a pale buff facial disc with a soft cinnamon tint, a row of white spots along the edge of the folded wing, a pale greyish-buff belly with soft cinnamon streaks, pale lemon-yellow eyes with black pupils, a small grey beak with a pale horn-colored tip, a short tail, short pale legs. Growth stage 5 of 5 – adult: full adult plumage with accurate species markings, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1631. `hnizdo-trpaslici-1.png` – Kulíšek trpasličí – holátko
+
+Kam: Hnízdo – sova (Kulíšek trpasličí, fáze holátko); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-trpaslici-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it shows the same bird as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Species: an Elf Owl (Micrathene whitneyi), the smallest owl in the world, about as small as a sparrow: a tiny round owl with a round head without ear tufts, grey-brown plumage with small buff and pale spots, thin white eyebrows above the eyes, a pale buff facial disc with a soft cinnamon tint, a row of white spots along the edge of the folded wing, a pale greyish-buff belly with soft cinnamon streaks, pale lemon-yellow eyes with black pupils, a small grey beak with a pale horn-colored tip, a short tail, short pale legs. Growth stage 1 of 5 – newly hatched chick: tiny round body completely covered from head to toe in soft fluffy plain off-white down, no real feathers yet, no brown feathers, no spots and no markings on the wings or body, a very oversized head and huge round eyes in the species' eye color, tiny stubby fluffy wing nubs, small pale beak, short pale legs. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1632. `hnizdo-trpaslici-2.png` – Kulíšek trpasličí – mládě
+
+Kam: Hnízdo – sova (Kulíšek trpasličí, fáze mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-trpaslici-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it shows the same bird as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Species: an Elf Owl (Micrathene whitneyi), the smallest owl in the world, about as small as a sparrow: a tiny round owl with a round head without ear tufts, grey-brown plumage with small buff and pale spots, thin white eyebrows above the eyes, a pale buff facial disc with a soft cinnamon tint, a row of white spots along the edge of the folded wing, a pale greyish-buff belly with soft cinnamon streaks, pale lemon-yellow eyes with black pupils, a small grey beak with a pale horn-colored tip, a short tail, short pale legs. Growth stage 2 of 5 – fluffy nestling: a round ball of thick fluffy down in the species' young coloring, the first real feathers appearing on the wings and around the face, big head and big eyes in the species' eye color. Important: this is still a baby, a tiny round fluffy ball of pale grey down, not an adult owl. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1633. `hnizdo-trpaslici-3.png` – Kulíšek trpasličí – mladá sova
+
+Kam: Hnízdo – sova (Kulíšek trpasličí, fáze mladá sova); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-trpaslici-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it shows the same bird as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Species: an Elf Owl (Micrathene whitneyi), the smallest owl in the world, about as small as a sparrow: a tiny round owl with a round head without ear tufts, grey-brown plumage with small buff and pale spots, thin white eyebrows above the eyes, a pale buff facial disc with a soft cinnamon tint, a row of white spots along the edge of the folded wing, a pale greyish-buff belly with soft cinnamon streaks, pale lemon-yellow eyes with black pupils, a small grey beak with a pale horn-colored tip, a short tail, short pale legs. Growth stage 3 of 5 – chubby scruffy fledgling, clearly still a baby: a round plump body with big messy tufts of fluffy pale down sticking out all over the head, cheeks and belly, real feathers in the species colors only on the wings and back, a very short stubby tail, wings too short for the body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1634. `hnizdo-trpaslici-4.png` – Kulíšek trpasličí – dospívající
+
+Kam: Hnízdo – sova (Kulíšek trpasličí, fáze dospívající); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-trpaslici-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character: no monocle, no chain, no robe, no cap, no clothes, no accessories, no white eyebrows or whiskers – this is a natural wild owl with feathers only. Pose (identical in every owl image of this set): sitting upright and facing the viewer, wings folded at its sides, both feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible (not covered by feathers), looking straight at the viewer, beak closed, calm content expression. No branch, no nest, no props, no shadow. If a second owl image is attached, it shows the same bird as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Species: an Elf Owl (Micrathene whitneyi), the smallest owl in the world, about as small as a sparrow: a tiny round owl with a round head without ear tufts, grey-brown plumage with small buff and pale spots, thin white eyebrows above the eyes, a pale buff facial disc with a soft cinnamon tint, a row of white spots along the edge of the folded wing, a pale greyish-buff belly with soft cinnamon streaks, pale lemon-yellow eyes with black pupils, a small grey beak with a pale horn-colored tip, a short tail, short pale legs. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a fledgling, a bit awkward, long legs, almost full adult plumage and markings, only two or three small wisps of down left on top of the head, the tail still a little short, the head slightly larger than an adult's, a curious, slightly unsure look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### Výrazy a křídla (Kulíšek trpasličí)
+
+Přiložit **jen** dané tělo. Prompty:
+
+**`zavrene` – zavřené oči (spánek, mrknutí)** (soubor `<tělo>-zavrene.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes peacefully closed, drawn as gentle downward-curved lines, the eyelids in the surrounding feather color, a relaxed sleepy face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`stastne` – šťastné oči** (soubor `<tělo>-stastne.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes happily squeezed shut as upward-curved arcs like ^ ^, a joyful smiling face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`smutne` – smutné oči** (soubor `<tělo>-smutne.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes open but sad: the eyelids drooping halfway down towards the outer corners, the pupils looking slightly down, a small shine in the eyes, a sad face, no tears. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`velke` – velké lesklé oči (hlad, překvapení)** (soubor `<tělo>-velke.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes opened extra wide and round with large pupils and two big white sparkle highlights in each eye, an eager hopeful look. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`kridla` – protřepání křídel (fáze 2–5)** (soubor `<tělo>-kridla.png`)
+
+```text
+Edit the attached owl image. Keep absolutely everything identical – the same owl, pose, size, position, head, face, eyes, beak, body, legs, feet, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the wings: both wings slightly lifted away from the body and spread a little outward, the wing feathers fluffed up, as in the middle of a quick happy feather ruffle. The wings stay attached at the same shoulders and keep their colors and markings; the thick dark outline and the thin cream sticker border follow the new wing outline. Do not move, resize, crop or redraw anything else: the head, face, eyes, beak, chest, legs and feet stay exactly in place, pixel for pixel. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1635 | `hnizdo-trpaslici-1-zavrene.png` | `hnizdo-trpaslici-1.png` (Kulíšek trpasličí – holátko) |
+| 1636 | `hnizdo-trpaslici-1-stastne.png` | `hnizdo-trpaslici-1.png` (Kulíšek trpasličí – holátko) |
+| 1637 | `hnizdo-trpaslici-1-smutne.png` | `hnizdo-trpaslici-1.png` (Kulíšek trpasličí – holátko) |
+| 1638 | `hnizdo-trpaslici-1-velke.png` | `hnizdo-trpaslici-1.png` (Kulíšek trpasličí – holátko) |
+| 1639 | `hnizdo-trpaslici-2-zavrene.png` | `hnizdo-trpaslici-2.png` (Kulíšek trpasličí – mládě) |
+| 1640 | `hnizdo-trpaslici-2-stastne.png` | `hnizdo-trpaslici-2.png` (Kulíšek trpasličí – mládě) |
+| 1641 | `hnizdo-trpaslici-2-smutne.png` | `hnizdo-trpaslici-2.png` (Kulíšek trpasličí – mládě) |
+| 1642 | `hnizdo-trpaslici-2-velke.png` | `hnizdo-trpaslici-2.png` (Kulíšek trpasličí – mládě) |
+| 1643 | `hnizdo-trpaslici-3-zavrene.png` | `hnizdo-trpaslici-3.png` (Kulíšek trpasličí – mladá sova) |
+| 1644 | `hnizdo-trpaslici-3-stastne.png` | `hnizdo-trpaslici-3.png` (Kulíšek trpasličí – mladá sova) |
+| 1645 | `hnizdo-trpaslici-3-smutne.png` | `hnizdo-trpaslici-3.png` (Kulíšek trpasličí – mladá sova) |
+| 1646 | `hnizdo-trpaslici-3-velke.png` | `hnizdo-trpaslici-3.png` (Kulíšek trpasličí – mladá sova) |
+| 1647 | `hnizdo-trpaslici-4-zavrene.png` | `hnizdo-trpaslici-4.png` (Kulíšek trpasličí – dospívající) |
+| 1648 | `hnizdo-trpaslici-4-stastne.png` | `hnizdo-trpaslici-4.png` (Kulíšek trpasličí – dospívající) |
+| 1649 | `hnizdo-trpaslici-4-smutne.png` | `hnizdo-trpaslici-4.png` (Kulíšek trpasličí – dospívající) |
+| 1650 | `hnizdo-trpaslici-4-velke.png` | `hnizdo-trpaslici-4.png` (Kulíšek trpasličí – dospívající) |
+| 1651 | `hnizdo-trpaslici-5-zavrene.png` | `hnizdo-trpaslici-5.png` (Kulíšek trpasličí – dospělá) |
+| 1652 | `hnizdo-trpaslici-5-stastne.png` | `hnizdo-trpaslici-5.png` (Kulíšek trpasličí – dospělá) |
+| 1653 | `hnizdo-trpaslici-5-smutne.png` | `hnizdo-trpaslici-5.png` (Kulíšek trpasličí – dospělá) |
+| 1654 | `hnizdo-trpaslici-5-velke.png` | `hnizdo-trpaslici-5.png` (Kulíšek trpasličí – dospělá) |
+| 1655 | `hnizdo-trpaslici-2-kridla.png` | `hnizdo-trpaslici-2.png` (Kulíšek trpasličí – mládě) |
+| 1656 | `hnizdo-trpaslici-3-kridla.png` | `hnizdo-trpaslici-3.png` (Kulíšek trpasličí – mladá sova) |
+| 1657 | `hnizdo-trpaslici-4-kridla.png` | `hnizdo-trpaslici-4.png` (Kulíšek trpasličí – dospívající) |
+| 1658 | `hnizdo-trpaslici-5-kridla.png` | `hnizdo-trpaslici-5.png` (Kulíšek trpasličí – dospělá) |
+
+### Ledňáček říční (č. 1660–1688)
+
+#### 1660. `hnizdo-lednacek-5.png` – Ledňáček říční – dospělý
+
+Kam: Hnízdo – pták ze vzácného vejce (Ledňáček říční, fáze dospělý); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Common Kingfisher (Alcedo atthis), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the short wings folded at its sides, the short tail pointing down behind it, both small feet visible, the head turned a little to one side so the long beak points slightly sideways and the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it is the same individual creature one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same creature growing up. Creature: a Common Kingfisher: a big head and a short tail, shining turquoise-blue crown, wings and back with fine pale blue speckles on the head and wings, a vivid bright blue stripe down the middle of the back, bright orange cheeks and a bright orange belly, a white throat and a white patch on each side of the neck, a long straight pointed dagger-like black beak, dark eyes with a white shine, tiny bright red-orange feet. Growth stage 5 of 5 – adult: the full adult look with accurate features, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1661. `hnizdo-lednacek-1.png` – Ledňáček říční – holátko
+
+Kam: Hnízdo – pták ze vzácného vejce (Ledňáček říční, fáze holátko); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-lednacek-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Common Kingfisher (Alcedo atthis), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the short wings folded at its sides, the short tail pointing down behind it, both small feet visible, the head turned a little to one side so the long beak points slightly sideways and the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Common Kingfisher: a big head and a short tail, shining turquoise-blue crown, wings and back with fine pale blue speckles on the head and wings, a vivid bright blue stripe down the middle of the back, bright orange cheeks and a bright orange belly, a white throat and a white patch on each side of the neck, a long straight pointed dagger-like black beak, dark eyes with a white shine, tiny bright red-orange feet. Growth stage 1 of 5 – newly hatched baby: a tiny round chubby body, a very oversized head and huge round eyes in the species' eye color, tiny stubby limbs, almost naked pink skin with the first short dark blue feather quills like little pins, a short dark beak. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1662. `hnizdo-lednacek-2.png` – Ledňáček říční – mládě
+
+Kam: Hnízdo – pták ze vzácného vejce (Ledňáček říční, fáze mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-lednacek-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Common Kingfisher (Alcedo atthis), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the short wings folded at its sides, the short tail pointing down behind it, both small feet visible, the head turned a little to one side so the long beak points slightly sideways and the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Common Kingfisher: a big head and a short tail, shining turquoise-blue crown, wings and back with fine pale blue speckles on the head and wings, a vivid bright blue stripe down the middle of the back, bright orange cheeks and a bright orange belly, a white throat and a white patch on each side of the neck, a long straight pointed dagger-like black beak, dark eyes with a white shine, tiny bright red-orange feet. Growth stage 2 of 5 – small baby: a round chubby body, a big head and big eyes in the species' eye color, still very young but clearly a little older than a newly hatched baby (a slightly longer body, limbs and tail), covered in short dark blue-green pin feathers still in their sheaths like a little hedgehog, a short dark beak. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1663. `hnizdo-lednacek-3.png` – Ledňáček říční – odrostlé mládě
+
+Kam: Hnízdo – pták ze vzácného vejce (Ledňáček říční, fáze odrostlé mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-lednacek-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Common Kingfisher (Alcedo atthis), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the short wings folded at its sides, the short tail pointing down behind it, both small feet visible, the head turned a little to one side so the long beak points slightly sideways and the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Common Kingfisher: a big head and a short tail, shining turquoise-blue crown, wings and back with fine pale blue speckles on the head and wings, a vivid bright blue stripe down the middle of the back, bright orange cheeks and a bright orange belly, a white throat and a white patch on each side of the neck, a long straight pointed dagger-like black beak, dark eyes with a white shine, tiny bright red-orange feet. Growth stage 3 of 5 – chubby clumsy youngster, clearly still a baby: a round plump body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy, dull dark greenish-blue and pale orange young plumage, a short dark beak, dark legs. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1664. `hnizdo-lednacek-4.png` – Ledňáček říční – dospívající
+
+Kam: Hnízdo – pták ze vzácného vejce (Ledňáček říční, fáze dospívající); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-lednacek-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Common Kingfisher (Alcedo atthis), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the short wings folded at its sides, the short tail pointing down behind it, both small feet visible, the head turned a little to one side so the long beak points slightly sideways and the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Common Kingfisher: a big head and a short tail, shining turquoise-blue crown, wings and back with fine pale blue speckles on the head and wings, a vivid bright blue stripe down the middle of the back, bright orange cheeks and a bright orange belly, a white throat and a white patch on each side of the neck, a long straight pointed dagger-like black beak, dark eyes with a white shine, tiny bright red-orange feet. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a youngster, a bit awkward, long legs, almost the full adult look and markings, the head slightly larger than an adult's, a curious, slightly unsure look, duller greener young plumage, paler orange belly, a black beak a little shorter than an adult's, dark legs. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### Výrazy a křídla (Ledňáček říční)
+
+Přiložit **jen** dané tělo. Prompty:
+
+**`zavrene` – zavřené oči (spánek, mrknutí)** (soubor `<tělo>-zavrene.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes peacefully closed, drawn as gentle downward-curved lines, the eyelids in the surrounding skin, scale, metal or feather color, a relaxed sleepy face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`stastne` – šťastné oči** (soubor `<tělo>-stastne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes happily squeezed shut as upward-curved arcs like ^ ^, a joyful smiling face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`smutne` – smutné oči** (soubor `<tělo>-smutne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes open but sad: the eyelids drooping halfway down towards the outer corners, the pupils looking slightly down, a small shine in the eyes, a sad face, no tears. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`velke` – velké lesklé oči (hlad, překvapení)** (soubor `<tělo>-velke.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes opened extra wide and round with large pupils and two big white sparkle highlights in each eye, an eager hopeful look. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`kridla` – protřepání křídel (fáze 2–5)** (soubor `<tělo>-kridla.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, head, face, eyes, beak or mouth, body, legs, feet, tail, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the wings: both wings slightly lifted away from the body and spread a little outward, as in the middle of a quick happy shake. The wings stay attached at the same shoulders and keep their colors and markings; the thick dark outline and the thin cream sticker border follow the new wing outline. Do not move, resize, crop or redraw anything else: the head, face, eyes, chest, legs, feet and tail stay exactly in place, pixel for pixel. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1665 | `hnizdo-lednacek-1-zavrene.png` | `hnizdo-lednacek-1.png` (Ledňáček říční – holátko) |
+| 1666 | `hnizdo-lednacek-1-stastne.png` | `hnizdo-lednacek-1.png` (Ledňáček říční – holátko) |
+| 1667 | `hnizdo-lednacek-1-smutne.png` | `hnizdo-lednacek-1.png` (Ledňáček říční – holátko) |
+| 1668 | `hnizdo-lednacek-1-velke.png` | `hnizdo-lednacek-1.png` (Ledňáček říční – holátko) |
+| 1669 | `hnizdo-lednacek-2-zavrene.png` | `hnizdo-lednacek-2.png` (Ledňáček říční – mládě) |
+| 1670 | `hnizdo-lednacek-2-stastne.png` | `hnizdo-lednacek-2.png` (Ledňáček říční – mládě) |
+| 1671 | `hnizdo-lednacek-2-smutne.png` | `hnizdo-lednacek-2.png` (Ledňáček říční – mládě) |
+| 1672 | `hnizdo-lednacek-2-velke.png` | `hnizdo-lednacek-2.png` (Ledňáček říční – mládě) |
+| 1673 | `hnizdo-lednacek-3-zavrene.png` | `hnizdo-lednacek-3.png` (Ledňáček říční – odrostlé mládě) |
+| 1674 | `hnizdo-lednacek-3-stastne.png` | `hnizdo-lednacek-3.png` (Ledňáček říční – odrostlé mládě) |
+| 1675 | `hnizdo-lednacek-3-smutne.png` | `hnizdo-lednacek-3.png` (Ledňáček říční – odrostlé mládě) |
+| 1676 | `hnizdo-lednacek-3-velke.png` | `hnizdo-lednacek-3.png` (Ledňáček říční – odrostlé mládě) |
+| 1677 | `hnizdo-lednacek-4-zavrene.png` | `hnizdo-lednacek-4.png` (Ledňáček říční – dospívající) |
+| 1678 | `hnizdo-lednacek-4-stastne.png` | `hnizdo-lednacek-4.png` (Ledňáček říční – dospívající) |
+| 1679 | `hnizdo-lednacek-4-smutne.png` | `hnizdo-lednacek-4.png` (Ledňáček říční – dospívající) |
+| 1680 | `hnizdo-lednacek-4-velke.png` | `hnizdo-lednacek-4.png` (Ledňáček říční – dospívající) |
+| 1681 | `hnizdo-lednacek-5-zavrene.png` | `hnizdo-lednacek-5.png` (Ledňáček říční – dospělý) |
+| 1682 | `hnizdo-lednacek-5-stastne.png` | `hnizdo-lednacek-5.png` (Ledňáček říční – dospělý) |
+| 1683 | `hnizdo-lednacek-5-smutne.png` | `hnizdo-lednacek-5.png` (Ledňáček říční – dospělý) |
+| 1684 | `hnizdo-lednacek-5-velke.png` | `hnizdo-lednacek-5.png` (Ledňáček říční – dospělý) |
+| 1685 | `hnizdo-lednacek-2-kridla.png` | `hnizdo-lednacek-2.png` (Ledňáček říční – mládě) |
+| 1686 | `hnizdo-lednacek-3-kridla.png` | `hnizdo-lednacek-3.png` (Ledňáček říční – odrostlé mládě) |
+| 1687 | `hnizdo-lednacek-4-kridla.png` | `hnizdo-lednacek-4.png` (Ledňáček říční – dospívající) |
+| 1688 | `hnizdo-lednacek-5-kridla.png` | `hnizdo-lednacek-5.png` (Ledňáček říční – dospělý) |
+
+### Tukan obrovský (č. 1780–1808) – zatím negenerováno
+
+#### 1780. `hnizdo-tukan-5.png` – Tukan obrovský – dospělý
+
+Kam: Hnízdo – pták ze vzácného vejce (Tukan obrovský, fáze dospělý); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Toco Toucan (Ramphastos toco), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the wings folded at its sides, the tail hanging down behind it, both feet visible, the big beak turned a little to one side so the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it is the same individual creature one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same creature growing up. Creature: a Toco Toucan: glossy black body, a white throat and upper chest, a huge long slightly curved bright orange-yellow beak with a reddish line along the top ridge, a black base and a big black oval spot at the tip, bare orange skin around each eye with a narrow blue ring, dark brown eyes with a white shine, white feathers above the tail and bright red feathers under the tail, blue-grey feet. Growth stage 5 of 5 – adult: the full adult look with accurate features, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1781. `hnizdo-tukan-1.png` – Tukan obrovský – holátko
+
+Kam: Hnízdo – pták ze vzácného vejce (Tukan obrovský, fáze holátko); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-tukan-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Toco Toucan (Ramphastos toco), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the wings folded at its sides, the tail hanging down behind it, both feet visible, the big beak turned a little to one side so the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Toco Toucan: glossy black body, a white throat and upper chest, a huge long slightly curved bright orange-yellow beak with a reddish line along the top ridge, a black base and a big black oval spot at the tip, bare orange skin around each eye with a narrow blue ring, dark brown eyes with a white shine, white feathers above the tail and bright red feathers under the tail, blue-grey feet. Growth stage 1 of 5 – newly hatched baby: a tiny round chubby body, a very oversized head and huge round eyes in the species' eye color, tiny stubby limbs, naked pink skin with only a few grey down tufts, a short stubby pale beak, the lower half a little longer than the upper half, thick heel pads. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1782. `hnizdo-tukan-2.png` – Tukan obrovský – mládě
+
+Kam: Hnízdo – pták ze vzácného vejce (Tukan obrovský, fáze mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-tukan-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Toco Toucan (Ramphastos toco), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the wings folded at its sides, the tail hanging down behind it, both feet visible, the big beak turned a little to one side so the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Toco Toucan: glossy black body, a white throat and upper chest, a huge long slightly curved bright orange-yellow beak with a reddish line along the top ridge, a black base and a big black oval spot at the tip, bare orange skin around each eye with a narrow blue ring, dark brown eyes with a white shine, white feathers above the tail and bright red feathers under the tail, blue-grey feet. Growth stage 2 of 5 – small baby: a round chubby body, a big head and big eyes in the species' eye color, still very young but clearly a little older than a newly hatched baby (a slightly longer body, limbs and tail), the first black feathers growing in, a short pale yellowish beak much smaller than an adult's. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1783. `hnizdo-tukan-3.png` – Tukan obrovský – odrostlé mládě
+
+Kam: Hnízdo – pták ze vzácného vejce (Tukan obrovský, fáze odrostlé mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-tukan-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Toco Toucan (Ramphastos toco), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the wings folded at its sides, the tail hanging down behind it, both feet visible, the big beak turned a little to one side so the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Toco Toucan: glossy black body, a white throat and upper chest, a huge long slightly curved bright orange-yellow beak with a reddish line along the top ridge, a black base and a big black oval spot at the tip, bare orange skin around each eye with a narrow blue ring, dark brown eyes with a white shine, white feathers above the tail and bright red feathers under the tail, blue-grey feet. Growth stage 3 of 5 – chubby clumsy youngster, clearly still a baby: a round plump body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy, black and white young plumage, a short dull yellow beak with no black spot yet, about half the adult beak length. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1784. `hnizdo-tukan-4.png` – Tukan obrovský – dospívající
+
+Kam: Hnízdo – pták ze vzácného vejce (Tukan obrovský, fáze dospívající); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-tukan-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Toco Toucan (Ramphastos toco), drawn as a friendly cartoon bird. Pose (identical in every image of this set): sitting upright and facing the viewer, the wings folded at its sides, the tail hanging down behind it, both feet visible, the big beak turned a little to one side so the face stays visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Toco Toucan: glossy black body, a white throat and upper chest, a huge long slightly curved bright orange-yellow beak with a reddish line along the top ridge, a black base and a big black oval spot at the tip, bare orange skin around each eye with a narrow blue ring, dark brown eyes with a white shine, white feathers above the tail and bright red feathers under the tail, blue-grey feet. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a youngster, a bit awkward, long legs, almost the full adult look and markings, the head slightly larger than an adult's, a curious, slightly unsure look, almost adult plumage, the beak still a little shorter and duller than an adult's, with a small dark tip. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### Výrazy a křídla (Tukan obrovský)
+
+Přiložit **jen** dané tělo. Prompty:
+
+**`zavrene` – zavřené oči (spánek, mrknutí)** (soubor `<tělo>-zavrene.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes peacefully closed, drawn as gentle downward-curved lines, the eyelids in the surrounding skin, scale, metal or feather color, a relaxed sleepy face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`stastne` – šťastné oči** (soubor `<tělo>-stastne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes happily squeezed shut as upward-curved arcs like ^ ^, a joyful smiling face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`smutne` – smutné oči** (soubor `<tělo>-smutne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes open but sad: the eyelids drooping halfway down towards the outer corners, the pupils looking slightly down, a small shine in the eyes, a sad face, no tears. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`velke` – velké lesklé oči (hlad, překvapení)** (soubor `<tělo>-velke.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes opened extra wide and round with large pupils and two big white sparkle highlights in each eye, an eager hopeful look. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`kridla` – protřepání křídel (fáze 2–5)** (soubor `<tělo>-kridla.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, head, face, eyes, beak or mouth, body, legs, feet, tail, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the wings: both wings slightly lifted away from the body and spread a little outward, as in the middle of a quick happy shake. The wings stay attached at the same shoulders and keep their colors and markings; the thick dark outline and the thin cream sticker border follow the new wing outline. Do not move, resize, crop or redraw anything else: the head, face, eyes, chest, legs, feet and tail stay exactly in place, pixel for pixel. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1785 | `hnizdo-tukan-1-zavrene.png` | `hnizdo-tukan-1.png` (Tukan obrovský – holátko) |
+| 1786 | `hnizdo-tukan-1-stastne.png` | `hnizdo-tukan-1.png` (Tukan obrovský – holátko) |
+| 1787 | `hnizdo-tukan-1-smutne.png` | `hnizdo-tukan-1.png` (Tukan obrovský – holátko) |
+| 1788 | `hnizdo-tukan-1-velke.png` | `hnizdo-tukan-1.png` (Tukan obrovský – holátko) |
+| 1789 | `hnizdo-tukan-2-zavrene.png` | `hnizdo-tukan-2.png` (Tukan obrovský – mládě) |
+| 1790 | `hnizdo-tukan-2-stastne.png` | `hnizdo-tukan-2.png` (Tukan obrovský – mládě) |
+| 1791 | `hnizdo-tukan-2-smutne.png` | `hnizdo-tukan-2.png` (Tukan obrovský – mládě) |
+| 1792 | `hnizdo-tukan-2-velke.png` | `hnizdo-tukan-2.png` (Tukan obrovský – mládě) |
+| 1793 | `hnizdo-tukan-3-zavrene.png` | `hnizdo-tukan-3.png` (Tukan obrovský – odrostlé mládě) |
+| 1794 | `hnizdo-tukan-3-stastne.png` | `hnizdo-tukan-3.png` (Tukan obrovský – odrostlé mládě) |
+| 1795 | `hnizdo-tukan-3-smutne.png` | `hnizdo-tukan-3.png` (Tukan obrovský – odrostlé mládě) |
+| 1796 | `hnizdo-tukan-3-velke.png` | `hnizdo-tukan-3.png` (Tukan obrovský – odrostlé mládě) |
+| 1797 | `hnizdo-tukan-4-zavrene.png` | `hnizdo-tukan-4.png` (Tukan obrovský – dospívající) |
+| 1798 | `hnizdo-tukan-4-stastne.png` | `hnizdo-tukan-4.png` (Tukan obrovský – dospívající) |
+| 1799 | `hnizdo-tukan-4-smutne.png` | `hnizdo-tukan-4.png` (Tukan obrovský – dospívající) |
+| 1800 | `hnizdo-tukan-4-velke.png` | `hnizdo-tukan-4.png` (Tukan obrovský – dospívající) |
+| 1801 | `hnizdo-tukan-5-zavrene.png` | `hnizdo-tukan-5.png` (Tukan obrovský – dospělý) |
+| 1802 | `hnizdo-tukan-5-stastne.png` | `hnizdo-tukan-5.png` (Tukan obrovský – dospělý) |
+| 1803 | `hnizdo-tukan-5-smutne.png` | `hnizdo-tukan-5.png` (Tukan obrovský – dospělý) |
+| 1804 | `hnizdo-tukan-5-velke.png` | `hnizdo-tukan-5.png` (Tukan obrovský – dospělý) |
+| 1805 | `hnizdo-tukan-2-kridla.png` | `hnizdo-tukan-2.png` (Tukan obrovský – mládě) |
+| 1806 | `hnizdo-tukan-3-kridla.png` | `hnizdo-tukan-3.png` (Tukan obrovský – odrostlé mládě) |
+| 1807 | `hnizdo-tukan-4-kridla.png` | `hnizdo-tukan-4.png` (Tukan obrovský – dospívající) |
+| 1808 | `hnizdo-tukan-5-kridla.png` | `hnizdo-tukan-5.png` (Tukan obrovský – dospělý) |
+
+### Plameňák růžový (č. 1810–1838) – zatím negenerováno
+
+#### 1810. `hnizdo-plamenak-5.png` – Plameňák růžový – dospělý
+
+Kam: Hnízdo – pták ze vzácného vejce (Plameňák růžový, fáze dospělý); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Greater Flamingo (Phoenicopterus roseus), drawn as a friendly cartoon bird. Pose (identical in every image of this set): standing upright and facing the viewer, the wings folded at its sides, the long neck in a soft S-curve, both long legs and both webbed feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it is the same individual creature one growth stage younger: keep the same species, colors, markings and eye color so it is clearly the same creature growing up. Creature: a Greater Flamingo: soft pale pink-white plumage, a long slender neck, bright coral-red patches on the folded wings with a few black flight feathers showing at the wing edge, a thick bent pale pink beak with a black tip, pale yellow eyes with black pupils, long pink legs with pink webbed feet. Growth stage 5 of 5 – adult: the full adult look with accurate features, proud calm posture, eyes slightly larger than in reality for a friendly cartoon look. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1811. `hnizdo-plamenak-1.png` – Plameňák růžový – holátko
+
+Kam: Hnízdo – pták ze vzácného vejce (Plameňák růžový, fáze holátko); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-plamenak-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Greater Flamingo (Phoenicopterus roseus), drawn as a friendly cartoon bird. Pose (identical in every image of this set): standing upright and facing the viewer, the wings folded at its sides, the long neck in a soft S-curve, both long legs and both webbed feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Greater Flamingo: soft pale pink-white plumage, a long slender neck, bright coral-red patches on the folded wings with a few black flight feathers showing at the wing edge, a thick bent pale pink beak with a black tip, pale yellow eyes with black pupils, long pink legs with pink webbed feet. Growth stage 1 of 5 – newly hatched baby: a tiny round chubby body, a very oversized head and huge round eyes in the species' eye color, tiny stubby limbs, fluffy pale grey-white down, a short straight pinkish beak (not bent yet), short thick pink legs. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1812. `hnizdo-plamenak-2.png` – Plameňák růžový – mládě
+
+Kam: Hnízdo – pták ze vzácného vejce (Plameňák růžový, fáze mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-plamenak-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Greater Flamingo (Phoenicopterus roseus), drawn as a friendly cartoon bird. Pose (identical in every image of this set): standing upright and facing the viewer, the wings folded at its sides, the long neck in a soft S-curve, both long legs and both webbed feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Greater Flamingo: soft pale pink-white plumage, a long slender neck, bright coral-red patches on the folded wings with a few black flight feathers showing at the wing edge, a thick bent pale pink beak with a black tip, pale yellow eyes with black pupils, long pink legs with pink webbed feet. Growth stage 2 of 5 – small baby: a round chubby body, a big head and big eyes in the species' eye color, still very young but clearly a little older than a newly hatched baby (a slightly longer body, limbs and tail), fluffy plain grey down all over, a short straight dark beak just starting to bend, short thick dark grey legs. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1813. `hnizdo-plamenak-3.png` – Plameňák růžový – odrostlé mládě
+
+Kam: Hnízdo – pták ze vzácného vejce (Plameňák růžový, fáze odrostlé mládě); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-plamenak-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Greater Flamingo (Phoenicopterus roseus), drawn as a friendly cartoon bird. Pose (identical in every image of this set): standing upright and facing the viewer, the wings folded at its sides, the long neck in a soft S-curve, both long legs and both webbed feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Greater Flamingo: soft pale pink-white plumage, a long slender neck, bright coral-red patches on the folded wings with a few black flight feathers showing at the wing edge, a thick bent pale pink beak with a black tip, pale yellow eyes with black pupils, long pink legs with pink webbed feet. Growth stage 3 of 5 – chubby clumsy youngster, clearly still a baby: a round plump body, an oversized head about half of the body height, huge eyes, short legs, endearingly clumsy, grey-brown young plumage with no pink at all, a dark grey beak with a slight bend, dark grey legs. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### 1814. `hnizdo-plamenak-4.png` – Plameňák růžový – dospívající
+
+Kam: Hnízdo – pták ze vzácného vejce (Plameňák růžový, fáze dospívající); tělo pro výrazy, křídla a animace, v hnízdě, v Sovím lese i ve vzpomínkách. Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotového dospělého `hnizdo-plamenak-5.png` (fáze 1–4 se dělají až po dospělém).
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot ONLY as a style reference (line thickness, shading, cute cartoon proportions). Do NOT copy the mascot character and do NOT draw an owl: no monocle, no chain, no robe, no cap, no clothes, no accessories, no owl face – this is a cute real Greater Flamingo (Phoenicopterus roseus), drawn as a friendly cartoon bird. Pose (identical in every image of this set): standing upright and facing the viewer, the wings folded at its sides, the long neck in a soft S-curve, both long legs and both webbed feet visible, standing on nothing with its feet resting on an invisible line at about 88 % of the image height, eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm content expression. No ground, no water, no nest, no props, no shadow. If a second image is attached, it shows the same creature as a grown-up adult: keep its species, colors, markings and eye color, but draw it much younger, at the growth stage described here, with clearly different body proportions than the adult. Creature: a Greater Flamingo: soft pale pink-white plumage, a long slender neck, bright coral-red patches on the folded wings with a few black flight feathers showing at the wing edge, a thick bent pale pink beak with a black tip, pale yellow eyes with black pupils, long pink legs with pink webbed feet. Growth stage 4 of 5 – gangly teenager: taller and noticeably slimmer than a youngster, a bit awkward, long legs, almost the full adult look and markings, the head slightly larger than an adult's, a curious, slightly unsure look, grey-brown and greyish-white young plumage with only a faint pink tint, a grey beak with a dark tip, long dark grey legs. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
+```
+
+#### Výrazy a křídla (Plameňák růžový)
+
+Přiložit **jen** dané tělo. Prompty:
+
+**`zavrene` – zavřené oči (spánek, mrknutí)** (soubor `<tělo>-zavrene.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes peacefully closed, drawn as gentle downward-curved lines, the eyelids in the surrounding skin, scale, metal or feather color, a relaxed sleepy face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`stastne` – šťastné oči** (soubor `<tělo>-stastne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes happily squeezed shut as upward-curved arcs like ^ ^, a joyful smiling face. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`smutne` – smutné oči** (soubor `<tělo>-smutne.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes open but sad: the eyelids drooping halfway down towards the outer corners, the pupils looking slightly down, a small shine in the eyes, a sad face, no tears. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`velke` – velké lesklé oči (hlad, překvapení)** (soubor `<tělo>-velke.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, body, colors, markings, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: both eyes opened extra wide and round with large pupils and two big white sparkle highlights in each eye, an eager hopeful look. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+**`kridla` – protřepání křídel (fáze 2–5)** (soubor `<tělo>-kridla.png`)
+
+```text
+Edit the attached creature image. Keep absolutely everything identical – the same creature, pose, size, position, head, face, eyes, beak or mouth, body, legs, feet, tail, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the wings: both wings slightly lifted away from the body and spread a little outward, as in the middle of a quick happy shake. The wings stay attached at the same shoulders and keep their colors and markings; the thick dark outline and the thin cream sticker border follow the new wing outline. Do not move, resize, crop or redraw anything else: the head, face, eyes, chest, legs, feet and tail stay exactly in place, pixel for pixel. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
+```
+
+| č. | Soubor | Přiložit |
+|---|---|---|
+| 1815 | `hnizdo-plamenak-1-zavrene.png` | `hnizdo-plamenak-1.png` (Plameňák růžový – holátko) |
+| 1816 | `hnizdo-plamenak-1-stastne.png` | `hnizdo-plamenak-1.png` (Plameňák růžový – holátko) |
+| 1817 | `hnizdo-plamenak-1-smutne.png` | `hnizdo-plamenak-1.png` (Plameňák růžový – holátko) |
+| 1818 | `hnizdo-plamenak-1-velke.png` | `hnizdo-plamenak-1.png` (Plameňák růžový – holátko) |
+| 1819 | `hnizdo-plamenak-2-zavrene.png` | `hnizdo-plamenak-2.png` (Plameňák růžový – mládě) |
+| 1820 | `hnizdo-plamenak-2-stastne.png` | `hnizdo-plamenak-2.png` (Plameňák růžový – mládě) |
+| 1821 | `hnizdo-plamenak-2-smutne.png` | `hnizdo-plamenak-2.png` (Plameňák růžový – mládě) |
+| 1822 | `hnizdo-plamenak-2-velke.png` | `hnizdo-plamenak-2.png` (Plameňák růžový – mládě) |
+| 1823 | `hnizdo-plamenak-3-zavrene.png` | `hnizdo-plamenak-3.png` (Plameňák růžový – odrostlé mládě) |
+| 1824 | `hnizdo-plamenak-3-stastne.png` | `hnizdo-plamenak-3.png` (Plameňák růžový – odrostlé mládě) |
+| 1825 | `hnizdo-plamenak-3-smutne.png` | `hnizdo-plamenak-3.png` (Plameňák růžový – odrostlé mládě) |
+| 1826 | `hnizdo-plamenak-3-velke.png` | `hnizdo-plamenak-3.png` (Plameňák růžový – odrostlé mládě) |
+| 1827 | `hnizdo-plamenak-4-zavrene.png` | `hnizdo-plamenak-4.png` (Plameňák růžový – dospívající) |
+| 1828 | `hnizdo-plamenak-4-stastne.png` | `hnizdo-plamenak-4.png` (Plameňák růžový – dospívající) |
+| 1829 | `hnizdo-plamenak-4-smutne.png` | `hnizdo-plamenak-4.png` (Plameňák růžový – dospívající) |
+| 1830 | `hnizdo-plamenak-4-velke.png` | `hnizdo-plamenak-4.png` (Plameňák růžový – dospívající) |
+| 1831 | `hnizdo-plamenak-5-zavrene.png` | `hnizdo-plamenak-5.png` (Plameňák růžový – dospělý) |
+| 1832 | `hnizdo-plamenak-5-stastne.png` | `hnizdo-plamenak-5.png` (Plameňák růžový – dospělý) |
+| 1833 | `hnizdo-plamenak-5-smutne.png` | `hnizdo-plamenak-5.png` (Plameňák růžový – dospělý) |
+| 1834 | `hnizdo-plamenak-5-velke.png` | `hnizdo-plamenak-5.png` (Plameňák růžový – dospělý) |
+| 1835 | `hnizdo-plamenak-2-kridla.png` | `hnizdo-plamenak-2.png` (Plameňák růžový – mládě) |
+| 1836 | `hnizdo-plamenak-3-kridla.png` | `hnizdo-plamenak-3.png` (Plameňák růžový – odrostlé mládě) |
+| 1837 | `hnizdo-plamenak-4-kridla.png` | `hnizdo-plamenak-4.png` (Plameňák růžový – dospívající) |
+| 1838 | `hnizdo-plamenak-5-kridla.png` | `hnizdo-plamenak-5.png` (Plameňák růžový – dospělý) |
+

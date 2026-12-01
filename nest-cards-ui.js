@@ -1,5 +1,5 @@
-// Karty tvorů v Hnízdě (docs/SOVICKA.md oddíl 24): HTML oken bez stavu a bez DOMu. Odhalení karty (otočení, u vysokých vzácností
-// paprsky a jiskry), šance, styly karty (které styly karta má a který nosí), leštění (výběr ze tří stylů), album stylů karet
+// Karty tvorů v Hnízdě (docs/SOVICKA.md oddíl 24): HTML oken bez stavu a bez DOMu. Odhalení karty (přílet rubem, záře, otočení,
+// paprsky, jiskry a déšť jisker; fáze řídí nest-reveal.js), šance, styly karty (které styly karta má a který nosí), leštění (výběr ze tří stylů), album stylů karet
 // a animované vrstvy nad náhledem nejvzácnějších stylů (jen transform a opacity, src/input.css .hn-live, .hn-reveal).
 // Texty pro úplného nováčka (i dítě kolem 10 let): krátce, jednoznačně, bez interních mechanik (pojistka proti smůle se neukazuje).
 // Logiku má nest.js (cardView, seeCards, wearCard, polishCard, cardAlbum) a nest-cards.js, kreslení nest-card.js a nest-card-styles.js.
@@ -10,41 +10,60 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
+    const Binder = typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
     const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
-    const pct = (v) => (v >= 1 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100)).replace('.', ',');
+    // Procenta: od 1 % na desetiny, pod 1 % na setiny, pod 0,1 % na tisíciny (Mega vzácná u sovy 0,005 %)
+    const pct = (v) => String(v >= 1 ? Math.round(v * 10) / 10 : v >= 0.1 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000).replace('.', ',');
+    // „1 : 20 000“ u šancí pod 0,1 % (čitelnější než malé procento); mezera po tisících je nezlomitelná
+    const odds = (v) => (v > 0 && v < 0.1 ? `1 : ${String(Math.round(100 / v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}` : '');
     // Štítek vzácnosti stylu (barva vzácnosti, tmavé písmo: čitelné světle i tmavě)
     const chip = (tier, extra = '') => `<span data-tier="${esc(tier)}" class="hn-tier hn-tier-${esc(tier)} inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-black leading-none ${extra}">${esc(Cards.tierName(tier))}</span>`;
     const styleName = (styles, id) => (styles[id] ? styles[id].name : id);
     const KIND_TEXT = { d: 'Karta za dospělost', g: 'První karta tvora', m: 'Karta navíc' };
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 
-    // ----- Odhalení karty: rub s logem se zatřese, klepnutí ho otočí (při „omezit pohyb“ prolnutí). Barva záblesku napoví vzácnost. -----
-    const HIGH = ['legendarni', 'extremni', 'neuveritelna'];
+    // ----- Odhalení karty (přání hráče 1. 12. 2026, nest-reveal.js řídí fáze): karta přiletí rubem (rub s logem Mudrlanta), třese se
+    // a září v barvě vzácnosti čím dál víc, pak se sama otočí. Jiskry vždy, od Vzácné paprsky, od Legendární pomalejší dramatičtější
+    // otočení a záblesk, u nejvyšších vzácností déšť jisker (Extrémně vzácná zlatý, Neuvěřitelně a Mega vzácná duhový). Mega vzácná
+    // navíc: při otočení karta potemní, pak vybuchne duhové světlo (.hn-reveal-dark, .hn-reveal-boom) a nápis je duhový. Klepnutí
+    // urychlí. Jen transform a opacity; při „omezit pohyb“ se rub a líc jen prolnou (src/input.css .hn-reveal). -----
+    const HIGH = ['legendarni', 'extremni', 'neuveritelna', 'mega'];
+    const RAYS = ['vzacna', 'epicka', ...HIGH];
+    const RAIN = { extremni: 'gold', neuveritelna: 'rainbow', mega: 'rainbow' };
     const revealHtml = ({ name, roll, styles, chance, logo, intro = '' }) => {
         const tier = roll.t;
         const high = HIGH.includes(tier);
-        const top = tier === 'extremni' || tier === 'neuveritelna';
+        const top = tier === 'extremni' || tier === 'neuveritelna' || tier === 'mega';
+        const mega = tier === 'mega';
+        const rays = RAYS.includes(tier);
+        const rain = RAIN[tier] || '';
         // intro = text okna Dospělost (karta za dospělost se odhalí přímo v něm)
-        return `<div data-card-reveal="${esc(tier)}" data-kind="${esc(roll.k)}" class="flex flex-col items-center gap-2">
+        return `<div data-card-reveal="${esc(tier)}" data-kind="${esc(roll.k)}" data-phase="fly" class="flex flex-col items-center gap-2">
             ${intro ? `<p class="w-full text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(intro)}</p>` : ''}
             <p class="hn-ink-2 text-center text-[12px] font-bold leading-snug">${esc(KIND_TEXT[roll.k] || 'Nová karta')}: ${esc(name)}</p>
             <div class="hn-card-clip flex w-full justify-center">
-            <button type="button" data-reveal-flip aria-label="Otočit kartu" class="hn-reveal hn-reveal-${esc(tier)}${high ? ' hn-reveal-high' : ''}${top ? ' hn-reveal-top' : ''} relative aspect-[5/7] ${intro ? 'h-[min(30vh,15rem)] short:h-[min(26vh,13rem)]' : 'h-[min(44vh,22rem)] short:h-[min(40vh,20rem)]'}">
-                ${high ? '<span class="hn-reveal-rays" aria-hidden="true"></span>' : ''}
+            <button type="button" data-reveal-flip aria-label="Otočit kartu" class="hn-reveal hn-reveal-${esc(tier)}${rays ? ' hn-reveal-rare' : ''}${high ? ' hn-reveal-high' : ''}${top ? ' hn-reveal-top' : ''} relative aspect-[5/7] ${intro ? 'h-[min(30vh,15rem)] short:h-[min(26vh,13rem)]' : 'h-[min(44vh,22rem)] short:h-[min(40vh,20rem)]'}">
+                ${rays ? '<span class="hn-reveal-rays" aria-hidden="true"></span>' : ''}
                 <span class="hn-reveal-flash" aria-hidden="true"></span>
-                <span class="hn-reveal-inner">
-                    <span class="hn-reveal-back"><img src="${esc(logo)}" alt="" class="h-1/3 w-1/3 object-contain" draggable="false"><span class="text-[12px] font-black">Klepni a otoč</span></span>
-                    <span class="hn-reveal-front" data-card-box><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></span>
+                <span class="hn-reveal-fly">
+                    <span class="hn-reveal-glow" aria-hidden="true"></span>
+                    <span class="hn-reveal-inner">
+                        <span class="hn-reveal-back hn-card-back"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span>
+                        <span class="hn-reveal-front" data-card-box><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></span>
+                    </span>
                 </span>
+                <span class="hn-reveal-burst" aria-hidden="true">${'<i></i>'.repeat(high ? 16 : 10)}</span>
                 ${high ? `<span class="hn-reveal-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : ''}
+                ${rain ? `<span data-reveal-rain="${rain}" class="hn-reveal-rain hn-rain-${rain}" aria-hidden="true">${'<i></i>'.repeat(18)}</span>` : ''}
+                ${mega ? '<span class="hn-reveal-dark" aria-hidden="true"></span><span class="hn-reveal-boom" aria-hidden="true"></span>' : ''}
             </button>
             </div>
             <div data-reveal-info class="hn-reveal-info flex w-full flex-col items-center gap-1 text-center">
-                ${top ? `<p class="hn-reveal-title text-[15px] font-black uppercase tracking-[.2em]">${esc(Cards.tierName(tier))}</p>` : ''}
+                ${top ? `<p class="hn-reveal-title${mega ? ' hn-reveal-title-mega' : ''} text-[15px] font-black uppercase tracking-[.2em]">${esc(Cards.tierName(tier))}</p>` : ''}
                 <p class="hn-ink flex flex-wrap items-center justify-center gap-1.5 text-[14px] font-black">${chip(tier)}<span>${esc(styleName(styles, roll.s))}</span></p>
-                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Šance na tuto vzácnost byla ${pct(chance)} %.</p>
+                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Šance na tuto vzácnost byla ${pct(chance)} %${odds(chance) ? ` (${odds(chance)})` : ''}.</p>
             </div>
             <div class="grid w-full grid-cols-2 gap-2">
                 ${roll.k === 'm'
@@ -56,7 +75,7 @@
 
     // ----- Šance (otevřeně, žádné skryté): jedna věta a tabulka pro vzácnost tvora -----
     const oddsHtml = (view) => {
-        const rows = Cards.TIERS.map((t, k) => `<li data-odds-tier="${t.id}" class="flex min-h-[1.75rem] items-center justify-between gap-2 border-b border-black/5 py-0.5 last:border-0 dark:border-white/10">${chip(t.id)}<span class="hn-ink text-[13px] font-black tabular-nums">${pct(view.chances[k])} %</span></li>`).join('');
+        const rows = Cards.TIERS.map((t, k) => `<li data-odds-tier="${t.id}" class="flex min-h-[1.75rem] items-center justify-between gap-2 border-b border-black/5 py-0.5 last:border-0 dark:border-white/10">${chip(t.id)}<span class="hn-ink text-right text-[13px] font-black tabular-nums">${pct(view.chances[k])} %${odds(view.chances[k]) ? `<span class="hn-ink-2 block text-[10.5px] font-bold leading-none">${odds(view.chances[k])}</span>` : ''}</span></li>`).join('');
         return `<div data-card-odds class="flex flex-col gap-2">
             <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Když tvor dospěje, dostane kartu. Čím vzácnější tvor, tím větší šance na vzácnou kartu.</p>
             <ul class="hn-panel flex flex-col rounded-2xl px-3 py-1">${rows}</ul>
@@ -125,22 +144,24 @@
         </div>`;
     };
 
-    // ----- Album stylů karet: jen objevené styly podle vzácnosti (bez „X z 30“), klepnutí ukáže kartu tvora v tom stylu -----
-    const albumHtml = (album, styles, thumbOf) => {
+    // ----- Album stylů karet jako skutečné sběratelské album (nest-binder.js): jen objevené styly od nejvzácnějších (bez „X z 30“),
+    // v kapse karta tvora, u kterého hráč styl poprvé měl, v tom stylu; styl bez tvora (tvor už není ve stavu) ukáže rub karty -----
+    const albumStyles = (album, styles) => {
         const ids = Object.keys(album).filter(id => styles[id]);
-        const groups = Cards.TIERS.slice().reverse().map(t => [t.id, ids.filter(id => Cards.tierOf(id) === t.id).sort((a, b) => Cards.STYLE_NO[a] - Cards.STYLE_NO[b])]).filter(([, list]) => list.length);
-        return `<div data-card-album class="flex flex-col gap-2.5">
-            <div class="hn-panel flex flex-col gap-0.5 rounded-2xl px-3 py-2">
-                <p class="hn-ink flex items-baseline justify-between gap-2 text-[14px] font-black"><span>Objevené styly</span><span data-card-album-count class="tabular-nums">${ids.length}</span></p>
-                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Styly, které tvé karty už mají. Nové přibudou, když tvor dospěje nebo když kartu vyleštíš.</p>
-            </div>
-            ${groups.length ? groups.map(([tier, list]) => `<section class="flex flex-col gap-1"><h3 class="px-0.5">${chip(tier)}</h3><div class="grid grid-cols-2 gap-1">${list.map(id => `<button type="button" data-card-album-style="${esc(id)}" data-creature="${esc(album[id].id)}" ${album[id].id ? '' : 'disabled'} class="hn-panel flex min-h-[2.75rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left">${album[id].id ? thumbOf(album[id].id) : ''}<span class="hn-ink min-w-0 flex-1 wrap-anywhere text-[11.5px] font-black leading-tight">${esc(styleName(styles, id))}</span></button>`).join('')}</div></section>`).join('')
-                : '<p class="hn-ink-2 px-1 text-[12.5px] font-semibold leading-snug">Zatím žádná karta. Tvor ji dostane, až dospěje.</p>'}
-        </div>`;
+        return Cards.TIERS.slice().reverse().flatMap(t => ids.filter(id => Cards.tierOf(id) === t.id).sort((a, b) => Cards.STYLE_NO[a] - Cards.STYLE_NO[b]))
+            .map(id => ({ style: id, tier: Cards.tierOf(id), id: album[id].id || '' }));
+    };
+    const albumHtml = (album, styles) => {
+        const list = albumStyles(album, styles);
+        const best = list.length ? list[0].tier : '';
+        const head = `<p data-card-album class="hn-ink-2 flex flex-wrap items-center gap-x-1 px-1 text-[11.5px] font-semibold leading-snug"><span>Objevené styly: <b data-card-album-count class="hn-ink tabular-nums">${list.length}</b></span>${best ? `<span>· Nejvzácnější:</span>${chip(best)}` : ''}</p>`;
+        return Binder.shellHtml({ kind: 'styly', count: list.length, head, empty: 'Zatím žádná karta. Tvor ji dostane, až dospěje.' });
     };
 
     // ----- Animované vrstvy nad náhledem nejvzácnějších stylů (v PNG pro sdílení jsou nehybně nakreslené) -----
-    const LIVE = { aurora: 4, amber: 9, geode: 7, cosmic: 12, sun: 12 };
+    // Mega vzácné styly 31–35: nebula (otáčející se galaxie, blikající hvězdy), mirror (přejíždějící odlesk), storm (občasný blesk),
+    // falls (tekoucí voda, třpytivá duha), tree (třpytivé listí, pulzující drahokamy)
+    const LIVE = { aurora: 4, amber: 9, geode: 7, cosmic: 12, sun: 12, nebula: 12, mirror: 5, storm: 8, falls: 9, tree: 14 };
     const liveHtml = (kind) => (LIVE[kind] ? `<span data-card-live="${kind}" class="hn-live hn-live-${kind}" aria-hidden="true">${'<i></i>'.repeat(LIVE[kind])}</span>` : '');
-    return { chip, revealHtml, oddsHtml, stylesHtml, polishHtml, polishFxHtml, albumHtml, liveHtml, pct, KIND_TEXT, HIGH };
+    return { chip, revealHtml, oddsHtml, stylesHtml, polishHtml, polishFxHtml, albumHtml, albumStyles, liveHtml, pct, odds, KIND_TEXT, HIGH, RAYS, RAIN, LIVE };
 });
