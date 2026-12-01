@@ -86,6 +86,11 @@ SPECIES = {
     # Novoroční želvička (docs/OBRAZKY.md oddíl 51): zelená kůže a zelenohnědý krunýř se přebarví, zlatá prskavka a čtyřlístek ne
     # (čtyřlístek na krunýři je také zelený a přebarví se s ním; po dodání obrázků zkontrolovat náhled --preview)
     'zelvicka': {'hue': [(100, 165)], 'cmin': 0.04, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
+    # Legendární tvorové (docs/OBRAZKY.md oddíl 56): pták Noh má zlatohnědé peří (přebarví se), krémovou hlavu a zlatožlutý zobák
+    # a nohy (zůstanou, odstín nad 80); hipogryf je bílý a stříbrošedý jako albatros: přebarví se šedá srst a křídla (neutral),
+    # bílá hruď a hlava zůstanou světlé, nebesky modré oči a žlutý zobák chrání sytost
+    'noh': {'hue': [(38, 80)], 'cmin': 0.03, 'lmin': 0.28, 'iris': (0.1, 0.55)},
+    'hipogryf': {'neutral': True, 'lmin': 0.45, 'lmax': 0.9, 'cmax': 0.04},
     # Sovy (oddíl 27): owl = celé peří kromě obrysu (lmin), očí a zobáku (cmax, žlutá); forms = skutečné barevné formy druhu
     'pustik': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
     'vyrecek': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},

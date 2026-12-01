@@ -31,7 +31,9 @@ test('barvy: super vzácní tvorové všechny, sovy jen původní, své skutečn
         assert.ok(!list.some(id => Nest.COLORS[id].owl), `${sp}: barvy sov ne`);
     }
     for (const [id, col] of Object.entries(Nest.COLORS)) {
-        assert.match(col.name, /^\p{Lu}\p{Ll}+(á|í)( \p{Ll}+á)?$/u, `${id}: ${col.name}`);
+        // Výjimka: vzor s celým jménem (noun, Hvězdný jezdec hipogryfa, přání hráče 1. 12. 2026) je podstatné jméno, ne přídavné
+        if (col.noun) assert.match(col.name, /^\p{Lu}\p{Ll}+ \p{Ll}+$/u, id);
+        else assert.match(col.name, /^\p{Lu}\p{Ll}+(á|í)( \p{Ll}+á)?$/u, `${id}: ${col.name}`);
         // Vzor jen pro své druhy; nabízí se (ready není false), jen když má obrázek (tělo, výrazy a křídla ověří test obrázků)
         if (col.tier === 'vzor') { assert.ok(col.only && col.only.length, id); if (col.ready !== false) for (const sp of col.only) assert.ok(fs.existsSync(path.join(ROOT, Nest.owlArt(`${sp}~${id}`, 5))), `${id}: obrázek ${sp}`); }
     }
@@ -289,5 +291,8 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // souborů a 38,3 MiB. Stahuje se jen nádech, který tvor zrovna má (sada fáze a barvy asi 75 kB); nádech v CSS by obarvil i oči,
     // zobák a oheň a musel by se přidat všude, kde se tvor kreslí, nižší kvalita WebP by ušetřila jen asi pětinu.
     // Od 1. 12. 2026 i barevné formy sov a Měsíční (docs/SOVICKA.md oddíl 27): +259 souborů, asi 2,8 MiB, celkem asi 41,1 MiB (limit beze změny).
-    assert.ok(total < 42 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 50 MiB: od 1. 12. 2026 legendární tvorové pták Noh a hipogryf (docs/SOVICKA.md oddíl 28): +700 souborů (všechny barvy, nádechy
+    // fází 2–4, výrazy a křídla, vzory Bouřková a Hvězdný jezdec), asi 7,5 MiB, celkem asi 48,6 MiB. Je to stejná sada jako u ostatních
+    // super tvorů (dráček asi 3,4 MiB) a hráč stahuje jen obrázky svého tvora; menší WebP by viditelně zhoršily velké obrázky tvorů.
+    assert.ok(total < 50 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

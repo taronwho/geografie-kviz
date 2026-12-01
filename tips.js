@@ -264,6 +264,9 @@
         // Super vzácní tvorové a sváteční vejce (nest.js quizEggs): kdo Hnízdo má
         { id: 'hnizdo-super', icon: 'sparkles', after: 6, title: 'Super vzácná vejce', text: 'Z některých vajec se vylíhne super vzácný tvor: dráček, tučňák, robot Šroubek a další. Taková vejce padají vzácně za Kvíz dne, za sérii 100 a 365 dní nebo v turnaji. O Vánocích, Velikonocích a Halloweenu přináší Kvíz dne sváteční vejce.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
+        // Legendární vejce (nest.js LEGEND_CHANCE, docs/SOVICKA.md oddíl 28): kdo Hnízdo má; tvory nejmenuje, ať zůstane překvapení
+        { id: 'hnizdo-legendy', icon: 'crown', after: 15, title: 'Legendární vejce', text: 'Mezi super vzácnými vejci jsou dvě úplně nejvzácnější: obří těžké jako balvan a stříbřité s peříčky. Padají jen asi v jednom ze sedmnácti super vajec. Vylíhne se z nich tvor ze starých pověstí.',
+            action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Vánoční vejce, hýlek a Vánoční krmítko (nest.js deliverEgg): jen o Vánocích a jen tomu, kdo Hnízdo má
         { id: 'hnizdo-krmitko', icon: 'bell', after: 4, title: 'Vánoční krmítko', text: 'O Vánocích může Kvíz dne přinést Vánoční vejce. Patří do Vánočního krmítka, hnízda navíc. Staráš se o něj vedle sovičky, do krmítka vede cedulka v Hnízdě vpravo nahoře.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
