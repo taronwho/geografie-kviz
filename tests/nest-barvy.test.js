@@ -129,7 +129,9 @@ test('ustálení v dospělosti, nádech dospívajícího a migrace starších ul
     assert.equal(Nest.colorOf(young), 'pulnocni');
     assert.equal(Nest.lookOf(young), 'dracek~pulnocni');
     assert.match(Nest.colorInfo(young).text, /půlnoční/);
-    assert.equal(Nest.colorOf(creature({ gn: 20, tr: treats('boruvky', 25) })), 'puvodni', 'mladší než dospívající bez nádechu');
+    // Oddíl 26: nádech už od mláděte (fáze 2 a 3 slaběji, obrázky), holátko zůstává původní
+    assert.equal(Nest.colorOf(creature({ gn: 20, tr: treats('boruvky', 25) })), 'pulnocni', 'mládě s nádechem');
+    assert.equal(Nest.colorOf(creature({ gn: 3, tr: treats('boruvky', 25) })), 'puvodni', 'holátko bez nádechu');
     // Dospěje: barva se ustálí (stejná jako rollColor) a už se nemění
     let state = Nest.emptyState('dev1');
     state.seed = 'semeno1';
@@ -238,8 +240,15 @@ test('odměny: s rostoucím super vzácným tvorem dává Kvíz dne občas barev
 
 test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rámu, maska scény je z původního', () => {
     assert.equal(Nest.owlArt('dracek~rubinova', 5, 'stastne'), 'icons/hnizdo/barvy/hnizdo-dracek-5-stastne-rubinova.webp');
-    assert.equal(Nest.owlArt('dracek~rubinova', 4), 'icons/hnizdo/hnizdo-dracek-4.webp', 'vzácná barva nemá nádech');
-    assert.equal(Nest.owlArt('dracek~mechova', 3), 'icons/hnizdo/hnizdo-dracek-3.webp');
+    // Oddíl 26: nádech běžné i vzácné barvy od mláděte (fáze 2–4), holátko a třpytivá barva bez nádechu
+    assert.equal(Nest.owlArt('dracek~rubinova', 4), 'icons/hnizdo/barvy/hnizdo-dracek-4-rubinova.webp', 'jemný nádech vzácné barvy');
+    assert.equal(Nest.owlArt('dracek~mechova', 3), 'icons/hnizdo/barvy/hnizdo-dracek-3-mechova.webp');
+    assert.equal(Nest.owlArt('dracek~mechova', 2, 'mrk'), 'icons/hnizdo/barvy/hnizdo-dracek-2-mrk-mechova.webp');
+    assert.equal(Nest.owlArt('dracek~mechova', 1), 'icons/hnizdo/hnizdo-dracek-1.webp');
+    assert.equal(Nest.owlArt('dracek~zlata', 3), 'icons/hnizdo/hnizdo-dracek-3.webp', 'třpytivá nemá nádech');
+    assert.equal(Nest.owlArt('dracek~mechova~jiskra', 3), 'icons/hnizdo/barvy/hnizdo-dracek-3-mechova.webp', 'zajiskření obrázek nemění');
+    assert.equal(Nest.maskArt(Nest.owlArt('dracek~mechova', 2, 'stastne')), 'icons/hnizdo/hnizdo-dracek-2-scena.webp');
+    assert.equal(Nest.maskArt(Nest.wingArt('dracek~ledova', 3)), 'icons/hnizdo/hnizdo-dracek-3-kridla-scena.webp');
     assert.equal(Nest.owlArt('dracek~kostliva', 5), 'icons/hnizdo/barvy/hnizdo-dracek-5-kostliva.webp', 'vzor s obrázkem');
     assert.equal(Nest.owlArt('dracek~kostliva', 4), 'icons/hnizdo/hnizdo-dracek-4.webp', 'vzor nemá nádech');
     assert.equal(Nest.owlArt('robot~kostliva', 5), 'icons/hnizdo/hnizdo-robot-5.webp', 'cizí vzor = původní');
@@ -253,8 +262,8 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     const expected = new Set();
     for (const sp of SUPER) {
         for (const col of Nest.colorsFor(sp).filter(id => id !== 'puvodni')) {
-            for (const phase of [4, 5]) {
-                if (phase === 4 && Nest.COLORS[col].tier !== 'bezne') continue;
+            for (const phase of [2, 3, 4, 5]) {
+                if (phase < 5 && !['bezne', 'vzacne'].includes(Nest.COLORS[col].tier)) continue;
                 const look = `${sp}~${col}`;
                 const list = [Nest.owlArt(look, phase), ...['zavrene', 'stastne', 'smutne', 'velke', 'mrk'].map(e => Nest.owlArt(look, phase, e))];
                 if (Nest.wingArt(look, phase)) list.push(Nest.wingArt(look, phase));
@@ -272,5 +281,8 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     const total = [...files].reduce((sum, file) => sum + fs.statSync(path.join(dir, file)).size, 0);
     // 20 MiB: od 30. 11. 2026 jedenáct běžných barev (dřív pět), asi 2 000 souborů a 17,7 MiB. Hráč stahuje jen obrázky svých
     // tvorů (sada barvy asi 70 kB), složka zvětšuje jen nasazení; nižší kvalita WebP by viditelně zhoršila velké obrázky tvorů.
-    assert.ok(total < 20 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 42 MiB: od 1. 12. 2026 nádechy už od mláděte (fáze 2–4) a jemné nádechy vzácných barev (docs/SOVICKA.md oddíl 26), asi 4 200
+    // souborů a 38,3 MiB. Stahuje se jen nádech, který tvor zrovna má (sada fáze a barvy asi 75 kB); nádech v CSS by obarvil i oči,
+    // zobák a oheň a musel by se přidat všude, kde se tvor kreslí, nižší kvalita WebP by ušetřila jen asi pětinu.
+    assert.ok(total < 42 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

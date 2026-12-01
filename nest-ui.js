@@ -11,6 +11,8 @@
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
     // Barvy tvorů a Album sbírky (nest-album.js): okno Album, řádek s barvou, karta Pamlsky a třpyt třpytivých barev
     const Album = typeof module === 'object' && module.exports ? require('./nest-album.js') : root.MudrlantNestAlbum;
+    // Proměna do další fáze (oddíl 26, nest-promena.js)
+    const Promena = typeof module === 'object' && module.exports ? require('./nest-promena.js') : root.MudrlantNestPromena;
     // Foťák a pozice výzdoby (nest-photo.js, docs/SOVICKA.md oddíl 22)
     const Photo = typeof module === 'object' && module.exports ? require('./nest-photo.js') : root.MudrlantNestPhoto;
     // Schopnosti tvorů a sběratelská karta (nest-skills.js, nest-card.js, docs/SOVICKA.md oddíl 23)
@@ -411,17 +413,9 @@
         let dropIn = false; // vejce právě přišlo do hnízda (spadne do mechu)
         const levels = {}; // poslední ukázané hodnoty ukazatelů potřeb (plní se plynule od nich)
         const now = () => (deps.now ? deps.now() : Date.now());
-        const SEEN_KEY = 'mudrlant.hnizdo-faze';
-        const seenPhase = (id, phase) => {
-            try {
-                const all = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {};
-                if (phase === undefined) return typeof all[id] === 'number' ? all[id] : -1;
-                // Hnízdo a Vánoční krmítko: pamatují se poslední tři tvorové, ať se proměna při přepínání neztratí
-                const keep = Object.keys(all).filter(key => key !== id && typeof all[key] === 'number').slice(-2);
-                localStorage.setItem(SEEN_KEY, JSON.stringify({ ...Object.fromEntries(keep.map(key => [key, all[key]])), [id]: phase }));
-            } catch (e) { /* bez úložiště bez proměny */ }
-            return -1;
-        };
+        // Proměna do další fáze, která právě běží (oddíl 26): { skip }; nové vykreslení ji dokončí
+        let morph = null;
+        const stopMorph = () => { if (morph) { const m = morph; morph = null; m.skip(); } };
         const today = () => deps.getDayKey();
         // Obrazovka hnízda, nebo Vánočního krmítka: s kým se právě pečuje (Nest.care … place)
         const here = () => (isHome(view) ? view : 'nest');
@@ -552,7 +546,33 @@
         const featherChip = (state, action = 'nest-market') => `<button type="button" data-action="${action}" data-nest-feathers aria-label="Peříčka: ${Nest.balance(state).feathers}. Otevřít Tržnici" class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${Nest.balance(state).feathers}</span></button>`;
         const progressBar = (pct, cls = 'hn-fill-honey') => `<span class="hn-track block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full" aria-hidden="true"><span class="block h-full w-0 rounded-full ${cls}" data-progress="${Math.max(0, Math.min(100, pct))}"></span></span>`;
         const fills = (scope) => scope.querySelectorAll('[data-fill]').forEach(el => { el.style.setProperty('--p', Number(el.dataset.fill) / 100); el.style.setProperty('--p0', Number(el.dataset.fillFrom) / 100); });
+        // Proměna do další fáze (oddíl 26): stará podoba ve scéně, pak světlo a jiskry, pak nová podoba s hláškou. Hned se zapíše, že
+        // ji hráč viděl (Nest.markGrown), ať se nezopakuje; okno dospělosti a odhalení karty počkají, až proměna skončí (nebo ji hráč
+        // přeskočí klepnutím).
+        const startMorph = (wrap) => {
+            const spot = wrap && wrap.querySelector('.hn-morph-pre[data-owl-id]');
+            if (!spot || !Promena) return;
+            const state = load();
+            const id = spot.dataset.owlId;
+            const step = Nest.growStep(state, id);
+            if (!step) { spot.classList.remove('hn-morph-pre'); return; }
+            const marked = Nest.markGrown(state, id);
+            if (marked.ok) save(marked.state);
+            const c = state.c[id];
+            busy = true;
+            morph = Promena.run(spot, wrap.querySelector('[data-nest-stage]'), {
+                c, steps: step.steps, scales: Nest.SCALES, scale: Nest.scaleOf(c), calm: calm(), sound: () => sound('nestHatch'),
+                done: () => {
+                    morph = null;
+                    busy = false;
+                    if (!view || !isHome(view)) return;
+                    showEvents();
+                    if (!(typeof document !== 'undefined' && document.getElementById('dialog-overlay'))) revealCards();
+                }
+            });
+        };
         const paint = (html, name) => {
+            stopMorph();
             finishPage();
             stopLife();
             deps.setScreen('nest');
@@ -583,6 +603,8 @@
             // Vánoční ozdoby sedí na obrázku pozadí (v Hnízdě se vrstvy prostředí dál neusazují, jak to bylo; ozdoby mají vlastní vrstvu)
             fitScene(wrap, '[data-nest-decor], [data-nest-layer]');
             if (isHome(name)) setTimeout(preloadSwitch, 500);
+            // Proměna tvora běží dřív než okno dospělosti a odhalení karty (busy je odloží, startMorph je pak ukáže)
+            startMorph(wrap);
             showEvents();
             // Oddíl 24: nová karta (dospělost, milník) se odhalí, když není otevřené jiné okno
             if (!(typeof document !== 'undefined' && document.getElementById('dialog-overlay'))) revealCards();
@@ -663,7 +685,7 @@
                 // Smutná či nemocná sova dýchá pomaleji a drží se svěšeně
                 const low = ['sick', 'weak', 'sad'].includes(v.mood.id) && !sit;
                 body = `
-                    <button type="button" data-action="nest-pet" data-nest-creature="owl" data-owl-id="${esc(v.id)}" data-pers="${v.personality ? v.personality.id : ''}"${traitAttr(v)} aria-label="${esc(`${v.name}: ${v.mood.text}. Klepni a pohlaď ${fem(c, 'ji', 'ho')}, podrž a pomazli se`)}" class="hn-spot${low ? ' hn-low' : ''}${asleep || sit ? ' hn-asleep' : ''}${v.evolve ? ' hn-evolve' : ''}${tod === 'noc' && v.skills && v.skills.sign && v.skills.sign.id === 'uplnek' ? ' hn-moonlit' : ''} absolute left-1/2 -translate-x-1/2">
+                    <button type="button" data-action="nest-pet" data-nest-creature="owl" data-owl-id="${esc(v.id)}" data-pers="${v.personality ? v.personality.id : ''}"${traitAttr(v)} aria-label="${esc(`${v.name}: ${v.mood.text}. Klepni a pohlaď ${fem(c, 'ji', 'ho')}, podrž a pomazli se`)}" class="hn-spot${low ? ' hn-low' : ''}${asleep || sit ? ' hn-asleep' : ''}${v.morph ? ' hn-morph-pre' : ''}${tod === 'noc' && v.skills && v.skills.sign && v.skills.sign.id === 'uplnek' ? ' hn-moonlit' : ''} absolute left-1/2 -translate-x-1/2">
                         ${shadow(v.scale)}
                         <span class="hn-scale relative block h-full w-full" data-scale="${v.scale}">${aim}
                             <span class="hn-act relative block h-full w-full">
@@ -682,6 +704,7 @@
                                     </span>
                                 </span>
                             </span>
+                            ${v.morph ? Promena.oldHtml(c, v.morph.steps) : ''}
                             ${asleep ? '<span aria-hidden="true" data-nest-zzz class="hn-zzz-wrap pointer-events-none absolute"><span class="hn-zzz block font-black text-white/90">z z z</span></span>' : ''}
                         </span>
                     </button>`;
@@ -704,7 +727,6 @@
                     ${place === 'krmitko' ? krmitkoFrontHtml(tod) : frontHtml(tod, place)}
                     ${christmas() ? decorHtml(place) : ''}
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
-                    ${v.evolve ? '<span aria-hidden="true" class="hn-flash hn-evolve-flash pointer-events-none absolute inset-0 opacity-0"></span>' : ''}
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                     <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1${sw ? ' pr-[7.25rem]' : ''}">${tags.join('')}</div>
                     ${sw}${bp}
@@ -976,10 +998,10 @@
                 </div>`;
             }
             const v = Nest.creatureView(state, id, t);
-            // Přechod do další fáze: proměna se zábleskem (jen jednou, poslední ukázaná fáze je v localStorage; líhnutí má vlastní)
-            const seen = seenPhase(id);
-            v.evolve = v.c.hatched && seen >= 1 && seen < v.phase;
-            if (seen !== v.phase) seenPhase(id, v.phase);
+            // Přechod do další fáze (oddíl 26): tvor, který od posledního pohledu povyrostl, se ve scéně promění (nest-promena.js,
+            // spustí startMorph po vykreslení); viděnou fázi má stav (c.ps), takže se proměna nezopakuje ani na jiném zařízení.
+            // Líhnutí má vlastní animaci.
+            v.morph = Promena && !Nest.activeSit(state, t) ? Nest.growStep(state, id) : null;
             v.dropIn = dropIn;
             dropIn = false;
             const sit = Nest.activeSit(state, t);
@@ -4097,8 +4119,8 @@
             if (deps.touch) deps.touch();
             render();
         };
-        const leave = () => { finishTrip(); finishSlide(); finishPage(); stopLife(); view = null; busy = false; forestMove = ''; deps.renderHome(); };
-        const back = () => { if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
+        const leave = () => { finishTrip(); finishSlide(); finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });
         // Kam vede řádek na Dnes: tam, kde dnes něco čeká (krmítko, další hnízdo), jinak do hnízda v dubu
         const rowPlace = () => { const row = home(); return row && isHome(row.place) ? row.place : 'nest'; };
