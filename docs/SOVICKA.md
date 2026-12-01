@@ -696,15 +696,24 @@ a `tests/e2e-nest-schopnosti.test.js`). Vše je jen bonus: nic nikdy neklesá, v
 a barva ani vzor sílu nemění.
 
 - **Vlastnosti** (`TRAITS`: Moudrost, Odvaha, Hravost, Pouto; 1–5 pírek). Každý den s hotovou péčí („Co dnes potřebuje“ celé,
-  `c.grown`) dá tvorovi **jiskru** (`c.sk`: den → vlastnost). Kam jde, rozhodne záznam dne `state.act` (`sparkTrait`): správná
-  odpověď v klidné hře (Kvíz dne, Dnešní otázky, trénink, Učení, učení tvora) půl bodu Moudrosti, dohraná odvážná hra (Bleskovka,
-  Přežití, Boss týdne, výzva, zápas turnaje, Dobývání, Půlnoční výzva) 5 bodů Odvahy, minihra dne (Řetězovka, Skládačka, Řazení dne,
-  Tajemná otázka) 3 body Hravosti, oblíbená hračka a hraní pro radost 1 bod, první péče dne 1 bod Pouta, první mazlení 2, oblíbené
-  jídlo 1, lék 2, uspání pro radost 1. Vyhraje nejvíc bodů, při shodě povaha, jinak Pouto; **den bez záznamu jde do Pouta**.
-  Jiskra se přidělí až další den (dnešní se v okně ukáže „naoko“). Pírko navíc za každých 6 jisker, **povaha** (od fáze 3) +1 své
+  `c.grown`) dá tvorovi **jiskry** (`c.sk`: den → písmena vlastností, `-` = den bez jiskry). **Jiskra ze hry** (`sparkTrait`) jde jen
+  do Moudrosti, Odvahy nebo Hravosti podle záznamu dne `state.act`: správná odpověď v klidné hře (Kvíz dne, Dnešní otázky, trénink,
+  Učení, učení tvora) půl bodu Moudrosti, dohraná odvážná hra (Bleskovka, Přežití, Boss týdne, výzva, zápas turnaje, Dobývání,
+  Půlnoční výzva) 5 bodů Odvahy, minihra dne (Řetězovka, Skládačka, Řazení dne, Tajemná otázka) 3 body Hravosti, oblíbená hračka
+  a hraní pro radost 1 bod. Vyhraje nejvíc bodů, při shodě povaha, jinak ze semínka dne; **den bez her jiskru ze hry nedá**.
+  **Jiskra Pouta** (`poutoDay`) roste z péče sama, nezávisle na hraní: každý 5. den s hotovou péčí (`POUTO_EVERY`), nebo den s velkou
+  péčí, aspoň 4 body péče (`POUTO_CARE`: první péče dne 1, mazlení 2, oblíbené jídlo 1, lék 2, uspání pro radost 1), nejvýš jedna
+  za den. Jiskry se přidělí až další den (dnešní ukáže okno Schopnosti jako „Když se o něj dnes postaráš, poroste: Moudrost a Pouto.“). Pírko navíc za každých 6 jisker, **povaha** (od fáze 3) +1 své
   vlastnosti (Zvídavá a Klidná Moudrost, Statečná Odvaha, Hravá a Veselá Hravost, Mazlivá, Mlsná a Ospalá Pouto), strop 5
   a součet 16. `c.pk` je nejvyšší stav, který tvor ukázal: podlaha, pod kterou nic neklesne (ani po sloučení). **Dospělý** roste
-  dál jen jako parťák či strážce: nejvýš jedna jiskra za 7 dní, ve dny, kdy hráč hrál nebo pečoval.
+  dál jen jako parťák či strážce: nejvýš jedna jiskra ze hry za 7 dní, ve dny, kdy hráč hrál (Pouto dospělého už neroste).
+- **Změna Pouta (1. 12. 2026, zpětná vazba hráče)**: dřív šel den bez her do Pouta, takže starání se o tvora v den, kdy hráč nehraje,
+  svádělo k tomu nehrát. Teď nehraní nedává nic navíc: den bez her dá jen případnou jiskru Pouta za péči, a ta je stejná, ať hráč
+  hraje, nebo ne (hlídá test „Pouto: roste z péče samo, den bez her nic nedává“). Vyváženost: za běžné hraní dostane tvor jiskru ze hry každý den s péčí
+  a navíc asi každý 5. den (či při velké péči) jiskru Pouta, takže Pouto roste pomaleji než dřív u nehrajících a vlastnosti ze hry
+  stejně; strop 5 a součet 16 zůstávají a nic neklesá. **Migrace nic nebere**: dny už přidělené postaru (i den bez her = Pouto)
+  zůstanou, podlaha `c.pk` drží dosažená pírka, nové pravidlo platí pro dny, které se teprve přidělí (i dny `*` ze sloučení).
+  Stará verze aplikace den `-` při načtení zahodí a přidělí ho po svém; sloučení písmen dne `-` s jinou jiskrou dá tu jiskru.
 - **Obory**: každá správná odpověď s tématem dá **kapku** (`c.kp`) tvorovi doma (hnízdo, krmítko) a parťákovi z lesa (`Nest.note`,
   `app.js` `nestNote` u běžného kola, Bleskovky, Přežití a Půlnoční výzvy). Sloty (`slotsOf`): 1. obor v dospívání, 2. v dospělosti,
   sova 3. po 300 kapkách; ustálí se téma s nejvíc kapkami, bez kapek podle hráčových témat (`state.pf`). Úrovně ★ Učeň, ★★ Znalec
@@ -730,7 +739,7 @@ a barva ani vzor sílu nemění.
 - **Reakce na pohlazení** (`petReaction` s `traits`): Hravost 4–5 víc tančí a točí piruetky, Odvaha 4–5 se víc čepýří a houká,
   Pouto 4–5 snese víc klepnutí, Moudrost 4–5 občas řekne naučenou větu v bublině.
 - **Okna**: ve Víc souhrn čtyř vlastností a nejlepšího oboru (otevře **Schopnosti**: pírka a jedna věta, kdy vlastnost roste,
-  dnešní jiskra, talent, obory s kapkami, věta, znamení, číslo, tlačítko Karta) a dlaždice **Parťák a strážce** (záložky, mřížka
+  co dnes poroste, talent, obory se správnými odpověďmi do další hvězdičky, věta, znamení, číslo, tlačítko Karta) a dlaždice **Parťák a strážce** (záložky, mřížka
   dospělých z lesa po 6). Okno tvora v lese má stejný souhrn; Schopnosti dospělého v lese mají tlačítka Za parťáka a Za strážce.
   V tréninku je pod možnostmi klidné tlačítko s obrázkem parťáka. Vše se vejde na 360×640 i 390×780, světle i tmavě.
 - **Sběratelská karta** (`nest-card.js`, plátno 1080 × 1512, skutečná data `Nest.cardData`): registr `CARD_STYLES` (id, název,
@@ -748,6 +757,11 @@ a barva ani vzor sílu nemění.
   dá obě jiskry), pírka, kapky, dopočítané jiskry a nápovědy na maximum, obory sjednocené, záznam dne na maximum, parťák a strážce
   z novější volby. Účet ukládá dál přes `bonus-sync.js`, **schéma databáze se nemění**.
 - **Tipy Mudrlanta**: Miska s vodou, Schopnosti tvora, Parťák v tréninku, Strážce hnízda; Foťák zmiňuje kartu.
+- **Texty pro nováčka (1. 12. 2026)**: okna Schopnosti, Parťák a strážce a tipy píší krátce a jednoznačně, i pro dítě kolem 10 let,
+  bez interních pojmů (jiskry, kapky, sloty, los). Vlastnosti: „Roste, když správně odpovídáš v kvízu.“, „Roste, když dohraješ
+  soutěž, třeba Bleskovku.“, „Roste, když hraješ minihry nebo si s ním hraješ.“, „Roste, když se o tvora staráš a mazlíš se s ním.“
+  Talent: „Talent: <název> ★“ a co udělá, když hlídá hnízdo. Obory: „Obor je téma, ve kterém je chytrý. Kapka je jedna tvá správná
+  odpověď v tom tématu, když je doma.“ a u oboru dál „Znalec · 160/500 kapek“ (slovo kapky zůstává, okno ho jednou větou vysvětlí).
 
 ## 25. Další hnízda ze stavby (30. 11. 2026)
 
@@ -844,9 +858,9 @@ nekupuje se a nic se neztrácí.
   zůstane dosavadní výchozí styl podle vzácnosti (sova list, super tvor čokoláda, vzácná barva souhvězdí, třpytivá a vzory fólie),
   protože ho hráč už viděl a sdílel, a karta nosí vyšší z obou. Kdo už milník má, dostane i druhý los hned. Takové karty se neodhalují
   okny (při prvním otevření Hnízda by jich přišla řada), ale jednou krátkou zprávou; najdou se ve Stylech karet.
-- **Pojistka proti smůle** (ukázaná otevřeně v okně Šance i u odhalení): počítadlo losů hráče ze všech tvorů. Nejpozději každá 8. karta je
+- **Pojistka proti smůle** (od 1. 12. 2026 se hráči nevysvětluje, mechanika platí dál): počítadlo losů hráče ze všech tvorů. Nejpozději každá 8. karta je
   aspoň Vzácná, každá 25. aspoň Epická (šance nižších vzácností se přičtou zaručené); na dvě nejvyšší vzácnosti pojistka není. Los, kterému
-  pojistka pomohla, má značku `p` a odhalení to řekne.
+  pojistka pomohla, má značku `p` (okno ji nezmiňuje).
 - **Odhalení**: rub s logem Mudrlanta se občas zatřese, klepnutí kartu otočí (rotateY; při „omezit pohyb“ prolnutí). Záblesk barvy
   vzácnosti, u Legendární a výš točící se paprsky a stoupající jiskry, u dvou nejvyšších delší a s nápisem vzácnosti. Pod kartou styl,
   vzácnost a „Šance na tuto vzácnost byla X %“, tlačítka Do alba a Karta (u milníku Ponechat dosavadní a Nasadit).
@@ -855,6 +869,28 @@ nekupuje se a nic se neztrácí.
   kdy je tvor doma nebo parťák (`c.kr.q`, zapisuje `Nest.note`). Nejvýš jednou za 7 dní. Hráč vybere ze **tří stylů** cílové vzácnosti
   (nejdřív ty, které karta ještě nemá, pořadí ze semínka) s náhledy karty tvora v každém z nich, výsledek je jistý. Extrémně
   a Neuvěřitelně vzácné styly se leštěním nezískají. Peříčka se nevracejí, nic se nerozebírá.
+- **Okna pro nováčka (1. 12. 2026)**: Šance je jen nadpis, věta „Když tvor dospěje, dostane kartu. Čím vzácnější tvor, tím větší
+  šance na vzácnou kartu.“ a tabulka. Vyleštit: „Karta dostane vzácnější styl. Vyber si jeden ze tří.“, „Potřebuješ N peříček (máš M)
+  a splněný úkol.“, úkol jen jednou („Úkol: 3 různé dny správně odpověz v kvízu, zatímco je tvor v hnízdě nebo je tvůj parťák
+  (hotovo 0 z 3).“) a když tlačítko nejde, jedna věta proč („Zatím nejde: další leštění půjde za 3 dny, úkol ještě není hotový
+  a chybí 260 peříček.“; `polishInfo` vrací `wait` a `short`). Žádné věty o pojistce, „styl je jen vzhled“ ani „peříčka se nevracejí“.
+  Druhý los se v odhalení jmenuje „Karta navíc“ s tlačítky Nechat starou a Vzít novou.
+- **Animace leštění** (`polishFxHtml`, `openPolishFx`): po vyleštění se stará karta zaleskne pruhem světla a zvedne, přetočí se na
+  nový styl, záblesk v barvě nové vzácnosti, stoupající jiskry (u Legendární i paprsky) a druhý lesk přes novou kartu; pak styl
+  a Hotovo. Jen transform a opacity, při „omezit pohyb“ se karty prolnou. Paprsky a záblesk ořízne obal `.hn-card-clip`, okno se
+  nikdy neposouvá do strany (hlídá e2e kontrola, že nadpis ani karta nepřesahují viewport).
+- **Póza tvora na kartě** (`c.kr.o`, `Cards.poseOf`, 1. 12. 2026): další náhodná vlastnost karty ze semínka hráče a id tvora (stejná
+  na všech zařízeních), uloží se při usazení (i zpětně u dřívějších karet), leštění ji nemění, sloučení ji zachová a jde s kartou do
+  účtu i při budoucí výměně. Nezávislé kombinace: oči otevřené asi 88 %, zavřené (`zavrene`) 10 %, mrknutí (`mrk`) 2 %; moment 5 %:
+  roztažená křídla (vrstva `-kridla`), u druhů bez křídel šťastné (`stastne`) nebo velké lesklé oči (`velke`); zrcadlově 15 %;
+  navíc levné zvláštnosti bez nových obrázků: větší tvor 8 % a mírný náklon 6 %. `nest-card.js` složí tělo, výraz a křídla do
+  jednoho obrázku (`posedBody`), takže pózu kreslí všech 30 stylů, náhledy, album, leštění i sdílené PNG; prskavka želvičky je
+  součástí obrázku a zrcadlí se s ním. Okno karty ukáže jednu větu jen u vzácných póz („Mrká na tebe! Taková karta je vzácná.“,
+  „Roztáhl křídla! Taková karta je vzácná.“). Dřív karta kreslila vždy šťastné oči ^ ^, hráč to vnímal jako zavřené oči.
+- **Vývojář** (panel Vývojář v Hnízdě, vše jde vrátit přes Vrátit můj postup): Barva tvora (mřížka tvora v barvách a vzorech druhu,
+  `devColor`, mladý „Dospělý v této barvě“; styl karty a album zůstanou), Karty (libovolnému tvorovi z hnízda, lesa i krmítka
+  kterýkoli z 30 stylů z mřížky náhledů podle vzácnosti `devCard`, Vyleštit hned bez peříček, úkolu a čekání `devPolish`, póza
+  a zrcadlení `devPose`, ukázka odhalení pro zvolený styl bez uložení).
 - **Styly karty** (tlačítko Styly N): všechny styly, které karta kdy měla, klepnutím se nasadí. **Styly karet** v Albu sbírky: jen
   objevené styly seskupené podle vzácnosti a jejich počet (žádné „X z 30“); klepnutí ukáže kartu tvora, který styl má, v tom stylu.
 - **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna): v okně karty se plátno nakreslí bez
@@ -866,3 +902,10 @@ nekupuje se a nic se neztrácí.
   sjednocená, viděné na maximum, nasazený styl z novější volby. Karta jde s tvorem do účtu (`bonus-sync.js`, schéma beze změny), takže
   budoucí výměna ji předá celou i se všemi dřívějšími styly.
 - **Tipy Mudrlanta**: Styly karet (kdo má v lese dospělého).
+- **Opravy 1. 12. 2026 ve stejné várce**: bublina tvora (pet reakce, „?“, „Hmpf!“) má vlastní třídu `.hn-speech` (dřív sdílela `.hn-say`
+  s rámečkem „Pamatuju si“, jehož pozadí a pozice kreslily vlevo nahoře prázdný tmavohnědý obdélník) a posune se celá dovnitř scény
+  (`part(..., { fit })`), ocas míří k hlavě; e2e kontrola u malého i velkého tvora na 360×640 a 390×780. Panel tvora pod Sovím lesem:
+  jméno, druh a povaha mají celou šířku, tlačítka Dárek a Do hnízda (i Hotovo při přesazování) jsou pod nimi v jednom řádku, slovo
+  se neláme uprostřed. Přetažení na tvora mají všechny karty zdarma (Pomazlit se, Pohladit znovu, Uspat znovu, miska s vodou,
+  olejíček robota); e2e test přetáhne myší i prstem každý druh karty (jídlo, barevný pamlsek, péče, hračka, spánek, voda, Navíc,
+  posilovač, babička sova, dečka a teplý kámen u vejce).

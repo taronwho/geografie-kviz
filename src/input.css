@@ -2013,9 +2013,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-live, .hn-perch, [data-nest-creature="owl"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .hn-petfx { width: 0; height: 0; z-index: 3; }
 .hn-petfx > * { left: 0; top: 0; opacity: 0; }
-.hn-say > span { position: relative; display: block; translate: -50% -100%; white-space: nowrap; border-radius: 9999px; background: #fffdf7; color: #3b1d2a; padding: 0.15em 0.6em 0.2em; font-size: calc(var(--hs, 22px) * 0.62); font-weight: 900; line-height: 1.15; box-shadow: 0 2px 6px rgb(0 0 0 / 0.28), inset 0 -2px 0 rgb(59 29 42 / 0.12); }
-.hn-say > span::after { content: ''; position: absolute; left: 22%; bottom: -0.32em; border: 0.36em solid transparent; border-top-color: #fffdf7; border-bottom: 0; }
-.hn-say-l > span::after { left: auto; right: 22%; }
+.hn-speech > span { position: relative; display: block; translate: -50% -100%; white-space: nowrap; border-radius: 9999px; background: #fffdf7; color: #3b1d2a; padding: 0.15em 0.6em 0.2em; font-size: calc(var(--hs, 22px) * 0.62); font-weight: 900; line-height: 1.15; box-shadow: 0 2px 6px rgb(0 0 0 / 0.28), inset 0 -2px 0 rgb(59 29 42 / 0.12); }
+.hn-speech > span::after { content: ''; position: absolute; left: 22%; bottom: -0.32em; border: 0.36em solid transparent; border-top-color: #fffdf7; border-bottom: 0; }
+.hn-speech-l > span::after { left: auto; right: 22%; }
 .hn-note { width: calc(var(--hs, 22px) * 0.78); height: calc(var(--hs, 22px) * 0.9); margin: calc(var(--hs, 22px) * -0.45) 0 0 calc(var(--hs, 22px) * -0.39); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
 .hn-twinkle, .hn-orbit { width: calc(var(--hs, 22px) * 0.6); height: calc(var(--hs, 22px) * 0.6); margin: calc(var(--hs, 22px) * -0.3) 0 0 calc(var(--hs, 22px) * -0.3); }
 .hn-swirl { width: calc(var(--hs, 22px) * 1.1); height: calc(var(--hs, 22px) * 1.1); margin: calc(var(--hs, 22px) * -0.55) 0 0 calc(var(--hs, 22px) * -0.55); }
@@ -2816,7 +2816,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-tier-extremni, .hn-reveal-extremni { --hn-tier: #ff8cc4; }
 .hn-tier-neuveritelna, .hn-reveal-neuveritelna { --hn-tier: #5ce8da; }
 .hn-polish-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #c98a1a, 0 4px 10px -6px rgb(120 70 10 / 0.6); }
-.hn-reveal { perspective: 1400px; border-radius: 1rem; }
+.hn-reveal { perspective: 1400px; border-radius: 1rem; max-width: 100%; }
+/* Paprsky a záblesk přesahují kartu: obal je ořízne do stran, ať se okno nikdy neposouvá vodorovně (hlášení 1. 12. 2026) */
+.hn-card-clip { overflow-x: clip; overflow-y: visible; }
+.hn-reveal img, [data-card-box] img { max-width: 100%; max-height: 100%; }
 .hn-reveal-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .hn-reveal[data-flipped] .hn-reveal-inner { transform: rotateY(180deg); }
 .hn-reveal-back, .hn-reveal-front { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; overflow: hidden; border-radius: 1rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -2859,6 +2862,24 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-reveal[data-flipped] .hn-reveal-back { opacity: 0; }
     .hn-reveal-info { transition: opacity 0.45s ease; }
 }
+/* Animace leštění (nest-cards-ui.js polishFxHtml): stará karta (rub) se zaleskne pruhem světla, zvětší se a přetočí na nový styl,
+   záblesk v barvě nové vzácnosti, stoupající jiskry a druhý lesk přes novou kartu. Jen transform a opacity; při „omezit pohyb“ se
+   karty jen prolnou (pravidla .hn-reveal výše), bez lesku a jisker. */
+.hn-polish-old { background: none; box-shadow: none; }
+.hn-polish-gloss { position: absolute; inset: 0; overflow: hidden; border-radius: 1rem; pointer-events: none; }
+.hn-polish-gloss i { position: absolute; top: -10%; bottom: -10%; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.8) 50%, transparent); opacity: 0; transform: translateX(-130%) skewX(-14deg); }
+[data-card-polishing][data-open] .hn-reveal-info { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-reveal.hn-polish-fx:not([data-flipped]) .hn-reveal-inner { animation: none; }
+    .hn-polish-fx[data-shine]:not([data-flipped]) .hn-reveal-inner { animation: hnPolishLift 0.9s ease-in-out both; }
+    .hn-polish-fx[data-shine]:not([data-flipped]) .hn-polish-gloss i { animation: hnPolishGloss 0.9s ease-in-out both; }
+    .hn-polish-fx[data-flipped] .hn-polish-gloss i { animation: hnPolishGloss2 1s ease-in-out 0.75s both; }
+    .hn-polish-fx[data-flipped] .hn-reveal-sparks i { opacity: 1; animation: hnCardSpark 2.2s ease-in 2; }
+    .hn-polish-fx[data-flipped] .hn-reveal-flash { animation: hnCardFlash 1.1s ease-out; }
+}
+@keyframes hnPolishLift { 0% { transform: scale(1); } 60% { transform: scale(1.04) rotate(-1.5deg); } 100% { transform: scale(1.02); } }
+@keyframes hnPolishGloss { 0% { opacity: 0; transform: translateX(-130%) skewX(-14deg); } 25% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(300%) skewX(-14deg); } }
+@keyframes hnPolishGloss2 { 0% { opacity: 0; transform: translateX(-130%) skewX(-14deg); } 25% { opacity: 0.9; } 85% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(300%) skewX(-14deg); } }
 @keyframes hnCardShake { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(-2.5deg) scale(1.01); } 78% { transform: rotate(2.5deg) scale(1.02); } 82% { transform: rotate(-1.5deg); } 86% { transform: rotate(1deg); } }
 @keyframes hnCardFlash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes hnCardRays { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }

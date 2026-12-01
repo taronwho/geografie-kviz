@@ -122,9 +122,55 @@
         if (raw.p === 1 || raw.p === 2) out.p = raw.p;
         return out;
     };
+    // ----- Póza tvora na kartě (c.kr.o): další náhodná vlastnost karty, ze semínka hráče a id tvora (stejná na všech zařízeních),
+    // leštění ji nemění a jde s kartou do účtu i při budoucí výměně. Kombinace jsou nezávislé:
+    // e oči: otevřené (bez klíče) asi 88 %, 'z' zavřené asi 10 %, 'm' mrknutí asi 2 %;
+    // a moment: asi 5 % karet, 'k' roztažená křídla (druh s křídly), jinak 's' šťastné oči nebo 'v' velké lesklé oči;
+    // f zrcadlově (kouká na druhou stranu) asi 15 %; z větší tvor asi 8 %; t mírně nakloněný asi 6 % (levné zvláštnosti bez obrázků).
+    const POSE_EYES = ['z', 'm'];
+    const POSE_MOMENTS = ['k', 's', 'v'];
+    const POSE_CHANCE = { m: 0.02, z: 0.10, a: 0.05, f: 0.15, zoom: 0.08, tilt: 0.06 };
+    const poseOf = (seed, id, wings = true) => {
+        const r = (key) => rand(seed, `${id}|poza|${key}`);
+        const out = {};
+        const e = r('oci');
+        if (e < POSE_CHANCE.m) out.e = 'm';
+        else if (e < POSE_CHANCE.m + POSE_CHANCE.z) out.e = 'z';
+        if (r('moment') < POSE_CHANCE.a) out.a = wings ? 'k' : (r('vyraz') < 0.5 ? 's' : 'v');
+        if (r('zrcadlo') < POSE_CHANCE.f) out.f = 1;
+        if (r('vetsi') < POSE_CHANCE.zoom) out.z = 1;
+        if (r('naklon') < POSE_CHANCE.tilt) out.t = 1;
+        return out;
+    };
+    const cleanPose = (raw) => {
+        if (!isObject(raw)) return null;
+        const out = {};
+        if (POSE_EYES.includes(raw.e)) out.e = raw.e;
+        if (POSE_MOMENTS.includes(raw.a)) out.a = raw.a;
+        for (const key of ['f', 'z', 't']) if (raw[key] === 1) out[key] = 1;
+        return out;
+    };
+    // Výraz, který se kreslí přes tělo ('' = otevřené oči): moment s výrazem má přednost před očima
+    const poseExpr = (pose) => {
+        const p = pose || {};
+        if (p.a === 's') return 'stastne';
+        if (p.a === 'v') return 'velke';
+        return p.e === 'z' ? 'zavrene' : p.e === 'm' ? 'mrk' : '';
+    };
+    // Jedna krátká věta pro nováčka jen u vzácných póz (mrknutí, moment)
+    const poseNote = (pose, fem = false) => {
+        const p = pose || {};
+        if (p.e === 'm' && p.a !== 's' && p.a !== 'v') return 'Mrká na tebe! Taková karta je vzácná.';
+        if (p.a === 'k') return `${fem ? 'Roztáhla' : 'Roztáhl'} křídla! Taková karta je vzácná.`;
+        if (p.a === 's') return 'Má radostný výraz! Taková karta je vzácná.';
+        if (p.a === 'v') return 'Kouká velkýma očima! Taková karta je vzácná.';
+        return '';
+    };
     const clean = (raw) => {
         if (!isObject(raw)) return null;
         const out = {};
+        const o = cleanPose(raw.o);
+        if (o) out.o = o;
         const s = {};
         if (isObject(raw.s)) for (const [id, day] of Object.entries(raw.s)) if (isStyle(id) && isDay(day)) s[id] = day;
         if (Object.keys(s).length) out.s = s;
@@ -155,7 +201,7 @@
             const pair = [...(x.r || []), ...(y.r || [])].filter(item => item.k === k).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
             if (pair.length) r.push(pair[0]);
         }
-        return clean({ s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0) });
+        return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0) });
     };
 
     // ----- Pojistka: počítadlo losů hráče (ze všech tvorů, i ze vzpomínek; seřazené podle dne, id tvora a druhu losu) -----
@@ -218,13 +264,14 @@
     const unseen = (kr) => ((kr && kr.r) || []).slice((kr && kr.v) || 0);
 
     // ----- Leštění -----
-    // Stav leštění tvora: { can, reason, from, to, cost, quest { have, need }, next (den, odkdy znovu), options (3 styly) }
+    // Stav leštění tvora: { can, reason, from, to, cost, quest { have, need }, next (den, odkdy znovu), wait (kolik dní ještě čekat),
+    // short (kolik peříček chybí), options (3 styly). Texty důvodů jsou pro nováčka: krátce, bez interních pojmů.
     const polishInfo = (seed, id, c, today, feathers) => {
         const kr = c && c.kr;
         if (!kr || !kr.r || !kr.r.length) return { can: false, reason: 'Kartu dostane tvor v dospělosti.', options: [] };
         const from = bestTier(kr);
         const fromAt = tierIndex(from);
-        if (fromAt >= tierIndex(POLISH_TOP)) return { can: false, top: true, from, reason: fromAt > tierIndex(POLISH_TOP) ? `${tierName(from)} karta je poklad, leštěním se už nemění.` : 'Legendární je nejvyšší stupeň leštění. Výš jen losem.', options: [] };
+        if (fromAt >= tierIndex(POLISH_TOP)) return { can: false, top: true, from, reason: fromAt > tierIndex(POLISH_TOP) ? 'Tahle karta je tak vzácná, že se už leštit nedá.' : 'Legendární karta je nejvýš, kam jde vyleštit.', options: [] };
         const to = TIER_IDS[fromAt + 1];
         const last = (kr.l || []).reduce((m, x) => maxDay(m, x.d), '');
         const start = maxDay(last, (kr.r[0] && kr.r[0].d) || '');
@@ -235,12 +282,15 @@
         // Tři styly cílové vzácnosti: nejdřív ty, které karta ještě nemá, v pořadí ze semínka (stejné na všech zařízeních)
         const pool = stylesIn(to).sort((a, b) => (owned.has(a) - owned.has(b)) || rand(seed, `${id}|lesk|${to}|${a}`) - rand(seed, `${id}|lesk|${to}|${b}`));
         const options = pool.slice(0, OPTIONS);
+        const wait = next && today < next ? Math.round((Date.parse(`${next}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5) : 0;
+        const short = Math.max(0, cost - feathers);
+        const days = (n) => `${n} ${n === 1 ? 'den' : n <= 4 ? 'dny' : 'dní'}`;
         let reason = '';
-        if (next && today < next) reason = `Další leštění půjde od ${Number(next.slice(8, 10))}. ${Number(next.slice(5, 7))}.`;
-        else if (have < QUEST_DAYS) reason = `Úkol: ještě ${QUEST_DAYS - have} ${QUEST_DAYS - have === 1 ? 'den' : 'dny'} s ním v kvízu.`;
-        else if (feathers < cost) reason = `Na leštění chybí ${cost - feathers} peříček.`;
-        else if (!options.length) reason = 'Pro tuhle vzácnost teď není žádný styl.';
-        return { can: !reason, reason, from, to, cost, quest: { have: Math.min(have, QUEST_DAYS), need: QUEST_DAYS }, next, options };
+        if (wait) reason = `Další leštění půjde za ${days(wait)}.`;
+        else if (have < QUEST_DAYS) reason = 'Nejdřív splň úkol.';
+        else if (short) reason = `Chybí ti ${short} ${short === 1 ? 'peříčko' : short <= 4 ? 'peříčka' : 'peříček'}.`;
+        else if (!options.length) reason = 'Teď tu není žádný styl na výběr.';
+        return { can: !reason, reason, from, to, cost, quest: { have: Math.min(have, QUEST_DAYS), need: QUEST_DAYS }, next, wait, short, options };
     };
     // Album stylů hráče: styl → { day, id } (kdy a u kterého tvora ho hráč poprvé měl); ka = trvalý záznam ve stavu
     const ALBUM_KEY = /^[a-z]{2,12}$/;
@@ -264,6 +314,6 @@
     const fmt = (v) => `${String(v).replace('.', ',')} %`;
     return {
         TIERS, TIER_IDS, tierIndex, tierName, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
-        OPTIONS, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash
+        OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash
     };
 });
