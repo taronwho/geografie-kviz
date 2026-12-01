@@ -47,14 +47,16 @@
     const swatch = (col, cls = 'h-3.5 w-3.5') => (col && Nest.COLORS[col].hex
         ? `<span class="hn-swatch inline-block shrink-0 rounded-full ${cls}" data-fx-color="${Nest.COLORS[col].hex}" aria-hidden="true"></span>`
         : `<span class="hn-swatch hn-swatch-orig inline-block shrink-0 rounded-full ${cls}" aria-hidden="true"></span>`);
-    const TIER_WORD = { bezne: '', vzacne: 'vzácná barva', trpytiva: 'třpytivá, super vzácná', vzor: 'výjimečný vzor' };
+    const TIER_WORD = { bezne: '', vzacne: 'vzácná barva', trpytiva: 'třpytivá, super vzácná', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     // Řádek o barvě v info o tvorovi (Soví les, Hnízdo › Víc): dospělý ustálenou barvu, mladší tajemnou nápovědu, kam to směřuje
     const colorLine = (c) => {
         const info = Nest.colorInfo(c);
         if (!info) return '';
         if (info.col) {
             const extra = TIER_WORD[info.tier];
-            return `<p data-nest-color="${info.col}" class="flex flex-wrap items-center gap-x-1.5 text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300">${swatch(info.col)}<span>Barva: <b class="${SHINY.includes(info.tier) ? 'hn-super-text' : ''}">${esc(Nest.COLORS[info.col].name)}</b>${extra ? ` · ${esc(extra)}` : ''}</span></p>`;
+            // Sova (oddíl 27): pod barvou pravdivá věta o její formě (nebo že druh formy nemá, Měsíční je vymyšlená)
+            const fact = info.fact ? `<span data-nest-form-fact class="basis-full text-[11.5px] font-semibold leading-snug">${esc(info.fact)}</span>` : '';
+            return `<p data-nest-color="${info.col}" class="flex flex-wrap items-center gap-x-1.5 text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300">${swatch(info.col)}<span>Barva: <b class="${SHINY.includes(info.tier) ? 'hn-super-text' : ''}">${esc(Nest.COLORS[info.col].name)}</b>${extra ? ` · ${esc(extra)}` : ''}</span>${fact}</p>`;
         }
         return `<p data-nest-color-hint="${info.lean || ''}" class="flex items-start gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span class="hn-swatch hn-swatch-mystery mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[9px] font-black" aria-hidden="true">?</span><span>${esc(info.text)}</span></p>`;
     };
@@ -71,7 +73,7 @@
             </button>`;
         }).join('');
         return `<div data-treats class="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-1.5">${rows}</div>
-            <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám jen chutná.</p>`;
+            <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám s barevnými formami (puštík, výreček, sova pálená, puštík bělavý) trochu postrčí formu Kaštanová, Maková a Oříšková.</p>`;
     };
     // Okno Album sbírky jako skutečné sběratelské album (oddíl 24, přání hráče 1. 12. 2026, nest-binder.js): v kapsách listů jsou
     // skutečné karty tvorů hráče v jejich stylu a póze. Jen to, co hráč má nebo měl (hnízda, pak Soví les, pak vzpomínky, i vypuštění);

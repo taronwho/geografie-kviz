@@ -1,6 +1,7 @@
-# Barevné varianty super vzácných tvorů Hnízda (docs/SOVICKA.md oddíl 19, nest.js COLORS): přebarvení hotových obrázků
+# Barevné varianty tvorů a sov Hnízda (docs/SOVICKA.md oddíl 19, nest.js COLORS): přebarvení hotových obrázků
 # icons/hnizdo/hnizdo-<druh>-<4|5>[-<výraz>|-kridla].webp → icons/hnizdo/barvy/hnizdo-<druh>-<fáze>[-<výraz>|-kridla]-<barva>.webp
-#  - Sovy barvy nemají (jen tvorové s tier 'super'). Barva se ustálí v dospělosti (fáze 5, všechny barvy); mladší mají jen nádech
+#  - Super tvorové: všechny barvy; sovy (od 1. 12. 2026, docs/SOVICKA.md oddíl 27) jen své skutečné formy (OWL_COLORS, rule 'forms') a Měsíční.
+#    Barva se ustálí v dospělosti (fáze 5, všechny barvy); mladší mají jen nádech
 #    (od 1. 12. 2026 už od mláděte, docs/SOVICKA.md oddíl 26): běžné barvy, ke které se kloní, a jemný nádech vzácné (Rubínová,
 #    Ledová), když k ní tvor míří. Síla podle fáze (TINT_PHASE: mládě velmi slabě, odrostlé mládě slabě, dospívající výrazně),
 #    vzácná slaběji (TINT_RARE). Barví se od hlavy, plnou barvu má horní část těla a dolů plynule odezní (TINT_TOP, TINT_FADE
@@ -43,6 +44,16 @@ COLORS = {
     'ledova': {'h': 215, 'c': 0.07, 'l': 0.12},
     'zlata': {'h': 84, 'c': 0.14, 'l': 0.06, 'shine': 1},
 }
+# Sovy (docs/SOVICKA.md oddíl 27): jen skutečné barevné formy druhu (rule 'forms') a fantazijní Měsíční (stříbřitě bílá, jen dospělá).
+# Realistické odstíny: šedá forma je studeně šedá (ne modrá), rezavá teple rezavohnědá, tmavá kávově hnědá.
+OWL_COLORS = {
+    'seda': {'h': 250, 'c': 0.007, 'l': 0.0},
+    'rezava': {'h': 50, 'c': 0.085, 'l': -0.03},
+    'tmavoprsa': {'h': 60, 'c': 0.06, 'l': -0.05, 'cfloor': 0.08},
+    'tmava': {'h': 55, 'c': 0.04, 'l': 0.0, 'lset': 0.45, 'lk': 0.8},
+    'mesicni': {'h': 250, 'c': 0.016, 'l': 0.0, 'lset': 0.9, 'lk': 0.45, 'shine': 1},
+}
+OWL_TINTED = ['seda', 'rezava', 'tmavoprsa', 'tmava']
 COMMON = ['pulnocni', 'mechova', 'koralova', 'levandulova', 'slunecna', 'mandarinkova', 'tyrkysova', 'ruzova', 'cokoladova', 'popelava']
 RARE = ['rubinova', 'ledova']
 TINT_TOP = 0.3
@@ -75,6 +86,14 @@ SPECIES = {
     # Novoroční želvička (docs/OBRAZKY.md oddíl 51): zelená kůže a zelenohnědý krunýř se přebarví, zlatá prskavka a čtyřlístek ne
     # (čtyřlístek na krunýři je také zelený a přebarví se s ním; po dodání obrázků zkontrolovat náhled --preview)
     'zelvicka': {'hue': [(100, 165)], 'cmin': 0.04, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
+    # Sovy (oddíl 27): owl = celé peří kromě obrysu (lmin), očí a zobáku (cmax, žlutá); forms = skutečné barevné formy druhu
+    'pustik': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
+    'vyrecek': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
+    'palena': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'forms': ['tmavoprsa'], 'cy': 0.42},
+    'belavy': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['tmava']},
+    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr']},
+    # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
+    'pustovka': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'yellow': (95, 125)},
 }
 
 
@@ -138,7 +157,11 @@ def body_weight(rgb, rule, thick_ok=None):
     L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
     C = np.hypot(a, b)
     h = (np.degrees(np.arctan2(b, a)) + 360) % 360
-    if rule.get('neutral'):
+    if rule.get('owl'):
+        # Sova: celé peří uvnitř obrysu kromě tmavého obrysu (lmin), sytých očí (cmax) a žlutého zobáku, prstů a duhovek
+        yellow = hue_weight(h, [rule.get('yellow', (80, 125))]) * smooth(C, 0.05, 0.08)
+        w = smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04) * (1 - smooth(C, rule['cmax'] * 0.85, rule['cmax'] * 1.15)) * (1 - yellow)
+    elif rule.get('neutral'):
         w = (1 - smooth(C, rule['cmax'] * 0.7, rule['cmax'] * 1.3)) * smooth(L, rule['lmin'] - 0.03, rule['lmin'] + 0.03) * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
         if thick_ok is not None: w = w * thick_ok
     else:
@@ -171,6 +194,12 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
         nL = L + target['l']
+    if 'cfloor' in target:
+        # Bílá plocha dostane barvu (tmavoprsá sova pálená: bílá hruď okrová), jen od výšky cy dolů (obličej zůstane světlý)
+        nc = np.maximum(nc, target['cfloor'] * target.get('yk', 1.0))
+    if 'lset' in target:
+        # Celé peří posunout k dané světlosti a kontrast kresby zúžit (lk): tmavá forma puštíka bělavého, Měsíční stříbřitá
+        nL = target['lset'] + (L - ref['L']) * target['lk']
     if target.get('shine'):
         # Zlatá třpytivá: odlesky jasnější (kontrast světlosti kolem průměru těla)
         nL = ref['L'] + (nL - ref['L']) * 1.18
@@ -233,9 +262,15 @@ def species_frames(sp, phase):
     return base, names
 
 
-def phase_colors(phase):
-    """Barvy, které má fáze: dospělý všechny, mladší nádechy běžných a vzácných barev."""
+def phase_colors(phase, sp=None):
+    """Barvy, které má fáze: dospělý všechny, mladší nádechy běžných a vzácných barev; sova jen své formy (nádech) a dospělá i Měsíční."""
+    rule = SPECIES.get(sp, {})
+    if rule.get('owl'): return rule.get('forms', []) + (['mesicni'] if phase == 5 else [])
     return list(COLORS) if phase == 5 else COMMON + RARE
+
+
+def color_def(col):
+    return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
 def build(sp, colors=None, write=True, phases=PHASES):
@@ -271,9 +306,10 @@ def build(sp, colors=None, write=True, phases=PHASES):
             thick = thick_mask(img[..., :3], rule, inside) if rule.get('thick') else None
             w, lab, C, h = body_weight(img[..., :3], rule, thick)
             w = w * inside * (1 - prot)
-            for col in (colors or COLORS):
-                if col not in phase_colors(phase): continue
-                target = {**COLORS[col], **rule.get('over', {}).get(col, {})}
+            for col in (colors or phase_colors(phase, sp)):
+                if col not in phase_colors(phase, sp): continue
+                target = {**color_def(col), **rule.get('over', {}).get(col, {})}
+                if 'cfloor' in target: target['yk'] = smooth(y, rule.get('cy', 0.4) - 0.06, rule.get('cy', 0.4) + 0.06)[:, None]
                 strength = 1.0 if phase == 5 else tint4 * TINT_PHASE[phase] * (TINT_RARE if col in RARE else 1.0)
                 rgb = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
                 arr = np.dstack([rgb, img[..., 3]])
@@ -354,7 +390,7 @@ if __name__ == '__main__':
         from multiprocessing import Pool
         with Pool(min(len(species), max(1, (os.cpu_count() or 2)))) as pool:
             # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)
-            only = [c for c in opts['colors'].split(',') if c in COLORS] if 'colors' in opts else None
+            only = [c for c in opts['colors'].split(',') if c in COLORS or c in OWL_COLORS] if 'colors' in opts else None
             # --phases=2,3 jen vybrané fáze
             phases = tuple(int(p) for p in opts['phases'].split(',') if p in '2345') if 'phases' in opts else PHASES
             for sp in pool.imap_unordered(build_one, [(sp, only, phases) for sp in species]):
