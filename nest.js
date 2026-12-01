@@ -464,6 +464,9 @@
         const tr = cleanTreats(raw.tr);
         if (Object.keys(tr).length) out.tr = tr;
         if (COLOR_IDS.includes(raw.col)) out.col = raw.col;
+        // Oddíl 26: ps = poslední fáze, kterou hráč u tvora viděl (proměna do další fáze se ukáže jednou). Starší uložení bez ps
+        // dostane fázi, kterou tvor má teď (bez proměny); vejce ps nemá
+        if (out.hatched) out.ps = Number.isInteger(raw.ps) && raw.ps >= 1 && raw.ps <= 5 ? raw.ps : phaseOf(out);
         // Oddíl 22: fv = objevené oblíbené věci (potřeba → den objevu), ln = co se naučil (den → věta)
         const fv = cleanDayMap(raw.fv, FAV_NEEDS);
         if (Object.keys(fv).length) out.fv = fv;
@@ -559,6 +562,7 @@
         // Oddíl 25: postavené etapy hnízd (místo|etapa → den)
         const bd = cleanBuild(v.bd);
         if (Object.keys(bd).length) state.bd = bd;
+        noteFates(state);
         return state;
     };
     // Do účtu bez místních polí (id zařízení, dnešní počítadlo tréninku)
@@ -833,20 +837,43 @@
         if (r < chance.trpytiva + chance.vzacne && rare.length) return pick(rare, 'vzacna');
         return pickWeighted(colorWeights(c), rand(seed, `${id}|barva|bezna`));
     };
-    // Barva, jak tvor vypadá: dospělý ustálenou (dospělý bez ní původní), dospívající nádech běžné barvy, ke které se kloní, jinak původní
-    const colorOf = (c) => {
-        if (!c || !c.hatched || !hasColors(c.sp)) return 'puvodni';
-        const phase = phaseOf(c);
-        if (phase >= 5) return c.col || 'puvodni';
-        return phase === 4 ? leanOf(c) : 'puvodni';
+    // Oddíl 26: osud barvy rostoucího tvora (od mláděte po dospívajícího) = barva, kterou by dostal, kdyby dospěl teď (rollColor ze
+    // semínka a id; pamlsky ho můžou ještě změnit). Počítá se při načtení a ustálení (noteFates) a pamatuje se jen v paměti (WeakMap
+    // podle objektu tvora, neukládá se), takže lookOf a colorInfo stačí tvor sám. Tvor bez zapsaného osudu (jiná kopie stavu) se
+    // chová jako dřív: nádech běžné barvy, ke které se kloní.
+    const FATES = new WeakMap();
+    const fateOf = (c) => (c && typeof c === 'object' && FATES.has(c) ? FATES.get(c) : '');
+    const noteFates = (state) => {
+        if (!state || !isObject(state.c) || !state.seed) return state;
+        for (const [id, c] of Object.entries(state.c)) if (c && c.hatched && hasColors(c.sp)) FATES.set(c, c.col || rollColor(state.seed, id, c));
+        return state;
     };
-    // Vzhled pro obrázky: druh, nebo druh~barva (owlArt, wingArt, maskArt); u dospívajícího jde o nádech (obrázky fáze 4)
-    const lookOf = (c) => {
+    // Barva, jak tvor vypadá: dospělý ustálenou (dospělý bez ní původní); mladší od mláděte nádech (síla podle fáze dělají obrázky,
+    // scripts/hnizdo-barvy.py): míří-li ke vzácné barvě, její jemný nádech, jinak běžná barva, ke které se kloní. Holátko původní.
+    // phase = jiná fáze než teď (vzhled před proměnou, oddíl 26)
+    const colorOf = (c, phase = null) => {
+        if (!c || !c.hatched || !hasColors(c.sp)) return 'puvodni';
+        const p = phase === null ? phaseOf(c) : phase;
+        if (p >= 5) return c.col || (phase === null ? 'puvodni' : fateOf(c) || leanOf(c));
+        if (p < 2) return 'puvodni';
+        const fate = fateOf(c);
+        return fate && COLORS[fate] && COLORS[fate].tier === 'vzacne' ? fate : leanOf(c);
+    };
+    // Míří tvor k třpytivé barvě či vzoru? (jen mladší od mláděte: občas tajemně zajiskří, nic víc neprozradí)
+    const omenOf = (c, phase = null) => {
+        const fate = fateOf(c);
+        const p = phase === null ? (c && c.hatched ? phaseOf(c) : 0) : phase;
+        return Boolean(fate) && p >= 2 && p <= 4 && ['trpytiva', 'vzor'].includes(COLORS[fate].tier);
+    };
+    // Vzhled pro obrázky: druh, nebo druh~barva (owlArt, wingArt, maskArt); u mladšího jde o nádech (obrázky fází 2–4). Třetí část
+    // ~jiskra = tajemné zajiskření (omenOf; obrázky ho ignorují, nest-album.js sparkle ho nakreslí)
+    const lookOf = (c, phase = null) => {
         const sp = (c && c.sp) || 'sycek';
-        const col = colorOf(c);
+        const col = colorOf(c, phase);
+        if (omenOf(c, phase)) return `${sp}~${col}~jiskra`;
         return col === 'puvodni' ? sp : `${sp}~${col}`;
     };
-    const parseLook = (look) => { const [sp, col] = String(look).split('~'); return { sp, col: col && has(COLORS, col) ? col : '' }; };
+    const parseLook = (look) => { const [sp, col, omen] = String(look).split('~'); return { sp, col: col && has(COLORS, col) ? col : '', omen: omen === 'jiskra' }; };
     // Co o barvě říct v info o tvorovi: { col, name, tier, text, lean } (text tajemně naznačí, kam to směřuje)
     const colorInfo = (c) => {
         if (!c || !c.hatched || !hasColors(c.sp)) return null;
@@ -857,11 +884,34 @@
         }
         const lean = leanOf(c);
         const treats = Object.keys(c.tr || {}).length;
+        // Oddíl 26: nádech je vidět už od mláděte; míří-li ke vzácné barvě, text jen naznačí zvláštní nádech, k třpytivé či vzoru
+        // přidá větu „Něco se v něm chystá.“ (nic přesně neprozradí)
+        const fate = fateOf(c);
+        const rare = phase >= 2 && fate && COLORS[fate] && COLORS[fate].tier === 'vzacne';
+        const omen = omenOf(c) ? ` Něco se v ${isMasc(c) ? 'něm' : 'ní'} chystá.` : '';
         let text;
         if (phase <= 1) text = 'Barvu prozradí až dospělost. Od mláděte ji můžou postrčit barevné pamlsky.';
-        else if (phase < 4) text = treats && lean !== 'puvodni' ? `Barva se teprve ukáže. Možná se zbarví ${COLORS[lean].lean}…` : 'Barva se teprve ukáže. Postrčit ji můžou barevné pamlsky.';
+        else if (rare) text = phase < 4 ? 'Barva se teprve ukáže. Má zvláštní jemný nádech, kdo ví, co z něj bude.' : 'Barví se do zvláštního odstínu. Ustálí se v dospělosti.';
+        else if (phase < 4) text = lean !== 'puvodni' ? `Barva se teprve ukáže. Už má jemný nádech, možná se zbarví ${COLORS[lean].lean}.` : 'Barva se teprve ukáže. Postrčit ji můžou barevné pamlsky.';
         else text = lean === 'puvodni' ? 'Zatím drží svou původní barvu. Kdo ví, třeba se v dospělosti zatřpytí…' : `Pomalu se barví ${COLORS[lean].lean}. Ustálí se v dospělosti, vzácná barva ale může všechno změnit.`;
-        return { col: '', name: '', tier: '', text, lean };
+        return { col: '', name: '', tier: '', text: text + omen, lean: rare ? '' : lean };
+    };
+    // Oddíl 26: proměna do další fáze. Tvor, který od posledního pohledu hráče povyrostl (c.ps < fáze), se ve scéně promění
+    // (nest-promena.js): { id, from, to, steps } (steps = fáze od viděné po dnešní, i když povyrostl o víc fází), jinak null.
+    // markGrown zapíše, že hráč proměnu viděl (sloučení bere vyšší ps, takže se nezopakuje na jiném zařízení).
+    const growStep = (state, id) => {
+        const c = state && state.c && state.c[id];
+        if (!c || !c.hatched || !c.ps) return null;
+        const to = phaseOf(c);
+        if (c.ps >= to) return null;
+        return { id, from: c.ps, to, steps: Array.from({ length: to - c.ps + 1 }, (_, i) => c.ps + i) };
+    };
+    const markGrown = (input, id) => {
+        const state = clone(input);
+        const c = state.c[id];
+        if (!c || !c.hatched) return fail(input, 'Tvor tu není.');
+        c.ps = phaseOf(c);
+        return { state, ok: true };
     };
     // Album: co hráč už měl (state.al a tvorové v c, i ve vzpomínkách). Sovy mají jen původní barvu, počítají se od vylíhnutí.
     // Vrací { list: [{ sp, seen, colors: [{ id, got }] }], have, total } (vzory bez obrázků se nepočítají ani neukazují).
@@ -967,6 +1017,9 @@
         keepAlbum(state);
         settleSkills(state, today, events, migrate);
         settleCards(state, today);
+        // Oddíl 26: kam barva rostoucího super tvora míří (nádech, nápověda); semínko se založí hned, ať se osud nemění
+        if (Object.values(state.c).some(c => c.hatched && hasColors(c.sp) && !c.col)) ensureSeed(state);
+        noteFates(state);
         return { state, events };
     };
     // Nejvýš jedna sovička v hnízdě a jeden tvor ve Vánočním krmítku (po sloučení dvou zařízení): zůstane ten, kdo potřebuje péči a je
@@ -1085,6 +1138,8 @@
         c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c)));
         c.name = cleanName(name) || NAMES[hash(id) % NAMES.length];
         c.nameAt = now;
+        // Líhnutí má vlastní animaci: holátko hráč právě vidí (oddíl 26)
+        c.ps = 1;
         // Holátko začíná s potřebami ze včerejška (dnes čeká celý seznam, nic není nízko)
         for (const need of OWL_NEEDS) c.done[need] = addDays(today, -1);
         // K vylíhnutí Mudrlant přidá lampičku a polštářek na první uspání (pevný klíč podle tvora, dvě zařízení je nesečtou)
@@ -1633,6 +1688,9 @@
         if (Object.keys(tr).length) out.tr = cleanTreats(tr);
         const col = [x.col, y.col].filter(Boolean).sort()[0];
         if (col) out.col = col;
+        // Oddíl 26: viděná fáze z kteréhokoli zařízení (proměnu, kterou hráč už viděl jinde, nezopakuje)
+        const ps = Math.max(x.ps || 0, y.ps || 0);
+        if (out.hatched && ps) out.ps = ps;
         // Oddíl 22: objevené oblíbené věci (dřívější den objevu) a naučené věty (sjednocené dny; stejný den ta dřív v abecedě)
         const fv = { ...(y.fv || {}) };
         for (const [need, day] of Object.entries(x.fv || {})) fv[need] = minDay(fv[need], day);
@@ -1646,7 +1704,7 @@
         const sk = { ...(x.sk || {}) };
         for (const [day, v] of Object.entries(y.sk || {})) {
             const a = sk[day] || '';
-            sk[day] = a === '*' || !a ? v : v === '*' ? a : TRAITS.filter(t => a.includes(t) || v.includes(t)).join('');
+            sk[day] = a === '*' || !a ? v : v === '*' ? a : TRAITS.filter(t => a.includes(t) || v.includes(t)).join('') || '-';
         }
         if (Object.keys(sk).length) out.sk = cleanSparks(sk);
         const skd = maxDay(x.skd, y.skd);
@@ -1798,6 +1856,7 @@
             c.gn = phase === 'ready' ? growOf(c.sp)[1] : 0;
             c.done = { teplo: today };
             c.adult = '';
+            delete c.ps;
         } else {
             const p = Math.max(1, Math.min(5, Number(phase) || 1));
             if (!c.hatched) { c.hatched = today; c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c))); }
@@ -1805,6 +1864,8 @@
             c.gn = growOf(c.sp)[p];
             c.done = Object.fromEntries(OWL_NEEDS.map(need => [need, today]));
             if (p < 5) c.adult = '';
+            // Proměna (oddíl 26): směrem nahoru se ukáže z poslední viděné fáze, dolů nic
+            c.ps = Math.min(c.ps || p, p);
         }
         c.got = minDay(c.got, c.hatched || c.got);
         return devDone(state, today, now);
@@ -1888,6 +1949,63 @@
         if (!c) return fail(input, emptyText(place));
         if (!c.hatched) return devPhase(input, today, 'ready', now, place);
         return devPhase(input, today, Math.min(5, phaseOf(c) + 1), now, place);
+    };
+    // Barva tvora doma (vývojář): kterákoli barva či vzor, které druh má (colorsFor, i Zlatá třpytivá a vzory). Dospělému se nastaví
+    // hned; mladý s adult: true rovnou dospěje v té barvě (jako devPhase 5). Karta a album zůstanou (styl karty se nemění).
+    const devColor = (input, today, col, now = Date.now(), place = 'nest', adult = false) => {
+        const [id, c0] = devNest(input, place);
+        if (!c0 || !c0.hatched) return fail(input, 'Barvu má jen vylíhnutý tvor.');
+        if (!colorsFor(c0.sp).includes(col)) return fail(input, 'Tuhle barvu tenhle tvor mít nemůže.');
+        if (!isAdult(c0) && !adult) return fail(input, 'Barva se ustálí v dospělosti.');
+        let state = clone(input);
+        if (!isAdult(c0)) {
+            const grown = devPhase(state, today, 5, now, place);
+            if (!grown.ok) return grown;
+            state = grown.state;
+        }
+        state.c[id].col = col;
+        return devDone(state, today, now);
+    };
+    // Styl karty libovolnému vylíhnutému tvorovi (vývojář): přidá styl do sbírky karty a nasadí ho; tvor bez karty dostane los
+    // za dospělost s tímto stylem (už viděný, okno odhalení se neukáže). Album stylů se doplní.
+    const devCard = (input, today, id, style, now = Date.now()) => {
+        const c0 = input.c[id];
+        if (!c0 || !c0.hatched || !c0.sp || c0.w === 'memory') return fail(input, 'Kartu má jen vylíhnutý tvor.');
+        if (!has(Cards.STYLE_TIER, style)) return fail(input, 'Takový styl není.');
+        const state = clone(input);
+        const c = state.c[id];
+        const kr = { ...(c.kr || {}) };
+        kr.s = { ...(kr.s || {}), [style]: minDay((kr.s || {})[style], today) };
+        if (!kr.r || !kr.r.length) { kr.r = [{ k: 'd', d: today, s: style, t: Cards.tierOf(style) }]; kr.v = 1; }
+        kr.wa = now;
+        c.kr = Cards.clean(kr);
+        c.card = style;
+        state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
+        return devDone(state, today, now);
+    };
+    // Póza karty (vývojář): oči, moment, zrcadlení, větší, náklon; tvor bez karty ji dostane s první kartou
+    const devPose = (input, today, id, pose, now = Date.now()) => {
+        const c0 = input.c[id];
+        if (!c0 || !c0.kr || !c0.kr.r) return fail(input, 'Tenhle tvor ještě nemá kartu.');
+        const state = clone(input);
+        const o = Cards.cleanPose(pose) || {};
+        if (o.a === 'k' && !hasWings(c0.sp)) return fail(input, 'Tenhle tvor křídla nemá.');
+        state.c[id].kr = Cards.clean({ ...state.c[id].kr, o });
+        return devDone(state, today, now);
+    };
+    // Vyleštit hned (vývojář): bez peříček, úkolu a čekání, stejný výběr ze tří stylů jako při běžném leštění
+    const devPolish = (input, today, id, style, now = Date.now()) => {
+        const c = input.c[id];
+        if (!c || !c.hatched) return fail(input, 'Tvor tu není.');
+        const info = Cards.polishInfo(ensureSeedView(input), id, c, today, Infinity);
+        if (!info.to) return fail(input, info.reason);
+        if (!info.options.includes(style)) return fail(input, 'Tenhle styl teď vybrat nejde.');
+        const state = clone(input);
+        const t = state.c[id];
+        t.kr = Cards.clean({ ...t.kr, l: [...(t.kr.l || []), { d: today, s: style, t: info.to }], s: { ...(t.kr.s || {}), [style]: minDay((t.kr.s || {})[style], today) }, wa: now });
+        t.card = style;
+        state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
+        return { state, ok: true, style, tier: info.to, cost: 0 };
     };
     // Předměty v libovolném počtu (i nad strop), peříčka a vejce do skladu (i nad 5)
     const devGive = (input, today, { items = {}, feathers = 0, eggs = [] } = {}, now = Date.now()) => {
@@ -2172,21 +2290,28 @@
 
     // --- Oddíl 23 (docs/SOVICKA.md): schopnosti tvorů – vlastnosti, obory, nápověda parťáka, talent a strážce, znamení, sériové číslo ---
     // Vše je jen bonus: nic nikdy neklesá, vynechaný den nic nebere a v soutěžích nic nepůsobí (nápověda jen v tréninku, hintAllowed).
-    // Vlastnosti (TRAITS): Moudrost, Odvaha, Hravost, Pouto, každá 1–5 pírek. Den s hotovou péčí (c.grown) dá tvorovi jednu jiskru
-    // (c.sk: den → písmeno vlastnosti); kam jde, rozhodne, co hráč ten den dělal nejvíc (state.act, sparkTrait), bez záznamu jde do Pouta.
+    // Vlastnosti (TRAITS): Moudrost, Odvaha, Hravost, Pouto, každá 1–5 pírek. Den s hotovou péčí (c.grown) dá tvorovi jiskry
+    // (c.sk: den → písmena vlastností, '-' = den bez jiskry): jiskru ze hry podle toho, co hráč ten den hrál nejvíc (state.act, sparkTrait,
+    // jen Moudrost, Odvaha, Hravost; den bez her žádnou), a jiskru Pouta za péči (poutoDay: každý POUTO_EVERY. den s péčí, nebo den
+    // s velkou péčí: mazlení, oblíbené jídlo, lék). Nehraní tedy nic nedává (oddíl 23, změna 1. 12. 2026).
     // Pírko navíc za každých SPARK_COST jisker, povaha přidá 1 své vlastnosti, strop TRAIT_MAX a součet TRAITS_CAP. c.pk je nejvyšší
     // stav, který tvor už měl (podlaha, ani sloučení zařízení ho nesníží). Dospělý roste pomalu dál: 1 jiskra týdně jako parťák či strážce.
     const TRAITS = ['m', 'o', 'h', 'p'];
     const TRAIT_INFO = {
-        m: { name: 'Moudrost', icon: 'book-open', grows: 'Roste, když spolu správně odpovídáte v kvízu.' },
-        o: { name: 'Odvaha', icon: 'shield', grows: 'Roste, když dohraješ Bleskovku, Přežití, Bosse týdne, výzvu, turnaj nebo Dobývání.' },
-        h: { name: 'Hravost', icon: 'puzzle', grows: 'Roste, když si spolu hrajete nebo zahraješ minihry dne.' },
-        p: { name: 'Pouto', icon: 'heart', grows: 'Roste, když se mazlíte a pečuješ, i v den, kdy zrovna nehraješ.' }
+        m: { name: 'Moudrost', icon: 'book-open', grows: 'Roste, když správně odpovídáš v kvízu.' },
+        o: { name: 'Odvaha', icon: 'shield', grows: 'Roste, když dohraješ soutěž, třeba Bleskovku.' },
+        h: { name: 'Hravost', icon: 'puzzle', grows: 'Roste, když hraješ minihry nebo si s ním hraješ.' },
+        p: { name: 'Pouto', icon: 'heart', grows: 'Roste, když se o tvora staráš a mazlíš se s ním.' }
     };
     const SPARK_COST = 6;
     const TRAIT_MAX = 5;
     const TRAITS_CAP = 16;
     const ROLE_SPARK_DAYS = 7;
+    // Pouto: jiskra každý 5. den s hotovou péčí, nebo den s velkou péčí (aspoň POUTO_CARE bodů péče: první péče 1, mazlení 2,
+    // oblíbené jídlo 1, lék 2, uspání pro radost 1), nejvýš jedna za den
+    const POUTO_EVERY = 5;
+    const POUTO_CARE = 4;
+    const GAME_TRAITS = ['m', 'o', 'h'];
     // Povaha přidá pírko své vlastnosti a při shodě dne rozhodne, kam jiskra půjde
     const PERS_TRAIT = { zvidava: 'm', klidna: 'm', statecna: 'o', hrava: 'h', vesela: 'h', mazliva: 'p', mlsna: 'p', ospala: 'p' };
     // Záznam dne (state.act[den] = { m, o, h, p }): m = správné odpovědi v klidných hrách (Kvíz dne, Dnešní otázky, trénink, Učení),
@@ -2208,8 +2333,9 @@
         }
         return out;
     };
-    // Jiskry po dnech: písmena vlastností (po sloučení dvou zařízení může mít den i dvě), '*' = den s péčí, o kterém se rozhodne podle záznamu
-    const SPARK_RE = /^(?:\*|[mohp]{1,4})$/;
+    // Jiskry po dnech: písmena vlastností (po sloučení dvou zařízení může mít den i víc), '*' = den s péčí, o kterém se rozhodne podle
+    // záznamu, '-' = den s péčí bez jiskry (nehrálo se a nebyl den Pouta)
+    const SPARK_RE = /^(?:\*|-|[mohp]{1,4})$/;
     const cleanSparks = (raw) => {
         const out = {};
         if (isObject(raw)) for (const day of Object.keys(raw).filter(isDay).sort().slice(-400)) if (typeof raw[day] === 'string' && SPARK_RE.test(raw[day])) out[day] = raw[day];
@@ -2223,22 +2349,33 @@
     };
     // Body dne: správná odpověď půl bodu, dohraná odvážná hra 5 bodů, hraní a péče podle ACT_POINTS
     const actScores = (a) => ({ m: (a.m || 0) / 2, o: (a.o || 0) * 5, h: a.h || 0, p: a.p || 0 });
+    // Jiskra ze hry: Moudrost, Odvaha, nebo Hravost podle bodů dne; při shodě povaha, jinak ze semínka dne. Den bez her: ''.
     const sparkTrait = (a, pers, day) => {
-        if (!a) return 'p';
+        if (!a) return '';
         const s = actScores(a);
-        const best = Math.max(...TRAITS.map(t => s[t]));
-        if (best <= 0) return 'p';
-        const tied = TRAITS.filter(t => s[t] >= best - 1e-9);
+        const best = Math.max(...GAME_TRAITS.map(t => s[t]));
+        if (best <= 0) return '';
+        const tied = GAME_TRAITS.filter(t => s[t] >= best - 1e-9);
         if (tied.length === 1) return tied[0];
         const own = PERS_TRAIT[pers];
         if (own && tied.includes(own)) return own;
-        if (tied.includes('p')) return 'p';
         return tied[hash(`${day}|jiskra`) % tied.length];
     };
     const persOf = (c, id) => { const p = personality(c, id); return p ? p.id : ''; };
     // Dny s hotovou péčí, za které tvor jiskru ještě nedostal (od vylíhnutí a od začátku počítání po dnech, skd)
     const sparkStart = (c) => maxDay(c.hatched, c.skd);
     const pendingSparkDays = (c) => c.grown.filter(day => day >= sparkStart(c) && !(c.sk && c.sk[day]));
+    // Den Pouta: kolikátý den s péčí to je (od začátku počítání; dnešek jako by péče byla hotová), nebo velká péče v záznamu dne
+    const poutoDay = (c, a, day) => {
+        const nth = c.grown.filter(d => d >= sparkStart(c) && d < day).length + 1;
+        return nth % POUTO_EVERY === 0 || Boolean(a && (a.p || 0) >= POUTO_CARE);
+    };
+    // Jiskry dne s péčí: jiskra ze hry a jiskra Pouta ('-' = žádná)
+    const sparkLetters = (state, c, pers, day) => {
+        const a = (state.act || {})[day];
+        return (sparkTrait(a, pers, day) + (poutoDay(c, a, day) ? 'p' : '')) || '-';
+    };
+    const addLetters = (out, letters) => { for (const t of letters) if (has(out, t)) out[t] += 1; };
     // Počty jisker po vlastnostech; act = záznam her (state.act), today = dnešní den se počítá jen „naoko“ (provisional)
     const sparkCounts = (state, c, id, today = '', provisional = true) => {
         const out = { m: 0, o: 0, h: 0, p: 0 };
@@ -2247,10 +2384,9 @@
         const start = sparkStart(c);
         for (const [day, letters] of Object.entries(c.sk || {})) {
             if (day < start || (today && day >= today && !provisional)) continue;
-            if (letters === '*') out[sparkTrait((state.act || {})[day], pers, day)] += 1;
-            else for (const t of letters) out[t] += 1;
+            addLetters(out, letters === '*' ? sparkLetters(state, c, pers, day) : letters);
         }
-        if (provisional) for (const day of pendingSparkDays(c)) if (!today || day <= today) out[sparkTrait((state.act || {})[day], pers, day)] += 1;
+        if (provisional) for (const day of pendingSparkDays(c)) if (!today || day <= today) addLetters(out, sparkLetters(state, c, pers, day));
         return out;
     };
     // Pírka 1–5: základ 1, za každých SPARK_COST jisker jedno, povaha +1; nejvýš TRAIT_MAX a součet TRAITS_CAP. Nikdy pod podlahu c.pk
@@ -2265,8 +2401,8 @@
         return out;
     };
     const traitsOf = (state, c, id, today = '') => (c && c.hatched ? traitsFrom(sparkCounts(state, c, id, today, true), c, id) : null);
-    // Kam by šla dnešní jiskra (info o tvorovi: „Dnešní jiskra zatím: Moudrost“)
-    const todaySpark = (state, c, id, today) => (c && c.hatched && !isAdult(c) ? sparkTrait((state.act || {})[today], persOf(c, id), today) : '');
+    // Co dnes poroste, když bude péče hotová (okno Schopnosti): písmena vlastností, '' = zatím nic
+    const todaySpark = (state, c, id, today) => (c && c.hatched && !isAdult(c) ? sparkLetters(state, c, persOf(c, id), today).replace('-', '') : '');
 
     // Obory: kapky za správné odpovědi (c.kp: téma → kapky) tvorovi doma a parťákovi; sloty se ustálí podle kapek (c.ob, pořadí slotů).
     // 1. obor v dospívání (fáze 4), 2. v dospělosti, sova 3. po SLOT3_DROPS kapkách. Úroveň v tématu: ★ Učeň, ★★ Znalec, ★★★ Mistr.
@@ -2582,11 +2718,11 @@
         if (!days.length && !(c.sk && Object.values(c.sk).includes('*'))) return;
         const sk = { ...(c.sk || {}) };
         const pers = persOf(c, id);
-        for (const day of days) sk[day] = sparkTrait((state.act || {})[day], pers, day);
-        for (const [day, v] of Object.entries(sk)) if (v === '*' && day < today) sk[day] = sparkTrait((state.act || {})[day], pers, day);
+        for (const day of days) sk[day] = sparkLetters(state, c, pers, day);
+        for (const [day, v] of Object.entries(sk)) if (v === '*' && day < today) sk[day] = sparkLetters(state, c, pers, day);
         c.sk = cleanSparks(sk);
     };
-    // Dospělý parťák či strážce: nejvýš jedna jiskra za ROLE_SPARK_DAYS dní, v den, kdy hráč hrál nebo pečoval (state.act)
+    // Dospělý parťák či strážce: nejvýš jedna jiskra za ROLE_SPARK_DAYS dní, v den, kdy hráč hrál (state.act; Pouto dospělého už neroste)
     const settleRoleSparks = (state, today) => {
         for (const [id, since] of [[partnerId(state), state.ptd], [guardianId(state), state.gdd]]) {
             const c = id && state.c[id];
@@ -2597,7 +2733,8 @@
                 if (day < since || day >= today || day < sparkStart(c)) continue;
                 const last = Object.keys(sk).filter(d => d <= day).sort().pop();
                 if (last && dayNum(day) - dayNum(last) < ROLE_SPARK_DAYS) continue;
-                sk[day] = sparkTrait(state.act[day], pers, day);
+                const game = sparkTrait(state.act[day], pers, day);
+                if (game) sk[day] = game;
             }
             c.sk = cleanSparks(sk);
         }
@@ -2683,6 +2820,9 @@
         ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula'
     };
     // Data sběratelské karty (nest-card.js kreslí): vše skutečné z tvora, nic vymyšleného
+    // Póza karty: uložená u karty (c.kr.o), jinak spočítaná ze semínka (mládě s náhledem karty)
+    const hasWings = (sp) => !(SPECIES[sp] && SPECIES[sp].wings === false);
+    const cardPose = (state, id, c) => (c.kr && c.kr.o) || Cards.poseOf(state.seed || 'semeno', id, hasWings(c.sp));
     const cardData = (state, id, today) => {
         const c = state.c[id];
         if (!c || !c.hatched || !c.sp) return null;
@@ -2694,9 +2834,13 @@
         const pers = personality(c, id);
         const best = [...sk.obory].sort((a, b) => b.stars - a.stars || b.drops - a.drops)[0] || null;
         const favs = favsKnown(c);
+        const pose = cardPose(state, id, c);
+        const posed = { pose, expr: Cards.poseExpr(pose) };
         return {
             id, name: c.name || sp.short, sp: c.sp, species: sp.name, short: sp.short, latin: LATIN[c.sp] || '', kind: sp.kind || '', fem: !isMasc(c),
-            tier: sp.tier, phase, phaseName: phaseNames(c.sp)[phase], adult, look: lookOf(c), art: owlArt(lookOf(c), Math.max(1, phase)), eyes: owlArt(lookOf(c), Math.max(1, phase), 'stastne'),
+            tier: sp.tier, phase, phaseName: phaseNames(c.sp)[phase], adult, look: lookOf(c), art: owlArt(lookOf(c), Math.max(1, phase)),
+            // Póza karty (oddíl 24, c.kr.o): výraz přes tělo (otevřené oči = žádný), křídla, zrcadlení, větší, náklon
+            pose: posed.pose, eyes: posed.expr ? owlArt(lookOf(c), Math.max(1, phase), posed.expr) : '', wings: posed.pose.a === 'k' ? wingArt(lookOf(c), Math.max(1, phase)) : '',
             color: col ? { id: col, name: COLORS[col].name, tier: COLORS[col].tier, hex: COLORS[col].hex, loc: COLORS[col].loc } : null,
             hatched: c.hatched, serial: sk.serial, ordinal: sk.ordinal, personality: pers ? pers.name : '', persText: pers ? pers.text : '',
             traits: sk.traits, talent: sk.talent, obor: best, obory: sk.obory, sentence: sk.sentence, fact: sp.fact, sign: sk.sign,
@@ -2858,6 +3002,11 @@
                 if (kind === 'g' && cardMilestone(state, c, id, today)) rollCard(state, id, 'm', today);
             } else if (!kinds.includes('m') && cardMilestone(state, c, id, today)) rollCard(state, id, 'm', today);
         }
+        // Póza karty se ustálí u každé karty (i u dřívějších, zpětně ze semínka) a už se nemění
+        for (const id of Object.keys(state.c)) {
+            const c = state.c[id];
+            if (c.kr && c.kr.r && c.kr.r.length && !c.kr.o) c.kr = Cards.clean({ ...c.kr, o: Cards.poseOf(ensureSeed(state), id, hasWings(c.sp)) });
+        }
         const ka = { ...(state.ka || {}) };
         for (const c of Object.values(state.c)) for (const [style, day] of Object.entries((c.kr && c.kr.s) || {})) ka[style] = minDay(ka[style], day);
         if (Object.keys(ka).length) state.ka = Cards.cleanAlbum(ka);
@@ -2956,12 +3105,13 @@
     const isChristmas = (day) => { const season = seasonOf(day); return Boolean(season) && season.id === 'vanoce'; };
     // Obrázky: tělo sovy podle druhu, fáze a výrazu; vejce podle tvaru (barvu doplní třída nest-ui.js)
     // Místo druhu jde dát i vzhled druh~barva (lookOf): dospělý (fáze 5) v barvě má obrázky v icons/hnizdo/barvy (scripts/hnizdo-barvy.py),
-    // dospívající (fáze 4) jen nádech běžné barvy; jinde (a u barvy bez obrázku) původní obrázek
+    // mládě až dospívající (fáze 2–4) jen nádech běžné či vzácné barvy; jinde (a u barvy bez obrázku) původní obrázek
     const colorPath = (look, phase) => {
         const { sp: own, col } = parseLook(look);
         const sp = artSp(own);
         const p = Math.max(1, Math.min(5, phase));
-        const ok = col && col !== 'puvodni' && colorReady(col, sp) && (p === 5 || (p === 4 && COLORS[col].tier === 'bezne'));
+        // Nádech mladších (oddíl 26): fáze 2–4 mají obrázky běžných a vzácných barev (vzácné slaběji), třpytivá a vzory jen dospělý
+        const ok = col && col !== 'puvodni' && colorReady(col, sp) && (p === 5 || (p >= 2 && p <= 4 && ['bezne', 'vzacne'].includes(COLORS[col].tier)));
         return { sp, p, col: ok ? col : '' };
     };
     // Druh, jehož obrázky se kreslí: tvor, který ještě nemá vlastní obrázky, může dostat zástupné (SPECIES[…].stand: druh), vejce stejně
@@ -3004,7 +3154,7 @@
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
-        DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devGive,
+        DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
@@ -3013,12 +3163,12 @@
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, album, albumKeys, maskArt,
+        hasColors, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
         // Oddíl 23: schopnosti
-        TRAITS, TRAIT_INFO, SPARK_COST, TRAIT_MAX, TRAITS_CAP, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, todaySpark,
+        TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, todaySpark,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,

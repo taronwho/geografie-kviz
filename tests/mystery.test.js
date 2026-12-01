@@ -248,7 +248,7 @@ test('napojení: modul v index.html, service workeru, nasazení a Tailwindu; sch
     const Tips = require('../tips.js');
     assert.equal(Tips.BY_ID.get('tajemna').action.kind, 'mystery');
     // Řádek mezi dnešními výzvami na záložce Dnes (třetí, mezi Řetězovkou a Bossem); včerejší odpověď je zvlášť mezi příležitostnými pruhy
-    assert.match(read('app.js'), /\[quizHomeCard\(\), chainHomeTile\(\), mysteryHomeCard\(\), minisHomeRow\(\), bossHomeTile\(\)\]/);
+    assert.match(read('app.js'), /\[(?:midnightHomeTile\(\), )?quizHomeCard\(\), chainHomeTile\(\), mysteryHomeCard\(\), minisHomeRow\(\), bossHomeTile\(\)\]/);
     assert.match(read('app.js'), /const reveal = Mystery \? mysteryRevealView\(\) : null;/);
     assert.match(read('app.js'), /id: 'mystery-reveal'[\s\S]{0,400}Mystery\.homeText\(reveal\)/, 'řádek Včerejší záhada na záložce Dnes');
     assert.match(read('docs/SUPABASE.md'), /## Tajemná otázka dne \(schéma 19\)/);
@@ -1036,4 +1036,66 @@ test('riddleOf: záložní nápovědy z dat tématu – nejbližší známé mí
     // Fakta bez prozrazení: Banán bez čeledi banánovníkovitých
     const banana = riddleFor('jidlo', 'Banán').riddle.extra;
     assert.ok(!banana || !banana.facts.some(fact => /banán/i.test(fact.value)), JSON.stringify(banana));
+});
+
+// Tajemná otázka 1. 12. 2026 – Robin van Persie (sport): 4. a 5. nápověda „Naposledy hrál za klub [***].“ a „Nyní působí v klubu [***]
+// jako asistent trenéra a hlavní trenér [***]16.“, přitom 3. nápověda říká Kluby: Feyenoord – „V tajemné otázce nemůžou být zakryté
+// zásadní věci, které jsou kořenem nápovědy, ty týmy tam právě musí být vidět. Obecně to tak musí být.“ Od OPEN_TEXT_FROM (už 1. 12.)
+// se zakrývá jen odpověď; nápovědy a jejich pořadí zůstanou (den je rozehraný), dřívější dny beze změny. Popis je úvod článku
+// v podobě, jakou hráč viděl (odpověď zakrytá už quiz-core).
+const persieRound = () => {
+    const ctx = contextOf('sport');
+    const item = ctx.items.find(entry => entry.q === 'Q2339');
+    const question = questionOf(item, ctx);
+    const facts = ctx.topic.facts(item, ctx, 'result');
+    const questionText = '[***] je nizozemský fotbalový trenér a bývalý útočník, reprezentant Nizozemska. Naposledy hrál za klub Feyenoord. '
+        + 'Nyní působí v klubu Feyenoord jako asistent trenéra a hlavní trenér Feyenoord U16.';
+    const excerpt = 'S Manchesterem United získal v roce 2013 anglický titul.';
+    return roundData({
+        topic: 'sport', id: item.q, name: item.n, category: item.c, typeLabel: item.ty, coords: null, question, questionText, leadFacts: [],
+        hints: [{ key: 'excerpt', kind: 'excerpt', text: excerpt }, { key: 'visual', kind: 'visual', spec: { type: 'timeline' }, label: 'časová osa', icon: 'calendar' },
+            { key: 'facts', kind: 'facts', facts: [{ label: 'Kluby', value: 'Feyenoord' }] }, { key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }],
+        riddle: M.riddleOf(item, { ctx, question, typeLabel: item.ty, facts, year: 2026, day: '2026-12-01', texts: [questionText, excerpt] })
+    });
+};
+test('od OPEN_TEXT_FROM (1. 12. 2026, Robin van Persie): kluby a místa v textových nápovědách vidět, zakrytá jen odpověď, žádné „[***]16“', () => {
+    assert.equal(M.OPEN_TEXT_FROM, '2026-12-01');
+    // Dnešní otázka: téma a položka dne 1. 12. 2026
+    const topicIds = fs.readdirSync(path.join(ROOT, 'topics')).filter(file => file.endsWith('.js')).map(file => file.replace(/\.js$/, ''));
+    assert.equal(M.topicForDay('2026-12-01', topicIds), 'sport');
+    assert.equal(M.pickItem('2026-12-01', 'sport', core.itemsAsOf(contextOf('sport').items, '2026-12-01')).n, 'Robin van Persie');
+    const texts = (clues) => clues.flatMap(clue => clue.parts.filter(part => part.type === 'text').map(part => part.text));
+    const rest = (clues) => JSON.stringify(clues.map(clue => [clue.title, clue.parts.map(part => (part.type === 'text' ? 'text' : part))]));
+    // Do 30. 11. přísné zakrytí jako dřív
+    const legacy = texts(M.buildClues(persieRound(), { topicTitle: 'Sport', day: '2026-11-30' }));
+    assert.ok(legacy.includes('Naposledy hrál za klub [***].'), legacy.join(' | '));
+    for (const day of ['2026-12-01', '2026-12-02']) {
+        const clues = M.buildClues(persieRound(), { topicTitle: 'Sport', day });
+        const strict = M.buildClues(persieRound(), { topicTitle: 'Sport', day, strictText: true });
+        assert.equal(rest(clues), rest(strict), `${day}: stejné nápovědy ve stejných hodinách, jen text odkrytý`);
+        assert.ok(texts(strict).includes('Naposledy hrál za klub [***].'), texts(strict).join(' | '));
+        const shown = texts(clues);
+        assert.ok(shown.includes('Naposledy hrál za klub Feyenoord.'), shown.join(' | '));
+        assert.ok(shown.some(text => text.includes('Nyní působí v klubu Feyenoord jako asistent trenéra a hlavní trenér Feyenoord U16.')), shown.join(' | '));
+        assert.ok(shown.includes('[***] je nizozemský fotbalový trenér a bývalý útočník, reprezentant Nizozemska.'), 'stát vidět, odpověď zakrytá');
+        assert.ok(shown.includes('S Manchesterem United získal v roce 2013 anglický titul.'), 'klub a letopočet vidět');
+        assert.ok(!/Persie|Robin/.test(JSON.stringify(clues)), `${day}: odpověď nikde`);
+        assert.ok(!shown.some(text => /\[\*\*\*\][\p{L}\p{N}]|\*{4}/u.test(text)), `${day}: žádné zbytky slov ani zakryté letopočty`);
+    }
+});
+
+test('openText a openMask: z přísně zakrytého textu se ukáže text zakrytý jen kvůli odpovědi (tvary, odvozeniny), nic napůl', () => {
+    const stems = (name, accepted = [name]) => M.answerStemsOf({ name, question: { accepted } });
+    const open = (raw, name, accepted) => M.openText(M.strongMask(raw), [raw], stems(name, accepted));
+    assert.equal(M.strongMask('Hlavní trenér Feyenoord U16.'), 'Hlavní trenér [***]16.', 'přísné zakrytí rozbilo slovo');
+    assert.equal(open('Hlavní trenér Feyenoord U16.', 'Robin van Persie'), 'Hlavní trenér Feyenoord U16.');
+    assert.equal(open('Hrál za Real Madrid a Juventus FC v letech 2001–2009.', 'Zinédine Zidane'), 'Hrál za Real Madrid a Juventus FC v letech 2001–2009.');
+    // Pojistka: odvozenina a tvar odpovědi uprostřed věty zůstanou zakryté (francouzský u Francie), druh na začátku věty ne
+    assert.equal(open('Je to francouzská trikolóra, ve Francii jí říkají tricolore, německá je jiná.', 'Francie', ['Francie', 'Francouzská republika']),
+        'Je to [***] trikolóra, ve [***] jí říkají tricolore, německá je jiná.');
+    assert.equal(open('Dalekohled na oběžné dráze Země.', 'Hubbleův vesmírný dalekohled'), 'Dalekohled na oběžné dráze Země.');
+    // Závorka v názvu je jen rozlišení: Michelangelo u Piety (Michelangelo) zůstane
+    assert.equal(open('Dílo od Michelangela Buonarrotiho z let 1498–1500.', 'Pieta', ['Pieta', 'Pieta (Michelangelo)']), 'Dílo od Michelangela Buonarrotiho z let 1498–1500.');
+    // Text, který v textech otázky není, zůstane, jak byl
+    assert.equal(M.openText('Hrál za [***].', ['Něco jiného.']), 'Hrál za [***].');
 });

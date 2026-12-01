@@ -1,9 +1,11 @@
 # Barevné varianty super vzácných tvorů Hnízda (docs/SOVICKA.md oddíl 19, nest.js COLORS): přebarvení hotových obrázků
 # icons/hnizdo/hnizdo-<druh>-<4|5>[-<výraz>|-kridla].webp → icons/hnizdo/barvy/hnizdo-<druh>-<fáze>[-<výraz>|-kridla]-<barva>.webp
-#  - Sovy barvy nemají (jen tvorové s tier 'super'). Barva se ustálí v dospělosti (fáze 5, všechny barvy); dospívající (fáze 4) má jen
-#    nádech běžné barvy, ke které se kloní (jen běžné barvy): barví se od hlavy, plnou barvu má horní část těla a dolů plynule
-#    odezní (TINT_TOP, TINT_FADE v podílu výšky tvora); prosté smíchání by dalo šedohnědou a částečné otočení odstínu zavádí
-#    (zelená → levandulová přes tyrkysovou). Fáze 1–3 zůstávají v původních barvách.
+#  - Sovy barvy nemají (jen tvorové s tier 'super'). Barva se ustálí v dospělosti (fáze 5, všechny barvy); mladší mají jen nádech
+#    (od 1. 12. 2026 už od mláděte, docs/SOVICKA.md oddíl 26): běžné barvy, ke které se kloní, a jemný nádech vzácné (Rubínová,
+#    Ledová), když k ní tvor míří. Síla podle fáze (TINT_PHASE: mládě velmi slabě, odrostlé mládě slabě, dospívající výrazně),
+#    vzácná slaběji (TINT_RARE). Barví se od hlavy, plnou barvu má horní část těla a dolů plynule odezní (TINT_TOP, TINT_FADE
+#    v podílu výšky tvora); prosté smíchání by dalo šedohnědou a částečné otočení odstínu zavádí (zelená → levandulová přes
+#    tyrkysovou). Holátko (fáze 1) zůstává v původních barvách.
 #  - Obrázky mají stejný rám, posun i průhlednost jako původní, takže masky scény (<obrázek>-scena.webp) a prolínání platí beze změny;
 #    výrazy zůstávají vrstvy jen s očima (víčka mají barvu těla, proto se přebarví i ony) a křídla vrstva jen s křídly.
 #  - Co se přebarví: jen plocha uvnitř obrysu (maska scény) a v ní jen „tělo“ podle pravidel druhu (SPECIES níže): odstín (OKLCh)
@@ -13,7 +15,7 @@
 #  - Přebarvení drží stínování a sytost: v OKLab se odstín posune k cílovému (rozdíly odstínů těla se zachovají, jen zúžené),
 #    sytost se přepočítá poměrem k průměru těla a světlost se posune o krok barvy. Žádné prosté otočení odstínu.
 #  - Třpytivá barva má navíc jemně zesílené odlesky; vlastní třpyt (jiskřičky) dělá hra v CSS (src/input.css .hn-sparkle).
-# Spuštění: python3 scripts/hnizdo-barvy.py [druh …] [--colors=barva,…] [--preview=soubor.png] [--dark] [--only-preview]   (Pillow, numpy, opencv; druhy paralelně)
+# Spuštění: python3 scripts/hnizdo-barvy.py [druh …] [--colors=barva,…] [--phases=2,3,…] [--preview=soubor.png] [--tints=soubor.png] [--dark] [--only-preview]   (Pillow, numpy, opencv; druhy paralelně)
 import os, sys
 import numpy as np
 import cv2
@@ -42,8 +44,13 @@ COLORS = {
     'zlata': {'h': 84, 'c': 0.14, 'l': 0.06, 'shine': 1},
 }
 COMMON = ['pulnocni', 'mechova', 'koralova', 'levandulova', 'slunecna', 'mandarinkova', 'tyrkysova', 'ruzova', 'cokoladova', 'popelava']
+RARE = ['rubinova', 'ledova']
 TINT_TOP = 0.3
 TINT_FADE = 0.78
+# Síla nádechu mladších fází (dospívající plně jako dřív) a vzácné barvy (jen jemná nápověda, ať nic přesně neprozradí)
+TINT_PHASE = {2: 0.3, 3: 0.55, 4: 1.0}
+TINT_RARE = 0.6
+PHASES = (2, 3, 4, 5)
 
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a černé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax); thick = jen tlusté tmavé plochy (ne obrys);
@@ -226,10 +233,15 @@ def species_frames(sp, phase):
     return base, names
 
 
-def build(sp, colors=None, write=True):
+def phase_colors(phase):
+    """Barvy, které má fáze: dospělý všechny, mladší nádechy běžných a vzácných barev."""
+    return list(COLORS) if phase == 5 else COMMON + RARE
+
+
+def build(sp, colors=None, write=True, phases=PHASES):
     rule = SPECIES[sp]
     made = {}
-    for phase in (4, 5):
+    for phase in phases:
         base, names = species_frames(sp, phase)
         body = load(base)
         scene = load(f'{base}-scena')[..., 3] / 255
@@ -241,7 +253,7 @@ def build(sp, colors=None, write=True):
         sel = w_b > 0.6
         ref = {'h': float(np.degrees(np.arctan2(np.median(lab_b[..., 2][sel]), np.median(lab_b[..., 1][sel]))) % 360) if sel.any() else 0.0,
                'c': float(np.median(C_b[sel])) if sel.any() else 0.05, 'L': float(np.median(lab_b[..., 0][sel])) if sel.any() else 0.5}
-        # Nádech dospívajícího: plná barva nahoře, dolů odezní (podle obrysu těla, stejné pro tělo, výrazy i křídla)
+        # Nádech mladších: plná barva nahoře, dolů odezní (podle obrysu těla, stejné pro tělo, výrazy i křídla)
         rows = np.nonzero((body[..., 3] > 127).any(axis=1))[0]
         top, height = rows.min(), rows.max() - rows.min() + 1
         y = (np.arange(body.shape[0], dtype=np.float32) - top) / height
@@ -260,9 +272,10 @@ def build(sp, colors=None, write=True):
             w, lab, C, h = body_weight(img[..., :3], rule, thick)
             w = w * inside * (1 - prot)
             for col in (colors or COLORS):
-                if phase == 4 and col not in COMMON: continue
+                if col not in phase_colors(phase): continue
                 target = {**COLORS[col], **rule.get('over', {}).get(col, {})}
-                rgb = recolor(img[..., :3], w, lab, C, h, rule, target, ref, tint4 if phase == 4 else 1.0)
+                strength = 1.0 if phase == 5 else tint4 * TINT_PHASE[phase] * (TINT_RARE if col in RARE else 1.0)
+                rgb = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'
                 made[out_name] = arr
@@ -274,8 +287,8 @@ def build(sp, colors=None, write=True):
 
 
 def build_one(args):
-    sp, colors = args
-    build(sp, colors)
+    sp, colors, phases = args
+    build(sp, colors, phases=phases)
     return sp
 
 
@@ -301,6 +314,36 @@ def preview(path, species, dark=False):
     print(path)
 
 
+def tints_preview(path, species, dark=False, colors=('pulnocni', 'koralova', 'mechova', 'slunecna', 'rubinova', 'ledova')):
+    """Nádechy podle fáze: řádek = druh, skupiny sloupců = barva (původní a několik barev), v každé fáze 2–5."""
+    from PIL import ImageDraw
+    cell = 96
+    groups = ['puvodni'] + list(colors)
+    gap = 14
+    bg = (30, 34, 40) if dark else (246, 241, 230)
+    width = len(groups) * (4 * cell + gap) + 90
+    sheet = Image.new('RGB', (width, cell * len(species) + 44), bg)
+    d = ImageDraw.Draw(sheet)
+    fg = (230, 230, 230) if dark else (40, 40, 40)
+    for g, col in enumerate(groups):
+        x0 = 90 + g * (4 * cell + gap)
+        d.text((x0 + 4, 4), col, fill=fg)
+        for k, phase in enumerate((2, 3, 4, 5)):
+            d.text((x0 + k * cell + 4, 22), f'fáze {phase}', fill=fg)
+    for i, sp in enumerate(species):
+        d.text((6, 44 + i * cell + cell // 2 - 6), sp, fill=fg)
+        for g, col in enumerate(groups):
+            x0 = 90 + g * (4 * cell + gap)
+            for k, phase in enumerate((2, 3, 4, 5)):
+                name = f'hnizdo-{sp}-{phase}'
+                src = os.path.join(OUT, f'{name}-{col}.webp')
+                if col == 'puvodni' or not os.path.exists(src): src = os.path.join(SRC, name + '.webp')
+                im = Image.open(src).convert('RGBA').resize((cell, cell), Image.LANCZOS)
+                sheet.paste(im, (x0 + k * cell, 44 + i * cell), im)
+    sheet.save(path)
+    print(path)
+
+
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opts = dict(a[2:].split('=', 1) if '=' in a else (a[2:], '1') for a in sys.argv[1:] if a.startswith('--'))
@@ -312,6 +355,9 @@ if __name__ == '__main__':
         with Pool(min(len(species), max(1, (os.cpu_count() or 2)))) as pool:
             # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)
             only = [c for c in opts['colors'].split(',') if c in COLORS] if 'colors' in opts else None
-            for sp in pool.imap_unordered(build_one, [(sp, only) for sp in species]):
+            # --phases=2,3 jen vybrané fáze
+            phases = tuple(int(p) for p in opts['phases'].split(',') if p in '2345') if 'phases' in opts else PHASES
+            for sp in pool.imap_unordered(build_one, [(sp, only, phases) for sp in species]):
                 print(sp, flush=True)
     if 'preview' in opts: preview(opts['preview'], species, 'dark' in opts)
+    if 'tints' in opts: tints_preview(opts['tints'], species, 'dark' in opts)

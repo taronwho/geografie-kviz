@@ -9,6 +9,8 @@
     const { W, H, fam, text, textWidth, fitSize, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf,
         shadow, noShadow, linear, radial, holo, TRAIT_ORDER, TRAIT_NAMES, starText, textsOf, signBadge } = C.helpers;
     const P = (d) => new root.Path2D(d);
+    // 4. pád za „jde o“ (Hnízdní noviny): jde o super vzácného tvora, o vzácnou sovu
+    const TIER_ACC = { 'běžný druh': 'běžný druh', 'vzácný druh': 'vzácný druh', 'super vzácný tvor': 'super vzácného tvora', 'vzácná sova': 'vzácnou sovu' };
     const rad = (deg) => deg * Math.PI / 180;
 
     // ---------- Společné pomůcky stylů ----------
@@ -427,7 +429,7 @@
         text(ctx, 'S', cx, 618 + 66, F('playfair', 84, INK, { weight: 900 }));
         const sw = textWidth(ctx, 'S', F('playfair', 84, INK, { weight: 900 })) + 8;
         let y = 618;
-        let box = justify(ctx, [[lead, body], [`${i.species.toUpperCase()}.`, bold], [`Redakce ověřila: jde o ${i.tierWord}, evidenční číslo ${i.serial}.`, body]], cx, y, cw, 170, 1.32, { indent: { lines: 3, by: sw }, minScale: 0.8 });
+        let box = justify(ctx, [[lead, body], [`${i.species.toUpperCase()}.`, bold], [`Redakce ověřila: jde o ${TIER_ACC[i.tierWord] || i.tierWord}, evidenční číslo ${i.serial}.`, body]], cx, y, cw, 170, 1.32, { indent: { lines: 3, by: sw }, minScale: 0.8 });
         y += box.height + 8;
         const second = [[`Podle chovatelů je ${i.name} povahou`, body], [` ${(d.personality || 'tajemná').toUpperCase()}.`, bold]];
         if (d.favs.length) second.push([` Nejradši má ${d.favs.join(' a ')}.`, body]);

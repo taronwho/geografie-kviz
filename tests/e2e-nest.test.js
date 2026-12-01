@@ -698,7 +698,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             assert.equal((await petInfo(sleepy.tab, owl)).pet, 'rozespala');
             // Pootevřené oko je vrstva jen s jedním okem (-mrk), ne tělo s maskou přes půl obličeje (druhé oko by zprůsvitnělo)
             assert.match(await sleepy.tab.getAttribute(`${owl} .hn-pe-wink`, 'src'), /-mrk\.webp$/, 'pootevřené oko');
-            assert.match(await sleepy.tab.textContent('[data-nest-fx] .hn-say'), /^(Mhm…|Chrr…)$/);
+            assert.match(await sleepy.tab.textContent('[data-nest-fx] .hn-speech'), /^(Mhm…|Chrr…)$/);
             assert.deepEqual(sleepy.problems, []);
             await sleepy.context.close();
         });
@@ -1012,6 +1012,49 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.waitForSelector(cardSel('decka'));
             assert.match(await tab.textContent(cardSel('decka')), /5×/);
             await assertFits(tab, `panel Vývojář s novými nástroji ${colorScheme}`);
+            // Barva tvora: mladý dráček rovnou dospělý v kostlivém vzoru (mřížka náhledů v barvách druhu)
+            await tab.click('#dialog-overlay [data-nest-dev="phase"][data-value="3"]');
+            await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="3"]');
+            await tab.click('#dialog-overlay [data-nest-dev="species"][data-value="dracek"]');
+            await tab.waitForSelector('#dialog-overlay [data-dev-col="kostliva"]');
+            assert.ok(await tab.$$eval('#dialog-overlay [data-dev-col]', els => els.length) >= 14, 'všechny barvy druhu včetně zlaté a vzoru');
+            assert.equal(await tab.$('#dialog-overlay [data-dev-col="duhova"]'), null, 'vzor jiného druhu ne');
+            await tab.click('#dialog-overlay [data-dev-col="kostliva"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-nest-dev="color"]'), /Dospělý v této barvě/);
+            await tab.click('#dialog-overlay [data-nest-dev="color"]');
+            await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="5"]');
+            s = await nestState(tab);
+            const drak = Nest.nestId(s);
+            assert.equal(s.c[drak].col, 'kostliva');
+            assert.ok(s.c[drak].kr && s.c[drak].kr.r.length, 'dospělý dostal kartu');
+            // Karty: vyleštit hned (bez peříček a úkolu) s animací, pak styl karty z mřížky a ukázka odhalení
+            await tab.waitForSelector('#dialog-overlay [data-dev-card-thumb] img', { timeout: 30000 });
+            await tab.selectOption('#dialog-overlay select[data-dev-field="cardId"]', drak);
+            await tab.click('#dialog-overlay [data-nest-dev="card-polish"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-polish] [data-polish-pick]');
+            const pick = await tab.$eval('#dialog-overlay [data-polish-pick]', el => el.dataset.polishPick);
+            await tab.click(`#dialog-overlay [data-polish-pick="${pick}"]`);
+            await tab.click('#dialog-overlay [data-polish-dev]');
+            await tab.waitForSelector('#dialog-overlay [data-card-polishing][data-open] [data-polish-stage][data-flipped]', { timeout: 30000 });
+            assert.equal((await nestState(tab)).c[drak].card, pick, 'vyleštěno hned');
+            await closeDialog(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="dev"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"]');
+            await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"][aria-pressed="true"]');
+            s = await nestState(tab);
+            assert.equal(s.c[drak].card, 'koruna');
+            assert.equal(s.c[drak].col, 'kostliva', 'barva zůstala');
+            assert.ok(s.ka.koruna, 'album stylů');
+            await tab.selectOption('#dialog-overlay select[data-dev-field="reveal"]', 'polarni');
+            await tab.click('#dialog-overlay [data-nest-dev="card-reveal"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal="extremni"]');
+            await tab.click('#dialog-overlay [data-reveal-flip]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
+            assert.equal((await nestState(tab)).c[drak].card, 'koruna', 'ukázka nic neuloží');
+            await tab.click('#dialog-overlay [data-reveal-do]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-dev]');
             // Vrátit můj postup v Nastavení vrátí Hnízdo
             await closeDialog(tab);
             await tab.click('#btn-home');
@@ -1167,8 +1210,10 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
                 const spot = document.querySelector('[data-nest-stage] [data-action="nest-pet"]');
                 return { srcs: [...spot.querySelectorAll('img')].map(el => el.getAttribute('src')), label: spot.getAttribute('aria-label'), head: document.querySelector('#nest-screen').textContent };
             });
-            assert.ok(info.srcs.includes(`icons/hnizdo/hnizdo-${sp}-${phase}.webp`), `${sp}: tělo ${info.srcs}`);
-            assert.ok(info.srcs.includes(`icons/hnizdo/hnizdo-${sp}-${phase}-zavrene.webp`), `${sp}: mrknutí (vrstva s očima)`);
+            // Od mláděte s nádechem barvy, ke které se tvor kloní (docs/SOVICKA.md oddíl 26: icons/hnizdo/barvy/…-<barva>.webp)
+            const own = (tail) => info.srcs.some(src => new RegExp(`^icons/hnizdo/(barvy/)?hnizdo-${sp}-${phase}${tail}(-[a-z]+)?\\.webp$`).test(src) && (phase > 1 || !src.includes('/barvy/')));
+            assert.ok(own(''), `${sp}: tělo ${info.srcs}`);
+            assert.ok(own('-zavrene'), `${sp}: mrknutí (vrstva s očima)`);
             assert.ok(info.srcs.filter(src => /\/hnizdo-[a-z]+-\d/.test(src)).every(src => src.includes(`/hnizdo-${sp}-${phase}`)), `${sp}: jen obrázky druhu (${info.srcs})`);
             assert.match(info.label, Nest.SPECIES[sp].g === 'f' ? /pohlaď ji/ : /pohlaď ho/, `${sp}: rod v popisku`);
             assert.ok(info.head.includes('Jiskra'), `${sp}: jméno v záhlaví`);
@@ -1322,6 +1367,81 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         });
     }
 
+    // Bublina s textem a myšlenková bublina („?“, „Hmpf!“) u tvora (hlášení 1. 12. 2026: vlevo nahoře jen malá bublina a pod ní prázdný
+    // tmavohnědý obdélník; pet bublina sdílela třídu .hn-say s rámečkem „Pamatuju si“). Bublina leží celá ve scéně, má šířku, obal
+    // bubliny nemá vlastní pozadí, u malého i velkého tvora na 360×640 i 390×780 tmavě.
+    for (const [viewport, sp, phase] of [[{ width: 360, height: 640 }, 'zelvicka', 5], [{ width: 390, height: 780 }, 'zelvicka', 5], [{ width: 360, height: 640 }, 'dracek', 2], [{ width: 390, height: 780 }, 'pstros', 5]]) {
+        await t.test(`bublina tvora je celá ve scéně: ${sp} ${phase}, ${viewport.width}×${viewport.height} tmavě`, async () => {
+            const { context, tab, problems } = await open({ viewport, colorScheme: 'dark', reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp, phase })) });
+            await tab.click('#nest-row');
+            await tab.waitForSelector('[data-nest-stage] [data-nest-creature]');
+            const spot = await creatureAt(tab);
+            // Klepání: po mnoha klepnutích tvor řekne „Hmpf!“ (bublina s textem)
+            for (let i = 0; i < 14; i++) await tab.mouse.click(spot.x, spot.y);
+            await tab.waitForFunction(() => [...document.querySelectorAll('[data-nest-fx] .hn-speech > span')].some(el => Number(getComputedStyle(el.parentElement).opacity) > 0.95), null, { timeout: 4000 });
+            const boxes = await tab.evaluate(() => {
+                const stage = document.querySelector('[data-nest-stage]').getBoundingClientRect();
+                return [...document.querySelectorAll('[data-nest-fx] .hn-speech')].filter(el => Number(getComputedStyle(el).opacity) > 0.95).map(el => {
+                    const r = el.firstElementChild.getBoundingClientRect();
+                    const bg = getComputedStyle(el).backgroundColor;
+                    return { text: el.textContent, w: r.width, h: r.height, inside: r.left >= stage.left && r.right <= stage.right && r.top >= stage.top && r.bottom <= stage.bottom, bg, styled: el.hasAttribute('style') };
+                });
+            });
+            assert.ok(boxes.length, 'aspoň jedna bublina');
+            for (const b of boxes) {
+                assert.ok(b.w > 12 && b.h > 8, `bublina má šířku a výšku: ${JSON.stringify(b)}`);
+                assert.ok(b.inside, `bublina je celá ve scéně: ${JSON.stringify(b)}`);
+                assert.ok(/rgba\(0, 0, 0, 0\)|transparent/.test(b.bg), `obal bubliny bez pozadí (žádný prázdný obdélník): ${b.bg}`);
+            }
+            assert.equal(await tab.$('[data-nest-fx] .hn-petfx .hn-say'), null, 'třída rámečku „Pamatuju si“ se na bublinu nepoužívá');
+            if (SHOTS && viewport.width === 390) await tab.screenshot({ path: path.join(SHOTS, `bublina-${sp}-${viewport.width}.png`) });
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
+    // Panel tvora pod Sovím lesem (hlášení 1. 12. 2026: text se lámal po slabikách vedle tlačítek): jméno, druh a povaha mají celou
+    // šířku, tlačítka Dárek a Do hnízda jsou pod nimi v jednom řádku a nepřekrývají se; jméno je na jednom řádku, nic se neposouvá
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        await t.test(`panel tvora v lese: dárek a do hnízda pod jménem, ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
+            // Semínko, se kterým má tvor v lese dnes dárek; hnízdo prázdné (jde vzít domů)
+            let state = null;
+            for (let i = 0; i < 200 && !state; i++) {
+                const cand = creatureSeed({ sp: 'zelvicka', phase: 5, forest: ['dracek'] });
+                cand.seed = `les${i}`;
+                cand.c['les-0'].name = 'Hvězdička';
+                cand.c['e-prvni'].w = 'forest';
+                if (Nest.giftReady(Nest.parse(cand), 'les-0', day)) state = cand;
+            }
+            assert.ok(state, 'semínko s dárkem');
+            const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(state) });
+            await tab.click('#nest-row');
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="les-0"]');
+            await tab.click('[data-action="nest-owl"][data-id="les-0"]');
+            await tab.waitForSelector('[data-forest-card] [data-action="nest-gift"]');
+            await tab.waitForSelector('[data-forest-card] [data-action="nest-bring"]');
+            const info = await tab.evaluate(() => {
+                const card = document.querySelector('[data-forest-card]');
+                const name = card.querySelector('[data-forest-name]');
+                const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
+                const rect = (el) => el.getBoundingClientRect();
+                const gift = rect(card.querySelector('[data-action="nest-gift"]'));
+                const bring = rect(card.querySelector('[data-action="nest-bring"]'));
+                const head = rect(card.querySelector('[data-action="nest-owl-info"]'));
+                return { nameLines: lines(name), overlap: !(gift.right <= bring.left || bring.right <= gift.left || gift.bottom <= bring.top || bring.bottom <= gift.top), sameRow: Math.abs(gift.top - bring.top) < 2, below: gift.top >= head.bottom - 1, wide: head.width / rect(card).width, wrapAnywhere: [...card.querySelectorAll('*')].some(el => getComputedStyle(el).overflowWrap === 'anywhere') };
+            });
+            assert.equal(info.nameLines, 1, `jméno na jednom řádku: ${JSON.stringify(info)}`);
+            assert.ok(!info.overlap && info.sameRow && info.below, `tlačítka pod jménem v jednom řádku, nepřekrývají se: ${JSON.stringify(info)}`);
+            assert.ok(info.wide > 0.9, 'jméno a povaha mají celou šířku');
+            assert.ok(!info.wrapAnywhere, 'slova se nelámou uprostřed');
+            await assertFits(tab, `les ${viewport.width} ${colorScheme}`);
+            if (SHOTS && viewport.width === 390 && colorScheme === 'dark') await tab.screenshot({ path: path.join(SHOTS, 'les-panel-390-dark.png') });
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`tvorové se vejdou: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
             const name = `${viewport.width}-${colorScheme}`;
@@ -1435,7 +1555,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         });
         assert.equal(info.place, 'krmitko');
         assert.ok(info.bg.some(s => /krmitko-den\.webp$/.test(s)), `pozadí ${info.bg}`);
-        assert.ok(info.bg.includes('icons/hnizdo/hnizdo-hyl-3.webp'), `hýlek ${info.bg}`);
+        assert.ok(info.bg.some(src => /^icons\/hnizdo\/(barvy\/)?hnizdo-hyl-3(-[a-z]+)?\.webp$/.test(src)), `hýlek ${info.bg}`);
         assert.ok(Math.abs(info.spot - 0.527) < 0.01, `box hýlka ${info.spot}`);
         assert.match(info.head, /Červánek/);
         assert.match(info.head, /Odrostlé mládě/);
@@ -1655,8 +1775,8 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await tab.waitForSelector('[data-cure-ghost]', { state: 'detached', timeout: 3000 });
         await tab.waitForSelector('[data-nest-sick]', { state: 'detached' });
         await tab.waitForSelector('[data-nest-fx] [data-pet-fx="uleva"] .hn-heal-glow', { state: 'attached' });
-        await tab.waitForSelector('[data-nest-fx] .hn-say', { state: 'attached' });
-        assert.match(await tab.textContent('[data-nest-fx] .hn-say'), /Uf, díky!/);
+        await tab.waitForSelector('[data-nest-fx] .hn-speech', { state: 'attached' });
+        assert.match(await tab.textContent('[data-nest-fx] .hn-speech'), /Uf, díky!/);
         assert.ok(await tab.$('[data-nest-creature].hn-do-cure'), 'tvor si oddechne (hnRelief)');
         const s = await nestState(tab);
         assert.ok(s.c['e-prvni'].cured.bricho, 'vyléčeno');
@@ -1745,6 +1865,116 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         }
     });
 
+    // Přetažení každého druhu karty na tvora (hlášení 1. 12. 2026: miska s vodou a Zlatý pamlsek nešly přetáhnout): jídlo, barevný
+    // pamlsek, péče, hračka, pomazlení zdarma, pohladit a uspat znovu, spánek, voda (robot: olejíček), posilovač, babička sova,
+    // Navíc (úklid, zima), u vejce dečka a teplý kámen. Myší i prstem (CDP touch): tah nejdřív nahoru (vodorovný tah posouvá řádek).
+    const dragCard = async (tab, client, sel, label) => {
+        await tab.$eval(sel, el => el.scrollIntoView({ block: 'nearest', inline: 'center' }));
+        await tab.waitForTimeout(120);
+        const h = await tab.$eval(`${sel} .hn-card-art`, el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        const o = await creatureAt(tab);
+        assert.ok(await tab.$eval(sel, el => el.hasAttribute('data-care-drag')), `${label}: karta jde chytit (data-care-drag)`);
+        if (client) {
+            const touch = (type, pt) => client.send('Input.dispatchTouchEvent', { type, touchPoints: pt ? [{ x: pt.x, y: pt.y, id: 1, radiusX: 4, radiusY: 4, force: 1 }] : [] });
+            await touch('touchStart', h);
+            for (let i = 1; i <= 4; i++) await touch('touchMove', { x: h.x, y: h.y - 12 * i });
+            const to = { x: o.x, y: o.y + 44 };
+            const from = { x: h.x, y: h.y - 48 };
+            for (let i = 1; i <= 10; i++) await touch('touchMove', { x: from.x + (to.x - from.x) * i / 10, y: from.y + (to.y - from.y) * i / 10 });
+            await tab.waitForSelector('[data-cure-ghost]', { timeout: 2000 }).catch(() => { throw new Error(`${label}: prst kartu nezvedl`); });
+            await tab.waitForTimeout(80);
+            await touch('touchEnd');
+        } else {
+            await tab.mouse.move(h.x, h.y);
+            await tab.mouse.down();
+            await tab.mouse.move(h.x, h.y - 50, { steps: 5 });
+            await tab.mouse.move(o.x, o.y + 6, { steps: 10 });
+            await tab.waitForSelector('[data-cure-ghost]', { timeout: 2000 }).catch(() => { throw new Error(`${label}: myš kartu nezvedla`); });
+            await tab.mouse.up();
+        }
+        await tab.waitForSelector('[data-cure-ghost]', { state: 'detached', timeout: 4000 });
+    };
+    const waitNest = (tab, check, arg, label) => tab.waitForFunction(([src, a]) => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return new Function('s', 'a', `return (${src})(s, a);`)(s, a); }, [String(check), arg], { timeout: 4000 }).catch(() => { throw new Error(`${label}: přetažení nic neudělalo`); });
+    const useSel = (tabId, extra) => `[data-nest-inv][data-tab="${tabId}"] [data-nest-cards] [data-action="nest-use"]${extra}`;
+    for (const how of ['mouse', 'touch']) {
+        await t.test(`přetažení každého druhu karty na tvora (${how === 'touch' ? 'prst' : 'myš'})`, async () => {
+            const items = { brouci: 1, krevetky: 1, koupel: 1, klubicko: 1, lampicka: 1, 'zlaty-pamlsek': 1, 'pomocnik-babicka-sova': 1, sala: 1, vetvicky: 5 };
+            const state = seeded({ growth: 20, items, v: Nest.VERSION });
+            const c = state.c['e-prvni'];
+            c.sp = 'dracek'; c.eg = { s: SUPER_SHAPE('dracek'), c: 'kremova' };
+            c.done = { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) };
+            const { context, tab, problems } = await open({ reducedMotion: 'no-preference', touch: how === 'touch', entries: withNest(state) });
+            const client = how === 'touch' ? await context.newCDPSession(tab) : null;
+            await tab.click('#nest-row');
+            await tab.waitForSelector('[data-nest-inv]');
+            if (await tab.$('#dialog-overlay')) await closeDialog(tab);
+            const today = day;
+            const steps = [
+                ['hlad', '[data-item="krevetky"]', 'barevný pamlsek', (s, d) => s.c['e-prvni'].done.hlad === d],
+                ['cistota', '[data-item="koupel"]', 'koupel', (s, d) => s.c['e-prvni'].done.cistota === d],
+                ['nalada', '[data-item=""]', 'pomazlit se zdarma', (s, d) => s.c['e-prvni'].done.nalada === d],
+                ['nalada', '[data-item=""]', 'pohladit znovu', (s, a) => ((s.act || {})[a.d] || {}).h > a.h],
+                ['odpocinek', '[data-item="lampicka"]', 'lampička', (s, d) => s.c['e-prvni'].done.odpocinek === d],
+                ['odpocinek', '[data-item=""]', 'uspat znovu', (s, a) => ((s.act || {})[a.d] || {}).p > a.p],
+                ['voda', '[data-item=""]', 'miska s vodou', (s, d) => s.c['e-prvni'].done.voda === d],
+                ['navic', '[data-need="uklid"]', 'úklid (Navíc)', (s, d) => s.c['e-prvni'].done.uklid === d],
+                ['navic', '[data-need="zima"][data-item="sala"]', 'šála (Navíc, zima)', (s, d) => s.c['e-prvni'].done.zima === d],
+                ['posily', '[data-item="zlaty-pamlsek"]', 'Zlatý pamlsek', (s, d) => s.c['e-prvni'].boost.includes(d)]
+            ];
+            for (const [tabId, extra, label, check] of steps) {
+                assert.ok(await tab.$(tabSel(tabId)), `${label}: záložka ${tabId}`);
+                await pickTab(tab, tabId);
+                const sel = useSel(tabId, extra);
+                await tab.waitForSelector(`${sel}[data-ready="1"]`, { timeout: 3000 }).catch(() => { throw new Error(`${label}: karta ${sel} není připravená`); });
+                const before = await nestState(tab);
+                const act = (before.act || {})[today] || {};
+                await dragCard(tab, client, `${sel}[data-ready="1"]`, label);
+                await waitNest(tab, check, /\(s, a\)/.test(String(check)) ? { d: today, h: act.h || 0, p: act.p || 0 } : today, label);
+                if (await tab.$('#dialog-overlay')) await closeDialog(tab);
+            }
+            // Babička sova: přetažení otevře okno hlídání
+            await pickTab(tab, 'posily');
+            await dragCard(tab, client, useSel('posily', '[data-item="pomocnik-babicka-sova"]'), 'babička sova');
+            await tab.waitForSelector('#dialog-overlay', { timeout: 3000 });
+            await closeDialog(tab);
+            // Materiál na stavbu se na tvora netáhne (v inventáři péče není)
+            assert.equal(await tab.$('[data-nest-cards] [data-care-drag="vetvicky"]'), null, 'materiál není karta péče');
+            assert.deepEqual(problems, []);
+            await context.close();
+
+            // Robot: olejíček místo misky; vejce: dečka a teplý kámen
+            const robot = seeded({ growth: 20, v: Nest.VERSION });
+            robot.c['e-prvni'].sp = 'robot'; robot.c['e-prvni'].eg = { s: SUPER_SHAPE('robot'), c: 'kremova' };
+            robot.c['e-prvni'].done = { hlad: today, cistota: today, nalada: today, odpocinek: today, voda: ago(1) };
+            const r = await open({ reducedMotion: 'reduce', touch: how === 'touch', entries: withNest(robot) });
+            const rc = how === 'touch' ? await r.context.newCDPSession(r.tab) : null;
+            await r.tab.click('#nest-row');
+            await r.tab.waitForSelector('[data-nest-inv]');
+            if (await r.tab.$('#dialog-overlay')) await closeDialog(r.tab);
+            await pickTab(r.tab, 'voda');
+            await dragCard(r.tab, rc, useSel('voda', '[data-item=""]'), 'olejíček robota');
+            await waitNest(r.tab, (s, d) => s.c['e-prvni'].done.voda === d, today, 'olejíček robota');
+            assert.deepEqual(r.problems, []);
+            await r.context.close();
+
+            const egg = seeded({ growth: 3, egg: true, stored: 0, v: Nest.VERSION, items: { decka: 1, 'teply-kamen': 1 } });
+            egg.c['e-prvni'].done = { teplo: ago(1) };
+            const e = await open({ reducedMotion: 'no-preference', touch: how === 'touch', entries: withNest(egg) });
+            const ec = how === 'touch' ? await e.context.newCDPSession(e.tab) : null;
+            await e.tab.click('#nest-row');
+            await e.tab.waitForSelector('[data-nest-inv]');
+            if (await e.tab.$('#dialog-overlay')) await closeDialog(e.tab);
+            await pickTab(e.tab, 'teplo');
+            await dragCard(e.tab, ec, useSel('teplo', '[data-item="decka"]'), 'dečka u vejce');
+            await waitNest(e.tab, (s, d) => s.c['e-prvni'].done.teplo === d, today, 'dečka u vejce');
+            await pickTab(e.tab, 'posily');
+            await dragCard(e.tab, ec, useSel('posily', '[data-item="teply-kamen"]'), 'teplý kámen');
+            await waitNest(e.tab, (s, d) => s.c['e-prvni'].boost.includes(d), today, 'teplý kámen');
+            assert.deepEqual(e.problems, []);
+            await e.context.close();
+        });
+    }
+
     await t.test('lék přetažením ve Vánočním krmítku: hýlek', async () => {
         const state = xmasSeed({ phase: 2 });
         state.c.hyl.done.hlad = Nest.addDays(XDAY, -6);
@@ -1796,7 +2026,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         assert.ok((await nestState(tab)).c['e-prvni'].cured.ryma, 'vejce vyléčené');
         assert.match(await tab.textContent('#toast'), /Vejce je v pořádku/);
         await tab.waitForSelector('[data-nest-fx] [data-pet-fx="uleva"]', { state: 'attached' });
-        assert.equal(await tab.$('[data-nest-fx] .hn-say'), null, 'vejce nemluví');
+        assert.equal(await tab.$('[data-nest-fx] .hn-speech'), null, 'vejce nemluví');
         assert.deepEqual(problems, []);
         await context.close();
     });
