@@ -244,13 +244,17 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
         assert.equal(shared.type, 'image/png');
         assert.match(shared.name, /^mudrlant-karta-uhlik-dra-/);
         await tab.click('#dialog-overlay [data-close]');
-        // Album: dlaždice tvora, kterého hráč má, je tlačítko na kartu
+        // Album: karta tvora v kapse alba, vyjmutá karta otevře okno karty
         await tab.click('[data-action="nest-home"]').catch(() => {});
         await tab.waitForSelector('[data-nest-screen="nest"]');
         await tab.click('[data-action="nest-menu"]');
         await tab.click('#dialog-overlay [data-menu="album"]');
-        await tab.waitForSelector('#dialog-overlay [data-album-card]');
+        await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-album-card]');
+        // Karta může být na dalším listu alba: listuje se šipkou, klepnutí kartu vyjme, Karta otevře okno karty
+        for (let k = 0; k < 6 && !(await tab.$('#dialog-overlay [data-album-tile="raptor|rubinova"]')); k++) { await tab.click('#dialog-overlay [data-binder-next]'); await tab.waitForTimeout(700); }
         await tab.click('#dialog-overlay [data-album-tile="raptor|rubinova"]');
+        await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-open]');
+        await tab.click('#dialog-overlay [data-zoom-open]');
         await tab.waitForSelector('#dialog-overlay [data-card-preview][data-style="souhvezdi"]', { timeout: 30000 });
         assert.deepEqual(problems, []);
         await context.close();

@@ -20,7 +20,9 @@
         { id: 'epicka', name: 'Epická', color: '#b07cff' },
         { id: 'legendarni', name: 'Legendární', color: '#ffc23d' },
         { id: 'extremni', name: 'Extrémně vzácná', color: '#ff6fb5' },
-        { id: 'neuveritelna', name: 'Neuvěřitelně vzácná', color: '#36e0d0' }
+        { id: 'neuveritelna', name: 'Neuvěřitelně vzácná', color: '#36e0d0' },
+        // Mega vzácná (1. 12. 2026, přání hráče): nad vším, štítek duhový přechod (src/input.css .hn-tier-mega), odhalení nejdramatičtější
+        { id: 'mega', name: 'Mega vzácná', color: '#ffd36a' }
     ];
     const TIER_IDS = TIERS.map(t => t.id);
     const tierIndex = (id) => TIER_IDS.indexOf(id);
@@ -58,25 +60,31 @@
         jantar: 'extremni', // 27 Jantar
         geoda: 'extremni', // 28 Geoda
         klenot: 'neuveritelna', // 29 Kosmický klenot
-        koruna: 'neuveritelna' // 30 Sluneční koruna
+        koruna: 'neuveritelna', // 30 Sluneční koruna
+        mlhovina: 'mega', // 31 Kosmická mlhovina
+        zrcadla: 'mega', // 32 Zrcadlový labyrint
+        bourka: 'mega', // 33 Bouřkové nebe
+        vodopad: 'mega', // 34 Duhový vodopád
+        strom: 'mega' // 35 Strom života
     };
     // Pořadí stylů (číslo návrhu): stejné pořadí na všech zařízeních pro los uvnitř vzácnosti a pro album
     const STYLE_NO = {
         list: 1, cokolada: 2, souhvezdi: 3, kronika: 4, folie: 5, znamka: 6, sesit: 7, noviny: 8, kolaz: 9, pas: 10, mapa: 11, linoryt: 12, vysivka: 13,
         akvarel: 14, akvarium: 15, mraz: 16, vitraz: 17, mozaika: 18, hologram: 19, razba: 20, les: 21, louka: 22, nebe: 23, drevo: 24, papir: 25,
-        polarni: 26, jantar: 27, geoda: 28, klenot: 29, koruna: 30
+        polarni: 26, jantar: 27, geoda: 28, klenot: 29, koruna: 30, mlhovina: 31, zrcadla: 32, bourka: 33, vodopad: 34, strom: 35
     };
     const STYLE_IDS = Object.keys(STYLE_NO).sort((a, b) => STYLE_NO[a] - STYLE_NO[b]);
     const tierOf = (style) => (TIER_IDS.includes(STYLE_TIER[style]) ? STYLE_TIER[style] : 'zakladni');
     const stylesIn = (tier) => STYLE_IDS.filter(id => tierOf(id) === tier);
 
-    // Šance v % podle vzácnosti tvora (každý sloupec = 100 %), pořadí jako TIERS
+    // Šance v % podle vzácnosti tvora (každý sloupec = 100 %), pořadí jako TIERS. Mega vzácná (1. 12. 2026): sova běžná 1 : 20 000,
+    // sova vzácná 1 : 5 000, super tvor 1 : 2 500, vzácná barva 1 : 1 250, třpytivá barva či vzor 1 : 333; ubrala se jen Extrémně vzácné
     const CLASSES = {
-        sova: { name: 'Sova běžná', chances: [55, 25, 12, 5, 2.3, 0.6, 0.08, 0.02] },
-        sovaVzacna: { name: 'Sova vzácná', chances: [35, 28, 20, 10, 5, 1.6, 0.3, 0.1] },
-        super: { name: 'Super tvor, běžná barva', chances: [20, 25, 25, 16, 9.5, 3.6, 0.7, 0.2] },
-        barva: { name: 'Super tvor, vzácná barva', chances: [10, 18, 25, 24, 15, 6.5, 1.2, 0.3] },
-        trpyt: { name: 'Třpytivá barva nebo vzor', chances: [0, 5, 20, 30, 25, 15, 3.5, 1.5] }
+        sova: { name: 'Sova běžná', chances: [55, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005] },
+        sovaVzacna: { name: 'Sova vzácná', chances: [35, 28, 20, 10, 5, 1.6, 0.28, 0.1, 0.02] },
+        super: { name: 'Super tvor, běžná barva', chances: [20, 25, 25, 16, 9.5, 3.6, 0.66, 0.2, 0.04] },
+        barva: { name: 'Super tvor, vzácná barva', chances: [10, 18, 25, 24, 15, 6.5, 1.12, 0.3, 0.08] },
+        trpyt: { name: 'Třpytivá barva nebo vzor', chances: [0, 5, 20, 30, 25, 15, 3.2, 1.5, 0.3] }
     };
     // Vzácnost tvora: druh (bezne, vzacne, super) a u super tvora barva dospělého (bezne, vzacne, trpytiva, vzor); sova v Měsíční
     // barvě (třpytivá, docs/SOVICKA.md oddíl 27) jako třpytivý super tvor, přirozená forma sovy (forma) vzácnost nemění
@@ -84,11 +92,11 @@
         if (spTier !== 'super') return colTier === 'trpytiva' ? 'trpyt' : spTier === 'vzacne' ? 'sovaVzacna' : 'sova';
         return colTier === 'vzacne' ? 'barva' : colTier === 'trpytiva' || colTier === 'vzor' ? 'trpyt' : 'super';
     };
-    // Pojistka proti smůle (ukázaná otevřeně): nejpozději každá 8. karta je aspoň Vzácná, každá 25. aspoň Epická. Na dvě nejvyšší
-    // vzácnosti pojistka není. Počítají se losy (dospělost, milník, první karta po vydání), ne leštění.
+    // Pojistka proti smůle (ukázaná otevřeně): nejpozději každá 8. karta je aspoň Vzácná, každá 25. aspoň Epická. Na tři nejvyšší
+    // vzácnosti (Extrémně, Neuvěřitelně a Mega vzácná) pojistka není: jejich šance se s ní nemění. Počítají se losy (dospělost, milník, první karta po vydání), ne leštění.
     const PITY = [{ tier: 'vzacna', every: 8 }, { tier: 'epicka', every: 25 }];
     // Leštění o jeden stupeň: peříčka podle cílové vzácnosti a úkol (3 dny se správnou odpovědí v kvízu, kdy je tvor parťák nebo doma),
-    // nejvýš jednou za 7 dní; dvě nejvyšší vzácnosti leštěním nejdou
+    // nejvýš jednou za 7 dní; tři nejvyšší vzácnosti (Extrémně, Neuvěřitelně a Mega vzácná) leštěním nejdou
     const POLISH_COST = { obycejna: 20, neobvykla: 40, vzacna: 80, epicka: 150, legendarni: 300 };
     const POLISH_TOP = 'legendarni';
     const POLISH_DAYS = 7;
@@ -221,7 +229,7 @@
         PITY.forEach((p, i) => { if (since[i] >= p.every - 1) floor = p.tier; });
         return { since, left, floor, total: rollsOf(creatures).length };
     };
-    // Šance pro tvora (v %, pořadí TIERS); s pojistkou se šance vzácností pod zaručenou přičtou zaručené (dvě nejvyšší se nemění).
+    // Šance pro tvora (v %, pořadí TIERS); s pojistkou se šance vzácností pod zaručenou přičtou zaručené (tři nejvyšší se nemění).
     // Vzácnost bez stylů (kdyby je tabulka všechny přesunula) se přičte nejbližší nižší se styly, jinak vyšší.
     const chancesFor = (cls, floor = '') => {
         const base = (CLASSES[cls] || CLASSES.sova).chances.slice();

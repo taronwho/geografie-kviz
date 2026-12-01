@@ -1,4 +1,4 @@
-// Noví skuteční ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 28, docs/OBRAZKY.md oddíl 57): výr Blakistonův a kulíšek trpasličí
+// Noví skuteční ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29, docs/OBRAZKY.md oddíl 59): výr Blakistonův a kulíšek trpasličí
 // (sovy), ledňáček, tukan a plameňák (ptáci, kteří nejsou sovy). Tukan a plameňák zatím bez obrázků (ready: false).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -68,7 +68,7 @@ test('obrázky: hotoví ptáci mají tělo, výrazy, mrk, křídla a Měsíční
         assert.ok(fs.existsSync(path.join(ROOT, Nest.owlArt(`${sp}~mesicni`, 5))), `${sp} Měsíční`);
     }
     for (const sp of ['tukan', 'plamenak']) assert.ok(!fs.existsSync(path.join(ROOT, 'icons', 'hnizdo', `hnizdo-${sp}-5.webp`)), sp);
-    // Prompty tukana a plameňáka jsou připravené v docs/OBRAZKY.md (oddíl 57)
+    // Prompty tukana a plameňáka jsou připravené v docs/OBRAZKY.md (oddíl 59)
     const doc = fs.readFileSync(path.join(ROOT, 'docs', 'OBRAZKY.md'), 'utf8');
     for (const sp of NEW) for (let p = 1; p <= 5; p++) assert.ok(doc.includes(`\`hnizdo-${sp}-${p}.png\``), `${sp} ${p} prompt`);
 });

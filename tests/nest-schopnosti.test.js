@@ -219,9 +219,9 @@ test('nápověda parťáka: obor tvora doma nebo vybraného dospělého z lesa, 
     assert.match(Skills.hintButton({ ...Nest.hintInfo(s, 'historie', DAY) }, '', true), /disabled/);
 });
 
-test('talent druhu pro všech 31 druhů a strážce hnízda: dárek podle Pouta, jen v péči, nemoci ani tolerance se nemění', () => {
+test('talent druhu pro všech 33 druhů a strážce hnízda: dárek podle Pouta, jen v péči, nemoci ani tolerance se nemění', () => {
     assert.deepEqual(Object.keys(Nest.TALENTS).sort(), [...Nest.SPECIES_IDS].sort());
-    assert.equal(Nest.SPECIES_IDS.length, 31);
+    assert.equal(Nest.SPECIES_IDS.length, 33);
     const names = new Set();
     for (const [sp, t] of Object.entries(Nest.TALENTS)) {
         assert.match(t.name, /^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/, sp);

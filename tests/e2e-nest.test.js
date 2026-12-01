@@ -1049,9 +1049,16 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             assert.equal(s.c[drak].card, 'koruna');
             assert.equal(s.c[drak].col, 'kostliva', 'barva zůstala');
             assert.ok(s.ka.koruna, 'album stylů');
-            await tab.selectOption('#dialog-overlay select[data-dev-field="reveal"]', 'polarni');
+            // Mega vzácné styly 31–35 jdou ve vývojáři vybrat (mřížka podle vzácnosti) i ukázat v odhalení
+            assert.equal(await tab.$$eval('#dialog-overlay [data-nest-dev="card-style"]', els => els.length), 35);
+            await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="strom"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="strom"][aria-pressed="true"]');
+            assert.equal((await nestState(tab)).c[drak].card, 'strom');
+            await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"][aria-pressed="true"]');
+            await tab.selectOption('#dialog-overlay select[data-dev-field="reveal"]', 'mlhovina');
             await tab.click('#dialog-overlay [data-nest-dev="card-reveal"]');
-            await tab.waitForSelector('#dialog-overlay [data-card-reveal="extremni"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal="mega"]');
             await tab.click('#dialog-overlay [data-reveal-flip]');
             await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
             assert.equal((await nestState(tab)).c[drak].card, 'koruna', 'ukázka nic neuloží');

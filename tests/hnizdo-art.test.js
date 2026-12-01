@@ -75,7 +75,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 29 hotových druhů s vlastními obrázky (15 sov, ledňáček, 11 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel
     // 5 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív Novoroční želvička před dodáním obrázků) by tu chyběl
-    // a hra by kreslila ten zástupný. Druh s ready: false (tukan a plameňák do 28. 12. 2026, docs/OBRAZKY.md oddíl 57) obrázky ještě nemá
+    // a hra by kreslila ten zástupný. Druh s ready: false (tukan a plameňák do 28. 12. 2026, docs/OBRAZKY.md oddíl 59) obrázky ještě nemá
     // a nevylíhne se; až je dostane, smaže se ready: false a test je vyžaduje.
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
@@ -187,12 +187,16 @@ test('textury a ozdoby vzhledu obrazovek: malé dlaždice bez průhlednosti, ozd
     for (const name of [...Object.keys(TEXTURES), ...DECOR]) assert.ok(css.includes(`icons/hnizdo/${name}.webp`), `src/input.css používá ${name}`);
 });
 
-test('icons/hnizdo je celkem menší než 20 MB a nasadí se na GitHub Pages', () => {
+test('icons/hnizdo je celkem menší než 22 MB a nasadí se na GitHub Pages', () => {
     // Do mezipaměti se neukládá při instalaci (jen při použití); snímky křídel přidaly asi 1,5 MB (52 vrstev a masek scény).
     // Super vzácní tvorové (oddíl 46) se vešli díky výrazům jen s očima (dřív celé tělo, 30–45 kB na výraz).
     const total = fs.readdirSync(OUT).reduce((sum, file) => sum + fs.statSync(path.join(OUT, file)).size, 0);
     // Další hnízda ze stavby (oddíl 54) přidala 6 pozadí a 3 ikony materiálu (asi 1,3 MB), proto strop 20 MB
-    assert.ok(total < 20 * 1024 * 1024, `celkem ${total} B`);
+    // 22 MiB: od 1. 12. 2026 legendární pták Noh a hipogryf (docs/OBRAZKY.md oddíl 56) a tři noví ptáci ze vzácných vajec, výr
+    // Blakistonův, kulíšek trpasličí a ledňáček (oddíl 59, asi 1,4 MiB: 5 těl, výrazy jen s očima, mrk, křídla a masky scény na druh),
+    // celkem asi 20,6 MiB. Do mezipaměti se při instalaci neukládá, hráč stahuje jen obrázky svého tvora; menší WebP by zhoršily těla tvorů.
+    // Tukan a plameňák (oddíl 59, po 28. 12. 2026) přidají asi 0,9 MiB, pak je potřeba strop znovu posoudit.
+    assert.ok(total < 22 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
@@ -298,7 +302,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             results.push([wings, r]);
             if (process.env.WINGS_DEBUG) console.log(wings, JSON.stringify(r));
             // Sovy mají velké oči zepředu; tvorové z profilu (dospělý tučňák) mají oko malé
-            // Ptáci, kteří nejsou sovy (ledňáček, oddíl 57), jako tvorové: z poloprofilu, dlouhý zobák dělá v obrysu zářezy
+            // Ptáci, kteří nejsou sovy (ledňáček, oddíl 59), jako tvorové: z poloprofilu, dlouhý zobák dělá v obrysu zářezy
             const owl = !Nest.isCreatureSp(body.replace(/^hnizdo-/, '').replace(/-\d$/, ''));
             assert.ok(r.eyePx > (owl ? 300 : 30), `${wings}: oči nalezené (${r.eyePx} px)`);
             assert.ok(r.eyeMax <= 24, `${wings}: vrstva křídel nesahá na oči (${JSON.stringify(r)})`);
@@ -309,7 +313,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             assert.ok(r.wing > 0.012, `${wings}: křídla se pohnula (${JSON.stringify(r)})`);
             assert.ok(r.scene > 0.003, `${wings}: obrys sovy s křídly je jiný (${JSON.stringify(r)})`);
             // Výr Blakistonův má rozcuchaná ouška svěšená do stran: se zvednutým křídlem vznikne pod nimi přirozený zářez (žádná uzavřená
-            // díra), proto se u něj počítají jen uzavřené díry jako u tvorů (docs/OBRAZKY.md oddíl 57)
+            // díra), proto se u něj počítají jen uzavřené díry jako u tvorů (docs/OBRAZKY.md oddíl 59)
             const notch = /^hnizdo-blakiston-/.test(body);
             assert.ok((owl && !notch ? r.holes : r.enclosed) < 80, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
         }

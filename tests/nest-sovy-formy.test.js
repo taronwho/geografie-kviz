@@ -22,7 +22,7 @@ const share = (list, col) => list.filter(id => id === col).length / list.length;
 
 test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původní a Měsíční; super tvorům se barvy sov nenabízejí', () => {
     assert.deepEqual(OWLS, Nest.OWL_IDS);
-    // 15 sov a 3 ptáci, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 28): barvy mají jako sovy
+    // 15 sov a 3 ptáci, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29): barvy mají jako sovy
     assert.equal(OWLS.length, 18);
     const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'] };
     for (const sp of OWLS) {
@@ -150,7 +150,7 @@ test('migrace: dospělé sovy si nechají dnešní vzhled, mladé dostanou formu
     assert.ok(Nest.album(s).list.find(item => item.sp === 'pustik').colors.find(col => col.id === 'puvodni').got);
 });
 
-test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzácnost nemění; dlaždice sovy s formou', () => {
+test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzácnost nemění; sova s formou v albu', () => {
     assert.equal(Cards.classOf('bezne', 'trpytiva'), 'trpyt');
     assert.equal(Cards.classOf('bezne', 'forma'), 'sova');
     assert.equal(Cards.classOf('vzacne', 'forma'), 'sovaVzacna');
@@ -162,10 +162,8 @@ test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzá
     const data = Nest.cardData(state, 'a', DAY);
     assert.deepEqual([data.color.id, data.color.tier], ['rezava', 'forma']);
     const html = Album.albumHtml(state, { 'pustik|rezava': ['a'] });
-    assert.match(html, /data-album-tile="pustik\|rezava"[^>]*aria-label="Puštík: Rezavá\. Ukázat sběratelskou kartu"/);
-    assert.match(html, /data-album-form[^>]*>Rezavá</);
-    assert.match(html, /data-album-tile="sycek\|mesicni"/);
-    assert.equal((html.match(/data-nest-sparkle/g) || []).length, 1, 'třpyt jen Měsíční');
+    // Od sběratelského alba (nest-binder.js, oddíl 24) jsou v kapsách skutečné karty, které se kreslí až v prohlížeči; tady jen počítadlo
+    assert.match(html, /data-binder-count="2"/);
     assert.doesNotMatch(html, /style=|truncate|line-clamp|…/);
     assert.deepEqual(Promena.sayOf(state.c.a, 5), { title: 'Je z ní Rezavá sova!', sub: 'Přirozená barevná forma' });
     assert.deepEqual(Promena.sayOf(state.c.b, 5), { title: 'Je z ní Měsíční sova!', sub: 'Super vzácné' });

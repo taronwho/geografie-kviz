@@ -31,7 +31,9 @@ test('barvy: super vzácní tvorové všechny, sovy jen původní, své skutečn
         assert.ok(!list.some(id => Nest.COLORS[id].owl), `${sp}: barvy sov ne`);
     }
     for (const [id, col] of Object.entries(Nest.COLORS)) {
-        assert.match(col.name, /^\p{Lu}\p{Ll}+(á|í)( \p{Ll}+á)?$/u, `${id}: ${col.name}`);
+        // Výjimka: vzor s celým jménem (noun, Hvězdný jezdec hipogryfa, přání hráče 1. 12. 2026) je podstatné jméno, ne přídavné
+        if (col.noun) assert.match(col.name, /^\p{Lu}\p{Ll}+ \p{Ll}+$/u, id);
+        else assert.match(col.name, /^\p{Lu}\p{Ll}+(á|í)( \p{Ll}+á)?$/u, `${id}: ${col.name}`);
         // Vzor jen pro své druhy; nabízí se (ready není false), jen když má obrázek (tělo, výrazy a křídla ověří test obrázků)
         if (col.tier === 'vzor') { assert.ok(col.only && col.only.length, id); if (col.ready !== false) for (const sp of col.only) assert.ok(fs.existsSync(path.join(ROOT, Nest.owlArt(`${sp}~${id}`, 5))), `${id}: obrázek ${sp}`); }
     }
@@ -211,14 +213,15 @@ test('album: druhy × barvy, i vypuštění a vzpomínky; zůstane i po odchodu 
     assert.equal(kept.al['dracek|zlata'], '2026-10-10');
     delete kept.c.d;
     assert.equal(Nest.album(kept).have, 1);
-    // HTML okna: počítadlo, siluety s otazníkem, třpyt jen u třpytivé barvy, žádné inline styly a zkracování
+    // HTML okna (sběratelské album, oddíl 24): počítadlo, album s kartami tvorů hráče, žádné inline styly a zkracování
     const html = Album.albumHtml(kept);
     // Jen objevené (žádné siluety ani celkový počet, ať zůstane překvapení)
     assert.match(html, /data-album-count[^>]*>1</);
-    assert.doesNotMatch(html, /hn-silhouette|Neznám|\?<\/span>/);
-    assert.equal((html.match(/data-album-tile=/g) || []).length, 1);
-    assert.equal((html.match(/data-nest-sparkle/g) || []).length, 1);
+    assert.doesNotMatch(html, /hn-silhouette|Neznám|\?<\/span>| z \d/);
+    assert.match(html, /data-binder="sbirka" data-binder-count="2"/);
     assert.doesNotMatch(html, /style=|truncate|line-clamp|…/);
+    // Karty v kapsách: nejdřív hnízdo, pak les, pak vzpomínky (mladý robot v hnízdě, pustík ve vzpomínkách)
+    assert.deepEqual(Album.albumCards(kept).map(x => [x.id, x.group]), [['y', 0], ['o', 2]]);
     assert.match(Album.colorLine(kept.c.y), /data-nest-color-hint/);
     assert.match(Album.colorLine({ ...kept.c.y, gn: 80, col: 'ledova' }), /Ledová/);
     assert.match(Album.colorLine(kept.c.o), /data-nest-color-hint/);
@@ -263,7 +266,7 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     const header = (file) => { const b = fs.readFileSync(path.join(dir, file)); return b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP'; };
     const expected = new Set();
     // Super tvorové a od oddílu 27 i sovy (formy s nádechy fáze 2–4, Měsíční jen dospělá)
-    // Tukan a plameňák (ready: false, docs/SOVICKA.md oddíl 28) zatím obrázky nemají
+    // Tukan a plameňák (ready: false, docs/SOVICKA.md oddíl 29) zatím obrázky nemají
     for (const sp of [...SUPER, ...OWLS].filter(Nest.isReadySp)) {
         for (const col of Nest.colorsFor(sp).filter(id => id !== 'puvodni')) {
             for (const phase of [2, 3, 4, 5]) {
@@ -289,5 +292,9 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // souborů a 38,3 MiB. Stahuje se jen nádech, který tvor zrovna má (sada fáze a barvy asi 75 kB); nádech v CSS by obarvil i oči,
     // zobák a oheň a musel by se přidat všude, kde se tvor kreslí, nižší kvalita WebP by ušetřila jen asi pětinu.
     // Od 1. 12. 2026 i barevné formy sov a Měsíční (docs/SOVICKA.md oddíl 27): +259 souborů, asi 2,8 MiB, celkem asi 41,1 MiB (limit beze změny).
-    assert.ok(total < 42 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 50 MiB: od 1. 12. 2026 legendární tvorové pták Noh a hipogryf (docs/SOVICKA.md oddíl 28): +700 souborů (všechny barvy, nádechy
+    // fází 2–4, výrazy a křídla, vzory Bouřková a Hvězdný jezdec), asi 7,5 MiB, celkem asi 48,6 MiB. Je to stejná sada jako u ostatních
+    // super tvorů (dráček asi 3,4 MiB) a hráč stahuje jen obrázky svého tvora; menší WebP by viditelně zhoršily velké obrázky tvorů.
+    // Noví ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29) mají jen Měsíční dospělého: +21 souborů, asi 0,2 MiB, celkem asi 48,8 MiB.
+    assert.ok(total < 50 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

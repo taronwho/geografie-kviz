@@ -222,7 +222,7 @@
         // Barevné formy sov (nest.js OWL_FORMS, docs/SOVICKA.md oddíl 27): kdo Hnízdo má
         { id: 'hnizdo-sovy-formy', icon: 'feather', after: 5, title: 'Barevné formy sov', text: 'Některé sovy mají v přírodě různé barevné formy, třeba puštík šedou a rezavou. Ve hře formu trochu postrčí Kaštanová, Maková a Oříšková kulička. Ve skutečnosti ji určují geny. Vzácně vyroste i vymyšlená Měsíční sova.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Noví skuteční ptáci ze vzácných vajec (nest.js SPECIES, docs/SOVICKA.md oddíl 28): kdo Hnízdo má
+        // Noví skuteční ptáci ze vzácných vajec (nest.js SPECIES, docs/SOVICKA.md oddíl 29): kdo Hnízdo má
         { id: 'hnizdo-novi-ptaci', icon: 'bird', after: 7, title: 'Rekordmani ze vzácných vajec', text: 'Ze vzácného vejce se může vylíhnout i výr Blakistonův, největší sova světa, nebo kulíšek trpasličí, nejmenší sova světa. A taky ledňáček říční, který pro rybičku skáče do vody hlavou napřed. Každý má jiné oblíbené jídlo.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Proměna do další fáze (nest-promena.js, docs/SOVICKA.md oddíl 26): kdo Hnízdo má
@@ -250,7 +250,7 @@
         { id: 'hnizdo-stavba', icon: 'hammer', after: 7, title: 'Stavba dalších hnízd', text: 'Za hraní a péči sbíráš větvičky, mech a chomáčky vlny. Z nich postavíš po třech etapách hnízdo v lípě u potoka a pak ve skalním výklenku. V každém hnízdě může růst jeden tvor, takže vychováš víc tvorů naráz. Stavbu najdeš na cedulce v Hnízdě.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Karty tvorů (oddíl 24, nest-cards.js): kdo má v lese aspoň jednoho dospělého
-        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden ze 30 stylů, některé jsou vzácnější. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
+        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden ze 35 stylů, některé jsou vzácnější, ty Mega vzácné padají jen výjimečně. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
@@ -258,14 +258,17 @@
         // Foťák (nest-photo.js): kdo Hnízdo má
         { id: 'hnizdo-fotak', icon: 'image', after: 10, title: 'Foťák v Hnízdě', text: 'Cedulka s obrázkem vpravo dole na scéně Hnízda udělá hezkou fotku tvora i s výzdobou, jménem a druhem. Vedle fotky je i sběratelská karta s vlastnostmi a sériovým číslem. Obojí můžeš poslat přes sdílení v telefonu, nebo si stáhnout.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Album sbírky (nest-album.js): kdo Hnízdo má
-        { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Uvidíš v něm každý druh a každou barvu, která už u tebe vyrostla, i vypuštěné tvory a vzpomínky. Co dalšího se může vylíhnout, zůstává překvapením.',
+        // Album sbírky (nest-album.js, nest-binder.js): kdo Hnízdo má
+        { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Je jako opravdové album: v kapsách jsou karty tvých tvorů z hnízda, z lesa i ze vzpomínek. Listuješ šipkami nebo prstem, klepnutím kartu vyjmeš a můžeš ji naklánět. Co dalšího se může vylíhnout, zůstává překvapením.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
         { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',
             action: { kind: 'tournaments', label: 'Turnaje' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Super vzácní tvorové a sváteční vejce (nest.js quizEggs): kdo Hnízdo má
         { id: 'hnizdo-super', icon: 'sparkles', after: 6, title: 'Super vzácná vejce', text: 'Z některých vajec se vylíhne super vzácný tvor: dráček, tučňák, robot Šroubek a další. Taková vejce padají vzácně za Kvíz dne, za sérii 100 a 365 dní nebo v turnaji. O Vánocích, Velikonocích a Halloweenu přináší Kvíz dne sváteční vejce.',
+            action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
+        // Legendární vejce (nest.js LEGEND_CHANCE, docs/SOVICKA.md oddíl 28): kdo Hnízdo má; tvory nejmenuje, ať zůstane překvapení
+        { id: 'hnizdo-legendy', icon: 'crown', after: 15, title: 'Legendární vejce', text: 'Mezi super vzácnými vejci jsou dvě úplně nejvzácnější: obří těžké jako balvan a stříbřité s peříčky. Padají jen asi v jednom ze sedmnácti super vajec. Vylíhne se z nich tvor ze starých pověstí.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Vánoční vejce, hýlek a Vánoční krmítko (nest.js deliverEgg): jen o Vánocích a jen tomu, kdo Hnízdo má
         { id: 'hnizdo-krmitko', icon: 'bell', after: 4, title: 'Vánoční krmítko', text: 'O Vánocích může Kvíz dne přinést Vánoční vejce. Patří do Vánočního krmítka, hnízda navíc. Staráš se o něj vedle sovičky, do krmítka vede cedulka v Hnízdě vpravo nahoře.',
