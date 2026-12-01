@@ -1,6 +1,7 @@
 // Hnízdo: schopnosti tvorů (docs/SOVICKA.md oddíl 23). Jen skládání HTML bez stavu a bez DOMu, logiku má nest.js (traitsOf, oboryOf,
 // talentOf, signOf, partnerId, guardianId, skillsView); nest-ui.js odsud bere okno Schopnosti, výběr parťáka a strážce, souhrn ve Víc
 // a tlačítko nápovědy parťáka v tréninku (app.js). Pro děti: jen pírka a hvězdičky, u každé vlastnosti jedna věta, kdy roste.
+// Texty pro úplného nováčka: krátce, jednoznačně, bez interních pojmů (jiskry, sloty, los); kapky okno jednou větou vysvětlí.
 // Bez inline stylů (CSP style-src 'self'); vypnutá pírka a ikony vlastností jsou třídy v src/input.css (.hn-pip-off, .hn-trait-*).
 (function (root, factory) {
     const api = factory(root);
@@ -32,7 +33,7 @@
         </button>`;
     };
 
-    // Okno Schopnosti: vlastnosti (pírka a věta, kdy roste), dnešní jiskra, talent, obory, naučená věta, znamení a číslo.
+    // Okno Schopnosti: vlastnosti (pírka a věta, kdy roste), co dnes poroste, talent, obory, naučená věta, znamení a číslo.
     // opts: { thumb (HTML obrázku), roles (true = tlačítka Parťák a Strážce, jen dospělý v lese) }
     const skillsHtml = (v, sk, opts = {}) => {
         const c = v.c;
@@ -41,12 +42,23 @@
                 <span class="min-w-0 flex-1"><span class="flex items-center justify-between gap-1"><b class="hn-ink text-[13.5px] font-black leading-tight">${esc(Nest.TRAIT_INFO[t].name)}</b>${pips(sk.traits[t])}</span>
                 <span class="hn-ink-2 block text-[11px] font-semibold leading-[1.2]">${esc(Nest.TRAIT_INFO[t].grows)}</span></span>
             </div>`).join('');
-        const spark = sk.spark ? `<p data-spark="${sk.spark}" class="hn-ink-2 text-[11px] font-bold leading-snug">Za dnešní péči dostane jiskru, zatím pro vlastnost <b class="hn-ink">${esc(Nest.TRAIT_INFO[sk.spark].name)}</b>.</p>` : '';
+        // Co dnes poroste, když bude péče hotová (jen mládě; písmena vlastností z Nest.todaySpark)
+        const growing = (sk.spark || '').split('').filter(t => Nest.TRAIT_INFO[t]).map(t => Nest.TRAIT_INFO[t].name);
+        // Kdy se vlastnosti zlepšují, podle toho, kde tvor je (nest.js settleSparks a settleRoleSparks): mládě každý den s hotovou péčí,
+        // dospělý jen jako parťák či strážce (nejvýš jedna jiskra za 7 dní, ve dny, kdy hráč hraje), jinak už neroste
+        const role = sk.partner && sk.guardian ? 'parťák a strážce' : sk.partner ? 'parťák' : sk.guardian ? 'strážce' : '';
+        const grows = !v.adult ? `Roste každý den, kdy se o ${fem(c, 'ni', 'něj')} postaráš.`
+            : c.w === 'forest' && role ? `Jako ${role} roste pomaleji, asi jednou týdně, když hraješ.`
+                : c.w === 'forest' ? `V lese už neroste. Vyber ${fem(c, 'ji', 'ho')} za parťáka nebo strážce a bude se dál zlepšovat.`
+                    : `Dospěl${fem(c, 'á', 'ý')} už neroste. Pošli ${fem(c, 'ji', 'ho')} do lesa a vyber za parťáka nebo strážce.`;
+        const spark = `<p data-grows${growing.length ? ` data-spark="${esc(sk.spark)}"` : ''} class="hn-ink-2 text-[11px] font-bold leading-snug">${esc(grows)}${growing.length ? ` Dnes poroste: <b class="hn-ink">${esc(growing.join(' a '))}</b>.` : ''}</p>`;
         const talent = sk.talent ? `<div data-talent class="flex items-start gap-2"><span class="hn-disc flex h-7 w-7 shrink-0 items-center justify-center rounded-full" aria-hidden="true"><i data-lucide="paw-print" class="h-4 w-4"></i></span>
-            <p class="hn-ink-2 min-w-0 flex-1 text-[11.5px] font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black">${esc(sk.talent.name)}</b> ${stars(sk.talent.stars)} · talent druhu<br>${esc(sk.talent.text)} ${v.adult ? `Jako strážce hnízda jednou za ${plural(sk.talent.every, 'den', 'dny', 'dní')}.` : 'Pomáhá jako strážce hnízda, až dospěje.'}</p></div>` : '';
+            <p class="hn-ink-2 min-w-0 flex-1 text-[11.5px] font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black">Talent: ${esc(sk.talent.name)}</b> ${stars(sk.talent.stars)}<br>${esc(sk.talent.text)} ${v.adult ? (/^Jednou za/.test(sk.talent.text) || sk.talent.egg ? 'Umí to, když hlídá hnízdo.' : `Když hlídá hnízdo, udělá to jednou za ${plural(sk.talent.every, 'den', 'dny', 'dní')}.`) : 'Udělá to, až dospěje a bude hlídat hnízdo.'}</p></div>` : '';
         const obory = sk.obory.length
-            ? sk.obory.map(o => `<span data-obor="${o.topic}" class="hn-panel flex min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1">${topicArt(o.topic, 'h-7 w-7')}<span class="min-w-0"><span class="hn-ink block wrap-anywhere text-[12px] font-black leading-tight">${esc(o.name)} ${stars(o.stars)}</span><span class="hn-ink-2 block text-[10.5px] font-bold leading-tight">${esc(o.level)} · ${o.next ? `${o.drops}/${o.next} kapek` : `${o.drops} kapek`}</span></span></span>`).join('')
-            : `<p class="hn-ink-2 col-span-2 text-[11.5px] font-semibold leading-snug">${v.phase >= 4 ? 'Obor se ukáže po první správné odpovědi, kterou spolu dáte.' : `První obor se ukáže v dospívání podle témat, ve kterých spolu správně odpovídáte. Teď sbírá kapky: ${sk.drops}.`}</p>`;
+            ? sk.obory.map(o => `<span data-obor="${o.topic}" class="hn-panel flex min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1">${topicArt(o.topic, 'h-7 w-7')}<span class="min-w-0"><span class="hn-ink block text-[12px] font-black leading-tight">${esc(o.name)} ${stars(o.stars)}</span><span class="hn-ink-2 block text-[10.5px] font-bold leading-tight">${esc(o.level)} · ${o.next ? `${o.drops}/${o.next} kapek` : `${o.drops} kapek`}</span></span></span>`).join('')
+            : `<p class="hn-ink-2 col-span-2 text-[11.5px] font-semibold leading-snug">${v.phase >= 4 ? 'Obor se ukáže po první správné odpovědi v kvízu.' : `Obor dostane, až bude dospívat. Za každou tvou správnou odpověď v kvízu, když je doma, dostane kapku. Zatím má ${plural(sk.drops, 'kapku', 'kapky', 'kapek')}.`}</p>`;
+        // Co jsou obory a čísla u nich (jedna věta); u dospělého místo ní věta, kdy roste, ať se okno vejde na 360×640 bez posouvání
+        const oboryNote = sk.obory.length && !v.adult ?`<p data-obory-note class="hn-ink-2 text-[11px] font-semibold leading-snug">Obor je téma, ve kterém je ${esc(fem(c, 'chytrá', 'chytrý'))}. Kapka je jedna tvá správná odpověď v tom tématu, když je doma.</p>` : '';
         const sentence = sk.sentence ? `<p data-sentence class="hn-ink-2 text-[11.5px] font-semibold italic leading-snug">${esc(fem(c, 'Naučila', 'Naučil'))} se v kvízu: „${esc(sk.sentence.text)}“</p>` : '';
         const sign = sk.sign ? `<span data-sign="${sk.sign.id}" class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black"><i data-lucide="${sk.sign.icon}" class="hn-accent h-3.5 w-3.5"></i>${esc(sk.sign.name)}</span>` : '';
         const roles = opts.roles ? `<div class="grid grid-cols-2 gap-1.5">
@@ -62,6 +74,7 @@
             <div class="flex flex-col gap-1.5">${traitRows}</div>
             ${spark}
             ${talent}
+            ${oboryNote}
             <div data-obory class="grid grid-cols-2 gap-1.5">${obory}</div>
             ${sentence}
             ${roles}
@@ -107,14 +120,14 @@
                 <span class="hn-ink-2 flex flex-wrap items-center justify-center gap-0.5 text-[10px] font-bold leading-tight">${what}</span>
             </button>`;
         }).join('');
-        const tabs = [['pt', 'Parťák v tréninku'], ['gd', 'Strážce hnízda']].map(([id, label]) => `<button type="button" role="tab" data-helper-tab="${id}" aria-selected="${role === id}" class="min-h-[2.5rem] rounded-xl px-1 text-[12.5px] font-black leading-tight ${role === id ? 'hn-tab-on' : 'hn-tab'}">${label}</button>`).join('');
+        const tabs = [['pt', 'Parťák'], ['gd', 'Strážce hnízda']].map(([id, label]) => `<button type="button" role="tab" data-helper-tab="${id}" aria-selected="${role === id}" class="min-h-[2.5rem] rounded-xl px-1 text-[12.5px] font-black leading-tight ${role === id ? 'hn-tab-on' : 'hn-tab'}">${label}</button>`).join('');
         const note = role === 'pt'
-            ? 'Parťák v tréninku a procvičování odebere v otázce ze svého oboru jednu špatnou možnost: s ★ jednou denně, s ★★ dvakrát, s ★★★ třikrát. V Kvízu dne, Dnešních otázkách, výzvách, turnaji ani v žádné soutěži nepomáhá.'
-            : 'Strážce pomáhá mláděti v hnízdě: podle svého talentu mu občas něco přinese. Čím víc pírek Pouta, tím častěji. V kvízu nepomáhá a pravidla péče nemění.';
+            ? 'Parťák v otázce ze svého oboru škrtne jednu špatnou odpověď. V tréninku denně tolikrát, kolik má hvězdiček, v Kvízu dne jednou za kvíz. Otázka je pak za bod méně. V soutěžích nepomáhá.'
+            : 'Strážce hlídá mládě v hnízdě a občas mu přinese dárek. Čím víc má Pouta, tím častěji.';
         return `<div data-nest-helpers="${role}" class="flex flex-col gap-2">
             <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${tabs}</div>
             <p class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">${note}</p>
-            ${adults.length ? '' : '<p data-helpers-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">V Sovím lese zatím nikdo dospělý není. Až tvor doroste a pošleš ho do lesa, může pomáhat.</p>'}
+            ${adults.length ? '' : '<p data-helpers-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">V Sovím lese zatím nikdo dospělý není. Až tvor dospěje a pošleš ho do lesa, může pomáhat.</p>'}
             <div class="grid grid-cols-3 gap-1.5">${tiles}</div>
             ${pages > 1 ? `<div class="flex items-center justify-center gap-2"><button type="button" data-helper-page="${at - 1}" ${at ? '' : 'disabled'} aria-label="Předchozí stránka" class="hn-soft btn-3d-light flex h-10 w-10 items-center justify-center rounded-xl disabled:opacity-40"><i data-lucide="chevron-left" class="h-5 w-5"></i></button><span class="hn-ink-2 text-[12px] font-black tabular-nums">${at + 1} / ${pages}</span><button type="button" data-helper-page="${at + 1}" ${at < pages - 1 ? '' : 'disabled'} aria-label="Další stránka" class="hn-soft btn-3d-light flex h-10 w-10 items-center justify-center rounded-xl disabled:opacity-40"><i data-lucide="chevron-right" class="h-5 w-5"></i></button></div>` : ''}
         </div>`;
@@ -127,11 +140,20 @@
         return `Parťák: ${pt ? name(pt) : 'nikdo'} · strážce: ${gd ? name(gd) : 'nikdo'}`;
     };
 
-    // Tlačítko nápovědy parťáka v otázce tréninku (app.js, jen kde Nest.hintAllowed): obrázek parťáka, co udělá a kolikrát ještě dnes.
-    // info = Nest.hintInfo; used = v této otázce už pomohl (tlačítko zůstane jako klidný štítek, ať se nic neposune)
+    // Tlačítko nápovědy parťáka v otázce (app.js, jen kde Nest.hintAllowed): obrázek parťáka, co udělá a kolikrát ještě dnes.
+    // info = Nest.hintInfo; used = v této otázce už pomohl (tlačítko zůstane jako klidný štítek, ať se nic neposune).
+    // info.quiz = Kvíz dne: „Šiška pomůže · −1 bod“ a pod tím jednou větou, co se stane (jen jednou za kvíz)
     const hintButton = (info, art, used = false) => {
         if (!info) return '';
-        const left = used ? `${info.name} pomohl${info.fem ? 'a' : ''}: jedna špatná možnost je pryč` : info.left ? `${info.name} odebere jednu špatnou možnost · dnes ještě ${info.left}×` : `${info.name} dnes v tématu už ${info.fem ? 'pomohla' : 'pomohl'}, zítra zase`;
+        const helped = `${info.name} ${info.fem ? 'pomohla' : 'pomohl'}: jedna špatná odpověď je škrtnutá`;
+        if (info.quiz) {
+            const title = used ? helped : info.left ? `${info.name} pomůže · −1 bod` : `${info.name} teď nepomůže`;
+            const note = used ? 'Otázka je za bod méně.' : info.left ? 'Škrtne jednu špatnou odpověď. V Kvízu dne jen jednou.' : 'Pomáhá jen za bod méně a odpověď už je za 1 bod.';
+            return `<button type="button" data-action="nest-hint" data-nest-hint-quiz ${used || !info.left ? 'disabled' : ''} class="hn-hint-btn flex min-h-[2.75rem] w-full items-center gap-2 rounded-xl px-2 py-1 text-left leading-tight text-slate-700 ring-1 ring-slate-200 disabled:opacity-60 dark:text-slate-200 dark:ring-slate-600">
+            ${art ? img(art, 'h-8 w-8 shrink-0 object-contain') : ''}<span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[12.5px] font-black">${esc(title)}</span><span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(note)}</span></span>
+        </button>`;
+        }
+        const left = used ? helped : info.left ? `${info.name} odebere jednu špatnou možnost · dnes ještě ${info.left}×` : `${info.name} dnes v tématu už ${info.fem ? 'pomohla' : 'pomohl'}, zítra zase`;
         return `<button type="button" data-action="nest-hint" ${used || !info.left ? 'disabled' : ''} class="hn-hint-btn flex min-h-[2.75rem] w-full items-center gap-2 rounded-xl px-2 py-1 text-left text-[12px] font-bold leading-tight text-slate-700 ring-1 ring-slate-200 disabled:opacity-60 dark:text-slate-200 dark:ring-slate-600">
             ${art ? img(art, 'h-8 w-8 shrink-0 object-contain') : ''}<span class="min-w-0 flex-1 wrap-anywhere">${esc(left)}</span>${used ? '' : '<span class="shrink-0 text-[11px] font-black text-slate-500 dark:text-slate-400">o bod méně</span>'}
         </button>`;

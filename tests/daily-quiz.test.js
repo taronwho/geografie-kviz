@@ -263,3 +263,66 @@ test('neodeslané odpovědi dnešního pokusu se poznají a zkoušejí znovu s r
     assert.deepEqual([0, 1, 2, 3, 4, 5, 50].map(DQ.retryDelay), [15000, 30000, 60000, 120000, 240000, 300000, 300000]);
     assert.equal(DQ.retryDelay(undefined), 15000);
 });
+
+// Parťák z Hnízda v Kvízu dne (docs/SOVICKA.md oddíl 23, rozhodnutí hráče 1. 12. 2026): jednou za kvíz, otázka pak za bod méně.
+// Bod musí ubýt vždy: s pomocí parťáka nikdy víc bodů (ani stejně) než bez ní při stejných nápovědách, jinak by pořadí dne někoho zvýhodnilo.
+test('parťák v Kvízu dne: jednou za kvíz, vždy o bod méně, pomoc zůstane v uloženém pokusu', () => {
+    const day = '2026-12-01';
+    const fresh = DQ.newAttempt(day, 'u-1');
+    assert.equal(fresh.partner, null);
+    assert.equal(DQ.PARTNER_MAX_LEVEL, DQ.MAX_POINTS - 1);
+    // Bod méně: pro každou úroveň nápověd, kde parťák smí, i pro každou další nápovědu po jeho pomoci
+    for (let level = 1; level <= 6; level++) {
+        const allowed = DQ.partnerAllowed(fresh, 0, level);
+        assert.equal(allowed, level <= 3, `úroveň ${level}`);
+        if (allowed) assert.equal(DQ.pointsWith(level, true), DQ.pointsWith(level, false) - 1, `úroveň ${level}: bod méně`);
+    }
+    assert.deepEqual([1, 2, 3, 4].map(level => DQ.pointsWith(level, false)), [4, 3, 2, 1]);
+    assert.deepEqual([1, 2, 3].map(level => DQ.pointsWith(level, true)), [3, 2, 1]);
+    // Po pomoci v otázce 2: další nápověda jen do úrovně 3 (pak by byla zdarma), jinde nic neomezuje
+    const helped = { ...fresh, partner: { index: 2, removed: 1 } };
+    for (let level = 1; level <= 6; level++) {
+        if (!DQ.partnerBlocksHint(helped, 2, level)) assert.equal(DQ.pointsWith(level + 1, true), DQ.pointsWith(level + 1, false) - 1, `nápověda na úroveň ${level + 1}`);
+    }
+    assert.equal(DQ.partnerBlocksHint(helped, 2, 2), false);
+    assert.equal(DQ.partnerBlocksHint(helped, 2, 3), true);
+    assert.equal(DQ.partnerBlocksHint(helped, 3, 3), false, 'jiná otázka bez omezení');
+    assert.equal(DQ.partnerBlocksHint(fresh, 2, 3), false, 'bez parťáka bez omezení');
+    // Jednou za kvíz: po pomoci v otázce 2 už v žádné jiné (ani v téže znovu)
+    for (let i = 0; i < DQ.QUESTIONS; i++) assert.equal(DQ.partnerAllowed(helped, i, 1), false, `otázka ${i + 1}`);
+    assert.deepEqual(Array.from({ length: DQ.QUESTIONS }, (_, i) => DQ.partnerUsed(helped, i)), [1, 1, 0, 1, 1, 1, 1, 1, 1, 1], 'v otázce s pomocí se nepočítá (štítek zůstane)');
+    assert.deepEqual(Array.from({ length: DQ.QUESTIONS }, (_, i) => DQ.partnerUsed(fresh, i)), Array(DQ.QUESTIONS).fill(0));
+    assert.equal(DQ.partnerAllowed(null, 0, 1), false);
+    assert.equal(DQ.partnerAllowed(fresh, 10, 1), false);
+    // Uložený pokus: pomoc zůstane po zavření aplikace, poškozená se zahodí; nový den začne bez ní
+    assert.deepEqual(DQ.parseState({ attempt: helped }).attempt.partner, { index: 2, removed: 1 });
+    for (const partner of [{ index: 10, removed: 1 }, { index: 2 }, { index: '2', removed: 1 }, 'x', { index: -1, removed: 0 }]) assert.equal(DQ.parseState({ attempt: { ...fresh, partner } }).attempt.partner, null);
+    assert.equal(DQ.rollover(DQ.parseState({ attempt: { ...helped, results: [{ correct: true, points: 3, ms: 2000 }] } }), '2026-12-02').attempt, null);
+});
+
+// Souhlas se serverem: daily_quiz_answer bere body od aplikace a hlídá jen jejich rozsah, nápovědy jen ukládá pro rozpis. Pomoc parťáka
+// se posílá jako jedna nápověda navíc, takže body = max(4 − nápovědy, 1) platí i pro rozpis a server odpověď s parťákem vždy přijme.
+test('parťák v Kvízu dne souhlasí se serverem: body a nápovědy v rozsahu, který daily_quiz_answer přijme, schéma beze změny', () => {
+    const sql = read('supabase/schema.sql');
+    const fn = sql.slice(sql.indexOf('create or replace function public.daily_quiz_answer(for_day date, idx integer, is_correct boolean, points integer, ms integer, answer text default null, hints integer default null)'));
+    const body = fn.slice(0, fn.indexOf('$$;'));
+    assert.match(body, /if \(is_correct and \(points < 1 or points > 4\)\) or \(not is_correct and points <> 0\) then raise exception 'Neplatné body\.'/);
+    assert.match(body, /score = score \+ points,/, 'skóre = body od aplikace');
+    assert.doesNotMatch(body.replace(/case when hints between 0 and 4 then hints end/, '').replace(/hints integer default null/, '').replace(/answer, hints, ms\)/, ''), /hints/, 'nápovědy server jen ukládá, nic z nich nepočítá');
+    assert.match(sql, /hints is null or hints between 0 and 4/);
+    assert.doesNotMatch(sql, /partner|parťák/i, 'server o parťákovi neví: stav Hnízda je jen v zařízení');
+    // Každá dovolená kombinace (úroveň nápověd, parťák) dá body i nápovědy, které server přijme, a rozpis sedí: body = max(4 − nápovědy, 1)
+    for (let level = 1; level <= DQ.MAX_POINTS; level++) for (const partner of [false, true]) {
+        if (partner && level > DQ.PARTNER_MAX_LEVEL) continue;
+        const points = DQ.pointsWith(level, partner);
+        const hints = level - 1 + (partner ? 1 : 0);
+        assert.ok(points >= 1 && points <= 4 && hints >= 0 && hints <= 4, `${level}/${partner}`);
+        assert.equal(points, Math.max(DQ.MAX_POINTS - hints, 1));
+    }
+    // app.js posílá pomoc parťáka jako nápovědu navíc a body počítá stejně (pointsFor s úrovní + 1); s parťákem jen nápovědy, které bod uberou
+    const app = read('app.js');
+    assert.match(app, /hints: Math\.max\(0, Math\.min\(4, \(round\.hintLevel \|\| 1\) - 1 \+ nestHintPoints\(\)\)\)/);
+    assert.match(app, /pointsFor\(round\.hintLevel \+ nestHintPoints\(\), typedScale\(typed\)\)/);
+    assert.match(app, /const showNextHint = \(\) => \{\s*if \(!round \|\| round\.answered \|\| round\.hintLevel >= getLevelCount\(current\) \|\| nestBlocksHint\(\)\) return;/);
+    assert.match(app, /if \(info && mode === 'quiz'\) return \{ \.\.\.info, quiz: true, left: DailyQuiz\.partnerAllowed\(quiz, quizIndex, round\.hintLevel\) \? 1 : 0 \};/);
+});

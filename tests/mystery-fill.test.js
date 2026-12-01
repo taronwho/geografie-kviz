@@ -147,3 +147,81 @@ test('denní výběr tajemné otázky na čtvrt roku od FILL_FROM (možnosti jak
     t.diagnostic(`92 dní, písmena až nakonec ve ${letters} dnech (bez Wikipedie)`);
     assert.deepEqual(failures, []);
 });
+
+// Od OPEN_TEXT_FROM (1. 12. 2026, hlášení hráče u Robina van Persieho: „Naposledy hrál za klub [***].“, „… hlavní trenér [***]16.“):
+// v textových nápovědách se zakrývá jen to, co prozrazuje odpověď. Kontrola na všech položkách: každé [***] zobrazeného textu odpovídá
+// v textu otázky (popis a úryvky, odpověď zakrytá už quiz-core) jen zakryté odpovědi nebo slovu se začátkem slova odpovědi či přijímané
+// odpovědi (tvar, odvozenina); žádné zakryté kluby, místa, osoby, národnosti ani letopočty (****) a žádné zbytky slov („[***]16“).
+// Nápovědy, jejich pořadí a ostatní obsah jsou stejné jako s přísným zakrytím (rozehraný 1. 12. se jen odkryje).
+const RESIDUE = /\[\*\*\*\][\p{L}\p{N}]|[\p{L}\p{N}]\[\*\*\*\]/u;
+const escapeRe = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Úseky textu otázky pod [***] zobrazeného textu (null = text v textech otázky není)
+const coveredBy = (shown, sources) => {
+    const pieces = shown.split(/(\[\*\*\*\])/);
+    const pattern = new RegExp(pieces.map((piece, i) => (i % 2 ? '(.+?)' : piece.split(/\s+/).map(escapeRe).join('\\s+'))).join(''), 'u');
+    for (const source of sources) {
+        const match = pattern.exec(source);
+        if (match) return match.slice(1);
+    }
+    return null;
+};
+const textProblems = (clues, strict, data) => {
+    const problems = [];
+    const sources = M.roundTexts(data);
+    const stems = new Set([data.name, ...(data.question.accepted || [])].flatMap(value => fold(value).split(/[^\p{L}\d]+/u)).filter(word => word.length >= 3).map(word => word.slice(0, 4)));
+    const answerish = (span) => span.split(/[\s,;:()„“"]+/u).filter(Boolean).every(word => /^\[\*\*\*\]/.test(word)
+        || stems.has(fold(word).replace(/[^\p{L}\d]+/gu, '').slice(0, 4)) || !/[\p{L}\p{N}]/u.test(word));
+    clues.forEach((clue, index) => {
+        const other = strict[index];
+        const rest = (list) => JSON.stringify(list.map(part => (part.type === 'text' ? 'text' : part)));
+        if (!other || clue.title !== other.title || rest(clue.parts) !== rest(other.parts)) { problems.push(`${clue.n}. jiná nápověda než s přísným zakrytím`); return; }
+        clue.parts.forEach((part, i) => {
+            if (part.type !== 'text') return;
+            if (RESIDUE.test(part.text)) problems.push(`${clue.n}. zbytek slova: ${part.text}`);
+            if (/\*{4}/.test(part.text)) problems.push(`${clue.n}. zakrytý letopočet: ${part.text} ← ${sources.join(' | ')}`);
+            if ((part.text.match(/\[\*\*\*\]/g) || []).length > (other.parts[i].text.match(/\[\*\*\*\]/g) || []).length) problems.push(`${clue.n}. víc zakrytých míst než přísně`);
+            if (!part.text.includes(M.MARK)) return;
+            const spans = coveredBy(part.text, sources);
+            if (!spans) problems.push(`${clue.n}. text není z textů otázky: ${part.text} ← ${sources.join(' | ')}`);
+            else spans.filter(span => !answerish(span)).forEach(span => problems.push(`${clue.n}. zakryté „${span}“: ${part.text} ← ${sources.join(' | ')}`));
+        });
+    });
+    return problems;
+};
+
+test('od OPEN_TEXT_FROM: v textových nápovědách všech položek je zakrytá jen odpověď, žádné zbytky slov; nápovědy a pořadí beze změny', (t) => {
+    const day = M.OPEN_TEXT_FROM;
+    const failures = [];
+    let items = 0;
+    let opened = 0;
+    for (const topicId of TOPIC_IDS) {
+        const ctx = asOf(contextOf(topicId), day);
+        const skip = SKIP[topicId];
+        for (const item of M.candidatesOf(skip ? ctx.items.filter(entry => !skip.has(entry.c)) : ctx.items, day)) {
+            const data = roundFor(item, ctx, day, false);
+            items++;
+            const clues = M.buildClues(data, { topicTitle: ctx.topic.title, day });
+            const strict = M.buildClues(data, { topicTitle: ctx.topic.title, day, strictText: true });
+            if (JSON.stringify(clues) !== JSON.stringify(strict)) opened++;
+            const problems = textProblems(clues, strict, data);
+            if (problems.length) failures.push(`${topicId}/${item.n}: ${problems.join(', ')}`);
+        }
+    }
+    t.diagnostic(`${items} položek, odkryté texty u ${opened}`);
+    assert.ok(opened > 100, `odkryté texty jen u ${opened} položek`);
+    assert.deepEqual(failures.slice(0, 20), [], `${failures.length} problémů`);
+});
+
+test('od OPEN_TEXT_FROM: denní výběr na dva měsíce (možnosti jako ve hře) – zakrytá jen odpověď, nápovědy jako s přísným zakrytím', () => {
+    const failures = [];
+    for (let i = 0; i < 61; i++) {
+        const day = M.addDays(M.OPEN_TEXT_FROM, i);
+        const topicId = M.topicForDay(day, TOPIC_IDS);
+        const ctx = asOf(contextOf(topicId), day);
+        const item = M.pickItem(day, topicId, ctx.items);
+        const data = roundFor(item, ctx, day, true);
+        const problems = textProblems(M.buildClues(data, { topicTitle: ctx.topic.title, day }), M.buildClues(data, { topicTitle: ctx.topic.title, day, strictText: true }), data);
+        if (problems.length) failures.push(`${day} ${topicId}/${item.n}: ${problems.join(', ')}`);
+    }
+    assert.deepEqual(failures, []);
+});

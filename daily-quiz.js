@@ -242,10 +242,27 @@
         return { total: parts.reduce((sum, part) => sum + part.xp, 0), parts };
     };
 
+    // --- Pomoc parťáka z Hnízda (nest.js hintAllowed, docs/SOVICKA.md oddíl 23) ---
+    // Jednou za kvíz, jen v otázce z tématu oboru parťáka: škrtne jednu špatnou odpověď a otázka je pak za bod méně, jako s každou nápovědou.
+    // Bod musí opravdu ubýt (žádná výhoda v pořadí dne): odpověď s parťákem je za max(MAX_POINTS − nápovědy − 1, 1) bodů, proto parťák
+    // pomůže jen do PARTNER_MAX_LEVEL (odpověď ještě aspoň za 2 body) a s parťákem se nápovědy odemknou nejvýš do téže úrovně
+    // (s poslední nápovědou by jinak byla odpověď za 1 bod s parťákem i bez něj). Server body bere od aplikace (daily_quiz_answer
+    // hlídá jen rozsah 1–4), pomoc se mu posílá jako jedna nápověda navíc (hints), takže rozpis i body sedí.
+    const PARTNER_MAX_LEVEL = MAX_POINTS - 1;
+    // Kolikrát parťák v tomto kvízu pomohl před otázkou index (0 nebo 1; v otázce, kde pomohl, se nepočítá, ať tlačítko zůstane jako štítek)
+    const partnerUsed = (attempt, index) => (attempt && attempt.partner && attempt.partner.index !== index ? 1 : 0);
+    // Smí parťák v otázce index pomoct teď (hintLevel = úroveň nápověd, 1 = žádná)?
+    const partnerAllowed = (attempt, index, hintLevel) => Boolean(attempt) && !attempt.partner && Number.isInteger(index) && index >= 0 && index < QUESTIONS
+        && Number.isInteger(hintLevel) && hintLevel >= 1 && hintLevel <= PARTNER_MAX_LEVEL;
+    // Další nápověda nejde: parťák v otázce pomohl a odpověď je už za nejméně bodů, kolik s ním dává smysl
+    const partnerBlocksHint = (attempt, index, hintLevel) => Boolean(attempt && attempt.partner && attempt.partner.index === index) && hintLevel >= PARTNER_MAX_LEVEL;
+    // Body za správnou odpověď (level = úroveň nápověd, partner = parťák pomohl)
+    const pointsWith = (level, partner) => Math.max(1, Math.min(MAX_POINTS, MAX_POINTS - (Math.max(1, level) - 1) - (partner ? 1 : 0)));
+
     // --- Uložený stav v zařízení (mudrlant.dailyQuiz) ---
     // days: odehrané dny tohoto zařízení { day: { answered, correct, score, time_ms, bitmap, done, xp } } (série hosta, XP jen jednou za den a zařízení);
     // attempt: dnešní pokus { day, owner ('host' nebo id hráče), results, plan [{ topic, q }], open { index, at, hint } (otázka na obrazovce),
-    // synced (kolik odpovědí potvrdil server, -1 = neví se), done, xp ({ total, parts } po dokončení), rank ({ rank, total } z pořadí) }
+    // synced (kolik odpovědí potvrdil server, -1 = neví se), done, partner ({ index, removed }: kde pomohl parťák a kterou možnost škrtl), xp ({ total, parts } po dokončení), rank ({ rank, total } z pořadí) }
     const whole = (value, max) => (Number.isFinite(Number(value)) ? Math.max(0, Math.min(max, Math.floor(Number(value)))) : 0);
     const cleanSummary = (row) => ({ answered: whole(row.answered, QUESTIONS), correct: whole(row.correct, QUESTIONS), score: whole(row.score, MAX_SCORE), time_ms: whole(row.time_ms, 36000000), bitmap: whole(row.bitmap, 1023) });
     // Text odpovědi a nápovědy (pro rozpis otázek) zůstanou, když je odpověď má
@@ -260,12 +277,14 @@
             ? { index: raw.open.index, at: raw.open.at, hint: Math.max(1, whole(raw.open.hint, 9)) } : null;
         const xp = raw.xp && Number.isFinite(raw.xp.total) && Array.isArray(raw.xp.parts)
             ? { total: whole(raw.xp.total, 10000), parts: raw.xp.parts.filter(part => part && typeof part.label === 'string' && Number.isFinite(part.xp)).map(part => ({ label: part.label.slice(0, 80), xp: whole(part.xp, 1000) })) } : null;
+        const partner = raw.partner && Number.isInteger(raw.partner.index) && raw.partner.index >= 0 && raw.partner.index < QUESTIONS
+            && Number.isInteger(raw.partner.removed) && raw.partner.removed >= 0 && raw.partner.removed < 10 ? { index: raw.partner.index, removed: raw.partner.removed } : null;
         return {
             day: raw.day, owner: typeof raw.owner === 'string' && raw.owner ? raw.owner.slice(0, 64) : 'host', results, plan, open,
             synced: Number.isInteger(raw.synced) && raw.synced >= 0 ? Math.min(raw.synced, QUESTIONS) : -1,
             done: Boolean(raw.done) && results.length === QUESTIONS || Boolean(raw.done && raw.server),
             server: raw.server && typeof raw.server === 'object' ? cleanSummary(raw.server) : null,
-            xp, rank: raw.rank && Number.isInteger(raw.rank.rank) && raw.rank.rank > 0 ? { rank: raw.rank.rank, total: whole(raw.rank.total, 1e7) } : null
+            partner, xp, rank: raw.rank && Number.isInteger(raw.rank.rank) && raw.rank.rank > 0 ? { rank: raw.rank.rank, total: whole(raw.rank.total, 1e7) } : null
         };
     };
     const parseState = (raw) => {
@@ -281,7 +300,7 @@
         state.attempt = cleanAttempt(raw.attempt);
         return state;
     };
-    const newAttempt = (day, owner) => ({ day, owner: owner || 'host', results: [], plan: [], open: null, synced: -1, done: false, server: null, xp: null, rank: null });
+    const newAttempt = (day, owner) => ({ day, owner: owner || 'host', results: [], plan: [], open: null, synced: -1, done: false, server: null, partner: null, xp: null, rank: null });
     // Souhrn pokusu: ze serveru, když má všechny odpovědi (jeho čas rozhoduje v pořadí, odpovědi z jiného zařízení nemají body), jinak z vlastních odpovědí
     const attemptSummary = (attempt) => {
         const own = summarize(attempt.results);
@@ -449,6 +468,7 @@
         isDay, addDays, pragueDay, formatDay, formatTime, pointsWord, daysWord, hash32, seededRandom, seedFor, questionSeed,
         slotsFor, tiersOf, pickFor, previousPicks, planDay,
         summarize, bitsOf, emojiGrid, shareText, poseFor, streakOf, bestStreakOf, xpFor,
+        PARTNER_MAX_LEVEL, partnerUsed, partnerAllowed, partnerBlocksHint, pointsWith,
         parseState, newAttempt, attemptSummary, rollover, playedDays, startDay, nextIndex, unsentAttempt, retryDelay,
         homeTile, introHtml, rankingHtml, resultHtml
     };

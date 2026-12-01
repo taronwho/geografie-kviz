@@ -235,19 +235,19 @@
         { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložka Navíc pod obrázkem Hnízda je jen pro radost: občas otázka z kvízu, úklid po pár dnech a v zimě šála. Nic se nezhorší, když ji vynecháš, ale dá peříčka a tvor si zapamatuje, co se naučil.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Schopnosti tvorů (oddíl 23): vlastnosti, obory, talent a znamení
-        { id: 'hnizdo-schopnosti', icon: 'sparkles', after: 9, title: 'Schopnosti tvora', text: 'Každý tvor má čtyři vlastnosti: Moudrost, Odvahu, Hravost a Pouto. Za každý den s hotovou péčí dostane jiskru podle toho, co ten den hraješ nejvíc. Nic nikdy neklesá. Najdeš je v Hnízdě pod Víc.',
+        { id: 'hnizdo-schopnosti', icon: 'sparkles', after: 9, title: 'Schopnosti tvora', text: 'Každý tvor má čtyři vlastnosti: Moudrost, Odvahu, Hravost a Pouto. Rostou, když hraješ a staráš se o něj. Nikdy neklesají. Najdeš je v Hnízdě pod Víc.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Parťák v tréninku (oddíl 23, Nest.hintAllowed): jen trénink a procvičování
-        { id: 'hnizdo-partak', icon: 'graduation-cap', after: 12, title: 'Parťák v tréninku', text: 'Tvor sbírá kapky v tématech, ve kterých spolu správně odpovídáte, a dospívající dostane obor. V tréninku a procvičování ti pak v otázce z oboru odebere jednu špatnou možnost. V Kvízu dne ani v soutěžích nepomáhá.',
+        // Parťák (oddíl 23, Nest.hintAllowed): trénink a procvičování, v Kvízu dne jednou za kvíz za bod méně
+        { id: 'hnizdo-partak', icon: 'graduation-cap', after: 12, title: 'Parťák pomáhá', text: 'Za tvé správné odpovědi sbírá tvor kapky v tématech. Když dospívá, dostane obor: téma s nejvíc kapkami. V otázce z oboru ti škrtne jednu špatnou odpověď: v tréninku víckrát denně, v Kvízu dne jednou za kvíz. Otázka je pak za bod méně.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Strážce hnízda (oddíl 23, talent druhu): kdo má v lese aspoň jednoho dospělého
-        { id: 'hnizdo-strazce', icon: 'shield-check', after: 13, title: 'Strážce hnízda', text: 'Dospělého tvora ze Sovího lesa můžeš ve Víc vybrat za strážce hnízda. Podle talentu svého druhu občas přinese mláděti něco užitečného, třeba žížalky nebo dečku. Čím víc pírek Pouta, tím častěji.',
+        { id: 'hnizdo-strazce', icon: 'shield-check', after: 13, title: 'Strážce hnízda', text: 'Dospělého tvora ze Sovího lesa můžeš ve Víc vybrat za strážce hnízda. Občas přinese mláděti dárek, třeba žížalky nebo dečku. Čím víc má Pouta, tím častěji.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Další hnízda ze stavby (nest.js buildStage, docs/SOVICKA.md oddíl 25): kdo Hnízdo má a ještě je co stavět
         { id: 'hnizdo-stavba', icon: 'hammer', after: 7, title: 'Stavba dalších hnízd', text: 'Za hraní a péči sbíráš větvičky, mech a chomáčky vlny. Z nich postavíš po třech etapách hnízdo v lípě u potoka a pak ve skalním výklenku. V každém hnízdě může růst jeden tvor, takže vychováš víc tvorů naráz. Stavbu najdeš na cedulce v Hnízdě.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Karty tvorů (oddíl 24, nest-cards.js): kdo má v lese aspoň jednoho dospělého
-        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Dospělý tvor dostane sběratelskou kartu v jednom z 30 stylů. Šance vidíš u karty a pojistka zaručí aspoň Vzácnou nejpozději každou 8. kartu. Jednou za týden ji můžeš za peříčka vyleštit o stupeň a vybrat si ze tří stylů.',
+        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden ze 30 stylů, některé jsou vzácnější. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
