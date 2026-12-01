@@ -439,6 +439,7 @@
         if (focusBeforeOverlay && focusBeforeOverlay.isConnected) focusBeforeOverlay.focus({ preventScroll: true });
     }).observe(document.body, { childList: true });
 
+    const toastLife = (message) => Math.min(12000, Math.max(2500, 1500 + String(message || '').length * 60));
     const showToast = (message) => {
         let toast = document.getElementById('toast');
         if (!toast) {
@@ -456,7 +457,8 @@
         toast.classList.toggle('top-4', inWindow);
         toast.classList.remove('opacity-0');
         clearTimeout(showToast.timer);
-        showToast.timer = setTimeout(() => toast.classList.add('opacity-0'), 2500);
+        // Krátká věta 2,5 s, delší text (fakt od Mudrlanta, novinky) déle podle délky, asi 60 ms na znak, nejvýš 12 s
+        showToast.timer = setTimeout(() => toast.classList.add('opacity-0'), toastLife(message));
     };
 
     // --- Data: témata, tabulka států a obrysy států (vlastní soubory, service worker je drží i bez internetu) ---

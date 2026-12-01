@@ -652,7 +652,11 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
   peříčko na proutku, zvoneček. Péče podle druhu: písková koupel (slepice, pštros – skutečně se koupou v prachu), sněhová koupel
   (tučňák), leštidlo (robot); tyhle věci mají `only`, jiným druhům se v inventáři neukážou a Tržnice to řekne.
   Oblíbená věc (jídlo, hračka, péče) dá **peříčko navíc** a radost (větší shluk srdíček). Poprvé se **objeví** (`c.fv`: potřeba →
-  den objevu): „Objev! Pírko má nejradši rybičky.“ a u jídla pravdivý fakt od Mudrlanta (proč to druh jí). Teprve pak má karta
+  den objevu) v **okně Objev!** (`nest-ui.js` `openFound`, od 1. 12. 2026 po hlášení hráče, že krátká hláška zmizela dřív, než
+  ji dočetl): obrázek tvora se šťastnýma očima, srdíčko a obrázek věci, věta „Šiška má nejradši žížalky“, u jídla pravdivý fakt
+  od Mudrlanta (proč to druh jí) a tlačítko **Super**. Okno samo nezmizí, otevře se až po animaci péče, srdíčkách a přeletu
+  peříček (asi 1,6 s) a počká, když je otevřené jiné okno (dospělost, karta). Hlášky, které mezitím přijdou (fakt o barevném
+  pamlsku, „Na dnes je vše hotovo“), se ukážou až po jeho zavření, jedna po druhé. Teprve pak má karta
   srdíčko a „oblíbené“ a řadí se první; Víc ukáže „Má nejradši: …“ jen u objevených. Nedá se vyfarmit: krmí se jednou denně.
   Věci podle druhu dává Kvíz dne a Dnešní otázky s šancí 30 % (jen ty, které se mladému tvorovi doma hodí), jinak Tržnice (6–7 peříček).
 - **Potřeby navíc** (`EXTRA_NEEDS`, jen vylíhnutý mladý tvor doma, ne vejce, dospělý ani při hlídání), všechny v jedné záložce
@@ -664,7 +668,9 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
     Otázka je jedna výběrová otázka připravená stejně jako Jednohubka (`deps.question` v `app.js`, náhodné téma z Mixu, krátký
     popis do 200 znaků po celých větách, nikdy třemi tečkami); bez sítě záložní otázky o přírodě z `nest.js` (`LEARN_BANK`).
     Správně = potřeba splněná, 2 peříčka, tvor si větu zapamatuje (`c.ln`: den → věta, posledních 12) a občas (35 % při příchodu
-    do Hnízda, hned po naučení) ji řekne v bublině „Pamatuju si: …“. Špatně = bez trestu: ukáže se správná odpověď a „Jiná otázka“.
+    do Hnízda, hned po naučení) ji řekne v bublině „Pamatuju si: …“ (6,5 s, delší věta déle, asi 60 ms na znak).
+    Krátké hlášky (`app.js` `showToast`) svítí 2,5 s, delší text (fakt od Mudrlanta po pamlsku či misce vody) déle podle délky,
+    asi 60 ms na znak, nejvýš 12 s. Špatně = bez trestu: ukáže se správná odpověď a „Jiná otázka“.
   - **Úklid hnízda**: po 4 dnech od posledního (od vylíhnutí), zdarma, 2 peříčka. Na mechu se objeví pár stébel a pírek; karta
     **Vymést hnízdo** jde přetáhnout na hnízdo (nebo klepnout), stébla odletí do stran a nepořádek zmizí.
   - **Teplo v zimě**: prosinec až únor (pražský den), každý den, 1 peříčko. Zahřeje **pletená šála** (nespotřebuje se; první dá
