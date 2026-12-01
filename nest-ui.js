@@ -423,6 +423,9 @@
         // Vánoční ozdoby (sníh, světýlka): 1. 12.–6. 1. podle pražského dne, ve vývojářském režimu i na zkoušku
         const christmas = () => devXmas || Nest.isChristmas(today());
         const calm = () => (deps.reducedMotion ? deps.reducedMotion() : false);
+        // Krátké hlášky Hnízda. Když čeká nebo je otevřené okno Objev (openFound), počkají, až ho hráč zavře, ať ho nic nepřebije
+        let foundWait = null; // { queue: [hlášky] }
+        const toast = (text) => { if (foundWait) foundWait.queue.push(text); else deps.showToast(text); };
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
         const sound = (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } };
@@ -1482,7 +1485,7 @@
                 ...events.filter(e => e.kind === 'talent' && state.c[e.id]).map(e => `Strážce ${state.c[e.id].name || Nest.SPECIES[state.c[e.id].sp].short} ${fem(state.c[e.id], 'přinesla', 'přinesl')} mláděti dárek: ${giftText(e)}.`),
                 ...events.filter(e => e.kind === 'obor' && state.c[e.id]).map(e => `${state.c[e.id].name || 'Tvor'} má ${e.slot}. obor: ${Nest.TOPIC_NAMES[e.topic]}. V tréninku ti v něm pomůže.`)
             ].join(' ');
-            if (!main) { if (sleepNews || scarfNews || skillNews) deps.showToast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
+            if (!main) { if (sleepNews || scarfNews || skillNews) toast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
             const who = whoOf();
             const owlish = !(who && Nest.isSuperSp(who.sp));
             const newEgg = events.some(e => e.kind === 'new-egg');
@@ -1568,14 +1571,17 @@
             react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const list = Nest.creatureView(result.state, hereId(result.state), today());
-            // Oblíbená věc druhu: radost navíc (srdíčka); poprvé objev a u jídla pravdivý fakt od Mudrlanta (oddíl 22)
+            // Oblíbená věc druhu: radost navíc (srdíčka); poprvé objev v okně s faktem od Mudrlanta (oddíl 22, openFound)
             if (result.fav) setTimeout(() => favJoy(), calm() ? 0 : 700);
-            if (result.found && list) deps.showToast(`Objev! ${list.name} má nejradši ${Nest.likesOf(itemId)}.${need === 'hlad' && Nest.FAVS[list.c.sp] ? ` Mudrlant: ${Nest.FAVS[list.c.sp].fact}` : ''}`);
+            const doneNote = list && list.list.total && list.list.done === list.list.total
+                ? `${list.c.hatched ? (Nest.isSuperSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}` : '';
+            // Objev: okno až po animaci péče a přeletu peříček; fakt o barevném pamlsku a hláška „vše hotovo“ přijdou po jeho zavření
+            if (result.found && list) { openFound(list.id, itemId, need); if (result.treat) toast(`Mudrlant: ${Nest.treatFact(itemId, list.c.sp)}`); if (doneNote) toast(doneNote); }
             // Barevný pamlsek se započítal do barvy: Mudrlant přidá krátký fakt (plameňáci, karotenoidy…)
-            else if (result.treat) deps.showToast(`Mudrlant: ${Nest.treatFact(itemId, list ? list.c.sp : '')}`);
+            else if (result.treat) toast(`Mudrlant: ${Nest.treatFact(itemId, list ? list.c.sp : '')}`);
             // Miska s vodou (od verze 6 základní potřeba): u druhů se zvláštní vodou fakt od Mudrlanta
-            else if (need === 'voda' && list && Nest.waterOf(list.c.sp).fact && !(list.list.done === list.list.total)) deps.showToast(`Mudrlant: ${Nest.waterOf(list.c.sp).fact}`);
-            else if (list && list.list.total && list.list.done === list.list.total) deps.showToast(`${list.c.hatched ? (Nest.isSuperSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}`);
+            else if (need === 'voda' && list && Nest.waterOf(list.c.sp).fact && !(list.list.done === list.list.total)) toast(`Mudrlant: ${Nest.waterOf(list.c.sp).fact}`);
+            else if (doneNote) toast(doneNote);
         };
         // Materiál na stavbu za hotovou péči (oddíl 25), jednou denně
         const matsNote = (mats) => (mats && Object.keys(mats).length ? ` Na stavbu hnízda: ${Object.entries(mats).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`).join(', ')}.` : '');
@@ -1595,6 +1601,61 @@
             const fx = wrap && wrap.querySelector('[data-nest-fx]');
             const target = wrap && wrap.querySelector('[data-nest-creature="owl"]');
             if (fx && target) burst(fx, target, 'joy');
+        };
+        // Objev oblíbené věci (oddíl 22): vzácná událost, proto vlastní okno s tvorem a věcí, nadpisem „Objev!“, větou „Šiška má nejradši
+        // žížalky“ a u jídla pravdivým faktem od Mudrlanta. Otevře se až po animaci péče, srdíčkách a přeletu peříček (FOUND_DELAY),
+        // když je jiné okno otevřené (dospělost, karta), počká na jeho zavření. Samo nezmizí: zavře ho až hráč (Super, křížek).
+        const FOUND_DELAY = 1600;
+        const foundBody = (v, itemId, need) => {
+            const fact = need === 'hlad' && Nest.FAVS[v.c.sp] ? Nest.FAVS[v.c.sp].fact : '';
+            const what = need === 'hlad' ? 'Oblíbené jídlo' : need === 'nalada' ? 'Oblíbenou hračku' : 'Oblíbenou péči';
+            return `
+                <div data-nest-found="${esc(need)}" class="flex flex-col items-center gap-3 text-center">
+                    <div class="hn-found-pics flex items-end justify-center gap-1" aria-hidden="true">
+                        ${thumb(v.c, 'h-28 w-28 short:h-24 short:w-24', 'stastne')}
+                        <i data-lucide="heart" class="hn-found-heart mb-8 h-7 w-7 shrink-0 fill-current short:mb-6"></i>
+                        ${img(Nest.itemArt(itemId), 'h-20 w-20 shrink-0 object-contain short:h-16 short:w-16')}
+                    </div>
+                    <p data-found-title class="text-[18px] font-black leading-snug text-slate-800 dark:text-slate-100">${esc(`${v.name} má nejradši ${Nest.likesOf(itemId)}`)}</p>
+                    ${fact ? `<div data-found-fact class="hn-panel flex w-full items-start gap-2.5 rounded-2xl px-3 py-2.5 text-left">
+                        ${img('icons/topics/sova-radost.webp', 'h-10 w-10 shrink-0 object-contain')}
+                        <p class="hyphens-auto text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200" lang="cs"><span class="block text-[12px] font-black text-brand-700 dark:text-brand-300">Mudrlant</span>${esc(fact)}</p>
+                    </div>` : ''}
+                    <p class="text-[12.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${esc(`${what} poznáš v inventáři podle srdíčka. Každý den dá peříčko navíc.`)}</p>
+                    <button type="button" data-close data-autofocus class="${BTN} w-full">Super</button>
+                </div>`;
+        };
+        const openFound = (id, itemId, need) => {
+            const wait = foundWait || { queue: [] };
+            foundWait = wait;
+            const finish = () => {
+                if (foundWait !== wait) return;
+                foundWait = null;
+                // Hlášky, které mezitím přišly, jedna po druhé (každá svou dobu, app.js showToast)
+                const next = () => { const text = wait.queue.shift(); if (!text) return; deps.showToast(text); if (wait.queue.length) setTimeout(next, Math.min(12000, Math.max(2600, 1500 + text.length * 60))); };
+                next();
+            };
+            const dialogOpen = () => typeof document !== 'undefined' && document.getElementById('dialog-overlay');
+            let tries = 0;
+            const show = () => {
+                // Jiné okno (dospělost, odhalení karty): počkat, až ho hráč zavře (nejvýš asi 3 minuty, pak aspoň hláška)
+                if (dialogOpen()) { if (++tries < 600) { setTimeout(show, 300); return; } }
+                const state = load();
+                const v = state.c[id] ? Nest.creatureView(state, id, today()) : null;
+                if (!v || dialogOpen() || !root() || !root().dataset.nestScreen) {
+                    // Hráč mezitím Hnízdo opustil: objev aspoň jako hláška (karta má srdíčko a Víc ho ukáže taky)
+                    if (v) wait.queue.unshift(`Objev! ${v.name} má nejradši ${Nest.likesOf(itemId)}.`);
+                    finish();
+                    return;
+                }
+                const overlay = dialog('Objev!', foundBody(v, itemId, need), null);
+                if (!overlay) { finish(); return; }
+                sound('nestPet');
+                const gone = new MutationObserver(() => { if (!overlay.isConnected || overlay.dataset.title !== 'Objev!') { gone.disconnect(); finish(); } });
+                gone.observe(document.body, { childList: true });
+                gone.observe(overlay, { attributes: true, attributeFilter: ['data-title'] });
+            };
+            setTimeout(show, calm() ? 300 : FOUND_DELAY);
         };
         // Úklid a zima (Nest.careExtra): peříčka, animace a krátká věta (voda je od verze 6 základní potřeba, doCare)
         const doExtra = (need, itemId) => {
@@ -1695,7 +1756,7 @@
             };
             load_();
         };
-        // Bublina s naučenou větou nad tvorem (6 s, jen prolnutí); při otevření Hnízda občas (SAY_CHANCE) a hned po naučení
+        // Bublina s naučenou větou nad tvorem (6,5 s, delší věta déle, jen prolnutí); při otevření Hnízda občas (SAY_CHANCE) a hned po naučení
         const SAY_CHANCE = 0.35;
         const SAY_LIFE = 6500;
         const sayLater = (text, delay) => {
@@ -1718,7 +1779,10 @@
                 const tags = wrap.querySelector('[data-nest-tags]');
                 if (tags && tags.children.length) say.style.top = `${tags.getBoundingClientRect().bottom - fx.getBoundingClientRect().top + 6}px`;
                 fx.appendChild(say);
-                setTimeout(() => say.remove(), SAY_LIFE);
+                // Delší věta zůstane déle (asi 60 ms na znak), ať se dá v klidu dočíst; prolnutí trvá stejně dlouho (--hn-say-life)
+                const life = Math.max(SAY_LIFE, 2500 + text.length * 60);
+                say.style.setProperty('--hn-say-life', `${life}ms`);
+                setTimeout(() => say.remove(), life);
             }, delay);
         };
         const maybeSay = () => {

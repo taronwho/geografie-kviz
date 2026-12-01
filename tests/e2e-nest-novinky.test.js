@@ -202,8 +202,14 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.equal(await tab.$('[data-nest-cards] [data-card-fav]'), null, 'srdíčko až po objevu');
         const before = await feathers(tab);
         await tab.click('[data-nest-cards] [data-action="nest-use"][data-item="rybicka"]');
-        await toast(tab, /Objev! Pírko má nejradši rybičky\. Mudrlant: Tučňák císařský/);
+        // Objev je okno (ne krátká hláška): nadpis Objev!, věta, obrázek tvora a věci a fakt od Mudrlanta
+        await tab.waitForSelector('#dialog-overlay [data-nest-found="hlad"]');
+        assert.equal(await tab.textContent('#dialog-title'), 'Objev!');
+        assert.equal(await tab.textContent('#dialog-overlay [data-found-title]'), 'Pírko má nejradši rybičky');
+        assert.match(await tab.textContent('#dialog-overlay [data-found-fact]'), /Mudrlant\s*Tučňák císařský se za rybami/);
+        assert.ok(await tab.$('#dialog-overlay [data-nest-found] img[src$="/predmet-rybicka.webp"]'), 'obrázek rybičky');
         assert.equal(await feathers(tab), before + 3, 'péče s předmětem 2 a oblíbené jídlo 1');
+        await closeDialog(tab);
         await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
         await tab.waitForSelector('[data-nest-cards] [data-item="rybicka"] [data-card-fav]');
         assert.match(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), /oblíbené/);
@@ -212,6 +218,54 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.match(await tab.textContent('#dialog-overlay [data-nest-favs]'), /Má nejradši: rybičky/);
         assert.deepEqual(problems, []);
         await context.close();
+    });
+
+    await t.test('okno Objev zůstane, dokud ho hráč nezavře; hlášky počkají; hračka bez faktu; vejde se na telefon', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ items: { rybicka: 1, klubicko: 1 } }), art: true });
+        await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+        await tab.click('[data-nest-cards] [data-action="nest-use"][data-item="rybicka"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-found="hlad"]');
+        await shot(tab, 'novinky-objev');
+        // Ani po 8 s (dřív hláška zmizela po 2,5 s) okno nezmizí a nic ho nepřebije
+        await tab.waitForTimeout(8000);
+        assert.ok(await tab.$('#dialog-overlay [data-nest-found="hlad"]'), 'okno Objev je pořád otevřené');
+        assert.doesNotMatch(await tab.evaluate(() => (document.getElementById('toast') || {}).textContent || ''), /Objev/, 'objev není v krátké hlášce');
+        await assertFits(tab, 'okno Objev 360×640');
+        await tab.click('#dialog-overlay [data-nest-found] [data-close]');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+        // Hračka: objev bez faktu o jídle; okno se otevře, i když hráč mezitím nic nedělá
+        await tab.click('[data-action="nest-tab"][data-tab="nalada"]');
+        await tab.click('[data-nest-cards] [data-action="nest-use"][data-item="klubicko"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-found="nalada"]');
+        assert.equal(await tab.textContent('#dialog-overlay [data-found-title]'), 'Pírko má nejradši klubíčko');
+        assert.equal(await tab.$('#dialog-overlay [data-found-fact]'), null);
+        await closeDialog(tab);
+        assert.deepEqual(problems, []);
+        await context.close();
+        // Telefon: okno s faktem se vejde na 360×640 i 390×780, světle i tmavě
+        for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
+            for (const colorScheme of ['light', 'dark']) {
+                // Světle axolotl Šiška (žížalky), tmavě ptakopysk s barevným pamlskem (krevetková kulička má i fakt o barvě)
+                const [sp, item] = colorScheme === 'light' ? ['axolotl', 'zizalky'] : ['ptakopysk', 'krevetky'];
+                const run = await open({ state: seeded({ sp, items: { [item]: 1 }, extra: { name: colorScheme === 'light' ? 'Šiška' : 'Pírko' } }), viewport, colorScheme, art: true });
+                await run.tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+                await run.tab.click(`[data-nest-cards] [data-action="nest-use"][data-item="${item}"]`);
+                await run.tab.waitForSelector('#dialog-overlay [data-found-fact]');
+                if (sp === 'axolotl') assert.equal(await run.tab.textContent('#dialog-overlay [data-found-title]'), 'Šiška má nejradši žížalky');
+                await assertFits(run.tab, `okno Objev ${viewport.width}×${viewport.height} ${colorScheme}`);
+                const box = await run.tab.locator('#dialog-overlay [data-nest-found] [data-close]').boundingBox();
+                assert.ok(box && box.y + box.height <= viewport.height, 'tlačítko Super je vidět');
+                await shot(run.tab, `novinky-objev-${viewport.width}-${colorScheme}`);
+                // Fakt o barevném pamlsku počkal, až hráč okno zavře
+                if (sp === 'ptakopysk') {
+                    assert.doesNotMatch(await run.tab.evaluate(() => (document.getElementById('toast') || {}).textContent || ''), /Plameňáci/);
+                    await closeDialog(run.tab);
+                    await toast(run.tab, /Mudrlant: Plameňáci se rodí šedí/);
+                }
+                assert.deepEqual(run.problems, []);
+                await run.context.close();
+            }
+        }
     });
 
     await t.test('výzdoba: koupě a umístění, za tvorem, mimo tvora i tlačítka; foťák se sdílením a stažením', async () => {
