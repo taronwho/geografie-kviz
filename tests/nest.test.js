@@ -1267,12 +1267,16 @@ test('Vánoční krmítko: uložení a sloučení zařízení (nic se neztratí 
     assert.equal(hv.krmitko.c.sp, 'hyl');
     // Vánoce (ozdoby) 1. 12.–6. 1. podle pražského dne
     assert.deepEqual(['2026-11-30', '2026-12-01', '2026-12-24', '2027-01-06', '2027-01-07', '2027-07-01'].map(Nest.isChristmas), [false, true, true, true, false, false]);
-    // Hýlek v lese: krmítko zůstane vidět (dá se do něj vrátit), po vypuštění do divočiny už ne
+    // Hýlek v lese: prázdné krmítko se v přepínání neukáže, po návratu (Do krmítka) zase ano; po vypuštění do divočiny už ne
     let f = Nest.devPhase(Nest.devEgg(fresh(), D0, { s: 'vanocni' }, 900).state, D0, 5, 901, 'krmitko').state;
     const hid = Nest.krmitkoId(f);
-    f = Nest.sendToForest(f, hid, 902).state;
     assert.ok(Nest.krmitkoShown(f));
-    f = Nest.release(f, hid, D0, 903).state;
+    f = Nest.sendToForest(f, hid, 902).state;
+    assert.ok(!Nest.krmitkoShown(f), 'prázdné krmítko není v přepínání');
+    const back = Nest.bringHome(f, hid, D0, 903, 'krmitko');
+    assert.ok(back.ok && back.place === 'krmitko');
+    assert.ok(Nest.krmitkoShown(back.state), 'hýlek zpátky v krmítku');
+    f = Nest.release(f, hid, D0, 904).state;
     assert.ok(!Nest.krmitkoShown(f));
 });
 
@@ -1538,5 +1542,20 @@ test('prskavka: jen dospělá želvička, poloha hrotu v CSS jako v nest.js, jis
         const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n?\\}\\n`))[1];
         const props = [...body.matchAll(/([a-z-]+):/g)].map(m => m[1]);
         assert.ok(props.length && props.every(p => p === 'opacity' || p === 'transform'), `${name}: ${props}`);
+    }
+});
+
+// Hlášení „listy v dubu prosvítají“: animace karet měla stejný název @keyframes hnSway jako houpání listů ve scéně a pozdější
+// definice tu dřívější přepsala (posun, zkosení, průhlednost). Názvy animací Hnízda (hn*) se nesmí opakovat
+// (hnSpark má dvě definice už od Alba sbírky, ta se tu zatím toleruje).
+test('Hnízdo: názvy animací hn* v src/input.css i styles.css jsou jedinečné, houpání listů se jen otáčí', () => {
+    for (const file of [path.join('src', 'input.css'), 'styles.css']) {
+        const css = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+        const names = [...css.matchAll(/@keyframes\s+(hn[\w-]*)/g)].map(m => m[1]);
+        const dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))].filter(n => n !== 'hnSpark');
+        assert.deepEqual(dup, [], `${file}: opakované @keyframes`);
+        const sway = css.match(/@keyframes\s+hnSway\s*\{(.*?\})\s*\}/);
+        assert.ok(sway, `${file}: houpání listů`);
+        assert.doesNotMatch(sway[1], /opacity|filter|transform|translate|skew/, `${file}: list se při houpání jen otáčí, nemění průhlednost ani polohu`);
     }
 });
