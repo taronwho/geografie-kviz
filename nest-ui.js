@@ -3491,6 +3491,8 @@
                 else if (how === 'failed') deps.showToast('Kartu se nepodařilo uložit');
             });
             const box = overlay && overlay.querySelector('[data-card-box]');
+            // Kartou vejce či fáze jde otáčet prstem stejně jako kartou tvora (nest-tilt.js)
+            if (box && Tilt) Tilt.wrap(box, { calm: calm() });
             const failed = () => { const b = overlay && overlay.isConnected && overlay.querySelector('[data-card-box]'); if (b) b.innerHTML = '<p class="hn-ink-2 px-3 text-center text-[13px] font-bold">Kartu se nepodařilo vytvořit.</p>'; };
             const ready = (card) => { cardNow = card; if (overlay && overlay.isConnected) overlay.querySelectorAll('[data-card-do="save"], [data-card-do="share"]').forEach(el => { el.disabled = false; }); };
             if (style.live) previewInto(box, data, style.id, `Sběratelská karta: ${data.name}`).then(() => Card.prepare(data, { style: style.id })).then(ready, failed);
