@@ -724,10 +724,23 @@ a barva ani vzor sílu nemění.
   občas (3 %, nejvýš jednu denně) zapamatuje první větu popisu otázky. Karta ukáže větu z nejlepšího oboru.
 - **Nápověda parťáka** (`hintAllowed`, `hintInfo`, `useHint`): **parťák** je vybraný dospělý z lesa (`state.pt`), jinak tvor doma. V otázce
   z tématu svého oboru odebere jednu špatnou možnost, každý obor tolikrát denně, kolik má hvězdiček (`state.np`). Otázka je pak
-  za bod méně, stejně jako s každou jinou nápovědou. **Jen trénink a procvičování** (Téma, Mix, Učení: okruh, Můj obor, chyby,
-  opakování): rozhoduje výčet POVOLENÝCH míst `HINT_PLACES` (whitelist), `app.js` jen předává, kde hráč je. Kvíz dne, Dnešní otázky,
-  výzvy, turnaj, liga, Boss, Bleskovka, Přežití, Půlnoční výzva, Tajemná otázka, Jednohubka, Dobývání a každý budoucí režim nikdy;
-  test projde všechny obrazovky a režimy aplikace a nový `mode` v `app.js` ho shodí, dokud se o něm nerozhodne.
+  za bod méně, stejně jako s každou jinou nápovědou. **Trénink a procvičování** (Téma, Mix, Učení: okruh, Můj obor, chyby,
+  opakování) a od 1. 12. 2026 **Kvíz dne jednou za kvíz** (rozhodnutí hráče): rozhoduje výčet POVOLENÝCH míst `HINT_PLACES`
+  (whitelist, Kvíz dne = `quiz: ['kviz-dne']`) s limitem `HINT_LIMITS.quiz = 1` (`where.used` = kolikrát už v tomto kvízu pomohl),
+  `app.js` jen předává, kde hráč je. Dnešní otázky, výzvy, turnaj, liga, Boss, Bleskovka, Přežití, Půlnoční výzva, Tajemná otázka,
+  Jednohubka, Dobývání a každý budoucí režim nikdy; test projde všechny obrazovky a režimy aplikace a nový `mode` v `app.js` ho
+  shodí, dokud se o něm nerozhodne.
+- **Parťák v Kvízu dne** (`daily-quiz.js` `partnerAllowed`, `partnerBlocksHint`, `pointsWith`; 1. 12. 2026): v otázce z tématu
+  oboru parťáka je pod možnostmi tlačítko s obrázkem tvora „Šiška pomůže · −1 bod“ a pod ním „Škrtne jednu špatnou odpověď.
+  V Kvízu dne jen jednou.“; po klepnutí se jedna špatná odpověď přeškrtne s animací (čára se natáhne, možnost se zachvěje
+  a zprůhlední; při „omezit pohyb“ hned hotové). Jednou za kvíz (pokus dne, `attempt.partner = { index, removed }`, po zavření
+  aplikace škrtnutí zůstane), nezávisle na denním počtu v tréninku (`state.np` se nemění). Bez parťáka nebo mimo obor nic.
+  **Bod vždy opravdu ubude** (pořadí dne nikoho nezvýhodní): správná odpověď je za max(4 − nápovědy − 1, 1), proto parťák pomůže
+  jen do úrovně, kdy odpověď stojí aspoň 2 body (jinak klidný štítek „teď nepomůže“), a s jeho pomocí se nápovědy odemknou nejvýš
+  do téže úrovně (pruh „S pomocí parťáka už další nápověda nejde“). **Server**: `daily_quiz_answer` bere body od aplikace a hlídá
+  jen rozsah (správně 1–4, špatně 0), nápovědy (0–4) jen ukládá do rozpisu a nic z nich nepřepočítává; pomoc parťáka se posílá
+  jako jedna nápověda navíc, takže body i rozpis sedí. Stav parťáka žije jen v zařízení (Hnízdo), server ho ověřit nemůže,
+  proto **schéma databáze se nemění**.
 - **Talent druhu** (`TALENTS`, 26 druhů, každý vlastní): působí jen u **strážce hnízda** (`state.gd`, vybraný dospělý z lesa), když
   je doma mládě nebo vejce a nehlídá babička. Talent je jen dárek do zásoby pod pevným klíčem `talent|…` (žížalky, myší sušenka,
   dečka, koupel, lampička, peříčka…), nikdy v kvízu; nemoci, tolerance ani pravidla péče se nemění. Úroveň podle Pouta strážce:
@@ -759,12 +772,17 @@ a barva ani vzor sílu nemění.
   doplní. Současně miska s vodou jako pátá potřeba (oddíl 22). Sloučení zařízení: jiskry sjednocené (stejný den z obou zařízení
   dá obě jiskry), pírka, kapky, dopočítané jiskry a nápovědy na maximum, obory sjednocené, záznam dne na maximum, parťák a strážce
   z novější volby. Účet ukládá dál přes `bonus-sync.js`, **schéma databáze se nemění**.
-- **Tipy Mudrlanta**: Miska s vodou, Schopnosti tvora, Parťák v tréninku, Strážce hnízda; Foťák zmiňuje kartu.
+- **Tipy Mudrlanta**: Miska s vodou, Schopnosti tvora, Parťák pomáhá (trénink i jednou v Kvízu dne), Strážce hnízda; Foťák zmiňuje kartu.
 - **Texty pro nováčka (1. 12. 2026)**: okna Schopnosti, Parťák a strážce a tipy píší krátce a jednoznačně, i pro dítě kolem 10 let,
   bez interních pojmů (jiskry, kapky, sloty, los). Vlastnosti: „Roste, když správně odpovídáš v kvízu.“, „Roste, když dohraješ
   soutěž, třeba Bleskovku.“, „Roste, když hraješ minihry nebo si s ním hraješ.“, „Roste, když se o tvora staráš a mazlíš se s ním.“
   Talent: „Talent: <název> ★“ a co udělá, když hlídá hnízdo. Obory: „Obor je téma, ve kterém je chytrý. Kapka je jedna tvá správná
   odpověď v tom tématu, když je doma.“ a u oboru dál „Znalec · 160/500 kapek“ (slovo kapky zůstává, okno ho jednou větou vysvětlí).
+  Pod vlastnostmi jedna věta, kdy se tvor zlepšuje, podle toho, kde je (dotaz hráče, jestli roste jen parťák; `data-grows`, podle
+  `settleSparks` a `settleRoleSparks`): mládě „Roste každý den, kdy se o něj postaráš.“ (a „Dnes poroste: …“), dospělý v lese bez
+  role „V lese už neroste. Vyber ho za parťáka nebo strážce a bude se dál zlepšovat.“, parťák či strážce „Jako parťák roste pomaleji,
+  asi jednou týdně, když hraješ.“, dospělý ještě doma „Dospělý už neroste. Pošli ho do lesa a vyber za parťáka nebo strážce.“
+  U dospělého věta o kapkách pod obory odpadá, ať se okno i s volbou Parťák/Strážce vejde na 360×640 bez posouvání.
 
 ## 25. Další hnízda ze stavby (30. 11. 2026)
 

@@ -60,7 +60,7 @@
     // Hnízdo (nest.js logika, nest-ui.js obrazovky): sovička z vejce; bez skriptů se řádek na Dnes ani odměny z her neukážou
     const Nest = window.MudrlantNest || null;
     const NestUI = window.MudrlantNestUI || null;
-    // Schopnosti tvorů (nest-skills.js): tlačítko nápovědy parťáka v tréninku (jen kde Nest.hintAllowed, docs/SOVICKA.md oddíl 23)
+    // Schopnosti tvorů (nest-skills.js): tlačítko nápovědy parťáka v tréninku a 1× v Kvízu dne (jen kde Nest.hintAllowed, docs/SOVICKA.md oddíl 23)
     const NestSkills = window.MudrlantNestSkills || null;
     // Motivace (blok 32): tematické víkendy, prestiž po úrovni 100 a Pozvi kamarády
     const Weekend = window.MudrlantWeekend || null;
@@ -3995,6 +3995,8 @@
         const next = data.hints[round.hintLevel - 1];
         if (!data.hints.length) return '';
         // Všechny nápovědy odemčené: stejně vysoký klidný pruh, ať se odpovědi nic neposune
+        // Kvíz dne s pomocí parťáka: další nápověda by už bod neubrala, proto nejde (stejně vysoký klidný pruh)
+        if (next && nestBlocksHint()) return `<div data-hints-done="partner" class="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 px-3 text-center text-xs font-bold leading-tight text-slate-500 dark:border-slate-600 dark:text-slate-400"><i data-lucide="lightbulb" class="h-4 w-4 shrink-0"></i> S pomocí parťáka už další nápověda nejde</div>`;
         if (!next) return `<div data-hints-done class="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-400"><i data-lucide="lightbulb" class="h-4 w-4"></i> Všechny nápovědy jsou odemčené</div>`;
         const nextCost = formatPoints(pointsFor(round.hintLevel + 1 + nestHintPoints(), roundTyped()));
         const note = cost ? cost.note : `pak ${nextCost}`;
@@ -4023,42 +4025,60 @@
                     </button>
                 </form>`;
         }
-        // Parťák z Hnízda odebral jednu špatnou možnost (round.nestHint): tlačítko zůstane na místě, jen zprůhlední a nejde zvolit
+        // Parťák z Hnízda odebral jednu špatnou možnost (round.nestHint): tlačítko zůstane na místě, je přeškrtnuté, zprůhlední a nejde
+        // zvolit; hned po použití se škrtnutí jednou animuje (nestStrike; při „omezit pohyb“ CSS animaci vypne)
         const gone = (index) => round.nestHint === index;
+        const strike = nestStrike;
+        nestStrike = false;
         const choicesHtml = data.question.choices.map((choice, index) => `
-            <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? 'disabled aria-hidden="true" data-nest-removed' : ''} class="btn-3d-light min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100">
+            <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? `disabled aria-hidden="true" data-nest-removed${strike ? ' data-nest-strike' : ''}` : ''} class="btn-3d-light ${gone(index) ? 'relative ' : ''}min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100">
                 ${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}
             </button>
         `).join('');
         const partner = nestHintInfo(data);
         return `<div class="grid grid-cols-2 gap-2">${choicesHtml}</div>${partner && NestSkills ? `<div data-nest-hint class="mt-2">${NestSkills.hintButton(partner, partner.art, Number.isInteger(round.nestHint))}</div>` : ''}`;
     };
-    // --- Nápověda parťáka z Hnízda (docs/SOVICKA.md oddíl 23): jen trénink a procvičování. Rozhoduje Nest.hintAllowed (výčet POVOLENÝCH
-    // míst, nikdy výčet zakázaných), tady se jen předá, kde hráč je. Kvíz dne, Dnešní otázky, výzva, turnaj, Boss, Bleskovka, Přežití,
-    // Půlnoční výzva a další mají jiný mode nebo obrazovku, takže nápověda se tam nikdy neukáže (tests/nest-schopnosti.test.js).
-    // Otázka s nápovědou parťáka je za bod méně, stejně jako s každou jinou nápovědou (žádná výhoda ani v XP).
-    const nestHintWhere = () => ({
-        screen, mode, pool: pool && pool.kind, daily: Boolean(current && current.dailyDate), challenge: mode === 'challenge' || Boolean(challenge && mode !== 'practice'),
-        quiz: mode === 'quiz', timed: false
-    });
+    // --- Nápověda parťáka z Hnízda (docs/SOVICKA.md oddíl 23): trénink a procvičování, v Kvízu dne jednou za kvíz. Rozhoduje
+    // Nest.hintAllowed (výčet POVOLENÝCH míst, nikdy výčet zakázaných), tady se jen předá, kde hráč je. Dnešní otázky, výzva, turnaj,
+    // Boss, Bleskovka, Přežití, Půlnoční výzva a další mají jiný mode nebo obrazovku, takže nápověda se tam nikdy neukáže
+    // (tests/nest-schopnosti.test.js). Otázka s nápovědou parťáka je za bod méně, stejně jako s každou jinou nápovědou (žádná výhoda
+    // ani v XP, ani v pořadí Kvízu dne: DailyQuiz.partnerAllowed pustí parťáka jen tam, kde bod opravdu ubude).
+    let nestStrike = false;
+    const nestHintWhere = () => (mode === 'quiz'
+        ? { screen, mode, pool: 'kviz-dne', daily: false, challenge: false, quiz: true, used: DailyQuiz && quiz ? DailyQuiz.partnerUsed(quiz, quizIndex) : 1, timed: false }
+        : { screen, mode, pool: pool && pool.kind, daily: Boolean(current && current.dailyDate), challenge: mode === 'challenge' || Boolean(challenge && mode !== 'practice'), quiz: false, timed: false });
     const nestHintInfo = (data) => {
         if (!Nest || !nestCtl || !nestCtl.hint || !round || !data || !data.question || !Array.isArray(data.question.choices) || !Nest.hintAllowed(nestHintWhere())) return null;
         if (isNumeric(data) || (round.variant === 'typed' && !choicesOnly(data))) return null;
         if (data.question.choices.filter(choice => choice && !choice.correct).length < 2) return null;
-        return nestCtl.hint(data.topic);
+        const info = nestCtl.hint(data.topic);
+        // Kvíz dne: denní počet z tréninku neplatí, jen jednou za kvíz a dokud odpověď ještě stojí aspoň 2 body
+        if (info && mode === 'quiz') return { ...info, quiz: true, left: DailyQuiz.partnerAllowed(quiz, quizIndex, round.hintLevel) ? 1 : 0 };
+        return info;
     };
     const nestHintPoints = () => (round && Number.isInteger(round.nestHint) ? 1 : 0);
+    // Kvíz dne: s pomocí parťáka se nápovědy odemknou nejvýš do úrovně, kde bod ještě ubývá (DailyQuiz.partnerBlocksHint)
+    const nestBlocksHint = () => mode === 'quiz' && Boolean(DailyQuiz && quiz && round) && DailyQuiz.partnerBlocksHint(quiz, quizIndex, round.hintLevel);
     const useNestHint = () => {
         if (!round || round.answered || Number.isInteger(round.nestHint) || !current || !Nest.hintAllowed(nestHintWhere())) return;
         const info = nestHintInfo(current);
         if (!info || !info.left) return;
         const wrong = current.question.choices.map((choice, index) => (choice.correct ? -1 : index)).filter(index => index >= 0);
-        const used = nestCtl.useHint(current.topic);
-        if (!used.ok) { showToast(used.reason); return; }
-        round.nestHint = wrong[Math.floor(Math.random() * wrong.length)];
+        const removed = wrong[Math.floor(Math.random() * wrong.length)];
+        if (mode === 'quiz') {
+            // Kvíz dne: zápis do dnešního pokusu (jednou za kvíz), denní počet nápověd parťáka v tréninku se nemění
+            if (!quiz || !DailyQuiz.partnerAllowed(quiz, quizIndex, round.hintLevel)) return;
+            quiz.partner = { index: quizIndex, removed };
+            storeQuiz(quiz);
+        } else {
+            const used = nestCtl.useHint(current.topic);
+            if (!used.ok) { showToast(used.reason); return; }
+        }
+        round.nestHint = removed;
+        nestStrike = true;
         persistState();
         renderRound({ keepScroll: true });
-        showToast(`${info.name} ${info.fem ? 'odebrala' : 'odebral'} jednu špatnou možnost.`);
+        showToast(`${info.name} ${info.fem ? 'škrtla' : 'škrtl'} jednu špatnou odpověď.`);
     };
 
     // Obsah panelů dokreslíme až v DOM (fotka se načítá, mapa a nápovědy potřebují rozměry)
@@ -6582,7 +6602,8 @@
         const since = round.shownAt || round.timerStart;
         return {
             answer: text ? text.slice(0, ANSWER_LABEL_MAX).trim() : null,
-            hints: Math.max(0, Math.min(4, (round.hintLevel || 1) - 1)),
+            // pomoc parťáka (Kvíz dne) se počítá jako jedna nápověda navíc, ať rozpis sedí s body
+            hints: Math.max(0, Math.min(4, (round.hintLevel || 1) - 1 + nestHintPoints())),
             ms: Number.isFinite(since) ? Math.max(0, Math.min(3600000, Date.now() - since)) : null
         };
     };
@@ -6666,7 +6687,7 @@
     };
 
     const showNextHint = () => {
-        if (!round || round.answered || round.hintLevel >= getLevelCount(current)) return;
+        if (!round || round.answered || round.hintLevel >= getLevelCount(current) || nestBlocksHint()) return;
         round.hintLevel += 1;
         // Nově odemčená nápověda se hned ukáže ve své záložce
         round.tab = current.hints[round.hintLevel - 2].key;
@@ -6949,6 +6970,8 @@
         round = Object.assign(createRound(), keep);
         // Nápovědy ukázané k předchozí verzi se nepočítají
         if (mode === 'quiz' && quiz && quiz.open && quiz.open.index === quizIndex) quiz.open.hint = 1;
+        // Pomoc parťáka k předchozí verzi otázky se vrací (škrtnutá možnost by v nové nemusela být špatná)
+        if (mode === 'quiz' && quiz && quiz.partner && quiz.partner.index === quizIndex) quiz.partner = null;
         if (mode === 'quiz') quizRoundReady();
         if (screen === 'round') { renderRound(); showToast('Otázka se upravila, ať je stejná pro všechny hráče'); } else persistState();
     };
@@ -12693,6 +12716,10 @@
         const open = quiz.open && quiz.open.index === quizIndex ? quiz.open : { index: quizIndex, at: Date.now(), hint: 1 };
         round.timerStart = open.at;
         round.hintLevel = Math.min(Math.max(1, open.hint || 1), getLevelCount(current));
+        // Parťák v této otázce už pomohl (zavření aplikace pomoc nevrátí ani nezopakuje): škrtnutá možnost zůstane
+        const helped = quiz.partner && quiz.partner.index === quizIndex ? quiz.partner.removed : -1;
+        const choices = current.question && Array.isArray(current.question.choices) ? current.question.choices : [];
+        if (helped >= 0 && choices[helped] && !choices[helped].correct) round.nestHint = helped;
         quiz.open = open;
         // Položka otázky do plánu pokusu (u otázky ze serveru platí její, i kdyby ji místní plán vybral jinak)
         if (!quiz.plan[quizIndex] || quiz.plan[quizIndex].topic !== current.topic || quiz.plan[quizIndex].q !== current.id) quiz.plan[quizIndex] = { topic: current.topic, q: current.id };

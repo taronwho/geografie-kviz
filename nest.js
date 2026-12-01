@@ -2289,7 +2289,7 @@
     };
 
     // --- Oddíl 23 (docs/SOVICKA.md): schopnosti tvorů – vlastnosti, obory, nápověda parťáka, talent a strážce, znamení, sériové číslo ---
-    // Vše je jen bonus: nic nikdy neklesá, vynechaný den nic nebere a v soutěžích nic nepůsobí (nápověda jen v tréninku, hintAllowed).
+    // Vše je jen bonus: nic nikdy neklesá, vynechaný den nic nebere a v soutěžích nic nepůsobí (nápověda parťáka jen v tréninku a 1× v Kvízu dne za bod méně, hintAllowed).
     // Vlastnosti (TRAITS): Moudrost, Odvaha, Hravost, Pouto, každá 1–5 pírek. Den s hotovou péčí (c.grown) dá tvorovi jiskry
     // (c.sk: den → písmena vlastností, '-' = den bez jiskry): jiskru ze hry podle toho, co hráč ten den hrál nejvíc (state.act, sparkTrait,
     // jen Moudrost, Odvaha, Hravost; den bez her žádnou), a jiskru Pouta za péči (poutoDay: každý POUTO_EVERY. den s péčí, nebo den
@@ -2486,11 +2486,19 @@
 
     // Nápověda parťáka: v otázce z tématu jeho oboru odebere jednu špatnou možnost, každý obor tolikrát denně, kolik má hvězdiček.
     // Smí JEN tam, kde to dovolí hintAllowed: whitelist (výčet povolených míst), nikdy ne výčet zakázaných. Trénink a procvičování
-    // (včetně procvičování z Učení) ano; Kvíz dne, Dnešní otázky, výzvy, turnaj, liga, Boss týdne, Bleskovka, Přežití, Půlnoční výzva,
-    // Tajemná otázka, Jednohubka, Dobývání a každý budoucí režim ne, dokud ho sem někdo výslovně nepřidá (tests/nest-schopnosti.test.js).
-    const HINT_PLACES = { practice: ['topic', 'mix', 'collection', 'obor', 'mistakes', 'review'] };
-    const hintAllowed = (where = {}) => Boolean(where) && where.screen === 'round' && typeof where.mode === 'string' && has(HINT_PLACES, where.mode)
-        && HINT_PLACES[where.mode].includes(where.pool) && !where.daily && !where.challenge && !where.quiz && !where.timed && !where.ranked;
+    // (včetně procvičování z Učení) ano; Kvíz dne jen jednou za kvíz (HINT_LIMITS, where.used = kolikrát už v tomto kvízu pomohl,
+    // nezávisle na denním počtu v tréninku, state.np se nemění); Dnešní otázky, výzvy, turnaj, liga, Boss týdne, Bleskovka, Přežití,
+    // Půlnoční výzva, Tajemná otázka, Jednohubka, Dobývání a každý budoucí režim ne, dokud ho sem někdo výslovně nepřidá
+    // (tests/nest-schopnosti.test.js). Otázka s pomocí parťáka je vždy za bod méně (v Kvízu dne hlídá DailyQuiz.partnerAllowed).
+    const HINT_PLACES = { practice: ['topic', 'mix', 'collection', 'obor', 'mistakes', 'review'], quiz: ['kviz-dne'] };
+    const HINT_LIMITS = { quiz: 1 };
+    const hintAllowed = (where = {}) => {
+        if (!where || where.screen !== 'round' || typeof where.mode !== 'string' || !has(HINT_PLACES, where.mode) || !HINT_PLACES[where.mode].includes(where.pool)) return false;
+        if (where.daily || where.challenge || where.timed || where.ranked) return false;
+        // Kvíz dne: jen s příznakem kvízu a do limitu; jinde příznak kvízu zakazuje
+        if (where.mode === 'quiz') return where.quiz === true && Number.isInteger(where.used) && where.used >= 0 && where.used < HINT_LIMITS.quiz;
+        return !where.quiz;
+    };
     const hintUsed = (state, topic, today) => (state.np && state.np.d === today && state.np.u[topic]) || 0;
     // Co parťák v tématu umí: { id, name, topic, stars, left } (left = kolikrát ještě dnes), jinak null
     const hintInfo = (state, topic, today) => {
@@ -3170,7 +3178,7 @@
         // Oddíl 23: schopnosti
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, todaySpark,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
-        partnerId, guardianId, setHelper, validHelper, HINT_PLACES, hintAllowed, hintInfo, useHint,
+        partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
         Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards

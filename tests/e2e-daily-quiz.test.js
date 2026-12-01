@@ -1,7 +1,8 @@
 // Kvíz dne v prohlížeči (daily-quiz.js, share-card.js) s falešným Supabase v paměti: karta na úvodu, úvod s pravidly, deset otázek jen s výběrem
 // z možností (i když hráč jinak píše), pokračování po zavření (stejná otázka, nápovědy i čas zůstanou), výsledek s mřížkou, XP a sérií,
 // sdílení textem (schránka) a obrázkem (PNG z plátna bez „zašpinění“, stažení), host bez pořadí s pozvánkou k přihlášení, přihlášený
-// s odpověďmi na serveru po otázkách, pořadím dne a přátel, převzetí hostovského výsledku po přihlášení, obrázek u dnešní otázky a po vyhrané výzvě.
+// s odpověďmi na serveru po otázkách, pořadím dne a přátel, převzetí hostovského výsledku po přihlášení, obrázek u dnešní otázky a po vyhrané výzvě,
+// parťák z Hnízda (jen téma oboru, jednou za kvíz, o bod méně i na serveru).
 // CSP bez chyb, 360×640 i 390×780. Potřebuje Playwright (viz tests/e2e.test.js), jinak se přeskočí.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -21,6 +22,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const CONFIG = 'window.MUDRLANT_CONFIG = { supabaseUrl: "https://proj.supabase.co", supabaseAnonKey: "anon-key" };';
 const REQUIRED_SCHEMA = Number(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'))[1]);
 const DQ = require('../daily-quiz.js');
+const Nest = require('../nest.js');
 const TODAY = '2026-11-08';
 
 const serveFile = (pathname) => {
@@ -581,4 +583,87 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         assert.deepEqual(log.csp, []);
         await context.close();
     });
+
+    // Parťák z Hnízda (docs/SOVICKA.md oddíl 23): v otázce z tématu svého oboru jednou za kvíz škrtne špatnou odpověď, otázka je za bod méně
+    // a server dostane o bod méně a nápovědu navíc; mimo obor a po použití v dalších otázkách nic. Telefon: vejde se bez posouvání.
+    const nestWith = (topic) => {
+        const ago = (n) => DQ.addDays(TODAY, -n);
+        return JSON.stringify({
+            v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' },
+            c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(57), hatched: ago(50), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 29, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, kp: { [topic]: 160 }, ob: [topic], sb: { m: 14, p: 8 }, skd: ago(30) } },
+            x: {}, g: { 'test|start': { d: ago(2), f: 20 } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+        });
+    };
+    // Rozehraná otázka se znovu otevře z úvodu (po přenastavení parťáka v uložení)
+    const reopen = async (tab, nest) => {
+        await tab.evaluate(value => localStorage.setItem('mudrlant.hnizdo', value), nest);
+        await tab.reload();
+        await tab.waitForSelector('#quiz-card[data-quiz-status="progress"]', { timeout: 30000 });
+        await tab.click('#quiz-card');
+        await tab.click('[data-action="quiz-start"]');
+        await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
+    };
+    for (const [viewport, colorScheme] of [[{ width: 390, height: 780 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'dark'], [{ width: 360, height: 640 }, 'light']]) {
+        const size = `${viewport.width}×${viewport.height} ${colorScheme === 'dark' ? 'tmavě' : 'světle'}`;
+        const full = viewport.width === 390 && colorScheme === 'light';
+        await t.test(`parťák v Kvízu dne (${size}): jen téma oboru, jednou za kvíz, o bod méně i na serveru`, async () => {
+            const db = newDb();
+            const { context, tab, log } = await setup(browser, { ...login('tok-u1'), 'mudrlant.hnizdo': nestWith('film') }, { db, viewport, colorScheme });
+            await tab.click('#quiz-card');
+            await tab.click('[data-action="quiz-start"]');
+            await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
+            const first = await session(tab);
+            assert.notEqual(first.topic, 'film', 'první otázka dne je z jiného tématu než obor parťáka');
+            assert.equal(await tab.$('[data-nest-hint]'), null, 'mimo obor parťáka nic');
+            // Parťák s oborem tématu první otázky
+            await reopen(tab, nestWith(first.topic));
+            await tab.waitForSelector('[data-nest-hint] [data-nest-hint-quiz]:not([disabled])');
+            const label = await compact(tab, '[data-nest-hint]');
+            assert.match(label, /Pírko pomůže · −1 bod/);
+            assert.match(label, /Škrtne jednu špatnou odpověď\. V Kvízu dne jen jednou\./);
+            assert.ok(await tab.$('[data-nest-hint] img'), 'obrázek parťáka');
+            await fitsScreen(tab, `otázka Kvízu dne s parťákem (${size})`);
+            await audit(tab, `otázka Kvízu dne s parťákem (${size})`);
+            if (process.env.SCREENSHOT_DIR) await tab.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, `partak-kviz-${viewport.width}x${viewport.height}-${colorScheme}.png`) });
+            const npBefore = (JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))).np) || null;
+            await tab.click('[data-action="nest-hint"]');
+            await tab.waitForSelector('[data-action="choice"][data-nest-removed]');
+            assert.equal(await tab.$$eval('[data-action="choice"][data-nest-removed]', els => els.length), 1, 'škrtne právě jednu');
+            assert.ok(await tab.$('[data-action="choice"][data-nest-removed][data-nest-strike]'), 'škrtnutí s animací');
+            const removed = Number(await tab.getAttribute('[data-action="choice"][data-nest-removed]', 'data-index'));
+            assert.equal(first.question.choices[removed].correct, false, 'škrtnutá je špatná odpověď');
+            assert.match(await compact(tab, '[data-nest-hint]'), /Pírko pomohla?: jedna špatná odpověď je škrtnutá/);
+            assert.deepEqual((await quizStore(tab)).attempt.partner, { index: 0, removed });
+            assert.deepEqual(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))).np || null, npBefore, 'denní počet nápověd v tréninku se nemění');
+            await fitsScreen(tab, `otázka Kvízu dne po pomoci parťáka (${size})`);
+            if (full) {
+                // Po zavření aplikace škrtnutí zůstane (bez nové animace) a pomoc se neopakuje
+                await reopen(tab, nestWith(first.topic));
+                assert.equal(Number(await tab.getAttribute('[data-action="choice"][data-nest-removed]', 'data-index')), removed);
+                assert.equal(await tab.$('[data-nest-strike]'), null);
+                assert.ok(await tab.$('[data-nest-hint] [data-nest-hint-quiz][disabled]'));
+            }
+            // Správně = 3 body (bez parťáka 4); server dostane 3 body a 1 nápovědu (rozpis sedí s body)
+            await answer(tab, { correct: true, next: false });
+            await tab.click('[data-action="next"]');
+            await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
+            assert.equal(await compact(tab, '[data-score-chip]'), '3 b', 'otázka s parťákem za 3 body místo 4');
+            const sent = db.answers.filter(row => row.idx === 0).pop();
+            assert.ok(sent, 'odpověď došla na server');
+            assert.deepEqual([sent.is_correct, sent.points, sent.hints], [true, 3, 1]);
+            if (full) {
+                // Jednou za kvíz: další otázka z oboru (parťák přenastavený na její téma) už bez pomoci
+                const second = await session(tab);
+                await reopen(tab, nestWith(second.topic));
+                assert.equal(await tab.$('[data-nest-hint]'), null, 'parťák už v tomto kvízu pomohl');
+                const store = await quizStore(tab);
+                assert.equal(store.attempt.partner.index, 0);
+                assert.equal(store.attempt.results[0].points, 3);
+                assert.equal(store.attempt.results[0].hints, 1);
+            }
+            assert.deepEqual(log.errors, []);
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        });
+    }
 });

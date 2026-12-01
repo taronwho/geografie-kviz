@@ -2795,6 +2795,15 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-moonlit::before { animation: hnMoonlit 4.5s ease-in-out infinite; }
 }
 @keyframes hnMoonlit { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+/* Parťák škrtl špatnou odpověď (app.js data-nest-removed): čára přes možnost; hned po použití (data-nest-strike) se čára natáhne
+   a možnost se zachvěje a zprůhlední. Animuje se jen transform a opacity, při „omezit pohyb“ je škrtnutí hned hotové. */
+[data-nest-removed]::after { content: ''; position: absolute; left: 10%; right: 10%; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 9999px; background-color: currentColor; transform-origin: left center; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    [data-nest-strike] { animation: hnStrikeOut 0.8s ease-out; }
+    [data-nest-strike]::after { animation: hnStrikeLine 0.45s ease-out 0.1s both; }
+}
+@keyframes hnStrikeLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes hnStrikeOut { 0% { opacity: 1; transform: none; } 20% { transform: rotate(-2deg) scale(1.03); } 40% { opacity: 1; transform: rotate(2deg) scale(1.03); } 60% { transform: none; } 100% { opacity: 0.25; transform: none; } }
 
 /* ----- Oddíl 25 (docs/SOVICKA.md): další hnízda ze stavby ----- */
 /* Rám scény lípy a skály jako u hnízda v dubu */
