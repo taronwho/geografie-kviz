@@ -1,7 +1,7 @@
 // Hnízdo, oddíl 24 (docs/SOVICKA.md, přání hráče 1. 12. 2026) v prohlížeči: sběratelské album (nest-binder.js) a odhalení nové karty
 // (nest-reveal.js). Album sbírky: listy s kapsami (3 × 3 nebo 2 × 3 podle displeje), v kapsách skutečné karty tvorů hráče v pořadí
 // hnízda, les, vzpomínky, jen objevené (prázdné kapsy bez siluet), listování šipkami, tažením a klávesou, malé karty se kreslí líně
-// a zůstávají v mezipaměti, vyjmutí karty a náklon (při „omezit pohyb“ bez náklonu), z vyjmuté karty okno karty. Album stylů karet
+// a zůstávají v mezipaměti, vyjmutí karty a otáčení (při „omezit pohyb“ jen náklon do ±15°), z vyjmuté karty okno karty. Album stylů karet
 // stejně. Odhalení: fáze přílet → záře → otočení → hotovo, klepnutí urychlí, déšť jisker jen u dvou nejvyšších vzácností, animace
 // jen transform a opacity, při „omezit pohyb“ jen prolnutí. Telefon 360×640 a 390×780, světle i tmavě, bez posouvání a bez chyb.
 // SHOTS_DIR = kam uložit snímky alba a série rámců odhalení (odhaleni-<vzácnost>-<k>.png).
@@ -216,11 +216,16 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await tab.waitForTimeout(500);
             const card = await tab.$eval('#dialog-overlay [data-zoom-card]', el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight }; });
             assert.ok(card.x >= 0 && card.y >= 0 && card.x + card.w <= card.vw && card.y + card.h <= card.vh, `vyjmutá karta je celá vidět (${JSON.stringify(card)})`);
-            await tab.mouse.move(card.x + card.w * 0.85, card.y + card.h * 0.2, { steps: 3 });
-            await tab.waitForTimeout(250);
-            const tilt = await tab.$eval('#dialog-overlay [data-zoom-card]', el => el.style.transform);
-            if (motion === 'reduce') assert.equal(tilt, '', 'omezit pohyb: bez náklonu');
-            else assert.match(tilt, /rotateY\(\d+(\.\d+)?deg\) rotateX\(\d+(\.\d+)?deg\)/, `náklon s odleskem (${tilt})`);
+            // Otáčení tažením (nest-tilt.js, podrobně tests/e2e-nest-otaceni.test.js); při „omezit pohyb“ jen náklon do ±15°
+            await tab.mouse.move(card.x + card.w * 0.3, card.y + card.h * 0.5);
+            await tab.mouse.down();
+            await tab.mouse.move(card.x + card.w * 0.8, card.y + card.h * 0.5, { steps: 6 });
+            await tab.waitForTimeout(150);
+            await tab.mouse.up();
+            const tilt = await tab.$eval('#dialog-overlay [data-zoom-card]', el => ({ transform: el.style.transform, deg: Number(el.dataset.spinDeg) }));
+            assert.match(tilt.transform, /^matrix3d\(/, `otočení ve 3D (${tilt.transform})`);
+            if (motion === 'reduce') assert.ok(tilt.deg > 5 && tilt.deg <= 15.5, `omezit pohyb: jen náklon (${tilt.deg}°)`);
+            else assert.ok(tilt.deg > 40, `karta se otočí za prstem (${tilt.deg}°)`);
             await shot(tab, `album-vyjmuta-${viewport.width}-${colorScheme}`);
             // Z vyjmuté karty okno karty tvora
             await tab.click('#dialog-overlay [data-zoom-open]');

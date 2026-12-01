@@ -252,6 +252,9 @@
         // Karty tvorů (oddíl 24, nest-cards.js): kdo má v lese aspoň jednoho dospělého
         { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden ze 35 stylů, některé jsou vzácnější, ty Mega vzácné padají jen výjimečně. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
+        // Otáčení velké karty (nest-tilt.js, docs/SOVICKA.md oddíl 24): kdo má v lese aspoň jednoho dospělého
+        { id: 'hnizdo-karta-otaceni', icon: 'hand', after: 15, title: 'Karta jako skutečná', text: 'Velkou kartu v albu, v okně karty i po odhalení můžeš otáčet prstem na všechny strany. Přes bok uvidíš rub s Mudrlantem. Dvojklepnutí nebo tlačítko v rohu ji vrátí zpátky čelem.',
+            ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
             ready: (u) => Boolean(u.nest), used: () => false },
@@ -259,7 +262,7 @@
         { id: 'hnizdo-fotak', icon: 'image', after: 10, title: 'Foťák v Hnízdě', text: 'Cedulka s obrázkem vpravo dole na scéně Hnízda udělá hezkou fotku tvora i s výzdobou, jménem a druhem. Vedle fotky je i sběratelská karta s vlastnostmi a sériovým číslem. Obojí můžeš poslat přes sdílení v telefonu, nebo si stáhnout.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Album sbírky (nest-album.js, nest-binder.js): kdo Hnízdo má
-        { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Je jako opravdové album: v kapsách jsou karty tvých tvorů z hnízda, z lesa i ze vzpomínek. Listuješ šipkami nebo prstem, klepnutím kartu vyjmeš a můžeš ji naklánět. Co dalšího se může vylíhnout, zůstává překvapením.',
+        { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Je jako opravdové album: v kapsách jsou karty tvých tvorů z hnízda, z lesa i ze vzpomínek. Listuješ šipkami nebo prstem, klepnutím kartu vyjmeš a můžeš s ní otáčet. Co dalšího se může vylíhnout, zůstává překvapením.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Karty vzácných vajec a karty fází (docs/SOVICKA.md oddíl 30): kdo Hnízdo má
         { id: 'hnizdo-karty-vajec', icon: 'egg', after: 12, title: 'Karty vajec a věků', text: 'Vzácné a super vzácné vejce dostane v hnízdě svou sběratelskou kartu. Mladý tvor si v každém věku může jednou uložit kartu: otevři jeho kartu a klepni na Uložit kartu. V Albu sbírky leží jeho karty vedle sebe, od vejce po dospělého.',

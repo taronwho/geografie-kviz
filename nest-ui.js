@@ -23,6 +23,7 @@
     // Sběratelské album s kapsami (nest-binder.js) a fáze odhalení nové karty (nest-reveal.js), přání hráče 1. 12. 2026
     const Binder = typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder;
     const Reveal = typeof module === 'object' && module.exports ? require('./nest-reveal.js') : root.MudrlantNestReveal;
+    const Tilt = typeof module === 'object' && module.exports ? require('./nest-tilt.js') : root.MudrlantNestTilt;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -3400,7 +3401,7 @@
             const overlay = dialog('Sběratelská karta', `
                 <div data-nest-card="${esc(style.id)}" class="flex flex-col items-center gap-2">
                     ${fromPhoto ? shotTabs('card', true) : ''}
-                    <div data-card-box class="hn-panel relative flex aspect-[5/7] ${phaseRow ? 'h-[min(40vh,21rem)] short:h-[min(33vh,17rem)]' : 'h-[min(44vh,23rem)] short:h-[min(38vh,20rem)]'} items-center justify-center overflow-hidden rounded-2xl"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
+                    <div data-card-box class="hn-panel relative flex aspect-[5/7] ${phaseRow ? 'h-[min(40vh,21rem)] short:h-[min(33vh,17rem)]' : 'h-[min(44vh,23rem)] short:h-[min(38vh,20rem)]'} items-center justify-center overflow-hidden hn-card-corners"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
                     <p class="hn-ink-2 flex flex-wrap items-center justify-center gap-1.5 text-center text-[11.5px] font-bold leading-snug">${CardsUi.chip(style.rarity)}<span>${esc(style.name)} · č. ${esc(data.serial)}</span></p>
                     ${Nest.Cards.poseNote(data.pose, data.fem) ? `<p data-card-pose class="hn-ink text-center text-[12px] font-bold leading-snug">${esc(Nest.Cards.poseNote(data.pose, data.fem))}</p>` : ''}
                     <div class="grid w-full grid-cols-2 gap-2">
@@ -3430,6 +3431,8 @@
                 else if (how === 'failed') deps.showToast('Kartu se nepodařilo uložit');
             });
             const box = overlay && overlay.querySelector('[data-card-box]');
+            // Kartou jde otáčet prstem (nest-tilt.js: rub, hrana, odlesk, dvojklepnutí zpět čelem)
+            if (box && Tilt) Tilt.wrap(box, { calm: calm() });
             const failed = () => { const b = overlay && overlay.isConnected && overlay.querySelector('[data-card-box]'); if (b) b.innerHTML = '<p class="hn-ink-2 px-3 text-center text-[13px] font-bold">Kartu se nepodařilo vytvořit.</p>'; };
             // Statický PNG pro sdílení a stažení (u animovaných stylů zvlášť, náhled je bez pohyblivých prvků)
             const ready = (card) => { cardNow = card; if (overlay && overlay.isConnected) overlay.querySelectorAll('[data-card-do="save"], [data-card-do="share"]').forEach(el => { el.disabled = false; }); };
@@ -3466,7 +3469,7 @@
             const born = kind === 'e' && data.born ? `<p data-card-born class="hn-ink text-center text-[12px] font-bold leading-snug">${esc(`${data.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${data.born.name}. Karta zůstává jako památka.`)}</p>` : '';
             const overlay = dialog(extraTitle(ev), `
                 <div data-nest-card="${esc(style.id)}" data-card-kind="${esc(kind)}" class="flex flex-col items-center gap-2">
-                    <div data-card-box class="hn-panel relative flex aspect-[5/7] h-[min(48vh,24rem)] items-center justify-center overflow-hidden rounded-2xl short:h-[min(42vh,21rem)]"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
+                    <div data-card-box class="hn-panel relative flex aspect-[5/7] h-[min(48vh,24rem)] items-center justify-center overflow-hidden hn-card-corners short:h-[min(42vh,21rem)]"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
                     <p class="hn-ink-2 flex flex-wrap items-center justify-center gap-1.5 text-center text-[11.5px] font-bold leading-snug">${CardsUi.chip(style.rarity)}<span>${esc(style.name)} · ${esc(who)}</span></p>
                     ${born}
                     <div class="grid w-full grid-cols-3 gap-1.5">
@@ -3657,6 +3660,8 @@
             const ready = previewInto(box, { ...data, card: roll.s }, roll.s, `Sběratelská karta: ${data.name}`).catch(() => {});
             const stage = overlay && overlay.querySelector('[data-card-reveal]');
             if (stage && Reveal) fx = Reveal.run(stage, { tier: roll.t, calm: calm(), ready, onFlip: flipped });
+            // Po dokončení odhalení jde kartou otáčet (nest-tilt.js), během odhalení ne
+            if (stage && Tilt) Tilt.reveal(stage, { calm: calm() });
             return true;
         };
         // Neodhalené karty: los za dospělost a za milník se odhalí otočením; první karty po vydání (už dospělí tvorové) jen krátkou

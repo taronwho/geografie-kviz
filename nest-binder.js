@@ -1,8 +1,8 @@
 // Hnízdo: sběratelské album karet (docs/SOVICKA.md oddíl 24, přání hráče 1. 12. 2026). Album sbírky i Album stylů karet vypadají jako
 // skutečné album: kožené desky (icons/textury/textura-kuze.webp), listy s průhlednými kapsami 3 × 3 nebo 2 × 3 podle displeje,
 // v kapsách malé karty tvorů hráče nakreslené kódem hry (nest-card.js) v jejich stylu a póze. Listuje se šipkami, tažením prstem nebo
-// klávesami (otočení listu jen transform a opacity), klepnutí kartu vyjme a zvětší, prstem nebo myší se dá naklápět (3D s odleskem;
-// při „omezit pohyb“ bez náklonu a bez otáčení listu, jen prolnutí).
+// klávesami (otočení listu jen transform a opacity), klepnutí kartu vyjme a zvětší, prstem nebo myší se dá volně otáčet (nest-tilt.js:
+// rub, hrana a odlesk; při „omezit pohyb“ jen náklon do ±15° a listy se jen prolnou).
 // Výkon: malé karty se kreslí líně jen pro viditelný list (pak tiše další list), jedna po druhé s pauzou, a jejich bitmapy (WebP)
 // zůstávají v mezipaměti, takže další otevření alba je okamžité. Žádné inline styly v HTML (CSP): rozměry přes style.setProperty.
 // Čisté části (rozvržení, HTML listu a kapes) jdou otestovat v Node bez DOMu (tests/nest-album-karty.test.js).
@@ -66,13 +66,12 @@
         const cells = Array.from({ length: lay.per }, (_, k) => pocketHtml(items[start + k], start + k)).join('');
         return `<div data-binder-page="${page}" class="hn-binder-page hn-binder-cols-${lay.cols}" role="group" aria-label="Strana ${page + 1}"><span class="hn-binder-holes" aria-hidden="true"><i></i><i></i><i></i></span>${cells}</div>`;
     };
-    // Vyjmutá karta: zvětšená, naklápí se; dole zpět do alba a otevření karty (sdílení, styly, leštění)
+    // Vyjmutá karta: zvětšená, otáčí se prstem (nest-tilt.js); dole zpět do alba a otevření karty (sdílení, styly, leštění)
     const zoomHtml = (item, openText) => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
         <div class="hn-zoom-dim" data-zoom-close></div>
         <div class="hn-zoom-stage">
             <div data-zoom-card class="hn-zoom-card${RARE.includes(item.tier) ? ' hn-pocket-rare' : ''}">
                 <span data-zoom-box class="hn-zoom-face">${item.back ? '<span class="hn-card-back"></span>' : '<i data-lucide="loader" class="h-6 w-6 text-white motion-safe:animate-spin"></i>'}</span>
-                <span class="hn-zoom-glare" data-zoom-glare aria-hidden="true"></span>
             </div>
         </div>
         <div class="hn-zoom-bar grid grid-cols-2 gap-2">
@@ -224,35 +223,13 @@
             page = to;
             show(dir);
         };
-        // ----- Vyjmutí a náklon karty -----
+        // ----- Vyjmutí karty (otáčení má nest-tilt.js) -----
         const closeZoom = () => {
             if (!zoom) return;
             const el = zoom;
             zoom = null;
             el.classList.add('hn-zoom-out');
             setTimeout(() => el.remove(), calm() ? 10 : 260);
-        };
-        const tilt = (card, glare) => {
-            if (calm()) return;
-            let frame = 0;
-            let last = null;
-            const apply = () => {
-                frame = 0;
-                if (!last) { card.style.setProperty('transform', ''); glare.style.setProperty('opacity', '0'); return; }
-                const r = card.getBoundingClientRect();
-                const x = Math.max(-1, Math.min(1, ((last.x - r.left) / r.width) * 2 - 1));
-                const y = Math.max(-1, Math.min(1, ((last.y - r.top) / r.height) * 2 - 1));
-                card.style.setProperty('transform', `rotateY(${(x * 16).toFixed(2)}deg) rotateX(${(-y * 14).toFixed(2)}deg) scale(1.02)`);
-                glare.style.setProperty('transform', `translate(${(x * 30).toFixed(1)}%, ${(y * 30).toFixed(1)}%)`);
-                glare.style.setProperty('opacity', String(0.35 + 0.4 * Math.hypot(x, y) / 1.42));
-            };
-            const move = (event) => { last = { x: event.clientX, y: event.clientY }; if (!frame) frame = root.requestAnimationFrame(apply); };
-            const leave = () => { last = null; if (!frame) frame = root.requestAnimationFrame(apply); };
-            card.addEventListener('pointermove', move);
-            card.addEventListener('pointerdown', move);
-            card.addEventListener('pointerleave', leave);
-            card.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') leave(); });
-            card.addEventListener('pointercancel', leave);
         };
         const openZoom = (index, from) => {
             const item = items[index];
@@ -282,7 +259,9 @@
                 if (event.target.closest('[data-zoom-open]')) { const it = item; closeZoom(); if (opts.onOpen) opts.onOpen(it); return; }
                 if (event.target.closest('[data-zoom-close]')) closeZoom();
             });
-            tilt(card, zoom.querySelector('[data-zoom-glare]'));
+            // Volné otáčení prstem nebo myší s rubem, hranou a odleskem (nest-tilt.js; při „omezit pohyb“ jen náklon do ±15°)
+            const Tilt = root.MudrlantNestTilt;
+            if (Tilt) Tilt.zoom(card, { calm: calm() });
             const box = zoom.querySelector('[data-zoom-box]');
             if (!item.back && opts.big) {
                 const cached = cache.get(item.key);
