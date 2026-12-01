@@ -494,7 +494,7 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   zůstávají hlavně náhoda: pamlsky zvednou šanci nejvýš o 5 a 1 procentní bod.
 - **Barevné pamlsky** (`ITEMS[…].tone`, `TREAT_IDS`): Borůvková kulička (Půlnoční a Levandulová napůl), Kopřivová (Mechová),
   Krevetková (Korálová), Oříšková (drží Původní), od 30. 11. 2026 i Kukuřičná (Slunečná), Mrkvová (Mandarinková), Řasová ze
-  spiruliny (Tyrkysová), Malinová (Růžová), Kakaová (Čokoládová) a Maková (Popelavá); 8 peříček v Tržnici na vlastní kartě
+  spiruliny (Tyrkysová), Malinová (Růžová), Kaštanová (Čokoládová; od 1. 12. 2026 místo Kakaové, viz níže) a Maková (Popelavá); 8 peříček v Tržnici na vlastní kartě
   **Pamlsky** (deset velkých karet ve dvou sloupcích se vzorky barev
   a větou, co dělají), Kvíz dne a Dnešní otázky je dají s šancí 50 %, když roste super vzácný tvor, kterému ještě pomůžou. Krmí
   jako jiné jídlo (`need: 'hlad'`), takže jdou podat i přetažením na tvora jako ostatní krmení. Do barvy se den počítá jen od
@@ -502,7 +502,12 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   jednou denně), takže se barva nedá „vyfarmit“. Sovám a holátkům jen chutnají (okno krmení to u pamlsku napíše). Když se pamlsek
   započítá, Mudrlant řekne krátký fakt (plameňáci a karotenoidy, antokyany borůvek, chlorofyl kopřiv, juglon ořechů; karotenoidy
   kukuřice a kanárci, betakaroten mrkve a lososi, spirulina a plameňáci malí, antokyany malin a červené zelí jako indikátor,
-  kakao s upozorněním, že skutečným ptákům, psům ani kočkám kakao a čokoláda nesmí, a mák, kterého Česko pěstuje hodně).
+  jedlé kaštany z kaštanovníku setého, pražené na zimních trzích, a že koňské kaštany z jírovce maďalu jsou jiný strom a jíst se
+  nedají, a mák, kterého Česko pěstuje hodně).
+- **Kaštanová místo Kakaové** (rozhodnutí hráče 1. 12. 2026): kakao je skutečným ptákům, psům i kočkám jedovaté (teobromin), takže
+  ho hra ani pohádkovým tvorům nedává. Kaštanová kulička (`ITEMS.kastany`) má stejnou roli, cenu, tah k Čokoládové a poznámku.
+  Uložení se starým id `kakao` se při načtení převedou (`RENAMED_ITEMS`, `parse`): zásoba, nákupy a spotřeba zařízení, odměny
+  (`g[…].i`) i dny s pamlskem (`c.tr`) jsou pak pod `kastany`, nic se neztratí ani nezdvojí (i při sloučení se starším zařízením).
 - **Nádech dospívajícího**: fáze 4 vypadá s nádechem běžné barvy, ke které tvor zrovna tíhne (`leanOf`, největší váha; Původní =
   bez nádechu). Vzácnou ani třpytivou nádech neprozradí. Info o tvorovi (Víc v hnízdě, okno tvora v lese) tajemně naznačí, kam to
   směřuje („Pomalu se barví do půlnoční modři…“), mladším napoví pamlsky, dospělému ukáže barvu se vzorkem a vzácností. Okno
