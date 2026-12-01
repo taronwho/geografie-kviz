@@ -388,8 +388,9 @@ Rozhodnutí z dotazníku (obrázky `docs/OBRAZKY.md` oddíl 48, logika `nest.js`
   nebo mládě**, o které se hráč stará, zůstane a nové vejce počká ve **skladu** (nikdy nevychladne). Oslava to řekne jednou větou.
 - **Pohyb:** dospělý hýlek jde z krmítka do Sovího lesa („Poslat do Sovího lesa“) a zpátky tlačítkem **Do krmítka** na kartičce
   v lese (krmítko prázdné, nebo v něm dospělý – vymění se). Vejce ze skladu (i čekající mládě) jde do krmítka („Do krmítka“ ve
-  skladu, výběr v prázdném krmítku); s dospělým v krmítku nejdřív do lesa, jako u hnízda. Krmítko je vidět (cedulka v Hnízdě), dokud
-  má hráč Vánočního tvora v krmítku, ve skladu, u babičky nebo v lese.
+  skladu, výběr v prázdném krmítku); s dospělým v krmítku nejdřív do lesa, jako u hnízda. Krmítko je vidět (cedulka v Hnízdě,
+  přejetí prstem, tečky, řádek na Dnes) jen tehdy, když v něm je tvor nebo vejce (od 1. 12. 2026); hýlek v lese se vrací tlačítkem
+  Do krmítka v lese, Vánoční vejce ze skladu tlačítkem Do krmítka ve skladu.
 - **Obrazovka Vánoční krmítko:** stejná jako Hnízdo (záhlaví, scéna s tvorem, potřeby, panely, Víc, Soví les), pozadí krmítka podle
   denní doby (soumrak a noc jsou úpravy denního obrázku). Hýlek je malý ptáček, jeho box má 85 % velikosti sovy. **Cedulka vpravo
   nahoře na scéně**: v Hnízdě „Krmítko“ (s obrázkem hýlka, zlatá tečka, když tam dnes něco čeká), v krmítku „Hnízdo“. Přepnutí je
@@ -818,9 +819,13 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   tlačítko **Postavit: …** (bez materiálu „Ještě chybí 20 větviček, 30 mechu“). Po třetí etapě **oslava**: „Hnízdo v lípě je
   postavené!“, obrázek nového místa s jiskřičkami, krátký fakt a pravidlo (jeden tvor v hnízdě, společný seznam péče), tlačítka
   **Podívat se** (posun do nového hnízda) a **Vložit vejce (N)** / **Koupit vejce**.
-- **Přepínání mezi hnízdy** (rozšíření cedulky a posunu z oddílu 16): cedulka vpravo nahoře ukáže **další místo vpravo** (Dub → Lípa →
-  Skála → Krmítko, z posledního zpátky do dubu) s obrázkem tvora, který tam bydlí (prázdné hnízdo: výřez místa), a zlatou tečkou, když
-  tam dnes něco čeká. Posun obrazovky jde směrem podle pořadí míst (1,4 s, jen transform, klepnutí přeskočí, při „omezit pohyb“ hned).
+- **Přepínání mezi hnízdy** (rozšíření cedulky a posunu z oddílu 16; od 1. 12. 2026): vpravo nahoře jsou pod sebou **stejně velké
+  čtvercové cedulky všech ostatních míst** (pořadí Dub → Lípa → Skála → Krmítko jako tečky) s obrázkem tvora, který tam bydlí (prázdné
+  hnízdo: výřez místa), a zlatou tečkou v rohu, když tam dnes něco čeká (název místa v aria-label a title). Mezi místy jde i **přejet
+  prstem** (i myší): obrazovka jde za prstem (jen transform), po puštění za čtvrtinou šířky nebo švihem dojede na sousední místo, jinak
+  se vrátí; na kraji pořadí jen pružně cukne. Tah se rozhodne po 10 px (svisle = posouvání stránky, scéna má touch-action: pan-y), netýká
+  se cedulek a tlačítek ani tažení věcí z inventáře, klepnutí na tvora po přejetí se zahodí; při „omezit pohyb“ se místo přepne hned.
+  Bublina „Pamatuju si“ je vlevo nahoře ve scéně, končí před cedulkami a pod štítky; spící tvor „mumlá ze spaní“. Posun obrazovky jde směrem podle pořadí míst (1,4 s, jen transform, klepnutí přeskočí, při „omezit pohyb“ hned).
   S více hnízdy jsou pod scénou **tečky** (kde hráč je, jen obrázek) a dub má popisek „Dub“, jinak zůstává „Hnízdo“ (hráč s jedním
   hnízdem nic nového nevidí). Nadpis prázdného hnízda a záhlaví aplikace říkají „Hnízdo v lípě“, „Hnízdo ve skále“. Zpět (šipka
   vlevo nahoře) z lípy, skály i krmítka vede do dubu; Soví les jde ze všech míst (z dubu přechodem s kamerou, odjinud posunem).
