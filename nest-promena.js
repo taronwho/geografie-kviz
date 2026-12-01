@@ -27,7 +27,9 @@
             const adj = col && col !== 'puvodni' ? colorAdj(col, masc) : masc ? 'dospělý' : 'dospělá';
             // Sova (oddíl 27): „Je z ní Rezavá sova!“ s podtitulem „Přirozená barevná forma“, Měsíční „Super vzácné“
             const tier = col && col !== 'puvodni' ? Nest.COLORS[col].tier : 'bezne';
-            return { title: `Je z ${masc ? 'něj' : 'ní'} ${adj} ${kindWord(c)}!`, sub: tier === 'bezne' ? '' : tier === 'vzacne' ? 'Vzácná barva' : tier === 'forma' ? 'Přirozená barevná forma' : 'Super vzácné' };
+            // Vzor s celým jménem (COLORS[…].noun, Hvězdný jezdec): „Je z něj Hvězdný jezdec!“ bez druhu za ním
+            const who = col && col !== 'puvodni' && Nest.COLORS[col].noun ? Nest.COLORS[col].name : `${adj} ${kindWord(c)}`;
+            return { title: `Je z ${masc ? 'něj' : 'ní'} ${who}!`, sub: tier === 'bezne' ? '' : tier === 'vzacne' ? 'Vzácná barva' : tier === 'forma' ? 'Přirozená barevná forma' : 'Super vzácné' };
         }
         return { title: masc ? 'Povyrostl!' : 'Povyrostla!', sub: Nest.phaseNames ? Nest.phaseNames(c.sp)[to] : '' };
     };
