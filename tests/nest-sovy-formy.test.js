@@ -160,12 +160,11 @@ test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzá
     } });
     const data = Nest.cardData(state, 'a', DAY);
     assert.deepEqual([data.color.id, data.color.tier], ['rezava', 'forma']);
-    const html = Album.albumHtml(state, { 'pustik|rezava': ['a'] });
-    assert.match(html, /data-album-tile="pustik\|rezava"[^>]*aria-label="Puštík: Rezavá\. Ukázat sběratelskou kartu"/);
-    assert.match(html, /data-album-form[^>]*>Rezavá</);
-    assert.match(html, /data-album-tile="sycek\|mesicni"/);
-    assert.equal((html.match(/data-nest-sparkle/g) || []).length, 1, 'třpyt jen Měsíční');
-    assert.doesNotMatch(html, /style=|truncate|line-clamp|…/);
+    // Sběratelské album (nest-binder.js): obě sovy mají kartu v kapse, třpyt jen Měsíční
+    assert.deepEqual(Album.albumCards(state).map(x => x.id).sort(), ['a', 'b']);
+    assert.equal(Album.shineOf('pustik~rezava'), '');
+    assert.equal(Album.shineOf('sycek~mesicni'), 'moon');
+    assert.doesNotMatch(Album.albumHtml(state), /style=|truncate|line-clamp|…/);
     assert.deepEqual(Promena.sayOf(state.c.a, 5), { title: 'Je z ní Rezavá sova!', sub: 'Přirozená barevná forma' });
     assert.deepEqual(Promena.sayOf(state.c.b, 5), { title: 'Je z ní Měsíční sova!', sub: 'Super vzácné' });
 });

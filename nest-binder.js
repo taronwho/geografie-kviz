@@ -76,7 +76,7 @@
             </div>
         </div>
         <div class="hn-zoom-bar grid grid-cols-2 gap-2">
-            <button type="button" data-zoom-close class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="undo-2" class="h-4 w-4"></i>Do alba</button>
+            <button type="button" data-zoom-close class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="book-open" class="h-4 w-4"></i>Do alba</button>
             ${openText ? `<button type="button" data-zoom-open class="btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white"><i data-lucide="layers" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
         </div>
     </div>`;
