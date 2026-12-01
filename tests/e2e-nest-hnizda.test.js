@@ -365,4 +365,94 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await context.close();
         }
     });
+    // Hlášení k foťáku: zlatavé vejce bylo na fotce bílomodré (chybělo přebarvení maskou), tvor měl krémový obrys samolepky, jiný výřez
+    // pozadí, jinou velikost a polohu, chyběla světýlka a výzdoba a dole stálo „Hnízdo“ i v lípě. Fotka se teď kreslí ze snímku scény
+    // na obrazovce (nest-photo.js snapshot): porovnají se pixely celé scény, oblasti tvora a barva vejce s tím, co je ve hře.
+    await t.test('foťák: fotka odpovídá scéně ve hře (dub, lípa, skála, krmítko; barva vejce, tvor bez obrysu, světýlka, popisek místa)', async () => {
+        const state = seeded({ bd: { 'lipa|1': ago(40), 'lipa|2': ago(30), 'lipa|3': ago(20), 'skala|1': ago(9), 'skala|2': ago(8), 'skala|3': ago(7) } });
+        state.c.tvor = base({ eg: { s: 'ovalne-kropenate', c: 'zlata' }, got: ago(2), done: { teplo: ago(1) }, w: 'nest', at: 1 });
+        state.c.lipaegg = base({ sp: 'pustik', got: ago(30), hatched: ago(23), grown: Array.from({ length: 12 }, (_, i) => ago(12 - i)), gn: 8, done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, name: 'Lístek', nameAt: 1, w: 'lipa', at: 2 });
+        state.c.drak = base({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: ago(40), hatched: ago(33), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 10, done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, name: 'Uhlík', nameAt: 1, w: 'skala', at: 5 });
+        state.c.hyl = base({ eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', got: ago(25), hatched: ago(20), gn: 13, done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, name: 'Červánek', nameAt: 1, w: 'krmitko', at: 6 });
+        // Prosinec (Vánoce, světýlka): všechna data v uložení o 15 dní později, ať nikdo neodletí
+        const december = JSON.parse(JSON.stringify(state).replace(/\d{4}-\d{2}-\d{2}/g, d => Nest.addDays(d, 15)));
+        const { context, tab, problems } = await open({ state: december, viewport: { width: 390, height: 780 }, time: '2026-12-05T10:00:00Z' });
+        await tab.click('[data-action="nest-open"]');
+        await tab.waitForSelector('#nest-screen [data-nest-stage] [data-nest-decor="nest"] .hn-bulb');
+        // Porovnání obrázků na prázdné stránce (CSP aplikace nepustí obrázky data:)
+        const compare = async (game, photo, crops) => {
+            const scratch = await context.newPage();
+            const out = await scratch.evaluate(async ({ game, photo, crops }) => {
+                const load = async (src) => { const im = new Image(); im.src = src; await im.decode(); return im; };
+                const [g, p] = [await load(game), await load(photo)];
+                const px = (im, [x, y, w, h], n) => { const c = document.createElement('canvas'); c.width = n; c.height = n; const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, x, y, w, h, 0, 0, n, n); return ctx.getImageData(0, 0, n, n).data; };
+                return crops.map(({ a, b, n }) => {
+                    const A = px(g, a, n);
+                    const B = px(p, b, n);
+                    let diff = 0;
+                    const mean = [[0, 0, 0], [0, 0, 0]];
+                    for (let i = 0; i < A.length; i += 4) for (let ch = 0; ch < 3; ch++) { diff += Math.abs(A[i + ch] - B[i + ch]); mean[0][ch] += A[i + ch]; mean[1][ch] += B[i + ch]; }
+                    const count = A.length / 4;
+                    return { diff: diff / count / 3, game: mean[0].map(v => Math.round(v / count)), photo: mean[1].map(v => Math.round(v / count)) };
+                });
+            }, { game, photo, crops });
+            await scratch.close();
+            return out;
+        };
+        for (const place of ['nest', 'lipa', 'skala', 'krmitko']) {
+            for (let i = 0; i < 5 && !(await tab.$(`#nest-${place === 'nest' ? 'screen' : place}`)); i++) {
+                await closeEvents(tab);
+                await tab.click('[data-nest-screen] [data-nest-stage] [data-action="nest-switch"]');
+                await tab.waitForTimeout(1600);
+            }
+            const screen = `#nest-${place === 'nest' ? 'screen' : place}`;
+            await tab.waitForSelector(`${screen} [data-nest-stage] [data-nest-creature] .hn-cut`, { state: "attached" });
+            await closeEvents(tab);
+            await tab.waitForTimeout(600);
+            // Scéna ve hře bez ovládání (cedulky, tlačítka, tečky, štítky), jen pro snímek obrazovky
+            const geo = await tab.evaluate((screen) => {
+                const stage = document.querySelector(`${screen} [data-nest-stage]`);
+                const hide = [...stage.querySelectorAll(':scope > button:not([data-nest-creature]), :scope > div:not([data-nest-scene]):not([data-nest-decor]):not([data-nest-layer]), :scope > a, [data-nest-zzz], .hn-sparkle')];
+                hide.forEach(el => el.classList.add('invisible'));
+                const S = stage.getBoundingClientRect();
+                const C = stage.querySelector('[data-nest-creature] .hn-cut').getBoundingClientRect();
+                return { stage: { x: S.left, y: S.top, width: S.width, height: S.height }, cut: [C.left - S.left, C.top - S.top, C.width, C.height] };
+            }, screen);
+            const game = `data:image/png;base64,${(await tab.screenshot({ clip: geo.stage })).toString('base64')}`;
+            await tab.evaluate(() => document.querySelectorAll('[data-nest-stage] .invisible').forEach(el => el.classList.remove('invisible')));
+            await tab.click(`${screen} [data-action="nest-photo"]`);
+            const preview = await tab.waitForSelector('#dialog-overlay [data-photo-preview]', { timeout: 20000 });
+            const drawn = await preview.evaluate(img => {
+                const c = document.createElement('canvas');
+                c.width = img.naturalWidth; c.height = img.naturalHeight;
+                c.getContext('2d').drawImage(img, 0, 0);
+                return { url: c.toDataURL('image/png'), stage: img.dataset.stage.split(',').map(Number), creature: img.dataset.creature.split(',').map(Number), footer: img.dataset.footer };
+            });
+            assert.equal(drawn.stage.length, 4, `${place}: fotka je ze snímku scény`);
+            // Část scény, kterou fotka ukazuje (scéna fotky 48–1032 px), a odpovídající část scény ve hře (32 px od okraje kvůli zaoblení a logu)
+            const [sx, sy, sw, sh] = drawn.stage;
+            const v = [Math.max(sx, 48 + 120), Math.max(sy, 48 + 120), 0, 0];
+            v[2] = Math.min(sx + sw, 1032 - 32) - v[0];
+            v[3] = Math.min(sy + sh, 1032 - 32) - v[1];
+            const g = [(v[0] - sx) / sw * geo.stage.width, (v[1] - sy) / sh * geo.stage.height, v[2] / sw * geo.stage.width, v[3] / sh * geo.stage.height];
+            const [cx, cy, cw, ch] = drawn.creature;
+            const [gx, gy, gw, gh] = geo.cut;
+            const [whole, body, middle] = await compare(game, drawn.url, [
+                { a: g, b: v, n: 48 },
+                { a: geo.cut, b: drawn.creature, n: 32 },
+                // Střed tvora (barva vejce či peří)
+                { a: [gx + gw * 0.38, gy + gh * 0.42, gw * 0.24, gh * 0.2], b: [cx + cw * 0.38, cy + ch * 0.42, cw * 0.24, ch * 0.2], n: 8 }
+            ]);
+            assert.ok(Math.abs(cw / sw - gw / geo.stage.width) < 0.01 && Math.abs((cx - sx) / sw - gx / geo.stage.width) < 0.01 && Math.abs((cy - sy) / sh - gy / geo.stage.height) < 0.01, `${place}: tvor stejně velký a na stejném místě`);
+            assert.ok(whole.diff < 10, `${place}: scéna na fotce odpovídá hře (${JSON.stringify(whole)})`);
+            assert.ok(body.diff < 10, `${place}: tvor na fotce odpovídá hře, bez obrysu samolepky (${JSON.stringify(body)})`);
+            middle.game.forEach((value, i) => assert.ok(Math.abs(value - middle.photo[i]) < 10, `${place}: barva tvora ${middle.photo} ≈ ${middle.game}`));
+            assert.match(drawn.footer, new RegExp(`· ${Nest.SITE_INFO[place].name} ·`), `${place}: popisek místa`);
+            if (SHOTS) fs.writeFileSync(path.join(SHOTS, `fotka-${place}.png`), Buffer.from(drawn.url.split(',')[1], 'base64'));
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+        }
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
 });

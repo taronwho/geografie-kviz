@@ -1741,15 +1741,24 @@
             const color = info && info.col && info.col !== 'puvodni' ? { name: Nest.COLORS[info.col].name, hex: Nest.COLORS[info.col].hex } : null;
             const lines = c.hatched
                 ? [`${v.species ? v.species.name : 'Sova'} · ${v.phaseName}`, color ? `Barva: ${color.name}` : v.personality ? `Povaha: ${v.personality.name}` : '']
-                : [Nest.eggName(c.eg), v.hatchReady ? 'Už se líhne!' : `Líhnutí za ${daysText(v.info.left)}`];
+                : [v.hatchReady ? 'Už se líhne!' : `Líhnutí za ${daysText(v.info.left)}`];
+            const where = (Nest.SITE_INFO[place] || Nest.SITE_INFO.nest).name;
+            // Scéna tak, jak ji hráč vidí (nest-photo.js snapshot): výřez pozadí, velikost a poloha tvora, výzdoba, světýlka, přední okraj;
+            // sova na fotce vždy se šťastnýma očima (ne spící), vejce s přebarvením z obrazovky
+            const stage = deps.appContent && deps.appContent.querySelector('[data-nest-screen] [data-nest-stage]');
+            const scene = stage && Photo.snapshot ? Photo.snapshot(stage, {
+                layers: c.hatched ? [{ src: Nest.owlArt(look, v.phase) }, { src: Nest.owlArt(look, v.phase, 'stastne') }] : null,
+                sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null
+            }) : null;
             return {
+                scene,
                 // (další hnízda z oddílu 25: přední okraj podle místa, FRONT_AT)
                 place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
                 body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
                 scale: c.hatched ? v.scale : 0.6, sink: c.hatched ? Nest.sinkOf(look, v.phase) / 100 : 0, sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
                 decos: Nest.decorOf(state, DECO_PLACE(place)).map(d => ({ slot: d.slot, src: Nest.itemArt(d.id) })),
                 name: c.hatched ? v.name : Nest.eggName(c.eg), lines: lines.filter(Boolean), color,
-                mascot: 'icons/topics/sova-radost.webp', logo: 'icons/logo.webp', footer: `Mudrlant · Hnízdo · ${shortDate(today())}`
+                mascot: 'icons/topics/sova-radost.webp', logo: 'icons/logo.webp', footer: `Mudrlant · ${where} · ${shortDate(today())}`
             };
         };
         const openPhoto = () => {
@@ -1783,7 +1792,7 @@
                 photoNow = photo;
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
                 if (!box) return;
-                box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview class="h-full w-full object-contain">`;
+                box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview data-stage="${esc(photo.drawn.stage || '')}" data-creature="${esc(photo.drawn.creature || '')}" data-footer="${esc(model.footer)}" class="h-full w-full object-contain">`;
                 overlay.querySelectorAll('[data-photo]').forEach(el => { el.disabled = false; });
             }, () => {
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
