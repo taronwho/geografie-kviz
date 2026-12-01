@@ -164,7 +164,7 @@ SPARKLERS = {
 LINE = 0.90       # spodní kraj samolepky (krémového okraje) v podílu výšky; nohy sov a spodek vajec jsou asi v 88 %
 # Jiskry kolem předmětu mimo krémový okraj by na světlém pozadí nechaly tmavé lemy: vně okraje zmizí vše (topic-icons.py STICKER)
 icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 'predmet-zlaty-pamlsek', 'predmet-boruvky', 'predmet-koprivy', 'predmet-krevetky', 'predmet-orisky',
-                 'predmet-kukurice', 'predmet-mrkev', 'predmet-rasy', 'predmet-maliny', 'predmet-kakao', 'predmet-mak'}
+                 'predmet-kukurice', 'predmet-mrkev', 'predmet-rasy', 'predmet-maliny', 'predmet-kastany', 'predmet-mak'}
 # Oddíl 52: plamínek u špičky papričky a záře s jiskrami kolem otazníku nad knihou nemají krémový okraj (na světlém pozadí by zůstal
 # tmavý lem); písková koupel a koště ne (zrnka a stébla mimo okraj jsou malá a čistá, režim STICKER by ubral i samostatná stébla)
 icons.STICKER |= {'predmet-papricka', 'predmet-otazka'}

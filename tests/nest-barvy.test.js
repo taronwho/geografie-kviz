@@ -85,7 +85,7 @@ test('pamlsky: posunou šanci k barvě, ale nic nevynutí; vzácné a třpytivé
     assert.equal(Nest.leanOf({ ...plain, tr: treats('orisky', 20) }), 'puvodni');
     assert.equal(Nest.leanOf({ ...plain, tr: treats('koprivy', 3) }), 'mechova');
     // Šest dalších pamlsků, každý k jedné nové běžné barvě
-    for (const [item, col] of [['kukurice', 'slunecna'], ['mrkev', 'mandarinkova'], ['rasy', 'tyrkysova'], ['maliny', 'ruzova'], ['kakao', 'cokoladova'], ['mak', 'popelava']]) {
+    for (const [item, col] of [['kukurice', 'slunecna'], ['mrkev', 'mandarinkova'], ['rasy', 'tyrkysova'], ['maliny', 'ruzova'], ['kastany', 'cokoladova'], ['mak', 'popelava']]) {
         assert.deepEqual(Nest.ITEMS[item].tone, { [col]: 1 }, item);
         assert.equal(Nest.COLORS[col].tier, 'bezne', col);
         assert.equal(Nest.leanOf({ ...plain, tr: treats(item, 3) }), col, item);
@@ -148,6 +148,29 @@ test('ustálení v dospělosti, nádech dospívajícího a migrace starších ul
     const parsed = Nest.parse({ c: { z: { ...creature(), col: 'neonova', tr: { [DAY]: 'brouci', '2026-11-29': 'koprivy' } } } });
     assert.equal(parsed.c.z.col, undefined);
     assert.deepEqual(parsed.c.z.tr, { '2026-11-29': 'koprivy' });
+});
+
+test('Kaštanová kulička místo Kakaové: starší uložení s kakaem se převede, nic se neztratí ani nezdvojí', () => {
+    assert.equal(Nest.ITEMS.kakao, undefined);
+    assert.ok(Nest.TREAT_IDS.includes('kastany') && Nest.MARKET_ITEMS.includes('kastany'));
+    assert.deepEqual(Nest.ITEMS.kastany.tone, { cokoladova: 1 });
+    assert.match(Nest.ITEMS.kastany.fact, /jírovce maďalu/);
+    assert.equal(Nest.RENAMED_ITEMS.kakao, 'kastany');
+    const raw = { seed: 'semeno1', me: 'dev1', base: { before: '', f: 0, i: { kakao: 2, mak: 1 }, better: '' },
+        g: { 'kviz|2026-11-30': { d: '2026-11-30', i: { kakao: 1 } } }, dev: { dev1: { f: 0, b: { kakao: 3, kastany: 1 }, u: { kakao: 1 } } },
+        c: { t1: creature({ gn: 30, tr: { '2026-11-28': 'kakao', '2026-11-29': 'maliny' } }) } };
+    const st = Nest.parse(raw);
+    assert.deepEqual(st.base.i, { kastany: 2, mak: 1 });
+    assert.deepEqual(st.g['kviz|2026-11-30'].i, { kastany: 1 });
+    assert.deepEqual(st.dev.dev1.b, { kastany: 4 });
+    assert.deepEqual(st.dev.dev1.u, { kastany: 1 });
+    assert.deepEqual(st.c.t1.tr, { '2026-11-28': 'kastany', '2026-11-29': 'maliny' });
+    assert.equal(Nest.leanOf({ ...st.c.t1, tr: { '2026-11-28': 'kastany', '2026-11-29': 'kastany', '2026-11-30': 'kastany' } }), 'cokoladova');
+    // Sloučení starého a převedeného uložení: odměna i nákupy se nesečtou dvakrát
+    const m = Nest.merge(raw, st, DAY, 9);
+    assert.deepEqual(m.g['kviz|2026-11-30'].i, { kastany: 1 });
+    assert.deepEqual(m.dev.dev1.b, { kastany: 4 });
+    assert.deepEqual(Nest.parse(Nest.forAccount(st)).base.i, { kastany: 2, mak: 1 });
 });
 
 test('sloučení dvou zařízení: barva, pamlsky i album se neztratí', () => {

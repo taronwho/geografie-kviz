@@ -5110,8 +5110,25 @@
         if (!shown.length) showCelebration('vitez', 'Nové odměny do Dobývání', `${news.map(entry => entry.name).join(', ')}. Vybereš je v okně Barva a znak.`, 'badge', Conquest.lookNewsArt(news[0], color, emblem, 'h-16 w-20 -my-2 drop-shadow-lg'));
     };
     // Po delší pauze sova uvítá hráče zpátky (jednou za spuštění)
+    // Den poslední hry: den z odpovědí (counters.lastDay) a ze hry (markPlayed), ale i Kvíz dne z tohoto zařízení a z účtu (hráno jinde).
+    // Hlášení 1. 12. 2026: „Naposledy jsi hrál před 9 dny“, i když hráč hrál včera (Kvíz dne a hry, které lastDay nepsaly, nebo jiné zařízení).
+    const lastPlayedDay = () => {
+        const days = [loadProgress().counters.lastDay];
+        try { if (DailyQuiz) { const today = DailyQuiz.pragueDay(); days.push(...DailyQuiz.playedDays(quizState(), today), ...quizAccountDays(today)); } } catch (error) { /* jen den z odpovědí */ }
+        return days.filter(day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)).sort().pop() || '';
+    };
+    // Každá dohraná hra (odměna do Hnízda) počítá den hraní stejně jako odpověď
+    const markPlayed = () => {
+        try {
+            const progress = loadProgress();
+            if (progress.counters.lastDay === getDayKey()) return;
+            progress.counters.days += 1;
+            progress.counters.lastDay = getDayKey();
+            saveProgress(progress);
+        } catch (error) { /* den hraní je jen informace */ }
+    };
     const welcomeBack = () => {
-        const last = loadProgress().counters.lastDay;
+        const last = lastPlayedDay();
         if (!last) return;
         const gap = Math.round((Date.parse(`${getDayKey()}T12:00:00`) - Date.parse(`${last}T12:00:00`)) / 86400000);
         if (gap >= 3) showCelebration('spi', 'Mudrlant na tebe čekal', `Naposledy jsi hrál před ${gap} dny. Zahraj si dnešní otázky!`);
@@ -14317,6 +14334,7 @@
     // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)
     // Super vzácné a sváteční vejce (got.eggs) dostanou oslavu s obrázkem vejce
     const nestGame = (game, ctx = {}) => {
+        markPlayed();
         try {
             if (!nestCtl) return;
             const got = nestCtl.reward(game, { ...ctx, celebrate: true });
