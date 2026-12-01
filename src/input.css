@@ -2875,6 +2875,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-tier-neuveritelna, .hn-reveal-neuveritelna { --hn-tier: #5ce8da; }
 .hn-polish-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #c98a1a, 0 4px 10px -6px rgb(120 70 10 / 0.6); }
 /* Rohy karty jen jemně zaoblené: karta je kreslená s ostrými hranami, velké zaoblení u ní vypadalo špatně (hlášení 1. 12. 2026) */
+.hn-card-corners { border-radius: 2.6% / 1.9%; }
 .hn-reveal { perspective: 1400px; border-radius: 2.6% / 1.9%; max-width: 100%; }
 /* Paprsky a záblesk přesahují kartu: obal je ořízne do stran, ať se okno nikdy neposouvá vodorovně (hlášení 1. 12. 2026) */
 .hn-card-clip { overflow-x: clip; overflow-y: visible; }

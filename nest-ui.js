@@ -3384,7 +3384,7 @@
             const overlay = dialog('Sběratelská karta', `
                 <div data-nest-card="${esc(style.id)}" class="flex flex-col items-center gap-2">
                     ${fromPhoto ? shotTabs('card', true) : ''}
-                    <div data-card-box class="hn-panel relative flex aspect-[5/7] h-[min(44vh,23rem)] items-center justify-center overflow-hidden rounded-2xl short:h-[min(38vh,20rem)]"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
+                    <div data-card-box class="hn-panel relative flex aspect-[5/7] h-[min(44vh,23rem)] items-center justify-center overflow-hidden hn-card-corners short:h-[min(38vh,20rem)]"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
                     <p class="hn-ink-2 flex flex-wrap items-center justify-center gap-1.5 text-center text-[11.5px] font-bold leading-snug">${CardsUi.chip(style.rarity)}<span>${esc(style.name)} · č. ${esc(data.serial)}</span></p>
                     ${Nest.Cards.poseNote(data.pose, data.fem) ? `<p data-card-pose class="hn-ink text-center text-[12px] font-bold leading-snug">${esc(Nest.Cards.poseNote(data.pose, data.fem))}</p>` : ''}
                     <div class="grid w-full grid-cols-2 gap-2">
