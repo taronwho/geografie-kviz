@@ -57,6 +57,15 @@
         snezna: { name: 'Sovice sněžná', short: 'Sovice sněžná', tier: 'vzacne', fact: 'Sněhově bílá sova arktické tundry. Za polárního dne loví i ve světle.' },
         bradaty: { name: 'Puštík bradatý', short: 'Puštík bradatý', tier: 'vzacne', fact: 'Obrovský obličej s kruhy a černá „bradka“. Myši slyší i pod vrstvou sněhu.' },
         vyr: { name: 'Výr velký', short: 'Výr', tier: 'vzacne', fact: 'Největší sova Evropy s oranžovýma očima a velkými oušky. Jeho hluboké „hú-ó“ je slyšet daleko.' },
+        // Další skuteční ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 28, každý údaj ze dvou zdrojů): dvě sovy jako ostatní sovy a tři
+        // ptáci, kteří nejsou sovy (bird: texty, fáze a hlášky jako u tvorů, g rod, wings křídla; barvy jako u sov: jen skutečné formy
+        // a vzácná Měsíční). ready: false = obrázky ještě nejsou (vygenerují se po obnově kreditů 28. 12. 2026, docs/OBRAZKY.md oddíl 57):
+        // z vajec nepadá, ve vývojářských nástrojích není a do Alba se nedostane (hráč ho nemůže mít).
+        blakiston: { name: 'Výr Blakistonův', short: 'Výr Blakistonův', tier: 'vzacne', fact: 'Největší sova světa: váží až 4,6 kilogramu a rozpětí křídel má skoro 2 metry. Žije u řek na Dálném východě, v Japonsku a Rusku, a loví hlavně ryby. Pro rybu se vrhne z břehu do mělké vody, nebo do ní rovnou vejde.' },
+        trpaslici: { name: 'Kulíšek trpasličí', short: 'Kulíšek trpasličí', tier: 'vzacne', fact: 'Nejmenší sova světa: měří asi 14 centimetrů a váží kolem 40 gramů. Hnízdí na pouštích na jihu USA a v Mexiku, často v dutinách, které do obřích kaktusů saguaro vyklovali datlové. Anglicky se jmenuje elf owl, sova skřítek.' },
+        lednacek: { name: 'Ledňáček říční', short: 'Ledňáček', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Žije i u nás u čistých řek a rybníků. Číhá na větvi nad vodou a pro rybičku skočí střemhlav, hlavou napřed. Modré peří nebarví barvivo: dělá ho drobounká stavba pírek, která odráží hlavně modré světlo.' },
+        tukan: { name: 'Tukan obrovský', short: 'Tukan', tier: 'vzacne', bird: true, g: 'm', wings: true, ready: false, fact: 'Největší tukan, žije v Jižní Americe. Jeho obří oranžový zobák je uvnitř dutý a lehký. Když je horko, odvádí z těla teplo, a ve spánku si ho tukan schová pod křídlo.' },
+        plamenak: { name: 'Plameňák růžový', short: 'Plameňák', tier: 'vzacne', bird: true, g: 'm', wings: true, ready: false, fact: 'Mláďata plameňáků jsou šedá. Růžový je plameňák z potravy: drobní korýši a řasy, které cedí zobákem z vody, obsahují karotenoidy, oranžová barviva jako v mrkvi.' },
         // Super vzácní tvorové (docs/SOVICKA.md, kolo 5): líhnou se jen ze svého tematického (nebo svátečního) vejce, nikdy z Tržnice.
         // kind: pohádkový / pravěký tvor (štítek v okně), g: rod (texty „vyrostl“ / „vyrostla“), wings: snímek protřepání křídel
         // (bez křídel se protřepe kódem jako holátko), say: jak zní v „Je to …!“ (jinak name malými písmeny)
@@ -92,7 +101,15 @@
     // Fáze super vzácných tvorů (nejsou to sovy): poslední podle rodu tvora (dospělý / dospělá)
     const CREATURE_PHASES = ['Vejce', 'Mláďátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
     const isSuperSp = (sp) => Boolean(SPECIES[sp]) && SPECIES[sp].tier === 'super';
-    const phaseNames = (sp) => (isSuperSp(sp) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    // Pták, který není sova (oddíl 28): ledňáček, tukan, plameňák. Barvy jako sova, ale texty, fáze a hlášky jako tvor (isCreatureSp).
+    const isBirdSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].bird);
+    const isCreatureSp = (sp) => isSuperSp(sp) || isBirdSp(sp);
+    // Druh má obrázky a může se vylíhnout (ready: false = zatím ne, oddíl 28)
+    const isReadySp = (sp) => Boolean(SPECIES[sp]) && SPECIES[sp].ready !== false;
+    const READY_IDS = SPECIES_IDS.filter(isReadySp);
+    // Fáze ptáků, kteří nejsou sovy (holátko jako u sov, dál jako tvorové)
+    const BIRD_PHASES = ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
+    const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : isSuperSp(sp) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
     const GROW = [0, 7, 14, 28, 49, 70];
     const growOf = (sp) => (SPECIES[sp] && SPECIES[sp].grow) || GROW;
     const SCALES = [1, 0.5, 0.62, 0.74, 0.87, 1];
@@ -355,9 +372,18 @@
         'snezna|puvodni': 'Sovice sněžné barevné formy nemají. Samci bývají bělejší, samice a mladé sovy mají víc tmavých skvrn.',
         'bradaty|puvodni': 'Puštíci bradatí barevné formy nemají, samec i samice jsou stejně šedí.',
         'vyr|puvodni': 'Výři barevné formy nemají. Výři ze Sibiře jsou ale mnohem světlejší než naši.',
+        // Oddíl 28: noví ptáci barevné formy nemají (žádný ze zdrojů je neuvádí)
+        'blakiston|puvodni': 'Výři Blakistonovi barevné formy nemají. Samice je asi o čtvrtinu těžší než sameček.',
+        'trpaslici|puvodni': 'Kulíšci trpasličí barevné formy nemají. Samečka od samičky poznáš spíš podle hlasu: sameček umí víc různých tónů.',
+        'lednacek|puvodni': 'Ledňáčci barevné formy nemají. Samička má ale spodní polovinu zobáku oranžovočervenou, sameček má zobák skoro celý černý.',
+        'tukan|puvodni': 'Tukani obrovští barevné formy nemají. Mladí tukani mají kratší a bledší zobák než dospělí.',
+        'plamenak|puvodni': 'Plameňáci barevné formy nemají. Jak moc jsou růžoví, záleží na potravě: v zoo jim do krmení přidávají barviva, jinak by vybledli.',
+        'lednacek|mesicni': 'Měsíční ledňáček je vymyšlený, jen ve hře. Skutečný ledňáček září modře a oranžově, a proto se mu říká létající drahokam.',
+        'tukan|mesicni': 'Měsíční tukan je vymyšlený, jen ve hře. Skutečný tukan je černobílý s obřím oranžovým zobákem.',
+        'plamenak|mesicni': 'Měsíční plameňák je vymyšlený, jen ve hře. Skutečně bledý bývá plameňák, kterému v potravě chybí karotenoidy.',
         mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
     };
-    const formFact = (sp, col) => (col === 'mesicni' ? FORM_FACTS.mesicni : FORM_FACTS[`${sp}|${col}`] || '');
+    const formFact = (sp, col) => (col === 'mesicni' ? FORM_FACTS[`${sp}|mesicni`] || FORM_FACTS.mesicni : FORM_FACTS[`${sp}|${col}`] || '');
     const COLOR_CHANCE = { trpytiva: 0.05, vzacne: 0.25 };
     const TREAT_RARE = 0.05;
     const TREAT_SHINY = 0.01;
@@ -742,7 +768,7 @@
         const left = neglect(state, c, today);
         const egg = !c.hatched;
         // Sovička, nebo super vzácný tvor jménem druhu (hýlek, dráček…) a v jeho rodu
-        const sp = isSuperSp(c.sp) ? SPECIES[c.sp] : null;
+        const sp = isCreatureSp(c.sp) ? SPECIES[c.sp] : null;
         const who = sp ? sp.say || sp.short.toLowerCase() : 'sovička';
         const Who = who.charAt(0).toUpperCase() + who.slice(1);
         const f = (fem, masc) => (sp && sp.g === 'm' ? masc : fem);
@@ -847,8 +873,8 @@
     };
     const eggName = (eg) => (isSuperEgg(eg) ? EGG_SHAPES[eg.s].name : `${EGG_COLORS[eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[EGG_SHAPES[eg.s] ? EGG_SHAPES[eg.s].tier : 'bezne'].toLowerCase()}`);
     const speciesFor = (seed, id, tier = 'bezne') => {
-        const pool = SPECIES_IDS.filter(sp => SPECIES[sp].tier === tier);
-        const list = pool.length ? pool : SPECIES_IDS;
+        const pool = READY_IDS.filter(sp => SPECIES[sp].tier === tier);
+        const list = pool.length ? pool : READY_IDS;
         return list[hash(`${seed}|${id}|druh`) % list.length];
     };
 
@@ -872,7 +898,7 @@
     const treatNote = (c, itemId) => {
         const item = ITEMS[itemId];
         if (!c || !c.hatched || !hasColors(c.sp)) return 'Barevný pamlsek, téhle sově jen chutná.';
-        if (!treatWorks(itemId, c.sp)) return isOwlSp(c.sp) ? (formsOf(c.sp).length ? 'Barvu téhle sovy nepostrčí, jen jí chutná.' : 'Tahle sova barevné formy nemá, pamlsek jí jen chutná.') : 'Barevný pamlsek, teď jen chutná.';
+        if (!treatWorks(itemId, c.sp)) return isBirdSp(c.sp) ? `Tenhle ${SPECIES[c.sp].short.toLowerCase()} barevné formy nemá, pamlsek mu jen chutná.` : isOwlSp(c.sp) ? (formsOf(c.sp).length ? 'Barvu téhle sovy nepostrčí, jen jí chutná.' : 'Tahle sova barevné formy nemá, pamlsek jí jen chutná.') : 'Barevný pamlsek, teď jen chutná.';
         if (!TREAT_PHASES.includes(phaseOf(c))) return phaseOf(c) < 2 ? 'Barvu postrčí až mláděti. Teď jen chutná.' : 'Barva je ustálená, teď jen chutná.';
         if (!isOwlSp(c.sp)) return item.note;
         const forms = Object.keys(item.tone).flatMap(tone => OWL_TONE[tone] || []).filter(id => has(OWL_FORMS[c.sp], id));
@@ -974,10 +1000,11 @@
         }
         // Sova (oddíl 27): druh bez forem to řekne rovnou, jinak nádech formy, ke které míří; k Měsíční jen „Něco se v ní chystá.“
         if (isOwlSp(c.sp)) {
-            const omen = omenOf(c) ? ' Něco se v ní chystá.' : '';
+            const omen = omenOf(c) ? ` Něco se v ${isMasc(c) ? 'něm' : 'ní'} chystá.` : '';
             const look = colorOf(c);
+            const kind = isBirdSp(c.sp) ? 'ptáka' : 'sovy';
             let text;
-            if (!formsOf(c.sp).length) text = phase <= 1 ? 'Tenhle druh sovy barevné formy nemá. Kdo ví, co přinese dospělost.' : 'Tenhle druh sovy barevné formy nemá.';
+            if (!formsOf(c.sp).length) text = phase <= 1 ? `Tenhle druh ${kind} barevné formy nemá. Kdo ví, co přinese dospělost.` : `Tenhle druh ${kind} barevné formy nemá.`;
             else if (phase <= 1) text = 'Barevnou formu prozradí až dospělost. Od mláděte ji můžou trochu postrčit barevné pamlsky.';
             else if (look !== 'puvodni') text = `${phase < 4 ? 'Už má jemný nádech' : 'Pomalu se barví'} ${COLORS[look].lean}. Forma se ustálí v dospělosti.`;
             else text = 'Zatím drží svou původní barvu. Forma se ustálí v dospělosti.';
@@ -1225,7 +1252,7 @@
         const c = id ? state.c[id] : null;
         const item = ITEMS[itemId];
         if (!c || !item || !item.boost) return fail(input, 'Tohle není urychlovač.');
-        if (item.boost === 'egg' ? c.hatched || hatchReady(c) : !c.hatched || phaseOf(c) >= 5) return fail(input, item.boost === 'egg' ? 'Teplý kámen pomůže jen vejci.' : isSuperSp(c.sp) ? 'Tohle pomůže jen vylíhnutému mláděti.' : 'Tohle pomůže jen vylíhnuté sovičce.');
+        if (item.boost === 'egg' ? c.hatched || hatchReady(c) : !c.hatched || phaseOf(c) >= 5) return fail(input, item.boost === 'egg' ? 'Teplý kámen pomůže jen vejci.' : isCreatureSp(c.sp) ? 'Tohle pomůže jen vylíhnutému mláděti.' : 'Tohle pomůže jen vylíhnuté sovičce.');
         if (c.boost.includes(today)) return fail(input, isMasc(c) ? 'Dnes už dostal jeden urychlovač.' : 'Dnes už dostala jeden urychlovač.');
         if (sickList(c).length) return fail(input, isMasc(c) ? 'Nejdřív ho vyléč.' : 'Nejdřív ji vyléč.');
         if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
@@ -1309,10 +1336,14 @@
         pstros: ['Bum-bum!', 'Frrr!', 'Hop!', 'Cupity!'],
         ptakopysk: ['Šplouch!', 'Plesk!', 'Mlask!', 'Čvach!'],
         hyl: ['Tý-tý!', 'Pjů!', 'Dý-dý!', 'Čiv!'],
+        // Oddíl 28: ledňáček píská ostré „tít“, tukan kváká a chrčí jako žába a ťuká zobákem o větev, plameňák troubí jako husa
+        lednacek: ['Tít!', 'Tít-tít!', 'Žbluňk!', 'Šup pro rybku!'],
+        tukan: ['Krrrk!', 'Kvrr-kvrr!', 'Ťuk-ťuk!', 'Hrrk!'],
+        plamenak: ['Ga-ga!', 'Gák!', 'Na jedné noze!', 'Čvach-čvach!'],
         zelvicka: ['Ťap-ťap!', 'Pomaloučku!', 'Hodně štěstí!', 'Prsk-prsk!']
     };
     const petCall = (sp, rnd = Math.random) => {
-        const list = PET_CALLS[isSuperSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
+        const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
         return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
     };
     const petCombo = (prev, now) => (prev && now >= prev.at && now - prev.at <= PET_DECAY ? { n: prev.n + 1, at: now } : { n: 1, at: now });
@@ -1654,7 +1685,7 @@
                 if (isAdult(other)) return fail(input, 'V krmítku bydlí dospělý hýlek. Nejdřív ho pošli do Sovího lesa.');
                 if (other.hatched) return fail(input, 'V krmítku už je mládě.');
             } else {
-                const sp = isSuperSp(other.sp) ? SPECIES[other.sp] : null;
+                const sp = isCreatureSp(other.sp) ? SPECIES[other.sp] : null;
                 const who = sp ? sp.say || sp.short.toLowerCase() : '';
                 if (isAdult(other)) return fail(input, sp ? `V hnízdě ${isMasc(other) ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do Sovího lesa.` : 'V hnízdě je dospělá sova. Nejdřív ji pošli do Sovího lesa.');
                 if (other.hatched) return fail(input, sp ? 'V hnízdě už je mládě.' : 'V hnízdě už je sovička.');
@@ -1670,7 +1701,7 @@
     const sendToForest = (input, id, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];
-        if (!c || !inHome(c) || !isAdult(c)) return fail(input, c && isSuperSp(c.sp) ? 'Do Sovího lesa může jen dospělý tvor.' : 'Do Sovího lesa může jen dospělá sova.');
+        if (!c || !inHome(c) || !isAdult(c)) return fail(input, c && isCreatureSp(c.sp) ? 'Do Sovího lesa může jen dospělý tvor.' : 'Do Sovího lesa může jen dospělá sova.');
         c.w = 'forest'; c.at = now; c.pe = -1; c.peAt = now;
         return { state, ok: true };
     };
@@ -2219,6 +2250,11 @@
         snezna: { hlad: 'mysi-susenka', nalada: 'bubliny', fact: 'Sovice sněžná loví v tundře lumíky. Jedna sova jich za rok sní i přes tisíc.' },
         bradaty: { hlad: 'mysi-susenka', nalada: 'klubicko', fact: 'Puštík bradatý slyší hraboše pod sněhem a pro kořist prorazí sníh hluboký skoro půl metru.' },
         vyr: { hlad: 'mysi-susenka', nalada: 'siska', fact: 'Výr velký je nejsilnější sova Evropy. Uloví i ježka a jeho bodlin se nebojí.' },
+        blakiston: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Výr Blakistonův loví hlavně ryby, třeba lososy, pstruhy a štiky. V zimě číhá u míst, kde řeka nezamrzla.' },
+        trpaslici: { hlad: 'brouci', nalada: 'zvonecek', fact: 'Kulíšek trpasličí jí hlavně hmyz: můry, cvrčky a brouky. Uloví i štíra.' },
+        lednacek: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Ledňáček loví malé rybky. Rybku omráčí úderem o větev a spolkne ji vždycky hlavou napřed.' },
+        tukan: { hlad: 'boruvky', nalada: 'micek-z-peri', fact: 'Tukan obrovský jí hlavně šťavnaté ovoce, občas i hmyz, vejce nebo malou ještěrku.' },
+        plamenak: { hlad: 'krevetky', nalada: 'zrcatko', fact: 'Plameňák jí s hlavou dolů: zobákem cedí z vody drobné korýše a řasy. Karotenoidy z nich mu barví peří do růžova.' },
         dracek: { hlad: 'papricka', nalada: 'zvonecek', fact: 'Pálivost papriček dělá látka kapsaicin. Savce pálí, ale ptáci ji necítí, a tak semínka papriček roznášejí dál.' },
         fenix: { hlad: 'datle', nalada: 'zrcatko', fact: 'Řecké slovo phoinix znamená fénix i datlová palma. Podle starořímského básníka Ovidia se fénix živil kapkami kadidla.' },
         axolotl: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Axolotl nemá ostré zuby. Žížalu nebo larvu nasaje i s vodou jako vysavač a spolkne ji vcelku.' },
@@ -2643,6 +2679,11 @@
         snezna: { name: 'Sněhová čistotka', text: 'Sněhově bílá sova ví, jak zůstat čistá. Přinese mláděti koupel.', gift: { i: { koupel: 1 } } },
         bradaty: { name: 'Bystré uši', text: 'Slyší i myš pod sněhem. Najde ztracené klubíčko na hraní.', gift: { i: { klubicko: 1 } } },
         vyr: { name: 'Pán noci', text: 'Největší sova Evropy má velká pírka. Nechá mláděti 4 peříčka.', gift: { f: 4 } },
+        blakiston: { name: 'Rybář u řeky', text: 'Číhá na břehu, kde řeka nezamrzla, a uloví mláděti rybičku.', gift: { i: { rybicka: 1 } } },
+        trpaslici: { name: 'Lovec v kaktusu', text: 'Za soumraku nachytá můry a cvrčky: přinese misku s brouky.', gift: { i: { brouci: 1 } } },
+        lednacek: { name: 'Střemhlavý skok', text: 'Skočí z větve do vody a uloví mláděti rybičku.', gift: { i: { rybicka: 1 } } },
+        tukan: { name: 'Dlouhý zobák', text: 'Dlouhým zobákem dosáhne na ovoce i na konci tenkých větví. Přinese borůvkovou kuličku.', gift: { i: { boruvky: 1 } } },
+        plamenak: { name: 'Cedič z laguny', text: 'Nacedí zobákem z vody krevetky: přinese krevetkovou kuličku.', gift: { i: { krevetky: 1 } } },
         dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', gift: { i: { decka: 1 } } },
         fenix: { name: 'Z popela', text: 'Jednou za měsíc přinese lékárničku, která vyléčí jakoukoli nemoc.', gift: { i: { lekarnicka: 1 } }, every: 30 },
         axolotl: { name: 'Dorůstání', text: 'Jednou za dva týdny přinese vitamíny: mládě vyroste o den navíc.', gift: { i: { vitaminy: 1 } }, every: 14 },
@@ -2771,7 +2812,7 @@
     const SERIAL_RE = /^[A-Z]{3}-\d{2}-[2-9A-HJ-NP-Z]{4}$/;
     const SPECIES_CODE = {
         sycek: 'SYC', pustik: 'PUS', palena: 'PAL', kalous: 'KAL', pustovka: 'PUV', vyrecek: 'VYK', kulisek: 'KUL', rousny: 'ROU', belavy: 'BEL',
-        krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
+        krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL'
     };
     const serialOf = (seed, id, c) => {
@@ -2930,7 +2971,8 @@
     const LATIN = {
         sycek: 'Athene noctua', pustik: 'Strix aluco', palena: 'Tyto alba', kalous: 'Asio otus', pustovka: 'Asio flammeus', vyrecek: 'Otus scops',
         kulisek: 'Glaucidium passerinum', rousny: 'Aegolius funereus', belavy: 'Strix uralensis', krahujova: 'Surnia ulula', snezna: 'Bubo scandiacus',
-        bradaty: 'Strix nebulosa', vyr: 'Bubo bubo', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
+        bradaty: 'Strix nebulosa', vyr: 'Bubo bubo', blakiston: 'Ketupa blakistoni', trpaslici: 'Micrathene whitneyi', lednacek: 'Alcedo atthis',
+        tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
         pterodaktyl: 'Pterodactylus antiquus', albatros: 'Diomedea exulans', slepice: 'Gallus gallus domesticus', pstros: 'Struthio camelus',
         ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula'
     };
@@ -3136,7 +3178,7 @@
         const cls = cardClass(c);
         const owned = Object.keys(kr.s || {}).sort((a, b) => Cards.STYLE_NO[a] - Cards.STYLE_NO[b]);
         return {
-            id, has: Boolean(kr.r && kr.r.length), card: CARD_ID.test(c.card || '') ? c.card : '', owned, rolls: kr.r || [], unseen: Cards.unseen(kr), cls, className: Cards.CLASSES[cls].name,
+            id, has: Boolean(kr.r && kr.r.length), card: CARD_ID.test(c.card || '') ? c.card : '', owned, rolls: kr.r || [], unseen: Cards.unseen(kr), cls, className: isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : Cards.CLASSES[cls].name,
             chances: Cards.chancesFor(cls), pityChances: Cards.chancesFor(cls, pity.floor), pity, milestone: !(kr.r || []).some(r => r.k === 'm'),
             polish: Cards.polishInfo(ensureSeedView(state), id, c, today, balance(state).feathers), polished: kr.l || []
         };
@@ -3186,7 +3228,7 @@
         const pers = personality(c, id);
         return {
             id, c, phase: info.phase, phaseName: info.name, info, scale: info.scale, species: c.sp ? SPECIES[c.sp] : null,
-            name: c.name || (c.hatched ? (c.sp && isSuperSp(c.sp) ? SPECIES[c.sp].short : 'Sovička') : eggName(c.eg)),
+            name: c.name || (c.hatched ? (c.sp && isCreatureSp(c.sp) ? SPECIES[c.sp].short : 'Sovička') : eggName(c.eg)),
             personality: pers, egg: { ...c.eg, tier: eggTier(c) }, hatchReady: hatchReady(c), adult: isAdult(c),
             sick: sickList(c), mood: mood(state, c, today), warning: warning(state, c, today),
             list: inHome(c) ? checklist(state, c, today) : { total: 0, done: 0, needs: [] }, place: c.w, hint: eggHint(c),
@@ -3270,7 +3312,7 @@
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
-        CREATURE_PHASES, phaseNames, isSuperSp, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        CREATURE_PHASES, BIRD_PHASES, phaseNames, isSuperSp, isBirdSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,

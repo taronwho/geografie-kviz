@@ -22,7 +22,8 @@ const share = (list, col) => list.filter(id => id === col).length / list.length;
 
 test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původní a Měsíční; super tvorům se barvy sov nenabízejí', () => {
     assert.deepEqual(OWLS, Nest.OWL_IDS);
-    assert.equal(OWLS.length, 13);
+    // 15 sov a 3 ptáci, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 28): barvy mají jako sovy
+    assert.equal(OWLS.length, 18);
     const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'] };
     for (const sp of OWLS) {
         assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...(forms[sp] || []), 'mesicni'], sp);
@@ -171,7 +172,8 @@ test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzá
 });
 
 test('obrázky sov: všechny formy a Měsíční ve stejném rámu (tělo, výrazy, křídla)', () => {
-    for (const sp of OWLS) {
+    // Tukan a plameňák (ready: false) zatím obrázky nemají
+    for (const sp of OWLS.filter(Nest.isReadySp)) {
         for (const col of Nest.colorsFor(sp).filter(id => id !== 'puvodni')) {
             for (const phase of col === 'mesicni' ? [5] : [2, 3, 4, 5]) {
                 const look = `${sp}~${col}`;

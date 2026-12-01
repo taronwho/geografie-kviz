@@ -53,11 +53,11 @@
         : tinted(`${ART}/vejce-${eg.s}`, eg, cls, Nest.EGG_SHAPES[eg.s].tier === 'vzacne'));
     // Rod tvora pro texty (sovy a slepice ženský, ostatní super vzácní tvorové mužský): fem(c, 'vyrostla', 'vyrostl')
     const fem = (c, f, m) => (c && c.sp && Nest.SPECIES[c.sp] && Nest.SPECIES[c.sp].g === 'm' ? m : f);
-    // Jak tvora nazvat ve větě: sova, nebo druh super vzácného tvora (dráček, robot Šroubek…)
-    const kindWord = (c) => (c && Nest.isSuperSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
+    // Jak tvora nazvat ve větě: sova, nebo druh super vzácného tvora (dráček, robot Šroubek…) či ptáka, který není sova (ledňáček, oddíl 28)
+    const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     const adultWord = (c) => `${fem(c, 'Dospělá', 'Dospělý')} ${kindWord(c)}`;
     const tint = (scope) => {
@@ -1075,7 +1075,7 @@
             const forestTod = timeOfDay(pragueHour());
             const adults = Nest.forest(state);
             // V lese jsou i super vzácní tvorové: texty o „obyvatelích“ místo o sovách
-            const mixed = adults.some(id => Nest.isSuperSp(state.c[id].sp));
+            const mixed = adults.some(id => Nest.isCreatureSp(state.c[id].sp));
             if (forestMove && !(state.c[forestMove] && state.c[forestMove].w === 'forest')) forestMove = '';
             // Větve: každá sova má svou (Nest.forestSlots); při přesazování je navíc jedna prázdná stránka, kdyby byly všechny plné
             const slots = Nest.forestSlots(state);
@@ -1477,7 +1477,7 @@
             ].join(' ');
             if (!main) { if (sleepNews || scarfNews || skillNews) deps.showToast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
             const who = whoOf();
-            const owlish = !(who && Nest.isSuperSp(who.sp));
+            const owlish = !(who && Nest.isCreatureSp(who.sp));
             const newEgg = events.some(e => e.kind === 'new-egg');
             // Texty jako funkce: počítá se jen ten pro hlavní událost (nemoc potřebuje main.ill, ostatní události ho nemají)
             const texts = {
@@ -1568,7 +1568,7 @@
             else if (result.treat) deps.showToast(`Mudrlant: ${Nest.treatFact(itemId, list ? list.c.sp : '')}`);
             // Miska s vodou (od verze 6 základní potřeba): u druhů se zvláštní vodou fakt od Mudrlanta
             else if (need === 'voda' && list && Nest.waterOf(list.c.sp).fact && !(list.list.done === list.list.total)) deps.showToast(`Mudrlant: ${Nest.waterOf(list.c.sp).fact}`);
-            else if (list && list.list.total && list.list.done === list.list.total) deps.showToast(`${list.c.hatched ? (Nest.isSuperSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}`);
+            else if (list && list.list.total && list.list.done === list.list.total) deps.showToast(`${list.c.hatched ? (Nest.isCreatureSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}`);
         };
         // Materiál na stavbu za hotovou péči (oddíl 25), jednou denně
         const matsNote = (mats) => (mats && Object.keys(mats).length ? ` Na stavbu hnízda: ${Object.entries(mats).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`).join(', ')}.` : '');
@@ -2176,7 +2176,7 @@
                 move(o, 'nacepyreni', [[0.2, 'scale(1.13, 1.1)'], [0.34, 'scale(0.95, 0.97)'], [0.5, 'scale(1.06, 1.05)'], [0.7, 'scale(0.99)']], 900, 'ease-out');
                 fluffs(a, 4);
                 // Houká jen sova, ostatní tvorové zacvrlikají
-                return Nest.isSuperSp(o.sp) ? 'nestPet' : 'nestHoot';
+                return Nest.isCreatureSp(o.sp) ? 'nestPet' : 'nestHoot';
             },
             kridla: (o, a) => {
                 const wings = flap(o.cut);
@@ -2353,7 +2353,7 @@
             sound('nest');
             if (invTab === 'leky') invTab = '';
             const healed = hereId(result.state) ? result.state.c[hereId(result.state)] : null;
-            const well = healed && !healed.hatched ? 'Vejce je v pořádku.' : healed && Nest.isSuperSp(healed.sp) ? `${healed.name || cap(kindWord(healed))} je ${fem(healed, 'zdravá', 'zdravý')}.` : 'Sovička je zdravá.';
+            const well = healed && !healed.hatched ? 'Vejce je v pořádku.' : healed && Nest.isCreatureSp(healed.sp) ? `${healed.name || cap(kindWord(healed))} je ${fem(healed, 'zdravá', 'zdravý')}.` : 'Sovička je zdravá.';
             deps.showToast(useId === 'lekarnicka' ? `Lékárnička pomohla. ${well}` : `Lék pomohl. ${well}`);
             render();
             react('cure', dragged ? null : useId);
@@ -2737,7 +2737,7 @@
             if (result.events) pendingEvents.push(...result.events);
             deps.closeDialog();
             const grownUp = result.state.c[hereId(result.state)];
-            deps.showToast(Nest.ITEMS[itemId].boost === 'egg' ? 'Vejce je o den blíž k líhnutí.' : grownUp && Nest.isSuperSp(grownUp.sp) ? `${grownUp.name || cap(kindWord(grownUp))} ${fem(grownUp, 'povyrostla', 'povyrostl')} o den.` : 'Sovička povyrostla o den.');
+            deps.showToast(Nest.ITEMS[itemId].boost === 'egg' ? 'Vejce je o den blíž k líhnutí.' : grownUp && Nest.isCreatureSp(grownUp.sp) ? `${grownUp.name || cap(kindWord(grownUp))} ${fem(grownUp, 'povyrostla', 'povyrostl')} o den.` : 'Sovička povyrostla o den.');
             render();
             react(Nest.ITEMS[itemId].boost === 'egg' ? 'warm' : 'boost', itemId);
             return true;
@@ -2760,7 +2760,7 @@
                 save(result.state);
                 deps.closeDialog();
                 const home = result.state.c[hereId(result.state)];
-                deps.showToast(button.dataset.sit === 'end' ? `Vítej zpátky! ${home && home.hatched && Nest.isSuperSp(home.sp) ? home.name || cap(kindWord(home)) : 'Sovička'} se těší.` : 'Babička sova hlídá. Hezký výlet!');
+                deps.showToast(button.dataset.sit === 'end' ? `Vítej zpátky! ${home && home.hatched && Nest.isCreatureSp(home.sp) ? home.name || cap(kindWord(home)) : 'Sovička'} se těší.` : 'Babička sova hlídá. Hezký výlet!');
                 render();
             });
         };
@@ -2769,7 +2769,7 @@
             const c = state.c[id];
             if (!c) return;
             const price = Nest.sellPrice(c);
-            const what = c.hatched ? (c.name || (Nest.isSuperSp(c.sp) ? cap(kindWord(c)) : 'Sovičku')) : 'Vejce';
+            const what = c.hatched ? (c.name || (Nest.isCreatureSp(c.sp) ? cap(kindWord(c)) : 'Sovičku')) : 'Vejce';
             dialog('Předat do dobrých rukou?', `
                 <div class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(what)} si vezme do péče někdo jiný. Dostaneš ${price} peříček a vzpomínka zůstane v Sovím lese. Vrátit to nejde.</p></div>
@@ -2858,7 +2858,7 @@
             const krm = c.w === 'krmitko';
             const text = krm
                 ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další Vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude krmítko prázdné.`
-                : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isSuperSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude hnízdo prázdné.`;
+                : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isCreatureSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude hnízdo prázdné.`;
             dialog('Poslat do Sovího lesa?', `
                 <div class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</p></div>
@@ -3171,7 +3171,7 @@
             const state = load();
             const c = state.c[id];
             const suggestion = c && c.name ? c.name : Nest.NAMES[Nest.hash(id) % Nest.NAMES.length];
-            const creature = Boolean(c) && Nest.isSuperSp(c.sp);
+            const creature = Boolean(c) && Nest.isCreatureSp(c.sp);
             const said = c && c.sp ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].name.toLowerCase() : '';
             deps.showDialog(fresh ? (creature ? 'Z vejce se vyklubalo mládě!' : 'Vylíhla se sovička!') : (creature ? 'Jméno' : 'Jméno sovičky'), `
                 <form class="flex flex-col gap-3">
@@ -3537,7 +3537,7 @@
             const eggForm = `
                 <div class="flex gap-1"><select data-dev-field="s" aria-label="Tvar a vzor" class="${DEV_SEL}">${Object.keys(Nest.EGG_SHAPES).map(shape => opt(shape, Nest.EGG_SHAPES[shape].tier === 'super' ? `${Nest.EGG_SHAPES[shape].name} (super → ${Nest.SPECIES[Nest.EGG_SHAPES[shape].sp].short}${Nest.EGG_SHAPES[shape].season ? ', sváteční' : ''})` : `${shape.replace('-', ' ')} (${Nest.EGG_SHAPES[shape].tier === 'vzacne' ? 'vzácné' : 'běžné'})`, devForm.s)).join('')}</select>
                 <select data-dev-field="c" aria-label="Barva" class="${DEV_SEL} !flex-none w-[6.5rem]">${Object.entries(Nest.EGG_COLORS).map(([c, label]) => opt(c, label, devForm.c)).join('')}</select></div>
-                <div class="mt-1 flex gap-1"><select data-dev-field="sp" aria-label="Druh, který se vylíhne" class="${DEV_SEL}">${opt('', 'Druh: podle vejce', devForm.sp)}${Nest.SPECIES_IDS.map(sp => opt(sp, `${Nest.SPECIES[sp].name}${Nest.isSuperSp(sp) ? ' (super)' : ''}`, devForm.sp)).join('')}</select>
+                <div class="mt-1 flex gap-1"><select data-dev-field="sp" aria-label="Druh, který se vylíhne" class="${DEV_SEL}">${opt('', 'Druh: podle vejce', devForm.sp)}${Nest.READY_IDS.map(sp => opt(sp, `${Nest.SPECIES[sp].name}${Nest.isSuperSp(sp) ? ' (super)' : ''}`, devForm.sp)).join('')}</select>
                 ${b('data-nest-dev="egg"', 'Do hnízda', '!bg-amber-500 !text-white')}${b('data-nest-dev="egg-store"', 'Do skladu')}</div>`;
             const phases = [[0, 'Vejce'], ['ready', 'K líhnutí'], [1, 'Holátko'], [2, 'Mládě'], [3, 'Mladá sova'], [4, 'Dospívající'], [5, 'Dospělá (v hnízdě)']];
             const warmN = Nest.balance(state).items[Nest.WARM_ITEM] || 0;
@@ -3588,7 +3588,7 @@
                     ${section('Stavba hnízd', buildTools)}
                     ${section('Fáze', `<div class="flex flex-wrap gap-1">${phases.map(([p, label]) => b(`data-nest-dev="phase" data-value="${p}"`, label, v ? '' : 'opacity-40')).join('')}</div>
                         <div class="mt-1 flex flex-wrap items-center gap-1"><span class="text-[11px] font-bold text-slate-500">Praskliny:</span>${[0, 1, 2, 3].map(n => b(`data-nest-dev="crack" data-value="${n}" aria-pressed="${devCrack === n}"`, String(n), devCrack === n ? '!bg-amber-500 !text-white' : '')).join('')}
-                        <span class="ml-2 text-[11px] font-bold text-slate-500">Druh:</span>${Nest.SPECIES_IDS.map(sp => b(`data-nest-dev="species" data-value="${sp}" ${v && v.c.sp === sp ? 'aria-pressed="true"' : ''}`, Nest.SPECIES[sp].short, v && v.c.sp === sp ? '!bg-amber-500 !text-white' : '')).join('')}</div>`)}
+                        <span class="ml-2 text-[11px] font-bold text-slate-500">Druh:</span>${Nest.READY_IDS.map(sp => b(`data-nest-dev="species" data-value="${sp}" ${v && v.c.sp === sp ? 'aria-pressed="true"' : ''}`, Nest.SPECIES[sp].short, v && v.c.sp === sp ? '!bg-amber-500 !text-white' : '')).join('')}</div>`)}
                     ${section('Barva tvora', colorTools)}
                     ${section('Karty', cardTools)}
                     ${section('Potřeby', v && v.list.total ? v.list.needs.map(need => `<div class="mb-1 flex items-center gap-1"><span class="w-20 text-[12px] font-bold text-slate-700 dark:text-slate-200">${esc(need.label)} <span class="tabular-nums text-slate-400">${need.level}</span></span>${[0, 50, 100].map(level => b(`data-nest-dev="need" data-need="${need.id}" data-value="${level}"`, String(level), 'flex-1')).join('')}</div>`).join('') : '<p class="text-[11.5px] text-slate-500">Nic nepotřebuje.</p>')}

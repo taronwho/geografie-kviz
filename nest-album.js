@@ -95,10 +95,13 @@
                 ? `<button type="button" data-album-tile="${sp}|${col}" data-got data-album-card="${esc(ids.join(','))}" aria-label="${esc(`${aria}. Ukázat sběratelskou kartu`)}" class="hn-panel relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center"><i data-lucide="layers" class="hn-accent absolute right-0.5 top-0.5 h-3 w-3" aria-hidden="true"></i>${inner}</button>`
                 : `<div data-album-tile="${sp}|${col}" data-got role="img" aria-label="${esc(aria)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center">${inner}</div>`;
         };
-        const owls = data.list.filter(item => Nest.isOwlSp(item.sp) && item.colors.some(col => col.got));
+        // Sovy a ptáci, kteří nejsou sovy (oddíl 28: ledňáček, tukan, plameňák), mají každý svou mřížku; barvy mají stejné (formy a Měsíční)
+        const owls = data.list.filter(item => Nest.isOwlSp(item.sp) && !Nest.isBirdSp(item.sp) && item.colors.some(col => col.got));
+        const birds = data.list.filter(item => Nest.isBirdSp(item.sp) && item.colors.some(col => col.got));
         const creatures = data.list.filter(item => Nest.isSuperSp(item.sp) && item.colors.some(col => col.got));
         const section = (title, inner) => `<section class="flex flex-col gap-1.5"><h3 class="hn-ink px-0.5 text-[13px] font-black">${esc(title)}</h3>${inner}</section>`;
-        const owlGrid = `<div class="grid grid-cols-4 gap-1">${owls.flatMap(item => item.colors.filter(col => col.got).map(col => tile(item.sp, col.id))).join('')}</div>`;
+        const grid = (list) => `<div class="grid grid-cols-4 gap-1">${list.flatMap(item => item.colors.filter(col => col.got).map(col => tile(item.sp, col.id))).join('')}</div>`;
+        const owlGrid = grid(owls);
         const creatureRows = creatures.map(item => `<div data-album-species="${item.sp}" class="flex flex-col gap-1">
                 <p class="hn-ink px-0.5 text-[12px] font-black">${esc(Nest.SPECIES[item.sp].name)}</p>
                 <div class="grid grid-cols-4 gap-1">${item.colors.filter(col => col.got).map(col => tile(item.sp, col.id)).join('')}</div>
@@ -110,7 +113,8 @@
             </div>
             ${creatures.length ? section('Super vzácní tvorové', creatureRows) : ''}
             ${owls.length ? section('Sovy', owlGrid) : ''}
-            ${creatures.length || owls.length ? '' : '<p class="hn-ink-2 px-1 text-[12.5px] font-semibold leading-snug">Zatím tu nic není. Až tvor u tebe doroste, objeví se tady.</p>'}
+            ${birds.length ? section('Další ptáci', grid(birds)) : ''}
+            ${creatures.length || owls.length || birds.length ? '' : '<p class="hn-ink-2 px-1 text-[12.5px] font-semibold leading-snug">Zatím tu nic není. Až tvor u tebe doroste, objeví se tady.</p>'}
         </div>`;
     };
     return { sparkle, sparkler, watchSparklers, isShiny, swatch, colorLine, treatsTab, albumHtml };

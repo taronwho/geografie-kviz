@@ -73,9 +73,11 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
-    // Všech 26 druhů s vlastními obrázky (13 sov, 11 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel 5 tvorů. Druh se zástupnými
-    // obrázky jiného druhu (SPECIES[…].stand, jako dřív Novoroční želvička před dodáním obrázků) by tu chyběl a hra by kreslila ten zástupný.
-    assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand).sort());
+    // Všech 29 hotových druhů s vlastními obrázky (15 sov, ledňáček, 11 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel
+    // 5 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív Novoroční želvička před dodáním obrázků) by tu chyběl
+    // a hra by kreslila ten zástupný. Druh s ready: false (tukan a plameňák do 28. 12. 2026, docs/OBRAZKY.md oddíl 57) obrázky ještě nemá
+    // a nevylíhne se; až je dostane, smaže se ready: false a test je vyžaduje.
+    assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
@@ -296,7 +298,8 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             results.push([wings, r]);
             if (process.env.WINGS_DEBUG) console.log(wings, JSON.stringify(r));
             // Sovy mají velké oči zepředu; tvorové z profilu (dospělý tučňák) mají oko malé
-            const owl = !Nest.isSuperSp(body.replace(/^hnizdo-/, '').replace(/-\d$/, ''));
+            // Ptáci, kteří nejsou sovy (ledňáček, oddíl 57), jako tvorové: z poloprofilu, dlouhý zobák dělá v obrysu zářezy
+            const owl = !Nest.isCreatureSp(body.replace(/^hnizdo-/, '').replace(/-\d$/, ''));
             assert.ok(r.eyePx > (owl ? 300 : 30), `${wings}: oči nalezené (${r.eyePx} px)`);
             assert.ok(r.eyeMax <= 24, `${wings}: vrstva křídel nesahá na oči (${JSON.stringify(r)})`);
             assert.ok(r.seamPx > 500 && r.seam < 4, `${wings}: šev bez posunu (${JSON.stringify(r)})`);
@@ -305,7 +308,10 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             assert.ok(r.ghost < 40, `${wings}: maska s křídly neodkryje místo bez peří (${JSON.stringify(r)})`);
             assert.ok(r.wing > 0.012, `${wings}: křídla se pohnula (${JSON.stringify(r)})`);
             assert.ok(r.scene > 0.003, `${wings}: obrys sovy s křídly je jiný (${JSON.stringify(r)})`);
-            assert.ok((owl ? r.holes : r.enclosed) < 80, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
+            // Výr Blakistonův má rozcuchaná ouška svěšená do stran: se zvednutým křídlem vznikne pod nimi přirozený zářez (žádná uzavřená
+            // díra), proto se u něj počítají jen uzavřené díry jako u tvorů (docs/OBRAZKY.md oddíl 57)
+            const notch = /^hnizdo-blakiston-/.test(body);
+            assert.ok((owl && !notch ? r.holes : r.enclosed) < 80, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
         }
         assert.equal(results.length, (SPECIES.length - WINGLESS.length) * 4);
     } finally {

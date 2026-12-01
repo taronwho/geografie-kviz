@@ -91,7 +91,10 @@ SPECIES = {
     'vyrecek': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
     'palena': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'forms': ['tmavoprsa'], 'cy': 0.42},
     'belavy': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['tmava']},
-    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr']},
+    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr', 'blakiston', 'trpaslici']},
+    # Ptáci, kteří nejsou sovy (docs/SOVICKA.md oddíl 28): barvy jako u sov (formy nemají, jen Měsíční). Mají syté peří (modrá a oranžová
+    # ledňáčka, růžová plameňáka, oranžový zobák tukana), proto vyšší cmax; žlutá se nechrání (hue mimo rozsah), oči chrání rozdíl proti zavřeným
+    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)} for sp in ['lednacek', 'tukan', 'plamenak']},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
     'pustovka': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'yellow': (95, 125)},
 }
