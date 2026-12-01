@@ -15,7 +15,7 @@
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const img = (src, cls) => `<img src="${esc(src)}" alt="" class="${cls}" draggable="false" decoding="async">`;
     const isMasc = (c) => Boolean(c && Nest.SPECIES[c.sp] && Nest.SPECIES[c.sp].g === 'm');
-    const kindWord = (c) => (c && Nest.isSuperSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
+    const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     // Jméno barvy jako přídavné jméno k tvorovi: „Kostlivá“ → „Kostlivý“ (dráček), „Zlatá třpytivá“ → „Zlatý třpytivý“; měkká (Půlnoční) zůstanou
     const colorAdj = (col, masc) => (masc ? Nest.COLORS[col].name.replace(/á(?=\s|$)/g, 'ý') : Nest.COLORS[col].name);
 

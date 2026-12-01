@@ -222,6 +222,9 @@
         // Barevné formy sov (nest.js OWL_FORMS, docs/SOVICKA.md oddíl 27): kdo Hnízdo má
         { id: 'hnizdo-sovy-formy', icon: 'feather', after: 5, title: 'Barevné formy sov', text: 'Některé sovy mají v přírodě různé barevné formy, třeba puštík šedou a rezavou. Ve hře formu trochu postrčí Kaštanová, Maková a Oříšková kulička. Ve skutečnosti ji určují geny. Vzácně vyroste i vymyšlená Měsíční sova.',
             ready: (u) => Boolean(u.nest), used: () => false },
+        // Noví skuteční ptáci ze vzácných vajec (nest.js SPECIES, docs/SOVICKA.md oddíl 29): kdo Hnízdo má
+        { id: 'hnizdo-novi-ptaci', icon: 'bird', after: 7, title: 'Rekordmani ze vzácných vajec', text: 'Ze vzácného vejce se může vylíhnout i výr Blakistonův, největší sova světa, nebo kulíšek trpasličí, nejmenší sova světa. A taky ledňáček říční, který pro rybičku skáče do vody hlavou napřed. Každý má jiné oblíbené jídlo.',
+            ready: (u) => Boolean(u.nest), used: () => false },
         // Proměna do další fáze (nest-promena.js, docs/SOVICKA.md oddíl 26): kdo Hnízdo má
         { id: 'hnizdo-promena', icon: 'sparkles', after: 6, title: 'Proměna tvora', text: 'Když tvor povyroste, při další návštěvě hnízda uvidíš jeho proměnu: zahalí se do světla a jisker a vynoří se větší, v dospělosti už ve své barvě. Kdo spěchá, proměnu klepnutím přeskočí.',
             ready: (u) => Boolean(u.nest), used: () => false },

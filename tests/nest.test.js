@@ -588,7 +588,8 @@ test('napojení: moduly v index.html, sw.js, pages.yml a hooky v app.js; obrázk
     if (fs.existsSync(dir)) {
         const files = new Set(fs.readdirSync(dir));
         for (const id of Nest.ITEM_IDS) assert.ok(files.has(path.basename(Nest.itemArt(id))), id);
-        for (const sp of Nest.SPECIES_IDS) for (let p = 1; p <= 5; p++) for (const e of Nest.EXPRESSIONS) assert.ok(files.has(path.basename(Nest.owlArt(sp, p, e))), `${sp} ${p} ${e}`);
+        // Druh s ready: false (tukan, plameňák, docs/SOVICKA.md oddíl 29) obrázky zatím nemá a nevylíhne se
+        for (const sp of Nest.READY_IDS) for (let p = 1; p <= 5; p++) for (const e of Nest.EXPRESSIONS) assert.ok(files.has(path.basename(Nest.owlArt(sp, p, e))), `${sp} ${p} ${e}`);
         for (const shape of Object.keys(Nest.EGG_SHAPES)) {
             // Super vzácná vejce se nepřebarvují: vlastní obrázek, maska scény a vlastní skořápky na líhnutí
             if (Nest.EGG_SHAPES[shape].tier === 'super') {
@@ -699,9 +700,12 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 13 sov a 15 super vzácných tvorů (i Vánoční hýlek, Novoroční želvička a legendární pták Noh a hipogryf), z běžného vejce běžný druh, ze vzácného vzácný', () => {
-    assert.equal(Nest.SPECIES_IDS.length, 28);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 13);
+test('druhy: 15 sov, 3 další ptáci a 15 super vzácných tvorů (i Vánoční hýlek, Novoroční želvička a legendární pták Noh a hipogryf), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+    // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák zatím bez obrázků)
+    assert.equal(Nest.SPECIES_IDS.length, 33);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 18);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['lednacek', 'tukan', 'plamenak']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), ['tukan', 'plamenak']);
     assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 15);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
@@ -710,7 +714,8 @@ test('druhy: 13 sov a 15 super vzácných tvorů (i Vánoční hýlek, Novoročn
             assert.equal(Nest.SPECIES[sp].tier, tier, sp);
             seen.add(sp);
         }
-        assert.equal(seen.size, Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === tier).length, `${tier}: padnou všechny druhy`);
+        assert.equal(seen.size, Nest.READY_IDS.filter(sp => Nest.SPECIES[sp].tier === tier).length, `${tier}: padnou všechny hotové druhy`);
+        assert.ok(![...seen].some(sp => !Nest.isReadySp(sp)), `${tier}: druh bez obrázků nepadá`);
     }
 });
 
@@ -1485,9 +1490,9 @@ test('rod: povaha, nálada a varování mužských tvorů jsou v mužském rodě
 });
 
 // Hlášky při rozjaření (hráč: „jiná zvířata než sovy by neměla dělat hú“): sovy houkají, každý jiný tvor má 3–5 vlastních krátkých hlášek
-test('pohlazení: jen sovy houkají, ostatní tvorové mají vlastní hlášky', () => {
-    const owls = Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp));
-    for (const sp of Nest.SPECIES_IDS.filter(Nest.isSuperSp)) {
+test('pohlazení: jen sovy houkají, ostatní tvorové a ptáci mají vlastní hlášky', () => {
+    const owls = Nest.SPECIES_IDS.filter(sp => !Nest.isCreatureSp(sp));
+    for (const sp of Nest.SPECIES_IDS.filter(Nest.isCreatureSp)) {
         const list = Nest.PET_CALLS[sp];
         assert.ok(Array.isArray(list) && list.length >= 3 && list.length <= 5, sp);
         assert.equal(new Set(list).size, list.length, `${sp}: bez opakování`);

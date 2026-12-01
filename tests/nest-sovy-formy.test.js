@@ -22,7 +22,8 @@ const share = (list, col) => list.filter(id => id === col).length / list.length;
 
 test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původní a Měsíční; super tvorům se barvy sov nenabízejí', () => {
     assert.deepEqual(OWLS, Nest.OWL_IDS);
-    assert.equal(OWLS.length, 13);
+    // 15 sov a 3 ptáci, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29): barvy mají jako sovy
+    assert.equal(OWLS.length, 18);
     const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'] };
     for (const sp of OWLS) {
         assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...(forms[sp] || []), 'mesicni'], sp);
@@ -149,7 +150,7 @@ test('migrace: dospělé sovy si nechají dnešní vzhled, mladé dostanou formu
     assert.ok(Nest.album(s).list.find(item => item.sp === 'pustik').colors.find(col => col.id === 'puvodni').got);
 });
 
-test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzácnost nemění; dlaždice sovy s formou', () => {
+test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzácnost nemění; sova s formou v albu', () => {
     assert.equal(Cards.classOf('bezne', 'trpytiva'), 'trpyt');
     assert.equal(Cards.classOf('bezne', 'forma'), 'sova');
     assert.equal(Cards.classOf('vzacne', 'forma'), 'sovaVzacna');
@@ -160,17 +161,17 @@ test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzá
     } });
     const data = Nest.cardData(state, 'a', DAY);
     assert.deepEqual([data.color.id, data.color.tier], ['rezava', 'forma']);
-    // Sběratelské album (nest-binder.js): obě sovy mají kartu v kapse, třpyt jen Měsíční
-    assert.deepEqual(Album.albumCards(state).map(x => x.id).sort(), ['a', 'b']);
-    assert.equal(Album.shineOf('pustik~rezava'), '');
-    assert.equal(Album.shineOf('sycek~mesicni'), 'moon');
-    assert.doesNotMatch(Album.albumHtml(state), /style=|truncate|line-clamp|…/);
+    const html = Album.albumHtml(state, { 'pustik|rezava': ['a'] });
+    // Od sběratelského alba (nest-binder.js, oddíl 24) jsou v kapsách skutečné karty, které se kreslí až v prohlížeči; tady jen počítadlo
+    assert.match(html, /data-binder-count="2"/);
+    assert.doesNotMatch(html, /style=|truncate|line-clamp|…/);
     assert.deepEqual(Promena.sayOf(state.c.a, 5), { title: 'Je z ní Rezavá sova!', sub: 'Přirozená barevná forma' });
     assert.deepEqual(Promena.sayOf(state.c.b, 5), { title: 'Je z ní Měsíční sova!', sub: 'Super vzácné' });
 });
 
 test('obrázky sov: všechny formy a Měsíční ve stejném rámu (tělo, výrazy, křídla)', () => {
-    for (const sp of OWLS) {
+    // Tukan a plameňák (ready: false) zatím obrázky nemají
+    for (const sp of OWLS.filter(Nest.isReadySp)) {
         for (const col of Nest.colorsFor(sp).filter(id => id !== 'puvodni')) {
             for (const phase of col === 'mesicni' ? [5] : [2, 3, 4, 5]) {
                 const look = `${sp}~${col}`;

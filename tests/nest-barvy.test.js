@@ -266,7 +266,8 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     const header = (file) => { const b = fs.readFileSync(path.join(dir, file)); return b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP'; };
     const expected = new Set();
     // Super tvorové a od oddílu 27 i sovy (formy s nádechy fáze 2–4, Měsíční jen dospělá)
-    for (const sp of [...SUPER, ...OWLS]) {
+    // Tukan a plameňák (ready: false, docs/SOVICKA.md oddíl 29) zatím obrázky nemají
+    for (const sp of [...SUPER, ...OWLS].filter(Nest.isReadySp)) {
         for (const col of Nest.colorsFor(sp).filter(id => id !== 'puvodni')) {
             for (const phase of [2, 3, 4, 5]) {
                 if (phase < 5 && !['bezne', 'vzacne', 'forma'].includes(Nest.COLORS[col].tier)) continue;
@@ -294,5 +295,6 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // 50 MiB: od 1. 12. 2026 legendární tvorové pták Noh a hipogryf (docs/SOVICKA.md oddíl 28): +700 souborů (všechny barvy, nádechy
     // fází 2–4, výrazy a křídla, vzory Bouřková a Hvězdný jezdec), asi 7,5 MiB, celkem asi 48,6 MiB. Je to stejná sada jako u ostatních
     // super tvorů (dráček asi 3,4 MiB) a hráč stahuje jen obrázky svého tvora; menší WebP by viditelně zhoršily velké obrázky tvorů.
+    // Noví ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29) mají jen Měsíční dospělého: +21 souborů, asi 0,2 MiB, celkem asi 48,8 MiB.
     assert.ok(total < 50 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });
