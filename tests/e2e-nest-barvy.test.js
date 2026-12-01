@@ -249,6 +249,52 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await context.close();
     });
 
+    // Pohádkové barvy ptáků ze vzácných vajec (docs/SOVICKA.md oddíl 29): mladý ledňáček s nádechem a poctivou nápovědou ve Víc,
+    // pamlsek „pohádková barva jen ve hře“, dospělý Rubínový ledňáček v lese s pravdivou větou o skutečném zbarvení
+    const birdYoung = creature({ sp: 'lednacek', eg: { s: 'ovalne-kropenate', c: 'modra' }, name: 'Pírko', gn: 30, adult: '' });
+    const birdId = Array.from({ length: 400 }, (_, i) => `ptak${i}`).find(id => Nest.rollColor('testseed', id, birdYoung) === 'pulnocni');
+    const birdState = () => {
+        const st = seeded(birdYoung, { rubin: creature({ sp: 'lednacek', eg: { s: 'ovalne-kropenate', c: 'kremova' }, name: 'Rubín', w: 'forest', adult: ago(5), col: 'rubinova', at: 4, pe: 2 }) });
+        st.c[birdId] = st.c.t1;
+        delete st.c.t1;
+        st.g['test|ptak'] = { d: ago(2), i: { kastany: 2 } };
+        return st;
+    };
+    for (const [viewport, colorScheme] of VIEWS) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`pohádkové barvy ledňáčka: nádech, pamlsek, les a pravdivá věta (${label})`, async () => {
+            const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(birdState()) });
+            await tab.click('#nest-row');
+            await tab.waitForSelector('[data-nest-screen="nest"]');
+            assert.match(await tab.getAttribute('[data-nest-creature] img', 'src'), /barvy\/hnizdo-lednacek-3-pulnocni\.webp$/, 'nádech pohádkové barvy');
+            await assertFits(tab, `Hnízdo s ledňáčkem ${label}`);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-color-hint]');
+            assert.match(await tab.textContent('#dialog-overlay [data-nest-color-hint]'), /Ve skutečnosti barevné formy nemá, ve hře se ale může zbarvit do pohádkové barvy\./);
+            await assertDialogFits(tab, `Víc s ledňáčkem ${label}`);
+            await shot(tab, `ptaci-vic-${viewport.width}-${colorScheme}`);
+            await closeDialog(tab);
+            await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+            const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="kastany"]';
+            await tab.waitForSelector(card);
+            assert.match(await tab.textContent(card), /pohádková barva jen ve\u00a0hře|pohádková barva jen ve hře/);
+            await assertFits(tab, `Pamlsky ledňáčka ${label}`);
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="rubin"]');
+            assert.match(await tab.getAttribute('[data-action="nest-owl"][data-id="rubin"] img', 'src'), /barvy\/hnizdo-lednacek-5-rubinova\.webp$/);
+            await tab.click('[data-action="nest-owl"][data-id="rubin"]');
+            await tab.waitForSelector('[data-action="nest-owl-info"]');
+            await tab.click('[data-action="nest-owl-info"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-color="rubinova"] [data-nest-form-fact]');
+            assert.match(await tab.textContent('#dialog-overlay [data-nest-color]'), /Barva: Rubínová · vzácná pohádková barva/);
+            assert.match(await tab.textContent('#dialog-overlay [data-nest-form-fact]'), /pohádková, jen ve hře\. Skutečný ledňáček září modře a oranžově/);
+            await assertDialogFits(tab, `Info o Rubínovém ledňáčkovi ${label}`);
+            await shot(tab, `ptaci-les-info-${viewport.width}-${colorScheme}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     await t.test('Soví les: tvor ve své barvě, barva v info o tvorovi', async () => {
         const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 }, entries: withNest(seeded(creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' }, adult: ago(4), col: 'ledova' }))) });
         await tab.click('#nest-row');

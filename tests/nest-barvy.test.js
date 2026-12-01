@@ -21,7 +21,7 @@ const share = (list, pred) => list.filter(pred).length / list.length;
 const roll = (c, n = 4000, seed = 'semeno1') => Array.from({ length: n }, (_, i) => Nest.rollColor(seed, `t${i}`, c));
 
 test('barvy: super vzácní tvorové všechny, sovy jen původní, své skutečné formy a Měsíční (oddíl 27); jména jsou přídavná jména k „barva“, vzory bez obrázku se nenabízejí', () => {
-    for (const sp of OWLS) assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...Nest.formsOf(sp), 'mesicni'], sp);
+    for (const sp of OWLS.filter(sp => !Nest.isPaintSp(sp))) assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...Nest.formsOf(sp), 'mesicni'], sp);
     for (const sp of SUPER) {
         const list = Nest.colorsFor(sp);
         // 11 běžných (od 30. 11. 2026 i Slunečná, Mandarinková, Tyrkysová, Růžová, Čokoládová, Popelavá), 2 vzácné, třpytivá, případně vzor
@@ -195,7 +195,7 @@ test('album: druhy × barvy, i vypuštění a vzpomínky; zůstane i po odchodu 
     let a = Nest.album(state);
     assert.equal(a.have, 0);
     assert.equal(a.total, total);
-    assert.equal(a.total, OWLS.reduce((sum, sp) => sum + 2 + Nest.formsOf(sp).length, 0) + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0));
+    assert.equal(a.total, OWLS.reduce((sum, sp) => sum + (Nest.isPaintSp(sp) ? 15 : 2 + Nest.formsOf(sp).length), 0) + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0));
     state = Nest.parse({ seed: 's1', c: {
         o: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' }, gn: 20, w: 'memory', end: 'flown' }),
         d: creature({ gn: 70, adult: '2026-10-10', col: 'zlata', w: 'memory', end: 'wild' }),
@@ -296,5 +296,10 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // fází 2–4, výrazy a křídla, vzory Bouřková a Hvězdný jezdec), asi 7,5 MiB, celkem asi 48,6 MiB. Je to stejná sada jako u ostatních
     // super tvorů (dráček asi 3,4 MiB) a hráč stahuje jen obrázky svého tvora; menší WebP by viditelně zhoršily velké obrázky tvorů.
     // Noví ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29) mají jen Měsíční dospělého: +21 souborů, asi 0,2 MiB, celkem asi 48,8 MiB.
-    assert.ok(total < 50 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 72 MiB: od 1. 12. 2026 (rozhodnutí hráče) mají ptáci ze vzácných vajec pohádkové barvy jako super tvorové: výr Blakistonův,
+    // kulíšek trpasličí a ledňáček +1 029 souborů (343 na druh), asi 11,8 MiB, celkem asi 60,6 MiB; tukan a plameňák po 28. 12. 2026
+    // přidají asi 7 MiB (asi 68 MiB). Hráč stahuje jen sadu svého tvora (fáze a barva asi 75 kB), složka zvětšuje jen nasazení
+    // (GitHub Pages do 1 GB). Zkoušené úspory nestačí a mají cenu: kvalita WebP 76 ušetří asi 18 %, nižší kvalita průhlednosti dělá
+    // zubaté okraje proti masce scény a vynechané nádechy mladších fází by ptáky odlišily od ostatních tvorů (oddíl 26).
+    assert.ok(total < 72 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

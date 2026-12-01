@@ -1178,11 +1178,26 @@ obrázky `docs/OBRAZKY.md` oddíl 59, `scripts/hnizdo-art.py`, `scripts/hnizdo-b
   hlášky místo „Hú“ (`PET_CALLS`: ledňáček „Tít!“, „Tít-tít!“, „Žbluňk!“, „Šup pro rybku!“; tukan „Krrrk!“, „Kvrr-kvrr!“, „Ťuk-ťuk!“,
   „Hrrk!“; plameňák „Ga-ga!“, „Gák!“, „Na jedné noze!“, „Čvach-čvach!“) a zvuk pohlazení jako tvorové (ne houkání). V Albu jsou
   jako ostatní tvorové v kapsách sběratelského alba (oddíl 24); karta má třídu šancí jako vzácná sova, jen se jmenuje „Vzácný pták“.
-- **Barvy** (oddíl 27): žádný z pěti druhů nemá skutečné barevné formy, proto jen **Původní** a vzácná vymyšlená **Měsíční** (1,5 %).
-  Pamlsky barvu nepostrčí („Tenhle ledňáček barevné formy nemá, pamlsek mu jen chutná.“), info o mladém ptákovi „Tenhle druh ptáka
-  barevné formy nemá.“ Pravdivé věty o formách `FORM_FACTS` (např. plameňák: růžová závisí na potravě, v zoo přidávají barviva) a vlastní
-  věta k Měsíční u ptáků („Měsíční ledňáček je vymyšlený, jen ve hře. Skutečný ledňáček září modře a oranžově, a proto se mu říká
-  létající drahokam.“).
+- **Barvy** (oddíl 27): žádný z pěti druhů nemá skutečné barevné formy. Původně měli jen **Původní** a vzácnou vymyšlenou **Měsíční**;
+  od 1. 12. 2026 (rozhodnutí hráče) dostávají i **pohádkové barvy** jako super tvorové (`SPECIES.<druh>.paint`, `isPaintSp`, viz níže).
+  Pravdivé věty o formách `FORM_FACTS` (např. plameňák: růžová závisí na potravě, v zoo přidávají barviva) a vlastní věta k Měsíční
+  u ptáků („Měsíční ledňáček je vymyšlený, jen ve hře. Skutečný ledňáček září modře a oranžově, a proto se mu říká létající drahokam.“).
+- **Pohádkové barvy** (1. 12. 2026, `colorsFor`, `PAINT_CHANCE`, `PAINT_NATURAL`, `PAINT_REAL`, `PAINT_TREAT_FACT`): všech pět ptáků má
+  barvy super tvorů (11 běžných včetně Původní, vzácné Rubínová a Ledová, třpytivá Zlatá) a k tomu Měsíční; vzory ne. Losuje se jako
+  u super tvorů (barva vejce a pamlsky táhnou mezi běžnými, nádech od mláděte, oddíl 26), ale **šance jsou nižší**: vzácné vejce je mnohem
+  běžnější než super vejce (Tržnice za 350 peříček, z her 1 : 6, super vejce 1 : 6 z vzácných a ještě vzácněji jinde), proto vzácná
+  barva 15 % (super 25 %) a třpytivá 3 % (super 5 %), z toho Zlatá a Měsíční rovným dílem, takže Měsíční zůstává asi 1,5 % jako dosud.
+  Původní (skutečné zbarvení) má mezi běžnými váhu navíc 3: s krémovým vejcem vychází asi 36 %, nejčastější barva. Všude je jasné, že
+  jde o pohádku: info mladého ptáka „Ve skutečnosti barevné formy nemá, ve hře se ale může zbarvit do pohádkové barvy.“, pamlsek
+  „Barevný pamlsek: k mechově zelené, pohádková barva jen ve hře.“, Mudrlant po započtení pamlsku „Ve skutečnosti barvu peří tomuhle ptákovi určují
+  geny a stavba pírek a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.“ (u plameňáka vlastní věta: růžový z potravy
+  opravdu je, jiné barvy jsou jen ve hře), proměna „Je z něj Rubínový ledňáček!“ s podtitulem
+  „Pohádková barva“ / „Vzácná pohádková barva“ / „Super vzácná pohádková barva“, okno Dospělost „Barva se ustálila: Rubínová, vzácná
+  pohádková! Rubínová barva je pohádková, jen ve hře. Skutečný ledňáček září modře a oranžově, a proto se mu říká létající drahokam.“. Pravdivé věty o skutečném zbarvení
+  (`PAINT_REAL`, každá ze dvou zdrojů z tabulky výše: en.wikipedia a cs.wikipedia daného druhu): výr Blakistonův hnědý s tmavým
+  čárkováním a žlutýma očima, kulíšek trpasličí šedohnědý se světlými skvrnkami a bílým obočím, ledňáček modrý a oranžový, tukan
+  černobílý s oranžovým zobákem, plameňák růžový z potravy se šedými mláďaty. Karta: třída jako vzácná sova, třpytivá barva jako
+  třpytivá (beze změny `nest-cards.js`). Ptáci, kteří už dospěli s Původní, si ji nechávají.
 - **Oblíbené věci** (`FAVS`): výr Blakistonův rybička a bubliny, kulíšek trpasličí miska s brouky a zvoneček, ledňáček rybička
   a bubliny, tukan borůvková kulička a míček z peří, plameňák krevetková kulička (navazuje na fakt pamlsku: plameňáci jsou růžoví
   z potravy) a zrcátko. Fakt při objevení vždy o skutečné potravě druhu.
@@ -1191,5 +1206,15 @@ obrázky `docs/OBRAZKY.md` oddíl 59, `scripts/hnizdo-art.py`, `scripts/hnizdo-b
 - **Karta**: kódy BLK, TRP, LED, TUK, PLA, latinská jména (výr Blakistonův *Ketupa blakistoni*).
 - **Obrázky** (`docs/OBRAZKY.md` oddíl 59): 87 obrázků (3 druhy × 29), 9 222 kreditů, nic se neopakovalo. Zpracování
   `python3 scripts/hnizdo-art.py` (těla, výrazy jako vrstvy s očima, mrk, křídla, maska scény) a `python3 scripts/hnizdo-barvy.py
-  blakiston trpaslici lednacek` (jen Měsíční u dospělých; ptáci mají vyšší `cmax`, aby zbělelo i syté modré a oranžové peří).
+  blakiston trpaslici lednacek` (všechny pohádkové barvy, nádechy fází 2–4 a Měsíční dospělého). Pravidla přebarvení druhů (`paint`):
+  výr Blakistonův a kulíšek trpasličí celé peří jako sovy (žluté oči a zobák chrání sytost); ledňáček modré i oranžové peří (odstíny se
+  posunou spolu, zůstane dvoubarevný), bílé skvrny zůstanou světlé, černý zobák chrání světlost, červené nožky odstín ve spodní pětině
+  (`feet`); tukan jen černé peří (jako tučňák), bílé hrdlo, oranžový zobák a modrý kroužek kolem oka zůstanou; plameňák růžové (u mláděte
+  šedé) peří, černá špička zobáku zůstane, růžové nohy chrání `feet` (spodní 40 %). Po dodání obrázků tukana a plameňáka (po 28. 12.)
+  stačí `python3 scripts/hnizdo-art.py` a `python3 scripts/hnizdo-barvy.py tukan plamenak --preview=nahled.png` a zkontrolovat náhled.
+- **Oprava holátka ledňáčka** (1. 12. 2026, hlášení hráče): holátko mělo kromě křidélek na hrudi dvě ručky (prompt chtěl „tiny stubby
+  limbs“). Prohlédnuté všechny fáze, výrazy, mrk, křídla a vzory ledňáčka, výra Blakistonova, kulíška trpasličího, ptáka Noha
+  a hipogryfa: jinde chyba není. Přegenerované tělo holátka a jeho 4 výrazy (mrk vzniká z nich skriptem), 539 kreditů, prompty
+  `docs/OBRAZKY.md` oddíl 59 (č. 1661 a výrazy holátka).
+- **Velikost**: `icons/hnizdo/barvy` +1 029 souborů (343 na druh: 14 barev dospělého, 12 nádechů ve fázích 2–4, vždy tělo, 5 výrazů a křídla), asi 11,8 MiB, celkem asi 60,6 MiB; tukan a plameňák přidají asi 7 MiB. Limit testu `nest-barvy` zvýšený z 50 na 72 MiB: hráč stahuje jen sadu svého tvora, složka zvětšuje jen nasazení; kvalita WebP 76 by ušetřila jen asi 18 %, nižší kvalita průhlednosti dělá zubaté okraje proti masce scény a bez nádechů mladších fází by se ptáci chovali jinak než ostatní tvorové.
 - **Tip Mudrlanta**: Rekordmani ze vzácných vajec (kdo má Hnízdo).

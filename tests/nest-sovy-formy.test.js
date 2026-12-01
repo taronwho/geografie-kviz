@@ -22,10 +22,11 @@ const share = (list, col) => list.filter(id => id === col).length / list.length;
 
 test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původní a Měsíční; super tvorům se barvy sov nenabízejí', () => {
     assert.deepEqual(OWLS, Nest.OWL_IDS);
-    // 15 sov a 3 ptáci, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29): barvy mají jako sovy
+    // 15 sov a 3 ptáci, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29). Ptáci ze vzácných vajec (i výr
+    // Blakistonův a kulíšek trpasličí) mají od 1. 12. 2026 pohádkové barvy jako super tvorové (tests/nest-novi-ptaci.test.js)
     assert.equal(OWLS.length, 18);
     const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'] };
-    for (const sp of OWLS) {
+    for (const sp of OWLS.filter(sp => !Nest.isPaintSp(sp))) {
         assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...(forms[sp] || []), 'mesicni'], sp);
         assert.ok(Nest.formFact(sp, 'puvodni').length > 30, `${sp}: fakt o původní`);
         for (const col of forms[sp] || []) assert.ok(Nest.formFact(sp, col).length > 30, `${sp}|${col}`);
@@ -173,7 +174,8 @@ test('obrázky sov: všechny formy a Měsíční ve stejném rámu (tělo, výra
     // Tukan a plameňák (ready: false) zatím obrázky nemají
     for (const sp of OWLS.filter(Nest.isReadySp)) {
         for (const col of Nest.colorsFor(sp).filter(id => id !== 'puvodni')) {
-            for (const phase of col === 'mesicni' ? [5] : [2, 3, 4, 5]) {
+            // Nádech (fáze 2–4) mají formy a u ptáků s pohádkovými barvami (oddíl 29) běžné a vzácné barvy; třpytivé jen dospělý
+            for (const phase of ['forma', 'bezne', 'vzacne'].includes(Nest.COLORS[col].tier) ? [2, 3, 4, 5] : [5]) {
                 const look = `${sp}~${col}`;
                 const list = [Nest.owlArt(look, phase), ...['zavrene', 'stastne', 'smutne', 'velke', 'mrk'].map(e => Nest.owlArt(look, phase, e)), Nest.wingArt(look, phase)].filter(Boolean);
                 for (const src of list) {

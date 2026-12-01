@@ -1468,7 +1468,9 @@
             // Sova (oddíl 27): forma a pravdivá věta o ní (info.fact)
             const fact = info.fact ? ` ${info.fact}` : '';
             if (info.col === 'puvodni') return ` Barvu si nechává svou původní.${fact}`;
-            return ` Barva se ustálila: ${color.name}${color.tier === 'bezne' ? '' : color.tier === 'vzacne' ? ', vzácná' : color.tier === 'forma' ? ', přirozená barevná forma' : ', třpytivá a super vzácná'}!${fact}`;
+            // Pták ze vzácného vejce (oddíl 29): pohádková barva, pravdivá věta o skutečném zbarvení je v info.fact
+            const fairy = Nest.isPaintSp(c.sp) ? ' pohádková' : '';
+            return ` Barva se ustálila: ${color.name}${color.tier === 'bezne' ? (fairy ? ',' + fairy : '') : color.tier === 'vzacne' ? `, vzácná${fairy}` : color.tier === 'forma' ? ', přirozená barevná forma' : `, třpytivá${fairy} a super vzácná`}!${fact}`;
         };
         const showEvents = () => {
             if (!pendingEvents.length || busy) return;
