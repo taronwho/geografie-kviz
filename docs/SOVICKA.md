@@ -652,7 +652,11 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
   peříčko na proutku, zvoneček. Péče podle druhu: písková koupel (slepice, pštros – skutečně se koupou v prachu), sněhová koupel
   (tučňák), leštidlo (robot); tyhle věci mají `only`, jiným druhům se v inventáři neukážou a Tržnice to řekne.
   Oblíbená věc (jídlo, hračka, péče) dá **peříčko navíc** a radost (větší shluk srdíček). Poprvé se **objeví** (`c.fv`: potřeba →
-  den objevu): „Objev! Pírko má nejradši rybičky.“ a u jídla pravdivý fakt od Mudrlanta (proč to druh jí). Teprve pak má karta
+  den objevu) v **okně Objev!** (`nest-ui.js` `openFound`, od 1. 12. 2026 po hlášení hráče, že krátká hláška zmizela dřív, než
+  ji dočetl): obrázek tvora se šťastnýma očima, srdíčko a obrázek věci, věta „Šiška má nejradši žížalky“, u jídla pravdivý fakt
+  od Mudrlanta (proč to druh jí) a tlačítko **Super**. Okno samo nezmizí, otevře se až po animaci péče, srdíčkách a přeletu
+  peříček (asi 1,6 s) a počká, když je otevřené jiné okno (dospělost, karta). Hlášky, které mezitím přijdou (fakt o barevném
+  pamlsku, „Na dnes je vše hotovo“), se ukážou až po jeho zavření, jedna po druhé. Teprve pak má karta
   srdíčko a „oblíbené“ a řadí se první; Víc ukáže „Má nejradši: …“ jen u objevených. Nedá se vyfarmit: krmí se jednou denně.
   Věci podle druhu dává Kvíz dne a Dnešní otázky s šancí 30 % (jen ty, které se mladému tvorovi doma hodí), jinak Tržnice (6–7 peříček).
 - **Potřeby navíc** (`EXTRA_NEEDS`, jen vylíhnutý mladý tvor doma, ne vejce, dospělý ani při hlídání), všechny v jedné záložce
@@ -664,7 +668,9 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
     Otázka je jedna výběrová otázka připravená stejně jako Jednohubka (`deps.question` v `app.js`, náhodné téma z Mixu, krátký
     popis do 200 znaků po celých větách, nikdy třemi tečkami); bez sítě záložní otázky o přírodě z `nest.js` (`LEARN_BANK`).
     Správně = potřeba splněná, 2 peříčka, tvor si větu zapamatuje (`c.ln`: den → věta, posledních 12) a občas (35 % při příchodu
-    do Hnízda, hned po naučení) ji řekne v bublině „Pamatuju si: …“. Špatně = bez trestu: ukáže se správná odpověď a „Jiná otázka“.
+    do Hnízda, hned po naučení) ji řekne v bublině „Pamatuju si: …“ (6,5 s, delší věta déle, asi 60 ms na znak).
+    Krátké hlášky (`app.js` `showToast`) svítí 2,5 s, delší text (fakt od Mudrlanta po pamlsku či misce vody) déle podle délky,
+    asi 60 ms na znak, nejvýš 12 s. Špatně = bez trestu: ukáže se správná odpověď a „Jiná otázka“.
   - **Úklid hnízda**: po 4 dnech od posledního (od vylíhnutí), zdarma, 2 peříčka. Na mechu se objeví pár stébel a pírek; karta
     **Vymést hnízdo** jde přetáhnout na hnízdo (nebo klepnout), stébla odletí do stran a nepořádek zmizí.
   - **Teplo v zimě**: prosinec až únor (pražský den), každý den, 1 peříčko. Zahřeje **pletená šála** (nespotřebuje se; první dá
@@ -763,7 +769,7 @@ a barva ani vzor sílu nemění.
   vzácnost stylu, písma, vlastní kreslicí funkce): Přírodovědný list, Obrázek z čokolády, Karta souhvězdí, Lesní kronika, Duhová
   fólie. Styl je vlastnost tvora `c.card` (připraveno pro budoucí padání a vylepšování stylů); bez ní podle vzácnosti: sova list,
   super tvor v běžné barvě čokoláda, vzácná barva (Rubínová, Ledová) souhvězdí, třpytivá barva a vzory fólie. Kartu nabídne foťák
-  (přepínač Fotka / Karta), okno Schopnosti a Album sbírky u tvorů, které hráč má (les, hnízdo, vzpomínky). Sdílí se souborem přes
+  (přepínač Fotka / Karta), okno Schopnosti a Album sbírky (karty tvorů v kapsách alba, vyjmutá karta má tlačítko Karta; oddíl 24). Sdílí se souborem přes
   `navigator.share`, jinak se stáhne PNG. Jen plátno a obrázky ze stejného původu (CSP beze změny). **Písma**: nezměněné woff2
   z Google Fonts (latin a latin-ext, asi 0,85 MB, stáhnou se jen pro styl, který se kreslí, a service worker je uloží až při použití),
   SIL OFL 1.1 v `licence.html` a `fonts/OFL.txt`; systémová písma by ruční návrhy nepřenesla.
@@ -901,14 +907,21 @@ nekupuje se a nic se neztrácí.
 - **Dospělí z doby před kartami** (rozhodnutí podle `system-karet.md`: „jeden los, stejná pravidla“): dostanou jeden los `g`. Navíc jim
   zůstane dosavadní výchozí styl podle vzácnosti (sova list, super tvor čokoláda, vzácná barva souhvězdí, třpytivá a vzory fólie),
   protože ho hráč už viděl a sdílel, a karta nosí vyšší z obou. Kdo už milník má, dostane i druhý los hned. Takové karty se neodhalují
-  okny (při prvním otevření Hnízda by jich přišla řada), ale jednou krátkou zprávou; najdou se ve Stylech karet.
+  okny (při prvním otevření Hnízda by jich přišla řada), ale jednou krátkou zprávou; najdou se v Albu sbírky.
 - **Pojistka proti smůle** (od 1. 12. 2026 se hráči nevysvětluje, mechanika platí dál): počítadlo losů hráče ze všech tvorů. Nejpozději každá 8. karta je
   aspoň Vzácná, každá 25. aspoň Epická (šance nižších vzácností se přičtou zaručené); na tři nejvyšší vzácnosti (Extrémně,
   Neuvěřitelně a Mega vzácná) pojistka není. Los, kterému
   pojistka pomohla, má značku `p` (okno ji nezmiňuje).
-- **Odhalení**: rub s logem Mudrlanta se občas zatřese, klepnutí kartu otočí (rotateY; při „omezit pohyb“ prolnutí). Záblesk barvy
-  vzácnosti, u Legendární a výš točící se paprsky a stoupající jiskry, u dvou nejvyšších delší a s nápisem vzácnosti. Pod kartou styl,
-  vzácnost a „Šance na tuto vzácnost byla X %“, tlačítka Do alba a Karta (u milníku Ponechat dosavadní a Nasadit).
+- **Odhalení** (přání hráče 1. 12. 2026, `nest-reveal.js` fáze, `nest-cards-ui.js` `revealHtml`, `src/input.css` `.hn-reveal`):
+  karta **přiletí rubem** (ozdobný rub `icons/textury/karta-rub.webp` s logem Mudrlanta v medailonu, `docs/OBRAZKY.md` oddíl 55),
+  **třese se a září** v barvě vzácnosti s rostoucí intenzitou (Základní až Neobvyklá 1,2 s, Vzácná a Epická 1,6 s, od Legendární
+  2,1 s) a pak se **sama otočí**. Při otočení záblesk a rozlet jisker z prostředku karty; od Vzácné točící se paprsky; od Legendární
+  pomalejší dramatičtější otočení s nadzvednutím (1,5 s), velký záblesk a stoupající jiskry; u dvou nejvyšších vzácností navíc
+  **déšť jisker** (Extrémně vzácná zlatý, Neuvěřitelně vzácná duhový) a nápis vzácnosti. **Klepnutí urychlí**: během příletu a záře
+  kartu hned otočí, během otočení ho zrychlí. Otočení počká na nakreslený líc (nejdéle 4 s). Fáze jsou v `data-phase` (fly, charge,
+  flip, done), animace jen transform a opacity; při **„omezit pohyb“** karta nepřiletí ani se netřese, rub chvíli stále září a pak
+  se rub a líc prolnou. Navazuje na proměnu tvora (`nest-promena.js`, oddíl 26): nejdřív proměna, pak okno Dospělost s odhalením.
+  Pod kartou styl, vzácnost a „Šance na tuto vzácnost byla X %“, tlačítka Do alba a Karta (u milníku Nechat starou a Vzít novou).
 - **Leštění** (tlačítko Vyleštit u karty): o jeden stupeň nad nejvyšší vzácnost, kterou karta má (od Základní až po Legendární), za
   peříčka (→ Obyčejná 20, → Neobvyklá 40, → Vzácná 80, → Epická 150, → Legendární 300) **a úkol**: 3 dny se správnou odpovědí v kvízu,
   kdy je tvor doma nebo parťák (`c.kr.q`, zapisuje `Nest.note`). Nejvýš jednou za 7 dní. Hráč vybere ze **tří stylů** cílové vzácnosti
@@ -932,12 +945,32 @@ nekupuje se a nic se neztrácí.
   jednoho obrázku (`posedBody`), takže pózu kreslí všech 30 stylů, náhledy, album, leštění i sdílené PNG; prskavka želvičky je
   součástí obrázku a zrcadlí se s ním. Okno karty ukáže jednu větu jen u vzácných póz („Mrká na tebe! Taková karta je vzácná.“,
   „Roztáhl křídla! Taková karta je vzácná.“). Dřív karta kreslila vždy šťastné oči ^ ^, hráč to vnímal jako zavřené oči.
+  **Opravy 1. 12. 2026** (hlášení z ukázky odhalení, Kostlivý dráček): mrknutí se kreslilo s oběma očima otevřenýma, protože vrstva
+  `-mrk` je jen jedno pootevřené oko, které se klade přes zavřené oči (`scripts/hnizdo-art.py` WINK); karta teď skládá tělo, zavřené oči
+  a přes ně `-mrk` (`cardData` `eyes` + `wink`). „Větší tvor“ zvětšuje kolem spodku tvora a jen tolik, aby tvor i s rohy, chocholem,
+  křídly, náklonem a zrcadlením zůstal v obrázku s okrajem 2 % (`nest-card.js` `poseFit` podle obrysu tvora), takže ho okno žádného
+  stylu neusekne; tvor až po horní okraj obrázku (pštros) se nezvětší. Hlídá to e2e test s kontrolou pixelů ve všech 30 stylech.
 - **Vývojář** (panel Vývojář v Hnízdě, vše jde vrátit přes Vrátit můj postup): Barva tvora (mřížka tvora v barvách a vzorech druhu,
   `devColor`, mladý „Dospělý v této barvě“; styl karty a album zůstanou), Karty (libovolnému tvorovi z hnízda, lesa i krmítka
   kterýkoli z 30 stylů z mřížky náhledů podle vzácnosti `devCard`, Vyleštit hned bez peříček, úkolu a čekání `devPolish`, póza
   a zrcadlení `devPose`, ukázka odhalení pro zvolený styl bez uložení).
-- **Styly karty** (tlačítko Styly N): všechny styly, které karta kdy měla, klepnutím se nasadí. **Styly karet** v Albu sbírky: jen
-  objevené styly seskupené podle vzácnosti a jejich počet (žádné „X z 30“); klepnutí ukáže kartu tvora, který styl má, v tom stylu.
+- **Styly karty** (tlačítko Styly N): všechny styly, které karta kdy měla, klepnutím se nasadí.
+- **Sběratelské album** (přání hráče 1. 12. 2026, `nest-binder.js`): **Album sbírky** (Hnízdo › Víc) i **Album stylů karet** vypadají
+  jako skutečné album. Kožené desky (`icons/textury/textura-kuze.webp`), list papíru (světle pergamen, tmavě tmavý list) s dírkami
+  u hřbetu a průhledné kapsy s leskem fólie; v nich skutečné malé karty nakreslené kódem hry (`nest-card.js`) v jejich stylu a póze,
+  se zaoblenými rohy a stínem, u Vzácné a vyšších vzácností jemný třpyt (přejíždějící lesk a blikající hvězdička). List má 3 × 3
+  kapes, když se karty vejdou skoro stejně velké jako při 2 × 3, jinak 2 × 3 (na hodně nízkém okně 2 × 2); výška alba se dopočítá,
+  aby se okno vešlo bez posouvání. **Pořadí** v Albu sbírky: tvorové v hnízdech (i krmítko a čekající), pak Soví les, pak
+  vzpomínky (i vypuštění), uvnitř podle vylíhnutí; v Albu stylů objevené styly od nejvzácnějších. **Jen objevené**: žádné siluety
+  ani „X z Y“, prázdné kapsy na konci posledního listu jsou jen fólie. Nad albem jeden řádek (Objeveno druhů a barev N, kolik karet
+  je odkud; v Albu stylů počet a nejvzácnější vzácnost). **Listování** šipkami, tažením prstem nebo myší do strany a klávesami
+  (šipky, Page Up/Down): list se otočí kolem hřbetu (jen transform a opacity, další listování rozpracované otočení hned dokončí),
+  při „omezit pohyb“ se listy prolnou. **Klepnutí** kartu vyjme z kapsy a zvětší (doletí z místa kapsy doprostřed), prstem nebo
+  myší se naklápí ve 3D s odleskem (při „omezit pohyb“ bez náklonu); u nejvzácnějších stylů běží animované vrstvy. Tlačítka Do alba
+  (i Escape a klepnutí vedle) a Karta (okno karty se sdílením, styly a leštěním; v Albu stylů ve zvoleném stylu). Styl, který
+  už žádný tvor nemá, ukáže rub karty. **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
+  druhé s pauzou (`requestIdleCallback`), zmenšené na velikost kapsy jako WebP; mezipaměť (nejvýš 160 karet) vydrží mezi otevřeními
+  alba, klíč obsahuje záznam tvora, takže se změněná karta překreslí.
 - **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna a Mega vzácné 31–35): v okně karty se plátno nakreslí bez
   pohyblivých prvků a nad ním běží vrstvy (`.hn-live`: vlnící se záře, lesk a bublinky, blikající jiskry, planety na drahách, otáčející
   se paprsky, stoupající uhlíky; jen transform a opacity, při „omezit pohyb“ stojí). Sdílení a stažení je vždy statický PNG.
@@ -946,7 +979,7 @@ nekupuje se a nic se neztrácí.
   i když tvor odejde. **Sloučení zařízení** nic neztratí: styly a dny úkolu sjednocené, losy po druzích (stejné ze semínka), leštění
   sjednocená, viděné na maximum, nasazený styl z novější volby. Karta jde s tvorem do účtu (`bonus-sync.js`, schéma beze změny), takže
   budoucí výměna ji předá celou i se všemi dřívějšími styly.
-- **Tipy Mudrlanta**: Styly karet (kdo má v lese dospělého).
+- **Tipy Mudrlanta**: Styly karet (kdo má v lese dospělého), Album sbírky (album s kapsami, listování a vyjmutí karty).
 
 ## 26. Proměna do další fáze a nádechy barev od mláděte (1. 12. 2026)
 
@@ -1051,6 +1084,10 @@ a jídlem se změnit nedá. Rozdíl samce a samice nebo mláděte a dospělého 
 - **Album a karty**: Album ukáže sovu v každé formě, ve které u hráče dospěla (dlaždice „Puštík“ a pod ním „Rezavá“); mladá sova
   odhalí jen druh (dřívější záznamy `druh|puvodni` zůstávají). Karta sovy v Měsíční má šance jako třpytivá barva (`classOf` →
   `trpyt`, výchozí styl Duhová fólie) a jiskří; forma vzácnost karty nemění.
+- **Třpyt Měsíční sovy** (přání hráče 1. 12. 2026): stejný jemný třpyt jako Zlatá třpytivá barva (`nest-album.js` `sparkle`,
+  `.hn-spark`), jen stříbřitě modrobílé jiskřičky (`shineOf` → `moon`, `.hn-sparkle-moon`). Všude, kde je sova vidět: hnízdo, Soví
+  les, Album sbírky (kapsa s třpytem `.hn-pocket-moon`), fotka z foťáku (statické jiskřičky `nest-photo.js` `shine`, i u zlatavých
+  třpytivých barev) a karta (jiskry stylů jako u třpytivé barvy, stříbřité). Při „omezit pohyb“ statické tečky.
 - **Migrace** (verze 8): sova, která už dospěla, dostane `col: 'puvodni'` a vypadá jako dosud; mladší dostane formu v dospělosti.
   Dospělá sova bez barvy z jiného zařízení se starší verzí (má `adult`) také dostane Původní, nikdy náhodnou formu.
 - **Obrázky** (`python3 scripts/hnizdo-barvy.py pustik vyrecek palena belavy sycek kalous pustovka kulisek rousny krahujova snezna

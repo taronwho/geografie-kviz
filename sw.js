@@ -52,7 +52,7 @@ const APP_SHELL = [
     'minigame-rank.js',
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ a podklady mega vzácných karet icons/karty/ (asi 1 MB) se uloží
     // až při použití (minihra je dobrovolná, mega karta vzácná)
-    'nest-cards.js', 'nest.js', 'nest-album.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-cards-ui.js', 'nest-ui.js',
+    'nest-cards.js', 'nest.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-cards-ui.js', 'nest-ui.js',
     // Písma sběratelské karty (fonts/, nest-card.js) se tu nepřednačítají: stáhnou se, až hráč kartu poprvé vytvoří (networkFirst níž)
     // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52)
     'bonus-sync.js',
@@ -100,7 +100,7 @@ const APP_SHELL = [
     // Články řetězu v pásu Řetězovky (chain.js linkSvg, scripts/chain-links.py)
     ...['celem', 'bokem', 'prasknuty'].map(id => `icons/retez/${id}.webp`),
     // Bezešvé textury (zlatá fólie Zlaté otázky, pergamen a moře map Dobývání; č. 210, 232, 233)
-    ...['textura-zlato', 'textura-pergamen', 'textura-pergamen-svetly', 'textura-more', 'textura-akvarel'].map(id => `icons/textury/${id}.webp`),
+    ...['textura-zlato', 'textura-pergamen', 'textura-pergamen-svetly', 'textura-more', 'textura-akvarel', 'textura-kuze', 'karta-rub'].map(id => `icons/textury/${id}.webp`),
     // Výplně území a vzácné znaky Dobývání (icons/vzory, icons/znaky; conquest.js PATTERNS, RARE_EMBLEMS) tu nejsou: jsou to odměny
     // jen některých hráčů (asi 0,6 MB), uloží se až při použití (networkFirst níže). Stejně sady hradů (icons/stavby/hrad-<sada>-*
     // a opevneni-<sada>-*, conquest.js CASTLE_SETS, asi 0,26 MB): uloží se, až je hráč nebo soupeř na mapě poprvé má

@@ -20,6 +20,9 @@
     const Card = typeof module === 'object' && module.exports ? null : root.MudrlantNestCard;
     // Karty tvorů: padání, odhalení, šance, leštění a album stylů (nest-cards.js, nest-cards-ui.js, docs/SOVICKA.md oddíl 24)
     const CardsUi = typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi;
+    // Sběratelské album s kapsami (nest-binder.js) a fáze odhalení nové karty (nest-reveal.js), přání hráče 1. 12. 2026
+    const Binder = typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder;
+    const Reveal = typeof module === 'object' && module.exports ? require('./nest-reveal.js') : root.MudrlantNestReveal;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -423,6 +426,9 @@
         // Vánoční ozdoby (sníh, světýlka): 1. 12.–6. 1. podle pražského dne, ve vývojářském režimu i na zkoušku
         const christmas = () => devXmas || Nest.isChristmas(today());
         const calm = () => (deps.reducedMotion ? deps.reducedMotion() : false);
+        // Krátké hlášky Hnízda. Když čeká nebo je otevřené okno Objev (openFound), počkají, až ho hráč zavře, ať ho nic nepřebije
+        let foundWait = null; // { queue: [hlášky] }
+        const toast = (text) => { if (foundWait) foundWait.queue.push(text); else deps.showToast(text); };
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
         const sound = (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } };
@@ -1482,7 +1488,7 @@
                 ...events.filter(e => e.kind === 'talent' && state.c[e.id]).map(e => `Strážce ${state.c[e.id].name || Nest.SPECIES[state.c[e.id].sp].short} ${fem(state.c[e.id], 'přinesla', 'přinesl')} mláděti dárek: ${giftText(e)}.`),
                 ...events.filter(e => e.kind === 'obor' && state.c[e.id]).map(e => `${state.c[e.id].name || 'Tvor'} má ${e.slot}. obor: ${Nest.TOPIC_NAMES[e.topic]}. V tréninku ti v něm pomůže.`)
             ].join(' ');
-            if (!main) { if (sleepNews || scarfNews || skillNews) deps.showToast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
+            if (!main) { if (sleepNews || scarfNews || skillNews) toast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
             const who = whoOf();
             const owlish = !(who && Nest.isSuperSp(who.sp));
             const newEgg = events.some(e => e.kind === 'new-egg');
@@ -1568,14 +1574,17 @@
             react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const list = Nest.creatureView(result.state, hereId(result.state), today());
-            // Oblíbená věc druhu: radost navíc (srdíčka); poprvé objev a u jídla pravdivý fakt od Mudrlanta (oddíl 22)
+            // Oblíbená věc druhu: radost navíc (srdíčka); poprvé objev v okně s faktem od Mudrlanta (oddíl 22, openFound)
             if (result.fav) setTimeout(() => favJoy(), calm() ? 0 : 700);
-            if (result.found && list) deps.showToast(`Objev! ${list.name} má nejradši ${Nest.likesOf(itemId)}.${need === 'hlad' && Nest.FAVS[list.c.sp] ? ` Mudrlant: ${Nest.FAVS[list.c.sp].fact}` : ''}`);
+            const doneNote = list && list.list.total && list.list.done === list.list.total
+                ? `${list.c.hatched ? (Nest.isSuperSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}` : '';
+            // Objev: okno až po animaci péče a přeletu peříček; fakt o barevném pamlsku a hláška „vše hotovo“ přijdou po jeho zavření
+            if (result.found && list) { openFound(list.id, itemId, need); if (result.treat) toast(`Mudrlant: ${Nest.treatFact(itemId, list.c.sp)}`); if (doneNote) toast(doneNote); }
             // Barevný pamlsek se započítal do barvy: Mudrlant přidá krátký fakt (plameňáci, karotenoidy…)
-            else if (result.treat) deps.showToast(`Mudrlant: ${Nest.treatFact(itemId, list ? list.c.sp : '')}`);
+            else if (result.treat) toast(`Mudrlant: ${Nest.treatFact(itemId, list ? list.c.sp : '')}`);
             // Miska s vodou (od verze 6 základní potřeba): u druhů se zvláštní vodou fakt od Mudrlanta
-            else if (need === 'voda' && list && Nest.waterOf(list.c.sp).fact && !(list.list.done === list.list.total)) deps.showToast(`Mudrlant: ${Nest.waterOf(list.c.sp).fact}`);
-            else if (list && list.list.total && list.list.done === list.list.total) deps.showToast(`${list.c.hatched ? (Nest.isSuperSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}`);
+            else if (need === 'voda' && list && Nest.waterOf(list.c.sp).fact && !(list.list.done === list.list.total)) toast(`Mudrlant: ${Nest.waterOf(list.c.sp).fact}`);
+            else if (doneNote) toast(doneNote);
         };
         // Materiál na stavbu za hotovou péči (oddíl 25), jednou denně
         const matsNote = (mats) => (mats && Object.keys(mats).length ? ` Na stavbu hnízda: ${Object.entries(mats).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`).join(', ')}.` : '');
@@ -1595,6 +1604,61 @@
             const fx = wrap && wrap.querySelector('[data-nest-fx]');
             const target = wrap && wrap.querySelector('[data-nest-creature="owl"]');
             if (fx && target) burst(fx, target, 'joy');
+        };
+        // Objev oblíbené věci (oddíl 22): vzácná událost, proto vlastní okno s tvorem a věcí, nadpisem „Objev!“, větou „Šiška má nejradši
+        // žížalky“ a u jídla pravdivým faktem od Mudrlanta. Otevře se až po animaci péče, srdíčkách a přeletu peříček (FOUND_DELAY),
+        // když je jiné okno otevřené (dospělost, karta), počká na jeho zavření. Samo nezmizí: zavře ho až hráč (Super, křížek).
+        const FOUND_DELAY = 1600;
+        const foundBody = (v, itemId, need) => {
+            const fact = need === 'hlad' && Nest.FAVS[v.c.sp] ? Nest.FAVS[v.c.sp].fact : '';
+            const what = need === 'hlad' ? 'Oblíbené jídlo' : need === 'nalada' ? 'Oblíbenou hračku' : 'Oblíbenou péči';
+            return `
+                <div data-nest-found="${esc(need)}" class="flex flex-col items-center gap-3 text-center">
+                    <div class="hn-found-pics flex items-end justify-center gap-1" aria-hidden="true">
+                        ${thumb(v.c, 'h-28 w-28 short:h-24 short:w-24', 'stastne')}
+                        <i data-lucide="heart" class="hn-found-heart mb-8 h-7 w-7 shrink-0 fill-current short:mb-6"></i>
+                        ${img(Nest.itemArt(itemId), 'h-20 w-20 shrink-0 object-contain short:h-16 short:w-16')}
+                    </div>
+                    <p data-found-title class="text-[18px] font-black leading-snug text-slate-800 dark:text-slate-100">${esc(`${v.name} má nejradši ${Nest.likesOf(itemId)}`)}</p>
+                    ${fact ? `<div data-found-fact class="hn-panel flex w-full items-start gap-2.5 rounded-2xl px-3 py-2.5 text-left">
+                        ${img('icons/topics/sova-radost.webp', 'h-10 w-10 shrink-0 object-contain')}
+                        <p class="hyphens-auto text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200" lang="cs"><span class="block text-[12px] font-black text-brand-700 dark:text-brand-300">Mudrlant</span>${esc(fact)}</p>
+                    </div>` : ''}
+                    <p class="text-[12.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${esc(`${what} poznáš v inventáři podle srdíčka. Každý den dá peříčko navíc.`)}</p>
+                    <button type="button" data-close data-autofocus class="${BTN} w-full">Super</button>
+                </div>`;
+        };
+        const openFound = (id, itemId, need) => {
+            const wait = foundWait || { queue: [] };
+            foundWait = wait;
+            const finish = () => {
+                if (foundWait !== wait) return;
+                foundWait = null;
+                // Hlášky, které mezitím přišly, jedna po druhé (každá svou dobu, app.js showToast)
+                const next = () => { const text = wait.queue.shift(); if (!text) return; deps.showToast(text); if (wait.queue.length) setTimeout(next, Math.min(12000, Math.max(2600, 1500 + text.length * 60))); };
+                next();
+            };
+            const dialogOpen = () => typeof document !== 'undefined' && document.getElementById('dialog-overlay');
+            let tries = 0;
+            const show = () => {
+                // Jiné okno (dospělost, odhalení karty): počkat, až ho hráč zavře (nejvýš asi 3 minuty, pak aspoň hláška)
+                if (dialogOpen()) { if (++tries < 600) { setTimeout(show, 300); return; } }
+                const state = load();
+                const v = state.c[id] ? Nest.creatureView(state, id, today()) : null;
+                if (!v || dialogOpen() || !root() || !root().dataset.nestScreen) {
+                    // Hráč mezitím Hnízdo opustil: objev aspoň jako hláška (karta má srdíčko a Víc ho ukáže taky)
+                    if (v) wait.queue.unshift(`Objev! ${v.name} má nejradši ${Nest.likesOf(itemId)}.`);
+                    finish();
+                    return;
+                }
+                const overlay = dialog('Objev!', foundBody(v, itemId, need), null);
+                if (!overlay) { finish(); return; }
+                sound('nestPet');
+                const gone = new MutationObserver(() => { if (!overlay.isConnected || overlay.dataset.title !== 'Objev!') { gone.disconnect(); finish(); } });
+                gone.observe(document.body, { childList: true });
+                gone.observe(overlay, { attributes: true, attributeFilter: ['data-title'] });
+            };
+            setTimeout(show, calm() ? 300 : FOUND_DELAY);
         };
         // Úklid a zima (Nest.careExtra): peříčka, animace a krátká věta (voda je od verze 6 základní potřeba, doCare)
         const doExtra = (need, itemId) => {
@@ -1695,7 +1759,7 @@
             };
             load_();
         };
-        // Bublina s naučenou větou nad tvorem (6 s, jen prolnutí); při otevření Hnízda občas (SAY_CHANCE) a hned po naučení
+        // Bublina s naučenou větou nad tvorem (6,5 s, delší věta déle, jen prolnutí); při otevření Hnízda občas (SAY_CHANCE) a hned po naučení
         const SAY_CHANCE = 0.35;
         const SAY_LIFE = 6500;
         const sayLater = (text, delay) => {
@@ -1718,7 +1782,10 @@
                 const tags = wrap.querySelector('[data-nest-tags]');
                 if (tags && tags.children.length) say.style.top = `${tags.getBoundingClientRect().bottom - fx.getBoundingClientRect().top + 6}px`;
                 fx.appendChild(say);
-                setTimeout(() => say.remove(), SAY_LIFE);
+                // Delší věta zůstane déle (asi 60 ms na znak), ať se dá v klidu dočíst; prolnutí trvá stejně dlouho (--hn-say-life)
+                const life = Math.max(SAY_LIFE, 2500 + text.length * 60);
+                say.style.setProperty('--hn-say-life', `${life}ms`);
+                setTimeout(() => say.remove(), life);
             }, delay);
         };
         const maybeSay = () => {
@@ -1786,7 +1853,9 @@
             const stage = deps.appContent && deps.appContent.querySelector('[data-nest-screen] [data-nest-stage]');
             const scene = stage && Photo.snapshot ? Photo.snapshot(stage, {
                 layers: c.hatched ? [{ src: Nest.owlArt(look, v.phase) }, { src: Nest.owlArt(look, v.phase, 'stastne') }] : null,
-                sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null
+                sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
+                // Třpyt třpytivé barvy, vzoru a Měsíční sovy (statické jiskřičky; .hn-sparkle se ze scény nepřenáší)
+                shine: c.hatched && v.phase >= 5 ? Album.shineOf(look) : ''
             }) : null;
             return {
                 scene,
@@ -1794,6 +1863,8 @@
                 place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
                 body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
                 scale: c.hatched ? v.scale : 0.6, sink: c.hatched ? Nest.sinkOf(look, v.phase) / 100 : 0, sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
+                // Třpytivá barva, vzor a Měsíční sova: na fotce statické jiskřičky jako na obrazovce (zlatavé, Měsíční stříbřité)
+                shine: c.hatched && v.phase >= 5 ? Album.shineOf(look) : '',
                 decos: Nest.decorOf(state, DECO_PLACE(place)).map(d => ({ slot: d.slot, src: Nest.itemArt(d.id) })),
                 name: c.hatched ? v.name : Nest.eggName(c.eg), lines: lines.filter(Boolean), color,
                 mascot: 'icons/topics/sova-radost.webp', logo: 'icons/logo.webp', footer: `Mudrlant · ${where} · ${shortDate(today())}`
@@ -1830,7 +1901,7 @@
                 photoNow = photo;
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
                 if (!box) return;
-                box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview data-stage="${esc(photo.drawn.stage || '')}" data-creature="${esc(photo.drawn.creature || '')}" data-footer="${esc(model.footer)}" class="h-full w-full object-contain">`;
+                box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview data-shine="${esc(photo.drawn.shine || '')}" data-stage="${esc(photo.drawn.stage || '')}" data-creature="${esc(photo.drawn.creature || '')}" data-footer="${esc(model.footer)}" class="h-full w-full object-contain">`;
                 overlay.querySelectorAll('[data-photo]').forEach(el => { el.disabled = false; });
             }, () => {
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
@@ -3210,30 +3281,39 @@
                 render();
             } });
         };
-        // Album sbírky (nest-album.js): druh × barva, i vypuštění a vzpomínky; neodhalené jako siluety s otazníkem
-        // Album: u tvorů, které hráč má (dospělí v lese, v hnízdě, vzpomínky), klepnutí na dlaždici ukáže sběratelskou kartu
+        // Album sbírky (nest-album.js, nest-binder.js): skutečné sběratelské album, v kapsách karty tvorů hráče (hnízda, les,
+        // vzpomínky) v jejich stylu a póze; klepnutí kartu vyjme a zvětší, Karta otevře okno karty (sdílení, styly, leštění)
+        let albumPage = { sbirka: 0, styly: 0 };
+        const binderKey = (state, id, style) => `${id}|${style}|${Nest.Cards.hash(JSON.stringify([state.c[id], state.pt || '', state.gd || '', today()]))}`;
+        const mountBinder = (overlay, kind, items, onOpen) => {
+            const scope = overlay && overlay.querySelector(`[data-binder="${kind}"]`);
+            if (!scope || !Card || !Binder) return null;
+            const draw = (item) => { const data = Nest.cardData(load(), item.id, today()); return data ? Card.render(data, { style: item.style }) : null; };
+            const big = (item, box) => {
+                const data = Nest.cardData(load(), item.id, today());
+                return data ? previewInto(box, { ...data, card: item.style }, item.style, `Sběratelská karta: ${data.name}`) : null;
+            };
+            const binder = Binder.mount(scope, { items, draw, big, openText: 'Karta', onOpen, calm, page: albumPage[kind], icons: (el) => deps.renderIcons(el) });
+            if (binder) scope.addEventListener('click', () => { albumPage[kind] = binder.page(); });
+            return binder;
+        };
         const openAlbum = () => {
             const state = load();
-            const owned = {};
-            for (const [id, c] of Object.entries(state.c)) {
-                if (!c.hatched || !c.sp || !['nest', 'krmitko', 'forest', 'memory', 'wait'].includes(c.w)) continue;
-                const col = Nest.hasColors(c.sp) ? (Nest.isAdult(c) ? c.col || 'puvodni' : '') : 'puvodni';
-                if (col) (owned[`${c.sp}|${col}`] = owned[`${c.sp}|${col}`] || []).push(id);
-            }
             const cardStyles = Object.keys(Nest.cardAlbum(state)).length;
-            const stylesBtn = `<button type="button" data-card-album-open class="${ROW} mb-2"><i data-lucide="layers" class="hn-accent h-5 w-5 shrink-0"></i><span class="hn-ink min-w-0 flex-1 text-[14px] font-black">Styly karet</span><span class="hn-ink-2 text-[12px] font-bold tabular-nums">${cardStyles}</span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4"></i></button>`;
-            dialog('Album sbírky', `${stylesBtn}${Album.albumHtml(state, owned)}`, (event) => {
-                if (event.target.closest('[data-card-album-open]')) { openCardAlbum(); return; }
-                const tile = event.target.closest('[data-album-card]');
-                if (!tile) return;
-                const ids = tile.dataset.albumCard.split(',').filter(Boolean);
-                if (ids.length === 1) { openCard(ids[0]); return; }
-                const st = load();
-                dialog('Čí kartu ukázat?', `<div class="flex flex-col gap-1.5">${ids.slice(0, 8).map(cid => `<button type="button" data-pick-card="${esc(cid)}" class="${ROW}">${thumb(st.c[cid], 'h-10 w-10 shrink-0', 'stastne')}<span class="hn-ink min-w-0 flex-1 wrap-anywhere text-[14px] font-black">${esc(st.c[cid].name || Nest.SPECIES[st.c[cid].sp].short)}</span><i data-lucide="layers" class="hn-ink-2 h-4 w-4"></i></button>`).join('')}</div>`, (e2) => {
-                    const b = e2.target.closest('[data-pick-card]');
-                    if (b) openCard(b.dataset.pickCard);
-                });
+            const stylesBtn = `<button type="button" data-card-album-open class="${ROW}"><i data-lucide="layers" class="hn-accent h-5 w-5 shrink-0"></i><span class="hn-ink min-w-0 flex-1 text-[14px] font-black">Album stylů karet</span><span class="hn-ink-2 text-[12px] font-bold tabular-nums">${cardStyles}</span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4"></i></button>`;
+            const overlay = dialog('Album sbírky', `<div class="flex flex-col gap-2">${stylesBtn}${Album.albumHtml(state)}</div>`, (event) => {
+                if (event.target.closest('[data-card-album-open]')) openCardAlbum();
             });
+            const items = Album.albumCards(state).map(x => {
+                const c = state.c[x.id];
+                const col = Nest.hasColors(c.sp) && Nest.isAdult(c) ? c.col || 'puvodni' : 'puvodni';
+                return {
+                    ...x, key: binderKey(state, x.id, x.style), shine: Nest.isAdult(c) ? Album.shineOf(Nest.lookOf(c)) : '',
+                    label: `${c.name || Nest.SPECIES[c.sp].short}, ${Nest.SPECIES[c.sp].short}${col !== 'puvodni' && Nest.COLORS[col] ? ` ${Nest.COLORS[col].name}` : ''}: karta ${Card && Card.CARD_STYLES[x.style] ? Card.CARD_STYLES[x.style].name : ''}. ${Album.GROUP_NAMES[x.group]}`,
+                    attrs: { 'data-album-card': x.id, 'data-album-tile': `${c.sp}|${col}` }
+                };
+            });
+            mountBinder(overlay, 'sbirka', items, (item) => openCard(item.id));
         };
         // ----- Oddíl 23: okno Schopnosti, výběr parťáka a strážce, sběratelská karta -----
         const openSkills = (id) => {
@@ -3437,16 +3517,25 @@
                 setTimeout(flip, 1150);
             });
         };
-        // Album stylů karet (jen objevené styly, podle vzácnosti); klepnutí ukáže kartu tvora v tom stylu
+        // Album stylů karet (jen objevené styly od nejvzácnějších, nest-binder.js): v kapse karta tvora v tom stylu, klepnutí ji vyjme
         const openCardAlbum = () => {
             const state = load();
             const album = Nest.cardAlbum(state);
-            dialog('Styly karet', CardsUi.albumHtml(album, Card ? Card.CARD_STYLES : {}, (cid) => (state.c[cid] ? thumb(state.c[cid], 'h-9 w-9 shrink-0', 'stastne') : '')), (event) => {
-                const b = event.target.closest('[data-card-album-style]');
-                if (b && b.dataset.creature) openCard(b.dataset.creature, false, b.dataset.cardAlbumStyle);
+            const styles = Card ? Card.CARD_STYLES : {};
+            const overlay = dialog('Album stylů karet', CardsUi.albumHtml(album, styles), null);
+            const items = CardsUi.albumStyles(album, styles).map(x => {
+                const c = x.id && state.c[x.id];
+                const name = styles[x.style] ? styles[x.style].name : x.style;
+                return {
+                    ...x, back: !c, key: c ? binderKey(state, x.id, x.style) : `rub|${x.style}`,
+                    label: `${name}, ${Nest.Cards.tierName(x.tier)}${c ? `: ${c.name || Nest.SPECIES[c.sp].short}` : ''}`,
+                    attrs: { 'data-card-album-style': x.style, 'data-creature': c ? x.id : '' }
+                };
             });
+            mountBinder(overlay, 'styly', items, (item) => openCard(item.id, false, item.style));
         };
-        // Odhalení nové karty (dospělost, milník): rub se zatřese, klepnutí ho otočí; u Legendární a výš paprsky a jiskry
+        // Odhalení nové karty (dospělost, milník; nest-reveal.js): karta přiletí rubem, třese se a září v barvě vzácnosti, pak se sama
+        // otočí (klepnutí urychlí); jiskry, od Vzácné paprsky, od Legendární dramatičtější otočení, u dvou nejvyšších déšť jisker
         // opts: title a intro z okna Dospělost (pak se karta zapíše jako viděná hned, okno ji ukázalo)
         // opts.demo = styl (vývojář): jen ukázka odhalení v tom stylu, nic se neukládá
         const openReveal = (id, opts = {}) => {
@@ -3460,19 +3549,19 @@
             const chance = chances[Nest.Cards.tierIndex(roll.t)];
             dropUrls();
             if (opts.intro) { const seen = Nest.seeCards(state, id); if (seen.ok) save(seen.state); }
+            let fx = null;
+            const flipped = () => {
+                sound(Nest.Cards.tierIndex(roll.t) >= 5 ? 'nestPet' : 'nest');
+                if (demo) return;
+                const seen = Nest.seeCards(load(), id);
+                if (seen.ok) save(seen.state);
+            };
             const overlay = dialog(opts.title || 'Nová karta', CardsUi.revealHtml({ name: data.name, roll, styles: Card.CARD_STYLES, chance, logo: 'icons/logo.webp', intro: opts.intro || '' }), (event) => {
                 const flip = event.target.closest('[data-reveal-flip]');
-                if (flip && !flip.dataset.flipped) {
-                    flip.dataset.flipped = '1';
-                    overlay.querySelector('[data-card-reveal]').dataset.open = '1';
-                    if (demo) { sound(Nest.Cards.tierIndex(roll.t) >= 5 ? 'nestPet' : 'nest'); return; }
-                    const seen = Nest.seeCards(load(), id);
-                    if (seen.ok) save(seen.state);
-                    sound(Nest.Cards.tierIndex(roll.t) >= 5 ? 'nestPet' : 'nest');
-                    return;
-                }
+                if (flip) { if (fx) fx.tap(); return; }
                 const b = event.target.closest('[data-reveal-do]');
                 if (!b) return;
+                if (fx) fx.stop();
                 if (demo) { openDev('Ukázka odhalení'); return; }
                 const seen = Nest.seeCards(load(), id);
                 if (seen.ok) save(seen.state);
@@ -3485,7 +3574,9 @@
                 if (!revealCards()) deps.closeDialog();
             });
             const box = overlay && overlay.querySelector('[data-card-box]');
-            previewInto(box, { ...data, card: roll.s }, roll.s, `Sběratelská karta: ${data.name}`).catch(() => {});
+            const ready = previewInto(box, { ...data, card: roll.s }, roll.s, `Sběratelská karta: ${data.name}`).catch(() => {});
+            const stage = overlay && overlay.querySelector('[data-card-reveal]');
+            if (stage && Reveal) fx = Reveal.run(stage, { tier: roll.t, calm: calm(), ready, onFlip: flipped });
             return true;
         };
         // Neodhalené karty: los za dospělost a za milník se odhalí otočením; první karty po vydání (už dospělí tvorové) jen krátkou
@@ -3502,7 +3593,7 @@
             if (quiet.length) {
                 for (const id of quiet) { const r = Nest.seeCards(state, id); if (r.ok) state = r.state; }
                 save(state);
-                deps.showToast(quiet.length === 1 ? 'Tvůj dospělý tvor dostal sběratelskou kartu. Najdeš ji ve Stylech karet v Albu.' : 'Tví dospělí tvorové dostali sběratelské karty. Najdeš je ve Stylech karet v Albu.');
+                deps.showToast(quiet.length === 1 ? 'Tvůj dospělý tvor dostal sběratelskou kartu. Najdeš ji v Albu sbírky.' : 'Tví dospělí tvorové dostali sběratelské karty. Najdeš je v Albu sbírky.');
             }
             const next = Object.keys(state.c).sort().find(id => { const c = state.c[id]; return c.kr && Nest.Cards.unseen(c.kr).length; });
             return next ? openReveal(next) : false;

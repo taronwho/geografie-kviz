@@ -330,7 +330,9 @@ test('póza tvora na kartě: ze semínka (88/10/2 % oči, 5 % moment, 15 % zrcad
     const forced = Nest.devPose(st, DAY, 'kal', { e: 'm', a: 'k', f: 1 }, 12).state;
     const d = Nest.cardData(forced, 'kal', DAY);
     assert.deepEqual(d.pose, { e: 'm', a: 'k', f: 1 });
-    assert.match(d.eyes, /hnizdo-kalous-5-mrk\.webp$/);
+    // Mrknutí = zavřené oči a přes ně jedno pootevřené oko (vrstva -mrk se klade přes zavřené oči, hlášení 1. 12. 2026)
+    assert.match(d.eyes, /hnizdo-kalous-5-zavrene\.webp$/);
+    assert.match(d.wink, /hnizdo-kalous-5-mrk\.webp$/);
     assert.match(d.wings, /hnizdo-kalous-5-kridla\.webp$/);
     assert.equal(Cards.poseNote(d.pose), 'Mrká na tebe! Taková karta je vzácná.');
     assert.equal(Nest.cardData(Nest.devPose(st, DAY, 'kal', {}, 13).state, 'kal', DAY).eyes, '', 'otevřené oči: jen tělo');
@@ -394,11 +396,15 @@ test('Mega vzácná: šance 1 : 20 000 u běžné sovy a víc u vzácnějších 
     assert.match(odds, /1 : 20\u00a0000/);
     assert.match(Ui.chip('mega'), /hn-tier-mega[^>]*>Mega vzácná</);
     const html = Ui.revealHtml({ name: 'Mlhovina', roll: { k: 'd', d: DAY, s: 'mlhovina', t: 'mega' }, styles: { mlhovina: { name: 'Kosmická mlhovina' } }, chance: 0.005, logo: 'icons/logo.webp' });
-    for (const part of ['hn-reveal-mega', 'hn-reveal-high', 'hn-reveal-top', 'hn-reveal-dark', 'hn-reveal-burst', 'hn-reveal-title-mega', 'Šance na tuto vzácnost byla 0,005 % (1 : 20\u00a0000).']) assert.ok(html.includes(part), part);
+    for (const part of ['hn-reveal-mega', 'hn-reveal-high', 'hn-reveal-top', 'hn-reveal-dark', 'hn-reveal-boom', 'data-reveal-rain="rainbow"', 'hn-reveal-title-mega', 'Šance na tuto vzácnost byla 0,005 % (1 : 20\u00a0000).']) assert.ok(html.includes(part), part);
     assert.doesNotMatch(html, /style="/);
+    // Fáze odhalení (nest-reveal.js) jako u nejvyšších vzácností: přílet, dlouhá záře, pomalé otočení, déšť
+    const Reveal = require('../nest-reveal.js');
+    assert.ok(Reveal.ORDER.includes('mega'));
+    assert.deepEqual(Reveal.timing('mega'), Reveal.timing('neuveritelna'));
     for (const kind of ['nebula', 'mirror', 'storm', 'falls', 'tree']) assert.equal((Ui.liveHtml(kind).match(/<i><\/i>/g) || []).length, Ui.LIVE[kind]);
     const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
-    for (const part of ['.hn-tier-mega', '.hn-reveal-dark', '.hn-reveal-burst', '@keyframes hnMegaBurst', '@keyframes hnGalaxy', '@keyframes hnStormFlash']) assert.ok(css.includes(part), part);
+    for (const part of ['.hn-tier-mega', '.hn-reveal-dark', '.hn-reveal-boom', '@keyframes hnMegaBoom', '@keyframes hnGalaxy', '@keyframes hnStormFlash']) assert.ok(css.includes(part), part);
     // Animace mega vrstev a odhalení jen v prefers-reduced-motion: no-preference (omezit pohyb = statické)
     const mega2 = css.slice(css.indexOf('/* ===== Mega vzácná'), css.indexOf('@keyframes hnGemPulse'));
     const outside = mega2.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, '');

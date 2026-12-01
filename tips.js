@@ -255,8 +255,8 @@
         // Foťák (nest-photo.js): kdo Hnízdo má
         { id: 'hnizdo-fotak', icon: 'image', after: 10, title: 'Foťák v Hnízdě', text: 'Cedulka s obrázkem vpravo dole na scéně Hnízda udělá hezkou fotku tvora i s výzdobou, jménem a druhem. Vedle fotky je i sběratelská karta s vlastnostmi a sériovým číslem. Obojí můžeš poslat přes sdílení v telefonu, nebo si stáhnout.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Album sbírky (nest-album.js): kdo Hnízdo má
-        { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Uvidíš v něm každý druh a každou barvu, která už u tebe vyrostla, i vypuštěné tvory a vzpomínky. Co dalšího se může vylíhnout, zůstává překvapením.',
+        // Album sbírky (nest-album.js, nest-binder.js): kdo Hnízdo má
+        { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Je jako opravdové album: v kapsách jsou karty tvých tvorů z hnízda, z lesa i ze vzpomínek. Listuješ šipkami nebo prstem, klepnutím kartu vyjmeš a můžeš ji naklánět. Co dalšího se může vylíhnout, zůstává překvapením.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
         { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',
