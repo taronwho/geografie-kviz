@@ -150,29 +150,47 @@ test('obory: 1. v dospívání, 2. v dospělosti, sova 3. po 300 kapkách; úrov
     assert.equal(many.c.tvor.kp.chemie, 400);
 });
 
-// Kde smí parťák pomoct: výčet POVOLENÝCH míst (whitelist). Tady jsou všechna místa aplikace, kde se odpovídá; povolený je jen trénink
-// a procvičování. Přibude-li v app.js nový režim (mode = '…'), test ho najde a musí se sem zapsat i s rozhodnutím.
+// Kde smí parťák pomoct: výčet POVOLENÝCH míst (whitelist). Tady jsou všechna místa aplikace, kde se odpovídá; povolený je trénink
+// a procvičování a Kvíz dne jen s limitem 1× za kvíz. Přibude-li v app.js nový režim (mode = '…'), test ho najde a musí se sem zapsat i s rozhodnutím.
 const APP_MODES = ['practice', 'daily', 'quiz', 'challenge', 'boss', 'snack'];
 const SCREENS = ['round', 'mode', 'boss', 'boss-done', 'snack', 'mystery', 'quiz', 'quiz-done', 'chain', 'sorting', 'puzzle', 'conquest', 'nest', 'learn', 'home', 'challenge-done'];
 const POOLS = ['topic', 'mix', 'collection', 'obor', 'mistakes', 'review', 'map', 'blitz', 'survival', 'midnight', 'unsupported', ''];
-test('nápověda parťáka JEN v tréninku a procvičování: whitelist pro všechny režimy, soutěže a výzvy nikdy', () => {
-    assert.deepEqual(Object.keys(Nest.HINT_PLACES), ['practice']);
+const POOLS_ALL = [...POOLS, 'kviz-dne'];
+test('nápověda parťáka jen v tréninku a procvičování a 1× v Kvízu dne: whitelist pro všechny režimy, ostatní soutěže a výzvy nikdy', () => {
+    assert.deepEqual(Object.keys(Nest.HINT_PLACES), ['practice', 'quiz']);
     assert.deepEqual(Nest.HINT_PLACES.practice, ['topic', 'mix', 'collection', 'obor', 'mistakes', 'review']);
+    assert.deepEqual(Nest.HINT_PLACES.quiz, ['kviz-dne']);
+    assert.deepEqual(Nest.HINT_LIMITS, { quiz: 1 }, 'Kvíz dne jen jednou za kvíz');
     const allowed = [];
-    for (const screen of SCREENS) for (const mode of [...APP_MODES, 'blitz', 'survival', 'midnight', 'liga', 'turnaj', 'tajemna', '']) for (const pool of POOLS) {
-        for (const flags of [{}, { daily: true }, { challenge: true }, { quiz: true }, { timed: true }, { ranked: true }]) {
+    for (const screen of SCREENS) for (const mode of [...APP_MODES, 'blitz', 'survival', 'midnight', 'liga', 'turnaj', 'tajemna', '']) for (const pool of POOLS_ALL) {
+        for (const flags of [{}, { daily: true }, { challenge: true }, { quiz: true }, { timed: true }, { ranked: true }, { quiz: true, used: 0 }, { quiz: true, used: 1 },
+            { quiz: true, used: 0, daily: true }, { quiz: true, used: 0, challenge: true }, { quiz: true, used: 0, ranked: true }, { used: 0 }]) {
             if (Nest.hintAllowed({ screen, mode, pool, ...flags })) allowed.push(`${screen}|${mode}|${pool}|${Object.keys(flags).join(',')}`);
         }
     }
-    assert.deepEqual(allowed.sort(), ['collection', 'mistakes', 'mix', 'obor', 'review', 'topic'].map(p => `round|practice|${p}|`));
+    assert.deepEqual(allowed.sort(), [
+        ...['collection', 'mistakes', 'mix', 'obor', 'review', 'topic'].map(p => `round|practice|${p}|`),
+        ...['collection', 'mistakes', 'mix', 'obor', 'review', 'topic'].map(p => `round|practice|${p}|used`),
+        'round|quiz|kviz-dne|quiz,used'
+    ].sort());
+    // Kvíz dne: jen s příznakem kvízu a dokud v tomto kvízu nepomohl; bez počtu (used) nikdy
+    assert.equal(Nest.hintAllowed({ screen: 'round', mode: 'quiz', pool: 'kviz-dne', quiz: true, used: 0 }), true);
+    for (const used of [1, 2, -1, 0.5, '0', undefined, null]) assert.equal(Nest.hintAllowed({ screen: 'round', mode: 'quiz', pool: 'kviz-dne', quiz: true, used }), false, `used ${used}`);
+    assert.equal(Nest.hintAllowed({ screen: 'round', mode: 'practice', pool: 'kviz-dne', quiz: true, used: 0 }), false, 'místo Kvízu dne jen v režimu kvízu');
+    assert.equal(Nest.hintAllowed({ screen: 'quiz', mode: 'quiz', pool: 'kviz-dne', quiz: true, used: 0 }), false, 'jen v otázce');
     assert.equal(Nest.hintAllowed({}), false);
     assert.equal(Nest.hintAllowed(null), false);
-    // app.js: všechny režimy (mode = '…') jsou v seznamu výše, nápověda se rozhoduje jen přes Nest.hintAllowed a předává Kvíz dne,
-    // Dnešní otázky i výzvu jako zákaz; Bleskovka, Přežití, Půlnoční výzva a Boss mají vlastní obrazovku, kam se tlačítko nekreslí
+    // app.js: všechny režimy (mode = '…') jsou v seznamu výše, nápověda se rozhoduje jen přes Nest.hintAllowed; Kvíz dne předává počet
+    // pomocí v tomto kvízu (DailyQuiz.partnerUsed), Dnešní otázky a výzvu jako zákaz; Bleskovka, Přežití, Půlnoční výzva a Boss mají
+    // vlastní obrazovku, kam se tlačítko nekreslí
     const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
     const modes = [...new Set([...app.matchAll(/\bmode = '([a-z]+)'/g)].map(m => m[1]))];
     assert.deepEqual(modes.filter(m => !APP_MODES.includes(m)), [], 'nový režim v app.js: rozhodni o nápovědě parťáka');
-    assert.match(app, /const nestHintWhere = \(\) => \(\{\s*screen, mode, pool: pool && pool\.kind, daily: Boolean\(current && current\.dailyDate\), challenge: mode === 'challenge'/);
+    assert.match(app, /const nestHintWhere = \(\) => \(mode === 'quiz'\s*\? \{ screen, mode, pool: 'kviz-dne', daily: false, challenge: false, quiz: true, used: DailyQuiz && quiz \? DailyQuiz\.partnerUsed\(quiz, quizIndex\) : 1, timed: false \}/);
+    assert.match(app, /: \{ screen, mode, pool: pool && pool\.kind, daily: Boolean\(current && current\.dailyDate\), challenge: mode === 'challenge' \|\| Boolean\(challenge && mode !== 'practice'\), quiz: false, timed: false \}\);/);
+    // Kvíz dne nespotřebuje denní počet z tréninku (nestCtl.useHint jen mimo kvíz) a zapíše pomoc do pokusu dne
+    const use = app.slice(app.indexOf('const useNestHint = '), app.indexOf('// Obsah panelů dokreslíme až v DOM'));
+    assert.match(use, /if \(mode === 'quiz'\) \{[\s\S]*?DailyQuiz\.partnerAllowed\(quiz, quizIndex, round\.hintLevel\)[\s\S]*?quiz\.partner = \{ index: quizIndex, removed \};[\s\S]*?\} else \{\s*const used = nestCtl\.useHint/);
     assert.equal((app.match(/Nest\.hintAllowed\(nestHintWhere\(\)\)/g) || []).length, 2, 'zobrazení i použití hlídá hintAllowed');
     assert.equal((app.match(/NestSkills\.hintButton\(/g) || []).length, 1, 'tlačítko jen v odpovědích běžného kola');
     assert.equal((app.match(/data-action="nest-hint"|'nest-hint'/g) || []).length, 1);
@@ -383,7 +401,7 @@ test('okno Schopnosti pro děti: pírka, věta u každé vlastnosti, talent, obo
     assert.match(html, /č\. SYC-/);
     assert.doesNotMatch(html, /style=|…|pečoval\b|hrál\b|hrála\b/);
     const helpers = Skills.helpersHtml(s, DAY, 'pt', 0, () => '');
-    assert.match(helpers, /V Kvízu dne a v soutěžích nepomáhá\./);
+    assert.match(helpers, /V tréninku denně tolikrát, kolik má hvězdiček, v Kvízu dne jednou za kvíz\. Otázka je pak za bod méně\. V soutěžích nepomáhá\./);
     // Pro nováčka: žádné interní pojmy (jiskry, kapky, los, pojistka, talent druhu)
     for (const text of [html, helpers, Skills.helpersHtml(s, DAY, 'gd', 0, () => '')]) assert.doesNotMatch(text, /jiskr|los\b|pojistk|talent druhu|milník/i);
     assert.match(html, /Talent: Soumračná lovkyně/);
@@ -418,4 +436,45 @@ test('karta: registr stylů s kreslicí funkcí, výchozí styl podle vzácnosti
     // Texty karty v rodu tvora, ne hráče
     const t = Card.textsOf({ fem: false, tier: 'super', color: { id: 'rubinova', tier: 'vzacne', name: 'Rubínová' }, hatched: '2026-08-28', sentence: null, favs: [], obor: null, talent: null, sign: null });
     assert.deepEqual([t.hatchedWord, t.color, t.date], ['Vylíhl se', 'vzácná barva Rubínová', '28. 8. 2026']);
+});
+
+// Kvíz dne (rozhodnutí hráče 1. 12. 2026): tlačítko „Pírko pomůže · −1 bod“ s jasnou větou pro nováčka, po pomoci štítek; denní počet
+// nápověd z tréninku Kvíz dne nespotřebuje a nezastaví. Jen v tématu oboru (hintInfo jiného tématu je null, tlačítko se nekreslí).
+test('nápověda parťáka v Kvízu dne: tlačítko s obrázkem a cenou, jen téma oboru, denní počet tréninku se nemění', () => {
+    let s = young({ extra: { gn: 49 - 15, kp: { zemepis: 40 }, ob: ['zemepis'] } });
+    const info = Nest.hintInfo(s, 'zemepis', DAY);
+    assert.equal(info.stars, 1);
+    assert.equal(Nest.hintInfo(s, 'historie', DAY), null, 'mimo obor nic');
+    assert.equal(Skills.hintButton(null, 'x.webp'), '', 'bez parťáka nic');
+    const quiz = Skills.hintButton({ ...info, quiz: true, left: 1 }, 'x.webp');
+    assert.match(quiz, /data-nest-hint-quiz/);
+    assert.match(quiz, /Pírko pomůže · −1 bod/);
+    assert.match(quiz, /Škrtne jednu špatnou odpověď\. V Kvízu dne jen jednou\./);
+    assert.match(quiz, /<img[^>]+x\.webp/);
+    assert.doesNotMatch(quiz, /data-nest-hint-quiz disabled/);
+    assert.match(Skills.hintButton({ ...info, quiz: true, left: 1 }, '', true), /data-nest-hint-quiz disabled[\s\S]*Pírko pomohla?: jedna špatná odpověď je škrtnutá[\s\S]*Otázka je za bod méně\./);
+    assert.match(Skills.hintButton({ ...info, quiz: true, left: 0 }, ''), /data-nest-hint-quiz disabled[\s\S]*Pírko teď nepomůže[\s\S]*Pomáhá jen za bod méně a odpověď už je za 1 bod\./);
+    for (const html of [quiz, Skills.hintButton({ ...info, quiz: true, left: 0 }, '')]) assert.doesNotMatch(html, /style=|…|hrál\b|pomohl jsi/);
+    // Trénink: denní počet vyčerpaný, Kvíz dne o tom nerozhoduje (app.js bere left z DailyQuiz.partnerAllowed, ne z hintInfo)
+    s = Nest.useHint(s, 'zemepis', DAY).state;
+    assert.equal(Nest.hintInfo(s, 'zemepis', DAY).left, 0);
+    assert.notEqual(Nest.hintInfo(s, 'zemepis', DAY), null, 'parťák v Kvízu dne pořád umí téma');
+    assert.equal(Nest.hintAllowed({ screen: 'round', mode: 'quiz', pool: 'kviz-dne', quiz: true, used: 0 }), true);
+});
+
+// Okno Schopnosti: jedna jasná věta, kdy se tvor zlepšuje, podle toho, kde je (nest.js settleSparks, settleRoleSparks): mládě každý den
+// s péčí, dospělý v lese bez role už ne, parťák či strážce pomaleji (nejvýš jednou za 7 dní, ve dny, kdy hráč hraje)
+test('okno Schopnosti: kdy tvor roste podle toho, kde je (hnízdo, les bez role, parťák, strážce)', () => {
+    const forest = { mistr: { kp: { historie: 600 }, ob: ['historie'], sb: {}, skd: ago(50), zn: 'zadne', no: 'SYC-26-3333' } };
+    let s = Nest.settle(young({ forest }), DAY, NOW).state;
+    const html = (id) => { const v = Nest.creatureView(s, id, DAY); return Skills.skillsHtml(v, v.skills, { thumb: '', roles: v.adult }); };
+    assert.match(html('tvor'), /data-grows[^>]*>Roste každý den, kdy se o (ni|něj) postaráš\./);
+    assert.match(html('mistr'), /V lese už neroste\. Vyber (ji|ho) za parťáka nebo strážce a bude se dál zlepšovat\./);
+    s = Nest.setHelper(s, 'pt', 'mistr', DAY, NOW).state;
+    assert.match(html('mistr'), /Jako parťák roste pomaleji, asi jednou týdně, když hraješ\./);
+    s = Nest.setHelper(s, 'gd', 'mistr', DAY, NOW).state;
+    assert.match(html('mistr'), /Jako parťák a strážce roste pomaleji/);
+    s = Nest.setHelper(s, 'pt', '', DAY, NOW).state;
+    assert.match(html('mistr'), /Jako strážce roste pomaleji/);
+    for (const id of ['tvor', 'mistr']) assert.doesNotMatch(html(id), /style=|…/);
 });
