@@ -1167,8 +1167,10 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
                 const spot = document.querySelector('[data-nest-stage] [data-action="nest-pet"]');
                 return { srcs: [...spot.querySelectorAll('img')].map(el => el.getAttribute('src')), label: spot.getAttribute('aria-label'), head: document.querySelector('#nest-screen').textContent };
             });
-            assert.ok(info.srcs.includes(`icons/hnizdo/hnizdo-${sp}-${phase}.webp`), `${sp}: tělo ${info.srcs}`);
-            assert.ok(info.srcs.includes(`icons/hnizdo/hnizdo-${sp}-${phase}-zavrene.webp`), `${sp}: mrknutí (vrstva s očima)`);
+            // Od mláděte s nádechem barvy, ke které se tvor kloní (docs/SOVICKA.md oddíl 26: icons/hnizdo/barvy/…-<barva>.webp)
+            const own = (tail) => info.srcs.some(src => new RegExp(`^icons/hnizdo/(barvy/)?hnizdo-${sp}-${phase}${tail}(-[a-z]+)?\\.webp$`).test(src) && (phase > 1 || !src.includes('/barvy/')));
+            assert.ok(own(''), `${sp}: tělo ${info.srcs}`);
+            assert.ok(own('-zavrene'), `${sp}: mrknutí (vrstva s očima)`);
             assert.ok(info.srcs.filter(src => /\/hnizdo-[a-z]+-\d/.test(src)).every(src => src.includes(`/hnizdo-${sp}-${phase}`)), `${sp}: jen obrázky druhu (${info.srcs})`);
             assert.match(info.label, Nest.SPECIES[sp].g === 'f' ? /pohlaď ji/ : /pohlaď ho/, `${sp}: rod v popisku`);
             assert.ok(info.head.includes('Jiskra'), `${sp}: jméno v záhlaví`);
@@ -1435,7 +1437,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         });
         assert.equal(info.place, 'krmitko');
         assert.ok(info.bg.some(s => /krmitko-den\.webp$/.test(s)), `pozadí ${info.bg}`);
-        assert.ok(info.bg.includes('icons/hnizdo/hnizdo-hyl-3.webp'), `hýlek ${info.bg}`);
+        assert.ok(info.bg.some(src => /^icons\/hnizdo\/(barvy\/)?hnizdo-hyl-3(-[a-z]+)?\.webp$/.test(src)), `hýlek ${info.bg}`);
         assert.ok(Math.abs(info.spot - 0.527) < 0.01, `box hýlka ${info.spot}`);
         assert.match(info.head, /Červánek/);
         assert.match(info.head, /Odrostlé mládě/);

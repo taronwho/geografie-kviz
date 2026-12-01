@@ -15,8 +15,12 @@
     const isShiny = (look) => { const { col } = Nest.parseLook(look); return Boolean(col) && SHINY.includes(Nest.COLORS[col].tier); };
     // Jemný třpyt (5 jiskřiček, src/input.css .hn-spark-0 až 4): jen transform a opacity, při „omezit pohyb“ stojí jako slabé tečky.
     // Jen dospělý (barva se ustálí v dospělosti); ve scéně leží v masce tvora (nest-ui.js liveOwlCut), takže jiskří jen na něm.
+    // Mladší tvor, který míří k třpytivé barvě či vzoru (vzhled …~jiskra, Nest.omenOf, oddíl 26), jen občas tajemně zajiskří (dvě
+    // jiskřičky, src/input.css .hn-omen-star); nic víc neprozradí
     const sparkle = (look, phase = 5) => (phase >= 5 && isShiny(look)
-        ? `<span data-nest-sparkle class="hn-sparkle pointer-events-none absolute inset-0" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="hn-spark hn-spark-${i} absolute"></span>`).join('')}</span>` : '');
+        ? `<span data-nest-sparkle class="hn-sparkle pointer-events-none absolute inset-0" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="hn-spark hn-spark-${i} absolute"></span>`).join('')}</span>`
+        : phase >= 2 && phase < 5 && Nest.parseLook(look).omen
+            ? '<span data-nest-omen class="pointer-events-none absolute inset-0" aria-hidden="true"><span class="hn-omen-star hn-om0 absolute"></span><span class="hn-omen-star hn-om1 absolute"></span></span>' : '');
     // Prskavka v tlapce dospělého tvora (Nest.SPARKLER, docs/SOVICKA.md oddíl 21): záře na hrotu a jiskřičky rozlétající do všech
     // stran (src/input.css .hn-prsk). Leží mimo masku scény (jiskry létají i mimo obrys), ve stejném boxu jako obrázek tvora, takže
     // se s ním hýbe (pohlazení, poskočení, dýchání). small = jen každá druhá jiskra (Album, řádek na Dnes, sklad). Pozice i vzhled
