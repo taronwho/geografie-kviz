@@ -288,7 +288,7 @@
 
     // ---------- Texty karty z dat tvora ----------
     const TIER_WORD = { bezne: 'běžný druh', vzacne: 'vzácný druh', super: 'super vzácný tvor' };
-    const COLOR_WORD = { vzacne: 'vzácná barva', trpytiva: 'třpytivá barva', vzor: 'výjimečný vzor' };
+    const COLOR_WORD = { vzacne: 'vzácná barva', trpytiva: 'třpytivá barva', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     const textsOf = (d) => {
         const f = (fem, masc) => (d.fem ? fem : masc);
         const color = d.color && d.color.id !== 'puvodni'

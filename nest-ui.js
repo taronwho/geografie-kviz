@@ -823,7 +823,7 @@
             const item = Nest.ITEMS[id];
             if (!item.tone) return base;
             const note = treatNote(state, id);
-            return `${base} · ${note === item.note ? note.replace(/^[^:]*:\s*/, '').replace(/\.$/, '') : 'jen chutná'}`;
+            return `${base} · ${note.startsWith('Barevný pamlsek:') ? note.replace(/^[^:]*:\s*/, '').replace(/\.$/, '') : 'jen chutná'}`;
         };
         const cardHtml = (cd, whom) => {
             const item = cd.item ? Nest.ITEMS[cd.item] : null;
@@ -1447,8 +1447,10 @@
             const info = c ? Nest.colorInfo(c) : null;
             if (!info || !info.col) return '';
             const color = Nest.COLORS[info.col];
-            if (info.col === 'puvodni') return ' Barvu si nechává svou původní.';
-            return ` Barva se ustálila: ${color.name}${color.tier === 'bezne' ? '' : color.tier === 'vzacne' ? ', vzácná' : ', třpytivá a super vzácná'}!`;
+            // Sova (oddíl 27): forma a pravdivá věta o ní (info.fact)
+            const fact = info.fact ? ` ${info.fact}` : '';
+            if (info.col === 'puvodni') return ` Barvu si nechává svou původní.${fact}`;
+            return ` Barva se ustálila: ${color.name}${color.tier === 'bezne' ? '' : color.tier === 'vzacne' ? ', vzácná' : color.tier === 'forma' ? ', přirozená barevná forma' : ', třpytivá a super vzácná'}!${fact}`;
         };
         const showEvents = () => {
             if (!pendingEvents.length || busy) return;
@@ -1524,11 +1526,9 @@
         };
         // Co pamlsek udělá tvorovi, který je teď na scéně (barva jen u super vzácného tvora od mláděte po dospívajícího)
         const treatNote = (state, itemId) => {
+            // Logika v nest.js (Nest.treatNote): u sovy jen pamlsek, který postrčí některou její formu (oddíl 27)
             const id = hereId(state);
-            const c = id ? state.c[id] : null;
-            if (!c || !c.hatched || !Nest.hasColors(c.sp)) return 'Barevný pamlsek, sovám jen chutná.';
-            if (!Nest.TREAT_PHASES.includes(Nest.phaseOf(c))) return Nest.phaseOf(c) < 2 ? 'Barvu postrčí až mláděti. Teď jen chutná.' : 'Barva je ustálená, teď jen chutná.';
-            return Nest.ITEMS[itemId].note;
+            return Nest.treatNote(id ? state.c[id] : null, itemId);
         };
         const doCare = (need, itemId) => {
             // Potřeby navíc (voda, úklid, zima) mají vlastní logiku (Nest.careExtra), učení okno s otázkou
@@ -1560,7 +1560,7 @@
             if (result.fav) setTimeout(() => favJoy(), calm() ? 0 : 700);
             if (result.found && list) deps.showToast(`Objev! ${list.name} má nejradši ${Nest.likesOf(itemId)}.${need === 'hlad' && Nest.FAVS[list.c.sp] ? ` Mudrlant: ${Nest.FAVS[list.c.sp].fact}` : ''}`);
             // Barevný pamlsek se započítal do barvy: Mudrlant přidá krátký fakt (plameňáci, karotenoidy…)
-            else if (result.treat) deps.showToast(`Mudrlant: ${Nest.ITEMS[itemId].fact}`);
+            else if (result.treat) deps.showToast(`Mudrlant: ${Nest.treatFact(itemId, list ? list.c.sp : '')}`);
             // Miska s vodou (od verze 6 základní potřeba): u druhů se zvláštní vodou fakt od Mudrlanta
             else if (need === 'voda' && list && Nest.waterOf(list.c.sp).fact && !(list.list.done === list.list.total)) deps.showToast(`Mudrlant: ${Nest.waterOf(list.c.sp).fact}`);
             else if (list && list.list.total && list.list.done === list.list.total) deps.showToast(`${list.c.hatched ? (Nest.isSuperSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}`);

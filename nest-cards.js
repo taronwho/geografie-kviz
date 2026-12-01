@@ -78,9 +78,10 @@
         barva: { name: 'Super tvor, vzácná barva', chances: [10, 18, 25, 24, 15, 6.5, 1.2, 0.3] },
         trpyt: { name: 'Třpytivá barva nebo vzor', chances: [0, 5, 20, 30, 25, 15, 3.5, 1.5] }
     };
-    // Vzácnost tvora: druh (bezne, vzacne, super) a u super tvora barva dospělého (bezne, vzacne, trpytiva, vzor)
+    // Vzácnost tvora: druh (bezne, vzacne, super) a u super tvora barva dospělého (bezne, vzacne, trpytiva, vzor); sova v Měsíční
+    // barvě (třpytivá, docs/SOVICKA.md oddíl 27) jako třpytivý super tvor, přirozená forma sovy (forma) vzácnost nemění
     const classOf = (spTier, colTier = '') => {
-        if (spTier !== 'super') return spTier === 'vzacne' ? 'sovaVzacna' : 'sova';
+        if (spTier !== 'super') return colTier === 'trpytiva' ? 'trpyt' : spTier === 'vzacne' ? 'sovaVzacna' : 'sova';
         return colTier === 'vzacne' ? 'barva' : colTier === 'trpytiva' || colTier === 'vzor' ? 'trpyt' : 'super';
     };
     // Pojistka proti smůle (ukázaná otevřeně): nejpozději každá 8. karta je aspoň Vzácná, každá 25. aspoň Epická. Na dvě nejvyšší
@@ -207,7 +208,7 @@
     // Výchozí styl z doby před losováním (rozhodnutí 30. 11. 2026; první karta po vydání ho tvorovi nechá ve sbírce): sova Přírodovědný
     // list, super tvor v běžné barvě Obrázek z čokolády, vzácná barva Karta souhvězdí, třpytivá barva a vzory Duhová fólie
     const legacyStyle = (spTier, colTier = '') => {
-        if (spTier !== 'super') return 'list';
+        if (spTier !== 'super') return colTier === 'trpytiva' ? 'folie' : 'list';
         return colTier === 'vzacne' ? 'souhvezdi' : colTier === 'trpytiva' || colTier === 'vzor' ? 'folie' : 'cokolada';
     };
     // Náhled karty mláděte (karta ještě nepadla): jeden ze Základních stylů podle id tvora
