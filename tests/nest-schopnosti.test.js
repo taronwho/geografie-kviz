@@ -29,17 +29,17 @@ const careAll = (state, day) => {
     return s;
 };
 
-test('vlastnosti: jiskra za den s hotovou péčí jde podle toho, co hráč ten den dělal nejvíc; bez záznamu do Pouta', () => {
+test('vlastnosti: jiskra ze hry jde podle toho, co hráč ten den hrál nejvíc (jen Moudrost, Odvaha, Hravost); den bez her nic', () => {
     assert.deepEqual(Nest.TRAITS, ['m', 'o', 'h', 'p']);
-    assert.equal(Nest.sparkTrait(null, '', DAY), 'p', 'bez záznamu Pouto');
+    assert.equal(Nest.sparkTrait(null, '', DAY), '', 'bez záznamu žádná jiskra ze hry');
     assert.equal(Nest.sparkTrait({ m: 8, p: 3 }, '', DAY), 'm', 'Kvíz dne s 8 správnými: Moudrost');
     assert.equal(Nest.sparkTrait({ m: 6, o: 1 }, '', DAY), 'o', 'dohraná Bleskovka: Odvaha');
     assert.equal(Nest.sparkTrait({ h: 3, p: 1 }, '', DAY), 'h', 'minihra dne: Hravost');
-    assert.equal(Nest.sparkTrait({ p: 1 }, '', DAY), 'p', 'jen péče: Pouto');
-    // Shoda: rozhodne povaha, jinak Pouto
+    assert.equal(Nest.sparkTrait({ p: 6 }, '', DAY), '', 'jen péče: jiskra ze hry žádná (Pouto má vlastní rytmus)');
+    // Shoda: rozhodne povaha
     assert.equal(Nest.sparkTrait({ m: 6, h: 3 }, 'hrava', DAY), 'h');
     assert.equal(Nest.sparkTrait({ m: 6, h: 3 }, 'zvidava', DAY), 'm');
-    assert.equal(Nest.sparkTrait({ m: 2, p: 1 }, '', DAY), 'p');
+    assert.equal(Nest.sparkTrait({ m: 2, p: 1 }, '', DAY), 'm', 'péče nikdy nepřebije hru');
     // Každá věta, kdy vlastnost roste, je jedna věta bez rodu hráče
     for (const t of Nest.TRAITS) assert.match(Nest.TRAIT_INFO[t].grows, /^Roste, když [^.]+\.$/);
     // Den po dni: jiskra až další den (dnes jen „naoko“), podle záznamu dne
@@ -54,12 +54,43 @@ test('vlastnosti: jiskra za den s hotovou péčí jde podle toho, co hráč ten 
     }
     const after = Nest.settle(s, Nest.addDays(DAY, 12), NOW).state;
     const sk = after.c.tvor.sk;
-    assert.equal(Object.keys(sk).length, 12, 'každý den s péčí jedna jiskra');
-    assert.ok(Object.values(sk).every(v => v === 'm'), 'hrál hlavně kvíz: Moudrost');
+    assert.equal(Object.keys(sk).length, 12, 'každý den s péčí je zapsaný');
+    assert.ok(Object.values(sk).every(v => v === 'm' || v === 'mp'), 'hrál hlavně kvíz: Moudrost');
+    assert.equal(Object.values(sk).filter(v => v === 'mp').length, 2, 'každý 5. den s péčí navíc jiskra Pouta');
     assert.equal(Nest.traitsOf(after, after.c.tvor, 'tvor', Nest.addDays(DAY, 12)).m, 3, '12 jisker = 2 pírka navíc');
     assert.deepEqual(after.c.tvor.pk, { m: 3, o: 1, h: 1, p: 1 }, 'podlaha pírek uložená');
     // Kapky v tématu tvorovi doma
     assert.equal(after.c.tvor.kp.zemepis, 96);
+});
+
+test('Pouto: roste z péče samo, den bez her nic nedává; hraní nikdy neprohrává s nehraním', () => {
+    // 20 dní péče bez her: jen každý 5. den Pouto, jinak '-' (žádná jiskra)
+    let idle = young({ grown: 0, hatchedAgo: 3 });
+    let play = young({ grown: 0, hatchedAgo: 3 });
+    for (let i = 0; i < 20; i++) {
+        const d = Nest.addDays(DAY, i);
+        idle = careAll(Nest.settle(idle, d, NOW).state, d);
+        play = careAll(Nest.settle(play, d, NOW).state, d);
+        for (let k = 0; k < 4; k++) play = Nest.note(play, 'answer', { today: d, topic: 'zemepis', correct: true, calm: true }).state;
+    }
+    const end = Nest.addDays(DAY, 20);
+    idle = Nest.settle(idle, end, NOW).state;
+    play = Nest.settle(play, end, NOW).state;
+    const letters = Object.values(idle.c.tvor.sk);
+    assert.equal(letters.filter(v => v === 'p').length, 4, 'bez her: Pouto jen každý 5. den');
+    assert.equal(letters.filter(v => v === '-').length, 16, 'ostatní dny bez jiskry');
+    const count = (st) => Object.values(Nest.sparkCounts(st, st.c.tvor, 'tvor', end, false)).reduce((a, b) => a + b, 0);
+    assert.ok(count(play) > count(idle), 'hraní dá víc jisker než nehraní');
+    assert.equal(Nest.sparkCounts(play, play.c.tvor, 'tvor', end, false).p, Nest.sparkCounts(idle, idle.c.tvor, 'tvor', end, false).p, 'Pouto stejně, ať hráč hraje, nebo ne');
+    // Velká péče (mazlení, oblíbené jídlo, lék: aspoň 4 body péče) dá Pouto hned ten den
+    const c = idle.c.tvor;
+    assert.equal(Nest.sparkLetters({ act: { [end]: { p: 4 } } }, c, '', end).includes('p'), true);
+    assert.equal(Nest.sparkLetters({ act: { [end]: { p: 1, m: 4 } } }, { ...c, grown: [] }, '', end), 'm');
+    // Starší uložení: dny už rozhodnuté postaru (den bez her = Pouto) zůstanou, nic se nebere
+    const old = young({ grown: 6, hatchedAgo: 8, extra: { skd: ago(8), sk: Object.fromEntries(Array.from({ length: 6 }, (_, i) => [ago(6 - i), 'p'])) } });
+    const kept = Nest.settle(old, DAY, NOW).state;
+    assert.equal(Object.values(kept.c.tvor.sk).filter(v => v === 'p').length, 6);
+    assert.equal(Nest.parse({ ...kept, c: { tvor: { ...kept.c.tvor, sk: { [ago(1)]: '-' } } } }).c.tvor.sk[ago(1)], '-', 'den bez jiskry projde parse');
 });
 
 test('vlastnosti: povaha +1, strop 5 a součet 16, nic nikdy neklesá; dospělý roste jako parťák 1 jiskrou týdně', () => {
@@ -352,7 +383,14 @@ test('okno Schopnosti pro děti: pírka, věta u každé vlastnosti, talent, obo
     assert.match(html, /č\. SYC-/);
     assert.doesNotMatch(html, /style=|…|pečoval\b|hrál\b|hrála\b/);
     const helpers = Skills.helpersHtml(s, DAY, 'pt', 0, () => '');
-    assert.match(helpers, /V Kvízu dne, Dnešních otázkách, výzvách, turnaji ani v žádné soutěži nepomáhá/);
+    assert.match(helpers, /V Kvízu dne a v soutěžích nepomáhá\./);
+    // Pro nováčka: žádné interní pojmy (jiskry, kapky, los, pojistka, talent druhu)
+    for (const text of [html, helpers, Skills.helpersHtml(s, DAY, 'gd', 0, () => '')]) assert.doesNotMatch(text, /jiskr|los\b|pojistk|talent druhu|milník/i);
+    assert.match(html, /Talent: Soumračná lovkyně/);
+    assert.match(html, /data-obory-note/);
+    assert.match(html, /Znalec · 160\/500 kapek/);
+    assert.match(html, /Kapka je jedna tvá správná odpověď v tom tématu, když je doma\./);
+    assert.match(Nest.TRAIT_INFO.p.grows, /^Roste, když se o tvora staráš a mazlíš se s ním\.$/);
     assert.doesNotMatch(helpers, /style=/);
 });
 

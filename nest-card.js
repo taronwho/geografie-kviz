@@ -1175,11 +1175,37 @@
         image.onerror = () => resolve(null);
         image.src = src;
     });
+    // Póza karty (oddíl 24, d.pose): tělo s výrazem (zavřené oči, mrknutí, šťastné či velké oči), roztažená křídla, zrcadlení, větší
+    // tvor a mírný náklon se složí do jednoho obrázku těla stejné velikosti. Všech 30 stylů pak kreslí A.body jako dřív a pozice se
+    // ukáže všude (okno, album, leštění, sdílené PNG). Bez pózy (otevřené oči) je tělo beze změny.
+    const ZOOM = 1.1;
+    const TILT = -6 * Math.PI / 180;
+    const posedBody = (body, eyes, wings, pose) => {
+        const p = pose || {};
+        if (!body || (!eyes && !wings && !p.f && !p.z && !p.t)) return body;
+        const w = body.naturalWidth || body.width;
+        const h = body.naturalHeight || body.height;
+        if (!w || !h) return body;
+        const el = canvas(w, h);
+        const ctx = el.getContext('2d');
+        ctx.translate(w / 2, h / 2);
+        if (p.t) ctx.rotate(p.f ? -TILT : TILT);
+        if (p.z) { ctx.translate(0, h * 0.4); ctx.scale(ZOOM, ZOOM); ctx.translate(0, -h * 0.4); }
+        if (p.f) ctx.scale(-1, 1);
+        ctx.translate(-w / 2, -h / 2);
+        ctx.drawImage(body, 0, 0, w, h);
+        if (eyes) ctx.drawImage(eyes, 0, 0, w, h);
+        if (wings) ctx.drawImage(wings, 0, 0, w, h);
+        return el;
+    };
     const loadAssets = async (d, style) => {
-        const list = { body: d.art, eyes: d.eyes, topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
+        const list = { body: d.art, eyes: d.eyes, wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
         const keys = Object.keys(list);
         const images = await Promise.all(keys.map(key => loadImage(list[key])));
         const A = Object.fromEntries(keys.map((key, i) => [key, images[i]]));
+        A.body = posedBody(A.body, A.eyes, A.wings, d.pose);
+        A.eyes = null;
+        A.wings = null;
         if (PREP[style]) PREP[style](A, d);
         return A;
     };
@@ -1195,6 +1221,7 @@
         el.dataset.style = id;
         el.dataset.live = live && def.live ? def.live : '';
         el.dataset.body = A.body ? d.art : '';
+        el.dataset.pose = d.pose ? Object.entries(d.pose).map(([k, v]) => `${k}${v}`).join(' ') : '';
         el.dataset.fonts = def.fonts.every(key => loaded.has(key)) && root.document && root.document.fonts ? def.fonts.filter(key => root.document.fonts.check(`${FONTS[key].style} ${FONTS[key].weight.split(' ')[0]} 20px "${FONTS[key].family}"`, 'Žluťoučký')).length : 0;
         return el;
     };
