@@ -70,7 +70,7 @@ const seeded = ({ reveal = 'koruna' } = {}) => {
     return { v: Nest.VERSION, seed: 'testseed', start: ago(130), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: { brouci: 3 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
 };
 
-const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce' } = {}) => {
+const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce', entries = {} } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, acceptDownloads: true });
     await context.addInitScript(({ entries }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
@@ -81,7 +81,7 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state) } });
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state), ...entries } });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) return route.fallback();
@@ -105,11 +105,22 @@ const fits = (tab) => tab.evaluate(async () => {
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
     const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
-    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0 };
+    // Okno ani karta nepřesahují do stran (hlášení 1. 12. 2026: odhalení „Karta za dospělost“ širší než obrazovka, nadpis useknutý):
+    // panel okna se nesmí posouvat do strany, nadpis a karta (náhled, plátno, rub odhalení, leštění) leží celé ve viewportu
+    const box = overlay && overlay.firstElementChild;
+    const out = [];
+    if (overlay) {
+        for (const el of overlay.querySelectorAll('#dialog-title, [data-card-box], [data-card-preview], [data-reveal-flip], [data-polish-stage], canvas')) {
+            const r = el.getBoundingClientRect();
+            if (!r.width) continue;
+            if (r.left < -0.5 || r.right > innerWidth + 0.5 || r.top < -0.5 || r.bottom > innerHeight + 0.5) out.push(`${el.id || Object.keys(el.dataset)[0] || el.tagName}: ${Math.round(r.left)}–${Math.round(r.right)} × ${Math.round(r.top)}–${Math.round(r.bottom)}`);
+        }
+    }
+    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0, side: box ? box.scrollWidth - box.clientWidth : 0, out };
 });
 const assertFits = async (tab, label) => {
     const fit = await fits(tab);
-    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1 && fit.side <= 1 && !fit.out.length, `${label}: vejde se bez posouvání a nic nepřesahuje do stran (${JSON.stringify(fit)})`);
 };
 const openNest = async (tab) => { await tab.click('[data-action="nest-open"]'); await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]'); };
 
@@ -189,7 +200,10 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
             await tab.click('#dialog-overlay [data-card-do="odds"]');
             await tab.waitForSelector('#dialog-overlay [data-card-odds]');
             assert.equal(await tab.$$eval('#dialog-overlay [data-odds-tier]', els => els.length), 8);
-            assert.match(await tab.textContent('#dialog-overlay [data-card-pity]'), /každá 8\. karta je aspoň Vzácná a každá 25\. aspoň Epická/);
+            // Šance: jen nadpis, jedna věta a tabulka (pojistka se hráči nevysvětluje)
+            assert.equal(await tab.$('#dialog-overlay [data-card-pity]'), null);
+            assert.equal((await tab.textContent('#dialog-overlay [data-card-odds] p')).trim(), 'Když tvor dospěje, dostane kartu. Čím vzácnější tvor, tím větší šance na vzácnou kartu.');
+            assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /pojistk|los|milník|Styl je jen vzhled/i);
             assert.match(await tab.textContent('#dialog-overlay [data-odds-tier="neuveritelna"]'), /1,5 %/);
             await assertFits(tab, `${label}: šance`);
             await shot(tab, `sance-${viewport.width}-${colorScheme}`);
@@ -224,9 +238,25 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
             await tab.click(`#dialog-overlay [data-polish-pick="${options[2]}"]`);
             await tab.waitForSelector('#dialog-overlay [data-polish-do]:not([disabled])');
             await assertFits(tab, `${label}: leštění`);
+            // Úkol je v okně jen jednou a srozumitelně
+            const polishText = await tab.textContent('#dialog-overlay [data-card-polish]');
+            assert.equal((polishText.match(/Úkol/g) || []).length, 1, 'úkol jen jednou');
+            assert.match(polishText, /Karta dostane vzácnější styl\. Vyber si jeden ze tří\./);
+            assert.doesNotMatch(polishText, /nevracej|neztrácej|Nejvýš jednou/);
             await shot(tab, `lesteni-${viewport.width}-${colorScheme}`);
             const before = Nest.balance(Nest.parse(await nestState(tab))).feathers;
             await tab.click('#dialog-overlay [data-polish-do]');
+            // Animace leštění: stará karta se zaleskne a přetočí na nový styl, pak Hotovo
+            await tab.waitForSelector('#dialog-overlay [data-card-polishing] [data-card-old] [data-card-preview]', { timeout: 30000 });
+            const frames = [];
+            for (let k = 0; k < 8; k++) {
+                if (SHOTS && viewport.width === 390 && colorScheme === 'dark') { await tab.screenshot({ path: path.join(SHOTS, `lesteni-animace-${k}.png`) }); frames.push(k); }
+                await tab.waitForTimeout(220);
+            }
+            await tab.waitForSelector('#dialog-overlay [data-card-polishing][data-open] [data-polish-stage][data-flipped]', { timeout: 10000 });
+            await assertFits(tab, `${label}: vyleštěno`);
+            await shot(tab, `lesteni-hotovo-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-polish-done]');
             await tab.waitForSelector(`#dialog-overlay [data-nest-card="${options[2]}"] [data-card-preview]`, { timeout: 30000 });
             st = Nest.parse(await nestState(tab));
             assert.equal(st.c.s21.card, options[2]);
@@ -244,6 +274,28 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
         });
     }
 
+    // Okno Dospělost s odhalením karty (intro): karta i nadpis celé ve viewportu, nic se neposouvá do stran
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        await t.test(`Dospělost s kartou se vejde: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
+            const state = seeded({ reveal: '' });
+            // Dráček s péčí na hraně dospělosti: při otevření Hnízda dospěje a okno Dospělost odhalí kartu
+            state.c.tvor = { ...state.c.tvor, sp: 'dracek', eg: { s: 'ovalne-hladke', c: 'kremova' }, name: 'Lískáček', gn: 70 - 20 };
+            const { context, tab, problems } = await open({ state, viewport, colorScheme, reducedMotion: 'no-preference' });
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal]', { timeout: 15000 });
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal] [data-card-preview]', { timeout: 30000 });
+            assert.match(await tab.textContent('#dialog-overlay [data-card-reveal]'), /Karta za dospělost: Lískáček/);
+            await assertFits(tab, `${viewport.width} ${colorScheme}: Dospělost s kartou`);
+            await tab.click('#dialog-overlay [data-reveal-flip]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
+            await tab.waitForTimeout(1200);
+            await assertFits(tab, `${viewport.width} ${colorScheme}: Dospělost s otočenou kartou`);
+            await shot(tab, `dospelost-karta-${viewport.width}-${colorScheme}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     await t.test('nejvzácnější styly mají v okně animované vrstvy (jen transform a opacity), ostatní ne; „omezit pohyb“ je zastaví', async () => {
         const { context, tab, problems } = await open({ state: seeded({ reveal: '' }), viewport: { width: 390, height: 780 }, reducedMotion: 'no-preference' });
         const live = await tab.evaluate(() => Object.fromEntries(Object.values(window.MudrlantNestCard.CARD_STYLES).filter(s => s.live).map(s => [s.id, s.live])));
@@ -253,7 +305,7 @@ test('Hnízdo oddíl 24: 30 stylů karty, odhalení, šance a pojistka, styly ka
             for (const sheet of document.styleSheets) {
                 let rules = [];
                 try { rules = [...sheet.cssRules]; } catch (e) { continue; }
-                const walk = (list) => { for (const r of list) { if (r.cssRules) walk(r.cssRules); if (r.type === CSSRule.KEYFRAMES_RULE && /^hn(Card|Sway|Gloss|Drift|Glint|Orbit|Spin|Pulse|Rise)/.test(r.name)) for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) out.add(k.style[i]); } };
+                const walk = (list) => { for (const r of list) { if (r.cssRules) walk(r.cssRules); if (r.type === CSSRule.KEYFRAMES_RULE && /^hn(Card|Polish|Sway|Gloss|Drift|Glint|Orbit|Spin|Pulse|Rise)/.test(r.name)) for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) out.add(k.style[i]); } };
                 walk(rules);
             }
             return [...out].sort();
