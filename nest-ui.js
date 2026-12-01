@@ -580,8 +580,9 @@
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
             if (name === 'nest') setTimeout(warmForestExt, 450);
-            // Vánoční ozdoby sedí na obrázku pozadí (v Hnízdě se vrstvy prostředí dál neusazují, jak to bylo; ozdoby mají vlastní vrstvu)
-            fitScene(wrap, '[data-nest-decor], [data-nest-layer]');
+            // Vánoční ozdoby i živé prostředí (listy, paprsky, prach…) sedí na obrázku pozadí: listy jsou výřezy z pozadí a na nesrovnané
+            // vrstvě by ukázaly zmáčknutý kus obrázku (světlá skvrna kolem listu); přední okraj hnízda (front) zůstává, jak byl
+            fitScene(wrap, '[data-nest-decor], [data-nest-layer], .hn-amb[data-nest-scene]');
             if (isHome(name)) setTimeout(preloadSwitch, 500);
             showEvents();
             // Oddíl 24: nová karta (dospělost, milník) se odhalí, když není otevřené jiné okno

@@ -52,8 +52,8 @@ const seeded = (extra = {}) => ({
     ...extra
 });
 
-const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', art = true, time = `${DAY}T10:00:00Z` } = {}) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce' });
+const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', art = true, time = `${DAY}T10:00:00Z`, reducedMotion = 'reduce' } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
     await context.addInitScript(({ entries }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;
@@ -284,5 +284,85 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         }
         assert.deepEqual(problems, []);
         await context.close();
+    });
+    // Hlášení: listy v dubu prosvítaly a kolem nich byla světlá skvrna. Příčiny: animace karet (oddíl 24) měla stejný název
+    // @keyframes hnSway jako houpání listů (posun, zkosení a průhlednost 0,75–1) a vrstva prostředí v Hnízdě nebyla usazená
+    // na pozadí (výřez listu ukazoval zmáčknutý kus obrázku). Listy musí být neprůhledné, bez filtru a výřez sedět na pozadí.
+    await t.test('listy v popředí jsou ostré a neprůhledné a výřez sedí na pozadí (všechny denní doby, hnízda, Vánoce)', async () => {
+        const state = seeded({ bd: { 'lipa|1': ago(40), 'lipa|2': ago(30), 'lipa|3': ago(20), 'skala|1': ago(9), 'skala|2': ago(8), 'skala|3': ago(7) } });
+        const layers = (tab) => tab.evaluate(() => {
+            const stage = document.querySelector('[data-nest-screen] [data-nest-stage]');
+            const box = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v)); };
+            const amb = stage.querySelector('.hn-amb[data-nest-scene]');
+            const img = stage.querySelector(':scope > img');
+            const s = stage.getBoundingClientRect();
+            const width = Math.max(s.width, s.height * 1080 / 1912);
+            const cover = [s.left + (s.width - width) * 0.5, s.top + (s.height - width * 1912 / 1080) * 0.6, width, width * 1912 / 1080].map(v => Math.round(v));
+            return { amb: amb && box(amb), cover, src: img && img.getAttribute('src') };
+        });
+        const leafStyles = (tab) => tab.evaluate(async () => {
+            const out = [];
+            for (const leaf of document.querySelectorAll('[data-nest-screen] .hn-leaf')) {
+                const anims = leaf.getAnimations();
+                for (const time of [0, 1000, 1625, 3250, 4875]) {
+                    anims.forEach(a => { a.pause(); a.currentTime = time; });
+                    const c = getComputedStyle(leaf);
+                    out.push({ time, opacity: c.opacity, filter: c.filter, transform: c.transform, blend: c.mixBlendMode, names: anims.map(a => a.animationName) });
+                }
+            }
+            return out;
+        });
+        for (const [tod, hour] of [['den', '09'], ['soumrak', '17'], ['noc', '22']]) {
+            const { context, tab, problems } = await open({ state, viewport: { width: 390, height: 780 }, time: `2026-12-05T${hour}:00:00Z`, reducedMotion: 'no-preference' });
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('#nest-screen [data-nest-stage] [data-nest-decor="nest"] .hn-bulb');
+            for (const place of ['nest', 'lipa', 'skala']) {
+                await closeEvents(tab);
+                if (place !== 'nest') {
+                    await tab.click(`[data-nest-stage] [data-action="nest-switch"][data-to="${place}"]`);
+                    await tab.waitForSelector(`#nest-${place} [data-nest-decor="${place}"] .hn-bulb`);
+                    await tab.waitForTimeout(300);
+                }
+                // Vrstva prostředí kryje pozadí přesně jako object-cover 50 % 60 % (stejně jako světýlka)
+                const l = await layers(tab);
+                assert.ok(l.amb, `${place} ${tod}: vrstva prostředí`);
+                l.amb.forEach((v, i) => assert.ok(Math.abs(v - l.cover[i]) <= 1, `${place} ${tod}: vrstva prostředí sedí na pozadí (${l.amb} × ${l.cover})`));
+                for (const s of await leafStyles(tab)) {
+                    assert.equal(s.opacity, '1', `${place} ${tod}: list neprůhledný v ${s.time} ms (${s.names})`);
+                    assert.equal(s.filter, 'none', `${place} ${tod}: list bez filtru`);
+                    assert.equal(s.transform, 'none', `${place} ${tod}: list se jen otáčí kolem stopky, neposouvá ani nezkosí`);
+                    assert.equal(s.blend, 'normal');
+                }
+            }
+            // Pixely: výřez listu (houpání zastavené na začátku) je k nerozeznání od pozadí pod ním
+            if (tod === 'den') {
+                await tab.click('[data-nest-stage] [data-action="nest-switch"][data-to="nest"]');
+                await tab.waitForSelector('#nest-screen [data-nest-stage] .hn-leaf');
+                await tab.waitForTimeout(400);
+                await tab.evaluate(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; }));
+                const rects = await tab.$$eval('#nest-screen .hn-leaf', els => els.map(el => { const r = el.getBoundingClientRect(); const s = el.closest('[data-nest-stage]').getBoundingClientRect(); const x = Math.max(r.left, s.left); const y = Math.max(r.top, s.top); return { x, y, width: Math.min(r.right, s.right) - x, height: Math.min(r.bottom, s.bottom) - y }; }));
+                assert.equal(rects.length, 3, 'tři listy v dubu');
+                for (const clip of rects) {
+                    const shown = await tab.screenshot({ clip });
+                    await tab.evaluate(() => document.querySelectorAll('#nest-screen .hn-leaf').forEach(el => { el.style.visibility = 'hidden'; }));
+                    const hidden = await tab.screenshot({ clip });
+                    await tab.evaluate(() => document.querySelectorAll('#nest-screen .hn-leaf').forEach(el => { el.style.visibility = ''; }));
+                    // Porovnání na prázdné stránce (CSP aplikace nepustí obrázky data:)
+                    const scratch = await context.newPage();
+                    const diff = await scratch.evaluate(async ([a, b]) => {
+                        const load = async (b64) => { const im = new Image(); im.src = `data:image/png;base64,${b64}`; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
+                        const [p, q] = [await load(a), await load(b)];
+                        let sum = 0; let max = 0;
+                        for (let i = 0; i < p.length; i += 4) { const d = (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2])) / 3; sum += d; max = Math.max(max, d); }
+                        return { mean: sum / (p.length / 4), max };
+                    }, [shown.toString('base64'), hidden.toString('base64')]);
+                    await scratch.close();
+                    assert.ok(diff.mean < 3 && diff.max < 40, `výřez listu sedí na pozadí (${JSON.stringify(clip)}: ${JSON.stringify(diff)})`);
+                }
+                await shot(tab, 'dub-listy-den-vanoce');
+            }
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
 });

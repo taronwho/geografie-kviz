@@ -2921,8 +2921,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-live-sun i:nth-child(11) { left: 75%; top: 30%; }
 .hn-live-sun i:nth-child(12) { left: 52%; top: 40%; }
 @media (prefers-reduced-motion: no-preference) {
-    .hn-live-aurora i:nth-child(odd) { animation: hnSway 9s ease-in-out infinite alternate; }
-    .hn-live-aurora i:nth-child(even) { animation: hnSway 13s ease-in-out infinite alternate-reverse; }
+    .hn-live-aurora i:nth-child(odd) { animation: hnCardSway 9s ease-in-out infinite alternate; }
+    .hn-live-aurora i:nth-child(even) { animation: hnCardSway 13s ease-in-out infinite alternate-reverse; }
     .hn-live-amber i:nth-child(1) { animation: hnGloss 6s ease-in-out infinite alternate; }
     .hn-live-amber i:nth-child(n+2) { animation: hnDrift 8s ease-in-out infinite alternate; }
     .hn-live-amber i:nth-child(3n) { animation-delay: -3s; }
@@ -2938,11 +2938,12 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-live-sun i:nth-child(1) { animation: hnSpin 60s linear infinite; }
     .hn-live-sun i:nth-child(2) { animation: hnSpin 90s linear infinite reverse; }
     .hn-live-sun i:nth-child(3) { animation: hnPulse 4s ease-in-out infinite alternate; }
-    .hn-live-sun i:nth-child(n+4) { animation: hnRise 5s linear infinite; }
+    .hn-live-sun i:nth-child(n+4) { animation: hnCardRise 5s linear infinite; }
     .hn-live-sun i:nth-child(2n+4) { animation-delay: -2.5s; }
     .hn-live-sun i:nth-child(3n+4) { animation-delay: -4s; }
 }
-@keyframes hnSway { from { transform: translateX(-3%) skewX(-3deg); opacity: 0.75; } to { transform: translateX(3%) skewX(3deg); opacity: 1; } }
+/* Názvy animací karet jsou vlastní (hnCard…): stejně pojmenované @keyframes by přepsaly houpání listů (hnSway) a obláček léku (hnRise) ve scéně */
+@keyframes hnCardSway { from { transform: translateX(-3%) skewX(-3deg); opacity: 0.75; } to { transform: translateX(3%) skewX(3deg); opacity: 1; } }
 @keyframes hnGloss { from { opacity: 0.5; transform: rotate(-14deg) translateX(-4%); } to { opacity: 1; transform: rotate(-14deg) translateX(6%); } }
 @keyframes hnDrift { from { transform: translateY(0); opacity: 0.5; } to { transform: translateY(-140%); opacity: 1; } }
 @keyframes hnGlint { from { opacity: 0.1; transform: scale(0.6) rotate(0); } to { opacity: 1; transform: scale(1.1) rotate(45deg); } }
@@ -2950,4 +2951,4 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnOrbitB { from { transform: rotate(24deg) scaleY(0.26) rotate(0); } to { transform: rotate(24deg) scaleY(0.26) rotate(360deg); } }
 @keyframes hnSpin { to { transform: rotate(360deg); } }
 @keyframes hnPulse { from { transform: scale(0.96); opacity: 0.75; } to { transform: scale(1.04); opacity: 1; } }
-@keyframes hnRise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-900%); opacity: 0; } }
+@keyframes hnCardRise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-900%); opacity: 0; } }
