@@ -15,20 +15,21 @@ const ago = (n) => Nest.addDays(DAY, -n);
 const adult = (sp, extra = {}) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(90), hatched: ago(83), grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: 'Tvor', nameAt: 1, pet: '', w: 'forest', at: 2, adult: ago(13), end: '', endDay: '', endCare: '', pe: -1, peAt: 0, sb: { m: 4, o: 4, h: 4, p: 4 }, ...extra });
 const base = (c, extra = {}) => ({ v: Nest.VERSION, seed: 'kartyseed', start: ago(100), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 1000 } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }, ...extra });
 
-test('jediná tabulka vzácností: 30 stylů, 8 vzácností, styly 26–30 jen v nejvyšších dvou, šance každého sloupce dají 100 %', () => {
-    assert.equal(Cards.TIERS.length, 8);
-    assert.deepEqual(Cards.TIERS.map(t => t.name), ['Základní', 'Obyčejná', 'Neobvyklá', 'Vzácná', 'Epická', 'Legendární', 'Extrémně vzácná', 'Neuvěřitelně vzácná']);
-    assert.equal(Object.keys(Cards.STYLE_TIER).length, 30);
+test('jediná tabulka vzácností: 35 stylů, 9 vzácností, styly 26–35 jen v nejvyšších třech, šance každého sloupce dají 100 %', () => {
+    assert.equal(Cards.TIERS.length, 9);
+    assert.deepEqual(Cards.TIERS.map(t => t.name), ['Základní', 'Obyčejná', 'Neobvyklá', 'Vzácná', 'Epická', 'Legendární', 'Extrémně vzácná', 'Neuvěřitelně vzácná', 'Mega vzácná']);
+    assert.equal(Object.keys(Cards.STYLE_TIER).length, 35);
     assert.deepEqual(Object.keys(Cards.STYLE_TIER).sort(), Object.keys(Cards.STYLE_NO).sort());
-    assert.deepEqual(Object.values(Cards.STYLE_NO).sort((a, b) => a - b), Array.from({ length: 30 }, (_, k) => k + 1));
+    assert.deepEqual(Object.values(Cards.STYLE_NO).sort((a, b) => a - b), Array.from({ length: 35 }, (_, k) => k + 1));
+    assert.deepEqual(Cards.stylesIn('mega'), ['mlhovina', 'zrcadla', 'bourka', 'vodopad', 'strom']);
     for (const t of Cards.TIER_IDS) assert.ok(Cards.stylesIn(t).length >= 2, `${t} má styly`);
     assert.deepEqual(Cards.stylesIn('neuveritelna'), ['klenot', 'koruna']);
     assert.deepEqual(Cards.stylesIn('extremni'), ['polarni', 'jantar', 'geoda']);
     for (const [cls, def] of Object.entries(Cards.CLASSES)) {
-        assert.equal(def.chances.length, 8, cls);
+        assert.equal(def.chances.length, 9, cls);
         assert.ok(Math.abs(def.chances.reduce((a, b) => a + b, 0) - 100) < 1e-9, `${cls}: součet 100 %`);
     }
-    assert.deepEqual(Cards.CLASSES.sova.chances, [55, 25, 12, 5, 2.3, 0.6, 0.08, 0.02]);
+    assert.deepEqual(Cards.CLASSES.sova.chances, [55, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005]);
     assert.equal(Cards.classOf('bezne'), 'sova');
     assert.equal(Cards.classOf('vzacne'), 'sovaVzacna');
     assert.equal(Cards.classOf('super', 'bezne'), 'super');
@@ -39,15 +40,14 @@ test('jediná tabulka vzácností: 30 stylů, 8 vzácností, styly 26–30 jen v
     const floored = Cards.chancesFor('sova', 'vzacna');
     assert.deepEqual(floored.slice(0, 3), [0, 0, 0]);
     assert.equal(floored[3], 97);
-    assert.deepEqual(floored.slice(6), [0.08, 0.02]);
+    assert.deepEqual(floored.slice(6), [0.075, 0.02, 0.005]);
     assert.ok(Math.abs(floored.reduce((a, b) => a + b, 0) - 100) < 1e-9);
 });
 
-test('všech 30 stylů v registru kreslení: kreslicí funkce, písma s licencí a soubory, obrázky ze stejného původu', () => {
-    // nest-card-styles.js se v prohlížeči zapíše do MudrlantNestCard; tady stejný registr přes self
+test('všech 35 stylů v registru kreslení: kreslicí funkce, písma s licencí a soubory, obrázky ze stejného původu', () => {
+    // nest-card-styles.js a nest-card-mega.js se v prohlížeči zapíšou do MudrlantNestCard; tady stejný registr přes self
     global.self = { MudrlantNestCard: Card, MudrlantNestCards: Cards };
-    delete require.cache[require.resolve('../nest-card-styles.js')];
-    require('../nest-card-styles.js');
+    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js']) { delete require.cache[require.resolve(file)]; require(file); }
     delete global.self;
     const Licence = require('../licence.js');
     const families = new Set(Licence.FONTS.map(f => f.family));
@@ -58,13 +58,28 @@ test('všech 30 stylů v registru kreslení: kreslicí funkce, písma s licencí
         assert.ok(style.name && !/…/.test(style.name), style.id);
         for (const key of style.fonts) { assert.ok(Card.FONTS[key], `${style.id}: ${key}`); assert.ok(families.has(Card.FONTS[key].family), `licence ${key}`); }
     }
-    // Animované jsou jen nejvzácnější styly 26–30
-    assert.deepEqual(Object.values(Card.CARD_STYLES).filter(s => s.live).map(s => s.id).sort(), ['geoda', 'jantar', 'klenot', 'koruna', 'polarni']);
-    const src = fs.readFileSync(path.join(ROOT, 'nest-card-styles.js'), 'utf8');
-    for (const asset of new Set(src.match(/icons\/[a-z0-9/_.-]+\.webp/g))) assert.ok(fs.existsSync(path.join(ROOT, asset)), asset);
-    assert.doesNotMatch(src, /https?:\/\//, 'žádné obrázky ani písma odjinud');
-    assert.doesNotMatch(src, /…/);
-    assert.doesNotMatch(src, /ctx\.filter|\.filter = /, 'ctx.filter Safari neumí');
+    // Animované jsou jen nejvzácnější styly 26–35, každý se svou vrstvou v okně (nest-cards-ui.js LIVE, src/input.css .hn-live-*)
+    assert.deepEqual(Object.values(Card.CARD_STYLES).filter(s => s.live).map(s => s.id).sort(), ['bourka', 'geoda', 'jantar', 'klenot', 'koruna', 'mlhovina', 'polarni', 'strom', 'vodopad', 'zrcadla']);
+    const Ui = require('../nest-cards-ui.js');
+    const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
+    for (const s of Object.values(Card.CARD_STYLES).filter(x => x.live)) { assert.ok(Ui.LIVE[s.live] > 0, s.id); assert.match(css, new RegExp(`\\.hn-live-${s.live} i`), s.id); }
+    for (const file of ['nest-card-styles.js', 'nest-card-mega.js']) {
+        const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+        for (const asset of new Set(src.match(/icons\/[a-z0-9/_.-]+\.webp/g))) assert.ok(fs.existsSync(path.join(ROOT, asset)), asset);
+        assert.doesNotMatch(src, /https?:\/\//, 'žádné obrázky ani písma odjinud');
+        assert.doesNotMatch(src, /…/);
+        assert.doesNotMatch(src, /ctx\.filter|\.filter = /, 'ctx.filter Safari neumí');
+    }
+    // Mega vzácné styly kreslí přes malovaný podklad (líně načtený, rozumná velikost, ne v předem ukládaných souborech sw.js)
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    for (const id of Cards.stylesIn('mega')) {
+        const bg = `icons/karty/mega-${id}.webp`;
+        assert.equal(Card.CARD_STYLES[id].rarity, 'mega');
+        assert.ok(fs.statSync(path.join(ROOT, bg)).size < 350 * 1024, `${bg}: rozumná velikost`);
+        assert.ok(!sw.includes(bg) && !sw.includes('icons/karty/mega'), 'podklad se načte líně');
+    }
+    assert.match(sw, /'nest-card-mega\.js'/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /<script src="nest-card-mega\.js" defer><\/script>/);
 });
 
 test('los ze semínka: stejný na všech zařízeních, karta při dospělosti, nasadí se; vzpomínky a mláďata kartu nedostanou', () => {
@@ -194,9 +209,9 @@ test('leštění: o stupeň, za peříčka a úkol (3 dny v kvízu), nejvýš 1�
     assert.equal(week.reason, 'Další leštění půjde za 3 dny.');
     assert.equal(week.wait, 3);
     assert.ok(Nest.cardView(s2, 'kal', Nest.addDays(DAY, 10)).polish.can, 'po 7 dnech s novým úkolem znovu');
-    // Legendární je nejvyšší stupeň leštění, Extrémně a Neuvěřitelně vzácné se leštěním nezískají
+    // Legendární je nejvyšší stupeň leštění, Extrémně, Neuvěřitelně a Mega vzácné se leštěním nezískají
     const top = (style) => Nest.parse({ ...st, c: { ...st.c, kal: { ...st.c.kal, kr: { ...st.c.kal.kr, s: { [style]: DAY } }, card: style } } });
-    for (const style of ['folie', 'polarni', 'koruna']) {
+    for (const style of ['folie', 'polarni', 'koruna', 'mlhovina', 'strom']) {
         const p = Nest.cardView(top(style), 'kal', Nest.addDays(DAY, 3)).polish;
         assert.equal(p.can, false, style);
         assert.equal(p.options.length, 0);
@@ -327,4 +342,66 @@ test('póza tvora na kartě: ze semínka (88/10/2 % oči, 5 % moment, 15 % zrcad
     // Bez křídel moment k nejde
     st = Nest.settle(Nest.parse(base({ zel: adult('zelvicka', { w: 'forest' }) })), DAY, 10).state;
     assert.equal(Nest.devPose(st, DAY, 'zel', { a: 'k' }, 15).ok, false);
+});
+
+test('Mega vzácná: šance 1 : 20 000 u běžné sovy a víc u vzácnějších tvorů, součty sedí, pojistka ji nemění, leštěním nejde', () => {
+    const at = Cards.tierIndex('mega');
+    assert.equal(at, Cards.TIERS.length - 1, 'nejvyšší vzácnost');
+    assert.equal(Cards.tierName('mega'), 'Mega vzácná');
+    const mega = Object.fromEntries(Object.entries(Cards.CLASSES).map(([cls, def]) => [cls, def.chances[at]]));
+    assert.deepEqual(mega, { sova: 0.005, sovaVzacna: 0.02, super: 0.04, barva: 0.08, trpyt: 0.3 });
+    assert.equal(Math.round(100 / mega.sova), 20000, 'běžná sova 1 : 20 000');
+    const order = ['sova', 'sovaVzacna', 'super', 'barva', 'trpyt'];
+    for (let k = 1; k < order.length; k++) assert.ok(mega[order[k]] > mega[order[k - 1]], `${order[k]} má větší šanci`);
+    for (const [cls, def] of Object.entries(Cards.CLASSES)) {
+        assert.ok(Math.abs(def.chances.reduce((a, b) => a + b, 0) - 100) < 1e-9, `${cls}: součet 100 %`);
+        assert.ok(def.chances[at] < def.chances[at - 1], `${cls}: Mega vzácná je vzácnější než Neuvěřitelně`);
+        // Pojistka nemění tři nejvyšší vzácnosti, součet zůstane 100 %
+        for (const floor of ['vzacna', 'epicka']) {
+            const ch = Cards.chancesFor(cls, floor);
+            assert.deepEqual(ch.slice(at - 2), def.chances.slice(at - 2), `${cls} s pojistkou ${floor}`);
+            assert.ok(Math.abs(ch.reduce((a, b) => a + b, 0) - 100) < 1e-9);
+        }
+    }
+    assert.ok(!Cards.PITY.some(p => Cards.tierIndex(p.tier) >= Cards.tierIndex('extremni')), 'pojistka nezaručuje nejvyšší tři');
+    // Los ze semínka: zhruba 1 : 20 000 u sovy (2 miliony losů by trvaly; stačí, že vzácnější tvor má víc a nic nepadne bez důvodu)
+    let hits = 0;
+    for (let k = 0; k < 40000; k++) if (Cards.roll('mega', `t${k}`, 'd', 'trpyt', '', DAY).t === 'mega') hits++;
+    assert.ok(hits > 60 && hits < 200, `třpytivý tvor asi 0,3 % (${hits} ze 40 000)`);
+    let owl = 0;
+    for (let k = 0; k < 40000; k++) if (Cards.roll('mega', `t${k}`, 'd', 'sova', '', DAY).t === 'mega') owl++;
+    assert.ok(owl <= 8, `běžná sova skoro nikdy (${owl} ze 40 000)`);
+    // Leštění: Mega vzácná nikdy není v nabídce ani cílem, z ní se už neleští
+    assert.equal(Cards.POLISH_TOP, 'legendarni');
+    assert.equal(Cards.POLISH_COST.mega, undefined);
+    const kr = (style) => ({ r: [{ k: 'd', d: '2026-11-01', s: style, t: Cards.tierOf(style) }], s: { [style]: '2026-11-01' }, q: ['2026-11-02', '2026-11-03', '2026-11-04'] });
+    for (const style of Cards.STYLE_IDS) {
+        const p = Cards.polishInfo('seed', 'x', { kr: kr(style) }, '2026-11-20', 99999);
+        assert.ok(!p.options.some(id => Cards.tierOf(id) === 'mega'), `${style}: Mega vzácná se leštěním nezíská`);
+        if (p.to) assert.notEqual(p.to, 'mega');
+    }
+    const fromMega = Cards.polishInfo('seed', 'x', { kr: kr('strom') }, '2026-11-20', 99999);
+    assert.equal(fromMega.can, false);
+    assert.equal(fromMega.reason, 'Tahle karta je tak vzácná, že se už leštit nedá.');
+    // Okno: štítek, šance s „1 : 20 000“, odhalení s tmou a duhovým výbuchem, živé vrstvy
+    const Ui = require('../nest-cards-ui.js');
+    assert.equal(Ui.pct(0.005), '0,005');
+    assert.equal(Ui.odds(0.005), '1 : 20\u00a0000');
+    assert.equal(Ui.odds(1.5), '');
+    const odds = Ui.oddsHtml({ chances: Cards.chancesFor('sova') });
+    assert.match(odds, /data-odds-tier="mega"/);
+    assert.match(odds, /0,005 %/);
+    assert.match(odds, /1 : 20\u00a0000/);
+    assert.match(Ui.chip('mega'), /hn-tier-mega[^>]*>Mega vzácná</);
+    const html = Ui.revealHtml({ name: 'Mlhovina', roll: { k: 'd', d: DAY, s: 'mlhovina', t: 'mega' }, styles: { mlhovina: { name: 'Kosmická mlhovina' } }, chance: 0.005, logo: 'icons/logo.webp' });
+    for (const part of ['hn-reveal-mega', 'hn-reveal-high', 'hn-reveal-top', 'hn-reveal-dark', 'hn-reveal-burst', 'hn-reveal-title-mega', 'Šance na tuto vzácnost byla 0,005 % (1 : 20\u00a0000).']) assert.ok(html.includes(part), part);
+    assert.doesNotMatch(html, /style="/);
+    for (const kind of ['nebula', 'mirror', 'storm', 'falls', 'tree']) assert.equal((Ui.liveHtml(kind).match(/<i><\/i>/g) || []).length, Ui.LIVE[kind]);
+    const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
+    for (const part of ['.hn-tier-mega', '.hn-reveal-dark', '.hn-reveal-burst', '@keyframes hnMegaBurst', '@keyframes hnGalaxy', '@keyframes hnStormFlash']) assert.ok(css.includes(part), part);
+    // Animace mega vrstev a odhalení jen v prefers-reduced-motion: no-preference (omezit pohyb = statické)
+    const mega2 = css.slice(css.indexOf('/* ===== Mega vzácná'), css.indexOf('@keyframes hnGemPulse'));
+    const outside = mega2.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, '');
+    assert.doesNotMatch(outside, /animation:/, 'animace jen bez omezení pohybu');
+    assert.doesNotMatch(mega2.replace(/@keyframes[^\n]*/g, ''), /transition: (?!opacity|transform)/);
 });

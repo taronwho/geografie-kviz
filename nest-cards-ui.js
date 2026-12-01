@@ -13,7 +13,10 @@
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
     const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
-    const pct = (v) => (v >= 1 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100)).replace('.', ',');
+    // Procenta: od 1 % na desetiny, pod 1 % na setiny, pod 0,1 % na tisíciny (Mega vzácná u sovy 0,005 %)
+    const pct = (v) => String(v >= 1 ? Math.round(v * 10) / 10 : v >= 0.1 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000).replace('.', ',');
+    // „1 : 20 000“ u šancí pod 0,1 % (čitelnější než malé procento); mezera po tisících je nezlomitelná
+    const odds = (v) => (v > 0 && v < 0.1 ? `1 : ${String(Math.round(100 / v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}` : '');
     // Štítek vzácnosti stylu (barva vzácnosti, tmavé písmo: čitelné světle i tmavě)
     const chip = (tier, extra = '') => `<span data-tier="${esc(tier)}" class="hn-tier hn-tier-${esc(tier)} inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-black leading-none ${extra}">${esc(Cards.tierName(tier))}</span>`;
     const styleName = (styles, id) => (styles[id] ? styles[id].name : id);
@@ -21,11 +24,13 @@
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 
     // ----- Odhalení karty: rub s logem se zatřese, klepnutí ho otočí (při „omezit pohyb“ prolnutí). Barva záblesku napoví vzácnost. -----
-    const HIGH = ['legendarni', 'extremni', 'neuveritelna'];
+    const HIGH = ['legendarni', 'extremni', 'neuveritelna', 'mega'];
     const revealHtml = ({ name, roll, styles, chance, logo, intro = '' }) => {
         const tier = roll.t;
         const high = HIGH.includes(tier);
-        const top = tier === 'extremni' || tier === 'neuveritelna';
+        const top = tier === 'extremni' || tier === 'neuveritelna' || tier === 'mega';
+        // Mega vzácná: nejdramatičtější odhalení – karta potemní, pak výbuch duhového světla (src/input.css .hn-reveal-mega)
+        const mega = tier === 'mega';
         // intro = text okna Dospělost (karta za dospělost se odhalí přímo v něm)
         return `<div data-card-reveal="${esc(tier)}" data-kind="${esc(roll.k)}" class="flex flex-col items-center gap-2">
             ${intro ? `<p class="w-full text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(intro)}</p>` : ''}
@@ -39,12 +44,13 @@
                     <span class="hn-reveal-front" data-card-box><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></span>
                 </span>
                 ${high ? `<span class="hn-reveal-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : ''}
+                ${mega ? '<span class="hn-reveal-dark" aria-hidden="true"></span><span class="hn-reveal-burst" aria-hidden="true"></span>' : ''}
             </button>
             </div>
             <div data-reveal-info class="hn-reveal-info flex w-full flex-col items-center gap-1 text-center">
-                ${top ? `<p class="hn-reveal-title text-[15px] font-black uppercase tracking-[.2em]">${esc(Cards.tierName(tier))}</p>` : ''}
+                ${top ? `<p class="hn-reveal-title${mega ? ' hn-reveal-title-mega' : ''} text-[15px] font-black uppercase tracking-[.2em]">${esc(Cards.tierName(tier))}</p>` : ''}
                 <p class="hn-ink flex flex-wrap items-center justify-center gap-1.5 text-[14px] font-black">${chip(tier)}<span>${esc(styleName(styles, roll.s))}</span></p>
-                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Šance na tuto vzácnost byla ${pct(chance)} %.</p>
+                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Šance na tuto vzácnost byla ${pct(chance)} %${odds(chance) ? ` (${odds(chance)})` : ''}.</p>
             </div>
             <div class="grid w-full grid-cols-2 gap-2">
                 ${roll.k === 'm'
@@ -56,7 +62,7 @@
 
     // ----- Šance (otevřeně, žádné skryté): jedna věta a tabulka pro vzácnost tvora -----
     const oddsHtml = (view) => {
-        const rows = Cards.TIERS.map((t, k) => `<li data-odds-tier="${t.id}" class="flex min-h-[1.75rem] items-center justify-between gap-2 border-b border-black/5 py-0.5 last:border-0 dark:border-white/10">${chip(t.id)}<span class="hn-ink text-[13px] font-black tabular-nums">${pct(view.chances[k])} %</span></li>`).join('');
+        const rows = Cards.TIERS.map((t, k) => `<li data-odds-tier="${t.id}" class="flex min-h-[1.75rem] items-center justify-between gap-2 border-b border-black/5 py-0.5 last:border-0 dark:border-white/10">${chip(t.id)}<span class="hn-ink text-right text-[13px] font-black tabular-nums">${pct(view.chances[k])} %${odds(view.chances[k]) ? `<span class="hn-ink-2 block text-[10.5px] font-bold leading-none">${odds(view.chances[k])}</span>` : ''}</span></li>`).join('');
         return `<div data-card-odds class="flex flex-col gap-2">
             <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Když tvor dospěje, dostane kartu. Čím vzácnější tvor, tím větší šance na vzácnou kartu.</p>
             <ul class="hn-panel flex flex-col rounded-2xl px-3 py-1">${rows}</ul>
@@ -140,7 +146,9 @@
     };
 
     // ----- Animované vrstvy nad náhledem nejvzácnějších stylů (v PNG pro sdílení jsou nehybně nakreslené) -----
-    const LIVE = { aurora: 4, amber: 9, geode: 7, cosmic: 12, sun: 12 };
+    // Mega vzácné styly 31–35: nebula (otáčející se galaxie, blikající hvězdy), mirror (přejíždějící odlesk), storm (občasný blesk),
+    // falls (tekoucí voda, třpytivá duha), tree (třpytivé listí, pulzující drahokamy)
+    const LIVE = { aurora: 4, amber: 9, geode: 7, cosmic: 12, sun: 12, nebula: 12, mirror: 5, storm: 8, falls: 9, tree: 14 };
     const liveHtml = (kind) => (LIVE[kind] ? `<span data-card-live="${kind}" class="hn-live hn-live-${kind}" aria-hidden="true">${'<i></i>'.repeat(LIVE[kind])}</span>` : '');
-    return { chip, revealHtml, oddsHtml, stylesHtml, polishHtml, polishFxHtml, albumHtml, liveHtml, pct, KIND_TEXT, HIGH };
+    return { chip, revealHtml, oddsHtml, stylesHtml, polishHtml, polishFxHtml, albumHtml, liveHtml, pct, odds, KIND_TEXT, HIGH, LIVE };
 });

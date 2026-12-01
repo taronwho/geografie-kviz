@@ -247,7 +247,7 @@
         { id: 'hnizdo-stavba', icon: 'hammer', after: 7, title: 'Stavba dalších hnízd', text: 'Za hraní a péči sbíráš větvičky, mech a chomáčky vlny. Z nich postavíš po třech etapách hnízdo v lípě u potoka a pak ve skalním výklenku. V každém hnízdě může růst jeden tvor, takže vychováš víc tvorů naráz. Stavbu najdeš na cedulce v Hnízdě.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Karty tvorů (oddíl 24, nest-cards.js): kdo má v lese aspoň jednoho dospělého
-        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden ze 30 stylů, některé jsou vzácnější. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
+        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden ze 35 stylů, některé jsou vzácnější, ty Mega vzácné padají jen výjimečně. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',

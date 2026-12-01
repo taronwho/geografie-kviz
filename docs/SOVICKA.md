@@ -870,13 +870,31 @@ nekupuje se a nic se neztrácí.
   Kalam, Patrick Hand, Shantell Sans, Bebas Neue, Playfair Display, UnifrakturMaguntia, Lilita One, JetBrains Mono, Fredoka, Comfortaa,
   Dancing Script, Chakra Petch, Rubik) jsou nezměněná woff2 z Google Fonts pod SIL OFL 1.1 (`licence.html`, `licence.js`,
   `fonts/OFL.txt`) a načtou se jen pro styl, který se právě kreslí.
-- **8 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná. Zařazení
+- **Mega vzácná (1. 12. 2026, přání hráče)**: nová nejvyšší, 9. vzácnost s 5 styly 31–35 (`nest-card-mega.js`): **Kosmická
+  mlhovina** (temný kovový rám se zářícími souhvězdími, průhled do vesmíru se spirální galaxií; výrazně jiná než 29 Kosmický klenot:
+  žádné zlato ani planety), **Zrcadlový labyrint** (stříbrný rám, nekonečné odrazy), **Bouřkové nebe** (tvor na vrcholu skály nad
+  mraky, blesky, kované stříbro s bouřkovými krystaly), **Duhový vodopád** (tvor na mechové skále pod vodopádem s duhou, rám z mechu,
+  květin a perel) a **Strom života** (zlatý strom, kořeny a větve tvoří rám, drahokamy místo plodů). Pozadí s rámem a ornamenty jsou
+  malované podklady z ElevenLabs (`icons/karty/mega-*.webp`, 1080 × 1512, prompty `docs/OBRAZKY.md` oddíl 58, načtou se líně, ne
+  v předem ukládaných souborech `sw.js`); tvora, duhový štítek Mega vzácná, jméno, vlastnosti (hvězdy, kosočtverce, blesky, perly,
+  drahokamy), talent a obor kreslí plátno přes ně na panelech, jako u ostatních stylů. Šance: běžná sova **1 : 20 000** (0,005 %),
+  vzácná sova 1 : 5 000, super tvor 1 : 2 500, vzácná barva 1 : 1 250, třpytivá barva či vzor 1 : 333 (0,3 %); ubrala se jen
+  Extrémně vzácné (0,08 → 0,075, 0,3 → 0,28, 0,7 → 0,66, 1,2 → 1,12, 3,5 → 3,2), ostatní vzácnosti beze změny, každý sloupec 100 %.
+  Okno Šance ukáže malé šance na tisíciny a „1 : 20 000“ (`CardsUi.odds`). **Pojistka na ni neplatí, leštěním nejde.** Štítek je
+  duhový přechod (`.hn-tier-mega`). **Odhalení** je nejdramatičtější: po klepnutí karta potemní, za tmou se otočí, vybuchne duhové
+  světlo, pak duhové paprsky, jiskry a duhový nápis MEGA VZÁCNÁ (`.hn-reveal-dark`, `.hn-reveal-burst`, jen transform a opacity, při
+  „omezit pohyb“ jen prolnutí). **V okně karty** (vrstvy nad plátnem): galaxie se pomalu otáčí a hvězdy v rámu blikají, přes zrcadla
+  přejíždí odlesk, občas blikne blesk a krystaly jiskří, voda teče a duha se třpytí, listí se třpytí a drahokamy pulzují; sdílený
+  PNG je statický se statickými jiskrami. Vývojář je vybere v mřížce stylů a ukáže v odhalení jako ostatní.
+- **9 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná, Mega vzácná. Zařazení
   stylů je **jediná tabulka `STYLE_TIER`** v `nest-cards.js` (id stylu → vzácnost, číslo návrhu v komentáři). Přesun stylu = přepsat
   řádek; šance platí pro vzácnost, uvnitř vzácnosti mají styly stejnou šanci, nápisy vzácnosti na kartách (Hologram, Ražba, 26–30) se
   berou z tabulky. Prázdná vzácnost (kdyby tabulka přesunula všechny její styly) předá šanci nejbližší nižší.
 - **Šance podle vzácnosti tvora** (`CLASSES`, každý sloupec 100 %): sova běžná 55/25/12/5/2,3/0,6/0,08/0,02, sova vzácná
   35/28/20/10/5/1,6/0,3/0,1, super tvor v běžné barvě 20/25/25/16/9,5/3,6/0,7/0,2, vzácná barva 10/18/25/24/15/6,5/1,2/0,3,
-  třpytivá barva či vzor 0/5/20/30/25/15/3,5/1,5. Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
+  třpytivá barva či vzor 0/5/20/30/25/15/3,5/1,5 (od 1. 12. 2026 s Mega vzácnou: sova běžná 55/25/12/5/2,3/0,6/0,075/0,02/0,005,
+  sova vzácná 35/28/20/10/5/1,6/0,28/0,1/0,02, super tvor 20/25/25/16/9,5/3,6/0,66/0,2/0,04, vzácná barva
+  10/18/25/24/15/6,5/1,12/0,3/0,08, třpytivá 0/5/20/30/25/15/3,2/1,5/0,3). Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
 - **Kdy karta padne**: jednou, když tvor dospěje (los `d`, styl se nasadí), druhý los za **milník** (Pouto 5 nebo obor ★★★ Mistr, los
   `m`, nejvýš jednou; hráč při odhalení vybere Nasadit, nebo Ponechat dosavadní). Los je ze semínka hráče a id tvora (stejný na všech
   zařízeních, nejde přelosovat). Vzpomínky a mláďata se nelosují; mládě má do dospělosti náhled v jednom ze Základních stylů.
@@ -885,7 +903,8 @@ nekupuje se a nic se neztrácí.
   protože ho hráč už viděl a sdílel, a karta nosí vyšší z obou. Kdo už milník má, dostane i druhý los hned. Takové karty se neodhalují
   okny (při prvním otevření Hnízda by jich přišla řada), ale jednou krátkou zprávou; najdou se ve Stylech karet.
 - **Pojistka proti smůle** (od 1. 12. 2026 se hráči nevysvětluje, mechanika platí dál): počítadlo losů hráče ze všech tvorů. Nejpozději každá 8. karta je
-  aspoň Vzácná, každá 25. aspoň Epická (šance nižších vzácností se přičtou zaručené); na dvě nejvyšší vzácnosti pojistka není. Los, kterému
+  aspoň Vzácná, každá 25. aspoň Epická (šance nižších vzácností se přičtou zaručené); na tři nejvyšší vzácnosti (Extrémně,
+  Neuvěřitelně a Mega vzácná) pojistka není. Los, kterému
   pojistka pomohla, má značku `p` (okno ji nezmiňuje).
 - **Odhalení**: rub s logem Mudrlanta se občas zatřese, klepnutí kartu otočí (rotateY; při „omezit pohyb“ prolnutí). Záblesk barvy
   vzácnosti, u Legendární a výš točící se paprsky a stoupající jiskry, u dvou nejvyšších delší a s nápisem vzácnosti. Pod kartou styl,
@@ -893,8 +912,8 @@ nekupuje se a nic se neztrácí.
 - **Leštění** (tlačítko Vyleštit u karty): o jeden stupeň nad nejvyšší vzácnost, kterou karta má (od Základní až po Legendární), za
   peříčka (→ Obyčejná 20, → Neobvyklá 40, → Vzácná 80, → Epická 150, → Legendární 300) **a úkol**: 3 dny se správnou odpovědí v kvízu,
   kdy je tvor doma nebo parťák (`c.kr.q`, zapisuje `Nest.note`). Nejvýš jednou za 7 dní. Hráč vybere ze **tří stylů** cílové vzácnosti
-  (nejdřív ty, které karta ještě nemá, pořadí ze semínka) s náhledy karty tvora v každém z nich, výsledek je jistý. Extrémně
-  a Neuvěřitelně vzácné styly se leštěním nezískají. Peříčka se nevracejí, nic se nerozebírá.
+  (nejdřív ty, které karta ještě nemá, pořadí ze semínka) s náhledy karty tvora v každém z nich, výsledek je jistý. Extrémně,
+  Neuvěřitelně a Mega vzácné styly se leštěním nezískají. Peříčka se nevracejí, nic se nerozebírá.
 - **Okna pro nováčka (1. 12. 2026)**: Šance je jen nadpis, věta „Když tvor dospěje, dostane kartu. Čím vzácnější tvor, tím větší
   šance na vzácnou kartu.“ a tabulka. Vyleštit: „Karta dostane vzácnější styl. Vyber si jeden ze tří.“, „Potřebuješ N peříček (máš M)
   a splněný úkol.“, úkol jen jednou („Úkol: 3 různé dny správně odpověz v kvízu, zatímco je tvor v hnízdě nebo je tvůj parťák
@@ -919,7 +938,7 @@ nekupuje se a nic se neztrácí.
   a zrcadlení `devPose`, ukázka odhalení pro zvolený styl bez uložení).
 - **Styly karty** (tlačítko Styly N): všechny styly, které karta kdy měla, klepnutím se nasadí. **Styly karet** v Albu sbírky: jen
   objevené styly seskupené podle vzácnosti a jejich počet (žádné „X z 30“); klepnutí ukáže kartu tvora, který styl má, v tom stylu.
-- **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna): v okně karty se plátno nakreslí bez
+- **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna a Mega vzácné 31–35): v okně karty se plátno nakreslí bez
   pohyblivých prvků a nad ním běží vrstvy (`.hn-live`: vlnící se záře, lesk a bublinky, blikající jiskry, planety na drahách, otáčející
   se paprsky, stoupající uhlíky; jen transform a opacity, při „omezit pohyb“ stojí). Sdílení a stažení je vždy statický PNG.
 - **Data** (`c.kr`, `nest-cards.js` clean a merge): `s` styly karty (styl → den), `r` losy `{ k, d, s, t, p }`, `l` leštění, `q` dny

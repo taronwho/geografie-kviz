@@ -3023,3 +3023,115 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnSpin { to { transform: rotate(360deg); } }
 @keyframes hnPulse { from { transform: scale(0.96); opacity: 0.75; } to { transform: scale(1.04); opacity: 1; } }
 @keyframes hnCardRise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-900%); opacity: 0; } }
+/* ===== Mega vzácná (docs/SOVICKA.md oddíl 24, 1. 12. 2026): duhový štítek, nejdramatičtější odhalení a živé vrstvy stylů 31–35 =====
+   Štítek: duhový přechod s tmavým písmem (čitelné světle i tmavě). Odhalení: po klepnutí karta potemní, za tmou se otočí a vybuchne
+   duhové světlo, pak duhové paprsky a jiskry; nápis vzácnosti duhový. Při „omezit pohyb“ jen prolnutí (tma a výbuch se neukážou). */
+.hn-tier-mega, .hn-reveal-mega { --hn-tier: #ffd36a; }
+.hn-tier-mega { background-image: linear-gradient(90deg, #ff9a9a, #ffd36a, #8ff0a4, #8fd3ff, #d1a8ff); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15), 0 0 6px rgb(255 211 106 / 0.6); }
+.hn-reveal-mega .hn-reveal-back { box-shadow: inset 0 0 0 6px #ffd36a, inset 0 0 0 9px rgb(0 0 0 / 0.35), inset 0 0 22px 10px rgb(209 168 255 / 0.55); }
+.hn-reveal-mega .hn-reveal-rays { background: repeating-conic-gradient(#ff8a8a 0deg 4deg, transparent 4deg 12deg, #ffd36a 12deg 16deg, transparent 16deg 24deg, #8ff0a4 24deg 28deg, transparent 28deg 36deg, #8fd3ff 36deg 40deg, transparent 40deg 48deg, #d1a8ff 48deg 52deg, transparent 52deg 60deg); }
+.hn-reveal-mega .hn-reveal-flash { background: radial-gradient(closest-side, #fff 20%, rgb(255 236 160 / 0.9) 40%, transparent); }
+.hn-reveal-dark { position: absolute; inset: 0; z-index: 2; border-radius: 1rem; background: radial-gradient(circle at 50% 45%, #140a2a, #020106 70%); opacity: 0; pointer-events: none; }
+.hn-reveal-burst { position: absolute; inset: -12% -8%; z-index: 3; border-radius: 9999px; background: radial-gradient(closest-side, #fff 12%, rgb(255 255 255 / 0) 55%), conic-gradient(#ff8a8a, #ffd36a, #8ff0a4, #8fd3ff, #d1a8ff, #ff8a8a); -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 72%); mask: radial-gradient(closest-side, #000 25%, transparent 72%); opacity: 0; pointer-events: none; }
+.hn-reveal-title-mega { background-image: linear-gradient(90deg, #e0434f, #e08a1c, #1fa458, #2b86e0, #8a4fe0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-reveal-mega[data-flipped] .hn-reveal-inner { transition-delay: 0.75s; }
+    .hn-reveal-mega[data-flipped] .hn-reveal-dark { animation: hnMegaDark 1.7s ease-in-out both; }
+    .hn-reveal-mega[data-flipped] .hn-reveal-burst { animation: hnMegaBurst 1.8s ease-out both; }
+    .hn-reveal-mega[data-flipped] .hn-reveal-flash { animation: hnCardFlash 1.2s ease-out 0.9s backwards; }
+    .hn-reveal-mega[data-flipped] .hn-reveal-rays { animation: hnCardRays 7s linear infinite, hnMegaRaysIn 2.8s ease-out; }
+    .hn-reveal-mega[data-flipped] .hn-reveal-sparks i { animation-duration: 2s; }
+    [data-card-reveal="mega"][data-open] .hn-reveal-info { transition-delay: 1.5s; }
+    [data-card-reveal="mega"][data-open] .hn-reveal-title { animation: hnCardTitle 1.6s ease-out 1.4s backwards; }
+}
+@keyframes hnMegaDark { 0% { opacity: 0; } 30% { opacity: 0.96; } 55% { opacity: 0.96; } 100% { opacity: 0; } }
+@keyframes hnMegaBurst { 0%, 45% { opacity: 0; transform: scale(0.1); } 62% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes hnMegaRaysIn { 0%, 50% { opacity: 0; } 100% { opacity: 0.55; } }
+
+/* Živé vrstvy mega stylů (nest-cards-ui.js LIVE): pozice v % karty podle podkladů icons/karty/mega-*.webp */
+/* 31 Kosmická mlhovina: ramena galaxie se pomalu otáčí kolem jádra (44 % × 27 %), jádro dýchá, hvězdy v rámu a v mlhovině blikají */
+.hn-live-nebula i:nth-child(1) { left: 44%; top: 27.2%; width: 74%; aspect-ratio: 1; margin: -37% 0 0 -37%; border-radius: 9999px; background: conic-gradient(transparent 0deg 30deg, rgb(214 196 255 / 0.42) 80deg, transparent 140deg 210deg, rgb(255 205 236 / 0.36) 260deg, transparent 320deg); -webkit-mask: radial-gradient(closest-side, transparent 6%, #000 22%, transparent 72%); mask: radial-gradient(closest-side, transparent 6%, #000 22%, transparent 72%); mix-blend-mode: screen; transform: rotate(-28deg) scaleY(0.45) rotate(0); }
+.hn-live-nebula i:nth-child(2) { left: 44%; top: 27.2%; width: 26%; aspect-ratio: 1; margin: -13% 0 0 -13%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 240 210 / 0.7), transparent); mix-blend-mode: screen; }
+.hn-live-nebula i:nth-child(n+3), .hn-live-mirror i:nth-child(n+3), .hn-live-storm i:nth-child(n+5), .hn-live-falls i:nth-child(n+5), .hn-live-tree i:nth-child(n+7) { width: 3.6%; aspect-ratio: 1; margin: -1.8% 0 0 -1.8%; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0.75; }
+.hn-live-nebula i:nth-child(n+3) { background: #e6f4ff; }
+.hn-live-nebula i:nth-child(3) { left: 5.9%; top: 19.8%; }
+.hn-live-nebula i:nth-child(4) { left: 94.1%; top: 25.1%; }
+.hn-live-nebula i:nth-child(5) { left: 5.6%; top: 56.9%; }
+.hn-live-nebula i:nth-child(6) { left: 94.3%; top: 66.1%; }
+.hn-live-nebula i:nth-child(7) { left: 27.8%; top: 3.4%; }
+.hn-live-nebula i:nth-child(8) { left: 74.1%; top: 3.3%; }
+.hn-live-nebula i:nth-child(9) { left: 38.9%; top: 97.1%; }
+.hn-live-nebula i:nth-child(10) { left: 64.8%; top: 97%; }
+.hn-live-nebula i:nth-child(11) { left: 13.9%; top: 16.5%; }
+.hn-live-nebula i:nth-child(12) { left: 85.2%; top: 47.6%; }
+/* 32 Zrcadlový labyrint: přes zrcadla přejíždí šikmý odlesk (bez pohybu stojí uprostřed), v rozích jiskry */
+.hn-live-mirror i:nth-child(-n+2) { left: -60%; top: -15%; width: 34%; height: 130%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent); mix-blend-mode: screen; transform: translateX(240%) rotate(18deg); opacity: 0.6; }
+.hn-live-mirror i:nth-child(2) { width: 12%; background: linear-gradient(90deg, transparent, rgb(225 230 255 / 0.55), transparent); transform: translateX(840%) rotate(18deg); }
+.hn-live-mirror i:nth-child(3) { left: 11%; top: 10.6%; }
+.hn-live-mirror i:nth-child(4) { left: 88.9%; top: 14.6%; }
+.hn-live-mirror i:nth-child(5) { left: 81.5%; top: 50.3%; }
+/* 33 Bouřkové nebe: občas blikne blesk (záblesk mraků a blesk vlevo, pak vpravo), krystaly v rozích jiskří */
+.hn-live-storm i:nth-child(-n+2) { inset: 0; opacity: 0; mix-blend-mode: screen; }
+.hn-live-storm i:nth-child(1) { background: radial-gradient(circle at 24% 26%, rgb(222 212 255 / 0.75), rgb(160 140 255 / 0.25) 35%, transparent 65%); }
+.hn-live-storm i:nth-child(2) { background: radial-gradient(circle at 80% 28%, rgb(210 225 255 / 0.7), rgb(140 170 255 / 0.22) 32%, transparent 60%); }
+.hn-live-storm i:nth-child(3), .hn-live-storm i:nth-child(4) { opacity: 0; background: linear-gradient(#fff, #d9ccff); clip-path: polygon(55% 0, 62% 0, 46% 34%, 66% 34%, 30% 100%, 26% 100%, 44% 44%, 22% 44%); }
+.hn-live-storm i:nth-child(3) { left: 14%; top: 7%; width: 13%; height: 30%; }
+.hn-live-storm i:nth-child(4) { left: 74%; top: 9%; width: 11%; height: 26%; transform: scaleX(-1); }
+.hn-live-storm i:nth-child(n+5) { background: #dcecff; }
+.hn-live-storm i:nth-child(5) { left: 8%; top: 6.3%; }
+.hn-live-storm i:nth-child(6) { left: 92%; top: 6.3%; }
+.hn-live-storm i:nth-child(7) { left: 8%; top: 93.7%; }
+.hn-live-storm i:nth-child(8) { left: 92%; top: 93.7%; }
+/* 34 Duhový vodopád: voda teče (pruhy stékají a mizí), tříšť dýchá, duha se třpytí, kapky jiskří */
+.hn-live-falls i:nth-child(-n+2) { left: 42%; top: 11%; width: 19%; height: 20%; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 3px, transparent 3px 11px); -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mix-blend-mode: screen; opacity: 0.4; }
+.hn-live-falls i:nth-child(2) { left: 44%; width: 15%; background: repeating-linear-gradient(90deg, transparent 0 5px, rgb(230 250 255 / 0.45) 5px 7px, transparent 7px 13px); }
+.hn-live-falls i:nth-child(3) { left: 30%; top: 22%; width: 42%; aspect-ratio: 1; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 255 255 / 0.4), transparent); mix-blend-mode: screen; }
+.hn-live-falls i:nth-child(4) { left: 6%; top: 15.5%; width: 88%; aspect-ratio: 1; border-radius: 9999px; background: radial-gradient(closest-side, transparent 85%, rgb(255 110 110 / 0.5) 87%, rgb(255 220 100 / 0.5) 90%, rgb(120 240 150 / 0.5) 93%, rgb(110 190 255 / 0.5) 96%, rgb(190 140 255 / 0.5) 98.5%, transparent 100%); -webkit-mask: linear-gradient(#000 40%, transparent 58%); mask: linear-gradient(#000 40%, transparent 58%); mix-blend-mode: screen; opacity: 0.5; }
+.hn-live-falls i:nth-child(n+5) { background: #f0fdff; }
+.hn-live-falls i:nth-child(5) { left: 16.7%; top: 31.1%; }
+.hn-live-falls i:nth-child(6) { left: 27.8%; top: 19.8%; }
+.hn-live-falls i:nth-child(7) { left: 50%; top: 15.2%; }
+.hn-live-falls i:nth-child(8) { left: 72.2%; top: 19.8%; }
+.hn-live-falls i:nth-child(9) { left: 83.3%; top: 31.1%; }
+/* 35 Strom života: drahokamy v rozích a v koruně pulzují, zlaté listí se třpytí */
+.hn-live-tree i:nth-child(-n+6) { width: 15%; aspect-ratio: 1; margin: -7.5% 0 0 -7.5%; border-radius: 9999px; background: radial-gradient(closest-side, var(--hn-gem), transparent); mix-blend-mode: screen; opacity: 0.6; }
+.hn-live-tree i:nth-child(1) { --hn-gem: rgb(255 80 90 / 0.8); left: 7.4%; top: 6.1%; }
+.hn-live-tree i:nth-child(2) { --hn-gem: rgb(80 255 150 / 0.8); left: 92.6%; top: 6.1%; }
+.hn-live-tree i:nth-child(3) { --hn-gem: rgb(90 140 255 / 0.8); left: 7.4%; top: 93.9%; }
+.hn-live-tree i:nth-child(4) { --hn-gem: rgb(200 110 255 / 0.8); left: 92.6%; top: 93.9%; }
+.hn-live-tree i:nth-child(5) { --hn-gem: rgb(255 190 80 / 0.7); left: 24%; top: 14%; width: 9%; margin: -4.5% 0 0 -4.5%; }
+.hn-live-tree i:nth-child(6) { --hn-gem: rgb(140 120 255 / 0.7); left: 76%; top: 14%; width: 9%; margin: -4.5% 0 0 -4.5%; }
+.hn-live-tree i:nth-child(n+7) { background: #fff3c4; }
+.hn-live-tree i:nth-child(7) { left: 23.1%; top: 11.2%; }
+.hn-live-tree i:nth-child(8) { left: 37%; top: 7.3%; }
+.hn-live-tree i:nth-child(9) { left: 63.9%; top: 7.3%; }
+.hn-live-tree i:nth-child(10) { left: 77.8%; top: 11.2%; }
+.hn-live-tree i:nth-child(11) { left: 15.7%; top: 25.1%; }
+.hn-live-tree i:nth-child(12) { left: 84.3%; top: 25.1%; }
+.hn-live-tree i:nth-child(13) { left: 30.6%; top: 16.5%; }
+.hn-live-tree i:nth-child(14) { left: 70.4%; top: 16.5%; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-live-nebula i:nth-child(1) { animation: hnGalaxy 70s linear infinite; }
+    .hn-live-nebula i:nth-child(2) { animation: hnPulse 5s ease-in-out infinite alternate; }
+    .hn-live-nebula i:nth-child(n+3), .hn-live-mirror i:nth-child(n+3), .hn-live-storm i:nth-child(n+5), .hn-live-falls i:nth-child(n+5), .hn-live-tree i:nth-child(n+7) { animation: hnGlint 2.4s ease-in-out infinite alternate; }
+    .hn-live-nebula i:nth-child(2n+3), .hn-live-storm i:nth-child(2n+5), .hn-live-falls i:nth-child(2n+5), .hn-live-tree i:nth-child(2n+7) { animation-delay: -1s; animation-duration: 1.7s; }
+    .hn-live-nebula i:nth-child(3n+3), .hn-live-falls i:nth-child(3n+5), .hn-live-tree i:nth-child(3n+7) { animation-delay: -1.9s; animation-duration: 3.1s; }
+    .hn-live-mirror i:nth-child(1) { animation: hnMirrorSweep 6.5s ease-in-out infinite; }
+    .hn-live-mirror i:nth-child(2) { animation: hnMirrorSweepThin 6.5s ease-in-out 0.35s infinite; }
+    .hn-live-storm i:nth-child(1), .hn-live-storm i:nth-child(3) { animation: hnStormFlash 7s linear infinite; }
+    .hn-live-storm i:nth-child(2), .hn-live-storm i:nth-child(4) { animation: hnStormFlash 9s linear -4s infinite; }
+    .hn-live-falls i:nth-child(1) { animation: hnFallsFlow 1.6s linear infinite; }
+    .hn-live-falls i:nth-child(2) { animation: hnFallsFlow 1.6s linear -0.8s infinite; }
+    .hn-live-falls i:nth-child(3) { animation: hnPulse 3s ease-in-out infinite alternate; }
+    .hn-live-falls i:nth-child(4) { animation: hnRainbow 4s ease-in-out infinite alternate; }
+    .hn-live-tree i:nth-child(-n+6) { animation: hnGemPulse 2.8s ease-in-out infinite alternate; }
+    .hn-live-tree i:nth-child(2n) { animation-delay: -1.4s; }
+    .hn-live-tree i:nth-child(3n) { animation-delay: -0.7s; }
+}
+@keyframes hnGalaxy { from { transform: rotate(-28deg) scaleY(0.45) rotate(0); } to { transform: rotate(-28deg) scaleY(0.45) rotate(360deg); } }
+@keyframes hnMirrorSweep { 0% { opacity: 0; transform: translateX(0) rotate(18deg); } 12% { opacity: 1; } 60% { opacity: 1; transform: translateX(520%) rotate(18deg); } 70%, 100% { opacity: 0; transform: translateX(520%) rotate(18deg); } }
+@keyframes hnMirrorSweepThin { 0% { opacity: 0; transform: translateX(0) rotate(18deg); } 12% { opacity: 1; } 60% { opacity: 1; transform: translateX(1480%) rotate(18deg); } 70%, 100% { opacity: 0; transform: translateX(1480%) rotate(18deg); } }
+@keyframes hnStormFlash { 0%, 84% { opacity: 0; } 85% { opacity: 1; } 87% { opacity: 0.15; } 89% { opacity: 0.9; } 93%, 100% { opacity: 0; } }
+@keyframes hnFallsFlow { from { transform: translateY(-8%); opacity: 0; } 30% { opacity: 0.55; } 70% { opacity: 0.55; } to { transform: translateY(14%); opacity: 0; } }
+@keyframes hnRainbow { from { opacity: 0.25; } to { opacity: 0.8; } }
+@keyframes hnGemPulse { from { opacity: 0.35; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
