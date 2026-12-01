@@ -697,7 +697,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             for (let i = 0; i < 3; i++) await sleepy.tab.click(owl);
             assert.equal((await petInfo(sleepy.tab, owl)).pet, 'rozespala');
             // Pootevřené oko je vrstva jen s jedním okem (-mrk), ne tělo s maskou přes půl obličeje (druhé oko by zprůsvitnělo)
-            assert.match(await sleepy.tab.getAttribute(`${owl} .hn-pe-wink`, 'src'), /-mrk\.webp$/, 'pootevřené oko');
+            // (od oddílu 27 může mít mladá sova nádech barevné formy: -mrk-<forma>.webp)
+            assert.match(await sleepy.tab.getAttribute(`${owl} .hn-pe-wink`, 'src'), /-mrk(-[a-z]+)?\.webp$/, 'pootevřené oko');
             assert.match(await sleepy.tab.textContent('[data-nest-fx] .hn-speech'), /^(Mhm…|Chrr…)$/);
             assert.deepEqual(sleepy.problems, []);
             await sleepy.context.close();
@@ -723,7 +724,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         const owl = '[data-nest-creature="owl"]';
         await tab.waitForSelector(`${owl} .hn-live .hn-wings[data-ready="1"]`, { timeout: 5000 });
         const src = await tab.getAttribute(`${owl} .hn-wings`, 'src');
-        assert.equal(src, 'icons/hnizdo/hnizdo-pustik-3-kridla.webp');
+        // Od oddílu 27 může mít mladý puštík nádech barevné formy (Šedá, Rezavá): přebarvený snímek, maska z původního
+        assert.match(src, /^icons\/hnizdo\/(barvy\/)?hnizdo-pustik-3-kridla(-(seda|rezava))?\.webp$/);
         assert.equal(await tab.getAttribute(`${owl} .hn-live`, 'data-cut-wings'), 'icons/hnizdo/hnizdo-pustik-3-kridla-scena.webp');
         await tab.waitForFunction(() => window.__wings.length >= 2, null, { timeout: 8000 });
         const flap = await tab.evaluate(() => window.__wings.slice(0, 2));

@@ -219,6 +219,9 @@
         // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
         { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Podobně deset barevných pamlsků z Tržnice postrčí barvu super vzácného tvora, od mláděte do dospívání. Jemný nádech je vidět už na mláděti. Barva se ustálí v dospělosti a občas je vzácná nebo třpytivá.',
             ready: (u) => Boolean(u.nest), used: () => false },
+        // Barevné formy sov (nest.js OWL_FORMS, docs/SOVICKA.md oddíl 27): kdo Hnízdo má
+        { id: 'hnizdo-sovy-formy', icon: 'feather', after: 5, title: 'Barevné formy sov', text: 'Některé sovy mají v přírodě různé barevné formy, třeba puštík šedou a rezavou. Ve hře formu trochu postrčí Kaštanová, Maková a Oříšková kulička. Ve skutečnosti ji určují geny. Vzácně vyroste i vymyšlená Měsíční sova.',
+            ready: (u) => Boolean(u.nest), used: () => false },
         // Proměna do další fáze (nest-promena.js, docs/SOVICKA.md oddíl 26): kdo Hnízdo má
         { id: 'hnizdo-promena', icon: 'sparkles', after: 6, title: 'Proměna tvora', text: 'Když tvor povyroste, při další návštěvě hnízda uvidíš jeho proměnu: zahalí se do světla a jisker a vynoří se větší, v dospělosti už ve své barvě. Kdo spěchá, proměnu klepnutím přeskočí.',
             ready: (u) => Boolean(u.nest), used: () => false },

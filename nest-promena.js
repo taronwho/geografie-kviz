@@ -25,7 +25,9 @@
         if (to >= 5) {
             const col = c && Nest.hasColors(c.sp) ? c.col || '' : '';
             const adj = col && col !== 'puvodni' ? colorAdj(col, masc) : masc ? 'dospělý' : 'dospělá';
-            return { title: `Je z ${masc ? 'něj' : 'ní'} ${adj} ${kindWord(c)}!`, sub: col && col !== 'puvodni' && Nest.COLORS[col].tier !== 'bezne' ? (Nest.COLORS[col].tier === 'vzacne' ? 'Vzácná barva' : 'Super vzácné') : '' };
+            // Sova (oddíl 27): „Je z ní Rezavá sova!“ s podtitulem „Přirozená barevná forma“, Měsíční „Super vzácné“
+            const tier = col && col !== 'puvodni' ? Nest.COLORS[col].tier : 'bezne';
+            return { title: `Je z ${masc ? 'něj' : 'ní'} ${adj} ${kindWord(c)}!`, sub: tier === 'bezne' ? '' : tier === 'vzacne' ? 'Vzácná barva' : tier === 'forma' ? 'Přirozená barevná forma' : 'Super vzácné' };
         }
         return { title: masc ? 'Povyrostl!' : 'Povyrostla!', sub: Nest.phaseNames ? Nest.phaseNames(c.sp)[to] : '' };
     };

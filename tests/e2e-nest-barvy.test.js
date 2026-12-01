@@ -184,6 +184,69 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await context.close();
     });
 
+    // Barevné formy sov (docs/SOVICKA.md oddíl 27): mladý puštík míří k Rezavé (nádech na scéně, nápověda ve Víc), Kaštanová kulička
+    // ji postrčí a Mudrlant poctivě řekne, že formu určují geny; dospělý šedý puštík v lese je v Albu s formou a pravdivou větou
+    const owlYoung = creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'kremova' }, name: 'Hůhů', gn: 30, adult: '' });
+    const rustyId = Array.from({ length: 400 }, (_, i) => `sova${i}`).find(id => Nest.rollColor('testseed', id, owlYoung) === 'rezava');
+    const owlState = () => {
+        const st = seeded(owlYoung, { sedy: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'kremova' }, name: 'Šedík', w: 'forest', adult: ago(5), col: 'seda', at: 4, pe: 2 }) });
+        st.c[rustyId] = st.c.t1;
+        delete st.c.t1;
+        st.g['test|sova'] = { d: ago(2), i: { kastany: 2 } };
+        return st;
+    };
+    for (const [viewport, colorScheme] of VIEWS) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`barevné formy sov: nádech, Kaštanová a geny, Album (${label})`, async () => {
+            const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(owlState()) });
+            await tab.click('#nest-row');
+            await tab.waitForSelector('[data-nest-screen="nest"]');
+            assert.match(await tab.getAttribute('[data-nest-creature] img', 'src'), /barvy\/hnizdo-pustik-3-rezava\.webp$/, 'nádech rezavé formy');
+            await assertFits(tab, `Hnízdo s puštíkem ${label}`);
+            await shot(tab, `sovy-hnizdo-${viewport.width}-${colorScheme}`);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-color-hint="rezava"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-nest-color-hint]'), /Už má jemný nádech do rezava\. Forma se ustálí v dospělosti\./);
+            await tab.click('#dialog-overlay [data-menu="album"]');
+            await tab.waitForSelector('#dialog-overlay [data-album-tile="pustik|seda"][data-got]');
+            assert.match(await tab.textContent('#dialog-overlay [data-album-tile="pustik|seda"]'), /Puštík\s*Šedá/);
+            assert.ok(await tab.$('#dialog-overlay [data-album-tile="pustik|seda"] img[src*="barvy/hnizdo-pustik-5-seda"]'));
+            await assertDialogFits(tab, `Album se sovou ${label}`);
+            await shot(tab, `sovy-album-${viewport.width}-${colorScheme}`);
+            await closeDialog(tab);
+            await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+            const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="kastany"]';
+            await tab.waitForSelector(card);
+            assert.match(await tab.textContent(card), /sově trochu postrčí rezavou formu/);
+            await shot(tab, `sovy-pamlsek-${viewport.width}-${colorScheme}`);
+            await tab.click(card);
+            await tab.waitForFunction(() => /určují geny/.test(document.body.textContent));
+            const state = await nestState(tab);
+            assert.equal(state.c[rustyId].tr[day], 'kastany');
+            await assertFits(tab, `Hnízdo po pamlsku ${label}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+    await t.test('Soví les: šedý puštík, forma a pravdivá věta v info o sově', async () => {
+        const { context, tab, problems } = await open({ entries: withNest(owlState()) });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.click('[data-action="nest-forest"]');
+        await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="sedy"]');
+        assert.match(await tab.getAttribute('[data-action="nest-owl"][data-id="sedy"] img', 'src'), /barvy\/hnizdo-pustik-5-seda\.webp$/);
+        await tab.click('[data-action="nest-owl"][data-id="sedy"]');
+        await tab.waitForSelector('[data-action="nest-owl-info"]');
+        await tab.click('[data-action="nest-owl-info"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-color="seda"] [data-nest-form-fact]');
+        assert.match(await tab.textContent('#dialog-overlay [data-nest-color]'), /Barva: Šedá · přirozená forma/);
+        assert.match(await tab.textContent('#dialog-overlay [data-nest-form-fact]'), /šedá nejčastější/);
+        await assertDialogFits(tab, 'Info o šedém puštíkovi');
+        await shot(tab, 'sovy-les-info-360-light');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('Soví les: tvor ve své barvě, barva v info o tvorovi', async () => {
         const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 }, entries: withNest(seeded(creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' }, adult: ago(4), col: 'ledova' }))) });
         await tab.click('#nest-row');

@@ -34,7 +34,7 @@
     // (bez historie 2 pírka všude), znamení a sériové číslo; obor podle hráčových témat. Nová pole jsou nepovinná, nic se nebere.
     // Verze 7: další hnízda ze stavby (docs/SOVICKA.md oddíl 25): nové nepovinné pole bd (postavené etapy) a materiál jako předměty
     // v odměnách; nic se nepřepočítává, kdo hnízdo ještě nestaví, nepozná změnu
-    const VERSION = 7;
+    const VERSION = 8;
     const ART = 'icons/hnizdo';
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     const ID = /^[a-z0-9-]{1,40}$/;
@@ -84,6 +84,8 @@
         zelvicka: { name: 'Želvička pro štěstí', short: 'Želvička', say: 'želvička', tier: 'super', season: 'novyrok', g: 'f', wings: false, fact: 'Želvy kladou kožovitá vejce do písku nebo do hlíny a mláďata se po vylíhnutí vyhrabou na svět sama. Některé želvy se dožívají přes sto let, a proto jsou v mnoha zemích symbolem štěstí a dlouhého života. Čtyřlístek je vzácný: najdeš ho jen mezi tisíci obyčejnými trojlístky jetele.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
+    // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
+    const OWL_IDS = SPECIES_IDS.filter(sp => SPECIES[sp].tier !== 'super');
     // Fáze 0 = vejce; GROW[i] = celkový počet dnů růstu, kdy fáze i začíná (dospělá = 70); druh může mít vlastní (SPECIES[…].grow,
     // growOf). Vejce zná druh jen u super vzácných vajec (c.sp od vzniku), běžné vejce se líhne podle GROW.
     const PHASES = ['Vejce', 'Holátko', 'Mládě', 'Mladá sova', 'Dospívající', 'Dospělá'];
@@ -276,7 +278,8 @@
     const EGG_COLORS = {
         kremova: 'Krémové', modra: 'Modré', zelena: 'Zelené', ruzova: 'Růžové', fialova: 'Fialové', hneda: 'Hnědé', zlata: 'Zlatavé', seda: 'Šedé'
     };
-    // --- Barvy tvorů (docs/SOVICKA.md oddíl 19, obrázky scripts/hnizdo-barvy.py): jen super vzácní tvorové, sovy ne ---
+    // --- Barvy tvorů (docs/SOVICKA.md oddíl 19, obrázky scripts/hnizdo-barvy.py): super vzácní tvorové; sovy od 1. 12. 2026 své skutečné
+    // barevné formy a Měsíční (oddíl 27, OWL_FORMS níže) ---
     // Barva se ustálí, když tvor dospěje (settle, rollColor), a pak se nemění; dospívající (fáze 4) má nádech barvy, ke které se kloní
     // (lean). Šance: běžné asi 70 %, vzácné 25 %, třpytivé 5 % (COLOR_CHANCE); mezi běžnými táhne barva vejce (EGG_LEAN, u super vejce
     // jeho tone) a barevné pamlsky (ITEMS[…].tone, c.tr). Vzácné a třpytivé pamlsky jen mírně podpoří (TREAT_RARE, TREAT_SHINY).
@@ -300,10 +303,61 @@
         zlata: { name: 'Zlatá třpytivá', loc: 'zlaté třpytivé', tier: 'trpytiva', hex: '#e2b236' },
         kostliva: { name: 'Kostlivá', loc: 'kostlivé', tier: 'vzor', only: ['dracek'], hex: '#2b2b33' },
         duhova: { name: 'Duhová', loc: 'duhové', tier: 'vzor', only: ['fenix'], hex: '#8a6cf0' },
-        hvezdna: { name: 'Hvězdná', loc: 'hvězdné', tier: 'vzor', only: ['axolotl'], hex: '#2d3a7a' }
+        hvezdna: { name: 'Hvězdná', loc: 'hvězdné', tier: 'vzor', only: ['axolotl'], hex: '#2d3a7a' },
+        // Sovy (docs/SOVICKA.md oddíl 27, výzkum se zdroji): skutečné barevné formy (tier 'forma') jen u druhů, které je v přírodě
+        // mají (only, váhy OWL_FORMS), a vymyšlená Měsíční (stříbřitě bílá, třpytivá, 1,5 %) pro všechny sovy. owl: super tvorům se
+        // nenabízí. Původní = jak sova vypadala dosud (puštík a výreček v přechodné šedohnědé formě, sova pálená světlá, bělavý světlý).
+        seda: { name: 'Šedá', loc: 'šedé', tier: 'forma', owl: true, only: ['pustik', 'vyrecek'], hex: '#8f9295', lean: 'do šeda' },
+        rezava: { name: 'Rezavá', loc: 'rezavé', tier: 'forma', owl: true, only: ['pustik', 'vyrecek'], hex: '#a65b2e', lean: 'do rezava' },
+        tmavoprsa: { name: 'Tmavoprsá', loc: 'tmavoprsé', tier: 'forma', owl: true, only: ['palena'], hex: '#d6a464', lean: 'do okrova' },
+        tmava: { name: 'Tmavá', loc: 'tmavé', tier: 'forma', owl: true, only: ['belavy'], hex: '#5e4838', lean: 'do kávově hněda' },
+        mesicni: { name: 'Měsíční', loc: 'měsíční', tier: 'trpytiva', owl: true, only: OWL_IDS, hex: '#dde4ee' }
     };
     const COLOR_IDS = Object.keys(COLORS);
-    const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor' };
+    const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
+    // Barevné formy sov (oddíl 27): váhy podle skutečné četnosti, kde je známá. Puštík: Zvářal 2013 (Zprávy MOS 71), 527 dospělých
+    // na Zlínsku: šedá 44 %, šedohnědá a hnědá 21 % (Původní), rezavohnědá až rezavočervená 35 %. Výreček: Parejo a kol. 2018
+    // (Španělsko): šedá 33 %, přechodná 37 % (Původní), hnědá 30 %. Sova pálená: světlá (západní T. a. alba) a tmavoprsá (u nás
+    // T. a. guttata), obě běžné, rovnoměrně. Puštík bělavý: tmavá forma u poddruhu macroura asi 12 % (vzorek 522 ptáků). Ostatní
+    // sovy formy nemají (jen Původní a Měsíční).
+    const OWL_FORMS = {
+        pustik: { puvodni: 21, seda: 44, rezava: 35 },
+        vyrecek: { puvodni: 37, seda: 33, rezava: 30 },
+        palena: { puvodni: 50, tmavoprsa: 50 },
+        belavy: { puvodni: 88, tmava: 12 }
+    };
+    // Měsíční (vymyšlená, třpytivá) padá sově s šancí 1,5 %, pamlsky ji neovlivní
+    const OWL_MOON = 0.015;
+    // Pamlsky u sov jen mírně táhnou k formě (ve skutečnosti formu určují geny, Mudrlant to řekne, OWL_TREAT_FACT): Kaštanová
+    // (k čokoládové) k rezavé a tmavé formě, Maková (k popelavé) k šedé, Oříšková (drží původní) k Původní. d dnů přidá k váze
+    // formy (v procentech) OWL_PULL · d / (d + TREAT_HALF): 40 dnů Kaštanové dá puštíkovi rezavou asi v 48 % místo 35 %.
+    const OWL_TONE = { cokoladova: ['rezava', 'tmavoprsa', 'tmava'], popelava: ['seda'], puvodni: ['puvodni'] };
+    const OWL_PULL = 30;
+    const OWL_TREAT_FACT = 'Ve skutečnosti barevnou formu sovy určují geny od rodičů a jídlem se změnit nedá. Ve hře pamlsek jen trochu postrčí, jakou formu sova dostane.';
+    // Pravdivé věty o formách (oddíl 27, každý údaj ze dvou zdrojů): druh|forma, u druhů bez forem druh|puvodni
+    const FORM_FACTS = {
+        'pustik|puvodni': 'Šedohnědý puštík je přechod mezi šedou a rezavou formou. U nás ho má asi pětina puštíků.',
+        'pustik|seda': 'Puštíci mají šedou a rezavou formu. U nás je šedá nejčastější, na Zlínsku ji měli asi čtyři puštíci z deseti.',
+        'pustik|rezava': 'Rezavá forma puštíka je teple rezavohnědá. U nás ji má asi třetina puštíků, v Británii převládá.',
+        'vyrecek|puvodni': 'Výrečci mají šedou, rezavou a přechodnou hnědošedou formu. Přechodnou má asi třetina výrečků.',
+        'vyrecek|seda': 'Šedá forma výrečka má peří šedé jako kůra stromů. Má ji asi třetina výrečků.',
+        'vyrecek|rezava': 'Rezavá forma výrečka má v peří víc rezavého barviva. V Itálii takových výrečků za posledních sto let přibylo.',
+        'palena|puvodni': 'Sova pálená se světlou, skoro bílou hrudí žije hlavně v západní a jižní Evropě.',
+        'palena|tmavoprsa': 'Sova pálená s okrovou až rezavou hrudí žije ve střední Evropě, i u nás. Samice bývají tmavší než samci.',
+        'belavy|puvodni': 'Většina puštíků bělavých je světlá, šedobílá s hnědou kresbou.',
+        'belavy|tmava': 'Tmavá, kávově hnědá forma puštíka bělavého žije hlavně v Karpatech a na Balkáně. Má ji asi jeden puštík z deseti.',
+        'sycek|puvodni': 'Sýčci barevné formy nemají. Každý má ale trochu jinou kresbu skvrn na křídlech.',
+        'kalous|puvodni': 'Kalousi barevné formy nemají. Samice bývají o něco tmavší a rezavější než samci.',
+        'pustovka|puvodni': 'Pustovky barevné formy nemají, zbarvení je ale proměnlivé: od slámově plavého po teple hnědé.',
+        'kulisek|puvodni': 'Kulíšci barevné formy nemají. Bývají od rezavě hnědých po šedavě hnědé.',
+        'rousny|puvodni': 'Sýci rousní barevné formy nemají a samec se samicí vypadají stejně. Mláďata jsou celá čokoládově hnědá.',
+        'krahujova|puvodni': 'Sovice krahujové barevné formy nemají, samec i samice jsou zbarvení stejně.',
+        'snezna|puvodni': 'Sovice sněžné barevné formy nemají. Samci bývají bělejší, samice a mladé sovy mají víc tmavých skvrn.',
+        'bradaty|puvodni': 'Puštíci bradatí barevné formy nemají, samec i samice jsou stejně šedí.',
+        'vyr|puvodni': 'Výři barevné formy nemají. Výři ze Sibiře jsou ale mnohem světlejší než naši.',
+        mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
+    };
+    const formFact = (sp, col) => (col === 'mesicni' ? FORM_FACTS.mesicni : FORM_FACTS[`${sp}|${col}`] || '');
     const COLOR_CHANCE = { trpytiva: 0.05, vzacne: 0.25 };
     const TREAT_RARE = 0.05;
     const TREAT_SHINY = 0.01;
@@ -799,9 +853,33 @@
     };
 
     // --- Barvy tvorů (COLORS): váhy, ustálení v dospělosti, nádech dospívajícího, album ---
-    const hasColors = (sp) => isSuperSp(sp);
+    // Barvy mají super vzácní tvorové a od 1. 12. 2026 i sovy (oddíl 27): sova jen Původní, své skutečné formy a Měsíční
+    const isOwlSp = (sp) => OWL_IDS.includes(sp);
+    const hasColors = (sp) => isSuperSp(sp) || isOwlSp(sp);
     const colorReady = (id, sp) => has(COLORS, id) && COLORS[id].ready !== false && (!COLORS[id].only || COLORS[id].only.includes(sp));
-    const colorsFor = (sp) => (hasColors(sp) ? COLOR_IDS.filter(id => colorReady(id, sp)) : ['puvodni']);
+    const formsOf = (sp) => Object.keys(OWL_FORMS[sp] || {}).filter(id => id !== 'puvodni');
+    const colorsFor = (sp) => (isOwlSp(sp) ? ['puvodni', ...formsOf(sp), 'mesicni'] : hasColors(sp) ? COLOR_IDS.filter(id => !COLORS[id].owl && colorReady(id, sp)) : ['puvodni']);
+    // Pamlsek, který barvu tvora opravdu postrčí: super tvorovi každý barevný, sově jen ten, který táhne k některé její formě
+    const treatWorks = (itemId, sp) => {
+        const item = ITEMS[itemId];
+        if (!item || !item.tone || !hasColors(sp)) return false;
+        if (!isOwlSp(sp)) return true;
+        const forms = Object.keys(OWL_FORMS[sp] || {});
+        return Object.keys(item.tone).some(tone => (OWL_TONE[tone] || []).some(id => forms.includes(id)));
+    };
+    const treatsFor = (sp) => TREAT_IDS.filter(id => treatWorks(id, sp));
+    // Co pamlsek udělá tvorovi (okno krmení, karta v Tržnici): barvu postrčí jen od mláděte po dospívajícího
+    const treatNote = (c, itemId) => {
+        const item = ITEMS[itemId];
+        if (!c || !c.hatched || !hasColors(c.sp)) return 'Barevný pamlsek, téhle sově jen chutná.';
+        if (!treatWorks(itemId, c.sp)) return isOwlSp(c.sp) ? (formsOf(c.sp).length ? 'Barvu téhle sovy nepostrčí, jen jí chutná.' : 'Tahle sova barevné formy nemá, pamlsek jí jen chutná.') : 'Barevný pamlsek, teď jen chutná.';
+        if (!TREAT_PHASES.includes(phaseOf(c))) return phaseOf(c) < 2 ? 'Barvu postrčí až mláděti. Teď jen chutná.' : 'Barva je ustálená, teď jen chutná.';
+        if (!isOwlSp(c.sp)) return item.note;
+        const forms = Object.keys(item.tone).flatMap(tone => OWL_TONE[tone] || []).filter(id => has(OWL_FORMS[c.sp], id));
+        return `Barevný pamlsek: sově trochu postrčí ${forms.map(id => COLORS[id].name.toLowerCase().replace(/á$/, 'ou')).join(' a ')} formu.`;
+    };
+    // Fakt od Mudrlanta, když se pamlsek započítal: u sovy poctivě, že formu určují geny
+    const treatFact = (itemId, sp) => (isOwlSp(sp) ? OWL_TREAT_FACT : ITEMS[itemId] ? ITEMS[itemId].fact : '');
     const COMMON_COLORS = COLOR_IDS.filter(id => COLORS[id].tier === 'bezne');
     // Barva vejce, jak vypadá: super vejce podle obrázku (tone), běžné podle přebarvení
     const eggTone = (eg) => (isSuperEgg(eg) ? EGG_SHAPES[eg.s].tone || 'kremova' : eg.c);
@@ -811,9 +889,16 @@
         for (const item of Object.values(c.tr || {})) for (const [col, part] of Object.entries(ITEMS[item].tone)) out[col] = (out[col] || 0) + part;
         return out;
     };
-    // Váhy běžných barev: každá 1, barva vejce +EGG_PULL, pamlsky podle počtu dnů
+    // Váhy běžných barev: každá 1, barva vejce +EGG_PULL, pamlsky podle počtu dnů. Sova: váhy forem podle skutečné četnosti
+    // (OWL_FORMS, druh bez forem jen Původní), pamlsky přidají OWL_PULL · d / (d + TREAT_HALF); barva vejce sovu netáhne.
     const colorWeights = (c) => {
         const days = treatDays(c);
+        if (isOwlSp(c.sp)) {
+            return Object.entries(OWL_FORMS[c.sp] || { puvodni: 1 }).map(([id, w]) => {
+                const d = Object.entries(OWL_TONE).reduce((sum, [tone, list]) => sum + (list.includes(id) ? days[tone] || 0 : 0), 0);
+                return [id, w + (d ? OWL_PULL * d / (d + TREAT_HALF) : 0)];
+            });
+        }
         const lean = EGG_LEAN[eggTone(c.eg)] || 'puvodni';
         return COMMON_COLORS.map(id => [id, 1 + (id === lean ? EGG_PULL : 0) + (days[id] ? TREAT_PULL * days[id] / (days[id] + TREAT_HALF) : 0)]);
     };
@@ -821,6 +906,7 @@
     const leanOf = (c) => colorWeights(c).reduce((best, item) => (item[1] > best[1] + 1e-9 ? item : best))[0];
     // Šance na vzácnou a třpytivou barvu (pamlsky je jen mírně zvednou)
     const colorChances = (c) => {
+        if (isOwlSp(c.sp)) return { trpytiva: OWL_MOON, vzacne: 0 };
         const n = Object.keys(c.tr || {}).length;
         return { trpytiva: COLOR_CHANCE.trpytiva + Math.min(TREAT_SHINY, n * 0.001), vzacne: COLOR_CHANCE.vzacne + Math.min(TREAT_RARE, n * 0.004) };
     };
@@ -829,6 +915,8 @@
         if (!hasColors(c.sp)) return 'puvodni';
         const chance = colorChances(c);
         const r = rand(seed, `${id}|barva`);
+        // Sova: Měsíční, jinak forma podle vah (skutečná četnost a pamlsky)
+        if (isOwlSp(c.sp)) return r < chance.trpytiva ? 'mesicni' : pickWeighted(colorWeights(c), rand(seed, `${id}|barva|forma`));
         const ready = colorsFor(c.sp);
         const pick = (list, key) => list[Math.floor(rand(seed, `${id}|barva|${key}`) * list.length)];
         const shiny = ready.filter(col => COLORS[col].tier === 'trpytiva' || COLORS[col].tier === 'vzor');
@@ -857,6 +945,8 @@
         if (p >= 5) return c.col || (phase === null ? 'puvodni' : fateOf(c) || leanOf(c));
         if (p < 2) return 'puvodni';
         const fate = fateOf(c);
+        // Sova (oddíl 27): nádech formy, ke které míří (osud); k Měsíční jen zajiskření, bez zapsaného osudu původní
+        if (isOwlSp(c.sp)) return fate && COLORS[fate].tier === 'forma' ? fate : 'puvodni';
         return fate && COLORS[fate] && COLORS[fate].tier === 'vzacne' ? fate : leanOf(c);
     };
     // Míří tvor k třpytivé barvě či vzoru? (jen mladší od mláděte: občas tajemně zajiskří, nic víc neprozradí)
@@ -880,7 +970,18 @@
         const phase = phaseOf(c);
         if (phase >= 5) {
             const col = c.col || 'puvodni';
-            return { col, name: COLORS[col].name, tier: COLORS[col].tier, text: '', lean: '' };
+            return { col, name: COLORS[col].name, tier: COLORS[col].tier, text: '', lean: '', fact: isOwlSp(c.sp) ? formFact(c.sp, col) : '' };
+        }
+        // Sova (oddíl 27): druh bez forem to řekne rovnou, jinak nádech formy, ke které míří; k Měsíční jen „Něco se v ní chystá.“
+        if (isOwlSp(c.sp)) {
+            const omen = omenOf(c) ? ' Něco se v ní chystá.' : '';
+            const look = colorOf(c);
+            let text;
+            if (!formsOf(c.sp).length) text = phase <= 1 ? 'Tenhle druh sovy barevné formy nemá. Kdo ví, co přinese dospělost.' : 'Tenhle druh sovy barevné formy nemá.';
+            else if (phase <= 1) text = 'Barevnou formu prozradí až dospělost. Od mláděte ji můžou trochu postrčit barevné pamlsky.';
+            else if (look !== 'puvodni') text = `${phase < 4 ? 'Už má jemný nádech' : 'Pomalu se barví'} ${COLORS[look].lean}. Forma se ustálí v dospělosti.`;
+            else text = 'Zatím drží svou původní barvu. Forma se ustálí v dospělosti.';
+            return { col: '', name: '', tier: '', text: text + omen, lean: look !== 'puvodni' ? look : '', fact: '' };
         }
         const lean = leanOf(c);
         const treats = Object.keys(c.tr || {}).length;
@@ -894,7 +995,7 @@
         else if (rare) text = phase < 4 ? 'Barva se teprve ukáže. Má zvláštní jemný nádech, kdo ví, co z něj bude.' : 'Barví se do zvláštního odstínu. Ustálí se v dospělosti.';
         else if (phase < 4) text = lean !== 'puvodni' ? `Barva se teprve ukáže. Už má jemný nádech, možná se zbarví ${COLORS[lean].lean}.` : 'Barva se teprve ukáže. Postrčit ji můžou barevné pamlsky.';
         else text = lean === 'puvodni' ? 'Zatím drží svou původní barvu. Kdo ví, třeba se v dospělosti zatřpytí…' : `Pomalu se barví ${COLORS[lean].lean}. Ustálí se v dospělosti, vzácná barva ale může všechno změnit.`;
-        return { col: '', name: '', tier: '', text: text + omen, lean: rare ? '' : lean };
+        return { col: '', name: '', tier: '', text: text + omen, lean: rare ? '' : lean, fact: '' };
     };
     // Oddíl 26: proměna do další fáze. Tvor, který od posledního pohledu hráče povyrostl (c.ps < fáze), se ve scéně promění
     // (nest-promena.js): { id, from, to, steps } (steps = fáze od viděné po dnešní, i když povyrostl o víc fází), jinak null.
@@ -913,7 +1014,8 @@
         c.ps = phaseOf(c);
         return { state, ok: true };
     };
-    // Album: co hráč už měl (state.al a tvorové v c, i ve vzpomínkách). Sovy mají jen původní barvu, počítají se od vylíhnutí.
+    // Album: co hráč už měl (state.al a tvorové v c, i ve vzpomínkách). Druh se odhalí vylíhnutím, barva (u sov forma) dospělostí;
+    // sovy z doby před formami (oddíl 27) mají v state.al druh|puvodni od vylíhnutí.
     // Vrací { list: [{ sp, seen, colors: [{ id, got }] }], have, total } (vzory bez obrázků se nepočítají ani neukazují).
     const albumKeys = (state) => {
         const out = { ...(state.al || {}) };
@@ -957,6 +1059,8 @@
         if (state.v < 3 && Object.values(state.c).some(c => c.hatched && !isAdult(c) && (inHome(c) || c.w === 'wait')) && grant(state, 'mig3|spanek', today, { i: SLEEP_START })) events.push({ kind: 'sleep-items' });
         // Verze 4: barvy tvorů. Super vzácný tvor, který dospěl dřív, zůstane, jak ho hráč zná (původní barva); mladší se zbarví v dospělosti.
         if (state.v < 4) for (const c of Object.values(state.c)) if (c.hatched && hasColors(c.sp) && !c.col && (c.adult || growth(c) >= growOf(c.sp)[5])) c.col = 'puvodni';
+        // Verze 8 (oddíl 27): barevné formy sov. Sova, která už dospěla, zůstane, jak ji hráč zná (původní); mladší dostane formu v dospělosti.
+        if (state.v < 8) for (const c of Object.values(state.c)) if (c.hatched && isOwlSp(c.sp) && !c.col && (c.adult || growth(c) >= growOf(c.sp)[5])) c.col = 'puvodni';
         // Verze 5 (oddíl 22): nic se nepřepočítává, nová pole jsou nepovinná a potřeby navíc nikdy nic nezhorší
         // Verze 6 (oddíl 23): tvorové vylíhnutí dřív dostanou schopnosti dopočítané z historie (settleSkills, migrateSkills)
         const migrate = state.v < 6;
@@ -971,7 +1075,8 @@
         if (isWinter(today) && Object.values(state.c).some(winterNeed)) grant(state, 'zima|sala', today, { i: { sala: 1 } });
         for (const [id, c] of Object.entries(state.c)) {
             // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
-            if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = rollColor(ensureSeed(state), id, c);
+            // Sova, která dospěla dřív (má adult, i z jiného zařízení se starší verzí), si nechá svůj vzhled (oddíl 27)
+            if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = isOwlSp(c.sp) && c.adult ? 'puvodni' : rollColor(ensureSeed(state), id, c);
             if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
                 delete state.c[id];
@@ -1081,7 +1186,7 @@
         const firstCare = !Object.entries(c.done).some(([n, day]) => has(NEEDS, n) && day === today);
         c.done[need] = today;
         // Barevný pamlsek: den se počítá do barvy jen super vzácnému tvorovi od mláděte po dospívajícího, nejvýš jeden za den
-        const treat = Boolean(itemId && ITEMS[itemId].tone && hasColors(c.sp) && TREAT_PHASES.includes(phaseOf(c)) && !(c.tr && c.tr[today]));
+        const treat = Boolean(itemId && treatWorks(itemId, c.sp) && TREAT_PHASES.includes(phaseOf(c)) && !(c.tr && c.tr[today]));
         if (treat) c.tr = { ...(c.tr || {}), [today]: itemId };
         // Oblíbená věc druhu (FAVS, oddíl 22): peříčko navíc a radost; poprvé se objeví (c.fv), pak ji karta ukáže se srdíčkem
         const fav = Boolean(itemId) && favOf(c.sp, need) === itemId;
@@ -1319,8 +1424,10 @@
         }
         // Barevný pamlsek: Kvíz dne a Dnešní otázky ho dají s poloviční šancí, když v hnízdě nebo krmítku roste super vzácný tvor,
         // jehož barvu pamlsek ještě ovlivní (mládě až dospívající)
-        const colorful = HOMES.some(place => { const id = homeId(state, place); const c = id && state.c[id]; return Boolean(c) && c.hatched && hasColors(c.sp) && TREAT_PHASES.includes(phaseOf(c)); });
-        if ((game === 'kviz' || game === 'dnes') && colorful && rand(seed, `${key}|pamlsek`) < TREAT_CHANCE) add(TREAT_IDS[Math.floor(rand(seed, `${key}|pamlsek|co`) * TREAT_IDS.length)]);
+        // (od oddílu 27 i sova s barevnými formami: pak jen pamlsky, které její formu postrčí)
+        const colorful = HOMES.map(place => homeId(state, place)).map(id => id && state.c[id]).find(c => Boolean(c) && c.hatched && TREAT_PHASES.includes(phaseOf(c)) && treatsFor(c.sp).length);
+        const treatPool = colorful ? treatsFor(colorful.sp) : [];
+        if ((game === 'kviz' || game === 'dnes') && colorful && rand(seed, `${key}|pamlsek`) < TREAT_CHANCE) add(treatPool[Math.floor(rand(seed, `${key}|pamlsek|co`) * treatPool.length)]);
         // Jídlo, hračka či péče podle druhu (oddíl 22): Kvíz dne a Dnešní otázky občas dají věc, která se hodí mladému tvorovi doma
         if (game === 'kviz' || game === 'dnes') {
             const young = HOMES.map(place => homeId(state, place)).map(id => id && state.c[id]).find(c => c && c.hatched && !isAdult(c));
@@ -3119,7 +3226,7 @@
         const sp = artSp(own);
         const p = Math.max(1, Math.min(5, phase));
         // Nádech mladších (oddíl 26): fáze 2–4 mají obrázky běžných a vzácných barev (vzácné slaběji), třpytivá a vzory jen dospělý
-        const ok = col && col !== 'puvodni' && colorReady(col, sp) && (p === 5 || (p >= 2 && p <= 4 && ['bezne', 'vzacne'].includes(COLORS[col].tier)));
+        const ok = col && col !== 'puvodni' && colorsFor(sp).includes(col) && (p === 5 || (p >= 2 && p <= 4 && ['bezne', 'vzacne', 'forma'].includes(COLORS[col].tier)));
         return { sp, p, col: ok ? col : '' };
     };
     // Druh, jehož obrázky se kreslí: tvor, který ještě nemá vlastní obrázky, může dostat zástupné (SPECIES[…].stand: druh), vejce stejně
@@ -3171,7 +3278,7 @@
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, growStep, markGrown, album, albumKeys, maskArt,
+        hasColors, isOwlSp, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,

@@ -223,7 +223,7 @@ test('oprava stavu: tvor v nepostaveném hnízdě uhne (vejce do skladu, mládě
 test('migrace: uložení verze 6 se nezmění (jen verze 7), nová pole projdou čištěním, cizí klíče stavby zmizí', () => {
     const old = make({ v: 6 });
     const out = Nest.settle(old, DAY, NOW).state;
-    assert.equal(out.v, 7);
+    assert.equal(out.v, Nest.VERSION, 'nejnovější verze (od oddílu 27 verze 8)');
     assert.equal(out.bd, undefined);
     assert.deepEqual(Nest.builtNests(out), ['nest']);
     assert.equal(Nest.buildInfo(out, DAY).site, 'lipa');

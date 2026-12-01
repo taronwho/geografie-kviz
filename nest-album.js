@@ -46,14 +46,16 @@
     const swatch = (col, cls = 'h-3.5 w-3.5') => (col && Nest.COLORS[col].hex
         ? `<span class="hn-swatch inline-block shrink-0 rounded-full ${cls}" data-fx-color="${Nest.COLORS[col].hex}" aria-hidden="true"></span>`
         : `<span class="hn-swatch hn-swatch-orig inline-block shrink-0 rounded-full ${cls}" aria-hidden="true"></span>`);
-    const TIER_WORD = { bezne: '', vzacne: 'vzácná barva', trpytiva: 'třpytivá, super vzácná', vzor: 'výjimečný vzor' };
+    const TIER_WORD = { bezne: '', vzacne: 'vzácná barva', trpytiva: 'třpytivá, super vzácná', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     // Řádek o barvě v info o tvorovi (Soví les, Hnízdo › Víc): dospělý ustálenou barvu, mladší tajemnou nápovědu, kam to směřuje
     const colorLine = (c) => {
         const info = Nest.colorInfo(c);
         if (!info) return '';
         if (info.col) {
             const extra = TIER_WORD[info.tier];
-            return `<p data-nest-color="${info.col}" class="flex flex-wrap items-center gap-x-1.5 text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300">${swatch(info.col)}<span>Barva: <b class="${SHINY.includes(info.tier) ? 'hn-super-text' : ''}">${esc(Nest.COLORS[info.col].name)}</b>${extra ? ` · ${esc(extra)}` : ''}</span></p>`;
+            // Sova (oddíl 27): pod barvou pravdivá věta o její formě (nebo že druh formy nemá, Měsíční je vymyšlená)
+            const fact = info.fact ? `<span data-nest-form-fact class="basis-full text-[11.5px] font-semibold leading-snug">${esc(info.fact)}</span>` : '';
+            return `<p data-nest-color="${info.col}" class="flex flex-wrap items-center gap-x-1.5 text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300">${swatch(info.col)}<span>Barva: <b class="${SHINY.includes(info.tier) ? 'hn-super-text' : ''}">${esc(Nest.COLORS[info.col].name)}</b>${extra ? ` · ${esc(extra)}` : ''}</span>${fact}</p>`;
         }
         return `<p data-nest-color-hint="${info.lean || ''}" class="flex items-start gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span class="hn-swatch hn-swatch-mystery mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[9px] font-black" aria-hidden="true">?</span><span>${esc(info.text)}</span></p>`;
     };
@@ -70,7 +72,7 @@
             </button>`;
         }).join('');
         return `<div data-treats class="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-1.5">${rows}</div>
-            <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám jen chutná.</p>`;
+            <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám s barevnými formami (puštík, výreček, sova pálená, puštík bělavý) trochu postrčí formu Kaštanová, Maková a Oříšková.</p>`;
     };
     // Okno Album: jen to, co hráč už objevil (i vypuštění a ve vzpomínkách). Neobjevené druhy ani barvy se neukazují ani nepočítají
     // (žádné siluety, žádné „X z Y“), aby každé líhnutí a každá dospělost zůstaly překvapením (přání hráče 30. 11. 2026).
@@ -79,18 +81,24 @@
         const data = Nest.album(state);
         const tile = (sp, col) => {
             const look = col === 'puvodni' ? sp : `${sp}~${col}`;
-            const name = Nest.hasColors(sp) ? Nest.COLORS[col].name : Nest.SPECIES[sp].short;
+            // Sova (oddíl 27): jméno druhu a pod ním forma (u původní nic); super tvor jen jméno barvy
+            const owl = Nest.isOwlSp(sp);
+            const name = owl ? (col === 'puvodni' ? Nest.SPECIES[sp].short : `${Nest.SPECIES[sp].short}: ${Nest.COLORS[col].name}`) : Nest.COLORS[col].name;
+            const aria = owl ? name : `${Nest.SPECIES[sp].short}: ${name}`;
             const ids = owned[`${sp}|${col}`] || [];
+            const label = owl && col !== 'puvodni'
+                ? `${esc(Nest.SPECIES[sp].short)}<span data-album-form class="hn-ink-2 block font-bold">${esc(Nest.COLORS[col].name)}</span>`
+                : esc(owl ? Nest.SPECIES[sp].short : name);
             const inner = `<span class="relative block h-11 w-11">${img(Nest.owlArt(look, 5), 'absolute inset-0 h-full w-full object-contain')}${sparkle(look)}${sparkler(look, 5, true)}</span>
-                <span class="hn-ink block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${esc(name)}</span>`;
+                <span class="hn-ink block w-full wrap-anywhere hyphens-auto text-[9.5px] font-black leading-[1.1]" lang="cs">${label}</span>`;
             return ids.length
-                ? `<button type="button" data-album-tile="${sp}|${col}" data-got data-album-card="${esc(ids.join(','))}" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}. Ukázat sběratelskou kartu`)}" class="hn-panel relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center"><i data-lucide="layers" class="hn-accent absolute right-0.5 top-0.5 h-3 w-3" aria-hidden="true"></i>${inner}</button>`
-                : `<div data-album-tile="${sp}|${col}" data-got role="img" aria-label="${esc(`${Nest.SPECIES[sp].short}: ${name}`)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center">${inner}</div>`;
+                ? `<button type="button" data-album-tile="${sp}|${col}" data-got data-album-card="${esc(ids.join(','))}" aria-label="${esc(`${aria}. Ukázat sběratelskou kartu`)}" class="hn-panel relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center"><i data-lucide="layers" class="hn-accent absolute right-0.5 top-0.5 h-3 w-3" aria-hidden="true"></i>${inner}</button>`
+                : `<div data-album-tile="${sp}|${col}" data-got role="img" aria-label="${esc(aria)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1 text-center">${inner}</div>`;
         };
-        const owls = data.list.filter(item => !Nest.hasColors(item.sp) && item.colors[0].got);
-        const creatures = data.list.filter(item => Nest.hasColors(item.sp) && item.colors.some(col => col.got));
+        const owls = data.list.filter(item => Nest.isOwlSp(item.sp) && item.colors.some(col => col.got));
+        const creatures = data.list.filter(item => Nest.isSuperSp(item.sp) && item.colors.some(col => col.got));
         const section = (title, inner) => `<section class="flex flex-col gap-1.5"><h3 class="hn-ink px-0.5 text-[13px] font-black">${esc(title)}</h3>${inner}</section>`;
-        const owlGrid = `<div class="grid grid-cols-4 gap-1">${owls.map(item => tile(item.sp, 'puvodni')).join('')}</div>`;
+        const owlGrid = `<div class="grid grid-cols-4 gap-1">${owls.flatMap(item => item.colors.filter(col => col.got).map(col => tile(item.sp, col.id))).join('')}</div>`;
         const creatureRows = creatures.map(item => `<div data-album-species="${item.sp}" class="flex flex-col gap-1">
                 <p class="hn-ink px-0.5 text-[12px] font-black">${esc(Nest.SPECIES[item.sp].name)}</p>
                 <div class="grid grid-cols-4 gap-1">${item.colors.filter(col => col.got).map(col => tile(item.sp, col.id)).join('')}</div>

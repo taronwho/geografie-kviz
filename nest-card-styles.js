@@ -1776,7 +1776,7 @@
 
     // Název vzácnosti stylu z jediné tabulky (nest-cards.js), aby nápis na kartě odpovídal zařazení
     const tierLabel = (style) => { const Cards = root.MudrlantNestCards; return Cards ? Cards.tierName(Cards.tierOf(style)) : ''; };
-    const COLOR_TIER_WORD = { bezne: 'běžná barva', vzacne: 'vzácná barva', trpytiva: 'třpytivá barva', vzor: 'výjimečný vzor' };
+    const COLOR_TIER_WORD = { bezne: 'běžná barva', vzacne: 'vzácná barva', trpytiva: 'třpytivá barva', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
 
     // ---------- Styl 19: Hologram ----------
     const drawHologram = (ctx, d, A) => {
