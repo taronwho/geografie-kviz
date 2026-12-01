@@ -52,8 +52,10 @@ const seeded = (extra = {}) => ({
     ...extra
 });
 
-const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', art = true, time = `${DAY}T10:00:00Z`, reducedMotion = 'reduce' } = {}) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
+const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', art = true, time = `${DAY}T10:00:00Z`, reducedMotion = 'reduce', hasTouch = false, random = null } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, hasTouch });
+    // Pevná náhoda (bublina „Pamatuju si“ se ukáže jen občas)
+    if (random !== null) await context.addInitScript((value) => { Math.random = () => value; }, random);
     await context.addInitScript(({ entries }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;
@@ -101,6 +103,20 @@ const assertFits = async (tab, label) => {
 // Žádný text nevyleze z cedulek a tlačítek scény (oříznutý text)
 const plaquesFit = (tab) => tab.evaluate(() => [...document.querySelectorAll('[data-nest-stage] .hn-plaque')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent.trim()));
 
+// Všechna hnízda obsazená (dub: vejce, lípa: puštík, skála: dráček, krmítko: hýlek), data posunutá do prosince (Vánoce)
+const XDAY = '2026-12-05';
+const allNests = ({ sleepy = false } = {}) => {
+    const state = seeded({ bd: { 'lipa|1': ago(40), 'lipa|2': ago(30), 'lipa|3': ago(20), 'skala|1': ago(9), 'skala|2': ago(8), 'skala|3': ago(7) } });
+    const fed = (n) => ({ hlad: ago(n), cistota: ago(n), nalada: ago(n), odpocinek: ago(n), voda: ago(n) });
+    state.c.tvor = base({ eg: { s: 'ovalne-kropenate', c: 'zlata' }, got: ago(2), done: { teplo: ago(1) }, w: 'nest', at: 1 });
+    // Puštík v lípě umí naučenou větu; sleepy = má na dnes hotovo (ve dne spí)
+    state.c.lipaegg = base({ sp: 'pustik', got: ago(30), hatched: ago(23), grown: Array.from({ length: 12 }, (_, i) => ago(12 - i)), gn: 8, done: fed(sleepy ? 0 : 1), name: 'Lístek', nameAt: 1, w: 'lipa', at: 2, ln: { [ago(2)]: 'Premier League je nejvyšší anglická fotbalová ligová soutěž.' }, lt: { [ago(2)]: 'sport' } });
+    state.c.drak = base({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: ago(40), hatched: ago(33), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 10, done: fed(1), name: 'Uhlík', nameAt: 1, w: 'skala', at: 5 });
+    state.c.hyl = base({ eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', got: ago(25), hatched: ago(20), gn: 13, done: fed(1), name: 'Červánek', nameAt: 1, w: 'krmitko', at: 6 });
+    return JSON.parse(JSON.stringify(state).replace(/\d{4}-\d{2}-\d{2}/g, d => Nest.addDays(d, 15)));
+};
+const screenOf = (place) => `#nest-${place === 'nest' ? 'screen' : place}`;
+
 test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -130,7 +146,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await tab.waitForSelector('#nest-screen [data-nest-inv]');
             const plaque = await tab.$('#nest-screen [data-action="nest-switch"][data-to="lipa"]');
             assert.ok(plaque, 'cedulka Lípa');
-            assert.match(await plaque.textContent(), /Lípa/);
+            assert.equal(await plaque.getAttribute('title'), 'Lípa');
             assert.match(await plaque.getAttribute('aria-label'), /Hnízdo v lípě.*dnes čeká na péči/);
             assert.ok(await tab.$('#nest-screen [data-switch-due]'), 'zlatá tečka: v lípě čeká péče');
             assert.equal(await tab.$$eval('#nest-screen [data-place-dots] .hn-dot', els => els.length), 2);
@@ -146,7 +162,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             assert.equal(await tab.$eval('#nest-lipa [data-nest-stage]', el => el.dataset.nestPlace), 'lipa');
             assert.match(await tab.$eval('#nest-lipa [data-nest-stage] img', el => el.getAttribute('src')), /lipa-(den|soumrak|noc)\.webp$/);
             const back = await tab.$('#nest-lipa [data-action="nest-switch"][data-to="nest"]');
-            assert.match(await back.textContent(), /Dub/);
+            assert.equal(await back.getAttribute('title'), 'Dub');
             assert.equal(await tab.$('#nest-lipa [data-action="nest-build"]'), null, 'stavba jen v dubu');
             assert.deepEqual(await plaquesFit(tab), []);
             await assertFits(tab, `Hnízdo v lípě ${viewport.width}×${viewport.height} ${colorScheme}`);
@@ -400,9 +416,9 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             return out;
         };
         for (const place of ['nest', 'lipa', 'skala', 'krmitko']) {
-            for (let i = 0; i < 5 && !(await tab.$(`#nest-${place === 'nest' ? 'screen' : place}`)); i++) {
+            if (!(await tab.$(`#nest-${place === 'nest' ? 'screen' : place}`))) {
                 await closeEvents(tab);
-                await tab.click('[data-nest-screen] [data-nest-stage] [data-action="nest-switch"]');
+                await tab.click(`[data-nest-screen] [data-nest-stage] [data-action="nest-switch"][data-to="${place}"]`);
                 await tab.waitForTimeout(1600);
             }
             const screen = `#nest-${place === 'nest' ? 'screen' : place}`;
@@ -454,5 +470,189 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         }
         assert.deepEqual(problems, []);
         await context.close();
+    });
+    // Přepínání hnízd: vpravo nahoře stejně velké cedulky všech ostatních míst (pořadí jako tečky), přejetí prstem i myší na sousední
+    // hnízdo, klepnutí na tvora dál funguje, svislý tah nepřepíná; Vánoční krmítko jen s tvorem (hýlek v lese = krmítko zmizí)
+    await t.test('přepínání hnízd: cedulky všech míst stejně velké, swipe dotykem i myší, klepnutí na tvora, krmítko jen s tvorem', async () => {
+        const order = ['nest', 'lipa', 'skala', 'krmitko'];
+        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
+            const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+            const { context, tab, problems } = await open({ state: allNests(), viewport, colorScheme, time: `${XDAY}T10:00:00Z`, reducedMotion: 'no-preference', hasTouch: true });
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('#nest-screen [data-nest-stage][data-nest-swipe]');
+            await closeEvents(tab);
+            for (const place of order) {
+                const screen = screenOf(place);
+                if (!(await tab.$(screen))) {
+                    await tab.click(`[data-nest-screen] [data-place-switch] [data-action="nest-switch"][data-to="${place}"]`);
+                    await tab.waitForSelector(`${screen} [data-nest-stage]`);
+                    await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+                    await closeEvents(tab);
+                }
+                const info = await tab.evaluate((screen) => {
+                    const stage = document.querySelector(`${screen} [data-nest-stage]`);
+                    const S = stage.getBoundingClientRect();
+                    const buttons = [...stage.querySelectorAll('[data-place-switch] [data-action="nest-switch"]')].map(b => { const r = b.getBoundingClientRect(); return { to: b.dataset.to, w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= S.left && r.right <= S.right && r.top >= S.top && r.bottom <= S.bottom, r: [r.left, r.top, r.right, r.bottom] }; });
+                    const owl = stage.querySelector('[data-nest-creature] .hn-scale').getBoundingClientRect();
+                    const dots = [...stage.querySelectorAll('[data-place-dots] .hn-dot')].map(d => d.classList.contains('hn-dot-on'));
+                    return { buttons, owl: [owl.left, owl.top, owl.right, owl.bottom], dots };
+                }, screen);
+                assert.deepEqual(info.buttons.map(b => b.to), order.filter(p => p !== place), `${label} ${place}: cedulky všech ostatních míst v pořadí`);
+                assert.ok(info.buttons.every(b => b.w === info.buttons[0].w && b.h === info.buttons[0].h && b.w >= 44 && b.h >= 44), `${label} ${place}: stejně velké cedulky ${JSON.stringify(info.buttons.map(b => [b.w, b.h]))}`);
+                assert.ok(info.buttons.every(b => b.inside), `${label} ${place}: cedulky ve scéně`);
+                const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+                // Cedulky nezakryjí tvora (nanejvýš okraj boxu, ne střední pás)
+                const owlMid = [info.owl[0] + (info.owl[2] - info.owl[0]) * 0.25, info.owl[1], info.owl[2] - (info.owl[2] - info.owl[0]) * 0.25, info.owl[3]];
+                for (const b of info.buttons) assert.equal(overlap(b.r, owlMid), 0, `${label} ${place}: cedulka ${b.to} nezakryje tvora`);
+                assert.deepEqual(info.dots, order.map(p => p === place), `${label} ${place}: tečky`);
+                await assertFits(tab, `${label} ${place}`);
+            }
+            if (viewport.width === 390) await shot(tab, `prepinani-${colorScheme}`);
+            // Zpátky do dubu cedulkou, pak swipe dotykem (CDP): doleva = lípa, doprava = zpět do dubu
+            await tab.click('[data-nest-screen] [data-action="nest-switch"][data-to="nest"]');
+            await tab.waitForSelector('#nest-screen [data-nest-stage]');
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+            const cdp = await context.newCDPSession(tab);
+            const stageBox = async () => (await tab.$('[data-nest-screen] [data-nest-stage]')).boundingBox();
+            const touchSwipe = async (fromX, toX, y, { steps = 8, check = null } = {}) => {
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: fromX, y }] });
+                for (let i = 1; i <= steps; i++) {
+                    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: fromX + (toX - fromX) * i / steps, y }] });
+                    if (check && i === Math.ceil(steps / 2)) await check();
+                }
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            };
+            let b = await stageBox();
+            // Scéna jde za prstem (uprostřed tahu je obrazovka posunutá)
+            await touchSwipe(b.x + b.width * 0.75, b.x + b.width * 0.1, b.y + b.height * 0.55, { check: async () => {
+                const moved = await tab.evaluate(() => { const m = getComputedStyle(document.querySelector('[data-nest-screen]')).transform; return m && m !== 'none' ? new DOMMatrix(m).m41 : 0; });
+                assert.ok(moved < -20, `${label}: obrazovka jde za prstem (${moved})`);
+            } });
+            await tab.waitForSelector('#nest-lipa [data-nest-stage]');
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+            await closeEvents(tab);
+            b = await stageBox();
+            // Krátký tah se vrátí zpátky (zůstane lípa)
+            await touchSwipe(b.x + b.width * 0.5, b.x + b.width * 0.6, b.y + b.height * 0.55, { steps: 3 });
+            await tab.waitForTimeout(400);
+            assert.ok(await tab.$('#nest-lipa'), `${label}: krátký tah nepřepne`);
+            // Svislý tah nepřepíná
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width * 0.3, y: b.y + b.height * 0.3 }] });
+            for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x + b.width * 0.3 + i * 2, y: b.y + b.height * 0.3 + i * 20 }] });
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            await tab.waitForTimeout(400);
+            assert.ok(await tab.$('#nest-lipa'), `${label}: svislý tah nepřepne`);
+            // Doprava = zpět do dubu (myší)
+            await tab.mouse.move(b.x + b.width * 0.15, b.y + b.height * 0.5);
+            await tab.mouse.down();
+            await tab.mouse.move(b.x + b.width * 0.75, b.y + b.height * 0.5, { steps: 8 });
+            await tab.mouse.up();
+            await tab.waitForSelector('#nest-screen [data-nest-stage]');
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+            await closeEvents(tab);
+            // V dubu doprava už nic není: pružně se vrátí, zůstane dub
+            b = await stageBox();
+            await touchSwipe(b.x + b.width * 0.15, b.x + b.width * 0.75, b.y + b.height * 0.55);
+            await tab.waitForTimeout(500);
+            assert.ok(await tab.$('#nest-screen'), `${label}: na kraji pořadí zůstane dub`);
+            assert.equal(await tab.evaluate(() => getComputedStyle(document.querySelector('[data-nest-screen]')).transform), 'none', `${label}: obrazovka se vrátí na místo`);
+            // Klepnutí na tvora (vejce) dál funguje
+            assert.equal(await tab.$('#nest-screen [data-nest-fx] .hn-hearts'), null, `${label}: srdíčka až po klepnutí`);
+            await tab.click('#nest-screen [data-nest-creature]');
+            await tab.waitForSelector('#nest-screen [data-nest-fx] .hn-hearts', { state: 'attached', timeout: 3000 });
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        }
+        // Omezit pohyb: přejetí myší přepne hned (bez posunu za prstem)
+        {
+            const { context, tab, problems } = await open({ state: allNests(), viewport: { width: 390, height: 780 }, time: `${XDAY}T10:00:00Z` });
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('#nest-screen [data-nest-stage][data-nest-swipe]');
+            await closeEvents(tab);
+            const b = await (await tab.$('#nest-screen [data-nest-stage]')).boundingBox();
+            await tab.mouse.move(b.x + b.width * 0.75, b.y + b.height * 0.5);
+            await tab.mouse.down();
+            await tab.mouse.move(b.x + b.width * 0.1, b.y + b.height * 0.5, { steps: 6 });
+            await tab.mouse.up();
+            await tab.waitForSelector('#nest-lipa [data-nest-stage]', { timeout: 1500 });
+            assert.equal(await tab.$('.hn-switch'), null, 'omezit pohyb: bez posunu');
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+        // Krmítko jen s tvorem: hýlek v Sovím lese → krmítko z nabídky zmizí (cedulky, tečky, swipe, řádek na Dnes); Do krmítka → zpátky
+        {
+            const state = allNests();
+            state.c.hyl.w = 'forest';
+            state.c.hyl.adult = state.c.hyl.hatched;
+            state.c.hyl.gn = 75;
+            const { context, tab, problems } = await open({ state, viewport: { width: 390, height: 780 }, time: `${XDAY}T10:00:00Z` });
+            assert.doesNotMatch(await tab.textContent('#nest-row'), /krmítk/i, 'řádek na Dnes bez prázdného krmítka');
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('#nest-screen [data-nest-stage]');
+            await closeEvents(tab);
+            assert.equal(await tab.$('[data-action="nest-switch"][data-to="krmitko"]'), null, 'bez cedulky krmítka');
+            assert.equal(await tab.$$eval('#nest-screen [data-place-dots] .hn-dot', els => els.length), 3, 'tečky jen dub, lípa, skála');
+            // Ze skály doleva už nikam
+            await tab.click('[data-action="nest-switch"][data-to="skala"]');
+            await tab.waitForSelector('#nest-skala [data-nest-stage]');
+            await closeEvents(tab);
+            const b = await (await tab.$('#nest-skala [data-nest-stage]')).boundingBox();
+            await tab.mouse.move(b.x + b.width * 0.75, b.y + b.height * 0.5);
+            await tab.mouse.down();
+            await tab.mouse.move(b.x + b.width * 0.1, b.y + b.height * 0.5, { steps: 6 });
+            await tab.mouse.up();
+            await tab.waitForTimeout(400);
+            assert.ok(await tab.$('#nest-skala'), 'za skálou není prázdné krmítko');
+            // Sovi les: hýlek Do krmítka → krmítko je zpátky a hráč v něm
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="hyl"]');
+            await closeEvents(tab);
+            await tab.click('[data-action="nest-owl"][data-id="hyl"]');
+            await tab.click('[data-forest-card] [data-action="nest-bring"]');
+            await tab.waitForSelector('#nest-krmitko [data-nest-creature]', { timeout: 8000 });
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+            assert.ok(await tab.$('#nest-krmitko [data-place-switch] [data-to="nest"]'), 'z krmítka cedulky ostatních hnízd');
+            assert.equal(await tab.$$eval('#nest-krmitko [data-place-dots] .hn-dot', els => els.length), 4);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
+    // Rámeček „Pamatuju si“: bublina celá ve scéně, nezakrytá cedulkami hnízd ani tlačítky; spící tvor mumlá ze spaní
+    await t.test('bublina „Pamatuju si“: celá ve scéně, mimo cedulky a tlačítka, ve dne i v noci, ze spaní', async () => {
+        for (const [hour, sleepy, colorScheme, viewport] of [['09', false, 'light', { width: 390, height: 780 }], ['22', false, 'dark', { width: 360, height: 640 }], ['09', true, 'dark', { width: 390, height: 780 }], ['09', true, 'light', { width: 360, height: 640 }]]) {
+            const label = `${hour}:00 ${sleepy ? 'spí' : 'bdí'} ${colorScheme} ${viewport.width}`;
+            const { context, tab, problems } = await open({ state: allNests({ sleepy }), viewport, colorScheme, time: `${XDAY}T${hour}:00:00Z`, random: 0 });
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('#nest-screen [data-nest-stage]');
+            await closeEvents(tab);
+            await tab.click('[data-action="nest-switch"][data-to="lipa"]');
+            const say = await tab.waitForSelector('#nest-lipa [data-nest-fx] [data-nest-say]', { timeout: 6000 });
+            await tab.waitForTimeout(500);
+            const info = await say.evaluate((el) => {
+                const stage = el.closest('[data-nest-stage]');
+                const S = stage.getBoundingClientRect();
+                const r = el.getBoundingClientRect();
+                const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+                const blocks = [...stage.querySelectorAll('button:not([data-nest-creature]), .hn-plaque, [data-place-dots], [data-nest-tags] > *')].map(box);
+                const cs = getComputedStyle(el);
+                return { r: [r.left, r.top, r.right, r.bottom], S: [S.left, S.top, S.right, S.bottom], blocks, text: el.textContent, mode: el.dataset.nestSay, bg: cs.backgroundColor, color: cs.color, who: el.querySelector('.hn-say-who').textContent, kids: [...el.children].map(c => getComputedStyle(c).backgroundColor) };
+            });
+            assert.ok(info.r[0] >= info.S[0] && info.r[1] >= info.S[1] && info.r[2] <= info.S[2] && info.r[3] <= info.S[3], `${label}: bublina celá ve scéně ${JSON.stringify(info)}`);
+            const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+            for (const block of info.blocks) assert.equal(overlap(info.r, block), 0, `${label}: bublina nezakrytá ${JSON.stringify(block)}`);
+            assert.match(info.text, /Premier League je nejvyšší anglická fotbalová ligová soutěž\./);
+            // Žádný prázdný pruh: části bubliny nemají vlastní pozadí
+            assert.ok(info.kids.every(bg => /rgba\(0, 0, 0, 0\)|transparent/.test(bg)), `${label}: části bubliny bez vlastního pozadí ${info.kids}`);
+            // Neprůhledné pozadí, čitelný kontrast
+            const rgb = (c) => c.match(/[\d.]+/g).map(Number);
+            const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+            const [l1, l2] = [lum(rgb(info.bg)), lum(rgb(info.color))].sort((a, c) => c - a);
+            assert.ok((l1 + 0.05) / (l2 + 0.05) >= 4.5 && (rgb(info.bg)[3] ?? 1) >= 0.9, `${label}: čitelná bublina ${info.bg} / ${info.color}`);
+            if (sleepy) { assert.equal(info.mode, 'sleep'); assert.match(info.who, /Ze spaní/); } else assert.match(info.who, /^Pamatuju si:/);
+            await shot(tab, `pamatuju-${hour}-${sleepy ? 'spi' : 'bdi'}-${colorScheme}-${viewport.width}`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        }
     });
 });

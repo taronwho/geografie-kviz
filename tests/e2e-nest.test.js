@@ -1519,7 +1519,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         // Cedulka vpravo nahoře: obrázek hýlka a zlatá tečka (v krmítku dnes něco čeká)
         const plaque = await tab.$('[data-nest-screen="nest"] [data-action="nest-switch"][data-to="krmitko"]');
         assert.ok(plaque, 'cedulka Krmítko');
-        assert.match(await plaque.textContent(), /Krmítko/);
+        assert.equal(await plaque.getAttribute('title'), 'Krmítko');
         assert.ok(await plaque.$('[data-switch-due]'));
         assert.ok(await plaque.$('img[src*="hnizdo-hyl-3"]'));
         // Vánoce: sníh a světýlka v Hnízdě (vrstva hn-amb, přechod do lesa ji ve vrstvách kamery vynechá)
@@ -1644,20 +1644,17 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         assert.deepEqual([state.c.hyl.sp, state.c.hyl.name, state.c.hyl.w], ['hyl', 'Šípek', 'krmitko']);
         assert.deepEqual(problems, []);
         await context.close();
-        // Vánoční vejce ve skladu: prázdné krmítko nabídne vložení, ve skladu má tlačítko Do krmítka
+        // Vánoční vejce ve skladu: prázdné krmítko se v přepínání neukáže (jen s tvorem či vejcem), ve skladu má vejce tlačítko
+        // Do krmítka a krmítko se pak objeví
         const store = await open({ reducedMotion: 'no-preference', time: XMAS, entries: withNest(xmasSeed({ phase: 0, w: 'sklad' })) });
         await store.tab.click('#nest-row');
         await store.tab.waitForSelector('[data-nest-screen="nest"]');
-        await store.tab.click('[data-action="nest-switch"]');
-        await store.tab.waitForSelector('#nest-krmitko[data-nest-empty] [data-nest-empty-panel]');
-        await store.tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
-        assert.match(await store.tab.textContent('#nest-krmitko'), /Krmítko je prázdné/);
-        await assertFits(store.tab, 'Prázdné krmítko');
-        await store.tab.click('[data-nest-empty-panel] [data-action="nest-pick-egg"]');
-        await store.tab.waitForSelector('#dialog-overlay [data-pick="hyl"]');
-        assert.equal(await store.tab.$('#dialog-overlay [data-pick="e-prvni"]'), null);
-        await store.tab.click('#dialog-overlay [data-pick="hyl"]');
+        assert.equal(await store.tab.$('[data-action="nest-switch"]'), null, 'prázdné krmítko není v přepínání');
+        await store.tab.click('[data-nest-screen="nest"] [data-action="nest-market"]');
+        await store.tab.click('[data-action="nest-market-tab"][data-tab="sklad"]');
+        await store.tab.click('[data-stored="hyl"] [data-action="nest-to-nest"]');
         await store.tab.waitForSelector('#nest-krmitko [data-super-egg="vanocni"]');
+        assert.ok(await store.tab.$('#nest-krmitko [data-action="nest-switch"][data-to="nest"]'), 'krmítko s vejcem je v přepínání');
         assert.equal((await nestState(store.tab)).c.hyl.w, 'krmitko');
         assert.deepEqual(store.problems, []);
         await store.context.close();
@@ -1683,7 +1680,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`krmítko se vejde: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
             const name = `${viewport.width}-${colorScheme}`;
-            for (const [label, state] of [['hyl-1', xmasSeed({ phase: 1 })], ['vejce', xmasSeed({ phase: 0 })], ['dospely', xmasSeed({ phase: 5 })], ['prazdne', xmasSeed({ phase: 5, w: 'forest' })]]) {
+            for (const [label, state] of [['hyl-1', xmasSeed({ phase: 1 })], ['vejce', xmasSeed({ phase: 0 })], ['dospely', xmasSeed({ phase: 5 })]]) {
                 const { context, tab, problems } = await open({ viewport, colorScheme, reducedMotion: 'reduce', time: XMAS, entries: withNest(state) });
                 await tab.waitForSelector('#nest-row');
                 await assertFits(tab, `Dnes s krmítkem ${label} ${name}`);
