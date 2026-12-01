@@ -1193,3 +1193,53 @@ obrázky `docs/OBRAZKY.md` oddíl 59, `scripts/hnizdo-art.py`, `scripts/hnizdo-b
   `python3 scripts/hnizdo-art.py` (těla, výrazy jako vrstvy s očima, mrk, křídla, maska scény) a `python3 scripts/hnizdo-barvy.py
   blakiston trpaslici lednacek` (jen Měsíční u dospělých; ptáci mají vyšší `cmax`, aby zbělelo i syté modré a oranžové peří).
 - **Tip Mudrlanta**: Rekordmani ze vzácných vajec (kdo má Hnízdo).
+
+## 30. Karty vzácných vajec a karty fází (1. 12. 2026)
+
+Rozhodnutí hráče (závazné): vzácná vejce dostanou vlastní sběratelskou kartu a mladý tvor si v každém věku může jednou uložit kartu
+fáze; v albu leží karty jednoho tvora u sebe jako řada vývoje. (Logika `nest-cards.js` `EGG_STYLE_TIER`, `rollExtra`, `eggChances`,
+`cleanExtras`, `mergeExtras`, `albumOf`; `nest.js` „Oddíl 30“ `settleCards`, `savePhaseCard`, `phaseCardInfo`, `extraView`, `seeExtra`,
+`extraUnseen`, `devExtraCard`, `cardData` s druhem karty `kind`; kreslení vaječných stylů `nest-card-eggs.js`, přebarvení vejce `nest-card.js`
+`tintedBody`; okna `nest-ui.js` `openExtraCard`, `savePhase`, `openReveal({ kind })`, `revealCards`; album `nest-album.js` `albumCards`;
+obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e2e-nest-karty.test.js`, `tests/e2e-nest-album.test.js`.)
+
+- **Karta vejce**: jakmile v hnízdě (v dubu, lípě, skále) nebo ve Vánočním krmítku leží vzácné nebo super vzácné vejce (i legendární
+  Balvanové a Peřité a vzácná vejce, ze kterých se líhnou ptáci), dostane kartu (`c.ke.e`) a ta se odhalí stejně jako karta tvora:
+  přilétne rubem, třese se a září v barvě vzácnosti a otočí se (nadpis okna „Karta vzácného vejce“, nad kartou „Karta vejce: Modré
+  vzácné vejce“). Běžná vejce kartu nedostávají, vejce ve skladu až v hnízdě. Po vylíhnutí karta zůstane jako památka: na kartě i v okně
+  je „Vylíhl se z něj Uhlík.“, do vylíhnutí jen „Co se z něj vylíhne?“ a druh se neprozradí. Na kartě je jméno vejce, vzácnost vejce,
+  odkdy leží v hnízdě, popis (u super vejce jeho popis, u vzácného tvar a vzor) a číslo `VEJ-RR-XXXX`. Vzácné vejce se na kartě
+  přebarví stejně jako ve hře (vrstvy skořápky a vzoru v hard-light).
+- **Migrace (verze uložení 9)**: vejce, které v hnízdě leží už před kartami vajec, dostane kartu při příštím usazení stavu, tedy při
+  příštím otevření Hnízda, a odhalí se otočením. Nic dalšího se nepřepočítává, pole `ke` je nepovinné.
+- **Karta fáze**: v každé fázi před dospělostí (1 holátko či mláďátko, 2 mládě, 3 mladá sova či odrostlé mládě, 4 dospívající; názvy
+  podle druhu z `phaseNames`) si hráč může jednou uložit kartu (`c.ke.f1`–`f4`). Tlačítko je v okně karty mladého tvora (foťák › Karta,
+  Schopnosti › Karta, Album): „Uložit kartu: Mládě“ a pod ním „V každém věku si můžeš uložit jednu kartu. Ukáže, jak teď vypadá.“;
+  když už je uložená, „Ukázat kartu: Mládě“. Jen když je tvor doma (hnízdo, krmítko, u babičky). Karta ukáže tvora v té fázi (obrázek
+  fáze s nádechem barvy a s vlastní pózou karty: oči, mrknutí, od mláděte křídla, zrcadlově, větší, náklon). Dospělá karta funguje
+  jako dosud (padne v dospělosti, milník, leštění, styly).
+- **Styly a šance**: karty vajec i fází losují vzácnost stylu stejně jako ostatní karty (stejné šance podle vzácnosti tvora, pojistka
+  počítá i tyto karty, Mega vzácná se stejnou šancí). Karta fáze má třídu tvora (sova běžná, sova vzácná či vzácný pták, super tvor;
+  barva se ustálí až v dospělosti). Karta vejce má třídu podle vejce: vzácné vejce jako vzácná sova, super vejce jako super tvor
+  v běžné barvě, legendární vejce jako super tvor ve vzácné barvě. Los je ze semínka hráče a id tvora (`<id>|karta|e`, `|f2`), stejný
+  na všech zařízeních. Karty vajec a fází se neleští a nemění styl.
+- **Vaječné styly** (jen pro karty vajec, jediná tabulka `EGG_STYLE_TIER`, čísla 36–45): Obyčejná Mechové hnízdo a Slaměné hnízdo
+  v dubu, Neobvyklá Sněžné hnízdo a Pouštní hnízdo, Vzácná Rákosové hnízdo u rybníka a Vánoční krmítko, Epická Skalní orlí hnízdo
+  a Hnízdo v pralese, Legendární Hvězdné hnízdo a Zlaté legendární hnízdo. Karta vejce losuje v 90 % z vaječných stylů (`EGG_POOL`),
+  v 10 % z běžných stylů karet (pak se kreslí v kterémkoli z 35 stylů s vejcem místo tvora). Vaječné styly nemají Základní, proto se
+  v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně a Mega vzácná vaječné styly nemají a berou běžné styly té
+  vzácnosti. Okno Šance karty vejce ukáže obě sady dohromady (`eggChances`). Karta tvora ani leštění vaječný styl nikdy nedostanou
+  (čištění stavu ho z karty tvora i z karty fáze vyhodí). V Albu stylů karet se vaječné styly ukazují jen objevené, jako ostatní.
+- **Kreslení**: pět stylů kreslí jen kód (pozadí, rám, hnízdo z tahů za vejcem a před ním, ozdoby: kapradí a rosa, kůra dubu, dubové
+  listy a žaludy, vločky a rampouchy, duny, slunce a kaktusy, rákos, lekníny a světlušky), pět vzácnějších má malovaný podklad
+  `icons/karty/vejce-<id>.webp` (prompty `docs/OBRAZKY.md` oddíl 60, čekají na schválení; do té doby přechod v barvách stylu, jako
+  Mega vzácné karty bez podkladu). Vejce sedí uprostřed se spodkem v 60 % výšky, dole tmavý či světlý panel s texty.
+- **Album sbírky**: karty jednoho tvora leží v kapsách vedle sebe jako řada vývoje: karta vejce, karty fází od holátka, karta tvora.
+  Vejce s kartou, které se ještě nevylíhlo, je za vylíhnutými tvory své skupiny (vejce doma V hnízdě, vychladlé ve Vzpomínkách).
+  Vyjmutá karta vejce či fáze otevře své okno (náhled, Stáhnout, Sdílet, Šance, Karta tvora). Album stylů pozná, na které kartě styl
+  je (`albumOf` vrací `ck`).
+- **Sloučení zařízení**: karta každého druhu jednou; kdyby se zařízení lišila, vyhraje dřívější. Viděná na kterémkoli zařízení =
+  viděná. Jde s tvorem do účtu (`bonus-sync.js`, schéma beze změny), připravené pro budoucí výměnu.
+- **Vývojář**: v panelu Vývojář sekce „Karty vejce a fází“: vybrat vejce nebo tvora, Karta vejce nebo Fáze 1–4 a styl (Los jako ve
+  hře, kterýkoli vaječný nebo běžný styl), „Dát kartu“ ji hned odhalí (`devExtraCard`).
+- **Tip Mudrlanta**: Karty vajec a věků (kdo má Hnízdo).

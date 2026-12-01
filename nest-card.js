@@ -291,14 +291,16 @@
     const COLOR_WORD = { vzacne: 'vzácná barva', trpytiva: 'třpytivá barva', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     const textsOf = (d) => {
         const f = (fem, masc) => (d.fem ? fem : masc);
+        const egg = d.ck === 'e';
         const color = d.color && d.color.id !== 'puvodni'
             ? (d.color.tier === 'bezne' ? `barva ${d.color.name}` : `${COLOR_WORD[d.color.tier]} ${d.color.name}`)
             : d.color ? 'původní barva' : '';
         const sentence = d.sentence ? d.sentence.text : '';
         return {
-            hatchedWord: f('Vylíhla se', 'Vylíhl se'), learnedWord: f('Naučila se v kvízu', 'Naučil se v kvízu'),
-            tier: TIER_WORD[d.tier] || '', color, date: date(d.hatched), sentence,
-            note: sentence || (d.favs.length ? `Má nejradši ${d.favs.join(' a ')}.` : ''),
+            // Karta vejce (oddíl 30): den, odkdy vejce leží v hnízdě, a vzácnost vejce; po vylíhnutí poznámka, kdo se z něj vylíhl
+            hatchedWord: egg ? 'V hnízdě od' : f('Vylíhla se', 'Vylíhl se'), learnedWord: f('Naučila se v kvízu', 'Naučil se v kvízu'),
+            tier: egg ? d.tierWord : TIER_WORD[d.tier] || '', color, date: date(d.hatched), sentence,
+            note: egg ? (d.born ? `${d.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${d.born.name}.` : 'Co se z něj vylíhne?') : sentence || (d.favs.length ? `Má nejradši ${d.favs.join(' a ')}.` : ''),
             obor: d.obor ? `Obor ${d.obor.name}` : 'Obor zatím žádný', oborStars: d.obor ? starText(d.obor.stars) : '',
             talentLine: d.talent ? `${d.talent.name}` : '', talentText: d.talent ? d.talent.text : '',
             sign: d.sign ? d.sign.name : ''
@@ -954,7 +956,7 @@
         const red = (value) => ({ text: value, f: { family: fam('cormorant'), weight: 700, size: 29, color: RUBRIC } });
         const plain = (value) => ({ text: value, f: { family: fam('cormorant'), weight: 500, size: 29, color: INK } });
         const it = (value) => ({ text: value, f: { family: fam('cormorantItalic'), style: 'italic', weight: 500, size: 29, color: INK } });
-        const runs = [red(t.hatchedWord), plain(` ${t.date} z vejce: ${d.egg}.`)];
+        const runs = d.ck === 'e' ? [red(t.hatchedWord), plain(` ${t.date}: ${d.fact}`)] : [red(t.hatchedWord), plain(` ${t.date} z vejce: ${d.egg}.`)];
         if (d.personality) runs.push(plain(' Povahou '), red(d.personality.toLowerCase()), plain(`, ${d.persText.charAt(0).toLowerCase()}${d.persText.slice(1)}`));
         if (d.talent) runs.push(plain(' Talent druhu '), red(d.talent.name), plain(`: ${d.talent.text.charAt(0).toLowerCase()}${d.talent.text.slice(1)}`));
         if (d.obor) runs.push(plain(' '), { img: A.topicRef, size: 36 }, red(`Obor ${d.obor.name}`), plain(` ${t.oborStars}.`));
@@ -1147,7 +1149,7 @@
     const PREP = {};
     const addStyles = (defs) => {
         for (const [id, def] of Object.entries(defs)) {
-            CARD_STYLES[id] = { id, name: def.name, no: Cards.STYLE_NO[id] || 0, get rarity() { return Cards.tierOf(id); }, fonts: def.fonts || [], draw: def.draw, live: def.live || '' };
+            CARD_STYLES[id] = { id, name: def.name, no: Cards.styleNo(id), egg: Cards.isEggStyle(id), get rarity() { return Cards.tierOf(id); }, fonts: def.fonts || [], draw: def.draw, live: def.live || '' };
             ASSETS[id] = def.assets || {};
             if (def.prep) PREP[id] = def.prep;
         }
@@ -1242,11 +1244,39 @@
         el.dataset.zoom = String(fit.scale);
         return el;
     };
+    // Přebarvené vejce (karta vejce, oddíl 30): šedé vejce a vrstvy skořápky a vzoru jako .hn-tint (barva, přes ni maska v režimu
+    // hard-light, celé jen uvnitř masky), stejně jako fotka z foťáku (nest-photo.js)
+    const tintedBody = (body, layers) => {
+        if (!body || !layers.length) return body;
+        const w = body.naturalWidth || body.width;
+        const h = body.naturalHeight || body.height;
+        if (!w || !h) return body;
+        const el = canvas(w, h);
+        const ctx = el.getContext('2d');
+        ctx.drawImage(body, 0, 0, w, h);
+        for (const { image, color } of layers) {
+            if (!image) continue;
+            const t = canvas(w, h);
+            const tg = t.getContext('2d');
+            tg.fillStyle = color;
+            tg.fillRect(0, 0, w, h);
+            tg.globalCompositeOperation = 'hard-light';
+            tg.drawImage(image, 0, 0, w, h);
+            tg.globalCompositeOperation = 'destination-in';
+            tg.drawImage(image, 0, 0, w, h);
+            ctx.drawImage(t, 0, 0);
+        }
+        return el;
+    };
     const loadAssets = async (d, style) => {
+        const tints = d.tints || [];
         const list = { body: d.art, eyes: d.eyes, wink: d.wink || '', wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
+        tints.forEach((tn, k) => { list[`tint${k}`] = tn.mask; });
         const keys = Object.keys(list);
         const images = await Promise.all(keys.map(key => loadImage(list[key])));
         const A = Object.fromEntries(keys.map((key, i) => [key, images[i]]));
+        A.body = tintedBody(A.body, tints.map((tn, k) => ({ image: A[`tint${k}`], color: tn.color })));
+        tints.forEach((tn, k) => { delete A[`tint${k}`]; });
         A.body = posedBody(A.body, A.eyes, A.wings, d.pose, A.wink);
         A.eyes = null;
         A.wink = null;

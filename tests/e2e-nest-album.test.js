@@ -453,3 +453,43 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         await context.close();
     });
 });
+
+// Oddíl 30: karty jednoho tvora leží v albu u sebe jako řada vývoje (vejce, holátko, mládě, mladá sova, dospívající, dospělá) a vyjmutá
+// karta vejce či fáze otevře své okno; vejce s kartou je v albu i před vylíhnutím
+test('Album sbírky: řada vývoje tvora (karta vejce, karty fází, dospělý)', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+    for (const [viewport, colorScheme, motion] of [[{ width: 360, height: 640 }, 'light', 'reduce'], [{ width: 390, height: 780 }, 'dark', 'no-preference']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(label, async () => {
+            const state = seeded({ count: 4 });
+            delete state.c.pryc;
+            // Dospělý sýček s kartou vejce a čtyřmi kartami fází; v hnízdě vzácné vejce s kartou (místo mláděte)
+            state.c.s01.ke = { e: { d: ago(118), s: 'mechove', t: 'obycejna', v: 1 }, f1: { d: ago(100), s: 'les', t: 'zakladni', v: 1 }, f2: { d: ago(90), s: 'kolaz', t: 'obycejna', v: 1 }, f3: { d: ago(70), s: 'akvarel', t: 'vzacna', v: 1, o: { e: 'z' } }, f4: { d: ago(50), s: 'mapa', t: 'neobvykla', v: 1 } };
+            state.c.tvor = { eg: { s: 'ovalne-mramorovane', c: 'zelena' }, sp: '', got: ago(2), hatched: '', grown: [], gn: 0, boost: [], done: { teplo: ago(1) }, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ke: { e: { d: ago(1), s: 'snezne', t: 'neobvykla', v: 1 } } };
+            const { context, tab, problems } = await open({ state, viewport, colorScheme, reducedMotion: motion });
+            await openNest(tab);
+            await openAlbum(tab);
+            const order = await tab.$$eval('#dialog-overlay [data-pocket]', els => els.map(el => `${el.dataset.albumCard}|${el.dataset.albumCk || ''}`));
+            assert.deepEqual(order.slice(0, 7), ['tvor|e', 's01|e', 's01|f1', 's01|f2', 's01|f3', 's01|f4', 's01|']);
+            assert.equal(await tab.$eval('#dialog-overlay [data-binder]', el => el.dataset.binderCount), String(1 + 6 + 3));
+            await waitDrawn(tab);
+            await assertFits(tab, `${label}: řada v albu`);
+            await shot(tab, `rada-album-${viewport.width}-${colorScheme}`);
+            // Vyjmout kartu fáze a otevřít její okno
+            await tab.click('#dialog-overlay [data-album-card="s01"][data-album-ck="f3"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-open]');
+            await tab.waitForSelector('#dialog-overlay [data-zoom-box] img', { timeout: 30000 });
+            await shot(tab, `rada-vyjmuta-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-zoom-open]');
+            await tab.waitForSelector('#dialog-overlay [data-card-kind="f3"][data-nest-card="akvarel"] [data-card-preview]', { timeout: 30000 });
+            assert.match(await tab.textContent('#dialog-title'), /Karta fáze Mladá sova/);
+            await assertFits(tab, `${label}: karta fáze z alba`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+});

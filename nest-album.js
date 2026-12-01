@@ -91,13 +91,21 @@
         const col = Nest.hasColors(c.sp) && c.col && Nest.COLORS[c.col] ? Nest.COLORS[c.col].tier : 'bezne';
         return Cards.legacyStyle(Nest.SPECIES[c.sp].tier, col);
     };
-    // Karty v albu v pořadí kapes: { id, style, tier, group }
+    // Karty v albu v pořadí kapes: { id, ck, style, tier, group }. Karty jednoho tvora leží u sebe jako řada vývoje (oddíl 30): karta
+    // vejce, karty fází (holátko až dospívající) a nakonec karta tvora. Vejce s kartou, které se ještě nevylíhlo, je ve skupině podle
+    // místa (doma či ve skladu V hnízdě, vychladlé ve Vzpomínkách) za vylíhnutými tvory.
+    const eggGroupOf = (c) => (!c || c.hatched || !c.ke || !c.ke.e ? -1 : c.w === 'memory' ? 2 : 0);
+    const seriesOf = (state, id) => {
+        const c = state.c[id];
+        const out = Cards.extraList(c.ke).map(x => ({ id, ck: x.k, style: x.s, tier: Cards.tierOf(x.s) }));
+        if (c.hatched && c.sp) { const style = cardStyle(c, id); out.push({ id, ck: '', style, tier: Cards.tierOf(style) }); }
+        return out;
+    };
     const albumCards = (state) => {
         const order = Nest.hatchOrder(state);
-        return [0, 1, 2].flatMap(g => order.filter(id => groupOf(state.c[id]) === g).map(id => {
-            const style = cardStyle(state.c[id], id);
-            return { id, style, tier: Cards.tierOf(style), group: g };
-        }));
+        const eggs = Object.keys(state.c).filter(id => eggGroupOf(state.c[id]) >= 0).sort((a, b) => (state.c[a].got < state.c[b].got ? -1 : state.c[a].got > state.c[b].got ? 1 : a < b ? -1 : 1));
+        return [0, 1, 2].flatMap(g => [...order.filter(id => groupOf(state.c[id]) === g), ...eggs.filter(id => eggGroupOf(state.c[id]) === g)]
+            .flatMap(id => seriesOf(state, id).map(x => ({ ...x, group: g }))));
     };
     const albumHtml = (state) => {
         const data = Nest.album(state);

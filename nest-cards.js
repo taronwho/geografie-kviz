@@ -74,8 +74,28 @@
         polarni: 26, jantar: 27, geoda: 28, klenot: 29, koruna: 30, mlhovina: 31, zrcadla: 32, bourka: 33, vodopad: 34, strom: 35
     };
     const STYLE_IDS = Object.keys(STYLE_NO).sort((a, b) => STYLE_NO[a] - STYLE_NO[b]);
-    const tierOf = (style) => (TIER_IDS.includes(STYLE_TIER[style]) ? STYLE_TIER[style] : 'zakladni');
+    // ===== Vaječné styly (docs/SOVICKA.md oddíl 30, přání hráče 1. 12. 2026): jen pro karty vzácných vajec, různá hnízda. Taky JEDINÁ
+    // tabulka vzácností; od Obyčejné po Legendární po dvou. Styly 36–40 kreslí kód, 41–45 mají malovaný podklad (icons/karty/vejce-*.webp,
+    // prompty docs/OBRAZKY.md oddíl 60). Karta tvora ani leštění je nikdy nedostane, v albu stylů jsou jen objevené. =====
+    const EGG_STYLE_TIER = {
+        mechove: 'obycejna', // 36 Mechové hnízdo
+        slamene: 'obycejna', // 37 Slaměné hnízdo v dubu
+        snezne: 'neobvykla', // 38 Sněžné hnízdo
+        poustni: 'neobvykla', // 39 Pouštní hnízdo
+        rakosove: 'vzacna', // 40 Rákosové hnízdo u rybníka
+        krmitko: 'vzacna', // 41 Vánoční krmítko
+        orli: 'epicka', // 42 Skalní orlí hnízdo
+        prales: 'epicka', // 43 Hnízdo v pralese
+        hvezdne: 'legendarni', // 44 Hvězdné hnízdo
+        zlate: 'legendarni' // 45 Zlaté legendární hnízdo
+    };
+    const EGG_STYLE_NO = { mechove: 36, slamene: 37, snezne: 38, poustni: 39, rakosove: 40, krmitko: 41, orli: 42, prales: 43, hvezdne: 44, zlate: 45 };
+    const EGG_STYLE_IDS = Object.keys(EGG_STYLE_NO).sort((a, b) => EGG_STYLE_NO[a] - EGG_STYLE_NO[b]);
+    const isEggStyle = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(EGG_STYLE_NO, id);
+    const styleNo = (id) => STYLE_NO[id] || EGG_STYLE_NO[id] || 0;
+    const tierOf = (style) => { const t = STYLE_TIER[style] || EGG_STYLE_TIER[style]; return TIER_IDS.includes(t) ? t : 'zakladni'; };
     const stylesIn = (tier) => STYLE_IDS.filter(id => tierOf(id) === tier);
+    const eggStylesIn = (tier) => EGG_STYLE_IDS.filter(id => tierOf(id) === tier);
 
     // Šance v % podle vzácnosti tvora (každý sloupec = 100 %), pořadí jako TIERS. Mega vzácná (1. 12. 2026): sova běžná 1 : 20 000,
     // sova vzácná 1 : 5 000, super tvor 1 : 2 500, vzácná barva 1 : 1 250, třpytivá barva či vzor 1 : 333; ubrala se jen Extrémně vzácné
@@ -118,15 +138,19 @@
     const addDays = (day, n) => new Date((dayNum(day) + n) * 86400000).toISOString().slice(0, 10);
     const minDay = (a, b) => (!a ? b || '' : !b ? a : a < b ? a : b);
     const maxDay = (a, b) => (a > b ? a : b) || '';
-    const isStyle = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(STYLE_NO, id);
+    const isCardStyle = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(STYLE_NO, id);
+    const isStyle = (id) => isCardStyle(id) || isEggStyle(id);
     const KINDS = ['d', 'g', 'm'];
+    // Karty navíc u tvora (c.ke, oddíl 30): e = karta vzácného vejce, f1–f4 = karta fáze před dospělostí (holátko až dospívající)
+    const EXTRA_KINDS = ['e', 'f1', 'f2', 'f3', 'f4'];
+    const ALL_KINDS = [...EXTRA_KINDS, ...KINDS];
 
     // ----- Čištění záznamu karty tvora c.kr (data ze zařízení i z účtu jsou cizí vstup) -----
     // s = styly, které karta kdy měla (styl → den; nic se neztratí, výměna je předá s tvorem), r = losy { k: d dospělost | g první karta
     // po vydání | m milník, d den, s styl, t vzácnost v době losu, p pojistka 1 = Vzácná, 2 = Epická }, l = leštění { d, s, t },
     // q = dny úkolu k leštění, v = kolik losů hráč už viděl odhalit, wa = kdy hráč naposledy zvolil nasazený styl (c.card)
     const cleanRoll = (raw) => {
-        if (!isObject(raw) || !KINDS.includes(raw.k) || !isDay(raw.d) || !isStyle(raw.s) || !TIER_IDS.includes(raw.t)) return null;
+        if (!isObject(raw) || !KINDS.includes(raw.k) || !isDay(raw.d) || !isCardStyle(raw.s) || !TIER_IDS.includes(raw.t)) return null;
         const out = { k: raw.k, d: raw.d, s: raw.s, t: raw.t };
         if (raw.p === 1 || raw.p === 2) out.p = raw.p;
         return out;
@@ -181,13 +205,13 @@
         const o = cleanPose(raw.o);
         if (o) out.o = o;
         const s = {};
-        if (isObject(raw.s)) for (const [id, day] of Object.entries(raw.s)) if (isStyle(id) && isDay(day)) s[id] = day;
+        if (isObject(raw.s)) for (const [id, day] of Object.entries(raw.s)) if (isCardStyle(id) && isDay(day)) s[id] = day;
         if (Object.keys(s).length) out.s = s;
         const r = [];
         if (Array.isArray(raw.r)) for (const item of raw.r.slice(0, 6)) { const roll = cleanRoll(item); if (roll && !r.some(x => x.k === roll.k)) r.push(roll); }
         if (r.length) out.r = r.sort((a, b) => KINDS.indexOf(a.k) - KINDS.indexOf(b.k));
         const l = [];
-        if (Array.isArray(raw.l)) for (const item of raw.l.slice(-12)) if (isObject(item) && isDay(item.d) && isStyle(item.s) && TIER_IDS.includes(item.t) && !l.some(x => x.d === item.d && x.s === item.s)) l.push({ d: item.d, s: item.s, t: item.t });
+        if (Array.isArray(raw.l)) for (const item of raw.l.slice(-12)) if (isObject(item) && isDay(item.d) && isCardStyle(item.s) && TIER_IDS.includes(item.t) && !l.some(x => x.d === item.d && x.s === item.s)) l.push({ d: item.d, s: item.s, t: item.t });
         if (l.length) out.l = l.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.s < b.s ? -1 : 1));
         const q = Array.isArray(raw.q) ? [...new Set(raw.q.filter(isDay))].sort().slice(-12) : [];
         if (q.length) out.q = q;
@@ -213,11 +237,46 @@
         return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0) });
     };
 
+    // ----- Karty navíc (c.ke, oddíl 30): { e | f1–f4: { d den, s styl, t vzácnost, p pojistka, v 1 = hráč viděl odhalení, o póza } } -----
+    // Vaječný styl smí mít jen karta vejce; karta fáze nosí jen běžné styly karet. Každá karta je jednou a nic se z ní neztratí.
+    const cleanExtra = (kind, raw) => {
+        if (!isObject(raw) || !isDay(raw.d) || !TIER_IDS.includes(raw.t)) return null;
+        if (!(kind === 'e' ? isStyle(raw.s) : isCardStyle(raw.s))) return null;
+        const out = { d: raw.d, s: raw.s, t: raw.t };
+        if (raw.p === 1 || raw.p === 2) out.p = raw.p;
+        if (raw.v === 1) out.v = 1;
+        const o = cleanPose(raw.o);
+        if (o && Object.keys(o).length) out.o = o;
+        return out;
+    };
+    const cleanExtras = (raw) => {
+        if (!isObject(raw)) return null;
+        const out = {};
+        for (const kind of EXTRA_KINDS) { const x = cleanExtra(kind, raw[kind]); if (x) out[kind] = x; }
+        return Object.keys(out).length ? out : null;
+    };
+    // Sloučení: stejná karta je ze semínka stejná; kdyby se lišila, vyhraje dřívější a pak menší zápis. Viděná na kterémkoli zařízení = viděná.
+    const mergeExtras = (x, y) => {
+        if (!x && !y) return null;
+        if (!x || !y) return cleanExtras(x || y);
+        const out = {};
+        const plain = (item) => JSON.stringify({ ...item, v: 0 });
+        for (const kind of EXTRA_KINDS) {
+            const pair = [x[kind], y[kind]].filter(Boolean).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : plain(a) < plain(b) ? -1 : plain(a) > plain(b) ? 1 : 0));
+            if (!pair.length) continue;
+            out[kind] = { ...pair[0] };
+            if (pair.some(item => item.v === 1)) out[kind].v = 1; else delete out[kind].v;
+        }
+        return cleanExtras(out);
+    };
+    const extraList = (ke) => EXTRA_KINDS.filter(kind => ke && ke[kind]).map(kind => ({ k: kind, ...ke[kind] }));
+
     // ----- Pojistka: počítadlo losů hráče (ze všech tvorů, i ze vzpomínek; seřazené podle dne, id tvora a druhu losu) -----
     const rollsOf = (creatures) => {
         const out = [];
-        for (const [id, c] of Object.entries(creatures || {})) for (const roll of (c && c.kr && c.kr.r) || []) out.push({ ...roll, id });
-        return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : KINDS.indexOf(a.k) - KINDS.indexOf(b.k)));
+        // Karty vajec a fází se počítají stejně (oddíl 30: stejné šance, stejná pojistka)
+        for (const [id, c] of Object.entries(creatures || {})) for (const roll of [...((c && c.kr && c.kr.r) || []), ...extraList(c && c.ke)]) out.push({ ...roll, id });
+        return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : ALL_KINDS.indexOf(a.k) - ALL_KINDS.indexOf(b.k)));
     };
     // { since: [od poslední aspoň Vzácné, od poslední aspoň Epické], left: [za kolik losů nejpozději, ...], floor: vzácnost, kterou
     // pojistka zaručí příštímu losu (nebo '') }
@@ -244,19 +303,57 @@
         }
         return base.map(v => Math.round(v * 1000) / 1000);
     };
-    // Los ze semínka: vzácnost podle šancí, styl uvnitř vzácnosti se stejnou šancí. kind = d | g | m.
-    const roll = (seed, id, kind, cls, floor, day) => {
-        const chances = chancesFor(cls, floor);
-        const total = chances.reduce((a, b) => a + b, 0);
-        let at = rand(seed, `${id}|karta|${kind}`) * total;
+    // Vzácnost podle šancí (r = číslo 0–1 ze semínka); vzácnost bez šance se přeskočí
+    const pickTier = (chances, r) => {
+        const total = chances.reduce((x, y) => x + y, 0);
+        let at = r * total;
         let tier = TIER_IDS[0];
         for (let i = 0; i < TIERS.length; i++) { if (!chances[i]) continue; tier = TIER_IDS[i]; if (at < chances[i]) break; at -= chances[i]; }
+        return tier;
+    };
+    // p = pojistka opravdu pomohla (bez ní by padla nižší vzácnost)
+    const pityMark = (cls, floor, r) => (floor && r * 100 < (CLASSES[cls] || CLASSES.sova).chances.slice(0, tierIndex(floor)).reduce((x, y) => x + y, 0) ? (floor === 'epicka' ? 2 : 1) : 0);
+    // Los ze semínka: vzácnost podle šancí, styl uvnitř vzácnosti se stejnou šancí. kind = d | g | m.
+    const roll = (seed, id, kind, cls, floor, day) => {
+        const r = rand(seed, `${id}|karta|${kind}`);
+        const tier = pickTier(chancesFor(cls, floor), r);
         const list = stylesIn(tier);
         const style = list[Math.floor(rand(seed, `${id}|karta|${kind}|styl`) * list.length)] || STYLE_IDS[0];
         const out = { k: kind, d: day, s: style, t: tier };
-        const rawBase = (CLASSES[cls] || CLASSES.sova).chances;
-        // p = pojistka opravdu pomohla (bez ní by padla nižší vzácnost)
-        if (floor && rand(seed, `${id}|karta|${kind}`) * 100 < rawBase.slice(0, tierIndex(floor)).reduce((a, b) => a + b, 0)) out.p = floor === 'epicka' ? 2 : 1;
+        const p = pityMark(cls, floor, r);
+        if (p) out.p = p;
+        return out;
+    };
+    // ----- Karty vajec a fází (oddíl 30) -----
+    // Vzácnost vejce pro tabulku šancí: vzácné vejce jako vzácná sova, super vejce jako super tvor, legendární vejce (pták Noh, hipogryf)
+    // jako super tvor ve vzácné barvě
+    const eggClass = (eggTier, legend = false) => (eggTier !== 'super' ? 'sovaVzacna' : legend ? 'barva' : 'super');
+    const EGG_CLASS_NAME = { sovaVzacna: 'Vzácné vejce', super: 'Super vzácné vejce', barva: 'Legendární vejce' };
+    // Karta vejce losuje většinou z vaječných stylů (EGG_POOL), výjimečně z běžných stylů karet. Vaječné styly začínají Obyčejnou,
+    // proto se v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně a Mega vzácná vaječné styly nemají a berou běžné.
+    const EGG_POOL = 0.9;
+    const eggPoolChances = (cls, floor = '') => {
+        const base = chancesFor(cls, floor);
+        const first = TIER_IDS.findIndex(t => eggStylesIn(t).length);
+        for (let i = 0; i < first; i++) { base[first] += base[i]; base[i] = 0; }
+        return base.map(v => Math.round(v * 1000) / 1000);
+    };
+    // Šance karty vejce celkem (obě sady dohromady, pořadí TIERS) pro okno Šance a odhalení
+    const eggChances = (cls, floor = '') => {
+        const card = chancesFor(cls, floor);
+        const egg = eggPoolChances(cls, floor);
+        return card.map((v, i) => Math.round((EGG_POOL * egg[i] + (1 - EGG_POOL) * v) * 1000) / 1000);
+    };
+    // Los karty navíc: kind = e (vejce, cls z eggClass) nebo f1–f4 (fáze, cls tvora). Stejné semínko a pojistka jako ostatní karty.
+    const rollExtra = (seed, id, kind, cls, floor, day) => {
+        const r = rand(seed, `${id}|karta|${kind}`);
+        const egg = kind === 'e' && rand(seed, `${id}|karta|${kind}|sada`) < EGG_POOL;
+        const tier = pickTier(egg ? eggPoolChances(cls, floor) : chancesFor(cls, floor), r);
+        const list = egg && eggStylesIn(tier).length ? eggStylesIn(tier) : stylesIn(tier);
+        const style = list[Math.floor(rand(seed, `${id}|karta|${kind}|styl`) * list.length)] || list[0] || STYLE_IDS[0];
+        const out = { d: day, s: style, t: tier };
+        const p = pityMark(cls, floor, r);
+        if (p) out.p = p;
         return out;
     };
     // Výchozí styl z doby před losováním (rozhodnutí 30. 11. 2026; první karta po vydání ho tvorovi nechá ve sbírce): sova Přírodovědný
@@ -310,19 +407,23 @@
     };
     const albumOf = (creatures, ka = {}) => {
         const out = {};
-        for (const [style, day] of Object.entries(ka || {})) if (isStyle(style)) out[style] = { day, id: '' };
+        for (const [style, day] of Object.entries(ka || {})) if (isStyle(style)) out[style] = { day, id: '', ck: '' };
+        // ck = která karta tvora styl nese ('' karta tvora, e karta vejce, f1–f4 karta fáze)
         for (const [id, c] of Object.entries(creatures || {})) {
-            for (const [style, day] of Object.entries((c && c.kr && c.kr.s) || {})) {
+            const own = [...Object.entries((c && c.kr && c.kr.s) || {}).map(([style, day]) => [style, day, '']), ...extraList(c && c.ke).map(x => [x.s, x.d, x.k])];
+            for (const [style, day, ck] of own) {
                 const mine = out[style];
-                if (!mine || day < mine.day || (!mine.id && day <= mine.day)) out[style] = { day, id };
-                else if (!mine.id) mine.id = id;
+                if (!mine || day < mine.day || (!mine.id && day <= mine.day)) out[style] = { day, id, ck };
+                else if (!mine.id) { mine.id = id; mine.ck = ck; }
             }
         }
         return out;
     };
     const fmt = (v) => `${String(v).replace('.', ',')} %`;
     return {
-        TIERS, TIER_IDS, tierIndex, tierName, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
+        TIERS, TIER_IDS, tierIndex, tierName, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES,
+        EGG_STYLE_TIER, EGG_STYLE_NO, EGG_STYLE_IDS, isEggStyle, isCardStyle, styleNo, eggStylesIn, EXTRA_KINDS, cleanExtras, mergeExtras, extraList,
+        eggClass, EGG_CLASS_NAME, EGG_POOL, eggPoolChances, eggChances, rollExtra, pickTier, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
         OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash
     };
 });

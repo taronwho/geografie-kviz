@@ -34,7 +34,10 @@
     // (bez historie 2 pírka všude), znamení a sériové číslo; obor podle hráčových témat. Nová pole jsou nepovinná, nic se nebere.
     // Verze 7: další hnízda ze stavby (docs/SOVICKA.md oddíl 25): nové nepovinné pole bd (postavené etapy) a materiál jako předměty
     // v odměnách; nic se nepřepočítává, kdo hnízdo ještě nestaví, nepozná změnu
-    const VERSION = 8;
+    // Verze 8: barevné formy sov (oddíl 27)
+    // Verze 9: karty vzácných vajec a karty fází (docs/SOVICKA.md oddíl 30): nové nepovinné pole c.ke. Vzácné a super vzácné vejce, které
+    // už v hnízdě (či v krmítku) leží, dostane kartu při příštím usazení (settleCards), tedy při příštím otevření Hnízda; nic se nebere
+    const VERSION = 9;
     const ART = 'icons/hnizdo';
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     const ID = /^[a-z0-9-]{1,40}$/;
@@ -587,6 +590,9 @@
         // Oddíl 24: kr = karta tvora (styly, losy, leštění, úkol, viděné losy, čas volby stylu; nest-cards.js clean)
         const kr = Cards.clean(raw.kr);
         if (kr) out.kr = kr;
+        // Oddíl 30: ke = karty navíc (karta vzácného vejce e, karty fází f1–f4; nest-cards.js cleanExtras)
+        const ke = Cards.cleanExtras(raw.ke);
+        if (ke) out.ke = ke;
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -1885,6 +1891,9 @@
         if (card) out.card = card;
         const kr = Cards.merge(x.kr, y.kr);
         if (kr) out.kr = kr;
+        // Karty vejce a fází (oddíl 30): každá jednou, viděná na kterémkoli zařízení = viděná
+        const ke = Cards.mergeExtras(x.ke, y.ke);
+        if (ke) out.ke = ke;
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
             const alive = [x, y].find(item => item.w !== 'memory');
@@ -3001,9 +3010,12 @@
     // Póza karty: uložená u karty (c.kr.o), jinak spočítaná ze semínka (mládě s náhledem karty)
     const hasWings = (sp) => !(SPECIES[sp] && SPECIES[sp].wings === false);
     const cardPose = (state, id, c) => (c.kr && c.kr.o) || Cards.poseOf(state.seed || 'semeno', id, hasWings(c.sp));
-    const cardData = (state, id, today) => {
+    // kind = '' karta tvora, 'e' karta vejce (i nevylíhnutého), 'f1'–'f4' karta fáze (oddíl 30)
+    const cardData = (state, id, today, kind = '') => {
         const c = state.c[id];
+        if (kind === 'e') return eggCardData(state, id, c);
         if (!c || !c.hatched || !c.sp) return null;
+        if (kind) return phaseCardData(state, id, c, today, kind);
         const sk = skillsView(state, id, today);
         const sp = SPECIES[c.sp];
         const phase = phaseOf(c);
@@ -3024,7 +3036,56 @@
             color: col ? { id: col, name: COLORS[col].name, tier: COLORS[col].tier, hex: COLORS[col].hex, loc: COLORS[col].loc } : null,
             hatched: c.hatched, serial: sk.serial, ordinal: sk.ordinal, personality: pers ? pers.name : '', persText: pers ? pers.text : '',
             traits: sk.traits, talent: sk.talent, obor: best, obory: sk.obory, sentence: sk.sentence, fact: sp.fact, sign: sk.sign,
-            egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : ''
+            egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : '', ck: ''
+        };
+    };
+    // Barvy přebarvení vejce (vrstvy -skorapka a -vzor, stejné jako .hn-tint v nest-ui.js): [skořápka, vzor]
+    const EGG_TINTS = {
+        kremova: ['#f3e3c2', '#b0794a'], modra: ['#9cc5e8', '#2f5d9a'], zelena: ['#b3d897', '#4a7d3a'], ruzova: ['#f2b6c6', '#b04a6e'],
+        fialova: ['#c8b0e6', '#6a4a9a'], hneda: ['#c9a27a', '#6a4428'], zlata: ['#f0cf72', '#a8741a'], seda: ['#c9c9cd', '#565a62']
+    };
+    const EGG_LOOK = { ovalne: 'Oválné', kulate: 'Kulaté', velke: 'Velké', protahle: 'Protáhlé' };
+    const EGG_PATTERN = { kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké' };
+    // Karta vejce (oddíl 30): stejná data jako karta tvora (ať ji umí nakreslit každý styl), jen o vejci. Druh se neprozradí, dokud se
+    // nevylíhne; pak karta zůstane jako památka a řekne, kdo se z vejce vylíhl.
+    const eggCardData = (state, id, c) => {
+        const roll = c && c.ke && c.ke.e;
+        if (!roll) return null;
+        const shape = EGG_SHAPES[c.eg.s];
+        const tier = shape.tier;
+        const legend = isLegendEgg(c.eg);
+        const [look, pattern] = c.eg.s.split('-');
+        const tierWord = legend ? 'Legendární vejce' : EGG_TIERS[tier];
+        const fact = tier === 'super' ? shape.hint : `${EGG_LOOK[look] || 'Oválné'} a ${EGG_PATTERN[pattern] || 'kropenaté'}. Co se z něj vylíhne, je překvapení.`;
+        const colors = EGG_TINTS[c.eg.c] || EGG_TINTS.kremova;
+        const base = `${ART}/vejce-${artEgg(c.eg.s)}`;
+        const tints = tier === 'super' ? [] : [{ mask: `${base}-skorapka.webp`, color: colors[0] }, { mask: `${base}-vzor.webp`, color: colors[1] }];
+        let h = hash(`${ensureSeedView(state)}|${id}|vejce`);
+        let tail = '';
+        for (let i = 0; i < 4; i++) { tail += SERIAL_ABC[h % SERIAL_ABC.length]; h = Math.floor(h / SERIAL_ABC.length); }
+        const sp = c.hatched && c.sp ? SPECIES[c.sp] : null;
+        return {
+            id, ck: 'e', name: eggName(c.eg), species: tierWord, short: 'Vejce', latin: '', kind: '', fem: false, tier: tier === 'super' ? 'super' : 'vzacne',
+            tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art: eggArt(c.eg.s), tints, pose: {}, eyes: '', wink: '', wings: '',
+            color: null, hatched: roll.d, serial: `VEJ-${roll.d.slice(2, 4)}-${tail}`, ordinal: ordinalOf(state, id) || hatchOrder(state).length + 1,
+            personality: '', persText: '', traits: { m: 0, o: 0, h: 0, p: 0 }, talent: null, obor: null, obory: [], sentence: null, fact, sign: null,
+            egg: eggName(c.eg), favs: [], card: roll.s,
+            born: sp ? { name: c.name || sp.short, species: sp.name, day: c.hatched, fem: !isMasc(c) } : null
+        };
+    };
+    // Karta fáze (oddíl 30): tvor v té fázi (obrázek fáze s nádechem barvy, jaký v ní měl), s pózou karty; ostatní údaje jako karta tvora
+    const phaseCardData = (state, id, c, today, kind) => {
+        const roll = c.ke && c.ke[kind];
+        if (!roll) return null;
+        const base = cardData(state, id, today);
+        const phase = Number(kind.slice(1));
+        const look = lookOf(c, phase);
+        const pose = roll.o || {};
+        const expr = Cards.poseExpr(pose);
+        return {
+            ...base, ck: kind, phase, phaseName: phaseNames(c.sp)[phase], adult: false, look, art: owlArt(look, phase), color: null, pose,
+            eyes: expr ? owlArt(look, phase, expr === 'mrk' ? 'zavrene' : expr) : '', wink: expr === 'mrk' ? owlArt(look, phase, 'mrk') : '',
+            wings: pose.a === 'k' ? wingArt(look, phase) : '', card: roll.s
         };
     };
 
@@ -3170,6 +3231,12 @@
     // dřív (než karty existovaly, nebo na jiném zařízení před vydáním), dostane jeden los se stejnými pravidly (druh 'g') a jeho
     // dosavadní výchozí styl mu zůstane. Druhý los za milník nejvýš jednou. Vzpomínky se nelosují.
     const settleCards = (state, today) => {
+        // Oddíl 30: vzácné a super vzácné vejce dostane kartu, jakmile leží v hnízdě či v krmítku (i vejce z doby před kartami vajec)
+        for (const id of Object.keys(state.c).sort()) {
+            const c = state.c[id];
+            if (c.hatched || !inHome(c) || !EGG_CARD_TIERS.includes(eggTier(c)) || (c.ke && c.ke.e)) continue;
+            rollExtraCard(state, id, 'e', today);
+        }
         for (const id of Object.keys(state.c).sort()) {
             const c = state.c[id];
             if (!c.hatched || !c.sp || c.w === 'memory' || !isAdult(c)) continue;
@@ -3189,6 +3256,7 @@
         }
         const ka = { ...(state.ka || {}) };
         for (const c of Object.values(state.c)) for (const [style, day] of Object.entries((c.kr && c.kr.s) || {})) ka[style] = minDay(ka[style], day);
+        for (const c of Object.values(state.c)) for (const x of Cards.extraList(c.ke)) ka[x.s] = minDay(ka[x.s], x.d);
         if (Object.keys(ka).length) state.ka = Cards.cleanAlbum(ka);
     };
     // Přehled karty tvora pro okna: nasazený styl, sbírka stylů, losy, neviděné losy, šance (podle vzácnosti tvora a pojistky),
@@ -3240,8 +3308,101 @@
         state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
         return { state, ok: true, style, tier: info.to, cost: info.cost };
     };
-    // Album stylů karet hráče: styl → { day, id } (u kterého tvora ho hráč poprvé měl)
+    // Album stylů karet hráče: styl → { day, id, ck } (u kterého tvora a na které jeho kartě ho hráč poprvé měl)
     const cardAlbum = (state) => Cards.albumOf(state.c, state.ka || {});
+
+    // --- Oddíl 30 (docs/SOVICKA.md): karty vzácných vajec a karty fází ---
+    // Karta vejce: vzácné a super vzácné vejce (i legendární) ji dostane, jakmile leží v hnízdě; po vylíhnutí zůstane jako památka.
+    // Karta fáze: v každé fázi před dospělostí (1 holátko či mláďátko, 2 mládě, 3 mladá sova či odrostlé mládě, 4 dospívající) si ji hráč
+    // může jednou uložit (savePhaseCard). Styl se losuje jako u ostatních karet (stejné šance, pojistka, Mega vzácná); karta vejce
+    // většinou z vaječných stylů (nest-cards.js rollExtra). Losy jsou ze semínka hráče a id tvora, takže stejné na všech zařízeních.
+    const EGG_CARD_TIERS = ['vzacne', 'super'];
+    const PHASE_KINDS = ['f1', 'f2', 'f3', 'f4'];
+    const isLegendEgg = (eg) => isSuperEgg(eg) && Boolean(EGG_SHAPES[eg.s].legend);
+    const eggCardClass = (c) => Cards.eggClass(eggTier(c), isLegendEgg(c.eg));
+    const extraClass = (c, kind) => (kind === 'e' ? eggCardClass(c) : cardClass(c));
+    // Šance karty navíc (v %, pořadí TIERS) podle vzácnosti vejce či tvora; floor = pojistka, která pomohla
+    const extraChances = (c, kind, floor = '') => (kind === 'e' ? Cards.eggChances(eggCardClass(c), floor) : Cards.chancesFor(cardClass(c), floor));
+    const rollExtraCard = (state, id, kind, today) => {
+        const c = state.c[id];
+        const pity = Cards.pityOf(state.c);
+        const roll = Cards.rollExtra(ensureSeed(state), id, kind, extraClass(c, kind), pity.floor, today);
+        // Póza tvora na kartě fáze (vejce pózu nemá): křídla až od mláděte, kdy je tvor má
+        if (kind !== 'e') roll.o = Cards.poseOf(ensureSeed(state), `${id}|${kind}`, hasWings(c.sp) && Number(kind.slice(1)) >= 2);
+        c.ke = Cards.cleanExtras({ ...(c.ke || {}), [kind]: roll });
+        state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [roll.s]: minDay((state.ka || {})[roll.s], today) });
+        return c.ke[kind];
+    };
+    // Karta fáze teď: { phase, kind, name (název fáze), have (už uložená), can, reason }
+    const phaseCardInfo = (state, id) => {
+        const c = state.c[id];
+        if (!c || !c.hatched || !c.sp) return { can: false, phase: 0, kind: '', name: '', have: false, reason: 'Kartu fáze má jen vylíhnutý tvor.' };
+        const phase = phaseOf(c);
+        if (phase < 1 || phase > 4) return { can: false, phase, kind: '', name: phaseNames(c.sp)[phase] || '', have: false, reason: 'Dospělý tvor má svou kartu za dospělost.' };
+        const kind = `f${phase}`;
+        const have = Boolean(c.ke && c.ke[kind]);
+        const here = inHome(c) || c.w === 'wait';
+        const reason = have ? 'Kartu téhle fáze už máš.' : here ? '' : 'Kartu jde uložit, jen když je tvor doma.';
+        return { can: !reason, phase, kind, name: phaseNames(c.sp)[phase], have, reason };
+    };
+    // Uložit kartu fáze (jednou za fázi): los stylu, odhalí se otočením jako ostatní karty
+    const savePhaseCard = (input, id, today) => {
+        if (!isDay(today)) return fail(input, 'Chybí den.');
+        const info = phaseCardInfo(input, id);
+        if (!info.can) return fail(input, info.reason);
+        const state = clone(input);
+        const roll = rollExtraCard(state, id, info.kind, today);
+        return { state, ok: true, kind: info.kind, roll };
+    };
+    // Neodhalené karty navíc: [{ id, kind }] (nest-ui.js je odhalí otočením jako kartu za dospělost)
+    const extraUnseen = (state) => {
+        const out = [];
+        for (const id of Object.keys(state.c).sort()) for (const x of Cards.extraList(state.c[id].ke)) if (!x.v) out.push({ id, kind: x.k });
+        return out;
+    };
+    const seeExtra = (input, id, kind) => {
+        const c = input.c[id];
+        if (!c || !c.ke || !c.ke[kind]) return { state: input, ok: false };
+        if (c.ke[kind].v) return { state: input, ok: true };
+        const state = clone(input);
+        state.c[id].ke = Cards.cleanExtras({ ...state.c[id].ke, [kind]: { ...state.c[id].ke[kind], v: 1 } });
+        return { state, ok: true };
+    };
+    // Přehled karty navíc pro okna: { kind, roll, chance (šance na její vzácnost), chances, className, phaseName }
+    const extraView = (state, id, kind) => {
+        const c = state.c[id];
+        const roll = c && c.ke && c.ke[kind];
+        if (!roll) return null;
+        const chances = extraChances(c, kind, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '');
+        const cls = extraClass(c, kind);
+        return {
+            id, kind, roll: { k: kind, ...roll }, chance: chances[Cards.tierIndex(roll.t)], chances: extraChances(c, kind), cls,
+            className: kind === 'e' ? Cards.EGG_CLASS_NAME[cls] : isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : Cards.CLASSES[cls].name,
+            phaseName: kind === 'e' ? 'Vejce' : phaseNames(c.sp)[Number(kind.slice(1))]
+        };
+    };
+    // Karta vejce nebo fáze libovolnému tvorovi (vývojář): style = konkrétní styl (vaječný jen u vejce), jinak los. Neviděná, takže
+    // se hned odhalí otočením.
+    const devExtraCard = (input, today, id, kind, style = '', now = Date.now()) => {
+        const c0 = input.c[id];
+        if (!c0 || c0.w === 'memory') return fail(input, 'Tvor tu není.');
+        if (!Cards.EXTRA_KINDS.includes(kind)) return fail(input, 'Taková karta není.');
+        if (kind !== 'e' && !c0.hatched) return fail(input, 'Kartu fáze má jen vylíhnutý tvor.');
+        if (style && !(kind === 'e' ? Cards.isStyle(style) : Cards.isCardStyle(style))) return fail(input, 'Takový styl tu nejde.');
+        const state = clone(input);
+        const c = state.c[id];
+        const ke = { ...(c.ke || {}) };
+        delete ke[kind];
+        c.ke = Cards.cleanExtras(ke);
+        if (!c.ke) delete c.ke;
+        const roll = rollExtraCard(state, id, kind, today);
+        if (style) {
+            c.ke[kind] = { ...roll, s: style, t: Cards.tierOf(style) };
+            delete c.ke[kind].p;
+            state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
+        }
+        return devDone(state, today, now);
+    };
 
     // --- Přehled pro obrazovky a řádek na záložce Dnes ---
     const creatureView = (state, id, today) => {
@@ -3353,6 +3514,7 @@
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
-        Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards
+        Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards,
+        EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, extraUnseen, seeExtra, extraView, devExtraCard
     };
 });

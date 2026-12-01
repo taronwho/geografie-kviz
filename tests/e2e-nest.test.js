@@ -103,6 +103,8 @@ const seeded = ({ growth = 20, items = {}, feathers = 120, forest = 0, egg = fal
         done: egg ? { teplo: ago(1) } : { hlad: ago(1 + sickDays), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {},
         name: egg ? '' : 'Pírko', nameAt: 1, pet: '', w: place, at: 1, end: '', endDay: '', endCare: ''
     };
+    // Vzácné vejce v hnízdě má kartu vejce (docs/SOVICKA.md oddíl 30) už odhalenou, ať okno odhalení nezakryje líhnutí a péči
+    if (egg && place !== 'forest') owl.ke = { e: { d: ago(2), s: 'mechove', t: 'obycejna', v: 1 } };
     if (place === 'forest') Object.assign(owl, { gn: 70, grown: [], done: {}, adult: ago(5) });
     const c = { 'e-prvni': owl };
     const species = ['sycek', 'pustik', 'palena'];
@@ -1495,7 +1497,9 @@ const xmasSeed = ({ phase = 3, w = 'krmitko', forest = [], day = XDAY } = {}) =>
         const egg = phase === 0 || phase === 'ready';
         // Hýlek roste rychleji (Nest.growOf('hyl'): vejce 3 dny, fáze 4/5/5/5)
         c.hyl = { ...JSON.parse(JSON.stringify(base)), eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', w, at: 2, name: egg ? '' : 'Červánek', hatched: egg ? '' : back(20), got: egg ? back(7) : back(25),
-            gn: phase === 'ready' ? Nest.growOf('hyl')[1] : egg ? 2 : phase >= 5 ? 75 : Nest.growOf('hyl')[phase] + 1, done: egg ? { teplo: back(1) } : { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1), voda: back(1) }, adult: phase >= 5 ? back(3) : '' };
+            gn: phase === 'ready' ? Nest.growOf('hyl')[1] : egg ? 2 : phase >= 5 ? 75 : Nest.growOf('hyl')[phase] + 1, done: egg ? { teplo: back(1) } : { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1), voda: back(1) }, adult: phase >= 5 ? back(3) : '',
+            // Karta Vánočního vejce (oddíl 30) už odhalená, ať okno odhalení nezakryje líhnutí
+            ...(egg ? { ke: { e: { d: back(2), s: 'krmitko', t: 'vzacna', v: 1 } } } : {}) };
     }
     forest.forEach((sp, i) => { c[`les-${i}`] = { ...JSON.parse(JSON.stringify(base)), sp, gn: 75, w: 'forest', at: 3 + i, name: ['Hůhů', 'Mžourek', 'Šiška'][i % 3], done: {}, adult: back(9) }; });
     return { v: 2, seed: 'testseed', start: back(40), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: back(2), f: 150, i: { decka: 3, brouci: 4, koupel: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
