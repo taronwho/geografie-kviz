@@ -48,6 +48,8 @@
             <button type="button" data-binder-next aria-label="Další list" class="hn-binder-arrow flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl disabled:opacity-40"><i data-lucide="chevron-right" class="h-5 w-5"></i></button>
         </div>` : `<p data-binder-empty class="hn-ink-2 px-1 text-[12.5px] font-semibold leading-snug">${esc(empty)}</p>`}
     </div>`;
+    // Rub v kapse stylu bez tvora: item.back = třídy rubu té vzácnosti (Cards.backOf(tier).cls), true = společný rub
+    const backHtml = (item) => `<span class="${esc(typeof item.back === 'string' ? item.back : 'hn-card-back')}"></span>`;
     // Jedna kapsa: karta (obrázek se dokreslí), fólie s leskem, u vzácných třpyt. item = { key, label, tier, attrs: {data-…: hodnota}, back }
     const pocketHtml = (item, index) => {
         if (!item) return '<span class="hn-pocket hn-pocket-empty" aria-hidden="true"><span class="hn-pocket-sleeve"></span></span>';
@@ -55,7 +57,7 @@
         // Třpyt: vzácné styly a třpytivé tvory (třpytivá barva, vzor, Měsíční sova stříbřitě: item.shine)
         const rare = RARE.includes(item.tier) || Boolean(item.shine);
         return `<button type="button" data-pocket="${index}" data-pocket-key="${esc(item.key)}" data-tier="${esc(item.tier || '')}"${item.shine ? ` data-shine="${esc(item.shine)}"` : ''}${attrs} aria-label="${esc(item.label)}" class="hn-pocket${rare ? ' hn-pocket-rare' : ''}${item.shine === 'moon' ? ' hn-pocket-moon' : ''}${item.back ? ' hn-pocket-back' : ''}">
-            <span class="hn-pocket-card" data-pocket-card>${item.back ? '<span class="hn-card-back"></span>' : '<span class="hn-pocket-wait" aria-hidden="true"></span>'}</span>
+            <span class="hn-pocket-card" data-pocket-card>${item.back ? backHtml(item) : '<span class="hn-pocket-wait" aria-hidden="true"></span>'}</span>
             ${rare ? '<span class="hn-pocket-glint" aria-hidden="true"><i></i></span>' : ''}
             <span class="hn-pocket-sleeve" aria-hidden="true"></span>
         </button>`;
@@ -71,7 +73,7 @@
         <div class="hn-zoom-dim" data-zoom-close></div>
         <div class="hn-zoom-stage">
             <div data-zoom-card class="hn-zoom-card${RARE.includes(item.tier) ? ' hn-pocket-rare' : ''}">
-                <span data-zoom-box class="hn-zoom-face">${item.back ? '<span class="hn-card-back"></span>' : '<i data-lucide="loader" class="h-6 w-6 text-white motion-safe:animate-spin"></i>'}</span>
+                <span data-zoom-box class="hn-zoom-face">${item.back ? backHtml(item) : '<i data-lucide="loader" class="h-6 w-6 text-white motion-safe:animate-spin"></i>'}</span>
                 <span class="hn-zoom-glare" data-zoom-glare aria-hidden="true"></span>
             </div>
         </div>

@@ -27,6 +27,15 @@
     const TIER_IDS = TIERS.map(t => t.id);
     const tierIndex = (id) => TIER_IDS.indexOf(id);
     const tierName = (id) => (TIERS[tierIndex(id)] || TIERS[0]).name;
+    // Rub karty podle vzácnosti (přání hráče 1. 12. 2026, docs/OBRAZKY.md č. 1960–1968): rub napoví vzácnost už při příletu. Jediné
+    // místo, kde se rub vybírá: id obrázku, CSS třídy (src/input.css .hn-card-back-<id>) a cesta. Od Legendární jemný třpyt
+    // (.hn-card-back-shine). Neznámá vzácnost = starý společný rub karta-rub.webp (č. 1581).
+    const BACK_SHINE = ['legendarni', 'extremni', 'neuveritelna', 'mega'];
+    const backOf = (tier) => {
+        if (!TIER_IDS.includes(tier)) return { id: 'karta-rub', cls: 'hn-card-back', src: 'icons/textury/karta-rub.webp', shine: false };
+        const shine = BACK_SHINE.includes(tier);
+        return { id: `karta-rub-${tier}`, cls: `hn-card-back hn-card-back-${tier}${shine ? ' hn-card-back-shine' : ''}`, src: `icons/textury/karta-rub-${tier}.webp`, shine };
+    };
 
     // ===== Zařazení stylů do vzácností: JEDINÁ tabulka. Přesun stylu = přepsat jeho vzácnost tady (nic jiného se nemění; šance platí
     // pro vzácnost, ne pro styl, a uvnitř vzácnosti mají styly stejnou šanci). Číslo v komentáři = číslo návrhu. =====
@@ -322,7 +331,7 @@
     };
     const fmt = (v) => `${String(v).replace('.', ',')} %`;
     return {
-        TIERS, TIER_IDS, tierIndex, tierName, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
+        TIERS, TIER_IDS, tierIndex, tierName, backOf, BACK_SHINE, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
         OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash
     };
 });

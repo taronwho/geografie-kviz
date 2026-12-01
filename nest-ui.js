@@ -3527,7 +3527,7 @@
                 const c = x.id && state.c[x.id];
                 const name = styles[x.style] ? styles[x.style].name : x.style;
                 return {
-                    ...x, back: !c, key: c ? binderKey(state, x.id, x.style) : `rub|${x.style}`,
+                    ...x, back: c ? false : Nest.Cards.backOf(x.tier).cls, key: c ? binderKey(state, x.id, x.style) : `rub|${x.style}`,
                     label: `${name}, ${Nest.Cards.tierName(x.tier)}${c ? `: ${c.name || Nest.SPECIES[c.sp].short}` : ''}`,
                     attrs: { 'data-card-album-style': x.style, 'data-creature': c ? x.id : '' }
                 };
@@ -3689,7 +3689,9 @@
                         ${[['f', 'zrcadlově'], ['z', 'větší'], ['t', 'náklon']].map(([k, label]) => `<label class="flex min-h-[2.25rem] items-center gap-1 px-1 text-[12px] font-bold text-slate-700 dark:text-slate-200"><input type="checkbox" data-dev-pose-${k} ${cardPose[k] ? 'checked' : ''} class="h-4 w-4">${label}</label>`).join('')}
                         ${b('data-nest-dev="card-pose"', 'Nastavit pózu')}</div>
                     <div class="mt-1 flex gap-1"><select data-dev-field="reveal" aria-label="Styl pro ukázku odhalení" class="${DEV_SEL}">${tiers.map(([tier, list]) => `<optgroup label="${esc(tier.name)}">${list.map(style => opt(style, Card.CARD_STYLES[style] ? Card.CARD_STYLES[style].name : style, devForm.reveal)).join('')}</optgroup>`).join('')}</select>
-                    ${b('data-nest-dev="card-reveal"', 'Ukázat odhalení')}</div>`;
+                    ${b('data-nest-dev="card-reveal"', 'Ukázat odhalení')}</div>
+                    <p class="mt-1 text-[10px] font-black text-slate-500">Ruby karet podle vzácnosti</p>
+                    <div data-dev-backs class="grid grid-cols-9 gap-0.5">${Nest.Cards.TIERS.map(tier => `<span data-dev-back="${esc(tier.id)}" title="${esc(tier.name)}" class="relative block aspect-[5/7] overflow-hidden rounded-sm"><span class="${esc(Nest.Cards.backOf(tier.id).cls)}"></span></span>`).join('')}</div>`;
             const body = `
                 <div data-nest-dev class="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-amber-400/70 p-2">
                     <p class="flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojář</span><span class="font-bold normal-case tracking-normal">${deps.devTrial && deps.devTrial() ? 'zkušební stav' : 'první nástroj založí zkoušku'}</span></p>

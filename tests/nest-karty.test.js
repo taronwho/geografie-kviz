@@ -411,3 +411,70 @@ test('Mega vzácná: šance 1 : 20 000 u běžné sovy a víc u vzácnějších 
     assert.doesNotMatch(outside, /animation:/, 'animace jen bez omezení pohybu');
     assert.doesNotMatch(mega2.replace(/@keyframes[^\n]*/g, ''), /transition: (?!opacity|transform)/);
 });
+
+// Rub podle vzácnosti (přání hráče 1. 12. 2026, docs/OBRAZKY.md č. 1960–1968): každá vzácnost má vlastní rub, vybírá ho jediná
+// funkce Cards.backOf, odhalení přiletí rubem své vzácnosti, obrázky jsou malé WebP 480 × 672 a načtou se líně (ne v sw.js)
+const webpSize = (buf) => {
+    const kind = buf.toString('ascii', 12, 16);
+    if (kind === 'VP8 ') return [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+    if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return [(b & 0x3fff) + 1, ((b >> 14) & 0x3fff) + 1]; }
+    if (kind === 'VP8X') return [buf.readUIntLE(24, 3) + 1, buf.readUIntLE(27, 3) + 1];
+    return [0, 0];
+};
+test('rub karty: každá vzácnost má vlastní rub (soubor 480 × 672, rozumná velikost, třída v CSS), třpyt od Legendární', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
+    const built = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+    const ids = new Set();
+    for (const tier of Cards.TIER_IDS) {
+        const back = Cards.backOf(tier);
+        assert.equal(back.id, `karta-rub-${tier}`);
+        assert.equal(back.src, `icons/textury/karta-rub-${tier}.webp`);
+        assert.ok(back.cls.split(' ').includes('hn-card-back') && back.cls.split(' ').includes(`hn-card-back-${tier}`), tier);
+        ids.add(back.id);
+        const file = path.join(ROOT, back.src);
+        assert.ok(fs.existsSync(file), back.src);
+        const buf = fs.readFileSync(file);
+        assert.equal(buf.toString('ascii', 0, 4), 'RIFF');
+        assert.equal(buf.toString('ascii', 8, 12), 'WEBP');
+        assert.deepEqual(webpSize(buf), [480, 672], `${tier}: 480 × 672`);
+        assert.ok(buf.length > 10000 && buf.length < 100000, `${tier}: ${buf.length} B`);
+        assert.ok(css.includes(`.hn-card-back-${tier} { background-color:`) && css.includes(`url(${back.src})`), `${tier} v CSS`);
+        assert.ok(built.includes(`.hn-card-back-${tier}{`), `${tier} ve styles.css (npm run build:css)`);
+        const shine = Cards.tierIndex(tier) >= Cards.tierIndex('legendarni');
+        assert.equal(back.shine, shine, tier);
+        assert.equal(back.cls.includes('hn-card-back-shine'), shine, tier);
+    }
+    assert.equal(ids.size, 9, 'devět různých rubů');
+    // Neznámá vzácnost: starý společný rub č. 1581 zůstává jako náhrada
+    assert.deepEqual(Cards.backOf('nic'), { id: 'karta-rub', cls: 'hn-card-back', src: 'icons/textury/karta-rub.webp', shine: false });
+    assert.ok(fs.existsSync(path.join(ROOT, 'icons/textury/karta-rub.webp')));
+    // Třpyt jen transform a opacity, pohyb jen bez „omezit pohyb“
+    const part = css.slice(css.indexOf('.hn-card-back-shine {'), css.indexOf('@keyframes hnBackShine'));
+    assert.doesNotMatch(part.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, ''), /animation:/);
+    const at = css.indexOf('@keyframes hnBackShine');
+    const frames = css.slice(at, css.indexOf('\n}', at));
+    for (const prop of frames.match(/[a-z-]+(?=:)/g)) assert.ok(['transform', 'opacity'].includes(prop), prop);
+    // Ruby se nenačítají předem (sw.js), jen když se ukážou
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), /karta-rub-/);
+});
+
+test('rub karty: odhalení přiletí rubem své vzácnosti, kapsa alba bez tvora ukáže rub vzácnosti stylu', () => {
+    const Ui = require('../nest-cards-ui.js');
+    const Binder = require('../nest-binder.js');
+    for (const tier of Cards.TIER_IDS) {
+        const style = Cards.stylesIn(tier)[0];
+        const html = Ui.revealHtml({ name: 'Tvor', roll: { k: 'd', d: DAY, s: style, t: tier }, styles: { [style]: { name: 'Styl' } }, chance: 1, logo: 'icons/logo.webp' });
+        const back = html.match(/<span class="hn-reveal-back ([^"]+)" data-card-back="([^"]+)">/);
+        assert.ok(back, tier);
+        assert.equal(back[1], Cards.backOf(tier).cls, tier);
+        assert.equal(back[2], `karta-rub-${tier}`);
+        assert.ok(html.includes('class="hn-card-back-logo"'), 'logo v medailonu');
+        assert.doesNotMatch(html, /style="/);
+        for (const other of Cards.TIER_IDS) if (other !== tier) assert.ok(!html.includes(`hn-card-back-${other}`), `${tier} nemá rub ${other}`);
+    }
+    const pocket = Binder.pocketHtml({ key: 'rub|koruna', label: 'Koruna', tier: 'neuveritelna', back: Cards.backOf('neuveritelna').cls }, 0);
+    assert.ok(pocket.includes('<span class="hn-card-back hn-card-back-neuveritelna hn-card-back-shine"></span>'));
+    assert.ok(Binder.pocketHtml({ key: 'rub|x', label: 'X', tier: '', back: true }, 0).includes('<span class="hn-card-back"></span>'));
+    // Album stylů v nest-ui.js bere rub z Cards.backOf (jediné místo výběru)
+    assert.match(fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8'), /back: c \? false : Nest\.Cards\.backOf\(x\.tier\)\.cls/);
+});

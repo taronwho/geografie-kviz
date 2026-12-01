@@ -24,7 +24,7 @@
     const KIND_TEXT = { d: 'Karta za dospělost', g: 'První karta tvora', m: 'Karta navíc' };
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 
-    // ----- Odhalení karty (přání hráče 1. 12. 2026, nest-reveal.js řídí fáze): karta přiletí rubem (rub s logem Mudrlanta), třese se
+    // ----- Odhalení karty (přání hráče 1. 12. 2026, nest-reveal.js řídí fáze): karta přiletí rubem své vzácnosti (Cards.backOf), třese se
     // a září v barvě vzácnosti čím dál víc, pak se sama otočí. Jiskry vždy, od Vzácné paprsky, od Legendární pomalejší dramatičtější
     // otočení a záblesk, u nejvyšších vzácností déšť jisker (Extrémně vzácná zlatý, Neuvěřitelně a Mega vzácná duhový). Mega vzácná
     // navíc: při otočení karta potemní, pak vybuchne duhové světlo (.hn-reveal-dark, .hn-reveal-boom) a nápis je duhový. Klepnutí
@@ -39,6 +39,8 @@
         const mega = tier === 'mega';
         const rays = RAYS.includes(tier);
         const rain = RAIN[tier] || '';
+        // Rub podle vzácnosti (Cards.backOf): napoví vzácnost už při příletu, od Legendární se jemně třpytí
+        const back = Cards.backOf(tier);
         // intro = text okna Dospělost (karta za dospělost se odhalí přímo v něm)
         return `<div data-card-reveal="${esc(tier)}" data-kind="${esc(roll.k)}" data-phase="fly" class="flex flex-col items-center gap-2">
             ${intro ? `<p class="w-full text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(intro)}</p>` : ''}
@@ -50,7 +52,7 @@
                 <span class="hn-reveal-fly">
                     <span class="hn-reveal-glow" aria-hidden="true"></span>
                     <span class="hn-reveal-inner">
-                        <span class="hn-reveal-back hn-card-back"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span>
+                        <span class="hn-reveal-back ${esc(back.cls)}" data-card-back="${esc(back.id)}"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span>
                         <span class="hn-reveal-front" data-card-box><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></span>
                     </span>
                 </span>
