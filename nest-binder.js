@@ -72,7 +72,7 @@
     const zoomHtml = (item, openText) => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
         <div class="hn-zoom-dim" data-zoom-close></div>
         <div class="hn-zoom-stage">
-            <div data-zoom-card class="hn-zoom-card${RARE.includes(item.tier) ? ' hn-pocket-rare' : ''}">
+            <div data-zoom-card data-tier="${esc(item.tier || '')}" class="hn-zoom-card${RARE.includes(item.tier) ? ' hn-pocket-rare' : ''}">
                 <span data-zoom-box class="hn-zoom-face">${item.back ? backHtml(item) : '<i data-lucide="loader" class="h-6 w-6 text-white motion-safe:animate-spin"></i>'}</span>
             </div>
         </div>

@@ -161,7 +161,7 @@ test('Otáčení karty v prohlížeči', { skip: !chromium && 'Playwright není 
             await tab.waitForTimeout(500);
             assert.equal((await spin(tab, ZOOM)).mode, '1');
             assert.equal(await tab.$eval(ZOOM, el => getComputedStyle(el).touchAction), 'none', 'touch-action jen na kartě');
-            assert.equal(await tab.$$eval(`${ZOOM} .hn-spin-edge`, els => els.length), 6, 'hrana z vrstev');
+            assert.equal(await tab.$$eval(`${ZOOM} .hn-spin-edge`, els => els.length), 4, 'hrana z rámečků');
             assert.ok(await tab.$('#dialog-overlay [data-spin-tip]'), 'tip pro nováčka');
             assert.match(await tab.textContent('#dialog-overlay [data-spin-tip]'), /^Kartou můžeš otáčet (prstem|myší)$/);
             assert.equal(await faceAt(tab, ZOOM), 'front');
@@ -183,6 +183,10 @@ test('Otáčení karty v prohlížeči', { skip: !chromium && 'Playwright není 
             s = await spin(tab, ZOOM);
             assert.ok(s.deg > 90 && s.side === 'back', `rub (${JSON.stringify(s)})`);
             assert.equal(await faceAt(tab, ZOOM), 'back', 'uprostřed je vidět rub');
+            // Rub vyjmuté karty je rub její vzácnosti (stejný jako při odhalení, Cards.backOf)
+            const zoomTier = await tab.$eval(ZOOM, el => el.dataset.tier);
+            assert.ok(zoomTier, 'vyjmutá karta zná vzácnost');
+            assert.ok(await tab.$eval(`${ZOOM} .hn-spin-back`, (el, t) => el.classList.contains(`hn-card-back-${t}`), zoomTier), `rub vzácnosti ${zoomTier}`);
             await tab.waitForTimeout(250);
             await shot(tab, `otaceni-album-2-rub-${viewport.width}-${colorScheme}`);
             // Tlačítko zpět čelem je vidět a funguje
@@ -238,6 +242,11 @@ test('Otáčení karty v prohlížeči', { skip: !chromium && 'Playwright není 
             s = await spin(tab, WRAP);
             assert.equal(s.side, 'back', `okno karty: rub (${JSON.stringify(s)})`);
             assert.equal(await faceAt(tab, WRAP), 'back');
+            // Rub v okně karty podle vzácnosti stylu náhledu
+            assert.ok(await tab.$eval(`${WRAP} .hn-spin-back`, (el) => {
+                const st = document.querySelector('#dialog-overlay [data-card-preview]').dataset.style;
+                return el.classList.contains(`hn-card-back-${window.MudrlantNestCards.tierOf(st)}`);
+            }), 'okno karty: rub vzácnosti stylu');
             await tab.waitForTimeout(250);
             await shot(tab, `otaceni-okno-2-rub-${viewport.width}-${colorScheme}`);
             await assertFits(tab, `${label}: okno karty otočené`);
