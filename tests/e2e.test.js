@@ -2016,6 +2016,35 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await context.close();
     });
 
+    await t.test('vývojářský režim: Uložit zkoušku a vrátit se / Pokračovat ve zkoušce si zkušební postup pamatují', async () => {
+        const { context, tab, log } = await setup(browser);
+        await tab.goto(`${ORIGIN}/?vyvojar`);
+        await waitForHome(tab);
+        await nav.settings(tab);
+        await tab.waitForSelector('[data-dev="max"]');
+        await tab.click('[data-dev="max"]');
+        await tab.waitForSelector('[data-dev="pause"]');
+        assert.match(await tab.evaluate(() => document.querySelector('[data-dev="pause"]').closest('div').parentElement.querySelector('p').textContent), /zkušební postup/);
+        // Uložit zkoušku a vrátit se: zkušební úroveň 100 zmizí, ale nezahodí se, synchronizace se zase smí (devActive === false)
+        await tab.click('[data-dev="pause"]');
+        await tab.waitForFunction(() => !document.querySelector('[data-dev="pause"]') && document.querySelector('[data-dev="resume"]'));
+        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.progress')), null, 'skutečný (prázdný) postup je zpět');
+        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.backup')), null, 'zkouška teď neběží (synchronizace smí)');
+        assert.ok(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.testSnapshot') !== null), 'zkušební stav je uložený stranou');
+        // Pokračovat ve zkoušce: úroveň 100 je přesně zpátky, beze změny a bez nového nastavování
+        await tab.click('[data-dev="resume"]');
+        await tab.waitForFunction(() => !document.querySelector('[data-dev="resume"]') && document.querySelector('[data-dev="restore"]'));
+        const progress = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.progress')));
+        assert.equal(progress.xp, 330000, 'zkušební postup obnovený beze změny');
+        assert.ok(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.testSnapshot') === null), 'odložený snímek se po obnovení smaže');
+        // Vrátit můj postup: zkušební stav zahodí nadobro, žádný snímek nezůstane
+        await tab.click('[data-dev="restore"]');
+        await tab.waitForFunction(() => !document.querySelector('[data-dev="restore"]'));
+        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.progress')), null);
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
+
     await t.test('sovy titulů: záložka Postup, okno Úrovně a tituly a oslava nového titulu ukazují sovu stupně titulu v barvě obleku', async () => {
         const core = require('../quiz-core.js');
         // Kousek pod úrovní 7 (Učeň): první správná odpověď přinese nový titul a s ním sovu druhého stupně; zelený talár (úroveň 6)

@@ -879,16 +879,58 @@
     // zálohou a zmizí prvním nástrojem, který postup mění (úroveň, odznaky, hvězdičky, prestiž). Pak XP sezóny dál přibývá a Vrátit můj postup
     // nechá XP získané během zkoušky. Zkouška založená starší verzí příznak nemá: XP sezóny stojí na záloze (jako dřív).
     const DEV_PLAIN = 'mudrlant.dev.plain';
+    // Uložit zkoušku a vrátit se / Pokračovat ve zkoušce: na rozdíl od Vrátit můj postup (zahodí zkušební stav navždy) si Uložit zkoušku
+    // zkušební stav odloží stranou (tenhle snímek) a vrátí skutečný postup; Pokračovat ve zkoušce ho beze změny obnoví, ať nejde znovu
+    // nastavovat vše od začátku při každém přepnutí mezi svým a zkušebním postupem.
+    const DEV_TEST_SNAPSHOT = 'mudrlant.dev.testSnapshot';
     const PRESTIGE_KEYS = ['mudrlant.prestige', 'mudrlant.prestige-seen'];
     const devOn = () => { try { return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } };
     const devActive = () => { try { return localStorage.getItem(DEV_BACKUP) !== null; } catch (e) { return false; } };
     const devPlain = () => { try { return devActive() && localStorage.getItem(DEV_PLAIN) === '1'; } catch (e) { return false; } };
+    const devTestSaved = () => { try { return localStorage.getItem(DEV_TEST_SNAPSHOT) !== null; } catch (e) { return false; } };
     // Zkušební postup ve vývojářském režimu: XP sezóny se nepočítá (stojí na XP před zkouškou), jen jde-li o zkoušku postupu
     const devSeasonFrozen = () => devActive() && !devPlain();
     const devApply = (kind) => {
         try {
-            // restore = Vrátit můj postup (u zkoušky jen odměn postup zůstane); keep = Ukončit zkoušku a XP si nechat (postup i poznané položky zůstanou)
-            if (kind === 'restore' || kind === 'keep') {
+            // resume = Pokračovat ve zkoušce: obnoví zkušební stav odložený přes pause, beze změny (nejdřív zazálohuje skutečný postup jako na začátku zkoušky)
+            if (kind === 'resume') {
+                const raw = localStorage.getItem(DEV_TEST_SNAPSHOT);
+                if (raw === null) return;
+                if (localStorage.getItem(DEV_BACKUP) === null) { localStorage.setItem(DEV_BACKUP, localStorage.getItem(KEYS.progress) ?? 'null'); localStorage.setItem(DEV_LEARNED_BACKUP, localStorage.getItem(KEYS.learned) ?? 'null'); }
+                if (Rewards && localStorage.getItem(DEV_REWARDS_BACKUP) === null) localStorage.setItem(DEV_REWARDS_BACKUP, localStorage.getItem(Rewards.KEY) ?? 'null');
+                if (localStorage.getItem(DEV_PRESTIGE_BACKUP) === null) localStorage.setItem(DEV_PRESTIGE_BACKUP, JSON.stringify(Object.fromEntries(PRESTIGE_KEYS.map(key => [key, localStorage.getItem(key)]))));
+                if (Nest) Nest.devBackup(localStorage);
+                const snap = (() => { try { return JSON.parse(raw) || {}; } catch (e) { return {}; } })();
+                const setOrRemove = (key, val) => { if (val === null || val === undefined) localStorage.removeItem(key); else localStorage.setItem(key, val); };
+                setOrRemove(KEYS.progress, snap.progress);
+                setOrRemove(KEYS.learned, snap.learned);
+                if (Rewards) setOrRemove(Rewards.KEY, snap.rewards);
+                PRESTIGE_KEYS.forEach(key => setOrRemove(key, snap.prestige && snap.prestige[key]));
+                if (Nest) setOrRemove(Nest.KEY, snap.nest);
+                setOrRemove(DEV_SEASON_XP, snap.seasonXp);
+                setOrRemove(DEV_ALL, snap.all);
+                setOrRemove(DEV_PLAIN, snap.plain);
+                localStorage.removeItem(DEV_TEST_SNAPSHOT);
+                if (Look && Look.setDevUnlockAll) Look.setDevUnlockAll(snap.all === '1');
+                if (Look && Rewards) Look.setGifts(Rewards.gifts(loadRewards()));
+                applyLook();
+                return;
+            }
+            // pause = Uložit zkoušku a vrátit se: odloží zkušební stav stranou (DEV_TEST_SNAPSHOT) a pak udělá přesně to co Vrátit můj postup
+            if (kind === 'pause') {
+                localStorage.setItem(DEV_TEST_SNAPSHOT, JSON.stringify({
+                    progress: localStorage.getItem(KEYS.progress),
+                    learned: localStorage.getItem(KEYS.learned),
+                    rewards: Rewards ? localStorage.getItem(Rewards.KEY) : null,
+                    prestige: Object.fromEntries(PRESTIGE_KEYS.map(key => [key, localStorage.getItem(key)])),
+                    nest: Nest ? localStorage.getItem(Nest.KEY) : null,
+                    seasonXp: localStorage.getItem(DEV_SEASON_XP),
+                    all: localStorage.getItem(DEV_ALL),
+                    plain: localStorage.getItem(DEV_PLAIN),
+                }));
+            }
+            // restore = Vrátit můj postup (u zkoušky jen odměn postup zůstane); keep = Ukončit zkoušku a XP si nechat (postup i poznané položky zůstanou); pause viz výše
+            if (kind === 'restore' || kind === 'keep' || kind === 'pause') {
                 const keep = kind === 'keep' || devPlain();
                 // Hnízdo se vrací vždy (i při Ukončit zkoušku, XP nechat): zkušební vejce, fáze a předměty zmizí
                 if (Nest) Nest.devRestore(localStorage);
@@ -1291,9 +1333,9 @@
     const devMidnightRow = () => `<div data-dev-midnight class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Půlnoční výzva</span><button type="button" data-dev="midnight-force" aria-pressed="${midnightForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${midnightForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${midnightForced() ? 'Kdykoli: zapnuto' : 'Hrát kdykoli'}</button><button type="button" data-dev="midnight-play" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Hrát teď</button><button type="button" data-dev="midnight-egg" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Novoroční vejce</button></div>`;
     const renderDevPanel = () => !devOn() ? '' : `
         <div class="mt-3 rounded-2xl border-2 border-dashed border-amber-400/70 p-2.5">
-            <p class="mb-1.5 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojářský režim</span><span class="font-bold normal-case tracking-normal">${devPlain() ? 'zkušební odměny' : devActive() ? 'zkušební postup' : 'tvůj postup'}</span></p>
+            <p class="mb-1.5 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojářský režim</span><span class="font-bold normal-case tracking-normal">${devPlain() ? 'zkušební odměny' : devActive() ? 'zkušební postup' : devTestSaved() ? 'tvůj postup (zkouška čeká stranou)' : 'tvůj postup'}</span></p>
             ${Social ? `<p data-dev-schema class="mb-1.5 text-[11px] font-semibold leading-snug ${schemaHave === REQUIRED_SCHEMA ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-200'}">Databáze: ${schemaHave === undefined ? 'verze schématu zatím nezjištěna' : schemaHave === null ? 'schéma bez verze (starší než 1)' : `schéma ${schemaHave}`} · aplikace potřebuje ${REQUIRED_SCHEMA}${schemaHave === REQUIRED_SCHEMA ? ' ✓' : schemaHave === undefined ? '' : schemaHave > REQUIRED_SCHEMA ? ' – aplikace je starší, obnov ji' : ' – spusť supabase/schema.sql'}</p>` : ''}
-            <div class="flex flex-wrap gap-1">${[['all', 'Odemknout úplně vše'], ['chest', 'Otevřít Truhlu Mudrlanta'], ['season', 'Sezóna: všech 20 stupňů'], ['max', 'Vše (úr. 100)'], ['level:10', 'Úr. 10'], ['level:25', 'Úr. 25'], ['level:50', 'Úr. 50'], ['level:75', 'Úr. 75'], ['badges', 'Všechny odznaky'], ['nobadges', 'Žádné odznaky'], ['nostars', 'Vymazat hvězdičky'], ['bulb', 'Vrátit žárovku'], ['tips', 'Obnovit tipy'], ['gold', 'Příští otázka zlatá'], ['gold-chest', 'Otevřít Zlatou truhlu'], ...(Prestige ? [['prestige', 'Prestiž na zkoušku']] : [])].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">${label}</button>`).join('')}${devActive() ? '<button type="button" data-dev="restore" class="rounded-lg bg-amber-700 px-2 py-1 text-[11px] font-black text-white active:scale-95">Vrátit můj postup</button>' : ''}${devSeasonFrozen() ? '<button type="button" data-dev="keep" title="Ukončí zkoušku, odměny vrátí a XP i odznaky z doby zkoušky nechá (jen když jsi neměnil úroveň ani odznaky)" class="rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-900 ring-1 ring-amber-400 active:scale-95 dark:bg-amber-900/40 dark:text-amber-100">Ukončit zkoušku, XP nechat</button>' : ''}</div>
+            <div class="flex flex-wrap gap-1">${[['all', 'Odemknout úplně vše'], ['chest', 'Otevřít Truhlu Mudrlanta'], ['season', 'Sezóna: všech 20 stupňů'], ['max', 'Vše (úr. 100)'], ['level:10', 'Úr. 10'], ['level:25', 'Úr. 25'], ['level:50', 'Úr. 50'], ['level:75', 'Úr. 75'], ['badges', 'Všechny odznaky'], ['nobadges', 'Žádné odznaky'], ['nostars', 'Vymazat hvězdičky'], ['bulb', 'Vrátit žárovku'], ['tips', 'Obnovit tipy'], ['gold', 'Příští otázka zlatá'], ['gold-chest', 'Otevřít Zlatou truhlu'], ...(Prestige ? [['prestige', 'Prestiž na zkoušku']] : [])].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">${label}</button>`).join('')}${devActive() ? '<button type="button" data-dev="restore" class="rounded-lg bg-amber-700 px-2 py-1 text-[11px] font-black text-white active:scale-95">Vrátit můj postup</button>' : ''}${devActive() ? '<button type="button" data-dev="pause" title="Zkušební stav odloží stranou a vrátí tvůj skutečný postup; Pokračovat ve zkoušce ho beze změny vrátí" class="rounded-lg bg-amber-200 px-2 py-1 text-[11px] font-black text-amber-900 active:scale-95 dark:bg-amber-800/60 dark:text-amber-100">Uložit zkoušku a vrátit se</button>' : ''}${!devActive() && devTestSaved() ? '<button type="button" data-dev="resume" class="rounded-lg bg-amber-700 px-2 py-1 text-[11px] font-black text-white active:scale-95">Pokračovat ve zkoušce</button>' : ''}${devSeasonFrozen() ? '<button type="button" data-dev="keep" title="Ukončí zkoušku, odměny vrátí a XP i odznaky z doby zkoušky nechá (jen když jsi neměnil úroveň ani odznaky)" class="rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-900 ring-1 ring-amber-400 active:scale-95 dark:bg-amber-900/40 dark:text-amber-100">Ukončit zkoušku, XP nechat</button>' : ''}</div>
             ${Prestige ? devPrestigeRow() : ''}
             ${Look && Look.setDevAge ? devAgeRow() : ''}
             ${Midnight ? devMidnightRow() : ''}
