@@ -594,6 +594,7 @@ test('vaječné styly v registru kreslení: 5 kreslených kódem, 5 s líně na�
     const src = fs.readFileSync(path.join(ROOT, 'nest-card-eggs.js'), 'utf8');
     const bgs = [...new Set(src.match(/icons\/karty\/vejce-[a-z]+\.webp/g))].sort();
     assert.deepEqual(bgs, ['icons/karty/vejce-hvezdne.webp', 'icons/karty/vejce-krmitko.webp', 'icons/karty/vejce-orli.webp', 'icons/karty/vejce-prales.webp', 'icons/karty/vejce-zlate.webp']);
+    for (const bg of bgs) assert.ok(fs.statSync(path.join(ROOT, bg)).size < 350 * 1024, `${bg}: podklad existuje a má rozumnou velikost`);
     for (const id of ['mechove', 'slamene', 'snezne', 'poustni', 'rakosove']) assert.ok(!src.includes(`vejce-${id}.webp`), `${id}: jen kód`);
     assert.doesNotMatch(src, /https?:\/\/|…|ctx\.filter/);
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');

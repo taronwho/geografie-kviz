@@ -3,7 +3,7 @@
 // jen kód na plátně 1080 × 1512 (Mechové hnízdo, Slaměné hnízdo v dubu, Sněžné hnízdo, Pouštní hnízdo, Rákosové hnízdo u rybníka),
 // pět vzácnějších má malovaný podklad z ElevenLabs (icons/karty/vejce-<id>.webp, prompty docs/OBRAZKY.md oddíl 60, načte se líně, ne
 // v předem ukládaných souborech sw.js): Vánoční krmítko, Skalní orlí hnízdo, Hnízdo v pralese, Hvězdné hnízdo a Zlaté legendární hnízdo.
-// Bez podkladu (zatím negenerovaný, chyba sítě) zůstane přechod v barvách stylu. Vejce (přebarvené jako ve hře) sedí uprostřed
+// Bez načteného podkladu (chyba sítě) zůstane přechod v barvách stylu. Vejce (přebarvené jako ve hře) sedí uprostřed
 // v hnízdě, dole na panelu jméno vejce, vzácnost vejce, odkdy leží v hnízdě, popis a po vylíhnutí, kdo se z něj vylíhl.
 (function (root) {
     'use strict';
@@ -25,9 +25,30 @@
     const tierName = (style) => (Cards ? Cards.tierName(tierOf(style)) : '');
 
     // Hnízdo (dno hnízda, kde vejce sedí): střed vodorovně, NEST_Y = spodek vejce; vejce v obrázku 512 × 512 končí v 90,6 % výšky
+    // a je široké asi 62 % obrázku. Malované podklady mají hnízdo jinde: T.nest { x, y, rx, ry } = miska hnízda v podkladu
+    // (střed a poloosy otvoru, změřené na icons/karty/vejce-<id>.webp), vejce se usadí do ní a velikostí se jí přizpůsobí.
     const NEST_Y = 905;
     const EGG = 470;
-    const eggBox = () => ({ x: 540 - EGG / 2, y: NEST_Y - EGG * 0.906 });
+    const eggPlace = (T) => {
+        const n = T.nest;
+        if (!n) return { cx: 540, ny: NEST_Y, egg: EGG };
+        const egg = Math.min(EGG, Math.round(n.rx * 2.72));
+        return { cx: n.x, ny: Math.round(n.y + n.ry * (n.sink || 1.5)), egg };
+    };
+    // Přední okraj malované misky přes spodek vejce: podklad znovu jen pod přední hranou otvoru (pod spodní půlí elipsy misky),
+    // aby vejce sedělo v hnízdě, ne před ním; záře se dokreslí stejně jako pod vejcem, ať na hraně nevznikne šev
+    const paintRim = (ctx, T, A, P) => {
+        const n = T.nest;
+        if (!n || !A.bg) return;
+        const ry = n.ry * (n.lip || 1);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(n.x - n.rx - 60, n.y, n.rx * 2 + 120, H - n.y);
+        ctx.moveTo(n.x + n.rx, n.y); ctx.ellipse(n.x, n.y, n.rx, ry, 0, 0, Math.PI, false); ctx.closePath();
+        ctx.clip('evenodd');
+        ctx.drawImage(A.bg, 0, 0, W, H);
+        glow(ctx, P.cx, P.ny - P.egg * 0.45, P.egg * 0.75, T.halo, 0.95);
+        ctx.restore();
+    };
 
     // ---------- Společná kostra karty vejce ----------
     // T: paint(ctx, d, A) pozadí a rám (kód), nebo bg (záložní přechod) a asset podkladu; back(ctx) a front(ctx) hnízdo za vejcem
@@ -36,15 +57,17 @@
         const t = textsOf(d);
         if (T.paint) T.paint(ctx, d, A);
         else { fill(ctx, linear(ctx, 0, 0, 0, H, T.bg)); if (A.bg) ctx.drawImage(A.bg, 0, 0, W, H); }
-        glow(ctx, 540, NEST_Y - EGG * 0.45, EGG * 0.75, T.halo, 0.95);
+        const P = eggPlace(T);
+        glow(ctx, P.cx, P.ny - P.egg * 0.45, P.egg * 0.75, T.halo, 0.95);
         if (T.back) T.back(ctx);
         // Stín pod vejcem (na podkladu i v kresleném hnízdě)
-        ctx.save(); ctx.globalAlpha = 0.5; ellipse(ctx, 540, NEST_Y - 6, EGG * 0.3, EGG * 0.06, 'rgba(0,0,0,.55)'); ctx.restore();
-        const box = eggBox();
+        ctx.save(); ctx.globalAlpha = 0.5; ellipse(ctx, P.cx, P.ny - 6, P.egg * 0.3, P.egg * 0.06, 'rgba(0,0,0,.55)'); ctx.restore();
+        const box = { x: P.cx - P.egg / 2, y: P.ny - P.egg * 0.906 };
         if (A.body) {
-            ctx.save(); shadow(ctx, T.eggGlow || 'rgba(255,255,255,.5)', 40); ctx.drawImage(A.body, box.x, box.y, EGG, EGG); ctx.restore();
-            ctx.save(); shadow(ctx, 'rgba(0,0,0,.3)', 14, 0, 8); ctx.drawImage(A.body, box.x, box.y, EGG, EGG); ctx.restore();
+            ctx.save(); shadow(ctx, T.eggGlow || 'rgba(255,255,255,.5)', 40); ctx.drawImage(A.body, box.x, box.y, P.egg, P.egg); ctx.restore();
+            ctx.save(); shadow(ctx, 'rgba(0,0,0,.3)', 14, 0, 8); ctx.drawImage(A.body, box.x, box.y, P.egg, P.egg); ctx.restore();
         }
+        paintRim(ctx, T, A, P);
         if (T.front) T.front(ctx);
         if (T.after) T.after(ctx);
         // Štítek vzácnosti stylu nahoře (barva vzácnosti, tmavé písmo)
@@ -302,23 +325,23 @@
         },
         krmitko: {
             name: 'Vánoční krmítko', fonts: ['dancing', 'fredoka'], assets: { bg: 'icons/karty/vejce-krmitko.webp' },
-            draw: drawEggCard({ bg: [[0, '#16324a'], [0.55, '#1f4a36'], [1, '#0e2418']], halo: 'rgba(255,220,150,.75)', panel: 'rgba(60,14,18,.84)', stroke: '#f2cf6a', stroke2: 'rgba(242,207,106,.3)', ink: '#fff6e4', ink2: '#f1d9c0', accent: '#ffd98a', fonts: { name: 'dancing', head: 'fredoka', body: 'fredoka', italic: 'fredoka' }, nameSize: 96 }, 'krmitko')
+            draw: drawEggCard({ nest: { x: 525, y: 830, rx: 150, ry: 35 }, bg: [[0, '#16324a'], [0.55, '#1f4a36'], [1, '#0e2418']], halo: 'rgba(255,220,150,.75)', panel: 'rgba(60,14,18,.84)', stroke: '#f2cf6a', stroke2: 'rgba(242,207,106,.3)', ink: '#fff6e4', ink2: '#f1d9c0', accent: '#ffd98a', fonts: { name: 'dancing', head: 'fredoka', body: 'fredoka', italic: 'fredoka' }, nameSize: 96 }, 'krmitko')
         },
         orli: {
             name: 'Skalní orlí hnízdo', fonts: ['oswald', 'rubik'], assets: { bg: 'icons/karty/vejce-orli.webp' },
-            draw: drawEggCard({ bg: [[0, '#9fc4e6'], [0.5, '#7a6a5a'], [1, '#2b2420']], halo: 'rgba(255,240,210,.7)', panel: 'rgba(36,30,26,.84)', stroke: '#e0b874', stroke2: 'rgba(224,184,116,.3)', ink: '#fbf3e6', ink2: '#d9cbb6', accent: '#f0c27a', fonts: { name: 'oswald', head: 'oswald', body: 'rubik', italic: 'rubik' }, nameSize: 92, nameSpacing: 3 }, 'orli')
+            draw: drawEggCard({ nest: { x: 530, y: 760, rx: 170, ry: 55 }, bg: [[0, '#9fc4e6'], [0.5, '#7a6a5a'], [1, '#2b2420']], halo: 'rgba(255,240,210,.7)', panel: 'rgba(36,30,26,.84)', stroke: '#e0b874', stroke2: 'rgba(224,184,116,.3)', ink: '#fbf3e6', ink2: '#d9cbb6', accent: '#f0c27a', fonts: { name: 'oswald', head: 'oswald', body: 'rubik', italic: 'rubik' }, nameSize: 92, nameSpacing: 3 }, 'orli')
         },
         prales: {
             name: 'Hnízdo v pralese', fonts: ['lilita', 'fredoka'], assets: { bg: 'icons/karty/vejce-prales.webp' },
-            draw: drawEggCard({ bg: [[0, '#2f8a5a'], [0.5, '#1a5a3a'], [1, '#0a2a1a']], halo: 'rgba(220,255,200,.7)', panel: 'rgba(8,44,28,.84)', stroke: '#ffb3d1', stroke2: 'rgba(255,179,209,.3)', ink: '#f1fff4', ink2: '#c6ead2', accent: '#ffc6dd', fonts: { name: 'lilita', head: 'fredoka', body: 'fredoka', italic: 'fredoka' }, nameSize: 90, nameWeight: 400 }, 'prales')
+            draw: drawEggCard({ nest: { x: 550, y: 845, rx: 135, ry: 35 }, bg: [[0, '#2f8a5a'], [0.5, '#1a5a3a'], [1, '#0a2a1a']], halo: 'rgba(220,255,200,.7)', panel: 'rgba(8,44,28,.84)', stroke: '#ffb3d1', stroke2: 'rgba(255,179,209,.3)', ink: '#f1fff4', ink2: '#c6ead2', accent: '#ffc6dd', fonts: { name: 'lilita', head: 'fredoka', body: 'fredoka', italic: 'fredoka' }, nameSize: 90, nameWeight: 400 }, 'prales')
         },
         hvezdne: {
             name: 'Hvězdné hnízdo', fonts: ['cinzelDeco', 'cinzel', 'cormorantItalic'], assets: { bg: 'icons/karty/vejce-hvezdne.webp' },
-            draw: drawEggCard({ bg: [[0, '#0b1030'], [0.5, '#1b1a55'], [1, '#05061a']], halo: 'rgba(180,200,255,.75)', eggGlow: 'rgba(170,200,255,.95)', panel: 'rgba(8,10,34,.84)', stroke: '#c9d6ff', stroke2: 'rgba(201,214,255,.3)', ink: '#f3f5ff', ink2: '#c3c9ee', accent: '#ffe08a', fonts: { name: 'cinzelDeco', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 74, nameWeight: 900, after: (ctx) => { for (const [x, y, s] of [[150, 220, 18], [930, 260, 16], [250, 760, 12], [840, 720, 14]]) sparkle(ctx, x, y, s, '#ffffff', 'rgba(160,190,255,.95)'); } }, 'hvezdne')
+            draw: drawEggCard({ nest: { x: 550, y: 740, rx: 150, ry: 50 }, bg: [[0, '#0b1030'], [0.5, '#1b1a55'], [1, '#05061a']], halo: 'rgba(180,200,255,.75)', eggGlow: 'rgba(170,200,255,.95)', panel: 'rgba(8,10,34,.84)', stroke: '#c9d6ff', stroke2: 'rgba(201,214,255,.3)', ink: '#f3f5ff', ink2: '#c3c9ee', accent: '#ffe08a', fonts: { name: 'cinzelDeco', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 74, nameWeight: 900, after: (ctx) => { for (const [x, y, s] of [[150, 220, 18], [930, 260, 16], [250, 760, 12], [840, 720, 14]]) sparkle(ctx, x, y, s, '#ffffff', 'rgba(160,190,255,.95)'); } }, 'hvezdne')
         },
         zlate: {
             name: 'Zlaté legendární hnízdo', fonts: ['cinzelDeco', 'cinzel', 'cormorantItalic'], assets: { bg: 'icons/karty/vejce-zlate.webp' },
-            draw: drawEggCard({ bg: [[0, '#fff1b8'], [0.45, '#d9a23a'], [1, '#5a3a0a']], halo: 'rgba(255,236,160,.9)', eggGlow: 'rgba(255,214,110,.95)', panel: 'rgba(52,32,6,.86)', stroke: '#ffd66e', stroke2: 'rgba(255,214,110,.35)', ink: '#fff8e2', ink2: '#ecd9a8', accent: '#ffd66e', fonts: { name: 'cinzelDeco', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 74, nameWeight: 900, after: (ctx) => { for (const [x, y, s] of [[170, 240, 20], [910, 240, 18], [230, 800, 14], [850, 780, 16]]) sparkle(ctx, x, y, s, '#fffbe0', 'rgba(255,214,110,1)'); } }, 'zlate')
+            draw: drawEggCard({ nest: { x: 535, y: 730, rx: 200, ry: 45 }, bg: [[0, '#fff1b8'], [0.45, '#d9a23a'], [1, '#5a3a0a']], halo: 'rgba(255,236,160,.9)', eggGlow: 'rgba(255,214,110,.95)', panel: 'rgba(52,32,6,.86)', stroke: '#ffd66e', stroke2: 'rgba(255,214,110,.35)', ink: '#fff8e2', ink2: '#ecd9a8', accent: '#ffd66e', fonts: { name: 'cinzelDeco', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 74, nameWeight: 900, after: (ctx) => { for (const [x, y, s] of [[170, 240, 20], [910, 240, 18], [230, 800, 14], [850, 780, 16]]) sparkle(ctx, x, y, s, '#fffbe0', 'rgba(255,214,110,1)'); } }, 'zlate')
         }
     };
     C.addStyles(STYLES);
