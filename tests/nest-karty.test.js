@@ -613,6 +613,7 @@ test('vývojář: karta vejce i fáze komukoli (los nebo zvolený styl), nevidě
     assert.ok(b.ok && b.state.c.ml.ke.f4);
     assert.equal(Nest.devExtraCard(a.state, DAY, 'ml', 'f1', 'mechove', 6).ok, false, 'vaječný styl jen pro vejce');
     assert.equal(Nest.devExtraCard(a.state, DAY, 'vz', 'f1', '', 6).ok, false, 'vejce nemá fázi');
+});
 
 // Rub podle vzácnosti (přání hráče 1. 12. 2026, docs/OBRAZKY.md č. 1960–1968): každá vzácnost má vlastní rub, vybírá ho jediná
 // funkce Cards.backOf, odhalení přiletí rubem své vzácnosti, obrázky jsou malé WebP 480 × 672 a načtou se líně (ne v sw.js)
@@ -678,5 +679,5 @@ test('rub karty: odhalení přiletí rubem své vzácnosti, kapsa alba bez tvora
     assert.ok(pocket.includes('<span class="hn-card-back hn-card-back-neuveritelna hn-card-back-shine"></span>'));
     assert.ok(Binder.pocketHtml({ key: 'rub|x', label: 'X', tier: '', back: true }, 0).includes('<span class="hn-card-back"></span>'));
     // Album stylů v nest-ui.js bere rub z Cards.backOf (jediné místo výběru)
-    assert.match(fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8'), /back: c \? false : Nest\.Cards\.backOf\(x\.tier\)\.cls/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8'), /back: has \? false : Nest\.Cards\.backOf\(x\.tier\)\.cls/);
 });
