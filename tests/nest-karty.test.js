@@ -594,6 +594,7 @@ test('vaječné styly v registru kreslení: 5 kreslených kódem, 5 s líně na�
     const src = fs.readFileSync(path.join(ROOT, 'nest-card-eggs.js'), 'utf8');
     const bgs = [...new Set(src.match(/icons\/karty\/vejce-[a-z]+\.webp/g))].sort();
     assert.deepEqual(bgs, ['icons/karty/vejce-hvezdne.webp', 'icons/karty/vejce-krmitko.webp', 'icons/karty/vejce-orli.webp', 'icons/karty/vejce-prales.webp', 'icons/karty/vejce-zlate.webp']);
+    for (const bg of bgs) assert.ok(fs.statSync(path.join(ROOT, bg)).size < 350 * 1024, `${bg}: podklad existuje a má rozumnou velikost`);
     for (const id of ['mechove', 'slamene', 'snezne', 'poustni', 'rakosove']) assert.ok(!src.includes(`vejce-${id}.webp`), `${id}: jen kód`);
     assert.doesNotMatch(src, /https?:\/\/|…|ctx\.filter/);
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -613,6 +614,7 @@ test('vývojář: karta vejce i fáze komukoli (los nebo zvolený styl), nevidě
     assert.ok(b.ok && b.state.c.ml.ke.f4);
     assert.equal(Nest.devExtraCard(a.state, DAY, 'ml', 'f1', 'mechove', 6).ok, false, 'vaječný styl jen pro vejce');
     assert.equal(Nest.devExtraCard(a.state, DAY, 'vz', 'f1', '', 6).ok, false, 'vejce nemá fázi');
+});
 
 // Rub podle vzácnosti (přání hráče 1. 12. 2026, docs/OBRAZKY.md č. 1960–1968): každá vzácnost má vlastní rub, vybírá ho jediná
 // funkce Cards.backOf, odhalení přiletí rubem své vzácnosti, obrázky jsou malé WebP 480 × 672 a načtou se líně (ne v sw.js)
@@ -678,5 +680,5 @@ test('rub karty: odhalení přiletí rubem své vzácnosti, kapsa alba bez tvora
     assert.ok(pocket.includes('<span class="hn-card-back hn-card-back-neuveritelna hn-card-back-shine"></span>'));
     assert.ok(Binder.pocketHtml({ key: 'rub|x', label: 'X', tier: '', back: true }, 0).includes('<span class="hn-card-back"></span>'));
     // Album stylů v nest-ui.js bere rub z Cards.backOf (jediné místo výběru)
-    assert.match(fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8'), /back: c \? false : Nest\.Cards\.backOf\(x\.tier\)\.cls/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8'), /back: has \? false : Nest\.Cards\.backOf\(x\.tier\)\.cls/);
 });
