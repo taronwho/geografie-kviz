@@ -37,8 +37,8 @@
   šablonové porovnání), nezávisle na poměru stran scény na telefonu: mech a dutina obou obrázků leží na sobě (dřív dvě mechová
   hnízda nad sebou). Cílová obrazovka pod přechodem stojí (třída `hn-hold`) stejně jako její kopie a rozběhne se až po doletu,
   takže se na konci neukážou dvě sovy.
-- **Větve v Sovím lese (30. 11.):** hráč si sovy rozsadí sám (okno sovy → Přesadit; volné větve svítí, k dispozici je i jedna prázdná
-  stránka navíc, na obsazené větvi se sovy vymění). Číslo větve `pe` (0–599) a čas přesazení `peAt` jsou u sovy; při prvním přesazení
+- **Větve v Sovím lese (30. 11.):** hráč si sovy rozsadí sám (okno sovy → Přestěhovat; volné větve svítí, k dispozici je i jedna prázdná
+  stránka navíc, na obsazené větvi se sovy vymění). Číslo větve `pe` (0–599) a čas stěhování `peAt` jsou u sovy; při prvním stěhování
   se ostatním zapamatují jejich větve, ať se nic samo nepřeskupí. Nová sova v lese sedne na první volnou větev.
 - **Vypuštění do divočiny (29. 11.):** sova z lesa jde po potvrzení vypustit natrvalo (vzpomínka „V divočině“, 15 peříček, ze vzácného
   vejce 30). **Turnaj:** 1.–3. místo dá odměnu do Hnízda (vítěz 80 % vzácné vejce, 2. místo 35 %, 3. místo 20 %, jinak peříčka).
@@ -421,7 +421,7 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
   (přístupná cesta; bez léku nabídne koupi). Platí v Hnízdě i ve Vánočním krmítku. Jen transform a opacity; při „omezit pohyb“
   lék nelétá (jen se prolne) a reakce se prolnou na místě. Klepnutí, které prohlížeč pošle po přetažení, se nepočítá.
 - **Stránky Sovího lesa** (`turnPage`, od 30. 11. večer podle přání hráče): posune se **celý obraz voliéry** jako pohled k vedlejším
-  stromům – pozadí, dokreslené okolí, lucerny, ozdoby, větve i sovy (při přesazování i volné kroužky) odjedou jako jeden celek
+  stromům – pozadí, dokreslené okolí, lucerny, ozdoby, větve i sovy (při stěhování i volné kroužky) odjedou jako jeden celek
   o šířku plochy do strany a nová stránka (týž les) přijede z druhé (540 ms, měkký rozjezd i dojezd). Obrazovka se vykreslí jednou,
   předchozí stránka je jen kopie obrazu (bez odkazů), která po posunu zmizí; ovládání a tlačítko Hnízdo stojí. Kartička vybrané sovy při přepnutí zůstane, ať se voliéra nezmenší ani neposkočí.
   Další klepnutí předchozí posun hned dokončí; při „omezit pohyb“ se stránka vymění hned. Přechod Hnízdo ↔ Soví les se nemění.
@@ -455,10 +455,10 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
   chytit za obrázek (úchyt s měkkým světlem) a pustit na tvora; urychlovač (vitamíny, teplý kámen) stejně ze Zásoby. Při tažení se
   okno skoro zprůhlední a nepřekáží, kolem tvora svítí záře; puštění nad tvorem okno zavře a udělá totéž co klepnutí (stejná
   animace péče, peříčko, odškrtnutí), mimo tvora se věc s překmitem vrátí a okno se zase ukáže. Klepnutí na řádek funguje dál.
-- **Přesazení přetažením v Sovím lese** (`perchDrag`): tvora jde chytit prstem či myší a táhnout; po kousku pohybu se zapne
-  přesazování (volné větve svítí kroužky, obsazené ukážou výměnu), větev pod kopií se rozzáří. Puštění zavolá `movePerch` (let
+- **Stěhování přetažením v Sovím lese** (`perchDrag`): tvora jde chytit prstem či myší a táhnout; po kousku pohybu se zapne
+  stěhování (volné větve svítí kroužky, obsazené ukážou výměnu), větev pod kopií se rozzáří. Puštění zavolá `movePerch` (let
   z místa puštění, výměna, uložení), netrefa tvora vrátí. Chvíli u levého či pravého kraje voliéry = sousední stránka (i prázdná
-  navíc). Klepnutí dál otevře kartičku, Přesadit v okně zůstává. Při „omezit pohyb“ se kopie jen prolne.
+  navíc). Klepnutí dál otevře kartičku, Přestěhovat v okně zůstává. Při „omezit pohyb“ se kopie jen prolne.
 - **Stránky lesa**: posouvá se celý obraz voliéry (oddíl 17).
 - **Hlášky tvorů** (`PET_CALLS`, `petCall`): „Hú!“ říkají jen sovy; každý další tvor má 4 vlastní krátké hlášky (dráček „Fff!“,
   robot „Píp-píp!“, slepice „Kokoko!“, hýlek „Tý-tý!“…), zvuk houkání jen u sov. „Hmpf!“, „Hepčí!“ a „Chrr…“ jsou společné.
@@ -469,7 +469,7 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
 - **Fénix sedí** (`SPECIES.fenix.sink`, `sinkOf`, `.hn-sink-*`): od fáze 3 má fénix nohy asi v 70 % obrázku a pod nimi dlouhý ocas,
   takže se vznášel. Ve scéně (hnízdo, Soví les) se obrázek posune o 17–20 % boxu dolů: nohy stojí na mechu či bidýlku, ocas leží
   přes okraj; efekty u hlavy se posunou s ním.
-- **Tipy Mudrlanta**: Péče přetažením a Přesazení prstem.
+- **Tipy Mudrlanta**: Péče přetažením a Stěhování prstem.
 
 ## 19. Barvy tvorů, barevné pamlsky a Album sbírky (30. 11. 2026)
 
@@ -527,7 +527,7 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   ne obrys). Oči, zobák, drápy, hřebínek, oheň fénixe, blány a bříška zůstávají (rozsah odstínu podle druhu; oči chrání rozdíl
   proti zavřeným očím). Maska scény je z původního obrázku (`Nest.maskArt`), tvar je stejný. Ve hře se místo druhu předává
   vzhled `druh~barva` (`Nest.lookOf`), `owlArt` a `wingArt` z něj dají správný soubor, takže tvor je ve své barvě všude:
-  v hnízdě i krmítku, ve všech výrazech, při mrkání, pohlazení, protřepání, na Dnes, v lese, při přechodu i přesazování.
+  v hnízdě i krmítku, ve všech výrazech, při mrkání, pohlazení, protřepání, na Dnes, v lese, při přechodu i stěhování.
 - **Třpyt**: třpytivá barva (a vzory) má v obrysu tvora pět jemných jiskřiček (`.hn-spark`, jen transform a opacity), při „omezit
   pohyb“ stojí jako slabé tečky.
 - **Album sbírky** (Hnízdo › Víc › Album sbírky): jen to, co hráč objevil (i vypuštění, předaní a ve vzpomínkách), a počet
@@ -1051,7 +1051,7 @@ napojení `nest-ui.js` `startMorph`; zajiskření `nest-album.js` `sparkle`; vzh
 - **Opravy 1. 12. 2026 ve stejné várce**: bublina tvora (pet reakce, „?“, „Hmpf!“) má vlastní třídu `.hn-speech` (dřív sdílela `.hn-say`
   s rámečkem „Pamatuju si“, jehož pozadí a pozice kreslily vlevo nahoře prázdný tmavohnědý obdélník) a posune se celá dovnitř scény
   (`part(..., { fit })`), ocas míří k hlavě; e2e kontrola u malého i velkého tvora na 360×640 a 390×780. Panel tvora pod Sovím lesem:
-  jméno, druh a povaha mají celou šířku, tlačítka Dárek a Do hnízda (i Hotovo při přesazování) jsou pod nimi v jednom řádku, slovo
+  jméno, druh a povaha mají celou šířku, tlačítka Dárek a Do hnízda (i Hotovo při stěhování) jsou pod nimi v jednom řádku, slovo
   se neláme uprostřed. Přetažení na tvora mají všechny karty zdarma (Pomazlit se, Pohladit znovu, Uspat znovu, miska s vodou,
   olejíček robota); e2e test přetáhne myší i prstem každý druh karty (jídlo, barevný pamlsek, péče, hračka, spánek, voda, Navíc,
   posilovač, babička sova, dečka a teplý kámen u vejce).
@@ -1263,8 +1263,8 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
 - **Migrace (verze uložení 9)**: vejce, které v hnízdě leží už před kartami vajec, dostane kartu při příštím usazení stavu, tedy při
   příštím otevření Hnízda, a odhalí se otočením. Nic dalšího se nepřepočítává, pole `ke` je nepovinné.
 - **Karta fáze**: v každé fázi před dospělostí (1 holátko či mláďátko, 2 mládě, 3 mladá sova či odrostlé mládě, 4 dospívající; názvy
-  podle druhu z `phaseNames`) si hráč může jednou uložit kartu (`c.ke.f1`–`f4`). Tlačítko je v okně karty mladého tvora (foťák › Karta,
-  Schopnosti › Karta, Album): „Uložit kartu: Mládě“ a pod ním „V každém věku si můžeš uložit jednu kartu. Ukáže, jak teď vypadá.“;
+  podle druhu z `phaseNames`) si hráč může jednou uložit kartu (`c.ke.f1`–`f4`). Tlačítko je od 2. 12. 2026 v profilu tvora na záložce Karty
+  (oddíl 31; dřív v okně karty mladého tvora): „Uložit kartu: Mládě“ a pod ním „V každém věku si můžeš uložit jednu kartu. Ukáže, jak teď vypadá.“;
   když už je uložená, „Ukázat kartu: Mládě“. Jen když je tvor doma (hnízdo, krmítko, u babičky). Karta ukáže tvora v té fázi (obrázek
   fáze s nádechem barvy a s vlastní pózou karty: oči, mrknutí, od mláděte křídla, zrcadlově, větší, náklon). Dospělá karta funguje
   jako dosud (padne v dospělosti, milník, leštění, styly).
@@ -1293,3 +1293,51 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
 - **Vývojář**: v panelu Vývojář sekce „Karty vejce a fází“: vybrat vejce nebo tvora, Karta vejce nebo Fáze 1–4 a styl (Los jako ve
   hře, kterýkoli vaječný nebo běžný styl), „Dát kartu“ ji hned odhalí (`devExtraCard`).
 - **Tip Mudrlanta**: Karty vajec a věků (kdo má Hnízdo).
+
+## 31. Profil tvora a nové okno Víc (2. 12. 2026)
+
+Schválený návrh (mockupy ve vzhledu hry, porovnání „před a po“): místo devíti oken kolem tvora (Víc s blokem o tvorovi, O sově,
+Schopnosti, Sběratelská karta, Karta vejce a fáze, Šance, Styly, Vyleštit, Parťák a strážce) je jeden **profil tvora** pro tvora
+i vejce a okno **Víc** má jen věci hnízda. (HTML `nest-profile.js` bez stavu a DOMu; okno, události, kreslení karet a otáčení
+`nest-ui.js` `openProfile`, `drawProfile`, `paintProfile`, `onProfile`, `showCard`; třídy `hn-pf-*` a `hn-vic-tile` v `src/input.css`;
+testy `tests/e2e-nest-profil.test.js` a upravené e2e testy Hnízda.)
+
+- **Kde se otevře** (žádné dvě cesty k témuž): v Hnízdě (i v lípě, skále a krmítku) klepnutí na **jméno tvora nad obrázkem**
+  (tlačítko s nenápadnou šipkou; klepnutí na tvora dál hladí a přetahování věcí zůstává). V Sovím lese klepnutí na **sovu** (zároveň
+  ji pohladí a vybere) i na její **kartičku** dole; kartička si nechá rychlá tlačítka Dárek a Do hnízda, podržení sovu jen hladí.
+  Ve **Skladu vajec** (Tržnice) klepnutí na vejce. Tlačítko **Karta** v Albu sbírky, v Albu stylů karet (karta v tom stylu), ve
+  foťáku a po odhalení karty otevře profil na záložce Karty s tou kartou. **Vzpomínky** profil nemají (rozhodnutí hráče): jejich karta
+  z alba se otevře v samostatném okně karty jako dřív.
+- **Hlavička**: obrázek tvora (šťastné oči, třpyt barvy) na výřezu scény, kde je (les, dub, lípa, skála, krmítko), druh (super tvor
+  s „pohádkový tvor“), fáze a věk („Mladá sova · Dospívající za 21 dní“, dospělý „Dospělá · v Sovím lese“), ustálená barva s puntíkem
+  („Rezavá · přirozená forma“), štítky Parťák v tréninku a Strážce hnízda. Nadpis okna je jméno, **tužka** v záhlaví ho přejmenuje
+  (po uložení zpět do profilu). Vejce: název, vzácnost, vzhled a kde je; druh se neprozradí.
+- **Záložky** (tři stejně velké): **O tvorovi** (u vejce **O vejci**): fakt o druhu a pravdivá věta o formě či nápověda, kam barva
+  míří; řádky Povaha, Má nejradši (oblíbené jídlo a hračky s obrázky, „Ještě něco objevíš“), Vylíhl(a) se (datum, z jakého vejce,
+  dospělost, číslo tvora, znamení). U vejce Vejce (vzhled, karta vejce), Kde je (sklad: kolik dní ještě vydrží), Líhnutí, Máš ho od.
+  **Schopnosti** (u vejce zamčené): čtyři vlastnosti s pírky a větou, kdy rostou, věta, kdy tvor roste podle místa a role, co dnes
+  poroste, talent, obory s kapkami (u mladého i věta, co je obor a kapka), naučená věta. **Karty**: vlevo náhled vybrané karty
+  (otáčí se prstem, `nest-tilt.js`), vpravo řada Vejce → čtyři fáze → Dospělý se stavem (uložená se štítkem vzácnosti a miniaturou,
+  Uložit teď, Jen doma, Neuložená, Později, Po vylíhnutí, V dospělosti, Jen vzácná vejce), pod tím nástroje: Stáhnout, Sdílet, Šance,
+  u karty za dospělost Styly a Vyleštit, u karty, kterou jde uložit, Uložit kartu, u mladého tvora šance karty za dospělost. Na
+  záložce Karty je počet karet a **tečka**, když jde uložit kartu fáze. Šance, Styly a Vyleštit zůstávají jako podokna a Zpět (i výběr
+  stylu a Hotovo po leštění) vede do profilu na Karty.
+- **Akce dole** (přilepené jako hlavička okna, ikona nad popiskem): v lese Za parťáka, Za strážce (zapnuté svítí), Přestěhovat
+  (zavře okno a ukáže volné větve) a Další (Vzít do hnízda, jen když je hnízdo volné, jinak šedé s vysvětlením; Vypustit do divočiny
+  s potvrzením). Mladý tvor doma: Další (Předat do dobrých rukou s potvrzením). Dospělý doma: Do lesa (s potvrzením). Vejce ve skladu
+  (i mládě u babičky): Do hnízda (výběr hnízda, je-li jich víc) a Další (Předat). Potvrzení „Nechat si“, „Nechat tady“ a „Nechat
+  v lese“ vracejí do profilu. Vyfotit v profilu není (foťák zůstává ve scéně, rozhodnutí hráče).
+- **Zapamatování**: profil si pamatuje poslední záložku (`localStorage` `mudrlant.nestProfileTab`, v try/catch, jen v zařízení);
+  vstup Karta otevře rovnou Karty.
+- **Malý telefon**: na nízkém displeji (do 770 px výšky nebo okno s `.fit-short`) se hlavička zmenší (menší obrázek, popisek řádku
+  na stejném řádku jako hodnota), na záložce Schopnosti se schová štítek role, barva a věta o oborech, ať se vše vejde bez posouvání
+  na 360 × 640 i 390 × 780 ve světlém i tmavém režimu. Nic se nezkracuje třemi tečkami.
+- **Okno Víc**: jen věci hnízda v mřížce 2 × 3 **stejně velkých dlaždic** s obrázky: Zásoba, Sklad vajec, Album sbírky, Výzdoba,
+  Parťák a strážce (výběr ze všech sov zůstává), Hlídání; pod nimi věta „Jméno, schopnosti a karty tvora najdeš v jeho profilu.
+  Klepni na jméno nad obrázkem.“ a ve vývojářském režimu Vývojář. Blok o tvorovi a Předat se přesunuly do profilu.
+- **Malované ikony**: profil a Víc berou ikony přes jediné místo `nest-profile.js` (`PAINTED`, `icon()`): ikona ze sady
+  `icons/hnizdo/ikona-<id>.webp` (vlastnosti, talent, sklad, album, výzdoba, parťák a strážce, za parťáka, za strážce, přestěhovat,
+  do lesa, do hnízda), dokud obrázek není, náhradní ikona.
+- **Přestěhovat**: tlačítko se od 2. 12. 2026 jmenuje Přestěhovat (Přesadit znělo jako rostlina), stejně i tipy a texty.
+- **Tip Mudrlanta**: Profil tvora; tipy, které zmiňovaly stará okna (Vypustit, Sovy na větvích, Schopnosti, Strážce, Foťák, Karta
+  jako skutečná, Karty vajec a věků), vedou do profilu.

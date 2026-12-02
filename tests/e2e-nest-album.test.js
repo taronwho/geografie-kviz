@@ -484,14 +484,16 @@ test('Album sbírky: řada vývoje tvora (karta vejce, karty fází, dospělý)'
             await waitDrawn(tab);
             await assertFits(tab, `${label}: řada v albu`);
             await shot(tab, `rada-album-${viewport.width}-${colorScheme}`);
-            // Vyjmout kartu fáze a otevřít její okno
+            // Vyjmout kartu fáze a otevřít ji v profilu tvora (záložka Karty, oddíl 31)
             await tab.click('#dialog-overlay [data-album-card="s01"][data-album-ck="f3"]');
             await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-open]');
             await tab.waitForSelector('#dialog-overlay [data-zoom-box] img', { timeout: 30000 });
             await shot(tab, `rada-vyjmuta-${viewport.width}-${colorScheme}`);
             await tab.click('#dialog-overlay [data-zoom-open]');
             await tab.waitForSelector('#dialog-overlay [data-card-kind="f3"][data-nest-card="akvarel"] [data-card-preview]', { timeout: 30000 });
-            assert.match(await tab.textContent('#dialog-title'), /Karta fáze Mladá sova/);
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-nest-profile="s01"]', 'data-tab'), 'k');
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-profile-slot][aria-pressed="true"]', 'data-profile-slot'), 'f3');
+            assert.match(await tab.textContent('#dialog-overlay [data-profile-slot="f3"]'), /Mladá sova/);
             await assertFits(tab, `${label}: karta fáze z alba`);
             assert.deepEqual(problems, [], label);
             await context.close();

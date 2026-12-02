@@ -89,6 +89,13 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
 };
 // Okna událostí (obor, jiskra…) při příchodu zavřít, ať nepřekážejí
 const closeEvents = async (tab) => { for (let i = 0; i < 6 && await tab.$('#dialog-overlay [data-close]'); i++) { await tab.click('#dialog-overlay [data-close]'); await tab.waitForTimeout(80); } };
+// Klepnutí na sovu v lese ji vybere (kartička dole) a otevře její profil (docs/SOVICKA.md oddíl 31); tady se profil zavře
+const tapOwl = async (tab, selector) => {
+    await tab.click(selector);
+    await tab.waitForSelector('#dialog-overlay [data-nest-profile]');
+    await tab.click('#dialog-overlay [data-dialog-head] [data-close]');
+    await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+};
 const shot = async (tab, name) => { if (SHOTS) { await tab.waitForTimeout(250); await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); } };
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
 const fits = (tab) => tab.evaluate(async () => {
@@ -263,7 +270,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         // Soví les: kalous do hnízda (volný je jen dub) jde rovnou
         await tab.click('#nest-lipa [data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"]');
-        await tab.click('[data-action="nest-owl"][data-id="kal"]');
+        await tapOwl(tab, '[data-action="nest-owl"][data-id="kal"]');
         await tab.click('[data-forest-card] [data-action="nest-bring"]');
         await tab.waitForSelector('#nest-screen [data-nest-creature="owl"]');
         assert.equal((await nestState(tab)).c.kal.w, 'nest');
@@ -609,7 +616,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await tab.click('[data-action="nest-forest"]');
             await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="hyl"]');
             await closeEvents(tab);
-            await tab.click('[data-action="nest-owl"][data-id="hyl"]');
+            await tapOwl(tab, '[data-action="nest-owl"][data-id="hyl"]');
             await tab.click('[data-forest-card] [data-action="nest-bring"]');
             await tab.waitForSelector('#nest-krmitko [data-nest-creature]', { timeout: 8000 });
             await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });

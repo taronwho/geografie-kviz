@@ -196,10 +196,10 @@
         { id: 'hnizdo', icon: 'bird', after: 3, title: 'Hnízdo', text: 'Na záložce Dnes je řádek Hnízdo. Stačí jedna krátká návštěva denně: odškrtej, co sovička dnes potřebuje (vejce hřeje pletená dečka). Věci na péči dostaneš za Kvíz dne a další hry. Když odjedeš, pohlídá ji babička sova.',
             action: { kind: 'single', label: 'Na záložku Dnes' }, ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.visited.nest) },
         // Vypuštění sovy z lesa (nest.js release): kdo má v Sovím lese aspoň 2 sovy
-        { id: 'hnizdo-divocina', icon: 'feather', after: 10, title: 'Vypustit sovu do divočiny', text: 'Sovu v Sovím lese můžeš vypustit do divočiny. Klepni na ni a pak na její jméno v kartičce dole. Odletí natrvalo, vzpomínka na ni zůstane a na rozloučenou ti nechá pár peříček.',
+        { id: 'hnizdo-divocina', icon: 'feather', after: 10, title: 'Vypustit sovu do divočiny', text: 'Sovu v Sovím lese můžeš vypustit do divočiny. Klepni na ni, otevře se její profil, a dole pod Další zvol Vypustit do divočiny. Odletí natrvalo, vzpomínka na ni zůstane a na rozloučenou ti nechá pár peříček.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
-        // Přesazení sovy na jinou větev (nest.js movePerch): kdo má v Sovím lese aspoň 2 sovy
-        { id: 'hnizdo-vetve', icon: 'map-pin', after: 8, title: 'Sovy na větvích', text: 'Sovy v Sovím lese si můžeš rozsadit, jak chceš. Klepni na sovu, pak na její jméno v kartičce a zvol Přesadit. Ukážou se volné větve, i na dalších stránkách (šipky vpravo dole). Klepnutím na jinou sovu si místa vymění.',
+        // Stěhování sovy na jinou větev (nest.js movePerch): kdo má v Sovím lese aspoň 2 sovy
+        { id: 'hnizdo-vetve', icon: 'map-pin', after: 8, title: 'Sovy na větvích', text: 'Sovy v Sovím lese si můžeš rozsadit, jak chceš. Klepni na sovu a v jejím profilu zvol Přestěhovat. Ukážou se volné větve, i na dalších stránkách (šipky vpravo dole). Klepnutím na jinou sovu si místa vymění.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Lék přetažením na tvora (nest-ui.js cureDrag): kdo Hnízdo má
         { id: 'hnizdo-lek', icon: 'heart-pulse', after: 5, title: 'Lék přetažením', text: 'Když je sovička nemocná, otevře se pod obrázkem záložka Léky. Chyť lék a přetáhni ho prstem přímo na ni, nebo na něj jen klepni. Lék do ní vletí a hned se jí uleví. Funguje to i s lékárničkou, s vejcem a ve Vánočním krmítku.',
@@ -207,8 +207,8 @@
         // Péče přetažením (nest-ui.js careDrag): krmení, koupel, hračky, lampička, dečka i posilovače jdou z karty přetáhnout na tvora
         { id: 'hnizdo-pece-tazenim', icon: 'hand', after: 6, title: 'Péče přetažením', text: 'Nejen lék, ale každou věc na péči můžeš přetáhnout přímo na tvora. Vyber pod obrázkem Nakrmit, Vykoupat, Pohrát nebo Uspat, chyť kartu a pusť ji na sovičku. Posilovače a babička sova to umí taky.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Přesazení přetažením v Sovím lese (nest-ui.js perchDrag): kdo má v lese aspoň 2 tvory
-        { id: 'hnizdo-presun-tazenim', icon: 'trees', after: 9, title: 'Přesazení prstem', text: 'V Sovím lese chyť sovu prstem a přetáhni ji na jinou větev. Volné větve se rozsvítí, na obsazené si místa vymění. Když ji podržíš u kraje obrázku, přepne se další stránka lesa.',
+        // Stěhování přetažením v Sovím lese (nest-ui.js perchDrag): kdo má v lese aspoň 2 tvory
+        { id: 'hnizdo-presun-tazenim', icon: 'trees', after: 9, title: 'Stěhování prstem', text: 'V Sovím lese chyť sovu prstem a přetáhni ji na jinou větev. Volné větve se rozsvítí, na obsazené si místa vymění. Když ji podržíš u kraje obrázku, přepne se další stránka lesa.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Uspání s lampičkou či polštářkem, pohrát si a uspat znovu (nest.js care, REPEAT_NEEDS): kdo Hnízdo má
         { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ lampičku nebo polštářek. Když žádný nemáš, dá ti ho denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
@@ -237,14 +237,17 @@
         // Potřeby navíc: učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS): kdo Hnízdo má
         { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložka Navíc pod obrázkem Hnízda je jen pro radost: občas otázka z kvízu, úklid po pár dnech a v zimě šála. Nic se nezhorší, když ji vynecháš, ale dá peříčka a tvor si zapamatuje, co se naučil.',
             ready: (u) => Boolean(u.nest), used: () => false },
+        // Profil tvora (nest-profile.js, docs/SOVICKA.md oddíl 31): kdo Hnízdo má
+        { id: 'hnizdo-profil', icon: 'bird', after: 4, title: 'Profil tvora', text: 'V Hnízdě klepni na jméno tvora nad obrázkem a otevře se jeho profil: povaha, oblíbené věci, schopnosti a všechny jeho karty. V Sovím lese stačí klepnout na sovu. Profil si pamatuje poslední záložku.',
+            ready: (u) => Boolean(u.nest), used: () => false },
         // Schopnosti tvorů (oddíl 23): vlastnosti, obory, talent a znamení
-        { id: 'hnizdo-schopnosti', icon: 'sparkles', after: 9, title: 'Schopnosti tvora', text: 'Každý tvor má čtyři vlastnosti: Moudrost, Odvahu, Hravost a Pouto. Rostou, když hraješ a staráš se o něj. Nikdy neklesají. Najdeš je v Hnízdě pod Víc.',
+        { id: 'hnizdo-schopnosti', icon: 'sparkles', after: 9, title: 'Schopnosti tvora', text: 'Každý tvor má čtyři vlastnosti: Moudrost, Odvahu, Hravost a Pouto. Rostou, když hraješ a staráš se o něj. Nikdy neklesají. Najdeš je v profilu tvora: v Hnízdě klepni na jeho jméno nad obrázkem.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Parťák (oddíl 23, Nest.hintAllowed): trénink a procvičování, v Kvízu dne jednou za kvíz za bod méně
         { id: 'hnizdo-partak', icon: 'graduation-cap', after: 12, title: 'Parťák pomáhá', text: 'Za tvé správné odpovědi sbírá tvor kapky v tématech. Když dospívá, dostane obor: téma s nejvíc kapkami. V otázce z oboru ti škrtne jednu špatnou odpověď: v tréninku víckrát denně, v Kvízu dne jednou za kvíz. Otázka je pak za bod méně.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Strážce hnízda (oddíl 23, talent druhu): kdo má v lese aspoň jednoho dospělého
-        { id: 'hnizdo-strazce', icon: 'shield-check', after: 13, title: 'Strážce hnízda', text: 'Dospělého tvora ze Sovího lesa můžeš ve Víc vybrat za strážce hnízda. Občas přinese mláděti dárek, třeba žížalky nebo dečku. Čím víc má Pouta, tím častěji.',
+        { id: 'hnizdo-strazce', icon: 'shield-check', after: 13, title: 'Strážce hnízda', text: 'V Sovím lese klepni na dospělého tvora a v jeho profilu zvol Za strážce. Občas přinese mláděti dárek, třeba žížalky nebo dečku. Čím víc má Pouta, tím častěji. Vybrat jde i ve Víc.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Další hnízda ze stavby (nest.js buildStage, docs/SOVICKA.md oddíl 25): kdo Hnízdo má a ještě je co stavět
         { id: 'hnizdo-stavba', icon: 'hammer', after: 7, title: 'Stavba dalších hnízd', text: 'Za hraní a péči sbíráš větvičky, mech a chomáčky vlny. Z nich postavíš po třech etapách hnízdo v lípě u potoka a pak ve skalním výklenku. V každém hnízdě může růst jeden tvor, takže vychováš víc tvorů naráz. Stavbu najdeš na cedulce v Hnízdě.',
@@ -253,7 +256,7 @@
         { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden ze 35 stylů, některé jsou vzácnější, ty Mega vzácné padají jen výjimečně. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Otáčení velké karty (nest-tilt.js, docs/SOVICKA.md oddíl 24): kdo má v lese aspoň jednoho dospělého
-        { id: 'hnizdo-karta-otaceni', icon: 'hand', after: 15, title: 'Karta jako skutečná', text: 'Velkou kartu v albu, v okně karty i po odhalení můžeš otáčet prstem na všechny strany. Přes bok uvidíš rub s Mudrlantem. Dvojklepnutí nebo tlačítko v rohu ji vrátí zpátky čelem.',
+        { id: 'hnizdo-karta-otaceni', icon: 'hand', after: 15, title: 'Karta jako skutečná', text: 'Velkou kartu v albu, v profilu tvora i po odhalení můžeš otáčet prstem na všechny strany. Přes bok uvidíš rub s Mudrlantem. Dvojklepnutí nebo tlačítko v rohu ji vrátí zpátky čelem.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Rub karty podle vzácnosti (nest-cards.js backOf): kdo má v lese aspoň jednoho dospělého
         { id: 'hnizdo-ruby', icon: 'layers', after: 15, title: 'Rub napoví', text: 'Nová karta přiletí rubem a už podle rubu poznáš, jak je vzácná. Prostá lepenka patří nejběžnějším kartám, zlato, perleť a třpyt těm nejvzácnějším. Duhová mlhovina je úplný zázrak.',
@@ -262,13 +265,13 @@
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Foťák (nest-photo.js): kdo Hnízdo má
-        { id: 'hnizdo-fotak', icon: 'image', after: 10, title: 'Foťák v Hnízdě', text: 'Cedulka s obrázkem vpravo dole na scéně Hnízda udělá hezkou fotku tvora i s výzdobou, jménem a druhem. Vedle fotky je i sběratelská karta s vlastnostmi a sériovým číslem. Obojí můžeš poslat přes sdílení v telefonu, nebo si stáhnout.',
+        { id: 'hnizdo-fotak', icon: 'image', after: 10, title: 'Foťák v Hnízdě', text: 'Cedulka s obrázkem vpravo dole na scéně Hnízda udělá hezkou fotku tvora i s výzdobou, jménem a druhem. Vedle fotky je Karta, ta otevře jeho karty v profilu. Obojí můžeš poslat přes sdílení v telefonu, nebo si stáhnout.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Album sbírky (nest-album.js, nest-binder.js): kdo Hnízdo má
         { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Je jako opravdové album: v kapsách jsou karty tvých tvorů z hnízda, z lesa i ze vzpomínek. Listuješ šipkami nebo prstem, klepnutím kartu vyjmeš a můžeš s ní otáčet. Co dalšího se může vylíhnout, zůstává překvapením.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Karty vzácných vajec a karty fází (docs/SOVICKA.md oddíl 30): kdo Hnízdo má
-        { id: 'hnizdo-karty-vajec', icon: 'egg', after: 12, title: 'Karty vajec a věků', text: 'Vzácné a super vzácné vejce dostane v hnízdě svou sběratelskou kartu. Mladý tvor si v každém věku může jednou uložit kartu: otevři jeho kartu a klepni na Uložit kartu. V Albu sbírky leží jeho karty vedle sebe, od vejce po dospělého.',
+        { id: 'hnizdo-karty-vajec', icon: 'egg', after: 12, title: 'Karty vajec a věků', text: 'Vzácné a super vzácné vejce dostane v hnízdě svou sběratelskou kartu. Mladý tvor si v každém věku může jednou uložit kartu: v jeho profilu na záložce Karty klepni na Uložit kartu. Tečka na záložce napoví, že to jde.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
         { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',

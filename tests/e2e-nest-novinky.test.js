@@ -213,9 +213,11 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
         await tab.waitForSelector('[data-nest-cards] [data-item="rybicka"] [data-card-fav]');
         assert.match(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), /oblíbené/);
-        await tab.click('[data-action="nest-menu"]');
+        // Profil tvora (jméno nad scénou), záložka O tvorovi: oblíbené jídlo s obrázkem
+        await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-favs]');
-        assert.match(await tab.textContent('#dialog-overlay [data-nest-favs]'), /Má nejradši: rybičky/);
+        assert.match(await tab.textContent('#dialog-overlay [data-nest-favs]'), /rybičky/);
+        assert.ok(await tab.$('#dialog-overlay [data-nest-favs] img[src$="/predmet-rybicka.webp"]'), 'obrázek oblíbené věci');
         assert.deepEqual(problems, []);
         await context.close();
     });
