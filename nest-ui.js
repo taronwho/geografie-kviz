@@ -3486,7 +3486,9 @@
                 }
                 if (what === 'forest') { confirmSend(id, backToProfile(id)); return; }
                 if (what === 'nest') {
-                    // Ze skladu do hnízda (s více prázdnými hnízdy výběr, kam)
+                    // Ze skladu do hnízda (s více prázdnými hnízdy výběr, kam); když je všude obsazeno, profil zůstane a řekne proč
+                    const tryIt = Nest.moveToNest(load(), id, today(), now());
+                    if (!tryIt.ok) { deps.showToast(tryIt.reason); return; }
                     prof = null;
                     deps.closeDialog();
                     choosePlace(id, 'sklad', (where) => putEgg(id, where));

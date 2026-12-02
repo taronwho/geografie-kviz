@@ -25,10 +25,11 @@
     const fem = (c, f, m) => (Nest.isMasc(c) ? m : f);
     const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
     const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
-    // Malované ikony profilu a okna Víc (icons/hnizdo/ikona-<id>.webp). Dokud obrázek není, kreslí se náhradní ikona (lucide nebo
-    // barevný kotouček vlastnosti). Zapojení obrázku: přidat id do PAINTED, nic dalšího se nemění (icon() je jediné místo).
-    const PAINTED = new Set([]);
+    // Malované ikony profilu a okna Víc (icons/hnizdo/ikona-<id>.webp, scripts/hnizdo-art.py PROFILE_ICONS, docs/OBRAZKY.md oddíl 62).
+    // icon() je jediné místo, kde se vybírá: ikona z PAINTED se kreslí obrázkem, jinak náhradní ikona (lucide nebo barevný kotouček
+    // vlastnosti). Nová malovaná ikona = přidat její id do ICON_IDS (a obrázek do icons/hnizdo), vyřadit = vynechat ji z PAINTED.
     const ICON_IDS = ['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'];
+    const PAINTED = new Set(ICON_IDS);
     const iconArt = (id) => `${ART}/ikona-${id}.webp`;
     // fallback = HTML náhradní ikony; cls = velikost obrázku (stejná jako u náhradní ikony)
     const icon = (id, fallback, cls = 'h-5 w-5') => (PAINTED.has(id) ? img(iconArt(id), `${cls} shrink-0 object-contain`) : fallback);
@@ -237,7 +238,7 @@
         const growing = (sk.spark || '').split('').filter(t => Nest.TRAIT_INFO[t]).map(t => Nest.TRAIT_INFO[t].name);
         const talentWhen = v.adult ? (/^Jednou za/.test(sk.talent ? sk.talent.text : '') || (sk.talent && sk.talent.egg) ? 'Umí to, když hlídá hnízdo.' : sk.talent ? `Když hlídá hnízdo, udělá to jednou za ${daysText(sk.talent.every)}.` : '') : 'Udělá to, až dospěje a bude hlídat hnízdo.';
         const talent = sk.talent ? `<div data-talent class="hn-panel flex items-start gap-2 rounded-xl px-2 py-1.5 short:py-1"><span class="hn-pf-hide-short">${icon('talent', disc('paw-print'), 'h-7 w-7')}</span>
-            <p class="hn-pf-talent hn-ink-2 min-w-0 flex-1 font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black"><i data-lucide="paw-print" class="hn-pf-show-short hn-pf-ico hn-accent h-3.5 w-3.5"></i> Talent: ${esc(sk.talent.name)}</b> ${Skills.stars(sk.talent.stars)}<br>${esc(sk.talent.text)} ${talentWhen}</p></div>` : '';
+            <p class="hn-pf-talent hn-ink-2 min-w-0 flex-1 font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black">${icon('talent', '<i data-lucide="paw-print" class="hn-pf-show-short hn-pf-ico hn-accent h-3.5 w-3.5"></i>', 'hn-pf-show-short hn-pf-ico h-5 w-5 -my-1')} Talent: ${esc(sk.talent.name)}</b> ${Skills.stars(sk.talent.stars)}<br>${esc(sk.talent.text)} ${talentWhen}</p></div>` : '';
         const obory = sk.obory.length
             ? sk.obory.map(o => `<span data-obor="${o.topic}" class="hn-panel flex min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1">${img(`icons/topics/${o.topic}.webp`, 'hn-pf-ti shrink-0 object-contain')}<span class="min-w-0"><span class="hn-ink block text-[12px] font-black leading-tight">${esc(o.name)} ${Skills.stars(o.stars)}</span><span class="hn-pf-grow hn-ink-2 block font-bold leading-tight">${esc(o.level)} · ${o.next ? `${o.drops}/${o.next} kapek` : `${o.drops} kapek`}</span></span></span>`).join('')
             : `<p class="hn-ink-2 col-span-2 text-[11.5px] font-semibold leading-snug">${v.phase >= 4 ? 'Obor se ukáže po první správné odpovědi v kvízu.' : `Obor dostane, až bude dospívat. Za každou tvou správnou odpověď v kvízu, když je doma, dostane kapku. Zatím má ${plural(sk.drops, 'kapku', 'kapky', 'kapek')}.`}</p>`;
@@ -339,14 +340,14 @@
         const list = [];
         if (c.w === 'sklad' || c.w === 'wait') {
             const krm = Nest.placeOf(c) === 'krmitko';
-            list.push(actBtn('data-profile-act="nest"', krm ? 'bell' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-0.5 object-contain'), 'h-6 w-6 -my-0.5'), krm ? 'Do krmítka' : 'Do hnízda', { primary: true }));
+            list.push(actBtn('data-profile-act="nest"', krm ? 'bell' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-0.5 object-contain'), 'h-7 w-7 -my-1'), krm ? 'Do krmítka' : 'Do hnízda', { primary: true }));
         } else if (c.w === 'forest' && c.hatched) {
             const sk = Nest.skillsView(state, id, today);
-            list.push(actBtn('data-profile-act="pt"', sk.partner ? 'circle-check' : icon('za-partaka', lucide('graduation-cap', 'h-5 w-5'), 'h-6 w-6 -my-0.5'), sk.partner ? 'Parťák' : 'Za parťáka', { on: sk.partner }));
-            list.push(actBtn('data-profile-act="gd"', sk.guardian ? 'circle-check' : icon('za-strazce', lucide('shield-check', 'h-5 w-5'), 'h-6 w-6 -my-0.5'), sk.guardian ? 'Strážce' : 'Za strážce', { on: sk.guardian }));
-            list.push(actBtn('data-profile-act="perch"', icon('prestehovat', lucide('map-pin', 'h-5 w-5'), 'h-6 w-6 -my-0.5'), 'Přestěhovat'));
+            list.push(actBtn('data-profile-act="pt"', icon('za-partaka', lucide(sk.partner ? 'circle-check' : 'graduation-cap', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.partner ? 'Parťák' : 'Za parťáka', { on: sk.partner }));
+            list.push(actBtn('data-profile-act="gd"', icon('za-strazce', lucide(sk.guardian ? 'circle-check' : 'shield-check', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.guardian ? 'Strážce' : 'Za strážce', { on: sk.guardian }));
+            list.push(actBtn('data-profile-act="perch"', icon('prestehovat', lucide('map-pin', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Přestěhovat'));
         } else if (home(c) && Nest.isAdult(c)) {
-            list.push(actBtn('data-profile-act="forest"', icon('do-lesa', lucide('trees', 'h-5 w-5'), 'h-6 w-6 -my-0.5'), 'Do lesa', { primary: true }));
+            list.push(actBtn('data-profile-act="forest"', icon('do-lesa', lucide('trees', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Do lesa', { primary: true }));
         }
         if (more) list.push(more);
         if (!list.length) return '';
