@@ -18,7 +18,7 @@
     const info = (d) => {
         const t = textsOf(d);
         return {
-            ...t, name: d.name, species: d.species, latin: d.latin, tierWord: d.tier === 'vzacne' ? 'vzácná sova' : t.tier, persona: d.personality || 'zatím tajemství', serial: d.serial,
+            ...t, name: d.name, species: d.species, latin: d.latin, tierWord: d.ck === 'e' ? t.tier : d.tier === 'vzacne' ? 'vzácná sova' : t.tier, persona: d.personality || 'zatím tajemství', serial: d.serial,
             talent: d.talent ? { name: d.talent.name, stars: starText(d.talent.stars || 1), text: d.talent.text } : null,
             obor: d.obor ? { name: d.obor.name, stars: starText(d.obor.stars), topic: d.obor.topic } : null,
             signName: d.sign ? d.sign.name : 'žádné', colorName: d.color && d.color.id !== 'puvodni' ? d.color.name : 'Původní',
@@ -401,10 +401,11 @@
         ctx.strokeStyle = '#fbf3e2'; ctx.lineWidth = 2; ctx.strokeRect(L + 4, 259, 972, 54);
         text(ctx, 'MIMOŘÁDNÉ VYDÁNÍ', 540 + 7, 304, F('bebas', 50, '#fbf3e2', { spacing: 15 }), 'center');
         // Titulek a perex
-        const head = `V HNÍZDĚ SE ${fem(d, 'VYLÍHLA', 'VYLÍHL')} ${d.short.toUpperCase()}!`;
+        // Karta vejce (oddíl 30): zpráva o vejci, ne o vylíhnutí
+        const head = d.ck === 'e' ? `V HNÍZDĚ SE OBJEVILO ${String(d.tierWord).toUpperCase()}!` : `V HNÍZDĚ SE ${fem(d, 'VYLÍHLA', 'VYLÍHL')} ${d.short.toUpperCase()}!`;
         const hb = fitBox(ctx, head, F('playfair', 88, INK, { weight: 900 }), 980, 180, 0.98, 50);
         hb.lines.forEach((ln, k) => text(ctx, ln, 540, 335 + hb.size * (0.78 + k * 0.98), F('playfair', hb.size, INK, { weight: 900 }), 'center'));
-        const deck = `${cap(i.species)}${d.color ? ` v barvě ${i.colorName}` : ''} ${fem(d, 'dostala', 'dostal')} jméno ${i.name}.${d.personality ? ` Povahou je ${d.personality.toLowerCase()}.` : ''}`;
+        const deck = d.ck === 'e' ? `${i.name}. ${d.fact}` : `${cap(i.species)}${d.color ? ` v barvě ${i.colorName}` : ''} ${fem(d, 'dostala', 'dostal')} jméno ${i.name}.${d.personality ? ` Povahou je ${d.personality.toLowerCase()}.` : ''}`;
         justify(ctx, [[deck, F('playfairItalic', 30, INK)]], 80, 517, 920, 74, 1.18, { align: 'center', minScale: 0.75 });
         line(ctx, L, 600, RR, 600, INK, 1.5);
         // Fotka v rastru

@@ -35,7 +35,9 @@ const startServer = () => new Promise(resolve => {
     server.listen(0, '127.0.0.1', () => resolve(server));
 });
 
-const base = (extra) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: '', got: ago(2), hatched: '', st: '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'sklad', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...extra });
+const raw = (extra) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: '', got: ago(2), hatched: '', st: '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'sklad', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...extra });
+// Vzácné a super vejce (ještě nevylíhnuté) má kartu vejce (docs/SOVICKA.md oddíl 30) už odhalenou, ať okno odhalení nezakryje stavbu a přepínání
+const base = (extra) => { const c = raw(extra); if (!c.hatched && !/hladke/.test(c.eg.s)) c.ke = { e: { d: ago(1), s: 'mechove', t: 'obycejna', v: 1 } }; return c; };
 // Sýček v dubu, vejce v lípě (postavená), skála rozestavěná (1. etapa), materiál na 2. etapu skály, dospělý kalous v lese, vejce ve skladu
 const seeded = (extra = {}) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(120), offer: { n: 0, next: '' },

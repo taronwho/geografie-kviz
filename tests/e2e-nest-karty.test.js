@@ -144,7 +144,7 @@ test('Hnízdo oddíl 24: 35 stylů karty, odhalení, šance a pojistka, styly ka
 
     await t.test('všech 35 stylů skutečným kódem hry: 1080 × 1512, písma, tvor, pestrost a barva pozadí podle návrhu', async () => {
         const { context, tab, problems } = await open({ state: seeded({ reveal: '' }) });
-        const ids = await tab.evaluate(() => Object.values(window.MudrlantNestCard.CARD_STYLES).sort((a, b) => a.no - b.no).map(s => s.id));
+        const ids = await tab.evaluate(() => Object.values(window.MudrlantNestCard.CARD_STYLES).filter(s => !s.egg).sort((a, b) => a.no - b.no).map(s => s.id));
         assert.equal(ids.length, STYLES_N);
         assert.deepEqual(ids, Array.from({ length: STYLES_N }, (_, k) => STYLE_OF[k + 1]));
         for (let n = 1; n <= STYLES_N; n++) {
@@ -191,6 +191,13 @@ test('Hnízdo oddíl 24: 35 stylů karty, odhalení, šance a pojistka, styly ka
             // Odhalení: rub, klepnutí ho otočí, ukáže vzácnost, styl a šanci
             await tab.waitForSelector('#dialog-overlay [data-card-reveal="neuveritelna"]', { timeout: 30000 });
             await tab.waitForSelector('#dialog-overlay [data-card-reveal] [data-card-preview][data-style="koruna"]', { timeout: 30000 });
+            // Rub napoví vzácnost: karta přiletí rubem Neuvěřitelně vzácné (opál) s třpytem, obrázek rubu se opravdu načte
+            const back = await tab.$eval('#dialog-overlay [data-card-back]', el => ({ id: el.dataset.cardBack, cls: el.className, bg: getComputedStyle(el).backgroundImage, shine: getComputedStyle(el, '::before').animationName }));
+            assert.equal(back.id, 'karta-rub-neuveritelna');
+            assert.match(back.cls, /hn-card-back-neuveritelna/);
+            assert.match(back.bg, /karta-rub-neuveritelna\.webp/);
+            assert.equal(back.shine, viewport.width === 390 ? 'hnBackShine' : 'none', 'třpyt jen bez omezení pohybu');
+            assert.equal(await tab.evaluate(async () => (await fetch('icons/textury/karta-rub-neuveritelna.webp')).status), 200);
             await assertFits(tab, `${label}: odhalení`);
             await tab.click('#dialog-overlay [data-reveal-flip]');
             await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
@@ -379,4 +386,165 @@ test('Hnízdo oddíl 24: 35 stylů karty, odhalení, šance a pojistka, styly ka
         assert.deepEqual(problems, []);
         await context.close();
     });
+});
+
+// ===== Oddíl 30: karty vzácných vajec a karty fází (EGGS_DIR = kam uložit vykreslené vaječné styly a ukázky karet) =====
+const EGGS = process.env.EGGS_DIR || '';
+const rareEgg = (extra = {}) => ({ eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(2), hatched: '', grown: [], gn: 0, boost: [], done: { teplo: ago(1) }, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...extra });
+
+test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+
+    await t.test('10 vaječných stylů a všech 35 běžných stylů nakreslí kartu vejce; karta fáze ve stylech kreslí tvora v té fázi', async () => {
+        const state = seeded({ reveal: '' });
+        state.c.vz = rareEgg({ w: 'sklad', st: ago(1), ke: { e: { d: ago(1), s: 'mechove', t: 'obycejna', v: 1 } } });
+        state.c.le = rareEgg({ eg: { s: 'balvanove', c: 'kremova' }, sp: 'noh', w: 'sklad', st: ago(1), ke: { e: { d: ago(1), s: 'zlate', t: 'legendarni', v: 1 } } });
+        state.c.tvor.ke = { f2: { d: ago(30), s: 'les', t: 'zakladni', v: 1 } };
+        const { context, tab, problems } = await open({ state });
+        const styles = await tab.evaluate(() => Object.values(window.MudrlantNestCard.CARD_STYLES).filter(s => s.egg).sort((a, b) => a.no - b.no).map(s => s.id));
+        assert.deepEqual(styles, Cards.EGG_STYLE_IDS);
+        const all = [...styles, ...Cards.STYLE_IDS];
+        for (const style of all) {
+            for (const id of Cards.isEggStyle(style) ? ['vz', 'le'] : ['vz']) {
+                const out = await tab.evaluate(async ([cid, st, day, save]) => {
+                    const N = window.MudrlantNest;
+                    const s = N.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+                    const data = N.cardData(s, cid, day, 'e');
+                    const canvas = await window.MudrlantNestCard.render(data, { style: st });
+                    const ctx = canvas.getContext('2d');
+                    const all2 = ctx.getImageData(0, 0, 1080, 1512).data;
+                    let clear = 0;
+                    for (let i = 0; i < all2.length; i += 4 * 101) if (all2[i + 3] < 200) clear++;
+                    const block = ctx.getImageData(300, 300, 480, 600).data;
+                    const colors = new Set();
+                    for (let i = 0; i < block.length; i += 4 * 37) colors.add(`${block[i] >> 4},${block[i + 1] >> 4},${block[i + 2] >> 4}`);
+                    const def = window.MudrlantNestCard.CARD_STYLES[st];
+                    return { w: canvas.width, h: canvas.height, style: canvas.dataset.style, body: canvas.dataset.body, fonts: Number(canvas.dataset.fonts), want: def.fonts.length, clear: clear / Math.ceil(all2.length / 404), colors: colors.size, png: save ? canvas.toDataURL('image/png') : '' };
+                }, [id, style, DAY, Boolean(EGGS) && Cards.isEggStyle(style)]);
+                assert.deepEqual([out.w, out.h, out.style], [1080, 1512, style], style);
+                assert.match(out.body, /icons\/hnizdo\/vejce-/, `${style}: vejce nakreslené`);
+                assert.equal(out.fonts, out.want, `${style}: písma načtená`);
+                assert.ok(out.clear < 0.02, `${style}: karta je celá vykreslená`);
+                assert.ok(out.colors > 25, `${style}: kresba v místě vejce (${out.colors})`);
+                if (out.png) fs.writeFileSync(path.join(EGGS, `vejce-${String(Cards.styleNo(style)).padStart(2, '0')}-${style}-${id}.png`), Buffer.from(out.png.split(',')[1], 'base64'));
+            }
+        }
+        // Karta fáze: obrázek té fáze (mládě), styl z karty fáze
+        const phase = await tab.evaluate(async ([day, save]) => {
+            const N = window.MudrlantNest;
+            const s = N.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            const data = N.cardData(s, 'tvor', day, 'f2');
+            const canvas = await window.MudrlantNestCard.render(data);
+            return { style: canvas.dataset.style, body: canvas.dataset.body, png: save ? canvas.toDataURL('image/png') : '' };
+        }, [DAY, Boolean(EGGS)]);
+        assert.equal(phase.style, 'les');
+        assert.match(phase.body, /hnizdo-sycek-2/);
+        if (phase.png) fs.writeFileSync(path.join(EGGS, 'karta-faze-sycek-mlade.png'), Buffer.from(phase.png.split(',')[1], 'base64'));
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`telefon ${label}: vejce z doby před kartami dostane kartu, odhalení, okno karty, šance, album`, async () => {
+            // Starší uložení (verze 8) se vzácným vejcem v hnízdě: při otevření Hnízda dostane kartu a odhalí se otočením
+            const state = { ...seeded({ reveal: '' }), v: 8 };
+            state.c.tvor = rareEgg();
+            const { context, tab, problems } = await open({ state, viewport, colorScheme, reducedMotion: viewport.width === 390 ? 'no-preference' : 'reduce' });
+            await openNest(tab);
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-kind="e"]', { timeout: 30000 });
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal] [data-card-preview]', { timeout: 30000 });
+            assert.match(await tab.textContent('#dialog-overlay [data-card-reveal]'), /Karta vejce: Modré vzácné vejce/);
+            assert.equal(await tab.textContent('#dialog-title'), 'Karta vzácného vejce');
+            await assertFits(tab, `${label}: odhalení karty vejce`);
+            await tab.click('#dialog-overlay [data-reveal-flip]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
+            await tab.waitForTimeout(2200);
+            let st = Nest.parse(await nestState(tab));
+            assert.equal(st.v, Nest.VERSION);
+            const roll = st.c.tvor.ke.e;
+            assert.equal(roll.v, 1, 'odhalení se zapíše');
+            const info = await tab.textContent('#dialog-overlay [data-reveal-info]');
+            assert.match(info, new RegExp(Cards.tierName(roll.t)));
+            assert.match(info, /Šance na tuto vzácnost byla \d/);
+            await assertFits(tab, `${label}: odhalená karta vejce`);
+            await shot(tab, `vejce-odhaleni-${viewport.width}-${colorScheme}`);
+            // Okno karty vejce: náhled, stažení, sdílení, šance
+            await tab.click('#dialog-overlay [data-reveal-do="card"]');
+            await tab.waitForSelector(`#dialog-overlay [data-card-kind="e"][data-nest-card="${roll.s}"] [data-card-preview]`, { timeout: 30000 });
+            await tab.waitForSelector('#dialog-overlay [data-card-do="share"]:not([disabled])', { timeout: 30000 });
+            await assertFits(tab, `${label}: karta vejce`);
+            await shot(tab, `vejce-karta-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-card-do="odds"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-odds]');
+            assert.equal((await tab.textContent('#dialog-overlay [data-card-odds] p')).trim(), 'Vzácné vejce dostane kartu, hned jak je v hnízdě. Čím vzácnější vejce, tím větší šance na vzácnou kartu.');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-odds-tier]', els => els.length), 9);
+            await assertFits(tab, `${label}: šance karty vejce`);
+            await tab.click('#dialog-overlay [data-odds-back]');
+            await tab.waitForSelector('#dialog-overlay [data-card-kind="e"]');
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Album sbírky: karta vejce v první kapse (vejce v hnízdě)
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="album"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-album-card="tvor"][data-album-ck="e"]');
+            assert.equal(await tab.$eval('#dialog-overlay [data-pocket="0"]', el => `${el.dataset.albumCard}|${el.dataset.albumCk}`), 'tvor|e');
+            // Album stylů: styl karty vejce je objevený a otevře kartu vejce
+            await tab.click('#dialog-overlay [data-card-album-open]');
+            await openPocket(tab, roll.s);
+            await tab.waitForSelector(`#dialog-overlay [data-card-kind="e"][data-nest-card="${roll.s}"] [data-card-preview]`, { timeout: 30000 });
+            st = Nest.parse(await nestState(tab));
+            assert.ok(st.ka[roll.s]);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`telefon ${label}: karta fáze jednou za fázi z okna karty, odhalení, řada v albu`, async () => {
+            const { context, tab, problems } = await open({ state: seeded({ reveal: '' }), viewport, colorScheme, reducedMotion: 'reduce' });
+            await openNest(tab);
+            await tab.click('[data-nest-screen="nest"] [data-action="nest-photo"]');
+            await tab.click('#dialog-overlay [data-shot-tab="card"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-do="phase-save"]', { timeout: 30000 });
+            assert.match(await tab.textContent('#dialog-overlay [data-card-do="phase-save"]'), /Uložit kartu: Dospívající/);
+            assert.equal(await tab.textContent('#dialog-overlay [data-phase-help]'), 'V každém věku si můžeš uložit jednu kartu. Ukáže, jak teď vypadá.');
+            await tab.waitForSelector('#dialog-overlay [data-card-preview]', { timeout: 30000 });
+            await assertFits(tab, `${label}: karta mláděte s tlačítkem`);
+            await shot(tab, `faze-tlacitko-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-card-do="phase-save"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-kind="f4"] [data-card-preview]', { timeout: 30000 });
+            assert.match(await tab.textContent('#dialog-overlay [data-card-reveal]'), /Karta fáze Dospívající: Pírko/);
+            await tab.click('#dialog-overlay [data-reveal-flip]');
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
+            await tab.waitForTimeout(1200);
+            await assertFits(tab, `${label}: odhalení karty fáze`);
+            await shot(tab, `faze-odhaleni-${viewport.width}-${colorScheme}`);
+            const st = Nest.parse(await nestState(tab));
+            assert.equal(st.c.tvor.ke.f4.v, 1);
+            await tab.click('#dialog-overlay [data-reveal-do="card"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-kind="f4"] [data-card-preview]', { timeout: 30000 });
+            await assertFits(tab, `${label}: karta fáze`);
+            await shot(tab, `faze-karta-${viewport.width}-${colorScheme}`);
+            // Zpět na kartu tvora: druhou kartu téže fáze už uložit nejde, tlačítko ji ukáže
+            await tab.click('#dialog-overlay [data-card-do="main"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-do="phase-open"]');
+            assert.equal(await tab.$('#dialog-overlay [data-card-do="phase-save"]'), null);
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Album: karta fáze hned před kartou tvora
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="album"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-album-card="tvor"][data-album-ck="f4"]');
+            const order = await tab.$$eval('#dialog-overlay [data-pocket]', els => els.slice(0, 2).map(el => `${el.dataset.albumCard}|${el.dataset.albumCk || ''}`));
+            assert.deepEqual(order, ['tvor|f4', 'tvor|']);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
 });

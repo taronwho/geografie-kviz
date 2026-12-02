@@ -1,6 +1,7 @@
 # Barevné varianty tvorů a sov Hnízda (docs/SOVICKA.md oddíl 19, nest.js COLORS): přebarvení hotových obrázků
 # icons/hnizdo/hnizdo-<druh>-<4|5>[-<výraz>|-kridla].webp → icons/hnizdo/barvy/hnizdo-<druh>-<fáze>[-<výraz>|-kridla]-<barva>.webp
 #  - Super tvorové: všechny barvy; sovy (od 1. 12. 2026, docs/SOVICKA.md oddíl 27) jen své skutečné formy (OWL_COLORS, rule 'forms') a Měsíční.
+#    Ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29, rule 'paint'): pohádkové barvy jako super tvorové a k tomu Měsíční.
 #    Barva se ustálí v dospělosti (fáze 5, všechny barvy); mladší mají jen nádech
 #    (od 1. 12. 2026 už od mláděte, docs/SOVICKA.md oddíl 26): běžné barvy, ke které se kloní, a jemný nádech vzácné (Rubínová,
 #    Ledová), když k ní tvor míří. Síla podle fáze (TINT_PHASE: mládě velmi slabě, odrostlé mládě slabě, dospívající výrazně),
@@ -96,10 +97,22 @@ SPECIES = {
     'vyrecek': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
     'palena': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'forms': ['tmavoprsa'], 'cy': 0.42},
     'belavy': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['tmava']},
-    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr', 'blakiston', 'trpaslici']},
-    # Ptáci, kteří nejsou sovy (docs/SOVICKA.md oddíl 29): barvy jako u sov (formy nemají, jen Měsíční). Mají syté peří (modrá a oranžová
-    # ledňáčka, růžová plameňáka, oranžový zobák tukana), proto vyšší cmax; žlutá se nechrání (hue mimo rozsah), oči chrání rozdíl proti zavřeným
-    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)} for sp in ['lednacek', 'tukan', 'plamenak']},
+    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr']},
+    # Ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29): skutečné formy nemají, ale od 1. 12. 2026 dostanou pohádkové barvy jako super
+    # tvorové (paint: všechny běžné, vzácné a třpytivé barvy, nádechy od mláděte, Měsíční). Co se přebarví a co zůstane:
+    #  - výr Blakistonův, kulíšek trpasličí: celé hnědé peří jako u sov (owl); žluté oči a zobák chrání sytost (cmax), tmavý obrys lmin
+    #  - ledňáček: modré a oranžové peří (owl s vyšším cmax, odstíny se posunou spolu, takže zůstane dvoubarevný), bílé skvrny na krku
+    #    zůstanou světlé (malá sytost); černý zobák chrání lmin, oči rozdíl proti zavřeným, červené nožky feet (odstín 0–34 ve spodní pětině)
+    #  - tukan: jen černé peří (neutral a thick jako tučňák, stejné cíle over), bílé hrdlo, oranžový zobák a modrý kroužek kolem oka zůstanou
+    #  - plameňák: růžové (u mláděte šedé) peří (owl s vyšším cmax); černou špičku zobáku chrání lmin, růžové nohy feet (spodní 40 %
+    #    výšky, odstín růžové); světlá část zobáku se přebarví s peřím. Tukan a plameňák zatím obrázky nemají (po 28. 12. 2026 zkontrolovat
+    #    náhled --preview a případně upravit feet a cmax)
+    'blakiston': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
+    'trpaslici': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
+    'lednacek': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.8, [(0, 34), (350, 360)])},
+    'tukan': {'neutral': True, 'paint': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36},
+              'slunecna': {'h': 95, 'c': 0.15, 'l': 0.95}, 'mandarinkova': {'h': 58, 'c': 0.16, 'l': 0.45}, 'tyrkysova': {'h': 195, 'c': 0.10, 'l': 0.40}, 'ruzova': {'h': 352, 'c': 0.13, 'l': 0.50}, 'cokoladova': {'h': 50, 'c': 0.09, 'l': 0.22}, 'popelava': {'h': 255, 'c': 0.02, 'l': 0.55}}},
+    'plamenak': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.6, [(330, 360), (0, 40)])},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
     'pustovka': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'yellow': (95, 125)},
 }
@@ -160,7 +173,7 @@ def hue_weight(h, ranges):
     return w
 
 
-def body_weight(rgb, rule, thick_ok=None):
+def body_weight(rgb, rule, thick_ok=None, y=None):
     lab = to_oklab(rgb)
     L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
     C = np.hypot(a, b)
@@ -169,6 +182,12 @@ def body_weight(rgb, rule, thick_ok=None):
         # Sova: celé peří uvnitř obrysu kromě tmavého obrysu (lmin), sytých očí (cmax) a žlutého zobáku, prstů a duhovek
         yellow = hue_weight(h, [rule.get('yellow', (80, 125))]) * smooth(C, 0.05, 0.08)
         w = smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04) * (1 - smooth(C, rule['cmax'] * 0.85, rule['cmax'] * 1.15)) * (1 - yellow)
+        if 'feet' in rule:
+            # Nohy ve spodní části tvora (od podílu výšky y0) v daném odstínu zůstanou (červené nožky ledňáčka, růžové nohy plameňáka)
+            # (y = podíl výšky těla od jeho vršku, stejný pro tělo, výrazy i křídla)
+            y0, ranges = rule['feet']
+            yy = y if y is not None else np.repeat((np.arange(rgb.shape[0], dtype=np.float32) / rgb.shape[0])[:, None], rgb.shape[1], axis=1)
+            w = w * (1 - smooth(yy, y0 - 0.03, y0 + 0.03) * hue_weight(h, ranges) * smooth(C, 0.05, 0.08))
     elif rule.get('neutral'):
         w = (1 - smooth(C, rule['cmax'] * 0.7, rule['cmax'] * 1.3)) * smooth(L, rule['lmin'] - 0.03, rule['lmin'] + 0.03) * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
         if thick_ok is not None: w = w * thick_ok
@@ -273,6 +292,8 @@ def species_frames(sp, phase):
 def phase_colors(phase, sp=None):
     """Barvy, které má fáze: dospělý všechny, mladší nádechy běžných a vzácných barev; sova jen své formy (nádech) a dospělá i Měsíční."""
     rule = SPECIES.get(sp, {})
+    # Ptáci s pohádkovými barvami (paint): všechno jako super tvorové a k tomu Měsíční dospělého
+    if rule.get('paint'): return list(COLORS) + ['mesicni'] if phase == 5 else COMMON + RARE
     if rule.get('owl'): return rule.get('forms', []) + (['mesicni'] if phase == 5 else [])
     return list(COLORS) if phase == 5 else COMMON + RARE
 
@@ -291,15 +312,16 @@ def build(sp, colors=None, write=True, phases=PHASES):
         closed = over(load(f'{base}-zavrene'), body)
         inside_b = scene
         thick_b = thick_mask(body[..., :3], rule, inside_b) if rule.get('thick') else None
-        w_b, lab_b, C_b, h_b = body_weight(body[..., :3], rule, thick_b)
+        rows = np.nonzero((body[..., 3] > 127).any(axis=1))[0]
+        top, height = rows.min(), rows.max() - rows.min() + 1
+        y = (np.arange(body.shape[0], dtype=np.float32) - top) / height
+        ymap = np.repeat(y[:, None], body.shape[1], axis=1)
+        w_b, lab_b, C_b, h_b = body_weight(body[..., :3], rule, thick_b, ymap)
         w_b = w_b * inside_b
         sel = w_b > 0.6
         ref = {'h': float(np.degrees(np.arctan2(np.median(lab_b[..., 2][sel]), np.median(lab_b[..., 1][sel]))) % 360) if sel.any() else 0.0,
                'c': float(np.median(C_b[sel])) if sel.any() else 0.05, 'L': float(np.median(lab_b[..., 0][sel])) if sel.any() else 0.5}
         # Nádech mladších: plná barva nahoře, dolů odezní (podle obrysu těla, stejné pro tělo, výrazy i křídla)
-        rows = np.nonzero((body[..., 3] > 127).any(axis=1))[0]
-        top, height = rows.min(), rows.max() - rows.min() + 1
-        y = (np.arange(body.shape[0], dtype=np.float32) - top) / height
         tint4 = np.repeat((1 - smooth(y, TINT_TOP, TINT_FADE))[:, None], body.shape[1], axis=1)
         skin = skin_sample(body, closed, w_b)
         for name in names:
@@ -312,7 +334,7 @@ def build(sp, colors=None, write=True, phases=PHASES):
                 # Pootevřené oko (mrk) leží přes zavřené oči, ostatní výrazy přes tělo
                 prot = eye_protect(body if name == base else over(img, closed if name.endswith('-mrk') else body), closed, img[..., :3], skin, rule.get('iris'))
             thick = thick_mask(img[..., :3], rule, inside) if rule.get('thick') else None
-            w, lab, C, h = body_weight(img[..., :3], rule, thick)
+            w, lab, C, h = body_weight(img[..., :3], rule, thick, ymap)
             w = w * inside * (1 - prot)
             for col in (colors or phase_colors(phase, sp)):
                 if col not in phase_colors(phase, sp): continue

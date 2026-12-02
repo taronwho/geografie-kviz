@@ -1,7 +1,7 @@
 // Hnízdo, oddíl 24 (docs/SOVICKA.md, přání hráče 1. 12. 2026) v prohlížeči: sběratelské album (nest-binder.js) a odhalení nové karty
 // (nest-reveal.js). Album sbírky: listy s kapsami (3 × 3 nebo 2 × 3 podle displeje), v kapsách skutečné karty tvorů hráče v pořadí
 // hnízda, les, vzpomínky, jen objevené (prázdné kapsy bez siluet), listování šipkami, tažením a klávesou, malé karty se kreslí líně
-// a zůstávají v mezipaměti, vyjmutí karty a náklon (při „omezit pohyb“ bez náklonu), z vyjmuté karty okno karty. Album stylů karet
+// a zůstávají v mezipaměti, vyjmutí karty a otáčení (při „omezit pohyb“ jen náklon do ±15°), z vyjmuté karty okno karty. Album stylů karet
 // stejně. Odhalení: fáze přílet → záře → otočení → hotovo, klepnutí urychlí, déšť jisker jen u dvou nejvyšších vzácností, animace
 // jen transform a opacity, při „omezit pohyb“ jen prolnutí. Telefon 360×640 a 390×780, světle i tmavě, bez posouvání a bez chyb.
 // SHOTS_DIR = kam uložit snímky alba a série rámců odhalení (odhaleni-<vzácnost>-<k>.png).
@@ -216,11 +216,16 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await tab.waitForTimeout(500);
             const card = await tab.$eval('#dialog-overlay [data-zoom-card]', el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight }; });
             assert.ok(card.x >= 0 && card.y >= 0 && card.x + card.w <= card.vw && card.y + card.h <= card.vh, `vyjmutá karta je celá vidět (${JSON.stringify(card)})`);
-            await tab.mouse.move(card.x + card.w * 0.85, card.y + card.h * 0.2, { steps: 3 });
-            await tab.waitForTimeout(250);
-            const tilt = await tab.$eval('#dialog-overlay [data-zoom-card]', el => el.style.transform);
-            if (motion === 'reduce') assert.equal(tilt, '', 'omezit pohyb: bez náklonu');
-            else assert.match(tilt, /rotateY\(\d+(\.\d+)?deg\) rotateX\(\d+(\.\d+)?deg\)/, `náklon s odleskem (${tilt})`);
+            // Otáčení tažením (nest-tilt.js, podrobně tests/e2e-nest-otaceni.test.js); při „omezit pohyb“ jen náklon do ±15°
+            await tab.mouse.move(card.x + card.w * 0.3, card.y + card.h * 0.5);
+            await tab.mouse.down();
+            await tab.mouse.move(card.x + card.w * 0.8, card.y + card.h * 0.5, { steps: 6 });
+            await tab.waitForTimeout(150);
+            await tab.mouse.up();
+            const tilt = await tab.$eval('#dialog-overlay [data-zoom-card]', el => ({ transform: el.style.transform, deg: Number(el.dataset.spinDeg) }));
+            assert.match(tilt.transform, /^matrix3d\(/, `otočení ve 3D (${tilt.transform})`);
+            if (motion === 'reduce') assert.ok(tilt.deg > 5 && tilt.deg <= 15.5, `omezit pohyb: jen náklon (${tilt.deg}°)`);
+            else assert.ok(tilt.deg > 40, `karta se otočí za prstem (${tilt.deg}°)`);
             await shot(tab, `album-vyjmuta-${viewport.width}-${colorScheme}`);
             // Z vyjmuté karty okno karty tvora
             await tab.click('#dialog-overlay [data-zoom-open]');
@@ -452,4 +457,44 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         assert.deepEqual(problems, []);
         await context.close();
     });
+});
+
+// Oddíl 30: karty jednoho tvora leží v albu u sebe jako řada vývoje (vejce, holátko, mládě, mladá sova, dospívající, dospělá) a vyjmutá
+// karta vejce či fáze otevře své okno; vejce s kartou je v albu i před vylíhnutím
+test('Album sbírky: řada vývoje tvora (karta vejce, karty fází, dospělý)', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+    for (const [viewport, colorScheme, motion] of [[{ width: 360, height: 640 }, 'light', 'reduce'], [{ width: 390, height: 780 }, 'dark', 'no-preference']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(label, async () => {
+            const state = seeded({ count: 4 });
+            delete state.c.pryc;
+            // Dospělý sýček s kartou vejce a čtyřmi kartami fází; v hnízdě vzácné vejce s kartou (místo mláděte)
+            state.c.s01.ke = { e: { d: ago(118), s: 'mechove', t: 'obycejna', v: 1 }, f1: { d: ago(100), s: 'les', t: 'zakladni', v: 1 }, f2: { d: ago(90), s: 'kolaz', t: 'obycejna', v: 1 }, f3: { d: ago(70), s: 'akvarel', t: 'vzacna', v: 1, o: { e: 'z' } }, f4: { d: ago(50), s: 'mapa', t: 'neobvykla', v: 1 } };
+            state.c.tvor = { eg: { s: 'ovalne-mramorovane', c: 'zelena' }, sp: '', got: ago(2), hatched: '', grown: [], gn: 0, boost: [], done: { teplo: ago(1) }, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ke: { e: { d: ago(1), s: 'snezne', t: 'neobvykla', v: 1 } } };
+            const { context, tab, problems } = await open({ state, viewport, colorScheme, reducedMotion: motion });
+            await openNest(tab);
+            await openAlbum(tab);
+            const order = await tab.$$eval('#dialog-overlay [data-pocket]', els => els.map(el => `${el.dataset.albumCard}|${el.dataset.albumCk || ''}`));
+            assert.deepEqual(order.slice(0, 7), ['tvor|e', 's01|e', 's01|f1', 's01|f2', 's01|f3', 's01|f4', 's01|']);
+            assert.equal(await tab.$eval('#dialog-overlay [data-binder]', el => el.dataset.binderCount), String(1 + 6 + 3));
+            await waitDrawn(tab);
+            await assertFits(tab, `${label}: řada v albu`);
+            await shot(tab, `rada-album-${viewport.width}-${colorScheme}`);
+            // Vyjmout kartu fáze a otevřít její okno
+            await tab.click('#dialog-overlay [data-album-card="s01"][data-album-ck="f3"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-open]');
+            await tab.waitForSelector('#dialog-overlay [data-zoom-box] img', { timeout: 30000 });
+            await shot(tab, `rada-vyjmuta-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-zoom-open]');
+            await tab.waitForSelector('#dialog-overlay [data-card-kind="f3"][data-nest-card="akvarel"] [data-card-preview]', { timeout: 30000 });
+            assert.match(await tab.textContent('#dialog-title'), /Karta fáze Mladá sova/);
+            await assertFits(tab, `${label}: karta fáze z alba`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
 });
