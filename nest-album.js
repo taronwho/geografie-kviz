@@ -50,12 +50,14 @@
         ? `<span class="hn-swatch inline-block shrink-0 rounded-full ${cls}" data-fx-color="${Nest.COLORS[col].hex}" aria-hidden="true"></span>`
         : `<span class="hn-swatch hn-swatch-orig inline-block shrink-0 rounded-full ${cls}" aria-hidden="true"></span>`);
     const TIER_WORD = { bezne: '', vzacne: 'vzácná barva', trpytiva: 'třpytivá, super vzácná', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
+    // Pták ze vzácného vejce (docs/SOVICKA.md oddíl 29): barvy jsou pohádkové, ne skutečné formy
+    const FAIRY_WORD = { bezne: 'pohádková barva', vzacne: 'vzácná pohádková barva', trpytiva: 'třpytivá pohádková, super vzácná' };
     // Řádek o barvě v info o tvorovi (Soví les, Hnízdo › Víc): dospělý ustálenou barvu, mladší tajemnou nápovědu, kam to směřuje
     const colorLine = (c) => {
         const info = Nest.colorInfo(c);
         if (!info) return '';
         if (info.col) {
-            const extra = TIER_WORD[info.tier];
+            const extra = Nest.isPaintSp(c.sp) && info.col !== 'puvodni' ? FAIRY_WORD[info.tier] : TIER_WORD[info.tier];
             // Sova (oddíl 27): pod barvou pravdivá věta o její formě (nebo že druh formy nemá, Měsíční je vymyšlená)
             const fact = info.fact ? `<span data-nest-form-fact class="basis-full text-[11.5px] font-semibold leading-snug">${esc(info.fact)}</span>` : '';
             return `<p data-nest-color="${info.col}" class="flex flex-wrap items-center gap-x-1.5 text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300">${swatch(info.col)}<span>Barva: <b class="${SHINY.includes(info.tier) ? 'hn-super-text' : ''}">${esc(Nest.COLORS[info.col].name)}</b>${extra ? ` · ${esc(extra)}` : ''}</span>${fact}</p>`;

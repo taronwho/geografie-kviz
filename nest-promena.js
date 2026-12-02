@@ -29,7 +29,9 @@
             const tier = col && col !== 'puvodni' ? Nest.COLORS[col].tier : 'bezne';
             // Vzor s celým jménem (COLORS[…].noun, Hvězdný jezdec): „Je z něj Hvězdný jezdec!“ bez druhu za ním
             const who = col && col !== 'puvodni' && Nest.COLORS[col].noun ? Nest.COLORS[col].name : `${adj} ${kindWord(c)}`;
-            return { title: `Je z ${masc ? 'něj' : 'ní'} ${who}!`, sub: tier === 'bezne' ? '' : tier === 'vzacne' ? 'Vzácná barva' : tier === 'forma' ? 'Přirozená barevná forma' : 'Super vzácné' };
+            // Pták ze vzácného vejce (oddíl 29): barva je pohádková, ne skutečná forma, a hláška to řekne
+            const fairy = col && col !== 'puvodni' && Nest.isPaintSp && Nest.isPaintSp(c.sp);
+            return { title: `Je z ${masc ? 'něj' : 'ní'} ${who}!`, sub: tier === 'bezne' ? (fairy ? 'Pohádková barva' : '') : tier === 'vzacne' ? (fairy ? 'Vzácná pohádková barva' : 'Vzácná barva') : tier === 'forma' ? 'Přirozená barevná forma' : fairy ? 'Super vzácná pohádková barva' : 'Super vzácné' };
         }
         return { title: masc ? 'Povyrostl!' : 'Povyrostla!', sub: Nest.phaseNames ? Nest.phaseNames(c.sp)[to] : '' };
     };
