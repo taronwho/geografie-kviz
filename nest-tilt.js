@@ -8,6 +8,8 @@
 // animací (dvojklepnutí kartu narovná hned); velké otáčení celé plochy je přesně ten pohyb, který lidem s citlivostí na pohyb vadí.
 // Použití: zoom (vyjmutá karta v albu, nest-binder.js), wrap (okno karty, nest-ui.js openCard), reveal (odhalená karta až po
 // dokončení odhalení, nest-ui.js openReveal). Malé karty v kapsách alba se neotáčejí.
+// opts.onTap: prosté ťuknutí bez tažení (ne dvojklepnutí) zavolá tuhle funkci navíc; používá ji jen profil tvora (nest-ui.js
+// openProfile, malý náhled v záložce Karty), kde ťuknutí otevře zvětšené prohlížení karty (hlášení 2. 12. 2026).
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -272,6 +274,8 @@
             // Dvojklepnutí vrátí kartu čelem
             if (lastTap && event.timeStamp - lastTap.t < 380 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 30) { lastTap = null; home(); return; }
             lastTap = { t: event.timeStamp, x: event.clientX, y: event.clientY };
+            // Prosté ťuknutí bez tažení (opts.onTap, zatím jen profil tvora): otevře zvětšené prohlížení karty (hlášení 2. 12. 2026)
+            if (opts.onTap) opts.onTap();
         };
         const onCancel = () => { down = null; };
         card.addEventListener('pointerdown', (event) => { if (own) syncBack(); onDown(event); });

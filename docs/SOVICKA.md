@@ -1339,5 +1339,10 @@ testy `tests/e2e-nest-profil.test.js` a upravené e2e testy Hnízda.)
   `icons/hnizdo/ikona-<id>.webp` (vlastnosti, talent, sklad, album, výzdoba, parťák a strážce, za parťáka, za strážce, přestěhovat,
   do lesa, do hnízda), dokud obrázek není, náhradní ikona.
 - **Přestěhovat**: tlačítko se od 2. 12. 2026 jmenuje Přestěhovat (Přesadit znělo jako rostlina), stejně i tipy a texty.
+- **Zvětšené prohlížení karty** (hlášení hráče 2. 12. 2026): ťuknutí bez tažení na náhled v záložce Karty navíc otevře stejně
+  velké prohlížení jako vyjmutá karta v albu (`.hn-zoom*`, `nest-tilt.js` `Tilt.zoom`), se stejným obsahem (statický styl i
+  třpytivý náhled nejvzácnějších stylů) a tlačítkem Zavřít; zavře se i klepnutím mimo kartu. Tažení přímo v náhledu kartu dál
+  jen otáčí, jako dřív. Rozlišuje je `Tilt.wrap`'s `onTap` (zavolá se jen při prostém ťuknutí, ne při tažení ani dvojklepnutí),
+  použité zatím jen tady.
 - **Tip Mudrlanta**: Profil tvora; tipy, které zmiňovaly stará okna (Vypustit, Sovy na větvích, Schopnosti, Strážce, Foťák, Karta
   jako skutečná, Karty vajec a věků), vedou do profilu.

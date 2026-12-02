@@ -100,3 +100,18 @@ test('biologie: lidské tělo – nápovědy, latinský název a podobné možno
     assert.equal(topic.specialQuestion(femur, ctx, rngStartingWith(0.1)), null);
     assert.equal(topic.subtitle(find('Srdce'), ctx), 'orgán · oběhová soustava');
 });
+
+// Houby s běžným (často cizím) jménem, které se liší od vědeckého druhového názvu (hlášení hráče 2. 12. 2026: psaná odpověď
+// „šiitake“ v Tajemné otázce se nepočítala, i když popis sám říkal „known also as šiitake“): data/biologie.json f.al
+test('biologie: houby – běžné jméno jako přijatá odpověď i jako nápověda vedle latinského', () => {
+    const shiitake = find('Houževnatec jedlý');
+    assert.deepEqual(shiitake.f.al, ['Šiitake']);
+    const aliases = topic.nameAliases(shiitake, ctx);
+    assert.ok(aliases.includes('Lentinula edodes') && aliases.includes('Šiitake'));
+    assert.ok(core.checkAnswer('šiitake', { accepted: core.nameAnswers(shiitake, aliases) }), 'běžné jméno se počítá i bez diakritiky a velkého písmena');
+    const champignon = find('Pečárka dvouvýtrusá');
+    assert.deepEqual(champignon.f.al, ['Žampion']);
+    assert.ok(core.checkAnswer('zampion', { accepted: core.nameAnswers(champignon, topic.nameAliases(champignon, ctx)) }));
+    // Houby, které žádné jiné běžné jméno nemají, nedostanou prázdné pole navíc
+    assert.equal((find('Hřib smrkový').f || {}).al, undefined);
+});
