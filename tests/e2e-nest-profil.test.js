@@ -313,7 +313,16 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await tab.waitForSelector('[data-nest-screen="forest"][data-perch-move] [data-perch-bar]');
         await tab.click('[data-action="nest-perch-cancel"]');
-        // Vypustit jinou sovu natrvalo
+        // Vypustit jinou sovu natrvalo; nejdřív rychlé druhé klepnutí na tutéž sovu (do Nest.PET_DECAY jako při hlazení v hnízdě)
+        // profil znovu neotevře, jen dál hladí (hlášení hráče 2. 12. 2026); po delší pauze stejné klepnutí profil otevře znovu
+        await tab.click('[data-action="nest-owl"][data-id="kal"]');
+        await tab.waitForSelector(profile('kal'));
+        await closeDialog(tab);
+        await tab.click('[data-action="nest-owl"][data-id="kal"]');
+        assert.equal(await tab.$('#dialog-overlay'), null, 'rychlé druhé klepnutí profil znovu neotevře');
+        const petN = await tab.$eval('[data-action="nest-owl"][data-id="kal"]', el => Number(el.dataset.petN));
+        assert.ok(petN >= 2, `klepnutí přesto dál hladí, počítadlo rostlo (petN=${petN})`);
+        await tab.waitForTimeout(Nest.PET_DECAY + 100);
         await tab.click('[data-action="nest-owl"][data-id="kal"]');
         await tab.waitForSelector(profile('kal'));
         await tab.click('#dialog-overlay [data-profile-act="more"]');
