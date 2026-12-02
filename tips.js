@@ -255,6 +255,9 @@
         // Otáčení velké karty (nest-tilt.js, docs/SOVICKA.md oddíl 24): kdo má v lese aspoň jednoho dospělého
         { id: 'hnizdo-karta-otaceni', icon: 'hand', after: 15, title: 'Karta jako skutečná', text: 'Velkou kartu v albu, v okně karty i po odhalení můžeš otáčet prstem na všechny strany. Přes bok uvidíš rub s Mudrlantem. Dvojklepnutí nebo tlačítko v rohu ji vrátí zpátky čelem.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
+        // Rub karty podle vzácnosti (nest-cards.js backOf): kdo má v lese aspoň jednoho dospělého
+        { id: 'hnizdo-ruby', icon: 'layers', after: 15, title: 'Rub napoví', text: 'Nová karta přiletí rubem a už podle rubu poznáš, jak je vzácná. Prostá lepenka patří nejběžnějším kartám, zlato, perleť a třpyt těm nejvzácnějším. Duhová mlhovina je úplný zázrak.',
+            ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Výzdoba hnízda (nest.js placeDeco): kdo Hnízdo má
         { id: 'hnizdo-vyzdoba', icon: 'flag', after: 12, title: 'Výzdoba hnízda', text: 'Hnízdo si můžeš vyzdobit: věneček, kamínky, lucernička a vlaječky jsou v Tržnici za peříčka. Kupují se jednou, umístíš je ve Víc pod Výzdobou a tvora ani tlačítka nikdy nezakryjí.',
             ready: (u) => Boolean(u.nest), used: () => false },

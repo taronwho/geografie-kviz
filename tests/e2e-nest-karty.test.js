@@ -191,6 +191,13 @@ test('Hnízdo oddíl 24: 35 stylů karty, odhalení, šance a pojistka, styly ka
             // Odhalení: rub, klepnutí ho otočí, ukáže vzácnost, styl a šanci
             await tab.waitForSelector('#dialog-overlay [data-card-reveal="neuveritelna"]', { timeout: 30000 });
             await tab.waitForSelector('#dialog-overlay [data-card-reveal] [data-card-preview][data-style="koruna"]', { timeout: 30000 });
+            // Rub napoví vzácnost: karta přiletí rubem Neuvěřitelně vzácné (opál) s třpytem, obrázek rubu se opravdu načte
+            const back = await tab.$eval('#dialog-overlay [data-card-back]', el => ({ id: el.dataset.cardBack, cls: el.className, bg: getComputedStyle(el).backgroundImage, shine: getComputedStyle(el, '::before').animationName }));
+            assert.equal(back.id, 'karta-rub-neuveritelna');
+            assert.match(back.cls, /hn-card-back-neuveritelna/);
+            assert.match(back.bg, /karta-rub-neuveritelna\.webp/);
+            assert.equal(back.shine, viewport.width === 390 ? 'hnBackShine' : 'none', 'třpyt jen bez omezení pohybu');
+            assert.equal(await tab.evaluate(async () => (await fetch('icons/textury/karta-rub-neuveritelna.webp')).status), 200);
             await assertFits(tab, `${label}: odhalení`);
             await tab.click('#dialog-overlay [data-reveal-flip]');
             await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');

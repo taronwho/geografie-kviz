@@ -913,8 +913,17 @@ nekupuje se a nic se neztrácí.
   Neuvěřitelně a Mega vzácná) pojistka není. Los, kterému
   pojistka pomohla, má značku `p` (okno ji nezmiňuje).
 - **Odhalení** (přání hráče 1. 12. 2026, `nest-reveal.js` fáze, `nest-cards-ui.js` `revealHtml`, `src/input.css` `.hn-reveal`):
-  karta **přiletí rubem** (ozdobný rub `icons/textury/karta-rub.webp` s logem Mudrlanta v medailonu, `docs/OBRAZKY.md` oddíl 55),
-  **třese se a září** v barvě vzácnosti s rostoucí intenzitou (Základní až Neobvyklá 1,2 s, Vzácná a Epická 1,6 s, od Legendární
+  karta **přiletí rubem své vzácnosti** (s logem Mudrlanta v medailonu), takže rub vzácnost napoví už při příletu (přání hráče
+  1. 12. 2026). Devět rubů `icons/textury/karta-rub-<id vzácnosti>.webp` (`docs/OBRAZKY.md` oddíl 61, č. 1960–1968) má s vyšší
+  vzácností dražší materiál a bohatší ornament v barvě vzácnosti: Základní prostá lepenka, Obyčejná světlé plátno s cínovými rohy,
+  Neobvyklá zelené plátno s mosaznými rohy, Vzácná modrý samet se stříbrnou výšivkou, Epická fialová s ametysty, Legendární tmavě
+  rudá kůže se zlatou ražbou, Extrémně vzácná růžová perleť se zlatem a drahokamy, Neuvěřitelně vzácná opál s hvězdami, Mega
+  vzácná duhová mlhovina se stříbrným rámem. Rub vybírá jediná funkce `Cards.backOf(tier)` (`nest-cards.js`: id, třídy
+  `hn-card-back hn-card-back-<id>`, cesta); od Legendární se rub jemně třpytí (`.hn-card-back-shine`, přejíždějící lesk, jen
+  transform a opacity, při „omezit pohyb“ stojí). Obrázky se načtou až s rubem (nejsou v předběžném seznamu `sw.js`); starý
+  společný rub `karta-rub.webp` (oddíl 55) zůstává jako náhrada pro neznámou vzácnost. Vývojář vidí všech 9 rubů v nástrojích
+  karet (řádek Ruby karet podle vzácnosti) a v ukázce odhalení stylu každé vzácnosti.
+  Karta se **třese a září** v barvě vzácnosti s rostoucí intenzitou (Základní až Neobvyklá 1,2 s, Vzácná a Epická 1,6 s, od Legendární
   2,1 s) a pak se **sama otočí**. Při otočení záblesk a rozlet jisker z prostředku karty; od Vzácné točící se paprsky; od Legendární
   pomalejší dramatičtější otočení s nadzvednutím (1,5 s), velký záblesk a stoupající jiskry; u dvou nejvyšších vzácností navíc
   **déšť jisker** (Extrémně vzácná zlatý, Neuvěřitelně vzácná duhový) a nápis vzácnosti. **Klepnutí urychlí**: během příletu a záře
@@ -968,7 +977,7 @@ nekupuje se a nic se neztrácí.
   při „omezit pohyb“ se listy prolnou. **Klepnutí** kartu vyjme z kapsy a zvětší (doletí z místa kapsy doprostřed), prstem nebo
   myší se dá otáčet (viz Otáčení karty); u nejvzácnějších stylů běží animované vrstvy. Tlačítka Do alba
   (i Escape a klepnutí vedle) a Karta (okno karty se sdílením, styly a leštěním; v Albu stylů ve zvoleném stylu). Styl, který
-  už žádný tvor nemá, ukáže rub karty. **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
+  už žádný tvor nemá, ukáže rub karty své vzácnosti. **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
   druhé s pauzou (`requestIdleCallback`), zmenšené na velikost kapsy jako WebP; mezipaměť (nejvýš 160 karet) vydrží mezi otevřeními
   alba, klíč obsahuje záznam tvora, takže se změněná karta překreslí.
 - **Otáčení karty** (přání hráče 1. 12. 2026: „přidej možnost si s kartou jen tak otáčet, aby byl dojem, že je trojrozměrná“,
