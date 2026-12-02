@@ -52,6 +52,9 @@
     const TIER_WORD = { bezne: '', vzacne: 'vzácná barva', trpytiva: 'třpytivá, super vzácná', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     // Pták ze vzácného vejce (docs/SOVICKA.md oddíl 29): barvy jsou pohádkové, ne skutečné formy
     const FAIRY_WORD = { bezne: 'pohádková barva', vzacne: 'vzácná pohádková barva', trpytiva: 'třpytivá pohádková, super vzácná' };
+    // Slovo k ustálené barvě (profil tvora, nest-profile.js): „přirozená forma“, „vzácná pohádková barva“…; běžná barva sovy nic
+    const colorWord = (c, info = Nest.colorInfo(c)) => (!info || !info.col ? '' : Nest.isPaintSp(c.sp) && info.col !== 'puvodni' ? FAIRY_WORD[info.tier] || '' : TIER_WORD[info.tier] || '');
+    const isShinyTier = (tier) => SHINY.includes(tier);
     // Řádek o barvě v info o tvorovi (Soví les, Hnízdo › Víc): dospělý ustálenou barvu, mladší tajemnou nápovědu, kam to směřuje
     const colorLine = (c) => {
         const info = Nest.colorInfo(c);
@@ -117,5 +120,5 @@
         const head = `<p data-album-groups class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">Objeveno druhů a barev: <b data-album-count class="hn-ink tabular-nums">${data.have}</b>${cards.length ? ` · ${groups.map((n, g) => (n ? `${GROUP_NAMES[g]} ${n}` : '')).filter(Boolean).join(' · ')}` : ''}</p>`;
         return `<div data-nest-album class="flex flex-col gap-2">${Binder.shellHtml({ kind: 'sbirka', count: cards.length, head, empty: 'Zatím tu nic není. Až se ti vylíhne tvor, jeho karta bude tady.' })}</div>`;
     };
-    return { sparkle, sparkler, watchSparklers, isShiny, shineOf, swatch, colorLine, treatsTab, albumHtml, albumCards, cardStyle, GROUP_NAMES };
+    return { sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsTab, albumHtml, albumCards, cardStyle, GROUP_NAMES };
 });

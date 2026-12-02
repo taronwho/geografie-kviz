@@ -1807,7 +1807,7 @@
     const PERCHES = 6;
     const forest = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'forest').sort((a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1));
     // Větve v lese: { číslo větve: id }. Sova s vybranou větví (pe ≥ 0) sedí na ní (o stejnou větev z dvou zařízení rozhodne novější
-    // přesazení), ostatní v pořadí příletu na první volné. Větve 0–5 jsou 1. stránka, 6–11 druhá…
+    // stěhování), ostatní v pořadí příletu na první volné. Větve 0–5 jsou 1. stránka, 6–11 druhá…
     const forestSlots = (state) => {
         const ids = forest(state);
         const slots = {};
@@ -1823,7 +1823,7 @@
         return slots;
     };
     const forestPages = (state) => Math.max(1, Math.ceil((Math.max(-1, ...Object.keys(forestSlots(state)).map(Number)) + 1) / PERCHES));
-    // Přesadit sovu na jinou větev (i na jinou stránku); obsazenou větev si sovy vymění. Při prvním přesazení se ostatním sovám
+    // Přestěhovat sovu na jinou větev (i na jinou stránku); obsazenou větev si sovy vymění. Při prvním stěhování se ostatním sovám
     // jejich větve zapamatují (peAt 0), ať se nic samo nepřeskupí, když se nějaká větev uvolní.
     const movePerch = (input, id, slot, now = Date.now()) => {
         const c = input.c[id];

@@ -121,10 +121,12 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             assert.ok(await tab.$('[data-nest-creature] [data-nest-sparkle]'));
             await assertFits(tab, `Hnízdo s třpytivým dráčkem ${label}`);
             await shot(tab, `barvy-hnizdo-${viewport.width}-${colorScheme}`);
-            // Víc: barva v info a Album sbírky
+            // Profil (jméno nad scénou): barva v hlavičce; Víc: Album sbírky
+            await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
+            await tab.waitForSelector('#dialog-overlay [data-profile-hero] [data-nest-color="zlata"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-nest-color="zlata"]'), /Zlatá třpytivá · třpytivá, super vzácná/);
+            await closeDialog(tab);
             await tab.click('[data-action="nest-menu"]');
-            await tab.waitForSelector('#dialog-overlay [data-nest-about]');
-            assert.match(await tab.textContent('#dialog-overlay [data-nest-color="zlata"]'), /Barva: Zlatá třpytivá · třpytivá, super vzácná/);
             assert.match(await tab.textContent('#dialog-overlay [data-menu="album"]'), /Album sbírky/);
             await tab.click('#dialog-overlay [data-menu="album"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-album]');
@@ -167,7 +169,7 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await tab.waitForSelector('[data-nest-screen="nest"]');
         assert.match(await tab.getAttribute('[data-nest-creature] img', 'src'), /barvy\/hnizdo-dracek-4-pulnocni\.webp$/, 'nádech půlnoční');
         assert.equal(await tab.$('[data-nest-creature] [data-nest-sparkle]'), null);
-        await tab.click('[data-action="nest-menu"]');
+        await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-color-hint="pulnocni"]');
         assert.match(await tab.textContent('#dialog-overlay [data-nest-color-hint]'), /Pomalu se barví do půlnoční modři/);
         await closeDialog(tab);
@@ -205,9 +207,11 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             assert.match(await tab.getAttribute('[data-nest-creature] img', 'src'), /barvy\/hnizdo-pustik-3-rezava\.webp$/, 'nádech rezavé formy');
             await assertFits(tab, `Hnízdo s puštíkem ${label}`);
             await shot(tab, `sovy-hnizdo-${viewport.width}-${colorScheme}`);
-            await tab.click('[data-action="nest-menu"]');
+            await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-color-hint="rezava"]');
             assert.match(await tab.textContent('#dialog-overlay [data-nest-color-hint]'), /Už má jemný nádech do rezava\. Forma se ustálí v dospělosti\./);
+            await closeDialog(tab);
+            await tab.click('[data-action="nest-menu"]');
             await tab.click('#dialog-overlay [data-menu="album"]');
             // Sběratelské album (oddíl 24): karta šedého puštíka v kapse, forma v popisku kapsy
             await tab.waitForSelector('#dialog-overlay [data-pocket][data-album-tile="pustik|seda"]');
@@ -237,11 +241,11 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await tab.click('[data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="sedy"]');
         assert.match(await tab.getAttribute('[data-action="nest-owl"][data-id="sedy"] img', 'src'), /barvy\/hnizdo-pustik-5-seda\.webp$/);
+        // Klepnutí na sovu otevře její profil: barva v hlavičce, pravdivá věta o formě v O tvorovi
         await tab.click('[data-action="nest-owl"][data-id="sedy"]');
-        await tab.waitForSelector('[data-action="nest-owl-info"]');
-        await tab.click('[data-action="nest-owl-info"]');
-        await tab.waitForSelector('#dialog-overlay [data-nest-color="seda"] [data-nest-form-fact]');
-        assert.match(await tab.textContent('#dialog-overlay [data-nest-color]'), /Barva: Šedá · přirozená forma/);
+        await tab.waitForSelector('#dialog-overlay [data-profile-hero] [data-nest-color="seda"]');
+        await tab.waitForSelector('#dialog-overlay [data-profile-about] [data-nest-form-fact]');
+        assert.match(await tab.textContent('#dialog-overlay [data-nest-color]'), /Šedá · přirozená forma/);
         assert.match(await tab.textContent('#dialog-overlay [data-nest-form-fact]'), /šedá nejčastější/);
         await assertDialogFits(tab, 'Info o šedém puštíkovi');
         await shot(tab, 'sovy-les-info-360-light');
@@ -268,11 +272,11 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             await tab.waitForSelector('[data-nest-screen="nest"]');
             assert.match(await tab.getAttribute('[data-nest-creature] img', 'src'), /barvy\/hnizdo-lednacek-3-pulnocni\.webp$/, 'nádech pohádkové barvy');
             await assertFits(tab, `Hnízdo s ledňáčkem ${label}`);
-            await tab.click('[data-action="nest-menu"]');
+            await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-color-hint]');
             assert.match(await tab.textContent('#dialog-overlay [data-nest-color-hint]'), /Ve skutečnosti barevné formy nemá, ve hře se ale může zbarvit do pohádkové barvy\./);
-            await assertDialogFits(tab, `Víc s ledňáčkem ${label}`);
-            await shot(tab, `ptaci-vic-${viewport.width}-${colorScheme}`);
+            await assertDialogFits(tab, `Profil ledňáčka ${label}`);
+            await shot(tab, `ptaci-profil-${viewport.width}-${colorScheme}`);
             await closeDialog(tab);
             await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
             const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="kastany"]';
@@ -283,10 +287,9 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="rubin"]');
             assert.match(await tab.getAttribute('[data-action="nest-owl"][data-id="rubin"] img', 'src'), /barvy\/hnizdo-lednacek-5-rubinova\.webp$/);
             await tab.click('[data-action="nest-owl"][data-id="rubin"]');
-            await tab.waitForSelector('[data-action="nest-owl-info"]');
-            await tab.click('[data-action="nest-owl-info"]');
-            await tab.waitForSelector('#dialog-overlay [data-nest-color="rubinova"] [data-nest-form-fact]');
-            assert.match(await tab.textContent('#dialog-overlay [data-nest-color]'), /Barva: Rubínová · vzácná pohádková barva/);
+            await tab.waitForSelector('#dialog-overlay [data-profile-hero] [data-nest-color="rubinova"]');
+            await tab.waitForSelector('#dialog-overlay [data-profile-about] [data-nest-form-fact]');
+            assert.match(await tab.textContent('#dialog-overlay [data-nest-color]'), /Rubínová · vzácná pohádková barva/);
             assert.match(await tab.textContent('#dialog-overlay [data-nest-form-fact]'), /pohádková, jen ve hře\. Skutečný ledňáček září modře a oranžově/);
             await assertDialogFits(tab, `Info o Rubínovém ledňáčkovi ${label}`);
             await shot(tab, `ptaci-les-info-${viewport.width}-${colorScheme}`);
@@ -307,10 +310,8 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await assertFits(tab, 'Soví les s barevným tučňákem');
         await shot(tab, 'barvy-les-390-light');
         await tab.click('[data-action="nest-owl"][data-id="les"]');
-        await tab.waitForSelector('[data-action="nest-owl-info"]');
-        await tab.click('[data-action="nest-owl-info"]');
-        await tab.waitForSelector('#dialog-overlay [data-nest-color="pulnocni"]');
-        assert.match(await tab.textContent('#dialog-overlay [data-nest-color]'), /Barva: Půlnoční/);
+        await tab.waitForSelector('#dialog-overlay [data-profile-hero] [data-nest-color="pulnocni"]');
+        assert.match(await tab.textContent('#dialog-overlay [data-nest-color]'), /Půlnoční/);
         await shot(tab, 'barvy-les-info-390-light');
         assert.deepEqual(problems, []);
         await context.close();

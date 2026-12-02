@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Nest = require('../nest.js');
 const Skills = require('../nest-skills.js');
+const Profile = require('../nest-profile.js');
 
 const ROOT = path.join(__dirname, '..');
 const DAY = '2026-11-20';
@@ -391,14 +392,14 @@ test('reakce na pohlazení podle vlastností: hravý víc tančí, odvážný se
     assert.equal(pick({ m: 1, o: 1, h: 1, p: 1 }, 2).say, undefined);
 });
 
-test('okno Schopnosti pro děti: pírka, věta u každé vlastnosti, talent, obory, číslo; texty bez rodu hráče a bez tří teček', () => {
+test('Schopnosti v profilu tvora pro děti: pírka, věta u každé vlastnosti, talent, obory, číslo; texty bez rodu hráče a bez tří teček', () => {
     const s = Nest.settle(young({ extra: { gn: 49 - 15, kp: { zemepis: 160 } } }), DAY, NOW).state;
-    const v = Nest.creatureView(s, 'tvor', DAY);
-    const html = Skills.skillsHtml(v, v.skills, { thumb: '', roles: false });
+    // Záložka Schopnosti a číslo tvora na záložce O tvorovi (nest-profile.js, docs/SOVICKA.md oddíl 31)
+    const html = Profile.skillsHtml(s, 'tvor', DAY) + Profile.aboutHtml(s, 'tvor', DAY);
     for (const t of Nest.TRAITS) assert.ok(html.includes(Nest.TRAIT_INFO[t].grows));
     assert.match(html, /Soumračná lovkyně/);
     assert.match(html, /data-obor="zemepis"/);
-    assert.match(html, /č\. SYC-/);
+    assert.match(html, /Číslo tvora <b[^>]*>SYC-/);
     assert.doesNotMatch(html, /style=|…|pečoval\b|hrál\b|hrála\b/);
     const helpers = Skills.helpersHtml(s, DAY, 'pt', 0, () => '');
     assert.match(helpers, /V tréninku denně tolikrát, kolik má hvězdiček, v Kvízu dne jednou za kvíz\. Otázka je pak za bod méně\. V soutěžích nepomáhá\./);
@@ -462,13 +463,13 @@ test('nápověda parťáka v Kvízu dne: tlačítko s obrázkem a cenou, jen té
     assert.equal(Nest.hintAllowed({ screen: 'round', mode: 'quiz', pool: 'kviz-dne', quiz: true, used: 0 }), true);
 });
 
-// Okno Schopnosti: jedna jasná věta, kdy se tvor zlepšuje, podle toho, kde je (nest.js settleSparks, settleRoleSparks): mládě každý den
+// Záložka Schopnosti v profilu: jedna jasná věta, kdy se tvor zlepšuje, podle toho, kde je (nest.js settleSparks, settleRoleSparks): mládě každý den
 // s péčí, dospělý v lese bez role už ne, parťák či strážce pomaleji (nejvýš jednou za 7 dní, ve dny, kdy hráč hraje)
-test('okno Schopnosti: kdy tvor roste podle toho, kde je (hnízdo, les bez role, parťák, strážce)', () => {
+test('Schopnosti v profilu: kdy tvor roste podle toho, kde je (hnízdo, les bez role, parťák, strážce)', () => {
     const forest = { mistr: { kp: { historie: 600 }, ob: ['historie'], sb: {}, skd: ago(50), zn: 'zadne', no: 'SYC-26-3333' } };
     let s = Nest.settle(young({ forest }), DAY, NOW).state;
-    const html = (id) => { const v = Nest.creatureView(s, id, DAY); return Skills.skillsHtml(v, v.skills, { thumb: '', roles: v.adult }); };
-    assert.match(html('tvor'), /data-grows[^>]*>Roste každý den, kdy se o (ni|něj) postaráš\./);
+    const html = (id) => Profile.skillsHtml(s, id, DAY);
+    assert.match(html('tvor'), /data-grows[^>]*><i[^>]*><\/i><span>Roste každý den, kdy se o (ni|něj) postaráš\./);
     assert.match(html('mistr'), /V lese už neroste\. Vyber (ji|ho) za parťáka nebo strážce a bude se dál zlepšovat\./);
     s = Nest.setHelper(s, 'pt', 'mistr', DAY, NOW).state;
     assert.match(html('mistr'), /Jako parťák roste pomaleji, asi jednou týdně, když hraješ\./);

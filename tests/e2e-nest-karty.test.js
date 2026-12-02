@@ -506,15 +506,16 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
 
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-        await t.test(`telefon ${label}: karta fáze jednou za fázi z okna karty, odhalení, řada v albu`, async () => {
+        await t.test(`telefon ${label}: karta fáze jednou za fázi z profilu (Karta ve foťáku), odhalení, řada v albu`, async () => {
             const { context, tab, problems } = await open({ state: seeded({ reveal: '' }), viewport, colorScheme, reducedMotion: 'reduce' });
             await openNest(tab);
             await tab.click('[data-nest-screen="nest"] [data-action="nest-photo"]');
             await tab.click('#dialog-overlay [data-shot-tab="card"]');
-            await tab.waitForSelector('#dialog-overlay [data-card-do="phase-save"]', { timeout: 30000 });
+            // Foťák › Karta otevře profil na záložce Karty s kartou, kterou jde uložit (oddíl 31)
+            await tab.waitForSelector('#dialog-overlay [data-nest-profile="tvor"][data-tab="k"] [data-card-do="phase-save"]', { timeout: 30000 });
             assert.match(await tab.textContent('#dialog-overlay [data-card-do="phase-save"]'), /Uložit kartu: Dospívající/);
-            assert.equal(await tab.textContent('#dialog-overlay [data-phase-help]'), 'V každém věku si můžeš uložit jednu kartu. Ukáže, jak teď vypadá.');
-            await tab.waitForSelector('#dialog-overlay [data-card-preview]', { timeout: 30000 });
+            assert.equal(await tab.textContent('#dialog-overlay [data-profile-now]'), 'Ukáže, jak teď vypadá. V každém věku si uložíš jednu kartu.');
+            assert.ok(await tab.$('#dialog-overlay [data-profile-tab="k"] [data-profile-dot]'), 'tečka na záložce Karty');
             await assertFits(tab, `${label}: karta mláděte s tlačítkem`);
             await shot(tab, `faze-tlacitko-${viewport.width}-${colorScheme}`);
             await tab.click('#dialog-overlay [data-card-do="phase-save"]');
@@ -531,10 +532,12 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
             await tab.waitForSelector('#dialog-overlay [data-card-kind="f4"] [data-card-preview]', { timeout: 30000 });
             await assertFits(tab, `${label}: karta fáze`);
             await shot(tab, `faze-karta-${viewport.width}-${colorScheme}`);
-            // Zpět na kartu tvora: druhou kartu téže fáze už uložit nejde, tlačítko ji ukáže
-            await tab.click('#dialog-overlay [data-card-do="main"]');
-            await tab.waitForSelector('#dialog-overlay [data-card-do="phase-open"]');
+            // Druhou kartu téže fáze už uložit nejde: v řadě je uložená, tečka zmizela
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-profile-slot="f4"]', 'data-state'), 'have');
+            await tab.click('#dialog-overlay [data-profile-slot="d"]');
+            await tab.waitForSelector('#dialog-overlay [data-profile-pick="d"]');
             assert.equal(await tab.$('#dialog-overlay [data-card-do="phase-save"]'), null);
+            assert.equal(await tab.$('#dialog-overlay [data-profile-dot]'), null);
             await tab.click('#dialog-overlay [data-close]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             // Album: karta fáze hned před kartou tvora

@@ -37,7 +37,9 @@ const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTER
 const LAYERS = CRACKS.map(name => `${name}-vrstva`);
 // Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce, skořápky, vrstvy prasklin)
 const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS, ...THEMED, ...THEMED_SHELLS].map(name => `${name}-scena`);
-const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak'];
+const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak',
+    // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
+    ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`)];
 // Široké obrázky do scény (oddíl 52): vlaječky přes celou dutinu a nepořádek na mechu, oříznuté na obsah, bez čtvercového rámu
 const WIDE = ['predmet-vlajecka', 'hnizdo-neporadek'];
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les a Vánoční krmítko, oddíl 48) a panorama lesní cesty na šířku

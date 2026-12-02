@@ -1,4 +1,4 @@
-# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303, 1400–1442, 1450–1470, 1500–1526, 1530–1553, 1560–1565 a 1570–1578, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
+# Obrázky minihry Hnízdo (docs/OBRAZKY.md č. 560–1303, 1400–1442, 1450–1470, 1500–1526, 1530–1553, 1560–1567, 1570–1578 a 1980–1993, návrh hry docs/SOVICKA.md): branding/hnizdo/<název>.png → icons/hnizdo/<název>.webp
 # Samolepky z generátoru (1024 × 1024, pozadí #2d3034, krémový okraj) se vyříznou jako ikony témat (scripts/topic-icons.py cut()):
 # průhledné je pozadí souvislé s okrajem i uzavřené mezery lemované krémovým okrajem, na hranici se průhlednost dopočítá z barvy
 # a barva se očistí od příměsi pozadí, takže okraj je hladký na světlém i tmavém pozadí.
@@ -28,7 +28,8 @@
 #    praskliny (rozdíl proti vejce-ovalne-hladke, barva očištěná od skořápky pod nimi) a odlétající úlomky, k položení přes libovolné vejce.
 #    Prasklé vejce se nejdřív zarovná na oválné vejce (vejce-praskliny-3 je nakreslené o kousek větší), rozdíl se bere jen uvnitř obrysu.
 #  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
-#    ikona-trznice, mudrlant-vejce, ikona-fotak): oříznuté a vycentrované ve čtverci 256 × 256 (jako ikony témat).
+#    ikona-trznice, mudrlant-vejce, ikona-fotak a ikony profilu ikona-<id> z PROFILE_ICONS): oříznuté a vycentrované ve čtverci 256 × 256
+#    (jako ikony témat).
 #  - Široké obrázky do scény (docs/OBRAZKY.md oddíl 52; WIDE): vlaječky přes celou dutinu (predmet-vlajecka, ozdoba v široké pozici
 #    „nahore“) a nepořádek na mechu (hnizdo-neporadek, sedm samostatných kousků v řadě): zdroj 16 : 9 se vyřízne jako předmět, ořízne
 #    na obsah a zmenší na šířku WIDE_W px bez čtvercového rámu, aby ve scéně (object-contain v široké pozici) vyplnil celou šířku.
@@ -98,6 +99,11 @@ CRACKS = ['vejce-praskliny-1', 'vejce-praskliny-2', 'vejce-praskliny-3']
 THEMED = sorted(n for n in (os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'vejce-*.png'))) if n not in EGGS + CRACKS)
 SHELL_CUT = 0.36   # přední hrana rozlomení v podílu výšky vejce (od vršku)
 ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak']
+# Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu; zdroje
+# jsou čtvrtiny listů 2 × 2 z generátoru vyříznuté do 1024 × 1024 na pozadí listu, dál stejně jako předměty (256 × 256)
+PROFILE_ICONS = ['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce',
+                 'prestehovat', 'do-lesa', 'do-hnizda']
+ITEMS += [f'ikona-{n}' for n in PROFILE_ICONS]
 # Široké obrázky do scény (vlaječky, nepořádek): oříznuté na obsah, šířka WIDE_W px (ve scéně asi polovina šířky pozadí, na telefonu
 # s hustotou 3 asi 600 px)
 WIDE = ['predmet-vlajecka', 'hnizdo-neporadek']
@@ -168,6 +174,8 @@ icons.STICKER |= {'pericko', 'darek-od-sovy', 'denni-balicek', 'ikona-trznice', 
 # Oddíl 52: plamínek u špičky papričky a záře s jiskrami kolem otazníku nad knihou nemají krémový okraj (na světlém pozadí by zůstal
 # tmavý lem); písková koupel a koště ne (zrnka a stébla mimo okraj jsou malá a čistá, režim STICKER by ubral i samostatná stébla)
 icons.STICKER |= {'predmet-papricka', 'predmet-otazka'}
+# Oddíl 62: zlatá tlapka Talentu má kolem krémového okraje měkkou záři (na pergamenu by zůstal tmavý lem)
+icons.STICKER |= {'ikona-talent'}
 
 
 def items():

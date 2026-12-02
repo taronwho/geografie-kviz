@@ -1,6 +1,6 @@
 // Hnízdo, oddíl 23 (docs/SOVICKA.md) v prohlížeči: sběratelská karta (všech 5 stylů z registru CARD_STYLES ze skutečných dat tvora,
-// 1080 × 1512, přibalená písma, kontrola pixelů; výchozí styl podle vzácnosti a c.card), okno Schopnosti ve Víc i v lese, výběr parťáka
-// a strážce, foťák s Fotkou i Kartou, karta z Alba sbírky, nápověda parťáka v tréninku (odebere špatnou možnost, otázka za bod méně)
+// 1080 × 1512, přibalená písma, kontrola pixelů; výchozí styl podle vzácnosti a c.card), Schopnosti v profilu tvora (oddíl 31) v hnízdě
+// i v lese, výběr parťáka a strážce, foťák s Fotkou a Kartou (profil), karta z Alba sbírky, nápověda parťáka v tréninku (odebere špatnou možnost, otázka za bod méně)
 // a nikdy v Dnešních otázkách. Telefon: okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
 // SHOTS_DIR = kam uložit snímky, CARDS_DIR = kam uložit ukázkové karty (PNG z reálného kódu).
 const test = require('node:test');
@@ -166,13 +166,19 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
 
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-        await t.test(`telefon ${label}: Víc se souhrnem, Schopnosti, Parťák a strážce, Karta, Fotka s Kartou, les a Album`, async () => {
+        await t.test(`telefon ${label}: Víc, profil se Schopnostmi a Kartami, Parťák a strážce, Fotka s Kartou`, async () => {
             const { context, tab, problems } = await open({ viewport, colorScheme });
             await openNest(tab);
             await tab.click('[data-action="nest-menu"]');
-            await tab.waitForSelector('#dialog-overlay [data-menu="skills"]');
+            await tab.waitForSelector('#dialog-overlay [data-menu="helpers"]');
             await assertFits(tab, `${label}: Víc`);
-            await tab.click('#dialog-overlay [data-menu="skills"]');
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Schopnosti jsou v profilu tvora (jméno nad scénou, záložka Schopnosti; docs/SOVICKA.md oddíl 31)
+            await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-profile="tvor"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-profile-panel="o"]'), /Číslo tvora SYC-\d{2}-/);
+            await tab.click('#dialog-overlay [data-profile-tab="s"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-skills="tvor"]');
             await assertFits(tab, `${label}: Schopnosti`);
             assert.equal(await tab.$$eval('#dialog-overlay [data-trait]', els => els.length), 4);
@@ -180,13 +186,14 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             for (const t2 of Nest.TRAITS) assert.ok(text.includes(Nest.TRAIT_INFO[t2].grows), Nest.TRAIT_INFO[t2].name);
             assert.match(text, /Soumračná lovkyně/);
             assert.match(text, /Zeměpis/);
-            assert.match(text, /č\. SYC-\d{2}-/);
             assert.match(text, /Naučila se v kvízu: „Hlavní město Austrálie je Canberra, ne Sydney\.“/);
             await shot(tab, `schopnosti-${viewport.width}-${colorScheme}`);
-            await tab.click('#dialog-overlay [data-skills-card]');
-            await tab.waitForSelector('#dialog-overlay [data-card-preview]', { timeout: 30000 });
-            assert.equal(await tab.getAttribute('#dialog-overlay [data-card-preview]', 'data-style'), 'louka', 'mládě: náhled v Základním stylu');
-            await assertFits(tab, `${label}: Karta`);
+            // Karty: karta za dospělost čeká (mládě), šance na ni
+            await tab.click('#dialog-overlay [data-profile-tab="k"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-profile="tvor"][data-tab="k"]');
+            await tab.click('#dialog-overlay [data-profile-slot="d"]');
+            await tab.waitForSelector('#dialog-overlay [data-profile-pick="d"] [data-card-do="odds"]');
+            await assertFits(tab, `${label}: Karty`);
             await tab.click('#dialog-overlay [data-close]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             // Parťák a strážce: záložky, mřížka dospělých z lesa, volba
@@ -211,7 +218,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             await tab.waitForSelector('#dialog-overlay [data-photo-preview]', { timeout: 30000 });
             await assertFits(tab, `${label}: Fotka`);
             await tab.click('#dialog-overlay [data-shot-tab="card"]');
-            await tab.waitForSelector('#dialog-overlay [data-card-preview]', { timeout: 30000 });
+            await tab.waitForSelector('#dialog-overlay [data-nest-profile="tvor"][data-tab="k"]');
             await assertFits(tab, `${label}: Karta z foťáku`);
             await tab.click('#dialog-overlay [data-close]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
@@ -220,42 +227,42 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
         });
     }
 
-    await t.test('les: okno tvora se souhrnem, Schopnosti s volbou Parťák/Strážce; Album ukáže kartu; sdílení karty souborem', async () => {
+    await t.test('les: profil tvora, Schopnosti, Za strážce; Album ukáže kartu v profilu; sdílení karty souborem', async () => {
         const { context, tab, problems } = await open({ share: 'files' });
         await openNest(tab);
         await tab.click('[data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="drak"]');
         await tab.click('[data-action="nest-owl"][data-id="drak"]');
-        await tab.click('[data-action="nest-owl-info"]');
-        await tab.waitForSelector('#dialog-overlay [data-owl-skills]');
-        await assertFits(tab, 'okno tvora v lese');
-        await tab.click('#dialog-overlay [data-owl-skills]');
-        await tab.waitForSelector('#dialog-overlay [data-nest-skills="drak"] [data-skills-role="gd"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-profile="drak"]');
+        await assertFits(tab, 'profil tvora v lese');
         assert.match(await tab.textContent('#dialog-overlay [data-sign="uplnek"]'), /Znamení úplňku/);
-        await tab.click('#dialog-overlay [data-skills-role="gd"]');
-        await tab.waitForSelector('#dialog-overlay [data-skills-role="gd"][aria-pressed="true"]');
+        await tab.click('#dialog-overlay [data-profile-tab="s"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-skills="drak"]');
+        await tab.click('#dialog-overlay [data-profile-act="gd"]');
+        await tab.waitForSelector('#dialog-overlay [data-profile-act="gd"][aria-pressed="true"]');
         await assertFits(tab, 'Schopnosti dospělého');
         assert.equal(Nest.guardianId(Nest.parse(await nestState(tab))), 'drak');
-        await tab.click('#dialog-overlay [data-skills-card]');
+        await tab.click('#dialog-overlay [data-profile-tab="k"]');
         await tab.waitForSelector('#dialog-overlay [data-card-preview][data-style="folie"]', { timeout: 30000 });
+        await tab.waitForSelector('#dialog-overlay [data-card-do="share"]:not([disabled])', { timeout: 30000 });
         await tab.click('#dialog-overlay [data-card-do="share"]');
         await tab.waitForFunction(() => window.__shared && window.__shared.length === 1);
         const shared = await tab.evaluate(() => window.__shared[0]);
         assert.equal(shared.type, 'image/png');
         assert.match(shared.name, /^mudrlant-karta-uhlik-dra-/);
         await tab.click('#dialog-overlay [data-close]');
-        // Album: karta tvora v kapse alba, vyjmutá karta otevře okno karty
+        // Album: karta tvora v kapse alba, vyjmutá karta otevře profil na Kartách
         await tab.click('[data-action="nest-home"]').catch(() => {});
         await tab.waitForSelector('[data-nest-screen="nest"]');
         await tab.click('[data-action="nest-menu"]');
         await tab.click('#dialog-overlay [data-menu="album"]');
         await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-album-card]');
-        // Karta může být na dalším listu alba: listuje se šipkou, klepnutí kartu vyjme, Karta otevře okno karty
+        // Karta může být na dalším listu alba: listuje se šipkou, klepnutí kartu vyjme, Karta otevře profil
         for (let k = 0; k < 6 && !(await tab.$('#dialog-overlay [data-album-tile="raptor|rubinova"]')); k++) { await tab.click('#dialog-overlay [data-binder-next]'); await tab.waitForTimeout(700); }
         await tab.click('#dialog-overlay [data-album-tile="raptor|rubinova"]');
         await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-open]');
         await tab.click('#dialog-overlay [data-zoom-open]');
-        await tab.waitForSelector('#dialog-overlay [data-card-preview][data-style="souhvezdi"]', { timeout: 30000 });
+        await tab.waitForSelector('#dialog-overlay [data-nest-profile="raptor"][data-tab="k"] [data-card-preview][data-style="souhvezdi"]', { timeout: 30000 });
         assert.deepEqual(problems, []);
         await context.close();
     });

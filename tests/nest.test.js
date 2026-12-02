@@ -406,7 +406,7 @@ test('Soví les: dárek od dospělé sovy jen jednou za den, šance asi čtvrtin
     assert.ok(days > 25 && days < 80, `${days} dárků`);
 });
 
-test('větve v lese: sova jde přesadit na libovolnou větev i stránku, obsazená se vymění, ostatní zůstanou, sloučení drží novější', () => {
+test('větve v lese: sova jde přestěhovat na libovolnou větev i stránku, obsazená se vymění, ostatní zůstanou, sloučení drží novější', () => {
     const s = hatched();
     for (let i = 0; i < 8; i++) s.c[`les-${i}`] = { ...s.c['e-prvni'], w: 'forest', gn: 70, at: 10 + i, pe: -1, peAt: 0 };
     const slots = Nest.forestSlots(s);
@@ -426,18 +426,18 @@ test('větve v lese: sova jde přesadit na libovolnou větev i stránku, obsazen
     assert.equal(b.swapped, 'les-0');
     after = Nest.forestSlots(b.state);
     assert.deepEqual([after[14], after[3]], ['les-3', 'les-0']);
-    assert.equal(Nest.movePerch(b.state, 'e-prvni', 2).ok, false, 'sova v hnízdě se nepřesazuje');
+    assert.equal(Nest.movePerch(b.state, 'e-prvni', 2).ok, false, 'sova v hnízdě se nestěhuje');
     assert.equal(Nest.movePerch(b.state, 'les-1', Nest.MAX_PERCH).ok, false);
     // Nová sova v lese sedne na první volnou větev (0)
     const sent = JSON.parse(JSON.stringify(b.state));
     sent.c.nova = { ...sent.c['les-1'], at: 999, pe: -1, peAt: 0 };
     assert.equal(Nest.forestSlots(sent)[0], 'nova');
-    // Uložení přežije čištění; sloučení s jiným zařízením vezme novější přesazení
+    // Uložení přežije čištění; sloučení s jiným zařízením vezme novější stěhování
     const parsed = Nest.parse(JSON.parse(JSON.stringify(b.state)));
     assert.equal(parsed.c['les-3'].pe, 14);
     const other = Nest.movePerch(s, 'les-3', 20, 300).state;
     const merged = Nest.merge(b.state, other);
-    assert.equal(Nest.forestSlots(merged)[20], 'les-3', 'novější přesazení vyhraje');
+    assert.equal(Nest.forestSlots(merged)[20], 'les-3', 'novější stěhování vyhraje');
     assert.equal(new Set(Object.values(Nest.forestSlots(merged))).size, 8, 'žádná sova se neztratí ani nezdvojí');
     // Návrat do hnízda a zpět: sova sedne na první volnou větev
     const empty = JSON.parse(JSON.stringify(merged));
