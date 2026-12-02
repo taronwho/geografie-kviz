@@ -682,3 +682,14 @@ test('rub karty: odhalení přiletí rubem své vzácnosti, kapsa alba bez tvora
     // Album stylů v nest-ui.js bere rub z Cards.backOf (jediné místo výběru)
     assert.match(fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8'), /back: has \? false : Nest\.Cards\.backOf\(x\.tier\)\.cls/);
 });
+
+test('karta vejce padne hned, jak hráč dá vzácné vejce ze skladu do hnízda (hlášení 2. 12. 2026)', () => {
+    const s = Nest.parse(base({ sk: egg('velke-kropenate', { w: 'sklad', st: ago(1) }) }));
+    assert.equal(s.c.sk.ke, undefined);
+    const r = Nest.moveToNest(s, 'sk', DAY, 5);
+    assert.ok(r.ok);
+    assert.ok(r.state.c.sk.ke && r.state.c.sk.ke.e, 'karta vejce hned po vložení');
+    assert.deepEqual(Nest.extraUnseen(r.state).map(x => `${x.id}|${x.kind}`), ['sk|e'], 'okno odhalení ji ukáže');
+    // Další usazení ji nepřelosuje
+    assert.deepEqual(Nest.settle(r.state, DAY, 6).state.c.sk.ke.e, r.state.c.sk.ke.e);
+});

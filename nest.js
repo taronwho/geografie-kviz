@@ -1745,6 +1745,8 @@
         if (c.w === 'wait') for (const need of needsOf({ ...c, w: place })) c.done[need] = maxDay(c.done[need], addDays(today, -1));
         else c.got = maxDay(c.got, addDays(today, -1));
         c.w = place; c.st = ''; c.at = now;
+        // Oddíl 30: vzácné a super vzácné vejce dostane kartu hned, jak leží v hnízdě (ne až při dalším usazení)
+        if (!c.hatched && EGG_CARD_TIERS.includes(eggTier(c)) && !(c.ke && c.ke.e)) rollExtraCard(state, id, 'e', today);
         return { state, ok: true, place };
     };
     // Dospělá z hnízda do Sovího lesa (hnízdo pak zůstane prázdné) a zpátky do prázdného hnízda (nebo výměnou za dospělou v hnízdě)

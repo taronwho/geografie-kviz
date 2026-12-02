@@ -1878,7 +1878,9 @@
             const v = Nest.creatureView(state, id, today());
             const model = photoModel(state, v, here());
             if (photoNow) { try { root.URL.revokeObjectURL(photoNow.url); } catch (e) { /* nic */ } photoNow = null; }
-            const canCard = Boolean(Card) && v.c.hatched;
+            // Karta: tvor (dospělý i mladý) má kartu tvora, vzácné vejce s kartou vejce (oddíl 30) kartu vejce
+            const eggCard = !v.c.hatched && Boolean(v.c.ke && v.c.ke.e);
+            const canCard = Boolean(Card) && (v.c.hatched || eggCard);
             const overlay = dialog('Fotka na sdílení', `
                 <div data-nest-photo class="flex flex-col items-center gap-2.5">
                     ${shotTabs('photo', canCard)}
@@ -1890,7 +1892,7 @@
                     <p class="px-1 text-center text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Fotka vznikne jen v tomhle zařízení. Kam ji pošleš, vybíráš ty.</p>
                 </div>`, async (event) => {
                 const tab = event.target.closest('[data-shot-tab]');
-                if (tab && tab.dataset.shotTab === 'card' && canCard) { openCard(id, true); return; }
+                if (tab && tab.dataset.shotTab === 'card' && canCard) { if (eggCard) openExtraCard(id, 'e'); else openCard(id, true); return; }
                 const button = event.target.closest('[data-photo]');
                 if (!button || !photoNow) return;
                 if (button.dataset.photo === 'save') { Photo.download(photoNow); deps.showToast('Fotka je uložená ve stažených souborech'); return; }
