@@ -3095,7 +3095,7 @@
         const sp = c.hatched && c.sp ? SPECIES[c.sp] : null;
         return {
             id, ck: 'e', name: eggName(c.eg), species: tierWord, short: 'Vejce', latin: '', kind: '', fem: false, tier: tier === 'super' ? 'super' : 'vzacne',
-            tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art: eggArt(c.eg.s), tints, pose: {}, eyes: '', wink: '', wings: '',
+            tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art: eggArt(c.eg.s), cut: `${base}-scena.webp`, tints, pose: {}, eyes: '', wink: '', wings: '',
             color: null, hatched: roll.d, serial: `VEJ-${roll.d.slice(2, 4)}-${tail}`, ordinal: ordinalOf(state, id) || hatchOrder(state).length + 1,
             personality: '', persText: '', traits: { m: 0, o: 0, h: 0, p: 0 }, talent: null, obor: null, obory: [], sentence: null, fact, sign: null,
             egg: eggName(c.eg), favs: [], card: roll.s,

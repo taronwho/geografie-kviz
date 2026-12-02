@@ -1272,11 +1272,24 @@
         const tints = d.tints || [];
         const list = { body: d.art, eyes: d.eyes, wink: d.wink || '', wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
         tints.forEach((tn, k) => { list[`tint${k}`] = tn.mask; });
+        // Ořez obrysu (karta vejce): maska -scena odřízne krémový okraj samolepky jako ve scéně Hnízda
+        if (d.cut) list.cut = d.cut;
         const keys = Object.keys(list);
         const images = await Promise.all(keys.map(key => loadImage(list[key])));
         const A = Object.fromEntries(keys.map((key, i) => [key, images[i]]));
         A.body = tintedBody(A.body, tints.map((tn, k) => ({ image: A[`tint${k}`], color: tn.color })));
         tints.forEach((tn, k) => { delete A[`tint${k}`]; });
+        if (A.cut && A.body) {
+            const w = A.body.naturalWidth || A.body.width;
+            const h = A.body.naturalHeight || A.body.height;
+            const el = canvas(w, h);
+            const g = el.getContext('2d');
+            g.drawImage(A.body, 0, 0, w, h);
+            g.globalCompositeOperation = 'destination-in';
+            g.drawImage(A.cut, 0, 0, w, h);
+            A.body = el;
+        }
+        delete A.cut;
         A.body = posedBody(A.body, A.eyes, A.wings, d.pose, A.wink);
         A.eyes = null;
         A.wink = null;
