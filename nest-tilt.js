@@ -15,7 +15,9 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const CALM_MAX = 15;
-    const EDGES = 6;
+    // Hrana ze čtyř tenkých rámečků (uprostřed průhledné): plná vrstva těsně za lícem se s ním na telefonu prala o hloubku
+    // a občas líc karty překryla (hlášení 2. 12. 2026)
+    const EDGES = 4;
     const TIP_KEY = 'mudrlant.nestSpinTip';
     const LOGO = 'icons/logo.webp';
     // ----- Čtveřice (w, x, y, z) a matice otočení; souřadnice jako v CSS: x doprava, y dolů, z k divákovi -----
@@ -101,11 +103,22 @@
         const edges = Array.from({ length: EDGES }, () => layer.appendChild(make('span', 'hn-spin-edge')));
         edges.forEach(el => el.setAttribute('aria-hidden', 'true'));
         let back = opts.back || null;
+        // Rub podle vzácnosti karty (Cards.backOf, stejný rub jako při odhalení): vzácnost z data-tier karty nebo ze stylu náhledu
+        const syncBack = () => {
+            const Cards = root.MudrlantNestCards;
+            if (!back || !Cards || !Cards.backOf) return;
+            const tierEl = card.closest('[data-tier]') || host.querySelector('[data-tier]');
+            const styleEl = host.querySelector('[data-style]');
+            const tier = (tierEl && tierEl.dataset.tier) || (styleEl && Cards.tierOf ? Cards.tierOf(styleEl.dataset.style) : '');
+            const cls = tier ? Cards.backOf(tier).cls : 'hn-card-back';
+            if (back.dataset.backCls !== cls) { back.dataset.backCls = cls; back.className = `hn-spin-back ${cls}`; }
+        };
         const own = !back;
         if (own) {
             back = make('span', 'hn-spin-back hn-card-back', `<img src="${LOGO}" alt="" class="hn-card-back-logo" draggable="false">`);
             back.setAttribute('aria-hidden', 'true');
             layer.appendChild(back);
+            syncBack();
         }
         const shine = make('span', 'hn-spin-shine', '<i></i>');
         const shineBack = make('span', 'hn-spin-shine hn-spin-shine-back', '<i></i>');
@@ -132,7 +145,7 @@
             const w = frame.offsetWidth || 240;
             thick = Math.max(3, Math.min(7, Math.round(w * 0.016)));
             edges.forEach((el, k) => el.style.setProperty('transform', `translateZ(${((dir * thick * (k + 1)) / (EDGES + 1)).toFixed(2)}px)`));
-            if (own) back.style.setProperty('transform', `translateZ(${dir * thick}px) rotateY(180deg)`);
+            if (own) { syncBack(); back.style.setProperty('transform', `translateZ(${dir * thick}px) rotateY(180deg)`); }
             else if (!calm) back.style.setProperty('transform', `translateZ(${dir * thick}px)`);
             shine.style.setProperty('transform', `${dir > 0 ? 'rotateY(180deg) ' : ''}translateZ(0.6px)`);
             shineBack.style.setProperty('transform', `translateZ(${dir * thick}px) ${dir < 0 ? 'rotateY(180deg) ' : ''}translateZ(0.6px)`);
@@ -164,6 +177,8 @@
             card.dataset.spinDeg = String(Math.round(deg));
             const turned = deg > (calm ? 6 : 20);
             host.classList.toggle('hn-spin-turned', turned);
+            // Při natočení se schovají živé vrstvy nejvzácnějších stylů (prolínání barev v 3D telefon nestíhal: líc karty občas zmizel)
+            host.classList.toggle('hn-spin-tilted', deg > 1);
             reset.tabIndex = turned ? 0 : -1;
             if (turned) reset.removeAttribute('aria-hidden'); else reset.setAttribute('aria-hidden', 'true');
         };
@@ -259,7 +274,7 @@
             lastTap = { t: event.timeStamp, x: event.clientX, y: event.clientY };
         };
         const onCancel = () => { down = null; };
-        card.addEventListener('pointerdown', onDown);
+        card.addEventListener('pointerdown', (event) => { if (own) syncBack(); onDown(event); });
         card.addEventListener('pointermove', onMove);
         card.addEventListener('pointerup', onUp);
         card.addEventListener('pointercancel', onCancel);
