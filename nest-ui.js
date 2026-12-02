@@ -4861,13 +4861,18 @@
                 const id = button.dataset.id;
                 if (forestMove) { if (id !== forestMove) movePerch(Number(button.dataset.slot)); return; }
                 if (held(button)) return;
+                // Rychlé další klepnutí na tutéž sovu (do Nest.PET_DECAY jako při hlazení v hnízdě) jen hladí a profil znovu
+                // neotvírá; profil otevře jen první klepnutí, nebo klepnutí po delší pauze (hlášení hráče 2. 12. 2026)
+                const prevCombo = combos.get(id);
+                const tapAt = nowMs();
+                const rapid = Boolean(prevCombo && tapAt >= prevCombo.at && tapAt - prevCombo.at <= Nest.PET_DECAY);
                 petSave(id);
                 // Klepnutí sovu pohladí, vybere (kartička dole s Dárkem a Do hnízda) a otevře její profil; další klepnutí na tutéž sovu
                 // už les nepřekreslují (reakce se stupňují), podržení jen hladí
                 if (forestPick !== id || !deps.appContent.querySelector('[data-forest-card]')) { forestPick = id; render(); }
                 const again = deps.appContent.querySelector(`[data-action="nest-owl"][data-id="${id}"]`);
                 if (again) { again.classList.add('hn-picked'); petOwl(again); }
-                openProfile(id);
+                if (!rapid) openProfile(id);
             },
             'nest-gift': (button) => {
                 const result = Nest.claimGift(load(), button.dataset.id, today());
