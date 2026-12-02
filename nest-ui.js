@@ -3393,7 +3393,32 @@
             const overlay = dialog(name, html, onProfile, aside);
             if (prof.tab === 'k') paintProfile(overlay, state, id);
         };
-        // Karty v profilu: velký náhled vybrané karty (otáčí se prstem, nest-tilt.js), statický PNG pro stažení a sdílení, malé obrázky v řadě
+        // Zvětšené prohlížení karty z profilu (ťuknutí na náhled v záložce Karty, hlášení 2. 12. 2026): stejný vzhled a otáčení
+        // jako vyjmutá karta v albu (.hn-zoom*, Tilt.zoom), jen bez příletu a s neutrálním tlačítkem Zavřít (žádné „Do alba“).
+        // Zobrazuje přesně to, co už je v náhledu nakreslené (obsah se jen zkopíruje), žádné nové vykreslování karty.
+        let cardZoom = null;
+        const closeCardZoom = () => { if (cardZoom) { cardZoom.remove(); cardZoom = null; } };
+        const openCardZoom = (box) => {
+            if (!box || !box.querySelector('[data-card-preview]') || !Tilt) return;
+            const overlay = typeof document !== 'undefined' && document.getElementById('dialog-overlay');
+            if (!overlay) return;
+            closeCardZoom();
+            const holder = document.createElement('div');
+            holder.innerHTML = `<div class="hn-zoom" role="group" aria-label="Sběratelská karta">
+                <div class="hn-zoom-dim" data-zoom-close></div>
+                <div class="hn-zoom-stage"><div class="hn-zoom-card"><span data-zoom-box class="hn-zoom-face"></span></div></div>
+                <div class="hn-zoom-bar"><button type="button" data-zoom-close data-x-back class="btn-3d-light hn-soft flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="x" class="h-4 w-4"></i>Zavřít</button></div>
+            </div>`;
+            cardZoom = holder.firstElementChild;
+            if (calm()) cardZoom.classList.add('hn-zoom-calm');
+            cardZoom.querySelector('[data-zoom-box]').innerHTML = box.innerHTML;
+            overlay.appendChild(cardZoom);
+            deps.renderIcons(cardZoom);
+            Tilt.zoom(cardZoom.querySelector('.hn-zoom-card'), { calm: calm() });
+            cardZoom.addEventListener('click', (event) => { event.stopPropagation(); if (event.target.closest('[data-zoom-close]')) closeCardZoom(); });
+        };
+        // Karty v profilu: velký náhled vybrané karty (tažení přímo tady kartu otáčí jako jinde, ťuknutí bez tažení navíc otevře
+        // zvětšené prohlížení výš), statický PNG pro stažení a sdílení, malé obrázky v řadě
         let profileSeq = 0;
         const paintProfile = (overlay, state, id) => {
             const panel = overlay && overlay.querySelector('[data-profile-panel="k"]');
@@ -3411,7 +3436,7 @@
                 const style = Card.CARD_STYLES[styleId];
                 if (data && style) {
                     const alt = `Sběratelská karta: ${data.name}`;
-                    if (Tilt) Tilt.wrap(box, { calm: calm() });
+                    if (Tilt) Tilt.wrap(box, { calm: calm(), onTap: () => openCardZoom(box) });
                     const failed = () => { if (live() && box.isConnected) box.innerHTML = '<p class="hn-ink-2 px-2 text-center text-[12px] font-bold">Kartu se nepodařilo vytvořit.</p>'; };
                     const ready = (card) => { if (!live()) return; cardNow = card; panel.querySelectorAll('[data-card-do="save"], [data-card-do="share"]').forEach(el => { el.disabled = false; }); };
                     if (style.live) previewInto(box, data, styleId, alt).then(() => Card.prepare(data, { style: styleId })).then(ready, failed);

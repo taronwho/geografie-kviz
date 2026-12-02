@@ -195,6 +195,28 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         await tab.waitForSelector('#dialog-overlay [data-card-do="share"]:not([disabled])', { timeout: 30000 });
         await tab.waitForSelector('#dialog-overlay [data-card-mini] img', { timeout: 30000 });
         await assertFits(tab, 'profil Karty, karta vejce');
+        // Ťuknutí na náhled otevře zvětšené prohlížení s otáčením (hlášení 2. 12. 2026): zavře se tlačítkem, i klepnutím na
+        // ztmavené pozadí, a vrátí do profilu beze změny. Tažením (ne ťuknutím) na malém náhledu se zvětšené prohlížení neotevře.
+        await tab.click('#dialog-overlay [data-card-box]');
+        await tab.waitForSelector('#dialog-overlay .hn-zoom-card [data-zoom-box] [data-card-preview]', { timeout: 30000 });
+        assert.ok(await tab.$('#dialog-overlay .hn-zoom-card.hn-spin-card'), 'zvětšená karta jde taky otočit prstem');
+        await assertFits(tab, 'profil Karty, zvětšená karta');
+        await assertClean(tab, 'profil Karty, zvětšená karta');
+        await tab.click('#dialog-overlay button[data-zoom-close]');
+        await tab.waitForSelector('#dialog-overlay .hn-zoom-card', { state: 'detached' });
+        await tab.waitForSelector(`${profile('tvor')}[data-tab="k"] [data-profile-slot="e"]`, { timeout: 5000 });
+        await tab.click('#dialog-overlay [data-card-box]');
+        await tab.waitForSelector('#dialog-overlay .hn-zoom-card [data-zoom-box] [data-card-preview]', { timeout: 30000 });
+        // Karta je zvětšená a vycentrovaná: rožek ztmaveného pozadí za ní je volný i na malém telefonu
+        await tab.click('#dialog-overlay .hn-zoom-dim', { position: { x: 6, y: 6 } });
+        await tab.waitForSelector('#dialog-overlay .hn-zoom-card', { state: 'detached' });
+        const previewBox = await tab.$eval('#dialog-overlay [data-card-box]', el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+        await tab.mouse.move(previewBox.x + previewBox.w * 0.3, previewBox.y + previewBox.h * 0.5);
+        await tab.mouse.down();
+        await tab.mouse.move(previewBox.x + previewBox.w * 0.85, previewBox.y + previewBox.h * 0.5, { steps: 8 });
+        await tab.mouse.up();
+        assert.equal(await tab.$('#dialog-overlay .hn-zoom-card'), null, 'tažení kartou zvětšené prohlížení neotevře');
+        assert.ok(await tab.$('#dialog-overlay .hn-spin-card [data-card-box]'), 'malý náhled jde dál otáčet jako předtím');
         // Šance: podokno a návrat do profilu na Karty
         await tab.click('#dialog-overlay [data-card-do="odds"]');
         await tab.waitForSelector('#dialog-overlay [data-odds-back]');

@@ -173,6 +173,9 @@
     const nameAliases = (item, ctx) => {
         const aliases = [];
         if (item.f && item.f.lat) aliases.push(item.f.lat);
+        // Běžné (i cizí) jméno, které se liší od vědeckého názvu druhu (Houževnatec jedlý – Šiitake, Pečárka dvouvýtrusá –
+        // Žampion): data/biologie.json f.al, stejný mechanismus jako u materiálů v topics/chemie.js
+        if (item.f && Array.isArray(item.f.al)) aliases.push(...item.f.al);
         // Samotné první slovo u plemene (Německý) ani části těla (Stehenní) nic neznamená
         const words = item.n.split(' ');
         if (!isBreed(item) && !isBody(item) && words.length > 1 && ctx && ctx.items && firstWordCounts(ctx.items).get(normalizeAnswer(words[0])) === 1) aliases.push(words[0]);
