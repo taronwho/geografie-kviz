@@ -694,7 +694,9 @@
         if (item.c === 'kluby') {
             // Týž sport (jiný sport je vidět ze druhu klubu), potom stejná soutěž a doba vzniku
             return (f.sport === g.sport ? 14 : -14) + (f.league && f.league === g.league ? 3 : 0) + (f.land && f.land === g.land ? 2 : 0)
-                + (f.y && g.y ? -Math.min(Math.abs(f.y - g.y), 90) / 30 : 0);
+                + (f.y && g.y ? -Math.min(Math.abs(f.y - g.y), 90) / 30 : 0)
+                // Český klub k českým, ne jediný český mezi zahraničními (Mladá Boleslav mezi Benficou, Crystal Palace a PSV)
+                + ((item.cz === 1) === (other.cz === 1) ? 2 : -3);
         }
         if (item.c === 'sportoviste') {
             // Druh je u otázky vidět: okruh mezi stadiony (nebo naopak) by byl poznat hned; stadion a aréna se pletou méně
