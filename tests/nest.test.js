@@ -279,6 +279,12 @@ test('denní balíček: hlavně krmení, chybějící lék vždy, jen jednou za 
     let grants = 0;
     for (let i = 0; i < 20; i++) { const r = Nest.reward(t, 'trenink', { today: at(9), seed: 'x' }); t = r.state; if (r.grant) grants++; }
     assert.equal(grants, 3);
+    // Výzvy, liga a turnaje: peříčka a materiál za každou dohranou, nejvýš 3× denně
+    let v = s;
+    const vyzvy = [];
+    for (let i = 0; i < 5; i++) { const r = Nest.reward(v, 'vyzva', { today: at(9), seed: 'x' }); v = r.state; if (r.grant) vyzvy.push(r.grant); }
+    assert.equal(vyzvy.length, Nest.VYZVA_MAX);
+    for (const g of vyzvy) assert.equal(g.f, Nest.VYZVA_FEATHERS);
     assert.equal(Nest.reward(Nest.emptyState(), 'kviz', { today: at(9) }).grant, null, 'bez hnízda nic');
 });
 

@@ -1452,7 +1452,10 @@
         basic: [['brouci', 3], ['zizalky', 3], ['koupel', 2], ['hrebinek', 1], ['klubicko', 1], ['pericko-na-proutku', 1], ['zvonecek', 1], ['lampicka', 1], ['polstarek', 1]],
         food: [['brouci', 5], ['zizalky', 5], ['mysi-susenka', 2]]
     };
-    const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'trenink'];
+    const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'trenink', 'vyzva'];
+    // Výzvy, zápasy ligy a turnaje: za každou dohranou (nejvýš VYZVA_MAX denně) peříčka a kus materiálu na stavbu hnízda
+    const VYZVA_MAX = 3;
+    const VYZVA_FEATHERS = 3;
     const TRAINING_STEP = 5;
     const TRAINING_MAX = 3;
     const started = (state) => Boolean(Object.keys(state.c).length);
@@ -1474,6 +1477,16 @@
             const step = state.play.n / TRAINING_STEP;
             if (!Number.isInteger(step) || step > TRAINING_MAX) return { state, grant: null };
             key = `${today}|trenink${step}`;
+        }
+        if (game === 'vyzva') {
+            let n = 1;
+            while (n <= VYZVA_MAX && has(state.g, `${today}|vyzva${n}`)) n += 1;
+            if (n > VYZVA_MAX) return { state: input, grant: null };
+            key = `${today}|vyzva${n}`;
+            const content = { i: {}, f: VYZVA_FEATHERS };
+            addMats(state, content, today, [matPick(seed, key, 'hra')]);
+            const out = grant(state, key, today, content);
+            return { state, grant: out ? { key, game, ...out } : null, eggs: [] };
         }
         if (has(state.g, key)) return { state, grant: null };
         const content = { i: {} };
@@ -3518,7 +3531,7 @@
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
-        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, PERCHES, MARKET_ITEMS,
+        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,

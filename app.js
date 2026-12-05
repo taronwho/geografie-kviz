@@ -12314,6 +12314,7 @@
                 else if (rivals.length) counters.winRun = 0;
                 chronicleLog({ challenge: won ? 'win' : rivals.length ? 'loss' : 'played' });
                 nestNote('odvaha');
+                nestGame('vyzva');
                 if (correct === c.count) counters.perfectChallenges += 1;
                 const titles = grantBadges(progress);
                 saveProgress(progress);
@@ -16071,7 +16072,7 @@
                 }
             }
             // Odehraný zápas turnaje do počítadel (týdenní cíl); umístění a odznaky doplní refreshTournaments
-            if (!c.counted) { c.counted = true; const progress = loadProgress(); progress.counters.tourPlayed += 1; saveProgress(progress); settleGoals(); }
+            if (!c.counted) { c.counted = true; const progress = loadProgress(); progress.counters.tourPlayed += 1; saveProgress(progress); settleGoals(); nestGame('vyzva'); }
             // Výsledek je na serveru: uložená relace se označí jako hotová, ať karta zápas po dalším spuštění nenabízí k pokračování
             markTournamentFinished(c.tournament.mid);
             await refreshTournaments({ force: true });
