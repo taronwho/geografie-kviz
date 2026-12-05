@@ -1581,3 +1581,14 @@ test('překvapení při líhnutí: z běžného vejce vzácně vzácný či supe
     assert.ok(vzacne.super > 400 && vzacne.super < 800, `vzácné → super ${vzacne.super}`);
     assert.equal(Object.keys(vzacne).length, 2);
 });
+
+test('truhly: tu a tam vejce do skladu, každá truhla jen jednou', () => {
+    const s = hatched();
+    let eggs = 0;
+    for (let w = 0; w < 400; w++) {
+        const r = Nest.chestReward(s, { today: at(9), id: `2026-w${w}`, seed: 'x' });
+        if (r.grant && r.grant.e) { eggs++; assert.equal(r.state.c[r.grant.e].w, 'sklad'); assert.equal(Nest.chestReward(r.state, { today: at(9), id: `2026-w${w}`, seed: 'x' }).grant, null); }
+    }
+    assert.ok(eggs > 60 && eggs < 140, `vajec ${eggs}`);
+    assert.equal(Nest.chestReward(Nest.emptyState(), { today: at(9), id: 'a', seed: 'x' }).grant, null, 'bez hnízda nic');
+});

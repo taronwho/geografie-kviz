@@ -1620,6 +1620,33 @@
         return out ? { state, grant: { key, place, ...out, super: Boolean(out.e && isSuperEgg(state.c[out.e].eg)) } } : { state: input, grant: null };
     };
 
+    // --- Truhly (app.js po otevření): Truhla Mudrlanta a Zlatá truhla tu a tam dají vejce do skladu v Hnízdě ---
+    // ctx: { today, id (týden truhly nebo pořadí zlaté), gold, seed, now }. Klíč truhla|… nebo zlata|…, takže jen jednou i na více zařízeních.
+    // Vejce je běžné, někdy vzácné, výjimečně super vzácné; bez vejce nic, s plným skladem peříčka.
+    const CHEST_EGG = { truhla: 0.25, zlata: 0.35 };
+    const CHEST_RARE = { truhla: 0.2, zlata: 0.6 };
+    const CHEST_SUPER = { truhla: 0.01, zlata: 0.03 };
+    const chestReward = (input, ctx = {}) => {
+        const today = ctx.today;
+        const kind = ctx.gold ? 'zlata' : 'truhla';
+        const cid = String(ctx.id || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+        if (!isDay(today) || !cid || !started(input)) return { state: input, grant: null };
+        const key = `${kind}|${cid}`;
+        if (has(input.g, key)) return { state: input, grant: null };
+        const state = clone(input);
+        const seed = ctx.seed || ensureSeed(state);
+        if (rand(seed, `${key}|vejce`) >= CHEST_EGG[kind]) return { state: input, grant: null };
+        const content = {};
+        const now = ctx.now || Date.now();
+        const eggId = `h-${hash(`${seed}|${key}`).toString(36)}`;
+        const roll = rand(seed, `${key}|druh`);
+        if (roll < CHEST_SUPER[kind] && addSuperEgg(state, seed, eggId, today, now)) content.e = eggId;
+        else if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, roll < CHEST_SUPER[kind] + CHEST_RARE[kind] ? 'vzacne' : 'bezne'), today, 'sklad', now))) content.e = eggId;
+        else content.f = 20;
+        const out = grant(state, key, today, content);
+        return out ? { state, grant: { key, ...out, super: Boolean(out.e && isSuperEgg(state.c[out.e].eg)) } } : { state: input, grant: null };
+    };
+
     // --- Půlnoční výzva (midnight.js, napojení app.js): Novoroční vejce jednou za Silvestr ---
     // Klíč odměny pulnoc|<rok Silvestra>, takže jen jednou i na více zařízeních (sloučení bere klíče odměn). ctx: { today, season (rok,
     // kdy byl Silvestr), now }. Vejce jde do prázdného hnízda a Mudrlant k němu přidá 2 dečky na první zahřátí; jinak čeká ve skladu
@@ -3541,7 +3568,7 @@
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,

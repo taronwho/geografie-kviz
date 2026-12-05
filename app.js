@@ -5914,7 +5914,7 @@
             const result = gold ? (() => {
                 const outcome = Gold.openChest(loadGold(), loadRewards());
                 if (outcome.opened) saveGold(outcome.gold);
-                return { opened: outcome.opened, state: outcome.rewards, gift: outcome.gift, xp: outcome.xp, freeze: false };
+                return { opened: outcome.opened, state: outcome.rewards, gift: outcome.gift, xp: outcome.xp, freeze: false, nestId: `n${outcome.gold.chests}` };
             })() : Rewards.openChest(loadRewards(), week, { level: levelProgress(progress.xp).level, badges: progress.badges });
             if (!result.opened) { overlay.remove(); return; }
             saveRewards(result.state);
@@ -5932,6 +5932,12 @@
             syncRewards();
             syncProgress();
             showBonus();
+            // Tu a tam i vejce do Hnízda (nest.js chestReward); oslava až po zavření truhly, ať nepřekryje její obsah
+            try {
+                const egg = nestCtl && nestCtl.chest ? nestCtl.chest({ id: gold ? result.nestId : week, gold }) : null;
+                if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} čeká ve skladu v Hnízdě.`, null, egg.art)); }
+                else if (egg && egg.f) showToast(`Z truhly ${egg.f} peříček do Hnízda`);
+            } catch (error) { /* Hnízdo nesmí rozbít truhlu */ }
         };
         overlay.addEventListener('click', (event) => {
             if (event.target.closest('[data-chest-close]') || event.target === overlay) { closeChestOverlay(); return; }

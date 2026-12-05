@@ -4811,6 +4811,21 @@
             } catch (error) { return null; }
         };
 
+        // Truhla Mudrlanta nebo Zlatá truhla (app.js po otevření): tu a tam vejce do skladu v Hnízdě; vrací odměnu, nebo null
+        const chest = (ctx = {}) => {
+            try {
+                const state = load();
+                if (!Nest.started(state)) return null;
+                const result = Nest.chestReward(state, { today: today(), seed: deps.seed ? deps.seed() : '', now: now(), ...ctx });
+                if (!result.grant) return null;
+                save(result.state);
+                const g = result.grant;
+                const eg = g.e ? result.state.c[g.e].eg : null;
+                if (isHome(view) && root() && !busy) render();
+                return { ...g, name: eg ? Nest.eggName(eg) : '', art: eg ? eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') : '' };
+            } catch (error) { return null; }
+        };
+
         // Půlnoční výzva (app.js po splněné výzvě): Novoroční vejce jednou za Silvestr do prázdného hnízda, jinak do skladu; vrací odměnu, nebo null
         const midnight = (ctx = {}) => {
             try {
@@ -4939,7 +4954,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, place, home, reward, tournament, midnight, midnightDone, actions, tint, offerChip, note, hint, useHint, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, place, home, reward, tournament, chest, midnight, midnightDone, actions, tint, offerChip, note, hint, useHint, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };
