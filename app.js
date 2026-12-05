@@ -2863,7 +2863,14 @@
         // Úvod: sova z loga, název a dnešní datum
         if (screen !== 'round' || !current) return { logo: true, text: `${APP_NAME} · ${shortDay(getDayKey())}`, date: shortDay(getDayKey()), topic: null };
         const topic = TOPIC_BY_ID[current.topic];
-        if (mode === 'daily') return { icon: topic.icon, text: `${topic.title} · ${shortDay(current.dailyDate || getDayKey())}`, topic };
+        // Dnešní otázky: kolikátá z dnešních (hotová témata a tahle), např. „Zeměpis · 3/16“
+        if (mode === 'daily') {
+            const day = current.dailyDate || getDayKey();
+            const daily = loadStats().daily || {};
+            const done = TOPICS.filter(entry => (daily[entry.id] || {})[day]).length;
+            const here = (daily[current.topic] || {})[day] ? done : done + 1;
+            return { icon: topic.icon, text: `${topic.title} · ${Math.min(here, TOPICS.length)}/${TOPICS.length}`, topic };
+        }
         if (mode === 'challenge' && challenge) return { icon: challenge.tournament ? 'trophy' : 'swords', text: `${challenge.tournament ? 'Turnaj' : 'Výzva'} · ${challenge.index + 1}/${challenge.count}`, topic };
         if (mode === 'quiz') return { icon: topic.icon, text: `Kvíz dne · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}`, topic };
         if (pool.kind === 'mistakes') return { icon: 'repeat', art: 'chyby', text: `Procvičování chyb · ${loadMistakes().length}`, topic };

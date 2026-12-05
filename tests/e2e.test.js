@@ -179,7 +179,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(data.known, true, 'dnešní otázka je ze známých');
         assert.equal(data.question.type, 'location');
         assert.deepEqual(hintKeys(data), ['photo', 'facts', 'visual']);
-        assert.equal(await tab.textContent('#status-text'), 'Zeměpis · 16. 10.');
+        // Kolikátá dnešní otázka z kolika (první téma dne)
+        assert.match(await tab.textContent('#status-text'), /^Zeměpis · 1\/\d+$/);
         assert.equal(await tab.locator('[data-action="choice"]').count(), 4);
         assert.equal(await tab.locator('#answer-input').count(), 0, 've variantě s možnostmi není pole pro psaní');
         assert.equal(await tab.textContent('h2'), data.question.title);
