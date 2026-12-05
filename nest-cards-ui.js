@@ -57,6 +57,7 @@
                         <span class="hn-reveal-front" data-card-box><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></span>
                     </span>
                 </span>
+                <span class="hn-reveal-hint pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-black text-white" aria-hidden="true">Klepni a otoč</span>
                 <span class="hn-reveal-burst" aria-hidden="true">${'<i></i>'.repeat(high ? 16 : 10)}</span>
                 ${high ? `<span class="hn-reveal-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : ''}
                 ${rain ? `<span data-reveal-rain="${rain}" class="hn-reveal-rain hn-rain-${rain}" aria-hidden="true">${'<i></i>'.repeat(18)}</span>` : ''}

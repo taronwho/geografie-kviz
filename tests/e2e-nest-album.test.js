@@ -407,15 +407,22 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await tab.waitForSelector(`#dialog-overlay [data-card-reveal="${tier}"]`, { timeout: 30000 });
             const phases = [];
             const t0 = Date.now();
+            let tapped = false;
             for (let k = 0; k < 26; k++) {
                 const now = await tab.evaluate(() => { const el = document.querySelector('[data-card-reveal]'); return el ? `${el.dataset.phase}${el.querySelector('[data-reveal-flip]').dataset.flipped ? '+' : ''}` : ''; });
                 if (!phases.length || phases[phases.length - 1] !== now) phases.push(now);
+                // Rub čeká na klepnutí (pulzuje s nápovědou), teprve klepnutí spustí záři a otočení
+                if (now === 'wait' && !tapped) {
+                    assert.match(await tab.textContent('#dialog-overlay .hn-reveal-hint'), /Klepni a otoč/, 'nápověda na rubu');
+                    tapped = true;
+                    await tab.click('#dialog-overlay [data-reveal-flip]');
+                }
                 if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `odhaleni-${tier}-${String(k).padStart(2, '0')}.png`) });
                 if (now === 'done+' && k > 3) break;
                 await tab.waitForTimeout(tier === 'obycejna' ? 160 : 230);
             }
             const seen = await tab.evaluate(() => window.__phases);
-            assert.deepEqual(seen.filter(p => ['fly', 'charge', 'flip+', 'done+'].includes(p)), ['fly', 'charge', 'flip+', 'done+'], `fáze v pořadí (${seen}; snímky ${phases})`);
+            assert.deepEqual(seen.filter(p => ['fly', 'wait', 'charge', 'flip+', 'done+'].includes(p)), ['fly', 'wait', 'charge', 'flip+', 'done+'], `fáze v pořadí (${seen}; snímky ${phases})`);
             assert.ok(Date.now() - t0 < 15000);
             // Paprsky od Vzácné, déšť jen u dvou nejvyšších
             assert.equal(Boolean(await tab.$('#dialog-overlay .hn-reveal-rays')), tier !== 'obycejna');
@@ -432,10 +439,14 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         });
     }
 
-    await t.test('odhalení: klepnutí urychlí (otočí hned), „omezit pohyb“ jen prolne bez pohybu', async () => {
+    await t.test('odhalení: rub čeká na klepnutí, další klepnutí urychlí (otočí hned), „omezit pohyb“ jen prolne bez pohybu', async () => {
         let { context, tab, problems } = await open({ state: seeded({ count: 2, reveal: 'razba' }), viewport: { width: 360, height: 640 }, reducedMotion: 'no-preference' });
         await tab.click('[data-action="nest-open"]');
-        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-phase="charge"]', { timeout: 30000 });
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-phase="wait"]', { timeout: 30000 });
+        await tab.waitForTimeout(2500);
+        assert.equal(await tab.$eval('#dialog-overlay [data-card-reveal]', el => el.dataset.phase), 'wait', 'bez klepnutí se neotočí');
+        await tab.click('#dialog-overlay [data-reveal-flip]');
+        assert.equal(await tab.$eval('#dialog-overlay [data-card-reveal]', el => el.dataset.phase), 'charge', 'klepnutí spustí záři');
         await tab.click('#dialog-overlay [data-reveal-flip]');
         assert.equal(await tab.$eval('#dialog-overlay [data-card-reveal]', el => el.dataset.phase), 'flip', 'klepnutí v záři kartu hned otočí');
         await tab.click('#dialog-overlay [data-reveal-flip]');
@@ -446,7 +457,8 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         ({ context, tab, problems } = await open({ state: seeded({ count: 2, reveal: 'koruna' }), viewport: { width: 360, height: 640 }, colorScheme: 'dark', reducedMotion: 'reduce' }));
         await tab.click('[data-action="nest-open"]');
         await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-calm]', { timeout: 30000 });
-        assert.notEqual(await tab.$eval('#dialog-overlay [data-card-reveal]', el => el.dataset.phase), 'fly', 'bez příletu');
+        assert.equal(await tab.$eval('#dialog-overlay [data-card-reveal]', el => el.dataset.phase), 'wait', 'bez příletu, rub čeká');
+        await tab.click('#dialog-overlay [data-reveal-flip]');
         await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-phase="done"]', { timeout: 15000 });
         // Bez pohybu: v odhalení běží jen prolínání (opacity), žádná animace transformací
         const moving = await tab.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-card-reveal]'))

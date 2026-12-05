@@ -2990,10 +2990,15 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-reveal[data-flipped] .hn-reveal-rays { opacity: 0.55; }
 .hn-reveal-high[data-flipped] .hn-reveal-sparks i { opacity: 1; }
 /* Při „omezit pohyb“ rub jen stále září, žádný třes, rozlet ani déšť */
+/* Rub čeká na klepnutí (nest-reveal.js wait): nápověda „Klepni a otoč“, rub jemně pulzuje a trochu září */
+.hn-reveal-hint { opacity: 0; transition: opacity 0.3s ease; }
+.hn-reveal[data-phase="wait"] .hn-reveal-hint { opacity: 1; }
+.hn-reveal[data-phase="wait"] .hn-reveal-glow { opacity: 0.3; }
 .hn-reveal[data-phase="charge"] .hn-reveal-glow { opacity: 0.55; }
 .hn-reveal[data-phase="charge"] .hn-reveal-back::after { opacity: 0.8; }
 @media (prefers-reduced-motion: no-preference) {
     .hn-reveal[data-phase="fly"] .hn-reveal-fly { animation: hnCardFly 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+    .hn-reveal[data-phase="wait"] .hn-reveal-inner { animation: hnCardWait 1.5s ease-in-out infinite; }
     .hn-reveal[data-phase="charge"] .hn-reveal-inner { animation: hnCardCharge 1.2s linear both; }
     .hn-reveal[data-phase="charge"] .hn-reveal-glow, .hn-reveal[data-phase="charge"] .hn-reveal-back::after { animation: hnCardGlowUp 1.2s ease-in both; }
     .hn-reveal-rare[data-phase="charge"] .hn-reveal-inner, .hn-reveal-rare[data-phase="charge"] .hn-reveal-glow, .hn-reveal-rare[data-phase="charge"] .hn-reveal-back::after { animation-duration: 1.6s; }
@@ -3471,3 +3476,4 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .fit-short [data-nest-profile][data-tab="s"] .hn-pf-portrait { width: 2.6rem; height: 2.6rem; }
 .fit-short [data-nest-profile][data-tab="s"] [data-profile-hero] [data-nest-color] { display: none; }
 .fit-short .hn-pf-sticky { padding-bottom: 0.75rem; }
+@keyframes hnCardWait { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
