@@ -1570,3 +1570,14 @@ test('Hnízdo: názvy animací hn* v src/input.css i styles.css jsou jedinečné
         assert.doesNotMatch(sway[1], /opacity|filter|transform|translate|skew/, `${file}: list se při houpání jen otáčí, nemění průhlednost ani polohu`);
     }
 });
+
+test('překvapení při líhnutí: z běžného vejce vzácně vzácný či super vzácný tvor, ze vzácného super vzácný', () => {
+    const tierOf = (sp) => Nest.SPECIES[sp].tier;
+    const count = (tier) => { const out = {}; for (let i = 0; i < 200000; i++) { const t = tierOf(Nest.speciesFor('s', `v${i}`, tier)); out[t] = (out[t] || 0) + 1; } return out; };
+    const bezne = count('bezne');
+    const vzacne = count('vzacne');
+    assert.ok(bezne.super > 40 && bezne.super < 180, `běžné → super ${bezne.super}`);
+    assert.ok(bezne.vzacne > 400 && bezne.vzacne < 800, `běžné → vzácné ${bezne.vzacne}`);
+    assert.ok(vzacne.super > 400 && vzacne.super < 800, `vzácné → super ${vzacne.super}`);
+    assert.equal(Object.keys(vzacne).length, 2);
+});

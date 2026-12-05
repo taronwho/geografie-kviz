@@ -914,7 +914,15 @@
         return addCreature(state, eggId, newCreature({ s, c: 'kremova' }, today, 'sklad', now)) ? eggId : '';
     };
     const eggName = (eg) => (isSuperEgg(eg) ? EGG_SHAPES[eg.s].name : `${EGG_COLORS[eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[EGG_SHAPES[eg.s] ? EGG_SHAPES[eg.s].tier : 'bezne'].toLowerCase()}`);
+    // Překvapení při líhnutí: z vzácného vejce s malou šancí super vzácný tvor, z běžného super vzácný nebo vzácný (sváteční ani legendární ne)
+    const SURPRISE_SUPER = { vzacne: 0.003, bezne: 0.0005 };
+    const SURPRISE_RARE = 0.003;
+    const surpriseSuper = () => SUPER_SHAPES.filter(id => !EGG_SHAPES[id].season && !EGG_SHAPES[id].legend).map(id => EGG_SHAPES[id].sp).filter(sp => READY_IDS.includes(sp));
     const speciesFor = (seed, id, tier = 'bezne') => {
+        const roll = rand(seed, `${id}|prekvapeni`);
+        const supers = surpriseSuper();
+        if (supers.length && roll < (SURPRISE_SUPER[tier] || 0)) return supers[hash(`${seed}|${id}|prekvapeni|druh`) % supers.length];
+        if (tier === 'bezne' && roll < SURPRISE_SUPER.bezne + SURPRISE_RARE) tier = 'vzacne';
         const pool = READY_IDS.filter(sp => SPECIES[sp].tier === tier);
         const list = pool.length ? pool : READY_IDS;
         return list[hash(`${seed}|${id}|druh`) % list.length];
@@ -3531,7 +3539,7 @@
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
-        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS,
+        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
