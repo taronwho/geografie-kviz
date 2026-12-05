@@ -4625,7 +4625,9 @@
         const swipeNeighbors = () => {
             const places = shownPlaces(load());
             const i = places.indexOf(here());
-            return { prev: i > 0 ? places[i - 1] : '', next: i >= 0 && i < places.length - 1 ? places[i + 1] : '' };
+            // Dokola: z prvního místa přejetí doprava vede na poslední, z posledního doleva zpátky na první
+            if (i < 0 || places.length < 2) return { prev: '', next: '' };
+            return { prev: places[(i - 1 + places.length) % places.length], next: places[(i + 1) % places.length] };
         };
         const swipeEnd = (event, cancel = false) => {
             const s = swipe;

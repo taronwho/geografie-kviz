@@ -2411,7 +2411,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Přejetí prstem mezi hnízdy (nest-ui.js, Přejetí prstem mezi hnízdy): svislý tah dál posouvá stránku, vodorovný dostane scéna */
 [data-nest-swipe] { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .hn-switch { position: fixed; z-index: 45; overflow: hidden; background: #0f172a; contain: strict; touch-action: manipulation; }
-.hn-switch > * { pointer-events: none; }
+.hn-switch > * { pointer-events: none; will-change: transform; backface-visibility: hidden; }
+/* Během posunu stojí animace uvnitř kopií (sníh, světýlka, tvor): telefon jen posouvá dvě hotové vrstvy, přechod je plynulý */
+.hn-switch[data-moving] * { animation-play-state: paused !important; }
 
 /* Vánoční ozdoby 1. 12.–6. 1. (nest-ui.js decorHtml): padající sníh a řetězy světýlek po větvích jako vrstva přes obrázek scény.
    Vločka = sloupec výšky celé vrstvy (posun o 100 % = celá výška scény) s tečkou nahoře, tečka se kolébá do stran; jen transform

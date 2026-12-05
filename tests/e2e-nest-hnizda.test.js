@@ -559,12 +559,16 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await tab.waitForSelector('#nest-screen [data-nest-stage]');
             await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
             await closeEvents(tab);
-            // V dubu doprava už nic není: pružně se vrátí, zůstane dub
+            // Z dubu (první místo) doprava dokola na poslední místo v pořadí, cedulkou zpátky do dubu
             b = await stageBox();
             await touchSwipe(b.x + b.width * 0.15, b.x + b.width * 0.75, b.y + b.height * 0.55);
-            await tab.waitForTimeout(500);
-            assert.ok(await tab.$('#nest-screen'), `${label}: na kraji pořadí zůstane dub`);
+            await tab.waitForSelector(`#nest-${order[order.length - 1]} [data-nest-stage]`);
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+            await closeEvents(tab);
             assert.equal(await tab.evaluate(() => getComputedStyle(document.querySelector('[data-nest-screen]')).transform), 'none', `${label}: obrazovka se vrátí na místo`);
+            await tab.click('[data-nest-screen] [data-action="nest-switch"][data-to="nest"]');
+            await tab.waitForSelector('#nest-screen [data-nest-stage]');
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
             // Klepnutí na tvora (vejce) dál funguje
             assert.equal(await tab.$('#nest-screen [data-nest-fx] .hn-hearts'), null, `${label}: srdíčka až po klepnutí`);
             await tab.click('#nest-screen [data-nest-creature]');
@@ -601,7 +605,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await closeEvents(tab);
             assert.equal(await tab.$('[data-action="nest-switch"][data-to="krmitko"]'), null, 'bez cedulky krmítka');
             assert.equal(await tab.$$eval('#nest-screen [data-place-dots] .hn-dot', els => els.length), 3, 'tečky jen dub, lípa, skála');
-            // Ze skály doleva už nikam
+            // Ze skály doleva dokola do dubu (krmítko bez tvora se přeskočí)
             await tab.click('[data-action="nest-switch"][data-to="skala"]');
             await tab.waitForSelector('#nest-skala [data-nest-stage]');
             await closeEvents(tab);
@@ -610,8 +614,11 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await tab.mouse.down();
             await tab.mouse.move(b.x + b.width * 0.1, b.y + b.height * 0.5, { steps: 6 });
             await tab.mouse.up();
-            await tab.waitForTimeout(400);
-            assert.ok(await tab.$('#nest-skala'), 'za skálou není prázdné krmítko');
+            // Za skálou není prázdné krmítko: dokola zpátky do dubu
+            await tab.waitForSelector('#nest-screen [data-nest-stage]');
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+            assert.equal(await tab.$('#nest-krmitko'), null, 'za skálou není prázdné krmítko');
+            await closeEvents(tab);
             // Sovi les: hýlek Do krmítka → krmítko je zpátky a hráč v něm
             await tab.click('[data-action="nest-forest"]');
             await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="hyl"]');
