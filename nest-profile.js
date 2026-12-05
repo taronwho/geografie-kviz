@@ -86,7 +86,7 @@
                 return c.hatched ? { kind, name, state: 'missed', why: 'Bez karty' } : { kind, name, state: 'later', why: 'Po vložení do hnízda' };
             }
             if (!c.hatched) return { kind, name, state: 'later', why: 'Po vylíhnutí' };
-            if (pc && pc.kind === kind) return pc.can ? { kind, name, state: 'now', why: 'Uložit teď' } : { kind, name, state: 'wait', why: 'Jen doma', reason: pc.reason };
+            if (pc && pc.kind === kind) return pc.can ? { kind, name, state: 'now', why: today >= Nest.AUTO_PHASE_FROM ? 'Uloží se sama' : 'Uložit teď' } : { kind, name, state: 'wait', why: 'Jen doma', reason: pc.reason };
             if (i < phase) return { kind, name, state: 'missed', why: 'Neuložená' };
             return { kind, name, state: 'later', why: 'Později' };
         });
@@ -292,7 +292,9 @@
         } else if (sel.state === 'now') {
             preview = `<div data-profile-now class="hn-pf-preview hn-pf-slot-now relative flex aspect-[5/7] flex-col items-center justify-center gap-1 overflow-hidden rounded-xl px-2 text-center"><span class="relative block h-[46%] w-[80%]">${opts.pic || ''}</span><span class="hn-ink text-[11px] font-bold leading-snug">Ukáže, jak teď vypadá. V každém věku si uložíš jednu kartu.</span></div>`;
             caption = `<p data-profile-caption class="hn-ink text-[12px] font-black leading-snug">Karta fáze ${esc(sel.name)}</p>`;
-            tools = `<button type="button" data-card-do="phase-save" class="${BTN} w-full"><i data-lucide="sparkles" class="h-4 w-4"></i>Uložit kartu: ${esc(sel.name)}</button>`;
+            // Od AUTO_PHASE_FROM se karta uloží sama těsně před dorostením (nest.js autoPhaseCard)
+            tools = today >= Nest.AUTO_PHASE_FROM ? `<p data-phase-help class="hn-ink-2 text-center text-[11.5px] font-semibold leading-snug">Uloží se sama těsně předtím, než doroste.</p>`
+                : `<button type="button" data-card-do="phase-save" class="${BTN} w-full"><i data-lucide="sparkles" class="h-4 w-4"></i>Uložit kartu: ${esc(sel.name)}</button>`;
         } else {
             preview = `<div data-profile-empty class="hn-pf-preview hn-pf-slot-empty relative flex aspect-[5/7] items-center justify-center rounded-xl" aria-hidden="true"><i data-lucide="lock" class="hn-ink-2 h-6 w-6 opacity-60"></i></div>`;
             const why = sel.state === 'wait' ? sel.reason

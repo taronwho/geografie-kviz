@@ -3569,6 +3569,8 @@
             const phase = view && !view.has ? Nest.phaseCardInfo(state, id) : null;
             const phaseRow = !phase || !phase.kind ? '' : phase.have
                 ? `<button type="button" data-card-do="phase-open" data-phase-kind="${esc(phase.kind)}" class="${BTN_SOFT} w-full"><i data-lucide="layers" class="h-4 w-4"></i>Ukázat kartu: ${esc(phase.name)}</button>`
+                // Od AUTO_PHASE_FROM se karta uloží sama těsně před dorostením (nest.js autoPhaseCard), tlačítko jen dřív
+                : today() >= Nest.AUTO_PHASE_FROM ? `<p data-phase-help class="hn-ink-2 text-center text-[11.5px] font-semibold leading-snug">${esc(`Karta ${phase.name.toLowerCase()} se uloží sama těsně předtím, než doroste.`)}</p>`
                 : `<div class="flex w-full flex-col gap-1"><button type="button" data-card-do="phase-save" ${phase.can ? '' : 'disabled'} class="${BTN} w-full"><i data-lucide="sparkles" class="h-4 w-4"></i>Uložit kartu: ${esc(phase.name)}</button>
                     <p data-phase-help class="hn-ink-2 text-center text-[11.5px] font-semibold leading-snug">${esc(phase.can ? 'V každém věku si můžeš uložit jednu kartu. Ukáže, jak teď vypadá.' : phase.reason)}</p></div>`;
             const overlay = dialog('Sběratelská karta', `

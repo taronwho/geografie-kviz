@@ -1240,6 +1240,7 @@
         const list = checklist(state, c, today);
         if (!list.total || list.done < list.total || sickList(c).length || c.grown.includes(today)) return false;
         if (!c.hatched && growth(c) >= growOf(c.sp)[1]) return false;
+        autoPhaseCard(state, id, today);
         c.grown.push(today);
         grant(state, `k|${id}|${today}`, today, { f: 2 });
         return true;
@@ -1316,6 +1317,7 @@
         if (sickList(c).length) return fail(input, isMasc(c) ? 'Nejdřív ho vyléč.' : 'Nejdřív ji vyléč.');
         if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
         useItem(state, itemId);
+        autoPhaseCard(state, id, today);
         c.boost.push(today);
         const after = settle(state, today, now);
         return { state: after.state, ok: true, events: after.events };
@@ -3449,6 +3451,17 @@
         const reason = have ? 'Kartu téhle fáze už máš.' : here ? '' : 'Kartu jde uložit, jen když je tvor doma.';
         return { can: !reason, phase, kind, name: phaseNames(c.sp)[phase], have, reason };
     };
+    // Karta fáze se od AUTO_PHASE_FROM uloží sama těsně předtím, než tvor doroste do další fáze (poslední den fáze, před přírůstkem
+    // růstu): volá se z settleDay a z urychlovače. Odhalí ji nest-ui.js otočením jako ostatní nové karty (extraUnseen).
+    const AUTO_PHASE_FROM = '2026-12-07';
+    const autoPhaseCard = (state, id, today) => {
+        const c = state.c[id];
+        if (!c || !isDay(today) || today < AUTO_PHASE_FROM) return false;
+        const info = phaseCardInfo(state, id);
+        if (!info.can || growth(c) + 1 < growOf(c.sp)[info.phase + 1]) return false;
+        rollExtraCard(state, id, info.kind, today);
+        return true;
+    };
     // Uložit kartu fáze (jednou za fázi): los stylu, odhalí se otočením jako ostatní karty
     const savePhaseCard = (input, id, today) => {
         if (!isDay(today)) return fail(input, 'Chybí den.');
@@ -3619,6 +3632,6 @@
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
         Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards,
-        EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, extraUnseen, seeExtra, extraView, devExtraCard
+        EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, autoPhaseCard, AUTO_PHASE_FROM, extraUnseen, seeExtra, extraView, devExtraCard
     };
 });

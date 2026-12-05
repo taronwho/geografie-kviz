@@ -1605,3 +1605,27 @@ test('vejce za sérii: 30 dní vzácné, 100 a 365 super vzácné; Kvíz dne a D
     assert.deepEqual(again.eggs, [], 'každé vejce jen jednou');
     assert.deepEqual(Nest.reward(s, 'dnes', { today: at(9), seed: 'x', count: 3, streak: 29 }).eggs, []);
 });
+
+test('karta fáze se od AUTO_PHASE_FROM uloží sama těsně před dorostením do další fáze', () => {
+    const day = Nest.AUTO_PHASE_FROM;
+    const prep = (gap) => {
+        const s = give(hatched(), { vitaminy: 1 }, 'test|vit', day);
+        const id = Object.keys(s.c).find(k => s.c[k].hatched);
+        const c = s.c[id];
+        c.gn = Nest.growOf(c.sp)[2] - gap - c.grown.length - c.boost.length;
+        return { s, id };
+    };
+    // Poslední den fáze: urychlovač ji posune dál, karta fáze 1 je uložená a čeká na odhalení
+    const last = prep(1);
+    assert.equal(Nest.phaseOf(last.s.c[last.id]), 1);
+    const r = Nest.boost(last.s, day, 'vitaminy', 1);
+    assert.ok(r.ok, r.reason);
+    assert.equal(Nest.phaseOf(r.state.c[last.id]), 2);
+    assert.ok(r.state.c[last.id].ke && r.state.c[last.id].ke.f1, 'karta holátka uložená');
+    assert.deepEqual(Nest.extraUnseen(r.state).filter(x => x.id === last.id).map(x => x.kind), ['f1']);
+    // Uprostřed fáze se nic neukládá; před AUTO_PHASE_FROM taky ne
+    const mid = prep(3);
+    assert.ok(!(Nest.boost(mid.s, day, 'vitaminy', 1).state.c[mid.id].ke || {}).f1);
+    const early = prep(1);
+    assert.ok(!(Nest.boost(early.s, '2026-12-06', 'vitaminy', 1).state.c[early.id].ke || {}).f1);
+});
