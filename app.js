@@ -595,13 +595,14 @@
     const MAX_THIN_RETRIES = 3;
     // Otázka „Ukaž na mapě“ (question-map.js): v tréninku asi každá osmá vhodná otázka (počítadlo v zařízení), ve výzvě a zápasu turnaje
     // asi desetina vhodných otázek podle semínka otázky (výběr výzvy: challengePicker, options.map), a jen ve hrách, které to nesou
-    // (MapQuestion.seedAllowsMaps, tournamentAllowsMaps). Dnešní otázky a Kvíz dne ji nemají, chyby a opakování také ne. Los nebere z rng otázky.
+    // (MapQuestion.seedAllowsMaps, tournamentAllowsMaps). Dnešní otázky od DAILY_MAPS_FROM asi desetinu podle semínka dne a tématu
+    // (stejně pro všechny, otázku pak drží server); Kvíz dne ji zatím nemá, chyby a opakování také ne. Los nebere z rng otázky.
     // Témata s otázkami na mapě (question-map.js KINDS); režim Ukaž na mapě dává jen je a otázku na mapě pokaždé
     const MAP_TOPICS = MapQuestion ? MapQuestion.MAP_TOPICS : [];
     // options.mode = hra, pro kterou se otázka chystá (příprava dopředu na pozadí nesmí vzít mód právě hrané hry)
     const playMode = () => mode;
     const mapQuestionFor = (item, ctx, options = {}, mode = options.mode || playMode()) => !MapQuestion ? null
-        : mode === 'challenge' ? (options.map ? loadMapData().then(map => MapQuestion.multiplayerQuestion(item, ctx, map)).catch(() => null) : null)
+        : mode === 'challenge' || mode === 'daily' ? (options.map ? loadMapData().then(map => MapQuestion.multiplayerQuestion(item, ctx, map)).catch(() => null) : null)
         : mode === 'practice' && pool.kind === 'map' ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null)
         : mode !== 'practice' || pool.kind === 'mistakes' || pool.kind === 'review' ? null
         : MapQuestion.nextQuestion(item, ctx, { storage: { read: () => readJson(MapQuestion.GAP_KEY), write: (value) => writeJson(MapQuestion.GAP_KEY, value) }, loadMap: loadMapData });
@@ -7116,6 +7117,8 @@
     // otiskem, takže nová položka v datech změní výběr jen tam, kde vyhraje) a otázka se nevyměňuje za jinou kvůli chudému popisu – výměna
     // závisela na tom, jestli se hráči načetla Wikipedie. Dřívější dny (už rozehrané) vybírá původní los, ať se nezmění.
     const DAILY_STABLE_FROM = '2026-11-17';
+    // Od tohoto dne mají Dnešní otázky občas otázku Ukaž na mapě (dřívější dny zůstanou, jak je server uložil)
+    const DAILY_MAPS_FROM = '2026-12-07';
     // Od tohoto dne se dnešní otázky v každé kategorii střídají bez opakování, dokud nepřijdou všechny položky (quiz-core.js dailyPick, rotation)
     const DAILY_ROTATION_FROM = '2026-11-24';
     // Kontext tématu, jak vypadal ve hraný den (core.itemsAsOf: změna úrovní známosti platí od svého dne); bez změn tentýž objekt
@@ -7170,7 +7173,8 @@
             const ctx = ctxAsOf(await loadTopic(topicId), today);
             if (today >= DAILY_STABLE_FROM) {
                 const item = pickDailyItem(ctx.items, { seed: dailySeed(ctx.topic, today), categories: ctx.topic.categories.map(c => c.key), hardShare: DAILY_HARD_SHARE, rotation: { prefix: dailySeed(ctx.topic, ''), day: today, from: DAILY_ROTATION_FROM } });
-                return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, snapshotSeed, stable: true };
+                const map = Boolean(MapQuestion && today >= DAILY_MAPS_FROM && item && MapQuestion.multiplayerDue(dailySeed(ctx.topic, today)) && MapQuestion.candidate(item, ctx));
+                return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, snapshotSeed, stable: true, map };
             }
             const rng = createSeededRandom(attempt ? `${dailySeed(ctx.topic, today)}:r${attempt}` : dailySeed(ctx.topic, today));
             // Tu a tam (DAILY_HARD_SHARE) je dnešní otázka z těžších, méně známých; los má vlastní semínko, takže ostatních 90 %
@@ -7196,7 +7200,7 @@
             const picked = await dailyPicker(topicId, today)(0);
             if (picked.frozen) return playableSnapshot(picked.frozen) ? upgradeRoundData(picked.frozen) : null;
             if (!picked.item) return null;
-            const built = await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'daily', stableChoices: Boolean(picked.stable), day: picked.dailyDate });
+            const built = await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'daily', map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: picked.dailyDate });
             return (await settleSnapshot(picked.snapshotSeed, built)).data;
         })().catch(error => { console.error(error); return null; });
         dailyPrepared = { key, promise };
