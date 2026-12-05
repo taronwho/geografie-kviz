@@ -1103,6 +1103,17 @@
     // s letters) | 'others' (co to není: names) | 'near' (nejbližší známé místo: name, km), … }] }; photo s heavy = hodně rozmazaná fotka
     // day = den otázky (pravidla podle dne, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM); bez dne jako dřív
     // strictText = text nápověd přísně zakrytý jako před OPEN_TEXT_FROM (pro porovnání v testech: nápovědy se jinak neliší)
+    // Obecná fotka (od GENERIC_PHOTO_FROM): kategorie, u kterých fotka odpověď skoro neprozradí (látka, pojem, jev, sloh…). Taková fotka
+    // přijde hned jako druhá nápověda a ostrá; poslední nápovědou jsou pak další věty popisu nebo nejsilnější záložní nápověda.
+    const GENERIC_PHOTO_FROM = '2026-12-07';
+    const GENERIC_PHOTO = new Set([
+        'chemie:prvky', 'chemie:latky', 'chemie:reakce', 'chemie:pojmy', 'chemie:materialy',
+        'fyzika:veliciny', 'fyzika:jednotky', 'fyzika:pojmy', 'fyzika:castice', 'fyzika:astronomie',
+        'biologie:telo', 'biologie:nemoci', 'biologie:lekarstvi', 'biologie:psychologie',
+        'geologie:nerosty', 'geologie:horniny', 'geologie:obdobi', 'geologie:utvary', 'geologie:klima', 'geologie:pocasi',
+        'architektura:prvky', 'architektura:slohy', 'umeni:smery', 'umeni:pisma', 'literatura:jazyky', 'hudba:tance'
+    ]);
+    const genericPhoto = (data, day) => String(day) >= GENERIC_PHOTO_FROM && Boolean(data) && GENERIC_PHOTO.has(`${data.topic}:${data.category}`);
     const buildClues = (data, { topicTitle = '', day = '', strictText = false } = {}) => {
         const placeOrder = String(day) >= PLACE_ORDER_FROM;
         const landText = String(day) >= LAND_TEXT_FROM;
@@ -1176,9 +1187,12 @@
         const extraTexts = hints.filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text)
             .map(hint => briefText(sentencesOf(mask(hint.text)).filter(text => !said.has(text.toLocaleLowerCase('cs'))).filter(informative))).filter(text => realWords(text) >= 3);
         const visuals = hints.filter(hint => hint.kind === 'visual' && hint.spec).map(hint => ({ spec: hint.spec, label: hint.label || 'obrázek', icon: hint.icon || 'map' }));
-        const photo = (data && data.questionImage && data.questionImage.url) || (hints.some(hint => hint.kind === 'photo') && data.photoUrl) || null;
+        const anyPhoto = (data && data.questionImage && data.questionImage.url) || (hints.some(hint => hint.kind === 'photo') && data.photoUrl) || null;
+        // Obecná fotka jde brzy (early), jinak na konec (photo: rozmazaná předposlední, ostrá poslední)
+        const early = anyPhoto && genericPhoto(data, day) ? anyPhoto : null;
+        const photo = early ? null : anyPhoto;
         const name = (data && data.name) || '';
-        const middle = photo ? CLUES - 3 : CLUES - 2;
+        const middle = photo || early ? CLUES - 3 : CLUES - 2;
         // První nápověda: druh a nejslabší fakt (ne ten, o kterém mluví ano/ne nebo doba); ostatní fakta od nejslabšího
         const ranked = facts.map((fact, index) => ({ fact, index })).sort((a, b) => weight(a.fact) - weight(b.fact) || a.index - b.index).map(entry => entry.fact);
         const opener = ranked.find(fact => !covered.has(fact.label) && weight(fact) <= OPENER_MAX) || null;
@@ -1465,7 +1479,8 @@
         const final = photo ? { title: 'Ostrá fotka', icon: 'image', parts: [{ type: 'photo', url: photo, blur: false }] }
             : sentences.length > 3 ? { title: 'Poslední nápověda', icon: 'sparkles', parts: [{ type: 'text', text: sentences.slice(3, 5).join(' ') }] }
                 : strongest ? strongest.entry : lengthNote();
-        const clues = [first, ...slots, ...blurred, final].map((clue, index) => ({ ...clue, n: index + 1, hour: CLUE_HOURS[index] }));
+        const shown = early ? [{ title: 'Fotka', icon: 'image', parts: [{ type: 'photo', url: early, blur: false }] }] : [];
+        const clues = [first, ...shown, ...slots, ...blurred, final].map((clue, index) => ({ ...clue, n: index + 1, hour: CLUE_HOURS[index] }));
         // Od OPEN_TEXT_FROM se ukáže text zakrytý jen kvůli odpovědi (openText); nápovědy i jejich pořadí zůstanou stejné
         if (openDay) {
             const stems = answerStemsOf(data);
@@ -1725,7 +1740,7 @@
         hash32, seededRandom, seedFor, topicForDay, hasPhoto, candidatesOf, pickItem, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
-        FILL_FROM, FILL_ORDER_FROM, extraOf, cleanExtra,
+        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, extraOf, cleanExtra,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
         homeText, statsHtml, screenHtml, MARK
     };
