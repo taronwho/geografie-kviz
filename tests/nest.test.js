@@ -919,16 +919,17 @@ test('super vzácná vejce: zdroje a šance (vzácné vejce 1 : 6, Kvíz dne 1 :
 test('super vzácná vejce: série Kvízu dne 100 a 365 dní, jednou za život; přednost mají chybějící tvorové', () => {
     let s = fresh();
     const r99 = Nest.reward(s, 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 99 });
-    assert.ok(!r99.eggs.some(e => e.why === 'serie'));
+    assert.ok(!r99.eggs.some(e => e.key === 'serie|100'));
     const r = Nest.reward(s, 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 100 });
-    assert.deepEqual(r.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|100']);
+    // (vzácné vejce za 30 dní přijde se 100 dny taky, když ho hráč ještě nemá)
+    assert.deepEqual(r.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|30', 'serie|100']);
     s = r.state;
     const again = Nest.reward(s, 'kviz', { today: '2027-06-02', seed: 'hrac', streak: 101 });
     assert.ok(!again.eggs.some(e => e.why === 'serie'), 'série 100 jen jednou');
     const year = Nest.reward(again.state, 'kviz', { today: '2028-06-01', seed: 'hrac', streak: 400 });
     assert.deepEqual(year.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|365']);
     // Kdo sérii dohání pozdě (už má 400 dní), dostane obě najednou
-    assert.deepEqual(Nest.reward(fresh(), 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 400 }).eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|100', 'serie|365']);
+    assert.deepEqual(Nest.reward(fresh(), 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 400 }).eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|30', 'serie|100', 'serie|365']);
     // Super vejce je tvor, který hráči ještě chybí; když má všechny, kterýkoli (sváteční ne)
     const missing = withSuper(SUPER_SP.filter(sp => sp !== 'robot'));
     // (legendární vejce má vlastní los, LEGEND_CHANCE: když padne, je to legendární tvor, i když chybí robot)
@@ -1591,4 +1592,16 @@ test('truhly: tu a tam vejce do skladu, každá truhla jen jednou', () => {
     }
     assert.ok(eggs > 60 && eggs < 140, `vajec ${eggs}`);
     assert.equal(Nest.chestReward(Nest.emptyState(), { today: at(9), id: 'a', seed: 'x' }).grant, null, 'bez hnízda nic');
+});
+
+test('vejce za sérii: 30 dní vzácné, 100 a 365 super vzácné; Kvíz dne a Dnešní otázky každý zvlášť a jen jednou', () => {
+    const s = hatched();
+    const kviz = Nest.reward(s, 'kviz', { today: at(9), seed: 'x', streak: 30 });
+    assert.ok(kviz.eggs.some(egg => egg.key === 'serie|30'));
+    const dnes = Nest.reward(kviz.state, 'dnes', { today: at(9), seed: 'x', count: 3, streak: 365 });
+    assert.deepEqual(dnes.eggs.map(egg => egg.key), ['dnes-serie|30', 'dnes-serie|100', 'dnes-serie|365']);
+    for (const egg of dnes.eggs.slice(1)) assert.ok(Nest.isSuperEgg(dnes.state.c[egg.id].eg));
+    const again = Nest.reward(dnes.state, 'dnes', { today: at(10), seed: 'x', count: 3, streak: 366 });
+    assert.deepEqual(again.eggs, [], 'každé vejce jen jednou');
+    assert.deepEqual(Nest.reward(s, 'dnes', { today: at(9), seed: 'x', count: 3, streak: 29 }).eggs, []);
 });

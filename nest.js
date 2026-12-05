@@ -461,6 +461,9 @@
     const SUPER_DAILY = 1 / 200;
     const TOURNAMENT_SUPER = { 1: 0.25, 2: 0.15, 3: 0.1 };
     const STREAK_EGGS = [100, 365];
+    // Za 30 dní série vzácné vejce (s malou šancí super vzácné); Kvíz dne (klíče serie|…) i Dnešní otázky (dnes-serie|…) zvlášť
+    const STREAK_RARE = 30;
+    const STREAK_RARE_SUPER = 0.02;
     const SEASON_CHANCE = 0.25;
     const SEASON_PITY = 7;
     const NAMES = ['Pírko', 'Hůhů', 'Mžourek', 'Chmýří', 'Bambulka', 'Kulička', 'Sovinka', 'Puntík', 'Hvězdička', 'Lískáček', 'Mechulka', 'Šiška'];
@@ -1557,7 +1560,31 @@
         const out = grant(state, key, today, content);
         const eggs = out && out.e && isSuperEgg(state.c[out.e].eg) ? [{ key, id: out.e, why: 'lepsi' }] : [];
         if (game === 'kviz' && out) eggs.push(...quizEggs(state, seed, today, ctx));
+        if (game === 'dnes' && out && ctx.streak) eggs.push(...streakEggs(state, seed, today, ctx.streak, 'dnes-serie', ctx.now || Date.now()));
         return { state, grant: out ? { key, game, ...out } : null, eggs };
+    };
+    // Vejce za sérii (prefix 'serie' = Kvíz dne, 'dnes-serie' = Dnešní otázky): 30 dní vzácné (STREAK_RARE_SUPER super), 100 a 365 super
+    // vzácné. Každé jen jednou (klíč odměny); vzácné při plném skladu počká na příští den. Vrací [{ key, id, why }].
+    const streakEggs = (state, seed, today, streak, prefix, now) => {
+        const days = num(streak, 100000);
+        const eggs = [];
+        const key = (n) => `${prefix}|${n}`;
+        const eggId = (n) => `${prefix === 'serie' ? 's' : 'd'}-${n}-${hash(`${seed}|${prefix}|${n}`).toString(36)}`;
+        if (days >= STREAK_RARE && !has(state.g, key(STREAK_RARE))) {
+            const id = eggId(STREAK_RARE);
+            const ok = rand(seed, `${key(STREAK_RARE)}|super`) < STREAK_RARE_SUPER ? addSuperEgg(state, seed, id, today, now)
+                : stored(state).length < STORE_MAX && addCreature(state, id, newCreature(eggSpec(seed, id, 'vzacne'), today, 'sklad', now));
+            if (ok) { grant(state, key(STREAK_RARE), today, { e: id }); eggs.push({ key: key(STREAK_RARE), id, why: 'serie' }); }
+        }
+        for (const n of STREAK_EGGS) {
+            if (days < n || has(state.g, key(n))) continue;
+            const id = eggId(n);
+            if (!addSuperEgg(state, seed, id, today, now)) continue;
+            const home = deliverEgg(state, id, today, now);
+            grant(state, key(n), today, placeOf(state.c[id]) === 'krmitko' ? { e: id, i: { [WARM_ITEM]: WARM_START } } : { e: id });
+            eggs.push({ key: key(n), id, why: 'serie', place: home.place, moved: home.moved });
+        }
+        return eggs;
     };
     // Super vzácná a sváteční vejce za Kvíz dne (každé pod vlastním klíčem odměny, takže jen jednou i na více zařízeních):
     // série 100 a 365 dní (ctx.streak z app.js), šance 1 : 200 každý den a sváteční vejce v období svátku. Vrací [{ key, id, why }].
@@ -1571,7 +1598,7 @@
             grant(state, key, today, placeOf(state.c[eggId]) === 'krmitko' ? { e: eggId, i: { [WARM_ITEM]: WARM_START } } : { e: eggId });
             eggs.push({ key, id: eggId, why, place: home.place, moved: home.moved });
         };
-        for (const n of STREAK_EGGS) if (num(ctx.streak, 100000) >= n) give(`serie|${n}`, `s-${n}-${hash(`${seed}|serie|${n}`).toString(36)}`, 'serie');
+        eggs.push(...streakEggs(state, seed, today, ctx.streak, 'serie', now));
         if (rand(seed, `${today}|super`) < SUPER_DAILY) give(`${today}|super`, `u-${hash(`${seed}|${today}|super`).toString(36)}`, 'stesti');
         const season = seasonOf(today);
         if (season && !has(state.g, `svatek|${season.key}`)) {
@@ -3574,7 +3601,7 @@
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, isSuperSp, isBirdSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
-        STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
+        STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,
         // Oddíl 25: další hnízda ze stavby

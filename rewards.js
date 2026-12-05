@@ -517,9 +517,8 @@
             <div data-streak-gives><b>Co ti série dá:</b>
                 <ul class="mt-0.5 flex list-disc flex-col gap-0.5 pl-5 marker:text-amber-500">
                     <li>Víc XP: +2 XP za každý den série ke každé dnešní otázce i ke Kvízu dne, nejvýš +20 XP.</li>
-                    <li>Rámečky za 7, 30, 100 a 365 dní v řadě.</li>
                     <li>Za každých ${FREEZE_EVERY} dní v řadě ochranu série.</li>
-                    <li>Za 7, 30, 100 a 365 dní Kvízu dne Ankh vzkříšení do Dobývání.</li>
+                    <li>Za dlouhé série překvapení: vzácné rámečky, pomůcky do Dobývání a vejce do Hnízda. Čím delší série, tím vzácnější odměna.</li>
                 </ul>
             </div>
             <p><b>Ochrana série:</b> u Kvízu dne se po vynechaném dni použije sama, u Dnešních otázek ji použiješ ručně (nabídne se ti). Chrání série od ${MIN_PROTECTED} dní, dva vynechané dny v řadě nezachrání. Dostaneš ji za každých ${FREEZE_EVERY} dní v řadě a z Truhly Mudrlanta, mít můžeš nejvýš ${MAX_FREEZES}.</p>

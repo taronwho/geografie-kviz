@@ -4779,9 +4779,12 @@
         const superNews = (state, egg) => {
             const eg = state.c[egg.id].eg;
             const shape = Nest.EGG_SHAPES[eg.s];
-            const streak = egg.key && egg.key.startsWith('serie|') ? egg.key.slice(6) : '';
+            const [kind, streak] = egg.key && /^(dnes-)?serie\|/.test(egg.key) ? egg.key.split('|') : ['', ''];
+            const game = kind === 'dnes-serie' ? 'Dnešních otázek' : 'Kvízu dne';
+            // Vzácné vejce za 30 dní série (není super vzácné): jen nadpis a sklad
+            if (!Nest.isSuperEgg(eg)) return { id: egg.id, why: egg.why, name: Nest.eggName(eg), title: `Vzácné vejce za ${streak} dní ${game}`, text: `${Nest.eggName(eg)} čeká ve skladu v Hnízdě.`, art: eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') };
             const title = egg.why === 'svatek' ? `${shape.name} k svátkům`
-                : streak ? `Super vzácné vejce za ${streak} dní Kvízu dne`
+                : streak ? `Super vzácné vejce za ${streak} dní ${game}`
                 : 'Super vzácné vejce!';
             // Vánoční vejce jde rovnou do Vánočního krmítka (dospělý obyvatel krmítka se přestěhoval do lesa), s dvěma dečkami
             const moved = egg.moved && state.c[egg.moved] ? state.c[egg.moved] : null;
