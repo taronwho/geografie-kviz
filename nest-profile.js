@@ -209,6 +209,7 @@
         const sign = sk.sign ? ` <i data-lucide="${sk.sign.icon}" class="hn-pf-ico hn-accent inline h-3.5 w-3.5"></i> <b data-sign="${esc(sk.sign.id)}" class="hn-ink">${esc(sk.sign.name)}</b>: ${esc(sk.sign.text.charAt(0).toLowerCase() + sk.sign.text.slice(1))}` : '';
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
             <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${esc(v.species ? v.species.fact : '')}${color}</p>
+            ${v.adult && c.w === 'forest' ? Skills.wisdomHtml(c, sk && sk.wisdom, Nest.wisdomReady(state, id, today), Boolean(Nest.isMasc && Nest.isMasc(c))) : ''}
             <div class="hn-panel rounded-2xl px-3 py-0.5">
                 ${infoRow('sparkles', 'Povaha', v.personality ? val(`${esc(v.personality.name)} <span class="hn-ink-2 font-bold">· ${esc(v.personality.text.toLowerCase().replace(/\.$/, ''))}</span>`, 'data-nest-personality') : note(esc(`Ukáže se, až ${later}.`), 'data-nest-personality'))}
                 ${favRow}

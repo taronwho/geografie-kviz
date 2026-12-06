@@ -1140,6 +1140,8 @@
             const card = moveBar || (pick ? (() => {
                 const v = Nest.creatureView(state, pick, t);
                 const gift = Nest.giftReady(state, pick, t);
+                // Oddíl 26: dospělý se v lese může jednou denně učit (v profilu sovy); čepička napoví, že dnes ještě může
+                const canLearn = Nest.wisdomReady(state, pick, t);
                 // Jméno, druh a povaha mají celou šířku, tlačítka jsou pod nimi v jednom řádku (slovo se nikdy neláme uprostřed;
                 // break-words jen jako poslední záchrana u extrémně dlouhého jména)
                 const buttons = [
@@ -1150,11 +1152,11 @@
                 ].filter(Boolean);
                 return `
                     <div data-forest-card class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-2.5 py-1.5">
-                        <button type="button" data-action="nest-owl-info" data-id="${esc(pick)}" aria-label="O sově ${esc(v.name)}" class="flex min-h-[2.75rem] w-full min-w-0 items-center gap-2 rounded-xl text-left active:scale-[0.98]">
+                        <button type="button" data-action="nest-owl-info" data-id="${esc(pick)}" aria-label="O sově ${esc(v.name)}${canLearn ? ', může se učit' : ''}" class="flex min-h-[2.75rem] w-full min-w-0 items-center gap-2 rounded-xl text-left active:scale-[0.98]">
                         ${thumb(v.c, 'h-10 w-10 shrink-0', 'stastne')}
-                        <span class="min-w-0 flex-1"><span data-forest-name class="hn-ink block break-words text-[14px] font-black leading-tight">${esc(v.name)} <span class="hn-ink-2 font-bold">· ${esc(v.species ? v.species.short : 'Sova')}</span></span>
+                        <span class="min-w-0 flex-1"><span data-forest-name class="hn-ink block break-words text-[14px] font-black leading-tight">${esc(v.name)} <span class="hn-ink-2 font-bold">· ${esc(v.species ? v.species.short : 'Sova')}</span> ${Skills.wisdomBadge(v.skills && v.skills.wisdom)}</span>
                         <span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">${v.personality ? `${esc(v.personality.name)}: ${esc(v.personality.text.toLowerCase())}` : esc(v.species ? v.species.fact : '')}</span></span>
-                        <i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i>
+                        ${canLearn ? '<span data-forest-learn class="hn-accent -ml-1 flex shrink-0"><i data-lucide="graduation-cap" class="h-4 w-4"></i></span>' : ''}<i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i>
                         </button>
                         ${buttons.length ? `<div data-forest-actions class="flex gap-1.5">${buttons.join('')}</div>` : ''}
                     </div>`;
@@ -1724,11 +1726,15 @@
                     ? `<p data-learn-done class="hn-moss-text text-[13px] font-bold leading-snug">${esc(`Správně! ${who} si ${fem(v && v.c, 'zapamatovala', 'zapamatoval')}: ${q.fact}`)}</p><button type="button" data-close class="${BTN} w-full">Hotovo</button>`
                     : `<p data-learn-miss class="text-[13px] font-bold leading-snug text-slate-600 dark:text-slate-300">Nevadí, učení je zkoušení. Zkusíme jinou otázku?</p><button type="button" data-learn-next class="${BTN} w-full">Jiná otázka</button>`}`;
         };
-        const openLearn = () => {
+        // forestId: dospělý tvor v Sovím lese (oddíl 26, úroveň moudrosti): stejná otázka, správně = bod moudrosti (Nest.learnWisdom)
+        const openLearn = (forestId = '') => {
             const state = load();
-            const id = hereId(state);
+            const who = () => forestId || hereId(load());
+            const id = forestId || hereId(state);
             const v = id ? Nest.creatureView(state, id, today()) : null;
-            if (!v || !v.extras.some(extra => extra.id === 'uceni' && !extra.today)) { deps.showToast('Na dnes je naučeno. Další otázka přijde za pár dní.'); return; }
+            if (forestId) {
+                if (!v || !Nest.wisdomReady(state, forestId, today())) { deps.showToast('Na dnes je naučeno. Další otázka přijde zítra.'); return; }
+            } else if (!v || !v.extras.some(extra => extra.id === 'uceni' && !extra.today)) { deps.showToast('Na dnes je naučeno. Další otázka přijde za pár dní.'); return; }
             const seq = ++learnSeq;
             let q = null;
             const overlay = dialog('Učení', `<div data-nest-learn class="flex flex-col gap-2.5"><p class="hn-ink-2 flex items-center gap-2 py-6 text-[13px] font-bold"><i data-lucide="loader" class="h-5 w-5 motion-safe:animate-spin"></i>Mudrlant chystá otázku</p></div>`, (event) => {
@@ -1738,11 +1744,30 @@
                 if (event.target.closest('[data-learn-next]')) { load_(); return; }
                 if (!pick) return;
                 const index = Number(pick.dataset.learnChoice);
-                const fresh = Nest.creatureView(load(), hereId(load()), today());
+                const fresh = Nest.creatureView(load(), who(), today());
                 box.innerHTML = learnBody(q, fresh, index);
                 deps.renderIcons(box);
                 if (!q.choices[index].correct) { sound('nestPet'); return; }
                 const before = load();
+                if (forestId) {
+                    const result = Nest.learnWisdom(before, forestId, today(), q.fact, now(), q.topic || '');
+                    if (!result.ok) { deps.showToast(result.reason); return; }
+                    save(result.state);
+                    sound('nest');
+                    // Pod větu přibude řádek o moudrosti (nová úroveň a dárek, jinak kolik ještě zbývá)
+                    const c = result.state.c[forestId];
+                    const w = Nest.wisdomOf(c);
+                    const g = result.gift || {};
+                    const items = Object.keys(g.i || {}).map(item => Nest.ITEMS[item].name);
+                    const gift = [g.f ? plural(g.f, 'peříčko', 'peříčka', 'peříček') : '', ...items].filter(Boolean).join(' a ');
+                    const line = result.up
+                        ? `Úroveň moudrosti ${w.level}!${gift ? ` ${c.name || 'Sova'} ti ${fem(c, 'dala', 'dal')}: ${gift}.` : ''}`
+                        : w.top ? `Úroveň moudrosti ${w.level}, víc už nejde.` : `Moudrost +1. Do úrovně ${w.level + 1} ještě ${plural(w.left, 'správná odpověď', 'správné odpovědi', 'správných odpovědí')}.`;
+                    const done = box.querySelector('[data-learn-done]');
+                    if (done) done.insertAdjacentHTML('afterend', `<p data-learn-wisdom="${w.level}" class="hn-ink flex items-center gap-1.5 text-[13px] font-black leading-snug">${Skills.wisdomStars(w.level, w.max)}<span class="min-w-0 flex-1">${esc(line)}</span></p>`);
+                    if (view === 'forest') render();
+                    return;
+                }
                 const result = Nest.learn(before, today(), q.fact, now(), here());
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
@@ -1764,7 +1789,7 @@
                 const target = overlay && overlay.isConnected && overlay.querySelector('[data-nest-learn]');
                 if (!target || seq !== learnSeq) return;
                 q = next;
-                target.innerHTML = learnBody(q, Nest.creatureView(load(), hereId(load()), today()));
+                target.innerHTML = learnBody(q, Nest.creatureView(load(), who(), today()));
                 deps.renderIcons(target);
             };
             load_();
@@ -3485,6 +3510,7 @@
             const id = prof.id;
             const target = event.target;
             if (target.closest('[data-profile-rename]')) { openName(id, false, false, backToProfile(id)); return; }
+            if (target.closest('[data-owl-learn]')) { openLearn(id); return; }
             const tab = target.closest('[data-profile-tab]');
             if (tab) {
                 if (tab.getAttribute('aria-disabled') === 'true') { deps.showToast('Schopnosti má až vylíhnutý tvor.'); return; }
