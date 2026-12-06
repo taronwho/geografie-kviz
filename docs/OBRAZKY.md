@@ -5368,7 +5368,9 @@ Kam: Hnízdo – předmět (zásoba, odměny, obchod). Přiložit: `branding/sov
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: a small brass lantern with a warm glowing candle inside and a round handle on top. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 663. `predmet-polstarek.png` – Mechový polštářek (spánek)
+### 663. `predmet-polstarek.png` – Mechový polštářek (spánek) – nahrazeno č. 1995
+
+**Nahrazeno 5. 12. 2026** novým obrázkem č. 1995 (krémový lněný polštářek, oddíl 63): tenhle zelený kopeček mechu se pletl s materiálem `predmet-mech`. Zdroj i ikona jsou přepsané, prompt zůstává jen jako záznam.
 
 Kam: Hnízdo – předmět (zásoba, odměny, obchod). Přiložit: `branding/sova-original.jpg` (vzor stylu)
 
@@ -9301,3 +9303,156 @@ Kam: akce v profilu tvora (pustit do Sovího lesa): dub a smrk na travnatém pah
 ### 1993. `ikona-do-hnizda.png` – Do hnízda
 
 Kam: akce v profilu tvora (vzít do hnízda; dnes se používá `ikona-hnizdo.webp`): spletené hnízdo s mechem a zlatá šipka shora dovnitř. Na listu D vpravo nahoře, prompt výše. Ve hře `icons/hnizdo/ikona-do-hnizda.webp`, 19 kB.
+
+## 63. Hnízdo – nové předměty a ozdoby, nový polštářek (č. 1994–2005)
+
+**Stav: vygenerováno, zatím nezapojeno (5. 12. 2026).** Dvanáct ikon předmětů ve stylu ikon z oddílu 62: lék Kytička z bylinek na parazity (`vonave-bylinky`), nový Mechový polštářek (č. 1995, nahrazuje č. 663, který vypadal jako další zelený kopeček mechu a pletl se s materiálem `predmet-mech`) a deset ozdob hnízda. Ozdoby mají jméno `predmet-<id>` jako ostatní předměty, protože hra bere obrázek každého předmětu z `${ART}/predmet-${id}.webp` (stejně jako `predmet-venecek` a `predmet-lucernicka`). Zlatý zvonek je `predmet-zvonek-zlaty`, protože `predmet-zvonecek` je hračka (č. 660).
+
+Vznikly v Seedream 5.5 (ElevenLabs) ve stejném flow jako oddíl 62, **„Mudrlant – ikony profilu“ `lNgFzvE3Ag3YwcHXrjuB`**, se stejnými přílohami (vzor stylu č. 1567 uzel `kIZjuzNwsDcMdcJtTyFO` a č. 1566 uzel `IMefBxK8LEck0ciILlSS`), **čtyři ikony na list 2 × 2** (1 : 1, 2K = 2048 × 2048, neprůhledné pozadí, jedna varianta). Prompt listu je slovo od slova prompt listu D, vyměněné jsou jen popisy čtyř předmětů. Postup stejný: `creative_generate_image` s `estimate_only` (vytvoří uzel, napojí přílohy), `creative_update_node` (rozměr, pozadí, štítek), `creative_run_flow_nodes` s `generations_count` 1, `creative_get_flow_run_status`, stažení `content_url`.
+
+Celkem **3 generace po 156 kreditech = 468 kreditů**, žádná se neopakovala ani neopravovala. Stav účtu před a po: 117 494 → 117 962 použitých kreditů z 121 359.
+
+Převod jako v oddílu 62: z každé čtvrtiny listu se vzala souvislá oblast odlišná od pozadí listu, výřez s okrajem 40 px vložený doprostřed čtverce 1024 × 1024 vyplněného barvou pozadí listu, uložený jako `branding/hnizdo/predmet-<id>.png`. Předměty `predmet-*.png` bere `scripts/hnizdo-art.py` sám (bez úpravy skriptu), `python3 scripts/hnizdo-art.py predmet-vonave-bylinky predmet-polstarek …` z nich udělal `icons/hnizdo/predmet-<id>.webp`: vyříznuté pozadí, oříznuté a vycentrované ve čtverci 256 × 256, průhledné, 12–21 kB. Na světlém (`#f5efe4`) i tmavém (`#1f2226`) pozadí bez tmavých lemů, žádná nepotřebuje režim `STICKER`.
+
+| č. | soubor | předmět | list |
+| --- | --- | --- | --- |
+| 1994 | `predmet-vonave-bylinky.webp` (21 kB) | Kytička z bylinek | E |
+| 1995 | `predmet-polstarek.webp` (13 kB) | Mechový polštářek | E |
+| 1996 | `predmet-pernikove-srdce.webp` (15 kB) | Perníkové srdce | E |
+| 1997 | `predmet-hribek.webp` (15 kB) | Hříbek | E |
+| 1998 | `predmet-sisky.webp` (21 kB) | Šišky | F |
+| 1999 | `predmet-hvezdicky.webp` (12 kB) | Hvězdičky | F |
+| 2000 | `predmet-zvonek-zlaty.webp` (15 kB) | Zlatý zvonek | F |
+| 2001 | `predmet-musle.webp` (14 kB) | Mušle | F |
+| 2002 | `predmet-dyne.webp` (16 kB) | Dýně | G |
+| 2003 | `predmet-listi.webp` (12 kB) | Podzimní listí | G |
+| 2004 | `predmet-kraslice.webp` (17 kB) | Kraslice | G |
+| 2005 | `predmet-lampion.webp` (12 kB) | Lampion | G |
+
+Každý list níže obsahuje celý prompt tak, jak šel do uzlu (čtyři ikony v jednom promptu).
+
+### List E (léky, spánek, výzdoba, č. 1994–1997)
+
+Uzel `mgh2neIbrakXUUcj5zMI`, generace `nlJ1TZF37WUJY1aSAl5g`, 156 kreditů. Přiložit: uzly `kIZjuzNwsDcMdcJtTyFO` (č. 1567) a `IMefBxK8LEck0ciILlSS` (č. 1566), jen jako vzor stylu. 1 : 1, 2K, neprůhledné pozadí.
+
+```text
+Sheet of four separate cartoon sticker game icons arranged in a strict 2 × 2 grid, one icon centered in each quadrant (top left, top right, bottom left, bottom right), all four the same size, each filling about 70 % of its quadrant, with wide even empty space between them so they never touch or overlap. All four in exactly the same art style as the two attached item icons (use them ONLY as a style reference, do not copy their objects): thick dark maroon outline of the same weight on every icon, flat bold colors with simple cel shading, the same soft warm light from the upper left with a small glossy highlight, a thin cream-colored sticker border around each object. Each object seen from the front, tilted slightly at most, made of simple bold shapes that stay readable as a tiny 24 px icon, no fine details. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame, no grid lines, no dividers. No text, no letters, no numbers, no logo, no watermark. Top left: a small bundle of fresh aromatic herb sprigs, purple lavender, white yarrow flower heads and green mint leaves, tied together with a brown twine bow. Top right: a plump soft square cream linen pillow with stitched seams and four little corner tufts, a few small tufts of green moss peeking out of one seam and a tiny sprig of white flowers on top; it must read clearly as a pillow, mostly cream and beige, not a green mound. Bottom left: a gingerbread heart cookie with white icing swirls, hanging on a red ribbon loop. Bottom right: a cute small bolete mushroom with a round brown cap and a thick cream stem, with a fallen oak leaf at its base. Square image, aspect ratio 1:1, 2048 × 2048 px. --ar 1:1
+```
+
+### 1994. `predmet-vonave-bylinky.png` – Kytička z bylinek (lék na parazity)
+
+Kam: Hnízdo – lék na parazity (Tržnice, Léky; inventář pod Léky): svazeček levandule, řebříčku a máty převázaný provázkem. Na listu E vlevo nahoře, prompt výše. Ve hře `icons/hnizdo/predmet-vonave-bylinky.webp`, 21 kB.
+
+### 1995. `predmet-polstarek.png` – Mechový polštářek (spánek) – náhrada č. 663
+
+Kam: Hnízdo – předmět na spánek (zásoba, odměny, obchod): krémový lněný polštářek se švy a střapečky v rozích, z jednoho švu vykukuje trs mechu, navrchu kvítek. **Nahrazuje č. 663** (zelený mechový kopeček, pletl se s materiálem `predmet-mech`); zdroj `branding/hnizdo/predmet-polstarek.png` i `icons/hnizdo/predmet-polstarek.webp` jsou přepsané (jako u č. 1567, odvozený zdroj nahrazen), prompt č. 663 zůstává jen jako záznam. Na listu E vpravo nahoře, prompt výše. Ve hře `icons/hnizdo/predmet-polstarek.webp`, 13 kB.
+
+### 1996. `predmet-pernikove-srdce.png` – Perníkové srdce (výzdoba hnízda)
+
+Kam: Hnízdo – ozdoba na stěně dutiny: perníkové srdce s bílou polevou na červené stužce. Na listu E vlevo dole, prompt výše. Ve hře `icons/hnizdo/predmet-pernikove-srdce.webp`, 15 kB.
+
+### 1997. `predmet-hribek.png` – Hříbek (výzdoba hnízda)
+
+Kam: Hnízdo – ozdoba na mechu: hříbek s hnědým kloboukem a spadlým dubovým listem. Na listu E vpravo dole, prompt výše. Ve hře `icons/hnizdo/predmet-hribek.webp`, 15 kB.
+
+### List F (výzdoba, č. 1998–2001)
+
+Uzel `7KVSjdjZ16I4S65JfsK6`, generace `L93vJ0X7mqSjYLEW82ZF`, 156 kreditů. Přiložit: uzly `kIZjuzNwsDcMdcJtTyFO` (č. 1567) a `IMefBxK8LEck0ciILlSS` (č. 1566), jen jako vzor stylu. 1 : 1, 2K, neprůhledné pozadí.
+
+```text
+Sheet of four separate cartoon sticker game icons arranged in a strict 2 × 2 grid, one icon centered in each quadrant (top left, top right, bottom left, bottom right), all four the same size, each filling about 70 % of its quadrant, with wide even empty space between them so they never touch or overlap. All four in exactly the same art style as the two attached item icons (use them ONLY as a style reference, do not copy their objects): thick dark maroon outline of the same weight on every icon, flat bold colors with simple cel shading, the same soft warm light from the upper left with a small glossy highlight, a thin cream-colored sticker border around each object. Each object seen from the front, tilted slightly at most, made of simple bold shapes that stay readable as a tiny 24 px icon, no fine details. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame, no grid lines, no dividers. No text, no letters, no numbers, no logo, no watermark. Top left: two brown pine cones tied together with a red ribbon bow and a small holly sprig with red berries. Top right: a horizontal garland of five small golden paper stars hanging on a thin twine string, wide and drooping slightly in the middle. Bottom left: a small shiny golden bell with a red ribbon bow on top. Bottom right: a pink-cream scallop seashell and a small spiral sea snail shell lying together. Square image, aspect ratio 1:1, 2048 × 2048 px. --ar 1:1
+```
+
+### 1998. `predmet-sisky.png` – Šišky (výzdoba hnízda)
+
+Kam: Hnízdo – ozdoba: dvě šišky s červenou mašlí a snítkou cesmíny. Na listu F vlevo nahoře, prompt výše. Ve hře `icons/hnizdo/predmet-sisky.webp`, 21 kB.
+
+### 1999. `predmet-hvezdicky.png` – Hvězdičky (výzdoba hnízda, girlanda)
+
+Kam: Hnízdo – ozdoba: girlanda pěti zlatých papírových hvězdiček na provázku. Zdroj je čtvercový (čtvrtina listu), proto je zatím obyčejný předmět 256 × 256, ne široký obrázek `WIDE` jako `predmet-vlajecka`. Na listu F vpravo nahoře, prompt výše. Ve hře `icons/hnizdo/predmet-hvezdicky.webp`, 12 kB.
+
+### 2000. `predmet-zvonek-zlaty.png` – Zlatý zvonek (výzdoba hnízda)
+
+Kam: Hnízdo – ozdoba: lesklý zlatý zvonek s červenou mašlí. Jméno `predmet-zvonek-zlaty`, protože `predmet-zvonecek` je už hračka Zvoneček (č. 660, zlatý zvonek se zelenou mašlí). Na listu F vlevo dole, prompt výše. Ve hře `icons/hnizdo/predmet-zvonek-zlaty.webp`, 15 kB.
+
+### 2001. `predmet-musle.png` – Mušle (výzdoba hnízda)
+
+Kam: Hnízdo – ozdoba na mechu: růžovokrémová hřebenatka a malá spirálová ulita. Na listu F vpravo dole, prompt výše. Ve hře `icons/hnizdo/predmet-musle.webp`, 14 kB.
+
+### List G (výzdoba, č. 2002–2005)
+
+Uzel `bbZBZvUsKbs9RKxZ5NKf`, generace `W56AuQXku1YKMv4EFQcd`, 156 kreditů. Přiložit: uzly `kIZjuzNwsDcMdcJtTyFO` (č. 1567) a `IMefBxK8LEck0ciILlSS` (č. 1566), jen jako vzor stylu. 1 : 1, 2K, neprůhledné pozadí.
+
+```text
+Sheet of four separate cartoon sticker game icons arranged in a strict 2 × 2 grid, one icon centered in each quadrant (top left, top right, bottom left, bottom right), all four the same size, each filling about 70 % of its quadrant, with wide even empty space between them so they never touch or overlap. All four in exactly the same art style as the two attached item icons (use them ONLY as a style reference, do not copy their objects): thick dark maroon outline of the same weight on every icon, flat bold colors with simple cel shading, the same soft warm light from the upper left with a small glossy highlight, a thin cream-colored sticker border around each object. Each object seen from the front, tilted slightly at most, made of simple bold shapes that stay readable as a tiny 24 px icon, no fine details. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame, no grid lines, no dividers. No text, no letters, no numbers, no logo, no watermark. Top left: a small round orange pumpkin with a short stem, a curly green tendril and one green leaf. Top right: a horizontal garland of autumn leaves, orange maple, yellow birch and red oak leaves, hanging on a twine string, wide and drooping slightly in the middle. Bottom left: a decorated Easter egg, red with white folk ornaments, lying on a little tuft of green moss. Bottom right: a round red paper lantern with golden top and bottom caps, glowing softly, hanging from a short string. Square image, aspect ratio 1:1, 2048 × 2048 px. --ar 1:1
+```
+
+### 2002. `predmet-dyne.png` – Dýně (výzdoba hnízda)
+
+Kam: Hnízdo – ozdoba na mechu: malá oranžová dýně s úponkem a listem. Na listu G vlevo nahoře, prompt výše. Ve hře `icons/hnizdo/predmet-dyne.webp`, 16 kB.
+
+### 2003. `predmet-listi.png` – Podzimní listí (výzdoba hnízda, girlanda)
+
+Kam: Hnízdo – ozdoba: girlanda javorových, březových a dubových listů na provázku. Čtvercový zdroj jako č. 1999 (předmět 256 × 256, ne `WIDE`). Na listu G vpravo nahoře, prompt výše. Ve hře `icons/hnizdo/predmet-listi.webp`, 12 kB.
+
+### 2004. `predmet-kraslice.png` – Kraslice (výzdoba hnízda)
+
+Kam: Hnízdo – ozdoba na mechu: červená kraslice s bílými lidovými ornamenty na trsu mechu. Na listu G vlevo dole, prompt výše. Ve hře `icons/hnizdo/predmet-kraslice.webp`, 17 kB.
+
+### 2005. `predmet-lampion.png` – Lampion (výzdoba hnízda)
+
+Kam: Hnízdo – ozdoba na stěně dutiny: kulatý červený papírový lampion se zlatými víčky na provázku. Měkká záře je uvnitř krémového okraje, takže stačí obvyklý režim (ne `STICKER`), na světlém pozadí nezůstal tmavý lem. Na listu G vpravo dole, prompt výše. Ve hře `icons/hnizdo/predmet-lampion.webp`, 12 kB.
+
+
+## 64. Hnízdo – Luxusní karty, materiály a rub (č. 2006–2017)
+
+**Stav: vygenerováno a zapojeno (6. 12. 2026).** Podklady deseti stylů nejvyšší vzácnosti **Luxusní** (`nest-card-luxus.js`, `docs/SOVICKA.md` oddíl 24) a její rub. **Záměrně jiná sada promptů než zbytek dokumentu**: žádný kreslený styl, žádná příloha `branding/sova-original.jpg`, žádné postavy ani ornamenty. Jsou to klidné fotografie povrchu materiálu (makro produktové fotografie), přes které plátno kreslí tvora, vlasový rám, kovové jméno a panely. Ostatní nové styly 46–75 z téhož dne se kreslí jen kódem a obrázky nemají.
+
+Vznikly v Seedream 5.5 (ElevenLabs) ve flow **„Mudrlant – Luxusní karty“ `hMLGFWm65AZ41x6Xm9vq`**, **čtyři materiály na list 2 × 2** (vlastní rozměr 2000 × 2800, 2K, neprůhledné pozadí, jedna varianta, bez příloh). Celkem **3 generace po 196 kreditech = 588 kreditů**, žádná se neopakovala ani neopravovala. Stav účtu před: 117 962 použitých kreditů z 121 359.
+
+Zdrojové listy jsou uložené jako `branding/karty/luxus-list-{a,b,c}.jpg` (2000 × 2800, JPEG q88). Převod: mezery listů leží na x ≈ 992–1008 a y ≈ 1394–1411; z každé čtvrtiny se vzal výřez s okrajem 30 px od kraje listu a od mezer, uprostřed oříznutý na poměr karty 5 : 7, a uložil se jako WebP q80 ve velikosti 720 × 1008 (karta ho roztáhne na 1080 × 1512; materiál je jemný a klidný, větší rozlišení nebylo potřeba). Rub je 480 × 672 jako ostatní ruby (oddíl 61), WebP q95 (při q80 měl černý lak jen 8 kB a ztrácel vločky). Podklady se načtou líně, nejsou v předem ukládaném seznamu `sw.js`. Do načtení kreslí plátno přechod v barvách materiálu.
+
+| č. | soubor | materiál | list |
+| --- | --- | --- | --- |
+| 2006 | `icons/karty/luxus-chrom.webp` (12 kB) | Černý chrom | A vlevo nahoře |
+| 2007 | `icons/karty/luxus-zlato.webp` (43 kB) | Zlato | A vpravo nahoře |
+| 2008 | `icons/karty/luxus-stribro.webp` (28 kB) | Stříbro | A vlevo dole |
+| 2009 | `icons/karty/luxus-platina.webp` (165 kB) | Platina | A vpravo dole |
+| 2010 | `icons/karty/luxus-obsidian.webp` (41 kB) | Obsidián | B vlevo nahoře |
+| 2011 | `icons/karty/luxus-perlet.webp` (27 kB) | Perleť | B vpravo nahoře |
+| 2012 | `icons/karty/luxus-ruzovezlato.webp` (62 kB) | Růžové zlato | B vlevo dole |
+| 2013 | `icons/karty/luxus-karbon.webp` (62 kB) | Karbon | B vpravo dole |
+| 2014 | `icons/karty/luxus-mramor.webp` (25 kB) | Mramor se zlatem | C vlevo nahoře |
+| 2015 | `icons/karty/luxus-titan.webp` (79 kB) | Titan | C vpravo nahoře |
+| 2016 | `icons/textury/karta-rub-luxus.webp` (27 kB) | Rub Luxusní: černý klavírní lak se zlatými vločkami | C vlevo dole |
+| 2017 | (nepoužito) | Slonovinová kůže, rezerva pro případný další materiál | C vpravo dole |
+
+Platina má velký soubor kvůli jemné pískované struktuře; je pod limitem testů 350 kB a načítá se jen s kartou.
+
+Každý list níže obsahuje celý prompt tak, jak šel do uzlu. Společný úvod je na všech třech listech stejný, liší se jen popisy čtyř čtvrtin.
+
+### List A (č. 2006–2009)
+
+Uzel `pk0Wjtxk1rssjHnylNpq`, generace `XF5s9VVjtpBUQeSSMGCf`, 196 kreditů. Bez příloh. Vlastní rozměr 2000 × 2800, 2K, neprůhledné pozadí.
+
+```text
+Sheet of four separate luxury material surface photographs arranged in a strict 2 × 2 grid of four equal portrait rectangles (top left, top right, bottom left, bottom right), each rectangle filled completely edge to edge with one material, flat straight-on view, no perspective, separated by thin straight pure black gaps. Each rectangle is a calm, minimalist, premium surface meant as the background of an elegant collectible card: even soft studio lighting with one gentle diagonal highlight, very fine realistic detail, large calm areas, nothing lying on the surface. No objects, no ornaments, no frames, no figures, no animals, no people, no characters, no text, no letters, no numbers, no logos, no watermark. Photorealistic macro material photography, high-end product design, restrained and elegant. Top left: polished black chrome metal, deep mirror-like black with soft smoky graphite reflections and one smooth silvery highlight band, a slight gradient from near-black to dark graphite. Top right: solid brushed yellow gold, very fine straight horizontal brushing lines, warm rich 18-carat gold with a soft bright highlight and deeper amber-gold shading towards the edges. Bottom left: sterling silver with a very fine satin brushed finish, cool bright white-silver with soft grey shading and a gentle diagonal reflection. Bottom right: matte satin platinum, cool pale grey-white metal with a fine soft bead-blasted texture, very subtle and even, with a faint cool blue-grey tint. Portrait image, 2000 × 2800 px.
+```
+
+### List B (č. 2010–2013)
+
+Uzel `q8EQAY9QHJ1i3uaAiyrk`, generace `XMy6RvacfJETPP1NIu1e`, 196 kreditů. Nastavení jako list A.
+
+```text
+Sheet of four separate luxury material surface photographs arranged in a strict 2 × 2 grid of four equal portrait rectangles (top left, top right, bottom left, bottom right), each rectangle filled completely edge to edge with one material, flat straight-on view, no perspective, separated by thin straight pure black gaps. Each rectangle is a calm, minimalist, premium surface meant as the background of an elegant collectible card: even soft studio lighting with one gentle diagonal highlight, very fine realistic detail, large calm areas, nothing lying on the surface. No objects, no ornaments, no frames, no figures, no animals, no people, no characters, no text, no letters, no numbers, no logos, no watermark. Photorealistic macro material photography, high-end product design, restrained and elegant. Top left: polished black volcanic obsidian glass, deep glossy black with a few subtle smooth curved conchoidal reflections and a faint dark green-grey sheen. Top right: mother-of-pearl nacre surface, soft luminous cream white with gentle shifting iridescent pink, mint and pale blue tones in fine wavy natural layers, delicate and calm. Bottom left: brushed rose gold metal, warm pink-copper gold with very fine straight vertical brushing lines and a soft blush highlight. Bottom right: glossy carbon fiber twill weave under clear lacquer, dark charcoal black, a small fine regular diagonal woven pattern with subtle silver-grey highlights. Portrait image, 2000 × 2800 px.
+```
+
+### List C (č. 2014–2017)
+
+Uzel `cnc2FdYgEl71l4tuwvPS`, generace `neFaKVluNkSxyZfQihRQ`, 196 kreditů. Nastavení jako list A.
+
+```text
+Sheet of four separate luxury material surface photographs arranged in a strict 2 × 2 grid of four equal portrait rectangles (top left, top right, bottom left, bottom right), each rectangle filled completely edge to edge with one material, flat straight-on view, no perspective, separated by thin straight pure black gaps. Each rectangle is a calm, minimalist, premium surface meant as the background of an elegant collectible card: even soft studio lighting with one gentle diagonal highlight, very fine realistic detail, large calm areas, nothing lying on the surface. No objects, no ornaments, no frames, no figures, no animals, no people, no characters, no text, no letters, no numbers, no logos, no watermark. Photorealistic macro material photography, high-end product design, restrained and elegant. Top left: polished white Calacatta marble, mostly calm white with soft grey veining and a few thin elegant veins of real gold leaf running diagonally through it. Top right: brushed titanium, cool dark grey metal with fine straight brushing lines and a very subtle heat-tinted gradient of muted blue and bronze along one edge. Bottom left: deep black piano lacquer with a very fine sparse scattering of tiny gold flakes, mirror-smooth and calm. Bottom right: ivory white satin leather with a fine natural grain, soft and warm. Portrait image, 2000 × 2800 px.
+```
+
+Na kartě se materiál nikdy neukazuje sám: plátno přes něj kreslí vinětaci, dvojitý vlasový rám v barvě kovu (zlato, stříbro, růžové zlato, grafit, bronz), tvora, jméno kovovým přechodem a jemnou podložku textů. Světlé materiály (zlato, stříbro, platina, perleť, růžové zlato, mramor) mají tmavé písmo, tmavé (chrom, obsidián, karbon, titan) světlé písmo; drobný text má jemnou auru, aby zůstal čitelný přes odlesk.

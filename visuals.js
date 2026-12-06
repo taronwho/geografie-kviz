@@ -133,6 +133,8 @@
         return element;
     };
 
+    // Výška nad osou: legenda (12 px), mezera a pruhy či bod události (nejvýš 51 px nad osou)
+    const TIMELINE_ABOVE = 67;
     // Časová osa: roky na ose, život a doba vlády (úřadu, trvání) jako pruhy, událost jako bod
     // a pro orientaci pár obecně známých událostí v okolí
     const renderTimeline = async (container, spec) => {
@@ -140,15 +142,17 @@
         const height = Math.round(container.clientHeight) || 224;
         const layout = buildTimeline(spec, width);
         const svg = svgElement('svg', { viewBox: `0 0 ${width} ${height}`, class: 'absolute inset-0 h-full w-full', 'aria-hidden': 'true' });
-        // Na nízkém panelu (malý telefon) se popisky stáhnou k ose a legenda k hornímu okraji, ať se dva řádky událostí vejdou
+        // Na nízkém panelu (malý telefon) se popisky stáhnou k ose, ať se dva řádky událostí vejdou
         const tight = height < 160;
-        const legendY = tight ? 4 : 12;
         const anchorGap = tight ? 43 : 46;
         const rowGap = tight ? 13 : 15;
         const rows = layout.anchors.length ? Math.max(...layout.anchors.map(anchor => anchor.row)) + 1 : 0;
         const below = rows ? anchorGap + (rows - 1) * rowGap + 4 : 36;
-        const above = legendY + 12 + 4 + 51;
-        const axisY = Math.max(above, Math.min(Math.round(height * 0.58), height - below));
+        // Legenda, pruhy, osa a události drží pohromadě a celek je svisle uprostřed plochy: na vysokém panelu (výsledek) jinak
+        // zůstala legenda nahoře sama a pod ní prázdné místo, pruh života byl až dole pod přilepeným tlačítkem Další
+        const above = TIMELINE_ABOVE + 4;
+        const axisY = Math.max(above, TIMELINE_ABOVE + Math.round((height - TIMELINE_ABOVE - below) / 2));
+        const legendY = axisY - TIMELINE_ABOVE;
         svg.appendChild(svgElement('line', { x1: 12, x2: width - 12, y1: axisY, y2: axisY, 'stroke-width': 2, class: 'stroke-slate-400 dark:stroke-slate-500' }));
         // Osa bez letopočtů: aspoň směr času
         if (spec.blind) {
@@ -168,7 +172,7 @@
             const barHeight = bar.kind === 'life' ? 12 : 24;
             svg.appendChild(svgElement('rect', {
                 x: bar.x, y, width: Math.max(bar.width, 4), height: barHeight, rx: 4,
-                class: bar.kind === 'life' ? 'fill-amber-300 dark:fill-amber-800' : 'fill-amber-500 dark:fill-amber-500'
+                class: bar.kind === 'life' ? 'fill-amber-300 dark:fill-amber-700' : 'fill-amber-500 dark:fill-amber-500'
             }));
         }
         for (const point of layout.points) {
@@ -187,7 +191,7 @@
         }
         // Popisky pruhů
         const legend = [];
-        if (layout.bars.some(bar => bar.kind === 'life')) legend.push(['fill-amber-300 dark:fill-amber-800', 'život']);
+        if (layout.bars.some(bar => bar.kind === 'life')) legend.push(['fill-amber-300 dark:fill-amber-700', 'život']);
         if (layout.bars.some(bar => bar.kind !== 'life')) legend.push(['fill-amber-500', spec.spanLabel || 'vláda']);
         legend.forEach(([fill, text], index) => {
             const x = 14 + index * 78;

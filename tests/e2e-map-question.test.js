@@ -41,9 +41,10 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
     t.after(async () => { await browser.close(); server.close(); });
 
     // gap = počítadlo otázek do další otázky na mapě (10 = hned další vhodná otázka je na mapě)
-    const open = async ({ width = 390, height = 780, colorScheme = 'light', variant = 'choices', gap = 10, categories = ['mesto'], storage = {}, hasTouch = false } = {}) => {
+    const open = async ({ width = 390, height = 780, colorScheme = 'light', variant = 'choices', gap = 10, categories = ['mesto'], storage = {}, hasTouch = false, now = '2026-11-04T12:00:00', share = null } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme, hasTouch });
-        await context.clock.setFixedTime(new Date('2026-11-04T12:00:00'));
+        await context.clock.setFixedTime(new Date(now));
+        if (share !== null) await context.addInitScript((value) => { window.MUDRLANT_MAP_SHARE = value; }, share);
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
         await context.addInitScript((entries) => {
             if (sessionStorage.getItem('seeded')) return;
@@ -304,7 +305,7 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
         await context.close();
     });
 
-    await t.test('dnešní otázky a procvičování chyb otázku na mapě nemají, počítadlo se nemění', async () => {
+    await t.test('dnešní otázky před DAILY_MAPS_FROM a procvičování chyb otázku na mapě nemají, počítadlo se nemění', async () => {
         const { context, tab, problems } = await open({ storage: { 'mudrlant.mistakes': JSON.stringify(['zemepis:Q5000', 'zemepis:Q64']) } });
         await nav.daily(tab, 'zemepis');
         await tab.waitForSelector('[data-action="choice"]', { timeout: 30000 });
@@ -316,6 +317,28 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
         await tab.waitForSelector('[data-action="choice"]', { timeout: 30000 });
         assert.equal(await tab.$('[data-action="map-confirm"]'), null);
         assert.equal(await stored(tab, 'mudrlant.mapGap'), 10);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('dnešní otázky od DAILY_MAPS_FROM: otázka na mapě podle semínka dne, počítadlo tréninku se nemění', async () => {
+        const { context, tab, problems } = await open({ now: '2026-12-08T12:00:00', share: 1 });
+        await nav.daily(tab, 'zemepis');
+        await tab.waitForSelector('[data-action="map-confirm"]', { timeout: 30000 });
+        assert.equal(await stored(tab, 'mudrlant.mapGap'), 10);
+        // Jako v tréninku: bez možností, tip klepnutím a body podle vzdálenosti (nejvýš 4)
+        const { data } = await session(tab);
+        assert.deepEqual(data.question.choices, []);
+        assert.equal(await tab.$('[data-action="choice"]'), null);
+        await waitForMap(tab);
+        const target = await screenPoint(tab, data.question.map.lat, data.question.map.lon);
+        await tab.mouse.click(target.x, target.y);
+        await tab.click('[data-action="map-confirm"]');
+        await waitForMap(tab, '#map-guess');
+        const { round } = await session(tab);
+        assert.equal(round.map.points, 4);
+        assert.equal(round.points, 4);
+        assert.match(await tab.textContent('[data-verdict]'), /Trefa! \+4 body/);
         assert.deepEqual(problems, []);
         await context.close();
     });

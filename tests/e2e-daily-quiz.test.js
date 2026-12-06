@@ -519,6 +519,46 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         await second.context.close();
     });
 
+    await t.test('od DAILY_MAPS_FROM i otázka Ukaž na mapě: tip, potvrzení, body do kvízu (nejvýš 4) a další otázka', async () => {
+        const { context, tab, log } = await setup(browser, {});
+        await context.addInitScript(() => { window.MUDRLANT_MAP_SHARE = 1; });
+        await tab.clock.setFixedTime(new Date('2026-12-08T10:00:00Z'));
+        await tab.reload();
+        await tab.waitForSelector('#quiz-card', { timeout: 30000 });
+        await tab.click('#quiz-card');
+        await tab.waitForSelector('[data-action="quiz-start"]');
+        await tab.click('[data-action="quiz-start"]');
+        // Otázky témat, jejichž položka na mapu nejde, zůstanou s možnostmi; první vhodná je na mapě
+        let index = 0;
+        for (; index < 10; index++) {
+            await tab.waitForSelector('[data-action="map-confirm"], [data-action="choice"]', { timeout: 60000 });
+            if (await tab.$('[data-action="map-confirm"]')) break;
+            await answer(tab, { correct: true, next: false });
+            await tab.click('[data-action="next"]');
+        }
+        assert.ok(index < 10, 'aspoň jedna otázka na mapě');
+        assert.match(await compact(tab, '#status-text'), new RegExp(`Kvíz dne · ${index + 1}/10`));
+        // Jako v tréninku: jen klepnutí na mapu, žádné možnosti ani nápovědy
+        const shown = await session(tab);
+        assert.equal(shown.question.type, 'map');
+        assert.deepEqual(shown.question.choices, []);
+        assert.equal(await tab.$('[data-action="choice"]'), null);
+        assert.equal(await tab.$('[data-action="hint"]'), null);
+        assert.ok(await tab.isDisabled('[data-action="map-confirm"]'));
+        assert.match(await tab.textContent('[data-map-tiers-toggle]'), /Plné 4 body do/);
+        await fitsScreen(tab, 'otázka na mapě v Kvízu dne');
+        const map = await tab.locator('[data-map-question]').boundingBox();
+        await tab.mouse.click(map.x + map.width / 2, map.y + map.height / 2);
+        await tab.click('[data-action="map-confirm"]');
+        await tab.waitForSelector('[data-action="next"]', { timeout: 30000 });
+        const store = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.dailyQuiz')));
+        assert.equal(store.attempt.results.length, index + 1);
+        assert.ok(store.attempt.results[index].points >= 0 && store.attempt.results[index].points <= 4);
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
+        await context.close();
+    });
+
     await t.test('starší databáze bez Kvízu dne: hraje se v zařízení, pořadí jen hlásí nedostupnost', async () => {
         const db = newDb();
         db.missing = true;

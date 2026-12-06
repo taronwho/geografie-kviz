@@ -363,8 +363,12 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             if (tod === 'den') {
                 await tab.click('[data-nest-stage] [data-action="nest-switch"][data-to="nest"]');
                 await tab.waitForSelector('#nest-screen [data-nest-stage] .hn-leaf');
-                await tab.waitForTimeout(400);
-                await tab.evaluate(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; }));
+                // Posun mezi místy musí doběhnout (fotí se skutečná scéna); vánoční světýlka vedou i za listy (list v popředí je
+                // správně zakryje), při porovnání výřezu s pozadím se proto výzdoba i ostatní živé vrstvy schovají
+                await tab.waitForTimeout(1800);
+                await tab.evaluate(() => document.querySelectorAll('#nest-screen [data-nest-decor], #nest-screen .hn-amb > :not(.hn-leaf), #nest-screen [data-action="nest-switch"]').forEach(el => el.style.setProperty('visibility', 'hidden')));
+                // Houpání v klidové poloze: listy mají zápornou prodlevu (hn-a1…), čas 0 by je zastavil uprostřed pohybu
+                await tab.evaluate(() => document.getAnimations().forEach(a => { a.pause(); const t = a.effect ? a.effect.getTiming() : {}; const d = t.delay || 0; const len = typeof t.duration === 'number' ? t.duration : 0; a.currentTime = d < 0 && len ? ((len - (-d % len)) % len) : 0; }));
                 const rects = await tab.$$eval('#nest-screen .hn-leaf', els => els.map(el => { const r = el.getBoundingClientRect(); const s = el.closest('[data-nest-stage]').getBoundingClientRect(); const x = Math.max(r.left, s.left); const y = Math.max(r.top, s.top); return { x, y, width: Math.min(r.right, s.right) - x, height: Math.min(r.bottom, s.bottom) - y }; }));
                 assert.equal(rects.length, 3, 'tři listy v dubu');
                 for (const clip of rects) {
@@ -382,7 +386,9 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
                         return { mean: sum / (p.length / 4), max };
                     }, [shown.toString('base64'), hidden.toString('base64')]);
                     await scratch.close();
-                    assert.ok(diff.mean < 3 && diff.max < 40, `výřez listu sedí na pozadí (${JSON.stringify(clip)}: ${JSON.stringify(diff)})`);
+                    // Skutečná scéna (dřív se omylem fotila kopie v posunu): výřez a pozadí se mohou lišit o zlomek pixelu, na ostrých
+                    // hranách kůry pak jednotlivé pixely vyjdou o víc; průměr hlídá, že výřez sedí
+                    assert.ok(diff.mean < 4 && diff.max < 80, `výřez listu sedí na pozadí (${JSON.stringify(clip)}: ${JSON.stringify(diff)})`);
                 }
                 await shot(tab, 'dub-listy-den-vanoce');
             }
@@ -559,12 +565,16 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await tab.waitForSelector('#nest-screen [data-nest-stage]');
             await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
             await closeEvents(tab);
-            // V dubu doprava už nic není: pružně se vrátí, zůstane dub
+            // Z dubu (první místo) doprava dokola na poslední místo v pořadí, cedulkou zpátky do dubu
             b = await stageBox();
             await touchSwipe(b.x + b.width * 0.15, b.x + b.width * 0.75, b.y + b.height * 0.55);
-            await tab.waitForTimeout(500);
-            assert.ok(await tab.$('#nest-screen'), `${label}: na kraji pořadí zůstane dub`);
+            await tab.waitForSelector(`#nest-${order[order.length - 1]} [data-nest-stage]`);
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+            await closeEvents(tab);
             assert.equal(await tab.evaluate(() => getComputedStyle(document.querySelector('[data-nest-screen]')).transform), 'none', `${label}: obrazovka se vrátí na místo`);
+            await tab.click('[data-nest-screen] [data-action="nest-switch"][data-to="nest"]');
+            await tab.waitForSelector('#nest-screen [data-nest-stage]');
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
             // Klepnutí na tvora (vejce) dál funguje
             assert.equal(await tab.$('#nest-screen [data-nest-fx] .hn-hearts'), null, `${label}: srdíčka až po klepnutí`);
             await tab.click('#nest-screen [data-nest-creature]');
@@ -601,7 +611,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await closeEvents(tab);
             assert.equal(await tab.$('[data-action="nest-switch"][data-to="krmitko"]'), null, 'bez cedulky krmítka');
             assert.equal(await tab.$$eval('#nest-screen [data-place-dots] .hn-dot', els => els.length), 3, 'tečky jen dub, lípa, skála');
-            // Ze skály doleva už nikam
+            // Ze skály doleva dokola do dubu (krmítko bez tvora se přeskočí)
             await tab.click('[data-action="nest-switch"][data-to="skala"]');
             await tab.waitForSelector('#nest-skala [data-nest-stage]');
             await closeEvents(tab);
@@ -610,8 +620,11 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await tab.mouse.down();
             await tab.mouse.move(b.x + b.width * 0.1, b.y + b.height * 0.5, { steps: 6 });
             await tab.mouse.up();
-            await tab.waitForTimeout(400);
-            assert.ok(await tab.$('#nest-skala'), 'za skálou není prázdné krmítko');
+            // Za skálou není prázdné krmítko: dokola zpátky do dubu
+            await tab.waitForSelector('#nest-screen [data-nest-stage]');
+            await tab.waitForFunction(() => !document.querySelector('.hn-switch'), null, { timeout: 5000 });
+            assert.equal(await tab.$('#nest-krmitko'), null, 'za skálou není prázdné krmítko');
+            await closeEvents(tab);
             // Sovi les: hýlek Do krmítka → krmítko je zpátky a hráč v něm
             await tab.click('[data-action="nest-forest"]');
             await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="hyl"]');

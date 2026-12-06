@@ -534,7 +534,7 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   objevených. Neobjevené druhy ani barvy se neukazují a celkový počet taky ne: co se dá ještě sehnat, má být vždycky překvapení
   (přání hráče 30. 11. 2026; dřív siluety s otazníkem a X/Y). Sova se počítá od vylíhnutí, super tvor v barvě, ve které dospěl (mladý jen
   odhalí druh). Záznam `state.al` (`druh` a `druh|barva` → první den) se ukládá při `settle`, při sloučení se sjednotí (dřívější
-  den) a zůstane, i když tvor zmizí. **Výměna mezi hráči** se zatím nedělá; data na ni jsou připravená: barva je vlastnost tvora
+  den) a zůstane, i když tvor zmizí. **Výměna mezi hráči** je navržená v oddílu 33 (za vypínačem): barva je vlastnost tvora
   (`c.col`), takže se dá předat s ním, a album jsou jen klíče, které výměna může přidat.
 - **Starší uložení** (verze 4): super vzácný tvor, který dospěl dřív, dostane `col: 'puvodni'` (vypadá stejně jako dosud), mladší
   se zbarví v dospělosti. Nová pole (`c.tr`, `c.col`, `al`) jsou nepovinná, `parse` zahodí neznámé barvy a cizí předměty,
@@ -892,7 +892,31 @@ nekupuje se a nic se neztrácí.
   „omezit pohyb“ jen prolnutí). **V okně karty** (vrstvy nad plátnem): galaxie se pomalu otáčí a hvězdy v rámu blikají, přes zrcadla
   přejíždí odlesk, občas blikne blesk a krystaly jiskří, voda teče a duha se třpytí, listí se třpytí a drahokamy pulzují; sdílený
   PNG je statický se statickými jiskrami. Vývojář je vybere v mřížce stylů a ukáže v odhalení jako ostatní.
-- **9 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná, Mega vzácná. Zařazení
+- **Víc stylů v každé vzácnosti (6. 12. 2026, přání hráče)**: 30 nových stylů kreslených jen kódem (žádný obrázek, žádné kredity),
+  čísla 46–75 (36–45 mají vaječné styly). Základní 46–50 jsou další scény jediné šablony Základní v `nest-card-styles.js` (Hory,
+  Moře, Sníh, Pole, Noc). Ostatní jsou v `nest-card-more.js` se společnou kostrou (štítek vzácnosti, okno nebo záře tvora, jméno,
+  podtitul, dva panely s vlastnostmi a talentem): Obyčejná 51–55 Modrotisk, Kostkovaný ubrus, Origami, Školní tabule, Lidový ornament;
+  Epická 56–60 Kaleidoskop, Neonová noc, Modrý porcelán, Paví pera, Papírové lucerny; Legendární 61–65 Opál, Smaragdová fólie,
+  Ohňostroj, Zlatý list, Duhový hranol; Extrémně vzácná 66–70 Lávový proud, Svítící hlubina, Ledovcová jeskyně, Korálový útes,
+  Fata morgána; Neuvěřitelně vzácná 71–75 Černá díra, Zatmění Slunce, Supernova, Prstence Saturnu, Kometa. Nové Extrémně
+  a Neuvěřitelně vzácné styly mají v okně živou vrstvu `glint` (jiskry v rozích a u tvora, občas přejede lesk). Počty stylů:
+  Základní 5 → 10, Obyčejná 5 → 10, Neobvyklá 5, Vzácná 4, Epická 3 → 8, Legendární 3 → 8, Extrémně vzácná 3 → 8, Neuvěřitelně
+  vzácná 2 → 7, Mega vzácná 5. Šance vzácností se nemění, styly uvnitř vzácnosti mají stejnou šanci; Album stylů je bere z tabulky.
+- **Luxusní (6. 12. 2026, přání hráče)**: samostatná nejvyšší, 10. vzácnost (id `luxus`) s 10 styly 76–85 (`nest-card-luxus.js`):
+  **Černý chrom, Zlato, Stříbro, Platina, Obsidián, Perleť, Růžové zlato, Karbon, Mramor se zlatem, Titan**. Střídmé a minimalistické,
+  bez postav a figur: fotografický podklad materiálu (`icons/karty/luxus-*.webp`, `docs/OBRAZKY.md` oddíl 64, vlastní sada
+  promptů, ne kreslený styl her; načte se líně), dvojitý vlasový rám s kosočtverci v rozích, nahoře LUXUSNÍ a název materiálu
+  (Cinzel), tvor s měkkým stínem, jméno kovovým přechodem (Cormorant), jemný panel s vlastnostmi jako kovové kosočtverce, talentem
+  a oborem. Šance **0,01 % (1 : 10 000) u každého tvora stejně**; ubralo se jen 0,01 z nejběžnější vzácnosti sloupce (Základní
+  55 → 54,99, 35 → 34,99, 20 → 19,99, 10 → 9,99, u třpytivé Obyčejná 5 → 4,99), ostatní vzácnosti beze změny, každý sloupec 100 %.
+  Pojistka na ni neplatí, leštěním nejde. Štítek šampaňský kovový přechod (`.hn-tier-luxus`). **Rub**: černý klavírní lak se
+  zlatými vločkami (`icons/textury/karta-rub-luxus.webp`, č. 2016) s pomalejším třpytem. **Odhalení** je schválně elegantnější
+  a tišší než u Mega vzácné: žádné paprsky, déšť ani stoupající jiskry; karta při otočení potichu ztmavne (`.hn-reveal-hush`), přes
+  líc pomalu přejedou dva kovové odlesky (`.hn-reveal-sheen`) a nápis LUXUSNÍ má kovový přechod; při „omezit pohyb“ jen prolnutí.
+  V okně karty živá vrstva `lux`: široký a úzký kovový odlesk přejedou jednou za devět vteřin (při „omezit pohyb“ klidný šikmý lesk).
+  **Jiný způsob získání** zatím není, jen los. Návrh na později: jednorázová luxusní karta za milník Alba stylů (např. 50 objevených
+  stylů), nebo luxusní karta jako výjimečná odměna balíčků karet (ty staví jiná větev, proto se jich tato změna nedotkla).
+- **10 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná, Mega vzácná, Luxusní. Zařazení
   stylů je **jediná tabulka `STYLE_TIER`** v `nest-cards.js` (id stylu → vzácnost, číslo návrhu v komentáři). Přesun stylu = přepsat
   řádek; šance platí pro vzácnost, uvnitř vzácnosti mají styly stejnou šanci, nápisy vzácnosti na kartách (Hologram, Ražba, 26–30) se
   berou z tabulky. Prázdná vzácnost (kdyby tabulka přesunula všechny její styly) předá šanci nejbližší nižší.
@@ -900,7 +924,7 @@ nekupuje se a nic se neztrácí.
   35/28/20/10/5/1,6/0,3/0,1, super tvor v běžné barvě 20/25/25/16/9,5/3,6/0,7/0,2, vzácná barva 10/18/25/24/15/6,5/1,2/0,3,
   třpytivá barva či vzor 0/5/20/30/25/15/3,5/1,5 (od 1. 12. 2026 s Mega vzácnou: sova běžná 55/25/12/5/2,3/0,6/0,075/0,02/0,005,
   sova vzácná 35/28/20/10/5/1,6/0,28/0,1/0,02, super tvor 20/25/25/16/9,5/3,6/0,66/0,2/0,04, vzácná barva
-  10/18/25/24/15/6,5/1,12/0,3/0,08, třpytivá 0/5/20/30/25/15/3,2/1,5/0,3). Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
+  10/18/25/24/15/6,5/1,12/0,3/0,08, třpytivá 0/5/20/30/25/15/3,2/1,5/0,3). Od 6. 12. 2026 přibyl 10. sloupec Luxusní 0,01 a první nenulová vzácnost každého sloupce je o 0,01 menší. Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
 - **Kdy karta padne**: jednou, když tvor dospěje (los `d`, styl se nasadí), druhý los za **milník** (Pouto 5 nebo obor ★★★ Mistr, los
   `m`, nejvýš jednou; hráč při odhalení vybere Nasadit, nebo Ponechat dosavadní). Los je ze semínka hráče a id tvora (stejný na všech
   zařízeních, nejde přelosovat). Vzpomínky a mláďata se nelosují; mládě má do dospělosti náhled v jednom ze Základních stylů.
@@ -1269,7 +1293,7 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
   fáze s nádechem barvy a s vlastní pózou karty: oči, mrknutí, od mláděte křídla, zrcadlově, větší, náklon). Dospělá karta funguje
   jako dosud (padne v dospělosti, milník, leštění, styly).
 - **Styly a šance**: karty vajec i fází losují vzácnost stylu stejně jako ostatní karty (stejné šance podle vzácnosti tvora, pojistka
-  počítá i tyto karty, Mega vzácná se stejnou šancí). Karta fáze má třídu tvora (sova běžná, sova vzácná či vzácný pták, super tvor;
+  počítá i tyto karty, Mega vzácná i Luxusní se stejnou šancí). Karta fáze má třídu tvora (sova běžná, sova vzácná či vzácný pták, super tvor;
   barva se ustálí až v dospělosti). Karta vejce má třídu podle vejce: vzácné vejce jako vzácná sova, super vejce jako super tvor
   v běžné barvě, legendární vejce jako super tvor ve vzácné barvě. Los je ze semínka hráče a id tvora (`<id>|karta|e`, `|f2`), stejný
   na všech zařízeních. Karty vajec a fází se neleští a nemění styl.
@@ -1277,7 +1301,7 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
   v dubu, Neobvyklá Sněžné hnízdo a Pouštní hnízdo, Vzácná Rákosové hnízdo u rybníka a Vánoční krmítko, Epická Skalní orlí hnízdo
   a Hnízdo v pralese, Legendární Hvězdné hnízdo a Zlaté legendární hnízdo. Karta vejce losuje v 90 % z vaječných stylů (`EGG_POOL`),
   v 10 % z běžných stylů karet (pak se kreslí v kterémkoli z 35 stylů s vejcem místo tvora). Vaječné styly nemají Základní, proto se
-  v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně a Mega vzácná vaječné styly nemají a berou běžné styly té
+  v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně, Mega vzácná a Luxusní vaječné styly nemají a berou běžné styly té
   vzácnosti. Okno Šance karty vejce ukáže obě sady dohromady (`eggChances`). Karta tvora ani leštění vaječný styl nikdy nedostanou
   (čištění stavu ho z karty tvora i z karty fáze vyhodí). V Albu stylů karet se vaječné styly ukazují jen objevené, jako ostatní.
 - **Kreslení**: pět stylů kreslí jen kód (pozadí, rám, hnízdo z tahů za vejcem a před ním, ozdoby: kapradí a rosa, kůra dubu, dubové
@@ -1346,3 +1370,126 @@ testy `tests/e2e-nest-profil.test.js` a upravené e2e testy Hnízda.)
   použité zatím jen tady.
 - **Tip Mudrlanta**: Profil tvora; tipy, které zmiňovaly stará okna (Vypustit, Sovy na větvích, Schopnosti, Strážce, Foťák, Karta
   jako skutečná, Karty vajec a věků), vedou do profilu.
+- **Tipy Mudrlanta**: Styly karet (kdo má v lese dospělého).
+
+## 26. Úroveň moudrosti dospělých v Sovím lese (6. 12. 2026)
+
+Rozhodnutí hráče: dospělí tvorové v Sovím lese se můžou dál učit. Mládě se učí doma jako potřeba navíc (oddíl 22, `EXTRA_NEEDS.uceni`),
+dospělý v lese stejnou otázkou z kvízu (stejné okno, stejná záložní otázka `learnQuestion` bez sítě) a každá správná odpověď mu
+přidá **bod moudrosti**.
+
+- **Kde**: profil sovy v lese (klepnutí na kartičku vybrané sovy, `openOwlInfo`) má blok **Úroveň moudrosti N** s hvězdičkami 1–10,
+  ukazatelem k další úrovni (`<progress>`, žádný inline styl), větou „Ještě X správných odpovědí do úrovně N+1, ta přinese …“
+  a tlačítkem **Učit se: otázka z kvízu**. Kartička sovy v lese má u jména zlatý odznak **★N** (jen když se už učila) a čepičku,
+  když se dnes ještě může učit. Sběratelská karta (`nest-card.js render`) nakreslí v pravém horním rohu malou zlatou pečeť
+  s hvězdou a číslem úrovně, nad všemi 30 styly stejně (`cardData.wisdom`, 0 = neučil se, karta beze změny; `canvas.dataset.wisdom`).
+- **Jednou denně a tvora** (`wisdomReady`: dospělý, `c.w === 'forest'`, dnes se ještě neučil). Špatná odpověď nic nebere, dá jinou
+  otázku. Samotná správná odpověď peříčka nedává (proti farmení), jen bod, naučenou větu (`c.ln`/`c.lt` jako u mláděte, tvor ji
+  pak má na kartě) a aktivitu Moudrost pro schopnosti (`addAct m`).
+- **Úrovně** (`WISDOM_XP`, body od kterých úroveň platí): 1 = 0, 2 = 2, 3 = 5, 4 = 9, 5 = 14, 6 = 20, 7 = 27, 8 = 35, 9 = 44,
+  10 = 54. Rozestupy rostou o jeden bod, úroveň 10 je asi za 54 dní učení. Úroveň 1 má každý dospělý.
+- **Dárky za úroveň** (`WISDOM_REWARDS`, přes `grant` pod klíčem `moud|tvor|úroveň`, takže každý jen jednou, i po sloučení dvou
+  zařízení): sudé úrovně peříčka (2: 3, 4: 5, 6: 8, 8: 10, 10: 20 a k tomu předmět), liché úrovně 3, 5, 7, 9 předmět z Tržnice
+  (`GAME_ITEMS.basic`, losovaný ze semínka; nad stropem běžných předmětů se promění v peříčko) a 2 peříčka.
+- **Dárky z lesa**: moudrý obyvatel nosí dárek častěji (`giftReady`): úroveň 5 a víc 30 %, úroveň 8 a víc 35 % (jinak 25 %).
+  Vyzvednutí zůstává jednou za den a tvora (`dar|tvor|den`).
+- **Uložení**: `c.mw` (body, strop 9999) a `c.mwd` (den posledního učení v lese); nepovinná pole, `parse` je zachová, `mergeCreature`
+  bere maximum bodů i pozdější den. Verze uložení se nemění (nic se nepřepočítává).
+- **Texty** podle rodu tvora (`Nest.isMasc`, sovy „ona“, raptor „on“): „Dnes už se učila/učil. Další otázka zítra.“
+- **Testy**: `tests/nest-moudrost.test.js` (úrovně, jednou denně, dárky jednou, parse a sloučení, častější dárky, HTML profilu),
+  `tests/e2e-nest-moudrost.test.js` (odznak a čepička v lese, profil na 360×640 i 390×780 světle i tmavě bez posouvání, učení
+  v prohlížeči, pečeť na kartě).
+
+## 32. Balíček karet (6. 12. 2026)
+
+Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hráč jednoho vybere a dostane jeho vejce. Logika `nest.js`
+(oddíl „Balíček karet“), HTML `nest-pack.js`, průběh okna `nest-ui.js` (`openPack`), styly `src/input.css` (`.hn-pack*`).
+
+- **Za co** (každý klíč jen jednou, i na více zařízeních):
+  - ligová sezóna, ve které hráč došel až na Mistra (celá cesta lig), klíč `liga|RRRR-MM`; za každou takovou skončenou sezónu jeden;
+    okno Ligové sezóny ukazuje ikonku balíčku u Mistra a v nadpisu „Mistr: balíček karet“ (`league-seasons.js` `packMonths`, `h.pack`);
+  - plné mistrovství tématu (5 hvězdiček), klíč `mistr|<téma>`, navíc k odznaku; v okně Mistrovství tématu u 5 hvězdiček;
+  - 365 dní série Kvízu dne (`serie|365`) a zvlášť Dnešních otázek (`dnes-serie|365`), navíc k super vzácnému vejci; v takovém
+    balíčku je jistě aspoň jeden super vzácný tvor (`PACK_MIN`);
+  - Zlatá truhla: když by jinak nedala nic, s šancí 10 % balíček (asi 5 % všech zlatých truhel, `CHEST_PACK`), klíč `zlata|n<truhla>`.
+    Truhla Mudrlanta balíček nedává.
+- **Udělení**: jen s rozehraným Hnízdem (jako ostatní odměny). Mistrovství a ligu kontroluje `app.js` `nestPacks()` po každé hře,
+  po načtení ligových sezón a chvíli po spuštění; podmínka trvá, takže kdo Hnízdo začne později, balíček dostane potom. Nový
+  balíček oslaví karta „Balíček karet“ s obrázkem obalu.
+- **Karty**: pět různých druhů losovaných při udělení ze semínka hráče a klíče (`packCards`): vzácnost 60 % běžný, 32 % vzácný, 8 %
+  super vzácný tvor (legendární jen s `LEGEND_CHANCE`), aspoň jeden vzácný; super tvor přednostně ten, kterého hráč ještě nemá.
+  Sváteční tvorové a druhy bez obrázků nepadají. Karty se uloží, takže se nedají přelosovat.
+- **Stav**: `state.bal` = klíč → `{ d: den udělení, c: [5 druhů], o: den otevření, p: vybraná karta 0–4 }`. Čištění (`cleanPacks`)
+  bere jen známé klíče, platné druhy a nejvýš 200 balíčků; `bal` se nezkracuje jako odměny `g`. Sloučení zařízení: klíče z obou
+  (nic se nezdvojí); otevřený vyhrává nad neotevřeným; když se tentýž balíček otevřel na dvou zařízeních různě, platí dřívější
+  (pak menší volba) a vejce (stejné id `packId`) dostane druh podle ní, dokud se nevylíhne.
+- **Otevření v Hnízdě**: neotevřené balíčky ukazuje cedulka s obalem vpravo nahoře ve scéně (pod cedulkami dalších míst, s počtem).
+  Okno: obal balíčku (SVG kreslené kódem, bez obrázků, barva podle důvodu) se kolébá, klepnutí ho roztrhne: zatřese se, horní pruh
+  se utrhne podél klikaté čáry (stejné SVG dvakrát, `clip-path`) a odletí, tělo sjede dolů. Pak pět karet rubem nahoru vedle sebe:
+  rub podle vzácnosti (`Cards.backOf`: běžný = Obyčejná, vzácný = Vzácná, super = Legendární), aktivní karta uprostřed, ostatní
+  zešedlé (další vpravo vykukuje); přejetí prstem (řada s přichycením), šipky nebo klávesy. Klepnutí na aktivní kartu ji otočí
+  stejnými fázemi jako nová karta tvora (`nest-reveal.js`: rub čeká a pulzuje, třes a záře, otočení, paprsky u vzácných); líc
+  ukazuje dospělého tvora, vzácnost a jméno. Vybrat jde jen otočenou kartu; dokud nejsou otočené všechny, volba se potvrdí.
+  Zavřené okno nic nevybere, balíček počká. Při „omezit pohyb“ se obal i karty jen prolnou.
+- **Co hráč dostane**: vejce vybraného tvora s druhem napevno (`openPack`; super tvor ze svého celoročního vejce). Do volného
+  hnízda (s 2 dečkami na zahřátí), jinak do skladu, i nad limit skladu. Vejce z balíčku (`c.bal = 1`) ve skladu nikdy
+  nevychladne a neroste, dokud mu hráč neuvolní místo a nevloží ho do hnízda.
+
+## 33. Výměny mezi hráči: dar kamarádovi (6. 12. 2026, za vypínačem)
+
+Hráč může darovat příteli vejce ze skladu nebo dospělého tvora ze Sovího lesa. Všechno je **za vypínačem** `Nest.TRADE_ON = false`:
+serverová část (blok 55 na konci `supabase/schema.sql`) zatím není nasazená. Ve vývojářském režimu jde výměny zapnout na zkoušku
+v Nastavení, řádek **Výměny v Hnízdě** (`localStorage` `mudrlant.dev.vymeny`, `app.js` `tradeForced`); bez nasazeného bloku 55
+okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (oddíl „Výměny mezi hráči“), okna `nest-ui.js` (`openGift`,
+`openInbox`), položka v Další `nest-profile.js` (`moreItems`, `opts.trade`), volání serveru `social.js` (`nestGift*`), napojení
+`app.js` (`deps.trade`). Testy `tests/nest-vymena.test.js`, `tests/e2e-nest-vymena.test.js`.
+
+- **Co jde darovat**: vejce ve skladu a dospělý tvor v Sovím lese (`giftKind`). Mladý tvor a tvor v hnízdě ne (potřebuje péči,
+  hnízdo se nepředává); profil řekne proč (položka v Další je šedá s důvodem). Druhy bez obrázků (`ready: false`) ne.
+- **Postup u dárce**: profil tvora › Další › **Darovat kamarádovi** › výběr přítele (jen přijatá přátelství z `friends_list`,
+  po 4 na stránce, bez posouvání) › potvrzení („Petr dostane Hůhů. U tebe zůstane vzpomínka.“) › Darovat. Vzácný dar
+  (`giftSpecial`: legendární, sváteční, super vzácný) má v potvrzení větu proč je vzácný a zaškrtávátko **Opravdu chci
+  darovat**; bez něj tlačítko nejde stisknout. Bez přihlášení okno řekne, že výměny jdou jen s účtem.
+- **Odebrání až po potvrzení serveru**: `prepareGift` jen připraví klíč a náhled, nic nemění. Teprve úspěšné `nest_gift_send`
+  zavolá `giftOut`: tvor se stane vzpomínkou (`w: 'memory'`, `end: 'gift'`, `gk` = klíč daru, `kd` = komu), ve Vzpomínkách
+  „Darováno: Petr“, v Albu sbírky zůstane. Chyba serveru (limit, ne přítel, výpadek) se ukáže v okně a tvor zůstane. Byl-li tvor
+  parťákem nebo strážcem, role se uvolní.
+- **Schránka Dárky** (okno Víc, řádek „Dárky od přátel“): dárky na cestě ke mně (Přijmout / Odmítnout) a moje dary, které nikdo
+  nepřijal (odmítnuté nebo po 30 dnech nevyzvednuté: Vzít zpět), po 2 na stránce. Přijetí: nejdřív `nest_gift_claim` na serveru,
+  pak `giftIn`; vejce jde do skladu (i nad limit, nevychladne), dospělý do Sovího lesa. Tvor si nese `dr` (den, kdy přišel)
+  a `od` (od koho). Odmítnutý dárek se vrátí dárci do jeho schránky, ten si ho vezme zpět (`giftBack`, vzpomínka ožije).
+- **Proti zneužití** (hlídá server, aplikace to jen předem řekne):
+  - jen přátelům (přijaté přátelství, ne blokovanému; blok přátelství zruší a dárky od blokovaného se ve schránce neukážou);
+  - nejvýš **3 dary denně** (pražský den, `GIFT_DAY_MAX`), u příjemce nejvýš 20 nevyzvednutých dárků;
+  - tvora z dárku **30 dní nejde darovat dál** (`GIFT_REGIFT_DAYS`, v aplikaci podle `c.dr`, na serveru podle přijatých darů
+    i podle `dr` v Hnízdě v účtu), tentýž tvor nemůže být na cestě dvakrát;
+  - obsah dárku bere server z Hnízda uloženého v účtu (`bonus_progress.data.hnizdo.c[id]`, blok 52), ne od aplikace: podvržený
+    tvor, barva nebo moudrost neprojde. Tvor, který ještě není v účtu, se nepošle („Zkus to za chvíli.“);
+  - vzácné dary s potvrzením zaškrtnutím (viz výše).
+- **Idempotentní klíče, nic se nezdvojí**:
+  - klíč daru `giftKey` = `<id tvora>-<otisk semínka, id a dne, kdy tvor přišel>`: stejný na všech zařízeních (semínko se slučuje),
+    server má `unique (from_id, gift_key)`. Druhé zařízení, které chce tentýž tvor darovat (i jinému příteli), dostane zpět
+    původní dar (`dup`) a tvora odebere s ním. Tvor, který se vrátil jako nový dárek, má nové `dr`, a tedy nový klíč;
+  - přijetí má pevný klíč odměny `vym|<id dárku>` (prázdná odměna v `g`), vzetí zpět `vymz|<id dárku>`: podruhé nic nepřidají;
+  - id přijatého tvora je původní id (volné, nebo vlastní darovaná vzpomínka, která se tím vrací), jinak odvozené z id dárku
+    (`incomingId`), takže dvě zařízení dají tvorovi stejné id a sloučení ho spojí;
+  - sloučení (`mergeCreature`): darovaný tvor (`end: 'gift'`) zůstane darovaný, i když druhé zařízení s ním mezitím pohnulo
+    (novější `at`). Ožije jen tvor, který se vrátil jako dárek (`dr` a novější `at` než darování);
+  - ztracená odpověď: schránka při každém otevření srovná stav se serverem (`reconcileGifts`): moje odeslané dary (`out`)
+    tvora odeberou i na zařízení, kde se o daru neví; přijaté (`got`, 60 dní) se doplní, když přijetí prošlo, ale odpověď ne;
+    vzaté zpět (`back` se stavem `returned`) se obnoví.
+- **Data v zařízení** (nová nepovinná pole tvora, verze stavu se nemění): `dr`, `od`, `gk`, `kd`; konec `end: 'gift'`.
+  Darované vejce (`dr`) ve skladu nevychladne. Dárek obsahuje celého tvora (jméno, barvu, karty, schopnosti, moudrost, objevy),
+  bez péče, nemocí, místa a údajů o darech; dospělému se dny růstu sečtou do `gn`.
+- **SQL** (blok 55, `if not exists` / `or replace`, jde spustit opakovaně): tabulka `nest_gifts` (`id`, `from_id`, `to_id`,
+  `gift_key`, `creature_id`, `kind` egg | tvor, `payload` do 16 kB, `status` sent | claimed | declined | returned, `created_at`,
+  `done_at`; RLS: čte jen dárce a příjemce, zapisují jen funkce). Funkce (security definer, jen `authenticated`):
+  `nest_gift_send(p_to, p_key, p_creature)`, `nest_gift_inbox()` (in, got, out, back, today, limit), `nest_gift_claim(p_id)`
+  (příjemce přijme, dárce vezme zpět; řádek se zamkne, takže obojí naráz nejde), `nest_gift_decline(p_id)`. Stav `expired`
+  počítá `nest_gift_json` (na cestě déle než 30 dní). **Před zapnutím**: spustit blok 55, zvýšit `schema_version()` na 55 spolu
+  s `REQUIRED_SCHEMA` v `app.js`, přidat dary do `export_my_data` a přepnout `TRADE_ON` na `true`.
+- **Výměna dvou tvorů naráz** (nabídka za nabídku) se zatím nedělá. Kdyby byla potřeba: tabulka `nest_trades` s dvěma klíči
+  a stavy offered | accepted | declined | cancelled, příjemce při přijetí vybere protidar, server obě strany přepíše v jedné
+  transakci a obě aplikace pak tvory srovnají stejně jako u daru (`reconcileGifts`). Limity a potvrzení by platily stejné.
+- **Otevřené otázky pro majitele**: limity (3 dary denně, 30 dní zákaz dalšího darování, 30 dní na vyzvednutí, 20 dárků ve
+  schránce), zda chce i výměnu dvou tvorů naráz a zda smí darovat i mladší tvor.

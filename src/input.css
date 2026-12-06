@@ -2008,7 +2008,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Reakce na pohlazení (nest-ui.js petOwl): vrstvy očí přes tělo (zavřené, velké, pootevřené jedno oko = vrstva jen s levým otevřeným
    okem, -mrk.webp, ostře oříznutá v mezeře mezi očima), vrstva zvednutých křídel (protřepání, maska scény se při něm vymění) a drobné efekty u hlavy: bublina
    s krátkým textem, noty, hvězdičky, spirála, obláčky, pírko, chmýří. Pohyb a průhlednost řídí Web Animations (bez pohybu jen prolnutí). */
-.hn-pe-closed, .hn-pe-big, .hn-pe-wink, .hn-wings { opacity: 0; pointer-events: none; }
+.hn-pe-closed, .hn-pe-big, .hn-pe-wink { opacity: 0; pointer-events: none; }
+.hn-wings { visibility: hidden; pointer-events: none; }
 .hn-wings { -webkit-mask-image: var(--hn-wing-mask, none); mask-image: var(--hn-wing-mask, none); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .hn-live, .hn-perch, [data-nest-creature="owl"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .hn-petfx { width: 0; height: 0; z-index: 3; }
@@ -2411,7 +2412,15 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Přejetí prstem mezi hnízdy (nest-ui.js, Přejetí prstem mezi hnízdy): svislý tah dál posouvá stránku, vodorovný dostane scéna */
 [data-nest-swipe] { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .hn-switch { position: fixed; z-index: 45; overflow: hidden; background: #0f172a; contain: strict; touch-action: manipulation; }
-.hn-switch > * { pointer-events: none; }
+.hn-switch > * { pointer-events: none; will-change: transform; backface-visibility: hidden; }
+/* Během posunu stojí animace uvnitř kopií (sníh, světýlka, tvor): telefon jen posouvá dvě hotové vrstvy, přechod je plynulý */
+.hn-switch[data-moving] * { animation-play-state: paused !important; }
+/* Předem připravená místa (nest-ui.js, Předem připravená místa): kopie ostatních hnízd nad obsahem mimo výřez, průhledná vrstva
+   bez klepnutí; animace v kopiích stojí (nic se nepřepočítává). Při posunu jde klepnutím posun dokončit. Každá kopie na vlastní vrstvě. */
+.hn-pre { position: fixed; z-index: 45; overflow: hidden; contain: strict; pointer-events: none; }
+.hn-pre[data-moving] { pointer-events: auto; touch-action: none; }
+.hn-pre > * { pointer-events: none; will-change: transform; backface-visibility: hidden; }
+.hn-pre * { animation-play-state: paused !important; }
 
 /* Vánoční ozdoby 1. 12.–6. 1. (nest-ui.js decorHtml): padající sníh a řetězy světýlek po větvích jako vrstva přes obrázek scény.
    Vločka = sloupec výšky celé vrstvy (posun o 100 % = celá výška scény) s tečkou nahoře, tečka se kolébá do stran; jen transform
@@ -2737,6 +2746,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-card-fav svg { fill: currentColor; stroke-width: 2.5; }
 .hn-deco { filter: drop-shadow(0 3px 2px rgb(30 15 5 / 0.45)); }
 .hn-mess { display: block; filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)); }
+.hn-reward-pop { cursor: pointer; transition: opacity 0.25s; }
+.hn-reward-pop-out { opacity: 0; }
+.hn-mess-flip { transform: scaleX(-1); }
 .hn-sweep { left: 46%; top: 80%; width: 22px; height: 14px; }
 .hn-straw { border-radius: 2px; background: linear-gradient(180deg, transparent 40%, #e0c37a 40%, #e0c37a 62%, transparent 62%); }
 .hn-fxbox > .hn-sip, .hn-fxbox > .hn-sweep { display: none; }
@@ -2806,6 +2818,20 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-stars { color: #f1c56d; }
     .hn-role-on { background-color: #5a4426; box-shadow: inset 0 0 0 2px #f1c56d, 0 4px 10px -6px rgb(0 0 0 / 0.8); }
     .hn-hint-btn { background-color: #33302a; }
+}
+/* Oddíl 26: úroveň moudrosti dospělých v lese – odznak u jména (karta sovy v lese), hvězdičky 1–10 a ukazatel k další úrovni
+   (<progress>, šířku kreslí prohlížeč, žádný inline styl) */
+.hn-wis-badge { color: #4a2c06; background: linear-gradient(180deg, #ffe39a, #e7b443); box-shadow: inset 0 0 0 1px rgb(107 67 16 / 0.45); }
+.hn-wis-stars { font-size: 11px; letter-spacing: -0.06em; }
+.hn-wis-bar { appearance: none; -webkit-appearance: none; border: 0; border-radius: 9999px; overflow: hidden; background-color: rgb(133 92 50 / 0.18); color: #c98a1a; }
+.hn-wis-bar::-webkit-progress-bar { background-color: rgb(133 92 50 / 0.18); border-radius: 9999px; }
+.hn-wis-bar::-webkit-progress-value { background: linear-gradient(90deg, #e7b443, #c98a1a); border-radius: 9999px; }
+.hn-wis-bar::-moz-progress-bar { background: linear-gradient(90deg, #e7b443, #c98a1a); border-radius: 9999px; }
+@media (prefers-color-scheme: dark) {
+    .hn-wis-badge { color: #2b1a04; background: linear-gradient(180deg, #f6d27a, #d29a2c); }
+    .hn-wis-bar, .hn-wis-bar::-webkit-progress-bar { background-color: rgb(255 214 150 / 0.16); }
+    .hn-wis-bar::-webkit-progress-value { background: linear-gradient(90deg, #f1c56d, #e0a43a); }
+    .hn-wis-bar::-moz-progress-bar { background: linear-gradient(90deg, #f1c56d, #e0a43a); }
 }
 @media (prefers-reduced-motion: no-preference) {
     .hn-moonlit::before { animation: hnMoonlit 4.5s ease-in-out infinite; }
@@ -2988,10 +3014,15 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-reveal[data-flipped] .hn-reveal-rays { opacity: 0.55; }
 .hn-reveal-high[data-flipped] .hn-reveal-sparks i { opacity: 1; }
 /* Při „omezit pohyb“ rub jen stále září, žádný třes, rozlet ani déšť */
+/* Rub čeká na klepnutí (nest-reveal.js wait): nápověda „Klepni a otoč“, rub jemně pulzuje a trochu září */
+.hn-reveal-hint { opacity: 0; transition: opacity 0.3s ease; }
+.hn-reveal[data-phase="wait"] .hn-reveal-hint { opacity: 1; }
+.hn-reveal[data-phase="wait"] .hn-reveal-glow { opacity: 0.3; }
 .hn-reveal[data-phase="charge"] .hn-reveal-glow { opacity: 0.55; }
 .hn-reveal[data-phase="charge"] .hn-reveal-back::after { opacity: 0.8; }
 @media (prefers-reduced-motion: no-preference) {
     .hn-reveal[data-phase="fly"] .hn-reveal-fly { animation: hnCardFly 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+    .hn-reveal[data-phase="wait"] .hn-reveal-inner { animation: hnCardWait 1.5s ease-in-out infinite; }
     .hn-reveal[data-phase="charge"] .hn-reveal-inner { animation: hnCardCharge 1.2s linear both; }
     .hn-reveal[data-phase="charge"] .hn-reveal-glow, .hn-reveal[data-phase="charge"] .hn-reveal-back::after { animation: hnCardGlowUp 1.2s ease-in both; }
     .hn-reveal-rare[data-phase="charge"] .hn-reveal-inner, .hn-reveal-rare[data-phase="charge"] .hn-reveal-glow, .hn-reveal-rare[data-phase="charge"] .hn-reveal-back::after { animation-duration: 1.6s; }
@@ -3066,6 +3097,62 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnCardRaysIn { from { opacity: 0; } to { opacity: 0.55; } }
 @keyframes hnCardSpark { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-260px) scale(1.1); opacity: 0; } }
 @keyframes hnCardTitle { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+/* Balíček karet (docs/SOVICKA.md oddíl 32, nest-pack.js): obal z SVG dvakrát nad sebou, horní pruh a tělo oříznuté podél stejné
+   klikaté čáry (clip-path). Klepnutí: balíček se zatřese, pruh se utrhne a odletí, tělo sjede dolů a zmizí, pak vyletí karty.
+   Karty vedle sebe v řadě s přichycením (scroll-snap), aktivní uprostřed, ostatní zešedlé; rub podle vzácnosti (Cards.backOf),
+   odhalení stejnými fázemi jako nová karta (.hn-reveal, nest-reveal.js). Jen transform, opacity a filtr; bez pohybu jen prolnutí. */
+.hn-pack { display: block; max-width: 100%; border-radius: 7% / 5%; }
+.hn-pack-part { position: absolute; inset: 0; display: block; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.35)); }
+.hn-pack-top { clip-path: polygon(0 0, 100% 0, 100% 14.29%, 97% 14.29%, 93% 12.86%, 89% 14.29%, 85% 12.86%, 81% 14.29%, 77% 12.86%, 73% 14.29%, 69% 12.86%, 65% 14.29%, 61% 12.86%, 57% 14.29%, 53% 12.86%, 49% 14.29%, 45% 12.86%, 41% 14.29%, 37% 12.86%, 33% 14.29%, 29% 12.86%, 25% 14.29%, 21% 12.86%, 17% 14.29%, 13% 12.86%, 9% 14.29%, 5% 12.86%, 1% 14.29%, 0 14.29%); transform-origin: 85% 10%; }
+.hn-pack-body { clip-path: polygon(0 14.29%, 1% 14.29%, 5% 12.86%, 9% 14.29%, 13% 12.86%, 17% 14.29%, 21% 12.86%, 25% 14.29%, 29% 12.86%, 33% 14.29%, 37% 12.86%, 41% 14.29%, 45% 12.86%, 49% 14.29%, 53% 12.86%, 57% 14.29%, 61% 12.86%, 65% 14.29%, 69% 12.86%, 73% 14.29%, 77% 12.86%, 81% 14.29%, 85% 12.86%, 89% 14.29%, 93% 12.86%, 97% 14.29%, 100% 14.29%, 100% 100%, 0 100%); }
+.hn-pack-glow { position: absolute; inset: -14% -20%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 246 200 / 0.9), rgb(255 214 90 / 0.35) 55%, transparent); opacity: 0.35; pointer-events: none; }
+.hn-pack-icon svg { display: block; height: 100%; width: 100%; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+[data-pack-phase="tear"] .hn-pack-hint { opacity: 0; }
+.hn-pack-hint { transition: opacity 0.2s ease; }
+@media (prefers-reduced-motion: no-preference) {
+    [data-pack-phase="closed"] .hn-pack { animation: hnPackIdle 2.4s ease-in-out infinite; }
+    [data-pack-phase="closed"] .hn-pack-glow { animation: hnPackGlow 2.4s ease-in-out infinite; }
+    [data-pack-phase="tear"] .hn-pack { animation: hnPackShake 0.42s linear both; }
+    [data-pack-phase="tear"] .hn-pack-top { animation: hnPackTop 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) 0.36s both; }
+    [data-pack-phase="tear"] .hn-pack-body { animation: hnPackBody 0.6s ease-in 0.75s both; }
+    [data-pack-phase="tear"] .hn-pack-glow { animation: hnPackFlash 1.2s ease-out 0.3s both; }
+    [data-pack-cards] .hn-pack-slot { animation: hnPackDeal 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+    [data-pack-cards] .hn-pack-slot:nth-child(2) { animation-delay: 0.08s; }
+    [data-pack-cards] .hn-pack-slot:nth-child(3) { animation-delay: 0.16s; }
+    [data-pack-cards] .hn-pack-slot:nth-child(4) { animation-delay: 0.24s; }
+    [data-pack-cards] .hn-pack-slot:nth-child(5) { animation-delay: 0.32s; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hn-pack-part { transition: opacity 0.4s ease; }
+    [data-pack-phase="tear"] .hn-pack-part { opacity: 0; }
+}
+@keyframes hnPackIdle { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) translateY(-2%); } }
+@keyframes hnPackGlow { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.55; } }
+@keyframes hnPackShake { 0% { transform: none; } 20% { transform: rotate(-3deg) translateX(-2%); } 40% { transform: rotate(3deg) translateX(2%); } 60% { transform: rotate(-2deg) translateX(-1%); } 80% { transform: rotate(2deg) translateX(1%); } 100% { transform: scale(1.03); } }
+@keyframes hnPackTop { 0% { transform: none; opacity: 1; } 30% { transform: translate(4%, -6%) rotate(8deg); opacity: 1; } 100% { transform: translate(70%, -60%) rotate(48deg); opacity: 0; } }
+@keyframes hnPackBody { 0% { transform: none; opacity: 1; } 100% { transform: translateY(45%) scale(0.9); opacity: 0; } }
+@keyframes hnPackFlash { 0% { opacity: 0.3; transform: scale(0.8); } 45% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes hnPackDeal { 0% { opacity: 0; transform: translateY(30%) scale(0.6) rotate(-8deg); } 100% { opacity: 1; transform: none; } }
+/* Řada karet: aktivní karta uprostřed (odsazení podle šířky karty), další vpravo vykukuje zešedlá; přejetí přichytí další kartu */
+.hn-pack-row { --hn-pack-h: min(42vh, 19rem); display: flex; align-items: center; gap: 0.75rem; width: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding-block: 0.25rem; padding-inline: max(0px, calc(50% - var(--hn-pack-h) * 5 / 14)); }
+@media (max-height: 770px) { .hn-pack-row { --hn-pack-h: min(38vh, 17rem); } }
+.fit-short .hn-pack-row { --hn-pack-h: min(38vh, 17rem); }
+.hn-pack-row::-webkit-scrollbar { display: none; }
+.hn-pack-slot { position: relative; flex: none; height: calc(var(--hn-pack-h) - 0.5rem); aspect-ratio: 5 / 7; scroll-snap-align: center; transition: filter 0.3s ease, opacity 0.3s ease; }
+.hn-pack-slot:not([data-active]) { filter: grayscale(1) brightness(0.8); opacity: 0.55; }
+.hn-pack-slot .hn-reveal { width: 100%; }
+.hn-pack-dot { display: block; height: 0.5rem; width: 0.5rem; border-radius: 9999px; background: var(--hn-ink-2); opacity: 0.35; transition: opacity 0.2s ease, transform 0.2s ease; }
+.hn-pack-dot-on { opacity: 1; transform: scale(1.3); }
+.hn-pack-dot-seen { opacity: 0.7; }
+/* Líc karty z balíčku: tvor na pozadí v barvě vzácnosti (karta má vlastní barvy, čitelné ve světlém i tmavém režimu) */
+.hn-pack-face { justify-content: space-between; gap: 0.25rem; padding: 9% 7% 8%; color: #fff; text-align: center; box-shadow: inset 0 0 0 3px var(--hn-tier); }
+.hn-pack-face-bezne { background: linear-gradient(165deg, #6a8f5a, #2e4a2a); }
+.hn-pack-face-vzacne { background: linear-gradient(165deg, #3d6cc4, #142a5c); }
+.hn-pack-face-super { background: linear-gradient(165deg, #d79a2b, #6a2a12); }
+.hn-pack-face-tier { border-radius: 9999px; background: rgb(0 0 0 / 0.4); padding: 0.15rem 0.6rem; font-size: 11px; font-weight: 900; line-height: 1.2; }
+.hn-pack-face-art { display: flex; min-height: 0; width: 100%; flex: 1 1 auto; align-items: center; justify-content: center; }
+.hn-pack-face-art img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.45)); }
+.hn-pack-face-name { font-size: 15px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgb(0 0 0 / 0.6); }
 /* Animované vrstvy nad náhledem (polohy v % plátna 1080 × 1512) */
 .hn-live { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .hn-live i { position: absolute; display: block; }
@@ -3144,6 +3231,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-live-sun i:nth-child(3n+4) { animation-delay: -4s; }
 }
 /* Názvy animací karet jsou vlastní (hnCard…): stejně pojmenované @keyframes by přepsaly houpání listů (hnSway) a obláček léku (hnRise) ve scéně */
+@keyframes hnRewardIn { from { opacity: 0; transform: translate(-50%, 0.75rem) scale(0.95); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes hnRewardItem { 0% { opacity: 0; transform: scale(0.3) translateY(0.4rem); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes hnPocketIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes hnCardSway { from { transform: translateX(-3%) skewX(-3deg); opacity: 0.75; } to { transform: translateX(3%) skewX(3deg); opacity: 1; } }
 @keyframes hnGloss { from { opacity: 0.5; transform: rotate(-14deg) translateX(-4%); } to { opacity: 1; transform: rotate(-14deg) translateX(6%); } }
 @keyframes hnDrift { from { transform: translateY(0); opacity: 0.5; } to { transform: translateY(-140%); opacity: 1; } }
@@ -3268,6 +3358,64 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnFallsFlow { from { transform: translateY(-8%); opacity: 0; } 30% { opacity: 0.55; } 70% { opacity: 0.55; } to { transform: translateY(14%); opacity: 0; } }
 @keyframes hnRainbow { from { opacity: 0.25; } to { opacity: 0.8; } }
 @keyframes hnGemPulse { from { opacity: 0.35; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
+/* ===== Luxusní (docs/SOVICKA.md oddíl 24, 6. 12. 2026): nejvyšší skupina, deset materiálů (nest-card-luxus.js) =====
+   Štítek: šampaňský kovový přechod s tmavým písmem. Rub: černý klavírní lak se zlatými vločkami (docs/OBRAZKY.md č. 2016) s pomalým
+   třpytem. Odhalení je schválně střídmé: bez paprsků, deště a stoupajících jisker; při otočení karta potichu ztmavne (.hn-reveal-hush)
+   a přes líc pomalu přejedou dva kovové odlesky (.hn-reveal-sheen), nápis má kovový přechod. Při „omezit pohyb“ jen prolnutí. */
+.hn-tier-luxus, .hn-reveal-luxus { --hn-tier: #d8c8a0; }
+.hn-tier-luxus { background-image: linear-gradient(100deg, #b9a57a, #f4ead0 32%, #c8b588 55%, #fbf3dc 78%, #b19c6e); box-shadow: inset 0 0 0 1px rgb(60 45 15 / 0.35); letter-spacing: 0.08em; }
+.hn-card-back-luxus { background-color: #0c0b0a; background-image: url(icons/textury/karta-rub-luxus.webp), linear-gradient(160deg, #2a251d, #070706); }
+.hn-card-back-luxus .hn-card-back-logo { width: 22%; filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.8)) sepia(0.35); }
+.hn-reveal-luxus .hn-reveal-glow { background: radial-gradient(closest-side, #fffaf0 0 10%, rgb(216 200 160 / 0.75) 34%, transparent 74%); }
+.hn-reveal-luxus .hn-reveal-flash { background: radial-gradient(closest-side, rgb(255 250 235 / 0.85) 0 14%, rgb(216 200 160 / 0.45) 45%, transparent); }
+.hn-reveal-hush { position: absolute; inset: 0; z-index: 2; border-radius: 2.6% / 1.9%; background: radial-gradient(circle at 50% 42%, #1c1913, #030303 72%); opacity: 0; pointer-events: none; }
+.hn-reveal-sheen { position: absolute; inset: 0; z-index: 4; overflow: hidden; border-radius: 2.6% / 1.9%; pointer-events: none; }
+.hn-reveal-sheen i { position: absolute; top: -20%; bottom: -20%; left: -55%; width: 42%; background: linear-gradient(90deg, transparent, rgb(255 248 228 / 0.08) 25%, rgb(255 248 228 / 0.55) 50%, rgb(255 248 228 / 0.08) 75%, transparent); opacity: 0; transform: translateX(0) skewX(-16deg); }
+.hn-reveal-sheen i:nth-child(2) { left: -20%; width: 9%; background: linear-gradient(90deg, transparent, rgb(255 252 240 / 0.7) 50%, transparent); }
+.hn-reveal-title-luxus { background-image: linear-gradient(90deg, #6f5a32, #b39a60 28%, #4f3f22 50%, #b39a60 72%, #6f5a32); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: 0.35em; }
+@media (prefers-color-scheme: dark) {
+    .hn-reveal-title-luxus { background-image: linear-gradient(90deg, #b9a57a, #f6edd2 30%, #9c8758 50%, #f6edd2 70%, #b9a57a); }
+}
+[data-card-reveal="luxus"] .hn-reveal-info { transition-delay: 1.7s; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-card-back-luxus::before { animation-duration: 6.5s; }
+    .hn-reveal-luxus[data-phase][data-flipped] .hn-reveal-hush { animation: hnLuxHush 2.6s ease-in-out both; }
+    .hn-reveal-luxus[data-phase][data-flipped] .hn-reveal-sheen i { animation: hnLuxSheen 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.9s both; }
+    .hn-reveal-luxus[data-phase][data-flipped] .hn-reveal-sheen i:nth-child(2) { animation-name: hnLuxSheenThin; animation-delay: 1.15s; }
+    [data-card-reveal="luxus"][data-open] .hn-reveal-title { animation: hnLuxTitle 1.8s ease-out 1.6s both; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hn-reveal-hush, .hn-reveal-sheen { display: none; }
+}
+@keyframes hnLuxHush { 0% { opacity: 0; } 35% { opacity: 0.7; } 55% { opacity: 0.7; } 100% { opacity: 0; } }
+@keyframes hnLuxSheen { 0% { opacity: 0; transform: translateX(0) skewX(-16deg); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(420%) skewX(-16deg); } }
+@keyframes hnLuxSheenThin { 0% { opacity: 0; transform: translateX(0) skewX(-16deg); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(1500%) skewX(-16deg); } }
+@keyframes hnLuxTitle { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Živé vrstvy nových stylů (nest-cards-ui.js LIVE, 6. 12. 2026). glint (Extrémně a Neuvěřitelně vzácné styly 66–75 z nest-card-more.js):
+   čtyři jiskry v rozích, dvě u tvora a pomalý lesk přes kartu. lux (Luxusní 76–85): široký a úzký kovový odlesk přejedou jednou
+   za devět vteřin; při „omezit pohyb“ zůstane jen klidný šikmý lesk (plátno ho při živé vrstvě nekreslí). */
+.hn-live-glint i:not(:nth-child(5)) { width: 3.6%; aspect-ratio: 1; margin: -1.8% 0 0 -1.8%; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0.7; }
+.hn-live-glint i:nth-child(1) { left: 7%; top: 5%; }
+.hn-live-glint i:nth-child(2) { left: 93%; top: 5%; }
+.hn-live-glint i:nth-child(3) { left: 7%; top: 95%; }
+.hn-live-glint i:nth-child(4) { left: 93%; top: 95%; }
+.hn-live-glint i:nth-child(5) { top: -10%; bottom: -10%; left: -40%; width: 26%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28) 50%, transparent); opacity: 0; transform: translateX(0) skewX(-14deg); }
+.hn-live-glint i:nth-child(6) { left: 22%; top: 30%; width: 2.6%; margin: -1.3% 0 0 -1.3%; }
+.hn-live-glint i:nth-child(7) { left: 80%; top: 50%; width: 2.6%; margin: -1.3% 0 0 -1.3%; }
+.hn-live-lux i { top: -12%; bottom: -12%; left: -50%; width: 38%; background: linear-gradient(90deg, transparent, rgb(255 250 235 / 0.06) 30%, rgb(255 250 235 / 0.3) 50%, rgb(255 250 235 / 0.06) 70%, transparent); opacity: 0.55; transform: translateX(185%) skewX(-16deg); }
+.hn-live-lux i:nth-child(2) { left: -15%; width: 6%; background: linear-gradient(90deg, transparent, rgb(255 252 240 / 0.45) 50%, transparent); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-live-glint i:not(:nth-child(5)) { animation: hnGlint 2.4s ease-in-out infinite alternate; }
+    .hn-live-glint i:nth-child(2n) { animation-delay: -1s; animation-duration: 1.9s; }
+    .hn-live-glint i:nth-child(3n) { animation-delay: -1.7s; animation-duration: 3s; }
+    .hn-live-glint i:nth-child(5) { animation: hnGlintSweep 7s ease-in-out infinite; }
+    .hn-live-lux i { opacity: 0; animation: hnLuxLive 9s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+    .hn-live-lux i:nth-child(2) { animation-name: hnLuxLiveThin; animation-delay: 0.3s; }
+}
+@keyframes hnGlintSweep { 0%, 55% { opacity: 0; transform: translateX(0) skewX(-14deg); } 62% { opacity: 1; } 88% { opacity: 1; } 95%, 100% { opacity: 0; transform: translateX(620%) skewX(-14deg); } }
+@keyframes hnLuxLive { 0%, 50% { opacity: 0; transform: translateX(0) skewX(-16deg); } 58% { opacity: 1; } 88% { opacity: 1; } 96%, 100% { opacity: 0; transform: translateX(440%) skewX(-16deg); } }
+@keyframes hnLuxLiveThin { 0%, 50% { opacity: 0; transform: translateX(0) skewX(-16deg); } 58% { opacity: 1; } 88% { opacity: 1; } 96%, 100% { opacity: 0; transform: translateX(2000%) skewX(-16deg); } }
 /* Oddíl 24: sběratelské album (nest-binder.js, přání hráče 1. 12. 2026). Kožené desky (icons/textury/textura-kuze.webp, č. 1580),
    list papíru (světle pergamen, tmavě tmavý list), průhledné kapsy s leskem fólie, karty se zaoblenými rohy a stínem, u Vzácné
    a vyšší vzácnosti jemný třpyt. Otočení listu, vyjmutí karty a třpyt jen transform a opacity; při „omezit pohyb“ prolnutí. */
@@ -3316,6 +3464,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 }
 @media (prefers-reduced-motion: no-preference) {
     .hn-pocket-wait { animation: hnAlbumWait 1.2s ease-in-out infinite alternate; }
+    .hn-reward-pop { animation: hnRewardIn 0.28s ease-out both; }
+    .hn-reward-item { animation: hnRewardItem 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: var(--hn-pop-delay, 0s); }
+    .hn-pocket-in { animation: hnPocketIn 0.32s ease-out both; }
     .hn-pocket-rare .hn-pocket-glint i { animation: hnAlbumGlint 5.5s ease-in-out infinite; }
     .hn-pocket-rare .hn-pocket-glint::after { animation: hnAlbumTwinkle 3.8s ease-in-out infinite; }
     .hn-pocket[data-pocket]:nth-child(3n) .hn-pocket-glint i { animation-delay: 1.7s; }
@@ -3351,7 +3502,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-spin-stage { display: inline-flex; perspective: 1300px; }
 .hn-spin-wrap { position: relative; display: flex; }
 /* Natočená karta: živé vrstvy (třpyt, galaxie, vodopád) se schovají, ať telefon v 3D stíhá vykreslit líc karty */
-.hn-spin-tilted .hn-live { visibility: hidden; }
+.hn-spin-host .hn-live { transition: opacity 0.22s ease-out, visibility 0s; }
+.hn-spin-tilted .hn-live { opacity: 0; visibility: hidden; transition: opacity 0.18s ease-in, visibility 0s 0.18s; }
 .hn-spin-wrap > .hn-spin-front { background-color: #1f1238; }
 .hn-spin-front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hn-spin-edge { position: absolute; inset: 0; border-radius: var(--hn-spin-r, 2.6% / 1.9%); border: 3px solid #e2d9c6; background: transparent; box-shadow: 0 0 0 1px rgb(84 64 36 / 0.35); pointer-events: none; }
@@ -3469,3 +3621,4 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .fit-short [data-nest-profile][data-tab="s"] .hn-pf-portrait { width: 2.6rem; height: 2.6rem; }
 .fit-short [data-nest-profile][data-tab="s"] [data-profile-hero] [data-nest-color] { display: none; }
 .fit-short .hn-pf-sticky { padding-bottom: 0.75rem; }
+@keyframes hnCardWait { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }

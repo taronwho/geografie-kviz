@@ -114,7 +114,8 @@ const waitForResult = (tab) => tab.waitForSelector('h1', { timeout: 30000 });
 // Rozehraná otázka z uloženého stavu – podle ní test ví, co je správná odpověď
 const readRound = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.session')).data);
 // Dotazy na Wikipedii k jedné položce (aplikace na pozadí chystá i další otázky dne, ty mají vlastní dotazy)
-const wikiFor = (log, title) => log.wiki.filter(url => new URL(url).searchParams.get('titles') === title).length;
+// (dotaz na API s titles=…, nebo shrnutí z REST API /api/rest_v1/page/summary/<název>, když API selže)
+const wikiFor = (log, title) => log.wiki.filter(url => { const parsed = new URL(url); return parsed.searchParams.get('titles') === title || decodeURIComponent(parsed.pathname) === `/api/rest_v1/page/summary/${title.replace(/ /g, '_')}`; }).length;
 const hintKeys = (data) => data.hints.map(hint => hint.key);
 const readStorage = (tab, key) => tab.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
 const appText = (tab) => tab.textContent('#app-content');
@@ -179,7 +180,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(data.known, true, 'dnešní otázka je ze známých');
         assert.equal(data.question.type, 'location');
         assert.deepEqual(hintKeys(data), ['photo', 'facts', 'visual']);
-        assert.equal(await tab.textContent('#status-text'), 'Zeměpis · 16. 10.');
+        // Kolikátá dnešní otázka z kolika (první téma dne)
+        assert.match(await tab.textContent('#status-text'), /^Zeměpis · 1\/\d+$/);
         assert.equal(await tab.locator('[data-action="choice"]').count(), 4);
         assert.equal(await tab.locator('#answer-input').count(), 0, 've variantě s možnostmi není pole pro psaní');
         assert.equal(await tab.textContent('h2'), data.question.title);
@@ -245,7 +247,11 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         // Ve výsledku zůstane vidět, na co se otázka ptala
         assert.equal((await tab.textContent('[data-result-question]')).replace(/\s+/g, ' ').trim(), `Otázka: ${data.question.title}`);
         assert.match(await appText(tab), /Čísla a fakta/);
-        assert.match(await appText(tab), /Zajímavosti/);
+        // Popis o odpovědi: popis a další věty úvodu článku (answerText); zajímavosti, které už v něm jsou, se neopakují
+        assert.equal((await tab.textContent('#app-content p[data-answer-text]')).replace(/\s+/g, ' ').trim(), data.answerText.replace(/\s+/g, ' ').trim());
+        assert.ok(data.answerText.startsWith(data.description) && data.answerText.length > data.description.length, data.answerText);
+        const answerFacts = data.funFacts.filter(fact => !data.answerText.includes(fact));
+        if (answerFacts.length) assert.match(await appText(tab), /Zajímavosti/); else assert.doesNotMatch(await appText(tab), /Zajímavosti/);
         assert.equal(await tab.getAttribute('a:has-text("Číst na Wikipedii")', 'href'), `https://cs.wikipedia.org/wiki/${encodeURIComponent(data.title.replace(/ /g, '_'))}`);
         // Výsledek: fotka, mapa a slepá mapa v záložkách; tlačítko Další je vidět bez posouvání
         assert.deepEqual(await tab.$$eval('[data-action="result-tab"]', tabs => tabs.map(button => button.dataset.step)), ['photo', 'map']);
@@ -1163,7 +1169,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await nav.daily(tab, 'zemepis');
         await waitForQuestion(tab);
         const first = await readRound(tab);
-        assert.equal(wikiFor(log, first.title), 2, 'dva pokusy o popis');
+        assert.equal(wikiFor(log, first.title), 2, 'dva pokusy o popis (API, pak shrnutí z REST API)');
         assert.match(await tab.textContent('p.italic'), /v testovacím světě\./);
         await tab.click('[data-action="give-up"]');
         await waitForResult(tab);
@@ -2012,6 +2018,35 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await tab.click('[data-dev="restore"]');
         await tab.waitForFunction(() => !document.querySelector('[data-dev="restore"]'));
         assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.progress')), null, 'původní (prázdný) postup je zpět');
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
+
+    await t.test('vývojářský režim: Uložit zkoušku a vrátit se / Pokračovat ve zkoušce si zkušební postup pamatují', async () => {
+        const { context, tab, log } = await setup(browser);
+        await tab.goto(`${ORIGIN}/?vyvojar`);
+        await waitForHome(tab);
+        await nav.settings(tab);
+        await tab.waitForSelector('[data-dev="max"]');
+        await tab.click('[data-dev="max"]');
+        await tab.waitForSelector('[data-dev="pause"]');
+        assert.match(await tab.evaluate(() => document.querySelector('[data-dev="pause"]').closest('div').parentElement.querySelector('p').textContent), /zkušební postup/);
+        // Uložit zkoušku a vrátit se: zkušební úroveň 100 zmizí, ale nezahodí se, synchronizace se zase smí (devActive === false)
+        await tab.click('[data-dev="pause"]');
+        await tab.waitForFunction(() => !document.querySelector('[data-dev="pause"]') && document.querySelector('[data-dev="resume"]'));
+        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.progress')), null, 'skutečný (prázdný) postup je zpět');
+        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.backup')), null, 'zkouška teď neběží (synchronizace smí)');
+        assert.ok(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.testSnapshot') !== null), 'zkušební stav je uložený stranou');
+        // Pokračovat ve zkoušce: úroveň 100 je přesně zpátky, beze změny a bez nového nastavování
+        await tab.click('[data-dev="resume"]');
+        await tab.waitForFunction(() => !document.querySelector('[data-dev="resume"]') && document.querySelector('[data-dev="restore"]'));
+        const progress = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.progress')));
+        assert.equal(progress.xp, 330000, 'zkušební postup obnovený beze změny');
+        assert.ok(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.testSnapshot') === null), 'odložený snímek se po obnovení smaže');
+        // Vrátit můj postup: zkušební stav zahodí nadobro, žádný snímek nezůstane
+        await tab.click('[data-dev="restore"]');
+        await tab.waitForFunction(() => !document.querySelector('[data-dev="restore"]'));
+        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.progress')), null);
         assert.deepEqual(log.errors, []);
         await context.close();
     });

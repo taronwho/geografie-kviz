@@ -260,6 +260,8 @@ test('Otáčení karty v prohlížeči', { skip: !chromium && 'Playwright není 
         await tab.click('[data-action="nest-open"]');
         await tab.waitForSelector('#dialog-overlay [data-card-reveal]', { timeout: 30000 });
         assert.equal(await tab.$('#dialog-overlay [data-card-reveal] .hn-spin-card'), null, 'během odhalení se neotáčí');
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-phase="wait"]', { timeout: 15000 });
+        await tab.click('#dialog-overlay [data-reveal-flip]');
         await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-phase="done"]', { timeout: 15000 });
         const FLY = '#dialog-overlay [data-card-reveal] .hn-reveal-fly';
         await tab.waitForSelector(`${FLY}[data-spin="1"]`);

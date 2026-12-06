@@ -342,3 +342,57 @@ test('vlastní obrázky nových věcí: žádný zástupný, zdroj i WebP existu
     assert.doesNotMatch(ui, /hn-mess-(stebla|pirko)/);
     assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8'), /hn-mess-(stebla|pirko)|\.hn-m0\b/);
 });
+
+// Dlouho nevymetené hnízdo (od 7. 12. 2026): od 14 dní bez úklidu hodně nepořádku (jen vzhled), od 20 dní nemoc Paraziti
+// s lékem Kytička z bylinek; do 19 dní je úklid jen bonus bez postihu a nic se nepočítá zpětně před 7. 12.
+test('nevymetené hnízdo: silný nepořádek od 14 dní, paraziti od 20 dní, lék bylinky, nic zpětně', () => {
+    const from = Nest.PARASITE_FROM;
+    const at = (n) => Nest.addDays(from, n);
+    const fresh = (day) => ({ hlad: day, cistota: day, nalada: day, odpocinek: day, voda: day });
+    const s = young({ today: at(0), hatchedAgo: 20, done: fresh(at(0)) });
+    const view = (state, day) => {
+        const st = Nest.parse({ ...state, c: { tvor: { ...state.c.tvor, done: { ...state.c.tvor.done, ...fresh(day) } } } });
+        return Nest.settle(st, day, NOW).state;
+    };
+    const uklid = (state, day) => Nest.extrasOf(state, state.c.tvor, day).find(x => x.id === 'uklid');
+    // Před 7. 12. ani v den přechodu nic (hnízdo dávno neuklizené, ale nepočítá se zpětně)
+    assert.equal(Nest.dirtDays(s, s.c.tvor, at(0)), 0);
+    assert.equal(uklid(view(s, at(13)), at(13)).dirty, false);
+    assert.equal(uklid(view(s, at(14)), at(14)).dirty, true, '14 dní: hodně nepořádku');
+    const d19 = view(s, at(19));
+    assert.deepEqual(Nest.sickList(d19.c.tvor).map(x => x.id), [], '19 dní bez postihu');
+    const d20 = view(s, at(20));
+    assert.deepEqual(Nest.sickList(d20.c.tvor).map(x => x.id), ['paraziti']);
+    assert.equal(Nest.ILLS.paraziti.cure, 'vonave-bylinky');
+    assert.ok(Nest.MARKET_ITEMS.includes('vonave-bylinky'));
+    assert.equal((Nest.reward(d20, 'kviz', { today: at(20), seed: 'x' }).grant.i || {})['vonave-bylinky'], 1, 'lék z denního balíčku');
+    const cured = Nest.cure(Nest.devGive(d20, at(20), { items: { 'vonave-bylinky': 1 } }, NOW).state, at(20), 'vonave-bylinky', NOW);
+    assert.ok(cured.ok, cured.reason);
+    assert.deepEqual(Nest.sickList(cured.state.c.tvor), []);
+    assert.ok(Nest.cure(Nest.devGive(d20, at(20), { items: { lekarnicka: 1 } }, NOW).state, at(20), 'lekarnicka', NOW).ok);
+    // Úklid odpočet vynuluje: uklizeno 10. den, pak dalších 19 dní nic
+    const swept = Nest.careExtra(view(s, at(12)), at(12), 'uklid', null, NOW);
+    assert.ok(swept.ok, swept.reason);
+    assert.deepEqual(Nest.sickList(view(swept.state, at(31)).c.tvor).map(x => x.id), []);
+    assert.deepEqual(Nest.sickList(view(swept.state, at(32)).c.tvor).map(x => x.id), ['paraziti']);
+});
+
+// Tematická výzdoba (6. 12. 2026): sezónní ozdoby v Tržnici jen v sezóně (i přes Nový rok), truhla občas dá chybějící ozdobu
+test('sezónní výzdoba: Tržnice jen v sezóně, truhla přinese ozdobu, kterou hráč nemá', () => {
+    assert.ok(Nest.DECO_IDS.length >= 14);
+    assert.ok(Nest.inSeason('pernikove-srdce', '2026-12-06') && Nest.inSeason('pernikove-srdce', '2027-01-06'));
+    assert.ok(!Nest.inSeason('pernikove-srdce', '2027-01-07') && !Nest.inSeason('dyne', '2026-12-06'));
+    assert.ok(Nest.inSeason('hribek', '2026-07-01'));
+    assert.ok(!Nest.marketItems('2026-07-01').includes('hvezdicky') && Nest.marketItems('2026-12-24').includes('hvezdicky'));
+    const s = young({ feathers: 200 });
+    assert.equal(Nest.buyItem(s, 'dyne', '2026-12-06').ok, false);
+    assert.ok(Nest.buyItem(s, 'pernikove-srdce', '2026-12-06').ok);
+    let deco = null;
+    for (let w = 0; w < 400 && !deco; w++) {
+        const r = Nest.chestReward(s, { today: DAY, id: `2026-w${w}`, seed: 'x' });
+        if (r.grant && r.grant.deco) deco = r;
+    }
+    assert.ok(deco, 'truhla někdy dá ozdobu');
+    assert.ok(Nest.DECO_IDS.includes(deco.grant.deco));
+    assert.equal(Nest.balance(deco.state).items[deco.grant.deco], 1);
+});

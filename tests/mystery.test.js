@@ -1099,3 +1099,16 @@ test('openText a openMask: z přísně zakrytého textu se ukáže text zakrytý
     // Text, který v textech otázky není, zůstane, jak byl
     assert.equal(M.openText('Hrál za [***].', ['Něco jiného.']), 'Hrál za [***].');
 });
+
+test('od GENERIC_PHOTO_FROM: obecná fotka (látka, pojem…) hned jako druhá nápověda a ostrá, konkrétní fotka dál až na konec', () => {
+    const glukoza = roundData({ topic: 'chemie', category: 'latky', name: 'Glukóza', typeLabel: 'látka' });
+    const before = M.buildClues(glukoza, { topicTitle: 'Chemie', day: '2026-12-06' });
+    assert.equal(before[before.length - 1].title, 'Ostrá fotka');
+    const clues = M.buildClues(glukoza, { topicTitle: 'Chemie', day: M.GENERIC_PHOTO_FROM });
+    assert.equal(clues.length, before.length);
+    assert.deepEqual(clues[1].parts, [{ type: 'photo', url: glukoza.photoUrl, blur: false }]);
+    assert.equal(clues.filter(clue => clue.parts.some(part => part.type === 'photo')).length, 1, 'fotka jen jednou');
+    assert.ok(clues.every((clue, index) => clue.n === index + 1));
+    const hora = M.buildClues(roundData({ category: 'hora' }), { topicTitle: 'Zeměpis', day: M.GENERIC_PHOTO_FROM });
+    assert.equal(hora[hora.length - 1].title, 'Ostrá fotka');
+});

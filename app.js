@@ -60,6 +60,8 @@
     // Hnízdo (nest.js logika, nest-ui.js obrazovky): sovička z vejce; bez skriptů se řádek na Dnes ani odměny z her neukážou
     const Nest = window.MudrlantNest || null;
     const NestUI = window.MudrlantNestUI || null;
+    // Balíček karet do Hnízda (nest-pack.js, docs/SOVICKA.md oddíl 32): ikonka u odměn, které ho dávají (sezóna s Mistrem, mistrovství tématu)
+    const NestPack = window.MudrlantNestPack || null;
     // Schopnosti tvorů (nest-skills.js): tlačítko nápovědy parťáka v tréninku a 1× v Kvízu dne (jen kde Nest.hintAllowed, docs/SOVICKA.md oddíl 23)
     const NestSkills = window.MudrlantNestSkills || null;
     // Motivace (blok 32): tematické víkendy, prestiž po úrovni 100 a Pozvi kamarády
@@ -151,6 +153,7 @@
     const MIN_MAP_ZOOM = 2;
     const MAX_MAP_ZOOM = 12;
     const WIKI_API = 'https://cs.wikipedia.org/w/api.php?format=json&origin=*';
+    const WIKI_REST = 'https://cs.wikipedia.org/api/rest_v1/page/summary/';
 
     const appContent = document.getElementById('app-content');
 
@@ -528,31 +531,155 @@
     const visualDeps = { loadWorld: () => loadWorld(), loadRegions: () => loadRegions() };
 
     // Úvod článku z české Wikipedie; bez spojení aspoň krátký popis z Wikidat, ať jde hrát dál.
-    // Úspěšně stažené úvody si pamatujeme, ať se atlas a okno s popisem neptají Wikipedie znovu.
+    // Úspěšně stažené úvody si pamatujeme (v paměti stránky i v zařízení), ať se atlas, okno s popisem ani další hra neptají Wikipedie znovu.
     const itemTexts = new Map();
-    // Když Wikipedie neodpověděla (bez internetu, zaseknutá), chvíli se na ni neptáme: další otázka (i náhradní za chudý popis)
-    // by jinak na každý popis čekala dva pokusy po 6 s a jedna otázka by se načítala skoro minutu
+    // Když Wikipedie neodpověděla (bez internetu, zaseknutá) nebo omezila dotazy (HTTP 429), chvíli se na ni neptáme: další otázka
+    // (i náhradní za chudý popis) by jinak na každý popis čekala a jedna otázka by se načítala skoro minutu. Opakované omezení
+    // prodlužuje pauzu (1, 2, 4… min, nejvýš 10 min); Retry-After se použije, když ho prohlížeč přečíst smí
     const WIKI_PAUSE = 60000;
-    let wikiFailedAt = 0;
-    const wikiPaused = () => Date.now() - wikiFailedAt < WIKI_PAUSE;
+    const WIKI_MAX_PAUSE = 600000;
+    let wikiPausedUntil = 0;
+    let wikiStrikes = 0;
+    const wikiPaused = () => Date.now() < wikiPausedUntil;
+    const pauseWiki = (retryAfter = 0) => {
+        wikiStrikes += 1;
+        const backoff = Math.min(WIKI_MAX_PAUSE, WIKI_PAUSE * 2 ** (wikiStrikes - 1));
+        wikiPausedUntil = Math.max(wikiPausedUntil, Date.now() + Math.min(WIKI_MAX_PAUSE, Math.max(backoff, retryAfter)));
+    };
     // Krátký popis z Wikidat (bez Wikipedie): stejný pro všechny, je přímo v datech
     const fallbackText = (item) => ({ description: item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '', funFacts: [], more: '', fallback: true });
+    // Úvody článků v zařízení (mudrlant.wiki): { název: [kdy, text] }, nejvýš WIKI_CACHE_SIZE nejnovějších, 30 dní; text oříznutý
+    // na celé věty (nikdy „…“). Bez úložiště (soukromé okno) se jen nepamatují.
+    const WIKI_CACHE_KEY = 'mudrlant.wiki';
+    const WIKI_CACHE_SIZE = 120;
+    const WIKI_CACHE_AGE = 30 * 86400000;
+    const WIKI_EXTRACT_MAX = 1500;
+    const wikiCache = () => { const saved = readJson(WIKI_CACHE_KEY); return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}; };
+    const cachedExtract = (title) => {
+        const entry = wikiCache()[title];
+        return Array.isArray(entry) && typeof entry[1] === 'string' && Date.now() - Number(entry[0]) < WIKI_CACHE_AGE ? entry[1] : '';
+    };
+    const clipExtract = (extract) => {
+        const text = String(extract || '').trim();
+        if (text.length <= WIKI_EXTRACT_MAX) return text;
+        const cut = text.slice(0, WIKI_EXTRACT_MAX);
+        const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+        return end > 200 ? cut.slice(0, end + 1) : cut;
+    };
+    const rememberExtract = (title, extract) => {
+        const kept = Object.entries(wikiCache()).filter(([key, entry]) => key !== title && Array.isArray(entry) && Date.now() - Number(entry[0]) < WIKI_CACHE_AGE)
+            .sort((a, b) => Number(b[1][0]) - Number(a[1][0])).slice(0, WIKI_CACHE_SIZE - 1);
+        writeJson(WIKI_CACHE_KEY, Object.fromEntries([[title, [Date.now(), extract]], ...kept]));
+    };
+    // Jeden dotaz na Wikipedii s časovým limitem; Api-User-Agent (Wikimedia ho v CORS povoluje) říká, odkud dotazy jsou
+    const wikiGet = async (url) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), WIKI_TIMEOUT);
+        try {
+            const response = await fetch(url, { signal: controller.signal, headers: { 'Api-User-Agent': `${APP_NAME}/1.0 (${window.location.origin})` } });
+            if (!response.ok) {
+                const error = new NetworkError(`HTTP ${response.status}`);
+                error.status = response.status;
+                error.retryAfter = Math.max(0, Number(response.headers.get('retry-after')) || 0) * 1000;
+                throw error;
+            }
+            return await response.json();
+        } catch (e) {
+            throw e instanceof NetworkError ? e : new NetworkError(e && e.message ? e.message : 'Síťová chyba');
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+    // Úvod článku: nejdřív API (celý úvod), když selže, shrnutí z REST API (jiná cesta, často z mezipaměti Wikimedie). Text kratší
+    // než 40 znaků (pahýl, článek neexistuje) = '' bez chyby. Souběžné dotazy na stejný článek (otázka, příprava další, atlas) se spojí.
+    const wikiLoads = new Map();
+    const loadWikiExtract = (title) => {
+        if (wikiLoads.has(title)) return wikiLoads.get(title);
+        const load = (async () => {
+            const usable = (extract) => (typeof extract === 'string' && extract.trim().length > 40 ? clipExtract(extract) : '');
+            let failure = null;
+            try {
+                const data = await wikiGet(`${WIKI_API}&action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`);
+                const page = Object.values((data.query && data.query.pages) || {})[0];
+                const extract = usable(page && page.extract);
+                if (extract || !page || page.missing !== undefined || page.extract !== undefined) { wikiStrikes = 0; return extract; }
+            } catch (e) {
+                failure = e;
+            }
+            try {
+                const summary = await wikiGet(`${WIKI_REST}${encodeURIComponent(title.replace(/ /g, '_'))}`);
+                wikiStrikes = 0;
+                return usable(summary && summary.extract);
+            } catch (e) {
+                // Shrnutí neexistuje (API odpovědělo, jen bez úvodu): nic se nepozastavuje
+                if (!failure && e.status === 404) return '';
+                const limited = [failure, e].find(error => error && error.status === 429);
+                pauseWiki(limited ? limited.retryAfter : 0);
+                throw failure || e;
+            }
+        })().finally(() => wikiLoads.delete(title));
+        wikiLoads.set(title, load);
+        return load;
+    };
     const fetchItemText = async (item) => {
         if (itemTexts.has(item.t)) return itemTexts.get(item.t);
+        const cached = cachedExtract(item.t);
+        if (cached) {
+            const text = processWikiText(cached);
+            itemTexts.set(item.t, text);
+            return text;
+        }
+        // Zaseknutá Wikipedie nesmí zdržet otázku dlouho: dva dotazy po 6 s, pak krátký popis z Wikidat
         if (!wikiPaused()) try {
-            // Zaseknutá Wikipedie nesmí zdržet otázku dlouho: dva pokusy po 6 s, pak krátký popis z Wikidat
-            const data = await fetchJson(`${WIKI_API}&action=query&prop=extracts&exintro=1&explaintext=1&exchars=1200&redirects=1&titles=${encodeURIComponent(item.t)}`, 2, WIKI_TIMEOUT);
-            const page = Object.values((data.query && data.query.pages) || {})[0];
-            if (page && page.extract && page.extract.length > 40) {
-                const text = processWikiText(page.extract);
+            const extract = await loadWikiExtract(item.t);
+            if (extract) {
+                rememberExtract(item.t, extract);
+                const text = processWikiText(extract);
                 itemTexts.set(item.t, text);
                 return text;
             }
         } catch (e) {
-            if (e instanceof NetworkError) wikiFailedAt = Date.now();
             console.error(e);
         }
         return fallbackText(item);
+    };
+
+    // Text o odpovědi (výsledek, karta odpovědi): popis a další věty úvodu (processWikiText: nejvýš asi 3 + 3 věty, vždy celé věty)
+    const joinAnswerText = (text) => [text.description, text.more].filter(Boolean).join(' ').trim();
+    const answerTextOf = (data) => {
+        const fetched = data && itemTexts.get(data.title);
+        return fetched && !fetched.fallback ? joinAnswerText(fetched) : (data && (data.answerText || data.description)) || '';
+    };
+    // Výsledek a karta odpovědi s krátkým popisem z Wikidat (Wikipedie při sestavení otázky neodpověděla, otázka ze serveru ho tak
+    // uložila): úvod článku se zkusí načíst znovu a doplní se na místě. Při pauze Wikipedie (výpadek, omezení 429) se počká na její
+    // konec, nejvýš ANSWER_TEXT_TRIES pokusů; zastaralá odpověď (hráč je už jinde) se zahodí.
+    const ANSWER_TEXT_TRIES = 3;
+    let answerTextTimer = 0;
+    const answerTextShown = (data) => current === data && Boolean(appContent.querySelector('[data-answer-text]'));
+    const paintAnswerText = (data) => {
+        const text = answerTextOf(data);
+        if (!text) return;
+        appContent.querySelectorAll('[data-answer-text]').forEach(element => {
+            element.textContent = text;
+            element.classList.remove('hidden');
+        });
+    };
+    const refreshAnswerText = (data, tries = 0) => {
+        clearTimeout(answerTextTimer);
+        if (!data || !data.title || isTime(data) || itemTexts.has(data.title)) return;
+        if (data.answerText && data.textOrigin !== 'fallback') return;
+        if (wikiPaused()) {
+            if (tries < ANSWER_TEXT_TRIES) answerTextTimer = setTimeout(() => { if (answerTextShown(data)) refreshAnswerText(data, tries + 1); }, wikiPausedUntil - Date.now() + 500);
+            return;
+        }
+        fetchItemText({ t: data.title, d: '' }).then(text => {
+            if (!answerTextShown(data)) return;
+            // Bez úvodu: Wikipedie neodpověděla (pauza → další pokus po ní), nebo článek úvod nemá (pahýl → nic dalšího)
+            if (text.fallback) { if (wikiPaused() && tries < ANSWER_TEXT_TRIES) refreshAnswerText(data, tries + 1); return; }
+            data.answerText = joinAnswerText(text);
+            paintAnswerText(data);
+            persistState();
+        }, error => console.error(error));
     };
 
     const loadImage = (url) => new Promise((resolve, reject) => {
@@ -595,13 +722,17 @@
     const MAX_THIN_RETRIES = 3;
     // Otázka „Ukaž na mapě“ (question-map.js): v tréninku asi každá osmá vhodná otázka (počítadlo v zařízení), ve výzvě a zápasu turnaje
     // asi desetina vhodných otázek podle semínka otázky (výběr výzvy: challengePicker, options.map), a jen ve hrách, které to nesou
-    // (MapQuestion.seedAllowsMaps, tournamentAllowsMaps). Dnešní otázky a Kvíz dne ji nemají, chyby a opakování také ne. Los nebere z rng otázky.
+    // (MapQuestion.seedAllowsMaps, tournamentAllowsMaps). Dnešní otázky a Kvíz dne od DAILY_MAPS_FROM asi desetinu podle
+    // semínka dne (a tématu či pořadí otázky), stejně pro všechny, otázku pak drží server; chyby a opakování ji nemají. Los nebere z rng otázky.
+    // V denních módech je otázka na mapě stejná jako v tréninku: hráč klepne na mapu, žádné možnosti (soloMapRound).
     // Témata s otázkami na mapě (question-map.js KINDS); režim Ukaž na mapě dává jen je a otázku na mapě pokaždé
     const MAP_TOPICS = MapQuestion ? MapQuestion.MAP_TOPICS : [];
     // options.mode = hra, pro kterou se otázka chystá (příprava dopředu na pozadí nesmí vzít mód právě hrané hry)
     const playMode = () => mode;
     const mapQuestionFor = (item, ctx, options = {}, mode = options.mode || playMode()) => !MapQuestion ? null
         : mode === 'challenge' ? (options.map ? loadMapData().then(map => MapQuestion.multiplayerQuestion(item, ctx, map)).catch(() => null) : null)
+        // Dnešní otázky a Kvíz dne: otázka na mapě jako v tréninku (jen klepnutí na mapu, bez možností); stejná pro všechny díky semínku a serveru
+        : mode === 'daily' || mode === 'quiz' ? (options.map ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null) : null)
         : mode === 'practice' && pool.kind === 'map' ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null)
         : mode !== 'practice' || pool.kind === 'mistakes' || pool.kind === 'review' ? null
         : MapQuestion.nextQuestion(item, ctx, { storage: { read: () => readJson(MapQuestion.GAP_KEY), write: (value) => writeJson(MapQuestion.GAP_KEY, value) }, loadMap: loadMapData });
@@ -712,6 +843,8 @@
             coords: topic.coords ? topic.coords(item, ctx) : null,
             isCzech: Boolean(topic.isCzech && topic.isCzech(item, ctx)),
             description: text.description,
+            // Text karty odpovědi a výsledku: popis a další věty úvodu článku bez zakrytí (answerTextOf); u krátkého popisu z Wikidat chybí
+            ...(fetchedText.fallback ? {} : { answerText: joinAnswerText(fetchedText) }),
             thin,
             funFacts: relevantFacts(text.funFacts, item)
         };
@@ -866,6 +999,8 @@
     // Vývojářský režim: ?vyvojar v adrese ho zapne (a uloží); v Nastavení pak jdou nastavit úroveň a odznaky, ať je vidět, jak vypadá
     // hra s nimi. Původní postup se zazálohuje, vrací se tlačítkem a při vývojářském postupu se nic neukládá do účtu.
     const DEV_KEY = 'mudrlant.dev';
+    // Výměny v Hnízdě (docs/SOVICKA.md oddíl 33) na zkoušku: zapne je i bez Nest.TRADE_ON, jen ve vývojářském režimu
+    const DEV_TRADE = 'mudrlant.dev.vymeny';
     const DEV_BACKUP = 'mudrlant.dev.backup';
     // „Odemknout úplně vše“: příznak v zařízení; platí jen se zkušebním postupem (záloha DEV_BACKUP), zruší ho Vrátit můj postup
     const DEV_ALL = 'mudrlant.dev.all';
@@ -879,16 +1014,58 @@
     // zálohou a zmizí prvním nástrojem, který postup mění (úroveň, odznaky, hvězdičky, prestiž). Pak XP sezóny dál přibývá a Vrátit můj postup
     // nechá XP získané během zkoušky. Zkouška založená starší verzí příznak nemá: XP sezóny stojí na záloze (jako dřív).
     const DEV_PLAIN = 'mudrlant.dev.plain';
+    // Uložit zkoušku a vrátit se / Pokračovat ve zkoušce: na rozdíl od Vrátit můj postup (zahodí zkušební stav navždy) si Uložit zkoušku
+    // zkušební stav odloží stranou (tenhle snímek) a vrátí skutečný postup; Pokračovat ve zkoušce ho beze změny obnoví, ať nejde znovu
+    // nastavovat vše od začátku při každém přepnutí mezi svým a zkušebním postupem.
+    const DEV_TEST_SNAPSHOT = 'mudrlant.dev.testSnapshot';
     const PRESTIGE_KEYS = ['mudrlant.prestige', 'mudrlant.prestige-seen'];
     const devOn = () => { try { return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } };
     const devActive = () => { try { return localStorage.getItem(DEV_BACKUP) !== null; } catch (e) { return false; } };
     const devPlain = () => { try { return devActive() && localStorage.getItem(DEV_PLAIN) === '1'; } catch (e) { return false; } };
+    const devTestSaved = () => { try { return localStorage.getItem(DEV_TEST_SNAPSHOT) !== null; } catch (e) { return false; } };
     // Zkušební postup ve vývojářském režimu: XP sezóny se nepočítá (stojí na XP před zkouškou), jen jde-li o zkoušku postupu
     const devSeasonFrozen = () => devActive() && !devPlain();
     const devApply = (kind) => {
         try {
-            // restore = Vrátit můj postup (u zkoušky jen odměn postup zůstane); keep = Ukončit zkoušku a XP si nechat (postup i poznané položky zůstanou)
-            if (kind === 'restore' || kind === 'keep') {
+            // resume = Pokračovat ve zkoušce: obnoví zkušební stav odložený přes pause, beze změny (nejdřív zazálohuje skutečný postup jako na začátku zkoušky)
+            if (kind === 'resume') {
+                const raw = localStorage.getItem(DEV_TEST_SNAPSHOT);
+                if (raw === null) return;
+                if (localStorage.getItem(DEV_BACKUP) === null) { localStorage.setItem(DEV_BACKUP, localStorage.getItem(KEYS.progress) ?? 'null'); localStorage.setItem(DEV_LEARNED_BACKUP, localStorage.getItem(KEYS.learned) ?? 'null'); }
+                if (Rewards && localStorage.getItem(DEV_REWARDS_BACKUP) === null) localStorage.setItem(DEV_REWARDS_BACKUP, localStorage.getItem(Rewards.KEY) ?? 'null');
+                if (localStorage.getItem(DEV_PRESTIGE_BACKUP) === null) localStorage.setItem(DEV_PRESTIGE_BACKUP, JSON.stringify(Object.fromEntries(PRESTIGE_KEYS.map(key => [key, localStorage.getItem(key)]))));
+                if (Nest) Nest.devBackup(localStorage);
+                const snap = (() => { try { return JSON.parse(raw) || {}; } catch (e) { return {}; } })();
+                const setOrRemove = (key, val) => { if (val === null || val === undefined) localStorage.removeItem(key); else localStorage.setItem(key, val); };
+                setOrRemove(KEYS.progress, snap.progress);
+                setOrRemove(KEYS.learned, snap.learned);
+                if (Rewards) setOrRemove(Rewards.KEY, snap.rewards);
+                PRESTIGE_KEYS.forEach(key => setOrRemove(key, snap.prestige && snap.prestige[key]));
+                if (Nest) setOrRemove(Nest.KEY, snap.nest);
+                setOrRemove(DEV_SEASON_XP, snap.seasonXp);
+                setOrRemove(DEV_ALL, snap.all);
+                setOrRemove(DEV_PLAIN, snap.plain);
+                localStorage.removeItem(DEV_TEST_SNAPSHOT);
+                if (Look && Look.setDevUnlockAll) Look.setDevUnlockAll(snap.all === '1');
+                if (Look && Rewards) Look.setGifts(Rewards.gifts(loadRewards()));
+                applyLook();
+                return;
+            }
+            // pause = Uložit zkoušku a vrátit se: odloží zkušební stav stranou (DEV_TEST_SNAPSHOT) a pak udělá přesně to co Vrátit můj postup
+            if (kind === 'pause') {
+                localStorage.setItem(DEV_TEST_SNAPSHOT, JSON.stringify({
+                    progress: localStorage.getItem(KEYS.progress),
+                    learned: localStorage.getItem(KEYS.learned),
+                    rewards: Rewards ? localStorage.getItem(Rewards.KEY) : null,
+                    prestige: Object.fromEntries(PRESTIGE_KEYS.map(key => [key, localStorage.getItem(key)])),
+                    nest: Nest ? localStorage.getItem(Nest.KEY) : null,
+                    seasonXp: localStorage.getItem(DEV_SEASON_XP),
+                    all: localStorage.getItem(DEV_ALL),
+                    plain: localStorage.getItem(DEV_PLAIN),
+                }));
+            }
+            // restore = Vrátit můj postup (u zkoušky jen odměn postup zůstane); keep = Ukončit zkoušku a XP si nechat (postup i poznané položky zůstanou); pause viz výše
+            if (kind === 'restore' || kind === 'keep' || kind === 'pause') {
                 const keep = kind === 'keep' || devPlain();
                 // Hnízdo se vrací vždy (i při Ukončit zkoušku, XP nechat): zkušební vejce, fáze a předměty zmizí
                 if (Nest) Nest.devRestore(localStorage);
@@ -1289,14 +1466,18 @@
     const devAgeRow = () => `<div data-dev-age class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Věk sovy: náhled</span>${[[null, 'Podle dní'], ...Look.AGE_STAGES.map(item => [item.stage, String(item.stage)])].map(([stage, text]) => `<button type="button" data-dev="age:${stage === null ? 'auto' : stage}" aria-pressed="${devAgeNow === stage}" title="${escapeHtml(stage === null ? 'Podle dní ve hře' : Look.AGE_STAGES[stage - 1].title)}" class="min-w-[2rem] rounded-lg px-1.5 py-1 text-[11px] font-black ${devAgeNow === stage ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${text}</button>`).join('')}</div>`;
     // Půlnoční výzva na zkoušku: hrát kdykoli (přepínač) a Novoroční vejce do hnízda hned (se zálohou Hnízda jako ostatní nástroje Hnízda)
     const devMidnightRow = () => `<div data-dev-midnight class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Půlnoční výzva</span><button type="button" data-dev="midnight-force" aria-pressed="${midnightForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${midnightForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${midnightForced() ? 'Kdykoli: zapnuto' : 'Hrát kdykoli'}</button><button type="button" data-dev="midnight-play" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Hrát teď</button><button type="button" data-dev="midnight-egg" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Novoroční vejce</button></div>`;
+    // Výměny v Hnízdě: přepínač na zkoušku (server potřebuje blok 55 ze schema.sql, jinak okna jen ohlásí, že výměny na serveru nejsou)
+    const tradeForced = () => { try { return devOn() && localStorage.getItem(DEV_TRADE) === '1'; } catch (e) { return false; } };
+    const devTradeRow = () => `<div data-dev-trade class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Výměny v Hnízdě</span><button type="button" data-dev="trade-force" aria-pressed="${tradeForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${tradeForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${tradeForced() ? 'Zapnuto na zkoušku' : 'Zapnout na zkoušku'}</button></div>`;
     const renderDevPanel = () => !devOn() ? '' : `
         <div class="mt-3 rounded-2xl border-2 border-dashed border-amber-400/70 p-2.5">
-            <p class="mb-1.5 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojářský režim</span><span class="font-bold normal-case tracking-normal">${devPlain() ? 'zkušební odměny' : devActive() ? 'zkušební postup' : 'tvůj postup'}</span></p>
+            <p class="mb-1.5 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojářský režim</span><span class="font-bold normal-case tracking-normal">${devPlain() ? 'zkušební odměny' : devActive() ? 'zkušební postup' : devTestSaved() ? 'tvůj postup (zkouška čeká stranou)' : 'tvůj postup'}</span></p>
             ${Social ? `<p data-dev-schema class="mb-1.5 text-[11px] font-semibold leading-snug ${schemaHave === REQUIRED_SCHEMA ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-200'}">Databáze: ${schemaHave === undefined ? 'verze schématu zatím nezjištěna' : schemaHave === null ? 'schéma bez verze (starší než 1)' : `schéma ${schemaHave}`} · aplikace potřebuje ${REQUIRED_SCHEMA}${schemaHave === REQUIRED_SCHEMA ? ' ✓' : schemaHave === undefined ? '' : schemaHave > REQUIRED_SCHEMA ? ' – aplikace je starší, obnov ji' : ' – spusť supabase/schema.sql'}</p>` : ''}
-            <div class="flex flex-wrap gap-1">${[['all', 'Odemknout úplně vše'], ['chest', 'Otevřít Truhlu Mudrlanta'], ['season', 'Sezóna: všech 20 stupňů'], ['max', 'Vše (úr. 100)'], ['level:10', 'Úr. 10'], ['level:25', 'Úr. 25'], ['level:50', 'Úr. 50'], ['level:75', 'Úr. 75'], ['badges', 'Všechny odznaky'], ['nobadges', 'Žádné odznaky'], ['nostars', 'Vymazat hvězdičky'], ['bulb', 'Vrátit žárovku'], ['tips', 'Obnovit tipy'], ['gold', 'Příští otázka zlatá'], ['gold-chest', 'Otevřít Zlatou truhlu'], ...(Prestige ? [['prestige', 'Prestiž na zkoušku']] : [])].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">${label}</button>`).join('')}${devActive() ? '<button type="button" data-dev="restore" class="rounded-lg bg-amber-700 px-2 py-1 text-[11px] font-black text-white active:scale-95">Vrátit můj postup</button>' : ''}${devSeasonFrozen() ? '<button type="button" data-dev="keep" title="Ukončí zkoušku, odměny vrátí a XP i odznaky z doby zkoušky nechá (jen když jsi neměnil úroveň ani odznaky)" class="rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-900 ring-1 ring-amber-400 active:scale-95 dark:bg-amber-900/40 dark:text-amber-100">Ukončit zkoušku, XP nechat</button>' : ''}</div>
+            <div class="flex flex-wrap gap-1">${[['all', 'Odemknout úplně vše'], ['chest', 'Otevřít Truhlu Mudrlanta'], ['season', 'Sezóna: všech 20 stupňů'], ['max', 'Vše (úr. 100)'], ['level:10', 'Úr. 10'], ['level:25', 'Úr. 25'], ['level:50', 'Úr. 50'], ['level:75', 'Úr. 75'], ['badges', 'Všechny odznaky'], ['nobadges', 'Žádné odznaky'], ['nostars', 'Vymazat hvězdičky'], ['bulb', 'Vrátit žárovku'], ['tips', 'Obnovit tipy'], ['gold', 'Příští otázka zlatá'], ['gold-chest', 'Otevřít Zlatou truhlu'], ...(Prestige ? [['prestige', 'Prestiž na zkoušku']] : [])].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">${label}</button>`).join('')}${devActive() ? '<button type="button" data-dev="restore" class="rounded-lg bg-amber-700 px-2 py-1 text-[11px] font-black text-white active:scale-95">Vrátit můj postup</button>' : ''}${devActive() ? '<button type="button" data-dev="pause" title="Zkušební stav odloží stranou a vrátí tvůj skutečný postup; Pokračovat ve zkoušce ho beze změny vrátí" class="rounded-lg bg-amber-200 px-2 py-1 text-[11px] font-black text-amber-900 active:scale-95 dark:bg-amber-800/60 dark:text-amber-100">Uložit zkoušku a vrátit se</button>' : ''}${!devActive() && devTestSaved() ? '<button type="button" data-dev="resume" class="rounded-lg bg-amber-700 px-2 py-1 text-[11px] font-black text-white active:scale-95">Pokračovat ve zkoušce</button>' : ''}${devSeasonFrozen() ? '<button type="button" data-dev="keep" title="Ukončí zkoušku, odměny vrátí a XP i odznaky z doby zkoušky nechá (jen když jsi neměnil úroveň ani odznaky)" class="rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-900 ring-1 ring-amber-400 active:scale-95 dark:bg-amber-900/40 dark:text-amber-100">Ukončit zkoušku, XP nechat</button>' : ''}</div>
             ${Prestige ? devPrestigeRow() : ''}
             ${Look && Look.setDevAge ? devAgeRow() : ''}
             ${Midnight ? devMidnightRow() : ''}
+            ${Nest && NestUI && Social ? devTradeRow() : ''}
             ${Social ? `<p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Turnaj (boti)</p>
             <div class="flex flex-wrap gap-1">${[['tour-bots', '+31 botů'], ['tour-start', 'Spustit hned'], ['tour-play', 'Boti odehrají kolo'], ['tour-next', 'Další kolo'], ['tour-reset', 'Smazat odehraný turnaj'], ['tour-clear', 'Smazat boty']].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-900 active:scale-95 dark:bg-emerald-900/50 dark:text-emerald-100">${label}</button>`).join('')}</div>
             <p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Speciální turnaj a hlasování</p>
@@ -2462,6 +2643,11 @@
             if (devButton && devButton.dataset.dev === 'sp-poll-set') { closeSettings(); openPollSetup(); return; }
             if (devButton && devButton.dataset.dev.startsWith('sp-')) { devTournamentAction(devButton.dataset.dev); return; }
             if (devButton && devButton.dataset.dev === 'errors') { closeSettings(); openClientErrors(); return; }
+            if (devButton && devButton.dataset.dev === 'trade-force') {
+                try { if (tradeForced()) localStorage.removeItem(DEV_TRADE); else localStorage.setItem(DEV_TRADE, '1'); } catch (e) { /* bez úložiště nic */ }
+                openSettings(tradeForced() ? 'Výměny v Hnízdě jsou zapnuté na zkoušku' : 'Výměny v Hnízdě jsou vypnuté', '[data-dev="trade-force"]');
+                return;
+            }
             if (devButton && devButton.dataset.dev === 'midnight-force') {
                 try { if (midnightForced()) localStorage.removeItem(DEV_MIDNIGHT); else localStorage.setItem(DEV_MIDNIGHT, '1'); } catch (e) { /* bez úložiště nic */ }
                 openSettings(midnightForced() ? 'Půlnoční výzva jde hrát kdykoli' : 'Půlnoční výzva podle data', '[data-dev="midnight-force"]');
@@ -2820,7 +3006,14 @@
         // Úvod: sova z loga, název a dnešní datum
         if (screen !== 'round' || !current) return { logo: true, text: `${APP_NAME} · ${shortDay(getDayKey())}`, date: shortDay(getDayKey()), topic: null };
         const topic = TOPIC_BY_ID[current.topic];
-        if (mode === 'daily') return { icon: topic.icon, text: `${topic.title} · ${shortDay(current.dailyDate || getDayKey())}`, topic };
+        // Dnešní otázky: kolikátá z dnešních (hotová témata a tahle), např. „Zeměpis · 3/16“
+        if (mode === 'daily') {
+            const day = current.dailyDate || getDayKey();
+            const daily = loadStats().daily || {};
+            const done = TOPICS.filter(entry => (daily[entry.id] || {})[day]).length;
+            const here = (daily[current.topic] || {})[day] ? done : done + 1;
+            return { icon: topic.icon, text: `${topic.title} · ${Math.min(here, TOPICS.length)}/${TOPICS.length}`, topic };
+        }
         if (mode === 'challenge' && challenge) return { icon: challenge.tournament ? 'trophy' : 'swords', text: `${challenge.tournament ? 'Turnaj' : 'Výzva'} · ${challenge.index + 1}/${challenge.count}`, topic };
         if (mode === 'quiz') return { icon: topic.icon, text: `Kvíz dne · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}`, topic };
         if (pool.kind === 'mistakes') return { icon: 'repeat', art: 'chyby', text: `Procvičování chyb · ${loadMistakes().length}`, topic };
@@ -4113,6 +4306,8 @@
         const resultVisual = document.getElementById('result-visual');
         // Rozehraná otázka uložená starší verzí výsledkovou nápovědu nemá
         if (resultVisual) Visuals.render(resultVisual, current.resultVisual || current.visual, visualDeps);
+        // Výsledek nebo karta odpovědi s krátkým popisem z Wikidat: úvod článku se zkusí doplnit
+        if (appContent.querySelector('[data-answer-text]')) refreshAnswerText(current);
     };
 
     // Přepnutí záložky překreslí jen panel – zbytek stránky ani posunutí se nehne
@@ -4596,7 +4791,7 @@
         <div data-answer-about class="absolute inset-0 overflow-y-auto overscroll-contain p-3.5">
             <p data-answer-name class="text-lg font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(data.name)}</p>
             ${data.subtitle ? `<p class="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400"><i data-lucide="${topic.subtitleIcon || 'navigation'}" class="h-3.5 w-3.5 shrink-0 ${styleOf(topic).text}"></i> ${escapeHtml(data.subtitle)}</p>` : ''}
-            <p data-answer-text class="mt-2 text-[14px] font-medium leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(data.description || 'Popis se teď nepodařilo načíst z Wikipedie.')}</p>
+            <p data-answer-text class="mt-2 text-[14px] font-medium leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(answerTextOf(data) || 'Popis se teď nepodařilo načíst z Wikipedie.')}</p>
             <a href="${wikipediaUrl(data.title)}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex min-h-[2.5rem] items-center gap-1.5 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="book-open" class="h-4 w-4"></i> Číst na Wikipedii</a>
         </div>`;
     };
@@ -4640,7 +4835,10 @@
         const extraFacts = data.hints.filter(hint => hint.kind === 'facts' && hint.extra).flatMap(hint => hint.facts);
         const resultFacts = [...data.resultFacts, ...extraFacts.filter(fact => !data.resultFacts.some(other => other.label === fact.label))];
 
-        const funFactsHtml = data.funFacts.map((fact, i) => `
+        // Popis a další věty úvodu; zajímavosti, které už v něm jsou, se neopakují
+        const answerText = answerTextOf(data);
+        const funFacts = data.funFacts.filter(fact => !answerText.includes(fact));
+        const funFactsHtml = funFacts.map((fact, i) => `
             <div class="flex items-start gap-3">
                 <div class="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-sm font-black ${style.soft}">${i + 1}</div>
                 <p class="pt-0.5 text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(fact)}</p>
@@ -4675,7 +4873,7 @@
                     ${resultPanel(data)}
                     ${renderOtherChoices(data)}
 
-                    ${data.description && !isTime(data) ? `<p class="text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(data.description)}</p>` : ''}
+                    ${isTime(data) ? '' : `<p data-answer-text class="${answerText ? '' : 'hidden '}text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(answerText)}</p>`}
 
                     ${resultFacts.length && !isTime(data) ? `
                         <section class="${CARD} p-4">
@@ -4684,7 +4882,7 @@
                         </section>
                     ` : ''}
 
-                    ${data.funFacts.length ? `
+                    ${funFacts.length ? `
                         <section class="${CARD} p-4">
                             <h3 class="${CARD_TITLE} mb-4"><i data-lucide="compass" class="w-4 h-4 ${style.text}"></i> Zajímavosti</h3>
                             <div class="space-y-4">${funFactsHtml}</div>
@@ -5872,7 +6070,7 @@
             const result = gold ? (() => {
                 const outcome = Gold.openChest(loadGold(), loadRewards());
                 if (outcome.opened) saveGold(outcome.gold);
-                return { opened: outcome.opened, state: outcome.rewards, gift: outcome.gift, xp: outcome.xp, freeze: false };
+                return { opened: outcome.opened, state: outcome.rewards, gift: outcome.gift, xp: outcome.xp, freeze: false, nestId: `n${outcome.gold.chests}` };
             })() : Rewards.openChest(loadRewards(), week, { level: levelProgress(progress.xp).level, badges: progress.badges });
             if (!result.opened) { overlay.remove(); return; }
             saveRewards(result.state);
@@ -5890,6 +6088,15 @@
             syncRewards();
             syncProgress();
             showBonus();
+            // Tu a tam i vejce do Hnízda (nest.js chestReward); oslava až po zavření truhly, ať nepřekryje její obsah
+            try {
+                const egg = nestCtl && nestCtl.chest ? nestCtl.chest({ id: gold ? result.nestId : week, gold }) : null;
+                if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} čeká ve skladu v Hnízdě.`, null, egg.art)); }
+                else if (egg && egg.f) showToast(`Z truhly ${egg.f} peříček do Hnízda`);
+                else if (egg && egg.deco) showToast(`Z truhly ozdoba do Hnízda: ${egg.decoName}`);
+                // Zlatá truhla občas místo ničeho balíček karet (oddíl 32); oslava po zavření truhly, otevře se v Hnízdě
+                else if (egg && egg.pack) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', 'Balíček karet ze Zlaté truhly', 'Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.', null, egg.art)); }
+            } catch (error) { /* Hnízdo nesmí rozbít truhlu */ }
         };
         overlay.addEventListener('click', (event) => {
             if (event.target.closest('[data-chest-close]') || event.target === overlay) { closeChestOverlay(); return; }
@@ -6636,7 +6843,7 @@
         }
         writeJson(KEYS.stats, stats);
         // Hnízdo: Dnešní otázky (od 3 témat za den) a trénink (každá 5. odpověď)
-        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length });
+        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length, streak: longestStreak() });
         else if (mode === 'practice') nestGame('trenink');
         // Číselná otázka se ptá na čísla, ne na položku, Časové souvislosti na vztah v čase: do chyb, opakování ani poznaných položek nejdou
         if (isNumeric(current) || isTime(current)) { awardXp(stats); return; }
@@ -6951,7 +7158,7 @@
     const settleSnapshot = async (seed, local, { quick = false } = {}) => {
         const data = JSON.parse(JSON.stringify(local));
         if (!seed || !snapshotsReady()) return { data, late: null };
-        if (/^mudrlant-(?:dnes|tajemna|boss)-/.test(seed) && data.textOrigin === 'fallback') return { data, late: null };
+        if (/^mudrlant-(?:dnes|kviz-dne|tajemna|boss)-/.test(seed) && data.textOrigin === 'fallback') return { data, late: null };
         const claim = Social.claimQuestion(seed, data).then(stored => ({ stored }), error => ({ error }));
         if (DAILY_SEED.test(seed)) claim.then(outcome => { if (outcome && outcome.stored) rememberFrozen(seed, outcome.stored); });
         const settled = await within(claim, quick ? 0 : SNAPSHOT_WAIT);
@@ -6960,11 +7167,14 @@
         rememberPendingSnapshot(seed, data);
         return { data, late: settled ? null : claim };
     };
+    // Dnešní otázky a Kvíz dne: otázka na mapě jako v tréninku, bez možností (i uložená na serveru dřívější verzí s jednou možností pro výzvy)
+    const soloMapRound = (data) => (mode === 'daily' || mode === 'quiz') && data && data.question && data.question.type === 'map'
+        && Array.isArray(data.question.choices) && data.question.choices.length ? { ...data, question: { ...data.question, choices: [] } } : data;
     // Pozdní odpověď serveru: otázka je potvrzená; má-li server jinou (soupeř ji uložil dřív), vymění se, dokud hráč neodpověděl
     const lateSnapshot = (seed, shown, outcome) => {
         if (!outcome || (outcome.error && !claimRefused(outcome.error))) return;
         forgetPendingSnapshot(seed);
-        const stored = !outcome.error && playableSnapshot(outcome.stored) ? cleanSnapshot(outcome.stored) : null;
+        const stored = !outcome.error && playableSnapshot(outcome.stored) ? soloMapRound(cleanSnapshot(outcome.stored)) : null;
         if (!stored || stableText(stored) === stableText(shown)) return;
         if (current !== shown || !round || round.answered) return;
         const keep = { timerStart: round.timerStart, shownAt: round.shownAt, variant: round.variant, gold: round.gold };
@@ -7032,6 +7242,7 @@
                 if (picked.snapshotSeed) ({ data, late } = await timed('ulozeni-otazky', settleSnapshot(picked.snapshotSeed, data, { quick: Boolean(knownFrozen(picked.snapshotSeed)) })));
             }
             const { dailyDate } = picked;
+            data = soloMapRound(data);
             current = dailyDate ? { ...data, dailyDate } : data;
             round = createRound();
             // Čas otázky do Rozpisu otázek se měří od jejího ukázání (uloží se s kolem, po obnovení stránky běží dál)
@@ -7068,6 +7279,8 @@
     // otiskem, takže nová položka v datech změní výběr jen tam, kde vyhraje) a otázka se nevyměňuje za jinou kvůli chudému popisu – výměna
     // závisela na tom, jestli se hráči načetla Wikipedie. Dřívější dny (už rozehrané) vybírá původní los, ať se nezmění.
     const DAILY_STABLE_FROM = '2026-11-17';
+    // Od tohoto dne mají Dnešní otázky občas otázku Ukaž na mapě (dřívější dny zůstanou, jak je server uložil)
+    const DAILY_MAPS_FROM = '2026-12-07';
     // Od tohoto dne se dnešní otázky v každé kategorii střídají bez opakování, dokud nepřijdou všechny položky (quiz-core.js dailyPick, rotation)
     const DAILY_ROTATION_FROM = '2026-11-24';
     // Kontext tématu, jak vypadal ve hraný den (core.itemsAsOf: změna úrovní známosti platí od svého dne); bez změn tentýž objekt
@@ -7122,7 +7335,8 @@
             const ctx = ctxAsOf(await loadTopic(topicId), today);
             if (today >= DAILY_STABLE_FROM) {
                 const item = pickDailyItem(ctx.items, { seed: dailySeed(ctx.topic, today), categories: ctx.topic.categories.map(c => c.key), hardShare: DAILY_HARD_SHARE, rotation: { prefix: dailySeed(ctx.topic, ''), day: today, from: DAILY_ROTATION_FROM } });
-                return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, snapshotSeed, stable: true };
+                const map = Boolean(MapQuestion && today >= DAILY_MAPS_FROM && item && MapQuestion.multiplayerDue(dailySeed(ctx.topic, today)) && MapQuestion.candidate(item, ctx));
+                return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, snapshotSeed, stable: true, map };
             }
             const rng = createSeededRandom(attempt ? `${dailySeed(ctx.topic, today)}:r${attempt}` : dailySeed(ctx.topic, today));
             // Tu a tam (DAILY_HARD_SHARE) je dnešní otázka z těžších, méně známých; los má vlastní semínko, takže ostatních 90 %
@@ -7148,7 +7362,7 @@
             const picked = await dailyPicker(topicId, today)(0);
             if (picked.frozen) return playableSnapshot(picked.frozen) ? upgradeRoundData(picked.frozen) : null;
             if (!picked.item) return null;
-            const built = await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'daily', stableChoices: Boolean(picked.stable), day: picked.dailyDate });
+            const built = await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'daily', map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: picked.dailyDate });
             return (await settleSnapshot(picked.snapshotSeed, built)).data;
         })().catch(error => { console.error(error); return null; });
         dailyPrepared = { key, promise };
@@ -9094,7 +9308,8 @@
         return avatarHtml({ avatar: me.avatar, color: me.color, owl: me.owl ? myOwlText() || me.owl : null, frame }, cls);
     };
     // art = obrázek z icons/topics (pohár Ligové sezóny č. 147, dokud hráč v sezóně nemá výsledek)
-    const seasonHelpers = () => ({ esc: escapeHtml, emblem: (league, cls) => leagueEmblem({ id: league }, cls), frameAvatar: framePreview, art: (name, cls) => uiArt(name, cls) });
+    // pack: ikonka balíčku karet (docs/SOVICKA.md oddíl 32) u Mistra na cestě sezóny, jen když je Hnízdo
+    const seasonHelpers = () => ({ esc: escapeHtml, emblem: (league, cls) => leagueEmblem({ id: league }, cls), frameAvatar: framePreview, art: (name, cls) => uiArt(name, cls), pack: NestPack && nestCtl ? (cls) => NestPack.packIcon('liga', cls) : null });
     // Pruh sezóny pod kartou ligy (jen když databáze sezóny zná)
     const leagueSeasonStrip = () => (LeagueSeasons && leagueSeasons
         ? LeagueSeasons.stripHtml({ data: leagueSeasons, best: leagueBestNow(), rating: myRating ? myRating.rating : null, now: new Date() }, seasonHelpers()) : '');
@@ -9131,6 +9346,8 @@
         leagueSeasons = cache.data;
         if (Look && Look.setLeagueBest) Look.setLeagueBest(cache.best);
         celebrateLeagueFrames(fresh, cache);
+        // Skončená sezóna s Mistrem: balíček karet do Hnízda (oddíl 32)
+        nestPacks();
         paintChallenges();
         const overlay = document.getElementById('dialog-overlay');
         if (overlay && overlay.dataset.title === 'Ligové sezóny' && seasonsRender) seasonsRender();
@@ -11304,7 +11521,7 @@
                 <p class="text-[12px] leading-snug text-slate-600 dark:text-slate-300">Mistrovství ukazuje, kolik různých položek tématu jsi už aspoň jednou správně poznal (každá se počítá jen jednou). Hvězdičky přibývají za ${MASTERY_STEPS.join(', ')} poznaných položek.</p>
                 <ul class="flex flex-col gap-1.5" aria-label="Co hvězdičky přinášejí">
                     ${reward(3, `odznak ${skill ? `„${escapeHtml(skill.title)}“` : 'Zběhlost'}${accessory ? ` a doplněk pro Mudrlanta: ${escapeHtml(accessory.title)}` : ''}. Doplněk získáš i tak, že v tématu 12× správně odpovíš za sebou.`)}
-                    ${reward(5, `odznak${master ? ` „${escapeHtml(master.title)}“` : ''}, nejvyšší mistrovství v oboru.`)}
+                    ${reward(5, `odznak${master ? ` „${escapeHtml(master.title)}“` : ''}, nejvyšší mistrovství v oboru${NestPack && nestCtl ? ` a <span data-mastery-pack class="whitespace-nowrap">${NestPack.packIcon('mistr', 'mx-0.5 -my-1 h-5 w-[0.9rem] align-middle')}balíček karet</span> do Hnízda` : ''}.`)}
                 </ul>
                 ${setHtml}
                 ${dialogBackButton()}
@@ -12272,6 +12489,7 @@
                 else if (rivals.length) counters.winRun = 0;
                 chronicleLog({ challenge: won ? 'win' : rivals.length ? 'loss' : 'played' });
                 nestNote('odvaha');
+                nestGame('vyzva');
                 if (correct === c.count) counters.perfectChallenges += 1;
                 const titles = grantBadges(progress);
                 saveProgress(progress);
@@ -12671,7 +12889,9 @@
             const item = ctx ? ctx.byId.get(pick.q) : null;
             return { item, ctx, rng, time: await timed('souvislosti', quizTime(attempt.day, index, ctx, item).catch(quizTimeError)) };
         };
-        return { ...(await local()), snapshotSeed: seed, stable: attempt.day >= DAILY_STABLE_FROM };
+        const picked = await local();
+        const map = Boolean(MapQuestion && attempt.day >= DAILY_MAPS_FROM && picked.item && !picked.time && MapQuestion.multiplayerDue(seed) && MapQuestion.candidate(picked.item, picked.ctx));
+        return { ...picked, snapshotSeed: seed, stable: attempt.day >= DAILY_STABLE_FROM, map };
     };
     // Další otázka Kvízu dne se připraví dopředu, zatímco hráč odpovídá (a první po vykreslení úvodu): Wikipedie, fotka, zakrytí popisu
     // a uložení na server proběhnou na pozadí, po klepnutí na Další otázku je hned na obrazovce. Připravená otázka je táž, kterou by
@@ -12687,7 +12907,7 @@
             const picked = await quizPick(attempt, index);
             if (picked.frozen) return playableSnapshot(picked.frozen) ? upgradeRoundData(picked.frozen) : null;
             if (!picked.item) return null;
-            const built = (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx)) || await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'quiz', stableChoices: Boolean(picked.stable), day: attempt.day });
+            const built = (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx)) || await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'quiz', map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: attempt.day });
             return (await settleSnapshot(picked.snapshotSeed, built)).data;
         })().catch(error => { console.error(error); return null; });
         quizPrepared = { key, promise };
@@ -14337,8 +14557,18 @@
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
             changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: () => touchTip('nest'),
+            // Balíček karet za mistrovství tématu (oddíl 32): název tématu v okně balíčku
+            topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
+            // Výměny mezi hráči (docs/SOVICKA.md oddíl 33): za vypínačem Nest.TRADE_ON, ve vývojářském režimu na zkoušku; dar jde jen
+            // s přihlášeným účtem přátelům (Social.friendsList), dárky a jejich stav drží server (blok 55, nestGiftSend a další funkce v social.js)
+            trade: Social ? {
+                on: () => Boolean(Nest.TRADE_ON || tradeForced()), signed: () => Boolean(signedUser()),
+                avatar: (player) => avatarHtml(player, 'h-9 w-9 text-lg'),
+                friends: () => Social.friendsList(), send: (body) => Social.nestGiftSend(body), inbox: () => Social.nestGiftInbox(),
+                claim: (id) => Social.nestGiftClaim(id), decline: (id) => Social.nestGiftDecline(id)
+            } : null,
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
             // vezme nest-ui.js záložní otázku z nest.js
             question: Modes ? () => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: nestSeen, asked: 0 }) : null,
@@ -14351,6 +14581,8 @@
                 };
             }
         });
+        // Balíčky karet za úspěchy, které hráč už má (oddíl 32): chvíli po spuštění, ať nepřekryjí úvod
+        setTimeout(() => nestPacks(), 2500);
     }
     // Schopnosti tvorů (oddíl 23): správná odpověď (kapky v tématu tvorovi doma a parťákovi; v klidné hře i Moudrost) a dohraná odvážná
     // hra (Odvaha). Jen záznam, nic se tím v kvízu nemění; bez Hnízda nic.
@@ -14368,6 +14600,26 @@
             if (!nestCtl) return;
             const got = nestCtl.reward(game, { ...ctx, celebrate: true });
             if (got && got.eggs) got.eggs.forEach(egg => showCelebration('vitez', egg.title, egg.text, null, egg.art));
+            if (got && got.packs) got.packs.forEach(celebratePack);
+        } catch (error) { /* Hnízdo nesmí rozbít hru */ }
+        nestPacks();
+    };
+    // Balíček karet do Hnízda (docs/SOVICKA.md oddíl 32): oslava s obrázkem balíčku; otevře se v Hnízdě (cedulka vpravo nahoře)
+    const celebratePack = (pack) => { if (pack) showCelebration('vitez', 'Balíček karet', `${pack.title}. Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.`, null, pack.icon); };
+    // Balíčky za trvalé úspěchy: plné mistrovství tématu (5 hvězdiček) a skončená ligová sezóna s Mistrem. Každý jen jednou (klíč
+    // v nest.js); s Hnízdem, které ještě nezačalo, se zkusí znovu později (podmínka trvá). Volá se po hře, po načtení sezón a při spuštění.
+    const nestPacks = () => {
+        try {
+            if (!nestCtl || !nestCtl.grantPack) return;
+            const learned = loadLearned();
+            const got = [];
+            for (const topic of TOPICS) if (masteryStars((learned[topic.id] || []).length) >= MASTERY_STEPS.length) got.push(nestCtl.grantPack({ kind: 'mistr', id: topic.id }));
+            const user = signedUser();
+            const data = leagueSeasons || (LeagueSeasons && user ? LeagueSeasons.cachedData(leagueCache(), user.id) : null);
+            if (LeagueSeasons && LeagueSeasons.packMonths) for (const month of LeagueSeasons.packMonths(data)) got.push(nestCtl.grantPack({ kind: 'liga', id: month }));
+            const fresh = got.filter(Boolean);
+            if (fresh.length === 1) celebratePack(fresh[0]);
+            else if (fresh.length > 1) showCelebration('vitez', `${fresh.length} ${fresh.length <= 4 ? 'balíčky' : 'balíčků'} karet`, 'Otevřeš je v Hnízdě a z každého si vybereš jednoho tvora.', null, fresh[0].icon);
         } catch (error) { /* Hnízdo nesmí rozbít hru */ }
     };
     // Umístění 1.–3. v turnaji: do Hnízda (vítěz často vzácné vejce); klíč je id turnaje, takže se odmění jen jednou
@@ -16029,7 +16281,7 @@
                 }
             }
             // Odehraný zápas turnaje do počítadel (týdenní cíl); umístění a odznaky doplní refreshTournaments
-            if (!c.counted) { c.counted = true; const progress = loadProgress(); progress.counters.tourPlayed += 1; saveProgress(progress); settleGoals(); }
+            if (!c.counted) { c.counted = true; const progress = loadProgress(); progress.counters.tourPlayed += 1; saveProgress(progress); settleGoals(); nestGame('vyzva'); }
             // Výsledek je na serveru: uložená relace se označí jako hotová, ať karta zápas po dalším spuštění nenabízí k pokračování
             markTournamentFinished(c.tournament.mid);
             await refreshTournaments({ force: true });

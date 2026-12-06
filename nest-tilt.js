@@ -180,7 +180,9 @@
             const turned = deg > (calm ? 6 : 20);
             host.classList.toggle('hn-spin-turned', turned);
             // Při natočení se schovají živé vrstvy nejvzácnějších stylů (prolínání barev v 3D telefon nestíhal: líc karty občas zmizel)
-            host.classList.toggle('hn-spin-tilted', deg > 1);
+            // S hysterezí (schová se nad 4°, vrátí pod 1°) a CSS prolnutím: dřív se vrstvy kolem 1° přepínaly sem a tam a karta blikala
+            const tilted = host.classList.contains('hn-spin-tilted') ? deg > 1 : deg > 4;
+            host.classList.toggle('hn-spin-tilted', tilted);
             reset.tabIndex = turned ? 0 : -1;
             if (turned) reset.removeAttribute('aria-hidden'); else reset.setAttribute('aria-hidden', 'true');
         };

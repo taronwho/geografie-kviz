@@ -15,7 +15,7 @@
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const RATIO = 1512 / 1080;
     // Vzácnosti od Vzácné výš mají v kapse jemný třpyt (pořadí jako nest-cards.js TIERS)
-    const RARE = ['vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega'];
+    const RARE = ['vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega', 'luxus'];
     const GAP = 8;
     const PAD = 10;
 
@@ -93,9 +93,18 @@
             try { root.URL.revokeObjectURL(oldUrl); } catch (e) { /* nic */ }
         }
     };
+    // Trvalá mezipaměť (Cache Storage, přežije zavření aplikace): malé karty se při dalším otevření alba jen načtou, nekreslí se znovu.
+    // Klíč obsahuje stav tvora a den (nest-ui.js binderKey), STORE_V se zvedne při změně kreslení karet. Při každém otevření alba
+    // se smažou uložené karty, které v albu už nejsou (stará verze tvora, včerejší den), takže úložiště neroste.
+    const STORE_V = 1;
+    const storeName = (kind) => `mudrlant-album-${kind}-v${STORE_V}`;
+    const storeUrl = (key) => `${(root.location && root.location.origin) || ''}/__album/${encodeURIComponent(key)}`;
+    const openStore = (kind) => {
+        try { return kind && root.caches && root.location ? root.caches.open(storeName(kind)).catch(() => null) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); }
+    };
     const pause = () => new Promise(resolve => (root.requestIdleCallback ? root.requestIdleCallback(() => resolve(), { timeout: 120 }) : setTimeout(resolve, 16)));
     // Plné plátno karty zmenšené na velikost kapsy (podle hustoty pixelů, nejvýš 2×) a uložené jako WebP
-    const shrink = (big, cssW) => new Promise(resolve => {
+    const shrinkBlob = (big, cssW) => new Promise(resolve => {
         const scale = Math.min(2, Math.max(1, root.devicePixelRatio || 1));
         const w = Math.max(60, Math.min(360, Math.round(cssW * scale)));
         const small = root.document.createElement('canvas');
@@ -104,7 +113,7 @@
         const ctx = small.getContext('2d');
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(big, 0, 0, small.width, small.height);
-        small.toBlob(blob => resolve(blob ? root.URL.createObjectURL(blob) : ''), 'image/webp', 0.86);
+        small.toBlob(blob => resolve(blob || null), 'image/webp', 0.86);
     });
 
     // ----- Ovladač alba v otevřeném okně -----
@@ -159,12 +168,15 @@
                 const url = cache.get(item.key);
                 if (url) put(el, url); else later.push([el, item]);
             }
+            // Viditelný list: karty se nakreslí (nebo načtou z trvalé mezipaměti) bez čekání na nečinnost a ukážou se všechny naráz
+            // jemným prolnutím, místo aby naskakovaly jedna po druhé
+            const ready = [];
             for (const [el, item] of later) {
                 if (my !== token || !el.isConnected) return;
-                const url = await small(item);
-                if (url && el.isConnected) put(el, url);
-                await pause();
+                ready.push([el, await small(item)]);
             }
+            if (my !== token) return;
+            for (const [el, url] of ready) if (url && el.isConnected) put(el, url, true);
             if (my !== token) return;
             // Předkreslení dalšího listu (bez DOMu), ať je listování plynulé
             const start = (page + 1) * lay.per;
@@ -174,17 +186,35 @@
             }
         };
         const drawing = new Map();
+        const store = openStore(opts.store);
+        // Úklid trvalé mezipaměti: nechá jen karty, které v albu teď jsou
+        store.then(c => {
+            if (!c) return;
+            const keep = new Set(items.filter(item => !item.back).map(item => storeUrl(item.key)));
+            return c.keys().then(reqs => Promise.all(reqs.filter(req => !keep.has(req.url)).map(req => c.delete(req))));
+        }).catch(() => {});
         const small = (item) => {
             if (cache.has(item.key)) return Promise.resolve(cache.get(item.key));
             if (drawing.has(item.key)) return drawing.get(item.key);
-            const job = Promise.resolve().then(() => opts.draw(item)).then(big => (big ? shrink(big, lay.card) : '')).then(url => { if (url) remember(item.key, url); drawing.delete(item.key); return url; }, () => { drawing.delete(item.key); return ''; });
+            const key = item.key;
+            const fromStore = () => store.then(c => (c ? c.match(storeUrl(key)) : null)).then(res => (res ? res.blob() : null)).catch(() => null);
+            const fresh = () => Promise.resolve().then(() => opts.draw(item)).then(big => (big ? shrinkBlob(big, lay.card) : null)).then(blob => {
+                if (blob) store.then(c => c && c.put(storeUrl(key), new Response(blob, { headers: { 'Content-Type': 'image/webp' } }))).catch(() => {});
+                return blob;
+            });
+            const job = fromStore().then(blob => blob || fresh()).then(blob => {
+                const url = blob ? root.URL.createObjectURL(blob) : '';
+                if (url) remember(key, url);
+                drawing.delete(key);
+                return url;
+            }, () => { drawing.delete(key); return ''; });
             drawing.set(item.key, job);
             return job;
         };
-        const put = (el, url) => {
+        const put = (el, url, fade = false) => {
             const box = el.querySelector('[data-pocket-card]');
             if (!box || box.querySelector('img')) return;
-            box.innerHTML = `<img src="${esc(url)}" alt="" draggable="false" decoding="async">`;
+            box.innerHTML = `<img src="${esc(url)}" alt="" draggable="false" decoding="async"${fade && !calm() ? ' class="hn-pocket-in"' : ''}>`;
             el.dataset.drawn = '1';
         };
         const show = (dir = 0) => {

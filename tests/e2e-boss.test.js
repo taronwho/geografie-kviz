@@ -189,7 +189,9 @@ const answerCard = async (tab, shown, { over = false } = {}) => {
     await tab.waitForSelector('#boss-question #result-tab-panel [data-answer-about]');
     assert.equal(await compact(tab, '#result-tab-panel [data-answer-name]'), shown.data.name);
     const text = await compact(tab, '#result-tab-panel [data-answer-text]');
-    assert.equal(text, shown.data.description.replace(/\s+/g, ' ').trim(), 'popis z Wikipedie');
+    // Popis a další věty úvodu článku (answerText), u otázky bez nich aspoň popis
+    assert.ok(text.startsWith(shown.data.description.replace(/\s+/g, ' ').trim()), `popis z Wikipedie: ${text}`);
+    if (shown.data.answerText) assert.equal(text, shown.data.answerText.replace(/\s+/g, ' ').trim(), 'popis a další věty úvodu');
     assert.ok(!text.includes('[***]') && text.length > 40, `popis bez zakrytí: ${text}`);
     assert.match(await compact(tab, '#result-tab-panel [data-answer-about] a[href^="https://cs.wikipedia.org/wiki/"]'), /Číst na Wikipedii/);
     assert.equal(await tab.$('#boss-question [data-action="boss-hint"]'), null, 'po odpovědi už žádná nápověda');

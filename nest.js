@@ -159,8 +159,15 @@
         vycerpani: { name: 'Vyčerpání', need: 'odpocinek', cure: 'decka', sign: 'Klimbá a má kruhy pod očima.' },
         ryma: { name: 'Rýma', need: 'teplo', cure: 'caj-s-medem', sign: 'Kýchá a potřebuje teplo.' },
         // Žízeň (od verze 6): 5 dní bez misky s vodou (robot bez olejíčku); lék je minerálka, lékárnička taky
-        zizen: { name: 'Žízeň', need: 'voda', cure: 'mineralka', sign: 'Má sucho v krku a nechce si hrát.' }
+        zizen: { name: 'Žízeň', need: 'voda', cure: 'mineralka', sign: 'Má sucho v krku a nechce si hrát.' },
+        // Paraziti (od PARASITE_FROM): hnízdo PARASITE_AFTER dní bez úklidu (potřeba navíc uklid, do té doby jen bonus bez postihu)
+        paraziti: { name: 'Paraziti', need: 'uklid', cure: 'vonave-bylinky', sign: 'Pořád se drbe, hnízdo je plné nepořádku a něco v něm leze.' }
     };
+    // Dlouho nevymetené hnízdo: od DIRTY_AFTER dní bez úklidu je nepořádku hodně (jen vzhled, varování), od PARASITE_AFTER dní
+    // tvor chytí parazity. Počítá se od úklidu, vylíhnutí, posledního vyléčení parazitů a nejdřív od PARASITE_FROM (nic zpětně).
+    const PARASITE_FROM = '2026-12-07';
+    const DIRTY_AFTER = 14;
+    const PARASITE_AFTER = 20;
     // Prahy dnů bez péče (oddíl 5 návrhu)
     const SICK_AFTER = 5;
     const END_AFTER = 14;
@@ -197,6 +204,8 @@
         decka: { name: 'Pletená dečka', need: 'teplo', cure: 'vycerpani', tier: 'lek', price: 12, note: 'Zahřeje vejce, vyléčí vyčerpání.' },
         'caj-s-medem': { name: 'Čaj s medem', cure: 'ryma', tier: 'lek', price: 12 },
         mineralka: { name: 'Čerstvá voda s minerály', cure: 'zizen', tier: 'lek', price: 12, note: 'Vyléčí žízeň.' },
+        // Lék na parazity: skutečné sýkorky modřinky a špačci si do hnízda nosí čerstvé voňavé bylinky (ochrana hnízda před parazity)
+        'vonave-bylinky': { name: 'Kytička z bylinek', cure: 'paraziti', tier: 'lek', price: 12, note: 'Vyžene parazity z hnízda. Sýkorky a špačci si do hnízda nosí čerstvé voňavé bylinky, třeba levanduli nebo řebříček. Vědci zkoumají, jestli tak odhánějí drobné parazity, jako jsou blechy a roztoči.' },
         lekarnicka: { name: 'Lékárnička', cure: '*', tier: 'better', note: 'Vyléčí jakoukoli nemoc.' },
         'zlaty-pamlsek': { name: 'Zlatý pamlsek', boost: 'owl', tier: 'better', note: 'Sovička vyroste o den navíc.' },
         vitaminy: { name: 'Vitamíny', boost: 'owl', tier: 'better', note: 'Sovička vyroste o den navíc.' },
@@ -225,6 +234,18 @@
         kaminky: { name: 'Kamínky', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hladké kamínky z potoka.' },
         lucernicka: { name: 'Lucernička', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, note: 'Malá lucernička se světýlkem.' },
         vlajecka: { name: 'Vlaječky', deco: ['nahore'], tier: 'deco', keep: true, price: 25, note: 'Řada barevných vlaječek.' },
+        // Tematická výzdoba (5. 12. 2026, docs/OBRAZKY.md oddíl 63): sezónní ozdoby jsou v Tržnici jen ve své sezóně (season: od–do,
+        // MM-DD, i přes Nový rok); celoroční kdykoli. Jinak je občas přinese Truhla Mudrlanta (CHEST_DECO), i mimo sezónu.
+        'pernikove-srdce': { name: 'Perníkové srdce', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 25, season: ['11-25', '01-06'], note: 'Perníkové srdíčko s polevou na stužce. V Tržnici o Vánocích.' },
+        sisky: { name: 'Šišky s mašlí', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, season: ['11-25', '01-06'], note: 'Dvě šišky s červenou mašlí a cesmínou. V Tržnici o Vánocích.' },
+        hvezdicky: { name: 'Hvězdičky', deco: ['nahore'], tier: 'deco', keep: true, price: 30, season: ['11-25', '01-06'], note: 'Řada zlatých papírových hvězdiček. V Tržnici o Vánocích.' },
+        'zvonek-zlaty': { name: 'Zlatý zvonek', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, season: ['11-25', '01-06'], note: 'Lesklý zvonek s mašlí. V Tržnici o Vánocích.' },
+        dyne: { name: 'Dýně', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, season: ['09-15', '11-15'], note: 'Malá oranžová dýně. V Tržnici na podzim.' },
+        listi: { name: 'Girlanda z listí', deco: ['nahore'], tier: 'deco', keep: true, price: 25, season: ['09-15', '11-15'], note: 'Barevné podzimní listí na provázku. V Tržnici na podzim.' },
+        kraslice: { name: 'Kraslice', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 25, season: ['03-01', '04-30'], note: 'Malované velikonoční vajíčko na mechu. V Tržnici na jaře.' },
+        musle: { name: 'Mušle', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, season: ['06-01', '08-31'], note: 'Mušle z mořské pláže. V Tržnici v létě.' },
+        hribek: { name: 'Hříbek', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hnědý hříbek s dubovým lístkem. Jen na ozdobu, nejí se.' },
+        lampion: { name: 'Lampion', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, note: 'Červený papírový lampion.' },
         // --- Oddíl 25 (docs/SOVICKA.md): materiál na stavbu dalších hnízd (MATERIALS, STAGES); nekupuje se, dávají ho hry, péče, Soví les
         // a strážce, nejvýš MAT_DAY_CAP kusů denně. Spotřebuje se stavbou (balance odečte postavené etapy state.bd).
         vetvicky: { name: 'Větvičky', mat: true, tier: 'mat', note: 'Na kostru nového hnízda.' },
@@ -461,6 +482,9 @@
     const SUPER_DAILY = 1 / 200;
     const TOURNAMENT_SUPER = { 1: 0.25, 2: 0.15, 3: 0.1 };
     const STREAK_EGGS = [100, 365];
+    // Za 30 dní série vzácné vejce (s malou šancí super vzácné); Kvíz dne (klíče serie|…) i Dnešní otázky (dnes-serie|…) zvlášť
+    const STREAK_RARE = 30;
+    const STREAK_RARE_SUPER = 0.02;
     const SEASON_CHANCE = 0.25;
     const SEASON_PITY = 7;
     const NAMES = ['Pírko', 'Hůhů', 'Mžourek', 'Chmýří', 'Bambulka', 'Kulička', 'Sovinka', 'Puntík', 'Hvězdička', 'Lískáček', 'Mechulka', 'Šiška'];
@@ -558,9 +582,13 @@
         return out;
     };
     const ALL_NEEDS = [...Object.keys(NEEDS), ...Object.keys(EXTRA_NEEDS)];
+    // Oddíl 33: klíč dárku (id tvora a otisk) a jméno kamaráda u dárku (přezdívka z profilu, 2–24 znaků)
+    const GIFT_KEY = /^[a-z0-9-]{1,60}$/;
+    const cleanGiftName = (text) => (typeof text === 'string' ? text.replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24) : '');
     const ILL_IDS = Object.keys(ILLS);
     const WHERE = [...HOMES, 'sklad', 'forest', 'wait', 'memory'];
-    const ENDS = ['', 'flown', 'cooled', 'given', 'wild'];
+    // 'gift' = darovaný kamarádovi (oddíl 33, výměny mezi hráči): vzpomínka zůstane, tvor je u kamaráda
+    const ENDS = ['', 'flown', 'cooled', 'given', 'wild', 'gift'];
     const cleanCreature = (raw) => {
         if (!isObject(raw)) return null;
         const eg = isObject(raw.eg) ? raw.eg : {};
@@ -614,6 +642,19 @@
         // Oddíl 30: ke = karty navíc (karta vzácného vejce e, karty fází f1–f4; nest-cards.js cleanExtras)
         const ke = Cards.cleanExtras(raw.ke);
         if (ke) out.ke = ke;
+        // Oddíl 26: mw = body moudrosti (dospělý v lese), mwd = den posledního učení v lese
+        if (num(raw.mw, WISDOM_CAP)) out.mw = num(raw.mw, WISDOM_CAP);
+        if (isDay(raw.mwd)) out.mwd = raw.mwd;
+        // Oddíl 32: tvor z balíčku karet (ve skladu nevychladne)
+        if (raw.bal === 1) out.bal = 1;
+        // Oddíl 33 (výměny): dr = den, kdy tvor přišel jako dárek (pak ho 30 dní nejde darovat dál), od = od koho, gk = klíč dárku,
+        // kterým ho hráč daroval (vzpomínka s end 'gift'), kd = komu
+        if (isDay(raw.dr)) out.dr = raw.dr;
+        const od = cleanGiftName(raw.od);
+        if (od) out.od = od;
+        if (typeof raw.gk === 'string' && GIFT_KEY.test(raw.gk)) out.gk = raw.gk;
+        const kd = cleanGiftName(raw.kd);
+        if (kd) out.kd = kd;
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -682,6 +723,9 @@
         // Oddíl 25: postavené etapy hnízd (místo|etapa → den)
         const bd = cleanBuild(v.bd);
         if (Object.keys(bd).length) state.bd = bd;
+        // Oddíl 32: balíčky karet (klíč odměny → den, karty, kdy a co hráč vybral)
+        const bal = cleanPacks(v.bal);
+        if (Object.keys(bal).length) state.bal = bal;
         noteFates(state);
         return state;
     };
@@ -762,6 +806,9 @@
         const days = needDays(state, c, need, today);
         return { id: need, ...NEEDS[need], ...(need === 'voda' ? WATER_NEED(c.sp) : {}), days, level: Math.max(0, 100 - 25 * days), today: c.done[need] === today };
     });
+    const dirtFrom = (c) => maxDay(PARASITE_FROM, c.done.uklid, c.hatched, c.cured.paraziti);
+    // Kolik dní se hnízdo neuklidilo (pro paraziti a silnou vrstvu nepořádku); 0 před PARASITE_FROM
+    const dirtDays = (state, c, today) => (c && c.hatched && today > PARASITE_FROM ? effDays(state, dirtFrom(c), today) : 0);
     const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...ILLS[id], since: c.sick[id] }));
     const neglect = (state, c, today) => effDays(state, lastCare(c), today);
     // Rod tvora pro texty: sovy (bez g) a slepice ženský, ostatní super vzácní tvorové mužský
@@ -914,7 +961,15 @@
         return addCreature(state, eggId, newCreature({ s, c: 'kremova' }, today, 'sklad', now)) ? eggId : '';
     };
     const eggName = (eg) => (isSuperEgg(eg) ? EGG_SHAPES[eg.s].name : `${EGG_COLORS[eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[EGG_SHAPES[eg.s] ? EGG_SHAPES[eg.s].tier : 'bezne'].toLowerCase()}`);
+    // Překvapení při líhnutí: z vzácného vejce s malou šancí super vzácný tvor, z běžného super vzácný nebo vzácný (sváteční ani legendární ne)
+    const SURPRISE_SUPER = { vzacne: 0.003, bezne: 0.0005 };
+    const SURPRISE_RARE = 0.003;
+    const surpriseSuper = () => SUPER_SHAPES.filter(id => !EGG_SHAPES[id].season && !EGG_SHAPES[id].legend).map(id => EGG_SHAPES[id].sp).filter(sp => READY_IDS.includes(sp));
     const speciesFor = (seed, id, tier = 'bezne') => {
+        const roll = rand(seed, `${id}|prekvapeni`);
+        const supers = surpriseSuper();
+        if (supers.length && roll < (SURPRISE_SUPER[tier] || 0)) return supers[hash(`${seed}|${id}|prekvapeni|druh`) % supers.length];
+        if (tier === 'bezne' && roll < SURPRISE_SUPER.bezne + SURPRISE_RARE) tier = 'vzacne';
         const pool = READY_IDS.filter(sp => SPECIES[sp].tier === tier);
         const list = pool.length ? pool : READY_IDS;
         return list[hash(`${seed}|${id}|druh`) % list.length];
@@ -1152,7 +1207,7 @@
             // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
             // Sova, která dospěla dřív (má adult, i z jiného zařízení se starší verzí), si nechá svůj vzhled (oddíl 27)
             if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = isOwlSp(c.sp) && c.adult ? 'puvodni' : rollColor(ensureSeed(state), id, c);
-            if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
+            if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && !fromPack(c) && !c.dr && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
                 delete state.c[id];
                 state.x[id] = today;
@@ -1168,6 +1223,11 @@
                 const from = maxDay(c.done[need], startOf(c), c.cured[kind]);
                 const day = addEff(state, from, SICK_AFTER);
                 if (day <= today && (c.sick[kind] || '') < day) { c.sick[kind] = day; events.push({ kind: 'sick', id, ill: kind }); }
+            }
+            // Paraziti: mladý vylíhnutý tvor v hnízdě, které se PARASITE_AFTER dní neuklidilo
+            if (c.hatched && growth(c) < growOf(c.sp)[5]) {
+                const day = addEff(state, dirtFrom(c), PARASITE_AFTER);
+                if (day <= today && (c.sick.paraziti || '') < day) { c.sick.paraziti = day; events.push({ kind: 'sick', id, ill: 'paraziti' }); }
             }
             // Dospělá zůstane v hnízdě, dokud ji hráč nepošle do Sovího lesa; nic nepotřebuje a nikdy neodletí
             if (c.hatched && growth(c) >= growOf(c.sp)[5]) {
@@ -1229,6 +1289,7 @@
         const list = checklist(state, c, today);
         if (!list.total || list.done < list.total || sickList(c).length || c.grown.includes(today)) return false;
         if (!c.hatched && growth(c) >= growOf(c.sp)[1]) return false;
+        autoPhaseCard(state, id, today);
         c.grown.push(today);
         grant(state, `k|${id}|${today}`, today, { f: 2 });
         return true;
@@ -1305,6 +1366,7 @@
         if (sickList(c).length) return fail(input, isMasc(c) ? 'Nejdřív ho vyléč.' : 'Nejdřív ji vyléč.');
         if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
         useItem(state, itemId);
+        autoPhaseCard(state, id, today);
         c.boost.push(today);
         const after = settle(state, today, now);
         return { state: after.state, ok: true, events: after.events };
@@ -1452,7 +1514,10 @@
         basic: [['brouci', 3], ['zizalky', 3], ['koupel', 2], ['hrebinek', 1], ['klubicko', 1], ['pericko-na-proutku', 1], ['zvonecek', 1], ['lampicka', 1], ['polstarek', 1]],
         food: [['brouci', 5], ['zizalky', 5], ['mysi-susenka', 2]]
     };
-    const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'trenink'];
+    const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'trenink', 'vyzva'];
+    // Výzvy, zápasy ligy a turnaje: za každou dohranou (nejvýš VYZVA_MAX denně) peříčka a kus materiálu na stavbu hnízda
+    const VYZVA_MAX = 3;
+    const VYZVA_FEATHERS = 3;
     const TRAINING_STEP = 5;
     const TRAINING_MAX = 3;
     const started = (state) => Boolean(Object.keys(state.c).length);
@@ -1474,6 +1539,16 @@
             const step = state.play.n / TRAINING_STEP;
             if (!Number.isInteger(step) || step > TRAINING_MAX) return { state, grant: null };
             key = `${today}|trenink${step}`;
+        }
+        if (game === 'vyzva') {
+            let n = 1;
+            while (n <= VYZVA_MAX && has(state.g, `${today}|vyzva${n}`)) n += 1;
+            if (n > VYZVA_MAX) return { state: input, grant: null };
+            key = `${today}|vyzva${n}`;
+            const content = { i: {}, f: VYZVA_FEATHERS };
+            addMats(state, content, today, [matPick(seed, key, 'hra')]);
+            const out = grant(state, key, today, content);
+            return { state, grant: out ? { key, game, ...out } : null, eggs: [] };
         }
         if (has(state.g, key)) return { state, grant: null };
         const content = { i: {} };
@@ -1536,7 +1611,35 @@
         const out = grant(state, key, today, content);
         const eggs = out && out.e && isSuperEgg(state.c[out.e].eg) ? [{ key, id: out.e, why: 'lepsi' }] : [];
         if (game === 'kviz' && out) eggs.push(...quizEggs(state, seed, today, ctx));
-        return { state, grant: out ? { key, game, ...out } : null, eggs };
+        if (game === 'dnes' && out && ctx.streak) eggs.push(...streakEggs(state, seed, today, ctx.streak, 'dnes-serie', ctx.now || Date.now()));
+        // Nové balíčky karet (oddíl 32: série 365 dní)
+        const packs = pendingPacks(state).filter(k => !hasPack(input, k));
+        return { state, grant: out ? { key, game, ...out } : null, eggs, packs };
+    };
+    // Vejce za sérii (prefix 'serie' = Kvíz dne, 'dnes-serie' = Dnešní otázky): 30 dní vzácné (STREAK_RARE_SUPER super), 100 a 365 super
+    // vzácné. Každé jen jednou (klíč odměny); vzácné při plném skladu počká na příští den. Vrací [{ key, id, why }].
+    const streakEggs = (state, seed, today, streak, prefix, now) => {
+        const days = num(streak, 100000);
+        const eggs = [];
+        const key = (n) => `${prefix}|${n}`;
+        const eggId = (n) => `${prefix === 'serie' ? 's' : 'd'}-${n}-${hash(`${seed}|${prefix}|${n}`).toString(36)}`;
+        if (days >= STREAK_RARE && !has(state.g, key(STREAK_RARE))) {
+            const id = eggId(STREAK_RARE);
+            const ok = rand(seed, `${key(STREAK_RARE)}|super`) < STREAK_RARE_SUPER ? addSuperEgg(state, seed, id, today, now)
+                : stored(state).length < STORE_MAX && addCreature(state, id, newCreature(eggSpec(seed, id, 'vzacne'), today, 'sklad', now));
+            if (ok) { grant(state, key(STREAK_RARE), today, { e: id }); eggs.push({ key: key(STREAK_RARE), id, why: 'serie' }); }
+        }
+        // Oddíl 32: za 365 dní navíc balíček karet (Kvíz dne i Dnešní otázky zvlášť, každý jednou)
+        if (days >= 365) addPack(state, seed, key(365), today);
+        for (const n of STREAK_EGGS) {
+            if (days < n || has(state.g, key(n))) continue;
+            const id = eggId(n);
+            if (!addSuperEgg(state, seed, id, today, now)) continue;
+            const home = deliverEgg(state, id, today, now);
+            grant(state, key(n), today, placeOf(state.c[id]) === 'krmitko' ? { e: id, i: { [WARM_ITEM]: WARM_START } } : { e: id });
+            eggs.push({ key: key(n), id, why: 'serie', place: home.place, moved: home.moved });
+        }
+        return eggs;
     };
     // Super vzácná a sváteční vejce za Kvíz dne (každé pod vlastním klíčem odměny, takže jen jednou i na více zařízeních):
     // série 100 a 365 dní (ctx.streak z app.js), šance 1 : 200 každý den a sváteční vejce v období svátku. Vrací [{ key, id, why }].
@@ -1550,7 +1653,7 @@
             grant(state, key, today, placeOf(state.c[eggId]) === 'krmitko' ? { e: eggId, i: { [WARM_ITEM]: WARM_START } } : { e: eggId });
             eggs.push({ key, id: eggId, why, place: home.place, moved: home.moved });
         };
-        for (const n of STREAK_EGGS) if (num(ctx.streak, 100000) >= n) give(`serie|${n}`, `s-${n}-${hash(`${seed}|serie|${n}`).toString(36)}`, 'serie');
+        eggs.push(...streakEggs(state, seed, today, ctx.streak, 'serie', now));
         if (rand(seed, `${today}|super`) < SUPER_DAILY) give(`${today}|super`, `u-${hash(`${seed}|${today}|super`).toString(36)}`, 'stesti');
         const season = seasonOf(today);
         if (season && !has(state.g, `svatek|${season.key}`)) {
@@ -1598,6 +1701,179 @@
         const out = grant(state, key, today, content);
         return out ? { state, grant: { key, place, ...out, super: Boolean(out.e && isSuperEgg(state.c[out.e].eg)) } } : { state: input, grant: null };
     };
+
+    // --- Truhly (app.js po otevření): Truhla Mudrlanta a Zlatá truhla tu a tam dají vejce do skladu v Hnízdě ---
+    // ctx: { today, id (týden truhly nebo pořadí zlaté), gold, seed, now }. Klíč truhla|… nebo zlata|…, takže jen jednou i na více zařízeních.
+    // Vejce je běžné, někdy vzácné, výjimečně super vzácné; bez vejce nic, s plným skladem peříčka.
+    const CHEST_EGG = { truhla: 0.25, zlata: 0.35 };
+    // Když vejce nepadne: šance na ozdobu, kterou hráč ještě nemá
+    const CHEST_DECO = { truhla: 0.15, zlata: 0.3 };
+    const CHEST_RARE = { truhla: 0.2, zlata: 0.6 };
+    const CHEST_SUPER = { truhla: 0.01, zlata: 0.03 };
+    const chestReward = (input, ctx = {}) => {
+        const today = ctx.today;
+        const kind = ctx.gold ? 'zlata' : 'truhla';
+        const cid = String(ctx.id || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+        if (!isDay(today) || !cid || !started(input)) return { state: input, grant: null };
+        const key = `${kind}|${cid}`;
+        if (has(input.g, key)) return { state: input, grant: null };
+        const state = clone(input);
+        const seed = ctx.seed || ensureSeed(state);
+        if (rand(seed, `${key}|vejce`) >= CHEST_EGG[kind]) {
+            // Bez vejce: tu a tam ozdoba do hnízda, kterou hráč ještě nemá (i mimo sezónu)
+            const have = balance(state).items;
+            const missing = DECO_IDS.filter(id => !(have[id] > 0));
+            if (!missing.length || rand(seed, `${key}|ozdoba`) >= CHEST_DECO[kind]) {
+                // Zlatá truhla místo ničeho občas balíček karet (oddíl 32); klíč truhly v odměnách i v balíčcích, takže jen jednou
+                if (kind !== 'zlata' || rand(seed, `${key}|balicek`) >= CHEST_PACK || !addPack(state, seed, key, today)) return { state: input, grant: null };
+                const got = grant(state, key, today, {});
+                return got ? { state, grant: { key, ...got, pack: key } } : { state: input, grant: null };
+            }
+            const deco = missing[Math.floor(rand(seed, `${key}|ktera`) * missing.length)];
+            const got = grant(state, key, today, { i: { [deco]: 1 } });
+            return got ? { state, grant: { key, ...got, deco } } : { state: input, grant: null };
+        }
+        const content = {};
+        const now = ctx.now || Date.now();
+        const eggId = `h-${hash(`${seed}|${key}`).toString(36)}`;
+        const roll = rand(seed, `${key}|druh`);
+        if (roll < CHEST_SUPER[kind] && addSuperEgg(state, seed, eggId, today, now)) content.e = eggId;
+        else if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, roll < CHEST_SUPER[kind] + CHEST_RARE[kind] ? 'vzacne' : 'bezne'), today, 'sklad', now))) content.e = eggId;
+        else content.f = 20;
+        const out = grant(state, key, today, content);
+        return out ? { state, grant: { key, ...out, super: Boolean(out.e && isSuperEgg(state.c[out.e].eg)) } } : { state: input, grant: null };
+    };
+
+    // --- Balíček karet (docs/SOVICKA.md oddíl 32): 5 karet tvorů rubem nahoru, hráč si jednu vybere a dostane vejce toho tvora ---
+    // Za ligovou sezónu s Mistrem (liga|RRRR-MM), plné mistrovství tématu (mistr|téma), 365 dní série Kvízu dne (serie|365) a Dnešních
+    // otázek (dnes-serie|365) a občas ze Zlaté truhly (zlata|n…). Neotevřené balíčky čekají ve stavu (state.bal: klíč → { d, c, o, p }),
+    // otevřít jdou v Hnízdě. Karty (druhy) se losují ze semínka a klíče při udělení a uloží se, takže se nedají přelosovat; každý klíč jen
+    // jednou (bal se nikdy nezkracuje jako odměny g). Vybraný tvor: vejce s daným druhem do volného hnízda (s 2 dečkami na zahřátí),
+    // jinak do skladu, kde nikdy nevychladne a neroste, dokud pro něj hráč neudělá místo (c.bal = 1, i nad limit skladu).
+    const PACK_SIZE = 5;
+    const PACK_ODDS = [['bezne', 0.6], ['vzacne', 0.32], ['super', 0.08]];
+    const PACK_TIERS = ['bezne', 'vzacne', 'super'];
+    const PACK_KINDS = {
+        liga: 'Za Mistra v ligové sezóně',
+        mistr: 'Za plné mistrovství tématu',
+        serie: 'Za 365 dní Kvízu dne',
+        'dnes-serie': 'Za 365 dní Dnešních otázek',
+        zlata: 'Ze Zlaté truhly'
+    };
+    // Série 365 dní: balíček s jistým super vzácným tvorem; ostatní aspoň jeden vzácný
+    const PACK_MIN = { serie: 'super', 'dnes-serie': 'super' };
+    // Zlatá truhla: když by jinak nedala nic, s touto šancí balíček (asi 5 % všech zlatých truhel)
+    const CHEST_PACK = 0.1;
+    const PACK_MAX = 200;
+    const PKEY = /^(liga|mistr|serie|dnes-serie|zlata)\|[a-z0-9-]{1,40}$/;
+    const packKind = (key) => String(key).split('|')[0];
+    // Druhy, které můžou padnout: hotové obrázky; super jen celoroční (ne sváteční), legendární jen s LEGEND_CHANCE
+    const packPool = (tier, legend = false) => (tier === 'super'
+        ? SUPER_SHAPES.filter(id => !EGG_SHAPES[id].season && Boolean(EGG_SHAPES[id].legend) === legend).map(id => EGG_SHAPES[id].sp).filter(sp => READY_IDS.includes(sp))
+        : READY_IDS.filter(sp => SPECIES[sp].tier === tier && !isSuperSp(sp)));
+    const packTier = (sp) => (SPECIES[sp] ? (SPECIES[sp].tier === 'super' ? 'super' : SPECIES[sp].tier === 'vzacne' ? 'vzacne' : 'bezne') : 'bezne');
+    // Pět různých druhů: vzácnost losem (PACK_ODDS), u super tvora přednost těm, které hráč ještě nemá; pojistka PACK_MIN
+    const packCards = (state, seed, key) => {
+        const had = new Set(Object.values(state.c).map(c => c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : '')));
+        const tiers = Array.from({ length: PACK_SIZE }, (_, k) => pickWeighted(PACK_ODDS, rand(seed, `${key}|balicek|${k}`)));
+        const min = PACK_MIN[packKind(key)] || 'vzacne';
+        if (!tiers.some(t => PACK_TIERS.indexOf(t) >= PACK_TIERS.indexOf(min))) tiers[hash(`${seed}|${key}|pojistka`) % PACK_SIZE] = min;
+        const cards = [];
+        tiers.forEach((tier, k) => {
+            const legend = tier === 'super' && rand(seed, `${key}|balicek|${k}|legenda`) < LEGEND_CHANCE;
+            const all = packPool(tier, legend).length ? packPool(tier, legend) : packPool(tier);
+            const free = all.filter(sp => !cards.includes(sp));
+            const fresh = tier === 'super' ? free.filter(sp => !had.has(sp)) : [];
+            const pool = fresh.length ? fresh : free.length ? free : all;
+            cards.push(pool[hash(`${seed}|${key}|balicek|${k}|druh`) % pool.length]);
+        });
+        return cards;
+    };
+    const cleanPacks = (raw) => {
+        const out = {};
+        if (!isObject(raw)) return out;
+        const list = Object.entries(raw).filter(([key, p]) => PKEY.test(key) && isObject(p) && isDay(p.d) && Array.isArray(p.c) && p.c.length === PACK_SIZE && p.c.every(sp => SPECIES_IDS.includes(sp)));
+        for (const [key, p] of list.sort((a, b) => (a[1].d < b[1].d ? 1 : -1)).slice(0, PACK_MAX)) {
+            const pack = { d: p.d, c: p.c.slice() };
+            if (isDay(p.o) && Number.isInteger(p.p) && p.p >= 0 && p.p < PACK_SIZE) { pack.o = p.o; pack.p = p.p; }
+            out[key] = pack;
+        }
+        return out;
+    };
+    // Sloučení: klíče z obou zařízení; otevřený vyhrává nad neotevřeným, dva otevřené = dřívější (pak menší volba), jinak stejně všude
+    const mergePacks = (a, b) => {
+        const out = {};
+        for (const key of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) {
+            const list = [a && a[key], b && b[key]].filter(Boolean).sort((x, y) => (Boolean(y.o) - Boolean(x.o)) || (x.o && y.o && (x.o < y.o ? -1 : x.o > y.o ? 1 : x.p - y.p)) || (JSON.stringify(x) < JSON.stringify(y) ? -1 : 1));
+            out[key] = clone(list[0]);
+        }
+        return out;
+    };
+    const packId = (seed, key) => `k-${hash(`${seed}|bal|${key}`).toString(36)}`;
+    const hasPack = (state, key) => Boolean(state.bal && has(state.bal, key));
+    // Zapíše nový balíček (jen jednou na klíč); vrací true, když přibyl
+    const addPack = (state, seed, key, today) => {
+        if (!PKEY.test(key) || hasPack(state, key)) return false;
+        state.bal = state.bal || {};
+        state.bal[key] = { d: today, c: packCards(state, seed, key) };
+        return true;
+    };
+    const pendingPacks = (state) => Object.keys(state.bal || {}).filter(key => !state.bal[key].o).sort((a, b) => (state.bal[a].d < state.bal[b].d ? -1 : state.bal[a].d > state.bal[b].d ? 1 : a < b ? -1 : 1));
+    // Balíček za ligovou sezónu nebo mistrovství tématu (app.js); kind 'liga' (id = RRRR-MM) nebo 'mistr' (id = téma).
+    // Jen s rozehraným Hnízdem (jinak app.js zkusí znovu později, podmínka trvá). Vrací { state, pack: klíč | '' }.
+    const packReward = (input, ctx = {}) => {
+        const today = ctx.today;
+        const id = String(ctx.id || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+        const kind = ['liga', 'mistr'].includes(ctx.kind) ? ctx.kind : '';
+        if (!isDay(today) || !kind || !id || !started(input)) return { state: input, pack: '' };
+        const key = `${kind}|${id}`;
+        if (hasPack(input, key)) return { state: input, pack: '' };
+        const state = clone(input);
+        const seed = ctx.seed || ensureSeed(state);
+        return addPack(state, seed, key, today) ? { state, pack: key } : { state: input, pack: '' };
+    };
+    const packView = (state, key) => {
+        const p = state.bal && state.bal[key];
+        if (!p) return null;
+        const kind = packKind(key);
+        const topic = kind === 'mistr' ? key.split('|')[1] : '';
+        return {
+            key, kind, topic, title: PACK_KINDS[kind] || 'Balíček karet', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
+            cards: p.c.map(sp => ({ sp, tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: SUPER_SHAPES.some(id => EGG_SHAPES[id].sp === sp && EGG_SHAPES[id].legend) }))
+        };
+    };
+    // Vejce vybraného tvora: super tvor ze svého (celoročního) vejce, ostatní z vejce své vzácnosti s druhem napevno
+    const packEgg = (seed, id, sp) => {
+        const tier = packTier(sp);
+        if (tier === 'super') {
+            const shape = SUPER_SHAPES.find(s => EGG_SHAPES[s].sp === sp && !EGG_SHAPES[s].season) || SUPER_SHAPES.find(s => EGG_SHAPES[s].sp === sp);
+            return { s: shape, c: 'kremova' };
+        }
+        return eggSpec(seed, id, tier);
+    };
+    // Otevření: hráč vybral kartu pick (0–4). Vrací { state, ok, id, place ('nest' | další hnízdo | 'sklad'), sp }.
+    const openPack = (input, key, pick, today, now = Date.now()) => {
+        const p = input.bal && input.bal[key];
+        if (!p || !isDay(today)) return fail(input, 'Balíček tu není.');
+        if (p.o) return fail(input, 'Balíček už je otevřený.');
+        if (!Number.isInteger(pick) || pick < 0 || pick >= PACK_SIZE) return fail(input, 'Vyber jednu kartu.');
+        const state = clone(input);
+        const seed = ensureSeed(state);
+        ensureDevice(state);
+        const id = packId(seed, key);
+        const sp = p.c[pick];
+        const c = newCreature(packEgg(seed, id, sp), today, 'sklad', now);
+        c.sp = sp;
+        c.bal = 1;
+        if (!addCreature(state, id, c)) return fail(input, 'Balíček už je otevřený.');
+        const free = freeHome(state, kindOf(homeOf(sp)));
+        if (free) { c.w = free; c.st = ''; grant(state, `bal|${key}`, today, { i: { [WARM_ITEM]: WARM_START } }); }
+        state.start = state.start || today;
+        state.bal[key] = { ...p, o: today, p: pick };
+        return { state, ok: true, id, place: free || 'sklad', sp };
+    };
+    // Tvor z balíčku, který čeká ve skladu, ještě nevychladne: c.bal (i u starších záznamů, které vznikly z balíčku)
+    const fromPack = (c) => Boolean(c && c.bal);
 
     // --- Půlnoční výzva (midnight.js, napojení app.js): Novoroční vejce jednou za Silvestr ---
     // Klíč odměny pulnoc|<rok Silvestra>, takže jen jednou i na více zařízeních (sloučení bere klíče odměn). ctx: { today, season (rok,
@@ -1681,6 +1957,14 @@
 
     // --- Tržnice, sklad vajec, předání do dobrých rukou ---
     const MARKET_ITEMS = ITEM_IDS.filter(id => ITEMS[id].price);
+    // Sezónní zboží (season [od, do] jako MM-DD, může jít přes Nový rok): v Tržnici jen v sezóně; bez dne vždy
+    const inSeason = (id, today) => {
+        const sn = ITEMS[id] && ITEMS[id].season;
+        if (!sn || !isDay(today)) return true;
+        const md = today.slice(5);
+        return sn[0] <= sn[1] ? md >= sn[0] && md <= sn[1] : md >= sn[0] || md <= sn[1];
+    };
+    const marketItems = (today) => MARKET_ITEMS.filter(id => inSeason(id, today));
     const marketEggs = (state, today) => {
         const seed = state.seed || 'trh';
         return ['bezne', 'bezne', 'vzacne'].map((tier, i) => {
@@ -1688,9 +1972,10 @@
             return { id, tier, price: EGG_PRICE[tier], eg: eggSpec(seed, id, tier), sold: has(state.c, id) || has(state.x, id) };
         });
     };
-    const buyItem = (input, itemId) => {
+    const buyItem = (input, itemId, today = '') => {
         const item = ITEMS[itemId];
         if (!item || !item.price) return fail(input, 'Tohle se neprodává.');
+        if (!inSeason(itemId, today)) return fail(input, 'Tohle je v Tržnici jen ve své sezóně.');
         const state = clone(input);
         const bal = balance(state);
         if (bal.feathers < item.price) return fail(input, 'Nemáš dost peříček.');
@@ -1803,6 +2088,187 @@
         return { state, ok: true, feathers: out ? out.f || 0 : 0 };
     };
 
+    // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
+    // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
+    // funkce: co poslat (prepareGift), odebrání po potvrzení serveru (giftOut), přijetí dárku pod pevným klíčem (giftIn), návrat
+    // nepřijatého dárku (giftBack) a srovnání se seznamem ze serveru (reconcileGifts). Síť a okna má nest-ui.js.
+    const TRADE_ON = false;
+    // Limity: kolik dárků denně (hlídá i server), kolik dní nejde dál darovat, co hráč dostal, a za kolik dní se nepřijatý dárek vrátí
+    const GIFT_DAY_MAX = 3;
+    const GIFT_REGIFT_DAYS = 30;
+    const GIFT_EXPIRE_DAYS = 30;
+    const GIFT_PAYLOAD_V = 1;
+    const GIFT_ID = /^[a-z0-9-]{8,64}$/;
+    // Darovat jde vejce ve skladu a dospělého tvora ze Sovího lesa (mladý tvor potřebuje péči, v hnízdě se nepředává)
+    const giftKind = (c) => (!c ? '' : !c.hatched && c.w === 'sklad' ? 'egg' : c.hatched && c.w === 'forest' && isAdult(c) ? 'tvor' : '');
+    // Vzácnost, kvůli které se dar potvrzuje ještě jednou: legendární, sváteční, nebo super vzácné vejce či tvor; '' = běžný dar
+    const LEGEND_SP = Object.values(SUPER_EGGS).filter(egg => egg.legend).map(egg => egg.sp);
+    const giftSpecial = (c) => {
+        if (!c) return '';
+        if (isLegendEgg(c.eg) || LEGEND_SP.includes(c.sp)) return 'legend';
+        if ((isSuperEgg(c.eg) && EGG_SHAPES[c.eg.s].season) || (SPECIES[c.sp] && SPECIES[c.sp].season)) return 'season';
+        if (isSuperEgg(c.eg) || isSuperSp(c.sp)) return 'super';
+        return '';
+    };
+    // Kolik dárků hráč dnes daroval (podle vzpomínek; přesný počet a limit hlídá server)
+    const giftsToday = (state, today) => Object.values(state.c).filter(c => c.end === 'gift' && c.endDay === today).length;
+    const shortDay = (day) => { const [, m, d] = day.split('-').map(Number); return `${d}. ${m}.`; };
+    const giftCheck = (state, id, today) => {
+        const c = state.c[id];
+        if (!c || c.w === 'memory') return 'Tenhle tvor tu už není.';
+        if (!isReadySp(c.sp || 'sycek')) return 'Tenhle tvor se zatím darovat nedá.';
+        if (!giftKind(c)) {
+            if (!c.hatched) return 'Darovat jde vejce ze skladu.';
+            return isAdult(c) ? 'Darovat jde tvor ze Sovího lesa. Nejdřív ho pošli do lesa.' : 'Mladý tvor potřebuje tvou péči. Darovat jde až dospělý tvor ze Sovího lesa.';
+        }
+        if (c.dr && dayNum(today) - dayNum(c.dr) < GIFT_REGIFT_DAYS) return `Dárek od kamaráda jde darovat dál až od ${shortDay(addDays(c.dr, GIFT_REGIFT_DAYS))}`;
+        if (giftsToday(state, today) >= GIFT_DAY_MAX) return `Dnes jsou rozdané všechny ${GIFT_DAY_MAX} dárky. Další zítra.`;
+        return '';
+    };
+    const canGift = (state, id, today) => { const why = giftCheck(state, id, today); return { ok: !why, reason: why }; };
+    // Klíč dárku: id tvora a otisk ze semínka a dne, kdy ho hráč dostal (stejný na všech zařízeních po sloučení, ať server dar
+    // nezapíše dvakrát; tvor, který se jako dárek vrátil, dostane nový)
+    const giftKey = (state, id) => {
+        const c = state.c[id];
+        return `${String(id).slice(0, 40)}-${hash(`${state.seed || 'vymena'}|${id}|${(c && (c.dr || c.got)) || ''}`).toString(36)}`;
+    };
+    // Co se pošle: kopie tvora bez péče, nemocí, místa a údajů o darech (příjemce ji vyčistí jako cizí vstup, cleanCreature);
+    // dospělému se dny růstu sečtou do gn
+    const giftSnapshot = (c) => {
+        const out = clone(c);
+        for (const key of ['dr', 'od', 'gk', 'kd', 'st', 'pet']) delete out[key];
+        if (c.hatched) { out.gn = Math.min(1000, growth(c)); out.grown = []; out.boost = []; }
+        out.done = {}; out.sick = {}; out.cured = {};
+        out.w = c.hatched ? 'forest' : 'sklad'; out.at = 0; out.pe = -1; out.peAt = 0; out.end = ''; out.endDay = ''; out.endCare = '';
+        return out;
+    };
+    // Nabídka daru pro server: { ok, key, creature, kind, special, payload } nebo { ok: false, reason }
+    const prepareGift = (state, id, today) => {
+        const why = giftCheck(state, id, today);
+        if (why) return { ok: false, reason: why };
+        const c = state.c[id];
+        return { ok: true, key: giftKey(state, id), creature: id, kind: giftKind(c), special: giftSpecial(c), payload: { v: GIFT_PAYLOAD_V, c: giftSnapshot(c) } };
+    };
+    // Po potvrzení serveru: tvor u odesílatele zmizí, zůstane vzpomínka „Darováno“. Bez potvrzení serveru se nevolá. Opakované
+    // volání se stejným klíčem nic nezmění. gift = { id (tvor), key, to (jméno kamaráda) }
+    const giftOut = (input, gift, today, now = Date.now()) => {
+        const c = input.c[gift && gift.id];
+        if (!c) return fail(input, 'Tenhle tvor tu už není.');
+        if (c.end === 'gift' && (!gift.key || !c.gk || c.gk === gift.key)) return { state: input, ok: true, changed: false };
+        if (c.w === 'memory') return fail(input, 'Tenhle tvor tu už není.');
+        const state = clone(input);
+        const out = state.c[gift.id];
+        out.w = 'memory'; out.end = 'gift'; out.endDay = today; out.endCare = lastCare(out); out.at = now; out.st = ''; out.pe = -1;
+        if (gift.key && GIFT_KEY.test(gift.key)) out.gk = gift.key;
+        const kd = cleanGiftName(gift.to);
+        if (kd) out.kd = kd;
+        for (const role of ['pt', 'gd']) if (state[role] === gift.id) { state[role] = ''; state[`${role}At`] = now; }
+        return { state, ok: true, changed: true };
+    };
+    // Tvor z dárku (payload ze serveru, cizí vstup): jen vejce, nebo dospělý; null = neplatný
+    const giftCreature = (payload) => {
+        if (!isObject(payload) || payload.v !== GIFT_PAYLOAD_V) return null;
+        const c = cleanCreature(payload.c);
+        if (!c || !isReadySp(c.sp || 'sycek')) return null;
+        if (c.hatched && !(c.sp && growth(c) >= growOf(c.sp)[5])) return null;
+        for (const key of ['dr', 'od', 'gk', 'kd']) delete c[key];
+        c.end = ''; c.endDay = ''; c.endCare = '';
+        return c;
+    };
+    // Náhled dárku do schránky: { c, kind, special, title }; null = neplatný dárek
+    const giftView = (payload) => {
+        const c = giftCreature(payload);
+        if (!c) return null;
+        return { c, kind: c.hatched ? 'tvor' : 'egg', special: giftSpecial(c), title: c.hatched ? (c.name || SPECIES[c.sp].short) : eggName(c.eg) };
+    };
+    // Id přijatého tvora: původní, je-li volné (nebo jde o vlastní darovanou vzpomínku, ta se vrací), jinak odvozené z id dárku
+    // (stejné na všech zařízeních, takže se tvor po sloučení nezdvojí)
+    const incomingId = (state, id, giftId) => {
+        const mine = state.c[id];
+        if (ID.test(id) && !has(state.x, id) && (!mine || (mine.w === 'memory' && mine.end === 'gift'))) return id;
+        return `${String(id).replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'dar'}-${hash(`dar|${giftId}`).toString(36)}`;
+    };
+    // Přijetí dárku (až po potvrzení serveru, nest_gift_claim). gift = { id (id dárku na serveru), from (jméno), creature (původní id),
+    // payload }. Pevný klíč vym|<id dárku>: podruhé (druhé zařízení, ztracená odpověď) nic nepřidá. Vejce jde do skladu (i nad limit,
+    // nevychladne), dospělý do Sovího lesa. Vrací { state, ok, id, fresh }
+    const giftIn = (input, gift, today, now = Date.now()) => {
+        const gid = String((gift && gift.id) || '').toLowerCase();
+        if (!GIFT_ID.test(gid)) return fail(input, 'Neplatný dárek.');
+        const key = `vym|${gid}`;
+        const cid = incomingId(input, String(gift.creature || 'dar'), gid);
+        if (has(input.g, key)) return { state: input, ok: true, id: cid, fresh: false };
+        const c = giftCreature(gift.payload);
+        if (!c) return fail(input, 'Dárek se nepodařilo přečíst.');
+        const state = clone(input);
+        const old = state.c[cid];
+        c.w = c.hatched ? 'forest' : 'sklad'; c.at = now; c.pe = -1; c.peAt = now; c.dr = today; c.st = c.hatched ? '' : today;
+        const od = cleanGiftName(gift.from);
+        if (od) c.od = od;
+        // Vlastní tvor se vrací: zůstane mu všechno, co měl (karty, moudrost, objevy), z dárku se přidá, co mezitím získal u kamaráda
+        const out = old ? { ...mergeCreature({ ...old, end: '', at: 0 }, c), w: c.w, at: now, pe: -1, peAt: now, end: '', endDay: '', endCare: '', st: c.st, dr: today } : c;
+        delete out.gk; delete out.kd; delete out.od;
+        if (od) out.od = od;
+        state.c[cid] = out;
+        grant(state, key, today, {});
+        return { state, ok: true, id: cid, fresh: true };
+    };
+    // Nepřijatý dárek (odmítnutý, nebo po GIFT_EXPIRE_DAYS dnech) se vrací odesílateli: vzpomínka „Darováno“ s klíčem dárku ožije.
+    // gift = { id, key, creature, payload }; pevný klíč vymz|<id dárku>
+    const giftBack = (input, gift, today, now = Date.now()) => {
+        const gid = String((gift && gift.id) || '').toLowerCase();
+        if (!GIFT_ID.test(gid)) return fail(input, 'Neplatný dárek.');
+        const key = `vymz|${gid}`;
+        if (has(input.g, key)) return { state: input, ok: true, id: gift.creature, fresh: false };
+        const c = input.c[gift.creature];
+        if (c && c.end === 'gift' && (!gift.key || !c.gk || c.gk === gift.key)) {
+            const state = clone(input);
+            const out = state.c[gift.creature];
+            out.w = out.hatched ? 'forest' : 'sklad'; out.end = ''; out.endDay = ''; out.endCare = ''; out.at = now; out.pe = -1; out.peAt = now;
+            if (!out.hatched) out.st = today;
+            delete out.gk; delete out.kd;
+            grant(state, key, today, {});
+            return { state, ok: true, id: gift.creature, fresh: true };
+        }
+        // Tvor je u odesílatele zpátky (jiné zařízení už ho vrátilo): jen se zapíše klíč
+        if (c && c.w !== 'memory') { const state = clone(input); grant(state, key, today, {}); return { state, ok: true, id: gift.creature, fresh: false }; }
+        // Vzpomínka chybí: tvor se vrátí z kopie v dárku
+        const back = giftIn(input, { id: gid, creature: gift.creature, payload: gift.payload, from: '' }, today, now);
+        if (!back.ok) return back;
+        const state = back.fresh ? back.state : clone(back.state);
+        delete state.g[`vym|${gid}`];
+        if (state.c[back.id]) delete state.c[back.id].dr;
+        grant(state, key, today, {});
+        return { state, ok: true, id: back.id, fresh: true };
+    };
+    // Srovnání se seznamem ze serveru (nest_gift_inbox): out = moje odeslané dary (tvor zmizí i na zařízení, kde se o daru neví),
+    // got = dárky, které jsem přijal (přijetí prošlo, ale odpověď se ztratila), back = vrácené, které jsem si vzal zpět.
+    // Řádek: { id, key, creature, to, from, payload, status }. Vrací { state, changed, got: [id nově přidaných tvorů] }
+    const reconcileGifts = (input, data, today, now = Date.now()) => {
+        let state = input;
+        let changed = false;
+        const got = [];
+        const list = (name) => (isObject(data) && Array.isArray(data[name]) ? data[name].slice(0, 200) : []);
+        for (const row of list('out')) {
+            if (!isObject(row) || row.status === 'returned') continue;
+            const c = state.c[row.creature];
+            // Tvor, který se mi mezitím vrátil jako nový dárek, má jiný klíč: starý odeslaný dar se ho netýká
+            if (!c || c.w === 'memory' || (row.key && giftKey(state, row.creature) !== row.key)) continue;
+            const r = giftOut(state, { id: row.creature, key: row.key, to: row.to }, today, now);
+            if (r.ok && r.changed) { state = r.state; changed = true; }
+        }
+        for (const row of list('got')) {
+            if (!isObject(row)) continue;
+            const r = giftIn(state, row, today, now);
+            if (r.ok && r.fresh) { state = r.state; changed = true; got.push(r.id); }
+        }
+        for (const row of list('back')) {
+            if (!isObject(row) || row.status !== 'returned') continue;
+            const r = giftBack(state, row, today, now);
+            if (r.ok && r.state !== state) { state = r.state; changed = true; }
+        }
+        return { state, changed, got };
+    };
+
     // --- Soví les: dospělé sovy, pohlazení a dárky ---
     const PERCHES = 6;
     const forest = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'forest').sort((a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1));
@@ -1843,7 +2309,8 @@
     const giftReady = (state, id, today) => {
         const c = state.c[id];
         if (!c || c.w !== 'forest' || has(state.g, `dar|${id}|${today}`)) return false;
-        return rand(state.seed || 'les', `dar|${id}|${today}`) < 0.25;
+        // Moudrý obyvatel lesa (oddíl 26, úroveň 5 a 8) nosí dárek častěji
+        return rand(state.seed || 'les', `dar|${id}|${today}`) < wisdomGiftChance(c);
     };
     const claimGift = (input, id, today) => {
         if (!giftReady(input, id, today)) return fail(input, 'Dárek dnes není.');
@@ -1923,6 +2390,27 @@
         // Karty vejce a fází (oddíl 30): každá jednou, viděná na kterémkoli zařízení = viděná
         const ke = Cards.mergeExtras(x.ke, y.ke);
         if (ke) out.ke = ke;
+        // Oddíl 26: body moudrosti a den učení na maximum (dárky za úrovně mají pevný klíč, takže se nezdvojí)
+        const mw = Math.max(x.mw || 0, y.mw || 0);
+        if (mw) out.mw = mw;
+        const mwd = maxDay(x.mwd, y.mwd);
+        if (mwd) out.mwd = mwd;
+        if (x.bal || y.bal) out.bal = 1;
+        // Oddíl 33: darovaný tvor je pryč i na zařízení, kde se o něm ještě neví (dar potvrdil server). Vrátí se jen tím, že znovu
+        // přijde jako dárek (dr a novější at než darování)
+        const dr = maxDay(x.dr, y.dr);
+        if (dr) out.dr = dr;
+        const od = (y.dr || '') > (x.dr || '') ? y.od || x.od : x.od || y.od;
+        if (od) out.od = od;
+        const gave = [x, y].filter(item => item.end === 'gift').sort((a, b) => b.at - a.at)[0];
+        if (gave) {
+            const other = gave === x ? y : x;
+            if (other.end === 'gift' || !(other.dr && other.at > gave.at)) {
+                out.w = 'memory'; out.end = 'gift'; out.endDay = gave.endDay; out.endCare = gave.endCare; out.at = Math.max(out.at, gave.at);
+                if (gave.gk) out.gk = gave.gk;
+                if (gave.kd) out.kd = gave.kd;
+            }
+        }
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
             const alive = [x, y].find(item => item.w !== 'memory');
@@ -2010,6 +2498,14 @@
         const bd = { ...(b.bd || {}) };
         for (const [key, day] of Object.entries(a.bd || {})) bd[key] = minDay(bd[key], day);
         if (Object.keys(bd).length) out.bd = bd;
+        // Oddíl 32: balíčky z obou zařízení (každý klíč jednou); když se tentýž balíček otevřel na dvou zařízeních různě, vejce
+        // (stejné id) dostane druh podle vítězné volby, dokud se nevylíhne
+        const bal = mergePacks(a.bal, b.bal);
+        if (Object.keys(bal).length) out.bal = bal;
+        for (const [key, p] of Object.entries(bal)) {
+            const c = p.o && out.seed ? out.c[packId(out.seed, key)] : null;
+            if (c && !c.hatched && c.sp !== p.c[p.p]) { c.sp = p.c[p.p]; c.eg = packEgg(out.seed, packId(out.seed, key), c.sp); }
+        }
         trimGrants(out);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01', now);
         return out;
@@ -2371,7 +2867,7 @@
     const extrasOf = (state, c, today) => {
         if (!youngAtHome(c) || inSit(state, today)) return [];
         return Object.keys(EXTRA_NEEDS).filter(id => c.done[id] === today || extraDue(state, c, id, today)).map(id => ({
-            id, ...EXTRA_NEEDS[id], today: c.done[id] === today
+            id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? { dirty: dirtDays(state, c, today) >= DIRTY_AFTER } : {})
         }));
     };
     const winterJoke = (c, today) => (isWinter(today) && youngAtHome(c) && c.sp === WINTER_LOVER ? WINTER_JOKE : '');
@@ -2404,6 +2900,7 @@
     };
     // Naučená věta (správná odpověď na otázku z kvízu): uloží se k tvorovi (c.ln, den → věta, posledních LEARN_KEEP) a tvor ji občas řekne
     const LEARN_KEEP = 12;
+    const WISDOM_CAP = 9999;
     const LEARN_MAX = 220;
     const cleanFact = (text) => {
         const clean = typeof text === 'string' ? text.replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim() : '';
@@ -2450,6 +2947,65 @@
         const item = LEARN_BANK[(LEARN_BANK.indexOf(base) + tries) % LEARN_BANK.length];
         const order = item.choices.map((label, i) => [label, i === 0, rand(seed, `${day}|${tries}|${label}`)]).sort((a, b) => a[2] - b[2]);
         return { title: item.q, choices: order.map(([label, correct]) => ({ label, correct })), fact: item.fact };
+    };
+
+    // Úroveň moudrosti (docs/SOVICKA.md oddíl 26): dospělý tvor v Sovím lese se dál učí stejnou otázkou z kvízu jako mládě
+    // (správná odpověď = naučená věta v c.ln). Každá správná odpověď = 1 bod moudrosti (c.mw), nejvýš jedna za den a tvora
+    // (c.mwd = den posledního učení), takže se nedá farmit. Úrovně 1–10 podle WISDOM_XP (rostoucí rozestupy); úroveň 1 má každý
+    // dospělý. Při dosažení úrovně 2–10 dá tvor jednou dárek (WISDOM_REWARDS, klíč moud|tvor|úroveň, takže ani po sloučení dvou
+    // zařízení nikdy dvakrát) a od úrovně 5 a 8 nosí v lese dárek častěji (giftReady). Sloučení: body i den učení na maximum.
+    const WISDOM_XP = [0, 2, 5, 9, 14, 20, 27, 35, 44, 54];
+    const WISDOM_MAX = WISDOM_XP.length;
+    // Sudé úrovně peříčka, liché předmět z Tržnice (běžný předmět nad stropem se promění v peříčko) a k němu 2 peříčka
+    const WISDOM_REWARDS = { 2: { f: 3 }, 3: { f: 2, item: true }, 4: { f: 5 }, 5: { f: 2, item: true }, 6: { f: 8 }, 7: { f: 2, item: true }, 8: { f: 10 }, 9: { f: 2, item: true }, 10: { f: 20, item: true } };
+    const WISDOM_GIFT = [[8, 0.35], [5, 0.3]];
+    const wisdomLevel = (xp) => { let level = 1; while (level < WISDOM_MAX && xp >= WISDOM_XP[level]) level++; return level; };
+    // { xp, level, max, from, next (body na další úroveň, null = nejvyšší), left (kolik ještě), reward (co dá další úroveň) }
+    const wisdomOf = (c) => {
+        const xp = (c && c.mw) || 0;
+        const level = wisdomLevel(xp);
+        const max = level >= WISDOM_MAX;
+        return { xp, level, max: WISDOM_MAX, top: max, from: WISDOM_XP[level - 1], next: max ? null : WISDOM_XP[level], left: max ? 0 : WISDOM_XP[level] - xp, reward: max ? null : WISDOM_REWARDS[level + 1] || null, day: (c && c.mwd) || '' };
+    };
+    const wisdomGiftChance = (c) => { const level = wisdomLevel((c && c.mw) || 0); const hit = WISDOM_GIFT.find(([min]) => level >= min); return hit ? hit[1] : 0.25; };
+    // Může se dnes učit: dospělý tvor v lese, který se dnes ještě neučil
+    const wisdomReady = (state, id, today) => {
+        const c = state && state.c[id];
+        return Boolean(c) && c.w === 'forest' && isAdult(c) && c.mwd !== today;
+    };
+    const wisdomContent = (seed, id, level) => {
+        const r = WISDOM_REWARDS[level];
+        if (!r) return null;
+        const content = { f: r.f || 0 };
+        if (r.item) content.i = { [pickWeighted(GAME_ITEMS.basic, rand(seed, `moud|${id}|${level}|predmet`))]: 1 };
+        return content;
+    };
+    // Správná odpověď dospělého v lese: +1 bod, věta do c.ln (jako u mláděte), při nové úrovni jednou dárek
+    const learnWisdom = (input, id, today, fact, now = Date.now(), topic = '') => {
+        const text = cleanFact(fact);
+        if (!text) return fail(input, 'Tohle si zapamatovat nejde.');
+        const c0 = input.c[id];
+        if (!c0 || c0.w !== 'forest' || !isAdult(c0)) return fail(input, 'Učit se v lese může jen dospělý tvor.');
+        if (c0.mwd === today) return fail(input, 'Na dnes je naučeno. Další otázka přijde zítra.');
+        const state = clone(input);
+        const c = state.c[id];
+        const before = wisdomLevel(c.mw || 0);
+        c.mw = Math.min(WISDOM_CAP, (c.mw || 0) + 1);
+        c.mwd = today;
+        c.ln = cleanLearned({ ...(c.ln || {}), [today]: text });
+        const lt = { ...(c.lt || {}) };
+        if (TOPIC_IDS.includes(topic)) lt[today] = topic; else delete lt[today];
+        c.lt = cleanDayTopics(lt, c.ln);
+        if (!Object.keys(c.lt).length) delete c.lt;
+        addAct(state, today, 'm', 1);
+        const level = wisdomLevel(c.mw);
+        let gift = null;
+        for (let n = before + 1; n <= level; n++) {
+            const content = wisdomContent(ensureSeed(state), id, n);
+            const out = content ? grant(state, `moud|${id}|${n}`, today, content) : null;
+            if (out) gift = gift ? { f: (gift.f || 0) + (out.f || 0), i: { ...(gift.i || {}), ...(out.i || {}) } } : out;
+        }
+        return { state: settle(state, today, now).state, ok: true, level, up: level > before, gift };
     };
 
     // Výzdoba hnízda (a krmítka): ozdoby z Tržnice (ITEMS[…].deco = pozice, kam se hodí), kupují se jednou a nespotřebují se.
@@ -3023,7 +3579,7 @@
             traits, total: TRAITS.reduce((s, t) => s + traits[t], 0), spark: todaySpark(state, c, id, today), talent: talentOf(state, c, id, today),
             obory: oboryOf(c), slots: slotsOf(c), drops: dropsTotal(c), sentence: sentenceOf(c), learned: Object.keys(c.ln || {}).length, sign: signOf(c),
             serial: c.no || serialOf(state.seed || 'semeno', id, c), partner: partnerId(state) === id, guardian: guardianId(state) === id, helper: c.w === 'forest' && isAdult(c),
-            ordinal: ordinalOf(state, id)
+            ordinal: ordinalOf(state, id), wisdom: isAdult(c) ? wisdomOf(c) : null
         };
     };
     // Latinské jméno druhu na kartu (pohádkoví tvorové a Želvička pro štěstí ho nemají)
@@ -3065,7 +3621,9 @@
             color: col ? { id: col, name: COLORS[col].name, tier: COLORS[col].tier, hex: COLORS[col].hex, loc: COLORS[col].loc } : null,
             hatched: c.hatched, serial: sk.serial, ordinal: sk.ordinal, personality: pers ? pers.name : '', persText: pers ? pers.text : '',
             traits: sk.traits, talent: sk.talent, obor: best, obory: sk.obory, sentence: sk.sentence, fact: sp.fact, sign: sk.sign,
-            egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : '', ck: ''
+            egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : '', ck: '',
+            // Oddíl 26: úroveň moudrosti (0 = dospělý se v lese ještě neučil; karta pak odznak nekreslí)
+            wisdom: adult && c.mw ? wisdomLevel(c.mw) : 0
         };
     };
     // Barvy přebarvení vejce (vrstvy -skorapka a -vzor, stejné jako .hn-tint v nest-ui.js): [skořápka, vzor]
@@ -3374,6 +3932,17 @@
         const reason = have ? 'Kartu téhle fáze už máš.' : here ? '' : 'Kartu jde uložit, jen když je tvor doma.';
         return { can: !reason, phase, kind, name: phaseNames(c.sp)[phase], have, reason };
     };
+    // Karta fáze se od AUTO_PHASE_FROM uloží sama těsně předtím, než tvor doroste do další fáze (poslední den fáze, před přírůstkem
+    // růstu): volá se z settleDay a z urychlovače. Odhalí ji nest-ui.js otočením jako ostatní nové karty (extraUnseen).
+    const AUTO_PHASE_FROM = '2026-12-07';
+    const autoPhaseCard = (state, id, today) => {
+        const c = state.c[id];
+        if (!c || !isDay(today) || today < AUTO_PHASE_FROM) return false;
+        const info = phaseCardInfo(state, id);
+        if (!info.can || growth(c) + 1 < growOf(c.sp)[info.phase + 1]) return false;
+        rollExtraCard(state, id, info.kind, today);
+        return true;
+    };
     // Uložit kartu fáze (jednou za fázi): los stylu, odhalí se otočením jako ostatní karty
     const savePhaseCard = (input, id, today) => {
         if (!isDay(today)) return fail(input, 'Chybí den.');
@@ -3517,17 +4086,19 @@
 
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
-        EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
-        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, PERCHES, MARKET_ITEMS,
+        EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, dirtDays,
+        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, isSuperSp, isBirdSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
-        STREAK_EGGS, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
+        STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
+        // Oddíl 32: balíček karet
+        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, openPack, packId, hasPack, fromPack,
         HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
@@ -3544,6 +4115,10 @@
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
         Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards,
-        EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, extraUnseen, seeExtra, extraView, devExtraCard
+        EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, autoPhaseCard, AUTO_PHASE_FROM, extraUnseen, seeExtra, extraView, devExtraCard,
+        // Oddíl 26: úroveň moudrosti dospělých v lese
+        WISDOM_XP, WISDOM_MAX, WISDOM_REWARDS, WISDOM_GIFT, wisdomLevel, wisdomOf, wisdomReady, wisdomGiftChance, learnWisdom,
+        // Oddíl 33: výměny mezi hráči (za vypínačem TRADE_ON)
+        TRADE_ON, GIFT_DAY_MAX, GIFT_REGIFT_DAYS, GIFT_EXPIRE_DAYS, giftKind, giftSpecial, giftsToday, canGift, giftKey, prepareGift, giftOut, giftCreature, giftView, giftIn, giftBack, reconcileGifts
     };
 });
