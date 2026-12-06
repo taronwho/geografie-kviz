@@ -1,10 +1,11 @@
 // Vaječné styly sběratelské karty 36–45 a 86–103 (docs/SOVICKA.md oddíl 30, přání hráče 1. 12. a 6. 12. 2026): karty vzácných vajec
 // mají vlastní styly s různými hnízdy. Vzácnosti jsou v jediné tabulce EGG_STYLE_TIER (nest-cards.js): Obyčejná až Legendární po čtyřech,
-// Extrémně, Neuvěřitelně, Mega vzácná a Luxusní po dvou (86–103 kreslí jen kód, popis u nich níže). Z původních deseti pět kreslí
+// Extrémně, Neuvěřitelně, Mega vzácná a Luxusní po dvou (popis 86–103 níže). Z původních deseti pět kreslí
 // jen kód na plátně 1080 × 1512 (Mechové hnízdo, Slaměné hnízdo v dubu, Sněžné hnízdo, Pouštní hnízdo, Rákosové hnízdo u rybníka),
 // pět vzácnějších má malovaný podklad z ElevenLabs (icons/karty/vejce-<id>.webp, prompty docs/OBRAZKY.md oddíl 60, načte se líně, ne
 // v předem ukládaných souborech sw.js): Vánoční krmítko, Skalní orlí hnízdo, Hnízdo v pralese, Hvězdné hnízdo a Zlaté legendární hnízdo.
-// Bez načteného podkladu (chyba sítě) zůstane přechod v barvách stylu. Vejce (přebarvené jako ve hře) sedí uprostřed
+// Stejný malovaný podklad mají od 6. 12. 2026 i obě Mega vzácné a obě Luxusní (100–103, prompty oddíl 66).
+// Bez načteného podkladu (chyba sítě) zůstane přechod v barvách stylu (100–103 kreslené pozadí). Vejce (přebarvené jako ve hře) sedí uprostřed
 // v hnízdě, dole na panelu jméno vejce, vzácnost vejce, odkdy leží v hnízdě, popis a po vylíhnutí, kdo se z něj vylíhl.
 (function (root) {
     'use strict';
@@ -47,21 +48,29 @@
         ctx.moveTo(n.x + n.rx, n.y); ctx.ellipse(n.x, n.y, n.rx, ry, 0, 0, Math.PI, false); ctx.closePath();
         ctx.clip('evenodd');
         ctx.drawImage(A.bg, 0, 0, W, H);
+        if (T.overBg) T.overBg(ctx);
         glow(ctx, P.cx, P.ny - P.egg * 0.45, P.egg * 0.75, T.halo, 0.95);
         ctx.restore();
     };
 
     // ---------- Společná kostra karty vejce ----------
     // T: paint(ctx, d, A) pozadí a rám (kód), nebo bg (záložní přechod) a asset podkladu; back(ctx) a front(ctx) hnízdo za vejcem
-    // a před ním (jen kreslené styly); halo (záře za vejcem), panel, stroke, ink, ink2, accent, fonts { name, head, body, italic }
+    // a před ním (jen kreslené styly); nest (miska malovaného podkladu) a overBg(ctx) ozdoby přes podklad (luxusní vlasový rám);
+    // halo (záře za vejcem), panel, stroke, ink, ink2, accent, fonts { name, head, body, italic }
     // live = náhled v okně u stylů s živou vrstvou (T.live): jiskry nekreslí plátno, ale vrstva nad ním (nest-cards-ui.js LIVE)
     const drawEggCard = (T, style) => (ctx, d, A, live = false) => {
         const t = textsOf(d);
-        if (T.paint) T.paint(ctx, d, A, live);
+        // Malovaný podklad (T.nest a načtený A.bg): hnízdo je v obrázku, kreslené hnízdo (back, front) se vynechá a T.overBg
+        // dokreslí jen ozdoby přes obrázek (luxusní vlasový rám). Styly s kresleným záložním pozadím (T.paint) bez načteného
+        // podkladu kreslí celé kreslené pozadí i hnízdo a vejce sedí jako u kreslených stylů (miska T.nest platí jen pro obrázek).
+        const painted = !!(T.nest && A.bg);
+        if (painted && T.paint) { ctx.drawImage(A.bg, 0, 0, W, H); if (T.overBg) T.overBg(ctx); }
+        else if (T.paint) T.paint(ctx, d, A, live);
         else { fill(ctx, linear(ctx, 0, 0, 0, H, T.bg)); if (A.bg) ctx.drawImage(A.bg, 0, 0, W, H); }
-        const P = eggPlace(T);
+        const N = painted || !T.paint ? T : { ...T, nest: null };
+        const P = eggPlace(N);
         glow(ctx, P.cx, P.ny - P.egg * 0.45, P.egg * 0.75, T.halo, 0.95);
-        if (T.back) T.back(ctx);
+        if (T.back && !painted) T.back(ctx);
         // Stín pod vejcem (na podkladu i v kresleném hnízdě)
         ctx.save(); ctx.globalAlpha = 0.5; ellipse(ctx, P.cx, P.ny - 6, P.egg * 0.3, P.egg * 0.06, 'rgba(0,0,0,.55)'); ctx.restore();
         const box = { x: P.cx - P.egg / 2, y: P.ny - P.egg * 0.906 };
@@ -69,8 +78,8 @@
             ctx.save(); shadow(ctx, T.eggGlow || 'rgba(255,255,255,.5)', 40); ctx.drawImage(A.body, box.x, box.y, P.egg, P.egg); ctx.restore();
             ctx.save(); shadow(ctx, 'rgba(0,0,0,.3)', 14, 0, 8); ctx.drawImage(A.body, box.x, box.y, P.egg, P.egg); ctx.restore();
         }
-        paintRim(ctx, T, A, P);
-        if (T.front) T.front(ctx, live);
+        paintRim(ctx, N, A, P);
+        if (T.front && !painted) T.front(ctx, live);
         if (T.after) T.after(ctx, live);
         // Štítek vzácnosti stylu nahoře (barva vzácnosti, tmavé písmo)
         const tag = tierName(style).toUpperCase();
@@ -303,7 +312,7 @@
         frame(ctx, linear(ctx, 0, 0, W, H, [[0, '#1f4a3a'], [0.5, '#2f6a4a'], [1, '#183a2e']]), 'rgba(240,214,140,.95)', 30, 36);
     };
 
-    // ---------- Styly 41–45: malovaný podklad (icons/karty/vejce-<id>.webp); hnízdo je v obrázku, plátno kreslí vejce a texty ----------
+    // ---------- Styly 41–45 (a 100–103 níže): malovaný podklad (icons/karty/vejce-<id>.webp); hnízdo je v obrázku, plátno kreslí vejce a texty ----------
     const STYLES = {
         mechove: {
             name: 'Mechové hnízdo', fonts: ['fraunces', 'frauncesItalic'],
@@ -347,9 +356,10 @@
         }
     };
     // =====================================================================================================================================
-    // Rozšíření 6. 12. 2026 (přání hráče): vaječné styly 86–103, vše kreslí kód (přechody, tvary a ozdoby ze semínka), žádný obrázek.
-    // Obyčejná až Legendární po dvou navíc (každá má čtyři), nově Extrémně, Neuvěřitelně, Mega vzácná a Luxusní po dvou. Malovaný
-    // podklad mohou dostat později (prompty docs/OBRAZKY.md oddíl 66, čekají na vygenerování); bez něj vypadají hotově. Extrémně,
+    // Rozšíření 6. 12. 2026 (přání hráče): vaječné styly 86–103 kreslí kód (přechody, tvary a ozdoby ze semínka).
+    // Obyčejná až Legendární po dvou navíc (každá má čtyři), nově Extrémně, Neuvěřitelně, Mega vzácná a Luxusní po dvou. Mega vzácné
+    // a Luxusní (100–103) mají navíc malovaný podklad z ElevenLabs (icons/karty/vejce-<id>.webp, docs/OBRAZKY.md oddíl 66) se změřenou
+    // miskou jako 41–45; kreslené pozadí a hnízdo jsou u nich náhrada, než se podklad načte (prompty ostatních 86–99 čekají). Extrémně,
     // Neuvěřitelně a Mega vzácné mají v okně živou vrstvu glint (jiskry v rozích a lesk), Luxusní vrstvu lux (pomalý kovový odlesk),
     // stejně jako ostatní styly té vzácnosti; ve sdíleném PNG jsou jiskry nakreslené.
     // =====================================================================================================================================
@@ -779,7 +789,7 @@
         frame(ctx, linear(ctx, 0, 0, W, H, [[0, '#e8e8f0'], [0.4, '#9aa0b0'], [0.7, '#f4f4fa'], [1, '#6a7080']]), 'rgba(170,210,255,.9)', 22, 34);
     };
 
-    // ---------- 100 Fénixí hnízdo (Mega vzácná): ohnivá křídla za vejcem, žhavé uhlíky, zlatý rám, hnízdo z hořících větviček ----------
+    // ---------- 100 Fénixí hnízdo (Mega vzácná, malovaný podklad vejce-fenixi.webp; kreslená náhrada): ohnivá křídla za vejcem, žhavé uhlíky, zlatý rám, hnízdo z hořících větviček ----------
     const flameFeather = (ctx, x, y, len, a, w) => {
         ctx.save(); ctx.translate(x, y); ctx.rotate(a);
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * 0.4, -w, len, 0); ctx.quadraticCurveTo(len * 0.4, w * 0.6, 0, 0);
@@ -801,7 +811,7 @@
         for (const [x, y, a] of [[70, 70, 0.78], [1010, 70, 2.36], [70, 1442, -0.78], [1010, 1442, -2.36]]) for (let k = -1; k <= 1; k++) flameFeather(ctx, x, y, 110, a + k * 0.35, 30);
     };
 
-    // ---------- 101 Hnízdo na duhovém mostě (Mega vzácná): nebe s oblaky, duha přes celou kartu, létající ostrůvky, hnízdo v oblaku ----------
+    // ---------- 101 Hnízdo na duhovém mostě (Mega vzácná, podklad vejce-duhove.webp; kreslená náhrada): nebe s oblaky, duha přes celou kartu, létající ostrůvky, hnízdo v oblaku ----------
     const RAINBOW = ['#ff4a5a', '#ff9a3a', '#ffe04a', '#4ad86a', '#3aa8ff', '#6a5aff', '#b05aff'];
     const cloudBack = (ctx) => { for (let k = 0; k < 9; k++) dot(ctx, 300 + k * 60, NEST_Y - 10 + Math.sin(k) * 10, 56, 'rgba(240,246,255,.95)'); };
     const cloudFront = (ctx) => {
@@ -823,7 +833,7 @@
         frame(ctx, linear(ctx, 0, 0, W, H, RAINBOW.map((c, k) => [k / (RAINBOW.length - 1), c])), 'rgba(255,255,255,.95)', 26, 38);
     };
 
-    // ---------- 102 Klenotnické hnízdo (Luxusní): tmavě vínový samet, zlaté filigránové hnízdo s drobnými drahokamy ----------
+    // ---------- 102 Klenotnické hnízdo (Luxusní, podklad vejce-klenotnicke.webp + vlasový rám; kreslená náhrada): tmavě vínový samet, zlaté filigránové hnízdo s drobnými drahokamy ----------
     // Luxusní hnízda jsou miska: okraj je elipsa nad spodkem vejce, přední stěna zakryje spodek vejce a sahá pod horní hranu panelu
     const BOWL = { y: NEST_Y - 38, rx: 270, ry: 46, depth: 130 };
     const bowlWall = (ctx) => {
@@ -856,7 +866,7 @@
         hairFrame(ctx, '#d8b870');
     };
 
-    // ---------- 103 Sametové hnízdo (Luxusní): půlnočně modrý samet, hnízdo jako sametový polštářek s perlovou šňůrou ----------
+    // ---------- 103 Sametové hnízdo (Luxusní, podklad vejce-sametove.webp + vlasový rám; kreslená náhrada): půlnočně modrý samet, hnízdo jako sametový polštářek s perlovou šňůrou ----------
     const pearls = (ctx, front) => { for (let k = 0; k <= 22; k++) { const ang = (front ? 0 : Math.PI) + k / 22 * Math.PI; const x = 540 + Math.cos(ang) * BOWL.rx; const y = BOWL.y + Math.sin(ang) * BOWL.ry; dot(ctx, x, y, 10, radial(ctx, x - 3, y - 3, 1, 12, [[0, '#ffffff'], [0.6, '#ece4f0'], [1, '#a8a0b8']])); } };
     const velvetBack = (ctx) => { ellipse(ctx, 540, BOWL.y, BOWL.rx, BOWL.ry, radial(ctx, 540, BOWL.y + 8, 10, BOWL.rx, [[0, '#04061a'], [1, '#2a3478']])); pearls(ctx, false); };
     const velvetFront = (ctx) => {
@@ -931,20 +941,20 @@
             draw: drawEggCard({ paint: paintMoon, back: craterBack, front: craterFront, after: sparks('rgba(170,210,255,1)'), halo: 'rgba(220,230,255,.7)', eggGlow: 'rgba(200,220,255,.9)', panel: 'rgba(8,8,18,.86)', stroke: '#c8d4f0', stroke2: 'rgba(200,212,240,.3)', ink: '#f4f6ff', ink2: '#c8cce0', accent: '#8ac0ff', fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, nameSize: 80 }, 'mesicni')
         },
         fenixi: {
-            name: 'Fénixí hnízdo', fonts: ['cinzelDeco', 'cinzel', 'cormorantItalic'], live: 'glint',
-            draw: drawEggCard({ paint: paintPhoenix, back: fireNest.back, front: fireNest.front, after: sparks('rgba(255,150,40,1)'), halo: 'rgba(255,200,120,.85)', eggGlow: 'rgba(255,170,70,.95)', panel: 'rgba(40,6,2,.88)', stroke: '#ffd66e', stroke2: 'rgba(255,214,110,.3)', ink: '#fff6e0', ink2: '#f0d0a8', accent: '#ffb43a', fonts: { name: 'cinzelDeco', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 80, nameWeight: 900 }, 'fenixi')
+            name: 'Fénixí hnízdo', fonts: ['cinzelDeco', 'cinzel', 'cormorantItalic'], live: 'glint', assets: { bg: 'icons/karty/vejce-fenixi.webp' },
+            draw: drawEggCard({ nest: { x: 545, y: 840, rx: 150, ry: 42 }, paint: paintPhoenix, back: fireNest.back, front: fireNest.front, after: sparks('rgba(255,150,40,1)'), halo: 'rgba(255,200,120,.85)', eggGlow: 'rgba(255,170,70,.95)', panel: 'rgba(40,6,2,.88)', stroke: '#ffd66e', stroke2: 'rgba(255,214,110,.3)', ink: '#fff6e0', ink2: '#f0d0a8', accent: '#ffb43a', fonts: { name: 'cinzelDeco', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 80, nameWeight: 900 }, 'fenixi')
         },
         duhove: {
-            name: 'Hnízdo na duhovém mostě', fonts: ['lilita', 'fredoka'], live: 'glint',
-            draw: drawEggCard({ paint: paintRainbow, back: cloudBack, front: cloudFront, after: sparks('rgba(255,170,230,1)'), halo: 'rgba(255,255,255,.85)', eggGlow: 'rgba(255,240,255,.95)', panel: 'rgba(255,255,255,.94)', stroke: '#8a6aff', stroke2: 'rgba(138,106,255,.3)', ink: '#2a2050', ink2: '#4a4478', accent: '#d8408a', fonts: { name: 'lilita', head: 'fredoka', body: 'fredoka', italic: 'fredoka' }, nameSize: 88, nameWeight: 400 }, 'duhove')
+            name: 'Hnízdo na duhovém mostě', fonts: ['lilita', 'fredoka'], live: 'glint', assets: { bg: 'icons/karty/vejce-duhove.webp' },
+            draw: drawEggCard({ nest: { x: 545, y: 815, rx: 160, ry: 45 }, paint: paintRainbow, back: cloudBack, front: cloudFront, after: sparks('rgba(255,170,230,1)'), halo: 'rgba(255,255,255,.85)', eggGlow: 'rgba(255,240,255,.95)', panel: 'rgba(255,255,255,.94)', stroke: '#8a6aff', stroke2: 'rgba(138,106,255,.3)', ink: '#2a2050', ink2: '#4a4478', accent: '#d8408a', fonts: { name: 'lilita', head: 'fredoka', body: 'fredoka', italic: 'fredoka' }, nameSize: 88, nameWeight: 400 }, 'duhove')
         },
         klenotnicke: {
-            name: 'Klenotnické hnízdo', fonts: ['cinzel', 'cormorant', 'cormorantItalic'], live: 'lux',
-            draw: drawEggCard({ paint: paintJeweler, back: filigreeBack, front: filigreeFront, halo: 'rgba(255,220,180,.45)', eggGlow: 'rgba(255,230,190,.6)', ...LUX, stroke: '#d8b870', ink: '#fbf2e0', ink2: '#d6c6a8', accent: '#e8c878', fonts: { name: 'cormorant', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 92, nameWeight: 600, nameSpacing: 2 }, 'klenotnicke')
+            name: 'Klenotnické hnízdo', fonts: ['cinzel', 'cormorant', 'cormorantItalic'], live: 'lux', assets: { bg: 'icons/karty/vejce-klenotnicke.webp' },
+            draw: drawEggCard({ nest: { x: 530, y: 655, rx: 195, ry: 70 }, overBg: (ctx) => hairFrame(ctx, '#d8b870'), paint: paintJeweler, back: filigreeBack, front: filigreeFront, halo: 'rgba(255,220,180,.45)', eggGlow: 'rgba(255,230,190,.6)', ...LUX, stroke: '#d8b870', ink: '#fbf2e0', ink2: '#d6c6a8', accent: '#e8c878', fonts: { name: 'cormorant', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 92, nameWeight: 600, nameSpacing: 2 }, 'klenotnicke')
         },
         sametove: {
-            name: 'Sametové hnízdo', fonts: ['cinzel', 'cormorant', 'cormorantItalic'], live: 'lux',
-            draw: drawEggCard({ paint: paintVelvet, back: velvetBack, front: velvetFront, halo: 'rgba(200,210,255,.4)', eggGlow: 'rgba(220,226,255,.6)', ...LUX, stroke: '#c8ccd8', ink: '#f4f6fb', ink2: '#c4c8d6', accent: '#d8dce8', fonts: { name: 'cormorant', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 92, nameWeight: 600, nameSpacing: 2 }, 'sametove')
+            name: 'Sametové hnízdo', fonts: ['cinzel', 'cormorant', 'cormorantItalic'], live: 'lux', assets: { bg: 'icons/karty/vejce-sametove.webp' },
+            draw: drawEggCard({ nest: { x: 535, y: 805, rx: 185, ry: 65 }, overBg: (ctx) => hairFrame(ctx, '#c8ccd8'), paint: paintVelvet, back: velvetBack, front: velvetFront, halo: 'rgba(200,210,255,.4)', eggGlow: 'rgba(220,226,255,.6)', ...LUX, stroke: '#c8ccd8', ink: '#f4f6fb', ink2: '#c4c8d6', accent: '#d8dce8', fonts: { name: 'cormorant', head: 'cinzel', body: 'cinzel', italic: 'cormorantItalic' }, nameSize: 92, nameWeight: 600, nameSpacing: 2 }, 'sametove')
         }
     });
     C.addStyles(STYLES);

@@ -1357,13 +1357,17 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
   když vejce s kartou leží doma. Karta pak nosí nejvzácnější vyleštěný styl (`Cards.extraStyle`), všechny styly z losu i leštění
   se počítají v Albu stylů jako objevené (`Cards.extraStyles`, `albumOf`). Pojistka počítá dál jen losy. Sloučení zařízení
   leštění i dny úkolu sjednotí.
-- **Kreslení**: pět původních stylů a všech 18 nových (86–103) kreslí jen kód (pozadí, rám, hnízdo z tahů za vejcem a před ním, ozdoby: kapradí a rosa, kůra dubu, dubové
+- **Kreslení**: pět původních stylů (36–40) a 14 nových (86–99) kreslí jen kód (pozadí, rám, hnízdo z tahů za vejcem a před ním, ozdoby: kapradí a rosa, kůra dubu, dubové
   listy a žaludy, vločky a rampouchy, duny, slunce a kaktusy, rákos, lekníny a světlušky; u nových květiny a motýli, střecha a okno,
   listí a houby, květináče, mapa a knihy, maják, hodiny a ozubená kola, sopka s lávou, krystaly, rajská brána, korály a rybky,
-  polární záře, galaxie, Měsíc a Země, ohnivá křídla, duha a ostrůvky, filigránová a sametová miska; malované podklady k nim
-  čekají na vygenerování, prompty `docs/OBRAZKY.md` oddíl 66), pět vzácnějších má malovaný podklad
-  `icons/karty/vejce-<id>.webp` (prompty `docs/OBRAZKY.md` oddíl 60, čekají na schválení; do té doby přechod v barvách stylu, jako
-  Mega vzácné karty bez podkladu). Vejce sedí uprostřed se spodkem v 60 % výšky, dole tmavý či světlý panel s texty.
+  polární záře, galaxie, Měsíc a Země; prompty k možným malovaným podkladům `docs/OBRAZKY.md` oddíl 66). **Malovaný podklad**
+  `icons/karty/vejce-<id>.webp` z ElevenLabs má devět stylů: 41–45 (Vánoční krmítko, Skalní orlí hnízdo, Hnízdo v pralese, Hvězdné
+  hnízdo, Zlaté legendární hnízdo; prompty oddíl 60) a od 6. 12. 2026 obě Mega vzácné a obě Luxusní (100 Fénixí hnízdo, 101 Hnízdo
+  na duhovém mostě, 102 Klenotnické hnízdo, 103 Sametové hnízdo; prompty oddíl 66). Hnízdo je v obrázku, plátno do změřené misky
+  (`nest: { x, y, rx, ry }`) usadí vejce, přední okraj misky přes spodek vejce znovu nakreslí z podkladu a přidá texty; Luxusní
+  navíc kreslí vlasový rám, Mega vzácné a Luxusní mají dál živou vrstvu (glint, lux). Bez načteného podkladu (chyba sítě) kreslí
+  41–45 přechod v barvách stylu a 100–103 své původní kreslené pozadí s hnízdem. Podklady se načtou líně, nejsou v `sw.js`.
+  Vejce kreslených stylů sedí uprostřed se spodkem v 60 % výšky, dole tmavý či světlý panel s texty.
 - **Album sbírky**: karty jednoho tvora leží v kapsách vedle sebe jako řada vývoje: karta vejce, karty fází od holátka, karta tvora.
   Vejce s kartou, které se ještě nevylíhlo, je za vylíhnutými tvory své skupiny (vejce doma V hnízdě, vychladlé ve Vzpomínkách).
   Vyjmutá karta vejce či fáze otevře své okno (náhled, Stáhnout, Sdílet, Šance, Vyleštit, Karta tvora). Album stylů pozná, na které kartě styl
