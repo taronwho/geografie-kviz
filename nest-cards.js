@@ -34,10 +34,15 @@
     // místo, kde se rub vybírá: id obrázku, CSS třídy (src/input.css .hn-card-back-<id>) a cesta. Od Legendární jemný třpyt
     // (.hn-card-back-shine). Neznámá vzácnost = starý společný rub karta-rub.webp (č. 1581).
     const BACK_SHINE = ['legendarni', 'extremni', 'neuveritelna', 'mega', 'luxus'];
+    // Mudrlant uprostřed rubu má pevnou barvu obleku sladěnou s rubem (přání hráče 6. 12. 2026), ne barvu z Nastavení:
+    // icons/logo[-<barva>].webp; obrázek nese data-keep, aby ho look-robes.js nepřebarvil
+    const BACK_LOGO = { zakladni: 'vinova', obycejna: 'cerna', neobvykla: 'zelena', vzacna: 'modra', epicka: 'fialova', legendarni: 'zlata',
+        extremni: 'ruzova', neuveritelna: 'bila', mega: 'fialova', luxus: 'zlata' };
+    const logoOf = (color) => `icons/logo${color && color !== 'vinova' ? `-${color}` : ''}.webp`;
     const backOf = (tier) => {
-        if (!TIER_IDS.includes(tier)) return { id: 'karta-rub', cls: 'hn-card-back', src: 'icons/textury/karta-rub.webp', shine: false };
+        if (!TIER_IDS.includes(tier)) return { id: 'karta-rub', cls: 'hn-card-back', src: 'icons/textury/karta-rub.webp', shine: false, logo: logoOf('vinova') };
         const shine = BACK_SHINE.includes(tier);
-        return { id: `karta-rub-${tier}`, cls: `hn-card-back hn-card-back-${tier}${shine ? ' hn-card-back-shine' : ''}`, src: `icons/textury/karta-rub-${tier}.webp`, shine };
+        return { id: `karta-rub-${tier}`, cls: `hn-card-back hn-card-back-${tier}${shine ? ' hn-card-back-shine' : ''}`, src: `icons/textury/karta-rub-${tier}.webp`, shine, logo: logoOf(BACK_LOGO[tier]) };
     };
 
     // ===== Zařazení stylů do vzácností: JEDINÁ tabulka. Přesun stylu = přepsat jeho vzácnost tady (nic jiného se nemění; šance platí
@@ -520,7 +525,7 @@
     const luxUnseen = (kr) => ((kr && kr.x) || []).filter(e => e.v !== 1);
     const fmt = (v) => `${String(v).replace('.', ',')} %`;
     return {
-        TIERS, TIER_IDS, tierIndex, tierName, backOf, BACK_SHINE, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES,
+        TIERS, TIER_IDS, tierIndex, tierName, backOf, BACK_SHINE, BACK_LOGO, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES,
         EGG_STYLE_TIER, EGG_STYLE_NO, EGG_STYLE_IDS, isEggStyle, isCardStyle, styleNo, eggStylesIn, EXTRA_KINDS, cleanExtras, mergeExtras, extraList,
         eggClass, EGG_CLASS_NAME, EGG_POOL, eggPoolChances, eggChances, rollExtra, pickTier, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
         OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash,

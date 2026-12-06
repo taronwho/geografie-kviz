@@ -873,6 +873,10 @@ Hráč schválil systém padání a vylepšování stylů sběratelské karty po
 testy `tests/nest-karty.test.js` a `tests/e2e-nest-karty.test.js`). Styl je jen vzhled: nic nepřidává, v soutěžích nehraje roli,
 nekupuje se a nic se neztrácí.
 
+- **Mudrlant na rubu** (přání hráče 6. 12. 2026): logo uprostřed rubu má pevnou barvu obleku sladěnou s rubem, ne barvu z Nastavení
+  (`Cards.BACK_LOGO`, `backOf(tier).logo`, obrázek s `data-keep`, look-robes.js ho nepřebarví): Základní vínová, Obyčejná černá,
+  Neobvyklá zelená, Vzácná modrá, Epická fialová, Legendární zlatá, Extrémně vzácná růžová, Neuvěřitelně vzácná bílá, Mega vzácná
+  fialová, Luxusní zlatá.
 - **30 stylů** podle návrhů 1–30 (styly 1–5 v `nest-card.js`, 6–30 v `nest-card-styles.js`, kreslí se plátnem 1080 × 1512 ze
   skutečných dat tvora; CSS efekty návrhů napodobuje plátno: šum a zrno, rastr novin, plakátování linorytu, křížkový steh, lavírování,
   rozmazání skla, Voroného vitráž a mozaika, hologram s barevným posunem, ražba, záře). Nová písma (Abril Fatface, Old Standard TT,

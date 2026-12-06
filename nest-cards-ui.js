@@ -57,7 +57,7 @@
                 <span class="hn-reveal-fly">
                     <span class="hn-reveal-glow" aria-hidden="true"></span>
                     <span class="hn-reveal-inner">
-                        <span class="hn-reveal-back ${esc(back.cls)}" data-card-back="${esc(back.id)}"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span>
+                        <span class="hn-reveal-back ${esc(back.cls)}" data-card-back="${esc(back.id)}"><img src="${esc(back.logo)}" alt="" data-keep class="hn-card-back-logo" draggable="false"></span>
                         <span class="hn-reveal-front" data-card-box><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></span>
                     </span>
                 </span>
@@ -185,7 +185,7 @@
     // tvora ho vybere, tlačítko kartu dá. Styl karty se vylosuje (přednostně luxusní styl, který hráč ještě nemá). -----
     const LUX_PER = 6;
     const luxGiftHtml = ({ need, logo }) => `<div data-lux-gift class="flex flex-col items-center gap-2 text-center">
-        <div class="hn-card-clip flex w-full justify-center"><span class="hn-lux-gift relative aspect-[5/7] h-[min(36vh,16rem)] short:h-[min(30vh,13rem)]"><span class="hn-reveal-back ${esc(Cards.backOf('luxus').cls)} hn-lux-gift-back"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span><span class="hn-reveal-sheen hn-lux-gift-sheen" aria-hidden="true"><i></i><i></i></span></span></div>
+        <div class="hn-card-clip flex w-full justify-center"><span class="hn-lux-gift relative aspect-[5/7] h-[min(36vh,16rem)] short:h-[min(30vh,13rem)]"><span class="hn-reveal-back ${esc(Cards.backOf('luxus').cls)} hn-lux-gift-back"><img src="${esc(Cards.backOf('luxus').logo)}" alt="" data-keep class="hn-card-back-logo" draggable="false"></span><span class="hn-reveal-sheen hn-lux-gift-sheen" aria-hidden="true"><i></i><i></i></span></span></div>
         <p class="hn-reveal-title hn-reveal-title-luxus text-[15px] font-black uppercase tracking-[.2em]">Luxusní</p>
         <p class="hn-ink text-[14px] font-black leading-snug">Objeveno ${need} stylů karet!</p>
         <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Za odměnu dostáváš luxusní kartu. Vyber dospělého tvora, který ji dostane.</p>

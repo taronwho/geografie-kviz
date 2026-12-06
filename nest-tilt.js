@@ -117,7 +117,7 @@
         };
         const own = !back;
         if (own) {
-            back = make('span', 'hn-spin-back hn-card-back', `<img src="${LOGO}" alt="" class="hn-card-back-logo" draggable="false">`);
+            back = make('span', 'hn-spin-back hn-card-back', `<img src="${LOGO}" alt="" data-keep class="hn-card-back-logo" draggable="false">`);
             back.setAttribute('aria-hidden', 'true');
             layer.appendChild(back);
             syncBack();

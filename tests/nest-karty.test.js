@@ -709,7 +709,7 @@ test('rub karty: každá vzácnost má vlastní rub (soubor 480 × 672, rozumná
     }
     assert.equal(ids.size, 10, 'deset různých rubů');
     // Neznámá vzácnost: starý společný rub č. 1581 zůstává jako náhrada
-    assert.deepEqual(Cards.backOf('nic'), { id: 'karta-rub', cls: 'hn-card-back', src: 'icons/textury/karta-rub.webp', shine: false });
+    assert.deepEqual(Cards.backOf('nic'), { id: 'karta-rub', cls: 'hn-card-back', src: 'icons/textury/karta-rub.webp', shine: false, logo: 'icons/logo.webp' });
     assert.ok(fs.existsSync(path.join(ROOT, 'icons/textury/karta-rub.webp')));
     // Třpyt jen transform a opacity, pohyb jen bez „omezit pohyb“
     const part = css.slice(css.indexOf('.hn-card-back-shine {'), css.indexOf('@keyframes hnBackShine'));
@@ -911,4 +911,15 @@ test('Sbírka karet: karta se nakreslí jako dospělý druh z balíčku (texty b
     const CardsUi = require('../nest-cards-ui.js');
     const styles = CardsUi.albumStyles(album, Card.CARD_STYLES);
     assert.ok(styles.filter(x => x.sb).length >= 1);
+});
+
+// Mudrlant na rubu má barvu sladěnou s rubem (ne barvu z Nastavení): každá vzácnost má obrázek loga, který existuje
+test('rub karty: Mudrlant v barvě podle rubu', () => {
+    for (const id of Cards.TIER_IDS) {
+        const back = Cards.backOf(id);
+        assert.match(back.logo, /^icons\/logo(-[a-z]+)?\.webp$/, id);
+        assert.ok(fs.existsSync(path.join(__dirname, '..', back.logo)), back.logo);
+    }
+    assert.equal(Cards.backOf('neobvykla').logo, 'icons/logo-zelena.webp');
+    assert.equal(Cards.backOf('zakladni').logo, 'icons/logo.webp');
 });

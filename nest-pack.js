@@ -74,7 +74,7 @@
                 <span class="hn-reveal-fly">
                     <span class="hn-reveal-glow" aria-hidden="true"></span>
                     <span class="hn-reveal-inner">
-                        <span class="hn-reveal-back ${esc(back.cls)}" data-card-back="${esc(back.id)}"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span>
+                        <span class="hn-reveal-back ${esc(back.cls)}" data-card-back="${esc(back.id)}"><img src="${esc(back.logo)}" alt="" data-keep class="hn-card-back-logo" draggable="false"></span>
                         ${faceHtml(card, art)}
                     </span>
                 </span>
