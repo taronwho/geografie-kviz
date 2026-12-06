@@ -172,7 +172,7 @@
             </section>`;
         const rewards = `
             <section>
-                <h3 class="${HEADING} mb-1 flex items-center justify-between gap-2 px-0.5"><span>Rámečky za vrchol sezóny</span>${h.pack ? `<span data-season-pack-note class="flex shrink-0 items-center gap-1 text-[11px] font-black normal-case tracking-normal text-gold-800 dark:text-gold-300">${h.pack('h-4 w-3')}Mistr: balíček karet</span>` : ''}</h3>
+                <h3 class="${HEADING} mb-1 flex items-center justify-between gap-2 px-0.5"><span>Rámečky za vrchol sezóny</span>${h.pack ? `<span data-season-pack-note class="flex shrink-0 items-center gap-1 short:sr-only text-[11px] font-black normal-case tracking-normal text-gold-800 dark:text-gold-300">${h.pack('h-4 w-3')}Mistr: balíček karet</span>` : ''}</h3>
                 <ul class="grid grid-cols-5 gap-1">${REWARDS.map(reward => {
                     const earned = rank(best) >= rank(reward.league);
                     // Poslední krok cesty (Mistr) dá navíc balíček karet do Hnízda: ikonka v rohu dlaždice
