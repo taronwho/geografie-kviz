@@ -5226,8 +5226,9 @@
         if (old) old.remove();
         const card = document.createElement('div');
         card.id = 'celebration';
+        // Nahoře pod hlavičkou (jako malý štítek): dole by na 4,5 s zakryla hlavní tlačítko obrazovky (Další, Pokračovat)
         card.setAttribute('role', 'status');
-        card.className = 'fade-in fixed inset-x-3 bottom-24 z-[60] mx-auto flex max-w-sm cursor-pointer items-center gap-3 rounded-3xl bg-gradient-to-br from-brand-800 to-brand-950 p-3 pr-4 text-white shadow-2xl ring-2 ring-gold-400';
+        card.className = 'fade-in fixed inset-x-3 top-[4.5rem] z-[60] mx-auto flex max-w-sm cursor-pointer items-center gap-3 rounded-3xl bg-gradient-to-br from-brand-800 to-brand-950 p-3 pr-4 text-white shadow-2xl ring-2 ring-gold-400';
         card.innerHTML = `${item.art || uiArt(`sova-${item.owl}`, 'h-20 w-20 -my-4 drop-shadow-lg')}<div class="min-w-0 flex-1"><p class="text-[11px] font-black uppercase tracking-widest text-gold-300">${escapeHtml(item.title)}</p><p class="text-base font-black leading-tight">${escapeHtml(item.text)}</p></div>`;
         document.body.appendChild(card);
         // Vlastní obrázek může mít ikony (pečeť pomůcky do Dobývání) nebo obarvené vejce z Hnízda (turnaj)
