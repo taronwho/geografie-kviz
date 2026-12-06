@@ -926,7 +926,8 @@ nekupuje se a nic se neztrácí.
   `luxPickHtml`) a `nest-ui.js` (`openLuxGift`, `openLuxPick`, `openReveal` s `lux`), testy `tests/nest-karty.test.js`,
   `tests/nest-balicek.test.js`, `tests/e2e-nest-album.test.js`, `tests/e2e-nest-balicek.test.js`:
   - **Milník Alba stylů: 50 objevených stylů** = jednorázová luxusní karta. Počítají se objevené styly v Albu stylů (`state.ka`
-    a karty tvorů, i vaječné styly), **luxusní se nepočítají** (`Cards.albumLuxCount`); dosažitelných je 85. Udělí se při usazení
+    a karty tvorů, i vaječné styly a vyleštěné styly karet vajec a fází), **luxusní se nepočítají** (`Cards.albumLuxCount`);
+    dosažitelných je 91 (`Cards.ALBUM_REACHABLE`: 65 neluxusních běžných a 26 neluxusních vaječných stylů). Udělí se při usazení
     pod idempotentním klíčem `lux|album50` (`state.lx['lux|album50'] = { d }`). Hnízdo ji jednou oslaví (okno s rubem Luxusní
     a pomalým kovovým odleskem, „Objeveno 50 stylů karet!“, tlačítka Později a Vybrat tvora; `n: 1` = ohlášená). Hráč pak vybere
     **jednoho dospělého tvora** (doma i v lese, ne vzpomínku; po 6 na stránce, bez posouvání okna), styl se **vylosuje** ze semínka
@@ -992,6 +993,9 @@ nekupuje se a nic se neztrácí.
   kdy je tvor doma nebo parťák (`c.kr.q`, zapisuje `Nest.note`). Nejvýš jednou za 7 dní. Hráč vybere ze **tří stylů** cílové vzácnosti
   (nejdřív ty, které karta ještě nemá, pořadí ze semínka) s náhledy karty tvora v každém z nich, výsledek je jistý. Extrémně,
   Neuvěřitelně a Mega vzácné styly se leštěním nezískají. Peříčka se nevracejí, nic se nerozebírá.
+  **Od 6. 12. 2026 se leští i karta vejce a karty fází** (oddíl 30, `Cards.polishExtraInfo`, `Nest.polishExtra`): stejná pravidla
+  (o stupeň výš, nejvýš Legendární, stejné ceny, úkol 3 dny, nejvýš jednou za 7 dní, výběr ze tří s náhledy), ale **každá karta má
+  vlastní úkol a odpočet** (`c.ke.<druh>.q` a `.l`). Správná odpověď se zapíše do úkolu všech karet tvora najednou.
 - **Okna pro nováčka (1. 12. 2026)**: Šance je jen nadpis, věta „Když tvor dospěje, dostane kartu. Čím vzácnější tvor, tím větší
   šance na vzácnou kartu.“ a tabulka. Vyleštit: „Karta dostane vzácnější styl. Vyber si jeden ze tří.“, „Potřebuješ N peříček (máš M)
   a splněný úkol.“, úkol jen jednou („Úkol: 3 různé dny správně odpověz v kvízu, zatímco je tvor v hnízdě nebo je tvůj parťák
@@ -1329,21 +1333,48 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
   počítá i tyto karty, Mega vzácná i Luxusní se stejnou šancí). Karta fáze má třídu tvora (sova běžná, sova vzácná či vzácný pták, super tvor;
   barva se ustálí až v dospělosti). Karta vejce má třídu podle vejce: vzácné vejce jako vzácná sova, super vejce jako super tvor
   v běžné barvě, legendární vejce jako super tvor ve vzácné barvě. Los je ze semínka hráče a id tvora (`<id>|karta|e`, `|f2`), stejný
-  na všech zařízeních. Karty vajec a fází se neleští a nemění styl.
-- **Vaječné styly** (jen pro karty vajec, jediná tabulka `EGG_STYLE_TIER`, čísla 36–45): Obyčejná Mechové hnízdo a Slaměné hnízdo
-  v dubu, Neobvyklá Sněžné hnízdo a Pouštní hnízdo, Vzácná Rákosové hnízdo u rybníka a Vánoční krmítko, Epická Skalní orlí hnízdo
-  a Hnízdo v pralese, Legendární Hvězdné hnízdo a Zlaté legendární hnízdo. Karta vejce losuje v 90 % z vaječných stylů (`EGG_POOL`),
-  v 10 % z běžných stylů karet (pak se kreslí v kterémkoli z 35 stylů s vejcem místo tvora). Vaječné styly nemají Základní, proto se
-  v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně, Mega vzácná a Luxusní vaječné styly nemají a berou běžné styly té
-  vzácnosti. Okno Šance karty vejce ukáže obě sady dohromady (`eggChances`). Karta tvora ani leštění vaječný styl nikdy nedostanou
-  (čištění stavu ho z karty tvora i z karty fáze vyhodí). V Albu stylů karet se vaječné styly ukazují jen objevené, jako ostatní.
-- **Kreslení**: pět stylů kreslí jen kód (pozadí, rám, hnízdo z tahů za vejcem a před ním, ozdoby: kapradí a rosa, kůra dubu, dubové
-  listy a žaludy, vločky a rampouchy, duny, slunce a kaktusy, rákos, lekníny a světlušky), pět vzácnějších má malovaný podklad
-  `icons/karty/vejce-<id>.webp` (prompty `docs/OBRAZKY.md` oddíl 60, čekají na schválení; do té doby přechod v barvách stylu, jako
-  Mega vzácné karty bez podkladu). Vejce sedí uprostřed se spodkem v 60 % výšky, dole tmavý či světlý panel s texty.
+  na všech zařízeních. Pojistka počítá jen losy, ne vyleštěné styly.
+- **Vaječné styly** (jen pro karty vajec, jediná tabulka `EGG_STYLE_TIER`, čísla 36–45 a od 6. 12. 2026 i 86–103, celkem 28):
+  - Obyčejná: Mechové hnízdo, Slaměné hnízdo v dubu, Hnízdo v rozkvetlé louce, Hnízdo pod střechou.
+  - Neobvyklá: Sněžné hnízdo, Pouštní hnízdo, Podzimní hnízdo, Hnízdo v květináči na okně.
+  - Vzácná: Rákosové hnízdo u rybníka, Vánoční krmítko, Hnízdo v knihovně starých map, Hnízdo na majáku.
+  - Epická: Skalní orlí hnízdo, Hnízdo v pralese, Hodinové mosazné hnízdo, Sopečné hnízdo.
+  - Legendární: Hvězdné hnízdo, Zlaté legendární hnízdo, Hnízdo v krystalové jeskyni, Hnízdo v rajské zahradě.
+  - Extrémně vzácná: Hnízdo v korálovém útesu, Ledové hnízdo pod polární září. Neuvěřitelně vzácná: Galaktické hnízdo, Hnízdo
+    v měsíčním kráteru. Mega vzácná: Fénixí hnízdo, Hnízdo na duhovém mostě. Tyto tři úrovně mají stejnou třpytivou živou vrstvu
+    jako ostatní styly té úrovně (`live: 'glint'`).
+  - Luxusní: Klenotnické hnízdo (zlatý filigrán s drahokamy na vínovém sametu), Sametové hnízdo (perly na půlnočním sametu),
+    kovový odlesk `live: 'lux'`. Luxusní vaječné styly nejsou v Albu stylů mezi dosažitelnými a neplatí pro ně milník 50.
+
+  Karta vejce losuje v 90 % z vaječných stylů (`EGG_POOL`), v 10 % z běžných stylů karet (pak se kreslí v kterémkoli běžném stylu
+  s vejcem místo tvora). Vaječné styly nemají Základní, proto se v jejich sadě šance Základní přičte Obyčejné; každá vyšší vzácnost
+  už má vlastní vaječné styly. Okno Šance karty vejce ukáže obě sady dohromady (`eggChances`). Karta tvora ani karta fáze vaječný styl
+  nikdy nedostanou, ani leštěním (čištění stavu ho z nich vyhodí). V Albu stylů karet se vaječné styly ukazují jen objevené, jako ostatní.
+- **Leštění karet vajec a fází (6. 12. 2026)**: Vyleštit je v okně karty vejce a fáze (řádek pod Stáhnout, Sdílet a Šance, vedle Karty
+  tvora; na 360 × 640 bez posouvání) a v profilu tvora na záložce Karty u každé karty navíc. Pravidla jako u karty tvora (oddíl 24):
+  o stupeň nad nejvyšší vzácnost karty, nejvýš na Legendární, peříčka, úkol 3 dny se správnou odpovědí a nejvýš jednou za 7 dní, výběr
+  ze tří stylů s náhledy, Extrémně, Neuvěřitelně, Mega vzácné a Luxusní styly leštěním nejdou. **Každá karta má svůj úkol a odpočet**
+  (`c.ke.<druh>.q` dny úkolu, `.l` leštění `[{ d, s, t }]`); správná odpověď se zapíše do všech karet tvora, takže se nečeká postupně.
+  **Karta fáze se leští běžnými styly** (ukazuje tvora jako karta tvora), **karta vejce vaječnými styly** (karta vejce má ukazovat
+  hnízdo; každá vzácnost Obyčejná až Legendární má teď 4 vaječné styly, takže je vždy z čeho vybrat tři). Karta vejce se leští
+  v hnízdě i po vylíhnutí (i vychladlé ve Vzpomínkách); úkol u vejce zní „zatímco vejce leží v hnízdě“ a správná odpověď se zapíše,
+  když vejce s kartou leží doma. Karta pak nosí nejvzácnější vyleštěný styl (`Cards.extraStyle`), všechny styly z losu i leštění
+  se počítají v Albu stylů jako objevené (`Cards.extraStyles`, `albumOf`). Pojistka počítá dál jen losy. Sloučení zařízení
+  leštění i dny úkolu sjednotí.
+- **Kreslení**: pět původních stylů (36–40) a 14 nových (86–99) kreslí jen kód (pozadí, rám, hnízdo z tahů za vejcem a před ním, ozdoby: kapradí a rosa, kůra dubu, dubové
+  listy a žaludy, vločky a rampouchy, duny, slunce a kaktusy, rákos, lekníny a světlušky; u nových květiny a motýli, střecha a okno,
+  listí a houby, květináče, mapa a knihy, maják, hodiny a ozubená kola, sopka s lávou, krystaly, rajská brána, korály a rybky,
+  polární záře, galaxie, Měsíc a Země; prompty k možným malovaným podkladům `docs/OBRAZKY.md` oddíl 67). **Malovaný podklad**
+  `icons/karty/vejce-<id>.webp` z ElevenLabs má devět stylů: 41–45 (Vánoční krmítko, Skalní orlí hnízdo, Hnízdo v pralese, Hvězdné
+  hnízdo, Zlaté legendární hnízdo; prompty oddíl 60) a od 6. 12. 2026 obě Mega vzácné a obě Luxusní (100 Fénixí hnízdo, 101 Hnízdo
+  na duhovém mostě, 102 Klenotnické hnízdo, 103 Sametové hnízdo; prompty oddíl 67). Hnízdo je v obrázku, plátno do změřené misky
+  (`nest: { x, y, rx, ry }`) usadí vejce, přední okraj misky přes spodek vejce znovu nakreslí z podkladu a přidá texty; Luxusní
+  navíc kreslí vlasový rám, Mega vzácné a Luxusní mají dál živou vrstvu (glint, lux). Bez načteného podkladu (chyba sítě) kreslí
+  41–45 přechod v barvách stylu a 100–103 své původní kreslené pozadí s hnízdem. Podklady se načtou líně, nejsou v `sw.js`.
+  Vejce kreslených stylů sedí uprostřed se spodkem v 60 % výšky, dole tmavý či světlý panel s texty.
 - **Album sbírky**: karty jednoho tvora leží v kapsách vedle sebe jako řada vývoje: karta vejce, karty fází od holátka, karta tvora.
   Vejce s kartou, které se ještě nevylíhlo, je za vylíhnutými tvory své skupiny (vejce doma V hnízdě, vychladlé ve Vzpomínkách).
-  Vyjmutá karta vejce či fáze otevře své okno (náhled, Stáhnout, Sdílet, Šance, Karta tvora). Album stylů pozná, na které kartě styl
+  Vyjmutá karta vejce či fáze otevře své okno (náhled, Stáhnout, Sdílet, Šance, Vyleštit, Karta tvora). Album stylů pozná, na které kartě styl
   je (`albumOf` vrací `ck`).
 - **Sloučení zařízení**: karta každého druhu jednou; kdyby se zařízení lišila, vyhraje dřívější. Viděná na kterémkoli zařízení =
   viděná. Jde s tvorem do účtu (`bonus-sync.js`, schéma beze změny), připravené pro budoucí výměnu.

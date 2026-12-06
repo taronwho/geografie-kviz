@@ -3718,7 +3718,7 @@
                     const kind = slot.dataset.cardMini === 'd' ? '' : slot.dataset.cardMini;
                     const data = Nest.cardData(state, id, t, kind);
                     if (!data) continue;
-                    const styleId = kind ? Nest.extraView(state, id, kind).roll.s : Card.styleOf(data);
+                    const styleId = kind ? Nest.extraView(state, id, kind).style : Card.styleOf(data);
                     const key = binderKey(state, id, `${styleId}|${kind}`);
                     if (!miniUrls.has(key)) {
                         const big = await Card.render(data, { style: styleId });
@@ -5200,7 +5200,7 @@
                 if (act === 'phase-save') { savePhase(id); return; }
                 if (act === 'odds') { openOdds(id, ck); return; }
                 if (act === 'styles') { openStyles(id); return; }
-                if (act === 'polish') { openPolish(id); return; }
+                if (act === 'polish') { openPolish(id, '', ck); return; }
                 if (!cardNow) return;
                 const name = Profile.titleOf(load(), id, today());
                 if (act === 'save') { Photo.download(cardNow); deps.showToast('Karta je uložená ve stažených souborech'); return; }
@@ -5295,7 +5295,7 @@
             if (!data || !ev || !Card) { deps.showToast('Tahle karta tu není.'); return; }
             if (cardNow) { try { URL.revokeObjectURL(cardNow.url); } catch (e) { /* nic */ } cardNow = null; }
             dropUrls();
-            const style = Card.CARD_STYLES[ev.roll.s];
+            const style = Card.CARD_STYLES[ev.style];
             const c = state.c[id];
             const who = kind === 'e' ? data.name : `${data.name}, ${ev.phaseName.toLowerCase()}`;
             const born = kind === 'e' && data.born ? `<p data-card-born class="hn-ink text-center text-[12px] font-bold leading-snug">${esc(`${data.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${data.born.name}. Karta zůstává jako památka.`)}</p>` : '';
@@ -5309,13 +5309,17 @@
                         <button type="button" data-card-do="share" disabled class="${BTN} !px-1 !text-[12.5px]"><i data-lucide="share-2" class="h-4 w-4"></i>Sdílet</button>
                         <button type="button" data-card-do="odds" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="dices" class="h-4 w-4"></i>Šance</button>
                     </div>
-                    ${c && c.hatched && c.sp ? `<button type="button" data-card-do="main" class="${BTN_SOFT} w-full"><i data-lucide="layers" class="h-4 w-4"></i>Karta tvora</button>` : ''}
+                    <div class="grid w-full ${c && c.hatched && c.sp ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">
+                        <button type="button" data-card-do="polish" class="${BTN_SOFT}"><i data-lucide="sparkles" class="h-4 w-4"></i>Vyleštit</button>
+                        ${c && c.hatched && c.sp ? `<button type="button" data-card-do="main" class="${BTN_SOFT}"><i data-lucide="layers" class="h-4 w-4"></i>Karta tvora</button>` : ''}
+                    </div>
                 </div>`, async (event) => {
                 const button = event.target.closest('[data-card-do]');
                 if (!button) return;
                 const act = button.dataset.cardDo;
                 if (act === 'odds') { openOdds(id, kind); return; }
                 if (act === 'main') { showCard(id); return; }
+                if (act === 'polish') { openPolish(id, '', kind); return; }
                 if (!cardNow) return;
                 if (act === 'save') { Photo.download(cardNow); deps.showToast('Karta je uložená ve stažených souborech'); return; }
                 const how = await Photo.share(cardNow, { title: `${data.name}: sběratelská karta`, text: 'Moje karta z Hnízda v Mudrlantovi' });
@@ -5348,18 +5352,19 @@
                 showCard(id);
             });
         };
-        // Leštění: tři styly o stupeň výš na výběr (náhledy karty tvora v každém z nich), peříčka a úkol
+        // Leštění: tři styly o stupeň výš na výběr (náhledy karty v každém z nich), peříčka a úkol. kind = karta vejce (e) či fáze
+        // (f1–f4): stejná pravidla, vlastní úkol a odpočet (6. 12. 2026); karta vejce se leští vaječnými styly
         let polishPick = '';
-        const openPolish = (id, pick = '') => {
+        const openPolish = (id, pick = '', kind = '') => {
             const state = load();
-            const view = Nest.cardView(state, id, today());
-            const data = Nest.cardData(state, id, today());
-            if (!view || !view.has || !data) return;
+            const view = kind ? Nest.extraView(state, id, kind, today()) : Nest.cardView(state, id, today());
+            const data = Nest.cardData(state, id, today(), kind);
+            if (!view || (!kind && !view.has) || !data) return;
             polishPick = view.polish.options.includes(pick) ? pick : '';
             dropUrls();
             const dev = Boolean(deps.dev && deps.dev());
             const overlay = dialog('Vyleštit kartu', `${CardsUi.polishHtml(view, Card.CARD_STYLES, Nest.balance(state).feathers, polishPick, feather('h-4 w-4'), dev)}<button type="button" data-polish-back class="${BTN_SOFT} mt-2 w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button>`, (event) => {
-                if (event.target.closest('[data-polish-back]')) { showCard(id); return; }
+                if (event.target.closest('[data-polish-back]')) { showCard(id, kind); return; }
                 const tile = event.target.closest('[data-polish-pick]');
                 if (tile && !tile.disabled) {
                     polishPick = tile.dataset.polishPick;
@@ -5373,17 +5378,17 @@
                 if (devBtn && polishPick) {
                     if (deps.devBegin) deps.devBegin();
                     const before = load();
-                    const result = Nest.devPolish(before, today(), id, polishPick, now());
+                    const result = kind ? Nest.polishExtra(before, id, kind, polishPick, today(), true) : Nest.devPolish(before, today(), id, polishPick, now());
                     if (!result.ok) { deps.showToast(result.reason); return; }
                     save(result.state);
-                    openPolishFx(id, data, result.style, result.tier);
+                    openPolishFx(id, data, result.style, result.tier, kind);
                     return;
                 }
                 if (!event.target.closest('[data-polish-do]') || !polishPick) return;
-                const result = Nest.polishCard(load(), id, polishPick, today(), now());
+                const result = kind ? Nest.polishExtra(load(), id, kind, polishPick, today()) : Nest.polishCard(load(), id, polishPick, today(), now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
-                openPolishFx(id, data, result.style, result.tier);
+                openPolishFx(id, data, result.style, result.tier, kind);
             });
             // Náhledy postupně (jedno plátno po druhém), zmenšené na šířku dlaždice
             (async () => {
@@ -5401,10 +5406,10 @@
         };
         // Animace leštění: stará karta (data = stav před leštěním) se zaleskne a přetočí na nový styl, záblesk v barvě vzácnosti
         // a jiskry; po animaci jméno stylu a Hotovo (zpět na kartu). Při „omezit pohyb“ se karty jen prolnou.
-        const openPolishFx = (id, data, style, tier) => {
+        const openPolishFx = (id, data, style, tier, kind = '') => {
             dropUrls();
             const overlay = dialog('Vyleštěno', CardsUi.polishFxHtml({ to: tier, style, styles: Card.CARD_STYLES }), (event) => {
-                if (event.target.closest('[data-polish-done]')) showCard(id);
+                if (event.target.closest('[data-polish-done]')) showCard(id, kind);
             });
             const stage = overlay && overlay.querySelector('[data-polish-stage]');
             if (!stage) return;

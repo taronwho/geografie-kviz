@@ -4753,6 +4753,13 @@
     const learners = (state) => [...new Set([...HOMES.map(place => homeId(state, place)).filter(id => id && state.c[id].hatched), validHelper(state, state.pt) ? state.pt : ''].filter(Boolean))];
     // Záznam z her (app.js přes nest-ui.js note): 'answer' { topic, correct, calm (klidná hra → Moudrost), fact (věta k zapamatování) },
     // 'odvaha' (dohraná odvážná hra), 'minihra' (Řetězovka, Skládačka, Řazení dne, Tajemná otázka). Bez Hnízda nic.
+    // Den úkolu k leštění do všech karet navíc tvora či vejce (c.ke)
+    const questDay = (c, today) => {
+        if (!c.ke) return;
+        const ke = { ...c.ke };
+        for (const kind of Cards.EXTRA_KINDS) if (ke[kind] && !(ke[kind].q || []).includes(today)) ke[kind] = { ...ke[kind], q: [...(ke[kind].q || []), today] };
+        c.ke = Cards.cleanExtras(ke);
+    };
     const note = (input, kind, ctx = {}) => {
         const today = ctx.today;
         const none = { state: input, changed: false, learned: [] };
@@ -4763,14 +4770,19 @@
         if (kind === 'answer') {
             const topic = TOPIC_IDS.includes(ctx.topic) ? ctx.topic : '';
             const who = topic ? learners(state) : [];
-            if (!ctx.calm && !who.length) return none;
+            // Vejce s kartou, které leží v hnízdě (i v krmítku): den se správnou odpovědí se počítá do úkolu k leštění karty vejce
+            const eggs = HOMES.map(place => homeId(state, place)).filter(id => id && !state.c[id].hatched && state.c[id].ke && state.c[id].ke.e);
+            if (!ctx.calm && !who.length && !eggs.length) return none;
             if (ctx.calm) addAct(state, today, 'm', 1);
+            for (const id of eggs) questDay(state.c[id], today);
             const fact = cleanFact(ctx.fact);
             for (const id of who) {
                 const c = state.c[id];
                 c.kp = { ...(c.kp || {}), [topic]: Math.min(DROP_MAX, ((c.kp && c.kp[topic]) || 0) + 1) };
                 // Oddíl 24: den se správnou odpovědí s tvorem (doma nebo parťák) se počítá do úkolu k leštění karty
                 if (c.kr && c.kr.r && !(c.kr.q || []).includes(today)) c.kr = Cards.clean({ ...c.kr, q: [...(c.kr.q || []), today] });
+                // Karty vejce a fází mají úkol každá svůj (počítá se od jejich losu či posledního leštění), den platí pro všechny
+                questDay(c, today);
                 if (fact && !(c.ln && c.ln[today]) && rand(ensureSeed(state), `${id}|${today}|veta|${dropsTotal(c)}`) < LEARN_DROP_CHANCE) {
                     c.ln = cleanLearned({ ...(c.ln || {}), [today]: fact });
                     c.lt = cleanDayTopics({ ...(c.lt || {}), [today]: topic }, c.ln);
@@ -4876,7 +4888,7 @@
             tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art: eggArt(c.eg.s), cut: `${base}-scena.webp`, tints, pose: {}, eyes: '', wink: '', wings: '',
             color: null, hatched: roll.d, serial: `VEJ-${roll.d.slice(2, 4)}-${tail}`, ordinal: ordinalOf(state, id) || hatchOrder(state).length + 1,
             personality: '', persText: '', traits: { m: 0, o: 0, h: 0, p: 0 }, talent: null, obor: null, obory: [], sentence: null, fact, sign: null,
-            egg: eggName(c.eg), favs: [], card: roll.s,
+            egg: eggName(c.eg), favs: [], card: Cards.extraStyle(roll),
             born: sp ? { name: c.name || sp.short, species: sp.name, day: c.hatched, fem: !isMasc(c) } : null
         };
     };
@@ -4892,7 +4904,7 @@
         return {
             ...base, ck: kind, phase, phaseName: phaseNames(c.sp)[phase], adult: false, look, art: owlArt(look, phase), color: null, pose,
             eyes: expr ? owlArt(look, phase, expr === 'mrk' ? 'zavrene' : expr) : '', wink: expr === 'mrk' ? owlArt(look, phase, 'mrk') : '',
-            wings: pose.a === 'k' ? wingArt(look, phase) : '', card: roll.s
+            wings: pose.a === 'k' ? wingArt(look, phase) : '', card: Cards.extraStyle(roll)
         };
     };
 
@@ -5096,7 +5108,7 @@
         }
         const ka = { ...(state.ka || {}) };
         for (const c of Object.values(state.c)) for (const [style, day] of Object.entries((c.kr && c.kr.s) || {})) ka[style] = minDay(ka[style], day);
-        for (const c of Object.values(state.c)) for (const x of Cards.extraList(c.ke)) ka[x.s] = minDay(ka[x.s], x.d);
+        for (const c of Object.values(state.c)) for (const x of Cards.extraList(c.ke)) for (const [style, day] of Cards.extraStyles(x)) ka[style] = minDay(ka[style], day);
         // Oddíl 32: styly karet ze Sbírky karet jsou taky objevené (Album stylů, milník luxusní karty)
         for (const e of Object.values(state.sb || {})) ka[e.s] = minDay(ka[e.s], e.d);
         if (Object.keys(ka).length) state.ka = Cards.cleanAlbum(ka);
@@ -5346,17 +5358,37 @@
         return { state, ok: true };
     };
     // Přehled karty navíc pro okna: { kind, roll, chance (šance na její vzácnost), chances, className, phaseName }
-    const extraView = (state, id, kind) => {
+    const extraView = (state, id, kind, today = '') => {
         const c = state.c[id];
         const roll = c && c.ke && c.ke[kind];
         if (!roll) return null;
         const chances = extraChances(c, kind, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '');
         const cls = extraClass(c, kind);
+        const style = Cards.extraStyle(roll);
         return {
             id, kind, roll: { k: kind, ...roll }, chance: chances[Cards.tierIndex(roll.t)], chances: extraChances(c, kind), cls,
+            // style a tier = co karta nosí (po leštění vzácnější styl), polish = leštění (egg = vejce ještě v hnízdě, jiný text úkolu)
+            style, tier: Cards.tierOf(style), polished: roll.l || [],
+            polish: { ...Cards.polishExtraInfo(ensureSeedView(state), id, kind, roll, today || '', balance(state).feathers), egg: kind === 'e' && !c.hatched },
             className: kind === 'e' ? Cards.EGG_CLASS_NAME[cls] : isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : Cards.CLASSES[cls].name,
             phaseName: kind === 'e' ? 'Vejce' : phaseNames(c.sp)[Number(kind.slice(1))]
         };
+    };
+    // Vyleštit kartu vejce nebo fáze o stupeň (6. 12. 2026, přání hráče): stejná pravidla jako u karty tvora, karta nosí nový styl.
+    // dev = vývojář bez peříček, úkolu a čekání
+    const polishExtra = (input, id, kind, style, today, dev = false) => {
+        const c = input.c[id];
+        const x = c && c.ke && c.ke[kind];
+        if (!x || !isDay(today)) return fail(input, 'Tahle karta tu není.');
+        const info = Cards.polishExtraInfo(ensureSeedView(input), id, kind, x, today, dev ? Infinity : balance(input).feathers);
+        if (dev ? !info.to : !info.can) return fail(input, info.reason);
+        if (!info.options.includes(style)) return fail(input, 'Tenhle styl teď vybrat nejde.');
+        const state = clone(input);
+        if (!dev) spend(state, info.cost);
+        const t = state.c[id];
+        t.ke = Cards.cleanExtras({ ...t.ke, [kind]: { ...t.ke[kind], l: [...(t.ke[kind].l || []), { d: today, s: style, t: info.to }] } });
+        state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
+        return { state, ok: true, style, tier: info.to, cost: dev ? 0 : info.cost };
     };
     // Karta vejce nebo fáze libovolnému tvorovi (vývojář): style = konkrétní styl (vaječný jen u vejce), jinak los. Neviděná, takže
     // se hned odhalí otočením.
@@ -5493,7 +5525,7 @@
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
-        Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards,
+        Cards, cardClass, cardView, seeCards, wearCard, polishCard, polishExtra, cardAlbum, settleCards,
         cleanLux, mergeLux, luxAlbum, luxTargets, useLux, tellLux, luxUnseen, seeLux,
         EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, autoPhaseCard, AUTO_PHASE_FROM, extraUnseen, seeExtra, extraView, devExtraCard,
         // Oddíl 26: úroveň moudrosti dospělých v lese

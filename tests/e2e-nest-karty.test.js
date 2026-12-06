@@ -131,7 +131,12 @@ const assertFits = async (tab, label) => {
 // Album stylů karet (nest-binder.js): najde kapsu stylu (listuje šipkou), kartu vyjme a otevře okno karty v tom stylu
 const openPocket = async (tab, style) => {
     await tab.waitForSelector('#dialog-overlay [data-binder="styly"] [data-binder-page]');
-    for (let k = 0; k < 8 && !(await tab.$(`#dialog-overlay [data-card-album-style="${style}"]`)); k++) { await tab.click('#dialog-overlay [data-binder-next]'); await tab.waitForTimeout(700); }
+    // Album si pamatuje naposled otevřený list: listuje dopředu, a když je na konci, vrací se zpátky
+    let dir = 'next';
+    for (let k = 0; k < 16 && !(await tab.$(`#dialog-overlay [data-card-album-style="${style}"]`)); k++) {
+        if (dir === 'next' && !(await tab.$('#dialog-overlay [data-binder-next]:not([disabled])'))) dir = 'prev';
+        await tab.click(`#dialog-overlay [data-binder-${dir}]`); await tab.waitForTimeout(700);
+    }
     await tab.click(`#dialog-overlay [data-card-album-style="${style}"]`);
     await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-open]');
     await tab.click('#dialog-overlay [data-zoom-open]');
@@ -378,7 +383,10 @@ test('Hnízdo oddíl 24: 75 stylů karty, odhalení, šance a pojistka, styly ka
         assert.deepEqual(live, { polarni: 'aurora', jantar: 'amber', geoda: 'geode', klenot: 'cosmic', koruna: 'sun', mlhovina: 'nebula', zrcadla: 'mirror', bourka: 'storm', vodopad: 'falls', strom: 'tree',
             // 6. 12. 2026: nové Extrémně a Neuvěřitelně vzácné styly mají společnou vrstvu glint, Luxusní kovový odlesk lux
             ...Object.fromEntries(['lava', 'hlubina', 'ledovec', 'koraly', 'fatamorgana', 'cernadira', 'zatmeni', 'supernova', 'prstence', 'kometa'].map(id => [id, 'glint'])),
-            ...Object.fromEntries(Cards.stylesIn('luxus').map(id => [id, 'lux'])) });
+            ...Object.fromEntries(Cards.stylesIn('luxus').map(id => [id, 'lux'])),
+            // Vaječné styly Extrémně až Mega vzácné (glint) a Luxusní (lux)
+            ...Object.fromEntries(['koralove', 'polarnizare', 'galakticke', 'mesicni', 'fenixi', 'duhove'].map(id => [id, 'glint'])),
+            klenotnicke: 'lux', sametove: 'lux' });
         const props = await tab.evaluate(() => {
             const out = new Set();
             for (const sheet of document.styleSheets) {
@@ -406,7 +414,7 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
 
-    await t.test('10 vaječných stylů a všech 75 běžných stylů nakreslí kartu vejce; karta fáze ve stylech kreslí tvora v té fázi', async () => {
+    await t.test('28 vaječných stylů a všech 75 běžných stylů nakreslí kartu vejce; karta fáze ve stylech kreslí tvora v té fázi', async () => {
         const state = seeded({ reveal: '' });
         state.c.vz = rareEgg({ w: 'sklad', st: ago(1), ke: { e: { d: ago(1), s: 'mechove', t: 'obycejna', v: 1 } } });
         state.c.le = rareEgg({ eg: { s: 'balvanove', c: 'kremova' }, sp: 'noh', w: 'sklad', st: ago(1), ke: { e: { d: ago(1), s: 'zlate', t: 'legendarni', v: 1 } } });
@@ -557,4 +565,110 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
             await context.close();
         });
     }
+
+    // Leštění karet vajec a fází (přání hráče 6. 12. 2026): Vyleštit v profilu (záložka Karty) i v okně karty vzpomínky, výběr ze tří
+    // stylů s náhledy (karta vejce vaječnými styly, karta fáze běžnými), peříčka, animace, karta pak nosí nový styl
+    const polishFlow = async (tab, label, { kind, tier, egg }) => {
+        await tab.click('#dialog-overlay [data-card-do="polish"]');
+        await tab.waitForSelector('#dialog-overlay [data-card-polish]');
+        assert.equal(await tab.$$eval('#dialog-overlay [data-polish-pick]', els => els.length), 3);
+        await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-polish-thumb] img').length === 3, null, { timeout: 30000 });
+        const options = await tab.$$eval('#dialog-overlay [data-polish-pick]', els => els.map(el => el.dataset.polishPick));
+        assert.ok(options.every(id => Cards.tierOf(id) === tier && Cards.isEggStyle(id) === egg), options.join(','));
+        const text = await tab.textContent('#dialog-overlay [data-card-polish]');
+        assert.equal((text.match(/Úkol/g) || []).length, 1);
+        assert.match(text, /Úkol je hotový \(3 z 3\)/);
+        await tab.click(`#dialog-overlay [data-polish-pick="${options[1]}"]`);
+        await tab.waitForSelector('#dialog-overlay [data-polish-do]:not([disabled])');
+        await assertFits(tab, `${label}: leštění karty ${kind}`);
+        await shot(tab, `lesteni-${kind}-${label.replace(/[^0-9a-z]+/g, '-')}`);
+        await tab.click('#dialog-overlay [data-polish-do]');
+        await tab.waitForSelector('#dialog-overlay [data-card-polishing] [data-card-old] [data-card-preview]', { timeout: 30000 });
+        await tab.waitForSelector('#dialog-overlay [data-card-polishing][data-open] [data-polish-stage][data-flipped]', { timeout: 10000 });
+        await assertFits(tab, `${label}: vyleštěná karta ${kind}`);
+        await tab.click('#dialog-overlay [data-polish-done]');
+        await tab.waitForSelector(`#dialog-overlay [data-card-kind="${kind}"][data-nest-card="${options[1]}"] [data-card-preview]`, { timeout: 30000 });
+        return options[1];
+    };
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`telefon ${label}: Vyleštit kartu vejce a kartu fáze (profil i okno karty vzpomínky)`, async () => {
+            const q = [ago(3), ago(2), ago(1)];
+            const state = seeded({ reveal: '' });
+            state.c.vz = rareEgg({ w: 'sklad', st: ago(1), ke: { e: { d: ago(10), s: 'mechove', t: 'obycejna', v: 1, q } } });
+            state.c.tvor.ke = { f2: { d: ago(10), s: 'hory', t: 'zakladni', v: 1, q } };
+            state.c.mem = rareEgg({ eg: { s: 'kulate-kropenate', c: 'zelena' }, w: 'memory', end: 'cooled', endDay: ago(4), ke: { e: { d: ago(12), s: 'snezne', t: 'neobvykla', v: 1, q } } });
+            const { context, tab, problems } = await open({ state, viewport, colorScheme, reducedMotion: viewport.width === 360 ? 'reduce' : 'no-preference' });
+            await openNest(tab);
+            const before = Nest.balance(Nest.parse(await nestState(tab))).feathers;
+            // Karta vejce (vejce ve skladu) v profilu: Album stylů › Mechové hnízdo
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="album"]');
+            await tab.click('#dialog-overlay [data-card-album-open]');
+            await openPocket(tab, 'mechove');
+            await tab.waitForSelector('#dialog-overlay [data-card-kind="e"][data-nest-card="mechove"] [data-card-preview]', { timeout: 30000 });
+            assert.ok(await tab.$('#dialog-overlay [data-card-tools] [data-card-do="polish"]'), 'Vyleštit u karty vejce');
+            await assertFits(tab, `${label}: profil karty vejce s tlačítkem Vyleštit`);
+            const eggPick = await polishFlow(tab, label, { kind: 'e', tier: 'neobvykla', egg: true });
+            let st = Nest.parse(await nestState(tab));
+            assert.equal(Cards.extraStyle(st.c.vz.ke.e), eggPick);
+            assert.deepEqual([st.c.vz.ke.e.s, st.c.vz.ke.e.t], ['mechove', 'obycejna']);
+            assert.ok(st.ka[eggPick], 'vyleštěný styl je v Albu stylů');
+            assert.equal(Nest.balance(st).feathers, before - 40);
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Karta fáze (mládě) v profilu: Album stylů › Základní · Hory
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="album"]');
+            await tab.click('#dialog-overlay [data-card-album-open]');
+            await openPocket(tab, 'hory');
+            await tab.waitForSelector('#dialog-overlay [data-card-kind="f2"][data-nest-card="hory"] [data-card-preview]', { timeout: 30000 });
+            const phasePick = await polishFlow(tab, label, { kind: 'f2', tier: 'obycejna', egg: false });
+            st = Nest.parse(await nestState(tab));
+            assert.equal(Cards.extraStyle(st.c.tvor.ke.f2), phasePick);
+            assert.equal(Nest.balance(st).feathers, before - 60);
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Vychladlé vejce (vzpomínka): okno karty vejce s tlačítkem Vyleštit se vejde bez posouvání
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="album"]');
+            await tab.click('#dialog-overlay [data-card-album-open]');
+            await openPocket(tab, 'snezne');
+            await tab.waitForSelector('#dialog-overlay [data-card-kind="e"][data-nest-card="snezne"] [data-card-preview]', { timeout: 30000 });
+            assert.ok(await tab.$('#dialog-overlay [data-nest-card="snezne"] [data-card-do="polish"]'), 'Vyleštit v okně karty vejce');
+            await assertFits(tab, `${label}: okno karty vejce s tlačítkem Vyleštit`);
+            await shot(tab, `vejce-okno-vylestit-${viewport.width}-${colorScheme}`);
+            const memPick = await polishFlow(tab, label, { kind: 'e', tier: 'vzacna', egg: true });
+            assert.equal(Cards.extraStyle(Nest.parse(await nestState(tab)).c.mem.ke.e), memPick);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('nové vaječné styly 86–103: každý se vykreslí (vzácné vejce i legendární), živá vrstva u nejvzácnějších', async () => {
+        const state = seeded({ reveal: '' });
+        state.c.vz = rareEgg({ w: 'sklad', st: ago(1), ke: { e: { d: ago(1), s: 'mechove', t: 'obycejna', v: 1 } } });
+        state.c.le = rareEgg({ eg: { s: 'balvanove', c: 'kremova' }, sp: 'noh', w: 'sklad', st: ago(1), ke: { e: { d: ago(1), s: 'zlate', t: 'legendarni', v: 1 } } });
+        const { context, tab, problems } = await open({ state });
+        const fresh = Cards.EGG_STYLE_IDS.filter(id => Cards.styleNo(id) >= 86);
+        assert.equal(fresh.length, 18);
+        for (const style of fresh) {
+            const out = await tab.evaluate(async ([st, day, save]) => {
+                const N = window.MudrlantNest;
+                const s = N.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+                const pngs = [];
+                for (const cid of ['vz', 'le']) {
+                    const canvas = await window.MudrlantNestCard.render(N.cardData(s, cid, day, 'e'), { style: st });
+                    pngs.push(save ? canvas.toDataURL('image/png') : '');
+                }
+                const live = await window.MudrlantNestCard.render(N.cardData(s, 'vz', day, 'e'), { style: st, live: true });
+                return { pngs, live: live.dataset.live };
+            }, [style, DAY, Boolean(EGGS)]);
+            const tier = Cards.tierOf(style);
+            assert.equal(out.live, ['extremni', 'neuveritelna', 'mega'].includes(tier) ? 'glint' : tier === 'luxus' ? 'lux' : '', style);
+            out.pngs.forEach((png, k) => { if (png) fs.writeFileSync(path.join(EGGS, `vejce-styly-${Cards.styleNo(style)}-${style}-${k ? 'legendarni' : 'vzacne'}.png`), Buffer.from(png.split(',')[1], 'base64')); });
+        }
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
 });
