@@ -100,8 +100,8 @@
     const rewardText = (r) => (!r ? '' : r.item ? `dárek z Tržnice${r.f ? ` a ${plural(r.f, 'peříčko', 'peříčka', 'peříček')}` : ''}` : plural(r.f, 'peříčko', 'peříčka', 'peříček'));
     const wisdomStars = (level, max) => `<span class="hn-stars hn-wis-stars shrink-0 font-black tracking-tight" role="img" aria-label="${esc(`Úroveň ${level} z ${max}`)}">${'★'.repeat(level)}<span class="hn-stars-off">${'★'.repeat(Math.max(0, max - level))}</span></span>`;
     const wisdomBadge = (w) => (w && w.xp > 0 ? `<span data-wisdom-badge="${w.level}" class="hn-wis-badge inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 align-middle text-[11px] font-black leading-[1.15rem] tabular-nums" title="${esc(`Úroveň moudrosti ${w.level}`)}" aria-label="${esc(`Úroveň moudrosti ${w.level}`)}">★${w.level}</span>` : '');
-    const wisdomHtml = (c, w, ready, masc = false) => {
-        const fem = (_, f, m) => (masc ? m : f);
+    const wisdomHtml = (c, w, ready) => {
+        const fem = (x, f, m) => (Nest.isMasc(x) ? m : f);
         if (!w) return '';
         const name = (c && c.name) || 'Tvor';
         const learned = fem(c, 'se učila', 'se učil');
