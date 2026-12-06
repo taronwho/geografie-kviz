@@ -189,11 +189,11 @@ const openMore = async (tab) => {
 const openMarket = async (tab, label = '') => {
     await openNest(tab);
     await tab.click('[data-action="nest-menu"]');
-    await tab.waitForSelector('#dialog-overlay [data-nest-menu] [data-menu="market"]');
-    await assertFits(tab, `${label} Víc s Dárky, Výměnami a Burzou`);
+    await tab.waitForSelector('#dialog-overlay [data-nest-menu] [data-menu="burza"]');
+    await assertFits(tab, `${label} Víc s Burzou`);
     if (label.startsWith('360×640')) await shot(tab, `burza-vic-${label.split(' ')[1]}.png`);
-    await tab.click('#dialog-overlay [data-menu="market"]');
-    await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list], #dialog-overlay [data-market-error]');
+    await tab.click('#dialog-overlay [data-menu="burza"]');
+    await tab.waitForSelector('#dialog-overlay [data-burza-main] [data-market="buy"] [data-market-list], #dialog-overlay [data-market-error]');
 };
 
 test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
@@ -211,7 +211,7 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
         await openNest(tab);
         await tab.click('[data-action="nest-menu"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-menu]');
-        assert.equal(await tab.$('#dialog-overlay [data-menu="market"]'), null);
+        for (const id of ['burza', 'market', 'trades', 'gifts']) assert.equal(await tab.$(`#dialog-overlay [data-menu="${id}"]`), null, id);
         await tab.keyboard.press('Escape');
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await tab.click('[data-action="nest-market"][data-tab="vejce"]');
@@ -274,7 +274,8 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             const card = await tab.textContent(`#dialog-overlay [data-market-item="${M_PAL}"]`);
             assert.match(card, /Prodává: Petr Svoboda/);
             assert.doesNotMatch(card, /Bělka/, 'jméno od hráče se neukazuje');
-            assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Máš 200 peříček/);
+            assert.match(await tab.textContent('#dialog-overlay [data-burza-purse]'), /Peříčka: 200/);
+            assert.equal(await tab.$('#dialog-overlay [data-market-foot]'), null, 'bez příhozů bez poznámky');
             await noDots(tab, `${label}: nabídky`);
             await assertFits(tab, `${label}: nabídky`);
             if (small) await shot(tab, `burza-nabidky-${colorScheme}.png`);
@@ -324,7 +325,7 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
         await t.test(`moje nabídky: stažení a vystavení ze seznamu (${label})`, async () => {
             const { context, tab, problems, db } = await open({ viewport, colorScheme });
             await openMarket(tab, label);
-            await tab.click('#dialog-overlay [data-market-tab="mine"]');
+            await tab.click('#dialog-overlay [data-burza-tab="mine"]');
             await tab.waitForSelector(`#dialog-overlay [data-market="mine"] [data-market-item="${M_MINE}"]`);
             assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Dnes vystaveno 0 z 3/);
             await noDots(tab, `${label}: moje`);
@@ -407,10 +408,11 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             let s = await nestState(tab);
             assert.deepEqual(s.bh.m[M_AUC], { f: 150 });
             assert.equal(Nest.balance(Nest.parse(s)).feathers, 50, 'příhoz drží peříčka');
-            assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Máš 50 peříček, v příhozech 150/);
+            assert.match(await tab.textContent('#dialog-overlay [data-burza-purse]'), /Peříčka: 50/);
+            assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /V příhozech máš 150 peříček/);
             assert.equal(await tab.isDisabled(`#dialog-overlay [data-market-bid="${M_AUC}"]`), true, 'vedoucí nepřihazuje');
             // Moje: dražba, ve které vedu
-            await tab.click('#dialog-overlay [data-market-tab="mine"]');
+            await tab.click('#dialog-overlay [data-burza-tab="mine"]');
             await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_AUC}"][data-market-bidrow="lead"]`);
             await assertFits(tab, `${label}: moje s příhozem`);
             await tab.keyboard.press('Escape');
@@ -419,11 +421,11 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             db.mine.bids = [auctionRow({ bid: 200, bids: 2, leading: false, my_bid: 150 })];
             db.rows[0] = auctionRow({ bid: 200, bids: 2 });
             await tab.click('[data-action="nest-menu"]');
-            await tab.click('#dialog-overlay [data-menu="market"]');
+            await tab.click('#dialog-overlay [data-menu="burza"]');
             await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
             s = await nestState(tab);
             assert.equal(Nest.balance(Nest.parse(s)).feathers, 200);
-            await tab.click('#dialog-overlay [data-market-tab="mine"]');
+            await tab.click('#dialog-overlay [data-burza-tab="mine"]');
             await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_AUC}"][data-market-bidrow="out"] [data-market-bid]`);
             assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_AUC}"]`), /Někdo tě přehodil/);
             await noDots(tab, `${label}: přehozeno`);
@@ -462,7 +464,7 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             const db = v2db();
             const { context, tab, problems } = await open({ viewport, colorScheme, db, state });
             await openMarket(tab, label);
-            await tab.click('#dialog-overlay [data-market-tab="mine"]');
+            await tab.click('#dialog-overlay [data-burza-tab="mine"]');
             await tab.click('#dialog-overlay [data-market-new]');
             await tab.waitForSelector('#dialog-overlay [data-mkt="pick"]');
             await tab.click('#dialog-overlay [data-mkt-picktab="karta"]');
@@ -523,7 +525,7 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             await assertFits(tab, `${label}: mladý bez hnízda`);
             await v2shot(tab, 'mlady');
             await tab.click('#dialog-overlay [data-market-back]');
-            await tab.click('#dialog-overlay [data-market-tab="hist"]');
+            await tab.click('#dialog-overlay [data-burza-tab="hist"]');
             await tab.waitForSelector('#dialog-overlay [data-market="hist"] [data-market-hist]');
             assert.deepEqual(await tab.$$eval('#dialog-overlay [data-market-hist]', els => els.map(el => el.dataset.marketHist)), ['won', 'sold', 'lost', 'back']);
             assert.match(await tab.textContent('#dialog-overlay [data-market-hist="sold"]'), /kupující: Eva Mistr/);

@@ -63,6 +63,13 @@ const PLAYER = ['balicek-obal'];
 // Sběratelské album (docs/OBRAZKY.md oddíl 66, č. 2019–2022, bez zdroje v branding/hnizdo): mosazný roh desek, kroužková mechanika
 // a zlatý erb titulního listu jsou průhledné a oříznuté na obsah, karton listu je bezešvá neprůhledná dlaždice; bere je src/input.css
 const BOOK = { 'album-roh': { w: 192, alpha: true, max: 16 }, 'album-krouzky': { h: 600, alpha: true, max: 40 }, 'album-erb': { w: 560, alpha: true, max: 100 }, 'album-list': { w: 512, h: 512, alpha: false, max: 12 } };
+// Okno Burza (docs/OBRAZKY.md oddíl 68, bez zdroje v branding/hnizdo): malovaný pruh lesního tržiště na šířku bez průhlednosti,
+// ikony záložek, odznaky dražby a pevné ceny a pečeť hotového obchodu průhledné a oříznuté na obsah; bere je nest-burza-ui.js
+const BURZA = {
+    'burza-trziste': { w: 960, alpha: false, max: 60 }, 'burza-nabidky': { w: 128, alpha: true, max: 12 }, 'burza-moje': { w: 128, alpha: true, max: 12 },
+    'burza-kamaradi': { w: 128, alpha: true, max: 12 }, 'burza-historie': { w: 128, alpha: true, max: 12 }, 'burza-drazba': { w: 96, alpha: true, max: 8 },
+    'burza-cena': { w: 96, alpha: true, max: 8 }, 'burza-pecet': { w: 160, alpha: true, max: 12 }
+};
 
 // Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
 const webp = (name) => {
@@ -92,7 +99,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK)]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA)]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
@@ -219,6 +226,23 @@ test('sběratelské album: roh, kroužky a erb průhledné, karton listu bezešv
         assert.ok(info.bytes <= want.max * 1024, `${name}: ${info.bytes} B`);
         assert.ok(css.includes(`icons/hnizdo/${name}.webp`), `src/input.css používá ${name}`);
     }
+});
+
+test('okno Burza: pruh tržiště bez průhlednosti, ikony a odznaky průhledné; malé; používá je nest-burza-ui.js, ne předběžná mezipaměť', () => {
+    const ui = fs.readFileSync(path.join(ROOT, 'nest-burza-ui.js'), 'utf8');
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    for (const [name, want] of Object.entries(BURZA)) {
+        const info = webp(name);
+        assert.equal(info.size[0], want.w, `${name}: ${info.size}`);
+        assert.equal(info.alpha, want.alpha, `${name}: průhlednost`);
+        assert.ok(info.bytes <= want.max * 1024, `${name}: ${info.bytes} B`);
+        assert.ok(ui.includes(`/${name}.webp`), `nest-burza-ui.js používá ${name}`);
+        assert.ok(!sw.includes(`${name}.webp`), `${name} není v sw.js`);
+    }
+    // Pruh je široký a nízký (poměr asi 3,2 : 1), ikony záložek čtvercové
+    const hero = webp('burza-trziste');
+    assert.ok(hero.size[0] / hero.size[1] > 2.8, `burza-trziste: ${hero.size}`);
+    for (const name of ['burza-nabidky', 'burza-moje', 'burza-kamaradi', 'burza-historie']) assert.equal(webp(name).size[1], 128, name);
 });
 
 test('icons/hnizdo je celkem menší než 22 MB a nasadí se na GitHub Pages', () => {

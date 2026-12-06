@@ -360,7 +360,7 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         await tab3(tab, 'vejce', 'k');
         assert.deepEqual(await tab.$$eval('#dialog-overlay [data-profile-slot]', els => els.map(el => `${el.dataset.profileSlot}:${el.dataset.state}`)), ['e:have', 'f1:later', 'f2:later', 'f3:later', 'f4:later', 'd:later']);
         await tab.waitForSelector('#dialog-overlay [data-card-preview]', { timeout: 30000 });
-        assert.deepEqual(await tab.$$eval('#dialog-overlay [data-card-tools] [data-card-do]', els => els.map(el => el.dataset.cardDo)), ['save', 'share', 'odds']);
+        assert.deepEqual(await tab.$$eval('#dialog-overlay [data-card-tools] [data-card-do]', els => els.map(el => el.dataset.cardDo)), ['save', 'share', 'odds', 'polish'], 'karta vejce jde vyleštit i v profilu');
         await assertFits(tab, 'vejce Karty');
         await shot(tab, 'vejce-karty-360-light');
         assert.deepEqual(await tab.$$eval('#dialog-overlay [data-profile-act]', els => els.map(el => el.dataset.profileAct)), ['nest', 'more']);

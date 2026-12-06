@@ -276,7 +276,9 @@ test('Hnízdo oddíl 33b: výměna karet', { skip: !chromium && 'Playwright nen�
             const { context, tab, problems } = await open({ viewport, colorScheme, state, db });
             await openNest(tab);
             await tab.click('[data-action="nest-menu"]');
-            await tab.click('#dialog-overlay [data-menu="trades"]');
+            // Výměny jsou v okně Burza v záložce Kamarádi (oddíl 34)
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            await tab.click('#dialog-overlay [data-burza-main] [data-burza-tab="friends"]');
             await tab.waitForSelector('#dialog-overlay [data-trades] [data-trade-list]');
             const rows = await tab.$$eval('#dialog-overlay [data-trade-item]', els => els.map(el => `${el.dataset.tradeType}:${el.dataset.tradeKind}`));
             assert.deepEqual(rows, ['tvor:in', 'card:in'], 'nejdřív nabídky pro mě, tvor i karta');

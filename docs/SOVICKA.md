@@ -1422,7 +1422,9 @@ testy `tests/e2e-nest-profil.test.js` a upravené e2e testy Hnízda.)
   na 360 × 640 i 390 × 780 ve světlém i tmavém režimu. Nic se nezkracuje třemi tečkami.
 - **Okno Víc**: jen věci hnízda v mřížce 2 × 3 **stejně velkých dlaždic** s obrázky: Zásoba, Sklad vajec, Album sbírky, Výzdoba,
   Parťák a strážce (výběr ze všech sov zůstává), Hlídání; pod nimi věta „Jméno, schopnosti a karty tvora najdeš v jeho profilu.
-  Klepni na jméno nad obrázkem.“ a ve vývojářském režimu Vývojář. Blok o tvorovi a Předat se přesunuly do profilu.
+  Klepni na jméno nad obrázkem.“ a ve vývojářském režimu Vývojář. Blok o tvorovi a Předat se přesunuly do profilu. Se zapnutými
+  výměnami (`Nest.TRADE_ON`) je pod mřížkou jedna řada **Burza** (Nabídky, dražby, výměny a dárky; oddíl 34) místo tří dlaždic
+  Dárky, Výměny a Burza.
 - **Malované ikony**: profil a Víc berou ikony přes jediné místo `nest-profile.js` (`PAINTED`, `icon()`): ikona ze sady
   `icons/hnizdo/ikona-<id>.webp` (vlastnosti, talent, sklad, album, výzdoba, parťák a strážce, za parťáka, za strážce, přestěhovat,
   do lesa, do hnízda), dokud obrázek není, náhradní ikona.
@@ -1576,7 +1578,7 @@ Hráč může darovat příteli vejce ze skladu nebo dospělého tvora ze Sovíh
 serverová část (blok 55 na konci `supabase/schema.sql`) zatím není nasazená. Ve vývojářském režimu jde výměny zapnout na zkoušku
 v Nastavení, řádek **Výměny v Hnízdě** (`localStorage` `mudrlant.dev.vymeny`, `app.js` `tradeForced`); bez nasazeného bloku 55
 okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (oddíl „Výměny mezi hráči“), okna `nest-ui.js` (`openGift`,
-`openInbox`), položka v Další `nest-profile.js` (`moreItems`, `opts.trade`), volání serveru `social.js` (`nestGift*`), napojení
+`giftsPart` v okně Burza, oddíl 34), položka v Další `nest-profile.js` (`moreItems`, `opts.trade`), volání serveru `social.js` (`nestGift*`), napojení
 `app.js` (`deps.trade`). Testy `tests/nest-vymena.test.js`, `tests/e2e-nest-vymena.test.js`.
 
 - **Co jde darovat**: vejce ve skladu a dospělý tvor v Sovím lese (`giftKind`). Mladý tvor a tvor v hnízdě ne (potřebuje péči,
@@ -1589,7 +1591,7 @@ okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (odd
   zavolá `giftOut`: tvor se stane vzpomínkou (`w: 'memory'`, `end: 'gift'`, `gk` = klíč daru, `kd` = komu), ve Vzpomínkách
   „Darováno: Petr“, v Albu sbírky zůstane. Chyba serveru (limit, ne přítel, výpadek) se ukáže v okně a tvor zůstane. Byl-li tvor
   parťákem nebo strážcem, role se uvolní.
-- **Schránka Dárky** (okno Víc, dlaždice „Dárky“ vedle „Výměny“): dárky na cestě ke mně (Přijmout / Odmítnout) a moje dary, které nikdo
+- **Schránka Dárky** (okno Burza › Kamarádi › Dárky, oddíl 34; dřív samostatná dlaždice ve Víc): dárky na cestě ke mně (Přijmout / Odmítnout) a moje dary, které nikdo
   nepřijal (odmítnuté nebo po 30 dnech nevyzvednuté: Vzít zpět), po 2 na stránce. Přijetí: nejdřív `nest_gift_claim` na serveru,
   pak `giftIn`; vejce jde do skladu (i nad limit, nevychladne), dospělý do Sovího lesa. Tvor si nese `dr` (den, kdy přišel)
   a `od` (od koho). Odmítnutý dárek se vrátí dárci do jeho schránky, ten si ho vezme zpět (`giftBack`, vzpomínka ožije).
@@ -1629,7 +1631,7 @@ okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (odd
 ### 33b. Výměna dvou tvorů (rozhodnutí majitele 6. 12. 2026, za stejným vypínačem)
 
 Tvor za tvora (nebo vejce) mezi dvěma přáteli, stejný vypínač `Nest.TRADE_ON` i vývojářský přepínač `mudrlant.dev.vymeny`.
-Logika `nest.js` (oddíl „Výměna dvou tvorů“), okna `nest-ui.js` (`openTrade`, `openTrades`), položka v Další `nest-profile.js`
+Logika `nest.js` (oddíl „Výměna dvou tvorů“), okna `nest-ui.js` (`openTrade`, `tradesPart` v okně Burza, oddíl 34), položka v Další `nest-profile.js`
 (`moreItems`, id `trade`), volání serveru `social.js` (`nestTrade*`), napojení `app.js` (`deps.trade.items/offer/trades/accept/close`),
 SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a `tests/e2e-nest-vymena.test.js`.
 
@@ -1641,7 +1643,7 @@ SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a 
 - **Úschova**: teprve úspěšné `nest_trade_offer` zavolá `tradeOut`: tvor se stane vzpomínkou `end: 'trade'` s klíčem nabídky
   (`gk`) a jménem přítele (`kd`), ve Vzpomínkách „Výměna: Petr“. Nejde ho tak mezitím darovat, vystavit na burze ani nabídnout podruhé. Chyba
   serveru tvora nechá.
-- **Okno Výměny** (Víc, dlaždice **Výměny** vedle **Dárky**, obě v jedné řadě, ať se Víc vejde na 360×640): nabídky pro mě
+- **Výměny** (okno Burza › Kamarádi › Výměny, oddíl 34; dřív samostatné okno z dlaždice ve Víc): nabídky pro mě
   („Od: Petr“, „Chce: Sýkorka“ s obrázkem, nebo „Vybereš, co dáš“; **Odmítnout** / **Vyměnit**) a moje čekající nabídky („Pro: Eva ·
   čeká na odpověď“, **Zrušit nabídku**), po 2 na stránce. Vyměnit: když A chce konkrétního tvora, rovnou potvrzení; jinak výběr
   vlastního vejce ze skladu nebo dospělého z lesa (`Nest.tradeable`, po 4) a potvrzení. Po přijetí `tradeOut` (můj tvor) a `tradeIn`
@@ -1675,16 +1677,16 @@ SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a 
 
 Karta za kartu mezi dvěma přáteli. Karta je buď karta ze **Sbírky karet** (`state.sb`, oddíl 32), nebo **jeden styl karty tvora**
 (`c.kr`, oddíl 24). Odkaz na kartu (`CARD_REF`): `sb:<klíč ve sbírce>` nebo `kr:<id tvora>:<styl>`. Logika `nest.js` (oddíl „Výměna
-karet“), okna `nest-ui.js` (`openCardTrade`, řádky karet v `openTrades`), volání serveru `social.js` (`nestCard*`), napojení `app.js`
+karet“), okna `nest-ui.js` (`openCardTrade`, řádky karet v `tradesPart`), volání serveru `social.js` (`nestCard*`), napojení `app.js`
 (`deps.trade.cardItems/cardOffer/cardTrades/cardAccept/cardClose`), SQL blok **59** na konci `supabase/schema.sql`. Testy
-`tests/nest-vymena-karet.test.js`, `tests/sql-nest-karty.test.js` a `tests/e2e-nest-vymena-karet.test.js`. Vzhled oken je zatím
-jednoduchý: Dárky, Výměny i Burza se mají spojit do jednoho celoobrazovkového okna.
+`tests/nest-vymena-karet.test.js`, `tests/sql-nest-karty.test.js` a `tests/e2e-nest-vymena-karet.test.js`. Dárky, Výměny i Burza
+jsou od 6. 12. 2026 jedno celoobrazovkové okno Burza (oddíl 34, „Jedno okno Burza“).
 
 - **Odkud**: Album › Sbírka karet › karta ve zvětšení › **Vyměnit kartu**, nebo karta tvora › Styly karty › **Vyměnit kartu** ›
   která karta (styly tvora, které jde vyměnit, po 4). Pak výběr přítele (jen přijatá přátelství) › **Co chceš za to?** (karty
   přítele po 4, server je čte z jeho Hnízda v účtu: `nest_card_items`) nebo **Ať vybere kamarád** › potvrzení Dáš ⇄ Dostaneš ›
   **Nabídnout**. Legendární a vzácnější karta (`cardSpecial` = `rare`) i luxusní (`luxus`) má zaškrtávátko **Opravdu chci vyměnit**.
-- **Okno Výměny**: tvorové i karty v jednom seznamu (nejdřív nabídky pro mě, pak moje), karta má ikonu karet, tvor ikonu ptáka.
+- **Výměny** (Burza › Kamarádi › Výměny): tvorové i karty v jednom seznamu (nejdřív nabídky pro mě, pak moje), karta má ikonu karet, tvor ikonu ptáka.
   U karty „Chce: Hůhů: Akvarel“ s malou kartou, nebo „Vybereš, kterou kartu dáš“ (výběr ze Sbírky karet i stylů tvorů, po 4).
   Přijetí: potvrzení, server zapíše obě strany naráz (`nest_card_accept`), pak `tradeCardOut` (moje karta odejde) a `cardIn`.
 - **Přijatá karta jde vždy do Sbírky karet** pod klíčem `vymk|<id výměny>#0` s původem **„Z výměny“** (`z: 1`, `od` = přezdívka,
@@ -1724,10 +1726,10 @@ jednoduchý: Dárky, Výměny i Burza se mají spojit do jednoho celoobrazovkov�
 Přání hráče: „Chtěl jsem, aby se dali tvorové prodat, ale jen ostatním hráčům za různé věci, co si hráč nakliká, taková burza.“
 Rozhodnutí majitele: **prodej hře se ruší** (Prodat v Další i v Tržnici › Sklad zmizelo, ve skladu je zase **Předat do dobrých
 rukou** jako dřív) a místo něj je **burza mezi hráči**. Stejný vypínač jako dary a výměny (`Nest.TRADE_ON`, vývojářský přepínač
-„Výměny v Hnízdě“). Logika `nest.js` (oddíl „Burza“), okna `nest-ui.js` (`openMarket`, `openSell`), položka v Další `nest-profile.js`
+„Výměny v Hnízdě“). Logika `nest.js` (oddíl „Burza“), okna `nest-ui.js` (`openBurza`, `openSell`) a `nest-burza-ui.js` (vzhled okna Burza), položka v Další `nest-profile.js`
 (id `market`), volání serveru `social.js` (`nestMarket*`), napojení `app.js` (`deps.trade.marketList/marketMine/marketOffer/marketBuy/
 marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/schema.sql`. Testy `tests/nest-burza.test.js`,
-`tests/e2e-nest-burza.test.js` a `tests/sql-nest-burza.test.js`.
+`tests/e2e-nest-burza.test.js`, `tests/nest-burza-ui.test.js`, `tests/e2e-nest-burza-okno.test.js` a `tests/sql-nest-burza.test.js`.
 
 - **Zpětná kompatibilita prodeje hře**: kdo už prodal, má vzpomínku `end: 'sold'` („Prodáno“) a odměnu pod klíčem `prodat|<id>`;
   obojí dál projde `parse` i sloučením, nic se nevrací ani neodebírá. Konec `sold` se nově používá i pro prodej na burze (s `kd` =
@@ -1740,7 +1742,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   sváteční, legendární) se zaškrtávátkem **Opravdu chci prodat**.
 - **Úschova**: teprve úspěšné `nest_market_offer` zavolá `marketOut`: vzpomínka `end: 'burza'` („Na burze“), `gk` = klíč nabídky,
   `mk` = den vystavení. Takový tvor nejde darovat, vyměnit ani vystavit podruhé (i na serveru). Chyba serveru tvora nechá.
-- **Okno Burza** (Víc, třetí dlaždice vedle Dárky a Výměny): záložka **Nabídky** (ostatní hráči, po 2 na stránce, filtr Vše /
+- **Okno Burza** (Víc › Burza; podrobně „Jedno okno Burza“ níže): záložka **Nabídky** (ostatní hráči, po 2 na stránce, filtr Vše /
   Běžné / Vzácné / Super / Svátek / Legenda; obrázek, druh nebo název vejce, vzácnost, „Prodává: přezdívka“, cena, **Koupit**)
   a **Moje** (moje otevřené a nedávné nabídky, **Stáhnout z burzy**, **Vystavit tvora**). Koupit otevře potvrzení s cenou („Zbude ti
   80 peříček“); na co hráč nemá, napíše „Chybí: 700 peříček, Lékárnička 2×“ a tlačítko je vypnuté.
@@ -1809,7 +1811,36 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     na místním PostgreSQL 16 (`tests/sql-nest-burza.test.js`: celé schéma dvakrát, meze ceny, mladý tvor a volné hnízdo, karty,
     dražba, krok, blokovaná peříčka, anti-sniping, konec bez cronu, souběh dvou koupí, dvou příhozů, příhozů jednoho hráče
     a příhozu s koncem, připsání po 100 dnech, historie, RLS, zakázané pomocné funkce).
-  - Vzhled okna Burza je prozatímní (majitel chystá celoobrazovkové okno spojující Dárky, Výměny a Burzu).
+- **Jedno okno Burza (přání hráče 6. 12. 2026)**: „Udělej tu burzu jako celé okno a ať je to hezké a přehledné“, ať to vizuálně
+  zapadá do Hnízda, a „nebudou tři možnosti dar, výměna a burza, vše to bude schované v jednom okně burzy“. Ve Víc je místo tří dlaždic (Dárky, Výměny, Burza) jedna řada
+  **Burza** (jen se zapnutým vypínačem; `data-menu="burza"`). Mění se jen okna a navigace, logika, server a data zůstávají.
+  - **Okno přes celou obrazovku** (`hn-burza-panel`, celá výška `100dvh`): nahoře „Burza“ a **peněženka** s peříčky (místo věty
+    „Máš X peříček“), pod ní **malovaný pruh lesního tržiště** (`icons/hnizdo/burza-trziste.webp`) s cedulkou, co záložka ukazuje,
+    a **čtyři záložky s malovanými ikonami**: **Nabídky** (košík), **Moje** (brašna), **Kamarádi** (dárek se šipkami výměny),
+    **Historie** (kniha). Na záložce červený **počet, co čeká**: u Moje přehozené dražby, u Kamarádi nabídky výměn a dárky pro mě.
+    Vzhled lesního tržiště z Hnízda (dřevěný pult, pergamenové lístky, nádech mechu dole), světle i tmavě (ořechový pult).
+  - **Nabídky**: nabídky ostatních hráčů po 2 (server stránkuje i filtruje jen podle vzácnosti, proto dražby nemají vlastní
+    záložku), filtr Vše / Běžné / Vzác. / Super / Svátek / Leg. / Karty pod záložkami. Na rohu obrázku **odznak** kladívka (dražba)
+    nebo cenovky (pevná cena), cena v drážce lístku („Příhoz od“ / „Cena“) a **Přihodit** / **Vedeš** / **Koupit**. Dole jen
+    „V příhozech máš X peříček“, když nějaké drží příhoz.
+  - **Moje**: moje nabídky (Stáhnout z burzy) a dražby, do kterých jsem přihodil (Vedeš, nebo Někdo tě přehodil s Přihodit), dole
+    denní limit a **Vystavit tvora nebo kartu**.
+  - **Kamarádi**: přepínač **Výměny | Dárky** s počty. Výměny = dřívější okno Výměny (tvorové i karty, Vyměnit / Odmítnout /
+    Zrušit nabídku), dole **Nabídnout tvora** a **Nabídnout kartu**; Dárky = dřívější schránka (Přijmout / Odmítnout / Vzít zpět),
+    dole **Darovat kamarádovi**. Tlačítka dole otevřou výběr přímo v okně (**Co nabídneš?**, **Kterou kartu nabídneš?**, **Co
+    daruješ?**, `Nest.tradeable`, `Nest.cardTradeable`, po 4) a pak dosavadní kroky (přítel, co chci, potvrzení). Po odeslání se
+    okno vrátí do Kamarádi › Výměny nebo Dárky. Z profilu tvora (Další) a z Alba se dar a výměny otevírají jako dřív.
+  - **Historie**: přepínač **Burza | Kamarádi**. Burza = dosavadní historie burzy (po 4); Kamarádi = dárky a výměny za posledních
+    60 dní ze stažených schránek (`nest-burza-ui.js` `friendHistory`: dárek od kamaráda, darováno, dárek na cestě, nepřijatý,
+    vrácený; získáno výměnou, výměna odmítnutá, zrušená, vypršela), nejnovější nahoře, po 4. U hotového obchodu (prodáno,
+    koupeno, vyhraná dražba, získáno výměnou, dárek, darováno) je přes roh obrázku **pečeť**.
+  - **Kroky ve stejném okně**: Koupit?, Přihodit, výběry a potvrzení daru, výměny i vystavení jsou pergamenový list v okně
+    (tlačítka dole). Křížek a Escape v kroku vedou o krok zpět (`data-x-back`), v hlavním pohledu okno zavřou.
+  - **Načítání**: při otevření se naráz stáhne burza (moje a nabídky, `syncMarket`) a schránky výměn, výměn karet a dárků se
+    srovnáním (`reconcileTrades`, `reconcileCardTrades`, `reconcileGifts`), jako dřív při otevření jednotlivých oken. Nabídky a
+    Historie › Burza se při přepnutí záložky načtou znovu, ostatní jen překreslí.
+  - **Vejde se bez posouvání** na 360 × 640 i 390 × 780 světle i tmavě (na nízkém displeji menší pruh a záložky); kdyby se obsah
+    nevešel, posouvá se jen vnitřek záložky. Obrázky (8, Seedream 5.5) jsou v `docs/OBRAZKY.md` oddíl 68.
 - **Před zapnutím**: spustit celé schéma (bloky **55, 56, 57, 58 a 59 v tomto pořadí**; výměna karet je oddíl 33b), zvýšit `schema_version()` spolu
   s `REQUIRED_SCHEMA` v `app.js` (řeší majitel při slučování), přidat dary, výměny, burzu i příhozy (`nest_market_bids`) do
   `export_my_data` a přepnout `TRADE_ON` na `true`.
