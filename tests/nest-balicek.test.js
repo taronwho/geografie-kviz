@@ -1,0 +1,239 @@
+// Hnízdo, oddíl 32 (docs/SOVICKA.md): Balíček karet. Pět karet tvorů ze semínka a klíče (vzácnosti, různé druhy, pojistka, jistý super
+// tvor za 365 dní série), udělení jen jednou (mistrovství, liga, série 365 Kvízu dne i Dnešních otázek, Zlatá truhla místo ničeho),
+// otevření (vejce vybraného druhu do volného hnízda s dečkami, jinak do skladu, kde nevychladne), čištění a sloučení stavu (balíček
+// se nezdvojí, otevřený vyhrává), cesta ligových sezón s balíčkem u Mistra a HTML balíčku (bez inline stylů, bez zkracování).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Nest = require('../nest.js');
+const Pack = require('../nest-pack.js');
+const LeagueSeasons = require('../league-seasons.js');
+
+const DAY = '2026-12-06';
+const NOW = 1765000000000;
+const ago = (n) => Nest.addDays(DAY, -n);
+const base = (extra) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: '', got: ago(2), hatched: '', st: '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'sklad', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...extra });
+const owl = (w, extra = {}) => base({ sp: 'sycek', got: ago(30), hatched: ago(23), grown: Array.from({ length: 10 }, (_, i) => ago(10 - i)), gn: 6, done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, name: 'Pírko', nameAt: 1, w, ...extra });
+const make = ({ c = { tvor: owl('nest') }, g = {}, extra = {} } = {}) => Nest.parse({
+    v: Nest.VERSION, seed: 'testseed', start: ago(60), offer: { n: 0, next: '' }, c, x: {},
+    g: { 'test|start': { d: ago(2), f: 300, i: { brouci: 5, decka: 1 } }, ...g },
+    dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }, ...extra
+});
+const TIERS = ['bezne', 'vzacne', 'super'];
+
+test('karty: pět různých druhů ze semínka a klíče, vždy aspoň jeden vzácný, za 365 dní jistě super vzácný', () => {
+    const state = make();
+    const counts = { bezne: 0, vzacne: 0, super: 0 };
+    for (let i = 0; i < 400; i++) {
+        const key = `zlata|n${i}`;
+        const cards = Nest.packCards(state, `hrac${i}`, key);
+        assert.equal(cards.length, Nest.PACK_SIZE);
+        assert.equal(new Set(cards).size, 5, 'pět různých tvorů');
+        assert.deepEqual(Nest.packCards(state, `hrac${i}`, key), cards, 'stejný los na všech zařízeních');
+        for (const sp of cards) {
+            assert.ok(Nest.SPECIES[sp] && Nest.isReadySp(sp), sp);
+            assert.ok(!Nest.SPECIES[sp].season, 'sváteční tvor z balíčku nepadá');
+            counts[Nest.packTier(sp)]++;
+        }
+        assert.ok(cards.some(sp => Nest.packTier(sp) !== 'bezne'), 'aspoň jeden vzácný');
+        const streak = Nest.packCards(state, `hrac${i}`, 'serie|365');
+        assert.ok(streak.some(sp => Nest.packTier(sp) === 'super'), 'za 365 dní jistě super vzácný tvor');
+    }
+    // Šance: zhruba 60 / 32 / 8 % (s pojistkou o něco víc vzácných)
+    const total = 400 * 5;
+    assert.ok(counts.bezne / total > 0.48 && counts.bezne / total < 0.66, JSON.stringify(counts));
+    assert.ok(counts.vzacne / total > 0.28 && counts.vzacne / total < 0.42, JSON.stringify(counts));
+    assert.ok(counts.super / total > 0.04 && counts.super / total < 0.13, JSON.stringify(counts));
+    // Super vzácná karta dává přednost tvorovi, kterého hráč ještě nemá
+    const supers = Nest.packPool('super');
+    const owned = make({ c: Object.fromEntries(supers.slice(1).map((sp, i) => [`m${i}`, base({ sp, hatched: ago(3), w: 'forest' })])) });
+    const missing = supers[0];
+    for (let i = 0; i < 40; i++) {
+        const sp = Nest.packCards(owned, `s${i}`, 'serie|365').find(x => Nest.packTier(x) === 'super');
+        if (!Nest.packView({ bal: { 'serie|365': { d: DAY, c: [sp, 'sycek', 'pustik', 'palena', 'kalous'] } } }, 'serie|365').cards[0].legend) assert.equal(sp, missing);
+    }
+});
+
+test('udělení: mistrovství a liga jen s rozehraným Hnízdem a jen jednou; stav po čištění a v účtu balíček drží', () => {
+    const empty = Nest.parse({});
+    assert.equal(Nest.packReward(empty, { today: DAY, kind: 'mistr', id: 'zeme' }).pack, '', 'bez Hnízda nic (zkusí se znovu později)');
+    const state = make();
+    assert.equal(Nest.packReward(state, { today: DAY, kind: 'nic', id: 'x' }).pack, '');
+    const a = Nest.packReward(state, { today: DAY, kind: 'mistr', id: 'Zeme' });
+    assert.equal(a.pack, 'mistr|zeme');
+    assert.equal(a.state.bal['mistr|zeme'].d, DAY);
+    assert.equal(Nest.packReward(a.state, { today: DAY, kind: 'mistr', id: 'zeme' }).pack, '', 'jen jednou');
+    const b = Nest.packReward(a.state, { today: DAY, kind: 'liga', id: '2026-11' });
+    assert.equal(b.pack, 'liga|2026-11');
+    assert.deepEqual(Nest.pendingPacks(b.state), ['liga|2026-11', 'mistr|zeme'], 'stejný den: podle klíče');
+    // Čištění: drží platné, zahodí cizí klíče a vadné karty; do účtu jde taky
+    const raw = JSON.parse(JSON.stringify(b.state));
+    raw.bal['hack|x'] = { d: DAY, c: raw.bal['liga|2026-11'].c };
+    raw.bal['liga|2026-10'] = { d: DAY, c: ['sycek', 'nikdo', 'pustik', 'palena', 'kalous'] };
+    raw.bal['mistr|zeme'].o = 'zítra';
+    const parsed = Nest.parse(raw);
+    assert.deepEqual(Object.keys(parsed.bal).sort(), ['liga|2026-11', 'mistr|zeme']);
+    assert.equal(parsed.bal['mistr|zeme'].o, undefined, 'vadné otevření se zahodí');
+    assert.deepEqual(Nest.forAccount(b.state).bal, b.state.bal);
+    // Přehled pro okno
+    const view = Nest.packView(b.state, 'mistr|zeme');
+    assert.equal(view.kind, 'mistr');
+    assert.equal(view.topic, 'zeme');
+    assert.equal(view.title, 'Za plné mistrovství tématu');
+    assert.equal(view.cards.length, 5);
+    assert.ok(view.cards.every(card => TIERS.includes(card.tier) && card.name));
+});
+
+test('otevření: vejce vybraného druhu do volného hnízda s dečkami, jinak do skladu, kde nevychladne; jen jednou', () => {
+    // Prázdné hnízdo (tvor v lese): vejce jde rovnou do hnízda a dostane 2 dečky
+    const free = Nest.packReward(make({ c: { tvor: owl('forest') } }), { today: DAY, kind: 'mistr', id: 'zeme' }).state;
+    const decky = Nest.balance(free).items.decka || 0;
+    const opened = Nest.openPack(free, 'mistr|zeme', 3, DAY, NOW);
+    assert.ok(opened.ok);
+    assert.equal(opened.place, 'nest');
+    const egg = opened.state.c[opened.id];
+    assert.equal(egg.w, 'nest');
+    assert.equal(egg.sp, free.bal['mistr|zeme'].c[3]);
+    assert.equal(egg.bal, 1);
+    assert.equal(egg.hatched, '');
+    assert.equal(Nest.balance(opened.state).items.decka, decky + Nest.WARM_START);
+    assert.deepEqual(Nest.pendingPacks(opened.state), []);
+    assert.deepEqual(opened.state.bal['mistr|zeme'], { ...free.bal['mistr|zeme'], o: DAY, p: 3 });
+    assert.equal(Nest.openPack(opened.state, 'mistr|zeme', 1, DAY, NOW).ok, false, 'podruhé ne');
+    assert.equal(Nest.openPack(free, 'mistr|zeme', 7, DAY, NOW).ok, false, 'jen karta 0–4');
+    // Vylíhne se vybraný druh
+    const ready = JSON.parse(JSON.stringify(opened.state));
+    ready.c[opened.id].gn = 7;
+    const hatched = Nest.hatch(Nest.parse(ready), DAY, 'Jarka', NOW);
+    assert.ok(hatched.ok, hatched.reason);
+    assert.equal(hatched.state.c[opened.id].sp, free.bal['mistr|zeme'].c[3]);
+
+    // Plné hnízdo: vejce čeká ve skladu (i nad limit), nevychladne ani po 60 dnech a neroste
+    const busy = make({ c: { tvor: owl('nest'), ...Object.fromEntries(Array.from({ length: Nest.STORE_MAX }, (_, i) => [`s${i}`, base({ st: ago(2) })])) } });
+    const withPack = Nest.packReward(busy, { today: DAY, kind: 'liga', id: '2026-11' }).state;
+    const stored = Nest.openPack(withPack, 'liga|2026-11', 0, DAY, NOW);
+    assert.ok(stored.ok);
+    assert.equal(stored.place, 'sklad');
+    assert.equal(stored.state.c[stored.id].w, 'sklad');
+    assert.equal(Nest.stored(stored.state).length, Nest.STORE_MAX + 1, 'i nad limit skladu');
+    const later = Nest.settle(stored.state, Nest.addDays(DAY, 80), NOW + 1).state;
+    assert.ok(later.c[stored.id], 'vejce z balíčku ve skladu nevychladne');
+    assert.equal(Nest.growth(later.c[stored.id]), 0, 've skladu neroste');
+    // Super vzácná karta: vejce je jeho vlastní (celoroční) super vejce
+    const sup = JSON.parse(JSON.stringify(withPack));
+    sup.bal['liga|2026-11'].c[0] = 'dracek';
+    const dragon = Nest.openPack(Nest.parse(sup), 'liga|2026-11', 0, DAY, NOW);
+    assert.equal(dragon.state.c[dragon.id].eg.s, 'supinate');
+    assert.equal(dragon.state.c[dragon.id].sp, 'dracek');
+});
+
+test('série 365 dní: Kvíz dne i Dnešní otázky dají balíček s jistým super tvorem, každý jednou', () => {
+    let state = make({ c: { tvor: owl('forest') } });
+    const quiz = Nest.reward(state, 'kviz', { today: DAY, streak: 365, seed: 'hrac', now: NOW });
+    assert.deepEqual(quiz.packs, ['serie|365']);
+    assert.ok(quiz.state.bal['serie|365'].c.some(sp => Nest.packTier(sp) === 'super'));
+    state = quiz.state;
+    const again = Nest.reward(state, 'kviz', { today: Nest.addDays(DAY, 1), streak: 366, seed: 'hrac', now: NOW });
+    assert.deepEqual(again.packs, [], 'jen jednou');
+    const dnes = Nest.reward(again.state, 'dnes', { today: Nest.addDays(DAY, 1), count: 5, streak: 365, seed: 'hrac', now: NOW });
+    assert.deepEqual(dnes.packs, ['dnes-serie|365']);
+    assert.equal(Nest.packView(dnes.state, 'dnes-serie|365').title, 'Za 365 dní Dnešních otázek');
+    // Kratší série nic
+    assert.deepEqual(Nest.reward(make(), 'kviz', { today: DAY, streak: 364, seed: 'hrac', now: NOW }).packs, []);
+});
+
+test('Zlatá truhla: občas balíček místo ničeho (klíč truhly, jen jednou), Truhla Mudrlanta nikdy', () => {
+    const state = make();
+    let hits = 0;
+    let nothing = 0;
+    let first = null;
+    for (let n = 1; n <= 600; n++) {
+        const got = Nest.chestReward(state, { today: DAY, id: `n${n}`, gold: true, seed: 'hrac', now: NOW });
+        if (got.grant && got.grant.pack) {
+            hits++;
+            assert.equal(got.grant.pack, `zlata|n${n}`);
+            assert.ok(!got.grant.e && !got.grant.f, 'balíček místo vejce či peříček');
+            first = first || got;
+        } else if (!got.grant) nothing++;
+        const plain = Nest.chestReward(state, { today: DAY, id: `2026-w${n}`, seed: 'hrac', now: NOW });
+        assert.ok(!(plain.grant && plain.grant.pack), 'Truhla Mudrlanta balíček nedává');
+    }
+    // Asi 5 % všech zlatých truhel (10 % z těch, které by nedaly nic)
+    assert.ok(hits / 600 > 0.02 && hits / 600 < 0.09, `${hits} z 600`);
+    assert.ok(hits / (hits + nothing) > 0.05 && hits / (hits + nothing) < 0.16, `${hits} z ${hits + nothing}`);
+    const again = Nest.chestReward(first.state, { today: DAY, id: first.grant.pack.split('|')[1], gold: true, seed: 'hrac', now: NOW });
+    assert.equal(again.grant, null, 'stejná truhla podruhé nic');
+    assert.deepEqual(Nest.pendingPacks(first.state), [first.grant.pack]);
+});
+
+test('sloučení zařízení: balíček se nezdvojí, otevřený vyhrává, dvě různé volby se srovnají všude stejně', () => {
+    const start = Nest.packReward(make({ c: { tvor: owl('forest') } }), { today: DAY, kind: 'mistr', id: 'zeme' }).state;
+    // Stejný balíček na obou zařízeních: jeden
+    const both = Nest.merge(start, start, DAY, NOW);
+    assert.deepEqual(Object.keys(both.bal), ['mistr|zeme']);
+    // Otevřený na jednom: otevřený (a vejce) vyhraje, z druhého se znovu otevřít nedá
+    const opened = Nest.openPack(start, 'mistr|zeme', 1, DAY, NOW).state;
+    for (const merged of [Nest.merge(start, opened, DAY, NOW), Nest.merge(opened, start, DAY, NOW)]) {
+        assert.equal(merged.bal['mistr|zeme'].p, 1);
+        assert.deepEqual(Nest.pendingPacks(merged), []);
+        assert.equal(Object.values(merged.c).filter(c => c.bal).length, 1, 'jedno vejce z balíčku');
+    }
+    // Otevřený na obou různě (dřív, než se zařízení potkala): stejná volba i druh vejce v obou pořadích
+    const other = Nest.openPack(start, 'mistr|zeme', 4, DAY, NOW + 5).state;
+    const ab = Nest.merge(opened, other, DAY, NOW);
+    const ba = Nest.merge(other, opened, DAY, NOW);
+    assert.deepEqual(ab.bal, ba.bal);
+    const id = Nest.packId(ab.seed, 'mistr|zeme');
+    assert.equal(ab.c[id].sp, ab.bal['mistr|zeme'].c[ab.bal['mistr|zeme'].p]);
+    assert.equal(ba.c[id].sp, ab.c[id].sp);
+    assert.equal(Object.values(ab.c).filter(c => c.bal).length, 1);
+    // Balíčky jen na jednom zařízení se sečtou
+    const liga = Nest.packReward(start, { today: DAY, kind: 'liga', id: '2026-11' }).state;
+    assert.deepEqual(Object.keys(Nest.merge(opened, liga, DAY, NOW).bal).sort(), ['liga|2026-11', 'mistr|zeme']);
+});
+
+test('ligové sezóny: Mistr na cestě ukazuje balíček karet, balíček dávají skončené sezóny s Mistrem', () => {
+    const data = LeagueSeasons.clean({ month: '2026-12', seasons: [{ month: '2026-12', league: 'mistr', peak: 1750, games: 4 }, { month: '2026-11', league: 'mistr', peak: 1720, games: 30 }, { month: '2026-10', league: 'zlato', peak: 1300, games: 12 }] });
+    assert.deepEqual(LeagueSeasons.packMonths(data), ['2026-11'], 'jen skončená sezóna s Mistrem');
+    assert.deepEqual(LeagueSeasons.packMonths(null), []);
+    const h = { esc: (v) => String(v), emblem: () => '<i></i>', frameAvatar: () => '<i></i>' };
+    const without = LeagueSeasons.dialogHtml({ data, best: 'mistr', rating: 1750 }, h);
+    assert.ok(!without.includes('data-season-pack'), 'bez Hnízda bez balíčku');
+    const html = LeagueSeasons.dialogHtml({ data, best: 'zlato', rating: 1300 }, { ...h, pack: (cls) => Pack.packIcon('liga', cls) });
+    const mistr = html.slice(html.indexOf('data-season-reward="mistr"'));
+    assert.ok(mistr.slice(0, 1200).includes('data-season-pack'), 'ikonka balíčku u Mistra');
+    assert.equal((html.match(/data-season-pack /g) || []).length, 1, 'jen u posledního kroku');
+    assert.match(html, /Mistr: balíček karet/);
+});
+
+test('HTML balíčku: obal z SVG, rub podle vzácnosti, tlačítko volby, výsledek; bez inline stylů a bez zkracování', () => {
+    const state = Nest.packReward(make(), { today: DAY, kind: 'liga', id: '2026-11' }).state;
+    const view = Nest.packView(state, 'liga|2026-11');
+    view.cards = [{ sp: 'sycek', tier: 'bezne', name: 'Sýček obecný', short: 'Sýček' }, { sp: 'vyr', tier: 'vzacne', name: 'Výr velký', short: 'Výr' }, { sp: 'dracek', tier: 'super', name: 'Dráček', short: 'Dráček' }, { sp: 'pustik', tier: 'bezne', name: 'Puštík obecný', short: 'Puštík' }, { sp: 'noh', tier: 'super', name: 'Pták Noh', short: 'Noh', legend: true }];
+    const pack = Pack.packHtml(view, 'listopad 2026');
+    assert.match(pack, /data-pack-tear/);
+    assert.match(pack, /Za Mistra v ligové sezóně: listopad 2026/);
+    assert.equal((pack.match(/<svg/g) || []).length, 2, 'horní pruh a tělo');
+    const cards = Pack.cardsHtml(view, view.cards.map(c => `icons/hnizdo/hnizdo-${c.sp}-5.webp`));
+    assert.equal((cards.match(/data-pack-slot=/g) || []).length, 5);
+    assert.match(cards, /data-pack-slot="0" data-pack-tier="bezne" class="hn-pack-slot" data-active/);
+    assert.match(cards, /data-card-back="karta-rub-obycejna"/);
+    assert.match(cards, /data-card-back="karta-rub-vzacna"/);
+    assert.match(cards, /data-card-back="karta-rub-legendarni"/);
+    assert.match(cards, /Legendární tvor/);
+    assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: false, all: false, confirm: false }), /disabled/);
+    assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: false, confirm: false }), /Vybrat: Výr/);
+    assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: false, confirm: true }), /data-pack-confirm/);
+    assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: true, confirm: false }), /data-sure="1"/);
+    const done = Pack.doneHtml({ card: view.cards[2], place: 'sklad', egg: '<i></i>', more: 1 });
+    assert.match(done, /Nevychladne a neroste/);
+    assert.match(done, /data-pack-next/);
+    assert.match(Pack.doneHtml({ card: view.cards[2], place: 'lipa', where: 'u potoka', egg: '' }), /leží v hnízdě u potoka/);
+    for (const html of [pack, cards, done, Pack.packIcon('zlata')]) {
+        assert.ok(!/\sstyle=/.test(html), 'žádný inline styl (CSP)');
+        assert.ok(!html.includes('…'), 'nic se nezkracuje');
+        assert.ok(!/\(a\)/.test(html), 'neutrální texty');
+    }
+    // Každé SVG má vlastní přechody (víc obalů na jedné stránce)
+    const ids = [...(Pack.packIcon('liga') + Pack.packIcon('liga')).matchAll(/id="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+});

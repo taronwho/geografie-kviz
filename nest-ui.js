@@ -26,6 +26,8 @@
     const Tilt = typeof module === 'object' && module.exports ? require('./nest-tilt.js') : root.MudrlantNestTilt;
     // Profil tvora: jedno okno pro tvora i vejce se záložkami O tvorovi, Schopnosti a Karty (nest-profile.js, docs/SOVICKA.md oddíl 31)
     const Profile = typeof module === 'object' && module.exports ? require('./nest-profile.js') : root.MudrlantNestProfile;
+    // Balíček karet: obal, roztržení, karty k výběru (nest-pack.js, docs/SOVICKA.md oddíl 32)
+    const Pack = typeof module === 'object' && module.exports ? require('./nest-pack.js') : root.MudrlantNestPack;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -634,11 +636,14 @@
         const shownPlaces = (state) => Nest.HOMES.filter(place => (place === 'krmitko' ? Nest.krmitkoShown(state) : Nest.siteBuilt(state, place)));
         const placeLabel = (state, place) => (place === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Dub' : 'Hnízdo') : Nest.SITE_INFO[place].short);
         const placeThumb = (place, cls) => `<span class="hn-place-thumb relative ${cls} shrink-0 overflow-hidden rounded-lg">${img(Nest.sceneArt(place, timeOfDay(pragueHour())), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}</span>`;
+        // Vpravo nahoře: cedulky dalších míst a pod nimi neotevřené balíčky karet (oddíl 32: s počtem, klepnutí otevře nejstarší)
         const switchPlaque = (state, place) => {
             const places = shownPlaces(state);
-            if (places.length < 2) return '';
-            const others = places.filter(p => p !== place);
-            return `<div data-place-switch class="pointer-events-none absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">${others.map(to => switchOne(state, to)).join('')}</div>`;
+            const packs = Pack ? Nest.pendingPacks(state) : [];
+            if (places.length < 2 && !packs.length) return '';
+            const others = places.length < 2 ? [] : places.filter(p => p !== place);
+            const pack = packs.length ? `<button type="button" data-action="nest-pack" data-nest-packs="${packs.length}" aria-label="${esc(`Balíček karet${packs.length > 1 ? `: ${packs.length}` : ''}. Otevřít`)}" class="${SWITCH_BTN} hn-pack-btn">${Pack.packIcon(Nest.packView(state, packs[0]).kind, 'h-9 w-[1.6rem]')}${packs.length > 1 ? `<span aria-hidden="true" class="absolute -bottom-1 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-black leading-4 text-white">${packs.length}</span>` : '<span aria-hidden="true" class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>'}</button>` : '';
+            return `<div data-place-switch class="pointer-events-none absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">${others.map(to => switchOne(state, to)).join('')}${pack}</div>`;
         };
         const switchOne = (state, to) => {
             const id = Nest.homeId(state, to);
@@ -4793,8 +4798,10 @@
                     if (!rewardPop(title, g)) { if (deps.showToast) deps.showToast(`${title}: ${parts.join(', ')}`); }
                 }
                 if (eggs.length && deps.showToast && !ctx.celebrate && !ctx.quiet) deps.showToast(eggs.map(egg => `${egg.title}: ${egg.name}`).join(' · '));
-                if (eggs.length && isHome(view) && root() && !busy) render();
-                return { ...g, eggs };
+                // Balíček karet za sérii 365 dní (oddíl 32): oslavu ukáže app.js
+                const packs = (result.packs || []).map(key => packNews(result.state, key)).filter(Boolean);
+                if ((eggs.length || packs.length) && isHome(view) && root() && !busy) render();
+                return { ...g, eggs, packs };
             } catch (error) { return null; }
         };
         // Odměna ze hry s ikonkami (přání hráče: hned vidět, co přesně přišlo): malá karta dole nad lištou, věci v ní naskočí jedna po
@@ -4876,7 +4883,7 @@
                 const g = result.grant;
                 const eg = g.e ? result.state.c[g.e].eg : null;
                 if (isHome(view) && root() && !busy) render();
-                return { ...g, name: eg ? Nest.eggName(eg) : '', decoName: g.deco ? Nest.ITEMS[g.deco].name : '', art: eg ? eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') : '' };
+                return { ...g, name: eg ? Nest.eggName(eg) : '', decoName: g.deco ? Nest.ITEMS[g.deco].name : '', art: eg ? eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') : g.pack && Pack ? Pack.packIcon('zlata', 'h-20 w-[3.6rem] -my-4 shrink-0 drop-shadow-lg') : '' };
             } catch (error) { return null; }
         };
 
@@ -4893,8 +4900,168 @@
         };
         const midnightDone = (season) => { try { return Nest.midnightDone(load(), season); } catch (error) { return false; } };
 
+        // ----- Balíček karet (oddíl 32, nest-pack.js): roztržení obalu, 5 karet rubem nahoru vedle sebe, odhalení klepnutím (nest-reveal.js),
+        // volba jednoho tvora (Nest.openPack: vejce do volného hnízda, jinak do skladu). Zavřené okno nic nevybere: balíček počká. -----
+        const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+        const packSub = (pv) => {
+            const id = pv.key.split('|')[1] || '';
+            if (pv.kind === 'mistr') return deps.topicName ? deps.topicName(id) || '' : '';
+            if (pv.kind === 'liga' && /^\d{4}-\d{2}$/.test(id)) return `${MONTHS[Number(id.slice(5)) - 1]} ${id.slice(0, 4)}`;
+            return '';
+        };
+        let packFx = [];
+        const stopPack = () => { packFx.forEach(fx => { if (fx) fx.stop(); }); packFx = []; };
+        const openPack = (key = '') => {
+            if (!Pack) return false;
+            const pending = Nest.pendingPacks(load());
+            const packKey = key && pending.includes(key) ? key : pending[0];
+            if (!packKey) return false;
+            stopPack();
+            const pv = Nest.packView(load(), packKey);
+            const arts = pv.cards.map(card => Nest.owlArt(card.sp, 5));
+            const flipped = new Set();
+            let phase = 'closed';
+            let active = 0;
+            let confirm = false;
+            let row = null;
+            let overlay = null;
+            const box = () => overlay && overlay.querySelector('[data-pack], [data-pack-cards], [data-pack-done]');
+            const swap = (html) => {
+                const old = box();
+                if (!old) return null;
+                old.insertAdjacentHTML('afterend', html);
+                old.remove();
+                const fresh = box();
+                if (fresh && deps.renderIcons) deps.renderIcons(fresh);
+                return fresh;
+            };
+            const paintChoose = () => {
+                const host = overlay && overlay.querySelector('[data-pack-choose]');
+                if (!host) return;
+                host.innerHTML = Pack.chooseHtml({ card: pv.cards[active], flipped: flipped.has(active), all: flipped.size >= pv.cards.length, confirm });
+                if (deps.renderIcons) deps.renderIcons(host);
+                const say = overlay.querySelector('[data-pack-say]');
+                if (say) say.textContent = flipped.size >= pv.cards.length ? 'Všechny karty jsou otočené. Vyber si jednoho tvora.' : flipped.has(active) ? 'Tohoto tvora si můžeš vybrat, nebo se podívej na další karty.' : 'Klepni na kartu a otoč ji. Přejeď prstem na další kartu.';
+            };
+            const setActive = (i) => {
+                const next = Math.max(0, Math.min(pv.cards.length - 1, i));
+                if (next !== active) confirm = false;
+                active = next;
+                overlay.querySelectorAll('[data-pack-slot]').forEach(slot => { if (Number(slot.dataset.packSlot) === active) slot.dataset.active = ''; else delete slot.dataset.active; });
+                overlay.querySelectorAll('[data-pack-dot]').forEach(dot => { const k = Number(dot.dataset.packDot); dot.classList.toggle('hn-pack-dot-on', k === active); dot.classList.toggle('hn-pack-dot-seen', flipped.has(k)); });
+                paintChoose();
+            };
+            // Posun řady tak, aby karta i byla uprostřed (posouvá se jen řada, ne okno)
+            const goTo = (i) => {
+                const k = Math.max(0, Math.min(pv.cards.length - 1, i));
+                const slot = row && row.querySelector(`[data-pack-slot="${k}"]`);
+                if (!slot) return;
+                const r = row.getBoundingClientRect();
+                const b = slot.getBoundingClientRect();
+                row.scrollTo({ left: row.scrollLeft + (b.left - r.left) - (row.clientWidth - b.width) / 2, behavior: calm() ? 'auto' : 'smooth' });
+                setActive(k);
+            };
+            const showCards = () => {
+                if (!overlay || !overlay.isConnected || phase !== 'tear') return;
+                phase = 'cards';
+                const host = swap(Pack.cardsHtml(pv, arts));
+                if (!host) return;
+                row = host.querySelector('[data-pack-row]');
+                // Aktivní karta podle posunu řady (přejetí prstem s přichycením)
+                let frame = 0;
+                row.addEventListener('scroll', () => {
+                    cancelAnimationFrame(frame);
+                    frame = requestAnimationFrame(() => {
+                        const r = row.getBoundingClientRect();
+                        const mid = r.left + r.width / 2;
+                        let best = active;
+                        let dist = Infinity;
+                        row.querySelectorAll('[data-pack-slot]').forEach(slot => { const b = slot.getBoundingClientRect(); const d = Math.abs(b.left + b.width / 2 - mid); if (d < dist) { dist = d; best = Number(slot.dataset.packSlot); } });
+                        if (best !== active) setActive(best);
+                    });
+                }, { passive: true });
+                row.addEventListener('keydown', (event) => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); goTo(active + (event.key === 'ArrowRight' ? 1 : -1)); } });
+                packFx = pv.cards.map((card, i) => {
+                    const slot = row.querySelector(`[data-pack-slot="${i}"]`);
+                    return Reveal && slot ? Reveal.run(slot, { tier: Pack.backTier(card.tier), calm: calm(), onFlip: () => {
+                        flipped.add(i);
+                        sound(card.tier === 'super' ? 'nestPet' : 'nest');
+                        const dot = overlay.querySelector(`[data-pack-dot="${i}"]`);
+                        if (dot) dot.classList.add('hn-pack-dot-seen');
+                        if (i === active) paintChoose();
+                    } }) : null;
+                });
+                setActive(0);
+            };
+            const tear = () => {
+                if (phase !== 'closed') return;
+                phase = 'tear';
+                const host = overlay.querySelector('[data-pack]');
+                if (host) host.dataset.packPhase = 'tear';
+                sound('nest');
+                setTimeout(showCards, calm() ? 450 : 1450);
+            };
+            const pick = (i) => {
+                const result = Nest.openPack(load(), pv.key, i, today(), now());
+                if (!result.ok) { deps.showToast(result.reason); return; }
+                save(result.state);
+                stopPack();
+                phase = 'done';
+                const c = result.state.c[result.id];
+                const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
+                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length }));
+                tint(overlay);
+                sound('nest');
+                // Scéna pod oknem hned ukáže nové vejce a cedulku s počtem zbylých balíčků (okno jde zavřít i křížkem)
+                if (isHome(view) && root() && !busy) render();
+            };
+            overlay = dialog('Balíček karet', Pack.packHtml(pv, packSub(pv)), (event) => {
+                if (event.target.closest('[data-pack-tear]')) { tear(); return; }
+                const flip = event.target.closest('[data-reveal-flip]');
+                if (flip) {
+                    const slot = flip.closest('[data-pack-slot]');
+                    const i = slot ? Number(slot.dataset.packSlot) : -1;
+                    if (i < 0) return;
+                    if (i !== active) { goTo(i); return; }
+                    // Bez nest-reveal.js se karta jen otočí (záloha)
+                    if (packFx[i]) packFx[i].tap();
+                    else if (!flipped.has(i)) { flip.dataset.flipped = '1'; flipped.add(i); paintChoose(); }
+                    return;
+                }
+                const step = event.target.closest('[data-pack-step]');
+                if (step) { goTo(active + Number(step.dataset.packStep)); return; }
+                if (event.target.closest('[data-pack-cancel]')) { confirm = false; paintChoose(); return; }
+                const pickBtn = event.target.closest('[data-pack-pick]');
+                if (pickBtn && !pickBtn.disabled) {
+                    if (!flipped.has(active)) return;
+                    if (!pickBtn.dataset.sure && flipped.size < pv.cards.length) { confirm = true; paintChoose(); return; }
+                    pick(active);
+                    return;
+                }
+                if (event.target.closest('[data-pack-next]')) { openPack(); return; }
+                if (event.target.closest('[data-pack-close]')) deps.closeDialog();
+            });
+            if (overlay) overlay.dataset.packKey = packKey;
+            return Boolean(overlay);
+        };
+        const packCount = () => { try { return Nest.pendingPacks(load()).length; } catch (error) { return 0; } };
+        const packNews = (state, key) => { const v = Nest.packView(state, key); return v ? { key, title: v.title, kind: v.kind, icon: Pack ? Pack.packIcon(v.kind, 'h-20 w-[3.6rem] -my-4 shrink-0 drop-shadow-lg') : '' } : null; };
+        // Balíček za ligovou sezónu s Mistrem nebo za plné mistrovství tématu (app.js); vrací { key, title, kind, icon } nového, nebo null
+        const grantPack = (ctx = {}) => {
+            try {
+                const state = load();
+                if (!Nest.started(state)) return null;
+                const result = Nest.packReward(state, { today: today(), seed: deps.seed ? deps.seed() : '', now: now(), ...ctx });
+                if (!result.pack) return null;
+                save(result.state);
+                if (isHome(view) && root() && !busy) render();
+                return packNews(result.state, result.pack);
+            } catch (error) { return null; }
+        };
         const actions = {
             'nest-open': () => open(rowPlace()),
+            // Neotevřený balíček karet (oddíl 32): cedulka vpravo nahoře ve scéně
+            'nest-pack': () => openPack(),
             // Cedulka na scéně: posun k dalšímu místu (zprava), nebo zpátky (zleva) podle pořadí míst Nest.HOMES
             'nest-switch': (button) => { const to = isHome(button.dataset.to) ? button.dataset.to : 'nest'; if (deps.touch) deps.touch(); switchTo(to, placeIndex(to) > placeIndex(here()) ? 1 : -1); },
             'nest-build': () => openBuild(),
@@ -5008,7 +5175,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, place, home, reward, tournament, chest, midnight, midnightDone, actions, tint, offerChip, note, hint, useHint, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, tint, offerChip, note, hint, useHint, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

@@ -1,0 +1,249 @@
+// Hnízdo, oddíl 32 (docs/SOVICKA.md) v prohlížeči: Balíček karet. Cedulka s balíčkem vpravo nahoře ve scéně, okno s obalem (klepnutí
+// ho roztrhne), pět karet rubem nahoru vedle sebe (aktivní uprostřed, další vpravo zešedlá, přejetí řadou i šipkami), otočení karty
+// klepnutím, volba s potvrzením, vejce do skladu (plné hnízdo) či do hnízda (prázdné), balíček za plné mistrovství tématu po spuštění
+// (oslava a cedulka) a ikonka balíčku v okně Mistrovství tématu. Telefon 360×640 a 390×780, světle i tmavě, s pohybem i bez,
+// bez posouvání stránky, bez chyb a porušení CSP. Obrázky Hnízda jsou podvržené (1×1 PNG). Čas je pevný (Praha, 10:00 UTC).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const nav = require('./nav.js');
+const Nest = require('../nest.js');
+
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (e) {}
+
+const ROOT = path.join(__dirname, '..');
+const SHOTS = process.env.SHOTS_DIR || '';
+const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const DAY = '2026-12-06';
+const CARDS = ['sycek', 'vyr', 'dracek', 'pustik', 'snezna'];
+
+const startServer = () => new Promise(resolve => {
+    const server = http.createServer((request, response) => {
+        const pathname = new URL(request.url, 'http://localhost').pathname;
+        const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
+        if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+        const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+        if (file.endsWith('.html')) headers['content-security-policy'] = CSP;
+        response.writeHead(200, headers);
+        response.end(fs.readFileSync(file));
+    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+});
+
+// Stav: mladý tvor v hnízdě (nebo v lese: hnízdo prázdné), péče včera, neotevřený balíček za ligovou sezónu s danými kartami
+const seeded = ({ where = 'nest', packs = { 'liga|2026-11': { d: Nest.addDays(DAY, -1), c: CARDS } } } = {}) => {
+    const ago = (n) => Nest.addDays(DAY, -n);
+    const grown = Array.from({ length: 15 }, (_, i) => ago(17 - i));
+    return {
+        v: Nest.VERSION, seed: 'testseed', start: ago(40), offer: { n: 0, next: '' },
+        c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(27), hatched: ago(20), grown, gn: 0, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: where, at: 1, end: '', endDay: '', endCare: '' } },
+        x: {}, g: { 'test|start': { d: ago(2), f: 120, i: { brouci: 3 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
+        ...(packs ? { bal: packs } : {})
+    };
+};
+
+const opener = (browser, origin) => async ({ state, viewport = { width: 360, height: 640 }, colorScheme = 'light', motion = 'reduce', entries = {}, home = false } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: motion });
+    const aborted = [];
+    await context.addInitScript(({ entries }) => {
+        window.MUDRLANT_NUMERIC_RATE = 0;
+        if (sessionStorage.getItem('seeded')) return;
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
+        localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
+        localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
+        for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state), ...entries } });
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin) {
+            if (/^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
+            return route.fallback();
+        }
+        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+        if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: 'Krátký popis položky pro zkoušku, dost dlouhý na to, aby ho aplikace vzala jako úvod článku z Wikipedie.' } } } } });
+        aborted.push(url.hostname);
+        return route.abort();
+    });
+    const tab = await context.newPage();
+    const problems = [];
+    tab.on('pageerror', error => problems.push(`${error.message} (zablokováno: ${aborted.join(', ')})`));
+    tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(`${message.text()} (zablokováno: ${aborted.join(', ')})`); });
+    await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
+    await tab.goto(`${origin}/`);
+    await nav.waitForHome(tab);
+    if (!home) {
+        await tab.click('[data-action="nest-open"]');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+    }
+    return { context, tab, problems };
+};
+
+const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `balicek-${name}.png`) }); };
+const nestState = async (tab) => Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null')));
+const fits = (tab) => tab.evaluate(async () => {
+    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    const main = document.getElementById('app-content');
+    const overlay = document.getElementById('dialog-overlay');
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => !el.matches('[data-pack-row]') && el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0 };
+});
+const assertFits = async (tab, label) => {
+    const fit = await fits(tab);
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+};
+const active = (tab) => tab.$eval('[data-pack-slot][data-active]', el => Number(el.dataset.packSlot));
+// Otočí aktivní kartu (klepnutí na čekající rub; s pohybem ještě jednou během záře) a počká na líc
+const flipActive = async (tab) => {
+    const i = await active(tab);
+    const sel = `[data-pack-slot="${i}"] [data-reveal-flip]`;
+    await tab.waitForSelector(`[data-pack-slot="${i}"][data-phase="wait"]`);
+    await tab.click(sel, { force: true });
+    await tab.waitForSelector(`${sel}[data-flipped]`, { timeout: 8000 });
+    return i;
+};
+
+test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba a vejce', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+
+    for (const [colorScheme, motion] of [['light', 'reduce'], ['dark', 'no-preference']]) {
+        await t.test(`plné hnízdo (${colorScheme}, ${motion === 'reduce' ? 'bez pohybu' : 's pohybem'}): vejce vybraného tvora do skladu`, async () => {
+            const { context, tab, problems } = await open({ state: seeded(), colorScheme, motion });
+            // Cedulka s balíčkem vpravo nahoře ve scéně
+            await tab.waitForSelector('[data-nest-stage] [data-place-switch] [data-action="nest-pack"]');
+            assert.equal(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), 'Balíček karet. Otevřít');
+            await assertFits(tab, 'Hnízdo s cedulkou balíčku');
+            await shot(tab, `hnizdo-${colorScheme}`);
+            await tab.click('[data-action="nest-pack"]');
+            await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-pack]'), /Za Mistra v ligové sezóně: listopad 2026/);
+            assert.equal(await tab.$$eval('#dialog-overlay [data-pack] svg', els => els.length), 2, 'horní pruh a tělo obalu');
+            await assertFits(tab, 'okno balíčku');
+            await shot(tab, `obal-${colorScheme}`);
+            // Roztržení: pruh odletí, tělo zmizí, pak karty
+            await tab.click('[data-pack-tear]', { force: true });
+            await tab.waitForSelector('[data-pack][data-pack-phase="tear"]');
+            if (motion !== 'reduce') { await tab.waitForTimeout(700); await shot(tab, `trhani-${colorScheme}`); }
+            await tab.waitForSelector('#dialog-overlay [data-pack-cards]');
+            assert.equal(await tab.$$eval('[data-pack-slot]', els => els.length), 5);
+            // Rub podle vzácnosti: běžný, vzácný, super vzácný (legendární rub)
+            assert.deepEqual(await tab.$$eval('[data-pack-slot] [data-card-back]', els => els.map(el => el.dataset.cardBack)), ['karta-rub-obycejna', 'karta-rub-vzacna', 'karta-rub-legendarni', 'karta-rub-obycejna', 'karta-rub-vzacna']);
+            assert.equal(await active(tab), 0);
+            assert.equal(await tab.isDisabled('[data-pack-pick]'), true, 'vybrat jde až otočenou kartu');
+            // Další karta vpravo vykukuje zešedlá
+            const peek = await tab.evaluate(() => {
+                const dialog = document.querySelector('#dialog-overlay [data-pack-row]').getBoundingClientRect();
+                const next = document.querySelector('[data-pack-slot="1"]');
+                const b = next.getBoundingClientRect();
+                return { visible: b.left < dialog.right - 10, grey: getComputedStyle(next).filter.includes('grayscale') };
+            });
+            assert.ok(peek.visible && peek.grey, `další karta vpravo vidět a zešedlá ${JSON.stringify(peek)}`);
+            await tab.waitForSelector('[data-pack-slot="0"][data-phase="wait"]');
+            await assertFits(tab, 'karty z balíčku');
+            await shot(tab, `karty-${colorScheme}`);
+            await flipActive(tab);
+            await tab.waitForSelector('[data-pack-pick]:not([disabled])');
+            assert.match(await tab.textContent('[data-pack-pick]'), /Vybrat: Sýček/);
+            assert.match(await tab.textContent('[data-pack-slot="0"] .hn-pack-face'), /Běžný tvor\s*Sýček obecný/);
+            // Přejetí řadou: aktivní je karta uprostřed
+            await tab.$eval('[data-pack-row]', row => { const slot = row.querySelector('[data-pack-slot="2"]'); row.scrollLeft += slot.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - slot.clientWidth) / 2; });
+            await tab.waitForFunction(() => document.querySelector('[data-pack-slot="2"]').hasAttribute('data-active'));
+            await tab.waitForTimeout(400);
+            await flipActive(tab);
+            if (motion !== 'reduce') await tab.waitForSelector('[data-pack-slot="2"][data-phase="done"]', { timeout: 6000 });
+            assert.match(await tab.textContent('[data-pack-slot="2"] .hn-pack-face'), /Super vzácný tvor\s*Dráček/);
+            await assertFits(tab, 'otočená karta');
+            await shot(tab, `vyber-${colorScheme}`);
+            // Šipkou zpátky na kartu 1 (vzácný výr), otočit a vybrat: zbylé karty nejsou otočené, volba se potvrdí
+            await tab.click('[data-pack-step="-1"]');
+            await tab.waitForFunction(() => document.querySelector('[data-pack-slot="1"]').hasAttribute('data-active'));
+            await tab.waitForTimeout(400);
+            await flipActive(tab);
+            await tab.click('[data-pack-pick]');
+            await tab.waitForSelector('[data-pack-confirm]');
+            await assertFits(tab, 'potvrzení volby');
+            await tab.click('[data-pack-pick][data-sure]');
+            await tab.waitForSelector('#dialog-overlay [data-pack-done="sklad"]');
+            assert.match(await tab.textContent('[data-pack-done]'), /Vybraný tvor: Výr velký/);
+            assert.match(await tab.textContent('[data-pack-done]'), /čeká ve skladu/);
+            await assertFits(tab, 'výsledek');
+            await shot(tab, `vysledek-${colorScheme}`);
+            const s = await nestState(tab);
+            const id = Nest.packId(s.seed, 'liga|2026-11');
+            assert.equal(s.c[id].sp, 'vyr');
+            assert.equal(s.c[id].w, 'sklad');
+            assert.equal(s.c[id].bal, 1);
+            assert.deepEqual(s.bal['liga|2026-11'], { d: Nest.addDays(DAY, -1), c: CARDS, o: DAY, p: 1 });
+            await tab.click('[data-pack-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            await tab.waitForSelector('[data-action="nest-pack"]', { state: 'detached' });
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
+    await t.test('prázdné hnízdo, 390×780: vejce rovnou do hnízda s dečkami; dva balíčky = počet na cedulce a Další balíček', async () => {
+        const packs = { 'liga|2026-11': { d: Nest.addDays(DAY, -2), c: CARDS }, 'zlata|n4': { d: Nest.addDays(DAY, -1), c: ['kalous', 'rousny', 'pustovka', 'kulisek', 'tucnak'] } };
+        const { context, tab, problems } = await open({ state: seeded({ where: 'forest', packs }), viewport: { width: 390, height: 780 }, colorScheme: 'dark' });
+        await tab.waitForSelector('[data-action="nest-pack"][data-nest-packs="2"]');
+        assert.match(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), /Balíček karet: 2/);
+        await tab.click('[data-action="nest-pack"]');
+        await tab.waitForSelector('[data-pack="liga|2026-11"]', { timeout: 5000 }).catch(() => {});
+        await tab.waitForSelector('#dialog-overlay [data-pack]');
+        await assertFits(tab, 'okno balíčku 390×780');
+        await tab.click('[data-pack-tear]', { force: true });
+        await tab.waitForSelector('#dialog-overlay [data-pack-cards]');
+        for (let i = 0; i < 5; i++) {
+            if (i) { await tab.click('[data-pack-step="1"]'); await tab.waitForFunction((k) => document.querySelector(`[data-pack-slot="${k}"]`).hasAttribute('data-active'), i); await tab.waitForTimeout(300); }
+            await flipActive(tab);
+        }
+        await assertFits(tab, 'karty 390×780');
+        await tab.waitForFunction(() => /Všechny karty jsou otočené/.test(document.querySelector('[data-pack-say]').textContent));
+        // Všechny otočené: vybere se hned bez potvrzení (poslední karta: sovice sněžná)
+        await tab.click('[data-pack-pick]');
+        await tab.waitForSelector('#dialog-overlay [data-pack-done="nest"]');
+        assert.match(await tab.textContent('[data-pack-done]'), /leží v hnízdě/);
+        await tab.click('[data-pack-next]');
+        await tab.waitForSelector('#dialog-overlay [data-pack="zlata|n4"]');
+        assert.match(await tab.textContent('[data-pack]'), /Ze Zlaté truhly/);
+        await tab.click('#dialog-overlay [data-close]');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+        const s = await nestState(tab);
+        const id = Nest.packId(s.seed, 'liga|2026-11');
+        assert.equal(s.c[id].w, 'nest');
+        assert.equal(s.c[id].sp, 'snezna');
+        assert.deepEqual(Nest.pendingPacks(s), ['zlata|n4'], 'zavřené okno nic nevybere, balíček počká');
+        await tab.waitForSelector('[data-action="nest-pack"][data-nest-packs="1"]');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('plné mistrovství tématu: po spuštění oslava a balíček v Hnízdě; okno Mistrovství ukazuje balíček u 5 hvězdiček', async () => {
+        const learned = { zemepis: Array.from({ length: 300 }, (_, i) => `x${i}`) };
+        const { context, tab, problems } = await open({ state: seeded({ packs: null }), entries: { 'mudrlant.learned': JSON.stringify(learned) }, home: true });
+        await tab.waitForFunction(() => /Balíček karet/.test(document.body.textContent), null, { timeout: 15000 });
+        await tab.waitForFunction(() => Object.keys((JSON.parse(localStorage.getItem('mudrlant.hnizdo')).bal) || {}).includes('mistr|zemepis'));
+        const s = await nestState(tab);
+        assert.deepEqual(Nest.pendingPacks(s), ['mistr|zemepis']);
+        // Okno Mistrovství tématu: u 5 hvězdiček i balíček karet
+        await nav.go(tab, 'postup');
+        await tab.click('[data-open-mastery-all]');
+        await tab.click('[data-mastery="zemepis"]');
+        await tab.waitForSelector('#dialog-overlay [data-mastery-pack] svg');
+        assert.match(await tab.textContent('#dialog-overlay [data-mastery-info]'), /balíček karet do Hnízda/);
+        await assertFits(tab, 'Mistrovství tématu s balíčkem');
+        await shot(tab, 'mistrovstvi');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+});

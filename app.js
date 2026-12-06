@@ -60,6 +60,8 @@
     // Hnízdo (nest.js logika, nest-ui.js obrazovky): sovička z vejce; bez skriptů se řádek na Dnes ani odměny z her neukážou
     const Nest = window.MudrlantNest || null;
     const NestUI = window.MudrlantNestUI || null;
+    // Balíček karet do Hnízda (nest-pack.js, docs/SOVICKA.md oddíl 32): ikonka u odměn, které ho dávají (sezóna s Mistrem, mistrovství tématu)
+    const NestPack = window.MudrlantNestPack || null;
     // Schopnosti tvorů (nest-skills.js): tlačítko nápovědy parťáka v tréninku a 1× v Kvízu dne (jen kde Nest.hintAllowed, docs/SOVICKA.md oddíl 23)
     const NestSkills = window.MudrlantNestSkills || null;
     // Motivace (blok 32): tematické víkendy, prestiž po úrovni 100 a Pozvi kamarády
@@ -5946,6 +5948,8 @@
                 if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} čeká ve skladu v Hnízdě.`, null, egg.art)); }
                 else if (egg && egg.f) showToast(`Z truhly ${egg.f} peříček do Hnízda`);
                 else if (egg && egg.deco) showToast(`Z truhly ozdoba do Hnízda: ${egg.decoName}`);
+                // Zlatá truhla občas místo ničeho balíček karet (oddíl 32); oslava po zavření truhly, otevře se v Hnízdě
+                else if (egg && egg.pack) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', 'Balíček karet ze Zlaté truhly', 'Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.', null, egg.art)); }
             } catch (error) { /* Hnízdo nesmí rozbít truhlu */ }
         };
         overlay.addEventListener('click', (event) => {
@@ -9154,7 +9158,8 @@
         return avatarHtml({ avatar: me.avatar, color: me.color, owl: me.owl ? myOwlText() || me.owl : null, frame }, cls);
     };
     // art = obrázek z icons/topics (pohár Ligové sezóny č. 147, dokud hráč v sezóně nemá výsledek)
-    const seasonHelpers = () => ({ esc: escapeHtml, emblem: (league, cls) => leagueEmblem({ id: league }, cls), frameAvatar: framePreview, art: (name, cls) => uiArt(name, cls) });
+    // pack: ikonka balíčku karet (docs/SOVICKA.md oddíl 32) u Mistra na cestě sezóny, jen když je Hnízdo
+    const seasonHelpers = () => ({ esc: escapeHtml, emblem: (league, cls) => leagueEmblem({ id: league }, cls), frameAvatar: framePreview, art: (name, cls) => uiArt(name, cls), pack: NestPack && nestCtl ? (cls) => NestPack.packIcon('liga', cls) : null });
     // Pruh sezóny pod kartou ligy (jen když databáze sezóny zná)
     const leagueSeasonStrip = () => (LeagueSeasons && leagueSeasons
         ? LeagueSeasons.stripHtml({ data: leagueSeasons, best: leagueBestNow(), rating: myRating ? myRating.rating : null, now: new Date() }, seasonHelpers()) : '');
@@ -9191,6 +9196,8 @@
         leagueSeasons = cache.data;
         if (Look && Look.setLeagueBest) Look.setLeagueBest(cache.best);
         celebrateLeagueFrames(fresh, cache);
+        // Skončená sezóna s Mistrem: balíček karet do Hnízda (oddíl 32)
+        nestPacks();
         paintChallenges();
         const overlay = document.getElementById('dialog-overlay');
         if (overlay && overlay.dataset.title === 'Ligové sezóny' && seasonsRender) seasonsRender();
@@ -11364,7 +11371,7 @@
                 <p class="text-[12px] leading-snug text-slate-600 dark:text-slate-300">Mistrovství ukazuje, kolik různých položek tématu jsi už aspoň jednou správně poznal (každá se počítá jen jednou). Hvězdičky přibývají za ${MASTERY_STEPS.join(', ')} poznaných položek.</p>
                 <ul class="flex flex-col gap-1.5" aria-label="Co hvězdičky přinášejí">
                     ${reward(3, `odznak ${skill ? `„${escapeHtml(skill.title)}“` : 'Zběhlost'}${accessory ? ` a doplněk pro Mudrlanta: ${escapeHtml(accessory.title)}` : ''}. Doplněk získáš i tak, že v tématu 12× správně odpovíš za sebou.`)}
-                    ${reward(5, `odznak${master ? ` „${escapeHtml(master.title)}“` : ''}, nejvyšší mistrovství v oboru.`)}
+                    ${reward(5, `odznak${master ? ` „${escapeHtml(master.title)}“` : ''}, nejvyšší mistrovství v oboru${NestPack && nestCtl ? ` a <span data-mastery-pack class="whitespace-nowrap">${NestPack.packIcon('mistr', 'mx-0.5 -my-1 h-5 w-[0.9rem] align-middle')}balíček karet</span> do Hnízda` : ''}.`)}
                 </ul>
                 ${setHtml}
                 ${dialogBackButton()}
@@ -14400,6 +14407,8 @@
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
             changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: () => touchTip('nest'),
+            // Balíček karet za mistrovství tématu (oddíl 32): název tématu v okně balíčku
+            topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
@@ -14414,6 +14423,8 @@
                 };
             }
         });
+        // Balíčky karet za úspěchy, které hráč už má (oddíl 32): chvíli po spuštění, ať nepřekryjí úvod
+        setTimeout(() => nestPacks(), 2500);
     }
     // Schopnosti tvorů (oddíl 23): správná odpověď (kapky v tématu tvorovi doma a parťákovi; v klidné hře i Moudrost) a dohraná odvážná
     // hra (Odvaha). Jen záznam, nic se tím v kvízu nemění; bez Hnízda nic.
@@ -14431,6 +14442,26 @@
             if (!nestCtl) return;
             const got = nestCtl.reward(game, { ...ctx, celebrate: true });
             if (got && got.eggs) got.eggs.forEach(egg => showCelebration('vitez', egg.title, egg.text, null, egg.art));
+            if (got && got.packs) got.packs.forEach(celebratePack);
+        } catch (error) { /* Hnízdo nesmí rozbít hru */ }
+        nestPacks();
+    };
+    // Balíček karet do Hnízda (docs/SOVICKA.md oddíl 32): oslava s obrázkem balíčku; otevře se v Hnízdě (cedulka vpravo nahoře)
+    const celebratePack = (pack) => { if (pack) showCelebration('vitez', 'Balíček karet', `${pack.title}. Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.`, null, pack.icon); };
+    // Balíčky za trvalé úspěchy: plné mistrovství tématu (5 hvězdiček) a skončená ligová sezóna s Mistrem. Každý jen jednou (klíč
+    // v nest.js); s Hnízdem, které ještě nezačalo, se zkusí znovu později (podmínka trvá). Volá se po hře, po načtení sezón a při spuštění.
+    const nestPacks = () => {
+        try {
+            if (!nestCtl || !nestCtl.grantPack) return;
+            const learned = loadLearned();
+            const got = [];
+            for (const topic of TOPICS) if (masteryStars((learned[topic.id] || []).length) >= MASTERY_STEPS.length) got.push(nestCtl.grantPack({ kind: 'mistr', id: topic.id }));
+            const user = signedUser();
+            const data = leagueSeasons || (LeagueSeasons && user ? LeagueSeasons.cachedData(leagueCache(), user.id) : null);
+            if (LeagueSeasons && LeagueSeasons.packMonths) for (const month of LeagueSeasons.packMonths(data)) got.push(nestCtl.grantPack({ kind: 'liga', id: month }));
+            const fresh = got.filter(Boolean);
+            if (fresh.length === 1) celebratePack(fresh[0]);
+            else if (fresh.length > 1) showCelebration('vitez', `${fresh.length} ${fresh.length <= 4 ? 'balíčky' : 'balíčků'} karet`, 'Otevřeš je v Hnízdě a z každého si vybereš jednoho tvora.', null, fresh[0].icon);
         } catch (error) { /* Hnízdo nesmí rozbít hru */ }
     };
     // Umístění 1.–3. v turnaji: do Hnízda (vítěz často vzácné vejce); klíč je id turnaje, takže se odmění jen jednou
