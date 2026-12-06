@@ -1399,3 +1399,38 @@ přidá **bod moudrosti**.
 - **Testy**: `tests/nest-moudrost.test.js` (úrovně, jednou denně, dárky jednou, parse a sloučení, častější dárky, HTML profilu),
   `tests/e2e-nest-moudrost.test.js` (odznak a čepička v lese, profil na 360×640 i 390×780 světle i tmavě bez posouvání, učení
   v prohlížeči, pečeť na kartě).
+
+## 32. Balíček karet (6. 12. 2026)
+
+Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hráč jednoho vybere a dostane jeho vejce. Logika `nest.js`
+(oddíl „Balíček karet“), HTML `nest-pack.js`, průběh okna `nest-ui.js` (`openPack`), styly `src/input.css` (`.hn-pack*`).
+
+- **Za co** (každý klíč jen jednou, i na více zařízeních):
+  - ligová sezóna, ve které hráč došel až na Mistra (celá cesta lig), klíč `liga|RRRR-MM`; za každou takovou skončenou sezónu jeden;
+    okno Ligové sezóny ukazuje ikonku balíčku u Mistra a v nadpisu „Mistr: balíček karet“ (`league-seasons.js` `packMonths`, `h.pack`);
+  - plné mistrovství tématu (5 hvězdiček), klíč `mistr|<téma>`, navíc k odznaku; v okně Mistrovství tématu u 5 hvězdiček;
+  - 365 dní série Kvízu dne (`serie|365`) a zvlášť Dnešních otázek (`dnes-serie|365`), navíc k super vzácnému vejci; v takovém
+    balíčku je jistě aspoň jeden super vzácný tvor (`PACK_MIN`);
+  - Zlatá truhla: když by jinak nedala nic, s šancí 10 % balíček (asi 5 % všech zlatých truhel, `CHEST_PACK`), klíč `zlata|n<truhla>`.
+    Truhla Mudrlanta balíček nedává.
+- **Udělení**: jen s rozehraným Hnízdem (jako ostatní odměny). Mistrovství a ligu kontroluje `app.js` `nestPacks()` po každé hře,
+  po načtení ligových sezón a chvíli po spuštění; podmínka trvá, takže kdo Hnízdo začne později, balíček dostane potom. Nový
+  balíček oslaví karta „Balíček karet“ s obrázkem obalu.
+- **Karty**: pět různých druhů losovaných při udělení ze semínka hráče a klíče (`packCards`): vzácnost 60 % běžný, 32 % vzácný, 8 %
+  super vzácný tvor (legendární jen s `LEGEND_CHANCE`), aspoň jeden vzácný; super tvor přednostně ten, kterého hráč ještě nemá.
+  Sváteční tvorové a druhy bez obrázků nepadají. Karty se uloží, takže se nedají přelosovat.
+- **Stav**: `state.bal` = klíč → `{ d: den udělení, c: [5 druhů], o: den otevření, p: vybraná karta 0–4 }`. Čištění (`cleanPacks`)
+  bere jen známé klíče, platné druhy a nejvýš 200 balíčků; `bal` se nezkracuje jako odměny `g`. Sloučení zařízení: klíče z obou
+  (nic se nezdvojí); otevřený vyhrává nad neotevřeným; když se tentýž balíček otevřel na dvou zařízeních různě, platí dřívější
+  (pak menší volba) a vejce (stejné id `packId`) dostane druh podle ní, dokud se nevylíhne.
+- **Otevření v Hnízdě**: neotevřené balíčky ukazuje cedulka s obalem vpravo nahoře ve scéně (pod cedulkami dalších míst, s počtem).
+  Okno: obal balíčku (SVG kreslené kódem, bez obrázků, barva podle důvodu) se kolébá, klepnutí ho roztrhne: zatřese se, horní pruh
+  se utrhne podél klikaté čáry (stejné SVG dvakrát, `clip-path`) a odletí, tělo sjede dolů. Pak pět karet rubem nahoru vedle sebe:
+  rub podle vzácnosti (`Cards.backOf`: běžný = Obyčejná, vzácný = Vzácná, super = Legendární), aktivní karta uprostřed, ostatní
+  zešedlé (další vpravo vykukuje); přejetí prstem (řada s přichycením), šipky nebo klávesy. Klepnutí na aktivní kartu ji otočí
+  stejnými fázemi jako nová karta tvora (`nest-reveal.js`: rub čeká a pulzuje, třes a záře, otočení, paprsky u vzácných); líc
+  ukazuje dospělého tvora, vzácnost a jméno. Vybrat jde jen otočenou kartu; dokud nejsou otočené všechny, volba se potvrdí.
+  Zavřené okno nic nevybere, balíček počká. Při „omezit pohyb“ se obal i karty jen prolnou.
+- **Co hráč dostane**: vejce vybraného tvora s druhem napevno (`openPack`; super tvor ze svého celoročního vejce). Do volného
+  hnízda (s 2 dečkami na zahřátí), jinak do skladu, i nad limit skladu. Vejce z balíčku (`c.bal = 1`) ve skladu nikdy
+  nevychladne a neroste, dokud mu hráč neuvolní místo a nevloží ho do hnízda.
