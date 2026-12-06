@@ -60,16 +60,18 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
   `await MudrlantSocial.devNestGrant({ to: MudrlantAuth.getState().user.id, kind: 'tvor', payload: {…}, note: 'Na zkoušku' })`
   nebo `await MudrlantSocial.devMarketSystemOffer({ kind: 'egg', payload: {…}, price: { f: 50 }, mode: 'auction', hours: 24 })`.
   Tvor z dárku i z Burzy má jako každý příchozí tvor `dr`, takže ho 30 dní nejde darovat dál ani prodat (pravidlo oddílu 33 a 34).
-- **Co bude potřebovat aplikace** (až se rozdělí `nest.js` a `nest-ui.js`; server je připravený):
-  - **Vývojářský formulář** (Nastavení › vývojářský režim, jen když `Social.isDevAdmin()`): komu (vlastní účet, přítel ze seznamu,
+- **Co bude potřebovat aplikace** (server je připravený; okna patří do částí ovladače: schránka a Burza `nest-burza-ui.js`,
+  vývojářské nástroje `nest-dev-ui.js`, logika přijetí do `nest.js` nebo nového modulu):
+  - **Vývojářský formulář** (okno Vývojář `nest-dev-ui.js` nebo Nastavení › vývojářský režim, jen když `Social.isDevAdmin()`): komu (vlastní účet, přítel ze seznamu,
     nebo id účtu), co (vejce, dospělý, mladý tvor, karta), skládačka obsahu (druh, tvar a barva vejce, barva tvora z `colorsFor`,
     růst či fáze, jméno, styl karty a póza) s náhledem přes `Nest.giftView` / `Nest.marketView` / `Nest.cardFromPayload`, poznámka;
     Poslat (`devNestGrant`). Pro Burzu navíc cena (peříčka a věci jako `openSell`), pevná cena či dražba, platnost v hodinách;
-    Vystavit (`devMarketSystemOffer`). Přehled `devNestMudrlant` s tlačítky Stáhnout (`devNestGrantCancel`, `devMarketSystemCancel`).
+    Vystavit (`devMarketSystemOffer`); napojení přes `deps` v `app.js` jako `deps.trade`. Přehled `devNestMudrlant` s tlačítky Stáhnout (`devNestGrantCancel`, `devMarketSystemCancel`).
   - **Zkušební režim**: u tvora, vejce či karty vytvořené na zkoušku tlačítko **Poslat do mého účtu** (jen pro `dev_admins`):
     obsah tvora ze zkušebního Hnízda (bez údajů o péči) jako `payload`, `to` = vlastní id, `devNestGrant`; tvor pak přijde do
     skutečného Hnízda jako dárek od Mudrlanta.
-  - **Přijetí mladého tvora**: schránka teď dárek mladého tvora skryje (`giftView` přijme jen vejce a dospělého). Pro dárek
+  - **Přijetí mladého tvora**: schránka (`inboxItems` v `nest-burza-ui.js`) teď dárek mladého tvora skryje (`giftView` přijme jen
+    vejce a dospělého). Pro dárek
     s `young: true` (jen od Mudrlanta) náhled přes `giftCreature(payload, true)`, před přijetím kontrola volného místa (`canHouse`,
     jinak věta jako na Burze), přijetí `giftIn` s `young: true` (`receive` to už umí: volné hnízdo, Vánoční tvor krmítko, jinak
     čeká u babičky sovy). `cleanGift` v `social.js` už `young` předává, `reconcileGifts` ho tak dostane i v seznamu `got`.
