@@ -276,7 +276,7 @@ test('výměna: nabídka jde do úschovy (vzpomínka Výměna), parťák se uvol
     assert.deepEqual([out.state.c.kal.w, out.state.c.kal.end, out.state.c.kal.gk, out.state.c.kal.kd, out.state.pt], ['memory', 'trade', offer.key, 'Bobík', '']);
     assert.equal(Nest.tradeOut(out.state, { id: 'kal', key: offer.key, to: 'Bobík' }, DAY, NOW + 1).changed, false);
     assert.equal(Nest.canTrade(out.state, 'kal', DAY).ok, false, 'v úschově nejde nabídnout znovu');
-    assert.equal(Nest.canSale(out.state, 'kal').ok, false, 'ani prodat');
+    assert.equal(Nest.canMarket(out.state, 'kal', DAY).ok, false, 'ani nabídnout na burze');
     assert.equal(Nest.forest(out.state).includes('kal'), false);
     assert.equal(Nest.parse(JSON.parse(JSON.stringify(out.state))).c.kal.end, 'trade');
 });
@@ -346,7 +346,8 @@ test('výměna: zrušená, odmítnutá i propadlá nabídka se vrátí (vymtz), 
     const offer = Nest.prepareTrade(a0, 'kal', DAY);
     const fresh = Nest.tradeBack(player('alice', {}), tradeRow(offer, null, { status: 'cancelled' }), DAY, NOW);
     assert.deepEqual([fresh.state.c.kal.w, fresh.state.c.kal.name], ['forest', 'Hůhů']);
-    const sold = Nest.sale(a0, 'kal', DAY, NOW).state;
+    // Prodaný (dřív hře, vzpomínka ze staršího uložení zůstává)
+    const sold = Nest.parse({ ...JSON.parse(JSON.stringify(a0)), c: { ...a0.c, kal: { ...a0.c.kal, w: 'memory', end: 'sold', endDay: DAY, at: NOW } } });
     const none = Nest.tradeBack(sold, tradeRow(offer, null, { status: 'cancelled' }), DAY, NOW + 1);
     assert.equal(none.state.c.kal.end, 'sold');
 });

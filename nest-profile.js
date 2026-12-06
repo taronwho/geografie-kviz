@@ -332,8 +332,8 @@
 
     // ----- Akce dole (přilepené) podle toho, kde tvor je; méně časté pod Další -----
     const actBtn = (attrs, icon, label, { on = false, primary = false } = {}) => `<button type="button" ${attrs} ${on ? 'aria-pressed="true"' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : on ? 'hn-role-on btn-3d-light' : 'btn-3d-light hn-soft'} hn-pf-act flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-center font-black">${icon.startsWith('<') ? icon : `<i data-lucide="${icon}" class="h-5 w-5"></i>`}<span class="hn-pf-act-label">${esc(label)}</span></button>`;
-    // Položky Další: [{ id, icon (HTML), title, text, danger, off }]. opts.trade = výměny zapnuté (oddíl 33): Darovat kamarádovi
-    // u vejce ve skladu a dospělého v lese (jinak šedě s důvodem)
+    // Položky Další: [{ id, icon (HTML), title, text, danger, off }]. opts.trade = výměny zapnuté (oddíl 33 a 34): Darovat kamarádovi,
+    // Vyměnit s kamarádem a Nabídnout na burze u vejce ve skladu a dospělého v lese (jinak šedě s důvodem)
     const moreItems = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const items = [];
@@ -348,19 +348,16 @@
             items.push({ id: 'gift', icon: disc9('<i data-lucide="send" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Darovat kamarádovi', text: can.ok ? 'Pošleš ho někomu z přátel. Vrátit to nejde.' : can.reason, off: !can.ok });
             const swap = Nest.canTrade(state, id, today);
             items.push({ id: 'trade', icon: disc9('<i data-lucide="repeat" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Vyměnit s kamarádem', text: swap.ok ? 'Nabídneš ho za tvora někoho z přátel.' : swap.reason, off: !swap.ok });
-        }
-        // Oddíl 34: prodej hře (bez serveru a bez vypínače): vejce ze skladu a dospělý z lesa
-        const sale = Nest.saleOffer(state, id, today);
-        if (sale.ok) {
-            const mats = Nest.MATERIALS.reduce((n, m) => n + (sale.i[m] || 0), 0);
-            items.push({ id: 'sale', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Prodat', text: `Za ${plural(sale.f, 'peříčko', 'peříčka', 'peříček')}${mats ? ` a ${plural(mats, 'kus', 'kusy', 'kusů')} materiálu na stavbu` : ''}. Vzpomínka zůstane.` });
+            // Oddíl 34: burza (prodej ostatním hráčům za cenu, kterou si hráč nakliká)
+            const sell = Nest.canMarket(state, id, today);
+            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na burze', text: sell.ok ? 'Prodáš ho jinému hráči za cenu, kterou si určíš.' : sell.reason, off: !sell.ok });
         }
         if (c.w === 'forest') {
             const v = Nest.creatureView(state, id, today);
             const feathers = Nest.RELEASE_FEATHERS[v.egg.tier] || 0;
             items.push({ id: 'release', icon: disc9('<i data-lucide="feather" class="hn-pf-danger h-[18px] w-[18px]"></i>'), title: 'Vypustit do divočiny', text: `Odletí natrvalo. Vzpomínka zůstane${feathers ? ` a nechá ti ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.`, danger: true });
         }
-        if (Nest.canSell(c) && !sale.ok) items.push({ id: 'sell', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Předat do dobrých rukou', text: `Dostaneš ${Nest.sellPrice(c)} peříček a vzpomínka zůstane. Vrátit to nejde.` });
+        if (Nest.canSell(c)) items.push({ id: 'sell', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Předat do dobrých rukou', text: `Dostaneš ${Nest.sellPrice(c)} peříček a vzpomínka zůstane. Vrátit to nejde.` });
         return items;
     };
     const moreHtml = (state, id, today, opts = {}) => `<div data-profile-more-menu role="menu" class="hn-pf-pop hn-panel absolute right-0 z-30 rounded-2xl p-1">${moreItems(state, id, today, opts).map(it => `<button type="button" role="menuitem" data-profile-menu="${it.id}" ${it.off ? 'aria-disabled="true"' : ''} class="flex min-h-[3rem] w-full items-center gap-2.5 rounded-xl px-2 py-1 text-left${it.off ? ' opacity-55' : ''}">${it.icon}<span class="min-w-0 flex-1"><span class="block text-[13.5px] font-black leading-tight ${it.danger ? 'hn-pf-danger' : 'hn-ink'}">${esc(it.title)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(it.text)}</span></span></button>`).join('')}</div>`;

@@ -857,6 +857,53 @@
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná výměna.', 400);
         return cleanTrade(await giftCall('nest_trade_close', { p_id: id }, 'Zkus to znovu.'));
     };
+    // Burza (oddíl 34, blok 57, zatím nenasazený): nabídky všech hráčů, vystavení s cenou, koupě, stažení, moje nabídky a koupě
+    const MARKET_STATUS = ['open', 'sold', 'cancelled', 'expired'];
+    const MARKET_CLS = ['bezne', 'vzacne', 'super', 'season', 'legend'];
+    const cleanMarketPrice = (raw) => {
+        const out = {};
+        if (!raw || typeof raw !== 'object') return out;
+        if (Number.isInteger(raw.f) && raw.f > 0) out.f = Math.min(raw.f, 100000);
+        if (raw.i && typeof raw.i === 'object') {
+            const i = {};
+            for (const [id, n] of Object.entries(raw.i).slice(0, 10)) if (/^[a-z-]{1,40}$/.test(id) && Number.isInteger(n) && n > 0) i[id] = Math.min(n, 1000);
+            if (Object.keys(i).length) out.i = i;
+        }
+        return out;
+    };
+    const cleanMarket = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
+        id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
+        kind: row.kind === 'egg' ? 'egg' : 'tvor', cls: MARKET_CLS.includes(row.cls) ? row.cls : 'bezne',
+        status: MARKET_STATUS.includes(row.status) ? row.status : 'open', price: cleanMarketPrice(row.price),
+        payload: row.payload && typeof row.payload === 'object' ? row.payload : null,
+        seller: cleanName(row.seller) || 'Hráč', buyer: cleanName(row.buyer) || '', created_at: String(row.created_at || ''), done_at: String(row.done_at || ''),
+        dup: row.dup === true
+    } : null);
+    const nestMarketList = async ({ cls = '', page = 0 } = {}) => {
+        const data = (await giftCall('nest_market_list', { p_cls: MARKET_CLS.includes(cls) ? cls : null, p_page: Math.max(0, Math.min(1000, Math.floor(Number(page) || 0))) }, 'Nabídky se nepodařilo načíst. Zkus to znovu.')) || {};
+        return { rows: (Array.isArray(data.rows) ? data.rows : []).map(cleanMarket).filter(Boolean).slice(0, 20), total: wholeNumber(data.total, 100000), size: wholeNumber(data.size, 100) || 2 };
+    };
+    const nestMarketMine = async () => {
+        const data = (await giftCall('nest_market_mine', {}, 'Burzu se nepodařilo načíst. Zkus to znovu.')) || {};
+        const list = (name) => (Array.isArray(data[name]) ? data[name] : []).map(cleanMarket).filter(Boolean).slice(0, 200);
+        return { mine: list('mine'), bought: list('bought'), today: wholeNumber(data.today, 1000), open: wholeNumber(data.open, 1000), buys: wholeNumber(data.buys, 1000) };
+    };
+    const nestMarketOffer = async ({ key, creature, price, cls }) => {
+        if (!TRADE_KEY.test(String(key || '')) || !TRADE_CREATURE.test(String(creature || '')) || !MARKET_CLS.includes(cls)) throw new SocialError('Neplatná nabídka.', 400);
+        const row = cleanMarket(await giftCall('nest_market_offer', { p_key: key, p_creature: creature, p_price: cleanMarketPrice(price), p_cls: cls }, 'Vystavit se nepodařilo. Zkus to znovu.'));
+        if (!row) throw new SocialError('Vystavit se nepodařilo. Zkus to znovu.', 500);
+        return row;
+    };
+    const nestMarketBuy = async (id) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná nabídka.', 400);
+        const row = cleanMarket(await giftCall('nest_market_buy', { p_id: id }, 'Koupit se nepodařilo. Zkus to znovu.'));
+        if (!row) throw new SocialError('Koupit se nepodařilo. Zkus to znovu.', 500);
+        return row;
+    };
+    const nestMarketCancel = async (id) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná nabídka.', 400);
+        return cleanMarket(await giftCall('nest_market_cancel', { p_id: id }, 'Stáhnout se nepodařilo. Zkus to znovu.'));
+    };
     // Přátelé a žádosti oběma směry; null = databáze přátele nemá
     const friendsList = () => guardSocial(async () => ((await request('POST', 'rpc/friends_list', { body: {} })) || []).map(cleanFriend), null);
     const addFriend = (userId, otherId) => socialCall(() => request('POST', 'friendships', { body: { user_id: userId, friend_id: needId(otherId), status: 'pending' }, prefer: 'return=minimal,resolution=ignore-duplicates' }), 'Žádost se nepodařilo odeslat. Zkus to znovu.');
@@ -1677,7 +1724,7 @@
         challengeDetails, tournamentDetails,
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
-        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose,
+        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketCancel,
         touchSeen, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)

@@ -237,7 +237,8 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
         await openMore(tab);
         assert.equal(await tab.$('#dialog-overlay [data-profile-menu="gift"]'), null);
         assert.equal(await tab.$('#dialog-overlay [data-profile-menu="trade"]'), null);
-        assert.ok(await tab.$('#dialog-overlay [data-profile-menu="sale"]'), 'Prodat je i bez vypínače');
+        assert.equal(await tab.$('#dialog-overlay [data-profile-menu="sale"]'), null, 'prodej hře je zrušený');
+        assert.equal(await tab.$('#dialog-overlay [data-profile-menu="market"]'), null, 'burza jen s vypínačem');
         await tab.keyboard.press('Escape');
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await openNest(tab);
@@ -245,6 +246,7 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
         await tab.waitForSelector('#dialog-overlay [data-nest-menu]');
         assert.equal(await tab.$('#dialog-overlay [data-menu="gifts"]'), null);
         assert.equal(await tab.$('#dialog-overlay [data-menu="trades"]'), null);
+        assert.equal(await tab.$('#dialog-overlay [data-menu="market"]'), null);
         assert.deepEqual(problems, []);
         await context.close();
     });
@@ -334,8 +336,8 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
             await kalProfile(tab);
             await openMore(tab);
             assert.match(await tab.textContent('#dialog-overlay [data-profile-menu="trade"]'), /Vyměnit s kamarádem/);
-            assert.ok(await tab.$('#dialog-overlay [data-profile-menu="sale"]'), 'Prodat v Další');
-            await assertFits(tab, `${label}: Další s výměnou a prodejem`);
+            assert.ok(await tab.$('#dialog-overlay [data-profile-menu="market"]'), 'Nabídnout na burze v Další');
+            await assertFits(tab, `${label}: Další s výměnou a burzou`);
             await tab.click('#dialog-overlay [data-profile-menu="trade"]');
             await tab.waitForSelector('#dialog-overlay [data-trade-flow="friend"] [data-trade-friends]');
             assert.deepEqual(await tab.$$eval('#dialog-overlay [data-trade-to]', els => els.map(el => el.dataset.tradeTo)), ['u-2', 'u-3'], 'jen přijatí přátelé');

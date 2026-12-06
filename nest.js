@@ -590,11 +590,12 @@
     const ILL_IDS = Object.keys(ILLS);
     const WHERE = [...HOMES, 'sklad', 'forest', 'wait', 'memory'];
     // 'gift' = darovaný kamarádovi (oddíl 33, výměny mezi hráči): vzpomínka zůstane, tvor je u kamaráda; 'trade' = nabídnutý
-    // nebo vyměněný s kamarádem (oddíl 33, výměna dvou tvorů); 'sold' = prodaný hře za peříčka a materiál (oddíl 34)
-    const ENDS = ['', 'flown', 'cooled', 'given', 'wild', 'gift', 'trade', 'sold'];
+    // nebo vyměněný s kamarádem (oddíl 33, výměna dvou tvorů); 'sold' = prodaný (dřív hře za peříčka a materiál, prodej hře je od
+    // 6. 12. 2026 zrušený, vzpomínky zůstávají; teď na burze jinému hráči, kd = kupující); 'burza' = vystavený na burze (oddíl 34, úschova)
+    const ENDS = ['', 'flown', 'cooled', 'given', 'wild', 'gift', 'trade', 'sold', 'burza'];
     // Konce, které sloučení zařízení nevrátí (tvor je pryč i tam, kde se o tom ještě neví); ožije jen tvor, který potom znovu přišel
     // (dárek nebo výměna: dr) nebo se vrátil z nevyřízené výměny (tz), a to s novějším přesunem
-    const GONE_ENDS = ['gift', 'trade', 'sold'];
+    const GONE_ENDS = ['gift', 'trade', 'sold', 'burza'];
     const cleanCreature = (raw) => {
         if (!isObject(raw)) return null;
         const eg = isObject(raw.eg) ? raw.eg : {};
@@ -663,6 +664,8 @@
         if (kd) out.kd = kd;
         // Oddíl 33 (výměna dvou tvorů): tz = den, kdy se tvor vrátil ze zrušené, odmítnuté či propadlé nabídky výměny
         if (isDay(raw.tz)) out.tz = raw.tz;
+        // Oddíl 34 (burza): mk = den, kdy hráč tvora vystavil na burzu
+        if (isDay(raw.mk)) out.mk = raw.mk;
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -681,6 +684,11 @@
         if (num(raw.f, 10000)) out.f = num(raw.f, 10000);
         if (raw.b === 1) out.b = 1;
         if (typeof raw.e === 'string' && ID.test(raw.e)) out.e = raw.e;
+        return out;
+    };
+    const cleanBz = (raw) => {
+        const out = {};
+        if (isObject(raw)) for (const [key, value] of Object.entries(raw).slice(0, 5000)) { if (!/^[a-z0-9-]{8,64}$/.test(key)) continue; const g = cleanGrant(value); if (g && (g.f || g.i)) out[key] = { d: g.d, ...(g.f ? { f: g.f } : {}), ...(g.i ? { i: g.i } : {}) }; }
         return out;
     };
     const parse = (raw) => {
@@ -740,6 +748,9 @@
         // Oddíl 24: luxusní karta za milník Alba stylů (klíč → den udělení, n ohlášená, u den použití, id tvora, s styl)
         const lx = cleanLux(v.lx);
         if (Object.keys(lx).length) state.lx = lx;
+        // Oddíl 34: platby za koupě na burze (id nabídky → { d, f, i }); balance je odečte
+        const bz = cleanBz(v.bz);
+        if (Object.keys(bz).length) state.bz = bz;
         noteFates(state);
         return state;
     };
@@ -900,6 +911,11 @@
         // Postavené etapy hnízd (oddíl 25) spotřebovaly materiál: počítá se z etap, ne po zařízeních, takže stejná etapa postavená
         // na dvou zařízeních se po sloučení nezaplatí dvakrát
         for (const key of Object.keys(state.bd || {})) for (const [id, n] of Object.entries(stageNeed(key))) items[id] = (items[id] || 0) - n;
+        // Oddíl 34: zaplacené koupě na burze (jedna platba pod id nabídky, i po sloučení zařízení)
+        for (const pay of Object.values(state.bz || {})) {
+            feathers -= pay.f || 0;
+            for (const [id, n] of Object.entries(pay.i || {})) items[id] = (items[id] || 0) - n;
+        }
         for (const id of Object.keys(items)) if (items[id] <= 0) delete items[id];
         return { feathers: Math.max(0, feathers), items };
     };
@@ -2174,75 +2190,6 @@
         return { state, ok: true, feathers: out ? out.f || 0 : 0 };
     };
 
-    // --- Prodej hře (docs/SOVICKA.md oddíl 34): vejce ze skladu nebo dospělý tvor ze Sovího lesa za peříčka a materiál na stavbu
-    // hnízd. Funguje bez serveru a bez vypínače. Cena podle vzácnosti (běžné, vzácné, super vzácné, sváteční, legendární), dospělému
-    // přidá úroveň moudrosti. Tvor se stane vzpomínkou „Prodáno“ (end 'sold'). Materiál jde jen, dokud je co stavět, a nejvýš
-    // SALE_MAT_DAY kusů denně; jinak se každý kus promění ve SALE_MAT_FEATHERS peříčka. Pevný klíč odměny prodat|<id tvora>.
-    const SALE_CLASSES = ['bezne', 'vzacne', 'super', 'season', 'legend'];
-    const SALE_EGG = { bezne: { f: 20, m: 2 }, vzacne: { f: 60, m: 3 }, super: { f: 150, m: 5 }, season: { f: 170, m: 6 }, legend: { f: 200, m: 8 } };
-    const SALE_ADULT = { bezne: { f: 70, m: 4 }, vzacne: { f: 110, m: 6 }, super: { f: 170, m: 10 }, season: { f: 200, m: 12 }, legend: { f: 250, m: 15 } };
-    const SALE_WISDOM_F = 3;
-    const SALE_WISDOM_M = 3;
-    const SALE_MAT_DAY = 15;
-    const SALE_MAT_FEATHERS = 2;
-    const saleClass = (c) => giftSpecial(c) || eggTier(c);
-    const saleKind = (c) => giftKind(c);
-    const saleCheck = (state, id) => {
-        const c = state.c[id];
-        if (!c || c.w === 'memory') return 'Tenhle tvor tu už není.';
-        if (!saleKind(c)) {
-            if (!c.hatched) return 'Prodat jde vejce ze skladu.';
-            return isAdult(c) ? 'Prodat jde tvor ze Sovího lesa. Nejdřív ho pošli do lesa.' : 'Prodat jde až dospělý tvor ze Sovího lesa.';
-        }
-        return '';
-    };
-    const canSale = (state, id) => { const why = saleCheck(state, id); return { ok: !why, reason: why }; };
-    // Materiál z prodeje dnes (strop SALE_MAT_DAY)
-    const saleMatsToday = (state, day) => Object.entries(state.g).filter(([key, g]) => key.startsWith('prodat|') && g.d === day).reduce((sum, [, g]) => sum + matCount(g), 0);
-    // Rozdělení kusů na rozestavěnou etapu: vždy ten materiál, kterého chybí nejvíc (stejné pořadí MATERIALS při shodě)
-    const saleMats = (state, n) => {
-        const site = buildSite(state);
-        if (!site || n <= 0) return {};
-        const need = STAGES[site][stagesDone(state, site)].need;
-        const have = balance(state).items;
-        const left = Object.fromEntries(MATERIALS.map(id => [id, (need[id] || 0) - (have[id] || 0)]));
-        const out = {};
-        for (let k = 0; k < n; k++) {
-            const pick = MATERIALS.filter(id => need[id]).reduce((best, id) => (left[id] > left[best] ? id : best), MATERIALS.find(id => need[id]));
-            out[pick] = (out[pick] || 0) + 1;
-            left[pick]--;
-        }
-        return out;
-    };
-    // Náhled prodeje (stejný výsledek dá sale): { ok, reason, kind, cls, level, f (peříčka celkem), i (materiál), swapped (kusy
-    // proměněné v peříčka), build (staví se) }
-    const saleOffer = (state, id, today) => {
-        const why = saleCheck(state, id);
-        if (why) return { ok: false, reason: why };
-        const c = state.c[id];
-        const kind = saleKind(c);
-        const cls = saleClass(c);
-        const level = kind === 'tvor' ? wisdomLevel(c.mw || 0) : 0;
-        const price = (kind === 'egg' ? SALE_EGG : SALE_ADULT)[cls];
-        const pieces = price.m + (level ? Math.floor((level - 1) / SALE_WISDOM_M) : 0);
-        const build = building(state);
-        const room = build ? Math.max(0, SALE_MAT_DAY - saleMatsToday(state, today)) : 0;
-        const mats = Math.min(pieces, room);
-        const swapped = pieces - mats;
-        const f = price.f + (level ? (level - 1) * SALE_WISDOM_F : 0) + swapped * SALE_MAT_FEATHERS;
-        return { ok: true, reason: '', kind, cls, level, f, i: saleMats(state, mats), swapped, build };
-    };
-    const sale = (input, id, today, now = Date.now()) => {
-        const offer = saleOffer(input, id, today);
-        if (!offer.ok) return fail(input, offer.reason);
-        const state = clone(input);
-        const out = grant(state, `prodat|${id}`, today, Object.keys(offer.i).length ? { f: offer.f, i: offer.i } : { f: offer.f });
-        const c = state.c[id];
-        c.w = 'memory'; c.end = 'sold'; c.endDay = today; c.endCare = lastCare(c); c.at = now; c.st = ''; c.pe = -1;
-        for (const role of ['pt', 'gd']) if (state[role] === id) { state[role] = ''; state[`${role}At`] = now; }
-        return { state, ok: true, feathers: out ? out.f || 0 : 0, items: out ? out.i || {} : {} };
-    };
-
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
     // funkce: co poslat (prepareGift), odebrání po potvrzení serveru (giftOut), přijetí dárku pod pevným klíčem (giftIn), návrat
@@ -2272,7 +2219,7 @@
     // dává při přijetí výměny (bez denního limitu)
     const giftCheck = (state, id, today, mode = 'gift') => {
         const c = state.c[id];
-        const verb = mode === 'gift' ? 'Darovat' : 'Vyměnit';
+        const verb = mode === 'gift' ? 'Darovat' : mode === 'market' ? 'Prodat' : 'Vyměnit';
         const low = verb.toLowerCase();
         if (!c || c.w === 'memory') return 'Tenhle tvor tu už není.';
         if (!isReadySp(c.sp || 'sycek')) return `Tenhle tvor se zatím ${low} nedá.`;
@@ -2280,8 +2227,13 @@
             if (!c.hatched) return `${verb} jde vejce ze skladu.`;
             return isAdult(c) ? `${verb} jde tvor ze Sovího lesa. Nejdřív ho pošli do lesa.` : `Mladý tvor potřebuje tvou péči. ${verb} jde až dospělý tvor ze Sovího lesa.`;
         }
-        if (c.dr && dayNum(today) - dayNum(c.dr) < GIFT_REGIFT_DAYS) return `${mode === 'gift' ? 'Dárek od kamaráda jde darovat dál' : 'Tvora od kamaráda jde vyměnit'} až od ${shortDay(addDays(c.dr, GIFT_REGIFT_DAYS))}`;
+        if (c.dr && dayNum(today) - dayNum(c.dr) < GIFT_REGIFT_DAYS) return `${mode === 'gift' ? 'Dárek od kamaráda jde darovat dál' : mode === 'market' ? 'Tvora od jiného hráče jde prodat' : 'Tvora od kamaráda jde vyměnit'} až od ${shortDay(addDays(c.dr, GIFT_REGIFT_DAYS))}`;
         if (mode === 'accept') return '';
+        if (mode === 'market') {
+            if (marketOpen(state) >= MARKET_OPEN_MAX) return `Na burze už je ${MARKET_OPEN_MAX} tvých nabídek. Počkej na prodej, nebo některou zruš.`;
+            if (marketsToday(state, today) >= MARKET_DAY_MAX) return `Dnes už jsou na burze všechny ${MARKET_DAY_MAX} nové nabídky. Další zítra.`;
+            return '';
+        }
         if (mode === 'trade') { if (tradesToday(state, today) >= TRADE_DAY_MAX) return `Dnes už jsou nabídnuté všechny ${TRADE_DAY_MAX} výměny. Další zítra.`; }
         else if (giftsToday(state, today) >= GIFT_DAY_MAX) return `Dnes jsou rozdané všechny ${GIFT_DAY_MAX} dárky. Další zítra.`;
         return '';
@@ -2297,7 +2249,7 @@
     // dospělému se dny růstu sečtou do gn
     const giftSnapshot = (c) => {
         const out = clone(c);
-        for (const key of ['dr', 'od', 'gk', 'kd', 'st', 'pet']) delete out[key];
+        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet']) delete out[key];
         if (c.hatched) { out.gn = Math.min(1000, growth(c)); out.grown = []; out.boost = []; }
         out.done = {}; out.sick = {}; out.cured = {};
         out.w = c.hatched ? 'forest' : 'sklad'; out.at = 0; out.pe = -1; out.peAt = 0; out.end = ''; out.endDay = ''; out.endCare = '';
@@ -2333,7 +2285,7 @@
         const c = cleanCreature(payload.c);
         if (!c || !isReadySp(c.sp || 'sycek')) return null;
         if (c.hatched && !(c.sp && growth(c) >= growOf(c.sp)[5])) return null;
-        for (const key of ['dr', 'od', 'gk', 'kd']) delete c[key];
+        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk']) delete c[key];
         c.end = ''; c.endDay = ''; c.endCare = '';
         return c;
     };
@@ -2355,15 +2307,17 @@
     // payload }. Pevný klíč vym|<id dárku>: podruhé (druhé zařízení, ztracená odpověď) nic nepřidá. Vejce jde do skladu (i nad limit,
     // nevychladne), dospělý do Sovího lesa. Vrací { state, ok, id, fresh }
     const giftIn = (input, gift, today, now = Date.now()) => receive(input, gift, today, now, 'vym', '');
-    // Společné přijetí dárku i tvora z výměny: prefix klíče odměny ('vym' dárek, 'vymt' výměna)
+    // Společné přijetí dárku, tvora z výměny i z burzy: prefix klíče odměny ('vym' dárek, 'vymt' výměna, 'burzak' koupě na burze)
+    const RECEIVE_WORDS = { vym: ['Neplatný dárek.', 'Dárek se nepodařilo přečíst.'], vymt: ['Neplatná výměna.', 'Výměnu se nepodařilo přečíst.'], burzak: ['Neplatná nabídka.', 'Nabídku se nepodařilo přečíst.'] };
     const receive = (input, gift, today, now, prefix, avoid) => {
         const gid = String((gift && gift.id) || '').toLowerCase();
-        if (!GIFT_ID.test(gid)) return fail(input, prefix === 'vym' ? 'Neplatný dárek.' : 'Neplatná výměna.');
+        const what = RECEIVE_WORDS[prefix] || RECEIVE_WORDS.vymt;
+        if (!GIFT_ID.test(gid)) return fail(input, what[0]);
         const key = `${prefix}|${gid}`;
         const cid = incomingId(input, String(gift.creature || 'dar'), prefix === 'vym' ? gid : `${prefix}-${gid}`, avoid);
         if (has(input.g, key)) return { state: input, ok: true, id: cid, fresh: false };
         const c = giftCreature(gift.payload);
-        if (!c) return fail(input, prefix === 'vym' ? 'Dárek se nepodařilo přečíst.' : 'Výměnu se nepodařilo přečíst.');
+        if (!c) return fail(input, what[1]);
         const state = clone(input);
         const old = state.c[cid];
         c.w = c.hatched ? 'forest' : 'sklad'; c.at = now; c.pe = -1; c.peAt = now; c.dr = today; c.st = c.hatched ? '' : today;
@@ -2465,14 +2419,16 @@
     const tradeIn = (input, trade, today, now = Date.now()) => receive(input, trade, today, now, 'vymt', String((trade && trade.avoid) || ''));
     // Nevyřízená nabídka se vrací (zrušená, odmítnutá, propadlá): vzpomínka s klíčem nabídky ožije, tz = den návratu. Pevný klíč
     // vymtz|<id výměny>. trade = { id, key, creature, payload }
-    const tradeBack = (input, trade, today, now = Date.now()) => {
+    const tradeBack = (input, trade, today, now = Date.now()) => comeBack(input, trade, today, now, 'vymtz', 'trade');
+    // Návrat z úschovy (výměna: prefix vymtz, konec trade; burza: burzaz, burza)
+    const comeBack = (input, trade, today, now, prefix, end) => {
         const tid = String((trade && trade.id) || '').toLowerCase();
-        if (!GIFT_ID.test(tid)) return fail(input, 'Neplatná výměna.');
-        const key = `vymtz|${tid}`;
+        if (!GIFT_ID.test(tid)) return fail(input, end === 'trade' ? 'Neplatná výměna.' : 'Neplatná nabídka.');
+        const key = `${prefix}|${tid}`;
         if (has(input.g, key)) return { state: input, ok: true, id: trade.creature, fresh: false };
         const c = input.c[trade.creature];
         const state = clone(input);
-        if (c && c.end === 'trade' && (!trade.key || !c.gk || c.gk === trade.key)) {
+        if (c && c.end === end && (!trade.key || !c.gk || c.gk === trade.key)) {
             const out = state.c[trade.creature];
             out.w = out.hatched ? 'forest' : 'sklad'; out.end = ''; out.endDay = ''; out.endCare = ''; out.at = now; out.pe = -1; out.peAt = now; out.tz = today;
             if (!out.hatched) out.st = today;
@@ -2485,7 +2441,7 @@
         // Vzpomínka chybí úplně: tvor se vrátí z kopie v nabídce
         const cr = giftCreature(trade.payload);
         const cid = String(trade.creature || '');
-        if (!cr || !ID.test(cid) || has(state.x, cid)) return fail(input, 'Výměnu se nepodařilo přečíst.');
+        if (!cr || !ID.test(cid) || has(state.x, cid)) return fail(input, end === 'trade' ? 'Výměnu se nepodařilo přečíst.' : 'Nabídku se nepodařilo přečíst.');
         cr.w = cr.hatched ? 'forest' : 'sklad'; cr.at = now; cr.pe = -1; cr.peAt = now; cr.tz = today; cr.st = cr.hatched ? '' : today;
         state.c[cid] = cr;
         grant(state, key, today, {});
@@ -2522,6 +2478,162 @@
     };
     // Co může hráč dát při přijetí výměny: vejce ze skladu a dospělí z lesa, kteří projdou pravidly (id v pořadí lesa a skladu)
     const tradeable = (state, today) => [...forest(state), ...stored(state)].filter(id => !giftCheck(state, id, today, 'accept'));
+
+    // --- Burza (docs/SOVICKA.md oddíl 34, za vypínačem TRADE_ON): hráč vystaví vejce ze skladu nebo dospělého z lesa za cenu, kterou si
+    // nakliká (peříčka, materiál na stavbu, vzácné věci ze zásoby), a koupit ho může kterýkoli jiný hráč. Vystavený tvor je v úschově
+    // (vzpomínka end 'burza' s klíčem nabídky), dokud se neprodá (end 'sold', kd = kupující, prodávající dostane cenu pod klíčem
+    // burza|<id nabídky>), nebo dokud ho hráč nestáhne či nabídka po MARKET_EXPIRE_DAYS dnech nepropadne (návrat pod burzaz|<id>).
+    // Kupující platí až po potvrzení serveru: platba je v state.bz[<id nabídky>] (balance ji odečte; sloučení zařízení ji spojí podle
+    // klíče, takže se nezaplatí dvakrát) a tvor přijde pod klíčem burzak|<id nabídky>. Server ověří zůstatek z Hnízda v účtu
+    // a odečte i koupě, jejichž platba v účtu ještě není (nest_market_wallet).
+    const MARKET_DAY_MAX = 3;
+    const MARKET_OPEN_MAX = 5;
+    const MARKET_BUY_DAY_MAX = 5;
+    const MARKET_EXPIRE_DAYS = 14;
+    // Cena: peříčka po MARKET_F_STEP do MARKET_F_MAX, k tomu nejvýš MARKET_KINDS_MAX druhů věcí (materiál po 5 do 50, vzácné věci po 1
+    // do 5); prázdná cena nejde
+    const MARKET_F_MAX = 1000;
+    const MARKET_F_STEP = 10;
+    const MARKET_KINDS_MAX = 3;
+    const MARKET_GOODS = {
+        vetvicky: { step: 5, max: 50 }, mech: { step: 5, max: 50 }, vlna: { step: 5, max: 50 },
+        lekarnicka: { step: 1, max: 5 }, 'zlaty-pamlsek': { step: 1, max: 5 }, vitaminy: { step: 1, max: 5 }, 'teply-kamen': { step: 1, max: 5 },
+        'pomocnik-babicka-sova': { step: 1, max: 5 }
+    };
+    const MARKET_GOOD_IDS = Object.keys(MARKET_GOODS);
+    const MARKET_CLASSES = ['bezne', 'vzacne', 'super', 'season', 'legend'];
+    // Vzácnost na burze (filtr a štítek): legendární, sváteční, super vzácné, jinak úroveň vejce
+    const marketClass = (c) => (c ? giftSpecial(c) || eggTier(c) : '');
+    // Cena z aplikace i ze serveru (cizí vstup): { f, i } v mezích, nebo null (prázdná či neplatná)
+    const cleanPrice = (raw) => {
+        if (!isObject(raw)) return null;
+        const f = raw.f === undefined ? 0 : raw.f;
+        if (!Number.isInteger(f) || f < 0 || f > MARKET_F_MAX) return null;
+        const i = {};
+        if (raw.i !== undefined && !isObject(raw.i)) return null;
+        for (const [id, n] of Object.entries(raw.i || {})) {
+            if (!has(MARKET_GOODS, id) || !Number.isInteger(n) || n < 0 || n > MARKET_GOODS[id].max) return null;
+            if (n) i[id] = n;
+        }
+        if (Object.keys(i).length > MARKET_KINDS_MAX || (!f && !Object.keys(i).length)) return null;
+        const out = {};
+        if (f) out.f = f;
+        if (Object.keys(i).length) out.i = i;
+        return out;
+    };
+    // Má hráč na cenu? { ok, missing: { f, i } }
+    const marketAfford = (state, price) => {
+        const p = cleanPrice(price);
+        if (!p) return { ok: false, missing: { f: 0, i: {} } };
+        const bal = balance(state);
+        const missing = { f: Math.max(0, (p.f || 0) - bal.feathers), i: {} };
+        for (const [id, n] of Object.entries(p.i || {})) if ((bal.items[id] || 0) < n) missing.i[id] = n - (bal.items[id] || 0);
+        return { ok: !missing.f && !Object.keys(missing.i).length, missing };
+    };
+    // Kolik nabídek je otevřených a kolik jich hráč dnes vystavil (podle vzpomínek, mk = den vystavení; přesně hlídá server)
+    const marketOpen = (state) => Object.values(state.c).filter(c => c.end === 'burza').length;
+    const marketsToday = (state, today) => Object.values(state.c).filter(c => ['burza', 'sold'].includes(c.end) && c.mk === today).length;
+    const marketBuysToday = (state, today) => Object.values(state.bz || {}).filter(p => p.d === today).length;
+    const canMarket = (state, id, today) => { const why = giftCheck(state, id, today, 'market'); return { ok: !why, reason: why }; };
+    // Klíč nabídky: stejný na všech zařízeních po sloučení (semínko, id, den příchodu a návratu, počet stažených nabídek), ať server
+    // nabídku ze ztracené odpovědi nezapíše dvakrát; tvor stažený z burzy dostane nový
+    const marketKey = (state, id) => {
+        const c = state.c[id];
+        const returns = Object.keys(state.g).filter(key => key.startsWith('burzaz|')).length;
+        return `${String(id).slice(0, 40)}-b${hash(`burza|${state.seed || 'burza'}|${id}|${(c && (c.dr || c.got)) || ''}|${(c && c.tz) || ''}|${returns}`).toString(36)}`;
+    };
+    // Nabídka pro server: { ok, key, creature, kind, cls, special, price } nebo { ok: false, reason }
+    const prepareMarket = (state, id, today, price) => {
+        const why = giftCheck(state, id, today, 'market');
+        if (why) return { ok: false, reason: why };
+        const p = cleanPrice(price);
+        if (!p) return { ok: false, reason: 'Nastav cenu: peříčka nebo aspoň jednu věc.' };
+        const c = state.c[id];
+        return { ok: true, key: marketKey(state, id), creature: id, kind: giftKind(c), cls: marketClass(c), special: giftSpecial(c), price: p };
+    };
+    // Po potvrzení serveru: tvor jde do úschovy (vzpomínka „Na burze“), mk = den vystavení
+    const marketOut = (input, item, today, now = Date.now()) => {
+        const r = sendOut(input, { id: item && item.id, key: item && item.key, to: '' }, today, now, 'burza');
+        if (r.ok && r.changed) r.state.c[item.id].mk = today;
+        return r;
+    };
+    // Čas řádku ze serveru v ms (0 = neznámý)
+    const rowTime = (value) => { const t = Date.parse(String(value || '')); return Number.isFinite(t) ? t : 0; };
+    // Tvor pod stejným id přišel nebo se vrátil až po události na serveru (jiný příběh): nabídky se netýká
+    const cameBack = (c, at) => Boolean(c) && Boolean(c.dr || c.tz) && at > 0 && c.at > at;
+    // Prodáno: tvor zůstane vzpomínkou „Prodáno: kupující“ (i na zařízení, kde o nabídce nevěděli) a cena přijde pod klíčem
+    // burza|<id nabídky>. row = { id, key, creature, price, buyer, created_at }
+    const marketSold = (input, row, today, now = Date.now()) => {
+        const mid = String((row && row.id) || '').toLowerCase();
+        if (!GIFT_ID.test(mid)) return fail(input, 'Neplatná nabídka.');
+        const price = cleanPrice(row.price);
+        if (!price) return fail(input, 'Nabídku se nepodařilo přečíst.');
+        const key = `burza|${mid}`;
+        const c = input.c[row.creature];
+        const mine = Boolean(c) && (c.end === 'burza' ? !row.key || !c.gk || c.gk === row.key : c.w !== 'memory' && !cameBack(c, rowTime(row.created_at)));
+        if (has(input.g, key) && !mine) return { state: input, ok: true, changed: false };
+        const state = clone(input);
+        if (mine) {
+            const out = state.c[row.creature];
+            if (out.end !== 'burza') out.endCare = lastCare(out);
+            out.w = 'memory'; out.end = 'sold'; out.endDay = today; out.at = now; out.st = ''; out.pe = -1;
+            if (row.key && GIFT_KEY.test(row.key)) out.gk = row.key;
+            const kd = cleanGiftName(row.buyer);
+            if (kd) out.kd = kd;
+            for (const role of ['pt', 'gd']) if (state[role] === row.creature) { state[role] = ''; state[`${role}At`] = now; }
+        }
+        grant(state, key, today, price);
+        return { state, ok: true, changed: true };
+    };
+    // Stažená nebo propadlá nabídka: tvor se vrátí (tz = den návratu), pevný klíč burzaz|<id nabídky>
+    const marketBack = (input, row, today, now = Date.now()) => comeBack(input, row, today, now, 'burzaz', 'burza');
+    // Koupě (až po potvrzení serveru): platba do state.bz[<id nabídky>] a tvor pod klíčem burzak|<id nabídky> (vejce do skladu,
+    // dospělý do lesa, dr = dnes, od = prodávající). Podruhé nic. row = { id, creature, payload, price, seller }
+    const marketBuy = (input, row, today, now = Date.now()) => {
+        const mid = String((row && row.id) || '').toLowerCase();
+        if (!GIFT_ID.test(mid)) return fail(input, 'Neplatná nabídka.');
+        const price = cleanPrice(row.price);
+        if (!price) return fail(input, 'Nabídku se nepodařilo přečíst.');
+        // Jméno od cizího hráče se nepřebírá (nový majitel tvora pojmenuje sám)
+        const payload = isObject(row.payload) && isObject(row.payload.c) ? { ...row.payload, c: { ...row.payload.c, name: '', nameAt: 0 } } : row.payload;
+        const got = receive(input, { id: mid, from: row.seller, creature: row.creature, payload }, today, now, 'burzak', '');
+        if (!got.ok) return got;
+        if (has(got.state.bz || {}, mid)) return got;
+        const state = got.fresh ? got.state : clone(got.state);
+        state.bz = { ...(state.bz || {}), [mid]: { d: today, ...price } };
+        return { state, ok: true, id: got.id, fresh: got.fresh };
+    };
+    // Srovnání se serverem (nest_market_mine): mine = moje nabídky (open: úschova i na zařízení, které o nabídce neví; sold: cena
+    // a vzpomínka; cancelled či expired: návrat), bought = moje koupě (platba a tvor). Vrací { state, changed, got: [nově přidaní tvorové] }
+    const reconcileMarket = (input, data, today, now = Date.now()) => {
+        let state = input;
+        let changed = false;
+        const got = [];
+        const list = (name) => (isObject(data) && Array.isArray(data[name]) ? data[name].slice(0, 200) : []);
+        for (const row of list('mine')) {
+            if (!isObject(row)) continue;
+            let r = null;
+            if (row.status === 'open') {
+                const c = state.c[row.creature];
+                if (!c || c.w === 'memory' || cameBack(c, rowTime(row.created_at))) continue;
+                r = marketOut(state, { id: row.creature, key: row.key }, today, now);
+            } else if (row.status === 'sold') r = marketSold(state, row, today, now);
+            else if (row.status === 'cancelled' || row.status === 'expired') r = marketBack(state, row, today, now);
+            if (r && r.ok && r.state !== state) { state = r.state; changed = true; }
+        }
+        for (const row of list('bought')) {
+            if (!isObject(row)) continue;
+            const r = marketBuy(state, row, today, now);
+            if (r.ok && r.state !== state) { state = r.state; changed = true; if (r.fresh) got.push(r.id); }
+        }
+        return { state, changed, got };
+    };
+    // Náhled nabídky z burzy (cizí vstup): { c, kind, cls, special, title } bez jména od hráče (jen druh nebo název vejce); null = neplatná
+    const marketView = (payload) => {
+        const v = giftView(payload);
+        if (!v) return null;
+        return { ...v, cls: marketClass(v.c), title: v.c.hatched ? SPECIES[v.c.sp].short : eggName(v.c.eg) };
+    };
 
     // --- Soví les: dospělé sovy, pohlazení a dárky ---
     const PERCHES = 6;
@@ -2658,6 +2770,8 @@
         if (od) out.od = od;
         const tz = maxDay(x.tz, y.tz);
         if (tz) out.tz = tz;
+        const mk = maxDay(x.mk, y.mk);
+        if (mk) out.mk = mk;
         // Oddíl 33 a 34: darovaný, vyměněný i prodaný tvor zůstane pryč (novější z obou konců)
         const gave = [x, y].filter(item => GONE_ENDS.includes(item.end)).sort((a, b) => b.at - a.at)[0];
         if (gave) {
@@ -2769,6 +2883,10 @@
         // Oddíl 24: luxusní karta za milník alba jen jednou (použitá na dvou zařízeních různě: platí dřívější, pak menší id tvora)
         const lx = mergeLux(a.lx, b.lx);
         if (Object.keys(lx).length) { out.lx = lx; luxReconcile(out); }
+        // Oddíl 34: platby za koupě na burze podle id nabídky (stejná platba ze dvou zařízení jen jednou)
+        const bz = { ...(b.bz || {}) };
+        for (const [key, pay] of Object.entries(a.bz || {})) if (!bz[key] || JSON.stringify(pay) > JSON.stringify(bz[key])) bz[key] = clone(pay);
+        if (Object.keys(bz).length) out.bz = bz;
         trimGrants(out);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01', now);
         return out;
@@ -4540,7 +4658,8 @@
         // Oddíl 33: výměny mezi hráči (za vypínačem TRADE_ON)
         TRADE_ON, GIFT_DAY_MAX, GIFT_REGIFT_DAYS, GIFT_EXPIRE_DAYS, giftKind, giftSpecial, giftsToday, canGift, giftKey, prepareGift, giftOut, giftCreature, giftView, giftIn, giftBack, reconcileGifts,
         TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_OPEN_MAX, tradesToday, canTrade, tradeKey, prepareTrade, tradeOut, tradeIn, tradeBack, reconcileTrades, tradeable,
-        // Oddíl 34: prodej hře
-        SALE_CLASSES, SALE_EGG, SALE_ADULT, SALE_WISDOM_F, SALE_WISDOM_M, SALE_MAT_DAY, SALE_MAT_FEATHERS, saleClass, canSale, saleOffer, sale
+        // Oddíl 34: burza (za stejným vypínačem; prodej hře je zrušený, vzpomínky „Prodáno“ a odměny prodat|<id> zůstávají)
+        MARKET_DAY_MAX, MARKET_OPEN_MAX, MARKET_BUY_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_KINDS_MAX, MARKET_GOODS, MARKET_GOOD_IDS, MARKET_CLASSES,
+        marketClass, cleanPrice, marketAfford, marketOpen, marketsToday, marketBuysToday, canMarket, marketKey, prepareMarket, marketOut, marketSold, marketBack, marketBuy, reconcileMarket, marketView
     };
 });
