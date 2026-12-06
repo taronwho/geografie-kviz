@@ -940,7 +940,10 @@ nekupuje se a nic se neztrácí.
     přejede kovový odlesk (`.hn-pack-lux`); pod kartami „Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti.“,
     ve výsledku „V dospělosti dostane luxusní kartu.“ Vejce ani mládě kartu nemá (vejce běžného tvora kartu vejce nedostává, proto
     až v dospělosti): když tvor z balíčku (`packId`) dospěje, dostane k běžné kartě za dospělost i luxusní kartu (klíč
-    `lux|bal|<klíč balíčku>`), ta se nasadí a po okně Dospělost odhalí s větou „Luxusní karta z balíčku karet.“
+    `lux|bal|<klíč balíčku>`), ta se nasadí a po okně Dospělost odhalí s větou „Luxusní karta z balíčku karet.“ Od Sbírky karet
+    (oddíl 32) je luxusní karta balíčku navíc hned po otevření ve Sbírce karet jako luxusní karta toho druhu (všech 5 karet balíčku).
+  - **Styly ze Sbírky karet** (oddíl 32, karty z balíčků bez živého tvora) jsou taky objevené styly: počítají se do Alba stylů
+    i do milníku 50 stylů; v kapse Alba stylů je pak karta ze sbírky.
 - **10 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná, Mega vzácná, Luxusní. Zařazení
   stylů je **jediná tabulka `STYLE_TIER`** v `nest-cards.js` (id stylu → vzácnost, číslo návrhu v komentáři). Přesun stylu = přepsat
   řádek; šance platí pro vzácnost, uvnitř vzácnosti mají styly stejnou šanci, nápisy vzácnosti na kartách (Hologram, Ražba, 26–30) se
@@ -1026,7 +1029,8 @@ nekupuje se a nic se neztrácí.
   při „omezit pohyb“ se listy prolnou. **Klepnutí** kartu vyjme z kapsy a zvětší (doletí z místa kapsy doprostřed), prstem nebo
   myší se dá otáčet (viz Otáčení karty); u nejvzácnějších stylů běží animované vrstvy. Tlačítka Do alba
   (i Escape a klepnutí vedle) a Karta (okno karty se sdílením, styly a leštěním; v Albu stylů ve zvoleném stylu). Styl, který
-  už žádný tvor nemá, ukáže rub karty své vzácnosti. **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
+  už žádný tvor nemá, ukáže rub karty své vzácnosti (pokud ho nemá karta ve Sbírce karet). **Dvě záložky** Alba sbírky (6. 12. 2026):
+  Mí tvorové (všechno výše) a Sbírka karet (karty z balíčků, oddíl 32). **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
   druhé s pauzou (`requestIdleCallback`), zmenšené na velikost kapsy jako WebP; mezipaměť (nejvýš 160 karet) vydrží mezi otevřeními
   alba, klíč obsahuje záznam tvora, takže se změněná karta překreslí.
 - **Otáčení karty** (přání hráče 1. 12. 2026: „přidej možnost si s kartou jen tak otáčet, aby byl dojem, že je trojrozměrná“,
@@ -1477,6 +1481,35 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
   nevychladne a neroste, dokud mu hráč neuvolní místo a nevloží ho do hnízda.
 - **Luxusní karta v balíčku** (6. 12. 2026): každá karta s šancí 1 % nese luxusní styl (`bal.x`, los ze semínka a klíče při
   udělení); vybraný tvor ji dostane v dospělosti. Podrobnosti v oddílu 24 (Luxusní, další cesty).
+- **Sbírka karet** (6. 12. 2026, přání hráče): otevřený balíček dá hráči navíc **všech 5 karet** jako hotové sběratelské karty
+  dospělé podoby druhu (bez živého tvora). Volba vejce zůstává beze změny. Logika `nest.js` (`packCollection`, `fillCollection`,
+  `cleanCollection`, `mergeCollection`, `collectionList`, `sbCardData`), los stylu `nest-cards.js` (`packCardRoll`), album
+  `nest-album.js` (`albumTabs`, `collectionHtml`) a `nest-ui.js` (`openAlbum(tab)`), testy `tests/nest-balicek.test.js`,
+  `tests/nest-karty.test.js`, `tests/e2e-nest-balicek.test.js`.
+  - **Los**: styl ze semínka hráče, klíče balíčku a pořadí karty (`<klíč>|sbirka|<k>`), stejné na všech zařízeních. Vzácnost stylu
+    podle šancí tvora jako u běžných karet (`CLASSES`, `classOf` podle vzácnosti druhu; forma sovy vzácnost nemění), **bez pojistky**
+    (karty sbírky se do ní nepočítají, pojistka zůstává jen pro karty tvorů). Vaječné styly ne. **Luxusní karta balíčku** (`bal.x`)
+    je ve sbírce rovnou luxusní kartou v tom stylu **a k tomu** ji vybraný tvor dál dostane v dospělosti (rozhodnutí: hráč o nic
+    nepřijde, sbírka ukáže luxusní kartu hned). **Forma**: sova s barevnými formami (puštík, výreček, sova pálená, puštík bělavý)
+    dostane formu losem podle skutečné četnosti (`OWL_FORMS`, bez vymyšlené Měsíční), ostatní druhy (i super tvorové) jsou
+    v původní barvě. Póza ze semínka a klíče karty.
+  - **Stav**: `state.sb` = `<klíč balíčku>#<pořadí 0–4>` → `{ sp druh, s styl, c forma (jen když není Původní), d den otevření }`.
+    Karty se uloží (pozdější změna tabulek je nezmění). Čištění: jen platné klíče, známé druhy, styly karet, formy, které druh má;
+    nejvýš `SB_MAX` = 1000 (200 balíčků × 5), zůstanou nejnovější. Sloučení zařízení: klíče z obou, stejný klíč jednou (dřívější
+    den, pak menší zápis), takže se nic nezdvojí. **Zpětně**: balíčky otevřené před sbírkou se doplní při usazení (`settleCards`,
+    stejný los, den = den otevření), hráč o karty nepřijde.
+  - **Karta**: kreslí ji `nest-card.js` jako dospělý druh (`ck: 'b'`): jméno druhu, latinsky, fakt, talent druhu; vlastnosti,
+    povaha a obor nejsou (žádný tvor je nezažil). Místo „Vylíhl se“ „Z balíčku“ a den otevření, poznámka „Sběratelská karta
+    z balíčku karet.“, v novinách titulek „Z balíčku karet: …“, v pasu Původ „Balíček karet“.
+  - **Výsledek otevření**: pod větou o vejci „Všech 5 karet z balíčku přibylo do Sbírky karet v Albu.“ a tlačítko Sbírka karet
+    (otevře Album na té záložce). Obal balíčku a roztržení se nemění.
+  - **Album sbírky má dvě záložky**: **Mí tvorové** (dosavadní obsah, karty vychovaných tvorů) a **Sbírka karet** (karty z balíčků).
+    Ve sbírce jen nasbírané karty od nejvzácnějšího stylu, pak od nejvzácnějšího druhu, pak podle druhu; **žádné „X z Y“** ani
+    prázdná místa za chybějící druhy (tvorové budou přibývat), nad albem jen „Nasbírané karty: N · z balíčků karet“. Stejné
+    sběratelské album (`nest-binder.js`, mezipaměť `balicky`), klepnutí kartu zvětší (bez tlačítka Karta, karta nemá tvora).
+    Prázdná sbírka: „Zatím tu žádná karta není. Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet.“
+  - **Album stylů**: styly ze sbírky jsou **objevené styly** (zapíšou se do `state.ka`, `cardAlbum` je ukáže), takže se počítají
+    i do milníku 50 stylů (luxusní karta). Styl, který hráč má jen ve sbírce, ukáže v kapse kartu ze sbírky.
 
 ## 33. Výměny mezi hráči: dar kamarádovi (6. 12. 2026, za vypínačem)
 

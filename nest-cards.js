@@ -506,6 +506,16 @@
     };
     // Karta k-tá v balíčku: s šancí LUX_PACK luxusní styl (ze semínka, klíče balíčku a pořadí karty), jinak ''
     const packLux = (seed, key, k) => (rand(seed, `${key}|balicek|${k}|lux`) < LUX_PACK ? stylesIn('luxus')[hash(`${seed}|${key}|balicek|${k}|luxstyl`) % stylesIn('luxus').length] || '' : '');
+    // ----- Sbírka karet (oddíl 32, přání hráče 6. 12. 2026): všech 5 karet otevřeného balíčku jde do sbírky jako hotová karta dospělého
+    // tvora. Vzácnost podle šancí tvora (CLASSES, cls z classOf; bez pojistky, sbírka se do ní nepočítá), styl uvnitř vzácnosti se stejnou
+    // šancí, ze semínka hráče, klíče balíčku a pořadí karty (stejné na všech zařízeních). Luxusní karta balíčku (bal.x, packLux) je ve
+    // sbírce rovnou v tom luxusním stylu. Vrací { s styl, t vzácnost }.
+    const packCardRoll = (seed, key, k, cls, lux = '') => {
+        if (isCardStyle(lux) && STYLE_TIER[lux] === 'luxus') return { s: lux, t: 'luxus' };
+        const tier = pickTier(chancesFor(cls), rand(seed, `${key}|sbirka|${k}`));
+        const list = stylesIn(tier);
+        return { s: list[Math.floor(rand(seed, `${key}|sbirka|${k}|styl`) * list.length)] || STYLE_IDS[0], t: tier };
+    };
     // Neviděné luxusní karty tvora
     const luxUnseen = (kr) => ((kr && kr.x) || []).filter(e => e.v !== 1);
     const fmt = (v) => `${String(v).replace('.', ',')} %`;
@@ -514,6 +524,6 @@
         EGG_STYLE_TIER, EGG_STYLE_NO, EGG_STYLE_IDS, isEggStyle, isCardStyle, styleNo, eggStylesIn, EXTRA_KINDS, cleanExtras, mergeExtras, extraList,
         eggClass, EGG_CLASS_NAME, EGG_POOL, eggPoolChances, eggChances, rollExtra, pickTier, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
         OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash,
-        LUX_ALBUM, LUX_ALBUM_KEY, LUX_PACK, LUX_KEY, albumLuxCount, luxStyle, packLux, luxUnseen
+        LUX_ALBUM, LUX_ALBUM_KEY, LUX_PACK, LUX_KEY, albumLuxCount, luxStyle, packLux, luxUnseen, packCardRoll
     };
 });

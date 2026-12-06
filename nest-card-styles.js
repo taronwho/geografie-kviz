@@ -402,10 +402,10 @@
         text(ctx, 'MIMOŘÁDNÉ VYDÁNÍ', 540 + 7, 304, F('bebas', 50, '#fbf3e2', { spacing: 15 }), 'center');
         // Titulek a perex
         // Karta vejce (oddíl 30): zpráva o vejci, ne o vylíhnutí
-        const head = d.ck === 'e' ? `V HNÍZDĚ SE OBJEVILO ${String(d.tierWord).toUpperCase()}!` : `V HNÍZDĚ SE ${fem(d, 'VYLÍHLA', 'VYLÍHL')} ${d.short.toUpperCase()}!`;
+        const head = d.ck === 'e' ? `V HNÍZDĚ SE OBJEVILO ${String(d.tierWord).toUpperCase()}!` : d.ck === 'b' ? `Z BALÍČKU KARET: ${d.short.toUpperCase()}!` : `V HNÍZDĚ SE ${fem(d, 'VYLÍHLA', 'VYLÍHL')} ${d.short.toUpperCase()}!`;
         const hb = fitBox(ctx, head, F('playfair', 88, INK, { weight: 900 }), 980, 180, 0.98, 50);
         hb.lines.forEach((ln, k) => text(ctx, ln, 540, 335 + hb.size * (0.78 + k * 0.98), F('playfair', hb.size, INK, { weight: 900 }), 'center'));
-        const deck = d.ck === 'e' ? `${i.name}. ${d.fact}` : `${cap(i.species)}${d.color ? ` v barvě ${i.colorName}` : ''} ${fem(d, 'dostala', 'dostal')} jméno ${i.name}.${d.personality ? ` Povahou je ${d.personality.toLowerCase()}.` : ''}`;
+        const deck = d.ck === 'e' ? `${i.name}. ${d.fact}` : d.ck === 'b' ? `${cap(i.species)}${d.color && d.color.id !== 'puvodni' ? ` v barvě ${i.colorName}` : ''} na sběratelské kartě z balíčku karet.` : `${cap(i.species)}${d.color ? ` v barvě ${i.colorName}` : ''} ${fem(d, 'dostala', 'dostal')} jméno ${i.name}.${d.personality ? ` Povahou je ${d.personality.toLowerCase()}.` : ''}`;
         justify(ctx, [[deck, F('playfairItalic', 30, INK)]], 80, 517, 920, 74, 1.18, { align: 'center', minScale: 0.75 });
         line(ctx, L, 600, RR, 600, INK, 1.5);
         // Fotka v rastru
@@ -719,7 +719,7 @@
         field(3, 'Vzácnost', tierLine, 421, 297, 560);
         field(4, i.hatchedWord, i.date.split('. ').map((p, k) => (k < 2 ? p.padStart(2, '0') : p)).join('. '), 421, 365, 270);
         field(5, 'Povaha', (d.personality || 'tajemná').toUpperCase(), 711, 365, 270);
-        field(6, 'Místo vylíhnutí', (d.egg || 'vejce').toUpperCase(), 421, 433, 270);
+        field(6, d.ck === 'b' ? 'Původ' : 'Místo vylíhnutí', (d.egg || 'vejce').toUpperCase(), 421, 433, 270);
         field(7, 'Znamení', i.signName.toUpperCase(), 711, 433, 270);
         field(8, 'Číslo pasu', i.serial, 421, 501, 560, { ...val, color: RED });
         // Strojově čitelná zóna

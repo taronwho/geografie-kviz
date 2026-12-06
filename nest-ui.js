@@ -3371,28 +3371,49 @@
         };
         // Album sbírky (nest-album.js, nest-binder.js): skutečné sběratelské album, v kapsách karty tvorů hráče (hnízda, les,
         // vzpomínky) v jejich stylu a póze; klepnutí kartu vyjme a zvětší, Karta otevře okno karty (sdílení, styly, leštění)
-        let albumPage = { sbirka: 0, styly: 0 };
+        let albumPage = { sbirka: 0, styly: 0, balicky: 0 };
         const binderKey = (state, id, style) => `${id}|${style}|${Nest.Cards.hash(JSON.stringify([state.c[id], state.pt || '', state.gd || '', today()]))}`;
         const mountBinder = (overlay, kind, items, onOpen) => {
             const scope = overlay && overlay.querySelector(`[data-binder="${kind}"]`);
             if (!scope || !Card || !Binder) return null;
-            // ck = karta vejce či fáze (oddíl 30), jinak karta tvora
-            const draw = (item) => { const data = Nest.cardData(load(), item.id, today(), item.ck || ''); return data ? Card.render(data, { style: item.style }) : null; };
+            // ck = karta vejce či fáze (oddíl 30), jinak karta tvora; sb = karta ze Sbírky karet (oddíl 32, bez živého tvora)
+            const dataOf = (item) => (item.sb ? Nest.sbCardData(load(), item.sb) : Nest.cardData(load(), item.id, today(), item.ck || ''));
+            const draw = (item) => { const data = dataOf(item); return data ? Card.render(data, { style: item.style }) : null; };
             const big = (item, box) => {
-                const data = Nest.cardData(load(), item.id, today(), item.ck || '');
+                const data = dataOf(item);
                 return data ? previewInto(box, { ...data, card: item.style }, item.style, `Sběratelská karta: ${data.name}`) : null;
             };
             const binder = Binder.mount(scope, { items, draw, big, openText: 'Karta', onOpen, calm, store: kind, page: albumPage[kind], icons: (el) => deps.renderIcons(el) });
             if (binder) scope.addEventListener('click', () => { albumPage[kind] = binder.page(); });
             return binder;
         };
-        const openAlbum = () => {
+        // Karta ze Sbírky karet v kapse (oddíl 32): klíč mezipaměti ze záznamu karty, ne z tvora
+        const sbItem = (state, x) => {
+            const e = (state.sb || {})[x.sb] || {};
+            const styleName = Card && Card.CARD_STYLES[x.style] ? Card.CARD_STYLES[x.style].name : '';
+            const col = e.c && Nest.COLORS[e.c] ? ` ${Nest.COLORS[e.c].name}` : '';
+            return {
+                ...x, id: '', ck: '', key: `sb|${x.sb}|${x.style}|${Nest.Cards.hash(JSON.stringify([e, state.seed || '']))}`,
+                label: `${Nest.SPECIES[e.sp] ? Nest.SPECIES[e.sp].short : ''}${col}: karta ${styleName}. Sbírka karet`,
+                attrs: { 'data-collection-card': x.sb, 'data-collection-sp': e.sp || '' }
+            };
+        };
+        // Dvě záložky (nest-album.js albumTabs): Mí tvorové (karty vychovaných tvorů) a Sbírka karet (karty z balíčků, oddíl 32)
+        let albumTab = 'tvorove';
+        const openAlbum = (tab = albumTab) => {
+            albumTab = tab === 'sbirka' ? 'sbirka' : 'tvorove';
             const state = load();
             const cardStyles = Object.keys(Nest.cardAlbum(state)).length;
             const stylesBtn = `<button type="button" data-card-album-open class="${ROW}"><i data-lucide="layers" class="hn-accent h-5 w-5 shrink-0"></i><span class="hn-ink min-w-0 flex-1 text-[14px] font-black">Album stylů karet</span><span class="hn-ink-2 text-[12px] font-bold tabular-nums">${cardStyles}</span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4"></i></button>`;
-            const overlay = dialog('Album sbírky', `<div class="flex flex-col gap-2">${stylesBtn}${Album.albumHtml(state)}</div>`, (event) => {
-                if (event.target.closest('[data-card-album-open]')) openCardAlbum();
+            const overlay = dialog('Album sbírky', `<div class="flex flex-col gap-2" data-album-on="${albumTab}">${stylesBtn}${Album.albumTabs(albumTab)}${Album.albumHtml(state, albumTab)}</div>`, (event) => {
+                if (event.target.closest('[data-card-album-open]')) { openCardAlbum(); return; }
+                const tabBtn = event.target.closest('[data-album-tab]');
+                if (tabBtn && tabBtn.dataset.albumTab !== albumTab) openAlbum(tabBtn.dataset.albumTab);
             });
+            if (albumTab === 'sbirka') {
+                mountBinder(overlay, 'balicky', Album.collectionCards(state).map(x => sbItem(state, x)), () => {});
+                return;
+            }
             const items = Album.albumCards(state).map(x => {
                 const c = state.c[x.id];
                 const styleName = Card && Card.CARD_STYLES[x.style] ? Card.CARD_STYLES[x.style].name : '';
@@ -4407,6 +4428,8 @@
                 const name = styles[x.style] ? styles[x.style].name : x.style;
                 // Vaječný styl (oddíl 30) nese karta vejce, jiný styl může nést karta fáze: v kapse ta karta
                 const has = c && (!x.ck || (c.ke && c.ke[x.ck]));
+                // Styl jen ze Sbírky karet (oddíl 32): v kapse karta ze sbírky
+                if (!has && x.sb && state.sb && state.sb[x.sb]) { const it = sbItem(state, x); return { ...it, label: `${name}, ${Nest.Cards.tierName(x.tier)}: ${it.label}`, attrs: { ...it.attrs, 'data-card-album-style': x.style } }; }
                 const who = !c ? '' : c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c.eg);
                 return {
                     ...x, ck: has ? x.ck : '', back: has ? false : Nest.Cards.backOf(x.tier).cls, key: has ? binderKey(state, x.id, `${x.style}|${x.ck}`) : `rub|${x.style}`,
@@ -4458,7 +4481,7 @@
                 const seen = see(load());
                 if (seen.ok) save(seen.state);
                 if (b.dataset.revealDo === 'card' && kind) { showCard(id, kind); return; }
-                if (b.dataset.revealDo === 'album' && kind) { openAlbum(); return; }
+                if (b.dataset.revealDo === 'album' && kind) { openAlbum('tvorove'); return; }
                 if (b.dataset.revealDo === 'wear') {
                     const result = Nest.wearCard(load(), id, roll.s, now());
                     if (result.ok) { save(result.state); deps.showToast(`${data.name} teď nosí styl ${Card.CARD_STYLES[roll.s].name}.`); }
@@ -6011,7 +6034,7 @@
                 phase = 'done';
                 const c = result.state.c[result.id];
                 const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
-                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux }));
+                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
                 tint(overlay);
                 sound('nest');
                 // Scéna pod oknem hned ukáže nové vejce a cedulku s počtem zbylých balíčků (okno jde zavřít i křížkem)
@@ -6042,6 +6065,8 @@
                     return;
                 }
                 if (event.target.closest('[data-pack-next]')) { openPack(); return; }
+                // Oddíl 32: všech 5 karet je ve Sbírce karet v Albu
+                if (event.target.closest('[data-pack-album]')) { openAlbum('sbirka'); return; }
                 if (event.target.closest('[data-pack-close]')) deps.closeDialog();
             });
             if (overlay) overlay.dataset.packKey = packKey;

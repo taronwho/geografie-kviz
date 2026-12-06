@@ -86,6 +86,7 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
 };
 
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `balicek-${name}.png`) }); };
+const sbShot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `sbirka-${name.replace(/[^a-z0-9-]+/gi, '-')}.png`) }); };
 const nestState = async (tab) => Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null')));
 const fits = (tab) => tab.evaluate(async () => {
     await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
@@ -318,6 +319,87 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             await context.close();
         });
     }
+    // Sbírka karet (přání hráče 6. 12. 2026): po volbě vejce věta, že všech 5 karet šlo do Sbírky karet, a tlačítko do alba; Album má
+    // dvě záložky (Mí tvorové a Sbírka karet), ve sbírce jen nasbírané karty bez celkového počtu, klepnutí kartu zvětší
+    for (const [viewport, colorScheme, motion] of [[{ width: 360, height: 640 }, 'light', 'reduce'], [{ width: 390, height: 780 }, 'dark', 'no-preference']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`Sbírka karet po otevření balíčku (${label})`, async () => {
+            const packs = { 'liga|2026-11': { d: Nest.addDays(DAY, -1), c: CARDS, x: { 2: 'zlato' } } };
+            const { context, tab, problems } = await open({ state: seeded({ packs }), viewport, colorScheme, motion });
+            await tab.click('[data-action="nest-pack"]');
+            await tab.click('[data-pack-tear]', { force: true });
+            await tab.waitForSelector('#dialog-overlay [data-pack-cards]');
+            await flipActive(tab);
+            await tab.click('[data-pack-pick]');
+            await tab.click('[data-pack-pick][data-sure]');
+            await tab.waitForSelector('#dialog-overlay [data-pack-done] [data-pack-done-cards]');
+            assert.match(await tab.textContent('[data-pack-done-cards]'), /Všech 5 karet z balíčku přibylo do Sbírky karet v Albu\./);
+            await assertFits(tab, 'výsledek se Sbírkou karet');
+            await sbShot(tab, `vysledek-${label}`);
+            const s = await nestState(tab);
+            assert.deepEqual(Object.keys(s.sb).sort(), [0, 1, 2, 3, 4].map(k => `liga|2026-11#${k}`));
+            assert.equal(s.sb['liga|2026-11#2'].s, 'zlato', 'luxusní karta je ve sbírce luxusní');
+            assert.equal(s.c[Nest.packId(s.seed, 'liga|2026-11')].sp, 'sycek', 'vejce jen vybraného tvora');
+            // Tlačítko do alba: záložka Sbírka karet, 5 karet, nejvzácnější (luxusní) první, bez „X z Y“
+            await tab.click('[data-pack-album]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="balicky"] [data-binder-page]');
+            assert.equal(await tab.getAttribute('[data-album-tab="sbirka"]', 'aria-selected'), 'true');
+            assert.equal(await tab.getAttribute('[data-binder="balicky"]', 'data-binder-count'), '5');
+            assert.equal(await tab.textContent('[data-collection-count]'), '5');
+            const head = await tab.textContent('[data-collection-head]');
+            assert.doesNotMatch(head, /\d+\s*(z|\/)\s*\d+/);
+            const pockets = await tab.$$eval('#dialog-overlay [data-binder-page]:last-child [data-pocket]', els => els.map(el => ({ key: el.dataset.collectionCard, tier: el.dataset.tier, sp: el.dataset.collectionSp })));
+            assert.equal(pockets.length, 5);
+            assert.deepEqual(pockets[0], { key: 'liga|2026-11#2', tier: 'luxus', sp: 'dracek' });
+            assert.deepEqual(pockets.map(p => p.sp).sort(), [...CARDS].sort());
+            assert.equal(await tab.$$eval('#dialog-overlay .hn-pocket-empty', els => els.length) <= 4, true, 'jen průhledné kapsy na konci listu, žádné siluety');
+            await tab.waitForFunction(() => [...document.querySelectorAll('#dialog-overlay [data-binder="balicky"] [data-pocket]')].every(el => el.dataset.drawn), null, { timeout: 60000 });
+            await assertFits(tab, 'Sbírka karet');
+            await sbShot(tab, `album-${label}`);
+            // Klepnutí kartu zvětší (bez tlačítka do okna tvora: karta nemá živého tvora)
+            await tab.click('#dialog-overlay [data-pocket="1"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-box] img, #dialog-overlay [data-binder-zoom] [data-zoom-box] canvas', { timeout: 30000 });
+            assert.equal(await tab.$$eval('#dialog-overlay [data-zoom-open]', els => els.length), 0);
+            await sbShot(tab, `zvetsena-${label}`);
+            await tab.click('#dialog-overlay [data-binder-zoom] .btn-3d-light[data-zoom-close]');
+            await tab.waitForSelector('#dialog-overlay [data-binder-zoom]', { state: 'detached' });
+            // Záložka Mí tvorové: dosavadní album tvorů hráče
+            await tab.click('[data-album-tab="tvorove"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"]');
+            assert.equal(await tab.getAttribute('[data-album-tab="tvorove"]', 'aria-selected'), 'true');
+            assert.match(await tab.textContent('#dialog-overlay [data-album-groups]'), /Objeveno druhů a barev/);
+            await assertFits(tab, 'Mí tvorové');
+            await sbShot(tab, `tvorove-${label}`);
+            // Album stylů: styly ze sbírky jsou objevené (luxusní karta ze sbírky v kapse)
+            await tab.click('[data-card-album-open]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="styly"] [data-binder-page]');
+            assert.ok(await tab.$('#dialog-overlay [data-card-album-style="zlato"][data-collection-card="liga|2026-11#2"]'), 'styl ze sbírky v Albu stylů');
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+    await t.test('Sbírka karet: prázdná sbírka řekne, kde se karty berou; dřív otevřený balíček se doplní zpětně', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ packs: null }) });
+        await tab.click('[data-action="nest-menu"]');
+        await tab.click('#dialog-overlay [data-menu="album"]');
+        await tab.waitForSelector('#dialog-overlay [data-album-tab="sbirka"]');
+        await tab.click('[data-album-tab="sbirka"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-collection] [data-binder-empty]');
+        assert.match(await tab.textContent('[data-binder-empty]'), /Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet\./);
+        await assertFits(tab, 'prázdná Sbírka karet');
+        await sbShot(tab, 'prazdna');
+        await context.close();
+        // Balíček otevřený před sbírkou: karty se doplní při načtení
+        const old = seeded({ packs: { 'zlata|n4': { d: Nest.addDays(DAY, -3), c: ['kalous', 'rousny', 'pustovka', 'kulisek', 'tucnak'], o: Nest.addDays(DAY, -2), p: 0 } } });
+        const second = await open({ state: old, colorScheme: 'dark' });
+        await second.tab.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('mudrlant.hnizdo')).sb || {}).length === 5);
+        await second.tab.click('[data-action="nest-menu"]');
+        await second.tab.click('#dialog-overlay [data-menu="album"]');
+        await second.tab.click('#dialog-overlay [data-album-tab="sbirka"]');
+        await second.tab.waitForSelector('#dialog-overlay [data-binder="balicky"][data-binder-count="5"]');
+        assert.deepEqual([...problems, ...second.problems], []);
+        await second.context.close();
+    });
     await t.test('luxusní karta z balíčku se v dospělosti odhalí (360×640, tmavě, s pohybem)', async () => {
         const ago = (n) => Nest.addDays(DAY, -n);
         const state = seeded({ packs: null });

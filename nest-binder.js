@@ -267,7 +267,8 @@
             const item = items[index];
             if (!item || zoom) return;
             const holder = root.document.createElement('div');
-            holder.innerHTML = zoomHtml(item, item.back ? '' : opts.openText || '');
+            // Karta ze Sbírky karet (item.sb, oddíl 32) nemá živého tvora, takže bez tlačítka do okna karty
+            holder.innerHTML = zoomHtml(item, item.back || item.sb ? '' : opts.openText || '');
             zoom = holder.firstElementChild;
             zoom.dataset.zoomKey = item.key;
             if (calm()) zoom.classList.add('hn-zoom-calm');
