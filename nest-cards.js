@@ -3,7 +3,7 @@
 // Kreslení stylů má nest-card.js (a nest-card-styles.js); nest.js sem volá při dospělosti, milníku, sloučení a čištění stavu.
 //
 // Každý tvor má jednu kartu. Mění se jen styl (vzhled): čistě kosmetický, nic nepřidává a v soutěžích nehraje roli. Žádné placení,
-// žádné balíčky; los je ze semínka hráče a id tvora (stejný na všech zařízeních, nedá se přelosovat novým načtením), šance jsou
+// žádné kupované balíčky; los je ze semínka hráče a id tvora (stejný na všech zařízeních, nedá se přelosovat novým načtením), šance jsou
 // vidět v okně a leštění je jisté (hráč vybere ze tří stylů).
 (function (root, factory) {
     const api = factory();
@@ -181,6 +181,13 @@
     const POLISH_DAYS = 7;
     const QUEST_DAYS = 3;
     const OPTIONS = 3;
+    // Další cesty k Luxusní kartě (6. 12. 2026, rozhodnutí majitele; docs/SOVICKA.md oddíl 24): jednorázová luxusní karta za 50 objevených
+    // neluxusních stylů v Albu stylů (LUX_ALBUM, klíč lux|album50) a výjimečná luxusní karta v balíčku karet (LUX_PACK = 1 % u každé karty)
+    const LUX_ALBUM = 50;
+    const LUX_ALBUM_KEY = `lux|album${LUX_ALBUM}`;
+    const LUX_PACK = 0.01;
+    // Klíč luxusní karty u tvora (c.kr.x): lux|album50 (milník alba) nebo lux|bal|<klíč balíčku> (karta z balíčku)
+    const LUX_KEY = /^lux\|[a-z0-9|-]{2,60}$/;
 
     // ----- Pomůcky (stejný hash jako nest.js: FNV-1a s promícháním) -----
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -276,8 +283,12 @@
         if (q.length) out.q = q;
         if (Number.isInteger(raw.v) && raw.v > 0 && raw.v <= 6) out.v = raw.v;
         if (typeof raw.wa === 'number' && raw.wa > 0 && raw.wa < 1e13) out.wa = Math.floor(raw.wa);
-        // Každý styl z losu a leštění je i ve sbírce stylů karty
-        for (const item of [...(out.r || []), ...(out.l || [])]) { out.s = out.s || {}; out.s[item.s] = minDay(out.s[item.s], item.d); }
+        // x = luxusní karty mimo los (milník alba, balíček karet): { k klíč, d den, s luxusní styl, v 1 = hráč viděl odhalení }
+        const x = [];
+        if (Array.isArray(raw.x)) for (const item of raw.x.slice(0, 12)) if (isObject(item) && LUX_KEY.test(item.k) && isDay(item.d) && isCardStyle(item.s) && STYLE_TIER[item.s] === 'luxus' && !x.some(e => e.k === item.k)) x.push({ k: item.k, d: item.d, s: item.s, ...(item.v === 1 ? { v: 1 } : {}) });
+        if (x.length) out.x = x.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : 1));
+        // Každý styl z losu, leštění a luxusní karty je i ve sbírce stylů karty
+        for (const item of [...(out.r || []), ...(out.l || []), ...(out.x || [])]) { out.s = out.s || {}; out.s[item.s] = minDay(out.s[item.s], item.d); }
         return Object.keys(out).length ? out : null;
     };
     // Sloučení dvou zařízení: nic se neztratí. Styly sjednocené (dřívější den), losy po druzích (stejný druh je ze semínka stejný;
@@ -293,7 +304,14 @@
             const pair = [...(x.r || []), ...(y.r || [])].filter(item => item.k === k).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
             if (pair.length) r.push(pair[0]);
         }
-        return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0) });
+        // Luxusní karty po klíčích: stejný klíč = jedna karta (dřívější den, pak menší styl), viděná na kterémkoli zařízení = viděná
+        const lx = [];
+        for (const item of [...(x.x || []), ...(y.x || [])].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.s < b.s ? -1 : a.s > b.s ? 1 : 0))) {
+            const have = lx.find(e => e.k === item.k);
+            if (!have) lx.push({ ...item });
+            else if (item.v === 1) have.v = 1;
+        }
+        return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], x: lx, v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0) });
     };
 
     // ----- Karty navíc (c.ke, oddíl 30): { e | f1–f4: { d den, s styl, t vzácnost, p pojistka, v 1 = hráč viděl odhalení, o póza } } -----
@@ -478,11 +496,24 @@
         }
         return out;
     };
+    // ----- Luxusní karta mimo los (milník alba, balíček karet) -----
+    // Kolik neluxusních stylů hráč objevil (album: styl → cokoli; běžné i vaječné styly, Luxusní se nepočítají)
+    const albumLuxCount = (album) => Object.keys(album || {}).filter(id => isStyle(id) && tierOf(id) !== 'luxus').length;
+    // Který luxusní styl karta dostane: ze semínka a klíče (stejné na všech zařízeních), přednostně ten, který hráč ještě nemá
+    const luxStyle = (seed, key, owned = []) => {
+        const have = new Set(owned);
+        return stylesIn('luxus').sort((a, b) => (have.has(a) - have.has(b)) || rand(seed, `${key}|luxstyl|${a}`) - rand(seed, `${key}|luxstyl|${b}`))[0] || '';
+    };
+    // Karta k-tá v balíčku: s šancí LUX_PACK luxusní styl (ze semínka, klíče balíčku a pořadí karty), jinak ''
+    const packLux = (seed, key, k) => (rand(seed, `${key}|balicek|${k}|lux`) < LUX_PACK ? stylesIn('luxus')[hash(`${seed}|${key}|balicek|${k}|luxstyl`) % stylesIn('luxus').length] || '' : '');
+    // Neviděné luxusní karty tvora
+    const luxUnseen = (kr) => ((kr && kr.x) || []).filter(e => e.v !== 1);
     const fmt = (v) => `${String(v).replace('.', ',')} %`;
     return {
         TIERS, TIER_IDS, tierIndex, tierName, backOf, BACK_SHINE, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES,
         EGG_STYLE_TIER, EGG_STYLE_NO, EGG_STYLE_IDS, isEggStyle, isCardStyle, styleNo, eggStylesIn, EXTRA_KINDS, cleanExtras, mergeExtras, extraList,
         eggClass, EGG_CLASS_NAME, EGG_POOL, eggPoolChances, eggChances, rollExtra, pickTier, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
-        OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash
+        OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash,
+        LUX_ALBUM, LUX_ALBUM_KEY, LUX_PACK, LUX_KEY, albumLuxCount, luxStyle, packLux, luxUnseen
     };
 });

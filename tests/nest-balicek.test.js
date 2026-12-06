@@ -237,3 +237,77 @@ test('HTML balíčku: obal z SVG, rub podle vzácnosti, tlačítko volby, výsle
     const ids = [...(Pack.packIcon('liga') + Pack.packIcon('liga')).matchAll(/id="([^"]+)"/g)].map(m => m[1]);
     assert.equal(new Set(ids).size, ids.length);
 });
+
+test('luxusní karta v balíčku: každá karta s šancí 1 % ze semínka a klíče, uloží se; vybraný tvor ji dostane v dospělosti', () => {
+    // Šance asi 1 % a stejný los na všech zařízeních
+    let hits = 0;
+    for (let i = 0; i < 6000; i++) for (let k = 0; k < Nest.PACK_SIZE; k++) {
+        const style = Nest.Cards.packLux(`hrac${i}`, `zlata|n${i}`, k);
+        if (!style) continue;
+        hits++;
+        assert.equal(Nest.Cards.tierOf(style), 'luxus');
+        assert.equal(Nest.Cards.packLux(`hrac${i}`, `zlata|n${i}`, k), style);
+    }
+    assert.equal(Nest.Cards.LUX_PACK, 0.01);
+    assert.ok(hits / 30000 > 0.007 && hits / 30000 < 0.013, `asi 1 % (${hits})`);
+    // Balíček s luxusní kartou: najít klíč, kde padla
+    const start = make({ c: { tvor: owl('forest') } });
+    let state = null;
+    let key = '';
+    for (let i = 0; i < 400 && !key; i++) {
+        const r = Nest.packReward(start, { today: DAY, kind: 'mistr', id: `t${i}` });
+        if (r.pack && r.state.bal[r.pack].x) { state = r.state; key = r.pack; }
+    }
+    assert.ok(key, 'některý balíček luxusní kartu má');
+    const k = Number(Object.keys(state.bal[key].x)[0]);
+    const style = state.bal[key].x[k];
+    assert.equal(style, Nest.Cards.packLux(state.seed, key, k), 'los ze semínka a klíče');
+    assert.equal(Nest.packView(state, key).cards[k].lux, style);
+    assert.deepEqual(Nest.parse(JSON.parse(JSON.stringify(state))).bal[key].x, state.bal[key].x, 'po čištění zůstane');
+    assert.equal(Nest.parse({ ...state, bal: { [key]: { ...state.bal[key], x: { 7: style, 0: 'les' } } } }).bal[key].x, undefined, 'cizí data se vyčistí');
+    // Otevření: luxusní karta jde s tvorem; jiná karta ne
+    const other = Nest.openPack(state, key, (k + 1) % Nest.PACK_SIZE, DAY, NOW);
+    assert.equal(other.lux, state.bal[key].x[(k + 1) % Nest.PACK_SIZE] || '');
+    const opened = Nest.openPack(state, key, k, DAY, NOW);
+    assert.ok(opened.ok);
+    assert.equal(opened.lux, style);
+    // Vejce ani mládě luxusní kartu nemá, dostane ji až v dospělosti (vedle běžné karty za dospělost)
+    assert.equal(Nest.settle(opened.state, DAY, NOW + 1).state.c[opened.id].kr, undefined);
+    const grown = JSON.parse(JSON.stringify(opened.state));
+    Object.assign(grown.c[opened.id], { hatched: ago(83), got: ago(90), gn: 70, adult: DAY, name: 'Jarka', nameAt: 1, w: 'forest', st: '' });
+    const adult = Nest.settle(Nest.parse(grown), DAY, NOW + 2).state;
+    const kr = adult.c[opened.id].kr;
+    assert.deepEqual(kr.r.map(r => r.k), ['d'], 'běžná karta za dospělost zůstává');
+    assert.deepEqual(kr.x.map(e => [e.k, e.s]), [[`lux|bal|${key}`, style]]);
+    assert.ok(kr.s[style] && kr.s[kr.r[0].s], 'oba styly ve sbírce karty');
+    assert.equal(adult.c[opened.id].card, style, 'luxusní styl se nasadí');
+    assert.ok(adult.ka[style], 'luxusní styl je v albu stylů');
+    assert.deepEqual(Nest.luxUnseen(adult).map(e => e.k), [`lux|bal|${key}`], 'čeká na odhalení');
+    // Jen jednou: další usazení ani sloučení ji nezdvojí; viděná na jednom zařízení = viděná
+    const again = Nest.settle(adult, Nest.addDays(DAY, 1), NOW + 3).state;
+    assert.equal(again.c[opened.id].kr.x.length, 1);
+    const seen = Nest.seeLux(adult, opened.id, `lux|bal|${key}`).state;
+    for (const m of [Nest.merge(seen, adult, DAY, NOW), Nest.merge(adult, seen, DAY, NOW)]) {
+        assert.equal(m.c[opened.id].kr.x.length, 1);
+        assert.deepEqual(Nest.luxUnseen(m), []);
+    }
+});
+
+test('HTML luxusní karty v balíčku: štítek a kovový odlesk jen u ní, ve výsledku věta o dospělosti; bez inline stylů a bez zkracování', () => {
+    const view = { key: 'mistr|zeme', kind: 'mistr', title: 'Za plné mistrovství tématu', cards: [
+        { sp: 'sycek', lux: 'zlato', tier: 'bezne', name: 'Sýček obecný', short: 'Sýček' },
+        { sp: 'pustik', lux: '', tier: 'vzacne', name: 'Puštík obecný', short: 'Puštík' }
+    ] };
+    const html = Pack.cardsHtml(view, ['a.webp', 'b.webp']);
+    assert.equal((html.match(/data-pack-lux="zlato"/g) || []).length, 1);
+    assert.equal((html.match(/hn-pack-lux\b/g) || []).length, 1);
+    assert.equal((html.match(/hn-reveal-sheen/g) || []).length, 1);
+    assert.match(html, />Luxusní karta</);
+    const done = Pack.doneHtml({ card: view.cards[0], place: 'nest', lux: 'zlato' });
+    assert.match(done, /V dospělosti dostane luxusní kartu\./);
+    assert.doesNotMatch(Pack.doneHtml({ card: view.cards[1], place: 'nest' }), /luxusní/);
+    for (const part of [html, done]) {
+        assert.doesNotMatch(part, /style="/);
+        assert.doesNotMatch(part, /…|\.\.\./);
+    }
+});

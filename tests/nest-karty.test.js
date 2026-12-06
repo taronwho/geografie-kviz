@@ -752,3 +752,102 @@ test('karta vejce padne hned, jak hráč dá vzácné vejce ze skladu do hnízda
     // Další usazení ji nepřelosuje
     assert.deepEqual(Nest.settle(r.state, DAY, 6).state.c.sk.ke.e, r.state.c.sk.ke.e);
 });
+
+test('luxusní karta za 50 objevených stylů: jednou (lux|album50), tvor podle výběru hráče, odhalení; sloučení nic nezdvojí', () => {
+    // Počítají se objevené neluxusní styly (i vaječné), Luxusní ne
+    const plain = [...Cards.STYLE_IDS, ...Cards.EGG_STYLE_IDS].filter(id => Cards.tierOf(id) !== 'luxus');
+    assert.ok(plain.length >= Cards.LUX_ALBUM);
+    assert.equal(Cards.LUX_ALBUM, 50);
+    assert.equal(Cards.LUX_ALBUM_KEY, 'lux|album50');
+    const ka = (n) => Object.fromEntries(plain.slice(0, n).map(id => [id, ago(5)]));
+    assert.equal(Cards.albumLuxCount({ ...ka(10), zlato: DAY, chrom: DAY }), 10);
+    const creatures = { kal: adult('kalous', { w: 'nest' }), drak: adult('dracek', { col: 'puvodni' }), mla: { ...adult('pustik'), gn: 20, adult: '', w: 'forest' }, mem: adult('vyr', { w: 'memory', end: 'flown', endDay: ago(1) }) };
+    // 49 stylů (luxusní se nepočítá): nic; postup pro okno
+    const few = Nest.settle(Nest.parse(base(creatures, { ka: { ...ka(49), zlato: ago(5) } })), DAY, 10).state;
+    const before = Nest.luxAlbum(few);
+    assert.ok(before.count >= 49 && !before.got, JSON.stringify(before));
+    // Doplnit styly do 50: udělí se jednou, čeká na tvora
+    const st = Nest.settle(Nest.parse(base(creatures, { ka: ka(50) })), DAY, 10).state;
+    assert.deepEqual(st.lx, { 'lux|album50': { d: DAY } });
+    assert.deepEqual(Nest.luxAlbum(st), { key: 'lux|album50', count: Nest.luxAlbum(st).count, need: 50, got: true, used: false, id: '', s: '', ready: true, told: false });
+    assert.deepEqual(Nest.settle(st, Nest.addDays(DAY, 1), 11).state.lx, st.lx, 'další usazení nic nepřidá');
+    // Oslava jen jednou
+    const told = Nest.tellLux(st).state;
+    assert.equal(told.lx['lux|album50'].n, 1);
+    assert.ok(Nest.luxAlbum(told).told);
+    // Komu: jen dospělí tvorové (ne mládě, ne vzpomínka)
+    assert.deepEqual(Nest.luxTargets(told).sort(), ['drak', 'kal']);
+    assert.equal(Nest.useLux(told, 'mla', DAY, 20).ok, false);
+    assert.equal(Nest.useLux(told, 'mem', DAY, 20).ok, false);
+    assert.equal(Nest.useLux(Nest.settle(Nest.parse(base(creatures)), DAY, 10).state, 'kal', DAY, 20).ok, false, 'bez milníku nic');
+    const used = Nest.useLux(told, 'kal', DAY, 20);
+    assert.ok(used.ok, used.reason);
+    const style = used.style;
+    assert.equal(Cards.tierOf(style), 'luxus');
+    assert.equal(style, Nest.useLux(told, 'drak', DAY, 21).style, 'styl ze semínka a klíče (stejný na všech zařízeních)');
+    const kal = used.state.c.kal;
+    assert.equal(kal.card, style, 'nasadí se');
+    assert.ok(kal.kr.s[style] && kal.kr.r.length, 've sbírce stylů vedle karty za dospělost');
+    assert.deepEqual(kal.kr.x, [{ k: 'lux|album50', d: DAY, s: style }]);
+    assert.ok(used.state.ka[style], 'v albu stylů');
+    assert.deepEqual(used.state.lx['lux|album50'], { d: DAY, n: 1, u: DAY, id: 'kal', s: style });
+    assert.equal(Nest.useLux(used.state, 'drak', DAY, 22).ok, false, 'jen jednou');
+    assert.ok(!Nest.luxAlbum(used.state).ready && Nest.luxAlbum(used.state).used);
+    // Odhalení: neviděná, pak viděná
+    assert.deepEqual(Nest.luxUnseen(used.state).map(e => `${e.id}|${e.k}`), ['kal|lux|album50']);
+    const seen = Nest.seeLux(used.state, 'kal', 'lux|album50').state;
+    assert.deepEqual(Nest.luxUnseen(seen), []);
+    // Přednostně styl, který hráč ještě nemá
+    const own = Cards.luxStyle('kartyseed', 'lux|album50', [style]);
+    assert.notEqual(own, style);
+    // Sloučení: nepoužitá + použitá = použitá; dvě zařízení použila kartu u různých tvorů: platí dřívější, karta jen u jednoho
+    for (const m of [Nest.merge(st, used.state, DAY, 30), Nest.merge(used.state, st, DAY, 30)]) {
+        assert.deepEqual(m.lx['lux|album50'], used.state.lx['lux|album50']);
+        assert.equal(m.c.kal.card, style);
+    }
+    const other = Nest.useLux(Nest.parse({ ...told, me: 'dev2' }), 'drak', Nest.addDays(DAY, 1), 40).state;
+    for (const m of [Nest.merge(used.state, other, DAY, 50), Nest.merge(other, used.state, DAY, 50)]) {
+        assert.equal(m.lx['lux|album50'].id, 'kal', 'dřívější použití');
+        assert.deepEqual(Object.values(m.c).filter(c => c.kr && c.kr.x).map(c => c.sp), ['kalous'], 'luxusní karta jen u jednoho tvora');
+        assert.ok(!m.c.drak.kr.s[style] || m.c.drak.kr.r.some(r => r.s === style), 'u druhého tvora zmizela');
+        assert.ok(m.c.drak.kr.s[m.c.drak.card], 'druhý tvor nosí styl ze své sbírky');
+        assert.equal(Object.keys(m.lx).length, 1);
+    }
+    // Cizí data se vyčistí; do účtu jde záznam celý
+    assert.equal(Nest.parse(base(creatures, { lx: { 'lux|album50': { d: 'vcera' }, jine: { d: DAY } } })).lx, undefined);
+    assert.deepEqual(Nest.parse(base(creatures, { lx: { 'lux|album50': { d: DAY, u: DAY, id: 'kal', s: 'les' } } })).lx, { 'lux|album50': { d: DAY } }, 'neluxusní styl neplatí');
+    assert.deepEqual(Nest.forAccount(used.state).lx, used.state.lx);
+    assert.deepEqual(Nest.parse(JSON.parse(JSON.stringify(used.state))).c.kal.kr.x, kal.kr.x);
+});
+
+test('HTML luxusní karty za milník: postup v Albu stylů, tlačítko když čeká, oslava a výběr tvora; odhalení s větou místo šance', () => {
+    const Ui = require('../nest-cards-ui.js');
+    const album = { les: { day: DAY, id: 'kal', ck: '' } };
+    const styles = { les: { name: 'Les' } };
+    const pending = Ui.albumHtml(album, styles, { count: 37, need: 50, ready: false, used: false });
+    assert.match(pending, /Objeveno <b[^>]*>37<\/b> z 50: pak luxusní karta/);
+    assert.match(pending, /data-progress="74"/);
+    assert.match(Ui.albumHtml(album, styles, { count: 50, need: 50, ready: true, used: false }), /data-card-album-lux="ready"[\s\S]*Luxusní karta čeká: vyber tvora/);
+    assert.doesNotMatch(Ui.albumHtml(album, styles, { count: 60, need: 50, ready: false, used: true }), /data-card-album-lux/);
+    const gift = Ui.luxGiftHtml({ need: 50, logo: 'icons/logo.webp' });
+    assert.match(gift, /Objeveno 50 stylů karet!/);
+    assert.match(gift, /hn-card-back-luxus/);
+    const list = Array.from({ length: 8 }, (_, i) => ({ id: `t${i}`, name: `Tvor ${i}`, art: '<img src="a.webp" alt="">' }));
+    const first = Ui.luxPickHtml({ list, page: 0 });
+    assert.equal((first.match(/data-lux-who=/g) || []).length, Ui.LUX_PER);
+    assert.match(first, /data-lux-give disabled/);
+    assert.match(first, /Nejdřív vyber tvora/);
+    const picked = Ui.luxPickHtml({ list, page: 1, pick: 't7' });
+    assert.equal((picked.match(/data-lux-who=/g) || []).length, 2);
+    assert.match(picked, /Dát kartu: Tvor 7/);
+    assert.match(Ui.luxPickHtml({ list: [] }), /Zatím žádného nemáš/);
+    const reveal = Ui.revealHtml({ name: 'Ouško', roll: { k: 'x', d: DAY, s: 'zlato', t: 'luxus' }, styles: { zlato: { name: 'Zlato' } }, chance: 0, logo: 'icons/logo.webp', note: 'Odměna za 50 objevených stylů karet.' });
+    assert.match(reveal, /Luxusní karta: Ouško/);
+    assert.match(reveal, /Odměna za 50 objevených stylů karet\./);
+    assert.doesNotMatch(reveal, /Šance na tuto vzácnost/);
+    for (const html of [pending, gift, first, picked, reveal]) {
+        assert.doesNotMatch(html, /style="/);
+        assert.doesNotMatch(html, /…|\.\.\./);
+        assert.doesNotMatch(html, /\(a\)/);
+    }
+});

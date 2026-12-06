@@ -4035,7 +4035,10 @@
             const state = load();
             const album = Nest.cardAlbum(state);
             const styles = Card ? Card.CARD_STYLES : {};
-            const overlay = dialog('Album stylů karet', CardsUi.albumHtml(album, styles), null);
+            const overlay = dialog('Album stylů karet', CardsUi.albumHtml(album, styles, Nest.luxAlbum(state)), (event) => {
+                // Oddíl 24: luxusní karta za 50 objevených stylů čeká na tvora
+                if (event.target.closest('[data-card-album-lux="ready"]')) openLuxPick();
+            });
             const items = CardsUi.albumStyles(album, styles).map(x => {
                 const c = x.id && state.c[x.id];
                 const name = styles[x.style] ? styles[x.style].name : x.style;
@@ -4055,6 +4058,7 @@
         // opts: title a intro z okna Dospělost (pak se karta zapíše jako viděná hned, okno ji ukázalo)
         // opts.demo = styl (vývojář): jen ukázka odhalení v tom stylu, nic se neukládá
         // opts.kind = karta vejce (e) či fáze (f1–f4, oddíl 30): stejné odhalení, zapíše se jako viděná karta navíc
+        // opts.lux = klíč luxusní karty mimo los (oddíl 24: lux|album50 za milník alba, lux|bal|… z balíčku karet)
         const openReveal = (id, opts = {}) => {
             const state = load();
             const kind = opts.kind || '';
@@ -4062,10 +4066,14 @@
             const view = kind ? null : Nest.cardView(state, id, today());
             const data = Nest.cardData(state, id, today(), kind);
             const demo = opts.demo || '';
-            if ((kind ? !ev : !view) || !data || !Card || (!demo && !kind && !view.unseen.length)) return false;
-            const roll = demo ? { k: kind || 'd', d: today(), s: demo, t: Nest.Cards.tierOf(demo) } : kind ? ev.roll : view.unseen[0];
-            const chance = kind ? ev.chance : Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '')[Nest.Cards.tierIndex(roll.t)];
-            const see = (st) => (kind ? Nest.seeExtra(st, id, kind) : Nest.seeCards(st, id));
+            const luxKey = opts.lux || '';
+            const lux = luxKey && state.c[id] && state.c[id].kr ? (state.c[id].kr.x || []).find(e => e.k === luxKey) : null;
+            if (luxKey && !lux) return false;
+            if ((kind ? !ev : !view) || !data || !Card || (!demo && !kind && !lux && !view.unseen.length)) return false;
+            const roll = demo ? { k: kind || 'd', d: today(), s: demo, t: Nest.Cards.tierOf(demo) } : lux ? { k: 'x', d: lux.d, s: lux.s, t: 'luxus' } : kind ? ev.roll : view.unseen[0];
+            const chance = lux ? 0 : kind ? ev.chance : Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '')[Nest.Cards.tierIndex(roll.t)];
+            const note = !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : 'Luxusní karta z balíčku karet.';
+            const see = (st) => (lux ? Nest.seeLux(st, id, luxKey) : kind ? Nest.seeExtra(st, id, kind) : Nest.seeCards(st, id));
             dropUrls();
             if (opts.intro) { const seen = see(state); if (seen.ok) save(seen.state); }
             let fx = null;
@@ -4077,7 +4085,7 @@
             };
             const title = opts.title || (kind === 'e' ? 'Karta vzácného vejce' : kind ? 'Karta fáze' : 'Nová karta');
             const kindText = kind ? extraTitle(ev) : '';
-            const overlay = dialog(title, CardsUi.revealHtml({ name: data.name, roll, styles: Card.CARD_STYLES, chance, logo: 'icons/logo.webp', intro: opts.intro || '', kindText }), (event) => {
+            const overlay = dialog(lux ? 'Luxusní karta' : title, CardsUi.revealHtml({ name: data.name, roll, styles: Card.CARD_STYLES, chance, logo: 'icons/logo.webp', intro: opts.intro || '', kindText, note }), (event) => {
                 const flip = event.target.closest('[data-reveal-flip]');
                 if (flip) { if (fx) fx.tap(); return; }
                 const b = event.target.closest('[data-reveal-do]');
@@ -4124,7 +4132,45 @@
             if (next) return openReveal(next);
             // Oddíl 30: karta vzácného vejce (i vejce, které v hnízdě leželo už před kartami vajec) a uložená karta fáze
             const extra = Nest.extraUnseen(state)[0];
-            return extra ? openReveal(extra.id, { kind: extra.kind }) : false;
+            if (extra) return openReveal(extra.id, { kind: extra.kind });
+            // Oddíl 24: luxusní karta z balíčku (při dospělosti) či za milník alba se odhalí stejně; nový milník alba se oslaví jednou
+            const lux = Nest.luxUnseen(state)[0];
+            if (lux) return openReveal(lux.id, { lux: lux.k });
+            const la = Nest.luxAlbum(state);
+            return la.ready && !la.told ? openLuxGift() : false;
+        };
+        // ----- Luxusní karta za 50 objevených stylů (oddíl 24): oslava (jednou), pak výběr dospělého tvora; karta se mu nasadí
+        // a odhalí stejně jako Luxusní z losu. Zavřené okno nic nevybere: karta počká v Albu stylů. -----
+        const openLuxGift = () => {
+            const told = Nest.tellLux(load());
+            if (told.ok) save(told.state);
+            const overlay = dialog('Luxusní karta', CardsUi.luxGiftHtml({ need: Nest.Cards.LUX_ALBUM, logo: 'icons/logo.webp' }), (event) => {
+                if (event.target.closest('[data-lux-choose]')) { openLuxPick(); return; }
+                if (event.target.closest('[data-lux-later]')) deps.closeDialog();
+            });
+            sound('nestPet');
+            return Boolean(overlay);
+        };
+        const openLuxPick = (page = 0, pick = '') => {
+            const state = load();
+            const la = Nest.luxAlbum(state);
+            if (!la.ready) return false;
+            const list = Nest.luxTargets(state).map(id => ({ id, name: state.c[id].name || Nest.SPECIES[state.c[id].sp].short, art: thumb(state.c[id], 'h-12 w-12 shrink-0', 'stastne') }));
+            const at = pick && !page ? Math.max(0, Math.floor(list.findIndex(x => x.id === pick) / CardsUi.LUX_PER)) : page;
+            return Boolean(dialog('Luxusní karta', CardsUi.luxPickHtml({ list, page: at, pick }), (event) => {
+                const to = event.target.closest('[data-lux-page-to]');
+                if (to && !to.disabled) { openLuxPick(Number(to.dataset.luxPageTo) || 0, pick); return; }
+                const who = event.target.closest('[data-lux-who]');
+                if (who) { openLuxPick(at, who.dataset.luxWho); return; }
+                if (event.target.closest('[data-lux-later]')) { deps.closeDialog(); return; }
+                const give = event.target.closest('[data-lux-give]');
+                if (!give || give.disabled || !pick) return;
+                const result = Nest.useLux(load(), pick, today(), now());
+                if (!result.ok) { deps.showToast(result.reason); return; }
+                save(result.state);
+                if (isHome(view) && root() && !busy) render();
+                if (!openReveal(pick, { lux: la.key })) deps.closeDialog();
+            }));
         };
         const openMemories = () => {
             const state = load();
@@ -5441,7 +5487,7 @@
                 host.innerHTML = Pack.chooseHtml({ card: pv.cards[active], flipped: flipped.has(active), all: flipped.size >= pv.cards.length, confirm });
                 if (deps.renderIcons) deps.renderIcons(host);
                 const say = overlay.querySelector('[data-pack-say]');
-                if (say) say.textContent = flipped.size >= pv.cards.length ? 'Všechny karty jsou otočené. Vyber si jednoho tvora.' : flipped.has(active) ? 'Tohoto tvora si můžeš vybrat, nebo se podívej na další karty.' : 'Klepni na kartu a otoč ji. Přejeď prstem na další kartu.';
+                if (say) say.textContent = flipped.has(active) && pv.cards[active].lux ? 'Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti.' : flipped.size >= pv.cards.length ? 'Všechny karty jsou otočené. Vyber si jednoho tvora.' : flipped.has(active) ? 'Tohoto tvora si můžeš vybrat, nebo se podívej na další karty.' : 'Klepni na kartu a otoč ji. Přejeď prstem na další kartu.';
             };
             const setActive = (i) => {
                 const next = Math.max(0, Math.min(pv.cards.length - 1, i));
@@ -5485,7 +5531,7 @@
                     const slot = row.querySelector(`[data-pack-slot="${i}"]`);
                     return Reveal && slot ? Reveal.run(slot, { tier: Pack.backTier(card.tier), calm: calm(), onFlip: () => {
                         flipped.add(i);
-                        sound(card.tier === 'super' ? 'nestPet' : 'nest');
+                        sound(card.tier === 'super' || card.lux ? 'nestPet' : 'nest');
                         const dot = overlay.querySelector(`[data-pack-dot="${i}"]`);
                         if (dot) dot.classList.add('hn-pack-dot-seen');
                         if (i === active) paintChoose();
@@ -5509,7 +5555,7 @@
                 phase = 'done';
                 const c = result.state.c[result.id];
                 const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
-                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length }));
+                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux }));
                 tint(overlay);
                 sound('nest');
                 // Scéna pod oknem hned ukáže nové vejce a cedulku s počtem zbylých balíčků (okno jde zavřít i křížkem)

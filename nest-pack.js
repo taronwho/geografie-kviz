@@ -70,8 +70,10 @@
     </div>`;
 
     // ----- 2. Karty: rub podle vzácnosti, líc s tvorem; přejíždění do strany, další karta zešedlá -----
-    const faceHtml = (card, art) => `<span class="hn-reveal-front hn-pack-face hn-pack-face-${esc(card.tier)}" data-card-box>
+    // Výjimečná luxusní karta (card.lux = luxusní styl, oddíl 24): kovový rámeček a štítek Luxusní karta; tvor ji dostane v dospělosti
+    const faceHtml = (card, art) => `<span class="hn-reveal-front hn-pack-face hn-pack-face-${esc(card.tier)}${card.lux ? ' hn-pack-face-lux' : ''}" data-card-box${card.lux ? ` data-pack-lux="${esc(card.lux)}"` : ''}>
         <span class="hn-pack-face-tier">${esc(card.legend ? 'Legendární tvor' : TIER_NAME[card.tier] || TIER_NAME.bezne)}</span>
+        ${card.lux ? '<span class="hn-pack-face-luxus">Luxusní karta</span>' : ''}
         <span class="hn-pack-face-art"><img src="${esc(art)}" alt="" draggable="false"></span>
         <span class="hn-pack-face-name">${esc(card.name)}</span>
     </span>`;
@@ -81,7 +83,7 @@
         const rare = card.tier !== 'bezne';
         const high = card.tier === 'super';
         return `<div data-pack-slot="${i}" data-pack-tier="${esc(card.tier)}" class="hn-pack-slot"${i === 0 ? ' data-active' : ''}>
-            <button type="button" data-reveal-flip aria-label="Karta ${i + 1} z 5: otočit" class="hn-reveal hn-reveal-${tier}${rare ? ' hn-reveal-rare' : ''}${high ? ' hn-reveal-high' : ''} relative aspect-[5/7] h-full">
+            <button type="button" data-reveal-flip aria-label="Karta ${i + 1} z 5: otočit" class="hn-reveal hn-reveal-${tier}${rare ? ' hn-reveal-rare' : ''}${high ? ' hn-reveal-high' : ''}${card.lux ? ' hn-pack-lux' : ''} relative aspect-[5/7] h-full">
                 ${rare ? '<span class="hn-reveal-rays" aria-hidden="true"></span>' : ''}
                 <span class="hn-reveal-flash" aria-hidden="true"></span>
                 <span class="hn-reveal-fly">
@@ -94,6 +96,7 @@
                 <span class="hn-reveal-hint pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-black text-white" aria-hidden="true">Klepni a otoč</span>
                 <span class="hn-reveal-burst" aria-hidden="true">${'<i></i>'.repeat(high ? 16 : 10)}</span>
                 ${high ? `<span class="hn-reveal-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : ''}
+                ${card.lux ? '<span class="hn-reveal-sheen" aria-hidden="true"><i></i><i></i></span>' : ''}
             </button>
         </div>`;
     };
@@ -127,7 +130,7 @@
 
     // ----- 3. Výsledek: vejce vybraného tvora a kam šlo -----
     // place: 'nest' (hnízdo v dubu), další hnízdo (where = „u potoka“ apod.), nebo 'sklad'
-    const doneHtml = ({ card, place, where = '', egg = '', more = 0 }) => {
+    const doneHtml = ({ card, place, where = '', egg = '', more = 0, lux = '' }) => {
         const text = place === 'sklad'
             ? 'Vejce čeká ve skladu v Hnízdě. Nevychladne a neroste, dokud mu neuvolníš místo v hnízdě.'
             : `Vejce už leží v hnízdě${where ? ` ${where}` : ''}. Mudrlant k němu přidal 2 dečky na zahřátí.`;
@@ -135,6 +138,7 @@
             ${egg}
             <p class="hn-ink text-[15px] font-black leading-snug">Vybraný tvor: ${esc(card.name)}</p>
             <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(text)}</p>
+            ${lux ? '<p data-pack-done-lux class="hn-ink text-[12.5px] font-black leading-snug">V dospělosti dostane luxusní kartu.</p>' : ''}
             <div class="grid w-full ${more ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
                 ${more ? `<button type="button" data-pack-next class="${BTN_SOFT}">${packIcon('', 'h-6 w-[1.1rem] -my-1')}Další balíček</button>` : ''}
                 <button type="button" data-pack-close class="${BTN}"><i data-lucide="check" class="h-4 w-4"></i>Hotovo</button>
