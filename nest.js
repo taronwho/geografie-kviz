@@ -760,6 +760,9 @@
         if (Object.keys(sbb).length) state.sbb = sbb;
         const bh = cleanHolds(v.bh);
         if (bh && (Object.keys(bh.m).length || bh.t)) state.bh = bh;
+        // Oddíl 35: pořadí karet v albech a vlastní alba
+        const ab = cleanAlbums(v.ab);
+        if (Object.keys(ab).length) state.ab = ab;
         noteFates(state);
         return state;
     };
@@ -2018,6 +2021,195 @@
         .sort((a, b) => (Cards.tierIndex(b.t) - Cards.tierIndex(a.t)) || ((SB_SP_TIER[SPECIES[b.sp].tier] || 0) - (SB_SP_TIER[SPECIES[a.sp].tier] || 0))
             || (SPECIES_IDS.indexOf(a.sp) - SPECIES_IDS.indexOf(b.sp)) || (Cards.styleNo(a.s) - Cards.styleNo(b.s)) || (a.key < b.key ? -1 : 1));
 
+    // --- Oddíl 35: pořadí karet v albu a vlastní alba (přání hráče 6. 12. 2026, docs/SOVICKA.md oddíl 35) ---
+    // Hráč si karty v albu přeskládá přetažením a může si založit vlastní alba s názvem a barvou kůže. Vlastní album je jen výběr
+    // (odkazy na karty), karta se nekopíruje a může být ve více albech. state.ab = {
+    //   o: { tvorove | sbirka: { k: [klíče karet v pořadí], t: čas úpravy } }   vlastní pořadí vestavěných alb (prázdné k = automaticky),
+    //   v: { <id alba>: { n název, c barva kůže, k: [klíče karet], t čas úpravy, z čas založení } },
+    //   x: { <id alba>: čas smazání } }   náhrobky smazaných alb, ať se po sloučení zařízení nevrátí.
+    // Klíč karty: t:<id tvora> (karta tvora), t:<id tvora>:<e|f1–f4> (karta vejce či fáze, oddíl 30), b:<klíč sbírky> (Sbírka karet).
+    // Sloučení zařízení: pořadí i každé album podle novější úpravy, smazání vyhrává nad starší úpravou. Karty, které už nejsou
+    // (tvor předaný, karta ze sbírky ořezaná), se při zobrazení vynechají a při další úpravě alba zmizí ze stavu.
+    const ALBUM_CARD_KEY = /^(t:[a-z0-9-]{1,40}(:(e|f[1-4]))?|b:(liga|mistr|serie|dnes-serie|zlata)\|[a-z0-9-]{1,40}#[0-4])$/;
+    const ALBUM_ID = /^a[a-z0-9]{3,23}$/;
+    const ALBUM_TABS = ['tvorove', 'sbirka'];
+    const ALBUM_MAX = 10;
+    const ALBUM_CARDS = 300;
+    const ALBUM_ORDER_MAX = 3000;
+    const ALBUM_NAME_MAX = 24;
+    const ALBUM_TOMBS = 60;
+    // Barvy kůže desek (src/input.css .hn-book-<barva>); první je výchozí
+    const ALBUM_COLORS = { zelena: 'Lahvově zelená', vinova: 'Vínová', modra: 'Půlnoční modrá', hneda: 'Oříšková', medova: 'Medová', svestkova: 'Švestková' };
+    const ALBUM_COLOR_IDS = Object.keys(ALBUM_COLORS);
+    // Barva vestavěných alb
+    const ALBUM_BUILTIN_COLOR = { tvorove: 'zelena', sbirka: 'vinova' };
+    const cleanAlbumName = (text) => (typeof text === 'string' ? text.replace(/[^\p{L}\p{N} .,'!?&()-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, ALBUM_NAME_MAX).trim() : '');
+    const cleanAlbumKeys = (raw, max) => {
+        if (!Array.isArray(raw)) return [];
+        const seen = new Set();
+        for (const key of raw.slice(0, max * 2)) {
+            if (typeof key !== 'string' || !ALBUM_CARD_KEY.test(key) || seen.has(key)) continue;
+            seen.add(key);
+            if (seen.size >= max) break;
+        }
+        return [...seen];
+    };
+    const cleanAlbums = (raw) => {
+        const out = {};
+        if (!isObject(raw)) return out;
+        const o = {};
+        if (isObject(raw.o)) for (const tab of ALBUM_TABS) {
+            const e = raw.o[tab];
+            if (isObject(e) && num(e.t, 1e13)) o[tab] = { k: cleanAlbumKeys(e.k, ALBUM_ORDER_MAX), t: num(e.t, 1e13) };
+        }
+        const x = {};
+        if (isObject(raw.x)) {
+            Object.entries(raw.x).filter(([id, t]) => ALBUM_ID.test(id) && num(t, 1e13)).sort((p, q) => q[1] - p[1]).slice(0, ALBUM_TOMBS).forEach(([id, t]) => { x[id] = num(t, 1e13); });
+        }
+        const v = {};
+        if (isObject(raw.v)) {
+            const list = Object.entries(raw.v).filter(([id, a]) => ALBUM_ID.test(id) && isObject(a) && cleanAlbumName(a.n) && num(a.t, 1e13) && !(x[id] >= num(a.t, 1e13)));
+            list.sort((p, q) => ((num(p[1].z, 1e13) || num(p[1].t, 1e13)) - (num(q[1].z, 1e13) || num(q[1].t, 1e13))) || (p[0] < q[0] ? -1 : 1));
+            for (const [id, a] of list.slice(0, ALBUM_MAX)) {
+                v[id] = { n: cleanAlbumName(a.n), c: ALBUM_COLOR_IDS.includes(a.c) ? a.c : ALBUM_COLOR_IDS[0], k: cleanAlbumKeys(a.k, ALBUM_CARDS), t: num(a.t, 1e13), z: num(a.z, 1e13) || num(a.t, 1e13) };
+            }
+        }
+        if (Object.keys(o).length) out.o = o;
+        if (Object.keys(v).length) out.v = v;
+        if (Object.keys(x).length) out.x = x;
+        return out;
+    };
+    const mergeAlbums = (a, b) => {
+        const A = a || {};
+        const B = b || {};
+        const out = { o: {}, v: {}, x: { ...(B.x || {}) } };
+        for (const [id, t] of Object.entries(A.x || {})) out.x[id] = Math.max(out.x[id] || 0, t);
+        for (const tab of ALBUM_TABS) {
+            const p = A.o && A.o[tab];
+            const q = B.o && B.o[tab];
+            const win = p && q ? (q.t > p.t ? q : p) : p || q;
+            if (win) out.o[tab] = clone(win);
+        }
+        for (const id of new Set([...Object.keys(A.v || {}), ...Object.keys(B.v || {})])) {
+            const p = A.v && A.v[id];
+            const q = B.v && B.v[id];
+            const win = p && q ? (q.t > p.t || (q.t === p.t && JSON.stringify(q) > JSON.stringify(p)) ? q : p) : p || q;
+            if (!(out.x[id] >= win.t)) out.v[id] = clone(win);
+        }
+        return cleanAlbums(out);
+    };
+    // Vlastní alba v pořadí záložek (podle založení): [{ id, n, c, k, t, z }]
+    const customAlbums = (state) => Object.entries((state.ab && state.ab.v) || {}).map(([id, a]) => ({ id, ...a })).sort((p, q) => (p.z - q.z) || (p.id < q.id ? -1 : 1));
+    const isCustomAlbum = (state, id) => Boolean(state.ab && state.ab.v && has(state.ab.v, id));
+    // Klíč karty v albu podle místa karty: tvor (id, ck) nebo Sbírka karet (sb)
+    const albumCardKey = (item) => (item && item.sb ? `b:${item.sb}` : item && item.id ? `t:${item.id}${item.ck ? `:${item.ck}` : ''}` : '');
+    // Existuje karta ještě? (tvor ve stavu, záznam ve sbírce)
+    const albumKeyLive = (state, key) => (key.startsWith('b:') ? Boolean(state.sb && has(state.sb, key.slice(2))) : Boolean(state.c[key.split(':')[1]]));
+    const ownerOf = (key) => (key.startsWith('t:') ? key.split(':')[1] : '');
+    // Pořadí karet: uložené pořadí (bez karet, které už nejsou), nové karty za poslední kartu téhož tvora (řada vývoje zůstane
+    // pohromadě), jinak na konec v automatickém pořadí. defaults = klíče v automatickém pořadí. Prázdné uložené pořadí = automaticky.
+    const arrange = (defaults, saved) => {
+        if (!saved || !saved.length) return [...defaults];
+        const live = new Set(defaults);
+        const out = saved.filter(key => live.has(key));
+        const placed = new Set(out);
+        for (const key of defaults) {
+            if (placed.has(key)) continue;
+            const owner = ownerOf(key);
+            let at = -1;
+            if (owner) for (let i = out.length - 1; i >= 0; i--) if (ownerOf(out[i]) === owner) { at = i; break; }
+            if (at >= 0) out.splice(at + 1, 0, key); else out.push(key);
+            placed.add(key);
+        }
+        return out;
+    };
+    // Pořadí karet alba: vestavěné (tvorove, sbirka) z automatického pořadí defaults, vlastní album = jeho karty, které ještě existují
+    const albumOrder = (state, tab, defaults = []) => {
+        if (ALBUM_TABS.includes(tab)) return arrange(defaults, state.ab && state.ab.o && state.ab.o[tab] ? state.ab.o[tab].k : []);
+        const a = state.ab && state.ab.v && state.ab.v[tab];
+        return a ? a.k.filter(key => albumKeyLive(state, key)) : [];
+    };
+    const albumsWith = (state, key) => customAlbums(state).filter(a => a.k.includes(key)).map(a => a.id);
+    const ensureAb = (state) => { state.ab = state.ab || {}; return state.ab; };
+    const albumDone = (state) => { const ab = cleanAlbums(state.ab); if (Object.keys(ab).length) state.ab = ab; else delete state.ab; return state; };
+    // Přeskládání: keys = nové pořadí (celé album, jak ho hráč vidí)
+    const setAlbumOrder = (input, tab, keys, now = Date.now()) => {
+        const state = parse(input);
+        const list = cleanAlbumKeys(keys, ALBUM_ORDER_MAX).filter(key => albumKeyLive(state, key));
+        if (ALBUM_TABS.includes(tab)) {
+            const ab = ensureAb(state);
+            ab.o = ab.o || {};
+            ab.o[tab] = { k: list, t: now };
+        } else {
+            if (!isCustomAlbum(state, tab)) return { state, ok: false, reason: 'Album už není.' };
+            const a = state.ab.v[tab];
+            const mine = new Set(a.k);
+            a.k = [...list.filter(key => mine.has(key)), ...a.k.filter(key => !list.includes(key) && albumKeyLive(state, key))];
+            a.t = now;
+        }
+        return { state: albumDone(state), ok: true };
+    };
+    // Seřadit automaticky: vestavěné album zapomene vlastní pořadí; vlastní album se seřadí podle automatického pořadí defaults
+    const autoAlbumOrder = (input, tab, defaults = [], now = Date.now()) => {
+        const state = parse(input);
+        if (ALBUM_TABS.includes(tab)) {
+            const ab = ensureAb(state);
+            ab.o = ab.o || {};
+            ab.o[tab] = { k: [], t: now };
+            return { state: albumDone(state), ok: true };
+        }
+        if (!isCustomAlbum(state, tab)) return { state, ok: false, reason: 'Album už není.' };
+        const a = state.ab.v[tab];
+        const rank = new Map(defaults.map((key, i) => [key, i]));
+        a.k = a.k.filter(key => albumKeyLive(state, key)).sort((p, q) => (rank.has(p) ? rank.get(p) : 1e9) - (rank.has(q) ? rank.get(q) : 1e9));
+        a.t = now;
+        return { state: albumDone(state), ok: true };
+    };
+    const createAlbum = (input, name, color, now = Date.now()) => {
+        const state = parse(input);
+        const n = cleanAlbumName(name);
+        if (!n) return { state, ok: false, reason: 'Napiš název alba.' };
+        if (customAlbums(state).length >= ALBUM_MAX) return { state, ok: false, reason: `Vlastních alb může být nejvýš ${ALBUM_MAX}.` };
+        const ab = ensureAb(state);
+        ab.v = ab.v || {};
+        let id = `a${now.toString(36)}${(hash(`${state.me}|${state.seed}|${now}`) % 46656).toString(36)}`.slice(0, 24);
+        while (has(ab.v, id) || (ab.x && has(ab.x, id))) id = `${id.slice(0, 22)}${(hash(id) % 36).toString(36)}`;
+        ab.v[id] = { n, c: ALBUM_COLOR_IDS.includes(color) ? color : ALBUM_COLOR_IDS[0], k: [], t: now, z: now };
+        return { state: albumDone(state), ok: true, id };
+    };
+    const editAlbum = (input, id, name, color, now = Date.now()) => {
+        const state = parse(input);
+        if (!isCustomAlbum(state, id)) return { state, ok: false, reason: 'Album už není.' };
+        const n = cleanAlbumName(name);
+        if (!n) return { state, ok: false, reason: 'Napiš název alba.' };
+        const a = state.ab.v[id];
+        a.n = n;
+        if (ALBUM_COLOR_IDS.includes(color)) a.c = color;
+        a.t = now;
+        return { state: albumDone(state), ok: true };
+    };
+    // Smazání alba: karty zůstanou v Mých tvorech a ve Sbírce karet (album je jen výběr)
+    const deleteAlbum = (input, id, now = Date.now()) => {
+        const state = parse(input);
+        if (!isCustomAlbum(state, id)) return { state, ok: false, reason: 'Album už není.' };
+        delete state.ab.v[id];
+        state.ab.x = { ...(state.ab.x || {}), [id]: now };
+        return { state: albumDone(state), ok: true };
+    };
+    // Přidat kartu do vlastního alba (na konec) nebo ji z něj vyjmout (on = false)
+    const albumCard = (input, id, key, on = true, now = Date.now()) => {
+        const state = parse(input);
+        if (!isCustomAlbum(state, id)) return { state, ok: false, reason: 'Album už není.' };
+        if (typeof key !== 'string' || !ALBUM_CARD_KEY.test(key) || (on && !albumKeyLive(state, key))) return { state, ok: false, reason: 'Tuhle kartu do alba dát nejde.' };
+        const a = state.ab.v[id];
+        const live = a.k.filter(k => albumKeyLive(state, k));
+        if (on && live.includes(key)) return { state, ok: true, same: true };
+        if (on && live.length >= ALBUM_CARDS) return { state, ok: false, reason: `V jednom albu může být nejvýš ${ALBUM_CARDS} karet.` };
+        a.k = on ? [...live, key] : live.filter(k => k !== key);
+        a.t = now;
+        return { state: albumDone(state), ok: true };
+    };
+
     // --- Půlnoční výzva (midnight.js, napojení app.js): Novoroční vejce jednou za Silvestr ---
     // Klíč odměny pulnoc|<rok Silvestra>, takže jen jednou i na více zařízeních (sloučení bere klíče odměn). ctx: { today, season (rok,
     // kdy byl Silvestr), now }. Vejce jde do prázdného hnízda a Mudrlant k němu přidá 2 dečky na první zahřátí; jinak čeká ve skladu
@@ -3234,6 +3426,9 @@
         if (Object.keys(sbb).length) out.sbb = sbb;
         const bh = [a.bh, b.bh].filter(Boolean).sort((p, q) => q.t - p.t)[0];
         if (bh) out.bh = clone(bh);
+        // Oddíl 35: pořadí v albech a vlastní alba podle novější úpravy, smazání vyhrává nad starší úpravou
+        const ab = mergeAlbums(a.ab, b.ab);
+        if (Object.keys(ab).length) out.ab = ab;
         trimGrants(out);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01', now);
         return out;
@@ -5014,6 +5209,9 @@
         MARKET_F_STEPS, MARKET_N_MAX, MARKET_KINDS, AUCTION_DAYS, AUCTION_START_MIN, AUCTION_STEP_MIN, AUCTION_STEP_PCT, AUCTION_SNIPE_MIN, AUCTION_EXTEND_H,
         marketKind, cleanMode, auctionStep, minBid, cardEscrow, sbHidden, marketLimits, cardSpecial, cleanCardSrc, marketCardList, canMarketCard, cardKey, cardInfo,
         prepareCardMarket, cardOut, cardMark, cardFromPayload, cleanSbb, mergeSbb, cleanHolds, holdsOf, heldFeathers, setHolds, bidHold, canHouse, houseReason, canBuy, canBid,
-        marketHistoryLocal, arrive, marketable
+        marketHistoryLocal, arrive, marketable,
+        // Oddíl 35: pořadí karet v albu a vlastní alba
+        ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
+        albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard
     };
 });

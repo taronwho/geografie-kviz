@@ -176,7 +176,8 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             assert.equal(info.pockets[0].id, 'tvor', 'nejdřív hnízdo');
             assert.equal(info.pockets[1].id, 's01', 'pak les podle vylíhnutí');
             assert.equal(await tab.textContent('#dialog-overlay [data-binder-page-no]'), `Strana 1 z ${info.pages}`);
-            assert.equal(await tab.$('#dialog-overlay [data-binder-prev][disabled]') !== null, true);
+            // Před první stranou je titulní list alba (oddíl 35), šipka zpět ho ukáže
+            assert.equal(await tab.$('#dialog-overlay [data-binder-prev][disabled]'), null);
             await waitDrawn(tab);
             // Líně: kreslí se jen viditelný list (a tiše další), ne celé album
             const drawn = await tab.evaluate(() => window.MudrlantNestBinder.cache.size);
@@ -448,6 +449,191 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         });
     }
 
+    // Oddíl 35 (přání hráče 6. 12. 2026): kožené album přes celou výšku, titulní list s erbem, přeskládání karet přetažením
+    // (podržet, táhnout, u okraje listu se list otočí), vlastní alba (založit, přidat kartu přetažením na záložku i z vyjmuté karty,
+    // přejmenovat a změnit barvu, Seřadit automaticky, smazat s potvrzením; karty zůstanou ve sbírce). Skutečné obrázky alba.
+    const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+    const pocketKeys = (tab) => tab.$$eval('#dialog-overlay [data-binder-page]:last-child [data-pocket]', els => els.map(el => el.dataset.albumCard || el.dataset.collectionCard));
+    const centerOf = (tab, selector) => tab.$eval(selector, el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.right, top: r.top, bottom: r.bottom }; });
+    const settled = (tab) => tab.waitForTimeout(700);
+    for (const [viewport, colorScheme, motion] of [[{ width: 360, height: 640 }, 'light', 'reduce'], [{ width: 390, height: 780 }, 'dark', 'no-preference']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`kožené album: titulní list, přetažení karty, vlastní album (${label})`, async () => {
+            const { context, tab, problems } = await open({ viewport, colorScheme, reducedMotion: motion });
+            await openNest(tab);
+            await openAlbum(tab);
+            await waitDrawn(tab);
+            await settled(tab);
+            // Okno přes celou výšku, kožené desky s rohy a kroužky, list s číslem strany, kožené záložky
+            const look = await tab.evaluate(() => {
+                const panel = document.querySelector('#dialog-overlay').firstElementChild;
+                const rings = document.querySelector('[data-binder-rings]').getBoundingClientRect();
+                const page = document.querySelector('[data-binder-view] .hn-binder-page:last-child').getBoundingClientRect();
+                return { full: panel.getBoundingClientRect().height / innerHeight, corners: document.querySelectorAll('.hn-book-cover > .hn-book-corner').length, rings: rings.width > 10 && rings.height > 60, ringsOnPage: rings.right > page.left && rings.left < page.left, no: document.querySelector('[data-binder-view] .hn-binder-page:last-child .hn-page-no').textContent, tabs: [...document.querySelectorAll('[data-album-tabs] [data-album-tab]')].map(el => el.dataset.albumTab) };
+            });
+            assert.ok(look.full > 0.95, `okno přes celou výšku (${look.full})`);
+            assert.equal(look.corners, 4);
+            assert.ok(look.rings && look.ringsOnPage, 'kroužky procházejí levým okrajem listu');
+            assert.equal(look.no, '1');
+            assert.deepEqual(look.tabs, ['tvorove', 'sbirka']);
+            await assertFits(tab, `${label}: kniha`);
+            await shot(tab, `album2-kniha-${viewport.width}-${colorScheme}`);
+            // Titulní list: šipka zpět před první stranou
+            await tab.click('#dialog-overlay [data-binder-prev]');
+            await tab.waitForFunction(() => document.querySelector('[data-binder]').dataset.binderPage === '-1');
+            await settled(tab);
+            assert.equal((await tab.textContent('#dialog-overlay [data-binder-page]:last-child .hn-book-erb-name')).trim(), 'Mí tvorové');
+            assert.equal(await tab.textContent('#dialog-overlay [data-binder-page-no]'), 'Titulní list');
+            assert.ok(await tab.$('#dialog-overlay [data-binder-prev][disabled]'));
+            await shot(tab, `album2-titul-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-binder-next]');
+            await tab.waitForFunction(() => document.querySelector('[data-binder]').dataset.binderPage === '0');
+            await waitDrawn(tab);
+            await settled(tab);
+            // Přetažení: podržet první kartu, táhnout na třetí kapsu, pustit (vložit a posunout)
+            const first = await pocketKeys(tab);
+            const a = await centerOf(tab, '#dialog-overlay [data-binder-page]:last-child [data-pocket="0"]');
+            const b = await centerOf(tab, '#dialog-overlay [data-binder-page]:last-child [data-pocket="2"]');
+            await tab.mouse.move(a.x, a.y);
+            await tab.mouse.down();
+            await tab.waitForTimeout(450);
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-binder]', 'data-dragging'), '1', 'po podržení se karta zvedne');
+            await tab.mouse.move((a.x + b.x) / 2, b.y, { steps: 4 });
+            await tab.mouse.move(b.x, b.y, { steps: 6 });
+            await tab.waitForTimeout(300);
+            assert.ok(await tab.$('#dialog-overlay .hn-drag-ghost img'), 'zvednutá karta jde za prstem');
+            assert.ok(await tab.$('#dialog-overlay [data-pocket="2"].hn-pocket-lifted'), 'karty se posunuly, prázdná kapsa svítí');
+            await shot(tab, `album2-tazeni-${viewport.width}-${colorScheme}`);
+            await tab.mouse.up();
+            await settled(tab);
+            assert.equal(await tab.$('#dialog-overlay [data-binder-zoom]'), null, 'puštění kartu nezvětší');
+            const moved = await pocketKeys(tab);
+            assert.deepEqual(moved.slice(0, 3), [first[1], first[2], first[0]]);
+            let s = await nestState(tab);
+            assert.deepEqual(s.ab.o.tvorove.k.slice(0, 3).map(k => k.slice(2)), [first[1], first[2], first[0]], 'pořadí se uložilo');
+            // Klepnutí dál kartu zvětší
+            await tab.click('#dialog-overlay [data-binder-page]:last-child [data-pocket="0"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-act="add"]');
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay [data-binder-zoom]', { state: 'detached' });
+            // Tažení k pravému okraji listu: list se otočí, karta se pustí na druhé straně
+            const per = (await binderInfo(tab)).layout === '3x3' ? 9 : 6;
+            const view = await centerOf(tab, '#dialog-overlay [data-binder-view]');
+            const c0 = await centerOf(tab, '#dialog-overlay [data-binder-page]:last-child [data-pocket="0"]');
+            const carried = (await pocketKeys(tab))[0];
+            await tab.mouse.move(c0.x, c0.y);
+            await tab.mouse.down();
+            await tab.waitForTimeout(450);
+            await tab.mouse.move(view.r - 8, view.y, { steps: 8 });
+            await tab.waitForFunction(() => document.querySelector('[data-binder]').dataset.binderPage === '1', null, { timeout: 5000 });
+            await tab.waitForTimeout(350);
+            const drop = await centerOf(tab, `#dialog-overlay [data-binder-page]:last-child [data-slot="${per + 1}"]`);
+            await tab.mouse.move(drop.x, drop.y, { steps: 6 });
+            await tab.waitForTimeout(250);
+            await tab.mouse.up();
+            await settled(tab);
+            s = await nestState(tab);
+            assert.equal(s.ab.o.tvorove.k.indexOf(`t:${carried}`), per + 1, 'karta je na druhé straně');
+            await assertFits(tab, `${label}: po přetažení`);
+            // Vlastní album: záložka s plusem, název a barva desek
+            await tab.click('#dialog-overlay [data-album-new]');
+            await tab.waitForSelector('#dialog-overlay [data-album-form]');
+            await tab.fill('#album-name', '  Moje   nejvzácnější  ');
+            await tab.click('#dialog-overlay .hn-book-swatch.hn-book-modra');
+            await assertFits(tab, `${label}: nové album`);
+            await shot(tab, `album2-nove-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-album-form] [type="submit"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="vlastni"] [data-binder-empty]');
+            s = await nestState(tab);
+            const [id] = Object.keys(s.ab.v);
+            assert.deepEqual({ n: s.ab.v[id].n, c: s.ab.v[id].c, k: s.ab.v[id].k }, { n: 'Moje nejvzácnější', c: 'modra', k: [] });
+            assert.equal(await tab.getAttribute(`#dialog-overlay [data-album-tab="${id}"]`, 'aria-selected'), 'true');
+            await assertFits(tab, `${label}: prázdné vlastní album`);
+            await shot(tab, `album2-vlastni-prazdne-${viewport.width}-${colorScheme}`);
+            // Přidat kartu přetažením na záložku vlastního alba (z Mých tvorů)
+            await tab.click('#dialog-overlay [data-album-tab="tvorove"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-binder-page]');
+            await waitDrawn(tab);
+            const give = (await pocketKeys(tab))[1];
+            // Album si pamatuje stranu (kapsy se číslují v celém albu): druhá karta na zobrazené straně
+            const g = await tab.$$eval('#dialog-overlay [data-binder-page]:last-child [data-pocket]', els => { const r = els[1].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+            const tabEl = await centerOf(tab, `#dialog-overlay [data-album-drop="${id}"]`);
+            await tab.mouse.move(g.x, g.y);
+            await tab.mouse.down();
+            await tab.waitForTimeout(450);
+            await tab.mouse.move(tabEl.x, tabEl.y, { steps: 10 });
+            await tab.waitForTimeout(200);
+            assert.ok(await tab.$(`#dialog-overlay [data-album-drop="${id}"].hn-tab-drop`), 'záložka svítí');
+            await shot(tab, `album2-na-zalozku-${viewport.width}-${colorScheme}`);
+            await tab.mouse.up();
+            await settled(tab);
+            s = await nestState(tab);
+            assert.deepEqual(s.ab.v[id].k, [`t:${give}`]);
+            // Přidat kartu z vyjmuté karty (výběr alb)
+            const take = (await pocketKeys(tab))[2];
+            await tab.click(`#dialog-overlay [data-binder-page]:last-child [data-album-card="${take}"]:not([data-album-ck])`);
+            await tab.click('#dialog-overlay [data-zoom-act="add"]');
+            await tab.waitForSelector(`#dialog-overlay [data-zoom-pick] [data-pick-album="${id}"][aria-pressed="false"]`);
+            await tab.click(`#dialog-overlay [data-pick-album="${id}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-zoom-pick] [data-pick-album="${id}"][aria-pressed="true"]`);
+            await shot(tab, `album2-pridat-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-zoom-act="done"]');
+            await tab.keyboard.press('Escape');
+            s = await nestState(tab);
+            assert.deepEqual(s.ab.v[id].k, [`t:${give}`, `t:${take}`]);
+            // Vlastní album s kartami (a karta ze Sbírky karet by šla stejně)
+            await tab.click(`#dialog-overlay [data-album-tab="${id}"]`);
+            await tab.waitForSelector('#dialog-overlay [data-binder="vlastni"][data-binder-count="2"] [data-binder-page]');
+            await waitDrawn(tab);
+            await settled(tab);
+            assert.deepEqual(await pocketKeys(tab), [give, take]);
+            await assertFits(tab, `${label}: vlastní album`);
+            await shot(tab, `album2-vlastni-${viewport.width}-${colorScheme}`);
+            // Přejmenovat a změnit barvu
+            await tab.click('#dialog-overlay [data-album-menu]');
+            await tab.waitForSelector('#dialog-overlay [data-album-sheet]');
+            await shot(tab, `album2-nabidka-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-album-do="edit"]');
+            await tab.fill('#album-name', 'Zlaté kousky');
+            await tab.click('#dialog-overlay .hn-book-swatch.hn-book-medova');
+            await tab.click('#dialog-overlay [data-album-form] [type="submit"]');
+            await tab.waitForSelector(`#dialog-overlay [data-album-tab="${id}"].hn-book-medova`);
+            assert.equal((await tab.textContent(`#dialog-overlay [data-album-tab="${id}"]`)).trim(), 'Zlaté kousky');
+            // Seřadit automaticky (podle Mých tvorů)
+            await tab.click('#dialog-overlay [data-album-menu]');
+            await tab.click('#dialog-overlay [data-album-do="auto"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="vlastni"] [data-binder-page]');
+            s = await nestState(tab);
+            const rank = (k) => Number(k.slice(3));
+            assert.deepEqual(s.ab.v[id].k, [`t:${give}`, `t:${take}`].sort((x, y) => rank(x) - rank(y)));
+            // Smazat s potvrzením: karty zůstanou v Mých tvorech
+            await tab.click('#dialog-overlay [data-album-menu]');
+            await tab.click('#dialog-overlay [data-album-do="delete"]');
+            await tab.waitForSelector('#dialog-overlay [data-album-delete-sure]');
+            assert.match(await tab.textContent('#dialog-overlay'), /Karty zůstanou v Mých tvorech a ve Sbírce karet/);
+            await tab.click('#dialog-overlay [data-album-delete-sure]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"][data-binder-count="32"]');
+            s = await nestState(tab);
+            assert.deepEqual(Object.keys((s.ab && s.ab.v) || {}), []);
+            assert.equal(await tab.$(`#dialog-overlay [data-album-tab="${id}"]`), null);
+            // Seřadit automaticky v Mých tvorech: zpět podle hnízda a vylíhnutí
+            await tab.click('#dialog-overlay [data-album-menu]');
+            await tab.click('#dialog-overlay [data-album-do="auto"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-binder-page]');
+            assert.deepEqual((await pocketKeys(tab)).slice(0, 2), ['tvor', 's01']);
+            // Velké karty 2 × 2 z nabídky
+            await tab.click('#dialog-overlay [data-album-menu]');
+            await tab.click('#dialog-overlay [data-album-do="size"]');
+            await tab.waitForFunction(() => document.querySelector('[data-binder]').dataset.binderLayout === '2x2');
+            await waitDrawn(tab);
+            await settled(tab);
+            await assertFits(tab, `${label}: velké karty`);
+            await shot(tab, `album2-velke-${viewport.width}-${colorScheme}`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
     await t.test('album: bez tvorů je prázdné, bez siluet', async () => {
         const state = seeded({ count: 0 });
         delete state.c.pryc;
@@ -565,7 +751,9 @@ test('Album sbírky: řada vývoje tvora (karta vejce, karty fází, dospělý)'
             await openNest(tab);
             await openAlbum(tab);
             const order = await tab.$$eval('#dialog-overlay [data-pocket]', els => els.map(el => `${el.dataset.albumCard}|${el.dataset.albumCk || ''}`));
-            assert.deepEqual(order.slice(0, 7), ['tvor|e', 's01|e', 's01|f1', 's01|f2', 's01|f3', 's01|f4', 's01|']);
+            // Na první straně je 6 (2 × 3) nebo 9 (3 × 3) kapes; dospělý je sedmý
+            const row = ['tvor|e', 's01|e', 's01|f1', 's01|f2', 's01|f3', 's01|f4', 's01|'];
+            assert.deepEqual(order.slice(0, 7), row.slice(0, Math.min(7, order.length)));
             assert.equal(await tab.$eval('#dialog-overlay [data-binder]', el => el.dataset.binderCount), String(1 + 6 + 3));
             await waitDrawn(tab);
             await assertFits(tab, `${label}: řada v albu`);
