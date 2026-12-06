@@ -22,7 +22,10 @@
         { id: 'extremni', name: 'Extrémně vzácná', color: '#ff6fb5' },
         { id: 'neuveritelna', name: 'Neuvěřitelně vzácná', color: '#36e0d0' },
         // Mega vzácná (1. 12. 2026, přání hráče): nad vším, štítek duhový přechod (src/input.css .hn-tier-mega), odhalení nejdramatičtější
-        { id: 'mega', name: 'Mega vzácná', color: '#ffd36a' }
+        { id: 'mega', name: 'Mega vzácná', color: '#ffd36a' },
+        // Luxusní (6. 12. 2026, přání hráče): samostatná nejvyšší skupina, deset střídmých materiálů (nest-card-luxus.js), šance 0,01 %
+        // u každého tvora; štítek kovový přechod (src/input.css .hn-tier-luxus), odhalení s pomalým kovovým odleskem
+        { id: 'luxus', name: 'Luxusní', color: '#d8c8a0' }
     ];
     const TIER_IDS = TIERS.map(t => t.id);
     const tierIndex = (id) => TIER_IDS.indexOf(id);
@@ -30,7 +33,7 @@
     // Rub karty podle vzácnosti (přání hráče 1. 12. 2026, docs/OBRAZKY.md č. 1960–1968): rub napoví vzácnost už při příletu. Jediné
     // místo, kde se rub vybírá: id obrázku, CSS třídy (src/input.css .hn-card-back-<id>) a cesta. Od Legendární jemný třpyt
     // (.hn-card-back-shine). Neznámá vzácnost = starý společný rub karta-rub.webp (č. 1581).
-    const BACK_SHINE = ['legendarni', 'extremni', 'neuveritelna', 'mega'];
+    const BACK_SHINE = ['legendarni', 'extremni', 'neuveritelna', 'mega', 'luxus'];
     const backOf = (tier) => {
         if (!TIER_IDS.includes(tier)) return { id: 'karta-rub', cls: 'hn-card-back', src: 'icons/textury/karta-rub.webp', shine: false };
         const shine = BACK_SHINE.includes(tier);
@@ -74,13 +77,59 @@
         zrcadla: 'mega', // 32 Zrcadlový labyrint
         bourka: 'mega', // 33 Bouřkové nebe
         vodopad: 'mega', // 34 Duhový vodopád
-        strom: 'mega' // 35 Strom života
+        strom: 'mega', // 35 Strom života
+        // Rozšíření 6. 12. 2026 (přání hráče: víc stylů v každé vzácnosti); čísla 36–45 mají vaječné styly
+        hory: 'zakladni', // 46 Základní · Hory
+        more: 'zakladni', // 47 Základní · Moře
+        snih: 'zakladni', // 48 Základní · Sníh
+        pole: 'zakladni', // 49 Základní · Pole
+        noc: 'zakladni', // 50 Základní · Noc
+        modrotisk: 'obycejna', // 51 Modrotisk
+        ubrus: 'obycejna', // 52 Kostkovaný ubrus
+        origami: 'obycejna', // 53 Origami
+        tabule: 'obycejna', // 54 Školní tabule
+        lidovy: 'obycejna', // 55 Lidový ornament
+        kaleidoskop: 'epicka', // 56 Kaleidoskop
+        neon: 'epicka', // 57 Neonová noc
+        porcelan: 'epicka', // 58 Modrý porcelán
+        pavi: 'epicka', // 59 Paví pera
+        lucerny: 'epicka', // 60 Papírové lucerny
+        opal: 'legendarni', // 61 Opál
+        smaragd: 'legendarni', // 62 Smaragdová fólie
+        ohnostroj: 'legendarni', // 63 Ohňostroj
+        zlatylist: 'legendarni', // 64 Zlatý list
+        hranol: 'legendarni', // 65 Duhový hranol
+        lava: 'extremni', // 66 Lávový proud
+        hlubina: 'extremni', // 67 Svítící hlubina
+        ledovec: 'extremni', // 68 Ledovcová jeskyně
+        koraly: 'extremni', // 69 Korálový útes
+        fatamorgana: 'extremni', // 70 Fata morgána
+        cernadira: 'neuveritelna', // 71 Černá díra
+        zatmeni: 'neuveritelna', // 72 Zatmění Slunce
+        supernova: 'neuveritelna', // 73 Supernova
+        prstence: 'neuveritelna', // 74 Prstence Saturnu
+        kometa: 'neuveritelna', // 75 Kometa
+        // Luxusní 76–85 (materiály, nest-card-luxus.js)
+        chrom: 'luxus', // 76 Černý chrom
+        zlato: 'luxus', // 77 Zlato
+        stribro: 'luxus', // 78 Stříbro
+        platina: 'luxus', // 79 Platina
+        obsidian: 'luxus', // 80 Obsidián
+        perlet: 'luxus', // 81 Perleť
+        ruzovezlato: 'luxus', // 82 Růžové zlato
+        karbon: 'luxus', // 83 Karbon
+        mramor: 'luxus', // 84 Mramor se zlatem
+        titan: 'luxus' // 85 Titan
     };
     // Pořadí stylů (číslo návrhu): stejné pořadí na všech zařízeních pro los uvnitř vzácnosti a pro album
     const STYLE_NO = {
         list: 1, cokolada: 2, souhvezdi: 3, kronika: 4, folie: 5, znamka: 6, sesit: 7, noviny: 8, kolaz: 9, pas: 10, mapa: 11, linoryt: 12, vysivka: 13,
         akvarel: 14, akvarium: 15, mraz: 16, vitraz: 17, mozaika: 18, hologram: 19, razba: 20, les: 21, louka: 22, nebe: 23, drevo: 24, papir: 25,
-        polarni: 26, jantar: 27, geoda: 28, klenot: 29, koruna: 30, mlhovina: 31, zrcadla: 32, bourka: 33, vodopad: 34, strom: 35
+        polarni: 26, jantar: 27, geoda: 28, klenot: 29, koruna: 30, mlhovina: 31, zrcadla: 32, bourka: 33, vodopad: 34, strom: 35,
+        hory: 46, more: 47, snih: 48, pole: 49, noc: 50, modrotisk: 51, ubrus: 52, origami: 53, tabule: 54, lidovy: 55,
+        kaleidoskop: 56, neon: 57, porcelan: 58, pavi: 59, lucerny: 60, opal: 61, smaragd: 62, ohnostroj: 63, zlatylist: 64, hranol: 65,
+        lava: 66, hlubina: 67, ledovec: 68, koraly: 69, fatamorgana: 70, cernadira: 71, zatmeni: 72, supernova: 73, prstence: 74, kometa: 75,
+        chrom: 76, zlato: 77, stribro: 78, platina: 79, obsidian: 80, perlet: 81, ruzovezlato: 82, karbon: 83, mramor: 84, titan: 85
     };
     const STYLE_IDS = Object.keys(STYLE_NO).sort((a, b) => STYLE_NO[a] - STYLE_NO[b]);
     // ===== Vaječné styly (docs/SOVICKA.md oddíl 30, přání hráče 1. 12. 2026): jen pro karty vzácných vajec, různá hnízda. Taky JEDINÁ
@@ -107,13 +156,14 @@
     const eggStylesIn = (tier) => EGG_STYLE_IDS.filter(id => tierOf(id) === tier);
 
     // Šance v % podle vzácnosti tvora (každý sloupec = 100 %), pořadí jako TIERS. Mega vzácná (1. 12. 2026): sova běžná 1 : 20 000,
-    // sova vzácná 1 : 5 000, super tvor 1 : 2 500, vzácná barva 1 : 1 250, třpytivá barva či vzor 1 : 333; ubrala se jen Extrémně vzácné
+    // sova vzácná 1 : 5 000, super tvor 1 : 2 500, vzácná barva 1 : 1 250, třpytivá barva či vzor 1 : 333; ubrala se jen Extrémně vzácné.
+    // Luxusní (6. 12. 2026): u každého tvora stejně 0,01 % (1 : 10 000); ubralo se jen nejběžnější vzácnosti sloupce (Základní, u třpytivé Obyčejné)
     const CLASSES = {
-        sova: { name: 'Sova běžná', chances: [55, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005] },
-        sovaVzacna: { name: 'Sova vzácná', chances: [35, 28, 20, 10, 5, 1.6, 0.28, 0.1, 0.02] },
-        super: { name: 'Super tvor, běžná barva', chances: [20, 25, 25, 16, 9.5, 3.6, 0.66, 0.2, 0.04] },
-        barva: { name: 'Super tvor, vzácná barva', chances: [10, 18, 25, 24, 15, 6.5, 1.12, 0.3, 0.08] },
-        trpyt: { name: 'Třpytivá barva nebo vzor', chances: [0, 5, 20, 30, 25, 15, 3.2, 1.5, 0.3] }
+        sova: { name: 'Sova běžná', chances: [54.99, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005, 0.01] },
+        sovaVzacna: { name: 'Sova vzácná', chances: [34.99, 28, 20, 10, 5, 1.6, 0.28, 0.1, 0.02, 0.01] },
+        super: { name: 'Super tvor, běžná barva', chances: [19.99, 25, 25, 16, 9.5, 3.6, 0.66, 0.2, 0.04, 0.01] },
+        barva: { name: 'Super tvor, vzácná barva', chances: [9.99, 18, 25, 24, 15, 6.5, 1.12, 0.3, 0.08, 0.01] },
+        trpyt: { name: 'Třpytivá barva nebo vzor', chances: [0, 4.99, 20, 30, 25, 15, 3.2, 1.5, 0.3, 0.01] }
     };
     // Vzácnost tvora: druh (bezne, vzacne, super) a u super tvora barva dospělého (bezne, vzacne, trpytiva, vzor); sova v Měsíční
     // barvě (třpytivá, docs/SOVICKA.md oddíl 27) jako třpytivý super tvor, přirozená forma sovy (forma) vzácnost nemění
@@ -339,7 +389,7 @@
     const eggClass = (eggTier, legend = false) => (eggTier !== 'super' ? 'sovaVzacna' : legend ? 'barva' : 'super');
     const EGG_CLASS_NAME = { sovaVzacna: 'Vzácné vejce', super: 'Super vzácné vejce', barva: 'Legendární vejce' };
     // Karta vejce losuje většinou z vaječných stylů (EGG_POOL), výjimečně z běžných stylů karet. Vaječné styly začínají Obyčejnou,
-    // proto se v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně a Mega vzácná vaječné styly nemají a berou běžné.
+    // proto se v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně, Mega vzácná a Luxusní vaječné styly nemají a berou běžné.
     const EGG_POOL = 0.9;
     const eggPoolChances = (cls, floor = '') => {
         const base = chancesFor(cls, floor);

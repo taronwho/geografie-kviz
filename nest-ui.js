@@ -3968,7 +3968,7 @@
                     <div class="mt-1 flex gap-1"><select data-dev-field="reveal" aria-label="Styl pro ukázku odhalení" class="${DEV_SEL}">${tiers.map(([tier, list]) => `<optgroup label="${esc(tier.name)}">${list.map(style => opt(style, Card.CARD_STYLES[style] ? Card.CARD_STYLES[style].name : style, devForm.reveal)).join('')}</optgroup>`).join('')}</select>
                     ${b('data-nest-dev="card-reveal"', 'Ukázat odhalení')}</div>
                     <p class="mt-1 text-[10px] font-black text-slate-500">Ruby karet podle vzácnosti</p>
-                    <div data-dev-backs class="grid grid-cols-9 gap-0.5">${Nest.Cards.TIERS.map(tier => `<span data-dev-back="${esc(tier.id)}" title="${esc(tier.name)}" class="relative block aspect-[5/7] overflow-hidden rounded-sm"><span class="${esc(Nest.Cards.backOf(tier.id).cls)}"></span></span>`).join('')}</div>`;
+                    <div data-dev-backs class="grid grid-cols-10 gap-0.5">${Nest.Cards.TIERS.map(tier => `<span data-dev-back="${esc(tier.id)}" title="${esc(tier.name)}" class="relative block aspect-[5/7] overflow-hidden rounded-sm"><span class="${esc(Nest.Cards.backOf(tier.id).cls)}"></span></span>`).join('')}</div>`;
             // Oddíl 30: karta vejce (i běžnému vejci či už vylíhnutému tvorovi) a karta fáze; styl Los = jako ve hře, jinak zvolený
             const extraOwn = Object.keys(state.c).filter(key => state.c[key].w !== 'memory' && (state.c[key].hatched || state.c[key].w !== 'sklad' || Nest.isSuperEgg(state.c[key].eg)));
             if (!extraOwn.includes(devForm.extraId)) devForm = { ...devForm, extraId: id && extraOwn.includes(id) ? id : extraOwn[0] || '' };

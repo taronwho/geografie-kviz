@@ -2520,13 +2520,19 @@
     };
     STYLES.koruna = { name: 'Sluneční koruna', fonts: ['cinzel', 'cormorant', 'cormorantItalic'], draw: drawSunCrown, live: 'sun', assets: { logo: 'icons/logo.webp' } };
 
-    // ---------- Styly 21–25: Základní (jedna šablona s pěti scénami) ----------
+    // ---------- Styly 21–25 a 46–50: Základní (jedna šablona s deseti scénami) ----------
     const BASIC = {
         les: { c1: '#3f7a4a', c2: '#2b5734', acc: '#e8f1df', sky: ['#dff0d8', '#b9dcb0'] },
         louka: { c1: '#d39a2c', c2: '#a8731a', acc: '#fbf0d2', sky: ['#fff6dc', '#ffe6b0'] },
         nebe: { c1: '#3d6fb0', c2: '#284f86', acc: '#e3eefb', sky: ['#8fc2f0', '#d8ecfb'] },
         drevo: { c1: '#b8642e', c2: '#8a4520', acc: '#fbe7d6', sky: ['#fff', '#fff'] },
-        papir: { c1: '#9a2f3f', c2: '#6e1f2c', acc: '#f8e3e6', sky: ['#fff', '#fff'] }
+        papir: { c1: '#9a2f3f', c2: '#6e1f2c', acc: '#f8e3e6', sky: ['#fff', '#fff'] },
+        // Styly 46–50 (6. 12. 2026): další scény stejné šablony
+        hory: { c1: '#5a6f8a', c2: '#3c4c63', acc: '#e4ebf3', sky: ['#bcd8f0', '#eef6fc'] },
+        more: { c1: '#1f8aa0', c2: '#14606f', acc: '#dff4f7', sky: ['#9fdcf0', '#e8f8fc'] },
+        snih: { c1: '#6f8fb8', c2: '#4a6890', acc: '#eaf1fa', sky: ['#cfe0f2', '#f4f8fc'] },
+        pole: { c1: '#c9772a', c2: '#94511a', acc: '#fbecd8', sky: ['#ffb27a', '#ffe6b0'] },
+        noc: { c1: '#3a3f8a', c2: '#262a63', acc: '#e6e7f7', sky: ['#1c2350', '#3a4688'] }
     };
     const basicScene = (ctx, kind, v, A) => {
         // SVG 960 × 680 vyplní okno 960 × 760 (preserveAspectRatio slice)
@@ -2558,6 +2564,41 @@
             if (A.wood) { const iw = A.wood.naturalWidth || 1; const ih = A.wood.naturalHeight || 1; const s = Math.max(960 / iw, 680 / ih); ctx.drawImage(A.wood, (960 - iw * s) / 2, (680 - ih * s) / 2, iw * s, ih * s); } else fill(ctx, '#a0683a', 0, 0, 960, 680);
             fill(ctx, 'rgba(255,220,170,.18)', 0, 0, 960, 680);
             for (const y of [170, 340, 510]) line(ctx, 0, y, 960, y, 'rgba(60,30,10,.35)', 3);
+        } else if (kind === 'hory') {
+            ctx.fillStyle = '#9fb3cc'; ctx.fill(P('M0 470 L150 250 L260 380 L380 190 L520 400 L640 230 L780 410 L900 280 L960 330 V680 H0Z'));
+            ctx.fillStyle = '#fff'; ctx.fill(P('M150 250 L120 294 L160 290 L185 300Z M380 190 L340 250 L380 240 L415 255Z M640 230 L605 285 L645 275 L675 285Z M900 280 L875 315 L905 310 L930 318Z'));
+            ctx.fillStyle = '#6f8f6a'; ctx.fill(P('M0 540 C 220 500, 420 540, 620 515 S 860 500, 960 520 V680 H0Z'));
+            ctx.fillStyle = '#577a52'; ctx.fill(P('M0 610 C 260 590, 520 620, 960 600 V680 H0Z'));
+        } else if (kind === 'more') {
+            ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(760, 150, 60, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3aa6c0'; ctx.fill(P('M0 440 H960 V680 H0Z'));
+            ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+            for (let y = 470; y < 600; y += 34) { ctx.beginPath(); for (let x = 0; x <= 960; x += 8) ctx.lineTo(x, y + Math.sin(x / 40 + y) * 6); ctx.stroke(); }
+            ctx.fillStyle = '#f0dca8'; ctx.fill(P('M0 600 C 240 570, 560 610, 960 585 V680 H0Z'));
+        } else if (kind === 'snih') {
+            ctx.fillStyle = '#ffffff'; ctx.fill(P('M0 520 C 200 470, 420 520, 600 490 S 860 470, 960 500 V680 H0Z'));
+            ctx.fillStyle = '#e3ecf7'; ctx.fill(P('M0 600 C 260 570, 520 610, 960 585 V680 H0Z'));
+            ctx.fillStyle = '#4f7a6a'; ctx.fill(P('M80 520 L130 360 L180 520Z M760 510 L820 330 L880 510Z M860 530 L900 410 L940 530Z'));
+            ctx.fillStyle = '#fff'; ctx.fill(P('M130 360 L112 420 L148 420Z M820 330 L798 400 L842 400Z'));
+            let seed = 9;
+            const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            for (let i = 0; i < 70; i++) { ctx.globalAlpha = 0.85; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(rnd() * 960, rnd() * 600, 2 + rnd() * 4, 0, Math.PI * 2); ctx.fill(); }
+            ctx.globalAlpha = 1;
+        } else if (kind === 'pole') {
+            ctx.fillStyle = '#ffd86a'; ctx.beginPath(); ctx.arc(480, 430, 110, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#e8b04a'; ctx.fill(P('M0 440 H960 V680 H0Z'));
+            ctx.strokeStyle = '#c98a2a'; ctx.lineWidth = 3;
+            for (let x = -400; x < 1400; x += 40) { ctx.beginPath(); ctx.moveTo(480, 440); ctx.lineTo(x, 680); ctx.stroke(); }
+            ctx.fillStyle = '#b87a2a';
+            for (let x = 10; x < 960; x += 22) { ctx.beginPath(); ctx.ellipse(x, 600 + (x % 3) * 6, 5, 14, 0.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (kind === 'noc') {
+            let seed = 5;
+            const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            for (let i = 0; i < 90; i++) { ctx.fillStyle = `rgba(255,255,255,${0.4 + rnd() * 0.6})`; ctx.beginPath(); ctx.arc(rnd() * 960, rnd() * 460, 1 + rnd() * 2.2, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#fff4c8'; ctx.beginPath(); ctx.arc(780, 140, 62, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = v.sky[0]; ctx.beginPath(); ctx.arc(805, 125, 56, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#2a3a52'; ctx.fill(P('M0 540 C 220 500, 420 540, 620 515 S 860 500, 960 520 V680 H0Z'));
+            ctx.fillStyle = '#1e2c40'; ctx.fill(P('M0 610 C 260 590, 520 620, 960 600 V680 H0Z'));
         } else {
             fill(ctx, '#f6eedb', 0, 0, 960, 680);
             ctx.fillStyle = v.c1; ctx.globalAlpha = 0.22;
@@ -2809,6 +2850,11 @@
         nebe: { name: 'Základní · Nebe', fonts: BASIC_FONTS, draw: drawBasic('nebe'), assets: { logo: 'icons/logo.webp' } },
         drevo: { name: 'Základní · Dřevo', fonts: BASIC_FONTS, draw: drawBasic('drevo'), assets: { logo: 'icons/logo.webp', wood: 'icons/hnizdo/textura-drevo.webp' } },
         papir: { name: 'Základní · Papír', fonts: BASIC_FONTS, draw: drawBasic('papir'), assets: { logo: 'icons/logo.webp' } },
+        hory: { name: 'Základní · Hory', fonts: BASIC_FONTS, draw: drawBasic('hory'), assets: { logo: 'icons/logo.webp' } },
+        more: { name: 'Základní · Moře', fonts: BASIC_FONTS, draw: drawBasic('more'), assets: { logo: 'icons/logo.webp' } },
+        snih: { name: 'Základní · Sníh', fonts: BASIC_FONTS, draw: drawBasic('snih'), assets: { logo: 'icons/logo.webp' } },
+        pole: { name: 'Základní · Pole', fonts: BASIC_FONTS, draw: drawBasic('pole'), assets: { logo: 'icons/logo.webp' } },
+        noc: { name: 'Základní · Noc', fonts: BASIC_FONTS, draw: drawBasic('noc'), assets: { logo: 'icons/logo.webp' } },
         noviny: {
             name: 'Mimořádné vydání', fonts: ['oldStd', 'oldStdBold', 'oldStdItalic', 'oswald', 'fraktur', 'bebas', 'playfair', 'playfairItalic', 'abril'], draw: drawNews,
             assets: { logo: 'icons/logo.webp' },

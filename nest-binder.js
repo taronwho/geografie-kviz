@@ -15,7 +15,7 @@
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const RATIO = 1512 / 1080;
     // Vzácnosti od Vzácné výš mají v kapse jemný třpyt (pořadí jako nest-cards.js TIERS)
-    const RARE = ['vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega'];
+    const RARE = ['vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega', 'luxus'];
     const GAP = 8;
     const PAD = 10;
 

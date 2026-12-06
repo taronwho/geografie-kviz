@@ -29,14 +29,17 @@
     // a září v barvě vzácnosti čím dál víc, pak se sama otočí. Jiskry vždy, od Vzácné paprsky, od Legendární pomalejší dramatičtější
     // otočení a záblesk, u nejvyšších vzácností déšť jisker (Extrémně vzácná zlatý, Neuvěřitelně a Mega vzácná duhový). Mega vzácná
     // navíc: při otočení karta potemní, pak vybuchne duhové světlo (.hn-reveal-dark, .hn-reveal-boom) a nápis je duhový. Klepnutí
-    // urychlí. Jen transform a opacity; při „omezit pohyb“ se rub a líc jen prolnou (src/input.css .hn-reveal). -----
-    const HIGH = ['legendarni', 'extremni', 'neuveritelna', 'mega'];
-    const RAYS = ['vzacna', 'epicka', ...HIGH];
+    // urychlí. Luxusní (6. 12. 2026) naopak střídmě: bez paprsků, deště a stoupajících jisker; karta při otočení potichu ztmavne
+    // a přes ni pomalu přejede kovový odlesk (.hn-reveal-sheen), nápis má kovový přechod. Jen transform a opacity; při „omezit
+    // pohyb“ se rub a líc jen prolnou (src/input.css .hn-reveal). -----
+    const HIGH = ['legendarni', 'extremni', 'neuveritelna', 'mega', 'luxus'];
+    const RAYS = ['vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega'];
     const RAIN = { extremni: 'gold', neuveritelna: 'rainbow', mega: 'rainbow' };
     const revealHtml = ({ name, roll, styles, chance, logo, intro = '', kindText = '' }) => {
         const tier = roll.t;
         const high = HIGH.includes(tier);
-        const top = tier === 'extremni' || tier === 'neuveritelna' || tier === 'mega';
+        const lux = tier === 'luxus';
+        const top = tier === 'extremni' || tier === 'neuveritelna' || tier === 'mega' || lux;
         const mega = tier === 'mega';
         const rays = RAYS.includes(tier);
         const rain = RAIN[tier] || '';
@@ -58,14 +61,15 @@
                     </span>
                 </span>
                 <span class="hn-reveal-hint pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-black text-white" aria-hidden="true">Klepni a otoč</span>
-                <span class="hn-reveal-burst" aria-hidden="true">${'<i></i>'.repeat(high ? 16 : 10)}</span>
-                ${high ? `<span class="hn-reveal-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : ''}
+                <span class="hn-reveal-burst" aria-hidden="true">${'<i></i>'.repeat(high && !lux ? 16 : 10)}</span>
+                ${high && !lux ? `<span class="hn-reveal-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` : ''}
                 ${rain ? `<span data-reveal-rain="${rain}" class="hn-reveal-rain hn-rain-${rain}" aria-hidden="true">${'<i></i>'.repeat(18)}</span>` : ''}
                 ${mega ? '<span class="hn-reveal-dark" aria-hidden="true"></span><span class="hn-reveal-boom" aria-hidden="true"></span>' : ''}
+                ${lux ? '<span class="hn-reveal-hush" aria-hidden="true"></span><span class="hn-reveal-sheen" aria-hidden="true"><i></i><i></i></span>' : ''}
             </button>
             </div>
             <div data-reveal-info class="hn-reveal-info flex w-full flex-col items-center gap-1 text-center">
-                ${top ? `<p class="hn-reveal-title${mega ? ' hn-reveal-title-mega' : ''} text-[15px] font-black uppercase tracking-[.2em]">${esc(Cards.tierName(tier))}</p>` : ''}
+                ${top ? `<p class="hn-reveal-title${mega ? ' hn-reveal-title-mega' : ''}${lux ? ' hn-reveal-title-luxus' : ''} text-[15px] font-black uppercase tracking-[.2em]">${esc(Cards.tierName(tier))}</p>` : ''}
                 <p class="hn-ink flex flex-wrap items-center justify-center gap-1.5 text-[14px] font-black">${chip(tier)}<span>${esc(styleName(styles, roll.s))}</span></p>
                 <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Šance na tuto vzácnost byla ${pct(chance)} %${odds(chance) ? ` (${odds(chance)})` : ''}.</p>
             </div>
@@ -171,7 +175,9 @@
     // ----- Animované vrstvy nad náhledem nejvzácnějších stylů (v PNG pro sdílení jsou nehybně nakreslené) -----
     // Mega vzácné styly 31–35: nebula (otáčející se galaxie, blikající hvězdy), mirror (přejíždějící odlesk), storm (občasný blesk),
     // falls (tekoucí voda, třpytivá duha), tree (třpytivé listí, pulzující drahokamy)
-    const LIVE = { aurora: 4, amber: 9, geode: 7, cosmic: 12, sun: 12, nebula: 12, mirror: 5, storm: 8, falls: 9, tree: 14 };
+    // glint = obecné jiskry v rozích a pomalý lesk (nové Extrémně a Neuvěřitelně vzácné styly z nest-card-more.js),
+    // lux = pomalý kovový odlesk přes celou kartu (Luxusní, nest-card-luxus.js)
+    const LIVE = { aurora: 4, amber: 9, geode: 7, cosmic: 12, sun: 12, nebula: 12, mirror: 5, storm: 8, falls: 9, tree: 14, glint: 7, lux: 2 };
     const liveHtml = (kind) => (LIVE[kind] ? `<span data-card-live="${kind}" class="hn-live hn-live-${kind}" aria-hidden="true">${'<i></i>'.repeat(LIVE[kind])}</span>` : '');
     return { chip, revealHtml, oddsHtml, ODDS_SAY, stylesHtml, polishHtml, polishFxHtml, albumHtml, albumStyles, liveHtml, pct, odds, KIND_TEXT, HIGH, RAYS, RAIN, LIVE };
 });

@@ -892,7 +892,31 @@ nekupuje se a nic se neztrácí.
   „omezit pohyb“ jen prolnutí). **V okně karty** (vrstvy nad plátnem): galaxie se pomalu otáčí a hvězdy v rámu blikají, přes zrcadla
   přejíždí odlesk, občas blikne blesk a krystaly jiskří, voda teče a duha se třpytí, listí se třpytí a drahokamy pulzují; sdílený
   PNG je statický se statickými jiskrami. Vývojář je vybere v mřížce stylů a ukáže v odhalení jako ostatní.
-- **9 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná, Mega vzácná. Zařazení
+- **Víc stylů v každé vzácnosti (6. 12. 2026, přání hráče)**: 30 nových stylů kreslených jen kódem (žádný obrázek, žádné kredity),
+  čísla 46–75 (36–45 mají vaječné styly). Základní 46–50 jsou další scény jediné šablony Základní v `nest-card-styles.js` (Hory,
+  Moře, Sníh, Pole, Noc). Ostatní jsou v `nest-card-more.js` se společnou kostrou (štítek vzácnosti, okno nebo záře tvora, jméno,
+  podtitul, dva panely s vlastnostmi a talentem): Obyčejná 51–55 Modrotisk, Kostkovaný ubrus, Origami, Školní tabule, Lidový ornament;
+  Epická 56–60 Kaleidoskop, Neonová noc, Modrý porcelán, Paví pera, Papírové lucerny; Legendární 61–65 Opál, Smaragdová fólie,
+  Ohňostroj, Zlatý list, Duhový hranol; Extrémně vzácná 66–70 Lávový proud, Svítící hlubina, Ledovcová jeskyně, Korálový útes,
+  Fata morgána; Neuvěřitelně vzácná 71–75 Černá díra, Zatmění Slunce, Supernova, Prstence Saturnu, Kometa. Nové Extrémně
+  a Neuvěřitelně vzácné styly mají v okně živou vrstvu `glint` (jiskry v rozích a u tvora, občas přejede lesk). Počty stylů:
+  Základní 5 → 10, Obyčejná 5 → 10, Neobvyklá 5, Vzácná 4, Epická 3 → 8, Legendární 3 → 8, Extrémně vzácná 3 → 8, Neuvěřitelně
+  vzácná 2 → 7, Mega vzácná 5. Šance vzácností se nemění, styly uvnitř vzácnosti mají stejnou šanci; Album stylů je bere z tabulky.
+- **Luxusní (6. 12. 2026, přání hráče)**: samostatná nejvyšší, 10. vzácnost (id `luxus`) s 10 styly 76–85 (`nest-card-luxus.js`):
+  **Černý chrom, Zlato, Stříbro, Platina, Obsidián, Perleť, Růžové zlato, Karbon, Mramor se zlatem, Titan**. Střídmé a minimalistické,
+  bez postav a figur: fotografický podklad materiálu (`icons/karty/luxus-*.webp`, `docs/OBRAZKY.md` oddíl 64, vlastní sada
+  promptů, ne kreslený styl her; načte se líně), dvojitý vlasový rám s kosočtverci v rozích, nahoře LUXUSNÍ a název materiálu
+  (Cinzel), tvor s měkkým stínem, jméno kovovým přechodem (Cormorant), jemný panel s vlastnostmi jako kovové kosočtverce, talentem
+  a oborem. Šance **0,01 % (1 : 10 000) u každého tvora stejně**; ubralo se jen 0,01 z nejběžnější vzácnosti sloupce (Základní
+  55 → 54,99, 35 → 34,99, 20 → 19,99, 10 → 9,99, u třpytivé Obyčejná 5 → 4,99), ostatní vzácnosti beze změny, každý sloupec 100 %.
+  Pojistka na ni neplatí, leštěním nejde. Štítek šampaňský kovový přechod (`.hn-tier-luxus`). **Rub**: černý klavírní lak se
+  zlatými vločkami (`icons/textury/karta-rub-luxus.webp`, č. 2016) s pomalejším třpytem. **Odhalení** je schválně elegantnější
+  a tišší než u Mega vzácné: žádné paprsky, déšť ani stoupající jiskry; karta při otočení potichu ztmavne (`.hn-reveal-hush`), přes
+  líc pomalu přejedou dva kovové odlesky (`.hn-reveal-sheen`) a nápis LUXUSNÍ má kovový přechod; při „omezit pohyb“ jen prolnutí.
+  V okně karty živá vrstva `lux`: široký a úzký kovový odlesk přejedou jednou za devět vteřin (při „omezit pohyb“ klidný šikmý lesk).
+  **Jiný způsob získání** zatím není, jen los. Návrh na později: jednorázová luxusní karta za milník Alba stylů (např. 50 objevených
+  stylů), nebo luxusní karta jako výjimečná odměna balíčků karet (ty staví jiná větev, proto se jich tato změna nedotkla).
+- **10 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná, Mega vzácná, Luxusní. Zařazení
   stylů je **jediná tabulka `STYLE_TIER`** v `nest-cards.js` (id stylu → vzácnost, číslo návrhu v komentáři). Přesun stylu = přepsat
   řádek; šance platí pro vzácnost, uvnitř vzácnosti mají styly stejnou šanci, nápisy vzácnosti na kartách (Hologram, Ražba, 26–30) se
   berou z tabulky. Prázdná vzácnost (kdyby tabulka přesunula všechny její styly) předá šanci nejbližší nižší.
@@ -900,7 +924,7 @@ nekupuje se a nic se neztrácí.
   35/28/20/10/5/1,6/0,3/0,1, super tvor v běžné barvě 20/25/25/16/9,5/3,6/0,7/0,2, vzácná barva 10/18/25/24/15/6,5/1,2/0,3,
   třpytivá barva či vzor 0/5/20/30/25/15/3,5/1,5 (od 1. 12. 2026 s Mega vzácnou: sova běžná 55/25/12/5/2,3/0,6/0,075/0,02/0,005,
   sova vzácná 35/28/20/10/5/1,6/0,28/0,1/0,02, super tvor 20/25/25/16/9,5/3,6/0,66/0,2/0,04, vzácná barva
-  10/18/25/24/15/6,5/1,12/0,3/0,08, třpytivá 0/5/20/30/25/15/3,2/1,5/0,3). Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
+  10/18/25/24/15/6,5/1,12/0,3/0,08, třpytivá 0/5/20/30/25/15/3,2/1,5/0,3). Od 6. 12. 2026 přibyl 10. sloupec Luxusní 0,01 a první nenulová vzácnost každého sloupce je o 0,01 menší. Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
 - **Kdy karta padne**: jednou, když tvor dospěje (los `d`, styl se nasadí), druhý los za **milník** (Pouto 5 nebo obor ★★★ Mistr, los
   `m`, nejvýš jednou; hráč při odhalení vybere Nasadit, nebo Ponechat dosavadní). Los je ze semínka hráče a id tvora (stejný na všech
   zařízeních, nejde přelosovat). Vzpomínky a mláďata se nelosují; mládě má do dospělosti náhled v jednom ze Základních stylů.
@@ -1269,7 +1293,7 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
   fáze s nádechem barvy a s vlastní pózou karty: oči, mrknutí, od mláděte křídla, zrcadlově, větší, náklon). Dospělá karta funguje
   jako dosud (padne v dospělosti, milník, leštění, styly).
 - **Styly a šance**: karty vajec i fází losují vzácnost stylu stejně jako ostatní karty (stejné šance podle vzácnosti tvora, pojistka
-  počítá i tyto karty, Mega vzácná se stejnou šancí). Karta fáze má třídu tvora (sova běžná, sova vzácná či vzácný pták, super tvor;
+  počítá i tyto karty, Mega vzácná i Luxusní se stejnou šancí). Karta fáze má třídu tvora (sova běžná, sova vzácná či vzácný pták, super tvor;
   barva se ustálí až v dospělosti). Karta vejce má třídu podle vejce: vzácné vejce jako vzácná sova, super vejce jako super tvor
   v běžné barvě, legendární vejce jako super tvor ve vzácné barvě. Los je ze semínka hráče a id tvora (`<id>|karta|e`, `|f2`), stejný
   na všech zařízeních. Karty vajec a fází se neleští a nemění styl.
@@ -1277,7 +1301,7 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
   v dubu, Neobvyklá Sněžné hnízdo a Pouštní hnízdo, Vzácná Rákosové hnízdo u rybníka a Vánoční krmítko, Epická Skalní orlí hnízdo
   a Hnízdo v pralese, Legendární Hvězdné hnízdo a Zlaté legendární hnízdo. Karta vejce losuje v 90 % z vaječných stylů (`EGG_POOL`),
   v 10 % z běžných stylů karet (pak se kreslí v kterémkoli z 35 stylů s vejcem místo tvora). Vaječné styly nemají Základní, proto se
-  v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně a Mega vzácná vaječné styly nemají a berou běžné styly té
+  v jejich sadě šance Základní přičte Obyčejné; Extrémně, Neuvěřitelně, Mega vzácná a Luxusní vaječné styly nemají a berou běžné styly té
   vzácnosti. Okno Šance karty vejce ukáže obě sady dohromady (`eggChances`). Karta tvora ani leštění vaječný styl nikdy nedostanou
   (čištění stavu ho z karty tvora i z karty fáze vyhodí). V Albu stylů karet se vaječné styly ukazují jen objevené, jako ostatní.
 - **Kreslení**: pět stylů kreslí jen kód (pozadí, rám, hnízdo z tahů za vejcem a před ním, ozdoby: kapradí a rosa, kůra dubu, dubové
