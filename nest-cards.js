@@ -212,6 +212,8 @@
     const isCardStyle = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(STYLE_NO, id);
     const isStyle = (id) => isCardStyle(id) || isEggStyle(id);
     const KINDS = ['d', 'g', 'm'];
+    // Klíč nabídky na burze (oddíl 34), stejný tvar jako v nest.js GIFT_KEY
+    const MARKET_KEY = /^[a-z0-9-]{1,60}$/;
     // Karty navíc u tvora (c.ke, oddíl 30): e = karta vzácného vejce, f1–f4 = karta fáze před dospělostí (holátko až dospívající)
     const EXTRA_KINDS = ['e', 'f1', 'f2', 'f3', 'f4'];
     const ALL_KINDS = [...EXTRA_KINDS, ...KINDS];
@@ -294,8 +296,26 @@
         if (x.length) out.x = x.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : 1));
         // Každý styl z losu, leštění a luxusní karty je i ve sbírce stylů karty
         for (const item of [...(out.r || []), ...(out.l || []), ...(out.x || [])]) { out.s = out.s || {}; out.s[item.s] = minDay(out.s[item.s], item.d); }
+        // b = karty na burze (docs/SOVICKA.md oddíl 34, verze 2): { k klíč nabídky, s styl, d den vystavení, sd den, kdy karta styl měla,
+        // z den návratu (stažená či propadlá nabídka), p den prodeje }. Karta v úschově nebo prodaná (bez z) ve sbírce stylů není, ledaže
+        // ji tvor znovu získal až po vystavení (los, leštění či luxusní karta s pozdějším dnem). Vrácená karta se vrátí i se svým dnem.
+        const b = [];
+        if (Array.isArray(raw.b)) for (const item of raw.b.slice(-40)) {
+            if (!isObject(item) || typeof item.k !== 'string' || !MARKET_KEY.test(item.k) || !isCardStyle(item.s) || !isDay(item.d) || b.some(e => e.k === item.k)) continue;
+            b.push({ k: item.k, s: item.s, d: item.d, ...(isDay(item.sd) ? { sd: item.sd } : {}), ...(isDay(item.z) ? { z: item.z } : {}), ...(isDay(item.p) && !isDay(item.z) ? { p: item.p } : {}) });
+        }
+        if (b.length) {
+            out.b = b.sort((p, q) => (p.d < q.d ? -1 : p.d > q.d ? 1 : p.k < q.k ? -1 : 1));
+            const later = (style, day) => [...(out.r || []), ...(out.l || []), ...(out.x || [])].some(item => item.s === style && item.d > day)
+                || (isObject(raw.s) && isDay(raw.s[style]) && raw.s[style] > day && !b.some(e => e.s === style && !e.z && e.sd === raw.s[style]));
+            for (const e of b) if (e.z && e.sd && !(out.s && out.s[e.s])) { out.s = out.s || {}; out.s[e.s] = e.sd; }
+            for (const e of b) if (!e.z && out.s && out.s[e.s] && !later(e.s, e.d)) delete out.s[e.s];
+            if (out.s && !Object.keys(out.s).length) delete out.s;
+        }
         return Object.keys(out).length ? out : null;
     };
+    // Karty tvora, které jsou teď na burze nebo prodané (aktivní záznam b bez návratu): [{ k, s, d, p }]
+    const marketCards = (kr) => ((kr && kr.b) || []).filter(e => !e.z);
     // Sloučení dvou zařízení: nic se neztratí. Styly sjednocené (dřívější den), losy po druzích (stejný druh je ze semínka stejný;
     // kdyby se lišil kvůli pojistce, vyhraje dřívější a pak menší zápis, ať je výsledek všude stejný), leštění sjednocená, dny úkolu
     // sjednocené, viděné losy na maximum, nasazený styl z novější volby (wa) – to řeší nest.js u c.card
@@ -316,7 +336,18 @@
             if (!have) lx.push({ ...item });
             else if (item.v === 1) have.v = 1;
         }
-        return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], x: lx, v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0) });
+        // Karty na burze (oddíl 34) po klíčích nabídky: návrat i prodej z kteréhokoli zařízení platí (pozdější den), vystavení dřívější
+        const bm = {};
+        for (const e of [...(x.b || []), ...(y.b || [])]) {
+            const have = bm[e.k];
+            if (!have) { bm[e.k] = { ...e }; continue; }
+            have.d = minDay(have.d, e.d);
+            if (e.sd) have.sd = minDay(have.sd, e.sd);
+            if (e.z) have.z = maxDay(have.z, e.z);
+            if (e.p) have.p = maxDay(have.p || '', e.p);
+        }
+        // Styly karty se sjednotí z obou zařízení i se styly, které jedno zařízení schovalo (clean je podle b schová znovu)
+        return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], x: lx, v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0), b: Object.values(bm) });
     };
 
     // ----- Karty navíc (c.ke, oddíl 30): { e | f1–f4: { d den, s styl, t vzácnost, p pojistka, v 1 = hráč viděl odhalení, o póza } } -----
@@ -529,6 +560,6 @@
         EGG_STYLE_TIER, EGG_STYLE_NO, EGG_STYLE_IDS, isEggStyle, isCardStyle, styleNo, eggStylesIn, EXTRA_KINDS, cleanExtras, mergeExtras, extraList,
         eggClass, EGG_CLASS_NAME, EGG_POOL, eggPoolChances, eggChances, rollExtra, pickTier, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
         OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash,
-        LUX_ALBUM, LUX_ALBUM_KEY, LUX_PACK, LUX_KEY, albumLuxCount, luxStyle, packLux, luxUnseen, packCardRoll
+        LUX_ALBUM, LUX_ALBUM_KEY, LUX_PACK, LUX_KEY, albumLuxCount, luxStyle, packLux, luxUnseen, packCardRoll, marketCards
     };
 });

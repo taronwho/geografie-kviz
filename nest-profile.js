@@ -333,7 +333,7 @@
     // ----- Akce dole (přilepené) podle toho, kde tvor je; méně časté pod Další -----
     const actBtn = (attrs, icon, label, { on = false, primary = false } = {}) => `<button type="button" ${attrs} ${on ? 'aria-pressed="true"' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : on ? 'hn-role-on btn-3d-light' : 'btn-3d-light hn-soft'} hn-pf-act flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-center font-black">${icon.startsWith('<') ? icon : `<i data-lucide="${icon}" class="h-5 w-5"></i>`}<span class="hn-pf-act-label">${esc(label)}</span></button>`;
     // Položky Další: [{ id, icon (HTML), title, text, danger, off }]. opts.trade = výměny zapnuté (oddíl 33 a 34): Darovat kamarádovi,
-    // Vyměnit s kamarádem a Nabídnout na burze u vejce ve skladu a dospělého v lese (jinak šedě s důvodem)
+    // Vyměnit s kamarádem u vejce ve skladu a dospělého v lese, Nabídnout na burze u každého tvora (jinak šedě s důvodem)
     const moreItems = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const items = [];
@@ -348,9 +348,11 @@
             items.push({ id: 'gift', icon: disc9('<i data-lucide="send" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Darovat kamarádovi', text: can.ok ? 'Pošleš ho někomu z přátel. Vrátit to nejde.' : can.reason, off: !can.ok });
             const swap = Nest.canTrade(state, id, today);
             items.push({ id: 'trade', icon: disc9('<i data-lucide="repeat" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Vyměnit s kamarádem', text: swap.ok ? 'Nabídneš ho za tvora někoho z přátel.' : swap.reason, off: !swap.ok });
-            // Oddíl 34: burza (prodej ostatním hráčům za cenu, kterou si hráč nakliká)
+        }
+        // Oddíl 34: burza (prodej ostatním hráčům za pevnou cenu nebo v dražbě) u každého tvora v Hnízdě, i mladého
+        if (opts.trade && Nest.canMarket && c.w !== 'memory') {
             const sell = Nest.canMarket(state, id, today);
-            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na burze', text: sell.ok ? 'Prodáš ho jinému hráči za cenu, kterou si určíš.' : sell.reason, off: !sell.ok });
+            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na burze', text: sell.ok ? 'Prodáš ho jinému hráči za pevnou cenu nebo v dražbě.' : sell.reason, off: !sell.ok });
         }
         if (c.w === 'forest') {
             const v = Nest.creatureView(state, id, today);

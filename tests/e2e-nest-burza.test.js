@@ -86,7 +86,8 @@ const backend = async (context, db) => {
             }
             if (rpc[1] === 'nest_market_offer') {
                 if (db.offerFails) return json({ code: 'P0001', message: db.offerFails }, 400);
-                const row = mrow('99999999-aaaa-4bbb-8ccc-dddddddddddd', { key: body.p_key, creature: body.p_creature, cls: body.p_cls, price: body.p_price, seller: 'Jana', created_at: `${DAY}T10:00:00Z`, payload: { v: 1, c: {} }, dup: false });
+                const row = mrow('99999999-aaaa-4bbb-8ccc-dddddddddddd', { key: body.p_key, kind: body.p_kind, creature: body.p_creature || '', cls: body.p_cls || 'karta', price: body.p_price, seller: 'Jana', created_at: `${DAY}T10:00:00Z`,
+                    payload: body.p_kind === 'karta' ? { v: 1, k: { sp: 'kalous', s: body.p_card.s } } : { v: 1, c: {} }, mode: body.p_mode, ends_at: body.p_mode === 'auction' ? `${Nest.addDays(DAY, body.p_days)}T10:00:00Z` : null, card: body.p_card || undefined, mine: true, dup: false });
                 db.mine.mine.push(row);
                 return json(row);
             }
@@ -96,6 +97,13 @@ const backend = async (context, db) => {
                 db.rows = db.rows.filter(r => r !== row);
                 return json({ ...row, status: 'sold', done_at: `${DAY}T10:00:00Z` });
             }
+            if (rpc[1] === 'nest_market_bid') {
+                if (db.bidFails) return json({ code: 'P0001', message: db.bidFails }, 400);
+                const row = db.rows.find(r => r.id === body.p_id);
+                Object.assign(row, { bid: body.p_amount, bids: (row.bids || 0) + 1, leading: true });
+                return json(row);
+            }
+            if (rpc[1] === 'nest_market_history') return json({ rows: (db.history || []).slice(body.p_page * 4, body.p_page * 4 + 4), total: (db.history || []).length, size: 4 });
             if (rpc[1] === 'nest_market_cancel') {
                 const row = db.mine.mine.find(r => r.id === body.p_id);
                 row.status = 'cancelled';
@@ -318,7 +326,7 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             await openMarket(tab, label);
             await tab.click('#dialog-overlay [data-market-tab="mine"]');
             await tab.waitForSelector(`#dialog-overlay [data-market="mine"] [data-market-item="${M_MINE}"]`);
-            assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Nabídka platí 14 dní/);
+            assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Dnes vystaveno 0 z 3/);
             await noDots(tab, `${label}: moje`);
             await assertFits(tab, `${label}: moje`);
             if (small) await shot(tab, `burza-moje-${colorScheme}.png`);
@@ -350,6 +358,181 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             await tab.waitForSelector('#dialog-overlay [data-market="mine"] [data-market-list]');
             s = await nestState(tab);
             assert.deepEqual([s.c.drak.w, s.c.drak.end], ['memory', 'burza']);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    // ----- Burza v2: dražba a příhoz, přehození, konec dražby a připsání po otevření Hnízda, karta, historie, mladý tvor -----
+    const M_AUC = '55555555-6666-4777-8888-999999999999';
+    const M_YNG = '66666666-7777-4888-8999-aaaaaaaaaaaa';
+    const youngOwl = (extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(9), hatched: ago(3), grown: [ago(2), ago(1)], name: 'Pírko', nameAt: 1, w: 'nest', at: 1,
+        done: { hlad: DAY, cistota: DAY, nalada: DAY, odpocinek: DAY, voda: DAY }, ...extra });
+    const auctionRow = (extra = {}) => mrow(M_AUC, { creature: 'aukc', kind: 'tvor', mode: 'auction', price: { f: 50 }, bid: 0, bids: 0, ends_at: `${Nest.addDays(DAY, 2)}T18:30:00Z`, seller: 'Petr Svoboda', payload: payload(adult({ sp: 'pustik', name: 'Tajné' })), ...extra });
+    const v2db = () => { const db = newDb(); db.rows.unshift(auctionRow()); return db; };
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        const small = viewport.width === 360;
+        const v2shot = (tab, name) => (small ? shot(tab, `burza2-${name}-${colorScheme}.png`) : null);
+
+        await t.test(`dražba: příhoz s velkým krokem, peříčka blokovaná, přehození je uvolní (${label})`, async () => {
+            const db = v2db();
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            await openMarket(tab, label);
+            assert.equal(await tab.getAttribute(`#dialog-overlay [data-market-item="${M_AUC}"]`, 'data-market-mode'), 'auction');
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_AUC}"]`), /Zatím bez příhozu/);
+            await noDots(tab, `${label}: nabídky s dražbou`);
+            await assertFits(tab, `${label}: nabídky s dražbou`);
+            await v2shot(tab, 'nabidky');
+            await tab.click(`#dialog-overlay [data-market-bid="${M_AUC}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-market-bidbox="${M_AUC}"]`);
+            assert.equal(await tab.inputValue('#dialog-overlay [data-market-amount]'), '50');
+            await tab.click('#dialog-overlay [data-market-add="100"]');
+            assert.equal(await tab.inputValue('#dialog-overlay [data-market-amount]'), '150');
+            await noDots(tab, `${label}: příhoz`);
+            await assertFits(tab, `${label}: příhoz`);
+            await v2shot(tab, 'prihoz');
+            // Víc, než má: chyba v okně, server se nevolá
+            await tab.fill('#dialog-overlay [data-market-amount]', '5000');
+            await tab.click('#dialog-overlay [data-market-bidyes]');
+            await tab.waitForSelector('#dialog-overlay [data-market-short]');
+            assert.match(await tab.textContent('#dialog-overlay [data-market-short]'), /Na takový příhoz nemáš/);
+            assert.equal(db.calls.filter(c => c.name === 'nest_market_bid').length, 0);
+            await assertFits(tab, `${label}: příhoz bez peříček`);
+            await tab.click('#dialog-overlay [data-market-add="min"]');
+            await tab.click('#dialog-overlay [data-market-add="100"]');
+            await tab.click('#dialog-overlay [data-market-bidyes]');
+            await tab.waitForSelector(`#dialog-overlay [data-market="buy"] [data-market-item="${M_AUC}"]`);
+            assert.deepEqual(db.calls.filter(c => c.name === 'nest_market_bid').map(c => c.body), [{ p_id: M_AUC, p_amount: 150 }]);
+            let s = await nestState(tab);
+            assert.deepEqual(s.bh.m[M_AUC], { f: 150 });
+            assert.equal(Nest.balance(Nest.parse(s)).feathers, 50, 'příhoz drží peříčka');
+            assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Máš 50 peříček, v příhozech 150/);
+            assert.equal(await tab.isDisabled(`#dialog-overlay [data-market-bid="${M_AUC}"]`), true, 'vedoucí nepřihazuje');
+            // Moje: dražba, ve které vedu
+            await tab.click('#dialog-overlay [data-market-tab="mine"]');
+            await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_AUC}"][data-market-bidrow="lead"]`);
+            await assertFits(tab, `${label}: moje s příhozem`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Někdo přehodil: po otevření Burzy srovnání peříčka uvolní a v Moje je Přihodit
+            db.mine.bids = [auctionRow({ bid: 200, bids: 2, leading: false, my_bid: 150 })];
+            db.rows[0] = auctionRow({ bid: 200, bids: 2 });
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="market"]');
+            await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+            s = await nestState(tab);
+            assert.equal(Nest.balance(Nest.parse(s)).feathers, 200);
+            await tab.click('#dialog-overlay [data-market-tab="mine"]');
+            await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_AUC}"][data-market-bidrow="out"] [data-market-bid]`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_AUC}"]`), /Někdo tě přehodil/);
+            await noDots(tab, `${label}: přehozeno`);
+            await assertFits(tab, `${label}: přehozeno`);
+            await v2shot(tab, 'prehozeno');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+
+        await t.test(`konec dražby a prodej: připíše se hned po otevření Hnízda (${label})`, async () => {
+            const db = v2db();
+            db.mine.bought = [auctionRow({ status: 'sold', price: { f: 150 }, bid: 150, leading: true, done_at: `${DAY}T09:00:00Z` })];
+            db.mine.mine[0] = { ...db.mine.mine[0], status: 'sold', buyer: 'Eva Mistr', done_at: `${ago(70)}T09:00:00Z` };
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            // Hlášky se střídají (karta v Albu může přijít hned po burze): hlídáme každý snímek
+            const toast = tab.waitForFunction(() => { const el = document.getElementById('toast'); return el && /Burza:/.test(el.textContent) ? el.textContent : ''; }, null, { polling: 'raf', timeout: 15000 });
+            await openNest(tab);
+            await tab.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return s.bz && Object.keys(s.bz).length; });
+            const s = await nestState(tab);
+            assert.ok(s.g[`burza|${M_MINE}`], 'prodej před 70 dny se připíše');
+            assert.ok(s.g[`burzak|${M_AUC}`]);
+            assert.deepEqual(s.bz[M_AUC], { d: DAY, f: 150 });
+            assert.deepEqual([s.c.trh.end, s.c.trh.kd], ['sold', 'Eva Mistr']);
+            const won = Object.values(s.c).find(c => c.sp === 'pustik');
+            assert.deepEqual([won.w, won.name], ['forest', '']);
+            assert.equal(Nest.balance(Nest.parse(s)).feathers, 200 + 40 - 150);
+            assert.equal(await (await toast).jsonValue(), 'Burza: prodáno 1, vyhraná dražba 1. Vše je v Hnízdě.');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+
+        await t.test(`karta tvora v dražbě: výběr karty, velká cena, potvrzení vzácné karty (${label})`, async () => {
+            const state = seeded();
+            state.c.kal.kr = { s: { les: ago(10), kronika: ago(9), folie: ago(8) } };
+            state.c.kal.card = 'folie';
+            const db = v2db();
+            const { context, tab, problems } = await open({ viewport, colorScheme, db, state });
+            await openMarket(tab, label);
+            await tab.click('#dialog-overlay [data-market-tab="mine"]');
+            await tab.click('#dialog-overlay [data-market-new]');
+            await tab.waitForSelector('#dialog-overlay [data-mkt="pick"]');
+            await tab.click('#dialog-overlay [data-mkt-picktab="karta"]');
+            await tab.waitForSelector('#dialog-overlay [data-mkt-card="c|kal|folie"]');
+            await noDots(tab, `${label}: výběr karty`);
+            await assertFits(tab, `${label}: výběr karty`);
+            await v2shot(tab, 'karty');
+            await tab.click('#dialog-overlay [data-mkt-card="c|kal|folie"]');
+            await tab.waitForSelector('#dialog-overlay [data-mkt="price"][data-mkt-id="c|kal|folie"]');
+            // Krok 1000: dvakrát plus
+            await tab.click('#dialog-overlay [data-mkt-fstep="1000"]');
+            await tab.click('#dialog-overlay [data-mkt-f="+"]');
+            await tab.click('#dialog-overlay [data-mkt-f="+"]');
+            assert.equal(await tab.inputValue('#dialog-overlay [data-mkt-amount]'), '2030');
+            await tab.fill('#dialog-overlay [data-mkt-amount]', '250000');
+            await noDots(tab, `${label}: cena karty`);
+            await assertFits(tab, `${label}: cena karty`);
+            await v2shot(tab, 'cena');
+            await tab.click('#dialog-overlay [data-mkt-next]');
+            await tab.waitForSelector('#dialog-overlay [data-mkt-confirm="c|kal|folie"][data-mkt-special="rare"]');
+            await tab.click('#dialog-overlay [data-mkt-mode="auction"]');
+            await tab.click('#dialog-overlay [data-mkt-days="7"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-mkt-confirm]'), /v dražbě 7 dní/);
+            assert.equal(await tab.isDisabled('#dialog-overlay [data-mkt-yes]'), true, 'vzácná karta jen se zaškrtnutím');
+            await tab.click('#dialog-overlay [data-mkt-sure]');
+            await noDots(tab, `${label}: dražba karty`);
+            await assertFits(tab, `${label}: dražba karty`);
+            await v2shot(tab, 'drazba');
+            await tab.click('#dialog-overlay [data-mkt-yes]');
+            await tab.waitForSelector('#dialog-overlay [data-market="mine"] [data-market-list]');
+            const offer = db.calls.find(c => c.name === 'nest_market_offer').body;
+            assert.deepEqual([offer.p_kind, offer.p_card, offer.p_creature, offer.p_mode, offer.p_days, offer.p_price], ['karta', { c: 'kal', s: 'folie' }, null, 'auction', 7, { f: 250000 }]);
+            const s = await nestState(tab);
+            assert.deepEqual([Boolean(s.c.kal.kr.s.folie), s.c.kal.card, s.c.kal.w], [false, 'kronika', 'forest'], 'karta v úschově, tvor zůstal');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+
+        await t.test(`historie a mladý tvor bez volného hnízda (${label})`, async () => {
+            const state = seeded();
+            state.c.doma = youngOwl();
+            const db = v2db();
+            db.rows = [mrow(M_YNG, { creature: 'ml', kind: 'mlady', price: { f: 30 }, payload: payload(youngOwl({ sp: 'kalous' })) }), ...db.rows];
+            db.history = [
+                { id: M_AUC, role: 'won', at: `${DAY}T09:00:00Z`, kind: 'tvor', mode: 'auction', payload: payload(adult({ sp: 'pustik' })), price: { f: 150 }, my_bid: 150, who: 'Petr Svoboda' },
+                { id: M_MINE, role: 'sold', at: `${ago(3)}T09:00:00Z`, kind: 'egg', mode: 'fixed', payload: payload(egg()), price: { f: 40, i: { mech: 5 } }, who: 'Eva Mistr' },
+                { id: M_EGG, role: 'lost', at: `${ago(4)}T09:00:00Z`, kind: 'egg', mode: 'auction', payload: payload(egg()), price: { f: 90 }, my_bid: 70 },
+                { id: M_LEG, role: 'back', at: `${ago(5)}T09:00:00Z`, kind: 'karta', mode: 'fixed', payload: { v: 1, k: { sp: 'kalous', s: 'kronika' } }, price: { f: 30 } },
+                { id: M_PAL, role: 'bought', at: `${ago(6)}T09:00:00Z`, kind: 'tvor', mode: 'fixed', payload: payload(adult()), price: { f: 20 }, who: 'Petr Svoboda' }
+            ];
+            const { context, tab, problems } = await open({ viewport, colorScheme, db, state });
+            await openMarket(tab, label);
+            await tab.click(`#dialog-overlay [data-market-take="${M_YNG}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_YNG}"] [data-market-short]`);
+            assert.match(await tab.textContent('#dialog-overlay [data-market-short]'), /Mladý tvor potřebuje volné hnízdo/);
+            assert.equal(await tab.isDisabled('#dialog-overlay [data-market-yes]'), true);
+            await noDots(tab, `${label}: mladý bez hnízda`);
+            await assertFits(tab, `${label}: mladý bez hnízda`);
+            await v2shot(tab, 'mlady');
+            await tab.click('#dialog-overlay [data-market-back]');
+            await tab.click('#dialog-overlay [data-market-tab="hist"]');
+            await tab.waitForSelector('#dialog-overlay [data-market="hist"] [data-market-hist]');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-market-hist]', els => els.map(el => el.dataset.marketHist)), ['won', 'sold', 'lost', 'back']);
+            assert.match(await tab.textContent('#dialog-overlay [data-market-hist="sold"]'), /kupující: Eva Mistr/);
+            await noDots(tab, `${label}: historie`);
+            await assertFits(tab, `${label}: historie`);
+            await v2shot(tab, 'historie');
+            await tab.click('#dialog-overlay [data-market-page="1"]');
+            await tab.waitForSelector('#dialog-overlay [data-market-hist="bought"]');
+            assert.equal(db.calls.filter(c => c.name === 'nest_market_history').pop().body.p_page, 1);
             assert.deepEqual(problems, [], label);
             await context.close();
         });
