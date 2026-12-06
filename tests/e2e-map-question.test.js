@@ -326,6 +326,19 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
         await nav.daily(tab, 'zemepis');
         await tab.waitForSelector('[data-action="map-confirm"]', { timeout: 30000 });
         assert.equal(await stored(tab, 'mudrlant.mapGap'), 10);
+        // Jako v tréninku: bez možností, tip klepnutím a body podle vzdálenosti (nejvýš 4)
+        const { data } = await session(tab);
+        assert.deepEqual(data.question.choices, []);
+        assert.equal(await tab.$('[data-action="choice"]'), null);
+        await waitForMap(tab);
+        const target = await screenPoint(tab, data.question.map.lat, data.question.map.lon);
+        await tab.mouse.click(target.x, target.y);
+        await tab.click('[data-action="map-confirm"]');
+        await waitForMap(tab, '#map-guess');
+        const { round } = await session(tab);
+        assert.equal(round.map.points, 4);
+        assert.equal(round.points, 4);
+        assert.match(await tab.textContent('[data-verdict]'), /Trefa! \+4 body/);
         assert.deepEqual(problems, []);
         await context.close();
     });

@@ -368,7 +368,7 @@
                     ${topics.length ? `<div class="mt-2 flex flex-wrap justify-center gap-1" aria-label="Témata dnešních otázek">${topics.map(id => h.topicIcon(id)).join('')}</div>` : ''}
                 </div>
                 <ul class="flex flex-col gap-1.5">
-                    ${rule('users', 'Otázky z různých témat dostane dnes každý hráč stejné. Odpovídáš výběrem ze čtyř možností.')}
+                    ${rule('users', 'Otázky z různých témat dostane dnes každý hráč stejné. Odpovídáš výběrem z možností nebo klepnutím na mapu.')}
                     ${rule('trophy', 'Pořadí rozhodují body (nápověda bod ubere), při shodě rychlejší čas.')}
                     ${rule('timer', 'Jeden pokus za den. Když kvíz přerušíš, dokončíš ho později, čas ale běží dál.')}
                 </ul>

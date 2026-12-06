@@ -538,6 +538,15 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         }
         assert.ok(index < 10, 'aspoň jedna otázka na mapě');
         assert.match(await compact(tab, '#status-text'), new RegExp(`Kvíz dne · ${index + 1}/10`));
+        // Jako v tréninku: jen klepnutí na mapu, žádné možnosti ani nápovědy
+        const shown = await session(tab);
+        assert.equal(shown.question.type, 'map');
+        assert.deepEqual(shown.question.choices, []);
+        assert.equal(await tab.$('[data-action="choice"]'), null);
+        assert.equal(await tab.$('[data-action="hint"]'), null);
+        assert.ok(await tab.isDisabled('[data-action="map-confirm"]'));
+        assert.match(await tab.textContent('[data-map-tiers-toggle]'), /Plné 4 body do/);
+        await fitsScreen(tab, 'otázka na mapě v Kvízu dne');
         const map = await tab.locator('[data-map-question]').boundingBox();
         await tab.mouse.click(map.x + map.width / 2, map.y + map.height / 2);
         await tab.click('[data-action="map-confirm"]');

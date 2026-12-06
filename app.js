@@ -597,12 +597,15 @@
     // asi desetina vhodných otázek podle semínka otázky (výběr výzvy: challengePicker, options.map), a jen ve hrách, které to nesou
     // (MapQuestion.seedAllowsMaps, tournamentAllowsMaps). Dnešní otázky a Kvíz dne od DAILY_MAPS_FROM asi desetinu podle
     // semínka dne (a tématu či pořadí otázky), stejně pro všechny, otázku pak drží server; chyby a opakování ji nemají. Los nebere z rng otázky.
+    // V denních módech je otázka na mapě stejná jako v tréninku: hráč klepne na mapu, žádné možnosti (soloMapRound).
     // Témata s otázkami na mapě (question-map.js KINDS); režim Ukaž na mapě dává jen je a otázku na mapě pokaždé
     const MAP_TOPICS = MapQuestion ? MapQuestion.MAP_TOPICS : [];
     // options.mode = hra, pro kterou se otázka chystá (příprava dopředu na pozadí nesmí vzít mód právě hrané hry)
     const playMode = () => mode;
     const mapQuestionFor = (item, ctx, options = {}, mode = options.mode || playMode()) => !MapQuestion ? null
-        : mode === 'challenge' || mode === 'daily' || mode === 'quiz' ? (options.map ? loadMapData().then(map => MapQuestion.multiplayerQuestion(item, ctx, map)).catch(() => null) : null)
+        : mode === 'challenge' ? (options.map ? loadMapData().then(map => MapQuestion.multiplayerQuestion(item, ctx, map)).catch(() => null) : null)
+        // Dnešní otázky a Kvíz dne: otázka na mapě jako v tréninku (jen klepnutí na mapu, bez možností); stejná pro všechny díky semínku a serveru
+        : mode === 'daily' || mode === 'quiz' ? (options.map ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null) : null)
         : mode === 'practice' && pool.kind === 'map' ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null)
         : mode !== 'practice' || pool.kind === 'mistakes' || pool.kind === 'review' ? null
         : MapQuestion.nextQuestion(item, ctx, { storage: { read: () => readJson(MapQuestion.GAP_KEY), write: (value) => writeJson(MapQuestion.GAP_KEY, value) }, loadMap: loadMapData });
@@ -7017,11 +7020,14 @@
         rememberPendingSnapshot(seed, data);
         return { data, late: settled ? null : claim };
     };
+    // Dnešní otázky a Kvíz dne: otázka na mapě jako v tréninku, bez možností (i uložená na serveru dřívější verzí s jednou možností pro výzvy)
+    const soloMapRound = (data) => (mode === 'daily' || mode === 'quiz') && data && data.question && data.question.type === 'map'
+        && Array.isArray(data.question.choices) && data.question.choices.length ? { ...data, question: { ...data.question, choices: [] } } : data;
     // Pozdní odpověď serveru: otázka je potvrzená; má-li server jinou (soupeř ji uložil dřív), vymění se, dokud hráč neodpověděl
     const lateSnapshot = (seed, shown, outcome) => {
         if (!outcome || (outcome.error && !claimRefused(outcome.error))) return;
         forgetPendingSnapshot(seed);
-        const stored = !outcome.error && playableSnapshot(outcome.stored) ? cleanSnapshot(outcome.stored) : null;
+        const stored = !outcome.error && playableSnapshot(outcome.stored) ? soloMapRound(cleanSnapshot(outcome.stored)) : null;
         if (!stored || stableText(stored) === stableText(shown)) return;
         if (current !== shown || !round || round.answered) return;
         const keep = { timerStart: round.timerStart, shownAt: round.shownAt, variant: round.variant, gold: round.gold };
@@ -7089,6 +7095,7 @@
                 if (picked.snapshotSeed) ({ data, late } = await timed('ulozeni-otazky', settleSnapshot(picked.snapshotSeed, data, { quick: Boolean(knownFrozen(picked.snapshotSeed)) })));
             }
             const { dailyDate } = picked;
+            data = soloMapRound(data);
             current = dailyDate ? { ...data, dailyDate } : data;
             round = createRound();
             // Čas otázky do Rozpisu otázek se měří od jejího ukázání (uloží se s kolem, po obnovení stránky běží dál)
