@@ -1553,23 +1553,28 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         assert.ok(nestDecor && nestDecor.bulbs >= 12 && nestDecor.flakes === 18 && nestDecor.wires === 1 && nestDecor.amb, JSON.stringify(nestDecor));
         assert.ok(nestDecor.snow && nestDecor.twinkle, `sníh padá a světýlka blikají: ${JSON.stringify(nestDecor)}`);
         await assertFits(tab, 'Hnízdo s cedulkou Krmítko');
-        // Posun do krmítka: vrstva s kopiemi obou obrazovek, jen transform (Web Animations), asi 1,4 s
+        // Posun do krmítka: odjíždí živá obrazovka Hnízda, přijíždí předem připravená kopie krmítka ve vrstvě nad obsahem (nejde
+        // klepnout), obě jen transform (Web Animations), asi 1,4 s; skutečné krmítko se vykreslí až po doběhnutí, pod kopií
         await tab.click('[data-action="nest-switch"]');
         await tab.waitForSelector('[data-nest-switch="krmitko"][data-moving]');
         const slide = await tab.evaluate(() => {
             const layer = document.querySelector('[data-nest-switch]');
-            const anims = [...layer.querySelectorAll(':scope > *')].flatMap(el => el.getAnimations()).filter(a => !(a instanceof CSSAnimation));
-            // Obě kopie leží ve vrstvě nahoře (vedle sebe, ne pod sebou) a mají celou výšku
+            const live = document.querySelector('#app-content > [data-nest-screen]');
+            const into = [...layer.children].find(el => el.getAnimations().some(a => !(a instanceof CSSAnimation)));
+            const moving = [live, into].filter(Boolean);
+            const anims = moving.flatMap(el => el.getAnimations()).filter(a => !(a instanceof CSSAnimation));
+            // Obě obrazovky (živá i kopie) leží vedle sebe, ne pod sebou, a mají celou výšku
             const top = layer.getBoundingClientRect().top;
-            const copies = [...layer.children].map(el => [Math.round(el.getBoundingClientRect().top - top), Math.round(el.getBoundingClientRect().height - layer.getBoundingClientRect().height)]);
-            return { n: anims.length, copies, props: [...new Set(anims.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(key => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))], duration: anims.map(a => a.effect.getTiming().duration), links: layer.querySelectorAll('[data-action], [data-nest-screen], [id]').length };
+            const copies = moving.map(el => [Math.round(el.getBoundingClientRect().top - top), Math.round(el.getBoundingClientRect().height - layer.getBoundingClientRect().height)]);
+            return { n: anims.length, copies, live: live && live.dataset.nestScreen, props: [...new Set(anims.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(key => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))], duration: anims.map(a => a.effect.getTiming().duration), links: layer.querySelectorAll('[data-action], [data-nest-screen], [id]').length };
         });
         assert.equal(slide.n, 2);
+        assert.equal(slide.live, 'nest', 'odjíždí živá obrazovka Hnízda');
         assert.deepEqual(slide.copies, [[0, 0], [0, 0]], 'výchozí a cílová obrazovka vedle sebe');
         assert.deepEqual(slide.props, ['transform']);
         assert.ok(slide.duration.every(d => d >= 1200 && d <= 1600), `délka ${slide.duration}`);
         assert.equal(slide.links, 0, 'kopie nejdou klepnout');
-        assert.ok(await tab.$('#app-content [data-nest-screen="krmitko"]'), 'krmítko je pod vrstvou už vykreslené');
+        await tab.waitForSelector('#app-content [data-nest-screen="krmitko"]');
         await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
         // Krmítko: scéna krmítka s hýlkem, ozdoby, menší box (hýlek je malý ptáček), cedulka zpátky do Hnízda
         const info = await tab.evaluate(() => {

@@ -456,9 +456,10 @@
         // Vánoční ozdoby běží podle společných hodin dokumentu (startTime 0, pak už jen zpoždění vločky): kopie obrazovky v přechodu
         // do lesa či do krmítka má vločky a světýlka přesně tam, kde byly, takže na začátku přechodu nic neposkočí. Kopie přechodu
         // do lesa se srovnají, jakmile se jeho vrstva objeví v dokumentu (přechod samotný se tím nemění).
+        const DECOR_ANIM = '[data-nest-decor] .hn-flake, [data-nest-decor] .hn-flake > span, [data-nest-decor] .hn-bulb';
         const syncDecor = (scope) => {
             if (!scope || !scope.querySelectorAll) return;
-            scope.querySelectorAll('[data-nest-decor] .hn-flake, [data-nest-decor] .hn-flake > span, [data-nest-decor] .hn-bulb').forEach(el => {
+            scope.querySelectorAll(DECOR_ANIM).forEach(el => {
                 if (el.getAnimations) el.getAnimations().forEach(anim => { try { anim.startTime = 0; } catch (e) { /* bez Web Animations */ } });
             });
         };
@@ -582,6 +583,7 @@
             });
         };
         const paint = (html, name) => {
+            preDrop();
             stopMorph();
             finishPage();
             stopLife();
@@ -616,6 +618,8 @@
             // vrstvě by ukázaly zmáčknutý kus obrázku (světlá skvrna kolem listu); přední okraj hnízda (front) zůstává, jak byl
             fitScene(wrap, '[data-nest-decor], [data-nest-layer], .hn-amb[data-nest-scene]');
             if (isHome(name)) setTimeout(preloadSwitch, 500);
+            // Kopie ostatních míst pro plynulý posun mezi hnízdy (Předem připravená místa)
+            if (isHome(name) && !calm()) preSchedule();
             // Proměna tvora běží dřív než okno dospělosti a odhalení karty (busy je odloží, startMorph je pak ukáže)
             startMorph(wrap);
             showEvents();
@@ -4240,13 +4244,17 @@
         const finishTrip = () => { if (trip) trip.finish(); };
         // Kopie části obrazovky do vrstvy přechodu: bez id, akcí a značek, podle kterých se hledají obrazovky (nejde na ni klepnout)
         const TRIP_STRIP = '.hn-amb, .hn-rim, .hn-sheen, .hn-iris, .hn-glint, .hn-zzz-wrap, .hn-fxbox, .hn-glow, .hn-sparkle, .hn-spark, .hn-heat, .hn-flash, .hn-prsk-ray';
-        const ghost = (el, strip = true) => {
-            const copy = el.cloneNode(true);
+        const GHOST_ATTRS = ['id', 'data-action', 'data-nest-screen', 'data-nest-stage', 'data-nest-swipe', 'data-nest-creature', 'data-forest-box', 'data-forest-wrap', 'data-nest-fx', 'data-nest-feathers', 'data-perch'];
+        const stripGhost = (copy) => {
             for (const node of [copy, ...copy.querySelectorAll('*')]) {
-                for (const name of ['id', 'data-action', 'data-nest-screen', 'data-nest-stage', 'data-nest-creature', 'data-forest-box', 'data-forest-wrap', 'data-nest-fx', 'data-nest-feathers', 'data-perch']) node.removeAttribute(name);
+                for (const name of GHOST_ATTRS) node.removeAttribute(name);
             }
             copy.setAttribute('aria-hidden', 'true');
             copy.classList.remove('fade-in');
+            return copy;
+        };
+        const ghost = (el, strip = true) => {
+            const copy = stripGhost(el.cloneNode(true));
             // Během letu kamery pryč s nejdražšími vrstvami pro grafiku mobilu (prolínání barev, světlušky, paprsky, třpyt): při
             // oddálení nejsou vidět a na telefonu kvůli nim snímky trhaly. Hlavní světlo na sově (.hn-shade) a stín zůstávají.
             if (strip) copy.querySelectorAll(TRIP_STRIP).forEach(node => node.remove());
@@ -4561,15 +4569,16 @@
             });
         };
 
-        // ----- Přechod Hnízdo ↔ Vánoční krmítko (i krmítko ↔ Soví les): obě obrazovky leží vedle sebe a kamera se posune o šířku
-        // obrazovky (SWITCH_MS, jeden měkký průběh). Kopie výchozí a cílové obrazovky jsou ve vlastní vrstvě nad obsahem, cíl je pod ní
+        // ----- Přechod krmítko ↔ Soví les (switchGhost): obě obrazovky leží vedle sebe a kamera se posune o šířku obrazovky
+        // (SWITCH_MS, jeden měkký průběh). Kopie výchozí a cílové obrazovky jsou ve vlastní vrstvě nad obsahem, cíl je pod ní
         // už vykreslený; animuje se jen transform (Web Animations), obrázky cíle se před rozjezdem dekódují. Klepnutí přechod přeskočí,
         // při „omezit pohyb“ se obrazovka vymění hned. Přechod Hnízdo ↔ Soví les (travel) zůstává beze změny.
+        // Mezi místy (dub, lípa, skála, krmítko) jezdí switchTo s předem připravenými kopiemi (viz Předem připravená místa).
         // dir: 1 = cíl přijede zprava (krmítko je vpravo od hnízda, les za krmítkem), -1 = zleva.
         const SWITCH_MS = 1400;
         let slide = null; // ukončení běžícího posunu
         const finishSlide = () => { if (slide) slide(); };
-        const switchTo = (to, dir = 1, start0 = 0) => {
+        const switchGhost = (to, dir = 1, start0 = 0) => {
             finishSlide();
             finishTrip();
             const content = deps.appContent;
@@ -4602,7 +4611,6 @@
             into.style.transform = `translateX(${dir * W + start0}px)`;
             overlay.appendChild(into);
             from.style.transform = `translateX(${start0}px)`;
-            syncDecor(overlay);
             const anims = [];
             let done = false;
             let frame = 0;
@@ -4632,11 +4640,213 @@
                 frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { frame = 0; start(); }); });
             });
         };
-        // ----- Přejetí prstem mezi hnízdy (oddíl 25): na scéně tah doleva = další místo v pořadí teček, doprava = předchozí. Obrazovka jde
-        // za prstem (jen transform), po puštění za čtvrtinou šířky (nebo rychlým švihem) dojede posunem switchTo na sousední místo, jinak
-        // se vrátí. Tah se rozhodne až po 10 px: svisle = posouvání stránky (scéna má touch-action: pan-y), vodorovně = swipe. Netýká se
-        // cedulek a tlačítek scény ani tažení věcí z inventáře (začíná pod scénou); z tvora jde přejet také, klepnutí po přejetí se zahodí
-        // (pomazlení podržením se pohybem zruší samo). Na kraji pořadí se obrazovka jen pružně pohne. Při „omezit pohyb“ se přepne hned.
+
+        // ----- Předem připravená místa (oddíl 25, plynulý posun mezi hnízdy) -----
+        // Dřív se cílové místo vykreslilo až v okamžiku posunu (celé HTML, ikony, ozdoby, dvě kopie obrazovky, dekódování obrázků):
+        // na telefonu to znamenalo zhruba sekundu stání po puštění prstu či klepnutí na cedulku a trhaný rozjezd. Teď se po vykreslení
+        // místa v klidu (requestIdleCallback, po jednom místě) postaví kopie ostatních míst do skryté vrstvy .hn-pre nad obsahem:
+        // stojí mimo výřez vrstvy, animace v nich stojí (nic se nepřepočítává), obrázky jsou dekódované. Při tahu prstem jde kopie
+        // sousedního místa těsně vedle obrazovky za prstem, při posunu se hýbou jen dvě hotové vrstvy (živá obrazovka a kopie cíle,
+        // transform na compositoru) a skutečná cílová obrazovka se vykreslí až po doběhnutí, pod kopií, která na ní přesně sedí.
+        // Stav hry se přípravou nemění (záložka inventáře, ukazatele potřeb, padající vejce zůstávají, jak byly).
+        const PRE_TTL = 5 * 60 * 1000; // starší kopie (jiná denní doba, ozdoby) se postaví znovu
+        const PRE_PARK = (W) => `translateX(${-3 * W}px)`;
+        let pre = null; // { host, base, at, W, H, left, top, places: Map(místo → kopie) }
+        let preBack = null; // { place, el, base }: obrazovka, ze které hráč právě přijel (posun mezi místy)
+        let preTimer = 0;
+        let preIdle = 0;
+        const preCancel = () => {
+            if (preTimer) { clearTimeout(preTimer); preTimer = 0; }
+            if (preIdle && typeof cancelIdleCallback === 'function') cancelIdleCallback(preIdle);
+            preIdle = 0;
+        };
+        const preDrop = () => { preCancel(); if (pre) { pre.host.remove(); pre = null; } };
+        const preHost = () => {
+            const r = root();
+            if (!r || typeof document === 'undefined' || !document.body || !document.body.animate || !deps.appContent.getBoundingClientRect) return null;
+            const box = deps.appContent.getBoundingClientRect();
+            if (pre && pre.base === r && nowMs() - pre.at < PRE_TTL && pre.W === box.width && pre.H === box.height && pre.left === box.left && pre.top === box.top) return pre;
+            if (pre) { pre.host.remove(); pre = null; }
+            const host = document.createElement('div');
+            host.className = 'hn-pre';
+            host.setAttribute('aria-hidden', 'true');
+            host.style.left = `${box.left}px`;
+            host.style.top = `${box.top}px`;
+            host.style.width = `${box.width}px`;
+            host.style.height = `${box.height}px`;
+            document.body.appendChild(host);
+            pre = { host, base: r, at: nowMs(), W: box.width, H: box.height, left: box.left, top: box.top, places: new Map() };
+            return pre;
+        };
+        // Kopie místa (bez id a akcí, nejde na ni klepnout) v vrstvě .hn-pre; null, když nejde postavit
+        const prePlace = (place) => {
+            const p = preHost();
+            if (!p || !isHome(place)) return null;
+            const have = p.places.get(place);
+            if (have) return have;
+            // Obrazovka, ze které hráč právě přijel (switchTo): stačí ji přesunout, nic se znovu nestaví
+            const back = preBack;
+            if (back && back.base === p.base && back.place === place) {
+                preBack = null;
+                const el = stripGhost(back.el);
+                el.classList.remove('relative');
+                el.classList.add('absolute', 'inset-0');
+                el.style.transform = PRE_PARK(p.W);
+                el.hnDecoded = true;
+                p.host.appendChild(el);
+                p.places.set(place, el);
+                return el;
+            }
+            const saved = { view, dropIn, invTab, invOf, levels: { ...levels }, events: pendingEvents.length };
+            let html = '';
+            try {
+                view = place;
+                html = place === 'nest' ? nestHtml() : nestHtml(place);
+            } catch (error) {
+                html = '';
+            } finally {
+                view = saved.view;
+                dropIn = saved.dropIn;
+                invTab = saved.invTab;
+                invOf = saved.invOf;
+                Object.keys(levels).forEach(key => { delete levels[key]; });
+                Object.assign(levels, saved.levels);
+            }
+            const box = document.createElement('div');
+            box.innerHTML = html;
+            const el = box.firstElementChild;
+            if (!el) return null;
+            [el, ...el.querySelectorAll('.fade-in')].forEach(node => node.classList.remove('fade-in'));
+            el.querySelectorAll('[data-progress]').forEach(bar => { bar.style.width = `${bar.dataset.progress}%`; });
+            el.querySelectorAll('[data-scale]').forEach(node => { node.style.setProperty('--hn-scale', node.dataset.scale); });
+            // Ukazatele potřeb rovnou na hodnotě (kopie se neplní)
+            el.querySelectorAll('[data-fill]').forEach(node => { const value = Number(node.dataset.fill) / 100; node.style.setProperty('--p', value); node.style.setProperty('--p0', value); });
+            deps.renderIcons(el);
+            tint(el);
+            placeScene(el);
+            el.classList.remove('relative');
+            el.classList.add('absolute', 'inset-0');
+            el.style.transform = PRE_PARK(p.W);
+            p.host.appendChild(el);
+            if (place !== 'nest') fitScene(el);
+            fitScene(el, '[data-nest-decor], [data-nest-layer], .hn-amb[data-nest-scene]');
+            stripGhost(el);
+            const decodes = [...el.querySelectorAll('img')].map(i => (i.decode ? i.decode().catch(() => {}) : null)).filter(Boolean);
+            el.hnReady = Promise.all(decodes).then(() => { el.hnDecoded = true; });
+            p.places.set(place, el);
+            // Příprava mohla dopočítat stav (Nest.settle): události ukázat hned, jako po vykreslení
+            if (pendingEvents.length > saved.events) showEvents();
+            return el;
+        };
+        const preOrder = () => {
+            const places = shownPlaces(load());
+            const i = places.indexOf(here());
+            if (i < 0 || places.length < 2) return [];
+            const n = places.length;
+            const near = [places[(i + 1) % n], places[(i - 1 + n) % n]];
+            return [...new Set([...near, ...places.filter(p => p !== here())])];
+        };
+        // Po vykreslení místa: v klidu postavit kopie ostatních míst (nejdřív sousedů), po jednom místě na jedno volné okno
+        const preStep = () => {
+            preTimer = 0;
+            if (!isHome(view) || !root() || calm()) return;
+            if (busy || slide || trip || swipe) { preTimer = setTimeout(preStep, 700); return; }
+            const missing = preOrder().find(place => !(pre && pre.base === root() && pre.places.has(place)));
+            if (!missing) return;
+            const run = () => {
+                preIdle = 0;
+                if (!isHome(view) || !root() || calm()) return;
+                if (busy || slide || trip || swipe) { preTimer = setTimeout(preStep, 700); return; }
+                try { prePlace(missing); } catch (error) { /* příprava je jen pro plynulost */ }
+                preTimer = setTimeout(preStep, 60);
+            };
+            if (typeof requestIdleCallback === 'function') preIdle = requestIdleCallback(run, { timeout: 2000 }); else preTimer = setTimeout(run, 50);
+        };
+        const preSchedule = () => { preCancel(); preTimer = setTimeout(preStep, 900); };
+
+        // ----- Posun mezi místy: živá obrazovka odjede, hotová kopie cíle přijede, pak se cíl vykreslí pod kopií -----
+        // drag = { dx, into } po tahu prstem (dojede jen zbytek cesty z posunu dx)
+        const switchTo = (to, dir = 1, drag = null) => {
+            if (!drag) { finishSlide(); finishTrip(); }
+            const wrap = root();
+            const x0 = drag ? drag.dx : 0;
+            if (!isHome(to) || !isHome(view) || calm() || !wrap || typeof document === 'undefined' || !document.body || !document.body.animate) {
+                if (wrap && drag) { wrap.style.transform = ''; wrap.style.willChange = ''; }
+                switchGhost(to, dir, calm() ? 0 : x0);
+                return;
+            }
+            finishSlide();
+            finishTrip();
+            const into = (drag && drag.into && pre && drag.into.parentNode === pre.host) ? drag.into : prePlace(to);
+            const p = pre;
+            if (!into || !p) {
+                if (drag) { wrap.style.transform = ''; wrap.style.willChange = ''; }
+                switchGhost(to, dir, x0);
+                return;
+            }
+            const W = p.W;
+            const host = p.host;
+            p.places.forEach(el => { if (el !== into) el.style.transform = PRE_PARK(W); });
+            into.style.transform = `translateX(${dir * W + x0}px)`;
+            wrap.style.willChange = 'transform';
+            wrap.style.transform = x0 ? `translateX(${x0}px)` : '';
+            host.dataset.nestSwitch = to;
+            const anims = [];
+            let done = false;
+            let frame = 0;
+            const end = () => {
+                if (done) return;
+                done = true;
+                if (frame) cancelAnimationFrame(frame);
+                if (slide === end) slide = null;
+                host.removeEventListener('pointerdown', end);
+                delete host.dataset.moving;
+                // Kopie cíle zůstane přesně na místě, dokud se pod ní nevykreslí skutečná obrazovka (pak zmizí)
+                into.style.transform = 'translateX(0)';
+                anims.forEach(a => { try { a.cancel(); } catch (e) { /* už skončila */ } });
+                if (pre === p) pre = null;
+                const fromPlace = here();
+                view = to;
+                lastHome = to;
+                render();
+                const next = root();
+                if (next) [next, ...next.querySelectorAll('.fade-in')].forEach(el => el.classList.remove('fade-in'));
+                // Odjetá obrazovka je hotová kopie místa, odkud hráč přijel: poslouží pro cestu zpátky (přejetí opačným směrem), do vrstvy
+                // připravených míst se vloží až v klidu, nebo hned při dalším tahu (prePlace)
+                if (next && isHome(view) && !calm() && wrap !== next && fromPlace !== to) {
+                    wrap.style.willChange = '';
+                    preBack = { place: fromPlace, el: wrap, base: next };
+                }
+                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(() => host.remove()));
+                else host.remove();
+            };
+            slide = end;
+            const start = () => {
+                if (done) return;
+                // Klepnutí během posunu ho dokončí hned
+                host.dataset.moving = '1';
+                host.addEventListener('pointerdown', end);
+                // Po tahu prstem dojede jen zbytek cesty (kratší doba, bez rozjezdu)
+                const rest = Math.max(0.15, 1 - Math.abs(x0) / W);
+                const timing = x0 ? { duration: Math.round(Math.max(260, 620 * rest)), easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'both' } : { duration: SWITCH_MS, easing: 'cubic-bezier(0.55, 0, 0.25, 1)', fill: 'both' };
+                anims.push(wrap.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${-dir * W}px)` }], timing));
+                anims.push(into.animate([{ transform: `translateX(${dir * W + x0}px)` }, { transform: 'translateX(0)' }], timing));
+                anims[1].onfinish = end;
+            };
+            // Kopie připravená předem má obrázky dekódované: rozjezd hned (po puštění prstu bez zastavení). Čerstvě postavená
+            // počká na dekódování (nejvýš 600 ms) a na jeden snímek, ať se vrstva vykreslí dřív, než se pohne.
+            if (into.hnDecoded) { start(); return; }
+            Promise.race([into.hnReady || Promise.resolve(), new Promise(resolve => setTimeout(resolve, 600))]).then(() => {
+                if (done) return;
+                frame = requestAnimationFrame(() => { frame = 0; start(); });
+            });
+        };
+        // ----- Přejetí prstem mezi hnízdy (oddíl 25): na scéně tah doleva = další místo v pořadí teček, doprava = předchozí (dokola).
+        // Obrazovka jde za prstem a těsně vedle ní předem připravená kopie sousedního místa (jen transform), po puštění za čtvrtinou
+        // šířky (nebo rychlým švihem) dojede switchTo na sousední místo, jinak se obě vrátí. Tah se rozhodne až po 10 px: svisle =
+        // posouvání stránky (scéna má touch-action: pan-y), vodorovně = swipe. Netýká se cedulek a tlačítek scény ani tažení věcí
+        // z inventáře (začíná pod scénou); z tvora jde přejet také, klepnutí po přejetí se zahodí (pomazlení podržením se pohybem
+        // zruší samo). Na kraji pořadí se obrazovka jen pružně pohne. Při „omezit pohyb“ se přepne hned.
         const SWIPE_SKIP = 'button:not([data-nest-creature]), a, input, [data-care-drag], [data-cure-drag], [data-place-switch]';
         let swipe = null;
         const swipeNeighbors = () => {
@@ -4645,6 +4855,14 @@
             // Dokola: z prvního místa přejetí doprava vede na poslední, z posledního doleva zpátky na první
             if (i < 0 || places.length < 2) return { prev: '', next: '' };
             return { prev: places[(i - 1 + places.length) % places.length], next: places[(i + 1) % places.length] };
+        };
+        // Kopie sousedního místa vedle obrazovky (dx < 0: další místo zprava, jinak předchozí zleva)
+        const swipePeek = (s) => {
+            const el = s.dx < 0 ? s.nextEl : s.prevEl;
+            const other = s.dx < 0 ? s.prevEl : s.nextEl;
+            if (other && other !== el) other.style.transform = PRE_PARK(s.width);
+            if (el) el.style.transform = `translateX(${(s.dx < 0 ? s.width : -s.width) + s.dx}px)`;
+            return el;
         };
         const swipeEnd = (event, cancel = false) => {
             const s = swipe;
@@ -4658,14 +4876,22 @@
             const W = s.width;
             const fast = Math.abs(s.vx) > 0.6 && Math.abs(dx) > 30;
             const to = dx < 0 ? s.next : s.prev;
+            const peek = dx < 0 ? s.nextEl : s.prevEl;
             if (!cancel && to && (Math.abs(dx) > W * 0.25 || fast)) {
-                wrap.style.transform = '';
-                switchTo(to, dx < 0 ? 1 : -1, calm() ? 0 : dx);
+                switchTo(to, dx < 0 ? 1 : -1, { dx: calm() ? 0 : dx, into: peek });
                 return;
             }
-            if (calm() || !wrap.animate) { wrap.style.transform = ''; return; }
-            wrap.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], { duration: 260, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
+            const reset = () => { wrap.style.transform = ''; wrap.style.willChange = ''; [s.prevEl, s.nextEl].forEach(el => { if (el) el.style.transform = PRE_PARK(W); }); };
+            if (calm() || !wrap.animate) { reset(); return; }
+            const timing = { duration: 260, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' };
+            const back = wrap.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], timing);
             wrap.style.transform = '';
+            if (peek) {
+                const side = dx < 0 ? W : -W;
+                peek.animate([{ transform: `translateX(${side + dx}px)` }, { transform: `translateX(${side}px)` }], timing);
+                peek.style.transform = `translateX(${side}px)`;
+            }
+            back.onfinish = () => { if (!swipe && !slide) reset(); };
         };
         if (deps.appContent && deps.appContent.addEventListener) {
             deps.appContent.addEventListener('pointerdown', (event) => {
@@ -4676,7 +4902,7 @@
                 if (!stage || t.closest(SWIPE_SKIP) || busy || slide || !isHome(view)) return;
                 const n = swipeNeighbors();
                 if (!n.prev && !n.next) return;
-                swipe = { stage, wrap: root(), x: event.clientX, y: event.clientY, t: nowMs(), dx: 0, vx: 0, on: false, pointer: event.pointerId, width: (root() && root().getBoundingClientRect().width) || 360, ...n };
+                swipe = { stage, wrap: root(), x: event.clientX, y: event.clientY, t: nowMs(), dx: 0, vx: 0, on: false, pointer: event.pointerId, width: (pre && pre.base === root() && pre.W) || (root() && root().getBoundingClientRect().width) || 360, ...n };
             });
             deps.appContent.addEventListener('pointermove', (event) => {
                 const s = swipe;
@@ -4689,13 +4915,20 @@
                     s.on = true;
                     s.x0 = event.clientX;
                     try { s.stage.setPointerCapture(event.pointerId); } catch (e) { /* nic */ }
+                    // Kopie sousedů (připravené v klidu; jinak se postaví teď) a obrazovka na vlastní vrstvě po dobu tahu
+                    if (!calm()) {
+                        preCancel();
+                        try { s.prevEl = s.prev ? prePlace(s.prev) : null; s.nextEl = s.next ? prePlace(s.next) : null; } catch (e) { s.prevEl = null; s.nextEl = null; }
+                        if (pre) s.width = pre.W;
+                        if (s.wrap) s.wrap.style.willChange = 'transform';
+                    }
                 }
                 const now = nowMs();
                 s.vx = (dx - s.dx) / Math.max(1, now - s.t);
                 s.t = now;
                 // Na kraji pořadí (žádné místo tím směrem) jen pružný odpor
                 s.dx = (dx < 0 ? s.next : s.prev) ? dx : dx * 0.25;
-                if (!calm() && s.wrap) s.wrap.style.transform = `translateX(${s.dx}px)`;
+                if (!calm() && s.wrap) { s.wrap.style.transform = `translateX(${s.dx}px)`; swipePeek(s); }
                 if (event.cancelable) event.preventDefault();
             });
             deps.appContent.addEventListener('pointerup', (event) => { if (swipe && event.pointerId === swipe.pointer) swipeEnd(event); });
@@ -4705,6 +4938,26 @@
                 const stage = event.target && event.target.closest ? event.target.closest('[data-nest-stage]') : null;
                 if (stage && stage.hnSwiped && nowMs() - stage.hnSwiped < 400) { stage.hnSwiped = 0; event.stopPropagation(); event.preventDefault(); }
             }, true);
+        }
+        // Šipky na klávesnici mezi místy (stejně jako přejetí, dokola): → další místo v pořadí teček, ← předchozí. Ne v okně,
+        // v textovém poli ani s modifikátorem; jen na obrazovce hnízda či krmítka.
+        if (typeof document !== 'undefined' && document.addEventListener) {
+            document.addEventListener('keydown', (event) => {
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                if (!isHome(view) || busy || slide || swipe) return;
+                const wrap = root();
+                if (!wrap || !wrap.dataset || !wrap.dataset.nestScreen || !isHome(wrap.dataset.nestScreen)) return;
+                const target = event.target;
+                if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"], [role="slider"]')) return;
+                if (['dialog-overlay', 'settings-overlay', 'fact-overlay', 'photo-zoom', 'photo-source', 'place-info', 'play-chooser', 'chest-overlay', 'season-overlay'].some(id => document.getElementById(id)) || document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
+                const n = swipeNeighbors();
+                const to = event.key === 'ArrowRight' ? n.next : n.prev;
+                if (!to) return;
+                event.preventDefault();
+                if (deps.touch) deps.touch();
+                switchTo(to, event.key === 'ArrowRight' ? 1 : -1);
+            });
         }
         // Obrázky Vánočního krmítka (pozadí a tvor) se přednačtou, když je hráč v Hnízdě, ať posun nezačne s prázdnou scénou
         const preloadSwitch = () => {
@@ -4743,7 +4996,7 @@
             if (deps.touch) deps.touch();
             render();
         };
-        const leave = () => { finishTrip(); finishSlide(); finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { finishTrip(); finishSlide(); preDrop(); preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });
         // Kam vede řádek na Dnes: tam, kde dnes něco čeká (krmítko, další hnízdo), jinak do hnízda v dubu

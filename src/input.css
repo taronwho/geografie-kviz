@@ -2415,6 +2415,12 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-switch > * { pointer-events: none; will-change: transform; backface-visibility: hidden; }
 /* Během posunu stojí animace uvnitř kopií (sníh, světýlka, tvor): telefon jen posouvá dvě hotové vrstvy, přechod je plynulý */
 .hn-switch[data-moving] * { animation-play-state: paused !important; }
+/* Předem připravená místa (nest-ui.js, Předem připravená místa): kopie ostatních hnízd nad obsahem mimo výřez, průhledná vrstva
+   bez klepnutí; animace v kopiích stojí (nic se nepřepočítává). Při posunu jde klepnutím posun dokončit. Každá kopie na vlastní vrstvě. */
+.hn-pre { position: fixed; z-index: 45; overflow: hidden; contain: strict; pointer-events: none; }
+.hn-pre[data-moving] { pointer-events: auto; touch-action: none; }
+.hn-pre > * { pointer-events: none; will-change: transform; backface-visibility: hidden; }
+.hn-pre * { animation-play-state: paused !important; }
 
 /* Vánoční ozdoby 1. 12.–6. 1. (nest-ui.js decorHtml): padající sníh a řetězy světýlek po větvích jako vrstva přes obrázek scény.
    Vločka = sloupec výšky celé vrstvy (posun o 100 % = celá výška scény) s tečkou nahoře, tečka se kolébá do stran; jen transform
