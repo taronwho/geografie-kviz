@@ -582,9 +582,13 @@
         return out;
     };
     const ALL_NEEDS = [...Object.keys(NEEDS), ...Object.keys(EXTRA_NEEDS)];
+    // Oddíl 33: klíč dárku (id tvora a otisk) a jméno kamaráda u dárku (přezdívka z profilu, 2–24 znaků)
+    const GIFT_KEY = /^[a-z0-9-]{1,60}$/;
+    const cleanGiftName = (text) => (typeof text === 'string' ? text.replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24) : '');
     const ILL_IDS = Object.keys(ILLS);
     const WHERE = [...HOMES, 'sklad', 'forest', 'wait', 'memory'];
-    const ENDS = ['', 'flown', 'cooled', 'given', 'wild'];
+    // 'gift' = darovaný kamarádovi (oddíl 33, výměny mezi hráči): vzpomínka zůstane, tvor je u kamaráda
+    const ENDS = ['', 'flown', 'cooled', 'given', 'wild', 'gift'];
     const cleanCreature = (raw) => {
         if (!isObject(raw)) return null;
         const eg = isObject(raw.eg) ? raw.eg : {};
@@ -643,6 +647,14 @@
         if (isDay(raw.mwd)) out.mwd = raw.mwd;
         // Oddíl 32: tvor z balíčku karet (ve skladu nevychladne)
         if (raw.bal === 1) out.bal = 1;
+        // Oddíl 33 (výměny): dr = den, kdy tvor přišel jako dárek (pak ho 30 dní nejde darovat dál), od = od koho, gk = klíč dárku,
+        // kterým ho hráč daroval (vzpomínka s end 'gift'), kd = komu
+        if (isDay(raw.dr)) out.dr = raw.dr;
+        const od = cleanGiftName(raw.od);
+        if (od) out.od = od;
+        if (typeof raw.gk === 'string' && GIFT_KEY.test(raw.gk)) out.gk = raw.gk;
+        const kd = cleanGiftName(raw.kd);
+        if (kd) out.kd = kd;
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -1195,7 +1207,7 @@
             // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
             // Sova, která dospěla dřív (má adult, i z jiného zařízení se starší verzí), si nechá svůj vzhled (oddíl 27)
             if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = isOwlSp(c.sp) && c.adult ? 'puvodni' : rollColor(ensureSeed(state), id, c);
-            if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && !fromPack(c) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
+            if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && !fromPack(c) && !c.dr && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
                 delete state.c[id];
                 state.x[id] = today;
@@ -2076,6 +2088,187 @@
         return { state, ok: true, feathers: out ? out.f || 0 : 0 };
     };
 
+    // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
+    // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
+    // funkce: co poslat (prepareGift), odebrání po potvrzení serveru (giftOut), přijetí dárku pod pevným klíčem (giftIn), návrat
+    // nepřijatého dárku (giftBack) a srovnání se seznamem ze serveru (reconcileGifts). Síť a okna má nest-ui.js.
+    const TRADE_ON = false;
+    // Limity: kolik dárků denně (hlídá i server), kolik dní nejde dál darovat, co hráč dostal, a za kolik dní se nepřijatý dárek vrátí
+    const GIFT_DAY_MAX = 3;
+    const GIFT_REGIFT_DAYS = 30;
+    const GIFT_EXPIRE_DAYS = 30;
+    const GIFT_PAYLOAD_V = 1;
+    const GIFT_ID = /^[a-z0-9-]{8,64}$/;
+    // Darovat jde vejce ve skladu a dospělého tvora ze Sovího lesa (mladý tvor potřebuje péči, v hnízdě se nepředává)
+    const giftKind = (c) => (!c ? '' : !c.hatched && c.w === 'sklad' ? 'egg' : c.hatched && c.w === 'forest' && isAdult(c) ? 'tvor' : '');
+    // Vzácnost, kvůli které se dar potvrzuje ještě jednou: legendární, sváteční, nebo super vzácné vejce či tvor; '' = běžný dar
+    const LEGEND_SP = Object.values(SUPER_EGGS).filter(egg => egg.legend).map(egg => egg.sp);
+    const giftSpecial = (c) => {
+        if (!c) return '';
+        if (isLegendEgg(c.eg) || LEGEND_SP.includes(c.sp)) return 'legend';
+        if ((isSuperEgg(c.eg) && EGG_SHAPES[c.eg.s].season) || (SPECIES[c.sp] && SPECIES[c.sp].season)) return 'season';
+        if (isSuperEgg(c.eg) || isSuperSp(c.sp)) return 'super';
+        return '';
+    };
+    // Kolik dárků hráč dnes daroval (podle vzpomínek; přesný počet a limit hlídá server)
+    const giftsToday = (state, today) => Object.values(state.c).filter(c => c.end === 'gift' && c.endDay === today).length;
+    const shortDay = (day) => { const [, m, d] = day.split('-').map(Number); return `${d}. ${m}.`; };
+    const giftCheck = (state, id, today) => {
+        const c = state.c[id];
+        if (!c || c.w === 'memory') return 'Tenhle tvor tu už není.';
+        if (!isReadySp(c.sp || 'sycek')) return 'Tenhle tvor se zatím darovat nedá.';
+        if (!giftKind(c)) {
+            if (!c.hatched) return 'Darovat jde vejce ze skladu.';
+            return isAdult(c) ? 'Darovat jde tvor ze Sovího lesa. Nejdřív ho pošli do lesa.' : 'Mladý tvor potřebuje tvou péči. Darovat jde až dospělý tvor ze Sovího lesa.';
+        }
+        if (c.dr && dayNum(today) - dayNum(c.dr) < GIFT_REGIFT_DAYS) return `Dárek od kamaráda jde darovat dál až od ${shortDay(addDays(c.dr, GIFT_REGIFT_DAYS))}`;
+        if (giftsToday(state, today) >= GIFT_DAY_MAX) return `Dnes jsou rozdané všechny ${GIFT_DAY_MAX} dárky. Další zítra.`;
+        return '';
+    };
+    const canGift = (state, id, today) => { const why = giftCheck(state, id, today); return { ok: !why, reason: why }; };
+    // Klíč dárku: id tvora a otisk ze semínka a dne, kdy ho hráč dostal (stejný na všech zařízeních po sloučení, ať server dar
+    // nezapíše dvakrát; tvor, který se jako dárek vrátil, dostane nový)
+    const giftKey = (state, id) => {
+        const c = state.c[id];
+        return `${String(id).slice(0, 40)}-${hash(`${state.seed || 'vymena'}|${id}|${(c && (c.dr || c.got)) || ''}`).toString(36)}`;
+    };
+    // Co se pošle: kopie tvora bez péče, nemocí, místa a údajů o darech (příjemce ji vyčistí jako cizí vstup, cleanCreature);
+    // dospělému se dny růstu sečtou do gn
+    const giftSnapshot = (c) => {
+        const out = clone(c);
+        for (const key of ['dr', 'od', 'gk', 'kd', 'st', 'pet']) delete out[key];
+        if (c.hatched) { out.gn = Math.min(1000, growth(c)); out.grown = []; out.boost = []; }
+        out.done = {}; out.sick = {}; out.cured = {};
+        out.w = c.hatched ? 'forest' : 'sklad'; out.at = 0; out.pe = -1; out.peAt = 0; out.end = ''; out.endDay = ''; out.endCare = '';
+        return out;
+    };
+    // Nabídka daru pro server: { ok, key, creature, kind, special, payload } nebo { ok: false, reason }
+    const prepareGift = (state, id, today) => {
+        const why = giftCheck(state, id, today);
+        if (why) return { ok: false, reason: why };
+        const c = state.c[id];
+        return { ok: true, key: giftKey(state, id), creature: id, kind: giftKind(c), special: giftSpecial(c), payload: { v: GIFT_PAYLOAD_V, c: giftSnapshot(c) } };
+    };
+    // Po potvrzení serveru: tvor u odesílatele zmizí, zůstane vzpomínka „Darováno“. Bez potvrzení serveru se nevolá. Opakované
+    // volání se stejným klíčem nic nezmění. gift = { id (tvor), key, to (jméno kamaráda) }
+    const giftOut = (input, gift, today, now = Date.now()) => {
+        const c = input.c[gift && gift.id];
+        if (!c) return fail(input, 'Tenhle tvor tu už není.');
+        if (c.end === 'gift' && (!gift.key || !c.gk || c.gk === gift.key)) return { state: input, ok: true, changed: false };
+        if (c.w === 'memory') return fail(input, 'Tenhle tvor tu už není.');
+        const state = clone(input);
+        const out = state.c[gift.id];
+        out.w = 'memory'; out.end = 'gift'; out.endDay = today; out.endCare = lastCare(out); out.at = now; out.st = ''; out.pe = -1;
+        if (gift.key && GIFT_KEY.test(gift.key)) out.gk = gift.key;
+        const kd = cleanGiftName(gift.to);
+        if (kd) out.kd = kd;
+        for (const role of ['pt', 'gd']) if (state[role] === gift.id) { state[role] = ''; state[`${role}At`] = now; }
+        return { state, ok: true, changed: true };
+    };
+    // Tvor z dárku (payload ze serveru, cizí vstup): jen vejce, nebo dospělý; null = neplatný
+    const giftCreature = (payload) => {
+        if (!isObject(payload) || payload.v !== GIFT_PAYLOAD_V) return null;
+        const c = cleanCreature(payload.c);
+        if (!c || !isReadySp(c.sp || 'sycek')) return null;
+        if (c.hatched && !(c.sp && growth(c) >= growOf(c.sp)[5])) return null;
+        for (const key of ['dr', 'od', 'gk', 'kd']) delete c[key];
+        c.end = ''; c.endDay = ''; c.endCare = '';
+        return c;
+    };
+    // Náhled dárku do schránky: { c, kind, special, title }; null = neplatný dárek
+    const giftView = (payload) => {
+        const c = giftCreature(payload);
+        if (!c) return null;
+        return { c, kind: c.hatched ? 'tvor' : 'egg', special: giftSpecial(c), title: c.hatched ? (c.name || SPECIES[c.sp].short) : eggName(c.eg) };
+    };
+    // Id přijatého tvora: původní, je-li volné (nebo jde o vlastní darovanou vzpomínku, ta se vrací), jinak odvozené z id dárku
+    // (stejné na všech zařízeních, takže se tvor po sloučení nezdvojí)
+    const incomingId = (state, id, giftId) => {
+        const mine = state.c[id];
+        if (ID.test(id) && !has(state.x, id) && (!mine || (mine.w === 'memory' && mine.end === 'gift'))) return id;
+        return `${String(id).replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'dar'}-${hash(`dar|${giftId}`).toString(36)}`;
+    };
+    // Přijetí dárku (až po potvrzení serveru, nest_gift_claim). gift = { id (id dárku na serveru), from (jméno), creature (původní id),
+    // payload }. Pevný klíč vym|<id dárku>: podruhé (druhé zařízení, ztracená odpověď) nic nepřidá. Vejce jde do skladu (i nad limit,
+    // nevychladne), dospělý do Sovího lesa. Vrací { state, ok, id, fresh }
+    const giftIn = (input, gift, today, now = Date.now()) => {
+        const gid = String((gift && gift.id) || '').toLowerCase();
+        if (!GIFT_ID.test(gid)) return fail(input, 'Neplatný dárek.');
+        const key = `vym|${gid}`;
+        const cid = incomingId(input, String(gift.creature || 'dar'), gid);
+        if (has(input.g, key)) return { state: input, ok: true, id: cid, fresh: false };
+        const c = giftCreature(gift.payload);
+        if (!c) return fail(input, 'Dárek se nepodařilo přečíst.');
+        const state = clone(input);
+        const old = state.c[cid];
+        c.w = c.hatched ? 'forest' : 'sklad'; c.at = now; c.pe = -1; c.peAt = now; c.dr = today; c.st = c.hatched ? '' : today;
+        const od = cleanGiftName(gift.from);
+        if (od) c.od = od;
+        // Vlastní tvor se vrací: zůstane mu všechno, co měl (karty, moudrost, objevy), z dárku se přidá, co mezitím získal u kamaráda
+        const out = old ? { ...mergeCreature({ ...old, end: '', at: 0 }, c), w: c.w, at: now, pe: -1, peAt: now, end: '', endDay: '', endCare: '', st: c.st, dr: today } : c;
+        delete out.gk; delete out.kd; delete out.od;
+        if (od) out.od = od;
+        state.c[cid] = out;
+        grant(state, key, today, {});
+        return { state, ok: true, id: cid, fresh: true };
+    };
+    // Nepřijatý dárek (odmítnutý, nebo po GIFT_EXPIRE_DAYS dnech) se vrací odesílateli: vzpomínka „Darováno“ s klíčem dárku ožije.
+    // gift = { id, key, creature, payload }; pevný klíč vymz|<id dárku>
+    const giftBack = (input, gift, today, now = Date.now()) => {
+        const gid = String((gift && gift.id) || '').toLowerCase();
+        if (!GIFT_ID.test(gid)) return fail(input, 'Neplatný dárek.');
+        const key = `vymz|${gid}`;
+        if (has(input.g, key)) return { state: input, ok: true, id: gift.creature, fresh: false };
+        const c = input.c[gift.creature];
+        if (c && c.end === 'gift' && (!gift.key || !c.gk || c.gk === gift.key)) {
+            const state = clone(input);
+            const out = state.c[gift.creature];
+            out.w = out.hatched ? 'forest' : 'sklad'; out.end = ''; out.endDay = ''; out.endCare = ''; out.at = now; out.pe = -1; out.peAt = now;
+            if (!out.hatched) out.st = today;
+            delete out.gk; delete out.kd;
+            grant(state, key, today, {});
+            return { state, ok: true, id: gift.creature, fresh: true };
+        }
+        // Tvor je u odesílatele zpátky (jiné zařízení už ho vrátilo): jen se zapíše klíč
+        if (c && c.w !== 'memory') { const state = clone(input); grant(state, key, today, {}); return { state, ok: true, id: gift.creature, fresh: false }; }
+        // Vzpomínka chybí: tvor se vrátí z kopie v dárku
+        const back = giftIn(input, { id: gid, creature: gift.creature, payload: gift.payload, from: '' }, today, now);
+        if (!back.ok) return back;
+        const state = back.fresh ? back.state : clone(back.state);
+        delete state.g[`vym|${gid}`];
+        if (state.c[back.id]) delete state.c[back.id].dr;
+        grant(state, key, today, {});
+        return { state, ok: true, id: back.id, fresh: true };
+    };
+    // Srovnání se seznamem ze serveru (nest_gift_inbox): out = moje odeslané dary (tvor zmizí i na zařízení, kde se o daru neví),
+    // got = dárky, které jsem přijal (přijetí prošlo, ale odpověď se ztratila), back = vrácené, které jsem si vzal zpět.
+    // Řádek: { id, key, creature, to, from, payload, status }. Vrací { state, changed, got: [id nově přidaných tvorů] }
+    const reconcileGifts = (input, data, today, now = Date.now()) => {
+        let state = input;
+        let changed = false;
+        const got = [];
+        const list = (name) => (isObject(data) && Array.isArray(data[name]) ? data[name].slice(0, 200) : []);
+        for (const row of list('out')) {
+            if (!isObject(row) || row.status === 'returned') continue;
+            const c = state.c[row.creature];
+            // Tvor, který se mi mezitím vrátil jako nový dárek, má jiný klíč: starý odeslaný dar se ho netýká
+            if (!c || c.w === 'memory' || (row.key && giftKey(state, row.creature) !== row.key)) continue;
+            const r = giftOut(state, { id: row.creature, key: row.key, to: row.to }, today, now);
+            if (r.ok && r.changed) { state = r.state; changed = true; }
+        }
+        for (const row of list('got')) {
+            if (!isObject(row)) continue;
+            const r = giftIn(state, row, today, now);
+            if (r.ok && r.fresh) { state = r.state; changed = true; got.push(r.id); }
+        }
+        for (const row of list('back')) {
+            if (!isObject(row) || row.status !== 'returned') continue;
+            const r = giftBack(state, row, today, now);
+            if (r.ok && r.state !== state) { state = r.state; changed = true; }
+        }
+        return { state, changed, got };
+    };
+
     // --- Soví les: dospělé sovy, pohlazení a dárky ---
     const PERCHES = 6;
     const forest = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'forest').sort((a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1));
@@ -2203,6 +2396,21 @@
         const mwd = maxDay(x.mwd, y.mwd);
         if (mwd) out.mwd = mwd;
         if (x.bal || y.bal) out.bal = 1;
+        // Oddíl 33: darovaný tvor je pryč i na zařízení, kde se o něm ještě neví (dar potvrdil server). Vrátí se jen tím, že znovu
+        // přijde jako dárek (dr a novější at než darování)
+        const dr = maxDay(x.dr, y.dr);
+        if (dr) out.dr = dr;
+        const od = (y.dr || '') > (x.dr || '') ? y.od || x.od : x.od || y.od;
+        if (od) out.od = od;
+        const gave = [x, y].filter(item => item.end === 'gift').sort((a, b) => b.at - a.at)[0];
+        if (gave) {
+            const other = gave === x ? y : x;
+            if (other.end === 'gift' || !(other.dr && other.at > gave.at)) {
+                out.w = 'memory'; out.end = 'gift'; out.endDay = gave.endDay; out.endCare = gave.endCare; out.at = Math.max(out.at, gave.at);
+                if (gave.gk) out.gk = gave.gk;
+                if (gave.kd) out.kd = gave.kd;
+            }
+        }
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
             const alive = [x, y].find(item => item.w !== 'memory');
@@ -3909,6 +4117,8 @@
         Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards,
         EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, autoPhaseCard, AUTO_PHASE_FROM, extraUnseen, seeExtra, extraView, devExtraCard,
         // Oddíl 26: úroveň moudrosti dospělých v lese
-        WISDOM_XP, WISDOM_MAX, WISDOM_REWARDS, WISDOM_GIFT, wisdomLevel, wisdomOf, wisdomReady, wisdomGiftChance, learnWisdom
+        WISDOM_XP, WISDOM_MAX, WISDOM_REWARDS, WISDOM_GIFT, wisdomLevel, wisdomOf, wisdomReady, wisdomGiftChance, learnWisdom,
+        // Oddíl 33: výměny mezi hráči (za vypínačem TRADE_ON)
+        TRADE_ON, GIFT_DAY_MAX, GIFT_REGIFT_DAYS, GIFT_EXPIRE_DAYS, giftKind, giftSpecial, giftsToday, canGift, giftKey, prepareGift, giftOut, giftCreature, giftView, giftIn, giftBack, reconcileGifts
     };
 });

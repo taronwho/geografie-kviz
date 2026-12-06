@@ -872,6 +872,8 @@
     // Vývojářský režim: ?vyvojar v adrese ho zapne (a uloží); v Nastavení pak jdou nastavit úroveň a odznaky, ať je vidět, jak vypadá
     // hra s nimi. Původní postup se zazálohuje, vrací se tlačítkem a při vývojářském postupu se nic neukládá do účtu.
     const DEV_KEY = 'mudrlant.dev';
+    // Výměny v Hnízdě (docs/SOVICKA.md oddíl 33) na zkoušku: zapne je i bez Nest.TRADE_ON, jen ve vývojářském režimu
+    const DEV_TRADE = 'mudrlant.dev.vymeny';
     const DEV_BACKUP = 'mudrlant.dev.backup';
     // „Odemknout úplně vše“: příznak v zařízení; platí jen se zkušebním postupem (záloha DEV_BACKUP), zruší ho Vrátit můj postup
     const DEV_ALL = 'mudrlant.dev.all';
@@ -1337,6 +1339,9 @@
     const devAgeRow = () => `<div data-dev-age class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Věk sovy: náhled</span>${[[null, 'Podle dní'], ...Look.AGE_STAGES.map(item => [item.stage, String(item.stage)])].map(([stage, text]) => `<button type="button" data-dev="age:${stage === null ? 'auto' : stage}" aria-pressed="${devAgeNow === stage}" title="${escapeHtml(stage === null ? 'Podle dní ve hře' : Look.AGE_STAGES[stage - 1].title)}" class="min-w-[2rem] rounded-lg px-1.5 py-1 text-[11px] font-black ${devAgeNow === stage ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${text}</button>`).join('')}</div>`;
     // Půlnoční výzva na zkoušku: hrát kdykoli (přepínač) a Novoroční vejce do hnízda hned (se zálohou Hnízda jako ostatní nástroje Hnízda)
     const devMidnightRow = () => `<div data-dev-midnight class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Půlnoční výzva</span><button type="button" data-dev="midnight-force" aria-pressed="${midnightForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${midnightForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${midnightForced() ? 'Kdykoli: zapnuto' : 'Hrát kdykoli'}</button><button type="button" data-dev="midnight-play" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Hrát teď</button><button type="button" data-dev="midnight-egg" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Novoroční vejce</button></div>`;
+    // Výměny v Hnízdě: přepínač na zkoušku (server potřebuje blok 55 ze schema.sql, jinak okna jen ohlásí, že výměny na serveru nejsou)
+    const tradeForced = () => { try { return devOn() && localStorage.getItem(DEV_TRADE) === '1'; } catch (e) { return false; } };
+    const devTradeRow = () => `<div data-dev-trade class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Výměny v Hnízdě</span><button type="button" data-dev="trade-force" aria-pressed="${tradeForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${tradeForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${tradeForced() ? 'Zapnuto na zkoušku' : 'Zapnout na zkoušku'}</button></div>`;
     const renderDevPanel = () => !devOn() ? '' : `
         <div class="mt-3 rounded-2xl border-2 border-dashed border-amber-400/70 p-2.5">
             <p class="mb-1.5 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojářský režim</span><span class="font-bold normal-case tracking-normal">${devPlain() ? 'zkušební odměny' : devActive() ? 'zkušební postup' : devTestSaved() ? 'tvůj postup (zkouška čeká stranou)' : 'tvůj postup'}</span></p>
@@ -1345,6 +1350,7 @@
             ${Prestige ? devPrestigeRow() : ''}
             ${Look && Look.setDevAge ? devAgeRow() : ''}
             ${Midnight ? devMidnightRow() : ''}
+            ${Nest && NestUI && Social ? devTradeRow() : ''}
             ${Social ? `<p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Turnaj (boti)</p>
             <div class="flex flex-wrap gap-1">${[['tour-bots', '+31 botů'], ['tour-start', 'Spustit hned'], ['tour-play', 'Boti odehrají kolo'], ['tour-next', 'Další kolo'], ['tour-reset', 'Smazat odehraný turnaj'], ['tour-clear', 'Smazat boty']].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-900 active:scale-95 dark:bg-emerald-900/50 dark:text-emerald-100">${label}</button>`).join('')}</div>
             <p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Speciální turnaj a hlasování</p>
@@ -2510,6 +2516,11 @@
             if (devButton && devButton.dataset.dev === 'sp-poll-set') { closeSettings(); openPollSetup(); return; }
             if (devButton && devButton.dataset.dev.startsWith('sp-')) { devTournamentAction(devButton.dataset.dev); return; }
             if (devButton && devButton.dataset.dev === 'errors') { closeSettings(); openClientErrors(); return; }
+            if (devButton && devButton.dataset.dev === 'trade-force') {
+                try { if (tradeForced()) localStorage.removeItem(DEV_TRADE); else localStorage.setItem(DEV_TRADE, '1'); } catch (e) { /* bez úložiště nic */ }
+                openSettings(tradeForced() ? 'Výměny v Hnízdě jsou zapnuté na zkoušku' : 'Výměny v Hnízdě jsou vypnuté', '[data-dev="trade-force"]');
+                return;
+            }
             if (devButton && devButton.dataset.dev === 'midnight-force') {
                 try { if (midnightForced()) localStorage.removeItem(DEV_MIDNIGHT); else localStorage.setItem(DEV_MIDNIGHT, '1'); } catch (e) { /* bez úložiště nic */ }
                 openSettings(midnightForced() ? 'Půlnoční výzva jde hrát kdykoli' : 'Půlnoční výzva podle data', '[data-dev="midnight-force"]');
@@ -14418,6 +14429,14 @@
             topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
+            // Výměny mezi hráči (docs/SOVICKA.md oddíl 33): za vypínačem Nest.TRADE_ON, ve vývojářském režimu na zkoušku; dar jde jen
+            // s přihlášeným účtem přátelům (Social.friendsList), dárky a jejich stav drží server (blok 55, nestGiftSend a další funkce v social.js)
+            trade: Social ? {
+                on: () => Boolean(Nest.TRADE_ON || tradeForced()), signed: () => Boolean(signedUser()),
+                avatar: (player) => avatarHtml(player, 'h-9 w-9 text-lg'),
+                friends: () => Social.friendsList(), send: (body) => Social.nestGiftSend(body), inbox: () => Social.nestGiftInbox(),
+                claim: (id) => Social.nestGiftClaim(id), decline: (id) => Social.nestGiftDecline(id)
+            } : null,
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
             // vezme nest-ui.js záložní otázku z nest.js
             question: Modes ? () => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: nestSeen, asked: 0 }) : null,

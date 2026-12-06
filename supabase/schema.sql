@@ -10314,3 +10314,166 @@ create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 54 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
+
+-- ===== 55 (NENASAZENO): Výměny v Hnízdě, dárky mezi přáteli (docs/SOVICKA.md oddíl 33) =====
+-- Aplikace má výměny za vypínačem (nest.js TRADE_ON = false). Před zapnutím: spustit tento blok, zvýšit schema_version() na 55
+-- spolu s REQUIRED_SCHEMA v app.js a přidat 'hnizdo_darky' do export_my_data. Blok jde spustit opakovaně (if not exists, or replace).
+-- Hráč daruje příteli (přijaté přátelství, ne blokovanému) vejce ze skladu nebo dospělého tvora ze Sovího lesa. Obsah dárku bere server
+-- z Hnízda uloženého v účtu (bonus_progress.data->'hnizdo', blok 52), ne od aplikace: podvržený tvor nebo barva tak neprojde.
+-- Klíč dárku (gift_key) určuje aplikace z id tvora a semínka (stejný na všech zařízeních): stejný klíč podruhé jen vrátí původní dar.
+-- Limity: 3 dary denně (pražský den), nejvýš 20 nevyzvednutých dárků u příjemce, tvora z dárku 30 dní nejde darovat dál, tentýž tvor
+-- nemůže být na cestě dvakrát. Nevyzvednutý dárek po 30 dnech (nebo odmítnutý) si dárce vezme zpět. Stavy: sent (na cestě), claimed
+-- (přijatý), declined (odmítnutý, čeká na dárce), returned (dárce si ho vzal zpět). Tabulku hráč jen čte (své dary), píší jen funkce.
+-- Smazání účtu dary smaže s profilem (on delete cascade).
+create table if not exists public.nest_gifts (
+    id uuid primary key default gen_random_uuid(),
+    from_id uuid not null references public.profiles (id) on delete cascade,
+    to_id uuid not null references public.profiles (id) on delete cascade,
+    gift_key text not null,
+    creature_id text not null,
+    kind text not null,
+    payload jsonb not null,
+    status text not null default 'sent',
+    created_at timestamptz not null default now(),
+    done_at timestamptz,
+    unique (from_id, gift_key),
+    check (from_id <> to_id)
+);
+alter table public.nest_gifts drop constraint if exists nest_gifts_shape;
+alter table public.nest_gifts add constraint nest_gifts_shape check (
+    kind in ('egg', 'tvor') and status in ('sent', 'claimed', 'declined', 'returned')
+    and gift_key ~ '^[a-z0-9-]{1,60}$' and creature_id ~ '^[a-z0-9-]{1,40}$'
+    and jsonb_typeof(payload) = 'object' and octet_length(payload::text) <= 16384);
+create index if not exists nest_gifts_to_idx on public.nest_gifts (to_id, status, created_at);
+create index if not exists nest_gifts_from_idx on public.nest_gifts (from_id, created_at);
+alter table public.nest_gifts enable row level security;
+drop policy if exists "dárky v hnízdě: dárce a příjemce" on public.nest_gifts;
+create policy "dárky v hnízdě: dárce a příjemce" on public.nest_gifts for select to authenticated using (auth.uid() in (from_id, to_id));
+revoke all on public.nest_gifts from anon, authenticated;
+grant select on public.nest_gifts to authenticated;
+
+-- Dar jako JSON pro aplikaci; stav 'expired' = nevyzvednutý déle než 30 dní (dárce si ho může vzít zpět)
+create or replace function public.nest_gift_json(g public.nest_gifts) returns jsonb
+language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('id', g.id, 'key', g.gift_key, 'creature', g.creature_id, 'kind', g.kind,
+        'status', case when g.status = 'sent' and g.created_at <= now() - interval '30 days' then 'expired' else g.status end,
+        'created_at', g.created_at, 'done_at', g.done_at, 'payload', g.payload,
+        'from', (select p.display_name from public.profiles p where p.id = g.from_id), 'from_id', g.from_id,
+        'from_avatar', (select p.avatar from public.profiles p where p.id = g.from_id), 'from_color', (select p.color from public.profiles p where p.id = g.from_id),
+        'to', (select p.display_name from public.profiles p where p.id = g.to_id), 'to_id', g.to_id)
+$$;
+
+-- Darovat: p_key = klíč z aplikace, p_creature = id tvora v Hnízdě. Vrací dar ('dup' = tentýž klíč už byl odeslán dřív, třeba z jiného
+-- zařízení, i jinému příteli: aplikace pak tvora odebere s tímto darem). Tvor se bere z Hnízda v účtu bez údajů o péči a darech.
+create or replace function public.nest_gift_send(p_to uuid, p_key text, p_creature text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); g public.nest_gifts; acc jsonb; k text; d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_to is null or p_key is null or p_key !~ '^[a-z0-9-]{1,60}$' or p_creature is null or p_creature !~ '^[a-z0-9-]{1,40}$' then
+        raise exception 'Neplatný dárek.' using errcode = '22023';
+    end if;
+    select * into g from public.nest_gifts n where n.from_id = uid and n.gift_key = p_key;
+    if found then return public.nest_gift_json(g) || jsonb_build_object('dup', true); end if;
+    if p_to = uid or public.is_blocked(uid, p_to) or not exists (select 1 from public.friendships f where f.status = 'accepted'
+        and ((f.user_id = uid and f.friend_id = p_to) or (f.user_id = p_to and f.friend_id = uid))) then
+        raise exception 'Darovat jde jen přátelům.' using errcode = 'P0001';
+    end if;
+    -- Souběh dvou zařízení téhož hráče: limit se počítá postupně
+    perform pg_advisory_xact_lock(hashtext('nest_gift:' || uid::text));
+    if (select count(*) from public.nest_gifts n where n.from_id = uid and (n.created_at at time zone 'Europe/Prague')::date = d) >= 3 then
+        raise exception 'Dnes jsou rozdané všechny 3 dárky. Další zítra.' using errcode = 'P0001';
+    end if;
+    if exists (select 1 from public.nest_gifts n where n.from_id = uid and n.creature_id = p_creature and n.status in ('sent', 'declined')) then
+        raise exception 'Tenhle tvor už je na cestě.' using errcode = 'P0001';
+    end if;
+    if exists (select 1 from public.nest_gifts n where n.to_id = uid and n.creature_id = p_creature and n.status = 'claimed' and n.done_at > now() - interval '30 days') then
+        raise exception 'Dárek od kamaráda jde darovat dál až po 30 dnech.' using errcode = 'P0001';
+    end if;
+    if (select count(*) from public.nest_gifts n where n.to_id = p_to and n.status = 'sent' and n.created_at > now() - interval '30 days') >= 20 then
+        raise exception 'Schránka s dárky je u příjemce plná. Zkus to později.' using errcode = 'P0001';
+    end if;
+    select b.data -> 'hnizdo' -> 'c' -> p_creature into acc from public.bonus_progress b where b.user_id = uid;
+    if acc is null or jsonb_typeof(acc) <> 'object' then
+        raise exception 'Tvor ještě není uložený v účtu. Zkus to za chvíli.' using errcode = 'P0001';
+    end if;
+    k := case when coalesce(acc ->> 'hatched', '') = '' and acc ->> 'w' = 'sklad' then 'egg'
+        when coalesce(acc ->> 'hatched', '') <> '' and acc ->> 'w' = 'forest' then 'tvor' end;
+    if k is null then raise exception 'Darovat jde vejce ze skladu nebo dospělý tvor ze Sovího lesa.' using errcode = 'P0001'; end if;
+    if acc ->> 'dr' is not null and (acc ->> 'dr') ~ '^\d{4}-\d{2}-\d{2}$' and (acc ->> 'dr')::date > d - 30 then
+        raise exception 'Dárek od kamaráda jde darovat dál až po 30 dnech.' using errcode = 'P0001';
+    end if;
+    acc := acc - array['dr', 'od', 'gk', 'kd', 'st', 'pet', 'done', 'sick', 'cured'];
+    insert into public.nest_gifts (from_id, to_id, gift_key, creature_id, kind, payload)
+    values (uid, p_to, p_key, p_creature, k, jsonb_build_object('v', 1, 'c', acc))
+    returning * into g;
+    return public.nest_gift_json(g) || jsonb_build_object('dup', false);
+end;
+$$;
+
+-- Schránka a srovnání: in = dárky pro mě (na cestě, ne od blokovaného), got = přijaté (60 dní), out = mnou odeslané (60 dní),
+-- back = moje dary, které si můžu vzít zpět (odmítnuté, po 30 dnech nevyzvednuté) nebo už vzaté zpět (60 dní); today = dnes odeslané
+create or replace function public.nest_gift_inbox() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    return jsonb_build_object(
+        'in', coalesce((select jsonb_agg(public.nest_gift_json(n) order by n.created_at) from public.nest_gifts n
+            where n.to_id = uid and n.status = 'sent' and n.created_at > now() - interval '30 days' and not public.is_blocked(uid, n.from_id)), '[]'::jsonb),
+        'got', coalesce((select jsonb_agg(public.nest_gift_json(n) order by n.done_at) from public.nest_gifts n
+            where n.to_id = uid and n.status = 'claimed' and n.done_at > now() - interval '60 days'), '[]'::jsonb),
+        'out', coalesce((select jsonb_agg(public.nest_gift_json(n) order by n.created_at) from public.nest_gifts n
+            where n.from_id = uid and n.created_at > now() - interval '60 days'), '[]'::jsonb),
+        'back', coalesce((select jsonb_agg(public.nest_gift_json(n) order by n.created_at) from public.nest_gifts n
+            where n.from_id = uid and (n.status = 'declined' or (n.status = 'sent' and n.created_at <= now() - interval '30 days')
+                or (n.status = 'returned' and n.done_at > now() - interval '60 days'))), '[]'::jsonb),
+        'today', (select count(*) from public.nest_gifts n where n.from_id = uid and (n.created_at at time zone 'Europe/Prague')::date = d),
+        'limit', 3);
+end;
+$$;
+
+-- Přijmout dárek (příjemce) nebo vzít zpět odmítnutý či nevyzvednutý (dárce). Řádek se zamkne, takže dárek nejde přijmout a zároveň
+-- vzít zpět. Podruhé vrátí týž výsledek (ztracená odpověď, druhé zařízení).
+create or replace function public.nest_gift_claim(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); g public.nest_gifts;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    select * into g from public.nest_gifts n where n.id = p_id for update;
+    if not found or uid not in (g.from_id, g.to_id) then raise exception 'Dárek neexistuje.' using errcode = 'P0001'; end if;
+    if g.to_id = uid then
+        if g.status = 'claimed' then return public.nest_gift_json(g); end if;
+        if g.status <> 'sent' or g.created_at <= now() - interval '30 days' then raise exception 'Dárek se už vrátil dárci.' using errcode = 'P0001'; end if;
+        if public.is_blocked(uid, g.from_id) then raise exception 'Dárek neexistuje.' using errcode = 'P0001'; end if;
+        update public.nest_gifts set status = 'claimed', done_at = now() where id = g.id returning * into g;
+        return public.nest_gift_json(g);
+    end if;
+    if g.status = 'returned' then return public.nest_gift_json(g); end if;
+    if not (g.status = 'declined' or (g.status = 'sent' and g.created_at <= now() - interval '30 days')) then
+        raise exception 'Dárek je ještě na cestě.' using errcode = 'P0001';
+    end if;
+    update public.nest_gifts set status = 'returned', done_at = now() where id = g.id returning * into g;
+    return public.nest_gift_json(g);
+end;
+$$;
+
+-- Odmítnout dárek (jen příjemce, jen na cestě): dárce si ho pak vezme zpět
+create or replace function public.nest_gift_decline(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); g public.nest_gifts;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    select * into g from public.nest_gifts n where n.id = p_id for update;
+    if not found or g.to_id <> uid then raise exception 'Dárek neexistuje.' using errcode = 'P0001'; end if;
+    if g.status = 'declined' then return public.nest_gift_json(g); end if;
+    if g.status <> 'sent' then raise exception 'Dárek už je vyřízený.' using errcode = 'P0001'; end if;
+    update public.nest_gifts set status = 'declined', done_at = now() where id = g.id returning * into g;
+    return public.nest_gift_json(g);
+end;
+$$;
+
+revoke all on function public.nest_gift_json(public.nest_gifts) from public, anon, authenticated;
+revoke all on function public.nest_gift_send(uuid, text, text), public.nest_gift_inbox(), public.nest_gift_claim(uuid), public.nest_gift_decline(uuid) from public, anon;
+grant execute on function public.nest_gift_send(uuid, text, text), public.nest_gift_inbox(), public.nest_gift_claim(uuid), public.nest_gift_decline(uuid) to authenticated;
+-- ===== 55: Výměny v Hnízdě — KONEC BLOKU =====
