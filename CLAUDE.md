@@ -26,7 +26,8 @@
 - Návrat: `git checkout <commit> -- <soubor>` pro jeden soubor, nebo `git revert` commitu. Historii vývojové větve nepřepisuj.
 
 Body obnovy:
-- `1a10c23` (6. 12. 2026): nasazený stav před dělením velkých souborů (PR #320, živě `mudrlant-1a10c23`).
+- `1a10c23` (6. 12. 2026): nasazené album, leštění vajec a nové vaječné styly (PR #320, živě `mudrlant-1a10c23`).
+- `d6b4fe4` (6. 12. 2026): nasazený stav těsně před dělením velkých souborů: okno Burzy a schéma 59 (PR #321, #322, živě `mudrlant-d6b4fe4`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e-*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e- | grep -v /sql-)`.
