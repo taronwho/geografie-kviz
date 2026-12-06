@@ -405,7 +405,7 @@
         const head = d.ck === 'e' ? `V HNÍZDĚ SE OBJEVILO ${String(d.tierWord).toUpperCase()}!` : d.ck === 'b' ? `Z BALÍČKU KARET: ${d.short.toUpperCase()}!` : `V HNÍZDĚ SE ${fem(d, 'VYLÍHLA', 'VYLÍHL')} ${d.short.toUpperCase()}!`;
         const hb = fitBox(ctx, head, F('playfair', 88, INK, { weight: 900 }), 980, 180, 0.98, 50);
         hb.lines.forEach((ln, k) => text(ctx, ln, 540, 335 + hb.size * (0.78 + k * 0.98), F('playfair', hb.size, INK, { weight: 900 }), 'center'));
-        const deck = d.ck === 'e' ? `${i.name}. ${d.fact}` : d.ck === 'b' ? `${cap(i.species)}${d.color && d.color.id !== 'puvodni' ? ` v barvě ${i.colorName}` : ''} na sběratelské kartě z balíčku karet.` : `${cap(i.species)}${d.color ? ` v barvě ${i.colorName}` : ''} ${fem(d, 'dostala', 'dostal')} jméno ${i.name}.${d.personality ? ` Povahou je ${d.personality.toLowerCase()}.` : ''}`;
+        const deck = d.ck === 'e' ? `${i.name}. ${d.fact}` : d.ck === 'b' ? `${cap(i.species)}${d.color && d.color.id !== 'puvodni' ? ` v barvě ${i.colorName}` : ''} na sběratelské kartě z ${d.trade ? 'výměny' : 'balíčku karet'}.` : `${cap(i.species)}${d.color ? ` v barvě ${i.colorName}` : ''} ${fem(d, 'dostala', 'dostal')} jméno ${i.name}.${d.personality ? ` Povahou je ${d.personality.toLowerCase()}.` : ''}`;
         justify(ctx, [[deck, F('playfairItalic', 30, INK)]], 80, 517, 920, 74, 1.18, { align: 'center', minScale: 0.75 });
         line(ctx, L, 600, RR, 600, INK, 1.5);
         // Fotka v rastru

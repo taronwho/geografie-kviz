@@ -3177,7 +3177,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnPackFlash { 0% { opacity: 0.3; transform: scale(0.8); } 45% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.5); } }
 @keyframes hnPackDeal { 0% { opacity: 0; transform: translateY(30%) scale(0.6) rotate(-8deg); } 100% { opacity: 1; transform: none; } }
 /* Řada karet: aktivní karta uprostřed (odsazení podle šířky karty), další vpravo vykukuje zešedlá; přejetí přichytí další kartu */
-.hn-pack-row { --hn-pack-h: min(42vh, 19rem); display: flex; align-items: center; gap: 0.75rem; width: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding-block: 0.25rem; padding-inline: max(0px, calc(50% - var(--hn-pack-h) * 5 / 14)); }
+.hn-pack-row { --hn-pack-h: min(42vh, 19rem); height: var(--hn-pack-h); display: flex; align-items: center; gap: 0.75rem; width: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding-block: 0.25rem; padding-inline: max(0px, calc(50% - var(--hn-pack-h) * 5 / 14)); }
 @media (max-height: 770px) { .hn-pack-row { --hn-pack-h: min(38vh, 17rem); } }
 .fit-short .hn-pack-row { --hn-pack-h: min(38vh, 17rem); }
 .hn-pack-row::-webkit-scrollbar { display: none; }
@@ -3196,6 +3196,20 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-pack-face-art { display: flex; min-height: 0; width: 100%; flex: 1 1 auto; align-items: center; justify-content: center; }
 .hn-pack-face-art img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.45)); }
 .hn-pack-face-name { font-size: 15px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgb(0 0 0 / 0.6); }
+/* Hotová karta ze Sbírky karet (nest-pack.js faceCardHtml, oddíl 32): obrázek z plátna přes celý líc; zástupce pod ní se skryje.
+   Věta nad kartami má místo na 2 řádky a štítky pod kartami na 1 řádek, ať se okno při přepínání nezvětšuje. Štítek vzácnosti tvora
+   má vlastní plné barvy s bílým písmem (čitelné světle i tmavě), štítek vzácnosti stylu karty je .hn-tier jako v okně karty. */
+.hn-pack-face-card { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.hn-pack-face[data-ready] > :not(.hn-pack-face-card) { visibility: hidden; }
+.hn-pack-face[data-ready] { box-shadow: none; }
+.hn-pack-say { min-height: 2.75em; }
+.hn-pack-tags { min-height: 1.4rem; }
+.hn-pack-tag { color: #fff; letter-spacing: 0.02em; }
+.hn-pack-tag-bezne { background-color: #3f6b37; }
+.hn-pack-tag-vzacne { background-color: #2c55a8; }
+.hn-pack-tag-super { background-color: #a35d0e; }
+/* Bez pohybu by jiskry super vzácné karty stály v řadě přes text hotové karty: v balíčku se neukážou */
+@media (prefers-reduced-motion: reduce) { .hn-pack-slot .hn-reveal-sparks { display: none; } }
 /* Animované vrstvy nad náhledem (polohy v % plátna 1080 × 1512) */
 .hn-live { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .hn-live i { position: absolute; display: block; }
@@ -3479,25 +3493,117 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-lux-gift-sheen i { animation: hnLuxLive 5s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
     .hn-lux-gift-sheen i:nth-child(2) { animation-name: hnLuxLiveThin; animation-delay: 0.3s; }
 }
-/* Oddíl 24: sběratelské album (nest-binder.js, přání hráče 1. 12. 2026). Kožené desky (icons/textury/textura-kuze.webp, č. 1580),
-   list papíru (světle pergamen, tmavě tmavý list), průhledné kapsy s leskem fólie, karty se zaoblenými rohy a stínem, u Vzácné
-   a vyšší vzácnosti jemný třpyt. Otočení listu, vyjmutí karty a třpyt jen transform a opacity; při „omezit pohyb“ prolnutí. */
-.hn-binder-cover { background-color: #1f3d2c; background-image: radial-gradient(ellipse at 30% 15%, rgb(255 255 255 / 0.08), transparent 60%), url(icons/textury/textura-kuze.webp); background-size: auto, 256px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 0 22px rgb(0 0 0 / 0.55), 0 12px 24px -14px rgb(0 0 0 / 0.7); }
-.hn-binder-cover::before { content: ''; position: absolute; inset: 4px; border: 1.5px dashed rgb(222 190 120 / 0.45); border-radius: 0.85rem; pointer-events: none; }
-.hn-binder-view { height: min(60dvh, 34rem); perspective: 1600px; touch-action: pan-y; outline: none; }
-.hn-binder-page { position: absolute; inset: 0; margin: auto; display: grid; align-content: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 0.55rem; background-color: #f6efdf; background-image: linear-gradient(90deg, rgb(120 90 50 / 0.16), transparent 7%), linear-gradient(rgb(255 252 244 / 0.35), rgb(255 252 244 / 0.35)), url(icons/textury/textura-pergamen-svetly.webp); background-size: auto, auto, 260px; box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 8px 18px -8px rgb(0 0 0 / 0.6); transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+/* Oddíl 24: sběratelské album (nest-binder.js, přání hráče 1. 12. 2026; kožená kniha oddíl 35, 6. 12. 2026). Okno přes celou výšku na dřevěném stole
+   (světle světlý dub, tmavě tmavý ořech pod lampou), kožené desky přebarvené podle alba (icons/textury/textura-kuze.webp v jasu,
+   barva z --hn-leather), prošití po obvodu, mosazné rohy (icons/hnizdo/album-roh.webp), mosazná kroužková mechanika
+   (album-krouzky.webp), list z krémového kartonu (album-list.webp) se stínem dalších listů pod ním, dírkami a vytištěným číslem
+   strany, průhledné kapsy s leskem fólie a okrajem kapsy, titulní list se zlatým erbem (album-erb.webp). Kožené záložky alb
+   vyčnívají nad horní okraj desek. Otočení listu, otevření desek, vyjmutí a přetahování karty jen transform a opacity; při
+   „omezit pohyb“ jen prolnutí. Rozměry (šířka karty, list, kroužky) nastavuje skript přes style.setProperty. */
+.hn-book-zelena { --hn-leather: #2f6b47; --hn-leather-dark: #163522; }
+.hn-book-vinova { --hn-leather: #8a2a35; --hn-leather-dark: #45111a; }
+.hn-book-modra { --hn-leather: #2c4f8c; --hn-leather-dark: #142546; }
+.hn-book-hneda { --hn-leather: #8a5a2e; --hn-leather-dark: #452b12; }
+.hn-book-medova { --hn-leather: #c08a2c; --hn-leather-dark: #6a4710; }
+.hn-book-svestkova { --hn-leather: #64386e; --hn-leather-dark: #321a38; }
+.hn-book-cover, .hn-book-lid, .hn-book-tab, .hn-book-swatch, .hn-book-dot {
+    background-color: var(--hn-leather, #2f6b47);
+    background-image: radial-gradient(ellipse at 28% 10%, rgb(255 255 255 / 0.16), transparent 58%), radial-gradient(ellipse at 75% 115%, rgb(0 0 0 / 0.38), transparent 62%), url(icons/textury/textura-kuze.webp);
+    background-size: auto, auto, 256px;
+    background-blend-mode: normal, normal, luminosity;
+}
+/* Okno: bez vnitřního posouvání, přes celou výšku, dřevěný stůl */
+#dialog-overlay:has(> .hn-book-panel) { padding: 0.375rem; }
+#dialog-overlay > .hn-book-panel {
+    display: flex; flex-direction: column; height: calc(100dvh - 0.75rem); max-height: calc(100dvh - 0.75rem); padding: 0.5rem 0.5rem 0.625rem; overflow: hidden; border-radius: 1.4rem;
+    background-color: #d9b886;
+    background-image: radial-gradient(ellipse at 50% 38%, rgb(255 248 232 / 0.5), transparent 72%), linear-gradient(180deg, rgb(246 232 206 / 0.82), rgb(226 200 160 / 0.82)), var(--hn-wood);
+    background-size: auto, auto, 380px;
+    box-shadow: inset 0 0 0 1px rgb(120 80 40 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.65);
+}
+#dialog-overlay > .hn-book-panel > [data-dialog-head] { position: relative; top: 0; margin: 0 0 0.125rem; padding: 0 0.125rem 0.25rem 0.375rem; background: transparent; gap: 0.25rem; }
+#dialog-overlay > .hn-book-panel #dialog-title { color: var(--hn-ink); font-family: Georgia, 'Times New Roman', serif; font-style: italic; letter-spacing: 0.01em; text-shadow: 0 1px 0 rgb(255 248 230 / 0.6); }
+#dialog-overlay > .hn-book-panel > [data-dialog-head] [data-close] { color: var(--hn-ink-2); }
+.hn-book-root { position: relative; }
+.hn-book { position: relative; }
+.hn-book-head { padding: 0 0.375rem 0.25rem; }
+.hn-book-count { color: var(--hn-ink-2); font-size: 11.5px; font-weight: 600; line-height: 1.3; }
+.hn-book-count b { color: var(--hn-ink); }
+/* Štítek Album stylů v záhlaví: mosazná destička */
+.hn-book-styles { color: #3d2a0c; background-image: linear-gradient(180deg, #fbe9b4, #e2b85c 55%, #c18f34); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -2px 0 rgb(120 80 20 / 0.45), 0 2px 4px -1px rgb(60 35 5 / 0.5); }
+/* Kožené záložky nad horním okrajem desek (spodek je schovaný pod deskami); vybraná je vytažená výš a světlejší */
+.hn-book-tabs { position: relative; z-index: 0; display: flex; flex-shrink: 0; align-items: flex-end; gap: 3px; height: 2.6rem; margin: 0 0 -9px; padding: 0 1.1rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hn-book-tabs::-webkit-scrollbar { display: none; }
+.hn-book-tab { position: relative; flex: none; display: inline-flex; align-items: flex-start; gap: 4px; height: 2.45rem; padding: 0.45rem 0.8rem 0; border-radius: 0.7rem 0.7rem 0 0; color: #fbefd6; font-size: 12px; font-weight: 900; white-space: nowrap; text-shadow: 0 -1px 0 rgb(0 0 0 / 0.45); transform: translateY(6px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(0 0 0 / 0.28), inset 0 -14px 12px -8px rgb(0 0 0 / 0.45); -webkit-tap-highlight-color: transparent; }
+.hn-book-tab::before { content: ''; position: absolute; left: 6px; right: 6px; top: 3px; height: 2px; background: repeating-linear-gradient(90deg, rgb(240 216 166 / 0.75) 0 4px, transparent 4px 7px); filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.4)); pointer-events: none; }
+.hn-book-tab-on { transform: translateY(0); color: #fff6df; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 0 0 1px rgb(0 0 0 / 0.3), 0 -2px 6px -2px rgb(0 0 0 / 0.45); }
+.hn-book-tab-on .hn-book-tab-text { text-decoration: underline; text-decoration-color: rgb(236 196 112 / 0.85); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.hn-book-tab:focus-visible { outline: 3px solid #e0a23a; outline-offset: -3px; }
+.hn-book-tab-new { color: #4a3216; text-shadow: 0 1px 0 rgb(255 255 255 / 0.5); background-color: #efe2c4; background-image: linear-gradient(180deg, rgb(255 251 240 / 0.6), rgb(225 205 165 / 0.5)), url(icons/hnizdo/album-list.webp); background-size: auto, 200px; background-blend-mode: normal, multiply; }
+.hn-book-tab-new::before { background: repeating-linear-gradient(90deg, rgb(150 110 60 / 0.6) 0 4px, transparent 4px 7px); filter: none; }
+.hn-tab-drop { transform: translateY(-3px) scale(1.06); box-shadow: 0 0 0 2px #f0c04a, 0 0 16px 2px rgb(255 205 90 / 0.75); z-index: 1; }
+/* Desky: kůže, tmavší hřbet vlevo, prošití a mosazné rohy */
+.hn-book-cover {
+    z-index: 1; padding: 0.6rem 0.55rem 0.6rem 1.1rem; border-radius: 0.95rem; perspective: 1800px;
+    background-image: linear-gradient(90deg, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.12) 0.9rem, rgb(255 255 255 / 0.09) 1rem, transparent 1.25rem), radial-gradient(ellipse at 28% 10%, rgb(255 255 255 / 0.16), transparent 58%), radial-gradient(ellipse at 75% 115%, rgb(0 0 0 / 0.38), transparent 62%), url(icons/textury/textura-kuze.webp);
+    background-size: auto, auto, auto, 256px;
+    background-blend-mode: normal, normal, normal, luminosity;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(0 0 0 / 0.3), inset 0 -4px 8px rgb(0 0 0 / 0.3), 0 3px 0 var(--hn-leather-dark, #163522), 0 20px 30px -14px rgb(0 0 0 / 0.75);
+}
+.hn-book-stitch { position: absolute; inset: 7px; z-index: 0; border: 2px solid transparent; border-image: repeating-linear-gradient(45deg, rgb(222 196 146 / 0.78) 0 2.6px, transparent 2.6px 6px) 2; pointer-events: none; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.55)); box-shadow: 0 0 0 2px rgb(0 0 0 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.05); }
+.hn-book-corner { position: absolute; z-index: 6; width: 2.2rem; height: 2.2rem; background: url(icons/hnizdo/album-roh.webp) center / contain no-repeat; pointer-events: none; filter: drop-shadow(0 2px 1.5px rgb(0 0 0 / 0.5)); }
+.hn-book-corner-tl { left: -3px; top: -3px; }
+.hn-book-corner-tr { right: -3px; top: -3px; transform: scaleX(-1); }
+.hn-book-corner-bl { left: -3px; bottom: -3px; transform: scaleY(-1); }
+.hn-book-corner-br { right: -3px; bottom: -3px; transform: scale(-1, -1); }
+.hn-book .hn-binder-view { flex: 1 1 auto; height: auto; min-height: 0; perspective: 1500px; perspective-origin: 0 50%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hn-book-wait { color: rgb(255 240 210 / 0.8); }
+.hn-book-rings { position: absolute; z-index: 5; left: var(--hn-rings-x, 0); top: var(--hn-rings-y, 0); width: var(--hn-rings-w, 0); height: var(--hn-rings-h, 0); background: url(icons/hnizdo/album-krouzky.webp) 0 0 / 100% 100% no-repeat; pointer-events: none; opacity: 0; filter: drop-shadow(1px 2px 1.5px rgb(0 0 0 / 0.5)); }
+.hn-book-rings[data-ready] { opacity: 1; }
+/* List: krémový karton, stín kroužků u hřbetu, pod ním hrany dalších listů */
+.hn-binder-page { position: absolute; inset: 0; margin: auto; display: grid; align-content: start; justify-content: start; gap: 6px; padding: 9px 9px 22px 28px; border-radius: 3px 9px 9px 3px; transform-origin: 12px 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background-color: #f4ebd8;
+    background-image: linear-gradient(90deg, rgb(110 78 40 / 0.2), rgb(110 78 40 / 0.06) 22px, transparent 34px), radial-gradient(ellipse at 62% 28%, rgb(255 253 246 / 0.55), transparent 72%), url(icons/hnizdo/album-list.webp);
+    background-size: auto, auto, 256px;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.25), 2px 3px 0 -1px #e8dcc2, 2px 3px 0 0 rgb(120 90 50 / 0.25), 4px 6px 0 -2px #dccdaf, 4px 6px 0 -1px rgb(120 90 50 / 0.22), 0 12px 20px -8px rgb(0 0 0 / 0.6); }
 .hn-binder-cols-3 { grid-template-columns: repeat(3, var(--hn-card-w, 80px)); }
 .hn-binder-cols-2 { grid-template-columns: repeat(2, var(--hn-card-w, 80px)); }
-.hn-binder-holes { position: absolute; left: 2px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; pointer-events: none; }
-.hn-binder-holes i { display: block; width: 5px; height: 5px; border-radius: 9999px; background: rgb(40 28 14 / 0.45); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.5); }
-.hn-binder-arrow { color: #3b2a14; background-color: #f3e6c8; box-shadow: inset 0 0 0 1px rgb(150 110 50 / 0.45), 0 2px 0 rgb(150 110 50 / 0.35); }
-.hn-pocket { position: relative; display: block; width: var(--hn-card-w, 80px); aspect-ratio: 1080 / 1512; padding: 0; border-radius: 7px; background: rgb(60 40 20 / 0.06); -webkit-tap-highlight-color: transparent; }
-.hn-pocket-card { position: absolute; inset: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 2.6% / 1.9%; box-shadow: 0 2px 4px -1px rgb(0 0 0 / 0.45), 0 0 0 0.5px rgb(0 0 0 / 0.25); }
-.hn-pocket-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hn-binder-holes { position: absolute; left: 0; top: 0; bottom: 0; width: 24px; pointer-events: none; }
+.hn-binder-holes i { position: absolute; left: 7px; width: 10px; height: 10px; margin-top: -5px; border-radius: 9999px; background: radial-gradient(circle at 50% 40%, rgb(52 34 14 / 0.85) 50%, rgb(52 34 14 / 0.4) 62%, transparent 70%); box-shadow: 0 1px 0 rgb(255 255 255 / 0.7); }
+.hn-binder-holes i:nth-child(1) { top: var(--hn-hole-0, 20%); }
+.hn-binder-holes i:nth-child(2) { top: var(--hn-hole-1, 50%); }
+.hn-binder-holes i:nth-child(3) { top: var(--hn-hole-2, 80%); }
+.hn-page-no { position: absolute; left: 28px; right: 9px; bottom: 4px; text-align: center; font: italic 600 11.5px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.08em; color: rgb(120 88 48 / 0.85); pointer-events: none; }
+.hn-page-no::before, .hn-page-no::after { content: '~'; margin: 0 0.45em; color: rgb(170 128 60 / 0.7); }
+/* Titulní list a desky s erbem */
+.hn-binder-title { display: flex; align-items: center; justify-content: center; padding: 14px 12px 14px 30px; }
+.hn-book-title { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; width: 100%; text-align: center; }
+.hn-book-erb { display: flex; align-items: center; justify-content: center; width: min(92%, 19rem); aspect-ratio: 560 / 312; padding: 0 19%; background: url(icons/hnizdo/album-erb.webp) center / contain no-repeat; filter: drop-shadow(0 1px 0 rgb(80 50 10 / 0.35)); }
+.hn-book-erb-name { font: italic 700 clamp(15px, 5vw, 21px)/1.1 Georgia, 'Times New Roman', serif; color: #6b4210; text-shadow: 0 1px 0 rgb(255 250 235 / 0.7); overflow-wrap: anywhere; hyphens: auto; }
+.hn-book-crest { display: flex; width: 2.9rem; height: 2.9rem; padding: 3px; border-radius: 9999px; background-image: linear-gradient(160deg, #fbe7a9, #c99a3c 60%, #8f621b); box-shadow: 0 2px 4px rgb(0 0 0 / 0.35); }
+.hn-book-crest img { width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; background: #f6ead0; }
+.hn-book-sub { font: italic 600 12px/1.2 Georgia, 'Times New Roman', serif; color: #6b4f35; letter-spacing: 0.04em; }
+.hn-book-note { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(120 88 48 / 0.85); }
+.hn-book-title-lid .hn-book-erb-name { color: #f6d98a; text-shadow: 0 1px 0 rgb(40 20 0 / 0.8), 0 0 8px rgb(255 214 120 / 0.3); }
+.hn-book-title-lid .hn-book-sub, .hn-book-title-lid .hn-book-note { color: #f2dcae; text-shadow: 0 1px 0 rgb(0 0 0 / 0.5); }
+.hn-book-closed { position: relative; z-index: 1; display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; padding: 1.25rem 1rem; }
+.hn-book-label { max-width: 17rem; padding: 0.6rem 0.8rem; border-radius: 4px; color: #4a3520; font-size: 12.5px; font-weight: 600; line-height: 1.35; text-align: center; transform: rotate(-1deg); background-color: #f4ebd8; background-image: url(icons/hnizdo/album-list.webp); background-size: 200px; box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 6px 12px -6px rgb(0 0 0 / 0.6); }
+.hn-book-lid { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; border-radius: 0.95rem; transform-origin: 0 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(0 0 0 / 0.3), 0 10px 20px -10px rgb(0 0 0 / 0.7); }
+/* Listování: mosazné knoflíky a štítek se stranou */
+.hn-book-nav { padding-top: 0.5rem; }
+.hn-binder-arrow { color: #3d2a0c; background-image: radial-gradient(circle at 36% 30%, #fdf0c4, #e0b55a 52%, #a8761f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -2px 3px rgb(90 55 10 / 0.45), 0 2px 4px -1px rgb(0 0 0 / 0.45); }
+.hn-book-pageno { color: var(--hn-ink); font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+/* Kapsa: průhledná fólie s leskem, horní okraj kapsy (kam se karta zasouvá), svařené okraje, karta se stínem */
+.hn-pocket { position: relative; display: block; width: var(--hn-card-w, 80px); aspect-ratio: 1080 / 1512; padding: 0; border-radius: 5px; background: rgb(110 80 40 / 0.07); box-shadow: inset 0 0 0 1px rgb(120 90 50 / 0.18), 0 1px 0 rgb(255 255 255 / 0.55); -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.hn-pocket-card { position: absolute; inset: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 2.6% / 1.9%; box-shadow: 0 1px 1px rgb(0 0 0 / 0.35), 0 3px 6px -2px rgb(0 0 0 / 0.45); }
+.hn-pocket-card img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
 .hn-pocket-empty .hn-pocket-card { display: none; }
 .hn-pocket-wait { position: absolute; inset: 0; background: linear-gradient(160deg, #e6dcc6, #cdbf9f); opacity: 0.8; }
-.hn-pocket-sleeve { position: absolute; inset: 0; border-radius: 7px; pointer-events: none; background: linear-gradient(125deg, rgb(255 255 255 / 0.42) 0%, rgb(255 255 255 / 0.08) 24%, transparent 42%, rgb(255 255 255 / 0.12) 70%, transparent 86%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), inset 0 0 0 1.5px rgb(120 100 70 / 0.12); }
-.hn-pocket-sleeve::after { content: ''; position: absolute; left: 3px; right: 3px; top: 7%; border-top: 1px solid rgb(255 255 255 / 0.55); }
+.hn-pocket-sleeve { position: absolute; inset: 0; border-radius: 5px; pointer-events: none;
+    background: linear-gradient(118deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.14) 17%, transparent 33%, transparent 60%, rgb(255 255 255 / 0.18) 72%, transparent 84%), linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 11%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), inset 0 0 0 2px rgb(140 112 76 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.35); }
+.hn-pocket-sleeve::after { content: ''; position: absolute; left: 2px; right: 2px; top: 8%; border-top: 1px solid rgb(255 255 255 / 0.85); box-shadow: 0 1px 0 rgb(90 60 20 / 0.12); }
+.hn-pocket-sleeve::before { content: ''; position: absolute; left: 38%; right: 38%; top: 8%; height: 6%; border-radius: 0 0 9999px 9999px; border: 1px solid rgb(255 255 255 / 0.7); border-top: 0; }
 .hn-pocket:focus-visible { outline: 3px solid #c98a1a; outline-offset: 2px; }
 .hn-pocket-glint { position: absolute; inset: 3px; overflow: hidden; border-radius: 2.6% / 1.9%; pointer-events: none; }
 .hn-pocket-glint i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55) 50%, transparent); opacity: 0; transform: translateX(-140%) skewX(-16deg); }
@@ -3506,24 +3612,74 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-pocket-moon .hn-pocket-glint i { background: linear-gradient(100deg, transparent, rgb(214 230 255 / 0.6) 50%, transparent); }
 /* Při „omezit pohyb“ ukáže třpytivý tvor v kapse stálou jiskřičku */
 @media (prefers-reduced-motion: reduce) { .hn-pocket[data-shine] .hn-pocket-glint::after { opacity: 0.6; transform: scale(0.6); } }
-/* Vyjmutá karta nad albem: ztmavení, karta uprostřed (otáčí ji nest-tilt.js přes style.setProperty, odlesk .hn-spin-shine), dvě tlačítka */
+/* Přetahování: zvednutá karta nad albem, prázdná kapsa svítí, okraj listu, kde se list otočí */
+.hn-pocket-lifted .hn-pocket-card, .hn-pocket-lifted .hn-pocket-glint { opacity: 0; }
+.hn-pocket-lifted { box-shadow: inset 0 0 0 2px rgb(214 158 52 / 0.9), 0 0 14px rgb(245 190 80 / 0.6); }
+.hn-dragging, .hn-dragging * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.hn-drag-ghost { position: absolute; left: 0; top: 0; z-index: 80; pointer-events: none; will-change: transform; }
+.hn-drag-card { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 6px; transform: rotate(-4deg) scale(1.12); box-shadow: 0 0 0 2px rgb(255 236 190 / 0.9), 0 22px 30px -8px rgb(0 0 0 / 0.7); }
+.hn-drag-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hn-drag-calm .hn-drag-card { transform: none; }
+.hn-drag-drop { transition: transform 0.2s ease-out, opacity 0.2s ease-out; opacity: 0.4; }
+.hn-drag-drop .hn-drag-card { transform: none; transition: transform 0.2s ease-out; }
+.hn-book[data-drag-edge] .hn-book-cover::after { content: ''; position: absolute; z-index: 6; top: 18%; bottom: 18%; width: 9px; border-radius: 9999px; background: radial-gradient(ellipse at center, rgb(255 214 120 / 0.95), rgb(255 190 80 / 0.25) 70%, transparent); pointer-events: none; }
+.hn-book[data-drag-edge="next"] .hn-book-cover::after { right: 3px; }
+.hn-book[data-drag-edge="prev"] .hn-book-cover::after { left: 3px; }
+.hn-book[data-drag-edge=""] .hn-book-cover::after { display: none; }
+/* Otočení listu: rub listu (holý karton) a stín na listu pod ním */
+.hn-page-back { position: absolute; inset: 0; margin: auto; z-index: 2; border-radius: 9px 3px 3px 9px; transform-origin: 12px 50%; pointer-events: none; opacity: 0; background-color: #e9dec5; background-image: linear-gradient(270deg, rgb(110 78 40 / 0.25), transparent 40%), url(icons/hnizdo/album-list.webp); background-size: auto, 256px; box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.5); }
+.hn-page-under, .hn-page-shaded { z-index: 1; }
+.hn-page-turn-next, .hn-page-turn-prev { z-index: 3; }
+.hn-page-under::after, .hn-page-shaded::after, .hn-page-turn-next::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
+.hn-page-under::after, .hn-page-shaded::after { background: linear-gradient(90deg, rgb(30 18 6 / 0.45), rgb(30 18 6 / 0.14) 55%, transparent); }
+.hn-page-turn-next::after { background: linear-gradient(90deg, transparent 30%, rgb(30 18 6 / 0.4)); }
+/* Výběr barvy desek, nabídka alba a výběr alb u vyjmuté karty */
+.hn-book-swatch { color: #fbefd6; text-shadow: 0 1px 1px rgb(0 0 0 / 0.6); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 0 0 1px rgb(0 0 0 / 0.3); }
+.hn-book-swatch-ring { position: absolute; inset: -3px; border-radius: 0.95rem; pointer-events: none; }
+.hn-book-swatch input:checked ~ .hn-book-swatch-ring { box-shadow: 0 0 0 3px #d9a032, 0 0 10px rgb(240 190 80 / 0.6); }
+.hn-book-swatch input:focus-visible ~ .hn-book-swatch-ring { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.hn-book-dot { display: inline-block; flex: none; width: 1.15rem; height: 1.15rem; border-radius: 9999px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.3), 0 1px 2px rgb(0 0 0 / 0.35); }
+.hn-book-sheet, .hn-zoom-pick { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem; border-radius: 1.1rem; color: var(--hn-ink); background-color: #f6eddb; background-image: linear-gradient(180deg, rgb(255 252 244 / 0.7), rgb(244 232 206 / 0.7)), url(icons/hnizdo/album-list.webp); background-size: auto, 220px; box-shadow: inset 0 0 0 1px rgb(150 110 60 / 0.35), 0 18px 36px -10px rgb(0 0 0 / 0.7); }
+.hn-book-sheet { position: absolute; z-index: 60; right: 0.75rem; bottom: 4.25rem; width: min(18rem, calc(100% - 1.5rem)); }
+.hn-zoom-pick { position: absolute; z-index: 5; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; max-height: 72%; overflow-y: auto; }
+.hn-book-sheet-title { padding: 0 0.25rem 0.15rem; font: italic 700 15px/1.2 Georgia, 'Times New Roman', serif; color: #6b4210; }
+.hn-book-sheet-row, .hn-book-pick-row { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 0.7rem; border-radius: 0.8rem; color: #3a2716; font-size: 13.5px; font-weight: 800; text-align: left; background: rgb(255 255 255 / 0.55); box-shadow: inset 0 0 0 1px rgb(150 110 60 / 0.25); }
+.hn-book-pick-row[aria-pressed="true"] { background: rgb(240 200 110 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(190 130 30 / 0.7); }
+.hn-book-pick-new { color: #6b4210; }
+.hn-book-sheet-danger { color: #9f1239; }
+.hn-book-sheet-hint { padding: 0.1rem 0.25rem; font-size: 11.5px; font-weight: 600; line-height: 1.35; color: #6b4f35; }
+.hn-book-sheet-close { min-height: 2.75rem; border-radius: 0.8rem; font-size: 13.5px; font-weight: 900; color: #fff7e6; background-image: linear-gradient(180deg, #8a5a2e, #5e3a18); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 2px 0 #3a230c; }
+/* Vyjmutá karta nad albem: ztmavení, karta uprostřed (otáčí ji nest-tilt.js přes style.setProperty, odlesk .hn-spin-shine), tlačítka */
 .hn-zoom { position: absolute; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; }
 .hn-zoom-dim { position: absolute; inset: 0; background: rgb(8 10 20 / 0.74); }
 .hn-zoom-stage { position: relative; perspective: 1100px; }
-.hn-zoom-card { position: relative; height: min(62dvh, 30rem, calc((100vw - 2.5rem) * 1.4)); aspect-ratio: 1080 / 1512; transform-style: preserve-3d; transition: transform 0.16s ease-out; border-radius: 2.6% / 1.9%; box-shadow: 0 30px 60px -18px rgb(0 0 0 / 0.85); }
+.hn-zoom-card { position: relative; height: min(58dvh, 30rem, calc((100vw - 2.5rem) * 1.4)); aspect-ratio: 1080 / 1512; transform-style: preserve-3d; transition: transform 0.16s ease-out; border-radius: 2.6% / 1.9%; box-shadow: 0 30px 60px -18px rgb(0 0 0 / 0.85); }
 .hn-zoom-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: inherit; background: #1f1238; }
 .hn-zoom-face img { width: 100%; height: 100%; object-fit: contain; }
 .hn-zoom-bar { position: relative; width: min(100%, 22rem); }
 .hn-zoom-fly { transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .hn-zoom-out { opacity: 0; transition: opacity 0.22s ease; }
 @media (prefers-color-scheme: dark) {
-    .hn-binder-page { background-color: #24232b; background-image: linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 7%), radial-gradient(ellipse at 40% 20%, rgb(255 255 255 / 0.05), transparent 60%), repeating-linear-gradient(45deg, rgb(255 255 255 / 0.015) 0 2px, transparent 2px 4px); background-size: auto; box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 8px 18px -8px rgb(0 0 0 / 0.8); }
-    .hn-binder-holes i { background: rgb(0 0 0 / 0.6); }
-    .hn-pocket { background: rgb(255 255 255 / 0.04); }
-    .hn-pocket-wait { background: linear-gradient(160deg, #3a3646, #2a2733); }
-    .hn-pocket-sleeve { background: linear-gradient(125deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0.05) 24%, transparent 42%, rgb(255 255 255 / 0.07) 70%, transparent 86%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); }
-    .hn-pocket-sleeve::after { border-top-color: rgb(255 255 255 / 0.25); }
-    .hn-binder-arrow { color: #f3e6c8; background-color: #3a2f22; box-shadow: inset 0 0 0 1px rgb(222 190 120 / 0.35), 0 2px 0 rgb(0 0 0 / 0.5); }
+    .hn-book-zelena { --hn-leather: #24553a; --hn-leather-dark: #0f2517; }
+    .hn-book-vinova { --hn-leather: #6e2029; --hn-leather-dark: #340c12; }
+    .hn-book-modra { --hn-leather: #223f70; --hn-leather-dark: #0e1a33; }
+    .hn-book-hneda { --hn-leather: #6c4523; --hn-leather-dark: #321f0c; }
+    .hn-book-medova { --hn-leather: #9a6d1f; --hn-leather-dark: #4c330a; }
+    .hn-book-svestkova { --hn-leather: #4e2b57; --hn-leather-dark: #24122a; }
+    /* Tmavý ořechový stůl, nad albem teplé světlo lampy */
+    #dialog-overlay > .hn-book-panel {
+        background-color: #2a1d14;
+        background-image: radial-gradient(ellipse 85% 60% at 50% 42%, rgb(255 196 120 / 0.2), transparent 70%), linear-gradient(180deg, rgb(26 18 12 / 0.82), rgb(14 10 7 / 0.9)), var(--hn-wood);
+        box-shadow: inset 0 0 0 1px rgb(255 220 170 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.8);
+    }
+    #dialog-overlay > .hn-book-panel #dialog-title { text-shadow: 0 1px 0 rgb(0 0 0 / 0.6); }
+    /* List pod lampou: teplejší a tmavší karton, světlo uprostřed, k okrajům šero */
+    .hn-binder-page, .hn-page-back { background-color: #d9c7a3; }
+    .hn-binder-page { background-image: radial-gradient(ellipse 90% 70% at 50% 34%, rgb(255 226 168 / 0.3), transparent 72%), linear-gradient(90deg, rgb(60 38 14 / 0.3), rgb(60 38 14 / 0.08) 22px, transparent 34px), radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(40 24 8 / 0.3)), url(icons/hnizdo/album-list.webp); background-size: auto, auto, auto, 256px; background-blend-mode: normal, normal, normal, multiply;
+        box-shadow: 0 1px 1px rgb(0 0 0 / 0.4), 2px 3px 0 -1px #c8b48e, 2px 3px 0 0 rgb(0 0 0 / 0.35), 4px 6px 0 -2px #b8a37c, 4px 6px 0 -1px rgb(0 0 0 / 0.3), 0 14px 24px -8px rgb(0 0 0 / 0.85); }
+    .hn-pocket-wait { background: linear-gradient(160deg, #cbbb98, #b3a27c); }
+    .hn-book-tab-new { background-color: #cdbb94; }
+    .hn-book-styles { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -2px 0 rgb(120 80 20 / 0.45), 0 2px 6px -1px rgb(0 0 0 / 0.7); }
 }
 @media (prefers-reduced-motion: no-preference) {
     .hn-pocket-wait { animation: hnAlbumWait 1.2s ease-in-out infinite alternate; }
@@ -3537,20 +3693,31 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-pocket[data-pocket]:nth-child(2n) .hn-pocket-glint::after { animation-delay: 1.9s; }
     .hn-pocket[data-pocket] { transition: transform 0.15s ease; }
     .hn-pocket[data-pocket]:active { transform: scale(0.96); }
-    .hn-page-out-next { z-index: 2; animation: hnAlbumTurnOut 0.5s cubic-bezier(0.45, 0, 0.6, 1) both; }
-    .hn-page-in-next { z-index: 1; animation: hnAlbumUnder 0.5s ease-out both; }
-    .hn-page-out-prev { z-index: 1; animation: hnAlbumUnderOut 0.5s ease-in both; }
-    .hn-page-in-prev { z-index: 2; animation: hnAlbumTurnIn 0.5s cubic-bezier(0.4, 0, 0.55, 1) both; }
+    .hn-pocket-flip { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1); }
+    .hn-drag-card { transition: transform 0.16s ease-out; }
+    .hn-book-tab { transition: transform 0.18s ease-out; }
+    .hn-page-turn-next { animation: hnAlbumTurnNext 0.64s cubic-bezier(0.42, 0.04, 0.5, 0.98) both; }
+    .hn-page-turn-next::after { animation: hnAlbumLight 0.64s ease-in both; }
+    .hn-page-back-next { animation: hnAlbumBackNext 0.64s cubic-bezier(0.42, 0.04, 0.5, 0.98) both; }
+    .hn-page-under::after { animation: hnAlbumUnderShade 0.64s ease-out both; }
+    .hn-page-turn-prev { animation: hnAlbumTurnPrev 0.64s cubic-bezier(0.42, 0.04, 0.5, 0.98) both; }
+    .hn-page-back-prev { animation: hnAlbumBackPrev 0.64s cubic-bezier(0.42, 0.04, 0.5, 0.98) both; }
+    .hn-page-shaded::after { animation: hnAlbumShadeIn 0.64s ease-in both; }
+    .hn-book-lid { animation: hnAlbumLid 1.05s cubic-bezier(0.55, 0, 0.3, 1) 0.4s both; }
     .hn-zoom:not(.hn-zoom-calm) .hn-zoom-dim, .hn-zoom:not(.hn-zoom-calm) .hn-zoom-bar { animation: hnAlbumFade 0.3s ease-out both; }
 }
 .hn-page-fade, .hn-zoom-calm { animation: hnAlbumFade 0.3s ease-out both; }
 @keyframes hnAlbumWait { from { opacity: 0.55; } to { opacity: 0.9; } }
 @keyframes hnAlbumGlint { 0%, 62% { opacity: 0; transform: translateX(-140%) skewX(-16deg); } 66% { opacity: 1; } 84% { opacity: 1; } 90%, 100% { opacity: 0; transform: translateX(320%) skewX(-16deg); } }
 @keyframes hnAlbumTwinkle { 0%, 70%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 80% { opacity: 0.95; transform: scale(1) rotate(45deg); } 90% { opacity: 0; transform: scale(0.4) rotate(90deg); } }
-@keyframes hnAlbumTurnOut { 0% { transform: rotateY(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotateY(-125deg); opacity: 0; } }
-@keyframes hnAlbumTurnIn { 0% { transform: rotateY(-125deg); opacity: 0; } 30% { opacity: 1; } 100% { transform: rotateY(0); opacity: 1; } }
-@keyframes hnAlbumUnder { 0% { opacity: 0.35; transform: scale(0.97); } 100% { opacity: 1; transform: none; } }
-@keyframes hnAlbumUnderOut { 0% { opacity: 1; transform: none; } 100% { opacity: 0.2; transform: scale(0.97); } }
+@keyframes hnAlbumTurnNext { 0% { transform: rotateY(0); } 100% { transform: rotateY(-180deg); } }
+@keyframes hnAlbumTurnPrev { 0% { transform: rotateY(-180deg); } 100% { transform: rotateY(0); } }
+@keyframes hnAlbumBackNext { 0%, 49.9% { opacity: 0; transform: rotateY(-90deg); } 50% { opacity: 1; transform: rotateY(-90deg); } 82% { opacity: 1; } 100% { opacity: 0; transform: rotateY(-178deg); } }
+@keyframes hnAlbumBackPrev { 0% { opacity: 0; transform: rotateY(-178deg); } 18% { opacity: 1; } 49.9% { opacity: 1; transform: rotateY(-90deg); } 50%, 100% { opacity: 0; transform: rotateY(-90deg); } }
+@keyframes hnAlbumLight { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes hnAlbumUnderShade { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hnAlbumShadeIn { 0% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 0.2; } }
+@keyframes hnAlbumLid { 0% { transform: rotateY(0); } 100% { transform: rotateY(-120deg); opacity: 0; } }
 @keyframes hnAlbumFade { from { opacity: 0; } to { opacity: 1; } }
 /* Oddíl 24: otáčení velké karty (nest-tilt.js, přání hráče 1. 12. 2026). Vyjmutá karta v albu, okno karty a odhalená karta po
    dokončení odhalení se dají volně otáčet prstem nebo myší; přes 90° je vidět rub (icons/textury/karta-rub.webp s logem), mezi lícem
@@ -3685,3 +3852,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .fit-short [data-nest-profile][data-tab="s"] [data-profile-hero] [data-nest-color] { display: none; }
 .fit-short .hn-pf-sticky { padding-bottom: 0.75rem; }
 @keyframes hnCardWait { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+
+/* ===== Výměna karet (docs/SOVICKA.md oddíl 33b): malá karta v seznamech výměny, rámeček v barvě vzácnosti stylu ===== */
+.hn-mcard { background: linear-gradient(170deg, rgb(255 255 255 / 0.9), rgb(236 240 246 / 0.9)); box-shadow: inset 0 0 0 3px var(--hn-tier, #b4bcc5), 0 2px 6px -3px rgb(0 0 0 / 0.45); }
+@media (prefers-color-scheme: dark) { .hn-mcard:not(.hn-tier-luxus) { background: linear-gradient(170deg, rgb(52 58 72), rgb(30 34 44)); } }
+.hn-mcard.hn-tier-mega { background-image: linear-gradient(170deg, rgb(255 255 255 / 0.9), rgb(236 240 246 / 0.9)); box-shadow: inset 0 0 0 3px #ffd36a, 0 0 6px rgb(209 168 255 / 0.7); }
+.hn-mcard.hn-tier-luxus { background-image: linear-gradient(170deg, #2a251d, #0f0d0a); box-shadow: inset 0 0 0 3px #d8c8a0, 0 2px 6px -3px rgb(0 0 0 / 0.6); }

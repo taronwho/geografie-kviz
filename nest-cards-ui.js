@@ -57,7 +57,7 @@
                 <span class="hn-reveal-fly">
                     <span class="hn-reveal-glow" aria-hidden="true"></span>
                     <span class="hn-reveal-inner">
-                        <span class="hn-reveal-back ${esc(back.cls)}" data-card-back="${esc(back.id)}"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span>
+                        <span class="hn-reveal-back ${esc(back.cls)}" data-card-back="${esc(back.id)}"><img src="${esc(back.logo)}" alt="" data-keep class="hn-card-back-logo" draggable="false"></span>
                         <span class="hn-reveal-front" data-card-box><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></span>
                     </span>
                 </span>
@@ -105,7 +105,8 @@
         </button>`).join('')}
     </div>`;
 
-    // ----- Leštění o stupeň: co leštění udělá, co je potřeba, úkol, tři styly na výběr (náhledy dokreslí nest-ui.js) a proč zatím nejde -----
+    // ----- Leštění o stupeň: co leštění udělá, co je potřeba, úkol, tři styly na výběr (náhledy dokreslí nest-ui.js) a proč zatím nejde.
+    // Stejné okno pro kartu tvora i pro kartu vejce či fáze (view.polish.egg = vejce ještě leží v hnízdě: úkol mluví o vejci) -----
     const polishHtml = (view, styles, feathers, pick, featherImg, dev = false) => {
         const p = view.polish;
         if (p.top || !p.to) return `<div data-card-polish class="flex flex-col gap-2"><p class="hn-ink text-[13px] font-bold leading-snug">${esc(p.reason)}</p></div>`;
@@ -126,7 +127,7 @@
             <p class="hn-ink flex flex-wrap items-center gap-1.5 text-[13px] font-black">${chip(p.from)}<i data-lucide="arrow-right" class="h-4 w-4"></i>${chip(p.to)}</p>
             <p class="hn-ink-2 text-[12px] font-semibold leading-snug">Karta dostane vzácnější styl. Vyber si jeden ze tří.</p>
             <p data-polish-need class="hn-ink-2 text-[12px] font-semibold leading-snug">Potřebuješ ${plural(p.cost, 'peříčko', 'peříčka', 'peříček')} (máš ${feathers}) a splněný úkol.</p>
-            <p data-polish-quest class="hn-ink text-[12px] font-bold leading-snug">${questDone ? `Úkol je hotový (${q.have} z ${q.need}).` : `Úkol: ${q.need} různé dny správně odpověz v kvízu, zatímco je tvor v hnízdě nebo je tvůj parťák (hotovo ${q.have} z ${q.need}).`}</p>
+            <p data-polish-quest class="hn-ink text-[12px] font-bold leading-snug">${questDone ? `Úkol je hotový (${q.have} z ${q.need}).` : `Úkol: ${q.need} různé dny správně odpověz v kvízu, zatímco ${p.egg ? 'vejce leží v hnízdě' : 'je tvor v hnízdě nebo je tvůj parťák'} (hotovo ${q.have} z ${q.need}).`}</p>
             <div class="grid grid-cols-3 gap-1.5">${tiles}</div>
             ${why ? `<p data-polish-why class="hn-ink text-[12px] font-bold leading-snug">${esc(why)}</p>` : ''}
             <button type="button" data-polish-do ${p.can && pick ? '' : 'disabled'} class="${BTN} w-full">Vyleštit za ${featherImg}<span class="tabular-nums">${p.cost}</span></button>
@@ -185,7 +186,7 @@
     // tvora ho vybere, tlačítko kartu dá. Styl karty se vylosuje (přednostně luxusní styl, který hráč ještě nemá). -----
     const LUX_PER = 6;
     const luxGiftHtml = ({ need, logo }) => `<div data-lux-gift class="flex flex-col items-center gap-2 text-center">
-        <div class="hn-card-clip flex w-full justify-center"><span class="hn-lux-gift relative aspect-[5/7] h-[min(36vh,16rem)] short:h-[min(30vh,13rem)]"><span class="hn-reveal-back ${esc(Cards.backOf('luxus').cls)} hn-lux-gift-back"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span><span class="hn-reveal-sheen hn-lux-gift-sheen" aria-hidden="true"><i></i><i></i></span></span></div>
+        <div class="hn-card-clip flex w-full justify-center"><span class="hn-lux-gift relative aspect-[5/7] h-[min(36vh,16rem)] short:h-[min(30vh,13rem)]"><span class="hn-reveal-back ${esc(Cards.backOf('luxus').cls)} hn-lux-gift-back"><img src="${esc(Cards.backOf('luxus').logo)}" alt="" data-keep class="hn-card-back-logo" draggable="false"></span><span class="hn-reveal-sheen hn-lux-gift-sheen" aria-hidden="true"><i></i><i></i></span></span></div>
         <p class="hn-reveal-title hn-reveal-title-luxus text-[15px] font-black uppercase tracking-[.2em]">Luxusní</p>
         <p class="hn-ink text-[14px] font-black leading-snug">Objeveno ${need} stylů karet!</p>
         <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Za odměnu dostáváš luxusní kartu. Vyber dospělého tvora, který ji dostane.</p>

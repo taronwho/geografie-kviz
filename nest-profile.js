@@ -80,7 +80,7 @@
                 return { kind, name, state: 'later', why: 'V dospělosti' };
             }
             const ev = Nest.extraView(state, id, kind);
-            if (ev) return { kind, name, state: 'have', tier: ev.roll.t, style: ev.roll.s };
+            if (ev) return { kind, name, state: 'have', tier: ev.tier, style: ev.style };
             if (kind === 'e') {
                 if (tier === 'bezne') return { kind, name, state: 'none', why: 'Jen vzácná vejce' };
                 return c.hatched ? { kind, name, state: 'missed', why: 'Bez karty' } : { kind, name, state: 'later', why: 'Po vložení do hnízda' };
@@ -301,7 +301,7 @@
             caption = `<p data-profile-caption class="hn-ink-2 flex flex-wrap items-center gap-1 text-[11px] font-bold leading-snug">${CardsUi.chip(tier)}<span>${esc(styleName(style))}</span></p>${pose ? `<p data-card-pose class="hn-ink text-[11px] font-bold leading-snug">${esc(pose)}</p>` : ''}`;
             const cv = main ? Nest.cardView(state, id, today) : null;
             const tool = (act, icon, label, primary = false, off = false) => `<button type="button" data-card-do="${act}" ${off ? 'disabled' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : 'btn-3d-light hn-soft'} hn-pf-tool flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center font-black disabled:opacity-50"><i data-lucide="${icon}" class="h-[18px] w-[18px]"></i><span class="hn-pf-tool-label">${esc(label)}</span></button>`;
-            tools = `<div data-card-tools class="flex gap-1.5">${tool('save', 'download', 'Stáhnout', false, true)}${tool('share', 'share-2', 'Sdílet', true, true)}${tool('odds', 'dices', 'Šance')}${main && cv ? `${tool('styles', 'layers', `Styly ${cv.owned.length}`)}${tool('polish', 'sparkles', 'Vyleštit')}` : ''}</div>`;
+            tools = `<div data-card-tools class="flex gap-1.5">${tool('save', 'download', 'Stáhnout', false, true)}${tool('share', 'share-2', 'Sdílet', true, true)}${tool('odds', 'dices', 'Šance')}${main && cv ? `${tool('styles', 'layers', `Styly ${cv.owned.length}`)}${tool('polish', 'sparkles', 'Vyleštit')}` : ''}${main ? '' : tool('polish', 'sparkles', 'Vyleštit')}</div>`;
         } else if (sel.state === 'now') {
             preview = `<div data-profile-now class="hn-pf-preview hn-pf-slot-now relative flex aspect-[5/7] flex-col items-center justify-center gap-1 overflow-hidden rounded-xl px-2 text-center"><span class="relative block h-[46%] w-[80%]">${opts.pic || ''}</span><span class="hn-ink text-[11px] font-bold leading-snug">Ukáže, jak teď vypadá. V každém věku si uložíš jednu kartu.</span></div>`;
             caption = `<p data-profile-caption class="hn-ink text-[12px] font-black leading-snug">Karta fáze ${esc(sel.name)}</p>`;
@@ -333,7 +333,7 @@
     // ----- Akce dole (přilepené) podle toho, kde tvor je; méně časté pod Další -----
     const actBtn = (attrs, icon, label, { on = false, primary = false } = {}) => `<button type="button" ${attrs} ${on ? 'aria-pressed="true"' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : on ? 'hn-role-on btn-3d-light' : 'btn-3d-light hn-soft'} hn-pf-act flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-center font-black">${icon.startsWith('<') ? icon : `<i data-lucide="${icon}" class="h-5 w-5"></i>`}<span class="hn-pf-act-label">${esc(label)}</span></button>`;
     // Položky Další: [{ id, icon (HTML), title, text, danger, off }]. opts.trade = výměny zapnuté (oddíl 33 a 34): Darovat kamarádovi,
-    // Vyměnit s kamarádem a Nabídnout na burze u vejce ve skladu a dospělého v lese (jinak šedě s důvodem)
+    // Vyměnit s kamarádem u vejce ve skladu a dospělého v lese, Nabídnout na burze u každého tvora (jinak šedě s důvodem)
     const moreItems = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const items = [];
@@ -348,9 +348,11 @@
             items.push({ id: 'gift', icon: disc9('<i data-lucide="send" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Darovat kamarádovi', text: can.ok ? 'Pošleš ho někomu z přátel. Vrátit to nejde.' : can.reason, off: !can.ok });
             const swap = Nest.canTrade(state, id, today);
             items.push({ id: 'trade', icon: disc9('<i data-lucide="repeat" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Vyměnit s kamarádem', text: swap.ok ? 'Nabídneš ho za tvora někoho z přátel.' : swap.reason, off: !swap.ok });
-            // Oddíl 34: burza (prodej ostatním hráčům za cenu, kterou si hráč nakliká)
+        }
+        // Oddíl 34: burza (prodej ostatním hráčům za pevnou cenu nebo v dražbě) u každého tvora v Hnízdě, i mladého
+        if (opts.trade && Nest.canMarket && c.w !== 'memory') {
             const sell = Nest.canMarket(state, id, today);
-            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na burze', text: sell.ok ? 'Prodáš ho jinému hráči za cenu, kterou si určíš.' : sell.reason, off: !sell.ok });
+            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na burze', text: sell.ok ? 'Prodáš ho jinému hráči za pevnou cenu nebo v dražbě.' : sell.reason, off: !sell.ok });
         }
         if (c.w === 'forest') {
             const v = Nest.creatureView(state, id, today);

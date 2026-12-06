@@ -225,14 +225,28 @@ test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzá
     assert.match(cards, /data-card-back="karta-rub-legendarni"/);
     assert.match(cards, /Legendární tvor/);
     assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: false, all: false, confirm: false }), /disabled/);
-    assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: false, confirm: false }), /Vybrat: Výr/);
+    assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: false, confirm: false }), /Vejce tohoto tvora: Výr/);
     assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: false, confirm: true }), /data-pack-confirm/);
+    // Věta nad kartami: úvod (karty jsou všechny hráče, vybírá se vejce), otázka při potvrzení; štítky stylu až po otočení
+    assert.match(cards, /data-pack-say[^>]*>Všech 5 karet přibude do Sbírky karet\. Jednoho tvora si vyber jako vejce\.</);
+    assert.ok(Pack.SAY_START.length <= 80, 'úvodní věta na nejvýš 2 řádky');
+    assert.match(Pack.sayText({ card: view.cards[1], flipped: true, all: false, confirm: true }), /Opravdu chceš vejce tohoto tvora\?/);
+    assert.match(Pack.packHtml(view), /Všech 5 karet přibude do Sbírky karet\. Jednoho tvora si vybereš jako vejce\./);
+    const styled = { ...view.cards[2], style: 'zlato' };
+    assert.match(Pack.tagsHtml(styled, true), /data-pack-tag-style="luxus"[^>]*>Luxusní karta<.*data-pack-tag-sp="super"[^>]*>Super vzácný tvor</);
+    assert.doesNotMatch(Pack.tagsHtml(styled, false), /data-pack-tag-style/);
+    assert.match(Pack.tagsHtml(view.cards[4], false), />Legendární tvor</);
+    // Luxusní styl ze sbírky (i bez luxusní karty balíčku) má kovový odlesk; nakreslená karta zakryje zástupce
+    assert.match(Pack.cardHtml(styled, 2, 'a.webp', 'logo.webp'), /hn-reveal-sheen/);
+    const drawn = Pack.cardHtml({ ...view.cards[0], style: 'les', serial: 'SYC-26-ABCD' }, 0, 'a.webp', 'logo.webp', 'blob:x');
+    assert.match(drawn, /data-ready/);
+    assert.match(drawn, /<img src="blob:x" alt="" data-pack-face-card data-card-style="les" data-serial="SYC-26-ABCD"/);
     assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: true, confirm: false }), /data-sure="1"/);
     const done = Pack.doneHtml({ card: view.cards[2], place: 'sklad', egg: '<i></i>', more: 1 });
     assert.match(done, /Nevychladne a neroste/);
     assert.match(done, /data-pack-next/);
     assert.match(Pack.doneHtml({ card: view.cards[2], place: 'lipa', where: 'u potoka', egg: '' }), /leží v hnízdě u potoka/);
-    for (const html of [pack, cards, done, Pack.packIcon('zlata')]) {
+    for (const html of [pack, cards, done, Pack.packIcon('zlata'), Pack.tagsHtml(styled, true), drawn]) {
         assert.ok(!/\sstyle=/.test(html), 'žádný inline styl (CSP)');
         assert.ok(!html.includes('…'), 'nic se nezkracuje');
         assert.ok(!/\(a\)/.test(html), 'neutrální texty');
@@ -369,6 +383,17 @@ test('Sbírka karet: otevření dá všech 5 karet (styl a forma ze semínka, lu
     assert.match(data.serial, Nest.SERIAL_RE);
     assert.deepEqual(data.traits, { m: 0, o: 0, h: 0, p: 0 });
     assert.equal(Nest.sbCardData(opened.state, 'liga|2026-11#9'), null);
+    // Líc karty v balíčku (Pack.previewCards) = karta ze sbírky po otevření dnes: stejná data (styl, forma, póza, číslo, pořadí)
+    const preview = Pack.previewCards(state, key, DAY);
+    assert.equal(preview.length, 5);
+    cards.forEach((sp, k) => assert.deepEqual(preview[k], Nest.sbCardData(opened.state, `${key}#${k}`), `karta ${k}`));
+    assert.equal(preview[1].card, 'zlato');
+    assert.equal(state.sb, undefined, 'náhled stav nemění');
+    // Se staršími kartami ve sbírce (jiný balíček) sedí i pořadí listu
+    const older = Nest.openPack(Nest.parse({ ...opened.state, bal: { ...opened.state.bal, 'zlata|n7': { d: DAY, c: ['kalous', 'rousny', 'pustovka', 'kulisek', 'tucnak'] } } }), 'zlata|n7', 2, DAY, NOW);
+    const before = Pack.previewCards(Nest.parse({ ...opened.state, bal: { ...opened.state.bal, 'zlata|n7': { d: DAY, c: ['kalous', 'rousny', 'pustovka', 'kulisek', 'tucnak'] } } }), 'zlata|n7', DAY);
+    [0, 1, 2, 3, 4].forEach(k => assert.deepEqual(before[k], Nest.sbCardData(older.state, `zlata|n7#${k}`)));
+    assert.deepEqual(Pack.previewCards(state, 'liga|nic', DAY), []);
     // Šance stylů podle vzácnosti tvora (super tvor má vzácnější styly než sova)
     const avg = (cls) => { let sum = 0; for (let i = 0; i < 3000; i++) sum += Nest.Cards.tierIndex(Nest.Cards.packCardRoll(`h${i}`, 'zlata|n1', i % 5, cls).t); return sum / 3000; };
     assert.ok(avg('super') > avg('sova') + 0.5, 'super tvor má vzácnější styly');
