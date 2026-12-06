@@ -168,6 +168,8 @@
     const PARASITE_FROM = '2026-12-07';
     const DIRTY_AFTER = 14;
     const PARASITE_AFTER = 20;
+    // Úrovně nepořádku na pohled (dny bez úklidu): 4 = trochu (úklid čeká), 7 = víc, 14 = hodně, 20 = zanesené (paraziti)
+    const MESS_LEVELS = [4, 7, DIRTY_AFTER, PARASITE_AFTER];
     // Prahy dnů bez péče (oddíl 5 návrhu)
     const SICK_AFTER = 5;
     const END_AFTER = 14;
@@ -809,6 +811,11 @@
     const dirtFrom = (c) => maxDay(PARASITE_FROM, c.done.uklid, c.hatched, c.cured.paraziti);
     // Kolik dní se hnízdo neuklidilo (pro paraziti a silnou vrstvu nepořádku); 0 před PARASITE_FROM
     const dirtDays = (state, c, today) => (c && c.hatched && today > PARASITE_FROM ? effDays(state, dirtFrom(c), today) : 0);
+    // Úroveň nepořádku 1–4 (když úklid čeká, aspoň 1); dirty = hodně (od DIRTY_AFTER dní)
+    const messInfo = (state, c, today) => {
+        const days = dirtDays(state, c, today);
+        return { dirty: days >= DIRTY_AFTER, mess: Math.max(1, MESS_LEVELS.filter(n => days >= n).length) };
+    };
     const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...ILLS[id], since: c.sick[id] }));
     const neglect = (state, c, today) => effDays(state, lastCare(c), today);
     // Rod tvora pro texty: sovy (bez g) a slepice ženský, ostatní super vzácní tvorové mužský
@@ -2867,7 +2874,7 @@
     const extrasOf = (state, c, today) => {
         if (!youngAtHome(c) || inSit(state, today)) return [];
         return Object.keys(EXTRA_NEEDS).filter(id => c.done[id] === today || extraDue(state, c, id, today)).map(id => ({
-            id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? { dirty: dirtDays(state, c, today) >= DIRTY_AFTER } : {})
+            id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? messInfo(state, c, today) : {})
         }));
     };
     const winterJoke = (c, today) => (isWinter(today) && youngAtHome(c) && c.sp === WINTER_LOVER ? WINTER_JOKE : '');
@@ -4086,7 +4093,7 @@
 
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
-        EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, dirtDays,
+        EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,

@@ -673,6 +673,9 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
     asi 60 ms na znak, nejvýš 12 s. Špatně = bez trestu: ukáže se správná odpověď a „Jiná otázka“.
   - **Úklid hnízda**: po 4 dnech od posledního (od vylíhnutí), zdarma, 2 peříčka. Na mechu se objeví pár stébel a pírek; karta
     **Vymést hnízdo** jde přetáhnout na hnízdo (nebo klepnout), stébla odletí do stran a nepořádek zmizí.
+    Nepořádek přibývá na pohled ve čtyřech úrovních (`Nest.MESS_LEVELS`, dny bez úklidu): 4 dny trochu, 7 dní víc (druhá kopie
+    obrázku), 14 dní hodně (tři kopie, karta „Hodně nepořádku · hrozí paraziti“), 20 dní zanesené hnízdo (pět kopií, tmavší
+    `hn-mess-grime`, nemoc Paraziti). Úroveň je v `data-nest-mess` (1–4).
   - **Teplo v zimě**: prosinec až únor (pražský den), každý den, 1 peříčko. Zahřeje **pletená šála** (nespotřebuje se; první dá
     Mudrlant v zimě jednou pod pevným klíčem, kdo ji nemá, koupí ji v Tržnici za 15) nebo dečka (spotřebuje se). „Mírně“ = jen bonus, žádná rýma ani
     smutek. **Tučňák zimu miluje**: potřebu nemá a v záložce Navíc má hlášku o hloučku tučňáků v antarktické zimě.

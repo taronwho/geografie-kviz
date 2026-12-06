@@ -372,13 +372,16 @@
     // Nepořádek v hnízdě (úklid čeká): obrázek stébel, větviček a pírek v řadě na mechu kolem nohou, za tvorem (souřadnice pozadí,
     // x, y, šířka, výška; icons/hnizdo/hnizdo-neporadek.webp, docs/OBRAZKY.md č. 1548); ve Vánočním krmítku o kus níž na seně
     const MESS_AT = [0.25, 0.56, 0.5, 0.046];
-    // Dlouho nevymetené hnízdo (Nest.DIRTY_AFTER dní): stejný obrázek ještě dvakrát, převrácený a posunutý, takže je vrstva hustá a širší
-    const MESS_HEAVY = [[-0.05, -0.012, 'hn-mess-flip'], [0.06, 0.01, '']];
-    const messLayer = (place, dirty = false) => {
+    // Úrovně nepořádku (Nest.MESS_LEVELS: 4, 7, 14, 20 dní bez úklidu): s každou úrovní přibude další kopie obrázku (převrácená,
+    // posunutá), vrstva je hustší a širší; na nejvyšší úrovni (paraziti) je nepořádek navíc tmavší a zanesený
+    const MESS_MORE = [[-0.05, -0.012, 'hn-mess-flip'], [0.06, 0.01, ''], [-0.1, 0.006, ''], [0.11, -0.008, 'hn-mess-flip']];
+    const messLayer = (place, level = 1) => {
         const [x, y, w, h] = MESS_AT;
         const top = place === 'krmitko' ? y + 0.07 : y;
-        const img = (dx, dy, cls) => `<img src="${ART}/hnizdo-neporadek.webp" alt="" draggable="false" class="hn-mess ${cls} absolute object-contain" ${at(x + dx, top + dy, w, h)}>`;
-        return `<div data-nest-layer="neporadek" data-nest-mess${dirty ? ' data-nest-dirty' : ''} aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${dirty ? MESS_HEAVY.map(([dx, dy, cls]) => img(dx, dy, cls)).join('') : ''}${img(0, 0, '')}</div>`;
+        const grime = level >= 4 ? ' hn-mess-grime' : '';
+        const img = (dx, dy, cls) => `<img src="${ART}/hnizdo-neporadek.webp" alt="" draggable="false" class="hn-mess ${cls}${grime} absolute object-contain" ${at(x + dx, top + dy, w, h)}>`;
+        const extra = MESS_MORE.slice(0, level <= 1 ? 0 : level === 2 ? 1 : level === 3 ? 2 : 4);
+        return `<div data-nest-layer="neporadek" data-nest-mess="${level}"${level >= 3 ? ' data-nest-dirty' : ''} aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${extra.map(([dx, dy, cls]) => img(dx, dy, cls)).join('')}${img(0, 0, '')}</div>`;
     };
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
     const MARKET_CATS = [
@@ -744,12 +747,12 @@
             const bp = buildPlaque(state, place);
             // Výzdoba za tvorem a nepořádek na mechu, když čeká úklid (oddíl 22)
             const mess = !sit && (v.extras || []).some(extra => extra.id === 'uklid' && !extra.today);
-            const dirty = mess && (v.extras || []).some(extra => extra.id === 'uklid' && extra.dirty);
+            const messLevel = mess ? Math.max(1, ...(v.extras || []).filter(extra => extra.id === 'uklid').map(extra => extra.mess || 1)) : 0;
             return `
                 <div data-nest-stage data-light="${tod}" data-nest-place="${place}" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
                     ${bg}
                     ${decoLayer(state, place)}
-                    ${mess ? messLayer(place, dirty) : ''}
+                    ${mess ? messLayer(place, messLevel) : ''}
                     ${body}
                     ${place === 'krmitko' ? krmitkoFrontHtml(tod) : frontHtml(tod, place)}
                     ${christmas() ? decorHtml(place) : ''}
@@ -838,7 +841,7 @@
                 const card = EXTRA_CARD[x.id];
                 cards.push({
                     item: '', kind: x.id === 'uceni' ? 'learn' : 'extra', need: x.id, name: card.name, art: card.art, ready: !x.today,
-                    why: x.id === 'uceni' ? 'Na dnes je naučeno. Další otázka přijde za pár dní.' : 'Na dnes už hotovo.', effect: x.today ? 'Na dnes hotovo' : x.dirty ? 'Hodně nepořádku · hrozí paraziti' : card.effect, free: x.id !== 'uceni'
+                    why: x.id === 'uceni' ? 'Na dnes je naučeno. Další otázka přijde za pár dní.' : 'Na dnes už hotovo.', effect: x.today ? 'Na dnes hotovo' : x.mess >= 4 ? 'Zanesené hnízdo · paraziti' : x.mess === 3 ? 'Hodně nepořádku · hrozí paraziti' : x.mess === 2 ? 'Víc nepořádku' : card.effect, free: x.id !== 'uceni'
                 });
             }
             const joke = Nest.winterJoke(v.c, today());
