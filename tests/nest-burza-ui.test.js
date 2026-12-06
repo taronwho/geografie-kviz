@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const B = require('../nest-burza-ui.js');
+const { readSource } = require('./source-read.js');
 
 const ROOT = path.join(__dirname, '..');
 const clean = (html, what) => {
@@ -97,7 +98,7 @@ test('modul je v index.html před nest-ui.js, v předběžné mezipaměti a v na
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp [^\n]*nest-burza-ui\.js/);
     assert.match(fs.readFileSync(path.join(ROOT, 'tailwind.config.js'), 'utf8'), /'\.\/nest-burza-ui\.js'/);
     // Ve Víc je jedna dlaždice Burza místo Dárků, Výměn a Burzy
-    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    const ui = readSource('nest-ui.js');
     assert.match(ui, /data-menu="burza"/);
     for (const old of ['gifts', 'trades', 'market']) assert.doesNotMatch(ui, new RegExp(`data-menu="${old}"`));
 });

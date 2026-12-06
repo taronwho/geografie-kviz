@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Nest = require('../nest.js');
 const Sync = require('../bonus-sync.js');
+const { readSource } = require('./source-read.js');
 
 const D0 = '2026-11-01';
 const at = (n) => Nest.addDays(D0, n);
@@ -812,7 +813,7 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
     assert.deepEqual([...bubbles].sort(), ['', '?', 'Chrr…', 'Hepčí!', 'Hmpf!', 'Hú!', 'Hú-hú!', 'Mhm…', 'Mňam?'].sort());
     // Každá reakce je ze seznamu a nest-ui.js ji umí zahrát
     for (let i = 0; i < 300; i++) assert.ok(Nest.PET_REACTIONS.includes(Nest.petReaction({ n: 1 + (i % 12), hold: i % 23 === 0, asleep: i % 19 === 0, pers: Nest.PERSONALITIES[i % 8].id, phase: 1 + (i % 5) }).id));
-    const ui = fs.readFileSync(path.join(__dirname, '..', 'nest-ui.js'), 'utf8');
+    const ui = readSource('nest-ui.js');
     for (const id of Nest.PET_REACTIONS) assert.match(ui, new RegExp(`\\n {12}${id}: \\(o, a\\) =>`), `nest-ui.js umí reakci ${id}`);
     // Snímek křídel jen od mláděte (holátko se načepýří kódem)
     assert.equal(Nest.wingArt('vyr', 1), '');

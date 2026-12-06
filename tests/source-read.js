@@ -1,0 +1,14 @@
+// Kód rozdělený po tématech do více souborů: testy, které hledají v kódu (např. „nest-ui.js kreslí ikonu X“), čtou celek –
+// hlavní soubor a jeho části (moduly s create(ctx), které hlavní soubor skládá). Nová část = nový řádek v PARTS.
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const PARTS = {
+    'nest-ui.js': ['nest-ui.js', 'nest-burza-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js',
+        'nest-dev-ui.js', 'nest-prechody-ui.js'],
+};
+
+const readSource = (file) => (PARTS[file] || [file]).map(name => fs.readFileSync(path.join(ROOT, name), 'utf8')).join('\n');
+
+module.exports = { PARTS, readSource };

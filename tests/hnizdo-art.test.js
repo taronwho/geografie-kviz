@@ -10,6 +10,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'icons', 'hnizdo');
 const Nest = require('../nest.js');
+const { readSource } = require('./source-read.js');
 // Druhy sov podle zdrojů (scripts/hnizdo-art.py je bere stejně): každé branding/hnizdo/hnizdo-<druh>-<1–5>.png
 const SPECIES = [...new Set(fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).map(f => f.match(/^hnizdo-([a-z0-9-]+)-[1-5]\.png$/)).filter(Boolean).map(m => m[1]))].sort();
 const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
@@ -134,7 +135,7 @@ test('masky scény: na každé tělo, vejce, skořápku a vrstvu prasklin jedna,
     // Vrstva křídel je skoro celá průhledná (jen křídla), proto malá
     for (const name of WINGS) assert.ok(webp(name).bytes < 40000, `${name}: ${webp(name).bytes} B`);
     // nest-ui.js bere masku z obrázku těla (sceneMask: <obrázek>.webp → <obrázek>-scena.webp), výrazy ji sdílejí
-    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    const ui = readSource('nest-ui.js');
     assert.match(ui, /-scena\.webp/);
 });
 
@@ -168,7 +169,7 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
         assert.ok(!info.alpha, `${name}: bez průhlednosti`);
         assert.ok(info.bytes <= 300000, `${name}: ${info.bytes} B`);
     }
-    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    const ui = readSource('nest-ui.js');
     assert.match(ui, /hnizdo-strom-\$\{tod\}\.webp/);
     // Lesní cesta a Soví les podle denní doby (soumrak = původní název, den a noc s příponou)
     assert.match(ui, /'cesta-do-lesa' : `cesta-do-lesa-\$\{tod\}`/);
@@ -384,7 +385,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
 test('Vánoční krmítko: přední okraj hnízda je vrstva z obrázku (výřez pozadí s průhledností), ne maska v CSS', () => {
     const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8');
     const box = script.match(/^FRONT_BOX = \((\d+), (\d+), (\d+), (\d+)\)/m).slice(1).map(Number);
-    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    const ui = readSource('nest-ui.js');
     // nest-ui.js klade vrstvu přesně na výřez FRONT_BOX (pixely pozadí 1080 × 1912)
     assert.deepEqual(ui.match(/const KRM_FRONT = \[(\d+), (\d+), (\d+), (\d+)\];/).slice(1).map(Number), box);
     assert.match(ui, /krmitko-\$\{tod\}-predek\.webp/);
