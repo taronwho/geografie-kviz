@@ -19,6 +19,15 @@
 4. **Malé soubory podle témat.** Nové funkce patří do vlastního modulu (např. `nest-burza-ui.js`), ne do obřích souborů (`app.js`, `nest-ui.js`, `nest.js`). Dokumentace má jeden soubor na oddíl.
 5. **Hotovou věc hned do aplikace.** Po otestování PR do `main` (přes `gh api` REST), sloučit a ověřit, že živý service worker má nový `CACHE_NAME` a všechny URL z precache vrací 200.
 
+## Zálohy
+- Před každou větší změnou (dělení souborů, přestavba modulů, změna schématu) zapiš do seznamu níž bod obnovy: commit posledního funkčního nasazeného stavu na `main`. Místní tag `zaloha-<datum>-<co>` je jen pomůcka: cloudové prostředí smí nahrávat jen do vývojové větve (tagy vrací 403), proto platí hash commitu.
+- `main` se během velké změny nemění: do aplikace jde až celý otestovaný výsledek, takže `main` je po celou dobu funkční záloha.
+- Velké změny dělej po krocích, každý krok otestovaný a v samostatném commitu, aby šlo vrátit jen část.
+- Návrat: `git checkout <commit> -- <soubor>` pro jeden soubor, nebo `git revert` commitu. Historii vývojové větve nepřepisuj.
+
+Body obnovy:
+- `1a10c23` (6. 12. 2026): nasazený stav před dělením velkých souborů (PR #320, živě `mudrlant-1a10c23`).
+
 ## Testy
 - Testy logiky (vše kromě `tests/e2e-*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e- | grep -v /sql-)`.
 - Prohlížečové testy (`tests/e2e-*`): jen ty, které se změny týkají, nejvýš dva soubory souběžně; velký `tests/e2e-nest.test.js` samostatně. Celá sada před nasazením.
