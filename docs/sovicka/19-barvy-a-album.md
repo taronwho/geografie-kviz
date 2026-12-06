@@ -1,0 +1,70 @@
+## 19. Barvy tvorů, barevné pamlsky a Album sbírky (30. 11. 2026)
+
+Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.js` a pár míst v `nest-ui.js`, obrázky
+`scripts/hnizdo-barvy.py`, vzhled `src/input.css`, testy `tests/nest-barvy.test.js`):
+- **Komu**: super vzácní tvorové (dráček, fénix, axolotl, tučňák, robot Šroubek, raptor, pterodaktyl, albatros, slepice,
+  pštros, ptakopysk, hýlek, od oddílu 21 i želvička); sovy od 1. 12. 2026 jen své skutečné barevné formy a Měsíční (oddíl 27). Super vejce s pevným druhem taky.
+- **Barvy** (jméno je přídavné jméno k slovu barva, takže sedí ke každému tvorovi: „Barva: Půlnoční“): běžné **Původní,
+  Půlnoční, Mechová, Korálová, Levandulová, Slunečná, Mandarinková, Tyrkysová, Růžová, Čokoládová, Popelavá** (posledních šest
+  přibylo 30. 11. 2026 na přání hráče, viz níž), vzácné **Rubínová, Ledová**, třpytivá **Zlatá třpytivá**; připravené vzory
+  **Kostlivá** (dráček), **Duhová** (fénix), **Hvězdná** (axolotl) mají vlastní obrázky (`docs/OBRAZKY.md` oddíl 50, vygenerované
+  30. 11. 2026) a padají spolu s třpytivou barvou (super vzácné, dohromady 5 %; nový vzor bez obrázků dostane `ready: false`
+  a nenabízí se). Druh má 14 barev, dráček, fénix a axolotl 15.
+- **Kdy a jak**: barva se **ustálí, když tvor dospěje** (`settle`, `rollColor`), uloží se do `c.col` a pak se nemění.
+  Ze semínka hráče a id tvora (`rand`), takže je stejná na všech zařízeních. Šance: třpytivá 5 %, vzácná 25 %, jinak běžná
+  (asi 70 %). Mezi běžnými má každá váhu 1, barva vejce přidá 4 té podobné (`EGG_PULL`, `EGG_LEAN`: modré vejce → Půlnoční,
+  šedé → Popelavá, zelené → Mechová, růžové → Růžová, zlatavé → Slunečná, fialové → Levandulová, hnědé → Čokoládová, krémové →
+  Původní; super vejce má `eg.c` vždy krémovou, proto se bere jeho `tone`, jak vypadá: Ledové vejce modré, Šupinaté zelené,
+  kamenné Vejce s otisky šedé…) a pamlsky přidají `30 · d / (d + 10)` za d dní s pamlskem dané barvy (`TREAT_PULL`; roste, ale
+  nevynutí: 40 dní krevetek dá Korálovou asi ve 40 % případů, bez pamlsků asi v 5 %). S 11 běžnými barvami (dřív 5) jsou tah
+  vejce (dřív 2) i pamlsků (dřív 20) silnější, aby jich bylo pořád znát; vejce dá své barvě asi 23 % (ostatní běžné asi 5 %).
+  Tvorům, kteří ještě nedospěli, se tím může změnit nádech, ustálené barvy zůstávají. Vzácné a třpytivé
+  zůstávají hlavně náhoda: pamlsky zvednou šanci nejvýš o 5 a 1 procentní bod.
+- **Barevné pamlsky** (`ITEMS[…].tone`, `TREAT_IDS`): Borůvková kulička (Půlnoční a Levandulová napůl), Kopřivová (Mechová),
+  Krevetková (Korálová), Oříšková (drží Původní), od 30. 11. 2026 i Kukuřičná (Slunečná), Mrkvová (Mandarinková), Řasová ze
+  spiruliny (Tyrkysová), Malinová (Růžová), Kaštanová (Čokoládová; od 1. 12. 2026 místo Kakaové, viz níže) a Maková (Popelavá); 8 peříček v Tržnici na vlastní kartě
+  **Pamlsky** (deset velkých karet ve dvou sloupcích se vzorky barev
+  a větou, co dělají), Kvíz dne a Dnešní otázky je dají s šancí 50 %, když roste super vzácný tvor, kterému ještě pomůžou. Krmí
+  jako jiné jídlo (`need: 'hlad'`), takže jdou podat i přetažením na tvora jako ostatní krmení. Do barvy se den počítá jen od
+  **mláděte po dospívajícího** (fáze 2–4, `TREAT_PHASES`), nejvýš **jeden pamlsek za den** (`c.tr` den → pamlsek; krmí se
+  jednou denně), takže se barva nedá „vyfarmit“. Sovám a holátkům jen chutnají (okno krmení to u pamlsku napíše). Když se pamlsek
+  započítá, Mudrlant řekne krátký fakt (plameňáci a karotenoidy, antokyany borůvek, chlorofyl kopřiv, juglon ořechů; karotenoidy
+  kukuřice a kanárci, betakaroten mrkve a lososi, spirulina a plameňáci malí, antokyany malin a červené zelí jako indikátor,
+  jedlé kaštany z kaštanovníku setého, pražené na zimních trzích, a že koňské kaštany z jírovce maďalu jsou jiný strom a jíst se
+  nedají, a mák, kterého Česko pěstuje hodně).
+- **Kaštanová místo Kakaové** (rozhodnutí hráče 1. 12. 2026): kakao je skutečným ptákům, psům i kočkám jedovaté (teobromin), takže
+  ho hra ani pohádkovým tvorům nedává. Kaštanová kulička (`ITEMS.kastany`) má stejnou roli, cenu, tah k Čokoládové a poznámku.
+  Uložení se starým id `kakao` se při načtení převedou (`RENAMED_ITEMS`, `parse`): zásoba, nákupy a spotřeba zařízení, odměny
+  (`g[…].i`) i dny s pamlskem (`c.tr`) jsou pak pod `kastany`, nic se neztratí ani nezdvojí (i při sloučení se starším zařízením).
+- **Nádech dospívajícího** (od 1. 12. 2026 už od mláděte, viz oddíl 26): fáze 2–4 vypadají s nádechem běžné barvy, ke které tvor
+  zrovna tíhne (`leanOf`, největší váha; Původní = bez nádechu): mládě velmi slabě, odrostlé mládě slabě, dospívající výrazně. Míří-li
+  tvor ke vzácné barvě, má jen její jemný nádech; třpytivou ani vzor nádech neprozradí (jen občasné tajemné zajiskření). Info o tvorovi (Víc v hnízdě, okno tvora v lese) tajemně naznačí, kam to
+  směřuje („Pomalu se barví do půlnoční modři…“), mladším napoví pamlsky, dospělému ukáže barvu se vzorkem a vzácností. Okno
+  dospělosti oznámí, jaká barva se ustálila.
+- **Obrázky**: hotová přebarvená WebP (ne CSS filtr, kvůli kvalitě a CSP) v `icons/hnizdo/barvy/`: fáze 5 ve všech barvách, fáze 2–4
+  jen nádechy běžných a vzácných barev (barví se od hlavy: nahoře plná barva, dolů odezní; síla podle fáze 0,3 / 0,55 / 1, vzácná
+  barva 0,6 z toho, `TINT_PHASE`, `TINT_RARE`), vždy tělo, 5 výrazů (vč. pootevřeného oka) a křídla; holátko (fáze 1) zůstává původní.
+  Od 1. 12. 2026 asi 4 200 souborů a 38 MiB (oddíl 26).
+  Celkem asi 2 000 souborů, kolem 18 MB (od 30. 11. 2026 s jedenácti běžnými barvami, dřív asi 1 000 a 9 MB; stahují se jen ty,
+  které hráč opravdu vidí, sada jedné barvy tvora má asi 70 kB, limit testu 20 MiB). Nové barvy dělá
+  `python3 scripts/hnizdo-barvy.py --colors=…` (ostatní soubory zůstanou beze změny); želvička si v každé barvě nechá tyčinku
+  a záři prskavky (rozsah odstínu zelené kůže), jiskry dělá hra. Přebarvení v OKLab drží stínování
+  a sytost: odstín těla se posune k cílovému (rozdíly odstínů se zachovají, jen zúžené), sytost poměrem k průměru těla, světlost
+  krokem barvy; u šedých a černých tvorů (robot, tučňák, pštros, albatros) se obarví jen neutrální plochy (u tmavých jen tlusté,
+  ne obrys). Oči, zobák, drápy, hřebínek, oheň fénixe, blány a bříška zůstávají (rozsah odstínu podle druhu; oči chrání rozdíl
+  proti zavřeným očím). Maska scény je z původního obrázku (`Nest.maskArt`), tvar je stejný. Ve hře se místo druhu předává
+  vzhled `druh~barva` (`Nest.lookOf`), `owlArt` a `wingArt` z něj dají správný soubor, takže tvor je ve své barvě všude:
+  v hnízdě i krmítku, ve všech výrazech, při mrkání, pohlazení, protřepání, na Dnes, v lese, při přechodu i stěhování.
+- **Třpyt**: třpytivá barva (a vzory) má v obrysu tvora pět jemných jiskřiček (`.hn-spark`, jen transform a opacity), při „omezit
+  pohyb“ stojí jako slabé tečky.
+- **Album sbírky** (Hnízdo › Víc › Album sbírky): jen to, co hráč objevil (i vypuštění, předaní a ve vzpomínkách), a počet
+  objevených. Neobjevené druhy ani barvy se neukazují a celkový počet taky ne: co se dá ještě sehnat, má být vždycky překvapení
+  (přání hráče 30. 11. 2026; dřív siluety s otazníkem a X/Y). Sova se počítá od vylíhnutí, super tvor v barvě, ve které dospěl (mladý jen
+  odhalí druh). Záznam `state.al` (`druh` a `druh|barva` → první den) se ukládá při `settle`, při sloučení se sjednotí (dřívější
+  den) a zůstane, i když tvor zmizí. **Výměna mezi hráči** je navržená v oddílu 33 (za vypínačem): barva je vlastnost tvora
+  (`c.col`), takže se dá předat s ním, a album jsou jen klíče, které výměna může přidat.
+- **Starší uložení** (verze 4): super vzácný tvor, který dospěl dřív, dostane `col: 'puvodni'` (vypadá stejně jako dosud), mladší
+  se zbarví v dospělosti. Nová pole (`c.tr`, `c.col`, `al`) jsou nepovinná, `parse` zahodí neznámé barvy a cizí předměty,
+  sloučení bere sjednocené pamlsky a barvu z kteréhokoli zařízení. Účet ukládá Hnízdo jako dosud v `bonus-sync.js`, schéma
+  databáze se nemění.
+- **Tipy Mudrlanta**: Barevné pamlsky (plameňáci) a Album sbírky.

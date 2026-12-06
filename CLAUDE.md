@@ -1,6 +1,6 @@
 # Mudrlant – pravidla pro práci v repozitáři
 
-Česká kvízová PWA (živě: https://taronwho.github.io/geografie-kviz/app/). Popis hry a režimů je v `docs/SOVICKA.md`, prompty a stav obrázků v `docs/OBRAZKY.md`.
+Česká kvízová PWA (živě: https://taronwho.github.io/geografie-kviz/app/). Popis hry a režimů je po oddílech v `docs/sovicka/` (rejstřík `docs/SOVICKA.md`), prompty a stav obrázků po oddílech v `docs/obrazky/` (rejstřík `docs/OBRAZKY.md`).
 
 ## Texty a vzhled
 - Texty česky, stručně a genderově neutrálně. Žádný text nekončí „…“ ani třemi tečkami.
@@ -9,14 +9,14 @@
 - CSS se píše do `src/input.css`, `styles.css` se generuje (`npm run -s build:css`). Při konfliktu ve `styles.css` vezmi kteroukoli stranu a CSS znovu sestav.
 
 ## Obrázky
-- Obrázky z ElevenLabs stojí kredity: každý se generuje jen jednou, nikdy se neopakuje. Prompt, flow a kredity se zapíšou do `docs/OBRAZKY.md`.
+- Obrázky z ElevenLabs stojí kredity: každý se generuje jen jednou, nikdy se neopakuje. Prompt, flow a kredity se zapíšou do souboru oddílu v `docs/obrazky/`.
 - E-mail ani jiné osobní údaje uživatele nikdy neposílej externím službám.
 
 ## Souběžná práce agentů (bez konfliktů)
 1. **Slučovat hned a po malých kouscích.** Hotová práce se hned sloučí do vývojové větve a nahraje. Další agent začíná z aktuálního stavu.
 2. **Souběžně jen to, co se nepřekrývá.** Paralelně jen úkoly v různých souborech (obrázky vedle kódu, SQL vedle vzhledu). Úkoly ve stejné oblasti (burza, výměny, album, karty) jdou za sebou.
 3. **Konflikty řeší ten, kdo kód psal.** Agent ve vlastním worktree si před dokončením sloučí aktuální vývojovou větev (`git merge`, ne rebase) a konflikty vyřeší sám, pak teprve hlásí hotovo.
-4. **Malé soubory podle témat.** Nové funkce patří do vlastního modulu (např. `nest-burza-ui.js`), ne do obřích souborů (`app.js`, `nest-ui.js`, `nest.js`). Dokumentace má jeden soubor na oddíl.
+4. **Malé soubory podle témat.** Nové funkce patří do vlastního modulu (např. `nest-burza-ui.js`), ne do obřích souborů (`app.js`, `nest-ui.js`, `nest.js`). Dokumentace má jeden soubor na oddíl: nový oddíl = nový soubor `docs/sovicka/<číslo>-<téma>.md` nebo `docs/obrazky/<číslo>-<téma>.md` (název začíná číslem oddílu) a řádek v rejstříku `docs/SOVICKA.md` nebo `docs/OBRAZKY.md`. Testy čtou spojené díly přes `tests/docs-read.js`.
 5. **Hotovou věc hned do aplikace.** Po otestování PR do `main` (přes `gh api` REST), sloučit a ověřit, že živý service worker má nový `CACHE_NAME` a všechny URL z precache vrací 200.
 
 ## Zálohy
