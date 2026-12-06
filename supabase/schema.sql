@@ -12531,6 +12531,76 @@ grant execute on function public.nest_gift_inbox(), public.nest_gift_claim(uuid)
     public.dev_market_system_cancel(uuid), public.dev_nest_mudrlant() to authenticated;
 -- ===== 60: Dárek a nabídky od Mudrlanta — KONEC BLOKU =====
 
+-- ===== 61: Série Kvízu dne přes dny zachráněné ochranou série — ZAČÁTEK BLOKU =====
+-- Server dřív počítal sérii Kvízu dne (daily_quiz_streaks, blok 7) jen z odehraných dnů, takže den zachráněný Ochranou série (rewards.js)
+-- sérii přerušil: série ze serveru (daily_quiz_state, daily_quiz_start, daily_quiz_answer, daily_quiz_board) byla po použité ochraně kratší
+-- než v aplikaci a milník série pro Ankh vzkříšení (conquest_revive_streak v daily_quiz_answer: 7, 30, 100, 365 dní) nepřišel.
+-- Teď server počítá jako aplikace (DailyQuiz.streakOf a QuizStreak.runsOf): zachráněný den sérii nepřeruší a do její délky se nepočítá.
+-- Zachráněné dny bere z účtu: profiles.rewards, seznamy frozen a frozenQuiz (rewards.js frozenForQuiz; z každého seznamu posledních 90 platných
+-- dnů jako rewards.js parse). Zapisuje je aplikace (syncRewards) a server jim věří stejně jako darům z truhly v témže sloupci. Aby ochrana
+-- nešla zneužít k nekonečné sérii, platí pravidla ochrany z aplikace (rewards.js checkFreeze, MIN_PROTECTED = 3, MAX_FREEZES = 2):
+--   - zachráněný den je jen den před dneškem, kdy hráč Kvíz dne nehrál (odehraný den se počítá sám, dnešek ani budoucnost zachránit nejde);
+--   - ochrana chrání jen sérii aspoň 3 odehraných dnů před vynechaným dnem (přes dřívější zachráněné dny); dny ze starého seznamu frozen
+--     (do 22. 11. 2026 zachránila jedna ochrana den všem sériím naráz a podmínku mohla splnit série Dnešních otázek) se berou bez ní;
+--   - mezeru mezi odehranými dny (i od posledního odehraného dne do včerejška) překlenou nejvýš 2 zachráněné dny po sobě (víc ochran
+--     hráč mít nemůže) a zachráněné musí být všechny její dny; delší mezera sérii ukončí, i kdyby v seznamu byly.
+-- Série tak roste jen odehranými dny a bez hraní vydrží nejvýš 2 dny. Výsledek není nikdy menší než dřív (zachráněné dny úseky jen spojují).
+-- daily_quiz_streaks má stejné jméno, parametry i výsledek, volající se nemění. Jde spustit opakovaně, nic nemaže.
+
+-- Zachráněné dny Kvízu dne hráče uid k dni today: jen dny před dneškem, kdy nehrál; legacy = den je ve starém seznamu frozen
+create or replace function public.daily_quiz_saved_days(uid uuid, today date) returns table (saved_day date, legacy boolean)
+language sql stable set search_path = public as $$
+    with lists as (
+        select l.legacy, l.items from public.profiles p
+        cross join lateral (values (true, p.rewards -> 'frozen'), (false, p.rewards -> 'frozenQuiz')) l (legacy, items)
+        where p.id = uid and jsonb_typeof(l.items) = 'array'
+    ), texts as (
+        select distinct l.legacy, e.v from lists l cross join lateral jsonb_array_elements_text(l.items) e (v)
+        where e.v ~ '^2\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$'
+    ), days as (
+        -- bez chyby i pro neexistující den (31. 4.): ten se po převodu liší od textu a vypadne
+        select t.legacy, t.v, (substr(t.v, 1, 8) || '01')::date + (substr(t.v, 9, 2)::integer - 1) as d from texts t
+    ), latest as (
+        select x.legacy, x.d, row_number() over (partition by x.legacy order by x.d desc) as n from days x where to_char(x.d, 'YYYY-MM-DD') = x.v
+    )
+    select k.d, bool_or(k.legacy) from latest k
+    where k.n <= 90 and k.d < today
+        and not exists (select 1 from public.daily_quiz_results r where r.user_id = uid and r.day = k.d and r.answered > 0)
+    group by k.d
+$$;
+
+-- Překlene ochrana mezeru mezi odehranými dny a a b (dny a+1 až b-1)? run = odehrané dny série do dne a; saved a legacy z daily_quiz_saved_days
+create or replace function public.daily_quiz_bridged(a date, b date, run integer, saved date[], legacy date[]) returns boolean
+language sql immutable as $$
+    select case when b - a - 1 <= 0 then true when b - a - 1 > 2 then false
+        else (select bool_and(a + i = any (saved)) and (run >= 3 or bool_and(a + i = any (legacy))) from generate_series(1, b - a - 1) i) end
+$$;
+
+-- Série hráče: dny po sobě s odehraným kvízem (dnešek jen dohraný, minulé dny i nedohrané) přes zachráněné dny, končící dnes nebo včera
+-- (nebo zachráněnými dny až do včerejška), a nejdelší série; zachráněné dny se do délky nepočítají
+create or replace function public.daily_quiz_streaks(uid uuid, today date) returns table (streak integer, best integer)
+language plpgsql stable set search_path = public as $$
+declare saved date[]; legacy date[]; d date; prev date; run integer := 0; top integer := 0;
+begin
+    select coalesce(array_agg(s.saved_day), '{}'), coalesce(array_agg(s.saved_day) filter (where s.legacy), '{}') into saved, legacy
+        from public.daily_quiz_saved_days(uid, today) s;
+    for d in select r.day from public.daily_quiz_results r
+            where r.user_id = uid and r.answered > 0 and (r.finished_at is not null or r.day < today) and r.day <= today order by r.day loop
+        if prev is null or not public.daily_quiz_bridged(prev, d, run, saved, legacy) then run := 0; end if;
+        run := run + 1;
+        top := greatest(top, run);
+        prev := d;
+    end loop;
+    streak := case when prev is not null and public.daily_quiz_bridged(prev, today, run, saved, legacy) then run else 0 end;
+    best := top;
+    return next;
+end;
+$$;
+
+revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_quiz_bridged(date, date, integer, date[], date[]),
+    public.daily_quiz_streaks(uuid, date) from public, anon, authenticated;
+-- ===== 61: Série Kvízu dne přes dny zachráněné ochranou série — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -12540,7 +12610,9 @@ grant execute on function public.nest_gift_inbox(), public.nest_gift_claim(uuid)
 --     a ve výměně. Aplikace zapne výměny a Burzu sama, jakmile databáze hlásí verzi aspoň 59 (app.js tradeLive).
 -- 60: dárek a nabídky od Mudrlanta pro dev_admins (nest_admin_grants, nest_market.system, nest_market_mudrlant; dev_nest_grant,
 --     dev_market_system_offer; export_my_data má i 'hnizdo_od_mudrlanta').
+-- 61: série Kvízu dne přes dny zachráněné ochranou série (daily_quiz_streaks bere zachráněné dny z profiles.rewards podle pravidel ochrany;
+--     daily_quiz_saved_days, daily_quiz_bridged); série ze serveru i milník pro Ankh vzkříšení po použité ochraně nespadnou.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 60 $$;
+language sql immutable as $$ select 61 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

@@ -138,7 +138,7 @@
     // Seřaď to, Jednohubka a Statistiky (se starší databází zůstanou jen v zařízení jako dřív).
     // 54 = Krab kadeřník, Robo-tučňák, Robosova Mudrlant a Dvourohý klobouk v kontrole odemčení na serveru (se starší databází je server
     // nezná a uloží je volně).
-    const REQUIRED_SCHEMA = 60;
+    const REQUIRED_SCHEMA = 61;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

@@ -82,7 +82,8 @@ test('reprodukce: dvě zařízení – série a automatická ochrana jen ze dnů
     const union = new Set([...localOnly, ...QS.serverPlayed(account, '2026-11-25')]);
     const fixed = Rewards.checkFreeze({ ...Rewards.empty(), freezes: 1 }, '2026-11-25', [{ id: 'kviz-dne', ok: (day) => union.has(day) }]);
     assert.equal(fixed.used, false, 'se dny z účtu se ochrana nespotřebuje');
-    // Série po použité ochraně: server ji nezná (daily_quiz_streaks zachráněné dny nepočítá), zařízení nemá všechny dny → dřív kratší série
+    // Série po použité ochraně: server do schématu 60 zachráněné dny nepočítal (od 61 ano, tests/sql-daily-quiz.test.js), zařízení nemá
+    // všechny dny → dřív kratší série
     const frozen = ['2026-11-26'];
     const later = [...account, row('2026-11-27'), row('2026-11-28')];
     assert.equal(DQ.streakOf(QS.serverPlayed(later, '2026-11-28'), '2026-11-28'), 2, 'server: jen od zachráněného dne');
