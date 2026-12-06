@@ -160,11 +160,12 @@
     };
 
     // ----- Album stylů karet jako skutečné sběratelské album (nest-binder.js): jen objevené styly od nejvzácnějších (bez „X z 30“),
-    // v kapse karta tvora, u kterého hráč styl poprvé měl, v tom stylu; styl bez tvora (tvor už není ve stavu) ukáže rub karty -----
+    // v kapse karta tvora, u kterého hráč styl poprvé měl, v tom stylu; styl jen ze Sbírky karet (oddíl 32) ukáže kartu ze sbírky (sb),
+    // styl bez tvora i bez karty ve sbírce (tvor už není ve stavu) ukáže rub karty -----
     const albumStyles = (album, styles) => {
         const ids = Object.keys(album).filter(id => styles[id]);
         return Cards.TIERS.slice().reverse().flatMap(t => ids.filter(id => Cards.tierOf(id) === t.id).sort((a, b) => Cards.styleNo(a) - Cards.styleNo(b)))
-            .map(id => ({ style: id, tier: Cards.tierOf(id), id: album[id].id || '', ck: album[id].ck || '' }));
+            .map(id => ({ style: id, tier: Cards.tierOf(id), id: album[id].id || '', ck: album[id].ck || '', sb: album[id].sb || '' }));
     };
     // lux = milník alba (Nest.luxAlbum): do 50 objevených stylů řádek s postupem, pak tlačítko pro tvora, který luxusní kartu dostane
     const albumHtml = (album, styles, lux = null) => {

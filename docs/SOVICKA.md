@@ -940,7 +940,10 @@ nekupuje se a nic se neztrácí.
     přejede kovový odlesk (`.hn-pack-lux`); pod kartami „Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti.“,
     ve výsledku „V dospělosti dostane luxusní kartu.“ Vejce ani mládě kartu nemá (vejce běžného tvora kartu vejce nedostává, proto
     až v dospělosti): když tvor z balíčku (`packId`) dospěje, dostane k běžné kartě za dospělost i luxusní kartu (klíč
-    `lux|bal|<klíč balíčku>`), ta se nasadí a po okně Dospělost odhalí s větou „Luxusní karta z balíčku karet.“
+    `lux|bal|<klíč balíčku>`), ta se nasadí a po okně Dospělost odhalí s větou „Luxusní karta z balíčku karet.“ Od Sbírky karet
+    (oddíl 32) je luxusní karta balíčku navíc hned po otevření ve Sbírce karet jako luxusní karta toho druhu (všech 5 karet balíčku).
+  - **Styly ze Sbírky karet** (oddíl 32, karty z balíčků bez živého tvora) jsou taky objevené styly: počítají se do Alba stylů
+    i do milníku 50 stylů; v kapse Alba stylů je pak karta ze sbírky.
 - **10 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná, Mega vzácná, Luxusní. Zařazení
   stylů je **jediná tabulka `STYLE_TIER`** v `nest-cards.js` (id stylu → vzácnost, číslo návrhu v komentáři). Přesun stylu = přepsat
   řádek; šance platí pro vzácnost, uvnitř vzácnosti mají styly stejnou šanci, nápisy vzácnosti na kartách (Hologram, Ražba, 26–30) se
@@ -1026,7 +1029,8 @@ nekupuje se a nic se neztrácí.
   při „omezit pohyb“ se listy prolnou. **Klepnutí** kartu vyjme z kapsy a zvětší (doletí z místa kapsy doprostřed), prstem nebo
   myší se dá otáčet (viz Otáčení karty); u nejvzácnějších stylů běží animované vrstvy. Tlačítka Do alba
   (i Escape a klepnutí vedle) a Karta (okno karty se sdílením, styly a leštěním; v Albu stylů ve zvoleném stylu). Styl, který
-  už žádný tvor nemá, ukáže rub karty své vzácnosti. **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
+  už žádný tvor nemá, ukáže rub karty své vzácnosti (pokud ho nemá karta ve Sbírce karet). **Dvě záložky** Alba sbírky (6. 12. 2026):
+  Mí tvorové (všechno výše) a Sbírka karet (karty z balíčků, oddíl 32). **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
   druhé s pauzou (`requestIdleCallback`), zmenšené na velikost kapsy jako WebP; mezipaměť (nejvýš 160 karet) vydrží mezi otevřeními
   alba, klíč obsahuje záznam tvora, takže se změněná karta překreslí.
 - **Otáčení karty** (přání hráče 1. 12. 2026: „přidej možnost si s kartou jen tak otáčet, aby byl dojem, že je trojrozměrná“,
@@ -1449,18 +1453,63 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
   (nic se nezdvojí); otevřený vyhrává nad neotevřeným; když se tentýž balíček otevřel na dvou zařízeních různě, platí dřívější
   (pak menší volba) a vejce (stejné id `packId`) dostane druh podle ní, dokud se nevylíhne.
 - **Otevření v Hnízdě**: neotevřené balíčky ukazuje cedulka s obalem vpravo nahoře ve scéně (pod cedulkami dalších míst, s počtem).
-  Okno: obal balíčku (SVG kreslené kódem, bez obrázků, barva podle důvodu) se kolébá, klepnutí ho roztrhne: zatřese se, horní pruh
-  se utrhne podél klikaté čáry (stejné SVG dvakrát, `clip-path`) a odletí, tělo sjede dolů. Pak pět karet rubem nahoru vedle sebe:
+  Okno: obal balíčku se jemně kolébá a hráč ho roztrhne tahem prstem přes vršek (podrobnosti níž, **Obal a roztržení**); zatřese
+  se, horní pruh se utrhne a odletí, tělo sjede dolů. Pak pět karet rubem nahoru vedle sebe:
   rub podle vzácnosti (`Cards.backOf`: běžný = Obyčejná, vzácný = Vzácná, super = Legendární), aktivní karta uprostřed, ostatní
   zešedlé (další vpravo vykukuje); přejetí prstem (řada s přichycením), šipky nebo klávesy. Klepnutí na aktivní kartu ji otočí
   stejnými fázemi jako nová karta tvora (`nest-reveal.js`: rub čeká a pulzuje, třes a záře, otočení, paprsky u vzácných); líc
   ukazuje dospělého tvora, vzácnost a jméno. Vybrat jde jen otočenou kartu; dokud nejsou otočené všechny, volba se potvrdí.
   Zavřené okno nic nevybere, balíček počká. Při „omezit pohyb“ se obal i karty jen prolnou.
+- **Obal a roztržení** (6. 12. 2026): obal je obrázek od hráče, fóliový balíček se sovou Mudrlantem (`icons/hnizdo/balicek-obal.webp`,
+  docs/OBRAZKY.md oddíl 65, `Pack.PACK_ART`), i v malých ikonkách (`packIcon`: cedulka v Hnízdě, oslava, okna Mistrovství tématu
+  a Ligových sezón). Barvu má podle důvodu: celý obrázek včetně Mudrlanta přebarví CSS filtr třídy `.hn-pack-tint-<důvod>` (liga
+  vínová = původní, mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá;
+  `Pack.TINTS`). Nápis důvodu nad balíčkem zůstává. Obrázek je v obalu dvakrát (horní pruh a tělo, `clip-path` podél stejné
+  klikaté čáry v 10 % výšky pod horním svárem, `Pack.TEAR_LINE`).
+  - **Tah** (`nest-ui.js` `openPack` › `bindTear`, pointer events, prst i myš): tah musí začít v horním pásu obalu (do 30 % výšky,
+    `TEAR_ZONE`), zleva doprava nebo zprava doleva (směr podle prvních 8 px, `data-pack-rip` r/l). Trhlina roste za prstem
+    (`--hn-crack`), pruh se odchlipuje podle ujeté dráhy (`--hn-rip`, otáčí se kolem ještě přidržené strany), za prstem odletují
+    malé cáry fólie (DOM, jen transform a opacity, nejvýš 19 naráz) a telefon krátce zabzučí (`navigator.vibrate`, je-li).
+    Proměnné jen přes `style.setProperty` (přísná CSP). Po 65 % šířky (`TEAR_DONE`) se pruh utrhne a odletí ve směru tahu,
+    balíček se zatřese a pokračují karty.
+  - **Puštění dřív** (nebo tah přes tělo balíčku): pruh se vrátí, balíček se neotevře a nápověda „Táhni prstem přes vršek
+    balíčku“ se znovu ukáže se zachvěním (`data-pack-hint="again"`). Klepnutí bez tahu, Enter a mezerník balíček otevřou rovnou
+    (přístupnost). Dokud balíček nikdo netáhne, po čáře trhliny přejíždí světelná tečka (kudy táhnout).
+  - **Omezit pohyb**: bez cárů, třesení, kolébání a tečky; tah funguje, po dotržení se obal jen prolne.
 - **Co hráč dostane**: vejce vybraného tvora s druhem napevno (`openPack`; super tvor ze svého celoročního vejce). Do volného
   hnízda (s 2 dečkami na zahřátí), jinak do skladu, i nad limit skladu. Vejce z balíčku (`c.bal = 1`) ve skladu nikdy
   nevychladne a neroste, dokud mu hráč neuvolní místo a nevloží ho do hnízda.
 - **Luxusní karta v balíčku** (6. 12. 2026): každá karta s šancí 1 % nese luxusní styl (`bal.x`, los ze semínka a klíče při
   udělení); vybraný tvor ji dostane v dospělosti. Podrobnosti v oddílu 24 (Luxusní, další cesty).
+- **Sbírka karet** (6. 12. 2026, přání hráče): otevřený balíček dá hráči navíc **všech 5 karet** jako hotové sběratelské karty
+  dospělé podoby druhu (bez živého tvora). Volba vejce zůstává beze změny. Logika `nest.js` (`packCollection`, `fillCollection`,
+  `cleanCollection`, `mergeCollection`, `collectionList`, `sbCardData`), los stylu `nest-cards.js` (`packCardRoll`), album
+  `nest-album.js` (`albumTabs`, `collectionHtml`) a `nest-ui.js` (`openAlbum(tab)`), testy `tests/nest-balicek.test.js`,
+  `tests/nest-karty.test.js`, `tests/e2e-nest-balicek.test.js`.
+  - **Los**: styl ze semínka hráče, klíče balíčku a pořadí karty (`<klíč>|sbirka|<k>`), stejné na všech zařízeních. Vzácnost stylu
+    podle šancí tvora jako u běžných karet (`CLASSES`, `classOf` podle vzácnosti druhu; forma sovy vzácnost nemění), **bez pojistky**
+    (karty sbírky se do ní nepočítají, pojistka zůstává jen pro karty tvorů). Vaječné styly ne. **Luxusní karta balíčku** (`bal.x`)
+    je ve sbírce rovnou luxusní kartou v tom stylu **a k tomu** ji vybraný tvor dál dostane v dospělosti (rozhodnutí: hráč o nic
+    nepřijde, sbírka ukáže luxusní kartu hned). **Forma**: sova s barevnými formami (puštík, výreček, sova pálená, puštík bělavý)
+    dostane formu losem podle skutečné četnosti (`OWL_FORMS`, bez vymyšlené Měsíční), ostatní druhy (i super tvorové) jsou
+    v původní barvě. Póza ze semínka a klíče karty.
+  - **Stav**: `state.sb` = `<klíč balíčku>#<pořadí 0–4>` → `{ sp druh, s styl, c forma (jen když není Původní), d den otevření }`.
+    Karty se uloží (pozdější změna tabulek je nezmění). Čištění: jen platné klíče, známé druhy, styly karet, formy, které druh má;
+    nejvýš `SB_MAX` = 1000 (200 balíčků × 5), zůstanou nejnovější. Sloučení zařízení: klíče z obou, stejný klíč jednou (dřívější
+    den, pak menší zápis), takže se nic nezdvojí. **Zpětně**: balíčky otevřené před sbírkou se doplní při usazení (`settleCards`,
+    stejný los, den = den otevření), hráč o karty nepřijde.
+  - **Karta**: kreslí ji `nest-card.js` jako dospělý druh (`ck: 'b'`): jméno druhu, latinsky, fakt, talent druhu; vlastnosti,
+    povaha a obor nejsou (žádný tvor je nezažil). Místo „Vylíhl se“ „Z balíčku“ a den otevření, poznámka „Sběratelská karta
+    z balíčku karet.“, v novinách titulek „Z balíčku karet: …“, v pasu Původ „Balíček karet“.
+  - **Výsledek otevření**: pod větou o vejci „Všech 5 karet z balíčku přibylo do Sbírky karet v Albu.“ a tlačítko Sbírka karet
+    (otevře Album na té záložce). Obal balíčku a roztržení se nemění.
+  - **Album sbírky má dvě záložky**: **Mí tvorové** (dosavadní obsah, karty vychovaných tvorů) a **Sbírka karet** (karty z balíčků).
+    Ve sbírce jen nasbírané karty od nejvzácnějšího stylu, pak od nejvzácnějšího druhu, pak podle druhu; **žádné „X z Y“** ani
+    prázdná místa za chybějící druhy (tvorové budou přibývat), nad albem jen „Nasbírané karty: N · z balíčků karet“. Stejné
+    sběratelské album (`nest-binder.js`, mezipaměť `balicky`), klepnutí kartu zvětší (bez tlačítka Karta, karta nemá tvora).
+    Prázdná sbírka: „Zatím tu žádná karta není. Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet.“
+  - **Album stylů**: styly ze sbírky jsou **objevené styly** (zapíšou se do `state.ka`, `cardAlbum` je ukáže), takže se počítají
+    i do milníku 50 stylů (luxusní karta). Styl, který hráč má jen ve sbírce, ukáže v kapse kartu ze sbírky.
 
 ## 33. Výměny mezi hráči: dar kamarádovi (6. 12. 2026, za vypínačem)
 
@@ -1531,7 +1580,7 @@ SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a 
   („Pro: Petr. Než odpoví, nejdéle 7 dní, bude Hůhů v úschově.“) › **Nabídnout**. Vzácný tvor (legendární, sváteční, super) má
   zaškrtávátko **Opravdu chci vyměnit**.
 - **Úschova**: teprve úspěšné `nest_trade_offer` zavolá `tradeOut`: tvor se stane vzpomínkou `end: 'trade'` s klíčem nabídky
-  (`gk`) a jménem přítele (`kd`), ve Vzpomínkách „Výměna: Petr“. Nejde ho tak mezitím darovat, prodat ani nabídnout podruhé. Chyba
+  (`gk`) a jménem přítele (`kd`), ve Vzpomínkách „Výměna: Petr“. Nejde ho tak mezitím darovat, vystavit na burze ani nabídnout podruhé. Chyba
   serveru tvora nechá.
 - **Okno Výměny** (Víc, dlaždice **Výměny** vedle **Dárky**, obě v jedné řadě, ať se Víc vejde na 360×640): nabídky pro mě
   („Od: Petr“, „Chce: Sýkorka“ s obrázkem, nebo „Vybereš, co dáš“; **Odmítnout** / **Vyměnit**) a moje čekající nabídky („Pro: Eva ·
@@ -1548,7 +1597,7 @@ SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a 
   vlastní vzpomínka z téže výměny se nepřepíše (kolize id obou tvorů).
 - **Srovnání** při každém otevření okna (`reconcileTrades`): moje nabídky `out` (offered/accepted: tvor do úschovy i na zařízení,
   které o nabídce neví; accepted: tvor od přítele; declined/cancelled/expired: návrat `tradeBack`, tvor dostane `tz` = den návratu)
-  a přijaté `acc` (můj tvor pryč, tvor od A u mě). Sloučení zařízení (`mergeCreature`): konce `gift`, `trade` a `sold` jsou trvalé
+  a přijaté `acc` (můj tvor pryč, tvor od A u mě). Sloučení zařízení (`mergeCreature`): konce `gift`, `trade`, `sold` a `burza` jsou trvalé
   (`GONE_ENDS`), ožije jen tvor s novějším přesunem a `dr` (znovu přišel) nebo `tz` (vrátil se z nevyřízené výměny). Vrácení daru
   (`giftBack`) teď také zapíše `tz`, takže vrácený dar po sloučení se starou vzpomínkou zůstane doma.
 - **Pravidla jako u daru**: jen přátelé, vejce ze skladu nebo dospělý z lesa, 30 dní od příchodu (dárek či výměna) nejde vyměnit,
@@ -1563,39 +1612,59 @@ SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a 
   jiným tvorem, opakované přijetí, jeden tvor do dvou výměn, odmítnutí). **Před zapnutím**: spustit bloky 55 a 56, `schema_version()`
   na 56 spolu s `REQUIRED_SCHEMA`, přidat dary i výměny do `export_my_data`, `TRADE_ON = true`.
 
-## 34. Prodej tvorů hře (6. 12. 2026)
+## 34. Burza: prodej tvorů jiným hráčům (6. 12. 2026, za vypínačem výměn)
 
-Rozhodnutí majitele: hráč může prodat **dospělého tvora ze Sovího lesa** nebo **vejce ze skladu** hře za peříčka a materiál na stavbu
-hnízd (oddíl 25). Funguje v zařízení **bez serveru a bez vypínače** (je to jen jiný konec tvora, jako vypuštění; zneužít ho nejde,
-protože koupit a prodat se nevyplatí a materiál má denní strop). Logika `nest.js` (oddíl „Prodej hře“: `saleOffer`, `sale`), okno
-`nest-ui.js` (`confirmSale`), položka v Další `nest-profile.js` (id `sale`), testy `tests/nest-prodej.test.js`
-a `tests/e2e-nest-prodej.test.js`.
+Přání hráče: „Chtěl jsem, aby se dali tvorové prodat, ale jen ostatním hráčům za různé věci, co si hráč nakliká, taková burza.“
+Rozhodnutí majitele: **prodej hře se ruší** (Prodat v Další i v Tržnici › Sklad zmizelo, ve skladu je zase **Předat do dobrých
+rukou** jako dřív) a místo něj je **burza mezi hráči**. Stejný vypínač jako dary a výměny (`Nest.TRADE_ON`, vývojářský přepínač
+„Výměny v Hnízdě“). Logika `nest.js` (oddíl „Burza“), okna `nest-ui.js` (`openMarket`, `openSell`), položka v Další `nest-profile.js`
+(id `market`), volání serveru `social.js` (`nestMarket*`), napojení `app.js` (`deps.trade.marketList/marketMine/marketOffer/marketBuy/
+marketCancel`), SQL blok 57 na konci `supabase/schema.sql`. Testy `tests/nest-burza.test.js` a `tests/e2e-nest-burza.test.js`.
 
-- **Kde**: profil tvora › Další › **Prodat** („Za 82 peříček a 5 kusů materiálu na stavbu. Vzpomínka zůstane.“) a v Tržnici › Sklad
-  tlačítko s peříčkem a cenou u každého vejce. Pro vejce ve skladu nahrazuje dřívější **Předat do dobrých rukou** (stejná peříčka,
-  navíc materiál); Předat zůstává pro mladé tvory doma a vejce u babičky.
-- **Potvrzení** (`data-sale-confirm`): obrázek, „Hůhů odejde natrvalo. Ve Vzpomínkách zůstane „Prodáno“. Vrátit to nejde.“, rámeček
-  **Dostaneš** (peříčka a každý materiál s obrázkem a počtem) a věta proč („Běžný tvor, moudrost 5.“, případně kolik kusů je
-  v peříčkách). Vzácný tvor (legendární, sváteční, super) má zaškrtávátko **Opravdu chci prodat**. Nechat si vrací do profilu.
-- **Konec**: vzpomínka `w: 'memory'`, `end: 'sold'` („Prodáno“), v Albu sbírky tvor zůstane; parťák a strážce se uvolní. Odměna pod
-  pevným klíčem `prodat|<id tvora>` (podruhé ani po sloučení nic); sloučení prodaného tvora nevrátí (`GONE_ENDS`).
-
-**Ceník** (`SALE_EGG`, `SALE_ADULT`; vzácnost = `giftSpecial`, jinak úroveň vejce):
-
-| Vzácnost | Vejce ze skladu | Dospělý z lesa |
-|---|---|---|
-| Běžné | 20 peříček + 2 kusy materiálu | 70 peříček + 4 kusy |
-| Vzácné | 60 + 3 | 110 + 6 |
-| Super vzácné | 150 + 5 | 170 + 10 |
-| Sváteční | 170 + 6 | 200 + 12 |
-| Legendární | 200 + 8 | 250 + 15 |
-
-- **Moudrost dospělého** (oddíl 26): +3 peříčka za každou úroveň nad 1 (`SALE_WISDOM_F`, úroveň 10 = +27) a +1 kus materiálu za každé
-  3 úrovně (úroveň 4, 7 a 10). Styl karty cenu nemění (karta je ozdoba a cena tak zůstane předvídatelná).
-- **Materiál**: jde na rozestavěnou etapu, vždy ten, kterého chybí nejvíc (kostra lípy tedy hlavně větvičky). Z prodeje nejvýš
-  **15 kusů denně** (`SALE_MAT_DAY`, zvlášť od her); co je nad strop, a když už stojí obě hnízda všechno, dostane hráč jako
-  **2 peříčka za kus** (`SALE_MAT_FEATHERS`).
-- **Rovnováha**: vejce za stejná peříčka jako dřív Předat (`sellPrice` 20 / 60 / 150), dospělý navazuje na Předat mláděte
-  (20 + 10 × fáze + vzácnost, ve fázi 5 tedy 70 / 110 / 170). Vypuštění do divočiny dává 15 / 30 / 60 (rozloučení bez obchodu),
-  prodej víc než dvojnásobek. Koupit v Tržnici a prodat se nevyplatí: běžné vejce stojí 80 a prodá se za 20 + 2 kusy, vzácné 350
-  a prodá se za 60 + 3 kusy. 15 kusů denně je asi tři dny běžného sbírání: stavbu urychlí, ale nepřeskočí.
+- **Zpětná kompatibilita prodeje hře**: kdo už prodal, má vzpomínku `end: 'sold'` („Prodáno“) a odměnu pod klíčem `prodat|<id>`;
+  obojí dál projde `parse` i sloučením, nic se nevrací ani neodebírá. Konec `sold` se nově používá i pro prodej na burze (s `kd` =
+  přezdívka kupujícího, „Prodáno: Petr“).
+- **Vystavení**: profil tvora › Další › **Nabídnout na burze**, nebo Burza › Moje › **Vystavit tvora** (výběr vejce ze skladu
+  nebo dospělého ze Sovího lesa, po 4). Okno **Za kolik?**: peříčka krokovačem po 10 (0 až 1000), k tomu nejvýš 3 druhy věcí ze
+  zásoby (větvičky, mech, vlna po 5 do 50; lékárnička, zlatý pamlsek, vitamíny, teplý kámen, babička sova po 1 do 5). Cena nesmí
+  být prázdná. Návrh: běžné 40, vzácné 120, super 250, sváteční 300, legendární 400 peříček, dospělý o 60 víc. Pak **Vystavit?**
+  („bude na burze pro všechny hráče, nejdéle 14 dní; mezitím je v úschově“, jméno tvora kupující neuvidí), vzácný tvor (super,
+  sváteční, legendární) se zaškrtávátkem **Opravdu chci prodat**.
+- **Úschova**: teprve úspěšné `nest_market_offer` zavolá `marketOut`: vzpomínka `end: 'burza'` („Na burze“), `gk` = klíč nabídky,
+  `mk` = den vystavení. Takový tvor nejde darovat, vyměnit ani vystavit podruhé (i na serveru). Chyba serveru tvora nechá.
+- **Okno Burza** (Víc, třetí dlaždice vedle Dárky a Výměny): záložka **Nabídky** (ostatní hráči, po 2 na stránce, filtr Vše /
+  Běžné / Vzácné / Super / Svátek / Legenda; obrázek, druh nebo název vejce, vzácnost, „Prodává: přezdívka“, cena, **Koupit**)
+  a **Moje** (moje otevřené a nedávné nabídky, **Stáhnout z burzy**, **Vystavit tvora**). Koupit otevře potvrzení s cenou („Zbude ti
+  80 peříček“); na co hráč nemá, napíše „Chybí: 700 peříček, Lékárnička 2×“ a tlačítko je vypnuté.
+- **Platba bezpečně**: server je jediný rozhodčí. `nest_market_buy` zamkne kupujícího (`pg_advisory_xact_lock`) i řádek nabídky
+  (`for update`), spočte peněženku kupujícího z `bonus_progress.data.hnizdo` (stejný vzorec jako `Nest.balance`: base + odměny `g`
+  + vývojářské `dev` − etapy staveb `bd` − zaplacené nákupy `bz`) **minus nákupy, které ještě nejsou v `bz`** (takže zastaralý snímek,
+  starý klient ani smazané `bz` nedovolí zaplatit dvakrát), ověří denní limit, že nejde o vlastní nabídku ani blokovaného hráče,
+  a zapíše `status = 'sold'`, `buyer_id`, `done_at`. Teprve po odpovědi serveru klient zapíše platbu `state.bz[<id nabídky>] = { d, f, i }`
+  (odečte se v `balance`) a tvora pod klíčem `burzak|<id>` (do lesa nebo do skladu, bez jména, `od` = prodávající, `dr` = dnes).
+  Dvojí koupě: druhý kupující dostane „Tohle už koupil někdo jiný.“, opakovaná koupě téhož kupujícího vrátí stejný řádek (bez druhé
+  platby). Koupě a stažení naráz: zámek řádku, vyhraje první.
+- **Prodávající dostane zaplaceno** při otevření Burzy (`reconcileMarket` z `nest_market_mine`): prodaná nabídka = odměna pod klíčem
+  `burza|<id nabídky>` (peříčka a věci z ceny) a vzpomínka „Prodáno: přezdívka“; stažená nebo prošlá (14 dní) = návrat tvora pod
+  klíčem `burzaz|<id>` s `tz`; otevřená = úschova i na zařízení, které o nabídce neví. U kupujícího se z `bought` doplní tvor a `bz`,
+  když koupě prošla, ale odpověď ne. Klíč nabídky `<id>-b<otisk semínka, id, dne příchodu, návratu a počtu návratů z burzy>`, server
+  `unique (seller_id, offer_key)`, takže opakované odeslání nic nezdvojí.
+- **Pravidla**: jen přihlášení, vejce ze skladu nebo dospělý z lesa, 30 dní od příchodu (dar, výměna, nákup) nejde dál prodat,
+  **3 nové nabídky denně** (`MARKET_DAY_MAX`), najednou nejvýš **5 otevřených** (`MARKET_OPEN_MAX`), nejvýš **5 nákupů denně**
+  (`MARKET_BUY_DAY_MAX`), nabídka platí **14 dní** (`MARKET_EXPIRE_DAYS`), vlastní nabídku koupit nejde.
+- **Data v zařízení** (verze stavu se nemění): pole tvora `mk`, konec `burza` (v `GONE_ENDS` spolu s `gift`, `trade`, `sold`),
+  `state.bz` (sloučení = sjednocení podle id). Dárek, výměna i burza posílají tvora bez `tz` a `mk`; burza navíc bez jména.
+- **SQL blok 57** (nenasazený, `if not exists` / `or replace`, jde spustit opakovaně): tabulka `nest_market` (`seller_id`, `buyer_id`,
+  `offer_key`, `creature_id`, `kind`, `cls`, `payload`, `price`, `price_f`, `status` open | sold | cancelled, `created_at`, `done_at`;
+  RLS: čte jen prodávající a kupující, zapisují jen funkce). Funkce pro `authenticated`: `nest_market_offer(p_key, p_creature, p_price,
+  p_cls)`, `nest_market_buy(p_id)`, `nest_market_cancel(p_id)`, `nest_market_list(p_cls, p_page)` (bez vlastních, blokovaných
+  a prošlých), `nest_market_mine()` (mine, bought za 60 dní, today, open, buys). Pomocné `nest_market_num/obj/price/wallet/busy/json`
+  klient volat nemůže. Blok 57 znovu definuje `nest_trade_item` a `nest_gift_send` (tvor na burze nejde darovat ani vyměnit, dar
+  sdílí zámek s výměnou). Vyzkoušeno jen na místním PostgreSQL 16 (peněženka, cena, dvakrát stejný klíč, mladý tvor, dar mladší
+  30 dní, vlastní nákup, málo peříček, dvojí koupě, souběh dvou kupujících, souběh koupě a stažení, limit 3 denně, prošlá nabídka,
+  blokovaný prodávající, RLS).
+- **Před zapnutím**: spustit bloky **55, 56 a 57 v tomto pořadí**, zvýšit `schema_version()` na 57 spolu s `REQUIRED_SCHEMA`
+  v `app.js`, přidat dary, výměny i burzu do `export_my_data` a přepnout `TRADE_ON` na `true`.
+- **Otevřené otázky pro majitele**: limity (3 denně, 5 otevřených, 5 nákupů denně, 14 dní, strop 1000 peříček), zda smí na burzu
+  i mladší tvor, a okno 60 dní, ve kterém se prodávajícímu připíše zaplacení (kdo Burzu neotevře déle, peníze za starší prodej
+  nedostane; šlo by prodloužit nebo připisovat při synchronizaci).

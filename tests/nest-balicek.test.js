@@ -205,14 +205,18 @@ test('ligové sezóny: Mistr na cestě ukazuje balíček karet, balíček dávaj
     assert.match(html, /Mistr: balíček karet/);
 });
 
-test('HTML balíčku: obal z SVG, rub podle vzácnosti, tlačítko volby, výsledek; bez inline stylů a bez zkracování', () => {
+test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzácnosti, tlačítko volby, výsledek; bez inline stylů a bez zkracování', () => {
     const state = Nest.packReward(make(), { today: DAY, kind: 'liga', id: '2026-11' }).state;
     const view = Nest.packView(state, 'liga|2026-11');
     view.cards = [{ sp: 'sycek', tier: 'bezne', name: 'Sýček obecný', short: 'Sýček' }, { sp: 'vyr', tier: 'vzacne', name: 'Výr velký', short: 'Výr' }, { sp: 'dracek', tier: 'super', name: 'Dráček', short: 'Dráček' }, { sp: 'pustik', tier: 'bezne', name: 'Puštík obecný', short: 'Puštík' }, { sp: 'noh', tier: 'super', name: 'Pták Noh', short: 'Noh', legend: true }];
     const pack = Pack.packHtml(view, 'listopad 2026');
     assert.match(pack, /data-pack-tear/);
     assert.match(pack, /Za Mistra v ligové sezóně: listopad 2026/);
-    assert.equal((pack.match(/<svg/g) || []).length, 2, 'horní pruh a tělo');
+    assert.equal((pack.match(/<img src="icons\/hnizdo\/balicek-obal\.webp"/g) || []).length, 2, 'horní pruh a tělo');
+    assert.match(pack, /data-pack-hint[^>]*>Táhni prstem přes vršek balíčku</);
+    assert.match(pack, /data-pack-crack/);
+    assert.match(pack, /data-pack-bits/);
+    assert.match(pack, /class="hn-pack hn-pack-tint-liga /);
     const cards = Pack.cardsHtml(view, view.cards.map(c => `icons/hnizdo/hnizdo-${c.sp}-5.webp`));
     assert.equal((cards.match(/data-pack-slot=/g) || []).length, 5);
     assert.match(cards, /data-pack-slot="0" data-pack-tier="bezne" class="hn-pack-slot" data-active/);
@@ -233,9 +237,16 @@ test('HTML balíčku: obal z SVG, rub podle vzácnosti, tlačítko volby, výsle
         assert.ok(!html.includes('…'), 'nic se nezkracuje');
         assert.ok(!/\(a\)/.test(html), 'neutrální texty');
     }
-    // Každé SVG má vlastní přechody (víc obalů na jedné stránce)
-    const ids = [...(Pack.packIcon('liga') + Pack.packIcon('liga')).matchAll(/id="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(new Set(ids).size, ids.length);
+    // Barva obalu podle důvodu (třída s CSS filtrem), neznámý důvod = liga; každá barva má pravidlo v src/input.css
+    const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'input.css'), 'utf8');
+    for (const kind of Pack.TINTS) {
+        assert.match(Pack.packIcon(kind), new RegExp(`hn-pack-tint-${kind} `));
+        if (kind !== 'liga') assert.match(css, new RegExp(`\\.hn-pack-tint-${kind} img \\{ filter: [^}]*\\}`));
+    }
+    assert.match(Pack.packIcon('neznamy'), /hn-pack-tint-liga /);
+    assert.match(Pack.packIcon('zlata'), /<img src="icons\/hnizdo\/balicek-obal\.webp" alt=""/);
+    assert.deepEqual([...Pack.TINTS].sort(), Object.keys(Nest.PACK_KINDS).sort(), 'barva pro každý důvod');
+    assert.ok(Pack.TEAR_DONE > 0.5 && Pack.TEAR_DONE < 0.8 && Pack.TEAR_LINE > 0 && Pack.TEAR_LINE < Pack.TEAR_ZONE);
 });
 
 test('luxusní karta v balíčku: každá karta s šancí 1 % ze semínka a klíče, uloží se; vybraný tvor ji dostane v dospělosti', () => {
@@ -307,6 +318,129 @@ test('HTML luxusní karty v balíčku: štítek a kovový odlesk jen u ní, ve v
     assert.match(done, /V dospělosti dostane luxusní kartu\./);
     assert.doesNotMatch(Pack.doneHtml({ card: view.cards[1], place: 'nest' }), /luxusní/);
     for (const part of [html, done]) {
+        assert.doesNotMatch(part, /style="/);
+        assert.doesNotMatch(part, /…|\.\.\./);
+    }
+});
+
+// Sbírka karet (přání hráče 6. 12. 2026): otevřený balíček dá všech 5 karet do sbírky jako hotové karty dospělých tvorů
+test('Sbírka karet: otevření dá všech 5 karet (styl a forma ze semínka, luxusní karta luxusní), vejce dál jen vybranému tvorovi', () => {
+    const key = 'liga|2026-11';
+    const cards = ['sycek', 'pustik', 'dracek', 'vyrecek', 'snezna'];
+    const state = make({ extra: { bal: { [key]: { d: ago(1), c: cards, x: { 1: 'zlato' } } } } });
+    const opened = Nest.openPack(state, key, 0, DAY, NOW);
+    assert.ok(opened.ok);
+    assert.equal(opened.cards, 5);
+    assert.equal(opened.sp, 'sycek', 'vejce dostane jen vybraný tvor');
+    const sb = opened.state.sb;
+    assert.deepEqual(Object.keys(sb).sort(), [0, 1, 2, 3, 4].map(k => `${key}#${k}`));
+    cards.forEach((sp, k) => {
+        const e = sb[`${key}#${k}`];
+        assert.equal(e.sp, sp);
+        assert.equal(e.d, DAY);
+        assert.ok(Nest.Cards.isCardStyle(e.s) && !Nest.Cards.isEggStyle(e.s), e.s);
+        // Stejný los jako Cards.packCardRoll s vzácností tvora (forma vzácnost nemění)
+        const col = e.c || 'puvodni';
+        assert.equal(col, Nest.sbForm(opened.state.seed, key, k, sp));
+        assert.equal(e.s, Nest.Cards.packCardRoll(opened.state.seed, key, k, Nest.Cards.classOf(Nest.packTier(sp), Nest.COLORS[col].tier), k === 1 ? 'zlato' : '').s);
+    });
+    assert.equal(sb[`${key}#1`].s, 'zlato', 'luxusní karta balíčku je ve sbírce luxusní');
+    // Forma jen u sov s barevnými formami (přirozené formy, žádná Měsíční); ostatní v původní barvě
+    for (const e of Object.values(sb)) if (e.c) assert.ok(Nest.formsOf(e.sp).includes(e.c), `${e.sp} ${e.c}`);
+    assert.equal(sb[`${key}#2`].c, undefined, 'super tvor v původní barvě');
+    // Formy se losují podle skutečné četnosti (puštík: šedá nejčastější)
+    const forms = {};
+    for (let i = 0; i < 2000; i++) { const f = Nest.sbForm(`h${i}`, key, 0, 'pustik'); forms[f] = (forms[f] || 0) + 1; }
+    assert.deepEqual(Object.keys(forms).sort(), ['puvodni', 'rezava', 'seda']);
+    assert.ok(forms.seda > forms.rezava && forms.rezava > forms.puvodni, JSON.stringify(forms));
+    // Stejný los na všech zařízeních (otevření s jinou volbou dá stejné karty)
+    assert.deepEqual(Nest.openPack(state, key, 3, DAY, NOW).state.sb, sb);
+    // Seznam do alba: od nejvzácnějšího stylu
+    const list = Nest.collectionList(opened.state);
+    assert.equal(list.length, 5);
+    assert.equal(list[0].s, 'zlato');
+    for (let i = 1; i < list.length; i++) assert.ok(Nest.Cards.tierIndex(list[i - 1].t) >= Nest.Cards.tierIndex(list[i].t));
+    // Karta ze sbírky jde nakreslit: dospělý druh, karta 'b', bez živého tvora
+    const data = Nest.sbCardData(opened.state, `${key}#2`);
+    assert.equal(data.ck, 'b');
+    assert.equal(data.sp, 'dracek');
+    assert.equal(data.adult, true);
+    assert.equal(data.card, sb[`${key}#2`].s);
+    assert.match(data.serial, Nest.SERIAL_RE);
+    assert.deepEqual(data.traits, { m: 0, o: 0, h: 0, p: 0 });
+    assert.equal(Nest.sbCardData(opened.state, 'liga|2026-11#9'), null);
+    // Šance stylů podle vzácnosti tvora (super tvor má vzácnější styly než sova)
+    const avg = (cls) => { let sum = 0; for (let i = 0; i < 3000; i++) sum += Nest.Cards.tierIndex(Nest.Cards.packCardRoll(`h${i}`, 'zlata|n1', i % 5, cls).t); return sum / 3000; };
+    assert.ok(avg('super') > avg('sova') + 0.5, 'super tvor má vzácnější styly');
+});
+
+test('Sbírka karet: zpětné doplnění dřív otevřených balíčků, čištění a sloučení zařízení bez zdvojení', () => {
+    const key = 'mistr|zeme';
+    const cards = ['kalous', 'rousny', 'pustovka', 'kulisek', 'tucnak'];
+    // Balíček otevřený před sbírkou (bez sb): usazení karty doplní stejným losem a den = den otevření
+    const old = make({ extra: { bal: { [key]: { d: ago(5), c: cards, o: ago(4), p: 2 } } } });
+    assert.equal(old.sb, undefined);
+    const filled = Nest.settle(old, DAY, NOW).state;
+    assert.deepEqual(Object.keys(filled.sb).sort(), [0, 1, 2, 3, 4].map(k => `${key}#${k}`));
+    for (const e of Object.values(filled.sb)) assert.equal(e.d, ago(4));
+    assert.deepEqual(Object.fromEntries(Nest.packCollection(filled.seed, key, filled.bal[key])), filled.sb);
+    // Styly ze sbírky jsou objevené styly (Album stylů, milník luxusní karty)
+    const album = Nest.cardAlbum(filled);
+    for (const e of Object.values(filled.sb)) { assert.ok(album[e.s], e.s); assert.ok(filled.ka[e.s], e.s); }
+    assert.ok(Object.values(album).some(a => a.sb), 'styl jen ze sbírky nese karta ze sbírky');
+    // Další usazení nic nezdvojí ani nezmění
+    assert.deepEqual(Nest.settle(filled, Nest.addDays(DAY, 1), NOW + 1).state.sb, filled.sb);
+    // Neotevřený balíček do sbírky nic nedá
+    assert.equal(Nest.settle(make({ extra: { bal: { [key]: { d: ago(5), c: cards } } } }), DAY, NOW).state.sb, undefined);
+    // Čištění: jen platné klíče, známé druhy, styly karet (ne vaječné), platné formy; strop
+    const dirty = Nest.parse({ ...filled, sb: {
+        ...filled.sb,
+        'nic|x#0': { sp: 'sycek', s: 'les', d: DAY },
+        'liga|2026-10#5': { sp: 'sycek', s: 'les', d: DAY },
+        'liga|2026-10#0': { sp: 'jednorozec', s: 'les', d: DAY },
+        'liga|2026-10#1': { sp: 'sycek', s: 'mechove', d: DAY },
+        'liga|2026-10#2': { sp: 'sycek', s: 'les', d: '6. 12.' },
+        'liga|2026-10#3': { sp: 'sycek', s: 'les', c: 'seda', d: DAY, navic: 1 },
+        'liga|2026-10#4': { sp: 'pustik', s: 'les', c: 'seda', d: DAY }
+    } });
+    assert.deepEqual(Object.keys(dirty.sb).sort(), [...Object.keys(filled.sb), 'liga|2026-10#3', 'liga|2026-10#4'].sort());
+    assert.deepEqual(dirty.sb['liga|2026-10#3'], { sp: 'sycek', s: 'les', d: DAY }, 'sýček formy nemá');
+    assert.deepEqual(dirty.sb['liga|2026-10#4'], { sp: 'pustik', s: 'les', c: 'seda', d: DAY });
+    const many = {};
+    for (let i = 0; i < 1100; i++) many[`zlata|n${i}#${i % 5}`] = { sp: 'sycek', s: 'les', d: Nest.addDays(DAY, -i) };
+    const capped = Nest.cleanCollection(many);
+    assert.equal(Object.keys(capped).length, Nest.SB_MAX);
+    assert.ok(capped['zlata|n0#0'] && !capped['zlata|n1099#4'], 'zůstanou nejnovější');
+    // Sloučení: klíče z obou zařízení, stejný klíč jednou (dřívější den)
+    const other = Nest.parse({ ...filled, sb: { 'zlata|n4#0': { sp: 'vyr', s: 'les', d: ago(2) }, [`${key}#0`]: { ...filled.sb[`${key}#0`], d: ago(1) } } });
+    for (const m of [Nest.merge(filled, other, DAY, NOW), Nest.merge(other, filled, DAY, NOW)]) {
+        assert.equal(Object.keys(m.sb).length, 6);
+        assert.equal(m.sb[`${key}#0`].d, ago(4));
+        assert.equal(m.sb['zlata|n4#0'].sp, 'vyr');
+    }
+    assert.deepEqual(Nest.mergeCollection(filled.sb, filled.sb), filled.sb);
+});
+
+test('HTML: výsledek balíčku s větou o Sbírce karet a tlačítkem do alba; Album se dvěma záložkami a sbírkou bez celkového počtu', () => {
+    const Album = require('../nest-album.js');
+    const done = Pack.doneHtml({ card: { name: 'Sýček obecný' }, place: 'nest', cards: 5 });
+    assert.match(done, /Všech 5 karet z balíčku přibylo do Sbírky karet v Albu\./);
+    assert.match(done, /data-pack-album/);
+    assert.doesNotMatch(Pack.doneHtml({ card: { name: 'Sýček obecný' }, place: 'nest' }), /Sbírk/);
+    const key = 'liga|2026-11';
+    const state = Nest.openPack(make({ extra: { bal: { [key]: { d: ago(1), c: ['sycek', 'pustik', 'dracek', 'vyrecek', 'snezna'] } } } }), key, 0, DAY, NOW).state;
+    const tabs = Album.albumTabs('sbirka');
+    assert.match(tabs, /Mí tvorové/);
+    assert.match(tabs, /data-album-tab="sbirka" aria-selected="true"/);
+    const html = Album.albumHtml(state, 'sbirka');
+    assert.match(html, /data-binder="balicky" data-binder-count="5"/);
+    assert.match(html, /Nasbírané karty: <b data-collection-count class="hn-ink tabular-nums">5<\/b>/);
+    assert.doesNotMatch(html.replace(/\[[^\]]*\]/g, ''), /\b\d+\s*(z|\/)\s*\d+\b/, 'žádné „X z Y“');
+    const empty = Album.albumHtml(make(), 'sbirka');
+    assert.match(empty, /data-binder-empty/);
+    assert.match(empty, /balíčků karet/);
+    assert.equal(Album.collectionCards(state).length, 5);
+    for (const part of [done, tabs, html, empty]) {
         assert.doesNotMatch(part, /style="/);
         assert.doesNotMatch(part, /…|\.\.\./);
     }

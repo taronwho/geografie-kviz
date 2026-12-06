@@ -10704,3 +10704,367 @@ revoke all on function public.nest_trade_items(uuid), public.nest_trade_offer(uu
 grant execute on function public.nest_trade_items(uuid), public.nest_trade_offer(uuid, text, text, text), public.nest_trade_accept(uuid, text, text),
     public.nest_trade_close(uuid), public.nest_trade_inbox() to authenticated;
 -- ===== 56: Výměna dvou tvorů — KONEC BLOKU =====
+
+-- ===== 57 (NENASAZENO): Burza v Hnízdě, prodej tvorů ostatním hráčům (docs/SOVICKA.md oddíl 34) =====
+-- Navazuje na bloky 55 a 56 (spouštět v pořadí 55, 56, 57: blok 57 rozšíří nest_trade_item a nest_gift_send o kontrolu burzy;
+-- stejný vypínač nest.js TRADE_ON = false). Před zapnutím: spustit bloky 55 až 57, zvýšit schema_version() na 57 spolu
+-- s REQUIRED_SCHEMA v app.js a přidat dary, výměny i burzu do export_my_data. Jde spustit opakovaně.
+-- Hráč vystaví vejce ze skladu nebo dospělého tvora ze Sovího lesa za cenu, kterou si nakliká: peříčka (0 až 1000) a nejvýš 3 druhy
+-- věcí (větvičky, mech, vlna po 0 až 50; lékárnička, zlatý pamlsek, vitamíny, teplý kámen, hlídací babička po 0 až 5), prázdná cena
+-- nejde. Nabídku vidí všichni přihlášení hráči (nest_market_list), kromě blokovaných. Tvora bere server z Hnízda uloženého v účtu
+-- (bonus_progress.data->'hnizdo', blok 52) bez jména od hráče. Koupě je jedna funkce v jedné transakci: zámek kupujícího
+-- (pg_advisory_xact_lock, dvě koupě téhož hráče naráz), zamčený řádek nabídky (for update: dva kupující naráz, koupě a stažení naráz),
+-- kontrola zůstatku z Hnízda v účtu minus koupě, jejichž platba v účtu ještě není (nest_market_wallet), a zápis status = 'sold'.
+-- Aplikace pak obě strany srovná pod pevnými klíči (nest.js: platba state.bz[<id>], tvor burzak|<id>, cena prodávajícímu
+-- burza|<id>, návrat burzaz|<id>). Stavy: open, sold, cancelled; 'expired' počítá nest_market_json (otevřená déle než 14 dní, tvor se
+-- vrací). Limity: 3 nové nabídky denně (pražský den), najednou nejvýš 5 otevřených, 5 koupí denně, vlastní nabídku koupit nejde, tvor
+-- z dárku, výměny či burzy 30 dní nejde dál. Tabulku hráč jen čte (svoje nabídky a koupě), píší jen funkce.
+create table if not exists public.nest_market (
+    id uuid primary key default gen_random_uuid(),
+    seller_id uuid not null references public.profiles (id) on delete cascade,
+    buyer_id uuid references public.profiles (id) on delete set null,
+    offer_key text not null,
+    creature_id text not null,
+    kind text not null,
+    cls text not null,
+    payload jsonb not null,
+    price jsonb not null,
+    price_f integer not null default 0,
+    status text not null default 'open',
+    created_at timestamptz not null default now(),
+    done_at timestamptz,
+    unique (seller_id, offer_key),
+    check (buyer_id is null or buyer_id <> seller_id)
+);
+alter table public.nest_market drop constraint if exists nest_market_shape;
+alter table public.nest_market add constraint nest_market_shape check (
+    kind in ('egg', 'tvor') and cls in ('bezne', 'vzacne', 'super', 'season', 'legend') and status in ('open', 'sold', 'cancelled')
+    and offer_key ~ '^[a-z0-9-]{1,60}$' and creature_id ~ '^[a-z0-9-]{1,40}$'
+    and jsonb_typeof(payload) = 'object' and octet_length(payload::text) <= 16384
+    and jsonb_typeof(price) = 'object' and octet_length(price::text) <= 512 and price_f between 0 and 1000
+    and (status <> 'sold' or done_at is not null));
+create index if not exists nest_market_open_idx on public.nest_market (status, cls, created_at desc);
+create index if not exists nest_market_seller_idx on public.nest_market (seller_id, created_at);
+create index if not exists nest_market_buyer_idx on public.nest_market (buyer_id, done_at);
+alter table public.nest_market enable row level security;
+drop policy if exists "burza v hnízdě: prodávající a kupující" on public.nest_market;
+create policy "burza v hnízdě: prodávající a kupující" on public.nest_market for select to authenticated using (auth.uid() in (seller_id, buyer_id));
+revoke all on public.nest_market from anon, authenticated;
+grant select on public.nest_market to authenticated;
+
+-- Číslo z JSON jako v nest.js num(): kladné celé, jinak 0; objekt, jinak prázdný objekt
+create or replace function public.nest_market_num(v jsonb) returns numeric
+language sql immutable set search_path = public as $$
+    select case when jsonb_typeof(v) = 'number' and (v #>> '{}')::numeric > 0 then floor((v #>> '{}')::numeric) else 0 end
+$$;
+create or replace function public.nest_market_obj(v jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+    select case when jsonb_typeof(v) = 'object' then v else '{}'::jsonb end
+$$;
+
+-- Cena z aplikace: { f, i } v mezích (nest.js cleanPrice), nebo null
+create or replace function public.nest_market_price(p jsonb) returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare f integer := 0; i jsonb := '{}'::jsonb; k text; v jsonb; mx integer;
+begin
+    if p is null or jsonb_typeof(p) <> 'object' or exists (select 1 from jsonb_object_keys(p) x where x not in ('f', 'i')) then return null; end if;
+    if p ? 'f' then
+        if jsonb_typeof(p -> 'f') <> 'number' or (p ->> 'f')::numeric <> floor((p ->> 'f')::numeric) then return null; end if;
+        if (p ->> 'f')::numeric < 0 or (p ->> 'f')::numeric > 1000 then return null; end if;
+        f := (p ->> 'f')::integer;
+    end if;
+    if p ? 'i' then
+        if jsonb_typeof(p -> 'i') <> 'object' then return null; end if;
+        for k, v in select e.key, e.value from jsonb_each(p -> 'i') e loop
+            mx := case when k in ('vetvicky', 'mech', 'vlna') then 50
+                when k in ('lekarnicka', 'zlaty-pamlsek', 'vitaminy', 'teply-kamen', 'pomocnik-babicka-sova') then 5 end;
+            if mx is null or jsonb_typeof(v) <> 'number' or (v #>> '{}')::numeric <> floor((v #>> '{}')::numeric)
+                or (v #>> '{}')::numeric < 0 or (v #>> '{}')::numeric > mx then return null; end if;
+            if (v #>> '{}')::integer > 0 then i := i || jsonb_build_object(k, (v #>> '{}')::integer); end if;
+        end loop;
+    end if;
+    if (select count(*) from jsonb_object_keys(i)) > 3 or (f = 0 and i = '{}'::jsonb) then return null; end if;
+    return case when f > 0 then jsonb_build_object('f', f) else '{}'::jsonb end || case when i <> '{}'::jsonb then jsonb_build_object('i', i) else '{}'::jsonb end;
+end;
+$$;
+
+-- Zůstatek hráče pro koupi: peříčka a věci z Hnízda v účtu stejně jako nest.js balance() (base, odměny g, zařízení dev, postavené
+-- etapy bd, zaplacené koupě bz), minus koupě, jejichž platba v Hnízdě v účtu ještě není. { f, i: { věc: počet } }
+create or replace function public.nest_market_wallet(p_uid uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare h jsonb; bz jsonb; f numeric;
+begin
+    select b.data -> 'hnizdo' into h from public.bonus_progress b where b.user_id = p_uid;
+    h := public.nest_market_obj(h);
+    bz := public.nest_market_obj(h -> 'bz');
+    f := public.nest_market_num(h -> 'base' -> 'f')
+        + coalesce((select sum(public.nest_market_num(g.value -> 'f')) from jsonb_each(public.nest_market_obj(h -> 'g')) g), 0)
+        - coalesce((select sum(public.nest_market_num(d.value -> 'f')) from jsonb_each(public.nest_market_obj(h -> 'dev')) d), 0)
+        - coalesce((select sum(public.nest_market_num(p.value -> 'f')) from jsonb_each(bz) p), 0)
+        - coalesce((select sum(m.price_f) from public.nest_market m where m.buyer_id = p_uid and m.status = 'sold' and not (bz ? m.id::text)), 0);
+    return jsonb_build_object('f', f, 'i', coalesce((select jsonb_object_agg(t.k, t.n) from (
+        select x.k, sum(x.n) as n from (
+            select e.key as k, public.nest_market_num(e.value) as n from jsonb_each(public.nest_market_obj(h -> 'base' -> 'i')) e
+            union all select e.key, public.nest_market_num(e.value) from jsonb_each(public.nest_market_obj(h -> 'g')) g cross join lateral jsonb_each(public.nest_market_obj(g.value -> 'i')) e
+            union all select e.key, public.nest_market_num(e.value) from jsonb_each(public.nest_market_obj(h -> 'dev')) d cross join lateral jsonb_each(public.nest_market_obj(d.value -> 'b')) e
+            union all select e.key, -public.nest_market_num(e.value) from jsonb_each(public.nest_market_obj(h -> 'dev')) d cross join lateral jsonb_each(public.nest_market_obj(d.value -> 'u')) e
+            union all select e.key, -public.nest_market_num(e.value) from jsonb_each(bz) p cross join lateral jsonb_each(public.nest_market_obj(p.value -> 'i')) e
+            union all select s.item, -s.n from jsonb_each(public.nest_market_obj(h -> 'bd')) b
+                join (values ('lipa|1', 'vetvicky', 80), ('lipa|1', 'mech', 20), ('lipa|2', 'vetvicky', 40), ('lipa|2', 'mech', 60),
+                    ('lipa|3', 'vetvicky', 20), ('lipa|3', 'mech', 30), ('lipa|3', 'vlna', 40), ('skala|1', 'vetvicky', 90), ('skala|1', 'mech', 25),
+                    ('skala|2', 'vetvicky', 50), ('skala|2', 'mech', 75), ('skala|3', 'vetvicky', 20), ('skala|3', 'mech', 30), ('skala|3', 'vlna', 50))
+                    as s (stage, item, n) on s.stage = b.key
+            union all select e.key, -(e.value #>> '{}')::numeric from public.nest_market m cross join lateral jsonb_each(public.nest_market_obj(m.price -> 'i')) e
+                where m.buyer_id = p_uid and m.status = 'sold' and not (bz ? m.id::text)
+        ) x group by x.k) t), '{}'::jsonb));
+end;
+$$;
+
+-- Je tvor hráče p_uid na burze, nebo z ní (acc = tvor z Hnízda v účtu)? Vrací důvod, proč s ním teď nejde nic dělat, nebo null:
+-- otevřená nabídka, prodaný tvor (pokud se pak nevrátil: dr či tz z pozdějšího dne), koupený před méně než 30 dny
+create or replace function public.nest_market_busy(p_uid uuid, p_creature text, acc jsonb) returns text
+language sql stable security definer set search_path = public as $$
+    select case
+        when exists (select 1 from public.nest_market m where m.seller_id = p_uid and m.creature_id = p_creature and m.status = 'open'
+            and m.created_at > now() - interval '14 days') then 'Tenhle tvor je na burze.'
+        when exists (select 1 from public.nest_market m where m.seller_id = p_uid and m.creature_id = p_creature and m.status = 'sold'
+            and coalesce(greatest(case when coalesce(acc ->> 'dr', '') ~ '^\d{4}-\d{2}-\d{2}$' then (acc ->> 'dr')::date end,
+                case when coalesce(acc ->> 'tz', '') ~ '^\d{4}-\d{2}-\d{2}$' then (acc ->> 'tz')::date end), date '0001-01-01')
+                < (m.done_at at time zone 'Europe/Prague')::date)
+            then 'Tenhle tvor už je prodaný.'
+        when exists (select 1 from public.nest_market m where m.buyer_id = p_uid and m.creature_id = p_creature and m.status = 'sold'
+            and m.done_at > now() - interval '30 days') then 'Tvora od jiného hráče jde dát dál až po 30 dnech.'
+    end
+$$;
+
+-- Blok 56 rozšířený o burzu: tvor na burze nebo z ní nejde vyměnit (ani nabídnout na burzu podruhé)
+create or replace function public.nest_trade_item(p_uid uuid, p_creature text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare acc jsonb; k text; saved timestamptz; busy text; d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if p_creature is null or p_creature !~ '^[a-z0-9-]{1,40}$' then return jsonb_build_object('error', 'Neplatný tvor.'); end if;
+    select b.data -> 'hnizdo' -> 'c' -> p_creature, b.updated_at into acc, saved from public.bonus_progress b where b.user_id = p_uid;
+    if acc is null or jsonb_typeof(acc) <> 'object' then return jsonb_build_object('error', 'Tvor ještě není uložený v účtu. Zkus to za chvíli.'); end if;
+    k := case when coalesce(acc ->> 'hatched', '') = '' and acc ->> 'w' = 'sklad' then 'egg'
+        when coalesce(acc ->> 'hatched', '') <> '' and acc ->> 'w' = 'forest' then 'tvor' end;
+    if k is null then return jsonb_build_object('error', 'Vyměnit jde vejce ze skladu nebo dospělý tvor ze Sovího lesa.'); end if;
+    if acc ->> 'dr' is not null and (acc ->> 'dr') ~ '^\d{4}-\d{2}-\d{2}$' and (acc ->> 'dr')::date > d - 30 then
+        return jsonb_build_object('error', 'Tvora od kamaráda jde vyměnit až po 30 dnech.');
+    end if;
+    busy := public.nest_market_busy(p_uid, p_creature, acc);
+    if busy is not null then return jsonb_build_object('error', busy); end if;
+    if exists (select 1 from public.nest_gifts n where n.from_id = p_uid and n.creature_id = p_creature and n.status in ('sent', 'declined'))
+        or exists (select 1 from public.nest_trades t where t.from_id = p_uid and t.creature_id = p_creature and t.status = 'offered' and t.created_at > now() - interval '7 days') then
+        return jsonb_build_object('error', 'Tenhle tvor už je nabídnutý nebo na cestě.');
+    end if;
+    -- Odešel dřív, než se Hnízdo znovu uložilo do účtu (kopie v účtu je starší než dar, výměna či nabídka na burze)
+    if exists (select 1 from public.nest_gifts n where n.from_id = p_uid and n.creature_id = p_creature and n.created_at > saved)
+        or exists (select 1 from public.nest_trades t where t.from_id = p_uid and t.creature_id = p_creature and t.status in ('offered', 'accepted') and t.created_at > saved)
+        or exists (select 1 from public.nest_trades t where t.to_id = p_uid and t.back_creature = p_creature and t.status = 'accepted' and t.done_at > saved)
+        or exists (select 1 from public.nest_market m where m.seller_id = p_uid and m.creature_id = p_creature and m.created_at > saved) then
+        return jsonb_build_object('error', 'Tvor ještě není uložený v účtu. Zkus to za chvíli.');
+    end if;
+    if exists (select 1 from public.nest_gifts n where n.to_id = p_uid and n.creature_id = p_creature and n.status = 'claimed' and n.done_at > now() - interval '30 days')
+        or exists (select 1 from public.nest_trades t where t.status = 'accepted' and t.done_at > now() - interval '30 days'
+            and ((t.to_id = p_uid and t.creature_id = p_creature) or (t.from_id = p_uid and t.back_creature = p_creature))) then
+        return jsonb_build_object('error', 'Tvora od kamaráda jde vyměnit až po 30 dnech.');
+    end if;
+    return jsonb_build_object('kind', k, 'payload', jsonb_build_object('v', 1, 'c', acc - array['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'done', 'sick', 'cured']));
+end;
+$$;
+
+-- Blok 55 rozšířený o burzu (a výměny): tvor na burze, v nabídce výměny nebo z nich nejde darovat. Zámek nest_trade:<hráč> sdílí
+-- s výměnou a burzou, takže jeden tvor nemůže odejít dvěma cestami naráz.
+create or replace function public.nest_gift_send(p_to uuid, p_key text, p_creature text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); g public.nest_gifts; acc jsonb; k text; busy text; d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_to is null or p_key is null or p_key !~ '^[a-z0-9-]{1,60}$' or p_creature is null or p_creature !~ '^[a-z0-9-]{1,40}$' then
+        raise exception 'Neplatný dárek.' using errcode = '22023';
+    end if;
+    select * into g from public.nest_gifts n where n.from_id = uid and n.gift_key = p_key;
+    if found then return public.nest_gift_json(g) || jsonb_build_object('dup', true); end if;
+    if p_to = uid or public.is_blocked(uid, p_to) or not exists (select 1 from public.friendships f where f.status = 'accepted'
+        and ((f.user_id = uid and f.friend_id = p_to) or (f.user_id = p_to and f.friend_id = uid))) then
+        raise exception 'Darovat jde jen přátelům.' using errcode = 'P0001';
+    end if;
+    -- Souběh dvou zařízení téhož hráče: limit se počítá postupně
+    perform pg_advisory_xact_lock(hashtext('nest_trade:' || uid::text));
+    perform pg_advisory_xact_lock(hashtext('nest_gift:' || uid::text));
+    if (select count(*) from public.nest_gifts n where n.from_id = uid and (n.created_at at time zone 'Europe/Prague')::date = d) >= 3 then
+        raise exception 'Dnes jsou rozdané všechny 3 dárky. Další zítra.' using errcode = 'P0001';
+    end if;
+    if exists (select 1 from public.nest_gifts n where n.from_id = uid and n.creature_id = p_creature and n.status in ('sent', 'declined')) then
+        raise exception 'Tenhle tvor už je na cestě.' using errcode = 'P0001';
+    end if;
+    if exists (select 1 from public.nest_trades t where t.from_id = uid and t.creature_id = p_creature and t.status = 'offered' and t.created_at > now() - interval '7 days') then
+        raise exception 'Tenhle tvor čeká na výměnu.' using errcode = 'P0001';
+    end if;
+    if exists (select 1 from public.nest_gifts n where n.to_id = uid and n.creature_id = p_creature and n.status = 'claimed' and n.done_at > now() - interval '30 days') then
+        raise exception 'Dárek od kamaráda jde darovat dál až po 30 dnech.' using errcode = 'P0001';
+    end if;
+    if (select count(*) from public.nest_gifts n where n.to_id = p_to and n.status = 'sent' and n.created_at > now() - interval '30 days') >= 20 then
+        raise exception 'Schránka s dárky je u příjemce plná. Zkus to později.' using errcode = 'P0001';
+    end if;
+    select b.data -> 'hnizdo' -> 'c' -> p_creature into acc from public.bonus_progress b where b.user_id = uid;
+    if acc is null or jsonb_typeof(acc) <> 'object' then
+        raise exception 'Tvor ještě není uložený v účtu. Zkus to za chvíli.' using errcode = 'P0001';
+    end if;
+    k := case when coalesce(acc ->> 'hatched', '') = '' and acc ->> 'w' = 'sklad' then 'egg'
+        when coalesce(acc ->> 'hatched', '') <> '' and acc ->> 'w' = 'forest' then 'tvor' end;
+    if k is null then raise exception 'Darovat jde vejce ze skladu nebo dospělý tvor ze Sovího lesa.' using errcode = 'P0001'; end if;
+    if acc ->> 'dr' is not null and (acc ->> 'dr') ~ '^\d{4}-\d{2}-\d{2}$' and (acc ->> 'dr')::date > d - 30 then
+        raise exception 'Dárek od kamaráda jde darovat dál až po 30 dnech.' using errcode = 'P0001';
+    end if;
+    busy := public.nest_market_busy(uid, p_creature, acc);
+    if busy is not null then raise exception '%', busy using errcode = 'P0001'; end if;
+    acc := acc - array['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'done', 'sick', 'cured'];
+    insert into public.nest_gifts (from_id, to_id, gift_key, creature_id, kind, payload)
+    values (uid, p_to, p_key, p_creature, k, jsonb_build_object('v', 1, 'c', acc))
+    returning * into g;
+    return public.nest_gift_json(g) || jsonb_build_object('dup', false);
+end;
+$$;
+
+-- Nabídka jako JSON pro aplikaci (p_viewer = kdo se dívá): klíč a jméno kupujícího jen prodávajícímu (kupujícímu jméno prodávajícího);
+-- 'expired' = otevřená déle než 14 dní (tvor se vrací prodávajícímu)
+create or replace function public.nest_market_json(m public.nest_market, p_viewer uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('id', m.id, 'creature', m.creature_id, 'kind', m.kind, 'cls', m.cls, 'payload', m.payload, 'price', m.price,
+        'status', case when m.status = 'open' and m.created_at <= now() - interval '14 days' then 'expired' else m.status end,
+        'created_at', m.created_at, 'done_at', m.done_at,
+        'seller', (select p.display_name from public.profiles p where p.id = m.seller_id))
+        || case when p_viewer = m.seller_id then jsonb_build_object('key', m.offer_key, 'buyer', (select p.display_name from public.profiles p where p.id = m.buyer_id)) else '{}'::jsonb end
+$$;
+
+-- Vystavit: p_key = klíč z aplikace (stejný na všech zařízeních; podruhé vrátí původní nabídku s 'dup'), p_creature = můj tvor,
+-- p_price = cena, p_cls = vzácnost (jen pro filtr; obrázek a vzácnost u nabídky aplikace bere z kopie tvora)
+create or replace function public.nest_market_offer(p_key text, p_creature text, p_price jsonb, p_cls text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); m public.nest_market; item jsonb; price jsonb; err text; d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_key is null or p_key !~ '^[a-z0-9-]{1,60}$' or p_creature is null or p_creature !~ '^[a-z0-9-]{1,40}$'
+        or p_cls is null or p_cls not in ('bezne', 'vzacne', 'super', 'season', 'legend') then
+        raise exception 'Neplatná nabídka.' using errcode = '22023';
+    end if;
+    price := public.nest_market_price(p_price);
+    if price is null then raise exception 'Neplatná cena.' using errcode = '22023'; end if;
+    select * into m from public.nest_market n where n.seller_id = uid and n.offer_key = p_key;
+    if found then return public.nest_market_json(m, uid) || jsonb_build_object('dup', true); end if;
+    -- Stejný zámek jako výměny a dary: jeden tvor nemůže odejít dvěma cestami naráz, limity se počítají postupně
+    perform pg_advisory_xact_lock(hashtext('nest_trade:' || uid::text));
+    if (select count(*) from public.nest_market n where n.seller_id = uid and (n.created_at at time zone 'Europe/Prague')::date = d) >= 3 then
+        raise exception 'Dnes už jsou na burze všechny 3 nové nabídky. Další zítra.' using errcode = 'P0001';
+    end if;
+    if (select count(*) from public.nest_market n where n.seller_id = uid and n.status = 'open' and n.created_at > now() - interval '14 days') >= 5 then
+        raise exception 'Na burze už je 5 tvých nabídek. Počkej na prodej, nebo některou stáhni.' using errcode = 'P0001';
+    end if;
+    item := public.nest_trade_item(uid, p_creature);
+    if item ? 'error' then
+        err := item ->> 'error';
+        err := case when err like 'Vyměnit jde%' then 'Prodat jde vejce ze skladu nebo dospělý tvor ze Sovího lesa.'
+            when err like 'Tvora od kamaráda%' then 'Tvora od jiného hráče jde prodat až po 30 dnech.' else err end;
+        raise exception '%', err using errcode = 'P0001';
+    end if;
+    if exists (select 1 from public.nest_market n where n.buyer_id = uid and n.creature_id = p_creature and n.status = 'sold' and n.done_at > now() - interval '30 days') then
+        raise exception 'Tvora od jiného hráče jde prodat až po 30 dnech.' using errcode = 'P0001';
+    end if;
+    insert into public.nest_market (seller_id, offer_key, creature_id, kind, cls, payload, price, price_f)
+    values (uid, p_key, p_creature, item ->> 'kind', p_cls,
+        jsonb_set(jsonb_set(item -> 'payload', '{c,name}', '""'::jsonb), '{c,nameAt}', '0'::jsonb), price, coalesce((price ->> 'f')::integer, 0))
+    returning * into m;
+    return public.nest_market_json(m, uid) || jsonb_build_object('dup', false);
+end;
+$$;
+
+-- Koupit (kdokoli kromě prodávajícího a blokovaného, jen otevřenou a neprošlou nabídku, nejvýš 5 koupí denně, jen se zůstatkem
+-- na cenu). Podruhé vrátí tutéž koupi (ztracená odpověď, druhé zařízení).
+create or replace function public.nest_market_buy(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); m public.nest_market; w jsonb; k text; n integer; d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_id is null then raise exception 'Neplatná nabídka.' using errcode = '22023'; end if;
+    -- Zámek kupujícího napřed (dvě koupě téhož hráče naráz: zůstatek se počítá postupně), pak řádek nabídky
+    perform pg_advisory_xact_lock(hashtext('nest_market_buy:' || uid::text));
+    select * into m from public.nest_market n where n.id = p_id for update;
+    if not found then raise exception 'Nabídka neexistuje.' using errcode = 'P0001'; end if;
+    if m.status = 'sold' and m.buyer_id = uid then return public.nest_market_json(m, uid); end if;
+    if m.seller_id = uid then raise exception 'Vlastní nabídku koupit nejde.' using errcode = 'P0001'; end if;
+    if public.is_blocked(uid, m.seller_id) then raise exception 'Nabídka neexistuje.' using errcode = 'P0001'; end if;
+    if m.status = 'sold' then raise exception 'Tohle už koupil někdo jiný.' using errcode = 'P0001'; end if;
+    if m.status <> 'open' or m.created_at <= now() - interval '14 days' then raise exception 'Nabídka už neplatí.' using errcode = 'P0001'; end if;
+    if (select count(*) from public.nest_market x where x.buyer_id = uid and x.status = 'sold' and (x.done_at at time zone 'Europe/Prague')::date = d) >= 5 then
+        raise exception 'Dnes už je koupených všech 5 tvorů. Další zítra.' using errcode = 'P0001';
+    end if;
+    w := public.nest_market_wallet(uid);
+    if (w ->> 'f')::numeric < m.price_f then raise exception 'Na tohle nemáš dost peříček.' using errcode = 'P0001'; end if;
+    for k, n in select e.key, (e.value #>> '{}')::integer from jsonb_each(public.nest_market_obj(m.price -> 'i')) e loop
+        if coalesce((w -> 'i' ->> k)::numeric, 0) < n then raise exception 'Na tohle nemáš dost věcí v zásobě.' using errcode = 'P0001'; end if;
+    end loop;
+    update public.nest_market set status = 'sold', buyer_id = uid, done_at = now() where id = m.id returning * into m;
+    return public.nest_market_json(m, uid);
+end;
+$$;
+
+-- Stáhnout vlastní otevřenou (i prošlou) nabídku; tvor se vrátí (aplikace, burzaz|<id>). Prodaná zůstane prodaná (vrátí se, ať
+-- aplikace srovná cenu).
+create or replace function public.nest_market_cancel(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); m public.nest_market;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    select * into m from public.nest_market n where n.id = p_id for update;
+    if not found or m.seller_id <> uid then raise exception 'Nabídka neexistuje.' using errcode = 'P0001'; end if;
+    if m.status = 'open' then
+        update public.nest_market set status = 'cancelled', done_at = now() where id = m.id returning * into m;
+    end if;
+    return public.nest_market_json(m, uid);
+end;
+$$;
+
+-- Nabídky všech hráčů (otevřené, neprošlé, ne moje, ne od blokovaného), nejnovější první, po p_size (2) na stránce; p_cls = vzácnost
+-- (null = všechny). { rows, total, size }
+create or replace function public.nest_market_list(p_cls text, p_page integer) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); size integer := 2; page integer := greatest(0, least(coalesce(p_page, 0), 1000));
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_cls is not null and p_cls not in ('bezne', 'vzacne', 'super', 'season', 'legend') then raise exception 'Neplatná vzácnost.' using errcode = '22023'; end if;
+    return jsonb_build_object(
+        'rows', coalesce((select jsonb_agg(public.nest_market_json(s, uid) order by s.created_at desc, s.id) from (
+            select * from public.nest_market m where m.status = 'open' and m.created_at > now() - interval '14 days' and m.seller_id <> uid
+                and (p_cls is null or m.cls = p_cls) and not public.is_blocked(uid, m.seller_id)
+            order by m.created_at desc, m.id offset page * size limit size) s), '[]'::jsonb),
+        'total', (select count(*) from public.nest_market m where m.status = 'open' and m.created_at > now() - interval '14 days' and m.seller_id <> uid
+            and (p_cls is null or m.cls = p_cls) and not public.is_blocked(uid, m.seller_id)),
+        'size', size);
+end;
+$$;
+
+-- Moje nabídky (60 dní, všechny stavy) a koupě (60 dní) pro srovnání; today = dnes vystavené, open = otevřené, buys = dnešní koupě
+create or replace function public.nest_market_mine() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    return jsonb_build_object(
+        'mine', coalesce((select jsonb_agg(public.nest_market_json(m, uid) order by m.created_at) from public.nest_market m
+            where m.seller_id = uid and (m.created_at > now() - interval '60 days' or m.done_at > now() - interval '60 days')), '[]'::jsonb),
+        'bought', coalesce((select jsonb_agg(public.nest_market_json(m, uid) order by m.done_at) from public.nest_market m
+            where m.buyer_id = uid and m.status = 'sold' and m.done_at > now() - interval '60 days'), '[]'::jsonb),
+        'today', (select count(*) from public.nest_market m where m.seller_id = uid and (m.created_at at time zone 'Europe/Prague')::date = d),
+        'open', (select count(*) from public.nest_market m where m.seller_id = uid and m.status = 'open' and m.created_at > now() - interval '14 days'),
+        'buys', (select count(*) from public.nest_market m where m.buyer_id = uid and m.status = 'sold' and (m.done_at at time zone 'Europe/Prague')::date = d));
+end;
+$$;
+
+revoke all on function public.nest_market_num(jsonb), public.nest_market_obj(jsonb), public.nest_market_price(jsonb), public.nest_market_wallet(uuid),
+    public.nest_market_busy(uuid, text, jsonb), public.nest_market_json(public.nest_market, uuid), public.nest_trade_item(uuid, text) from public, anon, authenticated;
+revoke all on function public.nest_market_offer(text, text, jsonb, text), public.nest_market_buy(uuid), public.nest_market_cancel(uuid),
+    public.nest_market_list(text, integer), public.nest_market_mine(), public.nest_gift_send(uuid, text, text) from public, anon;
+grant execute on function public.nest_market_offer(text, text, jsonb, text), public.nest_market_buy(uuid), public.nest_market_cancel(uuid),
+    public.nest_market_list(text, integer), public.nest_market_mine(), public.nest_gift_send(uuid, text, text) to authenticated;
+-- ===== 57: Burza v Hnízdě — KONEC BLOKU =====

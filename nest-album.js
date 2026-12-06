@@ -112,7 +112,21 @@
         return [0, 1, 2].flatMap(g => [...order.filter(id => groupOf(state.c[id]) === g), ...eggs.filter(id => eggGroupOf(state.c[id]) === g)]
             .flatMap(id => seriesOf(state, id).map(x => ({ ...x, group: g }))));
     };
-    const albumHtml = (state) => {
+    // Dvě záložky alba (přání hráče 6. 12. 2026): Mí tvorové (karty vychovaných tvorů, dosavadní album) a Sbírka karet (karty z balíčků
+    // karet bez živého tvora, oddíl 32). Ve sbírce jen nasbírané karty od nejvzácnějšího stylu (Nest.collectionList), žádné „X z Y“
+    // ani prázdná místa za chybějící druhy (tvorové budou přibývat); nad albem jen počet nasbíraných karet.
+    const ALBUM_TABS = [['tvorove', 'Mí tvorové'], ['sbirka', 'Sbírka karet']];
+    const albumTabs = (on) => `<div role="tablist" aria-label="Album" class="hn-tabs grid w-full shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${ALBUM_TABS.map(([id, name]) => `<button type="button" role="tab" data-album-tab="${id}" aria-selected="${on === id}" class="min-h-[2.5rem] rounded-xl text-[13px] font-black ${on === id ? 'hn-tab-on' : 'hn-tab'}">${name}</button>`).join('')}</div>`;
+    // Karty Sbírky karet v pořadí kapes: { sb klíč, sp, style, tier, col }
+    const collectionCards = (state) => Nest.collectionList(state).map(x => ({ sb: x.key, sp: x.sp, style: x.s, tier: x.t, col: x.c }));
+    const COLLECTION_EMPTY = 'Zatím tu žádná karta není. Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet.';
+    const collectionHtml = (state) => {
+        const cards = collectionCards(state);
+        const head = cards.length ? `<p data-collection-head class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">Nasbírané karty: <b data-collection-count class="hn-ink tabular-nums">${cards.length}</b> · z balíčků karet</p>` : '';
+        return `<div data-nest-collection class="flex flex-col gap-2">${Binder.shellHtml({ kind: 'balicky', count: cards.length, head, empty: COLLECTION_EMPTY })}</div>`;
+    };
+    const albumHtml = (state, tab = 'tvorove') => {
+        if (tab === 'sbirka') return collectionHtml(state);
         const data = Nest.album(state);
         const cards = albumCards(state);
         const groups = [0, 1, 2].map(g => cards.filter(x => x.group === g).length);
@@ -120,5 +134,5 @@
         const head = `<p data-album-groups class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">Objeveno druhů a barev: <b data-album-count class="hn-ink tabular-nums">${data.have}</b>${cards.length ? ` · ${groups.map((n, g) => (n ? `${GROUP_NAMES[g]} ${n}` : '')).filter(Boolean).join(' · ')}` : ''}</p>`;
         return `<div data-nest-album class="flex flex-col gap-2">${Binder.shellHtml({ kind: 'sbirka', count: cards.length, head, empty: 'Zatím tu nic není. Až se ti vylíhne tvor, jeho karta bude tady.' })}</div>`;
     };
-    return { sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsTab, albumHtml, albumCards, cardStyle, GROUP_NAMES };
+    return { sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsTab, albumHtml, albumCards, albumTabs, ALBUM_TABS, collectionCards, collectionHtml, COLLECTION_EMPTY, cardStyle, GROUP_NAMES };
 });

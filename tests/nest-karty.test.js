@@ -851,3 +851,64 @@ test('HTML luxusní karty za milník: postup v Albu stylů, tlačítko když če
         assert.doesNotMatch(html, /\(a\)/);
     }
 });
+
+// Sbírka karet (oddíl 32, přání hráče 6. 12. 2026): karty z balíčků bez živého tvora
+test('Sbírka karet: los stylu ze semínka, klíče a pořadí podle šancí tvora; luxusní karta balíčku luxusní; pojistka se nemění', () => {
+    // Stejný los na všech zařízeních, jiná karta v balíčku = jiný los
+    const a = Cards.packCardRoll('hrac', 'liga|2026-11', 0, 'sova');
+    assert.deepEqual(Cards.packCardRoll('hrac', 'liga|2026-11', 0, 'sova'), a);
+    assert.equal(Cards.tierOf(a.s), a.t);
+    const rolls = Array.from({ length: 4000 }, (_, i) => Cards.packCardRoll(`h${i}`, 'zlata|n1', i % 5, 'sova'));
+    assert.ok(new Set(rolls.map(r => r.s)).size > 20, 'styly z celé tabulky');
+    assert.ok(rolls.every(r => Cards.isCardStyle(r.s) && !Cards.isEggStyle(r.s)), 'žádné vaječné styly');
+    // Šance jako u běžné karty: sova má asi 55 % Základních
+    const basic = rolls.filter(r => r.t === 'zakladni').length / rolls.length;
+    assert.ok(basic > 0.5 && basic < 0.6, String(basic));
+    // Luxusní karta z balíčku (bal.x) je ve sbírce rovnou luxusní; neluxusní či neznámý styl se ignoruje
+    assert.deepEqual(Cards.packCardRoll('hrac', 'liga|2026-11', 1, 'sova', 'zlato'), { s: 'zlato', t: 'luxus' });
+    assert.deepEqual(Cards.packCardRoll('hrac', 'liga|2026-11', 1, 'sova', 'les'), Cards.packCardRoll('hrac', 'liga|2026-11', 1, 'sova'));
+    // Karty ze sbírky se do pojistky nepočítají (pojistka počítá jen karty tvorů)
+    const key = 'liga|2026-11';
+    const st = Nest.settle(Nest.parse(base({ kal: adult('kalous') }, { bal: { [key]: { d: ago(2), c: ['sycek', 'pustik', 'dracek', 'vyrecek', 'snezna'], o: ago(1), p: 0 } } })), DAY, 10).state;
+    assert.equal(Object.keys(st.sb).length, 5);
+    assert.equal(Cards.pityOf(st.c).total, Cards.pityOf(Nest.settle(Nest.parse(base({ kal: adult('kalous') })), DAY, 10).state.c).total);
+});
+
+test('Sbírka karet: karta se nakreslí jako dospělý druh z balíčku (texty bez vylíhnutí), styly se počítají do Alba stylů a milníku', () => {
+    const key = 'mistr|zeme';
+    const st = Nest.settle(Nest.parse(base({}, { bal: { [key]: { d: ago(2), c: ['pustik', 'rousny', 'dracek', 'kulisek', 'tucnak'], o: ago(1), p: 2 } } })), DAY, 10).state;
+    const keys = Object.keys(st.sb);
+    assert.equal(keys.length, 5);
+    for (const k of keys) {
+        const d = Nest.sbCardData(st, k);
+        assert.equal(d.ck, 'b');
+        assert.equal(d.adult, true);
+        assert.equal(d.phase, 5);
+        assert.equal(d.name, Nest.SPECIES[st.sb[k].sp].short);
+        assert.ok(d.ordinal >= 1 && d.ordinal <= 5);
+        const t = Card.textsOf(d);
+        assert.equal(t.hatchedWord, 'Z balíčku');
+        assert.equal(t.note, 'Sběratelská karta z balíčku karet.');
+        assert.doesNotMatch(JSON.stringify(t), /Vylíhl|…|\.\.\./);
+        // Sova s formou má na kartě svou formu
+        if (st.sb[k].c) assert.equal(d.color.id, st.sb[k].c);
+    }
+    // Póza ze semínka a klíče karty (stejná při každém kreslení)
+    assert.deepEqual(Nest.sbCardData(st, keys[0]).pose, Nest.sbCardData(st, keys[0]).pose);
+    // Album stylů: styly ze sbírky jsou objevené (ka i cardAlbum), kapsa nese kartu ze sbírky
+    const album = Nest.cardAlbum(st);
+    for (const e of Object.values(st.sb)) assert.ok(album[e.s] && album[e.s].sb, e.s);
+    assert.equal(Nest.luxAlbum(st).count, Cards.albumLuxCount(album));
+    // Milník 50 stylů počítá i styly ze sbírky: 49 ve sbírce stylů hráče + nový styl ze sbírky = udělení
+    const plain = [...Cards.STYLE_IDS, ...Cards.EGG_STYLE_IDS].filter(id => Cards.tierOf(id) !== 'luxus');
+    const fresh = Object.values(st.sb).map(e => e.s).filter(s => Cards.tierOf(s) !== 'luxus');
+    const ka = Object.fromEntries(plain.filter(id => !fresh.includes(id)).slice(0, 50 - new Set(fresh).size).map(id => [id, ago(5)]));
+    const before = Nest.settle(Nest.parse(base({}, { ka })), DAY, 10).state;
+    assert.equal(before.lx, undefined);
+    const after = Nest.settle(Nest.parse(base({}, { ka, bal: st.bal })), DAY, 10).state;
+    assert.deepEqual(after.lx, { 'lux|album50': { d: DAY } });
+    // Kapsa Alba stylů bez tvora ukáže kartu ze sbírky (sb), nikoli rub
+    const CardsUi = require('../nest-cards-ui.js');
+    const styles = CardsUi.albumStyles(album, Card.CARD_STYLES);
+    assert.ok(styles.filter(x => x.sb).length >= 1);
+});

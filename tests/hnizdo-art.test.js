@@ -57,6 +57,9 @@ const FOREGROUNDS = ['prechod-kmen'];
 // Vzhled obrazovek (src/input.css .hn-*): bezešvé textury (strana dlaždice v px) a malé průhledné ozdoby
 const TEXTURES = { 'textura-pergamen': 512, 'textura-drevo': 512, 'textura-mech': 256 };
 const DECOR = ['ozdoba-vetvicka', 'ozdoba-list'];
+// Obal balíčku karet (docs/OBRAZKY.md oddíl 65, obrázek od hráče, bez zdroje v branding/hnizdo): průhledné okolí, oříznutý na obsah
+// na výšku (fólie se zubatými sváry), nest-pack.js ho přebarví CSS filtrem podle důvodu balíčku
+const PLAYER = ['balicek-obal'];
 
 // Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
 const webp = (name) => {
@@ -86,7 +89,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS, ...PLAYER]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
@@ -189,6 +192,18 @@ test('textury a ozdoby vzhledu obrazovek: malé dlaždice bez průhlednosti, ozd
     }
     const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
     for (const name of [...Object.keys(TEXTURES), ...DECOR]) assert.ok(css.includes(`icons/hnizdo/${name}.webp`), `src/input.css používá ${name}`);
+});
+
+test('obal balíčku karet: průhledný na výšku, šířka 640, do 150 kB, používá ho nest-pack.js', () => {
+    for (const name of PLAYER) {
+        const info = webp(name);
+        assert.equal(info.size[0], 640, `${name}: ${info.size}`);
+        assert.ok(info.size[1] / info.size[0] > 1.5 && info.size[1] / info.size[0] < 1.7, `${name}: oříznutý na obsah ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+        assert.ok(info.bytes <= 150 * 1024, `${name}: ${info.bytes} B`);
+    }
+    const pack = fs.readFileSync(path.join(ROOT, 'nest-pack.js'), 'utf8');
+    assert.ok(pack.includes("'icons/hnizdo/balicek-obal.webp'"), 'nest-pack.js PACK_ART');
 });
 
 test('icons/hnizdo je celkem menší než 22 MB a nasadí se na GitHub Pages', () => {

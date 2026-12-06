@@ -1,4 +1,4 @@
-// Hnízdo: Balíček karet (docs/SOVICKA.md oddíl 32). HTML bez stavu a bez DOMu: obal balíčku (SVG, žádné obrázky), roztržení,
+// Hnízdo: Balíček karet (docs/SOVICKA.md oddíl 32). HTML bez stavu a bez DOMu: obal balíčku (obrázek přebarvený podle důvodu), roztržení,
 // pět karet rubem nahoru vedle sebe (přejíždění do strany, další karta vpravo zešedlá), líc karty s tvorem a výsledek volby.
 // Logiku má nest.js (packView, openPack), průběh okna nest-ui.js (openPack), odhalení karty nest-reveal.js (stejné fáze jako nová
 // karta: rub čeká, klepnutí ho roztřese a otočí). Pohyb v src/input.css (.hn-pack*, .hn-reveal*), jen transform a opacity;
@@ -17,53 +17,38 @@
     const BACK_TIER = { bezne: 'obycejna', vzacne: 'vzacna', super: 'legendarni' };
     const TIER_NAME = { bezne: 'Běžný tvor', vzacne: 'Vzácný tvor', super: 'Super vzácný tvor' };
     const backTier = (tier) => BACK_TIER[tier] || 'obycejna';
-    // Barvy obalu podle toho, za co balíček je: [světlá, střední, tmavá]
-    const PALETTE = {
-        liga: ['#8fb8ff', '#3d5bd6', '#1c2a78'],
-        mistr: ['#9ee6a6', '#2f9a5a', '#145236'],
-        serie: ['#ffc58a', '#e0662c', '#7a2a12'],
-        'dnes-serie': ['#9fe3f0', '#2a93b8', '#124a66'],
-        zlata: ['#ffe9a3', '#e0a91f', '#7a5208']
-    };
-    let svgNo = 0;
-    // Obal balíčku: fólie s přechodem, zvlněné zalepené okraje nahoře a dole, lesk, tři vějířem rozložené karty a nápis.
-    // Celé SVG je v balíčku dvakrát: horní pruh a tělo (CSS clip-path podél stejné klikaté čáry), při roztržení se pruh utrhne.
-    const packSvg = (kind = '') => {
-        const [a, b, c] = PALETTE[kind] || PALETTE.liga;
-        const id = `hnpk${++svgNo}`;
-        const ridges = (y) => Array.from({ length: 17 }, (_, i) => `<rect x="${3 + i * 5.6}" y="${y}" width="2.4" height="9" rx="1" fill="#ffffff" opacity=".22"/>`).join('');
-        return `<svg viewBox="0 0 100 140" class="h-full w-full" aria-hidden="true" focusable="false">
-            <defs>
-                <linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
-                <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            </defs>
-            <rect x="1" y="1" width="98" height="138" rx="7" fill="url(#${id}f)"/>
-            <rect x="1" y="1" width="98" height="12" rx="6" fill="${c}" opacity=".35"/>${ridges(2.5)}
-            <rect x="1" y="127" width="98" height="12" rx="6" fill="${c}" opacity=".35"/>${ridges(128.5)}
-            <path d="M1 20 l4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2 4 -2 4 2" fill="none" stroke="#ffffff" stroke-width=".8" stroke-dasharray="2 1.5" opacity=".7"/>
-            <polygon points="-10,30 30,-6 52,-6 12,30" fill="url(#${id}s)" opacity=".5" transform="translate(30 40)"/>
-            <g transform="translate(50 70)">
-                <rect x="-15" y="-21" width="30" height="42" rx="3" fill="${c}" stroke="#fff" stroke-width="1.6" transform="rotate(-16) translate(-9 2)"/>
-                <rect x="-15" y="-21" width="30" height="42" rx="3" fill="${c}" stroke="#fff" stroke-width="1.6" transform="rotate(16) translate(9 2)"/>
-                <rect x="-15" y="-23" width="30" height="42" rx="3" fill="${b}" stroke="#fff" stroke-width="1.8"/>
-                <path d="M0 -12 L3.2 -4.4 L11.4 -3.8 L5.2 1.6 L7.1 9.6 L0 5.3 L-7.1 9.6 L-5.2 1.6 L-11.4 -3.8 L-3.2 -4.4 Z" fill="#fff6c8"/>
-            </g>
-            <text x="50" y="112" text-anchor="middle" font-size="9.5" font-weight="900" letter-spacing="1.2" fill="#ffffff">BALÍČEK</text>
-            <text x="50" y="121.5" text-anchor="middle" font-size="7" font-weight="800" letter-spacing="1" fill="#ffffff" opacity=".9">5 KARET</text>
-        </svg>`;
-    };
-    // Malý obal (ikonka na cedulce v Hnízdě, v oslavě a v okně Mistrovství): jen tělo bez roztržení
-    const packIcon = (kind = '', cls = 'h-8 w-6') => `<span class="hn-pack-icon inline-block ${cls}" aria-hidden="true">${packSvg(kind)}</span>`;
+    // Roztržení tahem (nest-ui.js openPack): klikatá čára trhliny ve výšce TEAR_LINE obalu (stejná jako clip-path v src/input.css),
+    // tah začíná v horním pásu do TEAR_ZONE výšky, balíček se utrhne po TEAR_DONE šířky
+    const TEAR_LINE = 0.1;
+    const TEAR_ZONE = 0.3;
+    const TEAR_DONE = 0.65;
+    // Obal balíčku: obrázek fólie se sovou Mudrlantem (icons/hnizdo/balicek-obal.webp, od hráče, docs/OBRAZKY.md oddíl 65).
+    // Barva podle toho, za co balíček je: celý obrázek se přebarví CSS filtrem (třída hn-pack-tint-<důvod> v src/input.css):
+    // liga vínová (původní), mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá
+    const PACK_ART = 'icons/hnizdo/balicek-obal.webp';
+    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata'];
+    const tint = (kind) => `hn-pack-tint-${TINTS.includes(kind) ? kind : 'liga'}`;
+    const packArt = () => `<img src="${PACK_ART}" alt="" draggable="false" decoding="async">`;
+    // Malý obal (ikonka na cedulce v Hnízdě, v oslavě, v okně Mistrovství a Ligových sezón): jen obrázek bez roztržení
+    const packIcon = (kind = '', cls = 'h-8 w-6') => `<span class="hn-pack-icon ${tint(kind)} inline-block ${cls}" aria-hidden="true">${packArt()}</span>`;
 
-    // ----- 1. Balíček: klepnutí ho roztrhne (pruh nahoře odletí, tělo sjede dolů, karty vyletí) -----
+    // ----- 1. Balíček: tah prstem přes vršek ho roztrhne (klepnutí, Enter a mezerník taky); průběh nest-ui.js (openPack) -----
+    // Obrázek je v obalu dvakrát: horní pruh a tělo (CSS clip-path podél stejné klikaté čáry pod horním svárem). Pruh se při tahu
+    // odchlipuje podle pozice prstu (proměnné --hn-rip, data-pack-rip), trhlina [data-pack-crack] roste za prstem, cáry fólie
+    // [data-pack-bits] odletují. Po dotržení pruh odletí, balíček se zatřese a tělo sjede dolů.
     const packHtml = (view, sub = '') => `<div data-pack="${esc(view.key)}" data-pack-phase="closed" class="flex flex-col items-center gap-2 short:gap-1.5">
         <p class="hn-ink text-center text-[13px] font-black leading-snug">${esc(view.title)}${sub ? `: ${esc(sub)}` : ''}</p>
         <div class="hn-card-clip flex w-full justify-center">
-            <button type="button" data-pack-tear aria-label="Roztrhnout balíček" class="hn-pack relative aspect-[5/7] h-[min(46vh,21rem)] short:h-[min(42vh,19rem)]">
+            <button type="button" data-pack-tear aria-label="Roztrhnout balíček" class="hn-pack ${tint(view.kind)} relative aspect-[40/63] h-[min(46vh,21rem)] short:h-[min(42vh,19rem)]">
                 <span class="hn-pack-glow" aria-hidden="true"></span>
-                <span class="hn-pack-part hn-pack-body">${packSvg(view.kind)}</span>
-                <span class="hn-pack-part hn-pack-top">${packSvg(view.kind)}</span>
-                <span class="hn-pack-hint pointer-events-none absolute top-[17%] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-black text-white" aria-hidden="true">Klepni a roztrhni</span>
+                <span class="hn-pack-sway" aria-hidden="true">
+                    <span class="hn-pack-part hn-pack-body">${packArt()}</span>
+                    <span class="hn-pack-part hn-pack-top">${packArt()}</span>
+                    <span class="hn-pack-crack" data-pack-crack></span>
+                    <span class="hn-pack-guide"><i></i></span>
+                </span>
+                <span class="hn-pack-bits" data-pack-bits aria-hidden="true"></span>
+                <span data-pack-hint class="hn-pack-hint pointer-events-none absolute top-[17%] left-1/2 z-10 w-max max-w-[11rem] -translate-x-1/2 rounded-2xl bg-black/65 px-2.5 py-1 text-center text-[11px] font-black leading-tight text-white" aria-hidden="true">Táhni prstem přes vršek balíčku</span>
             </button>
         </div>
         <p class="hn-ink-2 text-center text-[12.5px] font-semibold leading-snug">V balíčku je 5 karet tvorů. Otoč je a jednoho tvora si vyber: dostaneš jeho vejce.</p>
@@ -130,7 +115,8 @@
 
     // ----- 3. Výsledek: vejce vybraného tvora a kam šlo -----
     // place: 'nest' (hnízdo v dubu), další hnízdo (where = „u potoka“ apod.), nebo 'sklad'
-    const doneHtml = ({ card, place, where = '', egg = '', more = 0, lux = '' }) => {
+    // cards = kolik karet balíček dal do Sbírky karet v Albu (oddíl 32, všech 5); tlačítko data-pack-album otevře album na té záložce
+    const doneHtml = ({ card, place, where = '', egg = '', more = 0, lux = '', cards = 0 }) => {
         const text = place === 'sklad'
             ? 'Vejce čeká ve skladu v Hnízdě. Nevychladne a neroste, dokud mu neuvolníš místo v hnízdě.'
             : `Vejce už leží v hnízdě${where ? ` ${where}` : ''}. Mudrlant k němu přidal 2 dečky na zahřátí.`;
@@ -139,11 +125,13 @@
             <p class="hn-ink text-[15px] font-black leading-snug">Vybraný tvor: ${esc(card.name)}</p>
             <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(text)}</p>
             ${lux ? '<p data-pack-done-lux class="hn-ink text-[12.5px] font-black leading-snug">V dospělosti dostane luxusní kartu.</p>' : ''}
+            ${cards ? `<p data-pack-done-cards class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Všech ${cards} karet z balíčku přibylo do Sbírky karet v Albu.</p>
+            <button type="button" data-pack-album class="${BTN_SOFT} w-full"><i data-lucide="book-open" class="h-4 w-4"></i>Sbírka karet</button>` : ''}
             <div class="grid w-full ${more ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
                 ${more ? `<button type="button" data-pack-next class="${BTN_SOFT}">${packIcon('', 'h-6 w-[1.1rem] -my-1')}Další balíček</button>` : ''}
                 <button type="button" data-pack-close class="${BTN}"><i data-lucide="check" class="h-4 w-4"></i>Hotovo</button>
             </div>
         </div>`;
     };
-    return { packSvg, packIcon, packHtml, cardHtml, cardsHtml, chooseHtml, doneHtml, faceHtml, BACK_TIER, TIER_NAME, backTier, PALETTE };
+    return { packIcon, packHtml, cardHtml, cardsHtml, chooseHtml, doneHtml, faceHtml, BACK_TIER, TIER_NAME, backTier, PACK_ART, TINTS, TEAR_LINE, TEAR_ZONE, TEAR_DONE };
 });
