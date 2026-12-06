@@ -5945,6 +5945,7 @@
                 const egg = nestCtl && nestCtl.chest ? nestCtl.chest({ id: gold ? result.nestId : week, gold }) : null;
                 if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} čeká ve skladu v Hnízdě.`, null, egg.art)); }
                 else if (egg && egg.f) showToast(`Z truhly ${egg.f} peříček do Hnízda`);
+                else if (egg && egg.deco) showToast(`Z truhly ozdoba do Hnízda: ${egg.decoName}`);
             } catch (error) { /* Hnízdo nesmí rozbít truhlu */ }
         };
         overlay.addEventListener('click', (event) => {

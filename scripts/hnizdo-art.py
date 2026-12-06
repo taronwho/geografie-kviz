@@ -106,7 +106,7 @@ PROFILE_ICONS = ['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'a
 ITEMS += [f'ikona-{n}' for n in PROFILE_ICONS]
 # Široké obrázky do scény (vlaječky, nepořádek): oříznuté na obsah, šířka WIDE_W px (ve scéně asi polovina šířky pozadí, na telefonu
 # s hustotou 3 asi 600 px)
-WIDE = ['predmet-vlajecka', 'hnizdo-neporadek']
+WIDE = ['predmet-vlajecka', 'hnizdo-neporadek', 'predmet-hvezdicky', 'predmet-listi']
 WIDE_W = 640
 BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
                'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',

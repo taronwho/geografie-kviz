@@ -2008,7 +2008,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Reakce na pohlazení (nest-ui.js petOwl): vrstvy očí přes tělo (zavřené, velké, pootevřené jedno oko = vrstva jen s levým otevřeným
    okem, -mrk.webp, ostře oříznutá v mezeře mezi očima), vrstva zvednutých křídel (protřepání, maska scény se při něm vymění) a drobné efekty u hlavy: bublina
    s krátkým textem, noty, hvězdičky, spirála, obláčky, pírko, chmýří. Pohyb a průhlednost řídí Web Animations (bez pohybu jen prolnutí). */
-.hn-pe-closed, .hn-pe-big, .hn-pe-wink, .hn-wings { opacity: 0; pointer-events: none; }
+.hn-pe-closed, .hn-pe-big, .hn-pe-wink { opacity: 0; pointer-events: none; }
+.hn-wings { visibility: hidden; pointer-events: none; }
 .hn-wings { -webkit-mask-image: var(--hn-wing-mask, none); mask-image: var(--hn-wing-mask, none); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .hn-live, .hn-perch, [data-nest-creature="owl"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .hn-petfx { width: 0; height: 0; z-index: 3; }
@@ -2739,6 +2740,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-card-fav svg { fill: currentColor; stroke-width: 2.5; }
 .hn-deco { filter: drop-shadow(0 3px 2px rgb(30 15 5 / 0.45)); }
 .hn-mess { display: block; filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)); }
+.hn-reward-pop { cursor: pointer; transition: opacity 0.25s; }
+.hn-reward-pop-out { opacity: 0; }
+.hn-mess-flip { transform: scaleX(-1); }
 .hn-sweep { left: 46%; top: 80%; width: 22px; height: 14px; }
 .hn-straw { border-radius: 2px; background: linear-gradient(180deg, transparent 40%, #e0c37a 40%, #e0c37a 62%, transparent 62%); }
 .hn-fxbox > .hn-sip, .hn-fxbox > .hn-sweep { display: none; }
@@ -3151,6 +3155,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-live-sun i:nth-child(3n+4) { animation-delay: -4s; }
 }
 /* Názvy animací karet jsou vlastní (hnCard…): stejně pojmenované @keyframes by přepsaly houpání listů (hnSway) a obláček léku (hnRise) ve scéně */
+@keyframes hnRewardIn { from { opacity: 0; transform: translate(-50%, 0.75rem) scale(0.95); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes hnRewardItem { 0% { opacity: 0; transform: scale(0.3) translateY(0.4rem); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes hnPocketIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes hnCardSway { from { transform: translateX(-3%) skewX(-3deg); opacity: 0.75; } to { transform: translateX(3%) skewX(3deg); opacity: 1; } }
 @keyframes hnGloss { from { opacity: 0.5; transform: rotate(-14deg) translateX(-4%); } to { opacity: 1; transform: rotate(-14deg) translateX(6%); } }
 @keyframes hnDrift { from { transform: translateY(0); opacity: 0.5; } to { transform: translateY(-140%); opacity: 1; } }
@@ -3323,6 +3330,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 }
 @media (prefers-reduced-motion: no-preference) {
     .hn-pocket-wait { animation: hnAlbumWait 1.2s ease-in-out infinite alternate; }
+    .hn-reward-pop { animation: hnRewardIn 0.28s ease-out both; }
+    .hn-reward-item { animation: hnRewardItem 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: var(--hn-pop-delay, 0s); }
+    .hn-pocket-in { animation: hnPocketIn 0.32s ease-out both; }
     .hn-pocket-rare .hn-pocket-glint i { animation: hnAlbumGlint 5.5s ease-in-out infinite; }
     .hn-pocket-rare .hn-pocket-glint::after { animation: hnAlbumTwinkle 3.8s ease-in-out infinite; }
     .hn-pocket[data-pocket]:nth-child(3n) .hn-pocket-glint i { animation-delay: 1.7s; }
@@ -3358,7 +3368,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-spin-stage { display: inline-flex; perspective: 1300px; }
 .hn-spin-wrap { position: relative; display: flex; }
 /* Natočená karta: živé vrstvy (třpyt, galaxie, vodopád) se schovají, ať telefon v 3D stíhá vykreslit líc karty */
-.hn-spin-tilted .hn-live { visibility: hidden; }
+.hn-spin-host .hn-live { transition: opacity 0.22s ease-out, visibility 0s; }
+.hn-spin-tilted .hn-live { opacity: 0; visibility: hidden; transition: opacity 0.18s ease-in, visibility 0s 0.18s; }
 .hn-spin-wrap > .hn-spin-front { background-color: #1f1238; }
 .hn-spin-front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hn-spin-edge { position: absolute; inset: 0; border-radius: var(--hn-spin-r, 2.6% / 1.9%); border: 3px solid #e2d9c6; background: transparent; box-shadow: 0 0 0 1px rgb(84 64 36 / 0.35); pointer-events: none; }

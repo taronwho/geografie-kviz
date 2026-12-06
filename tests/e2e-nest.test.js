@@ -735,7 +735,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         });
         await tab.click('#nest-row');
         const owl = '[data-nest-creature="owl"]';
-        await tab.waitForSelector(`${owl} .hn-live .hn-wings[data-ready="1"]`, { timeout: 5000 });
+        await tab.waitForSelector(`${owl} .hn-live .hn-wings[data-ready="1"]`, { state: 'attached', timeout: 5000 });
         const src = await tab.getAttribute(`${owl} .hn-wings`, 'src');
         // Od oddílu 27 může mít mladý puštík nádech barevné formy (Šedá, Rezavá): přebarvený snímek, maska z původního
         assert.match(src, /^icons\/hnizdo\/(barvy\/)?hnizdo-pustik-3-kridla(-(seda|rezava))?\.webp$/);
@@ -748,9 +748,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         assert.equal(layer.duration, mask.duration, 'jedna délka');
         assert.ok(Math.abs(layer.at - mask.at) < 5, 'spuštěné spolu');
         assert.deepEqual(layer.frames.map(f => f.offset), mask.frames.map(f => f.offset), 'stejné časy');
-        assert.ok(layer.frames.every(f => f.opacity === 0 || f.opacity === 1), 'natvrdo, bez průsvitu');
+        assert.ok(layer.frames.every(f => f.visibility === 'hidden' || f.visibility === 'visible'), 'natvrdo, bez průsvitu, na hlavním vlákně spolu s maskou');
         // Kdy je vidět snímek s křídly, je maska scény s křídly, jinak maska těla
-        layer.frames.forEach((f, i) => assert.match(mask.frames[i].maskImage, f.opacity ? /-kridla-scena\.webp/ : /pustik-3-scena\.webp/));
+        layer.frames.forEach((f, i) => assert.match(mask.frames[i].maskImage, f.visibility === 'visible' ? /-kridla-scena\.webp/ : /pustik-3-scena\.webp/));
         assert.ok(layer.duration >= 400 && layer.duration <= 700, `${layer.duration} ms`);
         // Soví les: každá sova má svůj snímek s křídly (protřepání je jeden z jejích pohybů v klidu)
         await tab.click('[data-action="nest-forest"]');
@@ -938,7 +938,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
                 await tab.waitForSelector('[data-action="snack-again"]', { state: 'detached', timeout: 20000 });
             }
         }
-        await tab.waitForFunction(() => /Do Hnízda/.test((document.getElementById('toast') || {}).textContent || ''));
+        // Odměna s ikonkami: karta Do Hnízda s obrázky získaných věcí (a čtečce text se jmény)
+        await tab.waitForFunction(() => /Do Hnízda/.test((document.getElementById('nest-reward-pop') || {}).textContent || ''));
+        assert.ok(await tab.$$eval('#nest-reward-pop [data-pop-i] img', imgs => imgs.length >= 1 && imgs.every(img => /^icons\/hnizdo\//.test(img.getAttribute('src')))));
         const s = await nestState(tab);
         assert.equal(Object.keys(s.g).length, before + 1);
         assert.ok(s.g[`${s.play.d}|trenink1`], 'odměna za 5 odpovědí');
@@ -1502,13 +1504,13 @@ const xago = (n) => Nest.addDays(XDAY, -n);
 // '' = žádný) nebo jinde (w); forest = druhy v lese
 const xmasSeed = ({ phase = 3, w = 'krmitko', forest = [], day = XDAY } = {}) => {
     const back = (n) => Nest.addDays(day, -n);
-    const base = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: 'pustik', got: back(30), hatched: back(25), grown: [], gn: Nest.GROW[2] + 2, boost: [], done: { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1), voda: back(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
+    const base = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: 'pustik', got: back(30), hatched: back(25), grown: [], gn: Nest.GROW[2] + 2, boost: [], done: { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1), voda: back(1), uklid: back(2) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
     const c = { 'e-prvni': base };
     if (phase !== '') {
         const egg = phase === 0 || phase === 'ready';
         // Hýlek roste rychleji (Nest.growOf('hyl'): vejce 3 dny, fáze 4/5/5/5)
         c.hyl = { ...JSON.parse(JSON.stringify(base)), eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', w, at: 2, name: egg ? '' : 'Červánek', hatched: egg ? '' : back(20), got: egg ? back(7) : back(25),
-            gn: phase === 'ready' ? Nest.growOf('hyl')[1] : egg ? 2 : phase >= 5 ? 75 : Nest.growOf('hyl')[phase] + 1, done: egg ? { teplo: back(1) } : { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1), voda: back(1) }, adult: phase >= 5 ? back(3) : '',
+            gn: phase === 'ready' ? Nest.growOf('hyl')[1] : egg ? 2 : phase >= 5 ? 75 : Nest.growOf('hyl')[phase] + 1, done: egg ? { teplo: back(1) } : { hlad: back(1), cistota: back(1), nalada: back(1), odpocinek: back(1), voda: back(1), uklid: back(2) }, adult: phase >= 5 ? back(3) : '',
             // Karta Vánočního vejce (oddíl 30) už odhalená, ať okno odhalení nezakryje líhnutí
             ...(egg ? { ke: { e: { d: back(2), s: 'krmitko', t: 'vzacna', v: 1 } } } : {}) };
     }

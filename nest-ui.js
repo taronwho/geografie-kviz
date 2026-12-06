@@ -370,9 +370,13 @@
     // Nepořádek v hnízdě (úklid čeká): obrázek stébel, větviček a pírek v řadě na mechu kolem nohou, za tvorem (souřadnice pozadí,
     // x, y, šířka, výška; icons/hnizdo/hnizdo-neporadek.webp, docs/OBRAZKY.md č. 1548); ve Vánočním krmítku o kus níž na seně
     const MESS_AT = [0.25, 0.56, 0.5, 0.046];
-    const messLayer = (place) => {
+    // Dlouho nevymetené hnízdo (Nest.DIRTY_AFTER dní): stejný obrázek ještě dvakrát, převrácený a posunutý, takže je vrstva hustá a širší
+    const MESS_HEAVY = [[-0.05, -0.012, 'hn-mess-flip'], [0.06, 0.01, '']];
+    const messLayer = (place, dirty = false) => {
         const [x, y, w, h] = MESS_AT;
-        return `<div data-nest-layer="neporadek" data-nest-mess aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${ART}/hnizdo-neporadek.webp" alt="" draggable="false" class="hn-mess absolute object-contain" ${at(x, place === 'krmitko' ? y + 0.07 : y, w, h)}></div>`;
+        const top = place === 'krmitko' ? y + 0.07 : y;
+        const img = (dx, dy, cls) => `<img src="${ART}/hnizdo-neporadek.webp" alt="" draggable="false" class="hn-mess ${cls} absolute object-contain" ${at(x + dx, top + dy, w, h)}>`;
+        return `<div data-nest-layer="neporadek" data-nest-mess${dirty ? ' data-nest-dirty' : ''} aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${dirty ? MESS_HEAVY.map(([dx, dy, cls]) => img(dx, dy, cls)).join('') : ''}${img(0, 0, '')}</div>`;
     };
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
     const MARKET_CATS = [
@@ -731,11 +735,12 @@
             const bp = buildPlaque(state, place);
             // Výzdoba za tvorem a nepořádek na mechu, když čeká úklid (oddíl 22)
             const mess = !sit && (v.extras || []).some(extra => extra.id === 'uklid' && !extra.today);
+            const dirty = mess && (v.extras || []).some(extra => extra.id === 'uklid' && extra.dirty);
             return `
                 <div data-nest-stage data-light="${tod}" data-nest-place="${place}" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
                     ${bg}
                     ${decoLayer(state, place)}
-                    ${mess ? messLayer(place) : ''}
+                    ${mess ? messLayer(place, dirty) : ''}
                     ${body}
                     ${place === 'krmitko' ? krmitkoFrontHtml(tod) : frontHtml(tod, place)}
                     ${christmas() ? decorHtml(place) : ''}
@@ -824,7 +829,7 @@
                 const card = EXTRA_CARD[x.id];
                 cards.push({
                     item: '', kind: x.id === 'uceni' ? 'learn' : 'extra', need: x.id, name: card.name, art: card.art, ready: !x.today,
-                    why: x.id === 'uceni' ? 'Na dnes je naučeno. Další otázka přijde za pár dní.' : 'Na dnes už hotovo.', effect: x.today ? 'Na dnes hotovo' : card.effect, free: x.id !== 'uceni'
+                    why: x.id === 'uceni' ? 'Na dnes je naučeno. Další otázka přijde za pár dní.' : 'Na dnes už hotovo.', effect: x.today ? 'Na dnes hotovo' : x.dirty ? 'Hodně nepořádku · hrozí paraziti' : card.effect, free: x.id !== 'uceni'
                 });
             }
             const joke = Nest.winterJoke(v.c, today());
@@ -1413,7 +1418,7 @@
                 // ať se vejde bez posouvání i s jídlem, hračkami a výzdobou podle druhu (oddíl 22)
                 const cat = MARKET_CATS.find(item => item.id === marketCat) || MARKET_CATS[0];
                 const chips = `<div role="tablist" aria-label="Druh zboží" class="flex shrink-0 gap-1">${MARKET_CATS.map(item => `<button type="button" role="tab" data-action="nest-market-cat" data-cat="${item.id}" aria-selected="${item.id === cat.id}" class="${item.id === cat.id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[11px] font-black leading-tight">${esc(item.label)}</button>`).join('')}</div>`;
-                body = `${chips}<div data-market-cat="${cat.id}" class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${Nest.MARKET_ITEMS.filter(id => !Nest.ITEMS[id].tone && cat.has(Nest.ITEMS[id])).map(id => {
+                body = `${chips}<div data-market-cat="${cat.id}" class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${Nest.marketItems(today()).filter(id => !Nest.ITEMS[id].tone && cat.has(Nest.ITEMS[id])).map(id => {
                     const item = Nest.ITEMS[id];
                     const afford = bal.feathers >= item.price;
                     return `<button type="button" data-action="nest-buy" data-item="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček${item.cure ? `, lék: ${Nest.ILLS[item.cure].name}` : ''}. Máš ${bal.items[id] || 0}`)}" class="hn-panel${item.cure ? ' hn-cure-ring' : ''} relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left ${afford ? '' : 'opacity-60'} short:min-h-[2.9rem]">
@@ -1809,9 +1814,17 @@
             const place = DECO_PLACE(here());
             const bal = Nest.balance(state);
             const placed = Object.fromEntries(Nest.decorOf(state, place).map(d => [d.id, d.slot]));
-            return Nest.DECO_IDS.map(id => {
+            // Vlastní ozdoby jako řádky s pozicemi; ostatní (jen ty, které teď Tržnice prodává, sezónní jen v sezóně) jako mřížka
+            // malých dlaždic s cenou, ať se okno vejde bez posouvání i s mnoha ozdobami
+            const buyable = Nest.DECO_IDS.filter(id => !(bal.items[id] > 0) && Nest.inSeason(id, today()));
+            const shop = buyable.length ? `<p class="hn-ink-2 mt-0.5 text-[11px] font-black uppercase tracking-wide">Koupit</p><div data-deco-shop class="grid grid-cols-4 gap-1.5">${buyable.map(id => {
                 const item = Nest.ITEMS[id];
-                const own = bal.items[id] > 0;
+                const ok = bal.feathers >= item.price;
+                return `<button type="button" data-deco-buy="${id}" data-deco-row="${id}" ${ok ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček. ${item.note}`)}" title="${esc(item.name)}" class="hn-panel flex flex-col items-center rounded-xl px-1 py-1 ${ok ? '' : 'opacity-60'}">${img(Nest.itemArt(id), 'h-9 w-9 object-contain')}<span class="hn-ink flex items-center gap-0.5 text-[12px] font-black tabular-nums">${feather('h-3.5 w-3.5')}${item.price}</span></button>`;
+            }).join('')}</div>` : '';
+            return Nest.DECO_IDS.filter(id => bal.items[id] > 0).map(id => {
+                const item = Nest.ITEMS[id];
+                const own = true;
                 const chips = own ? [...item.deco.map(slot => `<button type="button" data-deco-slot="${slot}" data-deco="${id}" aria-pressed="${placed[id] === slot}" class="${placed[id] === slot ? 'hn-tab-on' : 'hn-tab'} min-h-[2.5rem] rounded-xl px-2.5 text-[12px] font-black">${SLOT_NAMES[slot]}</button>`),
                     `<button type="button" data-deco-slot="" data-deco="${id}" ${placed[id] ? '' : 'disabled'} class="hn-tab min-h-[2.5rem] rounded-xl px-2.5 text-[12px] font-black disabled:opacity-40">Sundat</button>`].join('')
                     : `<button type="button" data-deco-buy="${id}" ${bal.feathers >= item.price ? '' : 'aria-disabled="true"'} class="${bal.feathers >= item.price ? BTN : BTN_SOFT} !min-h-[2.5rem] tabular-nums ${bal.feathers >= item.price ? '' : 'opacity-60'}">${feather('h-4 w-4')}${item.price}</button>`;
@@ -1820,7 +1833,7 @@
                     <span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">${esc(item.name)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-tight">${esc(own ? (placed[id] ? 'Visí v hnízdě' : 'Kam ji dáš?') : item.note)}</span></span>
                     <span class="flex shrink-0 flex-wrap justify-end gap-1">${chips}</span>
                 </div>`;
-            }).join('');
+            }).join('') + shop;
         };
         const openDecor = () => {
             const overlay = dialog('Výzdoba', `<div class="flex flex-col gap-1.5"><div data-nest-decor-list class="flex flex-col gap-1.5">${decorList()}</div>
@@ -1829,7 +1842,7 @@
                 const slot = event.target.closest('[data-deco-slot]');
                 if (!buy && !slot) return;
                 let result;
-                if (buy) result = Nest.buyItem(load(), buy.dataset.decoBuy);
+                if (buy) result = Nest.buyItem(load(), buy.dataset.decoBuy, today());
                 else result = Nest.placeDeco(load(), DECO_PLACE(here()), slot.dataset.deco, slot.dataset.decoSlot, now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
@@ -2042,7 +2055,7 @@
         // (Web Animations jen s transform, nová reakce plynule navazuje na rozběhnutou), oči jsou vrstvy přes tělo (šťastné, zavřené,
         // velké, pootevřené jedno oko) a efekty (noty, jiskry, bublina, pírko, obláček) jsou malé SVG a text ve vrstvě [data-nest-fx]
         // nad hlavou té sovy. Velikost efektů podle velikosti fáze. Při „omezit pohyb“ se nic nehýbe: oči, bubliny a efekty se jen
-        // prolnou na místě. Protřepání křídel (flap) prohodí masku scény za masku se zvednutými křídly a prolne vrstvu křídel.
+        // prolnou na místě. Protřepání křídel (flap) prohodí masku scény za masku se zvednutými křídly a přepne vrstvu křídel.
         const combos = new Map(); // id sovy → { n, at }
         const lastPet = new Map(); // id sovy → poslední reakce (stejná se hned neopakuje)
         const HOLD_MS = 520;
@@ -2098,7 +2111,9 @@
                 return list;
             };
             const timing = { duration: ms, easing: 'linear' };
-            wings.hnFlap = wings.animate(frames(on => ({ opacity: on })), { ...timing, id: 'hnWings' });
+            // visibility (ne opacity): opacity běží na vlákně kompozitoru, výměna masky na hlavním vlákně; při zatíženém telefonu se
+            // rozešly o snímek a pod zvednutými křídly problesklo světlo scény. Obě vlastnosti teď mění jeden přepočet stylu.
+            wings.hnFlap = wings.animate(frames(on => ({ visibility: on ? 'visible' : 'hidden' })), { ...timing, id: 'hnWings' });
             cutEl.animate(frames(on => ({ maskImage: masks[on], webkitMaskImage: masks[on] })), { ...timing, id: 'hnWings-maska' });
             return true;
         };
@@ -2905,7 +2920,7 @@
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}">Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}Koupit za ${item.price}</button></div>
                 </div>`, (event) => {
                 if (!event.target.closest('[data-buy-yes]')) return;
-                const result = Nest.buyItem(load(), id);
+                const result = Nest.buyItem(load(), id, today());
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 sound('nest');
@@ -2937,7 +2952,7 @@
         };
         // Dečka na zahřátí vejce (nebo lampička na uspání) rovnou z Hnízda bez cesty do Tržnice; true = koupeno
         const buyNow = (itemId = Nest.WARM_ITEM) => {
-            const result = Nest.buyItem(load(), itemId);
+            const result = Nest.buyItem(load(), itemId, today());
             if (!result.ok) { deps.showToast(result.reason); return false; }
             save(result.state);
             sound('nest');
@@ -3279,7 +3294,7 @@
                 const data = Nest.cardData(load(), item.id, today(), item.ck || '');
                 return data ? previewInto(box, { ...data, card: item.style }, item.style, `Sběratelská karta: ${data.name}`) : null;
             };
-            const binder = Binder.mount(scope, { items, draw, big, openText: 'Karta', onOpen, calm, page: albumPage[kind], icons: (el) => deps.renderIcons(el) });
+            const binder = Binder.mount(scope, { items, draw, big, openText: 'Karta', onOpen, calm, store: kind, page: albumPage[kind], icons: (el) => deps.renderIcons(el) });
             if (binder) scope.addEventListener('click', () => { albumPage[kind] = binder.page(); });
             return binder;
         };
@@ -4773,11 +4788,43 @@
                 const parts = Object.entries(g.i || {}).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`);
                 if (g.e && !eggs.some(egg => egg.id === g.e)) parts.push('vzácné vejce');
                 if (g.f) parts.push(`${g.f} peříček`);
-                if (parts.length && deps.showToast && !ctx.quiet) deps.showToast(`${game === 'kviz' ? 'Denní balíček do Hnízda' : 'Do Hnízda'}: ${parts.join(', ')}`);
+                if (parts.length && !ctx.quiet) {
+                    const title = game === 'kviz' ? 'Denní balíček do Hnízda' : 'Do Hnízda';
+                    if (!rewardPop(title, g)) { if (deps.showToast) deps.showToast(`${title}: ${parts.join(', ')}`); }
+                }
                 if (eggs.length && deps.showToast && !ctx.celebrate && !ctx.quiet) deps.showToast(eggs.map(egg => `${egg.title}: ${egg.name}`).join(' · '));
                 if (eggs.length && isHome(view) && root() && !busy) render();
                 return { ...g, eggs };
             } catch (error) { return null; }
+        };
+        // Odměna ze hry s ikonkami (přání hráče: hned vidět, co přesně přišlo): malá karta dole nad lištou, věci v ní naskočí jedna po
+        // druhé (fronta ikonek s počtem), po chvíli zmizí, klepnutí ji zavře hned. Další odměna nahradí předchozí. Bez DOMu vrací false
+        // (pak stačí textová hláška). Žádné inline styly (CSP): zpoždění naskočení přes style.setProperty.
+        const POP_MS = 3600;
+        let popTimer = 0;
+        const rewardPop = (title, g) => {
+            if (typeof document === 'undefined' || !document.body) return false;
+            const list = Object.entries(g.i || {}).filter(([id]) => Nest.ITEMS[id]).map(([id, n]) => ({ src: Nest.itemArt(id), n, name: Nest.ITEMS[id].name }));
+            if (g.e) list.push({ src: `${ART}/vejce-perite.webp`, n: 1, name: 'Vzácné vejce' });
+            if (g.f) list.push({ src: `${ART}/pericko.webp`, n: g.f, name: plural(g.f, 'peříčko', 'peříčka', 'peříček'), feather: true });
+            if (!list.length) return false;
+            const old = document.getElementById('nest-reward-pop');
+            if (old) old.remove();
+            clearTimeout(popTimer);
+            const box = document.createElement('div');
+            box.id = 'nest-reward-pop';
+            box.setAttribute('role', 'status');
+            box.className = 'hn-reward-pop fixed bottom-24 left-1/2 z-[70] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-white/95 px-3 py-2 text-center shadow-xl ring-1 ring-amber-200 dark:bg-slate-800/95 dark:ring-slate-600';
+            const shown = list.slice(0, 8);
+            box.innerHTML = `<p class="text-xs font-bold text-amber-800 dark:text-amber-200">${esc(title)}</p>
+                <div class="mt-1 flex flex-wrap items-end justify-center gap-1.5">${shown.map((x, i) => `<span class="hn-reward-item relative inline-flex h-11 w-11 items-center justify-center" data-pop-i="${i}" title="${esc(x.name)}"><img src="${esc(x.src)}" alt="" draggable="false" class="h-full w-full object-contain">${x.n > 1 ? `<span class="absolute -bottom-0.5 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-bold leading-4 text-white">×${x.n}</span>` : ''}</span>`).join('')}</div>
+                <span class="sr-only">${esc(list.map(x => (x.n > 1 && !x.feather ? `${x.name} ×${x.n}` : x.name)).join(', '))}</span>`;
+            box.querySelectorAll('[data-pop-i]').forEach(el => el.style.setProperty('--hn-pop-delay', `${0.12 + Number(el.dataset.popI) * 0.11}s`));
+            const close = () => { clearTimeout(popTimer); box.classList.add('hn-reward-pop-out'); setTimeout(() => box.remove(), 260); };
+            box.addEventListener('click', close);
+            document.body.appendChild(box);
+            popTimer = setTimeout(close, POP_MS + shown.length * 110);
+            return true;
         };
         // Oslava super vzácného vejce: nadpis podle důvodu (série, štěstí, svátek, lepší věc, turnaj), text s nápovědou, obrázek vejce
         const superNews = (state, egg) => {
@@ -4829,7 +4876,7 @@
                 const g = result.grant;
                 const eg = g.e ? result.state.c[g.e].eg : null;
                 if (isHome(view) && root() && !busy) render();
-                return { ...g, name: eg ? Nest.eggName(eg) : '', art: eg ? eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') : '' };
+                return { ...g, name: eg ? Nest.eggName(eg) : '', decoName: g.deco ? Nest.ITEMS[g.deco].name : '', art: eg ? eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') : '' };
             } catch (error) { return null; }
         };
 

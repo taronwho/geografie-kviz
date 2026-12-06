@@ -159,8 +159,15 @@
         vycerpani: { name: 'Vyčerpání', need: 'odpocinek', cure: 'decka', sign: 'Klimbá a má kruhy pod očima.' },
         ryma: { name: 'Rýma', need: 'teplo', cure: 'caj-s-medem', sign: 'Kýchá a potřebuje teplo.' },
         // Žízeň (od verze 6): 5 dní bez misky s vodou (robot bez olejíčku); lék je minerálka, lékárnička taky
-        zizen: { name: 'Žízeň', need: 'voda', cure: 'mineralka', sign: 'Má sucho v krku a nechce si hrát.' }
+        zizen: { name: 'Žízeň', need: 'voda', cure: 'mineralka', sign: 'Má sucho v krku a nechce si hrát.' },
+        // Paraziti (od PARASITE_FROM): hnízdo PARASITE_AFTER dní bez úklidu (potřeba navíc uklid, do té doby jen bonus bez postihu)
+        paraziti: { name: 'Paraziti', need: 'uklid', cure: 'vonave-bylinky', sign: 'Pořád se drbe, hnízdo je plné nepořádku a něco v něm leze.' }
     };
+    // Dlouho nevymetené hnízdo: od DIRTY_AFTER dní bez úklidu je nepořádku hodně (jen vzhled, varování), od PARASITE_AFTER dní
+    // tvor chytí parazity. Počítá se od úklidu, vylíhnutí, posledního vyléčení parazitů a nejdřív od PARASITE_FROM (nic zpětně).
+    const PARASITE_FROM = '2026-12-07';
+    const DIRTY_AFTER = 14;
+    const PARASITE_AFTER = 20;
     // Prahy dnů bez péče (oddíl 5 návrhu)
     const SICK_AFTER = 5;
     const END_AFTER = 14;
@@ -197,6 +204,8 @@
         decka: { name: 'Pletená dečka', need: 'teplo', cure: 'vycerpani', tier: 'lek', price: 12, note: 'Zahřeje vejce, vyléčí vyčerpání.' },
         'caj-s-medem': { name: 'Čaj s medem', cure: 'ryma', tier: 'lek', price: 12 },
         mineralka: { name: 'Čerstvá voda s minerály', cure: 'zizen', tier: 'lek', price: 12, note: 'Vyléčí žízeň.' },
+        // Lék na parazity: skutečné sýkorky modřinky a špačci si do hnízda nosí čerstvé voňavé bylinky (ochrana hnízda před parazity)
+        'vonave-bylinky': { name: 'Kytička z bylinek', cure: 'paraziti', tier: 'lek', price: 12, note: 'Vyžene parazity z hnízda. Sýkorky a špačci si do hnízda nosí čerstvé voňavé bylinky, třeba levanduli nebo řebříček. Vědci zkoumají, jestli tak odhánějí drobné parazity, jako jsou blechy a roztoči.' },
         lekarnicka: { name: 'Lékárnička', cure: '*', tier: 'better', note: 'Vyléčí jakoukoli nemoc.' },
         'zlaty-pamlsek': { name: 'Zlatý pamlsek', boost: 'owl', tier: 'better', note: 'Sovička vyroste o den navíc.' },
         vitaminy: { name: 'Vitamíny', boost: 'owl', tier: 'better', note: 'Sovička vyroste o den navíc.' },
@@ -225,6 +234,18 @@
         kaminky: { name: 'Kamínky', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hladké kamínky z potoka.' },
         lucernicka: { name: 'Lucernička', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, note: 'Malá lucernička se světýlkem.' },
         vlajecka: { name: 'Vlaječky', deco: ['nahore'], tier: 'deco', keep: true, price: 25, note: 'Řada barevných vlaječek.' },
+        // Tematická výzdoba (5. 12. 2026, docs/OBRAZKY.md oddíl 63): sezónní ozdoby jsou v Tržnici jen ve své sezóně (season: od–do,
+        // MM-DD, i přes Nový rok); celoroční kdykoli. Jinak je občas přinese Truhla Mudrlanta (CHEST_DECO), i mimo sezónu.
+        'pernikove-srdce': { name: 'Perníkové srdce', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 25, season: ['11-25', '01-06'], note: 'Perníkové srdíčko s polevou na stužce. V Tržnici o Vánocích.' },
+        sisky: { name: 'Šišky s mašlí', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, season: ['11-25', '01-06'], note: 'Dvě šišky s červenou mašlí a cesmínou. V Tržnici o Vánocích.' },
+        hvezdicky: { name: 'Hvězdičky', deco: ['nahore'], tier: 'deco', keep: true, price: 30, season: ['11-25', '01-06'], note: 'Řada zlatých papírových hvězdiček. V Tržnici o Vánocích.' },
+        'zvonek-zlaty': { name: 'Zlatý zvonek', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, season: ['11-25', '01-06'], note: 'Lesklý zvonek s mašlí. V Tržnici o Vánocích.' },
+        dyne: { name: 'Dýně', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, season: ['09-15', '11-15'], note: 'Malá oranžová dýně. V Tržnici na podzim.' },
+        listi: { name: 'Girlanda z listí', deco: ['nahore'], tier: 'deco', keep: true, price: 25, season: ['09-15', '11-15'], note: 'Barevné podzimní listí na provázku. V Tržnici na podzim.' },
+        kraslice: { name: 'Kraslice', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 25, season: ['03-01', '04-30'], note: 'Malované velikonoční vajíčko na mechu. V Tržnici na jaře.' },
+        musle: { name: 'Mušle', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, season: ['06-01', '08-31'], note: 'Mušle z mořské pláže. V Tržnici v létě.' },
+        hribek: { name: 'Hříbek', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hnědý hříbek s dubovým lístkem. Jen na ozdobu, nejí se.' },
+        lampion: { name: 'Lampion', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 30, note: 'Červený papírový lampion.' },
         // --- Oddíl 25 (docs/SOVICKA.md): materiál na stavbu dalších hnízd (MATERIALS, STAGES); nekupuje se, dávají ho hry, péče, Soví les
         // a strážce, nejvýš MAT_DAY_CAP kusů denně. Spotřebuje se stavbou (balance odečte postavené etapy state.bd).
         vetvicky: { name: 'Větvičky', mat: true, tier: 'mat', note: 'Na kostru nového hnízda.' },
@@ -765,6 +786,9 @@
         const days = needDays(state, c, need, today);
         return { id: need, ...NEEDS[need], ...(need === 'voda' ? WATER_NEED(c.sp) : {}), days, level: Math.max(0, 100 - 25 * days), today: c.done[need] === today };
     });
+    const dirtFrom = (c) => maxDay(PARASITE_FROM, c.done.uklid, c.hatched, c.cured.paraziti);
+    // Kolik dní se hnízdo neuklidilo (pro paraziti a silnou vrstvu nepořádku); 0 před PARASITE_FROM
+    const dirtDays = (state, c, today) => (c && c.hatched && today > PARASITE_FROM ? effDays(state, dirtFrom(c), today) : 0);
     const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...ILLS[id], since: c.sick[id] }));
     const neglect = (state, c, today) => effDays(state, lastCare(c), today);
     // Rod tvora pro texty: sovy (bez g) a slepice ženský, ostatní super vzácní tvorové mužský
@@ -1179,6 +1203,11 @@
                 const from = maxDay(c.done[need], startOf(c), c.cured[kind]);
                 const day = addEff(state, from, SICK_AFTER);
                 if (day <= today && (c.sick[kind] || '') < day) { c.sick[kind] = day; events.push({ kind: 'sick', id, ill: kind }); }
+            }
+            // Paraziti: mladý vylíhnutý tvor v hnízdě, které se PARASITE_AFTER dní neuklidilo
+            if (c.hatched && growth(c) < growOf(c.sp)[5]) {
+                const day = addEff(state, dirtFrom(c), PARASITE_AFTER);
+                if (day <= today && (c.sick.paraziti || '') < day) { c.sick.paraziti = day; events.push({ kind: 'sick', id, ill: 'paraziti' }); }
             }
             // Dospělá zůstane v hnízdě, dokud ji hráč nepošle do Sovího lesa; nic nepotřebuje a nikdy neodletí
             if (c.hatched && growth(c) >= growOf(c.sp)[5]) {
@@ -1653,6 +1682,8 @@
     // ctx: { today, id (týden truhly nebo pořadí zlaté), gold, seed, now }. Klíč truhla|… nebo zlata|…, takže jen jednou i na více zařízeních.
     // Vejce je běžné, někdy vzácné, výjimečně super vzácné; bez vejce nic, s plným skladem peříčka.
     const CHEST_EGG = { truhla: 0.25, zlata: 0.35 };
+    // Když vejce nepadne: šance na ozdobu, kterou hráč ještě nemá
+    const CHEST_DECO = { truhla: 0.15, zlata: 0.3 };
     const CHEST_RARE = { truhla: 0.2, zlata: 0.6 };
     const CHEST_SUPER = { truhla: 0.01, zlata: 0.03 };
     const chestReward = (input, ctx = {}) => {
@@ -1664,7 +1695,15 @@
         if (has(input.g, key)) return { state: input, grant: null };
         const state = clone(input);
         const seed = ctx.seed || ensureSeed(state);
-        if (rand(seed, `${key}|vejce`) >= CHEST_EGG[kind]) return { state: input, grant: null };
+        if (rand(seed, `${key}|vejce`) >= CHEST_EGG[kind]) {
+            // Bez vejce: tu a tam ozdoba do hnízda, kterou hráč ještě nemá (i mimo sezónu)
+            const have = balance(state).items;
+            const missing = DECO_IDS.filter(id => !(have[id] > 0));
+            if (!missing.length || rand(seed, `${key}|ozdoba`) >= CHEST_DECO[kind]) return { state: input, grant: null };
+            const deco = missing[Math.floor(rand(seed, `${key}|ktera`) * missing.length)];
+            const got = grant(state, key, today, { i: { [deco]: 1 } });
+            return got ? { state, grant: { key, ...got, deco } } : { state: input, grant: null };
+        }
         const content = {};
         const now = ctx.now || Date.now();
         const eggId = `h-${hash(`${seed}|${key}`).toString(36)}`;
@@ -1758,6 +1797,14 @@
 
     // --- Tržnice, sklad vajec, předání do dobrých rukou ---
     const MARKET_ITEMS = ITEM_IDS.filter(id => ITEMS[id].price);
+    // Sezónní zboží (season [od, do] jako MM-DD, může jít přes Nový rok): v Tržnici jen v sezóně; bez dne vždy
+    const inSeason = (id, today) => {
+        const sn = ITEMS[id] && ITEMS[id].season;
+        if (!sn || !isDay(today)) return true;
+        const md = today.slice(5);
+        return sn[0] <= sn[1] ? md >= sn[0] && md <= sn[1] : md >= sn[0] || md <= sn[1];
+    };
+    const marketItems = (today) => MARKET_ITEMS.filter(id => inSeason(id, today));
     const marketEggs = (state, today) => {
         const seed = state.seed || 'trh';
         return ['bezne', 'bezne', 'vzacne'].map((tier, i) => {
@@ -1765,9 +1812,10 @@
             return { id, tier, price: EGG_PRICE[tier], eg: eggSpec(seed, id, tier), sold: has(state.c, id) || has(state.x, id) };
         });
     };
-    const buyItem = (input, itemId) => {
+    const buyItem = (input, itemId, today = '') => {
         const item = ITEMS[itemId];
         if (!item || !item.price) return fail(input, 'Tohle se neprodává.');
+        if (!inSeason(itemId, today)) return fail(input, 'Tohle je v Tržnici jen ve své sezóně.');
         const state = clone(input);
         const bal = balance(state);
         if (bal.feathers < item.price) return fail(input, 'Nemáš dost peříček.');
@@ -2448,7 +2496,7 @@
     const extrasOf = (state, c, today) => {
         if (!youngAtHome(c) || inSit(state, today)) return [];
         return Object.keys(EXTRA_NEEDS).filter(id => c.done[id] === today || extraDue(state, c, id, today)).map(id => ({
-            id, ...EXTRA_NEEDS[id], today: c.done[id] === today
+            id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? { dirty: dirtDays(state, c, today) >= DIRTY_AFTER } : {})
         }));
     };
     const winterJoke = (c, today) => (isWinter(today) && youngAtHome(c) && c.sp === WINTER_LOVER ? WINTER_JOKE : '');
@@ -3605,8 +3653,8 @@
 
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
-        EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER,
-        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS,
+        EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, dirtDays,
+        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
