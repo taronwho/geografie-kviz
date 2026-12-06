@@ -734,6 +734,9 @@
         // Oddíl 32: balíčky karet (klíč odměny → den, karty, kdy a co hráč vybral)
         const bal = cleanPacks(v.bal);
         if (Object.keys(bal).length) state.bal = bal;
+        // Oddíl 32: Sbírka karet (klíč balíčku#pořadí → druh, styl, forma, den)
+        const sb = cleanCollection(v.sb);
+        if (Object.keys(sb).length) state.sb = sb;
         // Oddíl 24: luxusní karta za milník Alba stylů (klíč → den udělení, n ohlášená, u den použití, id tvora, s styl)
         const lx = cleanLux(v.lx);
         if (Object.keys(lx).length) state.lx = lx;
@@ -1894,10 +1897,69 @@
         if (free) { c.w = free; c.st = ''; grant(state, `bal|${key}`, today, { i: { [WARM_ITEM]: WARM_START } }); }
         state.start = state.start || today;
         state.bal[key] = { ...p, o: today, p: pick };
-        return { state, ok: true, id, place: free || 'sklad', sp, lux: (p.x && p.x[pick]) || '' };
+        // Všech 5 karet jde do Sbírky karet (oddíl 32)
+        fillCollection(state);
+        return { state, ok: true, id, place: free || 'sklad', sp, lux: (p.x && p.x[pick]) || '', cards: PACK_SIZE };
     };
     // Tvor z balíčku, který čeká ve skladu, ještě nevychladne: c.bal (i u starších záznamů, které vznikly z balíčku)
     const fromPack = (c) => Boolean(c && c.bal);
+
+    // --- Sbírka karet (oddíl 32, přání hráče 6. 12. 2026): otevřený balíček dá všech 5 karet do sbírky jako hotové karty dospělé
+    // podoby druhu (bez živého tvora); vejce si hráč dál vybírá jako dosud. state.sb: klíč `<klíč balíčku>#<pořadí karty>` →
+    // { sp druh, s styl, c forma sovy (jen když není Původní), d den otevření }. Styl losuje Cards.packCardRoll (šance podle vzácnosti
+    // tvora jako u běžných karet, bez pojistky; luxusní karta balíčku bal.x je ve sbírce rovnou luxusní). Forma: sova s barevnými
+    // formami podle skutečné četnosti (OWL_FORMS, bez vymyšlené Měsíční), ostatní druhy v původní barvě. Karty se uloží (nezmění je
+    // pozdější změna tabulek); balíčky otevřené před sbírkou se doplní zpětně při usazení stejným losem. Sloučení: klíče z obou zařízení,
+    // stejný klíč = dřívější den, pak menší zápis (ze semínka je stejný). Strop jako u balíčků (PACK_MAX × PACK_SIZE).
+    const SB_KEY = /^(liga|mistr|serie|dnes-serie|zlata)\|[a-z0-9-]{1,40}#[0-4]$/;
+    const SB_MAX = PACK_MAX * PACK_SIZE;
+    const sbForm = (seed, key, k, sp) => (OWL_FORMS[sp] && !isPaintSp(sp) ? pickWeighted(Object.entries(OWL_FORMS[sp]), rand(seed, `${key}|sbirka|${k}|forma`)) : 'puvodni');
+    // Karty otevřeného balíčku p: [[klíč, záznam]]
+    const packCollection = (seed, key, p) => (p && p.o ? p.c.map((sp, k) => {
+        const c = sbForm(seed, key, k, sp);
+        const roll = Cards.packCardRoll(seed, key, k, Cards.classOf(packTier(sp), COLORS[c].tier), (p.x && p.x[k]) || '');
+        return [`${key}#${k}`, { sp, s: roll.s, ...(c !== 'puvodni' ? { c } : {}), d: p.o }];
+    }) : []);
+    const cleanCollection = (raw) => {
+        const out = {};
+        if (!isObject(raw)) return out;
+        const list = Object.entries(raw).filter(([key, e]) => SB_KEY.test(key) && isObject(e) && SPECIES_IDS.includes(e.sp) && Cards.isCardStyle(e.s) && isDay(e.d));
+        for (const [key, e] of list.sort((a, b) => (a[1].d < b[1].d ? 1 : a[1].d > b[1].d ? -1 : a[0] < b[0] ? -1 : 1)).slice(0, SB_MAX)) {
+            out[key] = { sp: e.sp, s: e.s, ...(formsOf(e.sp).includes(e.c) && !isPaintSp(e.sp) ? { c: e.c } : {}), d: e.d };
+        }
+        return out;
+    };
+    const mergeCollection = (a, b) => {
+        const out = {};
+        for (const key of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) {
+            const list = [a && a[key], b && b[key]].filter(Boolean).sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : JSON.stringify(x) < JSON.stringify(y) ? -1 : 1));
+            out[key] = clone(list[0]);
+        }
+        return cleanCollection(out);
+    };
+    // Doplní karty všech otevřených balíčků, které ve sbírce ještě nejsou (i zpětně); vrací, kolik jich přibylo
+    const fillCollection = (state) => {
+        if (!state.bal || !Object.values(state.bal).some(p => p.o)) return 0;
+        const seed = ensureSeed(state);
+        let n = 0;
+        for (const [key, p] of Object.entries(state.bal)) {
+            for (const [k, e] of packCollection(seed, key, p)) {
+                if (state.sb && has(state.sb, k)) continue;
+                state.sb = state.sb || {};
+                state.sb[k] = e;
+                n++;
+            }
+        }
+        if (n) state.sb = cleanCollection(state.sb);
+        return n;
+    };
+    // Karty ve sbírce od nejvzácnějšího stylu, pak od nejvzácnějšího druhu, pak podle druhu a stylu:
+    // [{ key, sp, s, t (vzácnost stylu), c (forma), d }]
+    const SB_SP_TIER = { super: 2, vzacne: 1 };
+    const collectionList = (state) => Object.entries(state.sb || {}).filter(([, e]) => SPECIES[e.sp] && Cards.isCardStyle(e.s))
+        .map(([key, e]) => ({ key, sp: e.sp, s: e.s, t: Cards.tierOf(e.s), c: e.c || 'puvodni', d: e.d }))
+        .sort((a, b) => (Cards.tierIndex(b.t) - Cards.tierIndex(a.t)) || ((SB_SP_TIER[SPECIES[b.sp].tier] || 0) - (SB_SP_TIER[SPECIES[a.sp].tier] || 0))
+            || (SPECIES_IDS.indexOf(a.sp) - SPECIES_IDS.indexOf(b.sp)) || (Cards.styleNo(a.s) - Cards.styleNo(b.s)) || (a.key < b.key ? -1 : 1));
 
     // --- Půlnoční výzva (midnight.js, napojení app.js): Novoroční vejce jednou za Silvestr ---
     // Klíč odměny pulnoc|<rok Silvestra>, takže jen jednou i na více zařízeních (sloučení bere klíče odměn). ctx: { today, season (rok,
@@ -2701,6 +2763,9 @@
             const c = p.o && out.seed ? out.c[packId(out.seed, key)] : null;
             if (c && !c.hatched && c.sp !== p.c[p.p]) { c.sp = p.c[p.p]; c.eg = packEgg(out.seed, packId(out.seed, key), c.sp); }
         }
+        // Oddíl 32: Sbírka karet z obou zařízení (klíč balíčku#pořadí jednou, nic se nezdvojí)
+        const sb = mergeCollection(a.sb, b.sb);
+        if (Object.keys(sb).length) out.sb = sb;
         // Oddíl 24: luxusní karta za milník alba jen jednou (použitá na dvou zařízeních různě: platí dřívější, pak menší id tvora)
         const lx = mergeLux(a.lx, b.lx);
         if (Object.keys(lx).length) { out.lx = lx; luxReconcile(out); }
@@ -3874,6 +3939,33 @@
         };
     };
 
+    // Karta ze Sbírky karet (oddíl 32, ck 'b'): dospělá podoba druhu ve formě a stylu z balíčku, bez živého tvora. Jen skutečné údaje
+    // o druhu (jméno druhu, latinsky, fakt, talent druhu); vlastnosti, povaha a obor nejsou (žádný tvor je nezažil). Póza ze semínka
+    // a klíče karty, sériové číslo KÓD-RR-XXXX ze semínka a klíče, LIST Č. = pořadí karty ve sbírce podle dne.
+    const sbCardData = (state, key) => {
+        const e = state.sb && has(state.sb, key) ? state.sb[key] : null;
+        if (!e || !SPECIES[e.sp] || !Cards.isCardStyle(e.s)) return null;
+        const sp = SPECIES[e.sp];
+        const col = e.c && has(COLORS, e.c) ? e.c : 'puvodni';
+        const look = col === 'puvodni' ? e.sp : `${e.sp}~${col}`;
+        const seed = ensureSeedView(state);
+        const pose = Cards.poseOf(seed, `sb|${key}`, hasWings(e.sp));
+        const expr = Cards.poseExpr(pose);
+        let h = hash(`${seed}|${key}|sbirka|cislo`);
+        let tail = '';
+        for (let i = 0; i < 4; i++) { tail += SERIAL_ABC[h % SERIAL_ABC.length]; h = Math.floor(h / SERIAL_ABC.length); }
+        const order = Object.keys(state.sb).sort((a, b) => (state.sb[a].d < state.sb[b].d ? -1 : state.sb[a].d > state.sb[b].d ? 1 : a < b ? -1 : 1));
+        const t = TALENTS[e.sp];
+        return {
+            id: `sb|${key}`, sb: key, ck: 'b', name: sp.short, sp: e.sp, species: sp.name, short: sp.short, latin: LATIN[e.sp] || '', kind: sp.kind || '', fem: sp.g !== 'm',
+            tier: sp.tier, phase: 5, phaseName: phaseNames(e.sp)[5], adult: true, look, art: owlArt(look, 5),
+            pose, eyes: expr ? owlArt(look, 5, expr === 'mrk' ? 'zavrene' : expr) : '', wink: expr === 'mrk' ? owlArt(look, 5, 'mrk') : '', wings: pose.a === 'k' ? wingArt(look, 5) : '',
+            color: hasColors(e.sp) ? { id: col, name: COLORS[col].name, tier: COLORS[col].tier, hex: COLORS[col].hex, loc: COLORS[col].loc } : null,
+            hatched: e.d, serial: `${SPECIES_CODE[e.sp] || 'TVR'}-${e.d.slice(2, 4)}-${tail}`, ordinal: order.indexOf(key) + 1,
+            personality: '', persText: '', traits: { m: 0, o: 0, h: 0, p: 0 }, talent: t ? { name: t.name, text: t.text, stars: talentStars(0) } : null, obor: null, obory: [],
+            sentence: null, fact: sp.fact, sign: null, egg: 'Balíček karet', favs: [], card: e.s, wisdom: 0
+        };
+    };
 
     // --- Oddíl 25 (docs/SOVICKA.md): další hnízda ze stavby ---
     // Hráč sbírá materiál (větvičky, mech, chomáčky vlny) z her, péče, Sovího lesa a od strážce, nejvýš MAT_DAY_CAP kusů denně (strop
@@ -4016,6 +4108,8 @@
     // dřív (než karty existovaly, nebo na jiném zařízení před vydáním), dostane jeden los se stejnými pravidly (druh 'g') a jeho
     // dosavadní výchozí styl mu zůstane. Druhý los za milník nejvýš jednou. Vzpomínky se nelosují.
     const settleCards = (state, today) => {
+        // Oddíl 32: karty z balíčků otevřených před Sbírkou karet se doplní zpětně (stejný los)
+        fillCollection(state);
         // Oddíl 30: vzácné a super vzácné vejce dostane kartu, jakmile leží v hnízdě či v krmítku (i vejce z doby před kartami vajec)
         for (const id of Object.keys(state.c).sort()) {
             const c = state.c[id];
@@ -4042,6 +4136,8 @@
         const ka = { ...(state.ka || {}) };
         for (const c of Object.values(state.c)) for (const [style, day] of Object.entries((c.kr && c.kr.s) || {})) ka[style] = minDay(ka[style], day);
         for (const c of Object.values(state.c)) for (const x of Cards.extraList(c.ke)) ka[x.s] = minDay(ka[x.s], x.d);
+        // Oddíl 32: styly karet ze Sbírky karet jsou taky objevené (Album stylů, milník luxusní karty)
+        for (const e of Object.values(state.sb || {})) ka[e.s] = minDay(ka[e.s], e.d);
         if (Object.keys(ka).length) state.ka = Cards.cleanAlbum(ka);
         settleLux(state, today);
     };
@@ -4095,7 +4191,17 @@
         return { state, ok: true, style, tier: info.to, cost: info.cost };
     };
     // Album stylů karet hráče: styl → { day, id, ck } (u kterého tvora a na které jeho kartě ho hráč poprvé měl)
-    const cardAlbum = (state) => Cards.albumOf(state.c, state.ka || {});
+    // Oddíl 32: styl, který hráč má jen ve Sbírce karet, nese karta ze sbírky (sb = její klíč; dřívější den, pak menší klíč)
+    const cardAlbum = (state) => {
+        const out = Cards.albumOf(state.c, state.ka || {});
+        const list = Object.entries(state.sb || {}).filter(([, e]) => Cards.isCardStyle(e.s)).sort((a, b) => (a[1].d < b[1].d ? -1 : a[1].d > b[1].d ? 1 : a[0] < b[0] ? -1 : 1));
+        for (const [key, e] of list) {
+            const mine = out[e.s];
+            if (!mine) out[e.s] = { day: e.d, id: '', ck: '', sb: key };
+            else if (!mine.id && !mine.sb) { mine.sb = key; mine.day = minDay(mine.day, e.d); }
+        }
+        return out;
+    };
 
     // --- Oddíl 24: další cesty k Luxusní kartě (6. 12. 2026, rozhodnutí majitele) ---
     // 1) Milník Alba stylů: za 50 objevených neluxusních stylů (Cards.albumLuxCount, i vaječné styly) jednou luxusní karta. Udělí se při
@@ -4410,7 +4516,7 @@
         STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
-        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, openPack, packId, hasPack, fromPack,
+        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
         HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,

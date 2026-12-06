@@ -130,7 +130,8 @@
 
     // ----- 3. Výsledek: vejce vybraného tvora a kam šlo -----
     // place: 'nest' (hnízdo v dubu), další hnízdo (where = „u potoka“ apod.), nebo 'sklad'
-    const doneHtml = ({ card, place, where = '', egg = '', more = 0, lux = '' }) => {
+    // cards = kolik karet balíček dal do Sbírky karet v Albu (oddíl 32, všech 5); tlačítko data-pack-album otevře album na té záložce
+    const doneHtml = ({ card, place, where = '', egg = '', more = 0, lux = '', cards = 0 }) => {
         const text = place === 'sklad'
             ? 'Vejce čeká ve skladu v Hnízdě. Nevychladne a neroste, dokud mu neuvolníš místo v hnízdě.'
             : `Vejce už leží v hnízdě${where ? ` ${where}` : ''}. Mudrlant k němu přidal 2 dečky na zahřátí.`;
@@ -139,6 +140,8 @@
             <p class="hn-ink text-[15px] font-black leading-snug">Vybraný tvor: ${esc(card.name)}</p>
             <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(text)}</p>
             ${lux ? '<p data-pack-done-lux class="hn-ink text-[12.5px] font-black leading-snug">V dospělosti dostane luxusní kartu.</p>' : ''}
+            ${cards ? `<p data-pack-done-cards class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Všech ${cards} karet z balíčku přibylo do Sbírky karet v Albu.</p>
+            <button type="button" data-pack-album class="${BTN_SOFT} w-full"><i data-lucide="book-open" class="h-4 w-4"></i>Sbírka karet</button>` : ''}
             <div class="grid w-full ${more ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
                 ${more ? `<button type="button" data-pack-next class="${BTN_SOFT}">${packIcon('', 'h-6 w-[1.1rem] -my-1')}Další balíček</button>` : ''}
                 <button type="button" data-pack-close class="${BTN}"><i data-lucide="check" class="h-4 w-4"></i>Hotovo</button>

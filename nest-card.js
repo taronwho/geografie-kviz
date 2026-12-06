@@ -292,15 +292,17 @@
     const textsOf = (d) => {
         const f = (fem, masc) => (d.fem ? fem : masc);
         const egg = d.ck === 'e';
+        // Karta ze Sbírky karet (oddíl 32, ck 'b'): dospělý druh z balíčku karet, bez živého tvora
+        const pack = d.ck === 'b';
         const color = d.color && d.color.id !== 'puvodni'
             ? (d.color.tier === 'bezne' ? `barva ${d.color.name}` : `${COLOR_WORD[d.color.tier]} ${d.color.name}`)
             : d.color ? 'původní barva' : '';
         const sentence = d.sentence ? d.sentence.text : '';
         return {
             // Karta vejce (oddíl 30): den, odkdy vejce leží v hnízdě, a vzácnost vejce; po vylíhnutí poznámka, kdo se z něj vylíhl
-            hatchedWord: egg ? 'V hnízdě od' : f('Vylíhla se', 'Vylíhl se'), learnedWord: f('Naučila se v kvízu', 'Naučil se v kvízu'),
+            hatchedWord: egg ? 'V hnízdě od' : pack ? 'Z balíčku' : f('Vylíhla se', 'Vylíhl se'), learnedWord: f('Naučila se v kvízu', 'Naučil se v kvízu'),
             tier: egg ? d.tierWord : TIER_WORD[d.tier] || '', color, date: date(d.hatched), sentence,
-            note: egg ? (d.born ? `${d.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${d.born.name}.` : 'Co se z něj vylíhne?') : sentence || (d.favs.length ? `Má nejradši ${d.favs.join(' a ')}.` : ''),
+            note: egg ? (d.born ? `${d.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${d.born.name}.` : 'Co se z něj vylíhne?') : pack ? 'Sběratelská karta z balíčku karet.' : sentence || (d.favs.length ? `Má nejradši ${d.favs.join(' a ')}.` : ''),
             obor: d.obor ? `Obor ${d.obor.name}` : 'Obor zatím žádný', oborStars: d.obor ? starText(d.obor.stars) : '',
             talentLine: d.talent ? `${d.talent.name}` : '', talentText: d.talent ? d.talent.text : '',
             sign: d.sign ? d.sign.name : ''
@@ -956,7 +958,7 @@
         const red = (value) => ({ text: value, f: { family: fam('cormorant'), weight: 700, size: 29, color: RUBRIC } });
         const plain = (value) => ({ text: value, f: { family: fam('cormorant'), weight: 500, size: 29, color: INK } });
         const it = (value) => ({ text: value, f: { family: fam('cormorantItalic'), style: 'italic', weight: 500, size: 29, color: INK } });
-        const runs = d.ck === 'e' ? [red(t.hatchedWord), plain(` ${t.date}: ${d.fact}`)] : [red(t.hatchedWord), plain(` ${t.date} z vejce: ${d.egg}.`)];
+        const runs = d.ck === 'e' ? [red(t.hatchedWord), plain(` ${t.date}: ${d.fact}`)] : d.ck === 'b' ? [red(t.hatchedWord), plain(` ${t.date}.`)] : [red(t.hatchedWord), plain(` ${t.date} z vejce: ${d.egg}.`)];
         if (d.personality) runs.push(plain(' Povahou '), red(d.personality.toLowerCase()), plain(`, ${d.persText.charAt(0).toLowerCase()}${d.persText.slice(1)}`));
         if (d.talent) runs.push(plain(' Talent druhu '), red(d.talent.name), plain(`: ${d.talent.text.charAt(0).toLowerCase()}${d.talent.text.slice(1)}`));
         if (d.obor) runs.push(plain(' '), { img: A.topicRef, size: 36 }, red(`Obor ${d.obor.name}`), plain(` ${t.oborStars}.`));
