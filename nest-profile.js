@@ -80,7 +80,7 @@
                 return { kind, name, state: 'later', why: 'V dospělosti' };
             }
             const ev = Nest.extraView(state, id, kind);
-            if (ev) return { kind, name, state: 'have', tier: ev.roll.t, style: ev.roll.s };
+            if (ev) return { kind, name, state: 'have', tier: ev.tier, style: ev.style };
             if (kind === 'e') {
                 if (tier === 'bezne') return { kind, name, state: 'none', why: 'Jen vzácná vejce' };
                 return c.hatched ? { kind, name, state: 'missed', why: 'Bez karty' } : { kind, name, state: 'later', why: 'Po vložení do hnízda' };
@@ -301,7 +301,7 @@
             caption = `<p data-profile-caption class="hn-ink-2 flex flex-wrap items-center gap-1 text-[11px] font-bold leading-snug">${CardsUi.chip(tier)}<span>${esc(styleName(style))}</span></p>${pose ? `<p data-card-pose class="hn-ink text-[11px] font-bold leading-snug">${esc(pose)}</p>` : ''}`;
             const cv = main ? Nest.cardView(state, id, today) : null;
             const tool = (act, icon, label, primary = false, off = false) => `<button type="button" data-card-do="${act}" ${off ? 'disabled' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : 'btn-3d-light hn-soft'} hn-pf-tool flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center font-black disabled:opacity-50"><i data-lucide="${icon}" class="h-[18px] w-[18px]"></i><span class="hn-pf-tool-label">${esc(label)}</span></button>`;
-            tools = `<div data-card-tools class="flex gap-1.5">${tool('save', 'download', 'Stáhnout', false, true)}${tool('share', 'share-2', 'Sdílet', true, true)}${tool('odds', 'dices', 'Šance')}${main && cv ? `${tool('styles', 'layers', `Styly ${cv.owned.length}`)}${tool('polish', 'sparkles', 'Vyleštit')}` : ''}</div>`;
+            tools = `<div data-card-tools class="flex gap-1.5">${tool('save', 'download', 'Stáhnout', false, true)}${tool('share', 'share-2', 'Sdílet', true, true)}${tool('odds', 'dices', 'Šance')}${main && cv ? `${tool('styles', 'layers', `Styly ${cv.owned.length}`)}${tool('polish', 'sparkles', 'Vyleštit')}` : ''}${main ? '' : tool('polish', 'sparkles', 'Vyleštit')}</div>`;
         } else if (sel.state === 'now') {
             preview = `<div data-profile-now class="hn-pf-preview hn-pf-slot-now relative flex aspect-[5/7] flex-col items-center justify-center gap-1 overflow-hidden rounded-xl px-2 text-center"><span class="relative block h-[46%] w-[80%]">${opts.pic || ''}</span><span class="hn-ink text-[11px] font-bold leading-snug">Ukáže, jak teď vypadá. V každém věku si uložíš jednu kartu.</span></div>`;
             caption = `<p data-profile-caption class="hn-ink text-[12px] font-black leading-snug">Karta fáze ${esc(sel.name)}</p>`;

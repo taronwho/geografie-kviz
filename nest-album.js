@@ -102,7 +102,7 @@
     const eggGroupOf = (c) => (!c || c.hatched || !c.ke || !c.ke.e ? -1 : c.w === 'memory' ? 2 : 0);
     const seriesOf = (state, id) => {
         const c = state.c[id];
-        const out = Cards.extraList(c.ke).map(x => ({ id, ck: x.k, style: x.s, tier: Cards.tierOf(x.s) }));
+        const out = Cards.extraList(c.ke).map(x => { const style = Cards.extraStyle(x); return { id, ck: x.k, style, tier: Cards.tierOf(style) }; });
         if (c.hatched && c.sp) { const style = cardStyle(c, id); out.push({ id, ck: '', style, tier: Cards.tierOf(style) }); }
         return out;
     };
