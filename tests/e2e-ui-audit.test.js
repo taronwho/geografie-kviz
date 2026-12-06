@@ -105,7 +105,8 @@ const inspect = () => {
         const clamp = style.webkitLineClamp && style.webkitLineClamp !== 'none';
         if ((style.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) || (clamp && el.scrollHeight > el.clientHeight + 2)) out.clipped.push(`„${el.textContent.trim().slice(0, 30)}“`);
         const range = document.createRange();
-        for (const match of node.textContent.matchAll(/[^\s\-–·/]{4,}/gu)) {
+        // Zakryté místo [***] slovo není: zalomení u jeho závorky („…=“ / „[***]>“) je v pořádku
+        for (const match of node.textContent.matchAll(/[^\s\-–·/[\]]{4,}/gu)) {
             range.setStart(node, match.index);
             range.setEnd(node, match.index + match[0].length);
             const lines = new Set([...range.getClientRects()].filter(rect => rect.width > 0).map(rect => Math.round(rect.top)));

@@ -228,6 +228,49 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
         await context.close();
     });
 
+    // Oddíl 24: výjimečná luxusní karta v balíčku (1 % u každé karty): štítek na líci, věta pod kartami, ve výsledku věta o dospělosti;
+    // v dospělosti tvor luxusní kartu dostane a odhalí se jako Luxusní z losu (věta místo šance)
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        await t.test(`luxusní karta v balíčku (${viewport.width}×${viewport.height}, ${colorScheme})`, async () => {
+            const packs = { 'liga|2026-11': { d: Nest.addDays(DAY, -1), c: CARDS, x: { 0: 'zlato' } } };
+            const { context, tab, problems } = await open({ state: seeded({ packs }), viewport, colorScheme });
+            await tab.click('[data-action="nest-pack"]');
+            await tab.click('[data-pack-tear]', { force: true });
+            await tab.waitForSelector('#dialog-overlay [data-pack-cards]');
+            assert.equal(await tab.$$eval('[data-pack-slot] [data-pack-lux]', els => els.map(el => el.dataset.packLux).join()), 'zlato', 'jen jedna luxusní karta');
+            await flipActive(tab);
+            assert.match(await tab.textContent('[data-pack-slot="0"] .hn-pack-face'), /Běžný tvor\s*Luxusní karta\s*Sýček obecný/);
+            assert.match(await tab.textContent('[data-pack-say]'), /Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti\./);
+            await assertFits(tab, 'luxusní karta v balíčku');
+            await shot(tab, `luxus-${viewport.width}-${colorScheme}`);
+            await tab.click('[data-pack-pick]');
+            await tab.click('[data-pack-pick][data-sure]');
+            await tab.waitForSelector('#dialog-overlay [data-pack-done] [data-pack-done-lux]');
+            assert.match(await tab.textContent('[data-pack-done-lux]'), /V dospělosti dostane luxusní kartu\./);
+            await assertFits(tab, 'výsledek s luxusní kartou');
+            const s = await nestState(tab);
+            assert.equal(s.bal['liga|2026-11'].x[0], 'zlato');
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+    await t.test('luxusní karta z balíčku se v dospělosti odhalí (360×640, tmavě, s pohybem)', async () => {
+        const ago = (n) => Nest.addDays(DAY, -n);
+        const state = seeded({ packs: null });
+        state.c.tvor = { ...state.c.tvor, got: ago(90), hatched: ago(83), grown: [], gn: 70, adult: ago(1), w: 'forest', card: 'zlato', kr: { r: [{ k: 'd', d: ago(1), s: 'les', t: 'zakladni' }], v: 1, s: { les: ago(1), zlato: DAY }, x: [{ k: 'lux|bal|liga|2026-11', d: DAY, s: 'zlato' }] } };
+        const { context, tab, problems } = await open({ state, colorScheme: 'dark', motion: 'no-preference' });
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal="luxus"][data-kind="x"]', { timeout: 10000 });
+        assert.match(await tab.textContent('#dialog-overlay [data-card-reveal]'), /Luxusní karta: Pírko/);
+        assert.match(await tab.textContent('#dialog-overlay [data-reveal-info]'), /Luxusní karta z balíčku karet\./);
+        await tab.click('#dialog-overlay [data-reveal-flip]', { force: true });
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-phase="done"]', { timeout: 12000 });
+        await assertFits(tab, 'odhalení luxusní karty z balíčku');
+        await shot(tab, 'luxus-odhaleni');
+        await tab.waitForFunction(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).c.tvor.kr.x[0].v === 1);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('plné mistrovství tématu: po spuštění oslava a balíček v Hnízdě; okno Mistrovství ukazuje balíček u 5 hvězdiček', async () => {
         const learned = { zemepis: Array.from({ length: 300 }, (_, i) => `x${i}`) };
         const { context, tab, problems } = await open({ state: seeded({ packs: null }), entries: { 'mudrlant.learned': JSON.stringify(learned) }, home: true });

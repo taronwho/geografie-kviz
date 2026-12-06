@@ -361,16 +361,16 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         s = await nestState(tab);
         assert.equal(Nest.stored(s).length, 2);
         assert.equal(Nest.balance(s).feathers, 194 + Nest.RELEASE_FEATHERS[tier] - Nest.EGG_PRICE.bezne);
-        // Sklad: předat vejce do dobrých rukou s potvrzením
+        // Sklad: prodat vejce hře s potvrzením (oddíl 34)
         await tab.click('[data-action="nest-market-tab"][data-tab="sklad"]');
         await tab.waitForSelector('[data-market-tab="sklad"] [data-stored]');
         await assertFits(tab, 'Tržnice – sklad');
-        await tab.click('[data-stored="sklad-0"] [data-action="nest-sell"]');
-        await tab.click('#dialog-overlay [data-sell-yes]');
+        await tab.click('[data-stored="sklad-0"] [data-action="nest-sale"]');
+        await tab.click('#dialog-overlay [data-sale-yes]');
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         s = await nestState(tab);
         assert.equal(s.c['sklad-0'].w, 'memory');
-        assert.equal(s.c['sklad-0'].end, 'given');
+        assert.equal(s.c['sklad-0'].end, 'sold');
         // Šipka zpět: Tržnice → Hnízdo → Dnes
         await tab.click('#btn-home');
         await tab.waitForSelector('[data-nest-screen="nest"]');

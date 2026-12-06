@@ -359,6 +359,9 @@ test('nevymetené hnízdo: silný nepořádek od 14 dní, paraziti od 20 dní, l
     assert.equal(Nest.dirtDays(s, s.c.tvor, at(0)), 0);
     assert.equal(uklid(view(s, at(13)), at(13)).dirty, false);
     assert.equal(uklid(view(s, at(14)), at(14)).dirty, true, '14 dní: hodně nepořádku');
+    // Úrovně nepořádku na pohled: 4, 7, 14 a 20 dní (každá víc zanesená)
+    assert.deepEqual(Nest.MESS_LEVELS, [4, 7, 14, 20]);
+    assert.deepEqual([5, 7, 13, 14, 20].map(n => uklid(view(s, at(n)), at(n)).mess), [1, 2, 2, 3, 4]);
     const d19 = view(s, at(19));
     assert.deepEqual(Nest.sickList(d19.c.tvor).map(x => x.id), [], '19 dní bez postihu');
     const d20 = view(s, at(20));

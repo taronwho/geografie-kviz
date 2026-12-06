@@ -245,3 +245,42 @@ test('podmět úvodu: druh před názvem zůstane, popisná přístavka také, v
     // Otázka bez možností (na mapě) pojistku nepotřebuje
     assert.equal(core.leakFreeText('Hrají tu poznaňští fotbalisté.', { ...arenaQuestion, choices: undefined }, arena, sport), 'Hrají tu poznaňští fotbalisté.');
 });
+
+// --- Víc z úvodu článku přímo v otázce (buildQuestionTexts, rich): další věty zakryté jako popis, odpověď je ukáže celé ---
+test('bohatší otázka: další věty úvodu v otázce zakryté, věty s údaji z Fakt se přeskočí, nápověda Další věty dostane zbytek', () => {
+    const ctx = P.loadContext('fyzika');
+    const item = ctx.byId.get('Q8750');
+    const question = { type: 'name', title: 'Kdo je to?', showName: false, answerLabel: item.n, accepted: [item.n],
+        choices: [item, ...['Q937', 'Q935', 'Q307'].map(id => ctx.byId.get(id))].map(other => ({ id: other.q, label: other.n, correct: other === item })) };
+    const extract = 'Michael Faraday (22. září 1791 Newington Butts – 25. srpna 1867 Hampton Court) byl anglický fyzik a chemik, který významně přispěl k poznání elektromagnetismu a elektrochemie. '
+        + 'Mezi jeho hlavní objevy patří elektromagnetická indukce, diamagnetismus a zákony elektrolýzy. '
+        + 'Přestože měl jen základní vzdělání, stal se jedním z nejvlivnějších vědců v historii. '
+        + 'Faradayovy pokusy s magnetickým polem kolem vodiče s proudem položily základy pojmu elektromagnetického pole. '
+        + 'Roku 1831 objevil elektromagnetickou indukci. '
+        + 'Zjistil také, že magnetismus může ovlivnit světelné paprsky. '
+        + 'Jeho vynálezy elektromagnetických rotačních zařízení se staly základem technologie elektromotoru. '
+        + 'Jako chemik objevil benzen a zavedl názvosloví jako anoda, katoda, elektroda a iont.';
+    const fetched = core.processWikiText(extract);
+    const before = core.buildQuestionTexts(item, ctx, question, fetched, { rich: false });
+    const rich = core.buildQuestionTexts(item, ctx, question, fetched);
+    // Dřív jen popis, teď i další věty (celé, zakryté, bez letopočtu z Fakt)
+    assert.ok(rich.questionText.startsWith(before.questionText.trim()), rich.questionText);
+    assert.ok(rich.questionText.length > before.questionText.length + 150, rich.questionText);
+    assert.match(rich.questionText, /\[\*\*\*\] pokusy s magnetickým polem/);
+    assert.match(rich.questionText, /Zjistil také, že magnetismus může ovlivnit světelné paprsky\./);
+    assert.doesNotMatch(rich.questionText, /Faraday|1831|1791/);
+    assert.ok(rich.questionText.length <= 620 && /[.!?]$/.test(rich.questionText.trim()) && !/(…|\.\.\.)$/.test(rich.questionText.trim()), rich.questionText);
+    assert.deepEqual(P.leakedWords(rich.questionText, [item.n], ctx, ''), []);
+    // extra = ukázané věty bez zakrytí (výsledek je ukáže celé); přeskočená věta s rokem a zbytek jsou nápověda Další věty
+    assert.ok(rich.extra.includes('Faradayovy pokusy s magnetickým polem kolem vodiče s proudem položily základy pojmu elektromagnetického pole.'), rich.extra.join(' | '));
+    assert.ok(!rich.extra.some(sentence => /1831/.test(sentence)));
+    assert.ok(rich.extra.every(sentence => fetched.following.includes(sentence)));
+    assert.doesNotMatch(rich.moreText, /Zjistil také/);
+    // Stav „před“ (extend: false) a otázka zvláštního druhu zůstávají bez dalších vět
+    assert.deepEqual(core.buildQuestionTexts(item, ctx, question, fetched, { extend: false }).extra, []);
+    assert.deepEqual(core.buildQuestionTexts(item, ctx, question, fetched, { special: true }).extra, []);
+    // Dodatečné texty rozehrané otázky (retextRound): stejné věty, jméno nesprávné možnosti v textu se jen zakryje
+    const later = core.retextRound({ item, ctx, question, fetched: core.processWikiText(`${extract} Spolupracoval s Isaacem Newtonem na optice.`) });
+    assert.doesNotMatch(`${later.questionText} ${later.moreText}`, /Newton/);
+    assert.equal(later.origin, 'article');
+});

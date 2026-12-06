@@ -41,7 +41,9 @@ const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-ba
     // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
     ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`)];
 // Široké obrázky do scény (oddíl 52): vlaječky přes celou dutinu a nepořádek na mechu, oříznuté na obsah, bez čtvercového rámu
-const WIDE = ['predmet-vlajecka', 'hnizdo-neporadek'];
+// Girlandy (hvězdičky, listí) visí obloukem, jsou o něco vyšší než vlaječky
+const GARLANDS = ['predmet-hvezdicky', 'predmet-listi'];
+const WIDE = ['predmet-vlajecka', ...GARLANDS, 'hnizdo-neporadek'];
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les a Vánoční krmítko, oddíl 48) a panorama lesní cesty na šířku
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
@@ -134,7 +136,7 @@ test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na �
     for (const name of WIDE) {
         const info = webp(name);
         assert.equal(info.size[0], 640, `${name}: ${info.size}`);
-        assert.ok(info.size[0] / info.size[1] > 3, `${name}: oříznuté na obsah ${info.size}`);
+        assert.ok(info.size[0] / info.size[1] > (GARLANDS.includes(name) ? 2 : 3), `${name}: oříznuté na obsah ${info.size}`);
         assert.ok(info.alpha, `${name}: průhlednost`);
         assert.ok(info.bytes <= 40000, `${name}: ${info.bytes} B`);
     }

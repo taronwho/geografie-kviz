@@ -374,6 +374,80 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         });
     }
 
+    // Oddíl 24: luxusní karta za 50 objevených stylů. Do té doby v Albu stylů řádek s postupem; po milníku oslava (jednou), výběr
+    // dospělého tvora po 6 na stránce, karta se mu nasadí a odhalí jako Luxusní (věta místo šance). „Později“ = tlačítko v Albu stylů.
+    for (const [viewport, colorScheme, motion] of [[{ width: 360, height: 640 }, 'light', 'reduce'], [{ width: 390, height: 780 }, 'dark', 'no-preference']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}${motion === 'reduce' ? ' omezit pohyb' : ''}`;
+        await t.test(`luxusní karta za 50 stylů: postup, oslava, výběr tvora, odhalení (${label})`, async () => {
+            // Před milníkem: řádek s postupem pod počtem objevených stylů, album se pořád vejde
+            const before = await open({ viewport, colorScheme, reducedMotion: motion });
+            await openNest(before.tab);
+            await openAlbum(before.tab);
+            await before.tab.click('#dialog-overlay [data-card-album-open]');
+            await before.tab.waitForSelector('#dialog-overlay [data-binder="styly"] [data-binder-page]');
+            assert.equal(await before.tab.$eval('#dialog-overlay [data-card-album-lux]', el => el.dataset.cardAlbumLux), '30');
+            assert.equal((await before.tab.textContent('#dialog-overlay [data-card-album-lux]')).trim(), 'Objeveno 30 z 50: pak luxusní karta');
+            assert.ok(await before.tab.$eval('#dialog-overlay [data-card-album-lux] [data-progress]', el => el.style.width === '60%'));
+            await assertFits(before.tab, `${label}: album stylů s postupem`);
+            await shot(before.tab, `album-luxus-postup-${viewport.width}-${colorScheme}`);
+            assert.deepEqual(before.problems, []);
+            await before.context.close();
+            // 50 objevených stylů: oslava hned po otevření Hnízda
+            const state = seeded();
+            state.ka = Object.fromEntries(Cards.STYLE_IDS.filter(id => Cards.tierOf(id) !== 'luxus').slice(0, 50).map(id => [id, ago(3)]));
+            const { context, tab, problems } = await open({ state, viewport, colorScheme, reducedMotion: motion });
+            await openNest(tab);
+            await tab.waitForSelector('#dialog-overlay [data-lux-gift]', { timeout: 10000 });
+            assert.match(await tab.textContent('#dialog-overlay [data-lux-gift]'), /Objeveno 50 stylů karet!\s*Za odměnu dostáváš luxusní kartu\. Vyber dospělého tvora, který ji dostane\./);
+            await assertFits(tab, `${label}: oslava`);
+            await shot(tab, `luxus-oslava-${viewport.width}-${colorScheme}`);
+            // Později: oslava se už neukáže, karta čeká v Albu stylů
+            await tab.click('#dialog-overlay [data-lux-later]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            let s = Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo'))));
+            assert.deepEqual(s.lx, { 'lux|album50': { d: DAY, n: 1 } });
+            await openAlbum(tab);
+            await tab.click('#dialog-overlay [data-card-album-open]');
+            await tab.waitForSelector('#dialog-overlay [data-card-album-lux="ready"]');
+            await assertFits(tab, `${label}: album stylů, karta čeká`);
+            await tab.click('#dialog-overlay [data-card-album-lux="ready"]');
+            await tab.waitForSelector('#dialog-overlay [data-lux-pick]');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-lux-who]', els => els.length), 6, 'tvorové po 6 na stránce');
+            assert.ok(await tab.$('#dialog-overlay [data-lux-give][disabled]'));
+            await assertFits(tab, `${label}: výběr tvora`);
+            await tab.click('#dialog-overlay [data-lux-page-to="1"]');
+            await tab.waitForSelector('#dialog-overlay [data-lux-pick][data-lux-page="1"]');
+            const who = await tab.$eval('#dialog-overlay [data-lux-who]', el => el.dataset.luxWho);
+            await tab.click(`#dialog-overlay [data-lux-who="${who}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-lux-who="${who}"][aria-pressed="true"]`);
+            assert.match(await tab.textContent('#dialog-overlay [data-lux-give]'), /Dát kartu: /);
+            await assertFits(tab, `${label}: vybraný tvor`);
+            await shot(tab, `luxus-vyber-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-lux-give]');
+            // Odhalení jako Luxusní z losu, místo šance věta o odměně
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal="luxus"][data-kind="x"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-reveal-info]'), /Odměna za 50 objevených stylů karet\./);
+            await tab.click('#dialog-overlay [data-reveal-flip]', { force: true });
+            await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-phase="done"]', { timeout: 12000 });
+            await assertFits(tab, `${label}: odhalení luxusní karty`);
+            await shot(tab, `luxus-odhaleni-${viewport.width}-${colorScheme}`);
+            s = Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo'))));
+            const rec = s.lx['lux|album50'];
+            assert.equal(rec.id, who);
+            assert.equal(Cards.tierOf(rec.s), 'luxus');
+            assert.equal(s.c[who].card, rec.s, 'karta se tvorovi nasadila');
+            await tab.waitForFunction((id) => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).c[id].kr.x[0].v === 1, who);
+            // Do alba: luxusní styl je objevený, řádek milníku zmizel
+            await tab.click('#dialog-overlay [data-reveal-do="album"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="styly"] [data-binder-page]');
+            assert.equal(await tab.$('#dialog-overlay [data-card-album-lux]'), null);
+            assert.equal(await tab.$eval('#dialog-overlay [data-binder-page]:last-child [data-pocket="0"]', el => el.dataset.tier), 'luxus', 'luxusní styl na první kapse');
+            await assertFits(tab, `${label}: album stylů po milníku`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     await t.test('album: bez tvorů je prázdné, bez siluet', async () => {
         const state = seeded({ count: 0 });
         delete state.c.pryc;
