@@ -199,7 +199,7 @@
         const list = Nest.customAlbums(state);
         const rows = list.map(a => {
             const on = a.k.includes(ak);
-            return `<button type="button" data-zoom-act="pick" data-pick-album="${esc(a.id)}" aria-pressed="${on}" class="hn-book-pick-row"><span class="hn-book-dot hn-book-${esc(a.c)}" aria-hidden="true"></span><span class="min-w-0 flex-1 text-left" lang="cs">${esc(a.n)}</span><i data-lucide="${on ? 'check-circle-2' : 'circle'}" class="h-5 w-5 shrink-0"></i></button>`;
+            return `<button type="button" data-zoom-act="pick" data-pick-album="${esc(a.id)}" aria-pressed="${on}" class="hn-book-pick-row"><span class="hn-book-dot hn-book-${esc(a.c)}" aria-hidden="true"></span><span class="min-w-0 flex-1 text-left" lang="cs">${esc(a.n)}</span><i data-lucide="${on ? 'circle-check' : 'circle'}" class="h-5 w-5 shrink-0"></i></button>`;
         }).join('');
         return `<div data-zoom-pick class="hn-zoom-pick" role="group" aria-label="Přidat do alba">
             <p class="hn-book-sheet-title">Přidat do alba</p>

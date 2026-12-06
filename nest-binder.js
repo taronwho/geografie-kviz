@@ -96,8 +96,9 @@
         return `<div data-binder-page="${page}" class="hn-binder-page hn-binder-cols-${lay.cols}" role="group" aria-label="Strana ${page + 1}"><span class="hn-binder-holes" aria-hidden="true"><i></i><i></i><i></i></span>${cells}<span class="hn-page-no" aria-hidden="true">${page + 1}</span></div>`;
     };
     // Vyjmutá karta: zvětšená, otáčí se prstem (nest-tilt.js); dole zpět do alba a otevření karty (sdílení, styly, leštění)
-    // back = text a ikona tlačítka zpět (balíček karet: Zpět ke kartám); extra = další řádek tlačítek (Přidat do alba, Vyjmout z alba; data-zoom-act)
-    const zoomHtml = (item, openText, back = { text: 'Do alba', icon: 'book-open' }, extra = '') => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
+    // back = text a ikona tlačítka zpět (balíček karet: Zpět ke kartám); extra = další řádek tlačítek (Přidat do alba, Vyjmout z alba; data-zoom-act);
+    // openIcon = ikona tlačítka openText (u karty ze Sbírky karet Vyměnit kartu, oddíl 33b)
+    const zoomHtml = (item, openText, back = { text: 'Do alba', icon: 'book-open' }, extra = '', openIcon = 'layers') => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
         <div class="hn-zoom-dim" data-zoom-close></div>
         <div class="hn-zoom-stage">
             <div data-zoom-card data-tier="${esc(item.tier || '')}" class="hn-zoom-card${RARE.includes(item.tier) ? ' hn-pocket-rare' : ''}">
@@ -107,7 +108,7 @@
         <div class="hn-zoom-bar flex flex-col gap-2" data-zoom-bar>
             <div class="grid ${openText ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
                 <button type="button" data-zoom-close class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="${esc(back.icon)}" class="h-4 w-4"></i>${esc(back.text)}</button>
-                ${openText ? `<button type="button" data-zoom-open class="btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white"><i data-lucide="layers" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
+                ${openText ? `<button type="button" data-zoom-open class="btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white"><i data-lucide="${esc(openIcon)}" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
             </div>
             ${extra}
         </div>
@@ -159,7 +160,8 @@
     // openText (text tlačítka u vyjmuté karty), onOpen(item), calm() → „omezit pohyb“, page (začáteční list), cover ({ title, sub,
     // color }: titulní list a desky), lid (desky se při otevření otevřou), large (velké karty 2 × 2), reorder (přetahování),
     // onReorder(items) (nové pořadí po puštění karty), onDropTab(item, tabId) (karta puštěná na záložku vlastního alba),
-    // zoomExtra(item) → HTML řádku tlačítek u vyjmuté karty, onZoomAct(act, item, zoomEl, close)
+    // zoomExtra(item) → HTML řádku tlačítek u vyjmuté karty, onZoomAct(act, item, zoomEl, close),
+    // sbText / sbIcon (tlačítko u karty ze Sbírky karet, např. Vyměnit kartu, oddíl 33b; bez něj karta ze sbírky tlačítko nemá)
     const LONG_PRESS = 300;
     const EDGE = 28;
     const EDGE_WAIT = 520;
@@ -359,7 +361,9 @@
             if (!item || zoom) return;
             const holder = root.document.createElement('div');
             // Karta ze Sbírky karet (item.sb, oddíl 32) nemá živého tvora, takže bez tlačítka do okna karty
-            holder.innerHTML = zoomHtml(item, item.back || item.sb ? '' : opts.openText || '', undefined, opts.zoomExtra ? opts.zoomExtra(item) : '');
+            const extra = opts.zoomExtra ? opts.zoomExtra(item) : '';
+            holder.innerHTML = item.sb && !item.back ? zoomHtml(item, opts.sbText || '', undefined, extra, opts.sbIcon || 'layers')
+                : zoomHtml(item, item.back ? '' : opts.openText || '', undefined, extra);
             zoom = holder.firstElementChild;
             zoom.dataset.zoomKey = item.key;
             if (calm()) zoom.classList.add('hn-zoom-calm');

@@ -292,7 +292,7 @@
     const textsOf = (d) => {
         const f = (fem, masc) => (d.fem ? fem : masc);
         const egg = d.ck === 'e';
-        // Karta ze Sbírky karet (oddíl 32, ck 'b'): dospělý druh z balíčku karet, bez živého tvora
+        // Karta ze Sbírky karet (oddíl 32, ck 'b'): dospělý druh z balíčku karet, bez živého tvora; d.trade = karta z výměny (oddíl 33b)
         const pack = d.ck === 'b';
         // Karta koupená na burze (oddíl 34): ve sbírce s původem „Z burzy“
         const market = pack && d.from === 'burza';
@@ -302,9 +302,9 @@
         const sentence = d.sentence ? d.sentence.text : '';
         return {
             // Karta vejce (oddíl 30): den, odkdy vejce leží v hnízdě, a vzácnost vejce; po vylíhnutí poznámka, kdo se z něj vylíhl
-            hatchedWord: egg ? 'V hnízdě od' : market ? 'Z burzy' : pack ? 'Z balíčku' : f('Vylíhla se', 'Vylíhl se'), learnedWord: f('Naučila se v kvízu', 'Naučil se v kvízu'),
+            hatchedWord: egg ? 'V hnízdě od' : market ? 'Z burzy' : pack ? (d.trade ? 'Z výměny' : 'Z balíčku') : f('Vylíhla se', 'Vylíhl se'), learnedWord: f('Naučila se v kvízu', 'Naučil se v kvízu'),
             tier: egg ? d.tierWord : TIER_WORD[d.tier] || '', color, date: date(d.hatched), sentence,
-            note: egg ? (d.born ? `${d.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${d.born.name}.` : 'Co se z něj vylíhne?') : market ? 'Sběratelská karta koupená na burze.' : pack ? 'Sběratelská karta z balíčku karet.' : sentence || (d.favs.length ? `Má nejradši ${d.favs.join(' a ')}.` : ''),
+            note: egg ? (d.born ? `${d.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${d.born.name}.` : 'Co se z něj vylíhne?') : market ? 'Sběratelská karta koupená na burze.' : pack ? (d.trade ? 'Sběratelská karta z výměny s kamarádem.' : 'Sběratelská karta z balíčku karet.') : sentence || (d.favs.length ? `Má nejradši ${d.favs.join(' a ')}.` : ''),
             obor: d.obor ? `Obor ${d.obor.name}` : 'Obor zatím žádný', oborStars: d.obor ? starText(d.obor.stars) : '',
             talentLine: d.talent ? `${d.talent.name}` : '', talentText: d.talent ? d.talent.text : '',
             sign: d.sign ? d.sign.name : ''

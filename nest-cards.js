@@ -272,6 +272,25 @@
         if (p.a === 'v') return 'Kouká velkýma očima! Taková karta je vzácná.';
         return '';
     };
+    const GONE_KEY = /^[a-z0-9-]{1,60}$/;
+    const GONE_MAX = 40;
+    const cleanGone = (raw) => {
+        const g = [];
+        if (Array.isArray(raw)) for (const item of raw.slice(-GONE_MAX)) if (isObject(item) && GONE_KEY.test(item.k) && isCardStyle(item.s) && isDay(item.d) && !g.some(e => e.k === item.k)) g.push({ k: item.k, s: item.s, d: item.d, ...(item.b === 1 ? { b: 1 } : {}), ...(item.a === 1 ? { a: 1 } : {}) });
+        return g.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : 1));
+    };
+    // Sloučení odešlých karet: po klíčích, návrat (b) na kterémkoli zařízení platí
+    const mergeGone = (x, y) => {
+        const out = [];
+        for (const item of [...(x || []), ...(y || [])]) {
+            const have = out.find(e => e.k === item.k);
+            if (!have) out.push({ ...item });
+            else if (item.b === 1) have.b = 1;
+        }
+        return out;
+    };
+    // Styly, které karta teď opravdu má (bez odešlých výměnou); po clean je to přímo kr.s
+    const ownedStyles = (kr) => Object.keys((kr && kr.s) || {});
     const clean = (raw) => {
         if (!isObject(raw)) return null;
         const out = {};
@@ -312,6 +331,13 @@
             for (const e of b) if (!e.z && out.s && out.s[e.s] && !later(e.s, e.d)) delete out.s[e.s];
             if (out.s && !Object.keys(out.s).length) delete out.s;
         }
+        // g = karty, které odešly výměnou s kamarádem (docs/SOVICKA.md oddíl 33b): { k klíč nabídky, s styl, d den, b 1 = vrátila se
+        // z úschovy }. Styl bez b ve sbírce karty není (ani po sloučení se starší kopií), dokud ho karta nezíská znovu později (los,
+        // leštění nebo luxusní karta s pozdějším dnem). Pojistka a Album stylů se nemění.
+        const g = cleanGone(raw.g);
+        if (g.length) out.g = g;
+        for (const e of g) if (!e.b && out.s && out.s[e.s] && ![...(out.r || []), ...(out.l || []), ...(out.x || [])].some(item => item.s === e.s && item.d > e.d)) delete out.s[e.s];
+        if (out.s && !Object.keys(out.s).length) delete out.s;
         return Object.keys(out).length ? out : null;
     };
     // Karty tvora, které jsou teď na burze nebo prodané (aktivní záznam b bez návratu): [{ k, s, d, p }]
@@ -346,8 +372,8 @@
             if (e.z) have.z = maxDay(have.z, e.z);
             if (e.p) have.p = maxDay(have.p || '', e.p);
         }
-        // Styly karty se sjednotí z obou zařízení i se styly, které jedno zařízení schovalo (clean je podle b schová znovu)
-        return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], x: lx, v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0), b: Object.values(bm) });
+        // Styly karty se sjednotí z obou zařízení i se styly, které jedno zařízení schovalo (clean je podle b a g schová znovu)
+        return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], x: lx, v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0), b: Object.values(bm), g: mergeGone(x.g, y.g) });
     };
 
     // ----- Karty navíc (c.ke, oddíl 30): { e | f1–f4: { d den, s styl, t vzácnost, p pojistka, v 1 = hráč viděl odhalení, o póza } } -----
@@ -559,7 +585,7 @@
         TIERS, TIER_IDS, tierIndex, tierName, backOf, BACK_SHINE, BACK_LOGO, STYLE_TIER, STYLE_NO, STYLE_IDS, tierOf, stylesIn, CLASSES,
         EGG_STYLE_TIER, EGG_STYLE_NO, EGG_STYLE_IDS, isEggStyle, isCardStyle, styleNo, eggStylesIn, EXTRA_KINDS, cleanExtras, mergeExtras, extraList,
         eggClass, EGG_CLASS_NAME, EGG_POOL, eggPoolChances, eggChances, rollExtra, pickTier, classOf, PITY, POLISH_COST, POLISH_TOP, POLISH_DAYS, QUEST_DAYS,
-        OPTIONS, POSE_CHANCE, poseOf, cleanPose, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash,
+        OPTIONS, POSE_CHANCE, poseOf, cleanPose, GONE_MAX, cleanGone, mergeGone, ownedStyles, poseExpr, poseNote, clean, merge, rollsOf, pityOf, chancesFor, roll, legacyStyle, previewStyle, bestTier, unseen, polishInfo, cleanAlbum, albumOf, isStyle, fmt, hash,
         LUX_ALBUM, LUX_ALBUM_KEY, LUX_PACK, LUX_KEY, albumLuxCount, luxStyle, packLux, luxUnseen, packCardRoll, marketCards
     };
 });
