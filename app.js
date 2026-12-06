@@ -14567,7 +14567,10 @@
                 on: () => Boolean(Nest.TRADE_ON || tradeForced()), signed: () => Boolean(signedUser()),
                 avatar: (player) => avatarHtml(player, 'h-9 w-9 text-lg'),
                 friends: () => Social.friendsList(), send: (body) => Social.nestGiftSend(body), inbox: () => Social.nestGiftInbox(),
-                claim: (id) => Social.nestGiftClaim(id), decline: (id) => Social.nestGiftDecline(id)
+                claim: (id) => Social.nestGiftClaim(id), decline: (id) => Social.nestGiftDecline(id),
+                // Výměna dvou tvorů (blok 56): tvorové přítele z jeho Hnízda v účtu, nabídka, přehled, přijetí, odmítnutí či zrušení
+                items: (friend) => Social.nestTradeItems(friend), offer: (body) => Social.nestTradeOffer(body), trades: () => Social.nestTradeInbox(),
+                accept: (body) => Social.nestTradeAccept(body), close: (id) => Social.nestTradeClose(id)
             } : null,
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
             // vezme nest-ui.js záložní otázku z nest.js

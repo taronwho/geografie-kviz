@@ -1481,7 +1481,7 @@ okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (odd
   zavolá `giftOut`: tvor se stane vzpomínkou (`w: 'memory'`, `end: 'gift'`, `gk` = klíč daru, `kd` = komu), ve Vzpomínkách
   „Darováno: Petr“, v Albu sbírky zůstane. Chyba serveru (limit, ne přítel, výpadek) se ukáže v okně a tvor zůstane. Byl-li tvor
   parťákem nebo strážcem, role se uvolní.
-- **Schránka Dárky** (okno Víc, řádek „Dárky od přátel“): dárky na cestě ke mně (Přijmout / Odmítnout) a moje dary, které nikdo
+- **Schránka Dárky** (okno Víc, dlaždice „Dárky“ vedle „Výměny“): dárky na cestě ke mně (Přijmout / Odmítnout) a moje dary, které nikdo
   nepřijal (odmítnuté nebo po 30 dnech nevyzvednuté: Vzít zpět), po 2 na stránce. Přijetí: nejdřív `nest_gift_claim` na serveru,
   pak `giftIn`; vejce jde do skladu (i nad limit, nevychladne), dospělý do Sovího lesa. Tvor si nese `dr` (den, kdy přišel)
   a `od` (od koho). Odmítnutý dárek se vrátí dárci do jeho schránky, ten si ho vezme zpět (`giftBack`, vzpomínka ožije).
@@ -1515,8 +1515,87 @@ okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (odd
   (příjemce přijme, dárce vezme zpět; řádek se zamkne, takže obojí naráz nejde), `nest_gift_decline(p_id)`. Stav `expired`
   počítá `nest_gift_json` (na cestě déle než 30 dní). **Před zapnutím**: spustit blok 55, zvýšit `schema_version()` na 55 spolu
   s `REQUIRED_SCHEMA` v `app.js`, přidat dary do `export_my_data` a přepnout `TRADE_ON` na `true`.
-- **Výměna dvou tvorů naráz** (nabídka za nabídku) se zatím nedělá. Kdyby byla potřeba: tabulka `nest_trades` s dvěma klíči
-  a stavy offered | accepted | declined | cancelled, příjemce při přijetí vybere protidar, server obě strany přepíše v jedné
-  transakci a obě aplikace pak tvory srovnají stejně jako u daru (`reconcileGifts`). Limity a potvrzení by platily stejné.
 - **Otevřené otázky pro majitele**: limity (3 dary denně, 30 dní zákaz dalšího darování, 30 dní na vyzvednutí, 20 dárků ve
-  schránce), zda chce i výměnu dvou tvorů naráz a zda smí darovat i mladší tvor.
+  schránce) a zda smí darovat i mladší tvor.
+
+### 33b. Výměna dvou tvorů (rozhodnutí majitele 6. 12. 2026, za stejným vypínačem)
+
+Tvor za tvora (nebo vejce) mezi dvěma přáteli, stejný vypínač `Nest.TRADE_ON` i vývojářský přepínač `mudrlant.dev.vymeny`.
+Logika `nest.js` (oddíl „Výměna dvou tvorů“), okna `nest-ui.js` (`openTrade`, `openTrades`), položka v Další `nest-profile.js`
+(`moreItems`, id `trade`), volání serveru `social.js` (`nestTrade*`), napojení `app.js` (`deps.trade.items/offer/trades/accept/close`),
+SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a `tests/e2e-nest-vymena.test.js`.
+
+- **Postup u A (nabízí)**: profil tvora › Další › **Vyměnit s kamarádem** › výběr přítele (jen přijatá přátelství, po 4) ›
+  **Co chceš za to?**: tvorové přítele po 4 na stránce (mřížka 2 × 2) ze serverové kopie jeho Hnízda (`nest_trade_items` čte
+  `bonus_progress.data.hnizdo.c` přítele stejně jako dar čte Hnízdo dárce), nebo **Ať vybere kamarád** › potvrzení Dáš ⇄ Dostaneš
+  („Pro: Petr. Než odpoví, nejdéle 7 dní, bude Hůhů v úschově.“) › **Nabídnout**. Vzácný tvor (legendární, sváteční, super) má
+  zaškrtávátko **Opravdu chci vyměnit**.
+- **Úschova**: teprve úspěšné `nest_trade_offer` zavolá `tradeOut`: tvor se stane vzpomínkou `end: 'trade'` s klíčem nabídky
+  (`gk`) a jménem přítele (`kd`), ve Vzpomínkách „Výměna: Petr“. Nejde ho tak mezitím darovat, prodat ani nabídnout podruhé. Chyba
+  serveru tvora nechá.
+- **Okno Výměny** (Víc, dlaždice **Výměny** vedle **Dárky**, obě v jedné řadě, ať se Víc vejde na 360×640): nabídky pro mě
+  („Od: Petr“, „Chce: Sýkorka“ s obrázkem, nebo „Vybereš, co dáš“; **Odmítnout** / **Vyměnit**) a moje čekající nabídky („Pro: Eva ·
+  čeká na odpověď“, **Zrušit nabídku**), po 2 na stránce. Vyměnit: když A chce konkrétního tvora, rovnou potvrzení; jinak výběr
+  vlastního vejce ze skladu nebo dospělého z lesa (`Nest.tradeable`, po 4) a potvrzení. Po přijetí `tradeOut` (můj tvor) a `tradeIn`
+  (tvor od přítele do lesa či do skladu, `dr` a `od` jako u daru).
+- **Server, jedna atomická funkce** `nest_trade_accept(p_id, p_key, p_creature)`: řádek výměny `for update`, zámek hráče
+  (`pg_advisory_xact_lock`), kontrola stavu, platnosti (7 dní), přátelství, přání A (`want_id`), tvora B z jeho Hnízda v účtu, a obě
+  strany zapíše naráz (`status = 'accepted'`, `back_key`, `back_creature`, `back_payload`). Unikátní `(to_id, back_key)` a kontrola
+  „odešel dřív, než se Hnízdo uložilo“ (`created_at`/`done_at` > `bonus_progress.updated_at`) brání dát jednoho tvora do dvou výměn.
+- **Idempotentní klíče**: klíč nabídky `tradeKey` = `<id>-t<otisk semínka, id, dne příchodu a dne návratu tz>` (jiný než u daru,
+  stejný na všech zařízeních), server `unique (from_id, offer_key)`; tvor, který přijde z výměny, pevný klíč odměny
+  **`vymt|<id výměny>`**; návrat nevyřízené nabídky **`vymtz|<id výměny>`**. Id přijatého tvora jako u daru (`incomingId`), jen
+  vlastní vzpomínka z téže výměny se nepřepíše (kolize id obou tvorů).
+- **Srovnání** při každém otevření okna (`reconcileTrades`): moje nabídky `out` (offered/accepted: tvor do úschovy i na zařízení,
+  které o nabídce neví; accepted: tvor od přítele; declined/cancelled/expired: návrat `tradeBack`, tvor dostane `tz` = den návratu)
+  a přijaté `acc` (můj tvor pryč, tvor od A u mě). Sloučení zařízení (`mergeCreature`): konce `gift`, `trade` a `sold` jsou trvalé
+  (`GONE_ENDS`), ožije jen tvor s novějším přesunem a `dr` (znovu přišel) nebo `tz` (vrátil se z nevyřízené výměny). Vrácení daru
+  (`giftBack`) teď také zapíše `tz`, takže vrácený dar po sloučení se starou vzpomínkou zůstane doma.
+- **Pravidla jako u daru**: jen přátelé, vejce ze skladu nebo dospělý z lesa, 30 dní od příchodu (dárek či výměna) nejde vyměnit,
+  vzácné s potvrzením. Navíc: **3 nabídky denně** (`TRADE_DAY_MAX`, počítá se zvlášť od darů), najednou nejvýš **5 otevřených
+  nabídek**, u příjemce nejvýš 20, nabídka platí **7 dní** (`TRADE_EXPIRE_DAYS`, pak se tvor vrátí).
+- **SQL blok 56** (nenasazený, `if not exists` / `or replace`): tabulka `nest_trades` (`offer_key`, `creature_id`, `kind`, `payload`,
+  `want_id`, `status` offered | accepted | declined | cancelled, `back_*`, RLS: čtou jen oba hráči, píší jen funkce); funkce
+  (security definer, jen `authenticated`): `nest_trade_items(p_friend)`, `nest_trade_offer(p_to, p_key, p_creature, p_want)`,
+  `nest_trade_accept(p_id, p_key, p_creature)`, `nest_trade_close(p_id)` (příjemce odmítne, nabízející zruší), `nest_trade_inbox()`
+  (in, out, acc, today, open, limit); pomocné `nest_trade_item`, `nest_trade_friends`, `nest_trade_json` klient volat nemůže.
+  Blok je vyzkoušený na PostgreSQL 16 s náhradními tabulkami (nabídka, dvakrát stejný klíč, mladý tvor, cizí hráč, přání, přijetí
+  jiným tvorem, opakované přijetí, jeden tvor do dvou výměn, odmítnutí). **Před zapnutím**: spustit bloky 55 a 56, `schema_version()`
+  na 56 spolu s `REQUIRED_SCHEMA`, přidat dary i výměny do `export_my_data`, `TRADE_ON = true`.
+
+## 34. Prodej tvorů hře (6. 12. 2026)
+
+Rozhodnutí majitele: hráč může prodat **dospělého tvora ze Sovího lesa** nebo **vejce ze skladu** hře za peříčka a materiál na stavbu
+hnízd (oddíl 25). Funguje v zařízení **bez serveru a bez vypínače** (je to jen jiný konec tvora, jako vypuštění; zneužít ho nejde,
+protože koupit a prodat se nevyplatí a materiál má denní strop). Logika `nest.js` (oddíl „Prodej hře“: `saleOffer`, `sale`), okno
+`nest-ui.js` (`confirmSale`), položka v Další `nest-profile.js` (id `sale`), testy `tests/nest-prodej.test.js`
+a `tests/e2e-nest-prodej.test.js`.
+
+- **Kde**: profil tvora › Další › **Prodat** („Za 82 peříček a 5 kusů materiálu na stavbu. Vzpomínka zůstane.“) a v Tržnici › Sklad
+  tlačítko s peříčkem a cenou u každého vejce. Pro vejce ve skladu nahrazuje dřívější **Předat do dobrých rukou** (stejná peříčka,
+  navíc materiál); Předat zůstává pro mladé tvory doma a vejce u babičky.
+- **Potvrzení** (`data-sale-confirm`): obrázek, „Hůhů odejde natrvalo. Ve Vzpomínkách zůstane „Prodáno“. Vrátit to nejde.“, rámeček
+  **Dostaneš** (peříčka a každý materiál s obrázkem a počtem) a věta proč („Běžný tvor, moudrost 5.“, případně kolik kusů je
+  v peříčkách). Vzácný tvor (legendární, sváteční, super) má zaškrtávátko **Opravdu chci prodat**. Nechat si vrací do profilu.
+- **Konec**: vzpomínka `w: 'memory'`, `end: 'sold'` („Prodáno“), v Albu sbírky tvor zůstane; parťák a strážce se uvolní. Odměna pod
+  pevným klíčem `prodat|<id tvora>` (podruhé ani po sloučení nic); sloučení prodaného tvora nevrátí (`GONE_ENDS`).
+
+**Ceník** (`SALE_EGG`, `SALE_ADULT`; vzácnost = `giftSpecial`, jinak úroveň vejce):
+
+| Vzácnost | Vejce ze skladu | Dospělý z lesa |
+|---|---|---|
+| Běžné | 20 peříček + 2 kusy materiálu | 70 peříček + 4 kusy |
+| Vzácné | 60 + 3 | 110 + 6 |
+| Super vzácné | 150 + 5 | 170 + 10 |
+| Sváteční | 170 + 6 | 200 + 12 |
+| Legendární | 200 + 8 | 250 + 15 |
+
+- **Moudrost dospělého** (oddíl 26): +3 peříčka za každou úroveň nad 1 (`SALE_WISDOM_F`, úroveň 10 = +27) a +1 kus materiálu za každé
+  3 úrovně (úroveň 4, 7 a 10). Styl karty cenu nemění (karta je ozdoba a cena tak zůstane předvídatelná).
+- **Materiál**: jde na rozestavěnou etapu, vždy ten, kterého chybí nejvíc (kostra lípy tedy hlavně větvičky). Z prodeje nejvýš
+  **15 kusů denně** (`SALE_MAT_DAY`, zvlášť od her); co je nad strop, a když už stojí obě hnízda všechno, dostane hráč jako
+  **2 peříčka za kus** (`SALE_MAT_FEATHERS`).
+- **Rovnováha**: vejce za stejná peříčka jako dřív Předat (`sellPrice` 20 / 60 / 150), dospělý navazuje na Předat mláděte
+  (20 + 10 × fáze + vzácnost, ve fázi 5 tedy 70 / 110 / 170). Vypuštění do divočiny dává 15 / 30 / 60 (rozloučení bez obchodu),
+  prodej víc než dvojnásobek. Koupit v Tržnici a prodat se nevyplatí: běžné vejce stojí 80 a prodá se za 20 + 2 kusy, vzácné 350
+  a prodá se za 60 + 3 kusy. 15 kusů denně je asi tři dny běžného sbírání: stavbu urychlí, ale nepřeskočí.
