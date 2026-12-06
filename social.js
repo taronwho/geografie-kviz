@@ -857,6 +857,44 @@
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná výměna.', 400);
         return cleanTrade(await giftCall('nest_trade_close', { p_id: id }, 'Zkus to znovu.'));
     };
+    // Výměna karet (oddíl 33b, blok 59, zatím nenasazený): karty přítele, nabídka karty, přijetí vlastní kartou, odmítnutí či zrušení, přehled
+    const CARD_REF = /^(sb:((liga|mistr|serie|dnes-serie|zlata)\|[a-z0-9-]{1,40}#[0-4]|vymk\|[a-z0-9-]{8,64}#0)|kr:[a-z0-9-]{1,40}:[a-z0-9-]{2,24})$/;
+    const cardRef = (v) => (CARD_REF.test(String(v || '')) ? String(v) : '');
+    const cleanCardTrade = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
+        id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), card: cardRef(row.card), want: cardRef(row.want),
+        status: ['offered', 'accepted', 'declined', 'cancelled', 'expired'].includes(row.status) ? row.status : 'offered',
+        from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
+        from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''), done_at: String(row.done_at || ''),
+        payload: row.payload && typeof row.payload === 'object' ? row.payload : null,
+        back_key: String(row.back_key || '').slice(0, 60), back_card: cardRef(row.back_card),
+        back_payload: row.back_payload && typeof row.back_payload === 'object' ? row.back_payload : null, dup: row.dup === true, kind: 'card'
+    } : null);
+    const nestCardItems = async (friend) => {
+        const rows = await giftCall('nest_card_items', { p_friend: needId(friend) }, 'Karty kamaráda se nepodařilo načíst. Zkus to znovu.');
+        return (Array.isArray(rows) ? rows : []).filter(row => row && cardRef(row.card) && row.payload && typeof row.payload === 'object')
+            .slice(0, 120).map(row => ({ card: String(row.card), payload: row.payload }));
+    };
+    const nestCardOffer = async ({ to, key, card, want = '' }) => {
+        if (!TRADE_KEY.test(String(key || '')) || !cardRef(card) || (want && !cardRef(want))) throw new SocialError('Neplatná výměna.', 400);
+        const row = cleanCardTrade(await giftCall('nest_card_offer', { p_to: needId(to), p_key: key, p_card: card, p_want: want || null }, 'Výměnu karty se nepodařilo nabídnout. Zkus to znovu.'));
+        if (!row) throw new SocialError('Výměnu karty se nepodařilo nabídnout. Zkus to znovu.', 500);
+        return row;
+    };
+    const nestCardInbox = async () => {
+        const data = (await giftCall('nest_card_inbox', {}, 'Výměny karet se nepodařilo načíst. Zkus to znovu.')) || {};
+        const list = (name) => (Array.isArray(data[name]) ? data[name] : []).map(cleanCardTrade).filter(Boolean).slice(0, 200);
+        return { in: list('in'), out: list('out'), acc: list('acc'), today: wholeNumber(data.today, 1000), open: wholeNumber(data.open, 1000), limit: wholeNumber(data.limit, 1000) || 3 };
+    };
+    const nestCardAccept = async ({ id, key, card }) => {
+        if (!GIFT_ROW_ID.test(String(id || '')) || !TRADE_KEY.test(String(key || '')) || !cardRef(card)) throw new SocialError('Neplatná výměna.', 400);
+        const row = cleanCardTrade(await giftCall('nest_card_accept', { p_id: id, p_key: key, p_card: card }, 'Výměnu karty se nepodařilo přijmout. Zkus to znovu.'));
+        if (!row) throw new SocialError('Výměnu karty se nepodařilo přijmout. Zkus to znovu.', 500);
+        return row;
+    };
+    const nestCardClose = async (id) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná výměna.', 400);
+        return cleanCardTrade(await giftCall('nest_card_close', { p_id: id }, 'Zkus to znovu.'));
+    };
     // Burza (oddíl 34, blok 57, zatím nenasazený): nabídky všech hráčů, vystavení s cenou, koupě, stažení, moje nabídky a koupě
     const MARKET_STATUS = ['open', 'sold', 'cancelled', 'expired'];
     const MARKET_CLS = ['bezne', 'vzacne', 'super', 'season', 'legend'];
@@ -1724,7 +1762,7 @@
         challengeDetails, tournamentDetails,
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
-        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketCancel,
+        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketCancel,
         touchSeen, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)

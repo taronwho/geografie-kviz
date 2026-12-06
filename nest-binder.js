@@ -69,7 +69,7 @@
         return `<div data-binder-page="${page}" class="hn-binder-page hn-binder-cols-${lay.cols}" role="group" aria-label="Strana ${page + 1}"><span class="hn-binder-holes" aria-hidden="true"><i></i><i></i><i></i></span>${cells}</div>`;
     };
     // Vyjmutá karta: zvětšená, otáčí se prstem (nest-tilt.js); dole zpět do alba a otevření karty (sdílení, styly, leštění)
-    const zoomHtml = (item, openText) => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
+    const zoomHtml = (item, openText, openIcon = 'layers') => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
         <div class="hn-zoom-dim" data-zoom-close></div>
         <div class="hn-zoom-stage">
             <div data-zoom-card data-tier="${esc(item.tier || '')}" class="hn-zoom-card${RARE.includes(item.tier) ? ' hn-pocket-rare' : ''}">
@@ -78,7 +78,7 @@
         </div>
         <div class="hn-zoom-bar grid grid-cols-2 gap-2">
             <button type="button" data-zoom-close class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="book-open" class="h-4 w-4"></i>Do alba</button>
-            ${openText ? `<button type="button" data-zoom-open class="btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white"><i data-lucide="layers" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
+            ${openText ? `<button type="button" data-zoom-open class="btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white"><i data-lucide="${esc(openIcon)}" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
         </div>
     </div>`;
 
@@ -118,7 +118,8 @@
 
     // ----- Ovladač alba v otevřeném okně -----
     // opts: items (kapsy v pořadí), draw(item) → Promise<canvas 1080 × 1512> (kód hry), big(item, box) → Promise (velký náhled do boxu),
-    // openText (text tlačítka u vyjmuté karty), onOpen(item), calm() → „omezit pohyb“, page (začáteční list)
+    // openText (text tlačítka u vyjmuté karty), onOpen(item), calm() → „omezit pohyb“, page (začáteční list),
+    // sbText / sbIcon (tlačítko u karty ze Sbírky karet, např. Vyměnit kartu, oddíl 33b; bez něj karta ze sbírky tlačítko nemá)
     const mount = (scope, opts) => {
         const view = scope && scope.querySelector('[data-binder-view]');
         if (!view) return null;
@@ -268,7 +269,8 @@
             if (!item || zoom) return;
             const holder = root.document.createElement('div');
             // Karta ze Sbírky karet (item.sb, oddíl 32) nemá živého tvora, takže bez tlačítka do okna karty
-            holder.innerHTML = zoomHtml(item, item.back || item.sb ? '' : opts.openText || '');
+            holder.innerHTML = item.sb && !item.back ? zoomHtml(item, opts.sbText || '', opts.sbIcon || 'layers')
+                : zoomHtml(item, item.back ? '' : opts.openText || '');
             zoom = holder.firstElementChild;
             zoom.dataset.zoomKey = item.key;
             if (calm()) zoom.classList.add('hn-zoom-calm');

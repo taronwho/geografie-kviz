@@ -11068,3 +11068,247 @@ revoke all on function public.nest_market_offer(text, text, jsonb, text), public
 grant execute on function public.nest_market_offer(text, text, jsonb, text), public.nest_market_buy(uuid), public.nest_market_cancel(uuid),
     public.nest_market_list(text, integer), public.nest_market_mine(), public.nest_gift_send(uuid, text, text) to authenticated;
 -- ===== 57: Burza v Hnízdě — KONEC BLOKU =====
+
+-- ===== 59 (NENASAZENO): Výměny v Hnízdě, výměna karet mezi přáteli (docs/SOVICKA.md oddíl 33b) =====
+-- Navazuje na bloky 55 a 56 (nest_trade_friends, stejný vypínač nest.js TRADE_ON = false). Před zapnutím: spustit bloky 55 až 59,
+-- zvýšit schema_version() spolu s REQUIRED_SCHEMA v app.js a přidat 'hnizdo_vymeny_karet' do export_my_data. Jde spustit opakovaně.
+-- Hráč A nabídne příteli B kartu: kartu ze Sbírky karet (odkaz 'sb:<klíč>', hnizdo.sb) nebo jeden styl karty svého živého tvora
+-- ('kr:<id tvora>:<styl>', hnizdo.c[id].kr.s). Buď si řekne o konkrétní kartu B (want, seznam z nest_card_items), nebo výběr nechá
+-- na B. Obsah karty (druh, styl, barva, póza) bere server z Hnízda uloženého v účtu (bonus_progress.data->'hnizdo', blok 52), ne od
+-- aplikace. Přijetí je jedna funkce v jedné transakci: řádek výměny se zamkne (for update) a souběh téhož hráče hlídá zámek podle hráče
+-- (nest_card:<hráč>), takže výměnu nejde přijmout dvakrát ani dát jednu kartu do dvou výměn. Tvor si musí nechat aspoň jednu kartu.
+-- Přijatá karta jde u obou vždy do Sbírky karet (aplikace, klíč vymk|<id>). Stavy: offered, accepted, declined (B odmítl),
+-- cancelled (A zrušil); 'expired' počítá nest_card_json (nabídnutá déle než 7 dní, karta se vrací). Limity: 3 nabídky denně (pražský
+-- den), najednou nejvýš 5 otevřených, u příjemce nejvýš 20, karta z výměny 30 dní nejde dál. Tabulku hráč jen čte, píší jen funkce.
+create table if not exists public.nest_card_trades (
+    id uuid primary key default gen_random_uuid(),
+    from_id uuid not null references public.profiles (id) on delete cascade,
+    to_id uuid not null references public.profiles (id) on delete cascade,
+    offer_key text not null,
+    card text not null,
+    payload jsonb not null,
+    want text,
+    status text not null default 'offered',
+    back_key text,
+    back_card text,
+    back_payload jsonb,
+    created_at timestamptz not null default now(),
+    done_at timestamptz,
+    unique (from_id, offer_key),
+    check (from_id <> to_id)
+);
+create or replace function public.nest_card_ref_ok(p_ref text) returns boolean
+language sql immutable set search_path = public as $$
+    select p_ref is not null and p_ref ~ '^(sb:((liga|mistr|serie|dnes-serie|zlata)\|[a-z0-9-]{1,40}#[0-4]|vymk\|[a-z0-9-]{8,64}#0)|kr:[a-z0-9-]{1,40}:[a-z0-9-]{2,24})$'
+$$;
+alter table public.nest_card_trades drop constraint if exists nest_card_trades_shape;
+alter table public.nest_card_trades add constraint nest_card_trades_shape check (
+    status in ('offered', 'accepted', 'declined', 'cancelled')
+    and offer_key ~ '^[a-z0-9-]{1,60}$' and public.nest_card_ref_ok(card) and (want is null or public.nest_card_ref_ok(want))
+    and jsonb_typeof(payload) = 'object' and octet_length(payload::text) <= 2048
+    and (status <> 'accepted' or (back_key ~ '^[a-z0-9-]{1,60}$' and public.nest_card_ref_ok(back_card)
+        and jsonb_typeof(back_payload) = 'object' and octet_length(back_payload::text) <= 2048)));
+create unique index if not exists nest_card_trades_back_key on public.nest_card_trades (to_id, back_key) where back_key is not null;
+create index if not exists nest_card_trades_to_idx on public.nest_card_trades (to_id, status, created_at);
+create index if not exists nest_card_trades_from_idx on public.nest_card_trades (from_id, status, created_at);
+alter table public.nest_card_trades enable row level security;
+drop policy if exists "výměny karet: oba hráči" on public.nest_card_trades;
+create policy "výměny karet: oba hráči" on public.nest_card_trades for select to authenticated using (auth.uid() in (from_id, to_id));
+revoke all on public.nest_card_trades from anon, authenticated;
+grant select on public.nest_card_trades to authenticated;
+
+-- Výměna karet jako JSON pro aplikaci ('expired' = nabídnutá déle než 7 dní; karta se vrací nabízejícímu)
+create or replace function public.nest_card_json(t public.nest_card_trades) returns jsonb
+language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('id', t.id, 'key', t.offer_key, 'card', t.card, 'payload', t.payload, 'want', t.want,
+        'status', case when t.status = 'offered' and t.created_at <= now() - interval '7 days' then 'expired' else t.status end,
+        'back_key', t.back_key, 'back_card', t.back_card, 'back_payload', t.back_payload, 'created_at', t.created_at, 'done_at', t.done_at,
+        'from', (select p.display_name from public.profiles p where p.id = t.from_id), 'from_id', t.from_id,
+        'from_avatar', (select p.avatar from public.profiles p where p.id = t.from_id), 'from_color', (select p.color from public.profiles p where p.id = t.from_id),
+        'to', (select p.display_name from public.profiles p where p.id = t.to_id), 'to_id', t.to_id)
+$$;
+
+-- Jde kartu hráče p_uid vyměnit? Vrací { payload: { v, sp, s, c?, o? } } z Hnízda v účtu, nebo { error }. Jen pro funkce níže.
+create or replace function public.nest_card_item(p_uid uuid, p_ref text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare hn jsonb; saved timestamptz; e jsonb; cr jsonb; k text; cid text; st text; out jsonb; d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if not public.nest_card_ref_ok(p_ref) then return jsonb_build_object('error', 'Neplatná karta.'); end if;
+    select b.data -> 'hnizdo', b.updated_at into hn, saved from public.bonus_progress b where b.user_id = p_uid;
+    if hn is null or jsonb_typeof(hn) <> 'object' then return jsonb_build_object('error', 'Karta ještě není uložená v účtu. Zkus to za chvíli.'); end if;
+    if p_ref like 'sb:%' then
+        k := substr(p_ref, 4);
+        e := case when jsonb_typeof(hn -> 'sb') = 'object' then hn -> 'sb' -> k end;
+        if e is null or jsonb_typeof(e) <> 'object' or coalesce(e ->> 'sp', '') !~ '^[a-z0-9-]{1,30}$' or coalesce(e ->> 's', '') !~ '^[a-z0-9-]{2,24}$' then
+            return jsonb_build_object('error', 'Karta ještě není uložená v účtu. Zkus to za chvíli.');
+        end if;
+        -- V úschově nebo vyměněná podle Hnízda v účtu (kx bez návratu b), nebo už jednou vyměněná na serveru
+        if jsonb_typeof(hn -> 'kx') = 'object' and exists (select 1 from jsonb_each(hn -> 'kx') x where jsonb_typeof(x.value) = 'object' and x.value ->> 'r' = k and x.value -> 'b' is null)
+            or exists (select 1 from public.nest_card_trades t where t.status = 'accepted' and ((t.from_id = p_uid and t.card = p_ref) or (t.to_id = p_uid and t.back_card = p_ref))) then
+            return jsonb_build_object('error', 'Tahle karta už je vyměněná nebo v nabídce.');
+        end if;
+        if e ->> 'z' = '1' and coalesce(e ->> 'd', '') ~ '^\d{4}-\d{2}-\d{2}$' and (e ->> 'd')::date > d - 30 then
+            return jsonb_build_object('error', 'Kartu z výměny jde vyměnit až po 30 dnech.');
+        end if;
+        out := jsonb_build_object('v', 1, 'sp', e -> 'sp', 's', e -> 's');
+        if coalesce(e ->> 'c', '') ~ '^[a-z0-9-]{1,30}$' then out := out || jsonb_build_object('c', e -> 'c'); end if;
+        if jsonb_typeof(e -> 'o') = 'object' then out := out || jsonb_build_object('o', e -> 'o'); end if;
+    else
+        cid := split_part(p_ref, ':', 2);
+        st := split_part(p_ref, ':', 3);
+        cr := case when jsonb_typeof(hn -> 'c') = 'object' then hn -> 'c' -> cid end;
+        if cr is null or jsonb_typeof(cr) <> 'object' or coalesce(cr ->> 'hatched', '') = '' or coalesce(cr ->> 'sp', '') !~ '^[a-z0-9-]{1,30}$'
+            or cr ->> 'w' = 'memory' or jsonb_typeof(cr -> 'kr' -> 's') <> 'object' or not (cr -> 'kr' -> 's') ? st then
+            return jsonb_build_object('error', 'Karta ještě není uložená v účtu. Zkus to za chvíli.');
+        end if;
+        if (select count(*) from jsonb_object_keys(cr -> 'kr' -> 's')) < 2 then
+            return jsonb_build_object('error', 'Poslední kartu tvora vyměnit nejde. Tvor si musí nechat aspoň jednu.');
+        end if;
+        out := jsonb_build_object('v', 1, 'sp', cr -> 'sp', 's', to_jsonb(st));
+        if coalesce(cr ->> 'col', 'puvodni') <> 'puvodni' and cr ->> 'col' ~ '^[a-z0-9-]{1,30}$' then out := out || jsonb_build_object('c', cr -> 'col'); end if;
+        if jsonb_typeof(cr -> 'kr' -> 'o') = 'object' then out := out || jsonb_build_object('o', cr -> 'kr' -> 'o'); end if;
+    end if;
+    if exists (select 1 from public.nest_card_trades t where t.from_id = p_uid and t.card = p_ref and t.status = 'offered' and t.created_at > now() - interval '7 days') then
+        return jsonb_build_object('error', 'Tahle karta už je v nabídce.');
+    end if;
+    -- Odešla dřív, než se Hnízdo znovu uložilo do účtu (kopie v účtu je starší než nabídka či výměna)
+    if exists (select 1 from public.nest_card_trades t where t.from_id = p_uid and t.card = p_ref and t.status in ('offered', 'accepted') and t.created_at > saved)
+        or exists (select 1 from public.nest_card_trades t where t.to_id = p_uid and t.back_card = p_ref and t.status = 'accepted' and t.done_at > saved) then
+        return jsonb_build_object('error', 'Karta ještě není uložená v účtu. Zkus to za chvíli.');
+    end if;
+    if octet_length(out::text) > 2048 then return jsonb_build_object('error', 'Neplatná karta.'); end if;
+    return jsonb_build_object('payload', out);
+end;
+$$;
+
+-- Co může přítel dát (z jeho Hnízda v účtu): [{ card, payload }], nejvýš 120 (sbírka i karty tvorů; aplikace je seřadí podle vzácnosti)
+create or replace function public.nest_card_items(p_friend uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_friend is null or not public.nest_trade_friends(uid, p_friend) then raise exception 'Vyměňovat jde jen s přáteli.' using errcode = 'P0001'; end if;
+    return coalesce((select jsonb_agg(jsonb_build_object('card', s.ref, 'payload', s.item -> 'payload') order by s.ref) from (
+        select r.ref, public.nest_card_item(p_friend, r.ref) as item from (
+            select 'sb:' || e.key as ref from public.bonus_progress b
+                cross join lateral jsonb_each(case when jsonb_typeof(b.data -> 'hnizdo' -> 'sb') = 'object' then b.data -> 'hnizdo' -> 'sb' else '{}'::jsonb end) e
+                where b.user_id = p_friend
+            union all
+            select 'kr:' || c.key || ':' || s.key from public.bonus_progress b
+                cross join lateral jsonb_each(case when jsonb_typeof(b.data -> 'hnizdo' -> 'c') = 'object' then b.data -> 'hnizdo' -> 'c' else '{}'::jsonb end) c
+                cross join lateral jsonb_each(case when jsonb_typeof(c.value -> 'kr' -> 's') = 'object' then c.value -> 'kr' -> 's' else '{}'::jsonb end) s
+                where b.user_id = p_friend
+        ) r where public.nest_card_ref_ok(r.ref) order by r.ref limit 400) s
+        where not (s.item ? 'error') limit 120), '[]'::jsonb);
+end;
+$$;
+
+-- Nabídnout výměnu karty: p_key = klíč z aplikace (stejný na všech zařízeních; podruhé vrátí původní nabídku s 'dup'), p_card = moje
+-- karta, p_want = karta přítele (null = vybere přítel)
+create or replace function public.nest_card_offer(p_to uuid, p_key text, p_card text, p_want text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); t public.nest_card_trades; item jsonb; want jsonb; d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_to is null or p_key is null or p_key !~ '^[a-z0-9-]{1,60}$' or not public.nest_card_ref_ok(p_card) or (p_want is not null and not public.nest_card_ref_ok(p_want)) then
+        raise exception 'Neplatná výměna.' using errcode = '22023';
+    end if;
+    select * into t from public.nest_card_trades n where n.from_id = uid and n.offer_key = p_key;
+    if found then return public.nest_card_json(t) || jsonb_build_object('dup', true); end if;
+    if not public.nest_trade_friends(uid, p_to) then raise exception 'Vyměňovat jde jen s přáteli.' using errcode = 'P0001'; end if;
+    perform pg_advisory_xact_lock(hashtext('nest_card:' || uid::text));
+    select * into t from public.nest_card_trades n where n.from_id = uid and n.offer_key = p_key;
+    if found then return public.nest_card_json(t) || jsonb_build_object('dup', true); end if;
+    if (select count(*) from public.nest_card_trades n where n.from_id = uid and (n.created_at at time zone 'Europe/Prague')::date = d) >= 3 then
+        raise exception 'Dnes už jsou nabídnuté všechny 3 výměny karet. Další zítra.' using errcode = 'P0001';
+    end if;
+    if (select count(*) from public.nest_card_trades n where n.from_id = uid and n.status = 'offered' and n.created_at > now() - interval '7 days') >= 5 then
+        raise exception 'Najednou jde mít nejvýš 5 nabídek karet. Počkej na odpověď, nebo některou zruš.' using errcode = 'P0001';
+    end if;
+    if (select count(*) from public.nest_card_trades n where n.to_id = p_to and n.status = 'offered' and n.created_at > now() - interval '7 days') >= 20 then
+        raise exception 'Kamarád má moc nabídek. Zkus to později.' using errcode = 'P0001';
+    end if;
+    item := public.nest_card_item(uid, p_card);
+    if item ? 'error' then raise exception '%', item ->> 'error' using errcode = 'P0001'; end if;
+    if p_want is not null then
+        want := public.nest_card_item(p_to, p_want);
+        if want ? 'error' then raise exception 'Tahle karta kamaráda se teď vyměnit nedá.' using errcode = 'P0001'; end if;
+    end if;
+    insert into public.nest_card_trades (from_id, to_id, offer_key, card, payload, want)
+    values (uid, p_to, p_key, p_card, item -> 'payload', p_want)
+    returning * into t;
+    return public.nest_card_json(t) || jsonb_build_object('dup', false);
+end;
+$$;
+
+-- Přijmout výměnu karty (jen příjemce, jen nabídnutou a neprošlou): p_key = klíč mé karty z aplikace, p_card = moje karta (musí být
+-- want, když ho nabízející zadal). Atomicky: zamčený řádek, zámek hráče, obě strany zapsané naráz. Podruhé se stejným klíčem vrátí
+-- týž výsledek (ztracená odpověď, druhé zařízení).
+create or replace function public.nest_card_accept(p_id uuid, p_key text, p_card text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); t public.nest_card_trades; item jsonb;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_key is null or p_key !~ '^[a-z0-9-]{1,60}$' or not public.nest_card_ref_ok(p_card) then
+        raise exception 'Neplatná výměna.' using errcode = '22023';
+    end if;
+    select * into t from public.nest_card_trades n where n.id = p_id for update;
+    if not found or t.to_id <> uid or public.is_blocked(uid, t.from_id) then raise exception 'Výměna neexistuje.' using errcode = 'P0001'; end if;
+    if t.status = 'accepted' and t.back_key = p_key then return public.nest_card_json(t); end if;
+    if t.status <> 'offered' or t.created_at <= now() - interval '7 days' then raise exception 'Nabídka už neplatí.' using errcode = 'P0001'; end if;
+    if not public.nest_trade_friends(uid, t.from_id) then raise exception 'Vyměňovat jde jen s přáteli.' using errcode = 'P0001'; end if;
+    if t.want is not null and t.want <> p_card then raise exception 'Kamarád chce jinou kartu.' using errcode = 'P0001'; end if;
+    perform pg_advisory_xact_lock(hashtext('nest_card:' || uid::text));
+    if exists (select 1 from public.nest_card_trades n where n.to_id = uid and n.back_key = p_key) then
+        raise exception 'Tahle karta už je vyměněná.' using errcode = 'P0001';
+    end if;
+    item := public.nest_card_item(uid, p_card);
+    if item ? 'error' then raise exception '%', item ->> 'error' using errcode = 'P0001'; end if;
+    update public.nest_card_trades set status = 'accepted', back_key = p_key, back_card = p_card, back_payload = item -> 'payload', done_at = now()
+        where id = t.id returning * into t;
+    return public.nest_card_json(t);
+end;
+$$;
+
+-- Odmítnout (příjemce) nebo zrušit (nabízející) nabídnutou výměnu karty; karta se nabízejícímu vrátí (aplikace, vymkz|<id>)
+create or replace function public.nest_card_close(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); t public.nest_card_trades;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    select * into t from public.nest_card_trades n where n.id = p_id for update;
+    if not found or uid not in (t.from_id, t.to_id) then raise exception 'Výměna neexistuje.' using errcode = 'P0001'; end if;
+    if t.status in ('declined', 'cancelled') then return public.nest_card_json(t); end if;
+    if t.status <> 'offered' then raise exception 'Výměna už je hotová.' using errcode = 'P0001'; end if;
+    update public.nest_card_trades set status = case when uid = t.from_id then 'cancelled' else 'declined' end, done_at = now()
+        where id = t.id returning * into t;
+    return public.nest_card_json(t);
+end;
+$$;
+
+-- Přehled a srovnání: in = nabídky pro mě (platné, ne od blokovaného), out = moje nabídky (60 dní, všechny stavy), acc = výměny, které
+-- jsem přijal (60 dní); today = dnes nabídnuté, open = mé otevřené nabídky, limit = nabídek denně
+create or replace function public.nest_card_inbox() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    return jsonb_build_object(
+        'in', coalesce((select jsonb_agg(public.nest_card_json(n) order by n.created_at) from public.nest_card_trades n
+            where n.to_id = uid and n.status = 'offered' and n.created_at > now() - interval '7 days' and not public.is_blocked(uid, n.from_id)), '[]'::jsonb),
+        'out', coalesce((select jsonb_agg(public.nest_card_json(n) order by n.created_at) from public.nest_card_trades n
+            where n.from_id = uid and n.created_at > now() - interval '60 days'), '[]'::jsonb),
+        'acc', coalesce((select jsonb_agg(public.nest_card_json(n) order by n.done_at) from public.nest_card_trades n
+            where n.to_id = uid and n.status = 'accepted' and n.done_at > now() - interval '60 days'), '[]'::jsonb),
+        'today', (select count(*) from public.nest_card_trades n where n.from_id = uid and (n.created_at at time zone 'Europe/Prague')::date = d),
+        'open', (select count(*) from public.nest_card_trades n where n.from_id = uid and n.status = 'offered' and n.created_at > now() - interval '7 days'),
+        'limit', 3);
+end;
+$$;
+
+revoke all on function public.nest_card_json(public.nest_card_trades), public.nest_card_item(uuid, text) from public, anon, authenticated;
+revoke all on function public.nest_card_items(uuid), public.nest_card_offer(uuid, text, text, text), public.nest_card_accept(uuid, text, text),
+    public.nest_card_close(uuid), public.nest_card_inbox() from public, anon;
+grant execute on function public.nest_card_items(uuid), public.nest_card_offer(uuid, text, text, text), public.nest_card_accept(uuid, text, text),
+    public.nest_card_close(uuid), public.nest_card_inbox() to authenticated;
+-- ===== 59: Výměna karet — KONEC BLOKU =====

@@ -14602,6 +14602,9 @@
                 // Výměna dvou tvorů (blok 56): tvorové přítele z jeho Hnízda v účtu, nabídka, přehled, přijetí, odmítnutí či zrušení
                 items: (friend) => Social.nestTradeItems(friend), offer: (body) => Social.nestTradeOffer(body), trades: () => Social.nestTradeInbox(),
                 accept: (body) => Social.nestTradeAccept(body), close: (id) => Social.nestTradeClose(id),
+                // Výměna karet (blok 59): karty přítele z jeho Hnízda v účtu, nabídka, přehled, přijetí, odmítnutí či zrušení
+                cardItems: (friend) => Social.nestCardItems(friend), cardOffer: (body) => Social.nestCardOffer(body), cardTrades: () => Social.nestCardInbox(),
+                cardAccept: (body) => Social.nestCardAccept(body), cardClose: (id) => Social.nestCardClose(id),
                 // Burza (blok 57): nabídky všech hráčů po stránkách, moje nabídky a koupě, vystavení, koupě, stažení
                 marketList: (query) => Social.nestMarketList(query), marketMine: () => Social.nestMarketMine(), marketOffer: (body) => Social.nestMarketOffer(body),
                 marketBuy: (id) => Social.nestMarketBuy(id), marketCancel: (id) => Social.nestMarketCancel(id)

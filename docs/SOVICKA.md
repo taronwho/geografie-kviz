@@ -1612,6 +1612,43 @@ SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a 
   jiným tvorem, opakované přijetí, jeden tvor do dvou výměn, odmítnutí). **Před zapnutím**: spustit bloky 55 a 56, `schema_version()`
   na 56 spolu s `REQUIRED_SCHEMA`, přidat dary i výměny do `export_my_data`, `TRADE_ON = true`.
 
+#### Výměna karet (6. 12. 2026, za stejným vypínačem)
+
+Karta za kartu mezi dvěma přáteli. Karta je buď karta ze **Sbírky karet** (`state.sb`, oddíl 32), nebo **jeden styl karty tvora**
+(`c.kr`, oddíl 24). Odkaz na kartu (`CARD_REF`): `sb:<klíč ve sbírce>` nebo `kr:<id tvora>:<styl>`. Logika `nest.js` (oddíl „Výměna
+karet“), okna `nest-ui.js` (`openCardTrade`, řádky karet v `openTrades`), volání serveru `social.js` (`nestCard*`), napojení `app.js`
+(`deps.trade.cardItems/cardOffer/cardTrades/cardAccept/cardClose`), SQL blok **59** na konci `supabase/schema.sql`. Testy
+`tests/nest-vymena-karet.test.js`, `tests/sql-nest-karty.test.js` a `tests/e2e-nest-vymena-karet.test.js`. Vzhled oken je zatím
+jednoduchý: Dárky, Výměny i Burza se mají spojit do jednoho celoobrazovkového okna.
+
+- **Odkud**: Album › Sbírka karet › karta ve zvětšení › **Vyměnit kartu**, nebo karta tvora › Styly karty › **Vyměnit kartu** ›
+  která karta (styly tvora, které jde vyměnit, po 4). Pak výběr přítele (jen přijatá přátelství) › **Co chceš za to?** (karty
+  přítele po 4, server je čte z jeho Hnízda v účtu: `nest_card_items`) nebo **Ať vybere kamarád** › potvrzení Dáš ⇄ Dostaneš ›
+  **Nabídnout**. Legendární a vzácnější karta (`cardSpecial` = `rare`) i luxusní (`luxus`) má zaškrtávátko **Opravdu chci vyměnit**.
+- **Okno Výměny**: tvorové i karty v jednom seznamu (nejdřív nabídky pro mě, pak moje), karta má ikonu karet, tvor ikonu ptáka.
+  U karty „Chce: Hůhů: Akvarel“ s malou kartou, nebo „Vybereš, kterou kartu dáš“ (výběr ze Sbírky karet i stylů tvorů, po 4).
+  Přijetí: potvrzení, server zapíše obě strany naráz (`nest_card_accept`), pak `cardOut` (moje karta odejde) a `cardIn`.
+- **Přijatá karta jde vždy do Sbírky karet** pod klíčem `vymk|<id výměny>#0` s původem **„Z výměny“** (`z: 1`, `od` = přezdívka,
+  `o` = póza), pevná odměna `vymk|<id>`, takže ji druhé zařízení nepřidá podruhé. Dál vyměnit ji jde až po 30 dnech.
+- **Tvor si nechá aspoň jednu kartu**: poslední styl vyměnit nejde (klient i server). Když odejde nasazená karta, nasadí se
+  nejvzácnější zbylá (`fixWorn`).
+- **Úschova** až po potvrzení serveru (`cardOut`): styl tvora dostane záznam v `kr.g` (`{ k: klíč, s, d }`, styl je skrytý, dokud
+  ho nepřebije novější los nebo leštění), karta ze sbírky záznam v `state.kx` (záznam ve `sb` zůstane, ať ho `fillCollection`
+  nevzkřísí, jen se nezobrazuje). Odmítnutí, zrušení a vypršení (7 dní) kartu vrátí (`cardBack`, odměna `vymkz|<id>`, záznam
+  `b: 1`); při sloučení zařízení návrat vyhrává. Karta dávaná při přijetí má `a: 1` a do denního limitu se nepočítá.
+- **Klíče**: klíč nabídky `cardKey` je stejný na všech zařízeních a po návratu karty se změní; server `unique (from_id, offer_key)`
+  a `unique (to_id, back_key)`. Srovnání se serverem při každém otevření Výměn (`reconcileCardTrades`).
+- **Limity**: 3 nabídky karet denně (`CARD_TRADE_DAY_MAX`, zvlášť od tvorů), najednou nejvýš 5 otevřených, u příjemce nejvýš 20,
+  platnost 7 dní.
+- **SQL blok 59** (nenasazený, `if not exists` / `or replace`, jde spustit opakovaně): tabulka `nest_card_trades` (`offer_key`,
+  `card`, `payload`, `want`, `status` offered | accepted | declined | cancelled, `back_*`; RLS: čtou jen oba hráči). Funkce pro
+  `authenticated`: `nest_card_items(p_friend)`, `nest_card_offer(p_to, p_key, p_card, p_want)`, `nest_card_accept(p_id, p_key, p_card)`,
+  `nest_card_close(p_id)`, `nest_card_inbox()`. Pomocná `nest_card_item` ověří kartu v Hnízdě v účtu (úschova `kx` a `kr.g`, poslední
+  karta tvora, vzpomínka, 30 dní u karty z výměny, otevřená nabídka téže karty, „odešla dřív, než se Hnízdo uložilo“). Vyzkoušeno
+  jen na místním PostgreSQL 16. **Před zapnutím**: spustit blok 59 (po 55 až 58), zvýšit `schema_version()` spolu
+  s `REQUIRED_SCHEMA`, přidat výměny karet do `export_my_data`. Po sloučení s burzou karet (blok 58) je potřeba, aby karta na burze
+  nešla nabídnout k výměně a naopak (`nest_card_item` a funkce burzy se mají navzájem odmítnout).
+
 ## 34. Burza: prodej tvorů jiným hráčům (6. 12. 2026, za vypínačem výměn)
 
 Přání hráče: „Chtěl jsem, aby se dali tvorové prodat, ale jen ostatním hráčům za různé věci, co si hráč nakliká, taková burza.“
@@ -1668,3 +1705,24 @@ marketCancel`), SQL blok 57 na konci `supabase/schema.sql`. Testy `tests/nest-bu
 - **Otevřené otázky pro majitele**: limity (3 denně, 5 otevřených, 5 nákupů denně, 14 dní, strop 1000 peříček), zda smí na burzu
   i mladší tvor, a okno 60 dní, ve kterém se prodávajícímu připíše zaplacení (kdo Burzu neotevře déle, peníze za starší prodej
   nedostane; šlo by prodloužit nebo připisovat při synchronizaci).
+
+## 35. Prodej v Tržnici (6. 12. 2026, pro všechny, bez serveru)
+
+Věci ze zásoby jde prodat zpátky za peříčka. Tržnice má pátou záložku **Prodat** (Zboží, Pamlsky, Vejce, Sklad, Prodat). Logika
+`nest.js` (oddíl „Prodej předmětů v Tržnici“: `itemSellPrice`, `sellList`, `sellItem`), okno `nest-ui.js` (`confirmSellItem`). Testy
+`tests/nest-trznice-prodej.test.js` a `tests/e2e-nest-trznice-prodej.test.js`. Burzy (oddíl 34) se netýká.
+
+- **Ceny** (`SELL_RATE = 0.7`): 70 % ceny z Tržnice, zaokrouhleně, aspoň 1 peříčko. Koupit a hned prodat se tak nikdy nevyplatí.
+  Příklady: 6 → 4, 8 → 6, 12 → 8, 20 → 14, 25 → 18, 30 → 21. Věci, které se v Tržnici koupit nedají, mají hodnotu
+  `SELL_VALUE`: lékárnička 25 (prodej 18), zlatý pamlsek, vitamíny a teplý kámen 20 (prodej 14), babička sova 40 (prodej 28).
+  Materiál na stavbu (větvičky, mech, vlna) `MAT_SELL` = 2 peříčka za kus.
+- **Záložka Prodat**: mřížka 3 × 5 (`SELL_PAGE = 15`, víc na dalších stránkách) s obrázkem, počtem v zásobě a cenou za kus, pořadí
+  jídlo a péče, léky, lepší věci, výbava, výzdoba, materiál. Pod mřížkou věta o cenách. Prázdná zásoba: „Zásoba je prázdná.“
+- **Okno prodeje**: kolik mám a cena za kus, krokovač − / + a **Vše (N)** (nejvýš 99 naráz), tlačítko **Prodat za X**. Prodej za
+  20 a víc peříček nebo věc, která se v Tržnici nekoupí, se potvrzuje zaškrtnutím **Opravdu chci prodat**.
+- **Ozdoba, která visí** v hnízdě nebo na jiném místě (`state.dz`): v mřížce má špendlík, okno řekne „Ozdoba teď visí v hnízdě.
+  Prodejem ji sundáš.“ a prodej ji sundá (`takeDown`). Bez toho by `sellItem` prodej odmítl.
+- **Bez zdvojení**: prodané kusy ubírá počítadlo spotřeby zařízení `dev.u` (jako použití), peříčka jsou odměna pod jedinečným klíčem
+  `trhp|<zařízení>|<čas v base36>` (při shodě času `-1`, `-2`). Sloučení zařízení vezme každou odměnu i každý úbytek jednou.
+  Prodá-li hráč tentýž poslední kus naráz na dvou zařízeních, po sloučení vznikne dluh věci (zásoba pod nulou), který spotřebují
+  další odměny; peříčka za oba prodeje zůstanou. Riziko je malé (jde jen o pár peříček).
