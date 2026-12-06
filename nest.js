@@ -484,6 +484,9 @@
         // Oddíl 24: kr = karta tvora (styly, losy, leštění, úkol, viděné losy, čas volby stylu; nest-cards.js clean)
         const kr = Cards.clean(raw.kr);
         if (kr) out.kr = kr;
+        // Oddíl 26: mw = body moudrosti (dospělý v lese), mwd = den posledního učení v lese
+        if (num(raw.mw, WISDOM_CAP)) out.mw = num(raw.mw, WISDOM_CAP);
+        if (isDay(raw.mwd)) out.mwd = raw.mwd;
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -1588,7 +1591,8 @@
     const giftReady = (state, id, today) => {
         const c = state.c[id];
         if (!c || c.w !== 'forest' || has(state.g, `dar|${id}|${today}`)) return false;
-        return rand(state.seed || 'les', `dar|${id}|${today}`) < 0.25;
+        // Moudrý obyvatel lesa (oddíl 26, úroveň 5 a 8) nosí dárek častěji
+        return rand(state.seed || 'les', `dar|${id}|${today}`) < wisdomGiftChance(c);
     };
     const claimGift = (input, id, today) => {
         if (!giftReady(input, id, today)) return fail(input, 'Dárek dnes není.');
@@ -1662,6 +1666,11 @@
         if (card) out.card = card;
         const kr = Cards.merge(x.kr, y.kr);
         if (kr) out.kr = kr;
+        // Oddíl 26: body moudrosti a den učení na maximum (dárky za úrovně mají pevný klíč, takže se nezdvojí)
+        const mw = Math.max(x.mw || 0, y.mw || 0);
+        if (mw) out.mw = mw;
+        const mwd = maxDay(x.mwd, y.mwd);
+        if (mwd) out.mwd = mwd;
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
             const alive = [x, y].find(item => item.w !== 'memory');
@@ -2076,6 +2085,7 @@
     };
     // Naučená věta (správná odpověď na otázku z kvízu): uloží se k tvorovi (c.ln, den → věta, posledních LEARN_KEEP) a tvor ji občas řekne
     const LEARN_KEEP = 12;
+    const WISDOM_CAP = 9999;
     const LEARN_MAX = 220;
     const cleanFact = (text) => {
         const clean = typeof text === 'string' ? text.replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim() : '';
@@ -2122,6 +2132,65 @@
         const item = LEARN_BANK[(LEARN_BANK.indexOf(base) + tries) % LEARN_BANK.length];
         const order = item.choices.map((label, i) => [label, i === 0, rand(seed, `${day}|${tries}|${label}`)]).sort((a, b) => a[2] - b[2]);
         return { title: item.q, choices: order.map(([label, correct]) => ({ label, correct })), fact: item.fact };
+    };
+
+    // Úroveň moudrosti (docs/SOVICKA.md oddíl 26): dospělý tvor v Sovím lese se dál učí stejnou otázkou z kvízu jako mládě
+    // (správná odpověď = naučená věta v c.ln). Každá správná odpověď = 1 bod moudrosti (c.mw), nejvýš jedna za den a tvora
+    // (c.mwd = den posledního učení), takže se nedá farmit. Úrovně 1–10 podle WISDOM_XP (rostoucí rozestupy); úroveň 1 má každý
+    // dospělý. Při dosažení úrovně 2–10 dá tvor jednou dárek (WISDOM_REWARDS, klíč moud|tvor|úroveň, takže ani po sloučení dvou
+    // zařízení nikdy dvakrát) a od úrovně 5 a 8 nosí v lese dárek častěji (giftReady). Sloučení: body i den učení na maximum.
+    const WISDOM_XP = [0, 2, 5, 9, 14, 20, 27, 35, 44, 54];
+    const WISDOM_MAX = WISDOM_XP.length;
+    // Sudé úrovně peříčka, liché předmět z Tržnice (běžný předmět nad stropem se promění v peříčko) a k němu 2 peříčka
+    const WISDOM_REWARDS = { 2: { f: 3 }, 3: { f: 2, item: true }, 4: { f: 5 }, 5: { f: 2, item: true }, 6: { f: 8 }, 7: { f: 2, item: true }, 8: { f: 10 }, 9: { f: 2, item: true }, 10: { f: 20, item: true } };
+    const WISDOM_GIFT = [[8, 0.35], [5, 0.3]];
+    const wisdomLevel = (xp) => { let level = 1; while (level < WISDOM_MAX && xp >= WISDOM_XP[level]) level++; return level; };
+    // { xp, level, max, from, next (body na další úroveň, null = nejvyšší), left (kolik ještě), reward (co dá další úroveň) }
+    const wisdomOf = (c) => {
+        const xp = (c && c.mw) || 0;
+        const level = wisdomLevel(xp);
+        const max = level >= WISDOM_MAX;
+        return { xp, level, max: WISDOM_MAX, top: max, from: WISDOM_XP[level - 1], next: max ? null : WISDOM_XP[level], left: max ? 0 : WISDOM_XP[level] - xp, reward: max ? null : WISDOM_REWARDS[level + 1] || null, day: (c && c.mwd) || '' };
+    };
+    const wisdomGiftChance = (c) => { const level = wisdomLevel((c && c.mw) || 0); const hit = WISDOM_GIFT.find(([min]) => level >= min); return hit ? hit[1] : 0.25; };
+    // Může se dnes učit: dospělý tvor v lese, který se dnes ještě neučil
+    const wisdomReady = (state, id, today) => {
+        const c = state && state.c[id];
+        return Boolean(c) && c.w === 'forest' && isAdult(c) && c.mwd !== today;
+    };
+    const wisdomContent = (seed, id, level) => {
+        const r = WISDOM_REWARDS[level];
+        if (!r) return null;
+        const content = { f: r.f || 0 };
+        if (r.item) content.i = { [pickWeighted(GAME_ITEMS.basic, rand(seed, `moud|${id}|${level}|predmet`))]: 1 };
+        return content;
+    };
+    // Správná odpověď dospělého v lese: +1 bod, věta do c.ln (jako u mláděte), při nové úrovni jednou dárek
+    const learnWisdom = (input, id, today, fact, now = Date.now(), topic = '') => {
+        const text = cleanFact(fact);
+        if (!text) return fail(input, 'Tohle si zapamatovat nejde.');
+        const c0 = input.c[id];
+        if (!c0 || c0.w !== 'forest' || !isAdult(c0)) return fail(input, 'Učit se v lese může jen dospělý tvor.');
+        if (c0.mwd === today) return fail(input, 'Na dnes je naučeno. Další otázka přijde zítra.');
+        const state = clone(input);
+        const c = state.c[id];
+        const before = wisdomLevel(c.mw || 0);
+        c.mw = Math.min(WISDOM_CAP, (c.mw || 0) + 1);
+        c.mwd = today;
+        c.ln = cleanLearned({ ...(c.ln || {}), [today]: text });
+        const lt = { ...(c.lt || {}) };
+        if (TOPIC_IDS.includes(topic)) lt[today] = topic; else delete lt[today];
+        c.lt = cleanDayTopics(lt, c.ln);
+        if (!Object.keys(c.lt).length) delete c.lt;
+        addAct(state, today, 'm', 1);
+        const level = wisdomLevel(c.mw);
+        let gift = null;
+        for (let n = before + 1; n <= level; n++) {
+            const content = wisdomContent(ensureSeed(state), id, n);
+            const out = content ? grant(state, `moud|${id}|${n}`, today, content) : null;
+            if (out) gift = gift ? { f: (gift.f || 0) + (out.f || 0), i: { ...(gift.i || {}), ...(out.i || {}) } } : out;
+        }
+        return { state: settle(state, today, now).state, ok: true, level, up: level > before, gift };
     };
 
     // Výzdoba hnízda (a krmítka): ozdoby z Tržnice (ITEMS[…].deco = pozice, kam se hodí), kupují se jednou a nespotřebují se.
@@ -2661,7 +2730,7 @@
             traits, total: TRAITS.reduce((s, t) => s + traits[t], 0), spark: todaySpark(state, c, id, today), talent: talentOf(state, c, id, today),
             obory: oboryOf(c), slots: slotsOf(c), drops: dropsTotal(c), sentence: sentenceOf(c), learned: Object.keys(c.ln || {}).length, sign: signOf(c),
             serial: c.no || serialOf(state.seed || 'semeno', id, c), partner: partnerId(state) === id, guardian: guardianId(state) === id, helper: c.w === 'forest' && isAdult(c),
-            ordinal: ordinalOf(state, id)
+            ordinal: ordinalOf(state, id), wisdom: isAdult(c) ? wisdomOf(c) : null
         };
     };
     // Latinské jméno druhu na kartu (pohádkoví tvorové a Želvička pro štěstí ho nemají)
@@ -2690,7 +2759,9 @@
             color: col ? { id: col, name: COLORS[col].name, tier: COLORS[col].tier, hex: COLORS[col].hex, loc: COLORS[col].loc } : null,
             hatched: c.hatched, serial: sk.serial, ordinal: sk.ordinal, personality: pers ? pers.name : '', persText: pers ? pers.text : '',
             traits: sk.traits, talent: sk.talent, obor: best, obory: sk.obory, sentence: sk.sentence, fact: sp.fact, sign: sk.sign,
-            egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : ''
+            egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : '',
+            // Oddíl 26: úroveň moudrosti (0 = dospělý se v lese ještě neučil; karta pak odznak nekreslí)
+            wisdom: adult && c.mw ? wisdomLevel(c.mw) : 0
         };
     };
 
@@ -3013,6 +3084,8 @@
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
-        Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards
+        Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards,
+        // Oddíl 26: úroveň moudrosti dospělých v lese
+        WISDOM_XP, WISDOM_MAX, WISDOM_REWARDS, WISDOM_GIFT, wisdomLevel, wisdomOf, wisdomReady, wisdomGiftChance, learnWisdom
     };
 });

@@ -1183,6 +1183,27 @@
         if (PREP[style]) PREP[style](A, d);
         return A;
     };
+    // Odznak úrovně moudrosti (oddíl 26): malá zlatá pečeť s hvězdou a číslem v pravém horním rohu, nad každým stylem stejně.
+    // Jen když se dospělý tvor v lese učil (d.wisdom > 0), jinak karta zůstává beze změny.
+    const wisdomBadge = (ctx, level) => {
+        const x = W - 86;
+        const y = 86;
+        ctx.save();
+        shadow(ctx, 'rgba(40,20,0,.45)', 14, 0, 4);
+        ctx.beginPath();
+        ctx.arc(x, y, 58, 0, Math.PI * 2);
+        ctx.fillStyle = radial(ctx, x - 18, y - 20, 4, 70, [[0, '#ffe9a8'], [0.55, '#e7b443'], [1, '#a8701a']]);
+        ctx.fill();
+        noShadow(ctx);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#6b4310';
+        ctx.stroke();
+        starPath(ctx, x, y - 14, 24, 10, 5);
+        ctx.fillStyle = '#fff6d8';
+        ctx.fill();
+        text(ctx, String(level), x, y + 40, { family: fam('baloo', 'sans'), weight: 800, size: 34, color: '#4a2c06' }, 'center');
+        ctx.restore();
+    };
     // Plátno s kartou; vrací canvas s dataset (styl a co se nakreslilo, pro testy)
     // live = náhled v okně u nejvzácnějších stylů: pohyblivé prvky (záře, paprsky, jiskry) nekreslí plátno, ale vrstvy nad ním
     const render = async (d, { style = '', live = false } = {}) => {
@@ -1192,6 +1213,8 @@
         const el = canvas(W, H);
         const ctx = el.getContext('2d');
         def.draw(ctx, d, A, Boolean(live && def.live));
+        if (d.wisdom > 0) wisdomBadge(ctx, d.wisdom);
+        el.dataset.wisdom = d.wisdom > 0 ? String(d.wisdom) : '';
         el.dataset.style = id;
         el.dataset.live = live && def.live ? def.live : '';
         el.dataset.body = A.body ? d.art : '';
