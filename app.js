@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM } = window.MudrlantCore;
+    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM } = window.MudrlantCore;
     const Visuals = window.MudrlantVisuals;
     // Opakování karet (review.js) a týdenní cíle (goals.js); bez skriptu se jen nezobrazí
     const Review = window.MudrlantReview || null;
@@ -644,42 +644,67 @@
         return fallbackText(item);
     };
 
-    // Text o odpovědi (výsledek, karta odpovědi): popis a další věty úvodu (processWikiText: nejvýš asi 3 + 3 věty, vždy celé věty)
-    const joinAnswerText = (text) => [text.description, text.more].filter(Boolean).join(' ').trim();
-    const answerTextOf = (data) => {
-        const fetched = data && itemTexts.get(data.title);
-        return fetched && !fetched.fallback ? joinAnswerText(fetched) : (data && (data.answerText || data.description)) || '';
+    // Text o odpovědi (výsledek, karta odpovědi): popis a věty úvodu, které otázka ukázala navíc (quiz-core.js buildQuestionTexts: extra),
+    // celé a bez zakrytí – odpověď ukáže aspoň vše, co otázka prozradila. Zajímavosti zůstávají jako dřív (věty úvodu za popisem, které
+    // mluví o odpovědi); věta, která je mezi nimi, se v textu neopakuje
+    const answerTextFrom = (text, extra = [], funFacts = []) => [text.description, ...extra.filter(sentence => !funFacts.includes(sentence))].filter(Boolean).join(' ').trim();
+    const answerTextOf = (data) => (data && (data.answerText || data.description)) || '';
+    // Otázka s krátkým popisem z Wikidat (Wikipedie při sestavení otázky neodpověděla, otázka ze serveru ho tak uložila): úvod článku se
+    // zkusí načíst znovu. Dokud hráč neodpověděl, doplní se zakrytý text i do otázky (možnosti ani nápovědy se nemění); výsledek a karta
+    // odpovědi dostanou popis, věty z otázky a zajímavosti. Při pauze Wikipedie (výpadek, omezení 429) se počká na její konec, nejvýš
+    // WIKI_TEXT_TRIES pokusů; zastaralá odpověď (hráč je už jinde) se zahodí.
+    const WIKI_TEXT_TRIES = 3;
+    let wikiTextTimer = 0;
+    const wikiTextShown = (data) => current === data && Boolean(appContent.querySelector('[data-answer-text], #hint-tab-panel'));
+    const applyWikiText = (data, fetched, ctx) => {
+        const item = ctx && ctx.byId ? ctx.byId.get(data.id) : null;
+        const unanswered = Boolean(round) && !round.answered;
+        let texts = null;
+        if (item && data.question) {
+            try { texts = retextRound({ item, ctx, question: data.question, fetched }); } catch (e) { console.error(e); }
+        }
+        const text = texts ? texts.text : fetched;
+        const extra = texts ? texts.extra || [] : [];
+        data.description = text.description;
+        data.funFacts = relevantFacts(text.funFacts, item || { n: data.name, t: data.title });
+        data.answerText = answerTextFrom(text, extra, data.funFacts);
+        if (!unanswered || !texts || data.textOrigin !== 'fallback' || data.questionImage || texts.origin !== 'article' || !texts.questionText) return false;
+        data.questionText = texts.questionText;
+        data.textOrigin = 'article';
+        delete data.bareText;
+        return true;
     };
-    // Výsledek a karta odpovědi s krátkým popisem z Wikidat (Wikipedie při sestavení otázky neodpověděla, otázka ze serveru ho tak
-    // uložila): úvod článku se zkusí načíst znovu a doplní se na místě. Při pauze Wikipedie (výpadek, omezení 429) se počká na její
-    // konec, nejvýš ANSWER_TEXT_TRIES pokusů; zastaralá odpověď (hráč je už jinde) se zahodí.
-    const ANSWER_TEXT_TRIES = 3;
-    let answerTextTimer = 0;
-    const answerTextShown = (data) => current === data && Boolean(appContent.querySelector('[data-answer-text]'));
-    const paintAnswerText = (data) => {
+    const repaintWikiText = (data, questionChanged) => {
+        if (round && round.answered && screen === 'round') { renderRound({ keepScroll: true }); return; }
         const text = answerTextOf(data);
-        if (!text) return;
         appContent.querySelectorAll('[data-answer-text]').forEach(element => {
             element.textContent = text;
             element.classList.remove('hidden');
         });
+        const panel = document.getElementById('hint-tab-panel');
+        if (questionChanged && panel && round && !round.answered) {
+            panel.outerHTML = questionPanel(data);
+            renderIcons(appContent);
+            mountPanels();
+        }
     };
-    const refreshAnswerText = (data, tries = 0) => {
-        clearTimeout(answerTextTimer);
-        if (!data || !data.title || isTime(data) || itemTexts.has(data.title)) return;
-        if (data.answerText && data.textOrigin !== 'fallback') return;
+    const refreshWikiText = (data, tries = 0) => {
+        clearTimeout(wikiTextTimer);
+        if (!data || !data.title || isTime(data) || data.answerText) return;
         if (wikiPaused()) {
-            if (tries < ANSWER_TEXT_TRIES) answerTextTimer = setTimeout(() => { if (answerTextShown(data)) refreshAnswerText(data, tries + 1); }, wikiPausedUntil - Date.now() + 500);
+            if (tries < WIKI_TEXT_TRIES) wikiTextTimer = setTimeout(() => { if (wikiTextShown(data)) refreshWikiText(data, tries + 1); }, wikiPausedUntil - Date.now() + 500);
             return;
         }
-        fetchItemText({ t: data.title, d: '' }).then(text => {
-            if (!answerTextShown(data)) return;
+        fetchItemText({ t: data.title, d: '' }).then(async fetched => {
+            if (!wikiTextShown(data) || data.answerText) return;
             // Bez úvodu: Wikipedie neodpověděla (pauza → další pokus po ní), nebo článek úvod nemá (pahýl → nic dalšího)
-            if (text.fallback) { if (wikiPaused() && tries < ANSWER_TEXT_TRIES) refreshAnswerText(data, tries + 1); return; }
-            data.answerText = joinAnswerText(text);
-            paintAnswerText(data);
+            if (fetched.fallback) { if (wikiPaused() && tries < WIKI_TEXT_TRIES) refreshWikiText(data, tries + 1); return; }
+            const ctx = await loadTopic(data.topic).catch(() => null);
+            if (!wikiTextShown(data) || data.answerText) return;
+            const questionChanged = applyWikiText(data, fetched, ctx);
             persistState();
-        }, error => console.error(error));
+            repaintWikiText(data, questionChanged);
+        }).catch(error => console.error(error));
     };
 
     const loadImage = (url) => new Promise((resolve, reject) => {
@@ -792,12 +817,17 @@
             legacyBare: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : BARE_TEXT_FROM)) < BARE_TEXT_FROM,
             // Přísudek za zakrytým názvem, který prozradí číslo či rod odpovědi („[***] jsou město…“), podle většiny možností; od AGREEMENT_FROM
             // včetně dnešních otázek (jen zobrazení textu)
-            legacyAgreement: String(options.day || getDayKey()) < AGREEMENT_FROM, photoReady: Boolean(settled && settled.result) });
+            legacyAgreement: String(options.day || getDayKey()) < AGREEMENT_FROM,
+            // Víc z úvodu článku přímo v otázce (quiz-core.js buildQuestionTexts, rich); otázky dne před RICH_TEXT_FROM (denní módy podle
+            // dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
+            legacyRich: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : RICH_TEXT_FROM)) < RICH_TEXT_FROM,
+            photoReady: Boolean(settled && settled.result) });
         question = composed.question;
         const { conflict, ambiguous, typeLabel } = composed;
-        const { text, questionText, moreText, origin } = composed.texts;
+        const { text, questionText, moreText, origin, extra = [] } = composed.texts;
         const { hints, leadFacts, thin, visual, clue } = composed.plan;
         const resultFacts = topic.facts(item, ctx, 'result');
+        const funFacts = relevantFacts(text.funFacts, item);
         // Tajemná otázka (options.plain): krátké nápovědy z dat položky – ano/ne, doba, indicie a související jméno (mystery.js riddleOf);
         // options.year = rok dne otázky (stáří a „žije ještě“); options.day a texty nápověd = jména souvisejících osob, která v textu
         // zůstanou vidět (od MudrlantMystery.NAMES_FROM)
@@ -843,10 +873,11 @@
             coords: topic.coords ? topic.coords(item, ctx) : null,
             isCzech: Boolean(topic.isCzech && topic.isCzech(item, ctx)),
             description: text.description,
-            // Text karty odpovědi a výsledku: popis a další věty úvodu článku bez zakrytí (answerTextOf); u krátkého popisu z Wikidat chybí
-            ...(fetchedText.fallback ? {} : { answerText: joinAnswerText(fetchedText) }),
+            // Text karty odpovědi a výsledku: popis a věty úvodu, které otázka ukázala navíc, bez zakrytí (answerTextOf); u krátkého
+            // popisu z Wikidat chybí (výsledek ho zkusí doplnit, refreshWikiText)
+            ...(fetchedText.fallback ? {} : { answerText: answerTextFrom(text, extra, funFacts) }),
             thin,
-            funFacts: relevantFacts(text.funFacts, item)
+            funFacts
         };
     };
 
@@ -4098,7 +4129,7 @@
                     <span class="font-medium">Název:</span> <b class="text-slate-800 dark:text-slate-100">${escapeHtml(name)}</b>
                 </div>` : ''}
             ${text
-                ? `<p class="text-[15px] font-medium italic leading-snug text-slate-700 dark:text-slate-200">„${escapeHtml(text)}“</p>`
+                ? `<p ${hint ? '' : 'data-question-text '}class="text-[15px] font-medium italic leading-snug text-slate-700 dark:text-slate-200">„${escapeHtml(text)}“</p>`
                 : hint || name || (data.leadFacts || []).length ? '' : `<p class="text-sm text-slate-500 dark:text-slate-400">${data.bareText ? 'Popis z Wikipedie by nic neřekl – pomůžou nápovědy.' : 'Popis se teď nepodařilo načíst z Wikipedie – pomůžou nápovědy.'}</p>`}
             ${!hint && !text && (data.leadFacts || []).length ? renderFactsList(data.leadFacts, 'Co o tom víme') : ''}
             ${!hint && text && (data.leadFacts || []).length ? `
@@ -4306,8 +4337,8 @@
         const resultVisual = document.getElementById('result-visual');
         // Rozehraná otázka uložená starší verzí výsledkovou nápovědu nemá
         if (resultVisual) Visuals.render(resultVisual, current.resultVisual || current.visual, visualDeps);
-        // Výsledek nebo karta odpovědi s krátkým popisem z Wikidat: úvod článku se zkusí doplnit
-        if (appContent.querySelector('[data-answer-text]')) refreshAnswerText(current);
+        // Otázka, výsledek nebo karta odpovědi s krátkým popisem z Wikidat: úvod článku se zkusí doplnit
+        if (appContent.querySelector('[data-answer-text], #hint-tab-panel')) refreshWikiText(current);
     };
 
     // Přepnutí záložky překreslí jen panel – zbytek stránky ani posunutí se nehne
@@ -4835,7 +4866,7 @@
         const extraFacts = data.hints.filter(hint => hint.kind === 'facts' && hint.extra).flatMap(hint => hint.facts);
         const resultFacts = [...data.resultFacts, ...extraFacts.filter(fact => !data.resultFacts.some(other => other.label === fact.label))];
 
-        // Popis a další věty úvodu; zajímavosti, které už v něm jsou, se neopakují
+        // Popis a věty úvodu, které ukázala otázka; zajímavosti, které už v nich jsou, se neopakují
         const answerText = answerTextOf(data);
         const funFacts = data.funFacts.filter(fact => !answerText.includes(fact));
         const funFactsHtml = funFacts.map((fact, i) => `

@@ -247,9 +247,10 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         // Ve výsledku zůstane vidět, na co se otázka ptala
         assert.equal((await tab.textContent('[data-result-question]')).replace(/\s+/g, ' ').trim(), `Otázka: ${data.question.title}`);
         assert.match(await appText(tab), /Čísla a fakta/);
-        // Popis o odpovědi: popis a další věty úvodu článku (answerText); zajímavosti, které už v něm jsou, se neopakují
+        // Popis o odpovědi: popis a věty úvodu, které ukázala otázka (answerText; dnešní otázka před RICH_TEXT_FROM jen popis);
+        // zajímavosti, které už v něm jsou, se neopakují
         assert.equal((await tab.textContent('#app-content p[data-answer-text]')).replace(/\s+/g, ' ').trim(), data.answerText.replace(/\s+/g, ' ').trim());
-        assert.ok(data.answerText.startsWith(data.description) && data.answerText.length > data.description.length, data.answerText);
+        assert.ok(data.answerText.startsWith(data.description), data.answerText);
         const answerFacts = data.funFacts.filter(fact => !data.answerText.includes(fact));
         if (answerFacts.length) assert.match(await appText(tab), /Zajímavosti/); else assert.doesNotMatch(await appText(tab), /Zajímavosti/);
         assert.equal(await tab.getAttribute('a:has-text("Číst na Wikipedii")', 'href'), `https://cs.wikipedia.org/wiki/${encodeURIComponent(data.title.replace(/ /g, '_'))}`);
@@ -506,12 +507,11 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         const data = await readRound(tab);
         assert.equal(data.name, 'Švýcarsko');
         assert.equal(data.question.type, 'name');
-        assert.deepEqual(hintKeys(data), ['excerpt', 'visual', 'facts'], 'stát bez fotky');
+        assert.deepEqual(hintKeys(data), ['visual', 'facts'], 'stát bez fotky');
+        // Další věty článku jsou rovnou v otázce (bez jména), nápovědy začínají slepou mapou
+        assert.match(await tab.textContent('p.italic'), /neutralita má dlouhou tradici/);
         assert.doesNotMatch(await tab.textContent('p.italic'), /Švýcar|švýcar/);
-        // Nejdřív další věty článku (bez jména), pak slepá mapa
-        assert.match(await tab.textContent('[data-action="hint"]'), /Další věty[\s\S]*pak \d+ bod/);
-        await tab.click('[data-action="hint"]');
-        assert.doesNotMatch(await tab.textContent('p.italic'), /Švýcar|švýcar/);
+        assert.match(await tab.textContent('[data-action="hint"]'), /Slepá mapa[\s\S]*pak \d+ bod/i);
         await tab.click('[data-action="hint"]');
         await tab.waitForSelector('#hint-visual path.fill-emerald-400');
         assert.equal(await tab.locator('#hint-visual svg circle').count(), 0);
@@ -523,8 +523,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await tab.fill('#answer-input', 'svycarsko');
         await tab.press('#answer-input', 'Enter');
         await waitForResult(tab);
-        // Tři nápovědy (další věty, mapa, fakta) z 4 bodů ubraly 3, psaná odpověď 1,5× (1,5 → 2 body)
-        assert.match(await appText(tab), /Správně! \+2 body/);
+        // Dvě nápovědy (mapa, fakta; další věty jsou rovnou v otázce) z 4 bodů ubraly 2, psaná odpověď 1,5× (2 → 3 body)
+        assert.match(await appText(tab), /Správně! \+3 body/);
         assert.match(await appText(tab), /Evropa/);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
@@ -867,9 +867,10 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(data.question.type, 'name');
         assert.equal(await tab.textContent('h2'), 'Kdo to je?');
         assert.equal(await tab.getAttribute('#answer-input', 'placeholder'), 'Napiš jméno…');
-        assert.deepEqual(hintKeys(data), ['excerpt', 'photo', 'visual', 'facts']);
+        // Další věty článku jsou rovnou v otázce (bez jména)
+        assert.deepEqual(hintKeys(data), ['photo', 'visual', 'facts']);
+        assert.match(await tab.textContent('p.italic'), /Má bohatou historii/);
         assert.ok(!(await tab.textContent('p.italic')).includes(data.name));
-        await tab.click('[data-action="hint"]');
         await tab.click('[data-action="hint"]');
         assert.match(await tab.textContent('[data-action="hint"]'), /časová osa/i);
         await tab.click('[data-action="hint"]');
@@ -1035,10 +1036,9 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         // nemá, není
         assert.ok((element.clue || []).length, 'rozlišující údaj');
         assert.match(await second.tab.textContent('[data-clue]'), new RegExp(element.clue[0].value));
-        assert.deepEqual(hintKeys(element).slice(0, 3), ['excerpt', 'photo', 'visual']);
+        assert.deepEqual(hintKeys(element).slice(0, 2), ['photo', 'visual']);
         const factsHint = element.hints.find(hint => hint.kind === 'facts');
         assert.ok(!factsHint || !factsHint.facts.some(fact => fact.value === element.clue[0].value));
-        await second.tab.click('[data-action="hint"]');
         await second.tab.click('[data-action="hint"]');
         assert.match(await second.tab.textContent('[data-action="hint"]'), /periodická tabulka/i);
         await second.tab.click('[data-action="hint"]');
