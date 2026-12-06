@@ -1657,7 +1657,14 @@ begin
         'bonusovy_postup', (select jsonb_build_object('data', b.data, 'verze', b.rev, 'zmeneno', b.updated_at) from public.bonus_progress b where b.user_id = uid),
         -- Řazení dne a Skládačka dne (schéma 53, tabulka na konci souboru): moje výsledky po dnech (pokusy / tahy, varianta)
         'minihry_dne', coalesce((select jsonb_agg(jsonb_build_object('hra', m.game, 'den', m.day, 'vysledek', m.value, 'varianta', m.variant, 'odeslano', m.created_at)
-            order by m.day, m.game) from public.minigame_results m where m.user_id = uid), '[]'::jsonb)
+            order by m.day, m.game) from public.minigame_results m where m.user_id = uid), '[]'::jsonb),
+        -- Hnízdo mezi hráči (schéma 55–59, tabulky na konci souboru): dárky, výměny tvorů, burza, příhozy v dražbách a výměny karet,
+        -- odeslané i přijaté (tabulky se tu jen čtou, plpgsql je hledá až při spuštění)
+        'hnizdo_darky', coalesce((select jsonb_agg(to_jsonb(g) order by g.created_at) from public.nest_gifts g where g.from_id = uid or g.to_id = uid), '[]'::jsonb),
+        'hnizdo_vymeny', coalesce((select jsonb_agg(to_jsonb(t) order by t.created_at) from public.nest_trades t where t.from_id = uid or t.to_id = uid), '[]'::jsonb),
+        'hnizdo_burza', coalesce((select jsonb_agg(to_jsonb(k) order by k.created_at) from public.nest_market k where k.seller_id = uid or k.buyer_id = uid), '[]'::jsonb),
+        'hnizdo_burza_prihozy', coalesce((select jsonb_agg(to_jsonb(b) order by b.created_at) from public.nest_market_bids b where b.bidder_id = uid), '[]'::jsonb),
+        'hnizdo_vymeny_karet', coalesce((select jsonb_agg(to_jsonb(c) order by c.created_at) from public.nest_card_trades c where c.from_id = uid or c.to_id = uid), '[]'::jsonb)
     ) into result;
     return result;
 end;
@@ -10310,12 +10317,9 @@ grant execute on function public.minigame_submit(text, date, integer, text), pub
 --     i 'minihry_dne'), jen mezi hráči stejné varianty (vlastnost dne, vlajka / obrys státu), zobrazuje minigame-rank.js.
 -- 54: chybějící obrázky v katalogu odemykání: postavička Krab kadeřník (avatars/krab za odznak tema-jidlo-100), Robo-tučňák (rtucn)
 --     a Robosova Mudrlant (rmudrl) mezi roboty z Dobývání ('gift'), doplněk Dvourohý klobouk (accessories/dvourohy-klobouk za tema-historie-300).
-create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 54 $$;
-revoke all on function public.schema_version() from public, anon;
-grant execute on function public.schema_version() to authenticated;
+-- (funkce schema_version() je na konci souboru, za posledním blokem)
 
--- ===== 55 (NENASAZENO): Výměny v Hnízdě, dárky mezi přáteli (docs/SOVICKA.md oddíl 33) =====
+-- ===== 55: Výměny v Hnízdě, dárky mezi přáteli (docs/SOVICKA.md oddíl 33) =====
 -- Aplikace má výměny za vypínačem (nest.js TRADE_ON = false). Před zapnutím: spustit tento blok, zvýšit schema_version() na 55
 -- spolu s REQUIRED_SCHEMA v app.js a přidat 'hnizdo_darky' do export_my_data. Blok jde spustit opakovaně (if not exists, or replace).
 -- Hráč daruje příteli (přijaté přátelství, ne blokovanému) vejce ze skladu nebo dospělého tvora ze Sovího lesa. Obsah dárku bere server
@@ -10478,7 +10482,7 @@ revoke all on function public.nest_gift_send(uuid, text, text), public.nest_gift
 grant execute on function public.nest_gift_send(uuid, text, text), public.nest_gift_inbox(), public.nest_gift_claim(uuid), public.nest_gift_decline(uuid) to authenticated;
 -- ===== 55: Výměny v Hnízdě — KONEC BLOKU =====
 
--- ===== 56 (NENASAZENO): Výměny v Hnízdě, výměna dvou tvorů mezi přáteli (docs/SOVICKA.md oddíl 33) =====
+-- ===== 56: Výměny v Hnízdě, výměna dvou tvorů mezi přáteli (docs/SOVICKA.md oddíl 33) =====
 -- Navazuje na blok 55 (nest_gifts, stejný vypínač nest.js TRADE_ON = false). Před zapnutím: spustit bloky 55 a 56, zvýšit
 -- schema_version() na 56 spolu s REQUIRED_SCHEMA v app.js a přidat 'hnizdo_vymeny' do export_my_data. Jde spustit opakovaně.
 -- Hráč A nabídne příteli B vejce ze skladu nebo dospělého tvora ze Sovího lesa a buď si řekne o konkrétního tvora B (want_id, seznam
@@ -10705,7 +10709,7 @@ grant execute on function public.nest_trade_items(uuid), public.nest_trade_offer
     public.nest_trade_close(uuid), public.nest_trade_inbox() to authenticated;
 -- ===== 56: Výměna dvou tvorů — KONEC BLOKU =====
 
--- ===== 57 (NENASAZENO): Burza v Hnízdě, prodej tvorů ostatním hráčům (docs/SOVICKA.md oddíl 34) =====
+-- ===== 57: Burza v Hnízdě, prodej tvorů ostatním hráčům (docs/SOVICKA.md oddíl 34) =====
 -- Navazuje na bloky 55 a 56 (spouštět v pořadí 55, 56, 57: blok 57 rozšíří nest_trade_item a nest_gift_send o kontrolu burzy;
 -- stejný vypínač nest.js TRADE_ON = false). Před zapnutím: spustit bloky 55 až 57, zvýšit schema_version() na 57 spolu
 -- s REQUIRED_SCHEMA v app.js a přidat dary, výměny i burzu do export_my_data. Jde spustit opakovaně.
@@ -11069,7 +11073,7 @@ grant execute on function public.nest_market_offer(text, text, jsonb, text), pub
     public.nest_market_list(text, integer), public.nest_market_mine(), public.nest_gift_send(uuid, text, text) to authenticated;
 -- ===== 57: Burza v Hnízdě — KONEC BLOKU =====
 
--- ===== 58 (NENASAZENO): Burza v2: každý tvor, karty, dražby, historie (docs/SOVICKA.md oddíl 34) =====
+-- ===== 58: Burza v2: každý tvor, karty, dražby, historie (docs/SOVICKA.md oddíl 34) =====
 -- Navazuje na blok 57 (spouštět v pořadí 55, 56, 57, 58; jde spustit opakovaně, i když je blok 57 v databázi). Stejný vypínač
 -- nest.js TRADE_ON = false. Co přidává:
 -- • Cena bez horního limitu: jen technická mez 1 000 000 peříček a 9999 kusů věci (nejvýš 3 druhy věcí).
@@ -11601,7 +11605,7 @@ grant execute on function public.nest_market_offer(text, text, text, jsonb, json
     public.nest_market_cancel(uuid), public.nest_market_list(text, integer), public.nest_market_mine(), public.nest_market_history(integer) to authenticated;
 -- ===== 58: Burza v2 — KONEC BLOKU =====
 
--- ===== 59 (NENASAZENO): Výměny v Hnízdě, výměna karet mezi přáteli (docs/SOVICKA.md oddíl 33b) =====
+-- ===== 59: Výměny v Hnízdě, výměna karet mezi přáteli (docs/SOVICKA.md oddíl 33b) =====
 -- Navazuje na bloky 55 a 56 (nest_trade_friends, stejný vypínač nest.js TRADE_ON = false). Před zapnutím: spustit bloky 55 až 59,
 -- zvýšit schema_version() spolu s REQUIRED_SCHEMA v app.js a přidat 'hnizdo_vymeny_karet' do export_my_data. Jde spustit opakovaně.
 -- Hráč A nabídne příteli B kartu: kartu ze Sbírky karet (odkaz 'sb:<klíč>', hnizdo.sb) nebo jeden styl karty svého živého tvora
@@ -11895,3 +11899,15 @@ revoke all on function public.nest_card_items(uuid), public.nest_card_offer(uuid
 grant execute on function public.nest_card_items(uuid), public.nest_card_offer(uuid, text, text, text), public.nest_card_accept(uuid, text, text),
     public.nest_card_close(uuid), public.nest_card_inbox() to authenticated;
 -- ===== 59: Výměna karet — KONEC BLOKU =====
+
+-- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
+-- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
+-- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
+-- 57: Burza v Hnízdě, prodej tvorů ostatním hráčům (nest_market; export_my_data má i 'hnizdo_burza').
+-- 58: Burza v2: každý tvor, karty, dražby a historie (nest_market_bids; export_my_data má i 'hnizdo_burza_prihozy').
+-- 59: výměna karet mezi přáteli (nest_card_trades; export_my_data má i 'hnizdo_vymeny_karet'); karta nemůže být zároveň na burze
+--     a ve výměně. Aplikace zapne výměny a Burzu sama, jakmile databáze hlásí verzi aspoň 59 (app.js tradeLive).
+create or replace function public.schema_version() returns integer
+language sql immutable as $$ select 59 $$;
+revoke all on function public.schema_version() from public, anon;
+grant execute on function public.schema_version() to authenticated;

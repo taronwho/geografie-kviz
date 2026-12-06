@@ -136,7 +136,7 @@
     // Seřaď to, Jednohubka a Statistiky (se starší databází zůstanou jen v zařízení jako dřív).
     // 54 = Krab kadeřník, Robo-tučňák, Robosova Mudrlant a Dvourohý klobouk v kontrole odemčení na serveru (se starší databází je server
     // nezná a uloží je volně).
-    const REQUIRED_SCHEMA = 54;
+    const REQUIRED_SCHEMA = 59;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1498,6 +1498,9 @@
     // Půlnoční výzva na zkoušku: hrát kdykoli (přepínač) a Novoroční vejce do hnízda hned (se zálohou Hnízda jako ostatní nástroje Hnízda)
     const devMidnightRow = () => `<div data-dev-midnight class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Půlnoční výzva</span><button type="button" data-dev="midnight-force" aria-pressed="${midnightForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${midnightForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${midnightForced() ? 'Kdykoli: zapnuto' : 'Hrát kdykoli'}</button><button type="button" data-dev="midnight-play" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Hrát teď</button><button type="button" data-dev="midnight-egg" class="rounded-lg bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">Novoroční vejce</button></div>`;
     // Výměny v Hnízdě: přepínač na zkoušku (server potřebuje blok 55 ze schema.sql, jinak okna jen ohlásí, že výměny na serveru nejsou)
+    // Výměny a Burza běží naostro, až když databáze má bloky 55–59 (schéma aspoň 59); ověří se po přihlášení (checkSchemaVersion)
+    const TRADE_SCHEMA = 59;
+    const tradeLive = () => typeof schemaHave === 'number' && schemaHave >= TRADE_SCHEMA;
     const tradeForced = () => { try { return devOn() && localStorage.getItem(DEV_TRADE) === '1'; } catch (e) { return false; } };
     const devTradeRow = () => `<div data-dev-trade class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Výměny v Hnízdě</span><button type="button" data-dev="trade-force" aria-pressed="${tradeForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${tradeForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${tradeForced() ? 'Zapnuto na zkoušku' : 'Zapnout na zkoušku'}</button></div>`;
     const renderDevPanel = () => !devOn() ? '' : `
@@ -14592,10 +14595,11 @@
             topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
-            // Výměny mezi hráči (docs/SOVICKA.md oddíl 33): za vypínačem Nest.TRADE_ON, ve vývojářském režimu na zkoušku; dar jde jen
-            // s přihlášeným účtem přátelům (Social.friendsList), dárky a jejich stav drží server (blok 55, nestGiftSend a další funkce v social.js)
+            // Výměny mezi hráči (docs/SOVICKA.md oddíl 33): zapnou se samy, jakmile databáze hlásí schéma aspoň TRADE_SCHEMA (bloky 55–59),
+            // jinak za vypínačem Nest.TRADE_ON, ve vývojářském režimu na zkoušku; dar jde jen s přihlášeným účtem přátelům (Social.friendsList),
+            // dárky a jejich stav drží server (blok 55, nestGiftSend a další funkce v social.js)
             trade: Social ? {
-                on: () => Boolean(Nest.TRADE_ON || tradeForced()), signed: () => Boolean(signedUser()),
+                on: () => Boolean(Nest.TRADE_ON || tradeLive() || tradeForced()), signed: () => Boolean(signedUser()),
                 avatar: (player) => avatarHtml(player, 'h-9 w-9 text-lg'),
                 friends: () => Social.friendsList(), send: (body) => Social.nestGiftSend(body), inbox: () => Social.nestGiftInbox(),
                 claim: (id) => Social.nestGiftClaim(id), decline: (id) => Social.nestGiftDecline(id),
