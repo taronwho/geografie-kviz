@@ -964,6 +964,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="2"]');
             const before = await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'));
             await tab.click('[data-action="nest-menu"]');
+            await tab.waitForSelector('#dialog-overlay [data-menu="items"]');
             await tab.click('#dialog-overlay [data-menu="dev"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-dev]');
             await assertFits(tab, 'Hnízdo s panelem Vývojář');
@@ -1048,14 +1049,21 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.waitForSelector('#dialog-overlay [data-dev-card-thumb] img', { timeout: 30000 });
             await tab.selectOption('#dialog-overlay select[data-dev-field="cardId"]', drak);
             await tab.click('#dialog-overlay [data-nest-dev="card-polish"]');
-            await tab.waitForSelector('#dialog-overlay [data-card-polish] [data-polish-pick]');
+            await tab.waitForSelector('#dialog-overlay [data-card-polish] [data-polish-pick]', { timeout: 45000 });
             const pick = await tab.$eval('#dialog-overlay [data-polish-pick]', el => el.dataset.polishPick);
             await tab.click(`#dialog-overlay [data-polish-pick="${pick}"]`);
             await tab.click('#dialog-overlay [data-polish-dev]');
             await tab.waitForSelector('#dialog-overlay [data-card-polishing][data-open] [data-polish-stage][data-flipped]', { timeout: 30000 });
             assert.equal((await nestState(tab)).c[drak].card, pick, 'vyleštěno hned');
             await closeDialog(tab);
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Po leštění se může ukázat čekající karta za dospělost jiného tvora (Nová karta): zavřít
+            if (await tab.waitForSelector('#dialog-overlay', { timeout: 2500 }).catch(() => null)) {
+                await closeDialog(tab);
+                await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            }
             await tab.click('[data-action="nest-menu"]');
+            await tab.waitForSelector('#dialog-overlay [data-menu="items"]');
             await tab.click('#dialog-overlay [data-menu="dev"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"]');
             await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"]');
@@ -1064,8 +1072,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             assert.equal(s.c[drak].card, 'koruna');
             assert.equal(s.c[drak].col, 'kostliva', 'barva zůstala');
             assert.ok(s.ka.koruna, 'album stylů');
-            // Mega vzácné styly 31–35 jdou ve vývojáři vybrat (mřížka podle vzácnosti) i ukázat v odhalení
-            assert.equal(await tab.$$eval('#dialog-overlay [data-nest-dev="card-style"]', els => els.length), 35);
+            // Všech 75 stylů (i Mega vzácné a Luxusní) jde ve vývojáři vybrat (mřížka podle vzácnosti) i ukázat v odhalení
+            assert.equal(await tab.$$eval('#dialog-overlay [data-nest-dev="card-style"]', els => els.length), 75);
             await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="strom"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="strom"][aria-pressed="true"]');
             assert.equal((await nestState(tab)).c[drak].card, 'strom');

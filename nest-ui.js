@@ -3925,8 +3925,13 @@
         // Náhledy karty tvora ve 30 stylech a tvora v barvách (jen vývojář; pamatují se, ať se panel po každém nástroji nekreslí znovu)
         const devThumbs = new Map();
         const devCardThumbs = (overlay, data) => (async () => {
+            // Náhled je těžký (celá karta): mezi kartami pauza na snímek; sloty, které okno mezitím nahradilo jiným obsahem
+            // (třeba leštěním), se už nekreslí
             for (const slot of overlay.querySelectorAll('[data-dev-card-thumb]')) {
                 if (!overlay.isConnected) return;
+                if (!slot.isConnected) continue;
+                await new Promise(resolve => setTimeout(resolve, 16));
+                if (!slot.isConnected) continue;
                 const style = slot.dataset.devCardThumb;
                 const key = `${data.id}|${data.card}|${JSON.stringify(data.pose || {})}|${style}`;
                 let url = devThumbs.get(key);
