@@ -153,6 +153,7 @@
     const MIN_MAP_ZOOM = 2;
     const MAX_MAP_ZOOM = 12;
     const WIKI_API = 'https://cs.wikipedia.org/w/api.php?format=json&origin=*';
+    const WIKI_REST = 'https://cs.wikipedia.org/api/rest_v1/page/summary/';
 
     const appContent = document.getElementById('app-content');
 
@@ -530,31 +531,155 @@
     const visualDeps = { loadWorld: () => loadWorld(), loadRegions: () => loadRegions() };
 
     // Úvod článku z české Wikipedie; bez spojení aspoň krátký popis z Wikidat, ať jde hrát dál.
-    // Úspěšně stažené úvody si pamatujeme, ať se atlas a okno s popisem neptají Wikipedie znovu.
+    // Úspěšně stažené úvody si pamatujeme (v paměti stránky i v zařízení), ať se atlas, okno s popisem ani další hra neptají Wikipedie znovu.
     const itemTexts = new Map();
-    // Když Wikipedie neodpověděla (bez internetu, zaseknutá), chvíli se na ni neptáme: další otázka (i náhradní za chudý popis)
-    // by jinak na každý popis čekala dva pokusy po 6 s a jedna otázka by se načítala skoro minutu
+    // Když Wikipedie neodpověděla (bez internetu, zaseknutá) nebo omezila dotazy (HTTP 429), chvíli se na ni neptáme: další otázka
+    // (i náhradní za chudý popis) by jinak na každý popis čekala a jedna otázka by se načítala skoro minutu. Opakované omezení
+    // prodlužuje pauzu (1, 2, 4… min, nejvýš 10 min); Retry-After se použije, když ho prohlížeč přečíst smí
     const WIKI_PAUSE = 60000;
-    let wikiFailedAt = 0;
-    const wikiPaused = () => Date.now() - wikiFailedAt < WIKI_PAUSE;
+    const WIKI_MAX_PAUSE = 600000;
+    let wikiPausedUntil = 0;
+    let wikiStrikes = 0;
+    const wikiPaused = () => Date.now() < wikiPausedUntil;
+    const pauseWiki = (retryAfter = 0) => {
+        wikiStrikes += 1;
+        const backoff = Math.min(WIKI_MAX_PAUSE, WIKI_PAUSE * 2 ** (wikiStrikes - 1));
+        wikiPausedUntil = Math.max(wikiPausedUntil, Date.now() + Math.min(WIKI_MAX_PAUSE, Math.max(backoff, retryAfter)));
+    };
     // Krátký popis z Wikidat (bez Wikipedie): stejný pro všechny, je přímo v datech
     const fallbackText = (item) => ({ description: item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '', funFacts: [], more: '', fallback: true });
+    // Úvody článků v zařízení (mudrlant.wiki): { název: [kdy, text] }, nejvýš WIKI_CACHE_SIZE nejnovějších, 30 dní; text oříznutý
+    // na celé věty (nikdy „…“). Bez úložiště (soukromé okno) se jen nepamatují.
+    const WIKI_CACHE_KEY = 'mudrlant.wiki';
+    const WIKI_CACHE_SIZE = 120;
+    const WIKI_CACHE_AGE = 30 * 86400000;
+    const WIKI_EXTRACT_MAX = 1500;
+    const wikiCache = () => { const saved = readJson(WIKI_CACHE_KEY); return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}; };
+    const cachedExtract = (title) => {
+        const entry = wikiCache()[title];
+        return Array.isArray(entry) && typeof entry[1] === 'string' && Date.now() - Number(entry[0]) < WIKI_CACHE_AGE ? entry[1] : '';
+    };
+    const clipExtract = (extract) => {
+        const text = String(extract || '').trim();
+        if (text.length <= WIKI_EXTRACT_MAX) return text;
+        const cut = text.slice(0, WIKI_EXTRACT_MAX);
+        const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+        return end > 200 ? cut.slice(0, end + 1) : cut;
+    };
+    const rememberExtract = (title, extract) => {
+        const kept = Object.entries(wikiCache()).filter(([key, entry]) => key !== title && Array.isArray(entry) && Date.now() - Number(entry[0]) < WIKI_CACHE_AGE)
+            .sort((a, b) => Number(b[1][0]) - Number(a[1][0])).slice(0, WIKI_CACHE_SIZE - 1);
+        writeJson(WIKI_CACHE_KEY, Object.fromEntries([[title, [Date.now(), extract]], ...kept]));
+    };
+    // Jeden dotaz na Wikipedii s časovým limitem; Api-User-Agent (Wikimedia ho v CORS povoluje) říká, odkud dotazy jsou
+    const wikiGet = async (url) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), WIKI_TIMEOUT);
+        try {
+            const response = await fetch(url, { signal: controller.signal, headers: { 'Api-User-Agent': `${APP_NAME}/1.0 (${window.location.origin})` } });
+            if (!response.ok) {
+                const error = new NetworkError(`HTTP ${response.status}`);
+                error.status = response.status;
+                error.retryAfter = Math.max(0, Number(response.headers.get('retry-after')) || 0) * 1000;
+                throw error;
+            }
+            return await response.json();
+        } catch (e) {
+            throw e instanceof NetworkError ? e : new NetworkError(e && e.message ? e.message : 'Síťová chyba');
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+    // Úvod článku: nejdřív API (celý úvod), když selže, shrnutí z REST API (jiná cesta, často z mezipaměti Wikimedie). Text kratší
+    // než 40 znaků (pahýl, článek neexistuje) = '' bez chyby. Souběžné dotazy na stejný článek (otázka, příprava další, atlas) se spojí.
+    const wikiLoads = new Map();
+    const loadWikiExtract = (title) => {
+        if (wikiLoads.has(title)) return wikiLoads.get(title);
+        const load = (async () => {
+            const usable = (extract) => (typeof extract === 'string' && extract.trim().length > 40 ? clipExtract(extract) : '');
+            let failure = null;
+            try {
+                const data = await wikiGet(`${WIKI_API}&action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`);
+                const page = Object.values((data.query && data.query.pages) || {})[0];
+                const extract = usable(page && page.extract);
+                if (extract || !page || page.missing !== undefined || page.extract !== undefined) { wikiStrikes = 0; return extract; }
+            } catch (e) {
+                failure = e;
+            }
+            try {
+                const summary = await wikiGet(`${WIKI_REST}${encodeURIComponent(title.replace(/ /g, '_'))}`);
+                wikiStrikes = 0;
+                return usable(summary && summary.extract);
+            } catch (e) {
+                // Shrnutí neexistuje (API odpovědělo, jen bez úvodu): nic se nepozastavuje
+                if (!failure && e.status === 404) return '';
+                const limited = [failure, e].find(error => error && error.status === 429);
+                pauseWiki(limited ? limited.retryAfter : 0);
+                throw failure || e;
+            }
+        })().finally(() => wikiLoads.delete(title));
+        wikiLoads.set(title, load);
+        return load;
+    };
     const fetchItemText = async (item) => {
         if (itemTexts.has(item.t)) return itemTexts.get(item.t);
+        const cached = cachedExtract(item.t);
+        if (cached) {
+            const text = processWikiText(cached);
+            itemTexts.set(item.t, text);
+            return text;
+        }
+        // Zaseknutá Wikipedie nesmí zdržet otázku dlouho: dva dotazy po 6 s, pak krátký popis z Wikidat
         if (!wikiPaused()) try {
-            // Zaseknutá Wikipedie nesmí zdržet otázku dlouho: dva pokusy po 6 s, pak krátký popis z Wikidat
-            const data = await fetchJson(`${WIKI_API}&action=query&prop=extracts&exintro=1&explaintext=1&exchars=1200&redirects=1&titles=${encodeURIComponent(item.t)}`, 2, WIKI_TIMEOUT);
-            const page = Object.values((data.query && data.query.pages) || {})[0];
-            if (page && page.extract && page.extract.length > 40) {
-                const text = processWikiText(page.extract);
+            const extract = await loadWikiExtract(item.t);
+            if (extract) {
+                rememberExtract(item.t, extract);
+                const text = processWikiText(extract);
                 itemTexts.set(item.t, text);
                 return text;
             }
         } catch (e) {
-            if (e instanceof NetworkError) wikiFailedAt = Date.now();
             console.error(e);
         }
         return fallbackText(item);
+    };
+
+    // Text o odpovědi (výsledek, karta odpovědi): popis a další věty úvodu (processWikiText: nejvýš asi 3 + 3 věty, vždy celé věty)
+    const joinAnswerText = (text) => [text.description, text.more].filter(Boolean).join(' ').trim();
+    const answerTextOf = (data) => {
+        const fetched = data && itemTexts.get(data.title);
+        return fetched && !fetched.fallback ? joinAnswerText(fetched) : (data && (data.answerText || data.description)) || '';
+    };
+    // Výsledek a karta odpovědi s krátkým popisem z Wikidat (Wikipedie při sestavení otázky neodpověděla, otázka ze serveru ho tak
+    // uložila): úvod článku se zkusí načíst znovu a doplní se na místě. Při pauze Wikipedie (výpadek, omezení 429) se počká na její
+    // konec, nejvýš ANSWER_TEXT_TRIES pokusů; zastaralá odpověď (hráč je už jinde) se zahodí.
+    const ANSWER_TEXT_TRIES = 3;
+    let answerTextTimer = 0;
+    const answerTextShown = (data) => current === data && Boolean(appContent.querySelector('[data-answer-text]'));
+    const paintAnswerText = (data) => {
+        const text = answerTextOf(data);
+        if (!text) return;
+        appContent.querySelectorAll('[data-answer-text]').forEach(element => {
+            element.textContent = text;
+            element.classList.remove('hidden');
+        });
+    };
+    const refreshAnswerText = (data, tries = 0) => {
+        clearTimeout(answerTextTimer);
+        if (!data || !data.title || isTime(data) || itemTexts.has(data.title)) return;
+        if (data.answerText && data.textOrigin !== 'fallback') return;
+        if (wikiPaused()) {
+            if (tries < ANSWER_TEXT_TRIES) answerTextTimer = setTimeout(() => { if (answerTextShown(data)) refreshAnswerText(data, tries + 1); }, wikiPausedUntil - Date.now() + 500);
+            return;
+        }
+        fetchItemText({ t: data.title, d: '' }).then(text => {
+            if (!answerTextShown(data)) return;
+            // Bez úvodu: Wikipedie neodpověděla (pauza → další pokus po ní), nebo článek úvod nemá (pahýl → nic dalšího)
+            if (text.fallback) { if (wikiPaused() && tries < ANSWER_TEXT_TRIES) refreshAnswerText(data, tries + 1); return; }
+            data.answerText = joinAnswerText(text);
+            paintAnswerText(data);
+            persistState();
+        }, error => console.error(error));
     };
 
     const loadImage = (url) => new Promise((resolve, reject) => {
@@ -718,6 +843,8 @@
             coords: topic.coords ? topic.coords(item, ctx) : null,
             isCzech: Boolean(topic.isCzech && topic.isCzech(item, ctx)),
             description: text.description,
+            // Text karty odpovědi a výsledku: popis a další věty úvodu článku bez zakrytí (answerTextOf); u krátkého popisu z Wikidat chybí
+            ...(fetchedText.fallback ? {} : { answerText: joinAnswerText(fetchedText) }),
             thin,
             funFacts: relevantFacts(text.funFacts, item)
         };
@@ -4179,6 +4306,8 @@
         const resultVisual = document.getElementById('result-visual');
         // Rozehraná otázka uložená starší verzí výsledkovou nápovědu nemá
         if (resultVisual) Visuals.render(resultVisual, current.resultVisual || current.visual, visualDeps);
+        // Výsledek nebo karta odpovědi s krátkým popisem z Wikidat: úvod článku se zkusí doplnit
+        if (appContent.querySelector('[data-answer-text]')) refreshAnswerText(current);
     };
 
     // Přepnutí záložky překreslí jen panel – zbytek stránky ani posunutí se nehne
@@ -4662,7 +4791,7 @@
         <div data-answer-about class="absolute inset-0 overflow-y-auto overscroll-contain p-3.5">
             <p data-answer-name class="text-lg font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(data.name)}</p>
             ${data.subtitle ? `<p class="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400"><i data-lucide="${topic.subtitleIcon || 'navigation'}" class="h-3.5 w-3.5 shrink-0 ${styleOf(topic).text}"></i> ${escapeHtml(data.subtitle)}</p>` : ''}
-            <p data-answer-text class="mt-2 text-[14px] font-medium leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(data.description || 'Popis se teď nepodařilo načíst z Wikipedie.')}</p>
+            <p data-answer-text class="mt-2 text-[14px] font-medium leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(answerTextOf(data) || 'Popis se teď nepodařilo načíst z Wikipedie.')}</p>
             <a href="${wikipediaUrl(data.title)}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex min-h-[2.5rem] items-center gap-1.5 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="book-open" class="h-4 w-4"></i> Číst na Wikipedii</a>
         </div>`;
     };
@@ -4706,7 +4835,10 @@
         const extraFacts = data.hints.filter(hint => hint.kind === 'facts' && hint.extra).flatMap(hint => hint.facts);
         const resultFacts = [...data.resultFacts, ...extraFacts.filter(fact => !data.resultFacts.some(other => other.label === fact.label))];
 
-        const funFactsHtml = data.funFacts.map((fact, i) => `
+        // Popis a další věty úvodu; zajímavosti, které už v něm jsou, se neopakují
+        const answerText = answerTextOf(data);
+        const funFacts = data.funFacts.filter(fact => !answerText.includes(fact));
+        const funFactsHtml = funFacts.map((fact, i) => `
             <div class="flex items-start gap-3">
                 <div class="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-sm font-black ${style.soft}">${i + 1}</div>
                 <p class="pt-0.5 text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(fact)}</p>
@@ -4741,7 +4873,7 @@
                     ${resultPanel(data)}
                     ${renderOtherChoices(data)}
 
-                    ${data.description && !isTime(data) ? `<p class="text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(data.description)}</p>` : ''}
+                    ${isTime(data) ? '' : `<p data-answer-text class="${answerText ? '' : 'hidden '}text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(answerText)}</p>`}
 
                     ${resultFacts.length && !isTime(data) ? `
                         <section class="${CARD} p-4">
@@ -4750,7 +4882,7 @@
                         </section>
                     ` : ''}
 
-                    ${data.funFacts.length ? `
+                    ${funFacts.length ? `
                         <section class="${CARD} p-4">
                             <h3 class="${CARD_TITLE} mb-4"><i data-lucide="compass" class="w-4 h-4 ${style.text}"></i> Zajímavosti</h3>
                             <div class="space-y-4">${funFactsHtml}</div>
@@ -7026,7 +7158,7 @@
     const settleSnapshot = async (seed, local, { quick = false } = {}) => {
         const data = JSON.parse(JSON.stringify(local));
         if (!seed || !snapshotsReady()) return { data, late: null };
-        if (/^mudrlant-(?:dnes|tajemna|boss)-/.test(seed) && data.textOrigin === 'fallback') return { data, late: null };
+        if (/^mudrlant-(?:dnes|kviz-dne|tajemna|boss)-/.test(seed) && data.textOrigin === 'fallback') return { data, late: null };
         const claim = Social.claimQuestion(seed, data).then(stored => ({ stored }), error => ({ error }));
         if (DAILY_SEED.test(seed)) claim.then(outcome => { if (outcome && outcome.stored) rememberFrozen(seed, outcome.stored); });
         const settled = await within(claim, quick ? 0 : SNAPSHOT_WAIT);
