@@ -1462,7 +1462,8 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
   rub podle vzácnosti (`Cards.backOf`: běžný = Obyčejná, vzácný = Vzácná, super = Legendární), aktivní karta uprostřed, ostatní
   zešedlé (další vpravo vykukuje); přejetí prstem (řada s přichycením), šipky nebo klávesy. Klepnutí na aktivní kartu ji otočí
   stejnými fázemi jako nová karta tvora (`nest-reveal.js`: rub čeká a pulzuje, třes a záře, otočení, paprsky u vzácných); líc
-  ukazuje dospělého tvora, vzácnost a jméno. Vybrat jde jen otočenou kartu; dokud nejsou otočené všechny, volba se potvrdí.
+  je hotová sběratelská karta ze Sbírky karet (podrobnosti níž, **Hotové karty v balíčku**). Vybrat jde jen otočenou kartu
+  (vybírá se vejce, karty má hráč všechny); dokud nejsou otočené všechny, volba se potvrdí.
   Zavřené okno nic nevybere, balíček počká. Při „omezit pohyb“ se obal i karty jen prolnou.
 - **Obal a roztržení** (6. 12. 2026): obal je obrázek od hráče, fóliový balíček se sovou Mudrlantem (`icons/hnizdo/balicek-obal.webp`,
   docs/OBRAZKY.md oddíl 65, `Pack.PACK_ART`), i v malých ikonkách (`packIcon`: cedulka v Hnízdě, oslava, okna Mistrovství tématu
@@ -1512,6 +1513,29 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
     prázdná místa za chybějící druhy (tvorové budou přibývat), nad albem jen „Nasbírané karty: N · z balíčků karet“. Stejné
     sběratelské album (`nest-binder.js`, mezipaměť `balicky`), klepnutí kartu zvětší (bez tlačítka Karta, karta nemá tvora).
     Prázdná sbírka: „Zatím tu žádná karta není. Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet.“
+  - **Hotové karty v balíčku** (6. 12. 2026, přání hráče: ať balíček působí jako opravdový balíček karet): líc každé z 5 karet
+    je přesně ta karta, která přibude do Sbírky karet, kreslená `nest-card.js` v losovaném stylu (rám, pozadí, tvor ve formě a póze,
+    jméno, sériové číslo, luxusní materiál). Data dává `nest-pack.js` `previewCards`: kopie stavu s dnešním dnem otevření,
+    `fillCollection` a `sbCardData`, takže styl, forma, póza, číslo i LIST Č. jsou totožné s kartou ve sbírce po otevření (test
+    `tests/nest-balicek.test.js`, v prohlížeči styl a číslo líce proti `state.sb`). Stav se tím nemění.
+    - **Kreslení předem** (`nest-ui.js` `openPack` › `prepFaces`): hned po otevření okna, během čekání na roztržení, jedna karta po
+      druhé s pauzou (`requestIdleCallback`), během tahu prstem se čeká; plátno 1080 × 1512 se zmenší na šířku karty podle hustoty
+      pixelů a uloží jako WebP (`blob:` URL, uvolní se při dalším balíčku). Do nakreslení je na líci zástupce (dřívější líc: tvor na
+      barevném přechodu se štítkem vzácnosti tvora a jménem); otočení počká na nakreslený líc nejdéle 4 s (`nest-reveal.js` `ready`).
+    - **Štítky pod kartami** (aktivní karta, jeden řádek bez přetečení): vzácnost stylu karty (Obyčejná karta až Luxusní karta,
+      barvy `.hn-tier` jako v okně karty) až po otočení, vzácnost tvora (Běžný, Vzácný, Super vzácný, Legendární tvor) i před ním
+      (rub ji napoví). Karta v luxusním stylu má dál kovový odlesk (`.hn-reveal-sheen`), i když styl padl losem.
+    - **Texty**: úvodní věta nad kartami „Všech 5 karet přibude do Sbírky karet. Jednoho tvora si vyber jako vejce.“ (2 řádky na
+      360 px), po otočení „Klepnutím kartu zvětšíš. Přejeď prstem na další kartu.“, tlačítko „Vejce tohoto tvora: <druh>“; při
+      potvrzení je otázka ve větě nad kartami a dole jen „Ještě ne“ a „Ano, toto vejce“ (okno se nezvětší). Pod obalem „Všech 5 karet
+      přibude do Sbírky karet. Jednoho tvora si vybereš jako vejce.“
+    - **Zvětšení**: klepnutí na otočenou aktivní kartu ji zvětší jako v albu (`nest-binder.js` `zoomHtml` s tlačítkem „Zpět ke
+      kartám“, otáčení prstem `nest-tilt.js`, živé vrstvy nejvzácnějších stylů); Escape nebo Zpět ji vrátí. Přejíždění řadou se
+      nemění (klepnutí na neaktivní kartu ji jen přisune doprostřed). Zvětšená karta bez druhého tlačítka má tlačítko zpět přes celou
+      šířku (i ve Sbírce karet v albu).
+    - **Velikost**: výšku řady (`--hn-pack-h`) dopočítá `fitRow` tak, aby se okno vešlo bez posouvání a karta byla co největší
+      (nejvýš 78 % šířky řady, další karta vykukuje): na 360×640 asi 223 × 312 px, na 390×780 asi 247 × 346 px; přepočet při změně
+      velikosti okna. Snímky `tests/e2e-nest-balicek.test.js` (skutečné obrázky tvorů, 360×640 světle, 390×780 tmavě).
   - **Album stylů**: styly ze sbírky jsou **objevené styly** (zapíšou se do `state.ka`, `cardAlbum` je ukáže), takže se počítají
     i do milníku 50 stylů (luxusní karta). Styl, který hráč má jen ve sbírce, ukáže v kapse kartu ze sbírky.
 
