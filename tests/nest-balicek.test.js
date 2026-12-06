@@ -205,14 +205,18 @@ test('ligové sezóny: Mistr na cestě ukazuje balíček karet, balíček dávaj
     assert.match(html, /Mistr: balíček karet/);
 });
 
-test('HTML balíčku: obal z SVG, rub podle vzácnosti, tlačítko volby, výsledek; bez inline stylů a bez zkracování', () => {
+test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzácnosti, tlačítko volby, výsledek; bez inline stylů a bez zkracování', () => {
     const state = Nest.packReward(make(), { today: DAY, kind: 'liga', id: '2026-11' }).state;
     const view = Nest.packView(state, 'liga|2026-11');
     view.cards = [{ sp: 'sycek', tier: 'bezne', name: 'Sýček obecný', short: 'Sýček' }, { sp: 'vyr', tier: 'vzacne', name: 'Výr velký', short: 'Výr' }, { sp: 'dracek', tier: 'super', name: 'Dráček', short: 'Dráček' }, { sp: 'pustik', tier: 'bezne', name: 'Puštík obecný', short: 'Puštík' }, { sp: 'noh', tier: 'super', name: 'Pták Noh', short: 'Noh', legend: true }];
     const pack = Pack.packHtml(view, 'listopad 2026');
     assert.match(pack, /data-pack-tear/);
     assert.match(pack, /Za Mistra v ligové sezóně: listopad 2026/);
-    assert.equal((pack.match(/<svg/g) || []).length, 2, 'horní pruh a tělo');
+    assert.equal((pack.match(/<img src="icons\/hnizdo\/balicek-obal\.webp"/g) || []).length, 2, 'horní pruh a tělo');
+    assert.match(pack, /data-pack-hint[^>]*>Táhni prstem přes vršek balíčku</);
+    assert.match(pack, /data-pack-crack/);
+    assert.match(pack, /data-pack-bits/);
+    assert.match(pack, /class="hn-pack hn-pack-tint-liga /);
     const cards = Pack.cardsHtml(view, view.cards.map(c => `icons/hnizdo/hnizdo-${c.sp}-5.webp`));
     assert.equal((cards.match(/data-pack-slot=/g) || []).length, 5);
     assert.match(cards, /data-pack-slot="0" data-pack-tier="bezne" class="hn-pack-slot" data-active/);
@@ -233,9 +237,16 @@ test('HTML balíčku: obal z SVG, rub podle vzácnosti, tlačítko volby, výsle
         assert.ok(!html.includes('…'), 'nic se nezkracuje');
         assert.ok(!/\(a\)/.test(html), 'neutrální texty');
     }
-    // Každé SVG má vlastní přechody (víc obalů na jedné stránce)
-    const ids = [...(Pack.packIcon('liga') + Pack.packIcon('liga')).matchAll(/id="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(new Set(ids).size, ids.length);
+    // Barva obalu podle důvodu (třída s CSS filtrem), neznámý důvod = liga; každá barva má pravidlo v src/input.css
+    const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'input.css'), 'utf8');
+    for (const kind of Pack.TINTS) {
+        assert.match(Pack.packIcon(kind), new RegExp(`hn-pack-tint-${kind} `));
+        if (kind !== 'liga') assert.match(css, new RegExp(`\\.hn-pack-tint-${kind} img \\{ filter: [^}]*\\}`));
+    }
+    assert.match(Pack.packIcon('neznamy'), /hn-pack-tint-liga /);
+    assert.match(Pack.packIcon('zlata'), /<img src="icons\/hnizdo\/balicek-obal\.webp" alt=""/);
+    assert.deepEqual([...Pack.TINTS].sort(), Object.keys(Nest.PACK_KINDS).sort(), 'barva pro každý důvod');
+    assert.ok(Pack.TEAR_DONE > 0.5 && Pack.TEAR_DONE < 0.8 && Pack.TEAR_LINE > 0 && Pack.TEAR_LINE < Pack.TEAR_ZONE);
 });
 
 test('luxusní karta v balíčku: každá karta s šancí 1 % ze semínka a klíče, uloží se; vybraný tvor ji dostane v dospělosti', () => {

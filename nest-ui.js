@@ -5910,6 +5910,99 @@
                 sound('nest');
                 setTimeout(showCards, calm() ? 450 : 1450);
             };
+            // Roztržení tahem prstem (i myší) přes horní pás obalu (do Pack.TEAR_ZONE výšky), zleva doprava i zprava doleva: trhlina
+            // sleduje prst (--hn-crack), pruh se odchlipuje podle ujeté dráhy (--hn-rip), za prstem odletují cáry fólie a telefon
+            // krátce zabzučí. Po Pack.TEAR_DONE šířky se pruh utrhne (tear). Puštění dřív vrátí pruh a ukáže nápovědu; tah jinde
+            // balíček neotevře. Proměnné jen přes style.setProperty (přísná CSP), cáry jen transform a opacity (src/input.css).
+            let swallow = false;
+            const bindTear = () => {
+                const btn = overlay && overlay.querySelector('[data-pack-tear]');
+                const host = overlay && overlay.querySelector('[data-pack]');
+                if (!btn || !host) return;
+                const bits = host.querySelector('[data-pack-bits]');
+                let drag = null;
+                const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (error) { /* bez vibrací */ } };
+                const setVars = (rip, crack) => { host.style.setProperty('--hn-rip', rip.toFixed(3)); host.style.setProperty('--hn-crack', crack.toFixed(3)); };
+                const rnd = (a, b) => a + Math.random() * (b - a);
+                const bit = (x, y, dir) => {
+                    if (!bits || calm() || bits.childElementCount > 18) return;
+                    const el = document.createElement('i');
+                    el.style.setProperty('left', `${x.toFixed(1)}px`);
+                    el.style.setProperty('top', `${y.toFixed(1)}px`);
+                    el.style.setProperty('--hn-dx', `${(rnd(0.3, 2.4) * -dir).toFixed(2)}rem`);
+                    el.style.setProperty('--hn-dy', `${rnd(-3.4, -0.8).toFixed(2)}rem`);
+                    el.style.setProperty('--hn-r', `${Math.round(rnd(-340, 340))}deg`);
+                    el.addEventListener('animationend', () => el.remove(), { once: true });
+                    bits.appendChild(el);
+                    setTimeout(() => el.remove(), 1200);
+                };
+                const hintAgain = () => {
+                    delete host.dataset.packHint;
+                    void host.offsetWidth;
+                    host.dataset.packHint = 'again';
+                };
+                const release = (event, cancel) => {
+                    if (!drag || event.pointerId !== drag.id) return;
+                    const d = drag;
+                    drag = null;
+                    delete host.dataset.packDrag;
+                    if (phase !== 'closed') return;
+                    const moved = Math.hypot(event.clientX - d.x0, event.clientY - d.y0) > 10;
+                    if (d.dir || moved || cancel) {
+                        // Puštěno před dotržením (nebo tah mimo vršek): pruh se vrátí, nápověda; následné klepnutí nic neotevře
+                        swallow = true;
+                        setTimeout(() => { swallow = false; }, 400);
+                        setVars(0, 0);
+                        hintAgain();
+                    }
+                };
+                btn.addEventListener('pointerdown', (event) => {
+                    if (phase !== 'closed' || drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
+                    const rect = btn.getBoundingClientRect();
+                    const zone = (event.clientY - rect.top) / rect.height <= Pack.TEAR_ZONE;
+                    drag = { id: event.pointerId, x0: event.clientX, y0: event.clientY, rect, zone, dir: 0, rip: 0, last: 0, buzzed: 0 };
+                    try { btn.setPointerCapture(event.pointerId); } catch (error) { /* bez zachycení */ }
+                });
+                btn.addEventListener('pointermove', (event) => {
+                    if (!drag || event.pointerId !== drag.id || !drag.zone || phase !== 'closed') return;
+                    const { rect } = drag;
+                    const dx = event.clientX - drag.x0;
+                    if (!drag.dir) {
+                        if (Math.abs(dx) < 8) return;
+                        drag.dir = dx > 0 ? 1 : -1;
+                        host.dataset.packRip = drag.dir > 0 ? 'r' : 'l';
+                        host.dataset.packDrag = '';
+                        delete host.dataset.packHint;
+                        buzz(8);
+                    }
+                    const rip = Math.max(0, Math.min(1, drag.dir * dx / rect.width));
+                    const at = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+                    drag.rip = Math.max(drag.rip, rip);
+                    setVars(rip, drag.dir > 0 ? at : 1 - at);
+                    // Cáry za prstem: s každými 4 % ujeté dráhy jeden nebo dva útržky, bzučení po 15 %
+                    if (rip - drag.last >= 0.04) {
+                        drag.last = rip;
+                        const x = at * rect.width;
+                        const y = Pack.TEAR_LINE * rect.height;
+                        bit(x, y, drag.dir);
+                        if (Math.random() < 0.5) bit(x, y, drag.dir);
+                        if (rip - drag.buzzed >= 0.15) { drag.buzzed = rip; buzz(6); }
+                    }
+                    if (rip >= Pack.TEAR_DONE) {
+                        const x = at * rect.width;
+                        const y = Pack.TEAR_LINE * rect.height;
+                        drag = null;
+                        delete host.dataset.packDrag;
+                        swallow = true;
+                        setTimeout(() => { swallow = false; }, 400);
+                        for (let k = 0; k < 6; k++) bit(x, y, k % 2 ? 1 : -1);
+                        buzz(30);
+                        tear();
+                    }
+                });
+                btn.addEventListener('pointerup', (event) => release(event, false));
+                btn.addEventListener('pointercancel', (event) => release(event, true));
+            };
             const pick = (i) => {
                 const result = Nest.openPack(load(), pv.key, i, today(), now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
@@ -5925,7 +6018,8 @@
                 if (isHome(view) && root() && !busy) render();
             };
             overlay = dialog('Balíček karet', Pack.packHtml(pv, packSub(pv)), (event) => {
-                if (event.target.closest('[data-pack-tear]')) { tear(); return; }
+                // Klepnutí, Enter a mezerník balíček otevřou; klepnutí po tahu (dotrženém i puštěném dřív) se nepočítá
+                if (event.target.closest('[data-pack-tear]')) { if (swallow) { swallow = false; return; } tear(); return; }
                 const flip = event.target.closest('[data-reveal-flip]');
                 if (flip) {
                     const slot = flip.closest('[data-pack-slot]');
@@ -5951,6 +6045,7 @@
                 if (event.target.closest('[data-pack-close]')) deps.closeDialog();
             });
             if (overlay) overlay.dataset.packKey = packKey;
+            bindTear();
             return Boolean(overlay);
         };
         const packCount = () => { try { return Nest.pendingPacks(load()).length; } catch (error) { return 0; } };

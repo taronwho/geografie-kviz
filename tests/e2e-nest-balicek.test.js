@@ -1,8 +1,8 @@
-// Hnízdo, oddíl 32 (docs/SOVICKA.md) v prohlížeči: Balíček karet. Cedulka s balíčkem vpravo nahoře ve scéně, okno s obalem (klepnutí
-// ho roztrhne), pět karet rubem nahoru vedle sebe (aktivní uprostřed, další vpravo zešedlá, přejetí řadou i šipkami), otočení karty
+// Hnízdo, oddíl 32 (docs/SOVICKA.md) v prohlížeči: Balíček karet. Cedulka s balíčkem vpravo nahoře ve scéně, okno s obalem (tah prstem
+// přes vršek ho roztrhne, krátký tah ne, klepnutí ano), pět karet rubem nahoru vedle sebe (aktivní uprostřed, další vpravo zešedlá, přejetí řadou i šipkami), otočení karty
 // klepnutím, volba s potvrzením, vejce do skladu (plné hnízdo) či do hnízda (prázdné), balíček za plné mistrovství tématu po spuštění
 // (oslava a cedulka) a ikonka balíčku v okně Mistrovství tématu. Telefon 360×640 a 390×780, světle i tmavě, s pohybem i bez,
-// bez posouvání stránky, bez chyb a porušení CSP. Obrázky Hnízda jsou podvržené (1×1 PNG). Čas je pevný (Praha, 10:00 UTC).
+// bez posouvání stránky, bez chyb a porušení CSP. Obrázky Hnízda jsou podvržené (1×1 PNG), kromě obalu balíčku (icons/hnizdo/balicek-obal.webp, na snímcích skutečný). Čas je pevný (Praha, 10:00 UTC).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -63,7 +63,7 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
-            if (/^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
+            if (/^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname) && url.pathname !== '/icons/hnizdo/balicek-obal.webp') return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.fallback();
         }
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
@@ -98,6 +98,14 @@ const assertFits = async (tab, label) => {
     const fit = await fits(tab);
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
 };
+// Tah myší (pointer events jako prst) přes balíček: od do (podíl šířky), ve výšce y (podíl výšky obalu), po krocích
+const swipe = async (tab, from, to, y = 0.12, steps = 14) => {
+    const r = await tab.$eval('[data-pack-tear]', el => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; });
+    await tab.mouse.move(r.x + r.w * from, r.y + r.h * y);
+    await tab.mouse.down();
+    for (let i = 1; i <= steps; i++) await tab.mouse.move(r.x + r.w * (from + (to - from) * i / steps), r.y + r.h * y);
+    return async () => tab.mouse.up();
+};
 const active = (tab) => tab.$eval('[data-pack-slot][data-active]', el => Number(el.dataset.packSlot));
 // Otočí aktivní kartu (klepnutí na čekající rub; s pohybem ještě jednou během záře) a počká na líc
 const flipActive = async (tab) => {
@@ -127,7 +135,8 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             await tab.click('[data-action="nest-pack"]');
             await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
             assert.match(await tab.textContent('#dialog-overlay [data-pack]'), /Za Mistra v ligové sezóně: listopad 2026/);
-            assert.equal(await tab.$$eval('#dialog-overlay [data-pack] svg', els => els.length), 2, 'horní pruh a tělo obalu');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-pack] .hn-pack-part img[src="icons/hnizdo/balicek-obal.webp"]', els => els.length), 2, 'horní pruh a tělo obalu');
+            assert.equal(await tab.$eval('[data-pack-tear]', el => el.classList.contains('hn-pack-tint-liga')), true, 'barva ligy');
             await assertFits(tab, 'okno balíčku');
             await shot(tab, `obal-${colorScheme}`);
             // Roztržení: pruh odletí, tělo zmizí, pak karty
@@ -228,6 +237,61 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
         await context.close();
     });
 
+    // Roztržení tahem prstem přes vršek balíčku (pás pod horním svárem): krátký tah ho neotevře (pruh se vrátí, nápověda), tah
+    // přes tělo taky ne, dlouhý tah (přes 65 % šířky) ho roztrhne; Enter ho otevře taky (přístupnost)
+    for (const [viewport, colorScheme, kind] of [[{ width: 360, height: 640 }, 'light', 'liga'], [{ width: 390, height: 780 }, 'dark', 'zlata']]) {
+        await t.test(`roztržení tahem prstem (${viewport.width}×${viewport.height}, ${colorScheme}, ${kind})`, async () => {
+            const packs = kind === 'liga' ? undefined : { 'zlata|n4': { d: Nest.addDays(DAY, -1), c: CARDS } };
+            const { context, tab, problems } = await open({ state: seeded(packs ? { packs } : {}), viewport, colorScheme, motion: 'no-preference' });
+            await tab.click('[data-action="nest-pack"]');
+            await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
+            assert.equal(await tab.$eval('[data-pack-tear]', el => el.className.match(/hn-pack-tint-[a-z-]+/)[0]), `hn-pack-tint-${kind}`);
+            assert.match(await tab.textContent('[data-pack-hint]'), /^Táhni prstem přes vršek balíčku$/);
+            await tab.waitForTimeout(900);
+            await assertFits(tab, 'zavřený balíček');
+            await shot(tab, `obal-${viewport.width}-${colorScheme}`);
+            // Krátký tah zleva: trhlina a pruh sledují prst, cáry odletují; po puštění se vrátí a ukáže se nápověda
+            const up = await swipe(tab, 0.08, 0.45);
+            const mid = await tab.$eval('[data-pack]', el => ({ rip: Number(el.style.getPropertyValue('--hn-rip')), dir: el.dataset.packRip, drag: el.hasAttribute('data-pack-drag'), bits: el.querySelectorAll('[data-pack-bits] i').length }));
+            assert.ok(mid.rip > 0.3 && mid.rip < 0.65 && mid.dir === 'r' && mid.drag && mid.bits > 0, `pruh se odchlipuje za prstem ${JSON.stringify(mid)}`);
+            await shot(tab, `tah-${viewport.width}-${colorScheme}`);
+            await up();
+            await tab.waitForSelector('[data-pack][data-pack-hint="again"]');
+            assert.equal(await tab.$eval('[data-pack]', el => [el.dataset.packPhase, Number(el.style.getPropertyValue('--hn-rip'))].join()), 'closed,0');
+            // Tah přes tělo (mimo vršek) balíček neotevře
+            const down = await swipe(tab, 0.1, 0.9, 0.6);
+            await down();
+            await tab.waitForTimeout(600);
+            assert.equal(await tab.$$eval('#dialog-overlay [data-pack-cards]', els => els.length), 0, 'krátký tah ani tah přes tělo neotevře');
+            assert.equal(await tab.getAttribute('[data-pack]', 'data-pack-phase'), 'closed');
+            await assertFits(tab, 'nápověda po krátkém tahu');
+            await shot(tab, `napoveda-${viewport.width}-${colorScheme}`);
+            // Dlouhý tah zprava doleva: po 65 % šířky se pruh utrhne a odletí, pak karty
+            const tearUp = await swipe(tab, 0.94, 0.04, 0.1, 18);
+            assert.equal(await tab.getAttribute('[data-pack]', 'data-pack-rip'), 'l');
+            await tab.waitForSelector('[data-pack][data-pack-phase="tear"]', { timeout: 2000 });
+            await tab.waitForTimeout(250);
+            await shot(tab, `utrzeni-${viewport.width}-${colorScheme}`);
+            await tearUp();
+            await tab.waitForSelector('#dialog-overlay [data-pack-cards]');
+            assert.equal(await tab.$$eval('[data-pack-slot]', els => els.length), 5);
+            await assertFits(tab, 'karty po roztržení tahem');
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+    await t.test('Enter otevře balíček (přístupnost), bez pohybu jen prolnutí (390×780, tmavě)', async () => {
+        const { context, tab, problems } = await open({ state: seeded(), viewport: { width: 390, height: 780 }, colorScheme: 'dark' });
+        await tab.click('[data-action="nest-pack"]');
+        await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
+        await tab.focus('[data-pack-tear]');
+        await tab.keyboard.press('Enter');
+        await tab.waitForSelector('[data-pack][data-pack-phase="tear"]');
+        await tab.waitForSelector('#dialog-overlay [data-pack-cards]');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     // Oddíl 24: výjimečná luxusní karta v balíčku (1 % u každé karty): štítek na líci, věta pod kartami, ve výsledku věta o dospělosti;
     // v dospělosti tvor luxusní kartu dostane a odhalí se jako Luxusní z losu (věta místo šance)
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
@@ -282,7 +346,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
         await nav.go(tab, 'postup');
         await tab.click('[data-open-mastery-all]');
         await tab.click('[data-mastery="zemepis"]');
-        await tab.waitForSelector('#dialog-overlay [data-mastery-pack] svg');
+        await tab.waitForSelector('#dialog-overlay [data-mastery-pack] .hn-pack-tint-mistr img');
         assert.match(await tab.textContent('#dialog-overlay [data-mastery-info]'), /balíček karet do Hnízda/);
         await assertFits(tab, 'Mistrovství tématu s balíčkem');
         await shot(tab, 'mistrovstvi');

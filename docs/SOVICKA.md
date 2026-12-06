@@ -1449,13 +1449,29 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
   (nic se nezdvojí); otevřený vyhrává nad neotevřeným; když se tentýž balíček otevřel na dvou zařízeních různě, platí dřívější
   (pak menší volba) a vejce (stejné id `packId`) dostane druh podle ní, dokud se nevylíhne.
 - **Otevření v Hnízdě**: neotevřené balíčky ukazuje cedulka s obalem vpravo nahoře ve scéně (pod cedulkami dalších míst, s počtem).
-  Okno: obal balíčku (SVG kreslené kódem, bez obrázků, barva podle důvodu) se kolébá, klepnutí ho roztrhne: zatřese se, horní pruh
-  se utrhne podél klikaté čáry (stejné SVG dvakrát, `clip-path`) a odletí, tělo sjede dolů. Pak pět karet rubem nahoru vedle sebe:
+  Okno: obal balíčku se jemně kolébá a hráč ho roztrhne tahem prstem přes vršek (podrobnosti níž, **Obal a roztržení**); zatřese
+  se, horní pruh se utrhne a odletí, tělo sjede dolů. Pak pět karet rubem nahoru vedle sebe:
   rub podle vzácnosti (`Cards.backOf`: běžný = Obyčejná, vzácný = Vzácná, super = Legendární), aktivní karta uprostřed, ostatní
   zešedlé (další vpravo vykukuje); přejetí prstem (řada s přichycením), šipky nebo klávesy. Klepnutí na aktivní kartu ji otočí
   stejnými fázemi jako nová karta tvora (`nest-reveal.js`: rub čeká a pulzuje, třes a záře, otočení, paprsky u vzácných); líc
   ukazuje dospělého tvora, vzácnost a jméno. Vybrat jde jen otočenou kartu; dokud nejsou otočené všechny, volba se potvrdí.
   Zavřené okno nic nevybere, balíček počká. Při „omezit pohyb“ se obal i karty jen prolnou.
+- **Obal a roztržení** (6. 12. 2026): obal je obrázek od hráče, fóliový balíček se sovou Mudrlantem (`icons/hnizdo/balicek-obal.webp`,
+  docs/OBRAZKY.md oddíl 65, `Pack.PACK_ART`), i v malých ikonkách (`packIcon`: cedulka v Hnízdě, oslava, okna Mistrovství tématu
+  a Ligových sezón). Barvu má podle důvodu: celý obrázek včetně Mudrlanta přebarví CSS filtr třídy `.hn-pack-tint-<důvod>` (liga
+  vínová = původní, mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá;
+  `Pack.TINTS`). Nápis důvodu nad balíčkem zůstává. Obrázek je v obalu dvakrát (horní pruh a tělo, `clip-path` podél stejné
+  klikaté čáry v 10 % výšky pod horním svárem, `Pack.TEAR_LINE`).
+  - **Tah** (`nest-ui.js` `openPack` › `bindTear`, pointer events, prst i myš): tah musí začít v horním pásu obalu (do 30 % výšky,
+    `TEAR_ZONE`), zleva doprava nebo zprava doleva (směr podle prvních 8 px, `data-pack-rip` r/l). Trhlina roste za prstem
+    (`--hn-crack`), pruh se odchlipuje podle ujeté dráhy (`--hn-rip`, otáčí se kolem ještě přidržené strany), za prstem odletují
+    malé cáry fólie (DOM, jen transform a opacity, nejvýš 19 naráz) a telefon krátce zabzučí (`navigator.vibrate`, je-li).
+    Proměnné jen přes `style.setProperty` (přísná CSP). Po 65 % šířky (`TEAR_DONE`) se pruh utrhne a odletí ve směru tahu,
+    balíček se zatřese a pokračují karty.
+  - **Puštění dřív** (nebo tah přes tělo balíčku): pruh se vrátí, balíček se neotevře a nápověda „Táhni prstem přes vršek
+    balíčku“ se znovu ukáže se zachvěním (`data-pack-hint="again"`). Klepnutí bez tahu, Enter a mezerník balíček otevřou rovnou
+    (přístupnost). Dokud balíček nikdo netáhne, po čáře trhliny přejíždí světelná tečka (kudy táhnout).
+  - **Omezit pohyb**: bez cárů, třesení, kolébání a tečky; tah funguje, po dotržení se obal jen prolne.
 - **Co hráč dostane**: vejce vybraného tvora s druhem napevno (`openPack`; super tvor ze svého celoročního vejce). Do volného
   hnízda (s 2 dečkami na zahřátí), jinak do skladu, i nad limit skladu. Vejce z balíčku (`c.bal = 1`) ve skladu nikdy
   nevychladne a neroste, dokud mu hráč neuvolní místo a nevloží ho do hnízda.
