@@ -232,3 +232,137 @@ test('srovnání se serverem: odeslaný dar zmizí i na druhém zařízení, ztr
     assert.equal(Nest.reconcileGifts(s, { out: [null, 5, { creature: 'nikdo' }], got: ['x'], back: [{}] }, DAY, NOW).changed, false);
     assert.equal(Nest.reconcileGifts(s, null, DAY, NOW).changed, false);
 });
+
+// --- Výměna dvou tvorů (oddíl 33): nabídka do úschovy, přijetí s vlastním tvorem, návrat nevyřízené nabídky, srovnání a sloučení ---
+const TID = '5a5a5a5a-6b6b-4c7c-8d8d-9e9e9e9e9e9e';
+// Výměna tak, jak ji vrátí server (nest_trade_inbox): nabídka Alice a co dal Bobík (back), stav
+const tradeRow = (offer, back = null, extra = {}) => ({
+    id: TID, key: offer.key, creature: offer.creature, kind: offer.kind, payload: offer.payload, from: 'Alice', to: 'Bobík', want: back ? back.creature : '',
+    status: back ? 'accepted' : 'offered', back_key: back ? back.key : '', back_creature: back ? back.creature : '', back_payload: back ? back.payload : null, ...extra
+});
+
+test('výměna: stejná pravidla jako dar, vlastní denní limit, jiný klíč než dar', () => {
+    const s = sender();
+    assert.equal(Nest.TRADE_EXPIRE_DAYS, 7);
+    assert.equal(Nest.TRADE_DAY_MAX, 3);
+    assert.equal(Nest.canTrade(s, 'kal', DAY).ok, true);
+    assert.equal(Nest.canTrade(s, 'vejce', DAY).ok, true);
+    assert.match(Nest.canTrade(s, 'tvor', DAY).reason, /Vyměnit jde až dospělý tvor/);
+    const offer = Nest.prepareTrade(s, 'kal', DAY);
+    assert.equal(offer.ok, true);
+    assert.match(offer.key, /^kal-t[a-z0-9]+$/);
+    assert.notEqual(offer.key, Nest.giftKey(s, 'kal'));
+    assert.equal(offer.key, Nest.tradeKey(Nest.parse(JSON.parse(JSON.stringify(s))), 'kal'), 'stejný klíč i po načtení');
+    assert.deepEqual(offer.payload.c.done, {});
+    assert.equal(Nest.prepareTrade(s, 'drak', DAY).special, 'super');
+    // Tři nabídky dnes: čtvrtá zítra; dar limit výměn neovlivní
+    let t = player('alice', { a: adult(), b: adult(), c: adult(), d: adult() });
+    for (const id of ['a', 'b', 'c']) t = Nest.tradeOut(t, { id, key: Nest.tradeKey(t, id), to: 'Bobík' }, DAY, NOW).state;
+    assert.equal(Nest.tradesToday(t, DAY), 3);
+    assert.match(Nest.canTrade(t, 'd', DAY).reason, /Další zítra\./);
+    assert.equal(Nest.canGift(t, 'd', DAY).ok, true);
+    // Tvor z výměny 30 dní nejde vyměnit dál
+    const got = Nest.tradeIn(receiver(), { id: TID, from: 'Alice', creature: 'kal', payload: offer.payload }, DAY, NOW).state;
+    assert.match(Nest.canTrade(got, 'kal', Nest.addDays(DAY, 29)).reason, /až od 5\. 1\./);
+    assert.equal(Nest.canTrade(got, 'kal', Nest.addDays(DAY, 30)).ok, true);
+    for (const r of [Nest.canTrade(s, 'tvor', DAY), Nest.canTrade(t, 'd', DAY)]) assert.doesNotMatch(r.reason, /…|\.\.\.$/);
+});
+
+test('výměna: nabídka jde do úschovy (vzpomínka Výměna), parťák se uvolní, opakování nic nezmění', () => {
+    const s = sender();
+    s.pt = 'kal';
+    const offer = Nest.prepareTrade(s, 'kal', DAY);
+    const out = Nest.tradeOut(s, { id: 'kal', key: offer.key, to: 'Bobík' }, DAY, NOW);
+    assert.deepEqual([out.state.c.kal.w, out.state.c.kal.end, out.state.c.kal.gk, out.state.c.kal.kd, out.state.pt], ['memory', 'trade', offer.key, 'Bobík', '']);
+    assert.equal(Nest.tradeOut(out.state, { id: 'kal', key: offer.key, to: 'Bobík' }, DAY, NOW + 1).changed, false);
+    assert.equal(Nest.canTrade(out.state, 'kal', DAY).ok, false, 'v úschově nejde nabídnout znovu');
+    assert.equal(Nest.canSale(out.state, 'kal').ok, false, 'ani prodat');
+    assert.equal(Nest.forest(out.state).includes('kal'), false);
+    assert.equal(Nest.parse(JSON.parse(JSON.stringify(out.state))).c.kal.end, 'trade');
+});
+
+test('výměna: přijetí u B (jeho tvor pryč, tvor od A u něj) a srovnání u A pod pevnými klíči', () => {
+    const a0 = sender();
+    const offer = Nest.prepareTrade(a0, 'kal', DAY);
+    const a1 = Nest.tradeOut(a0, { id: 'kal', key: offer.key, to: 'Bobík' }, DAY, NOW).state;
+    // B přijme a dá svou Sýkorku
+    const b0 = receiver();
+    assert.deepEqual(Nest.tradeable(b0, DAY), ['jeho']);
+    const give = Nest.prepareTrade(b0, 'jeho', DAY);
+    const b1 = Nest.tradeOut(b0, { id: 'jeho', key: give.key, to: 'Alice' }, DAY, NOW).state;
+    const b2 = Nest.tradeIn(b1, { id: TID, from: 'Alice', creature: 'kal', payload: offer.payload, avoid: give.key }, DAY, NOW);
+    assert.equal(b2.ok, true);
+    assert.deepEqual([b2.state.c.jeho.end, b2.state.c.kal.w, b2.state.c.kal.od, b2.state.c.kal.dr], ['trade', 'forest', 'Alice', DAY]);
+    assert.ok(b2.state.g[`vymt|${TID}`]);
+    assert.equal(Nest.tradeIn(b2.state, { id: TID, from: 'Alice', creature: 'kal', payload: offer.payload }, DAY, NOW + 5).fresh, false);
+    // A se dozví ze serveru: Sýkorka přijde do lesa, kal zůstane vzpomínkou; podruhé nic
+    const row = tradeRow(offer, give);
+    const a2 = Nest.reconcileTrades(a1, { out: [row] }, DAY, NOW + 10);
+    assert.equal(a2.changed, true);
+    assert.deepEqual(a2.got, ['jeho']);
+    assert.deepEqual([a2.state.c.jeho.w, a2.state.c.jeho.name, a2.state.c.jeho.od, a2.state.c.kal.end], ['forest', 'Sýkorka', 'Bobík', 'trade']);
+    assert.equal(Nest.reconcileTrades(a2.state, { out: [row] }, DAY, NOW + 20).changed, false);
+    // Druhé zařízení A, které o nabídce neví: kal odejde a Sýkorka přijde (stejné id, takže sloučení nic nezdvojí)
+    const other = Nest.reconcileTrades(a0, { out: [row] }, DAY, NOW + 30).state;
+    assert.equal(other.c.kal.end, 'trade');
+    const merged = Nest.merge(a2.state, other, DAY, NOW + 40);
+    assert.equal(Object.keys(merged.c).filter(id => merged.c[id].name === 'Sýkorka').length, 1);
+    assert.equal(Object.keys(merged.g).filter(k => k.startsWith('vymt|')).length, 1);
+    // Druhé zařízení B (ztracená odpověď): srovnání z acc dá stejný výsledek
+    const b3 = Nest.reconcileTrades(b0, { acc: [row] }, DAY, NOW + 50).state;
+    assert.deepEqual([b3.c.jeho.end, b3.c.kal.w], ['trade', 'forest']);
+});
+
+test('výměna: kolize id v téže výměně (oba tvorové „kal“) nepřepíše vzpomínku', () => {
+    const a0 = player('alice', { kal: adult() });
+    const offer = Nest.prepareTrade(a0, 'kal', DAY);
+    const a1 = Nest.tradeOut(a0, { id: 'kal', key: offer.key, to: 'Bobík' }, DAY, NOW).state;
+    const b0 = player('bobik', { kal: adult({ name: 'Bobíkův', sp: 'sycek' }) });
+    const give = Nest.prepareTrade(b0, 'kal', DAY);
+    const a2 = Nest.reconcileTrades(a1, { out: [tradeRow(offer, give)] }, DAY, NOW + 5);
+    assert.equal(a2.got.length, 1);
+    assert.notEqual(a2.got[0], 'kal');
+    assert.equal(a2.state.c.kal.end, 'trade');
+    assert.equal(a2.state.c[a2.got[0]].name, 'Bobíkův');
+});
+
+test('výměna: zrušená, odmítnutá i propadlá nabídka se vrátí (vymtz), sloučení se starou úschovou ji nechá doma', () => {
+    for (const status of ['cancelled', 'declined', 'expired']) {
+        const a0 = sender();
+        const offer = Nest.prepareTrade(a0, 'vejce', DAY);
+        const a1 = Nest.tradeOut(a0, { id: 'vejce', key: offer.key, to: 'Bobík' }, DAY, NOW).state;
+        const r = Nest.reconcileTrades(a1, { out: [tradeRow(offer, null, { status })] }, DAY, NOW + 10);
+        assert.equal(r.changed, true, status);
+        assert.deepEqual([r.state.c.vejce.w, r.state.c.vejce.end, r.state.c.vejce.tz], ['sklad', '', DAY], status);
+        assert.ok(r.state.g[`vymtz|${TID}`]);
+        assert.equal(Nest.reconcileTrades(r.state, { out: [tradeRow(offer, null, { status })] }, DAY, NOW + 20).changed, false);
+        // Druhé zařízení ještě má úschovu: vrácený tvor zůstane doma
+        for (const m of [Nest.merge(a1, r.state, DAY, NOW + 30), Nest.merge(r.state, a1, DAY, NOW + 30)]) assert.equal(m.c.vejce.w, 'sklad', status);
+        // Vrácený tvor má nový klíč, další nabídka se se starou nespojí
+        assert.notEqual(Nest.tradeKey(r.state, 'vejce'), offer.key);
+    }
+    // Vzpomínka chybí úplně: tvor se vrátí z kopie v nabídce; s jiným příběhem pod stejným id (prodaný) se nic nepřidá
+    const a0 = sender();
+    const offer = Nest.prepareTrade(a0, 'kal', DAY);
+    const fresh = Nest.tradeBack(player('alice', {}), tradeRow(offer, null, { status: 'cancelled' }), DAY, NOW);
+    assert.deepEqual([fresh.state.c.kal.w, fresh.state.c.kal.name], ['forest', 'Hůhů']);
+    const sold = Nest.sale(a0, 'kal', DAY, NOW).state;
+    const none = Nest.tradeBack(sold, tradeRow(offer, null, { status: 'cancelled' }), DAY, NOW + 1);
+    assert.equal(none.state.c.kal.end, 'sold');
+});
+
+test('výměna: úschova je pryč i po sloučení se zařízením, kde se s tvorem mezitím hýbalo', () => {
+    const s = sender();
+    const offer = Nest.prepareTrade(s, 'kal', DAY);
+    const gave = Nest.tradeOut(s, { id: 'kal', key: offer.key, to: 'Bobík' }, DAY, NOW).state;
+    const moved = Nest.movePerch(s, 'kal', 3, NOW + 5000).state;
+    for (const m of [Nest.merge(gave, moved, DAY, NOW + 6000), Nest.merge(moved, gave, DAY, NOW + 6000)]) {
+        assert.deepEqual([m.c.kal.w, m.c.kal.end, m.c.kal.gk], ['memory', 'trade', offer.key]);
+    }
+    // Srovnání na zařízení, které o nabídce neví: tvor jde do úschovy
+    const r = Nest.reconcileTrades(moved, { out: [tradeRow(offer)] }, DAY, NOW + 7000);
+    assert.equal(r.state.c.kal.end, 'trade');
+    // Nesmysly ze serveru nic nerozbijí
+    assert.equal(Nest.reconcileTrades(s, { out: [null, 7, { creature: 'nikdo', status: 'accepted' }], acc: ['x', {}] }, DAY, NOW).changed, false);
+    assert.equal(Nest.reconcileTrades(s, null, DAY, NOW).changed, false);
+});

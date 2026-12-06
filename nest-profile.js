@@ -342,15 +342,25 @@
             const krm = Nest.placeOf(c) === 'krmitko';
             const can = Nest.canBringHome(state, id);
             items.push({ id: 'bring', icon: disc9(krm ? '<i data-lucide="bell" class="h-[18px] w-[18px]"></i>' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 object-contain'), 'h-7 w-7')), title: krm ? 'Vzít do krmítka' : 'Vzít do hnízda', text: can ? (krm ? 'Vrátí se do Vánočního krmítka.' : 'Vrátí se domů do prázdného hnízda.') : krm ? 'Jen když je krmítko prázdné.' : 'Jen když je některé hnízdo prázdné. Teď jsou všechna obsazená.', off: !can });
-            const v = Nest.creatureView(state, id, today);
-            const feathers = Nest.RELEASE_FEATHERS[v.egg.tier] || 0;
-            items.push({ id: 'release', icon: disc9('<i data-lucide="feather" class="hn-pf-danger h-[18px] w-[18px]"></i>'), title: 'Vypustit do divočiny', text: `Odletí natrvalo. Vzpomínka zůstane${feathers ? ` a nechá ti ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.`, danger: true });
         }
         if (opts.trade && Nest.giftKind && (c.w === 'sklad' || c.w === 'forest')) {
             const can = Nest.canGift(state, id, today);
             items.push({ id: 'gift', icon: disc9('<i data-lucide="send" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Darovat kamarádovi', text: can.ok ? 'Pošleš ho někomu z přátel. Vrátit to nejde.' : can.reason, off: !can.ok });
+            const swap = Nest.canTrade(state, id, today);
+            items.push({ id: 'trade', icon: disc9('<i data-lucide="repeat" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Vyměnit s kamarádem', text: swap.ok ? 'Nabídneš ho za tvora někoho z přátel.' : swap.reason, off: !swap.ok });
         }
-        if (Nest.canSell(c)) items.push({ id: 'sell', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Předat do dobrých rukou', text: `Dostaneš ${Nest.sellPrice(c)} peříček a vzpomínka zůstane. Vrátit to nejde.` });
+        // Oddíl 34: prodej hře (bez serveru a bez vypínače): vejce ze skladu a dospělý z lesa
+        const sale = Nest.saleOffer(state, id, today);
+        if (sale.ok) {
+            const mats = Nest.MATERIALS.reduce((n, m) => n + (sale.i[m] || 0), 0);
+            items.push({ id: 'sale', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Prodat', text: `Za ${plural(sale.f, 'peříčko', 'peříčka', 'peříček')}${mats ? ` a ${plural(mats, 'kus', 'kusy', 'kusů')} materiálu na stavbu` : ''}. Vzpomínka zůstane.` });
+        }
+        if (c.w === 'forest') {
+            const v = Nest.creatureView(state, id, today);
+            const feathers = Nest.RELEASE_FEATHERS[v.egg.tier] || 0;
+            items.push({ id: 'release', icon: disc9('<i data-lucide="feather" class="hn-pf-danger h-[18px] w-[18px]"></i>'), title: 'Vypustit do divočiny', text: `Odletí natrvalo. Vzpomínka zůstane${feathers ? ` a nechá ti ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.`, danger: true });
+        }
+        if (Nest.canSell(c) && !sale.ok) items.push({ id: 'sell', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Předat do dobrých rukou', text: `Dostaneš ${Nest.sellPrice(c)} peříček a vzpomínka zůstane. Vrátit to nejde.` });
         return items;
     };
     const moreHtml = (state, id, today, opts = {}) => `<div data-profile-more-menu role="menu" class="hn-pf-pop hn-panel absolute right-0 z-30 rounded-2xl p-1">${moreItems(state, id, today, opts).map(it => `<button type="button" role="menuitem" data-profile-menu="${it.id}" ${it.off ? 'aria-disabled="true"' : ''} class="flex min-h-[3rem] w-full items-center gap-2.5 rounded-xl px-2 py-1 text-left${it.off ? ' opacity-55' : ''}">${it.icon}<span class="min-w-0 flex-1"><span class="block text-[13.5px] font-black leading-tight ${it.danger ? 'hn-pf-danger' : 'hn-ink'}">${esc(it.title)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(it.text)}</span></span></button>`).join('')}</div>`;
