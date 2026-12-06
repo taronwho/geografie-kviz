@@ -1,4 +1,4 @@
-// Okruhy tématu Biologie mimo strom taxonů: plemena psů a koček a lidské tělo (kosti, svaly, orgány a žlázy).
+// Okruhy tématu Biologie mimo strom taxonů: plemena psů a koček a lidské tělo (vnější části těla, kosti, svaly, orgány a žlázy).
 // Volá je scripts/build-biologie.mjs; dotazy jdou přes query.wikidata.org (strom taxonů tu potřeba není), mezivýsledky do BUILD_CACHE.
 import { sparql, id, values, imageFields, compact, cached, inBatches, sleep } from './wikidata.mjs';
 
@@ -210,21 +210,76 @@ const BODY_EXCLUDED = /pochva|penis|vulva|klitoris|šourek|předkožk|(?<!\p{L})
 // Fotky: jen kresby a schémata (SVG, PNG, GIF a ilustrace z anatomických atlasů), ne fotografie preparátů a operací
 const DIAGRAM_FILE = /\.(svg|png|gif)$|gray\d|sobo|blausen|servier|openstax|^\d{4} |illu|diagram|anatom|scheme|schema|drawing|animation|model|dummy|3d|lateral|anterior|posterior|superior|inferior|view/iu;
 const GORY_FILE = /dissect|cadaver|autops|surgery|surgical|operat|specimen|histolog|micrograph|tem\b|sem\b|patholog|tumou?r|biops|x-?ray|ct scan|mri|endoscop|lesion|wound|injur|fetus|abortion|preparát|leber|schaf|sheep|pig|cow|dog|cat|rabbit|lamb|horse|naked|nude|genital|vagin|penis|labia/iu;
-// Fotky preparátů, které vzor názvu nepozná (spodina mozku, brzlík), a lékařské snímky
-const BAD_BODY_IMAGES = new Set(['Human brain inferior view description.JPG', 'Human thymus posterior view.jpg', 'SD-OCT Optic Disc Cross-Sections.png']);
+// Fotky preparátů, které vzor názvu nepozná (spodina mozku, brzlík), lékařské snímky (rentgen lokte) a kresba nahého trupu
+// i s pohlavím (trup)
+const BAD_BODY_IMAGES = new Set(['Human brain inferior view description.JPG', 'Human thymus posterior view.jpg', 'SD-OCT Optic Disc Cross-Sections.png',
+    'Coude fp.PNG', 'Grays Anatomy image1219.gif']);
 // Hlavní orgány, které výsledek dotazu podle identifikátorů občas nevrátí (srdce, kůže, žaludek)
 // a dolní čelist (bez identifikátoru TA a FMA)
 const PINNED_BODY = [['Q1072', 256], ['Q1074', 184], ['Q1029907', 171], ['Q16370', 80]];
 // Český název, kde ho Wikidata uvádějí jinak než článek („lidská dolní čelist“)
 const BODY_LABELS = { Q16370: 'dolní čelist' };
 const BODY_LIMIT = 320;
+// Základní části těla, které pravidla výše vynechají: vnější části těla nepatří k žádné soustavě (druh „část těla“, jen místo v těle;
+// u hlavy, krku a trupu žádné – prozradilo by odpověď), páteř a vlas nemají identifikátor TA ani FMA a krev je tkáň (ostatní
+// „krevní…“ pojmy zůstávají vynechané). Id Wikidat → český název (štítek Wikidat se může změnit; kotník má článek Hlezenní kloub).
+// Jsou vždy známé (úroveň Základní). Bez synonym a nadřazených pojmů jiných položek: ne končetiny (= ruka a noha), tvář (= obličej),
+// hrudní koš (= hrudník), palec (je prst); obecné pojmy kost, sval, kloub a kostra také ne (u každé kosti či svalu by byly druhou
+// správnou odpovědí)
+const BODY_REGIONS = [
+    [undefined, { Q23640: 'hlava', Q9633: 'krk', Q160695: 'trup' }],
+    ['hlava', { Q37017: 'obličej', Q41055: 'čelo', Q82714: 'brada' }],
+    ['trup', { Q9645: 'hrudník', Q9597: 'břicho', Q133279: 'záda', Q43801: 'pupek' }],
+    ['horní končetina', { Q16363: 'rameno', Q379859: 'paže', Q42586: 'loket', Q228537: 'předloktí', Q185706: 'zápěstí', Q33767: 'ruka', Q2001588: 'dlaň', Q620207: 'prst' }],
+    ['dolní končetina', { Q15807: 'noha', Q129757: 'stehno', Q37425: 'koleno', Q168002: 'kotník', Q174647: 'pata', Q876082: 'chodidlo' }]
+];
+const BASIC_BODY = new Map([
+    ['Q482853', { name: 'páteř', kind: 'kost', sys: 'kosterní soustava', part: 'páteř a hrudník' }],
+    ['Q7873', { name: 'krev', kind: 'tkáň', sys: 'oběhová soustava' }],
+    // Vlas jako nehet: kožní útvar
+    ['Q336128', { name: 'vlas', kind: 'orgán', sys: 'kožní soustava' }],
+    ...BODY_REGIONS.flatMap(([part, names]) => Object.entries(names).map(([qid, name]) => [qid, { name, kind: 'část těla', part }]))
+]);
+// Latinský anatomický název, kde ho Wikidata u základních částí nemají nebo uvádějí jiný (pata „talus“ je hlezenní kost,
+// čelo „sinciput“, chodidlo „subtel“); rameno bez latiny („umerus“ by se pletl s pažní kostí, humerus)
+const BASIC_LATIN = {
+    Q620207: 'digitus', Q2001588: 'palma', Q185706: 'carpus', Q41055: 'frons', Q174647: 'calx', Q876082: 'planta',
+    Q168002: 'articulatio talocruralis', Q336128: 'capillus', Q16363: null
+};
+// Krátký popis (u hráčů bez načtené Wikipedie je jediným textem otázky), kde ho Wikidata nemají nebo nic neříká („část těla“)
+const BASIC_DESCRIPTIONS = {
+    Q23640: 'horní část těla, ve které je mozek a většina smyslových orgánů',
+    Q160695: 'hlavní část těla, ke které se připojují krk a končetiny',
+    Q9645: 'horní část trupu, ve které jsou srdce a plíce',
+    Q9597: 'dolní část trupu s většinou orgánů trávicí soustavy',
+    Q133279: 'zadní strana trupu',
+    Q37017: 'přední část hlavy s očima, nosem a ústy',
+    Q41055: 'horní část obličeje nad očima',
+    Q482853: 'osa kostry tvořená obratli, která nese hlavu a chrání míchu',
+    Q228537: 'část horní končetiny mezi loktem a zápěstím',
+    Q42586: 'ohyb horní končetiny mezi paží a předloktím',
+    Q2001588: 'vnitřní strana ruky',
+    Q620207: 'jeden z pěti článkovaných výběžků na konci ruky',
+    Q16363: 'místo, kde se horní končetina připojuje k trupu',
+    Q185706: 'část horní končetiny mezi předloktím a dlaní',
+    Q37425: 'kloub mezi stehnem a bércem, zepředu krytý čéškou',
+    Q82714: 'dolní část obličeje pod ústy',
+    Q15807: 'koncová část dolní končetiny, na které člověk stojí',
+    Q129757: 'horní část dolní končetiny mezi kyčlí a kolenem',
+    Q168002: 'kloub mezi bércem a nohou',
+    Q174647: 'zadní část nohy, na kterou člověk došlapuje'
+};
 
 export const buildBody = async ({ takenIds, takenNames }) => {
     const candidates = await cached('biologie-telo-candidates', async () => {
         const rows = await sparql(`SELECT DISTINCT ?item ?sl WHERE { { ?item wdt:P1323 [] } UNION { ?item wdt:P1402 [] } ${csArticle('?item')} FILTER(?sl >= 10) }`);
         return rows.map(row => [id(row.item.value), Number(row.sl.value)]);
     });
-    const ordered = [...new Map([...candidates, ...PINNED_BODY]).entries()].filter(([qid]) => !takenIds.has(qid)).sort((a, b) => b[1] - a[1]);
+    const basicSitelinks = await cached('biologie-telo-zaklad', async () => {
+        const rows = await sparql(`SELECT ?item ?sl WHERE { VALUES ?item { ${values([...BASIC_BODY.keys()])} } ?item wikibase:sitelinks ?sl }`);
+        return rows.map(row => [id(row.item.value), Number(row.sl.value)]);
+    });
+    const ordered = [...new Map([...candidates, ...basicSitelinks, ...PINNED_BODY]).entries()].filter(([qid]) => !takenIds.has(qid)).sort((a, b) => b[1] - a[1]);
     const bodyBranches = [
         'UNION { ?item rdfs:label ?v FILTER(LANG(?v) = "la") BIND("la" AS ?p) }',
         `UNION { VALUES (?root ?v) { (wd:${BONE} "kost") (wd:${MUSCLE} "sval") (wd:${GLAND} "zlaza") } ?item wdt:P279+ ?root BIND("root" AS ?p) }`
@@ -245,12 +300,14 @@ export const buildBody = async ({ takenIds, takenNames }) => {
     for (const [qid] of ordered) {
         const detail = details.get(qid) || {};
         const title = first(detail, 't');
-        const label = BODY_LABELS[qid] || first(detail, 'n') || (title || '').replace(/ \(.*\)$/, '');
-        if (!title || !label || BODY_EXCLUDED.test(label) || items.length >= BODY_LIMIT) continue;
+        const basic = BASIC_BODY.get(qid);
+        const label = basic ? basic.name : BODY_LABELS[qid] || first(detail, 'n') || (title || '').replace(/ \(.*\)$/, '');
+        if (!title || !label || (!basic && BODY_EXCLUDED.test(label)) || items.length >= BODY_LIMIT) continue;
         const lower = label.toLocaleLowerCase('cs');
         const roots = detail.root || [];
         let kind = null;
-        if ((roots.includes('kost') || BONE_ALWAYS.test(lower)) && BONE_NAME.test(lower) && !NOT_BONE.test(lower)) kind = 'kost';
+        if (basic) kind = basic.kind;
+        else if ((roots.includes('kost') || BONE_ALWAYS.test(lower)) && BONE_NAME.test(lower) && !NOT_BONE.test(lower)) kind = 'kost';
         else if (roots.includes('sval') && MUSCLE_NAME.test(lower) && !NOT_MUSCLE.test(lower)) kind = 'sval';
         else if (GLAND_NAME.test(lower) && !NOT_GLAND.test(lower)) kind = 'žláza';
         else if (SYSTEM_OF.has(lower)) kind = 'orgán';
@@ -259,48 +316,56 @@ export const buildBody = async ({ takenIds, takenNames }) => {
         const name = capitalize(label);
         if (takenNames.has(lower)) continue;
         takenNames.add(lower);
-        const system = kind === 'kost' ? 'kosterní soustava' : kind === 'sval' ? 'svalová soustava' : kind === 'nerv' ? 'nervová soustava'
+        const system = basic ? basic.sys : kind === 'kost' ? 'kosterní soustava' : kind === 'sval' ? 'svalová soustava' : kind === 'nerv' ? 'nervová soustava'
             : SYSTEM_OF.get(lower) || (GLAND_SYSTEMS.find(([pattern]) => pattern.test(lower)) || [])[1];
-        const part = kind === 'kost' || kind === 'sval' ? (BODY_PARTS.find(([, pattern]) => pattern.test(lower)) || [])[0] : undefined;
-        // Drobné a málo známé žlázy bez jasné soustavy (Littrého žláza) se vynechají
-        if (!system) { takenNames.delete(lower); continue; }
+        const part = basic ? basic.part : kind === 'kost' || kind === 'sval' ? (BODY_PARTS.find(([, pattern]) => pattern.test(lower)) || [])[0] : undefined;
+        // Drobné a málo známé žlázy bez jasné soustavy (Littrého žláza) se vynechají; vnější části těla soustavu nemají
+        if (!system && !basic) { takenNames.delete(lower); continue; }
         // Kresba nebo schéma z Commons; fotografie preparátů a orgánů zvířat se nepoužijí
         // U pohlavních orgánů obrázek vůbec ne
         const image = system === 'rozmnožovací soustava' ? undefined : (detail.im || []).map(url => imageFields(url))
             .find(fields => fields.im && DIAGRAM_FILE.test(fields.im) && !GORY_FILE.test(fields.im) && !BAD_BODY_IMAGES.has(fields.im));
         // Latinský název: jen jiný než český (lebka – cranium), ne stejný (atlas)
-        const latin = (detail.la || []).find(text => text && text.toLocaleLowerCase('cs') !== lower && /^\p{L}[\p{L} ]+$/u.test(text));
+        const latin = qid in BASIC_LATIN ? BASIC_LATIN[qid] : (detail.la || []).find(text => text && text.toLocaleLowerCase('cs') !== lower && /^\p{L}[\p{L} ]+$/u.test(text));
         items.push(compact({
             q: qid,
             t: title,
             n: name,
             c: 'telo',
             ty: kind,
-            d: first(detail, 'd'),
+            d: BASIC_DESCRIPTIONS[qid] || first(detail, 'd'),
             ...(image || {}),
             al: [...new Set([latin, english.get(qid)].filter(Boolean).map(text => text.toLocaleLowerCase('cs')))],
             f: compact({ sys: system, part, lat: latin ? latin.toLocaleLowerCase('cs') : undefined }),
             sl: sitelinks.get(qid)
         }));
     }
-    // Známost (k) určí scripts/build-biologie.mjs podle jazykových verzí a návštěvnosti článků
-    for (const item of items) item.k = 0;
-    console.log(`lidské tělo: ${items.length} (${['kost', 'sval', 'orgán', 'žláza', 'nerv'].map(kind => `${kind} ${items.filter(item => item.ty === kind).length}`).join(', ')}), s obrázkem ${items.filter(item => item.im).length}`);
+    // Známost (k) určí scripts/build-biologie.mjs podle jazykových verzí a návštěvnosti článků; základní části těla jsou známé vždy
+    for (const item of items) item.k = BASIC_BODY.has(item.q) ? 1 : 0;
+    console.log(`lidské tělo: ${items.length} (${['část těla', 'kost', 'sval', 'orgán', 'žláza', 'nerv', 'tkáň'].map(kind => `${kind} ${items.filter(item => item.ty === kind).length}`).join(', ')}), s obrázkem ${items.filter(item => item.im).length}`);
+    const missingBasic = [...BASIC_BODY].filter(([qid]) => !items.some(item => item.q === qid)).map(([, entry]) => entry.name);
+    if (missingBasic.length) console.log(`  chybí základní části těla: ${missingBasic.join(', ')}`);
     return items;
 };
 
 // Okruhy pro učení (u nových položek se počítají zvlášť; ostatní okruhy biologie jdou podle předků)
+const isBoneOrMuscle = (item) => item.c === 'telo' && (item.ty === 'kost' || item.ty === 'sval');
+// Okruhy lidského těla (node scripts/build-biologie.mjs --telo je přestaví samotné)
+export const BODY_COLLECTIONS = [
+    { id: 'casti-tela', label: 'Části těla', text: 'Hlava, trup, ruce a nohy', test: item => item.c === 'telo' && item.ty === 'část těla' },
+    { id: 'kosti', label: 'Kosti', test: item => item.c === 'telo' && item.ty === 'kost' },
+    { id: 'svaly', label: 'Svaly', test: item => item.c === 'telo' && item.ty === 'sval' },
+    { id: 'organy', label: 'Orgány', test: item => item.c === 'telo' && item.ty === 'orgán' },
+    { id: 'zlazy', label: 'Žlázy', test: item => item.c === 'telo' && item.ty === 'žláza' },
+    { id: 'lebka', label: 'Kosti a svaly hlavy', test: item => isBoneOrMuscle(item) && item.f.part === 'hlava' },
+    { id: 'koncetiny', label: 'Kosti a svaly končetin', test: item => isBoneOrMuscle(item) && /končetina/u.test(item.f.part || '') },
+    { id: 'traveni', label: 'Trávicí soustava', test: item => item.c === 'telo' && item.f.sys === 'trávicí soustava' },
+    { id: 'nervova-soustava', label: 'Nervová soustava a smysly', test: item => item.c === 'telo' && /nervová|smyslová/u.test(item.f.sys || '') }
+].map(collection => ({ sort: { by: 'name' }, ...collection }));
 export const EXTRA_COLLECTIONS = [
     { id: 'psi-plemena', label: 'Psí plemena', test: item => item.c === 'plemena' && item.f.kind === 'pes' },
     { id: 'kocici-plemena', label: 'Kočičí plemena', test: item => item.c === 'plemena' && item.f.kind === 'kocka' },
     { id: 'ceska-plemena', label: 'Česká plemena', text: 'Český fousek, chodský pes, československý vlčák…', test: item => item.c === 'plemena' && item.czb === 1 },
     ...FCI_GROUPS.map(([key, label]) => ({ id: `fci-${key}`, label: capitalize(label), text: 'Skupina plemen podle FCI', test: item => item.c === 'plemena' && item.fg === key })),
-    { id: 'kosti', label: 'Kosti', sort: { by: 'name' }, test: item => item.c === 'telo' && item.ty === 'kost' },
-    { id: 'svaly', label: 'Svaly', test: item => item.c === 'telo' && item.ty === 'sval' },
-    { id: 'organy', label: 'Orgány', test: item => item.c === 'telo' && item.ty === 'orgán' },
-    { id: 'zlazy', label: 'Žlázy', test: item => item.c === 'telo' && item.ty === 'žláza' },
-    { id: 'lebka', label: 'Kosti a svaly hlavy', test: item => item.c === 'telo' && item.f.part === 'hlava' },
-    { id: 'koncetiny', label: 'Kosti a svaly končetin', test: item => item.c === 'telo' && /končetina/u.test(item.f.part || '') },
-    { id: 'traveni', label: 'Trávicí soustava', test: item => item.c === 'telo' && item.f.sys === 'trávicí soustava' },
-    { id: 'nervova-soustava', label: 'Nervová soustava a smysly', test: item => item.c === 'telo' && /nervová|smyslová/u.test(item.f.sys || '') }
+    ...BODY_COLLECTIONS
 ].map(collection => ({ sort: { by: 'name' }, ...collection }));

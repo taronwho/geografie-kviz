@@ -1,13 +1,13 @@
 # Obrázky k nahrazení před komerčním vydáním
 
-Sestaveno 2026-11-26 skriptem `scripts/build-licenses.mjs` z metadat Wikimedia Commons (`data/licenses.json`).
+Sestaveno 2026-12-06 skriptem `scripts/build-licenses.mjs` z metadat Wikimedia Commons (`data/licenses.json`).
 Uvedené soubory mají licenci, která nedovoluje komerční užití nebo úpravy (ořez, překrytí), jsou „fair use“, nebo licenci neuvádějí.
 Před vydáním v Google Play je nutné je nahradit jiným obrázkem (nebo položku ponechat bez fotky). Licence CC BY, CC BY-SA, CC0 a volná díla jsou v pořádku,
 vyžadují jen uvedení autora a licence – to dělá stránka Zdroje a licence (`licence.html`).
 
 ## Souhrn
 
-- souborů celkem: **37241**, s načtenými metadaty: **37241**, zatím nestaženo: **0**
+- souborů celkem: **37248**, s načtenými metadaty: **37248**, zatím nestaženo: **0**
 - problémových: **2**
   - bez uvedené licence: 1
   - soubor na Commons neexistuje: 1
@@ -17,7 +17,7 @@ vyžadují jen uvedení autora a licence – to dělá stránka Zdroje a licence
 | Téma | Souborů | Problémových | NC | ND | NC-ND | fair use | bez licence | chybí |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | architektura | 2671 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| biologie | 5466 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| biologie | 5473 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | chemie | 1139 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | film | 920 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | fyzika | 2138 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
