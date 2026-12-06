@@ -781,6 +781,43 @@
         rating: cleanRatingNumber(row.rating), last_seen: row.last_seen ? String(row.last_seen) : null, status: row.status === 'accepted' ? 'accepted' : 'pending', direction: row.direction === 'in' ? 'in' : 'out',
         since: row.since ? String(row.since) : null, wins: wholeNumber(row.wins, 100000), losses: wholeNumber(row.losses, 100000), draws: wholeNumber(row.draws, 100000)
     });
+    // Výměny v Hnízdě (docs/SOVICKA.md oddíl 33, blok 55 ve schema.sql, zatím nenasazený): dar vejce nebo dospělého tvora příteli.
+    // Chybějící funkce (404) vypne jen výměny, ne ostatní sociální části; hlášky serveru v češtině se předají, jinak obecná věta.
+    const GIFT_ROW_ID = /^[0-9a-f-]{8,64}$/i;
+    const cleanGift = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
+        id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
+        kind: row.kind === 'egg' ? 'egg' : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired'].includes(row.status) ? row.status : 'sent',
+        from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
+        from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''),
+        payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true
+    } : null);
+    const giftCall = async (name, body, fallback) => {
+        try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
+            if (error instanceof SocialError && error.status === 404) throw new SocialError('Výměny zatím na serveru nejsou.', 404);
+            if (error instanceof SocialError && error.status === 401) throw new SocialError('Nejsi přihlášený.', 401);
+            if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
+            throw new SocialError(fallback, error && error.status);
+        }
+    };
+    const nestGiftSend = async ({ to, key, creature }) => {
+        if (!/^[a-z0-9-]{1,60}$/.test(String(key || '')) || !/^[a-z0-9-]{1,40}$/.test(String(creature || ''))) throw new SocialError('Neplatný dárek.', 400);
+        const row = cleanGift(await giftCall('nest_gift_send', { p_to: needId(to), p_key: key, p_creature: creature }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
+        if (!row) throw new SocialError('Dárek se nepodařilo poslat. Zkus to znovu.', 500);
+        return row;
+    };
+    const nestGiftInbox = async () => {
+        const data = (await giftCall('nest_gift_inbox', {}, 'Dárky se nepodařilo načíst. Zkus to znovu.')) || {};
+        const list = (name) => (Array.isArray(data[name]) ? data[name] : []).map(cleanGift).filter(Boolean).slice(0, 200);
+        return { in: list('in'), got: list('got'), out: list('out'), back: list('back'), today: wholeNumber(data.today, 1000), limit: wholeNumber(data.limit, 1000) || 3 };
+    };
+    const nestGiftClaim = async (id) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);
+        return cleanGift(await giftCall('nest_gift_claim', { p_id: id }, 'Dárek se nepodařilo přijmout. Zkus to znovu.'));
+    };
+    const nestGiftDecline = async (id) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);
+        return cleanGift(await giftCall('nest_gift_decline', { p_id: id }, 'Dárek se nepodařilo odmítnout. Zkus to znovu.'));
+    };
     // Přátelé a žádosti oběma směry; null = databáze přátele nemá
     const friendsList = () => guardSocial(async () => ((await request('POST', 'rpc/friends_list', { body: {} })) || []).map(cleanFriend), null);
     const addFriend = (userId, otherId) => socialCall(() => request('POST', 'friendships', { body: { user_id: userId, friend_id: needId(otherId), status: 'pending' }, prefer: 'return=minimal,resolution=ignore-duplicates' }), 'Žádost se nepodařilo odeslat. Zkus to znovu.');
@@ -1601,6 +1638,7 @@
         challengeDetails, tournamentDetails,
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
+        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline,
         touchSeen, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)

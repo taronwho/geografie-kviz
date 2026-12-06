@@ -2744,6 +2744,7 @@
                         ${tile('helpers', Profile.icon('partak-strazce', helpersArt, 'h-11 w-11'), 'Parťák a strážce', esc(Skills.helpersLine(state)))}
                         ${tile('sit', art(`${ART}/pomocnik-babicka-sova.webp`), 'Hlídání', sit.active ? `Hlídá do ${shortDate(sit.active.to)}` : `Zdarma ještě ${sit.freeLeft}×${sit.items ? `, babičky ${sit.items}×` : ''}`)}
                     </div>
+                    ${tradeApi() ? row('data-menu="gifts"', '<span class="hn-disc flex h-10 w-10 shrink-0 items-center justify-center rounded-full"><i data-lucide="archive" class="h-5 w-5"></i></span>', 'Dárky od přátel', 'Přijmi dárek, nebo vezmi zpět nepřijatý') : ''}
                     <p data-menu-profile class="hn-ink-2 flex items-start gap-1.5 px-1 text-[11.5px] font-semibold leading-snug"><i data-lucide="info" class="hn-accent mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Jméno, schopnosti a karty tvora najdeš v jeho profilu. Klepni na jméno nad obrázkem.</span></p>
                     ${deps.dev && deps.dev() ? `<div data-nest-dev-row class="rounded-2xl border-2 border-dashed border-amber-400/70 p-1">${row('data-menu="dev"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"><i data-lucide="settings-2" class="h-5 w-5"></i></span>', 'Vývojář', 'Vejce, fáze, barvy, karty, čas a předměty na zkoušku')}</div>` : ''}
                 </div>`, (event) => {
@@ -2757,6 +2758,7 @@
                 else if (which === 'helpers') openHelpers('pt');
                 else if (which === 'decor') openDecor();
                 else if (which === 'dev') openDev();
+                else if (which === 'gifts') openInbox();
             });
         };
         // ----- Stavba hnízda (oddíl 25): obrázek místa, kde hnízdo po etapách roste (větvičky, mech, vlna se objevují ve středu),
@@ -3432,7 +3434,7 @@
             const html = Profile.profileHtml(state, id, t, {
                 tab: prof.tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
-                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false
+                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: Boolean(tradeApi())
             });
             const aside = c.hatched ? `<button type="button" data-profile-rename aria-label="${esc(`Přejmenovat: ${name}`)}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="pencil" class="h-4 w-4"></i></button>` : '';
             const overlay = dialog(name, html, onProfile, aside);
@@ -3509,6 +3511,216 @@
                 }
             })().catch(() => {});
         };
+        // ----- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): jen když jsou zapnuté (Nest.TRADE_ON, ve vývojářském režimu na zkoušku).
+        // Darovat kamarádovi (z profilu, Další): výběr přítele po stránkách, potvrzení (vzácný dar ještě zaškrtnutím) a odeslání; tvor
+        // zmizí až po potvrzení serveru. Dárky (z okna Víc): přijmout, odmítnout, vzít zpět nepřijatý. Okna se vejdou bez posouvání.
+        const tradeApi = () => (deps.trade && deps.trade.on && deps.trade.on() ? deps.trade : null);
+        const GIFT_PAGE = 4;
+        const INBOX_PAGE = 2;
+        let giftFlow = null; // { id, friends (null = načítá se), page, to, busy, sure, error }
+        let inbox = null; // { data (null = načítá se), page, busy (id dárku), error }
+        const giftWhat = (c) => (c.hatched ? (c.name || cap(kindWord(c))) : Nest.eggName(c.eg));
+        const loading = (text) => `<p data-gift-loading class="hn-ink-2 flex items-center justify-center gap-2 py-6 text-[13px] font-semibold"><i data-lucide="loader" class="h-4 w-4 motion-safe:animate-spin"></i>${esc(text)}</p>`;
+        const giftNote = (text, attrs = '') => `<p ${attrs} class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">${esc(text)}</p>`;
+        const pager = (page, pages, attr) => (pages > 1 ? `<div data-gift-pager class="flex items-center justify-center gap-2">
+            <button type="button" ${attr}="${page - 1}" ${page ? '' : 'disabled'} aria-label="Předchozí stránka" class="hn-disc flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
+            <span class="hn-ink-2 min-w-[3.5rem] text-center text-[12px] font-black tabular-nums">${page + 1} / ${pages}</span>
+            <button type="button" ${attr}="${page + 1}" ${page < pages - 1 ? '' : 'disabled'} aria-label="Další stránka" class="hn-disc flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="chevron-right" class="h-5 w-5"></i></button>
+        </div>` : '');
+        const notSigned = (title) => dialog(title, `<div class="flex flex-col gap-2">${giftNote('Výměny jdou jen s přihlášeným účtem. Přihlásíš se v Nastavení.', 'data-gift-signin')}<button type="button" data-close class="${BTN_SOFT}">Zavřít</button></div>`, () => {});
+        const giftOpen = () => Boolean(giftFlow) && typeof document !== 'undefined' && Boolean(document.querySelector('#dialog-overlay [data-gift-pick], #dialog-overlay [data-gift-confirm]'));
+        const openGift = async (id) => {
+            const api = tradeApi();
+            const c = load().c[id];
+            if (!api || !c) return;
+            prof = null;
+            if (!api.signed()) { notSigned('Darovat kamarádovi'); return; }
+            giftFlow = { id, friends: null, page: 0, to: null, busy: false, sure: false, error: '' };
+            drawGiftPick();
+            let rows = [];
+            let error = '';
+            try { rows = (await api.friends()) || []; } catch (e) { error = (e && e.message) || 'Přátele se nepodařilo načíst.'; }
+            if (!giftFlow || giftFlow.id !== id || !giftOpen()) return;
+            giftFlow.friends = rows.filter(row => row && row.status === 'accepted');
+            giftFlow.error = error;
+            drawGiftPick();
+        };
+        const drawGiftPick = () => {
+            const f = giftFlow;
+            const state = load();
+            const c = state.c[f.id];
+            if (!c) { giftFlow = null; deps.closeDialog(); return; }
+            const left = Math.max(0, Nest.GIFT_DAY_MAX - Nest.giftsToday(state, today()));
+            const list = f.friends || [];
+            const pages = Math.max(1, Math.ceil(list.length / GIFT_PAGE));
+            f.page = Math.min(f.page, pages - 1);
+            const rows = list.slice(f.page * GIFT_PAGE, (f.page + 1) * GIFT_PAGE).map(p => `<button type="button" data-gift-to="${esc(p.id)}" class="${ROW} !min-h-[3rem]"><span class="relative shrink-0">${deps.trade.avatar ? deps.trade.avatar(p) : ''}</span><span class="hn-ink min-w-0 flex-1 wrap-anywhere text-[14px] font-black leading-tight">${esc(p.display_name)}</span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>`).join('');
+            const body = f.friends === null ? loading('Načítám přátele')
+                : f.error ? giftNote(f.error, 'data-gift-error')
+                    : !list.length ? giftNote('Zatím nemáš žádné přátele. Přidáš je na záložce Soupeři.', 'data-gift-empty')
+                        : `<div data-gift-friends class="flex flex-col gap-1.5">${rows}</div>${pager(f.page, pages, 'data-gift-page')}`;
+            dialog('Komu darovat?', `<div data-gift-pick="${esc(f.id)}" class="flex flex-col gap-2">
+                <div class="flex items-center gap-3">${thumb(c, 'h-12 w-12 shrink-0')}<p class="hn-ink-2 text-[12.5px] font-semibold leading-snug"><b class="hn-ink">${esc(giftWhat(c))}</b> dostane někdo z přátel. Dnes můžeš darovat ještě ${left}×.</p></div>
+                ${body}
+                <button type="button" data-gift-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>
+            </div>`, onGift);
+        };
+        const SPECIAL_NOTE = {
+            legend: 'Legendární tvor je ze všech nejvzácnější. Druhý takový se ti nemusí poštěstit.',
+            season: 'Sváteční vejce a tvorové přicházejí jen jednou za rok.',
+            super: 'Super vzácné vejce ani tvora nejde koupit v Tržnici.'
+        };
+        const drawGiftConfirm = () => {
+            const f = giftFlow;
+            const state = load();
+            const c = state.c[f.id];
+            if (!c || !f.to) { giftFlow = null; deps.closeDialog(); return; }
+            const special = Nest.giftSpecial(c);
+            const ready = !special || f.sure;
+            dialog('Darovat?', `<div data-gift-confirm="${esc(f.id)}" data-gift-special="${special}" class="flex flex-col gap-2">
+                <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0')}<p class="hn-ink text-[13.5px] font-semibold leading-snug"><b>${esc(f.to.display_name)}</b> dostane <b>${esc(giftWhat(c))}</b>. U tebe zůstane vzpomínka. Vrátí se, jen když dárek nikdo nepřijme.</p></div>
+                ${special ? `<div data-gift-warn class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(SPECIAL_NOTE[special])}</p>
+                    <label class="hn-ink flex min-h-[2.75rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-gift-sure ${f.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci darovat</label></div>` : ''}
+                ${f.error ? giftNote(f.error, 'data-gift-error role="alert"') : ''}
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-gift-back class="${BTN_SOFT}">Zpět</button><button type="button" data-gift-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'send'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Darovat'}</button></div>
+            </div>`, onGift);
+        };
+        const sendGift = async () => {
+            const f = giftFlow;
+            const api = tradeApi();
+            if (!f || f.busy || !f.to || !api) return;
+            const offer = Nest.prepareGift(load(), f.id, today());
+            if (!offer.ok) { f.error = offer.reason; drawGiftConfirm(); return; }
+            f.busy = true; f.error = '';
+            drawGiftConfirm();
+            try {
+                const row = await api.send({ to: f.to.id, key: offer.key, creature: f.id });
+                // Server dar zapsal: teprve teď tvor zmizí (stejný klíč odeslaný dřív jinde vrátí původní dar a jeho příjemce)
+                const out = Nest.giftOut(load(), { id: f.id, key: row.key || offer.key, to: row.to || f.to.display_name }, today(), now());
+                if (out.ok && out.changed) save(out.state);
+                giftFlow = null;
+                deps.closeDialog();
+                deps.showToast(`Dárek je na cestě: ${row.dup ? row.to : f.to.display_name}`);
+                render();
+            } catch (e) {
+                if (!giftFlow) return;
+                f.busy = false;
+                f.error = (e && e.message) || 'Dárek se nepodařilo poslat. Zkus to znovu.';
+                if (giftOpen()) drawGiftConfirm();
+            }
+        };
+        const onGift = (event) => {
+            const f = giftFlow;
+            if (!f) return;
+            const target = event.target;
+            if (target.closest('[data-gift-back]')) {
+                if (f.to && !f.busy) { f.to = null; f.sure = false; f.error = ''; drawGiftPick(); return; }
+                if (!f.to) { giftFlow = null; openProfile(f.id); }
+                return;
+            }
+            const page = target.closest('[data-gift-page]');
+            if (page && !page.disabled) { f.page = Math.max(0, Number(page.dataset.giftPage) || 0); drawGiftPick(); return; }
+            const to = target.closest('[data-gift-to]');
+            if (to) { f.to = (f.friends || []).find(p => p.id === to.dataset.giftTo) || null; f.sure = false; f.error = ''; if (f.to) drawGiftConfirm(); return; }
+            const sure = target.closest('[data-gift-sure]');
+            if (sure) { f.sure = sure.checked; const yes = sure.closest('[data-gift-confirm]').querySelector('[data-gift-yes]'); if (yes) yes.disabled = !f.sure || f.busy; return; }
+            if (target.closest('[data-gift-yes]')) sendGift();
+        };
+        // Dárky: na cestě ke mně (in) a moje nepřijaté, které si můžu vzít zpět (back: odmítnuté či po 30 dnech nevyzvednuté)
+        const inboxItems = (data) => !data ? [] : [
+            ...data.in.filter(row => row.status === 'sent').map(row => ({ row, kind: 'in' })),
+            ...data.back.filter(row => row.status === 'declined' || row.status === 'expired').map(row => ({ row, kind: 'back' }))
+        ].map(item => ({ ...item, view: Nest.giftView(item.row.payload) })).filter(item => item.view);
+        const inboxOpen = () => Boolean(inbox) && typeof document !== 'undefined' && Boolean(document.querySelector('#dialog-overlay [data-gift-inbox]'));
+        const openInbox = async () => {
+            const api = tradeApi();
+            if (!api) return;
+            if (!api.signed()) { notSigned('Dárky'); return; }
+            inbox = { data: null, page: 0, busy: '', error: '' };
+            drawInbox();
+            let data = null;
+            let error = '';
+            try { data = await api.inbox(); } catch (e) { error = (e && e.message) || 'Dárky se nepodařilo načíst.'; }
+            if (!inbox) return;
+            // Srovnání se serverem: odeslané dary zmizí i tady, ztracené přijetí se doplní
+            if (data) {
+                const r = Nest.reconcileGifts(load(), data, today(), now());
+                if (r.changed) { save(r.state); render(); }
+            }
+            inbox.data = data;
+            inbox.error = error;
+            if (inboxOpen()) drawInbox();
+        };
+        const drawInbox = () => {
+            const box = inbox;
+            const items = inboxItems(box.data);
+            const pages = Math.max(1, Math.ceil(items.length / INBOX_PAGE));
+            box.page = Math.min(box.page, pages - 1);
+            const card = ({ row, kind, view }) => {
+                const busy = box.busy === row.id;
+                const line = kind === 'in' ? `Od: ${row.from}` : row.status === 'declined' ? `Nepřijato: ${row.to}` : `Nevyzvednuto: ${row.to}`;
+                const buttons = kind === 'in'
+                    ? `<button type="button" data-gift-decline="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.5rem]">Odmítnout</button><button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'check'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Přijmout</button>`
+                    : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} col-span-2 !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Vzít zpět</button>`;
+                return `<div data-gift-item="${esc(row.id)}" data-gift-kind="${kind}" class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
+                    <div class="flex items-center gap-2.5">${thumb(view.c, 'h-12 w-12 shrink-0')}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(view.title)}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(line)}</span>${view.special ? `<span class="hn-chip mt-0.5 inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">${view.special === 'legend' ? 'Legendární' : view.special === 'season' ? 'Sváteční' : 'Super vzácné'}</span>` : ''}</span></div>
+                    <div class="grid grid-cols-2 gap-1.5">${buttons}</div>
+                </div>`;
+            };
+            const data = box.data;
+            const body = !data && !box.error ? loading('Načítám dárky')
+                : box.error ? giftNote(box.error, 'data-gift-error')
+                    : !items.length ? giftNote('Zatím tu nic není. Dárky od přátel se objeví tady.', 'data-gift-empty')
+                        : `<div data-gift-list class="flex flex-col gap-1.5">${items.slice(box.page * INBOX_PAGE, (box.page + 1) * INBOX_PAGE).map(card).join('')}</div>${pager(box.page, pages, 'data-inbox-page')}`;
+            const sent = data ? `Dnes darováno ${Math.min(data.today, data.limit)} z ${data.limit}. Tvora z dárku jde darovat dál po ${Nest.GIFT_REGIFT_DAYS} dnech.` : '';
+            dialog('Dárky', `<div data-gift-inbox class="flex flex-col gap-2">
+                ${body}
+                ${sent ? `<p data-gift-today class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">${esc(sent)}</p>` : ''}
+                <button type="button" data-gift-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>
+            </div>`, onInbox);
+        };
+        const onInbox = async (event) => {
+            const box = inbox;
+            const api = tradeApi();
+            if (!box || !api) return;
+            const target = event.target;
+            if (target.closest('[data-gift-back]')) { inbox = null; openMenu(); return; }
+            const page = target.closest('[data-inbox-page]');
+            if (page && !page.disabled) { box.page = Math.max(0, Number(page.dataset.inboxPage) || 0); drawInbox(); return; }
+            const claim = target.closest('[data-gift-claim]');
+            const decline = target.closest('[data-gift-decline]');
+            const button = claim || decline;
+            if (!button || button.disabled || box.busy || !box.data) return;
+            const gid = claim ? claim.dataset.giftClaim : decline.dataset.giftDecline;
+            const item = inboxItems(box.data).find(it => it.row.id === gid);
+            if (!item) return;
+            box.busy = gid;
+            drawInbox();
+            try {
+                if (decline) {
+                    await api.decline(gid);
+                    deps.showToast('Dárek se vrátí dárci');
+                } else {
+                    const res = await api.claim(gid);
+                    const row = { ...item.row, payload: (res && res.payload) || item.row.payload };
+                    const got = item.kind === 'in'
+                        ? Nest.giftIn(load(), { id: gid, from: row.from, creature: row.creature, payload: row.payload }, today(), now())
+                        : Nest.giftBack(load(), { id: gid, key: row.key, creature: row.creature, payload: row.payload }, today(), now());
+                    if (!got.ok) throw new Error(got.reason);
+                    save(got.state);
+                    const c = got.state.c[got.id];
+                    deps.showToast(item.kind === 'in' ? `Dárek je u tebe: ${c && c.hatched ? 'v Sovím lese' : 've skladu vajec'}` : 'Dárek je zpátky u tebe');
+                    render();
+                    if (item.kind === 'in') box.data.got = [...box.data.got, { ...row, status: 'claimed' }];
+                }
+                box.data.in = box.data.in.filter(row => row.id !== gid);
+                box.data.back = box.data.back.filter(row => row.id !== gid);
+            } catch (e) {
+                deps.showToast((e && e.message) || 'Zkus to znovu.');
+            }
+            box.busy = '';
+            if (inbox === box && inboxOpen()) drawInbox();
+        };
         const backToProfile = (id, tab = '') => () => openProfile(id, tab ? { tab } : {});
         const onProfile = async (event) => {
             if (!prof) return;
@@ -3575,6 +3787,7 @@
                 if (what === 'bring') { prof = null; deps.closeDialog(); choosePlace(id, 'forest', (where) => bring(id, where)); return; }
                 if (what === 'release') { confirmRelease(id); return; }
                 if (what === 'sell') { confirmSell(id, backToProfile(id)); return; }
+                if (what === 'gift') { openGift(id); return; }
                 return;
             }
             const button = target.closest('[data-card-do]');
@@ -3909,10 +4122,10 @@
         const openMemories = () => {
             const state = load();
             const ids = Nest.memories(state);
-            const END = { flown: 'Odletěla do lesa', cooled: 'Vejce zchladlo', given: 'V dobrých rukou', wild: 'V divočině' };
+            const END = { flown: 'Odletěla do lesa', cooled: 'Vejce zchladlo', given: 'V dobrých rukou', wild: 'V divočině', gift: 'Darováno' };
             dialog('Vzpomínky', ids.length ? `<div class="grid grid-cols-3 gap-2">${ids.slice(0, 60).map(id => {
                 const c = state.c[id];
-                return `<div class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center">${thumb(c, 'h-12 w-12 grayscale opacity-80')}<span class="hn-ink block w-full wrap-anywhere text-[11px] font-black leading-tight">${esc(c.hatched ? c.name : 'Vejce')}</span><span class="hn-ink-2 block w-full text-[10px] font-semibold leading-tight">${c.end === 'flown' ? fem(c, 'Odletěla do lesa', 'Odletěl do lesa') : END[c.end] || ''}${c.endDay ? ` · ${shortDate(c.endDay)}` : ''}</span></div>`;
+                return `<div class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center">${thumb(c, 'h-12 w-12 grayscale opacity-80')}<span class="hn-ink block w-full wrap-anywhere text-[11px] font-black leading-tight">${esc(c.hatched ? c.name : 'Vejce')}</span><span class="hn-ink-2 block w-full text-[10px] font-semibold leading-tight">${c.end === 'flown' ? fem(c, 'Odletěla do lesa', 'Odletěl do lesa') : c.end === 'gift' && c.kd ? `Darováno: ${esc(c.kd)}` : END[c.end] || ''}${c.endDay ? ` · ${shortDate(c.endDay)}` : ''}</span></div>`;
             }).join('')}</div>` : '<p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zatím tu nic není.</p>', null);
         };
 

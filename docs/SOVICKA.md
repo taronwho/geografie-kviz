@@ -534,7 +534,7 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   objevených. Neobjevené druhy ani barvy se neukazují a celkový počet taky ne: co se dá ještě sehnat, má být vždycky překvapení
   (přání hráče 30. 11. 2026; dřív siluety s otazníkem a X/Y). Sova se počítá od vylíhnutí, super tvor v barvě, ve které dospěl (mladý jen
   odhalí druh). Záznam `state.al` (`druh` a `druh|barva` → první den) se ukládá při `settle`, při sloučení se sjednotí (dřívější
-  den) a zůstane, i když tvor zmizí. **Výměna mezi hráči** se zatím nedělá; data na ni jsou připravená: barva je vlastnost tvora
+  den) a zůstane, i když tvor zmizí. **Výměna mezi hráči** je navržená v oddílu 33 (za vypínačem): barva je vlastnost tvora
   (`c.col`), takže se dá předat s ním, a album jsou jen klíče, které výměna může přidat.
 - **Starší uložení** (verze 4): super vzácný tvor, který dospěl dřív, dostane `col: 'puvodni'` (vypadá stejně jako dosud), mladší
   se zbarví v dospělosti. Nová pole (`c.tr`, `c.col`, `al`) jsou nepovinná, `parse` zahodí neznámé barvy a cizí předměty,
@@ -1434,3 +1434,62 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
 - **Co hráč dostane**: vejce vybraného tvora s druhem napevno (`openPack`; super tvor ze svého celoročního vejce). Do volného
   hnízda (s 2 dečkami na zahřátí), jinak do skladu, i nad limit skladu. Vejce z balíčku (`c.bal = 1`) ve skladu nikdy
   nevychladne a neroste, dokud mu hráč neuvolní místo a nevloží ho do hnízda.
+
+## 33. Výměny mezi hráči: dar kamarádovi (6. 12. 2026, za vypínačem)
+
+Hráč může darovat příteli vejce ze skladu nebo dospělého tvora ze Sovího lesa. Všechno je **za vypínačem** `Nest.TRADE_ON = false`:
+serverová část (blok 55 na konci `supabase/schema.sql`) zatím není nasazená. Ve vývojářském režimu jde výměny zapnout na zkoušku
+v Nastavení, řádek **Výměny v Hnízdě** (`localStorage` `mudrlant.dev.vymeny`, `app.js` `tradeForced`); bez nasazeného bloku 55
+okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (oddíl „Výměny mezi hráči“), okna `nest-ui.js` (`openGift`,
+`openInbox`), položka v Další `nest-profile.js` (`moreItems`, `opts.trade`), volání serveru `social.js` (`nestGift*`), napojení
+`app.js` (`deps.trade`). Testy `tests/nest-vymena.test.js`, `tests/e2e-nest-vymena.test.js`.
+
+- **Co jde darovat**: vejce ve skladu a dospělý tvor v Sovím lese (`giftKind`). Mladý tvor a tvor v hnízdě ne (potřebuje péči,
+  hnízdo se nepředává); profil řekne proč (položka v Další je šedá s důvodem). Druhy bez obrázků (`ready: false`) ne.
+- **Postup u dárce**: profil tvora › Další › **Darovat kamarádovi** › výběr přítele (jen přijatá přátelství z `friends_list`,
+  po 4 na stránce, bez posouvání) › potvrzení („Petr dostane Hůhů. U tebe zůstane vzpomínka.“) › Darovat. Vzácný dar
+  (`giftSpecial`: legendární, sváteční, super vzácný) má v potvrzení větu proč je vzácný a zaškrtávátko **Opravdu chci
+  darovat**; bez něj tlačítko nejde stisknout. Bez přihlášení okno řekne, že výměny jdou jen s účtem.
+- **Odebrání až po potvrzení serveru**: `prepareGift` jen připraví klíč a náhled, nic nemění. Teprve úspěšné `nest_gift_send`
+  zavolá `giftOut`: tvor se stane vzpomínkou (`w: 'memory'`, `end: 'gift'`, `gk` = klíč daru, `kd` = komu), ve Vzpomínkách
+  „Darováno: Petr“, v Albu sbírky zůstane. Chyba serveru (limit, ne přítel, výpadek) se ukáže v okně a tvor zůstane. Byl-li tvor
+  parťákem nebo strážcem, role se uvolní.
+- **Schránka Dárky** (okno Víc, řádek „Dárky od přátel“): dárky na cestě ke mně (Přijmout / Odmítnout) a moje dary, které nikdo
+  nepřijal (odmítnuté nebo po 30 dnech nevyzvednuté: Vzít zpět), po 2 na stránce. Přijetí: nejdřív `nest_gift_claim` na serveru,
+  pak `giftIn`; vejce jde do skladu (i nad limit, nevychladne), dospělý do Sovího lesa. Tvor si nese `dr` (den, kdy přišel)
+  a `od` (od koho). Odmítnutý dárek se vrátí dárci do jeho schránky, ten si ho vezme zpět (`giftBack`, vzpomínka ožije).
+- **Proti zneužití** (hlídá server, aplikace to jen předem řekne):
+  - jen přátelům (přijaté přátelství, ne blokovanému; blok přátelství zruší a dárky od blokovaného se ve schránce neukážou);
+  - nejvýš **3 dary denně** (pražský den, `GIFT_DAY_MAX`), u příjemce nejvýš 20 nevyzvednutých dárků;
+  - tvora z dárku **30 dní nejde darovat dál** (`GIFT_REGIFT_DAYS`, v aplikaci podle `c.dr`, na serveru podle přijatých darů
+    i podle `dr` v Hnízdě v účtu), tentýž tvor nemůže být na cestě dvakrát;
+  - obsah dárku bere server z Hnízda uloženého v účtu (`bonus_progress.data.hnizdo.c[id]`, blok 52), ne od aplikace: podvržený
+    tvor, barva nebo moudrost neprojde. Tvor, který ještě není v účtu, se nepošle („Zkus to za chvíli.“);
+  - vzácné dary s potvrzením zaškrtnutím (viz výše).
+- **Idempotentní klíče, nic se nezdvojí**:
+  - klíč daru `giftKey` = `<id tvora>-<otisk semínka, id a dne, kdy tvor přišel>`: stejný na všech zařízeních (semínko se slučuje),
+    server má `unique (from_id, gift_key)`. Druhé zařízení, které chce tentýž tvor darovat (i jinému příteli), dostane zpět
+    původní dar (`dup`) a tvora odebere s ním. Tvor, který se vrátil jako nový dárek, má nové `dr`, a tedy nový klíč;
+  - přijetí má pevný klíč odměny `vym|<id dárku>` (prázdná odměna v `g`), vzetí zpět `vymz|<id dárku>`: podruhé nic nepřidají;
+  - id přijatého tvora je původní id (volné, nebo vlastní darovaná vzpomínka, která se tím vrací), jinak odvozené z id dárku
+    (`incomingId`), takže dvě zařízení dají tvorovi stejné id a sloučení ho spojí;
+  - sloučení (`mergeCreature`): darovaný tvor (`end: 'gift'`) zůstane darovaný, i když druhé zařízení s ním mezitím pohnulo
+    (novější `at`). Ožije jen tvor, který se vrátil jako dárek (`dr` a novější `at` než darování);
+  - ztracená odpověď: schránka při každém otevření srovná stav se serverem (`reconcileGifts`): moje odeslané dary (`out`)
+    tvora odeberou i na zařízení, kde se o daru neví; přijaté (`got`, 60 dní) se doplní, když přijetí prošlo, ale odpověď ne;
+    vzaté zpět (`back` se stavem `returned`) se obnoví.
+- **Data v zařízení** (nová nepovinná pole tvora, verze stavu se nemění): `dr`, `od`, `gk`, `kd`; konec `end: 'gift'`.
+  Darované vejce (`dr`) ve skladu nevychladne. Dárek obsahuje celého tvora (jméno, barvu, karty, schopnosti, moudrost, objevy),
+  bez péče, nemocí, místa a údajů o darech; dospělému se dny růstu sečtou do `gn`.
+- **SQL** (blok 55, `if not exists` / `or replace`, jde spustit opakovaně): tabulka `nest_gifts` (`id`, `from_id`, `to_id`,
+  `gift_key`, `creature_id`, `kind` egg | tvor, `payload` do 16 kB, `status` sent | claimed | declined | returned, `created_at`,
+  `done_at`; RLS: čte jen dárce a příjemce, zapisují jen funkce). Funkce (security definer, jen `authenticated`):
+  `nest_gift_send(p_to, p_key, p_creature)`, `nest_gift_inbox()` (in, got, out, back, today, limit), `nest_gift_claim(p_id)`
+  (příjemce přijme, dárce vezme zpět; řádek se zamkne, takže obojí naráz nejde), `nest_gift_decline(p_id)`. Stav `expired`
+  počítá `nest_gift_json` (na cestě déle než 30 dní). **Před zapnutím**: spustit blok 55, zvýšit `schema_version()` na 55 spolu
+  s `REQUIRED_SCHEMA` v `app.js`, přidat dary do `export_my_data` a přepnout `TRADE_ON` na `true`.
+- **Výměna dvou tvorů naráz** (nabídka za nabídku) se zatím nedělá. Kdyby byla potřeba: tabulka `nest_trades` s dvěma klíči
+  a stavy offered | accepted | declined | cancelled, příjemce při přijetí vybere protidar, server obě strany přepíše v jedné
+  transakci a obě aplikace pak tvory srovnají stejně jako u daru (`reconcileGifts`). Limity a potvrzení by platily stejné.
+- **Otevřené otázky pro majitele**: limity (3 dary denně, 30 dní zákaz dalšího darování, 30 dní na vyzvednutí, 20 dárků ve
+  schránce), zda chce i výměnu dvou tvorů naráz a zda smí darovat i mladší tvor.

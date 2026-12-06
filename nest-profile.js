@@ -332,8 +332,9 @@
 
     // ----- Akce dole (přilepené) podle toho, kde tvor je; méně časté pod Další -----
     const actBtn = (attrs, icon, label, { on = false, primary = false } = {}) => `<button type="button" ${attrs} ${on ? 'aria-pressed="true"' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : on ? 'hn-role-on btn-3d-light' : 'btn-3d-light hn-soft'} hn-pf-act flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-center font-black">${icon.startsWith('<') ? icon : `<i data-lucide="${icon}" class="h-5 w-5"></i>`}<span class="hn-pf-act-label">${esc(label)}</span></button>`;
-    // Položky Další: [{ id, icon (HTML), title, text, danger, off }]
-    const moreItems = (state, id, today) => {
+    // Položky Další: [{ id, icon (HTML), title, text, danger, off }]. opts.trade = výměny zapnuté (oddíl 33): Darovat kamarádovi
+    // u vejce ve skladu a dospělého v lese (jinak šedě s důvodem)
+    const moreItems = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const items = [];
         const disc9 = (inner) => `<span class="hn-disc flex h-9 w-9 shrink-0 items-center justify-center rounded-full">${inner}</span>`;
@@ -345,13 +346,17 @@
             const feathers = Nest.RELEASE_FEATHERS[v.egg.tier] || 0;
             items.push({ id: 'release', icon: disc9('<i data-lucide="feather" class="hn-pf-danger h-[18px] w-[18px]"></i>'), title: 'Vypustit do divočiny', text: `Odletí natrvalo. Vzpomínka zůstane${feathers ? ` a nechá ti ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.`, danger: true });
         }
+        if (opts.trade && Nest.giftKind && (c.w === 'sklad' || c.w === 'forest')) {
+            const can = Nest.canGift(state, id, today);
+            items.push({ id: 'gift', icon: disc9('<i data-lucide="send" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Darovat kamarádovi', text: can.ok ? 'Pošleš ho někomu z přátel. Vrátit to nejde.' : can.reason, off: !can.ok });
+        }
         if (Nest.canSell(c)) items.push({ id: 'sell', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Předat do dobrých rukou', text: `Dostaneš ${Nest.sellPrice(c)} peříček a vzpomínka zůstane. Vrátit to nejde.` });
         return items;
     };
-    const moreHtml = (state, id, today) => `<div data-profile-more-menu role="menu" class="hn-pf-pop hn-panel absolute right-0 z-30 rounded-2xl p-1">${moreItems(state, id, today).map(it => `<button type="button" role="menuitem" data-profile-menu="${it.id}" ${it.off ? 'aria-disabled="true"' : ''} class="flex min-h-[3rem] w-full items-center gap-2.5 rounded-xl px-2 py-1 text-left${it.off ? ' opacity-55' : ''}">${it.icon}<span class="min-w-0 flex-1"><span class="block text-[13.5px] font-black leading-tight ${it.danger ? 'hn-pf-danger' : 'hn-ink'}">${esc(it.title)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(it.text)}</span></span></button>`).join('')}</div>`;
-    const actionsHtml = (state, id, today, menu = false) => {
+    const moreHtml = (state, id, today, opts = {}) => `<div data-profile-more-menu role="menu" class="hn-pf-pop hn-panel absolute right-0 z-30 rounded-2xl p-1">${moreItems(state, id, today, opts).map(it => `<button type="button" role="menuitem" data-profile-menu="${it.id}" ${it.off ? 'aria-disabled="true"' : ''} class="flex min-h-[3rem] w-full items-center gap-2.5 rounded-xl px-2 py-1 text-left${it.off ? ' opacity-55' : ''}">${it.icon}<span class="min-w-0 flex-1"><span class="block text-[13.5px] font-black leading-tight ${it.danger ? 'hn-pf-danger' : 'hn-ink'}">${esc(it.title)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(it.text)}</span></span></button>`).join('')}</div>`;
+    const actionsHtml = (state, id, today, menu = false, opts = {}) => {
         const c = state.c[id];
-        const more = moreItems(state, id, today).length ? actBtn('data-profile-act="more" aria-haspopup="menu" aria-expanded="' + menu + '"', 'ellipsis', 'Další') : '';
+        const more = moreItems(state, id, today, opts).length ? actBtn('data-profile-act="more" aria-haspopup="menu" aria-expanded="' + menu + '"', 'ellipsis', 'Další') : '';
         const list = [];
         if (c.w === 'sklad' || c.w === 'wait') {
             const krm = Nest.placeOf(c) === 'krmitko';
@@ -366,11 +371,11 @@
         }
         if (more) list.push(more);
         if (!list.length) return '';
-        return `<div data-profile-actions class="hn-pf-sticky hn-pf-sep relative mt-0.5 flex gap-1.5 pt-2">${list.join('')}${menu && more ? moreHtml(state, id, today) : ''}</div>`;
+        return `<div data-profile-actions class="hn-pf-sticky hn-pf-sep relative mt-0.5 flex gap-1.5 pt-2">${list.join('')}${menu && more ? moreHtml(state, id, today, opts) : ''}</div>`;
     };
 
     // ----- Celé okno: obsah pod hlavičkou okna (nadpis = jméno, tužka v app.js showDialog aside) -----
-    // opts: { tab, pick, style, menu, scene, portrait, pic, styles, pose, fem }
+    // opts: { tab, pick, style, menu, scene, portrait, pic, styles, pose, fem, trade }
     const profileHtml = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const tab = tabOf(c, opts.tab);
@@ -379,7 +384,7 @@
             ${heroHtml(state, id, today, opts)}
             ${tabsHtml(state, id, today, tab)}
             ${panel}
-            ${actionsHtml(state, id, today, Boolean(opts.menu))}
+            ${actionsHtml(state, id, today, Boolean(opts.menu), opts)}
         </div>`;
     };
     // Nadpis okna: jméno tvora, u vejce jeho název
