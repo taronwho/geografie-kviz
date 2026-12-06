@@ -189,7 +189,7 @@ test('náhled nabídky: druh nebo název vejce místo jména, vzácnost', () => 
 
 test('SQL blok 57: tabulka s RLS, funkce burzy, pomocné funkce klient volat nemůže', () => {
     const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8');
-    const start = sql.indexOf('-- ===== 57 (NENASAZENO): Burza v Hnízdě');
+    const start = sql.indexOf('-- ===== 57: Burza v Hnízdě, prodej');
     const end = sql.indexOf('-- ===== 57: Burza v Hnízdě — KONEC BLOKU =====');
     assert.ok(start > sql.indexOf('-- ===== 56: Výměna dvou tvorů — KONEC BLOKU') && end > start);
     const block = sql.slice(start, end);

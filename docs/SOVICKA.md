@@ -1841,9 +1841,10 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     Historie › Burza se při přepnutí záložky načtou znovu, ostatní jen překreslí.
   - **Vejde se bez posouvání** na 360 × 640 i 390 × 780 světle i tmavě (na nízkém displeji menší pruh a záložky); kdyby se obsah
     nevešel, posouvá se jen vnitřek záložky. Obrázky (8, Seedream 5.5) jsou v `docs/OBRAZKY.md` oddíl 68.
-- **Před zapnutím**: spustit celé schéma (bloky **55, 56, 57, 58 a 59 v tomto pořadí**; výměna karet je oddíl 33b), zvýšit `schema_version()` spolu
-  s `REQUIRED_SCHEMA` v `app.js` (řeší majitel při slučování), přidat dary, výměny, burzu i příhozy (`nest_market_bids`) do
-  `export_my_data` a přepnout `TRADE_ON` na `true`.
+- **Zapnutí (6. 12. 2026)**: `schema_version()` je 59 spolu s `REQUIRED_SCHEMA` v `app.js`, `export_my_data` má `hnizdo_darky`,
+  `hnizdo_vymeny`, `hnizdo_burza`, `hnizdo_burza_prihozy` a `hnizdo_vymeny_karet`. `TRADE_ON` zůstává `false`: dary, výměny i Burza
+  se zapnou **samy**, jakmile databáze po přihlášení hlásí schéma aspoň 59 (`app.js` `tradeLive`, `TRADE_SCHEMA`). Stačí tedy spustit
+  celé `supabase/schema.sql` (bloky 55 až 59 jsou v něm v tomto pořadí) a aplikace je při dalším spuštění zapne bez dalšího nasazení.
 - **Otevřené otázky pro majitele**: limity (3 nabídky denně, 5 otevřených, 5 koupí denně, 14 dní pevné ceny), zda nechat druh
   dospělý / mladý u tvora v hnízdě na klientovi (server ho bere od aplikace, v lese je vždy dospělý).
 
