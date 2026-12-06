@@ -15,21 +15,27 @@ const ago = (n) => Nest.addDays(DAY, -n);
 const adult = (sp, extra = {}) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(90), hatched: ago(83), grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: 'Tvor', nameAt: 1, pet: '', w: 'forest', at: 2, adult: ago(13), end: '', endDay: '', endCare: '', pe: -1, peAt: 0, sb: { m: 4, o: 4, h: 4, p: 4 }, ...extra });
 const base = (c, extra = {}) => ({ v: Nest.VERSION, seed: 'kartyseed', start: ago(100), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 1000 } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }, ...extra });
 
-test('jediná tabulka vzácností: 35 stylů, 9 vzácností, styly 26–35 jen v nejvyšších třech, šance každého sloupce dají 100 %', () => {
-    assert.equal(Cards.TIERS.length, 9);
-    assert.deepEqual(Cards.TIERS.map(t => t.name), ['Základní', 'Obyčejná', 'Neobvyklá', 'Vzácná', 'Epická', 'Legendární', 'Extrémně vzácná', 'Neuvěřitelně vzácná', 'Mega vzácná']);
-    assert.equal(Object.keys(Cards.STYLE_TIER).length, 35);
+test('jediná tabulka vzácností: 75 stylů, 10 vzácností, minimální počty stylů ve vzácnostech, šance každého sloupce dají 100 %', () => {
+    assert.equal(Cards.TIERS.length, 10);
+    assert.deepEqual(Cards.TIERS.map(t => t.name), ['Základní', 'Obyčejná', 'Neobvyklá', 'Vzácná', 'Epická', 'Legendární', 'Extrémně vzácná', 'Neuvěřitelně vzácná', 'Mega vzácná', 'Luxusní']);
+    assert.equal(Object.keys(Cards.STYLE_TIER).length, 75);
     assert.deepEqual(Object.keys(Cards.STYLE_TIER).sort(), Object.keys(Cards.STYLE_NO).sort());
-    assert.deepEqual(Object.values(Cards.STYLE_NO).sort((a, b) => a - b), Array.from({ length: 35 }, (_, k) => k + 1));
+    assert.deepEqual(Object.values(Cards.STYLE_NO).sort((a, b) => a - b), [...Array.from({ length: 35 }, (_, k) => k + 1), ...Array.from({ length: 40 }, (_, k) => k + 46)]);
+    // Čísla 36–45 mají vaječné styly, nové styly (6. 12. 2026) se s nimi nikdy nepotkají
+    for (const n of Object.values(Cards.EGG_STYLE_NO)) assert.ok(n >= 36 && n <= 45, String(n));
+    // Přání hráče 6. 12. 2026: víc stylů v každé vzácnosti
+    const want = { zakladni: 10, obycejna: 10, neobvykla: 5, vzacna: 4, epicka: 8, legendarni: 8, extremni: 8, neuveritelna: 7, mega: 5, luxus: 10 };
+    for (const [t, n] of Object.entries(want)) assert.ok(Cards.stylesIn(t).length >= n, `${t}: aspoň ${n} stylů (${Cards.stylesIn(t).length})`);
+    assert.deepEqual(Cards.stylesIn('luxus'), ['chrom', 'zlato', 'stribro', 'platina', 'obsidian', 'perlet', 'ruzovezlato', 'karbon', 'mramor', 'titan']);
     assert.deepEqual(Cards.stylesIn('mega'), ['mlhovina', 'zrcadla', 'bourka', 'vodopad', 'strom']);
     for (const t of Cards.TIER_IDS) assert.ok(Cards.stylesIn(t).length >= 2, `${t} má styly`);
-    assert.deepEqual(Cards.stylesIn('neuveritelna'), ['klenot', 'koruna']);
-    assert.deepEqual(Cards.stylesIn('extremni'), ['polarni', 'jantar', 'geoda']);
+    assert.deepEqual(Cards.stylesIn('neuveritelna'), ['klenot', 'koruna', 'cernadira', 'zatmeni', 'supernova', 'prstence', 'kometa']);
+    assert.deepEqual(Cards.stylesIn('extremni'), ['polarni', 'jantar', 'geoda', 'lava', 'hlubina', 'ledovec', 'koraly', 'fatamorgana']);
     for (const [cls, def] of Object.entries(Cards.CLASSES)) {
-        assert.equal(def.chances.length, 9, cls);
+        assert.equal(def.chances.length, 10, cls);
         assert.ok(Math.abs(def.chances.reduce((a, b) => a + b, 0) - 100) < 1e-9, `${cls}: součet 100 %`);
     }
-    assert.deepEqual(Cards.CLASSES.sova.chances, [55, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005]);
+    assert.deepEqual(Cards.CLASSES.sova.chances, [54.99, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005, 0.01]);
     assert.equal(Cards.classOf('bezne'), 'sova');
     assert.equal(Cards.classOf('vzacne'), 'sovaVzacna');
     assert.equal(Cards.classOf('super', 'bezne'), 'super');
@@ -39,15 +45,15 @@ test('jediná tabulka vzácností: 35 stylů, 9 vzácností, styly 26–35 jen v
     // Pojistka přičte nižší vzácnosti k zaručené, dvě nejvyšší nemění
     const floored = Cards.chancesFor('sova', 'vzacna');
     assert.deepEqual(floored.slice(0, 3), [0, 0, 0]);
-    assert.equal(floored[3], 97);
-    assert.deepEqual(floored.slice(6), [0.075, 0.02, 0.005]);
+    assert.equal(floored[3], 96.99);
+    assert.deepEqual(floored.slice(6), [0.075, 0.02, 0.005, 0.01]);
     assert.ok(Math.abs(floored.reduce((a, b) => a + b, 0) - 100) < 1e-9);
 });
 
-test('všech 35 stylů v registru kreslení: kreslicí funkce, písma s licencí a soubory, obrázky ze stejného původu', () => {
+test('všech 75 stylů v registru kreslení: kreslicí funkce, písma s licencí a soubory, obrázky ze stejného původu', () => {
     // nest-card-styles.js a nest-card-mega.js se v prohlížeči zapíšou do MudrlantNestCard; tady stejný registr přes self
     global.self = { MudrlantNestCard: Card, MudrlantNestCards: Cards };
-    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js']) { delete require.cache[require.resolve(file)]; require(file); }
+    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-more.js', '../nest-card-luxus.js']) { delete require.cache[require.resolve(file)]; require(file); }
     delete global.self;
     const Licence = require('../licence.js');
     const families = new Set(Licence.FONTS.map(f => f.family));
@@ -58,12 +64,15 @@ test('všech 35 stylů v registru kreslení: kreslicí funkce, písma s licencí
         assert.ok(style.name && !/…/.test(style.name), style.id);
         for (const key of style.fonts) { assert.ok(Card.FONTS[key], `${style.id}: ${key}`); assert.ok(families.has(Card.FONTS[key].family), `licence ${key}`); }
     }
-    // Animované jsou jen nejvzácnější styly 26–35, každý se svou vrstvou v okně (nest-cards-ui.js LIVE, src/input.css .hn-live-*)
-    assert.deepEqual(Object.values(Card.CARD_STYLES).filter(s => s.live).map(s => s.id).sort(), ['bourka', 'geoda', 'jantar', 'klenot', 'koruna', 'mlhovina', 'polarni', 'strom', 'vodopad', 'zrcadla']);
+    // Animované jsou jen styly od Extrémně vzácné výš, každý se svou vrstvou v okně (nest-cards-ui.js LIVE, src/input.css .hn-live-*)
+    const animated = Object.values(Card.CARD_STYLES).filter(s => s.live).map(s => s.id).sort();
+    assert.deepEqual(animated, [...Cards.stylesIn('extremni'), ...Cards.stylesIn('neuveritelna'), ...Cards.stylesIn('mega'), ...Cards.stylesIn('luxus')].sort());
+    for (const id of [...Cards.stylesIn('extremni'), ...Cards.stylesIn('neuveritelna')].filter(x => Cards.STYLE_NO[x] >= 46)) assert.equal(Card.CARD_STYLES[id].live, 'glint', id);
+    for (const id of Cards.stylesIn('luxus')) assert.equal(Card.CARD_STYLES[id].live, 'lux', id);
     const Ui = require('../nest-cards-ui.js');
     const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
     for (const s of Object.values(Card.CARD_STYLES).filter(x => x.live)) { assert.ok(Ui.LIVE[s.live] > 0, s.id); assert.match(css, new RegExp(`\\.hn-live-${s.live} i`), s.id); }
-    for (const file of ['nest-card-styles.js', 'nest-card-mega.js']) {
+    for (const file of ['nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js']) {
         const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
         for (const asset of new Set(src.match(/icons\/[a-z0-9/_.-]+\.webp/g))) assert.ok(fs.existsSync(path.join(ROOT, asset)), asset);
         assert.doesNotMatch(src, /https?:\/\//, 'žádné obrázky ani písma odjinud');
@@ -78,8 +87,18 @@ test('všech 35 stylů v registru kreslení: kreslicí funkce, písma s licencí
         assert.ok(fs.statSync(path.join(ROOT, bg)).size < 350 * 1024, `${bg}: rozumná velikost`);
         assert.ok(!sw.includes(bg) && !sw.includes('icons/karty/mega'), 'podklad se načte líně');
     }
-    assert.match(sw, /'nest-card-mega\.js'/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /<script src="nest-card-mega\.js" defer><\/script>/);
+    // Luxusní: podklad materiálu líně, ne v sw.js; nové styly 51–75 jen kódem (žádný obrázek)
+    for (const id of Cards.stylesIn('luxus')) {
+        const bg = `icons/karty/luxus-${id}.webp`;
+        assert.ok(fs.readFileSync(path.join(ROOT, 'nest-card-luxus.js'), 'utf8').includes('icons/karty/luxus-${id}.webp'), id);
+        assert.ok(fs.statSync(path.join(ROOT, bg)).size < 350 * 1024, `${bg}: rozumná velikost`);
+        assert.ok(!sw.includes(bg), 'podklad se načte líně');
+    }
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'nest-card-more.js'), 'utf8').replace(/icons\/karty\/[^']*/g, ''), /icons\/karty\//);
+    for (const file of ['nest-card-mega', 'nest-card-more', 'nest-card-luxus']) {
+        assert.match(sw, new RegExp(`'${file}\\.js'`));
+        assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), new RegExp(`<script src="${file}\\.js" defer></script>`));
+    }
 });
 
 test('los ze semínka: stejný na všech zařízeních, karta při dospělosti, nasadí se; vzpomínky a mláďata kartu nedostanou', () => {
@@ -348,7 +367,7 @@ test('póza tvora na kartě: ze semínka (88/10/2 % oči, 5 % moment, 15 % zrcad
 
 test('Mega vzácná: šance 1 : 20 000 u běžné sovy a víc u vzácnějších tvorů, součty sedí, pojistka ji nemění, leštěním nejde', () => {
     const at = Cards.tierIndex('mega');
-    assert.equal(at, Cards.TIERS.length - 1, 'nejvyšší vzácnost');
+    assert.equal(at, Cards.tierIndex('luxus') - 1, 'nejvyšší vzácnost pod Luxusní');
     assert.equal(Cards.tierName('mega'), 'Mega vzácná');
     const mega = Object.fromEntries(Object.entries(Cards.CLASSES).map(([cls, def]) => [cls, def.chances[at]]));
     assert.deepEqual(mega, { sova: 0.005, sovaVzacna: 0.02, super: 0.04, barva: 0.08, trpyt: 0.3 });
@@ -410,6 +429,46 @@ test('Mega vzácná: šance 1 : 20 000 u běžné sovy a víc u vzácnějších 
     const outside = mega2.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, '');
     assert.doesNotMatch(outside, /animation:/, 'animace jen bez omezení pohybu');
     assert.doesNotMatch(mega2.replace(/@keyframes[^\n]*/g, ''), /transition: (?!opacity|transform)/);
+});
+
+test('Luxusní: 0,01 % u každého tvora, nejvyšší vzácnost, pojistka ani leštění ji nemění, vlastní rub, střídmé odhalení a kovový lesk', () => {
+    const at = Cards.tierIndex('luxus');
+    assert.equal(at, Cards.TIERS.length - 1, 'nejvyšší vzácnost');
+    assert.equal(Cards.tierName('luxus'), 'Luxusní');
+    for (const [cls, def] of Object.entries(Cards.CLASSES)) {
+        assert.equal(def.chances[at], 0.01, `${cls}: 1 : 10 000`);
+        for (const floor of ['', 'vzacna', 'epicka']) assert.equal(Cards.chancesFor(cls, floor)[at], 0.01, `${cls} ${floor}`);
+        // Ostatní vzácnosti se skoro nezměnily: ubralo se jen 0,01 z nejběžnější vzácnosti sloupce
+        const first = def.chances.findIndex(v => v > 0);
+        assert.ok([54.99, 34.99, 19.99, 9.99, 4.99].includes(def.chances[first]), cls);
+    }
+    let hits = 0;
+    for (let k = 0; k < 40000; k++) if (Cards.roll('luxus', `l${k}`, 'd', 'trpyt', '', DAY).t === 'luxus') hits++;
+    assert.ok(hits <= 15, `skoro nikdy (${hits} ze 40 000)`);
+    assert.equal(Cards.POLISH_COST.luxus, undefined);
+    const kr = { r: [{ k: 'd', d: '2026-11-01', s: 'zlato', t: 'luxus' }], s: { zlato: '2026-11-01' }, q: ['2026-11-02', '2026-11-03', '2026-11-04'] };
+    assert.equal(Cards.polishInfo('seed', 'x', { kr }, '2026-11-20', 99999).can, false);
+    // Rub: černý lak se zlatými vločkami, třpytí se
+    const back = Cards.backOf('luxus');
+    assert.equal(back.id, 'karta-rub-luxus');
+    assert.ok(back.shine);
+    assert.ok(fs.statSync(path.join(ROOT, 'icons/textury/karta-rub-luxus.webp')).size < 200 * 1024);
+    // Odhalení: bez paprsků, deště a stoupajících jisker, s tichým ztmavnutím a kovovým odleskem, kovový nápis
+    const Ui = require('../nest-cards-ui.js');
+    assert.match(Ui.chip('luxus'), /hn-tier-luxus[^>]*>Luxusní</);
+    const html = Ui.revealHtml({ name: 'Zlatka', roll: { k: 'd', d: DAY, s: 'zlato', t: 'luxus' }, styles: { zlato: { name: 'Zlato' } }, chance: 0.01, logo: 'icons/logo.webp' });
+    for (const part of ['hn-reveal-luxus', 'hn-reveal-top', 'hn-reveal-hush', 'hn-reveal-sheen', 'hn-reveal-title-luxus', 'hn-card-back-luxus', '1 : 10\u00a0000']) assert.ok(html.includes(part), part);
+    for (const part of ['hn-reveal-rays', 'hn-reveal-sparks', 'data-reveal-rain', 'hn-reveal-boom']) assert.ok(!html.includes(part), part);
+    assert.doesNotMatch(html, /style="/);
+    const Reveal = require('../nest-reveal.js');
+    assert.equal(Reveal.ORDER[Reveal.ORDER.length - 1], 'luxus');
+    for (const kind of ['glint', 'lux']) assert.equal((Ui.liveHtml(kind).match(/<i><\/i>/g) || []).length, Ui.LIVE[kind]);
+    const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
+    for (const part of ['.hn-tier-luxus', '.hn-card-back-luxus', '.hn-reveal-sheen', '@keyframes hnLuxSheen', '@keyframes hnLuxLive', '.hn-live-glint i', '.hn-live-lux i']) assert.ok(css.includes(part), part);
+    const lux = css.slice(css.indexOf('/* ===== Luxusní'), css.indexOf('/* Oddíl 24: sběratelské album'));
+    const outside = lux.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, '');
+    assert.doesNotMatch(outside, /animation:/, 'animace jen bez omezení pohybu');
+    assert.doesNotMatch(lux.replace(/@keyframes[^\n]*/g, ''), /transition: (?!opacity|transform)/);
 });
 
 // ===== Oddíl 30: karty vzácných vajec a karty fází =====
@@ -526,7 +585,7 @@ test('vaječné styly: 10 stylů od Obyčejné po Legendární, karta vejce losu
     assert.equal(Cards.EGG_STYLE_IDS.length, 10);
     assert.deepEqual(Object.values(Cards.EGG_STYLE_NO).sort((a, b) => a - b), Array.from({ length: 10 }, (_, k) => 36 + k));
     for (const t of ['obycejna', 'neobvykla', 'vzacna', 'epicka', 'legendarni']) assert.equal(Cards.eggStylesIn(t).length, 2, t);
-    for (const t of ['zakladni', 'extremni', 'neuveritelna', 'mega']) assert.equal(Cards.eggStylesIn(t).length, 0, t);
+    for (const t of ['zakladni', 'extremni', 'neuveritelna', 'mega', 'luxus']) assert.equal(Cards.eggStylesIn(t).length, 0, t);
     // Běžná karta tvora ani leštění vaječný styl nikdy nedostanou
     for (const t of Cards.TIER_IDS) assert.ok(Cards.stylesIn(t).every(id => !Cards.isEggStyle(id)), t);
     assert.ok(!Cards.STYLE_IDS.some(Cards.isEggStyle));
@@ -578,7 +637,7 @@ test('sloučení zařízení: karty vajec a fází nic neztratí, viděná na je
 
 test('vaječné styly v registru kreslení: 5 kreslených kódem, 5 s líně načteným podkladem (ne v sw.js), písma s licencí', () => {
     global.self = { MudrlantNestCard: Card, MudrlantNestCards: Cards };
-    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-eggs.js']) { delete require.cache[require.resolve(file)]; require(file); }
+    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-eggs.js']) { delete require.cache[require.resolve(file)]; require(file); }
     delete global.self;
     const Licence = require('../licence.js');
     const families = new Set(Licence.FONTS.map(f => f.family));
@@ -648,7 +707,7 @@ test('rub karty: každá vzácnost má vlastní rub (soubor 480 × 672, rozumná
         assert.equal(back.shine, shine, tier);
         assert.equal(back.cls.includes('hn-card-back-shine'), shine, tier);
     }
-    assert.equal(ids.size, 9, 'devět různých rubů');
+    assert.equal(ids.size, 10, 'deset různých rubů');
     // Neznámá vzácnost: starý společný rub č. 1581 zůstává jako náhrada
     assert.deepEqual(Cards.backOf('nic'), { id: 'karta-rub', cls: 'hn-card-back', src: 'icons/textury/karta-rub.webp', shine: false });
     assert.ok(fs.existsSync(path.join(ROOT, 'icons/textury/karta-rub.webp')));

@@ -9,7 +9,7 @@
     else root.MudrlantNestReveal = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
-    const ORDER = ['zakladni', 'obycejna', 'neobvykla', 'vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega'];
+    const ORDER = ['zakladni', 'obycejna', 'neobvykla', 'vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega', 'luxus'];
     // Délky fází v ms podle vzácnosti: vyšší vzácnost = delší napětí a pomalejší otočení (stejné hodnoty má src/input.css)
     const timing = (tier, calm = false) => {
         const at = Math.max(0, ORDER.indexOf(tier));
