@@ -914,8 +914,30 @@ nekupuje se a nic se neztrácí.
   a tišší než u Mega vzácné: žádné paprsky, déšť ani stoupající jiskry; karta při otočení potichu ztmavne (`.hn-reveal-hush`), přes
   líc pomalu přejedou dva kovové odlesky (`.hn-reveal-sheen`) a nápis LUXUSNÍ má kovový přechod; při „omezit pohyb“ jen prolnutí.
   V okně karty živá vrstva `lux`: široký a úzký kovový odlesk přejedou jednou za devět vteřin (při „omezit pohyb“ klidný šikmý lesk).
-  **Jiný způsob získání** zatím není, jen los. Návrh na později: jednorázová luxusní karta za milník Alba stylů (např. 50 objevených
-  stylů), nebo luxusní karta jako výjimečná odměna balíčků karet (ty staví jiná větev, proto se jich tato změna nedotkla).
+  **Další cesty k Luxusní kartě (6. 12. 2026, rozhodnutí majitele)**, logika `nest.js` (oddíl 24, `settleLux`, `useLux`), pravidla
+  `nest-cards.js` (`LUX_ALBUM`, `LUX_PACK`, `luxStyle`, `packLux`, `c.kr.x`), okna `nest-cards-ui.js` (`luxLineHtml`, `luxGiftHtml`,
+  `luxPickHtml`) a `nest-ui.js` (`openLuxGift`, `openLuxPick`, `openReveal` s `lux`), testy `tests/nest-karty.test.js`,
+  `tests/nest-balicek.test.js`, `tests/e2e-nest-album.test.js`, `tests/e2e-nest-balicek.test.js`:
+  - **Milník Alba stylů: 50 objevených stylů** = jednorázová luxusní karta. Počítají se objevené styly v Albu stylů (`state.ka`
+    a karty tvorů, i vaječné styly), **luxusní se nepočítají** (`Cards.albumLuxCount`); dosažitelných je 85. Udělí se při usazení
+    pod idempotentním klíčem `lux|album50` (`state.lx['lux|album50'] = { d }`). Hnízdo ji jednou oslaví (okno s rubem Luxusní
+    a pomalým kovovým odleskem, „Objeveno 50 stylů karet!“, tlačítka Později a Vybrat tvora; `n: 1` = ohlášená). Hráč pak vybere
+    **jednoho dospělého tvora** (doma i v lese, ne vzpomínku; po 6 na stránce, bez posouvání okna), styl se **vylosuje** ze semínka
+    a klíče, přednostně luxusní styl, který hráč ještě nemá (výběr stylu by byl další okno navíc). Karta se tvorovi přidá do sbírky
+    stylů (`c.kr.x = [{ k: 'lux|album50', d, s }]`), nasadí se a odhalí stejně jako Luxusní z losu (rub, ztmavnutí, kovový odlesk);
+    místo šance věta „Odměna za 50 objevených stylů karet.“ Když hráč dá Později, v Albu stylů čeká tlačítko „Luxusní karta čeká:
+    vyber tvora“. Do milníku ukazuje Album stylů pod počtem řádek s tenkým kovovým ukazatelem „Objeveno 37 z 50: pak luxusní karta“.
+  - **Sloučení zařízení**: záznam `lx` se sjednotí (udělená jen jednou); použitá vyhrává nad nepoužitou; když ji dvě zařízení použila
+    u různých tvorů dřív, než se potkala, platí dřívější den, pak menší id tvora, a u druhého tvora karta zmizí (`luxReconcile`: styl
+    zmizí ze sbírky, pokud ho karta nemá odjinud, a nasadí se nejvzácnější zbylý styl). Tvor, který přišel jako dárek (`dr`), si svou
+    luxusní kartu nechá. Viděné odhalení na kterémkoli zařízení = viděné.
+  - **Balíček karet: každá karta s šancí 1 %** (`LUX_PACK = 0,01`, tedy asi 5 % balíčků) nese luxusní styl. Los je ze semínka, klíče
+    balíčku a pořadí karty (`packLux`) při udělení a uloží se do balíčku (`bal.x`: pořadí karty → styl), takže se nedá přelosovat
+    a starší balíčky ho nemají. Líc karty má tmavé pozadí s kovovým rámečkem a štítek „Luxusní karta“, po otočení přes ni pomalu
+    přejede kovový odlesk (`.hn-pack-lux`); pod kartami „Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti.“,
+    ve výsledku „V dospělosti dostane luxusní kartu.“ Vejce ani mládě kartu nemá (vejce běžného tvora kartu vejce nedostává, proto
+    až v dospělosti): když tvor z balíčku (`packId`) dospěje, dostane k běžné kartě za dospělost i luxusní kartu (klíč
+    `lux|bal|<klíč balíčku>`), ta se nasadí a po okně Dospělost odhalí s větou „Luxusní karta z balíčku karet.“
 - **10 vzácností stylů**: Základní, Obyčejná, Neobvyklá, Vzácná, Epická, Legendární, Extrémně vzácná, Neuvěřitelně vzácná, Mega vzácná, Luxusní. Zařazení
   stylů je **jediná tabulka `STYLE_TIER`** v `nest-cards.js` (id stylu → vzácnost, číslo návrhu v komentáři). Přesun stylu = přepsat
   řádek; šance platí pro vzácnost, uvnitř vzácnosti mají styly stejnou šanci, nápisy vzácnosti na kartách (Hologram, Ražba, 26–30) se
@@ -1434,6 +1456,8 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
 - **Co hráč dostane**: vejce vybraného tvora s druhem napevno (`openPack`; super tvor ze svého celoročního vejce). Do volného
   hnízda (s 2 dečkami na zahřátí), jinak do skladu, i nad limit skladu. Vejce z balíčku (`c.bal = 1`) ve skladu nikdy
   nevychladne a neroste, dokud mu hráč neuvolní místo a nevloží ho do hnízda.
+- **Luxusní karta v balíčku** (6. 12. 2026): každá karta s šancí 1 % nese luxusní styl (`bal.x`, los ze semínka a klíče při
+  udělení); vybraný tvor ji dostane v dospělosti. Podrobnosti v oddílu 24 (Luxusní, další cesty).
 
 ## 33. Výměny mezi hráči: dar kamarádovi (6. 12. 2026, za vypínačem)
 

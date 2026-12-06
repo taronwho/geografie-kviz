@@ -726,6 +726,9 @@
         // Oddíl 32: balíčky karet (klíč odměny → den, karty, kdy a co hráč vybral)
         const bal = cleanPacks(v.bal);
         if (Object.keys(bal).length) state.bal = bal;
+        // Oddíl 24: luxusní karta za milník Alba stylů (klíč → den udělení, n ohlášená, u den použití, id tvora, s styl)
+        const lx = cleanLux(v.lx);
+        if (Object.keys(lx).length) state.lx = lx;
         noteFates(state);
         return state;
     };
@@ -1795,6 +1798,10 @@
         const list = Object.entries(raw).filter(([key, p]) => PKEY.test(key) && isObject(p) && isDay(p.d) && Array.isArray(p.c) && p.c.length === PACK_SIZE && p.c.every(sp => SPECIES_IDS.includes(sp)));
         for (const [key, p] of list.sort((a, b) => (a[1].d < b[1].d ? 1 : -1)).slice(0, PACK_MAX)) {
             const pack = { d: p.d, c: p.c.slice() };
+            // x = luxusní karty v balíčku (pořadí karty → luxusní styl, oddíl 24); los při udělení, uloží se
+            const x = {};
+            if (isObject(p.x)) for (const [k, style] of Object.entries(p.x)) if (/^[0-4]$/.test(k) && Cards.isCardStyle(style) && Cards.tierOf(style) === 'luxus') x[k] = style;
+            if (Object.keys(x).length) pack.x = x;
             if (isDay(p.o) && Number.isInteger(p.p) && p.p >= 0 && p.p < PACK_SIZE) { pack.o = p.o; pack.p = p.p; }
             out[key] = pack;
         }
@@ -1816,6 +1823,10 @@
         if (!PKEY.test(key) || hasPack(state, key)) return false;
         state.bal = state.bal || {};
         state.bal[key] = { d: today, c: packCards(state, seed, key) };
+        // Výjimečná luxusní karta (oddíl 24): každá karta s šancí Cards.LUX_PACK, ze semínka a klíče balíčku
+        const x = {};
+        for (let k = 0; k < PACK_SIZE; k++) { const style = Cards.packLux(seed, key, k); if (style) x[k] = style; }
+        if (Object.keys(x).length) state.bal[key].x = x;
         return true;
     };
     const pendingPacks = (state) => Object.keys(state.bal || {}).filter(key => !state.bal[key].o).sort((a, b) => (state.bal[a].d < state.bal[b].d ? -1 : state.bal[a].d > state.bal[b].d ? 1 : a < b ? -1 : 1));
@@ -1839,7 +1850,7 @@
         const topic = kind === 'mistr' ? key.split('|')[1] : '';
         return {
             key, kind, topic, title: PACK_KINDS[kind] || 'Balíček karet', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
-            cards: p.c.map(sp => ({ sp, tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: SUPER_SHAPES.some(id => EGG_SHAPES[id].sp === sp && EGG_SHAPES[id].legend) }))
+            cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: SUPER_SHAPES.some(id => EGG_SHAPES[id].sp === sp && EGG_SHAPES[id].legend) }))
         };
     };
     // Vejce vybraného tvora: super tvor ze svého (celoročního) vejce, ostatní z vejce své vzácnosti s druhem napevno
@@ -1870,7 +1881,7 @@
         if (free) { c.w = free; c.st = ''; grant(state, `bal|${key}`, today, { i: { [WARM_ITEM]: WARM_START } }); }
         state.start = state.start || today;
         state.bal[key] = { ...p, o: today, p: pick };
-        return { state, ok: true, id, place: free || 'sklad', sp };
+        return { state, ok: true, id, place: free || 'sklad', sp, lux: (p.x && p.x[pick]) || '' };
     };
     // Tvor z balíčku, který čeká ve skladu, ještě nevychladne: c.bal (i u starších záznamů, které vznikly z balíčku)
     const fromPack = (c) => Boolean(c && c.bal);
@@ -2506,6 +2517,9 @@
             const c = p.o && out.seed ? out.c[packId(out.seed, key)] : null;
             if (c && !c.hatched && c.sp !== p.c[p.p]) { c.sp = p.c[p.p]; c.eg = packEgg(out.seed, packId(out.seed, key), c.sp); }
         }
+        // Oddíl 24: luxusní karta za milník alba jen jednou (použitá na dvou zařízeních různě: platí dřívější, pak menší id tvora)
+        const lx = mergeLux(a.lx, b.lx);
+        if (Object.keys(lx).length) { out.lx = lx; luxReconcile(out); }
         trimGrants(out);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01', now);
         return out;
@@ -3845,6 +3859,7 @@
         for (const c of Object.values(state.c)) for (const [style, day] of Object.entries((c.kr && c.kr.s) || {})) ka[style] = minDay(ka[style], day);
         for (const c of Object.values(state.c)) for (const x of Cards.extraList(c.ke)) ka[x.s] = minDay(ka[x.s], x.d);
         if (Object.keys(ka).length) state.ka = Cards.cleanAlbum(ka);
+        settleLux(state, today);
     };
     // Přehled karty tvora pro okna: nasazený styl, sbírka stylů, losy, neviděné losy, šance (podle vzácnosti tvora a pojistky),
     // pojistka a leštění
@@ -3897,6 +3912,119 @@
     };
     // Album stylů karet hráče: styl → { day, id, ck } (u kterého tvora a na které jeho kartě ho hráč poprvé měl)
     const cardAlbum = (state) => Cards.albumOf(state.c, state.ka || {});
+
+    // --- Oddíl 24: další cesty k Luxusní kartě (6. 12. 2026, rozhodnutí majitele) ---
+    // 1) Milník Alba stylů: za 50 objevených neluxusních stylů (Cards.albumLuxCount, i vaječné styly) jednou luxusní karta. Udělí se při
+    //    usazení (state.lx['lux|album50'] = { d }), hráč ji pak dá jednomu dospělému tvorovi podle svého výběru (useLux); styl je ze
+    //    semínka a klíče, přednostně luxusní styl, který ještě nemá. Na tvorovi je jako c.kr.x { k, d, s } a nasadí se.
+    // 2) Balíček karet: každá karta s šancí 1 % nese luxusní styl (bal.x, los při udělení); vybraný tvor dostane luxusní kartu, až
+    //    dospěje (klíč lux|bal|<klíč balíčku>), vedle běžné karty za dospělost. Obojí se odhalí stejně jako Luxusní z losu.
+    const LUX_REC_KEY = /^lux\|album\d{1,4}$/;
+    const cleanLux = (raw) => {
+        const out = {};
+        if (!isObject(raw)) return out;
+        for (const [key, r] of Object.entries(raw)) {
+            if (!LUX_REC_KEY.test(key) || !isObject(r) || !isDay(r.d)) continue;
+            const rec = { d: r.d };
+            if (r.n === 1) rec.n = 1;
+            if (isDay(r.u) && typeof r.id === 'string' && LUX_ID.test(r.id) && Cards.isCardStyle(r.s) && Cards.tierOf(r.s) === 'luxus') { rec.u = r.u; rec.id = r.id; rec.s = r.s; rec.n = 1; }
+            out[key] = rec;
+        }
+        return out;
+    };
+    const LUX_ID = /^[A-Za-z0-9_-]{1,60}$/;
+    // Sloučení: použitá vyhrává nad nepoužitou, dvě použité = dřívější den, pak menší id tvora; ohlášená na kterémkoli zařízení = ohlášená
+    const mergeLux = (a, b) => {
+        const out = {};
+        for (const key of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) {
+            const list = [a && a[key], b && b[key]].filter(Boolean);
+            const used = list.filter(r => r.u).sort((x, y) => (x.u < y.u ? -1 : x.u > y.u ? 1 : x.id < y.id ? -1 : x.id > y.id ? 1 : x.s < y.s ? -1 : 1));
+            const rec = used.length ? clone(used[0]) : {};
+            rec.d = list.map(r => r.d).sort()[0];
+            if (list.some(r => r.n === 1)) rec.n = 1;
+            out[key] = rec;
+        }
+        return out;
+    };
+    // Po sloučení: luxusní karta za milník zůstane jen u tvora, kterému ji dalo vítězné zařízení (u ostatních zmizí i ze sbírky stylů,
+    // pokud ji karta nemá i odjinud, a nasadí se nejvzácnější zbylý styl). Tvor, který přišel jako dárek (dr), si svou nechá.
+    const luxReconcile = (state) => {
+        for (const [id, c] of Object.entries(state.c)) {
+            const x = (c.kr && c.kr.x) || [];
+            const drop = x.filter(e => LUX_REC_KEY.test(e.k) && !c.dr && state.lx && state.lx[e.k] && state.lx[e.k].u && state.lx[e.k].id !== id);
+            if (!drop.length) continue;
+            const keep = x.filter(e => !drop.includes(e));
+            const s = { ...(c.kr.s || {}) };
+            for (const e of drop) if (!keep.some(k => k.s === e.s) && !(c.kr.r || []).some(r => r.s === e.s) && !(c.kr.l || []).some(l => l.s === e.s)) delete s[e.s];
+            const kr = { ...c.kr, x: keep, s };
+            if (!keep.length) delete kr.x;
+            c.kr = Cards.clean(kr);
+            if (c.kr && c.card && !(c.kr.s || {})[c.card]) {
+                const owned = Object.keys(c.kr.s || {});
+                c.card = owned.sort((p, q) => (Cards.tierIndex(Cards.tierOf(q)) - Cards.tierIndex(Cards.tierOf(p))) || Cards.styleNo(p) - Cards.styleNo(q))[0] || c.card;
+            }
+        }
+    };
+    // Komu jde luxusní karta dát: vylíhnutý dospělý tvor (doma i v lese), ne vzpomínka
+    const luxTarget = (c) => Boolean(c && c.hatched && c.sp && c.w !== 'memory' && isAdult(c));
+    const luxTargets = (state) => Object.keys(state.c).filter(id => luxTarget(state.c[id])).sort((a, b) => ((state.c[a].hatched || '') < (state.c[b].hatched || '') ? -1 : (state.c[a].hatched || '') > (state.c[b].hatched || '') ? 1 : a < b ? -1 : 1));
+    // Milník alba pro okno: { key, count (neluxusní objevené styly), need, got (udělená), used, id, s, ready (čeká na použití), told }
+    const luxAlbum = (state) => {
+        const key = Cards.LUX_ALBUM_KEY;
+        const rec = (state.lx && state.lx[key]) || null;
+        return { key, count: Cards.albumLuxCount(cardAlbum(state)), need: Cards.LUX_ALBUM, got: Boolean(rec), used: Boolean(rec && rec.u), id: (rec && rec.id) || '', s: (rec && rec.s) || '', ready: Boolean(rec && !rec.u), told: Boolean(rec && rec.n) };
+    };
+    // Usazení: udělení milníku (jednou) a luxusní karta z balíčku dospělému tvorovi z balíčku (k běžné kartě za dospělost)
+    const settleLux = (state, today) => {
+        const key = Cards.LUX_ALBUM_KEY;
+        if (!(state.lx && state.lx[key]) && Cards.albumLuxCount(cardAlbum(state)) >= Cards.LUX_ALBUM) state.lx = { ...(state.lx || {}), [key]: { d: today } };
+        if (!state.bal || !state.seed) return;
+        for (const [pk, p] of Object.entries(state.bal)) {
+            if (!p.o || !p.x || !p.x[p.p]) continue;
+            const id = packId(state.seed, pk);
+            const c = state.c[id];
+            const k = `lux|bal|${pk}`;
+            if (!c || !c.hatched || c.sp !== p.c[p.p] || c.w === 'memory' || !isAdult(c) || !c.kr || !(c.kr.r || []).length || (c.kr.x || []).some(e => e.k === k)) continue;
+            c.kr = Cards.clean({ ...c.kr, x: [...(c.kr.x || []), { k, d: today, s: p.x[p.p] }] });
+            c.card = p.x[p.p];
+            state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [p.x[p.p]]: minDay((state.ka || {})[p.x[p.p]], today) });
+        }
+    };
+    // Hráč viděl oslavu milníku (okno se ukáže jen jednou)
+    const tellLux = (input, key = Cards.LUX_ALBUM_KEY) => {
+        const rec = input.lx && input.lx[key];
+        if (!rec || rec.n) return { state: input, ok: Boolean(rec) };
+        const state = clone(input);
+        state.lx[key] = { ...rec, n: 1 };
+        return { state, ok: true };
+    };
+    // Použít luxusní kartu za milník: tvor ji dostane a nasadí; vrací { state, ok, style }
+    const useLux = (input, id, today, now = Date.now(), key = Cards.LUX_ALBUM_KEY) => {
+        const rec = input.lx && input.lx[key];
+        if (!rec) return fail(input, 'Luxusní kartu zatím nemáš.');
+        if (rec.u) return fail(input, 'Luxusní karta už je použitá.');
+        if (!isDay(today) || !luxTarget(input.c[id])) return fail(input, 'Luxusní kartu dostane jen dospělý tvor.');
+        const state = clone(input);
+        const seed = ensureSeed(state);
+        const owned = Object.keys(cardAlbum(state)).filter(s => Cards.tierOf(s) === 'luxus');
+        const style = Cards.luxStyle(seed, key, owned);
+        const c = state.c[id];
+        c.kr = Cards.clean({ ...(c.kr || {}), x: [...((c.kr && c.kr.x) || []), { k: key, d: today, s: style }], wa: now });
+        c.card = style;
+        state.lx[key] = { ...rec, u: today, id, s: style, n: 1 };
+        state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
+        ensureDevice(state);
+        return { state, ok: true, style };
+    };
+    // Neodhalené luxusní karty: [{ id, k, s, d }]
+    const luxUnseen = (state) => Object.keys(state.c).sort().flatMap(id => Cards.luxUnseen(state.c[id].kr).map(e => ({ id, ...e })));
+    const seeLux = (input, id, key) => {
+        const c = input.c[id];
+        if (!c || !c.kr || !(c.kr.x || []).some(e => e.k === key)) return { state: input, ok: false };
+        const state = clone(input);
+        state.c[id].kr = Cards.clean({ ...c.kr, x: c.kr.x.map(e => (e.k === key ? { ...e, v: 1 } : e)) });
+        return { state, ok: true };
+    };
 
     // --- Oddíl 30 (docs/SOVICKA.md): karty vzácných vajec a karty fází ---
     // Karta vejce: vzácné a super vzácné vejce (i legendární) ji dostane, jakmile leží v hnízdě; po vylíhnutí zůstane jako památka.
@@ -4115,6 +4243,7 @@
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
         Cards, cardClass, cardView, seeCards, wearCard, polishCard, cardAlbum, settleCards,
+        cleanLux, mergeLux, luxAlbum, luxTargets, useLux, tellLux, luxUnseen, seeLux,
         EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, autoPhaseCard, AUTO_PHASE_FROM, extraUnseen, seeExtra, extraView, devExtraCard,
         // Oddíl 26: úroveň moudrosti dospělých v lese
         WISDOM_XP, WISDOM_MAX, WISDOM_REWARDS, WISDOM_GIFT, wisdomLevel, wisdomOf, wisdomReady, wisdomGiftChance, learnWisdom,

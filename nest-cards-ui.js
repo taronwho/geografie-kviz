@@ -22,7 +22,7 @@
     const chip = (tier, extra = '') => `<span data-tier="${esc(tier)}" class="hn-tier hn-tier-${esc(tier)} inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-black leading-none ${extra}">${esc(Cards.tierName(tier))}</span>`;
     const styleName = (styles, id) => (styles[id] ? styles[id].name : id);
     // Karta vejce a karty fází (oddíl 30): e = vzácné vejce v hnízdě, f1–f4 = uložená karta fáze (název fáze dodá nest-ui.js)
-    const KIND_TEXT = { d: 'Karta za dospělost', g: 'První karta tvora', m: 'Karta navíc', e: 'Karta vejce', f1: 'Karta fáze', f2: 'Karta fáze', f3: 'Karta fáze', f4: 'Karta fáze' };
+    const KIND_TEXT = { d: 'Karta za dospělost', g: 'První karta tvora', m: 'Karta navíc', x: 'Luxusní karta', e: 'Karta vejce', f1: 'Karta fáze', f2: 'Karta fáze', f3: 'Karta fáze', f4: 'Karta fáze' };
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 
     // ----- Odhalení karty (přání hráče 1. 12. 2026, nest-reveal.js řídí fáze): karta přiletí rubem své vzácnosti (Cards.backOf), třese se
@@ -35,7 +35,8 @@
     const HIGH = ['legendarni', 'extremni', 'neuveritelna', 'mega', 'luxus'];
     const RAYS = ['vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega'];
     const RAIN = { extremni: 'gold', neuveritelna: 'rainbow', mega: 'rainbow' };
-    const revealHtml = ({ name, roll, styles, chance, logo, intro = '', kindText = '' }) => {
+    // note = věta místo šance (luxusní karta za milník alba nebo z balíčku karet, oddíl 24)
+    const revealHtml = ({ name, roll, styles, chance, logo, intro = '', kindText = '', note = '' }) => {
         const tier = roll.t;
         const high = HIGH.includes(tier);
         const lux = tier === 'luxus';
@@ -71,7 +72,7 @@
             <div data-reveal-info class="hn-reveal-info flex w-full flex-col items-center gap-1 text-center">
                 ${top ? `<p class="hn-reveal-title${mega ? ' hn-reveal-title-mega' : ''}${lux ? ' hn-reveal-title-luxus' : ''} text-[15px] font-black uppercase tracking-[.2em]">${esc(Cards.tierName(tier))}</p>` : ''}
                 <p class="hn-ink flex flex-wrap items-center justify-center gap-1.5 text-[14px] font-black">${chip(tier)}<span>${esc(styleName(styles, roll.s))}</span></p>
-                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Šance na tuto vzácnost byla ${pct(chance)} %${odds(chance) ? ` (${odds(chance)})` : ''}.</p>
+                <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">${note ? esc(note) : `Šance na tuto vzácnost byla ${pct(chance)} %${odds(chance) ? ` (${odds(chance)})` : ''}.`}</p>
             </div>
             <div class="grid w-full grid-cols-2 gap-2">
                 ${roll.k === 'm'
@@ -165,11 +166,49 @@
         return Cards.TIERS.slice().reverse().flatMap(t => ids.filter(id => Cards.tierOf(id) === t.id).sort((a, b) => Cards.styleNo(a) - Cards.styleNo(b)))
             .map(id => ({ style: id, tier: Cards.tierOf(id), id: album[id].id || '', ck: album[id].ck || '' }));
     };
-    const albumHtml = (album, styles) => {
+    // lux = milník alba (Nest.luxAlbum): do 50 objevených stylů řádek s postupem, pak tlačítko pro tvora, který luxusní kartu dostane
+    const albumHtml = (album, styles, lux = null) => {
         const list = albumStyles(album, styles);
         const best = list.length ? list[0].tier : '';
-        const head = `<p data-card-album class="hn-ink-2 flex flex-wrap items-center gap-x-1 px-1 text-[11.5px] font-semibold leading-snug"><span>Objevené styly: <b data-card-album-count class="hn-ink tabular-nums">${list.length}</b></span>${best ? `<span>· Nejvzácnější:</span>${chip(best)}` : ''}</p>`;
+        const head = `<p data-card-album class="hn-ink-2 flex flex-wrap items-center gap-x-1 px-1 text-[11.5px] font-semibold leading-snug"><span>Objevené styly: <b data-card-album-count class="hn-ink tabular-nums">${list.length}</b></span>${best ? `<span>· Nejvzácnější:</span>${chip(best)}` : ''}</p>${luxLineHtml(lux)}`;
         return Binder.shellHtml({ kind: 'styly', count: list.length, head, empty: 'Zatím žádná karta. Tvor ji dostane, až dospěje.' });
+    };
+    // Řádek milníku pod počtem: postup („Objeveno 37 z 50: pak luxusní karta“, tenký kovový ukazatel), nebo tlačítko, když karta čeká
+    const luxLineHtml = (lux) => {
+        if (!lux || lux.used) return '';
+        if (lux.ready) return `<button type="button" data-card-album-lux="ready" class="hn-lux-row flex min-h-[2.75rem] w-full items-center gap-2 rounded-2xl px-3 text-left text-[12.5px] font-black"><i data-lucide="gem" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Luxusní karta čeká: vyber tvora</span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0"></i></button>`;
+        const n = Math.min(lux.count, lux.need);
+        return `<div data-card-album-lux="${n}" class="flex items-center gap-2 px-1"><span class="hn-lux-bar relative h-1.5 w-12 shrink-0 overflow-hidden rounded-full" aria-hidden="true"><span data-progress="${Math.floor(n / lux.need * 100)}" class="hn-lux-fill absolute inset-y-0 left-0 rounded-full"></span></span><span class="hn-ink-2 min-w-0 text-[11.5px] font-semibold leading-snug">Objeveno <b class="hn-ink tabular-nums">${n}</b> z ${lux.need}: pak luxusní karta</span></div>`;
+    };
+    // ----- Luxusní karta za milník alba (oddíl 24): oslava a výběr tvora. Tvorové po 6 na stránce (bez posouvání okna); klepnutí na
+    // tvora ho vybere, tlačítko kartu dá. Styl karty se vylosuje (přednostně luxusní styl, který hráč ještě nemá). -----
+    const LUX_PER = 6;
+    const luxGiftHtml = ({ need, logo }) => `<div data-lux-gift class="flex flex-col items-center gap-2 text-center">
+        <div class="hn-card-clip flex w-full justify-center"><span class="hn-lux-gift relative aspect-[5/7] h-[min(36vh,16rem)] short:h-[min(30vh,13rem)]"><span class="hn-reveal-back ${esc(Cards.backOf('luxus').cls)} hn-lux-gift-back"><img src="${esc(logo)}" alt="" class="hn-card-back-logo" draggable="false"></span><span class="hn-reveal-sheen hn-lux-gift-sheen" aria-hidden="true"><i></i><i></i></span></span></div>
+        <p class="hn-reveal-title hn-reveal-title-luxus text-[15px] font-black uppercase tracking-[.2em]">Luxusní</p>
+        <p class="hn-ink text-[14px] font-black leading-snug">Objeveno ${need} stylů karet!</p>
+        <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Za odměnu dostáváš luxusní kartu. Vyber dospělého tvora, který ji dostane.</p>
+        <div class="grid w-full grid-cols-2 gap-2">
+            <button type="button" data-lux-later class="${BTN_SOFT}">Později</button>
+            <button type="button" data-lux-choose class="${BTN}"><i data-lucide="gem" class="h-4 w-4"></i>Vybrat tvora</button>
+        </div>
+    </div>`;
+    // list = [{ id, name, art (HTML obrázku) }], pick = vybrané id
+    const luxPickHtml = ({ list, page = 0, pick = '' }) => {
+        if (!list.length) return `<div data-lux-pick class="flex flex-col gap-2"><p class="hn-ink-2 text-[13px] font-semibold leading-snug">Luxusní kartu dostane dospělý tvor. Zatím žádného nemáš: karta počká v Albu stylů.</p><button type="button" data-lux-later class="${BTN} w-full">Dobře</button></div>`;
+        const pages = Math.max(1, Math.ceil(list.length / LUX_PER));
+        const at = Math.max(0, Math.min(pages - 1, page));
+        const chosen = list.find(x => x.id === pick);
+        return `<div data-lux-pick data-lux-page="${at}" class="flex flex-col gap-2">
+            <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Komu dáš luxusní kartu? Karta se tvorovi hned nasadí.</p>
+            <div class="grid grid-cols-3 gap-1.5">${list.slice(at * LUX_PER, at * LUX_PER + LUX_PER).map(x => `<button type="button" data-lux-who="${esc(x.id)}" aria-pressed="${x.id === pick}" class="hn-panel flex min-h-[2.75rem] min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center${x.id === pick ? ' hn-lux-on' : ''}">${x.art}<span class="hn-ink block w-full wrap-anywhere text-[11px] font-black leading-tight">${esc(x.name)}</span></button>`).join('')}</div>
+            ${pages > 1 ? `<div class="flex items-center justify-center gap-2">
+                <button type="button" data-lux-page-to="${at - 1}" ${at ? '' : 'disabled'} aria-label="Předchozí tvorové" class="${BTN_SOFT} !w-11 !px-0"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
+                <span class="hn-ink-2 text-[12px] font-bold tabular-nums">${at + 1} / ${pages}</span>
+                <button type="button" data-lux-page-to="${at + 1}" ${at < pages - 1 ? '' : 'disabled'} aria-label="Další tvorové" class="${BTN_SOFT} !w-11 !px-0"><i data-lucide="chevron-right" class="h-5 w-5"></i></button>
+            </div>` : ''}
+            <button type="button" data-lux-give ${chosen ? '' : 'disabled'} class="${BTN} w-full"><i data-lucide="gem" class="h-4 w-4 shrink-0"></i><span class="wrap-anywhere">${chosen ? `Dát kartu: ${esc(chosen.name)}` : 'Nejdřív vyber tvora'}</span></button>
+        </div>`;
     };
 
     // ----- Animované vrstvy nad náhledem nejvzácnějších stylů (v PNG pro sdílení jsou nehybně nakreslené) -----
@@ -179,5 +218,5 @@
     // lux = pomalý kovový odlesk přes celou kartu (Luxusní, nest-card-luxus.js)
     const LIVE = { aurora: 4, amber: 9, geode: 7, cosmic: 12, sun: 12, nebula: 12, mirror: 5, storm: 8, falls: 9, tree: 14, glint: 7, lux: 2 };
     const liveHtml = (kind) => (LIVE[kind] ? `<span data-card-live="${kind}" class="hn-live hn-live-${kind}" aria-hidden="true">${'<i></i>'.repeat(LIVE[kind])}</span>` : '');
-    return { chip, revealHtml, oddsHtml, ODDS_SAY, stylesHtml, polishHtml, polishFxHtml, albumHtml, albumStyles, liveHtml, pct, odds, KIND_TEXT, HIGH, RAYS, RAIN, LIVE };
+    return { chip, revealHtml, oddsHtml, ODDS_SAY, stylesHtml, polishHtml, polishFxHtml, albumHtml, albumStyles, luxLineHtml, luxGiftHtml, luxPickHtml, LUX_PER, liveHtml, pct, odds, KIND_TEXT, HIGH, RAYS, RAIN, LIVE };
 });
