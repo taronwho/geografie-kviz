@@ -513,8 +513,10 @@
         }
         const more = moreParts.join(' ');
 
+        // following = všechny další věty úvodu za popisem (celé věty): z nich otázka bere další text (buildQuestionTexts, rich) a výsledek
+        // zajímavosti, které otázka neukázala
         // Další názvy ze závorky úvodní věty (polsky …, německy …, též …): závorky z textu zmizely, zakrýt se ale mají
-        return { description, funFacts, more, aliases: leadAliases(stripMath(extract)) };
+        return { description, funFacts, more, following: sentences.slice(index), aliases: leadAliases(stripMath(extract)) };
     };
 
     // Věty textu, které říkají totéž co nápověda „Fakta“ (hlavní město, počet obyvatel, rozloha, rok…): z nápovědy s dalšími
@@ -1706,9 +1708,11 @@
     };
     // extend: false = bez prodloužení obecného popisu (audit jednoznačnosti: stav „před“)
     // short = krátký popis z Wikidat ({ description, fallback: true }), který nahradí nečitelný popis z článku (tooManyMasks)
-    const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null } = {}) => {
+    // rich = otázka ukáže víc z úvodu článku (další věty za popisem, zakryté stejně; RICH_TEXT_*); vrátí i extra = věty úvodu bez zakrytí,
+    // které otázka ukázala navíc k popisu (text.description) – výsledek je ukáže celé
+    const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null, rich = true } = {}) => {
         if (ctx.topic.withholdText && ctx.topic.withholdText(question.type, item, ctx)) {
-            return { text: fetched, questionText: '', moreText: '', origin: 'withheld' };
+            return { text: fetched, questionText: '', moreText: '', origin: 'withheld', extra: [] };
         }
         // Úvodní věta článku (popis, který chooseDescription nevyměnil) má za podmět název; další názvy z jejích závorek (leadAliases)
         // a jiné názvy z podmětu úvodu (Pelé, vlastním jménem Edson Arantes do Nascimento) se zakryjí i v dalších větách
@@ -1736,7 +1740,11 @@
         // Obecný popis („[***] byl český herec, komik a dramatik.“) prodlouží další věty úvodu, dokud nepřijde konkrétní údaj
         // (rok, číslo, jméno, název díla); věty, které popis převzal, už v nápovědě Další věty nejsou. Jen u otázky na název bez
         // obrázku (u obrázku je popis až nápovědou)
-        let rest = text.more || '';
+        // Bohatší otázka (rich) bere věty z celého zbytku úvodu (fetched.following), ne jen z krátkých dalších vět (more); jen když popis
+        // zůstal úvodní větou článku (chooseDescription ho nevyměnil)
+        const richSource = rich && !fetched.fallback && Array.isArray(fetched.following) && text.description === fetched.description;
+        let rest = richSource ? fetched.following.join(' ') : text.more || '';
+        const shownExtra = [];
         const shownImage = ctx.topic.questionImage ? ctx.topic.questionImage(item, ctx, question.type) : null;
         if (extend && named && !special && !shownImage && origin === 'article' && questionText && rest && !isSpecificText(questionText)) {
             const sentences = splitSentences(rest);
@@ -1751,13 +1759,50 @@
             }
             if (taken && isSpecificText(extended)) {
                 questionText = extended;
+                shownExtra.push(...sentences.slice(0, taken));
                 rest = sentences.slice(taken).join(' ');
             }
+        }
+        // Víc z úvodu článku přímo v otázce (rich): další věty za popisem, každá zakrytá jako popis a s poslední pojistkou (leakFree);
+        // věta, která jen říká údaj z nápovědy Fakta (stripFactSentences), nečitelná věta (moc zakrytých míst) nebo věta s jiným jménem
+        // odpovědi se přeskočí, věta bez souvislosti hned po přeskočené („Jeho…“, „Tam…“) také. Nejvýš RICH_TEXT_SENTENCES vět a celkem
+        // RICH_TEXT_LENGTH znaků, vždy celé věty; co zbude, je nápověda Další věty (nejvýš tři věty do ~420 znaků jako dřív)
+        if (rich && extend && named && !special && !shownImage && origin === 'article' && questionText && rest) {
+            const sentences = splitSentences(rest);
+            const facts = ctx.topic.facts(item, ctx, question.type);
+            const left = [];
+            let added = 0;
+            let skipped = false;
+            let full = false;
+            for (const sentence of sentences) {
+                full = full || added >= RICH_TEXT_SENTENCES || `${questionText} ${sentence}`.length > RICH_TEXT_LENGTH;
+                if (full) { left.push(sentence); continue; }
+                const next = stripFactSentences(sentence, facts) === sentence && !(skipped && OUT_OF_CONTEXT.test(sentence)) ? leakFree(censorText(sentence)) : '';
+                if (!next || censoredShare(next) > MAX_USABLE_CENSORED_SHARE || tooManyMasks(next) || `${questionText} ${next}`.length > RICH_TEXT_LENGTH) {
+                    skipped = true;
+                    left.push(sentence);
+                    continue;
+                }
+                questionText = `${questionText} ${next}`;
+                shownExtra.push(sentence);
+                added += 1;
+                skipped = false;
+            }
+            rest = left.join(' ');
+        }
+        if (richSource) {
+            // Nápověda Další věty jako dřív: nejvýš tři věty do ~420 znaků
+            const kept = [];
+            for (const sentence of splitSentences(rest)) {
+                if (kept.length >= 3 || kept.join(' ').length + sentence.length > 420) break;
+                kept.push(sentence);
+            }
+            rest = kept.join(' ');
         }
         const more = special || !rest ? '' : leakFree(censorText(stripFactSentences(rest, ctx.topic.facts(item, ctx, question.type))));
         // Další věty, ve kterých zakrytá místa tvoří víc než MAX_READABLE_MASK_SHARE slov, nápovědou nejsou (počet míst v delším textu nevadí)
         const moreText = tooManyMasks(more, Infinity) ? '' : more;
-        return { text, questionText, moreText, origin };
+        return { text, questionText, moreText, origin, extra: shownExtra };
     };
     // Prozrazuje fakt odpověď (nebo začíná stejným kořenem jako ona)? Takový fakt se jako nápověda nenabídne.
     // Zkratka v odpovědi rozepsaná ve faktu: kometa C/2022 E3 (ZTF) a objevitel Zwicky Transient Facility
@@ -3686,6 +3731,13 @@
         return splitSentences(value).some(sentence => sentence.replace(/\[\*\*\*\]/g, ' ').split(/\s+/).filter(Boolean).slice(1).some(word => /^\p{Lu}/u.test(word)));
     };
     const MAX_EXTENDED_LENGTH = 420;
+    // Bohatší otázka (buildQuestionTexts, rich): kolik dalších vět úvodu a celkem kolik znaků smí text otázky mít (plocha popisu se
+    // na telefonu posouvá, otázka ani tlačítka se nehnou)
+    // Otázky dne (denní módy podle dne otázky, výzvy a turnaj podle dne hraní) před RICH_TEXT_FROM ukazují text jako dřív (composeRound:
+    // legacyRich), ať se dnešní sada nezmění; trénink hned
+    const RICH_TEXT_FROM = '2026-12-07';
+    const RICH_TEXT_SENTENCES = 4;
+    const RICH_TEXT_LENGTH = 620;
 
     // Neinformativní popis (od BARE_TEXT_FROM): po odečtení zakrytých míst, obecných slov druhu a kategorie (druh, rod, ptáka, obec,
     // film…, štítek druhu, kategorie, slova zadání) a spojek nezbudou aspoň MIN_BARE_WORDS obsahová slova ani číslo či vlastní jméno,
@@ -3968,12 +4020,12 @@
     // Wikipedie načetla. Rozlišující údaj (jen zobrazení) se vybírá podle textu, který hráč opravdu vidí.
     const composeRound = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
-        legacyBare = false, legacyAgreement = false, photoReady = false }) => {
+        legacyBare = false, legacyAgreement = false, legacyRich = false, photoReady = false }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
         const stableText = fallback || { description: item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '', funFacts: [], more: '', fallback: true };
-        const build = (source) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText });
+        const build = (source) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText, rich: unique && !legacyRich });
         const choiceSource = stableChoices ? stableText : fetched;
         let texts = null;
         let conflict = false;
@@ -4076,6 +4128,29 @@
         return { question, special: isSpecial, texts, plan, typeLabel: typeLabelOf(), conflict, ambiguous, swapped, swaps: swapList, converted, leadPhoto };
     };
 
+    // Texty rozehrané otázky znovu z úvodu článku, který se načetl až po sestavení (Wikipedie při sestavení neodpověděla a otázka má
+    // krátký popis z Wikidat; app.js refreshWikiText). Možnosti ani nápovědy se nemění: jméno nesprávné možnosti, na kterou by text
+    // ukazoval, se jen zakryje (jako v denních módech), neinformativní popis se neukáže (questionText '') a přísudek se srovná podle
+    // většiny možností (od AGREEMENT_FROM). Vrátí texty jako buildQuestionTexts (text, questionText, moreText, origin, extra).
+    const retextRound = ({ item, ctx, question, fetched, rich = true }) => {
+        const { topic } = ctx;
+        const named = question.type === 'name' && !question.showName && !question.match;
+        let texts = buildQuestionTexts(item, ctx, question, fetched, { special: question.type !== 'name', rich });
+        const seen = [texts.questionText, texts.moreText].filter(Boolean).join(' ');
+        const wrong = (question.choices || []).filter(choice => !choice.correct && choiceConflict(choice, { question, item, ctx, text: seen }));
+        if (wrong.length) {
+            const hide = (value) => (value ? mergeCensored(wrong.reduce((result, choice) => censorName(result, choice.label), value)) : value);
+            texts = { ...texts, questionText: hide(texts.questionText), moreText: hide(texts.moreText) };
+        }
+        if (question.type !== 'map') {
+            const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
+            const known = [question.title, category.one, category.label, item.ty, topic.words && topic.words.one, question.showName ? item.n : ''].filter(Boolean).join(' ');
+            if (isBareText(texts.questionText, { known, item, ctx, question })) texts = { ...texts, questionText: '', bare: true };
+        }
+        if (named) texts = { ...texts, questionText: neutralizeAgreement(texts.questionText, question.choices), moreText: neutralizeAgreement(texts.moreText, question.choices) };
+        return texts;
+    };
+
 
     return {
         EMPTY_COUNTERS, BADGES, BADGE_GROUPS, BADGE_BY_ID, earnedBadgeIds, compactBadges, expandBadges, normalizeCounters,
@@ -4092,7 +4167,7 @@
         censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, agreementClass, agreementTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
-        composeRound, BARE_TEXT_FROM, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
+        composeRound, retextRound, RICH_TEXT_FROM, BARE_TEXT_FROM, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
         setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isNearMiss, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,
         distanceKm, nearness, STATE_STEPS, sharesGroup, eraNearness, personSimilarity, rankBySimilarity, takeDistinct, isNamePart, nameStems, sameNameStem,
