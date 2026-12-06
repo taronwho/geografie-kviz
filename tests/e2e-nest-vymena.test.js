@@ -210,19 +210,24 @@ const openMore = async (tab) => {
     await tab.click('#dialog-overlay [data-profile-act="more"]');
     await tab.waitForSelector('#dialog-overlay [data-profile-more-menu]');
 };
-const openTrades = async (tab) => {
+// Výměny a dárky jsou v okně Burza (oddíl 34) v záložce Kamarádi: přepínač Výměny | Dárky
+const openFriends = async (tab, sub) => {
     await openNest(tab);
     await tab.click('[data-action="nest-menu"]');
-    await tab.waitForSelector('#dialog-overlay [data-nest-menu]');
-    await assertFits(tab, 'Víc s dárky a výměnami');
-    await tab.click('#dialog-overlay [data-menu="trades"]');
+    await tab.waitForSelector('#dialog-overlay [data-nest-menu] [data-menu="burza"]');
+    await assertFits(tab, 'Víc s Burzou');
+    await tab.click('#dialog-overlay [data-menu="burza"]');
+    await tab.waitForSelector('#dialog-overlay [data-burza-main] [data-burza-tab="friends"]');
+    await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+    await tab.waitForSelector('#dialog-overlay [data-burza="friends"] [data-burza-sub="trades"][aria-selected="true"]');
+    if (sub === 'gifts') await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+};
+const openTrades = async (tab) => {
+    await openFriends(tab, 'trades');
     await tab.waitForSelector('#dialog-overlay [data-trades] [data-trade-list]');
 };
 const openInbox = async (tab) => {
-    await openNest(tab);
-    await tab.click('[data-action="nest-menu"]');
-    await tab.waitForSelector('#dialog-overlay [data-nest-menu]');
-    await tab.click('#dialog-overlay [data-menu="gifts"]');
+    await openFriends(tab, 'gifts');
     await tab.waitForSelector('#dialog-overlay [data-gift-inbox] [data-gift-list]');
 };
 
@@ -244,9 +249,7 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
         await openNest(tab);
         await tab.click('[data-action="nest-menu"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-menu]');
-        assert.equal(await tab.$('#dialog-overlay [data-menu="gifts"]'), null);
-        assert.equal(await tab.$('#dialog-overlay [data-menu="trades"]'), null);
-        assert.equal(await tab.$('#dialog-overlay [data-menu="market"]'), null);
+        for (const id of ['burza', 'gifts', 'trades', 'market']) assert.equal(await tab.$(`#dialog-overlay [data-menu="${id}"]`), null, id);
         assert.deepEqual(problems, []);
         await context.close();
     });

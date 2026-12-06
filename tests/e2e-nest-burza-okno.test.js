@@ -1,0 +1,357 @@
+// Hnízdo, oddíl 34 (docs/SOVICKA.md) v prohlížeči: okno Burza přes celou obrazovku. Ve Víc je jedna dlaždice Burza místo Dárků,
+// Výměn a Burzy; okno má malovaný pruh tržiště, peněženku s peříčky a záložky Nabídky, Moje, Kamarádi (Výměny | Dárky) a Historie
+// (Burza | Kamarádi) s počtem toho, co čeká. Kroky (Co daruješ?, Koupit?) jsou ve stejném okně; Escape a křížek z kroku vedou zpět
+// do Burzy, z hlavního pohledu okno zavřou. Dar začatý v Burze se po odeslání vrátí do Kamarádi › Dárky. Telefon 360×640 světle
+// a 390×780 tmavě, bez posouvání (ani uvnitř okna), bez tří teček, bez chyb a porušení CSP. SHOTS_DIR = kam uložit snímky
+// (burza-okno-*.png, ve dvojnásobném rozlišení).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const nav = require('./nav.js');
+const Nest = require('../nest.js');
+
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (e) {}
+
+const ROOT = path.join(__dirname, '..');
+const ORIGIN = 'https://geo.test';
+const SHOTS = process.env.SHOTS_DIR || '';
+const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const CONFIG = 'window.MUDRLANT_CONFIG = { supabaseUrl: "https://proj.supabase.co", supabaseAnonKey: "anon-key" };';
+const DAY = '2026-11-20';
+const ago = (n) => Nest.addDays(DAY, -n);
+const LOGIN = { 'mudrlant.auth': JSON.stringify({ access_token: 'tok-u1', refresh_token: 'r', expires_at: 4102444800, user: { id: 'u-1', email: 'x@example.com', name: 'Jana' } }) };
+
+const serveFile = (pathname) => {
+    const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return { status: 404, headers: {}, body: '' };
+    const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+    if (file.endsWith('.html')) headers['content-security-policy'] = CSP;
+    return { status: 200, headers, body: fs.readFileSync(file) };
+};
+
+const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
+const adult = (extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kalous', got: ago(90), hatched: ago(83), gn: 70, name: 'Hůhů', nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ...extra });
+const egg = (extra = {}) => ({ ...base, eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(3), hatched: '', st: ago(3), w: 'sklad', at: 3, ...extra });
+// V lese kalous Hůhů, ve skladu dvě vejce, na burze moje vejce, ve vzpomínkách vejce v nabídce výměny pro Evu; 200 peříček
+const seeded = () => ({
+    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' },
+    c: {
+        kal: adult(),
+        vejce: egg(),
+        drak: egg({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', at: 4 }),
+        trh: egg({ eg: { s: 'ovalne-hladke', c: 'ruzova' }, w: 'memory', end: 'burza', endDay: ago(2), mk: ago(2), gk: 'trh-bx1', at: 6 }),
+        nab: egg({ eg: { s: 'ovalne-hladke', c: 'zelena' }, w: 'memory', end: 'trade', endDay: ago(2), gk: 'nab-tx1', kd: 'Eva Mistr', at: 7 })
+    },
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+});
+const pay = (c) => ({ v: 1, c: { ...c, name: '', nameAt: 0 } });
+const id = (n) => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
+const M_PAL = id(1);
+const M_AUC = id(2);
+const M_EGG = id(3);
+const M_MINE = id(4);
+const M_BID = id(5);
+const G_IN = id(6);
+const G_EGG = id(7);
+const G_GOT = id(8);
+const G_OUT = id(9);
+const T_IN = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const T_OUT = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const T_DONE = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const T_ACC = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const mrow = (rowId, extra) => ({ id: rowId, kind: 'tvor', cls: 'bezne', status: 'open', mode: 'fixed', seller: 'Petr Svoboda', created_at: `${ago(1)}T10:00:00Z`, ...extra });
+const trow = (rowId, extra) => ({ id: rowId, kind: 'tvor', status: 'offered', from: 'Jana', to: 'Jana', created_at: `${ago(1)}T10:00:00Z`, want: '', back_key: '', back_creature: '', back_payload: null, ...extra });
+const newDb = () => ({
+    calls: [],
+    friends: [
+        { id: 'u-2', display_name: 'Petr Svoboda', avatar: '🐼', color: 'sky', status: 'accepted', direction: 'out' },
+        { id: 'u-3', display_name: 'Eva Mistr', avatar: '🦉', color: 'violet', status: 'accepted', direction: 'in' }
+    ],
+    rows: [
+        mrow(M_AUC, { creature: 'aukc', mode: 'auction', price: { f: 50 }, bid: 80, bids: 2, ends_at: `${Nest.addDays(DAY, 2)}T18:30:00Z`, payload: pay(adult({ sp: 'pustik' })) }),
+        mrow(M_PAL, { creature: 'bel', price: { f: 120, i: { vetvicky: 10 } }, payload: pay(adult({ sp: 'palena' })) }),
+        mrow(M_EGG, { creature: 'vej', kind: 'egg', cls: 'vzacne', seller: 'Eva Mistr', price: { f: 60 }, payload: pay(egg({ eg: { s: 'ovalne-kropenate', c: 'zelena' } })) })
+    ],
+    mine: {
+        mine: [mrow(M_MINE, { key: 'trh-bx1', creature: 'trh', kind: 'egg', seller: 'Jana', created_at: `${ago(2)}T10:00:00Z`, price: { f: 40, i: { mech: 5 } }, payload: pay(egg({ eg: { s: 'ovalne-hladke', c: 'ruzova' } })) })],
+        // Dražba, ve které mě někdo přehodil (odznak u záložky Moje)
+        bids: [mrow(M_BID, { creature: 'syc', mode: 'auction', price: { f: 30 }, bid: 90, bids: 3, leading: false, my_bid: 60, ends_at: `${Nest.addDays(DAY, 1)}T18:30:00Z`, payload: pay(adult({ sp: 'sycek' })) })],
+        bought: [], today: 1, open: 1, buys: 0
+    },
+    history: [
+        { id: M_BID, role: 'won', at: `${DAY}T09:00:00Z`, kind: 'tvor', mode: 'auction', payload: pay(adult({ sp: 'pustik' })), price: { f: 150 }, my_bid: 150, who: 'Petr Svoboda' },
+        { id: M_MINE, role: 'sold', at: `${ago(3)}T09:00:00Z`, kind: 'egg', mode: 'fixed', payload: pay(egg()), price: { f: 40, i: { mech: 5 } }, who: 'Eva Mistr' },
+        { id: M_EGG, role: 'lost', at: `${ago(4)}T09:00:00Z`, kind: 'egg', mode: 'auction', payload: pay(egg()), price: { f: 90 }, my_bid: 70 },
+        { id: M_PAL, role: 'bought', at: `${ago(6)}T09:00:00Z`, kind: 'tvor', mode: 'fixed', payload: pay(adult()), price: { f: 20 }, who: 'Petr Svoboda' }
+    ],
+    inbox: {
+        in: [
+            { id: G_IN, key: 'bela-x1', creature: 'bela', kind: 'tvor', status: 'sent', from: 'Petr Svoboda', from_id: 'u-2', to: 'Jana', to_id: 'u-1', created_at: `${ago(1)}T10:00:00Z`, payload: pay(adult({ sp: 'palena' })) },
+            { id: G_EGG, key: 'vej-x2', creature: 'vej', kind: 'egg', status: 'sent', from: 'Eva Mistr', from_id: 'u-3', to: 'Jana', to_id: 'u-1', created_at: `${ago(1)}T11:00:00Z`, payload: pay(egg({ eg: { s: 'ovalne-hladke', c: 'ruzova' } })) }
+        ],
+        // Dárek, který jsem dřív přijal (je v Hnízdě), a můj dar, který Eva přijala
+        got: [{ id: G_GOT, key: 'kul-x3', creature: 'kul', kind: 'tvor', status: 'claimed', from: 'Eva Mistr', from_id: 'u-3', to: 'Jana', to_id: 'u-1', created_at: `${ago(8)}T10:00:00Z`, payload: pay(adult({ sp: 'kulisek' })) }],
+        out: [{ id: G_OUT, key: 'old-x4', creature: 'old', kind: 'egg', status: 'claimed', from: 'Jana', to: 'Eva Mistr', to_id: 'u-3', created_at: `${ago(9)}T10:00:00Z`, payload: pay(egg({ eg: { s: 'ovalne-hladke', c: 'modra' } })) }],
+        back: [], today: 0, limit: 3
+    },
+    trades: {
+        in: [trow(T_IN, { key: 'bel-tx', creature: 'bel', from: 'Petr Svoboda', from_id: 'u-2', to_id: 'u-1', want: 'vejce', payload: pay(adult({ sp: 'palena' })) })],
+        out: [
+            trow(T_OUT, { key: 'nab-tx1', creature: 'nab', kind: 'egg', to: 'Eva Mistr', to_id: 'u-3', payload: pay(egg({ eg: { s: 'ovalne-hladke', c: 'zelena' } })) }),
+            trow(T_DONE, { key: 'zz-tx2', creature: 'zz', kind: 'egg', status: 'accepted', to: 'Petr Svoboda', to_id: 'u-2', created_at: `${ago(5)}T10:00:00Z`, payload: pay(egg()), back_key: 'pp-tx', back_creature: 'pp', back_payload: pay(adult({ sp: 'sycek' })) })
+        ],
+        acc: [trow(T_ACC, { key: 'ac-tx', creature: 'ac', status: 'accepted', from: 'Eva Mistr', from_id: 'u-3', to_id: 'u-1', created_at: `${ago(7)}T10:00:00Z`, payload: pay(adult({ sp: 'kalous' })) })],
+        today: 1, open: 1, limit: 3
+    }
+});
+
+const backend = async (context, db) => {
+    await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: CONFIG }));
+    await context.route('https://proj.supabase.co/**', route => {
+        const request = route.request();
+        const url = new URL(request.url());
+        const json = (body, status = 200) => route.fulfill({ status, json: body });
+        if (url.pathname.startsWith('/auth/')) return json({});
+        if ((request.headers().authorization || '') !== 'Bearer tok-u1') return json({ message: 'no token' }, 401);
+        const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
+        const body = request.postData() ? JSON.parse(request.postData()) : {};
+        if (!rpc) return json({});
+        const name = rpc[1];
+        db.calls.push({ name, body });
+        if (name === 'friends_list') return json(db.friends);
+        if (name === 'nest_market_mine') return json(db.mine);
+        if (name === 'nest_market_list') {
+            const all = db.rows.filter(r => !body.p_cls || r.cls === body.p_cls);
+            return json({ rows: all.slice(body.p_page * 2, body.p_page * 2 + 2), total: all.length, size: 2 });
+        }
+        if (name === 'nest_market_history') return json({ rows: db.history.slice(body.p_page * 4, body.p_page * 4 + 4), total: db.history.length, size: 4 });
+        if (name === 'nest_trade_inbox') return json(db.trades);
+        if (name === 'nest_gift_inbox') return json(db.inbox);
+        if (name === 'nest_gift_send') {
+            const to = db.friends.find(f => f.id === body.p_to);
+            const row = { id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', key: body.p_key, creature: body.p_creature, kind: 'tvor', status: 'sent', from: 'Jana', to: to.display_name, to_id: to.id, created_at: `${DAY}T10:00:00Z`, payload: pay(adult()), dup: false };
+            db.inbox.out.unshift(row);
+            db.inbox.today += 1;
+            return json(row);
+        }
+        return json({});
+    });
+};
+
+const opener = (browser) => async ({ viewport, colorScheme, db = newDb() }) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+    await context.addInitScript(({ entries }) => {
+        window.MUDRLANT_NUMERIC_RATE = 0;
+        if (sessionStorage.getItem('seeded')) return;
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
+        localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
+        localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
+        for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(seeded()), ...LOGIN } });
+    await context.route(`${ORIGIN}/**`, route => route.fulfill(serveFile(new URL(route.request().url()).pathname)));
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin === ORIGIN || url.hostname === 'proj.supabase.co') return route.fallback();
+        if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: {} } } });
+        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+        return route.abort();
+    });
+    await backend(context, db);
+    const tab = await context.newPage();
+    const problems = [];
+    tab.on('pageerror', error => problems.push(error.message));
+    tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+    await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
+    await tab.goto(`${ORIGIN}/`);
+    await nav.waitForHome(tab);
+    await tab.evaluate(() => { window.MudrlantNest.TRADE_ON = true; });
+    return { context, tab, problems, db };
+};
+const fits = (tab) => tab.evaluate(async () => {
+    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    // Obrázky v okně dorazily (pruh tržiště, ikony záložek), ať se rozměry už nemění
+    await Promise.all([...document.querySelectorAll('#dialog-overlay img')].map(img => (img.complete ? null : new Promise(done => { img.onload = done; img.onerror = done; }))));
+    const main = document.getElementById('app-content');
+    const overlay = document.getElementById('dialog-overlay');
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    const box = overlay && overlay.firstElementChild ? overlay.firstElementChild.getBoundingClientRect() : null;
+    const out = overlay ? [...overlay.querySelectorAll('button, img, p')].filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1); }).length : 0;
+    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0, out, top: box ? Math.round(box.top) : -1, height: box ? Math.round(box.height) : 0 };
+});
+const assertFits = async (tab, label) => {
+    const fit = await fits(tab);
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1 && fit.out === 0, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+    return fit;
+};
+const noDots = async (tab, label) => {
+    const text = await tab.evaluate(() => (document.getElementById('dialog-overlay') || document.body).innerText);
+    assert.doesNotMatch(text, /…|\.\.\./, `${label}: bez tří teček`);
+};
+const shot = async (tab, name) => {
+    if (!SHOTS) return;
+    await tab.evaluate(() => { const toast = document.getElementById('toast'); if (toast) toast.remove(); });
+    await tab.screenshot({ path: path.join(SHOTS, `burza-okno-${name}.png`) });
+};
+const openNest = async (tab) => {
+    await nav.go(tab, 'dnes');
+    await tab.click('[data-action="nest-open"]');
+    await tab.waitForSelector('[data-nest-screen="nest"]');
+};
+const selectedTab = (tab) => tab.$$eval('#dialog-overlay [data-burza-tab][aria-selected="true"]', els => els.map(el => el.dataset.burzaTab));
+
+test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(() => browser.close());
+    const open = opener(browser);
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        const sfx = `${viewport.width}-${colorScheme}`;
+        await t.test(`Víc › Burza: záložky, přepínače, počty, bez posouvání, Escape (${label})`, async () => {
+            const { context, tab, problems } = await open({ viewport, colorScheme });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-menu] [data-menu="burza"]');
+            for (const old of ['gifts', 'trades', 'market']) assert.equal(await tab.$(`#dialog-overlay [data-menu="${old}"]`), null, `${old}: jen jedna dlaždice`);
+            assert.match(await tab.textContent('#dialog-overlay [data-menu="burza"]'), /Burza/);
+            await assertFits(tab, `${label}: Víc`);
+            await shot(tab, `vic-${sfx}`);
+
+            // Nabídky: celé okno, pruh tržiště, peněženka, čtyři záložky; dražba s kladívkem, pevná cena s cenovkou
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            await tab.waitForSelector('#dialog-overlay [data-burza="buy"] [data-market="buy"] [data-market-list]');
+            assert.equal(await tab.textContent('#dialog-title'), 'Burza');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-burza-tab]', els => els.map(el => el.querySelector('span').textContent)), ['Nabídky', 'Moje', 'Kamarádi', 'Historie']);
+            assert.deepEqual(await selectedTab(tab), ['buy']);
+            assert.match(await tab.textContent('#dialog-overlay [data-burza-purse]'), /Peříčka: 200/);
+            assert.match(await tab.getAttribute('#dialog-overlay [data-burza-hero] img', 'src'), /burza-trziste\.webp$/);
+            assert.equal(await tab.getAttribute(`#dialog-overlay [data-market-item="${M_AUC}"] [data-burza-mode]`, 'data-burza-mode'), 'auction');
+            assert.equal(await tab.getAttribute(`#dialog-overlay [data-market-item="${M_PAL}"] [data-burza-mode]`, 'aria-label'), 'Pevná cena');
+            // Počty: přehozená dražba u Moje, výměna a dva dárky pro mě u Kamarádi
+            await tab.waitForSelector('#dialog-overlay [data-burza-count="friends"]');
+            assert.equal(await tab.textContent('#dialog-overlay [data-burza-count="mine"]'), 'čeká 1');
+            assert.equal(await tab.textContent('#dialog-overlay [data-burza-count="friends"]'), 'čeká 3');
+            const fit = await assertFits(tab, `${label}: Nabídky`);
+            assert.ok(fit.top <= 12 && fit.height >= viewport.height - 24, `${label}: okno přes celou obrazovku (${JSON.stringify(fit)})`);
+            await noDots(tab, `${label}: Nabídky`);
+            await shot(tab, `nabidky-${sfx}`);
+
+            // Moje: moje nabídka a přehozená dražba, dole Vystavit
+            await tab.click('#dialog-overlay [data-burza-tab="mine"]');
+            await tab.waitForSelector(`#dialog-overlay [data-burza="mine"] [data-market="mine"] [data-market-item="${M_MINE}"]`);
+            assert.deepEqual(await selectedTab(tab), ['mine']);
+            assert.ok(await tab.$(`#dialog-overlay [data-market-item="${M_BID}"][data-market-bidrow="out"] [data-market-bid]`), 'přehozená dražba s Přihodit');
+            assert.ok(await tab.$('#dialog-overlay [data-market-new]'), 'Vystavit tvora nebo kartu');
+            await assertFits(tab, `${label}: Moje`);
+            await noDots(tab, `${label}: Moje`);
+            await shot(tab, `moje-${sfx}`);
+
+            // Kamarádi › Výměny: nabídka pro mě a moje čekající; dole Nabídnout tvora a Nabídnout kartu
+            await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+            await tab.waitForSelector('#dialog-overlay [data-burza="friends"] [data-trades] [data-trade-list]');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-burza-sub]', els => els.map(el => `${el.dataset.burzaSub}:${el.getAttribute('aria-selected')}`)), ['trades:true', 'gifts:false']);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-trade-item]', els => els.map(el => el.dataset.tradeKind)), ['in', 'out']);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-burza-start]', els => els.map(el => el.dataset.burzaStart)), ['trade', 'card']);
+            await assertFits(tab, `${label}: Kamarádi, Výměny`);
+            await noDots(tab, `${label}: Kamarádi, Výměny`);
+            await shot(tab, `kamaradi-vymeny-${sfx}`);
+
+            // Kamarádi › Dárky: dva dárky pro mě, dole Darovat kamarádovi
+            await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+            await tab.waitForSelector('#dialog-overlay [data-burza="friends"] [data-gift-inbox] [data-gift-list]');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-gift-item]', els => els.map(el => el.dataset.giftItem)), [G_IN, G_EGG]);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-burza-start]', els => els.map(el => el.dataset.burzaStart)), ['gift']);
+            await assertFits(tab, `${label}: Kamarádi, Dárky`);
+            await noDots(tab, `${label}: Kamarádi, Dárky`);
+            await shot(tab, `kamaradi-darky-${sfx}`);
+
+            // Historie › Burza: vyhraná dražba a prodej s pečetí, prohraná dražba bez ní
+            await tab.click('#dialog-overlay [data-burza-tab="hist"]');
+            await tab.waitForSelector('#dialog-overlay [data-burza="hist"] [data-market="hist"] [data-market-hist]');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-market-hist]', els => els.map(el => `${el.dataset.marketHist}:${Boolean(el.querySelector('[data-burza-seal]'))}`)), ['won:true', 'sold:true', 'lost:false', 'bought:true']);
+            await assertFits(tab, `${label}: Historie, Burza`);
+            await noDots(tab, `${label}: Historie, Burza`);
+            await shot(tab, `historie-burza-${sfx}`);
+
+            // Historie › Kamarádi: dárky a výměny ze stažených dat, nejnovější nahoře
+            await tab.click('#dialog-overlay [data-burza-sub="friends"]');
+            await tab.waitForSelector('#dialog-overlay [data-friend-list] [data-friend-hist]');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-friend-hist]', els => els.map(el => `${el.dataset.friendType}:${el.dataset.friendHist}`)), ['tvor:swap', 'tvor:swap', 'dar:got', 'dar:given']);
+            assert.match(await tab.textContent('#dialog-overlay [data-friend-hist="got"]'), /Dárek od kamaráda[^]*Od: Eva Mistr/);
+            assert.match(await tab.textContent('#dialog-overlay [data-friend-foot]'), /posledních 60 dní/);
+            await assertFits(tab, `${label}: Historie, Kamarádi`);
+            await noDots(tab, `${label}: Historie, Kamarádi`);
+            await shot(tab, `historie-kamaradi-${sfx}`);
+
+            // Krok v okně: Co daruješ? Escape vrátí do Kamarádi › Dárky, další Escape okno zavře
+            await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+            await tab.waitForSelector('#dialog-overlay [data-burza-sub="gifts"][aria-selected="true"]');
+            await tab.click('#dialog-overlay [data-burza-start="gift"]');
+            await tab.waitForSelector('#dialog-overlay [data-burza-pick="gift"] [data-burza-take="kal"]');
+            assert.equal(await tab.textContent('#dialog-title'), 'Co daruješ?');
+            assert.equal(await tab.$('#dialog-overlay [data-burza-tab]'), null, 'v kroku záložky nejsou');
+            await assertFits(tab, `${label}: Co daruješ?`);
+            await noDots(tab, `${label}: Co daruješ?`);
+            await shot(tab, `darovat-${sfx}`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay [data-burza="friends"] [data-gift-inbox]');
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-burza-sub="gifts"]', 'aria-selected'), 'true');
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('dar začatý v Burze: výběr, přítel, potvrzení, po odeslání zpátky v Kamarádi › Dárky; Koupit? a křížek', async () => {
+        const viewport = { width: 360, height: 640 };
+        const { context, tab, problems, db } = await open({ viewport, colorScheme: 'light' });
+        await openNest(tab);
+        await tab.click('[data-action="nest-menu"]');
+        await tab.click('#dialog-overlay [data-menu="burza"]');
+        await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+        // Koupit? je krok v okně: křížek vede zpět do Nabídek
+        await tab.click(`#dialog-overlay [data-market-take="${M_PAL}"]`);
+        await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_PAL}"]`);
+        await assertFits(tab, 'Koupit?');
+        await shot(tab, 'koupit-360-light');
+        await tab.click('#dialog-overlay [data-close]');
+        await tab.waitForSelector('#dialog-overlay [data-burza="buy"] [data-market-list]');
+        // Dar: Kamarádi › Dárky › Darovat kamarádovi
+        await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+        await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+        await tab.click('#dialog-overlay [data-burza-start="gift"]');
+        await tab.click('#dialog-overlay [data-burza-take="kal"]');
+        await tab.waitForSelector('#dialog-overlay [data-gift-pick="kal"] [data-gift-friends]');
+        await assertFits(tab, 'Komu daruješ?');
+        // Zpět z výběru přítele: znovu Co daruješ? v Burze (ne profil tvora)
+        await tab.click('#dialog-overlay [data-gift-back]');
+        await tab.waitForSelector('#dialog-overlay [data-burza-pick="gift"] [data-burza-take="kal"]');
+        await tab.click('#dialog-overlay [data-burza-take="kal"]');
+        await tab.click('#dialog-overlay [data-gift-to="u-2"]');
+        await tab.waitForSelector('#dialog-overlay [data-gift-confirm="kal"]');
+        await assertFits(tab, 'potvrzení daru');
+        await tab.click('#dialog-overlay [data-gift-yes]');
+        await tab.waitForSelector('#dialog-overlay [data-burza="friends"] [data-burza-sub="gifts"][aria-selected="true"]');
+        await tab.waitForSelector('#dialog-overlay [data-gift-today]');
+        assert.match(await tab.textContent('#dialog-overlay [data-gift-today]'), /Dnes darováno 1 z 3/);
+        const send = db.calls.find(c => c.name === 'nest_gift_send');
+        assert.equal(send.body.p_creature, 'kal');
+        const s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+        assert.deepEqual([s.c.kal.w, s.c.kal.end, s.c.kal.kd], ['memory', 'gift', 'Petr Svoboda']);
+        // Historie › Kamarádi: dar na cestě nahoře
+        await tab.click('#dialog-overlay [data-burza-tab="hist"]');
+        await tab.click('#dialog-overlay [data-burza-sub="friends"]');
+        await tab.waitForSelector('#dialog-overlay [data-friend-list] [data-friend-hist="way"]');
+        assert.equal(await tab.$eval('#dialog-overlay [data-friend-hist]', el => el.dataset.friendHist), 'way');
+        await assertFits(tab, 'historie s darem na cestě');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+});
