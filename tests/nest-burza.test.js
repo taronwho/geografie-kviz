@@ -50,11 +50,13 @@ test('prodej hře je zrušený: funkce zmizely, staré vzpomínky Prodáno a odm
 test('burza je za vypínačem, limity a meze ceny', () => {
     assert.equal(Nest.TRADE_ON, false);
     assert.deepEqual([Nest.MARKET_DAY_MAX, Nest.MARKET_OPEN_MAX, Nest.MARKET_BUY_DAY_MAX, Nest.MARKET_EXPIRE_DAYS], [3, 5, 5, 14]);
-    assert.deepEqual([Nest.MARKET_F_MAX, Nest.MARKET_F_STEP, Nest.MARKET_KINDS_MAX], [1000, 10, 3]);
+    assert.deepEqual([Nest.MARKET_F_MAX, Nest.MARKET_F_STEP, Nest.MARKET_KINDS_MAX, Nest.MARKET_N_MAX], [1000000, 10, 3, 9999]);
     for (const id of Nest.MARKET_GOOD_IDS) assert.ok(Nest.ITEMS[id], id);
     assert.deepEqual(Nest.cleanPrice({ f: 120, i: { vetvicky: 10, mech: 0 } }), { f: 120, i: { vetvicky: 10 } });
     assert.deepEqual(Nest.cleanPrice({ i: { lekarnicka: 1 } }), { i: { lekarnicka: 1 } });
-    for (const bad of [null, {}, { f: 0 }, { f: -10 }, { f: 1010 }, { f: 1.5 }, { f: '10' }, { i: { brouci: 1 } }, { i: { vetvicky: 55 } }, { i: { lekarnicka: 6 } },
+    // Bez horního limitu ceny: jen technická mez 1 000 000 peříček a 9999 kusů
+    assert.deepEqual(Nest.cleanPrice({ f: 1000000, i: { vetvicky: 9995, lekarnicka: 9999 } }), { f: 1000000, i: { vetvicky: 9995, lekarnicka: 9999 } });
+    for (const bad of [null, {}, { f: 0 }, { f: -10 }, { f: 1000010 }, { f: 1.5 }, { f: '10' }, { i: { brouci: 1 } }, { i: { vetvicky: 10000 } }, { i: { lekarnicka: 10000 } },
         { i: { vetvicky: 5, mech: 5, vlna: 5, vitaminy: 1 } }, { f: 10, i: [] }]) assert.equal(Nest.cleanPrice(bad), null, JSON.stringify(bad));
     const s = buyer();
     assert.equal(Nest.marketAfford(s, PRICE).ok, true);
@@ -62,18 +64,19 @@ test('burza je za vypínačem, limity a meze ceny', () => {
     assert.deepEqual([short.ok, short.missing], [false, { f: 100, i: { vetvicky: 5, mech: 5 } }]);
 });
 
-test('co jde vystavit: vejce ze skladu a dospělý z lesa; mladý, tvor z dárku do 30 dní a bez ceny ne', () => {
+test('co jde vystavit: každý tvor (vejce, dospělý, i mladý v hnízdě); tvor z dárku do 30 dní a bez ceny ne', () => {
     const s = seller();
     assert.equal(Nest.canMarket(s, 'kal', DAY).ok, true);
     assert.equal(Nest.canMarket(s, 'vejce', DAY).ok, true);
-    assert.match(Nest.canMarket(s, 'tvor', DAY).reason, /Prodat jde až dospělý tvor/);
+    assert.equal(Nest.canMarket(s, 'tvor', DAY).ok, true, 'mladý tvor v hnízdě jde prodat');
+    assert.equal(Nest.prepareMarket(s, 'tvor', DAY, PRICE).kind, 'mlady');
     assert.match(Nest.canMarket(s, 'dar', DAY).reason, /Tvora od jiného hráče jde prodat až od/);
     assert.equal(Nest.prepareMarket(s, 'kal', DAY, {}).ok, false);
     const offer = Nest.prepareMarket(s, 'drak', DAY, PRICE);
     assert.deepEqual([offer.ok, offer.kind, offer.cls, offer.special], [true, 'egg', 'super', 'super']);
     assert.match(offer.key, /^drak-b[a-z0-9]+$/);
     assert.equal(Nest.marketKey(s, 'drak'), offer.key, 'stejný klíč na všech zařízeních');
-    for (const id of ['tvor', 'dar']) assert.doesNotMatch(Nest.canMarket(s, id, DAY).reason, /…|\.\.\./);
+    for (const id of ['dar']) assert.doesNotMatch(Nest.canMarket(s, id, DAY).reason, /…|\.\.\./);
 });
 
 test('vystavení: úschova až po potvrzení serveru (vzpomínka Na burze), parťák se uvolní, limity', () => {
@@ -201,4 +204,135 @@ test('SQL blok 57: tabulka s RLS, funkce burzy, pomocné funkce klient volat nem
     assert.match(block, /> 1000 then return null/);
     assert.match(block, /'vetvicky', 'mech', 'vlna'\) then 50/);
     assert.match(block, /interval '14 days'/);
+});
+
+// ----- Burza v2: dražby, karty, mladý tvor, připsání při vstupu, historie, sloučení -----
+const AID = '7b2d3c4e-5f60-4a1b-8c2d-3e4f5a6b7c8d';
+const KID = '9c8b7a6d-5e4f-4321-9abc-def012345678';
+const at = (ms) => new Date(ms).toISOString();
+const auction = (extra = {}) => ({ id: AID, kind: 'tvor', mode: 'auction', status: 'open', price: { f: 100 }, bid: 0, bids: 0, leading: false, mine: false,
+    ends_at: at(NOW + 3600000), created_at: at(NOW - 1000), seller: 'Alice', payload: { v: 1, c: { ...seller().c.kal, name: '', nameAt: 0 } }, ...extra });
+
+test('dražba: nejmenší příhoz, kdy přihodit nejde, blokovaná peříčka a jejich uvolnění, výhra zaplatí jednou', () => {
+    assert.equal(Nest.minBid({ price: { f: 100 } }), 100);
+    assert.equal(Nest.minBid({ price: { f: 3 } }), Nest.AUCTION_START_MIN);
+    assert.equal(Nest.minBid({ price: { f: 100 }, bid: 150 }), 160, 'aspoň o 10');
+    assert.equal(Nest.minBid({ price: { f: 100 }, bid: 1000 }), 1050, '5 %');
+    const b = buyer();
+    assert.match(Nest.canBid(b, auction({ mine: true }), 200, NOW).reason, /Do vlastní dražby/);
+    assert.match(Nest.canBid(b, auction({ ends_at: at(NOW - 1) }), 200, NOW).reason, /Dražba už skončila/);
+    assert.match(Nest.canBid(b, auction({ leading: true, bid: 120 }), 200, NOW).reason, /Teď vedeš/);
+    assert.match(Nest.canBid(b, auction({ bid: 120 }), 125, NOW).reason, /aspoň 130 peříček/);
+    assert.match(Nest.canBid(b, auction(), 5000, NOW).reason, /Na takový příhoz nemáš/);
+    assert.equal(Nest.canBid(b, auction(), 200, NOW).ok, true);
+    assert.equal(Nest.canBuy(b, auction({ mode: 'fixed' }), DAY).ok, true);
+    // Vlastní příhoz zablokuje peříčka; snímek ze serveru (přehozeno) je uvolní, starší snímek nic nepřepíše
+    const before = Nest.balance(b).feathers;
+    const held = Nest.bidHold(b, auction(), 200, NOW);
+    assert.deepEqual([Nest.balance(held).feathers, Nest.heldFeathers(held)], [before - 200, 200]);
+    assert.equal(Nest.balance(Nest.parse(JSON.parse(JSON.stringify(held)))).feathers, before - 200, 'přežije uložení');
+    assert.equal(Nest.reconcileMarket(held, { bids: [auction({ leading: true, bid: 200 })] }, DAY, NOW - 10).changed, false, 'starší snímek');
+    const out = Nest.reconcileMarket(held, { bids: [auction({ leading: false, bid: 260 })] }, DAY, NOW + 10);
+    assert.equal(Nest.balance(out.state).feathers, before);
+    // Výhra: platba v bz (jednou), blokace zmizí, tvor přijde
+    const won = Nest.reconcileMarket(held, { bought: [auction({ status: 'sold', price: { f: 200 }, leading: true })] }, DAY, NOW + 20);
+    assert.deepEqual([won.won, won.bought, won.got.length], [1, 0, 1]);
+    assert.equal(Nest.balance(won.state).feathers, before - 200);
+    assert.equal(Nest.heldFeathers(won.state), 0);
+    for (const m of [Nest.merge(won.state, held, DAY, NOW + 30), Nest.merge(held, won.state, DAY, NOW + 30)]) assert.equal(Nest.balance(m).feathers, before - 200, 'sloučení nezaplatí dvakrát');
+});
+
+test('mladý tvor: prodat jde, kupující potřebuje volné hnízdo, péče se přenese', () => {
+    const s = seller();
+    const offer = Nest.prepareMarket(s, 'tvor', DAY, PRICE, { mode: 'auction', days: 7 });
+    assert.deepEqual([offer.ok, offer.kind, offer.mode, offer.days], [true, 'mlady', 'auction', 7]);
+    const listed = Nest.marketOut(s, { id: 'tvor', key: offer.key }, DAY, NOW).state;
+    assert.equal(Nest.freeHome(listed, 'nest'), 'nest', 'hnízdo se uvolnilo');
+    const payload = { v: 1, c: { ...JSON.parse(JSON.stringify(s.c.tvor)), name: '', nameAt: 0, done: { hlad: DAY } } };
+    const youngRow = { id: KID, kind: 'mlady', mode: 'fixed', status: 'sold', price: PRICE, payload, seller: 'Alice', created_at: at(NOW) };
+    // Kupující s obsazeným hnízdem koupit nemůže
+    const full = player('plny', { doma: { ...young } });
+    const no = Nest.canBuy(full, { ...youngRow, status: 'open' }, DAY);
+    assert.deepEqual([no.ok, no.house], [false, true]);
+    assert.match(no.reason, /volné hnízdo/);
+    assert.match(Nest.canBid(full, { ...youngRow, status: 'open', mode: 'auction', ends_at: at(NOW + 99999), price: { f: 50 } }, 50, NOW).reason, /volné hnízdo/);
+    // S volným hnízdem: mladý přijde do hnízda a péče pokračuje
+    const got = Nest.marketBuy(buyer(), youngRow, DAY, NOW);
+    const c = got.state.c[got.id];
+    assert.deepEqual([c.w, c.name, c.done.hlad, c.done.voda, c.grown.length], ['nest', '', DAY, ago(1), young.grown.length]);
+    // Bez volného místa (koupeno z jiného zařízení) čeká u babičky
+    const wait = Nest.marketBuy(full, youngRow, DAY, NOW);
+    assert.equal(wait.state.c[wait.id].w, 'wait');
+});
+
+test('karty: tvor si nechá aspoň jednu, úschova schová kartu (i po sloučení), nasadí se nejvzácnější, prodej a návrat', () => {
+    const s = seller();
+    s.c.kal.kr = Nest.Cards.clean({ s: { les: ago(10), kronika: ago(9), folie: ago(8) } });
+    s.c.kal.card = 'folie';
+    s.c.vejce2 = adult({ sp: 'sycek', kr: Nest.Cards.clean({ s: { les: ago(5) } }) });
+    const list = Nest.marketCardList(s);
+    assert.ok(list.some(x => x.src.c === 'kal' && x.s === 'folie'));
+    assert.ok(!list.some(x => x.src.c === 'vejce2'), 'poslední karta tvora v seznamu není');
+    assert.match(Nest.canMarketCard(s, { c: 'vejce2', s: 'les' }, DAY).reason, /aspoň jednu kartu/);
+    const offer = Nest.prepareCardMarket(s, { c: 'kal', s: 'folie' }, DAY, { f: 500 }, { mode: 'auction', days: 1 });
+    assert.deepEqual([offer.ok, offer.kind, offer.cls, offer.special, offer.mode], [true, 'karta', 'karta', 'rare', 'auction']);
+    assert.equal(Nest.cardKey(s, { c: 'kal', s: 'folie' }), offer.key, 'stejný klíč na všech zařízeních');
+    const out = Nest.cardOut(s, { card: offer.card, key: offer.key }, DAY);
+    assert.equal(out.changed, true);
+    const k = out.state.c.kal;
+    assert.deepEqual([Boolean(k.kr.s.folie), k.card], [false, 'kronika'], 'karta je v úschově, nasadí se nejvzácnější zbylá');
+    assert.match(Nest.canMarket(out.state, 'kal', DAY).reason, /Karta tohoto tvora je na burze/);
+    assert.match(Nest.canGift(out.state, 'kal', DAY).reason, /Karta tohoto tvora je na burze/);
+    const saved = Nest.parse(JSON.parse(JSON.stringify(out.state)));
+    assert.equal(Boolean(saved.c.kal.kr.s.folie), false, 'přežije uložení');
+    for (const m of [Nest.merge(s, out.state, DAY, NOW), Nest.merge(out.state, s, DAY, NOW)]) assert.equal(Boolean(m.c.kal.kr.s.folie), false, 'sloučení kartu nevrátí');
+    // Prodáno: karta zůstane pryč, cena jednou
+    const row = { id: KID, kind: 'karta', key: offer.key, card: offer.card, status: 'sold', price: { f: 640 }, buyer: 'Bobík', created_at: at(NOW) };
+    const before = Nest.balance(out.state).feathers;
+    const sold = Nest.reconcileMarket(out.state, { mine: [row] }, DAY, NOW + 10);
+    assert.deepEqual([sold.sold, Boolean(sold.state.c.kal.kr.s.folie), Nest.balance(sold.state).feathers], [1, false, before + 640]);
+    assert.equal(Nest.reconcileMarket(sold.state, { mine: [row] }, DAY, NOW + 20).changed, false);
+    // Stažená: karta se vrátí ke tvorovi (podruhé nic)
+    const back = Nest.reconcileMarket(out.state, { mine: [{ ...row, status: 'cancelled' }] }, DAY, NOW + 10);
+    assert.deepEqual([back.back, Boolean(back.state.c.kal.kr.s.folie)], [1, true]);
+    assert.equal(Nest.reconcileMarket(back.state, { mine: [{ ...row, status: 'cancelled' }] }, DAY, NOW + 20).changed, false);
+    assert.notEqual(Nest.cardKey(back.state, { c: 'kal', s: 'folie' }), offer.key, 'vrácená karta má nový klíč');
+});
+
+test('karta ze Sbírky karet: schová se, kupující ji dostane do sbírky s původem Z burzy', () => {
+    const s = seller();
+    s.sb = { 'liga|abc#1': { sp: 'kalous', s: 'kronika', d: ago(3) } };
+    const parsed = Nest.parse(JSON.parse(JSON.stringify(s)));
+    assert.equal(Nest.collectionList(parsed).length, 1);
+    const offer = Nest.prepareCardMarket(parsed, { sb: 'liga|abc#1' }, DAY, { f: 80 });
+    assert.deepEqual([offer.ok, offer.special], [true, 'rare']);
+    const out = Nest.cardOut(parsed, { card: offer.card, key: offer.key }, DAY).state;
+    assert.equal(Nest.collectionList(out).length, 0, 'na burze není ve sbírce vidět');
+    assert.equal(Nest.collectionList(Nest.parse(JSON.parse(JSON.stringify(out)))).length, 0);
+    const row = { id: KID, kind: 'karta', key: offer.key, card: offer.card, status: 'expired', price: { f: 80 }, created_at: at(NOW) };
+    assert.equal(Nest.collectionList(Nest.reconcileMarket(out, { mine: [row] }, DAY, NOW).state).length, 1, 'propadlá se vrátí');
+    // Kupující
+    const b = buyer();
+    const bought = Nest.reconcileMarket(b, { bought: [{ ...row, status: 'sold', seller: 'Alice', payload: { v: 1, k: { sp: 'kalous', s: 'kronika', c: 'seda' } } }] }, DAY, NOW);
+    assert.equal(bought.bought, 1);
+    const key = `burza|${KID}`;
+    assert.ok(bought.state.sb[key]);
+    assert.equal(Nest.sbCardData(bought.state, key).from, 'burza');
+    assert.equal(Nest.balance(bought.state).feathers, Nest.balance(b).feathers - 80);
+    assert.equal(Nest.reconcileMarket(bought.state, { bought: [{ ...row, status: 'sold', payload: { v: 1, k: { sp: 'kalous', s: 'kronika' } } }] }, DAY, NOW + 5).changed, false);
+    // Nesmyslná karta ze serveru nic nepřidá
+    assert.equal(Nest.marketBuy(b, { ...row, id: AID, status: 'sold', payload: { v: 1, k: { sp: 'nic', s: 'kronika' } } }, DAY, NOW).ok, false);
+});
+
+test('připsání bez časového limitu a historie z Hnízda', () => {
+    const s = seller();
+    const offer = Nest.prepareMarket(s, 'kal', DAY, PRICE);
+    const listed = Nest.marketOut(s, { id: 'kal', key: offer.key }, ago(100), NOW - 100 * 86400000).state;
+    // Prodej před 100 dny, který aplikace ještě nepřevzala: cena přijde i teď
+    const r = Nest.reconcileMarket(listed, { mine: [row(offer, { status: 'sold', buyer: 'Bobík', created_at: at(NOW - 100 * 86400000), done_at: at(NOW - 99 * 86400000) })] }, DAY, NOW);
+    assert.equal(r.sold, 1);
+    assert.equal(Nest.balance(r.state).feathers, Nest.balance(listed).feathers + 120);
+    const b = Nest.marketBuy(buyer(), row(offer, { id: AID, status: 'sold' }), DAY, NOW).state;
+    const hist = Nest.marketHistoryLocal({ ...r.state, bz: b.bz });
+    assert.deepEqual(hist.map(h => h.role).sort(), ['bought', 'sold']);
 });

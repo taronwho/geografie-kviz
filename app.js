@@ -14602,9 +14602,10 @@
                 // Výměna dvou tvorů (blok 56): tvorové přítele z jeho Hnízda v účtu, nabídka, přehled, přijetí, odmítnutí či zrušení
                 items: (friend) => Social.nestTradeItems(friend), offer: (body) => Social.nestTradeOffer(body), trades: () => Social.nestTradeInbox(),
                 accept: (body) => Social.nestTradeAccept(body), close: (id) => Social.nestTradeClose(id),
-                // Burza (blok 57): nabídky všech hráčů po stránkách, moje nabídky a koupě, vystavení, koupě, stažení
+                // Burza (bloky 57 a 58): nabídky po stránkách, moje nabídky, koupě a příhozy, vystavení, koupě, příhoz, stažení, historie
                 marketList: (query) => Social.nestMarketList(query), marketMine: () => Social.nestMarketMine(), marketOffer: (body) => Social.nestMarketOffer(body),
-                marketBuy: (id) => Social.nestMarketBuy(id), marketCancel: (id) => Social.nestMarketCancel(id)
+                marketBuy: (id) => Social.nestMarketBuy(id), marketCancel: (id) => Social.nestMarketCancel(id),
+                marketBid: (id, amount) => Social.nestMarketBid(id, amount), marketHistory: (page) => Social.nestMarketHistory(page)
             } : null,
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
             // vezme nest-ui.js záložní otázku z nest.js
