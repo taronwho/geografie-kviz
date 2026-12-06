@@ -39,7 +39,7 @@ const adult = (sp, extra) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, go
 const seeded = () => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' },
     c: {
-        tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(57), hatched: ago(50), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 29, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, skd: ago(30) },
+        tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(57), hatched: ago(50), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 29, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1), uklid: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, skd: ago(30) },
         kal: adult('kalous', { name: 'Hůhů', kp: { zemepis: 30 }, ob: ['zemepis'], sb: { m: 20, o: 10 }, mw: 6, mwd: ago(1) }),
         raptor: adult('raptor', { name: 'Drápek', col: 'rubinova', sb: { h: 40, o: 30, p: 18 }, at: 3 })
     },
@@ -94,6 +94,11 @@ const toForest = async (tab, id) => {
     await tab.waitForSelector(`[data-nest-screen="forest"] [data-action="nest-owl"][data-id="${id}"]`);
     await tab.click(`[data-action="nest-owl"][data-id="${id}"]`);
     await tab.waitForSelector('[data-forest-card]');
+    // Klepnutí na sovu otevře i její profil: zavřít, test ho pak otevře z karty v lese
+    if (await tab.waitForSelector('#dialog-overlay', { timeout: 1500 }).catch(() => null)) {
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+    }
 };
 
 test('Hnízdo oddíl 26: úroveň moudrosti v Sovím lese', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
@@ -115,8 +120,8 @@ test('Hnízdo oddíl 26: úroveň moudrosti v Sovím lese', { skip: !chromium &&
             if (SHOTS && viewport.width === 360) await tab.screenshot({ path: path.join(SHOTS, `moudrost-les-${colorScheme}.png`) });
             await tab.click('[data-action="nest-owl-info"]');
             await tab.waitForSelector('#dialog-overlay [data-owl-wisdom="3"]');
-            const box = await tab.$eval('#dialog-overlay [data-owl-wisdom]', el => ({ text: el.textContent.replace(/\s+/g, ' ').trim(), max: el.querySelector('progress').max, value: el.querySelector('progress').value, learn: Boolean(el.querySelector('[data-owl-learn]')) }));
-            assert.match(box.text, /Úroveň moudrosti 3/);
+            const box = await tab.$eval('#dialog-overlay [data-owl-wisdom]', el => ({ text: el.textContent.replace(/\s+/g, ' ').trim(), max: el.querySelector('progress').max, value: el.querySelector('progress').value, learn: el.matches('[data-owl-learn]') || Boolean(el.querySelector('[data-owl-learn]')) }));
+            assert.match(box.text, /Moudrost 3/);
             assert.match(box.text, /Ještě 3 správné odpovědi do úrovně 4, ta přinese 5 peříček\./);
             assert.doesNotMatch(box.text, /…/);
             assert.deepEqual([box.max, box.value, box.learn], [4, 1, true]);
@@ -133,7 +138,8 @@ test('Hnízdo oddíl 26: úroveň moudrosti v Sovím lese', { skip: !chromium &&
         assert.equal(await tab.$('[data-forest-card] [data-wisdom-badge]'), null);
         await tab.click('[data-action="nest-owl"][data-id="kal"]');
         await tab.waitForSelector('[data-forest-card] [data-wisdom-badge="3"]');
-        await tab.click('[data-action="nest-owl-info"]');
+        // Klepnutí na sovu rovnou otevře její profil s moudrostí
+        await tab.waitForSelector('#dialog-overlay [data-owl-wisdom="3"]');
         await tab.click('#dialog-overlay [data-owl-learn]');
         await tab.waitForSelector('#dialog-overlay [data-learn-choice]', { timeout: 45000 });
         let learned = false;

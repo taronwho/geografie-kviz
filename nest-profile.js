@@ -196,6 +196,18 @@
         const v = Nest.creatureView(state, id, today);
         const sk = v.skills;
         const info = Nest.colorInfo(c);
+        // Dospělý tvor v lese: řádek Moudrost (úroveň, hvězdičky, ukazatel); když se dnes může učit, celý řádek je tlačítko Učit se
+        const w = v.adult && c.w === 'forest' && sk ? sk.wisdom : null;
+        const ready = Boolean(w) && Nest.wisdomReady(state, id, today);
+        const wisRow = !w ? '' : `<div class="flex items-center gap-2.5 py-1.5 short:gap-2 short:py-1">${disc('graduation-cap')}<div class="min-w-0 flex-1">
+                <p class="hn-ink flex items-center gap-1.5 text-[13px] font-black leading-snug"><span class="shrink-0">Moudrost ${w.level}</span>${Skills.wisdomStars(w.level, w.max)}</p>
+                ${w.top ? '' : `<progress class="hn-wis-bar my-0.5 block h-1.5 w-full" max="${w.next - w.from}" value="${w.xp - w.from}" aria-label="${esc(`${w.xp - w.from} z ${w.next - w.from} k další úrovni`)}"></progress>`}
+                <p class="${ready ? 'hn-pf-hide-short ' : ''}hn-ink-2 text-[11.5px] font-semibold leading-snug">${esc(Skills.wisdomLine(c, w))}</p>
+                ${ready ? '' : `<p data-owl-learn-done class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Dnes už ${esc(fem(c, 'se učila', 'se učil'))}. Další otázka zítra.</p>`}
+            </div>${ready ? '<span class="hn-learn-choice flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12.5px] font-black"><i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i>Učit se</span>' : ''}</div>`;
+        const wisdom = !w ? '' : ready
+            ? `<button type="button" data-owl-wisdom="${w.level}" data-owl-learn aria-label="${esc(`Moudrost úroveň ${w.level}. Učit se: otázka z kvízu`)}" class="block w-full border-b border-black/5 text-left active:scale-[0.99] dark:border-white/10">${wisRow}</button>`
+            : `<div data-owl-wisdom="${w.level}" class="border-b border-black/5 dark:border-white/10">${wisRow}</div>`;
         // Barva: dospělý pravdivou větu o své formě (nebo pohádkové barvě), mladší nápovědu, kam barva míří
         const color = !info ? '' : info.col ? (info.fact ? ` <span data-nest-form-fact>${esc(info.fact)}</span>` : '') : ` <span data-nest-color-hint="${esc(info.lean || '')}">${esc(info.text)}</span>`;
         const fav = Nest.FAVS[c.sp];
@@ -209,8 +221,8 @@
         const sign = sk.sign ? ` <i data-lucide="${sk.sign.icon}" class="hn-pf-ico hn-accent inline h-3.5 w-3.5"></i> <b data-sign="${esc(sk.sign.id)}" class="hn-ink">${esc(sk.sign.name)}</b>: ${esc(sk.sign.text.charAt(0).toLowerCase() + sk.sign.text.slice(1))}` : '';
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
             <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${esc(v.species ? v.species.fact : '')}${color}</p>
-            ${v.adult && c.w === 'forest' ? Skills.wisdomHtml(c, sk && sk.wisdom, Nest.wisdomReady(state, id, today)) : ''}
             <div class="hn-panel rounded-2xl px-3 py-0.5">
+                ${wisdom}
                 ${infoRow('sparkles', 'Povaha', v.personality ? val(`${esc(v.personality.name)} <span class="hn-ink-2 font-bold">· ${esc(v.personality.text.toLowerCase().replace(/\.$/, ''))}</span>`, 'data-nest-personality') : note(esc(`Ukáže se, až ${later}.`), 'data-nest-personality'))}
                 ${favRow}
                 ${infoRow('egg', fem(c, 'Vylíhla se', 'Vylíhl se'), val(`${esc(fullDate(c.hatched))} <span class="hn-ink-2 font-bold">· ${egg}</span>`) + note(`${c.adult ? `${fem(c, 'Dospělá', 'Dospělý')} od ${esc(fullDate(c.adult))}. ` : ''}Číslo tvora <b data-serial class="hn-ink tabular-nums tracking-wider">${esc(sk.serial)}</b>.${sign}`))}
