@@ -69,15 +69,16 @@
         return `<div data-binder-page="${page}" class="hn-binder-page hn-binder-cols-${lay.cols}" role="group" aria-label="Strana ${page + 1}"><span class="hn-binder-holes" aria-hidden="true"><i></i><i></i><i></i></span>${cells}</div>`;
     };
     // Vyjmutá karta: zvětšená, otáčí se prstem (nest-tilt.js); dole zpět do alba a otevření karty (sdílení, styly, leštění)
-    const zoomHtml = (item, openText) => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
+    // back = text a ikona tlačítka zpět (balíček karet: Zpět ke kartám)
+    const zoomHtml = (item, openText, back = { text: 'Do alba', icon: 'book-open' }) => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
         <div class="hn-zoom-dim" data-zoom-close></div>
         <div class="hn-zoom-stage">
             <div data-zoom-card data-tier="${esc(item.tier || '')}" class="hn-zoom-card${RARE.includes(item.tier) ? ' hn-pocket-rare' : ''}">
                 <span data-zoom-box class="hn-zoom-face">${item.back ? backHtml(item) : '<i data-lucide="loader" class="h-6 w-6 text-white motion-safe:animate-spin"></i>'}</span>
             </div>
         </div>
-        <div class="hn-zoom-bar grid grid-cols-2 gap-2">
-            <button type="button" data-zoom-close class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="book-open" class="h-4 w-4"></i>Do alba</button>
+        <div class="hn-zoom-bar grid ${openText ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+            <button type="button" data-zoom-close class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="${esc(back.icon)}" class="h-4 w-4"></i>${esc(back.text)}</button>
             ${openText ? `<button type="button" data-zoom-open class="btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white"><i data-lucide="layers" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
         </div>
     </div>`;

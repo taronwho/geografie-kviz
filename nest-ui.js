@@ -6147,15 +6147,28 @@
             return '';
         };
         let packFx = [];
+        let packUrls = [];
+        let packRun = 0;
         const stopPack = () => { packFx.forEach(fx => { if (fx) fx.stop(); }); packFx = []; };
+        const dropPackUrls = () => { for (const url of packUrls) { try { URL.revokeObjectURL(url); } catch (e) { /* nic */ } } packUrls = []; };
         const openPack = (key = '') => {
             if (!Pack) return false;
             const pending = Nest.pendingPacks(load());
             const packKey = key && pending.includes(key) ? key : pending[0];
             if (!packKey) return false;
             stopPack();
+            dropPackUrls();
+            const run = ++packRun;
             const pv = Nest.packView(load(), packKey);
             const arts = pv.cards.map(card => Nest.owlArt(card.sp, 5));
+            // Líc = hotová karta ze Sbírky karet (oddíl 32): stejná data jako po otevření (Pack.previewCards, nest.js sbCardData), kreslí
+            // ji nest-card.js v jejím stylu. Kreslí se předem (od otevření okna, během roztržení), jedna po druhé s pauzou a ne během tahu
+            // prstem; do nakreslení zástupce (tvor na barevném přechodu). Otočení počká na nakreslený líc (nest-reveal.js ready).
+            const looks = Pack.previewCards(load(), packKey, today());
+            pv.cards.forEach((card, k) => { const d = looks[k]; card.style = d ? d.card : ''; card.serial = d ? d.serial : ''; });
+            const urls = [];
+            const readyFns = [];
+            const readies = pv.cards.map((card, k) => new Promise(resolve => { readyFns[k] = resolve; }));
             const flipped = new Set();
             let phase = 'closed';
             let active = 0;
@@ -6175,10 +6188,104 @@
             const paintChoose = () => {
                 const host = overlay && overlay.querySelector('[data-pack-choose]');
                 if (!host) return;
-                host.innerHTML = Pack.chooseHtml({ card: pv.cards[active], flipped: flipped.has(active), all: flipped.size >= pv.cards.length, confirm });
+                const st = { card: pv.cards[active], flipped: flipped.has(active), all: flipped.size >= pv.cards.length, confirm };
+                host.innerHTML = Pack.chooseHtml(st);
                 if (deps.renderIcons) deps.renderIcons(host);
                 const say = overlay.querySelector('[data-pack-say]');
-                if (say) say.textContent = flipped.has(active) && pv.cards[active].lux ? 'Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti.' : flipped.size >= pv.cards.length ? 'Všechny karty jsou otočené. Vyber si jednoho tvora.' : flipped.has(active) ? 'Tohoto tvora si můžeš vybrat, nebo se podívej na další karty.' : 'Klepni na kartu a otoč ji. Přejeď prstem na další kartu.';
+                if (say) say.textContent = Pack.sayText(st);
+                // Štítky pod kartami: vzácnost stylu karty (po otočení) a vzácnost tvora
+                const tags = overlay.querySelector('[data-pack-tags]');
+                if (tags) tags.innerHTML = Pack.tagsHtml(st.card, st.flipped);
+            };
+            // Nakreslená karta k-tá na líc (přes zástupce)
+            const putFace = (k) => {
+                const face = overlay && overlay.querySelector(`[data-pack-slot="${k}"] .hn-pack-face`);
+                if (!face || !urls[k] || face.querySelector('[data-pack-face-card]')) return;
+                face.insertAdjacentHTML('beforeend', Pack.faceCardHtml(urls[k], pv.cards[k]));
+                face.dataset.ready = '';
+            };
+            // Kreslení karet předem: aktivní (první) karta první, pak další; pauza mezi kartami, během tahu prstem se čeká
+            const pausePack = (ms = 0) => new Promise(resolve => (!ms && window.requestIdleCallback ? window.requestIdleCallback(() => resolve(), { timeout: 160 }) : setTimeout(resolve, ms || 16)));
+            const live = () => run === packRun && overlay && overlay.isConnected && phase !== 'done';
+            const shrinkCard = (big) => new Promise(resolve => {
+                const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+                const w = Math.min(big.width, Math.round(Math.min(window.innerWidth || 400, 448) * 0.8 * dpr));
+                const small = document.createElement('canvas');
+                small.width = w;
+                small.height = Math.round(w * big.height / big.width);
+                const g = small.getContext('2d');
+                g.imageSmoothingQuality = 'high';
+                g.drawImage(big, 0, 0, small.width, small.height);
+                small.toBlob(blob => resolve(blob || null), 'image/webp', 0.9);
+            });
+            const prepFaces = async () => {
+                for (let k = 0; k < pv.cards.length; k++) {
+                    await pausePack();
+                    while (live() && overlay.querySelector('[data-pack][data-pack-drag]')) await pausePack(120);
+                    if (!live() || !Card || !looks[k]) { readyFns[k](); continue; }
+                    try {
+                        const blob = await shrinkCard(await Card.render(looks[k], { style: looks[k].card }));
+                        if (blob && run === packRun) {
+                            const url = URL.createObjectURL(blob);
+                            packUrls.push(url);
+                            const im = new Image();
+                            im.src = url;
+                            await im.decode().catch(() => {});
+                            urls[k] = url;
+                            putFace(k);
+                        }
+                    } catch (error) { /* zůstane zástupce */ }
+                    readyFns[k]();
+                }
+            };
+            // Klepnutí na otočenou kartu ji zvětší (jako v albu: nest-binder.js zoomHtml, otáčení prstem nest-tilt.js, živé vrstvy
+            // nejvzácnějších stylů previewInto); Zpět ke kartám, Escape nebo klepnutí vedle ji vrátí
+            let zoom = null;
+            const zoomKey = (event) => { if (zoom && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeZoom(); } };
+            const closeZoom = () => {
+                if (!zoom) return;
+                const el = zoom;
+                zoom = null;
+                document.removeEventListener('keydown', zoomKey, true);
+                el.classList.add('hn-zoom-out');
+                setTimeout(() => el.remove(), calm() ? 10 : 260);
+            };
+            const zoomCard = (k) => {
+                const d = looks[k];
+                if (!d || !Binder || !Card || zoom || !overlay) return;
+                const label = `Sběratelská karta: ${d.species}, ${Nest.Cards.tierName(Nest.Cards.tierOf(d.card))}`;
+                const holder = document.createElement('div');
+                holder.innerHTML = Binder.zoomHtml({ key: `balicek|${k}`, label, tier: Nest.Cards.tierOf(d.card) }, '', { text: 'Zpět ke kartám', icon: 'chevron-left' });
+                zoom = holder.firstElementChild;
+                zoom.dataset.packZoom = String(k);
+                if (calm()) zoom.classList.add('hn-zoom-calm');
+                overlay.appendChild(zoom);
+                if (deps.renderIcons) deps.renderIcons(zoom);
+                zoom.addEventListener('click', (event) => { event.stopPropagation(); if (event.target.closest('[data-zoom-close]')) closeZoom(); });
+                if (Tilt) Tilt.zoom(zoom.querySelector('[data-zoom-card]'), { calm: calm() });
+                const box = zoom.querySelector('[data-zoom-box]');
+                if (urls[k]) box.innerHTML = `<img src="${esc(urls[k])}" alt="" class="hn-zoom-low" draggable="false">`;
+                Promise.resolve(previewInto(box, d, d.card, `Sběratelská karta: ${d.species}`)).catch(() => {});
+                document.addEventListener('keydown', zoomKey, true);
+                const focus = zoom.querySelector('[data-zoom-close].btn-3d-light');
+                if (focus) focus.focus({ preventScroll: true });
+            };
+            // Výška řady karet tak, aby se okno vešlo bez posouvání a karta byla co největší (další karta vpravo vykukuje)
+            const fitRow = () => {
+                if (!row || !row.isConnected || !overlay) return;
+                const panel = overlay.firstElementChild;
+                let h = Math.max(200, Math.min(Math.round(row.clientWidth * 0.78 * 1.4) + 8, Math.round(window.innerHeight * 0.66), 540));
+                row.style.setProperty('--hn-pack-h', `${h}px`);
+                const over = panel ? panel.scrollHeight - panel.clientHeight : 0;
+                if (over > 0) { h = Math.max(170, h - over); row.style.setProperty('--hn-pack-h', `${h}px`); }
+                const slot = row.querySelector(`[data-pack-slot="${active}"]`);
+                if (slot) row.scrollLeft = slot.offsetLeft - (row.clientWidth - slot.offsetWidth) / 2;
+            };
+            let fitWait = 0;
+            const onResize = () => {
+                if (!row || !row.isConnected) { window.removeEventListener('resize', onResize); return; }
+                clearTimeout(fitWait);
+                fitWait = setTimeout(fitRow, 150);
             };
             const setActive = (i) => {
                 const next = Math.max(0, Math.min(pv.cards.length - 1, i));
@@ -6201,9 +6308,11 @@
             const showCards = () => {
                 if (!overlay || !overlay.isConnected || phase !== 'tear') return;
                 phase = 'cards';
-                const host = swap(Pack.cardsHtml(pv, arts));
+                const host = swap(Pack.cardsHtml(pv, arts, undefined, urls));
                 if (!host) return;
                 row = host.querySelector('[data-pack-row]');
+                fitRow();
+                window.addEventListener('resize', onResize);
                 // Aktivní karta podle posunu řady (přejetí prstem s přichycením)
                 let frame = 0;
                 row.addEventListener('scroll', () => {
@@ -6220,7 +6329,7 @@
                 row.addEventListener('keydown', (event) => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); goTo(active + (event.key === 'ArrowRight' ? 1 : -1)); } });
                 packFx = pv.cards.map((card, i) => {
                     const slot = row.querySelector(`[data-pack-slot="${i}"]`);
-                    return Reveal && slot ? Reveal.run(slot, { tier: Pack.backTier(card.tier), calm: calm(), onFlip: () => {
+                    return Reveal && slot ? Reveal.run(slot, { tier: Pack.backTier(card.tier), calm: calm(), ready: readies[i], onFlip: () => {
                         flipped.add(i);
                         sound(card.tier === 'super' || card.lux ? 'nestPet' : 'nest');
                         const dot = overlay.querySelector(`[data-pack-dot="${i}"]`);
@@ -6336,6 +6445,7 @@
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 stopPack();
+                closeZoom();
                 phase = 'done';
                 const c = result.state.c[result.id];
                 const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
@@ -6354,9 +6464,8 @@
                     const i = slot ? Number(slot.dataset.packSlot) : -1;
                     if (i < 0) return;
                     if (i !== active) { goTo(i); return; }
-                    // Bez nest-reveal.js se karta jen otočí (záloha)
-                    if (packFx[i]) packFx[i].tap();
-                    else if (!flipped.has(i)) { flip.dataset.flipped = '1'; flipped.add(i); paintChoose(); }
+                    // Otočená karta se klepnutím zvětší; bez nest-reveal.js se karta jen otočí (záloha)
+                    if (packFx[i]) { if (!packFx[i].tap() && flipped.has(i)) zoomCard(i); } else if (!flipped.has(i)) { flip.dataset.flipped = '1'; flipped.add(i); paintChoose(); } else zoomCard(i);
                     return;
                 }
                 const step = event.target.closest('[data-pack-step]');
@@ -6376,6 +6485,7 @@
             });
             if (overlay) overlay.dataset.packKey = packKey;
             bindTear();
+            if (overlay) prepFaces();
             return Boolean(overlay);
         };
         const packCount = () => { try { return Nest.pendingPacks(load()).length; } catch (error) { return 0; } };

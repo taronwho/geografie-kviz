@@ -47,7 +47,8 @@ const seeded = ({ where = 'nest', packs = { 'liga|2026-11': { d: Nest.addDays(DA
     };
 };
 
-const opener = (browser, origin) => async ({ state, viewport = { width: 360, height: 640 }, colorScheme = 'light', motion = 'reduce', entries = {}, home = false } = {}) => {
+// art = skutečné obrázky Hnízda (tvorové na kartách pro snímky), jinak podvržené 1×1 PNG
+const opener = (browser, origin) => async ({ state, viewport = { width: 360, height: 640 }, colorScheme = 'light', motion = 'reduce', entries = {}, home = false, art = false } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: motion });
     const aborted = [];
     await context.addInitScript(({ entries }) => {
@@ -63,7 +64,7 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
-            if (/^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname) && url.pathname !== '/icons/hnizdo/balicek-obal.webp') return route.fulfill({ contentType: 'image/png', body: PNG });
+            if (!art && /^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname) && url.pathname !== '/icons/hnizdo/balicek-obal.webp') return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.fallback();
         }
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
@@ -150,7 +151,9 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             assert.deepEqual(await tab.$$eval('[data-pack-slot] [data-card-back]', els => els.map(el => el.dataset.cardBack)), ['karta-rub-obycejna', 'karta-rub-vzacna', 'karta-rub-legendarni', 'karta-rub-obycejna', 'karta-rub-vzacna']);
             assert.equal(await active(tab), 0);
             assert.equal(await tab.isDisabled('[data-pack-pick]'), true, 'vybrat jde až otočenou kartu');
-            // Další karta vpravo vykukuje zešedlá
+            // Další karta vpravo vykukuje zešedlá (po rozdání karet)
+            await tab.waitForSelector('[data-pack-slot="0"][data-phase="wait"]');
+            await tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
             const peek = await tab.evaluate(() => {
                 const dialog = document.querySelector('#dialog-overlay [data-pack-row]').getBoundingClientRect();
                 const next = document.querySelector('[data-pack-slot="1"]');
@@ -163,7 +166,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             await shot(tab, `karty-${colorScheme}`);
             await flipActive(tab);
             await tab.waitForSelector('[data-pack-pick]:not([disabled])');
-            assert.match(await tab.textContent('[data-pack-pick]'), /Vybrat: Sýček/);
+            assert.match(await tab.textContent('[data-pack-pick]'), /Vejce tohoto tvora: Sýček/);
             assert.match(await tab.textContent('[data-pack-slot="0"] .hn-pack-face'), /Běžný tvor\s*Sýček obecný/);
             // Přejetí řadou: aktivní je karta uprostřed
             await tab.$eval('[data-pack-row]', row => { const slot = row.querySelector('[data-pack-slot="2"]'); row.scrollLeft += slot.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - slot.clientWidth) / 2; });
@@ -281,6 +284,79 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             await context.close();
         });
     }
+    // Líc karty = hotová karta ze Sbírky karet (přání hráče 6. 12. 2026): obrázek z plátna nest-card.js ve stylu, který přibude do sbírky
+    // (stejný styl a sériové číslo), kreslí se předem; štítky vzácnosti stylu a tvora pod kartami; klepnutí otočenou kartu zvětší;
+    // úvodní věta na 2 řádky, tlačítko vejce; bez posouvání. Skutečné obrázky tvorů (snímky).
+    for (const [viewport, colorScheme, motion] of [[{ width: 360, height: 640 }, 'light', 'reduce'], [{ width: 390, height: 780 }, 'dark', 'no-preference']]) {
+        const label = `${viewport.width}-${colorScheme}`;
+        await t.test(`líc karty je hotová karta ze sbírky (${viewport.width}×${viewport.height}, ${colorScheme})`, async () => {
+            const key = 'liga|2026-11';
+            const packs = { [key]: { d: Nest.addDays(DAY, -1), c: CARDS, x: { 2: 'zlato' } } };
+            const { context, tab, problems } = await open({ state: seeded({ packs }), viewport, colorScheme, motion, art: true });
+            await tab.click('[data-action="nest-pack"]');
+            await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
+            await tab.click('[data-pack-tear]', { force: true });
+            await tab.waitForSelector('#dialog-overlay [data-pack-cards]');
+            // Karty se kreslí předem (od otevření okna): všech 5 líců je obrázek hotové karty
+            await tab.waitForFunction(() => document.querySelectorAll('[data-pack-slot] .hn-pack-face[data-ready] img[data-pack-face-card]').length === 5, null, { timeout: 60000 });
+            const say = await tab.$eval('[data-pack-say]', el => ({ text: el.textContent, lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)) }));
+            assert.equal(say.text, 'Všech 5 karet přibude do Sbírky karet. Jednoho tvora si vyber jako vejce.');
+            assert.ok(say.lines <= 2, `úvodní věta nejvýš na 2 řádky (${say.lines})`);
+            assert.equal(await tab.textContent('[data-pack-tags]'), 'Běžný tvor', 'před otočením jen vzácnost tvora');
+            const faces = await tab.$$eval('[data-pack-slot] img[data-pack-face-card]', els => els.map(el => ({ style: el.dataset.cardStyle, serial: el.dataset.serial, w: el.naturalWidth, h: el.naturalHeight })));
+            for (const f of faces) assert.ok(f.style && f.serial && f.w > 100 && Math.abs(f.h / f.w - 1.4) < 0.01, JSON.stringify(f));
+            assert.equal(faces[2].style, 'zlato', 'luxusní karta balíčku je luxusní i na líci');
+            await flipActive(tab);
+            if (motion !== 'reduce') await tab.waitForSelector('[data-pack-slot="0"][data-phase="done"]', { timeout: 6000 });
+            const card = await tab.$eval('[data-pack-slot="0"] [data-reveal-flip]', el => { const b = el.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; });
+            assert.ok(card.w >= (viewport.width === 360 ? 200 : 240), `karta dost velká na čtení ${JSON.stringify(card)}`);
+            const tags = await tab.$eval('[data-pack-tags]', el => ({ text: el.textContent, over: el.scrollWidth - el.clientWidth, h: el.getBoundingClientRect().height }));
+            assert.match(tags.text, /^[A-ZÁ-Ž][a-zá-ž ]+ karta(Běžný tvor)$/);
+            assert.ok(tags.over <= 0 && tags.h < 30, `štítky bez přetečení ${JSON.stringify(tags)}`);
+            assert.match(await tab.textContent('[data-pack-pick]'), /Vejce tohoto tvora: Sýček/);
+            await assertFits(tab, `hotová karta ${label}`);
+            await shot(tab, `karty-hotova-${label}`);
+            // Klepnutí na otočenou kartu ji zvětší (jako v albu), Zpět ke kartám ji vrátí
+            await tab.click('[data-pack-slot="0"] [data-reveal-flip]', { force: true });
+            await tab.waitForSelector('#dialog-overlay [data-pack-zoom="0"] [data-zoom-box] img[data-card-preview]', { timeout: 30000 });
+            assert.match(await tab.textContent('#dialog-overlay [data-pack-zoom]'), /Zpět ke kartám/);
+            await tab.waitForTimeout(400);
+            await shot(tab, `karty-zvetsena-${label}`);
+            await tab.click('#dialog-overlay [data-pack-zoom] .btn-3d-light[data-zoom-close]');
+            await tab.waitForSelector('#dialog-overlay [data-pack-zoom]', { state: 'detached' });
+            // Luxusní karta s kovovým odleskem (karta 2, super tvor)
+            await tab.click('[data-pack-step="1"]');
+            await tab.waitForFunction(() => document.querySelector('[data-pack-slot="1"]').hasAttribute('data-active'));
+            await tab.waitForTimeout(400);
+            await tab.click('[data-pack-step="1"]');
+            await tab.waitForFunction(() => document.querySelector('[data-pack-slot="2"]').hasAttribute('data-active'));
+            await tab.waitForTimeout(400);
+            await flipActive(tab);
+            if (motion !== 'reduce') await tab.waitForSelector('[data-pack-slot="2"][data-phase="done"]', { timeout: 8000 });
+            assert.ok(await tab.$('[data-pack-slot="2"] .hn-pack-lux .hn-reveal-sheen'), 'kovový odlesk');
+            assert.equal(await tab.textContent('[data-pack-tags]'), 'Luxusní kartaSuper vzácný tvor');
+            if (motion !== 'reduce') await tab.waitForTimeout(1200);
+            await assertFits(tab, `luxusní hotová karta ${label}`);
+            await shot(tab, `karty-luxus-${label}`);
+            // Volba s potvrzením (otázka ve větě nad kartami, okno se nezvětší)
+            await tab.click('[data-pack-pick]');
+            await tab.waitForSelector('[data-pack-confirm]');
+            assert.match(await tab.textContent('[data-pack-say]'), /Opravdu chceš vejce tohoto tvora\?/);
+            await assertFits(tab, `potvrzení ${label}`);
+            await tab.click('[data-pack-pick][data-sure]');
+            await tab.waitForSelector('#dialog-overlay [data-pack-done]');
+            // Karty ve sbírce jsou totožné s líci v balíčku (styl i sériové číslo)
+            const s = await nestState(tab);
+            CARDS.forEach((sp, k) => {
+                const data = Nest.sbCardData(s, `${key}#${k}`);
+                assert.equal(faces[k].style, data.card, `styl karty ${k}`);
+                assert.equal(faces[k].serial, data.serial, `číslo karty ${k}`);
+            });
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     await t.test('Enter otevře balíček (přístupnost), bez pohybu jen prolnutí (390×780, tmavě)', async () => {
         const { context, tab, problems } = await open({ state: seeded(), viewport: { width: 390, height: 780 }, colorScheme: 'dark' });
         await tab.click('[data-action="nest-pack"]');
