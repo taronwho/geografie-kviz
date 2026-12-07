@@ -3179,8 +3179,9 @@
         const open = TOPICS.filter(topic => topic.id !== afterTopic && !(stats.daily[topic.id] || {})[today]);
         if (!open.length) return null;
         const key = `${today}|${afterTopic}|${open.map(topic => topic.id).join(',')}`;
-        // Během tutoriálu je zkušební otázka vždy z prvního nehraného tématu (Zeměpis), ať má nováček otázku s nápovědami
-        if (Tutorial && Tutorial.isActive()) return open[0];
+        // Během tutoriálu je zkušební otázka z prvního nehraného tématu (Zeměpis), ať má nováček otázku s nápovědami; dnešní otázka
+        // na mapě (od DAILY_MAPS_FROM, bez nápověd a možností) se přeskočí, jinak by průvodce čekal na krok Nápověda, který nepřijde
+        if (Tutorial && Tutorial.isActive()) return open.find(topic => !dailyMapDue(topic, today)) || open[0];
         if (!dailyPick || dailyPick.key !== key) dailyPick = { key, id: open[Math.floor(Math.random() * open.length)].id };
         return TOPIC_BY_ID[dailyPick.id];
     };
@@ -7100,6 +7101,8 @@
     const DAILY_STABLE_FROM = '2026-11-17';
     // Od tohoto dne mají Dnešní otázky občas otázku Ukaž na mapě (dřívější dny zůstanou, jak je server uložil)
     const DAILY_MAPS_FROM = '2026-12-07';
+    // Může být dnešní otázka tématu na mapě? (jen podle semínka dne; jestli na mapu jde i položka, se pozná až při sestavení)
+    const dailyMapDue = (topic, dayKey) => Boolean(MapQuestion && dayKey >= DAILY_MAPS_FROM && MapQuestion.multiplayerDue(dailySeed(topic, dayKey)));
     // Od tohoto dne se dnešní otázky v každé kategorii střídají bez opakování, dokud nepřijdou všechny položky (quiz-core.js dailyPick, rotation)
     const DAILY_ROTATION_FROM = '2026-11-24';
     // Kontext tématu, jak vypadal ve hraný den (core.itemsAsOf: změna úrovní známosti platí od svého dne); bez změn tentýž objekt
@@ -7154,7 +7157,7 @@
             const ctx = ctxAsOf(await loadTopic(topicId), today);
             if (today >= DAILY_STABLE_FROM) {
                 const item = pickDailyItem(ctx.items, { seed: dailySeed(ctx.topic, today), categories: ctx.topic.categories.map(c => c.key), hardShare: DAILY_HARD_SHARE, rotation: { prefix: dailySeed(ctx.topic, ''), day: today, from: DAILY_ROTATION_FROM } });
-                const map = Boolean(MapQuestion && today >= DAILY_MAPS_FROM && item && MapQuestion.multiplayerDue(dailySeed(ctx.topic, today)) && MapQuestion.candidate(item, ctx));
+                const map = Boolean(item && dailyMapDue(ctx.topic, today) && MapQuestion.candidate(item, ctx));
                 return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, snapshotSeed, stable: true, map };
             }
             const rng = createSeededRandom(attempt ? `${dailySeed(ctx.topic, today)}:r${attempt}` : dailySeed(ctx.topic, today));

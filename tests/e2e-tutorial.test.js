@@ -7,6 +7,8 @@ const http = require('node:http');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
+// Zkušební otázka jako v tutoriálu: Hrát vše (od 7. 12. 2026 bývá první téma dne otázka na mapě, kterou Hrát vše v tutoriálu přeskočí)
+const playAll = (tab) => tab.click('#daily-card [data-action="play-daily"]');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -48,7 +50,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
 
     // done = tutoriál je už hotový (jako u ostatních testů); stored = přesný zápis klíče; jinak čistý start v novém zařízení
     // slow = prodleva (ms) odpovědí Wikipedie; variant = způsob odpovídání
-    const open = async ({ done = false, stored = null, variant = 'choices', slow = 0, viewport = { width: 390, height: 780 }, scheme = 'light' } = {}) => {
+    const open = async ({ done = false, stored = null, variant = 'choices', slow = 0, viewport = { width: 390, height: 780 }, scheme = 'light', now = null } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme: scheme });
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
         await context.addInitScript(({ isDone, preset, mode }) => {
@@ -68,6 +70,8 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         const problems = [];
         tab.on('pageerror', error => problems.push(error.message));
         tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+        // Pevný den (now): Dnešní otázky závisí na datu (od 7. 12. 2026 bývá některá na mapě)
+        if (now) await tab.clock.setSystemTime(new Date(now));
         await tab.goto(`${origin}/`);
         await nav.waitForHome(tab);
         return { context, tab, problems };
@@ -293,7 +297,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
             assert.match(await tab.textContent('[data-tut-text]'), /Klepnutí na sovu otevře událost dne/);
             assert.equal(await tab.isVisible('#status-text'), true, 'úroveň vedle sovy je vidět');
             await tourFromBadge(tab, prefix);
-            await nav.daily(tab);
+            await playAll(tab);
             await waitTitle(tab, 'Nápověda');
             assert.equal(await inside(tab), true);
             await shot(tab, `${prefix}7-napoveda`);
@@ -404,7 +408,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         for (const submit of ['enter', 'button']) {
             const { context, tab, problems } = await open({ variant: 'typed', stored: RUNNING(8) });
             await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-            await nav.daily(tab);
+            await playAll(tab);
             await waitTitle(tab, 'Nápověda');
             await tab.waitForTimeout(450);
             await tab.click('[data-tut-next]');
@@ -421,6 +425,34 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
             assert.deepEqual(problems, []);
             await context.close();
         }
+    });
+
+    await t.test('otázka na mapě v Dnešních otázkách: Hrát vše ji přeskočí, otevřená z okna tutoriál schová a vrátí ho u výsledku', async () => {
+        fact = null;
+        // 7. 12. 2026 je dnešní otázka Zeměpisu na mapě (Kde leží Německo?)
+        const { context, tab, problems } = await open({ stored: RUNNING(8), now: '2026-12-07T10:00:00' });
+        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
+        await playAll(tab);
+        await waitTitle(tab, 'Nápověda');
+        assert.equal(await tab.locator('[data-map-question]').count(), 0, 'Hrát vše vybralo téma bez otázky na mapě');
+        await tab.evaluate(() => document.getElementById('btn-home').click());
+        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
+        await nav.daily(tab, 'zemepis');
+        await tab.waitForSelector('[data-map-question]');
+        await tab.waitForFunction(() => document.getElementById('tutorial').classList.contains('hidden'));
+        assert.equal(await blocked(tab, '[data-map-question]'), false, 'mapa je klikatelná');
+        const box = await tab.locator('[data-map-question]').boundingBox();
+        await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await tab.waitForSelector('[data-action="map-confirm"]:not([disabled])');
+        await tab.click('[data-action="map-confirm"]');
+        await waitTitle(tab, 'Výsledek');
+        await next(tab);
+        await waitTitle(tab, 'Dál');
+        await tab.click('[data-action="daily-home"], [data-action="next"]');
+        await tab.waitForSelector('#tutorial', { state: 'detached' });
+        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'done' });
+        assert.deepEqual(problems, []);
+        await context.close();
     });
 
     await t.test('rychlé klepání: dvojklik na Dál i na Hrát vše nic nepřeskočí', async () => {
@@ -447,7 +479,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         fact = null;
         const { context, tab } = await open({ stored: RUNNING(8) });
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await nav.daily(tab);
+        await playAll(tab);
         await waitTitle(tab, 'Nápověda');
         await tab.waitForTimeout(450);
         await tab.click('[data-tut-next]');
@@ -457,11 +489,11 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         assert.equal(await bubbleVisible(tab), true);
         assert.equal(await stepOf(tab), 8);
         // Znovu otevřít dnešní otázku a tentokrát se vrátit tlačítkem domů v hlavičce
-        await nav.daily(tab);
+        await playAll(tab);
         await waitTitle(tab, 'Nápověda');
         await tab.evaluate(() => document.getElementById('btn-home').click());
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await nav.daily(tab);
+        await playAll(tab);
         await finishTrial(tab);
         await context.close();
     });
@@ -470,7 +502,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         fact = factFor(dayKey());
         const { context, tab } = await open({ stored: RUNNING(8) });
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await nav.daily(tab);
+        await playAll(tab);
         await waitTitle(tab, 'Nápověda');
         await tab.evaluate(() => document.getElementById('fact-hint').click());
         await tab.waitForSelector('#fact-overlay');
@@ -509,7 +541,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         }
         await next(tab);
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await nav.daily(tab);
+        await playAll(tab);
         await waitTitle(tab, 'Nápověda');
         // Obnovení během otázky: tutoriál nezmizí (ať se otázka obnoví, nebo se hráč ocitne na úvodu)
         await tab.reload();
@@ -519,7 +551,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         const midTitle = await title(tab);
         assert.ok(['Nápověda', 'Tvoje odpověď', 'Teď si to zkusíme doopravdy'].includes(midTitle), midTitle);
         if (midTitle === 'Teď si to zkusíme doopravdy') {
-            await nav.daily(tab);
+            await playAll(tab);
             await waitTitle(tab, 'Nápověda');
         }
         await finishTrialFrom(tab);
@@ -529,7 +561,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         // Obnovení na výsledku, když hráč už hrál (má statistiky a postup)
         const second = await open({ stored: RUNNING(8) });
         await waitTitle(second.tab, 'Teď si to zkusíme doopravdy');
-        await nav.daily(second.tab);
+        await playAll(second.tab);
         await waitTitle(second.tab, 'Nápověda');
         await second.tab.waitForTimeout(450);
         await second.tab.click('[data-tut-next]');
@@ -576,7 +608,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         assert.equal(await tab.locator('#tutorial').count(), 0, 'bez varianty tutoriál nečeká na otázku, která se nespustí');
         assert.equal(await stored(tab), null);
         // Dnešní otázka bez varianty vrátí na uvítání; po výběru se ukáže úvod a teprve s ním tutoriál od začátku
-        await nav.daily(tab);
+        await playAll(tab);
         await tab.waitForSelector('#variant-welcome [data-variant]');
         assert.equal(await tab.locator('#tutorial').count(), 0);
         await tab.click('#variant-welcome [data-variant="choices"]');
