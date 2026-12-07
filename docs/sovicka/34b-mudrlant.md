@@ -102,3 +102,19 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     dárků v Burze; přijatý či odmítnutý dárek z řádku hned ubude. Poslední stav se pamatuje v zařízení pro přihlášený účet
     (`mudrlant.giftNotice`), bez sítě zůstane poslední známý. Funguje i se starší databází (bez bloku 63 jen nepřijde upozornění
     na telefon). Test `tests/gift-notice.test.js`.
+- **Balíček od Mudrlanta** (7. 12. 2026, blok 64, přání správce: „ať může Mudrlant darovat kromě tvorů i různé předměty: jídlo, léky,
+  vitamíny atd. Balíček různých věcí, který si hráč rozbalí“). Nový druh dárku `balicek` (jen dárek, na Burzu ne). Obsah
+  `{ "v": 1, "b": { "f": peříčka, "i": { id předmětu: počet } } }`: peříček 0 až 10000, nejvýš 12 druhů předmětů po 1 až 99 kusech,
+  aspoň něco. Předměty jsou celé `ITEMS` z `nest.js` (jídlo, péče a hračky, léky, vitamíny a posilovače, výbava, výzdoba, materiál);
+  server je zná z `nest_admin_item_ids()` (shodu s `Nest.ITEM_IDS` hlídá `tests/sql-nest-mudrlant.test.js`) a obsah ověří
+  `nest_admin_box` (česká věta, co je špatně). Balíček karet do balíčku od Mudrlanta nepatří (druhy balíčků karet jsou pevně
+  v pravidlech klienta i serveru).
+  - **Okno Od Mudrlanta › Dárek › Balíček**: peříčka, výběr předmětu po skupinách, počet a +; přidané věci jako dlaždice (klepnutím
+    pryč, × vyprázdní); **Překvapení** složí pestrý balíček (`Nest.boxSurprise`: jídlo, péče, lék, posilovač, materiál, občas
+    lékárnička a ozdoba, 20 až 80 peříček; bez předmětů jen pro některé druhy a bez sezónních ozdob). Náhled řekne obsah slovy
+    („24 věcí a 25 peříček“). V přehledu je řádek „Balíček: …“.
+  - **Hráč**: v Burze › Kamarádi › Dárky karta „Balíček od Mudrlanta“ s řádkem „Uvnitř: 12 věcí a 40 peříček“ a poznámkou.
+    Po Přijmout se otevře okno rozbalení (`nest-balicek-ui.js`): balíček se vrtí a svítí, klepnutím (nebo Rozbalit) se otevře
+    a věci po jedné vyskočí (dlaždice s obrázkem, názvem a počtem; bez pohybu, když si to hráč přeje). Věci jdou do zásoby
+    Hnízda (`Nest.giftBoxIn`, klíč `vym|<id dárku>`, podruhé nic); základní jídlo a péče nad zásobu (30) se promění na peříčka
+    a okno to řekne. Hotovo vrátí Burzu. Druhé zařízení si balíček doplní ze seznamu přijatých (`reconcileGifts`).

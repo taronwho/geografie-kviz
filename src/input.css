@@ -3931,6 +3931,38 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Okno Od Mudrlanta (nest-mudrlant-ui.js): výběry na pergamenu, rozbalená nabídka voleb v barvách režimu */
 .hn-mudr-sel { color-scheme: light; }
 @media (prefers-color-scheme: dark) { .hn-mudr-sel { color-scheme: dark; } }
+/* Balíček od Mudrlanta (nest-balicek-ui.js): zavřený se vrtí a svítí, po klepnutí věci postupně vyskočí (pořadí přes :nth-child) */
+.hn-box-glow { background: radial-gradient(circle, rgb(251 191 36 / 0.45) 0%, rgb(251 191 36 / 0.12) 55%, transparent 70%); }
+.hn-box-tile { --i: 0; }
+.hn-box-tile:nth-child(2) { --i: 1; }
+.hn-box-tile:nth-child(3) { --i: 2; }
+.hn-box-tile:nth-child(4) { --i: 3; }
+.hn-box-tile:nth-child(5) { --i: 4; }
+.hn-box-tile:nth-child(6) { --i: 5; }
+.hn-box-tile:nth-child(7) { --i: 6; }
+.hn-box-tile:nth-child(8) { --i: 7; }
+.hn-box-tile:nth-child(9) { --i: 8; }
+.hn-box-tile:nth-child(10) { --i: 9; }
+.hn-box-tile:nth-child(11) { --i: 10; }
+.hn-box-tile:nth-child(12) { --i: 11; }
+.hn-box-tile:nth-child(13) { --i: 12; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-box-shut { transform-origin: 50% 85%; animation: hn-box-wiggle 1.8s ease-in-out infinite; }
+    .hn-box-glow { animation: hn-box-pulse 1.8s ease-in-out infinite; }
+    .hn-box-burst { animation: hn-box-burst 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+    .hn-box-tile { animation: hn-box-tile 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: calc(var(--i) * 90ms + 200ms); }
+}
+@keyframes hn-box-wiggle {
+    0%, 55%, 100% { transform: rotate(0deg) scale(1); }
+    62% { transform: rotate(-8deg) scale(1.04); }
+    70% { transform: rotate(7deg) scale(1.04); }
+    78% { transform: rotate(-5deg) scale(1.02); }
+    86% { transform: rotate(3deg); }
+    93% { transform: rotate(-1deg); }
+}
+@keyframes hn-box-pulse { 0%, 100% { transform: scale(0.94); opacity: 0.75; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes hn-box-burst { 0% { transform: scale(1.8) rotate(-10deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+@keyframes hn-box-tile { 0% { transform: translateY(18px) scale(0.3); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
 /* Malovaný pruh tržiště v rámu (jako obraz scény), cedulka s větou záložky */
 .hn-burza-hero { height: clamp(56px, 13dvh, 140px); box-shadow: 0 0 0 1px rgb(96 62 30 / 0.5), 0 0 0 3px rgb(255 249 234 / 0.75), 0 0 0 4px rgb(150 108 62 / 0.32), 0 10px 18px -12px rgb(60 35 10 / 0.65); }
 .hn-burza-hero-img { object-position: 50% 58%; }

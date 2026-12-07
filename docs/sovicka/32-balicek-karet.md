@@ -90,7 +90,7 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
     - **Štítky pod kartami** (aktivní karta, jeden řádek bez přetečení): vzácnost stylu karty (Obyčejná karta až Luxusní karta,
       barvy `.hn-tier` jako v okně karty) až po otočení, vzácnost tvora (Běžný, Vzácný, Super vzácný, Legendární tvor) i před ním
       (rub ji napoví). Karta v luxusním stylu má dál kovový odlesk (`.hn-reveal-sheen`), i když styl padl losem.
-    - **Texty**: úvodní věta nad kartami „Všech 5 karet přibude do Sbírky karet. Jednoho tvora si vyber jako vejce.“ (2 řádky na
+    - **Texty**: nahoře stále zvýrazněné pravidlo „Z balíčku si vybereš jen jedno vejce“ (data-pack-rule, 7. 12. 2026), pod ním úvodní věta „Všech 5 karet přibude do Sbírky karet.“ (1 řádek na
       360 px), po otočení „Klepnutím kartu zvětšíš. Přejeď prstem na další kartu.“, tlačítko „Vejce tohoto tvora: <druh>“; při
       potvrzení je otázka ve větě nad kartami a dole jen „Ještě ne“ a „Ano, toto vejce“ (okno se nezvětší). Pod obalem „Všech 5 karet
       přibude do Sbírky karet. Jednoho tvora si vybereš jako vejce.“

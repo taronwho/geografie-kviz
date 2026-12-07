@@ -1992,10 +1992,11 @@
     });
     // Dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md; nest-mudrlant.js)
     const {
-        MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote
+        BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, boxBuild, boxOf, boxSurprise, boxText, cleanBox, giftBoxIn, giftCardIn,
+        giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote
     } = Mudrlant.create({
         Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, isAdult, isObject, isReadySp, minDay, READY_IDS, SPECIES
+        grant, growOf, growth, has, isAdult, isObject, isReadySp, ITEMS, minDay, READY_IDS, SPECIES
     });
     // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
     const {
@@ -3524,6 +3525,7 @@
         marketHistoryLocal, arrive, marketable,
         // Oddíl 34b: dárek a nabídky od Mudrlanta (schránka: mladý tvor a karta; formulář správce a zkušební režim)
         MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote,
+        BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, boxBuild, boxOf, boxSurprise, boxText, cleanBox, giftBoxIn,
         // Oddíl 35: pořadí karet v albu a vlastní alba
         ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
         albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard,

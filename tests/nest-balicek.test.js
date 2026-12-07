@@ -228,7 +228,8 @@ test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzá
     assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: false, confirm: false }), /Vejce tohoto tvora: Výr/);
     assert.match(Pack.chooseHtml({ card: view.cards[1], flipped: true, all: false, confirm: true }), /data-pack-confirm/);
     // Věta nad kartami: úvod (karty jsou všechny hráče, vybírá se vejce), otázka při potvrzení; štítky stylu až po otočení
-    assert.match(cards, /data-pack-say[^>]*>Všech 5 karet přibude do Sbírky karet\. Jednoho tvora si vyber jako vejce\.</);
+    assert.match(cards, /data-pack-say[^>]*>Všech 5 karet přibude do Sbírky karet\.</);
+    assert.match(cards, /data-pack-rule[^]*Z balíčku si vybereš jen jedno vejce</, 'pravidlo nahoře');
     assert.ok(Pack.SAY_START.length <= 80, 'úvodní věta na nejvýš 2 řádky');
     assert.match(Pack.sayText({ card: view.cards[1], flipped: true, all: false, confirm: true }), /Opravdu chceš vejce tohoto tvora\?/);
     assert.match(Pack.packHtml(view), /Všech 5 karet přibude do Sbírky karet\. Jednoho tvora si vybereš jako vejce\./);

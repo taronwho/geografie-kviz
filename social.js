@@ -786,7 +786,7 @@
     const GIFT_ROW_ID = /^[0-9a-f-]{8,64}$/i;
     const cleanGift = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
         id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
-        kind: ['egg', 'mlady', 'karta'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired', 'cancelled'].includes(row.status) ? row.status : 'sent',
+        kind: ['egg', 'mlady', 'karta', 'balicek'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired', 'cancelled'].includes(row.status) ? row.status : 'sent',
         from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
         from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''),
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true,
@@ -996,14 +996,15 @@
             throw new SocialError(fallback, error && error.status);
         }
     };
-    const mudrlantPayload = (kind, payload) => {
-        if (!MUDRLANT_KINDS.includes(kind) || !payload || typeof payload !== 'object' || Array.isArray(payload) || JSON.stringify(payload).length > 16384) throw new SocialError('Neplatný obsah.', 400);
+    // Balíček věcí (blok 64) jen jako dárek, na burzu ne
+    const mudrlantPayload = (kind, payload, gift = false) => {
+        if (!(MUDRLANT_KINDS.includes(kind) || (gift && kind === 'balicek')) || !payload || typeof payload !== 'object' || Array.isArray(payload) || JSON.stringify(payload).length > 16384) throw new SocialError('Neplatný obsah.', 400);
         return payload;
     };
     const mudrlantNote = (note) => String(note || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta, payload, note }; vrací dárek jako ve schránce
+    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta | balicek, payload, note }; vrací dárek jako ve schránce
     const devNestGrant = async ({ to, kind, payload, note = '' }) => {
-        const row = cleanGift(await devMudrlant('dev_nest_grant', { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload), p_note: mudrlantNote(note) }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
+        const row = cleanGift(await devMudrlant('dev_nest_grant', { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload, true), p_note: mudrlantNote(note) }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
         if (!row) throw new SocialError('Dárek se nepodařilo poslat. Zkus to znovu.', 500);
         return row;
     };
