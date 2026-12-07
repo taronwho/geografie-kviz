@@ -1,6 +1,6 @@
 # Mudrlant – pravidla pro práci v repozitáři
 
-Česká kvízová PWA (živě: https://taronwho.github.io/geografie-kviz/app/). Popis hry a režimů je v `docs/SOVICKA.md`, prompty a stav obrázků v `docs/OBRAZKY.md`.
+Česká kvízová PWA (živě: https://taronwho.github.io/geografie-kviz/app/). Popis hry a režimů je po oddílech v `docs/sovicka/` (rejstřík `docs/SOVICKA.md`), prompty a stav obrázků po oddílech v `docs/obrazky/` (rejstřík `docs/OBRAZKY.md`).
 
 ## Texty a vzhled
 - Texty česky, stručně a genderově neutrálně. Žádný text nekončí „…“ ani třemi tečkami.
@@ -9,14 +9,14 @@
 - CSS se píše do `src/input.css`, `styles.css` se generuje (`npm run -s build:css`). Při konfliktu ve `styles.css` vezmi kteroukoli stranu a CSS znovu sestav.
 
 ## Obrázky
-- Obrázky z ElevenLabs stojí kredity: každý se generuje jen jednou, nikdy se neopakuje. Prompt, flow a kredity se zapíšou do `docs/OBRAZKY.md`.
+- Obrázky z ElevenLabs stojí kredity: každý se generuje jen jednou, nikdy se neopakuje. Prompt, flow a kredity se zapíšou do souboru oddílu v `docs/obrazky/`.
 - E-mail ani jiné osobní údaje uživatele nikdy neposílej externím službám.
 
 ## Souběžná práce agentů (bez konfliktů)
 1. **Slučovat hned a po malých kouscích.** Hotová práce se hned sloučí do vývojové větve a nahraje. Další agent začíná z aktuálního stavu.
 2. **Souběžně jen to, co se nepřekrývá.** Paralelně jen úkoly v různých souborech (obrázky vedle kódu, SQL vedle vzhledu). Úkoly ve stejné oblasti (burza, výměny, album, karty) jdou za sebou.
 3. **Konflikty řeší ten, kdo kód psal.** Agent ve vlastním worktree si před dokončením sloučí aktuální vývojovou větev (`git merge`, ne rebase) a konflikty vyřeší sám, pak teprve hlásí hotovo.
-4. **Malé soubory podle témat.** Nové funkce patří do vlastního modulu (např. `nest-burza-ui.js`), ne do obřích souborů (`app.js`, `nest-ui.js`, `nest.js`). Dokumentace má jeden soubor na oddíl.
+4. **Malé soubory podle témat.** Nové funkce patří do vlastního modulu (např. `nest-burza-ui.js`), ne do obřích souborů (`app.js`, `nest-ui.js`, `nest.js`). Dokumentace má jeden soubor na oddíl: nový oddíl = nový soubor `docs/sovicka/<číslo>-<téma>.md` nebo `docs/obrazky/<číslo>-<téma>.md` (název začíná číslem oddílu) a řádek v rejstříku `docs/SOVICKA.md` nebo `docs/OBRAZKY.md`. Testy čtou spojené díly přes `tests/docs-read.js`. Hnízdo je rozdělené po tématech: ovladač `nest-ui.js` skládá části `nest-<téma>-ui.js` a logika `nest.js` části `nest-<téma>.js` (každá má `create(ctx)` a volá se na místě, kde kód dřív byl; veřejné API `Nest.*` se nemění). Z `app.js` je stejně vyčleněná Zlatá otázka (`gold-ui.js`). Nová část = řádek v `PARTS` v `tests/source-read.js` (testy hledající v kódu čtou celek přes `readSource`) a zápis do `index.html` (před hlavní soubor), `sw.js`, `.github/workflows/pages.yml` a `tailwind.config.js` (hlídá `tests/source-parts.test.js`).
 5. **Hotovou věc hned do aplikace.** Po otestování PR do `main` (přes `gh api` REST), sloučit a ověřit, že živý service worker má nový `CACHE_NAME` a všechny URL z precache vrací 200.
 
 ## Zálohy
@@ -26,7 +26,9 @@
 - Návrat: `git checkout <commit> -- <soubor>` pro jeden soubor, nebo `git revert` commitu. Historii vývojové větve nepřepisuj.
 
 Body obnovy:
-- `1a10c23` (6. 12. 2026): nasazený stav před dělením velkých souborů (PR #320, živě `mudrlant-1a10c23`).
+- `1a10c23` (6. 12. 2026): nasazené album, leštění vajec a nové vaječné styly (PR #320, živě `mudrlant-1a10c23`).
+- `d6b4fe4` (6. 12. 2026): nasazený stav těsně před dělením velkých souborů: okno Burzy a schéma 59 (PR #321, #322, živě `mudrlant-d6b4fe4`).
+- `668d19d` (7. 12. 2026): nasazené rozdělení velkých souborů, dárek od Mudrlanta na serveru a série s ochranou (schéma 61, PR #323, živě `mudrlant-668d19d`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e-*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e- | grep -v /sql-)`.
@@ -34,6 +36,7 @@ Body obnovy:
 - Prohlížečové testy nesmí běžet u víc agentů zároveň (4 jádra, souběh dělá falešné pády na časový limit). Pád, který samostatně projde, je nestabilita testu, ne chyba.
 - Známé dlouhodobé selhání: `nest.test.js` „zkušební režim: snímek obsahuje Hnízdo…“.
 - Nahrává se až po úspěšných testech.
+- Pozor: `.github/workflows/pages.yml` nasazuje i push do vývojové větve, takže každé nahrání je hned živá aplikace (poslední push z kterékoli větve vyhrává).
 
 ## Databáze
 - `supabase/schema.sql` se spouští vždy celý (uživatel ho pouští ručně v Supabase). Nové věci jako nové číslované bloky na konci.

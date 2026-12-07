@@ -1,0 +1,432 @@
+// Dárek a nabídky od Mudrlanta v databázi (PostgreSQL 16, blok 60 v supabase/schema.sql, docs/sovicka/34b-mudrlant.md): katalog
+// odpovídá nest.js a nest-cards.js, jen dev_admins, přísná kontrola obsahu od správce, dárek sobě i jinému hráči (schránka, přijetí,
+// odmítnutí, stažení, limity, export), nabídky Mudrlanta na burze (seznam, koupě bez prodávajícího, dražba, vypršení, stažení,
+// hráč je stáhnout nemůže, limity, historie) a opakované spuštění schématu. Spouští se jen když je dostupný psql a server
+// (viz tests/sql-rating.test.js).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const Nest = require('../nest.js');
+const Cards = require('../nest-cards.js');
+
+const host = process.env.PGHOST || '/tmp';
+const port = process.env.PGPORT || '5439';
+const dbName = `mudrlant_mudrlant_${process.pid}`;
+const args = (db, sql, file) => ['-h', host, '-p', port, '-U', 'postgres', '-d', db, '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', ...(file ? ['-f', file] : ['-c', sql])];
+const psql = (db, sql, file) => spawnSync('psql', args(db, sql, file), { encoding: 'utf8' });
+const probe = spawnSync('psql', ['-h', host, '-p', port, '-U', 'postgres', '-d', 'postgres', '-Atc', 'select 1'], { encoding: 'utf8' });
+const available = probe.status === 0;
+
+const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const q = (sql) => { const r = psql(dbName, sql); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+const as = (uid, sql) => psql(dbName, `set role authenticated; select set_config('request.jwt.claim.sub', '${uid || ''}', false); ${sql}`);
+const ok = (r) => { assert.equal(r.status, 0, r.stderr); return r; };
+const json = (r) => JSON.parse(ok(r).stdout.trim().split('\n').pop());
+const denied = (r, re) => { assert.notEqual(r.status, 0, `mělo selhat: ${r.stdout}`); if (re) assert.match(r.stderr, re); return r.stderr; };
+const lit = (v) => `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb`;
+const str = (v) => (v === null || v === undefined ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
+const nest = (uid, h) => q(`insert into bonus_progress (user_id, data, updated_at) values ('${uid}', jsonb_build_object('hnizdo', ${lit(h)}), now() - interval '1 minute')
+    on conflict (user_id) do update set data = excluded.data, updated_at = excluded.updated_at`);
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(new Date());
+
+// Volání správce a hráčů
+const grant = (uid, to, kind, payload, note = null) => as(uid, `select dev_nest_grant(${str(to)}, ${str(kind)}, ${lit(payload)}, ${str(note)});`);
+const offer = (uid, kind, payload, price, mode = 'fixed', hours = null, note = null) =>
+    as(uid, `select dev_market_system_offer(${str(kind)}, ${lit(payload)}, ${lit(price)}, ${str(mode)}, ${hours === null ? 'null' : hours}, ${str(note)});`);
+const item = (kind, payload) => JSON.parse(q(`select nest_admin_item(${str(kind)}, ${lit(payload)})`));
+const inbox = (uid) => json(as(uid, 'select nest_gift_inbox();'));
+const mine = (uid) => json(as(uid, 'select nest_market_mine();'));
+const list = (uid, cls = null) => json(as(uid, `select nest_market_list(${str(cls)}, 0);`));
+const wallet = (uid) => JSON.parse(q(`select nest_market_wallet('${uid}')`));
+
+const fenix = { v: 1, c: { eg: { s: 'ohnive' }, sp: 'fenix', got: '2026-11-01', hatched: '2026-11-03', col: 'duhova', name: 'Fénix', card: 'zlato',
+    kr: { s: { zlato: '2026-11-20' }, o: { e: 'm' }, b: [{ k: 'x', s: 'zlato', d: '2026-11-21' }] }, ke: { e: { d: '2026-11-03', s: 'mechove', t: 'bezna' } },
+    dr: '2026-11-30', od: 'Někdo', w: 'nest', done: { hlad: '2026-12-01' }, ps: 3 } };
+const vejce = { v: 1, c: { eg: { s: 'ovalne-kropenate', c: 'modra' } } };
+const mlady = { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'sycek', hatched: today, gn: 10, done: { hlad: today } } };
+const karta = { v: 1, k: { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' } } };
+
+test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
+    assert.equal(psql('postgres', `create database ${dbName}`).status, 0);
+    t.after(() => psql('postgres', `drop database if exists ${dbName} with (force)`));
+    q(`do $$ begin
+        if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+        if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+    end $$;
+    create schema auth;
+    create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now(), last_sign_in_at timestamptz);
+    create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
+    grant usage on schema auth, public to anon, authenticated;
+    grant execute on function auth.uid() to anon, authenticated;
+    alter default privileges in schema public grant all on tables to anon, authenticated;
+    alter default privileges in schema public grant execute on functions to anon, authenticated, public;`);
+    const schema = path.join(__dirname, '..', 'supabase', 'schema.sql');
+    for (let run = 0; run < 2; run++) ok(psql(dbName, '', schema));
+    q(Array.from({ length: 7 }, (_, i) => `insert into auth.users (id, email, raw_user_meta_data) values ('${id(i + 1)}', 'u${i + 1}@example.com', '{"full_name": "Hráč ${i + 1}"}');`).join('\n'));
+    // 1 správce; 2 dostává dárky; 3 kupuje; 4 a 5 přihazují; 6 hráč bez práv; 7 má plnou schránku
+    q(`insert into dev_admins (user_id) values ('${id(1)}')`);
+    nest(id(1), { base: { f: 100 }, c: {} });
+    nest(id(3), { base: { f: 5000 }, c: {} });
+    nest(id(4), { base: { f: 3000 }, c: {} });
+    nest(id(5), { base: { f: 3000 }, c: {} });
+
+    await t.test('katalog odpovídá nest.js a nest-cards.js, vzácnost jako marketClass', () => {
+        const cat = JSON.parse(q('select nest_admin_catalog()'));
+        const ready = Nest.SPECIES_IDS.filter(Nest.isReadySp);
+        assert.deepEqual(Object.keys(cat.species).sort(), [...ready].sort(), 'jen hotové druhy');
+        for (const sp of ready) {
+            const s = cat.species[sp];
+            assert.equal(s.tier, Nest.SPECIES[sp].tier, `${sp}: vzácnost`);
+            assert.equal(s.adult, Nest.growOf(sp)[5], `${sp}: práh dospělosti`);
+            assert.deepEqual([...s.colors].sort(), [...Nest.colorsFor(sp)].sort(), `${sp}: barvy`);
+            assert.equal(s.season, Boolean(Nest.SPECIES[sp].season), `${sp}: svátek`);
+            assert.equal(s.legend, Nest.giftSpecial({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp }) === 'legend', `${sp}: legenda`);
+        }
+        assert.deepEqual(Object.keys(cat.shapes).sort(), Object.keys(Nest.EGG_SHAPES).sort(), 'tvary vajec');
+        for (const [s, shape] of Object.entries(Nest.EGG_SHAPES)) {
+            assert.deepEqual([cat.shapes[s].tier, cat.shapes[s].sp || '', Boolean(cat.shapes[s].season), Boolean(cat.shapes[s].legend)],
+                [shape.tier, shape.sp || '', Boolean(shape.season), Boolean(shape.legend)], `tvar ${s}`);
+        }
+        assert.deepEqual(cat.egg_colors, Object.keys(Nest.EGG_COLORS));
+        assert.deepEqual(cat.styles, Cards.STYLE_IDS);
+        assert.deepEqual(cat.egg_styles, Cards.EGG_STYLE_IDS);
+        // Každý druh s každým běžným tvarem a super vejce se svým druhem: vzácnost jako nest.js marketClass
+        const pairs = [];
+        for (const sp of ready) for (const s of Object.keys(Nest.EGG_SHAPES)) if (!Nest.EGG_SHAPES[s].sp || Nest.EGG_SHAPES[s].sp === sp) pairs.push([sp, s]);
+        const got = JSON.parse(q(`select jsonb_object_agg(x.sp || '|' || x.s, public.nest_admin_item('tvor', jsonb_build_object('v', 1, 'c',
+            jsonb_build_object('eg', jsonb_build_object('s', x.s), 'sp', x.sp))) ->> 'cls') from (values ${pairs.map(([sp, s]) => `('${sp}', '${s}')`).join(', ')}) as x (sp, s)`));
+        for (const [sp, s] of pairs) assert.equal(got[`${sp}|${s}`], Nest.marketClass({ eg: { s, c: 'kremova' }, sp }), `${sp} z vejce ${s}`);
+    });
+
+    await t.test('obsah od správce přijme aplikace (giftView, marketView, cardFromPayload)', () => {
+        for (const sp of Nest.SPECIES_IDS.filter(Nest.isReadySp)) {
+            const adult = item('tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp, col: Nest.colorsFor(sp).at(-1) } });
+            assert.ok(!adult.error, `${sp}: ${adult.error}`);
+            assert.equal((Nest.giftView(adult.payload) || {}).kind, 'tvor', `${sp}: dospělý jako dárek`);
+            assert.equal((Nest.marketView(adult.payload, 'tvor') || {}).kind, 'tvor', `${sp}: dospělý na burze`);
+            const young = item('mlady', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp, gn: 5 } });
+            assert.equal((Nest.marketView(young.payload, 'mlady') || {}).kind, 'mlady', `${sp}: mladý na burze`);
+            assert.ok(Nest.giftCreature(young.payload, true), `${sp}: mladý s young`);
+            const card = item('karta', { v: 1, k: { sp, s: 'list', c: Nest.colorsFor(sp).at(-1) } });
+            assert.deepEqual(Nest.cardFromPayload(card.payload), { sp, s: 'list', ...(Nest.colorsFor(sp).at(-1) !== 'puvodni' ? { c: Nest.colorsFor(sp).at(-1) } : {}) });
+        }
+        const egg = item('egg', vejce);
+        assert.deepEqual([egg.kind, egg.cls, Nest.giftView(egg.payload).kind, egg.payload.c.w, egg.payload.c.hatched, egg.payload.c.sp], ['egg', 'vzacne', 'egg', 'sklad', '', '']);
+        assert.equal(item('egg', { v: 1, c: { eg: { s: 'perite' } } }).payload.c.sp, 'hipogryf', 'super vejce zná svůj druh');
+        const f = item('tvor', fenix);
+        assert.deepEqual([f.cls, f.payload.c.gn, f.payload.c.w, f.payload.c.col, f.payload.c.name, f.payload.c.eg], ['super', 70, 'forest', 'duhova', 'Fénix', { s: 'ohnive', c: 'kremova' }]);
+        for (const key of ['dr', 'od', 'done', 'ps']) assert.ok(!(key in f.payload.c), `bez ${key}`);
+        assert.ok(!('b' in f.payload.c.kr), 'karta tvora bez burzy');
+        assert.deepEqual(item('mlady', mlady).payload.c.done, { hlad: today }, 'mladý si nese péči');
+        assert.deepEqual(item('karta', { v: 1, k: { sp: 'sycek', s: 'list', c: 'puvodni', o: {} } }).payload, { v: 1, k: { sp: 'sycek', s: 'list' } });
+    });
+
+    await t.test('pomocné funkce a tabulky hráč nevidí; bez dev_admins nic nepošle ani nevystaví', () => {
+        for (const sql of [`select nest_admin_catalog()`, `select nest_admin_item('egg', ${lit(vejce)})`, `select nest_admin_check()`, `select nest_admin_day('"2026-01-01"')`,
+            `select nest_admin_pose('{}')`, `select * from nest_admin_grants`, `select * from nest_market_mudrlant`]) {
+            denied(as(id(6), sql), /permission denied/);
+        }
+        for (const sql of [`select dev_nest_grant('${id(6)}', 'egg', ${lit(vejce)}, null)`, `select dev_market_system_offer('egg', ${lit(vejce)}, '{"f": 10}', 'fixed', null, null)`,
+            `select dev_nest_mudrlant()`, `select dev_nest_grant_cancel('${id(1)}')`, `select dev_market_system_cancel('${id(1)}')`]) {
+            denied(as(id(6), sql), /dev_admins/);
+            denied(as(null, sql), /dev_admins/);
+            denied(psql(dbName, `set role anon; ${sql}`), /permission denied/);
+        }
+        assert.equal(q('select count(*) from nest_admin_grants'), '0');
+        assert.equal(q('select count(*) from nest_market'), '0');
+    });
+
+    await t.test('neplatný obsah odmítne s českou větou', () => {
+        const bad = [
+            ['xyz', vejce, /Druh je egg/],
+            ['egg', { v: 2, c: vejce.c }, /Obsah musí být/],
+            ['egg', { v: 1, c: vejce.c, x: 1 }, /tvar \{ "v": 1, "c"/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'tukan' } }, /nehotový druh: tukan/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' } } }, /potřebuje druh/],
+            ['egg', { v: 1, c: { eg: { s: 'hranate' } } }, /tvar vejce \(eg\.s\): hranate/],
+            ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke', c: 'cerna' } } }, /barva vejce/],
+            ['tvor', { v: 1, c: { eg: { s: 'ohnive' }, sp: 'sycek' } }, /líhne jen fenix/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', gn: 10 } }, /aspoň 70/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'hyl', gn: 21 } }, /aspoň 22/],
+            ['mlady', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', gn: 70 } }, /nejvýš 69/],
+            ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, hatched: today } }, /hatched musí být prázdné/],
+            ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, gn: 3 } }, /Vejce ještě neroste/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', col: 'duhova' } }, /Barva duhova u druhu kalous není/],
+            ['mlady', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', col: 'mesicni' } }, /jen dospělý/],
+            ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, got: '2999-01-01' } }, /got: den/],
+            ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, got: '2026-02-30' } }, /got: den/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', got: '2026-11-02', hatched: '2026-11-01' } }, /hatched: den/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', grown: ['2026-11-01', '2026-11-01'] } }, /grown: nejvýš 120/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', boost: ['den'] } }, /boost: nejvýš 120/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', gn: 70.5 } }, /gn: celé číslo/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', gn: '70' } }, /Špatný typ vlastnosti: gn/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', foo: 1 } }, /nezná vlastnost: foo/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', name: 'x'.repeat(17) } }, /Jméno/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', name: '<b>' } }, /Jméno/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', card: 'zlaty-ram' } }, /styl karty \(card\)/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', kr: { s: { 'zlaty-ram': '2026-11-01' } } } }, /Karta tvora \(kr\)/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', kr: { s: [] } } }, /Karta tvora \(kr\)/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', kr: { r: [{ k: 'd', s: 'mechove' }] } } }, /Karta tvora \(kr\)/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', kr: { r: ['list'] } } }, /Karta tvora \(kr\)/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', kr: { o: { e: 'x' } } } }, /Karta tvora \(kr\)/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', ke: { f1: { s: 'mechove' } } } }, /Karty navíc/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', ke: { e: { s: 'list', l: [{ s: 'nic' }] } } } }, /Karty navíc/],
+            ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', ke: { g: { s: 'list' } } } }, /Karty navíc/],
+            ['karta', { v: 1, k: { sp: 'tukan', s: 'list' } }, /nehotový druh karty: tukan/],
+            ['karta', { v: 1, k: { sp: 'kalous', s: 'zlaty-ram' } }, /styl karty: zlaty-ram/],
+            ['karta', { v: 1, k: { sp: 'kalous', s: 'list', c: 'duhova' } }, /Barva duhova u druhu kalous není/],
+            ['karta', { v: 1, k: { sp: 'kalous', s: 'list', o: { e: 'x' } } }, /Póza karty/],
+            ['karta', { v: 1, k: { sp: 'kalous', s: 'list', x: 1 } }, /Karta nezná vlastnost: x/],
+            ['karta', { v: 1, c: vejce.c }, /Karta má tvar/],
+            ['egg', { v: 1, c: { ...vejce.c, ln: { x: 'y'.repeat(17000) } } }, /16 kB/]
+        ];
+        for (const [kind, payload, re] of bad) denied(grant(id(1), id(2), kind, payload), re);
+        denied(grant(id(1), id(2), 'egg', vejce, 'x'.repeat(201)), /Poznámka/);
+        denied(grant(id(1), id(1).replace(/1$/, '9'), 'egg', vejce), /Příjemce neexistuje/);
+        denied(grant(id(1), null, 'egg', vejce), /Příjemce neexistuje/);
+        denied(offer(id(1), 'tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', gn: 10 } }, { f: 10 }), /aspoň 70/);
+        denied(offer(id(1), 'egg', vejce, { f: 0 }), /Neplatná cena/);
+        denied(offer(id(1), 'egg', vejce, { f: 9 }, 'auction'), /aspoň na 10/);
+        denied(offer(id(1), 'egg', vejce, { f: 10 }, 'fixed', 337), /1 až 336 hodin/);
+        denied(offer(id(1), 'egg', vejce, { f: 10 }, 'swap'), /fixed/);
+        assert.equal(q('select count(*) from nest_admin_grants'), '0');
+        assert.equal(q('select count(*) from nest_market'), '0');
+    });
+
+    let toSelf; let toOther;
+    await t.test('dárek sobě i jinému hráči: ve schránce od Mudrlanta, přijetí jako u dárku od přítele', () => {
+        toSelf = json(grant(id(1), id(1), 'tvor', fenix, 'Na zkoušku'));
+        assert.deepEqual([toSelf.from, toSelf.from_id, toSelf.system, toSelf.kind, toSelf.status, toSelf.to_id, toSelf.note, toSelf.young],
+            ['Mudrlant', null, true, 'tvor', 'sent', id(1), 'Na zkoušku', false]);
+        assert.match(toSelf.creature, /^mudrlant-[0-9a-f]{12}$/);
+        assert.deepEqual([toSelf.payload.c.w, toSelf.payload.c.gn, toSelf.payload.c.name], ['forest', 70, 'Fénix']);
+        toOther = json(grant(id(1), id(2), 'egg', vejce, '  Vítej v Hnízdě!  '));
+        assert.equal(toOther.note, 'Vítej v Hnízdě!');
+        const box = inbox(id(2));
+        assert.deepEqual(box.in.map(g => [g.id, g.from, g.system, g.note, g.from_avatar]), [[toOther.id, 'Mudrlant', true, 'Vítej v Hnízdě!', '🦉']]);
+        assert.deepEqual([box.out, box.back, box.today], [[], [], 0], 'dárek od Mudrlanta se nepočítá do odeslaných');
+        const admin = inbox(id(1));
+        assert.deepEqual([admin.in.map(g => g.id), admin.out, admin.back], [[toSelf.id], [], []], 'správce ho nemá mezi odeslanými (aplikace by tvora odebrala)');
+        // Cizí dárek nejde přijmout ani odmítnout
+        denied(as(id(3), `select nest_gift_claim('${toOther.id}')`), /Dárek neexistuje/);
+        denied(as(id(1), `select nest_gift_claim('${toOther.id}')`), /Dárek neexistuje/);
+        denied(as(id(3), `select nest_gift_decline('${toOther.id}')`), /Dárek neexistuje/);
+        // Přijetí (podruhé týž výsledek) a aplikace: vejce do skladu, od Mudrlanta
+        const claimed = json(as(id(2), `select nest_gift_claim('${toOther.id}')`));
+        assert.deepEqual([claimed.status, claimed.from], ['claimed', 'Mudrlant']);
+        assert.equal(json(as(id(2), `select nest_gift_claim('${toOther.id}')`)).status, 'claimed');
+        const after = inbox(id(2));
+        assert.deepEqual([after.in, after.got.map(g => g.id)], [[], [toOther.id]]);
+        const state = Nest.giftIn(Nest.emptyState(), { id: claimed.id, from: claimed.from, creature: claimed.creature, payload: claimed.payload }, today);
+        assert.ok(state.ok, state.reason);
+        assert.deepEqual([state.state.c[state.id].w, state.state.c[state.id].od, state.state.c[state.id].eg], ['sklad', 'Mudrlant', { s: 'ovalne-kropenate', c: 'modra' }]);
+        const synced = Nest.reconcileGifts(Nest.emptyState(), after, today);
+        assert.deepEqual(synced.got, [state.id], 'druhé zařízení si dárek doplní ze seznamu got');
+        const self = json(as(id(1), `select nest_gift_claim('${toSelf.id}')`));
+        const own = Nest.giftIn(Nest.emptyState(), { id: self.id, from: self.from, creature: self.creature, payload: self.payload }, today);
+        assert.deepEqual([own.state.c[own.id].w, own.state.c[own.id].sp, own.state.c[own.id].col], ['forest', 'fenix', 'duhova']);
+    });
+
+    await t.test('odmítnutí, stažení správcem, přehled a export příjemce bez správce', () => {
+        const declined = json(grant(id(1), id(2), 'mlady', mlady));
+        assert.equal(declined.young, true);
+        assert.equal(json(as(id(2), `select nest_gift_decline('${declined.id}')`)).status, 'declined');
+        assert.equal(json(as(id(2), `select nest_gift_decline('${declined.id}')`)).status, 'declined');
+        denied(as(id(2), `select nest_gift_claim('${declined.id}')`), /vyřízený/);
+        denied(as(id(1), `select dev_nest_grant_cancel('${declined.id}')`), /vyřízený/);
+        const cancelled = json(grant(id(1), id(2), 'karta', karta));
+        assert.deepEqual(cancelled.payload, { v: 1, k: { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' } } });
+        assert.equal(inbox(id(2)).in.length, 1);
+        assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${cancelled.id}')`)).status, 'cancelled');
+        assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${cancelled.id}')`)).status, 'cancelled');
+        assert.equal(inbox(id(2)).in.length, 0, 'stažený dárek ze schránky zmizí');
+        denied(as(id(2), `select nest_gift_claim('${cancelled.id}')`), /vzal zpět/);
+        denied(as(id(2), `select nest_gift_decline('${cancelled.id}')`), /vyřízený/);
+        denied(as(id(1), `select dev_nest_grant_cancel('${toOther.id}')`), /vyřízený/);
+        denied(as(id(1), `select dev_nest_grant_cancel('${id(5)}')`), /neexistuje/);
+        const view = json(as(id(1), 'select dev_nest_mudrlant()'));
+        assert.deepEqual(view.grants.map(g => [g.status, g.to, g.admin]).sort(), [['cancelled', 'Hráč 2', 'Hráč 1'], ['claimed', 'Hráč 1', 'Hráč 1'], ['claimed', 'Hráč 2', 'Hráč 1'], ['declined', 'Hráč 2', 'Hráč 1']]);
+        assert.deepEqual([view.today_grants, view.limits.grants_day], [4, 50]);
+        const data = json(as(id(2), 'select export_my_data()'));
+        assert.equal(data.hnizdo_od_mudrlanta.length, 3);
+        assert.ok(data.hnizdo_od_mudrlanta.every(g => g.to_id === id(2) && !('admin_id' in g)), 'jen moje dárky, bez správce');
+        assert.ok(!JSON.stringify(data).includes(id(1)), 'id správce v exportu není');
+    });
+
+    await t.test('limity dárků: 50 denně na správce, 50 nevyzvednutých u příjemce', () => {
+        q(`insert into nest_admin_grants (admin_id, to_id, creature_id, kind, payload)
+            select '${id(1)}', '${id(7)}', 'mudrlant-x' || n, 'egg', ${lit(vejce)} from generate_series(1, 46) n`);
+        assert.match(denied(grant(id(1), id(3), 'egg', vejce)), /50 dárků/);
+        q(`update nest_admin_grants set created_at = now() - interval '2 days' where to_id = '${id(7)}'`);
+        q(`insert into nest_admin_grants (admin_id, to_id, creature_id, kind, payload) select null, '${id(7)}', 'mudrlant-y' || n, 'egg', ${lit(vejce)} from generate_series(1, 4) n`);
+        assert.match(denied(grant(id(1), id(7), 'egg', vejce)), /50 nevyzvednutých/);
+        ok(grant(id(1), id(3), 'egg', vejce));
+        q(`delete from nest_admin_grants where to_id in ('${id(7)}', '${id(3)}')`);
+    });
+
+    await t.test('nabídka Mudrlanta: v seznamu s prodávajícím Mudrlant, koupě bez prodávajícího, hráč ji nestáhne', () => {
+        const o = json(offer(id(1), 'tvor', fenix, { f: 100 }, 'fixed', 48, 'Na start burzy'));
+        assert.deepEqual([o.seller, o.system, o.mine, o.cls, o.kind, o.mode, o.status, o.note, o.payload.c.name, o.payload.c.nameAt, 'key' in o],
+            ['Mudrlant', true, false, 'super', 'tvor', 'fixed', 'open', 'Na start burzy', '', 0, false]);
+        assert.ok(Math.abs(Date.parse(o.ends_at) - Date.now() - 48 * 3600e3) < 60e3, 'platnost 48 hodin');
+        const adminMine = mine(id(1));
+        assert.deepEqual([adminMine.mine, adminMine.today, adminMine.open], [[], 0, 0], 'do limitů správce se nepočítá');
+        for (const uid of [id(1), id(3), id(6)]) {
+            const rows = list(uid).rows;
+            assert.deepEqual(rows.map(r => [r.id, r.seller, r.system]), [[o.id, 'Mudrlant', true]], `seznam hráče ${uid}`);
+        }
+        assert.deepEqual(list(id(3), 'super').rows.map(r => r.id), [o.id]);
+        assert.deepEqual(list(id(3), 'bezne').rows, []);
+        // Hráč (i správce) ji obyčejně stáhnout nemůže
+        denied(as(id(6), `select nest_market_cancel('${o.id}')`), /Nabídka neexistuje/);
+        denied(as(id(1), `select nest_market_cancel('${o.id}')`), /Nabídka neexistuje/);
+        assert.equal(q(`select status from nest_market where id = '${o.id}'`), 'open');
+        const bought = json(as(id(3), `select nest_market_buy('${o.id}')`));
+        assert.deepEqual([bought.status, bought.seller, bought.system], ['sold', 'Mudrlant', true]);
+        assert.equal(wallet(id(3)).f, 4900, 'kupující zaplatil');
+        for (const uid of [id(1), id(2), id(3), id(4), id(5), id(6)]) assert.ok(!mine(uid).mine.some(r => r.id === o.id), 'peníze nikdo nedostane');
+        const got = mine(id(3)).bought;
+        assert.deepEqual(got.map(r => [r.id, r.seller]), [[o.id, 'Mudrlant']]);
+        const r = Nest.marketBuy(Nest.emptyState(), got[0], today);
+        assert.ok(r.ok, r.reason);
+        assert.deepEqual([r.state.c[r.id].w, r.state.c[r.id].od, r.state.c[r.id].sp, r.state.bz[o.id].f], ['forest', 'Mudrlant', 'fenix', 100]);
+        const history = json(as(id(3), 'select nest_market_history(0)'));
+        assert.deepEqual(history.rows.map(h => [h.role, h.who]), [['bought', 'Mudrlant']]);
+        assert.deepEqual(json(as(id(1), 'select nest_market_history(0)')).rows, [], 'správce v historii nic neprodal');
+        const data = json(as(id(3), 'select export_my_data()'));
+        assert.deepEqual(data.hnizdo_burza.map(k => [k.id, k.system, k.seller_id]), [[o.id, true, null]]);
+        assert.ok(!JSON.stringify(data.hnizdo_burza).includes(id(1)), 'správce v exportu kupujícího není');
+    });
+
+    await t.test('karta a mladý tvor od Mudrlanta; pevná cena po platnosti propadne', () => {
+        const card = json(offer(id(1), 'karta', karta, { f: 50 }));
+        assert.deepEqual([card.cls, card.creature, 'card' in card], ['karta', '', false]);
+        const young = json(offer(id(1), 'mlady', mlady, { f: 20 }, 'fixed', 1));
+        assert.equal(young.cls, 'bezne');
+        assert.deepEqual(json(as(id(3), `select nest_market_buy('${card.id}')`)).payload, { v: 1, k: { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' } } });
+        const bought = mine(id(3)).bought.find(r => r.id === card.id);
+        const r = Nest.marketBuy(Nest.emptyState(), bought, today);
+        assert.deepEqual(r.state.sb[`burza|${card.id}`], { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' }, d: today });
+        q(`update nest_market set ends_at = now() - interval '1 minute' where id = '${young.id}'`);
+        assert.ok(!list(id(3)).rows.some(x => x.id === young.id), 'propadlá není v seznamu');
+        denied(as(id(3), `select nest_market_buy('${young.id}')`), /už neplatí/);
+        const view = json(as(id(1), 'select dev_nest_mudrlant()'));
+        assert.equal(view.offers.find(x => x.id === young.id).status, 'expired');
+        assert.equal(view.offers.find(x => x.id === card.id).buyer, 'Hráč 3');
+    });
+
+    await t.test('dražba Mudrlanta: příhozy, vyhodnocení, stažení správcem i s příhozem', () => {
+        const a = json(offer(id(1), 'egg', vejce, { f: 10 }, 'auction', 24));
+        assert.deepEqual([a.mode, a.cls], ['auction', 'vzacne']);
+        assert.ok(Math.abs(Date.parse(a.ends_at) - Date.now() - 24 * 3600e3) < 60e3);
+        ok(as(id(4), `select nest_market_bid('${a.id}', 10)`));
+        ok(as(id(5), `select nest_market_bid('${a.id}', 20)`));
+        assert.equal(wallet(id(4)).f, 3000, 'přehozený má peříčka zpátky');
+        assert.equal(wallet(id(5)).f, 2980, 'vedoucí má peříčka blokovaná');
+        q(`update nest_market set ends_at = now() - interval '1 minute' where id = '${a.id}'`);
+        const won = mine(id(5)).bought.find(r => r.id === a.id);
+        assert.deepEqual([won.status, won.seller, won.price], ['sold', 'Mudrlant', { f: 20 }]);
+        assert.deepEqual(json(as(id(5), 'select nest_market_history(0)')).rows.map(h => [h.role, h.who]), [['won', 'Mudrlant']]);
+        assert.deepEqual(json(as(id(4), 'select nest_market_history(0)')).rows.map(h => [h.role, h.my_bid]), [['lost', 10]]);
+        assert.equal(json(as(id(1), `select dev_market_system_cancel('${a.id}')`)).status, 'sold', 'prodanou stáhnout nejde');
+        const b = json(offer(id(1), 'tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous' } }, { f: 10 }, 'auction'));
+        assert.ok(Math.abs(Date.parse(b.ends_at) - Date.now() - 72 * 3600e3) < 60e3, 'dražba bez platnosti 72 hodin');
+        ok(as(id(4), `select nest_market_bid('${b.id}', 100)`));
+        assert.equal(wallet(id(4)).f, 2900);
+        denied(as(id(4), `select nest_market_cancel('${b.id}')`), /Nabídka neexistuje/);
+        assert.equal(json(as(id(1), `select dev_market_system_cancel('${b.id}')`)).status, 'cancelled');
+        assert.equal(json(as(id(1), `select dev_market_system_cancel('${b.id}')`)).status, 'cancelled');
+        assert.equal(wallet(id(4)).f, 3000, 'stažená dražba uvolní příhoz');
+        assert.deepEqual(mine(id(4)).bids.filter(r => r.id === b.id), []);
+        denied(as(id(1), `select dev_market_system_cancel('${id(5)}')`), /Nabídka od Mudrlanta neexistuje/);
+        assert.equal(q(`select cancelled_by from nest_market_mudrlant where market_id = '${b.id}'`), id(1));
+    });
+
+    await t.test('limity nabídek: 50 denně na správce, 200 živých nabídek Mudrlanta', () => {
+        q(`insert into nest_market (seller_id, system, offer_key, creature_id, kind, cls, payload, price, price_f, status, mode, ends_at)
+            select null, true, 'mudrlant-z' || n, 'mudrlant-z' || n, 'egg', 'bezne', ${lit(vejce)}, '{"f": 1}', 1, 'cancelled', 'fixed', now() + interval '1 day'
+            from generate_series(1, 200) n`);
+        q(`insert into nest_market_mudrlant (market_id, admin_id) select id, '${id(1)}' from nest_market where offer_key like 'mudrlant-z%' limit 45`);
+        assert.equal(json(as(id(1), 'select dev_nest_mudrlant()')).today_offers, 50);
+        denied(offer(id(1), 'egg', vejce, { f: 10 }), /50 nabídek/);
+        q(`delete from nest_market_mudrlant where market_id in (select id from nest_market where offer_key like 'mudrlant-z%')`);
+        q(`update nest_market set status = 'open' where offer_key like 'mudrlant-z%'`);
+        denied(offer(id(1), 'egg', vejce, { f: 10 }), /200 nabídek/);
+        q(`update nest_market set ends_at = now() - interval '1 minute' where offer_key like 'mudrlant-z%'`);
+        ok(offer(id(1), 'egg', vejce, { f: 10 }));
+        q(`delete from nest_market where offer_key like 'mudrlant-z%'`);
+    });
+
+    await t.test('schéma jde spustit znovu: dárky i nabídky Mudrlanta zůstanou, burza hráčů běží dál', () => {
+        const before = q(`select (select count(*) from nest_admin_grants) || '/' || (select count(*) from nest_market where system) || '/' || (select count(*) from nest_market_mudrlant)`);
+        ok(psql(dbName, '', path.join(__dirname, '..', 'supabase', 'schema.sql')));
+        assert.equal(q(`select (select count(*) from nest_admin_grants) || '/' || (select count(*) from nest_market where system) || '/' || (select count(*) from nest_market_mudrlant)`), before);
+        assert.equal(q(`select schema_version()`), '60');
+        assert.equal(list(id(6)).rows[0].seller, 'Mudrlant');
+        // Nabídka hráče se dál chová postaru (prodávající ji stáhne, v seznamu má své jméno)
+        nest(id(2), { base: { f: 0 }, c: { vejce: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: '', got: '2026-11-01', hatched: '', w: 'sklad' } } });
+        const p = json(as(id(2), `select nest_market_offer('hrac-1', 'egg', 'vejce', null, '{"f": 30}', 'bezne', 'fixed', null)`));
+        assert.deepEqual([p.seller, p.mine, 'system' in p], ['Hráč 2', true, false]);
+        assert.ok(list(id(6)).total >= 2);
+        assert.equal(json(as(id(2), `select nest_market_cancel('${p.id}')`)).status, 'cancelled');
+        denied(as(id(6), `insert into nest_market (seller_id, system, offer_key, creature_id, kind, cls, payload, price) values (null, true, 'x', 'x', 'egg', 'bezne', '{}', '{"f":1}')`), /permission denied/);
+        denied(psql(dbName, `insert into nest_market (seller_id, system, offer_key, creature_id, kind, cls, payload, price) values ('${id(2)}', true, 'x', 'x', 'egg', 'bezne', '{}', '{"f":1}')`), /nest_market_system/);
+    });
+});
+
+// social.js (bez databáze): volání dev_* funkcí, čištění odpovědí a srozumitelné chyby (404 bez bloku 60, účet mimo dev_admins,
+// česká věta ze serveru projde)
+test('social.js: dárek a nabídky od Mudrlanta', async () => {
+    const calls = [];
+    let reply = null;
+    global.self = { MUDRLANT_CONFIG: { supabaseUrl: 'https://proj.supabase.co', supabaseAnonKey: 'anon' }, MudrlantAuth: { accessToken: async () => 'tok' } };
+    global.fetch = async (url, options) => {
+        const name = String(url).split('/rpc/')[1];
+        calls.push({ name, body: options.body ? JSON.parse(options.body) : null });
+        const [status, body] = reply(name);
+        return { ok: status < 300, status, json: async () => body, text: async () => (body === null ? '' : JSON.stringify(body)) };
+    };
+    const file = require.resolve('../social.js');
+    delete require.cache[file];
+    const Social = require(file);
+    const GID = '11111111-2222-4333-8444-555555555555';
+    try {
+        reply = () => [200, { id: GID, key: 'mudrlant-abc', creature: 'mudrlant-abc', kind: 'karta', status: 'sent', from: 'Mudrlant', from_id: null, system: true,
+            note: 'Vítej', young: false, to: 'Hráč 2', to_id: id(2), payload: karta }];
+        const g = await Social.devNestGrant({ to: id(2), kind: 'karta', payload: karta, note: '  Vítej\n v Hnízdě ' });
+        assert.deepEqual(calls.pop(), { name: 'dev_nest_grant', body: { p_to: id(2), p_kind: 'karta', p_payload: karta, p_note: 'Vítej v Hnízdě' } });
+        assert.deepEqual([g.id, g.kind, g.from, g.system, g.note, 'young' in g], [GID, 'karta', 'Mudrlant', true, 'Vítej', false]);
+        await assert.rejects(Social.devNestGrant({ to: id(2), kind: 'drak', payload: karta }), /Neplatný obsah/);
+        await assert.rejects(Social.devNestGrant({ to: 'x y', kind: 'egg', payload: vejce }), /Neplatný hráč/);
+        assert.equal(calls.length, 0, 'neplatný vstup na server nejde');
+        reply = () => [400, { message: 'Barva duhova u druhu kalous není.' }];
+        await assert.rejects(Social.devNestGrant({ to: id(2), kind: 'tvor', payload: fenix }), /Barva duhova u druhu kalous není/);
+        reply = () => [403, { message: 'Dárky a nabídky od Mudrlanta smí posílat jen účet v dev_admins (viz docs/SUPABASE.md).' }];
+        await assert.rejects(Social.devNestGrant({ to: id(2), kind: 'egg', payload: vejce }), /není v dev_admins/);
+        reply = () => [404, { message: 'Could not find the function' }];
+        await assert.rejects(Social.devMarketSystemCancel(GID), /spusť znovu supabase\/schema\.sql/);
+        calls.length = 0;
+        reply = () => [200, { id: GID, creature: 'mudrlant-abc', kind: 'tvor', cls: 'super', mode: 'auction', ends_at: '2026-12-09T10:00:00Z', status: 'open',
+            price: { f: 10 }, payload: fenix, seller: 'Mudrlant', system: true, mine: false, note: 'Start' }];
+        const o = await Social.devMarketSystemOffer({ kind: 'tvor', payload: fenix, price: { f: 10, i: { mech: 0 } }, mode: 'auction', hours: 24, note: 'Start' });
+        assert.deepEqual(calls.pop(), { name: 'dev_market_system_offer', body: { p_kind: 'tvor', p_payload: fenix, p_price: { f: 10 }, p_mode: 'auction', p_hours: 24, p_note: 'Start' } });
+        assert.deepEqual([o.seller, o.mode, o.cls, o.mine], ['Mudrlant', 'auction', 'super', false]);
+        await Social.devMarketSystemOffer({ kind: 'egg', payload: vejce, price: { f: 30 } });
+        assert.deepEqual(calls.pop().body, { p_kind: 'egg', p_payload: vejce, p_price: { f: 30 }, p_mode: 'fixed', p_hours: null, p_note: '' });
+        await assert.rejects(Social.devMarketSystemOffer({ kind: 'egg', payload: vejce, price: { f: 30 }, hours: 400 }), /1 až 336 hodin/);
+        reply = () => [200, { grants: [{ id: GID, kind: 'egg', status: 'cancelled', from: 'Mudrlant', system: true, note: '', to: 'Hráč 2', admin: 'Hráč 1', payload: vejce }],
+            offers: [{ id: GID, kind: 'egg', cls: 'vzacne', status: 'sold', seller: 'Mudrlant', system: true, price: { f: 30 }, payload: vejce, note: 'x', admin: 'Hráč 1', buyer: 'Hráč 3' }],
+            today_grants: 1, today_offers: 2, open_offers: 0, limits: { grants_day: 50, pending: 50, offers_day: 50, offers_open: 200 } }];
+        const view = await Social.devNestMudrlant();
+        assert.deepEqual([view.grants[0].status, view.grants[0].admin, view.offers[0].status, view.offers[0].buyer, view.offers[0].note, view.today_offers, view.limits.offers_open],
+            ['cancelled', 'Hráč 1', 'sold', 'Hráč 3', 'x', 2, 200]);
+        // Schránka: dárek od Mudrlanta si nese system a poznámku, dárek od přítele ne
+        reply = () => [200, { in: [{ id: GID, kind: 'mlady', status: 'sent', from: 'Mudrlant', system: true, note: 'Ahoj', young: true, payload: mlady },
+            { id: GID.replace('1111', '2222'), kind: 'egg', status: 'sent', from: 'Kamarád', from_id: id(4), payload: vejce }], got: [], out: [], back: [], today: 0, limit: 3 }];
+        const box = await Social.nestGiftInbox();
+        assert.deepEqual(box.in.map(r => [r.kind, r.from, r.system, r.note, r.young]), [['mlady', 'Mudrlant', true, 'Ahoj', true], ['egg', 'Kamarád', undefined, undefined, undefined]]);
+    } finally {
+        delete global.self; delete global.fetch; delete require.cache[file];
+    }
+});

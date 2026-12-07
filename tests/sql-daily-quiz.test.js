@@ -1,12 +1,16 @@
 // Kvíz dne v databázi (PostgreSQL 16, schéma 6): jeden pokus na hráče a den (den určuje server, Praha), odpovědi jen po pořadí, body a čas
 // v mezích (příliš rychlá odpověď, body nad maximum, přepsání, přeskočení, cizí den), čas měří i server (zavření aplikace čas nezastaví),
 // limit volání, pořadí dne (top N, moje místo, shoda, nedohrané jen u minulých dnů), pořadí přátel, série, pravidla řádků a oprávnění
-// (hráč nezapíše nic přímo, cizí řádky nevidí, anon nic), jen veřejné údaje profilu, export a smazání účtu. Spouští se jen s psql a serverem
-// (viz tests/sql-rating.test.js), jinak se přeskočí.
+// (hráč nezapíše nic přímo, cizí řádky nevidí, anon nic), jen veřejné údaje profilu, export a smazání účtu; série přes dny zachráněné
+// ochranou série (schéma 61) stejně jako v aplikaci (rewards.js, daily-quiz.js, quiz-streak.js) a pravidla ochrany proti zneužití.
+// Spouští se jen s psql a serverem (viz tests/sql-rating.test.js), jinak se přeskočí.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const DQ = require('../daily-quiz.js');
+const QS = require('../quiz-streak.js');
+const Rewards = require('../rewards.js');
 
 const host = process.env.PGHOST || '/tmp';
 const port = process.env.PGPORT || '5439';
@@ -234,6 +238,147 @@ test('SQL: Kvíz dne', { skip: !available && 'PostgreSQL není dostupný' }, asy
         assert.equal(json(as(B, 'select daily_quiz_state();', '2026-11-11')).streak, 0, 'vynechaný den sérii ukončí');
         // Rozehraný dnešek se do série ještě nepočítá
         assert.equal(json(as(D, 'select daily_quiz_state();')).streak, 0);
+    });
+
+    await t.test('série přes zachráněné dny (schéma 61): jako v aplikaci, nechráněný den sérii ukončí, ochrana nejde zneužít', () => {
+        const [G, H, I, J, K, L, M, N] = [7, 8, 9, 10, 11, 12, 13, 14].map(id);
+        q([G, H, I, J, K, L, M, N].map((uid, i) => `insert into auth.users (id, email, raw_user_meta_data) values ('${uid}', 's${i}@example.com', '{"full_name": "Série ${i}"}');`).join('\n'));
+        const span = (from, to) => { const out = []; for (let day = from; day <= to; day = QS.addDays(day, 1)) out.push(day); return out; };
+        // Dohrané dny přímo v tabulce (jako by je hráč dohrál); zachráněné dny zapisuje aplikace sama do účtu (syncRewards → profiles.rewards)
+        const played = (uid, days) => q(`insert into daily_quiz_results (user_id, day, answered, correct, score, bitmap, time_ms, finished_at)
+            select '${uid}', d, 10, 10, 40, 1023, 30000, now() from unnest(array[${days.map(day => `'${day}'`).join(', ')}]::date[]) d`);
+        const saveRewards = (uid, rewards) => ok(as(uid, `update profiles set rewards = '${JSON.stringify(rewards)}'::jsonb where id = auth.uid();`));
+        const server = (uid, today) => { const s = json(as(uid, 'select daily_quiz_state();', today)); return [s.streak, s.best_streak]; };
+        // Totéž v aplikaci: série DailyQuiz.streakOf a nejdelší úsek QuizStreak.runsOf přes zachráněné dny (rewards.js frozenForQuiz)
+        const client = (days, today, rewards) => {
+            const frozen = Rewards.frozenForQuiz(rewards);
+            const past = days.filter(day => day <= today);
+            return [DQ.streakOf(past, today, frozen), Math.max(0, ...QS.runsOf(new Set(past), new Set(frozen.filter(day => day < today))).map(run => run.length))];
+        };
+        // Automatická ochrana Kvízu dne v aplikaci (rewards.js checkFreeze) postupně po dnech spuštění; vrátí stav a zachráněné dny
+        const freezeRun = (state, days, launches) => {
+            const used = [];
+            for (const today of launches) {
+                const result = Rewards.checkFreeze(state, today, [{ id: 'kviz-dne', ok: (day) => days.includes(day) }]);
+                state = result.state;
+                if (result.used) used.push(result.day);
+            }
+            return { state, used };
+        };
+
+        // Jeden zachráněný den: 13. 11. vynechán, aplikace 14. 11. ráno použila ochranu (série 3 dny) a den zapsala do frozenQuiz
+        const g = [...span('2026-11-10', '2026-11-12'), ...span('2026-11-14', '2026-11-19')];
+        played(G, g);
+        assert.deepEqual(server(G, '2026-11-20'), [6, 6], 'dřív: vynechaný den sérii přerušil');
+        const gs = freezeRun({ ...Rewards.empty(), freezes: 1 }, g, ['2026-11-14']);
+        assert.deepEqual([gs.used, gs.state.frozenQuiz, gs.state.freezes], [['2026-11-13'], ['2026-11-13'], 0]);
+        saveRewards(G, Rewards.payload(gs.state));
+        assert.deepEqual(server(G, '2026-11-20'), [9, 9], 'zachráněný den sérii nepřeruší a do délky se nepočítá');
+        assert.deepEqual(server(G, '2026-11-20'), client(g, '2026-11-20', gs.state), 'stejně jako aplikace');
+        const board = json(as(G, 'select daily_quiz_board();', '2026-11-20'));
+        assert.deepEqual([board.streak, board.best_streak], [9, 9], 'pořadí dne má stejnou sérii');
+        // Nechráněný vynechaný den (20. 11.) sérii ukončí, nejlepší zůstane
+        assert.deepEqual(server(G, '2026-11-21'), [0, 9]);
+        assert.deepEqual(client(g, '2026-11-21', gs.state), [0, 9]);
+        // Nesmysly v seznamech nic nerozbijí; odehraný den v seznamu se počítá jen jednou; dnešek ani budoucnost zachránit nejde
+        saveRewards(G, { ...Rewards.payload(gs.state), frozen: 'x', frozenQuiz: ['2026-02-30', '2026-04-31', 'zitra', 5, { a: 1 }, null, '2026-11-13', '2026-11-14', '2026-11-20', '2026-11-21'] });
+        assert.deepEqual(server(G, '2026-11-20'), [9, 9]);
+        assert.equal(q(`select string_agg(saved_day::text, ',' order by saved_day) from daily_quiz_saved_days('${G}', '2026-11-20')`), '2026-11-13',
+            'platí jen 13. 11.: 14. 11. je odehraný, 20. 11. je dnešek a 21. 11. budoucnost');
+
+        // Dva vynechané dny po sobě: hráč měl obě ochrany a aplikaci otevřel i ve vynechaný den; pak další dva do včerejška
+        const h = [...span('2026-11-10', '2026-11-13'), ...span('2026-11-16', '2026-11-19')];
+        played(H, h);
+        const hs = freezeRun({ ...Rewards.empty(), freezes: Rewards.MAX_FREEZES }, h, ['2026-11-15', '2026-11-16']);
+        assert.deepEqual(hs.used, ['2026-11-14', '2026-11-15']);
+        saveRewards(H, Rewards.payload(hs.state));
+        assert.deepEqual(server(H, '2026-11-20'), [8, 8]);
+        assert.deepEqual(server(H, '2026-11-20'), client(h, '2026-11-20', hs.state));
+        // Mezitím nové ochrany (truhla): 21. a 22. 11. ráno zachrání 20. a 21. 11., série do včerejška trvá
+        const hs2 = freezeRun({ ...hs.state, freezes: Rewards.MAX_FREEZES }, h, ['2026-11-21', '2026-11-22']);
+        assert.deepEqual(hs2.used, ['2026-11-20', '2026-11-21']);
+        saveRewards(H, Rewards.payload(hs2.state));
+        assert.deepEqual(server(H, '2026-11-22'), [8, 8]);
+        assert.deepEqual(server(H, '2026-11-22'), client(h, '2026-11-22', hs2.state));
+        // Třetí vynechaný den bez ochrany sérii ukončí
+        assert.deepEqual(server(H, '2026-11-23'), [0, 8]);
+        assert.deepEqual(client(h, '2026-11-23', hs2.state), [0, 8]);
+
+        // Zneužití: seznam zapsaný přímo do účtu (PATCH profiles.rewards) víc, než by aplikace dovolila
+        const i = span('2026-11-01', '2026-11-05');
+        played(I, [...i, '2026-11-09']);
+        // Tři vynechané dny po sobě: aplikace s plným počtem ochran (MAX_FREEZES) zachrání jen první dva
+        assert.deepEqual(freezeRun({ ...Rewards.empty(), freezes: Rewards.MAX_FREEZES }, i, ['2026-11-07', '2026-11-08', '2026-11-09']).used, ['2026-11-06', '2026-11-07']);
+        saveRewards(I, { frozenQuiz: ['2026-11-06', '2026-11-07', '2026-11-08'] });
+        assert.deepEqual(server(I, '2026-11-10'), [1, 5], 'mezeru tří dnů ochrana nepřeklene');
+        // Každý den do konce měsíce v obou seznamech: bez hraní série vydrží nejvýš 2 dny, pak skončí
+        saveRewards(I, { frozenQuiz: span('2026-11-06', '2026-11-30'), frozen: span('2026-10-01', '2026-11-30') });
+        assert.deepEqual(server(I, '2026-11-07'), [5, 5]);
+        assert.deepEqual(server(I, '2026-11-08'), [5, 5]);
+        assert.deepEqual(server(I, '2026-11-09'), [1, 5]);
+        assert.deepEqual(server(I, '2026-11-20'), [0, 5]);
+        // Jen zachráněné dny bez hraní nedají nic
+        saveRewards(N, { frozenQuiz: span('2026-09-01', '2026-11-19'), frozen: span('2026-09-01', '2026-11-19') });
+        assert.deepEqual(server(N, '2026-11-20'), [0, 0]);
+        // Chrání se jen série aspoň 3 dnů (rewards.js MIN_PROTECTED): po dvou dnech aplikace ochranu nepoužije a server ji nevezme
+        const j = ['2026-11-01', '2026-11-02', '2026-11-04'];
+        played(J, j);
+        assert.equal(Rewards.MIN_PROTECTED, 3);
+        assert.deepEqual(freezeRun({ ...Rewards.empty(), freezes: 1 }, j, ['2026-11-04']).used, []);
+        saveRewards(J, { frozenQuiz: ['2026-11-03'] });
+        assert.deepEqual(server(J, '2026-11-05'), [1, 2]);
+        // Starý seznam frozen (do 22. 11. 2026 jedna ochrana pro všechny série, podmínku mohla splnit jiná série) platí jako v aplikaci
+        saveRewards(J, { frozen: ['2026-11-03'] });
+        assert.deepEqual(server(J, '2026-11-05'), [3, 3]);
+        assert.deepEqual(server(J, '2026-11-05'), client(j, '2026-11-05', { frozen: ['2026-11-03'] }));
+        // Ze seznamu platí posledních 90 dnů jako v aplikaci (rewards.js parse): starší den vypadne
+        const k = ['2026-06-01', '2026-06-02', '2026-06-03', '2026-06-05'];
+        played(K, k);
+        saveRewards(K, { frozenQuiz: ['2026-06-04'] });
+        assert.deepEqual(server(K, '2026-06-06'), [4, 4]);
+        const long = { frozenQuiz: ['2026-06-04', ...span('2026-06-10', '2026-09-17')] };
+        saveRewards(K, long);
+        assert.deepEqual(server(K, '2026-06-06'), [1, 3]);
+        assert.deepEqual(server(K, '2026-06-06'), client(k, '2026-06-06', long));
+
+        // Milník série pro Ankh vzkříšení (conquest_revive_streak): 7 dní se zachráněným dnem dá Ankh, bez ochrany jen 4 dny a nic
+        const finish = (uid) => { start(uid); let res = null; for (let idx = 0; idx < 10; idx++) res = json(answer(uid, idx, true, 4)); return res; };
+        const l = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-05', '2026-11-06', '2026-11-07'];
+        played(L, l);
+        played(M, l);
+        saveRewards(L, Rewards.payload(freezeRun({ ...Rewards.empty(), freezes: 1 }, l, ['2026-11-05']).state));
+        const withSaved = finish(L);
+        assert.deepEqual([withSaved.streak, withSaved.revive_item && withSaved.revive_item.source, withSaved.revive_item && withSaved.revive_item.at], [7, 'daily-streak', 7]);
+        const without = finish(M);
+        assert.deepEqual([without.streak, without.revive_item], [4, undefined]);
+
+        // Výsledek není nikdy menší než dřívější výpočet bez ochrany (blok 7) – pro všechny hráče a několik dnů
+        const compared = q(`with pairs as (
+                select u.user_id, t.today from (select distinct user_id from daily_quiz_results) u
+                cross join unnest(array['2026-06-06', '2026-11-05', '2026-11-08', '2026-11-10', '2026-11-20', '2026-11-22']::date[]) t (today)
+            ), runs as (
+                select x.user_id, x.today, max(x.day) as last_day, count(*)::integer as len
+                from (select p.user_id, p.today, r.day, r.day - (row_number() over (partition by p.user_id, p.today order by r.day))::integer as grp
+                    from pairs p join daily_quiz_results r on r.user_id = p.user_id and r.answered > 0
+                        and (r.finished_at is not null or r.day < p.today) and r.day <= p.today) x
+                group by x.user_id, x.today, x.grp
+            ), old as (
+                select p.user_id, p.today,
+                    coalesce((select k.len from runs k where k.user_id = p.user_id and k.today = p.today and k.last_day >= p.today - 1 order by k.last_day desc limit 1), 0) as streak,
+                    coalesce((select max(k.len) from runs k where k.user_id = p.user_id and k.today = p.today), 0) as best
+                from pairs p
+            )
+            select count(*) filter (where n.streak < o.streak or n.best < o.best) || ':' || count(*) filter (where n.streak > o.streak or n.best > o.best)
+            from old o cross join lateral daily_quiz_streaks(o.user_id, o.today) n`);
+        const [smaller, longer] = compared.split(':').map(Number);
+        assert.equal(smaller, 0, 'nikdy menší');
+        assert.ok(longer > 0, 'se zachráněnými dny delší');
+
+        // Pomocné funkce přes API volat nejde
+        for (const sql of [`select * from daily_quiz_saved_days('${G}', '2026-11-20');`, `select daily_quiz_bridged('2026-11-01', '2026-11-03', 5, '{}', '{}');`]) {
+            denied(as(G, sql), /permission denied/, sql);
+            denied(as(null, sql, DAY, 'anon'), /permission denied/, `anon: ${sql}`);
+        }
     });
 
     await t.test('export dat obsahuje Kvíz dne (jen vlastní) a smazání účtu ho smaže', () => {

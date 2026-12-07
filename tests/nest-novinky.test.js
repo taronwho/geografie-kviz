@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
 const Photo = require('../nest-photo.js');
+const { readSource } = require('./source-read.js');
 
 const DAY = '2026-11-20';
 const WINTER = '2026-12-15';
@@ -330,7 +331,7 @@ test('vlastní obrázky nových věcí: žádný zástupný, zdroj i WebP existu
         assert.ok(fs.existsSync(path.join(ROOT, 'branding', 'hnizdo', `predmet-${id}.png`)), `zdroj predmet-${id}.png`);
     }
     // Karty Navíc (voda, učení, úklid), cedulka Foťáku a nepořádek: vlastní obrázky v nest-ui.js
-    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    const ui = readSource('nest-ui.js');
     for (const name of ['predmet-miska-vody', 'predmet-otazka', 'predmet-kostet', 'ikona-fotak', 'hnizdo-neporadek']) {
         assert.ok(ui.includes(`'${name}'`) || ui.includes(`/${name}.webp`), `nest-ui.js kreslí ${name}`);
         assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'hnizdo', `${name}.webp`)), `icons/hnizdo/${name}.webp`);
