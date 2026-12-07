@@ -126,7 +126,9 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             return { tvor: style('tvor'), raptor: style('raptor'), drak: style('drak'), axo: style('axo'), kal: style('kal'), override: C.styleOf(N.cardData(own, 'kal', day)), unknown: C.styleOf({ ...N.cardData(s, 'kal', day), card: 'neznamy-styl' }) };
         }, DAY);
         // Mládě (tvor) má do dospělosti náhled v jednom ze Základních stylů (oddíl 24, Cards.previewStyle)
-        assert.deepEqual(defaults, { tvor: 'louka', raptor: 'souhvezdi', drak: 'folie', axo: 'folie', kal: 'list', override: 'kronika', unknown: 'list' });
+        // Mládě má náhledový styl ze základních stylů podle id (Cards.previewStyle); se sadou základních stylů se mění, proto se počítá
+        assert.deepEqual(defaults, { tvor: Nest.Cards.previewStyle('tvor'), raptor: 'souhvezdi', drak: 'folie', axo: 'folie', kal: 'list', override: 'kronika', unknown: 'list' });
+        assert.ok(Nest.Cards.stylesIn('zakladni').includes(defaults.tvor), 'náhled mláděte je základní styl');
         // Kreslení všech stylů a pixely: rozměr, styl, nakreslený tvor, načtená písma, barva pozadí v rohu a pestrost uprostřed
         const runs = [['tvor', 'list'], ['raptor', 'cokolada'], ['raptor', 'souhvezdi'], ['axo', 'kronika'], ['drak', 'folie']];
         for (const [id, style] of runs) {

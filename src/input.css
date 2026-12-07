@@ -3541,6 +3541,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-book-tab:focus-visible { outline: 3px solid #e0a23a; outline-offset: -3px; }
 .hn-book-tab-new { color: #4a3216; text-shadow: 0 1px 0 rgb(255 255 255 / 0.5); background-color: #efe2c4; background-image: linear-gradient(180deg, rgb(255 251 240 / 0.6), rgb(225 205 165 / 0.5)), url(icons/hnizdo/album-list.webp); background-size: auto, 200px; background-blend-mode: normal, multiply; }
 .hn-book-tab-new::before { background: repeating-linear-gradient(90deg, rgb(150 110 60 / 0.6) 0 4px, transparent 4px 7px); filter: none; }
+/* Úzký telefon (360 px): menší okraje pruhu a záložek, ať se výchozí záložky vejdou bez posouvání do strany (víc vlastních alb se posouvá) */
+@media (max-width: 370px) {
+    .hn-book-tabs { padding: 0 0.55rem; }
+    .hn-book-tab { padding: 0.45rem 0.6rem 0; }
+}
 .hn-tab-drop { transform: translateY(-3px) scale(1.06); box-shadow: 0 0 0 2px #f0c04a, 0 0 16px 2px rgb(255 205 90 / 0.75); z-index: 1; }
 /* Desky: kůže, tmavší hřbet vlevo, prošití a mosazné rohy */
 .hn-book-cover {
