@@ -200,6 +200,24 @@ const openNest = async (tab) => {
 // Hláška, která odpovídá vzoru (jiné hlášky hry mezitím nevadí)
 const toast = (tab, re) => tab.waitForFunction((src) => { const el = document.getElementById('toast'); const text = el ? el.textContent.trim() : ''; return new RegExp(src).test(text) ? text : false; }, re.source).then(h => h.jsonValue());
 const lastCall = (db, name) => [...db.calls].reverse().find(c => c.name === name);
+// Skutečná karta (nest-burza-karta-ui.js): malá karta nakreslená, klepnutí ji zvětší s otáčením, vodoznak mark ('' = bez vodoznaku)
+const cardZoom = async (tab, sel, mark, label) => {
+    await tab.waitForSelector(`${sel}[data-kn-drawn="1"] [data-kn-img] img`, { timeout: 20000 });
+    if (mark) await tab.waitForSelector(`${sel}[data-kn-marked="${mark}"] [data-kn-mark="${mark}"] .hn-kn-mark-band`);
+    else assert.equal(await tab.$(`${sel}[data-kn-marked]`), null, `${label}: bez vodoznaku`);
+    const key = await tab.getAttribute(sel, 'data-kn-open');
+    await tab.click(sel);
+    const zoom = `#dialog-overlay [data-kn-zoom="${key}"]`;
+    await tab.waitForSelector(`${zoom} [data-zoom-box] img[data-card-preview]`, { timeout: 20000 });
+    if (mark) assert.ok(await tab.$(`${zoom} [data-zoom-box] [data-kn-mark="${mark}"]`), `${label}: vodoznak i ve zvětšení`);
+    const card = await (await tab.$(`${zoom} [data-zoom-card]`)).boundingBox();
+    await tab.mouse.move(card.x + card.width / 2, card.y + card.height / 2);
+    await tab.mouse.down();
+    await tab.mouse.move(card.x + card.width / 2 + 60, card.y + card.height / 2, { steps: 6 });
+    await tab.mouse.up();
+    assert.ok(await tab.$eval(`${zoom} [data-zoom-card]`, el => Number(el.dataset.spinDeg || 0) > 0), `${label}: karta se otáčí`);
+    return zoom;
+};
 
 test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -240,6 +258,8 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.fill('#mudr-note', 'Díky za hraní');
             await tab.waitForSelector('#dialog-overlay [data-mudr-preview="tvor"]');
             assert.match(await tab.textContent('#dialog-overlay [data-mudr-preview]'), /Plamínek[^]*Super vzácné[^]*karta/);
+            // Vedle tvora jeho karta (styl Zlato, mrknutí) s vodoznakem Náhled
+            await tab.waitForSelector('#dialog-overlay [data-mudr-preview="tvor"] [data-mudr-tvor-card][data-kn-s="zlato"][data-kn-marked="nahled"]');
             await assertFits(tab, `${label}: Dárek, dospělý s kartou`);
             await noDots(tab, `${label}: Dárek, dospělý`);
             await shot(tab, `darek-tvor-${sfx}`);
@@ -260,6 +280,18 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-mudr-kind="karta"]');
             await tab.waitForSelector('#dialog-overlay [data-mudr-preview="karta"] [data-mudr-card]');
             await assertFits(tab, `${label}: Dárek, karta`);
+            // Náhled je skutečná karta s vodoznakem Náhled; klepnutí ji zvětší s otáčením, Escape zavře jen kartu
+            const zoomed = await cardZoom(tab, '#dialog-overlay [data-mudr-preview="karta"] [data-kn-open]', 'nahled', `${label}: Dárek, karta`);
+            await assertFits(tab, `${label}: Dárek, zvětšená karta`);
+            await shot(tab, `darek-karta-zvetseni-${sfx}`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector(zoomed, { state: 'detached' });
+            assert.ok(await tab.$('#dialog-overlay [data-mudrlant="gift"]'), 'Escape nechal okno Od Mudrlanta');
+            // Jiný styl a barva: náhled se překreslí na novou kartu
+            const oldKey = await tab.getAttribute('#dialog-overlay [data-mudr-preview="karta"] [data-kn-open]', 'data-kn-open');
+            await tab.selectOption('#mudr-card', 'list');
+            await tab.waitForFunction((old) => { const el = document.querySelector('#dialog-overlay [data-mudr-preview="karta"] [data-kn-open]'); return el && el.dataset.knOpen !== old && el.dataset.knS === 'list'; }, oldKey);
+            await shot(tab, `darek-karta-${sfx}`);
             // Jiný účet: bez platného id se nic nepošle
             await tab.selectOption('#mudr-to', 'other');
             await tab.fill('#mudr-other', 'neplatne');
@@ -272,6 +304,9 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             // Burza: dražba pod 10 peříček neprojde; 80 peříček a větvičky, dražba na 24 hodin
             await tab.click('#dialog-overlay [data-mudr-tab="market"]');
             await tab.waitForSelector('#dialog-overlay [data-mudrlant="market"] [data-mudr-market]');
+            // Na kartě Burza stejný náhled karty (karta zůstala vybraná)
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="market"] [data-mudr-preview="karta"] [data-kn-open][data-kn-marked="nahled"]');
+            await assertFits(tab, `${label}: Burza, karta`);
             await tab.click('#dialog-overlay [data-mudr-kind="egg"]');
             // Pevná cena od Mudrlanta platí bez časového omezení: místo hodin Neomezeně
             assert.equal(await tab.getAttribute('#dialog-overlay [data-mudr-mode="fixed"]', 'aria-pressed'), 'true');
@@ -353,6 +388,12 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_SYS}"]`), /Od Mudrlanta[^]*Prodává: Mudrlant/);
             assert.doesNotMatch(await tab.textContent(`#dialog-overlay [data-market-item="${M_SYS}"]`), /Platí do/);
             assert.ok(await tab.$(`#dialog-overlay [data-market-item="${M_AUC}"] [data-market-system]`), 'i dražba má štítek');
+            // Karta od Mudrlanta na burze: skutečná karta s vodoznakem Na prodej, zvětšení s otáčením
+            const sysZoom = await cardZoom(tab, `#dialog-overlay [data-market-item="${M_SYS}"] [data-kn-open="burza|${M_SYS}"]`, 'prodej', `${label}: karta od Mudrlanta`);
+            await assertFits(tab, `${label}: zvětšená karta od Mudrlanta`);
+            await shot(tab, `nabidky-karta-zvetseni-${sfx}`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector(sysZoom, { state: 'detached' });
             await assertFits(tab, `${label}: Nabídky`);
             await noDots(tab, `${label}: Nabídky`);
             await shot(tab, `nabidky-${sfx}`);
@@ -368,6 +409,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_YOUNG}"]`), /Jiskra[^]*Od: Mudrlant[^]*Dárek od Mudrlanta[^]*„Vítej v Hnízdě!“/);
             assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_CARD}"]`), /Karta: Kalous, [^]*Od: Mudrlant/);
             assert.ok(await tab.$(`#dialog-overlay [data-gift-item="${G_CARD}"] [data-mcard]`), 'náhled karty');
+            assert.ok(await tab.$(`#dialog-overlay [data-gift-item="${G_CARD}"] [data-kn-open="burza|${G_CARD}"]:not([data-kn-marked])`), 'dárek: skutečná karta bez vodoznaku');
             await assertFits(tab, `${label}: Dárky od Mudrlanta`);
             await noDots(tab, `${label}: Dárky`);
             await shot(tab, `darky-${sfx}`);

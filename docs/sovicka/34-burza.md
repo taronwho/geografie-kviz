@@ -65,6 +65,16 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     je v úschově (`kr.b` u tvora, `state.sbb` u sbírky; záznam `{ k, d, sd, z | p }`, sloučení podle klíče), není vidět a vrátí se po
     stažení nebo propadnutí. Tvor s kartou na burze nejde prodat, darovat ani vyměnit. Luxusní a karty od Vzácné výš se potvrzují
     zaškrtnutím. Kupující dostane kartu do Sbírky karet pod klíčem `burza|<id nabídky>` s původem **„Z burzy“** (karta i album).
+  - **Skutečná karta v Burze** (přání hráče 7. 12. 2026, `nest-burza-karta-ui.js`): karta na prodej má v Nabídkách, Moje, Přihodit
+    a Historii zmenšenou hotovou kartu (stejná data jako ve Sbírce karet: `Nest.sbCardData` pod klíčem `burza|<id nabídky>`, takže
+    styl, barva, póza i sériové číslo sedí s tím, co hráč koupí), v kroku **Koupit?** velkou s větou „Klepnutím kartu zvětšíš
+    a otočíš.“ Klepnutí kartu zvětší ve stejném okně jako vyjmutou kartu v albu (`Binder.zoomHtml`, otáčení `Tilt.zoom`, živé
+    vrstvy nejvzácnějších stylů); Zavřít nebo Escape vrátí Burzu. Karty na burze mají vodoznak **Na prodej**: šikmý průsvitný
+    pruh přes obrázek tvora (jméno nahoře a údaje dole zůstanou vidět), jen vrstva CSS nad lícem (`.hn-kn-mark`), do obrázku
+    karty se nekreslí, takže koupená karta ve Sbírce karet ho nemá. Malé karty se kreslí líně (až k nim seznam dojede, jedna po
+    druhé v nečinnosti), zmenšené obrázky drží mezipaměť po dobu běhu aplikace; do nakreslení zástupce s tvorem. Stejnou kartu
+    bez vodoznaku mají dárky s kartou (Kamarádi › Dárky, Historie › Kamarádi), výměny karet (řádek, potvrzení Dáš ⇄ Dostaneš)
+    a výběr vlastní karty k výměně či na burzu (uvnitř tlačítka výběru jen obrázek bez zvětšení).
   - **Dražba**: v potvrzení **Pevná cena / Dražba**, délka **1, 3 nebo 7 dní**, vyvolávací cena (peříčka aspoň 10 a volitelně
     věci). Příhozy jen v peříčkách: aspoň vyvolávací cena, pak aspoň o 5 % a nejméně o 10 nad nejvyšší (`Nest.minBid`). Příhoz drží
     peříčka (server je odečte v `nest_market_wallet`, klient v `state.bh`, snímek ze serveru), přehození je hned uvolní. Do vlastní

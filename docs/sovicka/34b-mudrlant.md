@@ -66,7 +66,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     do mého účtu ze zkoušky. Hráč mimo `dev_admins` nic z toho nevidí.
   - **Okno Od Mudrlanta** má záložky **Dárek**, **Burza** a **Přehled**. Dárek a Burza sdílejí skládačku: vejce, dospělý, mladý tvor
     či karta, výběry (tvar a barva vejce, druh, barva tvora z `colorsFor`, fáze mladého 1 až 4, jméno, styl a póza karty; póza
-    Křídla jen u druhu, který ji má) a náhled. Obsah sestaví `Nest.mudrlantBuild` ve tvaru, který přijme `nest_admin_item`
+    Křídla jen u druhu, který ji má) a náhled (u karty a u tvora s kartou skutečná karta s vodoznakem **Náhled**, klepnutí ji
+    zvětší s otáčením jako v Burze, `nest-burza-karta-ui.js`; v Přehledu karta nabídky s vodoznakem Na prodej, karta dárku bez). Obsah sestaví `Nest.mudrlantBuild` ve tvaru, který přijme `nest_admin_item`
     (dospělý má růst na práh, mladý podle fáze pod prahem, vejce bez růstu). Dárek: komu (můj účet, přítel ze seznamu, jiné id
     účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka a kterýkoli předmět z Hnízda (od 7. 12. 2026 výběr po
     skupinách, počet a +, nejvýš 6 druhů, klepnutí na dlaždici věc odebere; dřív 8 věcí z obchůdku a nejvýš 3 druhy, viz
