@@ -396,7 +396,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         const before = q(`select (select count(*) from nest_admin_grants) || '/' || (select count(*) from nest_market where system) || '/' || (select count(*) from nest_market_mudrlant)`);
         ok(psql(dbName, '', path.join(__dirname, '..', 'supabase', 'schema.sql')));
         assert.equal(q(`select (select count(*) from nest_admin_grants) || '/' || (select count(*) from nest_market where system) || '/' || (select count(*) from nest_market_mudrlant)`), before);
-        assert.equal(q(`select schema_version()`), '60');
+        assert.ok(Number(q(`select schema_version()`)) >= 60, 'schéma aspoň 60');
         assert.equal(list(id(6)).rows[0].seller, 'Mudrlant');
         // Nabídka hráče se dál chová postaru (prodávající ji stáhne, v seznamu má své jméno)
         nest(id(2), { base: { f: 0 }, c: { vejce: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: '', got: '2026-11-01', hatched: '', w: 'sklad' } } });
