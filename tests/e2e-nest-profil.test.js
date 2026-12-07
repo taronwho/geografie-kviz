@@ -260,7 +260,7 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         await tab.click('[data-action="nest-owl"][data-id="drak"]');
         await tab.waitForSelector(`${profile('drak')}[data-tab="o"]`);
         assert.equal(await tab.textContent('#dialog-title'), 'Uhlík');
-        assert.match(await tab.textContent('#dialog-overlay [data-profile-hero]'), /Dráček · pohádkový tvor/);
+        assert.match(await tab.textContent('#dialog-overlay [data-profile-hero]'), /Dráček [♂♀] · pohádkový tvor/);
         assert.match(await tab.textContent('#dialog-overlay [data-profile-hero]'), /Dospělý · v Sovím lese/);
         assert.match(await tab.textContent('#dialog-overlay [data-profile-hero] [data-nest-color="kostliva"]'), /Kostlivá/);
         assert.match(await tab.textContent('#dialog-overlay [data-profile-panel="o"]'), /Znamení úplňku/);

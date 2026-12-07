@@ -3541,6 +3541,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-book-tab:focus-visible { outline: 3px solid #e0a23a; outline-offset: -3px; }
 .hn-book-tab-new { color: #4a3216; text-shadow: 0 1px 0 rgb(255 255 255 / 0.5); background-color: #efe2c4; background-image: linear-gradient(180deg, rgb(255 251 240 / 0.6), rgb(225 205 165 / 0.5)), url(icons/hnizdo/album-list.webp); background-size: auto, 200px; background-blend-mode: normal, multiply; }
 .hn-book-tab-new::before { background: repeating-linear-gradient(90deg, rgb(150 110 60 / 0.6) 0 4px, transparent 4px 7px); filter: none; }
+/* Úzký telefon (360 px): menší okraje pruhu a záložek, ať se výchozí záložky vejdou bez posouvání do strany (víc vlastních alb se posouvá) */
+@media (max-width: 370px) {
+    .hn-book-tabs { padding: 0 0.55rem; }
+    .hn-book-tab { padding: 0.45rem 0.6rem 0; }
+}
 .hn-tab-drop { transform: translateY(-3px) scale(1.06); box-shadow: 0 0 0 2px #f0c04a, 0 0 16px 2px rgb(255 205 90 / 0.75); z-index: 1; }
 /* Desky: kůže, tmavší hřbet vlevo, prošití a mosazné rohy */
 .hn-book-cover {
@@ -3787,6 +3792,43 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-pf-sticky { position: sticky; bottom: -1.25rem; z-index: 20; margin-left: -1.25rem; margin-right: -1.25rem; margin-bottom: -1.25rem; padding: 0.5rem 1.25rem 1.25rem; background-color: #f7f6f3; }
 /* Okno Víc: šest stejně velkých dlaždic */
 .hn-vic-tile { min-height: 6.6rem; }
+/* Oddíl 37 (nest-par-ui.js): srdíčko mezi párem v Sovím lese (procenta voliéry 9 : 14, mezi sovami na větvích 1 a 2, 3 a 4,
+   5 a 6), srdíčko u páru na kartičce a v rodokmenu, obrázek rodiče v okně Rodokmen a rodič na návštěvě v hnízdě */
+.hn-pair-heart { width: 7%; aspect-ratio: 1 / 1; color: #e2486b; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55)); }
+.hn-pair-heart svg, .hn-pair-ico svg { fill: currentColor; }
+.hn-pair-0 { left: 47.5%; top: 14.3%; }
+.hn-pair-1 { left: 48%; top: 34.4%; }
+.hn-pair-2 { left: 46.5%; top: 56.3%; }
+.hn-pair-ico { color: #d9365c; }
+.hn-ped-pic { width: 3.5rem; height: 3.5rem; }
+.hn-visit { -webkit-tap-highlight-color: transparent; }
+.hn-visit:focus-visible { outline: 3px solid #c98a1a; outline-offset: 2px; border-radius: 1rem; }
+.hn-visit-out { pointer-events: none; }
+.hn-visit-blink { opacity: 0; }
+.hn-visit-gift { right: 2%; top: 8%; width: 30%; height: 30%; }
+@media (prefers-color-scheme: dark) {
+    .hn-pair-ico { color: #fb7f9c; }
+}
+@media (max-height: 770px) {
+    .hn-ped-pic { width: 3rem; height: 3rem; }
+}
+.fit-short .hn-ped-pic { width: 3rem; height: 3rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-pair-heart { animation: hn-pair-beat 2.4s ease-in-out infinite; }
+    .hn-visit-in { animation: hn-visit-in 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+    .hn-visit-bob { animation: hn-visit-bob 3.2s ease-in-out 0.9s infinite; }
+    .hn-visit-blink { animation: hn-visit-blink 4.6s steps(1, end) 1.2s infinite; }
+    .hn-visit-out .hn-visit-in { animation: hn-visit-out 0.7s ease-in both; }
+    .hn-visit-gift { animation: hn-pair-beat 1.8s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hn-visit-out { visibility: hidden; }
+}
+@keyframes hn-pair-beat { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.14); } 60% { transform: scale(1.02); } }
+@keyframes hn-visit-in { from { transform: translate(-70%, -40%) scale(0.8); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes hn-visit-out { to { transform: translate(-80%, -55%) scale(0.8); opacity: 0; } }
+@keyframes hn-visit-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5%); } }
+@keyframes hn-visit-blink { 0%, 94% { opacity: 0; } 95%, 100% { opacity: 1; } }
 /* Jméno tvora nad scénou v hnízdě: tlačítko, které otevře profil */
 .hn-name-btn { -webkit-tap-highlight-color: transparent; }
 .hn-name-btn:active { background-color: rgb(118 82 44 / 0.14); }
