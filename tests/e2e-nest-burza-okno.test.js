@@ -2,8 +2,8 @@
 // Výměn a Burzy; okno má malovaný pruh tržiště, peněženku s peříčky a záložky Nabídky, Moje, Kamarádi (Výměny | Dárky) a Historie
 // (Burza | Kamarádi) s počtem toho, co čeká. Kroky (Co daruješ?, Koupit?) jsou ve stejném okně; Escape a křížek z kroku vedou zpět
 // do Burzy, z hlavního pohledu okno zavřou. Dar začatý v Burze se po odeslání vrátí do Kamarádi › Dárky. Telefon 360×640 světle
-// a 390×780 tmavě, bez posouvání (ani uvnitř okna), bez tří teček, bez chyb a porušení CSP. SHOTS_DIR = kam uložit snímky
-// (burza-okno-*.png, ve dvojnásobném rozlišení).
+// a 390×780 tmavě; okno se neposouvá, posouvá se jen seznam uvnitř (data-burza-scroll, až 20 záznamů na stránku, blok 65), bez tří
+// teček, bez chyb a porušení CSP. SHOTS_DIR = kam uložit snímky (burza-okno-*.png, ve dvojnásobném rozlišení).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -67,6 +67,7 @@ const mrow = (rowId, extra) => ({ id: rowId, kind: 'tvor', cls: 'bezne', status:
 const trow = (rowId, extra) => ({ id: rowId, kind: 'tvor', status: 'offered', from: 'Jana', to: 'Jana', created_at: `${ago(1)}T10:00:00Z`, want: '', back_key: '', back_creature: '', back_payload: null, ...extra });
 const newDb = () => ({
     calls: [],
+    size: 20,
     friends: [
         { id: 'u-2', display_name: 'Petr Svoboda', avatar: '🐼', color: 'sky', status: 'accepted', direction: 'out' },
         { id: 'u-3', display_name: 'Eva Mistr', avatar: '🦉', color: 'violet', status: 'accepted', direction: 'in' }
@@ -124,11 +125,12 @@ const backend = async (context, db) => {
         db.calls.push({ name, body });
         if (name === 'friends_list') return json(db.friends);
         if (name === 'nest_market_mine') return json(db.mine);
+        // Jako server od schématu 65: po 20 na stránku (db.size)
         if (name === 'nest_market_list') {
             const all = db.rows.filter(r => !body.p_cls || r.cls === body.p_cls);
-            return json({ rows: all.slice(body.p_page * 2, body.p_page * 2 + 2), total: all.length, size: 2 });
+            return json({ rows: all.slice(body.p_page * db.size, (body.p_page + 1) * db.size), total: all.length, size: db.size });
         }
-        if (name === 'nest_market_history') return json({ rows: db.history.slice(body.p_page * 4, body.p_page * 4 + 4), total: db.history.length, size: 4 });
+        if (name === 'nest_market_history') return json({ rows: db.history.slice(body.p_page * db.size, (body.p_page + 1) * db.size), total: db.history.length, size: db.size });
         if (name === 'nest_trade_inbox') return json(db.trades);
         if (name === 'nest_gift_inbox') return json(db.inbox);
         if (name === 'nest_gift_send') {
@@ -175,18 +177,21 @@ const opener = (browser) => async ({ viewport, colorScheme, db = newDb() }) => {
 };
 const fits = (tab) => tab.evaluate(async () => {
     await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
-    // Obrázky v okně dorazily (pruh tržiště, ikony záložek), ať se rozměry už nemění
-    await Promise.all([...document.querySelectorAll('#dialog-overlay img')].map(img => (img.complete ? null : new Promise(done => { img.onload = done; img.onerror = done; }))));
+    // Obrázky v okně dorazily (pruh tržiště, ikony záložek), ať se rozměry už nemění; líné obrázky daleko v seznamu se nenačtou
+    await Promise.all([...document.querySelectorAll('#dialog-overlay img')].map(img => (img.complete ? null : new Promise(done => { img.onload = done; img.onerror = done; if (img.loading === 'lazy') setTimeout(done, 1500); }))));
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
-    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    // Posouvat se smí jen seznam (data-burza-scroll); ten sám i vše mimo něj musí být celé v okně a na obrazovce
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => !el.matches('[data-burza-scroll]') && el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
     const box = overlay && overlay.firstElementChild ? overlay.firstElementChild.getBoundingClientRect() : null;
-    const out = overlay ? [...overlay.querySelectorAll('button, img, p')].filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1); }).length : 0;
-    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0, out, top: box ? Math.round(box.top) : -1, height: box ? Math.round(box.height) : 0 };
+    const off = (el) => { const r = el.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1 || (box && (r.bottom > box.bottom + 1 || r.top < box.top - 1))); };
+    const out = overlay ? [...overlay.querySelectorAll('button, img, p')].filter(el => !el.closest('[data-burza-scroll]') && off(el)).length + [...overlay.querySelectorAll('[data-burza-scroll]')].filter(off).length : 0;
+    const list = overlay ? overlay.querySelector('[data-burza-scroll]') : null;
+    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0, out, top: box ? Math.round(box.top) : -1, height: box ? Math.round(box.height) : 0, list: list ? list.scrollHeight - list.clientHeight : 0 };
 });
 const assertFits = async (tab, label) => {
     const fit = await fits(tab);
-    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1 && fit.out === 0, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1 && fit.out === 0, `${label}: okno se vejde, posouvá se jen seznam (${JSON.stringify(fit)})`);
     return fit;
 };
 const noDots = async (tab, label) => {
@@ -204,6 +209,18 @@ const openNest = async (tab) => {
     await tab.waitForSelector('[data-nest-screen="nest"]');
 };
 const selectedTab = (tab) => tab.$$eval('#dialog-overlay [data-burza-tab][aria-selected="true"]', els => els.map(el => el.dataset.burzaTab));
+// Dlouhé seznamy (přání hráče 7. 12. 2026): 25 nabídek, 22 dárků, 24 záznamů historie
+const nid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const longDb = () => {
+    const db = newDb();
+    db.rows = Array.from({ length: 25 }, (_, i) => mrow(nid(100 + i), { creature: `kus${i}`, price: { f: 10 + i }, payload: pay(adult({ sp: i % 2 ? 'palena' : 'kalous' })) }));
+    db.inbox.in = Array.from({ length: 22 }, (_, i) => ({ id: nid(200 + i), key: `dar${i}-x`, creature: `dar${i}`, kind: 'egg', status: 'sent', from: 'Petr Svoboda', from_id: 'u-2', to: 'Jana', to_id: 'u-1', created_at: `${ago(1)}T10:${String(10 + i).padStart(2, '0')}:00Z`, payload: pay(egg()) }));
+    db.history = Array.from({ length: 24 }, (_, i) => ({ id: nid(300 + i), role: 'sold', at: `${ago(i + 1)}T09:00:00Z`, kind: 'egg', mode: 'fixed', payload: pay(egg()), price: { f: 30 + i }, who: 'Eva Mistr' }));
+    return db;
+};
+// Seznam uvnitř okna: posun, kolik se dá posunout, a že okno samo stojí
+const listScroll = (tab) => tab.$eval('#dialog-overlay [data-burza-scroll]', el => ({ top: Math.round(el.scrollTop), room: el.scrollHeight - el.clientHeight, contain: getComputedStyle(el).overscrollBehaviorY, overflow: getComputedStyle(el).overflowY, panel: el.closest('.hn-burza-panel').scrollTop }));
+const scrollListTo = (tab, top) => tab.$eval('#dialog-overlay [data-burza-scroll]', (el, y) => { el.scrollTop = y; return Math.round(el.scrollTop); }, top);
 
 test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -351,6 +368,88 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
         await tab.waitForSelector('#dialog-overlay [data-friend-list] [data-friend-hist="way"]');
         assert.equal(await tab.$eval('#dialog-overlay [data-friend-hist]', el => el.dataset.friendHist), 'way');
         await assertFits(tab, 'historie s darem na cestě');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        const sfx = `${viewport.width}-${colorScheme}`;
+        await t.test(`dlouhé seznamy: 20 na stránku, posouvá se jen seznam, po přepnutí nahoru (${label})`, async () => {
+            const { context, tab, problems, db } = await open({ viewport, colorScheme, db: longDb() });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+            // Nabídky: 20 z 25, stránkování až na konci seznamu, seznam se posouvá uvnitř okna
+            assert.equal(await tab.$$eval('#dialog-overlay [data-market-item]', els => els.length), 20, 'po 20 na stránce');
+            assert.match(await tab.textContent('#dialog-overlay [data-burza-scroll] [data-gift-pager]'), /1 \/ 2/);
+            const fit = await assertFits(tab, `${label}: 20 nabídek`);
+            assert.ok(fit.list > 200 && fit.top <= 12 && fit.height >= viewport.height - 24, `${label}: seznam je delší než okno (${JSON.stringify(fit)})`);
+            let sc = await listScroll(tab);
+            assert.deepEqual([sc.top, sc.contain, sc.overflow, sc.panel], [0, 'contain', 'auto', 0]);
+            // Obrázky v seznamu se načítají líně, pruh a záložky ne
+            assert.ok(await tab.$$eval('#dialog-overlay [data-burza-scroll] img', els => els.length > 20 && els.every(el => el.loading === 'lazy')), 'obrázky v seznamu loading=lazy');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-burza-hero] img, #dialog-overlay [data-burza-tab] img', els => els.filter(el => el.loading === 'lazy').length), 0);
+            await noDots(tab, `${label}: 20 nabídek`);
+            await shot(tab, `dlouhe-nabidky-${sfx}`);
+            // Posun dolů: záložky, filtr a peněženka zůstávají na místě, okno se neposune
+            const tabsAt = await tab.$eval('#dialog-overlay [data-burza-tab="buy"]', el => Math.round(el.getBoundingClientRect().top));
+            assert.ok(await scrollListTo(tab, 400) >= 400);
+            sc = await listScroll(tab);
+            assert.equal(sc.panel, 0, 'okno samo se neposouvá');
+            assert.equal(await tab.$eval('#dialog-overlay [data-burza-tab="buy"]', el => Math.round(el.getBoundingClientRect().top)), tabsAt, 'záložky stojí');
+            await assertFits(tab, `${label}: posunutý seznam`);
+            await shot(tab, `dlouhe-posun-${sfx}`);
+            // Koupit? z posunutého seznamu a zpět: seznam je tam, kde byl
+            await tab.$eval(`#dialog-overlay [data-market-take="${nid(110)}"]`, el => el.click());
+            await tab.waitForSelector(`#dialog-overlay [data-market-buy="${nid(110)}"]`);
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay [data-burza="buy"] [data-market-list]');
+            assert.ok(Math.abs((await listScroll(tab)).top - 400) <= 2, 'po návratu z kroku stejný posun');
+            // Druhá stránka: 5 nabídek, seznam nahoře, server dostal stránku 1
+            await scrollListTo(tab, 100000);
+            await shot(tab, `dlouhe-konec-${sfx}`);
+            await tab.click('#dialog-overlay [data-market-page="1"]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 5);
+            assert.equal(db.calls.filter(c => c.name === 'nest_market_list').pop().body.p_page, 1);
+            assert.equal((await listScroll(tab)).top, 0, 'nová stránka začíná nahoře');
+            await assertFits(tab, `${label}: druhá stránka`);
+            // Kamarádi › Dárky: 20 z 22 dárků, posun; přepnutí záložky začíná nahoře
+            await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+            await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+            await tab.waitForSelector('#dialog-overlay [data-gift-inbox] [data-gift-list]');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-gift-item]', els => els.length), 20);
+            assert.ok(await tab.$('#dialog-overlay [data-burza-scroll] [data-gift-pager]'), '22 dárků: dvě stránky');
+            assert.ok((await assertFits(tab, `${label}: 20 dárků`)).list > 200);
+            await shot(tab, `dlouhe-darky-${sfx}`);
+            await scrollListTo(tab, 300);
+            await tab.click('#dialog-overlay [data-burza-tab="hist"]');
+            await tab.waitForSelector('#dialog-overlay [data-market="hist"] [data-market-hist]');
+            assert.equal((await listScroll(tab)).top, 0, 'jiná záložka začíná nahoře');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-market-hist]', els => els.length), 20, 'historie po 20');
+            assert.ok(await tab.$('#dialog-overlay [data-market-page="1"]'), '24 záznamů: dvě stránky');
+            await assertFits(tab, `${label}: historie po 20`);
+            await shot(tab, `dlouhe-historie-${sfx}`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('starší databáze (size 2): stránkuje se podle serveru, nic se nerozbije', async () => {
+        const db = longDb();
+        db.size = 2;
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db });
+        await openNest(tab);
+        await tab.click('[data-action="nest-menu"]');
+        await tab.click('#dialog-overlay [data-menu="burza"]');
+        await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+        assert.equal(await tab.$$eval('#dialog-overlay [data-market-item]', els => els.length), 2);
+        assert.match(await tab.textContent('#dialog-overlay [data-gift-pager]'), /1 \/ 13/);
+        await tab.click('#dialog-overlay [data-market-page="1"]');
+        await tab.waitForSelector(`#dialog-overlay [data-market-item="${nid(102)}"]`);
+        assert.match(await tab.textContent('#dialog-overlay [data-gift-pager]'), /2 \/ 13/);
+        await assertFits(tab, 'starší databáze');
         assert.deepEqual(problems, []);
         await context.close();
     });

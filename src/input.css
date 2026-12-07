@@ -3901,11 +3901,31 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-mcard.hn-tier-mega { background-image: linear-gradient(170deg, rgb(255 255 255 / 0.9), rgb(236 240 246 / 0.9)); box-shadow: inset 0 0 0 3px #ffd36a, 0 0 6px rgb(209 168 255 / 0.7); }
 .hn-mcard.hn-tier-luxus { background-image: linear-gradient(170deg, #2a251d, #0f0d0a); box-shadow: inset 0 0 0 3px #d8c8a0, 0 2px 6px -3px rgb(0 0 0 / 0.6); }
 
+/* ===== Skutečná karta v Burze a v okně Od Mudrlanta (nest-burza-karta-ui.js, přání hráče 7. 12. 2026): malá karta je zmenšená hotová
+   karta (do nakreslení zástupce s tvorem), klepnutí ji zvětší (.hn-zoom). Vodoznak Na prodej / Náhled je jen vrstva nad lícem
+   (šikmý průsvitný pruh přes obrázek tvora, jméno nahoře a údaje dole zůstanou vidět), do obrázku karty se nekreslí. ===== */
+.hn-kn-thumb { padding: 0; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+span.hn-kn-thumb { cursor: default; }
+button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-offset: 2px; }
+.hn-kn-img { position: absolute; inset: 0; pointer-events: none; }
+.hn-kn-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hn-kn-thumb[data-kn-drawn="1"] { background: transparent; box-shadow: 0 2px 6px -3px rgb(0 0 0 / 0.5); }
+.hn-kn-thumb[data-kn-drawn="1"] .hn-kn-ph { visibility: hidden; }
+.hn-kn-mark { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; border-radius: inherit; container-type: inline-size; }
+.hn-kn-mark-band { display: block; width: 150%; flex: none; transform: translateY(-6%) rotate(-28deg); padding: 0.1em 0; text-align: center; font-weight: 900; font-size: 8px; font-size: max(6px, 11cqw); line-height: 1.15; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.55); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.55) inset, 0 2px 6px rgb(0 0 0 / 0.3); }
+.hn-kn-mark-prodej .hn-kn-mark-band { background: rgb(190 18 60 / 0.68); }
+.hn-kn-mark-nahled .hn-kn-mark-band { background: rgb(30 64 175 / 0.62); }
+@media (prefers-color-scheme: dark) {
+    .hn-kn-mark-prodej .hn-kn-mark-band { background: rgb(225 29 72 / 0.66); }
+    .hn-kn-mark-nahled .hn-kn-mark-band { background: rgb(59 130 246 / 0.6); }
+}
+.hn-zoom-face .hn-kn-mark-band { padding: 0.18em 0; letter-spacing: 0.2em; }
+
 /* ===== Okno Burza (docs/SOVICKA.md oddíl 34, nest-burza-ui.js, přání hráče 6. 12. 2026): jedno okno přes celou výšku místo Dárků,
    Výměn a Burzy. Lesní tržiště pod dubem: pult z dřeva s pergamenovou září nahoře a nádechem mechu dole, nahoře malovaný pruh
    s tržištěm (icons/hnizdo/burza-trziste.webp) a dřevěnou cedulkou, záložky s malovanými ikonami vyryté do pultu, nabídky jako
-   pergamenové lístky s cenou v drážce, odznak dražby (kladívko) či pevné ceny (cenovka) a pečeť u hotových obchodů. Obsah záložky
-   se posouvá sám jen tehdy, když by se nevešel; kroky (Koupit?, Přihodit, dar, výměna, vystavení) jsou pergamenový list na pultu
+   pergamenové lístky s cenou v drážce, odznak dražby (kladívko) či pevné ceny (cenovka) a pečeť u hotových obchodů. Seznam záložky
+   (až 20 záznamů na stránku, přání hráče 7. 12. 2026) se posouvá prstem uvnitř okna (.hn-burza-scroll), okno samo ne; kroky (Koupit?, Přihodit, dar, výměna, vystavení) jsou pergamenový list na pultu
    s tlačítky dole. Rámečky jsou stíny (inset), rozměry se nemění. ===== */
 #dialog-overlay:has(> .hn-burza-panel) { padding: 0.375rem; }
 #dialog-overlay > .hn-burza-panel {
@@ -3928,6 +3948,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.8), 0 12px 24px -14px rgb(60 35 10 / 0.6);
 }
 #dialog-overlay > .hn-burza-panel > :not([data-dialog-head]):not([data-burza-main]) > :last-child { margin-top: auto; }
+/* Seznam, který se posouvá uvnitř okna: posun nepřeteče do stránky pod oknem (overscroll-behavior), ve flex sloupci se smí zmenšit */
+.hn-burza-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 /* Okno Od Mudrlanta (nest-mudrlant-ui.js): výběry na pergamenu, rozbalená nabídka voleb v barvách režimu */
 .hn-mudr-sel { color-scheme: light; }
 @media (prefers-color-scheme: dark) { .hn-mudr-sel { color-scheme: dark; } }
@@ -3985,7 +4007,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-burza-chip { color: var(--hn-ink-2); }
 .hn-burza-empty { flex: 1 1 auto; max-height: 13rem; }
 .hn-burza-menu { -webkit-tap-highlight-color: transparent; }
-/* Nízký displej (360 × 640): menší pruh a záložky, ať se vejdou dvě nabídky i výměny bez posouvání */
+/* Nízký displej (360 × 640): menší pruh a záložky, ať je pro seznam víc místa */
 @media (max-height: 700px) {
     .hn-burza-hero { height: 3.5rem; }
     .hn-burza-tab { min-height: 3rem; }

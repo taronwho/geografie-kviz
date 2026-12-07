@@ -80,6 +80,7 @@ const backend = async (context, db) => {
             db.calls.push({ name: rpc[1], body });
             if (db.down) return json({ message: 'not found' }, 404);
             if (rpc[1] === 'nest_market_mine') return json(db.mine);
+            // Jako databáze před schématem 65 (po 2 nabídkách a 4 záznamech historie): aplikace stránkuje podle size ze serveru
             if (rpc[1] === 'nest_market_list') {
                 const all = db.rows.filter(r => !body.p_cls || r.cls === body.p_cls);
                 return json({ rows: all.slice(body.p_page * 2, body.p_page * 2 + 2), total: all.length, size: 2 });

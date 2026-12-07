@@ -152,7 +152,8 @@ const fits = (tab) => tab.evaluate(async () => {
     await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
-    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    // Seznam v okně Burza (data-burza-scroll, až 20 záznamů) se posouvat smí, okno ne
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => !el.matches('[data-burza-scroll]') && el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0 };
 });
 const assertFits = async (tab, label) => {
@@ -281,7 +282,7 @@ test('Hnízdo oddíl 33b: výměna karet', { skip: !chromium && 'Playwright nen�
             await tab.click('#dialog-overlay [data-burza-main] [data-burza-tab="friends"]');
             await tab.waitForSelector('#dialog-overlay [data-trades] [data-trade-list]');
             const rows = await tab.$$eval('#dialog-overlay [data-trade-item]', els => els.map(el => `${el.dataset.tradeType}:${el.dataset.tradeKind}`));
-            assert.deepEqual(rows, ['tvor:in', 'card:in'], 'nejdřív nabídky pro mě, tvor i karta');
+            assert.deepEqual(rows, ['tvor:in', 'card:in', 'card:in', 'card:out'], 'nejdřív nabídky pro mě, tvor i karta, pak moje; vše na jedné stránce (po 20)');
             assert.ok(await tab.$('#dialog-overlay [data-trade-icon="card"]') && await tab.$('#dialog-overlay [data-trade-icon="tvor"]'), 'ikona rozliší kartu a tvora');
             assert.match(await tab.textContent(`#dialog-overlay [data-trade-item="${C_WANT}"]`), /Chce: Hůhů: /);
             await noDots(tab, `${label}: výměny`);

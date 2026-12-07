@@ -138,7 +138,7 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         denied(offer(id(1), { key: 'karty-t1', kind: 'tvor', creature: 'karty', cls: 'bezne', price: { f: 50 } }), /Karta tohoto tvora je na burze/);
         // Kupující ji vidí bez zdroje (card jen prodávajícímu)
         const seen = json(as(id(2), `select nest_market_list('karta', 0)`));
-        assert.equal(seen.total, 1);
+        assert.deepEqual([seen.total, seen.size], [1, 20], 'po 20 na stránce (blok 65)');
         assert.equal(seen.rows[0].card, undefined);
         ok(as(id(2), `select nest_market_buy('${k.id}')`));
         // Prodaná karta se znovu neprodá (dokud ji tvor nezíská znovu)
@@ -205,8 +205,9 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         assert.deepEqual(json(as(id(4), `select nest_market_history(0)`)).rows.map(r => [r.role, r.my_bid]), [['lost', 2100]]);
         assert.deepEqual(json(as(id(5), `select nest_market_history(0)`)).rows.map(r => [r.role, r.my_bid, r.who]), [['won', 2205, 'Hráč 1']]);
         const h1 = json(as(id(1), `select nest_market_history(0)`));
-        assert.deepEqual([h1.size, h1.total], [4, 6], 'i prodej za předměty');
-        const roles = [...h1.rows, ...json(as(id(1), `select nest_market_history(1)`)).rows].map(r => r.role).sort();
+        assert.deepEqual([h1.size, h1.total, h1.rows.length], [20, 6, 6], 'i prodej za předměty, po 20 na stránce (blok 65)');
+        assert.deepEqual(json(as(id(1), `select nest_market_history(1)`)).rows, [], 'druhá stránka je prázdná');
+        const roles = h1.rows.map(r => r.role).sort();
         assert.deepEqual(roles, ['back', 'back', 'sold', 'sold', 'sold', 'sold']);
         assert.ok(h1.rows.every((r, i) => !i || h1.rows[i - 1].at >= r.at), 'nejnovější první');
         // Dražba bez příhozu propadne a vrátí se

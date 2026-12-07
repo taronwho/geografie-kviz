@@ -18,7 +18,7 @@ okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (odd
   „Darováno: Petr“, v Albu sbírky zůstane. Chyba serveru (limit, ne přítel, výpadek) se ukáže v okně a tvor zůstane. Byl-li tvor
   parťákem nebo strážcem, role se uvolní.
 - **Schránka Dárky** (okno Burza › Kamarádi › Dárky, oddíl 34; dřív samostatná dlaždice ve Víc): dárky na cestě ke mně (Přijmout / Odmítnout) a moje dary, které nikdo
-  nepřijal (odmítnuté nebo po 30 dnech nevyzvednuté: Vzít zpět), po 2 na stránce. Přijetí: nejdřív `nest_gift_claim` na serveru,
+  nepřijal (odmítnuté nebo po 30 dnech nevyzvednuté: Vzít zpět), po 20 na stránce (seznam se posouvá, oddíl 34). Přijetí: nejdřív `nest_gift_claim` na serveru,
   pak `giftIn`; vejce jde do skladu (i nad limit, nevychladne), dospělý do Sovího lesa. Tvor si nese `dr` (den, kdy přišel)
   a `od` (od koho). Odmítnutý dárek se vrátí dárci do jeho schránky, ten si ho vezme zpět (`giftBack`, vzpomínka ožije).
 - **Proti zneužití** (hlídá server, aplikace to jen předem řekne):
@@ -71,7 +71,7 @@ SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a 
   serveru tvora nechá.
 - **Výměny** (okno Burza › Kamarádi › Výměny, oddíl 34; dřív samostatné okno z dlaždice ve Víc): nabídky pro mě
   („Od: Petr“, „Chce: Sýkorka“ s obrázkem, nebo „Vybereš, co dáš“; **Odmítnout** / **Vyměnit**) a moje čekající nabídky („Pro: Eva ·
-  čeká na odpověď“, **Zrušit nabídku**), po 2 na stránce. Vyměnit: když A chce konkrétního tvora, rovnou potvrzení; jinak výběr
+  čeká na odpověď“, **Zrušit nabídku**), po 20 na stránce (seznam se posouvá, oddíl 34). Vyměnit: když A chce konkrétního tvora, rovnou potvrzení; jinak výběr
   vlastního vejce ze skladu nebo dospělého z lesa (`Nest.tradeable`, po 4) a potvrzení. Po přijetí `tradeOut` (můj tvor) a `tradeIn`
   (tvor od přítele do lesa či do skladu, `dr` a `od` jako u daru).
 - **Server, jedna atomická funkce** `nest_trade_accept(p_id, p_key, p_creature)`: řádek výměny `for update`, zámek hráče
