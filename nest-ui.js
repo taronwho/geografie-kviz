@@ -43,6 +43,8 @@
     const StavbaUi = typeof module === 'object' && module.exports ? require('./nest-stavba-ui.js') : root.MudrlantNestStavbaUi;
     // Vývojář (nástroje na zkoušku; nest-dev-ui.js)
     const DevUi = typeof module === 'object' && module.exports ? require('./nest-dev-ui.js') : root.MudrlantNestDevUi;
+    // Od Mudrlanta (dárky a nabídky na burze od správce, jen dev_admins; nest-mudrlant-ui.js)
+    const MudrlantUi = typeof module === 'object' && module.exports ? require('./nest-mudrlant-ui.js') : root.MudrlantNestMudrlantUi;
     // Přechody (Hnízdo ↔ Soví les, krmítko ↔ Soví les, posun a přejetí mezi hnízdy; nest-prechody-ui.js)
     const PrechodyUi = typeof module === 'object' && module.exports ? require('./nest-prechody-ui.js') : root.MudrlantNestPrechodyUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -1176,6 +1178,9 @@
                 ? `<span class="relative flex h-11 w-16 shrink-0 items-end justify-center" aria-hidden="true">${gd ? thumb(state.c[gd], 'absolute bottom-0 left-0 h-11 w-11', 'stastne') : ''}${pt && pt !== gd ? thumb(state.c[pt], `absolute bottom-0 ${gd ? 'right-0 h-10 w-10' : 'left-2.5 h-11 w-11'}`, 'stastne') : ''}</span>`
                 : '<span class="hn-disc flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><i data-lucide="shield-check" class="h-6 w-6"></i></span>';
             const tile = (key, icon, title, text) => `<button type="button" data-menu="${key}" class="hn-panel hn-vic-tile flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-center">${icon}<span class="hn-ink block w-full wrap-anywhere text-[13.5px] font-black leading-tight">${title}</span><span class="hn-ink-2 block w-full wrap-anywhere text-[11px] font-semibold leading-snug">${text}</span></button>`;
+            const devMode = Boolean(deps.dev && deps.dev());
+            // Správce (dev_admins) bez vývojářského režimu: vedle Burzy tlačítko Od Mudrlanta (ve vývojářském režimu je ve Vývojáři)
+            const mudrlantBtn = !devMode && mudrlant.adminNow() ? `<button type="button" data-menu="mudrlant" data-nest-mudrlant-row aria-label="Od Mudrlanta: dárky a nabídky pro hráče" class="hn-panel flex w-[4.25rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-dashed border-amber-400/70 px-0.5 text-amber-800 dark:text-amber-200"><i data-lucide="gift" class="h-5 w-5"></i><span class="text-[10px] font-black leading-tight">Mudrlant</span></button>` : '';
             const row = (attrs, icon, title, text) => `<button type="button" ${attrs} class="${ROW}">${icon}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${title}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${text}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>`;
             dialog('Hnízdo', `
                 <div data-nest-menu class="flex flex-col gap-1.5">
@@ -1187,9 +1192,9 @@
                         ${tile('helpers', Profile.icon('partak-strazce', helpersArt, 'h-11 w-11'), 'Parťák a strážce', esc(Skills.helpersLine(state)))}
                         ${tile('sit', art(`${ART}/pomocnik-babicka-sova.webp`), 'Hlídání', sit.active ? `Hlídá do ${shortDate(sit.active.to)}` : `Zdarma ještě ${sit.freeLeft}×${sit.items ? `, babičky ${sit.items}×` : ''}`)}
                     </div>
-                    ${tradeApi() ? `<button type="button" data-menu="burza" class="${ROW} hn-burza-menu !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2">${img(BurzaUi.IMG.buy, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Burza</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Nabídky, dražby, výměny a dárky</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : ''}
+                    ${tradeApi() ? `<div class="flex gap-1.5"><button type="button" data-menu="burza" class="${ROW} hn-burza-menu min-w-0 flex-1 !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2">${img(BurzaUi.IMG.buy, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Burza</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Nabídky, dražby, výměny a dárky</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>${mudrlantBtn}</div>` : ''}
                     <p data-menu-profile class="hn-ink-2 flex items-start gap-1.5 px-1 text-[11.5px] font-semibold leading-snug"><i data-lucide="info" class="hn-accent mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Jméno, schopnosti a karty tvora najdeš v jeho profilu. Klepni na jméno nad obrázkem.</span></p>
-                    ${deps.dev && deps.dev() ? `<div data-nest-dev-row class="rounded-2xl border-2 border-dashed border-amber-400/70 p-1">${row('data-menu="dev"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"><i data-lucide="settings-2" class="h-5 w-5"></i></span>', 'Vývojář', 'Vejce, fáze, barvy, karty, čas a předměty na zkoušku')}</div>` : ''}
+                    ${devMode ? `<div data-nest-dev-row class="rounded-2xl border-2 border-dashed border-amber-400/70 p-1">${row('data-menu="dev"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"><i data-lucide="settings-2" class="h-5 w-5"></i></span>', 'Vývojář', 'Vejce, fáze, barvy, karty, čas a předměty na zkoušku')}</div>` : ''}
                 </div>`, (event) => {
                 const button = event.target.closest('[data-menu]');
                 if (!button) return;
@@ -1201,8 +1206,15 @@
                 else if (which === 'helpers') openHelpers('pt');
                 else if (which === 'decor') openDecor();
                 else if (which === 'dev') openDev();
+                else if (which === 'mudrlant') mudrlant.openMudrlant();
                 else if (which === 'burza') openBurza();
             });
+            // Správce (dev_admins) bez vývojářského režimu: tlačítko Od Mudrlanta vedle Burzy, jakmile server odpoví
+            if (!devMode && tradeApi() && !mudrlant.adminKnown()) {
+                mudrlant.checkAdmin().then(ok => {
+                    if (ok && typeof document !== 'undefined' && document.querySelector('#dialog-overlay [data-nest-menu]') && !document.querySelector('#dialog-overlay [data-nest-mudrlant-row]')) openMenu();
+                });
+            }
         };
         // Soví les: voliéra a stránky, živé chování sov, poslání do lesa, stěhování a vypuštění (nest-les-ui.js)
         const {
@@ -1326,9 +1338,11 @@
             shortDate, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });
+        // Od Mudrlanta: dárek a nabídka na burze od správce, přehled a Poslat do mého účtu ze zkoušky (nest-mudrlant-ui.js)
+        const mudrlant = MudrlantUi.create({ BTN, BTN_SOFT, Card, deps, esc, feather, img, load, Nest, plural, thumb, tint, today });
         // Vývojář: nástroje na zkoušku (nest-dev-ui.js)
         const { openDev } = DevUi.create({
-            Album, Card, deps, esc, here, hereId, isHome, load, Nest, now, openPolish, openReveal, owlPic, save, today,
+            Album, Card, deps, esc, here, hereId, isHome, load, mudrlant, Nest, now, openPolish, openReveal, owlPic, save, today,
             render: (...args) => render(...args), get devCrack() { return devCrack; }, set devCrack(value) { devCrack = value; },
             get devXmas() { return devXmas; }, set devXmas(value) { devXmas = value; },
             get view() { return view; }, set view(value) { view = value; }

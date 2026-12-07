@@ -6,7 +6,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const PARTS = {
     'nest-ui.js': ['nest-ui.js', 'nest-burza-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js',
-        'nest-dev-ui.js', 'nest-prechody-ui.js'],
+        'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-mudrlant-ui.js'],
     'nest.js': ['nest.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-stavba.js', 'nest-mudrlant.js'],
     'app.js': ['app.js', 'gold-ui.js'],
 };

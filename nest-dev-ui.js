@@ -10,7 +10,7 @@
     'use strict';
     const create = (ctx) => {
         const {
-            Album, Card, deps, esc, here, hereId, isHome, load, Nest, now, openPolish, openReveal, owlPic, save, today, render
+            Album, Card, deps, esc, here, hereId, isHome, load, mudrlant, Nest, now, openPolish, openReveal, owlPic, save, today, render
         } = ctx;
         // ----- Vývojář (jen ve vývojářském režimu): nástroje na zkoušku. Před prvním nástrojem app.js založí zkoušku se zálohou Hnízda
         // (devBegin); Vrátit můj postup v Nastavení Hnízdo vrátí a během zkoušky se nic nesynchronizuje do účtu. Okno se posouvá uvnitř. -----
@@ -54,6 +54,9 @@
             const v = id ? Nest.creatureView(state, id, t) : null;
             const b = (attrs, label, extra = '') => `<button type="button" ${attrs} class="${DEV_BTN} ${extra}">${esc(label)}</button>`;
             const opt = (value, label, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
+            // Od Mudrlanta (jen dev_admins, nest-mudrlant-ui.js): otevřít okno dárku a burzy, ze zkoušky Poslat do mého účtu
+            const mudrlantH = { button: b, opt, sel: DEV_SEL };
+            const mudrlantPart = mudrlant ? mudrlant.devHtml(mudrlantH) : '';
             const section = (title, body) => `<section class="rounded-xl bg-white p-2 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/70 dark:ring-slate-700/70"><h3 class="${DEV_H}">${title}</h3>${body}</section>`;
             const eggForm = `
                 <div class="flex gap-1"><select data-dev-field="s" aria-label="Tvar a vzor" class="${DEV_SEL}">${Object.keys(Nest.EGG_SHAPES).map(shape => opt(shape, Nest.EGG_SHAPES[shape].tier === 'super' ? `${Nest.EGG_SHAPES[shape].name} (super → ${Nest.SPECIES[Nest.EGG_SHAPES[shape].sp].short}${Nest.EGG_SHAPES[shape].season ? ', sváteční' : ''})` : `${shape.replace('-', ' ')} (${Nest.EGG_SHAPES[shape].tier === 'vzacne' ? 'vzácné' : 'běžné'})`, devForm.s)).join('')}</select>
@@ -116,6 +119,7 @@
                     <p class="flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><span>Vývojář</span><span class="font-bold normal-case tracking-normal">${deps.devTrial && deps.devTrial() ? 'zkušební stav' : 'první nástroj založí zkoušku'}</span></p>
                     ${note ? `<p data-nest-dev-note role="status" class="text-[12px] font-bold text-emerald-700 dark:text-emerald-300">${esc(note)}</p>` : ''}
                     <p class="text-[11.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${v ? esc(`${krm ? 'V krmítku' : 'V hnízdě'}: ${v.c.hatched ? `${v.name}, ${v.phaseName.toLowerCase()} (${v.species ? v.species.short : '?'})` : 'vejce'} · růst ${Nest.growth(v.c)} dní · ${v.mood.text}`) : krm ? 'Krmítko je prázdné.' : 'Hnízdo je prázdné.'} Vrátit vše: Nastavení → Vrátit můj postup.</p>
+                    ${mudrlantPart ? section('Od Mudrlanta', mudrlantPart) : ''}
                     ${section('Vejce', eggForm)}
                     ${section(krm ? 'Krmítko a Soví les' : 'Hnízdo a Soví les', placeTools)}
                     ${section('Stavba hnízd', buildTools)}
@@ -158,6 +162,7 @@
                 }));
                 const cardData = cardC && Nest.cardData(state, devForm.cardId, t);
                 if (cardData) devCardThumbs(overlay, { ...cardData, id: devForm.cardId });
+                if (mudrlant) mudrlant.devFill(overlay, mudrlantH);
             }
         };
         const devRun = (button) => {
@@ -168,6 +173,9 @@
             // Karty: vyleštit hned (okno leštění s tlačítkem vývojáře) a ukázka odhalení (nic se neukládá)
             if (kind === 'card-polish') { if (devForm.cardId) openPolish(devForm.cardId); return; }
             if (kind === 'card-reveal') { if (devForm.cardId) openReveal(devForm.cardId, { demo: devForm.reveal, title: 'Ukázka odhalení' }); return; }
+            // Od Mudrlanta: okno se Zpět do Vývojáře; Poslat do mého účtu ze zkoušky (zkouška už běží, nic nového nezakládá)
+            if (kind === 'mudrlant') { if (mudrlant) mudrlant.openMudrlant({ back: () => openDev() }); return; }
+            if (kind === 'mudrlant-send') { if (mudrlant) mudrlant.sendMine(button); return; }
             const place = here();
             if (deps.devBegin) deps.devBegin();
             const t = today();
