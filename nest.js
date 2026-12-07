@@ -31,6 +31,8 @@
     const Trznice = typeof module === 'object' && module.exports ? require('./nest-trznice.js') : root.MudrlantNestTrznice;
     const Les = typeof module === 'object' && module.exports ? require('./nest-les.js') : root.MudrlantNestLes;
     const Vymeny = typeof module === 'object' && module.exports ? require('./nest-vymeny.js') : root.MudrlantNestVymeny;
+    // Dárek a nabídky od Mudrlanta: přijetí mladého tvora a karty ze schránky, obsah pro formulář správce (nest-mudrlant.js)
+    const Mudrlant = typeof module === 'object' && module.exports ? require('./nest-mudrlant.js') : root.MudrlantNestMudrlant;
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
@@ -1972,7 +1974,15 @@
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isPaintSp, isReadySp, isSuperEgg, isSuperSp, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         SUPER_EGGS, tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
-        isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args)
+        isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
+        giftRowIn: (...args) => giftRowIn(...args)
+    });
+    // Dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md; nest-mudrlant.js)
+    const {
+        MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote
+    } = Mudrlant.create({
+        Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
+        grant, growOf, growth, has, isAdult, isObject, isReadySp, minDay, READY_IDS, SPECIES
     });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
     const unionDays = (a, b, max) => [...new Set([...a, ...b])].sort().slice(-max);
@@ -3482,6 +3492,8 @@
         marketKind, cleanMode, auctionStep, minBid, cardEscrow, sbHidden, marketLimits, cardSpecial, cleanCardSrc, marketCardList, canMarketCard, cardKey, cardInfo,
         prepareCardMarket, cardOut, cardMark, cardFromPayload, cleanSbb, mergeSbb, cleanHolds, holdsOf, heldFeathers, setHolds, bidHold, canHouse, houseReason, canBuy, canBid,
         marketHistoryLocal, arrive, marketable,
+        // Oddíl 34b: dárek a nabídky od Mudrlanta (schránka: mladý tvor a karta; formulář správce a zkušební režim)
+        MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote,
         // Oddíl 35: pořadí karet v albu a vlastní alba
         ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
         albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard
