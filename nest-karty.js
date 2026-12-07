@@ -110,13 +110,18 @@
         const seed = ctx.seed || ensureSeed(state);
         return addPack(state, seed, key, today) ? { state, pack: key } : { state: input, pack: '' };
     };
+    // Balíček od Mudrlanta (nest-balicky.js, blok 67): koupený na Burze (<typ>|burza-…) či z dárku (<typ>|dar-…) má původ (origin)
+    // a název podle něj, typ dává jen barvu obalu a pojistku
+    const PACK_ORIGIN = { burza: 'Z Burzy', dar: 'Dárek od Mudrlanta' };
     const packView = (state, key) => {
         const p = state.bal && state.bal[key];
         if (!p) return null;
         const kind = packKind(key);
-        const topic = kind === 'mistr' ? key.split('|')[1] : '';
+        const id = key.split('|')[1] || '';
+        const origin = /^burza-[0-9a-f]{32}$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
+        const topic = kind === 'mistr' && !origin ? id : '';
         return {
-            key, kind, topic, title: PACK_KINDS[kind] || 'Balíček karet', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
+            key, kind, topic, origin, title: PACK_ORIGIN[origin] || PACK_KINDS[kind] || 'Balíček karet', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
             cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: SUPER_SHAPES.some(id => EGG_SHAPES[id].sp === sp && EGG_SHAPES[id].legend) }))
         };
     };

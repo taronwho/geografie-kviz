@@ -1,5 +1,6 @@
 // Hnízdo: dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md), část logiky nest.js. Přijetí dárku od Mudrlanta ve schránce
-// (mladý tvor, karta a balíček věcí navíc k vejci a dospělému), obsah pro vývojářský formulář správce (skládačka: druh, vejce, barva, růst, jméno,
+// (mladý tvor, karta a balíček věcí, vajec, karet a balíčků karet navíc k vejci a dospělému), obsah pro vývojářský formulář správce
+// (balíček karet na Burzu přes nest-balicky.js; skládačka: druh, vejce, barva, růst, jméno,
 // styl karty a póza) a obsah tvora, vejce či karty ze zkušebního Hnízda (Poslat do mého účtu, bez údajů o péči). Server obsah přísně
 // ověří (nest_admin_item, blok 60); tady se skládá tak, aby prošel. nest.js volá create(ctx) za částí výměn (nest-vymeny.js), výstupy
 // jsou v API Nest.*. Čistá logika bez DOMu a bez sítě; v Node přes require, v prohlížeči se načte před nest.js.
@@ -10,7 +11,7 @@
     'use strict';
     const {
         Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, isAdult, isObject, isReadySp, ITEMS, minDay, READY_IDS, SPECIES
+        grant, growOf, growth, has, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
     } = ctx;
     // Druhy obsahu jako na serveru: vejce, dospělý tvor, mladý tvor, karta
     const MUDRLANT_KINDS = ['egg', 'tvor', 'mlady', 'karta'];
@@ -20,11 +21,19 @@
 
     // ----- Balíček od Mudrlanta (kind 'balicek', blok 64, 7. 12. 2026): peříčka a předměty z ITEMS (jídlo, péče, hračky, léky, vitamíny
     // a další posilovače, výbava, výzdoba, materiál). Obsah { "v": 1, "b": { "f": peříčka, "i": { id: počet } } }: nejvýš BOX_KINDS_MAX
-    // druhů po 1 až BOX_N_MAX kusech, peříček 0 až BOX_F_MAX, aspoň něco. Stejně ho ověří server (nest_admin_box). -----
+    // druhů po 1 až BOX_N_MAX kusech, peříček 0 až BOX_F_MAX, aspoň něco. Stejně ho ověří server (nest_admin_box).
+    // Blok 67 (přání správce 7. 12. 2026): v balíčku můžou být i vejce (e, nejvýš BOX_EGG_MAX, každé jako dárek vejce { eg, sp, got }),
+    // karty (k, nejvýš BOX_CARD_MAX, jako dárek karta { sp, s, c, o }) a balíčky karet (p, nejvýš BOX_PACK_MAX typů, nest-balicky.js).
+    // Takový obsah má verzi 2 ({ "v": 2, "b": { f, i, e, k, p } }), aby ho starší aplikace nepřijala bez vajec a karet (dárek
+    // nezobrazí); balíček jen s peříčky a předměty zůstává ve verzi 1. Neplatné vejce, karta či typ = celý balíček nejde přečíst. -----
     const BOX_KINDS_MAX = 12;
     const BOX_N_MAX = 99;
     const BOX_F_MAX = 10000;
-    const cleanBox = (raw) => {
+    const BOX_EGG_MAX = 5;
+    const BOX_CARD_MAX = 5;
+    const BOX_PACK_MAX = 3;
+    const boxEggOk = (e) => isObject(e) && !e.hatched && Boolean(giftCreature({ v: 1, c: e }));
+    const cleanBox = (raw, v = 2) => {
         if (!isObject(raw)) return null;
         const f = Number.isInteger(raw.f) && raw.f >= 0 && raw.f <= BOX_F_MAX ? raw.f : 0;
         const i = {};
@@ -35,20 +44,42 @@
                 i[id] = n;
             }
         }
-        return f || Object.keys(i).length ? { f, i } : null;
+        const list = (key, max) => (v === 2 && raw[key] !== undefined ? (Array.isArray(raw[key]) && raw[key].length <= max ? raw[key] : null) : []);
+        const e = list('e', BOX_EGG_MAX);
+        const k = list('k', BOX_CARD_MAX);
+        const p = list('p', BOX_PACK_MAX);
+        if (!e || !k || !p || !e.every(boxEggOk) || !k.every(card => cardFromPayload({ v: 1, k: card })) || !p.every(isPackType)) return null;
+        const out = { f, i, e: clone(e), k: k.map(card => cardFromPayload({ v: 1, k: card })), p: p.slice() };
+        return f || Object.keys(i).length || e.length || k.length || p.length ? out : null;
     };
-    const boxOf = (payload) => (isObject(payload) && payload.v === 1 ? cleanBox(payload.b) : null);
+    const boxOf = (payload) => (isObject(payload) && (payload.v === 1 || payload.v === 2) ? cleanBox(payload.b, payload.v) : null);
     // Obsah pro dev_nest_grant: { kind: 'balicek', payload } nebo null (prázdný balíček)
     const boxBuild = (raw) => {
         const b = cleanBox(raw);
-        return b ? { kind: 'balicek', payload: { v: 1, b: { ...(b.f ? { f: b.f } : {}), ...(Object.keys(b.i).length ? { i: b.i } : {}) } } } : null;
+        if (!b) return null;
+        const more = b.e.length || b.k.length || b.p.length;
+        return {
+            kind: 'balicek',
+            payload: {
+                v: more ? 2 : 1,
+                b: {
+                    ...(b.f ? { f: b.f } : {}), ...(Object.keys(b.i).length ? { i: b.i } : {}),
+                    ...(b.e.length ? { e: b.e } : {}), ...(b.k.length ? { k: b.k } : {}), ...(b.p.length ? { p: b.p } : {})
+                }
+            }
+        };
     };
     const czech = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
-    // „12 věcí a 50 peříček“
+    // „12 věcí a 50 peříček“, „4 věci, 2 vejce, 1 karta a 50 peříček“
     const boxText = (b) => {
         if (!b) return '';
-        const n = Object.values(b.i).reduce((sum, k) => sum + k, 0);
-        return [n ? czech(n, 'věc', 'věci', 'věcí') : '', b.f ? czech(b.f, 'peříčko', 'peříčka', 'peříček') : ''].filter(Boolean).join(' a ');
+        const n = Object.values(b.i || {}).reduce((sum, k) => sum + k, 0);
+        const e = (b.e || []).length;
+        const k = (b.k || []).length;
+        const p = (b.p || []).length;
+        const parts = [n ? czech(n, 'věc', 'věci', 'věcí') : '', e ? czech(e, 'vejce', 'vejce', 'vajec') : '', k ? czech(k, 'karta', 'karty', 'karet') : '',
+            p ? czech(p, 'balíček karet', 'balíčky karet', 'balíčků karet') : '', b.f ? czech(b.f, 'peříčko', 'peříčka', 'peříček') : ''].filter(Boolean);
+        return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} a ${parts[parts.length - 1]}` : parts.join('');
     };
     // Překvapení (tlačítko ve formuláři správce): pestrý balíček z jídla, péče, léku, posilovače, občas lékárničky a ozdoby, materiálu
     // a peříček. rnd = náhoda 0 až 1 (v testu pevná). Jen předměty pro všechny druhy (bez only) a bez sezónních ozdob.
@@ -107,22 +138,51 @@
         grant(state, key, today, {});
         return { state, ok: true, key: sbKey, fresh: true, card: sbKey };
     };
+    // Karta z balíčku od Mudrlanta: klíč ve Sbírce karet ve tvaru uuid (burza|<id dárku>, jen znak verze uuid nahradí a až e podle pořadí
+    // karty), takže se nepotká s kartou z nabídky ani z dárku (uuid verze 4) a SB_KEY ho přijme
+    const boxCardKey = (gid, n) => `burza|${gid.slice(0, 14)}${'abcde'[n] || 'e'}${gid.slice(15)}`;
     // Přijetí řádku ze schránky (Přijmout i srovnání se seznamem got): karta od Mudrlanta do Sbírky karet, tvor či vejce přes giftIn
     // (mladý tvor jen od Mudrlanta: volné hnízdo, Vánoční tvor krmítko, jinak čeká u babičky sovy). Vrací jako giftIn či giftCardIn.
     // Balíček do zásoby Hnízda (až po potvrzení serveru) jako odměna pod pevným klíčem vym|<id dárku>: podruhé (druhé zařízení,
-    // ztracená odpověď) nic nepřidá. Běžné předměty nad stropem zásoby se promění v peříčka (grant). Vrací { state, ok, fresh, key,
-    // box (co v balíčku bylo), got: { f, i } (co opravdu přibylo) }
-    const giftBoxIn = (input, gift, today) => {
+    // ztracená odpověď) nic nepřidá. Běžné předměty nad stropem zásoby se promění v peříčka (grant). Vejce z balíčku jako dárek vejce
+    // (giftIn pod klíčem vym|<id dárku>-v<pořadí>: do skladu i nad limit, nevychladne), karty do Sbírky karet (boxCardKey, album ka)
+    // a balíčky karet mezi balíčky v Hnízdě (nest-balicky.js), všechno naráz. Vrací { state, ok, fresh, key, box (co v balíčku bylo),
+    // got: { f, i (co opravdu přibylo), e: [{ id, c }], k: [{ key, card }], p: [{ key, t }] } }
+    const giftBoxIn = (input, gift, today, now = Date.now()) => {
         const gid = String((gift && gift.id) || '').toLowerCase();
         if (!UUID.test(gid)) return fail(input, 'Neplatný dárek.');
         const key = `vym|${gid}`;
         const box = boxOf(gift.payload);
-        if (has(input.g, key)) { const g = input.g[key]; return { state: input, ok: true, fresh: false, key, box, got: { f: g.f || 0, i: g.i || {} } }; }
+        const cards = box ? box.k.map((card, n) => ({ key: boxCardKey(gid, n), card })) : [];
+        const packs = box ? box.p.map((t, n) => ({ key: packGiftKey(t, gid, n), t })) : [];
+        if (has(input.g, key)) {
+            const g = input.g[key];
+            const eggs = box ? box.e.map(c => ({ id: '', c: giftCreature({ v: 1, c }) })) : [];
+            return { state: input, ok: true, fresh: false, key, box, got: { f: g.f || 0, i: g.i || {}, e: eggs, k: cards, p: packs } };
+        }
         if (!box) return fail(input, 'Balíček se nepodařilo přečíst.');
-        const state = clone(input);
+        let state = clone(input);
+        const eggs = [];
+        for (let n = 0; n < box.e.length; n++) {
+            const creature = `${String(gift.creature || 'mudrlant').slice(0, 36)}-v${n}`;
+            const r = giftIn(state, { id: `${gid}-v${n}`, from: gift.from || 'Mudrlant', creature, payload: { v: 1, c: box.e[n] } }, today, now);
+            if (!r.ok) return fail(input, 'Balíček se nepodařilo přečíst.');
+            state = r.state;
+            eggs.push({ id: r.id, c: state.c[r.id] });
+        }
+        if (cards.length) {
+            state.sb = { ...(state.sb || {}) };
+            const ka = { ...(state.ka || {}) };
+            for (const { key: sbKey, card } of cards) {
+                state.sb[sbKey] = { ...card, d: today };
+                ka[card.s] = minDay(ka[card.s], today);
+            }
+            state.ka = Cards.cleanAlbum(ka);
+        }
+        packGiftIn(state, box.p, gid, today);
         const out = grant(state, key, today, { f: box.f, i: box.i });
         if (!out) return fail(input, 'Balíček teď otevřít nejde.');
-        return { state, ok: true, fresh: true, key, box, got: { f: out.f || 0, i: out.i || {} } };
+        return { state, ok: true, fresh: true, key, box, got: { f: out.f || 0, i: out.i || {}, e: eggs, k: cards, p: packs } };
     };
     const giftRowIn = (input, row, today, now = Date.now()) => {
         if (!isObject(row)) return fail(input, 'Neplatný dárek.');
@@ -186,8 +246,10 @@
         return SPECIES[sp] && SPECIES[sp].tier === 'vzacne' ? 'ovalne-kropenate' : 'ovalne-hladke';
     };
     const cleanFormName = (raw) => String(raw || '').replace(/[<>&"`\\{}\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    // Balíček karet na Burzu (kind 'pack', nest-balicky.js): form = { kind: 'pack', pt: typ }
     const mudrlantBuild = (form, today) => {
         const f = isObject(form) ? form : {};
+        if (f.kind === 'pack') return packBuild(isPackType(f.pt) ? f.pt : 'liga');
         const kind = MUDRLANT_KINDS.includes(f.kind) ? f.kind : 'egg';
         const eggColor = has(EGG_COLORS, f.ec) ? f.ec : 'kremova';
         if (kind === 'egg') {
@@ -215,7 +277,7 @@
     const mudrlantNote = (raw) => String(raw || '').replace(/\s+/g, ' ').trim().slice(0, MUDRLANT_NOTE_MAX);
 
     return {
-        BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, boxBuild, boxOf, boxSurprise, boxText, cleanBox, giftBoxIn, giftCardIn,
-        giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote
+        BOX_CARD_MAX, BOX_EGG_MAX, BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, BOX_PACK_MAX, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, boxBuild, boxCardKey, boxOf,
+        boxSurprise, boxText, cleanBox, giftBoxIn, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote
     };
 });

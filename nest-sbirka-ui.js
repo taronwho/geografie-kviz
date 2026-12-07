@@ -836,6 +836,8 @@
         const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
         const packSub = (pv) => {
             const id = pv.key.split('|')[1] || '';
+            // Balíček od Mudrlanta (z Burzy či z dárku): jen typ balíčku
+            if (pv.origin) return Nest.packTypeName ? Nest.packTypeName(pv.kind) : '';
             if (pv.kind === 'mistr') return deps.topicName ? deps.topicName(id) || '' : '';
             if (pv.kind === 'liga' && /^\d{4}-\d{2}$/.test(id)) return `${MONTHS[Number(id.slice(5)) - 1]} ${id.slice(0, 4)}`;
             return '';

@@ -37,6 +37,7 @@ Body obnovy:
 - `a1ceec4` (7. 12. 2026): nasazený stav před schématem 63 (upozornění na dárek, pevná cena od Mudrlanta bez časového omezení; schéma 62, PR #329, živě `mudrlant-a1ceec4`).
 - `d613aaa` (7. 12. 2026): nasazený stav před schématem 64 (balíček od Mudrlanta; schéma 63, PR #331, živě `mudrlant-d613aaa`).
 - `8f4e7a2` (7. 12. 2026): nasazený stav před schématem 65 (balíček od Mudrlanta, libovolné předměty v ceně; schéma 64, PR #332, živě `mudrlant-8f4e7a2`).
+- `f99bc59` (7. 12. 2026): nasazený stav před schématy 66 a 67 (hledání a Jen co si můžu dovolit v Burze; schéma 65, PR #333, živě `mudrlant-f99bc59`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.

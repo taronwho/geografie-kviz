@@ -32,6 +32,8 @@
     const BurzaUi = typeof module === 'object' && module.exports ? require('./nest-burza-ui.js') : root.MudrlantNestBurza;
     // Skutečná karta v Burze a v okně Od Mudrlanta: malá hotová karta, zvětšení s otáčením a vodoznak (nest-burza-karta-ui.js)
     const BurzaKarta = typeof module === 'object' && module.exports ? require('./nest-burza-karta-ui.js') : root.MudrlantNestBurzaKarta;
+    // Hledání a filtr Jen co si můžu dovolit v Burze › Nabídky (nest-burza-filtr-ui.js)
+    const BurzaFiltr = typeof module === 'object' && module.exports ? require('./nest-burza-filtr-ui.js') : root.MudrlantNestBurzaFiltr;
     // Části ovladače po tématech (každá má create(ctx) a volá se z createController na místě, kde kód dřív byl):
     // sbírka (album, parťák a strážce, profil tvora, karty, Balíček karet; nest-sbirka-ui.js)
     const SbirkaUi = typeof module === 'object' && module.exports ? require('./nest-sbirka-ui.js') : root.MudrlantNestSbirkaUi;
@@ -53,6 +55,8 @@
     const ParUi = typeof module === 'object' && module.exports ? require('./nest-par-ui.js') : root.MudrlantNestParUi;
     // Balíček od Mudrlanta: okno rozbalení a skládačka balíčku (nest-balicek-ui.js, docs/sovicka/34b-mudrlant.md)
     const BalicekUi = typeof module === 'object' && module.exports ? require('./nest-balicek-ui.js') : root.MudrlantNestBalicekUi;
+    // Balíček karet od Mudrlanta v Burze a v okně Od Mudrlanta, šance v balíčku (nest-balicky-ui.js, docs/sovicka/34b-mudrlant.md)
+    const BalickyUi = typeof module === 'object' && module.exports ? require('./nest-balicky-ui.js') : root.MudrlantNestBalickyUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -1344,12 +1348,12 @@
         // Výměny mezi hráči, výměna tvorů a karet a Burza (docs/SOVICKA.md oddíly 33, 33b a 34): nest-burza-ui.js createFlows
         const KartaUi = BurzaKarta ? BurzaKarta.create({ deps, Nest, load, today }) : null;
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
-            BalicekUi, BTN, BTN_SOFT, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
+            BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
             shortDate, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });
         // Od Mudrlanta: dárek a nabídka na burze od správce, přehled a Poslat do mého účtu ze zkoušky (nest-mudrlant-ui.js)
-        const mudrlant = MudrlantUi.create({ BalicekUi, BTN, BTN_SOFT, Card, deps, esc, feather, img, KartaUi, load, Nest, plural, thumb, tint, today });
+        const mudrlant = MudrlantUi.create({ BalicekUi, BalickyUi, BTN, BTN_SOFT, Card, deps, esc, feather, img, KartaUi, load, Nest, plural, thumb, tint, today });
         // Vývojář: nástroje na zkoušku (nest-dev-ui.js)
         const { openDev } = DevUi.create({
             Album, Card, deps, esc, here, hereId, isHome, load, mudrlant, Nest, now, openPolish, openReveal, owlPic, save, today,

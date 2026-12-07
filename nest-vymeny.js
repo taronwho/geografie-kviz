@@ -11,7 +11,7 @@
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
-        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, isLegendEgg, mergeCreature, giftRowIn
+        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
@@ -796,14 +796,16 @@
     };
     // Koupě nebo vyhraná dražba (až po potvrzení serveru): platba do state.bz[<id nabídky>] a tvor pod klíčem burzak|<id nabídky> (vejce
     // do skladu, dospělý do lesa, mladý tvor do volného hnízda, jinak čeká u babičky; dr = dnes, od = prodávající), karta do Sbírky karet
-    // pod klíčem burza|<id>. Podruhé nic. row = { id, kind, mode, creature, payload, price, seller }
+    // pod klíčem burza|<id>, balíček karet od Mudrlanta (kind 'pack', nest-balicky.js) mezi balíčky v Hnízdě. Podruhé nic.
+    // row = { id, kind, mode, creature, payload, price, seller }
     const marketBuy = (input, row, today, now = Date.now()) => {
         const mid = String((row && row.id) || '').toLowerCase();
         if (!GIFT_ID.test(mid)) return fail(input, 'Neplatná nabídka.');
         const price = cleanPrice(row.price);
         if (!price) return fail(input, 'Nabídku se nepodařilo přečíst.');
         let got;
-        if (row.kind === 'karta') {
+        if (row.kind === 'pack') got = packMarketIn(input, row, today);
+        else if (row.kind === 'karta') {
             const key = `burzak|${mid}`;
             if (has(input.g, key)) got = { state: input, ok: true, id: '', fresh: false };
             else {
@@ -939,8 +941,10 @@
         return { state, changed, got, ...sum };
     };
     // Náhled nabídky z burzy (cizí vstup): { c, kind, cls, special, title } bez jména od hráče (jen druh nebo název vejce), u karty
-    // { card: { sp, s, c, o }, kind 'karta', cls 'karta', tier, special, title }; null = neplatná
+    // { card: { sp, s, c, o }, kind 'karta', cls 'karta', tier, special, title }, u balíčku karet od Mudrlanta { kind 'pack', cls 'karta',
+    // pack (typ), title, special '' }; null = neplatná
     const marketView = (payload, kind = '') => {
+        if (kind === 'pack') return packOfferView(payload);
         if (kind === 'karta') {
             const card = cardFromPayload(payload);
             if (!card) return null;

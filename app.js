@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM } = window.MudrlantCore;
+    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, roundWeakness } = window.MudrlantCore;
     const Visuals = window.MudrlantVisuals;
     // Opakování karet (review.js) a týdenní cíle (goals.js); bez skriptu se jen nezobrazí
     const Review = window.MudrlantReview || null;
@@ -143,13 +143,17 @@
     // 63 = Pevná cena od Mudrlanta bez časového omezení a upozornění na dárek v Hnízdě (nest_gift_push_items; se starší databází
     // pevná cena od Mudrlanta propadne po 14 dnech a push o dárku nepřijde, řádek Dárek pro tebe na Dnes funguje i tak).
     // 64 = Balíček od Mudrlanta (druh dárku 'balicek', nest_admin_box; se starší databází server balíček odmítne „Druh je egg…“).
-    const REQUIRED_SCHEMA = 65;
+    // 67 = Balíček karet od Mudrlanta na Burze (kind 'pack') a vejce, karty a balíčky karet v dárku Balíček (nest_admin_box verze 2;
+    // se starší databází server balíček karet i balíček s vejci a kartami odmítne s českou větou).
+    const REQUIRED_SCHEMA = 67;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
     const WIKI_TIMEOUT = 6000;
     const PHOTO_TIMEOUT = 8000;
     const PHOTO_WAIT = 1500;
+    // Položka bez faktů: chudý popis může doplnit jen fotka ukázaná hned (quiz-core.js composeRound: rescue), proto se na ni čeká déle
+    const PHOTO_LEAD_WAIT = 5000;
     // Měření načítání (scripts/measure-denni.mjs): úsek od začátku do teď jako performance.measure „mudrlant:<název>“ (v Nástrojích pro vývojáře
     // v záložce Performance); bez Performance API nic nedělá
     const perfNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
@@ -752,6 +756,9 @@
 
     // Data jedné otázky – vše, co se uloží a po obnovení stránky zobrazí znovu
     const MAX_THIN_RETRIES = 3;
+    // Otázka bez opory (hráč vidí jen chudý popis, quiz-core.js composeRound: rescue 'none') se vymění i víckrát a i při pauze Wikipedie;
+    // výměna nechá otázku s lepší oporou (quiz-core.js roundWeakness)
+    const MAX_UNSUPPORTED_RETRIES = 6;
     // Otázka „Ukaž na mapě“ (question-map.js): v tréninku asi každá osmá vhodná otázka (počítadlo v zařízení), ve výzvě a zápasu turnaje
     // asi desetina vhodných otázek podle semínka otázky (výběr výzvy: challengePicker, options.map), a jen ve hrách, které to nesou
     // (MapQuestion.seedAllowsMaps, tournamentAllowsMaps). Dnešní otázky a Kvíz dne od DAILY_MAPS_FROM asi desetinu podle
@@ -806,7 +813,9 @@
         // jen zakryje (quiz-core.js composeRound). Možnosti tak nezávisí na tom, jestli se hráči Wikipedie načetla. Výzvy mění
         // možnosti kvůli jednoznačnosti také jen podle krátkého popisu (stableSwaps)
         const stableChoices = Boolean(options.stableChoices) && !options.wrong;
-        const settled = await timed('fotka', Promise.race([photoProbe.then(result => ({ result })), new Promise(resolve => setTimeout(() => resolve(null), PHOTO_WAIT))]));
+        // Položka bez faktů: chudý popis pak doplní jen fotka ukázaná hned, proto se na ni čeká déle (PHOTO_LEAD_WAIT)
+        const leadWait = !special && !shown && !options.plain && !options.wrong && !topic.facts(item, ctx, question.type).length;
+        const settled = await timed('fotka', Promise.race([photoProbe.then(result => ({ result })), new Promise(resolve => setTimeout(() => resolve(null), leadWait ? PHOTO_LEAD_WAIT : PHOTO_WAIT))]));
         const photoUrl = settled ? settled.result : photoOf(item, 960);
         // Popis i další věty úvodu bez odpovědi (společné zakrytí všech tvarů jména); popis, který je po zakrytí skoro samá mezera
         // („[***] práci konanou [***] silou“), nahradí další věty úvodu, a když nic nezbude, vypadne. Nesprávná možnost, na kterou
@@ -828,6 +837,9 @@
             // Víc z úvodu článku přímo v otázce (quiz-core.js buildQuestionTexts, rich); otázky dne před RICH_TEXT_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyRich: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : RICH_TEXT_FROM)) < RICH_TEXT_FROM,
+            // Otázka bez opory (chudý popis a nic dalšího) se doplní dalšími větami, fotkou hned nebo fakty (rescue); otázky dne před
+            // SUPPORT_FROM (denní módy podle dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
+            legacySupport: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SUPPORT_FROM)) < SUPPORT_FROM,
             photoReady: Boolean(settled && settled.result) });
         question = composed.question;
         const { conflict, ambiguous, typeLabel } = composed;
@@ -884,6 +896,8 @@
             // popisu z Wikidat chybí (výsledek ho zkusí doplnit, refreshWikiText)
             ...(fetchedText.fallback ? {} : { answerText: answerTextFrom(text, extra, funFacts) }),
             thin,
+            // Otázka bez opory a čím se doplnila ('excerpt', 'photo', 'facts'; 'none' = ničím): výměna kvůli chudému popisu (roundWeakness)
+            ...(composed.rescue ? { rescue: composed.rescue } : {}),
             funFacts
         };
     };
@@ -7072,22 +7086,32 @@
                 // Číselná otázka, když ji výběr naplánoval (bez popisu z Wikipedie, takže chudý popis se jí netýká)
                 data = (picked.numeric && Numeric && Numeric.buildRound(picked.numeric, picked.ctx)) || (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx))
                     || await timed('sestaveni', createRoundData(picked.item, picked.ctx, picked.rng, { map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: picked.dailyDate }));
-                // Chudý popis: vybere se jiná otázka (u dnešní otázky další určená položka), nejvýš třikrát; pak se vezme, co je
+                // Chudý popis: vybere se jiná otázka (u dnešní otázky další určená položka), nejvýš MAX_THIN_RETRIES krát, a hraje se ta
+                // s nejlepší oporou (roundWeakness; při shodě dřívější). Otázka bez opory (hráč by viděl jen chudý popis) se vyměňuje až
+                // MAX_UNSUPPORTED_RETRIES krát a i při pauze Wikipedie (výměna za otázku s fakty pomůže i bez ní). Stejná položka
+                // (Můj obor, opakování) výměnu nezlepší.
                 // (výzva ne: všichni hráči musí dostat stejné otázky, i když se někomu Wikipedie nenačte)
-                // Dnešní otázky od DAILY_STABLE_FROM také ne (picked.stable): výměna by závisela na tom, jestli se hráči načetla Wikipedie
-                for (let attempt = 1; data.thin && !picked.stable && mode !== 'challenge' && mode !== 'quiz' && !wikiPaused() && attempt <= MAX_THIN_RETRIES; attempt++) {
+                // Dnešní otázky od DAILY_STABLE_FROM také ne (picked.stable): výměna by závisela na tom, jestli se hráči načetla Wikipedie;
+                // tam otázku bez opory doplní composeRound (další věty, fotka hned, fakta) stejně pro všechny
+                const swapsThin = !picked.stable && mode !== 'challenge' && mode !== 'quiz';
+                for (let attempt = 1; swapsThin && attempt <= MAX_UNSUPPORTED_RETRIES; attempt++) {
+                    const weak = roundWeakness(data);
+                    if (!weak || (weak < 3 && (attempt > MAX_THIN_RETRIES || wikiPaused()))) break;
                     const next = await pick(attempt);
-                    if (!next.item) break;
+                    if (!next.item || next.item === picked.item) break;
                     const candidate = await createRoundData(next.item, next.ctx, next.rng);
+                    if (roundWeakness(candidate) >= weak) continue;
                     picked = next;
                     data = candidate;
                 }
                 // Otázka, ve které odpověď mezi možnostmi neurčí nic, co hráč vidí, ani rozlišující údaj (createRoundData: ambiguous):
-                // trénink vezme jinou položku (chyby a opakování se ptají na danou položku, jinde rozliší aspoň dva údaje spolu)
+                // trénink vezme jinou položku (chyby a opakování se ptají na danou položku, jinde rozliší aspoň dva údaje spolu);
+                // jen jednoznačnou s oporou (otázku bez opory ne)
                 for (let attempt = 1; data.ambiguous && mode === 'practice' && pool.kind !== 'mistakes' && pool.kind !== 'review' && attempt <= MAX_THIN_RETRIES; attempt++) {
                     const next = await pick(attempt);
                     if (!next.item) break;
                     const candidate = await createRoundData(next.item, next.ctx, next.rng);
+                    if (candidate.ambiguous || roundWeakness(candidate) >= 3) continue;
                     picked = next;
                     data = candidate;
                 }
@@ -8062,6 +8086,7 @@
     const prepareModeQuestion = async (game) => {
         const history = readJson(KEYS.history) || [];
         const slot = game.kind === 'midnight' ? game.queued++ : -1;
+        let best = null;
         for (let attempt = 0; attempt < 4; attempt++) {
             const topicId = slot >= 0 ? game.topics[(slot + attempt) % game.topics.length] : game.pool.kind === 'topic' ? game.pool.topic : pickRandom(settings.topics, Math.random);
             const ctx = await loadTopic(topicId);
@@ -8076,13 +8101,18 @@
             if (!item) continue;
             game.seen.add(`${topicId}:${item.q}`);
             const data = await createRoundData(item, ctx, Math.random);
-            // Jen otázky s výběrem z možností; chudý popis (bez nápověd by nešlo odpovědět) nejvýš dvakrát vymění
-            if (!Modes.playable(data) || (data.thin && attempt < 2 && !wikiPaused())) continue;
-            rememberPlayed(item);
-            if (slot >= 0) data.midnightNote = Midnight.anniversaryText(item, game.season, topicId);
-            return data;
+            // Jen otázky s výběrem z možností; chudý popis (bez nápověd by nešlo odpovědět) nejvýš dvakrát vymění, otázku bez opory
+            // (roundWeakness 3) i potřetí a i při pauze Wikipedie; hraje se ta s nejlepší oporou
+            if (!Modes.playable(data)) continue;
+            const weak = roundWeakness(data);
+            if (!best || weak < best.weak) best = { data, item, topicId, weak };
+            if (weak && attempt < (weak >= 3 ? 3 : 2) && (weak >= 3 || !wikiPaused())) continue;
+            break;
         }
-        throw new Error('Není z čeho vybírat');
+        if (!best) throw new Error('Není z čeho vybírat');
+        rememberPlayed(best.item);
+        if (slot >= 0) best.data.midnightNote = Midnight.anniversaryText(best.item, game.season, best.topicId);
+        return best.data;
     };
     const queueModeQuestion = (game) => {
         const slot = { data: null };
@@ -13813,9 +13843,11 @@
             const playable = choices.length >= 2 && choices.filter(choice => choice && choice.correct).length === 1;
             const typeable = !typed || Boolean(data.question.match) || (Array.isArray(data.question.accepted) && data.question.accepted.length > 0);
             if (!playable || !typeable) continue;
-            if (!fallback) fallback = data;
-            if (data.thin && tries < 2 && !stable && !wikiPaused()) continue;
-            return data;
+            // Stabilní týden (stable) otázky nevyměňuje: výměna by závisela na Wikipedii; otázku bez opory doplní composeRound
+            if (!fallback || roundWeakness(data) < roundWeakness(fallback)) fallback = data;
+            const weak = roundWeakness(data);
+            if (weak && tries < 2 && !stable && (weak >= 3 || !wikiPaused())) continue;
+            return fallback;
         }
         if (fallback) return fallback;
         throw new Error('Není z čeho vybírat');
