@@ -28,6 +28,7 @@
 Body obnovy:
 - `1a10c23` (6. 12. 2026): nasazené album, leštění vajec a nové vaječné styly (PR #320, živě `mudrlant-1a10c23`).
 - `d6b4fe4` (6. 12. 2026): nasazený stav těsně před dělením velkých souborů: okno Burzy a schéma 59 (PR #321, #322, živě `mudrlant-d6b4fe4`).
+- `668d19d` (7. 12. 2026): nasazené rozdělení velkých souborů, dárek od Mudrlanta na serveru a série s ochranou (schéma 61, PR #323, živě `mudrlant-668d19d`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e-*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e- | grep -v /sql-)`.
@@ -35,6 +36,7 @@ Body obnovy:
 - Prohlížečové testy nesmí běžet u víc agentů zároveň (4 jádra, souběh dělá falešné pády na časový limit). Pád, který samostatně projde, je nestabilita testu, ne chyba.
 - Známé dlouhodobé selhání: `nest.test.js` „zkušební režim: snímek obsahuje Hnízdo…“.
 - Nahrává se až po úspěšných testech.
+- Pozor: `.github/workflows/pages.yml` nasazuje i push do vývojové větve, takže každé nahrání je hned živá aplikace (poslední push z kterékoli větve vyhrává).
 
 ## Databáze
 - `supabase/schema.sql` se spouští vždy celý (uživatel ho pouští ručně v Supabase). Nové věci jako nové číslované bloky na konci.
