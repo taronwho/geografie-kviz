@@ -1073,8 +1073,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             assert.equal(s.c[drak].card, 'koruna');
             assert.equal(s.c[drak].col, 'kostliva', 'barva zůstala');
             assert.ok(s.ka.koruna, 'album stylů');
-            // Všech 75 stylů (i Mega vzácné a Luxusní) jde ve vývojáři vybrat (mřížka podle vzácnosti) i ukázat v odhalení
-            assert.equal(await tab.$$eval('#dialog-overlay [data-nest-dev="card-style"]', els => els.length), 75);
+            // Všech 86 stylů (i Mega vzácné a Luxusní) jde ve vývojáři vybrat (mřížka podle vzácnosti) i ukázat v odhalení
+            assert.equal(await tab.$$eval('#dialog-overlay [data-nest-dev="card-style"]', els => els.length), 86);
             await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="strom"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="strom"][aria-pressed="true"]');
             assert.equal((await nestState(tab)).c[drak].card, 'strom');
