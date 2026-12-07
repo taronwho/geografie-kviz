@@ -26,7 +26,7 @@
     const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
     // Části logiky po tématech (každá má create(ctx) a volá se níž na místě, kde kód dřív byl; výstupy jsou dál v API Nest.*):
     // karty a sbírka (nest-karty.js), Tržnice (nest-trznice.js), Soví les (nest-les.js), výměny a Burza (nest-vymeny.js),
-    // stavba dalších hnízd (nest-stavba.js)
+    // stavba dalších hnízd (nest-stavba.js), páry v lese, rodokmen a návštěvy rodičů (nest-par.js)
     const Karty = typeof module === 'object' && module.exports ? require('./nest-karty.js') : root.MudrlantNestKarty;
     const Trznice = typeof module === 'object' && module.exports ? require('./nest-trznice.js') : root.MudrlantNestTrznice;
     const Les = typeof module === 'object' && module.exports ? require('./nest-les.js') : root.MudrlantNestLes;
@@ -34,6 +34,7 @@
     // Dárek a nabídky od Mudrlanta: přijetí mladého tvora a karty ze schránky, obsah pro formulář správce (nest-mudrlant.js)
     const Mudrlant = typeof module === 'object' && module.exports ? require('./nest-mudrlant.js') : root.MudrlantNestMudrlant;
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
+    const Par = typeof module === 'object' && module.exports ? require('./nest-par.js') : root.MudrlantNestPar;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
@@ -678,6 +679,8 @@
         if (isDay(raw.tz)) out.tz = raw.tz;
         // Oddíl 34 (burza): mk = den, kdy hráč tvora vystavil na burzu
         if (isDay(raw.mk)) out.mk = raw.mk;
+        // Oddíl 37 (páry): pr = partner a den vzniku páru, vj = den posledního vejce či adopce, rd = rodokmen vejce z páru a adopce
+        cleanPar(raw, out);
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -1130,6 +1133,9 @@
     // Ustálená barva ze semínka hráče a tvora (stejná na všech zařízeních): třpytivá (a hotové vzory druhu), vzácná, nebo běžná podle vah
     const rollColor = (seed, id, c) => {
         if (!hasColors(c.sp)) return 'puvodni';
+        // Oddíl 37: mládě z páru dostane většinou barvu po jednom z rodičů (parColor, '' = běžné losování)
+        const kin = parColor(seed, id, c);
+        if (kin) return kin;
         const chance = colorChances(c);
         const r = rand(seed, `${id}|barva`);
         // Sova: Měsíční, jinak forma podle vah (skutečná četnost a pamlsky)
@@ -1297,7 +1303,7 @@
             // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
             // Sova, která dospěla dřív (má adult, i z jiného zařízení se starší verzí), si nechá svůj vzhled (oddíl 27)
             if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = isOwlSp(c.sp) && c.adult ? 'puvodni' : rollColor(ensureSeed(state), id, c);
-            if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && !fromPack(c) && !c.dr && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
+            if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && !fromPack(c) && !c.dr && !keepsWarm(c) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
                 delete state.c[id];
                 state.x[id] = today;
@@ -1346,6 +1352,8 @@
         resolveNest(state, today, now);
         keepAlbum(state);
         settleSkills(state, today, events, migrate);
+        // Oddíl 37: páry v lese, vejce od páru a adopce (po schopnostech: pohlaví bere sériové číslo, Pouto jiskry)
+        settlePairs(state, today, now, events);
         settleCards(state, today);
         // Oddíl 26: kam barva rostoucího super tvora míří (nádech, nápověda); semínko se založí hned, ať se osud nemění
         if (Object.values(state.c).some(c => c.hatched && hasColors(c.sp) && !c.col)) ensureSeed(state);
@@ -1984,6 +1992,17 @@
         Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
         grant, growOf, growth, has, isAdult, isObject, isReadySp, minDay, READY_IDS, SPECIES
     });
+    // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
+    const {
+        EGG_EVERY, FIXED_SEX, INHERIT, INHERIT_SHINY, PAIR_COURT, PAIR_POUTO, PAIR_SAME, PAIR_SPREAD, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, cleanPar,
+        devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
+        seeNews, seedMark, settlePairs, sexOf, sexSign, sexWord, visitOf
+    } = Par.create({
+        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, eggSpec, ensureSeed, fail, forestSlots, GAME_ITEMS, grant, growOf,
+        has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
+        rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
+        traitsOf: (...args) => traitsOf(...args)
+    });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
     const unionDays = (a, b, max) => [...new Set([...a, ...b])].sort().slice(-max);
     const maxMap = (a, b) => { const out = { ...a }; for (const [k, v] of Object.entries(b)) out[k] = maxDay(out[k], v); return out; };
@@ -2088,6 +2107,8 @@
             if (open.length) out.sk = cleanSparks({ ...(out.sk || {}), ...Object.fromEntries(open.map(day => [day, '*'])) });
             out.grown = []; out.boost = []; out.sick = {}; out.cured = {};
         }
+        // Oddíl 37: pár, poslední vejce a rodokmen (nest-par.js mergePar)
+        mergePar(x, y, out);
         return out;
     };
     const merge = (left, right, today = '', now = Date.now()) => {
@@ -3496,6 +3517,10 @@
         MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote,
         // Oddíl 35: pořadí karet v albu a vlastní alba
         ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
-        albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard
+        albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard,
+        // Oddíl 37: páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů
+        PAIR_POUTO, PAIR_SAME, PAIR_COURT, PAIR_SPREAD, EGG_EVERY, INHERIT, INHERIT_SHINY, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, FIXED_SEX,
+        sexOf, sexSign, sexWord, pairSp, seedMark, pairs, pairOf, pairInfo, keepsWarm, parColor, originOf, pedigree, kidsOf, pairNews, seeNews,
+        visitOf, greetVisit, devPair, devPairEgg, devVisit
     };
 });

@@ -401,6 +401,8 @@
                 </li>`;
         }).join('');
         const streak = round.mode === 'daily' && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
+        // Na nízkém displeji (short:) věta „Klepnutím na kartu…“ chybí, ať se výsledek s pořadím dne a tlačítky vejde bez posouvání
+        // (karty ji mají v aria-label)
         return `
         <div data-sorting="done" class="fade-in flex min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
             ${headerHtml(round)}
@@ -412,7 +414,7 @@
                 </div>
             </div>
             <ol class="flex flex-col gap-1.5" aria-label="Správné pořadí s hodnotami">${rows}</ol>
-            <p class="text-center text-[11px] font-semibold text-slate-500 dark:text-slate-400">Klepnutím na kartu se o ní dozvíš víc.</p>
+            <p class="text-center text-[11px] font-semibold text-slate-500 short:hidden dark:text-slate-400">Klepnutím na kartu se o ní dozvíš víc.</p>
             ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
             <div class="mt-auto flex gap-2">
                 <button type="button" data-action="sorting-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="list-ordered" class="h-5 w-5"></i> Výběr</button>
