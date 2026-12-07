@@ -266,7 +266,7 @@
                 const row = grants ? await m.grantCancel(id) : await m.offerCancel(id);
                 const list = grants ? l.data.grants : l.data.offers;
                 const i = list.findIndex(r => r.id === id);
-                // Server stáhl (jinak by hodil chybu); cleanGift v social.js stav cancelled nezná, proto se zapíše tady
+                // Server stáhl (jinak by hodil chybu); stav Staženo platí, i kdyby odpověď stav neuvedla
                 if (i >= 0) list[i] = { ...list[i], ...(row || {}), status: 'cancelled' };
                 deps.showToast('Staženo');
             } catch (e) {
