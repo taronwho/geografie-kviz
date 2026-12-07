@@ -2,6 +2,9 @@
 
 Česká kvízová PWA (živě: https://taronwho.github.io/geografie-kviz/app/). Popis hry a režimů je po oddílech v `docs/sovicka/` (rejstřík `docs/SOVICKA.md`), prompty a stav obrázků po oddílech v `docs/obrazky/` (rejstřík `docs/OBRAZKY.md`).
 
+## Komunikace
+- S uživatelem se mluví vždy česky (odpovědi, shrnutí, otázky i dotazníky).
+
 ## Texty a vzhled
 - Texty česky, stručně a genderově neutrálně. Žádný text nekončí „…“ ani třemi tečkami.
 - Přísné CSP: žádné inline `style="..."` v HTML řetězcích, dynamické hodnoty přes `style.setProperty`.
