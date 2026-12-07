@@ -73,9 +73,13 @@ export const assignLevels = (items, { ceiling, expertShare = () => EXPERT_SHARE,
         const bySl = rank('sl');
         const byPv = rank('pv');
         for (const item of list) item._.pct = item._.pv === undefined ? bySl.get(item) : (bySl.get(item) + byPv.get(item)) / 2;
-        // Skupina, u které build známé položky neurčil: nejznámější podle pořadí
+        // Skupina, u které build známé položky neurčil: nejznámější podle pořadí. Položky známé vždy (základní části těla) jsou známé
+        // navíc – podíl se počítá jen z ostatních, aby jim nebraly místo
         const share = knownShare(pool);
-        if (share) [...list].sort((a, b) => a._.pct - b._.pct).forEach((item, index) => { if (index < Math.round(list.length * share)) item.k = 1; });
+        if (share) {
+            const ranked = list.filter(item => !(item._.fixed && item.k === 1)).sort((a, b) => a._.pct - b._.pct);
+            ranked.forEach((item, index) => { if (index < Math.round(ranked.length * share)) item.k = 1; });
+        }
     }
     // Spodní hranice: v každém okruhu a kategorii aspoň max(3, 25 %) známých – doplní se nejznámější z ostatních, jen pokud na to mají
     const promoted = [];

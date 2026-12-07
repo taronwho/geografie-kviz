@@ -786,10 +786,13 @@
     const GIFT_ROW_ID = /^[0-9a-f-]{8,64}$/i;
     const cleanGift = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
         id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
-        kind: row.kind === 'egg' ? 'egg' : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired'].includes(row.status) ? row.status : 'sent',
+        kind: ['egg', 'mlady', 'karta'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired'].includes(row.status) ? row.status : 'sent',
         from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
         from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''),
-        payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true
+        payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true,
+        // Dárek od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): system, poznámka správce, young = mladý tvor
+        ...(row.system === true ? { system: true, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '' } : {}),
+        ...(row.young === true ? { young: true } : {})
     } : null);
     const giftCall = async (name, body, fallback) => {
         try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
@@ -929,7 +932,9 @@
         status: MARKET_STATUS.includes(row.status) ? row.status : 'open', price: cleanMarketPrice(row.price),
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null,
         seller: cleanName(row.seller) || 'Hráč', buyer: cleanName(row.buyer) || '', created_at: marketTime(row.created_at), done_at: marketTime(row.done_at),
-        dup: row.dup === true
+        dup: row.dup === true,
+        // Nabídka Mudrlanta (blok 60): prodávající je hra, ends_at = platnost i u pevné ceny
+        ...(row.system === true ? { system: true } : {})
     } : null);
     const nestMarketList = async ({ cls = '', page = 0 } = {}) => {
         const data = (await giftCall('nest_market_list', { p_cls: MARKET_CLS.includes(cls) ? cls : null, p_page: Math.max(0, Math.min(1000, Math.floor(Number(page) || 0))) }, 'Nabídky se nepodařilo načíst. Zkus to znovu.')) || {};
@@ -979,6 +984,59 @@
             my_bid: wholeNumber(r.my_bid, MARKET_F_MAX), who: cleanName(r.who) || ''
         }));
         return { rows, total: wholeNumber(data.total, 1000000), size: wholeNumber(data.size, 100) || 4 };
+    };
+    // Dárek a nabídky od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): jen účet v dev_admins. Obsah (payload) jde na server tak,
+    // jak ho správce zadal ({ v: 1, c: tvor } nebo { v: 1, k: karta }); server ho přísně ověří a vrátí českou větu, co je špatně.
+    const MUDRLANT_KINDS = ['egg', 'tvor', 'mlady', 'karta'];
+    const devMudrlant = async (name, body, fallback) => {
+        try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
+            if (error instanceof SocialError && error.status === 404) throw new SocialError('Dárky od Mudrlanta v databázi chybí: spusť znovu supabase/schema.sql.', 404);
+            if (error.status === 401 || error.status === 403 || /dev_admins/.test(String(error.message))) throw new SocialError('Tenhle účet není v dev_admins (návod v docs/SUPABASE.md).', 403);
+            if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
+            throw new SocialError(fallback, error && error.status);
+        }
+    };
+    const mudrlantPayload = (kind, payload) => {
+        if (!MUDRLANT_KINDS.includes(kind) || !payload || typeof payload !== 'object' || Array.isArray(payload) || JSON.stringify(payload).length > 16384) throw new SocialError('Neplatný obsah.', 400);
+        return payload;
+    };
+    const mudrlantNote = (note) => String(note || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta, payload, note }; vrací dárek jako ve schránce
+    const devNestGrant = async ({ to, kind, payload, note = '' }) => {
+        const row = cleanGift(await devMudrlant('dev_nest_grant', { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload), p_note: mudrlantNote(note) }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
+        if (!row) throw new SocialError('Dárek se nepodařilo poslat. Zkus to znovu.', 500);
+        return row;
+    };
+    const devNestGrantCancel = async (id) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);
+        return cleanGift(await devMudrlant('dev_nest_grant_cancel', { p_id: id }, 'Dárek se nepodařilo stáhnout. Zkus to znovu.'));
+    };
+    // Nabídka Mudrlanta na burze: { kind, payload, price, mode: fixed | auction, hours 1–336 (0 = server: dražba 72, pevná cena 336), note }
+    const devMarketSystemOffer = async ({ kind, payload, price, mode = 'fixed', hours = 0, note = '' }) => {
+        const h = Math.floor(Number(hours) || 0);
+        if (h < 0 || h > 336) throw new SocialError('Platnost nabídky je 1 až 336 hodin.', 400);
+        const row = cleanMarket(await devMudrlant('dev_market_system_offer', {
+            p_kind: kind, p_payload: mudrlantPayload(kind, payload), p_price: cleanMarketPrice(price), p_mode: mode === 'auction' ? 'auction' : 'fixed',
+            p_hours: h || null, p_note: mudrlantNote(note)
+        }, 'Vystavit se nepodařilo. Zkus to znovu.'));
+        if (!row) throw new SocialError('Vystavit se nepodařilo. Zkus to znovu.', 500);
+        return row;
+    };
+    const devMarketSystemCancel = async (id) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná nabídka.', 400);
+        return cleanMarket(await devMudrlant('dev_market_system_cancel', { p_id: id }, 'Stáhnout se nepodařilo. Zkus to znovu.'));
+    };
+    // Přehled pro správce: grants (dárky, admin = kdo poslal), offers (nabídky, note, admin, buyer, bidder), dnešní počty a limity
+    const devNestMudrlant = async () => {
+        const data = (await devMudrlant('dev_nest_mudrlant', {}, 'Přehled se nepodařilo načíst. Zkus to znovu.')) || {};
+        const name = (row) => cleanName(row && row.admin) || '';
+        const limits = data.limits && typeof data.limits === 'object' ? data.limits : {};
+        return {
+            grants: (Array.isArray(data.grants) ? data.grants : []).slice(0, 100).map(row => { const g = cleanGift(row); return g && { ...g, status: ['sent', 'claimed', 'declined', 'cancelled'].includes(row.status) ? row.status : 'sent', admin: name(row) }; }).filter(Boolean),
+            offers: (Array.isArray(data.offers) ? data.offers : []).slice(0, 100).map(row => { const m = cleanMarket(row); return m && { ...m, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '', admin: name(row), buyer: cleanName(row.buyer) || '', bidder: cleanName(row.bidder) || '' }; }).filter(Boolean),
+            today_grants: wholeNumber(data.today_grants, 1000), today_offers: wholeNumber(data.today_offers, 1000), open_offers: wholeNumber(data.open_offers, 100000),
+            limits: { grants_day: wholeNumber(limits.grants_day, 1000), pending: wholeNumber(limits.pending, 1000), offers_day: wholeNumber(limits.offers_day, 1000), offers_open: wholeNumber(limits.offers_open, 100000) }
+        };
     };
     // Přátelé a žádosti oběma směry; null = databáze přátele nemá
     const friendsList = () => guardSocial(async () => ((await request('POST', 'rpc/friends_list', { body: {} })) || []).map(cleanFriend), null);
@@ -1800,7 +1858,7 @@
         challengeDetails, tournamentDetails,
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
-        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
+        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, devNestGrant, devNestGrantCancel, devMarketSystemOffer, devMarketSystemCancel, devNestMudrlant, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
         touchSeen, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)

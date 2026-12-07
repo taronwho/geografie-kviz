@@ -7,6 +7,7 @@ const path = require('node:path');
 const Look = require('../look.js');
 const Rewards = require('../rewards.js');
 const core = require('../quiz-core.js');
+const { readDoc } = require('./docs-read.js');
 
 const ROOT = path.join(__dirname, '..');
 const ctx = (level = 3) => ({ level, badges: {} });
@@ -260,7 +261,7 @@ test('nové odznaky: Kvíz dne, Bleskovka, Přežití, mapa, odhad a Seřaď pod
     const icons = fs.readFileSync(path.join(ROOT, 'icons.js'), 'utf8');
     for (const group of core.BADGE_GROUPS.filter(entry => /^(kviz|bleskovka|preziti|mapa|odhad|serad)/.test(entry.id))) {
         assert.ok(icons.includes(`"${group.icon}"`), `ikona ${group.icon}`);
-        assert.ok(fs.readFileSync(path.join(ROOT, 'docs', 'OBRAZKY.md'), 'utf8').includes(`odznak-${group.id}.png`), `prompt ${group.id}`);
+        assert.ok(readDoc('OBRAZKY').includes(`odznak-${group.id}.png`), `prompt ${group.id}`);
     }
     // Některé dávají obrázek hráče, ostatní jen slávu (stejně jako dřívější odznaky)
     assert.match(Look.badgeRewardText('kviz-tyden'), /Utíkající přesýpačky \(profilový obrázek\)/);
