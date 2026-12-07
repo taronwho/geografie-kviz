@@ -105,7 +105,9 @@
 
     // --- Prohlížeč ---
     const doc = root.document;
-    const EXTERNAL = '#fact-overlay, #settings-overlay, #dialog-overlay, #photo-zoom, #place-info, #play-chooser';
+    // Otázka na mapě (Dnešní otázky od 7. 12. 2026) nemá nápovědu ani možnosti: tutoriál se při ní schová jako u okna
+    // a vrátí se u výsledku (kroky Nápověda a Tvoje odpověď se vynechají). Hrát vše ji v tutoriálu přeskakuje (app.js nextDailyTopic)
+    const EXTERNAL = '#fact-overlay, #settings-overlay, #dialog-overlay, #photo-zoom, #place-info, #play-chooser, [data-map-question]';
     // Kroky při zkoušení otázky: hráč musí otázku číst, proto je bublina menší (bez sovy), pozadí světlejší a bublina radši pod otázkou
     const READ_IDS = ['hint', 'choice'];
     const SHORT = { hint: 'Nevíš? Klepni na nápovědu.', choice: 'Vyber odpověď, nebo ji napiš. XP se počítají.' };

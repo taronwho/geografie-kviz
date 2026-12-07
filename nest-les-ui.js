@@ -85,7 +85,7 @@
                     <div data-forest-card class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-2.5 py-1.5">
                         <button type="button" data-action="nest-owl-info" data-id="${esc(pick)}" aria-label="O sově ${esc(v.name)}${canLearn ? ', může se učit' : ''}" class="flex min-h-[2.75rem] w-full min-w-0 items-center gap-2 rounded-xl text-left active:scale-[0.98]">
                         ${thumb(v.c, 'h-10 w-10 shrink-0', 'stastne')}
-                        <span class="min-w-0 flex-1"><span data-forest-name class="hn-ink block break-words text-[14px] font-black leading-tight">${esc(v.name)} <span class="hn-ink-2 font-bold">· ${esc(v.species ? v.species.short : 'Sova')}</span> ${Skills.wisdomBadge(v.skills && v.skills.wisdom)}</span>
+                        <span class="min-w-0 flex-1"><span data-forest-name class="hn-ink block break-words text-[14px] font-black leading-tight">${esc(v.name)} <span class="hn-ink-2 font-bold">· ${esc(v.species ? v.species.short : 'Sova')}</span>${ctx.par ? ctx.par.badge(state, pick) : ''} ${Skills.wisdomBadge(v.skills && v.skills.wisdom)}</span>
                         <span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">${v.personality ? `${esc(v.personality.name)}: ${esc(v.personality.text.toLowerCase())}` : esc(v.species ? v.species.fact : '')}</span></span>
                         ${canLearn ? '<span data-forest-learn class="hn-accent -ml-1 flex shrink-0"><i data-lucide="graduation-cap" class="h-4 w-4"></i></span>' : ''}<i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i>
                         </button>
@@ -107,6 +107,7 @@
                             ${forestSceneHtml(forestTod)}
                             ${christmas() ? decorHtml('les') : ''}
                             ${owls}
+                            ${ctx.par ? ctx.par.hearts(state, ctx.forestPage) : ''}
                             <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                         </div>
                         ${homeSceneBtn()}

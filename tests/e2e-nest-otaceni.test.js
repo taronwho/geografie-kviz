@@ -147,7 +147,8 @@ test('Otáčení karty v prohlížeči', { skip: !chromium && 'Playwright není 
             await openAlbum(tab);
             // Malé karty v kapsách se neotáčejí
             assert.equal(await tab.$('#dialog-overlay [data-binder-page] .hn-spin-card'), null, 'kapsy bez otáčení');
-            assert.equal(await tab.$eval('#dialog-overlay [data-binder-view]', el => getComputedStyle(el).touchAction), 'pan-y', 'album dál posouvá stránku svisle');
+            // Kožené album (oddíl 35) vyplní okno bez posouvání; tah po listu listuje a přeskládá karty, proto touch-action: none
+            assert.equal(await tab.$eval('#dialog-overlay [data-binder-view]', el => getComputedStyle(el).touchAction), 'none', 'tah po albu patří albu');
             // Listování tažením po albu funguje dál
             const view = await rect(tab, '#dialog-overlay [data-binder-view]');
             await dragOn(tab, view, 0.75, 0.5, 0.2, 0.5, true);

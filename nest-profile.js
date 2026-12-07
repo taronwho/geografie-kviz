@@ -126,12 +126,17 @@
     const phaseLine = (state, v) => {
         const c = v.c;
         if (!c.hatched) {
-            if (c.w === 'sklad') return Nest.isSuperEgg(c.eg) ? 'Ve skladu vajec · nevychladne' : 'Ve skladu vajec';
+            if (c.w === 'sklad') return Nest.isSuperEgg(c.eg) || c.rd ? 'Ve skladu vajec · nevychladne' : 'Ve skladu vajec';
             return v.hatchReady ? 'Už se líhne!' : `Líhnutí za ${daysText(v.info.left)}`;
         }
         if (v.phase >= 5) return `${v.phaseName} · ${placeText(state, c)}`;
         if (c.w === 'wait') return `${v.phaseName} · ${placeText(state, c)}`;
         return `${v.phaseName} · ${v.info.next} za ${daysText(v.info.left)}`;
+    };
+    // Oddíl 37: pohlaví vylíhnutého tvora (♂/♀) za názvem druhu
+    const sexHtml = (state, id) => {
+        const sex = Nest.sexOf ? Nest.sexOf(state, id) : '';
+        return sex ? ` <span data-profile-sex="${sex}" class="hn-accent font-black" title="${Nest.sexWord(sex)}" aria-label="${Nest.sexWord(sex)}">${Nest.sexSign(sex)}</span>` : '';
     };
     const heroHtml = (state, id, today, opts = {}) => {
         const c = state.c[id];
@@ -143,7 +148,7 @@
                 ${c.hatched ? `<span class="absolute inset-x-0 bottom-0 block h-[92%] w-full">${opts.portrait || ''}</span>` : `<span class="absolute inset-0 flex items-center justify-center"><span class="relative block h-[72%] w-[72%]">${opts.portrait || ''}</span></span>`}
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-1 short:gap-0.5">
-                <p class="hn-ink wrap-anywhere text-[15px] font-black leading-tight short:text-[14px]">${esc(title)}${c.hatched && v.species && KIND_LABEL[v.species.kind] ? ` <span class="hn-ink-2 text-[12px] font-bold">· ${KIND_LABEL[v.species.kind]}</span>` : ''}</p>
+                <p class="hn-ink wrap-anywhere text-[15px] font-black leading-tight short:text-[14px]">${esc(title)}${sexHtml(state, id)}${c.hatched && v.species && KIND_LABEL[v.species.kind] ? ` <span class="hn-ink-2 text-[12px] font-bold">· ${KIND_LABEL[v.species.kind]}</span>` : ''}</p>
                 ${c.hatched ? '' : `<p class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(eggLook(c.eg))}</p>`}
                 <p data-profile-phase class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(phaseLine(state, v))}</p>
                 ${c.hatched ? colorHtml(c) : ''}
@@ -177,11 +182,11 @@
         const cardNote = hasCard ? 'Má kartu vejce. Najdeš ji na záložce Karty.' : tier === 'bezne' ? 'Kartu vejce dostávají jen vzácná a super vzácná vejce.' : 'Kartu vejce dostane, až ho vložíš do hnízda.';
         const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(today) - Nest.dayNum(c.st || today))) : 0;
         const where = c.w === 'sklad'
-            ? note(Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce ve skladu nevychladne.' : `Ve skladu vydrží ${Nest.STORE_DAYS} dní, pak vychladne a promění se v peříčka. Zbývá ${daysText(left)}.`)
+            ? note(Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce ve skladu nevychladne.' : c.rd ? 'Vejce od páru z lesa ve skladu nevychladne.' : `Ve skladu vydrží ${Nest.STORE_DAYS} dní, pak vychladne a promění se v peříčka. Zbývá ${daysText(left)}.`)
             : '';
         const hatch = c.w === 'sklad' ? `${daysText(v.info.left)} po vložení do hnízda` : v.hatchReady ? 'Už se líhne!' : `Za ${daysText(v.info.left)}`;
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
-            <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
+            <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${c.rd && Nest.SPECIES[c.sp] ? esc(`${c.rd.z === 'adopce' ? 'Vejce adoptoval pár ze Sovího lesa' : 'Vejce od páru ze Sovího lesa'}. Vylíhne se z něj ${Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase()}. Rodiče najdeš v rodokmenu.`) : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
                 ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c.eg) : eggLook(c.eg))) + note(esc(cardNote)))}
                 ${infoRow(c.w === 'sklad' ? 'archive' : 'house', 'Kde je', val(esc(placeText(state, c).replace(/^./, ch => ch.toUpperCase()))) + where)}

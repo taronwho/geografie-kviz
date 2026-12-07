@@ -138,7 +138,9 @@
     // Seřaď to, Jednohubka a Statistiky (se starší databází zůstanou jen v zařízení jako dřív).
     // 54 = Krab kadeřník, Robo-tučňák, Robosova Mudrlant a Dvourohý klobouk v kontrole odemčení na serveru (se starší databází je server
     // nezná a uloží je volně).
-    const REQUIRED_SCHEMA = 61;
+    // 62 = Upozornění z Hnízda jen při problému (profiles.push_hnizdo, nest_push_items z dat problémů state.up v bonus_progress; se starší
+    // databází se dlaždice Hnízdo v upozorněních neukáže a data problémů v účtu nikdo nečte).
+    const REQUIRED_SCHEMA = 62;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1539,6 +1541,8 @@
     const SETTING_ROW = 'flex min-h-[2.75rem] w-full items-center gap-3 px-3 py-1.5 text-left transition-colors active:bg-slate-50 disabled:opacity-60 short:min-h-[2.5rem] short:py-1 dark:active:bg-slate-700/40';
     // Poloviční buňka (dva přepínače v řádku: Zvuky a Vibrace, Turnaje a Výzvy): menší mezery, ať se název vejde i na 360 px
     const SETTING_HALF = SETTING_ROW.replace('gap-3 px-3', 'gap-2 px-2.5');
+    // Buňka se spínačem pod názvem (Upozornění se čtyřmi dlaždicemi): bez svislého odsazení, ať název a spínač zůstanou ve 44 px řádku
+    const SETTING_STACK = SETTING_HALF.replace('py-1.5', 'py-0').replace('short:py-1', 'short:py-0');
     const switchMark = (on) => `<span aria-hidden="true" class="flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 ${on ? 'justify-end bg-brand-600' : 'justify-start bg-slate-300 dark:bg-slate-600'}"><span class="h-5 w-5 rounded-full bg-white shadow-sm"></span></span>`;
     const settingRow = ({ attrs, icon, title, text = '', on = null }) => `
         <button type="button" ${attrs}${on === null ? '' : ` role="switch" aria-checked="${on}"`} class="${SETTING_ROW}">
@@ -1841,20 +1845,29 @@
         const on = kind === 'on';
         // Co posílat: malé přepínací dlaždice (ikona a popisek: turnaje, výzvy, Dobývání: útoky, pozvánky a konec kola) vedle spínače upozornění, ne další řádek –
         // karta Hra se šestnácti barevnými tématy se tak i se zapnutými upozorněními vejde bez posouvání (390×780 i 360×640).
-        // Dlaždice Dobývání jen s databází, která volbu zná (schéma 23, Push.getPrefs vrátí conquest true/false). Se třemi dlaždicemi (44 px,
-        // popisek 9 px) má spínač menší mezery (SETTING_HALF), ať se nápis Upozornění vejde i na 360 px
+        // Dlaždice Dobývání jen s databází, která volbu zná (schéma 23, Push.getPrefs vrátí conquest true/false), dlaždice Hnízdo (nemoc
+        // a hrozící odlet, docs/sovicka/38-upozorneni.md) od schématu 62 (hnizdo true/false). S dlaždicemi (44 px, popisek 9 px) má spínač
+        // menší mezery (SETTING_HALF), ať se nápis Upozornění vejde i na 360 px; se čtyřmi by se vedle spínače nevešel, spínač je proto
+        // pod nápisem (SETTING_STACK) a řádek zůstane stejně vysoký
         const pref = (key, icon, label, title) => { const yes = Boolean(pushPrefs[key]); return `<button type="button" data-push-pref="${key}" role="switch" aria-checked="${yes}" title="${title}" aria-label="${title}" class="flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl transition-colors active:scale-95 ${yes ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-300 dark:bg-brand-900/40 dark:text-brand-200 dark:ring-brand-700' : 'bg-slate-100 text-slate-500 dark:bg-slate-700/60 dark:text-slate-400'}"><i data-lucide="${icon}" class="h-4 w-4"></i><span class="text-[9px] font-black leading-none ${yes ? '' : 'line-through decoration-2'}">${label}</span></button>`; };
+        const tiles = on && pushPrefs ? [
+            pref('tournament', 'trophy', 'Turnaje', 'Upozornění: kola a zprávy turnaje'),
+            pref('challenge', 'swords', 'Výzvy', 'Upozornění: výzvy od hráčů'),
+            typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: útoky, pozvánky a konec kola v Dobývání') : '',
+            typeof pushPrefs.hnizdo === 'boolean' ? pref('hnizdo', 'bird', 'Hnízdo', 'Upozornění: nemoc a hrozící odlet v Hnízdě') : ''
+        ].filter(Boolean) : [];
+        const stack = tiles.length > 3;
         const busyText = pushBusy === 'on' ? 'Zapínám… (potvrď dotaz prohlížeče)' : pushBusy === 'off' ? 'Vypínám…' : '';
         const note = !busyText && pushNote ? pushNote : null;
         return `
             <div data-push-panel>
-                <div class="flex items-center${on && pushPrefs ? ' gap-1 pr-2' : ''}">
-                <button type="button" data-push-toggle="${on ? 'off' : 'on'}" role="switch" aria-checked="${on}"${pushBusy ? ' disabled aria-busy="true"' : ''} class="${on && pushPrefs ? SETTING_HALF : SETTING_ROW} min-w-0 flex-1">
+                <div class="flex items-center${tiles.length ? ' gap-1 pr-2' : ''}">
+                <button type="button" data-push-toggle="${on ? 'off' : 'on'}" role="switch" aria-checked="${on}"${pushBusy ? ' disabled aria-busy="true"' : ''} class="${stack ? SETTING_STACK : tiles.length ? SETTING_HALF : SETTING_ROW} min-w-0 flex-1">
                     <i data-lucide="${busyText ? 'hourglass' : on ? 'bell' : 'bell-off'}" class="h-5 w-5 shrink-0 ${busyText ? 'animate-pulse text-brand-700 dark:text-brand-300' : on ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'}"></i>
-                    <span class="min-w-0 flex-1"><span class="block text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Upozornění</span><span data-push-status class="mt-0.5 block text-[11px] font-semibold leading-snug ${busyText || (note && note.tone === 'error') ? '' : 'short:hidden'} ${note ? PUSH_TONE[note.tone] : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(busyText || (note ? note.short : text))}</span></span>
-                    ${switchMark(on)}
+                    <span class="min-w-0 flex-1"><span class="block text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Upozornění</span>${stack ? `<span data-push-switch class="mt-0.5 flex">${switchMark(on)}</span>` : ''}<span data-push-status class="mt-0.5 block text-[11px] font-semibold leading-snug ${busyText || (note && note.tone === 'error') ? '' : 'short:hidden'} ${note ? PUSH_TONE[note.tone] : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(busyText || (note ? note.short : text))}</span></span>
+                    ${stack ? '' : switchMark(on)}
                 </button>
-                ${on && pushPrefs ? `<div class="flex shrink-0 gap-0.5" role="group" aria-label="Co posílat">${pref('tournament', 'trophy', 'Turnaje', 'Upozornění: kola a zprávy turnaje')}${pref('challenge', 'swords', 'Výzvy', 'Upozornění: výzvy od hráčů')}${typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: útoky, pozvánky a konec kola v Dobývání') : ''}</div>` : ''}
+                ${tiles.length ? `<div class="flex shrink-0 gap-0.5" role="group" aria-label="Co posílat">${tiles.join('')}</div>` : ''}
                 </div>
                 ${note && note.advice ? `<p data-push-advice role="${note.tone === 'error' ? 'alert' : 'status'}" class="mx-3 mb-2.5 rounded-xl bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold leading-snug text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:ring-rose-800/60">${escapeHtml(note.advice)}</p>` : ''}
             </div>`;
@@ -3179,8 +3192,9 @@
         const open = TOPICS.filter(topic => topic.id !== afterTopic && !(stats.daily[topic.id] || {})[today]);
         if (!open.length) return null;
         const key = `${today}|${afterTopic}|${open.map(topic => topic.id).join(',')}`;
-        // Během tutoriálu je zkušební otázka vždy z prvního nehraného tématu (Zeměpis), ať má nováček otázku s nápovědami
-        if (Tutorial && Tutorial.isActive()) return open[0];
+        // Během tutoriálu je zkušební otázka z prvního nehraného tématu (Zeměpis), ať má nováček otázku s nápovědami; dnešní otázka
+        // na mapě (od DAILY_MAPS_FROM, bez nápověd a možností) se přeskočí, jinak by průvodce čekal na krok Nápověda, který nepřijde
+        if (Tutorial && Tutorial.isActive()) return open.find(topic => !dailyMapDue(topic, today)) || open[0];
         if (!dailyPick || dailyPick.key !== key) dailyPick = { key, id: open[Math.floor(Math.random() * open.length)].id };
         return TOPIC_BY_ID[dailyPick.id];
     };
@@ -5648,7 +5662,8 @@
                 for (let attempt = 0; attempt < 3; attempt++) {
                     const remote = await Social.getBonusProgress(user.id);
                     if (!remote || !signedUser() || signedUser().id !== user.id) return;
-                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id });
+                    // today: pražský den pro data problémů Hnízda (upozornění ze serveru, docs/sovicka/38-upozorneni.md)
+                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: getDayKey() });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
                     writeJson(BonusSync.META_KEY, result.meta);
@@ -7100,6 +7115,8 @@
     const DAILY_STABLE_FROM = '2026-11-17';
     // Od tohoto dne mají Dnešní otázky občas otázku Ukaž na mapě (dřívější dny zůstanou, jak je server uložil)
     const DAILY_MAPS_FROM = '2026-12-07';
+    // Může být dnešní otázka tématu na mapě? (jen podle semínka dne; jestli na mapu jde i položka, se pozná až při sestavení)
+    const dailyMapDue = (topic, dayKey) => Boolean(MapQuestion && dayKey >= DAILY_MAPS_FROM && MapQuestion.multiplayerDue(dailySeed(topic, dayKey)));
     // Od tohoto dne se dnešní otázky v každé kategorii střídají bez opakování, dokud nepřijdou všechny položky (quiz-core.js dailyPick, rotation)
     const DAILY_ROTATION_FROM = '2026-11-24';
     // Kontext tématu, jak vypadal ve hraný den (core.itemsAsOf: změna úrovní známosti platí od svého dne); bez změn tentýž objekt
@@ -7154,7 +7171,7 @@
             const ctx = ctxAsOf(await loadTopic(topicId), today);
             if (today >= DAILY_STABLE_FROM) {
                 const item = pickDailyItem(ctx.items, { seed: dailySeed(ctx.topic, today), categories: ctx.topic.categories.map(c => c.key), hardShare: DAILY_HARD_SHARE, rotation: { prefix: dailySeed(ctx.topic, ''), day: today, from: DAILY_ROTATION_FROM } });
-                const map = Boolean(MapQuestion && today >= DAILY_MAPS_FROM && item && MapQuestion.multiplayerDue(dailySeed(ctx.topic, today)) && MapQuestion.candidate(item, ctx));
+                const map = Boolean(item && dailyMapDue(ctx.topic, today) && MapQuestion.candidate(item, ctx));
                 return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, snapshotSeed, stable: true, map };
             }
             const rng = createSeededRandom(attempt ? `${dailySeed(ctx.topic, today)}:r${attempt}` : dailySeed(ctx.topic, today));
@@ -16234,6 +16251,22 @@
         return tab;
     }
 
+    // Upozornění z Hnízda (nemoc, hrozící odlet; ./?hnizdo=1, docs/sovicka/38-upozorneni.md): parametr se z adresy hned odstraní
+    function takeNestParam() {
+        const params = new URLSearchParams(window.location.search);
+        if (!params.has('hnizdo')) return false;
+        params.delete('hnizdo');
+        const query = params.toString();
+        try { window.history.replaceState(window.history.state, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash); } catch (error) { /* adresa zůstane */ }
+        return true;
+    }
+    // Klepnutí na upozornění z Hnízda otevře Hnízdo tam, kde dnes něco čeká (jako řádek na Dnes); rozehranou hru nepřeruší
+    const openNestFromPush = () => {
+        if (!nestCtl || screen !== 'home') return;
+        if (document.getElementById('settings-overlay')) closeSettings();
+        nestCtl.actions['nest-open']();
+    };
+
     // Odkaz s ?vyzva=KÓD: kód se z adresy hned odstraní
     function takeInviteCode() {
         const params = new URLSearchParams(window.location.search);
@@ -16748,6 +16781,8 @@
             // Upozornění na útok v Dobývání: rovnou hra (ConquestUI.openCode otevře hru, kterou hráč hraje)
             const conquestCode = ConquestUI ? ConquestUI.parseCode(String(event.data.dobyvani || '')) : '';
             if (conquestCode) ConquestUI.openCode(conquestCode);
+            // Upozornění z Hnízda (nemoc, hrozící odlet): rovnou Hnízdo
+            if (event.data.hnizdo) openNestFromPush();
             if (test) showToast('Klepnutí na upozornění funguje: otevřela se záložka Soupeři');
         });
         document.addEventListener('visibilitychange', () => {
@@ -16786,6 +16821,7 @@
     loadVersion();
     const pushTab = takeTabParam();
     if (pushTabOf(pushTab)) setNav(pushTabOf(pushTab));
+    const pushNest = takeNestParam();
     // Po přihlášení nebo odhlášení se otevřené Nastavení překreslí
     if (Auth) {
         const invite = takeInviteCode();
@@ -16897,6 +16933,8 @@
     factLoading = loadDailyFact();
     try {
         showStart();
+        // Aplikace otevřená klepnutím na upozornění z Hnízda (./?hnizdo=1): rovnou Hnízdo
+        if (pushNest) openNestFromPush();
         welcomeBack();
         announceDeletion();
     } catch (error) {

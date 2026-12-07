@@ -70,3 +70,11 @@ Aplikace opravy použije při sestavení otázky (`skip` → žádná otázka na
 záznam má důvod a ověření (Wikidata P625, P276, P36); kontrola hlásí záznam bez důvodu, neznámé QID i opravu, která už nic nemění.
 Do `skip` patří místo, které nejde na mapě rozumně ukázat (událost na více místech, místo, které na podkladové mapě není
 nakreslené a zvýraznění by nebylo vidět), do `points` poloha, kterou data mají prokazatelně špatně.
+
+## Dnešní otázky a tutoriál (7. 12. 2026)
+
+Od `DAILY_MAPS_FROM` (`app.js`, 7. 12. 2026) bývá dnešní otázka tématu občas na mapě (`dailyMapDue`: semínko dne
+`MapQuestion.multiplayerDue`, k tomu `MapQuestion.candidate` u vybrané položky). Taková otázka nemá nápovědu ani možnosti, takže
+tutoriál ji obchází: Hrát vše během tutoriálu vezme první nehrané téma, jehož dnešní otázka na mapě není (`nextDailyTopic`), a když
+hráč otázku na mapě otevře sám z okna Dnešní otázky, tutoriál se schová jako u okna (`tutorial.js` `EXTERNAL`) a vrátí se až
+u výsledku.

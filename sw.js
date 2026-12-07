@@ -52,7 +52,7 @@ const APP_SHELL = [
     'minigame-rank.js',
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ a podklady mega vzácných karet icons/karty/ (asi 1 MB) se uloží
     // až při použití (minihra je dobrovolná, mega karta vzácná)
-    'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-stavba.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js',
+    'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-stavba.js', 'nest-upozorneni.js', 'nest-par.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-par-ui.js',
     // Písma sběratelské karty (fonts/, nest-card.js) se tu nepřednačítají: stáhnou se, až hráč kartu poprvé vytvoří (networkFirst níž)
     // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52)
     'bonus-sync.js',
@@ -218,8 +218,9 @@ self.addEventListener('notificationclick', (event) => {
         const open = windows.find(client => new URL(client.url).origin === scope.origin);
         if (open) {
             await open.focus();
+            // hnizdo: upozornění z Hnízda (./?hnizdo=1) otevře Hnízdo
             open.postMessage({ type: 'push-open', tab: target.searchParams.get('tab') || '', vyzva: target.searchParams.get('vyzva') || '', dobyvani: target.searchParams.get('dobyvani') || '',
-                kind: pushText(event.notification.data && event.notification.data.kind, 30, '') });
+                hnizdo: target.searchParams.has('hnizdo'), kind: pushText(event.notification.data && event.notification.data.kind, 30, '') });
         } else {
             await self.clients.openWindow(target.href);
         }
