@@ -68,9 +68,10 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     či karta, výběry (tvar a barva vejce, druh, barva tvora z `colorsFor`, fáze mladého 1 až 4, jméno, styl a póza karty; póza
     Křídla jen u druhu, který ji má) a náhled. Obsah sestaví `Nest.mudrlantBuild` ve tvaru, který přijme `nest_admin_item`
     (dospělý má růst na práh, mladý podle fáze pod prahem, vejce bez růstu). Dárek: komu (můj účet, přítel ze seznamu, jiné id
-    účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka, věci z obchůdku (klepnutí přidá krok, nejvýš 3 druhy), pevná
-    cena či dražba (dražba aspoň 10 peříček), u dražby platnost v hodinách (prázdné = 72), u pevné ceny místo ní **Neomezeně**,
-    poznámka pro správce, **Vystavit** (hláška „pevná cena bez časového omezení“). V Přehledu má živá pevná cena „· neomezeně“.
+    účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka a kterýkoli předmět z Hnízda (od 7. 12. 2026 výběr po
+    skupinách, počet a +, nejvýš 6 druhů, klepnutí na dlaždici věc odebere; dřív 8 věcí z obchůdku a nejvýš 3 druhy, viz
+    `34-burza.md` Cena z jakýchkoli předmětů), pevná cena či dražba (dražba aspoň 10 peříček), u dražby platnost v hodinách
+    (prázdné = 72), u pevné ceny místo ní **Neomezeně**, poznámka pro správce (ve stejném řádku jako způsob prodeje), **Vystavit** (hláška „pevná cena bez časového omezení“). V Přehledu má živá pevná cena „· neomezeně“.
     Přehled: dárky a nabídky po 4 řádcích, u nepřijatého dárku a živé nabídky **Stáhnout**, dole dnešní počty a limity. Chyby
     serveru se ukážou v okně jako věta. Stažený dárek se ukáže jako Staženo (`cleanGift` v `social.js` stav `cancelled` drží,
     dřív ho měnil na `sent`).

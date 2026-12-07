@@ -284,8 +284,16 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
             assert.match(await tab.textContent('#dialog-overlay [data-mudr-error]'), /aspoň na 10 peříčkách/);
             await tab.fill('#mudr-f', '80');
-            await tab.click('#dialog-overlay [data-mudr-good="vetvicky"]');
-            await tab.click('#dialog-overlay [data-mudr-good="vetvicky"]');
+            // Cena z jakéhokoli předmětu Hnízda: výběr, počet a +; šála přidaná a zase odebraná klepnutím
+            await tab.selectOption('#mudr-cena-item', 'vetvicky');
+            await tab.fill('#mudr-cena-n', '10');
+            await tab.click('#dialog-overlay [data-mudr-cena-add]');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-cena-del="vetvicky"]');
+            await tab.selectOption('#mudr-cena-item', 'sala');
+            await tab.fill('#mudr-cena-n', '1');
+            await tab.click('#dialog-overlay [data-mudr-cena-add]');
+            await tab.click('#dialog-overlay [data-mudr-cena-del="sala"]');
+            await tab.waitForFunction(() => !document.querySelector('#dialog-overlay [data-mudr-cena-del="sala"]'));
             await tab.fill('#mudr-hours', '24');
             await tab.fill('#mudr-mnote', 'Start burzy');
             await assertFits(tab, `${label}: Burza`);

@@ -12719,7 +12719,13 @@ revoke all on function public.nest_gift_push_items() from public, anon, authenti
 -- "i": { id předmětu: počet } } }: peříček 0 až 10000, nejvýš 12 druhů předmětů po 1 až 99 kusech, aspoň něco. Předměty jen z katalogu
 -- nest_admin_item_ids (odpovídá ITEMS v nest.js, shodu hlídá test). Schránka, přijetí, odmítnutí, stažení, přehled i upozornění
 -- na dárek jsou stejné jako u ostatních dárků od Mudrlanta; obsah do zásoby Hnízda přidá aplikace (Nest.giftBoxIn). Tvar tabulky
--- (kind 'balicek' v nest_admin_grants_shape) je v bloku 60. Jde spustit opakovaně.
+-- (kind 'balicek' v nest_admin_grants_shape) je v bloku 60.
+-- Cena na Burze z jakýchkoli předmětů (přání hráče 7. 12. 2026: „V burze by mělo jít zadat jakýkoliv předmět, který hráč může
+-- požadovat za nabídnutého tvora.“): nest_market_price (přepisuje blok 58) bere kterýkoli předmět z nest_admin_item_ids (dřív jen
+-- 8 věcí), nejvýš 6 druhů (dřív 3), meze jinak stejné (peříčka 0 až 1 000 000, kus 0 až 9999). Platí pro nabídky hráčů
+-- (nest_market_offer) i od Mudrlanta (dev_market_system_offer). Zůstatek (nest_market_wallet), koupě a příhozy počítají věci podle id
+-- obecně, takže fungují pro všechny předměty beze změny; prodávajícímu cenu připíše aplikace jako odměnu (běžné věci nad zásobu 30
+-- se promění v peříčka). Jde spustit opakovaně.
 create or replace function public.nest_admin_item_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array[
@@ -12796,6 +12802,32 @@ begin
     return public.nest_admin_grant_json(a);
 end;
 $$;
+
+-- Cena z aplikace (přepisuje blok 58): { f, i } v mezích (nest-vymeny.js cleanPrice: peříčka 0 až 1 000 000, kterýkoli předmět
+-- z nest_admin_item_ids po 0 až 9999 kusech, nejvýš 6 druhů, aspoň něco), nebo null
+create or replace function public.nest_market_price(p jsonb) returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare f integer := 0; i jsonb := '{}'::jsonb; k text; v jsonb; ids text[] := public.nest_admin_item_ids();
+begin
+    if p is null or jsonb_typeof(p) <> 'object' or exists (select 1 from jsonb_object_keys(p) x where x not in ('f', 'i')) then return null; end if;
+    if p ? 'f' then
+        if jsonb_typeof(p -> 'f') <> 'number' or (p ->> 'f')::numeric <> floor((p ->> 'f')::numeric) then return null; end if;
+        if (p ->> 'f')::numeric < 0 or (p ->> 'f')::numeric > 1000000 then return null; end if;
+        f := (p ->> 'f')::integer;
+    end if;
+    if p ? 'i' then
+        if jsonb_typeof(p -> 'i') <> 'object' then return null; end if;
+        for k, v in select e.key, e.value from jsonb_each(p -> 'i') e loop
+            if not (k = any (ids)) or jsonb_typeof(v) <> 'number' or (v #>> '{}')::numeric <> floor((v #>> '{}')::numeric)
+                or (v #>> '{}')::numeric < 0 or (v #>> '{}')::numeric > 9999 then return null; end if;
+            if (v #>> '{}')::integer > 0 then i := i || jsonb_build_object(k, (v #>> '{}')::integer); end if;
+        end loop;
+    end if;
+    if (select count(*) from jsonb_object_keys(i)) > 6 or (f = 0 and i = '{}'::jsonb) then return null; end if;
+    return case when f > 0 then jsonb_build_object('f', f) else '{}'::jsonb end || case when i <> '{}'::jsonb then jsonb_build_object('i', i) else '{}'::jsonb end;
+end;
+$$;
+revoke all on function public.nest_market_price(jsonb) from public, anon, authenticated;
 -- ===== 64: Balíček od Mudrlanta — KONEC BLOKU =====
 
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
@@ -12813,7 +12845,8 @@ $$;
 --     v push_pending a push_mark); aplikace ukáže dlaždici Hnízdo v upozorněních, jakmile databáze hlásí verzi aspoň 62.
 -- 63: pevná cena od Mudrlanta bez časového omezení (dev_market_system_offer, nest_market_live) a upozornění na dárek v Hnízdě
 --     (nest_gift_push_items, druh 'gift' v push_pending a push_mark, odkaz ./?hnizdo=dary).
--- 64: balíček od Mudrlanta (druh dárku 'balicek': peříčka a předměty z Hnízda; nest_admin_box, nest_admin_item_ids, dev_nest_grant).
+-- 64: balíček od Mudrlanta (druh dárku 'balicek': peříčka a předměty z Hnízda; nest_admin_box, nest_admin_item_ids, dev_nest_grant)
+--     a cena na Burze z jakýchkoli předmětů Hnízda, nejvýš 6 druhů (nest_market_price podle nest_admin_item_ids).
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 64 $$;
 revoke all on function public.schema_version() from public, anon;

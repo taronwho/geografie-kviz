@@ -1,4 +1,4 @@
-// Burza v Hnízdě v databázi (PostgreSQL 16, bloky 57 a 58 v supabase/schema.sql): cena bez horního limitu (jen technická mez),
+// Burza v Hnízdě v databázi (PostgreSQL 16, bloky 57 a 58 v supabase/schema.sql, cena z jakýchkoli předmětů z bloku 64): cena bez horního limitu (jen technická mez),
 // mladý tvor (kupující potřebuje volné hnízdo), karty tvora a ze Sbírky karet (tvor si nechá aspoň jednu, karta na burze blokuje tvora),
 // dražba (vyvolávací cena, krok 5 % a aspoň 10, vlastní dražba, vedoucí, blokovaná peříčka a jejich uvolnění po přehození, anti-sniping
 // s mezí 24 hodin, vyhodnocení bez cronu, dražba bez příhozu, stáhnout s příhozem nejde), souběh (dvě koupě, dva příhozy, příhozy
@@ -8,6 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync, spawn } = require('node:child_process');
+const Nest = require('../nest.js');
 
 const host = process.env.PGHOST || '/tmp';
 const port = process.env.PGPORT || '5439';
@@ -92,6 +93,25 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         const big = json(offer(id(1), { key: 'kal-x1', kind: 'tvor', creature: 'kal', cls: 'bezne', price: { f: 1000000, i: { vetvicky: 9999 } } }));
         assert.equal(big.price.f, 1000000);
         ok(as(id(1), `select nest_market_cancel('${big.id}')`));
+    });
+
+    await t.test('cena z jakýchkoli předmětů Hnízda (blok 64): nejvýš 6 druhů, neznámý předmět ne; koupě je odečte', () => {
+        // Každý předmět z katalogu projde, neznámý (i staré id kakao) ne; 7 druhů ne
+        assert.deepEqual(JSON.parse(q(`select jsonb_agg(nest_market_price(jsonb_build_object('i', jsonb_build_object(x, 3))) -> 'i' ->> x) from unnest(nest_admin_item_ids()) x`)), Nest.ITEM_IDS.map(() => '3'));
+        const six = { brouci: 12, sala: 1, venecek: 1, decka: 2, vitaminy: 1, vlna: 5 };
+        assert.deepEqual(JSON.parse(q(`select nest_market_price(${lit({ f: 5, i: six })})`)), { f: 5, i: six });
+        for (const bad of [{ i: { ...six, mech: 1 } }, { i: { kakao: 1 } }, { i: { nic: 1 } }, { i: { brouci: 1.5 } }, { i: { brouci: 10000 } }, { i: { brouci: 0 } }]) {
+            assert.equal(q(`select nest_market_price(${lit(bad)}) is null`), 't', JSON.stringify(bad));
+        }
+        denied(offer(id(1), { key: 'vejce3-x7', kind: 'egg', creature: 'vejce3', cls: 'bezne', price: { i: { ...six, mech: 1 } } }), /Neplatná cena/);
+        const r = json(offer(id(1), { key: 'vejce3-x6', kind: 'egg', creature: 'vejce3', cls: 'bezne', price: { f: 5, i: six } }));
+        assert.deepEqual(r.price, { f: 5, i: six });
+        // Kupující 7 má jen část věcí: koupit nejde; po doplnění zásoby ano a zůstatek je bez zaplacených věcí
+        nest(id(7), { base: { f: 100, i: { brouci: 12, sala: 1, venecek: 1, decka: 1, vitaminy: 1, vlna: 5 } }, c: {} });
+        denied(as(id(7), `select nest_market_buy('${r.id}')`), /dost věcí/);
+        nest(id(7), { base: { f: 100, i: { brouci: 20, sala: 1, venecek: 1, decka: 2, vitaminy: 1, vlna: 5 } }, g: { 'odmena|1': { d: '2026-12-01', i: { mak: 3 } } }, c: {} });
+        assert.equal(json(as(id(7), `select nest_market_buy('${r.id}')`)).status, 'sold');
+        assert.deepEqual(wallet(id(7)), { f: 95, i: { brouci: 8, sala: 0, venecek: 0, decka: 0, vitaminy: 0, vlna: 0, mak: 3 } });
     });
 
     await t.test('mladý tvor: bez volného hnízda koupit nejde, s volným ano; zůstatek se odečte', () => {
@@ -185,9 +205,9 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         assert.deepEqual(json(as(id(4), `select nest_market_history(0)`)).rows.map(r => [r.role, r.my_bid]), [['lost', 2100]]);
         assert.deepEqual(json(as(id(5), `select nest_market_history(0)`)).rows.map(r => [r.role, r.my_bid, r.who]), [['won', 2205, 'Hráč 1']]);
         const h1 = json(as(id(1), `select nest_market_history(0)`));
-        assert.deepEqual([h1.size, h1.total], [4, 5]);
+        assert.deepEqual([h1.size, h1.total], [4, 6], 'i prodej za předměty');
         const roles = [...h1.rows, ...json(as(id(1), `select nest_market_history(1)`)).rows].map(r => r.role).sort();
-        assert.deepEqual(roles, ['back', 'back', 'sold', 'sold', 'sold']);
+        assert.deepEqual(roles, ['back', 'back', 'sold', 'sold', 'sold', 'sold']);
         assert.ok(h1.rows.every((r, i) => !i || h1.rows[i - 1].at >= r.at), 'nejnovější první');
         // Dražba bez příhozu propadne a vrátí se
         const empty = json(offer(id(1), { key: 'vejce2-a1', kind: 'egg', creature: 'vejce2', cls: 'bezne', price: { f: 10 }, mode: 'auction', days: 3 }));

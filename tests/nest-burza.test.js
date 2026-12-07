@@ -1,6 +1,6 @@
 // Hnízdo, oddíl 34 (docs/SOVICKA.md): burza (prodej tvorů ostatním hráčům) a zrušený prodej hře. Prodej hře už v nest.js není,
 // starší vzpomínky „Prodáno“ (end 'sold') a odměny prodat|<id> projdou načtením i sloučením. Burza: cena z krokovačů (peříčka,
-// nejvýš 3 druhy věcí v mezích), co jde vystavit (vejce ze skladu, dospělý z lesa, ne 30 dní po příchodu), úschova až po potvrzení
+// kterýkoli předmět z Hnízda, nejvýš 6 druhů v mezích), co jde vystavit (vejce ze skladu, dospělý z lesa, ne 30 dní po příchodu), úschova až po potvrzení
 // serveru, prodej (vzpomínka „Prodáno: kupující“, cena pod pevným klíčem), stažení a propadnutí (návrat), koupě (platba v bz
 // a tvor pod pevným klíčem, bez jména od hráče), zůstatek po platbě a sloučení dvou zařízení (nic se nezdvojí).
 const test = require('node:test');
@@ -50,14 +50,18 @@ test('prodej hře je zrušený: funkce zmizely, staré vzpomínky Prodáno a odm
 test('burza je za vypínačem, limity a meze ceny', () => {
     assert.equal(Nest.TRADE_ON, false);
     assert.deepEqual([Nest.MARKET_DAY_MAX, Nest.MARKET_OPEN_MAX, Nest.MARKET_BUY_DAY_MAX, Nest.MARKET_EXPIRE_DAYS], [3, 5, 5, 14]);
-    assert.deepEqual([Nest.MARKET_F_MAX, Nest.MARKET_F_STEP, Nest.MARKET_KINDS_MAX, Nest.MARKET_N_MAX], [1000000, 10, 3, 9999]);
-    for (const id of Nest.MARKET_GOOD_IDS) assert.ok(Nest.ITEMS[id], id);
+    assert.deepEqual([Nest.MARKET_F_MAX, Nest.MARKET_F_STEP, Nest.MARKET_KINDS_MAX, Nest.MARKET_N_MAX], [1000000, 10, 6, 9999]);
+    // Věc v ceně: kterýkoli předmět z Hnízda (přání hráče 7. 12. 2026), nejvýš 6 druhů
+    assert.deepEqual(Nest.MARKET_ITEM_IDS, Nest.ITEM_IDS);
+    for (const id of Nest.ITEM_IDS) assert.deepEqual(Nest.cleanPrice({ i: { [id]: 2 } }), { i: { [id]: 2 } }, id);
+    const six = { brouci: 1, sala: 1, venecek: 1, decka: 2, vitaminy: 3, vlna: 40 };
+    assert.deepEqual(Nest.cleanPrice({ f: 5, i: six }), { f: 5, i: six });
     assert.deepEqual(Nest.cleanPrice({ f: 120, i: { vetvicky: 10, mech: 0 } }), { f: 120, i: { vetvicky: 10 } });
     assert.deepEqual(Nest.cleanPrice({ i: { lekarnicka: 1 } }), { i: { lekarnicka: 1 } });
     // Bez horního limitu ceny: jen technická mez 1 000 000 peříček a 9999 kusů
     assert.deepEqual(Nest.cleanPrice({ f: 1000000, i: { vetvicky: 9995, lekarnicka: 9999 } }), { f: 1000000, i: { vetvicky: 9995, lekarnicka: 9999 } });
-    for (const bad of [null, {}, { f: 0 }, { f: -10 }, { f: 1000010 }, { f: 1.5 }, { f: '10' }, { i: { brouci: 1 } }, { i: { vetvicky: 10000 } }, { i: { lekarnicka: 10000 } },
-        { i: { vetvicky: 5, mech: 5, vlna: 5, vitaminy: 1 } }, { f: 10, i: [] }]) assert.equal(Nest.cleanPrice(bad), null, JSON.stringify(bad));
+    for (const bad of [null, {}, { f: 0 }, { f: -10 }, { f: 1000010 }, { f: 1.5 }, { f: '10' }, { i: { nic: 1 } }, { i: { kakao: 1 } }, { i: { vetvicky: 10000 } }, { i: { lekarnicka: 10000 } },
+        { i: { ...six, mech: 1 } }, { i: { brouci: 1.5 } }, { f: 10, i: [] }]) assert.equal(Nest.cleanPrice(bad), null, JSON.stringify(bad));
     const s = buyer();
     assert.equal(Nest.marketAfford(s, PRICE).ok, true);
     const short = Nest.marketAfford(s, { f: 400, i: { vetvicky: 25, mech: 5 } });
@@ -335,4 +339,28 @@ test('připsání bez časového limitu a historie z Hnízda', () => {
     const b = Nest.marketBuy(buyer(), row(offer, { id: AID, status: 'sold' }), DAY, NOW).state;
     const hist = Nest.marketHistoryLocal({ ...r.state, bz: b.bz });
     assert.deepEqual(hist.map(h => h.role).sort(), ['bought', 'sold']);
+});
+
+test('cena z jakýchkoli předmětů: kupující zaplatí jídlo, ozdobu i šálu, prodávajícímu se běžné věci nad zásobu promění v peříčka', () => {
+    const price = { f: 10, i: { brouci: 12, venecek: 1, sala: 1, decka: 2 } };
+    const offer = Nest.prepareMarket(seller(), 'kal', DAY, price);
+    assert.deepEqual([offer.ok, offer.price], [true, price]);
+    // Kupující: bez věcí koupit nejde, s věcmi se odečtou všechny (i ozdoba a šála)
+    const poor = buyer();
+    const can = Nest.canBuy(poor, row(offer), DAY);
+    assert.deepEqual([can.ok, can.missing.i], [false, { brouci: 12, venecek: 1, sala: 1, decka: 2 }]);
+    const rich = Nest.parse({ ...JSON.parse(JSON.stringify(poor)), g: { ...poor.g, 'test|veci': { d: ago(1), i: { brouci: 15, venecek: 1, sala: 1, decka: 2 } } } });
+    assert.equal(Nest.canBuy(rich, row(offer), DAY).ok, true);
+    const got = Nest.marketBuy(rich, row(offer, { status: 'sold', payload: { v: 1, c: { ...seller().c.kal } } }), DAY, NOW);
+    assert.equal(got.ok, true);
+    const left = Nest.balance(got.state).items;
+    assert.deepEqual([left.brouci, left.venecek, left.sala, left.decka], [3, undefined, undefined, undefined]);
+    // Prodávající: zásoba běžných věcí 25 z 30, takže z 12 brouků přijde 5 a 7 se promění v peříčka (jako každá odměna)
+    const s = Nest.parse({ ...JSON.parse(JSON.stringify(seller())), g: { ...seller().g, 'test|plno': { d: ago(1), i: { zizalky: 25 } } } });
+    const listed = Nest.marketOut(s, { id: 'kal', key: offer.key }, DAY, NOW).state;
+    const before = Nest.balance(listed);
+    const sold = Nest.marketSold(listed, row(offer, { status: 'sold', buyer: 'Bobík' }), DAY, NOW + 10);
+    assert.deepEqual(sold.state.g[`burza|${MID}`], { d: DAY, f: 17, i: { brouci: 5, venecek: 1, sala: 1, decka: 2 } });
+    const after = Nest.balance(sold.state);
+    assert.deepEqual([after.feathers - before.feathers, Nest.commonCount(after.items), after.items.venecek, after.items.decka], [17, Nest.COMMON_CAP, 1, 2]);
 });

@@ -1,5 +1,5 @@
 // Balíček od Mudrlanta v okně (nest-balicek-ui.js, docs/sovicka/34b-mudrlant.md): skupiny předmětů pokrývají celé ITEMS, okno rozbalení
-// (zavřené, otevřené s věcmi a peříčky, věta o proměně na peříčka), skládačka správce (přidat, odebrat, nejvýš 12 druhů, peříčka).
+// (zavřené, otevřené s věcmi a peříčky, věta o proměně na peříčka), skládačka správce (přidat, odebrat, nejvýš 12 druhů, peříčka) a sdílený výběr předmětů do ceny na Burze.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
@@ -52,4 +52,32 @@ test('skládačka: přidat, sečíst, odebrat, nejvýš 12 druhů, peříčka v 
     assert.equal((html.match(/<option /g) || []).length, Nest.ITEM_IDS.length);
     assert.match(Ui.previewHtml(h, null), /Zatím prázdný/);
     assert.match(Ui.previewHtml(h, { f: 5, i: {} }), /5 peříček[^]*data-box-surprise/);
+});
+
+test('výběr předmětů do ceny na Burze: všechny předměty po skupinách, nejvýš 6 druhů, počet do 9999, odebrání klepnutím', () => {
+    const cfg = (items, item = 'brouci') => ({ key: 'mkt-cena', items, item, n: 1, nMax: Nest.MARKET_N_MAX, kindsMax: Nest.MARKET_KINDS_MAX, add: 'Přidat k ceně', clear: 'Bez věcí', hint: 'Vyber předmět' });
+    const empty = Ui.pickerHtml(h, cfg({}));
+    assert.equal((empty.match(/<option /g) || []).length, Nest.ITEM_IDS.length);
+    assert.equal((empty.match(/<optgroup/g) || []).length, Ui.GROUPS.length);
+    for (const attr of ['data-mkt-cena-item', 'data-mkt-cena-n', 'data-mkt-cena-add', 'data-mkt-cena-items', 'data-mkt-cena-hint', 'max="9999"']) assert.ok(empty.includes(attr), attr);
+    assert.doesNotMatch(empty, /data-mkt-cena-clear|style=/);
+    let items = {};
+    for (const [id, n] of [['brouci', 12], ['sala', 1], ['venecek', '2'], ['vlna', 50000], ['decka', 1], ['lekarnicka', 1]]) {
+        const r = Ui.pickAdd(Nest, items, id, n, Nest.MARKET_KINDS_MAX, Nest.MARKET_N_MAX);
+        assert.equal(r.error, '', id);
+        items = r.items;
+    }
+    assert.deepEqual(items, { brouci: 12, sala: 1, venecek: 2, vlna: 9999, decka: 1, lekarnicka: 1 });
+    assert.equal(Ui.pickAdd(Nest, items, 'brouci', 3, Nest.MARKET_KINDS_MAX, Nest.MARKET_N_MAX).items.brouci, 15, 'stejný předmět se sečte');
+    const over = Ui.pickAdd(Nest, items, 'mech', 1, Nest.MARKET_KINDS_MAX, Nest.MARKET_N_MAX);
+    assert.deepEqual([over.items, over.error], [items, 'V ceně je nejvýš 6 druhů předmětů.']);
+    const full = Ui.pickerHtml(h, cfg(items, 'mech'));
+    assert.match(full, /data-mkt-cena-add disabled/);
+    assert.deepEqual([...full.matchAll(/data-mkt-cena-del="([^"]+)"/g)].map(m => m[1]), Object.keys(items));
+    assert.match(full, /data-mkt-cena-clear/);
+    assert.doesNotMatch(full, /data-mkt-cena-hint/);
+    assert.doesNotMatch(Ui.pickerHtml(h, cfg(items, 'sala')), /data-mkt-cena-add disabled/);
+    assert.deepEqual(Ui.pickDel(items, 'sala'), { brouci: 12, venecek: 2, vlna: 9999, decka: 1, lekarnicka: 1 });
+    assert.ok(Nest.cleanPrice({ f: 1, i: items }), 'co výběr složí, projde cleanPrice');
+    assert.doesNotMatch(full.replace(/<[^>]+>/g, ' '), /…|\.\.\./);
 });

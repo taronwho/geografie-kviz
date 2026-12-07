@@ -405,6 +405,12 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.deepEqual(JSON.parse(q(`select to_jsonb(nest_admin_item_ids())`)).sort(), [...Nest.ITEM_IDS].sort(), 'stejné předměty jako ITEMS v nest.js');
         denied(as(id(2), `select nest_admin_item_ids()`), /permission denied/);
         denied(as(id(2), `select nest_admin_box('{}')`), /permission denied/);
+        // Cena nabídky od Mudrlanta z jakýchkoli předmětů Hnízda (nest_market_price podle stejného katalogu), nejvýš 6 druhů
+        const anyPrice = { f: 20, i: { sala: 1, hvezdicky: 1, brouci: 30, 'caj-s-medem': 2, mech: 15, 'teply-kamen': 1 } };
+        denied(offer(id(1), 'egg', vejce, { i: { ...anyPrice.i, vlna: 1 } }), /Neplatná cena/);
+        const anyOffer = json(offer(id(1), 'egg', vejce, anyPrice));
+        assert.deepEqual(anyOffer.price, anyPrice);
+        ok(as(id(1), `select dev_market_system_cancel('${anyOffer.id}')`));
         const box = (payload) => JSON.parse(q(`select nest_admin_box(${lit(payload)})`));
         // Obsah z okna Od Mudrlanta (boxBuild, Překvapení) server přijme beze změny
         for (const raw of [{ f: 25, i: { vitaminy: 2, brouci: 5 } }, { i: { lekarnicka: 1 } }, { f: 10000 }]) {

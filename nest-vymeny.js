@@ -10,7 +10,7 @@
     const {
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
-        isPaintSp, isReadySp, isSuperEgg, isSuperSp, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
+        isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, isLegendEgg, mergeCreature, giftRowIn
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
@@ -531,18 +531,16 @@
     const MARKET_BUY_DAY_MAX = 5;
     const MARKET_EXPIRE_DAYS = 14;
     // Cena: peříčka bez horního limitu (jen technická mez proti přetečení MARKET_F_MAX), krokovač po 10, 100 nebo 1000 (MARKET_F_STEPS)
-    // nebo zadání čísla; k tomu nejvýš MARKET_KINDS_MAX druhů věcí, každá nejvýš MARKET_N_MAX kusů. Prázdná cena nejde.
+    // nebo zadání čísla; k tomu nejvýš MARKET_KINDS_MAX druhů věcí, každá nejvýš MARKET_N_MAX kusů. Prázdná cena nejde. Věc v ceně
+    // může být kterýkoli předmět z Hnízda (MARKET_ITEM_IDS = ITEM_IDS; přání hráče 7. 12. 2026, dřív jen 8 věcí). Server ověří totéž
+    // (nest_market_price v bloku 64 podle nest_admin_item_ids). Prodávajícímu cena přijde jako odměna (grant): běžné věci nad
+    // zásobu COMMON_CAP se promění v peříčka.
     const MARKET_F_MAX = 1000000;
     const MARKET_F_STEP = 10;
     const MARKET_F_STEPS = [10, 100, 1000];
     const MARKET_N_MAX = 9999;
-    const MARKET_KINDS_MAX = 3;
-    const MARKET_GOODS = {
-        vetvicky: { step: 5, max: MARKET_N_MAX }, mech: { step: 5, max: MARKET_N_MAX }, vlna: { step: 5, max: MARKET_N_MAX },
-        lekarnicka: { step: 1, max: MARKET_N_MAX }, 'zlaty-pamlsek': { step: 1, max: MARKET_N_MAX }, vitaminy: { step: 1, max: MARKET_N_MAX },
-        'teply-kamen': { step: 1, max: MARKET_N_MAX }, 'pomocnik-babicka-sova': { step: 1, max: MARKET_N_MAX }
-    };
-    const MARKET_GOOD_IDS = Object.keys(MARKET_GOODS);
+    const MARKET_KINDS_MAX = 6;
+    const MARKET_ITEM_IDS = ITEM_IDS;
     // Vzácnost na burze (filtr a štítek); 'karta' = karta (vzácnost stylu ukáže štítek karty)
     const MARKET_CLASSES = ['bezne', 'vzacne', 'super', 'season', 'legend', 'karta'];
     // Druh položky: vejce, dospělý tvor, mladý tvor (kupující potřebuje volné hnízdo), karta
@@ -565,7 +563,7 @@
         const i = {};
         if (raw.i !== undefined && !isObject(raw.i)) return null;
         for (const [id, n] of Object.entries(raw.i || {})) {
-            if (!has(MARKET_GOODS, id) || !Number.isInteger(n) || n < 0 || n > MARKET_GOODS[id].max) return null;
+            if (!has(ITEMS, id) || !Number.isInteger(n) || n < 0 || n > MARKET_N_MAX) return null;
             if (n) i[id] = n;
         }
         if (Object.keys(i).length > MARKET_KINDS_MAX || (!f && !Object.keys(i).length)) return null;
@@ -962,7 +960,7 @@
     return {
         AUCTION_DAYS, AUCTION_EXTEND_H, AUCTION_SNIPE_MIN, AUCTION_START_MIN, AUCTION_STEP_MIN, AUCTION_STEP_PCT, CARD_REF, CARD_REGIFT_DAYS,
         CARD_TRADE_DAY_MAX, CARD_TRADE_OPEN_MAX, GIFT_DAY_MAX, GIFT_EXPIRE_DAYS, GIFT_REGIFT_DAYS, MARKET_BUY_DAY_MAX, MARKET_CLASSES,
-        MARKET_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_F_STEPS, MARKET_GOODS, MARKET_GOOD_IDS, MARKET_KINDS,
+        MARKET_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_F_STEPS, MARKET_ITEM_IDS, MARKET_KINDS,
         MARKET_KINDS_MAX, MARKET_N_MAX, MARKET_OPEN_MAX, TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_ON, TRADE_OPEN_MAX, arrive, auctionStep, bidHold,
         canBid, canBuy, canCardTrade, canGift, canHouse, canMarket, canMarketCard, canTrade, cardBack, cardEscrow, cardFromPayload, cardIn, cardInfo,
         cardKey, cardMark, cardOut, cardPayload, cardRefView, cardSpecial, cardTradeView, cardTradeable, cardTradesToday, cleanCardSrc, cleanHolds,
