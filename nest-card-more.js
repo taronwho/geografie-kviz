@@ -131,7 +131,8 @@
             const ry = y0 + 56 + k * 74;
             const lf = F(T.fonts.body, 25, T.ink, { weight: 700 });
             text(ctx, TRAIT_NAMES[tr].toUpperCase(), 118, ry + 46, { ...lf, size: fitSize(ctx, TRAIT_NAMES[tr].toUpperCase(), lf, 160, 16) });
-            for (let q = 0; q < 5; q++) PIPS[T.pip](ctx, 300 + q * 42, ry + 38, q < d.traits[tr], T.pipOn[tr], T.pipOff);
+            const pip = typeof T.pip === 'function' ? T.pip : PIPS[T.pip];
+            for (let q = 0; q < 5; q++) pip(ctx, 300 + q * 42, ry + 38, q < d.traits[tr], T.pipOn[tr], T.pipOff);
             if (k < 3) { ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = T.stroke; ctx.fillRect(118, ry + 72, 372, 1.5); ctx.restore(); }
         });
         const rx = 556;
@@ -606,4 +607,6 @@
     C.addStyles(STYLES);
     // Pro náhledy a testy: id stylů tohoto souboru
     C.MORE_STYLES = Object.keys(STYLES);
+    // Společná kostra a pomůcky pro další soubory se styly (nest-card-dalsi.js): T.pip může být i vlastní funkce značky
+    C.MORE_KIT = { drawMore, PIPS, F, fill, rrect, glow, dot, poly, rim, stars, inline, light, dark, tierOfStyle };
 })(typeof self !== 'undefined' ? self : this);

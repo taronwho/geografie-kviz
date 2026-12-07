@@ -72,15 +72,19 @@
     const GIFT_ROLE = { sent: 'way', claimed: 'given', declined: 'declined', returned: 'returned', expired: 'returned' };
     const TRADE_ROLE = { accepted: 'swap', declined: 'refused', cancelled: 'cancelled', expired: 'expired' };
     const ROLE_TITLE = {
-        got: 'Dárek od kamaráda', given: 'Darováno', way: 'Dárek na cestě', declined: 'Dárek nepřijatý', returned: 'Dárek je zpátky',
+        got: 'Dárek od kamaráda', mudrlant: 'Dárek od Mudrlanta', given: 'Darováno', way: 'Dárek na cestě', declined: 'Dárek nepřijatý', returned: 'Dárek je zpátky',
         swap: 'Získáno výměnou', refused: 'Výměna odmítnutá', cancelled: 'Výměna zrušená', expired: 'Výměna vypršela'
     };
-    const DONE = ['got', 'given', 'swap'];
+    const DONE = ['got', 'mudrlant', 'given', 'swap'];
     const list = (data, name) => (data && Array.isArray(data[name]) ? data[name].filter(row => row && typeof row === 'object' && row.id) : []);
     const friendHistory = (gifts, trades, cards) => {
         const out = [];
         const add = (row, type, role, dir, payload, who) => out.push({ id: `${type}|${row.id}|${role}`, type, role, who: who || (dir === 'od' ? row.from : row.to), dir, at: String(row.done_at || row.created_at || ''), payload: payload || null, done: DONE.includes(role) });
-        for (const row of list(gifts, 'got')) add(row, 'dar', 'got', 'od', row.payload);
+        // Dárek od Mudrlanta (oddíl 34b): vlastní nadpis; system, kind a young pro náhled karty a mladého tvora
+        for (const row of list(gifts, 'got')) {
+            add(row, 'dar', row.system === true ? 'mudrlant' : 'got', 'od', row.payload);
+            if (row.system === true) out[out.length - 1].gift = { system: true, kind: row.kind, young: row.young === true };
+        }
         for (const row of list(gifts, 'out')) if (GIFT_ROLE[row.status]) add(row, 'dar', GIFT_ROLE[row.status], 'pro', row.payload);
         for (const [data, type] of [[trades, 'tvor'], [cards, 'karta']]) {
             // Moje nabídka: po výměně ukázat, co přišlo (back_payload), jinak co jsem nabízel
@@ -234,21 +238,33 @@
         const inboxItems = (data) => !data ? [] : [
             ...data.in.filter(row => row.status === 'sent').map(row => ({ row, kind: 'in' })),
             ...data.back.filter(row => row.status === 'declined' || row.status === 'expired').map(row => ({ row, kind: 'back' }))
-        ].map(item => ({ ...item, view: Nest.giftView(item.row.payload) })).filter(item => item.view);
+        ].map(item => ({ ...item, view: Nest.giftRowView(item.row) })).filter(item => item.view);
         // Burza › Kamarádi › Dárky: dárky na cestě ke mně a moje nepřijaté, dole Darovat kamarádovi
         const giftsPart = () => {
             const box = inbox;
             const items = inboxItems(box.data);
             const pages = Math.max(1, Math.ceil(items.length / INBOX_PAGE));
             box.page = Math.min(box.page, pages - 1);
+            const state = load();
             const card = ({ row, kind, view }) => {
                 const busy = box.busy === row.id;
+                const system = kind === 'in' && row.system === true;
                 const line = kind === 'in' ? `Od: ${row.from}` : row.status === 'declined' ? `Nepřijato: ${row.to}` : `Nevyzvednuto: ${row.to}`;
+                // Mladý tvor od Mudrlanta potřebuje volné hnízdo (krmítko) jako na burze; jinak Přijmout počká
+                const house = kind === 'in' && view.kind === 'mlady' && !Nest.canHouse(state, view.c) ? Nest.houseReason(view.c) : '';
+                // Bez volného místa je místo Přijmout věta proč (Přijmout se ukáže, až bude kam)
+                const take = house ? `<p data-gift-house class="hn-ink-2 flex items-center px-1 text-[11px] font-semibold leading-tight">${esc(house)}</p>`
+                    : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'check'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Přijmout</button>`;
                 const buttons = kind === 'in'
-                    ? `<button type="button" data-gift-decline="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.5rem]">Odmítnout</button><button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'check'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Přijmout</button>`
+                    ? `<button type="button" data-gift-decline="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.5rem]">Odmítnout</button>${take}`
                     : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} col-span-2 !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Vzít zpět</button>`;
-                return `<div data-gift-item="${esc(row.id)}" data-gift-kind="${kind}" class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
-                    <div class="flex items-center gap-2.5">${thumb(view.c, 'h-12 w-12 shrink-0')}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(view.title)}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(line)}</span>${view.special ? `<span class="hn-chip mt-0.5 inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">${view.special === 'legend' ? 'Legendární' : view.special === 'season' ? 'Sváteční' : 'Super vzácné'}</span>` : ''}</span></div>
+                const chips = [system ? `<span data-gift-mudrlant class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black">${img('icons/logo.webp', 'h-3.5 w-3.5 object-contain')}Dárek od Mudrlanta</span>` : '',
+                    view.special && !view.card ? `<span class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">${view.special === 'legend' ? 'Legendární' : view.special === 'season' ? 'Sváteční' : 'Super vzácné'}</span>` : ''].filter(Boolean).join('');
+                const pic = view.card ? cardThumb({ ...view.card, t: view.tier }, 'h-12 w-[2.15rem]') : thumb(view.c, 'h-12 w-12 shrink-0');
+                const title = view.card ? `Karta: ${view.title}, ${styleNameOf(view.card.s)}` : view.title;
+                return `<div data-gift-item="${esc(row.id)}" data-gift-kind="${kind}"${system ? ' data-gift-system' : ''} class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
+                    <div class="flex items-center gap-2.5">${pic}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(title)}</span><span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hn-ink-2 wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(line)}</span>${chips}</span></span></div>
+                    ${system && row.note ? `<p data-gift-note class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold italic leading-snug">„${esc(row.note)}“</p>` : ''}
                     <div class="grid grid-cols-2 gap-1.5">${buttons}</div>
                 </div>`;
             };
@@ -263,6 +279,12 @@
                 foot: sent ? `<p data-gift-today class="hn-ink-2 shrink-0 px-1 text-[11.5px] font-semibold leading-snug">${esc(sent)}</p>` : '',
                 actions: `<button type="button" data-burza-start="gift" class="${BTN_SOFT} shrink-0"><i data-lucide="send" class="h-4 w-4"></i>Darovat kamarádovi</button>`
             };
+        };
+        // Kam přišel přijatý dárek: karta do Sbírky karet, vejce do skladu, dospělý do lesa, mladý tvor do hnízda (či čeká u babičky)
+        const giftGotText = (got) => {
+            if (got.card) return 'Dárek je u tebe: karta ve Sbírce karet';
+            const c = got.state.c[got.id];
+            return `Dárek je u tebe: ${!c || !c.hatched ? 've skladu vajec' : c.w === 'forest' ? 'v Sovím lese' : c.w === 'wait' ? 'čeká u babičky sovy na volné hnízdo' : c.w === 'krmitko' ? 've Vánočním krmítku' : 'v hnízdě'}`;
         };
         const onInbox = async (event) => {
             const box = inbox;
@@ -283,17 +305,19 @@
             try {
                 if (decline) {
                     await api.decline(gid);
-                    deps.showToast('Dárek se vrátí dárci');
+                    // Dárek od Mudrlanta se nikomu nevrací, jen zmizí
+                    deps.showToast(item.row.system === true ? 'Dárek zmizí' : 'Dárek se vrátí dárci');
                 } else {
+                    if (item.kind === 'in' && item.view.kind === 'mlady' && !Nest.canHouse(load(), item.view.c)) throw new Error(Nest.houseReason(item.view.c));
                     const res = await api.claim(gid);
                     const row = { ...item.row, payload: (res && res.payload) || item.row.payload };
+                    // Přijetí: karta a mladý tvor od Mudrlanta přes giftRowIn (oddíl 34b), vejce a dospělý jako dřív
                     const got = item.kind === 'in'
-                        ? Nest.giftIn(load(), { id: gid, from: row.from, creature: row.creature, payload: row.payload }, today(), now())
+                        ? Nest.giftRowIn(load(), { ...row, id: gid }, today(), now())
                         : Nest.giftBack(load(), { id: gid, key: row.key, creature: row.creature, payload: row.payload }, today(), now());
                     if (!got.ok) throw new Error(got.reason);
                     save(got.state);
-                    const c = got.state.c[got.id];
-                    deps.showToast(item.kind === 'in' ? `Dárek je u tebe: ${c && c.hatched ? 'v Sovím lese' : 've skladu vajec'}` : 'Dárek je zpátky u tebe');
+                    deps.showToast(item.kind === 'in' ? giftGotText(got) : 'Dárek je zpátky u tebe');
                     render();
                     if (item.kind === 'in') box.data.got = [...box.data.got, { ...row, status: 'claimed' }];
                 }
@@ -932,6 +956,9 @@
         const viewThumb = (view, cls) => thumb(view.card ? cardPet(view.card) : view.c, cls);
         const viewChip = (view) => (view.card ? `<span data-market-cls="karta" class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">Karta ${esc(Nest.Cards.tierName(view.tier))}</span>` : clsChip(view.cls));
         const viewName = (view) => (view.card ? `Karta: ${view.title}` : view.title);
+        // Nabídka Mudrlanta (oddíl 34b): prodává hra, štítek Od Mudrlanta; pevná cena platí do ends_at (u dražby je konec v auctionText)
+        const systemChip = (row) => (row && row.system === true ? `<span data-market-system class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black">${img('icons/logo.webp', 'h-3.5 w-3.5 object-contain')}Od Mudrlanta</span>` : '');
+        const sellerText = (row) => `Prodává: ${row.seller}${row.system === true && row.mode !== 'auction' && whenText(row.ends_at) ? `. Platí do ${whenText(row.ends_at)}` : ''}`;
         const rowView = (row) => Nest.marketView(row.payload, row.kind);
         const auctionText = (row) => `${row.bid ? `Nejvyšší příhoz ${row.bid}` : 'Zatím bez příhozu'}, konec ${whenText(row.ends_at)}`;
         // Srovnání se serverem (moje nabídky, koupě a příhozy): úschova, prodané (cena), vrácené, koupené a vyhrané, blokované příhozy
@@ -1051,9 +1078,9 @@
             b.fpage = Math.min(b.fpage, pages - 1);
             const line = (entry) => {
                 const card = entry.type === 'karta';
-                const view = card ? Nest.cardTradeView(entry.payload) : Nest.giftView(entry.payload);
-                const pic = !view ? '' : card ? cardThumb(view, 'h-10 w-7') : thumb(view.c, 'h-10 w-10 shrink-0');
-                return BurzaUi.friendRowHtml(entry, pic, !view ? '' : card ? `${view.title}: ${styleNameOf(view.s)}` : view.title);
+                const view = card ? Nest.cardTradeView(entry.payload) : Nest.giftRowView({ ...(entry.gift || {}), payload: entry.payload });
+                const pic = !view ? '' : card ? cardThumb(view, 'h-10 w-7') : view.card ? cardThumb({ ...view.card, t: view.tier }, 'h-10 w-7') : thumb(view.c, 'h-10 w-10 shrink-0');
+                return BurzaUi.friendRowHtml(entry, pic, !view ? '' : card ? `${view.title}: ${styleNameOf(view.s)}` : view.card ? `${view.title}: ${styleNameOf(view.card.s)}` : view.title);
             };
             const body = waiting && !rows.length ? loading('Načítám historii')
                 : trades.error && inbox.error && !rows.length ? giftNote(inbox.error, 'data-friend-error')
@@ -1175,13 +1202,13 @@
             const box = market;
             const state = load();
             const foot = (text) => `<p data-market-foot class="hn-ink-2 shrink-0 px-1 text-[11.5px] font-semibold leading-snug">${esc(text)}</p>`;
-            const head = (view, sub, mode) => `<div class="flex items-center gap-2.5"><span class="relative flex shrink-0">${viewThumb(view, 'h-12 w-12 shrink-0')}${BurzaUi.modeIconHtml(mode)}</span><span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5"><span class="hn-ink wrap-anywhere text-[14px] font-black leading-tight">${esc(viewName(view))}</span>${viewChip(view)}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(sub)}</span></span></div>`;
+            const head = (view, sub, mode, row = null) => `<div class="flex items-center gap-2.5"><span class="relative flex shrink-0">${viewThumb(view, 'h-12 w-12 shrink-0')}${BurzaUi.modeIconHtml(mode)}</span><span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hn-ink wrap-anywhere text-[14px] font-black leading-tight">${esc(viewName(view))}</span>${viewChip(view)}${systemChip(row)}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(sub)}</span></span></div>`;
             if (which === 'buy') {
                 const chips = `<div role="group" aria-label="Vzácnost" class="flex shrink-0 gap-0.5">${CLS_SHORT.map(([id, label, full]) => `<button type="button" data-market-filter="${id}" aria-pressed="${box.cls === id}" aria-label="${esc(full)}" class="${box.cls === id ? 'hn-tab-on' : 'hn-tab hn-burza-chip'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[10.5px] font-black leading-tight">${label}</button>`).join('')}</div>`;
                 const items = marketRows(box);
                 const pages = Math.max(1, Math.ceil(((box.list && box.list.total) || 0) / MARKET_PAGE));
                 const card = ({ row, view }) => `<div data-market-item="${esc(row.id)}" data-market-mode="${row.mode}" class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
-                    ${head(view, row.mode === 'auction' ? `Prodává: ${row.seller}. ${auctionText(row)}` : `Prodává: ${row.seller}`, row.mode)}
+                    ${head(view, row.mode === 'auction' ? `Prodává: ${row.seller}. ${auctionText(row)}` : sellerText(row), row.mode, row)}
                     <div class="hn-burza-price flex items-center gap-2 rounded-xl py-1 pl-2 pr-1"><span class="hn-ink-2 shrink-0 text-[10.5px] font-black leading-tight">${row.mode === 'auction' ? 'Příhoz od' : 'Cena'}</span><div class="min-w-0 flex-1">${priceChips(row.mode === 'auction' ? { ...(Nest.cleanPrice(row.price) || {}), f: Nest.minBid(row) } : Nest.cleanPrice(row.price))}</div>${row.mode === 'auction'
                         ? `<button type="button" data-market-bid="${esc(row.id)}" ${box.busy || row.leading ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem] shrink-0"><i data-lucide="${row.leading ? 'crown' : 'hammer'}" class="h-4 w-4"></i>${row.leading ? 'Vedeš' : 'Přihodit'}</button>`
                         : `<button type="button" data-market-take="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem] shrink-0"><i data-lucide="check" class="h-4 w-4"></i>Koupit</button>`}</div>
@@ -1200,7 +1227,7 @@
                     const busy = box.busy === row.id;
                     if (bid) {
                         return `<div data-market-item="${esc(row.id)}" data-market-bidrow="${row.leading ? 'lead' : 'out'}" class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
-                            ${head(view, `${row.leading ? 'Vedeš' : 'Někdo tě přehodil'}. ${auctionText(row)}`, 'auction')}
+                            ${head(view, `${row.leading ? 'Vedeš' : 'Někdo tě přehodil'}. ${auctionText(row)}`, 'auction', row)}
                             ${row.leading ? '' : `<button type="button" data-market-bid="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem]"><i data-lucide="hammer" class="h-4 w-4"></i>Přihodit</button>`}
                         </div>`;
                     }
@@ -1248,7 +1275,7 @@
             const note = can.ok ? '' : missing ? `Na tohle zatím nemáš. Chybí: ${missing}.` : can.reason;
             const left = can.ok ? `Zbude ti ${feathersText(bal.feathers - (price.f || 0))}.` : '';
             burzaDialog('Koupit?', `<div data-market data-market-buy="${esc(b.row.id)}" class="flex flex-col gap-2">
-                <div class="flex items-center gap-3">${viewThumb(view, 'h-16 w-16 shrink-0')}<span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5"><b class="hn-ink wrap-anywhere text-[15px] font-black leading-tight">${esc(viewName(view))}</b>${viewChip(view)}</span><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">Prodává: ${esc(b.row.seller)}</span></span></div>
+                <div class="flex items-center gap-3">${viewThumb(view, 'h-16 w-16 shrink-0')}<span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5"><b class="hn-ink wrap-anywhere text-[15px] font-black leading-tight">${esc(viewName(view))}</b>${viewChip(view)}${systemChip(b.row)}</span><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">${esc(sellerText(b.row))}</span></span></div>
                 <div class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[11.5px] font-black">Zaplatíš</p>${priceChips(price)}${left ? `<p data-market-left class="hn-ink-2 text-[11.5px] font-semibold leading-snug">${esc(left)}</p>` : ''}</div>
                 <p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(arriveText(view))}${view.card ? '' : ` Dál prodat, darovat nebo vyměnit půjde po ${Nest.GIFT_REGIFT_DAYS} dnech.`}</p>
                 ${note ? giftNote(note, 'data-market-short role="alert"') : ''}
@@ -1301,7 +1328,7 @@
             const can = Nest.canBid(state, b.row, b.amount, now());
             const bal = Nest.balance(state);
             burzaDialog('Přihodit', `<div data-market data-market-bidbox="${esc(b.row.id)}" class="flex flex-col gap-2">
-                <div class="flex items-center gap-3">${viewThumb(view, 'h-14 w-14 shrink-0')}<span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5"><b class="hn-ink wrap-anywhere text-[15px] font-black leading-tight">${esc(viewName(view))}</b>${viewChip(view)}</span><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">${esc(auctionText(b.row))}</span></span></div>
+                <div class="flex items-center gap-3">${viewThumb(view, 'h-14 w-14 shrink-0')}<span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5"><b class="hn-ink wrap-anywhere text-[15px] font-black leading-tight">${esc(viewName(view))}</b>${viewChip(view)}${systemChip(b.row)}</span><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">${esc(auctionText(b.row))}</span></span></div>
                 <div class="hn-panel flex flex-col gap-1.5 rounded-2xl px-2 py-2">
                     <label class="hn-ink flex items-center justify-center gap-1.5 text-[15px] font-black">${feather('h-6 w-6')}<input type="number" inputmode="numeric" min="${can.min}" max="${Nest.MARKET_F_MAX}" step="1" data-mkt-amount data-market-amount value="${b.amount}" aria-label="Příhoz v peříčkách" class="hn-soft hn-ink w-32 rounded-xl px-2 py-1 text-center tabular-nums"></label>
                     <div class="grid grid-cols-4 gap-1">${[['min', 'Nejméně'], ['10', '+10'], ['100', '+100'], ['1000', '+1000']].map(([v, label]) => `<button type="button" data-market-add="${v}" class="hn-tab min-h-[2.25rem] rounded-xl px-0.5 text-[11.5px] font-black">${label}</button>`).join('')}</div>

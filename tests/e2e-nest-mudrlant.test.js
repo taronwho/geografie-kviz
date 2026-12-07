@@ -1,0 +1,420 @@
+// Hnízdo, oddíl 34b (docs/sovicka/34b-mudrlant.md) v prohlížeči: dárek a nabídky od Mudrlanta. Správce (dev_admins) bez vývojářského
+// režimu má ve Víc řádek Od Mudrlanta: okno se skládačkou obsahu a náhledem, Dárek (přítel, můj účet), Burza (cena, dražba, platnost)
+// a Přehled se Stáhnout. Hráč bez práv řádek nemá. Ve schránce dárek od Mudrlanta se štítkem a poznámkou, mladý tvor (bez volného
+// hnízda Přijmout počká) a karta do Sbírky karet, po odmítnutí „Dárek zmizí“; na Burze štítek Od Mudrlanta a platnost pevné ceny.
+// Ve vývojářském režimu oddíl Od Mudrlanta ve Vývojáři a ze zkoušky Poslat do mého účtu (obsah bez péče). Telefon 360×640 světle
+// a 390×780 tmavě, bez posouvání, bez tří teček, bez chyb a porušení CSP. Falešný server jako ostatní testy Burzy.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const nav = require('./nav.js');
+const Nest = require('../nest.js');
+
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (e) {}
+
+const ROOT = path.join(__dirname, '..');
+const ORIGIN = 'https://geo.test';
+const SHOTS = process.env.SHOTS_DIR || '';
+const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const CONFIG = 'window.MUDRLANT_CONFIG = { supabaseUrl: "https://proj.supabase.co", supabaseAnonKey: "anon-key" };';
+const DAY = '2026-11-20';
+const ago = (n) => Nest.addDays(DAY, -n);
+const id = (n) => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
+const ME = id(1);
+const PETR = id(2);
+const EVA = id(3);
+const LOGIN = { 'mudrlant.auth': JSON.stringify({ access_token: 'tok-u1', refresh_token: 'r', expires_at: 4102444800, user: { id: ME, email: 'x@example.com', name: 'Jana' } }) };
+
+const serveFile = (pathname) => {
+    const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return { status: 404, headers: {}, body: '' };
+    const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+    if (file.endsWith('.html')) headers['content-security-policy'] = CSP;
+    return { status: 200, headers, body: fs.readFileSync(file) };
+};
+
+const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
+const adult = (extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kalous', got: ago(90), hatched: ago(83), gn: 70, name: 'Hůhů', nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ...extra });
+const egg = (extra = {}) => ({ ...base, eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(3), hatched: '', st: ago(3), w: 'sklad', at: 3, ...extra });
+const chick = { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(27), hatched: ago(20), grown: Array.from({ length: 15 }, (_, i) => ago(17 - i)), done: Object.fromEntries(Nest.OWL_NEEDS.map(need => [need, DAY])), name: 'Pírko', nameAt: 1, w: 'nest', at: 1 };
+// V lese kalous Hůhů, ve skladu vejce; full = v hnízdě mládě (mladý tvor z dárku nemá kam)
+const seeded = (full = false) => ({
+    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' },
+    c: { kal: adult(), vejce: egg(), ...(full ? { pip: chick } : {}) },
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+});
+const build = (form) => Nest.mudrlantBuild(form, ago(1));
+const G_YOUNG = id(4);
+const G_CARD = id(5);
+const G_EGG = id(6);
+const G_GOT = id(7);
+const M_SYS = id(8);
+const M_AUC = id(9);
+const sysGift = (gid, kind, payload, extra = {}) => ({ id: gid, key: `mudrlant-${gid.slice(-12)}`, creature: `mudrlant-${gid.slice(-12)}`, kind, status: 'sent', from: 'Mudrlant', from_id: null, from_avatar: '🦉', to: 'Jana', to_id: ME, created_at: `${ago(1)}T10:00:00Z`, payload, system: true, note: '', young: kind === 'mlady', ...extra });
+const newDb = ({ admin = true } = {}) => ({
+    calls: [],
+    admin,
+    friends: [
+        { id: PETR, display_name: 'Petr Svoboda', avatar: '🐼', color: 'sky', status: 'accepted', direction: 'out' },
+        { id: EVA, display_name: 'Eva Mistr', avatar: '🦉', color: 'violet', status: 'accepted', direction: 'in' }
+    ],
+    rows: [
+        { id: M_SYS, creature: '', kind: 'karta', cls: 'karta', status: 'open', mode: 'fixed', seller: 'Mudrlant', system: true, created_at: `${ago(1)}T10:00:00Z`, ends_at: `${Nest.addDays(DAY, 5)}T17:45:00Z`, price: { f: 40 }, payload: build({ kind: 'karta', sp: 'kalous', card: 'zlato', col: 'mesicni' }).payload },
+        { id: M_AUC, creature: 'mudrlant-aukce', kind: 'egg', cls: 'vzacne', status: 'open', mode: 'auction', seller: 'Mudrlant', system: true, created_at: `${ago(1)}T10:00:00Z`, ends_at: `${Nest.addDays(DAY, 2)}T18:30:00Z`, price: { f: 30 }, bid: 0, bids: 0, payload: build({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }).payload }
+    ],
+    mine: { mine: [], bids: [], bought: [], today: 0, open: 0, buys: 0 },
+    inbox: {
+        in: [
+            sysGift(G_YOUNG, 'mlady', build({ kind: 'mlady', sp: 'sycek', phase: 2, name: 'Jiskra' }).payload, { note: 'Vítej v Hnízdě!' }),
+            sysGift(G_CARD, 'karta', build({ kind: 'karta', sp: 'kalous', card: 'zlato', col: 'mesicni', pose: { e: 'm' } }).payload),
+            sysGift(G_EGG, 'egg', build({ kind: 'egg', s: 'ovalne-kropenate', ec: 'zelena' }).payload, { note: 'Na zkoušku' })
+        ],
+        got: [sysGift(G_GOT, 'karta', build({ kind: 'karta', sp: 'sycek', card: 'list' }).payload, { status: 'claimed', created_at: `${ago(3)}T10:00:00Z` })],
+        out: [], back: [], today: 0, limit: 3
+    },
+    trades: { in: [], out: [], acc: [], today: 0, open: 0, limit: 3 },
+    overview: {
+        grants: [
+            { ...sysGift(id('a'), 'tvor', build({ kind: 'tvor', sp: 'fenix', name: 'Plamínek' }).payload, { to: 'Petr Svoboda', to_id: PETR, note: 'Díky za hraní' }), admin: 'Jana' },
+            { ...sysGift(id('b'), 'egg', build({ kind: 'egg', s: 'perite' }).payload, { to: 'Jana', status: 'claimed' }), admin: 'Jana' },
+            { ...sysGift(id('c'), 'karta', build({ kind: 'karta', sp: 'sycek', card: 'list' }).payload, { to: 'Eva Mistr', status: 'declined' }), admin: 'Jana' },
+            { ...sysGift(id('d'), 'mlady', build({ kind: 'mlady', sp: 'kalous', phase: 1 }).payload, { to: 'Eva Mistr', status: 'cancelled' }), admin: 'Jana' },
+            { ...sysGift(id('e'), 'egg', build({ kind: 'egg', s: 'ovalne-hladke' }).payload, { to: 'Jana' }), admin: 'Jana' }
+        ],
+        offers: [
+            { id: id('f'), kind: 'tvor', cls: 'super', status: 'open', mode: 'auction', seller: 'Mudrlant', system: true, ends_at: `${Nest.addDays(DAY, 2)}T18:30:00Z`, price: { f: 100 }, bid: 140, bids: 2, bidder: 'Eva Mistr', note: 'Start burzy', admin: 'Jana', payload: build({ kind: 'tvor', sp: 'dracek' }).payload },
+            { id: id('0'), kind: 'karta', cls: 'karta', status: 'sold', mode: 'fixed', seller: 'Mudrlant', system: true, ends_at: `${Nest.addDays(DAY, 9)}T18:30:00Z`, price: { f: 40, i: { mech: 5 } }, buyer: 'Petr Svoboda', note: '', admin: 'Jana', payload: build({ kind: 'karta', sp: 'kalous', card: 'zlato' }).payload }
+        ],
+        today_grants: 3, today_offers: 1, open_offers: 1, limits: { grants_day: 50, pending: 50, offers_day: 50, offers_open: 200 }
+    }
+});
+
+const backend = async (context, db) => {
+    await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: CONFIG }));
+    await context.route('https://proj.supabase.co/**', route => {
+        const request = route.request();
+        const url = new URL(request.url());
+        const json = (body, status = 200) => route.fulfill({ status, json: body });
+        if (url.pathname.startsWith('/auth/')) return json({});
+        if ((request.headers().authorization || '') !== 'Bearer tok-u1') return json({ message: 'no token' }, 401);
+        const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
+        const body = request.postData() ? JSON.parse(request.postData()) : {};
+        if (!rpc) return json({});
+        const name = rpc[1];
+        db.calls.push({ name, body });
+        if (name === 'dev_is_admin') return json(db.admin);
+        if (name === 'friends_list') return json(db.friends);
+        if (name === 'nest_market_mine') return json(db.mine);
+        if (name === 'nest_market_list') return json({ rows: db.rows.slice(body.p_page * 2, body.p_page * 2 + 2), total: db.rows.length, size: 2 });
+        if (name === 'nest_market_history') return json({ rows: [], total: 0, size: 4 });
+        if (name === 'nest_trade_inbox' || name === 'nest_card_inbox') return json(db.trades);
+        if (name === 'nest_gift_inbox') return json(db.inbox);
+        if (name === 'nest_gift_claim' || name === 'nest_gift_decline') {
+            const row = db.inbox.in.find(r => r.id === body.p_id);
+            db.inbox.in = db.inbox.in.filter(r => r.id !== body.p_id);
+            const done = { ...row, status: name === 'nest_gift_claim' ? 'claimed' : 'declined' };
+            if (name === 'nest_gift_claim') db.inbox.got.unshift(done);
+            return json(done);
+        }
+        if (name === 'dev_nest_grant') {
+            const to = body.p_to === ME ? 'Jana' : (db.friends.find(f => f.id === body.p_to) || {}).display_name || 'Hráč';
+            return json(sysGift(id(db.calls.length % 10), body.p_kind, body.p_payload, { to, to_id: body.p_to, note: body.p_note || '' }));
+        }
+        if (name === 'dev_market_system_offer') {
+            return json({ id: id('c'), kind: body.p_kind, cls: 'bezne', status: 'open', mode: body.p_mode, seller: 'Mudrlant', system: true, price: body.p_price, ends_at: `${Nest.addDays(DAY, 1)}T10:00:00Z`, payload: body.p_payload });
+        }
+        if (name === 'dev_nest_mudrlant') return json(db.overview);
+        if (name === 'dev_nest_grant_cancel') return json({ ...db.overview.grants.find(g => g.id === body.p_id), status: 'cancelled' });
+        if (name === 'dev_market_system_cancel') return json({ ...db.overview.offers.find(g => g.id === body.p_id), status: 'cancelled' });
+        return json({});
+    });
+};
+
+const opener = (browser) => async ({ viewport, colorScheme, db = newDb(), dev = false, full = false }) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+    await context.addInitScript(({ entries }) => {
+        window.MUDRLANT_NUMERIC_RATE = 0;
+        if (sessionStorage.getItem('seeded')) return;
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
+        localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
+        localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
+        for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(seeded(full)), ...LOGIN, ...(dev ? { 'mudrlant.dev': '1' } : {}) } });
+    await context.route(`${ORIGIN}/**`, route => route.fulfill(serveFile(new URL(route.request().url()).pathname)));
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin === ORIGIN || url.hostname === 'proj.supabase.co') return route.fallback();
+        if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: {} } } });
+        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+        return route.abort();
+    });
+    await backend(context, db);
+    const tab = await context.newPage();
+    const problems = [];
+    tab.on('pageerror', error => problems.push(error.message));
+    tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+    await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
+    await tab.goto(`${ORIGIN}/`);
+    await nav.waitForHome(tab);
+    await tab.evaluate(() => { window.MudrlantNest.TRADE_ON = true; });
+    return { context, tab, problems, db };
+};
+const fits = (tab) => tab.evaluate(async () => {
+    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    await Promise.all([...document.querySelectorAll('#dialog-overlay img')].map(img => (img.complete ? null : new Promise(done => { img.onload = done; img.onerror = done; }))));
+    const main = document.getElementById('app-content');
+    const overlay = document.getElementById('dialog-overlay');
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    const out = overlay ? [...overlay.querySelectorAll('button, img, p, select, input')].filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1); }).length : 0;
+    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0, out };
+});
+const assertFits = async (tab, label) => {
+    const fit = await fits(tab);
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1 && fit.out === 0, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+};
+const noDots = async (tab, label) => {
+    const text = await tab.evaluate(() => (document.getElementById('dialog-overlay') || document.body).innerText);
+    assert.doesNotMatch(text, /…|\.\.\./, `${label}: bez tří teček`);
+};
+const shot = async (tab, name) => {
+    if (!SHOTS) return;
+    await tab.evaluate(() => { const toast = document.getElementById('toast'); if (toast) toast.remove(); });
+    await tab.screenshot({ path: path.join(SHOTS, `mudrlant-${name}.png`) });
+};
+const openNest = async (tab) => {
+    await nav.go(tab, 'dnes');
+    await tab.click('[data-action="nest-open"]');
+    await tab.waitForSelector('[data-nest-screen="nest"]');
+};
+// Hláška, která odpovídá vzoru (jiné hlášky hry mezitím nevadí)
+const toast = (tab, re) => tab.waitForFunction((src) => { const el = document.getElementById('toast'); const text = el ? el.textContent.trim() : ''; return new RegExp(src).test(text) ? text : false; }, re.source).then(h => h.jsonValue());
+const lastCall = (db, name) => [...db.calls].reverse().find(c => c.name === name);
+
+test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(() => browser.close());
+    const open = opener(browser);
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        const sfx = `${viewport.width}-${colorScheme}`;
+        await t.test(`správce: Víc › Od Mudrlanta, Dárek, Burza, Přehled (${label})`, async () => {
+            const { context, tab, problems, db } = await open({ viewport, colorScheme });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            // Řádek se doplní, jakmile server potvrdí dev_admins (místo řádku Vývojář)
+            await tab.waitForSelector('#dialog-overlay [data-nest-menu] [data-nest-mudrlant-row][data-menu="mudrlant"]');
+            assert.equal(await tab.$('#dialog-overlay [data-menu="dev"]'), null);
+            await assertFits(tab, `${label}: Víc`);
+            await tab.click('#dialog-overlay [data-menu="mudrlant"]');
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="gift"] [data-mudr-preview="egg"]');
+            assert.equal(await tab.textContent('#dialog-title'), 'Od Mudrlanta');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-mudr-tab]', els => els.map(el => `${el.dataset.mudrTab}:${el.getAttribute('aria-selected')}`)), ['gift:true', 'market:false', 'list:false']);
+            assert.equal(await tab.$('#dialog-overlay [data-mudr-back]'), null, 'z Víc bez Zpět (zavře křížek)');
+            // Přátelé v Komu (načtou se po otevření)
+            await tab.waitForSelector(`#dialog-overlay [data-mudr-to] option[value="${PETR}"]`, { state: 'attached' });
+            await assertFits(tab, `${label}: Dárek, vejce`);
+            await noDots(tab, `${label}: Dárek, vejce`);
+            await shot(tab, `darek-vejce-${sfx}`);
+
+            // Dospělý fénix v barvě, se jménem, kartou a pózou pro Petra s poznámkou
+            await tab.click('#dialog-overlay [data-mudr-kind="tvor"]');
+            await tab.selectOption('#mudr-sp', 'fenix');
+            const col = Nest.colorsFor('fenix').at(-1);
+            await tab.selectOption('#mudr-col', col);
+            await tab.fill('#mudr-name', 'Plamínek');
+            await tab.selectOption('#mudr-card', 'zlato');
+            await tab.selectOption('#mudr-pose', 'm');
+            await tab.selectOption('#mudr-to', PETR);
+            await tab.fill('#mudr-note', 'Díky za hraní');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-preview="tvor"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-preview]'), /Plamínek[^]*Super vzácné[^]*karta/);
+            await assertFits(tab, `${label}: Dárek, dospělý s kartou`);
+            await noDots(tab, `${label}: Dárek, dospělý`);
+            await shot(tab, `darek-tvor-${sfx}`);
+            await tab.click('#dialog-overlay [data-mudr-send]');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-status]');
+            const g = lastCall(db, 'dev_nest_grant').body;
+            assert.deepEqual([g.p_to, g.p_kind, g.p_note, g.p_payload.c.sp, g.p_payload.c.col, g.p_payload.c.name, g.p_payload.c.card, g.p_payload.c.kr.o], [PETR, 'tvor', 'Díky za hraní', 'fenix', col, 'Plamínek', 'zlato', { e: 'm' }]);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Posláno: Plamínek pro Petr Svoboda/);
+
+            // Mladý tvor do mého účtu; karta s náhledem karty
+            await tab.click('#dialog-overlay [data-mudr-kind="mlady"]');
+            await tab.selectOption('#mudr-phase', '3');
+            await tab.selectOption('#mudr-to', 'me');
+            await tab.click('#dialog-overlay [data-mudr-send]');
+            await tab.waitForFunction(() => /Najdeš to v Burze/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
+            const y = lastCall(db, 'dev_nest_grant').body;
+            assert.deepEqual([y.p_to, y.p_kind, Nest.phaseOf(Nest.giftCreature(y.p_payload, true))], [ME, 'mlady', 3]);
+            await tab.click('#dialog-overlay [data-mudr-kind="karta"]');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-preview="karta"] [data-mudr-card]');
+            await assertFits(tab, `${label}: Dárek, karta`);
+            // Jiný účet: bez platného id se nic nepošle
+            await tab.selectOption('#mudr-to', 'other');
+            await tab.fill('#mudr-other', 'neplatne');
+            const before = db.calls.filter(c => c.name === 'dev_nest_grant').length;
+            await tab.click('#dialog-overlay [data-mudr-send]');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
+            assert.equal(db.calls.filter(c => c.name === 'dev_nest_grant').length, before);
+            await assertFits(tab, `${label}: Dárek, jiný účet s chybou`);
+
+            // Burza: dražba pod 10 peříček neprojde; 80 peříček a větvičky, dražba na 24 hodin
+            await tab.click('#dialog-overlay [data-mudr-tab="market"]');
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="market"] [data-mudr-market]');
+            await tab.click('#dialog-overlay [data-mudr-kind="egg"]');
+            await tab.click('#dialog-overlay [data-mudr-mode="auction"]');
+            await tab.fill('#mudr-f', '5');
+            await tab.click('#dialog-overlay [data-mudr-offer]');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-error]'), /aspoň na 10 peříčkách/);
+            await tab.fill('#mudr-f', '80');
+            await tab.click('#dialog-overlay [data-mudr-good="vetvicky"]');
+            await tab.click('#dialog-overlay [data-mudr-good="vetvicky"]');
+            await tab.fill('#mudr-hours', '24');
+            await tab.fill('#mudr-mnote', 'Start burzy');
+            await assertFits(tab, `${label}: Burza`);
+            await noDots(tab, `${label}: Burza`);
+            await shot(tab, `burza-${sfx}`);
+            await tab.click('#dialog-overlay [data-mudr-offer]');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-status]');
+            const o = lastCall(db, 'dev_market_system_offer').body;
+            assert.deepEqual([o.p_kind, o.p_price, o.p_mode, o.p_hours, o.p_note], ['egg', { f: 80, i: { vetvicky: 10 } }, 'auction', 24, 'Start burzy']);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze:[^]*dražba do/);
+
+            // Přehled: dárky po 4 na stránce, Stáhnout jen u čekajících; nabídky se stažením živé dražby
+            await tab.click('#dialog-overlay [data-mudr-tab="list"]');
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="list"] [data-mudr-rows]');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-mudr-row]', els => els.length), 4);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-mudr-row] [data-mudr-cancel]', els => els.map(el => el.dataset.mudrCancel)), [id('a')]);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-limits]'), /Dnes dárků 3 z 50/);
+            await assertFits(tab, `${label}: Přehled, dárky`);
+            await noDots(tab, `${label}: Přehled`);
+            await shot(tab, `prehled-${sfx}`);
+            await tab.click(`#dialog-overlay [data-mudr-cancel="${id('a')}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-mudr-row="${id('a')}"][data-mudr-state="cancelled"]`);
+            assert.equal(lastCall(db, 'dev_nest_grant_cancel').body.p_id, id('a'));
+            await tab.click('#dialog-overlay [data-mudr-page="1"]');
+            await tab.waitForSelector(`#dialog-overlay [data-mudr-row="${id('e')}"] [data-mudr-cancel]`);
+            await tab.click('#dialog-overlay [data-mudr-sub="offers"]');
+            await tab.waitForSelector(`#dialog-overlay [data-mudr-row="${id('f')}"] [data-mudr-cancel]`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-mudr-row="${id('f')}"]`), /Dražba · Na burze · vede Eva Mistr \(140\)/);
+            assert.match(await tab.textContent(`#dialog-overlay [data-mudr-row="${id('0')}"]`), /Prodáno: Petr Svoboda/);
+            await assertFits(tab, `${label}: Přehled, nabídky`);
+            await tab.click(`#dialog-overlay [data-mudr-cancel="${id('f')}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-mudr-row="${id('f')}"][data-mudr-state="cancelled"]`);
+            assert.equal(lastCall(db, 'dev_market_system_cancel').body.p_id, id('f'));
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+
+        await t.test(`hráč: schránka s dárky od Mudrlanta a nabídky Mudrlanta na Burze (${label})`, async () => {
+            const { context, tab, problems, db } = await open({ viewport, colorScheme, db: newDb({ admin: false }) });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.waitForSelector('#dialog-overlay [data-menu="burza"]');
+            assert.equal(await tab.$('#dialog-overlay [data-nest-mudrlant-row]'), null, 'bez dev_admins řádek není');
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            // Nabídky: štítek Od Mudrlanta, u pevné ceny platnost
+            await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_SYS}"] [data-market-system]`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_SYS}"]`), /Od Mudrlanta[^]*Prodává: Mudrlant\. Platí do 25\. 11\./);
+            assert.ok(await tab.$(`#dialog-overlay [data-market-item="${M_AUC}"] [data-market-system]`), 'i dražba má štítek');
+            await assertFits(tab, `${label}: Nabídky`);
+            await noDots(tab, `${label}: Nabídky`);
+            await shot(tab, `nabidky-${sfx}`);
+            await tab.click(`#dialog-overlay [data-market-take="${M_SYS}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_SYS}"] [data-market-system]`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-buy="${M_SYS}"]`), /Platí do/);
+            await assertFits(tab, `${label}: Koupit?`);
+            await tab.keyboard.press('Escape');
+            // Kamarádi › Dárky: mladý tvor s poznámkou a karta, oba se štítkem Dárek od Mudrlanta
+            await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+            await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_YOUNG}"][data-gift-system] [data-gift-mudrlant]`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_YOUNG}"]`), /Jiskra[^]*Od: Mudrlant[^]*Dárek od Mudrlanta[^]*„Vítej v Hnízdě!“/);
+            assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_CARD}"]`), /Karta: Kalous, [^]*Od: Mudrlant/);
+            assert.ok(await tab.$(`#dialog-overlay [data-gift-item="${G_CARD}"] [data-mcard]`), 'náhled karty');
+            await assertFits(tab, `${label}: Dárky od Mudrlanta`);
+            await noDots(tab, `${label}: Dárky`);
+            await shot(tab, `darky-${sfx}`);
+            // Přijmout kartu: do Sbírky karet pod burza|<id>
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_CARD}"]`);
+            assert.match(await toast(tab, /karta ve Sbírce karet/), /karta ve Sbírce karet/);
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_CARD}"]`, { state: 'detached' });
+            let s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            assert.deepEqual(s.sb[`burza|${G_CARD}`], { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' }, d: DAY });
+            assert.ok(s.g[`vym|${G_CARD}`]);
+            // Přijmout mladého tvora: do volného hnízda
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_YOUNG}"]`);
+            assert.equal(await toast(tab, /Dárek je u tebe: v/), 'Dárek je u tebe: v hnízdě');
+            s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            const young = Object.values(s.c).find(c => c.od === 'Mudrlant' && c.sp === 'sycek');
+            assert.deepEqual([young.name, young.w], ['Jiskra', 'nest']);
+            // Odmítnout vejce od Mudrlanta: Dárek zmizí
+            await tab.waitForSelector(`#dialog-overlay [data-gift-decline="${G_EGG}"]:not([disabled])`);
+            await tab.click(`#dialog-overlay [data-gift-decline="${G_EGG}"]`);
+            assert.equal(await toast(tab, /^Dárek (zmizí|se vrátí)/), 'Dárek zmizí');
+            // Historie › Kamarádi: přijaté dárky od Mudrlanta s vlastním nadpisem
+            await tab.click('#dialog-overlay [data-burza-tab="hist"]');
+            await tab.click('#dialog-overlay [data-burza-sub="friends"]');
+            await tab.waitForSelector('#dialog-overlay [data-friend-list] [data-friend-hist="mudrlant"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-friend-hist="mudrlant"]'), /Dárek od Mudrlanta: /);
+            await assertFits(tab, `${label}: Historie, Kamarádi`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('mladý tvor bez volného hnízda: Přijmout počká s větou jako na Burze', async () => {
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db: newDb({ admin: false }), full: true });
+        await openNest(tab);
+        await tab.click('[data-action="nest-menu"]');
+        await tab.click('#dialog-overlay [data-menu="burza"]');
+        await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+        await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+        await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_YOUNG}"] [data-gift-house]`);
+        assert.equal(await tab.$(`#dialog-overlay [data-gift-claim="${G_YOUNG}"]`), null, 'místo Přijmout věta proč');
+        assert.ok(await tab.$(`#dialog-overlay [data-gift-decline="${G_YOUNG}"]`), 'odmítnout jde');
+        assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_YOUNG}"] [data-gift-house]`), /volné hnízdo/);
+        await shot(tab, 'darky-bez-mista-360-light');
+        await assertFits(tab, 'Dárky, mladý bez místa');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('vývojářský režim: oddíl Od Mudrlanta ve Vývojáři, Poslat do mého účtu ze zkoušky, Zpět do Vývojáře', async () => {
+        const { context, tab, problems, db } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', dev: true });
+        await openNest(tab);
+        await tab.click('[data-action="nest-menu"]');
+        await tab.waitForSelector('#dialog-overlay [data-menu="dev"]');
+        assert.equal(await tab.$('#dialog-overlay [data-nest-mudrlant-row]'), null, 've vývojářském režimu je to ve Vývojáři');
+        await tab.click('#dialog-overlay [data-menu="dev"]');
+        await tab.waitForSelector('#dialog-overlay [data-mudrlant-dev] [data-nest-dev="mudrlant"]');
+        assert.match(await tab.textContent('#dialog-overlay [data-mudrlant-dev]'), /Poslat do mého účtu jde ze zkoušky/);
+        // První nástroj založí zkoušku; pak jde poslat tvora ze zkušebního Hnízda
+        await tab.click('#dialog-overlay [data-nest-dev="egg-store"]');
+        await tab.waitForSelector('#dialog-overlay [data-mudrlant-dev] [data-mudrlant-ref]');
+        await tab.selectOption('#dialog-overlay [data-mudrlant-ref]', 'c:kal');
+        await tab.click('#dialog-overlay [data-nest-dev="mudrlant-send"]');
+        await toast(tab, /Posláno do tvého účtu/);
+        const g = lastCall(db, 'dev_nest_grant').body;
+        assert.deepEqual([g.p_to, g.p_kind, g.p_note, g.p_payload.c.sp, g.p_payload.c.name], [ME, 'tvor', 'Ze zkoušky', 'kalous', 'Hůhů']);
+        for (const key of ['w', 'at', 'done', 'pe', 'st']) assert.ok(!(key in g.p_payload.c), `bez ${key}`);
+        // Okno Od Mudrlanta z Vývojáře: Zpět (i Escape) vede zpátky do Vývojáře
+        await tab.click('#dialog-overlay [data-nest-dev="mudrlant"]');
+        await tab.waitForSelector('#dialog-overlay [data-mudrlant] [data-mudr-back]');
+        await assertFits(tab, 'Od Mudrlanta z Vývojáře');
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#dialog-overlay [data-mudrlant-dev] [data-nest-dev="mudrlant"]');
+        assert.equal(await tab.textContent('#dialog-title'), 'Hnízdo – vývojář');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+});

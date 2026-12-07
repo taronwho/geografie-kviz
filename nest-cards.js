@@ -124,7 +124,20 @@
         ruzovezlato: 'luxus', // 82 Růžové zlato
         karbon: 'luxus', // 83 Karbon
         mramor: 'luxus', // 84 Mramor se zlatem
-        titan: 'luxus' // 85 Titan
+        titan: 'luxus', // 85 Titan
+        // Rozšíření 7. 12. 2026 (víc stylů v Neobvyklé a Vzácné, nest-card-dalsi.js); čísla 86–103 mají vaječné styly, proto 104–114.
+        // Nové styly jsou v pořadí až za dosavadními, karty, které hráči už mají, nesou uložený styl a nemění se
+        intarzie: 'neobvykla', // 104 Intarzie
+        terakota: 'neobvykla', // 105 Terakota
+        sgrafito: 'neobvykla', // 106 Sgrafito
+        med: 'neobvykla', // 107 Tepaná měď
+        svetr: 'neobvykla', // 108 Pletený svetr
+        krajka: 'vzacna', // 109 Paličkovaná krajka
+        filigran: 'vzacna', // 110 Filigrán
+        lak: 'vzacna', // 111 Lakovaná skříňka
+        tapiserie: 'vzacna', // 112 Tapiserie
+        hedvabi: 'vzacna', // 113 Hedvábný šátek
+        malachit: 'vzacna' // 114 Malachit
     };
     // Pořadí stylů (číslo návrhu): stejné pořadí na všech zařízeních pro los uvnitř vzácnosti a pro album
     const STYLE_NO = {
@@ -134,7 +147,8 @@
         hory: 46, more: 47, snih: 48, pole: 49, noc: 50, modrotisk: 51, ubrus: 52, origami: 53, tabule: 54, lidovy: 55,
         kaleidoskop: 56, neon: 57, porcelan: 58, pavi: 59, lucerny: 60, opal: 61, smaragd: 62, ohnostroj: 63, zlatylist: 64, hranol: 65,
         lava: 66, hlubina: 67, ledovec: 68, koraly: 69, fatamorgana: 70, cernadira: 71, zatmeni: 72, supernova: 73, prstence: 74, kometa: 75,
-        chrom: 76, zlato: 77, stribro: 78, platina: 79, obsidian: 80, perlet: 81, ruzovezlato: 82, karbon: 83, mramor: 84, titan: 85
+        chrom: 76, zlato: 77, stribro: 78, platina: 79, obsidian: 80, perlet: 81, ruzovezlato: 82, karbon: 83, mramor: 84, titan: 85,
+        intarzie: 104, terakota: 105, sgrafito: 106, med: 107, svetr: 108, krajka: 109, filigran: 110, lak: 111, tapiserie: 112, hedvabi: 113, malachit: 114
     };
     const STYLE_IDS = Object.keys(STYLE_NO).sort((a, b) => STYLE_NO[a] - STYLE_NO[b]);
     // ===== Vaječné styly (docs/SOVICKA.md oddíl 30, přání hráče 1. 12. 2026): jen pro karty vzácných vajec, různá hnízda. Taky JEDINÁ

@@ -786,7 +786,7 @@
     const GIFT_ROW_ID = /^[0-9a-f-]{8,64}$/i;
     const cleanGift = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
         id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
-        kind: ['egg', 'mlady', 'karta'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired'].includes(row.status) ? row.status : 'sent',
+        kind: ['egg', 'mlady', 'karta'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired', 'cancelled'].includes(row.status) ? row.status : 'sent',
         from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
         from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''),
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true,

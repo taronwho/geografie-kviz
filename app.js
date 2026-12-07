@@ -14414,7 +14414,15 @@
                 // Burza (bloky 57 a 58): nabídky po stránkách, moje nabídky, koupě a příhozy, vystavení, koupě, příhoz, stažení, historie
                 marketList: (query) => Social.nestMarketList(query), marketMine: () => Social.nestMarketMine(), marketOffer: (body) => Social.nestMarketOffer(body),
                 marketBuy: (id) => Social.nestMarketBuy(id), marketCancel: (id) => Social.nestMarketCancel(id),
-                marketBid: (id, amount) => Social.nestMarketBid(id, amount), marketHistory: (page) => Social.nestMarketHistory(page)
+                marketBid: (id, amount) => Social.nestMarketBid(id, amount), marketHistory: (page) => Social.nestMarketHistory(page),
+                // Dárek a nabídky od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): jen účet v dev_admins (server to hlídá sám);
+                // formulář správce, přehled se stažením a Poslat do mého účtu ze zkušebního režimu (nest-mudrlant-ui.js)
+                mudrlant: {
+                    admin: () => Social.isDevAdmin(), me: () => { const user = signedUser(); return user ? String(user.id) : ''; },
+                    grant: (body) => Social.devNestGrant(body), grantCancel: (id) => Social.devNestGrantCancel(id),
+                    offer: (body) => Social.devMarketSystemOffer(body), offerCancel: (id) => Social.devMarketSystemCancel(id),
+                    overview: () => Social.devNestMudrlant()
+                }
             } : null,
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
             // vezme nest-ui.js záložní otázku z nest.js
