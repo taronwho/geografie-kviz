@@ -46,7 +46,7 @@ test('cestovní pas: obálka, stránky kontinentů, listování, nová razítka 
     const small = await startServer(STATES_ONLY);
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); real.close(); small.close(); });
-    const open = async ({ server = real, viewport = { width: 390, height: 780 }, colorScheme = 'light', reducedMotion = 'reduce', seed = {} } = {}) => {
+    const open = async ({ server = real, viewport = { width: 390, height: 780 }, colorScheme = 'light', reducedMotion = 'reduce', seed = {}, now = null } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: SHOTS ? 2 : 1 });
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; });
         await context.addInitScript((data) => {
@@ -65,6 +65,7 @@ test('cestovní pas: obálka, stránky kontinentů, listování, nová razítka 
             return route.abort();
         });
         const tab = await context.newPage();
+        if (now) await tab.clock.setSystemTime(new Date(now));
         const problems = [];
         tab.on('pageerror', error => problems.push(error.message));
         tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) problems.push(message.text()); });
@@ -237,7 +238,9 @@ test('cestovní pas: obálka, stránky kontinentů, listování, nová razítka 
     });
 
     await t.test('správná odpověď na stát: malý čip razítka ve výsledku, razítko s dnešním dnem v pasu', async () => {
-        const { context, tab, problems } = await open({ server: small, viewport: { width: 360, height: 640 } });
+        // Pevný den před DAILY_MAPS_FROM (app.js): od 7. 12. 2026 bývá dnešní otázka ze Zeměpisu i Ukaž na mapě (bez možností),
+        // a test by pak podle data padal
+        const { context, tab, problems } = await open({ server: small, viewport: { width: 360, height: 640 }, now: '2026-12-06T10:00:00Z' });
         await nav.daily(tab, 'zemepis');
         await tab.waitForSelector('[data-action="choice"]', { timeout: 30000 });
         const data = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.session')).data);
