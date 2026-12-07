@@ -400,8 +400,9 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
     });
 
     await t.test('balíček od Mudrlanta (blok 64): katalog předmětů jako nest.js, kontrola obsahu, přijetí do zásoby Hnízda', () => {
-        assert.equal(q('select schema_version()'), '64');
-        assert.equal(/const REQUIRED_SCHEMA = (\d+);/.exec(require('node:fs').readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1], '64');
+        const need = /const REQUIRED_SCHEMA = (\d+);/.exec(require('node:fs').readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1];
+        assert.ok(Number(need) >= 64, 'balíček je od schématu 64');
+        assert.equal(q('select schema_version()'), need);
         assert.deepEqual(JSON.parse(q(`select to_jsonb(nest_admin_item_ids())`)).sort(), [...Nest.ITEM_IDS].sort(), 'stejné předměty jako ITEMS v nest.js');
         denied(as(id(2), `select nest_admin_item_ids()`), /permission denied/);
         denied(as(id(2), `select nest_admin_box('{}')`), /permission denied/);

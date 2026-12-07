@@ -12830,6 +12830,66 @@ $$;
 revoke all on function public.nest_market_price(jsonb) from public, anon, authenticated;
 -- ===== 64: Balíček od Mudrlanta — KONEC BLOKU =====
 
+-- ===== 65: Burza po 20 záznamech na stránku (docs/sovicka/34-burza.md) — ZAČÁTEK BLOKU =====
+-- Přání hráče (7. 12. 2026): „Ať se zobrazuje maximum záznamů v burze na obrazovce a ať jde spíše scrollovat dolů, než přehazovat
+-- stránky. Nebo třeba dvacet záznamů na jednu stránku a až pak přepnout na další.“ Nabídky (nest_market_list, dřív po 2) a historie
+-- (nest_market_history, dřív po 4) vrací po 20 záznamech; seznam se v okně Burza posouvá. Obě funkce jen přepisují blok 60 s jinou
+-- velikostí stránky (size), jinak beze změny. Aplikace bere size ze serveru, se starší databází tedy stránkuje po 2 a 4 jako dřív.
+-- Jde spustit opakovaně.
+
+-- Nabídky na burze (přepisuje blok 60): po 20
+create or replace function public.nest_market_list(p_cls text, p_page integer) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); size integer := 20; page integer := greatest(0, least(coalesce(p_page, 0), 1000));
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_cls is not null and p_cls not in ('bezne', 'vzacne', 'super', 'season', 'legend', 'karta') then raise exception 'Neplatná vzácnost.' using errcode = '22023'; end if;
+    perform public.nest_market_settle();
+    return jsonb_build_object(
+        'rows', coalesce((select jsonb_agg(public.nest_market_json(s, uid) order by s.created_at desc, s.id) from (
+            select * from public.nest_market m where public.nest_market_live(m) and m.seller_id is distinct from uid
+                and (p_cls is null or m.cls = p_cls) and not public.is_blocked(uid, m.seller_id)
+            order by m.created_at desc, m.id offset page * size limit size) s), '[]'::jsonb),
+        'total', (select count(*) from public.nest_market m where public.nest_market_live(m) and m.seller_id is distinct from uid
+            and (p_cls is null or m.cls = p_cls) and not public.is_blocked(uid, m.seller_id)),
+        'size', size);
+end;
+$$;
+
+-- Historie burzy (přepisuje blok 60): po 20
+create or replace function public.nest_market_history(p_page integer) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); size integer := 20; page integer := greatest(0, least(coalesce(p_page, 0), 10000));
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    perform public.nest_market_settle();
+    return (with ev as (
+        select m.id, 'sold'::text as role, m.done_at as at, null::integer as my_bid, m.buyer_id as who from public.nest_market m
+            where m.seller_id = uid and m.status = 'sold'
+        union all select m.id, 'back', coalesce(m.done_at, m.created_at + interval '14 days'), null, null from public.nest_market m
+            where m.seller_id = uid and (m.status in ('cancelled', 'expired') or (m.status = 'open' and m.mode = 'fixed' and m.created_at <= now() - interval '14 days'))
+        union all select m.id, case when m.mode = 'auction' then 'won' else 'bought' end, m.done_at, case when m.mode = 'auction' then m.bid_f end, m.seller_id
+            from public.nest_market m where m.buyer_id = uid and m.status = 'sold'
+        union all select m.id, 'lost', m.done_at, x.amount, null from public.nest_market m
+            join (select b.market_id, max(b.amount) as amount from public.nest_market_bids b where b.bidder_id = uid group by b.market_id) x on x.market_id = m.id
+            where m.status = 'sold' and m.buyer_id is distinct from uid
+    )
+    select jsonb_build_object(
+        'rows', coalesce((select jsonb_agg(r.j order by r.at desc, r.id) from (
+            select e.at, e.id, jsonb_build_object('id', m.id, 'role', e.role, 'at', e.at, 'kind', m.kind, 'mode', m.mode, 'payload', m.payload,
+                'price', m.price, 'my_bid', e.my_bid, 'who', case when m.system and e.role in ('bought', 'won') then 'Mudrlant'
+                    else (select p.display_name from public.profiles p where p.id = e.who) end) as j
+            from ev e join public.nest_market m on m.id = e.id
+            order by e.at desc, e.id offset page * size limit size) r), '[]'::jsonb),
+        'total', (select count(*) from ev),
+        'size', size));
+end;
+$$;
+
+revoke all on function public.nest_market_list(text, integer), public.nest_market_history(integer) from public, anon;
+grant execute on function public.nest_market_list(text, integer), public.nest_market_history(integer) to authenticated;
+-- ===== 65: Burza po 20 záznamech na stránku — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -12847,7 +12907,8 @@ revoke all on function public.nest_market_price(jsonb) from public, anon, authen
 --     (nest_gift_push_items, druh 'gift' v push_pending a push_mark, odkaz ./?hnizdo=dary).
 -- 64: balíček od Mudrlanta (druh dárku 'balicek': peříčka a předměty z Hnízda; nest_admin_box, nest_admin_item_ids, dev_nest_grant)
 --     a cena na Burze z jakýchkoli předmětů Hnízda, nejvýš 6 druhů (nest_market_price podle nest_admin_item_ids).
+-- 65: Burza po 20 záznamech na stránku (nest_market_list a nest_market_history vrací size 20, dřív 2 a 4); seznam se v okně posouvá.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 64 $$;
+language sql immutable as $$ select 65 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

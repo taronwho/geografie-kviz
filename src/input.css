@@ -3904,8 +3904,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* ===== Okno Burza (docs/SOVICKA.md oddíl 34, nest-burza-ui.js, přání hráče 6. 12. 2026): jedno okno přes celou výšku místo Dárků,
    Výměn a Burzy. Lesní tržiště pod dubem: pult z dřeva s pergamenovou září nahoře a nádechem mechu dole, nahoře malovaný pruh
    s tržištěm (icons/hnizdo/burza-trziste.webp) a dřevěnou cedulkou, záložky s malovanými ikonami vyryté do pultu, nabídky jako
-   pergamenové lístky s cenou v drážce, odznak dražby (kladívko) či pevné ceny (cenovka) a pečeť u hotových obchodů. Obsah záložky
-   se posouvá sám jen tehdy, když by se nevešel; kroky (Koupit?, Přihodit, dar, výměna, vystavení) jsou pergamenový list na pultu
+   pergamenové lístky s cenou v drážce, odznak dražby (kladívko) či pevné ceny (cenovka) a pečeť u hotových obchodů. Seznam záložky
+   (až 20 záznamů na stránku, přání hráče 7. 12. 2026) se posouvá prstem uvnitř okna (.hn-burza-scroll), okno samo ne; kroky (Koupit?, Přihodit, dar, výměna, vystavení) jsou pergamenový list na pultu
    s tlačítky dole. Rámečky jsou stíny (inset), rozměry se nemění. ===== */
 #dialog-overlay:has(> .hn-burza-panel) { padding: 0.375rem; }
 #dialog-overlay > .hn-burza-panel {
@@ -3928,6 +3928,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.8), 0 12px 24px -14px rgb(60 35 10 / 0.6);
 }
 #dialog-overlay > .hn-burza-panel > :not([data-dialog-head]):not([data-burza-main]) > :last-child { margin-top: auto; }
+/* Seznam, který se posouvá uvnitř okna: posun nepřeteče do stránky pod oknem (overscroll-behavior), ve flex sloupci se smí zmenšit */
+.hn-burza-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 /* Okno Od Mudrlanta (nest-mudrlant-ui.js): výběry na pergamenu, rozbalená nabídka voleb v barvách režimu */
 .hn-mudr-sel { color-scheme: light; }
 @media (prefers-color-scheme: dark) { .hn-mudr-sel { color-scheme: dark; } }
@@ -3985,7 +3987,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-burza-chip { color: var(--hn-ink-2); }
 .hn-burza-empty { flex: 1 1 auto; max-height: 13rem; }
 .hn-burza-menu { -webkit-tap-highlight-color: transparent; }
-/* Nízký displej (360 × 640): menší pruh a záložky, ať se vejdou dvě nabídky i výměny bez posouvání */
+/* Nízký displej (360 × 640): menší pruh a záložky, ať je pro seznam víc místa */
 @media (max-height: 700px) {
     .hn-burza-hero { height: 3.5rem; }
     .hn-burza-tab { min-height: 3rem; }

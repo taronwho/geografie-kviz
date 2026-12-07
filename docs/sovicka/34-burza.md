@@ -96,7 +96,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     a **čtyři záložky s malovanými ikonami**: **Nabídky** (košík), **Moje** (brašna), **Kamarádi** (dárek se šipkami výměny),
     **Historie** (kniha). Na záložce červený **počet, co čeká**: u Moje přehozené dražby, u Kamarádi nabídky výměn a dárky pro mě.
     Vzhled lesního tržiště z Hnízda (dřevěný pult, pergamenové lístky, nádech mechu dole), světle i tmavě (ořechový pult).
-  - **Nabídky**: nabídky ostatních hráčů po 2 (server stránkuje i filtruje jen podle vzácnosti, proto dražby nemají vlastní
+  - **Nabídky**: nabídky ostatních hráčů po 20 (server stránkuje i filtruje jen podle vzácnosti, proto dražby nemají vlastní
     záložku), filtr Vše / Běžné / Vzác. / Super / Svátek / Leg. / Karty pod záložkami. Na rohu obrázku **odznak** kladívka (dražba)
     nebo cenovky (pevná cena), cena v drážce lístku („Příhoz od“ / „Cena“) a **Přihodit** / **Vedeš** / **Koupit**. Dole jen
     „V příhozech máš X peříček“, když nějaké drží příhoz.
@@ -105,19 +105,31 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   - **Kamarádi**: přepínač **Výměny | Dárky** s počty. Výměny = dřívější okno Výměny (tvorové i karty, Vyměnit / Odmítnout /
     Zrušit nabídku), dole **Nabídnout tvora** a **Nabídnout kartu**; Dárky = dřívější schránka (Přijmout / Odmítnout / Vzít zpět),
     dole **Darovat kamarádovi**. Tlačítka dole otevřou výběr přímo v okně (**Co nabídneš?**, **Kterou kartu nabídneš?**, **Co
-    daruješ?**, `Nest.tradeable`, `Nest.cardTradeable`, po 4) a pak dosavadní kroky (přítel, co chci, potvrzení). Po odeslání se
+    daruješ?**, `Nest.tradeable`, `Nest.cardTradeable`, po 20) a pak dosavadní kroky (přítel, co chci, potvrzení). Po odeslání se
     okno vrátí do Kamarádi › Výměny nebo Dárky. Z profilu tvora (Další) a z Alba se dar a výměny otevírají jako dřív.
-  - **Historie**: přepínač **Burza | Kamarádi**. Burza = dosavadní historie burzy (po 4); Kamarádi = dárky a výměny za posledních
+  - **Historie**: přepínač **Burza | Kamarádi**. Burza = dosavadní historie burzy (po 20); Kamarádi = dárky a výměny za posledních
     60 dní ze stažených schránek (`nest-burza-ui.js` `friendHistory`: dárek od kamaráda, darováno, dárek na cestě, nepřijatý,
-    vrácený; získáno výměnou, výměna odmítnutá, zrušená, vypršela), nejnovější nahoře, po 4. U hotového obchodu (prodáno,
+    vrácený; získáno výměnou, výměna odmítnutá, zrušená, vypršela), nejnovější nahoře, po 20. U hotového obchodu (prodáno,
     koupeno, vyhraná dražba, získáno výměnou, dárek, darováno) je přes roh obrázku **pečeť**.
   - **Kroky ve stejném okně**: Koupit?, Přihodit, výběry a potvrzení daru, výměny i vystavení jsou pergamenový list v okně
     (tlačítka dole). Křížek a Escape v kroku vedou o krok zpět (`data-x-back`), v hlavním pohledu okno zavřou.
   - **Načítání**: při otevření se naráz stáhne burza (moje a nabídky, `syncMarket`) a schránky výměn, výměn karet a dárků se
     srovnáním (`reconcileTrades`, `reconcileCardTrades`, `reconcileGifts`), jako dřív při otevření jednotlivých oken. Nabídky a
     Historie › Burza se při přepnutí záložky načtou znovu, ostatní jen překreslí.
-  - **Vejde se bez posouvání** na 360 × 640 i 390 × 780 světle i tmavě (na nízkém displeji menší pruh a záložky); kdyby se obsah
-    nevešel, posouvá se jen vnitřek záložky. Obrázky (8, Seedream 5.5) jsou v `docs/OBRAZKY.md` oddíl 68.
+  - **Okno se vejde bez posouvání** na 360 × 640 i 390 × 780 světle i tmavě (na nízkém displeji menší pruh a záložky); seznam
+    záložky se posouvá uvnitř okna (viz další bod). Obrázky (8, Seedream 5.5) jsou v `docs/OBRAZKY.md` oddíl 68.
+- **Seznamy po 20 a posouvání (7. 12. 2026, SQL blok 65)**: přání hráče „Ať se zobrazuje maximum záznamů v burze na obrazovce a ať
+  jde spíše scrollovat dolů, než přehazovat stránky. Nebo třeba dvacet záznamů na jednu stránku a až pak přepnout na další.“ Dřív
+  byly na stránce 2 nabídky (a pod nimi prázdné místo), v historii 4. Teď mají všechny seznamy okna Burza (Nabídky, Moje,
+  Kamarádi › Výměny a Dárky, Historie › Burza a Kamarádi i výběry v krocích: Co daruješ?, Komu darovat?, Co chceš za to? a další)
+  až 20 záznamů na stránku (`LIST_PAGE` v `nest-burza-ui.js`) a seznam (`data-burza-scroll`, `.hn-burza-scroll`:
+  `overflow-y: auto`, `overscroll-behavior: contain`) se posouvá prstem uvnitř okna; pruh, záložky, filtr i tlačítka dole zůstávají
+  na místě, okno samo se neposouvá. Stránkování (na konci seznamu) se ukáže, až je záznamů víc než 20. Obrázky v seznamu mají
+  `loading="lazy"`. Po přepnutí záložky, přepínače, filtru či stránky je seznam nahoře; překreslení stejného pohledu (např. po
+  Stáhnout z burzy) i návrat z kroku (Koupit?) posun zachová. Velikost stránky Nabídek a Historie › Burza určuje server (`size`):
+  blok 65 přepisuje `nest_market_list` (dřív po 2) a `nest_market_history` (dřív po 4) s `size` 20; aplikace bere `size` ze
+  serveru, se starší databází proto stránkuje po 2 a 4 bez chyby. Mimo Burzu (dar či výměna z profilu tvora, výměna karty z Alba)
+  zůstávají výběry po 4 bez posouvání.
 - **Cena z jakýchkoli předmětů (7. 12. 2026, SQL blok 64)**: přání hráče „V burze by mělo jít zadat jakýkoliv předmět, který hráč
   může požadovat za nabídnutého tvora.“ Dřív šlo k peříčkům chtít jen 8 věcí (větvičky, mech, vlna, lékárnička, zlatý pamlsek,
   vitamíny, teplý kámen, hlídací babička) a nejvýš 3 druhy.

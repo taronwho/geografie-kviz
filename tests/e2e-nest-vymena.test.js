@@ -170,7 +170,8 @@ const fits = (tab) => tab.evaluate(async () => {
     await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
-    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    // Seznam v okně Burza (data-burza-scroll, až 20 záznamů) se posouvat smí, okno ne
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => !el.matches('[data-burza-scroll]') && el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0 };
 });
 const assertFits = async (tab, label) => {
@@ -305,11 +306,11 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
             await context.close();
         });
 
-        await t.test(`dárky: přijmout, odmítnout a vzít zpět, po stránkách (${label})`, async () => {
+        await t.test(`dárky: přijmout, odmítnout a vzít zpět, všechny na jedné stránce (${label})`, async () => {
             const { context, tab, problems, db } = await open({ viewport, colorScheme });
             await openInbox(tab);
-            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-gift-item]', els => els.map(el => el.dataset.giftKind)), ['in', 'in']);
-            assert.ok(await tab.$('#dialog-overlay [data-gift-pager]'), 'tři dárky: dvě stránky');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-gift-item]', els => els.map(el => el.dataset.giftKind)), ['in', 'in', 'back']);
+            assert.equal(await tab.$('#dialog-overlay [data-gift-pager]'), null, 'tři dárky: jedna stránka (po 20)');
             assert.match(await tab.textContent('#dialog-overlay [data-gift-item]'), /Od: Petr Svoboda/);
             await noDots(tab, `${label}: dárky`);
             await assertFits(tab, `${label}: dárky`);
@@ -376,8 +377,8 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
         await t.test(`výměny: přijmout podle přání i s vlastním výběrem, zrušit vlastní nabídku (${label})`, async () => {
             const { context, tab, problems, db } = await open({ viewport, colorScheme });
             await openTrades(tab);
-            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-trade-item]', els => els.map(el => el.dataset.tradeKind)), ['in', 'in']);
-            assert.ok(await tab.$('#dialog-overlay [data-gift-pager]'), 'tři výměny: dvě stránky');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-trade-item]', els => els.map(el => el.dataset.tradeKind)), ['in', 'in', 'out']);
+            assert.equal(await tab.$('#dialog-overlay [data-gift-pager]'), null, 'tři výměny: jedna stránka (po 20)');
             assert.match(await tab.textContent(`#dialog-overlay [data-trade-item="${T_WANT}"]`), /Chce: /);
             assert.match(await tab.textContent(`#dialog-overlay [data-trade-item="${T_PICK}"]`), /Vybereš, co dáš/);
             await noDots(tab, `${label}: výměny`);
