@@ -244,8 +244,8 @@
             const same = sexOf(state, id) === sexOf(state, partner);
             return { can: true, partner, same, since: (c.pr && c.pr.i === partner && c.pr.d) || today, due: dueOf(state, id, partner, same) };
         }
-        if (!isAdult(c)) return { can: false, why: 'Pár tvoří až dospělí v Sovím lese.' };
-        if (c.w !== 'forest') return { can: false, why: 'Pár tvoří jen v Sovím lese.' };
+        if (!isAdult(c)) return { can: false, why: 'Pár si najde až v dospělosti.' };
+        if (c.w !== 'forest') return { can: false, why: 'Teď není v Sovím lese.' };
         const own = pouto(state, id, today);
         if (own < PAIR_POUTO) return { can: false, why: `Na pár je potřeba Pouto ${PAIR_POUTO}, teď má ${own}.` };
         const nb = neighborOf(state, id);

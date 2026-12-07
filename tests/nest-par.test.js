@@ -280,7 +280,7 @@ test('rodokmen: rodiče živě ze hry, mláďata rodičů, stav páru a důvod, 
     // Bez souseda a mladý tvor
     const lone = settle(make({ [F1]: adult({ pe: 0, peAt: 10 }), y: young() }), DAY);
     assert.equal(Nest.pairInfo(lone, F1, DAY).why, 'Vedlejší větev je volná.');
-    assert.equal(Nest.pairInfo(lone, 'y', DAY).why, 'Pár tvoří až dospělí v Sovím lese.');
+    assert.equal(Nest.pairInfo(lone, 'y', DAY).why, 'Pár si najde až v dospělosti.');
     assert.equal(Nest.pairInfo(settle(make({ d: adult({ sp: 'dracek', pe: 0, peAt: 1 }) }), DAY), 'd', DAY).why, 'Super vzácní tvorové pár netvoří.');
     // Novinka o vejci se ohlásí jednou
     assert.deepEqual(Nest.pairNews(s), [id]);

@@ -282,7 +282,9 @@
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
                 styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: Boolean(tradeApi())
             });
-            const aside = c.hatched ? `<button type="button" data-profile-rename aria-label="${esc(`Přejmenovat: ${name}`)}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="pencil" class="h-4 w-4"></i></button>` : '';
+            // Oddíl 37: Rodokmen (původ, rodiče, mláďata, pár) vedle tužky
+            const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';
+            const aside = `<span class="flex items-center gap-1.5">${pedigree}${c.hatched ? `<button type="button" data-profile-rename aria-label="${esc(`Přejmenovat: ${name}`)}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="pencil" class="h-4 w-4"></i></button>` : ''}</span>`;
             const overlay = dialog(name, html, onProfile, aside);
             if (prof.tab === 'k') paintProfile(overlay, state, id);
         };
@@ -363,6 +365,7 @@
             const id = prof.id;
             const target = event.target;
             if (target.closest('[data-profile-rename]')) { openName(id, false, false, backToProfile(id)); return; }
+            if (target.closest('[data-profile-pedigree]')) { ctl.openPedigree(id, backToProfile(id)); return; }
             if (target.closest('[data-owl-learn]')) { openLearn(id); return; }
             const tab = target.closest('[data-profile-tab]');
             if (tab) {
