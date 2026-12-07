@@ -41,6 +41,20 @@ nekupuje se a nic se neztrácí.
   a Neuvěřitelně vzácné styly mají v okně živou vrstvu `glint` (jiskry v rozích a u tvora, občas přejede lesk). Počty stylů:
   Základní 5 → 10, Obyčejná 5 → 10, Neobvyklá 5, Vzácná 4, Epická 3 → 8, Legendární 3 → 8, Extrémně vzácná 3 → 8, Neuvěřitelně
   vzácná 2 → 7, Mega vzácná 5. Šance vzácností se nemění, styly uvnitř vzácnosti mají stejnou šanci; Album stylů je bere z tabulky.
+- **Další Neobvyklé a Vzácné (7. 12. 2026)**: 11 stylů kreslených jen kódem (žádný obrázek, žádné kredity) v `nest-card-dalsi.js`
+  na stejné kostře jako `nest-card-more.js` (`C.MORE_KIT`), čísla 104–114 (86–103 mají vaječné styly). Neobvyklá 104–108, řemeslné
+  materiály: **Intarzie** (javorová dýha, kompasová růžice, ořechová cedulka se jménem), **Terakota** (pálená hlína, černý pás
+  s meandrem, vavříny a palmety), **Sgrafito** (psaníčková bosáž, vlysy, vápenný pás se jménem), **Tepaná měď** (důlky po kladívku,
+  patina, nýtovaný okraj a průzor), **Pletený svetr** (očka pleteniny, norské hvězdy, pruhy). Vzácná 109–114, o stupeň bohatší:
+  **Paličkovaná krajka** (síťka, pikoty a krajkový ubrousek kolem okna na modrém sametu), **Filigrán** (stříbrné drátky, spirály
+  a zrnka na petrolejovém sametu), **Lakovaná skříňka** (černý lak se zlatým práškem, větve švestky, rumělkový rám), **Tapiserie**
+  (tkaná rudá půda s tisícem kvítků, modrý ostrůvek, stromy, prapor se jménem), **Hedvábný šátek** (kašmírový vzor, lesk záhybů,
+  tyrkysová bordura), **Malachit** (pruhované uzliny, zlacený rám s mušlemi). Bez živé vrstvy (ta je až od Extrémně vzácné). Počty
+  stylů: Neobvyklá 5 → 10, Vzácná 4 → 10, ostatní beze změny; šance vzácností se nemění. **Staré karty si styl nechají**: styl
+  se losuje jen jednou a hned uloží (`c.card`, `c.kr.r`, `c.kr.s`, karty vajec a fází `c.ke`, Sbírka karet `state.sb`), usazení
+  ani sloučení zařízení už uložený los nepřelosuje; nové styly jsou na konci tabulky, staré si v seznamu vzácnosti drží pořadí.
+  Jiné budou jen nové losy a nabídka leštění, která ještě nebyla vybraná. Katalog stylů pro dárky správce (`nest_admin_catalog()`
+  v `supabase/schema.sql`) zná nové styly po novém spuštění schématu. Testy `tests/nest-karty-dalsi.test.js`.
 - **Luxusní (6. 12. 2026, přání hráče)**: samostatná nejvyšší, 10. vzácnost (id `luxus`) s 10 styly 76–85 (`nest-card-luxus.js`):
   **Černý chrom, Zlato, Stříbro, Platina, Obsidián, Perleť, Růžové zlato, Karbon, Mramor se zlatem, Titan**. Střídmé a minimalistické,
   bez postav a figur: fotografický podklad materiálu (`icons/karty/luxus-*.webp`, `docs/OBRAZKY.md` oddíl 64, vlastní sada
@@ -59,7 +73,7 @@ nekupuje se a nic se neztrácí.
   `tests/nest-balicek.test.js`, `tests/e2e-nest-album.test.js`, `tests/e2e-nest-balicek.test.js`:
   - **Milník Alba stylů: 50 objevených stylů** = jednorázová luxusní karta. Počítají se objevené styly v Albu stylů (`state.ka`
     a karty tvorů, i vaječné styly a vyleštěné styly karet vajec a fází), **luxusní se nepočítají** (`Cards.albumLuxCount`);
-    dosažitelných je 91 (`Cards.ALBUM_REACHABLE`: 65 neluxusních běžných a 26 neluxusních vaječných stylů). Udělí se při usazení
+    dosažitelných je 102 (`Cards.ALBUM_REACHABLE`: 76 neluxusních běžných a 26 neluxusních vaječných stylů, od 7. 12. 2026). Udělí se při usazení
     pod idempotentním klíčem `lux|album50` (`state.lx['lux|album50'] = { d }`). Hnízdo ji jednou oslaví (okno s rubem Luxusní
     a pomalým kovovým odleskem, „Objeveno 50 stylů karet!“, tlačítka Později a Vybrat tvora; `n: 1` = ohlášená). Hráč pak vybere
     **jednoho dospělého tvora** (doma i v lese, ne vzpomínku; po 6 na stránce, bez posouvání okna), styl se **vylosuje** ze semínka
