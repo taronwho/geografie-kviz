@@ -1,4 +1,4 @@
-// Hnízdo: data problémů pro upozornění ze serveru (nest-upozorneni.js, docs/sovicka/37-upozorneni.md). Upozornění jen při problému:
+// Hnízdo: data problémů pro upozornění ze serveru (nest-upozorneni.js, docs/sovicka/38-upozorneni.md). Upozornění jen při problému:
 // kdy by tvor doma (hnízdo i Vánoční krmítko, vejce i mládě) bez další péče onemocněl a kdy by mu hrozil odlet (den předem),
 // spočítané skutečným enginem; dny hlídání se přeskočí, péče data posune, bez problému pole up chybí. Uložení do účtu přes bonus-sync.js.
 const test = require('node:test');

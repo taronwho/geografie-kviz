@@ -1,4 +1,4 @@
-// Hnízdo: upozornění při problému, část logiky nest.js (docs/sovicka/37-upozorneni.md). Hráč chtěl upozornění z Hnízda jen při problému
+// Hnízdo: upozornění při problému, část logiky nest.js (docs/sovicka/38-upozorneni.md). Hráč chtěl upozornění z Hnízda jen při problému
 // (nemoc, hrozí odlet), žádnou denní připomínku (docs/sovicka/13-dotaznik.md, kolo 6). Server Hnízdo nesimuluje: aplikace při každém
 // uložení Hnízda do účtu (bonus-sync.js) spočítá skutečným enginem (settle na kopii stavu, bez další péče), kdy by tvor doma (hnízda
 // i Vánoční krmítko, vejce i mládě) onemocněl a kdy by mu hrozil odlet (vejce vychladnutí, den předem), a uloží to do stavu jako malé

@@ -1,4 +1,4 @@
-// Upozornění z Hnízda (PostgreSQL 16, schéma 62, docs/sovicka/37-upozorneni.md): data problémů state.up spočítá aplikace (nest.js withAlerts)
+// Upozornění z Hnízda (PostgreSQL 16, schéma 62, docs/sovicka/38-upozorneni.md): data problémů state.up spočítá aplikace (nest.js withAlerts)
 // a uloží přes bonus_progress_save; nest_push_items z nich v pražský den pošle „<jméno> je nemocná/ý“ nebo „<jméno> brzy odletí“
 // (vejce: rýma a vychladnutí) přes push_due a push_mark (druh 'nest', klíč nest:druh:hráč:den, odkaz ./?hnizdo=1). Předvolba
 // profiles.push_hnizdo, jedno upozornění denně (odlet má přednost), hodinový limit, cizí vstup (jméno, druh, rod, tvar dat), práva a index.

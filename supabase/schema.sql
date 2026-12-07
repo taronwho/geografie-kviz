@@ -12605,7 +12605,7 @@ revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_qu
     public.daily_quiz_streaks(uuid, date) from public, anon, authenticated;
 -- ===== 61: Série Kvízu dne přes dny zachráněné ochranou série — KONEC BLOKU =====
 
--- ===== 62: Upozornění z Hnízda: nemoc a hrozící odlet (docs/sovicka/37-upozorneni.md) — ZAČÁTEK BLOKU =====
+-- ===== 62: Upozornění z Hnízda: nemoc a hrozící odlet (docs/sovicka/38-upozorneni.md) — ZAČÁTEK BLOKU =====
 -- Hráč chtěl upozornění z Hnízda jen při problému, žádnou denní připomínku. Server Hnízdo nesimuluje: aplikace při každém uložení Hnízda
 -- do účtu (bonus-sync.js, nest-upozorneni.js) spočítá skutečným enginem, kdy by tvor doma (hnízda i Vánoční krmítko, vejce i mládě) bez
 -- další péče onemocněl a kdy by mu hrozil odlet (vejce vychladnutí, den předem), a uloží to do bonus_progress.data->'hnizdo'->'up' jako

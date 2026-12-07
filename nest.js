@@ -779,7 +779,7 @@
         // Oddíl 35: pořadí karet v albech a vlastní alba
         const ab = cleanAlbums(v.ab);
         if (Object.keys(ab).length) state.ab = ab;
-        // Oddíl 37: data problémů pro upozornění ze serveru (nest-upozorneni.js; přepočítá je každé uložení do účtu, sloučení je nebere)
+        // Oddíl 38: data problémů pro upozornění ze serveru (nest-upozorneni.js; přepočítá je každé uložení do účtu, sloučení je nebere)
         const up = cleanAlerts(v.up);
         if (up.length) state.up = up;
         noteFates(state);
@@ -3355,7 +3355,7 @@
     } = Stavba.create({
         balance, clone, ensureDevice, ensureSeed, fail, grant, has, homeId, isDay, isObject, NESTS, pickWeighted, rand, SITES, started
     });
-    // Upozornění při problému (docs/sovicka/37-upozorneni.md; nest-upozorneni.js): kdy by tvor doma bez péče onemocněl a kdy by hrozil odlet
+    // Upozornění při problému (docs/sovicka/38-upozorneni.md; nest-upozorneni.js): kdy by tvor doma bez péče onemocněl a kdy by hrozil odlet
     const { ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts } = Upozorneni.create({
         addEff, cleanName, emptyState, END_AFTER, HOMES, homeId, isCreatureSp, isDay, isMasc, isObject, needsOf, settle, sickList, SPECIES
     });
@@ -3493,7 +3493,7 @@
         // Oddíl 35: pořadí karet v albu a vlastní alba
         ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
         albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard,
-        // Oddíl 37: upozornění při problému (data pro server)
+        // Oddíl 38: upozornění při problému (data pro server)
         ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts
     };
 });

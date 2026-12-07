@@ -44,3 +44,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [34b. Dárek a nabídky od Mudrlanta (6. 12. 2026, jen pro správce hry)](sovicka/34b-mudrlant.md)
 - [35. Kožené album, přeskládání karet a vlastní alba (6. 12. 2026)](sovicka/35-album.md)
 - [36. Prodej v Tržnici (6. 12. 2026, pro všechny, bez serveru)](sovicka/36-trznice-prodej.md)
+- [38. Upozornění z Hnízda: nemoc a hrozící odlet (7. 12. 2026, schéma 62)](sovicka/38-upozorneni.md)
