@@ -101,6 +101,9 @@ test('Jak odpověděli ostatní', { skip: !chromium && 'Playwright není nainsta
         return { context, tab, problems, backend };
     };
     const round = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.session')).data);
+    // Stažené souhrny hraného tématu: 300 ms po zobrazení Dnešní otázky se chystá další téma (prepareDaily) a stáhne se i jeho souhrn,
+    // proto se počítají jen volání hraného tématu
+    const topicCalls = (backend, topic = 'historie') => backend.topicCalls.filter(id => id === topic);
     const cached = (tab, topic = 'historie') => tab.waitForFunction((id) => Boolean(localStorage.getItem(`mudrlant.answerStats.topic.${id}`)), topic);
     // Klepne na nesprávnou možnost (vrací její id) nebo na správnou
     const answer = async (tab, correct = false) => {
@@ -135,7 +138,7 @@ test('Jak odpověděli ostatní', { skip: !chromium && 'Playwright není nainsta
                 assert.ok(box.next.bottom <= box.innerHeight + 0.5, `Další je vidět bez posouvání (${box.next.bottom} > ${box.innerHeight})`);
                 assert.ok(box.scrollWidth <= box.innerWidth, 'bez vodorovného posouvání');
                 assert.equal(await tab.locator('#app-content [data-answer-stats] [style]').count(), 0, 'žádné inline styly');
-                assert.deepEqual(backend.topicCalls, ['historie'], 'souhrn tématu jen jednou');
+                assert.deepEqual(topicCalls(backend), ['historie'], 'souhrn tématu jen jednou');
                 if (SHOTS) { await tab.waitForTimeout(900); await tab.screenshot({ path: path.join(SHOTS, `statistika-odpovedi-${width}-${colorScheme}.png`) }); }
                 assert.deepEqual(problems, []);
                 await context.close();
@@ -167,7 +170,7 @@ test('Jak odpověděli ostatní', { skip: !chromium && 'Playwright není nainsta
         const { context, tab, backend } = await open({ topic: null });
         await nav.daily(tab, 'historie');
         await cached(tab);
-        assert.deepEqual(backend.topicCalls, ['historie']);
+        assert.deepEqual(topicCalls(backend), ['historie']);
         const saved = JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.answerStats.topic.historie')));
         assert.equal(saved.rows.length, TOPIC_ROWS.length);
         await tab.reload();
@@ -175,14 +178,14 @@ test('Jak odpověděli ostatní', { skip: !chromium && 'Playwright není nainsta
         await nav.daily(tab, 'historie');
         await tab.waitForSelector('[data-action="choice"]', { timeout: 30000 });
         await tab.waitForTimeout(400);
-        assert.deepEqual(backend.topicCalls, ['historie'], 'v den stažení se neptá znovu');
+        assert.deepEqual(topicCalls(backend), ['historie'], 'v den stažení se neptá znovu');
         await context.clock.setFixedTime(new Date('2026-11-05T13:00:00'));
         await tab.reload();
         await nav.waitForHome(tab);
         await nav.daily(tab, 'historie');
         await tab.waitForFunction(() => document.querySelector('[data-action="choice"]') || document.querySelector('[data-action="next"]'), null, { timeout: 30000 });
         await tab.waitForFunction(() => JSON.parse(localStorage.getItem('mudrlant.answerStats.topic.historie')).at > Date.parse('2026-11-05T00:00:00'));
-        assert.deepEqual(backend.topicCalls, ['historie', 'historie'], 'po dni znovu');
+        assert.deepEqual(topicCalls(backend), ['historie', 'historie'], 'po dni znovu');
         await context.close();
     });
 
