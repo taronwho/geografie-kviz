@@ -2294,14 +2294,15 @@
         if (meTab === 'owl' || meTab === 'profile') touchTip('look');
         if ((!user || !Social) && meTab === 'profile') meTab = 'game';
         if (user && Social && !meDraft) {
-            const base = myProfile || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' };
+            const base = myProfile || knownProfile(user) || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' };
             // Staré emoji odměny se v rozpracovaném profilu rovnou ukáže jako postavička, která ho nahradila (a tak se i uloží)
             const avatar = Look && Look.avatarCode && Look.avatarCode(base.avatar) ? Look.avatarCode(base.avatar) : base.avatar;
             meDraft = { name: base.display_name, avatar, color: base.color, owl: Boolean(base.owl && Owl), pose: base.owl && Owl && Look ? myPose() : null };
             pictureGroup = null;
             colorTarget = 'bg';
             hueOpen = false;
-            if (!myProfile) loadMyProfile().then(() => { if (!meDirty && document.getElementById('settings-overlay')) { meDraft = null; openSettings(meNote); } });
+            // Profil ještě není (nebo je jen poslední známý ze zařízení): po načtení ze serveru se rozpracovaný profil postaví znovu
+            if (!myProfile || profileStale) loadMyProfile().then(() => { if (myProfile && !profileStale && !meDirty && document.getElementById('settings-overlay')) { meDraft = null; openSettings(meNote); } });
         }
         let overlay = document.getElementById('settings-overlay');
         const reopened = Boolean(overlay);
@@ -2430,6 +2431,13 @@
         if (!user || !Social || !meDraft) return;
         const input = document.getElementById('profile-name');
         if (input) meDraft.name = input.value;
+        // Profil se ze serveru nenačetl a zařízení žádný nezná: rozpracovaný profil stojí na výchozím obrázku, ten se do účtu neuloží
+        if (!myProfile) await loadMyProfile();
+        if (!myProfile) {
+            meNote = 'Profil se zatím nenačetl. Zkus to za chvíli znovu.';
+            if (document.getElementById('settings-overlay')) openSettings(meNote, '[data-save-profile]');
+            return;
+        }
         // Zamčený obrázek se neuloží (výběr ho nepustí; tohle hlídá i rozpracovaný profil z jiné cesty)
         const locked = !meDraft.owl ? avatarLock(meDraft.avatar) : null;
         if (locked) {
@@ -8670,6 +8678,13 @@
         return pic && pic.item.id === id ? Look.formatAvatar(id, pic.colors) : id;
     };
     let myProfile = null;
+    // Poslední známý vlastní profil z tohoto zařízení (updateProfileButton ho ukládá); null = žádný pro tenhle účet
+    const PROFILE_SNAPSHOT_KEY = 'mudrlant.profileSnapshot';
+    const knownProfile = (user) => { const snapshot = user ? readJson(PROFILE_SNAPSHOT_KEY) : null; return snapshot && typeof snapshot === 'object' && snapshot.id === user.id ? snapshot : null; };
+    // Profil se nenačetl ze serveru a myProfile je jen poslední známý ze zařízení (nebo nic): načtení se brzy zkusí znovu
+    let profileStale = false;
+    let profileRetryTimer = null;
+    let profileRetries = 0;
     let myChallenges = null;
     let myRating = null;
     let incomingList = null;
@@ -8893,16 +8908,40 @@
         if (key === 'frame' && myProfile) { updateProfileButton(); paintChallenges(); }
         if (!adoptingLook && (key === 'frame' || key === 'title')) saveLookToAccount(prefs);
     });
+    // Profil se nenačetl: další pokus za 5 s, 15 s, 1 min a 3 min (pak až při dalším obnovení výzev nebo otevření Nastavení)
+    const PROFILE_RETRY_MS = [5000, 15000, 60000, 180000];
+    const retryMyProfile = (user) => {
+        clearTimeout(profileRetryTimer);
+        if (profileRetries >= PROFILE_RETRY_MS.length) return;
+        profileRetryTimer = setTimeout(() => {
+            if (profileStale && signedUser() && signedUser().id === user.id) loadMyProfile().then(() => { if (!profileStale) paintChallenges(); });
+        }, PROFILE_RETRY_MS[profileRetries++]);
+    };
     const loadMyProfile = async () => {
         const user = signedUser();
-        if (!user) { myProfile = null; return null; }
-        if (myProfile && myProfile.id === user.id) return myProfile;
+        if (!user) { myProfile = null; profileStale = false; clearTimeout(profileRetryTimer); return null; }
+        if (myProfile && myProfile.id === user.id && !profileStale) return myProfile;
         let loaded = null;
-        try { loaded = await Social.getProfile(user.id); } catch (error) { loaded = null; }
+        let failed = false;
+        try { loaded = await Social.getProfile(user.id); } catch (error) { failed = true; }
         // Mezitím se hráč odhlásil nebo přihlásil jiný účet: pozdní odpověď cizího profilu se zahodí
         if (!signedUser() || signedUser().id !== user.id) return null;
-        myProfile = loaded;
-        if (!myProfile) myProfile = { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' };
+        // Chyba (výpadek sítě, server zrovna obnovuje schéma po spuštění schema.sql), nebo prázdná odpověď u účtu, který v zařízení
+        // profil už měl: žádná výchozí liška (držela by se celou relaci, přepsala by poslední známý profil a uložení přezdívky
+        // by ji poslalo do účtu). Platí poslední známý profil z tohoto zařízení (nebo zatím žádný) a načtení se zkusí znovu.
+        const known = knownProfile(user);
+        if (failed || (!loaded && known)) {
+            profileStale = true;
+            if (!myProfile || myProfile.id !== user.id) myProfile = known;
+            updateProfileButton();
+            retryMyProfile(user);
+            return myProfile;
+        }
+        profileStale = false;
+        profileRetries = 0;
+        clearTimeout(profileRetryTimer);
+        // Nový účet bez řádku v profiles (běžně ho založí databáze při registraci): výchozí obrázek
+        myProfile = loaded || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' };
         const savedColor = readJson(AVATAR_COLOR_KEY);
         if (Social.customHue(savedColor) !== null && Social.nearestColor(savedColor) === myProfile.color) myProfile = { ...myProfile, color: savedColor };
         if (readJson(OWL_AVATAR_KEY) === true && !myProfile.owl && Owl) myProfile = { ...myProfile, owl: myOwlText() };
@@ -8963,7 +9002,10 @@
                     if (input) draft.name = input.value;
                     draft.busy = true; draft.note = ''; render();
                     try {
-                        const base = myProfile || {};
+                        // Bez načteného profilu by se s přezdívkou uložil i výchozí obrázek místo skutečného
+                        if (!myProfile) await loadMyProfile();
+                        if (!myProfile) { draft.busy = false; draft.note = 'Profil se zatím nenačetl. Zkus to za chvíli znovu.'; render(); return; }
+                        const base = myProfile;
                         myProfile = await Social.saveProfile(user.id, { name: draft.name, avatar: base.avatar, color: base.color, owl: base.owl || null });
                         meDraft = null;
                         updateProfileButton();
@@ -9748,7 +9790,6 @@
 
     // Profil v záhlaví: obrázek hráče, bez přihlášení tlačítko k přihlášení; bez nastaveného Supabase se neukáže
     // Jediné tlačítko vpravo nahoře: po přihlášení obrázek hráče, jinak ozubené kolečko; otevře okno Nastavení s profilem
-    const PROFILE_SNAPSHOT_KEY = 'mudrlant.profileSnapshot';
     const updateProfileButton = () => {
         const button = document.getElementById('btn-settings');
         if (!button) return;
@@ -16848,7 +16889,7 @@
             const userId = state.user ? state.user.id : null;
             if (userId !== shownUserId) {
                 shownUserId = userId;
-                myProfile = null; myBlocked = null; myAcceptsMix = true; acceptsConfirmed = null; myChallenges = null; myRating = null; incomingList = null; friendRows = null; recentReactions = []; myBlocks = null; resetTournaments();
+                myProfile = null; profileStale = false; profileRetries = 0; clearTimeout(profileRetryTimer); myBlocked = null; myAcceptsMix = true; acceptsConfirmed = null; myChallenges = null; myRating = null; incomingList = null; friendRows = null; recentReactions = []; myBlocks = null; resetTournaments();
                 quizServer = null; quizServerAt = 0;
                 leagueSeasons = null; leagueSeasonsAt = 0; myShowcase = null; myShowcaseAt = 0; seasonPick = null;
                 referralState = null; referralNote = ''; myVictoryFx = undefined;

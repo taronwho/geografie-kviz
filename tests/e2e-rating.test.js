@@ -236,6 +236,35 @@ test('rating, ligy a týdenní žebříček', { skip: !chromium && 'Playwright n
         assert.deepEqual(log.errors, []);
         await context.close();
     });
+    await t.test('profil se ze serveru nenačte (chyba): zůstane poslední známý obrázek, nic se neuloží a načtení se zkusí znovu', async () => {
+        const db = newDb();
+        db.profiles['u-1'].avatar = '🐼';
+        const snapshot = { id: 'u-1', display_name: 'Jana Nováková', avatar: '🐙', color: 'sky' };
+        const { context, tab, log } = await setup(browser, { ...login('tok-u1'), 'mudrlant.profileSnapshot': JSON.stringify(snapshot) });
+        await backend(context, db);
+        let down = true;
+        let gets = 0;
+        const writes = [];
+        await context.route('**/rest/v1/profiles*', (route, request) => {
+            if (request.method() !== 'GET') { writes.push(request.method()); return route.fallback(); }
+            if (!/id=eq\.u-1/.test(request.url()) || !/display_name/.test(request.url())) return route.fallback();
+            gets++;
+            return down ? route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ message: 'Service Unavailable' }) }) : route.fallback();
+        });
+        await tab.goto(`${ORIGIN}/`);
+        await waitForHome(tab);
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        assert.ok(gets >= 1, 'profil se zkusil načíst');
+        assert.match(await tab.textContent('#btn-settings'), /🐙/, 'po chybě zůstane poslední známý obrázek');
+        assert.doesNotMatch(await tab.textContent('#btn-settings'), /🦊/, 'žádná výchozí liška');
+        assert.equal(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.profileSnapshot'))).avatar, '🐙', 'snímek v zařízení se nepřepsal liškou');
+        // Server je zpátky: další pokus (do 5 s) načte skutečný profil
+        down = false;
+        await tab.waitForFunction(() => /🐼/.test(document.getElementById('btn-settings').textContent), null, { timeout: 12000 });
+        assert.deepEqual(writes, [], 'profil se do účtu neukládal');
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
     for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
         await t.test(`vysvětlení lig z karty i z týdenního žebříčku (${viewport.width}x${viewport.height})`, async () => {
             const db = newDb();
