@@ -172,7 +172,12 @@ nekupuje se a nic se neztrácí.
   už žádný tvor nemá, ukáže rub karty své vzácnosti (pokud ho nemá karta ve Sbírce karet). **Dvě záložky** Alba sbírky (6. 12. 2026):
   Mí tvorové (všechno výše) a Sbírka karet (karty z balíčků, oddíl 32). **Výkon**: malé karty se kreslí líně jen pro viditelný list a pak tiše pro další, jedna po
   druhé s pauzou (`requestIdleCallback`), zmenšené na velikost kapsy jako WebP; mezipaměť (nejvýš 160 karet) vydrží mezi otevřeními
-  alba, klíč obsahuje záznam tvora, takže se změněná karta překreslí.
+  alba, klíč obsahuje záznam tvora, takže se změněná karta překreslí. **Rychlejší první otevření** (7. 12. 2026, „první načítání alba
+  a karet je dlouhé“): malé karty leží i v trvalé mezipaměti (Cache Storage `mudrlant-album-<album>-v<STORE_V>`, přežije zavření
+  aplikace) a klíč je otisk dat karty (`Nest.cardData`) a stylu (`nest-sbirka-ui.js` `binderKey`), takže se karta překreslí, jen když
+  se na ní něco změní (dřív klíč nesl celý záznam tvora a dnešní den a karty se kreslily znovu každý den a po každé péči). Service
+  worker při nové verzi aplikace mezipaměť alba nemaže (dřív ji mazal při každém nasazení); staré verze kreslení (jiné `STORE_V`)
+  uklidí `nest-binder.js`. Při změně kreslení karet nebo obrázku pod stejným jménem se zvedne `STORE_V` v `nest-binder.js`.
 - **Otáčení karty** (přání hráče 1. 12. 2026: „přidej možnost si s kartou jen tak otáčet, aby byl dojem, že je trojrozměrná“,
   `nest-tilt.js`, `src/input.css` `.hn-spin-*`): velká karta se chová jako skutečný předmět. Kde: **vyjmutá karta v albu**
   (`Tilt.zoom`), **okno karty** (náhled `[data-card-box]` obalí `Tilt.wrap`) a **odhalená karta** až po dokončení odhalení
