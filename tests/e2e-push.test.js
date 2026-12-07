@@ -1,7 +1,7 @@
 // Upozornění v prohlížeči (Nastavení → Hra): nabídka se bez klíče VAPID neukáže, zapnutí (souhlas, předplatné, uložení do falešné databáze),
 // viditelný výsledek přímo u přepínače („Zapínám…“, konkrétní příčina a rada: zamítnuto, zavřený dotaz, nespuštěný service worker, chyba push
-// služby, 404 serveru), návod pro zablokovaná upozornění a dokončení po povolení, volby turnaje a výzev, vypnutí a odhlášení mažou odběr,
-// klepnutí na upozornění (?tab=multi) otevře záložku Soupeři, vývojářský režim (diagnostika, zkouška v zařízení, zkouška přes server s okamžitým
+// služby, 404 serveru), návod pro zablokovaná upozornění a dokončení po povolení, volby turnaje, výzev, Dobývání a Hnízda (čtyři dlaždice i na 360 px), vypnutí a odhlášení mažou odběr,
+// klepnutí na upozornění (?tab=multi) otevře záložku Soupeři, upozornění z Hnízda (?hnizdo=1) Hnízdo, vývojářský režim (diagnostika, zkouška v zařízení, zkouška přes server s okamžitým
 // odesíláním i bez něj a se starší databází), CSP bez chyb,
 // bez vodorovného posouvání. Push API v prohlížeči je nahrazené atrapou (skutečné předplatné vyžaduje push server), service worker také
 // (zkouška v zařízení: atrapa přijme zprávu push-test a odpoví; klepnutí na upozornění se napodobí zprávou push-open).
@@ -9,6 +9,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const nav = require('./nav.js');
+const Nest = require('../nest.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -84,7 +85,7 @@ const pushStub = ({ permission, answer, realNotification, delay, subscribeError,
 // Otevřený turnaj (přihlášky do příštího pondělí), do kterého se hráč může přihlásit
 const TID = '11111111-2222-3333-4444-555555555555';
 const nextMonday = () => { const day = new Date(); day.setUTCDate(day.getUTCDate() + (((8 - day.getUTCDay()) % 7) || 7)); return day.toISOString().slice(0, 10); };
-const newDb = () => ({ subscribed: [], deleted: [], patches: [], devTests: 0, statusCalls: 0, pushStatus: undefined, subscribeStatus: 0, devAdmin: true, devices: 1, entries: [], joins: 0, profile: { id: 'u-1', display_name: 'Jana Nováková', avatar: '🦊', color: 'emerald', xp: 0, badges: [], push_tournament: true, push_challenge: true, push_conquest: true },
+const newDb = () => ({ subscribed: [], deleted: [], patches: [], devTests: 0, statusCalls: 0, pushStatus: undefined, subscribeStatus: 0, devAdmin: true, devices: 1, entries: [], joins: 0, profile: { id: 'u-1', display_name: 'Jana Nováková', avatar: '🦊', color: 'emerald', xp: 0, badges: [], push_tournament: true, push_challenge: true, push_conquest: true, push_hnizdo: true },
     tournament: { id: TID, topic: 'mix', week_start: nextMonday(), started_on: null, capacity: 32, status: 'open', size: null, rounds: null, seed: 's1' } });
 const backend = async (context, db, key) => {
     await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: config(key) }));
@@ -221,16 +222,25 @@ test('upozornění (push) v Nastavení', { skip: !chromium && 'Playwright není 
         assert.equal(await tab.getAttribute('[data-push-pref="challenge"]', 'aria-checked'), 'true');
         await tab.click('[data-push-pref="challenge"]');
         await tab.waitForFunction(() => document.querySelector('[data-push-pref="challenge"]').getAttribute('aria-checked') === 'false');
-        assert.deepEqual(db.patches, [{ push_tournament: true, push_challenge: false, push_conquest: true }]);
-        // Třetí dlaždice: útoky, pozvánky a konec kola v Dobývání (hrad); popisek se do dlaždice vejde celý
-        assert.deepEqual(await tab.$$eval('[data-push-pref]', els => els.map(el => el.dataset.pushPref)), ['tournament', 'challenge', 'conquest']);
+        assert.deepEqual(db.patches, [{ push_tournament: true, push_challenge: false, push_conquest: true, push_hnizdo: true }]);
+        // Třetí dlaždice: útoky, pozvánky a konec kola v Dobývání (hrad); popisek se do dlaždice vejde celý. Čtvrtá (schéma 62): Hnízdo
+        assert.deepEqual(await tab.$$eval('[data-push-pref]', els => els.map(el => el.dataset.pushPref)), ['tournament', 'challenge', 'conquest', 'hnizdo']);
         assert.equal(await tab.getAttribute('[data-push-pref="conquest"]', 'title'), 'Upozornění: útoky, pozvánky a konec kola v Dobývání');
         assert.equal((await tab.textContent('[data-push-pref="conquest"]')).trim(), 'Dobývání');
         assert.ok(await tab.$eval('[data-push-pref="conquest"] span', el => el.scrollWidth <= el.clientWidth + 0.5 && el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width), 'popisek Dobývání se vejde');
         await tab.click('[data-push-pref="conquest"]');
         await tab.waitForFunction(() => document.querySelector('[data-push-pref="conquest"]').getAttribute('aria-checked') === 'false');
-        assert.deepEqual(db.patches[1], { push_tournament: true, push_challenge: false, push_conquest: false });
-        assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight - box.clientHeight; }), 0, 'karta Hra se třemi dlaždicemi bez posouvání');
+        assert.deepEqual(db.patches[1], { push_tournament: true, push_challenge: false, push_conquest: false, push_hnizdo: true });
+        // Hnízdo: upozornění jen při problému (nemoc, hrozící odlet), docs/sovicka/38-upozorneni.md
+        assert.equal(await tab.getAttribute('[data-push-pref="hnizdo"]', 'title'), 'Upozornění: nemoc a hrozící odlet v Hnízdě');
+        assert.equal((await tab.textContent('[data-push-pref="hnizdo"]')).trim(), 'Hnízdo');
+        assert.equal(await tab.getAttribute('[data-push-pref="hnizdo"]', 'aria-checked'), 'true');
+        await tab.click('[data-push-pref="hnizdo"]');
+        await tab.waitForFunction(() => document.querySelector('[data-push-pref="hnizdo"]').getAttribute('aria-checked') === 'false');
+        assert.deepEqual(db.patches[2], { push_tournament: true, push_challenge: false, push_conquest: false, push_hnizdo: false });
+        assert.deepEqual(await tab.evaluate(() => { const panel = document.querySelector('[data-push-toggle]').parentElement; return { panel: panel.scrollWidth - panel.clientWidth, label: document.querySelector('[data-push-toggle] .font-black').scrollWidth - document.querySelector('[data-push-toggle] .font-black').clientWidth }; }), { panel: 0, label: 0 }, 'čtyři dlaždice a nápis Upozornění se vejdou');
+        assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight - box.clientHeight; }), 0, 'karta Hra se čtyřmi dlaždicemi bez posouvání');
+        if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, 'upozorneni-ctyri-volby-390.png') });
 
         // vypnout
         await tab.click('[data-push-toggle="off"]');
@@ -239,6 +249,15 @@ test('upozornění (push) v Nastavení', { skip: !chromium && 'Playwright není 
         assert.deepEqual(db.deleted, ['https://push.example.com/send/abc']);
         assert.equal(await tab.evaluate(() => window.__push.unsubscribed), 1);
         assert.equal(await tab.evaluate(() => window.__push.subscription), null);
+        // Databáze před schématem 62 (bez sloupce push_hnizdo): dlaždice Hnízdo se neukáže a neukládá se
+        delete db.profile.push_hnizdo;
+        await tab.click('[data-push-toggle="on"]');
+        await tab.waitForSelector('[data-push-toggle="off"]');
+        await tab.waitForSelector('[data-push-pref="conquest"]');
+        assert.deepEqual(await tab.$$eval('[data-push-pref]', els => els.map(el => el.dataset.pushPref)), ['tournament', 'challenge', 'conquest']);
+        await tab.click('[data-push-pref="tournament"]');
+        await tab.waitForFunction(() => document.querySelector('[data-push-pref="tournament"]').getAttribute('aria-checked') === 'false');
+        assert.deepEqual(db.patches[3], { push_tournament: false, push_challenge: false, push_conquest: false });
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
@@ -384,10 +403,17 @@ test('upozornění (push) v Nastavení', { skip: !chromium && 'Playwright není 
         // Panel s upozorněním se vejde do šířky, názvy voleb nejsou uříznuté a karta Hra se zapnutými upozorněními se vejde i na 360×640 bez posouvání
         assert.deepEqual(await tab.evaluate(() => { const panel = document.querySelector('[data-push-toggle]').parentElement; const box = document.querySelector('#settings-overlay > div'); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, panel: panel.scrollWidth - panel.clientWidth, outside: [...panel.querySelectorAll('button')].filter(el => el.getBoundingClientRect().right > box.getBoundingClientRect().right).length }; }), { page: 0, panel: 0, outside: 0 });
         assert.deepEqual(await tab.$$eval('[data-push-pref] span', nodes => nodes.filter(node => node.scrollWidth > node.clientWidth).map(node => node.textContent)), []);
-        // Tři dlaždice (Turnaje, Výzvy, Dobývání): popisky se vejdou do dlaždic, nápis Upozornění vedle nich není uříznutý
+        // Čtyři dlaždice (Turnaje, Výzvy, Dobývání, Hnízdo): popisky se vejdou do dlaždic, nápis Upozornění vedle nich není uříznutý
         assert.deepEqual(await tab.$$eval('[data-push-pref] span', nodes => nodes.map(node => ({ text: node.textContent, fits: node.scrollWidth <= node.clientWidth + 0.5 && node.getBoundingClientRect().width <= node.parentElement.getBoundingClientRect().width + 0.5 }))),
-            [{ text: 'Turnaje', fits: true }, { text: 'Výzvy', fits: true }, { text: 'Dobývání', fits: true }]);
+            [{ text: 'Turnaje', fits: true }, { text: 'Výzvy', fits: true }, { text: 'Dobývání', fits: true }, { text: 'Hnízdo', fits: true }]);
         assert.ok(await tab.$eval('[data-push-toggle] .font-black', el => el.scrollWidth <= el.clientWidth + 0.5), 'nápis Upozornění se vejde');
+        // Se čtyřmi dlaždicemi je spínač pod nápisem Upozornění a řádek zůstane vysoký jako dlaždice (44 px)
+        assert.deepEqual(await tab.evaluate(() => {
+            const row = document.querySelector('[data-push-toggle]').parentElement.getBoundingClientRect();
+            const label = document.querySelector('[data-push-toggle] .font-black').getBoundingClientRect();
+            const mark = document.querySelector('[data-push-switch]').getBoundingClientRect();
+            return { row: Math.round(row.height), below: mark.top >= label.bottom - 0.5, inside: mark.bottom <= row.bottom + 0.5 };
+        }), { row: 44, below: true, inside: true });
         assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight - box.clientHeight; }), 0, 'karta Hra bez posouvání na 360×640');
         await tab.click('#settings-overlay [data-me-tab="game"]');
         await tab.click('[data-auth-logout]');
@@ -402,6 +428,24 @@ test('upozornění (push) v Nastavení', { skip: !chromium && 'Playwright není 
         assert.equal(await nav.currentTab(tab), 'souperi');
         assert.equal(await tab.getAttribute('#app-nav [data-nav="souperi"]', 'aria-current'), 'page');
         assert.equal(new URL(tab.url()).search, '');
+        await context.close();
+    });
+
+    await t.test('upozornění z Hnízda (?hnizdo=1, zpráva push-open) otevře Hnízdo a adresa se vyčistí', async () => {
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        const storage = { 'mudrlant.hnizdo': JSON.stringify(Nest.acceptOffer(Nest.emptyState('dev1'), today, 1).state) };
+        const { context, tab, log } = await setup(browser, { storage });
+        await tab.goto(`${ORIGIN}/?hnizdo=1`);
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        assert.equal(new URL(tab.url()).search, '');
+        // Běžící aplikace na úvodu: klepnutí na upozornění (zpráva ze service workeru) otevře Hnízdo
+        await tab.click('#btn-home');
+        await nav.waitForHome(tab);
+        assert.equal(await tab.locator('[data-nest-screen]').count(), 0, 'na úvodu');
+        await tab.evaluate(() => window.__swEmit({ type: 'push-open', tab: '', vyzva: '', dobyvani: '', hnizdo: true, kind: 'nest' }));
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
         await context.close();
     });
 

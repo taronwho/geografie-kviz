@@ -1213,6 +1213,8 @@ test('jednotný vzhled: tlačítka akcí v řádcích a čip série v hlavičce'
             const waiting = await ctas(tab, '#waiting-section');
             uniform(waiting, 'Čeká na tebe', expected);
             sameColumn([...waiting, { text: 'sloupec záložky Dnes', right: dnes[0].right }], 'Čeká na tebe a Dnes');
+            // Oslava (třeba Nový odznak) je nahoře pod hlavičkou a na 4,5 s by zakryla tlačítko Vše: klepnutím se zavře
+            for (let i = 0; i < 8 && await tab.locator('#celebration').count(); i++) await tab.locator('#celebration').click({ timeout: 1500 }).catch(() => {});
             await tab.click('#waiting-section [data-action="waiting-all"]');
             await tab.waitForSelector('#waiting-list');
             const list = await ctas(tab, '#waiting-list');
