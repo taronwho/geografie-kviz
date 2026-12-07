@@ -2,7 +2,7 @@
 // režimu má ve Víc řádek Od Mudrlanta: okno se skládačkou obsahu a náhledem, Dárek (přítel, můj účet), Burza (cena, dražba, platnost)
 // a Přehled se Stáhnout. Hráč bez práv řádek nemá. Ve schránce dárek od Mudrlanta se štítkem a poznámkou, mladý tvor (bez volného
 // hnízda Přijmout počká) a karta do Sbírky karet, po odmítnutí „Dárek zmizí“; na Burze štítek Od Mudrlanta a platnost pevné ceny.
-// Ve vývojářském režimu oddíl Od Mudrlanta ve Vývojáři a ze zkoušky Poslat do mého účtu (obsah bez péče). Telefon 360×640 světle
+// Ve vývojářském režimu tlačítko vedle Burzy i oddíl Od Mudrlanta ve Vývojáři a ze zkoušky Poslat do mého účtu (obsah bez péče). Telefon 360×640 světle
 // a 390×780 tmavě, bez posouvání, bez tří teček, bez chyb a porušení CSP. Falešný server jako ostatní testy Burzy.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -394,7 +394,8 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         await openNest(tab);
         await tab.click('[data-action="nest-menu"]');
         await tab.waitForSelector('#dialog-overlay [data-menu="dev"]');
-        assert.equal(await tab.$('#dialog-overlay [data-nest-mudrlant-row]'), null, 've vývojářském režimu je to ve Vývojáři');
+        // Tlačítko Mudrlant vedle Burzy i ve vývojářském režimu (7. 12. 2026: ve Vývojáři ho správce nenašel)
+        await tab.waitForSelector('#dialog-overlay [data-nest-menu] [data-nest-mudrlant-row][data-menu="mudrlant"]');
         await tab.click('#dialog-overlay [data-menu="dev"]');
         await tab.waitForSelector('#dialog-overlay [data-mudrlant-dev] [data-nest-dev="mudrlant"]');
         assert.match(await tab.textContent('#dialog-overlay [data-mudrlant-dev]'), /Poslat do mého účtu jde ze zkoušky/);

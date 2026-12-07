@@ -1184,8 +1184,8 @@
                 : '<span class="hn-disc flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><i data-lucide="shield-check" class="h-6 w-6"></i></span>';
             const tile = (key, icon, title, text) => `<button type="button" data-menu="${key}" class="hn-panel hn-vic-tile flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-center">${icon}<span class="hn-ink block w-full wrap-anywhere text-[13.5px] font-black leading-tight">${title}</span><span class="hn-ink-2 block w-full wrap-anywhere text-[11px] font-semibold leading-snug">${text}</span></button>`;
             const devMode = Boolean(deps.dev && deps.dev());
-            // Správce (dev_admins) bez vývojářského režimu: vedle Burzy tlačítko Od Mudrlanta (ve vývojářském režimu je ve Vývojáři)
-            const mudrlantBtn = !devMode && mudrlant.adminNow() ? `<button type="button" data-menu="mudrlant" data-nest-mudrlant-row aria-label="Od Mudrlanta: dárky a nabídky pro hráče" class="hn-panel flex w-[4.25rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-dashed border-amber-400/70 px-0.5 text-amber-800 dark:text-amber-200"><i data-lucide="sparkles" class="h-5 w-5"></i><span class="text-[10px] font-black leading-tight">Mudrlant</span></button>` : '';
+            // Správce (dev_admins): vedle Burzy tlačítko Od Mudrlanta (ve vývojářském režimu navíc oddíl ve Vývojáři)
+            const mudrlantBtn = mudrlant.adminNow() ? `<button type="button" data-menu="mudrlant" data-nest-mudrlant-row aria-label="Od Mudrlanta: dárky a nabídky pro hráče" class="hn-panel flex w-[4.25rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-dashed border-amber-400/70 px-0.5 text-amber-800 dark:text-amber-200"><i data-lucide="sparkles" class="h-5 w-5"></i><span class="text-[10px] font-black leading-tight">Mudrlant</span></button>` : '';
             const row = (attrs, icon, title, text) => `<button type="button" ${attrs} class="${ROW}">${icon}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${title}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${text}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>`;
             dialog('Hnízdo', `
                 <div data-nest-menu class="flex flex-col gap-1.5">
@@ -1214,8 +1214,8 @@
                 else if (which === 'mudrlant') mudrlant.openMudrlant();
                 else if (which === 'burza') openBurza();
             });
-            // Správce (dev_admins) bez vývojářského režimu: tlačítko Od Mudrlanta vedle Burzy, jakmile server odpoví
-            if (!devMode && tradeApi() && !mudrlant.adminKnown()) {
+            // Správce (dev_admins): tlačítko Od Mudrlanta vedle Burzy, jakmile server odpoví
+            if (tradeApi() && !mudrlant.adminKnown()) {
                 mudrlant.checkAdmin().then(ok => {
                     if (ok && typeof document !== 'undefined' && document.querySelector('#dialog-overlay [data-nest-menu]') && !document.querySelector('#dialog-overlay [data-nest-mudrlant-row]')) openMenu();
                 });
