@@ -26,12 +26,13 @@
     const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
     // Části logiky po tématech (každá má create(ctx) a volá se níž na místě, kde kód dřív byl; výstupy jsou dál v API Nest.*):
     // karty a sbírka (nest-karty.js), Tržnice (nest-trznice.js), Soví les (nest-les.js), výměny a Burza (nest-vymeny.js),
-    // stavba dalších hnízd (nest-stavba.js)
+    // stavba dalších hnízd (nest-stavba.js), upozornění při problému (nest-upozorneni.js)
     const Karty = typeof module === 'object' && module.exports ? require('./nest-karty.js') : root.MudrlantNestKarty;
     const Trznice = typeof module === 'object' && module.exports ? require('./nest-trznice.js') : root.MudrlantNestTrznice;
     const Les = typeof module === 'object' && module.exports ? require('./nest-les.js') : root.MudrlantNestLes;
     const Vymeny = typeof module === 'object' && module.exports ? require('./nest-vymeny.js') : root.MudrlantNestVymeny;
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
+    const Upozorneni = typeof module === 'object' && module.exports ? require('./nest-upozorneni.js') : root.MudrlantNestUpozorneni;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
@@ -778,6 +779,9 @@
         // Oddíl 35: pořadí karet v albech a vlastní alba
         const ab = cleanAlbums(v.ab);
         if (Object.keys(ab).length) state.ab = ab;
+        // Oddíl 37: data problémů pro upozornění ze serveru (nest-upozorneni.js; přepočítá je každé uložení do účtu, sloučení je nebere)
+        const up = cleanAlerts(v.up);
+        if (up.length) state.up = up;
         noteFates(state);
         return state;
     };
@@ -3351,6 +3355,10 @@
     } = Stavba.create({
         balance, clone, ensureDevice, ensureSeed, fail, grant, has, homeId, isDay, isObject, NESTS, pickWeighted, rand, SITES, started
     });
+    // Upozornění při problému (docs/sovicka/37-upozorneni.md; nest-upozorneni.js): kdy by tvor doma bez péče onemocněl a kdy by hrozil odlet
+    const { ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts } = Upozorneni.create({
+        addEff, cleanName, emptyState, END_AFTER, HOMES, homeId, isCreatureSp, isDay, isMasc, isObject, needsOf, settle, sickList, SPECIES
+    });
     // --- Přehled pro obrazovky a řádek na záložce Dnes ---
     const creatureView = (state, id, today) => {
         const c = state.c[id];
@@ -3484,6 +3492,8 @@
         marketHistoryLocal, arrive, marketable,
         // Oddíl 35: pořadí karet v albu a vlastní alba
         ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
-        albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard
+        albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard,
+        // Oddíl 37: upozornění při problému (data pro server)
+        ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts
     };
 });

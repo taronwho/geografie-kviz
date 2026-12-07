@@ -5648,7 +5648,8 @@
                 for (let attempt = 0; attempt < 3; attempt++) {
                     const remote = await Social.getBonusProgress(user.id);
                     if (!remote || !signedUser() || signedUser().id !== user.id) return;
-                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id });
+                    // today: pražský den pro data problémů Hnízda (upozornění ze serveru, docs/sovicka/37-upozorneni.md)
+                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: getDayKey() });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
                     writeJson(BonusSync.META_KEY, result.meta);
