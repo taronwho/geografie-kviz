@@ -300,8 +300,11 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             // Karty se kreslí předem (od otevření okna): všech 5 líců je obrázek hotové karty
             await tab.waitForFunction(() => document.querySelectorAll('[data-pack-slot] .hn-pack-face[data-ready] img[data-pack-face-card]').length === 5, null, { timeout: 60000 });
             const say = await tab.$eval('[data-pack-say]', el => ({ text: el.textContent, lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)) }));
-            assert.equal(say.text, 'Všech 5 karet přibude do Sbírky karet. Jednoho tvora si vyber jako vejce.');
+            assert.equal(say.text, 'Všech 5 karet přibude do Sbírky karet.');
             assert.ok(say.lines <= 2, `úvodní věta nejvýš na 2 řádky (${say.lines})`);
+            const rule = await tab.$eval('[data-pack-rule]', el => ({ text: el.textContent.trim(), h: el.getBoundingClientRect().height }));
+            assert.equal(rule.text, 'Z balíčku si vybereš jen jedno vejce');
+            assert.ok(rule.h < 26, `pravidlo na jednom řádku (${rule.h})`);
             assert.equal(await tab.textContent('[data-pack-tags]'), 'Běžný tvor', 'před otočením jen vzácnost tvora');
             const faces = await tab.$$eval('[data-pack-slot] img[data-pack-face-card]', els => els.map(el => ({ style: el.dataset.cardStyle, serial: el.dataset.serial, w: el.naturalWidth, h: el.naturalHeight })));
             for (const f of faces) assert.ok(f.style && f.serial && f.w > 100 && Math.abs(f.h / f.w - 1.4) < 0.01, JSON.stringify(f));

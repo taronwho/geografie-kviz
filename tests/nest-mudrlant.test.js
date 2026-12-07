@@ -134,3 +134,62 @@ test('zkušební Hnízdo: co jde poslat do mého účtu a obsah bez údajů o p�
     assert.equal(Nest.mudrlantItem(s, 'nic').ok, false);
     assert.ok(JSON.stringify(a.payload).length < 16384, 'pod limitem serveru');
 });
+
+// Balíček od Mudrlanta (blok 64): obsah, náhled, přijetí do zásoby (základní věci nad zásobu na peříčka), podruhé nic, Překvapení
+test('balíček: čištění obsahu, boxBuild a texty', () => {
+    assert.equal(Nest.cleanBox(null), null);
+    assert.equal(Nest.cleanBox({ f: 0, i: {} }), null, 'prázdný balíček není');
+    assert.deepEqual(Nest.cleanBox({ f: 30, i: { vitaminy: 2, drak: 3, mak: 0, brouci: 100, maliny: 1.5 } }), { f: 30, i: { vitaminy: 2 } }, 'neznámé a špatné počty pryč');
+    assert.deepEqual(Nest.cleanBox({ f: Nest.BOX_F_MAX + 1, i: { mak: 1 } }), { f: 0, i: { mak: 1 } });
+    const many = Object.fromEntries(Nest.ITEM_IDS.slice(0, 15).map(id => [id, 1]));
+    assert.equal(Object.keys(Nest.cleanBox({ i: many }).i).length, Nest.BOX_KINDS_MAX);
+    assert.deepEqual(Nest.boxBuild({ f: 25, i: {} }), { kind: 'balicek', payload: { v: 1, b: { f: 25 } } });
+    assert.deepEqual(Nest.boxBuild({ i: { mak: 2 } }), { kind: 'balicek', payload: { v: 1, b: { i: { mak: 2 } } } });
+    assert.equal(Nest.boxBuild({}), null);
+    assert.deepEqual(Nest.boxOf({ v: 1, b: { f: 5 } }), { f: 5, i: {} });
+    assert.equal(Nest.boxOf({ v: 2, b: { f: 5 } }), null);
+    assert.equal(Nest.boxText({ f: 25, i: { vitaminy: 2 } }), '2 věci a 25 peříček');
+    assert.equal(Nest.boxText({ f: 1, i: { vitaminy: 1 } }), '1 věc a 1 peříčko');
+    assert.equal(Nest.boxText({ f: 0, i: { mak: 5 } }), '5 věcí');
+    assert.equal(Nest.boxText({ f: 3, i: {} }), '3 peříčka');
+});
+
+test('balíček: Překvapení je pestré a vždy projde kontrolou', () => {
+    let seed = 1;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let n = 0; n < 200; n++) {
+        const b = Nest.boxSurprise(rnd);
+        const built = Nest.boxBuild(b);
+        assert.ok(built, 'nikdy prázdný');
+        assert.deepEqual(Nest.boxOf(built.payload), b, 'nic se neořízne');
+        assert.ok(Object.keys(b.i).length >= 4 && Object.keys(b.i).length <= Nest.BOX_KINDS_MAX);
+        assert.ok(b.f >= 20 && b.f <= 80 && b.f % 5 === 0);
+        assert.ok(Object.keys(b.i).some(id => Nest.ITEMS[id].need === 'hlad'), 'vždy jídlo');
+        for (const id of Object.keys(b.i)) assert.ok(!Nest.ITEMS[id].only && !Nest.ITEMS[id].season, id);
+    }
+});
+
+test('balíček: náhled jen od Mudrlanta, přijetí do zásoby, podruhé nic, srovnání se seznamem got', () => {
+    const payload = { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 40, lekarnicka: 1 } } };
+    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 40, lekarnicka: 1 } }, title: 'Balíček od Mudrlanta', text: '44 věcí a 40 peříček' });
+    assert.equal(Nest.giftRowView(system('balicek', payload, { system: false })), null, 'od přítele balíček není');
+    assert.equal(Nest.giftRowView(system('balicek', { v: 1, b: {} })), null);
+    const before = Nest.stockOf(player());
+    const got = Nest.giftRowIn(player(), system('balicek', payload), DAY, NOW);
+    assert.ok(got.ok && got.fresh, got.reason);
+    assert.equal(got.key, `vym|${GID}`);
+    const after = Nest.stockOf(got.state);
+    assert.equal(after.items.vitaminy, 3);
+    assert.equal(after.items.lekarnicka, 1);
+    assert.ok(after.items.brouci <= 30, 'základní jídlo jen do zásoby, zbytek peříčka');
+    assert.ok(got.got.f > 40, 'přebytek je v peříčkách');
+    assert.equal(after.feathers - before.feathers, got.got.f);
+    const again = Nest.giftRowIn(got.state, system('balicek', payload), DAY, NOW);
+    assert.equal(again.fresh, false);
+    assert.equal(again.state, got.state, 'podruhé se nic nemění');
+    assert.deepEqual(again.got, got.got);
+    assert.equal(Nest.giftRowIn(player(), system('balicek', payload, { system: false }), DAY, NOW).ok, false);
+    assert.equal(Nest.giftRowIn(player(), system('balicek', { v: 1, b: {} }), DAY, NOW).ok, false);
+    const synced = Nest.reconcileGifts(player(), { in: [], back: [], out: [], got: [{ ...system('balicek', payload), status: 'claimed' }] }, DAY, NOW);
+    assert.equal(Nest.stockOf(synced.state).items.vitaminy, 3, 'druhé zařízení si balíček doplní');
+});

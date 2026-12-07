@@ -116,10 +116,14 @@
         </div>`;
     };
     // arts[i] = obrázek dospělého tvora na zástupci líce karty i (nest-ui.js Nest.owlArt), urls[i] = nakreslená karta (je-li hotová).
-    // Úvodní věta (nejvýš 2 řádky na 360 px): karty jsou všechny hráče, vybírá se jen vejce. Výšku řady dorovná nest-ui.js (--hn-pack-h).
-    const SAY_START = 'Všech 5 karet přibude do Sbírky karet. Jednoho tvora si vyber jako vejce.';
+    // Nahoře stále pravidlo (data-pack-rule, přání 7. 12. 2026): vejce jen jedno ze všech karet. Úvodní věta (nejvýš 2 řádky na 360 px):
+    // karty jsou všechny hráče, vybírá se jen vejce. Výšku řady dorovná nest-ui.js (--hn-pack-h).
+    const SAY_START = 'Všech 5 karet přibude do Sbírky karet.';
     const cardsHtml = (view, arts, logo = 'icons/logo.webp', urls = []) => `<div data-pack-cards="${esc(view.key)}" class="flex flex-col items-center gap-2 short:gap-1.5">
-        <p data-pack-say class="hn-ink-2 hn-pack-say text-center text-[12.5px] font-semibold leading-snug">${SAY_START}</p>
+        <div class="flex flex-col items-center gap-0.5">
+            <p data-pack-rule class="flex items-center justify-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-center text-[12.5px] font-black leading-tight text-amber-800 dark:text-amber-200"><i data-lucide="egg" class="h-3.5 w-3.5 shrink-0"></i>Z balíčku si vybereš jen jedno vejce</p>
+            <p data-pack-say class="hn-ink-2 hn-pack-say text-center text-[12.5px] font-semibold leading-snug">${SAY_START}</p>
+        </div>
         <div data-pack-row class="hn-pack-row" tabindex="0" aria-label="Karty z balíčku">
             ${view.cards.map((card, i) => cardHtml(card, i, arts[i] || '', logo, urls[i] || '')).join('')}
         </div>

@@ -1972,7 +1972,7 @@
     const {
         AUCTION_DAYS, AUCTION_EXTEND_H, AUCTION_SNIPE_MIN, AUCTION_START_MIN, AUCTION_STEP_MIN, AUCTION_STEP_PCT, CARD_REF, CARD_REGIFT_DAYS,
         CARD_TRADE_DAY_MAX, CARD_TRADE_OPEN_MAX, GIFT_DAY_MAX, GIFT_EXPIRE_DAYS, GIFT_REGIFT_DAYS, MARKET_BUY_DAY_MAX, MARKET_CLASSES,
-        MARKET_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_F_STEPS, MARKET_GOODS, MARKET_GOOD_IDS, MARKET_KINDS,
+        MARKET_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_F_STEPS, MARKET_ITEM_IDS, MARKET_KINDS,
         MARKET_KINDS_MAX, MARKET_N_MAX, MARKET_OPEN_MAX, TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_ON, TRADE_OPEN_MAX, arrive, auctionStep, bidHold,
         canBid, canBuy, canCardTrade, canGift, canHouse, canMarket, canMarketCard, canTrade, cardBack, cardEscrow, cardFromPayload, cardIn, cardInfo,
         cardKey, cardMark, cardOut, cardPayload, cardRefView, cardSpecial, cardTradeView, cardTradeable, cardTradesToday, cleanCardSrc, cleanHolds,
@@ -1985,17 +1985,18 @@
     } = Vymeny.create({
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
-        isPaintSp, isReadySp, isSuperEgg, isSuperSp, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
+        isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         SUPER_EGGS, tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args)
     });
     // Dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md; nest-mudrlant.js)
     const {
-        MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote
+        BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, boxBuild, boxOf, boxSurprise, boxText, cleanBox, giftBoxIn, giftCardIn,
+        giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote
     } = Mudrlant.create({
         Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, isAdult, isObject, isReadySp, minDay, READY_IDS, SPECIES
+        grant, growOf, growth, has, isAdult, isObject, isReadySp, ITEMS, minDay, READY_IDS, SPECIES
     });
     // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
     const {
@@ -3515,7 +3516,7 @@
         tradeCardKey, prepareCardTrade, tradeCardOut, cardBack, cardPayload, cardTradeView, cardIn, reconcileCardTrades, cardTradeable,
         SELL_RATE, SELL_VALUE, MAT_SELL, SELL_MAX, itemSellPrice, decoPlaced, sellList, sellItem, stockOf, settleStock,
         // Oddíl 34: burza (za stejným vypínačem; prodej hře je zrušený, vzpomínky „Prodáno“ a odměny prodat|<id> zůstávají)
-        MARKET_DAY_MAX, MARKET_OPEN_MAX, MARKET_BUY_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_KINDS_MAX, MARKET_GOODS, MARKET_GOOD_IDS, MARKET_CLASSES,
+        MARKET_DAY_MAX, MARKET_OPEN_MAX, MARKET_BUY_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_KINDS_MAX, MARKET_ITEM_IDS, MARKET_CLASSES,
         marketClass, cleanPrice, marketAfford, marketOpen, marketsToday, marketBuysToday, canMarket, marketKey, prepareMarket, marketOut, marketSold, marketBack, marketBuy, reconcileMarket, marketView,
         // Oddíl 34, verze 2: každý tvor, karty, dražby, blokované příhozy, historie
         MARKET_F_STEPS, MARKET_N_MAX, MARKET_KINDS, AUCTION_DAYS, AUCTION_START_MIN, AUCTION_STEP_MIN, AUCTION_STEP_PCT, AUCTION_SNIPE_MIN, AUCTION_EXTEND_H,
@@ -3524,6 +3525,7 @@
         marketHistoryLocal, arrive, marketable,
         // Oddíl 34b: dárek a nabídky od Mudrlanta (schránka: mladý tvor a karta; formulář správce a zkušební režim)
         MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote,
+        BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, boxBuild, boxOf, boxSurprise, boxText, cleanBox, giftBoxIn,
         // Oddíl 35: pořadí karet v albu a vlastní alba
         ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
         albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard,

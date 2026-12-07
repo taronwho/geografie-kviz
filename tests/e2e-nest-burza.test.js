@@ -239,10 +239,24 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             assert.equal(await tab.getAttribute('#dialog-overlay [data-mkt-feathers]', 'data-mkt-feathers'), '100');
             await tab.click('#dialog-overlay [data-mkt-f="+"]');
             await tab.click('#dialog-overlay [data-mkt-f="+"]');
-            // Větvičky: klepnutí přidá 5, plus dalších 5; lékárnička 1
-            await tab.click('#dialog-overlay [data-mkt-good="vetvicky"]');
-            await tab.click('#dialog-overlay [data-mkt-active="vetvicky"] [data-mkt-step="+"]');
-            await tab.click('#dialog-overlay [data-mkt-good="lekarnicka"]');
+            // Věci z jakýchkoli předmětů Hnízda: výběr, počet a +. Větvičky 5 a znovu 5 (sečtou se), lékárnička 1, míček z peří 2;
+            // šála přidaná a zase odebraná klepnutím na dlaždici
+            const addGood = async (id, n) => {
+                await tab.selectOption('#mkt-cena-item', id);
+                await tab.fill('#mkt-cena-n', String(n));
+                await tab.click('#dialog-overlay [data-mkt-cena-add]');
+                await tab.waitForSelector(`#dialog-overlay [data-mkt-cena-del="${id}"]`);
+            };
+            assert.ok(await tab.$('#dialog-overlay [data-mkt-cena-hint]'), 'nápověda, dokud v ceně nejsou věci');
+            assert.equal(await tab.$$eval('#mkt-cena-item option', els => els.length), await tab.evaluate(() => window.MudrlantNest.ITEM_IDS.length));
+            await addGood('vetvicky', 5);
+            await addGood('vetvicky', 5);
+            await addGood('lekarnicka', 1);
+            await addGood('micek-z-peri', 2);
+            await addGood('sala', 1);
+            await tab.click('#dialog-overlay [data-mkt-cena-del="sala"]');
+            await tab.waitForFunction(() => !document.querySelector('#dialog-overlay [data-mkt-cena-del="sala"]'));
+            assert.match(await tab.getAttribute('#dialog-overlay [data-mkt-cena-del="vetvicky"]', 'aria-label'), /Větvičky 10×/);
             assert.equal(await tab.getAttribute('#dialog-overlay [data-mkt-feathers]', 'data-mkt-feathers'), '120');
             await noDots(tab, `${label}: cena`);
             await assertFits(tab, `${label}: cena`);
@@ -258,7 +272,7 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             await tab.click('#dialog-overlay [data-mkt-yes]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             const offer = db.calls.find(c => c.name === 'nest_market_offer');
-            assert.deepEqual([offer.body.p_creature, offer.body.p_cls, offer.body.p_price], ['kal', 'bezne', { f: 120, i: { vetvicky: 10, lekarnicka: 1 } }]);
+            assert.deepEqual([offer.body.p_creature, offer.body.p_cls, offer.body.p_price], ['kal', 'bezne', { f: 120, i: { vetvicky: 10, lekarnicka: 1, 'micek-z-peri': 2 } }]);
             assert.match(offer.body.p_key, /^kal-b[a-z0-9]+$/);
             const s = await nestState(tab);
             assert.deepEqual([s.c.kal.w, s.c.kal.end, s.c.kal.gk, s.c.kal.mk], ['memory', 'burza', offer.body.p_key, DAY]);

@@ -68,9 +68,10 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     či karta, výběry (tvar a barva vejce, druh, barva tvora z `colorsFor`, fáze mladého 1 až 4, jméno, styl a póza karty; póza
     Křídla jen u druhu, který ji má) a náhled. Obsah sestaví `Nest.mudrlantBuild` ve tvaru, který přijme `nest_admin_item`
     (dospělý má růst na práh, mladý podle fáze pod prahem, vejce bez růstu). Dárek: komu (můj účet, přítel ze seznamu, jiné id
-    účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka, věci z obchůdku (klepnutí přidá krok, nejvýš 3 druhy), pevná
-    cena či dražba (dražba aspoň 10 peříček), u dražby platnost v hodinách (prázdné = 72), u pevné ceny místo ní **Neomezeně**,
-    poznámka pro správce, **Vystavit** (hláška „pevná cena bez časového omezení“). V Přehledu má živá pevná cena „· neomezeně“.
+    účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka a kterýkoli předmět z Hnízda (od 7. 12. 2026 výběr po
+    skupinách, počet a +, nejvýš 6 druhů, klepnutí na dlaždici věc odebere; dřív 8 věcí z obchůdku a nejvýš 3 druhy, viz
+    `34-burza.md` Cena z jakýchkoli předmětů), pevná cena či dražba (dražba aspoň 10 peříček), u dražby platnost v hodinách
+    (prázdné = 72), u pevné ceny místo ní **Neomezeně**, poznámka pro správce (ve stejném řádku jako způsob prodeje), **Vystavit** (hláška „pevná cena bez časového omezení“). V Přehledu má živá pevná cena „· neomezeně“.
     Přehled: dárky a nabídky po 4 řádcích, u nepřijatého dárku a živé nabídky **Stáhnout**, dole dnešní počty a limity. Chyby
     serveru se ukážou v okně jako věta. Stažený dárek se ukáže jako Staženo (`cleanGift` v `social.js` stav `cancelled` drží,
     dřív ho měnil na `sent`).
@@ -102,3 +103,19 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     dárků v Burze; přijatý či odmítnutý dárek z řádku hned ubude. Poslední stav se pamatuje v zařízení pro přihlášený účet
     (`mudrlant.giftNotice`), bez sítě zůstane poslední známý. Funguje i se starší databází (bez bloku 63 jen nepřijde upozornění
     na telefon). Test `tests/gift-notice.test.js`.
+- **Balíček od Mudrlanta** (7. 12. 2026, blok 64, přání správce: „ať může Mudrlant darovat kromě tvorů i různé předměty: jídlo, léky,
+  vitamíny atd. Balíček různých věcí, který si hráč rozbalí“). Nový druh dárku `balicek` (jen dárek, na Burzu ne). Obsah
+  `{ "v": 1, "b": { "f": peříčka, "i": { id předmětu: počet } } }`: peříček 0 až 10000, nejvýš 12 druhů předmětů po 1 až 99 kusech,
+  aspoň něco. Předměty jsou celé `ITEMS` z `nest.js` (jídlo, péče a hračky, léky, vitamíny a posilovače, výbava, výzdoba, materiál);
+  server je zná z `nest_admin_item_ids()` (shodu s `Nest.ITEM_IDS` hlídá `tests/sql-nest-mudrlant.test.js`) a obsah ověří
+  `nest_admin_box` (česká věta, co je špatně). Balíček karet do balíčku od Mudrlanta nepatří (druhy balíčků karet jsou pevně
+  v pravidlech klienta i serveru).
+  - **Okno Od Mudrlanta › Dárek › Balíček**: peříčka, výběr předmětu po skupinách, počet a +; přidané věci jako dlaždice (klepnutím
+    pryč, × vyprázdní); **Překvapení** složí pestrý balíček (`Nest.boxSurprise`: jídlo, péče, lék, posilovač, materiál, občas
+    lékárnička a ozdoba, 20 až 80 peříček; bez předmětů jen pro některé druhy a bez sezónních ozdob). Náhled řekne obsah slovy
+    („24 věcí a 25 peříček“). V přehledu je řádek „Balíček: …“.
+  - **Hráč**: v Burze › Kamarádi › Dárky karta „Balíček od Mudrlanta“ s řádkem „Uvnitř: 12 věcí a 40 peříček“ a poznámkou.
+    Po Přijmout se otevře okno rozbalení (`nest-balicek-ui.js`): balíček se vrtí a svítí, klepnutím (nebo Rozbalit) se otevře
+    a věci po jedné vyskočí (dlaždice s obrázkem, názvem a počtem; bez pohybu, když si to hráč přeje). Věci jdou do zásoby
+    Hnízda (`Nest.giftBoxIn`, klíč `vym|<id dárku>`, podruhé nic); základní jídlo a péče nad zásobu (30) se promění na peříčka
+    a okno to řekne. Hotovo vrátí Burzu. Druhé zařízení si balíček doplní ze seznamu přijatých (`reconcileGifts`).

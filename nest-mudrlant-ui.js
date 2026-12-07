@@ -12,7 +12,8 @@
     // Póza karty v jednom výběru: oči (e) nebo moment (a), jako Cards.cleanPose
     const POSES = [['', 'Bez pózy'], ['m', 'Mrknutí'], ['z', 'Zavřené oči'], ['k', 'Křídla'], ['s', 'Šťastné oči'], ['v', 'Velké oči']];
     const poseOf = (id) => (id === 'm' || id === 'z' ? { e: id } : ['k', 's', 'v'].includes(id) ? { a: id } : {});
-    const KINDS = [['egg', 'Vejce'], ['tvor', 'Dospělý'], ['mlady', 'Mladý'], ['karta', 'Karta']];
+    // Balíček (peříčka a předměty, blok 64) jen jako dárek, na burzu ne
+    const KINDS = [['egg', 'Vejce'], ['tvor', 'Dospělý'], ['mlady', 'Mladý'], ['karta', 'Karta'], ['balicek', 'Balíček']];
     const CLS_LABEL = { bezne: 'Běžné', vzacne: 'Vzácné', super: 'Super vzácné', season: 'Sváteční', legend: 'Legendární' };
     const GRANT_STATUS = { sent: 'Čeká ve schránce', claimed: 'Přijato', declined: 'Odmítnuto', cancelled: 'Staženo' };
     const OFFER_STATUS = { open: 'Na burze', sold: 'Prodáno', expired: 'Vypršelo', cancelled: 'Staženo' };
@@ -21,7 +22,7 @@
     const NOT_ADMIN = 'Tenhle účet není v dev_admins (návod v docs/SUPABASE.md).';
 
     const create = (ctx) => {
-        const { BTN, BTN_SOFT, Card, deps, esc, feather, img, load, Nest, plural, thumb, tint, today } = ctx;
+        const { BalicekUi, BTN, BTN_SOFT, Card, deps, esc, feather, img, load, Nest, plural, thumb, tint, today } = ctx;
         const SEL = 'hn-soft hn-ink hn-mudr-sel min-h-[2.25rem] w-full min-w-0 rounded-xl px-1.5 text-[12.5px] font-bold';
         const INPUT = 'hn-soft hn-ink min-h-[2.25rem] min-w-0 rounded-xl px-2 text-[12.5px] font-bold';
         const mApi = () => (deps.trade && deps.trade.mudrlant) || null;
@@ -44,11 +45,14 @@
 
         // ----- Skládačka obsahu (pamatuje se mezi otevřeními okna): Nest.mudrlantBuild složí obsah, který projde kontrolou serveru -----
         let form = { kind: 'egg', s: 'ovalne-kropenate', ec: 'kremova', sp: '', col: 'puvodni', phase: 2, name: '', card: '', pose: '' };
+        // Balíček: obsah { f, i }, vybraný předmět a počet kusů (BalicekUi.addItem)
+        let pack = { box: { f: 0, i: {} }, item: '', n: 1, error: '' };
+        const boxH = () => ({ esc, img, feather, Nest, SEL, INPUT, BTN_SOFT });
         const spOf = () => (form.kind === 'egg' ? (Nest.isReadySp(form.sp) ? form.sp : '') : Nest.isReadySp(form.sp) ? form.sp : Nest.READY_IDS[0]);
         // Křídla jen u druhu, který má obrázek s roztaženými křídly (jako Cards.poseOf)
-        const build = () => Nest.mudrlantBuild({ ...form, sp: spOf(), pose: poseOf(form.pose === 'k' && !Nest.wingArt(spOf(), 5) ? '' : form.pose) }, today());
+        const build = () => (form.kind === 'balicek' ? Nest.boxBuild(pack.box) : Nest.mudrlantBuild({ ...form, sp: spOf(), pose: poseOf(form.pose === 'k' && !Nest.wingArt(spOf(), 5) ? '' : form.pose) }, today()));
         const styleName = (s) => (Card && Card.CARD_STYLES && Card.CARD_STYLES[s] ? Card.CARD_STYLES[s].name : s);
-        const viewOf = (b) => Nest.marketView(b.payload, b.kind);
+        const viewOf = (b) => (!b ? null : b.kind === 'balicek' ? Nest.giftRowView({ ...b, system: true }) : Nest.marketView(b.payload, b.kind));
         const look = (card) => (card.c && card.c !== 'puvodni' ? `${card.sp}~${card.c}` : card.sp);
         const cardMini = (card, tier, cls) => `<span data-mudr-card="${esc(card.s)}" class="hn-mcard hn-tier-${esc(tier)} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md" aria-hidden="true">${img(Nest.owlArt(look(card), 5), 'h-[84%] w-[94%] object-contain')}</span>`;
         const poseText = (o) => { const id = (o && (o.a || o.e)) || ''; const p = POSES.find(([k]) => k === id); return id && p ? ` · ${p[1].toLowerCase()}` : ''; };
@@ -74,9 +78,10 @@
             return `${s.replace('-', ' ')} (${shape.tier === 'vzacne' ? 'vzácné' : 'běžné'})`;
         };
         const styleOpts = (current, none) => `${none ? opt('', none, current) : ''}${Nest.Cards.TIERS.map(tier => `<optgroup label="${esc(tier.name)}">${Nest.Cards.stylesIn(tier.id).map(s => opt(s, styleName(s), current)).join('')}</optgroup>`).join('')}`;
-        const composerHtml = (b) => {
+        const composerHtml = (b, market) => {
             const sp = spOf();
-            const kindTabs = `<div role="group" aria-label="Co" class="hn-tabs grid shrink-0 grid-cols-4 gap-1 rounded-2xl p-1">${KINDS.map(([id, label]) => `<button type="button" data-mudr-kind="${id}" aria-pressed="${form.kind === id}" class="${form.kind === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl px-0.5 text-[12px] font-black">${label}</button>`).join('')}</div>`;
+            const kinds = market ? KINDS.filter(([id]) => id !== 'balicek') : KINDS;
+            const kindTabs = `<div role="group" aria-label="Co" class="hn-tabs grid shrink-0 ${market ? 'grid-cols-4' : 'grid-cols-5'} gap-1 rounded-2xl p-1">${kinds.map(([id, label]) => `<button type="button" data-mudr-kind="${id}" aria-pressed="${form.kind === id}" class="${form.kind === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl px-0.5 text-[12px] font-black">${label}</button>`).join('')}</div>`;
             const spOpts = (none) => `${none ? opt('', none, form.kind === 'egg' ? sp : '') : ''}${Nest.READY_IDS.map(id => opt(id, `${Nest.SPECIES[id].name}${Nest.isSuperSp(id) ? ' (super)' : ''}`, sp)).join('')}`;
             const cols = sp ? Nest.colorsFor(sp) : [];
             const colSel = select('col', 'Barva', cols.map(col => opt(col, Nest.COLORS[col].name, cols.includes(form.col) ? form.col : 'puvodni')).join(''));
@@ -84,6 +89,7 @@
             const poseSel = select('pose', 'Póza karty', poses.map(([id, label]) => opt(id, label, form.pose)).join(''));
             const nameInput = `<input id="mudr-name" data-mudr-field="name" maxlength="16" autocomplete="off" value="${esc(form.name)}" placeholder="Jméno" aria-label="Jméno (nepovinné)" class="${INPUT} w-full">`;
             const shapeSp = Nest.EGG_SHAPES[form.s] && Nest.EGG_SHAPES[form.s].sp;
+            if (form.kind === 'balicek') return `${kindTabs}${BalicekUi.previewHtml(boxH(), b ? Nest.boxOf(b.payload) : null)}${BalicekUi.composerHtml(boxH(), pack)}`;
             let fields;
             if (form.kind === 'egg') {
                 fields = `${select('s', 'Tvar a vzor vejce', Object.keys(Nest.EGG_SHAPES).map(s => opt(s, shapeLabel(s), form.s)).join(''))}
@@ -98,7 +104,7 @@
             return `${kindTabs}${previewHtml(b)}<div data-mudr-fields class="grid grid-cols-2 gap-1">${fields}</div>`;
         };
 
-        // ----- Okno: win = { tab: gift | market | list, to: me | <id přítele> | other, other, note, price, mode, hours, mnote, friends,
+        // ----- Okno: win = { tab: gift | market | list, to: me | <id přítele> | other, other, note, price, item, n (předmět do ceny), mode, hours, mnote, friends,
         // busy, error, status, back (Zpět do Vývojáře), list: { data, sub: grants | offers, page, busy (id), error } } -----
         let win = null;
         const shown = () => typeof document !== 'undefined' && Boolean(document.querySelector('#dialog-overlay [data-mudrlant]'));
@@ -117,21 +123,24 @@
             return `<div data-mudr-gift class="grid grid-cols-2 gap-1"><div class="${other ? '' : 'col-span-2'}">${toSel}</div>${other}
                 <input id="mudr-note" data-mudr-note maxlength="${Nest.MUDRLANT_NOTE_MAX}" autocomplete="off" value="${esc(w.note)}" placeholder="Poznámka pro hráče (nepovinná)" aria-label="Poznámka pro hráče" class="${INPUT} col-span-2 w-full"></div>`;
         };
+        // Cena: peříčka a kterýkoli předmět z Hnízda (BalicekUi.pickerHtml, nejvýš MARKET_KINDS_MAX druhů); způsob prodeje a poznámka
+        // v jednom řádku, aby se okno vešlo i s vybranými věcmi
         const marketHtml = () => {
             const w = win;
             const p = w.price;
-            const kinds = Object.keys(p.i).filter(id => p.i[id]);
-            const tile = (id) => `<button type="button" data-mudr-good="${esc(id)}" aria-label="${esc(goodName(id))}${p.i[id] ? `: ${p.i[id]}` : ''}" class="${p.i[id] ? 'hn-tab-on' : 'hn-panel'} relative flex h-9 min-w-0 items-center justify-center rounded-lg">${img(Nest.itemArt(id), 'h-6 w-6 object-contain')}${p.i[id] ? `<span class="hn-chip absolute -right-1 -top-1.5 rounded-full px-1 text-[9.5px] font-black tabular-nums">${p.i[id]}</span>` : ''}</button>`;
             const modes = `<div role="group" aria-label="Způsob prodeje" class="hn-tabs grid min-w-0 flex-1 grid-cols-2 gap-0.5 rounded-xl p-0.5">${[['fixed', 'Pevná'], ['auction', 'Dražba']].map(([id, label]) => `<button type="button" data-mudr-mode="${id}" aria-pressed="${w.mode === id}" class="${w.mode === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2rem] rounded-lg px-0.5 text-[11.5px] font-black">${label}</button>`).join('')}</div>`;
+            const goods = BalicekUi.pickerHtml(boxH(), {
+                key: 'mudr-cena', items: p.i, item: w.item, n: w.n, nMax: Nest.MARKET_N_MAX, kindsMax: Nest.MARKET_KINDS_MAX, add: 'Přidat k ceně', clear: 'Bez věcí',
+                lead: `<label class="hn-ink flex shrink-0 items-center gap-0.5">${feather('h-5 w-5')}<input id="mudr-f" data-mudr-f type="number" inputmode="numeric" min="0" max="${Nest.MARKET_F_MAX}" step="1" value="${p.f}" aria-label="Peříčka" class="${INPUT} w-[4.5rem] text-center tabular-nums"></label>`
+            });
             return `<div data-mudr-market class="flex flex-col gap-1">
-                <div class="flex items-center gap-1"><label class="hn-ink flex shrink-0 items-center gap-0.5">${feather('h-5 w-5')}<input id="mudr-f" data-mudr-f type="number" inputmode="numeric" min="0" max="${Nest.MARKET_F_MAX}" step="1" value="${p.f}" aria-label="Peříčka" class="${INPUT} w-[4.5rem] text-center tabular-nums"></label>
-                    ${modes}${w.mode === 'auction' ? `<label class="hn-ink-2 flex shrink-0 items-center gap-0.5 text-[11px] font-black"><input id="mudr-hours" data-mudr-hours type="number" inputmode="numeric" min="1" max="336" step="1" value="${esc(w.hours)}" placeholder="72" aria-label="Platnost dražby v hodinách" class="${INPUT} w-[3.4rem] text-center tabular-nums">h</label>` : '<span data-mudr-forever title="Pevná cena od Mudrlanta platí, dokud se neprodá nebo ji nestáhneš" class="hn-ink-2 shrink-0 text-[11px] font-black">Neomezeně</span>'}</div>
-                <div data-mudr-goods class="grid grid-cols-9 gap-1">${Nest.MARKET_GOOD_IDS.map(tile).join('')}<button type="button" data-mudr-goods-clear ${kinds.length ? '' : 'disabled'} aria-label="Bez věcí" class="hn-disc flex h-9 min-w-0 items-center justify-center rounded-lg disabled:opacity-40"><i data-lucide="x" class="h-4 w-4"></i></button></div>
-                <input id="mudr-mnote" data-mudr-mnote maxlength="${Nest.MUDRLANT_NOTE_MAX}" autocomplete="off" value="${esc(w.mnote)}" placeholder="Poznámka pro správce (nepovinná)" aria-label="Poznámka pro správce" class="${INPUT} w-full">
+                ${goods}
+                <div class="flex items-center gap-1">${modes}${w.mode === 'auction' ? `<label class="hn-ink-2 flex shrink-0 items-center gap-0.5 text-[11px] font-black"><input id="mudr-hours" data-mudr-hours type="number" inputmode="numeric" min="1" max="336" step="1" value="${esc(w.hours)}" placeholder="72" aria-label="Platnost dražby v hodinách" class="${INPUT} w-[3.4rem] text-center tabular-nums">h</label>` : '<span data-mudr-forever title="Pevná cena od Mudrlanta platí, dokud se neprodá nebo ji nestáhneš" class="hn-ink-2 shrink-0 text-[11px] font-black">Neomezeně</span>'}
+                    <input id="mudr-mnote" data-mudr-mnote maxlength="${Nest.MUDRLANT_NOTE_MAX}" autocomplete="off" value="${esc(w.mnote)}" placeholder="Poznámka" aria-label="Poznámka pro správce (nepovinná)" class="${INPUT} w-[38%] shrink-0"></div>
             </div>`;
         };
         const rowView = (row, grant) => (grant ? Nest.giftRowView(row) : Nest.marketView(row.payload, row.kind));
-        const rowPic = (v) => (!v ? '' : v.card ? cardMini(v.card, v.tier, 'h-10 w-7') : thumb(v.c, 'h-10 w-10 shrink-0'));
+        const rowPic = (v) => (!v ? '' : v.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-10 w-10 shrink-0') : v.card ? cardMini(v.card, v.tier, 'h-10 w-7') : thumb(v.c, 'h-10 w-10 shrink-0'));
         const listHtml = () => {
             const l = win.list;
             const d = l.data;
@@ -142,7 +151,7 @@
             const subs = `<div role="tablist" aria-label="Přehled" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${[['grants', 'Dárky'], ['offers', 'Nabídky']].map(([id, label]) => `<button type="button" role="tab" data-mudr-sub="${id}" aria-selected="${l.sub === id}" class="${l.sub === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl text-[12.5px] font-black">${label}${d ? ` ${(id === 'grants' ? d.grants : d.offers).length}` : ''}</button>`).join('')}</div>`;
             const line = (row) => {
                 const v = rowView(row, grants);
-                const title = !v ? 'Neznámý obsah' : v.card ? `Karta: ${v.title}, ${styleName(v.card.s)}` : v.title;
+                const title = !v ? 'Neznámý obsah' : v.card ? `Karta: ${v.title}, ${styleName(v.card.s)}` : v.kind === 'balicek' ? `Balíček: ${v.text}` : v.title;
                 const open = grants ? row.status === 'sent' : row.status === 'open';
                 const status = grants ? `Pro: ${row.to} · ${GRANT_STATUS[row.status] || row.status}`
                     : `${row.mode === 'auction' ? 'Dražba' : 'Pevná cena'} · ${OFFER_STATUS[row.status] || row.status}${row.buyer ? `: ${row.buyer}` : row.bidder ? ` · vede ${row.bidder} (${row.bid})` : ''}${open && row.ends_at ? ` do ${whenText(row.ends_at)}` : open && row.mode !== 'auction' ? ' · neomezeně' : ''}`;
@@ -162,10 +171,12 @@
         };
         const draw = () => {
             const w = win;
+            // Na burzu jde jen tvor, vejce a karta; balíček je jen dárek
+            if (w.tab === 'market' && form.kind === 'balicek') form = { ...form, kind: 'egg' };
             const b = build();
             const tabs = `<div role="tablist" aria-label="Od Mudrlanta" class="hn-tabs grid shrink-0 grid-cols-3 gap-1 rounded-2xl p-1">${TABS.map(([id, label]) => `<button type="button" role="tab" data-mudr-tab="${id}" aria-selected="${w.tab === id}" class="${w.tab === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl text-[12.5px] font-black">${label}</button>`).join('')}</div>`;
             const blocked = !mApi() || !signed() ? 'Jen s přihlášeným účtem v dev_admins.' : adminState().ok === false ? NOT_ADMIN : '';
-            const main = w.tab === 'list' ? listHtml() : `${composerHtml(b)}${w.tab === 'gift' ? giftHtml() : marketHtml()}`;
+            const main = w.tab === 'list' ? listHtml() : `${composerHtml(b, w.tab === 'market')}${w.tab === 'gift' ? giftHtml() : marketHtml()}`;
             const action = w.tab === 'gift' ? `<button type="button" data-mudr-send ${w.busy || blocked ? 'disabled' : ''} class="${BTN}"><i data-lucide="${w.busy ? 'loader' : 'send'}" class="h-4 w-4${w.busy ? ' motion-safe:animate-spin' : ''}"></i>${w.busy ? 'Posílám' : 'Poslat'}</button>`
                 : w.tab === 'market' ? `<button type="button" data-mudr-offer ${w.busy || blocked ? 'disabled' : ''} class="${BTN}"><i data-lucide="${w.busy ? 'loader' : 'tag'}" class="h-4 w-4${w.busy ? ' motion-safe:animate-spin' : ''}"></i>${w.busy ? 'Posílám' : 'Vystavit'}</button>` : '';
             const back = w.back ? `<button type="button" data-mudr-back data-x-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>` : '';
@@ -174,6 +185,7 @@
                 ${tabs}
                 ${blocked ? note(blocked, 'data-mudr-blocked role="alert"') : ''}
                 ${main}
+                ${pack.error && form.kind === 'balicek' && w.tab === 'gift' ? note(pack.error, 'data-box-error role="alert"') : ''}
                 ${w.error ? note(w.error, 'data-mudr-error role="alert"') : ''}
                 ${w.status && !w.error ? `<p data-mudr-status role="status" class="px-1 text-[12px] font-bold leading-snug text-emerald-700 dark:text-emerald-300">${esc(w.status)}</p>` : ''}
                 ${actions}
@@ -198,7 +210,7 @@
         };
         // opts.back: Zpět (a křížek) vede zpátky, třeba do okna Vývojář
         const openMudrlant = (opts = {}) => {
-            const w = { tab: (win && win.tab) || 'gift', to: 'me', other: '', note: '', price: { f: 50, i: {} }, mode: 'fixed', hours: '', mnote: '', friends: null, busy: false, error: '', status: '', back: typeof opts.back === 'function' ? opts.back : null, list: { data: null, sub: 'grants', page: 0, busy: '', error: '' } };
+            const w = { tab: (win && win.tab) || 'gift', to: 'me', other: '', note: '', price: { f: 50, i: {} }, item: '', n: 1, mode: 'fixed', hours: '', mnote: '', friends: null, busy: false, error: '', status: '', back: typeof opts.back === 'function' ? opts.back : null, list: { data: null, sub: 'grants', page: 0, busy: '', error: '' } };
             win = w;
             draw();
             loadFriends(w);
@@ -213,12 +225,12 @@
             if (!UUID.test(to)) { w.error = w.to === 'other' ? 'Zadej id účtu (uuid).' : 'Nejsi přihlášený.'; w.status = ''; draw(); return; }
             const b = build();
             const v = viewOf(b);
-            if (!v) { w.error = 'Tohle složit nejde.'; draw(); return; }
+            if (!v) { w.error = form.kind === 'balicek' ? 'Balíček je prázdný: přidej peříčka nebo předměty.' : 'Tohle složit nejde.'; draw(); return; }
             w.busy = true; w.error = ''; w.status = '';
             draw();
             try {
                 await m.grant({ to, kind: b.kind, payload: b.payload, note: Nest.mudrlantNote(w.note) });
-                w.status = `Posláno: ${v.card ? `karta ${v.title}` : (b.payload.c.name || v.title)} pro ${toName(w)}.${w.to === 'me' ? ' Najdeš to v Burze › Kamarádi › Dárky.' : ''}`;
+                w.status = `Posláno: ${v.kind === 'balicek' ? `balíček (${v.text})` : v.card ? `karta ${v.title}` : (b.payload.c.name || v.title)} pro ${toName(w)}.${w.to === 'me' ? ' Najdeš to v Burze › Kamarádi › Dárky.' : ''}`;
                 w.list.data = null;
                 deps.showToast('Dárek je na cestě');
             } catch (e) {
@@ -285,20 +297,24 @@
             if (tab) { w.tab = tab.dataset.mudrTab; w.error = ''; w.status = ''; draw(); if (w.tab === 'list' && !w.list.data) loadList(w); return; }
             const kind = t.closest('[data-mudr-kind]');
             if (kind) { form = { ...form, kind: kind.dataset.mudrKind }; w.error = ''; draw(); return; }
+            // Balíček: přidat, odebrat, vyprázdnit, Překvapení
+            if (t.closest('[data-box-add]')) { pack = BalicekUi.addItem(Nest, pack); w.error = ''; w.status = ''; draw(); return; }
+            const del = t.closest('[data-box-del]');
+            if (del) { pack = BalicekUi.delItem(pack, del.dataset.boxDel); draw(); return; }
+            if (t.closest('[data-box-clear]')) { pack = { ...pack, box: { f: 0, i: {} }, error: '' }; draw(); return; }
+            if (t.closest('[data-box-surprise]')) { pack = { ...pack, box: Nest.boxSurprise(), error: '' }; w.error = ''; w.status = ''; draw(); return; }
             const mode = t.closest('[data-mudr-mode]');
             if (mode) { w.mode = mode.dataset.mudrMode === 'auction' ? 'auction' : 'fixed'; w.error = ''; draw(); return; }
-            const good = t.closest('[data-mudr-good]');
-            if (good) {
-                const id = good.dataset.mudrGood;
-                const g = Nest.MARKET_GOODS[id];
-                const kinds = Object.keys(w.price.i).filter(k => w.price.i[k]);
-                if (!w.price.i[id] && kinds.length >= Nest.MARKET_KINDS_MAX) { w.error = `Nejvýš ${Nest.MARKET_KINDS_MAX} druhy věcí. Klepni na gumu a začni znovu.`; draw(); return; }
-                w.price.i = { ...w.price.i, [id]: Math.min(g.max, (w.price.i[id] || 0) + g.step) };
-                w.error = '';
+            // Cena v okně Burza: přidat předmět (výběr a počet z polí), odebrat klepnutím, vše pryč
+            if (t.closest('[data-mudr-cena-add]')) {
+                const r = BalicekUi.pickAdd(Nest, w.price.i, w.item, w.n, Nest.MARKET_KINDS_MAX, Nest.MARKET_N_MAX);
+                w.price = { ...w.price, i: r.items }; w.item = r.item; w.n = r.n; w.error = r.error;
                 draw();
                 return;
             }
-            if (t.closest('[data-mudr-goods-clear]')) { w.price.i = {}; w.error = ''; draw(); return; }
+            const goodDel = t.closest('[data-mudr-cena-del]');
+            if (goodDel) { w.price = { ...w.price, i: BalicekUi.pickDel(w.price.i, goodDel.dataset.mudrCenaDel) }; w.error = ''; draw(); return; }
+            if (t.closest('[data-mudr-cena-clear]')) { w.price = { ...w.price, i: {} }; w.error = ''; draw(); return; }
             const sub = t.closest('[data-mudr-sub]');
             if (sub) { w.list.sub = sub.dataset.mudrSub === 'offers' ? 'offers' : 'grants'; w.list.page = 0; draw(); return; }
             const page = t.closest('[data-mudr-page]');
@@ -321,6 +337,18 @@
                 return;
             }
             if (t.matches('[data-mudr-to]')) { w.to = t.value; w.error = ''; draw(); return; }
+            if (t.matches('[data-box-item]')) { pack = { ...pack, item: t.value, error: '' }; draw(); return; }
+            if (t.matches('[data-box-n]')) { pack = { ...pack, n: t.value }; return; }
+            if (t.matches('[data-mudr-cena-item]')) { w.item = t.value; return; }
+            if (t.matches('[data-mudr-cena-n]')) { w.n = t.value; return; }
+            // Peříčka: náhled se obnoví bez překreslení (kurzor zůstane v poli)
+            if (t.matches('[data-box-f]')) {
+                pack = BalicekUi.setFeathers(Nest, pack, t.value);
+                const text = t.closest('[data-mudrlant]') && t.closest('[data-mudrlant]').querySelector('[data-box-text]');
+                const b = Nest.boxBuild(pack.box);
+                if (text) text.textContent = (b && Nest.boxText(Nest.boxOf(b.payload))) || 'Zatím prázdný';
+                return;
+            }
             if (t.matches('[data-mudr-other]')) { w.other = t.value; return; }
             if (t.matches('[data-mudr-note]')) { w.note = t.value; return; }
             if (t.matches('[data-mudr-mnote]')) { w.mnote = t.value; return; }

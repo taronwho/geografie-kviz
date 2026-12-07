@@ -52,7 +52,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   blokovaný prodávající, RLS).
 - **Burza v2 (6. 12. 2026, SQL blok 58)**: nahrazuje meze a pravidla výše tam, kde se liší.
   - **Cena bez horního limitu**: jen technická mez 1 000 000 peříček (`MARKET_F_MAX`) a 9999 kusů věci (`MARKET_N_MAX`), nejvýš
-    3 druhy věcí. V okně **Za kolik?** krokovač peříček s volbou kroku **po 10 / po 100 / po 1000** (`MARKET_F_STEPS`) a pole, do
+    3 druhy věcí (od 7. 12. 2026 kterýkoli předmět a nejvýš 6 druhů, viz Cena z jakýchkoli předmětů níž). V okně **Za kolik?** krokovač peříček s volbou kroku **po 10 / po 100 / po 1000** (`MARKET_F_STEPS`) a pole, do
     kterého jde číslo napsat.
   - **Každý tvor**: vejce (sklad i hnízdo), dospělý z lesa i **mladý tvor** z hnízda, krmítka nebo od babičky (`Nest.marketable`,
     druh `mlady`). Prodávajícímu se místo uvolní hned po vystavení (úschova). Mladý tvor si nese péči a stav (`done`, `sick`,
@@ -118,6 +118,25 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     Historie › Burza se při přepnutí záložky načtou znovu, ostatní jen překreslí.
   - **Vejde se bez posouvání** na 360 × 640 i 390 × 780 světle i tmavě (na nízkém displeji menší pruh a záložky); kdyby se obsah
     nevešel, posouvá se jen vnitřek záložky. Obrázky (8, Seedream 5.5) jsou v `docs/OBRAZKY.md` oddíl 68.
+- **Cena z jakýchkoli předmětů (7. 12. 2026, SQL blok 64)**: přání hráče „V burze by mělo jít zadat jakýkoliv předmět, který hráč
+  může požadovat za nabídnutého tvora.“ Dřív šlo k peříčkům chtít jen 8 věcí (větvičky, mech, vlna, lékárnička, zlatý pamlsek,
+  vitamíny, teplý kámen, hlídací babička) a nejvýš 3 druhy.
+  - **Co jde chtít**: kterýkoli předmět z Hnízda (`ITEMS` v `nest.js`, `Nest.MARKET_ITEM_IDS` = `Nest.ITEM_IDS`, teď 64): jídlo
+    a barevné pamlsky, péče a hračky, léky, vitamíny a posilovače, šála, výzdoba (i sezónní) a materiál. Nejvýš **6 druhů**
+    (`MARKET_KINDS_MAX`; 6 se vejde do jedné řady dlaždic s tlačítkem Bez věcí a cena na kartě nabídky zůstane čitelná), každý
+    0 až 9999 kusů (`MARKET_N_MAX`), peříčka beze změny.
+  - **Výběr v okně Za kolik?** (i v okně Od Mudrlanta › Burza): select po skupinách jako ve skládačce balíčku (Jídlo, Péče
+    a hračky, Léky, Vitamíny a posilovače, Výbava, Výzdoba, Materiál), počet kusů a **+**; stejný předmět se sečte. Vybrané věci
+    jsou dlaždice s počtem, klepnutím se věc z ceny odebere, křížek odebere všechny. Sdílený kus je `pickerHtml`, `pickAdd`
+    a `pickDel` v `nest-balicek-ui.js`. Okno se vejde bez posouvání na 360 × 640 i 390 × 780 (výběr zabere míň místa než dřívější
+    mřížka 8 dlaždic s krokovačem).
+  - **Server**: `nest_market_price` v bloku 64 (přepisuje blok 58) bere id z `nest_admin_item_ids()` (stejný seznam jako `ITEMS`,
+    shodu hlídá `tests/sql-nest-mudrlant.test.js`), nejvýš 6 druhů. Peněženka (`nest_market_wallet`), koupě a příhozy počítají
+    věci podle id obecně, takže kupujícímu se odečte jakýkoli předmět bez další změny.
+  - **Vyrovnání**: kupující platí po potvrzení serveru (`state.bz`, `balance` odečte i ozdobu nebo šálu; zaplacená ozdoba z hnízda
+    zmizí, protože ji hráč už nemá). Prodávajícímu cena přijde jako odměna `burza|<id>` přes `grant`: běžné věci (jídlo, péče,
+    hračky) nad zásobu `COMMON_CAP` 30 se promění v peříčka (1 peříčko za kus), stejně jako u jiných odměn; server čte už uloženou
+    odměnu, takže klient a server se shodnou. Ostatní věci (léky, posilovače, šála, výzdoba, materiál) přijdou celé.
 - **Zapnutí (6. 12. 2026)**: `schema_version()` je 59 spolu s `REQUIRED_SCHEMA` v `app.js`, `export_my_data` má `hnizdo_darky`,
   `hnizdo_vymeny`, `hnizdo_burza`, `hnizdo_burza_prihozy` a `hnizdo_vymeny_karet`. `TRADE_ON` zůstává `false`: dary, výměny i Burza
   se zapnou **samy**, jakmile databáze po přihlášení hlásí schéma aspoň 59 (`app.js` `tradeLive`, `TRADE_SCHEMA`). Stačí tedy spustit

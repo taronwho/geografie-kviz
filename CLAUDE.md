@@ -35,6 +35,7 @@ Body obnovy:
 - `e8fd534` (7. 12. 2026): nasazený stav těsně před párováním v lese a upozorněními z Hnízda (schéma 61, PR #324, živě `mudrlant-e8fd534`).
 - `d4ba35a` (7. 12. 2026): nasazené párování v lese a upozornění z Hnízda, před novými styly karet a oknem Mudrlanta (schéma 62, PR #325, živě `mudrlant-d4ba35a`).
 - `a1ceec4` (7. 12. 2026): nasazený stav před schématem 63 (upozornění na dárek, pevná cena od Mudrlanta bez časového omezení; schéma 62, PR #329, živě `mudrlant-a1ceec4`).
+- `d613aaa` (7. 12. 2026): nasazený stav před schématem 64 (balíček od Mudrlanta; schéma 63, PR #331, živě `mudrlant-d613aaa`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
