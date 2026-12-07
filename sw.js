@@ -218,8 +218,9 @@ self.addEventListener('notificationclick', (event) => {
         const open = windows.find(client => new URL(client.url).origin === scope.origin);
         if (open) {
             await open.focus();
+            // hnizdo: upozornění z Hnízda (./?hnizdo=1) otevře Hnízdo
             open.postMessage({ type: 'push-open', tab: target.searchParams.get('tab') || '', vyzva: target.searchParams.get('vyzva') || '', dobyvani: target.searchParams.get('dobyvani') || '',
-                kind: pushText(event.notification.data && event.notification.data.kind, 30, '') });
+                hnizdo: target.searchParams.has('hnizdo'), kind: pushText(event.notification.data && event.notification.data.kind, 30, '') });
         } else {
             await self.clients.openWindow(target.href);
         }
