@@ -1180,7 +1180,8 @@ $$;
 -- (e) útoky soupeřů v Dobývání (conquest_push_items, blok 23), (f) pozvánky přátel do hry Dobývání (conquest_invite_push_items, blok 24),
 -- (g) kola v Dobývání: všichni dohráli kolo a kolo brzy končí (conquest_round_push_items, blok 29),
 -- (h) nový speciální turnaj s otevřenými přihláškami (tournament_special_push_items, blok 31),
--- (i) útok na území se strážní věží: majitel ho může bránit (conquest_defend_push_items, blok 41).
+-- (i) útok na území se strážní věží: majitel ho může bránit (conquest_defend_push_items, blok 41),
+-- (j) Hnízdo: tvor doma dnes onemocní nebo mu hrozí odlet (nest_push_items, blok 62).
 -- Jeden řádek na odběr (zařízení); z každého druhu nejvýš jedna věc na hráče a běh a nic, co téhož druhu dostal v poslední hodině
 -- (útoky a pozvánky v Dobývání: v posledních 10 minutách, období hry bývá jen hodina a pozvaný se má přidat, dokud je místo;
 -- kola v Dobývání: v posledních 3 minutách, kolo rychlé hry trvá 5 minut).
@@ -1264,6 +1265,9 @@ begin
         union all
         -- (i) „Útok na tvé území, braň ho!“ majiteli strážní věže (druh 'conquest_defend', klíč cqd:), blok 41
         select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.conquest_defend_push_items() c
+        union all
+        -- (j) „Pírko je nemocná“, „Pírko brzy odletí“ z dat problémů Hnízda (druh 'nest', klíč nest:), blok 62
+        select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.nest_push_items() c
     ), fresh as (
         select i.*, row_number() over (partition by i.user_id, i.kind order by i.sort_at, i.dedupe_key) as rn
         from items i
@@ -1305,7 +1309,7 @@ begin
     select k, case when split_part(k, ':', 3) ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then split_part(k, ':', 3)::uuid end,
         case split_part(k, ':', 1) when 'tour' then 'tournament' when 'chal' then 'challenge' when 'chalr' then 'challenge' when 'notice' then 'notice' when 'test' then 'test'
             when 'cq' then 'conquest' when 'cqi' then 'conquest_invite' when 'cqr' then 'conquest_round' when 'cqe' then 'conquest_ending'
-            when 'cqd' then 'conquest_defend' when 'tsp' then 'tournament_special' end
+            when 'cqd' then 'conquest_defend' when 'tsp' then 'tournament_special' when 'nest' then 'nest' end
     from unnest(coalesce(keys, '{}')) k where char_length(k) between 1 and 200
     on conflict (dedupe_key) do nothing;
     -- Odeslaná zkušební zpráva je vyřízená; novější žádost (jiný čas, jiný klíč) zůstane čekat. Nevyřízené žádosti starší než den se zahodí.
@@ -12601,6 +12605,60 @@ revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_qu
     public.daily_quiz_streaks(uuid, date) from public, anon, authenticated;
 -- ===== 61: Série Kvízu dne přes dny zachráněné ochranou série — KONEC BLOKU =====
 
+-- ===== 62: Upozornění z Hnízda: nemoc a hrozící odlet (docs/sovicka/38-upozorneni.md) — ZAČÁTEK BLOKU =====
+-- Hráč chtěl upozornění z Hnízda jen při problému, žádnou denní připomínku. Server Hnízdo nesimuluje: aplikace při každém uložení Hnízda
+-- do účtu (bonus-sync.js, nest-upozorneni.js) spočítá skutečným enginem, kdy by tvor doma (hnízda i Vánoční krmítko, vejce i mládě) bez
+-- další péče onemocněl a kdy by mu hrozil odlet (vejce vychladnutí, den předem), a uloží to do bonus_progress.data->'hnizdo'->'up' jako
+-- [{ d: den, k: 'sick' | 'away', n: jméno tvora, g: 'f' | 'm' | 'e' (vejce) }], nejvýš jedno upozornění na den. Když se hráč o tvora
+-- postará, další uložení data posune nebo smaže; dnešek v nich nikdy není (hráč má aplikaci otevřenou a problém vidí).
+-- nest_push_items vrátí v pražský den d (tournament_today) jedno upozornění na hráče (odlet má přednost): druh 'nest', klíč
+-- nest:druh:hráč:den, odkaz ./?hnizdo=1 otevře Hnízdo. Noční klid (21–7) a hodinový limit platí jako u ostatních druhů (push_pending),
+-- takže upozornění přijde nejdřív ráno. Vypíná ho profiles.push_hnizdo (Nastavení, dlaždice Hnízdo). Data zapisuje hráč sám
+-- (bonus_progress_save), proto se berou jako cizí vstup: jen dnešní den, známý druh a rod; jméno jen bez řídicích znaků a značek,
+-- do 16 znaků, jinak obecný text „Mládě“. Upozornění jde jen na zařízení téhož hráče. Export (export_my_data) už bonus_progress
+-- i celý profil obsahuje, nic nového nepotřebuje.
+alter table public.profiles add column if not exists push_hnizdo boolean not null default true;
+grant update (push_hnizdo) on public.profiles to authenticated;
+-- push_kick volá push_pending každou minutu: index najde účty s upozorněním na dnešek bez čtení všech dokumentů
+create index if not exists bonus_progress_nest_up_idx on public.bonus_progress using gin ((data -> 'hnizdo' -> 'up') jsonb_path_ops);
+
+-- Jméno tvora z dat hráče: 1–16 znaků bez řídicích znaků a značek, jinak null (text pak tvora nejmenuje)
+create or replace function public.nest_push_name(raw text) returns text
+language sql immutable as $$
+    select case when char_length(n) between 1 and 16 and n !~ '[[:cntrl:]<>&"\\{}]' then n end
+    from (select btrim(coalesce(raw, '')) as n) x
+$$;
+
+-- Upozornění z Hnízda (řádky ve tvaru položek push_pending); volá ho jen push_pending
+create or replace function public.nest_push_items() returns table (user_id uuid, kind text, title text, body text, url text, dedupe_key text, sort_at text)
+language sql stable set search_path = public as $$
+    select distinct on (b.user_id) b.user_id, 'nest'::text,
+        case when a.g = 'e' then case when a.k = 'away' then 'Vejce v Hnízdě brzy vychladne' else 'Vejce v Hnízdě má rýmu' end
+            when a.n is null then case when a.k = 'away' then 'Mládě v Hnízdě brzy odletí' else 'Mládě v Hnízdě je nemocné' end
+            when a.k = 'away' then a.n || ' brzy odletí'
+            else a.n || ' je ' || case when a.g = 'm' then 'nemocný' else 'nemocná' end end,
+        case when a.g = 'e' then case when a.k = 'away' then 'Zahřej ho dnes dečkou, jinak vychladne.' else 'Pomůže čaj s medem a teplá dečka.' end
+            when a.k = 'away' then 'Postarej se o ' || case when a.g = 'f' and a.n is not null then 'ni' else 'něj' end || ' dnes, ať v Hnízdě zůstane.'
+            else 'V Hnízdě uvidíš, který lék pomůže.' end,
+        './?hnizdo=1'::text,
+        'nest:' || a.k || ':' || b.user_id || ':' || a.d,
+        a.d
+    from public.bonus_progress b
+    join public.profiles me on me.id = b.user_id and me.push_hnizdo
+    cross join lateral (
+        select e ->> 'd' as d, e ->> 'k' as k, e ->> 'g' as g, public.nest_push_name(e ->> 'n') as n
+        from jsonb_array_elements(case when jsonb_typeof(b.data -> 'hnizdo' -> 'up') = 'array' then b.data -> 'hnizdo' -> 'up' else '[]'::jsonb end) e
+        where jsonb_typeof(e) = 'object'
+    ) a
+    where (b.data -> 'hnizdo' -> 'up') @> jsonb_build_array(jsonb_build_object('d', to_char(public.tournament_today(), 'YYYY-MM-DD')))
+        and a.d = to_char(public.tournament_today(), 'YYYY-MM-DD') and a.k in ('sick', 'away') and a.g in ('f', 'm', 'e')
+        and not public.dev_is_bot(b.user_id)
+    order by b.user_id, a.k = 'away' desc
+$$;
+revoke all on function public.nest_push_name(text), public.nest_push_items() from public, anon, authenticated;
+-- push_pending (větev j) a push_mark (klíč nest: → druh 'nest') jsou v bloku Web push výš; plpgsql nest_push_items hledá až při běhu
+-- ===== 62: Upozornění z Hnízda: nemoc a hrozící odlet — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -12612,7 +12670,9 @@ revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_qu
 --     dev_market_system_offer; export_my_data má i 'hnizdo_od_mudrlanta').
 -- 61: série Kvízu dne přes dny zachráněné ochranou série (daily_quiz_streaks bere zachráněné dny z profiles.rewards podle pravidel ochrany;
 --     daily_quiz_saved_days, daily_quiz_bridged); série ze serveru i milník pro Ankh vzkříšení po použité ochraně nespadnou.
+-- 62: upozornění z Hnízda jen při problému (profiles.push_hnizdo, nest_push_items z bonus_progress.data->'hnizdo'->'up', druh 'nest'
+--     v push_pending a push_mark); aplikace ukáže dlaždici Hnízdo v upozorněních, jakmile databáze hlásí verzi aspoň 62.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 61 $$;
+language sql immutable as $$ select 62 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

@@ -297,7 +297,9 @@ pořadí, týdenní XP, výzva, export, smazání účtu), `tests/groups.test.js
 Aplikace umí poslat upozornění: **začíná tvůj turnajový zápas** (dnes hraješ kolo, večer podruhé), **nová výzva od hráče**, **soupeř odehrál tvoji výzvu**, **zpráva o turnaji** (nepřijat, zrušen, vypadl jsi, výsledek)
 a **útok v Dobývání** (schéma 23: padlý hrad, dobyté území, pobořené opevnění, odražený útok; jedno souhrnné za hru, nejvýš jednou za 10 minut, sloupec `profiles.push_conquest`),
 **pozvánka do hry Dobývání** (schéma 24) a **kola v Dobývání** (schéma 29: „Všichni dohráli kolo“ pro toho, kdo ještě nechce další kolo, a „Kolo brzy končí“ pro toho,
-kdo má v kole tahy – kolo 5 minut 2 minuty předem, 10 minut 3 minuty, hodina 15 minut, den 3 hodiny; jednou za kolo, platnost v push službě 10 minut; vypíná je také `profiles.push_conquest`).
+kdo má v kole tahy – kolo 5 minut 2 minuty předem, 10 minut 3 minuty, hodina 15 minut, den 3 hodiny; jednou za kolo, platnost v push službě 10 minut; vypíná je také `profiles.push_conquest`)
+a **problém v Hnízdě** (schéma 62: tvor doma dnes onemocní nebo mu hrozí odlet, vejce rýma a vychladnutí; nejvýš jedno denně, sloupec `profiles.push_hnizdo`,
+viz [Upozornění z Hnízda](#upozornění-z-hnízda-nemoc-a-hrozící-odlet-schéma-62)).
 Odesílá je GitHub Actions (`.github/workflows/push.yml`, posílá se mezi 7:00 a 21:00 pražského času). Spouští ho hodinový plán GitHubu, který ale běží nespolehlivě
 (někdy jen párkrát za den), a po nastavení [okamžitého odesílání](#okamžité-odesílání-upozornění) hlavně sama databáze, takže upozornění přijde do 1–2 minut.
 Nepoužívá se žádný klíč `service_role` ani `sb_secret_…`: odesílač volá v databázi funkce `push_due` a `push_mark` s veřejným klíčem z `config.js` a vlastním tajemstvím,
@@ -891,3 +893,22 @@ posílá `looks` bez `castles`) a aplikace sadu hradů serveru nepošle; vše os
 - Dobývání (výplň Hvězdná noc a Perníkový hrad, `conquest_look_stats`) bere vedle serverové série i odznaky série `kviz-serie-30`
   a `kviz-serie-100` z účtu, které aplikace uděluje už podle série se zachráněnými dny; beze změny.
 - Test: `tests/sql-daily-quiz.test.js` (série přes zachráněné dny, shoda s aplikací, pravidla ochrany, Ankh za milník).
+
+## Upozornění z Hnízda: nemoc a hrozící odlet (schéma 62)
+
+**Po aktualizaci spusť znovu celý `supabase/schema.sql` (verze 62).** Dokud ho nespustíš, aplikace hlásí starší schéma, dlaždice Hnízdo
+v upozorněních se neukáže a data problémů, která aplikace ukládá do účtu, nikdo nečte. Nic dalšího nastavovat nemusíš: upozornění jdou
+stávající cestou web push (VAPID klíče, `push_cron` v `app_secrets`, workflow Upozornění a `push_kick` přes `pg_cron`, viz výš).
+
+- Hráč chtěl upozornění z Hnízda jen při problému, žádnou denní připomínku (docs/sovicka/38-upozorneni.md). Server Hnízdo nesimuluje:
+  aplikace při každém uložení Hnízda do účtu spočítá skutečným enginem dny, kdy by tvor doma bez péče onemocněl nebo kdy mu hrozí odlet,
+  a uloží je do `bonus_progress.data->'hnizdo'->'up'` (`[{ d, k: 'sick' | 'away', n: jméno, g: 'f' | 'm' | 'e' }]`, nejvýš jedno na den).
+- `nest_push_items()` (blok 62) v pražský den (`tournament_today`) vrátí jedno upozornění na hráče (odlet má přednost): druh `nest`,
+  klíč `nest:druh:hráč:den`, odkaz `./?hnizdo=1`. Je větví (j) v `push_pending()` a `push_mark()` zná klíč `nest:` (obě funkce jsou
+  v bloku Web push, kde jsou i ostatní druhy). Noční klid a hodinový limit platí jako u ostatních druhů.
+- `profiles.push_hnizdo` (výchozí zapnuto) vypíná dlaždice Hnízdo v Nastavení. Index `bonus_progress_nest_up_idx` (GIN na data problémů)
+  najde účty s upozorněním na dnešek, aniž by `push_kick` každou minutu četl všechny dokumenty.
+- Data zapisuje hráč sám (`bonus_progress_save`), proto jsou cizí vstup: platí jen dnešní den, známý druh a rod; jméno jen bez řídicích
+  znaků a značek a nejvýš 16 znaků, jinak text tvora nejmenuje („Mládě v Hnízdě“). Upozornění jde jen na zařízení téhož hráče.
+  `export_my_data` už `bonus_progress` i celý profil obsahuje, nic nového nepotřebuje.
+- Test: `tests/sql-nest-upozorneni.test.js` (data z aplikace, texty, dedupe, hodinový limit, předvolba, cizí vstup, práva, index).
