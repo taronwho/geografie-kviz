@@ -49,6 +49,8 @@
     const PrechodyUi = typeof module === 'object' && module.exports ? require('./nest-prechody-ui.js') : root.MudrlantNestPrechodyUi;
     // Páry v Sovím lese, okno Rodokmen, novinka o vejci od páru a návštěvy rodičů (nest-par-ui.js, docs/SOVICKA.md oddíl 37)
     const ParUi = typeof module === 'object' && module.exports ? require('./nest-par-ui.js') : root.MudrlantNestParUi;
+    // Balíček od Mudrlanta: okno rozbalení a skládačka balíčku (nest-balicek-ui.js, docs/sovicka/34b-mudrlant.md)
+    const BalicekUi = typeof module === 'object' && module.exports ? require('./nest-balicek-ui.js') : root.MudrlantNestBalicekUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -1339,12 +1341,12 @@
         const { grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs } = sbirka;
         // Výměny mezi hráči, výměna tvorů a karet a Burza (docs/SOVICKA.md oddíly 33, 33b a 34): nest-burza-ui.js createFlows
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
-            BTN, BTN_SOFT, BurzaUi, cap, Card, deps, dialog, esc, feather, img, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
+            BalicekUi, BTN, BTN_SOFT, BurzaUi, cap, Card, deps, dialog, esc, feather, img, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
             shortDate, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });
         // Od Mudrlanta: dárek a nabídka na burze od správce, přehled a Poslat do mého účtu ze zkoušky (nest-mudrlant-ui.js)
-        const mudrlant = MudrlantUi.create({ BTN, BTN_SOFT, Card, deps, esc, feather, img, load, Nest, plural, thumb, tint, today });
+        const mudrlant = MudrlantUi.create({ BalicekUi, BTN, BTN_SOFT, Card, deps, esc, feather, img, load, Nest, plural, thumb, tint, today });
         // Vývojář: nástroje na zkoušku (nest-dev-ui.js)
         const { openDev } = DevUi.create({
             Album, Card, deps, esc, here, hereId, isHome, load, mudrlant, Nest, now, openPolish, openReveal, owlPic, save, today,

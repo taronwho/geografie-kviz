@@ -11941,7 +11941,7 @@ create table if not exists public.nest_admin_grants (
 );
 alter table public.nest_admin_grants drop constraint if exists nest_admin_grants_shape;
 alter table public.nest_admin_grants add constraint nest_admin_grants_shape check (
-    kind in ('egg', 'tvor', 'mlady', 'karta') and status in ('sent', 'claimed', 'declined', 'cancelled')
+    kind in ('egg', 'tvor', 'mlady', 'karta', 'balicek') and status in ('sent', 'claimed', 'declined', 'cancelled')
     and creature_id ~ '^[a-z0-9-]{1,40}$' and jsonb_typeof(payload) = 'object' and octet_length(payload::text) <= 16384
     and char_length(note) <= 200 and (status = 'sent') = (done_at is null));
 create index if not exists nest_admin_grants_to_idx on public.nest_admin_grants (to_id, status, created_at);
@@ -12713,6 +12713,91 @@ revoke all on function public.nest_gift_push_items() from public, anon, authenti
 -- push_pending (větev k) a push_mark (klíč gift: → druh 'gift') jsou v bloku Web push výš; plpgsql nest_gift_push_items hledá až při běhu
 -- ===== 63: Pevná cena od Mudrlanta bez časového omezení a upozornění na dárek — KONEC BLOKU =====
 
+-- ===== 64: Balíček od Mudrlanta (peříčka a předměty z Hnízda) =====
+-- Přání správce (7. 12. 2026): „ať může Mudrlant darovat kromě tvorů i různé předměty: jídlo, léky, vitamíny atd. Balíček různých věcí,
+-- který si hráč rozbalí.“ Nový druh dárku od Mudrlanta 'balicek' (docs/sovicka/34b-mudrlant.md). Obsah { "v": 1, "b": { "f": peříčka,
+-- "i": { id předmětu: počet } } }: peříček 0 až 10000, nejvýš 12 druhů předmětů po 1 až 99 kusech, aspoň něco. Předměty jen z katalogu
+-- nest_admin_item_ids (odpovídá ITEMS v nest.js, shodu hlídá test). Schránka, přijetí, odmítnutí, stažení, přehled i upozornění
+-- na dárek jsou stejné jako u ostatních dárků od Mudrlanta; obsah do zásoby Hnízda přidá aplikace (Nest.giftBoxIn). Tvar tabulky
+-- (kind 'balicek' v nest_admin_grants_shape) je v bloku 60. Jde spustit opakovaně.
+create or replace function public.nest_admin_item_ids() returns text[]
+language sql immutable set search_path = public as $$
+    select array[
+        'brouci', 'zizalky', 'mysi-susenka', 'boruvky', 'koprivy', 'krevetky', 'orisky', 'kukurice', 'mrkev', 'rasy', 'maliny',
+        'kastany', 'mak', 'koupel', 'hrebinek', 'klubicko', 'pericko-na-proutku', 'zvonecek', 'lampicka', 'polstarek',
+        'bylinkovy-caj', 'levandulova-koupel', 'hudebni-skrinka', 'decka', 'caj-s-medem', 'mineralka', 'vonave-bylinky',
+        'lekarnicka', 'zlaty-pamlsek', 'vitaminy', 'teply-kamen', 'pomocnik-babicka-sova', 'rybicka', 'seminka', 'olejnicka',
+        'papricka', 'datle', 'maso', 'pampeliska', 'siska', 'zrcatko', 'bubliny', 'micek-z-peri', 'piskova-koupel',
+        'snehova-koupel', 'lestidlo', 'sala', 'venecek', 'kaminky', 'lucernicka', 'vlajecka', 'pernikove-srdce', 'sisky',
+        'hvezdicky', 'zvonek-zlaty', 'dyne', 'listi', 'kraslice', 'musle', 'hribek', 'lampion', 'vetvicky', 'mech', 'vlna'
+    ]::text[]
+$$;
+revoke all on function public.nest_admin_item_ids() from public, anon, authenticated;
+
+-- Ověření balíčku: { kind: 'balicek', payload } se stejným obsahem (bez neznámých vlastností), nebo { error } s českou větou
+create or replace function public.nest_admin_box(p_payload jsonb) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare b jsonb; i jsonb; f integer := 0; e record; n integer := 0;
+begin
+    if p_payload is null or jsonb_typeof(p_payload) <> 'object' or octet_length(p_payload::text) > 4096 or p_payload -> 'v' is distinct from '1'::jsonb
+        or exists (select 1 from jsonb_object_keys(p_payload) x where x not in ('v', 'b')) or jsonb_typeof(p_payload -> 'b') is distinct from 'object' then
+        return jsonb_build_object('error', 'Balíček má tvar { "v": 1, "b": { "f": peříčka, "i": { "vitaminy": 2 } } }.');
+    end if;
+    b := p_payload -> 'b';
+    if exists (select 1 from jsonb_object_keys(b) x where x not in ('f', 'i')) then
+        return jsonb_build_object('error', 'V balíčku jsou jen peříčka (f) a předměty (i).');
+    end if;
+    if b ? 'f' then
+        if jsonb_typeof(b -> 'f') <> 'number' or (b ->> 'f') !~ '^[0-9]{1,5}$' or (b ->> 'f')::integer > 10000 then
+            return jsonb_build_object('error', 'Peříček v balíčku je 0 až 10000.');
+        end if;
+        f := (b ->> 'f')::integer;
+    end if;
+    i := coalesce(b -> 'i', '{}'::jsonb);
+    if jsonb_typeof(i) <> 'object' then return jsonb_build_object('error', 'Předměty jsou objekt { id: počet }.'); end if;
+    for e in select key, value from jsonb_each(i) loop
+        n := n + 1;
+        if not (e.key = any (public.nest_admin_item_ids())) then
+            return jsonb_build_object('error', format('Předmět %s v Hnízdě není.', left(e.key, 40)));
+        end if;
+        if jsonb_typeof(e.value) <> 'number' or (e.value #>> '{}') !~ '^[0-9]{1,2}$' or (e.value #>> '{}')::integer < 1 then
+            return jsonb_build_object('error', format('Počet předmětu %s je 1 až 99.', e.key));
+        end if;
+    end loop;
+    if n > 12 then return jsonb_build_object('error', 'V balíčku je nejvýš 12 druhů předmětů.'); end if;
+    if n = 0 and f = 0 then return jsonb_build_object('error', 'Balíček je prázdný: přidej peříčka nebo předměty.'); end if;
+    return jsonb_build_object('kind', 'balicek', 'payload', jsonb_build_object('v', 1, 'b',
+        case when f > 0 then jsonb_build_object('f', f) else '{}'::jsonb end || case when n > 0 then jsonb_build_object('i', i) else '{}'::jsonb end));
+end;
+$$;
+revoke all on function public.nest_admin_box(jsonb) from public, anon, authenticated;
+
+-- Dárek od Mudrlanta (přepisuje blok 60): balíček ověří nest_admin_box, ostatní druhy nest_admin_item jako dřív
+create or replace function public.dev_nest_grant(p_to uuid, p_kind text, p_payload jsonb, p_note text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := public.nest_admin_check(); item jsonb; a public.nest_admin_grants; gid uuid := gen_random_uuid();
+    n text := btrim(coalesce(p_note, '')); d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if p_to is null or not exists (select 1 from public.profiles p where p.id = p_to) then raise exception 'Příjemce neexistuje.' using errcode = 'P0001'; end if;
+    if char_length(n) > 200 or n ~ '[[:cntrl:]]' then raise exception 'Poznámka má nejvýš 200 znaků na jednom řádku.' using errcode = '22023'; end if;
+    item := case when p_kind = 'balicek' then public.nest_admin_box(p_payload) else public.nest_admin_item(p_kind, p_payload) end;
+    if item ? 'error' then raise exception '%', item ->> 'error' using errcode = '22023'; end if;
+    -- Souběh (dva správci, dvě zařízení): limity se počítají postupně
+    perform pg_advisory_xact_lock(hashtext('nest_mudrlant'));
+    if (select count(*) from public.nest_admin_grants x where x.admin_id = uid and (x.created_at at time zone 'Europe/Prague')::date = d) >= 50 then
+        raise exception 'Dnes už je od Mudrlanta posláno 50 dárků. Další zítra.' using errcode = 'P0001';
+    end if;
+    if (select count(*) from public.nest_admin_grants x where x.to_id = p_to and x.status = 'sent') >= 50 then
+        raise exception 'Příjemce má 50 nevyzvednutých dárků od Mudrlanta. Počkej, až je přijme.' using errcode = 'P0001';
+    end if;
+    insert into public.nest_admin_grants (id, admin_id, to_id, creature_id, kind, payload, note)
+    values (gid, uid, p_to, 'mudrlant-' || left(replace(gid::text, '-', ''), 12), item ->> 'kind', item -> 'payload', n)
+    returning * into a;
+    return public.nest_admin_grant_json(a);
+end;
+$$;
+-- ===== 64: Balíček od Mudrlanta — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -12728,7 +12813,8 @@ revoke all on function public.nest_gift_push_items() from public, anon, authenti
 --     v push_pending a push_mark); aplikace ukáže dlaždici Hnízdo v upozorněních, jakmile databáze hlásí verzi aspoň 62.
 -- 63: pevná cena od Mudrlanta bez časového omezení (dev_market_system_offer, nest_market_live) a upozornění na dárek v Hnízdě
 --     (nest_gift_push_items, druh 'gift' v push_pending a push_mark, odkaz ./?hnizdo=dary).
+-- 64: balíček od Mudrlanta (druh dárku 'balicek': peříčka a předměty z Hnízda; nest_admin_box, nest_admin_item_ids, dev_nest_grant).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 63 $$;
+language sql immutable as $$ select 64 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

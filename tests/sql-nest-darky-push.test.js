@@ -66,9 +66,9 @@ test('SQL: upozornění na dárek v Hnízdě (nest_gift_push_items, push_due, pu
     q(`insert into app_secrets (name, value) values ('push_cron', '${SECRET}')`);
     for (let n = 1; n <= 6; n++) ok(as(id(n), `select push_subscribe('${endpointOf(n)}', '${P256DH}', '${AUTH}');`));
 
-    await t.test('verze 63 a stejná v app.js', () => {
-        assert.equal(q('select schema_version()'), '63');
-        assert.equal(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1], '63');
+    await t.test('verze aspoň 63 a stejná v app.js', () => {
+        assert.ok(Number(q('select schema_version()')) >= 63);
+        assert.equal(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1], q('select schema_version()'));
     });
 
     await t.test('dárek od Mudrlanta: jedno upozornění s odkazem na dárky, po odeslání se neopakuje', () => {

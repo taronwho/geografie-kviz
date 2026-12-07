@@ -105,7 +105,7 @@
     // místě, kde kód dřív byl): ctx dává pomocníky a kroky ovladače, sdílený stav (prof) se čte i zapisuje přes ctx.
     const createFlows = (ctx) => {
         const {
-            BTN, BTN_SOFT, BurzaUi, cap, Card, deps, dialog, esc, feather, img, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
+            BalicekUi, BTN, BTN_SOFT, BurzaUi, cap, Card, deps, dialog, esc, feather, img, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
             shortDate, thumb, today, openStyles, render
         } = ctx;
         // ----- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): jen když jsou zapnuté (Nest.TRADE_ON, ve vývojářském režimu na zkoušku).
@@ -260,10 +260,13 @@
                     : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} col-span-2 !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Vzít zpět</button>`;
                 const chips = [system ? `<span data-gift-mudrlant class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black">${img('icons/logo.webp', 'h-3.5 w-3.5 object-contain')}Dárek od Mudrlanta</span>` : '',
                     view.special && !view.card ? `<span class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">${view.special === 'legend' ? 'Legendární' : view.special === 'season' ? 'Sváteční' : 'Super vzácné'}</span>` : ''].filter(Boolean).join('');
-                const pic = view.card ? cardThumb({ ...view.card, t: view.tier }, 'h-12 w-[2.15rem]') : thumb(view.c, 'h-12 w-12 shrink-0');
+                const pic = view.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-12 w-12 shrink-0') : view.card ? cardThumb({ ...view.card, t: view.tier }, 'h-12 w-[2.15rem]') : thumb(view.c, 'h-12 w-12 shrink-0');
                 const title = view.card ? `Karta: ${view.title}, ${styleNameOf(view.card.s)}` : view.title;
+                // Balíček: co v něm je, prozradí až rozbalení (tady jen kolik)
+                const inside = view.kind === 'balicek' ? `<p data-gift-box class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold leading-snug">Uvnitř: ${esc(view.text)}</p>` : '';
                 return `<div data-gift-item="${esc(row.id)}" data-gift-kind="${kind}"${system ? ' data-gift-system' : ''} class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
                     <div class="flex items-center gap-2.5">${pic}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(title)}</span><span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hn-ink-2 wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(line)}</span>${chips}</span></span></div>
+                    ${inside}
                     ${system && row.note ? `<p data-gift-note class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold italic leading-snug">„${esc(row.note)}“</p>` : ''}
                     <div class="grid grid-cols-2 gap-1.5">${buttons}</div>
                 </div>`;
@@ -317,9 +320,11 @@
                         : Nest.giftBack(load(), { id: gid, key: row.key, creature: row.creature, payload: row.payload }, today(), now());
                     if (!got.ok) throw new Error(got.reason);
                     save(got.state);
-                    deps.showToast(item.kind === 'in' ? giftGotText(got) : 'Dárek je zpátky u tebe');
-                    render();
                     if (item.kind === 'in') box.data.got = [...box.data.got, { ...row, status: 'claimed' }];
+                    // Balíček od Mudrlanta se rozbalí ve vlastním okně, ostatní dárky ohlásí věta
+                    if (item.kind === 'in' && item.view.kind === 'balicek') unwrap = { got: got.got, box: got.box, note: item.row.note || '', open: false };
+                    else deps.showToast(item.kind === 'in' ? giftGotText(got) : 'Dárek je zpátky u tebe');
+                    render();
                 }
                 box.data.in = box.data.in.filter(row => row.id !== gid);
                 box.data.back = box.data.back.filter(row => row.id !== gid);
@@ -327,7 +332,19 @@
                 deps.showToast((e && e.message) || 'Zkus to znovu.');
             }
             box.busy = '';
-            if (inbox === box && burzaOn()) drawBurza();
+            if (unwrap && burzaOn()) drawUnwrap();
+            else if (inbox === box && burzaOn()) drawBurza();
+        };
+        // Okno rozbalení balíčku (nest-balicek-ui.js): balíček se vrtí, klepnutím se otevře; Hotovo vrátí Burzu (Dárky)
+        let unwrap = null;
+        const drawUnwrap = () => {
+            const u = unwrap;
+            if (!u) return;
+            dialog('Balíček od Mudrlanta', BalicekUi.unwrapHtml({ esc, img, feather, BTN, BTN_SOFT, Nest }, u), (event) => {
+                const t = event.target;
+                if (t.closest('[data-box-open]') && !u.open) { u.open = true; drawUnwrap(); return; }
+                if (t.closest('[data-box-done]')) { unwrap = null; if (burza) drawBurza(); else deps.closeDialog(); }
+            });
         };
         // ----- Výměna dvou tvorů (oddíl 33, za stejným vypínačem): z profilu (Další › Vyměnit s kamarádem) nebo z Burzy (Kamarádi ›
         // Výměny › Nabídnout tvora) výběr přítele, výběr jeho tvora (seznam z jeho Hnízda v účtu) nebo „Ať vybere kamarád“, potvrzení
@@ -1080,7 +1097,7 @@
             const line = (entry) => {
                 const card = entry.type === 'karta';
                 const view = card ? Nest.cardTradeView(entry.payload) : Nest.giftRowView({ ...(entry.gift || {}), payload: entry.payload });
-                const pic = !view ? '' : card ? cardThumb(view, 'h-10 w-7') : view.card ? cardThumb({ ...view.card, t: view.tier }, 'h-10 w-7') : thumb(view.c, 'h-10 w-10 shrink-0');
+                const pic = !view ? '' : card ? cardThumb(view, 'h-10 w-7') : view.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-10 w-10 shrink-0') : view.card ? cardThumb({ ...view.card, t: view.tier }, 'h-10 w-7') : thumb(view.c, 'h-10 w-10 shrink-0');
                 return BurzaUi.friendRowHtml(entry, pic, !view ? '' : card ? `${view.title}: ${styleNameOf(view.s)}` : view.card ? `${view.title}: ${styleNameOf(view.card.s)}` : view.title);
             };
             const body = waiting && !rows.length ? loading('Načítám historii')
