@@ -1,7 +1,8 @@
 // Hnízdo, oddíl 34b (docs/sovicka/34b-mudrlant.md) v prohlížeči: dárek a nabídky od Mudrlanta. Správce (dev_admins) bez vývojářského
 // režimu má ve Víc řádek Od Mudrlanta: okno se skládačkou obsahu a náhledem, Dárek (přítel, můj účet), Burza (cena, dražba, platnost)
 // a Přehled se Stáhnout. Hráč bez práv řádek nemá. Ve schránce dárek od Mudrlanta se štítkem a poznámkou, mladý tvor (bez volného
-// hnízda Přijmout počká) a karta do Sbírky karet, po odmítnutí „Dárek zmizí“; na Burze štítek Od Mudrlanta a platnost pevné ceny.
+// hnízda Přijmout počká) a karta do Sbírky karet, po odmítnutí „Dárek zmizí“; na Burze štítek Od Mudrlanta, pevná cena bez časového
+// omezení (blok 63). Dárek pro tebe (gift-notice.js): řádek na Dnes, Ukázat otevře Kamarádi › Dárky, odkaz z upozornění ?hnizdo=dary.
 // Ve vývojářském režimu tlačítko vedle Burzy i oddíl Od Mudrlanta ve Vývojáři a ze zkoušky Poslat do mého účtu (obsah bez péče). Telefon 360×640 světle
 // a 390×780 tmavě, bez posouvání, bez tří teček, bez chyb a porušení CSP. Falešný server jako ostatní testy Burzy.
 const test = require('node:test');
@@ -63,7 +64,7 @@ const newDb = ({ admin = true } = {}) => ({
         { id: EVA, display_name: 'Eva Mistr', avatar: '🦉', color: 'violet', status: 'accepted', direction: 'in' }
     ],
     rows: [
-        { id: M_SYS, creature: '', kind: 'karta', cls: 'karta', status: 'open', mode: 'fixed', seller: 'Mudrlant', system: true, created_at: `${ago(1)}T10:00:00Z`, ends_at: `${Nest.addDays(DAY, 5)}T17:45:00Z`, price: { f: 40 }, payload: build({ kind: 'karta', sp: 'kalous', card: 'zlato', col: 'mesicni' }).payload },
+        { id: M_SYS, creature: '', kind: 'karta', cls: 'karta', status: 'open', mode: 'fixed', seller: 'Mudrlant', system: true, created_at: `${ago(1)}T10:00:00Z`, ends_at: null, price: { f: 40 }, payload: build({ kind: 'karta', sp: 'kalous', card: 'zlato', col: 'mesicni' }).payload },
         { id: M_AUC, creature: 'mudrlant-aukce', kind: 'egg', cls: 'vzacne', status: 'open', mode: 'auction', seller: 'Mudrlant', system: true, created_at: `${ago(1)}T10:00:00Z`, ends_at: `${Nest.addDays(DAY, 2)}T18:30:00Z`, price: { f: 30 }, bid: 0, bids: 0, payload: build({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }).payload }
     ],
     mine: { mine: [], bids: [], bought: [], today: 0, open: 0, buys: 0 },
@@ -101,12 +102,15 @@ const backend = async (context, db) => {
         const json = (body, status = 200) => route.fulfill({ status, json: body });
         if (url.pathname.startsWith('/auth/')) return json({});
         if ((request.headers().authorization || '') !== 'Bearer tok-u1') return json({ message: 'no token' }, 401);
+        // Profil hráče (jen když ho test chce: bez řádku je to nový účet)
+        if (db.profile && url.pathname === '/rest/v1/profiles' && request.method() === 'GET') return json([db.profile]);
         const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
         const body = request.postData() ? JSON.parse(request.postData()) : {};
         if (!rpc) return json({});
         const name = rpc[1];
         db.calls.push({ name, body });
         if (name === 'dev_is_admin') return json(db.admin);
+        if (name === 'schema_version' && db.schema) return json(db.schema);
         if (name === 'friends_list') return json(db.friends);
         if (name === 'nest_market_mine') return json(db.mine);
         if (name === 'nest_market_list') return json({ rows: db.rows.slice(body.p_page * 2, body.p_page * 2 + 2), total: db.rows.length, size: 2 });
@@ -125,7 +129,7 @@ const backend = async (context, db) => {
             return json(sysGift(id(db.calls.length % 10), body.p_kind, body.p_payload, { to, to_id: body.p_to, note: body.p_note || '' }));
         }
         if (name === 'dev_market_system_offer') {
-            return json({ id: id('c'), kind: body.p_kind, cls: 'bezne', status: 'open', mode: body.p_mode, seller: 'Mudrlant', system: true, price: body.p_price, ends_at: `${Nest.addDays(DAY, 1)}T10:00:00Z`, payload: body.p_payload });
+            return json({ id: id('c'), kind: body.p_kind, cls: 'bezne', status: 'open', mode: body.p_mode, seller: 'Mudrlant', system: true, price: body.p_price, ends_at: body.p_mode === 'auction' ? `${Nest.addDays(DAY, 1)}T10:00:00Z` : null, payload: body.p_payload });
         }
         if (name === 'dev_nest_mudrlant') return json(db.overview);
         if (name === 'dev_nest_grant_cancel') return json({ ...db.overview.grants.find(g => g.id === body.p_id), status: 'cancelled' });
@@ -268,7 +272,13 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-mudr-tab="market"]');
             await tab.waitForSelector('#dialog-overlay [data-mudrlant="market"] [data-mudr-market]');
             await tab.click('#dialog-overlay [data-mudr-kind="egg"]');
+            // Pevná cena od Mudrlanta platí bez časového omezení: místo hodin Neomezeně
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-mudr-mode="fixed"]', 'aria-pressed'), 'true');
+            assert.equal((await tab.textContent('#dialog-overlay [data-mudr-forever]')).trim(), 'Neomezeně');
+            assert.equal(await tab.$('#mudr-hours'), null);
             await tab.click('#dialog-overlay [data-mudr-mode="auction"]');
+            await tab.waitForSelector('#mudr-hours');
+            assert.equal(await tab.$('#dialog-overlay [data-mudr-forever]'), null);
             await tab.fill('#mudr-f', '5');
             await tab.click('#dialog-overlay [data-mudr-offer]');
             await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
@@ -286,6 +296,13 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             const o = lastCall(db, 'dev_market_system_offer').body;
             assert.deepEqual([o.p_kind, o.p_price, o.p_mode, o.p_hours, o.p_note], ['egg', { f: 80, i: { vetvicky: 10 } }, 'auction', 24, 'Start burzy']);
             assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze:[^]*dražba do/);
+            // Pevná cena: bez hodin (p_hours null) a bez časového omezení
+            await tab.click('#dialog-overlay [data-mudr-mode="fixed"]');
+            await tab.click('#dialog-overlay [data-mudr-offer]');
+            await tab.waitForFunction(() => /bez časového omezení/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
+            const fixed = lastCall(db, 'dev_market_system_offer').body;
+            assert.deepEqual([fixed.p_mode, fixed.p_hours], ['fixed', null]);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze:[^]*pevná cena bez časového omezení\./);
 
             // Přehled: dárky po 4 na stránce, Stáhnout jen u čekajících; nabídky se stažením živé dražby
             await tab.click('#dialog-overlay [data-mudr-tab="list"]');
@@ -322,16 +339,17 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector('#dialog-overlay [data-menu="burza"]');
             assert.equal(await tab.$('#dialog-overlay [data-nest-mudrlant-row]'), null, 'bez dev_admins řádek není');
             await tab.click('#dialog-overlay [data-menu="burza"]');
-            // Nabídky: štítek Od Mudrlanta, u pevné ceny platnost
+            // Nabídky: štítek Od Mudrlanta, pevná cena od Mudrlanta bez platnosti (blok 63)
             await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_SYS}"] [data-market-system]`);
-            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_SYS}"]`), /Od Mudrlanta[^]*Prodává: Mudrlant\. Platí do 25\. 11\./);
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_SYS}"]`), /Od Mudrlanta[^]*Prodává: Mudrlant/);
+            assert.doesNotMatch(await tab.textContent(`#dialog-overlay [data-market-item="${M_SYS}"]`), /Platí do/);
             assert.ok(await tab.$(`#dialog-overlay [data-market-item="${M_AUC}"] [data-market-system]`), 'i dražba má štítek');
             await assertFits(tab, `${label}: Nabídky`);
             await noDots(tab, `${label}: Nabídky`);
             await shot(tab, `nabidky-${sfx}`);
             await tab.click(`#dialog-overlay [data-market-take="${M_SYS}"]`);
             await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_SYS}"] [data-market-system]`);
-            assert.match(await tab.textContent(`#dialog-overlay [data-market-buy="${M_SYS}"]`), /Platí do/);
+            assert.doesNotMatch(await tab.textContent(`#dialog-overlay [data-market-buy="${M_SYS}"]`), /Platí do/);
             await assertFits(tab, `${label}: Koupit?`);
             await tab.keyboard.press('Escape');
             // Kamarádi › Dárky: mladý tvor s poznámkou a karta, oba se štítkem Dárek od Mudrlanta
@@ -371,6 +389,58 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await context.close();
         });
     }
+
+    // Dárek pro tebe: databáze se schématem 63 (výměny běží), po přihlášení se ověří čekající dárky
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`Dárek pro tebe: řádek na Dnes, Ukázat otevře dárky, po přijetí ubude (${label})`, async () => {
+            const db = { ...newDb({ admin: false }), schema: 63 };
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            await nav.go(tab, 'dnes');
+            await tab.waitForSelector('[data-action="nest-gifts"]');
+            await tab.evaluate(() => window.dispatchEvent(new Event('resize')));
+            await tab.waitForTimeout(300);
+            const strip = await tab.$('#gift-row');
+            if (strip) {
+                assert.match(await tab.textContent('#gift-row'), /3 dárky pro tebe[^]*Nejnovější od: Mudrlant · čekají v Burze[^]*Ukázat/);
+                assert.equal(await tab.getAttribute('#gift-row', 'data-gift-count'), '3');
+            } else assert.match(await tab.textContent('[data-gift-chip]'), /3 dárky/);
+            const fit = await tab.evaluate(() => { const main = document.getElementById('app-content'); return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+            assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${label}: Dnes se vejde (${JSON.stringify(fit)})`);
+            await noDots(tab, `${label}: Dnes`);
+            await shot(tab, `darek-pro-tebe-${viewport.width}-${colorScheme}`);
+            // Ukázat: Hnízdo a nad ním Burza › Kamarádi › Dárky
+            await tab.click('[data-action="nest-gifts"]');
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_CARD}"]`);
+            assert.ok(await tab.$('[data-nest-screen]'), 'pod Burzou Hnízdo');
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-burza-tab="friends"]', 'aria-selected'), 'true');
+            await assertFits(tab, `${label}: Dárky z řádku`);
+            // Přijatá karta z řádku hned ubude
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_CARD}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_CARD}"]`, { state: 'detached' });
+            assert.equal(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.giftNotice')).n), 2);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Zpět z Hnízda na Dnes: řádek už ukazuje jen dva dárky
+            await tab.click('#btn-home');
+            await nav.waitForHome(tab);
+            await nav.go(tab, 'dnes');
+            await tab.waitForFunction(() => /2 dárky/.test((document.querySelector('[data-action="nest-gifts"]') || {}).textContent || ''));
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('upozornění na dárek (?hnizdo=dary): po načtení verze schématu rovnou dárky, adresa se vyčistí', async () => {
+        const db = { ...newDb({ admin: false }), schema: 63, profile: { id: ME, display_name: 'Jana', avatar: '🦊', color: 'emerald', xp: 0, badges: [] } };
+        const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 }, colorScheme: 'light', db });
+        await tab.goto(`${ORIGIN}/?hnizdo=dary`);
+        await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_YOUNG}"]`);
+        assert.ok(await tab.$('[data-nest-screen]'), 'pod Burzou Hnízdo');
+        assert.equal(new URL(tab.url()).search, '', 'adresa bez ?hnizdo');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
 
     await t.test('mladý tvor bez volného hnízda: Přijmout počká s větou jako na Burze', async () => {
         const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db: newDb({ admin: false }), full: true });

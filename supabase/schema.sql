@@ -1181,7 +1181,8 @@ $$;
 -- (g) kola v Dobývání: všichni dohráli kolo a kolo brzy končí (conquest_round_push_items, blok 29),
 -- (h) nový speciální turnaj s otevřenými přihláškami (tournament_special_push_items, blok 31),
 -- (i) útok na území se strážní věží: majitel ho může bránit (conquest_defend_push_items, blok 41),
--- (j) Hnízdo: tvor doma dnes onemocní nebo mu hrozí odlet (nest_push_items, blok 62).
+-- (j) Hnízdo: tvor doma dnes onemocní nebo mu hrozí odlet (nest_push_items, blok 62),
+-- (k) Hnízdo: přišel dárek od Mudrlanta nebo od kamaráda (nest_gift_push_items, blok 63).
 -- Jeden řádek na odběr (zařízení); z každého druhu nejvýš jedna věc na hráče a běh a nic, co téhož druhu dostal v poslední hodině
 -- (útoky a pozvánky v Dobývání: v posledních 10 minutách, období hry bývá jen hodina a pozvaný se má přidat, dokud je místo;
 -- kola v Dobývání: v posledních 3 minutách, kolo rychlé hry trvá 5 minut).
@@ -1268,6 +1269,9 @@ begin
         union all
         -- (j) „Pírko je nemocná“, „Pírko brzy odletí“ z dat problémů Hnízda (druh 'nest', klíč nest:), blok 62
         select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.nest_push_items() c
+        union all
+        -- (k) „Máš dárek v Hnízdě“ (druh 'gift', klíč gift:), blok 63
+        select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.nest_gift_push_items() c
     ), fresh as (
         select i.*, row_number() over (partition by i.user_id, i.kind order by i.sort_at, i.dedupe_key) as rn
         from items i
@@ -1309,7 +1313,7 @@ begin
     select k, case when split_part(k, ':', 3) ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then split_part(k, ':', 3)::uuid end,
         case split_part(k, ':', 1) when 'tour' then 'tournament' when 'chal' then 'challenge' when 'chalr' then 'challenge' when 'notice' then 'notice' when 'test' then 'test'
             when 'cq' then 'conquest' when 'cqi' then 'conquest_invite' when 'cqr' then 'conquest_round' when 'cqe' then 'conquest_ending'
-            when 'cqd' then 'conquest_defend' when 'tsp' then 'tournament_special' when 'nest' then 'nest' end
+            when 'cqd' then 'conquest_defend' when 'tsp' then 'tournament_special' when 'nest' then 'nest' when 'gift' then 'gift' end
     from unnest(coalesce(keys, '{}')) k where char_length(k) between 1 and 200
     on conflict (dedupe_key) do nothing;
     -- Odeslaná zkušební zpráva je vyřízená; novější žádost (jiný čas, jiný klíč) zůstane čekat. Nevyřízené žádosti starší než den se zahodí.
@@ -12360,10 +12364,11 @@ begin
 end;
 $$;
 
--- Je nabídka živá (přepisuje blok 58)? Pevná cena hráče propadne po 14 dnech, pevná cena Mudrlanta v ends_at, dražba platí do vyhodnocení
+-- Je nabídka živá (přepisuje blok 58)? Pevná cena hráče propadne po 14 dnech, dražba platí do vyhodnocení. Pevná cena Mudrlanta
+-- je bez časového omezení (ends_at null, blok 63); starší s ends_at propadne v ends_at.
 create or replace function public.nest_market_live(m public.nest_market) returns boolean
 language sql stable set search_path = public as $$
-    select m.status = 'open' and case when m.mode = 'auction' then true when m.system then coalesce(m.ends_at > now(), false)
+    select m.status = 'open' and case when m.mode = 'auction' then true when m.system then m.ends_at is null or m.ends_at > now()
         else m.created_at > now() - interval '14 days' end
 $$;
 
@@ -12448,8 +12453,9 @@ end;
 $$;
 
 -- Vystavit nabídku Mudrlanta (jen dev_admins): p_kind a p_payload jako u dárku, p_price = { f, i } (u dražby vyvolávací, aspoň 10
--- peříček), p_mode = fixed | auction, p_hours = platnost 1 až 336 (bez ní dražba 72 hodin, pevná cena 336), p_note = poznámka pro
--- správce (hráč ji nevidí). Jméno tvora se na burze nepřenáší (jako u hráče). Vrací nabídku jako nest_market_json a note.
+-- peříček), p_mode = fixed | auction, p_hours = platnost dražby 1 až 336 (bez ní 72 hodin); pevná cena je bez časového omezení
+-- (ends_at null, p_hours se u ní nebere, blok 63), p_note = poznámka pro správce (hráč ji nevidí). Jméno tvora se na burze
+-- nepřenáší (jako u hráče). Vrací nabídku jako nest_market_json a note.
 create or replace function public.dev_market_system_offer(p_kind text, p_payload jsonb, p_price jsonb, p_mode text default 'fixed',
     p_hours integer default null, p_note text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -12457,8 +12463,8 @@ declare uid uuid := public.nest_admin_check(); md text := coalesce(p_mode, 'fixe
     m public.nest_market; mid uuid := gen_random_uuid(); n text := btrim(coalesce(p_note, '')); d date := (now() at time zone 'Europe/Prague')::date;
 begin
     if md not in ('fixed', 'auction') then raise exception 'Nabídka je fixed (pevná cena) nebo auction (dražba).' using errcode = '22023'; end if;
-    hrs := coalesce(p_hours, case when md = 'auction' then 72 else 336 end);
-    if hrs < 1 or hrs > 336 then raise exception 'Platnost nabídky je 1 až 336 hodin (14 dní).' using errcode = '22023'; end if;
+    hrs := case when md = 'auction' then coalesce(p_hours, 72) end;
+    if hrs < 1 or hrs > 336 then raise exception 'Platnost dražby je 1 až 336 hodin (14 dní).' using errcode = '22023'; end if;
     if char_length(n) > 200 or n ~ '[[:cntrl:]]' then raise exception 'Poznámka má nejvýš 200 znaků na jednom řádku.' using errcode = '22023'; end if;
     price := public.nest_market_price(p_price);
     if price is null then raise exception 'Neplatná cena.' using errcode = '22023'; end if;
@@ -12660,6 +12666,53 @@ revoke all on function public.nest_push_name(text), public.nest_push_items() fro
 -- push_pending (větev j) a push_mark (klíč nest: → druh 'nest') jsou v bloku Web push výš; plpgsql nest_push_items hledá až při běhu
 -- ===== 62: Upozornění z Hnízda: nemoc a hrozící odlet — KONEC BLOKU =====
 
+-- ===== 63: Pevná cena od Mudrlanta bez časového omezení a upozornění na dárek (docs/sovicka/34b-mudrlant.md) — ZAČÁTEK BLOKU =====
+-- (a) Správce chtěl, aby nabídka Mudrlanta za pevnou cenu na Burze nebyla časově omezená: dev_market_system_offer jí ends_at nedává
+-- (platnost p_hours jen u dražby) a nest_market_live ji bere jako živou, dokud se neprodá nebo ji správce nestáhne (obě funkce
+-- v bloku 60 výš). Živé pevné ceny ze starší verze (ends_at v budoucnu) tady o omezení přijdou, propadlé zůstanou propadlé.
+update public.nest_market set ends_at = null, ends_first = null
+where system and mode = 'fixed' and status = 'open' and ends_at is not null and ends_at > now();
+
+-- (b) Upozornění na dárek: hráč se dozví, že mu přišel dárek (od Mudrlanta, nest_admin_grants, i od kamaráda, nest_gifts), i když
+-- Burzu neotevře. nest_gift_push_items vrátí hráči s nevyzvednutými dárky z posledních 3 dnů jedno upozornění: „Máš dárek v Hnízdě“
+-- (Od: Mudrlant, nebo přezdívka kamaráda), u více dárků „Máš 3 dárky v Hnízdě“. Klíč gift:new:hráč:id nejnovějšího dárku, takže
+-- každý nový dárek upozorní jednou (několik naráz jedním upozorněním) a týž stav podruhé ne. Druh 'gift', odkaz ./?hnizdo=dary otevře
+-- Burzu › Kamarádi › Dárky. Vypíná ho profiles.push_hnizdo (dlaždice Hnízdo v Nastavení); noční klid a hodinový limit jako u ostatních.
+create or replace function public.nest_gift_push_items() returns table (user_id uuid, kind text, title text, body text, url text, dedupe_key text, sort_at text)
+language sql stable set search_path = public as $$
+    with g as (
+        select a.to_id as uid, a.id, a.created_at, 'Mudrlant'::text as who
+        from public.nest_admin_grants a
+        where a.status = 'sent' and a.created_at > now() - interval '3 days'
+        union all
+        select n.to_id, n.id, n.created_at,
+            coalesce((select case when char_length(p.display_name) between 1 and 24 and p.display_name !~ '[[:cntrl:]<>&"\\{}]' then p.display_name end
+                from public.profiles p where p.id = n.from_id), 'kamarád')
+        from public.nest_gifts n
+        where n.status = 'sent' and n.created_at > now() - interval '3 days'
+    ), per as (
+        select g.uid, count(*)::integer as n,
+            (array_agg(g.id order by g.created_at desc, g.id desc))[1] as last_id,
+            (array_agg(g.who order by g.created_at desc, g.id desc))[1] as last_who,
+            max(g.created_at) as last_at
+        from g group by g.uid
+    )
+    select p.uid, 'gift'::text,
+        case when p.n = 1 then 'Máš dárek v Hnízdě'
+            else 'Máš ' || p.n || case when p.n between 2 and 4 then ' dárky' else ' dárků' end || ' v Hnízdě' end,
+        case when p.n = 1 then 'Od: ' || p.last_who || '. Přijmeš ho v Burze mezi dárky.'
+            else 'Čekají v Burze mezi dárky. Nejnovější od: ' || p.last_who || '.' end,
+        './?hnizdo=dary'::text,
+        'gift:new:' || p.uid || ':' || p.last_id,
+        to_char(p.last_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS')
+    from per p
+    join public.profiles me on me.id = p.uid and me.push_hnizdo
+    where not public.dev_is_bot(p.uid)
+$$;
+revoke all on function public.nest_gift_push_items() from public, anon, authenticated;
+-- push_pending (větev k) a push_mark (klíč gift: → druh 'gift') jsou v bloku Web push výš; plpgsql nest_gift_push_items hledá až při běhu
+-- ===== 63: Pevná cena od Mudrlanta bez časového omezení a upozornění na dárek — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -12673,7 +12726,9 @@ revoke all on function public.nest_push_name(text), public.nest_push_items() fro
 --     daily_quiz_saved_days, daily_quiz_bridged); série ze serveru i milník pro Ankh vzkříšení po použité ochraně nespadnou.
 -- 62: upozornění z Hnízda jen při problému (profiles.push_hnizdo, nest_push_items z bonus_progress.data->'hnizdo'->'up', druh 'nest'
 --     v push_pending a push_mark); aplikace ukáže dlaždici Hnízdo v upozorněních, jakmile databáze hlásí verzi aspoň 62.
+-- 63: pevná cena od Mudrlanta bez časového omezení (dev_market_system_offer, nest_market_live) a upozornění na dárek v Hnízdě
+--     (nest_gift_push_items, druh 'gift' v push_pending a push_mark, odkaz ./?hnizdo=dary).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 62 $$;
+language sql immutable as $$ select 63 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

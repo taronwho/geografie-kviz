@@ -956,7 +956,8 @@
         const viewThumb = (view, cls) => thumb(view.card ? cardPet(view.card) : view.c, cls);
         const viewChip = (view) => (view.card ? `<span data-market-cls="karta" class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">Karta ${esc(Nest.Cards.tierName(view.tier))}</span>` : clsChip(view.cls));
         const viewName = (view) => (view.card ? `Karta: ${view.title}` : view.title);
-        // Nabídka Mudrlanta (oddíl 34b): prodává hra, štítek Od Mudrlanta; pevná cena platí do ends_at (u dražby je konec v auctionText)
+        // Nabídka Mudrlanta (oddíl 34b): prodává hra, štítek Od Mudrlanta; pevná cena je bez časového omezení (starší platí do ends_at,
+        // u dražby je konec v auctionText)
         const systemChip = (row) => (row && row.system === true ? `<span data-market-system class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black">${img('icons/logo.webp', 'h-3.5 w-3.5 object-contain')}Od Mudrlanta</span>` : '');
         const sellerText = (row) => `Prodává: ${row.seller}${row.system === true && row.mode !== 'auction' && whenText(row.ends_at) ? `. Platí do ${whenText(row.ends_at)}` : ''}`;
         const rowView = (row) => Nest.marketView(row.payload, row.kind);

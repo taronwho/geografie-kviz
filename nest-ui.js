@@ -1599,6 +1599,8 @@
         const midnightDone = (season) => { try { return Nest.midnightDone(load(), season); } catch (error) { return false; } };
         const actions = {
             'nest-open': () => open(rowPlace()),
+            // Dárek pro tebe (řádek na Dnes z gift-notice.js, upozornění ./?hnizdo=dary): Burza › Kamarádi › Dárky, s Hnízdem nad ním
+            'nest-gifts': () => { if (view === null && Nest.started(load())) open(rowPlace()); openBurza('friends', { friends: 'gifts' }); },
             // Neotevřený balíček karet (oddíl 32): cedulka vpravo nahoře ve scéně
             'nest-pack': () => openPack(),
             // Cedulka na scéně: posun k dalšímu místu (zprava), nebo zpátky (zleva) podle pořadí míst Nest.HOMES

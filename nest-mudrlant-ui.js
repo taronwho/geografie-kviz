@@ -1,6 +1,6 @@
 // Hnízdo: okno Od Mudrlanta (jen účet v dev_admins, docs/sovicka/34b-mudrlant.md), část ovladače nest-ui.js. Skládačka obsahu
 // (vejce, dospělý, mladý tvor, karta) s náhledem, Dárek (komu: můj účet, přítel, id účtu; poznámka; Poslat), Burza (cena v peříčkách
-// a věcech, pevná cena či dražba, platnost v hodinách; Vystavit) a Přehled dárků a nabídek se Stáhnout. Ve Vývojáři navíc Poslat do
+// a věcech, pevná cena bez časového omezení či dražba s platností v hodinách; Vystavit) a Přehled dárků a nabídek se Stáhnout. Ve Vývojáři navíc Poslat do
 // mého účtu ze zkušebního Hnízda (obsah bez údajů o péči). Server obsah přísně ověří (blok 60) a vrátí českou větu. createController
 // v nest-ui.js volá create(ctx); kroky okna se vejdou bez posouvání. Žádné inline styly (CSP).
 (function (root, factory) {
@@ -125,7 +125,7 @@
             const modes = `<div role="group" aria-label="Způsob prodeje" class="hn-tabs grid min-w-0 flex-1 grid-cols-2 gap-0.5 rounded-xl p-0.5">${[['fixed', 'Pevná'], ['auction', 'Dražba']].map(([id, label]) => `<button type="button" data-mudr-mode="${id}" aria-pressed="${w.mode === id}" class="${w.mode === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2rem] rounded-lg px-0.5 text-[11.5px] font-black">${label}</button>`).join('')}</div>`;
             return `<div data-mudr-market class="flex flex-col gap-1">
                 <div class="flex items-center gap-1"><label class="hn-ink flex shrink-0 items-center gap-0.5">${feather('h-5 w-5')}<input id="mudr-f" data-mudr-f type="number" inputmode="numeric" min="0" max="${Nest.MARKET_F_MAX}" step="1" value="${p.f}" aria-label="Peříčka" class="${INPUT} w-[4.5rem] text-center tabular-nums"></label>
-                    ${modes}<label class="hn-ink-2 flex shrink-0 items-center gap-0.5 text-[11px] font-black"><input id="mudr-hours" data-mudr-hours type="number" inputmode="numeric" min="1" max="336" step="1" value="${esc(w.hours)}" placeholder="${w.mode === 'auction' ? 72 : 336}" aria-label="Platnost v hodinách" class="${INPUT} w-[3.4rem] text-center tabular-nums">h</label></div>
+                    ${modes}${w.mode === 'auction' ? `<label class="hn-ink-2 flex shrink-0 items-center gap-0.5 text-[11px] font-black"><input id="mudr-hours" data-mudr-hours type="number" inputmode="numeric" min="1" max="336" step="1" value="${esc(w.hours)}" placeholder="72" aria-label="Platnost dražby v hodinách" class="${INPUT} w-[3.4rem] text-center tabular-nums">h</label>` : '<span data-mudr-forever title="Pevná cena od Mudrlanta platí, dokud se neprodá nebo ji nestáhneš" class="hn-ink-2 shrink-0 text-[11px] font-black">Neomezeně</span>'}</div>
                 <div data-mudr-goods class="grid grid-cols-9 gap-1">${Nest.MARKET_GOOD_IDS.map(tile).join('')}<button type="button" data-mudr-goods-clear ${kinds.length ? '' : 'disabled'} aria-label="Bez věcí" class="hn-disc flex h-9 min-w-0 items-center justify-center rounded-lg disabled:opacity-40"><i data-lucide="x" class="h-4 w-4"></i></button></div>
                 <input id="mudr-mnote" data-mudr-mnote maxlength="${Nest.MUDRLANT_NOTE_MAX}" autocomplete="off" value="${esc(w.mnote)}" placeholder="Poznámka pro správce (nepovinná)" aria-label="Poznámka pro správce" class="${INPUT} w-full">
             </div>`;
@@ -145,7 +145,7 @@
                 const title = !v ? 'Neznámý obsah' : v.card ? `Karta: ${v.title}, ${styleName(v.card.s)}` : v.title;
                 const open = grants ? row.status === 'sent' : row.status === 'open';
                 const status = grants ? `Pro: ${row.to} · ${GRANT_STATUS[row.status] || row.status}`
-                    : `${row.mode === 'auction' ? 'Dražba' : 'Pevná cena'} · ${OFFER_STATUS[row.status] || row.status}${row.buyer ? `: ${row.buyer}` : row.bidder ? ` · vede ${row.bidder} (${row.bid})` : ''}${open && row.ends_at ? ` do ${whenText(row.ends_at)}` : ''}`;
+                    : `${row.mode === 'auction' ? 'Dražba' : 'Pevná cena'} · ${OFFER_STATUS[row.status] || row.status}${row.buyer ? `: ${row.buyer}` : row.bidder ? ` · vede ${row.bidder} (${row.bid})` : ''}${open && row.ends_at ? ` do ${whenText(row.ends_at)}` : open && row.mode !== 'auction' ? ' · neomezeně' : ''}`;
                 const extra = grants ? (row.note ? `„${row.note}“` : '') : [priceText(row.price || {}), row.note].filter(Boolean).join(' · ');
                 const busy = l.busy === row.id;
                 return `<div data-mudr-row="${esc(row.id)}" data-mudr-state="${esc(row.status)}" class="hn-panel flex items-center gap-2 rounded-2xl p-1.5">${rowPic(v)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[12.5px] font-black leading-tight">${esc(title)}</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">${esc(status)}</span>${extra ? `<span class="hn-ink-2 block wrap-anywhere text-[10.5px] font-semibold leading-snug">${esc(extra)}</span>` : ''}</span>${open ? `<button type="button" data-mudr-cancel="${esc(row.id)}" ${l.busy ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.25rem] shrink-0 !px-2 !text-[12px]"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Stáhnout</button>` : ''}</div>`;
@@ -232,10 +232,11 @@
             const m = mApi();
             if (!w || w.busy || !m) return;
             const price = Nest.cleanPrice(w.price);
-            const hours = String(w.hours).trim() === '' ? 0 : Math.floor(Number(w.hours));
+            // Platnost jen u dražby; pevná cena od Mudrlanta je bez časového omezení (blok 63)
+            const hours = w.mode === 'auction' && String(w.hours).trim() !== '' ? Math.floor(Number(w.hours)) : 0;
             const fail = !price ? 'Nastav cenu: peříčka nebo aspoň jednu věc.'
                 : w.mode === 'auction' && !((price.f || 0) >= Nest.AUCTION_START_MIN) ? `Dražba začíná aspoň na ${Nest.AUCTION_START_MIN} peříčkách.`
-                    : hours && !(hours >= 1 && hours <= 336) ? 'Platnost je 1 až 336 hodin.'
+                    : hours && !(hours >= 1 && hours <= 336) ? 'Platnost dražby je 1 až 336 hodin.'
                         : !viewOf(build()) ? 'Tohle složit nejde.' : '';
             if (fail) { w.error = fail; w.status = ''; draw(); return; }
             const b = build();
@@ -245,7 +246,7 @@
             try {
                 const row = await m.offer({ kind: b.kind, payload: b.payload, price, mode: w.mode, hours, note: Nest.mudrlantNote(w.mnote) });
                 const until = row && row.ends_at ? whenText(row.ends_at) : '';
-                w.status = `Na burze: ${v.card ? `karta ${v.title}` : v.title}, ${w.mode === 'auction' ? 'dražba' : 'pevná cena'}${until ? ` do ${until}` : ''}.`;
+                w.status = `Na burze: ${v.card ? `karta ${v.title}` : v.title}, ${w.mode === 'auction' ? 'dražba' : 'pevná cena'}${until ? ` do ${until}` : w.mode === 'auction' ? '' : ' bez časového omezení'}.`;
                 w.list.data = null;
                 deps.showToast('Nabídka je na burze');
             } catch (e) {
