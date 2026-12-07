@@ -134,6 +134,8 @@ Nápovědy jdou postupně a každá ubere bod: **popis** z české Wikipedie (je
 - **mapa rozšíření** (biologie) a **strukturní vzorec** (chemie) – obrázek z Wikimedia Commons,
 - **slepá periodická tabulka** (chemie) – políčka bez značek obarvená podle skupin, hledaný prvek zvýrazněný.
 
+**Otázka bez opory** (`quiz-core.js` composeRound, od 8. 12. 2026): chudý popis bez konkrétního údaje („[***] je rod vřeckovýtrusných hub.“), který mezi možnostmi odpověď neurčí, a k němu nic dalšího (žádná fakta ani rozlišující údaj). Taková otázka se doplní jen zobrazením, možnosti zůstanou: další věty úvodu přejdou do popisu, jinak se hned ukáže ověřená fotka (popis je pak první nápovědou), jinak fakta z pozdější nápovědy. Trénink, Bleskovka, Přežití a Půlnoční výzva ji radši vymění za otázku s lepší oporou (otázku, kterou nic nedoplní, i víckrát a i při výpadku Wikipedie); Dnešní otázky, Kvíz dne, výzvy a Boss otázku nemění, ať mají všichni stejnou sadu. Položka bez faktů čeká na fotku déle (5 s). Testy: `tests/otazka-bez-opory.test.js`.
+
 Popis a odemčené nápovědy jsou záložky jednoho panelu pevné výšky, takže se odpověď při nápovědě neposune a na telefonu není co posouvat. Po odpovědi jsou v záložkách fotka, mapa s polohou, snímek z družice a obrazová nápověda (i ty, které hráč neotevřel), fakta pod nimi a tlačítko **Další otázka** je přilepené dole. Jde rozkliknout i okno s popisem položky ze špatné odpovědi a ostatních nabízených možností.
 
 Statická stránka bez serveru a bez build kroku. Nasazuje se na **GitHub Pages**: workflow `.github/workflows/pages.yml` po každém pushi zkopíruje aplikaci do větve `gh-pages` (v nastavení repozitáře je jednou potřeba zvolit Pages → Deploy from a branch → `gh-pages`).
