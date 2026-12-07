@@ -1990,7 +1990,7 @@
     } = Par.create({
         addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, eggSpec, ensureSeed, fail, forestSlots, GAME_ITEMS, grant, growOf,
         has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
-        rollColor, SPECIES, SPECIES_IDS, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
+        rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
     });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---

@@ -70,7 +70,8 @@
                 return `${info.why}${tip}`;
             }
             const who = `${nameOf(state, info.partner)}`;
-            const next = info.due ? ` ${info.same ? 'Další adopce' : 'Další vejce'} nejdřív ${shortDate(info.due)}` : '';
+            const next = info.full ? ` ${info.same ? 'Adoptované vejce' : 'Vejce'} počká, až bude ve skladu vajec místo.`
+                : info.due ? ` ${info.same ? 'Další adopce' : 'Další vejce'} nejdřív ${shortDate(info.due)}` : '';
             return `V páru s tvorem ${who} od ${shortDate(info.since)}${info.same ? ' Stejnopohlavní pár vejce adoptuje.' : ''}${next}`;
         };
         const devRow = (state, id) => {

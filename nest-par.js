@@ -14,7 +14,7 @@
     const {
         addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, eggSpec, ensureSeed, fail, forestSlots, GAME_ITEMS, grant, growOf,
         has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
-        SPECIES, SPECIES_IDS, devDone, rollColor, serialOf, traitsOf
+        SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone, rollColor, serialOf, traitsOf
     } = ctx;
 
     // --- Čísla (docs/sovicka/37-parovani.md) ---
@@ -126,7 +126,8 @@
         }
         for (const { a, b, same } of list) {
             const due = dueOf(state, a, b, same);
-            if (!due || today < due) continue;
+            // Plný sklad vajec (STORE_MAX): vejce počká, až se uvolní místo (klíč vejce se nemění, takže přijde totéž vejce)
+            if (!due || today < due || stored(state).length >= STORE_MAX) continue;
             const ca = state.c[a];
             const cb = state.c[b];
             if (same) {
@@ -234,7 +235,8 @@
         return Object.keys(state.c).filter(k => { const rd = state.c[k].rd; return rd && rd.h === mark && rd.p.some(p => p.i === id); })
             .sort((a, b) => (state.c[a].got < state.c[b].got ? -1 : state.c[a].got > state.c[b].got ? 1 : a < b ? -1 : 1));
     };
-    // Stav páru pro okno Rodokmen: { can, partner, same, since, due } nebo důvod (why), proč pár zatím není
+    // Stav páru pro okno Rodokmen: { can, partner, same, since, due, full } nebo důvod (why), proč pár zatím není
+    // (full = vejce už mělo přijít, ale sklad vajec je plný)
     const pairInfo = (state, id, today) => {
         const c = state.c[id];
         if (!c || !c.hatched) return null;
@@ -242,7 +244,8 @@
         const partner = pairOf(state, id, today);
         if (partner) {
             const same = sexOf(state, id) === sexOf(state, partner);
-            return { can: true, partner, same, since: (c.pr && c.pr.i === partner && c.pr.d) || today, due: dueOf(state, id, partner, same) };
+            const due = dueOf(state, id, partner, same);
+            return { can: true, partner, same, since: (c.pr && c.pr.i === partner && c.pr.d) || today, due, full: Boolean(due) && due <= today && stored(state).length >= STORE_MAX };
         }
         if (!isAdult(c)) return { can: false, why: 'Pár si najde až v dospělosti.' };
         if (c.w !== 'forest') return { can: false, why: 'Teď není v Sovím lese.' };

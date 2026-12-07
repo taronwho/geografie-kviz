@@ -137,6 +137,28 @@ test('vejce od páru: po námluvách 5 až 9 dní, ve skladu, druh rodičů, rod
     assert.equal(h.state.c[id].rd.z, 'par');
 });
 
+test('vejce od páru: plný sklad vajec (STORE_MAX) vejce odloží, po uvolnění místa přijde totéž vejce', () => {
+    let s = settle(couple(F1, M1), DAY);
+    const egg = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: '', got: DAY, hatched: '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'sklad', st: DAY, at: 6, end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
+    const fill = (state) => {
+        const out = JSON.parse(JSON.stringify(state));
+        for (let k = 0; k < Nest.STORE_MAX; k++) out.c[`plne${k}`] = { ...egg };
+        return Nest.parse(out);
+    };
+    const free = settle(s, after(12));
+    const [expected] = eggsOf(free);
+    assert.ok(expected, 'bez plného skladu vejce přijde');
+    s = settle(fill(s), after(12));
+    assert.equal(eggsOf(s).length, 0, 'plný sklad');
+    assert.equal(s.c[F1].vj, undefined, 'vejce se nepočítá');
+    const info = Nest.pairInfo(s, F1, after(12));
+    assert.equal(info.full, true);
+    for (let k = 0; k < Nest.STORE_MAX; k++) delete s.c[`plne${k}`];
+    s = settle(s, after(14));
+    assert.deepEqual(eggsOf(s), [expected], 'totéž vejce');
+    assert.equal(Nest.pairInfo(s, F1, after(14)).full, false);
+});
+
 test('vejce od páru: dvě zařízení snesou totéž vejce (pevné id), sloučení nic nezdvojí', () => {
     const start = settle(couple(F1, M1), DAY);
     const a = settle(start, after(12));

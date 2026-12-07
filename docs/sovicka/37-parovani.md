@@ -32,7 +32,9 @@ se kreslí existujícími obrázky a ikonami.
 - **Jak často**: samička snese nejvýš **jedno vejce za 90 dní** (`EGG_EVERY`, asi 3 měsíce; den posledního vejce `c.vj` u samičky),
   i když mezitím změní partnera. Stejnopohlavní pár adoptuje nejvýš jedno vejce za 90 dní na pár (`vj` u obou).
 - **Vejce** jde do skladu vajec, je stejného druhu jako rodiče (vzhled vejce podle vzácnosti druhu) a **ve skladu nevychladne**
-  (`keepsWarm`, jako dárek nebo vejce z balíčku). Do hnízda ho hráč vloží, až bude chtít.
+  (`keepsWarm`, jako dárek nebo vejce z balíčku). Do hnízda ho hráč vloží, až bude chtít. Je-li sklad plný (`STORE_MAX`, 5 vajec),
+  vejce počká, až se místo uvolní (přijde totéž vejce, 90 dní se počítá až od něj); Rodokmen to napíše („Vejce počká, až bude ve
+  skladu vajec místo.“).
 - **Bez zdvojení**: id vejce je pevné, `r-<hash(semínko|vejce|samička|den posledního vejce)>`, u adopce
   `a-<hash(semínko|adopce|dvojice|den poslední adopce)>`. Dvě zařízení tak po sloučení mají jedno vejce.
 - **Barva mláděte** (`parColor`, volá ho `rollColor`): u vejce od páru se v **90 %** (`INHERIT`) zdědí barva jednoho z rodičů
