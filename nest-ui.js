@@ -45,6 +45,8 @@
     const DevUi = typeof module === 'object' && module.exports ? require('./nest-dev-ui.js') : root.MudrlantNestDevUi;
     // Přechody (Hnízdo ↔ Soví les, krmítko ↔ Soví les, posun a přejetí mezi hnízdy; nest-prechody-ui.js)
     const PrechodyUi = typeof module === 'object' && module.exports ? require('./nest-prechody-ui.js') : root.MudrlantNestPrechodyUi;
+    // Páry v Sovím lese, okno Rodokmen, novinka o vejci od páru a návštěvy rodičů (nest-par-ui.js, docs/SOVICKA.md oddíl 37)
+    const ParUi = typeof module === 'object' && module.exports ? require('./nest-par-ui.js') : root.MudrlantNestParUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -649,6 +651,8 @@
             // Proměna tvora běží dřív než okno dospělosti a odhalení karty (busy je odloží, startMorph je pak ukáže)
             startMorph(wrap);
             showEvents();
+            // Oddíl 37: host v hnízdě (sám odletí), nový pár v lese, novinka o vejci od páru či adopci
+            par.afterPaint(name);
             // Oddíl 24: nová karta (dospělost, milník) se odhalí, když není otevřené jiné okno
             if (!(typeof document !== 'undefined' && document.getElementById('dialog-overlay'))) revealCards();
         };
@@ -775,6 +779,7 @@
                     ${decoLayer(state, place)}
                     ${mess ? messLayer(place, messLevel) : ''}
                     ${body}
+                    ${par.visitLayer(state, v, place)}
                     ${place === 'krmitko' ? krmitkoFrontHtml(tod) : frontHtml(tod, place)}
                     ${christmas() ? decorHtml(place) : ''}
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
@@ -1217,7 +1222,7 @@
             get forestMove() { return forestMove; }, set forestMove(value) { forestMove = value; },
             get forestPage() { return forestPage; }, set forestPage(value) { forestPage = value; },
             get forestPick() { return forestPick; }, set forestPick(value) { forestPick = value; }, get sbirka() { return sbirka; },
-            get view() { return view; }, set view(value) { view = value; }
+            get par() { return par; }, get view() { return view; }, set view(value) { view = value; }
         });
         // Vložit vejce do prázdného hnízda: výběr ze skladu (i sovička, která čeká u babičky), jinak cesta do Tržnice
         // place: do hnízda (sovy a tvorové), nebo do Vánočního krmítka (jen Vánoční tvor); nabídka jen toho, co tam patří
@@ -1312,7 +1317,7 @@
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring: (...args) => bring(...args), open: (...args) => open(...args),
             openCardTrade: (...args) => openCardTrade(...args), openDev: (...args) => openDev(...args), openGift: (...args) => openGift(...args),
             openSell: (...args) => openSell(...args), openTrade: (...args) => openTrade(...args), putEgg: (...args) => putEgg(...args),
-            render: (...args) => render(...args), tradeApi: (...args) => tradeApi(...args),
+            render: (...args) => render(...args), tradeApi: (...args) => tradeApi(...args), openPedigree: (...args) => par.openPedigree(...args),
             get busy() { return busy; }, set busy(value) { busy = value; },
             get forestMove() { return forestMove; }, set forestMove(value) { forestMove = value; },
             get forestPage() { return forestPage; }, set forestPage(value) { forestPage = value; },
@@ -1332,6 +1337,11 @@
             render: (...args) => render(...args), get devCrack() { return devCrack; }, set devCrack(value) { devCrack = value; },
             get devXmas() { return devXmas; }, set devXmas(value) { devXmas = value; },
             get view() { return view; }, set view(value) { view = value; }
+        });
+        // Páry v lese, okno Rodokmen, novinka o vejci od páru a návštěvy rodičů v hnízdě (nest-par-ui.js)
+        const par = ParUi.create({
+            BTN, BTN_SOFT, calm, cut, deps, dialog, eggImg, esc, img, load, Nest, now, save, sceneMask, thumb, toast, today,
+            render: (...args) => render(...args), get busy() { return busy; }
         });
         // ----- Líhnutí (vrchol hry): 1. vejce se zatřese a postupně praská (praskliny 1–3), 2. vršek skořápky a úlomky odletí,
         // 3. záblesk, jiskry a padající peříčka, 4. holátko se vyklube (s přestřelením), protřepe se a poprvé mrkne, 5. pak jméno.
@@ -1580,6 +1590,8 @@
             // Cedulka na scéně: posun k dalšímu místu (zprava), nebo zpátky (zleva) podle pořadí míst Nest.HOMES
             'nest-switch': (button) => { const to = isHome(button.dataset.to) ? button.dataset.to : 'nest'; if (deps.touch) deps.touch(); switchTo(to, placeIndex(to) > placeIndex(here()) ? 1 : -1); },
             'nest-build': () => openBuild(),
+            // Oddíl 37: rodič na návštěvě v hnízdě (pozdrav, někdy dárek)
+            'nest-visit': (button) => par.visitTap(button),
             'nest-offer': () => openOffer(),
             // Inventář pod scénou: záložka (bez překreslení scény), karta věci (klepnutí = záloha přetažení), koupě chybějící věci
             'nest-tab': (button) => showTab(button.dataset.tab),
