@@ -35,5 +35,6 @@ a klepnutí v `tests/push.test.js` a `tests/e2e-push.test.js`.
 - **Odeslání**: druh `nest`, klíč `nest:druh:hráč:den` (každé jednou), odkaz `./?hnizdo=1` otevře Hnízdo tam, kde dnes něco čeká (jako
   řádek na Dnes; rozehranou hru nepřeruší). Noční klid 21–7 a hodinový limit druhu platí jako u ostatních upozornění, upozornění na
   problém tak přijde nejdřív ráno daného dne.
-- **Nastavení**: dlaždice **Hnízdo** (ptáček) vedle Turnaje, Výzvy a Dobývání, popis „Upozornění: nemoc a hrozící odlet v Hnízdě“,
+- **Nastavení**: dlaždice **Hnízdo** (ptáček) vedle Turnaje, Výzvy a Dobývání, popis „Upozornění: nemoc, hrozící odlet a dárky v Hnízdě“
+  (dárky od 7. 12. 2026, blok 63: druh `gift`, odkaz `./?hnizdo=dary`, popis v oddílu 34b),
   sloupec `profiles.push_hnizdo` (výchozí zapnuto). Se starší databází (bez sloupce) se dlaždice neukáže.

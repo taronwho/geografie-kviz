@@ -933,7 +933,7 @@
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null,
         seller: cleanName(row.seller) || 'Hráč', buyer: cleanName(row.buyer) || '', created_at: marketTime(row.created_at), done_at: marketTime(row.done_at),
         dup: row.dup === true,
-        // Nabídka Mudrlanta (blok 60): prodávající je hra, ends_at = platnost i u pevné ceny
+        // Nabídka Mudrlanta (blok 60): prodávající je hra; pevná cena bez časového omezení (ends_at null, blok 63), dražba do ends_at
         ...(row.system === true ? { system: true } : {})
     } : null);
     const nestMarketList = async ({ cls = '', page = 0 } = {}) => {
@@ -1014,10 +1014,11 @@
     // Nabídka Mudrlanta na burze: { kind, payload, price, mode: fixed | auction, hours 1–336 (0 = server: dražba 72, pevná cena 336), note }
     const devMarketSystemOffer = async ({ kind, payload, price, mode = 'fixed', hours = 0, note = '' }) => {
         const h = Math.floor(Number(hours) || 0);
-        if (h < 0 || h > 336) throw new SocialError('Platnost nabídky je 1 až 336 hodin.', 400);
+        if (h < 0 || h > 336) throw new SocialError('Platnost dražby je 1 až 336 hodin.', 400);
+        // Pevná cena od Mudrlanta je bez časového omezení (blok 63): platnost se posílá jen u dražby
         const row = cleanMarket(await devMudrlant('dev_market_system_offer', {
             p_kind: kind, p_payload: mudrlantPayload(kind, payload), p_price: cleanMarketPrice(price), p_mode: mode === 'auction' ? 'auction' : 'fixed',
-            p_hours: h || null, p_note: mudrlantNote(note)
+            p_hours: mode === 'auction' && h ? h : null, p_note: mudrlantNote(note)
         }, 'Vystavit se nepodařilo. Zkus to znovu.'));
         if (!row) throw new SocialError('Vystavit se nepodařilo. Zkus to znovu.', 500);
         return row;

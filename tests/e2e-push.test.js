@@ -232,7 +232,7 @@ test('upozornění (push) v Nastavení', { skip: !chromium && 'Playwright není 
         await tab.waitForFunction(() => document.querySelector('[data-push-pref="conquest"]').getAttribute('aria-checked') === 'false');
         assert.deepEqual(db.patches[1], { push_tournament: true, push_challenge: false, push_conquest: false, push_hnizdo: true });
         // Hnízdo: upozornění jen při problému (nemoc, hrozící odlet), docs/sovicka/38-upozorneni.md
-        assert.equal(await tab.getAttribute('[data-push-pref="hnizdo"]', 'title'), 'Upozornění: nemoc a hrozící odlet v Hnízdě');
+        assert.equal(await tab.getAttribute('[data-push-pref="hnizdo"]', 'title'), 'Upozornění: nemoc, hrozící odlet a dárky v Hnízdě');
         assert.equal((await tab.textContent('[data-push-pref="hnizdo"]')).trim(), 'Hnízdo');
         assert.equal(await tab.getAttribute('[data-push-pref="hnizdo"]', 'aria-checked'), 'true');
         await tab.click('[data-push-pref="hnizdo"]');

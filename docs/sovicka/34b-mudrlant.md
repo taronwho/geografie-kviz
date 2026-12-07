@@ -4,7 +4,7 @@ Přání správce hry: „Chci poslat jakékoli tvory, vejce a karty do skutečn
 od Mudrlanta. A chci dávat na skutečnou Burzu nabídky, kde prodává Mudrlant (ne moje jméno): jakéhokoli tvora, vejce či kartu, za pevnou
 cenu i do dražby, ať Burza není při spuštění prázdná a jde všechno vyzkoušet.“ Smí to jen účet zapsaný v `dev_admins` (stejně jako
 ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová část je SQL blok 60 na konci `supabase/schema.sql` (schéma 60,
-`REQUIRED_SCHEMA` v `app.js`), volání serveru `social.js` (`devNestGrant`, `devNestGrantCancel`, `devMarketSystemOffer`,
+`REQUIRED_SCHEMA` v `app.js`; pevná cena bez platnosti a upozornění na dárek blok 63, schéma 63), volání serveru `social.js` (`devNestGrant`, `devNestGrantCancel`, `devMarketSystemOffer`,
 `devMarketSystemCancel`, `devNestMudrlant`). Okna v aplikaci popisuje **Aplikace** na konci oddílu. Testy
 `tests/sql-nest-mudrlant.test.js`, `tests/nest-mudrlant.test.js` (logika) a `tests/e2e-nest-mudrlant.test.js` (okna s falešným serverem).
 
@@ -19,8 +19,12 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
 - **Nabídka Mudrlanta na Burze** (`dev_market_system_offer(p_kind, p_payload, p_price, p_mode, p_hours, p_note)`): řádek
   `nest_market` s `system = true` a bez prodávajícího (`seller_id` null). V seznamu i v historii je prodávající **Mudrlant**
   (`seller`, u koupě `who`), nabídka má `system: true`. Pevná cena (`fixed`) i dražba (`auction`, vyvolávací cena aspoň 10 peříček),
-  platnost `p_hours` 1 až 336 hodin (bez ní dražba 72 hodin, pevná cena 336); pevná cena po platnosti propadne (`expired`),
-  dražbu vyhodnotí `nest_market_settle` jako u hráčů. Vzácnost (`cls`) spočítá server stejně jako `Nest.marketClass`. Kupující
+  dražba s platností `p_hours` 1 až 336 hodin (bez ní 72 hodin), vyhodnotí ji `nest_market_settle` jako u hráčů. **Pevná cena
+  od Mudrlanta je bez časového omezení** (blok 63, 7. 12. 2026: přání správce „výjimka na věci vystavené Mudrlantem do pevné burzy,
+  ať nejsou časově omezené“): `ends_at` je null, `p_hours` se u ní nebere a nabídka platí, dokud se neprodá nebo ji správce
+  nestáhne (`nest_market_live`). Blok 63 při spuštění zruší platnost i už vystaveným živým pevným nabídkám Mudrlanta; ty, které
+  mezitím propadly, zůstanou propadlé. Dřív (blok 60) měla pevná cena platnost jako dražba (bez ní 336 hodin) a propadla.
+  Vzácnost (`cls`) spočítá server stejně jako `Nest.marketClass`. Kupující
   platí a dostane tvora či kartu přesně jako z nabídky hráče (`nest_market_buy`, `nest_market_bid`, připsání přes
   `nest_market_mine`); **peníze z prodeje nikdo nedostane** (prodávající není, správce v `nest_market_mine` nic nemá). Do limitů
   správcových vlastních nabídek (3 denně, 5 najednou) se nepočítá. Správce ji vidí v seznamu jako ostatní a smí ji i koupit
@@ -65,7 +69,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     Křídla jen u druhu, který ji má) a náhled. Obsah sestaví `Nest.mudrlantBuild` ve tvaru, který přijme `nest_admin_item`
     (dospělý má růst na práh, mladý podle fáze pod prahem, vejce bez růstu). Dárek: komu (můj účet, přítel ze seznamu, jiné id
     účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka, věci z obchůdku (klepnutí přidá krok, nejvýš 3 druhy), pevná
-    cena či dražba (dražba aspoň 10 peříček), platnost v hodinách (prázdné = výchozí serveru), poznámka pro správce, **Vystavit**.
+    cena či dražba (dražba aspoň 10 peříček), u dražby platnost v hodinách (prázdné = 72), u pevné ceny místo ní **Neomezeně**,
+    poznámka pro správce, **Vystavit** (hláška „pevná cena bez časového omezení“). V Přehledu má živá pevná cena „· neomezeně“.
     Přehled: dárky a nabídky po 4 řádcích, u nepřijatého dárku a živé nabídky **Stáhnout**, dole dnešní počty a limity. Chyby
     serveru se ukážou v okně jako věta. Stažený dárek se ukáže jako Staženo (`cleanGift` v `social.js` stav `cancelled` drží,
     dřív ho měnil na `sent`).
@@ -79,5 +84,21 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     (Sbírka karet pod `burza|<id dárku>`, album `ka`, odměna `vym|<id dárku>`, hláška „Dárek je u tebe: karta ve Sbírce karet“),
     tvor a vejce přes `giftIn` (mladý s `young: true`). Po odmítnutí dárku od Mudrlanta hláška „Dárek zmizí“. `reconcileGifts`
     přijímá ze seznamu `got` i karty a mladé tvory. V historii Kamarádů je řádek **Dárek od Mudrlanta**.
-  - **Burza**: nabídka se `system` má štítek **Od Mudrlanta** v seznamu i v přehledu příhozů, u pevné ceny „Prodává: Mudrlant.
-    Platí do <datum>“ podle `ends_at`.
+  - **Burza**: nabídka se `system` má štítek **Od Mudrlanta** v seznamu i v přehledu příhozů. Pevná cena od Mudrlanta je bez
+    platnosti („Prodává: Mudrlant“); „Platí do <datum>“ ukáže jen starší nabídka, která `ends_at` ještě má.
+- **Upozornění na dárek** (7. 12. 2026, blok 63, přání správce: „ať hráči přijde nějaké upozornění, že dostal dárek“). Platí pro
+  dárek od Mudrlanta i od kamaráda.
+  - **Na telefon** (server, `nest_gift_push_items` v `push_pending`, druh `gift`): hráč s nevyzvednutými dárky z posledních 3 dní
+    dostane jedno upozornění „Máš dárek v Hnízdě“ s textem „Od: Mudrlant. Přijmeš ho v Burze mezi dárky.“ (u kamaráda jeho
+    přezdívka); víc dárků naráz „Máš 2 dárky v Hnízdě“ / „Máš 5 dárků v Hnízdě“ a „Čekají v Burze mezi dárky. Nejnovější od: X.“.
+    Klíč `gift:new:hráč:id nejnovějšího dárku`: každý nový dárek upozorní znovu (po hodinovém limitu druhu, v nočním klidu až
+    ráno), stejný stav ne. Přijatý, odmítnutý, stažený či starší dárek nic. Vypíná se dlaždicí **Hnízdo** v Nastavení
+    (`profiles.push_hnizdo`, popis „Upozornění: nemoc, hrozící odlet a dárky v Hnízdě“). Odkaz `./?hnizdo=dary` otevře Hnízdo
+    a nad ním Burzu › Kamarádi › Dárky; po studeném startu se dárky otevřou, jakmile aplikace zjistí verzi schématu (výměny
+    běží až s ní). Testy `tests/sql-nest-darky-push.test.js` a `tests/e2e-nest-mudrlant.test.js`.
+  - **V aplikaci** (část `gift-notice.js` k `app.js`): na záložce Dnes zlatý řádek **Dárek pro tebe** („Od: Mudrlant · čeká v Burze“,
+    víc dárků „3 dárky pro tebe“ a „Nejnovější od: X · čekají v Burze“) s tlačítkem **Ukázat**, nebo čip, když se řádky nevejdou.
+    Ověří se po přihlášení (po zjištění verze schématu), při návratu do aplikace nejvýš jednou za 3 minuty a při každém načtení
+    dárků v Burze; přijatý či odmítnutý dárek z řádku hned ubude. Poslední stav se pamatuje v zařízení pro přihlášený účet
+    (`mudrlant.giftNotice`), bez sítě zůstane poslední známý. Funguje i se starší databází (bez bloku 63 jen nepřijde upozornění
+    na telefon). Test `tests/gift-notice.test.js`.

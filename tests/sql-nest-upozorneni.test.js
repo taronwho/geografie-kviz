@@ -83,8 +83,8 @@ test('SQL: upozornění z Hnízda (nest_push_items, push_due, push_mark, push_hn
     const sickTitle = `Pírko je ${g === 'm' ? 'nemocný' : 'nemocná'}`;
 
     await t.test('verze 62, sloupec push_hnizdo (výchozí zapnuto) a hráč mění jen svůj', () => {
-        assert.equal(q('select schema_version()'), '62');
-        assert.equal(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1], '62');
+        assert.ok(Number(q('select schema_version()')) >= 62, 'schéma 62 nebo novější');
+        assert.equal(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1], q('select schema_version()'));
         assert.equal(q(`select push_hnizdo from profiles where id = '${id(1)}'`), 't');
         ok(as(id(3), `update profiles set push_hnizdo = false where id = '${id(3)}';`));
         assert.equal(q(`select push_hnizdo from profiles where id = '${id(3)}'`), 'f');

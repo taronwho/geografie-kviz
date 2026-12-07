@@ -222,7 +222,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         denied(offer(id(1), 'tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', gn: 10 } }, { f: 10 }), /aspoň 70/);
         denied(offer(id(1), 'egg', vejce, { f: 0 }), /Neplatná cena/);
         denied(offer(id(1), 'egg', vejce, { f: 9 }, 'auction'), /aspoň na 10/);
-        denied(offer(id(1), 'egg', vejce, { f: 10 }, 'fixed', 337), /1 až 336 hodin/);
+        denied(offer(id(1), 'egg', vejce, { f: 10 }, 'auction', 337), /1 až 336 hodin/);
         denied(offer(id(1), 'egg', vejce, { f: 10 }, 'swap'), /fixed/);
         assert.equal(q('select count(*) from nest_admin_grants'), '0');
         assert.equal(q('select count(*) from nest_market'), '0');
@@ -300,10 +300,11 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
     });
 
     await t.test('nabídka Mudrlanta: v seznamu s prodávajícím Mudrlant, koupě bez prodávajícího, hráč ji nestáhne', () => {
+        // Pevná cena od Mudrlanta je bez časového omezení (blok 63): platnost se u ní nebere
         const o = json(offer(id(1), 'tvor', fenix, { f: 100 }, 'fixed', 48, 'Na start burzy'));
         assert.deepEqual([o.seller, o.system, o.mine, o.cls, o.kind, o.mode, o.status, o.note, o.payload.c.name, o.payload.c.nameAt, 'key' in o],
             ['Mudrlant', true, false, 'super', 'tvor', 'fixed', 'open', 'Na start burzy', '', 0, false]);
-        assert.ok(Math.abs(Date.parse(o.ends_at) - Date.now() - 48 * 3600e3) < 60e3, 'platnost 48 hodin');
+        assert.equal(o.ends_at, null, 'pevná cena bez časového omezení');
         const adminMine = mine(id(1));
         assert.deepEqual([adminMine.mine, adminMine.today, adminMine.open], [[], 0, 0], 'do limitů správce se nepočítá');
         for (const uid of [id(1), id(3), id(6)]) {
@@ -333,7 +334,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.ok(!JSON.stringify(data.hnizdo_burza).includes(id(1)), 'správce v exportu kupujícího není');
     });
 
-    await t.test('karta a mladý tvor od Mudrlanta; pevná cena po platnosti propadne', () => {
+    await t.test('karta a mladý tvor od Mudrlanta; pevná cena nepropadne, starší s platností ano', () => {
         const card = json(offer(id(1), 'karta', karta, { f: 50 }));
         assert.deepEqual([card.cls, card.creature, 'card' in card], ['karta', '', false]);
         const young = json(offer(id(1), 'mlady', mlady, { f: 20 }, 'fixed', 1));
@@ -342,6 +343,12 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         const bought = mine(id(3)).bought.find(r => r.id === card.id);
         const r = Nest.marketBuy(Nest.emptyState(), bought, today);
         assert.deepEqual(r.state.sb[`burza|${card.id}`], { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' }, d: today });
+        assert.equal(young.ends_at, null);
+        // Ani po měsíci nepropadne (pevná cena hráče by po 14 dnech propadla)
+        q(`update nest_market set created_at = now() - interval '30 days' where id = '${young.id}'`);
+        assert.ok(list(id(3)).rows.some(x => x.id === young.id), 'po měsíci pořád v seznamu');
+        assert.equal(json(as(id(1), 'select dev_nest_mudrlant()')).offers.find(x => x.id === young.id).status, 'open');
+        // Nabídka ze starší verze (před blokem 63) s platností propadne v ends_at
         q(`update nest_market set ends_at = now() - interval '1 minute' where id = '${young.id}'`);
         assert.ok(!list(id(3)).rows.some(x => x.id === young.id), 'propadlá není v seznamu');
         denied(as(id(3), `select nest_market_buy('${young.id}')`), /už neplatí/);
@@ -393,9 +400,18 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
     });
 
     await t.test('schéma jde spustit znovu: dárky i nabídky Mudrlanta zůstanou, burza hráčů běží dál', () => {
+        // Živá pevná cena ze starší verze (s platností) přijde po spuštění schématu o časové omezení (blok 63), propadlá zůstane propadlá
+        const old = json(offer(id(1), 'egg', vejce, { f: 15 }));
+        const gone = json(offer(id(1), 'egg', vejce, { f: 16 }));
+        q(`update nest_market set ends_at = now() + interval '2 days', ends_first = now() + interval '2 days' where id = '${old.id}'`);
+        q(`update nest_market set ends_at = now() - interval '2 days', ends_first = now() - interval '2 days' where id = '${gone.id}'`);
         const before = q(`select (select count(*) from nest_admin_grants) || '/' || (select count(*) from nest_market where system) || '/' || (select count(*) from nest_market_mudrlant)`);
         ok(psql(dbName, '', path.join(__dirname, '..', 'supabase', 'schema.sql')));
         assert.equal(q(`select (select count(*) from nest_admin_grants) || '/' || (select count(*) from nest_market where system) || '/' || (select count(*) from nest_market_mudrlant)`), before);
+        assert.equal(q(`select coalesce(ends_at::text, 'bez') from nest_market where id = '${old.id}'`), 'bez', 'živá pevná cena je teď bez omezení');
+        assert.notEqual(q(`select coalesce(ends_at::text, 'bez') from nest_market where id = '${gone.id}'`), 'bez', 'propadlá se neoživí');
+        assert.ok(list(id(6)).rows.some(r => r.id === old.id));
+        assert.ok(!list(id(6)).rows.some(r => r.id === gone.id));
         assert.ok(Number(q(`select schema_version()`)) >= 60, 'schéma s dárky od Mudrlanta (60) nebo novější');
         assert.equal(list(id(6)).rows[0].seller, 'Mudrlant');
         // Nabídka hráče se dál chová postaru (prodávající ji stáhne, v seznamu má své jméno)
@@ -448,6 +464,9 @@ test('social.js: dárek a nabídky od Mudrlanta', async () => {
         assert.deepEqual([o.seller, o.mode, o.cls, o.mine], ['Mudrlant', 'auction', 'super', false]);
         await Social.devMarketSystemOffer({ kind: 'egg', payload: vejce, price: { f: 30 } });
         assert.deepEqual(calls.pop().body, { p_kind: 'egg', p_payload: vejce, p_price: { f: 30 }, p_mode: 'fixed', p_hours: null, p_note: '' });
+        // Pevná cena: platnost se neposílá (je bez časového omezení)
+        await Social.devMarketSystemOffer({ kind: 'egg', payload: vejce, price: { f: 30 }, hours: 24 });
+        assert.equal(calls.pop().body.p_hours, null);
         await assert.rejects(Social.devMarketSystemOffer({ kind: 'egg', payload: vejce, price: { f: 30 }, hours: 400 }), /1 až 336 hodin/);
         reply = () => [200, { grants: [{ id: GID, kind: 'egg', status: 'cancelled', from: 'Mudrlant', system: true, note: '', to: 'Hráč 2', admin: 'Hráč 1', payload: vejce }],
             offers: [{ id: GID, kind: 'egg', cls: 'vzacne', status: 'sold', seller: 'Mudrlant', system: true, price: { f: 30 }, payload: vejce, note: 'x', admin: 'Hráč 1', buyer: 'Hráč 3' }],
