@@ -140,7 +140,11 @@ test('vlajka státu na vlaječce sovy', { skip: !chromium && 'Playwright není n
         assert.equal(await tab.locator('[data-owl-color]').count(), 10);
         assert.equal(await tab.locator('#status-icon-slot [data-owl-layer][src="icons/doplnky/vlajka.webp"]').count(), 1);
         assert.deepEqual(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.look'))).acc.hand, { id: 'vlajka', color: 'original' });
-        assert.ok(wikimedia.length > 0 && wikimedia.every(url => WIKIMEDIA.test(url)), 'jen miniatury z upload.wikimedia.org');
+        // Vlajky na vlaječce (Česko, Japonsko) jen jako malé miniatury; obrázky k otázkám (i vlajky), které aplikace chystá dopředu,
+        // mají vlastní velikost
+        const flags = wikimedia.filter(url => /\/Flag_of_(the_Czech_Republic|Japan)\.svg\//.test(url));
+        assert.ok(flags.length >= 2, `vlajky z upload.wikimedia.org: ${JSON.stringify(wikimedia)}`);
+        assert.deepEqual(flags.filter(url => !WIKIMEDIA.test(url)), [], 'vlajky jen jako miniatury z upload.wikimedia.org');
         assert.deepEqual(problems, [], 'bez chyb CSP a skriptů');
         await context.close();
     });
