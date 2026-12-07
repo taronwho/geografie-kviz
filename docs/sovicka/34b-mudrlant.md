@@ -66,8 +66,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka, věci z obchůdku (klepnutí přidá krok, nejvýš 3 druhy), pevná
     cena či dražba (dražba aspoň 10 peříček), platnost v hodinách (prázdné = výchozí serveru), poznámka pro správce, **Vystavit**.
     Přehled: dárky a nabídky po 4 řádcích, u nepřijatého dárku a živé nabídky **Stáhnout**, dole dnešní počty a limity. Chyby
-    serveru se ukážou v okně jako věta. Stažený dárek se ukáže jako Staženo, i když `cleanGift` v `social.js` stav `cancelled`
-    nezná a vrací `sent`.
+    serveru se ukážou v okně jako věta. Stažený dárek se ukáže jako Staženo (`cleanGift` v `social.js` stav `cancelled` drží,
+    dřív ho měnil na `sent`).
   - **Poslat do mého účtu** (zkouška): ve Vývojáři během zkoušky výběr z tvorů, vajec a karet zkušebního Hnízda (`Nest.mudrlantItems`)
     a tlačítko **Poslat do mého účtu**. `Nest.mudrlantItem` vezme obsah bez údajů o péči, darech, burze a místě (u karty tvora bez
     `kr.b`, `kr.g`), mladému nechá růst, vejci smaže `hatched`. Pošle se `devNestGrant` s poznámkou „Ze zkoušky“ do vlastního účtu,
