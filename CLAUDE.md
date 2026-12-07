@@ -31,7 +31,7 @@ Body obnovy:
 - `668d19d` (7. 12. 2026): nasazené rozdělení velkých souborů, dárek od Mudrlanta na serveru a série s ochranou (schéma 61, PR #323, živě `mudrlant-668d19d`).
 
 ## Testy
-- Testy logiky (vše kromě `tests/e2e-*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e- | grep -v /sql-)`.
+- Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
 - Prohlížečové testy (`tests/e2e-*`): jen ty, které se změny týkají, nejvýš dva soubory souběžně; velký `tests/e2e-nest.test.js` samostatně. Celá sada před nasazením.
 - Prohlížečové testy nesmí běžet u víc agentů zároveň (4 jádra, souběh dělá falešné pády na časový limit). Pád, který samostatně projde, je nestabilita testu, ne chyba.
 - Známé dlouhodobé selhání: `nest.test.js` „zkušební režim: snímek obsahuje Hnízdo…“.
