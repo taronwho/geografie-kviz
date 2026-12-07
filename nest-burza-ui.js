@@ -110,7 +110,7 @@
     // místě, kde kód dřív byl): ctx dává pomocníky a kroky ovladače, sdílený stav (prof) se čte i zapisuje přes ctx.
     const createFlows = (ctx) => {
         const {
-            BalicekUi, BTN, BTN_SOFT, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
+            BalicekUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
             shortDate, thumb, today, openStyles, render
         } = ctx;
         // ----- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): jen když jsou zapnuté (Nest.TRADE_ON, ve vývojářském režimu na zkoušku).
@@ -1061,7 +1061,7 @@
             const b = { tab: BurzaUi.TAB_IDS.includes(tab) ? tab : 'buy', friends: BurzaUi.subOf('friends', opts.friends), hist: BurzaUi.subOf('hist', opts.hist), fpage: 0, pick: null };
             burza = b;
             scrollMem = { key: '', main: null };
-            market = { cls: '', page: 0, list: null, mine: null, hist: null, busy: '', error: '', down: false, buy: null, bid: null };
+            market = { cls: '', q: '', afford: false, seq: 0, page: 0, list: null, mine: null, hist: null, busy: '', error: '', down: false, buy: null, bid: null };
             trades = { data: null, cdata: null, page: 0, busy: '', error: '', pick: null };
             inbox = { data: null, page: 0, busy: '', error: '' };
             drawBurza();
@@ -1132,8 +1132,58 @@
             const row = b.tab === 'friends' ? BurzaUi.subHtml('friends', b.friends, counts) : b.tab === 'hist' ? BurzaUi.subHtml('hist', b.hist) : (part.row || '');
             // Klíč posunu: záložka, přepínač, filtr a stránka (jiný klíč = seznam nahoře)
             const page = b.tab === 'friends' ? (b.friends === 'gifts' ? inbox.page : trades.page) : b.tab === 'hist' && b.hist === 'friends' ? b.fpage : market.page;
-            const key = `main|${b.tab}|${b.tab === 'friends' ? b.friends : b.tab === 'hist' ? b.hist : ''}|${b.tab === 'buy' ? market.cls : ''}|${page}`;
-            burzaDialog('Burza', BurzaUi.frameHtml({ tab: b.tab, row, body: part.body, foot: part.foot || '', actions: part.actions || '', counts: { mine: counts.mine, friends: counts.trades + counts.gifts } }), onBurza, key);
+            const key = `main|${b.tab}|${b.tab === 'friends' ? b.friends : b.tab === 'hist' ? b.hist : ''}|${b.tab === 'buy' ? `${market.cls}|${filterSig(market)}` : ''}|${page}`;
+            const html = BurzaUi.frameHtml({ tab: b.tab, row, body: part.body, foot: part.foot || '', actions: part.actions || '', counts: { mine: counts.mine, friends: counts.trades + counts.gifts } });
+            if (b.tab === 'buy' && patchBuy(html, key)) return;
+            wireFilter(burzaDialog('Burza', html, onBurza, key));
+        };
+        // ----- Hledání a Jen co si můžu dovolit v Nabídkách (nest-burza-filtr-ui.js, filtruje server: nest_market_find, blok 66). Pole se při psaní
+        // nepřekresluje (na telefonu by zmizela klávesnice): když už okno ukazuje Nabídky, vymění se jen ostatní části okna (patchBuy).
+        // Hledá se 300 ms po posledním písmenu (Enter hned), změna filtru vrací na první stránku.
+        const filterSig = (box) => (BurzaFiltr ? `${BurzaFiltr.words(box.q).join(' ')}|${box.afford ? 1 : 0}` : '');
+        let filterTimer = null;
+        const refilter = () => {
+            clearTimeout(filterTimer);
+            const box = market;
+            if (!box || !burza || burza.tab !== 'buy' || filterSig(box) === box.sig) return;
+            box.page = 0; box.error = '';
+            loadMarketList(box);
+        };
+        const wireFilter = (overlay) => {
+            const row = overlay && overlay.querySelector ? overlay.querySelector('[data-burza-main] [data-market-search]') : null;
+            if (!row || !BurzaFiltr) return;
+            const q = row.querySelector('[data-market-q]');
+            const af = row.querySelector('[data-market-afford]');
+            q.addEventListener('input', () => { if (market) market.q = BurzaFiltr.cleanQ(q.value); clearTimeout(filterTimer); filterTimer = setTimeout(refilter, 300); });
+            q.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); refilter(); } });
+            af.addEventListener('change', () => { if (market) market.afford = af.checked; refilter(); });
+        };
+        // Okno už ukazuje Nabídky: vymění se všechno kromě řádku s hledáním (zůstane zaměřené i s rozepsaným textem)
+        const patchBuy = (html, key) => {
+            if (typeof document === 'undefined' || !BurzaFiltr) return false;
+            const overlay = document.getElementById('dialog-overlay');
+            const old = overlay ? overlay.querySelector(':scope > .hn-burza-panel [data-burza-main][data-burza="buy"]') : null;
+            const keep = old ? old.querySelector(':scope > [data-market-search]') : null;
+            if (!keep) return false;
+            const tpl = document.createElement('template');
+            tpl.innerHTML = html;
+            const fresh = tpl.content.querySelector('[data-burza-main]');
+            const kids = fresh ? [...fresh.children] : [];
+            const at = kids.findIndex(el => el.matches('[data-market-search]'));
+            if (at < 0) return false;
+            const oldList = old.querySelector('[data-burza-scroll]');
+            const top = oldList ? oldList.scrollTop : 0;
+            for (const el of [...old.children]) if (el !== keep) el.remove();
+            for (const el of kids.slice(0, at)) old.insertBefore(el, keep);
+            for (const el of kids.slice(at + 1)) old.appendChild(el);
+            const af = keep.querySelector('[data-market-afford]');
+            if (af) af.checked = Boolean(market && market.afford);
+            if (deps.renderIcons) deps.renderIcons(old);
+            if (KartaUi) KartaUi.paint(overlay);
+            const list = old.querySelector('[data-burza-scroll]');
+            if (list) list.scrollTop = key === scrollMem.key ? top : 0;
+            scrollMem.key = key;
+            return true;
         };
         // Historie › Kamarádi: dárky a výměny za posledních 60 dní ze stažených dat (nest-burza-ui.js friendHistory)
         const friendHistPart = () => {
@@ -1232,10 +1282,17 @@
             const api = tradeApi();
             if (!api) return;
             box.list = null;
+            // Pořadí odpovědí: platí jen ta poslední (při psaní do hledání jich může běžet víc)
+            const seq = (box.seq || 0) + 1;
+            box.seq = seq;
+            box.sig = filterSig(box);
             if (burzaMain()) drawBurza();
             let list = null;
-            try { list = await api.marketList({ cls: box.cls, page: box.page }); } catch (e) { box.error = (e && e.message) || 'Nabídky se nepodařilo načíst.'; }
-            if (market !== box) return;
+            let error = '';
+            const find = BurzaFiltr ? BurzaFiltr.queryOf(Nest, load(), box) : null;
+            try { list = await api.marketList({ cls: box.cls, page: box.page, find }); } catch (e) { error = (e && e.message) || 'Nabídky se nepodařilo načíst.'; }
+            if (market !== box || box.seq !== seq) return;
+            if (error) box.error = error;
             box.list = list || { rows: [], total: 0, size: LIST_PAGE };
             if (burzaMain()) drawBurza();
         };
@@ -1252,7 +1309,8 @@
             box.hist = hist;
             if (burzaMain()) drawBurza();
         };
-        const marketRows = (box) => (box.list ? box.list.rows : []).map(row => ({ row, view: rowView(row) })).filter(item => item.view && Nest.cleanPrice(item.row.price));
+        // Starší databáze (bez nest_market_find, list.local): hledání a Jen co si můžu dovolit filtrují jen stránku, kterou server poslal
+        const marketRows = (box) => (box.list ? (box.list.local && BurzaFiltr ? BurzaFiltr.filterRows(Nest, load(), box.list.rows, box) : box.list.rows) : []).map(row => ({ row, view: rowView(row) })).filter(item => item.view && Nest.cleanPrice(item.row.price));
         // Moje: moje živé nabídky (tvor z vlastní vzpomínky i se jménem, jinak z kopie na serveru) a dražby, do kterých jsem přihodil
         const myRows = (box) => {
             const state = load();
@@ -1281,11 +1339,13 @@
                         ? `<button type="button" data-market-bid="${esc(row.id)}" ${box.busy || row.leading ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem] shrink-0"><i data-lucide="${row.leading ? 'crown' : 'hammer'}" class="h-4 w-4"></i>${row.leading ? 'Vedeš' : 'Přihodit'}</button>`
                         : `<button type="button" data-market-take="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem] shrink-0"><i data-lucide="check" class="h-4 w-4"></i>Koupit</button>`}</div>
                 </div>`;
+                const filtered = Boolean(BurzaFiltr && BurzaFiltr.active(box));
                 const body = box.error ? giftNote(box.error, 'data-market-error') : box.list === null ? loading('Načítám nabídky')
-                    : !items.length ? BurzaUi.emptyHtml('buy', box.cls ? 'Tady teď nikdo nic neprodává.' : 'Na burze teď nikdo nic neprodává. Zkus to později.', 'data-market-empty')
+                    : !items.length ? BurzaUi.emptyHtml('buy', filtered ? BurzaFiltr.EMPTY : box.cls ? 'Tady teď nikdo nic neprodává.' : 'Na burze teď nikdo nic neprodává. Zkus to později.', `data-market-empty${filtered ? ' data-market-nofind' : ''}`) + (pages > 1 ? pager(box.page, pages, 'data-market-page') : '')
                         : `<div data-market-list class="flex flex-col gap-1.5">${items.map(card).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
                 const held = Nest.heldFeathers(state);
-                return { row: chips, body: `<div data-market="buy" class="flex flex-col gap-1.5">${body}</div>`, foot: held ? foot(`V příhozech máš ${feathersText(held)}.`) : '' };
+                const note = [held ? `V příhozech máš ${feathersText(held)}.` : '', filtered && box.list && box.list.local ? 'Hledá se jen na této stránce.' : ''].filter(Boolean).join(' ');
+                return { row: `${chips}${BurzaFiltr ? BurzaFiltr.rowHtml(box) : ''}`, body: `<div data-market="buy" class="flex flex-col gap-1.5">${body}</div>`, foot: note ? foot(note) : '' };
             }
             if (which === 'mine') {
                 const items = myRows(box);

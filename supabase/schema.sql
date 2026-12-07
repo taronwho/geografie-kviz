@@ -12890,6 +12890,71 @@ revoke all on function public.nest_market_list(text, integer), public.nest_marke
 grant execute on function public.nest_market_list(text, integer), public.nest_market_history(integer) to authenticated;
 -- ===== 65: Burza po 20 záznamech na stránku — KONEC BLOKU =====
 
+-- ===== 66: Hledání a Jen co si můžu dovolit v Burze (docs/sovicka/34-burza.md) — ZAČÁTEK BLOKU =====
+-- Přání hráče (7. 12. 2026): „V burze by měl být filtr vyhledávání a možnost zatrhnout, zobrazit jen ty které si hráč může dovolit.“
+-- Nabídky se stránkují na serveru (po 20), proto filtruje server: nest_market_find je nest_market_list (blok 65) s filtrem p_find.
+-- Názvy tvorů, vajec a předmětů zná jen aplikace, proto hledaný text přeloží na seznamy id (nest-burza-filtr-ui.js queryOf):
+--   q: true (hledá se), sp: druhy (tvor a mladý tvor podle payload.c.sp, karta podle payload.k.sp), eg: vejce podle názvu ('tvar'
+--   u super vajec, 'tvar~barva' u ostatních; tvor ve vejci se neprozradí), i: předměty v ceně, k: druh nabídky (egg, karta, mlady).
+--   af: zásoba hráče { f, i } z aplikace (bez blokovaných příhozů): jen nabídky, na které má. Pevná cena: celá cena; dražba: nejmenší
+--   další příhoz (jako nest_market_bid) a věci z vyvolávací ceny; dražba, ve které hráč vede, zůstává.
+-- Filtr jen zužuje seznam, koupi a příhoz dál hlídá server sám. nest_market_list zůstává pro starší aplikaci; aplikace se starší
+-- databází (bez nest_market_find) filtruje jen stránku, kterou dostala. Jde spustit opakovaně.
+
+-- Seznam id z JSON pole (cizí vstup): jen platné tvary, nejvýš p_max
+create or replace function public.nest_market_ids(v jsonb, p_max integer) returns text[]
+language sql immutable set search_path = public as $$
+    select coalesce(array(select x from jsonb_array_elements_text(case when jsonb_typeof(v) = 'array' then v else '[]'::jsonb end) x
+        where x ~ '^[a-z0-9-]{1,40}(~[a-z0-9-]{1,40})?$' limit greatest(0, p_max)), '{}'::text[])
+$$;
+revoke all on function public.nest_market_ids(jsonb, integer) from public, anon, authenticated;
+
+-- Nabídky na burze s hledáním a Jen co si můžu dovolit: { rows, total (po filtru), size }
+create or replace function public.nest_market_find(p_cls text, p_page integer, p_find jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); size integer := 20; page integer := greatest(0, least(coalesce(p_page, 0), 1000));
+    q boolean; sp text[]; eg text[]; it text[]; kd text[]; af boolean; af_f numeric; af_i jsonb;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_cls is not null and p_cls not in ('bezne', 'vzacne', 'super', 'season', 'legend', 'karta') then raise exception 'Neplatná vzácnost.' using errcode = '22023'; end if;
+    if p_find is not null and (jsonb_typeof(p_find) <> 'object' or octet_length(p_find::text) > 32768) then raise exception 'Neplatné hledání.' using errcode = '22023'; end if;
+    q := coalesce(p_find -> 'q' = 'true'::jsonb, false);
+    sp := public.nest_market_ids(p_find -> 'sp', 300);
+    eg := public.nest_market_ids(p_find -> 'eg', 400);
+    it := public.nest_market_ids(p_find -> 'i', 300);
+    kd := public.nest_market_ids(p_find -> 'k', 4);
+    af := coalesce(jsonb_typeof(p_find -> 'af') = 'object', false);
+    af_f := public.nest_market_num(p_find -> 'af' -> 'f');
+    af_i := public.nest_market_obj(p_find -> 'af' -> 'i');
+    perform public.nest_market_settle();
+    return (with hits as (
+        select m.* from public.nest_market m where public.nest_market_live(m) and m.seller_id is distinct from uid
+            and (p_cls is null or m.cls = p_cls) and not public.is_blocked(uid, m.seller_id)
+            and (not q
+                or m.kind = any (kd)
+                or (m.kind = 'egg' and ((m.payload #>> '{c,eg,s}') = any (eg) or ((m.payload #>> '{c,eg,s}') || '~' || (m.payload #>> '{c,eg,c}')) = any (eg)))
+                or (m.kind = 'karta' and (m.payload #>> '{k,sp}') = any (sp))
+                or (m.kind not in ('egg', 'karta') and (m.payload #>> '{c,sp}') = any (sp))
+                or exists (select 1 from jsonb_object_keys(public.nest_market_obj(m.price -> 'i')) x where x = any (it)))
+            and (not af
+                or (m.mode = 'auction' and m.bidder_id is not distinct from uid)
+                or ((case when m.mode = 'auction'
+                        then least(1000000, case when m.bid_f > 0 then m.bid_f + greatest(10, ceil(m.bid_f * 5 / 100.0)::integer) else greatest(m.price_f, 10) end)
+                        else public.nest_market_num(m.price -> 'f') end) <= af_f
+                    and not exists (select 1 from jsonb_each(public.nest_market_obj(m.price -> 'i')) e
+                        where public.nest_market_num(af_i -> e.key) < public.nest_market_num(e.value))))
+    )
+    select jsonb_build_object(
+        'rows', coalesce((select jsonb_agg(public.nest_market_json(s, uid) order by s.created_at desc, s.id) from (
+            select * from hits h order by h.created_at desc, h.id offset page * size limit size) s), '[]'::jsonb),
+        'total', (select count(*) from hits),
+        'size', size));
+end;
+$$;
+revoke all on function public.nest_market_find(text, integer, jsonb) from public, anon;
+grant execute on function public.nest_market_find(text, integer, jsonb) to authenticated;
+-- ===== 66: Hledání a Jen co si můžu dovolit v Burze — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -12908,7 +12973,8 @@ grant execute on function public.nest_market_list(text, integer), public.nest_ma
 -- 64: balíček od Mudrlanta (druh dárku 'balicek': peříčka a předměty z Hnízda; nest_admin_box, nest_admin_item_ids, dev_nest_grant)
 --     a cena na Burze z jakýchkoli předmětů Hnízda, nejvýš 6 druhů (nest_market_price podle nest_admin_item_ids).
 -- 65: Burza po 20 záznamech na stránku (nest_market_list a nest_market_history vrací size 20, dřív 2 a 4); seznam se v okně posouvá.
+-- 66: hledání a Jen co si můžu dovolit v Burze (nest_market_find: nabídky s filtrem p_find, stránkování po filtru; nest_market_ids).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 65 $$;
+language sql immutable as $$ select 66 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

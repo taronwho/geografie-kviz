@@ -4007,6 +4007,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-burza-chip { color: var(--hn-ink-2); }
 .hn-burza-empty { flex: 1 1 auto; max-height: 13rem; }
 .hn-burza-menu { -webkit-tap-highlight-color: transparent; }
+/* Hledání a Jen co si můžu dovolit nad Nabídkami (nest-burza-filtr-ui.js): pole a zaškrtávátko v barvách Hnízda */
+.hn-burza-q { color-scheme: light; }
+.hn-burza-q::placeholder { color: var(--hn-ink-2); opacity: 0.85; font-weight: 600; }
+.hn-burza-q:focus-visible, .hn-burza-check:focus-visible { outline: 2px solid var(--hn-accent); outline-offset: 1px; }
+.hn-burza-check { accent-color: var(--hn-accent); color-scheme: light; }
+@media (prefers-color-scheme: dark) { .hn-burza-q, .hn-burza-check { color-scheme: dark; } }
 /* Nízký displej (360 × 640): menší pruh a záložky, ať je pro seznam víc místa */
 @media (max-height: 700px) {
     .hn-burza-hero { height: 3.5rem; }
