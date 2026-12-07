@@ -1314,6 +1314,37 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         db.force.push('capture');
         await tab.click('[data-cq-sheet] [data-cq="attack"]');
     };
+    // Území, kde Mudrlant opravdu složí otázku přes celou obrazovku v dané formě. Otázka se chystá už při otevření listu území
+    // (conquest-ui prepare), takže se kandidáti zkoušejí bez tahu a zaútočí se na první s plnou otázkou. Kterou položku území dostane,
+    // určují data témat: od 23. 11. 2026 (národní parky v Zeměpisu) padne u Rakouska národní park, jehož nesprávné možnosti nejdou
+    // rozlišit, a přijde místní otázka. Vrací { territory, right } (right = index správné možnosti)
+    const fullAttack = async (tab, db, form, candidates) => {
+        await tab.evaluate(() => {
+            const C = window.MudrlantConquest;
+            if (C.testProbe) return;
+            const orig = C.prepareQuestion;
+            C.prepareQuestion = (opts) => orig(opts).then((question) => {
+                window.cqProbe = { form: question && question.content ? question.form : null, right: question ? question.choices.findIndex(choice => choice && choice.correct === true) : -1 };
+                return question;
+            });
+            C.testProbe = true;
+        });
+        for (const territory of candidates) {
+            await tab.evaluate((value) => { window.MUDRLANT_CONQUEST_ONLY = value; window.cqProbe = null; }, form);
+            await tapTerritory(tab, territory);
+            await tab.waitForSelector('[data-cq-sheet] [data-cq="attack"]');
+            await tab.waitForFunction(() => window.cqProbe, null, { timeout: 20000 });
+            const probe = await tab.evaluate(() => window.cqProbe);
+            if (probe.form === form) {
+                db.force.push('capture');
+                await tab.click('[data-cq-sheet] [data-cq="attack"]');
+                return { territory, right: probe.right };
+            }
+            await tab.click('[data-cq-sheet] [data-cq="sheet-close"]');
+            await tab.waitForSelector('[data-cq-sheet] [data-cq="attack"]', { state: 'detached' });
+        }
+        throw new Error(`žádné z území ${candidates.join(', ')} nemá otázku Mudrlanta ve formě ${form}`);
+    };
     // Odpověď a konec tahu (dobytí: vlaječka se zapíchne, další klepnutí na mapu už jde)
     const answerCapture = async (tab, index, territory) => {
         await tab.click(`[data-cq-answer="${index}"]`);
@@ -1323,13 +1354,15 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
     for (const [width, height, colorScheme] of [[360, 640, 'light'], [390, 780, 'dark']]) {
         await t.test(`otázka Mudrlanta ${width}×${height} (${colorScheme === 'dark' ? 'tmavý' : 'světlý'} režim): popis se zakrytým názvem, fakta a obrázek přes celou obrazovku hry, záhlaví „Útok na…“, vejde se bez posouvání, odpověď`, async () => {
             const { db, context, tab, log } = await openRunning({ viewport: { width, height }, colorScheme, only: 'text', wiki: 'article' });
-            // Popis: Rakousko (neutrální, bez opevnění)
-            await attackWith(tab, db, 'Q40', null);
+            // Popis, fakta a obrázek na sousedech Česka a Slovenska (neutrální, bez opevnění): území s plnou otázkou v dané formě
+            const near = ['Q40', 'Q36', 'Q28', 'Q212'];
+            const names = { Q40: 'Rakousko', Q36: 'Polsko', Q28: 'Maďarsko', Q212: 'Ukrajinu' };
+            const text = await fullAttack(tab, db, 'text', near);
             await tab.waitForSelector('[data-cq-full] [data-cq-qtext]', { timeout: 20000 });
-            assert.equal((await tab.textContent('[data-cq-full] h2')).trim(), 'Útok na Rakousko');
+            assert.equal((await tab.textContent('[data-cq-full] h2')).trim(), `Útok na ${names[text.territory]}`);
             assert.equal(await tab.locator('[data-cq-full] [aria-label="Obtížnost 1 ze 3"]').count(), 1, 'hvězdy obtížnosti');
             assert.match(await tab.textContent('[data-cq-full] [data-cq-qtext]'), /„\[\*\*\*\] je velmi známé místo nebo osobnost/);
-            assert.doesNotMatch(await tab.textContent('[data-cq-full] [data-cq-qtext]'), /Rakousko je velmi/);
+            assert.doesNotMatch(await tab.textContent('[data-cq-full] [data-cq-qtext]'), /[^\]] je velmi známé/, 'název je zakrytý');
             assert.equal(await tab.locator('[data-cq-full] [data-cq-answer]').count(), 4);
             assert.match(await tab.textContent('[data-cq-full] p'), /\?$/);
             // Po vyjetí listu (animace cq-sheet-in)
@@ -1339,20 +1372,20 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 }, 'stránka se neposouvá');
             const scroll = await tab.evaluate(() => { const box = document.querySelector('[data-cq-qtext]'); return getComputedStyle(box).overflowY; });
             assert.equal(scroll, 'auto', 'popis se posouvá ve svém rámečku');
-            await answerCapture(tab, 0, 'Q40');
+            await answerCapture(tab, 0, text.territory);
             assert.equal(await tab.locator('[data-cq-full]').count(), 0, 'po odpovědi zpět na mapu');
             assert.equal(await tab.evaluate(() => document.querySelector('[data-cq-sheet]').classList.contains('top-0')), false);
-            // Fakta: Polsko
-            await attackWith(tab, db, 'Q36', 'facts');
+            // Fakta
+            const facts = await fullAttack(tab, db, 'facts', near.filter(id => id !== text.territory));
             await tab.waitForSelector('[data-cq-full] dl', { timeout: 20000 });
             assert.ok(await tab.locator('[data-cq-full] .cq-fact').count() >= 2, 'aspoň dvě fakta');
-            assert.equal((await tab.textContent('[data-cq-full] h2')).trim(), 'Útok na Polsko');
+            assert.equal((await tab.textContent('[data-cq-full] h2')).trim(), `Útok na ${names[facts.territory]}`);
             await tab.waitForTimeout(400);
             await shot(tab, `mudrlant-fakta-${width}-${colorScheme}`);
             assert.deepEqual(await fullFits(tab, height), { top: true, bottom: true, answers: true, over: 0, game: 0 }, 'fakta se vejdou');
-            await answerCapture(tab, 1, 'Q36');
-            // Obrázek: Maďarsko
-            await attackWith(tab, db, 'Q28', 'photo');
+            await answerCapture(tab, 1, facts.territory);
+            // Obrázek
+            const photo = await fullAttack(tab, db, 'photo', near.filter(id => id !== text.territory && id !== facts.territory));
             await tab.waitForSelector('[data-cq-full] .cq-qimg img[src]', { timeout: 20000 });
             // Obrázek je blob: – adresa z Commons (název souboru bývá odpovědí) není v src ani v žádném jiném atributu, alt je obecný
             assert.match(await tab.getAttribute('[data-cq-full] .cq-qimg img', 'src'), /^blob:/);
@@ -1363,22 +1396,25 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             await tab.waitForTimeout(400);
             await shot(tab, `mudrlant-obrazek-${width}-${colorScheme}`);
             assert.deepEqual(await fullFits(tab, height), { top: true, bottom: true, answers: true, over: 0, game: 0 }, 'obrázek se vejde');
-            await tab.click('[data-cq-full] [data-cq-answer="2"]');
+            await tab.click(`[data-cq-full] [data-cq-answer="${photo.right}"]`);
             await tab.waitForFunction(() => document.querySelector('[data-cq-full] .cq-choice-ok') && /Správně/.test(document.querySelector('[data-cq-full]').textContent), null, { timeout: 5000 });
-            await tab.waitForSelector('[data-pin="Q28"].cq-pin-drop', { timeout: 15000 });
-            assert.deepEqual(db.calls.filter(call => call.name === 'conquest_move').map(call => call.body.target), ['Q40', 'Q36', 'Q28']);
+            await tab.waitForSelector(`[data-pin="${photo.territory}"].cq-pin-drop`, { timeout: 15000 });
+            assert.deepEqual(db.calls.filter(call => call.name === 'conquest_move').map(call => call.body.target), [text.territory, facts.territory, photo.territory]);
             // Otázky se v zařízení pamatují podle položky a formy (žádná položka dvakrát)
             const asked = await tab.evaluate(() => Object.values(JSON.parse(localStorage.getItem('mudrlant.conquestAsked')))[0]);
             assert.equal(new Set(asked.a).size, 3);
             assert.deepEqual(asked.f.slice(-3), ['text', 'facts', 'photo']);
-            // Vlajky v možnostech (Slovinsko): čtyři obrázky jako blob:, název souboru („Flag of Slovenia.svg“ = odpověď) v atributech není
-            await attackWith(tab, db, 'Q215', 'flag');
+            // Vlajky v možnostech: čtyři obrázky jako blob:, název souboru („Flag of Slovenia.svg“ = odpověď) v atributech není
+            // (Slovinsko, když už sousedí přes Rakousko či Maďarsko, jinak zbylý soused)
+            const flagAt = [text, facts, photo].some(entry => ['Q40', 'Q28'].includes(entry.territory)) ? 'Q215'
+                : near.find(id => ![text, facts, photo].some(entry => entry.territory === id));
+            await attackWith(tab, db, flagAt, 'flag');
             await tab.waitForFunction(() => document.querySelectorAll('[data-cq-sheet] [data-cq-answer] img[src^="blob:"]:not(.invisible)').length === 4, null, { timeout: 20000 });
             assert.equal(await tab.locator('[data-cq-sheet] [data-cq-answer] img[alt=""]:not([title])').count(), 4, 'bez popisku s názvem');
             assert.deepEqual(await attributeLeaks(tab, ['upload.wikimedia.org', 'Flag_of', 'Flag of', 'Coat_of_arms']), []);
             await tab.waitForTimeout(400);
             await shot(tab, `vlajky-${width}-${colorScheme}`);
-            await answerCapture(tab, 0, 'Q215');
+            await answerCapture(tab, 0, flagAt);
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
             await context.close();
@@ -1630,7 +1666,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             await tab.waitForFunction(() => /Tahy 5\/5/.test(document.getElementById('conquest-card').textContent), null, { timeout: 15000 });
             await tab.click('#conquest-wait [data-action="conquest-play"]');
             await tab.waitForSelector('#conquest-game [data-cq-map] svg');
-            await attackWith(tab, db, 'Q40');
+            await fullAttack(tab, db, 'text', ['Q40', 'Q36', 'Q28', 'Q212']);
             await tab.waitForSelector('[data-cq-full] [data-cq="fifty"]', { timeout: 30000 });
             // Po vyjetí listu (animace cq-sheet-in)
             await tab.waitForTimeout(400);

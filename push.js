@@ -125,23 +125,30 @@
             return { ok: removed };
         };
 
-        // Co hráč chce dostávat (turnaje, výzvy, útoky v Dobývání); starší databáze bez sloupců vrátí null (volby se pak neukážou).
-        // Databáze před schématem 23 nemá push_conquest: turnaje a výzvy se ukážou, conquest je null (dlaždice Dobývání se neukáže).
+        // Co hráč chce dostávat (turnaje, výzvy, útoky v Dobývání, problémy v Hnízdě); starší databáze bez sloupců vrátí null (volby se pak neukážou).
+        // Databáze před schématem 23 nemá push_conquest a před schématem 62 push_hnizdo: chybějící sloupec je null (jeho dlaždice se neukáže).
         const getPrefs = async (userId) => {
             const read = async (columns) => {
                 const rows = await rest('GET', `profiles?id=eq.${encodeURIComponent(userId)}&select=${columns}`);
                 return Array.isArray(rows) && rows[0] ? rows[0] : null;
             };
+            const flag = (row, column) => (column in row ? row[column] !== false : null);
             try {
-                let row;
-                try { row = await read('push_tournament,push_challenge,push_conquest'); } catch (error) { row = await read('push_tournament,push_challenge'); }
-                return row ? { tournament: row.push_tournament !== false, challenge: row.push_challenge !== false, conquest: 'push_conquest' in row ? row.push_conquest !== false : null } : null;
+                let row = null;
+                for (const columns of ['push_tournament,push_challenge,push_conquest,push_hnizdo', 'push_tournament,push_challenge,push_conquest', 'push_tournament,push_challenge']) {
+                    try { row = await read(columns); break; } catch (error) { if (!columns.endsWith('push_challenge')) continue; throw error; }
+                }
+                return row ? { tournament: row.push_tournament !== false, challenge: row.push_challenge !== false, conquest: flag(row, 'push_conquest'), hnizdo: flag(row, 'push_hnizdo') } : null;
             } catch (error) { return null; }
         };
         const savePrefs = async (userId, prefs) => {
             const conquest = typeof prefs.conquest === 'boolean' ? prefs.conquest : null;
-            await rest('PATCH', `profiles?id=eq.${encodeURIComponent(userId)}`, { push_tournament: Boolean(prefs.tournament), push_challenge: Boolean(prefs.challenge), ...(conquest === null ? {} : { push_conquest: conquest }) });
-            return { tournament: Boolean(prefs.tournament), challenge: Boolean(prefs.challenge), conquest };
+            const hnizdo = typeof prefs.hnizdo === 'boolean' ? prefs.hnizdo : null;
+            await rest('PATCH', `profiles?id=eq.${encodeURIComponent(userId)}`, {
+                push_tournament: Boolean(prefs.tournament), push_challenge: Boolean(prefs.challenge),
+                ...(conquest === null ? {} : { push_conquest: conquest }), ...(hnizdo === null ? {} : { push_hnizdo: hnizdo })
+            });
+            return { tournament: Boolean(prefs.tournament), challenge: Boolean(prefs.challenge), conquest, hnizdo };
         };
 
         // Diagnostika pro vývojářský režim: co prohlížeč a server o upozorněních vědí (bez klíčů předplatného; endpoint jen zkráceně)
