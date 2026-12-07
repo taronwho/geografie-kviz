@@ -239,6 +239,7 @@ Nové části schématu (blok „Kvíz dne (schéma 7)“ na konci souboru, pře
     (přezdívka, obrázek, barva, rámeček, titul, sova), mřížku jen moji.
   - `daily_quiz_friends(for_day default null)` – totéž mezi mnou a přijatými přáteli, s počtem přátel.
 - Pomocné funkce `daily_quiz_today()`, `daily_quiz_streaks()`, `daily_quiz_json()` a `daily_quiz_counted()` přes API volat nejde.
+  Série dní počítá od schématu 61 i přes dny zachráněné ochranou série (viz „Série Kvízu dne přes zachráněné dny (schéma 61)“).
 - `export_my_data()` má nově i `kviz_dne`; smazání účtu řádky smaže (cizí klíč na `profiles`).
 
 Hráč bez přihlášení Kvíz dne hraje jen v zařízení (jeden pokus za den a zařízení) a výsledek může sdílet; v pořadí není a vidí „Přihlas se a uvidíš se
@@ -872,3 +873,21 @@ posílá `looks` bez `castles`) a aplikace sadu hradů serveru nepošle; vše os
   „Tenhle hrad ještě nemáš. Vyber jiný.“), správci v `dev_admins` cokoli. Souhrn hry (`conquest_summary`) má u hráčů `castle`, takže stavby
   v jejich stylu vidí na mapě všichni.
 - Testy: `tests/sql-conquest-looks.test.js`, `tests/conquest-looks.test.js`, `tests/conquest.test.js` a `tests/e2e-conquest.test.js`.
+
+## Série Kvízu dne přes zachráněné dny (schéma 61)
+
+**Po aktualizaci spusť znovu celý `supabase/schema.sql` (verze 61).** Dokud ho nespustíš, server počítá sérii Kvízu dne bez ochran
+(den zachráněný ochranou série ji přeruší) a aplikace ukáže svou delší sérii jako dřív; jen milník série pro Ankh vzkříšení může přijít později.
+
+- `daily_quiz_streaks(uid, today)` (blok 61, stejné jméno i výsledek) počítá sérii jako aplikace (`DailyQuiz.streakOf`, `QuizStreak.runsOf`):
+  zachráněný den sérii nepřeruší a do délky se nepočítá. Platí to pro sérii v `daily_quiz_state`, `daily_quiz_start`, `daily_quiz_answer`
+  a `daily_quiz_board` i pro milníky 7, 30, 100 a 365 dní (`conquest_revive_streak`, Ankh vzkříšení). Výsledek není nikdy menší než dřív.
+- Zachráněné dny bere z účtu: `profiles.rewards`, seznamy `frozen` a `frozenQuiz` (`daily_quiz_saved_days`; z každého posledních 90 dnů
+  jako `rewards.js` `parse`). Aplikace je tam zapisuje už od schématu 9, změna aplikace není potřeba. Důvěra je stejná jako u darů z truhly.
+- Proti zneužití (seznam zapsaný přímo do účtu) platí pravidla ochrany z aplikace (`rewards.js` `checkFreeze`): jen den před dneškem,
+  kdy hráč nehrál; chrání se jen série aspoň 3 odehraných dnů (dny ze starého seznamu `frozen` bez téhle podmínky, do 22. 11. 2026 platila
+  jedna ochrana pro všechny série); mezeru překlenou nejvýš 2 zachráněné dny po sobě (víc ochran naráz hráč nemá), delší mezera sérii
+  ukončí (`daily_quiz_bridged`). Série tak roste jen odehranými dny a bez hraní vydrží nejvýš 2 dny.
+- Dobývání (výplň Hvězdná noc a Perníkový hrad, `conquest_look_stats`) bere vedle serverové série i odznaky série `kviz-serie-30`
+  a `kviz-serie-100` z účtu, které aplikace uděluje už podle série se zachráněnými dny; beze změny.
+- Test: `tests/sql-daily-quiz.test.js` (série přes zachráněné dny, shoda s aplikací, pravidla ochrany, Ankh za milník).

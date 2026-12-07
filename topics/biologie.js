@@ -461,7 +461,8 @@
             if (item.c === 'nemoci') return [item.ty, f.grp].filter(Boolean).join(' · ');
             if (isHealth(item)) return item.ty || '';
             if (isBreed(item)) return [item.ty, f.land].filter(Boolean).join(' · ');
-            if (isBody(item)) return [item.ty, f.sys].filter(Boolean).join(' · ');
+            // Vnější části těla nepatří k žádné soustavě: místo soustavy kde v těle jsou (část těla · horní končetina)
+            if (isBody(item)) return [item.ty, f.sys || f.part].filter(Boolean).join(' · ');
             return [f.lat, f.cls].filter(Boolean).join(' · ') || (CATEGORIES.find(category => category.key === item.c) || {}).one || '';
         },
         // Štítek „Žije v Česku“ jen u druhů; čeští lékaři a psychologové mají Česko jako zemi

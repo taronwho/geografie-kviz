@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const C = require('../conquest.js');
+const { readDoc } = require('./docs-read.js');
 
 const ROOT = path.join(__dirname, '..');
 const evropa = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'dobyvani-evropa.json'), 'utf8'));
@@ -167,7 +168,7 @@ test('nápověda: záložka Pomůcky (obě pomůcky, jednou za hru, odkud), bez 
     const icons = fs.readFileSync(path.join(ROOT, 'icons.js'), 'utf8');
     for (const name of [C.ITEMS.extra_move.icon, C.ITEMS.fifty.icon, C.ITEMS.revive.icon, 'shield', 'shield-check', 'info', 'chevron-right']) assert.ok(icons.includes(`"${name}":`), name);
     // Obrázky pomůcek (č. 309 a 310) jsou dodané a zapojené; prompty jsou v docs/OBRAZKY.md
-    const prompts = fs.readFileSync(path.join(ROOT, 'docs', 'OBRAZKY.md'), 'utf8');
+    const prompts = readDoc('OBRAZKY');
     assert.match(prompts, /#### 309\. `tah-navic\.png`/);
     assert.match(prompts, /#### 310\. `pul-na-pul\.png`/);
     assert.match(prompts, /#### 361\. `vzkriseni\.png` – Pomůcka Vzkříšení – ✅ dodáno, zapojeno/);

@@ -8,6 +8,7 @@ const path = require('node:path');
 const Nest = require('../nest.js');
 const Cards = require('../nest-cards.js');
 const Card = require('../nest-card.js');
+const { readSource } = require('./source-read.js');
 
 const ROOT = path.join(__dirname, '..');
 const DAY = '2026-11-20';
@@ -879,7 +880,7 @@ test('rub karty: odhalení přiletí rubem své vzácnosti, kapsa alba bez tvora
     assert.ok(pocket.includes('<span class="hn-card-back hn-card-back-neuveritelna hn-card-back-shine"></span>'));
     assert.ok(Binder.pocketHtml({ key: 'rub|x', label: 'X', tier: '', back: true }, 0).includes('<span class="hn-card-back"></span>'));
     // Album stylů v nest-ui.js bere rub z Cards.backOf (jediné místo výběru)
-    assert.match(fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8'), /back: has \? false : Nest\.Cards\.backOf\(x\.tier\)\.cls/);
+    assert.match(readSource('nest-ui.js'), /back: has \? false : Nest\.Cards\.backOf\(x\.tier\)\.cls/);
 });
 
 test('karta vejce padne hned, jak hráč dá vzácné vejce ze skladu do hnízda (hlášení 2. 12. 2026)', () => {

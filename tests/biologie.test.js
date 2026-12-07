@@ -69,9 +69,10 @@ test('biologie: plemena – nesprávné možnosti stejného druhu, otázka na ze
 test('biologie: lidské tělo – kosti, svaly, orgány a žlázy', () => {
     const body = data.items.filter(item => item.c === 'telo');
     assert.ok(body.length >= 120 && body.length <= 300, `částí těla ${body.length}`);
-    assert.ok(share(body) >= 0.2 && share(body) <= 0.35, `známých ${share(body)}`);
+    // Základní části těla (hlava, ruka, koleno, krev…) jsou známé vždy, ostatní podle známosti
+    assert.ok(share(body) >= 0.2 && share(body) <= 0.45, `známých ${share(body)}`);
     for (const kind of ['kost', 'sval', 'orgán', 'žláza']) assert.ok(body.filter(item => item.ty === kind).length >= 10, `${kind}`);
-    assert.ok(body.every(item => item.f.sys), 'každá část těla má soustavu');
+    assert.ok(body.every(item => item.f.sys || item.ty === 'část těla'), 'každá část těla má soustavu (vnější části těla žádnou)');
     assert.equal(find('Stehenní kost').f.part, 'dolní končetina');
     assert.equal(find('Kyčelní kost').f.part, 'pánev');
     assert.equal(find('Slinivka břišní').f.sys, 'trávicí soustava');
@@ -99,6 +100,46 @@ test('biologie: lidské tělo – nápovědy, latinský název a podobné možno
     // Na řád ani čeleď se u těla a plemen neptáme
     assert.equal(topic.specialQuestion(femur, ctx, rngStartingWith(0.1)), null);
     assert.equal(topic.subtitle(find('Srdce'), ctx), 'orgán · oběhová soustava');
+});
+
+// Základní části těla (zadání 23. 11.: páteř, koleno, krev, ruka, noha, zuby, vlasy, loket, rameno a další zjevné části):
+// scripts/lib/biologie-extra.mjs BASIC_BODY, přestaví je node scripts/build-biologie.mjs --telo
+test('biologie: lidské tělo – základní části těla, bez synonym a obecných pojmů', () => {
+    const body = data.items.filter(item => item.c === 'telo');
+    const basic = ['Páteř', 'Koleno', 'Krev', 'Ruka', 'Noha', 'Zub', 'Vlas', 'Loket', 'Rameno', 'Prst', 'Krk', 'Záda', 'Hlava', 'Obličej', 'Trup',
+        'Hrudník', 'Břicho', 'Paže', 'Stehno', 'Kotník', 'Pata', 'Chodidlo', 'Dlaň', 'Zápěstí', 'Kůže', 'Srdce', 'Plíce', 'Mozek', 'Oko', 'Ucho', 'Nos',
+        'Jazyk', 'Žaludek', 'Játra', 'Ledvina'];
+    for (const name of basic) assert.equal(find(name).k, 1, `${name} má být známé (Základní)`);
+    // Vnější části těla: druh „část těla“, bez soustavy, místo v těle (u hlavy, krku a trupu žádné – prozradilo by odpověď)
+    const outer = body.filter(item => item.ty === 'část těla');
+    assert.ok(outer.length >= 20, `vnějších částí ${outer.length}`);
+    assert.ok(outer.every(item => !item.f.sys && (item.g || []).includes('casti-tela')));
+    assert.equal(find('Koleno').f.part, 'dolní končetina');
+    assert.equal(find('Loket').f.part, 'horní končetina');
+    assert.equal(find('Hlava').f.part, undefined);
+    assert.equal(topic.subtitle(find('Ruka'), ctx), 'část těla · horní končetina');
+    assert.equal(topic.subtitle(find('Hlava'), ctx), 'část těla');
+    // Páteř je kost (jako lebka), krev tkáň oběhové soustavy, vlas kožní útvar (jako nehet); kotník má článek Hlezenní kloub
+    assert.ok(inCollection('kosti').includes('Páteř'));
+    assert.deepEqual([find('Krev').ty, find('Krev').f.sys], ['tkáň', 'oběhová soustava']);
+    assert.equal(find('Vlas').f.sys, 'kožní soustava');
+    assert.equal(find('Kotník').t, 'Hlezenní kloub');
+    assert.equal(find('Pata').f.lat, 'calx', 'pata není talus (hlezenní kost)');
+    assert.equal(find('Rameno').f.lat, undefined, 'rameno „umerus“ by se pletlo s pažní kostí (humerus)');
+    // Okruhy „Kosti a svaly…“ jen s kostmi a svaly
+    assert.ok(!inCollection('koncetiny').includes('Ruka') && !inCollection('lebka').includes('Obličej'));
+    assert.ok(inCollection('casti-tela').includes('Ruka') && !inCollection('casti-tela').includes('Srdce'));
+    // Žádná synonyma ani nadřazené pojmy (noha = dolní končetina, obličej = tvář, palec je prst) a žádné obecné pojmy
+    const lower = new Set(body.map(item => item.n.toLocaleLowerCase('cs')));
+    for (const name of ['horní končetina', 'dolní končetina', 'lidská noha', 'tvář', 'hrudní koš', 'palec', 'vlasy', 'zuby', 'kost', 'sval', 'kloub', 'kostra', 'lidská kostra']) {
+        assert.ok(!lower.has(name), `${name} v těle nemá být`);
+    }
+    // K vnější části těla jiné vnější části, nejlépe ze stejné končetiny; nikdy kost či sval toho jména (loket – loketní kost)
+    for (const seed of ['a', 'b', 'c']) {
+        const elbow = wrongChoices(find('Loket'), seed);
+        assert.ok(elbow.every(other => other.ty === 'část těla' && other.f.part === 'horní končetina'), elbow.map(other => other.n).join(', '));
+        assert.ok(wrongChoices(find('Krev'), seed).every(other => other.c === 'telo'));
+    }
 });
 
 // Houby s běžným (často cizím) jménem, které se liší od vědeckého druhového názvu (hlášení hráče 2. 12. 2026: psaná odpověď

@@ -3,13 +3,15 @@
 // Úrovně obtížnosti (Základní / Mudrlant / Expert) podle jazykových verzí a návštěvnosti článků na české Wikipedii
 // v každém okruhu zvlášť určí scripts/lib/biologie-levels.mjs. Oblast „člověk a zdraví“ (nemoci, lékařství, slavní lékaři, psychologie)
 // sestaví scripts/lib/biologie-zdravi.mjs – samotnou ji doplní či obnoví node scripts/build-biologie.mjs --zdravi (ostatní kategorie
-// v data/biologie.json zůstanou beze změny; celý build potřebuje návštěvnost české Wikipedie).
+// v data/biologie.json zůstanou beze změny; celý build potřebuje návštěvnost české Wikipedie). Samotné lidské tělo (části těla, jejich
+// okruhy a úrovně) přestaví node scripts/build-biologie.mjs --telo – ostatní kategorie zůstanou beze změny.
 // Spuštění: npm run build:biologie (s BUILD_CACHE=složka jde pravidla ladit bez opakovaného stahování)
 import { readFileSync, existsSync } from 'node:fs';
 import { qlever, id, values, imageFields, compact, cached, inBatches, writeTopic, sleep } from './lib/wikidata.mjs';
-import { buildBreeds, buildBody, EXTRA_COLLECTIONS } from './lib/biologie-extra.mjs';
+import { buildBreeds, buildBody, EXTRA_COLLECTIONS, BODY_COLLECTIONS } from './lib/biologie-extra.mjs';
 import { assignLevels, czechPageviews, levelSummary } from './lib/biologie-levels.mjs';
 import { buildHealth, HEALTH_CATEGORIES, HEALTH_COLLECTIONS } from './lib/biologie-zdravi.mjs';
+import { addArticleTargets } from './lib/clanky.mjs';
 
 // Položky oblasti „člověk a zdraví“, které už v tématu jsou, zůstávají (postup hráčů), i když by je limit už nevzal
 const PUBLISHED_FILE = new URL('../data/biologie.json', import.meta.url);
@@ -144,6 +146,64 @@ const BODY_KNOWN = 0.23;
 const IUCN = {
     Q211005: 'LC', Q719675: 'NT', Q278113: 'VU', Q11394: 'EN', Q219127: 'CR', Q239509: 'EW', Q237350: 'EX', Q3245245: 'DD'
 };
+
+// Plemena a lidské tělo: okruhy podle vlastních pravidel (ne podle předků ve stromu taxonů) a pomocná data pro úrovně.
+// Známé vždy: nejznámější česká plemena a základní části těla (u těla build předem označí jako známé jen je)
+const prepareExtraItem = (item) => {
+    const groups = EXTRA_COLLECTIONS.filter(collection => collection.test(item)).map(collection => collection.id);
+    if (groups.length) item.g = groups;
+    item._ = { sl: item.sl, pool: item.c === 'plemena' ? `plemena|${item.f.kind}` : item.c, fixed: (item.czb === 1 || item.c === 'telo') && item.k === 1 };
+    delete item.sl; delete item.fg; delete item.czb;
+};
+
+// Úrovně obtížnosti (Základní / Mudrlant / Expert): položky mají item._ = { sl, pool, fixed }; spodní hranice známých platí
+// v okruzích (collections s aspoň pěti položkami) i v kategoriích
+const assignBiologyLevels = async (items, collections) => {
+    // Návštěvnost článku i přesměrování z českého jména (článek Čichový orgán – lidé hledají „Nos“)
+    const pageviews = await czechPageviews([...items.map(item => item.t), ...items.filter(item => item.n !== item.t).map(item => item.n)]);
+    for (const item of items) item._.pv = pageviews[item.t] + (item.n !== item.t ? pageviews[item.n] || 0 : 0);
+    const levelGroups = [
+        ...collections.map(collection => ({ id: collection.id, members: items.filter(item => (item.g || []).includes(collection.id)) }))
+            .filter(group => group.members.length >= 5),
+        ...[...new Set(items.map(item => item.c))].map(key => ({ id: `kategorie ${key}`, members: items.filter(item => item.c === key) }))
+    ];
+    // Lidské tělo: známé části podle pořadí známosti (jazykové verze i návštěvnost), ne jen podle jazykových verzí
+    const promoted = assignLevels(items, { groups: levelGroups, knownShare: pool => pool === 'telo' ? BODY_KNOWN : 0,
+        ceiling: item => item._.pct <= PROMOTE_PCT || (item._.pv || 0) >= PROMOTE_PV });
+    console.log(`Povýšeno na známé kvůli okruhům: ${promoted.length}`);
+    for (const key of [...new Set(items.map(item => item.c))]) console.log('  ' + levelSummary(key, items.filter(item => item.c === key)));
+    console.log('  ' + levelSummary('celkem', items));
+    for (const item of items) delete item._;
+};
+
+// --- Jen lidské tělo (--telo): kategorie telo se přestaví na stejném místě (za plemeny), okruhy těla také ---
+if (process.argv.includes('--telo')) {
+    const others = PUBLISHED.items.filter(item => item.c !== 'telo');
+    // Místo kategorie: kde byla, jinak před oblastí člověk a zdraví
+    const found = PUBLISHED.items.findIndex(item => item.c === 'telo');
+    const start = found >= 0 ? found : Math.max(0, PUBLISHED.items.findIndex(item => HEALTH.has(item.c)));
+    // Jako v celém buildu: tělo nevezme id ani jméno organismu či plemene (oblast člověk a zdraví se staví až po něm)
+    const body = await buildBody({ takenIds: new Set(others.map(item => item.q)), takenNames: new Set(others.filter(item => !HEALTH.has(item.c)).map(item => item.n.toLowerCase())) });
+    const clashes = body.filter(item => others.some(other => HEALTH.has(other.c) && other.n.toLowerCase() === item.n.toLowerCase()));
+    if (clashes.length) console.log(`Stejné jméno jako v oblasti člověk a zdraví: ${clashes.map(item => item.n).join(', ')}`);
+    body.forEach(prepareExtraItem);
+    // Článek po přesměrování (pole w ze scripts/build-clanky.mjs, hned za t) zůstane, dokud se titulek nezmění
+    const before = new Map(PUBLISHED.items.filter(item => item.c === 'telo').map(item => [item.q, item]));
+    addArticleTargets(body, Object.fromEntries([...before.values()].filter(item => item.w).map(item => [item.t, item.w])));
+    await assignBiologyLevels(body, BODY_COLLECTIONS);
+    console.log(`telo: ${body.length} (${body.filter(item => item.k).length} známých), nové: ${body.filter(item => !before.has(item.q)).map(item => item.n).join(', ') || 'žádné'}`);
+    const gone = [...before.values()].filter(item => !body.some(other => other.q === item.q));
+    if (gone.length) console.log(`Vypadly: ${gone.map(item => item.n).join(', ')}`);
+    // Okruhy těla na místě dosavadních (za okruhy plemen, před oblastí člověk a zdraví)
+    const bodyIds = new Set(BODY_COLLECTIONS.map(collection => collection.id));
+    const kept = PUBLISHED.collections.filter(collection => !bodyIds.has(collection.id));
+    const firstBody = PUBLISHED.collections.findIndex(collection => bodyIds.has(collection.id));
+    const at = firstBody >= 0 ? firstBody : kept.findIndex(collection => HEALTH_COLLECTION_IDS.has(collection.id));
+    const collections = [...kept.slice(0, at), ...BODY_COLLECTIONS.map(({ test, ...collection }) => collection), ...kept.slice(at)];
+    const notBody = (list) => list.filter(item => item.c !== 'telo');
+    writeTopic('biologie', { collections, items: [...notBody(PUBLISHED.items.slice(0, start)), ...body, ...notBody(PUBLISHED.items.slice(start))] });
+    process.exit(0);
+}
 
 // --- 1. krok: kořeny stromu (podle vědeckého jména, při shodě jmen ten s nejvíce články) ---
 const rootNames = [...new Set(CATEGORIES.flatMap(category => [...category.roots, ...(category.except || [])]))];
@@ -437,10 +497,7 @@ const takenIds = new Set(items.map(item => item.q));
 const takenNames = new Set(items.map(item => item.n.toLowerCase()));
 const extraItems = [...await buildBreeds({ takenIds, takenNames }), ...await buildBody({ takenIds, takenNames })];
 for (const item of extraItems) {
-    const groups = EXTRA_COLLECTIONS.filter(collection => collection.test(item)).map(collection => collection.id);
-    if (groups.length) item.g = groups;
-    item._ = { sl: item.sl, pool: item.c === 'plemena' ? `plemena|${item.f.kind}` : item.c, fixed: item.czb === 1 && item.k === 1 };
-    delete item.sl; delete item.fg; delete item.czb;
+    prepareExtraItem(item);
     items.push(item);
 }
 const collections = [...COLLECTIONS, ...EXTRA_COLLECTIONS]
@@ -449,20 +506,7 @@ const collections = [...COLLECTIONS, ...EXTRA_COLLECTIONS]
 for (const item of items) { delete item.anc; delete item.dom; }
 
 // --- 5. krok: úrovně obtížnosti (Základní / Mudrlant / Expert) ---
-// Návštěvnost článku i přesměrování z českého jména (článek Čichový orgán – lidé hledají „Nos“)
-const pageviews = await czechPageviews([...items.map(item => item.t), ...items.filter(item => item.n !== item.t).map(item => item.n)]);
-for (const item of items) item._.pv = pageviews[item.t] + (item.n !== item.t ? pageviews[item.n] || 0 : 0);
-const levelGroups = [
-    ...collections.map(collection => ({ id: collection.id, members: items.filter(item => (item.g || []).includes(collection.id)) })),
-    ...[...new Set(items.map(item => item.c))].map(key => ({ id: `kategorie ${key}`, members: items.filter(item => item.c === key) }))
-];
-// Lidské tělo: známé části podle pořadí známosti (jazykové verze i návštěvnost), ne jen podle jazykových verzí
-const promoted = assignLevels(items, { groups: levelGroups, knownShare: pool => pool === 'telo' ? BODY_KNOWN : 0,
-    ceiling: item => item._.pct <= PROMOTE_PCT || (item._.pv || 0) >= PROMOTE_PV });
-console.log(`Povýšeno na známé kvůli okruhům: ${promoted.length}`);
-for (const key of [...new Set(items.map(item => item.c))]) console.log('  ' + levelSummary(key, items.filter(item => item.c === key)));
-console.log('  ' + levelSummary('celkem', items));
-for (const item of items) delete item._;
+await assignBiologyLevels(items, collections);
 // Člověk a zdraví: vlastní úrovně (scripts/lib/biologie-zdravi.mjs)
 const health = await healthFor(items);
 items.push(...health.items);
