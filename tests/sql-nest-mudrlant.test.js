@@ -122,6 +122,40 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.deepEqual(item('karta', { v: 1, k: { sp: 'sycek', s: 'list', c: 'puvodni', o: {} } }).payload, { v: 1, k: { sp: 'sycek', s: 'list' } });
     });
 
+    await t.test('obsah z okna Od Mudrlanta a ze zkoušky (mudrlantBuild, mudrlantItem) server přijme', () => {
+        const pass = (kind, payload, what) => { const r = item(kind, payload); assert.ok(!r.error, `${what}: ${r.error}`); assert.equal(r.kind, kind, what); return r; };
+        for (const sp of Nest.SPECIES_IDS.filter(Nest.isReadySp)) {
+            const col = Nest.colorsFor(sp).at(-1);
+            const pose = { e: 'm', ...(Nest.wingArt(sp, 5) ? { a: 'k' } : {}) };
+            pass('tvor', Nest.mudrlantBuild({ kind: 'tvor', sp, col, name: 'Dárek', card: 'zlato', pose }, today).payload, `${sp} dospělý`);
+            for (const phase of [1, 2, 3, 4]) pass('mlady', Nest.mudrlantBuild({ kind: 'mlady', sp, phase, card: 'list' }, today).payload, `${sp} mladý ve fázi ${phase}`);
+            pass('karta', Nest.mudrlantBuild({ kind: 'karta', sp, col, card: 'zlato', pose }, today).payload, `${sp} karta`);
+        }
+        for (const s of Object.keys(Nest.EGG_SHAPES)) pass('egg', Nest.mudrlantBuild({ kind: 'egg', s, ec: 'modra', sp: 'kalous' }, today).payload, `vejce ${s}`);
+        // Zkušební Hnízdo z vývojářských nástrojů: dospělý s barvou, kartou a pózou, mladý v hnízdě, vejce ve skladu
+        const ago = (n) => Nest.addDays(today, -n);
+        const now = Date.now();
+        let s = Nest.parse({ v: Nest.VERSION, seed: 'mudr', start: ago(100), offer: { n: 0, next: '' }, c: {}, x: {}, g: {}, dev: {}, sits: {},
+            base: { before: '', f: 0, i: {}, better: '' }, me: 'dmudr', play: { d: '', n: 0 } });
+        const step = (r, what) => { assert.ok(r.ok, `${what}: ${r.reason}`); s = r.state; };
+        step(Nest.devEgg(s, today, { s: 'ovalne-kropenate', c: 'modra', sp: 'kalous' }, now), 'vejce');
+        step(Nest.devPhase(s, today, 5, now), 'dospělý');
+        const adultId = Object.keys(s.c).find(cid => s.c[cid].hatched);
+        step(Nest.devColor(s, today, Nest.colorsFor('kalous').at(-1), now), 'barva');
+        step(Nest.devCard(s, today, adultId, 'zlato', now), 'karta');
+        step(Nest.devPose(s, today, adultId, { e: 'z' }, now), 'póza');
+        step(Nest.devEgg(s, today, { s: 'ovalne-hladke', c: 'kremova', sp: 'sycek' }, now + 1), 'druhé vejce');
+        step(Nest.devPhase(s, today, 2, now + 1), 'mladý');
+        step(Nest.devGive(s, today, { eggs: [{ s: 'perite' }, { s: 'ovalne-hladke', c: 'modra' }] }, now + 2), 'vejce do skladu');
+        const items = Nest.mudrlantItems(s);
+        assert.deepEqual([...new Set(items.map(i => i.kind))].sort(), ['egg', 'karta', 'mlady', 'tvor']);
+        for (const it of items) {
+            const got = Nest.mudrlantItem(s, it.ref);
+            assert.ok(got.ok, `${it.ref}: ${got.reason}`);
+            pass(got.kind, got.payload, `zkouška ${it.ref}`);
+        }
+    });
+
     await t.test('pomocné funkce a tabulky hráč nevidí; bez dev_admins nic nepošle ani nevystaví', () => {
         for (const sql of [`select nest_admin_catalog()`, `select nest_admin_item('egg', ${lit(vejce)})`, `select nest_admin_check()`, `select nest_admin_day('"2026-01-01"')`,
             `select nest_admin_pose('{}')`, `select * from nest_admin_grants`, `select * from nest_market_mudrlant`]) {

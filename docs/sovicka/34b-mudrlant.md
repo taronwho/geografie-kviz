@@ -5,8 +5,8 @@ od Mudrlanta. A chci dávat na skutečnou Burzu nabídky, kde prodává Mudrlant
 cenu i do dražby, ať Burza není při spuštění prázdná a jde všechno vyzkoušet.“ Smí to jen účet zapsaný v `dev_admins` (stejně jako
 ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová část je SQL blok 60 na konci `supabase/schema.sql` (schéma 60,
 `REQUIRED_SCHEMA` v `app.js`), volání serveru `social.js` (`devNestGrant`, `devNestGrantCancel`, `devMarketSystemOffer`,
-`devMarketSystemCancel`, `devNestMudrlant`). Okna v aplikaci zatím nejsou (viz **Co bude potřebovat aplikace**). Testy
-`tests/sql-nest-mudrlant.test.js`.
+`devMarketSystemCancel`, `devNestMudrlant`). Okna v aplikaci popisuje **Aplikace** na konci oddílu. Testy
+`tests/sql-nest-mudrlant.test.js`, `tests/nest-mudrlant.test.js` (logika) a `tests/e2e-nest-mudrlant.test.js` (okna s falešným serverem).
 
 - **Dárek od Mudrlanta** (`dev_nest_grant(p_to, p_kind, p_payload, p_note)`): do účtu `p_to` (i vlastního) přijde vejce (`egg`),
   dospělý tvor (`tvor`), mladý tvor (`mlady`) nebo karta (`karta`) s poznámkou pro příjemce (nejvýš 200 znaků, např. „Vítej v Hnízdě!“).
@@ -53,32 +53,30 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
   v tabulkách (`nest_admin_grants.admin_id`, `nest_market_mudrlant`); hráč je nečte. Export dat příjemce má
   `hnizdo_od_mudrlanta` (jeho dárky od Mudrlanta bez správce), koupě od Mudrlanta jsou v `hnizdo_burza` (bez správce).
   Blok jde spustit opakovaně a nic nemaže.
-- **Co už teď funguje bez úprav aplikace**: dárek vejce a dospělého tvora se ukáže v okně Burza › Kamarádi › Dárky („Od: Mudrlant“),
-  Přijmout ho dá do skladu či Sovího lesa (`giftIn`, tvor má `od: 'Mudrlant'` a `dr`), druhé zařízení ho doplní ze seznamu `got`.
-  Nabídky Mudrlanta jsou v seznamu Burzy s prodávajícím Mudrlant a jdou koupit i dražit (všechny druhy včetně mladého tvora
-  a karty). Do vyzkoušení bez oken jde volat z konzole prohlížeče přihlášeného správce, např.
-  `await MudrlantSocial.devNestGrant({ to: MudrlantAuth.getState().user.id, kind: 'tvor', payload: {…}, note: 'Na zkoušku' })`
-  nebo `await MudrlantSocial.devMarketSystemOffer({ kind: 'egg', payload: {…}, price: { f: 50 }, mode: 'auction', hours: 24 })`.
-  Tvor z dárku i z Burzy má jako každý příchozí tvor `dr`, takže ho 30 dní nejde darovat dál ani prodat (pravidlo oddílu 33 a 34).
-- **Co bude potřebovat aplikace** (server je připravený; okna patří do částí ovladače: schránka a Burza `nest-burza-ui.js`,
-  vývojářské nástroje `nest-dev-ui.js`, logika přijetí do `nest.js` nebo nového modulu):
-  - **Vývojářský formulář** (okno Vývojář `nest-dev-ui.js` nebo Nastavení › vývojářský režim, jen když `Social.isDevAdmin()`): komu (vlastní účet, přítel ze seznamu,
-    nebo id účtu), co (vejce, dospělý, mladý tvor, karta), skládačka obsahu (druh, tvar a barva vejce, barva tvora z `colorsFor`,
-    růst či fáze, jméno, styl karty a póza) s náhledem přes `Nest.giftView` / `Nest.marketView` / `Nest.cardFromPayload`, poznámka;
-    Poslat (`devNestGrant`). Pro Burzu navíc cena (peříčka a věci jako `openSell`), pevná cena či dražba, platnost v hodinách;
-    Vystavit (`devMarketSystemOffer`); napojení přes `deps` v `app.js` jako `deps.trade`. Přehled `devNestMudrlant` s tlačítky Stáhnout (`devNestGrantCancel`, `devMarketSystemCancel`).
-  - **Zkušební režim**: u tvora, vejce či karty vytvořené na zkoušku tlačítko **Poslat do mého účtu** (jen pro `dev_admins`):
-    obsah tvora ze zkušebního Hnízda (bez údajů o péči) jako `payload`, `to` = vlastní id, `devNestGrant`; tvor pak přijde do
-    skutečného Hnízda jako dárek od Mudrlanta.
-  - **Přijetí mladého tvora**: schránka (`inboxItems` v `nest-burza-ui.js`) teď dárek mladého tvora skryje (`giftView` přijme jen
-    vejce a dospělého). Pro dárek
-    s `young: true` (jen od Mudrlanta) náhled přes `giftCreature(payload, true)`, před přijetím kontrola volného místa (`canHouse`,
-    jinak věta jako na Burze), přijetí `giftIn` s `young: true` (`receive` to už umí: volné hnízdo, Vánoční tvor krmítko, jinak
-    čeká u babičky sovy). `cleanGift` v `social.js` už `young` předává, `reconcileGifts` ho tak dostane i v seznamu `got`.
-  - **Přijetí karty**: nová funkce (např. `giftCardIn`) uloží kartu do Sbírky karet pod klíčem `burza|<id dárku>` (stejně jako karta
-    koupená na Burze, `cardFromPayload`, album `ka`) s pevným klíčem odměny `vym|<id dárku>`; klíč `burza|<uuid>` už přijímají
-    `SB_KEY`, `ALBUM_CARD_KEY`, `CARD_REF` v aplikaci i regulární výrazy na serveru, takže kartu půjde hned dál prodat či vyměnit.
-    `reconcileGifts` musí karty v `got` přijmout touto funkcí, ne `giftIn`.
-  - **Vzhled**: ve schránce u dárku od Mudrlanta řádek „Od: Mudrlant“ a poznámka (`note`), štítek **Dárek od Mudrlanta**; po odmítnutí
-    hláška „Dárek zmizí“ místo „Dárek se vrátí dárci“. Na Burze u nabídky s `system` (`cleanMarket` ho už předává) štítek
-    **Od Mudrlanta** a u pevné ceny platnost podle `ends_at`.
+- **Aplikace** (7. 12. 2026). Okna jsou v části `nest-mudrlant-ui.js` (ovladač ji skládá v `nest-ui.js` a předává oknu Vývojář),
+  logika v části `nest-mudrlant.js`, napojení na server `deps.trade.mudrlant` v `app.js` (`admin`, `me`, `grant`, `grantCancel`,
+  `offer`, `offerCancel`, `overview`). Jestli je účet v `dev_admins`, se ověří jednou za přihlášení (`Social.isDevAdmin()`).
+  - **Kde**: správce bez vývojářského režimu má v nabídce Hnízda vedle Burzy čárkované tlačítko **Mudrlant** (objeví se, jakmile
+    server potvrdí `dev_admins`). Ve vývojářském režimu je v okně Vývojář nahoře oddíl **Od Mudrlanta** s tlačítkem **Dárek a burza
+    od Mudrlanta**; zpět (X, Escape) vede do Vývojáře. Hráč mimo `dev_admins` nic z toho nevidí.
+  - **Okno Od Mudrlanta** má záložky **Dárek**, **Burza** a **Přehled**. Dárek a Burza sdílejí skládačku: vejce, dospělý, mladý tvor
+    či karta, výběry (tvar a barva vejce, druh, barva tvora z `colorsFor`, fáze mladého 1 až 4, jméno, styl a póza karty; póza
+    Křídla jen u druhu, který ji má) a náhled. Obsah sestaví `Nest.mudrlantBuild` ve tvaru, který přijme `nest_admin_item`
+    (dospělý má růst na práh, mladý podle fáze pod prahem, vejce bez růstu). Dárek: komu (můj účet, přítel ze seznamu, jiné id
+    účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka, věci z obchůdku (klepnutí přidá krok, nejvýš 3 druhy), pevná
+    cena či dražba (dražba aspoň 10 peříček), platnost v hodinách (prázdné = výchozí serveru), poznámka pro správce, **Vystavit**.
+    Přehled: dárky a nabídky po 4 řádcích, u nepřijatého dárku a živé nabídky **Stáhnout**, dole dnešní počty a limity. Chyby
+    serveru se ukážou v okně jako věta. Stažený dárek se ukáže jako Staženo, i když `cleanGift` v `social.js` stav `cancelled`
+    nezná a vrací `sent`.
+  - **Poslat do mého účtu** (zkouška): ve Vývojáři během zkoušky výběr z tvorů, vajec a karet zkušebního Hnízda (`Nest.mudrlantItems`)
+    a tlačítko **Poslat do mého účtu**. `Nest.mudrlantItem` vezme obsah bez údajů o péči, darech, burze a místě (u karty tvora bez
+    `kr.b`, `kr.g`), mladému nechá růst, vejci smaže `hatched`. Pošle se `devNestGrant` s poznámkou „Ze zkoušky“ do vlastního účtu,
+    dárek pak čeká ve skutečném Hnízdě v Burze › Kamarádi › Dárky. Mimo zkoušku je tam jen věta, jak ji začít.
+  - **Schránka** (`nest-burza-ui.js`): náhled dárku dělá `Nest.giftRowView` (karta a mladý tvor jen od Mudrlanta, ostatní jako dřív
+    `giftView`). U dárku od Mudrlanta řádek „Od: Mudrlant“ se štítkem **Dárek od Mudrlanta** a poznámka v uvozovkách. Mladý tvor
+    bez volného místa (`canHouse`) má místo Přijmout větu z `houseReason`. Přijetí `Nest.giftRowIn`: karta přes `giftCardIn`
+    (Sbírka karet pod `burza|<id dárku>`, album `ka`, odměna `vym|<id dárku>`, hláška „Dárek je u tebe: karta ve Sbírce karet“),
+    tvor a vejce přes `giftIn` (mladý s `young: true`). Po odmítnutí dárku od Mudrlanta hláška „Dárek zmizí“. `reconcileGifts`
+    přijímá ze seznamu `got` i karty a mladé tvory. V historii Kamarádů je řádek **Dárek od Mudrlanta**.
+  - **Burza**: nabídka se `system` má štítek **Od Mudrlanta** v seznamu i v přehledu příhozů, u pevné ceny „Prodává: Mudrlant.
+    Platí do <datum>“ podle `ends_at`.

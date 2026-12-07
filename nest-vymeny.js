@@ -11,7 +11,7 @@
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isPaintSp, isReadySp, isSuperEgg, isSuperSp, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
-        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, isLegendEgg, mergeCreature
+        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, isLegendEgg, mergeCreature, giftRowIn
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
@@ -197,7 +197,8 @@
     };
     // Srovnání se seznamem ze serveru (nest_gift_inbox): out = moje odeslané dary (tvor zmizí i na zařízení, kde se o daru neví),
     // got = dárky, které jsem přijal (přijetí prošlo, ale odpověď se ztratila), back = vrácené, které jsem si vzal zpět.
-    // Řádek: { id, key, creature, to, from, payload, status }. Vrací { state, changed, got: [id nově přidaných tvorů] }
+    // Dárek od Mudrlanta v got (oddíl 34b) přijme giftRowIn (nest-mudrlant.js): karta do Sbírky karet, mladý tvor jako mladý.
+    // Řádek: { id, key, creature, to, from, payload, status, kind, system, young }. Vrací { state, changed, got: [id nově přidaných tvorů] }
     const reconcileGifts = (input, data, today, now = Date.now()) => {
         let state = input;
         let changed = false;
@@ -213,8 +214,8 @@
         }
         for (const row of list('got')) {
             if (!isObject(row)) continue;
-            const r = giftIn(state, row, today, now);
-            if (r.ok && r.fresh) { state = r.state; changed = true; got.push(r.id); }
+            const r = giftRowIn ? giftRowIn(state, row, today, now) : giftIn(state, row, today, now);
+            if (r.ok && r.fresh) { state = r.state; changed = true; if (r.id) got.push(r.id); }
         }
         for (const row of list('back')) {
             if (!isObject(row) || row.status !== 'returned') continue;
