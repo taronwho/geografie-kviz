@@ -29,6 +29,7 @@ Body obnovy:
 - `1a10c23` (6. 12. 2026): nasazené album, leštění vajec a nové vaječné styly (PR #320, živě `mudrlant-1a10c23`).
 - `d6b4fe4` (6. 12. 2026): nasazený stav těsně před dělením velkých souborů: okno Burzy a schéma 59 (PR #321, #322, živě `mudrlant-d6b4fe4`).
 - `668d19d` (7. 12. 2026): nasazené rozdělení velkých souborů, dárek od Mudrlanta na serveru a série s ochranou (schéma 61, PR #323, živě `mudrlant-668d19d`).
+- `e8fd534` (7. 12. 2026): nasazený stav těsně před párováním v lese a upozorněními z Hnízda (schéma 61, PR #324, živě `mudrlant-e8fd534`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
