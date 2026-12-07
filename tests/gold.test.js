@@ -9,6 +9,7 @@ const G = require('../gold.js');
 const Rewards = require('../rewards.js');
 const Look = require('../look.js');
 const core = require('../quiz-core.js');
+const { readSource } = require('./source-read.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -271,7 +272,7 @@ test('napojení: modul, service worker, nasazení, Tailwind, odznaky Zlatokop (a
     // Zvuky existují a jsou krátké
     const Sound = require('../sound.js');
     for (const name of ['gold', 'shard']) assert.ok(Sound.SOUNDS[name] && Sound.lengthOf(name) <= 1.2, name);
-    const app = read('app.js');
+    const app = readSource('app.js');
     assert.match(app, /Sound\.play\('gold'\)/);
     assert.match(app, /Sound\.play\('shard'\)/);
     // Tip: obrázek stejný jako v okně, akce otevře okno Zlatá otázka

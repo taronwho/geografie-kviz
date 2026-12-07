@@ -1,4 +1,4 @@
-// Zapojení nových bossů týdne, až mají obrázky (docs/OBRAZKY.md oddíl 41, č. 520–559).
+// Zapojení nových bossů týdne, až mají obrázky (docs/obrazky/41-bossove.md, č. 520–559).
 // Bossové ze soupisky boss.js (ROSTER), kteří ještě nejsou v rotaci (PENDING), se do hry dostanou teprve tímto skriptem:
 //  1. chybějící WebP v icons/topics vyrobí ze zdrojů (branding/ikony/boss-<id>[-zraneny|-vkoncich|-porazeny].png
 //     a branding/areny/arena-<id>.jpg nebo .png) přes scripts/boss-art.py;
@@ -6,7 +6,7 @@
 //  3. přidá do boss.js nový úsek rotace (blok @rotace-zacatek … @rotace-konec) od budoucího týdne: výchozí je příští pondělí,
 //     v sobotu a v neděli až to další, ať nasazení stihne začátek týdne (jinak --od=RRRR-MM-DD, vždy pondělí po běžícím týdnu).
 //     Proběhlé ani běžící týdny se nezmění. Emblémy přidá na konec BOSS_EMBLEMS v quiz-core.js, obrázky do mezipaměti v sw.js,
-//     v docs/OBRAZKY.md označí obrázky jako dodané a v docs/NOVE-MODY.md smaže „čeká na obrázky“. Katalog odznaků na serveru
+//     v dílech docs/obrazky/ označí obrázky jako dodané a v docs/NOVE-MODY.md smaže „čeká na obrázky“. Katalog odznaků na serveru
 //     (supabase/schema.sql, blok 51) je zná předem.
 // Spuštění: node scripts/boss-zapoj.mjs [id …] [--od=RRRR-MM-DD] [--zkouska]   (--zkouska jen vypíše, co by udělal, nic nezapíše)
 // Potom: node --test tests/boss.test.js tests/e2e-boss.test.js tests/quiz-core.test.js tests/album.test.js, commit a nasazení před začátkem úseku.
@@ -95,10 +95,15 @@ const swIds = [...original, ...later].map(q).join(', ');
 files['sw.js'] = replaceOnce(read('sw.js'), /\.\.\.\[[^\]]*\](\.flatMap\(id => \[`boss-\$\{id\}`)/, (_, rest) => `...[${swIds}]${rest}`, 'seznam bossů v sw.js');
 
 const doneNames = new Set(ready.flatMap(id => Boss.artNames(id)));
-files['docs/OBRAZKY.md'] = read('docs/OBRAZKY.md').split('\n').map(line => {
-    const match = /^#### \d+\. `([a-z-]+)\.png` – .* – čeká na dodání$/.exec(line);
-    return match && doneNames.has(match[1]) ? line.replace(/ – čeká na dodání$/, ' – ✅ dodáno, zapojeno') : line;
-}).join('\n');
+for (const part of fs.readdirSync(path.join(ROOT, 'docs', 'obrazky')).filter(name => name.endsWith('.md'))) {
+    const name = `docs/obrazky/${part}`;
+    const text = fs.readFileSync(path.join(ROOT, name), 'utf8');
+    const marked = text.split('\n').map(line => {
+        const match = /^#### \d+\. `([a-z-]+)\.png` – .* – čeká na dodání$/.exec(line);
+        return match && doneNames.has(match[1]) ? line.replace(/ – čeká na dodání$/, ' – ✅ dodáno, zapojeno') : line;
+    }).join('\n');
+    if (marked !== text) files[name] = marked;
+}
 files['docs/NOVE-MODY.md'] = read('docs/NOVE-MODY.md').split('\n')
     .map(line => (ready.some(id => line.startsWith(`| \`${id}\` |`)) ? line.replace(' *(čeká na obrázky)*', '') : line)).join('\n');
 

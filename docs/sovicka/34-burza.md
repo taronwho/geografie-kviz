@@ -1,0 +1,126 @@
+## 34. Burza: prodej tvorů jiným hráčům (6. 12. 2026, za vypínačem výměn)
+
+Přání hráče: „Chtěl jsem, aby se dali tvorové prodat, ale jen ostatním hráčům za různé věci, co si hráč nakliká, taková burza.“
+Rozhodnutí majitele: **prodej hře se ruší** (Prodat v Další i v Tržnici › Sklad zmizelo, ve skladu je zase **Předat do dobrých
+rukou** jako dřív) a místo něj je **burza mezi hráči**. Stejný vypínač jako dary a výměny (`Nest.TRADE_ON`, vývojářský přepínač
+„Výměny v Hnízdě“). Logika `nest.js` (oddíl „Burza“), okna `nest-ui.js` (`openBurza`, `openSell`) a `nest-burza-ui.js` (vzhled okna Burza), položka v Další `nest-profile.js`
+(id `market`), volání serveru `social.js` (`nestMarket*`), napojení `app.js` (`deps.trade.marketList/marketMine/marketOffer/marketBuy/
+marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/schema.sql`. Testy `tests/nest-burza.test.js`,
+`tests/e2e-nest-burza.test.js`, `tests/nest-burza-ui.test.js`, `tests/e2e-nest-burza-okno.test.js` a `tests/sql-nest-burza.test.js`.
+
+- **Zpětná kompatibilita prodeje hře**: kdo už prodal, má vzpomínku `end: 'sold'` („Prodáno“) a odměnu pod klíčem `prodat|<id>`;
+  obojí dál projde `parse` i sloučením, nic se nevrací ani neodebírá. Konec `sold` se nově používá i pro prodej na burze (s `kd` =
+  přezdívka kupujícího, „Prodáno: Petr“).
+- **Vystavení**: profil tvora › Další › **Nabídnout na burze**, nebo Burza › Moje › **Vystavit tvora** (výběr vejce ze skladu
+  nebo dospělého ze Sovího lesa, po 4). Okno **Za kolik?**: peříčka krokovačem po 10 (0 až 1000), k tomu nejvýš 3 druhy věcí ze
+  zásoby (větvičky, mech, vlna po 5 do 50; lékárnička, zlatý pamlsek, vitamíny, teplý kámen, babička sova po 1 do 5). Cena nesmí
+  být prázdná. Návrh: běžné 40, vzácné 120, super 250, sváteční 300, legendární 400 peříček, dospělý o 60 víc. Pak **Vystavit?**
+  („bude na burze pro všechny hráče, nejdéle 14 dní; mezitím je v úschově“, jméno tvora kupující neuvidí), vzácný tvor (super,
+  sváteční, legendární) se zaškrtávátkem **Opravdu chci prodat**.
+- **Úschova**: teprve úspěšné `nest_market_offer` zavolá `marketOut`: vzpomínka `end: 'burza'` („Na burze“), `gk` = klíč nabídky,
+  `mk` = den vystavení. Takový tvor nejde darovat, vyměnit ani vystavit podruhé (i na serveru). Chyba serveru tvora nechá.
+- **Okno Burza** (Víc › Burza; podrobně „Jedno okno Burza“ níže): záložka **Nabídky** (ostatní hráči, po 2 na stránce, filtr Vše /
+  Běžné / Vzácné / Super / Svátek / Legenda; obrázek, druh nebo název vejce, vzácnost, „Prodává: přezdívka“, cena, **Koupit**)
+  a **Moje** (moje otevřené a nedávné nabídky, **Stáhnout z burzy**, **Vystavit tvora**). Koupit otevře potvrzení s cenou („Zbude ti
+  80 peříček“); na co hráč nemá, napíše „Chybí: 700 peříček, Lékárnička 2×“ a tlačítko je vypnuté.
+- **Platba bezpečně**: server je jediný rozhodčí. `nest_market_buy` zamkne kupujícího (`pg_advisory_xact_lock`) i řádek nabídky
+  (`for update`), spočte peněženku kupujícího z `bonus_progress.data.hnizdo` (stejný vzorec jako `Nest.balance`: base + odměny `g`
+  + vývojářské `dev` − etapy staveb `bd` − zaplacené nákupy `bz`) **minus nákupy, které ještě nejsou v `bz`** (takže zastaralý snímek,
+  starý klient ani smazané `bz` nedovolí zaplatit dvakrát), ověří denní limit, že nejde o vlastní nabídku ani blokovaného hráče,
+  a zapíše `status = 'sold'`, `buyer_id`, `done_at`. Teprve po odpovědi serveru klient zapíše platbu `state.bz[<id nabídky>] = { d, f, i }`
+  (odečte se v `balance`) a tvora pod klíčem `burzak|<id>` (do lesa nebo do skladu, bez jména, `od` = prodávající, `dr` = dnes).
+  Dvojí koupě: druhý kupující dostane „Tohle už koupil někdo jiný.“, opakovaná koupě téhož kupujícího vrátí stejný řádek (bez druhé
+  platby). Koupě a stažení naráz: zámek řádku, vyhraje první.
+- **Prodávající dostane zaplaceno** při otevření Burzy (`reconcileMarket` z `nest_market_mine`): prodaná nabídka = odměna pod klíčem
+  `burza|<id nabídky>` (peříčka a věci z ceny) a vzpomínka „Prodáno: přezdívka“; stažená nebo prošlá (14 dní) = návrat tvora pod
+  klíčem `burzaz|<id>` s `tz`; otevřená = úschova i na zařízení, které o nabídce neví. U kupujícího se z `bought` doplní tvor a `bz`,
+  když koupě prošla, ale odpověď ne. Klíč nabídky `<id>-b<otisk semínka, id, dne příchodu, návratu a počtu návratů z burzy>`, server
+  `unique (seller_id, offer_key)`, takže opakované odeslání nic nezdvojí.
+- **Pravidla**: jen přihlášení, vejce ze skladu nebo dospělý z lesa, 30 dní od příchodu (dar, výměna, nákup) nejde dál prodat,
+  **3 nové nabídky denně** (`MARKET_DAY_MAX`), najednou nejvýš **5 otevřených** (`MARKET_OPEN_MAX`), nejvýš **5 nákupů denně**
+  (`MARKET_BUY_DAY_MAX`), nabídka platí **14 dní** (`MARKET_EXPIRE_DAYS`), vlastní nabídku koupit nejde.
+- **Data v zařízení** (verze stavu se nemění): pole tvora `mk`, konec `burza` (v `GONE_ENDS` spolu s `gift`, `trade`, `sold`),
+  `state.bz` (sloučení = sjednocení podle id). Dárek, výměna i burza posílají tvora bez `tz` a `mk`; burza navíc bez jména.
+- **SQL blok 57** (nenasazený, `if not exists` / `or replace`, jde spustit opakovaně): tabulka `nest_market` (`seller_id`, `buyer_id`,
+  `offer_key`, `creature_id`, `kind`, `cls`, `payload`, `price`, `price_f`, `status` open | sold | cancelled, `created_at`, `done_at`;
+  RLS: čte jen prodávající a kupující, zapisují jen funkce). Funkce pro `authenticated`: `nest_market_offer(p_key, p_creature, p_price,
+  p_cls)`, `nest_market_buy(p_id)`, `nest_market_cancel(p_id)`, `nest_market_list(p_cls, p_page)` (bez vlastních, blokovaných
+  a prošlých), `nest_market_mine()` (mine, bought za 60 dní, today, open, buys). Pomocné `nest_market_num/obj/price/wallet/busy/json`
+  klient volat nemůže. Blok 57 znovu definuje `nest_trade_item` a `nest_gift_send` (tvor na burze nejde darovat ani vyměnit, dar
+  sdílí zámek s výměnou). Vyzkoušeno jen na místním PostgreSQL 16 (peněženka, cena, dvakrát stejný klíč, mladý tvor, dar mladší
+  30 dní, vlastní nákup, málo peříček, dvojí koupě, souběh dvou kupujících, souběh koupě a stažení, limit 3 denně, prošlá nabídka,
+  blokovaný prodávající, RLS).
+- **Burza v2 (6. 12. 2026, SQL blok 58)**: nahrazuje meze a pravidla výše tam, kde se liší.
+  - **Cena bez horního limitu**: jen technická mez 1 000 000 peříček (`MARKET_F_MAX`) a 9999 kusů věci (`MARKET_N_MAX`), nejvýš
+    3 druhy věcí. V okně **Za kolik?** krokovač peříček s volbou kroku **po 10 / po 100 / po 1000** (`MARKET_F_STEPS`) a pole, do
+    kterého jde číslo napsat.
+  - **Každý tvor**: vejce (sklad i hnízdo), dospělý z lesa i **mladý tvor** z hnízda, krmítka nebo od babičky (`Nest.marketable`,
+    druh `mlady`). Prodávajícímu se místo uvolní hned po vystavení (úschova). Mladý tvor si nese péči a stav (`done`, `sick`,
+    `cured`, růst) a u kupujícího přijde do volného hnízda (Vánoční tvor do krmítka, `Nest.arrive`); bez volného místa koupit ani
+    přihodit nejde („Mladý tvor potřebuje volné hnízdo. Teď jsou všechna obsazená.“), klient (`Nest.canBuy`, `Nest.canBid`)
+    i server (`nest_market_house` z uloženého Hnízda kupujícího + nepřevzaté koupě mladých + dražby mladých, ve kterých vede).
+    Když místo mezitím zmizí na jiném zařízení, tvor počká u babičky.
+  - **Karty**: prodej tvora = se všemi jeho kartami. Navíc jde prodat **jednu kartu tvora** (styl z `kr.s`) nebo **kartu ze Sbírky
+    karet** (`state.sb`). Tvor si musí nechat aspoň jednu kartu; prodaná nasazená karta → nasadí se nejvzácnější zbylá. Karta na burze
+    je v úschově (`kr.b` u tvora, `state.sbb` u sbírky; záznam `{ k, d, sd, z | p }`, sloučení podle klíče), není vidět a vrátí se po
+    stažení nebo propadnutí. Tvor s kartou na burze nejde prodat, darovat ani vyměnit. Luxusní a karty od Vzácné výš se potvrzují
+    zaškrtnutím. Kupující dostane kartu do Sbírky karet pod klíčem `burza|<id nabídky>` s původem **„Z burzy“** (karta i album).
+  - **Dražba**: v potvrzení **Pevná cena / Dražba**, délka **1, 3 nebo 7 dní**, vyvolávací cena (peříčka aspoň 10 a volitelně
+    věci). Příhozy jen v peříčkách: aspoň vyvolávací cena, pak aspoň o 5 % a nejméně o 10 nad nejvyšší (`Nest.minBid`). Příhoz drží
+    peříčka (server je odečte v `nest_market_wallet`, klient v `state.bh`, snímek ze serveru), přehození je hned uvolní. Do vlastní
+    dražby přihodit nejde, vedoucí znovu nepřihazuje, příhoz v posledních 5 minutách posune konec na 5 minut od příhozu (nejvýš
+    o 24 hodin po původním konci). Vítěz = nejvyšší příhoz, zaplatí příhoz + věci z vyvolávací ceny; dražba bez příhozu se vrátí;
+    dražbu s příhozem stáhnout nejde. Denní limit 5 koupí platí jen pro pevnou cenu.
+  - **Vyhodnocení bez cronu**: `nest_market_settle()` volá každá funkce burzy (`for update skip locked`, nejvýš 200 naráz); příhoz
+    kontroluje konec až pod zámkem řádku (`clock_timestamp`), takže po konci neprojde a dražbu, kterou právě drží příhoz, vyhodnotí
+    až další čtení.
+  - **Peníze hned po otevření Hnízda nebo Sovího lesa** (`entryMarketSync`, nejvýš jednou za minutu, toast „Burza: prodáno 1. Vše je v Hnízdě.“)
+    a **bez časového limitu**: `nest_market_mine` vrací vše, co uložené Hnízdo ještě nepřevzalo (klíče `burza|`, `burzaz|`,
+    `burzak|` a `bz`), plus posledních 60 dní; nic dvakrát ani po sloučení (pevné klíče).
+  - **Historie**: v okně Burza záložka **Historie** (prodáno, koupeno, vyhraná a prohraná dražba, vráceno; datum, tvor či karta,
+    cena; po 4) ze serveru (`nest_market_history`), bez spojení z Hnízda (`Nest.marketHistoryLocal`).
+  - **SQL blok 58** (nenasazený, opakovaně spustitelný i nad blokem 57): sloupce `mode`, `ends_at`, `ends_first`, `bid_f`, `bidder_id`,
+    `bids`, `card`, druhy `mlady` a `karta`, stav `expired`, tabulka `nest_market_bids` (RLS: vlastní příhozy). Funkce pro hráče:
+    `nest_market_offer(p_key, p_kind, p_creature, p_card, p_price, p_cls, p_mode, p_days)` (stará čtyřparametrová se zruší),
+    `nest_market_buy`, `nest_market_bid(p_id, p_amount)`, `nest_market_cancel`, `nest_market_list`, `nest_market_mine` (+ `bids`),
+    `nest_market_history(p_page)`. Pomocné (`live`, `price`, `settle`, `wallet`, `house`, `busy`, `item`, `card`, `json`) klient
+    volat nemůže. Constraint `nest_market_shape` v bloku 57 je `not valid`, aby šel blok 57 spustit znovu i po bloku 58. Vyzkoušeno
+    na místním PostgreSQL 16 (`tests/sql-nest-burza.test.js`: celé schéma dvakrát, meze ceny, mladý tvor a volné hnízdo, karty,
+    dražba, krok, blokovaná peříčka, anti-sniping, konec bez cronu, souběh dvou koupí, dvou příhozů, příhozů jednoho hráče
+    a příhozu s koncem, připsání po 100 dnech, historie, RLS, zakázané pomocné funkce).
+- **Jedno okno Burza (přání hráče 6. 12. 2026)**: „Udělej tu burzu jako celé okno a ať je to hezké a přehledné“, ať to vizuálně
+  zapadá do Hnízda, a „nebudou tři možnosti dar, výměna a burza, vše to bude schované v jednom okně burzy“. Ve Víc je místo tří dlaždic (Dárky, Výměny, Burza) jedna řada
+  **Burza** (jen se zapnutým vypínačem; `data-menu="burza"`). Mění se jen okna a navigace, logika, server a data zůstávají.
+  - **Okno přes celou obrazovku** (`hn-burza-panel`, celá výška `100dvh`): nahoře „Burza“ a **peněženka** s peříčky (místo věty
+    „Máš X peříček“), pod ní **malovaný pruh lesního tržiště** (`icons/hnizdo/burza-trziste.webp`) s cedulkou, co záložka ukazuje,
+    a **čtyři záložky s malovanými ikonami**: **Nabídky** (košík), **Moje** (brašna), **Kamarádi** (dárek se šipkami výměny),
+    **Historie** (kniha). Na záložce červený **počet, co čeká**: u Moje přehozené dražby, u Kamarádi nabídky výměn a dárky pro mě.
+    Vzhled lesního tržiště z Hnízda (dřevěný pult, pergamenové lístky, nádech mechu dole), světle i tmavě (ořechový pult).
+  - **Nabídky**: nabídky ostatních hráčů po 2 (server stránkuje i filtruje jen podle vzácnosti, proto dražby nemají vlastní
+    záložku), filtr Vše / Běžné / Vzác. / Super / Svátek / Leg. / Karty pod záložkami. Na rohu obrázku **odznak** kladívka (dražba)
+    nebo cenovky (pevná cena), cena v drážce lístku („Příhoz od“ / „Cena“) a **Přihodit** / **Vedeš** / **Koupit**. Dole jen
+    „V příhozech máš X peříček“, když nějaké drží příhoz.
+  - **Moje**: moje nabídky (Stáhnout z burzy) a dražby, do kterých jsem přihodil (Vedeš, nebo Někdo tě přehodil s Přihodit), dole
+    denní limit a **Vystavit tvora nebo kartu**.
+  - **Kamarádi**: přepínač **Výměny | Dárky** s počty. Výměny = dřívější okno Výměny (tvorové i karty, Vyměnit / Odmítnout /
+    Zrušit nabídku), dole **Nabídnout tvora** a **Nabídnout kartu**; Dárky = dřívější schránka (Přijmout / Odmítnout / Vzít zpět),
+    dole **Darovat kamarádovi**. Tlačítka dole otevřou výběr přímo v okně (**Co nabídneš?**, **Kterou kartu nabídneš?**, **Co
+    daruješ?**, `Nest.tradeable`, `Nest.cardTradeable`, po 4) a pak dosavadní kroky (přítel, co chci, potvrzení). Po odeslání se
+    okno vrátí do Kamarádi › Výměny nebo Dárky. Z profilu tvora (Další) a z Alba se dar a výměny otevírají jako dřív.
+  - **Historie**: přepínač **Burza | Kamarádi**. Burza = dosavadní historie burzy (po 4); Kamarádi = dárky a výměny za posledních
+    60 dní ze stažených schránek (`nest-burza-ui.js` `friendHistory`: dárek od kamaráda, darováno, dárek na cestě, nepřijatý,
+    vrácený; získáno výměnou, výměna odmítnutá, zrušená, vypršela), nejnovější nahoře, po 4. U hotového obchodu (prodáno,
+    koupeno, vyhraná dražba, získáno výměnou, dárek, darováno) je přes roh obrázku **pečeť**.
+  - **Kroky ve stejném okně**: Koupit?, Přihodit, výběry a potvrzení daru, výměny i vystavení jsou pergamenový list v okně
+    (tlačítka dole). Křížek a Escape v kroku vedou o krok zpět (`data-x-back`), v hlavním pohledu okno zavřou.
+  - **Načítání**: při otevření se naráz stáhne burza (moje a nabídky, `syncMarket`) a schránky výměn, výměn karet a dárků se
+    srovnáním (`reconcileTrades`, `reconcileCardTrades`, `reconcileGifts`), jako dřív při otevření jednotlivých oken. Nabídky a
+    Historie › Burza se při přepnutí záložky načtou znovu, ostatní jen překreslí.
+  - **Vejde se bez posouvání** na 360 × 640 i 390 × 780 světle i tmavě (na nízkém displeji menší pruh a záložky); kdyby se obsah
+    nevešel, posouvá se jen vnitřek záložky. Obrázky (8, Seedream 5.5) jsou v `docs/OBRAZKY.md` oddíl 68.
+- **Zapnutí (6. 12. 2026)**: `schema_version()` je 59 spolu s `REQUIRED_SCHEMA` v `app.js`, `export_my_data` má `hnizdo_darky`,
+  `hnizdo_vymeny`, `hnizdo_burza`, `hnizdo_burza_prihozy` a `hnizdo_vymeny_karet`. `TRADE_ON` zůstává `false`: dary, výměny i Burza
+  se zapnou **samy**, jakmile databáze po přihlášení hlásí schéma aspoň 59 (`app.js` `tradeLive`, `TRADE_SCHEMA`). Stačí tedy spustit
+  celé `supabase/schema.sql` (bloky 55 až 59 jsou v něm v tomto pořadí) a aplikace je při dalším spuštění zapne bez dalšího nasazení.
+- **Otevřené otázky pro majitele**: limity (3 nabídky denně, 5 otevřených, 5 koupí denně, 14 dní pevné ceny), zda nechat druh
+  dospělý / mladý u tvora v hnízdě na klientovi (server ho bere od aplikace, v lese je vždy dospělý).

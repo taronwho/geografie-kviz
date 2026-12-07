@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const Nest = require('../nest.js');
 const Promena = require('../nest-promena.js');
+const { readDoc } = require('./docs-read.js');
 
 const ROOT = path.join(__dirname, '..');
 const NEW = ['blakiston', 'trpaslici', 'lednacek', 'tukan', 'plamenak'];
@@ -102,6 +103,6 @@ test('obrázky: hotoví ptáci mají tělo, výrazy, mrk, křídla a všechny po
     }
     for (const sp of ['tukan', 'plamenak']) assert.ok(!fs.existsSync(path.join(ROOT, 'icons', 'hnizdo', `hnizdo-${sp}-5.webp`)), sp);
     // Prompty tukana a plameňáka jsou připravené v docs/OBRAZKY.md (oddíl 59)
-    const doc = fs.readFileSync(path.join(ROOT, 'docs', 'OBRAZKY.md'), 'utf8');
+    const doc = readDoc('OBRAZKY');
     for (const sp of NEW) for (let p = 1; p <= 5; p++) assert.ok(doc.includes(`\`hnizdo-${sp}-${p}.png\``), `${sp} ${p} prompt`);
 });

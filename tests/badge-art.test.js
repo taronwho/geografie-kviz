@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../quiz-core.js');
+const { readDoc } = require('./docs-read.js');
 
 const ROOT = path.join(__dirname, '..');
 const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -31,7 +32,7 @@ test('symboly odznaků: skupiny, obrázky, zdroje a mezipaměť', () => {
     assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'topics', `${Chain.ART.badge}.webp`)), `symbol Řetězovky ${Chain.ART.badge}.webp`);
     assert.ok(sw.includes(`'${Chain.ART.badge}'`), 'symbol Řetězovky je v mezipaměti');
     assert.match(app, /Chain && Chain\.BADGE_GROUPS\.includes\(group\) \? Chain\.ART\.badge/, 'app.js ukáže symbol Řetězovky');
-    const prompts = fs.readFileSync(path.join(ROOT, 'docs', 'OBRAZKY.md'), 'utf8');
+    const prompts = readDoc('OBRAZKY');
     for (const id of Chain.BADGE_GROUPS) {
         assert.match(prompts, new RegExp(`\\. \`odznak-${id}\\.png\` – .+ – ✅ dodáno`), `prompt odznak-${id}.png`);
         assert.ok(art.includes(id) && fs.existsSync(path.join(ROOT, 'icons', 'topics', `odznak-${id}.webp`)), `symbol odznak-${id}.webp`);
