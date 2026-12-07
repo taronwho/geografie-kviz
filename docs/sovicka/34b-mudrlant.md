@@ -56,9 +56,10 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
 - **Aplikace** (7. 12. 2026). Okna jsou v části `nest-mudrlant-ui.js` (ovladač ji skládá v `nest-ui.js` a předává oknu Vývojář),
   logika v části `nest-mudrlant.js`, napojení na server `deps.trade.mudrlant` v `app.js` (`admin`, `me`, `grant`, `grantCancel`,
   `offer`, `offerCancel`, `overview`). Jestli je účet v `dev_admins`, se ověří jednou za přihlášení (`Social.isDevAdmin()`).
-  - **Kde**: správce bez vývojářského režimu má v nabídce Hnízda vedle Burzy čárkované tlačítko **Mudrlant** (objeví se, jakmile
-    server potvrdí `dev_admins`). Ve vývojářském režimu je v okně Vývojář nahoře oddíl **Od Mudrlanta** s tlačítkem **Dárek a burza
-    od Mudrlanta**; zpět (X, Escape) vede do Vývojáře. Hráč mimo `dev_admins` nic z toho nevidí.
+  - **Kde**: správce má v nabídce Hnízda vedle Burzy čárkované tlačítko **Mudrlant** (objeví se, jakmile server potvrdí
+    `dev_admins`), i ve vývojářském režimu (7. 12. 2026: jen ve Vývojáři ho nešlo najít). Ve vývojářském režimu je navíc v okně
+    Vývojář nahoře oddíl **Od Mudrlanta** s tlačítkem **Dárek a burza od Mudrlanta** (zpět, X a Escape vedou do Vývojáře) a Poslat
+    do mého účtu ze zkoušky. Hráč mimo `dev_admins` nic z toho nevidí.
   - **Okno Od Mudrlanta** má záložky **Dárek**, **Burza** a **Přehled**. Dárek a Burza sdílejí skládačku: vejce, dospělý, mladý tvor
     či karta, výběry (tvar a barva vejce, druh, barva tvora z `colorsFor`, fáze mladého 1 až 4, jméno, styl a póza karty; póza
     Křídla jen u druhu, který ji má) a náhled. Obsah sestaví `Nest.mudrlantBuild` ve tvaru, který přijme `nest_admin_item`
