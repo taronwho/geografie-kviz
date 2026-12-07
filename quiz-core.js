@@ -3745,6 +3745,12 @@
     // ukázaná hned (nejvíc rozlišující mezi možnostmi) a u témat, kde je fotka hlavní vodítko (topic.leadPhoto), fotka zdarma.
     // Otázky dne před BARE_TEXT_FROM (composeRound: legacyBare – denní módy, výzvy, turnaj) zůstanou jako dřív; trénink hned.
     const BARE_TEXT_FROM = '2026-11-27';
+    // Otázka bez opory (od SUPPORT_FROM): chudý popis („[***] je rod vřeckovýtrusných hub.“) a nic dalšího ukázaného hned (žádná fakta,
+    // rozlišující údaj ani obrázek). composeRound ji doplní jen zobrazením (možnosti se nemění): další věty úvodu přejdou do popisu,
+    // jinak se hned ukáže ověřená fotka položky, jinak fakta z pozdější nápovědy. Co nic z toho nemá, vrátí rescue 'none' (trénink
+    // ji vymění). Otázky dne před SUPPORT_FROM (composeRound: legacySupport – denní módy podle dne otázky, výzvy podle dne hraní)
+    // zůstanou jako dřív, ať se dnešní sada nezmění; trénink hned
+    const SUPPORT_FROM = '2026-12-08';
     const MIN_BARE_WORDS = 2;
     const MIN_BARE_LEAD_FACTS = 2;
     const QUALIFIER_WORD = /^(?:nej|hlavn|zanikl|vyhynul|byval|fiktivn|bajn|mytick|legendarn)/;
@@ -3933,7 +3939,8 @@
     // v okně (u chudého popisu), thin a to, co hráč vidí bez nápovědy (visibleText, known).
     // unique: false = bez rozlišujícího údaje (audit jednoznačnosti: stav „před“); cluePair = smí rozlišovat dva údaje spolu (když
     // možnosti měnit nejde); vrátí i unresolved = nesprávné možnosti, které nevyvrací nic, co hráč vidí (uniqueChoices je vymění)
-    const planRound = ({ item, ctx, question, texts, typeLabel, shown = null, special = false, photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), unique = true, cluePair = false }) => {
+    // support = otázka bez opory (composeRound od SUPPORT_FROM): chudý popis bez faktů ukázaných hned dostane fakta z kterékoli nápovědy
+    const planRound = ({ item, ctx, question, texts, typeLabel, shown = null, special = false, photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), unique = true, cluePair = false, support = false }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { key: item.c, label: item.c, one: topic.words.one };
         // bare = popis byl neinformativní a neukáže se (composeRound, isBareText): fakta ukázaná hned jsou ta nejvíc rozlišující
@@ -3982,6 +3989,16 @@
                     hints = hints.map(hint => hint.kind === 'facts' ? { ...hint, facts: hint.facts.filter(fact => !extra.includes(fact)) } : hint).filter(hint => !(hint.kind === 'facts' && !hint.facts.length));
                 }
             }
+            // Otázka bez opory (support): fakta z kterékoli nápovědy faktů, i z poslední (vědecký název, podrobnosti) – nejsilnější
+            // vodítko hned je lepší než otázka, na kterou bez nápovědy nejde odpovědět; nejvíc rozlišující mezi možnostmi první
+            if (support && !leadFacts.length) {
+                const ranked = wrongItems.length ? (facts) => rankLeadFacts(facts, item, ctx, wrongItems) : (facts) => facts;
+                const extra = ranked(hints.filter(hint => hint.kind === 'facts').flatMap(hint => hint.facts)).slice(0, MIN_BARE_LEAD_FACTS);
+                if (extra.length) {
+                    leadFacts = extra;
+                    hints = hints.map(hint => hint.kind === 'facts' ? { ...hint, facts: hint.facts.filter(fact => !extra.includes(fact)) } : hint).filter(hint => !(hint.kind === 'facts' && !hint.facts.length));
+                }
+            }
             // Fakta ukázaná hned v okně hráč zná: nápověda, která je jen opakuje (osa s roky vlády, které už jsou mezi fakty), vypadne
             const lead = `${visibleText} · ${known} · ${leadFacts.map(fact => fact.value).join(' · ')}`;
             hints = hints.map(hint => hint.kind === 'facts' ? { ...hint, facts: dropKnownFacts(hint.facts, lead) } : hint)
@@ -4020,7 +4037,7 @@
     // Wikipedie načetla. Rozlišující údaj (jen zobrazení) se vybírá podle textu, který hráč opravdu vidí.
     const composeRound = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
-        legacyBare = false, legacyAgreement = false, legacyRich = false, photoReady = false }) => {
+        legacyBare = false, legacyAgreement = false, legacyRich = false, legacySupport = false, photoReady = false }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
@@ -4035,8 +4052,8 @@
         // Typ položky („obec ve Španělsku“, „král“) nesmí prozradit odpověď
         const typeLabelOf = () => (item.ty && !hideAnswer(item.ty, question, { ...item, ty: '' }, ctx).includes('[***]') ? item.ty : category.one);
         // Rozlišující údaj smí být i dva údaje spolu (A vyvrací část možností, B zbytek): radši dva údaje než snazší možnosti
-        const planOf = (source, view = shown) => planRound({ item, ctx, question, texts: { questionText: source.questionText, moreText: source.moreText, origin: source.origin, bare: Boolean(source.bare) },
-            typeLabel: typeLabelOf(), shown: view, special: isSpecial, photoUrl, describeVisual, photoMasks, textPhotos, unique, cluePair: true });
+        const planOf = (source, view = shown, support = false) => planRound({ item, ctx, question, texts: { questionText: source.questionText, moreText: source.moreText, origin: source.origin, bare: Boolean(source.bare) },
+            typeLabel: typeLabelOf(), shown: view, special: isSpecial, photoUrl, describeVisual, photoMasks, textPhotos, unique, cluePair: true, support });
         // Možnosti denních módů (stableChoices, stableSwaps) pro den před MASK_RULES_FROM (legacyChoices: app.js podle dne otázky) se
         // vybírají se zakrýváním jako dřív, aby se dnešní sada nezměnila; text, který hráč uvidí (níže), už se zakryje novými pravidly
         withLegacyMasking(Boolean(legacyChoices) && (stableChoices || stableSwaps), () => {
@@ -4117,6 +4134,35 @@
             texts = { ...texts, questionText: neutral(texts.questionText), moreText: neutral(texts.moreText) };
         }
         let plan = planOf(texts, leadPhoto || shown);
+        // Otázka bez opory (od SUPPORT_FROM): chudý popis bez konkrétního údaje (rok, číslo, jméno, název díla; isSpecificText), který
+        // mezi možnostmi odpověď neurčí (unresolved), a nic dalšího ukázaného hned (fakta, rozlišující údaj, obrázek). Doplní se jen
+        // zobrazením (možnosti se vybraly výše a nemění se): nejdřív další věty úvodu přímo v popisu, pak ověřená fotka položky jako
+        // obrázek otázky (photoReady; jen když ji téma nabízí jako nápovědu a není na ní napsaná odpověď), nakonec fakta z kterékoli
+        // nápovědy (planRound: support). rescue = čím se doplnila ('excerpt', 'photo', 'facts'); 'none' = nic z toho nemá (trénink
+        // ji vymění). Ne u zvláštních otázek, v Tajemné otázce (plain: vlastní nápovědy) ani v Dobývání (fixed: vlastní obsah otázky).
+        let rescue = '';
+        const unsupported = (candidate) => candidate.thin && !candidate.leadFacts.length && !candidate.clue.length && candidate.unresolved.length > 0
+            && !isSpecificText(texts.questionText);
+        if (unique && !legacySupport && !isSpecial && !plain && !fixed && !shown && !leadPhoto && question.type === 'name' && !question.showName && !question.match && unsupported(plan)) {
+            const excerpt = plan.hints.find(hint => hint.kind === 'excerpt');
+            // Věta bez souvislosti („Jeho…“, „Tam…“) bez popisu před sebou by nedávala smysl
+            if (excerpt && (texts.questionText || !OUT_OF_CONTEXT.test(texts.moreText))) {
+                texts = { ...texts, questionText: [texts.questionText, texts.moreText].filter(Boolean).join(' '), moreText: '', bare: false };
+                plan = planOf(texts);
+                rescue = 'excerpt';
+            }
+            const offersPhoto = ((topic.hints && topic.hints(item, ctx, question.type)) || [{ kind: 'photo' }]).some(step => step.kind === 'photo');
+            if (unsupported(plan) && photoReady && offersPhoto && isRealPhoto(item.im) && item.ih && !textPhotos.has(item.im)) {
+                leadPhoto = { file: item.im, hash: item.ih, label: 'Fotka', icon: 'image', lead: true };
+                plan = planOf(texts, leadPhoto);
+                rescue = 'photo';
+            }
+            if (unsupported(plan)) {
+                const withFacts = planOf(texts, null, true);
+                if (unsupported(withFacts)) rescue = 'none';
+                else { plan = withFacts; rescue = 'facts'; }
+            }
+        }
         let ambiguous = false;
         if (unique && plan.unresolved.length) {
             // Plný úvod článku s konkrétním údajem (místo, rok, jméno), který data ověřit neumějí (dinosaurus z Antarktidy, objevený
@@ -4125,8 +4171,13 @@
             if (article) plan = { ...plan, definitionOnly: true };
             else ambiguous = true;
         }
-        return { question, special: isSpecial, texts, plan, typeLabel: typeLabelOf(), conflict, ambiguous, swapped, swaps: swapList, converted, leadPhoto };
+        return { question, special: isSpecial, texts, plan, typeLabel: typeLabelOf(), conflict, ambiguous, swapped, swaps: swapList, converted, leadPhoto, rescue };
     };
+
+    // Jak slabou oporu sestavená otázka má (app.js: výměna kvůli chudému popisu nechá tu s nižším číslem; data = createRoundData):
+    // 0 = popis stačí, 1 = chudý popis s fakty nebo rozlišujícím údajem ukázanými hned, 2 = bez opory, doplněná dalšími větami, fotkou
+    // hned nebo fakty z pozdější nápovědy (rescue), 3 = bez opory, hráč vidí jen chudý popis (rescue 'none')
+    const roundWeakness = (data) => (!data ? 4 : data.rescue === 'none' ? 3 : data.rescue ? 2 : data.thin ? 1 : 0);
 
     // Texty rozehrané otázky znovu z úvodu článku, který se načetl až po sestavení (Wikipedie při sestavení neodpověděla a otázka má
     // krátký popis z Wikidat; app.js refreshWikiText). Možnosti ani nápovědy se nemění: jméno nesprávné možnosti, na kterou by text
@@ -4167,7 +4218,7 @@
         censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, agreementClass, agreementTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
-        composeRound, retextRound, RICH_TEXT_FROM, BARE_TEXT_FROM, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
+        composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
         setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isNearMiss, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,
         distanceKm, nearness, STATE_STEPS, sharesGroup, eraNearness, personSimilarity, rankBySimilarity, takeDistinct, isNamePart, nameStems, sameNameStem,
