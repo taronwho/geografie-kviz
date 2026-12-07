@@ -52,7 +52,7 @@ const APP_SHELL = [
     'minigame-rank.js',
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ a podklady mega vzácných karet icons/karty/ (asi 1 MB) se uloží
     // až při použití (minihra je dobrovolná, mega karta vzácná)
-    'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-stavba.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js',
+    'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-stavba.js', 'nest-par.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js',
     // Písma sběratelské karty (fonts/, nest-card.js) se tu nepřednačítají: stáhnou se, až hráč kartu poprvé vytvoří (networkFirst níž)
     // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52)
     'bonus-sync.js',
