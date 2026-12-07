@@ -11108,9 +11108,11 @@ alter table public.nest_market add column if not exists bid_f integer not null d
 alter table public.nest_market add column if not exists bidder_id uuid references public.profiles (id) on delete set null;
 alter table public.nest_market add column if not exists bids integer not null default 0;
 alter table public.nest_market add column if not exists card jsonb;
+-- Balíček karet od Mudrlanta (kind 'pack', cls 'karta', bez card) z bloku 67 je tu taky, ať jde soubor spustit znovu, i když už na burze je
+-- (že ho vystaví jen Mudrlant, hlídá nest_market_pack v bloku 67)
 alter table public.nest_market drop constraint if exists nest_market_shape;
 alter table public.nest_market add constraint nest_market_shape check (
-    kind in ('egg', 'tvor', 'mlady', 'karta') and cls in ('bezne', 'vzacne', 'super', 'season', 'legend', 'karta') and (kind = 'karta') = (cls = 'karta')
+    kind in ('egg', 'tvor', 'mlady', 'karta', 'pack') and cls in ('bezne', 'vzacne', 'super', 'season', 'legend', 'karta') and (kind in ('karta', 'pack')) = (cls = 'karta')
     and status in ('open', 'sold', 'cancelled', 'expired') and mode in ('fixed', 'auction')
     and offer_key ~ '^[a-z0-9-]{1,60}$' and creature_id ~ '^[a-z0-9-]{1,40}$'
     and jsonb_typeof(payload) = 'object' and octet_length(payload::text) <= 16384
@@ -12955,6 +12957,227 @@ revoke all on function public.nest_market_find(text, integer, jsonb) from public
 grant execute on function public.nest_market_find(text, integer, jsonb) to authenticated;
 -- ===== 66: Hledání a Jen co si můžu dovolit v Burze — KONEC BLOKU =====
 
+-- ===== 67: Balíček karet od Mudrlanta na Burze, vejce, karty a balíčky karet v dárku Balíček (docs/sovicka/34b-mudrlant.md) — ZAČÁTEK BLOKU =====
+-- Přání správce (7. 12. 2026): „Přidej možnost, aby Mudrlant vystavil na Burzu balíček karet zvoleného typu.“ a „Rozšiř ho
+-- (Balíček od Mudrlanta) o libovolná vejce a karty.“ Navazuje na bloky 60, 63, 64 a 66 (spouštět celý soubor; jde spustit opakovaně).
+-- • Nabídka Mudrlanta může být balíček karet: kind 'pack', cls 'karta' (filtr Karty), obsah { "v": 1, "p": { "t": typ } }, typ liga,
+--   mistr, serie, dnes-serie nebo zlata (barva obalu a pojistka jako u balíčků ve hře, nest-karty.js). Vystavit ho smí jen správce
+--   (dev_market_system_offer, nest_admin_check); nest_market_pack hlídá, že balíček je jen nabídka Mudrlanta (system) bez card. Pevná
+--   cena i dražba jako u ostatních nabídek Mudrlanta. Koupě je atomická jako u ostatních nabídek (nest_market_buy zapíše kupujícího
+--   a cenu naráz, dražbu stejně nest_market_settle); balíček do Hnízda přidá aplikace pod klíčem odměny burzak|<id nabídky>
+--   (Nest.marketBuy) a platbu pod bz, jako u tvorů a karet (zůstatek nest_market_wallet ji odečte i dřív). Tvar tabulky (kind 'pack'
+--   v nest_market_shape) je v bloku 58. Hráč balíček vystavit nemůže (nest_market_offer bere jen egg, tvor, mlady, karta).
+-- • Dárek Balíček od Mudrlanta (nest_admin_box, přepisuje blok 64): navíc vejce (e, nejvýš 5, každé ověří nest_admin_item jako dárek
+--   vejce), karty (k, nejvýš 5, jako dárek karta) a balíčky karet (p, nejvýš 3 typy). S nimi má obsah verzi 2 ({ "v": 2, "b": { f, i,
+--   e, k, p } }): starší aplikace verzi 2 nezná a dárek nezobrazí (nepřijme ho bez vajec a karet). Balíček jen s peříčky a předměty
+--   zůstává ve verzi 1. Poslat ho smí jen správce (dev_nest_grant, nest_admin_check).
+-- • Hledání v Burze (nest_market_find, přepisuje blok 66): k (druh nabídky) i 'pack' (nejvýš 5 druhů), pt = typy balíčků karet podle
+--   názvu (nest-burza-filtr-ui.js). Jen co si můžu dovolit platí pro balíček stejně jako pro ostatní nabídky.
+alter table public.nest_market drop constraint if exists nest_market_pack;
+alter table public.nest_market add constraint nest_market_pack check (
+    kind <> 'pack' or (system and card is null and (payload #>> '{p,t}') in ('liga', 'mistr', 'serie', 'dnes-serie', 'zlata')));
+
+-- Typy balíčků karet (jako nest-balicky.js PACK_TYPES)
+create or replace function public.nest_admin_pack_types() returns text[]
+language sql immutable set search_path = public as $$
+    select array['liga', 'mistr', 'serie', 'dnes-serie', 'zlata']::text[]
+$$;
+revoke all on function public.nest_admin_pack_types() from public, anon, authenticated;
+
+-- Ověření balíčku karet na Burzu: { kind: 'pack', cls: 'karta', payload } se stejným obsahem, nebo { error } s českou větou
+create or replace function public.nest_admin_pack(p_payload jsonb) returns jsonb
+language plpgsql stable set search_path = public as $$
+begin
+    if p_payload is null or jsonb_typeof(p_payload) <> 'object' or p_payload -> 'v' is distinct from '1'::jsonb
+        or exists (select 1 from jsonb_object_keys(p_payload) x where x not in ('v', 'p')) or jsonb_typeof(p_payload -> 'p') is distinct from 'object'
+        or exists (select 1 from jsonb_object_keys(p_payload -> 'p') x where x <> 't') then
+        return jsonb_build_object('error', 'Balíček karet má tvar { "v": 1, "p": { "t": typ } }.');
+    end if;
+    if jsonb_typeof(p_payload -> 'p' -> 't') is distinct from 'string' or not ((p_payload #>> '{p,t}') = any (public.nest_admin_pack_types())) then
+        return jsonb_build_object('error', 'Typ balíčku karet je liga, mistr, serie, dnes-serie nebo zlata.');
+    end if;
+    return jsonb_build_object('kind', 'pack', 'cls', 'karta', 'payload', jsonb_build_object('v', 1, 'p', jsonb_build_object('t', p_payload #>> '{p,t}')));
+end;
+$$;
+revoke all on function public.nest_admin_pack(jsonb) from public, anon, authenticated;
+
+-- Ověření balíčku (přepisuje blok 64): verze 1 jen peříčka a předměty jako dřív, verze 2 navíc vejce (e), karty (k) a balíčky karet (p).
+-- { kind: 'balicek', payload } se stejným obsahem (vejce a karty tak, jak je vrátí nest_admin_item), nebo { error } s českou větou.
+-- Verzi 2 dostane jen balíček, ve kterém vejce, karta či balíček karet opravdu je.
+create or replace function public.nest_admin_box(p_payload jsonb) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare b jsonb; i jsonb; f integer := 0; e record; n integer := 0; v integer; el jsonb; item jsonb;
+    eggs jsonb := '[]'::jsonb; cards jsonb := '[]'::jsonb; packs jsonb := '[]'::jsonb;
+begin
+    v := case when p_payload is not null and jsonb_typeof(p_payload) = 'object' and p_payload -> 'v' in ('1'::jsonb, '2'::jsonb)
+        then (p_payload ->> 'v')::integer end;
+    if v is null or octet_length(p_payload::text) > 8192
+        or exists (select 1 from jsonb_object_keys(p_payload) x where x not in ('v', 'b')) or jsonb_typeof(p_payload -> 'b') is distinct from 'object' then
+        return jsonb_build_object('error', 'Balíček má tvar { "v": 1, "b": { "f": peříčka, "i": { "vitaminy": 2 } } }, s vejci, kartami či balíčky karet { "v": 2, "b": { "e": [vejce], "k": [karty], "p": [typy] } }.');
+    end if;
+    b := p_payload -> 'b';
+    if exists (select 1 from jsonb_object_keys(b) x where x not in ('f', 'i', 'e', 'k', 'p')) then
+        return jsonb_build_object('error', 'V balíčku jsou jen peříčka (f), předměty (i), vejce (e), karty (k) a balíčky karet (p).');
+    end if;
+    if v = 1 and (b ? 'e' or b ? 'k' or b ? 'p') then
+        return jsonb_build_object('error', 'Vejce, karty a balíčky karet jsou jen v balíčku verze 2 ("v": 2).');
+    end if;
+    if b ? 'f' then
+        if jsonb_typeof(b -> 'f') <> 'number' or (b ->> 'f') !~ '^[0-9]{1,5}$' or (b ->> 'f')::integer > 10000 then
+            return jsonb_build_object('error', 'Peříček v balíčku je 0 až 10000.');
+        end if;
+        f := (b ->> 'f')::integer;
+    end if;
+    i := coalesce(b -> 'i', '{}'::jsonb);
+    if jsonb_typeof(i) <> 'object' then return jsonb_build_object('error', 'Předměty jsou objekt { id: počet }.'); end if;
+    for e in select key, value from jsonb_each(i) loop
+        n := n + 1;
+        if not (e.key = any (public.nest_admin_item_ids())) then
+            return jsonb_build_object('error', format('Předmět %s v Hnízdě není.', left(e.key, 40)));
+        end if;
+        if jsonb_typeof(e.value) <> 'number' or (e.value #>> '{}') !~ '^[0-9]{1,2}$' or (e.value #>> '{}')::integer < 1 then
+            return jsonb_build_object('error', format('Počet předmětu %s je 1 až 99.', e.key));
+        end if;
+    end loop;
+    if n > 12 then return jsonb_build_object('error', 'V balíčku je nejvýš 12 druhů předmětů.'); end if;
+    -- Vejce: každé jako dárek vejce (nest_admin_item 'egg': tvar, barva, druh, den získání; nevylíhnuté)
+    if b ? 'e' then
+        if jsonb_typeof(b -> 'e') <> 'array' or jsonb_array_length(b -> 'e') > 5 then
+            return jsonb_build_object('error', 'Vejce v balíčku jsou pole, nejvýš 5.');
+        end if;
+        for el in select a.value from jsonb_array_elements(b -> 'e') a loop
+            item := public.nest_admin_item('egg', jsonb_build_object('v', 1, 'c', el));
+            if item ? 'error' then return jsonb_build_object('error', 'Vejce v balíčku: ' || (item ->> 'error')); end if;
+            eggs := eggs || jsonb_build_array(item -> 'payload' -> 'c');
+        end loop;
+    end if;
+    -- Karty: každá jako dárek karta (nest_admin_item 'karta': druh, styl, barva, póza)
+    if b ? 'k' then
+        if jsonb_typeof(b -> 'k') <> 'array' or jsonb_array_length(b -> 'k') > 5 then
+            return jsonb_build_object('error', 'Karty v balíčku jsou pole, nejvýš 5.');
+        end if;
+        for el in select a.value from jsonb_array_elements(b -> 'k') a loop
+            item := public.nest_admin_item('karta', jsonb_build_object('v', 1, 'k', el));
+            if item ? 'error' then return jsonb_build_object('error', 'Karta v balíčku: ' || (item ->> 'error')); end if;
+            cards := cards || jsonb_build_array(item -> 'payload' -> 'k');
+        end loop;
+    end if;
+    -- Balíčky karet: typy (nest_admin_pack_types)
+    if b ? 'p' then
+        if jsonb_typeof(b -> 'p') <> 'array' or jsonb_array_length(b -> 'p') > 3 then
+            return jsonb_build_object('error', 'Balíčky karet v balíčku jsou pole typů, nejvýš 3.');
+        end if;
+        for el in select a.value from jsonb_array_elements(b -> 'p') a loop
+            if jsonb_typeof(el) <> 'string' or not ((el #>> '{}') = any (public.nest_admin_pack_types())) then
+                return jsonb_build_object('error', 'Typ balíčku karet je liga, mistr, serie, dnes-serie nebo zlata.');
+            end if;
+            packs := packs || jsonb_build_array(el);
+        end loop;
+    end if;
+    if n = 0 and f = 0 and eggs = '[]'::jsonb and cards = '[]'::jsonb and packs = '[]'::jsonb then
+        return jsonb_build_object('error', 'Balíček je prázdný: přidej peříčka, předměty, vejce, karty nebo balíček karet.');
+    end if;
+    return jsonb_build_object('kind', 'balicek', 'payload', jsonb_build_object(
+        'v', case when eggs <> '[]'::jsonb or cards <> '[]'::jsonb or packs <> '[]'::jsonb then 2 else 1 end,
+        'b', case when f > 0 then jsonb_build_object('f', f) else '{}'::jsonb end
+            || case when n > 0 then jsonb_build_object('i', i) else '{}'::jsonb end
+            || case when eggs <> '[]'::jsonb then jsonb_build_object('e', eggs) else '{}'::jsonb end
+            || case when cards <> '[]'::jsonb then jsonb_build_object('k', cards) else '{}'::jsonb end
+            || case when packs <> '[]'::jsonb then jsonb_build_object('p', packs) else '{}'::jsonb end));
+end;
+$$;
+revoke all on function public.nest_admin_box(jsonb) from public, anon, authenticated;
+
+-- Vystavit nabídku Mudrlanta (přepisuje blok 60): navíc balíček karet (p_kind 'pack', obsah ověří nest_admin_pack), jinak beze změny.
+-- p_kind a p_payload jako u dárku, p_price = { f, i } (u dražby vyvolávací, aspoň 10 peříček), p_mode = fixed | auction, p_hours =
+-- platnost dražby 1 až 336 (bez ní 72 hodin); pevná cena je bez časového omezení (ends_at null, blok 63), p_note = poznámka pro správce
+-- (hráč ji nevidí). Jméno tvora se na burze nepřenáší (jako u hráče). Vrací nabídku jako nest_market_json a note.
+create or replace function public.dev_market_system_offer(p_kind text, p_payload jsonb, p_price jsonb, p_mode text default 'fixed',
+    p_hours integer default null, p_note text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := public.nest_admin_check(); md text := coalesce(p_mode, 'fixed'); hrs integer; price jsonb; item jsonb; pay jsonb;
+    m public.nest_market; mid uuid := gen_random_uuid(); n text := btrim(coalesce(p_note, '')); d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if md not in ('fixed', 'auction') then raise exception 'Nabídka je fixed (pevná cena) nebo auction (dražba).' using errcode = '22023'; end if;
+    hrs := case when md = 'auction' then coalesce(p_hours, 72) end;
+    if hrs < 1 or hrs > 336 then raise exception 'Platnost dražby je 1 až 336 hodin (14 dní).' using errcode = '22023'; end if;
+    if char_length(n) > 200 or n ~ '[[:cntrl:]]' then raise exception 'Poznámka má nejvýš 200 znaků na jednom řádku.' using errcode = '22023'; end if;
+    price := public.nest_market_price(p_price);
+    if price is null then raise exception 'Neplatná cena.' using errcode = '22023'; end if;
+    if md = 'auction' and coalesce((price ->> 'f')::integer, 0) < 10 then raise exception 'Dražba začíná aspoň na 10 peříčkách.' using errcode = 'P0001'; end if;
+    item := case when p_kind = 'pack' then public.nest_admin_pack(p_payload) else public.nest_admin_item(p_kind, p_payload) end;
+    if item ? 'error' then raise exception '%', item ->> 'error' using errcode = '22023'; end if;
+    pay := item -> 'payload';
+    if p_kind not in ('karta', 'pack') then pay := jsonb_set(pay, '{c}', (pay -> 'c') || jsonb_build_object('name', '', 'nameAt', 0)); end if;
+    perform pg_advisory_xact_lock(hashtext('nest_mudrlant'));
+    perform public.nest_market_settle();
+    if (select count(*) from public.nest_market_mudrlant x where x.admin_id = uid and (x.created_at at time zone 'Europe/Prague')::date = d) >= 50 then
+        raise exception 'Dnes už je od Mudrlanta vystaveno 50 nabídek. Další zítra.' using errcode = 'P0001';
+    end if;
+    if (select count(*) from public.nest_market x where x.system and public.nest_market_live(x)) >= 200 then
+        raise exception 'Na burze je už 200 nabídek od Mudrlanta. Počkej na prodej, nebo některou stáhni.' using errcode = 'P0001';
+    end if;
+    insert into public.nest_market (id, seller_id, system, offer_key, creature_id, kind, cls, payload, price, price_f, mode, ends_at, ends_first, card)
+    values (mid, null, true, 'mudrlant-' || replace(mid::text, '-', ''), 'mudrlant-' || left(replace(mid::text, '-', ''), 12), item ->> 'kind',
+        item ->> 'cls', pay, price, coalesce((price ->> 'f')::integer, 0), md, now() + make_interval(hours => hrs), now() + make_interval(hours => hrs),
+        case when p_kind = 'karta' then '{"m": 1}'::jsonb end)
+    returning * into m;
+    insert into public.nest_market_mudrlant (market_id, admin_id, note) values (m.id, uid, n);
+    return public.nest_market_json(m, uid) || jsonb_build_object('note', n);
+end;
+$$;
+revoke all on function public.dev_market_system_offer(text, jsonb, jsonb, text, integer, text) from public, anon;
+grant execute on function public.dev_market_system_offer(text, jsonb, jsonb, text, integer, text) to authenticated;
+
+-- Nabídky na burze s hledáním a Jen co si můžu dovolit (přepisuje blok 66): navíc balíček karet (k 'pack', pt = typy balíčků podle
+-- názvu), k nejvýš 5 druhů. { rows, total (po filtru), size }
+create or replace function public.nest_market_find(p_cls text, p_page integer, p_find jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); size integer := 20; page integer := greatest(0, least(coalesce(p_page, 0), 1000));
+    q boolean; sp text[]; eg text[]; it text[]; kd text[]; pt text[]; af boolean; af_f numeric; af_i jsonb;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_cls is not null and p_cls not in ('bezne', 'vzacne', 'super', 'season', 'legend', 'karta') then raise exception 'Neplatná vzácnost.' using errcode = '22023'; end if;
+    if p_find is not null and (jsonb_typeof(p_find) <> 'object' or octet_length(p_find::text) > 32768) then raise exception 'Neplatné hledání.' using errcode = '22023'; end if;
+    q := coalesce(p_find -> 'q' = 'true'::jsonb, false);
+    sp := public.nest_market_ids(p_find -> 'sp', 300);
+    eg := public.nest_market_ids(p_find -> 'eg', 400);
+    it := public.nest_market_ids(p_find -> 'i', 300);
+    kd := public.nest_market_ids(p_find -> 'k', 5);
+    pt := public.nest_market_ids(p_find -> 'pt', 5);
+    af := coalesce(jsonb_typeof(p_find -> 'af') = 'object', false);
+    af_f := public.nest_market_num(p_find -> 'af' -> 'f');
+    af_i := public.nest_market_obj(p_find -> 'af' -> 'i');
+    perform public.nest_market_settle();
+    return (with hits as (
+        select m.* from public.nest_market m where public.nest_market_live(m) and m.seller_id is distinct from uid
+            and (p_cls is null or m.cls = p_cls) and not public.is_blocked(uid, m.seller_id)
+            and (not q
+                or m.kind = any (kd)
+                or (m.kind = 'egg' and ((m.payload #>> '{c,eg,s}') = any (eg) or ((m.payload #>> '{c,eg,s}') || '~' || (m.payload #>> '{c,eg,c}')) = any (eg)))
+                or (m.kind = 'karta' and (m.payload #>> '{k,sp}') = any (sp))
+                or (m.kind = 'pack' and (m.payload #>> '{p,t}') = any (pt))
+                or (m.kind not in ('egg', 'karta', 'pack') and (m.payload #>> '{c,sp}') = any (sp))
+                or exists (select 1 from jsonb_object_keys(public.nest_market_obj(m.price -> 'i')) x where x = any (it)))
+            and (not af
+                or (m.mode = 'auction' and m.bidder_id is not distinct from uid)
+                or ((case when m.mode = 'auction'
+                        then least(1000000, case when m.bid_f > 0 then m.bid_f + greatest(10, ceil(m.bid_f * 5 / 100.0)::integer) else greatest(m.price_f, 10) end)
+                        else public.nest_market_num(m.price -> 'f') end) <= af_f
+                    and not exists (select 1 from jsonb_each(public.nest_market_obj(m.price -> 'i')) e
+                        where public.nest_market_num(af_i -> e.key) < public.nest_market_num(e.value))))
+    )
+    select jsonb_build_object(
+        'rows', coalesce((select jsonb_agg(public.nest_market_json(s, uid) order by s.created_at desc, s.id) from (
+            select * from hits h order by h.created_at desc, h.id offset page * size limit size) s), '[]'::jsonb),
+        'total', (select count(*) from hits),
+        'size', size));
+end;
+$$;
+revoke all on function public.nest_market_find(text, integer, jsonb) from public, anon;
+grant execute on function public.nest_market_find(text, integer, jsonb) to authenticated;
+-- ===== 67: Balíček karet od Mudrlanta na Burze, vejce, karty a balíčky karet v dárku Balíček — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -12974,7 +13197,9 @@ grant execute on function public.nest_market_find(text, integer, jsonb) to authe
 --     a cena na Burze z jakýchkoli předmětů Hnízda, nejvýš 6 druhů (nest_market_price podle nest_admin_item_ids).
 -- 65: Burza po 20 záznamech na stránku (nest_market_list a nest_market_history vrací size 20, dřív 2 a 4); seznam se v okně posouvá.
 -- 66: hledání a Jen co si můžu dovolit v Burze (nest_market_find: nabídky s filtrem p_find, stránkování po filtru; nest_market_ids).
+-- 67: balíček karet od Mudrlanta na Burze (kind 'pack', nest_admin_pack, nest_market_pack, dev_market_system_offer) a vejce, karty
+--     a balíčky karet v dárku Balíček (nest_admin_box verze 2); hledání i podle balíčku karet (nest_market_find: k 'pack', pt).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 66 $$;
+language sql immutable as $$ select 67 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

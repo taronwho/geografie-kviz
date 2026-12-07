@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const Filtr = require('../nest-burza-filtr-ui.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -114,6 +115,17 @@ const backend = async (context, db) => {
         if (name === 'friends_list') return json(db.friends);
         if (name === 'nest_market_mine') return json(db.mine);
         if (name === 'nest_market_list') return json({ rows: db.rows.slice(body.p_page * 2, body.p_page * 2 + 2), total: db.rows.length, size: 2 });
+        // Jako server od schématu 67: hledání i podle balíčku karet (druh pack, typ pt)
+        if (name === 'nest_market_find') {
+            const f = body.p_find || {};
+            const all = db.rows.filter(r => (!body.p_cls || r.cls === body.p_cls) && (!f.q || Filtr.rowMatches(Nest, r, f)));
+            return json({ rows: all.slice(body.p_page * 2, body.p_page * 2 + 2), total: all.length, size: 2 });
+        }
+        if (name === 'nest_market_buy') {
+            const row = db.rows.find(r => r.id === body.p_id);
+            db.rows = db.rows.filter(r => r !== row);
+            return json({ ...row, status: 'sold', done_at: `${DAY}T10:00:00Z` });
+        }
         if (name === 'nest_market_history') return json({ rows: [], total: 0, size: 4 });
         if (name === 'nest_trade_inbox' || name === 'nest_card_inbox') return json(db.trades);
         if (name === 'nest_gift_inbox') return json(db.inbox);
@@ -581,6 +593,202 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-box-done]');
             await tab.waitForSelector('#dialog-overlay .hn-burza-panel [data-gift-inbox]');
             assert.equal(await tab.$(`#dialog-overlay [data-gift-item="${G_BOX}"]`), null, 'přijatý balíček ze schránky zmizí');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    // Blok 67: balíček s vejci, kartami a balíčky karet (záložky Věci, Vejce, Karty, Balíčky) a balíček karet na Burze se Šancí v balíčku
+    const M_PACK = 'abcdef01-2345-4678-89ab-cdef01234567';
+    const M_PACK_AUC = 'abcdef01-2345-4678-89ab-cdef01234568';
+    const G_MAX = 'abcdef01-2345-4678-89ab-cdef01234569';
+    const packRow = (rowId, t, extra) => ({ id: rowId, creature: '', kind: 'pack', cls: 'karta', status: 'open', mode: 'fixed', seller: 'Mudrlant', system: true, created_at: `${ago(1)}T10:00:00Z`, ends_at: null, price: { f: 40 }, payload: { v: 1, p: { t } }, ...extra });
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        const sfx = `${viewport.width}-${colorScheme}`;
+        await t.test(`balíček s vejci, kartami a balíčky karet; balíček karet na Burzu se šancemi (${label})`, async () => {
+            const { context, tab, problems, db } = await open({ viewport, colorScheme });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.waitForSelector('#dialog-overlay [data-menu="mudrlant"]');
+            await tab.click('#dialog-overlay [data-menu="mudrlant"]');
+            await tab.click('#dialog-overlay [data-mudr-kind="balicek"]');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-preview="balicek"]');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-box-tab]', els => els.map(el => `${el.dataset.boxTab}:${el.getAttribute('aria-pressed')}`)), ['i:true', 'e:false', 'k:false', 'p:false']);
+            await tab.fill('#box-f', '25');
+            // Vejce: pole jako u dárku vejce, + přidá, klepnutí na vybrané vejce ho odebere
+            await tab.click('#dialog-overlay [data-box-tab="e"]');
+            await tab.waitForSelector('#dialog-overlay [data-box-add-row="egg"] [data-box-add-egg]');
+            assert.ok(await tab.$('#dialog-overlay [data-box-chosen-hint="egg"]'), 'bez vajec nápověda');
+            await tab.selectOption('#mudr-ec', 'zelena');
+            await tab.click('#dialog-overlay [data-box-add-egg]');
+            await tab.selectOption('#mudr-ec', 'modra');
+            await tab.click('#dialog-overlay [data-box-add-egg]');
+            await tab.click('#dialog-overlay [data-box-add-egg]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-box-del-egg]').length === 3);
+            await tab.click('#dialog-overlay [data-box-del-egg="2"]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-box-del-egg]').length === 2);
+            assert.match(await tab.textContent('#dialog-overlay [data-box-tab="e"]'), /Vejce\s*2/);
+            await assertFits(tab, `${label}: balíček, Vejce`);
+            await shot(tab, `balicek-vejce-${sfx}`);
+            // Karty: druh, barva, styl a póza jako u dárku karta
+            await tab.click('#dialog-overlay [data-box-tab="k"]');
+            await tab.waitForSelector('#dialog-overlay [data-box-add-row="card"] [data-box-add-card]');
+            await tab.selectOption('#mudr-sp', 'kalous');
+            await tab.selectOption('#mudr-card', 'zlato');
+            await tab.click('#dialog-overlay [data-box-add-card]');
+            await tab.waitForSelector('#dialog-overlay [data-box-del-card="0"]');
+            await assertFits(tab, `${label}: balíček, Karty`);
+            await shot(tab, `balicek-karty-${sfx}`);
+            // Balíčky karet: nejvýš 3, pak je + vypnuté
+            await tab.click('#dialog-overlay [data-box-tab="p"]');
+            await tab.waitForSelector('#dialog-overlay [data-box-add-row="pack"] [data-box-add-pack]');
+            await tab.selectOption('#mudr-pt', 'zlata');
+            for (let n = 0; n < 3; n++) await tab.click('#dialog-overlay [data-box-add-pack]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-box-del-pack]').length === 3);
+            assert.equal(await tab.$eval('#dialog-overlay [data-box-add-pack]', el => el.disabled), true, 'plno: + vypnuté');
+            await tab.click('#dialog-overlay [data-box-del-pack="0"]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-box-del-pack]').length === 2);
+            await tab.selectOption('#mudr-pt', 'serie');
+            await tab.click('#dialog-overlay [data-box-add-pack]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-box-del-pack]').length === 3);
+            assert.match(await tab.textContent('#dialog-overlay [data-box-text]'), /2 vejce, 1 karta, 3 balíčky karet a 25 peříček/);
+            // Počty v záložkách: Věci 1 (peříčka), Vejce 2, Karty 1, Balíčky 3
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-box-tab] span', els => els.map(el => el.textContent)), ['1', '2', '1', '3']);
+            await assertFits(tab, `${label}: balíček, Balíčky`);
+            await noDots(tab, `${label}: balíček, Balíčky`);
+            await shot(tab, `balicek-balicky-${sfx}`);
+            await tab.click('#dialog-overlay [data-mudr-send]');
+            await tab.waitForFunction(() => /Posláno: balíček \(2 vejce, 1 karta, 3 balíčky karet a 25 peříček\)/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
+            const g = lastCall(db, 'dev_nest_grant').body;
+            assert.deepEqual([g.p_kind, g.p_payload.v, g.p_payload.b.f, g.p_payload.b.i], ['balicek', 2, 25, undefined]);
+            assert.deepEqual(g.p_payload.b.e.map(e => e.eg.c), ['zelena', 'modra']);
+            assert.deepEqual(g.p_payload.b.k.map(k => [k.sp, k.s]), [['kalous', 'zlato']]);
+            assert.deepEqual(g.p_payload.b.p, ['zlata', 'zlata', 'serie']);
+            assert.ok(Nest.boxOf(g.p_payload), 'obsah projde kontrolou');
+
+            // Burza: místo dárku Balíček balíček karet (pack), typ, náhled a Šance v balíčku (zavřené, otevřené zůstane i po změně typu)
+            await tab.click('#dialog-overlay [data-mudr-tab="market"]');
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="market"] [data-mudr-preview="pack"] [data-pack-odds="serie"]');
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-mudr-kind="pack"]', 'aria-pressed'), 'true');
+            assert.equal(await tab.$('#dialog-overlay [data-mudr-kind="balicek"]'), null);
+            assert.equal(await tab.$eval('#dialog-overlay [data-pack-odds]', el => el.open), false);
+            await assertFits(tab, `${label}: Burza, balíček karet`);
+            await tab.click('#dialog-overlay [data-pack-odds-toggle]');
+            await tab.waitForFunction(() => document.querySelector('#dialog-overlay [data-pack-odds]').open);
+            assert.match(await tab.textContent('#dialog-overlay [data-pack-odds="serie"] [data-odds-sure]'), /V každém balíčku je aspoň jeden super vzácný tvor\./);
+            await tab.selectOption('#mudr-pt', 'zlata');
+            await tab.waitForSelector('#dialog-overlay [data-pack-odds="zlata"][open]');
+            assert.match(await tab.textContent('#dialog-overlay [data-pack-odds="zlata"] [data-odds-sure]'), /aspoň jeden vzácný tvor\. Super vzácný v balíčku: 34,1 %\./);
+            assert.match(await tab.textContent('#dialog-overlay [data-pack-odds="zlata"] [data-odds-tier="bezne"]'), /Běžný 58,4 %/);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-pack-odds="zlata"] [data-odds-style]', els => els.map(el => el.dataset.oddsStyle)), Nest.packOdds('zlata').styles.map(s => s.id));
+            // Výběr typu je přímo v náhledu vedle obalu
+            assert.equal(await tab.$eval('#dialog-overlay [data-mudr-preview="pack"] #mudr-pt', el => el.selectedOptions[0].textContent), 'Zlatý balíček');
+            await assertFits(tab, `${label}: Burza, šance otevřené`);
+            await noDots(tab, `${label}: Burza, šance`);
+            await shot(tab, `burza-balicek-sance-${sfx}`);
+            await tab.fill('#mudr-f', '40');
+            await tab.click('#dialog-overlay [data-mudr-offer]');
+            await tab.waitForFunction(() => /bez časového omezení/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
+            const o = lastCall(db, 'dev_market_system_offer').body;
+            assert.deepEqual([o.p_kind, o.p_payload, o.p_mode, o.p_hours, o.p_price.f], ['pack', { v: 1, p: { t: 'zlata' } }, 'fixed', null, 40]);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze: Zlatý balíček, pevná cena bez časového omezení\./);
+            // Zpět na Dárek: znovu Balíček s tím, co v něm bylo
+            await tab.click('#dialog-overlay [data-mudr-tab="gift"]');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-kind="balicek"][aria-pressed="true"]');
+            assert.equal(await tab.$('#dialog-overlay [data-mudr-kind="pack"]'), null);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+
+        await t.test(`hráč: balíček karet na Burze (hledání, šance, koupě) a největší balíček od Mudrlanta (${label})`, async () => {
+            const db = newDb({ admin: false });
+            db.rows = [packRow(M_PACK, 'zlata'), packRow(M_PACK_AUC, 'serie', { mode: 'auction', ends_at: `${Nest.addDays(DAY, 2)}T18:30:00Z`, price: { f: 30 }, bid: 0, bids: 0 }), ...db.rows];
+            const items = Object.keys(Nest.ITEMS).filter(k => !Nest.ITEMS[k].only && !Nest.ITEMS[k].season).slice(0, Nest.BOX_KINDS_MAX);
+            const box = {
+                f: 40, i: Object.fromEntries(items.map(k => [k, 2])),
+                e: ['zelena', 'modra', 'ruzova', 'kremova', 'fialova'].map(ec => build({ kind: 'egg', s: 'ovalne-kropenate', ec }).payload.c),
+                k: ['zlato', 'list', 'kronika', 'mapa', 'folie'].map((card, n) => build({ kind: 'karta', sp: n % 2 ? 'sycek' : 'kalous', card }).payload.k),
+                p: ['liga', 'serie', 'zlata']
+            };
+            db.inbox.in = [sysGift(G_MAX, 'balicek', { v: 2, b: box }, { note: 'Velký dárek', young: false })];
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            // Nabídky: obal balíčku, název typu, štítek Balíček karet a Od Mudrlanta
+            await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_PACK}"] .hn-pack-icon`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_PACK}"]`), /Zlatý balíček[^]*Balíček karet[^]*Od Mudrlanta/);
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_PACK_AUC}"]`), /Balíček Kvízu dne[^]*Balíček karet/);
+            await assertFits(tab, `${label}: Nabídky s balíčky karet`);
+            await noDots(tab, `${label}: Nabídky s balíčky karet`);
+            await shot(tab, `nabidky-balicky-${sfx}`);
+            // Hledání: „balíček“ najde oba balíčky karet (4 nabídky po 2 = 2 stránky, výsledek jen jedna), „zlatý“ jen zlatý
+            // (server dostal druh pack a typ)
+            assert.ok(await tab.$('#dialog-overlay [data-market-page="1"]'), 'bez hledání dvě stránky');
+            await tab.fill('#dialog-overlay [data-market-q]', 'balíček');
+            await tab.press('#dialog-overlay [data-market-q]', 'Enter');
+            await tab.waitForFunction(() => !document.querySelector('#dialog-overlay [data-market-page="1"]') && document.querySelectorAll('#dialog-overlay [data-market-item] .hn-pack-icon').length === 2);
+            assert.deepEqual(lastCall(db, 'nest_market_find').body.p_find.k, ['pack']);
+            await tab.fill('#dialog-overlay [data-market-q]', 'zlatý');
+            await tab.press('#dialog-overlay [data-market-q]', 'Enter');
+            await tab.waitForFunction((pid) => { const els = document.querySelectorAll('#dialog-overlay [data-market-item]'); return els.length === 1 && els[0].dataset.marketItem === pid; }, M_PACK);
+            assert.deepEqual(lastCall(db, 'nest_market_find').body.p_find.pt, ['zlata']);
+            // Koupit?: co přijde, Šance v balíčku zavřené, po klepnutí otevřené (okno se vejde)
+            await tab.click(`#dialog-overlay [data-market-take="${M_PACK}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_PACK}"] [data-pack-odds="zlata"]`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-buy="${M_PACK}"]`), /Zlatý balíček[^]*Balíček karet přijde do Hnízda\./);
+            assert.equal(await tab.$eval('#dialog-overlay [data-pack-odds]', el => el.open), false);
+            await assertFits(tab, `${label}: Koupit balíček`);
+            await tab.click('#dialog-overlay [data-pack-odds-toggle]');
+            await tab.waitForFunction(() => document.querySelector('#dialog-overlay [data-pack-odds]').open);
+            await assertFits(tab, `${label}: Koupit balíček, šance`);
+            await noDots(tab, `${label}: Koupit balíček, šance`);
+            await shot(tab, `koupit-balicek-${sfx}`);
+            await tab.click('#dialog-overlay [data-market-yes]');
+            assert.match(await toast(tab, /Koupeno!/), /Koupeno! Balíček karet čeká v Hnízdě/);
+            let s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            assert.ok(s.g[`burzak|${M_PACK}`], 'zápis koupě');
+            assert.ok(s.bal[Nest.packMarketKey('zlata', M_PACK)], 'balíček karet v Hnízdě');
+            assert.equal(s.bal[Nest.packMarketKey('zlata', M_PACK)].c.length, Nest.PACK_SIZE);
+            // Přihodit na balíček karet: šance jsou otevřené, jak je hráč nechal
+            await tab.fill('#dialog-overlay [data-market-q]', '');
+            await tab.keyboard.press('Enter');
+            await tab.waitForSelector(`#dialog-overlay [data-market-bid="${M_PACK_AUC}"]`);
+            assert.equal(await tab.$(`#dialog-overlay [data-market-item="${M_PACK}"]`), null, 'koupený balíček zmizel');
+            await tab.click(`#dialog-overlay [data-market-bid="${M_PACK_AUC}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-market-bidbox="${M_PACK_AUC}"] [data-pack-odds="serie"][open]`);
+            await assertFits(tab, `${label}: Přihodit na balíček, šance`);
+            await noDots(tab, `${label}: Přihodit na balíček`);
+            await shot(tab, `prihodit-balicek-${sfx}`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay [data-market-bidbox]', { state: 'detached' });
+
+            // Největší balíček od Mudrlanta: 12 druhů věcí, 5 vajec, 5 karet, 3 balíčky karet a peříčka = 26 dlaždic v hustší mřížce
+            await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+            await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_MAX}"] [data-gift-box]`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_MAX}"]`), /Uvnitř: 24 věcí, 5 vajec, 5 karet, 3 balíčky karet a 40 peříček/);
+            await assertFits(tab, `${label}: Dárky, velký balíček`);
+            const before = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_MAX}"]`);
+            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="shut"]');
+            await tab.click('#dialog-overlay button[data-box-open]:not([aria-label])');
+            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="open"] [data-box-dense]');
+            const tiles = await tab.$$eval('#dialog-overlay [data-box-tile]', els => els.map(el => el.dataset.boxTile));
+            assert.equal(tiles.length, 26);
+            assert.deepEqual([tiles.filter(x => x === 'egg').length, tiles.filter(x => x === 'card').length, tiles.filter(x => x === 'pack').length], [5, 5, 3]);
+            assert.equal((await tab.textContent('#dialog-overlay [data-box-where]')).trim(), 'Vejce jsou ve skladu, karty jsou ve Sbírce karet, balíčky karet čekají v Hnízdě na otevření a ostatní je v zásobě Hnízda.');
+            await assertFits(tab, `${label}: velký balíček otevřený`);
+            await noDots(tab, `${label}: velký balíček otevřený`);
+            await shot(tab, `balicek-velky-${sfx}`);
+            s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            assert.ok(s.g[`vym|${G_MAX}`], 'zápis pod vym|id');
+            assert.equal(Object.keys(s.c).length - Object.keys(before.c).length, 5, '5 vajec');
+            assert.equal(Object.keys(s.sb || {}).filter(k => !(before.sb || {})[k]).length, 5, '5 karet');
+            assert.deepEqual(Object.keys(s.bal).filter(k => Nest.packOrigin(k) === 'dar').sort(), ['liga', 'serie', 'zlata'].map((t, n) => Nest.packGiftKey(t, G_MAX, n)).sort());
+            await tab.click('#dialog-overlay [data-box-done]');
+            await tab.waitForSelector('#dialog-overlay .hn-burza-panel [data-gift-inbox]');
             assert.deepEqual(problems, [], label);
             await context.close();
         });

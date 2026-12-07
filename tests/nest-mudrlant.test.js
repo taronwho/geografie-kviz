@@ -139,15 +139,18 @@ test('zkušební Hnízdo: co jde poslat do mého účtu a obsah bez údajů o p�
 test('balíček: čištění obsahu, boxBuild a texty', () => {
     assert.equal(Nest.cleanBox(null), null);
     assert.equal(Nest.cleanBox({ f: 0, i: {} }), null, 'prázdný balíček není');
-    assert.deepEqual(Nest.cleanBox({ f: 30, i: { vitaminy: 2, drak: 3, mak: 0, brouci: 100, maliny: 1.5 } }), { f: 30, i: { vitaminy: 2 } }, 'neznámé a špatné počty pryč');
-    assert.deepEqual(Nest.cleanBox({ f: Nest.BOX_F_MAX + 1, i: { mak: 1 } }), { f: 0, i: { mak: 1 } });
+    // Vejce, karty a balíčky karet (blok 67) jsou ve vyčištěném obsahu vždy, prázdné bez nich
+    const NONE = { e: [], k: [], p: [] };
+    assert.deepEqual(Nest.cleanBox({ f: 30, i: { vitaminy: 2, drak: 3, mak: 0, brouci: 100, maliny: 1.5 } }), { f: 30, i: { vitaminy: 2 }, ...NONE }, 'neznámé a špatné počty pryč');
+    assert.deepEqual(Nest.cleanBox({ f: Nest.BOX_F_MAX + 1, i: { mak: 1 } }), { f: 0, i: { mak: 1 }, ...NONE });
     const many = Object.fromEntries(Nest.ITEM_IDS.slice(0, 15).map(id => [id, 1]));
     assert.equal(Object.keys(Nest.cleanBox({ i: many }).i).length, Nest.BOX_KINDS_MAX);
     assert.deepEqual(Nest.boxBuild({ f: 25, i: {} }), { kind: 'balicek', payload: { v: 1, b: { f: 25 } } });
     assert.deepEqual(Nest.boxBuild({ i: { mak: 2 } }), { kind: 'balicek', payload: { v: 1, b: { i: { mak: 2 } } } });
     assert.equal(Nest.boxBuild({}), null);
-    assert.deepEqual(Nest.boxOf({ v: 1, b: { f: 5 } }), { f: 5, i: {} });
-    assert.equal(Nest.boxOf({ v: 2, b: { f: 5 } }), null);
+    assert.deepEqual(Nest.boxOf({ v: 1, b: { f: 5 } }), { f: 5, i: {}, ...NONE });
+    assert.equal(Nest.boxOf({ v: 3, b: { f: 5 } }), null, 'neznámá verze');
+    assert.deepEqual(Nest.boxOf({ v: 1, b: { f: 5, e: [{ eg: { s: 'ovalne-hladke', c: 'kremova' } }] } }), { f: 5, i: {}, ...NONE }, 'verze 1 vejce nezná');
     assert.equal(Nest.boxText({ f: 25, i: { vitaminy: 2 } }), '2 věci a 25 peříček');
     assert.equal(Nest.boxText({ f: 1, i: { vitaminy: 1 } }), '1 věc a 1 peříčko');
     assert.equal(Nest.boxText({ f: 0, i: { mak: 5 } }), '5 věcí');
@@ -161,7 +164,7 @@ test('balíček: Překvapení je pestré a vždy projde kontrolou', () => {
         const b = Nest.boxSurprise(rnd);
         const built = Nest.boxBuild(b);
         assert.ok(built, 'nikdy prázdný');
-        assert.deepEqual(Nest.boxOf(built.payload), b, 'nic se neořízne');
+        assert.deepEqual(Nest.boxOf(built.payload), { ...b, e: [], k: [], p: [] }, 'nic se neořízne');
         assert.ok(Object.keys(b.i).length >= 4 && Object.keys(b.i).length <= Nest.BOX_KINDS_MAX);
         assert.ok(b.f >= 20 && b.f <= 80 && b.f % 5 === 0);
         assert.ok(Object.keys(b.i).some(id => Nest.ITEMS[id].need === 'hlad'), 'vždy jídlo');
@@ -171,7 +174,7 @@ test('balíček: Překvapení je pestré a vždy projde kontrolou', () => {
 
 test('balíček: náhled jen od Mudrlanta, přijetí do zásoby, podruhé nic, srovnání se seznamem got', () => {
     const payload = { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 40, lekarnicka: 1 } } };
-    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 40, lekarnicka: 1 } }, title: 'Balíček od Mudrlanta', text: '44 věcí a 40 peříček' });
+    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 40, lekarnicka: 1 }, e: [], k: [], p: [] }, title: 'Balíček od Mudrlanta', text: '44 věcí a 40 peříček' });
     assert.equal(Nest.giftRowView(system('balicek', payload, { system: false })), null, 'od přítele balíček není');
     assert.equal(Nest.giftRowView(system('balicek', { v: 1, b: {} })), null);
     const before = Nest.stockOf(player());

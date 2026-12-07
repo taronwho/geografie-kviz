@@ -902,7 +902,8 @@
     // příhoz, stažení, moje nabídky, koupě a příhozy, historie
     const MARKET_STATUS = ['open', 'sold', 'cancelled', 'expired'];
     const MARKET_CLS = ['bezne', 'vzacne', 'super', 'season', 'legend', 'karta'];
-    const MARKET_KIND = ['egg', 'tvor', 'mlady', 'karta'];
+    // 'pack' = balíček karet od Mudrlanta (blok 67)
+    const MARKET_KIND = ['egg', 'tvor', 'mlady', 'karta', 'pack'];
     const MARKET_ROLES = ['sold', 'bought', 'won', 'lost', 'back'];
     const MARKET_F_MAX = 1000000;
     const MARKET_N_MAX = 9999;
@@ -936,13 +937,14 @@
         // Nabídka Mudrlanta (blok 60): prodávající je hra; pevná cena bez časového omezení (ends_at null, blok 63), dražba do ends_at
         ...(row.system === true ? { system: true } : {})
     } : null);
-    // Hledání a Jen co si můžu dovolit (blok 66, nest-burza-filtr-ui.js queryOf): q + seznamy id (sp, eg, i, k) a af = zásoba { f, i }; null = bez filtru
+    // Hledání a Jen co si můžu dovolit (blok 66, nest-burza-filtr-ui.js queryOf): q + seznamy id (sp, eg, i, k, pt = typy balíčků karet z bloku 67)
+    // a af = zásoba { f, i }; null = bez filtru
     const MARKET_FIND_ID = /^[a-z0-9-]{1,40}(~[a-z0-9-]{1,40})?$/;
     const findIds = (list, max) => (Array.isArray(list) ? [...new Set(list.filter(id => typeof id === 'string' && MARKET_FIND_ID.test(id)))].slice(0, max) : []);
     const cleanMarketFind = (find) => {
         if (!find || typeof find !== 'object') return null;
         const out = {};
-        if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 4) });
+        if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 5), pt: findIds(find.pt, 5) });
         if (find.af && typeof find.af === 'object') {
             const i = {};
             for (const [id, n] of Object.entries(find.af.i && typeof find.af.i === 'object' ? find.af.i : {}).slice(0, 300)) if (MARKET_FIND_ID.test(id) && Number.isInteger(n) && n > 0) i[id] = Math.min(n, MARKET_F_MAX);
@@ -976,7 +978,7 @@
         const isCard = kind === 'karta';
         const src = isCard ? cleanMarketCard(card) : null;
         const auction = mode === 'auction';
-        if (!TRADE_KEY.test(String(key || '')) || !MARKET_KIND.includes(kind) || (isCard ? !src : (!TRADE_CREATURE.test(String(creature || '')) || !MARKET_CLS.includes(cls) || cls === 'karta'))
+        if (!TRADE_KEY.test(String(key || '')) || !MARKET_KIND.includes(kind) || kind === 'pack' || (isCard ? !src : (!TRADE_CREATURE.test(String(creature || '')) || !MARKET_CLS.includes(cls) || cls === 'karta'))
             || (auction && ![1, 3, 7].includes(days))) throw new SocialError('Neplatná nabídka.', 400);
         const row = cleanMarket(await giftCall('nest_market_offer', {
             p_key: key, p_kind: kind, p_creature: isCard ? null : creature, p_card: src, p_price: cleanMarketPrice(price), p_cls: isCard ? null : cls,
@@ -1022,9 +1024,9 @@
             throw new SocialError(fallback, error && error.status);
         }
     };
-    // Balíček věcí (blok 64) jen jako dárek, na burzu ne
+    // Balíček věcí (blok 64) jen jako dárek, na burzu ne; balíček karet (blok 67, kind 'pack') jen na burzu
     const mudrlantPayload = (kind, payload, gift = false) => {
-        if (!(MUDRLANT_KINDS.includes(kind) || (gift && kind === 'balicek')) || !payload || typeof payload !== 'object' || Array.isArray(payload) || JSON.stringify(payload).length > 16384) throw new SocialError('Neplatný obsah.', 400);
+        if (!(MUDRLANT_KINDS.includes(kind) || (gift && kind === 'balicek') || (!gift && kind === 'pack')) || !payload || typeof payload !== 'object' || Array.isArray(payload) || JSON.stringify(payload).length > 16384) throw new SocialError('Neplatný obsah.', 400);
         return payload;
     };
     const mudrlantNote = (note) => String(note || '').replace(/\s+/g, ' ').trim().slice(0, 200);

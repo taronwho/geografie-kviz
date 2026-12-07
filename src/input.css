@@ -3968,12 +3968,31 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-box-tile:nth-child(11) { --i: 10; }
 .hn-box-tile:nth-child(12) { --i: 11; }
 .hn-box-tile:nth-child(13) { --i: 12; }
+/* Blok 67: s vejci, kartami a balíčky karet až 26 dlaždic v hustší mřížce (data-box-dense), vyskakují rychleji za sebou */
+.hn-box-tile:nth-child(14) { --i: 13; }
+.hn-box-tile:nth-child(15) { --i: 14; }
+.hn-box-tile:nth-child(16) { --i: 15; }
+.hn-box-tile:nth-child(17) { --i: 16; }
+.hn-box-tile:nth-child(18) { --i: 17; }
+.hn-box-tile:nth-child(19) { --i: 18; }
+.hn-box-tile:nth-child(20) { --i: 19; }
+.hn-box-tile:nth-child(21) { --i: 20; }
+.hn-box-tile:nth-child(22) { --i: 21; }
+.hn-box-tile:nth-child(23) { --i: 22; }
+.hn-box-tile:nth-child(24) { --i: 23; }
+.hn-box-tile:nth-child(25) { --i: 24; }
+.hn-box-tile:nth-child(26) { --i: 25; }
 @media (prefers-reduced-motion: no-preference) {
     .hn-box-shut { transform-origin: 50% 85%; animation: hn-box-wiggle 1.8s ease-in-out infinite; }
     .hn-box-glow { animation: hn-box-pulse 1.8s ease-in-out infinite; }
     .hn-box-burst { animation: hn-box-burst 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
     .hn-box-tile { animation: hn-box-tile 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: calc(var(--i) * 90ms + 200ms); }
+    [data-box-dense] > .hn-box-tile { animation-delay: calc(var(--i) * 45ms + 200ms); }
 }
+/* Šance v balíčku (nest-balicky-ui.js): rozbalovací bez značky prohlížeče, šipka se po rozbalení otočí */
+[data-pack-odds] > summary::-webkit-details-marker { display: none; }
+.hn-odds-chev { transition: transform 0.2s ease; }
+[data-pack-odds][open] .hn-odds-chev { transform: rotate(180deg); }
 @keyframes hn-box-wiggle {
     0%, 55%, 100% { transform: rotate(0deg) scale(1); }
     62% { transform: rotate(-8deg) scale(1.04); }

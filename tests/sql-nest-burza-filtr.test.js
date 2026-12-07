@@ -1,7 +1,8 @@
 // Hledání a Jen co si můžu dovolit v Burze v databázi (PostgreSQL 16, blok 66 v supabase/schema.sql, nest_market_find): hledaný text přeložený
 // aplikací (nest-burza-filtr-ui.js queryOf) na druhy tvorů a karet, vejce podle názvu (tvor ve vejci se neprozradí), předměty v ceně
 // a druh nabídky; Jen co si můžu dovolit podle zásoby z aplikace (pevná cena celá, dražba nejmenší další příhoz, vedoucí dražba zůstává);
-// total po filtru, stránky po 20, vlastní a blokované nabídky ne, cizí vstup v p_find neublíží, anon ne.
+// total po filtru, stránky po 20, vlastní a blokované nabídky ne, cizí vstup v p_find neublíží, anon ne. Blok 67: balíček karet
+// od Mudrlanta podle slova balíček (k 'pack') a názvu typu (pt).
 // Spouští se jen když je dostupný psql a server (viz tests/sql-rating.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -33,7 +34,7 @@ const offer = (uid, o) => {
 const nest = (uid, h) => q(`insert into bonus_progress (user_id, data, updated_at) values ('${uid}', jsonb_build_object('hnizdo', ${lit(h)}), now() - interval '1 minute')
     on conflict (user_id) do update set data = excluded.data, updated_at = excluded.updated_at`);
 const find = (uid, f, cls = null, page = 0) => json(as(uid, `select nest_market_find(${cls ? `'${cls}'` : 'null'}, ${page}, ${f === null ? 'null' : lit(f)})`));
-const keys = (res) => res.rows.map(r => (r.kind === 'karta' ? `karta:${r.payload.k.sp}` : r.kind === 'egg' ? `${r.payload.c.eg.s}~${r.payload.c.eg.c}` : r.payload.c.sp)).sort();
+const keys = (res) => res.rows.map(r => (r.kind === 'pack' ? `pack:${r.payload.p.t}` : r.kind === 'karta' ? `karta:${r.payload.k.sp}` : r.kind === 'egg' ? `${r.payload.c.eg.s}~${r.payload.c.eg.c}` : r.payload.c.sp)).sort();
 // Hledání jako v aplikaci: text → seznamy id
 const text = (s) => ({ q: true, ...Filtr.findOf(Nest, s) });
 
@@ -55,7 +56,7 @@ test('SQL: hledání a Jen co si můžu dovolit v Burze (blok 66)', { skip: !ava
     alter default privileges in schema public grant all on tables to anon, authenticated;
     alter default privileges in schema public grant execute on functions to anon, authenticated, public;`);
     ok(psql(dbName, '', path.join(__dirname, '..', 'supabase', 'schema.sql')));
-    assert.equal(q('select schema_version()'), '66');
+    assert.ok(Number(q('select schema_version()')) >= 66, 'hledání je od schématu 66');
     q(Array.from({ length: 5 }, (_, i) => `insert into auth.users (id, email, raw_user_meta_data) values ('${id(i + 1)}', 'u${i + 1}@example.com', '{"full_name": "Hráč ${i + 1}"}');`).join('\n'));
     // 1 a 4 prodávají (nejvýš 5 nabídek najednou); 2 hledá; 3 přihazuje; 5 má 23 kalousů na burze (stránky)
     nest(id(1), { base: { f: 100 }, c: {
@@ -153,5 +154,28 @@ test('SQL: hledání a Jen co si můžu dovolit v Burze (blok 66)', { skip: !ava
     await t.test('blokovaný prodávající se neukáže', () => {
         q(`insert into player_blocks (blocker, blocked) values ('${id(2)}', '${id(5)}')`);
         assert.equal(find(id(2), text('kalous')).total, 1);
+    });
+
+    // Blok 67: balíček karet od Mudrlanta (kind pack, cls karta): slovo balíček najde všechny, název typu jen ten typ (pt)
+    await t.test('balíček karet od Mudrlanta (blok 67): hledání podle slova balíček a typu, filtr Karty, Jen co si můžu dovolit', () => {
+        q(`insert into nest_market (seller_id, system, offer_key, creature_id, kind, cls, payload, price, price_f) values
+            (null, true, 'mudrlant-p1', 'mudrlant-p1', 'pack', 'karta', '{"v": 1, "p": {"t": "zlata"}}', '{"f": 40}', 40),
+            (null, true, 'mudrlant-p2', 'mudrlant-p2', 'pack', 'karta', '{"v": 1, "p": {"t": "liga"}}', '{"f": 200}', 200)`);
+        assert.deepEqual(keys(find(id(2), text('balíček'))), ['pack:liga', 'pack:zlata']);
+        assert.deepEqual(keys(find(id(2), text('Zlatý balíček'))), ['pack:zlata']);
+        assert.deepEqual(keys(find(id(2), text('ligovy'))), ['pack:liga']);
+        assert.deepEqual(keys(find(id(2), text('balicek karet'))), ['pack:liga', 'pack:zlata']);
+        assert.deepEqual(keys(find(id(2), text('karta'))), ['karta:palena'], 'karta je jen karta');
+        assert.deepEqual(keys(find(id(2), { q: true, pt: ['liga'] })), ['pack:liga'], 'typ bez druhu nabídky');
+        assert.deepEqual(keys(find(id(2), { q: true, k: ['pack'] })), ['pack:liga', 'pack:zlata']);
+        assert.deepEqual(keys(find(id(2), { q: true, pt: ['drak; x'] })), []);
+        assert.deepEqual(keys(find(id(2), text('balíček'), 'karta')), ['pack:liga', 'pack:zlata'], 've filtru Karty');
+        assert.deepEqual(keys(find(id(2), text('balíček'), 'super')), []);
+        assert.deepEqual(keys(find(id(2), { ...text('balíček'), af: { f: 100, i: {} } })), ['pack:zlata'], 'na 200 nemá');
+        assert.ok(!keys(find(id(2), text('kalous'))).some(k => k.startsWith('pack:')));
+        // Aplikace se starší databází filtruje stránku stejně jako server
+        const page = json(as(id(2), 'select nest_market_list(null, 0)')).rows;
+        assert.deepEqual(keys({ rows: Filtr.filterRows(Nest, Nest.emptyState(), page, { q: 'balíček' }) }), ['pack:liga', 'pack:zlata']);
+        assert.deepEqual(keys(find(id(2), text('zlat'))), ['ovalne-hladke~zlata', 'pack:zlata'], 'Zlatavé vejce i Zlatý balíček');
     });
 });

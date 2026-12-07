@@ -421,7 +421,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         for (let n = 0; n < 20; n++) { const built = Nest.boxBuild(Nest.boxSurprise()); assert.deepEqual(box(built.payload).payload, built.payload); }
         assert.deepEqual(box({ v: 1, b: { f: 0, i: { mak: 3 } } }).payload, { v: 1, b: { i: { mak: 3 } } }, 'nulová peříčka pryč');
         const bad = [
-            [{ v: 2, b: { f: 1 } }, /tvar/], [{ v: 1, b: { f: 1 }, x: 1 }, /tvar/], [{ v: 1, b: [] }, /tvar/], [{ v: 1, b: { f: 1, c: {} } }, /jen peříčka/],
+            [{ v: 3, b: { f: 1 } }, /tvar/], [{ v: 1, b: { f: 1 }, x: 1 }, /tvar/], [{ v: 1, b: [] }, /tvar/], [{ v: 1, b: { f: 1, c: {} } }, /jen peříčka/],
             [{ v: 1, b: { f: 10001 } }, /0 až 10000/], [{ v: 1, b: { f: -1 } }, /0 až 10000/], [{ v: 1, b: { f: 1.5 } }, /0 až 10000/], [{ v: 1, b: { f: '5' } }, /0 až 10000/],
             [{ v: 1, b: { i: { drak: 1 } } }, /drak v Hnízdě není/], [{ v: 1, b: { i: { mak: 0 } } }, /1 až 99/], [{ v: 1, b: { i: { mak: 100 } } }, /1 až 99/],
             [{ v: 1, b: { i: { mak: 2.5 } } }, /1 až 99/], [{ v: 1, b: { i: [] } }, /objekt/], [{ v: 1, b: {} }, /prázdný/], [{ v: 1, b: { f: 0, i: {} } }, /prázdný/],
@@ -449,6 +449,117 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         // Stažení nevyzvednutého balíčku
         const other = json(grant(id(1), id(2), 'balicek', { v: 1, b: { f: 5 } }));
         assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${other.id}')`)).status, 'cancelled');
+    });
+
+    await t.test('balíček s vejci, kartami a balíčky karet (blok 67): kontrola obsahu, verze 2, přijetí v aplikaci', () => {
+        const need = /const REQUIRED_SCHEMA = (\d+);/.exec(require('node:fs').readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1];
+        assert.ok(Number(need) >= 67, 'vejce a karty v balíčku jsou od schématu 67');
+        assert.equal(q('select schema_version()'), need);
+        assert.deepEqual(JSON.parse(q(`select to_jsonb(nest_admin_pack_types())`)), Nest.PACK_TYPES, 'stejné typy jako nest-balicky.js');
+        denied(as(id(2), `select nest_admin_pack_types()`), /permission denied/);
+        denied(as(id(2), `select nest_admin_pack('{}')`), /permission denied/);
+        const box = (payload) => JSON.parse(q(`select nest_admin_box(${lit(payload)})`));
+        const egg1 = Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }, today).payload.c;
+        const egg2 = Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', ec: 'kremova' }, today).payload.c;
+        const egg3 = Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', sp: 'kalous' }, today).payload.c;
+        const card1 = Nest.mudrlantBuild({ kind: 'karta', sp: 'kalous', card: 'zlato', col: 'mesicni', pose: { e: 'm' } }, today).payload.k;
+        const card2 = Nest.mudrlantBuild({ kind: 'karta', sp: 'sycek', card: Nest.Cards.STYLE_IDS[0] }, today).payload.k;
+        // Obsah z okna Od Mudrlanta (boxBuild se záložkami Vejce, Karty, Balíčky) server přijme; vejce doplní jako dárek vejce
+        // (nest_admin_item), karty, typy, předměty a peříčka nechá beze změny a aplikace jeho obsah přečte
+        for (const raw of [{ f: 50, i: { vitaminy: 2 }, e: [egg1, egg2], k: [card1], p: ['liga'] }, { e: [egg1, egg1, egg2, egg3, egg3] }, { k: [card1, card2, card1, card2, card1] },
+            { p: ['serie', 'zlata', 'dnes-serie'] }, { ...Nest.boxSurprise(), e: [egg3], k: [card2], p: ['mistr'] }]) {
+            const built = Nest.boxBuild(raw);
+            assert.equal(built.payload.v, 2);
+            const res = box(built.payload);
+            assert.equal(res.kind, 'balicek');
+            const { e: eggs = [], ...rest } = res.payload.b;
+            const { e: sentEggs = [], ...sentRest } = built.payload.b;
+            assert.deepEqual([res.payload.v, rest], [2, sentRest], JSON.stringify(raw));
+            assert.deepEqual(eggs, sentEggs.map(c => item('egg', { v: 1, c }).payload.c), 'vejce jako dárek vejce');
+            const seen = Nest.boxOf(res.payload);
+            assert.ok(seen, 'aplikace obsah ze serveru přečte');
+            assert.deepEqual([seen.e.length, seen.k, seen.p], [sentEggs.length, rest.k || [], rest.p || []]);
+            assert.deepEqual(box(res.payload), res, 'podruhé beze změny');
+        }
+        // Verze 2 bez vajec a karet server vrátí jako verzi 1 (starší aplikace ji přečte)
+        assert.deepEqual(box({ v: 2, b: { f: 5 } }).payload, { v: 1, b: { f: 5 } });
+        const bad = [
+            [{ v: 1, b: { f: 1, e: [egg1] } }, /verze 2/], [{ v: 2, b: { e: egg1 } }, /pole, nejvýš 5/], [{ v: 2, b: { e: [egg1, egg1, egg1, egg1, egg1, egg1] } }, /nejvýš 5/],
+            [{ v: 2, b: { e: [{ ...egg1, hatched: today }] } }, /Vejce v balíčku:/], [{ v: 2, b: { e: [{ eg: { s: 'drak', c: 'modra' } }] } }, /Vejce v balíčku:/],
+            [{ v: 2, b: { k: [card1, card1, card1, card1, card1, card1] } }, /Karty v balíčku jsou pole, nejvýš 5/], [{ v: 2, b: { k: [{ sp: 'kalous', s: 'drak' }] } }, /Karta v balíčku:/],
+            [{ v: 2, b: { k: [{ ...card1, x: 1 }] } }, /Karta v balíčku:/], [{ v: 2, b: { p: ['drak'] } }, /Typ balíčku karet/], [{ v: 2, b: { p: [1] } }, /Typ balíčku karet/],
+            [{ v: 2, b: { p: ['liga', 'liga', 'liga', 'liga'] } }, /nejvýš 3/], [{ v: 2, b: { e: [], k: [], p: [] } }, /prázdný/], [{ v: 2, b: { f: 1, x: [] } }, /jen peříčka/],
+            [{ v: 2, b: { f: 1, k: [{ ...card1, pad: 'x'.repeat(9000) }] } }, /tvar/]
+        ];
+        for (const [payload, re] of bad) assert.match(box(payload).error, re, JSON.stringify(payload).slice(0, 120));
+        // Neplatná vejce, karty a typy (i prázdný balíček) odmítne i aplikace: takový balíček nepřečte vůbec, nic se nepřijme napůl
+        for (const [payload] of bad.filter(([pl]) => pl.v === 2 && (pl.b.e || pl.b.k || pl.b.p) && !(pl.b.k && pl.b.k.some(k => k.x || k.pad)))) {
+            assert.equal(Nest.boxOf(payload), null, JSON.stringify(payload).slice(0, 120));
+        }
+        denied(grant(id(1), id(2), 'balicek', { v: 2, b: { p: ['drak'] } }), /Typ balíčku karet/);
+        denied(grant(id(6), id(2), 'balicek', Nest.boxBuild({ e: [egg1] }).payload), /dev_admins/);
+        // Poslání, schránka, přijetí: vejce do skladu, karty do Sbírky karet, balíček karet do Hnízda; podruhé nic
+        const payload = Nest.boxBuild({ f: 20, i: { vitaminy: 1 }, e: [egg1, egg3], k: [card1], p: ['zlata'] }).payload;
+        const sent = json(grant(id(1), id(2), 'balicek', payload, 'Vejce a karty'));
+        assert.deepEqual([sent.kind, sent.payload], ['balicek', box(payload).payload], 'uložený obsah jako po kontrole');
+        const waiting = inbox(id(2)).in.find(g => g.id === sent.id);
+        assert.equal(Nest.giftRowView(waiting).text, '1 věc, 2 vejce, 1 karta, 1 balíček karet a 20 peříček');
+        const claimed = json(as(id(2), `select nest_gift_claim('${sent.id}')`));
+        const got = Nest.giftRowIn(Nest.emptyState(), claimed, today);
+        assert.ok(got.ok && got.fresh, got.reason);
+        assert.deepEqual(got.got.e.map(e => [got.state.c[e.id].w, got.state.c[e.id].sp || '']), [['sklad', ''], ['sklad', 'kalous']]);
+        assert.deepEqual(got.state.sb[Nest.boxCardKey(sent.id, 0)], { ...card1, d: today });
+        assert.deepEqual(Nest.pendingPacks(got.state), [Nest.packGiftKey('zlata', sent.id, 0)]);
+        assert.equal(Nest.giftRowIn(got.state, claimed, today).fresh, false, 'podruhé nic');
+        const synced = Nest.reconcileGifts(Nest.emptyState(), inbox(id(2)), today);
+        assert.deepEqual(Nest.pendingPacks(synced.state), [Nest.packGiftKey('zlata', sent.id, 0)], 'druhé zařízení si balíček doplní');
+    });
+
+    await t.test('balíček karet od Mudrlanta na Burze (blok 67): jen správce, koupě, dražba, hráč ho nevystaví', () => {
+        const pack = (payload) => JSON.parse(q(`select nest_admin_pack(${lit(payload)})`));
+        for (const t of Nest.PACK_TYPES) assert.deepEqual(pack(Nest.packBuild(t).payload), { kind: 'pack', cls: 'karta', payload: { v: 1, p: { t } } });
+        for (const [payload, re] of [[{ v: 1, p: { t: 'drak' } }, /Typ balíčku karet/], [{ v: 2, p: { t: 'liga' } }, /tvar/], [{ v: 1, p: { t: 'liga', x: 1 } }, /tvar/],
+            [{ v: 1, p: 'liga' }, /tvar/], [{ v: 1, p: { t: 1 } }, /Typ balíčku karet/], [{ v: 1, c: {}, p: { t: 'liga' } }, /tvar/]]) assert.match(pack(payload).error, re, JSON.stringify(payload));
+        denied(offer(id(6), 'pack', Nest.packBuild('liga').payload, { f: 40 }), /dev_admins/);
+        denied(offer(id(1), 'pack', { v: 1, p: { t: 'drak' } }, { f: 40 }), /Typ balíčku karet/);
+        // Pevná cena: v seznamu (i ve filtru Karty), koupě odečte cenu, aplikace z ní udělá balíček karet v Hnízdě
+        const o = json(offer(id(1), 'pack', Nest.packBuild('serie').payload, { f: 40, i: { mech: 2 } }, 'fixed', null, 'Balíček na zkoušku'));
+        assert.deepEqual([o.kind, o.cls, o.seller, o.system, o.payload, o.ends_at, 'card' in o], ['pack', 'karta', 'Mudrlant', true, { v: 1, p: { t: 'serie' } }, null, false]);
+        assert.equal(q(`select card is null from nest_market where id = '${o.id}'`), 't');
+        assert.deepEqual(Nest.marketView(o.payload, o.kind), { kind: 'pack', cls: 'karta', pack: 'serie', title: 'Balíček Kvízu dne', special: '' });
+        assert.ok(list(id(4), 'karta').rows.some(r => r.id === o.id), 've filtru Karty');
+        assert.ok(!list(id(4), 'super').rows.some(r => r.id === o.id));
+        nest(id(4), { base: { f: 3000, i: { mech: 5 } }, c: {} });
+        const before = wallet(id(4));
+        const bought = json(as(id(4), `select nest_market_buy('${o.id}')`));
+        assert.deepEqual([bought.status, bought.kind], ['sold', 'pack']);
+        const after = wallet(id(4));
+        assert.equal(before.f - after.f, 40, 'kupující zaplatil peříčka');
+        denied(as(id(5), `select nest_market_buy('${o.id}')`), /koupil někdo jiný/);
+        const row = mine(id(4)).bought.find(r => r.id === o.id);
+        assert.deepEqual([row.kind, row.payload], ['pack', { v: 1, p: { t: 'serie' } }]);
+        const r = Nest.reconcileMarket(Nest.emptyState(), mine(id(4)), today);
+        const key = `serie|burza-${o.id.replace(/-/g, '')}`;
+        assert.ok(Nest.pendingPacks(r.state).includes(key), 'balíček karet čeká v Hnízdě');
+        assert.equal(Nest.packView(r.state, key).title, 'Z Burzy');
+        assert.equal(Nest.reconcileMarket(r.state, mine(id(4)), today).changed, false, 'podruhé nic');
+        assert.deepEqual(json(as(id(4), 'select nest_market_history(0)')).rows.filter(h => h.id === o.id).map(h => [h.role, h.who, h.kind]), [['bought', 'Mudrlant', 'pack']]);
+        // Dražba: příhoz, vyhodnocení, vítěz dostane balíček
+        const a = json(offer(id(1), 'pack', Nest.packBuild('zlata').payload, { f: 10 }, 'auction', 24));
+        assert.deepEqual([a.kind, a.mode], ['pack', 'auction']);
+        ok(as(id(5), `select nest_market_bid('${a.id}', 15)`));
+        q(`update nest_market set ends_at = now() - interval '1 minute' where id = '${a.id}'`);
+        const won = mine(id(5)).bought.find(x => x.id === a.id);
+        assert.deepEqual([won.status, won.kind, won.price], ['sold', 'pack', { f: 15 }]);
+        const w = Nest.reconcileMarket(Nest.emptyState(), mine(id(5)), today);
+        assert.ok(Nest.pendingPacks(w.state).includes(`zlata|burza-${a.id.replace(/-/g, '')}`));
+        // Hráč balíček karet nevystaví; tabulka ho bez Mudrlanta a s neznámým typem nepřijme
+        denied(as(id(2), `select nest_market_offer('hrac-pack', 'pack', 'mudrlant-x', null, '{"f": 30}', 'karta', 'fixed', null)`));
+        denied(psql(dbName, `insert into nest_market (seller_id, system, offer_key, creature_id, kind, cls, payload, price) values (null, true, 'x', 'x', 'pack', 'karta', '{"v":1,"p":{"t":"drak"}}', '{"f":1}')`), /nest_market_pack/);
+        denied(psql(dbName, `insert into nest_market (seller_id, system, offer_key, creature_id, kind, cls, payload, price) values ('${id(2)}', false, 'x', 'x', 'pack', 'karta', '{"v":1,"p":{"t":"liga"}}', '{"f":1}')`), /nest_market_pack/);
+        denied(psql(dbName, `insert into nest_market (seller_id, system, offer_key, creature_id, kind, cls, payload, price) values (null, true, 'x', 'x', 'pack', 'super', '{"v":1,"p":{"t":"liga"}}', '{"f":1}')`), /nest_market_shape/);
+        // Otevřená nabídka balíčku zůstane pro opakované spuštění schématu (blok 58 musí 'pack' pustit)
+        json(offer(id(1), 'pack', Nest.packBuild('mistr').payload, { f: 25 }));
     });
 
     await t.test('schéma jde spustit znovu: dárky i nabídky Mudrlanta zůstanou, burza hráčů běží dál', () => {

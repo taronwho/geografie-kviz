@@ -1,7 +1,8 @@
 // Hnízdo: hledání a filtr Jen co si můžu dovolit v Burze › Nabídky (přání hráče 7. 12. 2026: „V burze by měl být filtr vyhledávání a možnost
 // zatrhnout, zobrazit jen ty které si hráč může dovolit.“, docs/sovicka/34-burza.md). Nabídky se stránkují na serveru (po 20), proto
 // filtruje server (nest_market_find, blok 66): aplikace přeloží hledaný text na seznamy id (druhy tvorů a karet, vejce podle tvaru
-// a barvy, předměty v ceně, druh nabídky vejce či karta) a pošle i svou zásobu (peříčka a předměty bez blokovaných příhozů), ať server
+// a barvy, předměty v ceně, druh nabídky vejce, karta či balíček karet, typ balíčku karet podle názvu, blok 67) a pošle i svou
+// zásobu (peříčka a předměty bez blokovaných příhozů), ať server
 // vrátí jen nabídky, na které hráč má. Hledá se bez ohledu na velká písmena a diakritiku, každé slovo zvlášť (zlatave vzac najde
 // Zlatavé vzácné). Vejce se hledají jen podle názvu vejce (tvor ve vejci je překvapení). Se starší databází (bez nest_market_find)
 // se filtruje jen stránka, kterou server poslal (rowMatches, affordable). Tady jsou jen čisté části a HTML řádku, stav a načítání
@@ -25,10 +26,10 @@
         const n = fold(name);
         return ws.length > 0 && ws.every(w => n.includes(w));
     };
-    // Druh nabídky podle slova: vejce, karta, mladý tvor
-    const KIND_WORDS = { egg: 'vejce', karta: 'karta', mlady: 'mladý tvor' };
+    // Druh nabídky podle slova: vejce, karta, mladý tvor, balíček karet od Mudrlanta (blok 67)
+    const KIND_WORDS = { egg: 'vejce', karta: 'karta', mlady: 'mladý tvor', pack: 'balíček karet' };
     // Hledaný text → co hledat na serveru: { sp: druhy, eg: vejce ('tvar' u super vajec, 'tvar~barva' u ostatních), i: předměty, k: druhy
-    // nabídky }; null = nic se nehledá
+    // nabídky, pt: typy balíčků karet podle názvu (Ligový balíček…, Nest.PACK_TYPE_NAMES) }; null = nic se nehledá
     const findOf = (Nest, q) => {
         if (!words(q).length) return null;
         const sp = Object.keys(Nest.SPECIES).filter(id => matches(Nest.SPECIES[id].short, q) || matches(Nest.SPECIES[id].name, q));
@@ -39,7 +40,8 @@
         }
         const i = Object.keys(Nest.ITEMS).filter(id => matches(Nest.ITEMS[id].name, q));
         const k = Object.keys(KIND_WORDS).filter(id => matches(KIND_WORDS[id], q));
-        return { sp, eg, i, k };
+        const pt = Object.keys(Nest.PACK_TYPE_NAMES || {}).filter(id => matches(Nest.PACK_TYPE_NAMES[id], q));
+        return { sp, eg, i, k, pt };
     };
     // Zásoba pro server: peříčka a kladné počty předmětů (bez blokovaných příhozů, Nest.balance)
     const walletOf = (Nest, state) => {
@@ -48,7 +50,7 @@
         for (const [id, n] of Object.entries(bal.items || {})) if (Nest.ITEMS[id] && Number.isInteger(n) && n > 0) i[id] = Math.min(n, 1000000);
         return { f: Math.max(0, Math.min(Math.floor(bal.feathers) || 0, 1000000)), i };
     };
-    // Dotaz pro server (nest_market_find p_find): { q: true, sp, eg, i, k } a { af: zásoba }; null = bez filtru
+    // Dotaz pro server (nest_market_find p_find): { q: true, sp, eg, i, k, pt } a { af: zásoba }; null = bez filtru
     const queryOf = (Nest, state, filter) => {
         const find = filter && filter.q ? findOf(Nest, filter.q) : null;
         const afford = Boolean(filter && filter.afford);
@@ -61,7 +63,8 @@
         const view = row ? Nest.marketView(row.payload, row.kind) : null;
         if (!view) return false;
         if (find.k.includes(view.kind)) return true;
-        if (view.kind === 'egg') { if (find.eg.includes(view.c.eg.s) || find.eg.includes(`${view.c.eg.s}~${view.c.eg.c}`)) return true; }
+        if (view.kind === 'pack') { if ((find.pt || []).includes(view.pack)) return true; }
+        else if (view.kind === 'egg') { if (find.eg.includes(view.c.eg.s) || find.eg.includes(`${view.c.eg.s}~${view.c.eg.c}`)) return true; }
         else if (find.sp.includes(view.card ? view.card.sp : view.c.sp)) return true;
         const price = Nest.cleanPrice(row.price) || {};
         return Object.keys(price.i || {}).some(id => find.i.includes(id));

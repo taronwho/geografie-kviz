@@ -155,11 +155,12 @@ test('social: s filtrem nest_market_find (vyčištěný p_find), bez filtru nest
     const { Social, calls } = setup(() => ({ status: 200, body: LIST }));
     assert.equal((await Social.nestMarketList({ cls: 'karta', page: 1 })).local, undefined);
     assert.deepEqual([calls[0].url, calls[0].body], ['rpc/nest_market_list', { p_cls: 'karta', p_page: 1 }]);
-    const find = { q: true, sp: ['kalous', 'kalous', 'ZLE', "x'y"], eg: ['supinate', 'ovalne-hladke~zlata'], i: ['vetvicky'], k: ['egg'], af: { f: 12.7, i: { vetvicky: 5, mech: 0, 'a b': 3 } } };
+    const find = { q: true, sp: ['kalous', 'kalous', 'ZLE', "x'y"], eg: ['supinate', 'ovalne-hladke~zlata'], i: ['vetvicky'], k: ['egg', 'pack'], pt: ['liga', 'liga', 'Zlata'], af: { f: 12.7, i: { vetvicky: 5, mech: 0, 'a b': 3 } } };
     const res = await Social.nestMarketList({ cls: '', page: 0, find });
     assert.equal(res.local, undefined);
     assert.equal(calls[1].url, 'rpc/nest_market_find');
-    assert.deepEqual(calls[1].body, { p_cls: null, p_page: 0, p_find: { q: true, sp: ['kalous'], eg: ['supinate', 'ovalne-hladke~zlata'], i: ['vetvicky'], k: ['egg'], af: { f: 12, i: { vetvicky: 5 } } } });
+    // pt: typy balíčků karet od Mudrlanta (blok 67), stejně vyčištěné jako ostatní seznamy id
+    assert.deepEqual(calls[1].body, { p_cls: null, p_page: 0, p_find: { q: true, sp: ['kalous'], eg: ['supinate', 'ovalne-hladke~zlata'], i: ['vetvicky'], k: ['egg', 'pack'], pt: ['liga'], af: { f: 12, i: { vetvicky: 5 } } } });
     // Jen co si můžu dovolit
     await Social.nestMarketList({ find: { af: { f: 3, i: {} } } });
     assert.deepEqual(calls[2].body.p_find, { af: { f: 3, i: {} } });
@@ -178,4 +179,24 @@ test('social: starší databáze (nest_market_find 404) → nest_market_list a l
     // Jiná chyba než 404 se nepřekryje
     const other = setup(() => ({ status: 500, body: { message: 'x' } }));
     await assert.rejects(() => other.Social.nestMarketList({ find: { af: { f: 1, i: {} } } }), /Nabídky se nepodařilo načíst/);
+});
+
+// Balíčky karet od Mudrlanta (blok 67): druh nabídky pack podle slova balíček, typ podle názvu (pt), shoda i Jen co si můžu dovolit
+test('balíček karet od Mudrlanta: hledání podle slova balíček a názvu typu, shoda nabídky', () => {
+    const all = F.findOf(Nest, 'balíček');
+    assert.deepEqual(all.k, ['pack']);
+    assert.deepEqual(all.pt, Nest.PACK_TYPES);
+    assert.deepEqual(F.findOf(Nest, 'ligovy').pt, ['liga']);
+    assert.deepEqual(F.findOf(Nest, 'ZLATÝ balíček').pt, ['zlata']);
+    assert.deepEqual(F.findOf(Nest, 'dnesnich').pt, ['dnes-serie']);
+    assert.deepEqual(F.findOf(Nest, 'kar').k, ['karta', 'pack'], 'karta i balíček karet');
+    assert.deepEqual(F.findOf(Nest, 'kalous').pt, []);
+    const pack = row({ kind: 'pack', cls: 'karta', payload: { v: 1, p: { t: 'zlata' } }, price: { f: 40 } });
+    assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'zlaty')), true);
+    assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'ligovy')), false);
+    assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'balicek karet')), true);
+    assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'kalous')), false);
+    assert.equal(F.rowMatches(Nest, row({ kind: 'pack', payload: { v: 1, p: { t: 'drak' } } }), F.findOf(Nest, 'balicek')), false, 'neplatný typ');
+    assert.deepEqual(F.filterRows(Nest, state(50), [pack, ROWS.kal], { q: '', afford: true }).map(r => r.kind), ['pack'], 'na 40 peříček má, na 80 ne');
+    assert.deepEqual(F.queryOf(Nest, state(0), { q: 'zlatý balíček' }).pt, ['zlata']);
 });

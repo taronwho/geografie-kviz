@@ -110,7 +110,7 @@
     // místě, kde kód dřív byl): ctx dává pomocníky a kroky ovladače, sdílený stav (prof) se čte i zapisuje přes ctx.
     const createFlows = (ctx) => {
         const {
-            BalicekUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
+            BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
             shortDate, thumb, today, openStyles, render
         } = ctx;
         // ----- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): jen když jsou zapnuté (Nest.TRADE_ON, ve vývojářském režimu na zkoušku).
@@ -366,11 +366,14 @@
         const drawUnwrap = () => {
             const u = unwrap;
             if (!u) return;
-            dialog('Balíček od Mudrlanta', BalicekUi.unwrapHtml({ esc, img, feather, BTN, BTN_SOFT, Nest }, u), (event) => {
+            // Vejce, karty a balíčky karet z balíčku (blok 67): vejce jako ve skladu, karta jako ve Sbírce karet (bez vodoznaku), obal balíčku
+            const boxCard = (key, card, cls) => cardThumb({ ...card, t: Nest.Cards.tierOf(card.s), title: Nest.SPECIES[card.sp].short }, cls, { key });
+            const overlay = dialog('Balíček od Mudrlanta', BalicekUi.unwrapHtml({ esc, img, feather, BTN, BTN_SOFT, Nest, BalickyUi, thumb, cardThumb: KartaUi ? boxCard : null }, u), (event) => {
                 const t = event.target;
                 if (t.closest('[data-box-open]') && !u.open) { u.open = true; drawUnwrap(); return; }
                 if (t.closest('[data-box-done]')) { unwrap = null; if (burza) drawBurza(); else deps.closeDialog(); }
             });
+            if (KartaUi && u.open) KartaUi.paint(overlay);
         };
         // ----- Výměna dvou tvorů (oddíl 33, za stejným vypínačem): z profilu (Další › Vyměnit s kamarádem) nebo z Burzy (Kamarádi ›
         // Výměny › Nabídnout tvora) výběr přítele, výběr jeho tvora (seznam z jeho Hnízda v účtu) nebo „Ať vybere kamarád“, potvrzení
@@ -1010,14 +1013,18 @@
         const whenText = (value) => { const t = new Date(value); return Number.isFinite(t.getTime()) ? `${t.getDate()}. ${t.getMonth() + 1}. ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` : ''; };
         // Karta na burze: obrázek dospělého tvora v barvě karty a štítek se stupněm karty
         const cardPet = (card) => ({ sp: card.sp, hatched: '2000-01-01', adult: '2000-01-01', grown: [], boost: [], gn: 999, col: card.c || 'puvodni', eg: { s: 'ovalne-hladke', c: 'kremova' }, w: 'forest', done: {}, sick: {}, cured: {} });
-        const viewThumb = (view, cls) => thumb(view.card ? cardPet(view.card) : view.c, cls);
+        const viewThumb = (view, cls) => (view.pack && BalickyUi ? BalickyUi.thumbHtml(view.pack, cls) : thumb(view.card ? cardPet(view.card) : view.c, cls));
         // Karta na burze: skutečná malá karta s vodoznakem Na prodej (klepnutí ji zvětší a jde s ní otáčet); klíč burza|<id nabídky> je
         // ten, pod kterým ji kupující dostane do Sbírky karet, takže sériové číslo i póza sedí. Tvor a vejce jako dřív.
-        const marketPic = (view, row, cls, cardCls, mark = 'prodej') => (view.card && KartaUi && row && row.id
-            ? cardThumb({ ...view.card, title: view.title }, cardCls, { key: `burza|${String(row.id).toLowerCase()}`, mark })
-            : viewThumb(view, cls));
-        const viewChip = (view) => (view.card ? `<span data-market-cls="karta" class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">Karta ${esc(Nest.Cards.tierName(view.tier))}</span>` : clsChip(view.cls));
+        // Balíček karet od Mudrlanta (blok 67, nest-balicky-ui.js): obal balíčku v barvě typu, velký jako karta
+        const marketPic = (view, row, cls, cardCls, mark = 'prodej') => (view.pack && BalickyUi ? BalickyUi.thumbHtml(view.pack, cardCls)
+            : view.card && KartaUi && row && row.id
+                ? cardThumb({ ...view.card, title: view.title }, cardCls, { key: `burza|${String(row.id).toLowerCase()}`, mark })
+                : viewThumb(view, cls));
+        const viewChip = (view) => (view.pack && BalickyUi ? BalickyUi.chipHtml() : view.card ? `<span data-market-cls="karta" class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">Karta ${esc(Nest.Cards.tierName(view.tier))}</span>` : clsChip(view.cls));
         const viewName = (view) => (view.card ? `Karta: ${view.title}` : view.title);
+        // Šance v balíčku (rozbalovací, pamatuje se v okně Burza, ať překreslení nezavře)
+        const packOdds = (view) => (view.pack && BalickyUi ? BalickyUi.oddsHtml(Nest, view.pack, Boolean(market && market.odds)) : '');
         // Nabídka Mudrlanta (oddíl 34b): prodává hra, štítek Od Mudrlanta; pevná cena je bez časového omezení (starší platí do ends_at,
         // u dražby je konec v auctionText)
         const systemChip = (row) => (row && row.system === true ? `<span data-market-system class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black">${img('icons/logo.webp', 'h-3.5 w-3.5 object-contain')}Od Mudrlanta</span>` : '');
@@ -1389,7 +1396,7 @@
                 : `<div data-market-list class="flex flex-col gap-1">${h.rows.map(line).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
             return { body: `<div data-market="hist" class="flex flex-col gap-1.5">${body}</div>`, foot: h && h.local ? foot('Bez spojení se serverem: jen to, co je v Hnízdě.') : '' };
         };
-        const arriveText = (view) => (view.card ? 'Karta přijde do Sbírky karet.' : view.kind === 'egg' ? 'Vejce přijde do skladu.' : view.kind === 'mlady' ? 'Mladý tvor přijde do volného hnízda a péče pokračuje.' : 'Tvor přiletí do Sovího lesa.');
+        const arriveText = (view) => (view.pack && BalickyUi ? BalickyUi.ARRIVE : view.card ? 'Karta přijde do Sbírky karet.' : view.kind === 'egg' ? 'Vejce přijde do skladu.' : view.kind === 'mlady' ? 'Mladý tvor přijde do volného hnízda a péče pokračuje.' : 'Tvor přiletí do Sovího lesa.');
         // Koupě: potvrzení s cenou a tím, co hráči zůstane (nebo proč to nejde)
         const drawMarketBuy = () => {
             const box = market;
@@ -1405,13 +1412,15 @@
             burzaDialog('Koupit?', `<div data-market data-market-buy="${esc(b.row.id)}" class="flex flex-col gap-2">
                 <div class="flex items-center gap-3">${marketPic(view, b.row, 'h-16 w-16 shrink-0', 'h-[7.5rem] w-[5.35rem]')}<span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5"><b class="hn-ink wrap-anywhere text-[15px] font-black leading-tight">${esc(viewName(view))}</b>${viewChip(view)}${systemChip(b.row)}</span><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">${esc(sellerText(b.row))}</span>${view.card && KartaUi ? '<span data-market-zoomhint class="hn-ink-2 mt-0.5 block text-[11.5px] font-semibold leading-snug">Klepnutím kartu zvětšíš a otočíš.</span>' : ''}</span></div>
                 <div class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[11.5px] font-black">Zaplatíš</p>${priceChips(price)}${left ? `<p data-market-left class="hn-ink-2 text-[11.5px] font-semibold leading-snug">${esc(left)}</p>` : ''}</div>
-                <p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(arriveText(view))}${view.card ? '' : ` Dál prodat, darovat nebo vyměnit půjde po ${Nest.GIFT_REGIFT_DAYS} dnech.`}</p>
+                <p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(arriveText(view))}${view.card || view.pack ? '' : ` Dál prodat, darovat nebo vyměnit půjde po ${Nest.GIFT_REGIFT_DAYS} dnech.`}</p>
+                ${packOdds(view)}
                 ${note ? giftNote(note, 'data-market-short role="alert"') : ''}
                 ${b.error ? giftNote(b.error, 'data-market-error role="alert"') : ''}
                 <div class="grid grid-cols-2 gap-2"><button type="button" data-market-back data-x-back class="${BTN_SOFT}">Zpět</button><button type="button" data-market-yes ${can.ok && !b.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${b.busy ? 'loader' : 'check'}" class="h-4 w-4${b.busy ? ' motion-safe:animate-spin' : ''}"></i>${b.busy ? 'Kupuji' : 'Koupit'}</button></div>
             </div>`, onMarket);
         };
         const gotText = (got) => {
+            if (got.pack) return 'Balíček karet čeká v Hnízdě';
             if (got.card) return 'Karta je ve Sbírce karet';
             const c = got.state.c[got.id];
             return !c ? 'Je to v Hnízdě' : !c.hatched ? 'Nové vejce je ve skladu' : c.w === 'forest' ? 'Nový tvor je v Sovím lese' : c.w === 'wait' ? 'Mladý tvor čeká u babičky na volné hnízdo' : 'Mladý tvor je v hnízdě';
@@ -1473,6 +1482,7 @@
                     ${Nest.cleanPrice(b.row.price) && Nest.cleanPrice(b.row.price).i ? `<p class="hn-ink-2 text-[11px] font-semibold leading-snug">K tomu věci z vyvolávací ceny: ${esc(priceText({ i: Nest.cleanPrice(b.row.price).i }))}.</p>` : ''}
                 </div>
                 <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Příhoz aspoň ${can.min}. Máš ${feathersText(bal.feathers)}. Dokud vedeš, jsou peříčka blokovaná. Když tě někdo přehodí, hned se vrátí. ${esc(arriveText(view))}</p>
+                ${packOdds(view)}
                 ${!can.ok && b.touched ? giftNote(can.reason, 'data-market-short role="alert"') : ''}
                 ${b.error ? giftNote(b.error, 'data-market-error role="alert"') : ''}
                 <div class="grid grid-cols-2 gap-2"><button type="button" data-market-back data-x-back class="${BTN_SOFT}">Zpět</button><button type="button" data-market-bidyes ${b.busy ? 'disabled' : ''} class="${BTN}"><i data-lucide="${b.busy ? 'loader' : 'hammer'}" class="h-4 w-4${b.busy ? ' motion-safe:animate-spin' : ''}"></i>${b.busy ? 'Posílám' : 'Přihodit'}</button></div>
@@ -1514,6 +1524,9 @@
             const api = tradeApi();
             if (!box || !api) return;
             const target = event.target;
+            // Šance v balíčku: rozbalení se pamatuje (klepnutí ho přepne až po této obsluze)
+            const odds = target.closest('[data-pack-odds-toggle]');
+            if (odds) { const d = odds.closest('details'); box.odds = Boolean(d && !d.open); return; }
             if (target.closest('[data-market-back]')) {
                 if (box.buy) { if (!box.buy.busy) { box.buy = null; drawBurza(); } return; }
                 if (box.bid) { if (!box.bid.busy) { box.bid = null; drawBurza(); } return; }

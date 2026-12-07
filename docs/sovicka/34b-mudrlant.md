@@ -109,8 +109,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
   `{ "v": 1, "b": { "f": peříčka, "i": { id předmětu: počet } } }`: peříček 0 až 10000, nejvýš 12 druhů předmětů po 1 až 99 kusech,
   aspoň něco. Předměty jsou celé `ITEMS` z `nest.js` (jídlo, péče a hračky, léky, vitamíny a posilovače, výbava, výzdoba, materiál);
   server je zná z `nest_admin_item_ids()` (shodu s `Nest.ITEM_IDS` hlídá `tests/sql-nest-mudrlant.test.js`) a obsah ověří
-  `nest_admin_box` (česká věta, co je špatně). Balíček karet do balíčku od Mudrlanta nepatří (druhy balíčků karet jsou pevně
-  v pravidlech klienta i serveru).
+  `nest_admin_box` (česká věta, co je špatně). Od bloku 67 můžou být v balíčku i vejce, karty a balíčky karet (níže).
   - **Okno Od Mudrlanta › Dárek › Balíček**: peříčka, výběr předmětu po skupinách, počet a +; přidané věci jako dlaždice (klepnutím
     pryč, × vyprázdní); **Překvapení** složí pestrý balíček (`Nest.boxSurprise`: jídlo, péče, lék, posilovač, materiál, občas
     lékárnička a ozdoba, 20 až 80 peříček; bez předmětů jen pro některé druhy a bez sezónních ozdob). Náhled řekne obsah slovy
@@ -120,3 +119,44 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     a věci po jedné vyskočí (dlaždice s obrázkem, názvem a počtem; bez pohybu, když si to hráč přeje). Věci jdou do zásoby
     Hnízda (`Nest.giftBoxIn`, klíč `vym|<id dárku>`, podruhé nic); základní jídlo a péče nad zásobu (30) se promění na peříčka
     a okno to řekne. Hotovo vrátí Burzu. Druhé zařízení si balíček doplní ze seznamu přijatých (`reconcileGifts`).
+- **Balíčky karet od Mudrlanta a vejce s kartami v balíčku** (7. 12. 2026, blok 67, schéma 67, přání správce: Mudrlant ať prodává
+  na Burze balíčky karet a do dárku Balíček ať jde dát i vejce a karty; hráč ať vidí, jaká je šance na kartu). Logika
+  `nest-balicky.js` (část `nest.js`), HTML `nest-balicky-ui.js` (část `nest-ui.js`).
+  - **Balíček karet na Burze** (druh nabídky `pack`, jen od Mudrlanta): Od Mudrlanta › Burza › **Balíček**, výběr typu (Ligový,
+    Mistrovský, Balíček Kvízu dne, Balíček Dnešních otázek, Zlatý; `Nest.PACK_TYPES`, názvy `PACK_TYPE_NAMES`), náhled s obalem
+    (`nest-pack.js` `packIcon`) a cena jako u ostatních (pevná bez časového omezení či dražba). Obsah `{ "v": 1, "p": { "t": typ } }`,
+    `cls` je `karta` (filtr vzácnosti Karta ho ukáže). Na Burze má vlastní řádek s obalem, štítkem **Balíček karet** a názvem typu;
+    hledání najde `balíček` (všechny typy) i název typu (`ligový`, `zlatý`), Jen co si můžu dovolit platí beze změny. Hráči
+    balíček karet prodat nemůžou (`MARKET_KINDS` beze změny, `social.js` ho z Vystavit odmítne).
+  - **Koupě a dražba**: kupující dostane obyčejný balíček karet (`Nest.packMarketIn` z `marketBuy`, i při vyrovnání vyhrané dražby
+    `reconcileMarket`): klíč `<typ>|burza-<id nabídky bez pomlček>`, odměna `burzak|<id>` (podruhé nic), záznam `bz` jako u jiných
+    koupí. V Hnízdě ho otevře jako každý jiný (5 karet do Sbírky karet, jedno vejce si vybere), podtitul „Z Burzy“ a název typu.
+    Okno Koupit? i Přihodit říká „Balíček karet přijde do Hnízda. Všech 5 karet přibude do Sbírky karet, jednoho tvora si vybereš
+    jako vejce.“ (bez věty o 7 dnech: balíček se dál neprodává).
+  - **Šance v balíčku**: rozbalovací řádek (`<details>`, rozbalení se pamatuje do zavření okna) v náhledu Od Mudrlanta › Burza ›
+    Balíček a v oknech Koupit? a Přihodit u balíčku karet. Čísla počítá `Nest.packOdds(typ)` přesně z pravidel hry (žádná ručně
+    psaná čísla): `PACK_ODDS` 60 / 32 / 8 % (běžný, vzácný, super vzácný tvor na kartu), pojistka `PACK_MIN` (aspoň jeden vzácný,
+    u balíčků Kvízu dne a Dnešních otázek aspoň jeden super vzácný; pojistka padne na náhodnou z 5 karet, proto se počítá všech
+    3^5 kombinací), legendární tvor `LEGEND_CHANCE` 6 % mezi super vzácnými, styl karty podle třídy tvora (`Cards.chancesFor`)
+    a luxusní styl `LUX_PACK` 1 %. Ukazuje šanci na kartu pro běžný, vzácný a super vzácný tvor (a z toho legendární), větu
+    o pojistce se šancí na super vzácného v balíčku a 10 stylů karet na kartu. Procenta: od 1 % na desetiny, pod 1 % na 2 platné
+    číslice (`Nest.pctText`). Shodu s opravdovým otevíráním balíčků hlídá simulace v `tests/nest-balicky.test.js`.
+  - **Vejce, karty a balíčky karet v dárku Balíček**: v okně Od Mudrlanta › Dárek › Balíček záložky **Věci** (peříčka a předměty
+    jako dřív), **Vejce** a **Karty** (stejná pole jako dárek vejce či karta, náhled s kartou, +) a **Balíčky** (typ, +), každá
+    s počtem. Nejvýš 5 vajec (`BOX_EGG_MAX`), 5 karet (`BOX_CARD_MAX`) a 3 balíčky karet (`BOX_PACK_MAX`); vybrané jsou dlaždice,
+    klepnutím pryč. Překvapení přepíše jen peříčka a předměty. Náhled i karta dárku to řeknou slovy („4 věci, 2 vejce, 1 karta
+    a 50 peříček“). Obsah s vejci, kartami či balíčky karet má verzi 2 (`{ "v": 2, "b": { f, i, e, k, p } }`), aby ho starší
+    aplikace nepřijala bez nich (dárek jí nezobrazí); bez nich zůstává verze 1. Neplatné vejce, karta či typ = celý balíček nejde
+    přečíst (nic se neztratí napůl).
+  - **Rozbalení**: dlaždice i pro vejce, karty (skutečná karta, klepnutím se zvětší) a balíčky karet (obal); víc než 12 dlaždic
+    jde po 6 v řadě bez názvů (názvy má čtečka), aby se okno vešlo. Vejce jdou do skladu jako dárek vejce (`giftIn` pod
+    `vym|<id dárku>-v<pořadí>`, i nad limit skladu, nevychladne), karty do Sbírky karet pod `boxCardKey` (`burza|<id dárku>`
+    se znakem verze uuid a až e podle pořadí karty, nepotká se s jinou kartou) a do alba, balíčky karet do Hnízda
+    (`<typ>|dar-<id dárku bez pomlček>-<pořadí>`, podtitul „Dárek od Mudrlanta“). Věta pod dlaždicemi řekne, kam co přišlo.
+  - **Server (blok 67)**: omezení bloku 58 pustí druh `pack` (s `cls` `karta`), `nest_market_pack` dovolí `pack` jen jako
+    nabídku Mudrlanta (`system`, bez `card`, typ z `nest_admin_pack_types()`). `dev_market_system_offer` ověří balíček karet
+    `nest_admin_pack` (jen správce v `dev_admins`); koupě a příhoz jsou beze změny (atomické jako dřív). `nest_admin_box` bere
+    verzi 1 i 2: vejce ověří jako dárek vejce, karty jako dárek karta (`nest_admin_item`), typy balíčků karet, velikost do 8192
+    znaků, česká věta, co je špatně. `nest_market_find` má navíc `pt` (typy balíčků karet, nejvýš 5) a `k` nejvýš 5 druhů.
+    Testy `tests/sql-nest-mudrlant.test.js`, `tests/sql-nest-burza-filtr.test.js`, `tests/nest-balicky.test.js`,
+    `tests/e2e-nest-mudrlant.test.js` a `tests/e2e-nest-balicek.test.js`.

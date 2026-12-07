@@ -143,7 +143,9 @@
     // 63 = Pevná cena od Mudrlanta bez časového omezení a upozornění na dárek v Hnízdě (nest_gift_push_items; se starší databází
     // pevná cena od Mudrlanta propadne po 14 dnech a push o dárku nepřijde, řádek Dárek pro tebe na Dnes funguje i tak).
     // 64 = Balíček od Mudrlanta (druh dárku 'balicek', nest_admin_box; se starší databází server balíček odmítne „Druh je egg…“).
-    const REQUIRED_SCHEMA = 66;
+    // 67 = Balíček karet od Mudrlanta na Burze (kind 'pack') a vejce, karty a balíčky karet v dárku Balíček (nest_admin_box verze 2;
+    // se starší databází server balíček karet i balíček s vejci a kartami odmítne s českou větou).
+    const REQUIRED_SCHEMA = 67;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

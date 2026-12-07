@@ -165,6 +165,9 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   - Testy: `tests/nest-burza-filtr.test.js` (normalizace, překlad textu, můžu si dovolit, social.js), `tests/sql-nest-burza-filtr.test.js`
     (server), `tests/e2e-nest-burza-okno.test.js` (okno na 360 × 640 a 390 × 780, pole zůstane zaměřené, první stránka, starší
     databáze).
+  - **Balíčky karet od Mudrlanta (blok 67)**: hledání `balíček` najde všechny balíčky karet (druh `pack`), název typu (`ligový`,
+    `zlatý balíček`) jen ten typ (`pt`). Řádek nabídky má obal balíčku, štítek Balíček karet a název typu; okna Koupit?
+    a Přihodit mají rozbalovací **Šance v balíčku**. Podrobně v [34b](34b-mudrlant.md).
 - **Cena z jakýchkoli předmětů (7. 12. 2026, SQL blok 64)**: přání hráče „V burze by mělo jít zadat jakýkoliv předmět, který hráč
   může požadovat za nabídnutého tvora.“ Dřív šlo k peříčkům chtít jen 8 věcí (větvičky, mech, vlna, lékárnička, zlatý pamlsek,
   vitamíny, teplý kámen, hlídací babička) a nejvýš 3 druhy.
