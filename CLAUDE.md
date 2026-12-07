@@ -34,7 +34,7 @@ Body obnovy:
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
-- Prohlížečové testy (`tests/e2e-*`): jen ty, které se změny týkají, nejvýš dva soubory souběžně; velký `tests/e2e-nest.test.js` samostatně. Celá sada před nasazením.
+- Prohlížečové testy (`tests/e2e-*`): jen ty, které se změny týkají, nejvýš dva soubory souběžně; velký `tests/e2e-nest.test.js` samostatně. Malá oprava se nasadí hned po logických a dotčených prohlížečových testech (celá sada trvá přes hodinu). Celá sada jen před nasazením velké změny (dělení souborů, přestavba modulů, změna schématu, nový režim).
 - Prohlížečové testy nesmí běžet u víc agentů zároveň (4 jádra, souběh dělá falešné pády na časový limit). Pád, který samostatně projde, je nestabilita testu, ne chyba.
 - Známé dlouhodobé selhání: `nest.test.js` „zkušební režim: snímek obsahuje Hnízdo…“.
 - Nahrává se až po úspěšných testech.
