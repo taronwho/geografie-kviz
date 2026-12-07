@@ -513,15 +513,15 @@
                 ${streak === null ? '' : streakTileHtml(streak, history)}
                 <p class="${streak === null ? 'col-span-2 ' : ''}flex items-center gap-1.5 rounded-2xl bg-sky-50 p-2 font-bold text-sky-900 dark:bg-sky-900/30 dark:text-sky-100">${freezeArt('h-8 w-8 -my-1')}<span class="min-w-0 leading-tight">Ochrana série<br><b class="text-[15px]">${freezes} z ${MAX_FREEZES}</b></span></p>
             </div>
-            <p data-streak-what><b>Série</b> = kolik dní v řadě hraješ. Každé téma Dnešních otázek má svou sérii (stačí v něm každý den správně odpovědět na dnešní otázku), Kvíz dne má vlastní (stačí ho každý den dohrát). Plamen nahoře ukazuje tvou nejdelší. Vynechaný den ji vynuluje.</p>
+            <p data-streak-what><b>Série</b> = kolik dní v řadě hraješ. Každé téma Dnešních otázek má svou (stačí v něm správně odpovědět na dnešní otázku), Kvíz dne vlastní (stačí ho dohrát). Plamen nahoře ukazuje nejdelší. Vynechaný den ji vynuluje.</p>
             <div data-streak-gives><b>Co ti série dá:</b>
                 <ul class="mt-0.5 flex list-disc flex-col gap-0.5 pl-5 marker:text-amber-500">
-                    <li>Víc XP: +2 XP za každý den série ke každé dnešní otázce i ke Kvízu dne, nejvýš +20 XP.</li>
+                    <li>Víc XP: +2 XP za každý den série k dnešní otázce i Kvízu dne, nejvýš +20 XP.</li>
                     <li>Za každých ${FREEZE_EVERY} dní v řadě ochranu série.</li>
-                    <li>Za dlouhé série překvapení: vzácné rámečky, pomůcky do Dobývání a vejce do Hnízda. Čím delší série, tím vzácnější odměna.</li>
+                    <li>Za dlouhé série překvapení: vzácné rámečky, pomůcky do Dobývání a vejce do Hnízda.</li>
                 </ul>
             </div>
-            <p><b>Ochrana série:</b> u Kvízu dne se po vynechaném dni použije sama, u Dnešních otázek ji použiješ ručně (nabídne se ti). Chrání série od ${MIN_PROTECTED} dní, dva vynechané dny v řadě nezachrání. Dostaneš ji za každých ${FREEZE_EVERY} dní v řadě a z Truhly Mudrlanta, mít můžeš nejvýš ${MAX_FREEZES}.</p>
+            <p><b>Ochrana série:</b> u Kvízu dne se po vynechaném dni použije sama, u Dnešních otázek ji použiješ ručně. Chrání série od ${MIN_PROTECTED} dní, dva vynechané dny v řadě nezachrání. Dostaneš ji za ${FREEZE_EVERY} dní v řadě a z Truhly Mudrlanta, nejvýš ${MAX_FREEZES}.</p>
             ${freezeLogHtml(log)}
         </div>`;
     const chestHelpHtml = (lastReward) => `
