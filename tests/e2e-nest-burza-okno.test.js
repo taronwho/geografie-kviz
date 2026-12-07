@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const Filtr = require('../nest-burza-filtr-ui.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -126,6 +127,18 @@ const backend = async (context, db) => {
         if (name === 'friends_list') return json(db.friends);
         if (name === 'nest_market_mine') return json(db.mine);
         // Jako server od schématu 65: po 20 na stránku (db.size)
+        // Jako server od schématu 66 (nest_market_find): hledání podle seznamů id a Jen co si můžu dovolit podle zásoby; db.noFind = starší databáze
+        if (name === 'nest_market_find') {
+            if (db.noFind) return json({ message: 'Could not find the function' }, 404);
+            const f = body.p_find || {};
+            const can = (r) => {
+                if (r.mode === 'auction' && r.leading) return true;
+                const p = r.price || {};
+                return (r.mode === 'auction' ? Nest.minBid(r) : (p.f || 0)) <= f.af.f && Object.entries(p.i || {}).every(([k, n]) => (f.af.i[k] || 0) >= n);
+            };
+            const all = db.rows.filter(r => (!body.p_cls || r.cls === body.p_cls) && (!f.q || Filtr.rowMatches(Nest, r, f)) && (!f.af || can(r)));
+            return json({ rows: all.slice(body.p_page * db.size, (body.p_page + 1) * db.size), total: all.length, size: db.size });
+        }
         if (name === 'nest_market_list') {
             const all = db.rows.filter(r => !body.p_cls || r.cls === body.p_cls);
             return json({ rows: all.slice(body.p_page * db.size, (body.p_page + 1) * db.size), total: all.length, size: db.size });
@@ -450,6 +463,114 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
         await tab.waitForSelector(`#dialog-overlay [data-market-item="${nid(102)}"]`);
         assert.match(await tab.textContent('#dialog-overlay [data-gift-pager]'), /2 \/ 13/);
         await assertFits(tab, 'starší databáze');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    // Hledání a Jen co si můžu dovolit (blok 66, přání hráče 7. 12. 2026): jeden řádek nad seznamem, filtruje server, změna filtru
+    // vrací na první stránku, pole se při psaní nepřekreslí (zůstane zaměřené), prázdný výsledek jednou větou
+    const findCalls = (db) => db.calls.filter(c => c.name === 'nest_market_find');
+    const items = (tab) => tab.$$eval('#dialog-overlay [data-market-item]', els => els.map(el => el.dataset.marketItem));
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        const sfx = `${viewport.width}-${colorScheme}`;
+        await t.test(`hledání a Jen co si můžu dovolit (${label})`, async () => {
+            const db = longDb();
+            // Navíc drahá pálená (5000 peříček) a kalous za 30 větviček (hráč má 200 peříček a 20 větviček)
+            db.rows.unshift(mrow(nid(900), { creature: 'drahy', price: { f: 5000 }, payload: pay(adult({ sp: 'palena' })) }), mrow(nid(901), { creature: 'vetev', price: { i: { vetvicky: 30 } }, payload: pay(adult({ sp: 'kalous' })) }));
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+            // Jeden řádek: pole a zaškrtávátko vedle sebe, pod filtrem vzácnosti, nad seznamem
+            const row = await tab.$eval('#dialog-overlay [data-market-search]', el => {
+                const r = el.getBoundingClientRect();
+                const q = el.querySelector('[data-market-q]').getBoundingClientRect();
+                const c = el.querySelector('[data-market-afford-label]').getBoundingClientRect();
+                const list = document.querySelector('#dialog-overlay [data-burza-scroll]').getBoundingClientRect();
+                const chips = document.querySelector('#dialog-overlay [data-market-filter]').getBoundingClientRect();
+                return { h: Math.round(r.height), sameLine: Math.abs(q.top + q.height / 2 - (c.top + c.height / 2)) < 2, aboveList: r.bottom <= list.top + 1, belowChips: r.top >= chips.bottom - 1, qw: Math.round(q.width) };
+            });
+            assert.ok(row.h <= 44 && row.sameLine && row.aboveList && row.belowChips && row.qw >= 120, `${label}: kompaktní řádek (${JSON.stringify(row)})`);
+            const fit = await assertFits(tab, `${label}: s hledáním`);
+            assert.ok(fit.list > 100, `${label}: seznam se dál posouvá uvnitř (${JSON.stringify(fit)})`);
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-market-q]', 'placeholder'), 'Hledat tvora nebo věc');
+            await shot(tab, `hledani-${sfx}`);
+
+            // Druhá stránka, pak hledání: zpátky na první stránku, server dostal seznam druhů (Sova pálená), bez diakritiky a velkých písmen
+            await scrollListTo(tab, 100000);
+            await tab.click('#dialog-overlay [data-market-page="1"]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 7);
+            await tab.click('#dialog-overlay [data-market-q]');
+            await tab.keyboard.type('PALENA', { delay: 30 });
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 13);
+            const call = findCalls(db).pop();
+            assert.deepEqual([call.body.p_page, call.body.p_find.q, call.body.p_find.sp.includes('palena'), call.body.p_find.af], [0, true, true, undefined]);
+            assert.ok((await items(tab)).includes(nid(900)));
+            // Pole se při psaní nepřekreslilo: je zaměřené a má celý text
+            assert.deepEqual(await tab.evaluate(() => [document.activeElement && document.activeElement.matches('[data-market-q]'), document.activeElement.value]), [true, 'PALENA']);
+            assert.equal(await tab.$('#dialog-overlay [data-market-page="1"]'), null, '13 výsledků: jedna stránka');
+            await assertFits(tab, `${label}: hledání pálená`);
+            await shot(tab, `hledani-palena-${sfx}`);
+
+            // Jen co si můžu dovolit: drahá pálená zmizí, server dostal zásobu (200 peříček, 20 větviček)
+            await tab.click('#dialog-overlay [data-market-afford-label]');
+            await tab.waitForFunction((id) => !document.querySelector(`#dialog-overlay [data-market-item="${id}"]`) && document.querySelectorAll('#dialog-overlay [data-market-item]').length === 12, nid(900));
+            const af = findCalls(db).pop().body.p_find;
+            assert.deepEqual([af.q, af.af], [true, { f: 200, i: { vetvicky: 20 } }]);
+            assert.equal(await tab.isChecked('#dialog-overlay [data-market-afford]'), true);
+            assert.equal(await tab.inputValue('#dialog-overlay [data-market-q]'), 'PALENA', 'hledání zůstalo');
+            // Nic neodpovídá: krátká věta
+            await tab.fill('#dialog-overlay [data-market-q]', 'xyz');
+            await tab.waitForSelector('#dialog-overlay [data-market-empty][data-market-nofind]');
+            assert.match(await tab.textContent('#dialog-overlay [data-market-nofind]'), /^\s*Nic tomu neodpovídá\.\s*$/);
+            await assertFits(tab, `${label}: nic neodpovídá`);
+            await noDots(tab, `${label}: nic neodpovídá`);
+            await shot(tab, `hledani-nic-${sfx}`);
+            // Prázdné hledání a jen zaškrtnuté Jen co si můžu dovolit: drahá pálená a kalous za 30 větviček ne, ostatních 25 po stránkách
+            await tab.fill('#dialog-overlay [data-market-q]', '');
+            await tab.keyboard.press('Enter');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 20);
+            assert.deepEqual(findCalls(db).pop().body.p_find.q, undefined);
+            assert.match(await tab.textContent('#dialog-overlay [data-burza-scroll] [data-gift-pager]'), /1 \/ 2/);
+            const shown = await items(tab);
+            assert.ok(!shown.includes(nid(900)) && !shown.includes(nid(901)));
+            // Filtr přežije krok Koupit? a návrat i přepnutí záložek
+            await tab.$eval(`#dialog-overlay [data-market-take="${nid(105)}"]`, el => el.click());
+            await tab.waitForSelector(`#dialog-overlay [data-market-buy="${nid(105)}"]`);
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+            assert.equal(await tab.isChecked('#dialog-overlay [data-market-afford]'), true);
+            await tab.click('#dialog-overlay [data-burza-tab="mine"]');
+            await tab.waitForSelector('#dialog-overlay [data-market="mine"]');
+            assert.equal(await tab.$('#dialog-overlay [data-market-search]'), null, 'hledání jen v Nabídkách');
+            await tab.click('#dialog-overlay [data-burza-tab="buy"]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 20);
+            assert.ok(findCalls(db).pop().body.p_find.af, 'po návratu dál Jen co si můžu dovolit');
+            // Vypnutí: zase bez filtru (nest_market_list)
+            await tab.click('#dialog-overlay [data-market-afford-label]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 20 && !document.querySelector('#dialog-overlay [data-market-afford]').checked);
+            assert.equal(db.calls.filter(c => c.name.startsWith('nest_market_find') || c.name === 'nest_market_list').pop().name, 'nest_market_list');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('hledání se starší databází (bez nest_market_find): filtruje se jen stránka, s poznámkou', async () => {
+        const db = newDb();
+        db.noFind = true;
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db });
+        await openNest(tab);
+        await tab.click('[data-action="nest-menu"]');
+        await tab.click('#dialog-overlay [data-menu="burza"]');
+        await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+        await tab.fill('#dialog-overlay [data-market-q]', 'vejce');
+        await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 1);
+        assert.deepEqual(await items(tab), [M_EGG]);
+        assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Hledá se jen na této stránce\./);
+        assert.deepEqual(db.calls.filter(c => c.name.startsWith('nest_market_find') || c.name === 'nest_market_list').map(c => c.name).slice(-2), ['nest_market_find', 'nest_market_list']);
+        await assertFits(tab, 'starší databáze s hledáním');
         assert.deepEqual(problems, []);
         await context.close();
     });
