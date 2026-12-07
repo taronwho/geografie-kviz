@@ -119,7 +119,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
-            .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+            // Malé karty alba (nest-binder.js, mudrlant-album-…) přežijí novou verzi: jinak by se po každém nasazení kreslily znovu;
+            // jejich staré verze uklízí nest-binder.js sám
+            .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME && !key.startsWith('mudrlant-album-')).map(key => caches.delete(key))))
             .then(() => self.clients.claim())
     );
 });

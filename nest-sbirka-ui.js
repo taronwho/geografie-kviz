@@ -21,7 +21,9 @@
         // vzpomínky) v jejich stylu a póze; klepnutí kartu vyjme a zvětší, Karta otevře okno karty (sdílení, styly, leštění).
         // Oddíl 35: kožené album přes celou výšku okna, záložky alb, přeskládání karet přetažením a vlastní alba.
         let albumPage = { sbirka: 0, styly: 0, balicky: 0 };
-        const binderKey = (state, id, style) => `${id}|${style}|${Nest.Cards.hash(JSON.stringify([state.c[id], state.pt || '', state.gd || '', today()]))}`;
+        // Klíč mezipaměti karty = otisk dat, ze kterých se karta kreslí (Nest.cardData), a styl: karta se překreslí, jen když se na ní
+        // něco změní. Dřív klíč nesl celý záznam tvora a dnešní den, takže se karty překreslovaly každý den a po každé péči.
+        const binderKey = (state, id, style, ck = '') => `${id}|${ck ? `${style}|${ck}` : style}|${Nest.Cards.hash(JSON.stringify(Nest.cardData(state, id, today(), ck) || state.c[id] || ''))}`;
         const mountBinder = (overlay, kind, items, onOpen, extra = {}) => {
             const scope = overlay && overlay.querySelector(`[data-binder="${kind}"]`);
             if (!scope || !Card || !Binder) return null;
@@ -57,7 +59,7 @@
                 const ev = Nest.extraView(state, x.id, x.ck);
                 const who = c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c.eg);
                 return {
-                    ...x, key: binderKey(state, x.id, `${x.style}|${x.ck}`),
+                    ...x, key: binderKey(state, x.id, x.style, x.ck),
                     label: `${x.ck === 'e' ? `Karta vejce: ${Nest.eggName(c.eg)}` : `${who}, karta fáze ${ev ? ev.phaseName : ''}`}: ${styleName}. ${Album.GROUP_NAMES[x.group]}`,
                     attrs: { 'data-album-card': x.id, 'data-album-ck': x.ck }
                 };
@@ -346,7 +348,7 @@
                     const data = Nest.cardData(state, id, t, kind);
                     if (!data) continue;
                     const styleId = kind ? Nest.extraView(state, id, kind).style : Card.styleOf(data);
-                    const key = binderKey(state, id, `${styleId}|${kind}`);
+                    const key = binderKey(state, id, styleId, kind);
                     if (!miniUrls.has(key)) {
                         const big = await Card.render(data, { style: styleId });
                         const small = document.createElement('canvas');
@@ -692,7 +694,7 @@
                 if (!has && x.sb && state.sb && state.sb[x.sb]) { const it = sbItem(state, x); return { ...it, label: `${name}, ${Nest.Cards.tierName(x.tier)}: ${it.label}`, attrs: { ...it.attrs, 'data-card-album-style': x.style } }; }
                 const who = !c ? '' : c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c.eg);
                 return {
-                    ...x, ck: has ? x.ck : '', back: has ? false : Nest.Cards.backOf(x.tier).cls, key: has ? binderKey(state, x.id, `${x.style}|${x.ck}`) : `rub|${x.style}`,
+                    ...x, ck: has ? x.ck : '', back: has ? false : Nest.Cards.backOf(x.tier).cls, key: has ? binderKey(state, x.id, x.style, x.ck) : `rub|${x.style}`,
                     label: `${name}, ${Nest.Cards.tierName(x.tier)}${has ? `: ${who}` : ''}`,
                     attrs: { 'data-card-album-style': x.style, 'data-creature': has ? x.id : '', ...(has && x.ck ? { 'data-album-ck': x.ck } : {}) }
                 };

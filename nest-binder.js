@@ -126,13 +126,25 @@
         }
     };
     // Trvalá mezipaměť (Cache Storage, přežije zavření aplikace): malé karty se při dalším otevření alba jen načtou, nekreslí se znovu.
-    // Klíč obsahuje stav tvora a den (nest-ui.js binderKey), STORE_V se zvedne při změně kreslení karet. Při každém otevření alba
-    // se smažou uložené karty, které v albu už nejsou (stará verze tvora, včerejší den), takže úložiště neroste.
+    // Klíč je otisk dat karty (nest-sbirka-ui.js binderKey), STORE_V se zvedne při změně kreslení karet nebo obrázků pod stejným jménem.
+    // Při každém otevření alba se smažou uložené karty, které v albu už nejsou (změněná karta), takže úložiště neroste. Nová verze
+    // aplikace (service worker) mezipaměť alba nechává, takže se karty po nasazení nekreslí znovu.
     const STORE_V = 1;
     const storeName = (kind) => `mudrlant-album-${kind}-v${STORE_V}`;
     const storeUrl = (key) => `${(root.location && root.location.origin) || ''}/__album/${encodeURIComponent(key)}`;
+    // Mezipaměti starších verzí kreslení (jiné STORE_V) se smažou jednou za spuštění; service worker je při nové verzi aplikace nechává
+    let pruned = false;
+    const pruneOld = () => {
+        if (pruned) return;
+        pruned = true;
+        root.caches.keys().then(names => Promise.all(names.filter(n => /^mudrlant-album-/.test(n) && !n.endsWith(`-v${STORE_V}`)).map(n => root.caches.delete(n)))).catch(() => {});
+    };
     const openStore = (kind) => {
-        try { return kind && root.caches && root.location ? root.caches.open(storeName(kind)).catch(() => null) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); }
+        try {
+            if (!kind || !root.caches || !root.location) return Promise.resolve(null);
+            pruneOld();
+            return root.caches.open(storeName(kind)).catch(() => null);
+        } catch (e) { return Promise.resolve(null); }
     };
     const pause = () => new Promise(resolve => (root.requestIdleCallback ? root.requestIdleCallback(() => resolve(), { timeout: 120 }) : setTimeout(resolve, 16)));
     // Plné plátno karty zmenšené na velikost kapsy (podle hustoty pixelů, nejvýš 2×) a uložené jako WebP
