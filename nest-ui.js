@@ -57,6 +57,8 @@
     const BalicekUi = typeof module === 'object' && module.exports ? require('./nest-balicek-ui.js') : root.MudrlantNestBalicekUi;
     // Balíček karet od Mudrlanta v Burze a v okně Od Mudrlanta, šance v balíčku (nest-balicky-ui.js, docs/sovicka/34b-mudrlant.md)
     const BalickyUi = typeof module === 'object' && module.exports ? require('./nest-balicky-ui.js') : root.MudrlantNestBalickyUi;
+    // Okno jména: zvykání dospělého na nové jméno (nest-jmeno-ui.js, docs/sovicka/41-rodne-jmeno.md)
+    const JmenoUi = typeof module === 'object' && module.exports ? require('./nest-jmeno-ui.js') : root.MudrlantNestJmenoUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -1305,31 +1307,9 @@
                 done(button.dataset.placePick);
             });
         };
-        // sleep: k vylíhnutí Mudrlant přidal lampičku a polštářek na první uspání (Nest.hatch)
-        // after = po uložení jména (profil tvora se otevře znovu); jinak se okno zavře
-        const openName = (id, fresh, sleep = false, after = null) => {
-            const state = load();
-            const c = state.c[id];
-            const suggestion = c && c.name ? c.name : Nest.NAMES[Nest.hash(id) % Nest.NAMES.length];
-            const creature = Boolean(c) && Nest.isCreatureSp(c.sp);
-            const said = c && c.sp ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].name.toLowerCase() : '';
-            deps.showDialog(fresh ? (creature ? 'Z vejce se vyklubalo mládě!' : 'Vylíhla se sovička!') : (creature ? 'Jméno' : 'Jméno sovičky'), `
-                <form class="flex flex-col gap-3">
-                    ${fresh && c ? `<div class="flex items-center gap-3">${owlPic(c.sp, 1, 'stastne', 'h-20 w-20 shrink-0')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Je to <b>${esc(said)}</b>!${creature ? ' <b class="hn-super-text">Super vzácný tvor.</b>' : ''} ${esc(Nest.SPECIES[c.sp].fact)}</p></div>` : ''}
-                    ${fresh && sleep ? `<p data-hatch-sleep class="flex items-center gap-2 text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300"><span class="flex shrink-0">${Nest.SLEEP_ITEMS.map(item => img(Nest.itemArt(item), 'h-8 w-8 object-contain')).join('')}</span>Mudrlant přidal lampičku a polštářek. Na první uspání za den je potřeba jedno z nich.</p>` : ''}
-                    <label class="flex flex-col gap-1 text-[13px] font-bold text-slate-600 dark:text-slate-300">Jak se bude jmenovat?
-                        <input id="nest-name" data-autofocus name="name" maxlength="16" autocomplete="off" value="${esc(suggestion)}" class="min-h-[2.75rem] rounded-xl border border-slate-300 bg-white px-3 text-base font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
-                    </label>
-                    <button type="submit" class="${BTN} w-full">Uložit jméno</button>
-                </form>`, { onSubmit: (event) => {
-                const value = event.target.querySelector('#nest-name').value;
-                const result = Nest.rename(load(), id, value, now());
-                if (result.ok) save(result.state);
-                if (after) { render(); after(); return; }
-                deps.closeDialog();
-                render();
-            } });
-        };
+        // Okno jména po vylíhnutí a tužkou v profilu: mládě hned, dospělý si 14 dní zvyká (nest-jmeno-ui.js, oddíl 41)
+        const jmeno = JmenoUi.create({ BTN, BTN_SOFT, deps, esc, img, load, Nest, now, owlPic, render: (...args) => render(...args), save, toast, today });
+        const openName = (...args) => jmeno.openName(...args);
         // Sbírka: album, parťák a strážce, profil tvora, karty, odhalení a Balíček karet (nest-sbirka-ui.js)
         const sbirka = SbirkaUi.create({
             Album, Binder, BTN, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
