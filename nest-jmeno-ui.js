@@ -1,4 +1,4 @@
-// Hnízdo: okno jména (po vylíhnutí a tužkou v profilu tvora), část ovladače nest-ui.js (docs/sovicka/40-rodne-jmeno.md).
+// Hnízdo: okno jména (po vylíhnutí a tužkou v profilu tvora), část ovladače nest-ui.js (docs/sovicka/41-rodne-jmeno.md).
 // Mládě se přejmenuje hned. Dospělý si na nové jméno 14 dní zvyká (nest-jmeno.js): okno to řekne jednou větou, během zvykání ukáže
 // „Zvyká si na jméno X, ještě N dní.“ s tlačítkem Zrušit nové jméno a jiné jméno začne zvykání znovu. Ve vývojářském režimu jde
 // zvykání dokončit hned (zkouška se zálohou Hnízda, app.js devBegin). createController v nest-ui.js volá create(ctx) na místě, kde

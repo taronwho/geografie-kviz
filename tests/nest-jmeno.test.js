@@ -1,4 +1,4 @@
-// Hnízdo, oddíl 40 (docs/sovicka/40-rodne-jmeno.md): rodné jméno a zvykání dospělého na nové jméno. Mládě se přejmenuje hned,
+// Hnízdo, oddíl 41 (docs/sovicka/41-rodne-jmeno.md): rodné jméno a zvykání dospělého na nové jméno. Mládě se přejmenuje hned,
 // v den dospění se uloží rodné jméno (c.rn), dospělý si na nové jméno zvyká 14 dní (c.nz), zvykání jde zrušit i začít znovu,
 // sloučení dvou zařízení, starší uložení a tvor přijatý od jiného hráče (se jménem a rodným jménem, bez nich i úplně bez jména).
 const test = require('node:test');

@@ -223,7 +223,7 @@
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));
         const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM] === 'Mladá sova' ? 'bude mladou sovou' : 'bude odrostlým mládětem';
         const egg = v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
-        // Oddíl 40: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu
+        // Oddíl 41: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu
         const jm = Nest.nameInfo ? Nest.nameInfo(c, today) : null;
         const nameRow = !jm || (!jm.born && !jm.next) ? ''
             : infoRow('tag', jm.born ? 'Rodné jméno' : 'Jméno', val(esc(jm.born || jm.name), jm.born ? `data-name-born="${esc(jm.born)}"` : '')

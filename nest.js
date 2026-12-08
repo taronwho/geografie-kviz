@@ -39,7 +39,7 @@
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
     const Par = typeof module === 'object' && module.exports ? require('./nest-par.js') : root.MudrlantNestPar;
     const Upozorneni = typeof module === 'object' && module.exports ? require('./nest-upozorneni.js') : root.MudrlantNestUpozorneni;
-    // Rodné jméno a zvykání dospělého na nové jméno (nest-jmeno.js, docs/sovicka/40-rodne-jmeno.md)
+    // Rodné jméno a zvykání dospělého na nové jméno (nest-jmeno.js, docs/sovicka/41-rodne-jmeno.md)
     const Jmeno = typeof module === 'object' && module.exports ? require('./nest-jmeno.js') : root.MudrlantNestJmeno;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
@@ -275,8 +275,9 @@
     // Předměty s novým id (staré id → nové): uložení ze starších verzí a z jiných zařízení se při načtení převedou (parse)
     const RENAMED_ITEMS = { kakao: 'kastany' };
     const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
-    // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka
-    const COMMON_CAP = 30;
+    // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka. Od 8. 12. 2026 60 (dřív 30, oddíl 40); uložené odměny
+    // se nepřepočítávají, platí pro nové odměny a nákupy
+    const COMMON_CAP = 60;
     // Povaha: name a text v ženském rodě (sovy, slepice), nameM a textM v mužském (dráček, hýlek, ptakopysk…); personality() vrátí
     // tvar podle rodu tvora (SPECIES[…].g)
     const PERSONALITIES = [
@@ -687,7 +688,7 @@
         if (isDay(raw.mk)) out.mk = raw.mk;
         // Oddíl 37 (páry): pr = partner a den vzniku páru, vj = den posledního vejce či adopce, rd = rodokmen vejce z páru a adopce
         cleanPar(raw, out);
-        // Oddíl 40: rn = rodné jméno, nz = zvykání dospělého na nové jméno (nest-jmeno.js cleanJmeno)
+        // Oddíl 41: rn = rodné jméno, nz = zvykání dospělého na nové jméno (nest-jmeno.js cleanJmeno)
         cleanJmeno(raw, out);
         return out;
     };
@@ -1360,7 +1361,7 @@
                 if (addCreature(state, eggId, newCreature(eggSpec(ensureSeed(state), eggId, 'bezne'), today, 'sklad', now))) events.push({ kind: 'new-egg', id: eggId, where: 'sklad' });
             }
         }
-        // Oddíl 40: rodné jméno v den dospění, přepnutí jména po zvykání (nest-jmeno.js)
+        // Oddíl 41: rodné jméno v den dospění, přepnutí jména po zvykání (nest-jmeno.js)
         settleJmena(state, today, events);
         resolveNest(state, today, now);
         keepAlbum(state);
@@ -1501,7 +1502,7 @@
         ensureSkills(state, id, c, today, false);
         return { state, ok: true, id, sleep: Boolean(gift), sign: signOf(c) };
     };
-    // Přejmenování (rename, cancelRename) je v nest-jmeno.js: mládě hned, dospělý si 14 dní zvyká (oddíl 40)
+    // Přejmenování (rename, cancelRename) je v nest-jmeno.js: mládě hned, dospělý si 14 dní zvyká (oddíl 41)
     const pet = (input, id, today) => {
         const state = clone(input);
         const c = state.c[id];
@@ -2017,7 +2018,7 @@
         rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
     });
-    // Rodné jméno a zvykání dospělého na nové jméno (docs/sovicka/40-rodne-jmeno.md; nest-jmeno.js)
+    // Rodné jméno a zvykání dospělého na nové jméno (docs/sovicka/41-rodne-jmeno.md; nest-jmeno.js)
     const { JMENO_DNY, cancelRename, cleanJmeno, devNameNow, mergeJmeno, nameInfo, rename, settleJmena } = Jmeno.create({
         addDays, cleanName, clone, dayNum, fail, isAdult, isDay, isObject, pragueDayOf: (...args) => pragueDayOf(...args)
     });
@@ -2127,7 +2128,7 @@
         }
         // Oddíl 37: pár, poslední vejce a rodokmen (nest-par.js mergePar)
         mergePar(x, y, out);
-        // Oddíl 40: jméno, zvykání a rodné jméno (nest-jmeno.js mergeJmeno)
+        // Oddíl 41: jméno, zvykání a rodné jméno (nest-jmeno.js mergeJmeno)
         mergeJmeno(x, y, out);
         return out;
     };
@@ -2347,7 +2348,7 @@
             // Oddíl 23: jiskry po dnech a začátek počítání
             if (c.sk) c.sk = Object.fromEntries(Object.entries(c.sk).map(([day, v]) => [shift(day), v]));
             if (c.skd) c.skd = shift(c.skd);
-            // Oddíl 40: zvykání na nové jméno běží s posunutým časem
+            // Oddíl 41: zvykání na nové jméno běží s posunutým časem
             if (c.nz) c.nz = { ...c.nz, d: shift(c.nz.d) };
         }
         if (state.act) state.act = Object.fromEntries(Object.entries(state.act).map(([day, row]) => [shift(day), row]));
@@ -3497,7 +3498,7 @@
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
-        // Oddíl 40: rodné jméno a zvykání dospělého na nové jméno
+        // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,

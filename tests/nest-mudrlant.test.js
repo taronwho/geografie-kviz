@@ -173,8 +173,8 @@ test('balíček: Překvapení je pestré a vždy projde kontrolou', () => {
 });
 
 test('balíček: náhled jen od Mudrlanta, přijetí do zásoby, podruhé nic, srovnání se seznamem got', () => {
-    const payload = { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 40, lekarnicka: 1 } } };
-    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 40, lekarnicka: 1 }, e: [], k: [], p: [] }, title: 'Balíček od Mudrlanta', text: '44 věcí a 40 peříček' });
+    const payload = { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 70, lekarnicka: 1 } } };
+    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 70, lekarnicka: 1 }, e: [], k: [], p: [] }, title: 'Balíček od Mudrlanta', text: '74 věcí a 40 peříček' });
     assert.equal(Nest.giftRowView(system('balicek', payload, { system: false })), null, 'od přítele balíček není');
     assert.equal(Nest.giftRowView(system('balicek', { v: 1, b: {} })), null);
     const before = Nest.stockOf(player());
@@ -184,7 +184,7 @@ test('balíček: náhled jen od Mudrlanta, přijetí do zásoby, podruhé nic, s
     const after = Nest.stockOf(got.state);
     assert.equal(after.items.vitaminy, 3);
     assert.equal(after.items.lekarnicka, 1);
-    assert.ok(after.items.brouci <= 30, 'základní jídlo jen do zásoby, zbytek peříčka');
+    assert.ok(after.items.brouci <= Nest.COMMON_CAP, 'základní jídlo jen do zásoby, zbytek peříčka');
     assert.ok(got.got.f > 40, 'přebytek je v peříčkách');
     assert.equal(after.feathers - before.feathers, got.got.f);
     const again = Nest.giftRowIn(got.state, system('balicek', payload), DAY, NOW);

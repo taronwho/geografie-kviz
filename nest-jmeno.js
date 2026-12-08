@@ -1,4 +1,4 @@
-// Hnízdo: rodné jméno a zvykání na nové jméno, část logiky nest.js (docs/sovicka/40-rodne-jmeno.md). Přání správce hry: jméno se
+// Hnízdo: rodné jméno a zvykání na nové jméno, část logiky nest.js (docs/sovicka/41-rodne-jmeno.md). Přání správce hry: jméno se
 // v dospělosti drží. Mládě jde přejmenovat hned jako dřív. Jméno, které tvor má v den dospění, se uloží natrvalo jako rodné jméno
 // (c.rn) a už se nemění. Dospělý si na nové jméno zvyká JMENO_DNY dní (c.nz = { n: nové jméno, d: den začátku zvykání }): do té
 // doby se všude jmenuje jako dřív, pak se jméno přepne samo (settle). Zvykání jde zrušit, nebo zadat jiné jméno (začne znovu).

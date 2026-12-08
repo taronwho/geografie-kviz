@@ -1,4 +1,4 @@
-// Hnízdo, oddíl 40 (docs/sovicka/40-rodne-jmeno.md) v prohlížeči: rodné jméno a zvykání dospělého na nové jméno. Profil tvora
+// Hnízdo, oddíl 41 (docs/sovicka/41-rodne-jmeno.md) v prohlížeči: rodné jméno a zvykání dospělého na nové jméno. Profil tvora
 // (záložka O tvorovi) ukáže „Rodné jméno“ a „Zvyká si na jméno X, ještě N dní.“, okno jména u dospělého řekne jednou větou, že si
 // tvor bude 14 dní zvykat, během zvykání ukáže Zrušit nové jméno; mládě se přejmenuje hned; rodokmen u rodiče ukáže rodné jméno.
 // Vše se vejde bez posouvání na 360×640 a 390×780 světle i tmavě, bez chyb a porušení CSP. SHOTS_DIR = kam uložit snímky.
@@ -116,7 +116,7 @@ const openForestProfile = async (tab, id) => {
 };
 const SIZES = [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']];
 
-test('Hnízdo oddíl 40: rodné jméno a zvykání na nové jméno', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+test('Hnízdo oddíl 41: rodné jméno a zvykání na nové jméno', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});

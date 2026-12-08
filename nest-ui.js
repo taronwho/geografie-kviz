@@ -57,7 +57,7 @@
     const BalicekUi = typeof module === 'object' && module.exports ? require('./nest-balicek-ui.js') : root.MudrlantNestBalicekUi;
     // Balíček karet od Mudrlanta v Burze a v okně Od Mudrlanta, šance v balíčku (nest-balicky-ui.js, docs/sovicka/34b-mudrlant.md)
     const BalickyUi = typeof module === 'object' && module.exports ? require('./nest-balicky-ui.js') : root.MudrlantNestBalickyUi;
-    // Okno jména: zvykání dospělého na nové jméno (nest-jmeno-ui.js, docs/sovicka/40-rodne-jmeno.md)
+    // Okno jména: zvykání dospělého na nové jméno (nest-jmeno-ui.js, docs/sovicka/41-rodne-jmeno.md)
     const JmenoUi = typeof module === 'object' && module.exports ? require('./nest-jmeno-ui.js') : root.MudrlantNestJmenoUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
@@ -1139,7 +1139,7 @@
         const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openItems, openSit, useBoost } = TrzniceUi.create({
             Album, ART, BTN, BTN_SOFT, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
             kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today,
-            dialog: (...args) => dialog(...args), react: (...args) => react(...args), render: (...args) => render(...args),
+            dialog: (...args) => dialog(...args), open: (...args) => open(...args), react: (...args) => react(...args), render: (...args) => render(...args),
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
             get marketCat() { return marketCat; }, set marketCat(value) { marketCat = value; },
@@ -1307,7 +1307,7 @@
                 done(button.dataset.placePick);
             });
         };
-        // Okno jména po vylíhnutí a tužkou v profilu: mládě hned, dospělý si 14 dní zvyká (nest-jmeno-ui.js, oddíl 40)
+        // Okno jména po vylíhnutí a tužkou v profilu: mládě hned, dospělý si 14 dní zvyká (nest-jmeno-ui.js, oddíl 41)
         const jmeno = JmenoUi.create({ BTN, BTN_SOFT, deps, esc, img, load, Nest, now, owlPic, render: (...args) => render(...args), save, toast, today });
         const openName = (...args) => jmeno.openName(...args);
         // Sbírka: album, parťák a strážce, profil tvora, karty, odhalení a Balíček karet (nest-sbirka-ui.js)

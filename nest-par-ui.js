@@ -55,7 +55,7 @@
         };
 
         // ----- Okno Rodokmen -----
-        // Oddíl 40: u rodiče, který je ještě ve hře, současné jméno a pod ním rodné jméno, když se liší (born)
+        // Oddíl 41: u rodiče, který je ještě ve hře, současné jméno a pod ním rodné jméno, když se liší (born)
         const bornOf = (state, p) => (p.live && state.c[p.id] && Nest.nameInfo ? Nest.nameInfo(state.c[p.id], today()).born : '');
         const parentCard = (p, own, born = '') => `
             <div data-pedigree-parent="${esc(p.id)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-2xl px-1.5 py-1.5 text-center">

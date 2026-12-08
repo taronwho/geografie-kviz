@@ -1,4 +1,4 @@
-## 40. Rodné jméno a zvykání na nové jméno (8. 12. 2026)
+## 41. Rodné jméno a zvykání na nové jméno (8. 12. 2026)
 
 Přání správce hry: „Také by se mělo držet rodné jméno sov, když už dospějí. Jméno půjde změnit, ale změna bude trvat třeba 14 dní,
 než si na nové jméno zvykne, a někde bude vedeno původní jméno.“ Týká se všech tvorů v Hnízdě (sovy, ptáci i super vzácní tvorové).
