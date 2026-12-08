@@ -14,7 +14,7 @@
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
     const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
-    // Procenta: od 1 % na desetiny, pod 1 % na setiny, pod 0,1 % na tisíciny (Mega vzácná u sovy 0,005 %)
+    // Procenta: od 1 % na desetiny, pod 1 % na setiny, pod 0,1 % na tisíciny (Mega vzácná u sovy 0,015 %)
     const pct = (v) => String(v >= 1 ? Math.round(v * 10) / 10 : v >= 0.1 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000).replace('.', ',');
     // „1 : 20 000“ u šancí pod 0,1 % (čitelnější než malé procento); mezera po tisících je nezlomitelná
     const odds = (v) => (v > 0 && v < 0.1 ? `1 : ${String(Math.round(100 / v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}` : '');

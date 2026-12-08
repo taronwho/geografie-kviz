@@ -22,10 +22,10 @@ nekupuje se a nic se neztrácí.
   květin a perel) a **Strom života** (zlatý strom, kořeny a větve tvoří rám, drahokamy místo plodů). Pozadí s rámem a ornamenty jsou
   malované podklady z ElevenLabs (`icons/karty/mega-*.webp`, 1080 × 1512, prompty `docs/OBRAZKY.md` oddíl 58, načtou se líně, ne
   v předem ukládaných souborech `sw.js`); tvora, duhový štítek Mega vzácná, jméno, vlastnosti (hvězdy, kosočtverce, blesky, perly,
-  drahokamy), talent a obor kreslí plátno přes ně na panelech, jako u ostatních stylů. Šance: běžná sova **1 : 20 000** (0,005 %),
+  drahokamy), talent a obor kreslí plátno přes ně na panelech, jako u ostatních stylů. Šance: běžná sova **1 : 6 667** (0,015 %; do 8. 12. 2026 1 : 20 000, 0,005 %),
   vzácná sova 1 : 5 000, super tvor 1 : 2 500, vzácná barva 1 : 1 250, třpytivá barva či vzor 1 : 333 (0,3 %); ubrala se jen
   Extrémně vzácné (0,08 → 0,075, 0,3 → 0,28, 0,7 → 0,66, 1,2 → 1,12, 3,5 → 3,2), ostatní vzácnosti beze změny, každý sloupec 100 %.
-  Okno Šance ukáže malé šance na tisíciny a „1 : 20 000“ (`CardsUi.odds`). **Pojistka na ni neplatí, leštěním nejde.** Štítek je
+  Okno Šance ukáže malé šance na tisíciny a „1 : 6 667“ (`CardsUi.odds`). **Pojistka na ni neplatí, leštěním nejde.** Štítek je
   duhový přechod (`.hn-tier-mega`). **Odhalení** je nejdramatičtější: po klepnutí karta potemní, za tmou se otočí, vybuchne duhové
   světlo, pak duhové paprsky, jiskry a duhový nápis MEGA VZÁCNÁ (`.hn-reveal-dark`, `.hn-reveal-burst`, jen transform a opacity, při
   „omezit pohyb“ jen prolnutí). **V okně karty** (vrstvy nad plátnem): galaxie se pomalu otáčí a hvězdy v rámu blikají, přes zrcadla
@@ -105,7 +105,8 @@ nekupuje se a nic se neztrácí.
   35/28/20/10/5/1,6/0,3/0,1, super tvor v běžné barvě 20/25/25/16/9,5/3,6/0,7/0,2, vzácná barva 10/18/25/24/15/6,5/1,2/0,3,
   třpytivá barva či vzor 0/5/20/30/25/15/3,5/1,5 (od 1. 12. 2026 s Mega vzácnou: sova běžná 55/25/12/5/2,3/0,6/0,075/0,02/0,005,
   sova vzácná 35/28/20/10/5/1,6/0,28/0,1/0,02, super tvor 20/25/25/16/9,5/3,6/0,66/0,2/0,04, vzácná barva
-  10/18/25/24/15/6,5/1,12/0,3/0,08, třpytivá 0/5/20/30/25/15/3,2/1,5/0,3). Od 6. 12. 2026 přibyl 10. sloupec Luxusní 0,01 a první nenulová vzácnost každého sloupce je o 0,01 menší. Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
+  10/18/25/24/15/6,5/1,12/0,3/0,08, třpytivá 0/5/20/30/25/15/3,2/1,5/0,3). Od 6. 12. 2026 přibyl 10. sloupec Luxusní 0,01 a první nenulová vzácnost každého sloupce je o 0,01 menší. Od 8. 12. 2026 (přání
+  hráče: Luxusní je u každého tvora nejvzácnější) má běžná sova Mega vzácnou 0,015 místo 0,005 a Základní 54,98 místo 54,99. Okno karty (tlačítko Šance) je ukáže pro daného tvora, nic není skryté.
 - **Kdy karta padne**: jednou, když tvor dospěje (los `d`, styl se nasadí), druhý los za **milník** (Pouto 5 nebo obor ★★★ Mistr, los
   `m`, nejvýš jednou; hráč při odhalení vybere Nasadit, nebo Ponechat dosavadní). Los je ze semínka hráče a id tvora (stejný na všech
   zařízeních, nejde přelosovat). Vzpomínky a mláďata se nelosují; mládě má do dospělosti náhled v jednom ze Základních stylů.

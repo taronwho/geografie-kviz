@@ -200,11 +200,12 @@
     const stylesIn = (tier) => STYLE_IDS.filter(id => tierOf(id) === tier);
     const eggStylesIn = (tier) => EGG_STYLE_IDS.filter(id => tierOf(id) === tier);
 
-    // Šance v % podle vzácnosti tvora (každý sloupec = 100 %), pořadí jako TIERS. Mega vzácná (1. 12. 2026): sova běžná 1 : 20 000,
+    // Šance v % podle vzácnosti tvora (každý sloupec = 100 %), pořadí jako TIERS. Mega vzácná (1. 12. 2026): sova běžná 1 : 20 000 (od 8. 12. 2026 1 : 6 667),
     // sova vzácná 1 : 5 000, super tvor 1 : 2 500, vzácná barva 1 : 1 250, třpytivá barva či vzor 1 : 333; ubrala se jen Extrémně vzácné.
     // Luxusní (6. 12. 2026): u každého tvora stejně 0,01 % (1 : 10 000); ubralo se jen nejběžnější vzácnosti sloupce (Základní, u třpytivé Obyčejné)
     const CLASSES = {
-        sova: { name: 'Sova běžná', chances: [54.99, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005, 0.01] },
+        // Běžná sova: Mega vzácná 0,015 % (8. 12. 2026, přání hráče: Luxusní 0,01 % je vždy nejvzácnější; dřív 0,005 %, rozdíl ze Základní)
+        sova: { name: 'Sova běžná', chances: [54.98, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.015, 0.01] },
         sovaVzacna: { name: 'Sova vzácná', chances: [34.99, 28, 20, 10, 5, 1.6, 0.28, 0.1, 0.02, 0.01] },
         super: { name: 'Super tvor, běžná barva', chances: [19.99, 25, 25, 16, 9.5, 3.6, 0.66, 0.2, 0.04, 0.01] },
         barva: { name: 'Super tvor, vzácná barva', chances: [9.99, 18, 25, 24, 15, 6.5, 1.12, 0.3, 0.08, 0.01] },

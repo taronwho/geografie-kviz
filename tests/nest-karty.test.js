@@ -37,7 +37,7 @@ test('jediná tabulka vzácností: 86 stylů, 10 vzácností, minimální počty
         assert.equal(def.chances.length, 10, cls);
         assert.ok(Math.abs(def.chances.reduce((a, b) => a + b, 0) - 100) < 1e-9, `${cls}: součet 100 %`);
     }
-    assert.deepEqual(Cards.CLASSES.sova.chances, [54.99, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005, 0.01]);
+    assert.deepEqual(Cards.CLASSES.sova.chances, [54.98, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.015, 0.01]);
     assert.equal(Cards.classOf('bezne'), 'sova');
     assert.equal(Cards.classOf('vzacne'), 'sovaVzacna');
     assert.equal(Cards.classOf('super', 'bezne'), 'super');
@@ -47,8 +47,8 @@ test('jediná tabulka vzácností: 86 stylů, 10 vzácností, minimální počty
     // Pojistka přičte nižší vzácnosti k zaručené, dvě nejvyšší nemění
     const floored = Cards.chancesFor('sova', 'vzacna');
     assert.deepEqual(floored.slice(0, 3), [0, 0, 0]);
-    assert.equal(floored[3], 96.99);
-    assert.deepEqual(floored.slice(6), [0.075, 0.02, 0.005, 0.01]);
+    assert.equal(floored[3], 96.98);
+    assert.deepEqual(floored.slice(6), [0.075, 0.02, 0.015, 0.01]);
     assert.ok(Math.abs(floored.reduce((a, b) => a + b, 0) - 100) < 1e-9);
 });
 
@@ -368,18 +368,20 @@ test('póza tvora na kartě: ze semínka (88/10/2 % oči, 5 % moment, 15 % zrcad
     assert.equal(Nest.devPose(st, DAY, 'zel', { a: 'k' }, 15).ok, false);
 });
 
-test('Mega vzácná: šance 1 : 20 000 u běžné sovy a víc u vzácnějších tvorů, součty sedí, pojistka ji nemění, leštěním nejde', () => {
+test('Mega vzácná: šance 1 : 6 667 u běžné sovy a víc u vzácnějších tvorů, vždy častější než Luxusní, součty sedí, pojistka ji nemění, leštěním nejde', () => {
     const at = Cards.tierIndex('mega');
     assert.equal(at, Cards.tierIndex('luxus') - 1, 'nejvyšší vzácnost pod Luxusní');
     assert.equal(Cards.tierName('mega'), 'Mega vzácná');
     const mega = Object.fromEntries(Object.entries(Cards.CLASSES).map(([cls, def]) => [cls, def.chances[at]]));
-    assert.deepEqual(mega, { sova: 0.005, sovaVzacna: 0.02, super: 0.04, barva: 0.08, trpyt: 0.3 });
-    assert.equal(Math.round(100 / mega.sova), 20000, 'běžná sova 1 : 20 000');
+    assert.deepEqual(mega, { sova: 0.015, sovaVzacna: 0.02, super: 0.04, barva: 0.08, trpyt: 0.3 });
+    assert.equal(Math.round(100 / mega.sova), 6667, 'běžná sova 1 : 6 667');
     const order = ['sova', 'sovaVzacna', 'super', 'barva', 'trpyt'];
     for (let k = 1; k < order.length; k++) assert.ok(mega[order[k]] > mega[order[k - 1]], `${order[k]} má větší šanci`);
     for (const [cls, def] of Object.entries(Cards.CLASSES)) {
         assert.ok(Math.abs(def.chances.reduce((a, b) => a + b, 0) - 100) < 1e-9, `${cls}: součet 100 %`);
         assert.ok(def.chances[at] < def.chances[at - 1], `${cls}: Mega vzácná je vzácnější než Neuvěřitelně`);
+        // Luxusní je u každého tvora nejvzácnější (8. 12. 2026, přání hráče)
+        assert.ok(def.chances[at + 1] < def.chances[at], `${cls}: Luxusní je vzácnější než Mega vzácná`);
         // Pojistka nemění tři nejvyšší vzácnosti, součet zůstane 100 %
         for (const floor of ['vzacna', 'epicka']) {
             const ch = Cards.chancesFor(cls, floor);
@@ -388,7 +390,7 @@ test('Mega vzácná: šance 1 : 20 000 u běžné sovy a víc u vzácnějších 
         }
     }
     assert.ok(!Cards.PITY.some(p => Cards.tierIndex(p.tier) >= Cards.tierIndex('extremni')), 'pojistka nezaručuje nejvyšší tři');
-    // Los ze semínka: zhruba 1 : 20 000 u sovy (2 miliony losů by trvaly; stačí, že vzácnější tvor má víc a nic nepadne bez důvodu)
+    // Los ze semínka: zhruba 1 : 6 667 u sovy (2 miliony losů by trvaly; stačí, že vzácnější tvor má víc a nic nepadne bez důvodu)
     let hits = 0;
     for (let k = 0; k < 40000; k++) if (Cards.roll('mega', `t${k}`, 'd', 'trpyt', '', DAY).t === 'mega') hits++;
     assert.ok(hits > 60 && hits < 200, `třpytivý tvor asi 0,3 % (${hits} ze 40 000)`);
@@ -414,8 +416,8 @@ test('Mega vzácná: šance 1 : 20 000 u běžné sovy a víc u vzácnějších 
     assert.equal(Ui.odds(1.5), '');
     const odds = Ui.oddsHtml({ chances: Cards.chancesFor('sova') });
     assert.match(odds, /data-odds-tier="mega"/);
-    assert.match(odds, /0,005 %/);
-    assert.match(odds, /1 : 20\u00a0000/);
+    assert.match(odds, /0,015 %/);
+    assert.match(odds, /1 : 6\u00a0667/);
     assert.match(Ui.chip('mega'), /hn-tier-mega[^>]*>Mega vzácná</);
     const html = Ui.revealHtml({ name: 'Mlhovina', roll: { k: 'd', d: DAY, s: 'mlhovina', t: 'mega' }, styles: { mlhovina: { name: 'Kosmická mlhovina' } }, chance: 0.005, logo: 'icons/logo.webp' });
     for (const part of ['hn-reveal-mega', 'hn-reveal-high', 'hn-reveal-top', 'hn-reveal-dark', 'hn-reveal-boom', 'data-reveal-rain="rainbow"', 'hn-reveal-title-mega', 'Šance na tuto vzácnost byla 0,005 % (1 : 20\u00a0000).']) assert.ok(html.includes(part), part);
@@ -441,9 +443,10 @@ test('Luxusní: 0,01 % u každého tvora, nejvyšší vzácnost, pojistka ani le
     for (const [cls, def] of Object.entries(Cards.CLASSES)) {
         assert.equal(def.chances[at], 0.01, `${cls}: 1 : 10 000`);
         for (const floor of ['', 'vzacna', 'epicka']) assert.equal(Cards.chancesFor(cls, floor)[at], 0.01, `${cls} ${floor}`);
-        // Ostatní vzácnosti se skoro nezměnily: ubralo se jen 0,01 z nejběžnější vzácnosti sloupce
+        // Ostatní vzácnosti se skoro nezměnily: ubralo se jen 0,01 z nejběžnější vzácnosti sloupce (u běžné sovy od 8. 12. 2026
+        // ještě 0,01 na Mega vzácnou 0,015 %)
         const first = def.chances.findIndex(v => v > 0);
-        assert.ok([54.99, 34.99, 19.99, 9.99, 4.99].includes(def.chances[first]), cls);
+        assert.ok([54.98, 34.99, 19.99, 9.99, 4.99].includes(def.chances[first]), cls);
     }
     let hits = 0;
     for (let k = 0; k < 40000; k++) if (Cards.roll('luxus', `l${k}`, 'd', 'trpyt', '', DAY).t === 'luxus') hits++;

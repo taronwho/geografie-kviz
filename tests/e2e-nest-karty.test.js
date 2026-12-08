@@ -2,7 +2,7 @@
 // přibalená písma, tvor, kontrola pixelů), odhalení nové karty otočením (při „omezit pohyb“ prolnutí), šance a pojistka v okně,
 // styly karty a nasazení, leštění (výběr ze tří stylů, peříčka a úkol), album stylů karet, animované vrstvy nejvzácnějších stylů.
 // Telefon: okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
-// Mega vzácná (styly 31–35): odhalení s tmou a duhovým výbuchem, živé vrstvy, šance 1 : 20 000.
+// Mega vzácná (styly 31–35): odhalení s tmou a duhovým výbuchem, živé vrstvy, šance 1 : 6 667 u běžné sovy.
 // Od 6. 12. 2026 i styly 46–75 (víc stylů v každé vzácnosti) a Luxusní 76–85 (materiály, střídmé odhalení s kovovým odleskem),
 // od 7. 12. 2026 Neobvyklé a Vzácné 104–114 (nest-card-dalsi.js).
 // CARDS_DIR = kam uložit všech 86 karet (karta-01.png … karta-114.png), SHOTS_DIR = kam uložit snímky oken.
