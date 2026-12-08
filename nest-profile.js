@@ -223,14 +223,14 @@
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));
         const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM] === 'Mladá sova' ? 'bude mladou sovou' : 'bude odrostlým mládětem';
         const egg = v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
-        // Oddíl 40: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno
+        // Oddíl 40: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu
         const jm = Nest.nameInfo ? Nest.nameInfo(c, today) : null;
         const nameRow = !jm || (!jm.born && !jm.next) ? ''
             : infoRow('tag', jm.born ? 'Rodné jméno' : 'Jméno', val(esc(jm.born || jm.name), jm.born ? `data-name-born="${esc(jm.born)}"` : '')
                 + (jm.next ? note(esc(`Zvyká si na jméno ${jm.next}, ještě ${daysText(jm.left)}.`), `data-name-next="${esc(jm.next)}" data-name-left="${jm.left}"`) : ''));
         const sign = sk.sign ? ` <i data-lucide="${sk.sign.icon}" class="hn-pf-ico hn-accent inline h-3.5 w-3.5"></i> <b data-sign="${esc(sk.sign.id)}" class="hn-ink">${esc(sk.sign.name)}</b>: ${esc(sk.sign.text.charAt(0).toLowerCase() + sk.sign.text.slice(1))}` : '';
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
-            <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${esc(v.species ? v.species.fact : '')}${color}</p>
+            <p data-profile-about class="${nameRow ? 'hn-pf-hide-short ' : ''}hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${esc(v.species ? v.species.fact : '')}${color}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
                 ${wisdom}
                 ${infoRow('sparkles', 'Povaha', v.personality ? val(`${esc(v.personality.name)} <span class="hn-ink-2 font-bold">· ${esc(v.personality.text.toLowerCase().replace(/\.$/, ''))}</span>`, 'data-nest-personality') : note(esc(`Ukáže se, až ${later}.`), 'data-nest-personality'))}
