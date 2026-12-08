@@ -9986,7 +9986,8 @@
             if (focus) focus.focus({ preventScroll: true });
         } else if (activeId) {
             const again = overlay.querySelector(`#${activeId}`);
-            if (again) { again.focus({ preventScroll: true }); if (again.setSelectionRange && again.value) again.setSelectionRange(again.value.length, again.value.length); }
+            // Kurzor na konec jen u textových polí (zaškrtávátko a číslo výběr nemají a setSelectionRange by spadl)
+            if (again) { again.focus({ preventScroll: true }); if (again.setSelectionRange && again.value && typeof again.selectionStart === 'number') again.setSelectionRange(again.value.length, again.value.length); }
         }
         return overlay;
     };

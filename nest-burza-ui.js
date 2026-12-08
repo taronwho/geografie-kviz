@@ -383,9 +383,9 @@
             });
             if (KartaUi && u.open) KartaUi.paint(overlay);
         };
-        // Vyhrané dražby balíčků čekají na otevřenou Burzu (hlavní okno, ne rozdělaný krok)
+        // Vyhrané dražby balíčků čekají na otevřenou Burzu (hlavní okno, ne rozdělaný krok ani jiné rozbalení)
         const showBoxQueue = () => {
-            if (unwrap || !boxQueue.length || !burzaMain()) return;
+            if (!boxQueue.length || !burzaMain()) return;
             unwrap = boxQueue.shift();
             drawUnwrap();
         };
@@ -1420,7 +1420,8 @@
                 : `<div data-market-list class="flex flex-col gap-1">${h.rows.map(line).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
             return { body: `<div data-market="hist" class="flex flex-col gap-1.5">${body}</div>`, foot: h && h.local ? foot('Bez spojení se serverem: jen to, co je v Hnízdě.') : '' };
         };
-        const arriveText = (view) => (isBox(view) ? (view.surprise ? 'Co je uvnitř, uvidíš po rozbalení. Všechno pak přijde do Hnízda.' : 'Balíček rozbalíš, jakmile bude tvůj, a všechno přijde do Hnízda.')
+        // Balíček věcí: u překvapení větu o obsahu už říká řádek pod názvem
+        const arriveText = (view) => (isBox(view) ? 'Balíček rozbalíš, jakmile bude tvůj, a všechno přijde do Hnízda.'
             : view.pack && BalickyUi ? BalickyUi.ARRIVE : view.card ? 'Karta přijde do Sbírky karet.' : view.kind === 'egg' ? 'Vejce přijde do skladu.' : view.kind === 'mlady' ? 'Mladý tvor přijde do volného hnízda a péče pokračuje.' : 'Tvor přiletí do Sovího lesa.');
         // Koupě: potvrzení s cenou a tím, co hráči zůstane (nebo proč to nejde)
         const drawMarketBuy = () => {

@@ -19,7 +19,7 @@
     // a balíček věcí (blok 68, i jako balíček překvapení), proto tam oba s celým názvem
     const KINDS = [['egg', 'Vejce'], ['tvor', 'Dospělý'], ['mlady', 'Mladý'], ['karta', 'Karta'], ['balicek', 'Balíček']];
     const MARKET_KINDS = [['egg', 'Vejce'], ['tvor', 'Dospělý'], ['mlady', 'Mladý'], ['karta', 'Karta'], ['pack', 'Balíček karet'], ['balicek', 'Balíček věcí']];
-    const LOCKED = 'V dražbě už někdo přihodil, změnit jde jen poznámka.';
+    const LOCKED = 'Dražba už má příhoz, změnit jde jen poznámka.';
     const CLS_LABEL = { bezne: 'Běžné', vzacne: 'Vzácné', super: 'Super vzácné', season: 'Sváteční', legend: 'Legendární' };
     const GRANT_STATUS = { sent: 'Čeká ve schránce', claimed: 'Přijato', declined: 'Odmítnuto', cancelled: 'Staženo' };
     const OFFER_STATUS = { open: 'Na burze', sold: 'Prodáno', expired: 'Vypršelo', cancelled: 'Staženo' };
@@ -154,15 +154,18 @@
             }
             return BalicekUi.composerHtml(boxH(), pack);
         };
-        // Balíček překvapení (blok 68, jen na Burze): obsah hráči uvidí až po koupi či vyhrané dražbě
-        const surpriseHtml = () => `<label data-mudr-surprise class="hn-soft flex min-h-[2.25rem] shrink-0 cursor-pointer items-center gap-2 rounded-xl px-2 py-1"><input type="checkbox" id="mudr-surprise" data-mudr-surprise-check ${win && win.surprise ? 'checked' : ''} class="hn-burza-check h-4 w-4 shrink-0"><span class="min-w-0 flex-1 leading-tight"><span class="hn-ink text-[12px] font-black">${esc(Nest.BOX_SURPRISE_TITLE)}</span> <span class="hn-ink-2 text-[11px] font-semibold">Obsah nebude na Burze vidět</span></span></label>`;
+        // Balíček překvapení (blok 68, jen na Burze): obsah hráči uvidí až po koupi či vyhrané dražbě. Zaškrtávátko je v náhledu místo
+        // názvu (druh říká záložka Balíček věcí), věta pod obsahem; samostatný řádek by se na 360×640 nevešel
+        const surpriseHtml = () => ({
+            head: `<label data-mudr-surprise class="flex cursor-pointer items-center gap-1.5"><input type="checkbox" id="mudr-surprise" data-mudr-surprise-check ${win && win.surprise ? 'checked' : ''} aria-describedby="mudr-surprise-hint" class="hn-burza-check h-4 w-4 shrink-0"><span data-box-title class="hn-ink min-w-0 wrap-anywhere text-[13px] font-black leading-tight">${esc(Nest.BOX_SURPRISE_TITLE)}</span></label>`,
+            foot: '<span id="mudr-surprise-hint" data-mudr-surprise-hint class="hn-ink-2 block text-[11px] font-semibold leading-snug">Obsah nebude na Burze vidět</span>'
+        });
         const composerHtml = (b, market) => {
             const kinds = market ? MARKET_KINDS : KINDS;
             // Na Burze šest druhů (balíček karet i balíček věcí): menší písmo, název balíčku na dva řádky
             const kindTabs = `<div role="group" aria-label="Co" class="hn-tabs grid shrink-0 ${market ? 'grid-cols-6' : 'grid-cols-5'} gap-1 rounded-2xl p-1">${kinds.map(([id, label]) => `<button type="button" data-mudr-kind="${id}" aria-pressed="${form.kind === id}" class="${form.kind === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 rounded-xl px-0.5 ${market ? 'text-[11px] leading-[1.1]' : 'text-[12px]'} font-black">${label}</button>`).join('')}</div>`;
             if (form.kind === 'balicek') {
-                const title = market ? (surpriseOn() ? Nest.BOX_SURPRISE_TITLE : Nest.BOX_TITLE) : '';
-                return `${kindTabs}${BalicekUi.previewHtml(boxH(), b ? Nest.boxOf(b.payload) : null, title)}${BalicekUi.tabsHtml ? BalicekUi.tabsHtml(boxH(), pack.box, pack.tab) : ''}${boxTabHtml()}${market ? surpriseHtml() : ''}`;
+                return `${kindTabs}${BalicekUi.previewHtml(boxH(), b ? Nest.boxOf(b.payload) : null, '', market ? surpriseHtml() : null)}${BalicekUi.tabsHtml ? BalicekUi.tabsHtml(boxH(), pack.box, pack.tab) : ''}${boxTabHtml()}`;
             }
             // Balíček karet na Burzu: obal s výběrem typu a šance
             if (form.kind === 'pack') return `${kindTabs}${previewHtml(b)}`;

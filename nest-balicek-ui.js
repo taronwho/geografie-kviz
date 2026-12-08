@@ -7,7 +7,8 @@
 // vyskakování dělá CSS (:nth-child v src/input.css). Blok 67: v balíčku můžou být i vejce, karty a balíčky karet (záložky skládačky
 // Věci, Vejce, Karty, Balíčky; dlaždice v rozbaleném balíčku kreslí nest-balicky-ui.js extraTiles, víc než 12 dlaždic = hustší mřížka).
 // Blok 68: balíček věcí od Mudrlanta i na Burze; po koupi či vyhrané dražbě stejné okno rozbalení s vlastním nadpisem (u.head),
-// obsah balíčku bez překvapení v Koupit? a Přihodit jako malé dlaždice (contentsHtml), skládačka na Burze s názvem podle překvapení.
+// obsah balíčku bez překvapení v Koupit? a Přihodit jako malé dlaždice (contentsHtml), na Burze v náhledu místo názvu zaškrtávátko
+// Balíček překvapení s větou (market v previewHtml) a Překvapení (náhodný obsah) jen ikonou, aby se okno vešlo i na 360×640.
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -133,11 +134,15 @@
         lead: `<label class="hn-ink flex shrink-0 items-center gap-0.5">${h.feather('h-5 w-5')}<input id="box-f" data-box-f type="number" inputmode="numeric" min="0" max="${h.Nest.BOX_F_MAX}" step="5" value="${f.box.f || 0}" aria-label="Peříčka" class="${h.INPUT} w-[4.3rem] text-center tabular-nums"></label>`
     })}
         </div>`;
-    // Náhled nad skládačkou: obrázek, název (na Burze Balíček věcí či Balíček překvapení, blok 68), obsah slovy a tlačítko Překvapení
-    const previewHtml = (h, box, title = '') => {
+    // Náhled nad skládačkou: obrázek, název, obsah slovy a tlačítko Překvapení (náhodný obsah). Na Burze (blok 68) market = { head, foot }:
+    // místo názvu zaškrtávátko (head), pod obsahem věta (foot) a Překvapení jen ikonou (dvě různá „překvapení“ vedle sebe by mátla)
+    const previewHtml = (h, box, title = '', market = null) => {
         const text = box ? h.Nest.boxText(box) : '';
-        return `<div data-mudr-preview="balicek" class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${thumbHtml(h, 'h-14 w-14 shrink-0')}<span class="min-w-0 flex-1"><span data-box-title class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${h.esc(title || 'Balíček od Mudrlanta')}</span><span data-box-text class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${h.esc(text || 'Zatím prázdný')}</span></span>
-            <button type="button" data-box-surprise class="${h.BTN_SOFT} !min-h-[2.25rem] shrink-0 !px-2 !text-[12px]"><i data-lucide="sparkles" class="h-4 w-4"></i>Překvapení</button></div>`;
+        const head = market ? market.head : `<span data-box-title class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${h.esc(title || 'Balíček od Mudrlanta')}</span>`;
+        const random = market ? `<button type="button" data-box-surprise aria-label="Překvapení: náhodný obsah" title="Překvapení: náhodný obsah" class="${h.BTN_SOFT} !min-h-[2.25rem] !w-10 shrink-0 !px-0"><i data-lucide="sparkles" class="h-4 w-4"></i></button>`
+            : `<button type="button" data-box-surprise class="${h.BTN_SOFT} !min-h-[2.25rem] shrink-0 !px-2 !text-[12px]"><i data-lucide="sparkles" class="h-4 w-4"></i>Překvapení</button>`;
+        return `<div data-mudr-preview="balicek" class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${thumbHtml(h, 'h-14 w-14 shrink-0')}<span class="min-w-0 flex-1">${head}<span data-box-text class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${h.esc(text || 'Zatím prázdný')}</span>${market ? market.foot : ''}</span>
+            ${random}</div>`;
     };
     // Záložky skládačky (blok 67): Věci (peříčka a předměty), Vejce, Karty, Balíčky karet, každá s počtem. box = { f, i, e, k, p }
     const BOX_TABS = [['i', 'Věci'], ['e', 'Vejce'], ['k', 'Karty'], ['p', 'Balíčky']];

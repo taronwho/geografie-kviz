@@ -13329,7 +13329,7 @@ begin
     end if;
     if p_rev is distinct from m.rev then raise exception 'Nabídka se mezitím změnila. Načti přehled znovu.' using errcode = 'P0001'; end if;
     if body then
-        if m.mode = 'auction' and m.bids > 0 then raise exception 'V dražbě už někdo přihodil: změnit jde jen poznámka.' using errcode = 'P0001'; end if;
+        if m.mode = 'auction' and m.bids > 0 then raise exception 'Dražba už má příhoz: změnit jde jen poznámka.' using errcode = 'P0001'; end if;
         if p_kind is null or p_payload is null or p_price is null then raise exception 'Úprava obsahu potřebuje druh, obsah i cenu.' using errcode = '22023'; end if;
         md := coalesce(p_mode, m.mode);
         if md not in ('fixed', 'auction') then raise exception 'Nabídka je fixed (pevná cena) nebo auction (dražba).' using errcode = '22023'; end if;
