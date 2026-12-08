@@ -46,3 +46,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [36. Prodej v Tržnici (6. 12. 2026, pro všechny, bez serveru)](sovicka/36-trznice-prodej.md)
 - [37. Páry v Sovím lese, adopce, rodokmen a návštěvy rodičů (7. 12. 2026)](sovicka/37-parovani.md)
 - [38. Upozornění z Hnízda: nemoc a hrozící odlet (7. 12. 2026, schéma 62)](sovicka/38-upozorneni.md)
+- [39. Tajemná otázka: ano/ne vždy před údajem, který na ni odpoví (8. 12. 2026, platí od 9. 12.)](sovicka/39-tajemna-otazka-ano-ne.md)
