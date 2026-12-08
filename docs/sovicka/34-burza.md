@@ -184,6 +184,15 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     bez diakritiky (`nest_fold`); u starší databáze filtruje stránku aplikace stejně (`rowMatches`).
   - Testy: `tests/sql-nest-jmeno.test.js` (dárek, výměna, Burza, koupě, nebezpečné jméno, `nz`, `rn`, hledání),
     `tests/nest-burza.test.js`, `tests/nest-burza-filtr.test.js`, `tests/e2e-nest-burza-profil.test.js`.
+- **Profil nabízeného tvora (8. 12. 2026)**: přání správce „Ať si jde na Burze rozkliknout profil nabízené sovy.“ U tvora, mladého
+  tvora i vejce je obrázek s názvem nabídky jedno tlačítko se šipkou (`data-market-profile`, `nest-burza-ui.js` `profileHead`)
+  v Nabídkách, v Moje (moje nabídky i příhozy) a v oknech Koupit? a Přihodit. Otevře profil tvora jen pro čtení (oddíl
+  [31](31-profil-tvora.md), `openReadProfile`): jméno v nadpisu, druh pod ním, záložky O tvorovi, Schopnosti a Karty, bez akcí;
+  vejce druh neprozradí. Karta, balíček karet a balíček věcí profil nemají (karta se klepnutím dál zvětší). **Historie profil
+  nemá**: server u ní neposílá id tvora a bez něj by povaha a vlastnosti byly vymyšlené (schéma se kvůli tomu neměnilo).
+  - **Zpět na stejné místo**: Zpět, křížek i Escape v profilu nakreslí Burzu znovu ze stavu okna, takže zůstane záložka, stránka,
+    filtr vzácnosti, hledání i posun seznamu (`scrollMem`), z Koupit? a Přihodit se vrací do nich (rozepsaný příhoz zůstane).
+    Nic se znovu nenačítá. Profil je samostatné okno (ne `.hn-burza-panel`), takže ho načítání Burzy na pozadí nepřekreslí.
 - **Cena z jakýchkoli předmětů (7. 12. 2026, SQL blok 64)**: přání hráče „V burze by mělo jít zadat jakýkoliv předmět, který hráč
   může požadovat za nabídnutého tvora.“ Dřív šlo k peříčkům chtít jen 8 věcí (větvičky, mech, vlna, lékárnička, zlatý pamlsek,
   vitamíny, teplý kámen, hlídací babička) a nejvýš 3 druhy.

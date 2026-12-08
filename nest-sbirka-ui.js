@@ -269,24 +269,37 @@
             prof = { id, tab: Profile.tabOf(c, opts.tab || lastTab()), pick: opts.pick || '', style: opts.style || '', menu: false };
             drawProfile();
         };
+        // Profil jen pro čtení (Burza, oddíl 34): tvor či vejce z nabídky, ne z Hnízda hráče. Nabídka se vloží do kopie stavu pod
+        // původním id (povaha a vlastnosti se počítají z id a kupující ho obvykle dostane taky); nic se neukládá. Záložky a karty jako
+        // u vlastního tvora (karta jde zvětšit), bez tužky, rodokmenu, akcí a Další; Zpět i křížek zavolá back (návrat do Burzy).
+        // opts: { id (původní id tvora; bez něj se profil neotevře, povaha by byla vymyšlená), back }
+        const openReadProfile = (c, opts = {}) => {
+            const id = String(opts.id || '');
+            if (!c || !Profile || typeof opts.back !== 'function' || !/^[a-z0-9-]{1,40}$/.test(id) || id === 'sbirka') return;
+            const base = load();
+            const state = { ...base, pt: '', gd: '', c: { ...base.c, [id]: c } };
+            prof = { id, tab: Profile.tabOf(c, 'o'), pick: '', style: '', menu: false, ro: { state, back: opts.back } };
+            drawProfile();
+        };
         const drawProfile = () => {
             if (!prof) return;
-            const state = load();
+            const ro = prof.ro || null;
+            const state = ro ? ro.state : load();
             const t = today();
             const id = prof.id;
             const c = state.c[id];
-            if (!c || c.w === 'memory') { prof = null; deps.closeDialog(); return; }
+            if (!c || (!ro && c.w === 'memory')) { prof = null; deps.closeDialog(); return; }
             prof.tab = Profile.tabOf(c, prof.tab);
             const data = c.hatched && prof.tab === 'k' ? Nest.cardData(state, id, t) : null;
             const name = Profile.titleOf(state, id, t);
             const html = Profile.profileHtml(state, id, t, {
                 tab: prof.tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
-                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: Boolean(tradeApi())
+                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro)
             });
             // Oddíl 37: Rodokmen (původ, rodiče, mláďata, pár) vedle tužky
             const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';
-            const aside = `<span class="flex items-center gap-1.5">${pedigree}${c.hatched ? `<button type="button" data-profile-rename aria-label="${esc(`Přejmenovat: ${name}`)}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="pencil" class="h-4 w-4"></i></button>` : ''}</span>`;
+            const aside = ro ? '' : `<span class="flex items-center gap-1.5">${pedigree}${c.hatched ? `<button type="button" data-profile-rename aria-label="${esc(`Přejmenovat: ${name}`)}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="pencil" class="h-4 w-4"></i></button>` : ''}</span>`;
             const overlay = dialog(name, html, onProfile, aside);
             if (prof.tab === 'k') paintProfile(overlay, state, id);
         };
@@ -294,12 +307,19 @@
         // jako vyjmutá karta v albu (.hn-zoom*, Tilt.zoom), jen bez příletu a s neutrálním tlačítkem Zavřít (žádné „Do alba“).
         // Zobrazuje přesně to, co už je v náhledu nakreslené (obsah se jen zkopíruje), žádné nové vykreslování karty.
         let cardZoom = null;
-        const closeCardZoom = () => { if (cardZoom) { cardZoom.remove(); cardZoom = null; } };
+        // Profil jen pro čtení má Zpět s data-x-back: dokud je karta zvětšená, křížek zavře nejdřív ji (data-x-back se Zpět vrátí)
+        let zoomBack = null;
+        const closeCardZoom = () => {
+            if (cardZoom) { cardZoom.remove(); cardZoom = null; }
+            if (zoomBack) { if (zoomBack.isConnected) zoomBack.setAttribute('data-x-back', ''); zoomBack = null; }
+        };
         const openCardZoom = (box) => {
             if (!box || !box.querySelector('[data-card-preview]') || !Tilt) return;
             const overlay = typeof document !== 'undefined' && document.getElementById('dialog-overlay');
             if (!overlay) return;
             closeCardZoom();
+            zoomBack = overlay.querySelector('[data-profile-back][data-x-back]');
+            if (zoomBack) zoomBack.removeAttribute('data-x-back');
             const holder = document.createElement('div');
             holder.innerHTML = `<div class="hn-zoom" role="group" aria-label="Sběratelská karta">
                 <div class="hn-zoom-dim" data-zoom-close></div>
@@ -366,6 +386,21 @@
             if (!prof) return;
             const id = prof.id;
             const target = event.target;
+            // Jen pro čtení (Burza): Zpět, záložky a výběr karty v řadě, nic dalšího
+            if (prof.ro) {
+                const ro = prof.ro;
+                if (target.closest('[data-profile-back]')) { prof = null; ro.back(); return; }
+                const tab = target.closest('[data-profile-tab]');
+                if (tab) {
+                    if (tab.getAttribute('aria-disabled') === 'true') { deps.showToast('Schopnosti má až vylíhnutý tvor.'); return; }
+                    prof.tab = tab.dataset.profileTab;
+                    drawProfile();
+                    return;
+                }
+                const slot = target.closest('[data-profile-slot]');
+                if (slot) { prof.pick = slot.dataset.profileSlot; drawProfile(); }
+                return;
+            }
             if (target.closest('[data-profile-rename]')) { openName(id, false, false, backToProfile(id)); return; }
             if (target.closest('[data-profile-pedigree]')) { ctl.openPedigree(id, backToProfile(id)); return; }
             if (target.closest('[data-owl-learn]')) { openLearn(id); return; }
@@ -1198,7 +1233,7 @@
                 return packNews(result.state, result.pack);
             } catch (error) { return null; }
         };
-        return { grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs, get prof() { return prof; }, set prof(value) { prof = value; } };
+        return { grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs, get prof() { return prof; }, set prof(value) { prof = value; } };
     };
     return { create };
 });
