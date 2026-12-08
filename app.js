@@ -145,7 +145,9 @@
     // 64 = Balíček od Mudrlanta (druh dárku 'balicek', nest_admin_box; se starší databází server balíček odmítne „Druh je egg…“).
     // 67 = Balíček karet od Mudrlanta na Burze (kind 'pack') a vejce, karty a balíčky karet v dárku Balíček (nest_admin_box verze 2;
     // se starší databází server balíček karet i balíček s vejci a kartami odmítne s českou větou).
-    const REQUIRED_SCHEMA = 67;
+    // 68 = Balíček od Mudrlanta na Burze (kind 'balicek', i balíček překvapení se skrytým obsahem) a úprava vystavených nabídek
+    // Mudrlanta (dev_market_system_edit; koupě a příhoz s verzí nabídky p_rev).
+    const REQUIRED_SCHEMA = 68;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
