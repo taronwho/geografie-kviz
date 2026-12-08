@@ -264,30 +264,23 @@ test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzá
     assert.ok(Pack.TEAR_DONE > 0.5 && Pack.TEAR_DONE < 0.8 && Pack.TEAR_LINE > 0 && Pack.TEAR_LINE < Pack.TEAR_ZONE);
 });
 
-test('luxusní karta v balíčku: každá karta s šancí 1 % ze semínka a klíče, uloží se; vybraný tvor ji dostane v dospělosti', () => {
-    // Šance asi 1 % a stejný los na všech zařízeních
-    let hits = 0;
-    for (let i = 0; i < 6000; i++) for (let k = 0; k < Nest.PACK_SIZE; k++) {
-        const style = Nest.Cards.packLux(`hrac${i}`, `zlata|n${i}`, k);
-        if (!style) continue;
-        hits++;
-        assert.equal(Nest.Cards.tierOf(style), 'luxus');
-        assert.equal(Nest.Cards.packLux(`hrac${i}`, `zlata|n${i}`, k), style);
-    }
-    assert.equal(Nest.Cards.LUX_PACK, 0.01);
-    assert.ok(hits / 30000 > 0.007 && hits / 30000 < 0.013, `asi 1 % (${hits})`);
-    // Balíček s luxusní kartou: najít klíč, kde padla
+test('luxusní karta v balíčku: od 8. 12. 2026 už žádný los navíc (Luxusní nejvýš 0,01 %); dřív udělená se uloží a vybraný tvor ji dostane v dospělosti', () => {
+    // Bonus balíčku je pryč: packLux nedá luxusní styl nikdy, nové balíčky luxusní kartu (bal.x) nemají
+    assert.equal(Nest.Cards.LUX_PACK, 0);
+    for (let i = 0; i < 6000; i++) for (let k = 0; k < Nest.PACK_SIZE; k++) assert.equal(Nest.Cards.packLux(`hrac${i}`, `zlata|n${i}`, k), '');
     const start = make({ c: { tvor: owl('forest') } });
-    let state = null;
-    let key = '';
-    for (let i = 0; i < 400 && !key; i++) {
+    for (let i = 0; i < 400; i++) {
         const r = Nest.packReward(start, { today: DAY, kind: 'mistr', id: `t${i}` });
-        if (r.pack && r.state.bal[r.pack].x) { state = r.state; key = r.pack; }
+        assert.ok(r.pack && !r.state.bal[r.pack].x, 'nový balíček bez luxusní karty');
     }
-    assert.ok(key, 'některý balíček luxusní kartu má');
-    const k = Number(Object.keys(state.bal[key].x)[0]);
-    const style = state.bal[key].x[k];
-    assert.equal(style, Nest.Cards.packLux(state.seed, key, k), 'los ze semínka a klíče');
+    // Balíček udělený dřív s luxusní kartou (uložená bal.x) si ji nechá
+    const given = Nest.packReward(start, { today: DAY, kind: 'mistr', id: 'drive' });
+    const key = given.pack;
+    const k = 2;
+    const style = 'zlato';
+    assert.equal(Nest.Cards.tierOf(style), 'luxus');
+    const state = Nest.parse(JSON.parse(JSON.stringify({ ...given.state, bal: { ...given.state.bal, [key]: { ...given.state.bal[key], x: { [k]: style } } } })));
+    assert.deepEqual(state.bal[key].x, { [k]: style }, 'po čištění zůstane');
     assert.equal(Nest.packView(state, key).cards[k].lux, style);
     assert.deepEqual(Nest.parse(JSON.parse(JSON.stringify(state))).bal[key].x, state.bal[key].x, 'po čištění zůstane');
     assert.equal(Nest.parse({ ...state, bal: { [key]: { ...state.bal[key], x: { 7: style, 0: 'les' } } } }).bal[key].x, undefined, 'cizí data se vyčistí');

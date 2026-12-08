@@ -156,9 +156,11 @@ test('Šance v balíčku: součty, pojistka podle typu, procenta', () => {
     assert.ok(close(liga.card.bezne, 0.6 - 0.6 ** 5 / 5));
     assert.ok(close(liga.pack.super, 1 - 0.92 ** 5 + 0.6 ** 5 * 0));
     assert.ok(close(liga.card.legend, 0.08 * Nest.LEGEND_CHANCE));
-    // Luxusní: los balíčku LUX_PACK a k tomu malá šance stylu samotného (Cards.chancesFor)
-    const lux = liga.styles.find(s => s.id === 'luxus').card;
-    assert.ok(lux >= Nest.Cards.LUX_PACK && lux < Nest.Cards.LUX_PACK + 0.001, String(lux));
+    // Luxusní (od 8. 12. 2026 bez losu balíčku navíc): jen šance stylu tvora (Cards.chancesFor), nejvýš 0,01 % na kartu
+    for (const odds of [liga, serie]) {
+        const lux = odds.styles.find(s => s.id === 'luxus').card;
+        assert.ok(close(lux, 0.0001) && lux <= 0.0001 + 1e-12, String(lux));
+    }
     // Procenta: od 1 % na desetiny, pod 1 % na dvě platné číslice, čárka
     assert.equal(Nest.pctText(1), '100 %');
     assert.equal(Nest.pctText(0.9999999), '100 %');

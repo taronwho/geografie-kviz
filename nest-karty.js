@@ -90,7 +90,7 @@
         if (!PKEY.test(key) || hasPack(state, key)) return false;
         state.bal = state.bal || {};
         state.bal[key] = { d: today, c: packCards(state, seed, key) };
-        // Výjimečná luxusní karta (oddíl 24): každá karta s šancí Cards.LUX_PACK, ze semínka a klíče balíčku
+        // Výjimečná luxusní karta (oddíl 24): každá karta s šancí Cards.LUX_PACK, ze semínka a klíče balíčku (od 8. 12. 2026 je 0)
         const x = {};
         for (let k = 0; k < PACK_SIZE; k++) { const style = Cards.packLux(seed, key, k); if (style) x[k] = style; }
         if (Object.keys(x).length) state.bal[key].x = x;

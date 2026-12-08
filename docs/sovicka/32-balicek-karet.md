@@ -49,8 +49,9 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
 - **Co hráč dostane**: vejce vybraného tvora s druhem napevno (`openPack`; super tvor ze svého celoročního vejce). Do volného
   hnízda (s 2 dečkami na zahřátí), jinak do skladu, i nad limit skladu. Vejce z balíčku (`c.bal = 1`) ve skladu nikdy
   nevychladne a neroste, dokud mu hráč neuvolní místo a nevloží ho do hnízda.
-- **Luxusní karta v balíčku** (6. 12. 2026): každá karta s šancí 1 % nese luxusní styl (`bal.x`, los ze semínka a klíče při
-  udělení); vybraný tvor ji dostane v dospělosti. Podrobnosti v oddílu 24 (Luxusní, další cesty).
+- **Luxusní karta v balíčku** (6. 12. 2026): každá karta s šancí 1 % nesla luxusní styl (`bal.x`, los ze semínka a klíče při
+  udělení); vybraný tvor ji dostane v dospělosti. Od 8. 12. 2026 zrušeno (`LUX_PACK = 0`, Luxusní nejvýš 0,01 %): nové balíčky
+  luxusní kartu navíc nemají, dřív udělené si ji nechají. Podrobnosti v oddílu 24 (Luxusní, další cesty).
 - **Sbírka karet** (6. 12. 2026, přání hráče): otevřený balíček dá hráči navíc **všech 5 karet** jako hotové sběratelské karty
   dospělé podoby druhu (bez živého tvora). Volba vejce zůstává beze změny. Logika `nest.js` (`packCollection`, `fillCollection`,
   `cleanCollection`, `mergeCollection`, `collectionList`, `sbCardData`), los stylu `nest-cards.js` (`packCardRoll`), album

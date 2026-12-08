@@ -227,10 +227,12 @@
     const QUEST_DAYS = 3;
     const OPTIONS = 3;
     // Další cesty k Luxusní kartě (6. 12. 2026, rozhodnutí majitele; docs/SOVICKA.md oddíl 24): jednorázová luxusní karta za 50 objevených
-    // neluxusních stylů v Albu stylů (LUX_ALBUM, klíč lux|album50) a výjimečná luxusní karta v balíčku karet (LUX_PACK = 1 % u každé karty)
+    // neluxusních stylů v Albu stylů (LUX_ALBUM, klíč lux|album50). Luxusní karta v balíčku karet měla navíc 1 % u každé karty; od 8. 12. 2026
+    // (přání hráče: Luxusní je nejvzácnější, nejvýš 0,01 %) je LUX_PACK 0 a karta balíčku je luxusní jen se šancí stylu tvora (0,01 %).
+    // Balíčky udělené dřív si luxusní kartu (bal.x) nechají.
     const LUX_ALBUM = 50;
     const LUX_ALBUM_KEY = `lux|album${LUX_ALBUM}`;
-    const LUX_PACK = 0.01;
+    const LUX_PACK = 0;
     // Klíč luxusní karty u tvora (c.kr.x): lux|album50 (milník alba) nebo lux|bal|<klíč balíčku> (karta z balíčku)
     const LUX_KEY = /^lux\|[a-z0-9|-]{2,60}$/;
 
