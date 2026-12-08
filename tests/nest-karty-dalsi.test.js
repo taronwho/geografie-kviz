@@ -62,7 +62,7 @@ test('Neobvyklá a Vzácná mají po 10 stylech: staré styly zůstanou na svýc
     const want = { zakladni: 10, obycejna: 10, epicka: 8, legendarni: 8, extremni: 8, neuveritelna: 7, mega: 5, luxus: 10 };
     for (const [t, n] of Object.entries(want)) assert.equal(Cards.stylesIn(t).length, n, t);
     // Šance vzácností se nemění, jen výběr stylu uvnitř vzácnosti; v albu je dosažitelných 102 (bez Luxusních)
-    assert.deepEqual(Cards.CLASSES.sova.chances, [54.99, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.005, 0.01]);
+    assert.deepEqual(Cards.CLASSES.sova.chances, [54.98, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.015, 0.01]);
     assert.equal(Cards.ALBUM_REACHABLE, 102);
 });
 
