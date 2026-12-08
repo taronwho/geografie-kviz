@@ -53,6 +53,18 @@ test('literatura: úrovně obtížnosti – Základní v každém okruhu a kateg
     }
     // Slavná díla jsou známá, perličky expertní (méně slavná postava jen pod mírnějším prahem)
     for (const name of ['1984', 'Zločin a trest', 'Vojna a mír', 'Malý princ', 'Frankenstein']) assert.equal(find(name)?.k, 1, name);
+    // Přání hráče 8. 12. 2026: Boris Vian a Pěna dní jsou známé, jeho Naplivu na vaše hroby je ve vyšší úrovni a páruje se s ním
+    for (const name of ['Boris Vian', 'Pěna dní']) assert.equal(find(name)?.k, 1, name);
+    assert.equal(find('Naplivu na vaše hroby')?.k, 0);
+    assert.equal(find('Naplivu na vaše hroby').f.byq, find('Boris Vian').q);
+    // Známé až od 9. 12. 2026 (ks, „známá od“): denní módy berou dřívější dny jako dřív (Mudrlant, bez x), od toho dne data, jak jsou
+    const before = core.itemsAsOf(data.items, '2026-12-08');
+    for (const name of ['Boris Vian', 'Pěna dní']) {
+        const old = before.find(item => item.n === name);
+        assert.deepEqual([old.k, old.x, old.ks], [0, undefined, undefined], name);
+    }
+    assert.equal(core.itemsAsOf(data.items, '2026-12-08'), before, 'stejné pole pro tentýž den');
+    assert.equal(core.itemsAsOf(data.items, '2026-12-09'), data.items, 'od změny data, jak jsou');
     for (const name of ['Polednice', 'Hordubal', 'Broučci']) assert.ok(find(name) && !find(name).x, `${name} není perlička`);
     assert.ok(data.items.filter(item => item.x && item.c === 'spisovatele').length >= 200);
     // Žánry a směry: Jane Austenová není autorka hororů, surrealista není realista, Tonio Kröger není česká literatura
