@@ -1,4 +1,4 @@
-// Hnízdo: Tržnice, část logiky nest.js (docs/SOVICKA.md oddíly 17 a 36). Zboží v sezóně, nákup věcí a vajec, vejce ze
+// Hnízdo: Tržnice, část logiky nest.js (docs/SOVICKA.md oddíly 17, 36 a 40). Zboží v sezóně, nákup věcí a vajec, vejce ze
 // skladu do hnízda, předání tvora do dobrých rukou a prodej předmětů ze zásoby.
 // nest.js volá create(ctx) na místě, kde kód dřív byl (pořadí se nemění): ctx dává pomocníky a tabulky nest.js, výstupy jsou
 // dál ve veřejném API Nest.* beze změny. Čistá logika bez DOMu a bez sítě; v Node přes require, v prohlížeči se načte před nest.js.
@@ -35,8 +35,10 @@
         if (!inSeason(itemId, today)) return fail(input, 'Tohle je v Tržnici jen ve své sezóně.');
         const state = clone(input);
         const bal = balance(state);
+        // Běžné věci jen do stropu COMMON_CAP (oddíl 40): full = okno Zásoba je plná s cestou do Prodat; ostatní věci bez omezení
+        const common = item.tier === 'basic' ? commonCount(bal.items) : 0;
+        if (item.tier === 'basic' && common >= COMMON_CAP) return { ...fail(input, `Zásoba je plná (${common} z ${COMMON_CAP}).`), full: true, common };
         if (bal.feathers < item.price) return fail(input, 'Nemáš dost peříček.');
-        if (item.tier === 'basic' && commonCount(bal.items) >= COMMON_CAP) return fail(input, 'Zásoba je plná.');
         // Šála a výzdoba se nespotřebují: stačí jednou
         if (item.keep && bal.items[itemId] > 0) return fail(input, 'Tohle už máš.');
         spend(state, item.price);

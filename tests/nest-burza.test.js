@@ -355,8 +355,8 @@ test('cena z jakýchkoli předmětů: kupující zaplatí jídlo, ozdobu i šál
     assert.equal(got.ok, true);
     const left = Nest.balance(got.state).items;
     assert.deepEqual([left.brouci, left.venecek, left.sala, left.decka], [3, undefined, undefined, undefined]);
-    // Prodávající: zásoba běžných věcí 25 z 30, takže z 12 brouků přijde 5 a 7 se promění v peříčka (jako každá odměna)
-    const s = Nest.parse({ ...JSON.parse(JSON.stringify(seller())), g: { ...seller().g, 'test|plno': { d: ago(1), i: { zizalky: 25 } } } });
+    // Prodávající: zásoba běžných věcí 55 z 60, takže z 12 brouků přijde 5 a 7 se promění v peříčka (jako každá odměna)
+    const s = Nest.parse({ ...JSON.parse(JSON.stringify(seller())), g: { ...seller().g, 'test|plno': { d: ago(1), i: { zizalky: 55 } } } });
     const listed = Nest.marketOut(s, { id: 'kal', key: offer.key }, DAY, NOW).state;
     const before = Nest.balance(listed);
     const sold = Nest.marketSold(listed, row(offer, { status: 'sold', buyer: 'Bobík' }), DAY, NOW + 10);

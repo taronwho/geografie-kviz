@@ -319,13 +319,32 @@ test('lepší věci: zhruba jednou týdně, nejvýš jedna denně, pojistka po 2
     assert.ok(first && first <= 20);
 });
 
-test('strop běžných věcí: nad 30 se mění v peříčka', () => {
-    const s = give(hatched(), { brouci: 30 - 2 }, 'plno'); // + lampička a polštářek k vylíhnutí
+test('strop běžných věcí: nad 60 se mění v peříčka, plná zásoba nekoupí běžnou věc, ostatní ano', () => {
+    assert.equal(Nest.COMMON_CAP, 60);
+    const s = give(hatched(), { brouci: 60 - 2 }, 'plno'); // + lampička a polštářek k vylíhnutí
     const before = Nest.balance(s).feathers;
     const r = Nest.reward(s, 'retezovka', { today: at(9), seed: 'x' });
-    assert.equal(Nest.commonCount(Nest.balance(r.state).items), 30);
+    assert.equal(Nest.commonCount(Nest.balance(r.state).items), 60);
     assert.ok(Nest.balance(r.state).feathers > before);
-    assert.equal(Nest.buyItem(give(r.state, {}, 'x'), 'zizalky').ok, false);
+    // Nákup v Tržnici: běžná věc (jídlo, kulička, péče, hračka) při plné zásobě ne, s počtem pro okno Zásoba je plná (oddíl 40),
+    // i bez peříček; lék, výbava a výzdoba dál ano
+    const rich = give(r.state, {}, 'x');
+    rich.g.penize = { d: D0, f: 500 };
+    for (const id of ['zizalky', 'krevetky', 'koupel', 'klubicko', 'lampicka']) {
+        const full = Nest.buyItem(rich, id, at(9));
+        assert.deepEqual([full.ok, full.full, full.common, full.reason], [false, true, 60, 'Zásoba je plná (60 z 60).'], id);
+        assert.equal(full.state, rich, `${id}: stav beze změny`);
+    }
+    const broke = JSON.parse(JSON.stringify(r.state));
+    broke.dev.broke = { f: Nest.balance(r.state).feathers, b: {}, u: {} };
+    assert.equal(Nest.balance(broke).feathers, 0);
+    const poor = Nest.buyItem(broke, 'zizalky', at(9));
+    assert.deepEqual([poor.ok, poor.full, poor.reason], [false, true, 'Zásoba je plná (60 z 60).'], 'plná zásoba má přednost před peříčky');
+    for (const id of ['decka', 'bylinkovy-caj', 'sala', 'venecek']) assert.equal(Nest.buyItem(rich, id, at(9)).ok, true, id);
+    // Jedna spotřebovaná nebo prodaná věc uvolní místo
+    const sold = Nest.sellItem(rich, 'brouci', 1, at(9), Date.parse(`${at(9)}T10:00:00Z`));
+    assert.equal(sold.ok, true, sold.reason);
+    assert.equal(Nest.buyItem(sold.state, 'zizalky', at(9)).ok, true);
 });
 
 test('Tržnice, sklad vajec (5 na 60 dní), předání do dobrých rukou', () => {

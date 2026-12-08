@@ -1137,7 +1137,7 @@
         const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openItems, openSit, useBoost } = TrzniceUi.create({
             Album, ART, BTN, BTN_SOFT, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
             kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today,
-            dialog: (...args) => dialog(...args), react: (...args) => react(...args), render: (...args) => render(...args),
+            dialog: (...args) => dialog(...args), open: (...args) => open(...args), react: (...args) => react(...args), render: (...args) => render(...args),
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
             get marketCat() { return marketCat; }, set marketCat(value) { marketCat = value; },
