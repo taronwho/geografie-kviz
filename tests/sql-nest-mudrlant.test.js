@@ -303,8 +303,17 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         // Pevná cena od Mudrlanta je bez časového omezení (blok 63): platnost se u ní nebere
         const o = json(offer(id(1), 'tvor', fenix, { f: 100 }, 'fixed', 48, 'Na start burzy'));
         assert.deepEqual([o.seller, o.system, o.mine, o.cls, o.kind, o.mode, o.status, o.note, o.payload.c.name, o.payload.c.nameAt, 'key' in o],
-            ['Mudrlant', true, false, 'super', 'tvor', 'fixed', 'open', 'Na start burzy', '', 0, false]);
+            ['Mudrlant', true, false, 'super', 'tvor', 'fixed', 'open', 'Na start burzy', 'Fénix', 0, false], 'jméno od správce zůstane (blok 68)');
         assert.equal(o.ends_at, null, 'pevná cena bez časového omezení');
+        // Blok 68: rodné jméno (rn) od správce zůstane, rozpracované přejmenování (nz) ne; bez jména = prázdné jméno
+        const rn = json(offer(id(1), 'tvor', { v: 1, c: { ...fenix.c, rn: 'Ohníček', nz: { n: 'Nový', d: '2026-12-07' } } }, { f: 100 }));
+        assert.deepEqual([rn.payload.c.name, rn.payload.c.rn, 'nz' in rn.payload.c], ['Fénix', 'Ohníček', false]);
+        assert.equal(json(as(id(1), `select dev_market_system_cancel('${rn.id}')`)).status, 'cancelled');
+        const bare = json(offer(id(1), 'tvor', { v: 1, c: { ...fenix.c, name: '' } }, { f: 100 }));
+        assert.deepEqual([bare.payload.c.name, bare.payload.c.nameAt, 'rn' in bare.payload.c], ['', 0, false]);
+        assert.equal(json(as(id(1), `select dev_market_system_cancel('${bare.id}')`)).status, 'cancelled');
+        // Do denních limitů a historie dalších kroků se tyhle dvě nepočítají
+        q(`delete from nest_market where id in ('${rn.id}', '${bare.id}')`);
         const adminMine = mine(id(1));
         assert.deepEqual([adminMine.mine, adminMine.today, adminMine.open], [[], 0, 0], 'do limitů správce se nepočítá');
         for (const uid of [id(1), id(3), id(6)]) {
@@ -703,7 +712,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.deepEqual([row().editor, row().edits, row().note, typeof row().edited_at], ['Hráč 1', 1, 'Nová poznámka', 'string']);
         // Obsah a cena: stejné id, nový druh i vzácnost, verze + 1, jméno tvora se nepřenáší, poznámka zůstane
         const n2 = json(edit(id(1), { id: e.id, rev: 0, kind: 'tvor', payload: fenix, price: { f: 60 } }));
-        assert.deepEqual([n2.id, n2.kind, n2.cls, n2.rev, n2.price, n2.payload.c.name, n2.note, n2.mode, n2.ends_at], [e.id, 'tvor', 'super', 1, { f: 60 }, '', 'Nová poznámka', 'fixed', null]);
+        assert.deepEqual([n2.id, n2.kind, n2.cls, n2.rev, n2.price, n2.payload.c.name, n2.note, n2.mode, n2.ends_at], [e.id, 'tvor', 'super', 1, { f: 60 }, 'Fénix', 'Nová poznámka', 'fixed', null], 'jméno od správce zůstane i po úpravě (blok 68)');
         assert.equal(row().edits, 2);
         assert.equal(q(`select count(*) from nest_market where id = '${e.id}'`), '1');
         denied(edit(id(1), { id: e.id, rev: 0, note: 'x' }), /mezitím změnila/);

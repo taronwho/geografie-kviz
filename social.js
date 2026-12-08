@@ -942,13 +942,15 @@
         ...(Number.isInteger(row.rev) && row.rev >= 0 ? { rev: Math.min(row.rev, 1000000) } : {})
     } : null);
     // Hledání a Jen co si můžu dovolit (blok 66, nest-burza-filtr-ui.js queryOf): q + seznamy id (sp, eg, i, k, pt = typy balíčků karet z bloku 67),
-    // bs = balíčky překvapení (blok 68) a af = zásoba { f, i }; null = bez filtru
+    // bs = balíčky překvapení (blok 68), n = slova hledání bez diakritiky pro jméno tvora (blok 68, nejvýš 5 po 16 znacích) a af = zásoba
+    // { f, i }; null = bez filtru
     const MARKET_FIND_ID = /^[a-z0-9-]{1,40}(~[a-z0-9-]{1,40})?$/;
+    const findWords = (list) => (Array.isArray(list) ? [...new Set(list.filter(w => typeof w === 'string' && /^[a-z0-9]{1,16}$/.test(w)))].slice(0, 5) : []);
     const findIds = (list, max) => (Array.isArray(list) ? [...new Set(list.filter(id => typeof id === 'string' && MARKET_FIND_ID.test(id)))].slice(0, max) : []);
     const cleanMarketFind = (find) => {
         if (!find || typeof find !== 'object') return null;
         const out = {};
-        if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 6), pt: findIds(find.pt, 5), ...(find.bs === true ? { bs: true } : {}) });
+        if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 6), pt: findIds(find.pt, 5), ...(find.bs === true ? { bs: true } : {}), ...(findWords(find.n).length ? { n: findWords(find.n) } : {}) });
         if (find.af && typeof find.af === 'object') {
             const i = {};
             for (const [id, n] of Object.entries(find.af.i && typeof find.af.i === 'object' ? find.af.i : {}).slice(0, 300)) if (MARKET_FIND_ID.test(id) && Number.isInteger(n) && n > 0) i[id] = Math.min(n, MARKET_F_MAX);

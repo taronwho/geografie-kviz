@@ -146,14 +146,21 @@ test('stažení a propadnutí: tvor se vrátí (nový klíč), podruhé nic, ote
     }
 });
 
-test('koupě: platba v bz a tvor pod pevným klíčem, bez jména od hráče, podruhé ani po sloučení nic', () => {
+test('koupě: platba v bz a tvor pod pevným klíčem i se jménem od majitele (blok 68), podruhé ani po sloučení nic', () => {
     const offer = Nest.prepareMarket(seller(), 'kal', DAY, PRICE);
     const b = buyer();
     const before = Nest.balance(b);
-    const got = Nest.marketBuy(b, row(offer, { status: 'sold', payload: { v: 1, c: { ...seller().c.kal } } }), DAY, NOW);
+    // Jméno a čas pojmenování jdou s tvorem, rozpracované přejmenování (nz) ne
+    const got = Nest.marketBuy(b, row(offer, { status: 'sold', payload: { v: 1, c: { ...seller().c.kal, nz: { n: 'Nové', d: DAY } } } }), DAY, NOW);
     assert.equal(got.ok, true);
     const c = got.state.c[got.id];
-    assert.deepEqual([got.id, c.w, c.name, c.od, c.dr, c.sp], ['kal', 'forest', '', 'Alice', DAY, 'kalous']);
+    assert.deepEqual([got.id, c.w, c.name, c.nameAt, c.od, c.dr, c.sp, 'nz' in c], ['kal', 'forest', 'Hůhů', 1, 'Alice', DAY, 'kalous', false]);
+    // Starší nabídka bez jména: tvor přijde bez jména (pojmenuje ho nový majitel)
+    const old = Nest.marketBuy(buyer(), row(offer, { status: 'sold', payload: { v: 1, c: { ...seller().c.kal, name: '', nameAt: 0 } } }), DAY, NOW);
+    assert.equal(old.state.c[old.id].name, '');
+    // Náhled nabídky: jméno jen u vylíhnutého tvora
+    assert.equal(Nest.marketView({ v: 1, c: seller().c.kal }, 'tvor').name, 'Hůhů');
+    assert.equal(Nest.marketView({ v: 1, c: { ...seller().c.vejce, name: 'Nemá' } }, 'egg').name, '');
     assert.deepEqual(got.state.bz[MID], { d: DAY, f: 120, i: { vetvicky: 10 } });
     assert.ok(got.state.g[`burzak|${MID}`]);
     const after = Nest.balance(got.state);

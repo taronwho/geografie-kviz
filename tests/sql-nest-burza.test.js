@@ -83,12 +83,12 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         denied(as(null, `select nest_market_history(0)`), /Přihlas se/);
     });
 
-    await t.test('cena bez horního limitu: jen technická mez, mladý tvor se prodá s péčí a bez jména', () => {
+    await t.test('cena bez horního limitu: jen technická mez, mladý tvor se prodá s péčí i se jménem (blok 68)', () => {
         denied(offer(id(1), { key: 'mlady-x1', kind: 'mlady', creature: 'mlady', cls: 'bezne', price: { f: 1000001 } }), /Neplatná cena/);
         denied(offer(id(1), { key: 'mlady-x1', kind: 'mlady', creature: 'mlady', cls: 'bezne', price: { i: { vetvicky: 10000 } } }), /Neplatná cena/);
         const r = json(offer(id(1), { key: 'mlady-x1', kind: 'mlady', creature: 'mlady', cls: 'bezne', price: { f: 15000, i: { vetvicky: 20 } } }));
         assert.deepEqual([r.kind, r.mode, r.status, r.price, r.dup], ['mlady', 'fixed', 'open', { f: 15000, i: { vetvicky: 20 } }, false]);
-        assert.deepEqual([r.payload.c.name, r.payload.c.done, r.payload.c.sick], ['', { jidlo: '2026-12-05' }, { ryma: '2026-12-04' }]);
+        assert.deepEqual([r.payload.c.name, r.payload.c.done, r.payload.c.sick], ['Pírko', { jidlo: '2026-12-05' }, { ryma: '2026-12-04' }]);
         assert.equal(json(offer(id(1), { key: 'mlady-x1', kind: 'mlady', creature: 'mlady', cls: 'bezne', price: { f: 15000 } })).dup, true);
         const big = json(offer(id(1), { key: 'kal-x1', kind: 'tvor', creature: 'kal', cls: 'bezne', price: { f: 1000000, i: { vetvicky: 9999 } } }));
         assert.equal(big.price.f, 1000000);

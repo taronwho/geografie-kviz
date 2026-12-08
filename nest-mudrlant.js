@@ -299,8 +299,8 @@
         return { kind, payload: { v: 1, c } };
     };
     // Úprava nabídky na Burze (blok 68): skládačka předvyplněná z obsahu vystavené nabídky. Vrací { form (jako pro mudrlantBuild),
-    // box (obsah balíčku věcí pro skládačku balíčku, jinak null), surprise } nebo null (obsah, který skládačka neumí). Jméno tvora se na
-    // burze nepřenáší, mladý tvor dostane fázi podle dnů růstu.
+    // box (obsah balíčku věcí pro skládačku balíčku, jinak null), surprise } nebo null (obsah, který skládačka neumí). Jméno tvora
+    // zůstane (blok 68: jde s tvorem i na Burzu), mladý tvor dostane fázi podle dnů růstu.
     const mudrlantForm = (kind, payload) => {
         if (kind === 'balicek') {
             const box = boxOf(payload);
@@ -323,7 +323,7 @@
         const phase = [4, 3, 2, 1].find(p => gn >= grow[p]) || 1;
         const style = Cards.STYLE_IDS.includes(c.card) ? c.card : '';
         const o = (style && isObject(c.kr) && isObject(c.kr.o)) ? c.kr.o : {};
-        return { form: { kind, sp: c.sp, ec, col: c.col || 'puvodni', phase, name: '', card: style, pose: o.a || o.e || '' }, box: null, surprise: false };
+        return { form: { kind, sp: c.sp, ec, col: c.col || 'puvodni', phase, name: cleanFormName(c.name), card: style, pose: o.a || o.e || '' }, box: null, surprise: false };
     };
     // Poznámka pro příjemce (či u nabídky pro správce): jeden řádek, nejvýš 200 znaků
     const mudrlantNote = (raw) => String(raw || '').replace(/\s+/g, ' ').trim().slice(0, MUDRLANT_NOTE_MAX);

@@ -230,3 +230,25 @@ test('balíček věcí od Mudrlanta: hledání podle slova, překvapení jen pod
     assert.deepEqual(F.filterRows(Nest, state(50), [masked, ROWS.kal], { q: '', afford: true }).map(r => r.kind), ['balicek']);
     assert.equal(F.queryOf(Nest, state(0), { q: 'překvapení' }).bs, true);
 });
+
+// Blok 68: jméno tvora jde s ním i na Burzu, hledání ho najde (bez diakritiky, každé slovo ve jméně); vejce jméno nemá
+test('hledání podle jména tvora (blok 68): n = slova hledání, shoda jen u vylíhnutého tvora, social posílá vyčištěná slova', async () => {
+    assert.deepEqual(F.findOf(Nest, 'Šťoural').n, ['stoural']);
+    assert.deepEqual(F.findOf(Nest, 'a b c d e f g').n, ['a', 'b', 'c', 'd', 'e'], 'nejvýš 5 slov');
+    assert.deepEqual(F.findOf(Nest, 'x'.repeat(17)).n, [], 'delší slovo než jméno nic');
+    const named = row({ payload: pay(adult('kalous', { name: 'Šťoural Bubu' })) });
+    const young = row({ kind: 'mlady', payload: pay(adult('sycek', { name: 'Jiskra', adult: '', w: 'nest', gn: 20 })) });
+    const eggRow = row({ kind: 'egg', payload: pay(egg('ovalne-hladke', 'zlata', { name: 'Jiskra' })) });
+    const hit = (r, text) => F.rowMatches(Nest, r, F.findOf(Nest, text));
+    for (const text of ['stoural', 'Šťou', 'bubu stou', 'kalous']) assert.equal(hit(named, text), true, text);
+    for (const text of ['stoural x', 'jiskra']) assert.equal(hit(named, text), false, text);
+    assert.equal(hit(young, 'jisk'), true, 'mladý tvor podle jména');
+    assert.equal(hit(eggRow, 'jiskra'), false, 'vejce jméno nemá');
+    assert.equal(Nest.marketView(eggRow.payload, 'egg').name, '');
+    assert.equal(Nest.marketView(named.payload, 'tvor').name, 'Šťoural Bubu');
+    const { Social, calls } = setup(() => ({ status: 200, body: LIST }));
+    await Social.nestMarketList({ find: { q: true, n: ['jiskra', 'jiskra', 'JIS', "x'y", 'a'.repeat(17), 7, 'b', 'c', 'd', 'e', 'f'] } });
+    assert.deepEqual(calls[0].body.p_find.n, ['jiskra', 'b', 'c', 'd', 'e'], 'jen [a-z0-9] do 16 znaků, bez opakování, nejvýš 5');
+    await Social.nestMarketList({ find: { q: true, sp: ['kalous'] } });
+    assert.equal('n' in calls[1].body.p_find, false, 'bez slov n chybí (starší databáze ho nezná)');
+});

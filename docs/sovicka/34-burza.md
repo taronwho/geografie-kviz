@@ -15,7 +15,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   nebo dospělého ze Sovího lesa, po 4). Okno **Za kolik?**: peříčka krokovačem po 10 (0 až 1000), k tomu nejvýš 3 druhy věcí ze
   zásoby (větvičky, mech, vlna po 5 do 50; lékárnička, zlatý pamlsek, vitamíny, teplý kámen, babička sova po 1 do 5). Cena nesmí
   být prázdná. Návrh: běžné 40, vzácné 120, super 250, sváteční 300, legendární 400 peříček, dospělý o 60 víc. Pak **Vystavit?**
-  („bude na burze pro všechny hráče, nejdéle 14 dní; mezitím je v úschově“, jméno tvora kupující neuvidí), vzácný tvor (super,
+  („bude na burze pro všechny hráče, nejdéle 14 dní; mezitím je v úschově“; od bloku 68 jde tvor i se jménem), vzácný tvor (super,
   sváteční, legendární) se zaškrtávátkem **Opravdu chci prodat**.
 - **Úschova**: teprve úspěšné `nest_market_offer` zavolá `marketOut`: vzpomínka `end: 'burza'` („Na burze“), `gk` = klíč nabídky,
   `mk` = den vystavení. Takový tvor nejde darovat, vyměnit ani vystavit podruhé (i na serveru). Chyba serveru tvora nechá.
@@ -28,7 +28,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   + vývojářské `dev` − etapy staveb `bd` − zaplacené nákupy `bz`) **minus nákupy, které ještě nejsou v `bz`** (takže zastaralý snímek,
   starý klient ani smazané `bz` nedovolí zaplatit dvakrát), ověří denní limit, že nejde o vlastní nabídku ani blokovaného hráče,
   a zapíše `status = 'sold'`, `buyer_id`, `done_at`. Teprve po odpovědi serveru klient zapíše platbu `state.bz[<id nabídky>] = { d, f, i }`
-  (odečte se v `balance`) a tvora pod klíčem `burzak|<id>` (do lesa nebo do skladu, bez jména, `od` = prodávající, `dr` = dnes).
+  (odečte se v `balance`) a tvora pod klíčem `burzak|<id>` (do lesa nebo do skladu, od bloku 68 se jménem od prodávajícího, `od` = prodávající, `dr` = dnes).
   Dvojí koupě: druhý kupující dostane „Tohle už koupil někdo jiný.“, opakovaná koupě téhož kupujícího vrátí stejný řádek (bez druhé
   platby). Koupě a stažení naráz: zámek řádku, vyhraje první.
 - **Prodávající dostane zaplaceno** při otevření Burzy (`reconcileMarket` z `nest_market_mine`): prodaná nabídka = odměna pod klíčem
@@ -40,7 +40,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   **3 nové nabídky denně** (`MARKET_DAY_MAX`), najednou nejvýš **5 otevřených** (`MARKET_OPEN_MAX`), nejvýš **5 nákupů denně**
   (`MARKET_BUY_DAY_MAX`), nabídka platí **14 dní** (`MARKET_EXPIRE_DAYS`), vlastní nabídku koupit nejde.
 - **Data v zařízení** (verze stavu se nemění): pole tvora `mk`, konec `burza` (v `GONE_ENDS` spolu s `gift`, `trade`, `sold`),
-  `state.bz` (sloučení = sjednocení podle id). Dárek, výměna i burza posílají tvora bez `tz` a `mk`; burza navíc bez jména.
+  `state.bz` (sloučení = sjednocení podle id). Dárek, výměna i burza posílají tvora bez `tz` a `mk` (a od bloku 68 bez `nz`); jméno jde s tvorem všude (do bloku 68 ho burza mazala).
 - **SQL blok 57** (nenasazený, `if not exists` / `or replace`, jde spustit opakovaně): tabulka `nest_market` (`seller_id`, `buyer_id`,
   `offer_key`, `creature_id`, `kind`, `cls`, `payload`, `price`, `price_f`, `status` open | sold | cancelled, `created_at`, `done_at`;
   RLS: čte jen prodávající a kupující, zapisují jen funkce). Funkce pro `authenticated`: `nest_market_offer(p_key, p_creature, p_price,
@@ -172,6 +172,18 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     `překvapení` jen balíčky překvapení (`bs`); balíček bez překvapení najde i jeho obsah, balíček překvapení podle obsahu nikdy.
     Jen co si můžu dovolit beze změny. Koupě a příhoz posílají verzi nabídky (`p_rev`), upravená nabídka = „Nabídka se mezitím
     změnila.“ a Burza se načte znovu. Podrobně v [34b](34b-mudrlant.md).
+- **Jméno tvora na Burze (8. 12. 2026, SQL blok 68)**: přání správce „Chci, aby se jméno právě přenášelo i od jiného majitele.“
+  Dřív `nest_market_item` jméno mazal a aplikace ho při koupi zahodila; teď jde s tvorem jméno (`name`, `nameAt`) i rodné jméno
+  (`rn`), rozpracované přejmenování (`nz`) ne. Server ho ověří stejně jako u dárku (`nest_carry_creature`, trigger na `nest_market`,
+  oddíl [33](33-vymeny.md)); nabídka Mudrlanta má jméno, které jí dá správce (prázdné = bez jména, skládačka ho při úpravě
+  předvyplní). Starší nabídky se nemění, tvor z nich přijde bez jména a pojmenuje ho nový majitel.
+  - **Kde je vidět**: řádek nabídky (Nabídky, Moje, příhozy), okna Koupit? a Přihodit a historie mají u tvora „Jiskra · Sýček“
+    (`marketView` vrací `name`, `nest-burza-ui.js` `viewName`); vejce jméno nemá, tvor bez jména jen druh.
+  - **Hledání**: najde tvora i podle jména (bez diakritiky, každé slovo hledání musí být ve jméně, i část jména). Aplikace posílá
+    slova v `p_find.n` (nejvýš 5 po 16 znacích `[a-z0-9]`, `findOf`, `social.js` `cleanMarketFind`), server je porovná se jménem
+    bez diakritiky (`nest_fold`); u starší databáze filtruje stránku aplikace stejně (`rowMatches`).
+  - Testy: `tests/sql-nest-jmeno.test.js` (dárek, výměna, Burza, koupě, nebezpečné jméno, `nz`, `rn`, hledání),
+    `tests/nest-burza.test.js`, `tests/nest-burza-filtr.test.js`, `tests/e2e-nest-burza-profil.test.js`.
 - **Cena z jakýchkoli předmětů (7. 12. 2026, SQL blok 64)**: přání hráče „V burze by mělo jít zadat jakýkoliv předmět, který hráč
   může požadovat za nabídnutého tvora.“ Dřív šlo k peříčkům chtít jen 8 věcí (větvičky, mech, vlna, lékárnička, zlatý pamlsek,
   vitamíny, teplý kámen, hlídací babička) a nejvýš 3 druhy.

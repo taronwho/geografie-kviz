@@ -261,7 +261,7 @@ test('úprava nabídky: skládačka předvyplněná z obsahu (mudrlantForm) slo�
     assert.deepEqual(egg, { form: { kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous' }, box: null, surprise: false });
     assert.equal(Nest.mudrlantForm('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }, DAY).payload).form.sp, '', 'druh podle vejce');
     const adult = Nest.mudrlantForm('tvor', Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'mesicni', name: 'Pírko', card: 'zlato', pose: { e: 'm' } }, DAY).payload);
-    assert.deepEqual(adult.form, { kind: 'tvor', sp: 'kalous', ec: 'kremova', col: 'mesicni', phase: 4, name: '', card: 'zlato', pose: 'm' }, 'jméno se na burze nepřenáší');
+    assert.deepEqual(adult.form, { kind: 'tvor', sp: 'kalous', ec: 'kremova', col: 'mesicni', phase: 4, name: 'Pírko', card: 'zlato', pose: 'm' }, 'jméno zůstane (blok 68: jde s tvorem i na Burzu)');
     for (const phase of [1, 2, 3, 4]) {
         const young = Nest.mudrlantForm('mlady', Nest.mudrlantBuild({ kind: 'mlady', sp: 'sycek', phase, card: 'list' }, DAY).payload);
         assert.deepEqual([young.form.phase, young.form.card, young.form.sp], [phase, 'list', 'sycek'], `fáze ${phase}`);
@@ -271,7 +271,7 @@ test('úprava nabídky: skládačka předvyplněná z obsahu (mudrlantForm) slo�
     // Skládačka z formuláře složí stejný obsah (póza z výběru jako v okně: oči e, moment a)
     const pose = (id) => (id === 'm' || id === 'z' ? { e: id } : id ? { a: id } : {});
     for (const [kind, raw] of [['egg', { kind: 'egg', s: 'supinate', ec: 'kremova' }], ['karta', { kind: 'karta', sp: 'sycek', card: 'list' }],
-        ['tvor', { kind: 'tvor', sp: 'kalous', col: 'mesicni', card: 'zlato', pose: { e: 'z' } }], ['mlady', { kind: 'mlady', sp: 'sycek', phase: 3 }]]) {
+        ['tvor', { kind: 'tvor', sp: 'kalous', col: 'mesicni', name: 'Jiskra', card: 'zlato', pose: { e: 'z' } }], ['mlady', { kind: 'mlady', sp: 'sycek', phase: 3, name: 'Pírko' }]]) {
         const b = Nest.mudrlantBuild(raw, DAY);
         const f = Nest.mudrlantForm(kind, b.payload).form;
         assert.deepEqual(Nest.mudrlantBuild({ ...f, pose: pose(f.pose) }, DAY), b, `${kind} složený znovu`);

@@ -43,8 +43,9 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     z `EGG_STYLE_IDS`), póza jako `Cards.cleanPose`. Neznámá vlastnost se odmítne; vlastnosti, které podrobně čistí aplikace
     (`cleanCreature`), hlídá server jen typem. Server odebere údaje o darech, burze, péči a místě (`dr`, `od`, `gk`, `kd`, `tz`,
     `mk`, `st`, `pet`, `at`, `pe`, `peAt`, `end…`, `ps`, `w`; vejce a dospělý i `done`, `sick`, `cured`; karta tvora `kr.b`, `kr.g`)
-    a doplní místo (vejce sklad, dospělý les, mladý hnízdo; aplikace ho při přijetí stejně usadí sama). Na Burze se jméno tvora
-    nepřenáší (jako u hráčů).
+    a doplní místo (vejce sklad, dospělý les, mladý hnízdo; aplikace ho při přijetí stejně usadí sama). Jméno tvora jde od bloku 68
+    s tvorem i na Burzu (jako u hráčů, oddíl [34](34-burza.md)): nabídka si nechá jméno, které jí správce dá, i rodné jméno `rn`;
+    prázdné = bez jména.
   - karta `{ "v": 1, "k": { "sp", "s", "c", "o" } }`: hotový druh, styl ze `STYLE_IDS`, barva druhu (`puvodni` se vynechá), póza.
   - Chyba je česká věta pro správce („Barva duhova u druhu kalous není.“, „Dospělý tvor (kalous) potřebuje růst aspoň 70 …“).
   - Příklady: dospělý fénix `{"v":1,"c":{"eg":{"s":"ohnive"},"sp":"fenix","col":"duhova","name":"Plamínek"}}`, vzácné vejce

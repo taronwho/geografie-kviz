@@ -108,7 +108,8 @@
         if (!c || !isReadySp(c.sp || 'sycek')) return null;
         if (c.hatched && !c.sp) return null;
         if (c.hatched && !young && !(growth(c) >= growOf(c.sp)[5])) return null;
-        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk']) delete c[key];
+        // Rozpracované přejmenování (nz) zůstává starému majiteli; jméno a rodné jméno jdou s tvorem (blok 68)
+        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'nz']) delete c[key];
         c.end = ''; c.endDay = ''; c.endCare = '';
         return c;
     };
@@ -820,9 +821,8 @@
                 got = { state, ok: true, id: '', fresh: true, card: `burza|${mid}` };
             }
         } else {
-            // Jméno od cizího hráče se nepřebírá (nový majitel tvora pojmenuje sám)
-            const payload = isObject(row.payload) && isObject(row.payload.c) ? { ...row.payload, c: { ...row.payload.c, name: '', nameAt: 0 } } : row.payload;
-            got = receive(input, { id: mid, from: row.seller, creature: row.creature, payload, young: true }, today, now, 'burzak', '');
+            // Jméno od jiného majitele jde s tvorem (blok 68); tvor bez jména (starší nabídka) dostane jméno od nového majitele
+            got = receive(input, { id: mid, from: row.seller, creature: row.creature, payload: row.payload, young: true }, today, now, 'burzak', '');
         }
         if (!got.ok) return got;
         if (has(got.state.bz || {}, mid)) return got;
@@ -951,7 +951,8 @@
         }
         return { state, changed, got, boxes, ...sum };
     };
-    // Náhled nabídky z burzy (cizí vstup): { c, kind, cls, special, title } bez jména od hráče (jen druh nebo název vejce), u karty
+    // Náhled nabídky z burzy (cizí vstup): { c, kind, cls, special, title, name } (title = druh nebo název vejce, name = jméno tvora
+    // od majitele, blok 68; vejce jméno nemá), u karty
     // { card: { sp, s, c, o }, kind 'karta', cls 'karta', tier, special, title }, u balíčku karet od Mudrlanta { kind 'pack', cls 'karta',
     // pack (typ), title, special '' }, u balíčku věcí od Mudrlanta (blok 68) { kind 'balicek', cls 'balicek', box (null = překvapení),
     // surprise, title, text, special '' }; null = neplatná
@@ -965,7 +966,7 @@
         }
         const c = giftCreature(payload, true);
         if (!c) return null;
-        return { c, kind: marketKind(c), cls: marketClass(c), special: giftSpecial(c), title: c.hatched ? SPECIES[c.sp].short : eggName(c.eg) };
+        return { c, kind: marketKind(c), cls: marketClass(c), special: giftSpecial(c), title: c.hatched ? SPECIES[c.sp].short : eggName(c.eg), name: c.hatched ? c.name || '' : '' };
     };
     // Co je o burze v Hnízdě (když server neodpovídá): prodeje (burza|), návraty (burzaz|) a koupě (bz), nejnovější první
     const marketHistoryLocal = (state) => [

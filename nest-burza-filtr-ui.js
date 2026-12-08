@@ -33,7 +33,8 @@
     // Balíček překvapení (blok 68): slovo překvapení najde jen balíčky se skrytým obsahem
     const SURPRISE_WORDS = 'balíček překvapení';
     // Hledaný text → co hledat na serveru: { sp: druhy, eg: vejce ('tvar' u super vajec, 'tvar~barva' u ostatních), i: předměty, k: druhy
-    // nabídky, pt: typy balíčků karet podle názvu barvy (Vínový balíček…, Nest.PACK_TYPE_NAMES), bs: balíčky překvapení }; null = nic se nehledá
+    // nabídky, pt: typy balíčků karet podle názvu barvy (Vínový balíček…, Nest.PACK_TYPE_NAMES), bs: balíčky překvapení, n: slova pro jméno
+    // tvora (blok 68: jméno jde s tvorem i na Burzu; každé slovo musí být ve jméně, nejvýš 5 slov po 16 znacích) }; null = nic se nehledá
     const findOf = (Nest, q) => {
         if (!words(q).length) return null;
         const sp = Object.keys(Nest.SPECIES).filter(id => matches(Nest.SPECIES[id].short, q) || matches(Nest.SPECIES[id].name, q));
@@ -45,7 +46,8 @@
         const i = Object.keys(Nest.ITEMS).filter(id => matches(Nest.ITEMS[id].name, q));
         const k = Object.keys(KIND_WORDS).filter(id => matches(KIND_WORDS[id], q));
         const pt = Object.keys(Nest.PACK_TYPE_NAMES || {}).filter(id => matches(Nest.PACK_TYPE_NAMES[id], q));
-        return { sp, eg, i, k, pt, bs: matches(SURPRISE_WORDS, q) };
+        const n = words(q).filter(w => w.length <= 16).slice(0, 5);
+        return { sp, eg, i, k, pt, bs: matches(SURPRISE_WORDS, q), n };
     };
     // Zásoba pro server: peříčka a kladné počty předmětů (bez blokovaných příhozů, Nest.balance)
     const walletOf = (Nest, state) => {
@@ -78,6 +80,8 @@
         } else if (view.kind === 'pack') { if ((find.pt || []).includes(view.pack)) return true; }
         else if (view.kind === 'egg') { if (find.eg.includes(view.c.eg.s) || find.eg.includes(`${view.c.eg.s}~${view.c.eg.c}`)) return true; }
         else if (find.sp.includes(view.card ? view.card.sp : view.c.sp)) return true;
+        // Jméno tvora (blok 68): každé slovo hledání ve jméně
+        else if (view.name && (find.n || []).length && find.n.every(w => fold(view.name).includes(w))) return true;
         const price = Nest.cleanPrice(row.price) || {};
         return Object.keys(price.i || {}).some(id => find.i.includes(id));
     };
