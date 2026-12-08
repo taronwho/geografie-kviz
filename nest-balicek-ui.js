@@ -6,6 +6,8 @@
 // Čisté funkce vracejí HTML; obsluhu klepnutí mají nest-burza-ui.js a nest-mudrlant-ui.js. Žádné inline styly (CSP): pořadí
 // vyskakování dělá CSS (:nth-child v src/input.css). Blok 67: v balíčku můžou být i vejce, karty a balíčky karet (záložky skládačky
 // Věci, Vejce, Karty, Balíčky; dlaždice v rozbaleném balíčku kreslí nest-balicky-ui.js extraTiles, víc než 12 dlaždic = hustší mřížka).
+// Blok 68: balíček věcí od Mudrlanta i na Burze; po koupi či vyhrané dražbě stejné okno rozbalení s vlastním nadpisem (u.head),
+// obsah balíčku bez překvapení v Koupit? a Přihodit jako malé dlaždice (contentsHtml), skládačka na Burze s názvem podle překvapení.
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -31,14 +33,15 @@
 
     // Kolik dlaždic se vejde po 4 s názvem; víc (až 26: peříčka, 12 předmětů, 5 vajec, 5 karet, 3 balíčky karet) jde po 6 bez názvů
     const TILES_ROOMY = 12;
-    // h = { esc, img, feather, BTN, BTN_SOFT, Nest, BalickyUi, thumb, cardThumb }; u = { box, got, note, open }
+    // h = { esc, img, feather, BTN, BTN_SOFT, Nest, BalickyUi, thumb, cardThumb }; u = { box, got, note, open, head (nadpis zavřeného balíčku,
+    // jinak Mudrlant ti posílá balíček) }
     const unwrapHtml = (h, u) => {
         const { esc, img, Nest } = h;
         const note = u.note ? `<p data-box-note class="hn-ink-2 wrap-anywhere px-1 text-center text-[12.5px] font-semibold italic leading-snug">„${esc(u.note)}“</p>` : '';
         if (!u.open) {
             return `<div data-box-unwrap="shut" class="flex flex-col items-center gap-3 py-2">
                 <button type="button" data-box-open aria-label="Rozbalit balíček" class="hn-box-glow relative flex h-44 w-44 items-center justify-center rounded-full">${img(ART, 'hn-box-shut h-36 w-36 object-contain drop-shadow-lg')}</button>
-                <p class="hn-ink text-center text-[15px] font-black leading-tight">Mudrlant ti posílá balíček</p>
+                <p data-box-head class="hn-ink text-center text-[15px] font-black leading-tight">${esc(u.head || 'Mudrlant ti posílá balíček')}</p>
                 ${note}
                 <p class="hn-ink-2 text-center text-[12.5px] font-semibold">Klepni na něj a rozbal ho.</p>
                 <button type="button" data-box-open class="${h.BTN} w-full"><i data-lucide="sparkles" class="h-4 w-4"></i>Rozbalit</button>
@@ -72,6 +75,21 @@
 
     // Náhled balíčku v okně Od Mudrlanta a v přehledu
     const thumbHtml = (h, cls) => h.img(ART, `${cls} object-contain`);
+
+    // Obsah balíčku bez překvapení v Koupit? a Přihodit (blok 68): malé dlaždice jako po rozbalení, název jen pro čtečku. box = Nest.boxOf,
+    // mid = id nabídky (karta pod klíčem jako po koupi, Nest.boxCardKey); h jako u unwrapHtml
+    const contentsHtml = (h, box, mid) => {
+        if (!box) return '';
+        const { esc, img, Nest } = h;
+        const tile = (art, n, name, attrs) => `<li ${attrs} class="hn-panel flex min-w-0 items-center justify-center rounded-lg py-1"><span class="relative flex h-9 w-9 items-center justify-center">${art}<span class="hn-chip absolute -right-2 -top-1 rounded-full px-1 text-[9.5px] font-black tabular-nums">${n}×</span></span><span class="sr-only">${esc(name)}</span></li>`;
+        const got = { e: box.e.map(c => ({ c })), k: box.k.map((card, n) => ({ key: Nest.boxCardKey(mid, n), card })), p: box.p.map((t, n) => ({ key: `${t}-${n}`, t })) };
+        const list = [
+            ...(box.f ? [tile(h.feather('h-8 w-8'), box.f, 'Peříčka', 'data-box-tile="f"')] : []),
+            ...tilesOf(Nest, box).map(t => tile(img(t.art, 'h-9 w-9 object-contain'), t.n, t.name, `data-box-tile="${esc(t.id)}"`)),
+            ...(h.BalickyUi ? h.BalickyUi.extraTiles(h, got, tile) : [])
+        ];
+        return `<ul data-box-contents aria-label="Uvnitř: ${esc(Nest.boxText(box))}" class="grid grid-cols-7 gap-1">${list.join('')}</ul>`;
+    };
 
     // Výběr předmětů ze všech ITEMS. c = { key: předpona atributů data-<key>- a id, items: { id: počet }, item: vybraný v selectu,
     // n: počet kusů, nMax, kindsMax, lead: HTML před selectem (peříčka), hint: nápověda, když nic není vybrané, add a clear: popisky }.
@@ -115,10 +133,10 @@
         lead: `<label class="hn-ink flex shrink-0 items-center gap-0.5">${h.feather('h-5 w-5')}<input id="box-f" data-box-f type="number" inputmode="numeric" min="0" max="${h.Nest.BOX_F_MAX}" step="5" value="${f.box.f || 0}" aria-label="Peříčka" class="${h.INPUT} w-[4.3rem] text-center tabular-nums"></label>`
     })}
         </div>`;
-    // Náhled nad skládačkou: obrázek, obsah slovy a tlačítko Překvapení
-    const previewHtml = (h, box) => {
+    // Náhled nad skládačkou: obrázek, název (na Burze Balíček věcí či Balíček překvapení, blok 68), obsah slovy a tlačítko Překvapení
+    const previewHtml = (h, box, title = '') => {
         const text = box ? h.Nest.boxText(box) : '';
-        return `<div data-mudr-preview="balicek" class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${thumbHtml(h, 'h-14 w-14 shrink-0')}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">Balíček od Mudrlanta</span><span data-box-text class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${h.esc(text || 'Zatím prázdný')}</span></span>
+        return `<div data-mudr-preview="balicek" class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${thumbHtml(h, 'h-14 w-14 shrink-0')}<span class="min-w-0 flex-1"><span data-box-title class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${h.esc(title || 'Balíček od Mudrlanta')}</span><span data-box-text class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${h.esc(text || 'Zatím prázdný')}</span></span>
             <button type="button" data-box-surprise class="${h.BTN_SOFT} !min-h-[2.25rem] shrink-0 !px-2 !text-[12px]"><i data-lucide="sparkles" class="h-4 w-4"></i>Překvapení</button></div>`;
     };
     // Záložky skládačky (blok 67): Věci (peříčka a předměty), Vejce, Karty, Balíčky karet, každá s počtem. box = { f, i, e, k, p }
@@ -152,7 +170,7 @@
     const setFeathers = (Nest, f, value) => ({ ...f, box: { ...f.box, f: Math.max(0, Math.min(Nest.BOX_F_MAX, Math.floor(Number(value) || 0))) } });
 
     return {
-        ART, BOX_TABS, GROUPS, TILES_ROOMY, groupOf, tilesOf, changed, unwrapHtml, thumbHtml, composerHtml, previewHtml, addItem, delItem, setFeathers, pickerHtml, pickAdd, pickDel,
+        ART, BOX_TABS, GROUPS, TILES_ROOMY, groupOf, tilesOf, changed, unwrapHtml, thumbHtml, contentsHtml, composerHtml, previewHtml, addItem, delItem, setFeathers, pickerHtml, pickAdd, pickDel,
         tabsHtml, addRowHtml, chosenHtml, addTo, delFrom
     };
 });
