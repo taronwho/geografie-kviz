@@ -138,7 +138,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     psaná čísla): `PACK_ODDS` 60 / 32 / 8 % (běžný, vzácný, super vzácný tvor na kartu), pojistka `PACK_MIN` (aspoň jeden vzácný,
     u balíčků Kvízu dne a Dnešních otázek aspoň jeden super vzácný; pojistka padne na náhodnou z 5 karet, proto se počítá všech
     3^5 kombinací), legendární tvor `LEGEND_CHANCE` 6 % mezi super vzácnými, styl karty podle třídy tvora (`Cards.chancesFor`)
-    a luxusní styl `LUX_PACK` 1 %. Ukazuje šanci na kartu pro běžný, vzácný a super vzácný tvor (a z toho legendární), větu
+    a luxusní styl `LUX_PACK` (od 8. 12. 2026 je 0, Luxusní tedy 0,01 % na kartu a je nejvzácnější). Ukazuje šanci na kartu pro běžný, vzácný a super vzácný tvor (a z toho legendární), větu
     o pojistce se šancí na super vzácného v balíčku a 10 stylů karet na kartu. Procenta: od 1 % na desetiny, pod 1 % na 2 platné
     číslice (`Nest.pctText`). Shodu s opravdovým otevíráním balíčků hlídá simulace v `tests/nest-balicky.test.js`.
   - **Vejce, karty a balíčky karet v dárku Balíček**: v okně Od Mudrlanta › Dárek › Balíček záložky **Věci** (peříčka a předměty

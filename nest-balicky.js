@@ -71,7 +71,7 @@
     // ----- Šance v balíčku: spočítané z pravidel nest-karty.js packCards a packCollection (bez simulace) -----
     // Vzácnost tvora každé z PACK_SIZE karet se losuje zvlášť podle PACK_ODDS; když žádná nedosáhne PACK_MIN (jinak aspoň vzácný), dostane
     // ji jedna karta (místo ze semínka, tedy každé stejně často). Super vzácný tvor je legendární s LEGEND_CHANCE (když nějaký legendární
-    // v balíčku může padnout). Styl karty ve Sbírce: s Cards.LUX_PACK luxusní, jinak vzácnost podle šancí tvora (Cards.chancesFor podle
+    // v balíčku může padnout). Styl karty ve Sbírce: s Cards.LUX_PACK (od 8. 12. 2026 je 0) luxusní, jinak vzácnost podle šancí tvora (Cards.chancesFor podle
     // Cards.classOf ze vzácnosti druhu a barvy formy sovy, OWL_FORMS), druhy každé vzácnosti stejně často. Všechny výčty jsou přesné
     // (každá kombinace vzácností tvorů, 3^5); jen druh uvnitř vzácnosti se bere stejně častý (hra dává přednost nechyceným).
     const TIERS = PACK_ODDS.map(([t]) => t);

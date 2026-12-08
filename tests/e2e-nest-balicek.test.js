@@ -372,7 +372,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
         await context.close();
     });
 
-    // Oddíl 24: výjimečná luxusní karta v balíčku (1 % u každé karty): štítek na líci, věta pod kartami, ve výsledku věta o dospělosti;
+    // Oddíl 24: luxusní karta v balíčku udělená před 8. 12. 2026 (tehdy 1 % u každé karty, uložená bal.x): štítek na líci, věta pod kartami, ve výsledku věta o dospělosti;
     // v dospělosti tvor luxusní kartu dostane a odhalí se jako Luxusní z losu (věta místo šance)
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`luxusní karta v balíčku (${viewport.width}×${viewport.height}, ${colorScheme})`, async () => {

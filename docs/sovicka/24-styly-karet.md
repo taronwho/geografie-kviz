@@ -85,7 +85,9 @@ nekupuje se a nic se neztrácí.
     u různých tvorů dřív, než se potkala, platí dřívější den, pak menší id tvora, a u druhého tvora karta zmizí (`luxReconcile`: styl
     zmizí ze sbírky, pokud ho karta nemá odjinud, a nasadí se nejvzácnější zbylý styl). Tvor, který přišel jako dárek (`dr`), si svou
     luxusní kartu nechá. Viděné odhalení na kterémkoli zařízení = viděné.
-  - **Balíček karet: každá karta s šancí 1 %** (`LUX_PACK = 0,01`, tedy asi 5 % balíčků) nese luxusní styl. Los je ze semínka, klíče
+  - **Balíček karet** (od 8. 12. 2026 zrušeno, přání hráče: Luxusní je nejvzácnější, nejvýš 0,01 %): dřív každá karta s šancí 1 %
+    (`LUX_PACK = 0,01`) nesla luxusní styl. Teď je `LUX_PACK = 0`, karta balíčku je luxusní jen se šancí stylu tvora (0,01 %)
+    a nové balíčky `bal.x` nemají. Balíčky udělené dřív si luxusní kartu nechají a vše níž pro ně platí dál. Los byl ze semínka, klíče
     balíčku a pořadí karty (`packLux`) při udělení a uloží se do balíčku (`bal.x`: pořadí karty → styl), takže se nedá přelosovat
     a starší balíčky ho nemají. Líc karty má tmavé pozadí s kovovým rámečkem a štítek „Luxusní karta“, po otočení přes ni pomalu
     přejede kovový odlesk (`.hn-pack-lux`); pod kartami „Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti.“,
