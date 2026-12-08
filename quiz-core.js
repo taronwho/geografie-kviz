@@ -173,16 +173,17 @@
     };
 
     // Data témat podle dne: položka s ku ('RRRR-MM-DD', „známá do“) byla známá (k: 1, bez x) do toho dne (bez něj) a pak se přesunula
-    // mezi méně známé; položka s xs („pro experty od“) byla do toho dne v úrovni Mudrlant (bez x). Denní módy (Kvíz dne, Dnešní otázky, Řetězovka, Boss týdne, Tajemná otázka) berou položky tak, jak byly v den,
+    // mezi méně známé; položka s xs („pro experty od“) byla do toho dne v úrovni Mudrlant (bez x); položka s ks („známá od“) byla do toho
+    // dne v úrovni Mudrlant (k: 0, bez x) a pak se stala známou. Denní módy (Kvíz dne, Dnešní otázky, Řetězovka, Boss týdne, Tajemná otázka) berou položky tak, jak byly v den,
     // který se hraje, takže změna úrovní v datech nezmění den, který už někdo hrál (výzvy a trénink berou nové úrovně hned).
     // Bez takových položek se vrátí stejné pole (stejná identita, mezipaměti podle pole platí dál); jinak jedno pole na kombinaci změn.
     const asOfCache = typeof WeakMap === 'function' ? new WeakMap() : null;
     const itemsAsOf = (items, day) => {
         if (!Array.isArray(items) || typeof day !== 'string') return items;
-        const before = (item) => Boolean(item) && ((typeof item.ku === 'string' && day < item.ku) || (typeof item.xs === 'string' && day < item.xs));
+        const before = (item) => Boolean(item) && ['ku', 'xs', 'ks'].some(field => typeof item[field] === 'string' && day < item[field]);
         const changed = items.filter(before);
         if (!changed.length) return items;
-        const key = [...new Set(changed.flatMap(item => [item.ku, item.xs].filter(value => typeof value === 'string' && day < value)))].sort().join('|');
+        const key = [...new Set(changed.flatMap(item => [item.ku, item.xs, item.ks].filter(value => typeof value === 'string' && day < value)))].sort().join('|');
         let byKey = asOfCache ? asOfCache.get(items) : null;
         if (!byKey) { byKey = new Map(); if (asOfCache) asOfCache.set(items, byKey); }
         if (byKey.has(key)) return byKey.get(key);
@@ -190,9 +191,11 @@
             if (!before(item)) return item;
             const copy = { ...item };
             if (typeof item.ku === 'string' && day < item.ku) copy.k = 1;
+            if (typeof item.ks === 'string' && day < item.ks) copy.k = 0;
             delete copy.x;
             delete copy.ku;
             delete copy.xs;
+            delete copy.ks;
             return copy;
         });
         byKey.set(key, old);

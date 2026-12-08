@@ -150,6 +150,11 @@ for (const title of Object.keys(CHARACTERS)) if (!curatedQids.has(title)) consol
 const MUST_PEOPLE = ['Q6691'];
 for (const [qid, detail] of await cached('literatura-must-people', async () => [...await fetchDetails(MUST_PEOPLE, sparql)])) details.set(qid, detail);
 candidates.people.push(...MUST_PEOPLE.filter(qid => !candidates.people.some(([other]) => other === qid)).map(qid => [qid, (details.get(qid) || {}).sl || 0]));
+// Díla, která obecný dotaz nenajde (ve Wikidatech jen „psané dílo“ bez formy), s druhem díla ručně:
+// Vianovo Naplivu na vaše hroby (přání hráče 8. 12. 2026). Vianův Srdcerváč a Červená tráva článek na české Wikipedii nemají
+const MUST_WORKS = { Q2531304: 'román' };
+for (const [qid, detail] of await cached(`literatura-must-works-${Object.keys(MUST_WORKS).join('-')}`, async () => [...await fetchDetails(Object.keys(MUST_WORKS), sparql)])) details.set(qid, detail);
+candidates.works.push(...Object.keys(MUST_WORKS).filter(qid => !candidates.works.some(([other]) => other === qid)).map(qid => [qid, (details.get(qid) || {}).sl || 0]));
 
 // České a anglické názvy odkazovaných položek (žánry, země, jazyky, typy, autoři)
 const REFERENCED_KEYS = ['cit', 'occ', 'genre', 'mov', 'notable', 'writes', 'speaks', 'author', 'form', 'origin', 'lang', 'type', 'creator',
@@ -329,6 +334,9 @@ const NOT_KNOWN = new Set(['Abú Nuwás', 'Chvádže Šamsuddín Muhammad Háfiz
     'Zlatá legenda', 'Když přišli nacisté', 'Ťin Pching Mej', 'Lusovci', 'Osvobozený Jeruzalém', 'Peršané', 'Parzival', 'Oidipus na Kolónu', 'Bakchantky',
     'Zuřivý Roland', 'Oresteia', 'Sword Art Online', 'Eragon', 'Nový měsíc', 'Lovec draků', 'Klub rváčů', 'Život je sen', 'Práce a dni',
     'Alejandro Jodorowsky', 'Germaine Greerová']);
+// Známé na přání hráčů, i když podle počtu jazykových verzí známé nejsou: Boris Vian a jeho Pěna dní (přání hráče 8. 12. 2026).
+// Hodnota = den, od kterého jsou známé (pole ks, „známá od“): denní módy berou položku do toho dne jako dřív (quiz-core.js itemsAsOf)
+const PLAYER_KNOWN = new Map([['Boris Vian', '2026-12-09'], ['Pěna dní', '2026-12-09']]);
 // Politici, novináři a autoři naučných knih, které popis z Wikidat má za spisovatele
 const EXCLUDED = new Set(['Donald Trump', 'Bob Dylan', 'Michael D. Higgins', 'Gerhard Mercator', 'Milo Yiannopoulos', 'Dominique de Villepin',
     'Emmanuel Joseph Sieyès', 'Bear Grylls', 'Waris Dirie', 'Giuseppe Mazzini', 'Alvin Toffler', 'Christopher Hitchens', 'Valerie Solanasová',
@@ -404,7 +412,9 @@ const isNotLiterature = (detail) => {
     return !labels.some(text => FICTION_LABEL.test(text)) && labels.some(text => NOT_LITERATURE_TYPE.test(text));
 };
 const workCandidateIds = new Set(candidates.works.map(([q]) => q));
-const NO_GENRE = new Set(['Proměna', 'Proces', 'Lolita', 'Jako zabít ptáčka']);
+// Díla bez žánrové skupiny (sporný žánr ve Wikidatech); Naplivu na vaše hroby je noir a erotická literatura, detektivkou by bylo jen
+// podle toho, v jakém pořadí dotaz žánry vrátí
+const NO_GENRE = new Set(['Proměna', 'Proces', 'Lolita', 'Jako zabít ptáčka', 'Naplivu na vaše hroby']);
 // Rok díla: vydání, kromě pozdějšího vydání dávného díla (Platónova Ústava „1963“); vznik zaokrouhlený na století jen bez vydání
 const workYearOf = (detail) => {
     const pub = minYear(detail.pub);
@@ -419,7 +429,7 @@ for (const [qid] of candidates.works) {
     const detail = details.get(qid);
     if (!detail || !detail.t) { workReject('nodetail'); continue; }
     if (isNotLiterature(detail)) { workReject('neliteratura'); continue; }
-    const kind = workKindOf(detail);
+    const kind = workKindOf(detail) || MUST_WORKS[qid];
     if (!kind) { workReject('druh'); continue; }
     const authors = detail.author || [];
     if (authors.length !== 1) { workReject('autori'); continue; }
@@ -561,8 +571,8 @@ for (const list of [byFame(people), byFame(works), byFame(characters)]) {
         counts.all++;
         if (isCzech) counts.cz++;
         if (category === 'spisovatele') peopleSelected.add(entry.qid);
-        // Vždy známé: slavná česká jména a díla, ručně vybrané známé postavy; nikdy: slavní jen podle počtu jazykových verzí
-        const always = must || (category === 'postavy' && (KNOWN_CHARACTERS.has(name) || Boolean(entry.cur && entry.cur.k)));
+        // Vždy známé: slavná česká jména a díla, přání hráčů, ručně vybrané známé postavy; nikdy: slavní jen podle počtu jazykových verzí
+        const always = must || PLAYER_KNOWN.has(name) || (category === 'postavy' && (KNOWN_CHARACTERS.has(name) || Boolean(entry.cur && entry.cur.k)));
         selected.push({ ...entry, isCzech, always, never: !always && NOT_KNOWN.has(name) });
     }
 }
@@ -723,7 +733,7 @@ const collections = COLLECTIONS.map(({ test, ...collection }) => collection);
 // Slávu měří počet jazykových verzí článku (české položky ×3, nositelé Nobelovy ceny a antičtí autoři méně, české dílo i podle slávy autora).
 // Známé (k: 1, Základní): nejslavnějších 20–30 % kategorie, zvlášť mezi českými a ostatními položkami, a navíc nejslavnějších 28 % každého
 // okruhu – i malý okruh (horor, antika) tak má dost známých položek; okruh od 8 položek jich má aspoň max(3, 25 %). Strop: méně slavné než
-// minKnown známé není, ani když je okruh malý (kromě vždy známých: CZECH_KNOWN, ručně vybrané známé postavy). NOT_KNOWN známé není nikdy.
+// minKnown známé není, ani když je okruh malý (kromě vždy známých: CZECH_KNOWN, PLAYER_KNOWN, ručně vybrané známé postavy). NOT_KNOWN známé není nikdy.
 // Expert (x: 1): nejméně slavných 27 % kategorie (z českých položek 15 %) a postavy přijaté jen pod mírnějším prahem; v okruhu nejvýš 40 %.
 // Ostatní = Mudrlant.
 const entryOf = new Map(selected.map(entry => [entry.qid, entry]));
@@ -814,6 +824,8 @@ for (const collection of collections) {
     const over = inOkruh.filter(item => item.x).length - Math.floor(OKRUH_EXPERT * inOkruh.length);
     for (const item of experts.slice(0, Math.max(0, over))) delete item.x;
 }
+// Známé na přání hráčů jsou známé až od svého dne (ks): den, který už někdo hrál, se nezmění
+for (const item of items) if (item.k === 1 && PLAYER_KNOWN.has(item.n)) item.ks = PLAYER_KNOWN.get(item.n);
 
 for (const category of Object.keys(LIMITS)) {
     const inCategory = items.filter(item => item.c === category);
