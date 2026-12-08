@@ -55,10 +55,13 @@
         };
 
         // ----- Okno Rodokmen -----
-        const parentCard = (p, own) => `
+        // Oddíl 40: u rodiče, který je ještě ve hře, současné jméno a pod ním rodné jméno, když se liší (born)
+        const bornOf = (state, p) => (p.live && state.c[p.id] && Nest.nameInfo ? Nest.nameInfo(state.c[p.id], today()).born : '');
+        const parentCard = (p, own, born = '') => `
             <div data-pedigree-parent="${esc(p.id)}" class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-2xl px-1.5 py-1.5 text-center">
                 ${img(Nest.owlArt(lookOfEntry(p), 5), 'hn-ped-pic object-contain')}
                 <p class="hn-ink wrap-anywhere text-[13px] font-black leading-tight">${esc(p.name)} ${sexSpan(p.sex)}</p>
+                ${born ? `<p data-pedigree-born="${esc(born)}" class="hn-ink-2 wrap-anywhere text-[10.5px] font-semibold leading-tight">Rodné jméno: ${esc(born)}</p>` : ''}
                 <p class="hn-ink-2 text-[11px] font-bold leading-tight">${esc(Nest.SPECIES[p.sp].short)}${p.col && p.col !== 'puvodni' && Nest.COLORS[p.col] ? ` · ${esc(Nest.COLORS[p.col].name)}` : ''}</p>
                 <p class="hn-ink-2 text-[11px] font-semibold leading-tight">${esc(p.live ? cap(p.where) : own ? 'Už tu není' : 'U jiného hráče')}</p>
                 ${p.grand.length ? `<p class="hn-ink-2 text-[10.5px] font-semibold leading-tight">Rodiče: ${esc(p.grand.join(' a '))}</p>` : ''}
@@ -91,7 +94,7 @@
             const kids = ped.kids.filter(k => state.c[k]);
             const species = c.hatched && Nest.SPECIES[c.sp] ? Nest.SPECIES[c.sp].short : c.rd && Nest.SPECIES[c.sp] ? `Vylíhne se ${say(c.sp)}` : 'Vejce';
             const parents = ped.parents.length
-                ? `<div class="grid grid-cols-2 gap-1.5">${ped.parents.map(p => parentCard(p, own)).join('')}</div>${ped.z === 'adopce' ? '<p class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">Vejce adoptovali. Biologičtí rodiče nejsou známí.</p>' : ''}`
+                ? `<div class="grid grid-cols-2 gap-1.5">${ped.parents.map(p => parentCard(p, own, bornOf(state, p))).join('')}</div>${ped.z === 'adopce' ? '<p class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">Vejce adoptovali. Biologičtí rodiče nejsou známí.</p>' : ''}`
                 : `<p data-pedigree-none class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">Rodiče nejsou známí. Zapisují se jen u vajec od páru ze Sovího lesa.</p>`;
             const pair = pairText(state, id, ped.pair);
             return `<div data-pedigree="${esc(id)}" class="flex flex-col gap-2 short:gap-1.5">
