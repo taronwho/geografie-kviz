@@ -33,7 +33,7 @@
     // Balíček překvapení (blok 68): slovo překvapení najde jen balíčky se skrytým obsahem
     const SURPRISE_WORDS = 'balíček překvapení';
     // Hledaný text → co hledat na serveru: { sp: druhy, eg: vejce ('tvar' u super vajec, 'tvar~barva' u ostatních), i: předměty, k: druhy
-    // nabídky, pt: typy balíčků karet podle názvu (Ligový balíček…, Nest.PACK_TYPE_NAMES), bs: balíčky překvapení }; null = nic se nehledá
+    // nabídky, pt: typy balíčků karet podle názvu barvy (Vínový balíček…, Nest.PACK_TYPE_NAMES), bs: balíčky překvapení }; null = nic se nehledá
     const findOf = (Nest, q) => {
         if (!words(q).length) return null;
         const sp = Object.keys(Nest.SPECIES).filter(id => matches(Nest.SPECIES[id].short, q) || matches(Nest.SPECIES[id].name, q));

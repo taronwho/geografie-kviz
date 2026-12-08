@@ -165,8 +165,8 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   - Testy: `tests/nest-burza-filtr.test.js` (normalizace, překlad textu, můžu si dovolit, social.js), `tests/sql-nest-burza-filtr.test.js`
     (server), `tests/e2e-nest-burza-okno.test.js` (okno na 360 × 640 a 390 × 780, pole zůstane zaměřené, první stránka, starší
     databáze).
-  - **Balíčky karet od Mudrlanta (blok 67)**: hledání `balíček` najde všechny balíčky karet (druh `pack`), název typu (`ligový`,
-    `zlatý balíček`) jen ten typ (`pt`). Řádek nabídky má obal balíčku, štítek Balíček karet a název typu; okna Koupit?
+  - **Balíčky karet od Mudrlanta (blok 67)**: hledání `balíček` najde všechny balíčky karet (druh `pack`), název typu podle barvy
+    (`vínový`, `zelený`, `červený`, `modrý`, `zlatý balíček`, od 8. 12. 2026) jen ten typ (`pt`). Řádek nabídky má obal balíčku, štítek Balíček karet a název typu; okna Koupit?
     a Přihodit mají rozbalovací **Šance v balíčku**. Podrobně v [34b](34b-mudrlant.md).
   - **Balíčky věcí od Mudrlanta (blok 68)**: jen ve filtru Vše (vzácnost by prozradila obsah). `balíček` najde i je, `věcí` jen je,
     `překvapení` jen balíčky překvapení (`bs`); balíček bez překvapení najde i jeho obsah, balíček překvapení podle obsahu nikdy.

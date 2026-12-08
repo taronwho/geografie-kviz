@@ -186,14 +186,19 @@ test('balíček karet od Mudrlanta: hledání podle slova balíček a názvu typ
     const all = F.findOf(Nest, 'balíček');
     assert.deepEqual(all.k, ['pack', 'balicek'], 'balíček karet i balíček věcí (blok 68)');
     assert.deepEqual(all.pt, Nest.PACK_TYPES);
-    assert.deepEqual(F.findOf(Nest, 'ligovy').pt, ['liga']);
+    // Názvy podle barvy obalu: vínový, zelený, červený, modrý, zlatý; staré názvy podle místa už nic nenajdou
+    assert.deepEqual(F.findOf(Nest, 'vinovy').pt, ['liga']);
+    assert.deepEqual(F.findOf(Nest, 'Zelený').pt, ['mistr']);
+    assert.deepEqual(F.findOf(Nest, 'červený balíček').pt, ['serie']);
+    assert.deepEqual(F.findOf(Nest, 'modry').pt, ['dnes-serie']);
     assert.deepEqual(F.findOf(Nest, 'ZLATÝ balíček').pt, ['zlata']);
-    assert.deepEqual(F.findOf(Nest, 'dnesnich').pt, ['dnes-serie']);
+    assert.deepEqual(F.findOf(Nest, 'ligovy').pt, []);
+    assert.deepEqual(F.findOf(Nest, 'dnesnich').pt, []);
     assert.deepEqual(F.findOf(Nest, 'kar').k, ['karta', 'pack'], 'karta i balíček karet');
     assert.deepEqual(F.findOf(Nest, 'kalous').pt, []);
     const pack = row({ kind: 'pack', cls: 'karta', payload: { v: 1, p: { t: 'zlata' } }, price: { f: 40 } });
     assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'zlaty')), true);
-    assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'ligovy')), false);
+    assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'vinovy')), false);
     assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'balicek karet')), true);
     assert.equal(F.rowMatches(Nest, pack, F.findOf(Nest, 'kalous')), false);
     assert.equal(F.rowMatches(Nest, row({ kind: 'pack', payload: { v: 1, p: { t: 'drak' } } }), F.findOf(Nest, 'balicek')), false, 'neplatný typ');
@@ -214,10 +219,10 @@ test('balíček věcí od Mudrlanta: hledání podle slova, překvapení jen pod
     assert.deepEqual([F.findOf(Nest, 'překvapení').bs, F.findOf(Nest, 'překvapení').k], [true, []]);
     assert.equal(F.findOf(Nest, 'fénix').bs, false);
     const hit = (r, text) => F.rowMatches(Nest, r, F.findOf(Nest, text));
-    for (const text of ['fénix', 'ohnivé', 'vitamíny', 'mistrovský', 'balíček věcí', 'balicek']) assert.equal(hit(plain, text), true, `bez překvapení: ${text}`);
+    for (const text of ['fénix', 'ohnivé', 'vitamíny', 'zelený balíček', 'balíček věcí', 'balicek']) assert.equal(hit(plain, text), true, `bez překvapení: ${text}`);
     assert.equal(hit(plain, 'překvapení'), false);
     for (const r of [masked, full]) {
-        for (const text of ['fénix', 'ohnivé', 'vitamíny', 'mistrovský', 'kalous']) assert.equal(hit(r, text), false, `překvapení: ${text}`);
+        for (const text of ['fénix', 'ohnivé', 'vitamíny', 'zelený', 'kalous']) assert.equal(hit(r, text), false, `překvapení: ${text}`);
         for (const text of ['překvapení', 'balíček', 'věcí', 'balíček překvapení']) assert.equal(hit(r, text), true, `překvapení: ${text}`);
     }
     assert.equal(hit(row({ ...masked, price: { f: 10, i: { vitaminy: 1 } } }), 'vitamíny'), true, 'předmět v ceně je vidět vždycky');

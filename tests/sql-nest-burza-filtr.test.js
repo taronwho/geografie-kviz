@@ -163,7 +163,8 @@ test('SQL: hledání a Jen co si můžu dovolit v Burze (blok 66)', { skip: !ava
             (null, true, 'mudrlant-p2', 'mudrlant-p2', 'pack', 'karta', '{"v": 1, "p": {"t": "liga"}}', '{"f": 200}', 200)`);
         assert.deepEqual(keys(find(id(2), text('balíček'))), ['pack:liga', 'pack:zlata']);
         assert.deepEqual(keys(find(id(2), text('Zlatý balíček'))), ['pack:zlata']);
-        assert.deepEqual(keys(find(id(2), text('ligovy'))), ['pack:liga']);
+        assert.deepEqual(keys(find(id(2), text('vínový'))), ['pack:liga'], 'název podle barvy obalu');
+        assert.deepEqual(keys(find(id(2), text('ligovy'))), [], 'starý název podle místa nic');
         assert.deepEqual(keys(find(id(2), text('balicek karet'))), ['pack:liga', 'pack:zlata']);
         assert.deepEqual(keys(find(id(2), text('karta'))), ['karta:palena'], 'karta je jen karta');
         assert.deepEqual(keys(find(id(2), { q: true, pt: ['liga'] })), ['pack:liga'], 'typ bez druhu nabídky');

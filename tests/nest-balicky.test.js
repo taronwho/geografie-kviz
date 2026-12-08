@@ -48,7 +48,7 @@ test('koupě balíčku karet na Burze: obyčejný balíček v Hnízdě, podruhé
     assert.deepEqual(r.state.bz[MID], { d: DAY, f: 40 }, 'koupě zapsaná jako ostatní (cena se odečte)');
     assert.ok(r.state.g[`burzak|${MID}`], 'odměna pod pevným klíčem');
     const view = Nest.packView(r.state, key);
-    assert.deepEqual([view.origin, view.title, view.kind, view.topic], ['burza', 'Z Burzy', 'serie', '']);
+    assert.deepEqual([view.origin, view.title, view.from, view.kind, view.topic], ['burza', 'Červený balíček', 'Z Burzy', 'serie', '']);
     assert.ok(view.cards.some(c => c.tier === 'super'), 'pojistka typu: aspoň jeden super vzácný');
     // Podruhé (druhé zařízení, ztracená odpověď) nic
     const again = Nest.marketBuy(r.state, packRow('serie'), DAY, NOW);
@@ -116,7 +116,8 @@ test('dárek Balíček s vejci, kartami a balíčky karet: verze 2, texty, přij
     assert.equal(packKey, `liga|dar-${GID.replace(/-/g, '')}-0`);
     assert.deepEqual(r.got.p, [{ key: packKey, t: 'liga' }]);
     assert.deepEqual(Nest.pendingPacks(r.state), [packKey]);
-    assert.equal(Nest.packView(r.state, packKey).title, 'Dárek od Mudrlanta');
+    assert.equal(Nest.packView(r.state, packKey).title, 'Vínový balíček');
+    assert.equal(Nest.packView(r.state, packKey).from, 'Dárek od Mudrlanta');
     assert.equal(Nest.packView(r.state, packKey).origin, 'dar');
     // Uložení a podruhé nic
     const saved = Nest.parse(JSON.parse(JSON.stringify(r.state)));
@@ -221,7 +222,7 @@ test('HTML: obal, štítek, šance, náhled a dlaždice z dárku', () => {
     assert.match(BalickyUi.oddsHtml(Nest, 'serie'), /aspoň jeden super vzácný tvor/);
     assert.match(BalickyUi.chipHtml(), /data-market-cls="pack"[^>]*>Balíček karet</);
     assert.match(BalickyUi.previewHtml(Nest, 'zlata'), /data-mudr-preview="pack"[\s\S]*Zlatý balíček/);
-    assert.match(BalickyUi.typeSelectHtml(Nest, 'mistr', 'data-x', 'c'), /<option value="mistr" selected>Mistrovský balíček<\/option>/);
+    assert.match(BalickyUi.typeSelectHtml(Nest, 'mistr', 'data-x', 'c'), /<option value="mistr" selected>Zelený balíček<\/option>/);
     for (const html of [odds, BalickyUi.previewHtml(Nest, 'liga'), BalickyUi.ARRIVE]) {
         assert.doesNotMatch(html, /\sstyle="/, 'bez inline stylů (CSP)');
         assert.doesNotMatch(html, /…|\.\.\./);
@@ -264,7 +265,7 @@ test('skládačka balíčku: záložky s počty, přidat a odebrat vejce, kartu,
     assert.equal(full.box.p.length, Nest.BOX_PACK_MAX);
     f = BalicekUi.delFrom({ ...f, box: { ...f.box, p: ['liga', 'zlata', 'serie'] } }, 'p', 1);
     assert.deepEqual(f.box.p, ['liga', 'serie']);
-    assert.match(BalicekUi.chosenHtml(h, 'pack', [{ art: '<i></i>', name: 'Ligový balíček' }], 'x'), /data-box-del-pack="0" aria-label="Odebrat: Ligový balíček"/);
+    assert.match(BalicekUi.chosenHtml(h, 'pack', [{ art: '<i></i>', name: 'Vínový balíček' }], 'x'), /data-box-del-pack="0" aria-label="Odebrat: Vínový balíček"/);
     assert.match(BalicekUi.chosenHtml(h, 'egg', [], 'Nejvýš 5 vajec.'), /data-box-chosen-hint="egg"[^>]*>Nejvýš 5 vajec\.</);
     assert.match(BalicekUi.addRowHtml(h, { key: 'card', pic: '', title: 'Karta', sub: 'x', full: true, label: 'Přidat kartu' }), /data-box-add-card disabled/);
 });

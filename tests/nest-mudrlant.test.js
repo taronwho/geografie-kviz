@@ -239,7 +239,7 @@ test('balíček z Burzy do Hnízda: klíč burzak|<id>, platba, vejce, karta, ba
     assert.equal(key, `liga|burza-${HEX}-0`);
     assert.equal(Nest.packGiftKey('liga', MID, 0), `liga|dar-${HEX}-0`, 'dárek dál pod dar-');
     assert.deepEqual(Nest.pendingPacks(got.state), [key]);
-    assert.equal(Nest.packView(got.state, key).title, 'Z Burzy');
+    assert.equal(Nest.packView(got.state, key).from, 'Z Burzy');
     assert.equal(Nest.stockOf(got.state).feathers - before.feathers, 30 - 40, 'peříčka z balíčku mínus cena');
     const again = Nest.marketBuy(got.state, row, DAY, NOW);
     assert.deepEqual([again.ok, again.fresh, again.state], [true, false, got.state]);

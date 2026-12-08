@@ -131,12 +131,14 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             const { context, tab, problems } = await open({ state: seeded(), colorScheme, motion });
             // Cedulka s balíčkem vpravo nahoře ve scéně
             await tab.waitForSelector('[data-nest-stage] [data-place-switch] [data-action="nest-pack"]');
-            assert.equal(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), 'Balíček karet. Otevřít');
+            // Název podle barvy obalu (liga = vínová), ne podle místa
+            assert.equal(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), 'Vínový balíček. Otevřít');
             await assertFits(tab, 'Hnízdo s cedulkou balíčku');
             await shot(tab, `hnizdo-${colorScheme}`);
             await tab.click('[data-action="nest-pack"]');
             await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
-            assert.match(await tab.textContent('#dialog-overlay [data-pack]'), /Za Mistra v ligové sezóně: listopad 2026/);
+            assert.equal(await tab.textContent('#dialog-title'), 'Vínový balíček');
+            assert.equal(await tab.textContent('#dialog-overlay [data-pack-from]'), 'Za Mistra v ligové sezóně: listopad 2026');
             assert.equal(await tab.$$eval('#dialog-overlay [data-pack] .hn-pack-part img[src="icons/hnizdo/balicek-obal.webp"]', els => els.length), 2, 'horní pruh a tělo obalu');
             assert.equal(await tab.$eval('[data-pack-tear]', el => el.classList.contains('hn-pack-tint-liga')), true, 'barva ligy');
             await assertFits(tab, 'okno balíčku');
@@ -209,7 +211,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
         const packs = { 'liga|2026-11': { d: Nest.addDays(DAY, -2), c: CARDS }, 'zlata|n4': { d: Nest.addDays(DAY, -1), c: ['kalous', 'rousny', 'pustovka', 'kulisek', 'tucnak'] } };
         const { context, tab, problems } = await open({ state: seeded({ where: 'forest', packs }), viewport: { width: 390, height: 780 }, colorScheme: 'dark' });
         await tab.waitForSelector('[data-action="nest-pack"][data-nest-packs="2"]');
-        assert.match(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), /Balíček karet: 2/);
+        assert.match(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), /Balíčky karet: 2/);
         await tab.click('[data-action="nest-pack"]');
         await tab.waitForSelector('[data-pack="liga|2026-11"]', { timeout: 5000 }).catch(() => {});
         await tab.waitForSelector('#dialog-overlay [data-pack]');
@@ -229,6 +231,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
         await tab.click('[data-pack-next]');
         await tab.waitForSelector('#dialog-overlay [data-pack="zlata|n4"]');
         assert.match(await tab.textContent('[data-pack]'), /Ze Zlaté truhly/);
+        assert.equal(await tab.textContent('#dialog-title'), 'Zlatý balíček');
         await tab.click('#dialog-overlay [data-close]');
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         const s = await nestState(tab);
@@ -499,7 +502,8 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
     await t.test('plné mistrovství tématu: po spuštění oslava a balíček v Hnízdě; okno Mistrovství ukazuje balíček u 5 hvězdiček', async () => {
         const learned = { zemepis: Array.from({ length: 300 }, (_, i) => `x${i}`) };
         const { context, tab, problems } = await open({ state: seeded({ packs: null }), entries: { 'mudrlant.learned': JSON.stringify(learned) }, home: true });
-        await tab.waitForFunction(() => /Balíček karet/.test(document.body.textContent), null, { timeout: 15000 });
+        // Oslava: nadpis podle barvy (mistrovství = zelený), odkud balíček je, říká věta
+        await tab.waitForFunction(() => /Zelený balíček[^]*Za plné mistrovství tématu\. Otevřeš ho v Hnízdě/.test(document.body.textContent), null, { timeout: 15000 });
         await tab.waitForFunction(() => Object.keys((JSON.parse(localStorage.getItem('mudrlant.hnizdo')).bal) || {}).includes('mistr|zemepis'));
         const s = await nestState(tab);
         assert.deepEqual(Nest.pendingPacks(s), ['mistr|zemepis']);
@@ -508,7 +512,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
         await tab.click('[data-open-mastery-all]');
         await tab.click('[data-mastery="zemepis"]');
         await tab.waitForSelector('#dialog-overlay [data-mastery-pack] .hn-pack-tint-mistr img');
-        assert.match(await tab.textContent('#dialog-overlay [data-mastery-info]'), /balíček karet do Hnízda/);
+        assert.match(await tab.textContent('#dialog-overlay [data-mastery-info]'), /Zelený balíček do Hnízda/);
         await assertFits(tab, 'Mistrovství tématu s balíčkem');
         await shot(tab, 'mistrovstvi');
         assert.deepEqual(problems, []);

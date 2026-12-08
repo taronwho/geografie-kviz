@@ -3,9 +3,21 @@
 Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hráč jednoho vybere a dostane jeho vejce. Logika `nest.js`
 (oddíl „Balíček karet“), HTML `nest-pack.js`, průběh okna `nest-ui.js` (`openPack`), styly `src/input.css` (`.hn-pack*`).
 
+- **Název podle barvy** (8. 12. 2026): balíčky se jmenují podle barvy obalu, ne podle místa, kde se dají získat: za ligovou
+  sezónu **Vínový balíček**, za mistrovství tématu **Zelený balíček**, za 365 dní Kvízu dne **Červený balíček**, za 365 dní
+  Dnešních otázek **Modrý balíček**, ze Zlaté truhly **Zlatý balíček** (`nest-karty.js` `PACK_NAMES`, totéž `Nest.PACK_TYPE_NAMES`
+  a `Nest.packTypeName` na Burze a Od Mudrlanta). Interní klíče typů (`liga`, `mistr`, `serie`, `dnes-serie`, `zlata`), uložené
+  balíčky, klíče odměn a server se nemění. `Nest.packView` vrací `title` (název podle barvy) a `from` (odkud balíček je:
+  `PACK_KINDS`, u balíčků od Mudrlanta „Z Burzy“ či „Dárek od Mudrlanta“). Název je nadpis okna balíčku, nápis nad obalem je
+  podtitul odkud (`data-pack-from`, „Za Mistra v ligové sezóně: listopad 2026“, „Za plné mistrovství tématu: Zeměpis“). Oslava
+  má nadpis podle barvy a první větu odkud („Za Mistra v ligové sezóně. Otevřeš ho v Hnízdě…“), Zlatá truhla „Zlatý balíček“
+  a „Ze Zlaté truhly.“; cedulka v Hnízdě „Vínový balíček. Otevřít“ (u více balíčků „Balíčky karet: 2“), okno Mistrovství tématu
+  „a Zelený balíček do Hnízda“, Ligové sezóny „Mistr: Vínový balíček“ (`app.js` `packName`). Hledání na Burze najde nové názvy
+  (vínový, zelený, červený, modrý, zlatý), staré názvy podle místa už nic.
+
 - **Za co** (každý klíč jen jednou, i na více zařízeních):
   - ligová sezóna, ve které hráč došel až na Mistra (celá cesta lig), klíč `liga|RRRR-MM`; za každou takovou skončenou sezónu jeden;
-    okno Ligové sezóny ukazuje ikonku balíčku u Mistra a v nadpisu „Mistr: balíček karet“ (`league-seasons.js` `packMonths`, `h.pack`);
+    okno Ligové sezóny ukazuje ikonku balíčku u Mistra a v nadpisu „Mistr: Vínový balíček“ (`league-seasons.js` `packMonths`, `h.pack`, `h.packName`);
   - plné mistrovství tématu (5 hvězdiček), klíč `mistr|<téma>`, navíc k odznaku; v okně Mistrovství tématu u 5 hvězdiček;
   - 365 dní série Kvízu dne (`serie|365`) a zvlášť Dnešních otázek (`dnes-serie|365`), navíc k super vzácnému vejci; v takovém
     balíčku je jistě aspoň jeden super vzácný tvor (`PACK_MIN`);
@@ -13,7 +25,7 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
     Truhla Mudrlanta balíček nedává.
 - **Udělení**: jen s rozehraným Hnízdem (jako ostatní odměny). Mistrovství a ligu kontroluje `app.js` `nestPacks()` po každé hře,
   po načtení ligových sezón a chvíli po spuštění; podmínka trvá, takže kdo Hnízdo začne později, balíček dostane potom. Nový
-  balíček oslaví karta „Balíček karet“ s obrázkem obalu.
+  balíček oslaví karta s názvem podle barvy („Vínový balíček“) a obrázkem obalu.
 - **Karty**: pět různých druhů losovaných při udělení ze semínka hráče a klíče (`packCards`): vzácnost 60 % běžný, 32 % vzácný, 8 %
   super vzácný tvor (legendární jen s `LEGEND_CHANCE`), aspoň jeden vzácný; super tvor přednostně ten, kterého hráč ještě nemá.
   Sváteční tvorové a druhy bez obrázků nepadají. Karty se uloží, takže se nedají přelosovat.
@@ -34,7 +46,7 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
   docs/OBRAZKY.md oddíl 65, `Pack.PACK_ART`), i v malých ikonkách (`packIcon`: cedulka v Hnízdě, oslava, okna Mistrovství tématu
   a Ligových sezón). Barvu má podle důvodu: celý obrázek včetně Mudrlanta přebarví CSS filtr třídy `.hn-pack-tint-<důvod>` (liga
   vínová = původní, mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá;
-  `Pack.TINTS`). Nápis důvodu nad balíčkem zůstává. Obrázek je v obalu dvakrát (horní pruh a tělo, `clip-path` podél stejné
+  `Pack.TINTS`; podle barvy se balíček i jmenuje). Nápis důvodu nad balíčkem zůstává jako podtitul (`view.from`). Obrázek je v obalu dvakrát (horní pruh a tělo, `clip-path` podél stejné
   klikaté čáry v 10 % výšky pod horním svárem, `Pack.TEAR_LINE`).
   - **Tah** (`nest-ui.js` `openPack` › `bindTear`, pointer events, prst i myš): tah musí začít v horním pásu obalu (do 30 % výšky,
     `TEAR_ZONE`), zleva doprava nebo zprava doleva (směr podle prvních 8 px, `data-pack-rip` r/l). Trhlina roste za prstem

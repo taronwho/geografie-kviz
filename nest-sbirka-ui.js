@@ -836,8 +836,8 @@
         const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
         const packSub = (pv) => {
             const id = pv.key.split('|')[1] || '';
-            // Balíček od Mudrlanta (z Burzy či z dárku): jen typ balíčku
-            if (pv.origin) return Nest.packTypeName ? Nest.packTypeName(pv.kind) : '';
+            // Balíček od Mudrlanta (z Burzy či z dárku): stačí původ, název podle barvy je v nadpisu okna
+            if (pv.origin) return '';
             if (pv.kind === 'mistr') return deps.topicName ? deps.topicName(id) || '' : '';
             if (pv.kind === 'liga' && /^\d{4}-\d{2}$/.test(id)) return `${MONTHS[Number(id.slice(5)) - 1]} ${id.slice(0, 4)}`;
             return '';
@@ -1151,7 +1151,7 @@
                 // Scéna pod oknem hned ukáže nové vejce a cedulku s počtem zbylých balíčků (okno jde zavřít i křížkem)
                 if (isHome(ctl.view) && root() && !ctl.busy) render();
             };
-            overlay = dialog('Balíček karet', Pack.packHtml(pv, packSub(pv)), (event) => {
+            overlay = dialog(pv.title, Pack.packHtml(pv, packSub(pv)), (event) => {
                 // Klepnutí, Enter a mezerník balíček otevřou; klepnutí po tahu (dotrženém i puštěném dřív) se nepočítá
                 if (event.target.closest('[data-pack-tear]')) { if (swallow) { swallow = false; return; } tear(); return; }
                 const flip = event.target.closest('[data-reveal-flip]');
@@ -1185,8 +1185,8 @@
             return Boolean(overlay);
         };
         const packCount = () => { try { return Nest.pendingPacks(load()).length; } catch (error) { return 0; } };
-        const packNews = (state, key) => { const v = Nest.packView(state, key); return v ? { key, title: v.title, kind: v.kind, icon: Pack ? Pack.packIcon(v.kind, 'h-20 w-[3.6rem] -my-4 shrink-0 drop-shadow-lg') : '' } : null; };
-        // Balíček za ligovou sezónu s Mistrem nebo za plné mistrovství tématu (app.js); vrací { key, title, kind, icon } nového, nebo null
+        const packNews = (state, key) => { const v = Nest.packView(state, key); return v ? { key, title: v.title, from: v.from, kind: v.kind, icon: Pack ? Pack.packIcon(v.kind, 'h-20 w-[3.6rem] -my-4 shrink-0 drop-shadow-lg') : '' } : null; };
+        // Balíček za ligovou sezónu s Mistrem nebo za plné mistrovství tématu (app.js); vrací { key, title, from, kind, icon } nového, nebo null
         const grantPack = (ctx = {}) => {
             try {
                 const state = load();

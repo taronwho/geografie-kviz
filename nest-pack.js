@@ -40,8 +40,9 @@
     // Obrázek je v obalu dvakrát: horní pruh a tělo (CSS clip-path podél stejné klikaté čáry pod horním svárem). Pruh se při tahu
     // odchlipuje podle pozice prstu (proměnné --hn-rip, data-pack-rip), trhlina [data-pack-crack] roste za prstem, cáry fólie
     // [data-pack-bits] odletují. Po dotržení pruh odletí, balíček se zatřese a tělo sjede dolů.
+    // Název podle barvy (view.title, Vínový balíček…) je nadpis okna; tady podtitul, odkud balíček je (view.from), a sub (měsíc, téma)
     const packHtml = (view, sub = '') => `<div data-pack="${esc(view.key)}" data-pack-phase="closed" class="flex flex-col items-center gap-2 short:gap-1.5">
-        <p class="hn-ink text-center text-[13px] font-black leading-snug">${esc(view.title)}${sub ? `: ${esc(sub)}` : ''}</p>
+        <p data-pack-from class="hn-ink text-center text-[13px] font-black leading-snug">${esc(view.from || view.title)}${sub ? `: ${esc(sub)}` : ''}</p>
         <div class="hn-card-clip flex w-full justify-center">
             <button type="button" data-pack-tear aria-label="Roztrhnout balíček" class="hn-pack ${tint(view.kind)} relative aspect-[40/63] h-[min(46vh,21rem)] short:h-[min(42vh,19rem)]">
                 <span class="hn-pack-glow" aria-hidden="true"></span>

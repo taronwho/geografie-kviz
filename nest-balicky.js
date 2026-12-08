@@ -11,18 +11,13 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addPack, Cards, clone, COLORS, ensureSeed, fail, grant, has, isObject, isPaintSp, LEGEND_CHANCE, OWL_FORMS, PACK_MIN, PACK_ODDS,
-        PACK_SIZE, packPool, packTier
+        addPack, Cards, clone, COLORS, ensureSeed, fail, grant, has, isObject, isPaintSp, LEGEND_CHANCE, OWL_FORMS, PACK_MIN, PACK_NAMES,
+        PACK_ODDS, PACK_SIZE, packPool, packTier
     } = ctx;
-    // Typy balíčků (stejné jako důvody balíčků v nest-karty.js PACK_KINDS) a jejich názvy na Burze a v okně Od Mudrlanta
+    // Typy balíčků (stejné jako důvody balíčků v nest-karty.js PACK_KINDS) a jejich názvy podle barvy obalu (nest-karty.js PACK_NAMES:
+    // Vínový, Zelený, Červený, Modrý a Zlatý balíček) na Burze, v okně Od Mudrlanta i v Hnízdě
     const PACK_TYPES = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata'];
-    const PACK_TYPE_NAMES = {
-        liga: 'Ligový balíček',
-        mistr: 'Mistrovský balíček',
-        serie: 'Balíček Kvízu dne',
-        'dnes-serie': 'Balíček Dnešních otázek',
-        zlata: 'Zlatý balíček'
-    };
+    const PACK_TYPE_NAMES = PACK_NAMES;
     const isPackType = (t) => PACK_TYPES.includes(t);
     const packTypeName = (t) => PACK_TYPE_NAMES[t] || 'Balíček karet';
     // Nabídka na Burze: { "v": 1, "p": { "t": typ } }, kind 'pack', cls 'karta' (filtr Karty)

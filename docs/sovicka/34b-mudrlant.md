@@ -123,15 +123,15 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
   na Burze balíčky karet a do dárku Balíček ať jde dát i vejce a karty; hráč ať vidí, jaká je šance na kartu). Logika
   `nest-balicky.js` (část `nest.js`), HTML `nest-balicky-ui.js` (část `nest-ui.js`).
   - **Balíček karet na Burze** (druh nabídky `pack`, jen od Mudrlanta): Od Mudrlanta › Burza › **Balíček karet** (do bloku 68
-    jen Balíček), výběr typu (Ligový,
-    Mistrovský, Balíček Kvízu dne, Balíček Dnešních otázek, Zlatý; `Nest.PACK_TYPES`, názvy `PACK_TYPE_NAMES`), náhled s obalem
+    jen Balíček), výběr typu (od 8. 12. 2026 podle barvy obalu: Vínový, Zelený, Červený, Modrý a Zlatý balíček, dřív podle místa;
+    `Nest.PACK_TYPES`, názvy `PACK_TYPE_NAMES` = `nest-karty.js` `PACK_NAMES`, oddíl [32](32-balicek-karet.md)), náhled s obalem
     (`nest-pack.js` `packIcon`) a cena jako u ostatních (pevná bez časového omezení či dražba). Obsah `{ "v": 1, "p": { "t": typ } }`,
     `cls` je `karta` (filtr vzácnosti Karta ho ukáže). Na Burze má vlastní řádek s obalem, štítkem **Balíček karet** a názvem typu;
-    hledání najde `balíček` (všechny typy) i název typu (`ligový`, `zlatý`), Jen co si můžu dovolit platí beze změny. Hráči
+    hledání najde `balíček` (všechny typy) i název typu (`vínový`, `zlatý`), Jen co si můžu dovolit platí beze změny. Hráči
     balíček karet prodat nemůžou (`MARKET_KINDS` beze změny, `social.js` ho z Vystavit odmítne).
   - **Koupě a dražba**: kupující dostane obyčejný balíček karet (`Nest.packMarketIn` z `marketBuy`, i při vyrovnání vyhrané dražby
     `reconcileMarket`): klíč `<typ>|burza-<id nabídky bez pomlček>`, odměna `burzak|<id>` (podruhé nic), záznam `bz` jako u jiných
-    koupí. V Hnízdě ho otevře jako každý jiný (5 karet do Sbírky karet, jedno vejce si vybere), podtitul „Z Burzy“ a název typu.
+    koupí. V Hnízdě ho otevře jako každý jiný (5 karet do Sbírky karet, jedno vejce si vybere), nadpis podle barvy (název typu) a podtitul „Z Burzy“.
     Okno Koupit? i Přihodit říká „Balíček karet přijde do Hnízda. Všech 5 karet přibude do Sbírky karet, jednoho tvora si vybereš
     jako vejce.“ (bez věty o 7 dnech: balíček se dál neprodává).
   - **Šance v balíčku**: rozbalovací řádek (`<details>`, rozbalení se pamatuje do zavření okna) v náhledu Od Mudrlanta › Burza ›

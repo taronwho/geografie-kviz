@@ -526,7 +526,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         const o = json(offer(id(1), 'pack', Nest.packBuild('serie').payload, { f: 40, i: { mech: 2 } }, 'fixed', null, 'Balíček na zkoušku'));
         assert.deepEqual([o.kind, o.cls, o.seller, o.system, o.payload, o.ends_at, 'card' in o], ['pack', 'karta', 'Mudrlant', true, { v: 1, p: { t: 'serie' } }, null, false]);
         assert.equal(q(`select card is null from nest_market where id = '${o.id}'`), 't');
-        assert.deepEqual(Nest.marketView(o.payload, o.kind), { kind: 'pack', cls: 'karta', pack: 'serie', title: 'Balíček Kvízu dne', special: '' });
+        assert.deepEqual(Nest.marketView(o.payload, o.kind), { kind: 'pack', cls: 'karta', pack: 'serie', title: 'Červený balíček', special: '' });
         assert.ok(list(id(4), 'karta').rows.some(r => r.id === o.id), 've filtru Karty');
         assert.ok(!list(id(4), 'super').rows.some(r => r.id === o.id));
         nest(id(4), { base: { f: 3000, i: { mech: 5 } }, c: {} });
@@ -541,7 +541,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         const r = Nest.reconcileMarket(Nest.emptyState(), mine(id(4)), today);
         const key = `serie|burza-${o.id.replace(/-/g, '')}`;
         assert.ok(Nest.pendingPacks(r.state).includes(key), 'balíček karet čeká v Hnízdě');
-        assert.equal(Nest.packView(r.state, key).title, 'Z Burzy');
+        assert.equal(Nest.packView(r.state, key).from, 'Z Burzy');
         assert.equal(Nest.reconcileMarket(r.state, mine(id(4)), today).changed, false, 'podruhé nic');
         assert.deepEqual(json(as(id(4), 'select nest_market_history(0)')).rows.filter(h => h.id === o.id).map(h => [h.role, h.who, h.kind]), [['bought', 'Mudrlant', 'pack']]);
         // Dražba: příhoz, vyhodnocení, vítěz dostane balíček
@@ -617,10 +617,10 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         denied(as(id(6), `select nest_market_find('balicek', 0, '{}')`), /Neplatná vzácnost/);
         // Hledání: fénix ani ohnivé vejce, vitamíny, typ balíčku karet překvapení nenajde, balíček bez překvapení podle obsahu ano
         const ids = (text) => find(id(6), text).rows.map(r => r.id);
-        for (const text of ['fénix', 'ohnivé', 'ligový', 'zlatý pamlsek']) {
+        for (const text of ['fénix', 'ohnivé', 'vínový', 'zlatý pamlsek']) {
             assert.ok(!ids(text).includes(s.id), `${text}: překvapení podle obsahu ne`);
         }
-        for (const text of ['fénix', 'ohnivé', 'mistrovský', 'zlatý pamlsek']) assert.ok(ids(text).includes(p.id), `${text}: balíček bez překvapení podle obsahu`);
+        for (const text of ['fénix', 'ohnivé', 'zelený', 'zlatý pamlsek']) assert.ok(ids(text).includes(p.id), `${text}: balíček bez překvapení podle obsahu`);
         assert.ok(ids('vitamíny').includes(p.id), 'předmět v ceně');
         assert.ok(!ids('vitamíny').includes(s.id), 'předmět v překvapení ne');
         assert.deepEqual([ids('překvapení').includes(s.id), ids('překvapení').includes(p.id)], [true, false]);
@@ -650,7 +650,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.deepEqual(Object.values(got.state.c).map(c => [c.w, c.eg.s]), [['sklad', 'ohnive']]);
         assert.deepEqual(got.state.sb[Nest.boxCardKey(s.id, 0)], { ...fenixCard, d: today });
         assert.deepEqual(Nest.pendingPacks(got.state), [Nest.packGiftKey('liga', s.id, 0, 'burza')]);
-        assert.equal(Nest.packView(got.state, Nest.packGiftKey('liga', s.id, 0, 'burza')).title, 'Z Burzy');
+        assert.equal(Nest.packView(got.state, Nest.packGiftKey('liga', s.id, 0, 'burza')).from, 'Z Burzy');
         assert.equal(Nest.marketBuy(got.state, bought, today).fresh, false, 'podruhé nic');
         const synced = Nest.reconcileMarket(Nest.emptyState(), mine(id(3)), today);
         assert.ok(synced.changed);

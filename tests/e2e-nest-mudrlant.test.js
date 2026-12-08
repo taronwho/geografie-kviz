@@ -813,7 +813,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             // Nabídky: obal balíčku, název typu, štítek Balíček karet a Od Mudrlanta
             await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_PACK}"] .hn-pack-icon`);
             assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_PACK}"]`), /Zlatý balíček[^]*Balíček karet[^]*Od Mudrlanta/);
-            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_PACK_AUC}"]`), /Balíček Kvízu dne[^]*Balíček karet/);
+            assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_PACK_AUC}"]`), /Červený balíček[^]*Balíček karet/);
             await assertFits(tab, `${label}: Nabídky s balíčky karet`);
             await noDots(tab, `${label}: Nabídky s balíčky karet`);
             await shot(tab, `nabidky-balicky-${sfx}`);
