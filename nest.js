@@ -27,7 +27,7 @@
     // Části logiky po tématech (každá má create(ctx) a volá se níž na místě, kde kód dřív byl; výstupy jsou dál v API Nest.*):
     // karty a sbírka (nest-karty.js), Tržnice (nest-trznice.js), Soví les (nest-les.js), výměny a Burza (nest-vymeny.js),
     // balíčky karet od Mudrlanta (nest-balicky.js), stavba dalších hnízd (nest-stavba.js), páry v lese, rodokmen a návštěvy rodičů
-    // (nest-par.js), upozornění při problému (nest-upozorneni.js)
+    // (nest-par.js), upozornění při problému (nest-upozorneni.js), rodné jméno a zvykání na nové jméno (nest-jmeno.js)
     const Karty = typeof module === 'object' && module.exports ? require('./nest-karty.js') : root.MudrlantNestKarty;
     const Trznice = typeof module === 'object' && module.exports ? require('./nest-trznice.js') : root.MudrlantNestTrznice;
     const Les = typeof module === 'object' && module.exports ? require('./nest-les.js') : root.MudrlantNestLes;
@@ -39,6 +39,8 @@
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
     const Par = typeof module === 'object' && module.exports ? require('./nest-par.js') : root.MudrlantNestPar;
     const Upozorneni = typeof module === 'object' && module.exports ? require('./nest-upozorneni.js') : root.MudrlantNestUpozorneni;
+    // Rodné jméno a zvykání dospělého na nové jméno (nest-jmeno.js, docs/sovicka/40-rodne-jmeno.md)
+    const Jmeno = typeof module === 'object' && module.exports ? require('./nest-jmeno.js') : root.MudrlantNestJmeno;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
@@ -685,6 +687,8 @@
         if (isDay(raw.mk)) out.mk = raw.mk;
         // Oddíl 37 (páry): pr = partner a den vzniku páru, vj = den posledního vejce či adopce, rd = rodokmen vejce z páru a adopce
         cleanPar(raw, out);
+        // Oddíl 40: rn = rodné jméno, nz = zvykání dospělého na nové jméno (nest-jmeno.js cleanJmeno)
+        cleanJmeno(raw, out);
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -1356,6 +1360,8 @@
                 if (addCreature(state, eggId, newCreature(eggSpec(ensureSeed(state), eggId, 'bezne'), today, 'sklad', now))) events.push({ kind: 'new-egg', id: eggId, where: 'sklad' });
             }
         }
+        // Oddíl 40: rodné jméno v den dospění, přepnutí jména po zvykání (nest-jmeno.js)
+        settleJmena(state, today, events);
         resolveNest(state, today, now);
         keepAlbum(state);
         settleSkills(state, today, events, migrate);
@@ -1495,15 +1501,7 @@
         ensureSkills(state, id, c, today, false);
         return { state, ok: true, id, sleep: Boolean(gift), sign: signOf(c) };
     };
-    const rename = (input, id, name, now = Date.now()) => {
-        const state = clone(input);
-        const c = state.c[id];
-        const clean = cleanName(name);
-        if (!c || !c.hatched || !clean) return fail(input, 'Jméno nejde uložit.');
-        c.name = clean;
-        c.nameAt = now;
-        return { state, ok: true };
-    };
+    // Přejmenování (rename, cancelRename) je v nest-jmeno.js: mládě hned, dospělý si 14 dní zvyká (oddíl 40)
     const pet = (input, id, today) => {
         const state = clone(input);
         const c = state.c[id];
@@ -2019,6 +2017,10 @@
         rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
     });
+    // Rodné jméno a zvykání dospělého na nové jméno (docs/sovicka/40-rodne-jmeno.md; nest-jmeno.js)
+    const { JMENO_DNY, cancelRename, cleanJmeno, devNameNow, mergeJmeno, nameInfo, rename, settleJmena } = Jmeno.create({
+        addDays, cleanName, clone, dayNum, fail, isAdult, isDay, isObject, pragueDayOf: (...args) => pragueDayOf(...args)
+    });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
     const unionDays = (a, b, max) => [...new Set([...a, ...b])].sort().slice(-max);
     const maxMap = (a, b) => { const out = { ...a }; for (const [k, v] of Object.entries(b)) out[k] = maxDay(out[k], v); return out; };
@@ -2125,6 +2127,8 @@
         }
         // Oddíl 37: pár, poslední vejce a rodokmen (nest-par.js mergePar)
         mergePar(x, y, out);
+        // Oddíl 40: jméno, zvykání a rodné jméno (nest-jmeno.js mergeJmeno)
+        mergeJmeno(x, y, out);
         return out;
     };
     const merge = (left, right, today = '', now = Date.now()) => {
@@ -2343,6 +2347,8 @@
             // Oddíl 23: jiskry po dnech a začátek počítání
             if (c.sk) c.sk = Object.fromEntries(Object.entries(c.sk).map(([day, v]) => [shift(day), v]));
             if (c.skd) c.skd = shift(c.skd);
+            // Oddíl 40: zvykání na nové jméno běží s posunutým časem
+            if (c.nz) c.nz = { ...c.nz, d: shift(c.nz.d) };
         }
         if (state.act) state.act = Object.fromEntries(Object.entries(state.act).map(([day, row]) => [shift(day), row]));
         for (const key of ['ptd', 'gdd', 'tl']) if (state[key]) state[key] = shift(state[key]);
@@ -3491,6 +3497,8 @@
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
+        // Oddíl 40: rodné jméno a zvykání dospělého na nové jméno
+        JMENO_DNY, cancelRename, nameInfo, devNameNow,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
