@@ -37,11 +37,13 @@
     const hex = (id) => String(id || '').toLowerCase().replace(/[^0-9a-f]/g, '');
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
     const packMarketKey = (t, id) => `${t}|burza-${hex(id)}`;
-    const packGiftKey = (t, gid, n) => `${t}|dar-${hex(gid)}-${n}`;
-    // Odkud balíček je: 'burza' (koupený), 'dar' (od Mudrlanta v dárku), jinak '' (odměna ve hře)
+    // Balíček karet z balíčku od Mudrlanta: z dárku <typ>|dar-<id dárku>-<pořadí>, z balíčku koupeného na Burze (blok 68)
+    // <typ>|burza-<id nabídky>-<pořadí>
+    const packGiftKey = (t, gid, n, where = 'dar') => `${t}|${where === 'burza' ? 'burza' : 'dar'}-${hex(gid)}-${n}`;
+    // Odkud balíček je: 'burza' (koupený, i v balíčku z Burzy), 'dar' (od Mudrlanta v dárku), jinak '' (odměna ve hře)
     const packOrigin = (key) => {
         const id = String(key || '').split('|')[1] || '';
-        return /^burza-[0-9a-f]{32}$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
+        return /^burza-[0-9a-f]{32}(-[0-9])?$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
     };
     // Koupě či vyhraná dražba balíčku (až po potvrzení serveru, Nest.marketBuy): balíček do Hnízda pod pevným klíčem odměny
     // burzak|<id nabídky>, podruhé (druhé zařízení, ztracená odpověď) nic. Vrací { state, ok, id: '', fresh, pack: klíč balíčku }
@@ -58,11 +60,12 @@
         grant(state, key, today, {});
         return { state, ok: true, id: '', fresh: true, pack };
     };
-    // Balíčky karet z dárku od Mudrlanta (state je už kopie): typy po pořadí, vrací [{ key, t }]
-    const packGiftIn = (state, types, gid, today) => {
+    // Balíčky karet z balíčku od Mudrlanta (state je už kopie): typy po pořadí, where = 'dar' (dárek) či 'burza' (koupený na Burze),
+    // vrací [{ key, t }]
+    const packGiftIn = (state, types, gid, today, where = 'dar') => {
         const seed = types.length ? ensureSeed(state) : '';
         return types.map((t, n) => {
-            const key = packGiftKey(t, gid, n);
+            const key = packGiftKey(t, gid, n, where);
             addPack(state, seed, key, today);
             return { key, t };
         });
