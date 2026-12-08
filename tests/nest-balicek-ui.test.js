@@ -81,3 +81,21 @@ test('výběr předmětů do ceny na Burze: všechny předměty po skupinách, n
     assert.ok(Nest.cleanPrice({ f: 1, i: items }), 'co výběr složí, projde cleanPrice');
     assert.doesNotMatch(full.replace(/<[^>]+>/g, ' '), /…|\.\.\./);
 });
+
+test('blok 68: balíček na Burze: nadpis okna rozbalení, obsah v Koupit? jako dlaždice, náhled se zaškrtávátkem Balíček překvapení', () => {
+    // Okno rozbalení po koupi či vyhrané dražbě má vlastní nadpis, jinak dárkový
+    assert.match(Ui.unwrapHtml(h, { box: { f: 5, i: {} }, got: { f: 5, i: {} }, open: false, head: 'Balíček z Burzy je tvůj' }), /data-box-head[^>]*>Balíček z Burzy je tvůj</);
+    assert.match(Ui.unwrapHtml(h, { box: { f: 5, i: {} }, got: { f: 5, i: {} }, open: false }), /data-box-head[^>]*>Mudrlant ti posílá balíček</);
+    // Obsah bez překvapení: peříčka a věci jako dlaždice s počtem, slovy pro čtečku; prázdný (překvapení) nic
+    const tiles = Ui.contentsHtml(h, { f: 20, i: { brouci: 5, vitaminy: 1 }, e: [], k: [], p: [] }, 'abcdef01-2345-4678-89ab-cdef01234567');
+    assert.match(tiles, /data-box-contents aria-label="Uvnitř: 6 věcí a 20 peříček"/);
+    assert.deepEqual([...tiles.matchAll(/data-box-tile="([^"]+)"/g)].map(m => m[1]).sort(), ['brouci', 'f', 'vitaminy']);
+    assert.match(tiles, /20×/);
+    assert.equal(Ui.contentsHtml(h, null, 'abcdef01-2345-4678-89ab-cdef01234567'), '');
+    // Náhled na Burze: místo názvu zaškrtávátko (head), věta pod obsahem (foot), Překvapení jen ikonou s popiskem
+    const market = Ui.previewHtml(h, { f: 5, i: {} }, '', { head: '<label data-mudr-surprise>Balíček překvapení</label>', foot: '<span data-mudr-surprise-hint>Obsah nebude na Burze vidět</span>' });
+    assert.match(market, /data-mudr-surprise>Balíček překvapení[^]*5 peříček[^]*Obsah nebude na Burze vidět[^]*data-box-surprise aria-label="Překvapení: náhodný obsah"/);
+    assert.doesNotMatch(market, /data-box-title/);
+    assert.match(Ui.previewHtml(h, { f: 5, i: {} }), /data-box-title[^>]*>Balíček od Mudrlanta<[^]*Překvapení<\/button>/);
+    for (const html of [tiles, market]) assert.doesNotMatch(html, /style=/);
+});

@@ -168,6 +168,10 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   - **Balíčky karet od Mudrlanta (blok 67)**: hledání `balíček` najde všechny balíčky karet (druh `pack`), název typu (`ligový`,
     `zlatý balíček`) jen ten typ (`pt`). Řádek nabídky má obal balíčku, štítek Balíček karet a název typu; okna Koupit?
     a Přihodit mají rozbalovací **Šance v balíčku**. Podrobně v [34b](34b-mudrlant.md).
+  - **Balíčky věcí od Mudrlanta (blok 68)**: jen ve filtru Vše (vzácnost by prozradila obsah). `balíček` najde i je, `věcí` jen je,
+    `překvapení` jen balíčky překvapení (`bs`); balíček bez překvapení najde i jeho obsah, balíček překvapení podle obsahu nikdy.
+    Jen co si můžu dovolit beze změny. Koupě a příhoz posílají verzi nabídky (`p_rev`), upravená nabídka = „Nabídka se mezitím
+    změnila.“ a Burza se načte znovu. Podrobně v [34b](34b-mudrlant.md).
 - **Cena z jakýchkoli předmětů (7. 12. 2026, SQL blok 64)**: přání hráče „V burze by mělo jít zadat jakýkoliv předmět, který hráč
   může požadovat za nabídnutého tvora.“ Dřív šlo k peříčkům chtít jen 8 věcí (větvičky, mech, vlna, lékárnička, zlatý pamlsek,
   vitamíny, teplý kámen, hlídací babička) a nejvýš 3 druhy.

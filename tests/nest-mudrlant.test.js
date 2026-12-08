@@ -196,3 +196,92 @@ test('balíček: náhled jen od Mudrlanta, přijetí do zásoby, podruhé nic, s
     const synced = Nest.reconcileGifts(player(), { in: [], back: [], out: [], got: [{ ...system('balicek', payload), status: 'claimed' }] }, DAY, NOW);
     assert.equal(Nest.stockOf(synced.state).items.vitaminy, 3, 'druhé zařízení si balíček doplní');
 });
+
+// ----- Blok 68: balíček věcí od Mudrlanta na Burze (i balíček překvapení) a úprava vystavené nabídky -----
+const MID = '5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+const HEX = MID.replace(/-/g, '');
+const fenixEgg = () => Nest.mudrlantBuild({ kind: 'egg', s: 'ohnive', ec: 'kremova' }, DAY).payload.c;
+const boxRaw = () => ({ f: 30, i: { vitaminy: 2 }, e: [fenixEgg()], k: [{ sp: 'fenix', s: 'zlato' }], p: ['liga'] });
+const offerRow = (payload, extra = {}) => ({ id: MID, kind: 'balicek', cls: 'balicek', mode: 'fixed', status: 'sold', price: { f: 40 }, payload, seller: 'Mudrlant', system: true, creature: 'mudrlant-5a1b2c3d4e5f', rev: 0, ...extra });
+
+test('balíček na Burze: příznak překvapení, náhled nabídky, skrytý obsah', () => {
+    const plain = Nest.boxBuild(boxRaw());
+    const surprise = Nest.boxBuild(boxRaw(), true);
+    assert.equal('s' in plain.payload, false);
+    assert.deepEqual(surprise.payload, { ...plain.payload, s: 1 });
+    assert.deepEqual([Nest.boxSurpriseOf(surprise.payload), Nest.boxSurpriseOf(plain.payload), Nest.boxSurpriseOf({ v: 1, s: true })], [true, false, false]);
+    // Správce (celý obsah) i hráč (jen { v: 1, s: 1 }) vidí stejný název a obrázek; obsah slovy jen bez skrytí
+    const admin = Nest.marketView(surprise.payload, 'balicek');
+    assert.deepEqual([admin.kind, admin.cls, admin.title, admin.surprise, admin.text], ['balicek', 'balicek', Nest.BOX_SURPRISE_TITLE, true, '2 věci, 1 vejce, 1 karta, 1 balíček karet a 30 peříček']);
+    assert.deepEqual(Nest.marketView({ v: 1, s: 1 }, 'balicek'), { kind: 'balicek', cls: 'balicek', box: null, surprise: true, title: 'Balíček překvapení', text: '', special: '' });
+    const open = Nest.marketView(plain.payload, 'balicek');
+    assert.deepEqual([open.title, open.surprise, open.box.e.length, open.box.k, open.box.p], [Nest.BOX_TITLE, false, 1, [{ sp: 'fenix', s: 'zlato' }], ['liga']]);
+    for (const bad of [{ v: 1 }, { v: 1, b: {} }, { v: 1, s: 1, b: 'x' }, { v: 3, b: { f: 5 } }, null, { v: 1, s: 2 }]) assert.equal(Nest.marketView(bad, 'balicek'), null, JSON.stringify(bad));
+    // Překvapení se v aplikaci nepřipíše naslepo: bez obsahu od serveru se nic nepřidá ani nezaplatí
+    assert.equal(Nest.marketBuy(player(), offerRow({ v: 1, s: 1 }), DAY, NOW).ok, false);
+    assert.ok(Nest.canBuy(player(), offerRow({ v: 1, s: 1 }, { status: 'open' }), DAY).ok, 'cena je veřejná, koupit jde');
+});
+
+test('balíček z Burzy do Hnízda: klíč burzak|<id>, platba, vejce, karta, balíček karet Z Burzy, podruhé nic', () => {
+    const row = offerRow(Nest.boxBuild(boxRaw(), true).payload);
+    const before = Nest.stockOf(player());
+    const got = Nest.marketBuy(player(), row, DAY, NOW);
+    assert.ok(got.ok && got.fresh, got.reason);
+    assert.equal(got.key, `burzak|${MID}`);
+    assert.ok(got.state.g[`burzak|${MID}`]);
+    assert.deepEqual(got.state.bz[MID], { d: DAY, f: 40 });
+    assert.equal(got.state.g[`vym|${MID}`], undefined, 'není to dárek');
+    assert.deepEqual([got.got.e.length, got.got.k.length, got.got.p.length, got.got.f, got.got.i], [1, 1, 1, 30, { vitaminy: 2 }]);
+    const egg = got.state.c[got.got.e[0].id];
+    assert.deepEqual([egg.w, egg.eg.s, egg.hatched], ['sklad', 'ohnive', '']);
+    assert.deepEqual(got.state.sb[Nest.boxCardKey(MID, 0)], { sp: 'fenix', s: 'zlato', d: DAY });
+    const key = Nest.packGiftKey('liga', MID, 0, 'burza');
+    assert.equal(key, `liga|burza-${HEX}-0`);
+    assert.equal(Nest.packGiftKey('liga', MID, 0), `liga|dar-${HEX}-0`, 'dárek dál pod dar-');
+    assert.deepEqual(Nest.pendingPacks(got.state), [key]);
+    assert.equal(Nest.packView(got.state, key).title, 'Z Burzy');
+    assert.equal(Nest.stockOf(got.state).feathers - before.feathers, 30 - 40, 'peříčka z balíčku mínus cena');
+    const again = Nest.marketBuy(got.state, row, DAY, NOW);
+    assert.deepEqual([again.ok, again.fresh, again.state], [true, false, got.state]);
+    assert.deepEqual(again.got.k, got.got.k);
+    // Druhé zařízení: srovnání se serverem obsah doplní a vrátí ho pro okno rozbalení; podruhé nic
+    const r = Nest.reconcileMarket(player(), { mine: [], bought: [row], bids: [] }, DAY, NOW);
+    assert.deepEqual([r.changed, r.bought, r.boxes.length, r.boxes[0].mode, r.boxes[0].surprise, r.boxes[0].got.e.length], [true, 1, 1, 'fixed', true, 1]);
+    const r2 = Nest.reconcileMarket(r.state, { mine: [], bought: [row], bids: [] }, DAY, NOW);
+    assert.deepEqual([r2.changed, r2.boxes.length], [false, 0]);
+    // Vyhraná dražba: připíše se při srovnání (mode auction, cena = příhoz)
+    const won = Nest.reconcileMarket(player(), { mine: [], bought: [{ ...row, mode: 'auction', price: { f: 55 } }], bids: [] }, DAY, NOW);
+    assert.deepEqual([won.won, won.boxes[0].mode, won.state.bz[MID].f], [1, 'auction', 55]);
+    // Neplatný obsah: nic se nepřipíše, nic se nezaplatí
+    assert.equal(Nest.marketBuy(player(), offerRow({ v: 2, b: { e: [{ eg: { s: 'drak' } }] } }), DAY, NOW).ok, false);
+});
+
+test('úprava nabídky: skládačka předvyplněná z obsahu (mudrlantForm) složí stejný obsah', () => {
+    const egg = Nest.mudrlantForm('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous' }, DAY).payload);
+    assert.deepEqual(egg, { form: { kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous' }, box: null, surprise: false });
+    assert.equal(Nest.mudrlantForm('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }, DAY).payload).form.sp, '', 'druh podle vejce');
+    const adult = Nest.mudrlantForm('tvor', Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'mesicni', name: 'Pírko', card: 'zlato', pose: { e: 'm' } }, DAY).payload);
+    assert.deepEqual(adult.form, { kind: 'tvor', sp: 'kalous', ec: 'kremova', col: 'mesicni', phase: 4, name: '', card: 'zlato', pose: 'm' }, 'jméno se na burze nepřenáší');
+    for (const phase of [1, 2, 3, 4]) {
+        const young = Nest.mudrlantForm('mlady', Nest.mudrlantBuild({ kind: 'mlady', sp: 'sycek', phase, card: 'list' }, DAY).payload);
+        assert.deepEqual([young.form.phase, young.form.card, young.form.sp], [phase, 'list', 'sycek'], `fáze ${phase}`);
+    }
+    const card = Nest.mudrlantForm('karta', Nest.mudrlantBuild({ kind: 'karta', sp: 'kalous', col: 'mesicni', card: 'zlato', pose: { a: 's' } }, DAY).payload);
+    assert.deepEqual(card.form, { kind: 'karta', sp: 'kalous', col: 'mesicni', card: 'zlato', pose: 's' });
+    // Skládačka z formuláře složí stejný obsah (póza z výběru jako v okně: oči e, moment a)
+    const pose = (id) => (id === 'm' || id === 'z' ? { e: id } : id ? { a: id } : {});
+    for (const [kind, raw] of [['egg', { kind: 'egg', s: 'supinate', ec: 'kremova' }], ['karta', { kind: 'karta', sp: 'sycek', card: 'list' }],
+        ['tvor', { kind: 'tvor', sp: 'kalous', col: 'mesicni', card: 'zlato', pose: { e: 'z' } }], ['mlady', { kind: 'mlady', sp: 'sycek', phase: 3 }]]) {
+        const b = Nest.mudrlantBuild(raw, DAY);
+        const f = Nest.mudrlantForm(kind, b.payload).form;
+        assert.deepEqual(Nest.mudrlantBuild({ ...f, pose: pose(f.pose) }, DAY), b, `${kind} složený znovu`);
+    }
+    assert.deepEqual(Nest.mudrlantForm('pack', { v: 1, p: { t: 'serie' } }), { form: { kind: 'pack', pt: 'serie' }, box: null, surprise: false });
+    const box = Nest.mudrlantForm('balicek', Nest.boxBuild(boxRaw(), true).payload);
+    assert.deepEqual([box.form, box.surprise, box.box.f, box.box.e.length, box.box.p], [{ kind: 'balicek' }, true, 30, 1, ['liga']]);
+    assert.deepEqual(Nest.boxBuild(box.box, box.surprise), Nest.boxBuild(boxRaw(), true), 'balíček složený znovu i s překvapením');
+    for (const [kind, payload] of [['pack', { v: 1, p: { t: 'drak' } }], ['balicek', { v: 1, s: 1 }], ['karta', { v: 1, k: { sp: 'drak', s: 'zlato' } }],
+        ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'drak' } }], ['drak', { v: 1 }], ['egg', null]]) {
+        assert.equal(Nest.mudrlantForm(kind, payload), null, `${kind}: ${JSON.stringify(payload)}`);
+    }
+});

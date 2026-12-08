@@ -184,7 +184,7 @@ test('social: starší databáze (nest_market_find 404) → nest_market_list a l
 // Balíčky karet od Mudrlanta (blok 67): druh nabídky pack podle slova balíček, typ podle názvu (pt), shoda i Jen co si můžu dovolit
 test('balíček karet od Mudrlanta: hledání podle slova balíček a názvu typu, shoda nabídky', () => {
     const all = F.findOf(Nest, 'balíček');
-    assert.deepEqual(all.k, ['pack']);
+    assert.deepEqual(all.k, ['pack', 'balicek'], 'balíček karet i balíček věcí (blok 68)');
     assert.deepEqual(all.pt, Nest.PACK_TYPES);
     assert.deepEqual(F.findOf(Nest, 'ligovy').pt, ['liga']);
     assert.deepEqual(F.findOf(Nest, 'ZLATÝ balíček').pt, ['zlata']);
@@ -199,4 +199,29 @@ test('balíček karet od Mudrlanta: hledání podle slova balíček a názvu typ
     assert.equal(F.rowMatches(Nest, row({ kind: 'pack', payload: { v: 1, p: { t: 'drak' } } }), F.findOf(Nest, 'balicek')), false, 'neplatný typ');
     assert.deepEqual(F.filterRows(Nest, state(50), [pack, ROWS.kal], { q: '', afford: true }).map(r => r.kind), ['pack'], 'na 40 peříček má, na 80 ne');
     assert.deepEqual(F.queryOf(Nest, state(0), { q: 'zlatý balíček' }).pt, ['zlata']);
+});
+
+// Balíček věcí od Mudrlanta (blok 68): slovo balíček či věcí najde každý, překvapení jen balíček překvapení; balíček bez překvapení
+// i podle obsahu (vejce, karty, balíčky karet, předměty), překvapení podle obsahu nikdy (server ho ostatním posílá jen jako { v: 1, s: 1 })
+test('balíček věcí od Mudrlanta: hledání podle slova, překvapení jen podle slova, obsah jen u balíčku bez překvapení', () => {
+    const eggC = Nest.mudrlantBuild({ kind: 'egg', s: 'ohnive', ec: 'kremova' }, DAY).payload.c;
+    const card = { sp: 'fenix', s: 'zlato' };
+    const plain = row({ kind: 'balicek', cls: 'balicek', payload: Nest.boxBuild({ i: { vitaminy: 2 }, e: [eggC], k: [card], p: ['mistr'] }).payload, price: { f: 40 } });
+    const masked = row({ kind: 'balicek', cls: 'balicek', payload: { v: 1, s: 1 }, price: { f: 40 } });
+    // Kdyby obsah překvapení přece jen přišel (správce, starší server), aplikace podle něj stejně nehledá
+    const full = row({ kind: 'balicek', cls: 'balicek', payload: Nest.boxBuild({ i: { vitaminy: 2 }, e: [eggC], k: [card], p: ['mistr'] }, true).payload, price: { f: 40 } });
+    assert.deepEqual(F.findOf(Nest, 'věcí').k, ['balicek']);
+    assert.deepEqual([F.findOf(Nest, 'překvapení').bs, F.findOf(Nest, 'překvapení').k], [true, []]);
+    assert.equal(F.findOf(Nest, 'fénix').bs, false);
+    const hit = (r, text) => F.rowMatches(Nest, r, F.findOf(Nest, text));
+    for (const text of ['fénix', 'ohnivé', 'vitamíny', 'mistrovský', 'balíček věcí', 'balicek']) assert.equal(hit(plain, text), true, `bez překvapení: ${text}`);
+    assert.equal(hit(plain, 'překvapení'), false);
+    for (const r of [masked, full]) {
+        for (const text of ['fénix', 'ohnivé', 'vitamíny', 'mistrovský', 'kalous']) assert.equal(hit(r, text), false, `překvapení: ${text}`);
+        for (const text of ['překvapení', 'balíček', 'věcí', 'balíček překvapení']) assert.equal(hit(r, text), true, `překvapení: ${text}`);
+    }
+    assert.equal(hit(row({ ...masked, price: { f: 10, i: { vitaminy: 1 } } }), 'vitamíny'), true, 'předmět v ceně je vidět vždycky');
+    // Jen co si můžu dovolit: cena je veřejná i u překvapení
+    assert.deepEqual(F.filterRows(Nest, state(50), [masked, ROWS.kal], { q: '', afford: true }).map(r => r.kind), ['balicek']);
+    assert.equal(F.queryOf(Nest, state(0), { q: 'překvapení' }).bs, true);
 });
