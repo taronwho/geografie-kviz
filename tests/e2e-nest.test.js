@@ -1000,11 +1000,11 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.click('#dialog-overlay [data-nest-dev="day-care"]');
             s = await nestState(tab);
             assert.equal(Nest.growth(s.c[Nest.nestId(s)]), growth + 1, '+1 den s péčí');
-            await tab.fill('#dialog-overlay input[data-dev-field="count"]', '45');
+            await tab.fill('#dialog-overlay input[data-dev-field="count"]', '75');
             await tab.click('#dialog-overlay [data-nest-dev="give"]');
             await tab.click('#dialog-overlay [data-nest-dev="feathers"]');
             s = await nestState(tab);
-            assert.equal(Nest.balance(s).items.brouci, 45, 'i nad strop 30');
+            assert.equal(Nest.balance(s).items.brouci, 75, 'i nad strop 60');
             assert.ok(Nest.balance(s).feathers >= 500);
             await tab.click('#dialog-overlay [data-nest-dev="neglect"][data-value="13"]');
             await tab.waitForSelector('[data-nest-sick]'); // 13 dní bez péče: nemoci podle potřeb a poslední varování

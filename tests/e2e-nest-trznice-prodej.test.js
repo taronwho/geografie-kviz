@@ -1,7 +1,8 @@
 // Hnízdo, oddíl 36 (docs/SOVICKA.md) v prohlížeči: Tržnice › Prodat. Mřížka věcí ze zásoby (obrázek, kolik mám, cena za kus) po 15
 // na stránce, okno prodeje s výběrem počtu (po kusech nebo vše), dražší prodej nebo věc, která se koupit nedá, se potvrzuje
-// zaškrtnutím, ozdoba, která visí, se prodejem sundá. Telefon 360×640 a 390×780, světle i tmavě, bez posouvání, bez chyb a porušení
-// CSP. SHOTS_DIR = kam uložit snímky (trznice-prodej-*.png).
+// zaškrtnutím, ozdoba, která visí, se prodejem sundá. Oddíl 40: plná zásoba běžných věcí otevře okno Zásoba je plná, Prodat věci
+// přepne na záložku Prodat. Telefon 360×640 a 390×780, světle i tmavě, bez posouvání, bez chyb a porušení CSP. SHOTS_DIR = kam uložit
+// snímky (trznice-prodej-*.png).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -167,6 +168,73 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             s = await nestState(tab);
             assert.equal(have(s, 'venecek'), 0);
             assert.ok(!Object.values(s.dz || {}).includes('venecek'), 'ozdoba je sundaná');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+        // Oddíl 40: plná zásoba běžných věcí (60 z 60). Klepnutí na běžnou věc (Zboží i Pamlsky) otevře okno Zásoba je plná, lék se
+        // kupuje dál, Prodat věci přepne na záložku Prodat a po prodeji jde běžná věc zase koupit
+        await t.test(`Plná zásoba: okno Zásoba je plná, Prodat věci přepne na Prodat (${label})`, async () => {
+            const state = raw();
+            state.g['test|start'].i = { ...ITEMS, zizalky: Nest.COMMON_CAP - Nest.commonCount(ITEMS) };
+            const { context, tab, problems } = await open({ state, viewport, colorScheme });
+            await nav.go(tab, 'dnes');
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('[data-nest-screen="nest"]');
+            await tab.click('[data-action="nest-market"]');
+            await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="zbozi"] [data-market-cat="jidlo"]');
+            const s0 = await nestState(tab);
+            assert.equal(Nest.commonCount(Nest.balance(s0).items), 60, 'zásoba je plná');
+            // Zboží › Jídlo: žížalky
+            await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
+            await tab.waitForSelector('#dialog-overlay [data-stock-full]');
+            assert.equal(await tab.textContent('#dialog-title'), 'Zásoba je plná');
+            const text = (await tab.textContent('#dialog-overlay [data-stock-full]')).replace(/\s+/g, ' ');
+            assert.match(text, /Běžných věcí máš 60 z 60\. Než koupíš další, něco spotřebuj na tvora nebo prodej v Tržnici\./);
+            assert.match(text, /Léky, výbavu a výzdobu koupíš i tak\./);
+            assert.match(await tab.textContent('#dialog-overlay [data-full-sell]'), /Prodat věci/);
+            assert.equal(await tab.$('#dialog-overlay [data-buy-yes]'), null, 'bez potvrzení nákupu');
+            await noDots(tab, `${label}: Zásoba je plná`);
+            await assertFits(tab, `${label}: Zásoba je plná`);
+            await shot(tab, `plna-${sfx}`);
+            // Zpět: nic se nekoupilo
+            await tab.click('#dialog-overlay [data-stock-full] [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            let s = await nestState(tab);
+            assert.deepEqual([have(s, 'zizalky'), Nest.balance(s).feathers], [have(s0, 'zizalky'), Nest.balance(s0).feathers]);
+            // Lék do stropu nepatří: normální potvrzení nákupu
+            await tab.click('[data-action="nest-market-cat"][data-cat="leky"]');
+            await tab.click('[data-action="nest-buy"][data-item="bylinkovy-caj"]');
+            await tab.waitForSelector('#dialog-overlay [data-buy-yes]');
+            assert.equal(await tab.textContent('#dialog-title'), 'Koupit: Bylinkový čaj?');
+            await tab.click('#dialog-overlay [data-buy-yes]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            s = await nestState(tab);
+            assert.equal(have(s, 'bylinkovy-caj'), 1, 'lék koupený i s plnou zásobou');
+            // Pamlsky: krevetková kulička je běžná věc, Prodat věci přepne na záložku Prodat
+            await tab.click('[data-action="nest-market-tab"][data-tab="pamlsky"]');
+            await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="pamlsky"] [data-treats]');
+            await tab.click('[data-treat="krevetky"]');
+            await tab.waitForSelector('#dialog-overlay [data-stock-full]');
+            await assertFits(tab, `${label}: Zásoba je plná z Pamlsků`);
+            await tab.click('#dialog-overlay [data-full-sell]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="prodat"] [data-sell-list]');
+            assert.equal(await tab.getAttribute('[data-action="nest-market-tab"][data-tab="prodat"]', 'aria-selected'), 'true');
+            assert.match(await tab.textContent('[data-sell-pager]'), /1 \/ 2/, 'první stránka');
+            await assertFits(tab, `${label}: Prodat po okně`);
+            // Prodej jednoho brouka uvolní místo: žížalky jdou zase koupit
+            await tab.click('[data-action="nest-sell-item"][data-item="brouci"]');
+            await tab.waitForSelector('#dialog-overlay [data-sell-confirm="brouci"]');
+            await tab.click('#dialog-overlay [data-sell-yes]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            await tab.click('[data-action="nest-market-tab"][data-tab="zbozi"]');
+            await tab.click('[data-action="nest-market-cat"][data-cat="jidlo"]');
+            await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
+            await tab.waitForSelector('#dialog-overlay [data-buy-yes]');
+            await tab.click('#dialog-overlay [data-buy-yes]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            s = await nestState(tab);
+            assert.deepEqual([have(s, 'zizalky'), Nest.commonCount(Nest.balance(s).items)], [have(s0, 'zizalky') + 1, 60]);
             assert.deepEqual(problems, [], label);
             await context.close();
         });

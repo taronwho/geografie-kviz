@@ -66,7 +66,7 @@ Dospělá sova v Sovím lese už nic nepotřebuje (žádná péče navíc), ale 
 
 - **Kategorie předmětů:** krmení (semínka, brouci, „myší sušenky“, zlatý pamlsek), čistota (houbička, hřebínek, koupel s bublinkami), hračky (klubíčko, peříčko, zvonek, malý globus 🌍), spánek (lampička, polštářek, noční obloha), zdraví (lék, čaj s medem), **urychlovače** (teplý kámen pro vejce, vitamíny), **doplňky** (čepička, šála, monokl, brýle – sdílené se stylem Mudrlanta).
 - **Vzácnost:** běžná / neobvyklá / vzácná / epická / legendární – barva rámečku jako jinde v aplikaci.
-- **Pojistka proti hromadění i nedostatku:** běžných věcí je strop (např. 30 kusů), denní balíček za Kvíz dne vždy stačí na přežití. Kdo hraje jen Kvíz dne, sovičku v pohodě vychová – jen pomaleji. Kdo hraje víc, roste sovička rychleji a dostává hezčí věci.
+- **Pojistka proti hromadění i nedostatku:** běžných věcí je strop (např. 30 kusů; ve hře od 8. 12. 2026 60, oddíl 40), denní balíček za Kvíz dne vždy stačí na přežití. Kdo hraje jen Kvíz dne, sovičku v pohodě vychová – jen pomaleji. Kdo hraje víc, roste sovička rychleji a dostává hezčí věci.
 - **Moudrost (nápad navíc, propojení s kvízem):** každá správná odpověď dá sovičce kapku „moudrosti“ a zapíše se, z jakého tématu. Dospělá sova pak dostane **obor** podle toho, co hráč hrál nejvíc (Zeměpisná sova s globusem, Hudební sova se sluchátky, Chemická sova se zkumavkou…) – 16 oborů = 16 různých titulů a doplňků. Každá sova je tak opravdu „hráčova“.
 
 ## 5. Tolerance a co když hráč dlouho nehraje

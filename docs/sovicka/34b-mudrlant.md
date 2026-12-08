@@ -118,7 +118,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
   - **Hráč**: v Burze › Kamarádi › Dárky karta „Balíček od Mudrlanta“ s řádkem „Uvnitř: 12 věcí a 40 peříček“ a poznámkou.
     Po Přijmout se otevře okno rozbalení (`nest-balicek-ui.js`): balíček se vrtí a svítí, klepnutím (nebo Rozbalit) se otevře
     a věci po jedné vyskočí (dlaždice s obrázkem, názvem a počtem; bez pohybu, když si to hráč přeje). Věci jdou do zásoby
-    Hnízda (`Nest.giftBoxIn`, klíč `vym|<id dárku>`, podruhé nic); základní jídlo a péče nad zásobu (30) se promění na peříčka
+    Hnízda (`Nest.giftBoxIn`, klíč `vym|<id dárku>`, podruhé nic); základní jídlo a péče nad zásobu (60, oddíl 40) se promění na peříčka
     a okno to řekne. Hotovo vrátí Burzu. Druhé zařízení si balíček doplní ze seznamu přijatých (`reconcileGifts`).
 - **Balíčky karet od Mudrlanta a vejce s kartami v balíčku** (7. 12. 2026, blok 67, schéma 67, přání správce: Mudrlant ať prodává
   na Burze balíčky karet a do dárku Balíček ať jde dát i vejce a karty; hráč ať vidí, jaká je šance na kartu). Logika

@@ -1,6 +1,6 @@
-// Hnízdo: Tržnice a zásoba, část ovladače nest-ui.js (docs/SOVICKA.md oddíly 17, 20 a 36). Obrazovka Tržnice, zásoba ve Víc,
+// Hnízdo: Tržnice a zásoba, část ovladače nest-ui.js (docs/SOVICKA.md oddíly 17, 20, 36 a 40). Obrazovka Tržnice, zásoba ve Víc,
 // posilovače, hlídání babičkou sovou, předání tvora, potvrzení nákupu s tím, k čemu věc je, prodej věcí ze zásoby, nákup
-// vejce a rychlý nákup dečky či lampičky z Hnízda. Logika je v nest.js.
+// vejce, rychlý nákup dečky či lampičky z Hnízda a okno Zásoba je plná (oddíl 40). Logika je v nest.js.
 // createController v nest-ui.js volá create(ctx) na místě, kde kód dřív byl: ctx dává pomocníky a kroky ovladače, sdílený
 // stav ovladače se čte i zapisuje přes ctx. Žádné inline styly (CSP), rozměry přes style.setProperty.
 (function (root, factory) {
@@ -187,10 +187,32 @@
             if (item.deco) parts.push('Ozdobu umístíš v Hnízdě pod tlačítkem Víc, Výzdoba.');
             return parts.join(' ');
         };
-        // Nákup v Tržnici: nejdřív se zeptá a řekne, k čemu věc je (hráč klepnutím nekoupí omylem)
+        // Plná zásoba běžných věcí (oddíl 40, strop Nest.COMMON_CAP): místo hlášky okno s cestou do Tržnice › Prodat. Léky, výbava
+        // a výzdoba se kupují dál bez omezení. Z Tržnice se jen přepne záložka, z Hnízda (rychlý nákup) se Tržnice otevře.
+        const commonNow = () => Nest.commonCount(Nest.balance(load()).items);
+        const isFull = (id) => Boolean(Nest.ITEMS[id] && Nest.ITEMS[id].tier === 'basic' && commonNow() >= Nest.COMMON_CAP);
+        const openFull = () => {
+            dialog('Zásoba je plná', `
+                <div data-stock-full class="flex flex-col gap-3">
+                    <div class="flex items-center gap-3">${img(`${ART}/denni-balicek.webp`, 'h-16 w-16 shrink-0 object-contain')}<p class="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Běžných věcí máš <span data-stock-count class="tabular-nums">${commonNow()} z ${Nest.COMMON_CAP}</span>. Než koupíš další, něco spotřebuj na tvora nebo prodej v Tržnici.</p></div>
+                    <p class="text-[12px] font-bold leading-snug text-slate-500 dark:text-slate-400">Léky, výbavu a výzdobu koupíš i tak.</p>
+                    <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}">Zpět</button><button type="button" data-full-sell data-autofocus class="${BTN}">${feather('h-5 w-5')}Prodat věci</button></div>
+                </div>`, (event) => {
+                if (!event.target.closest('[data-full-sell]')) return;
+                deps.closeDialog();
+                ctx.marketTab = 'prodat';
+                ctx.sellPage = 0;
+                ctx.sellPick = null;
+                if (ctx.view === 'market') render();
+                else ctx.open('market');
+            });
+        };
+        // Nákup v Tržnici: nejdřív se zeptá a řekne, k čemu věc je (hráč klepnutím nekoupí omylem); běžná věc při plné zásobě rovnou
+        // okno Zásoba je plná
         const confirmBuy = (id) => {
             const item = Nest.ITEMS[id];
             if (!item) return;
+            if (isFull(id)) { openFull(); return; }
             const bal = Nest.balance(load());
             const afford = bal.feathers >= item.price;
             dialog(`Koupit: ${item.name}?`, `
@@ -200,7 +222,7 @@
                 </div>`, (event) => {
                 if (!event.target.closest('[data-buy-yes]')) return;
                 const result = Nest.buyItem(load(), id, today());
-                if (!result.ok) { deps.showToast(result.reason); return; }
+                if (!result.ok) { if (result.full) openFull(); else deps.showToast(result.reason); return; }
                 save(result.state);
                 sound('nest');
                 deps.closeDialog();
@@ -278,7 +300,7 @@
         // Dečka na zahřátí vejce (nebo lampička na uspání) rovnou z Hnízda bez cesty do Tržnice; true = koupeno
         const buyNow = (itemId = Nest.WARM_ITEM) => {
             const result = Nest.buyItem(load(), itemId, today());
-            if (!result.ok) { deps.showToast(result.reason); return false; }
+            if (!result.ok) { if (result.full) openFull(); else deps.showToast(result.reason); return false; }
             save(result.state);
             sound('nest');
             deps.showToast(`Koupeno: ${Nest.ITEMS[itemId].name}`);

@@ -210,7 +210,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     věci podle id obecně, takže kupujícímu se odečte jakýkoli předmět bez další změny.
   - **Vyrovnání**: kupující platí po potvrzení serveru (`state.bz`, `balance` odečte i ozdobu nebo šálu; zaplacená ozdoba z hnízda
     zmizí, protože ji hráč už nemá). Prodávajícímu cena přijde jako odměna `burza|<id>` přes `grant`: běžné věci (jídlo, péče,
-    hračky) nad zásobu `COMMON_CAP` 30 se promění v peříčka (1 peříčko za kus), stejně jako u jiných odměn; server čte už uloženou
+    hračky) nad zásobu `COMMON_CAP` (60, oddíl 40) se promění v peříčka (1 peříčko za kus), stejně jako u jiných odměn; server čte už uloženou
     odměnu, takže klient a server se shodnou. Ostatní věci (léky, posilovače, šála, výzdoba, materiál) přijdou celé.
 - **Zapnutí (6. 12. 2026)**: `schema_version()` je 59 spolu s `REQUIRED_SCHEMA` v `app.js`, `export_my_data` má `hnizdo_darky`,
   `hnizdo_vymeny`, `hnizdo_burza`, `hnizdo_burza_prihozy` a `hnizdo_vymeny_karet`. `TRADE_ON` zůstává `false`: dary, výměny i Burza
