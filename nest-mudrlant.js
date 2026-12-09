@@ -218,8 +218,9 @@
 
     // ----- Zkušební režim: Poslat do mého účtu. Co jde poslat: tvor či vejce (ref c:<id>), karta ze Sbírky karet (sb:<klíč>)
     // a karta tvora (kr:<id>:<styl>). Obsah bez údajů o péči, místě, darech a burze (server je stejně odebere a neznámé vlastnosti
-    // odmítne); dospělému a mladému se dny růstu sečtou do gn, vejce přijde bez růstu. -----
-    const SEND_DROP = ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'at', 'pe', 'peAt', 'end', 'endDay', 'endCare', 'ps', 'w', 'done', 'sick', 'cured'];
+    // odmítne); dospělému a mladému se dny růstu sečtou do gn, vejce přijde bez růstu. Jméno jde s tvorem, rodné jméno (rn) a zvykání
+    // (nz, oddíl 41) ne: server (nest_admin_item) je nezná, rodné jméno si příjemce doplní ze jména (cleanJmeno). -----
+    const SEND_DROP = ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'at', 'pe', 'peAt', 'end', 'endDay', 'endCare', 'ps', 'w', 'done', 'sick', 'cured', 'rn', 'nz'];
     const kindOfCreature = (c) => (!c.hatched ? 'egg' : isAdult(c) ? 'tvor' : 'mlady');
     const creatureOk = (c) => Boolean(c) && c.w !== 'memory' && isReadySp(c.sp || 'sycek') && (!c.hatched || Boolean(c.sp));
     const cardOf = (sp, s, col, pose) => {

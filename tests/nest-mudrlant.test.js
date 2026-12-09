@@ -109,7 +109,7 @@ test('skládačka obsahu: vejce, dospělý, mladý a karta tak, aby prošly kont
 
 test('zkušební Hnízdo: co jde poslat do mého účtu a obsah bez údajů o péči', () => {
     const owl = { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kalous', got: ago(90), hatched: ago(83), gn: 70, name: 'Hůhů', nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: Nest.colorsFor('kalous').at(-1),
-        dr: ago(3), od: 'Alice', ps: 4, done: { hlad: DAY }, card: 'list', kr: Nest.Cards.clean({ s: { list: ago(10) }, o: { e: 'm' } }) };
+        dr: ago(3), od: 'Alice', ps: 4, done: { hlad: DAY }, card: 'list', kr: Nest.Cards.clean({ s: { list: ago(10) }, o: { e: 'm' } }), rn: 'Bubu', nz: { n: 'Kometa', d: ago(2) } };
     const chick = { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(27), hatched: ago(20), grown: Array.from({ length: 15 }, (_, i) => ago(17 - i)), name: 'Pírko', nameAt: 1, w: 'nest', at: 1, col: 'puvodni', done: { hlad: DAY } };
     const egg = { ...base, eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(3), hatched: '', st: ago(3), w: 'sklad', at: 3 };
     const gone = { ...owl, w: 'memory', end: 'gift', endDay: ago(1) };
@@ -121,6 +121,10 @@ test('zkušební Hnízdo: co jde poslat do mého účtu a obsah bez údajů o p�
     for (const key of ['dr', 'od', 'ps', 'done', 'w', 'at', 'pe', 'peAt', 'end', 'sick', 'cured', 'st']) assert.ok(!(key in a.payload.c), `bez ${key}`);
     assert.deepEqual([a.payload.c.gn, a.payload.c.col, a.payload.c.name, a.payload.c.grown, a.payload.c.kr.o], [70, Nest.colorsFor('kalous').at(-1), 'Hůhů', [], { e: 'm' }]);
     assert.equal(Nest.giftView(a.payload).kind, 'tvor', 'dospělý projde jako dárek');
+    // Rodné jméno a zvykání (oddíl 41) server u obsahu od správce nezná: neposílají se, příjemce má za rodné jméno to současné
+    assert.deepEqual([s.c.kal.rn, s.c.kal.nz && s.c.kal.nz.n], ['Bubu', 'Kometa'], 'zkušební tvor obojí má');
+    assert.ok(!('rn' in a.payload.c) && !('nz' in a.payload.c), 'bez rn a nz');
+    assert.deepEqual([Nest.giftCreature(a.payload).name, Nest.giftCreature(a.payload).rn], ['Hůhů', 'Hůhů']);
     const y = Nest.mudrlantItem(s, 'c:chick');
     assert.deepEqual([y.kind, y.payload.c.gn, 'col' in y.payload.c, 'adult' in y.payload.c], ['mlady', Nest.growth(chick), false, false]);
     assert.equal(Nest.phaseOf(Nest.giftCreature(y.payload, true)), Nest.phaseOf(chick), 'mladý přijde ve stejné fázi');

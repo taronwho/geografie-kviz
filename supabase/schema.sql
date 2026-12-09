@@ -13243,8 +13243,9 @@ $$;
 revoke all on function public.nest_market_json(public.nest_market, uuid) from public, anon, authenticated;
 
 -- Obsah nabídky Mudrlanta od správce (vystavení i úprava): { kind, cls, payload } nebo { error } s českou větou. Balíček karet
--- (nest_admin_pack), balíček věcí (nest_admin_box, "s": 1 = balíček překvapení), jinak tvor, vejce či karta (nest_admin_item; jméno
--- a rodné jméno rn, které tvorovi dá správce, zůstanou ověřené přes nest_carry_creature, prázdné = bez jména)
+-- (nest_admin_pack), balíček věcí (nest_admin_box, "s": 1 = balíček překvapení), jinak tvor, vejce či karta (nest_admin_item; jméno,
+-- které tvorovi dá správce, zůstane ověřené přes nest_carry_creature, prázdné = bez jména; rn a nz formulář správce nezná, rodné
+-- jméno dostane dospělý se jménem až u kupujícího)
 create or replace function public.nest_admin_offer_item(p_kind text, p_payload jsonb) returns jsonb
 language plpgsql stable set search_path = public as $$
 declare item jsonb; s boolean := false; pay jsonb;

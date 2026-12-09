@@ -49,14 +49,21 @@ Logika `nest-jmeno.js` (část `nest.js`, `create(ctx)`), okno jména `nest-jmen
 
 ### Přenos jinému hráči
 - Dar, výměna a Burza: s tvorem jde **jméno i rodné jméno** a nový majitel je uvidí. Rozpracované zvykání (`nz`) se nepřenáší:
-  odstraní ho server a příjem v `nest-vymeny.js` (blok 68 ve `supabase/schema.sql` a úprava příjmu dělá souběžná práce na Burze).
+  odstraní ho server (blok 68, `nest_carry_creature` v triggerech na `nest_gifts`, `nest_trades` a `nest_market`) i příjem
+  v `nest-vymeny.js` (`giftCreature`). Vrácený dar či stažená nabídka obnoví místní vzpomínku i se zvykáním, kopii z nabídky
+  (bez `nz`) vezme, jen když vzpomínka chybí.
   Přijatý dospělý se jménem: platí jeho jméno a `rn`, chybí-li `rn` (starší data), stane se rodným jeho současné jméno.
   Přejmenování u nového majitele se řídí pravidly dospělého (14 dní zvykání).
 - Dokud uživatel nespustí schéma 68, server jméno tvora z Burzy maže: takový tvor přijde bez jména a první jméno od nového
   majitele platí hned a je rodné. Mládě bez jména se pojmenuje hned a rodné jméno dostane až v dospělosti.
 - Vejce od páru a adopce (oddíl 37) jsou nová vejce bez jména, pravidla se jich netýkají.
-- Server obsah tvora při daru, výměně ani na Burze nevaliduje po klíčích, neznámá pole `rn` a `nz` ho neodmítnou. Formulář
-  správce (`nest_admin_item`, dárek od Mudrlanta) má seznam povolených klíčů, ale tvora skládá z formuláře bez `rn` a `nz`.
+- Server obsah tvora při daru, výměně ani na Burze jinak po klíčích nevaliduje, schéma 68 ale jméno i `rn` ověří
+  (`nest_carry_name`: 1 až 16 znaků bez ``<>&"`\{}`` a řídicích znaků, jinak prázdné) a `nz` zahodí. Formulář správce
+  (`nest_admin_item`, dárek i nabídka Mudrlanta) má seznam povolených klíčů bez `rn` a `nz`: jméno od správce projde, rodné jméno
+  dostane dospělý se jménem až u příjemce (`cleanJmeno`). Proto je nepošle ani Poslat do mého účtu ze zkoušky (`Nest.mudrlantItem`,
+  `SEND_DROP`); dřív server takového dospělého odmítl („Tvor nezná vlastnost: rn.“).
+- Profil nabízeného tvora na Burze (jen pro čtení, oddíl [31](31-profil-tvora.md)) ukáže řádek Rodné jméno, když ho tvor nese
+  a liší se od jména; zvykání tam není nikdy (patří prodávajícímu).
 
 ### Tvar dat
 - `c.rn`: řetězec jako `name` (`cleanName`: písmena, číslice, mezera, `.'-`, nejvýš 16 znaků), jen u vylíhnutého tvora.

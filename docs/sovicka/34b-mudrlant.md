@@ -79,7 +79,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     dřív ho měnil na `sent`).
   - **Poslat do mého účtu** (zkouška): ve Vývojáři během zkoušky výběr z tvorů, vajec a karet zkušebního Hnízda (`Nest.mudrlantItems`)
     a tlačítko **Poslat do mého účtu**. `Nest.mudrlantItem` vezme obsah bez údajů o péči, darech, burze a místě (u karty tvora bez
-    `kr.b`, `kr.g`), mladému nechá růst, vejci smaže `hatched`. Pošle se `devNestGrant` s poznámkou „Ze zkoušky“ do vlastního účtu,
+    `kr.b`, `kr.g`) a bez rodného jména a zvykání (`rn`, `nz`, oddíl [41](41-rodne-jmeno.md): `nest_admin_item` je nezná, od
+    9. 12. 2026), mladému nechá růst, vejci smaže `hatched`. Pošle se `devNestGrant` s poznámkou „Ze zkoušky“ do vlastního účtu,
     dárek pak čeká ve skutečném Hnízdě v Burze › Kamarádi › Dárky. Mimo zkoušku je tam jen věta, jak ji začít.
   - **Schránka** (`nest-burza-ui.js`): náhled dárku dělá `Nest.giftRowView` (karta a mladý tvor jen od Mudrlanta, ostatní jako dřív
     `giftView`). U dárku od Mudrlanta řádek „Od: Mudrlant“ se štítkem **Dárek od Mudrlanta** a poznámka v uvozovkách. Mladý tvor
