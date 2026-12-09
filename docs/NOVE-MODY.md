@@ -115,7 +115,7 @@ Co ukáže obrazovka otázky (listopad 2026; Řetězovka, č. 6, má vlastní pr
 - **Odkud se berou vazby**: modul `chain.js` postaví graf z dat 14 témat (Zeměpis, Architektura, Hudba, Literatura, Umění, Film, Sport, Historie,
   Fyzika, Chemie, Biologie, Mytologie, Geologie, Vlajky) a z vazeb z Wikidat v `data/retezovka.json` (`npm run build:retezovka`, jen mezi známými
   položkami témat): rodiště a místo úmrtí, manželé, rodiče a děti, učitel a žák, nástupce v úřadu či na trůně, pohoří hory, endemit státu a koho
-  zobrazuje obraz či socha. Celkem 85 vazeb (stavba–město, stát, architekt, sloh; dílo–autor; film–herec; kapela–člen; malíř–směr; hráč–klub;
+  zobrazuje obraz či socha. Celkem 114 vazeb (stavba–město, stát, architekt, sloh; dílo–autor; film–herec; kapela–člen; malíř–směr; hráč–klub;
   klub–stadion; sportovec–olympijské zlato; panovník–stát, nástupce, rodiče; historický stát–hlavní město; prvek–objevitel; měsíc–planeta;
   těleso–objevitel; vynález–vynálezce; postava mytologie–otec, matka, manžel; drahokam–nerost; geologické období; plemeno–země; …).
 - **Otázky**: každá vazba má 1–4 znění otázky (bez sloves ve shodě s rodem hráče) a jednovětné vysvětlení. Každá otázka má 4 možnosti. Špatné
@@ -182,6 +182,38 @@ Co ukáže obrazovka otázky (listopad 2026; Řetězovka, č. 6, má vlastní pr
     a České království, Ruské carství a impérium).
   - Testy: `tests/chain-pestrost.test.js` (snímek, každá hrana nových vazeb, překryv kategorií u každé hrany kategorických vazeb, tvary bitev,
     příbuzenské prozrazení, ukazatele 60 dní).
+- **Doplnění úzkých míst a kalendář řetězů od `CALENDAR_FROM`** = 11. 12. 2026 (pražský čas; jediné datum je v `chain.js`, testy, audit
+  i skripty ho čtou z exportu). Cvičná řetězovka má doplnění hned. Dny před tímto datem staví graf bez doplnění (`graphOptionsFor(day)`
+  vrací `more: false`, verze grafu 3) a semínko dne bez kalendáře; `tests/chain-v4-snapshot.json` hlídá hashe dnů od `VARIETY_FROM`
+  do dne před `CALENDAR_FROM`. Když se nasazení opozdí, posune se `CALENDAR_FROM` na den po nasazení, `node scripts/chain-v4-snapshot.mjs`
+  doplní snímek (nic nepřepíše) a kalendář se přepočítá s `--znovu`.
+  - **Úzká místa** (audit 60 dnů a 400 cvičných řetězů): stavby ve městech a státech s jednou dvěma stavbami (Madrid, Turín, Drážďany,
+    Sydney, Chorvatsko), olympijské hry s málo vítězi (ZOH 2006, LOH 1956) a díla jen s muzeem a autorem. Přes ně vedly stejné úseky
+    (Turín → ZOH 2006 → Kostelićová → Chorvatsko → Eufrazius) několikrát za měsíc.
+  - **Doplnění** (`chain-doplneni.js`, data z Wikidat v části `more` souboru `data/retezovka.json`, `node scripts/build-retezovka.mjs`
+    přestaví jen ji; `--pestrost` i část `variety`, `--vse` všechno): méně známé stavby z Architektury a Zeměpisu (bez mrakodrapů)
+    do měst s méně než 4 a států s méně než 5 stavbami, seřazené podle počtu Wikipedií; méně známí olympijští vítězové do her s méně
+    než 5 vítězi; město známých staveb bez města z Wikidat (P131, o patro výš nanejvýš ke městu z Zeměpisu ve stejném státě);
+    nová vazba výtvarné dílo ↔ umělecký směr (jen dílo s jediným směrem, nesprávná možnost se se směrem díla nepřekrývá a nepokrývá
+    rok vzniku). Doplní se jen položka s článkem na české Wikipedii, s jednoznačným názvem (`genericName`: žádný Kostel svaté Anny,
+    Národní muzeum, Stará mešita, Palác umění ani skupina staveb), stavba, která není zároveň výtvarným dílem (David), a město z dat
+    méně známé stavby jen tehdy, když ho potvrdí Wikidata (Zámek Velké Losiny není v Šumperku). Provincie Čchung-čching a Danang se
+    jako město z Wikidat nepoužijí.
+  - **Vynechané vazby**: univerzita (P69 je neúplné, nesprávná možnost mohla na škole studovat), firmy a sídlo (P159, víc sídel), kapela
+    jako uzel (Courtney Love), méně známé mrakodrapy (Torre Moeve) a stavby bez města potvrzeného Wikidaty (Teatro Real).
+  - **Kalendář** (`data/retezovka-kalendar.json`, `node scripts/build-retezovka-kalendar.mjs`): pro každý den od `CALENDAR_FROM` do konce
+    roku 2027 vybere jednu z variant řetězu dne (semínko `mudrlant-retezovka-<den>#<varianta>`; varianta mění i „své“ dny uzlů pro začátek,
+    odpočinek a čerstvost), která nesdílí úsek dvou kroků s předchozími 30 dny (i obráceně) ani začátek s 22 dny a má co nejméně uzlů
+    z posledních 14 dnů. Počítá i s odehranými dny před `CALENDAR_FROM`. Aplikace z kalendáře jen vezme číslo varianty (ovladač
+    `deps.loadCalendar`, v Node se soubor načte sám); den mimo kalendář nebo bez kalendáře postaví generátor se semínkem dne.
+  - **Údržba kalendáře**: každá změna dat témat, `data/countries.json`, `data/retezovka.json` nebo generátoru (`chain.js`,
+    `chain-pestrost.js`, `chain-doplneni.js`) vyžaduje přepočet: `node scripts/build-retezovka-kalendar.mjs` (výchozí `--od` je zítřek,
+    dny do dneška si nechají variantu). `tests/chain-kalendar.test.js` to hlídá otiskem dat a řetězy dnů. Prodloužení jednou za rok,
+    nejpozději v prosinci: `--do=2028-12-31`. Běh trvá kolem půl hodiny (4 vlákna).
+  - **Oprava položky od data** (`quiz-core.js` `itemsAsOf`, pole `pu`): položka nese původní hodnoty polí do dne `pu.do`, denní módy je
+    pro starší dny vrátí. Svatá rodina se svatou Annou (Leonardo, Louvre) má od 11. 12. 2026 rok kolem 1503 místo 1550 (střed 16. století);
+    řetěz 10. 12. začíná právě tímto obrazem a zůstal beze změny. Český článek se jmenuje „Svatá rodina se svatou Annou“, název proto
+    zůstal. Oprava je i v `scripts/build-umeni.mjs` (`WORK_FIXES`).
 - **Vzhled**:
   - řetěz se skládá článek po článku, nový článek „zacvakne“;
   - nad otázkou je cesta „Smrt Sokratova → Metropolitní muzeum umění → …“;
@@ -192,9 +224,10 @@ Co ukáže obrazovka otázky (listopad 2026; Řetězovka, č. 6, má vlastní pr
   - u přihlášených pořadí dne a kolik procent hráčů dalo celý řetěz.
 - **Cvičná řetězovka**: po dohrání denní jde hrát náhodný řetěz bez bodů a statistik (stejná pravidla, bez střídání po dnech; graf s pestrostí
   i před `VARIETY_FROM`).
-- **Audit**: `node scripts/audit-retezovka.mjs --label=before|after` (60 řetězů dne od `VARIETY_FROM` a 400 cvičných, `--root` pro kód
-  z jiného adresáře, třeba stav před změnou) zapíše `reports/retezovka-audit.md`: obory, životopisné vazby, témata, příbuzenské prozrazení,
-  nové vazby, začátek ze skupiny dne a opakované úseky dvou kroků do 14 dní.
+- **Audit**: `node scripts/audit-retezovka.mjs --label=before|after` (60 řetězů dne od `--from`, výchozí `VARIETY_FROM`, s kalendářem
+  řetězů, a 400 cvičných, `--root` pro kód z jiného adresáře, třeba stav před změnou) zapíše `reports/retezovka-audit.md`: obory, životopisné
+  vazby, témata, příbuzenské prozrazení, nové vazby, začátek ze skupiny dne, opakované úseky dvou kroků do 14 a do 30 dní a uzly
+  z posledních 14 dní.
 - **Server** (`-- 21: Řetězovka`, beze změny):
   - tabulka `chain_results (day, user_id, links, score, rescued, created_at)`, jeden řádek na hráče a den;
   - `chain_submit(day, links, score, rescued)` s kontrolou rozsahů;
