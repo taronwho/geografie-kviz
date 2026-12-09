@@ -503,7 +503,7 @@ test('turnaj: 1.–3. místo dá vzácné vejce do skladu (vítěz často), jina
     const s = fresh();
     let eggs = 0;
     for (let i = 0; i < 200; i++) {
-        const r = Nest.tournamentReward(s, { today: at(3), id: `t${i}`, place: 1, seed: 'hrac', now: 5 });
+        const r = Nest.tournamentReward(s, { today: at(3), id: `t${i}`, place: 1, seed: 'hrac', eggs: true, now: 5 });
         assert.ok(r.grant);
         if (r.grant.e) {
             eggs++;
@@ -514,24 +514,24 @@ test('turnaj: 1.–3. místo dá vzácné vejce do skladu (vítěz často), jina
     }
     assert.ok(eggs > 140 && eggs < 185, `${eggs} vajec z 200 výher`);
     let third = 0;
-    for (let i = 0; i < 200; i++) if (Nest.tournamentReward(s, { today: at(3), id: `t${i}`, place: 3, seed: 'hrac' }).grant.e) third++;
+    for (let i = 0; i < 200; i++) if (Nest.tournamentReward(s, { today: at(3), id: `t${i}`, place: 3, seed: 'hrac', eggs: true }).grant.e) third++;
     assert.ok(third > 20 && third < 65, `${third} vajec z 200 třetích míst`);
     // Bez umístění, bez id, před prvním vejcem nic
     assert.equal(Nest.tournamentReward(s, { today: at(3), id: 't1', place: 4 }).grant, null);
     assert.equal(Nest.tournamentReward(s, { today: at(3), id: '', place: 1 }).grant, null);
     assert.equal(Nest.tournamentReward(Nest.emptyState('dev1'), { today: at(3), id: 't1', place: 1 }).grant, null);
     // Jen jednou za turnaj; druhé zařízení se stejným semínkem dá stejné vejce a sloučení ho nezdvojí
-    const id = [...Array(200).keys()].map(i => `t${i}`).find(t => { const g = Nest.tournamentReward(s, { today: at(3), id: t, place: 1, seed: 'hrac' }).grant; return g.e && !g.super; });
-    const a = Nest.tournamentReward(s, { today: at(3), id, place: 1, seed: 'hrac', now: 5 });
-    assert.equal(Nest.tournamentReward(a.state, { today: at(4), id, place: 1, seed: 'hrac' }).grant, null);
-    const b = Nest.tournamentReward(s, { today: at(3), id, place: 1, seed: 'hrac', now: 9 });
+    const id = [...Array(200).keys()].map(i => `t${i}`).find(t => { const g = Nest.tournamentReward(s, { today: at(3), id: t, place: 1, seed: 'hrac', eggs: true }).grant; return g.e && !g.super; });
+    const a = Nest.tournamentReward(s, { today: at(3), id, place: 1, seed: 'hrac', eggs: true, now: 5 });
+    assert.equal(Nest.tournamentReward(a.state, { today: at(4), id, place: 1, seed: 'hrac', eggs: true }).grant, null);
+    const b = Nest.tournamentReward(s, { today: at(3), id, place: 1, seed: 'hrac', eggs: true, now: 9 });
     assert.equal(a.grant.e, b.grant.e);
     const merged = Nest.merge(a.state, b.state);
     assert.equal(Nest.stored(merged).length, 1);
     // Plný sklad: místo vejce 40 peříček
     let full = s;
     for (let i = 0; i < Nest.STORE_MAX; i++) full = Nest.devGive(full, at(3), { eggs: [{ store: true }] }, 10 + i).state;
-    if (Nest.stored(full).length >= Nest.STORE_MAX) assert.equal(Nest.tournamentReward(full, { today: at(3), id, place: 1, seed: 'hrac' }).grant.f, 40);
+    if (Nest.stored(full).length >= Nest.STORE_MAX) assert.equal(Nest.tournamentReward(full, { today: at(3), id, place: 1, seed: 'hrac', eggs: true }).grant.f, 40);
 });
 
 test('sloučení dvou zařízení: sovička se neztratí, péče a odměny se nesečtou dvakrát', () => {
@@ -920,7 +920,7 @@ test('super vzácná vejce: zdroje a šance (vzácné vejce 1 : 6, Kvíz dne 1 :
     assert.ok(sup + rare > 60, `${sup + rare} vajec`);
     assert.ok(sup / (sup + rare) > 0.06 && sup / (sup + rare) < 0.3, `${sup} super z ${sup + rare} vzácných vajec`);
     // Turnaj: super vzácné vejce nejčastěji vítěz
-    const count = (place) => { let n = 0; for (let i = 0; i < 400; i++) if (Nest.tournamentReward(s, { today: at(3), id: `s${i}`, place, seed: 'hrac' }).grant.super) n++; return n; };
+    const count = (place) => { let n = 0; for (let i = 0; i < 400; i++) if (Nest.tournamentReward(s, { today: at(3), id: `s${i}`, place, seed: 'hrac', eggs: true }).grant.super) n++; return n; };
     const first = count(1);
     const third = count(3);
     assert.ok(first > 45 && first < 120, `${first} super vajec ze 400 výher (čeká se 80)`);
@@ -1062,8 +1062,8 @@ test('super vzácná vejce: nevychladnou (ve skladu ani v hnízdě), sklad je p�
     // Plný sklad: super vejce z turnaje i tak přijde
     let full = fresh();
     for (let i = 0; i < Nest.STORE_MAX; i++) full = Nest.devGive(full, at(3), { eggs: [{ store: true }] }, 100 + i).state;
-    const tid = [...Array(400).keys()].map(i => `u${i}`).find(t => Nest.tournamentReward(full, { today: at(3), id: t, place: 1, seed: 'hrac' }).grant.super);
-    const won = Nest.tournamentReward(full, { today: at(3), id: tid, place: 1, seed: 'hrac' });
+    const tid = [...Array(400).keys()].map(i => `u${i}`).find(t => Nest.tournamentReward(full, { today: at(3), id: t, place: 1, seed: 'hrac', eggs: true }).grant.super);
+    const won = Nest.tournamentReward(full, { today: at(3), id: tid, place: 1, seed: 'hrac', eggs: true });
     assert.equal(Nest.stored(won.state).length, Nest.STORE_MAX + 1);
     // Cena při předání a peříčka na rozloučenou
     const egg = won.state.c[won.grant.e];
@@ -1650,4 +1650,15 @@ test('karta fáze se od AUTO_PHASE_FROM uloží sama těsně před dorostením d
     assert.ok(!(Nest.boost(mid.s, day, 'vitaminy', 1).state.c[mid.id].ke || {}).f1);
     const early = prep(1);
     assert.ok(!(Nest.boost(early.s, '2026-12-06', 'vitaminy', 1).state.c[early.id].ke || {}).f1);
+});
+
+test('turnaj: vejce za umístění je pozastavené, za 1.–3. místo jen peříčka', () => {
+    const s = fresh();
+    assert.equal(Nest.TOURNAMENT_EGG_PAUSED, true);
+    for (const place of [1, 2, 3]) for (let i = 0; i < 100; i++) {
+        const r = Nest.tournamentReward(s, { today: at(3), id: `p${place}-${i}`, place, seed: 'hrac', now: 5 });
+        assert.ok(r.grant);
+        assert.equal(r.grant.e, undefined);
+        assert.equal(r.grant.f, { 1: 30, 2: 20, 3: 15 }[place]);
+    }
 });

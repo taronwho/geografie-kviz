@@ -1785,6 +1785,9 @@
     // ctx: { today, id (turnaj), place (1.–3. místo), seed (hráč), now }. Bez vejce (nebo s plným skladem) peříčka.
     const TOURNAMENT_EGG = { 1: 0.8, 2: 0.35, 3: 0.2 };
     const TOURNAMENT_FEATHERS = { 1: 30, 2: 20, 3: 15 };
+    // Vejce za umístění je pozastavené (přání správce 9. 12. 2026): za 1.–3. místo jen peříčka. Zapnout zpět = false.
+    // ctx.eggs: true vejce zapne i při pozastavení (testy pravděpodobností)
+    const TOURNAMENT_EGG_PAUSED = true;
     const tournamentReward = (input, ctx = {}) => {
         const today = ctx.today;
         const place = num(ctx.place, 1000);
@@ -1795,7 +1798,8 @@
         const state = clone(input);
         const seed = ctx.seed || ensureSeed(state);
         const content = {};
-        if (rand(seed, `${key}|vejce`) < TOURNAMENT_EGG[place]) {
+        const eggs = ctx.eggs === undefined ? !TOURNAMENT_EGG_PAUSED : Boolean(ctx.eggs);
+        if (eggs && rand(seed, `${key}|vejce`) < TOURNAMENT_EGG[place]) {
             const eggId = `t-${hash(`${seed}|${key}`).toString(36)}`;
             // Vejce za umístění je někdy super vzácné (vítěz nejčastěji)
             if (rand(seed, `${key}|super`) < TOURNAMENT_SUPER[place] && addSuperEgg(state, seed, eggId, today, ctx.now || Date.now())) content.e = eggId;
@@ -3498,7 +3502,7 @@
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow,

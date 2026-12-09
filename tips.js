@@ -273,11 +273,12 @@
         // Karty vzácných vajec a karty fází (docs/SOVICKA.md oddíl 30): kdo Hnízdo má
         { id: 'hnizdo-karty-vajec', icon: 'egg', after: 12, title: 'Karty vajec a věků', text: 'Vzácné a super vzácné vejce dostane v hnízdě svou sběratelskou kartu. Mladý tvor si v každém věku může jednou uložit kartu: v jeho profilu na záložce Karty klepni na Uložit kartu. Tečka na záložce napoví, že to jde.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má
+        // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má; vejce za turnaj je pozastavené
+        // (nest.js TOURNAMENT_EGG_PAUSED), tip se proto neukazuje
         { id: 'turnaj-vejce', icon: 'trophy', multi: true, account: true, after: 10, title: 'Vzácné vejce za turnaj', text: 'Za 1. až 3. místo v týdenním turnaji dostaneš odměnu do Hnízda. Vítěz většinou získá vzácné vejce a šanci na něj mají i druhé a třetí místo. Jinak jsou to peříčka.',
-            action: { kind: 'tournaments', label: 'Turnaje' }, ready: (u) => Boolean(u.nest), used: () => false },
+            action: { kind: 'tournaments', label: 'Turnaje' }, ready: () => false, used: () => false },
         // Super vzácní tvorové a sváteční vejce (nest.js quizEggs): kdo Hnízdo má
-        { id: 'hnizdo-super', icon: 'sparkles', after: 6, title: 'Super vzácná vejce', text: 'Z některých vajec se vylíhne super vzácný tvor: dráček, tučňák, robot Šroubek a další. Taková vejce padají vzácně za Kvíz dne, za dlouhou sérii nebo v turnaji. O Vánocích, Velikonocích a Halloweenu přináší Kvíz dne sváteční vejce.',
+        { id: 'hnizdo-super', icon: 'sparkles', after: 6, title: 'Super vzácná vejce', text: 'Z některých vajec se vylíhne super vzácný tvor: dráček, tučňák, robot Šroubek a další. Taková vejce padají vzácně za Kvíz dne nebo za dlouhou sérii. O Vánocích, Velikonocích a Halloweenu přináší Kvíz dne sváteční vejce.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Legendární vejce (nest.js LEGEND_CHANCE, docs/SOVICKA.md oddíl 28): kdo Hnízdo má; tvory nejmenuje, ať zůstane překvapení
         { id: 'hnizdo-legendy', icon: 'crown', after: 15, title: 'Legendární vejce', text: 'Mezi super vzácnými vejci jsou dvě úplně nejvzácnější: obří těžké jako balvan a stříbřité s peříčky. Padají jen asi v jednom ze sedmnácti super vajec. Vylíhne se z nich tvor ze starých pověstí.',

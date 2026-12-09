@@ -170,6 +170,8 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     a Přihodit mají rozbalovací **Šance v balíčku**. Podrobně v [34b](34b-mudrlant.md).
   - **Balíčky věcí od Mudrlanta (blok 68)**: jen ve filtru Vše (vzácnost by prozradila obsah). `balíček` najde i je, `věcí` jen je,
     `překvapení` jen balíčky překvapení (`bs`); balíček bez překvapení najde i jeho obsah, balíček překvapení podle obsahu nikdy.
+    Balíček bez překvapení ukazuje přesný obsah (9. 12. 2026): řádek ikon s počty v kartě nabídky, v Koupit?, Přihodit, Moje
+    a Historii, klepnutím okno **Obsah balíčku** s úplným seznamem (`nest-balicek-obsah-ui.js`); překvapení obsah nemá.
     Jen co si můžu dovolit beze změny. Koupě a příhoz posílají verzi nabídky (`p_rev`), upravená nabídka = „Nabídka se mezitím
     změnila.“ a Burza se načte znovu. Podrobně v [34b](34b-mudrlant.md).
 - **Jméno tvora na Burze (8. 12. 2026, SQL blok 68)**: přání správce „Chci, aby se jméno právě přenášelo i od jiného majitele.“
