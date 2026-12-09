@@ -148,6 +148,40 @@ Co ukáže obrazovka otázky (listopad 2026; Řetězovka, č. 6, má vlastní pr
 - **Kompatibilita**: nový generátor platí od `NEW_FROM` = 15. 11. 2026 (pražský čas). Dny před ním staví zmrazený původní generátor
   `chain-legacy.js` (v prohlížeči se načte jen tehdy), takže řetěz dne, který už někdo hrál, se po nasazení nezmění; uložené pokusy starých dnů
   (bez vysvětlení a fotky) se vykreslí jako dřív. `tests/chain-legacy-snapshot.json` hlídá, že se původní výstup nezměnil.
+- **Víc pestrosti od `VARIETY_FROM`** = 10. 12. 2026 (pražský čas; datum je jen v `chain.js`, testy i audit ho čtou z exportu). Cvičná
+  řetězovka má nová pravidla hned. Dny před tímto datem staví graf i řetěz beze změny (`buildGraph(…, { variety: false })`,
+  `Chain.graphOptionsFor(day)`, snímek `tests/chain-v3-snapshot.json` s hashi řetězů 15. 11. – 9. 12.). Když se nasazení opozdí, posune se
+  `VARIETY_FROM` na den po nasazení (už odehraný den se nesmí změnit) a `node scripts/chain-v3-snapshot.mjs` doplní snímek o dny mezi
+  (existující hashe nepřepíše; dny před `VARIETY_FROM` vyjdou stejně jako s kódem před změnou).
+  - **Nové uzly a vazby** (`chain-pestrost.js`, data z Wikidat v části `variety` souboru `data/retezovka.json`): filozofové (rodiště, místo
+    úmrtí, učitel a žák), bitvy a války (bitva ↔ dnešní stát, osobnost ↔ účast v bitvě či válce), Nobelovy ceny (cena → laureát s rokem),
+    Oscar za hlavní či vedlejší roli a za režii ↔ film, literární předloha ↔ film či opera a spisovatel, skladatel a architekt ↔ umělecký směr,
+    období či sloh. Nesprávná možnost je jen to, co vazbu jistě nesplňuje: směr, období či bitva, které se životem osobnosti vůbec nepotkají,
+    osobnost bez Oscara (kdo má Oscara bez filmu v datech, není ani možností), jiné dílo autora předlohy ne (Troja podle Iliady, Odysseia ne).
+  - **Vynechané vazby**: místo děje románu (Wikidata uvádí jen jedno z více míst), „jakou Nobelovu cenu získal“ (možnosti podobné jménem),
+    předlohy Orfea a Eurydiky, Così fan tutte a Já, robot (sporné), válka ↔ stát (válka se vedla ve víc státech) a bitvy, jejichž název zmiňuje
+    stát; dál místo bitvy z dat Historie, obsazení seriálů, libretisté, vedlejší větve dynastií, jazyky a žánry a vliv (P737), protože data
+    nejsou úplná a nesprávná možnost by mohla vazbu splňovat.
+  - **Pravidla hledání**: nejvýš tři články z jednoho oboru na všech úrovních (dřív na nouzových až pět), začátek nejdřív ze skupiny dne na
+    všech úrovních a teprve pak odjinud, nejvýš dvě životopisné vazby (rodiště, místo úmrtí, země původu), malé skupiny a mosty (směry, slohy,
+    muzea, kluby, ceny, firmy a zakladatelé, díla s tím, kdo je na nich, manželské dvojice) jsou k dispozici jen jeden den z pěti
+    a nezeměpisné rozcestníky (Elon Musk, Louvre) jeden den z osmi. Předposlední úroveň hledání střídá aspoň velké rozcestníky (Paříž,
+    Londýn, Francie), takže nouzová úroveň bez střídání skoro nepřijde (za 180 dní ani jednou). Šestá, nejčastější úroveň dává mostům
+    volno jeden den z pěti (`rest: 5`), ať dva dny po sobě nesdílejí dlouhý úsek (Památník Bitvy národů → Lipsko → Leibniz → Huygens).
+  - **Žádné prozrazení přes příbuzenskou vazbu**: když řetěz spojí osobnost s jinou (nástupce, manžel, rodič, učitel, člen kapely), neptá se
+    pak na její zemi, říši, rodiště či místo úmrtí, které má i ta druhá (Roosevelt → Truman → „Ve které zemi působil Truman?“). Bez pravidla to
+    bylo v každém čtvrtém cvičném řetězu.
+  - **Žádná překrývající se kategorie mezi nesprávnými možnostmi** (`chain-pestrost.js` `overlaps` a `OVERLAP_FITS`, `chain.js` je přidá
+    k `fits` všech kategorických vazeb, jen v grafu od `VARIETY_FROM`): nesprávná možnost nesmí být nadřazená, podřazená či sousední
+    kategorie ani časově se překrývající směr (Glyptotéka: klasicismus, ne empír) a v opačném směru nesmí být nesprávná stavba či osobnost
+    z takové kategorie. Platí pro slohy staveb a architektů (sousední fáze, historismus a novo-slohy, gotika a novogotika, roky slohů;
+    islámská architektura jen s byzantským, románským, gotickým, renesančním slohem a historismem kvůli smíšeným stavbám), umělecké směry
+    výtvarníků, spisovatelů a skladatelů (roky směrů v `MOVEMENT_SPAN`, zastřešující avantgarda, moderní a abstraktní umění), geologická
+    období (kenozoikum, prekambrium), pohoří (Velký Kavkaz v Kavkazu, Krkonoše v Krkonošsko-jesenické subprovincii, Karpaty), nerosty
+    (chalcedon je křemen) a historické státy u panovníků i hlavních měst (fáze téhož státu a společní panovníci: Svatá říše římská
+    a České království, Ruské carství a impérium).
+  - Testy: `tests/chain-pestrost.test.js` (snímek, každá hrana nových vazeb, překryv kategorií u každé hrany kategorických vazeb, tvary bitev,
+    příbuzenské prozrazení, ukazatele 60 dní).
 - **Vzhled**:
   - řetěz se skládá článek po článku, nový článek „zacvakne“;
   - nad otázkou je cesta „Smrt Sokratova → Metropolitní muzeum umění → …“;
@@ -156,8 +190,11 @@ Co ukáže obrazovka otázky (listopad 2026; Řetězovka, č. 6, má vlastní pr
   - celý řetěz i s odpověďmi a body, v okně článku i vysvětlení;
   - sdílení textem a obrázkem, např. „Řetězovka 12. 11. 🔗🔗🔗🔗💥 · 10 bodů“;
   - u přihlášených pořadí dne a kolik procent hráčů dalo celý řetěz.
-- **Cvičná řetězovka**: po dohrání denní jde hrát náhodný řetěz bez bodů a statistik (stejná pravidla, bez střídání po dnech).
-- **Audit**: `node scripts/audit-retezovka.mjs --label=before|after` (365 řetězů dne a 1000 cvičných) zapíše `reports/retezovka-audit.md`.
+- **Cvičná řetězovka**: po dohrání denní jde hrát náhodný řetěz bez bodů a statistik (stejná pravidla, bez střídání po dnech; graf s pestrostí
+  i před `VARIETY_FROM`).
+- **Audit**: `node scripts/audit-retezovka.mjs --label=before|after` (60 řetězů dne od `VARIETY_FROM` a 400 cvičných, `--root` pro kód
+  z jiného adresáře, třeba stav před změnou) zapíše `reports/retezovka-audit.md`: obory, životopisné vazby, témata, příbuzenské prozrazení,
+  nové vazby, začátek ze skupiny dne a opakované úseky dvou kroků do 14 dní.
 - **Server** (`-- 21: Řetězovka`, beze změny):
   - tabulka `chain_results (day, user_id, links, score, rescued, created_at)`, jeden řádek na hráče a den;
   - `chain_submit(day, links, score, rescued)` s kontrolou rozsahů;

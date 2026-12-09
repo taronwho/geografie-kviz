@@ -30,10 +30,11 @@ const chainFor = (day) => {
 const PRACTICE = Array.from({ length: 40 }, (_, i) => Chain.practiceChain(graph, `test-${i}`));
 const node = (id) => graph.nodes.get(id);
 const linked = (rel, a, x) => (graph.edges.get(rel).get(a) || []).includes(x);
-const fits = (relId, a, x) => Chain.RELATION_BY_ID.get(relId).fits(node(a), node(x), graph);
+// (graf dne: od VARIETY_FROM a v cvičné řetězovce nesmí být nesprávnou možností ani překrývající se kategorie, dřívější dny beze změny)
+const fits = (relId, a, x, g = graph) => Chain.RELATION_BY_ID.get(relId).fits(node(a), node(x), g);
 const nodesOf = (chain) => [chain.start.id, ...chain.questions.map(question => question.to.id)];
 const plain = (text) => ` ${core.normalizeAnswer(text)} `;
-const PERSON_KINDS = new Set(['composer', 'musician', 'writer', 'artist', 'architect', 'director', 'actor', 'athlete', 'ruler', 'statesman', 'figure', 'physicist', 'astronomer', 'chemist', 'inventor', 'chef']);
+const PERSON_KINDS = new Set(['composer', 'musician', 'writer', 'artist', 'architect', 'director', 'actor', 'athlete', 'ruler', 'statesman', 'figure', 'physicist', 'astronomer', 'chemist', 'inventor', 'chef', 'philosopher']);
 
 test('graf: všechny druhy uzlů a vazeb ze skutečných dat i z Wikidat, rychle', () => {
     assert.ok(graphMs < 12000, `graf za ${graphMs} ms`);
@@ -142,6 +143,7 @@ test('dny před TOPICS_FROM (15.–27. 11.): graf jen ze 14 témat a řetěz dne
 const checkChain = (chain, where0) => {
     assert.ok(chain, `${where0}: řetěz existuje`);
     assert.equal(chain.questions.length, Chain.LINKS, where0);
+    const dayGraph = Chain.graphVariant(graph, String(where0).startsWith('cvičná') || Chain.varietyDay(where0));
     const ids = nodesOf(chain);
     assert.equal(new Set(ids).size, ids.length, `${where0}: uzly se neopakují`);
     const qids = ids.map(id => node(id).q).filter(Boolean);
@@ -172,7 +174,7 @@ const checkChain = (chain, where0) => {
         for (const option of question.options) {
             assert.equal(node(option.id).kind, b.kind, `${where}: stejný druh (${option.name})`);
             if (option.id === question.to.id) continue;
-            assert.ok(!linked(question.rel, question.from.id, option.id) && !fits(question.rel, question.from.id, option.id), `${where}: ${option.name} vazbu nesplňuje`);
+            assert.ok(!linked(question.rel, question.from.id, option.id) && !fits(question.rel, question.from.id, option.id, dayGraph), `${where}: ${option.name} vazbu nesplňuje`);
             assert.ok(!ids.slice(0, question.k + 1).includes(option.id), `${where}: ${option.name} není dřívější článek řetězu`);
         }
         // Nesprávné možnosti nejsou jen jiným jménem téže věci (stejný výrazný kmen, jedno jméno součástí druhého)
@@ -203,7 +205,7 @@ const checkChain = (chain, where0) => {
             assert.ok(linked(rescue.rel, rescue.from.id, question.to.id), `${where}: záchrana vede na stejnou odpověď`);
             assert.ok(rescue.keep.length >= 2, `${where}: záchrana si nechá aspoň dvě původní nesprávné možnosti`);
             for (const wrong of [...rescue.keep, ...rescue.extra.map(option => option.id)]) {
-                assert.ok(!linked(rescue.rel, rescue.from.id, wrong) && !fits(rescue.rel, rescue.from.id, wrong), `${where}: záchrana ${node(wrong).name}`);
+                assert.ok(!linked(rescue.rel, rescue.from.id, wrong) && !fits(rescue.rel, rescue.from.id, wrong, dayGraph), `${where}: záchrana ${node(wrong).name}`);
                 assert.ok(!ids.slice(0, question.k + 2).includes(wrong), `${where}: záchrana neprozradí článek`);
             }
             for (const option of question.options.filter(entry => entry.id !== question.to.id)) {
@@ -267,8 +269,10 @@ test('řetěz dne: rozcestníky (Francie, Londýn, Louvre) se do týdne neopakuj
     const rels = new Set();
     const domains = new Set();
     let overlap = 0;
-    // Velké rozcestníky (aspoň 20 vazeb) hlídají i volnější úrovně hledání (loose), jen nouzová ne
-    const strict = (entry) => Chain.LEVELS[entry.level].hubs !== 'any';
+    // Velké rozcestníky (aspoň 20 vazeb) hlídají i volnější úrovně hledání (loose), jen nouzová ne (úrovně dne: od VARIETY_FROM LEVELS_V3)
+    const dayOf = (entry) => entry.seed.replace(/^mudrlant-retezovka-/, '');
+    const levelOf = (entry) => Chain.levelsFor(Chain.graphVariant(graph, Chain.varietyDay(dayOf(entry))))[entry.level];
+    const strict = (entry) => levelOf(entry).hubs !== 'any';
     DAYS.forEach((day, i) => {
         const chain = chainFor(day);
         const ids = nodesOf(chain);
@@ -280,15 +284,22 @@ test('řetěz dne: rozcestníky (Francie, Londýn, Louvre) se do týdne neopakuj
             overlap += shared;
             assert.notEqual(chain.start.id, chainFor(DAYS[i - 1]).start.id, `${day}: jiný začátek`);
         }
-        // Velký rozcestník je v řetězu dne jen ve svůj den (jeden z osmi): do 7 dní se neopakuje
+        // Velký rozcestník je v řetězu dne jen ve svůj den (jeden z osmi): do 7 dní se neopakuje (v rámci jedněch pravidel: od VARIETY_FROM
+        // mají nezeměpisné rozcestníky jiný rozpis dnů, takže v prvním týdnu se může vrátit rozcestník z posledních dnů před ním; předposlední
+        // úroveň od VARIETY_FROM, hubs 'big', střídá jen rozcestníky s aspoň BIG_HUB vazbami)
         if (!strict(chain)) return;
-        for (const id of ids.filter(entry => Chain.hubPeriod(node(entry)) === 8 && (node(entry).degree || 0) >= 20)) {
-            for (const before of DAYS.slice(Math.max(0, i - 7), i).map(chainFor).filter(strict)) assert.ok(!nodesOf(before).includes(id), `${day}: rozcestník ${node(id).name} i ${before.seed}`);
+        const sameRules = (entry) => Chain.varietyDay(dayOf(entry)) === Chain.varietyDay(day);
+        const rotated = (entry, hub) => { const hubs = levelOf(entry).hubs; return hubs === 'strict' || hubs === 'loose' || (hubs === 'big' && (hub.degree || 0) >= Chain.BIG_HUB); };
+        for (const id of ids.filter(entry => Chain.hubPeriod(node(entry)) === 8 && (node(entry).degree || 0) >= 20 && rotated(chain, node(entry)))) {
+            for (const before of DAYS.slice(Math.max(0, i - 7), i).map(chainFor).filter(entry => strict(entry) && sameRules(entry) && rotated(entry, node(id)))) assert.ok(!nodesOf(before).includes(id), `${day}: rozcestník ${node(id).name} i ${before.seed}`);
         }
     });
     assert.ok(overlap / (DAYS.length - 1) < 0.3, `průměrně sdílí ${overlap / (DAYS.length - 1)}`);
-    assert.ok(DAYS.filter(day => strict(chainFor(day))).length >= DAYS.length * 0.95, 'nouzová úroveň nejvýš ve 5 % dní');
-    assert.ok(DAYS.filter(day => Chain.LEVELS[chainFor(day).level].hubs === 'strict').length >= DAYS.length * 0.4, 'aspoň 40 % dní s přísným střídáním všech rozcestníků');
+    // (od VARIETY_FROM je nouzová úroveň častější: nejvýš tři články z oboru a začátek ze skupiny dne mají přednost, viz tests/chain-pestrost.test.js)
+    const before = DAYS.filter(day => !Chain.varietyDay(day));
+    assert.ok(before.filter(day => strict(chainFor(day))).length >= before.length * 0.9, 'nouzová úroveň nejvýš v 10 % dní před VARIETY_FROM');
+    assert.ok(DAYS.filter(day => strict(chainFor(day))).length >= DAYS.length * 0.8, 'nouzová úroveň nejvýš ve 20 % dní');
+    assert.ok(DAYS.filter(day => levelOf(chainFor(day)).hubs === 'strict').length >= DAYS.length * 0.2, 'aspoň 20 % dní s přísným střídáním všech rozcestníků');
     assert.ok(uses.size > 200, `různých uzlů ${uses.size}`);
     assert.ok(rels.size >= 40, `různých vazeb ${rels.size}`);
     assert.ok(domains.size >= 9, `oborů ${[...domains].join(', ')}`);

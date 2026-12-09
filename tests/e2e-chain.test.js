@@ -26,8 +26,9 @@ const REQUIRED_SCHEMA = Number(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFile
 const TODAY = '2026-11-16';
 const NOON = new Date('2026-11-16T12:00:00+01:00');
 const LEGACY_DAY = '2026-11-14';
-// Den s Technikou a Jídlem (od chain.js TOPICS_FROM), jehož řetěz začíná jídlem: Pizza → Ze které země pochází pokrm Pizza?
-const FOOD_DAY = '2027-02-28';
+// Den s Technikou a Jídlem (od chain.js TOPICS_FROM) i s pestrostí (od VARIETY_FROM, chain-pestrost.js), jehož řetěz začíná jídlem:
+// Masala chai → Odkud pochází čaj Masala chai? (a dál i nová vazba sloh → architekt)
+const FOOD_DAY = '2026-12-24';
 const SHOTS = process.env.CHAIN_SHOTS || process.env.SCREENSHOT_DIR || '';
 
 // Skutečné soubory aplikace a dat (řetěz se staví ze všech témat)
@@ -451,7 +452,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         await context.close();
     });
 
-    await t.test(`den s Technikou a Jídlem (${FOOD_DAY}): témata se načtou, stejný řetěz jako v Node, otázka na jídlo se vejde`, async () => {
+    await t.test(`den s Technikou a Jídlem a s pestrostí (${FOOD_DAY}): témata se načtou, stejný řetěz jako v Node, otázka na jídlo se vejde`, async () => {
         const { context, tab, log } = await open(browser, { 'mudrlant.chain': JSON.stringify({ intro: true }) }, { now: new Date(`${FOOD_DAY}T12:00:00+01:00`) });
         await openChain(tab);
         await nextQuestion(tab, 1);
@@ -463,7 +464,10 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // (začátek je z dat Jídla, další články i z Techniky: témata se načetla)
         assert.equal(chain.start.topic, 'jidlo', 'řetěz začíná jídlem');
         assert.match(chain.questions[0].text, /^Ze které země pochází|^Odkud pochází/);
-        assert.match(await compact(tab, '[data-chain-path]'), /Pizza/);
+        assert.ok((await compact(tab, '[data-chain-path]')).includes(expected.start.name), expected.start.name);
+        // (graf s pestrostí: chain-pestrost.js se načetl a řetěz má i novou vazbu)
+        assert.ok(Chain.varietyDay(FOOD_DAY) && await tab.evaluate(() => Boolean(window.MudrlantChainPestrost)));
+        assert.ok(expected.questions.some(question => Chain.RELATION_BY_ID.get(question.rel).since === true), 'nová vazba z chain-pestrost.js');
         assert.equal(await tab.$$eval('[data-action="chain-choice"]', buttons => buttons.length), 4);
         await fitsScreen(tab, 'otázka na jídlo');
         await shot(tab, 'retezovka-jidlo-360x640-light');
