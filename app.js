@@ -14585,7 +14585,7 @@
             else if (fresh.length > 1) showCelebration('vitez', `${fresh.length} ${fresh.length <= 4 ? 'balíčky' : 'balíčků'} karet`, 'Otevřeš je v Hnízdě a z každého si vybereš jednoho tvora.', null, fresh[0].icon);
         } catch (error) { /* Hnízdo nesmí rozbít hru */ }
     };
-    // Umístění 1.–3. v turnaji: do Hnízda (vítěz často vzácné vejce); klíč je id turnaje, takže se odmění jen jednou
+    // Umístění 1.–3. v turnaji: do Hnízda (peříčka; vejce je pozastavené, nest.js TOURNAMENT_EGG_PAUSED); klíč je id turnaje, takže se odmění jen jednou
     const nestTournament = (id, place) => {
         try {
             if (!nestCtl || !nestCtl.tournament || !id || !(place >= 1 && place <= 3)) return;
