@@ -479,3 +479,52 @@ test('Schopnosti v profilu: kdy tvor roste podle toho, kde je (hnízdo, les bez 
     assert.match(html('mistr'), /Jako strážce roste pomaleji/);
     for (const id of ['tvor', 'mistr']) assert.doesNotMatch(html(id), /style=|…/);
 });
+
+test('rozpracované pírko: postup k dalšímu pírku v šestinách (jisker % 6), bez postupu na stropu 5, při součtu 16, u Pouta dospělého a nad podlahou', () => {
+    const P = (c, state = { c: { x: c } }) => Nest.traitProgress(state, c, 'x', DAY);
+    // Mládě bez povahy (fáze 1–2): 0 jisker = 0, 3 jiskry = 3/6, 6 jisker = nové pírko a 0, 11 jisker = 5/6
+    const kid = (sb, more = {}) => ({ hatched: ago(10), grown: [], gn: 10, sp: 'sycek', boost: [], sb, ...more });
+    const k = kid({ o: 3, h: 6, p: 11 });
+    assert.equal(Nest.personality(k, 'x'), null);
+    assert.deepEqual(P(k), { m: 0, o: 3, h: 0, p: 5 });
+    assert.deepEqual(Nest.traitsOf({ c: { x: k } }, k, 'x', DAY), { m: 1, o: 1, h: 2, p: 2 }, '6 jisker = druhé pírko');
+    assert.deepEqual(Nest.skillsView({ c: { x: k } }, 'x', DAY).progress, P(k), 'okno Schopnosti bere postup ze skillsView');
+    assert.equal(Nest.traitProgress({ c: {} }, null, 'x', DAY), null);
+    // Strop 5 pírek: bez postupu; vlastnost povahy má +1, na postup vliv nemá (jisker % 6 dál)
+    const teen = (sb, more = {}) => kid(sb, { gn: 30, ...more });
+    const own = Nest.PERS_TRAIT[Nest.personality(teen({}), 'x').id];
+    const other = Nest.TRAITS.find(t => t !== own && t !== 'p');
+    const t1 = teen({ [own]: 9, [other]: 24 + 4 });
+    assert.equal(Nest.traitsOf({ c: { x: t1 } }, t1, 'x', DAY)[own], 3, 'povaha +1: 9 jisker = 3 pírka');
+    assert.equal(P(t1)[own], 3, 'povaha na postup vliv nemá');
+    assert.equal(Nest.traitsOf({ c: { x: t1 } }, t1, 'x', DAY)[other], 5);
+    assert.equal(P(t1)[other], null, '5 pírek: dál neroste');
+    // Součet 16: žádná vlastnost další pírko nedostane, postup se neukáže
+    const t2 = teen({ m: 27, o: 27, h: 27, p: 9 });
+    assert.equal(Object.values(Nest.traitsOf({ c: { x: t2 } }, t2, 'x', DAY)).reduce((a, b) => a + b, 0), Nest.TRAITS_CAP);
+    assert.ok(Object.values(P(t2)).every(v => v === null), `součet 16: ${JSON.stringify(P(t2))}`);
+    // Podlaha c.pk nad počítáním: postup by lhal, nezobrazí se
+    const t3 = kid({ m: 3, o: 3 }, { pk: { m: 3 } });
+    assert.equal(P(t3).m, null, 'pírka drží podlaha');
+    assert.equal(P(t3).o, 3);
+    // Dospělý: v lese bez role neroste vůbec, jako parťák roste, ale Pouto ne
+    let s = young({ forest: { sova: { sb: { m: 2, o: 1, h: 4, p: 3 } } } });
+    assert.ok(Object.values(Nest.traitProgress(s, s.c.sova, 'sova', DAY)).every(v => v === null), 'dospělý bez role neroste');
+    s = Nest.setHelper(s, 'pt', 'sova', DAY, NOW).state;
+    const pr = Nest.traitProgress(s, s.c.sova, 'sova', DAY);
+    assert.equal(pr.p, null, 'Pouto dospělého neroste');
+    assert.equal(pr.h, 4);
+    // Okno: rozpracované pírko a popis pro čtečku, bez inline stylů a interních pojmů
+    const html = Skills.pips(2, 'h-3.5 w-3.5', 3, 'Moudrost');
+    assert.match(html, /aria-label="Moudrost: 2 pírka, další pírko z poloviny"/);
+    assert.match(html, /data-pip-part="3" class="hn-pip-part hn-pip-fill-3/);
+    assert.doesNotMatch(Skills.pips(2, 'h-3.5 w-3.5', 0, 'Odvaha'), /data-pip-part/);
+    assert.match(Skills.pips(1, 'h-3.5 w-3.5', 0, 'Odvaha'), /aria-label="Odvaha: 1 pírko"/);
+    assert.doesNotMatch(Skills.pips(5, 'h-3.5 w-3.5', 4, 'Hravost'), /data-pip-part/, 'na stropu nic rozpracovaného');
+    assert.match(Skills.pips(3), /aria-label="3 z 5 pírek"/, 'bez názvu postaru');
+    const view = Nest.settle(young({ extra: { sb: { m: 4 } } }), DAY, NOW).state;
+    const panel = Profile.skillsHtml(view, 'tvor', DAY);
+    assert.match(panel, /data-pip-part="\d"/);
+    assert.match(panel, /aria-label="Moudrost: \d pír(?:ko|ka|ek)/);
+    assert.doesNotMatch(panel, /style=|…|jiskr/);
+});

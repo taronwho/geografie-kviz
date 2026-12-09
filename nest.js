@@ -2841,6 +2841,23 @@
         return out;
     };
     const traitsOf = (state, c, id, today = '') => (c && c.hatched ? traitsFrom(sparkCounts(state, c, id, today, true), c, id) : null);
+    // Postup k dalšímu pírku (okno Schopnosti, rozpracované pírko): šestiny 0–5 (jisker % SPARK_COST) ze stejných počtů jako traitsOf,
+    // null = vlastnost už neroste: má TRAIT_MAX, součet dosáhl TRAITS_CAP, pírka drží podlaha c.pk nad počítáním, Pouto dospělého,
+    // dospělý mimo les bez role parťáka či strážce (ten neroste vůbec)
+    const traitProgress = (state, c, id, today = '') => {
+        if (!c || !c.hatched) return null;
+        const counts = sparkCounts(state, c, id, today, true);
+        const shown = traitsFrom(counts, c, id);
+        const own = PERS_TRAIT[persOf(c, id)] || '';
+        const adult = isAdult(c);
+        const role = c.w === 'forest' && (partnerId(state) === id || guardianId(state) === id);
+        const full = TRAITS.reduce((s, t) => s + shown[t], 0) >= TRAITS_CAP;
+        return Object.fromEntries(TRAITS.map(t => {
+            const raw = Math.min(TRAIT_MAX, 1 + Math.floor(counts[t] / SPARK_COST) + (t === own ? 1 : 0));
+            const stuck = full || shown[t] >= TRAIT_MAX || raw < shown[t] || (adult && (t === 'p' || !role));
+            return [t, stuck ? null : counts[t] % SPARK_COST];
+        }));
+    };
     // Co dnes poroste, když bude péče hotová (okno Schopnosti): písmena vlastností, '' = zatím nic
     const todaySpark = (state, c, id, today) => (c && c.hatched && !isAdult(c) ? sparkLetters(state, c, persOf(c, id), today).replace('-', '') : '');
 
@@ -3272,7 +3289,7 @@
         if (!c || !c.hatched) return null;
         const traits = traitsOf(state, c, id, today);
         return {
-            traits, total: TRAITS.reduce((s, t) => s + traits[t], 0), spark: todaySpark(state, c, id, today), talent: talentOf(state, c, id, today),
+            traits, progress: traitProgress(state, c, id, today), total: TRAITS.reduce((s, t) => s + traits[t], 0), spark: todaySpark(state, c, id, today), talent: talentOf(state, c, id, today),
             obory: oboryOf(c), slots: slotsOf(c), drops: dropsTotal(c), sentence: sentenceOf(c), learned: Object.keys(c.ln || {}).length, sign: signOf(c),
             serial: c.no || serialOf(state.seed || 'semeno', id, c), partner: partnerId(state) === id, guardian: guardianId(state) === id, helper: c.w === 'forest' && isAdult(c),
             ordinal: ordinalOf(state, id), wisdom: isAdult(c) ? wisdomOf(c) : null
@@ -3524,7 +3541,7 @@
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
         // Oddíl 23: schopnosti
-        TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, todaySpark,
+        TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,

@@ -266,7 +266,7 @@
         const c = v.c;
         const sk = v.skills;
         const trait = (t) => `<div data-trait="${t}" class="hn-panel flex min-w-0 flex-col gap-0.5 rounded-xl px-2 py-1 short:py-0.5">
-                <span class="flex items-center gap-1.5">${traitIcon(t, 'hn-pf-ti')}<span class="flex min-w-0 flex-1 flex-col"><b class="hn-ink text-[13px] font-black leading-tight">${esc(Nest.TRAIT_INFO[t].name)}</b>${Skills.pips(sk.traits[t], 'h-3.5 w-3.5')}</span></span>
+                <span class="flex items-center gap-1.5">${traitIcon(t, 'hn-pf-ti')}<span class="flex min-w-0 flex-1 flex-col"><b class="hn-ink text-[13px] font-black leading-tight">${esc(Nest.TRAIT_INFO[t].name)}</b>${Skills.pips(sk.traits[t], 'h-3.5 w-3.5', sk.progress ? sk.progress[t] : null, Nest.TRAIT_INFO[t].name)}</span></span>
                 <span class="hn-pf-grow hn-ink-2 block font-semibold leading-[1.2]">${esc(Nest.TRAIT_INFO[t].grows)}</span>
             </div>`;
         const growing = (sk.spark || '').split('').filter(t => Nest.TRAIT_INFO[t]).map(t => Nest.TRAIT_INFO[t].name);

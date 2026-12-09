@@ -184,7 +184,18 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             await tab.waitForSelector('#dialog-overlay [data-nest-skills="tvor"]');
             await assertFits(tab, `${label}: Schopnosti`);
             assert.equal(await tab.$$eval('#dialog-overlay [data-trait]', els => els.length), 4);
-            const text = await tab.textContent('#dialog-overlay [data-nest-skills]');
+            // Rozpracované pírko: první nezískané se zespodu vybarví podle postupu (šestiny), čtečka ho přečte u vlastnosti
+            const parts = await tab.$$eval('#dialog-overlay [data-pip-part]', els => els.map(el => {
+                const top = el.querySelector('.hn-pip-top').getBoundingClientRect();
+                return { n: Number(el.dataset.pipPart), clip: getComputedStyle(el.querySelector('.hn-pip-top')).clipPath, w: top.width, h: top.height, label: el.parentElement.getAttribute('aria-label') };
+            }));
+            assert.ok(parts.length >= 1, 'aspoň jedno rozpracované pírko');
+            for (const p of parts) {
+                assert.ok(p.n >= 1 && p.n <= 5 && p.w >= 13 && p.h >= 13, JSON.stringify(p));
+                assert.match(p.clip, /^inset\(/, JSON.stringify(p));
+                assert.match(p.label, /^(Moudrost|Odvaha|Hravost|Pouto): \d pír(?:ko|ka|ek), další pírko (z šestiny|z třetiny|z poloviny|ze dvou třetin|z pěti šestin)$/);
+            }
+            const text =await tab.textContent('#dialog-overlay [data-nest-skills]');
             for (const t2 of Nest.TRAITS) assert.ok(text.includes(Nest.TRAIT_INFO[t2].grows), Nest.TRAIT_INFO[t2].name);
             assert.match(text, /Soumračná lovkyně/);
             assert.match(text, /Zeměpis/);

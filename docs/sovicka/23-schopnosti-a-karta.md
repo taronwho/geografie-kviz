@@ -17,6 +17,12 @@ a barva ani vzor sílu nemění.
   vlastnosti (Zvídavá a Klidná Moudrost, Statečná Odvaha, Hravá a Veselá Hravost, Mazlivá, Mlsná a Ospalá Pouto), strop 5
   a součet 16. `c.pk` je nejvyšší stav, který tvor ukázal: podlaha, pod kterou nic neklesne (ani po sloučení). **Dospělý** roste
   dál jen jako parťák či strážce: nejvýš jedna jiskra ze hry za 7 dní, ve dny, kdy hráč hrál (Pouto dospělého už neroste).
+- **Rozpracované pírko (9. 12. 2026, přání hráče)**: okno Schopnosti ukáže postup k dalšímu pírku, aniž by zavádělo pojem jiskry.
+  U každé vlastnosti se první nezískané pírko zespodu vybarví v šestinách (`Nest.traitProgress`: jisker % 6 ze stejných počtů jako
+  `traitsOf`, i s dnešní jiskrou „naoko“; ve `skillsView.progress`). Kreslí ho `nest-skills.js` `pips` (šedé pírko a pod ním barevné,
+  oříznuté třídou `.hn-pip-fill-1` až `-5` v `src/input.css`, bez inline stylů) a čtečka přečte třeba „Moudrost: 2 pírka, další pírko
+  z poloviny“. Povaha (+1) na postup vliv nemá. Bez postupu (`null`) je vlastnost, která už neroste: 5 pírek, součet 16, Pouto
+  dospělého, dospělý bez role parťáka či strážce v lese a pírka držená podlahou `c.pk` nad počítáním (postup by lhal).
 - **Změna Pouta (1. 12. 2026, zpětná vazba hráče)**: dřív šel den bez her do Pouta, takže starání se o tvora v den, kdy hráč nehraje,
   svádělo k tomu nehrát. Teď nehraní nedává nic navíc: den bez her dá jen případnou jiskru Pouta za péči, a ta je stejná, ať hráč
   hraje, nebo ne (hlídá test „Pouto: roste z péče samo, den bez her nic nedává“). Vyváženost: za běžné hraní dostane tvor jiskru ze hry každý den s péčí

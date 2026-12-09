@@ -2805,6 +2805,15 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Oddíl 23: schopnosti tvorů (nest-skills.js) – vypnutá pírka, ikony vlastností, hvězdičky oborů, zvolený parťák či strážce,
    úplňkový tvor v noci jemně svítí (jen opacity; při „omezit pohyb“ svítí bez pulzu) a tlačítko nápovědy parťáka v tréninku */
 .hn-pip-off { filter: grayscale(1); opacity: 0.25; }
+/* Rozpracované pírko (postup k dalšímu v šestinách): pod šedým pírkem barevné, oříznuté zespodu nahoru podle třídy .hn-pip-fill-N */
+.hn-pip-part { display: inline-flex; }
+.hn-pip-part > .hn-pip-off { opacity: 0.3; }
+.hn-pip-part > .hn-pip-top { position: absolute; inset: 0; clip-path: inset(var(--hn-pip-cut, 100%) 0 0 0); }
+.hn-pip-fill-1 { --hn-pip-cut: 83.33%; }
+.hn-pip-fill-2 { --hn-pip-cut: 66.67%; }
+.hn-pip-fill-3 { --hn-pip-cut: 50%; }
+.hn-pip-fill-4 { --hn-pip-cut: 33.33%; }
+.hn-pip-fill-5 { --hn-pip-cut: 16.67%; }
 .hn-trait { color: #fff; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18); }
 .hn-trait-m { background-color: #3d6fb8; }
 .hn-trait-o { background-color: #b8323a; }
