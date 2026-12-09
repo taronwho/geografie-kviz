@@ -41,6 +41,8 @@
     const Upozorneni = typeof module === 'object' && module.exports ? require('./nest-upozorneni.js') : root.MudrlantNestUpozorneni;
     // Rodné jméno a zvykání dospělého na nové jméno (nest-jmeno.js, docs/sovicka/41-rodne-jmeno.md)
     const Jmeno = typeof module === 'object' && module.exports ? require('./nest-jmeno.js') : root.MudrlantNestJmeno;
+    // Talent a péče, které jdou vidět: postup k další hvězdičce, věta, dnešní péče a oznámení „Talent zesílil“ (nest-talent.js, oddíl 23)
+    const Talent = typeof module === 'object' && module.exports ? require('./nest-talent.js') : root.MudrlantNestTalent;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
@@ -690,6 +692,8 @@
         cleanPar(raw, out);
         // Oddíl 41: rn = rodné jméno, nz = zvykání dospělého na nové jméno (nest-jmeno.js cleanJmeno)
         cleanJmeno(raw, out);
+        // Oddíl 23: tn = nejvyšší oznámená úroveň talentu mláděte (nest-talent.js cleanTalent)
+        cleanTalent(raw, out);
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -2136,6 +2140,8 @@
         mergePar(x, y, out);
         // Oddíl 41: jméno, zvykání a rodné jméno (nest-jmeno.js mergeJmeno)
         mergeJmeno(x, y, out);
+        // Oddíl 23: oznámená úroveň talentu na maximum (nest-talent.js mergeTalent)
+        mergeTalent(x, y, out);
         return out;
     };
     const merge = (left, right, today = '', now = Date.now()) => {
@@ -2980,39 +2986,39 @@
     // Jeden společný rytmus pro všechny strážce (vyměnit strážce nezrychlí dárky). egg = jen s vejcem doma, jednou za vejce.
     const TALENT_EVERY = { 1: 7, 2: 5, 3: 4 };
     const TALENTS = {
-        sycek: { name: 'Soumračná lovkyně', text: 'Za soumraku najde mláděti žížalky.', gift: { i: { zizalky: 1 } } },
-        pustik: { name: 'Noční hlídka', text: 'Pohlídá mláděti spánek a přinese mechový polštářek.', gift: { i: { polstarek: 1 } } },
-        palena: { name: 'Lovkyně myší', text: 'Uloví pro mládě myší sušenku.', gift: { i: { 'mysi-susenka': 1 } } },
-        kalous: { name: 'Hřejivý hlouček', text: 'Kalousi nocují v hloučku. Přinese pletenou dečku na zahřátí.', gift: { i: { decka: 1 } } },
-        pustovka: { name: 'Luční lovkyně', text: 'Z louky přinese mláděti peříčko na proutku na hraní.', gift: { i: { 'pericko-na-proutku': 1 } } },
-        vyrecek: { name: 'Lovkyně hmyzu', text: 'Nachytá cvrčky a kobylky: přinese misku s brouky.', gift: { i: { brouci: 1 } } },
-        kulisek: { name: 'Pískací koncert', text: 'Zapíská mláděti písničku a přinese zvoneček na hraní.', gift: { i: { zvonecek: 1 } } },
-        rousny: { name: 'Rozmrazovačka', text: 'Zmrzlou zásobu rozmrazí vlastním tělem: přinese myší sušenku.', gift: { i: { 'mysi-susenka': 1 } } },
-        belavy: { name: 'Odvážná ochránkyně', text: 'U hnízda se ničeho nebojí. Přinese lampičku na dobrou noc.', gift: { i: { lampicka: 1 } } },
-        krahujova: { name: 'Denní lovkyně', text: 'Loví i ve dne jako jestřáb: přinese misku s brouky.', gift: { i: { brouci: 1 } } },
-        snezna: { name: 'Sněhová čistotka', text: 'Sněhově bílá sova ví, jak zůstat čistá. Přinese mláděti koupel.', gift: { i: { koupel: 1 } } },
-        bradaty: { name: 'Bystré uši', text: 'Slyší i myš pod sněhem. Najde ztracené klubíčko na hraní.', gift: { i: { klubicko: 1 } } },
-        vyr: { name: 'Pán noci', text: 'Největší sova Evropy má velká pírka. Nechá mláděti 4 peříčka.', gift: { f: 4 } },
-        blakiston: { name: 'Rybář u řeky', text: 'Číhá na břehu, kde řeka nezamrzla, a uloví mláděti rybičku.', gift: { i: { rybicka: 1 } } },
-        trpaslici: { name: 'Lovec v kaktusu', text: 'Za soumraku nachytá můry a cvrčky: přinese misku s brouky.', gift: { i: { brouci: 1 } } },
-        lednacek: { name: 'Střemhlavý skok', text: 'Skočí z větve do vody a uloví mláděti rybičku.', gift: { i: { rybicka: 1 } } },
-        tukan: { name: 'Dlouhý zobák', text: 'Dlouhým zobákem dosáhne na ovoce i na konci tenkých větví. Přinese borůvkovou kuličku.', gift: { i: { boruvky: 1 } } },
-        plamenak: { name: 'Cedič z laguny', text: 'Nacedí zobákem z vody krevetky: přinese krevetkovou kuličku.', gift: { i: { krevetky: 1 } } },
-        dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', gift: { i: { decka: 1 } } },
-        fenix: { name: 'Z popela', text: 'Jednou za měsíc přinese lékárničku, která vyléčí jakoukoli nemoc.', gift: { i: { lekarnicka: 1 } }, every: 30 },
-        axolotl: { name: 'Dorůstání', text: 'Jednou za dva týdny přinese vitamíny: mládě vyroste o den navíc.', gift: { i: { vitaminy: 1 } }, every: 14 },
-        tucnak: { name: 'Otužilec', text: 'Koupel ve studené vodě mu nevadí. Přinese mláděti koupel.', gift: { i: { koupel: 1 } } },
-        robot: { name: 'Opravář', text: 'Spraví rozbitou hračku: přinese zvoneček na hraní.', gift: { i: { zvonecek: 1 } } },
-        raptor: { name: 'Rychlé nohy', text: 'Doběhne z lesa s dárkem: 3 peříčka a klubíčko.', gift: { f: 3, i: { klubicko: 1 } } },
-        pterodaktyl: { name: 'Rybář z mělčin', text: 'Prolétne nad vodou a přinese mláděti rybičku.', gift: { i: { rybicka: 1 } } },
-        albatros: { name: 'Dalekoletec', text: 'Z dalekých letů nad mořem přinese 4 peříčka.', gift: { f: 4 } },
-        slepice: { name: 'Kvočna', text: 'Jednou za vejce přinese teplý kámen: vejce se vylíhne o den dřív.', gift: { i: { 'teply-kamen': 1 } }, egg: true },
-        pstros: { name: 'Obří krok', text: 'Doběhne pro semínka pro mládě.', gift: { i: { seminka: 1 } } },
-        ptakopysk: { name: 'Noční potápěč', text: 'Pod vodou najde krevetky: přinese krevetkovou kuličku.', gift: { i: { krevetky: 1 } } },
-        hyl: { name: 'Zimní zpěváček', text: 'Ze smrku přinese mláděti šišku na hraní.', gift: { i: { siska: 1 } } },
-        zelvicka: { name: 'Pro štěstí', text: 'Najde čtyřlístek pro štěstí a s ním 6 peříček.', gift: { f: 6 } },
-        noh: { name: 'Z dalekých ostrovů', text: 'Přiletí z dalekých ostrovů s datlemi a 3 peříčky.', gift: { f: 3, i: { datle: 1 } } },
-        hipogryf: { name: 'Cval oblaky', text: 'Docválá z oblak s pampeliškou a 3 peříčky.', gift: { f: 3, i: { pampeliska: 1 } } }
+        sycek: { name: 'Soumračná lovkyně', text: 'Za soumraku najde mláděti žížalky.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
+        pustik: { name: 'Noční hlídka', text: 'Pohlídá mláděti spánek a přinese mechový polštářek.', brings: 'mechový polštářek', gift: { i: { polstarek: 1 } } },
+        palena: { name: 'Lovkyně myší', text: 'Uloví pro mládě myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
+        kalous: { name: 'Hřejivý hlouček', text: 'Kalousi nocují v hloučku. Přinese pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
+        pustovka: { name: 'Luční lovkyně', text: 'Z louky přinese mláděti peříčko na proutku na hraní.', brings: 'peříčko na proutku', gift: { i: { 'pericko-na-proutku': 1 } } },
+        vyrecek: { name: 'Lovkyně hmyzu', text: 'Nachytá cvrčky a kobylky: přinese misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
+        kulisek: { name: 'Pískací koncert', text: 'Zapíská mláděti písničku a přinese zvoneček na hraní.', brings: 'zvoneček', gift: { i: { zvonecek: 1 } } },
+        rousny: { name: 'Rozmrazovačka', text: 'Zmrzlou zásobu rozmrazí vlastním tělem: přinese myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
+        belavy: { name: 'Odvážná ochránkyně', text: 'U hnízda se ničeho nebojí. Přinese lampičku na dobrou noc.', brings: 'lampičku', gift: { i: { lampicka: 1 } } },
+        krahujova: { name: 'Denní lovkyně', text: 'Loví i ve dne jako jestřáb: přinese misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
+        snezna: { name: 'Sněhová čistotka', text: 'Sněhově bílá sova ví, jak zůstat čistá. Přinese mláděti koupel.', brings: 'koupel', gift: { i: { koupel: 1 } } },
+        bradaty: { name: 'Bystré uši', text: 'Slyší i myš pod sněhem. Najde ztracené klubíčko na hraní.', brings: 'klubíčko', gift: { i: { klubicko: 1 } } },
+        vyr: { name: 'Pán noci', text: 'Největší sova Evropy má velká pírka. Nechá mláděti 4 peříčka.', brings: '4 peříčka', gift: { f: 4 } },
+        blakiston: { name: 'Rybář u řeky', text: 'Číhá na břehu, kde řeka nezamrzla, a uloví mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
+        trpaslici: { name: 'Lovec v kaktusu', text: 'Za soumraku nachytá můry a cvrčky: přinese misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
+        lednacek: { name: 'Střemhlavý skok', text: 'Skočí z větve do vody a uloví mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
+        tukan: { name: 'Dlouhý zobák', text: 'Dlouhým zobákem dosáhne na ovoce i na konci tenkých větví. Přinese borůvkovou kuličku.', brings: 'borůvkovou kuličku', gift: { i: { boruvky: 1 } } },
+        plamenak: { name: 'Cedič z laguny', text: 'Nacedí zobákem z vody krevetky: přinese krevetkovou kuličku.', brings: 'krevetkovou kuličku', gift: { i: { krevetky: 1 } } },
+        dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
+        fenix: { name: 'Z popela', text: 'Jednou za měsíc přinese lékárničku, která vyléčí jakoukoli nemoc.', brings: 'lékárničku na každou nemoc', gift: { i: { lekarnicka: 1 } }, every: 30 },
+        axolotl: { name: 'Dorůstání', text: 'Jednou za dva týdny přinese vitamíny: mládě vyroste o den navíc.', brings: 'vitamíny na rychlejší růst', gift: { i: { vitaminy: 1 } }, every: 14 },
+        tucnak: { name: 'Otužilec', text: 'Koupel ve studené vodě mu nevadí. Přinese mláděti koupel.', brings: 'koupel', gift: { i: { koupel: 1 } } },
+        robot: { name: 'Opravář', text: 'Spraví rozbitou hračku: přinese zvoneček na hraní.', brings: 'zvoneček', gift: { i: { zvonecek: 1 } } },
+        raptor: { name: 'Rychlé nohy', text: 'Doběhne z lesa s dárkem: 3 peříčka a klubíčko.', brings: '3 peříčka a klubíčko', gift: { f: 3, i: { klubicko: 1 } } },
+        pterodaktyl: { name: 'Rybář z mělčin', text: 'Prolétne nad vodou a přinese mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
+        albatros: { name: 'Dalekoletec', text: 'Z dalekých letů nad mořem přinese 4 peříčka.', brings: '4 peříčka', gift: { f: 4 } },
+        slepice: { name: 'Kvočna', text: 'Jednou za vejce přinese teplý kámen: vejce se vylíhne o den dřív.', brings: 'teplý kámen na rychlejší líhnutí', gift: { i: { 'teply-kamen': 1 } }, egg: true },
+        pstros: { name: 'Obří krok', text: 'Doběhne pro semínka pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        ptakopysk: { name: 'Noční potápěč', text: 'Pod vodou najde krevetky: přinese krevetkovou kuličku.', brings: 'krevetkovou kuličku', gift: { i: { krevetky: 1 } } },
+        hyl: { name: 'Zimní zpěváček', text: 'Ze smrku přinese mláděti šišku na hraní.', brings: 'šišku', gift: { i: { siska: 1 } } },
+        zelvicka: { name: 'Pro štěstí', text: 'Najde čtyřlístek pro štěstí a s ním 6 peříček.', brings: 'čtyřlístek a 6 peříček', gift: { f: 6 } },
+        noh: { name: 'Z dalekých ostrovů', text: 'Přiletí z dalekých ostrovů s datlemi a 3 peříčky.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } },
+        hipogryf: { name: 'Cval oblaky', text: 'Docválá z oblak s pampeliškou a 3 peříčky.', brings: 'pampelišku a 3 peříčka', gift: { f: 3, i: { pampeliska: 1 } } }
     };
     const talentStars = (pouto) => (pouto >= 5 ? 3 : pouto >= 3 ? 2 : 1);
     // Talent tvora: { name, text, stars, every } (every = po kolika dnech dárek, když je strážcem)
@@ -3023,6 +3029,11 @@
         const stars = talentStars(traits.p);
         return { name: t.name, text: t.text, stars, every: t.every || TALENT_EVERY[stars], egg: Boolean(t.egg) };
     };
+    // Postup k další hvězdičce, věta „Jako strážce by nosil…“, dnešní péče pro Pouto a oznámení „Talent zesílil“ (nest-talent.js)
+    const { TALENT_FROM, careToday, cleanTalent, mergeTalent, settleTalentUp, talentLine, talentNext, talentView } = Talent.create({
+        guardianId: (...args) => guardianId(...args), isAdult, isMasc, NEEDS, POUTO_CARE, TALENT_EVERY, TALENTS, talentStars,
+        traitProgress, traitsOf
+    });
     const lastTalent = (state) => maxDay(state.tl, ...Object.keys(state.g).filter(key => key.startsWith('talent|')).map(key => state.g[key].d));
     // Komu strážce pomáhá: mládě (nebo vejce) doma, ne při hlídání babičkou
     const guarded = (state, today) => (inSit(state, today) ? [] : HOMES.map(place => homeId(state, place)).filter(id => id && !isAdult(state.c[id])));
@@ -3229,6 +3240,7 @@
             settleFloor(state, id, c, today);
         }
         settleTalent(state, today, events);
+        settleTalentUp(state, today, events);
     };
     // Kdo se učí s hráčem (kapky): vylíhnutý tvor doma a dospělý parťák z lesa
     const learners = (state) => [...new Set([...HOMES.map(place => homeId(state, place)).filter(id => id && state.c[id].hatched), validHelper(state, state.pt) ? state.pt : ''].filter(Boolean))];
@@ -3288,8 +3300,12 @@
         const c = state.c[id];
         if (!c || !c.hatched) return null;
         const traits = traitsOf(state, c, id, today);
+        const progress = traitProgress(state, c, id, today);
+        const talent = talentOf(state, c, id, today);
         return {
-            traits, progress: traitProgress(state, c, id, today), total: TRAITS.reduce((s, t) => s + traits[t], 0), spark: todaySpark(state, c, id, today), talent: talentOf(state, c, id, today),
+            traits, progress, total: TRAITS.reduce((s, t) => s + traits[t], 0), spark: todaySpark(state, c, id, today),
+            // Talent s postupem k další hvězdičce (next, dvanáctiny) a větou, co by dělal teď (line); dnešní péče pro Pouto (care)
+            talent: talent ? { ...talent, ...talentView(state, c, id, today, traits, progress) } : null, care: careToday(state, c, id, today),
             obory: oboryOf(c), slots: slotsOf(c), drops: dropsTotal(c), sentence: sentenceOf(c), learned: Object.keys(c.ln || {}).length, sign: signOf(c),
             serial: c.no || serialOf(state.seed || 'semeno', id, c), partner: partnerId(state) === id, guardian: guardianId(state) === id, helper: c.w === 'forest' && isAdult(c),
             ordinal: ordinalOf(state, id), wisdom: isAdult(c) ? wisdomOf(c) : null
@@ -3544,7 +3560,7 @@
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
-        TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
+        TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, TALENT_FROM, talentNext, talentLine, talentView, careToday, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
         Cards, cardClass, cardView, seeCards, wearCard, polishCard, polishExtra, cardAlbum, settleCards,
         cleanLux, mergeLux, luxAlbum, luxTargets, useLux, tellLux, luxUnseen, seeLux,

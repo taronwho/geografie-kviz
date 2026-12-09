@@ -17,7 +17,9 @@
     const Photo = typeof module === 'object' && module.exports ? require('./nest-photo.js') : root.MudrlantNestPhoto;
     // Schopnosti tvorů a sběratelská karta (nest-skills.js, nest-card.js, docs/SOVICKA.md oddíl 23)
     const Skills = typeof module === 'object' && module.exports ? require('./nest-skills.js') : root.MudrlantNestSkills;
-    const Card = typeof module === 'object' && module.exports ? null : root.MudrlantNestCard;
+    // Talent a péče, které jdou vidět: oznámení „Talent zesílil“ a bublina „Podrž na mně prst.“ (nest-talent-ui.js)
+    const TalentUi = typeof module === 'object' && module.exports ? require('./nest-talent-ui.js') : root.MudrlantNestTalentUi;
+    const Card =typeof module === 'object' && module.exports ? null : root.MudrlantNestCard;
     // Karty tvorů: padání, odhalení, šance, leštění a album stylů (nest-cards.js, nest-cards-ui.js, docs/SOVICKA.md oddíl 24)
     const CardsUi = typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi;
     // Sběratelské album s kapsami (nest-binder.js) a fáze odhalení nové karty (nest-reveal.js), přání hráče 1. 12. 2026
@@ -651,8 +653,9 @@
             deps.updateControlsUI();
             if (name === 'forest') { fitForest(); forestLife(); }
             if (isHome(name)) nestLife();
-            // Naučená věta v bublině (oddíl 22): občas při příchodu na obrazovku, ne po každém překreslení
-            if ((isHome(name)) && !(same && wrap.dataset.nestScreen === same)) maybeSay();
+            // Naučená věta v bublině (oddíl 22): občas při příchodu na obrazovku, ne po každém překreslení; ze začátku místo ní
+            // bublina „Podrž na mně prst.“ (nest-talent-ui.js, nejvýš 3 dny a jen do prvního mazlení podržením)
+            if ((isHome(name)) && !(same && wrap.dataset.nestScreen === same) && !maybePetTip()) maybeSay();
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
             if (name === 'nest') setTimeout(warmForestExt, 450);
@@ -1158,7 +1161,7 @@
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, thumb, toast, today, useBoost,
+            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost,
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), render: (...args) => render(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },
@@ -1167,7 +1170,7 @@
             get pendingEvents() { return pendingEvents; }, set pendingEvents(value) { pendingEvents = value; },
             get view() { return view; }, set view(value) { view = value; }
         });
-        const { combos, doCare, flap, giveCure, held, many, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, treatNote } = pece;
+        const { combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, treatNote } = pece;
         // Stavba a zdobení: výzdoba, foťák a stavba hnízda (nest-stavba-ui.js)
         const { openBuild, openDecor, openPhoto } = StavbaUi.create({
             Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,

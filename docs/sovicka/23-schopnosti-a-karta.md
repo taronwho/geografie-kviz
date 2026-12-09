@@ -23,6 +23,19 @@ a barva ani vzor sílu nemění.
   oříznuté třídou `.hn-pip-fill-1` až `-5` v `src/input.css`, bez inline stylů) a čtečka přečte třeba „Moudrost: 2 pírka, další pírko
   z poloviny“. Povaha (+1) na postup vliv nemá. Bez postupu (`null`) je vlastnost, která už neroste: 5 pírek, součet 16, Pouto
   dospělého, dospělý bez role parťáka či strážce v lese a pírka držená podlahou `c.pk` nad počítáním (postup by lhal).
+- **Talent a péče, které jdou vidět (9. 12. 2026, přání hráče)**: logika `nest-talent.js` (část `nest.js`), okno `nest-talent-ui.js`.
+  Hráč nezjistil, že talent roste s Poutem, ani že podržení prstu je mazlení. **Hvězdičky talentu** mají rozpracovanou další
+  hvězdičku (`Nest.talentNext`, dvanáctiny: ★★ při 3 pírkách Pouta, ★★★ při 5, např. Pouto 2 a 3/6 = (2 − 1 + 3/6) / 2; ořez zleva
+  třídami `.hn-star-fill-1` až `-11`, čtečka „Talent: 1 hvězdička ze 3, další hvězdička ze tří čtvrtin“); u dospělého a na ★★★ bez ní.
+  Místo „Udělá to, až dospěje…“ věta podle úrovně „Jako strážce by nosil šišku jednou za 7 dní.“ (strážce „nosí“; dárek je `brings`
+  v `TALENTS`, výjimky fénix, axolotl a Kvočna svým pevným rytmem); popis druhu se na nízkém displeji schová. **Zesílení** (Pouto
+  mláděte dosáhne 3 nebo 5 pírek) oznámí hnízdo krátce „Talent zesílil: Zimní zpěváček ★★ (Šiška).“ (událost `talent-up`), jednou
+  za úroveň a tvora: `c.tn` = nejvyšší oznámená úroveň (2–3, sloučení na maximum, schéma databáze beze změny). **Dnešní péče**:
+  u mláděte, kterému Pouto roste, řádek pod vlastnostmi „Dnešní péče: 2 ze 4“ se čtyřmi tečkami (`Nest.careToday`, body
+  `state.act[dnes].p`, strop 4) a rada, co dnes ještě nebylo: „Pomazli ho: podrž na něm prst.“, oblíbené jídlo, uspat znovu pro
+  radost; při 4 bodech „Velká péče: Pouto dnes poroste.“ **Bublina** „Podrž na mně prst.“ nad tvorem v hnízdě jen ze začátku: nejvýš
+  jednou denně, nejvýš 3 dny a nikdy po prvním mazlení podržením (místní záznam `mudrlant.nestPetTip`; s vypnutými tipy Mudrlanta
+  ne). **Tip** Mazlení (`hnizdo-mazleni`): „Podrž prst na tvorovi a pomazli se s ním. První pomazlení dne posílí Pouto.“
 - **Změna Pouta (1. 12. 2026, zpětná vazba hráče)**: dřív šel den bez her do Pouta, takže starání se o tvora v den, kdy hráč nehraje,
   svádělo k tomu nehrát. Teď nehraní nedává nic navíc: den bez her dá jen případnou jiskru Pouta za péči, a ta je stejná, ať hráč
   hraje, nebo ne (hlídá test „Pouto: roste z péče samo, den bez her nic nedává“). Vyváženost: za běžné hraní dostane tvor jiskru ze hry každý den s péčí
@@ -85,7 +98,7 @@ a barva ani vzor sílu nemění.
   doplní. Současně miska s vodou jako pátá potřeba (oddíl 22). Sloučení zařízení: jiskry sjednocené (stejný den z obou zařízení
   dá obě jiskry), pírka, kapky, dopočítané jiskry a nápovědy na maximum, obory sjednocené, záznam dne na maximum, parťák a strážce
   z novější volby. Účet ukládá dál přes `bonus-sync.js`, **schéma databáze se nemění**.
-- **Tipy Mudrlanta**: Miska s vodou, Schopnosti tvora, Parťák pomáhá (trénink i jednou v Kvízu dne), Strážce hnízda; Foťák zmiňuje kartu.
+- **Tipy Mudrlanta**: Miska s vodou, Schopnosti tvora, Mazlení, Parťák pomáhá (trénink i jednou v Kvízu dne), Strážce hnízda; Foťák zmiňuje kartu.
 - **Texty pro nováčka (1. 12. 2026)**: okna Schopnosti, Parťák a strážce a tipy píší krátce a jednoznačně, i pro dítě kolem 10 let,
   bez interních pojmů (jiskry, kapky, sloty, los). Vlastnosti: „Roste, když správně odpovídáš v kvízu.“, „Roste, když dohraješ
   soutěž, třeba Bleskovku.“, „Roste, když hraješ minihry nebo si s ním hraješ.“, „Roste, když se o tvora staráš a mazlíš se s ním.“

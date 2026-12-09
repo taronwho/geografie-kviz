@@ -12,7 +12,7 @@
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, thumb, toast, today, useBoost, open, openReveal, render
+            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -42,6 +42,8 @@
             const giftText = (e) => [...Object.entries(e.items).map(([item, n]) => `${Nest.ITEMS[item].name.toLowerCase()}${n > 1 ? ` ×${n}` : ''}`), ...(e.feathers ? [plural(e.feathers, 'peříčko', 'peříčka', 'peříček')] : [])].join(' a ');
             const skillNews = [
                 ...events.filter(e => e.kind === 'talent' && state.c[e.id]).map(e => `Strážce ${state.c[e.id].name || Nest.SPECIES[state.c[e.id].sp].short} ${fem(state.c[e.id], 'přinesla', 'přinesl')} mláděti dárek: ${giftText(e)}.`),
+                // Oddíl 23: Pouto mláděte dosáhlo 3 nebo 5 pírek, talent zesílil (jednou za úroveň, c.tn)
+                ...events.filter(e => e.kind === 'talent-up' && state.c[e.id]).map(e => TalentUi.talentUpText(state, e)).filter(Boolean),
                 ...events.filter(e => e.kind === 'obor' && state.c[e.id]).map(e => `${state.c[e.id].name || 'Tvor'} má ${e.slot}. obor: ${Nest.TOPIC_NAMES[e.topic]}. V tréninku ti v něm pomůže.`),
                 // Oddíl 41: dospělý si po 14 dnech zvykl na nové jméno
                 ...events.filter(e => e.kind === 'jmeno' && state.c[e.id]).map(e => `${e.from} si ${fem(state.c[e.id], 'zvykla', 'zvykl')} na nové jméno ${e.to}.`)
@@ -376,6 +378,32 @@
             const facts = Nest.learnedFacts(c);
             if (!facts.length || Nest.activeSit(state, today()) || Math.random() > SAY_CHANCE) return;
             sayLater(facts[Math.floor(Math.random() * facts.length)], 2400);
+        };
+        // Bublina „Podrž na mně prst.“ nad vylíhnutým tvorem v hnízdě (nest-talent-ui.js): jen ze začátku, nejvýš jednou denně,
+        // nejvýš 3 dny a nikdy po prvním mazlení podržením; s vypnutými tipy Mudrlanta ne. Vrací true, když se ukáže.
+        const PET_TIP_DELAY = 1100;
+        const PET_TIP_LIFE = 4200;
+        const maybePetTip = () => {
+            const tips = deps.readJson('mudrlant.tips');
+            if (tips && tips.off) return false;
+            const raw = deps.readJson(TalentUi.PET_TIP_KEY);
+            if (!TalentUi.petTipDue(raw, today())) return false;
+            const state = load();
+            const id = hereId(state);
+            const c = id ? state.c[id] : null;
+            if (!c || !c.hatched || Nest.activeSit(state, today())) return false;
+            const place = here();
+            setTimeout(() => {
+                const wrap = root();
+                const target = wrap && wrap.dataset.nestScreen === place && here() === place ? wrap.querySelector('[data-nest-creature="owl"]') : null;
+                const a = target && !target.classList.contains('hn-asleep') ? where(target) : null;
+                if (!a || !TalentUi.petTipDue(deps.readJson(TalentUi.PET_TIP_KEY), today())) return;
+                deps.writeJson(TalentUi.PET_TIP_KEY, TalentUi.petTipShown(deps.readJson(TalentUi.PET_TIP_KEY), today()));
+                bubble(a, TalentUi.PET_TIP_TEXT, 0, PET_TIP_LIFE);
+                const last = a.fx.querySelector('[data-pet-fx="bublina"]:last-child');
+                if (last) last.dataset.petTip = '1';
+            }, PET_TIP_DELAY);
+            return true;
         };
 
         // Reakce na péči (src/input.css .hn-do-*, efekty v [data-nest-fx]): krmení (předmět přiletí, sova se nakloní a zobe, padají
@@ -853,6 +881,9 @@
         const holdOwl = (owl) => {
             const id = owl.dataset.id || owl.dataset.owlId || hereId(load());
             petSave(id);
+            // První mazlení podržením: bublina „Podrž na mně prst.“ se už nikdy neukáže (nest-talent-ui.js)
+            const tip = TalentUi.petTipParse(deps.readJson(TalentUi.PET_TIP_KEY));
+            if (!tip.h) deps.writeJson(TalentUi.PET_TIP_KEY, TalentUi.petTipHeld(tip));
             petOwl(owl, { hold: true });
         };
         const petSave = (id) => {
@@ -1136,7 +1167,7 @@
             }, true);
         }
         return {
-            combos, doCare, flap, giveCure, held, many, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents,
+            combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents,
             treatNote, get drag() { return drag; }, set drag(value) { drag = value; },
             get dragEnded() { return dragEnded; }, set dragEnded(value) { dragEnded = value; }
         };

@@ -9,6 +9,7 @@ const path = require('node:path');
 const Nest = require('../nest.js');
 const Skills = require('../nest-skills.js');
 const Profile = require('../nest-profile.js');
+const TalentUi = require('../nest-talent-ui.js');
 
 const ROOT = path.join(__dirname, '..');
 const DAY = '2026-11-20';
@@ -527,4 +528,142 @@ test('rozpracované pírko: postup k dalšímu pírku v šestinách (jisker % 6)
     assert.match(panel, /data-pip-part="\d"/);
     assert.match(panel, /aria-label="Moudrost: \d pír(?:ko|ka|ek)/);
     assert.doesNotMatch(panel, /style=|…|jiskr/);
+});
+
+test('talent roste viditelně: postup k další hvězdičce z Pouta a rozpracovaného pírka, věta podle úrovně, výjimky s pevným rytmem', () => {
+    // ★ hned, ★★ při 3 pírkách Pouta, ★★★ při 5; postup ve dvanáctinách: (Pouto − začátek úrovně + šestiny / 6) / 2
+    assert.deepEqual(Nest.TALENT_FROM, { 1: 1, 2: 3, 3: 5 });
+    assert.equal(Nest.talentNext(1, 0), 0);
+    assert.equal(Nest.talentNext(2, 3), 9, 'Pouto 2 + 3/6 k ★★ = (2 − 1 + 3/6) / 2 = 9/12');
+    assert.equal(Nest.talentNext(3, 0), 0, 'právě ★★');
+    assert.equal(Nest.talentNext(4, 5), 11);
+    assert.equal(Nest.talentNext(5, 0), null, '★★★ je nejvíc');
+    assert.equal(Nest.talentNext(2, null), null, 'Pouto už neroste (dospělý): bez rozpracované hvězdičky');
+    // Věta podle úrovně a rodu: mládě „by nosil(a)“, strážce „nosí“; výjimky svým rytmem
+    const kid = (sp, p, more = {}) => ({ hatched: ago(10), grown: [], gn: 10, sp, boost: [], sb: { p }, name: 'Tvor', ...more });
+    const view = (c) => Nest.skillsView({ c: { x: c } }, 'x', DAY).talent;
+    const hyl = view(kid('hyl', 9));
+    assert.equal(hyl.stars, 1);
+    assert.equal(hyl.next, 9, '2 pírka a 3/6 k dalšímu');
+    assert.equal(hyl.line, 'Jako strážce by nosil šišku jednou za 7 dní.');
+    assert.equal(view(kid('sycek', 12)).line, 'Jako strážce by nosila žížalky jednou za 5 dní.', 'Pouto 3 = ★★, rod tvora');
+    assert.equal(view(kid('sycek', 24)).line, 'Jako strážce by nosila žížalky jednou za 4 dny.');
+    assert.equal(view(kid('sycek', 24)).next, null, '★★★: bez rozpracované hvězdičky');
+    assert.match(view(kid('fenix', 0)).line, /jednou za měsíc\.$/);
+    assert.match(view(kid('axolotl', 0)).line, /jednou za dva týdny\.$/);
+    assert.equal(view(kid('slepice', 0)).line, 'Jako strážce by nosila teplý kámen na rychlejší líhnutí jednou za každé vejce.');
+    assert.ok(view(kid('fenix', 0)).fixed && !hyl.fixed);
+    for (const [sp, t] of Object.entries(Nest.TALENTS)) {
+        assert.ok(t.brings && !/…|\.\.\./.test(t.brings), `${sp}: dárek do věty`);
+        assert.match(view(kid(sp, 0)).line, /^Jako strážce by nosila? .+ jednou za .+\.$/, sp);
+    }
+    // Strážce: „nosí“ a Pouto dospělého už neroste (bez rozpracované hvězdičky)
+    let s = young({ forest: { mistr: { sp: 'hyl', sb: { p: 8 } } } });
+    s = Nest.setHelper(s, 'gd', 'mistr', DAY, NOW).state;
+    const g = Nest.skillsView(s, 'mistr', DAY).talent;
+    assert.equal(g.line, `Jako strážce nosí šišku jednou za ${g.every} ${g.every === 4 ? 'dny' : 'dní'}.`);
+    assert.equal(g.next, null);
+    // Okno: hvězdičky s rozpracovanou další (třída ořezu, popis pro čtečku), bez inline stylů
+    const stars = TalentUi.talentStars(1, 9);
+    assert.match(stars, /aria-label="Talent: 1 hvězdička ze 3, další hvězdička ze tří čtvrtin"/);
+    assert.match(stars, /data-star-part="9" class="hn-star-part hn-star-fill-9"/);
+    assert.equal((stars.match(/★/g) || []).length, 4, '1 plná, rozpracovaná (šedá a barevná) a 1 šedá');
+    assert.doesNotMatch(TalentUi.talentStars(3, null), /data-star-part/);
+    assert.doesNotMatch(TalentUi.talentStars(2, 0), /data-star-part/);
+    const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
+    for (let i = 1; i <= 11; i++) assert.match(css, new RegExp(`\\.hn-star-fill-${i} \\{`), `třída ořezu ${i}`);
+    const panel = Profile.skillsHtml(young({ sp: 'hyl', hatchedAgo: 10, grown: 0, extra: { sb: { p: 9 } } }), 'tvor', DAY);
+    assert.match(panel, /data-star-part="9"/);
+    assert.match(panel, /<span data-talent-line>Jako strážce by nosil šišku jednou za 7 dní\.<\/span>/);
+    assert.doesNotMatch(panel, /style=|…|Udělá to, až dospěje/);
+});
+
+test('talent zesílil: oznámení jednou za úroveň a tvora (c.tn), čištění a sloučení na maximum, dospělý nic', () => {
+    const kid = (sb) => young({ sp: 'hyl', hatchedAgo: 10, grown: 0, extra: { sb } });
+    let s = Nest.settle(kid({ p: 11 }), DAY, NOW).state;
+    assert.equal(Nest.traitsOf(s, s.c.tvor, 'tvor', DAY).p, 2);
+    assert.equal(s.c.tvor.tn, undefined, 'na ★ nic');
+    const up = Nest.settle(kid({ p: 12 }), DAY, NOW);
+    assert.deepEqual(up.events.filter(e => e.kind === 'talent-up'), [{ kind: 'talent-up', id: 'tvor', stars: 2 }]);
+    assert.equal(up.state.c.tvor.tn, 2);
+    assert.deepEqual(Nest.settle(up.state, DAY, NOW).events.filter(e => e.kind === 'talent-up'), [], 'podruhé už ne');
+    const reloaded = Nest.parse(JSON.parse(JSON.stringify(up.state)));
+    assert.equal(Nest.settle(reloaded, Nest.addDays(DAY, 1), NOW).events.filter(e => e.kind === 'talent-up').length, 0, 'ani po uložení a načtení');
+    // ★★★ při 5 pírkách: oznámí se jednou další úroveň
+    const raw = JSON.parse(JSON.stringify(up.state));
+    raw.c.tvor.sb = { p: 24 };
+    const top = Nest.settle(Nest.parse(raw), DAY, NOW);
+    assert.deepEqual(top.events.filter(e => e.kind === 'talent-up').map(e => e.stars), [3]);
+    assert.equal(TalentUi.talentUpText(top.state, { kind: 'talent-up', id: 'tvor', stars: 3 }), 'Talent zesílil: Zimní zpěváček ★★★ (Pírko).');
+    // Čištění: jen 2 nebo 3 a jen u vylíhnutého; sloučení: maximum
+    const one = (tn, hatched = ago(2)) => Nest.parse({ c: { a: { got: ago(5), hatched, sp: 'hyl', tn } } }).c.a.tn;
+    assert.equal(one(7), undefined);
+    assert.equal(one(3), 3);
+    assert.equal(one(3, ''), undefined, 'vejce ne');
+    assert.equal(Nest.merge(up.state, top.state, DAY, NOW).c.tvor.tn, 3);
+    assert.equal(Nest.merge(top.state, up.state, DAY, NOW).c.tvor.tn, 3);
+    // Dospělý: Pouto už neroste, oznámení se nedělá
+    const grown = young({ forest: { mistr: { sp: 'hyl', sb: { p: 30 } } } });
+    assert.deepEqual(Nest.settle(grown, DAY, NOW).events.filter(e => e.kind === 'talent-up' && e.id === 'mistr'), []);
+});
+
+test('dnešní péče: body dne pro Pouto (strop 4), rada podle toho, co dnes ještě nebylo, velká péče; jen mládě, kterému Pouto roste', () => {
+    const kid = (act, more = {}) => young({ sp: 'hyl', hatchedAgo: 10, grown: 8, act, extra: { sb: { p: 3 }, ...more } });
+    const care = (s) => Nest.careToday(s, s.c.tvor, 'tvor', DAY);
+    assert.deepEqual(care(kid(null)), { points: 0, of: 4, big: false, tip: 'pet' });
+    assert.deepEqual(care(kid({ [DAY]: { p: 1 } })), { points: 1, of: 4, big: false, tip: 'pet' });
+    assert.equal(care(kid({ [DAY]: { p: 3 } }, { pet: DAY })).tip, 'jidlo', 'pomazlený: oblíbené jídlo');
+    assert.equal(care(kid({ [DAY]: { p: 3 } }, { pet: DAY, done: { hlad: DAY } })).tip, 'spanek', 'nakrmený: uspat pro radost');
+    assert.deepEqual(care(kid({ [DAY]: { p: 7 } })), { points: 4, of: 4, big: true, tip: '' }, 'strop zobrazení 4');
+    // Pomazlení přidá 2 body jen poprvé za den
+    let s = kid({ [DAY]: { p: 1 } });
+    s = Nest.pet(s, 'tvor', DAY).state;
+    assert.deepEqual(care(s), { points: 3, of: 4, big: false, tip: 'jidlo' });
+    assert.equal(care(Nest.pet(s, 'tvor', DAY).state).points, 3);
+    // Rada v rodu tvora (hýl je on, sýček ona) a velká péče
+    const c = s.c.tvor;
+    assert.equal(TalentUi.careTip(c, { tip: 'pet' }, DAY), 'Pomazli ho: podrž na něm prst.');
+    assert.equal(TalentUi.careTip({ ...c, sp: 'sycek' }, { tip: 'pet' }, DAY), 'Pomazli ji: podrž na ní prst.');
+    assert.equal(TalentUi.careTip(c, { tip: 'jidlo' }, DAY), 'Dej mu oblíbené jídlo.');
+    assert.equal(TalentUi.careTip({ ...c, done: { odpocinek: DAY } }, { tip: 'spanek' }, DAY), 'Uspi ho znovu pro radost.');
+    assert.equal(TalentUi.careTip(c, { big: true }, DAY), 'Velká péče: Pouto dnes poroste.');
+    const html = Profile.skillsHtml(s, 'tvor', DAY);
+    assert.match(html, /data-care-today="3"/);
+    assert.match(html, /Dnešní péče: 3 ze 4/);
+    assert.equal((html.match(/hn-care-dot hn-care-on/g) || []).length, 3);
+    assert.doesNotMatch(html, /style=|…/);
+    // Bez ukazatele: dospělý (Pouto už neroste), Pouto na 5 pírkách, profil z Burzy
+    const grown = young({ forest: { mistr: { sp: 'hyl' } } });
+    assert.equal(Nest.careToday(grown, grown.c.mistr, 'mistr', DAY), null);
+    assert.equal(care(kid(null, { sb: { p: 30 } })), null);
+    assert.doesNotMatch(Profile.skillsHtml(s, 'tvor', DAY, { readOnly: true }), /data-care-today/);
+});
+
+test('bublina „Podrž na mně prst.“: jen ze začátku, nejvýš jednou denně a 3 dny, nikdy po prvním mazlení podržením', () => {
+    const d = (n) => Nest.addDays(DAY, n);
+    assert.equal(TalentUi.PET_TIP_TEXT, 'Podrž na mně prst.');
+    assert.ok(TalentUi.petTipDue(null, d(0)), 'poprvé ano');
+    let raw = TalentUi.petTipShown(null, d(0));
+    assert.ok(!TalentUi.petTipDue(raw, d(0)), 'týž den podruhé ne');
+    assert.ok(TalentUi.petTipDue(raw, d(1)));
+    raw = TalentUi.petTipShown(TalentUi.petTipShown(raw, d(1)), d(4));
+    assert.deepEqual(raw.d, [d(0), d(1), d(4)]);
+    assert.ok(!TalentUi.petTipDue(raw, d(5)), 'po 3 dnech už nikdy');
+    assert.ok(!TalentUi.petTipDue(TalentUi.petTipHeld(null), d(0)), 'po mazlení podržením už nikdy');
+    assert.ok(!TalentUi.petTipDue(TalentUi.petTipHeld(TalentUi.petTipShown(null, d(0))), d(1)));
+    assert.ok(TalentUi.petTipDue('nesmysl', d(0)), 'poškozený záznam = jako nový');
+    // Ovladač: bublina jen s tvorem v hnízdě, záznam přes deps.readJson/writeJson, s vypnutými tipy nic, podržení ji ukončí
+    const src = fs.readFileSync(path.join(ROOT, 'nest-pece-ui.js'), 'utf8');
+    assert.match(src, /const maybePetTip = \(\) =>/);
+    assert.match(src, /TalentUi\.petTipHeld/);
+    assert.match(src, /tips && tips\.off/);
+});
+
+test('tip Mazlení: podrž prst na tvorovi, jednou jako ostatní tipy, jen s Hnízdem', () => {
+    const Tips = require('../tips.js');
+    const tip = Tips.TIPS.find(t => t.id === 'hnizdo-mazleni');
+    assert.ok(tip);
+    assert.equal(tip.text, 'Podrž prst na tvorovi a pomazli se s ním. První pomazlení dne posílí Pouto.');
+    assert.equal(tip.ready({ nest: false }), false);
+    assert.equal(tip.ready({ nest: true }), true);
 });

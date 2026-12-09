@@ -243,6 +243,9 @@
         // Schopnosti tvorů (oddíl 23): vlastnosti, obory, talent a znamení
         { id: 'hnizdo-schopnosti', icon: 'sparkles', after: 9, title: 'Schopnosti tvora', text: 'Každý tvor má čtyři vlastnosti: Moudrost, Odvahu, Hravost a Pouto. Rostou, když hraješ a staráš se o něj. Nikdy neklesají. Najdeš je v profilu tvora: v Hnízdě klepni na jeho jméno nad obrázkem.',
             ready: (u) => Boolean(u.nest), used: () => false },
+        // Mazlení podržením prstu (oddíl 23, Nest.pet): první pomazlení dne dá 2 body péče, velká péče posílí Pouto; kdo Hnízdo má
+        { id: 'hnizdo-mazleni', icon: 'heart', after: 3, title: 'Mazlení', text: 'Podrž prst na tvorovi a pomazli se s ním. První pomazlení dne posílí Pouto.',
+            ready: (u) => Boolean(u.nest), used: () => false },
         // Parťák (oddíl 23, Nest.hintAllowed): trénink a procvičování, v Kvízu dne jednou za kvíz za bod méně
         { id: 'hnizdo-partak', icon: 'graduation-cap', after: 12, title: 'Parťák pomáhá', text: 'Za tvé správné odpovědi sbírá tvor kapky v tématech. Když dospívá, dostane obor: téma s nejvíc kapkami. V otázce z oboru ti škrtne jednu špatnou odpověď: v tréninku víckrát denně, v Kvízu dne jednou za kvíz. Otázka je pak za bod méně.',
             ready: (u) => Boolean(u.nest), used: () => false },

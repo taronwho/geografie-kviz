@@ -18,6 +18,8 @@
     const Nest = node ? require('./nest.js') : root.MudrlantNest;
     const Album = node ? require('./nest-album.js') : root.MudrlantNestAlbum;
     const Skills = node ? require('./nest-skills.js') : root.MudrlantNestSkills;
+    // Hvězdičky talentu s rozpracovanou další, věta talentu a řádek Dnešní péče (nest-talent-ui.js)
+    const TalentUi = node ? require('./nest-talent-ui.js') : root.MudrlantNestTalentUi;
     const CardsUi = node ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const img = (src, cls, alt = '') => `<img src="${esc(src)}" alt="${esc(alt)}" class="${cls}" draggable="false">`;
@@ -270,9 +272,11 @@
                 <span class="hn-pf-grow hn-ink-2 block font-semibold leading-[1.2]">${esc(Nest.TRAIT_INFO[t].grows)}</span>
             </div>`;
         const growing = (sk.spark || '').split('').filter(t => Nest.TRAIT_INFO[t]).map(t => Nest.TRAIT_INFO[t].name);
-        const talentWhen = v.adult ? (/^Jednou za/.test(sk.talent ? sk.talent.text : '') || (sk.talent && sk.talent.egg) ? 'Umí to, když hlídá hnízdo.' : sk.talent ? `Když hlídá hnízdo, udělá to jednou za ${daysText(sk.talent.every)}.` : '') : 'Udělá to, až dospěje a bude hlídat hnízdo.';
+        // Talent: hvězdičky s rozpracovanou další (Pouto mláděte roste), popis druhu (na nízkém displeji schovaný; výjimky s pevným
+        // rytmem ho nemají, řekne ho věta) a věta, co by talent dělal teď (Nest.talentView line)
         const talent = sk.talent ? `<div data-talent class="hn-panel flex items-start gap-2 rounded-xl px-2 py-1.5 short:py-1"><span class="hn-pf-hide-short">${icon('talent', disc('paw-print'), 'h-7 w-7')}</span>
-            <p class="hn-pf-talent hn-ink-2 min-w-0 flex-1 font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black">${icon('talent', '<i data-lucide="paw-print" class="hn-pf-show-short hn-pf-ico hn-accent h-3.5 w-3.5"></i>', 'hn-pf-show-short hn-pf-ico h-5 w-5 -my-1')} Talent: ${esc(sk.talent.name)}</b> ${Skills.stars(sk.talent.stars)}<br>${esc(sk.talent.text)} ${talentWhen}</p></div>` : '';
+            <p class="hn-pf-talent hn-ink-2 min-w-0 flex-1 font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black">${icon('talent', '<i data-lucide="paw-print" class="hn-pf-show-short hn-pf-ico hn-accent h-3.5 w-3.5"></i>', 'hn-pf-show-short hn-pf-ico h-5 w-5 -my-1')} Talent: ${esc(sk.talent.name)}</b> ${TalentUi.talentStars(sk.talent.stars, ro ? null : sk.talent.next)}<br>${sk.talent.fixed ? '' : `<span class="hn-pf-hide-short">${esc(sk.talent.text)} </span>`}<span data-talent-line>${esc(sk.talent.line || '')}</span></p></div>` : '';
+        const care = ro ? '' : TalentUi.careHtml(c, sk.care, today);
         const obory = sk.obory.length
             ? sk.obory.map(o => `<span data-obor="${o.topic}" class="hn-panel flex min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1">${img(`icons/topics/${o.topic}.webp`, 'hn-pf-ti shrink-0 object-contain')}<span class="min-w-0"><span class="hn-ink block text-[12px] font-black leading-tight">${esc(o.name)} ${Skills.stars(o.stars)}</span><span class="hn-pf-grow hn-ink-2 block font-bold leading-tight">${esc(o.level)} · ${o.next ? `${o.drops}/${o.next} kapek` : `${o.drops} kapek`}</span></span></span>`).join('')
             : `<p class="hn-ink-2 col-span-2 text-[11.5px] font-semibold leading-snug">${ro ? 'Obor zatím nemá.' : v.phase >= 4 ? 'Obor se ukáže po první správné odpovědi v kvízu.' : `Obor dostane, až bude dospívat. Za každou tvou správnou odpověď v kvízu, když je doma, dostane kapku. Zatím má ${plural(sk.drops, 'kapku', 'kapky', 'kapek')}.`}</p>`;
@@ -281,6 +285,7 @@
         return `<div data-profile-panel="s" data-nest-skills="${esc(id)}" class="flex flex-col gap-1.5 short:gap-1">
             <div class="grid grid-cols-2 gap-1.5 short:gap-1">${Nest.TRAITS.map(trait).join('')}</div>
             ${ro ? '' : `<p data-grows${growing.length ? ` data-spark="${esc(sk.spark)}"` : ''} class="hn-ink-2 flex items-start gap-1.5 px-0.5 text-[11px] font-bold leading-snug"><i data-lucide="sprout" class="hn-accent mt-px h-3.5 w-3.5 shrink-0"></i><span>${esc(growsText(v))}${growing.length ? ` Dnes poroste: <b class="hn-ink">${esc(growing.join(' a '))}</b>.` : ''}</span></p>`}
+            ${care}
             ${talent}
             ${oboryNote}
             <div data-obory class="grid grid-cols-2 gap-1.5 short:gap-1">${obory}</div>

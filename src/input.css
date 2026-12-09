@@ -2821,6 +2821,23 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-trait-p { background-color: #c24a7c; }
 .hn-stars { color: #94571a; font-size: 12px; letter-spacing: -0.04em; }
 .hn-stars-off { opacity: 0.3; }
+/* Talent: rozpracovaná další hvězdička (postup ve dvanáctinách, Nest.talentNext) – pod šedou hvězdičkou barevná, oříznutá zleva doprava */
+.hn-star-part { position: relative; display: inline-block; }
+.hn-star-top { position: absolute; left: 0; top: 0; clip-path: inset(0 var(--hn-star-cut, 100%) 0 0); }
+.hn-star-fill-1 { --hn-star-cut: 91.67%; }
+.hn-star-fill-2 { --hn-star-cut: 83.33%; }
+.hn-star-fill-3 { --hn-star-cut: 75%; }
+.hn-star-fill-4 { --hn-star-cut: 66.67%; }
+.hn-star-fill-5 { --hn-star-cut: 58.33%; }
+.hn-star-fill-6 { --hn-star-cut: 50%; }
+.hn-star-fill-7 { --hn-star-cut: 41.67%; }
+.hn-star-fill-8 { --hn-star-cut: 33.33%; }
+.hn-star-fill-9 { --hn-star-cut: 25%; }
+.hn-star-fill-10 { --hn-star-cut: 16.67%; }
+.hn-star-fill-11 { --hn-star-cut: 8.33%; }
+/* Dnešní péče (okno Schopnosti): 4 malá srdíčka, plná podle bodů péče dne */
+.hn-care-dot { display: inline-block; width: 7px; height: 7px; border-radius: 9999px; background-color: #c24a7c; opacity: 0.25; }
+.hn-care-dot.hn-care-on { opacity: 1; }
 .hn-role-on { color: var(--hn-ink); background-color: #f3e2b5; box-shadow: inset 0 0 0 2px #c98a1a, 0 4px 10px -6px rgb(120 70 10 / 0.6); }
 .hn-moonlit::before { content: ''; position: absolute; inset: 6% 10% 4%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 246 200 / 0.38), transparent); pointer-events: none; }
 .hn-hint-btn { background-color: #fdf6e3; }
