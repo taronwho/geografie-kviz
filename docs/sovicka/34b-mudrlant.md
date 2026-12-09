@@ -176,9 +176,23 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     (`Nest.boxBuild(raw, surprise)`, `Nest.boxSurpriseOf`).
   - **Co hráč vidí**: řádek s obalem dárku, názvem **Balíček od Mudrlanta**, štítkem **Balíček překvapení** nebo **Balíček věcí**
     a štítkem Od Mudrlanta. Překvapení má jen větu „Co je uvnitř, uvidíš po rozbalení.“, balíček bez překvapení „Uvnitř: 6 věcí
-    a 20 peříček.“ a v oknech Koupit? a Přihodit i malé dlaždice obsahu (`BalicekUi.contentsHtml`: peříčka, věci, vejce, karty
-    a balíčky karet s počtem, názvy pro čtečku). Obě okna říkají „Balíček rozbalíš, jakmile bude tvůj, a všechno přijde do Hnízda.“
+    a 20 peříček.“ Obě okna Koupit? a Přihodit říkají „Balíček rozbalíš, jakmile bude tvůj, a všechno přijde do Hnízda.“
     (bez věty o 7 dnech: balíček se dál neprodává).
+  - **Přesný obsah balíčku bez překvapení** (přání hráče 9. 12. 2026: „Když balíček není překvapení, musí být vidět, co přesně je
+    vevnitř.“, `nest-balicek-obsah-ui.js`, bez změny schématu: server obsah balíčku bez překvapení posílá celý už od bloku 68):
+    - **Řádek ikon s počty** (`ObsahUi.stripHtml`, tlačítko `data-box-peek`, vpravo „Obsah ›“) v kartě nabídky v Nabídkách, v oknech
+      Koupit? a Přihodit (místo dřívějších dlaždic `BalicekUi.contentsHtml`), u dražby v **Moje**, u řádku **Historie** (koupeno,
+      vyhráno) a v **Přehledu** správce (dárky i nabídky, tam i u překvapení, správce obsah zná). Pořadí: peříčka, věci, vejce, karty
+      (tvor z karty), balíčky karet podle barvy; víc než 9 ikon = „+N“. Popisek pro čtečku je souhrn slovy.
+    - **Okno Obsah balíčku** (klepnutím na řádek; v Burze krok uvnitř okna, v okně Od Mudrlanta místo záložek řádek „Obsah balíčku“):
+      hlavička s obalem dárku a souhrnem slovy, pod ní úplný seznam po skupinách **Peříčka a věci**, **Vejce**, **Karty**,
+      **Balíčky karet** (u skupiny počet kusů), každá položka s obrázkem, názvem, podrobností a počtem: věc se skupinou (Jídlo,
+      Léky, Materiál a další), vejce s tvarem, barvou a vzácností („Tvar oválné kropenaté, barva modrá, vzácné“; super vzácné vzácnost
+      a popis), **druh tvora ve vejci se neprozradí**, karta s tvorem, stylem, vzácností a barvou (skutečná karta pod klíčem, pod
+      kterým ji kupující dostane, `boxCardKey`; klepnutím se zvětší), balíček karet podle barvy obalu (Vínový, Zelený, Červený,
+      Modrý, Zlatý) s počtem kusů. Seznam se posouvá uvnitř okna, okno samo se vejde na 360 × 640. **Zpět** (i křížek) vrátí, odkud
+      hráč přišel (Nabídky, Moje, Historie, Koupit?, Přihodit; rozepsaný příhoz zůstane).
+    - **Balíček překvapení beze změny**: server obsah neposílá, řádek ikon ani okno nemá, jen „Co je uvnitř, uvidíš po rozbalení.“
   - **Obsah překvapení neodejde ze serveru**: `nest_market_shown` ho všem kromě kupujícího vrací jako `{ "v": 1, "s": 1 }` (seznam,
     hledání, moje příhozy, historie, prohraná dražba, výsledek příhozu, i správci, který se dívá jako hráč). Celý ho dostane jen
     kupující (výsledek koupě, `nest_market_mine` bought, historie koupeno a vyhráno) a správce v přehledu, výsledku vystavení, úpravy
@@ -220,6 +234,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     („Nabídka se mezitím změnila. Obnov aplikaci a zkus to znovu.“), takže nikdy nekoupí za jinou cenu, než viděla.
   - **Testy**: `tests/sql-nest-mudrlant.test.js` (skrytí překvapení v seznamu, hledání, historii, příhozech i u správce jako hráče,
     hledání `fénix`, koupě a dražba, úprava a zákazy, souběh úpravy s koupí, stará verze při koupi), `tests/nest-mudrlant.test.js`,
-    `tests/nest-burza-filtr.test.js`, `tests/nest-balicek-ui.test.js` a `tests/e2e-nest-mudrlant.test.js` (skládačka s Balíčkem
-    překvapení, Upravit i dražba s příhozem, řádek na Burze, Přihodit s obsahem, změněná nabídka, koupě s rozbalením, vyhraná dražba;
-    360 × 640 světle a 390 × 780 tmavě).
+    `tests/nest-burza-filtr.test.js`, `tests/nest-balicek-ui.test.js`, `tests/nest-balicek-obsah-ui.test.js` (přesný obsah, řádek ikon,
+    okno Obsah balíčku) a `tests/e2e-nest-mudrlant.test.js` (skládačka s Balíčkem překvapení, Upravit i dražba s příhozem, řádek na
+    Burze, Přihodit s obsahem, změněná nabídka, koupě s rozbalením, vyhraná dražba, obsah balíčku v Nabídkách, Koupit?, Přihodit,
+    Moje, Historii a Přehledu, překvapení bez obsahu; 360 × 640 světle a 390 × 780 tmavě).

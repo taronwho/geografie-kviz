@@ -136,7 +136,7 @@ const backend = async (context, db) => {
             db.rows = db.rows.filter(r => r !== row);
             return json({ ...pub(row), payload: row.full || row.payload, status: 'sold', done_at: `${DAY}T10:00:00Z` });
         }
-        if (name === 'nest_market_history') return json({ rows: [], total: 0, size: 4 });
+        if (name === 'nest_market_history') return json(db.hist || { rows: [], total: 0, size: 4 });
         if (name === 'nest_trade_inbox' || name === 'nest_card_inbox') return json(db.trades);
         if (name === 'nest_gift_inbox') return json(db.inbox);
         if (name === 'nest_gift_claim' || name === 'nest_gift_decline') {
@@ -400,6 +400,17 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await assertFits(tab, `${label}: Přehled, nabídky`);
             await noDots(tab, `${label}: Přehled, nabídky`);
             await shot(tab, `prehled-nabidky-${sfx}`);
+            // Obsah balíčku v Přehledu: řádek ikon s počty, klepnutím okno Obsah balíčku, Zpět vrátí Přehled
+            assert.deepEqual(await tab.$$eval(`#dialog-overlay [data-mudr-row="${M_BOXO}"] [data-box-chip]`, els => els.map(el => el.dataset.boxChip)), ['f', 'vitaminy', 'pack']);
+            await tab.click(`#dialog-overlay [data-mudr-row="${M_BOXO}"] [data-box-peek]`);
+            await tab.waitForSelector(`#dialog-overlay [data-mudrlant="peek"] [data-box-peekbox="${M_BOXO}"]`);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-box-entry]', els => els.map(el => el.dataset.boxEntry)), ['f', 'item', 'pack']);
+            assert.match(await tab.textContent('#dialog-overlay [data-box-list]'), /Vitamíny[^]*2×[^]*Zlatý balíček[^]*1×/);
+            await assertFits(tab, `${label}: Přehled, obsah balíčku`);
+            await noDots(tab, `${label}: Přehled, obsah balíčku`);
+            await shot(tab, `prehled-obsah-${sfx}`);
+            await tab.click('#dialog-overlay [data-mudr-peek-back]');
+            await tab.waitForSelector(`#dialog-overlay [data-mudrlant="list"] [data-mudr-row="${M_BOXO}"]`);
             // Upravit (blok 68): u živých nabídek nad Stáhnout, prodaná ho nemá; skládačka předvyplněná, bez záložek
             assert.deepEqual(await tab.$$eval('#dialog-overlay [data-mudr-row] [data-mudr-edit]', els => els.map(el => el.dataset.mudrEdit)), [M_BOXO, id('f')]);
             await tab.click(`#dialog-overlay [data-mudr-edit="${M_BOXO}"]`);
@@ -920,6 +931,8 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.ok(await tab.$(`#dialog-overlay [data-market-item="${M_SURP}"] [data-market-system]`), 'štítek Od Mudrlanta');
             assert.match(await marketItem(tab, M_PLAIN), /Balíček věcí[^]*Uvnitř: 6 věcí a 20 peříček\./);
             assert.equal(await tab.$(`#dialog-overlay [data-market-item="${M_PLAIN}"] [data-market-surprise]`), null);
+            assert.ok(await tab.$(`#dialog-overlay [data-market-item="${M_PLAIN}"] [data-box-peek="${M_PLAIN}"]`), 'bez překvapení řádek s obsahem');
+            assert.equal(await tab.$(`#dialog-overlay [data-market-item="${M_SURP}"] [data-box-peek]`), null, 'překvapení bez obsahu');
             await assertFits(tab, `${label}: Nabídky s balíčky věcí`);
             await noDots(tab, `${label}: Nabídky s balíčky věcí`);
             await shot(tab, `nabidky-balicek-veci-${sfx}`);
@@ -933,8 +946,8 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector(`#dialog-overlay [data-market-bid="${M_PLAIN}"]`);
             // Přihodit na balíček bez překvapení: obsah jako dlaždice; Mudrlant mezitím nabídku upravil, příhoz neprojde
             await tab.click(`#dialog-overlay [data-market-bid="${M_PLAIN}"]`);
-            await tab.waitForSelector(`#dialog-overlay [data-market-bidbox="${M_PLAIN}"] [data-box-contents]`);
-            assert.deepEqual((await tab.$$eval('#dialog-overlay [data-box-contents] [data-box-tile]', els => els.map(el => el.dataset.boxTile))).sort(), ['brouci', 'f', 'vitaminy']);
+            await tab.waitForSelector(`#dialog-overlay [data-market-bidbox="${M_PLAIN}"] [data-box-peek="${M_PLAIN}"]`);
+            assert.deepEqual((await tab.$$eval('#dialog-overlay [data-box-strip] [data-box-chip]', els => els.map(el => el.dataset.boxChip))).sort(), ['brouci', 'f', 'vitaminy']);
             await assertFits(tab, `${label}: Přihodit na balíček věcí`);
             await noDots(tab, `${label}: Přihodit na balíček věcí`);
             await shot(tab, `prihodit-balicek-veci-${sfx}`);
@@ -948,7 +961,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click(`#dialog-overlay [data-market-take="${M_SURP}"]`);
             await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_SURP}"]`);
             assert.match(await tab.textContent(`#dialog-overlay [data-market-buy="${M_SURP}"]`), /Co je uvnitř, uvidíš po rozbalení\.[^]*Balíček rozbalíš, jakmile bude tvůj, a všechno přijde do Hnízda\./);
-            assert.equal(await tab.$('#dialog-overlay [data-box-contents]'), null, 'překvapení bez obsahu');
+            assert.equal(await tab.$('#dialog-overlay [data-box-contents], #dialog-overlay [data-box-peek]'), null, 'překvapení bez obsahu');
             await assertFits(tab, `${label}: Koupit balíček překvapení`);
             await noDots(tab, `${label}: Koupit balíček překvapení`);
             await shot(tab, `koupit-prekvapeni-${sfx}`);
@@ -1001,6 +1014,121 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-box-done]');
             await tab.waitForSelector('#dialog-overlay [data-burza-main]');
             assert.equal(await tab.$('#dialog-overlay [data-box-unwrap]'), null, 'jen jedno rozbalení');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+        // Obsah balíčku bez překvapení (přání hráče 9. 12. 2026): řádek ikon s počty v kartě nabídky, v Koupit?, v Moje a v Historii,
+        // klepnutím okno Obsah balíčku s úplným seznamem (věci, vejce s tvarem, barvou a vzácností, karty se stylem, balíčky karet podle barvy).
+        // Balíček překvapení obsah nemá nikde.
+        await t.test(`hráč: obsah balíčku od Mudrlanta na Burze, okno Obsah balíčku, překvapení bez obsahu (${label})`, async () => {
+            const M_RICH = 'abcdef01-2345-4678-89ab-cdef0123456e';
+            const M_RBID = 'abcdef01-2345-4678-89ab-cdef0123456f';
+            const M_SURP2 = 'abcdef01-2345-4678-89ab-cdef01234570';
+            const db = newDb({ admin: false });
+            const rich = Nest.boxBuild({
+                f: 40, i: { brouci: 3, vitaminy: 1, mech: 5 },
+                e: [build({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }).payload.c, build({ kind: 'egg', s: 'perite' }).payload.c],
+                k: [build({ kind: 'karta', sp: 'kalous', card: 'zlato', col: 'mesicni' }).payload.k, build({ kind: 'karta', sp: 'sycek', card: 'list' }).payload.k],
+                p: ['liga', 'liga', 'zlata']
+            }, false).payload;
+            const surprise = Nest.boxBuild({ f: 30, i: { vitaminy: 2 }, p: ['zlata'] }, true).payload;
+            db.rows = [boxRow(M_RICH, rich), boxRow(M_SURP2, { v: 1, s: 1 }, { full: surprise }), ...db.rows];
+            db.mine = { ...db.mine, bids: [boxRow(M_RBID, rich, { mode: 'auction', ends_at: `${Nest.addDays(DAY, 2)}T18:30:00Z`, bid: 60, bids: 2, leading: false })] };
+            db.hist = { rows: [
+                { id: M_RBID, role: 'won', at: `${ago(1)}T12:00:00Z`, kind: 'balicek', mode: 'auction', payload: rich, price: { f: 70 }, who: 'Mudrlant' },
+                { id: M_SURP2, role: 'lost', at: `${ago(2)}T12:00:00Z`, kind: 'balicek', mode: 'auction', payload: { v: 1, s: 1 }, price: { f: 30 }, my_bid: 40, who: '' }
+            ], total: 2, size: 20 };
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            // Nabídky: u běžného balíčku řádek ikon s počty (víc než 9 druhů jako +N), u překvapení nic
+            await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_RICH}"] [data-box-peek="${M_RICH}"]`);
+            const chips = await tab.$$eval(`#dialog-overlay [data-market-item="${M_RICH}"] [data-box-chip]`, els => els.map(el => [el.dataset.boxChip, el.textContent.trim()]));
+            assert.deepEqual(chips.map(c => c[0]), ['f', 'brouci', 'vitaminy', 'mech', 'egg', 'egg', 'card', 'card', 'pack']);
+            assert.match(chips[0][1], /^40/);
+            assert.match(chips[1][1], /^3/);
+            assert.equal((await tab.textContent(`#dialog-overlay [data-market-item="${M_RICH}"] [data-box-more]`)).trim(), '+1');
+            assert.match(await tab.getAttribute(`#dialog-overlay [data-box-peek="${M_RICH}"]`, 'aria-label'), /^Obsah balíčku: 9 věcí, 2 vejce, 2 karty, 3 balíčky karet a 40 peříček$/);
+            assert.equal(await tab.$(`#dialog-overlay [data-market-item="${M_SURP2}"] [data-box-peek]`), null, 'překvapení bez obsahu');
+            assert.match(await marketItem(tab, M_SURP2), /Co je uvnitř, uvidíš po rozbalení\./);
+            await assertFits(tab, `${label}: Nabídky s obsahem balíčku`);
+            await noDots(tab, `${label}: Nabídky s obsahem balíčku`);
+            await shot(tab, `obsah-nabidky-${sfx}`);
+            // Okno Obsah balíčku: po skupinách, každá věc s počtem, vejce bez druhu tvora, karty se stylem, balíčky karet podle barvy
+            await tab.click(`#dialog-overlay [data-box-peek="${M_RICH}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-box-peekbox="${M_RICH}"]`);
+            assert.equal(await tab.textContent('#dialog-title'), 'Obsah balíčku');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-box-section]', els => els.map(el => el.dataset.boxSection)), ['f', 'egg', 'card', 'pack']);
+            const rowsText = await tab.$$eval('#dialog-overlay [data-box-entry]', els => els.map(el => el.innerText.replace(/\s+/g, ' ').trim()));
+            assert.equal(rowsText.length, 10);
+            assert.match(rowsText[0], /Peříčka.*40×/);
+            assert.match(rowsText[1], /Miska s brouky Jídlo 3×/);
+            assert.match(rowsText[4], /Modré vzácné vejce Tvar oválné kropenaté, barva modrá, vzácné 1×/);
+            assert.match(rowsText[5], /Peřité vejce Legendární\./);
+            assert.doesNotMatch(rowsText.slice(4, 6).join(' '), /hipogryf|Hipogryf/, 'druh tvora ve vejci se neprozradí');
+            assert.match(rowsText[6], /Karta: Kalous Styl .+, luxusní, barva měsíční 1×/);
+            assert.match(rowsText[8], /Vínový balíček 5 karet tvorů, jedno vejce na výběr 2×/);
+            assert.match(rowsText[9], /Zlatý balíček .* 1×/);
+            // Skutečné karty se kreslí líně, až k nim seznam dojede
+            await tab.$eval('#dialog-overlay [data-box-entry="card"]', el => el.scrollIntoView());
+            await tab.waitForSelector('#dialog-overlay [data-box-entry="card"] [data-kn-drawn="1"]', { timeout: 20000 });
+            await tab.$eval('#dialog-overlay [data-box-list]', el => { el.scrollTop = 0; });
+            await assertFits(tab, `${label}: Obsah balíčku`);
+            await noDots(tab, `${label}: Obsah balíčku`);
+            await shot(tab, `obsah-balicku-${sfx}`);
+            await tab.$eval('#dialog-overlay [data-box-list]', el => { el.scrollTop = el.scrollHeight; });
+            await shot(tab, `obsah-balicku-konec-${sfx}`);
+            await tab.click('#dialog-overlay [data-box-peek-back]');
+            await tab.waitForSelector(`#dialog-overlay [data-burza-main] [data-market-item="${M_RICH}"]`);
+            // Koupit?: řádek ikon, okno obsahu a Zpět vrátí Koupit?
+            await tab.click(`#dialog-overlay [data-market-take="${M_RICH}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_RICH}"] [data-box-peek="${M_RICH}"]`);
+            await assertFits(tab, `${label}: Koupit balíček s obsahem`);
+            await noDots(tab, `${label}: Koupit balíček s obsahem`);
+            await shot(tab, `obsah-koupit-${sfx}`);
+            await tab.click(`#dialog-overlay [data-market-buy="${M_RICH}"] [data-box-peek]`);
+            await tab.waitForSelector(`#dialog-overlay [data-box-peekbox="${M_RICH}"]`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_RICH}"]`);
+            await tab.click('#dialog-overlay [data-market-back]');
+            await tab.waitForSelector(`#dialog-overlay [data-burza-main] [data-market-item="${M_RICH}"]`);
+            // Koupit? u překvapení: bez obsahu
+            await tab.click(`#dialog-overlay [data-market-take="${M_SURP2}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_SURP2}"]`);
+            assert.equal(await tab.$('#dialog-overlay [data-box-peek]'), null, 'Koupit? u překvapení bez obsahu');
+            await tab.click('#dialog-overlay [data-market-back]');
+            // Moje: dražba, ve které mě někdo přehodil, s obsahem; Přihodit s obsahem
+            await tab.click('#dialog-overlay [data-burza-tab="mine"]');
+            await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_RBID}"] [data-box-peek="${M_RBID}"]`);
+            await assertFits(tab, `${label}: Moje s obsahem balíčku`);
+            await shot(tab, `obsah-moje-${sfx}`);
+            await tab.click(`#dialog-overlay [data-market-item="${M_RBID}"] [data-box-peek]`);
+            await tab.waitForSelector(`#dialog-overlay [data-box-peekbox="${M_RBID}"]`);
+            await tab.click('#dialog-overlay [data-box-peek-back]');
+            await tab.waitForSelector(`#dialog-overlay [data-burza-main][data-burza="mine"] [data-market-item="${M_RBID}"]`);
+            await tab.click(`#dialog-overlay [data-market-bid="${M_RBID}"]`);
+            await tab.waitForSelector(`#dialog-overlay [data-market-bidbox="${M_RBID}"] [data-box-peek]`);
+            await tab.fill('#dialog-overlay [data-market-amount]', '77');
+            await tab.click(`#dialog-overlay [data-market-bidbox="${M_RBID}"] [data-box-peek]`);
+            await tab.waitForSelector(`#dialog-overlay [data-box-peekbox="${M_RBID}"]`);
+            await tab.click('#dialog-overlay [data-box-peek-back]');
+            await tab.waitForSelector(`#dialog-overlay [data-market-bidbox="${M_RBID}"]`);
+            assert.equal(await tab.inputValue('#dialog-overlay [data-market-amount]'), '77', 'rozepsaný příhoz zůstal');
+            await assertFits(tab, `${label}: Přihodit s obsahem balíčku`);
+            await shot(tab, `obsah-prihodit-${sfx}`);
+            await tab.click('#dialog-overlay [data-market-back]');
+            // Historie: vyhraná dražba s obsahem, prohraná dražba překvapení bez obsahu
+            await tab.click('#dialog-overlay [data-burza-tab="hist"]');
+            await tab.waitForSelector('#dialog-overlay [data-market-hist="won"] [data-box-peek]');
+            assert.equal(await tab.$('#dialog-overlay [data-market-hist="lost"] [data-box-peek]'), null, 'prohrané překvapení bez obsahu');
+            await assertFits(tab, `${label}: Historie s obsahem balíčku`);
+            await noDots(tab, `${label}: Historie s obsahem balíčku`);
+            await shot(tab, `obsah-historie-${sfx}`);
+            await tab.click('#dialog-overlay [data-market-hist="won"] [data-box-peek]');
+            await tab.waitForSelector(`#dialog-overlay [data-box-peekbox="${M_RBID}"] [data-box-entry="card"]`);
+            await tab.click('#dialog-overlay [data-box-peek-back]');
+            await tab.waitForSelector('#dialog-overlay [data-market-hist="won"]');
             assert.deepEqual(problems, [], label);
             await context.close();
         });
