@@ -13,7 +13,7 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
   - vzácné vejce z her (jedna z „lepších věcí“, které padají zhruba jednou za 2–3 týdny) je v **1 ze 6** případů super vzácné,
   - **Kvíz dne: šance 1 : 200** každý den (asi jednou za půl roku hraní),
   - **série Kvízu dne 100 a 365 dní:** jisté super vzácné vejce (jednou za život, kdo už má delší sérii, dostane je při nejbližším Kvízu dne),
-  - **turnaj:** vejce za umístění je super vzácné u vítěze ve 25 %, u 2. místa v 15 %, u 3. místa v 10 % případů,
+  - **turnaj:** vejce za umístění je super vzácné u vítěze ve 25 %, u 2. místa v 15 %, u 3. místa v 10 % případů (od 9. 12. 2026 je vejce za turnaj pozastavené, za 1.–3. místo jsou jen peříčka 30/20/15; zapíná se v `nest.js` `TOURNAMENT_EGG_PAUSED`),
   - **nikdy v Tržnici** (nabídka zná jen běžná a vzácná vejce).
   Vybírá se tvor, kterého hráč ještě nemá (ani ve vzpomínkách), aby šla sbírka dokončit; když má všechny, kterýkoli celoroční.
 - **Sváteční vejce** jen v období svátku a jen přes Kvíz dne, **nejvýš jedno za sezónu**: Vánoce 1. 12.–6. 1. (Vánoční vejce → tučňák, od Vánoc 2026 hýlek, oddíl 16),
