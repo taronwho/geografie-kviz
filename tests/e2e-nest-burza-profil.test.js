@@ -1,6 +1,7 @@
 // Hnízdo, oddíly 31 a 34 (docs/SOVICKA.md) v prohlížeči: profil nabízeného tvora z Burzy, jen pro čtení. Obrázek a název nabídky
 // (Nabídky, Moje, Koupit?, Přihodit) otevře profil: v nadpisu jméno od majitele (blok 68), pod ním druh, fáze a barva, záložky
-// O tvorovi, Schopnosti a Karty, bez tužky, rodokmenu, akcí a Další; vejce neprozradí druh. Zpět, křížek i Escape vrátí Burzu na
+// O tvorovi, Schopnosti a Karty, bez tužky, rodokmenu, akcí a Další; rodné jméno ano, zvykání na nové jméno ne (oddíl 41);
+// vejce neprozradí druh. Zpět, křížek i Escape vrátí Burzu na
 // stejné místo (stránka, hledání, posun seznamu, rozepsaný příhoz). Historie a karty profil nemají. Jméno je vidět v seznamu,
 // v Koupit? i v Historii a hledání ho posílá serveru (p_find.n). Telefon 360×640 a 390×780, světle i tmavě; bez posouvání okna,
 // tří teček, chyb a porušení CSP. SHOTS_DIR = kam uložit snímky (burza-profil-*.png).
@@ -53,6 +54,8 @@ const pay = (c, name = '') => ({ v: 1, c: { ...c, name, nameAt: name ? 1 : 0 } }
 // Dospělý z Hnízda prodávajícího: kartu za dospělost, znamení a číslo mu dá nest.js (jako ve skutečném účtu)
 const rolled = (c, cid) => Nest.settle(Nest.parse({ v: Nest.VERSION, seed: 'prodejce', start: ago(100), offer: { n: 0, next: '' }, c: { [cid]: c }, x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dprodej', play: { d: '', n: 0 } }), DAY, Date.parse(`${DAY}T10:00:00Z`)).state.c[cid];
 const PAL_C = rolled(adult({ sp: 'palena' }), 'bel');
+// Nabídka Jiskry nese rodné jméno Hůhů (oddíl 41) a rozpracované zvykání, které se kupujícímu nesmí ukázat (server ho jinak zahodí)
+const PAL_PAY = pay({ ...PAL_C, rn: 'Hůhů', nz: { n: 'Kometa', d: ago(2) } }, 'Jiskra');
 const id = (n) => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
 const M_PAL = id(1);
 const M_AUC = id(2);
@@ -66,7 +69,7 @@ const newDb = () => ({
     calls: [],
     size: 20,
     rows: [
-        mrow(M_PAL, { creature: 'bel', price: { f: 120 }, payload: pay(PAL_C, 'Jiskra') }),
+        mrow(M_PAL, { creature: 'bel', price: { f: 120 }, payload: PAL_PAY }),
         mrow(M_AUC, { creature: 'aukc', mode: 'auction', price: { f: 50 }, bid: 80, bids: 2, ends_at: `${Nest.addDays(DAY, 2)}T18:30:00Z`, payload: pay(adult({ sp: 'pustik' }), 'Bubu') }),
         mrow(M_YNG, { creature: 'mlad', kind: 'mlady', price: { f: 70 }, payload: pay(young(), 'Pírko') }),
         // Vejce od páru z lesa: druh zná jen prodávající, nabídka ho neprozradí
@@ -232,6 +235,10 @@ test('Hnízdo oddíly 31 a 34: profil nabízeného tvora z Burzy, jen pro čten�
             assert.ok(await tab.$('#dialog-overlay [data-profile-hero] [data-nest-color]'), 'barva');
             assert.match(await tab.textContent('#dialog-overlay [data-profile-panel="o"]'), new RegExp(`Číslo tvora ${PAL_C.no}`));
             assert.doesNotMatch(await tab.textContent('#dialog-overlay [data-nest-profile]'), /Kde je|Máš ho od|v Sovím lese|Učit se/);
+            // Rodné jméno, které nabídka nese, ano; zvykání na nové jméno zůstalo prodávajícímu (oddíl 41)
+            assert.equal(await tab.$$eval('#dialog-overlay [data-profile-panel="o"] [data-name-born="Hůhů"]', els => els.length), 1, 'rodné jméno');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-name-next]', els => els.length), 0, 'bez zvykání');
+            assert.doesNotMatch(await tab.textContent('#dialog-overlay [data-nest-profile]'), /Zvyká si|Kometa/);
             await assertFits(tab, `${label}: profil, O tvorovi`);
             await assertClean(tab, `${label}: profil, O tvorovi`);
             await shot(tab, `dospely-o-${sfx}`);

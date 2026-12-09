@@ -56,7 +56,8 @@ testy `tests/e2e-nest-profil.test.js` a upravené e2e testy Hnízda.)
   z id, kupující ho obvykle dostane taky; bez id se profil neotevře) a nic se neukládá.
   - **Co ukáže** (jen to, co nabídka nese): nadpis je jméno od majitele (bez jména druh, u vejce název vejce), pod ním obrázek, druh,
     pohlaví, fáze bez místa („Dospělá“, „Mládě“) a barva. O tvorovi: fakt o druhu, moudrost (úroveň a ukazatel, bez Učit se), povaha,
-    co má nejradši (jen objevené), vylíhnutí, dospělost, číslo tvora (jen uložené) a znamení jen názvem (věta „u tebe“ patří prvnímu
+    co má nejradši (jen objevené), rodné jméno (když ho tvor nese a liší se od jména, oddíl [41](41-rodne-jmeno.md); zvykání na nové
+    jméno ne, patří prodávajícímu), vylíhnutí, dospělost, číslo tvora (jen uložené) a znamení jen názvem (věta „u tebe“ patří prvnímu
     majiteli). Schopnosti: vlastnosti, talent, obory, naučená věta. Karty: řada a náhled uložených karet (karta jde zvětšit), karta
     fáze, kterou majitel mohl uložit, je „Zatím neuložená“.
   - **Co ne**: tužka, Rodokmen, akce, Další, péče, věta o růstu a „Dnes poroste“, štítky Parťák a Strážce, Kde je, Máš ho od,

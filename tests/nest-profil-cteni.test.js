@@ -56,6 +56,26 @@ test('profil jen pro čtení: bez místa, data „Máš ho od“, péče a dneš
     assert.match(html(s, 'vejce', 'o', false), /Kde je[\s\S]*Máš ho od/);
 });
 
+test('profil jen pro čtení: rodné jméno ano, zvykání na nové jméno ne (oddíl 41); vlastní profil ukáže obojí', () => {
+    const s = state();
+    assert.equal(s.c.mistr.rn, 'Jiskra', 'dospělý se jménem má rodné jméno');
+    // Stejné rodné jméno jako současné: řádek se neukáže v žádném profilu
+    assert.doesNotMatch(html(s, 'mistr', 'o', true) + html(s, 'mistr', 'o', false), /data-name-born|data-name-next/);
+    // Tvor z Burzy s jiným rodným jménem: řádek Rodné jméno
+    s.c.mistr.name = 'Bubu';
+    assert.match(html(s, 'mistr', 'o', true), /Rodné jméno[\s\S]*data-name-born="Jiskra"/);
+    // Zvykání (nz) zůstává starému majiteli: v profilu jen pro čtení se neukáže, ani když je u tvora
+    s.c.mistr.nz = { n: 'Kometa', d: ago(3) };
+    const ro = html(s, 'mistr', 'o', true);
+    assert.match(ro, /data-name-born="Jiskra"/);
+    assert.doesNotMatch(ro, /data-name-next|Zvyká si|Kometa/);
+    assert.match(html(s, 'mistr', 'o', false), /data-name-next="Kometa"[^>]*data-name-left="11"/);
+    // Bez rodného jména odlišného od jména a se zvykáním: vlastní profil řádek Jméno se zvykáním, jen pro čtení nic
+    s.c.mistr.rn = 'Bubu';
+    assert.doesNotMatch(html(s, 'mistr', 'o', true), /data-name-born|data-name-next|Zvyká si/);
+    assert.match(html(s, 'mistr', 'o', false), /Zvyká si na jméno Kometa/);
+});
+
 test('profil jen pro čtení: vejce od páru z lesa neprozradí druh, vlastní vejce ano', () => {
     const s = state();
     s.c.vejce.rd = { z: 'par', d: ago(3), p: [] };

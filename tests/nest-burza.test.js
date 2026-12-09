@@ -150,11 +150,12 @@ test('koupě: platba v bz a tvor pod pevným klíčem i se jménem od majitele (
     const offer = Nest.prepareMarket(seller(), 'kal', DAY, PRICE);
     const b = buyer();
     const before = Nest.balance(b);
-    // Jméno a čas pojmenování jdou s tvorem, rozpracované přejmenování (nz) ne
-    const got = Nest.marketBuy(b, row(offer, { status: 'sold', payload: { v: 1, c: { ...seller().c.kal, nz: { n: 'Nové', d: DAY } } } }), DAY, NOW);
+    // Jméno, čas pojmenování a rodné jméno (rn, oddíl 41) jdou s tvorem, rozpracované přejmenování (nz) ne
+    const got = Nest.marketBuy(b, row(offer, { status: 'sold', payload: { v: 1, c: { ...seller().c.kal, rn: 'Rodná', nz: { n: 'Nové', d: DAY } } } }), DAY, NOW);
     assert.equal(got.ok, true);
     const c = got.state.c[got.id];
-    assert.deepEqual([got.id, c.w, c.name, c.nameAt, c.od, c.dr, c.sp, 'nz' in c], ['kal', 'forest', 'Hůhů', 1, 'Alice', DAY, 'kalous', false]);
+    assert.deepEqual([got.id, c.w, c.name, c.nameAt, c.rn, c.od, c.dr, c.sp, 'nz' in c], ['kal', 'forest', 'Hůhů', 1, 'Rodná', 'Alice', DAY, 'kalous', false]);
+    assert.deepEqual([Nest.nameInfo(c, DAY).born, Nest.nameInfo(c, DAY).next], ['Rodná', '']);
     // Starší nabídka bez jména: tvor přijde bez jména (pojmenuje ho nový majitel)
     const old = Nest.marketBuy(buyer(), row(offer, { status: 'sold', payload: { v: 1, c: { ...seller().c.kal, name: '', nameAt: 0 } } }), DAY, NOW);
     assert.equal(old.state.c[old.id].name, '');
