@@ -53,6 +53,7 @@ Body obnovy:
 
 ## Databáze
 - `supabase/schema.sql` se spouští vždy celý (uživatel ho pouští ručně v Supabase). Nové věci jako nové číslované bloky na konci.
+- `schema.sql` má přes 1 MB a SQL Editor v Supabase ho celý nepřijme („Query is too large“). Ke každé nové verzi proto přidej `supabase/aktualizace-<stará>-na-<nová>.sql` se změnami oproti předchozí verzi (nové bloky a změněná místa výš v souboru) a ověř na zkušební databázi, že starší schéma + aktualizace dá totéž co celý `schema.sql`.
 - `schema_version()` v SQL a `REQUIRED_SCHEMA` v `app.js` se zvyšují společně.
 
 ## Git
