@@ -143,7 +143,7 @@ test('dny před TOPICS_FROM (15.–27. 11.): graf jen ze 14 témat a řetěz dne
 const checkChain = (chain, where0) => {
     assert.ok(chain, `${where0}: řetěz existuje`);
     assert.equal(chain.questions.length, Chain.LINKS, where0);
-    const dayGraph = Chain.graphVariant(graph, String(where0).startsWith('cvičná') || Chain.varietyDay(where0));
+    const dayGraph = Chain.graphVariant(graph, String(where0).startsWith('cvičná') ? 4 : Chain.versionFor(where0));
     const ids = nodesOf(chain);
     assert.equal(new Set(ids).size, ids.length, `${where0}: uzly se neopakují`);
     const qids = ids.map(id => node(id).q).filter(Boolean);
@@ -270,8 +270,9 @@ test('řetěz dne: rozcestníky (Francie, Londýn, Louvre) se do týdne neopakuj
     const domains = new Set();
     let overlap = 0;
     // Velké rozcestníky (aspoň 20 vazeb) hlídají i volnější úrovně hledání (loose), jen nouzová ne (úrovně dne: od VARIETY_FROM LEVELS_V3)
-    const dayOf = (entry) => entry.seed.replace(/^mudrlant-retezovka-/, '');
-    const levelOf = (entry) => Chain.levelsFor(Chain.graphVariant(graph, Chain.varietyDay(dayOf(entry))))[entry.level];
+    // (od CALENDAR_FROM má semínko dne i variantu z kalendáře: „…-2026-12-15#3“)
+    const dayOf = (entry) => entry.seed.replace(/^mudrlant-retezovka-/, '').replace(/#.*$/, '');
+    const levelOf = (entry) => Chain.levelsFor(Chain.graphVariant(graph, Chain.versionFor(dayOf(entry))))[entry.level];
     const strict = (entry) => levelOf(entry).hubs !== 'any';
     DAYS.forEach((day, i) => {
         const chain = chainFor(day);
@@ -622,7 +623,7 @@ test('soubory aplikace: index.html, service worker, nasazení, Tailwind a app.js
     assert.match(read('.github/workflows/pages.yml'), /\bchain\.js chain-legacy\.js\b/);
     // Původní generátor se v prohlížeči načte jen podle potřeby (dny před NEW_FROM), vazby z Wikidat s grafem
     assert.doesNotMatch(index, /chain-legacy\.js/);
-    assert.match(app, /loadExtra: \(\) => loadChainExtra\(\), loadLegacyFreeze: \(\) => loadChainLegacyFreeze\(\), loadScript: \(src\) => loadScript\(src\), chainSubject,/);
+    assert.match(app, /loadExtra: \(\) => loadChainExtra\(\), loadCalendar: \(\) => loadChainCalendar\(\), loadLegacyFreeze: \(\) => loadChainLegacyFreeze\(\), loadScript: \(src\) => loadScript\(src\), chainSubject,/);
     assert.match(app, /Chain\.subjectText\(raw, source, later\)/);
     const extraData = JSON.parse(read(Chain.EXTRA_FILE));
     for (const rel of ['born', 'died', 'spouse', 'parent', 'teacher', 'successor', 'range', 'endemic', 'depicts']) assert.ok(extraData.edges[rel].length > 0, `data/retezovka.json: ${rel}`);

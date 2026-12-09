@@ -9,7 +9,7 @@ const PARTS = {
         'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-mudrlant-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js'],
     'nest.js': ['nest.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-stavba.js', 'nest-mudrlant.js', 'nest-par.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-jmeno.js'],
     'app.js': ['app.js', 'gold-ui.js', 'gift-notice.js'],
-    'chain.js': ['chain.js', 'chain-pestrost.js'],
+    'chain.js': ['chain.js', 'chain-pestrost.js', 'chain-doplneni.js'],
 };
 
 const readSource = (file) => (PARTS[file] || [file]).map(name => fs.readFileSync(path.join(ROOT, name), 'utf8')).join('\n');

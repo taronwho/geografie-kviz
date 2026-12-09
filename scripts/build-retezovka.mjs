@@ -8,8 +8,13 @@
 // Vazby pro pestrost řetězu (variety, graf od chain.js VARIETY_FROM): filozofové (rodiště, místo úmrtí, učitelé a žáci), herecké a režijní
 // Oscary s filmem (P166 + P1686), místo děje knihy (P840), filmy a hudební díla podle knihy (P144), Nobelovy ceny (P166 s rokem P585),
 // stát bitvy (P17) a kdo se bitvy či války účastnil (P1344, P607, P710).
-//   node scripts/build-retezovka.mjs          jen část variety, edges zůstanou (řetězy odehraných dnů se nezmění)
-//   node scripts/build-retezovka.mjs --vse    i edges znovu: změní řetězy dnů před VARIETY_FROM (snímek tests/chain-v3-snapshot.json)
+// Doplnění úzkých míst (more, graf od chain.js CALENDAR_FROM, chain-doplneni.js): město staveb z Wikidat (P131, nejvýš o patro výš)
+// a které méně známé stavby a olympijští vítězové z dat témat (k = 0) mají článek na české Wikipedii (jen ty smí do grafu; s počtem článků
+// na všech Wikipediích, podle kterého se doplňují).
+//   node scripts/build-retezovka.mjs              jen část more; edges a variety zůstanou (řetězy odehraných dnů se nezmění)
+//   node scripts/build-retezovka.mjs --pestrost   i variety znovu: změní řetězy dnů od VARIETY_FROM (snímek tests/chain-v4-snapshot.json)
+//   node scripts/build-retezovka.mjs --vse        i edges znovu: změní řetězy dnů před VARIETY_FROM (snímek tests/chain-v3-snapshot.json)
+// Po každé změně souboru přepočítej kalendář řetězů: node scripts/build-retezovka-kalendar.mjs (hlídá tests/chain-kalendar.test.js).
 // (BUILD_CACHE=složka: mezivýsledky dotazů do souborů; WIKIDATA_USER_AGENT=obecný název klienta)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { inBatches, id, cached, values, readCountries, sparql } from './lib/wikidata.mjs';
@@ -25,6 +30,7 @@ const PEOPLE = {
 const people = [...new Set(Object.entries(PEOPLE).flatMap(([topic, categories]) => known(topic, categories).map(item => item.q)))];
 const FILE = new URL('../data/retezovka.json', import.meta.url);
 const ALL = process.argv.includes('--vse');
+const VARIETY = ALL || process.argv.includes('--pestrost');
 const previous = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : null;
 const personSet = new Set(people);
 // Města (všechna ze Zeměpisu: rodiště nemusí být mezi nejznámějšími městy, hra si známost ohlídá sama)
@@ -214,10 +220,62 @@ const buildVariety = async () => {
     return variety;
 };
 
+// --- Doplnění úzkých míst (more): jen údaje, které hra ověří proti datům témat (město musí být v Zeměpisu a ve stejném státě jako stavba) ---
+const LANDMARK_CATEGORIES = { architektura: ['stavby', 'hrady', 'mosty', 'mrakodrapy'], zemepis: ['stavba'] };
+const buildMore = async () => {
+    const landmarkItems = Object.entries(LANDMARK_CATEGORIES).flatMap(([topic, categories]) => read(topic).filter(item => item && categories.includes(item.c) && /^Q\d+$/.test(item.q)));
+    const landmarkQs = [...new Set(landmarkItems.map(item => item.q))].sort();
+    const unknownQs = [...new Set(landmarkItems.filter(item => item.k !== 1).map(item => item.q))].sort();
+    const athleteQs = read('sport').filter(item => item && item.c === 'sportovci' && item.k !== 1 && /^Q\d+$/.test(item.q) && ((item.f || {}).goldAt || []).length).map(item => item.q).sort();
+    console.log(`Doplnění: stavby ${landmarkQs.length} (méně známé ${unknownQs.length}), olympijští vítězové ${athleteQs.length}`);
+    // 1. Město stavby: P131 (správní celek) a o patro výš (čtvrť → město); jen jediné město z dat
+    const placeRows = await cached('doplneni-stavby-mesto', async () => {
+        const rows = [];
+        await inBatches(landmarkQs, 150, (batch) => `SELECT ?x ?a ?b WHERE { VALUES ?x { ${values(batch)} } ?x wdt:P131 ?a . OPTIONAL { ?a wdt:P131 ?b } }`,
+            (row) => rows.push([id(row.x.value), id(row.a.value), row.b ? id(row.b.value) : '']));
+        return rows;
+    });
+    const direct = new Map();
+    const above = new Map();
+    for (const [x, a, b] of placeRows) {
+        if (!direct.has(x)) { direct.set(x, new Set()); above.set(x, new Set()); }
+        if (cities.has(a)) direct.get(x).add(a);
+        else if (b && cities.has(b)) above.get(x).add(b);
+    }
+    const landmarkCity = [];
+    for (const [x, set] of direct) {
+        const list = set.size ? [...set] : [...above.get(x)];
+        if (list.length === 1) landmarkCity.push([x, list[0]]);
+    }
+    // 2. Článek na české Wikipedii (méně známé stavby a sportovci, které hra smí doplnit)
+    const csRows = await cached('doplneni-cs-clanek', async () => {
+        const rows = [];
+        await inBatches([...unknownQs, ...athleteQs], 150, (batch) => `SELECT ?x WHERE { VALUES ?x { ${values(batch)} } ?article schema:about ?x ; schema:isPartOf <https://cs.wikipedia.org/> . }`,
+            (row) => rows.push(id(row.x.value)));
+        return rows;
+    });
+    const cs = new Set(csRows);
+    // 3. Počet článků na Wikipediích (známost méně známých položek: doplní se nejdřív ty s nejvíc články)
+    const linkRows = await cached('doplneni-clanky', async () => {
+        const rows = [];
+        await inBatches([...unknownQs, ...athleteQs], 150, (batch) => `SELECT ?x ?n WHERE { VALUES ?x { ${values(batch)} } ?x wikibase:sitelinks ?n . }`,
+            (row) => rows.push([id(row.x.value), Number(row.n.value)]));
+        return rows;
+    });
+    const links = new Map(linkRows);
+    const more = { landmarkCity, landmarks: unknownQs.filter(q => cs.has(q)).map(q => [q, links.get(q) || 0]), athletes: athleteQs.filter(q => cs.has(q)).map(q => [q, links.get(q) || 0]) };
+    Object.values(more).forEach(sortRows);
+    return more;
+};
+
 const edges = ALL || !previous ? await buildEdges() : previous.edges;
-const variety = await buildVariety();
+const variety = VARIETY || !previous || !previous.variety ? await buildVariety() : previous.variety;
+const more = await buildMore();
 const today = new Date().toISOString().slice(0, 10);
-const out = { generated: ALL || !previous ? today : previous.generated, varietyGenerated: today, source: 'Wikidata (CC0)', edges, variety };
+const out = { generated: ALL || !previous ? today : previous.generated, varietyGenerated: VARIETY || !previous ? today : previous.varietyGenerated, moreGenerated: today,
+    source: 'Wikidata (CC0)', edges, variety, more };
 writeFileSync(FILE, `${JSON.stringify(out)}\n`);
 console.log(Object.entries(edges).map(([rel, list]) => `${rel} ${list.length}`).join(', '));
 console.log(`pestrost: ${Object.entries(variety).map(([rel, list]) => `${rel} ${list.length}`).join(', ')}`);
+console.log(`doplnění: ${Object.entries(more).map(([rel, list]) => `${rel} ${list.length}`).join(', ')}`);
+console.log('Přepočítej kalendář řetězů: node scripts/build-retezovka-kalendar.mjs');
