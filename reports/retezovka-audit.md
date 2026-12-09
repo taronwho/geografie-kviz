@@ -13,21 +13,21 @@ Starší srovnání původního a nového generátoru (365 dní od 15. 11. 2026)
 | Ukazatel | Před (kód před pestrostí) | Po (pestrost, chain-pestrost.js) |
 |---|---|---|
 | Řetězů (sestaveno / nesestaveno) | 60 / 0 | 60 / 0 |
-| Nouzová úroveň hledání (počty podle úrovně) | 0: 2, 1: 8, 2: 25, 3: 5, 4: 5, 6: 15 | 2: 5, 3: 11, 4: 14, 5: 20, 6: 4, 7: 6 |
-| Čas na řetěz (ms) | 440 | 683 |
-| Různých vazeb / šablon otázek | 63 / 95 | 75 / 105 |
+| Nouzová úroveň hledání (počty podle úrovně) | 0: 2, 1: 8, 2: 25, 3: 5, 4: 5, 6: 15 | 2: 5, 3: 13, 4: 12, 5: 17, 6: 6, 7: 7 |
+| Čas na řetěz (ms) | 440 | 814 |
+| Různých vazeb / šablon otázek | 63 / 95 | 77 / 108 |
 | Oborů v řetězu (průměr) | 3 | 3.3 |
-| Řetězy s 3+ / 4+ články z jednoho oboru | 98.3 % / 25 % | 90 % / 0 % |
+| Řetězy s 3+ / 4+ články z jednoho oboru | 98.3 % / 25 % | 88.3 % / 0 % |
 | Stejný obor ve dvou článcích po sobě | 66.1 % | 60.3 % |
 | Životopisné vazby na řetěz (podíl otázek) | 2.22 (31.7 %) | 1.67 (23.8 %) |
 | Řetězy s 3+ životopisnými vazbami | 36.7 % | 0 % |
-| Témat v řetězu (průměr) | 3.85 | 4.33 |
+| Témat v řetězu (průměr) | 3.85 | 4.28 |
 | Příbuzenské prozrazení (řetězů) | 10 | 0 |
-| Nové vazby z chain-pestrost.js (otázek / podíl řetězů) | 0 / 0 % | 33 / 40 % |
-| Různých uzlů / začátků | 253 / 55 | 314 / 58 |
-| Rozcestníků (stát, město) v řetězu: průměr / nejvíc | 1.82 / 2 | 1.68 / 2 |
+| Nové vazby z chain-pestrost.js (otázek / podíl řetězů) | 0 / 0 % | 31 / 41.7 % |
+| Různých uzlů / začátků | 253 / 55 | 312 / 59 |
+| Rozcestníků (stát, město) v řetězu: průměr / nejvíc | 1.82 / 2 | 1.73 / 2 |
 | Řetězy se 3+ rozcestníky | 0 % | 0 % |
-| Zeměpisných skoků (odpověď stát/město) na řetěz | 1.82 | 1.68 |
+| Zeměpisných skoků (odpověď stát/město) na řetěz | 1.82 | 1.73 |
 | Dva zeměpisné skoky po sobě (počet) | 0 | 0 |
 | Řetězy se 3+ zeměpisnými skoky | 0 % | 0 % |
 | Triviální otázky hlavní město / stát | 0 (0 % otázek, v 0 % řetězů) | 0 (0 % otázek, v 0 % řetězů) |
@@ -37,12 +37,12 @@ Starší srovnání původního a nového generátoru (365 dní od 15. 11. 2026)
 | … odpověď mezi možnostmi dřívější otázky | 0 | 0 |
 | … odpověď v textu dřívější otázky | 0 | 0 |
 | Řetězy s opakovaným uzlem | 0 | 0 |
-| Dny se stejným rozcestníkem jako v posledních 7 dnech | 4 (4 opakování) | 3 (3 opakování) |
+| Dny se stejným rozcestníkem jako v posledních 7 dnech | 4 (4 opakování) | 2 (2 opakování) |
 | Dny se stejným jiným uzlem jako v posledních 7 dnech | 10 | 10 |
-| Stejný začátek do 30 dní | 3 | 1 |
-| Společných uzlů se včerejškem (průměr) | 0.12 | 0.02 |
-| Dny se stejným úsekem dvou kroků jako v posledních 14 dnech (úseků) | 18 (42) | 9 (17) |
-| Začátek ze skupiny dne | 18.3 % | 63.3 % |
+| Stejný začátek do 30 dní | 3 | 0 |
+| Společných uzlů se včerejškem (průměr) | 0.12 | 0 |
+| Dny se stejným úsekem dvou kroků jako v posledních 14 dnech (úseků) | 18 (42) | 6 (14) |
+| Začátek ze skupiny dne | 18.3 % | 61.7 % |
 
 ### Před (kód před pestrostí): řetěz dne
 
@@ -64,21 +64,19 @@ Starší srovnání původního a nového generátoru (365 dní od 15. 11. 2026)
 
 ### Po (pestrost, chain-pestrost.js): řetěz dne
 
-- **Obory (podíl otázek):** architektura 24 %, umeni 14.8 %, sport 12.9 %, hudba 9.8 %, historie 9 %, veda 8.8 %, literatura 7.9 %, film 6.9 %, technika 3.3 %, jidlo 1 %, priroda 1 %, mytologie 0.7 %
-- **Vazby:** personCountry 22, landmarkStyle 19, countryPerson 18, personDied 18, authorWork 18, personBorn 18, cityBorn 17, cityLandmark 16, styleLandmark 13, teacherOf 12, goldAthlete 12, landmarkCountry 11, landmarkCity 11, studentOf 10, workAuthor 10, artistMovement 9, countryLandmark 9, movementArtist 8, museumArt 8, cityBand 7, artMuseum 7, cityDied 7, athleteGold 7, filmActor 6, cityGames 6, artDepicts 6, discovererBody 5, companyCity 5, actorFilm 5, styleArchitect 5, writerMovement 4, personBattle 4, countryGames 4, battlePerson 4, gamesCity 4, capitalRealm 4, sourceWork 3, moonPlanet 3, countryFood 3, landmarkArchitect 3, countryCompany 3, battleCountry 3, movementWriter 3, bandMember 3, realmRuler 3, successor 3, companyFounder 2, spouse 2, architectLandmark 2, periodComposer 2, personOscar 2, bandCity 2, gamesCountry 2, natureCountry 2, cityCompany 2, depictedIn 2, predecessor 2, countryNature 2, founderCompany 1, foodCountry 1, inventorInvention 1, parentOf 1, countryBattle 1, cityClub 1, clubAthlete 1, architectStyle 1, rulerRealm 1, realmCapital 1, workSource 1, mythSpouse 1, countryClub 1, clubCity 1, memberBand 1, childOf 1, discovererElement 1
-- **Druhy odpovědí:** city 60, landmark 47, country 41, artist 25, style 20, writer 20, artwork 17, games 17, athlete 17, movement 13, physicist 12, ruler 11, architect 10, band 9, musician 8, film 8, music 7, book 7, actor 7, company 6, composer 6, figure 5, moon 5, battle 5, realm 5, astronomer 4, director 4, statesman 4, planet 3, food 3, chemist 3, myth 3, inventor 2, club 2, invention 1, peak 1, island 1, element 1
-- **Témata (podíl článků včetně začátku):** zemepis 21.9 %, architektura 18.5 %, umeni 13.1 %, sport 8.5 %, historie 7.7 %, hudba 7.3 %, literatura 6.7 %, film 5.8 %, fyzika 5.6 %, technika 2.1 %, chemie 1.3 %, jidlo 0.8 %, mytologie 0.6 %
+- **Obory (podíl otázek):** architektura 24.3 %, umeni 16 %, sport 14.5 %, historie 10.2 %, hudba 9.5 %, literatura 8.8 %, film 5.5 %, veda 5 %, technika 2.9 %, priroda 1.4 %, mytologie 1.2 %, jidlo 0.7 %
+- **Vazby:** personCountry 27, landmarkStyle 22, personBorn 19, styleLandmark 16, personDied 16, countryPerson 15, cityLandmark 14, authorWork 14, landmarkCity 13, cityBorn 13, goldAthlete 13, countryLandmark 12, teacherOf 11, cityDied 10, movementArtist 9, cityBand 9, artistMovement 9, workAuthor 8, landmarkCountry 8, athleteGold 7, museumArt 7, artMuseum 6, studentOf 6, cityGames 6, filmActor 6, countryGames 6, artDepicts 6, writerMovement 5, movementWriter 5, gamesCity 5, styleArchitect 5, realmRuler 4, successor 4, companyCity 4, capitalRealm 4, bandMember 4, actorFilm 4, rulerRealm 3, depictedIn 3, discovererBody 3, landmarkArchitect 3, personBattle 3, battleCountry 3, countryNature 3, mythSpouse 2, moonPlanet 2, companyFounder 2, spouse 2, personOscar 2, sourceWork 2, parentOf 2, gamesCountry 2, countryCompany 2, clubCity 2, natureCountry 2, countryFood 2, cityCompany 2, battlePerson 2, founderCompany 1, mythParentOf 1, foodCountry 1, inventorInvention 1, athleteClub 1, architectLandmark 1, countryBattle 1, cityClub 1, clubAthlete 1, composerPeriod 1, predecessor 1, peakRange 1, realmCapital 1, workSource 1, countryClub 1, memberBand 1, bandCity 1, periodComposer 1, childOf 1
+- **Druhy odpovědí:** city 61, landmark 49, country 43, artist 26, style 22, games 19, writer 19, athlete 18, artwork 15, movement 15, ruler 13, band 11, musician 9, architect 8, actor 8, realm 7, physicist 7, film 6, book 6, music 6, composer 6, myth 5, figure 5, company 5, battle 4, statesman 4, moon 3, club 3, astronomer 3, peak 3, planet 2, inventor 2, food 2, invention 1, philosopher 1, director 1, range 1, chemist 1
+- **Témata (podíl článků včetně začátku):** zemepis 22.9 %, architektura 19.2 %, umeni 13.5 %, sport 9.6 %, historie 8.3 %, hudba 7.3 %, literatura 6.5 %, film 4.6 %, fyzika 3.8 %, technika 1.9 %, mytologie 1.5 %, jidlo 0.6 %, chemie 0.4 %
 - **Opakované úseky do 14 dní:**
-  - 2026-12-17: Lipsko → Gottfried Wilhelm Leibniz → Christiaan Huygens (2026-12-12); Gottfried Wilhelm Leibniz → Christiaan Huygens → Titan (2026-12-12)
-  - 2026-12-18: Dante Alighieri → Božská komedie → Gianni Schicchi (2026-12-11)
-  - 2026-12-22: AC/DC → Sydney → Ian Thorpe (2026-12-19)
   - 2026-12-28: Vincent van Gogh → Hvězdná noc nad Rhônou → Muzeum Orsay (2026-12-26)
-  - 2026-12-29: Surrealismus → Haruki Murakami → 1Q84 (2026-12-21)
-  - 2027-01-04: Klasicismus → Stará národní galerie → Myslitel (2027-01-01); Stará národní galerie → Myslitel → Dante Alighieri (2027-01-01)
-  - 2027-01-14: Německo → Památník Bitvy národů → Lipsko (2027-01-06); Památník Bitvy národů → Lipsko → Gottfried Wilhelm Leibniz (2027-01-06); Lipsko → Gottfried Wilhelm Leibniz → Christiaan Huygens (2027-01-06); Gottfried Wilhelm Leibniz → Christiaan Huygens → Titan (2027-01-06)
+  - 2027-01-04: Klasicismus → Stará národní galerie → Myslitel (2026-12-27); Stará národní galerie → Myslitel → Dante Alighieri (2026-12-27)
+  - 2027-01-21: Sydney → AC/DC → Angus Young (2027-01-09)
   - 2027-01-23: Turín → Zimní olympijské hry 2006 → Janica Kostelićová (2027-01-15); Zimní olympijské hry 2006 → Janica Kostelićová → Chorvatsko (2027-01-15); Janica Kostelićová → Chorvatsko → Bazilika svatého Eufrazia (2027-01-15); Chorvatsko → Bazilika svatého Eufrazia → Byzantský sloh (2027-01-15)
-- **Nejčastější rozcestníky (podíl řetězů):** Německo 10 %, Itálie 8.3 %, Lipsko 8.3 %, Florencie 6.7 %, Praha 6.7 %, Francie 6.7 %, Paříž 5 %, Melbourne 5 %, Maďarsko 5 %, Sydney 5 %, Londýn 5 %, Švédsko 5 %, Moskva 5 %, Spojené království 5 %, San Francisco 3.3 %
-- **Nejčastější uzly:** Dante Alighieri (6), Německo (6), Itálie (5), Lipsko (5), Gottfried Wilhelm Leibniz (5), Christiaan Huygens (5), Titan (5), Vincent van Gogh (5), Baroko (5), Galleria degli Uffizi (4), Florencie (4), Božská komedie (4), Gianni Schicchi (4), Památník Bitvy národů (4), Praha (4)
+  - 2027-01-30: Museo del Prado → Madrid → Francis Bacon (2027-01-22); Madrid → Francis Bacon → Surrealismus (2027-01-22); Francis Bacon → Surrealismus → Julio Cortázar (2027-01-22); Surrealismus → Julio Cortázar → Argentina (2027-01-22); Julio Cortázar → Argentina → Aconcagua (2027-01-22)
+  - 2027-02-03: Dante Alighieri → Božská komedie → Gianni Schicchi (2027-01-28)
+- **Nejčastější rozcestníky (podíl řetězů):** Itálie 8.3 %, Madrid 8.3 %, Francie 6.7 %, Německo 6.7 %, Švédsko 6.7 %, Moskva 6.7 %, Paříž 6.7 %, Florencie 5 %, Lipsko 5 %, Turín 5 %, Chorvatsko 5 %, Praha 5 %, Austrálie 5 %, Sydney 5 %, Londýn 5 %
+- **Nejčastější uzly:** Baroko (7), Romantismus (6), Museo del Prado (6), Itálie (5), Dante Alighieri (5), Madrid (5), Christopher Wren (5), Gottfried Wilhelm Leibniz (4), Božská komedie (4), Letní olympijské hry 2000 (4), AC/DC (4), Francie (4), Německo (4), Surrealismus (4), Drottningholmský palác (4)
 
 ## Cvičná řetězovka
 
@@ -86,20 +84,20 @@ Starší srovnání původního a nového generátoru (365 dní od 15. 11. 2026)
 |---|---|---|
 | Řetězů (sestaveno / nesestaveno) | 400 / 0 | 400 / 0 |
 | Nouzová úroveň hledání (počty podle úrovně) | 0: 400 | 0: 400 |
-| Čas na řetěz (ms) | 57 | 18 |
+| Čas na řetěz (ms) | 57 | 21 |
 | Různých vazeb / šablon otázek | 72 / 121 | 83 / 132 |
 | Oborů v řetězu (průměr) | 3.5 | 3.8 |
-| Řetězy s 3+ / 4+ články z jednoho oboru | 80.8 % / 0 % | 76.5 % / 0 % |
-| Stejný obor ve dvou článcích po sobě | 58.5 % | 52 % |
-| Životopisné vazby na řetěz (podíl otázek) | 2.21 (31.5 %) | 1.77 (25.3 %) |
+| Řetězy s 3+ / 4+ články z jednoho oboru | 80.8 % / 0 % | 75.8 % / 0 % |
+| Stejný obor ve dvou článcích po sobě | 58.5 % | 52.1 % |
+| Životopisné vazby na řetěz (podíl otázek) | 2.21 (31.5 %) | 1.77 (25.2 %) |
 | Řetězy s 3+ životopisnými vazbami | 34.5 % | 0 % |
 | Témat v řetězu (průměr) | 4.43 | 4.79 |
 | Příbuzenské prozrazení (řetězů) | 75 | 0 |
-| Nové vazby z chain-pestrost.js (otázek / podíl řetězů) | 0 / 0 % | 329 / 70.5 % |
-| Různých uzlů / začátků | 661 / 251 | 645 / 269 |
-| Rozcestníků (stát, město) v řetězu: průměr / nejvíc | 1.99 / 2 | 1.81 / 2 |
+| Nové vazby z chain-pestrost.js (otázek / podíl řetězů) | 0 / 0 % | 323 / 70 % |
+| Různých uzlů / začátků | 661 / 251 | 650 / 269 |
+| Rozcestníků (stát, město) v řetězu: průměr / nejvíc | 1.99 / 2 | 1.82 / 2 |
 | Řetězy se 3+ rozcestníky | 0 % | 0 % |
-| Zeměpisných skoků (odpověď stát/město) na řetěz | 1.99 | 1.81 |
+| Zeměpisných skoků (odpověď stát/město) na řetěz | 1.99 | 1.82 |
 | Dva zeměpisné skoky po sobě (počet) | 0 | 0 |
 | Řetězy se 3+ zeměpisnými skoky | 0 % | 0 % |
 | Triviální otázky hlavní město / stát | 0 (0 % otázek, v 0 % řetězů) | 0 (0 % otázek, v 0 % řetězů) |
@@ -121,12 +119,12 @@ Starší srovnání původního a nového generátoru (365 dní od 15. 11. 2026)
 
 ### Po (pestrost, chain-pestrost.js): cvičný řetěz
 
-- **Obory (podíl otázek):** umeni 28.5 %, architektura 13.4 %, sport 10.2 %, literatura 10.1 %, historie 8.8 %, hudba 8.4 %, veda 5.3 %, film 5 %, technika 3.9 %, mytologie 2.3 %, priroda 2.2 %, jidlo 1.9 %
-- **Vazby:** movementArtist 194, personCountry 183, authorWork 151, cityDied 143, countryPerson 130, writerMovement 121, artMuseum 112, personDied 97, landmarkCity 94, cityBorn 88, studentOf 69, artistMovement 68, composerPeriod 68, personBorn 66, landmarkCountry 66, depictedIn 55, clubCity 50, natureCountry 44, countryClub 43, capitalRealm 43, workAuthor 42, periodComposer 41, cityLandmark 40, realmRuler 40, countryCompany 38, teacherOf 37, companyCity 35, countryLandmark 34, goldAthlete 32, countryFood 30, filmActor 28, artDepicts 27, gamesCity 22, foodCountry 21, museumArt 21, mythFather 21, rulerRealm 20, countryGames 19, cityGames 19, battlePerson 19, athleteGold 19, personBattle 18, movementWriter 18, countryBattle 16, mythSpouse 16, athleteClub 16, actorFilm 15, landmarkStyle 14, realmCapital 13, cityBand 12, riverInto 12, mythParentOf 11, companyFounder 10, founderCompany 10, successor 8, companyCountry 8, characterBook 7, battleCountry 7, predecessor 7, clubAthlete 7, bandMember 7, personOscar 7, clubCountry 7, spouse 6, childOf 6, countryNature 6, workSource 6, bandCity 5, cityClub 5, parentOf 4, architectStyle 4, landmarkArchitect 3, gamesCountry 3, inventorInvention 3, prizePerson 2, filmOscar 2, cityCompany 2, bodyDiscoverer 2, facilityCountry 1, discovererBody 1, moonPlanet 1, countryFacility 1, architectLandmark 1
-- **Druhy odpovědí:** city 382, country 340, artist 279, movement 257, writer 194, artwork 192, landmark 187, composer 145, ruler 74, club 64, myth 64, realm 63, games 57, athlete 52, company 50, physicist 43, actor 38, battle 34, film 33, food 30, director 26, chemist 22, book 21, astronomer 18, style 18, river 17, band 15, figure 13, statesman 11, character 11, inventor 10, philosopher 9, musician 9, architect 9, music 5, invention 3, moon 1, planet 1, facility 1, chef 1, lake 1
-- **Témata (podíl článků včetně začátku):** zemepis 24.5 %, umeni 23.7 %, literatura 8.3 %, architektura 7.8 %, historie 7.2 %, sport 6.6 %, hudba 6.2 %, film 4.3 %, mytologie 3.3 %, fyzika 3 %, technika 2.4 %, jidlo 1.7 %, chemie 1 %
-- **Nejčastější rozcestníky (podíl řetězů):** Londýn 21.3 %, Paříž 18.8 %, Spojené království 17 %, Francie 15 %, Spojené státy americké 11.3 %, Španělsko 11 %, Madrid 8.5 %, Rusko 8 %, New York 7.5 %, Řím 6.3 %, Itálie 5.5 %, Německo 5.3 %, Praha 4.3 %, Česko 3.8 %, Drážďany 2.8 %
-- **Nejčastější uzly:** Romantismus (188), Londýn (85), Paříž (75), Spojené království (68), Francie (60), Museo del Prado (60), Francisco Goya (51), Louvre (48), Saturn požírající svého syna (46), Spojené státy americké (45), Španělsko (44), Eugène Delacroix (43), Kronos (42), Madrid (34), Renesance (34)
+- **Obory (podíl otázek):** umeni 28.6 %, architektura 13.4 %, sport 10.8 %, literatura 9.8 %, historie 8.6 %, hudba 8.3 %, veda 5.4 %, film 4.9 %, technika 4.1 %, priroda 2.3 %, mytologie 2.2 %, jidlo 1.8 %
+- **Vazby:** movementArtist 196, personCountry 188, authorWork 145, cityDied 139, countryPerson 127, writerMovement 121, artMuseum 111, landmarkCity 96, cityBorn 94, personDied 93, studentOf 74, artistMovement 69, composerPeriod 67, personBorn 65, landmarkCountry 64, depictedIn 56, clubCity 54, countryClub 47, natureCountry 44, capitalRealm 43, workAuthor 42, periodComposer 41, countryCompany 41, cityLandmark 40, companyCity 39, realmRuler 38, teacherOf 32, countryLandmark 32, goldAthlete 31, filmActor 28, countryFood 27, artDepicts 26, gamesCity 23, foodCountry 21, mythFather 21, countryGames 20, museumArt 20, rulerRealm 20, battlePerson 19, athleteGold 19, cityGames 18, athleteClub 18, personBattle 17, movementWriter 16, countryBattle 16, mythSpouse 16, actorFilm 16, landmarkStyle 15, cityBand 13, realmCapital 13, riverInto 12, founderCompany 10, clubAthlete 9, mythParentOf 9, companyFounder 9, bandMember 8, companyCountry 8, battleCountry 7, spouse 7, successor 7, countryNature 7, clubCountry 7, characterBook 6, predecessor 6, cityClub 6, childOf 6, personOscar 6, workSource 5, inventorInvention 4, parentOf 4, architectStyle 4, bandCity 3, landmarkArchitect 3, gamesCountry 3, countryFacility 2, prizePerson 2, filmOscar 2, bodyDiscoverer 2, facilityCountry 1, discovererBody 1, moonPlanet 1, cityCompany 1, architectLandmark 1
+- **Druhy odpovědí:** city 386, country 343, artist 285, movement 257, artwork 187, writer 186, landmark 184, composer 142, club 71, ruler 69, realm 63, myth 62, games 57, athlete 56, company 52, physicist 44, actor 39, battle 33, film 32, food 27, chemist 25, director 23, book 19, style 19, astronomer 18, river 18, band 14, figure 13, statesman 12, musician 11, philosopher 10, character 10, architect 9, inventor 9, music 6, invention 4, facility 2, moon 1, planet 1, lake 1
+- **Témata (podíl článků včetně začátku):** zemepis 24.8 %, umeni 23.7 %, literatura 8 %, architektura 7.8 %, historie 7 %, sport 7 %, hudba 6.2 %, film 4.2 %, mytologie 3.3 %, fyzika 3.1 %, technika 2.5 %, jidlo 1.6 %, chemie 1.1 %
+- **Nejčastější rozcestníky (podíl řetězů):** Londýn 20.5 %, Paříž 19.3 %, Spojené království 17 %, Francie 14.3 %, Spojené státy americké 11.3 %, Španělsko 10.8 %, Rusko 8 %, Madrid 7.8 %, New York 6.8 %, Řím 6.3 %, Německo 6 %, Itálie 5.5 %, Praha 4.3 %, Česko 4 %, Chicago 3 %
+- **Nejčastější uzly:** Romantismus (187), Londýn (82), Paříž (77), Spojené království (68), Francie (57), Museo del Prado (56), Louvre (49), Francisco Goya (48), Spojené státy americké (45), Eugène Delacroix (43), Španělsko (43), Saturn požírající svého syna (43), Kronos (41), Svoboda vede lid na barikády (33), Renesance (32)
 
 ## Nové vazby v grafu (chain-pestrost.js)
 
@@ -239,55 +237,55 @@ Nové uzly: philosopher 37, battle 213, prize 4.
 
 ## Ukázky řetězů dne: Po (pestrost, chain-pestrost.js)
 
-### 2026-12-10: Malbork
+### 2026-12-10: Svatá rodina se svatou Annou
 
-1. V jakém slohu postavili stavbu Malbork? → **Gotika** _(Islámská architektura · Románský sloh · Gotika · Renesance)_  
-   Sloh stavby Malbork: gotika.
-2. Kterou z těchto staveb postavili v gotickém slohu? → **Bazilika svatého Františka z Assisi** _(Baptisterium San Giovanni · Bazilika San Vitale · Bazilika Panny Marie zdraví · Bazilika svatého Františka z Assisi)_  
-   Sloh stavby Bazilika svatého Františka z Assisi: gotika.
-3. Ve které zemi najdeš stavbu Bazilika svatého Františka z Assisi? → **Itálie** _(Francie · Itálie · Švédsko · Německo)_  
-   Bazilika svatého Františka z Assisi stojí v Itálii.
-4. Kdo z těchto astronomů a kosmonautů pochází z Itálie? → **Giovanni Domenico Cassini** _(Joseph-Louis Lagrange · Eratosthenés z Kyrény · Giovanni Domenico Cassini · Charles Messier)_  
-   Giovanni Domenico Cassini pochází z Itálie.
-5. Ve kterém městě zemřel Giovanni Domenico Cassini? → **Paříž** _(Kyjev · Marseille · Paříž · Tirana)_  
-   Giovanni Domenico Cassini zemřel ve městě Paříž (1712).
-6. Která z těchto kapel vznikla ve městě Paříž? → **Daft Punk** _(Daft Punk · The Police · Fleetwood Mac · Kraftwerk)_  
-   Kapela Daft Punk vznikla ve městě Paříž (1993).
-7. Které z těchto alb vydala kapela Daft Punk? → **Random Access Memories** _(Achtung Baby · Lemonade · Rumours · Random Access Memories)_  
-   Album Random Access Memories vydala kapela Daft Punk (2013).
+1. Kdo je autorem obrazu Svatá rodina se svatou Annou? → **Leonardo da Vinci** _(Donato Bramante · Tizian · Leonardo da Vinci · Rafael Santi)_  
+   Obraz Svatá rodina se svatou Annou namaloval Leonardo da Vinci (1550).
+2. Ze které země pochází malíř Leonardo da Vinci? → **Itálie** _(Španělsko · Norsko · Finsko · Itálie)_  
+   Leonardo da Vinci pochází z Itálie.
+3. Kterou z těchto staveb najdeš v Itálii? → **Domus Aurea** _(Papežský palác v Avignonu · Domus Aurea · Palais de Chaillot · Palác Bellevue)_  
+   Palác Domus Aurea stojí v Itálii.
+4. Ve kterém městě najdeš stavbu Domus Aurea? → **Řím** _(Benátky · Řím · Londýn · Helsinky)_  
+   Palác Domus Aurea stojí ve městě Řím.
+5. Kdo z těchto panovníků zemřel ve městě Řím? → **Viktor Emanuel II.** _(Petr II. Brazilský · Vilém I. Pruský · Viktor Emanuel II. · František Ferdinand d'Este)_  
+   Viktor Emanuel II. zemřel ve městě Řím (1878).
+6. Kterému státu vládl panovník Viktor Emanuel II.? → **Italské království** _(Německé císařství · Třetí Francouzská republika · Italské království · Japonské císařství)_  
+   Viktor Emanuel II. stál v čele státu Italské království.
+7. Kdo z těchto panovníků vládl ve státě Italské království? → **Umberto I.** _(Umberto I. · Fridrich Vilém IV. · Leopold II. · Fridrich Vilém III.)_  
+   Umberto I. stál v čele státu Italské království.
 
-### 2026-12-11: Andrea del Verrocchio
+### 2026-12-11: Héfaistos
 
-1. Koho z těchto osobností učil Andrea del Verrocchio? → **Sandro Botticelli** _(Paolo Veronese · Tintoretto · Giorgio Vasari · Sandro Botticelli)_  
-   Sandro Botticelli byl žákem osobnosti Andrea del Verrocchio.
-2. Který z těchto obrazů je od malíře Sandro Botticelli? → **Primavera** _(Sixtinská madona · Lovci ve sněhu · Ginevra de' Benci · Primavera)_  
-   Obraz Primavera namaloval Sandro Botticelli (1480).
-3. Ve kterém muzeu nebo galerii je obraz Primavera? → **Galleria degli Uffizi** _(Galleria degli Uffizi · Museo del Prado · Stará národní galerie · Treťjakovská galerie)_  
-   Obraz Primavera je k vidění v galerii Uffizi.
-4. Ve kterém městě najdeš stavbu Galleria degli Uffizi? → **Florencie** _(Florencie · Turín · Janov · Benátky)_  
+1. Koho má Héfaistos za manželku? → **Afrodíté** _(Rheia · Héra · Persefona · Afrodíté)_  
+   Héfaistos a Afrodíté jsou manželé.
+2. Které z těchto děl zobrazuje postavu Afrodíté? → **Zrození Venuše** _(Zahrada pozemských rozkoší · Zvěstování · Poslední večeře · Zrození Venuše)_  
+   Obraz Zrození Venuše zobrazuje postavu Afrodíté.
+3. Kde je k vidění obraz Zrození Venuše? → **Galleria degli Uffizi** _(Ermitáž · Stará národní galerie · Galleria degli Uffizi · Museo del Prado)_  
+   Obraz Zrození Venuše je k vidění v galerii Uffizi.
+4. Ve kterém městě stojí palác Galleria degli Uffizi? → **Florencie** _(Florencie · Benátky · Neapol · Turín)_  
    Palác Galleria degli Uffizi stojí ve městě Florencie.
-5. Kdo z těchto spisovatelů se narodil ve městě Florencie? → **Dante Alighieri** _(Giacomo Casanova · Carlo Goldoni · Alessandro Manzoni · Dante Alighieri)_  
-   Dante Alighieri se narodil ve městě Florencie (1265).
-6. Které z těchto děl pochází z pera autora Dante Alighieri? → **Božská komedie** _(Dekameron · Ilias · Bílá nemoc · Božská komedie)_  
-   Epos Božská komedie napsal Dante Alighieri (1320).
-7. Které z těchto hudebních děl vzniklo podle díla Božská komedie? → **Gianni Schicchi** _(Evžen Oněgin · Gianni Schicchi · Romeo a Julie · Faust)_  
-   Předlohou opery Gianni Schicchi je dílo Božská komedie (Dante Alighieri).
+5. Které z těchto osobností je město Florencie rodištěm? → **František I. Rakouský** _(Alexandr I. Ruský · Ludvík Filip Francouzský · František I. Rakouský · Petr II. Brazilský)_  
+   František I. Rakouský se narodil ve městě Florencie (1768).
+6. Kdo převzal vládu po osobnosti František I. Rakouský? → **Ferdinand I. Dobrotivý** _(Meidži · Ferdinand I. Dobrotivý · Fridrich Vilém IV. · Ludvík Filip Francouzský)_  
+   Po osobnosti František I. Rakouský převzal vládu Ferdinand I. Dobrotivý (1835).
+7. Kterému státu vládl panovník Ferdinand I. Dobrotivý? → **Rakouské císařství** _(První Francouzské císařství · Československo · Rakouské císařství · Spojené království Velké Británie a Irska)_  
+   Ferdinand I. Dobrotivý stál v čele státu Rakouské císařství.
 
 ### 2026-12-12: Obecní dům
 
-1. V jakém slohu postavili stavbu Obecní dům? → **Secese** _(Art deco · Secese · Kubismus · Funkcionalismus)_  
+1. Ke kterému architektonickému slohu patří Obecní dům? → **Secese** _(Rokoko · Secese · Empír · Funkcionalismus)_  
    Sloh stavby Obecní dům: secese.
-2. Která z těchto staveb je postavena v secesním slohu? → **Památník Bitvy národů** _(Semperova opera · Stará národní galerie · Památník Bitvy národů · Budova Říšského sněmu v Berlíně)_  
+2. Kterou z těchto staveb postavili v secesním slohu? → **Památník Bitvy národů** _(Památník Bitvy národů · Berlínská filharmonie · Olympiastadion Mnichov · Stará národní galerie)_  
    Sloh stavby Památník Bitvy národů: secese.
-3. Ve kterém městě najdeš stavbu Památník Bitvy národů? → **Lipsko** _(Stuttgart · Drážďany · Hamburk · Lipsko)_  
+3. Ve kterém městě najdeš stavbu Památník Bitvy národů? → **Lipsko** _(Lipsko · Hannover · Düsseldorf · Kolín nad Rýnem)_  
    Památník Bitvy národů stojí ve městě Lipsko.
-4. Které z těchto osobností je město Lipsko rodištěm? → **Gottfried Wilhelm Leibniz** _(Baruch Spinoza · Benjamin Franklin · Gottfried Wilhelm Leibniz · Čeng Che)_  
+4. Které z těchto osobností je město Lipsko rodištěm? → **Gottfried Wilhelm Leibniz** _(Gottfried Wilhelm Leibniz · Benjamin Franklin · Baruch Spinoza · Čeng Che)_  
    Gottfried Wilhelm Leibniz se narodil ve městě Lipsko (1646).
-5. Kdo byl učitelem osobnosti Gottfried Wilhelm Leibniz? → **Christiaan Huygens** _(Tycho Brahe · Christiaan Huygens · Galileo Galilei · Johannes Kepler)_  
+5. U koho studoval Gottfried Wilhelm Leibniz? → **Christiaan Huygens** _(Christiaan Huygens · Johannes Kepler · Tycho Brahe · Mikuláš Koperník)_  
    Christiaan Huygens byl učitelem osobnosti Gottfried Wilhelm Leibniz.
-6. Které z těchto vesmírných těles objevil Christiaan Huygens? → **Titan** _(Rhea · Dione · Titan · Io)_  
+6. Které z těchto vesmírných těles objevil Christiaan Huygens? → **Titan** _(Iapetus · Rhea · Dione · Titan)_  
    Měsíc Titan objevil Christiaan Huygens (1655).
-7. Kterou planetu obíhá měsíc Titan? → **Saturn** _(Mars · Neptun · Saturn · Uran)_  
+7. Kterou planetu obíhá měsíc Titan? → **Saturn** _(Merkur · Země · Saturn · Venuše)_  
    Měsíc Titan obíhá kolem tělesa Saturn.
 
 ### 2026-12-13: SpaceX
@@ -307,20 +305,20 @@ Nové uzly: philosopher 37, battle 213, prize 4.
 7. Kterou z těchto staveb najdeš ve městě Seattle? → **Space Needle** _(Space Needle · GE Building · Trump Tower · 40 Wall Street)_  
    Space Needle stojí ve městě Seattle.
 
-### 2026-12-14: Scarlett Johanssonová
+### 2026-12-14: Umberto I.
 
-1. Ve kterém z těchto filmů hrála Scarlett Johanssonová? → **Avengers: Endgame** _(Star Wars: Epizoda I – Skrytá hrozba · Sám doma · Společnost mrtvých básníků · Avengers: Endgame)_  
-   Scarlett Johanssonová hrála ve filmu Avengers: Endgame (2019).
-2. Kdo z těchto herců hrál ve filmu Avengers: Endgame? → **Chris Hemsworth** _(Chris Hemsworth · Russell Crowe · Heath Ledger · Hugh Jackman)_  
-   Ve filmu Avengers: Endgame (2019) hrál Chris Hemsworth.
-3. Kde se narodil herec Chris Hemsworth? → **Melbourne** _(Melbourne · Brisbane · Sydney · Perth)_  
-   Chris Hemsworth se narodil ve městě Melbourne (1983).
-4. Které z těchto olympijských her se konaly ve městě Melbourne? → **Letní olympijské hry 1956** _(Letní olympijské hry 2000 · Letní olympijské hry 1956 · Letní olympijské hry 1952 · Letní olympijské hry 1948)_  
-   Letní olympijské hry 1956 se konaly ve městě Melbourne.
-5. Kdo z těchto sportovců získal zlatou medaili na Letních olympijských hrách 1956? → **Ágnes Keletiová** _(Nadia Comaneciová · Věra Čáslavská · Olga Korbutová · Ágnes Keletiová)_  
-   Ágnes Keletiová vybojovala zlato na Letních olympijských hrách 1956.
-6. Ze které země pochází gymnastka Ágnes Keletiová? → **Maďarsko** _(Estonsko · Švédsko · Maďarsko · Bělorusko)_  
-   Ágnes Keletiová pochází z Maďarska.
-7. Který z těchto pokrmů pochází z Maďarska? → **Segedínský guláš** _(Tortellini · Segedínský guláš · Calzone · Bruschetta)_  
-   Pokrm Segedínský guláš pochází z Maďarska.
+1. Ve kterém městě se narodil Umberto I.? → **Turín** _(Palermo · Milán · Janov · Turín)_  
+   Umberto I. se narodil ve městě Turín (1844).
+2. Které z těchto olympijských her se konaly ve městě Turín? → **Zimní olympijské hry 2006** _(Zimní olympijské hry 1984 · Letní olympijské hry 2004 · Zimní olympijské hry 2006 · Letní olympijské hry 2024)_  
+   Zimní olympijské hry 2006 se konaly ve městě Turín.
+3. Kdo z těchto sportovců získal zlatou medaili na Zimních olympijských hrách 2006? → **Janica Kostelićová** _(Petra Vlhová · Janica Kostelićová · Ester Ledecká · Alberto Tomba)_  
+   Janica Kostelićová vybojovala zlato na Zimních olympijských hrách 2006.
+4. Odkud pochází lyžařka Janica Kostelićová? → **Chorvatsko** _(Chorvatsko · Švédsko · Estonsko · Česko)_  
+   Janica Kostelićová pochází z Chorvatska.
+5. Která z těchto staveb stojí v Chorvatsku? → **Bazilika svatého Eufrazia** _(Matyášův chrám · Winchesterská katedrála · Bazilika svatého Eufrazia · Katedrála Nanebevzetí Panny Marie v Toledu)_  
+   Bazilika svatého Eufrazia stojí v Chorvatsku.
+6. Ke kterému architektonickému slohu patří Bazilika svatého Eufrazia? → **Byzantský sloh** _(Byzantský sloh · Řecká antika · Historismus · Empír)_  
+   Sloh stavby Bazilika svatého Eufrazia: byzantský sloh.
+7. Kterou z těchto staveb postavili v byzantském slohu? → **Bazilika Cisterna** _(Mode Gakuen Cocoon Tower · Türk Telekom Arena · Bazilika Cisterna · Bazilika Svatého Kříže v Jeruzalémě)_  
+   Sloh stavby Bazilika Cisterna: byzantský sloh.
 

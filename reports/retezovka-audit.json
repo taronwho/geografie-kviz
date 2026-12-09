@@ -1881,184 +1881,192 @@
    "failed": 0,
    "levels": {
     "2": 5,
-    "3": 11,
-    "4": 14,
-    "5": 20,
-    "6": 4,
-    "7": 6
+    "3": 13,
+    "4": 12,
+    "5": 17,
+    "6": 6,
+    "7": 7
    },
-   "msPerChain": 683,
+   "msPerChain": 814,
    "questions": 420,
-   "distinctNodes": 314,
-   "distinctStarts": 58,
+   "distinctNodes": 312,
+   "distinctStarts": 59,
    "relations": {
-    "personCountry": 22,
-    "landmarkStyle": 19,
-    "countryPerson": 18,
-    "personDied": 18,
-    "authorWork": 18,
-    "personBorn": 18,
-    "cityBorn": 17,
-    "cityLandmark": 16,
-    "styleLandmark": 13,
-    "teacherOf": 12,
-    "goldAthlete": 12,
-    "landmarkCountry": 11,
-    "landmarkCity": 11,
-    "studentOf": 10,
-    "workAuthor": 10,
+    "personCountry": 27,
+    "landmarkStyle": 22,
+    "personBorn": 19,
+    "styleLandmark": 16,
+    "personDied": 16,
+    "countryPerson": 15,
+    "cityLandmark": 14,
+    "authorWork": 14,
+    "landmarkCity": 13,
+    "cityBorn": 13,
+    "goldAthlete": 13,
+    "countryLandmark": 12,
+    "teacherOf": 11,
+    "cityDied": 10,
+    "movementArtist": 9,
+    "cityBand": 9,
     "artistMovement": 9,
-    "countryLandmark": 9,
-    "movementArtist": 8,
-    "museumArt": 8,
-    "cityBand": 7,
-    "artMuseum": 7,
-    "cityDied": 7,
+    "workAuthor": 8,
+    "landmarkCountry": 8,
     "athleteGold": 7,
-    "filmActor": 6,
+    "museumArt": 7,
+    "artMuseum": 6,
+    "studentOf": 6,
     "cityGames": 6,
+    "filmActor": 6,
+    "countryGames": 6,
     "artDepicts": 6,
-    "discovererBody": 5,
-    "companyCity": 5,
-    "actorFilm": 5,
+    "writerMovement": 5,
+    "movementWriter": 5,
+    "gamesCity": 5,
     "styleArchitect": 5,
-    "writerMovement": 4,
-    "personBattle": 4,
-    "countryGames": 4,
-    "battlePerson": 4,
-    "gamesCity": 4,
+    "realmRuler": 4,
+    "successor": 4,
+    "companyCity": 4,
     "capitalRealm": 4,
-    "sourceWork": 3,
-    "moonPlanet": 3,
-    "countryFood": 3,
+    "bandMember": 4,
+    "actorFilm": 4,
+    "rulerRealm": 3,
+    "depictedIn": 3,
+    "discovererBody": 3,
     "landmarkArchitect": 3,
-    "countryCompany": 3,
+    "personBattle": 3,
     "battleCountry": 3,
-    "movementWriter": 3,
-    "bandMember": 3,
-    "realmRuler": 3,
-    "successor": 3,
+    "countryNature": 3,
+    "mythSpouse": 2,
+    "moonPlanet": 2,
     "companyFounder": 2,
     "spouse": 2,
-    "architectLandmark": 2,
-    "periodComposer": 2,
     "personOscar": 2,
-    "bandCity": 2,
+    "sourceWork": 2,
+    "parentOf": 2,
     "gamesCountry": 2,
+    "countryCompany": 2,
+    "clubCity": 2,
     "natureCountry": 2,
+    "countryFood": 2,
     "cityCompany": 2,
-    "depictedIn": 2,
-    "predecessor": 2,
-    "countryNature": 2,
+    "battlePerson": 2,
     "founderCompany": 1,
+    "mythParentOf": 1,
     "foodCountry": 1,
     "inventorInvention": 1,
-    "parentOf": 1,
+    "athleteClub": 1,
+    "architectLandmark": 1,
     "countryBattle": 1,
     "cityClub": 1,
     "clubAthlete": 1,
-    "architectStyle": 1,
-    "rulerRealm": 1,
+    "composerPeriod": 1,
+    "predecessor": 1,
+    "peakRange": 1,
     "realmCapital": 1,
     "workSource": 1,
-    "mythSpouse": 1,
     "countryClub": 1,
-    "clubCity": 1,
     "memberBand": 1,
-    "childOf": 1,
-    "discovererElement": 1
+    "bandCity": 1,
+    "periodComposer": 1,
+    "childOf": 1
    },
-   "templates": 105,
+   "templates": 108,
    "domains": {
-    "architektura": 101,
-    "umeni": 62,
-    "sport": 54,
-    "hudba": 41,
-    "historie": 38,
-    "veda": 37,
-    "literatura": 33,
-    "film": 29,
-    "technika": 14,
-    "jidlo": 4,
-    "priroda": 4,
-    "mytologie": 3
+    "architektura": 102,
+    "umeni": 67,
+    "sport": 61,
+    "historie": 43,
+    "hudba": 40,
+    "literatura": 37,
+    "film": 23,
+    "veda": 21,
+    "technika": 12,
+    "priroda": 6,
+    "mytologie": 5,
+    "jidlo": 3
    },
    "answerKinds": {
-    "city": 60,
-    "landmark": 47,
-    "country": 41,
-    "artist": 25,
-    "style": 20,
-    "writer": 20,
-    "artwork": 17,
-    "games": 17,
-    "athlete": 17,
-    "movement": 13,
-    "physicist": 12,
-    "ruler": 11,
-    "architect": 10,
-    "band": 9,
-    "musician": 8,
-    "film": 8,
-    "music": 7,
-    "book": 7,
-    "actor": 7,
-    "company": 6,
+    "city": 61,
+    "landmark": 49,
+    "country": 43,
+    "artist": 26,
+    "style": 22,
+    "games": 19,
+    "writer": 19,
+    "athlete": 18,
+    "artwork": 15,
+    "movement": 15,
+    "ruler": 13,
+    "band": 11,
+    "musician": 9,
+    "architect": 8,
+    "actor": 8,
+    "realm": 7,
+    "physicist": 7,
+    "film": 6,
+    "book": 6,
+    "music": 6,
     "composer": 6,
+    "myth": 5,
     "figure": 5,
-    "moon": 5,
-    "battle": 5,
-    "realm": 5,
-    "astronomer": 4,
-    "director": 4,
+    "company": 5,
+    "battle": 4,
     "statesman": 4,
-    "planet": 3,
-    "food": 3,
-    "chemist": 3,
-    "myth": 3,
+    "moon": 3,
+    "club": 3,
+    "astronomer": 3,
+    "peak": 3,
+    "planet": 2,
     "inventor": 2,
-    "club": 2,
+    "food": 2,
     "invention": 1,
-    "peak": 1,
-    "island": 1,
-    "element": 1
+    "philosopher": 1,
+    "director": 1,
+    "range": 1,
+    "chemist": 1
    },
    "domainsPerChain": 3.3,
-   "domain3": 90,
+   "domain3": 88.3,
    "domain4": 0,
    "sameDomainNext": 60.3,
    "bioPerChain": 1.67,
    "bioShare": 23.8,
    "bio3": 0,
-   "topicsPerChain": 4.33,
+   "topicsPerChain": 4.28,
    "topicUse": {
-    "zemepis": 21.9,
-    "architektura": 18.5,
-    "umeni": 13.1,
-    "sport": 8.5,
-    "historie": 7.7,
+    "zemepis": 22.9,
+    "architektura": 19.2,
+    "umeni": 13.5,
+    "sport": 9.6,
+    "historie": 8.3,
     "hudba": 7.3,
-    "literatura": 6.7,
-    "film": 5.8,
-    "fyzika": 5.6,
-    "technika": 2.1,
-    "chemie": 1.3,
-    "jidlo": 0.8,
-    "mytologie": 0.6
+    "literatura": 6.5,
+    "film": 4.6,
+    "fyzika": 3.8,
+    "technika": 1.9,
+    "mytologie": 1.5,
+    "jidlo": 0.6,
+    "chemie": 0.4
    },
    "kinChains": 0,
-   "freshQuestions": 33,
-   "freshChains": 40,
+   "freshQuestions": 31,
+   "freshChains": 41.7,
    "topNodes": [
     {
-     "name": "Dante Alighieri",
-     "kind": "writer",
+     "name": "Baroko",
+     "kind": "style",
+     "count": 7,
+     "share": 11.7
+    },
+    {
+     "name": "Romantismus",
+     "kind": "movement",
      "count": 6,
      "share": 10
     },
     {
-     "name": "Německo",
-     "kind": "country",
+     "name": "Museo del Prado",
+     "kind": "landmark",
      "count": 6,
      "share": 10
     },
@@ -2069,50 +2077,26 @@
      "share": 8.3
     },
     {
-     "name": "Lipsko",
+     "name": "Dante Alighieri",
+     "kind": "writer",
+     "count": 5,
+     "share": 8.3
+    },
+    {
+     "name": "Madrid",
      "kind": "city",
+     "count": 5,
+     "share": 8.3
+    },
+    {
+     "name": "Christopher Wren",
+     "kind": "architect",
      "count": 5,
      "share": 8.3
     },
     {
      "name": "Gottfried Wilhelm Leibniz",
      "kind": "figure",
-     "count": 5,
-     "share": 8.3
-    },
-    {
-     "name": "Christiaan Huygens",
-     "kind": "physicist",
-     "count": 5,
-     "share": 8.3
-    },
-    {
-     "name": "Titan",
-     "kind": "moon",
-     "count": 5,
-     "share": 8.3
-    },
-    {
-     "name": "Vincent van Gogh",
-     "kind": "artist",
-     "count": 5,
-     "share": 8.3
-    },
-    {
-     "name": "Baroko",
-     "kind": "style",
-     "count": 5,
-     "share": 8.3
-    },
-    {
-     "name": "Galleria degli Uffizi",
-     "kind": "landmark",
-     "count": 4,
-     "share": 6.7
-    },
-    {
-     "name": "Florencie",
-     "kind": "city",
      "count": 4,
      "share": 6.7
     },
@@ -2123,20 +2107,8 @@
      "share": 6.7
     },
     {
-     "name": "Gianni Schicchi",
-     "kind": "music",
-     "count": 4,
-     "share": 6.7
-    },
-    {
-     "name": "Památník Bitvy národů",
-     "kind": "landmark",
-     "count": 4,
-     "share": 6.7
-    },
-    {
-     "name": "Praha",
-     "kind": "city",
+     "name": "Letní olympijské hry 2000",
+     "kind": "games",
      "count": 4,
      "share": 6.7
     },
@@ -2153,61 +2125,85 @@
      "share": 6.7
     },
     {
+     "name": "Německo",
+     "kind": "country",
+     "count": 4,
+     "share": 6.7
+    },
+    {
+     "name": "Surrealismus",
+     "kind": "movement",
+     "count": 4,
+     "share": 6.7
+    },
+    {
+     "name": "Drottningholmský palác",
+     "kind": "landmark",
+     "count": 4,
+     "share": 6.7
+    },
+    {
+     "name": "Švédsko",
+     "kind": "country",
+     "count": 4,
+     "share": 6.7
+    },
+    {
+     "name": "Moskva",
+     "kind": "city",
+     "count": 4,
+     "share": 6.7
+    },
+    {
      "name": "Paříž",
      "kind": "city",
-     "count": 3,
-     "share": 5
+     "count": 4,
+     "share": 6.7
     },
     {
-     "name": "Saturn",
-     "kind": "planet",
-     "count": 3,
-     "share": 5
-    },
-    {
-     "name": "Chris Hemsworth",
-     "kind": "actor",
-     "count": 3,
-     "share": 5
-    },
-    {
-     "name": "Melbourne",
+     "name": "Florencie",
      "kind": "city",
      "count": 3,
      "share": 5
     },
     {
-     "name": "Letní olympijské hry 1956",
+     "name": "Památník Bitvy národů",
+     "kind": "landmark",
+     "count": 3,
+     "share": 5
+    },
+    {
+     "name": "Lipsko",
+     "kind": "city",
+     "count": 3,
+     "share": 5
+    },
+    {
+     "name": "Christiaan Huygens",
+     "kind": "physicist",
+     "count": 3,
+     "share": 5
+    },
+    {
+     "name": "Titan",
+     "kind": "moon",
+     "count": 3,
+     "share": 5
+    },
+    {
+     "name": "Turín",
+     "kind": "city",
+     "count": 3,
+     "share": 5
+    },
+    {
+     "name": "Zimní olympijské hry 2006",
      "kind": "games",
-     "count": 3,
-     "share": 5
-    },
-    {
-     "name": "Ágnes Keletiová",
-     "kind": "athlete",
-     "count": 3,
-     "share": 5
-    },
-    {
-     "name": "Maďarsko",
-     "kind": "country",
-     "count": 3,
-     "share": 5
-    },
-    {
-     "name": "Ian Thorpe",
-     "kind": "athlete",
      "count": 3,
      "share": 5
     }
    ],
    "topHubs": [
-    {
-     "name": "Německo",
-     "kind": "country",
-     "chains": 6,
-     "share": 10
-    },
     {
      "name": "Itálie",
      "kind": "country",
@@ -2215,22 +2211,10 @@
      "share": 8.3
     },
     {
-     "name": "Lipsko",
+     "name": "Madrid",
      "kind": "city",
      "chains": 5,
      "share": 8.3
-    },
-    {
-     "name": "Florencie",
-     "kind": "city",
-     "chains": 4,
-     "share": 6.7
-    },
-    {
-     "name": "Praha",
-     "kind": "city",
-     "chains": 4,
-     "share": 6.7
     },
     {
      "name": "Francie",
@@ -2239,19 +2223,61 @@
      "share": 6.7
     },
     {
+     "name": "Německo",
+     "kind": "country",
+     "chains": 4,
+     "share": 6.7
+    },
+    {
+     "name": "Švédsko",
+     "kind": "country",
+     "chains": 4,
+     "share": 6.7
+    },
+    {
+     "name": "Moskva",
+     "kind": "city",
+     "chains": 4,
+     "share": 6.7
+    },
+    {
      "name": "Paříž",
      "kind": "city",
-     "chains": 3,
-     "share": 5
+     "chains": 4,
+     "share": 6.7
     },
     {
-     "name": "Melbourne",
+     "name": "Florencie",
      "kind": "city",
      "chains": 3,
      "share": 5
     },
     {
-     "name": "Maďarsko",
+     "name": "Lipsko",
+     "kind": "city",
+     "chains": 3,
+     "share": 5
+    },
+    {
+     "name": "Turín",
+     "kind": "city",
+     "chains": 3,
+     "share": 5
+    },
+    {
+     "name": "Chorvatsko",
+     "kind": "country",
+     "chains": 3,
+     "share": 5
+    },
+    {
+     "name": "Praha",
+     "kind": "city",
+     "chains": 3,
+     "share": 5
+    },
+    {
+     "name": "Austrálie",
      "kind": "country",
      "chains": 3,
      "share": 5
@@ -2267,37 +2293,13 @@
      "kind": "city",
      "chains": 3,
      "share": 5
-    },
-    {
-     "name": "Švédsko",
-     "kind": "country",
-     "chains": 3,
-     "share": 5
-    },
-    {
-     "name": "Moskva",
-     "kind": "city",
-     "chains": 3,
-     "share": 5
-    },
-    {
-     "name": "Spojené království",
-     "kind": "country",
-     "chains": 3,
-     "share": 5
-    },
-    {
-     "name": "San Francisco",
-     "kind": "city",
-     "chains": 2,
-     "share": 3.3
     }
    ],
-   "hubsPerChain": 1.68,
+   "hubsPerChain": 1.73,
    "maxHubs": 2,
    "chainsHub3": 0,
    "repeatedInChain": 0,
-   "geoHopsPerChain": 1.68,
+   "geoHopsPerChain": 1.73,
    "geoPairs": 0,
    "chainsGeo3": 0,
    "trivial": 0,
@@ -2308,23 +2310,21 @@
    "freeChains": 0,
    "freeExamples": [],
    "days": {
-    "hubRepeatDays": 3,
-    "hubRepeats": 3,
+    "hubRepeatDays": 2,
+    "hubRepeats": 2,
     "nodeRepeatDays": 10,
-    "startRepeats": 1,
-    "sharedWithYesterday": 0.02,
-    "segmentDays": 9,
-    "segments": 17,
-    "groupStarts": 63.3,
+    "startRepeats": 0,
+    "sharedWithYesterday": 0,
+    "segmentDays": 6,
+    "segments": 14,
+    "groupStarts": 61.7,
     "segmentExamples": [
-     "2026-12-17: Lipsko → Gottfried Wilhelm Leibniz → Christiaan Huygens (2026-12-12); Gottfried Wilhelm Leibniz → Christiaan Huygens → Titan (2026-12-12)",
-     "2026-12-18: Dante Alighieri → Božská komedie → Gianni Schicchi (2026-12-11)",
-     "2026-12-22: AC/DC → Sydney → Ian Thorpe (2026-12-19)",
      "2026-12-28: Vincent van Gogh → Hvězdná noc nad Rhônou → Muzeum Orsay (2026-12-26)",
-     "2026-12-29: Surrealismus → Haruki Murakami → 1Q84 (2026-12-21)",
-     "2027-01-04: Klasicismus → Stará národní galerie → Myslitel (2027-01-01); Stará národní galerie → Myslitel → Dante Alighieri (2027-01-01)",
-     "2027-01-14: Německo → Památník Bitvy národů → Lipsko (2027-01-06); Památník Bitvy národů → Lipsko → Gottfried Wilhelm Leibniz (2027-01-06); Lipsko → Gottfried Wilhelm Leibniz → Christiaan Huygens (2027-01-06); Gottfried Wilhelm Leibniz → Christiaan Huygens → Titan (2027-01-06)",
-     "2027-01-23: Turín → Zimní olympijské hry 2006 → Janica Kostelićová (2027-01-15); Zimní olympijské hry 2006 → Janica Kostelićová → Chorvatsko (2027-01-15); Janica Kostelićová → Chorvatsko → Bazilika svatého Eufrazia (2027-01-15); Chorvatsko → Bazilika svatého Eufrazia → Byzantský sloh (2027-01-15)"
+     "2027-01-04: Klasicismus → Stará národní galerie → Myslitel (2026-12-27); Stará národní galerie → Myslitel → Dante Alighieri (2026-12-27)",
+     "2027-01-21: Sydney → AC/DC → Angus Young (2027-01-09)",
+     "2027-01-23: Turín → Zimní olympijské hry 2006 → Janica Kostelićová (2027-01-15); Zimní olympijské hry 2006 → Janica Kostelićová → Chorvatsko (2027-01-15); Janica Kostelićová → Chorvatsko → Bazilika svatého Eufrazia (2027-01-15); Chorvatsko → Bazilika svatého Eufrazia → Byzantský sloh (2027-01-15)",
+     "2027-01-30: Museo del Prado → Madrid → Francis Bacon (2027-01-22); Madrid → Francis Bacon → Surrealismus (2027-01-22); Francis Bacon → Surrealismus → Julio Cortázar (2027-01-22); Surrealismus → Julio Cortázar → Argentina (2027-01-22); Julio Cortázar → Argentina → Aconcagua (2027-01-22)",
+     "2027-02-03: Dante Alighieri → Božská komedie → Gianni Schicchi (2027-01-28)"
     ]
    }
   },
@@ -2335,197 +2335,196 @@
    "levels": {
     "0": 400
    },
-   "msPerChain": 18,
+   "msPerChain": 21,
    "questions": 2800,
-   "distinctNodes": 645,
+   "distinctNodes": 650,
    "distinctStarts": 269,
    "relations": {
-    "movementArtist": 194,
-    "personCountry": 183,
-    "authorWork": 151,
-    "cityDied": 143,
-    "countryPerson": 130,
+    "movementArtist": 196,
+    "personCountry": 188,
+    "authorWork": 145,
+    "cityDied": 139,
+    "countryPerson": 127,
     "writerMovement": 121,
-    "artMuseum": 112,
-    "personDied": 97,
-    "landmarkCity": 94,
-    "cityBorn": 88,
-    "studentOf": 69,
-    "artistMovement": 68,
-    "composerPeriod": 68,
-    "personBorn": 66,
-    "landmarkCountry": 66,
-    "depictedIn": 55,
-    "clubCity": 50,
+    "artMuseum": 111,
+    "landmarkCity": 96,
+    "cityBorn": 94,
+    "personDied": 93,
+    "studentOf": 74,
+    "artistMovement": 69,
+    "composerPeriod": 67,
+    "personBorn": 65,
+    "landmarkCountry": 64,
+    "depictedIn": 56,
+    "clubCity": 54,
+    "countryClub": 47,
     "natureCountry": 44,
-    "countryClub": 43,
     "capitalRealm": 43,
     "workAuthor": 42,
     "periodComposer": 41,
+    "countryCompany": 41,
     "cityLandmark": 40,
-    "realmRuler": 40,
-    "countryCompany": 38,
-    "teacherOf": 37,
-    "companyCity": 35,
-    "countryLandmark": 34,
-    "goldAthlete": 32,
-    "countryFood": 30,
+    "companyCity": 39,
+    "realmRuler": 38,
+    "teacherOf": 32,
+    "countryLandmark": 32,
+    "goldAthlete": 31,
     "filmActor": 28,
-    "artDepicts": 27,
-    "gamesCity": 22,
+    "countryFood": 27,
+    "artDepicts": 26,
+    "gamesCity": 23,
     "foodCountry": 21,
-    "museumArt": 21,
     "mythFather": 21,
+    "countryGames": 20,
+    "museumArt": 20,
     "rulerRealm": 20,
-    "countryGames": 19,
-    "cityGames": 19,
     "battlePerson": 19,
     "athleteGold": 19,
-    "personBattle": 18,
-    "movementWriter": 18,
+    "cityGames": 18,
+    "athleteClub": 18,
+    "personBattle": 17,
+    "movementWriter": 16,
     "countryBattle": 16,
     "mythSpouse": 16,
-    "athleteClub": 16,
-    "actorFilm": 15,
-    "landmarkStyle": 14,
+    "actorFilm": 16,
+    "landmarkStyle": 15,
+    "cityBand": 13,
     "realmCapital": 13,
-    "cityBand": 12,
     "riverInto": 12,
-    "mythParentOf": 11,
-    "companyFounder": 10,
     "founderCompany": 10,
-    "successor": 8,
+    "clubAthlete": 9,
+    "mythParentOf": 9,
+    "companyFounder": 9,
+    "bandMember": 8,
     "companyCountry": 8,
-    "characterBook": 7,
     "battleCountry": 7,
-    "predecessor": 7,
-    "clubAthlete": 7,
-    "bandMember": 7,
-    "personOscar": 7,
+    "spouse": 7,
+    "successor": 7,
+    "countryNature": 7,
     "clubCountry": 7,
-    "spouse": 6,
+    "characterBook": 6,
+    "predecessor": 6,
+    "cityClub": 6,
     "childOf": 6,
-    "countryNature": 6,
-    "workSource": 6,
-    "bandCity": 5,
-    "cityClub": 5,
+    "personOscar": 6,
+    "workSource": 5,
+    "inventorInvention": 4,
     "parentOf": 4,
     "architectStyle": 4,
+    "bandCity": 3,
     "landmarkArchitect": 3,
     "gamesCountry": 3,
-    "inventorInvention": 3,
+    "countryFacility": 2,
     "prizePerson": 2,
     "filmOscar": 2,
-    "cityCompany": 2,
     "bodyDiscoverer": 2,
     "facilityCountry": 1,
     "discovererBody": 1,
     "moonPlanet": 1,
-    "countryFacility": 1,
+    "cityCompany": 1,
     "architectLandmark": 1
    },
    "templates": 132,
    "domains": {
-    "umeni": 799,
-    "architektura": 376,
-    "sport": 285,
-    "literatura": 284,
-    "historie": 247,
-    "hudba": 235,
-    "veda": 147,
-    "film": 139,
-    "technika": 108,
-    "mytologie": 64,
-    "priroda": 62,
-    "jidlo": 54
+    "umeni": 802,
+    "architektura": 374,
+    "sport": 302,
+    "literatura": 274,
+    "historie": 241,
+    "hudba": 231,
+    "veda": 151,
+    "film": 136,
+    "technika": 114,
+    "priroda": 63,
+    "mytologie": 62,
+    "jidlo": 50
    },
    "answerKinds": {
-    "city": 382,
-    "country": 340,
-    "artist": 279,
+    "city": 386,
+    "country": 343,
+    "artist": 285,
     "movement": 257,
-    "writer": 194,
-    "artwork": 192,
-    "landmark": 187,
-    "composer": 145,
-    "ruler": 74,
-    "club": 64,
-    "myth": 64,
+    "artwork": 187,
+    "writer": 186,
+    "landmark": 184,
+    "composer": 142,
+    "club": 71,
+    "ruler": 69,
     "realm": 63,
+    "myth": 62,
     "games": 57,
-    "athlete": 52,
-    "company": 50,
-    "physicist": 43,
-    "actor": 38,
-    "battle": 34,
-    "film": 33,
-    "food": 30,
-    "director": 26,
-    "chemist": 22,
-    "book": 21,
+    "athlete": 56,
+    "company": 52,
+    "physicist": 44,
+    "actor": 39,
+    "battle": 33,
+    "film": 32,
+    "food": 27,
+    "chemist": 25,
+    "director": 23,
+    "book": 19,
+    "style": 19,
     "astronomer": 18,
-    "style": 18,
-    "river": 17,
-    "band": 15,
+    "river": 18,
+    "band": 14,
     "figure": 13,
-    "statesman": 11,
-    "character": 11,
-    "inventor": 10,
-    "philosopher": 9,
-    "musician": 9,
+    "statesman": 12,
+    "musician": 11,
+    "philosopher": 10,
+    "character": 10,
     "architect": 9,
-    "music": 5,
-    "invention": 3,
+    "inventor": 9,
+    "music": 6,
+    "invention": 4,
+    "facility": 2,
     "moon": 1,
     "planet": 1,
-    "facility": 1,
-    "chef": 1,
     "lake": 1
    },
    "domainsPerChain": 3.8,
-   "domain3": 76.5,
+   "domain3": 75.8,
    "domain4": 0,
-   "sameDomainNext": 52,
+   "sameDomainNext": 52.1,
    "bioPerChain": 1.77,
-   "bioShare": 25.3,
+   "bioShare": 25.2,
    "bio3": 0,
    "topicsPerChain": 4.79,
    "topicUse": {
-    "zemepis": 24.5,
+    "zemepis": 24.8,
     "umeni": 23.7,
-    "literatura": 8.3,
+    "literatura": 8,
     "architektura": 7.8,
-    "historie": 7.2,
-    "sport": 6.6,
+    "historie": 7,
+    "sport": 7,
     "hudba": 6.2,
-    "film": 4.3,
+    "film": 4.2,
     "mytologie": 3.3,
-    "fyzika": 3,
-    "technika": 2.4,
-    "jidlo": 1.7,
-    "chemie": 1
+    "fyzika": 3.1,
+    "technika": 2.5,
+    "jidlo": 1.6,
+    "chemie": 1.1
    },
    "kinChains": 0,
-   "freshQuestions": 329,
-   "freshChains": 70.5,
+   "freshQuestions": 323,
+   "freshChains": 70,
    "topNodes": [
     {
      "name": "Romantismus",
      "kind": "movement",
-     "count": 188,
-     "share": 47
+     "count": 187,
+     "share": 46.8
     },
     {
      "name": "Londýn",
      "kind": "city",
-     "count": 85,
-     "share": 21.3
+     "count": 82,
+     "share": 20.5
     },
     {
      "name": "Paříž",
      "kind": "city",
-     "count": 75,
-     "share": 18.8
+     "count": 77,
+     "share": 19.3
     },
     {
      "name": "Spojené království",
@@ -2536,32 +2535,26 @@
     {
      "name": "Francie",
      "kind": "country",
-     "count": 60,
-     "share": 15
+     "count": 57,
+     "share": 14.3
     },
     {
      "name": "Museo del Prado",
      "kind": "landmark",
-     "count": 60,
-     "share": 15
-    },
-    {
-     "name": "Francisco Goya",
-     "kind": "artist",
-     "count": 51,
-     "share": 12.8
+     "count": 56,
+     "share": 14
     },
     {
      "name": "Louvre",
      "kind": "landmark",
-     "count": 48,
-     "share": 12
+     "count": 49,
+     "share": 12.3
     },
     {
-     "name": "Saturn požírající svého syna",
-     "kind": "artwork",
-     "count": 46,
-     "share": 11.5
+     "name": "Francisco Goya",
+     "kind": "artist",
+     "count": 48,
+     "share": 12
     },
     {
      "name": "Spojené státy americké",
@@ -2570,34 +2563,28 @@
      "share": 11.3
     },
     {
-     "name": "Španělsko",
-     "kind": "country",
-     "count": 44,
-     "share": 11
-    },
-    {
      "name": "Eugène Delacroix",
      "kind": "artist",
      "count": 43,
      "share": 10.8
     },
     {
+     "name": "Španělsko",
+     "kind": "country",
+     "count": 43,
+     "share": 10.8
+    },
+    {
+     "name": "Saturn požírající svého syna",
+     "kind": "artwork",
+     "count": 43,
+     "share": 10.8
+    },
+    {
      "name": "Kronos",
      "kind": "myth",
-     "count": 42,
-     "share": 10.5
-    },
-    {
-     "name": "Madrid",
-     "kind": "city",
-     "count": 34,
-     "share": 8.5
-    },
-    {
-     "name": "Renesance",
-     "kind": "movement",
-     "count": 34,
-     "share": 8.5
+     "count": 41,
+     "share": 10.3
     },
     {
      "name": "Svoboda vede lid na barikády",
@@ -2606,10 +2593,10 @@
      "share": 8.3
     },
     {
-     "name": "Giovanni Pierluigi da Palestrina",
-     "kind": "composer",
-     "count": 33,
-     "share": 8.3
+     "name": "Renesance",
+     "kind": "movement",
+     "count": 32,
+     "share": 8
     },
     {
      "name": "Rusko",
@@ -2618,28 +2605,46 @@
      "share": 8
     },
     {
-     "name": "New York",
+     "name": "Madrid",
      "kind": "city",
-     "count": 30,
-     "share": 7.5
+     "count": 31,
+     "share": 7.8
     },
     {
-     "name": "Jean Auguste Dominique Ingres",
-     "kind": "artist",
-     "count": 29,
-     "share": 7.3
+     "name": "Giovanni Pierluigi da Palestrina",
+     "kind": "composer",
+     "count": 31,
+     "share": 7.8
     },
     {
      "name": "John Keats",
      "kind": "writer",
+     "count": 30,
+     "share": 7.5
+    },
+    {
+     "name": "New York",
+     "kind": "city",
      "count": 27,
      "share": 6.8
     },
     {
+     "name": "Théodore Géricault",
+     "kind": "artist",
+     "count": 26,
+     "share": 6.5
+    },
+    {
+     "name": "Jean Auguste Dominique Ingres",
+     "kind": "artist",
+     "count": 26,
+     "share": 6.5
+    },
+    {
      "name": "Arsenal FC",
      "kind": "club",
-     "count": 27,
-     "share": 6.8
+     "count": 25,
+     "share": 6.3
     },
     {
      "name": "Řím",
@@ -2648,30 +2653,24 @@
      "share": 6.3
     },
     {
-     "name": "Théodore Géricault",
-     "kind": "artist",
-     "count": 23,
-     "share": 5.8
-    },
-    {
-     "name": "Itálie",
+     "name": "Německo",
      "kind": "country",
-     "count": 22,
-     "share": 5.5
+     "count": 24,
+     "share": 6
     }
    ],
    "topHubs": [
     {
      "name": "Londýn",
      "kind": "city",
-     "chains": 85,
-     "share": 21.3
+     "chains": 82,
+     "share": 20.5
     },
     {
      "name": "Paříž",
      "kind": "city",
-     "chains": 75,
-     "share": 18.8
+     "chains": 77,
+     "share": 19.3
     },
     {
      "name": "Spojené království",
@@ -2682,8 +2681,8 @@
     {
      "name": "Francie",
      "kind": "country",
-     "chains": 60,
-     "share": 15
+     "chains": 57,
+     "share": 14.3
     },
     {
      "name": "Spojené státy americké",
@@ -2694,14 +2693,8 @@
     {
      "name": "Španělsko",
      "kind": "country",
-     "chains": 44,
-     "share": 11
-    },
-    {
-     "name": "Madrid",
-     "kind": "city",
-     "chains": 34,
-     "share": 8.5
+     "chains": 43,
+     "share": 10.8
     },
     {
      "name": "Rusko",
@@ -2710,10 +2703,16 @@
      "share": 8
     },
     {
+     "name": "Madrid",
+     "kind": "city",
+     "chains": 31,
+     "share": 7.8
+    },
+    {
      "name": "New York",
      "kind": "city",
-     "chains": 30,
-     "share": 7.5
+     "chains": 27,
+     "share": 6.8
     },
     {
      "name": "Řím",
@@ -2722,16 +2721,16 @@
      "share": 6.3
     },
     {
+     "name": "Německo",
+     "kind": "country",
+     "chains": 24,
+     "share": 6
+    },
+    {
      "name": "Itálie",
      "kind": "country",
      "chains": 22,
      "share": 5.5
-    },
-    {
-     "name": "Německo",
-     "kind": "country",
-     "chains": 21,
-     "share": 5.3
     },
     {
      "name": "Praha",
@@ -2742,21 +2741,21 @@
     {
      "name": "Česko",
      "kind": "country",
-     "chains": 15,
-     "share": 3.8
+     "chains": 16,
+     "share": 4
     },
     {
-     "name": "Drážďany",
+     "name": "Chicago",
      "kind": "city",
-     "chains": 11,
-     "share": 2.8
+     "chains": 12,
+     "share": 3
     }
    ],
-   "hubsPerChain": 1.81,
+   "hubsPerChain": 1.82,
    "maxHubs": 2,
    "chainsHub3": 0,
    "repeatedInChain": 0,
-   "geoHopsPerChain": 1.81,
+   "geoHopsPerChain": 1.82,
    "geoPairs": 0,
    "chainsGeo3": 0,
    "trivial": 0,
@@ -2771,195 +2770,195 @@
   "examples": [
    {
     "day": "2026-12-10",
-    "start": "Malbork",
+    "start": "Svatá rodina se svatou Annou",
     "questions": [
      {
       "k": 1,
-      "rel": "landmarkStyle",
-      "text": "V jakém slohu postavili stavbu Malbork?",
-      "answer": "Gotika",
+      "rel": "workAuthor",
+      "text": "Kdo je autorem obrazu Svatá rodina se svatou Annou?",
+      "answer": "Leonardo da Vinci",
       "options": [
-       "Islámská architektura",
-       "Románský sloh",
-       "Gotika",
-       "Renesance"
+       "Donato Bramante",
+       "Tizian",
+       "Leonardo da Vinci",
+       "Rafael Santi"
       ],
-      "explain": "Sloh stavby Malbork: gotika."
+      "explain": "Obraz Svatá rodina se svatou Annou namaloval Leonardo da Vinci (1550)."
      },
      {
       "k": 2,
-      "rel": "styleLandmark",
-      "text": "Kterou z těchto staveb postavili v gotickém slohu?",
-      "answer": "Bazilika svatého Františka z Assisi",
+      "rel": "personCountry",
+      "text": "Ze které země pochází malíř Leonardo da Vinci?",
+      "answer": "Itálie",
       "options": [
-       "Baptisterium San Giovanni",
-       "Bazilika San Vitale",
-       "Bazilika Panny Marie zdraví",
-       "Bazilika svatého Františka z Assisi"
+       "Španělsko",
+       "Norsko",
+       "Finsko",
+       "Itálie"
       ],
-      "explain": "Sloh stavby Bazilika svatého Františka z Assisi: gotika."
+      "explain": "Leonardo da Vinci pochází z Itálie."
      },
      {
       "k": 3,
-      "rel": "landmarkCountry",
-      "text": "Ve které zemi najdeš stavbu Bazilika svatého Františka z Assisi?",
-      "answer": "Itálie",
+      "rel": "countryLandmark",
+      "text": "Kterou z těchto staveb najdeš v Itálii?",
+      "answer": "Domus Aurea",
       "options": [
-       "Francie",
-       "Itálie",
-       "Švédsko",
-       "Německo"
+       "Papežský palác v Avignonu",
+       "Domus Aurea",
+       "Palais de Chaillot",
+       "Palác Bellevue"
       ],
-      "explain": "Bazilika svatého Františka z Assisi stojí v Itálii."
+      "explain": "Palác Domus Aurea stojí v Itálii."
      },
      {
       "k": 4,
-      "rel": "countryPerson",
-      "text": "Kdo z těchto astronomů a kosmonautů pochází z Itálie?",
-      "answer": "Giovanni Domenico Cassini",
+      "rel": "landmarkCity",
+      "text": "Ve kterém městě najdeš stavbu Domus Aurea?",
+      "answer": "Řím",
       "options": [
-       "Joseph-Louis Lagrange",
-       "Eratosthenés z Kyrény",
-       "Giovanni Domenico Cassini",
-       "Charles Messier"
+       "Benátky",
+       "Řím",
+       "Londýn",
+       "Helsinky"
       ],
-      "explain": "Giovanni Domenico Cassini pochází z Itálie."
+      "explain": "Palác Domus Aurea stojí ve městě Řím."
      },
      {
       "k": 5,
-      "rel": "personDied",
-      "text": "Ve kterém městě zemřel Giovanni Domenico Cassini?",
-      "answer": "Paříž",
+      "rel": "cityDied",
+      "text": "Kdo z těchto panovníků zemřel ve městě Řím?",
+      "answer": "Viktor Emanuel II.",
       "options": [
-       "Kyjev",
-       "Marseille",
-       "Paříž",
-       "Tirana"
+       "Petr II. Brazilský",
+       "Vilém I. Pruský",
+       "Viktor Emanuel II.",
+       "František Ferdinand d'Este"
       ],
-      "explain": "Giovanni Domenico Cassini zemřel ve městě Paříž (1712)."
+      "explain": "Viktor Emanuel II. zemřel ve městě Řím (1878)."
      },
      {
       "k": 6,
-      "rel": "cityBand",
-      "text": "Která z těchto kapel vznikla ve městě Paříž?",
-      "answer": "Daft Punk",
+      "rel": "rulerRealm",
+      "text": "Kterému státu vládl panovník Viktor Emanuel II.?",
+      "answer": "Italské království",
       "options": [
-       "Daft Punk",
-       "The Police",
-       "Fleetwood Mac",
-       "Kraftwerk"
+       "Německé císařství",
+       "Třetí Francouzská republika",
+       "Italské království",
+       "Japonské císařství"
       ],
-      "explain": "Kapela Daft Punk vznikla ve městě Paříž (1993)."
+      "explain": "Viktor Emanuel II. stál v čele státu Italské království."
      },
      {
       "k": 7,
-      "rel": "authorWork",
-      "text": "Které z těchto alb vydala kapela Daft Punk?",
-      "answer": "Random Access Memories",
+      "rel": "realmRuler",
+      "text": "Kdo z těchto panovníků vládl ve státě Italské království?",
+      "answer": "Umberto I.",
       "options": [
-       "Achtung Baby",
-       "Lemonade",
-       "Rumours",
-       "Random Access Memories"
+       "Umberto I.",
+       "Fridrich Vilém IV.",
+       "Leopold II.",
+       "Fridrich Vilém III."
       ],
-      "explain": "Album Random Access Memories vydala kapela Daft Punk (2013)."
+      "explain": "Umberto I. stál v čele státu Italské království."
      }
     ]
    },
    {
     "day": "2026-12-11",
-    "start": "Andrea del Verrocchio",
+    "start": "Héfaistos",
     "questions": [
      {
       "k": 1,
-      "rel": "teacherOf",
-      "text": "Koho z těchto osobností učil Andrea del Verrocchio?",
-      "answer": "Sandro Botticelli",
+      "rel": "mythSpouse",
+      "text": "Koho má Héfaistos za manželku?",
+      "answer": "Afrodíté",
       "options": [
-       "Paolo Veronese",
-       "Tintoretto",
-       "Giorgio Vasari",
-       "Sandro Botticelli"
+       "Rheia",
+       "Héra",
+       "Persefona",
+       "Afrodíté"
       ],
-      "explain": "Sandro Botticelli byl žákem osobnosti Andrea del Verrocchio."
+      "explain": "Héfaistos a Afrodíté jsou manželé."
      },
      {
       "k": 2,
-      "rel": "authorWork",
-      "text": "Který z těchto obrazů je od malíře Sandro Botticelli?",
-      "answer": "Primavera",
+      "rel": "depictedIn",
+      "text": "Které z těchto děl zobrazuje postavu Afrodíté?",
+      "answer": "Zrození Venuše",
       "options": [
-       "Sixtinská madona",
-       "Lovci ve sněhu",
-       "Ginevra de' Benci",
-       "Primavera"
+       "Zahrada pozemských rozkoší",
+       "Zvěstování",
+       "Poslední večeře",
+       "Zrození Venuše"
       ],
-      "explain": "Obraz Primavera namaloval Sandro Botticelli (1480)."
+      "explain": "Obraz Zrození Venuše zobrazuje postavu Afrodíté."
      },
      {
       "k": 3,
       "rel": "artMuseum",
-      "text": "Ve kterém muzeu nebo galerii je obraz Primavera?",
+      "text": "Kde je k vidění obraz Zrození Venuše?",
       "answer": "Galleria degli Uffizi",
       "options": [
-       "Galleria degli Uffizi",
-       "Museo del Prado",
+       "Ermitáž",
        "Stará národní galerie",
-       "Treťjakovská galerie"
+       "Galleria degli Uffizi",
+       "Museo del Prado"
       ],
-      "explain": "Obraz Primavera je k vidění v galerii Uffizi."
+      "explain": "Obraz Zrození Venuše je k vidění v galerii Uffizi."
      },
      {
       "k": 4,
       "rel": "landmarkCity",
-      "text": "Ve kterém městě najdeš stavbu Galleria degli Uffizi?",
+      "text": "Ve kterém městě stojí palác Galleria degli Uffizi?",
       "answer": "Florencie",
       "options": [
        "Florencie",
-       "Turín",
-       "Janov",
-       "Benátky"
+       "Benátky",
+       "Neapol",
+       "Turín"
       ],
       "explain": "Palác Galleria degli Uffizi stojí ve městě Florencie."
      },
      {
       "k": 5,
       "rel": "cityBorn",
-      "text": "Kdo z těchto spisovatelů se narodil ve městě Florencie?",
-      "answer": "Dante Alighieri",
+      "text": "Které z těchto osobností je město Florencie rodištěm?",
+      "answer": "František I. Rakouský",
       "options": [
-       "Giacomo Casanova",
-       "Carlo Goldoni",
-       "Alessandro Manzoni",
-       "Dante Alighieri"
+       "Alexandr I. Ruský",
+       "Ludvík Filip Francouzský",
+       "František I. Rakouský",
+       "Petr II. Brazilský"
       ],
-      "explain": "Dante Alighieri se narodil ve městě Florencie (1265)."
+      "explain": "František I. Rakouský se narodil ve městě Florencie (1768)."
      },
      {
       "k": 6,
-      "rel": "authorWork",
-      "text": "Které z těchto děl pochází z pera autora Dante Alighieri?",
-      "answer": "Božská komedie",
+      "rel": "successor",
+      "text": "Kdo převzal vládu po osobnosti František I. Rakouský?",
+      "answer": "Ferdinand I. Dobrotivý",
       "options": [
-       "Dekameron",
-       "Ilias",
-       "Bílá nemoc",
-       "Božská komedie"
+       "Meidži",
+       "Ferdinand I. Dobrotivý",
+       "Fridrich Vilém IV.",
+       "Ludvík Filip Francouzský"
       ],
-      "explain": "Epos Božská komedie napsal Dante Alighieri (1320)."
+      "explain": "Po osobnosti František I. Rakouský převzal vládu Ferdinand I. Dobrotivý (1835)."
      },
      {
       "k": 7,
-      "rel": "sourceWork",
-      "text": "Které z těchto hudebních děl vzniklo podle díla Božská komedie?",
-      "answer": "Gianni Schicchi",
+      "rel": "rulerRealm",
+      "text": "Kterému státu vládl panovník Ferdinand I. Dobrotivý?",
+      "answer": "Rakouské císařství",
       "options": [
-       "Evžen Oněgin",
-       "Gianni Schicchi",
-       "Romeo a Julie",
-       "Faust"
+       "První Francouzské císařství",
+       "Československo",
+       "Rakouské císařství",
+       "Spojené království Velké Británie a Irska"
       ],
-      "explain": "Předlohou opery Gianni Schicchi je dílo Božská komedie (Dante Alighieri)."
+      "explain": "Ferdinand I. Dobrotivý stál v čele státu Rakouské císařství."
      }
     ]
    },
@@ -2970,12 +2969,12 @@
      {
       "k": 1,
       "rel": "landmarkStyle",
-      "text": "V jakém slohu postavili stavbu Obecní dům?",
+      "text": "Ke kterému architektonickému slohu patří Obecní dům?",
       "answer": "Secese",
       "options": [
-       "Art deco",
+       "Rokoko",
        "Secese",
-       "Kubismus",
+       "Empír",
        "Funkcionalismus"
       ],
       "explain": "Sloh stavby Obecní dům: secese."
@@ -2983,13 +2982,13 @@
      {
       "k": 2,
       "rel": "styleLandmark",
-      "text": "Která z těchto staveb je postavena v secesním slohu?",
+      "text": "Kterou z těchto staveb postavili v secesním slohu?",
       "answer": "Památník Bitvy národů",
       "options": [
-       "Semperova opera",
-       "Stará národní galerie",
        "Památník Bitvy národů",
-       "Budova Říšského sněmu v Berlíně"
+       "Berlínská filharmonie",
+       "Olympiastadion Mnichov",
+       "Stará národní galerie"
       ],
       "explain": "Sloh stavby Památník Bitvy národů: secese."
      },
@@ -2999,10 +2998,10 @@
       "text": "Ve kterém městě najdeš stavbu Památník Bitvy národů?",
       "answer": "Lipsko",
       "options": [
-       "Stuttgart",
-       "Drážďany",
-       "Hamburk",
-       "Lipsko"
+       "Lipsko",
+       "Hannover",
+       "Düsseldorf",
+       "Kolín nad Rýnem"
       ],
       "explain": "Památník Bitvy národů stojí ve městě Lipsko."
      },
@@ -3012,9 +3011,9 @@
       "text": "Které z těchto osobností je město Lipsko rodištěm?",
       "answer": "Gottfried Wilhelm Leibniz",
       "options": [
-       "Baruch Spinoza",
-       "Benjamin Franklin",
        "Gottfried Wilhelm Leibniz",
+       "Benjamin Franklin",
+       "Baruch Spinoza",
        "Čeng Che"
       ],
       "explain": "Gottfried Wilhelm Leibniz se narodil ve městě Lipsko (1646)."
@@ -3022,13 +3021,13 @@
      {
       "k": 5,
       "rel": "studentOf",
-      "text": "Kdo byl učitelem osobnosti Gottfried Wilhelm Leibniz?",
+      "text": "U koho studoval Gottfried Wilhelm Leibniz?",
       "answer": "Christiaan Huygens",
       "options": [
-       "Tycho Brahe",
        "Christiaan Huygens",
-       "Galileo Galilei",
-       "Johannes Kepler"
+       "Johannes Kepler",
+       "Tycho Brahe",
+       "Mikuláš Koperník"
       ],
       "explain": "Christiaan Huygens byl učitelem osobnosti Gottfried Wilhelm Leibniz."
      },
@@ -3038,10 +3037,10 @@
       "text": "Které z těchto vesmírných těles objevil Christiaan Huygens?",
       "answer": "Titan",
       "options": [
+       "Iapetus",
        "Rhea",
        "Dione",
-       "Titan",
-       "Io"
+       "Titan"
       ],
       "explain": "Měsíc Titan objevil Christiaan Huygens (1655)."
      },
@@ -3051,10 +3050,10 @@
       "text": "Kterou planetu obíhá měsíc Titan?",
       "answer": "Saturn",
       "options": [
-       "Mars",
-       "Neptun",
+       "Merkur",
+       "Země",
        "Saturn",
-       "Uran"
+       "Venuše"
       ],
       "explain": "Měsíc Titan obíhá kolem tělesa Saturn."
      }
@@ -3159,98 +3158,98 @@
    },
    {
     "day": "2026-12-14",
-    "start": "Scarlett Johanssonová",
+    "start": "Umberto I.",
     "questions": [
      {
       "k": 1,
-      "rel": "actorFilm",
-      "text": "Ve kterém z těchto filmů hrála Scarlett Johanssonová?",
-      "answer": "Avengers: Endgame",
+      "rel": "personBorn",
+      "text": "Ve kterém městě se narodil Umberto I.?",
+      "answer": "Turín",
       "options": [
-       "Star Wars: Epizoda I – Skrytá hrozba",
-       "Sám doma",
-       "Společnost mrtvých básníků",
-       "Avengers: Endgame"
+       "Palermo",
+       "Milán",
+       "Janov",
+       "Turín"
       ],
-      "explain": "Scarlett Johanssonová hrála ve filmu Avengers: Endgame (2019)."
+      "explain": "Umberto I. se narodil ve městě Turín (1844)."
      },
      {
       "k": 2,
-      "rel": "filmActor",
-      "text": "Kdo z těchto herců hrál ve filmu Avengers: Endgame?",
-      "answer": "Chris Hemsworth",
+      "rel": "cityGames",
+      "text": "Které z těchto olympijských her se konaly ve městě Turín?",
+      "answer": "Zimní olympijské hry 2006",
       "options": [
-       "Chris Hemsworth",
-       "Russell Crowe",
-       "Heath Ledger",
-       "Hugh Jackman"
+       "Zimní olympijské hry 1984",
+       "Letní olympijské hry 2004",
+       "Zimní olympijské hry 2006",
+       "Letní olympijské hry 2024"
       ],
-      "explain": "Ve filmu Avengers: Endgame (2019) hrál Chris Hemsworth."
+      "explain": "Zimní olympijské hry 2006 se konaly ve městě Turín."
      },
      {
       "k": 3,
-      "rel": "personBorn",
-      "text": "Kde se narodil herec Chris Hemsworth?",
-      "answer": "Melbourne",
+      "rel": "goldAthlete",
+      "text": "Kdo z těchto sportovců získal zlatou medaili na Zimních olympijských hrách 2006?",
+      "answer": "Janica Kostelićová",
       "options": [
-       "Melbourne",
-       "Brisbane",
-       "Sydney",
-       "Perth"
+       "Petra Vlhová",
+       "Janica Kostelićová",
+       "Ester Ledecká",
+       "Alberto Tomba"
       ],
-      "explain": "Chris Hemsworth se narodil ve městě Melbourne (1983)."
+      "explain": "Janica Kostelićová vybojovala zlato na Zimních olympijských hrách 2006."
      },
      {
       "k": 4,
-      "rel": "cityGames",
-      "text": "Které z těchto olympijských her se konaly ve městě Melbourne?",
-      "answer": "Letní olympijské hry 1956",
+      "rel": "personCountry",
+      "text": "Odkud pochází lyžařka Janica Kostelićová?",
+      "answer": "Chorvatsko",
       "options": [
-       "Letní olympijské hry 2000",
-       "Letní olympijské hry 1956",
-       "Letní olympijské hry 1952",
-       "Letní olympijské hry 1948"
+       "Chorvatsko",
+       "Švédsko",
+       "Estonsko",
+       "Česko"
       ],
-      "explain": "Letní olympijské hry 1956 se konaly ve městě Melbourne."
+      "explain": "Janica Kostelićová pochází z Chorvatska."
      },
      {
       "k": 5,
-      "rel": "goldAthlete",
-      "text": "Kdo z těchto sportovců získal zlatou medaili na Letních olympijských hrách 1956?",
-      "answer": "Ágnes Keletiová",
+      "rel": "countryLandmark",
+      "text": "Která z těchto staveb stojí v Chorvatsku?",
+      "answer": "Bazilika svatého Eufrazia",
       "options": [
-       "Nadia Comaneciová",
-       "Věra Čáslavská",
-       "Olga Korbutová",
-       "Ágnes Keletiová"
+       "Matyášův chrám",
+       "Winchesterská katedrála",
+       "Bazilika svatého Eufrazia",
+       "Katedrála Nanebevzetí Panny Marie v Toledu"
       ],
-      "explain": "Ágnes Keletiová vybojovala zlato na Letních olympijských hrách 1956."
+      "explain": "Bazilika svatého Eufrazia stojí v Chorvatsku."
      },
      {
       "k": 6,
-      "rel": "personCountry",
-      "text": "Ze které země pochází gymnastka Ágnes Keletiová?",
-      "answer": "Maďarsko",
+      "rel": "landmarkStyle",
+      "text": "Ke kterému architektonickému slohu patří Bazilika svatého Eufrazia?",
+      "answer": "Byzantský sloh",
       "options": [
-       "Estonsko",
-       "Švédsko",
-       "Maďarsko",
-       "Bělorusko"
+       "Byzantský sloh",
+       "Řecká antika",
+       "Historismus",
+       "Empír"
       ],
-      "explain": "Ágnes Keletiová pochází z Maďarska."
+      "explain": "Sloh stavby Bazilika svatého Eufrazia: byzantský sloh."
      },
      {
       "k": 7,
-      "rel": "countryFood",
-      "text": "Který z těchto pokrmů pochází z Maďarska?",
-      "answer": "Segedínský guláš",
+      "rel": "styleLandmark",
+      "text": "Kterou z těchto staveb postavili v byzantském slohu?",
+      "answer": "Bazilika Cisterna",
       "options": [
-       "Tortellini",
-       "Segedínský guláš",
-       "Calzone",
-       "Bruschetta"
+       "Mode Gakuen Cocoon Tower",
+       "Türk Telekom Arena",
+       "Bazilika Cisterna",
+       "Bazilika Svatého Kříže v Jeruzalémě"
       ],
-      "explain": "Pokrm Segedínský guláš pochází z Maďarska."
+      "explain": "Sloh stavby Bazilika Cisterna: byzantský sloh."
      }
     ]
    },
@@ -3265,9 +3264,9 @@
       "answer": "Peking",
       "options": [
        "Peking",
-       "Damašek",
-       "Tokio",
-       "Šanghaj"
+       "Kanton",
+       "Wu-chan",
+       "Tokio"
       ],
       "explain": "Jang Čen-ning zemřel ve městě Peking (2025)."
      },
@@ -3277,10 +3276,10 @@
       "text": "Které z těchto olympijských her se konaly ve městě Peking?",
       "answer": "Zimní olympijské hry 2022",
       "options": [
+       "Letní olympijské hry 2020",
        "Zimní olympijské hry 1984",
        "Zimní olympijské hry 2006",
-       "Zimní olympijské hry 2022",
-       "Letní olympijské hry 2020"
+       "Zimní olympijské hry 2022"
       ],
       "explain": "Zimní olympijské hry 2022 se konaly ve městě Peking."
      },
@@ -3290,10 +3289,10 @@
       "text": "Kdo z těchto sportovců získal zlatou medaili na Zimních olympijských hrách 2022?",
       "answer": "Ester Ledecká",
       "options": [
-       "Tina Mazeová",
-       "Janica Kostelićová",
+       "Ingemar Stenmark",
        "Ester Ledecká",
-       "Alberto Tomba"
+       "Tina Mazeová",
+       "Janica Kostelićová"
       ],
       "explain": "Ester Ledecká vybojovala zlato na Zimních olympijských hrách 2022."
      },
@@ -3303,51 +3302,51 @@
       "text": "Kde se narodila lyžařka Ester Ledecká?",
       "answer": "Praha",
       "options": [
-       "Kyjev",
-       "Tirana",
        "Praha",
-       "Budapešť"
+       "Paříž",
+       "Brusel",
+       "Athény"
       ],
       "explain": "Ester Ledecká se narodila ve městě Praha (1995)."
      },
      {
       "k": 5,
       "rel": "cityLandmark",
-      "text": "Kterou z těchto staveb najdeš ve městě Praha?",
-      "answer": "Škodův palác",
+      "text": "Která z těchto staveb stojí ve městě Praha?",
+      "answer": "Kaple svatého Kříže",
       "options": [
-       "Pardubické krematorium",
-       "Škodův palác",
-       "Vila Stiassni",
-       "Radiotelegrafní vysílací stanice v Poděbradech"
+       "Kolonáda na Rajstně",
+       "Grandhotel Pupp",
+       "Kaple svatého Kříže",
+       "Tři Grácie"
       ],
-      "explain": "Škodův palác stojí ve městě Praha."
+      "explain": "Kaple svatého Kříže stojí ve městě Praha."
      },
      {
       "k": 6,
-      "rel": "landmarkArchitect",
-      "text": "Kdo navrhl stavbu Škodův palác?",
-      "answer": "Pavel Janák",
+      "rel": "landmarkStyle",
+      "text": "V jakém slohu postavili stavbu Kaple svatého Kříže?",
+      "answer": "Baroko",
       "options": [
-       "Josef Gočár",
-       "Jan Kotěra",
-       "Jan Letzel",
-       "Pavel Janák"
+       "Baroko",
+       "Románský sloh",
+       "Historismus",
+       "Islámská architektura"
       ],
-      "explain": "Stavbu Škodův palác navrhl Pavel Janák."
+      "explain": "Sloh stavby Kaple svatého Kříže: baroko."
      },
      {
       "k": 7,
-      "rel": "architectLandmark",
-      "text": "Která z těchto staveb je dílem architekta Pavel Janák?",
-      "answer": "Libeňský most",
+      "rel": "styleLandmark",
+      "text": "Která z těchto staveb je postavena v barokním slohu?",
+      "answer": "Zimní palác",
       "options": [
-       "Berlínská filharmonie",
-       "Pavilon Secese",
-       "Libeňský most",
-       "Millennium Bridge"
+       "Zimní palác",
+       "Papežský palác v Avignonu",
+       "Caricyno",
+       "Palác kultury"
       ],
-      "explain": "Stavbu Libeňský most navrhl Pavel Janák."
+      "explain": "Sloh stavby Zimní palác: baroko."
      }
     ]
    },
@@ -3361,10 +3360,10 @@
       "text": "Ke kterému uměleckému směru patřil spisovatel Arthur Rimbaud?",
       "answer": "Symbolismus",
       "options": [
-       "Symbolismus",
-       "Expresionismus",
+       "Dadaismus",
        "Pop-art",
-       "Bauhaus"
+       "Art deco",
+       "Symbolismus"
       ],
       "explain": "Arthur Rimbaud patřil ke směru symbolismus."
      },
@@ -3372,176 +3371,176 @@
       "k": 2,
       "rel": "movementArtist",
       "text": "Kdo z těchto výtvarníků patřil ke směru symbolismus?",
-      "answer": "Piet Mondrian",
+      "answer": "Gustav Klimt",
       "options": [
-       "Henri de Toulouse-Lautrec",
-       "Piet Mondrian",
-       "Max Ernst",
-       "Vincent van Gogh"
+       "Gustav Klimt",
+       "René Magritte",
+       "Alberto Giacometti",
+       "Joan Miró"
       ],
-      "explain": "Piet Mondrian patřil ke směru symbolismus."
+      "explain": "Gustav Klimt patřil ke směru symbolismus."
      },
      {
       "k": 3,
       "rel": "personCountry",
-      "text": "Odkud pochází malíř Piet Mondrian?",
-      "answer": "Nizozemsko",
+      "text": "Ze které země pochází malíř Gustav Klimt?",
+      "answer": "Rakousko",
       "options": [
-       "Nizozemsko",
-       "Norsko",
-       "Rusko",
-       "Finsko"
+       "Německo",
+       "Švédsko",
+       "Rakousko",
+       "Norsko"
       ],
-      "explain": "Piet Mondrian pochází z Nizozemska."
+      "explain": "Gustav Klimt pochází z Rakouska."
      },
      {
       "k": 4,
-      "rel": "countryCompany",
-      "text": "Která z těchto firem pochází z Nizozemska?",
-      "answer": "Philips",
+      "rel": "countryLandmark",
+      "text": "Kterou z těchto staveb najdeš v Rakousku?",
+      "answer": "Pavilon Secese",
       "options": [
-       "Philips",
-       "ČKD",
-       "Nokia",
-       "Škoda Plzeň"
+       "Stará národní galerie",
+       "Veletržní palác",
+       "Pavilon Secese",
+       "Muzeum Orsay"
       ],
-      "explain": "Firma Philips pochází z Nizozemska."
+      "explain": "Muzeum Pavilon Secese stojí v Rakousku."
      },
      {
       "k": 5,
-      "rel": "companyCity",
-      "text": "Ve kterém městě sídlí firma Philips?",
-      "answer": "Amsterdam",
+      "rel": "landmarkArchitect",
+      "text": "Kdo je autorem návrhu stavby Pavilon Secese?",
+      "answer": "Joseph Maria Olbrich",
       "options": [
-       "Haag",
-       "Rotterdam",
-       "Amsterdam",
-       "Benátky"
+       "Camillo Sitte",
+       "Joseph Maria Olbrich",
+       "Otto Wagner",
+       "Adolf Loos"
       ],
-      "explain": "Firma Philips sídlí ve městě Amsterdam."
+      "explain": "Stavbu Pavilon Secese navrhl Joseph Maria Olbrich."
      },
      {
       "k": 6,
-      "rel": "cityDied",
-      "text": "Kdo z těchto fyziků zemřel ve městě Amsterdam?",
-      "answer": "Pieter Zeeman",
+      "rel": "personDied",
+      "text": "Kde zemřel architekt Joseph Maria Olbrich?",
+      "answer": "Düsseldorf",
       "options": [
-       "Pieter Zeeman",
-       "Wilhelm Conrad Röntgen",
-       "Svante Arrhenius",
-       "Henri Poincaré"
+       "Lipsko",
+       "Stuttgart",
+       "Düsseldorf",
+       "Kolín nad Rýnem"
       ],
-      "explain": "Pieter Zeeman zemřel ve městě Amsterdam (1943)."
+      "explain": "Joseph Maria Olbrich zemřel ve městě Düsseldorf (1908)."
      },
      {
       "k": 7,
-      "rel": "studentOf",
-      "text": "Kdo byl učitelem osobnosti Pieter Zeeman?",
-      "answer": "Heike Kamerlingh Onnes",
+      "rel": "cityBand",
+      "text": "Která z těchto kapel vznikla ve městě Düsseldorf?",
+      "answer": "Kraftwerk",
       "options": [
-       "Luigi Galvani",
-       "Thomas Young",
-       "Joseph Louis Gay-Lussac",
-       "Heike Kamerlingh Onnes"
+       "Scorpions",
+       "Modern Talking",
+       "Fleetwood Mac",
+       "Kraftwerk"
       ],
-      "explain": "Heike Kamerlingh Onnes byl učitelem osobnosti Pieter Zeeman."
+      "explain": "Kapela Kraftwerk vznikla ve městě Düsseldorf (1961)."
      }
     ]
    },
    {
     "day": "2026-12-17",
-    "start": "Dvorní dámy",
+    "start": "Vor Medúzy",
     "questions": [
      {
       "k": 1,
       "rel": "workAuthor",
-      "text": "Kdo je autorem obrazu Dvorní dámy?",
-      "answer": "Diego Velázquez",
+      "text": "Kdo je autorem obrazu Vor Medúzy?",
+      "answer": "Théodore Géricault",
       "options": [
-       "Rembrandt",
-       "Francisco de Zurbarán",
-       "Diego Velázquez",
-       "Bartolomé Esteban Murillo"
+       "Jean-Léon Gérôme",
+       "Jean-François Millet",
+       "Camille Corot",
+       "Théodore Géricault"
       ],
-      "explain": "Obraz Dvorní dámy namaloval Diego Velázquez (1656)."
+      "explain": "Obraz Vor Medúzy namaloval Théodore Géricault (1819)."
      },
      {
       "k": 2,
       "rel": "artistMovement",
-      "text": "Ke kterému směru se řadí malíř Diego Velázquez?",
-      "answer": "Baroko",
+      "text": "Ke kterému uměleckému směru patřil Théodore Géricault?",
+      "answer": "Romantismus",
       "options": [
-       "Renesance",
-       "Surrealismus",
+       "Romantismus",
+       "Expresionismus",
        "Baroko",
-       "Romantismus"
+       "Surrealismus"
       ],
-      "explain": "Diego Velázquez patřil ke směru baroko."
+      "explain": "Théodore Géricault patřil ke směru romantismus."
      },
      {
       "k": 3,
-      "rel": "periodComposer",
-      "text": "Tvorba kterého z těchto skladatelů patří do období baroka?",
-      "answer": "Johann Sebastian Bach",
+      "rel": "movementWriter",
+      "text": "Kdo z těchto autorů je představitelem směru romantismus?",
+      "answer": "Henry Wadsworth Longfellow",
       "options": [
-       "Felix Mendelssohn-Bartholdy",
-       "Johann Sebastian Bach",
-       "Robert Schumann",
-       "Ludwig van Beethoven"
+       "Kurt Vonnegut",
+       "Henry Wadsworth Longfellow",
+       "Francis Scott Fitzgerald",
+       "Ray Bradbury"
       ],
-      "explain": "Tvorba skladatele Johann Sebastian Bach patří do období baroka."
+      "explain": "Henry Wadsworth Longfellow patřil ke směru romantismus."
      },
      {
       "k": 4,
-      "rel": "personDied",
-      "text": "Kde zemřel skladatel Johann Sebastian Bach?",
-      "answer": "Lipsko",
+      "rel": "personCountry",
+      "text": "Odkud pochází básník Henry Wadsworth Longfellow?",
+      "answer": "Spojené státy americké",
       "options": [
-       "Lipsko",
-       "Drážďany",
-       "Kolín nad Rýnem",
-       "Düsseldorf"
+       "Kanada",
+       "Spojené státy americké",
+       "Mexiko",
+       "Kuba"
       ],
-      "explain": "Johann Sebastian Bach zemřel ve městě Lipsko (1750)."
+      "explain": "Henry Wadsworth Longfellow pochází ze Spojených států amerických."
      },
      {
       "k": 5,
-      "rel": "cityBorn",
-      "text": "Kdo z těchto historických osobností se narodil ve městě Lipsko?",
-      "answer": "Gottfried Wilhelm Leibniz",
+      "rel": "countryLandmark",
+      "text": "Která z těchto staveb stojí ve Spojených státech amerických?",
+      "answer": "Brooklynský most",
       "options": [
-       "Armand-Jean du Plessis de Richelieu",
-       "Baruch Spinoza",
-       "Gottfried Wilhelm Leibniz",
-       "Benjamin Franklin"
+       "Brooklynský most",
+       "Mánesův most",
+       "Vyšehradský železniční most",
+       "Tower Bridge"
       ],
-      "explain": "Gottfried Wilhelm Leibniz se narodil ve městě Lipsko (1646)."
+      "explain": "Brooklynský most stojí ve Spojených státech amerických."
      },
      {
       "k": 6,
-      "rel": "studentOf",
-      "text": "Kdo byl učitelem osobnosti Gottfried Wilhelm Leibniz?",
-      "answer": "Christiaan Huygens",
+      "rel": "landmarkStyle",
+      "text": "Ke kterému architektonickému slohu patří Brooklynský most?",
+      "answer": "Novogotika",
       "options": [
-       "Galileo Galilei",
-       "Tycho Brahe",
-       "Christiaan Huygens",
-       "Johannes Kepler"
+       "Art deco",
+       "Rokoko",
+       "Empír",
+       "Novogotika"
       ],
-      "explain": "Christiaan Huygens byl učitelem osobnosti Gottfried Wilhelm Leibniz."
+      "explain": "Sloh stavby Brooklynský most: novogotika."
      },
      {
       "k": 7,
-      "rel": "discovererBody",
-      "text": "Které z těchto vesmírných těles objevil Christiaan Huygens?",
-      "answer": "Titan",
+      "rel": "styleLandmark",
+      "text": "Kterou z těchto staveb postavili v novogotickém slohu?",
+      "answer": "Vídeňská radnice",
       "options": [
-       "Titan",
-       "Rhea",
-       "Iapetus",
-       "Dione"
+       "Elektrárna Battersea",
+       "Vídeňská radnice",
+       "Schönbrunn",
+       "Ambras"
       ],
-      "explain": "Měsíc Titan objevil Christiaan Huygens (1655)."
+      "explain": "Sloh stavby Vídeňská radnice: novogotika."
      }
     ]
    },
@@ -3648,16 +3647,16 @@
     "questions": [
      {
       "k": 1,
-      "rel": "authorWork",
-      "text": "Který z těchto filmů natočil Ron Howard?",
+      "rel": "personOscar",
+      "text": "Za který film dostal Ron Howard Oscara za režii?",
       "answer": "Čistá duše",
       "options": [
-       "Batman začíná",
-       "Čistá duše",
        "Terminátor 2: Den zúčtování",
-       "Skrytá identita"
+       "Čistá duše",
+       "Život je krásný",
+       "Avengers"
       ],
-      "explain": "Film Čistá duše režíroval Ron Howard (2001)."
+      "explain": "Ron Howard dostal Oscara za režii filmu Čistá duše (2001)."
      },
      {
       "k": 2,
@@ -3665,10 +3664,10 @@
       "text": "Kdo z těchto herců hrál ve filmu Čistá duše?",
       "answer": "Russell Crowe",
       "options": [
-       "Russell Crowe",
-       "Chris Hemsworth",
        "Heath Ledger",
-       "Hugh Jackman"
+       "Chris Hemsworth",
+       "Hugh Jackman",
+       "Russell Crowe"
       ],
       "explain": "Ve filmu Čistá duše (2001) hrál Russell Crowe."
      },
@@ -3678,10 +3677,10 @@
       "text": "Ze které země pochází herec Russell Crowe?",
       "answer": "Austrálie",
       "options": [
-       "Mexiko",
-       "Dánsko",
+       "Nový Zéland",
+       "Kanada",
        "Austrálie",
-       "Nový Zéland"
+       "Egypt"
       ],
       "explain": "Russell Crowe pochází z Austrálie."
      },
@@ -3691,10 +3690,10 @@
       "text": "Které z těchto olympijských her se konaly v Austrálii?",
       "answer": "Letní olympijské hry 2000",
       "options": [
-       "Letní olympijské hry 2012",
        "Letní olympijské hry 2000",
-       "Letní olympijské hry 2004",
-       "Letní olympijské hry 1992"
+       "Letní olympijské hry 1972",
+       "Letní olympijské hry 1992",
+       "Letní olympijské hry 2004"
       ],
       "explain": "Letní olympijské hry 2000 se konaly v Austrálii."
      },
@@ -3704,23 +3703,23 @@
       "text": "Kdo z těchto sportovců získal zlatou medaili na Letních olympijských hrách 2000?",
       "answer": "Ian Thorpe",
       "options": [
+       "Ian Thorpe",
        "Ryan Lochte",
        "Mark Spitz",
-       "Ian Thorpe",
-       "Léon Marchand"
+       "Adam Peaty"
       ],
       "explain": "Ian Thorpe vybojoval zlato na Letních olympijských hrách 2000."
      },
      {
       "k": 6,
       "rel": "personBorn",
-      "text": "Ve kterém městě se narodil Ian Thorpe?",
+      "text": "Kde se narodil plavec Ian Thorpe?",
       "answer": "Sydney",
       "options": [
-       "Brisbane",
-       "Sydney",
        "Melbourne",
-       "Perth"
+       "Perth",
+       "Canberra",
+       "Sydney"
       ],
       "explain": "Ian Thorpe se narodil ve městě Sydney (1982)."
      },
@@ -3730,9 +3729,9 @@
       "text": "Která z těchto kapel vznikla ve městě Sydney?",
       "answer": "AC/DC",
       "options": [
-       "U2",
-       "Coldplay",
+       "The Who",
        "Rammstein",
+       "Kiss",
        "AC/DC"
       ],
       "explain": "Kapela AC/DC vznikla ve městě Sydney (1973)."

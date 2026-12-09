@@ -1421,6 +1421,14 @@
             fits: (a, x) => x.country === a.id || (x.nations || []).includes(a.name) || revealsCountry(x.name, a.name) },
         ...pestrostApi.relations
     ];
+    // Od VARIETY_FROM (a v cvičné řetězovce) nesmí být nesprávnou možností kategorie, která se se správnou překrývá (sloh, směr, období,
+    // pohoří, nerost, historický stát; chain-pestrost.js OVERLAP_FITS); graf starších dnů má fits beze změny
+    for (const rel of RELATIONS) {
+        const over = pestrostApi.OVERLAP_FITS[rel.id];
+        if (!over) continue;
+        const base = rel.fits;
+        rel.fits = (a, x, graph) => base(a, x, graph) || Boolean(graph && graph.variety && over(a, x, graph));
+    }
     const RELATION_BY_ID = new Map(RELATIONS.map(rel => [rel.id, rel]));
     const RELATIONS_FROM = new Map();
     for (const rel of RELATIONS) for (const kind of rel.from) { if (!RELATIONS_FROM.has(kind)) RELATIONS_FROM.set(kind, []); RELATIONS_FROM.get(kind).push(rel); }
@@ -1670,7 +1678,8 @@
     // (tři znamenají aspoň tři obory v řetězu), hubs = rozcestník je v řetězu dne k dispozici jen ve svém dni (strict: velký jeden den z osmi,
     // menší ze čtyř, takže se do týdne neopakuje; loose: jen rozcestníky s aspoň 12 vazbami, any: nic), start = začátek jen jeden den z tolika (stejný
     // začátek se do té doby neopakuje), rest = ostatní uzly s aspoň dvěma vazbami mají každý třetí den volno (oblíbené mosty se tak
-    // neopakují den co den), fame = volnější známost, starts = kolik začátků se zkusí, budget = násobek rozpočtu kroků.
+    // neopakují den co den; číslo = volno jeden den z tolika), fame = volnější známost, starts = kolik začátků se zkusí, budget = násobek
+    // rozpočtu kroků.
     // Pravidla odpovědí zadarmo, zeměpisných skoků a opakování uzlů platí na všech úrovních.
     const LEVELS = [
         { breadth: 8, domainMax: 3, hubs: 'strict', start: 30, fame: 1.2, rest: true },
@@ -1684,14 +1693,15 @@
     ];
     // Úrovně od VARIETY_FROM: nejvýš tři články z oboru na všech úrovních (předposlední úroveň střídá jen velké rozcestníky, nouzová povolí
     // rozcestníky kdykoli; obě mají volnější známost a vazbu dvakrát). Každá úroveň se nejdřív zkusí jen se začátky ze skupiny dne (group),
-    // až pak se všemi (generate).
+    // až pak se všemi (generate). Šestá úroveň (nejčastější) dává mostům volno jeden den z pěti (rest: 5), ať dva dny po sobě nesdílejí
+    // dlouhý úsek (Památník Bitvy národů → Lipsko → Leibniz → Huygens → Titan → Saturn).
     const LEVELS_V3 = [
         { breadth: 8, domainMax: 3, hubs: 'strict', start: 30, fame: 1.2, rest: true },
         { breadth: 12, domainMax: 3, hubs: 'strict', start: 14, fame: 1.6, starts: 120, rest: true },
         { breadth: 16, domainMax: 3, hubs: 'strict', start: 14, fame: 2.2, starts: 300, budget: 4 },
         { breadth: 16, domainMax: 3, hubs: 'strict', start: 7, fame: 2.6, starts: 300, budget: 4, free: true },
         { breadth: 14, domainMax: 3, hubs: 'loose', start: 7, fame: 2.2, starts: 300, budget: 3 },
-        { breadth: 16, domainMax: 3, hubs: 'loose', start: 1, fame: 2.6, starts: 300, budget: 4, free: true },
+        { breadth: 16, domainMax: 3, hubs: 'loose', start: 1, fame: 2.6, starts: 300, budget: 4, free: true, rest: 5 },
         { breadth: 16, domainMax: 3, hubs: 'loose', start: 1, fame: 2.6, starts: 300, budget: 4, free: true, rotate: false },
         { breadth: 16, domainMax: 3, hubs: 'big', start: 1, fame: 2.6, starts: 300, budget: 3, free: true, rotate: false },
         { breadth: 16, domainMax: 3, hubs: 'any', start: 1, fame: 2.6, starts: 300, budget: 3, free: true }
@@ -1717,7 +1727,7 @@
             if (period) return rules.hubs === 'strict' || (rules.hubs === 'loose' && (node.degree || 0) >= 12) || (rules.hubs === 'big' && (node.degree || 0) >= BIG_HUB) ? slot(node, every, 'hub') === 0 : true;
             // Malé skupiny (směr, sloh, klub, cena, muzeum) jen jeden den z ROTATE_PERIOD, ať se tytéž dvojice článků nevracejí
             if (v3 && rules.hubs !== 'any' && rules.rotate !== false && pestrost.rotates(node) && slot(node, pestrost.ROTATE_PERIOD, 'kolo') !== 0) return false;
-            return !rules.rest || (node.degree || 0) < 2 || slot(node, 3, 'rest') !== 0;
+            return !rules.rest || (node.degree || 0) < 2 || slot(node, rules.rest === true ? 3 : rules.rest, 'rest') !== 0;
         };
         // (jídlo, kuchař a technická stavba začínají jen ve dni své skupiny – starts – a jen se státem, který je ten den k dispozici: stačí
         // jim tedy každý čtvrtý den místo jednoho z rules.start)

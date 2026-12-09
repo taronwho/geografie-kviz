@@ -30,7 +30,8 @@ const chainFor = (day) => {
 const PRACTICE = Array.from({ length: 40 }, (_, i) => Chain.practiceChain(graph, `test-${i}`));
 const node = (id) => graph.nodes.get(id);
 const linked = (rel, a, x) => (graph.edges.get(rel).get(a) || []).includes(x);
-const fits = (relId, a, x) => Chain.RELATION_BY_ID.get(relId).fits(node(a), node(x), graph);
+// (graf dne: od VARIETY_FROM a v cvičné řetězovce nesmí být nesprávnou možností ani překrývající se kategorie, dřívější dny beze změny)
+const fits = (relId, a, x, g = graph) => Chain.RELATION_BY_ID.get(relId).fits(node(a), node(x), g);
 const nodesOf = (chain) => [chain.start.id, ...chain.questions.map(question => question.to.id)];
 const plain = (text) => ` ${core.normalizeAnswer(text)} `;
 const PERSON_KINDS = new Set(['composer', 'musician', 'writer', 'artist', 'architect', 'director', 'actor', 'athlete', 'ruler', 'statesman', 'figure', 'physicist', 'astronomer', 'chemist', 'inventor', 'chef', 'philosopher']);
@@ -142,6 +143,7 @@ test('dny před TOPICS_FROM (15.–27. 11.): graf jen ze 14 témat a řetěz dne
 const checkChain = (chain, where0) => {
     assert.ok(chain, `${where0}: řetěz existuje`);
     assert.equal(chain.questions.length, Chain.LINKS, where0);
+    const dayGraph = Chain.graphVariant(graph, String(where0).startsWith('cvičná') || Chain.varietyDay(where0));
     const ids = nodesOf(chain);
     assert.equal(new Set(ids).size, ids.length, `${where0}: uzly se neopakují`);
     const qids = ids.map(id => node(id).q).filter(Boolean);
@@ -172,7 +174,7 @@ const checkChain = (chain, where0) => {
         for (const option of question.options) {
             assert.equal(node(option.id).kind, b.kind, `${where}: stejný druh (${option.name})`);
             if (option.id === question.to.id) continue;
-            assert.ok(!linked(question.rel, question.from.id, option.id) && !fits(question.rel, question.from.id, option.id), `${where}: ${option.name} vazbu nesplňuje`);
+            assert.ok(!linked(question.rel, question.from.id, option.id) && !fits(question.rel, question.from.id, option.id, dayGraph), `${where}: ${option.name} vazbu nesplňuje`);
             assert.ok(!ids.slice(0, question.k + 1).includes(option.id), `${where}: ${option.name} není dřívější článek řetězu`);
         }
         // Nesprávné možnosti nejsou jen jiným jménem téže věci (stejný výrazný kmen, jedno jméno součástí druhého)
@@ -203,7 +205,7 @@ const checkChain = (chain, where0) => {
             assert.ok(linked(rescue.rel, rescue.from.id, question.to.id), `${where}: záchrana vede na stejnou odpověď`);
             assert.ok(rescue.keep.length >= 2, `${where}: záchrana si nechá aspoň dvě původní nesprávné možnosti`);
             for (const wrong of [...rescue.keep, ...rescue.extra.map(option => option.id)]) {
-                assert.ok(!linked(rescue.rel, rescue.from.id, wrong) && !fits(rescue.rel, rescue.from.id, wrong), `${where}: záchrana ${node(wrong).name}`);
+                assert.ok(!linked(rescue.rel, rescue.from.id, wrong) && !fits(rescue.rel, rescue.from.id, wrong, dayGraph), `${where}: záchrana ${node(wrong).name}`);
                 assert.ok(!ids.slice(0, question.k + 2).includes(wrong), `${where}: záchrana neprozradí článek`);
             }
             for (const option of question.options.filter(entry => entry.id !== question.to.id)) {

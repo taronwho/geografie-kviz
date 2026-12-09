@@ -2,6 +2,7 @@
 // dny před VARIETY_FROM beze změny (snímek tests/chain-v3-snapshot.json, sestavený kódem před změnou), graf těch dnů bez nových uzlů a vazeb,
 // každá hrana nové vazby dává správnou otázku (nesprávné možnosti vazbu nesplňují, stejný druh, nepodobná jména, čeština), české tvary
 // názvů bitev, žádná otázka, na kterou odpověď plyne z příbuzenské vazby (Roosevelt → Truman → „Ze které země pochází Truman?“),
+// u kategorických vazeb (sloh, směr, období, pohoří, nerost, stát) žádná nesprávná možnost z kategorie, která se se správnou překrývá,
 // a ukazatele 60 dní od VARIETY_FROM a cvičných řetězů: nejvýš tři články z jednoho oboru, nejvýš dvě životopisné vazby, začátek ze
 // skupiny dne, nové vazby v řetězech a málo opakovaných dvoukrokových úseků do 14 dní.
 // Datum VARIETY_FROM je jen v chain.js: test ho čte z exportu.
@@ -213,6 +214,72 @@ test('bitvy a války: české tvary názvu (věta a 2. pád) a rod slovesa', () 
         const ask = Chain.RELATION_BY_ID.get('battleCountry').ask(battle, country);
         assert.ok(ask.every(text => text.includes(` se ${verbs[battle.gender]} ${battle.nom}?`)), ask.join(' | '));
     }
+});
+
+// Kategorické vazby: kategorie (sloh, směr, období, pohoří, nerost, historický stát) podmětu, odpovědi či možnosti
+const styleOf = (g, key) => (g.byKind.get('style') || []).find(style => style.key === key);
+const CATEGORY = {
+    landmarkStyle: (g, x) => [x], styleLandmark: (g, x) => [styleOf(g, x.style)], architectStyle: (g, x) => [x], styleArchitect: (g, x) => (x.styleIds || []).map(id => g.nodes.get(id)),
+    artistMovement: (g, x) => [x], movementArtist: (g, x) => (x.movementIds || []).map(id => g.nodes.get(id)),
+    writerMovement: (g, x) => [x], movementWriter: (g, x) => (x.movementIds || []).map(id => g.nodes.get(id)),
+    composerPeriod: (g, x) => [x], periodComposer: (g, x) => (x.periodIds || []).map(id => g.nodes.get(id)),
+    periodEra: (g, x) => [x], eraPeriod: (g, x) => [x], peakRange: (g, x) => [x], rangePeak: (g, x) => [g.nodes.get(x.range)],
+    gemMineral: (g, x) => [x], mineralGem: (g, x) => [g.nodes.get(x.mineral)], rulerRealm: (g, x) => [x], realmRuler: (g, x) => [g.nodes.get(x.realm)],
+    capitalRealm: (g, x) => [x], realmCapital: (g, x) => (g.byKind.get('realm') || []).filter(realm => realm.capitalCity === x.id)
+};
+const TO_CATEGORY = new Set(['landmarkStyle', 'architectStyle', 'artistMovement', 'writerMovement', 'composerPeriod', 'periodEra', 'eraPeriod', 'peakRange', 'gemMineral', 'rulerRealm', 'capitalRealm']);
+
+test('překryv kategorií: nesprávná možnost není sloh, směr, období, pohoří, nerost ani stát, který se se správnou odpovědí překrývá (od VARIETY_FROM)', () => {
+    const named = (g, kind, name) => (g.byKind.get(kind) || []).find(node => node.name === name);
+    const over = (kind, x, y) => Pestrost.overlaps(graph, named(graph, kind, x), named(graph, kind, y));
+    // Nadřazená, podřazená, sousední fáze, časově se překrývající směr; i opačně
+    for (const [kind, x, y] of [['style', 'Klasicismus', 'Empír'], ['style', 'Historismus', 'Novogotika'], ['style', 'Novorenesance', 'Novogotika'], ['style', 'Baroko', 'Rokoko'],
+        ['style', 'Gotika', 'Novogotika'], ['style', 'Gotika', 'Renesance'], ['style', 'Islámská architektura', 'Byzantský sloh'], ['movement', 'Avantgarda', 'Kubismus'],
+        ['movement', 'Impresionismus', 'Postimpresionismus'], ['movement', 'Romantismus', 'Impresionismus'], ['movement', 'Renesance', 'Manýrismus'], ['movement', 'Abstraktní umění', 'Expresionismus'],
+        ['range', 'Kavkaz', 'Velký Kavkaz'], ['range', 'Krkonošsko-jesenická subprovincie', 'Krkonoše'], ['range', 'Karpaty', 'Moravskoslezské Beskydy'], ['mineral', 'Křemen', 'Chalcedon'],
+        ['period', 'Kenozoikum', 'Třetihory'], ['period', 'Druhohory', 'Jura'], ['realm', 'Svatá říše římská', 'České království'], ['realm', 'Ruské carství', 'Ruské impérium'],
+        ['realm', 'Starověký Řím', 'Byzantská říše'], ['realm', 'Franská říše', 'Karolínská říše']]) {
+        assert.ok(over(kind, x, y) && over(kind, y, x), `${x} – ${y} se překrývají`);
+    }
+    for (const [kind, x, y] of [['style', 'Gotika', 'Baroko'], ['style', 'Empír', 'Historismus'], ['style', 'Islámská architektura', 'Funkcionalismus'], ['movement', 'Impresionismus', 'Surrealismus'],
+        ['movement', 'Renesance', 'Romantismus'], ['range', 'Krkonoše', 'Jizerské hory'], ['range', 'Velký Kavkaz', 'Malý Kavkaz'], ['period', 'Trias', 'Jura'],
+        ['realm', 'Starověký Egypt', 'Svatá říše římská'], ['mineral', 'Korund', 'Beryl']]) {
+        assert.ok(!over(kind, x, y), `${x} – ${y} se nepřekrývají`);
+    }
+    // Glyptotéka (klasicismus): empír je nesprávná možnost jen v grafu dnů před VARIETY_FROM (ty se nemění)
+    const rel = (id) => Chain.RELATION_BY_ID.get(id);
+    const glypto = named(graph, 'landmark', 'Glyptotéka');
+    assert.equal(glypto.style, 'klasicismus');
+    assert.ok(rel('landmarkStyle').fits(glypto, named(graph, 'style', 'Empír'), graph), 'empír u Glyptotéky');
+    assert.ok(!rel('landmarkStyle').fits(named(old, 'landmark', 'Glyptotéka'), named(old, 'style', 'Empír'), old), 'starý graf beze změny');
+    // Každá hrana kategorické vazby: žádná nesprávná možnost (ani záchranná) se se správnou kategorií nepřekrývá
+    const rng = Chain.seededRandom('prekryv-hrany');
+    let questions = 0;
+    for (const [relId, categoryOf] of Object.entries(CATEGORY)) {
+        let built = 0;
+        let edges = 0;
+        for (const [fromId, list] of graph.edges.get(relId)) {
+            for (const toId of list) {
+                edges += 1;
+                const a = graph.nodes.get(fromId);
+                const b = graph.nodes.get(toId);
+                const question = Chain.buildQuestion(graph, relId, a, b, rng, new Set([a.id]));
+                if (!question) continue;
+                built += 1;
+                const right = TO_CATEGORY.has(relId) ? [b] : [a];
+                for (const option of question.options) {
+                    if (option.id === b.id) continue;
+                    const cats = categoryOf(graph, graph.nodes.get(option.id)).filter(Boolean);
+                    const hit = cats.find(cat => right.some(r => Pestrost.overlaps(graph, r, cat)));
+                    assert.ok(!hit, `${relId}: ${question.text} – ${option.name} (${hit && hit.name})`);
+                }
+            }
+        }
+        questions += built;
+        // (období ve druhohorách nemají tři nesprávné možnosti ani bez překryvu)
+        if (edges >= 10) assert.ok(built >= edges * 0.9, `${relId}: sestaveno ${built} z ${edges}`);
+    }
+    assert.ok(questions > 1500, `${questions} otázek`);
 });
 
 test('příbuzenské prozrazení: Roosevelt → Truman a pak „Ve které zemi působil Truman?“ se nesestaví (bez pravidla to bylo v každém čtvrtém cvičném řetězu)', () => {

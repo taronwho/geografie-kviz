@@ -166,11 +166,22 @@ Co ukáže obrazovka otázky (listopad 2026; Řetězovka, č. 6, má vlastní pr
     všech úrovních a teprve pak odjinud, nejvýš dvě životopisné vazby (rodiště, místo úmrtí, země původu), malé skupiny a mosty (směry, slohy,
     muzea, kluby, ceny, firmy a zakladatelé, díla s tím, kdo je na nich, manželské dvojice) jsou k dispozici jen jeden den z pěti
     a nezeměpisné rozcestníky (Elon Musk, Louvre) jeden den z osmi. Předposlední úroveň hledání střídá aspoň velké rozcestníky (Paříž,
-    Londýn, Francie), takže nouzová úroveň bez střídání skoro nepřijde (za 180 dní ani jednou).
+    Londýn, Francie), takže nouzová úroveň bez střídání skoro nepřijde (za 180 dní ani jednou). Šestá, nejčastější úroveň dává mostům
+    volno jeden den z pěti (`rest: 5`), ať dva dny po sobě nesdílejí dlouhý úsek (Památník Bitvy národů → Lipsko → Leibniz → Huygens).
   - **Žádné prozrazení přes příbuzenskou vazbu**: když řetěz spojí osobnost s jinou (nástupce, manžel, rodič, učitel, člen kapely), neptá se
     pak na její zemi, říši, rodiště či místo úmrtí, které má i ta druhá (Roosevelt → Truman → „Ve které zemi působil Truman?“). Bez pravidla to
     bylo v každém čtvrtém cvičném řetězu.
-  - Testy: `tests/chain-pestrost.test.js` (snímek, každá hrana nových vazeb, tvary bitev, příbuzenské prozrazení, ukazatele 60 dní).
+  - **Žádná překrývající se kategorie mezi nesprávnými možnostmi** (`chain-pestrost.js` `overlaps` a `OVERLAP_FITS`, `chain.js` je přidá
+    k `fits` všech kategorických vazeb, jen v grafu od `VARIETY_FROM`): nesprávná možnost nesmí být nadřazená, podřazená či sousední
+    kategorie ani časově se překrývající směr (Glyptotéka: klasicismus, ne empír) a v opačném směru nesmí být nesprávná stavba či osobnost
+    z takové kategorie. Platí pro slohy staveb a architektů (sousední fáze, historismus a novo-slohy, gotika a novogotika, roky slohů;
+    islámská architektura jen s byzantským, románským, gotickým, renesančním slohem a historismem kvůli smíšeným stavbám), umělecké směry
+    výtvarníků, spisovatelů a skladatelů (roky směrů v `MOVEMENT_SPAN`, zastřešující avantgarda, moderní a abstraktní umění), geologická
+    období (kenozoikum, prekambrium), pohoří (Velký Kavkaz v Kavkazu, Krkonoše v Krkonošsko-jesenické subprovincii, Karpaty), nerosty
+    (chalcedon je křemen) a historické státy u panovníků i hlavních měst (fáze téhož státu a společní panovníci: Svatá říše římská
+    a České království, Ruské carství a impérium).
+  - Testy: `tests/chain-pestrost.test.js` (snímek, každá hrana nových vazeb, překryv kategorií u každé hrany kategorických vazeb, tvary bitev,
+    příbuzenské prozrazení, ukazatele 60 dní).
 - **Vzhled**:
   - řetěz se skládá článek po článku, nový článek „zacvakne“;
   - nad otázkou je cesta „Smrt Sokratova → Metropolitní muzeum umění → …“;

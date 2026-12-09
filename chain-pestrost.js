@@ -6,6 +6,7 @@
 // Pravidla hledání (search v chain.js, jen řetěz od VARIETY_FROM a cvičný): nejvýš dvě životopisné vazby (rodiště, místo úmrtí, země původu),
 // malé skupiny uzlů (směry, slohy, muzea, kluby, ceny) se po dnech střídají a otázka se nesmí ptát na to, co plyne z příbuzenské vazby
 // v řetězu (nástupce, manžel, rodič, učitel: Roosevelt → Truman a pak „Ze které země pochází Truman?“).
+// Nesprávná možnost kategorické vazby (sloh, směr, období, pohoří, nerost, historický stát) se se správnou kategorií nepřekrývá (OVERLAP_FITS).
 // Graf starších dnů tyto uzly ani vazby nemá (chain.js buildGraph s options.variety === false), ať se jejich řetěz nezmění.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -103,6 +104,107 @@
         || Boolean(node.link && node.link.spouse && node.link.spouse.size);
     // Nezeměpisné rozcestníky (aspoň 10 vazeb) v řetězu dne jen jeden den z HUB_PERIOD (dřív menší jeden den ze čtyř)
     const HUB_PERIOD = 8;
+
+    // Překrývající se kategorie: nesprávná možnost nesmí být kategorie, která se se správnou odpovědí překrývá (nadřazená, podřazená,
+    // sousední fáze, časově se překrývající směr či sloh; Glyptotéka: klasicismus, ne empír). V opačném směru nesmí být nesprávná stavba
+    // či osobnost z takové kategorie. Jen graf od VARIETY_FROM a cvičná řetězovka (OVERLAP_FITS, chain.js je přidá k fits starých vazeb).
+    // Slohy (podle klíče): sousední fáze a odvozené slohy; navíc se překrývají slohy, jejichž roky se protínají (ne islámská architektura,
+    // ta je kulturní okruh, ne období: překrývá se jen se slohy, se kterými tvoří smíšené stavby – mudéjar, Alhambra, mešita-katedrála
+    // v Córdobě, arabsko-normanská Sicílie, maurský sloh synagog z doby historismu)
+    const STYLE_PAIRS = [
+        ['islamska', 'romansky'], ['islamska', 'gotika'], ['islamska', 'renesance'], ['islamska', 'historismus'],
+        ['recko', 'rim'], ['rim', 'byzantsky'], ['byzantsky', 'islamska'], ['byzantsky', 'romansky'], ['romansky', 'gotika'], ['gotika', 'renesance'],
+        ['renesance', 'baroko'], ['baroko', 'rokoko'], ['baroko', 'klasicismus'], ['rokoko', 'klasicismus'], ['klasicismus', 'empir'], ['klasicismus', 'historismus'],
+        ['historismus', 'novogotika'], ['historismus', 'novoromansky'], ['historismus', 'novorenesance'], ['historismus', 'novobaroko'], ['historismus', 'novobyzantsky'],
+        ['gotika', 'novogotika'], ['romansky', 'novoromansky'], ['renesance', 'novorenesance'], ['baroko', 'novobaroko'], ['byzantsky', 'novobyzantsky'],
+        ['historismus', 'secese'], ['secese', 'kubismus'], ['secese', 'artdeco'], ['kubismus', 'artdeco'], ['artdeco', 'funkcionalismus'], ['funkcionalismus', 'socrealismus'],
+        ['funkcionalismus', 'brutalismus'], ['brutalismus', 'postmodernismus'], ['postmodernismus', 'hightech'], ['postmodernismus', 'dekonstruktivismus'], ['hightech', 'dekonstruktivismus']
+    ];
+    const STYLE_TIMELESS = new Set(['islamska']);
+    // Umělecké směry a období (Wikidata Q): roky, ve kterých se směr překrývá s jinými (data často nemají konec: impresionismus od 1860);
+    // zastřešující směry (avantgarda, moderní umění, abstraktní umění) se tak překrývají se všemi svými směry. Směr bez údaje se překrývá se vším.
+    const MOVEMENT_SPAN = {
+        Q46805: [1000, 1200], Q46825: [1140, 1530], Q4692: [1400, 1650], Q131808: [1520, 1600], Q37853: [1590, 1750], Q37068: [1800, 1900],
+        Q154432: [1815, 1848], Q184814: [1848, 1900], Q164800: [1857, 1910], Q40415: [1860, 1910], Q38166: [1860, 1970], Q34636: [1880, 1910],
+        Q200034: [1884, 1905], Q281108: [1885, 1970], Q166713: [1886, 1905], Q102932: [1900, 1970], Q80113: [1900, 1935], Q166593: [1904, 1910],
+        Q42934: [1907, 1925], Q131221: [1909, 1944], Q6034: [1910, 1925], Q173782: [1910, 1940], Q128115: [1910, 2026], Q207103: [1913, 1940],
+        Q124354: [1919, 1933], Q39427: [1920, 1980], Q180902: [1932, 1990], Q134147: [1955, 1975], Q173436: [1960, 1980], Q326478: [1967, 1980]
+    };
+    // Podřazené kategorie (Q → nadřazená Q); u geologických období navíc rodič z dat (Jura → Druhohory)
+    const OVERLAP_PARENT = {
+        // Kenozoikum: třetihory a čtvrtohory; prekambrium: archaikum a proterozoikum
+        period: { Q188645: 'Q102416', Q26185: 'Q102416', Q104168: 'Q103910', Q104162: 'Q103910' },
+        // Velký a Malý Kavkaz, Dolomity v Alpách, Karpaty, Krkonošsko-jesenická subprovincie, Českomoravská a Drahanská vrchovina
+        range: {
+            Q486986: 'Q5477', Q216593: 'Q5477', Q1283: 'Q1286',
+            Q927233: 'Q1288', Q194263: 'Q927233', Q215573: 'Q927233', Q1365195: 'Q215573', Q633849: 'Q215573', Q1338173: 'Q927233', Q105274: 'Q927233', Q4342398: 'Q927233',
+            Q214644: 'Q152131', Q280987: 'Q152131', Q1345416: 'Q152131', Q358361: 'Q152131', Q1529966: 'Q152131', Q1935661: 'Q152131', Q15978: 'Q152131',
+            Q356427: 'Q152131', Q695368: 'Q152131', Q315298: 'Q152131', Q341327: 'Q152131',
+            Q394529: 'Q871238', Q131979: 'Q871238', Q1957269: 'Q571322'
+        },
+        // Chalcedon je odrůda křemene, hydroxylapatit patří k apatitu
+        mineral: { Q170448: 'Q43010', Q413478: 'Q178397' }
+    };
+    // Kategorie, které se překrývají jinak než podřazeností (každá dvojice ze skupiny): pohoří, která se běžně zaměňují, a historické státy,
+    // které jsou fázemi téhož státu, spolu sousedí v čase nebo měly společného panovníka (Karel IV.: Svatá říše římská i České království)
+    const OVERLAP_GROUPS = {
+        range: [['Q5451', 'Q5469'], ['Q216593', 'Q211263']],
+        realm: [
+            // Řím: království, republika, císařství, západní a východní (byzantská) říše a Nikájské císařství
+            ['Q201038', 'Q17167', 'Q1747689', 'Q2277', 'Q42834', 'Q12544', 'Q181254'],
+            // Habsburkové a koruny Svaté říše římské; Karel Veliký, Fridrich II. Štaufský (Sicílie, Jeruzalém), Karel V. (Španělsko, Burgundsko)
+            ['Q153136', 'Q131964', 'Q28513', 'Q12548', 'Q42585', 'Q171150'], ['Q12548', 'Q31929'], ['Q12548', 'Q188586', 'Q55502'], ['Q12548', 'Q80702', 'Q4712'],
+            // Frankové a Francie (Filip III. Dobrý byl vévodou burgundským, Jindřich III. i polským králem, Ludvík XIII. a XIV. i navarrským)
+            ['Q146246', 'Q31929', 'Q46370', 'Q105098', 'Q106577'], ['Q46370', 'Q70972'], ['Q70972', 'Q71084', 'Q71092', 'Q70802', 'Q69808'],
+            ['Q70972', 'Q4712'], ['Q70972', 'Q200262'], ['Q70972', 'Q172107'],
+            // Británie (Stuartovci, Vilém III. Oranžský) a anglosaská království
+            ['Q179876', 'Q230791', 'Q161885', 'Q174193'], ['Q170072', 'Q179876', 'Q230791'], ['Q105313', 'Q105092', 'Q107299', 'Q179876'],
+            // Rusko a Litva
+            ['Q1108445', 'Q83546', 'Q151536', 'Q170770', 'Q186096', 'Q34266'], ['Q34266', 'Q2184', 'Q15180'], ['Q49683', 'Q172107'],
+            // Německo
+            ['Q38872', 'Q27306', 'Q43287'], ['Q43287', 'Q41304', 'Q7318', 'Q713750', 'Q16957'],
+            // Alexandr Veliký a helénistické říše, Persie, Mezopotámie (Achaimenovci byli i faraony a babylonskými králi)
+            ['Q83958', 'Q11768'], ['Q83958', 'Q389688', 'Q83311'], ['Q83958', 'Q93180'], ['Q83311', 'Q389688', 'Q1986139', 'Q83891'],
+            ['Q389688', 'Q83311', 'Q11768'], ['Q389688', 'Q83311', 'Q47690'], ['Q93180', 'Q1986139'], ['Q4461035', 'Q47690', 'Q41137'],
+            // Mongolové a nástupnické chanáty, chalífáty, Seldžukové a Osmané, Dillí a Mughalové
+            ['Q12557', 'Q79965', 'Q178084', 'Q487829'], ['Q79965', 'Q160440', 'Q186537', 'Q190513'], ['Q487829', 'Q484195'],
+            ['Q12490507', 'Q8575586', 'Q12536'], ['Q8575586', 'Q1337854', 'Q171740'], ['Q3708094', 'Q975405'], ['Q975405', 'Q12560'],
+            ['Q229411', 'Q33296'], ['Q484195', 'Q33296'],
+            // Pyrenejský poloostrov a koruny aragonských a španělských králů v Itálii; Viktor Emanuel II. byl i sardinským králem
+            ['Q231392', 'Q175276', 'Q179293'], ['Q80702', 'Q179293', 'Q204920', 'Q199442', 'Q175276'], ['Q199442', 'Q204920', 'Q200262'], ['Q80702', 'Q45670'],
+            ['Q204920', 'Q188586', 'Q173065', 'Q165154'], ['Q188586', 'Q173065', 'Q180393'], ['Q80702', 'Q173065', 'Q188586', 'Q153529'], ['Q172579', 'Q165154'],
+            // Bulharsko, Etiopie, Čching a Mandžukuo (Pchu-i), Jugoslávie, Československo, Velká Morava a Čechy
+            ['Q203817', 'Q420759'], ['Q139377', 'Q207521'], ['Q8733', 'Q30623'], ['Q191077', 'Q36704', 'Q37024'],
+            ['Q33946', 'Q152750', 'Q853348', 'Q1991965', 'Q1998866'], ['Q42585', 'Q193152']
+        ]
+    };
+    const OVERLAP_PAIRS = new Set();
+    const addPair = (kind, x, y) => { OVERLAP_PAIRS.add(`${kind}|${x}|${y}`); OVERLAP_PAIRS.add(`${kind}|${y}|${x}`); };
+    for (const [x, y] of STYLE_PAIRS) addPair('style', x, y);
+    for (const [kind, groups] of Object.entries(OVERLAP_GROUPS)) for (const group of groups) for (const x of group) for (const y of group) if (x !== y) addPair(kind, x, y);
+    // Nadřazené kategorie uzlu (z tabulky, u geologických období i z dat)
+    const parentOf = (graph, node) => {
+        const q = (OVERLAP_PARENT[node.kind] || {})[node.q];
+        if (q) return graph.nodes.get(`${node.kind}:${q}`) || null;
+        return node.kind === 'period' && node.parent ? graph.nodes.get(node.parent) || null : null;
+    };
+    const within = (graph, x, y) => {
+        for (let at = parentOf(graph, x), steps = 0; at && steps < 8; at = parentOf(graph, at), steps++) if (at.id === y.id) return true;
+        return false;
+    };
+    const spanOf = (node) => (node.kind === 'movement' ? MOVEMENT_SPAN[node.q] || (node.year ? [node.year, node.end || 2026] : null)
+        : STYLE_TIMELESS.has(node.key) || !node.year ? undefined : [node.year, node.end || 2026]);
+    // Překrývají se dvě kategorie téhož druhu (sloh, směr, geologické období, pohoří, nerost, historický stát)?
+    const overlaps = (graph, x, y) => {
+        if (!x || !y || x.kind !== y.kind) return false;
+        if (x.id === y.id) return true;
+        const key = (node) => (node.kind === 'style' ? node.key : node.q);
+        if (OVERLAP_PAIRS.has(`${x.kind}|${key(x)}|${key(y)}`) || within(graph, x, y) || within(graph, y, x)) return true;
+        if (x.kind !== 'style' && x.kind !== 'movement') return false;
+        const [p, q] = [spanOf(x), spanOf(y)];
+        if (p === null || q === null) return true;
+        return Boolean(p && q && p[0] < q[1] && q[0] < p[1]);
+    };
 
     const create = (ctx) => {
         const { she, low, cap, norm, reveals, samePrefix, kindOf, linkOf, yearNote, inCountry, personRole, MANY, STYLE_IN, nearDuplicate } = ctx;
@@ -288,8 +390,37 @@
                 pair('personBattle', 'battlePerson', person, battle);
             }
         };
-        return { relations, REL_GROUP, nodes, links, edges, lifeOverlaps, eraOverlaps };
+        // Nesprávná možnost x se překrývá se správnou kategorií (podmět a, opačný směr: kategorie osobnosti či stavby x se překrývá s a);
+        // chain.js tím u vazeb rozšíří fits v grafu od VARIETY_FROM
+        const node = (graph, id) => (id && graph.nodes.get(id)) || null;
+        const styleNode = (graph, key) => (key && kindOf(graph, 'style').find(style => style.key === key)) || null;
+        const anyOverlap = (graph, list, y) => list.some(id => overlaps(graph, node(graph, id), y));
+        const capitalsOver = (graph, city, realm) => kindOf(graph, 'realm').some(other => other.capitalCity === city.id && overlaps(graph, other, realm));
+        const OVERLAP_FITS = {
+            landmarkStyle: (a, x, graph) => overlaps(graph, styleNode(graph, a.style), x),
+            styleLandmark: (a, x, graph) => overlaps(graph, a, styleNode(graph, x.style)),
+            artistMovement: (a, x, graph) => anyOverlap(graph, ids(a, 'movementIds'), x),
+            movementArtist: (a, x, graph) => anyOverlap(graph, ids(x, 'movementIds'), a),
+            writerMovement: (a, x, graph) => anyOverlap(graph, ids(a, 'movementIds'), x),
+            movementWriter: (a, x, graph) => anyOverlap(graph, ids(x, 'movementIds'), a),
+            composerPeriod: (a, x, graph) => anyOverlap(graph, ids(a, 'periodIds'), x),
+            periodComposer: (a, x, graph) => anyOverlap(graph, ids(x, 'periodIds'), a),
+            architectStyle: (a, x, graph) => anyOverlap(graph, ids(a, 'styleIds'), x),
+            styleArchitect: (a, x, graph) => anyOverlap(graph, ids(x, 'styleIds'), a),
+            periodEra: (a, x, graph) => overlaps(graph, node(graph, a.parent), x),
+            eraPeriod: (a, x, graph) => overlaps(graph, a, x),
+            peakRange: (a, x, graph) => overlaps(graph, node(graph, a.range), x),
+            rangePeak: (a, x, graph) => overlaps(graph, a, node(graph, x.range)),
+            gemMineral: (a, x, graph) => overlaps(graph, node(graph, a.mineral), x),
+            mineralGem: (a, x, graph) => overlaps(graph, a, node(graph, x.mineral)),
+            rulerRealm: (a, x, graph) => overlaps(graph, node(graph, a.realm), x),
+            realmRuler: (a, x, graph) => overlaps(graph, a, node(graph, x.realm)),
+            capitalRealm: (a, x, graph) => capitalsOver(graph, a, x),
+            realmCapital: (a, x, graph) => capitalsOver(graph, x, a)
+        };
+        return { relations, REL_GROUP, nodes, links, edges, lifeOverlaps, eraOverlaps, OVERLAP_FITS };
     };
 
-    return { KINDS, PHILOSOPHERS, PRIZES, PRIZE_KINDS, OSCAR, BIO_RELS, BIO_MAX, KIN_RELS, ORIGIN_RELS, ROTATE_KINDS, ROTATE_PERIOD, rotates, HUB_PERIOD, sharesOrigin, battleForms, create };
+    return { KINDS, PHILOSOPHERS, PRIZES, PRIZE_KINDS, OSCAR, BIO_RELS, BIO_MAX, KIN_RELS, ORIGIN_RELS, ROTATE_KINDS, ROTATE_PERIOD, rotates, HUB_PERIOD, sharesOrigin, battleForms,
+        overlaps, MOVEMENT_SPAN, create };
 });
