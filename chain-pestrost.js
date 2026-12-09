@@ -114,9 +114,11 @@
             const end = person.died || person.born + 85;
             return start <= (to || 2026) && from <= end;
         };
+        // (válka, revoluce či operace bez roku konce může trvat dál – Konflikt v Kašmíru od 1947 –, bere se proto jako otevřená; jen bitva
+        // a obléhání bez konce trvaly jeden rok)
         const eraOverlaps = (person, event) => {
             if (!person.born || !event.year) return true;
-            return person.born <= (event.end || event.year) && event.year <= (person.died || person.born + 90);
+            return person.born <= (event.end || (event.fight ? event.year : 9999)) && event.year <= (person.died || person.born + 90);
         };
         const ids = (node, key) => (node && node[key]) || [];
         const battleYear = (b) => (b.year <= 0 ? '' : b.year < 1000 ? ` (roku ${b.year})` : b.end && b.end !== b.year ? ` (${b.year}–${b.end})` : yearNote(b.year));

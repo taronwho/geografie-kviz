@@ -27,7 +27,7 @@ const TODAY = '2026-11-16';
 const NOON = new Date('2026-11-16T12:00:00+01:00');
 const LEGACY_DAY = '2026-11-14';
 // Den s Technikou a Jídlem (od chain.js TOPICS_FROM) i s pestrostí (od VARIETY_FROM, chain-pestrost.js), jehož řetěz začíná jídlem:
-// Churro → Ze které země pochází sladké pečivo Churro? (a dál i nová vazba směr → spisovatel)
+// Masala chai → Odkud pochází čaj Masala chai? (a dál i nová vazba sloh → architekt)
 const FOOD_DAY = '2026-12-24';
 const SHOTS = process.env.CHAIN_SHOTS || process.env.SCREENSHOT_DIR || '';
 
@@ -464,7 +464,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // (začátek je z dat Jídla, další články i z Techniky: témata se načetla)
         assert.equal(chain.start.topic, 'jidlo', 'řetěz začíná jídlem');
         assert.match(chain.questions[0].text, /^Ze které země pochází|^Odkud pochází/);
-        assert.match(await compact(tab, '[data-chain-path]'), /Churro/);
+        assert.ok((await compact(tab, '[data-chain-path]')).includes(expected.start.name), expected.start.name);
         // (graf s pestrostí: chain-pestrost.js se načetl a řetěz má i novou vazbu)
         assert.ok(Chain.varietyDay(FOOD_DAY) && await tab.evaluate(() => Boolean(window.MudrlantChainPestrost)));
         assert.ok(expected.questions.some(question => Chain.RELATION_BY_ID.get(question.rel).since === true), 'nová vazba z chain-pestrost.js');

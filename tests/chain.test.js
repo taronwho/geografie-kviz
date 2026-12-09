@@ -283,11 +283,13 @@ test('řetěz dne: rozcestníky (Francie, Londýn, Louvre) se do týdne neopakuj
             assert.notEqual(chain.start.id, chainFor(DAYS[i - 1]).start.id, `${day}: jiný začátek`);
         }
         // Velký rozcestník je v řetězu dne jen ve svůj den (jeden z osmi): do 7 dní se neopakuje (v rámci jedněch pravidel: od VARIETY_FROM
-        // mají nezeměpisné rozcestníky jiný rozpis dnů, takže v prvním týdnu se může vrátit rozcestník z posledních dnů před ním)
+        // mají nezeměpisné rozcestníky jiný rozpis dnů, takže v prvním týdnu se může vrátit rozcestník z posledních dnů před ním; předposlední
+        // úroveň od VARIETY_FROM, hubs 'big', střídá jen rozcestníky s aspoň BIG_HUB vazbami)
         if (!strict(chain)) return;
         const sameRules = (entry) => Chain.varietyDay(dayOf(entry)) === Chain.varietyDay(day);
-        for (const id of ids.filter(entry => Chain.hubPeriod(node(entry)) === 8 && (node(entry).degree || 0) >= 20)) {
-            for (const before of DAYS.slice(Math.max(0, i - 7), i).map(chainFor).filter(entry => strict(entry) && sameRules(entry))) assert.ok(!nodesOf(before).includes(id), `${day}: rozcestník ${node(id).name} i ${before.seed}`);
+        const rotated = (entry, hub) => { const hubs = levelOf(entry).hubs; return hubs === 'strict' || hubs === 'loose' || (hubs === 'big' && (hub.degree || 0) >= Chain.BIG_HUB); };
+        for (const id of ids.filter(entry => Chain.hubPeriod(node(entry)) === 8 && (node(entry).degree || 0) >= 20 && rotated(chain, node(entry)))) {
+            for (const before of DAYS.slice(Math.max(0, i - 7), i).map(chainFor).filter(entry => strict(entry) && sameRules(entry) && rotated(entry, node(id)))) assert.ok(!nodesOf(before).includes(id), `${day}: rozcestník ${node(id).name} i ${before.seed}`);
         }
     });
     assert.ok(overlap / (DAYS.length - 1) < 0.3, `průměrně sdílí ${overlap / (DAYS.length - 1)}`);

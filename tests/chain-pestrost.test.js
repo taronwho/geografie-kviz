@@ -254,6 +254,10 @@ test('60 dní od VARIETY_FROM a 100 cvičných řetězů: obory, životopisné v
         daily.push({ day, chain });
     }
     assert.ok(slowest < 20000, `nejpomalejší den ${slowest} ms`);
+    // Nouzová úroveň (rozcestníky kdykoli) skoro nikdy: předposlední úroveň střídá aspoň velké rozcestníky (Paříž, Londýn, Francie)
+    const levels = Chain.levelsFor(graph);
+    assert.equal(levels[levels.length - 2].hubs, 'big');
+    assert.ok(daily.filter(({ chain }) => levels[chain.level].hubs === 'any').length <= 2, 'nouzová úroveň nejvýš ve 2 dnech z 60');
     const practice = Array.from({ length: 100 }, (_, i) => Chain.practiceChain(graph, `pestrost-${i}`));
     const stats = (chains) => {
         let domains = 0;

@@ -1682,8 +1682,9 @@
         { breadth: 14, domainMax: 5, hubs: 'loose', start: 14, fame: 2.2, starts: 300, budget: 3 },
         { breadth: 14, domainMax: 5, hubs: 'any', start: 1, fame: 1.8, free: true }
     ];
-    // Úrovně od VARIETY_FROM: nejvýš tři články z oboru na všech úrovních (nouzová úroveň povolí rozcestníky kdykoli, volnější známost a vazbu
-    // dvakrát). Každá úroveň se nejdřív zkusí jen se začátky ze skupiny dne (group), až pak se všemi (generate).
+    // Úrovně od VARIETY_FROM: nejvýš tři články z oboru na všech úrovních (předposlední úroveň střídá jen velké rozcestníky, nouzová povolí
+    // rozcestníky kdykoli; obě mají volnější známost a vazbu dvakrát). Každá úroveň se nejdřív zkusí jen se začátky ze skupiny dne (group),
+    // až pak se všemi (generate).
     const LEVELS_V3 = [
         { breadth: 8, domainMax: 3, hubs: 'strict', start: 30, fame: 1.2, rest: true },
         { breadth: 12, domainMax: 3, hubs: 'strict', start: 14, fame: 1.6, starts: 120, rest: true },
@@ -1692,8 +1693,11 @@
         { breadth: 14, domainMax: 3, hubs: 'loose', start: 7, fame: 2.2, starts: 300, budget: 3 },
         { breadth: 16, domainMax: 3, hubs: 'loose', start: 1, fame: 2.6, starts: 300, budget: 4, free: true },
         { breadth: 16, domainMax: 3, hubs: 'loose', start: 1, fame: 2.6, starts: 300, budget: 4, free: true, rotate: false },
+        { breadth: 16, domainMax: 3, hubs: 'big', start: 1, fame: 2.6, starts: 300, budget: 3, free: true, rotate: false },
         { breadth: 16, domainMax: 3, hubs: 'any', start: 1, fame: 2.6, starts: 300, budget: 3, free: true }
     ];
+    // Velký rozcestník pro úroveň hubs 'big' (aspoň tolik vazeb: Paříž, Londýn, Řím, Moskva, Francie)
+    const BIG_HUB = 40;
     const levelsFor = (graph) => (graph && graph.variety ? LEVELS_V3 : LEVELS);
     const EMPTY = new Set();
     const search = (graph, { seed, links, practice, budget, level, day, group: groupOnly = false }) => {
@@ -1709,7 +1713,8 @@
             const period = hubPeriod(node);
             // v3: nezeměpisné rozcestníky (Elon Musk, Kurt Cobain, Louvre) jen jeden den z HUB_PERIOD
             const every = v3 && period && !GEO_KINDS.has(node.kind) ? Math.max(period, pestrost.HUB_PERIOD) : period;
-            if (period) return rules.hubs === 'strict' || (rules.hubs === 'loose' && (node.degree || 0) >= 12) ? slot(node, every, 'hub') === 0 : true;
+            // (hubs 'big', předposlední úroveň od VARIETY_FROM: střídají se jen velké rozcestníky jako Paříž, Londýn a Francie)
+            if (period) return rules.hubs === 'strict' || (rules.hubs === 'loose' && (node.degree || 0) >= 12) || (rules.hubs === 'big' && (node.degree || 0) >= BIG_HUB) ? slot(node, every, 'hub') === 0 : true;
             // Malé skupiny (směr, sloh, klub, cena, muzeum) jen jeden den z ROTATE_PERIOD, ať se tytéž dvojice článků nevracejí
             if (v3 && rules.hubs !== 'any' && rules.rotate !== false && pestrost.rotates(node) && slot(node, pestrost.ROTATE_PERIOD, 'kolo') !== 0) return false;
             return !rules.rest || (node.degree || 0) < 2 || slot(node, 3, 'rest') !== 0;
@@ -1717,8 +1722,8 @@
         // (jídlo, kuchař a technická stavba začínají jen ve dni své skupiny – starts – a jen se státem, který je ten den k dispozici: stačí
         // jim tedy každý čtvrtý den místo jednoho z rules.start)
         // v3: skupina dne se vrací po 11 dnech, takže začátek ze skupiny smí jen jeden den z aspoň dvou (stejný začátek nejdřív za 22 dní);
-        // začátek mimo skupinu jen jeden den z aspoň 15 (nouzová úroveň hubs 'any' beze změny, ať se řetěz postaví vždy)
-        const startEvery = v3 && rules.hubs !== 'any' ? Math.max(groupOnly ? 2 : 15, rules.start) : rules.start;
+        // začátek mimo skupinu jen jeden den z aspoň 15 (předposlední a nouzová úroveň, hubs 'big' a 'any', beze změny, ať se řetěz postaví vždy)
+        const startEvery = v3 && rules.hubs !== 'any' && rules.hubs !== 'big' ? Math.max(groupOnly ? 2 : 15, rules.start) : rules.start;
         const startOk = (node) => dn === null || startEvery <= 1 || slot(node, ONE_LINK_STARTS.has(node.kind) ? Math.min(4, startEvery) : startEvery, 'start') === 0;
         // Chuť řetězu: každý řetěz má jiné oblíbené vazby (jeden den víc staveb, jiný víc hudby), ať se dny neopakují
         // (vazby přidané později – since – berou chuť ze semínka mimo náhodu dne, ať se pořadí náhody u starších dnů nezmění)
@@ -3026,7 +3031,7 @@
     };
 
     return {
-        ART, LINKS, MAX_SCORE, KEY, SOURCES, EXTRA_FILE, NEW_FROM, VARIETY_FROM, varietyDay, graphOptionsFor, graphVariant, LEVELS_V3, levelsFor, START_GROUPS_V3, XP_PER_POINT, FULL_XP, COUNTRY_WORDS, MUSEUMS, RELATIONS, RELATION_BY_ID, FAMILY, KIND_LABEL, KIND_DOMAIN, DOMAINS, GEO_KINDS,
+        ART, LINKS, MAX_SCORE, KEY, SOURCES, EXTRA_FILE, NEW_FROM, VARIETY_FROM, varietyDay, graphOptionsFor, graphVariant, LEVELS_V3, BIG_HUB, levelsFor, START_GROUPS_V3, XP_PER_POINT, FULL_XP, COUNTRY_WORDS, MUSEUMS, RELATIONS, RELATION_BY_ID, FAMILY, KIND_LABEL, KIND_DOMAIN, DOMAINS, GEO_KINDS,
         MAX_GEO, KIND_MAX, LEVELS, isHub, hubPeriod, containersOf, domainOf,
         isDay, addDays, pragueDay, formatDay, pointsWord, linksWord, playersWord, hash32, seededRandom, shuffle, seedFor,
         fromCountry, inCountry, ofCountry, nationalitiesIn, buildGraph, buildQuestion, buildRescue, rescueOptions, pickDistractors, generate, dailyChain, practiceChain, edgesFrom, chainIds,
