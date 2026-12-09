@@ -15,8 +15,24 @@
     const ART = Nest.ART;
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const shortDate = (day) => { const [y, m, d] = day.split('-').map(Number); return `${d}. ${m}. ${y}`; };
-    // Pírka 1–5 (obrázek pírka; vypnutá jsou šedá a průsvitná)
-    const pips = (n, cls = 'h-4 w-4') => `<span class="flex shrink-0 items-center" role="img" aria-label="${esc(`${n} z ${Nest.TRAIT_MAX} pírek`)}">${Array.from({ length: Nest.TRAIT_MAX }, (_, i) => img(`${ART}/pericko.webp`, `${cls} object-contain${i < n ? '' : ' hn-pip-off'}`)).join('')}</span>`;
+    // Pírka 1–5 (obrázek pírka; vypnutá jsou šedá a průsvitná). prog = postup k dalšímu pírku v šestinách (Nest.traitProgress,
+    // null = neroste): první nezískané pírko se zespodu vybarví (třída .hn-pip-fill-1 až -5 v src/input.css, bez inline stylů),
+    // name = název vlastnosti do popisu pro čtečku („Moudrost: 2 pírka, další pírko z poloviny“)
+    const SIXTHS = ['', 'z šestiny', 'z třetiny', 'z poloviny', 'ze dvou třetin', 'z pěti šestin'];
+    const pipLabel = (n, prog, name) => {
+        const count = name ? plural(n, 'pírko', 'pírka', 'pírek') : `${n} z ${Nest.TRAIT_MAX} pírek`;
+        return `${name ? `${name}: ` : ''}${count}${prog ? `, další pírko ${SIXTHS[prog]}` : ''}`;
+    };
+    const pips = (n, cls = 'h-4 w-4', prog = null, name = '') => {
+        const part = prog > 0 && prog < 6 && n < Nest.TRAIT_MAX ? prog : 0;
+        const pip = (i) => {
+            const art = (extra) => img(`${ART}/pericko.webp`, `${cls} object-contain${extra}`);
+            if (i < n) return art('');
+            if (i === n && part) return `<span data-pip-part="${part}" class="hn-pip-part hn-pip-fill-${part} relative shrink-0">${art(' hn-pip-off')}${art(' hn-pip-top')}</span>`;
+            return art(' hn-pip-off');
+        };
+        return `<span class="flex shrink-0 items-center" role="img" aria-label="${esc(pipLabel(n, part, name))}">${Array.from({ length: Nest.TRAIT_MAX }, (_, i) => pip(i)).join('')}</span>`;
+    };
     const stars = (n, max = 3) => `<span class="hn-stars shrink-0 font-black tracking-tight" role="img" aria-label="${esc(`${n} ${n === 1 ? 'hvězdička' : n <= 4 ? 'hvězdičky' : 'hvězdiček'} ze ${max}`)}">${'★'.repeat(n)}<span class="hn-stars-off">${'★'.repeat(Math.max(0, max - n))}</span></span>`;
     const traitIcon = (t, cls = 'h-7 w-7') => `<span class="hn-trait hn-trait-${t} flex ${cls} shrink-0 items-center justify-center rounded-full" aria-hidden="true"><i data-lucide="${Nest.TRAIT_INFO[t].icon}" class="h-[58%] w-[58%]"></i></span>`;
     const topicArt = (topic, cls) => img(`icons/topics/${topic}.webp`, `${cls} shrink-0 object-contain`);

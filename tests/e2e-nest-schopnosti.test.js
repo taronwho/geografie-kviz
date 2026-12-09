@@ -51,7 +51,7 @@ const seeded = () => ({
     act: { [ago(1)]: { m: 8, p: 3 } }
 });
 
-const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', art = true, share = '' } = {}) => {
+const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', art = true, share = '', extra = {} } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce', acceptDownloads: true });
     await context.addInitScript(({ entries, share }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
@@ -67,7 +67,7 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state) }, share });
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state), ...extra }, share });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
@@ -184,7 +184,18 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             await tab.waitForSelector('#dialog-overlay [data-nest-skills="tvor"]');
             await assertFits(tab, `${label}: Schopnosti`);
             assert.equal(await tab.$$eval('#dialog-overlay [data-trait]', els => els.length), 4);
-            const text = await tab.textContent('#dialog-overlay [data-nest-skills]');
+            // Rozpracované pírko: první nezískané se zespodu vybarví podle postupu (šestiny), čtečka ho přečte u vlastnosti
+            const parts = await tab.$$eval('#dialog-overlay [data-pip-part]', els => els.map(el => {
+                const top = el.querySelector('.hn-pip-top').getBoundingClientRect();
+                return { n: Number(el.dataset.pipPart), clip: getComputedStyle(el.querySelector('.hn-pip-top')).clipPath, w: top.width, h: top.height, label: el.parentElement.getAttribute('aria-label') };
+            }));
+            assert.ok(parts.length >= 1, 'aspoň jedno rozpracované pírko');
+            for (const p of parts) {
+                assert.ok(p.n >= 1 && p.n <= 5 && p.w >= 13 && p.h >= 13, JSON.stringify(p));
+                assert.match(p.clip, /^inset\(/, JSON.stringify(p));
+                assert.match(p.label, /^(Moudrost|Odvaha|Hravost|Pouto): \d pír(?:ko|ka|ek), další pírko (z šestiny|z třetiny|z poloviny|ze dvou třetin|z pěti šestin)$/);
+            }
+            const text =await tab.textContent('#dialog-overlay [data-nest-skills]');
             for (const t2 of Nest.TRAITS) assert.ok(text.includes(Nest.TRAIT_INFO[t2].grows), Nest.TRAIT_INFO[t2].name);
             assert.match(text, /Soumračná lovkyně/);
             assert.match(text, /Zeměpis/);
@@ -228,6 +239,72 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             await context.close();
         });
     }
+
+    // Talent a péče, které jdou vidět (přání hráče 9. 12. 2026): mládě s Poutem 2 a rozpracovanou hvězdičkou, dnes 1 bod péče
+    const growing = () => {
+        const s = seeded();
+        s.c.tvor.sb = { m: 14, p: 5, h: 4 };
+        s.act = { ...s.act, [DAY]: { p: 1 } };
+        return s;
+    };
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`talent a dnešní péče ${label}: rozpracovaná hvězdička, věta strážce, Dnešní péče s radou, vejde se`, async () => {
+            const { context, tab, problems } = await open({ state: growing(), viewport, colorScheme });
+            await openNest(tab);
+            await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-profile="tvor"]');
+            await tab.click('#dialog-overlay [data-profile-tab="s"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-skills="tvor"] [data-care-today]');
+            await assertFits(tab, `${label}: Schopnosti s talentem a péčí`);
+            const star = await tab.$eval('#dialog-overlay [data-talent] [data-star-part]', el => {
+                const top = el.querySelector('.hn-star-top').getBoundingClientRect();
+                return { n: Number(el.dataset.starPart), clip: getComputedStyle(el.querySelector('.hn-star-top')).clipPath, w: top.width, label: el.parentElement.getAttribute('aria-label') };
+            });
+            assert.equal(star.n, 9, 'Pouto 2 a 3/6 k ★★ = 9/12');
+            assert.match(star.clip, /^inset\(0px 25%/, JSON.stringify(star));
+            assert.ok(star.w > 4, JSON.stringify(star));
+            assert.equal(star.label, 'Talent: 1 hvězdička ze 3, další hvězdička ze tří čtvrtin');
+            assert.equal(await tab.textContent('#dialog-overlay [data-talent-line]'), 'Jako strážce by nosila žížalky jednou za 7 dní.');
+            const care = (await tab.textContent('#dialog-overlay [data-care-today]')).replace(/\s+/g, ' ').trim();
+            assert.equal(care, 'Dnešní péče: 1 ze 4 Pomazli ji: podrž na ní prst.');
+            // Viditelné a celé v okně (nic se neořízne ani nepřeteče)
+            const box = await tab.$eval('#dialog-overlay [data-care-today]', el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, vh: innerHeight }; });
+            assert.ok(box.top > 0 && box.bottom < box.vh, JSON.stringify(box));
+            // (hláška o kartách v Albu by na snímku zakryla obory)
+            await tab.evaluate(() => { const toast = document.getElementById('toast'); if (toast) toast.remove(); });
+            await shot(tab, `talent-pece-${viewport.width}-${colorScheme}`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('bublina „Podrž na mně prst.“ nad mládětem: ukáže se ze začátku, jednou denně, podržení prstu ji ukončí', async () => {
+        const tips = JSON.stringify({ off: false, day: DAY, n: 3, lastAt: Date.parse(`${DAY}T10:00:00Z`) });
+        const { context, tab, problems } = await open({ state: growing(), extra: { 'mudrlant.tips': tips } });
+        await openNest(tab);
+        await tab.waitForSelector('[data-nest-fx] [data-pet-tip] .hn-speech', { timeout: 5000 });
+        assert.equal((await tab.textContent('[data-nest-fx] [data-pet-tip]')).trim(), 'Podrž na mně prst.');
+        await tab.waitForTimeout(900);
+        await shot(tab, 'bublina-podrz-360-light');
+        assert.deepEqual(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.nestPetTip'))), { d: [DAY], h: 0 });
+        // Týž den znovu do Hnízda (po novém načtení): už ne; podržení prstu na tvorovi = mazlení, bublina se už nikdy neukáže
+        await tab.goto(`${origin}/`);
+        await nav.waitForHome(tab);
+        await openNest(tab);
+        await tab.waitForTimeout(1600);
+        assert.equal(await tab.$('[data-nest-fx] [data-pet-tip]'), null, 'týž den podruhé ne');
+        const owl = await tab.$('[data-nest-creature="owl"]');
+        const r = await owl.boundingBox();
+        await tab.mouse.move(r.x + r.width / 2, r.y + r.height * 0.6);
+        await tab.mouse.down();
+        await tab.waitForTimeout(800);
+        await tab.mouse.up();
+        assert.deepEqual(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.nestPetTip'))), { d: [DAY], h: 1 });
+        assert.equal(Nest.parse(await nestState(tab)).c.tvor.pet, DAY, 'podržení je mazlení');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
 
     await t.test('les: profil tvora, Schopnosti, Za strážce; Album ukáže kartu v profilu; sdílení karty souborem', async () => {
         const { context, tab, problems } = await open({ share: 'files' });

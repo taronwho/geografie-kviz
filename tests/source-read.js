@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..');
 const PARTS = {
     'nest-ui.js': ['nest-ui.js', 'nest-burza-ui.js', 'nest-burza-karta-ui.js', 'nest-burza-filtr-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js',
         'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-mudrlant-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-balicek-obsah-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js'],
-    'nest.js': ['nest.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-stavba.js', 'nest-mudrlant.js', 'nest-par.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-jmeno.js'],
+    'nest.js': ['nest.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-stavba.js', 'nest-mudrlant.js', 'nest-par.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-jmeno.js', 'nest-talent.js'],
     'app.js': ['app.js', 'gold-ui.js', 'gift-notice.js'],
     'chain.js': ['chain.js', 'chain-pestrost.js', 'chain-doplneni.js'],
 };
