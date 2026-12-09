@@ -8,7 +8,7 @@
 // Pestrost (chain-pestrost.js, od VARIETY_FROM): obory v řetězu (3+ a 4+ články z jednoho oboru), životopisné vazby, témata, příbuzenské
 // prozrazení (Roosevelt → Truman → „Ze které země pochází Truman?“), nové vazby, začátek ze skupiny dne a stejný úsek dvou kroků do 14 dní.
 // Řetěz dne se staví jako v aplikaci: témata a položky ke dni (Chain.sourcesFor, core.itemsAsOf) a graf s pravidly dne (Chain.graphOptionsFor).
-//   node scripts/audit-retezovka.mjs --label=before|after [--days=60 --practice=400 --from=VARIETY_FROM --workers=4 --root=<adresář s kódem> --codename=<commit>]
+//   node scripts/audit-retezovka.mjs --label=before|after [--days=60 --practice=400 --from=VARIETY_FROM --workers=4 --root=<adresář s kódem> --codename=<commit> --ukazky=<dny>]
 // --root: chain.js a quiz-core.js z jiného adresáře (např. git worktree se stavem před změnou), data vždy z tohoto repozitáře.
 // Výsledek: reports/retezovka-audit.json (čísla podle štítku) a reports/retezovka-audit.md (srovnání před a po, ukázky řetězů).
 import fs from 'node:fs';
@@ -27,6 +27,9 @@ const core = require(path.join(CODE, 'quiz-core.js'));
 // Definice pestrosti (příbuzenské a životopisné vazby, nové vazby) vždy z tohoto repozitáře, ať se oba stavy měří stejně
 const Pestrost = require('../chain-pestrost.js');
 const FRESH = new Set(require('../chain.js').RELATIONS.filter(rel => rel.since === true).map(rel => rel.id));
+// Doplnění úzkých míst (chain-doplneni.js): vazby since 'doplneni' a uzly, které graf bez doplnění (verze 3) nemá
+const MORE = new Set(require('../chain.js').RELATIONS.filter(rel => rel.since === 'doplneni').map(rel => rel.id));
+let baseNodes = null;
 
 // Graf jako v aplikaci: témata Chain.SOURCES z data/, tabulka států a vazby z Wikidat (Chain.EXTRA_FILE), když je generátor zná
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -74,6 +77,8 @@ if (!isMainThread) {
 
     const started = Date.now();
     const graph = loadGraph();
+    const base = Chain.graphVariant && graph.version === 4 ? Chain.graphVariant(graph, 3) : null;
+    if (base) baseNodes = new Set(base.nodes.keys());
     const days = Array.from({ length: DAYS }, (_, i) => Chain.addDays(FROM, i));
     const seeds = Array.from({ length: PRACTICE }, (_, i) => i);
     const parts = Array.from({ length: WORKERS }, (_, w) => ({ code: CODE, days: days.filter((_, i) => i % WORKERS === w), practice: seeds.filter((_, i) => i % WORKERS === w) }));
@@ -189,6 +194,8 @@ if (!isMainThread) {
         let kinChains = 0;
         let freshQuestions = 0;
         let freshChains = 0;
+        let moreQuestions = 0;
+        let moreChains = 0;
         const topicUse = new Map();
         let ms = 0;
         for (const row of rows) ms += row.ms;
@@ -243,6 +250,9 @@ if (!isMainThread) {
             const fresh = chain.questions.filter(question => FRESH.has(question.rel)).length;
             freshQuestions += fresh;
             if (fresh) freshChains += 1;
+            const more = baseNodes ? chain.questions.filter(question => MORE.has(question.rel) || !baseNodes.has(question.to.id) || !baseNodes.has(question.from.id)).length : 0;
+            moreQuestions += more;
+            if (more) moreChains += 1;
             if (kinReveals(chain)) kinChains += 1;
             for (const entry of freeAnswers(chain)) {
                 bump(free, entry.kind);
@@ -250,22 +260,30 @@ if (!isMainThread) {
             }
         }
         // Mezi dny (jen řetěz dne): stejný rozcestník do 7 dní, stejný uzel do 7 dní, stejný začátek do 30 dní
-        const days = { hubRepeatDays: 0, hubRepeats: 0, nodeRepeatDays: 0, startRepeats: 0, sharedWithYesterday: 0, segmentDays: 0, segments: 0, groupStarts: 0, segmentExamples: [] };
+        const days = { hubRepeatDays: 0, hubRepeats: 0, nodeRepeatDays: 0, startRepeats: 0, sharedWithYesterday: 0, segmentDays: 0, segments: 0, segmentDays30: 0, segments30: 0, nodes14: 0, groupStarts: 0, segmentExamples: [] };
         if (isDaily) {
             // Stejný úsek dvou kroků (x → y → z, i obráceně) jako v posledních 14 dnech; začátek ze skupiny dne
+            // (do 30 dní: kalendář řetězů, data/retezovka-kalendar.json, nepovolí žádný; sdílené uzly s posledními 14 dny)
             const seenSegments = new Map();
+            const seenNodes = new Map();
             for (const { day, chain } of rows) {
                 if (!chain) continue;
                 if (groupOf(day).includes(chain.start.kind || (node(chain.start.id) || {}).kind)) days.groupStarts += 1;
                 const ids = nodesOf(chain);
                 const found = [];
+                let found30 = 0;
                 for (let i = 0; i + 2 < ids.length; i++) {
                     const triple = ids.slice(i, i + 3);
-                    const earlier = [triple.join('>'), [...triple].reverse().join('>')].map(key => seenSegments.get(key)).find(at => at && dayIndex(day) - dayIndex(at) <= 14);
+                    const ats = [triple.join('>'), [...triple].reverse().join('>')].map(key => seenSegments.get(key)).filter(Boolean);
+                    const earlier = ats.find(at => dayIndex(day) - dayIndex(at) <= 14);
                     if (earlier) found.push(`${triple.map(nameOf).join(' → ')} (${earlier})`);
+                    if (ats.some(at => dayIndex(day) - dayIndex(at) <= 30)) found30 += 1;
                     seenSegments.set(triple.join('>'), day);
                 }
                 if (found.length) { days.segmentDays += 1; days.segments += found.length; if (days.segmentExamples.length < 8) days.segmentExamples.push(`${day}: ${found.join('; ')}`); }
+                if (found30) { days.segmentDays30 += 1; days.segments30 += found30; }
+                days.nodes14 += ids.filter(id => seenNodes.has(id) && dayIndex(day) - dayIndex(seenNodes.get(id)) <= 14).length;
+                ids.forEach(id => seenNodes.set(id, day));
             }
             for (let i = 0; i < rows.length; i++) {
                 const chain = rows[i].chain;
@@ -288,21 +306,27 @@ if (!isMainThread) {
             domainsPerChain: Math.round(10 * domainsPerChain / n) / 10,
             domain3: pct(domain3, n), domain4: pct(domain4, n), sameDomainNext: pct(sameDomainPairs, pairs), bioPerChain: r2(bio / n), bioShare: pct(bio, questions), bio3: pct(bio3, n),
             topicsPerChain: r2(topicsPerChain / n), topicUse: Object.fromEntries(top(topicUse, 50).map(([topic, count]) => [topic, pct(count, n * (Chain.LINKS + 1))])),
-            kinChains, freshQuestions, freshChains: pct(freshChains, n),
+            kinChains, freshQuestions, freshChains: pct(freshChains, n), moreQuestions, moreChains: pct(moreChains, n),
             topNodes: top(nodeUse, 25).map(([id, count]) => ({ name: nameOf(id), kind: (node(id) || {}).kind || '', count, share: pct(count, n) })),
             topHubs: top(hubChains, 15).map(([id, count]) => ({ name: nameOf(id), kind: (node(id) || {}).kind || '', chains: count, share: pct(count, n) })),
             hubsPerChain: Math.round(100 * hubsPerChain / n) / 100, maxHubs, chainsHub3: pct(chainsHub3, n), repeatedInChain,
             geoHopsPerChain: Math.round(100 * geoHops / n) / 100, geoPairs, chainsGeo3: pct(chainsGeo3, n),
             trivial, trivialShare: pct(trivial, questions), trivialChains: pct(trivialChains, n),
             free: Object.fromEntries(free), freeTotal: [...free.values()].reduce((a, b) => a + b, 0), freeChains: chains.filter(row => freeAnswers(row.chain).length).length, freeExamples,
-            days: isDaily ? { ...days, groupStarts: pct(days.groupStarts, n), sharedWithYesterday: Math.round(100 * days.sharedWithYesterday / Math.max(1, rows.length - 1)) / 100 } : null
+            days: isDaily ? { ...days, groupStarts: pct(days.groupStarts, n), nodes14: r2(days.nodes14 / n), sharedWithYesterday: Math.round(100 * days.sharedWithYesterday / Math.max(1, rows.length - 1)) / 100 } : null
         };
     };
     // Nové vazby v grafu (hran podle vazby) a nové druhy uzlů
     const newEdges = Object.fromEntries(Chain.RELATIONS.filter(rel => FRESH.has(rel.id)).map(rel => [rel.id, [...graph.edges.get(rel.id).values()].reduce((sum, list) => sum + list.length, 0)]));
     const newNodes = Object.fromEntries([...Object.keys(Pestrost.KINDS), 'philosopher'].map(kind => [kind, (graph.byKind.get(kind) || []).length]));
-    const metrics = { label, generated: new Date().toISOString().slice(0, 10), from: FROM, days: DAYS, practiceCount: PRACTICE, code: args.codename || path.relative(ROOT, CODE) || '.', newEdges, newNodes,
+    // Doplnění: hran podle vazby bez doplnění a s ním, doplněné uzly podle druhu
+    const edgeCount = (g, rel) => [...(g.edges.get(rel) || new Map()).values()].reduce((sum, list) => sum + list.length, 0);
+    const moreEdges = base ? Object.fromEntries(Chain.RELATIONS.map(rel => [rel.id, [edgeCount(base, rel.id), edgeCount(graph, rel.id)]]).filter(([, [a, b]]) => a !== b)) : {};
+    const moreNodes = {};
+    if (base) for (const entry of graph.nodes.values()) if (!base.nodes.has(entry.id)) moreNodes[entry.kind] = (moreNodes[entry.kind] || 0) + 1;
+    const metrics = { label, generated: new Date().toISOString().slice(0, 10), from: FROM, days: DAYS, practiceCount: PRACTICE, code: args.codename || path.relative(ROOT, CODE) || '.', newEdges, newNodes, moreEdges, moreNodes, graphNodes: graph.nodes.size, baseNodes: base ? base.nodes.size : graph.nodes.size,
         daily: analyse(daily, { daily: true }), practice: analyse(practice, { daily: false }),
+        paths: Object.fromEntries(daily.filter(row => row.chain).map(row => [row.day, [row.chain.start, ...row.chain.questions.map(question => question.to)].map(entry => entry.name).join(' → ')])),
         examples: daily.slice(0, 10).filter(row => row.chain).map(row => ({ day: row.day, start: row.chain.start.name, questions: row.chain.questions.map(question => ({
             k: question.k, rel: question.rel, text: question.text, answer: question.to.name, options: question.options.map(option => option.name), explain: question.explain || '' })) })) };
     const stored = fs.existsSync(JSON_FILE) ? JSON.parse(fs.readFileSync(JSON_FILE, 'utf8')) : {};
@@ -311,7 +335,7 @@ if (!isMainThread) {
 
     // --- Zpráva (srovnání štítků before a after, co je k dispozici) ---
     const labels = ['before', 'after'].filter(key => stored[key]);
-    const title = { before: 'Před (kód před pestrostí)', after: 'Po (pestrost, chain-pestrost.js)' };
+    const title = { before: 'Před (bez doplnění a kalendáře)', after: 'Po (doplnění a kalendář, chain-doplneni.js)' };
     const lines = ['# Audit Řetězovky', '', `Vygenerováno skriptem \`node scripts/audit-retezovka.mjs --label=…\` (${labels.map(key => `${key}: ${stored[key].generated}`).join(', ')}).`,
         ...labels.map(key => `- ${title[key]}: kód z \`${stored[key].code}\`, řetězy dne ${stored[key].days} dní od ${stored[key].from} (semínko dne, témata, položky a pravidla dne jako v aplikaci), cvičné řetězy ${stored[key].practiceCount} (semínka audit-0 …).`),
         '', 'Odpovědi zadarmo se počítají nezávisle na generátoru jen z hotového řetězu a z polohy uzlů v grafu (město, stát, muzeum).',
@@ -335,6 +359,7 @@ if (!isMainThread) {
         lines.push(row('Témat v řetězu (průměr)', s => m(s).topicsPerChain));
         lines.push(row('Příbuzenské prozrazení (řetězů)', s => m(s).kinChains));
         lines.push(row('Nové vazby z chain-pestrost.js (otázek / podíl řetězů)', s => `${m(s).freshQuestions} / ${m(s).freshChains} %`));
+        lines.push(row('Doplnění z chain-doplneni.js: otázky s doplněnou vazbou či uzlem (otázek / podíl řetězů)', s => `${m(s).moreQuestions || 0} / ${m(s).moreChains || 0} %`));
         lines.push(row('Různých uzlů / začátků', s => `${m(s).distinctNodes} / ${m(s).distinctStarts}`));
         lines.push(row('Rozcestníků (stát, město) v řetězu: průměr / nejvíc', s => `${m(s).hubsPerChain} / ${m(s).maxHubs}`));
         lines.push(row('Řetězy se 3+ rozcestníky', s => `${m(s).chainsHub3} %`));
@@ -354,6 +379,8 @@ if (!isMainThread) {
             lines.push(row('Stejný začátek do 30 dní', s => m(s).days.startRepeats));
             lines.push(row('Společných uzlů se včerejškem (průměr)', s => m(s).days.sharedWithYesterday));
             lines.push(row('Dny se stejným úsekem dvou kroků jako v posledních 14 dnech (úseků)', s => `${m(s).days.segmentDays} (${m(s).days.segments})`));
+            lines.push(row('Dny se stejným úsekem dvou kroků jako v posledních 30 dnech (úseků)', s => (m(s).days.segmentDays30 === undefined ? '–' : `${m(s).days.segmentDays30} (${m(s).days.segments30})`)));
+            lines.push(row('Uzlů z posledních 14 dní na řetěz (průměr)', s => (m(s).days.nodes14 === undefined ? '–' : m(s).days.nodes14)));
             lines.push(row('Začátek ze skupiny dne', s => `${m(s).days.groupStarts} %`));
         }
         lines.push('');
@@ -371,9 +398,20 @@ if (!isMainThread) {
             lines.push('');
         }
     }
+    if (stored.after && Object.keys(stored.after.moreEdges || {}).length) {
+        lines.push('## Doplnění úzkých míst (chain-doplneni.js): graf bez doplnění a s ním', '', `Uzlů ${stored.after.baseNodes} → ${stored.after.graphNodes} (doplněno: ${Object.entries(stored.after.moreNodes).map(([kind, count]) => `${kind} ${count}`).join(', ')}).`, '',
+            '| Vazba | Hran bez doplnění | Hran s doplněním |', '|---|---|---|', ...Object.entries(stored.after.moreEdges).map(([rel, [a, b]]) => `| ${rel} | ${a} | ${b} |`), '');
+    }
     if (stored.after && Object.keys(stored.after.newEdges || {}).length) {
         lines.push('## Nové vazby v grafu (chain-pestrost.js)', '', '| Vazba | Hran |', '|---|---|', ...Object.entries(stored.after.newEdges).map(([rel, count]) => `| ${rel} | ${count} |`), '',
             `Nové uzly: ${Object.entries(stored.after.newNodes).map(([kind, count]) => `${kind} ${count}`).join(', ')}.`, '');
+    }
+    // Vybrané dny (--ukazky=RRRR-MM-DD,…): cesta řetězu před a po
+    const shown = String(args.ukazky || '2026-12-13,2026-12-14,2027-01-15,2027-01-22,2027-01-23,2027-01-30').split(',').filter(day => labels.some(key => (stored[key].paths || {})[day]));
+    if (shown.length) {
+        lines.push('## Vybrané dny', '');
+        for (const day of shown) lines.push(`- **${day}**`, ...labels.map(key => `  - ${title[key]}: ${(stored[key].paths || {})[day] || '–'}`));
+        lines.push('');
     }
     for (const key of labels) {
         lines.push(`## Ukázky řetězů dne: ${title[key]}`, '');

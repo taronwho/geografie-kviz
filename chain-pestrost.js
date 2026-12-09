@@ -422,5 +422,5 @@
     };
 
     return { KINDS, PHILOSOPHERS, PRIZES, PRIZE_KINDS, OSCAR, BIO_RELS, BIO_MAX, KIN_RELS, ORIGIN_RELS, ROTATE_KINDS, ROTATE_PERIOD, rotates, HUB_PERIOD, sharesOrigin, battleForms,
-        overlaps, MOVEMENT_SPAN, create };
+        overlaps, spanOf, MOVEMENT_SPAN, create };
 });

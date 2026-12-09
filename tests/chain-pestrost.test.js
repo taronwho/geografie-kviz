@@ -21,7 +21,7 @@ const sources = Object.fromEntries(Chain.SOURCES.map(topic => [topic, JSON.parse
 const countries = JSON.parse(read('data/countries.json')).countries;
 const extra = JSON.parse(read(Chain.EXTRA_FILE));
 const graph = Chain.buildGraph(sources, countries, extra);
-const old = Chain.graphVariant(graph, false);
+const old = Chain.graphVariant(graph, 2);
 const FRESH = Chain.RELATIONS.filter(rel => rel.since === true);
 const NEW_KINDS = Object.keys(Pestrost.KINDS).concat('philosopher');
 const PERSON_KINDS = new Set([...Pestrost.PRIZE_KINDS, 'inventor', 'chef']);
@@ -50,8 +50,8 @@ test('VARIETY_FROM: jediné datum v chain.js, dny před ním beze změny (sníme
     const lastOld = Chain.addDays(Chain.VARIETY_FROM, -1);
     assert.ok(!Chain.varietyDay(lastOld) && Chain.varietyDay(Chain.VARIETY_FROM) && Chain.varietyDay(Chain.addDays(Chain.VARIETY_FROM, 400)));
     assert.ok(Chain.varietyDay('') && Chain.varietyDay(undefined), 'cvičná řetězovka (bez dne) má pestrost hned');
-    assert.deepEqual(Chain.graphOptionsFor(lastOld), { variety: false });
-    assert.deepEqual(Chain.graphOptionsFor(Chain.VARIETY_FROM), { variety: true });
+    assert.deepEqual(Chain.graphOptionsFor(lastOld), { variety: false, more: false });
+    assert.deepEqual(Chain.graphOptionsFor(Chain.VARIETY_FROM).variety, true);
     // Snímek pokrývá všechny dny od NEW_FROM do posledního dne před VARIETY_FROM
     const days = Object.keys(snapshot.hashes);
     const expected = [];
@@ -90,9 +90,10 @@ test('graf bez pestrosti (dny před VARIETY_FROM) nemá nové uzly ani vazby, gr
         assert.equal(old.edges.get(rel.id).size, 0, `${rel.id} v grafu bez pestrosti`);
         assert.ok(graph.edges.get(rel.id).size > 0, `${rel.id} v grafu s pestrostí`);
     }
-    // Staré vazby mezi starými uzly zůstaly (graf s pestrostí je nadmnožinou)
+    // Staré vazby mezi starými uzly zůstaly (graf s pestrostí je nadmnožinou; bez doplnění od CALENDAR_FROM, to hlídá chain-kalendar.test.js)
+    const v3 = Chain.graphVariant(old, 3);
     for (const [rel, map] of old.edges) {
-        for (const [from, list] of map) for (const to of list) assert.ok((graph.edges.get(rel).get(from) || []).includes(to), `${rel}: ${from} → ${to}`);
+        for (const [from, list] of map) for (const to of list) assert.ok((v3.edges.get(rel).get(from) || []).includes(to), `${rel}: ${from} → ${to}`);
     }
 });
 

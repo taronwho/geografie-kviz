@@ -176,20 +176,29 @@
     // mezi méně známé; položka s xs („pro experty od“) byla do toho dne v úrovni Mudrlant (bez x); položka s ks („známá od“) byla do toho
     // dne v úrovni Mudrlant (k: 0, bez x) a pak se stala známou. Denní módy (Kvíz dne, Dnešní otázky, Řetězovka, Boss týdne, Tajemná otázka) berou položky tak, jak byly v den,
     // který se hraje, takže změna úrovní v datech nezmění den, který už někdo hrál (výzvy a trénink berou nové úrovně hned).
+    // Oprava obsahu položky (název, rok…) od data: pu = { do: 'RRRR-MM-DD', <pole>: <původní hodnota>… } – do toho dne (bez něj) měla položka
+    // původní hodnoty těch polí (celá pole, např. celé f), od něj opravené (Svatá rodina se svatou Annou: rok 1550 → kolem 1503).
     // Bez takových položek se vrátí stejné pole (stejná identita, mezipaměti podle pole platí dál); jinak jedno pole na kombinaci změn.
     const asOfCache = typeof WeakMap === 'function' ? new WeakMap() : null;
     const itemsAsOf = (items, day) => {
         if (!Array.isArray(items) || typeof day !== 'string') return items;
-        const before = (item) => Boolean(item) && ['ku', 'xs', 'ks'].some(field => typeof item[field] === 'string' && day < item[field]);
+        const fixedLater = (item) => Boolean(item && item.pu) && typeof item.pu.do === 'string' && day < item.pu.do;
+        const before = (item) => Boolean(item) && (['ku', 'xs', 'ks'].some(field => typeof item[field] === 'string' && day < item[field]) || fixedLater(item));
         const changed = items.filter(before);
         if (!changed.length) return items;
-        const key = [...new Set(changed.flatMap(item => [item.ku, item.xs, item.ks].filter(value => typeof value === 'string' && day < value)))].sort().join('|');
+        const key = [...new Set(changed.flatMap(item => [item.ku, item.xs, item.ks, fixedLater(item) ? `pu:${item.pu.do}` : null]
+            .filter(value => typeof value === 'string' && (value.startsWith('pu:') || day < value))))].sort().join('|');
         let byKey = asOfCache ? asOfCache.get(items) : null;
         if (!byKey) { byKey = new Map(); if (asOfCache) asOfCache.set(items, byKey); }
         if (byKey.has(key)) return byKey.get(key);
         const old = items.map(item => {
             if (!before(item)) return item;
             const copy = { ...item };
+            delete copy.pu;
+            if (fixedLater(item)) {
+                for (const [field, value] of Object.entries(item.pu)) if (field !== 'do') copy[field] = value;
+                if (!['ku', 'xs', 'ks'].some(field => typeof item[field] === 'string' && day < item[field])) return copy;
+            }
             if (typeof item.ku === 'string' && day < item.ku) copy.k = 1;
             if (typeof item.ks === 'string' && day < item.ks) copy.k = 0;
             delete copy.x;

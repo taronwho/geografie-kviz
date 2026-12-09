@@ -470,6 +470,13 @@ const sureCreator = (detail) => {
 };
 
 // --- 4. krok: položky ---
+// Opravy dat děl od data (viz výš u položek): Svatá rodina se svatou Annou (Leonardo, Louvre) vznikla kolem 1503–1519, ne 1550 (střed 16. století)
+const WORK_FIXES = {
+    Q563727: {
+        f: { year: 1503, ya: 1, yc: undefined, y: 1503 },
+        pu: { do: '2026-12-11', f: { yc: 16, by: 'Leonardo da Vinci', bq: 'Q762', mov: 'vrcholná renesance', mk: ['renesance'], coll: 'Louvre', tech: 'olej na dřevě', land: 'Itálie', y: 1550 } }
+    }
+};
 // Kolik vzít, od kolika jazykových verzí; české položky navíc až do czLimit. Dílo ve sbírce muzea z okruhů stačí s museumMinLinks
 // (sbírky Louvru, Prada či Uffizi mají české články i u méně známých obrazů). Úrovně se určí až na konci (assignLevels).
 // České obrazy i s jedinou jazykovou verzí: Zbraslavská madona, Roudnický oltář, Theodorikovi světci z Karlštejna
@@ -589,6 +596,9 @@ for (const [qid, links] of workList) {
         }),
         museum
     };
+    // Ruční opravy dat děl (Wikidata znají jen století, rok je pak střed století): f opravené, pu = původní hodnoty do dne opravy
+    // (quiz-core.js itemsAsOf, ať se odehrané denní módy nezmění)
+    if (WORK_FIXES[qid]) { item.f = compact({ ...item.f, ...WORK_FIXES[qid].f }); item.pu = WORK_FIXES[qid].pu; }
     if (add(category, item, isCzech)) workItems.push(items[items.length - 1]);
 }
 
