@@ -5,7 +5,11 @@
 // → „ve kterém státě stojí“, návrat k uzlu, odpověď mezi možnostmi nebo v textu dřívější otázky), triviální otázky na hlavní město
 // a stát a řetězy, které se nesestavily nebo potřebovaly nouzovou úroveň. Kontrola odpovědí zadarmo je nezávislá na generátoru:
 // vychází jen z hotového řetězu a z polohy uzlů v grafu (město, stát, muzeum).
-//   node scripts/audit-retezovka.mjs --label=before|after [--days=365 --practice=1000 --from=2026-11-15 --workers=4]
+// Pestrost (chain-pestrost.js, od VARIETY_FROM): obory v řetězu (3+ a 4+ články z jednoho oboru), životopisné vazby, témata, příbuzenské
+// prozrazení (Roosevelt → Truman → „Ze které země pochází Truman?“), nové vazby, začátek ze skupiny dne a stejný úsek dvou kroků do 14 dní.
+// Řetěz dne se staví jako v aplikaci: témata a položky ke dni (Chain.sourcesFor, core.itemsAsOf) a graf s pravidly dne (Chain.graphOptionsFor).
+//   node scripts/audit-retezovka.mjs --label=before|after [--days=60 --practice=400 --from=VARIETY_FROM --workers=4 --root=<adresář s kódem> --codename=<commit>]
+// --root: chain.js a quiz-core.js z jiného adresáře (např. git worktree se stavem před změnou), data vždy z tohoto repozitáře.
 // Výsledek: reports/retezovka-audit.json (čísla podle štítku) a reports/retezovka-audit.md (srovnání před a po, ukázky řetězů).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,16 +20,29 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const Chain = require('../chain.js');
-const core = require('../quiz-core.js');
+const args = isMainThread ? Object.fromEntries(process.argv.slice(2).map(arg => { const m = /^--([^=]+)(?:=(.*))?$/.exec(arg); return m ? [m[1], m[2] ?? 'true'] : [arg, 'true']; })) : {};
+const CODE = path.resolve(isMainThread ? args.root || ROOT : workerData.code);
+const Chain = require(path.join(CODE, 'chain.js'));
+const core = require(path.join(CODE, 'quiz-core.js'));
+// Definice pestrosti (příbuzenské a životopisné vazby, nové vazby) vždy z tohoto repozitáře, ať se oba stavy měří stejně
+const Pestrost = require('../chain-pestrost.js');
+const FRESH = new Set(require('../chain.js').RELATIONS.filter(rel => rel.since === true).map(rel => rel.id));
 
 // Graf jako v aplikaci: témata Chain.SOURCES z data/, tabulka států a vazby z Wikidat (Chain.EXTRA_FILE), když je generátor zná
-const loadGraph = () => {
-    const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
-    const sources = Object.fromEntries(Chain.SOURCES.map(topic => [topic, read(`data/${topic}.json`).items]));
-    const countries = read('data/countries.json').countries;
-    const extra = Chain.EXTRA_FILE && fs.existsSync(path.join(ROOT, Chain.EXTRA_FILE)) ? read(Chain.EXTRA_FILE) : null;
-    return Chain.buildGraph(sources, countries, extra);
+const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+const allSources = Object.fromEntries(Chain.SOURCES.map(topic => [topic, read(`data/${topic}.json`).items]));
+const countries = read('data/countries.json').countries;
+const extra = Chain.EXTRA_FILE && fs.existsSync(path.join(ROOT, Chain.EXTRA_FILE)) ? read(Chain.EXTRA_FILE) : null;
+const loadGraph = () => Chain.buildGraph(allSources, countries, extra);
+// Graf dne jako v aplikaci (témata a položky ke dni, pravidla dne); stejná data a pravidla = stejný graf
+const graphs = new Map();
+const graphFor = (day) => {
+    const topics = Chain.sourcesFor ? Chain.sourcesFor(day) : Chain.SOURCES;
+    const sources = Object.fromEntries(topics.map(topic => [topic, core.itemsAsOf ? core.itemsAsOf(allSources[topic], day) : allSources[topic]]));
+    const options = Chain.graphOptionsFor ? Chain.graphOptionsFor(day) : {};
+    const key = `${JSON.stringify(options)}|${topics.map(topic => `${topic}:${sources[topic].length}`).join(',')}`;
+    if (!graphs.has(key)) graphs.set(key, Chain.buildGraph(sources, countries, extra, options));
+    return graphs.get(key);
 };
 
 if (!isMainThread) {
@@ -33,9 +50,10 @@ if (!isMainThread) {
     const { days, practice } = workerData;
     const out = { daily: [], practice: [] };
     for (const day of days) {
+        const dayGraph = graphFor(day);
         const started = Date.now();
         let chain = null;
-        try { chain = Chain.dailyChain(graph, day); } catch (error) { chain = null; }
+        try { chain = Chain.dailyChain(dayGraph, day); } catch (error) { chain = null; }
         out.daily.push({ day, chain, ms: Date.now() - started });
     }
     for (const seed of practice) {
@@ -46,11 +64,10 @@ if (!isMainThread) {
     }
     parentPort.postMessage(out);
 } else {
-    const args = Object.fromEntries(process.argv.slice(2).map(arg => { const m = /^--([^=]+)(?:=(.*))?$/.exec(arg); return m ? [m[1], m[2] ?? 'true'] : [arg, 'true']; }));
     const label = args.label || 'after';
-    const DAYS = Number(args.days || 365);
-    const PRACTICE = Number(args.practice || 1000);
-    const FROM = args.from || '2026-11-15';
+    const DAYS = Number(args.days || 60);
+    const PRACTICE = Number(args.practice || 400);
+    const FROM = args.from || require('../chain.js').VARIETY_FROM;
     const WORKERS = Math.max(1, Math.min(Number(args.workers || os.cpus().length || 2), 8));
     const JSON_FILE = path.join(ROOT, 'reports/retezovka-audit.json');
     const MD_FILE = path.join(ROOT, 'reports/retezovka-audit.md');
@@ -59,7 +76,7 @@ if (!isMainThread) {
     const graph = loadGraph();
     const days = Array.from({ length: DAYS }, (_, i) => Chain.addDays(FROM, i));
     const seeds = Array.from({ length: PRACTICE }, (_, i) => i);
-    const parts = Array.from({ length: WORKERS }, (_, w) => ({ days: days.filter((_, i) => i % WORKERS === w), practice: seeds.filter((_, i) => i % WORKERS === w) }));
+    const parts = Array.from({ length: WORKERS }, (_, w) => ({ code: CODE, days: days.filter((_, i) => i % WORKERS === w), practice: seeds.filter((_, i) => i % WORKERS === w) }));
     const results = await Promise.all(parts.map(part => new Promise((resolve, reject) => {
         const worker = new Worker(fileURLToPath(import.meta.url), { workerData: part });
         worker.once('message', resolve);
@@ -122,6 +139,24 @@ if (!isMainThread) {
         return found;
     };
 
+    // Pestrost: odpověď plyne z příbuzenské vazby dřívějšího článku (nástupce, manžel, rodič, učitel, kapela a pak otázka na zemi,
+    // rodiště či místo úmrtí, které má i ta druhá osobnost)
+    const linkOf = (n, key) => (n && n.link && n.link[key]) || new Set();
+    const kinReveals = (chain) => {
+        const kin = new Map();
+        let found = 0;
+        for (const question of chain.questions) {
+            if (Pestrost.ORIGIN_RELS.has(question.rel) && (kin.get(question.from.id) || []).some(id => Pestrost.sharesOrigin(node(id), node(question.to.id), linkOf))) found += 1;
+            if (Pestrost.KIN_RELS.has(question.rel)) kin.set(question.to.id, [...new Set([...(kin.get(question.to.id) || []), question.from.id, ...(kin.get(question.from.id) || [])])]);
+        }
+        return found;
+    };
+    // Skupiny začátku po dnech (od VARIETY_FROM START_GROUPS_V3, dřív stejné skupiny bez filozofů, bitev a cen)
+    const START_GROUPS = Chain.START_GROUPS_V3 || [...Chain.START_GROUPS_V2, ['company', 'product', 'inventor', 'facility', 'food', 'chef']];
+    const dayIndex = (day) => Math.round(Date.parse(`${day}T00:00:00Z`) / 86400000);
+    const groupOf = (day) => START_GROUPS[((dayIndex(day) % START_GROUPS.length) + START_GROUPS.length) % START_GROUPS.length];
+    const r2 = (x) => Math.round(100 * x) / 100;
+
     const analyse = (rows, { daily: isDaily }) => {
         const chains = rows.filter(row => row.chain);
         const relCount = new Map();
@@ -144,6 +179,17 @@ if (!isMainThread) {
         let chainsHub3 = 0;
         let repeatedInChain = 0;
         let domainsPerChain = 0;
+        let domain3 = 0;
+        let domain4 = 0;
+        let sameDomainPairs = 0;
+        let pairs = 0;
+        let bio = 0;
+        let bio3 = 0;
+        let topicsPerChain = 0;
+        let kinChains = 0;
+        let freshQuestions = 0;
+        let freshChains = 0;
+        const topicUse = new Map();
         let ms = 0;
         for (const row of rows) ms += row.ms;
         for (const { chain } of chains) {
@@ -179,14 +225,48 @@ if (!isMainThread) {
             if (chainTrivial) trivialChains += 1;
             if (chainGeo >= 3) chainsGeo3 += 1;
             domainsPerChain += domains.size;
+            // Pestrost: nejvíc článků z jednoho oboru, stejný obor po sobě, životopisné vazby, témata, nové vazby, příbuzenské prozrazení
+            const perDomain = new Map();
+            chain.questions.forEach((question, i) => {
+                bump(perDomain, domainOf(question));
+                if (i) { pairs += 1; if (domainOf(question) === domainOf(chain.questions[i - 1])) sameDomainPairs += 1; }
+            });
+            const most = Math.max(...perDomain.values());
+            if (most >= 3) domain3 += 1;
+            if (most >= 4) domain4 += 1;
+            const bioHere = chain.questions.filter(question => Pestrost.BIO_RELS.has(question.rel)).length;
+            bio += bioHere;
+            if (bioHere >= 3) bio3 += 1;
+            const topics = [chain.start, ...chain.questions.map(question => question.to)].map(entry => entry.topic || (node(entry.id) || {}).topic).filter(Boolean);
+            topicsPerChain += new Set(topics).size;
+            topics.forEach(topic => bump(topicUse, topic));
+            const fresh = chain.questions.filter(question => FRESH.has(question.rel)).length;
+            freshQuestions += fresh;
+            if (fresh) freshChains += 1;
+            if (kinReveals(chain)) kinChains += 1;
             for (const entry of freeAnswers(chain)) {
                 bump(free, entry.kind);
                 if (freeExamples.length < 12) freeExamples.push(entry.text);
             }
         }
         // Mezi dny (jen řetěz dne): stejný rozcestník do 7 dní, stejný uzel do 7 dní, stejný začátek do 30 dní
-        const days = { hubRepeatDays: 0, hubRepeats: 0, nodeRepeatDays: 0, startRepeats: 0, sharedWithYesterday: 0 };
+        const days = { hubRepeatDays: 0, hubRepeats: 0, nodeRepeatDays: 0, startRepeats: 0, sharedWithYesterday: 0, segmentDays: 0, segments: 0, groupStarts: 0, segmentExamples: [] };
         if (isDaily) {
+            // Stejný úsek dvou kroků (x → y → z, i obráceně) jako v posledních 14 dnech; začátek ze skupiny dne
+            const seenSegments = new Map();
+            for (const { day, chain } of rows) {
+                if (!chain) continue;
+                if (groupOf(day).includes(chain.start.kind || (node(chain.start.id) || {}).kind)) days.groupStarts += 1;
+                const ids = nodesOf(chain);
+                const found = [];
+                for (let i = 0; i + 2 < ids.length; i++) {
+                    const triple = ids.slice(i, i + 3);
+                    const earlier = [triple.join('>'), [...triple].reverse().join('>')].map(key => seenSegments.get(key)).find(at => at && dayIndex(day) - dayIndex(at) <= 14);
+                    if (earlier) found.push(`${triple.map(nameOf).join(' → ')} (${earlier})`);
+                    seenSegments.set(triple.join('>'), day);
+                }
+                if (found.length) { days.segmentDays += 1; days.segments += found.length; if (days.segmentExamples.length < 8) days.segmentExamples.push(`${day}: ${found.join('; ')}`); }
+            }
             for (let i = 0; i < rows.length; i++) {
                 const chain = rows[i].chain;
                 if (!chain) continue;
@@ -206,16 +286,23 @@ if (!isMainThread) {
             questions, distinctNodes: nodeUse.size, distinctStarts: new Set(chains.map(row => row.chain.start.id)).size,
             relations: Object.fromEntries(top(relCount, 200)), templates: tplCount.size, domains: Object.fromEntries(top(domainCount, 50)), answerKinds: Object.fromEntries(top(kindCount, 50)),
             domainsPerChain: Math.round(10 * domainsPerChain / n) / 10,
+            domain3: pct(domain3, n), domain4: pct(domain4, n), sameDomainNext: pct(sameDomainPairs, pairs), bioPerChain: r2(bio / n), bioShare: pct(bio, questions), bio3: pct(bio3, n),
+            topicsPerChain: r2(topicsPerChain / n), topicUse: Object.fromEntries(top(topicUse, 50).map(([topic, count]) => [topic, pct(count, n * (Chain.LINKS + 1))])),
+            kinChains, freshQuestions, freshChains: pct(freshChains, n),
             topNodes: top(nodeUse, 25).map(([id, count]) => ({ name: nameOf(id), kind: (node(id) || {}).kind || '', count, share: pct(count, n) })),
             topHubs: top(hubChains, 15).map(([id, count]) => ({ name: nameOf(id), kind: (node(id) || {}).kind || '', chains: count, share: pct(count, n) })),
             hubsPerChain: Math.round(100 * hubsPerChain / n) / 100, maxHubs, chainsHub3: pct(chainsHub3, n), repeatedInChain,
             geoHopsPerChain: Math.round(100 * geoHops / n) / 100, geoPairs, chainsGeo3: pct(chainsGeo3, n),
             trivial, trivialShare: pct(trivial, questions), trivialChains: pct(trivialChains, n),
             free: Object.fromEntries(free), freeTotal: [...free.values()].reduce((a, b) => a + b, 0), freeChains: chains.filter(row => freeAnswers(row.chain).length).length, freeExamples,
-            days: isDaily ? { ...days, sharedWithYesterday: Math.round(100 * days.sharedWithYesterday / Math.max(1, rows.length - 1)) / 100 } : null
+            days: isDaily ? { ...days, groupStarts: pct(days.groupStarts, n), sharedWithYesterday: Math.round(100 * days.sharedWithYesterday / Math.max(1, rows.length - 1)) / 100 } : null
         };
     };
-    const metrics = { label, generated: new Date().toISOString().slice(0, 10), from: FROM, daily: analyse(daily, { daily: true }), practice: analyse(practice, { daily: false }),
+    // Nové vazby v grafu (hran podle vazby) a nové druhy uzlů
+    const newEdges = Object.fromEntries(Chain.RELATIONS.filter(rel => FRESH.has(rel.id)).map(rel => [rel.id, [...graph.edges.get(rel.id).values()].reduce((sum, list) => sum + list.length, 0)]));
+    const newNodes = Object.fromEntries([...Object.keys(Pestrost.KINDS), 'philosopher'].map(kind => [kind, (graph.byKind.get(kind) || []).length]));
+    const metrics = { label, generated: new Date().toISOString().slice(0, 10), from: FROM, days: DAYS, practiceCount: PRACTICE, code: args.codename || path.relative(ROOT, CODE) || '.', newEdges, newNodes,
+        daily: analyse(daily, { daily: true }), practice: analyse(practice, { daily: false }),
         examples: daily.slice(0, 10).filter(row => row.chain).map(row => ({ day: row.day, start: row.chain.start.name, questions: row.chain.questions.map(question => ({
             k: question.k, rel: question.rel, text: question.text, answer: question.to.name, options: question.options.map(option => option.name), explain: question.explain || '' })) })) };
     const stored = fs.existsSync(JSON_FILE) ? JSON.parse(fs.readFileSync(JSON_FILE, 'utf8')) : {};
@@ -224,10 +311,12 @@ if (!isMainThread) {
 
     // --- Zpráva (srovnání štítků before a after, co je k dispozici) ---
     const labels = ['before', 'after'].filter(key => stored[key]);
-    const title = { before: 'Před (původní generátor)', after: 'Po (nový generátor)' };
+    const title = { before: 'Před (kód před pestrostí)', after: 'Po (pestrost, chain-pestrost.js)' };
     const lines = ['# Audit Řetězovky', '', `Vygenerováno skriptem \`node scripts/audit-retezovka.mjs --label=…\` (${labels.map(key => `${key}: ${stored[key].generated}`).join(', ')}).`,
-        `Řetězy dne: ${DAYS} dní od ${FROM} (semínko dne jako v aplikaci), cvičné řetězy: ${PRACTICE} (semínka audit-0 …).`,
-        'Odpovědi zadarmo se počítají nezávisle na generátoru jen z hotového řetězu a z polohy uzlů v grafu (město, stát, muzeum).', ''];
+        ...labels.map(key => `- ${title[key]}: kód z \`${stored[key].code}\`, řetězy dne ${stored[key].days} dní od ${stored[key].from} (semínko dne, témata, položky a pravidla dne jako v aplikaci), cvičné řetězy ${stored[key].practiceCount} (semínka audit-0 …).`),
+        '', 'Odpovědi zadarmo se počítají nezávisle na generátoru jen z hotového řetězu a z polohy uzlů v grafu (město, stát, muzeum).',
+        'Životopisné vazby: rodiště, místo úmrtí, země původu (obousměrně). Příbuzenské prozrazení: osobnost spojená s jinou (nástupce, manžel, rodič, učitel, kapela) a pak otázka na zemi, rodiště či místo úmrtí, které má i ta druhá.',
+        'Starší srovnání původního a nového generátoru (365 dní od 15. 11. 2026) je v historii souboru (commit eb44620).', ''];
     const row = (name, pick) => `| ${name} | ${labels.map(key => pick(stored[key])).join(' | ')} |`;
     const head = `| Ukazatel | ${labels.map(key => title[key]).join(' | ')} |`;
     const rule = `|---|${labels.map(() => '---').join('|')}|`;
@@ -239,6 +328,13 @@ if (!isMainThread) {
         lines.push(row('Čas na řetěz (ms)', s => m(s).msPerChain));
         lines.push(row('Různých vazeb / šablon otázek', s => `${Object.keys(m(s).relations).length} / ${m(s).templates}`));
         lines.push(row('Oborů v řetězu (průměr)', s => m(s).domainsPerChain));
+        lines.push(row('Řetězy s 3+ / 4+ články z jednoho oboru', s => `${m(s).domain3} % / ${m(s).domain4} %`));
+        lines.push(row('Stejný obor ve dvou článcích po sobě', s => `${m(s).sameDomainNext} %`));
+        lines.push(row('Životopisné vazby na řetěz (podíl otázek)', s => `${m(s).bioPerChain} (${m(s).bioShare} %)`));
+        lines.push(row('Řetězy s 3+ životopisnými vazbami', s => `${m(s).bio3} %`));
+        lines.push(row('Témat v řetězu (průměr)', s => m(s).topicsPerChain));
+        lines.push(row('Příbuzenské prozrazení (řetězů)', s => m(s).kinChains));
+        lines.push(row('Nové vazby z chain-pestrost.js (otázek / podíl řetězů)', s => `${m(s).freshQuestions} / ${m(s).freshChains} %`));
         lines.push(row('Různých uzlů / začátků', s => `${m(s).distinctNodes} / ${m(s).distinctStarts}`));
         lines.push(row('Rozcestníků (stát, město) v řetězu: průměr / nejvíc', s => `${m(s).hubsPerChain} / ${m(s).maxHubs}`));
         lines.push(row('Řetězy se 3+ rozcestníky', s => `${m(s).chainsHub3} %`));
@@ -257,6 +353,8 @@ if (!isMainThread) {
             lines.push(row('Dny se stejným jiným uzlem jako v posledních 7 dnech', s => m(s).days.nodeRepeatDays));
             lines.push(row('Stejný začátek do 30 dní', s => m(s).days.startRepeats));
             lines.push(row('Společných uzlů se včerejškem (průměr)', s => m(s).days.sharedWithYesterday));
+            lines.push(row('Dny se stejným úsekem dvou kroků jako v posledních 14 dnech (úseků)', s => `${m(s).days.segmentDays} (${m(s).days.segments})`));
+            lines.push(row('Začátek ze skupiny dne', s => `${m(s).days.groupStarts} %`));
         }
         lines.push('');
         for (const key of labels) {
@@ -265,15 +363,21 @@ if (!isMainThread) {
             lines.push(`- **Obory (podíl otázek):** ${Object.entries(s.domains).map(([d, c]) => `${d} ${pct(c, s.questions)} %`).join(', ')}`);
             lines.push(`- **Vazby:** ${Object.entries(s.relations).map(([r, c]) => `${r} ${c}`).join(', ')}`);
             lines.push(`- **Druhy odpovědí:** ${Object.entries(s.answerKinds).map(([r, c]) => `${r} ${c}`).join(', ')}`);
+            lines.push(`- **Témata (podíl článků včetně začátku):** ${Object.entries(s.topicUse).map(([t, c]) => `${t} ${c} %`).join(', ')}`);
+            if (s.days && s.days.segmentExamples.length) lines.push('- **Opakované úseky do 14 dní:**', ...s.days.segmentExamples.map(text => `  - ${text}`));
             lines.push(`- **Nejčastější rozcestníky (podíl řetězů):** ${s.topHubs.map(h => `${h.name} ${h.share} %`).join(', ') || '–'}`);
             lines.push(`- **Nejčastější uzly:** ${s.topNodes.slice(0, 15).map(h => `${h.name} (${h.count})`).join(', ')}`);
             if (s.freeExamples.length) lines.push('- **Ukázky odpovědí zadarmo:**', ...s.freeExamples.slice(0, 6).map(text => `  - ${text}`));
             lines.push('');
         }
     }
+    if (stored.after && Object.keys(stored.after.newEdges || {}).length) {
+        lines.push('## Nové vazby v grafu (chain-pestrost.js)', '', '| Vazba | Hran |', '|---|---|', ...Object.entries(stored.after.newEdges).map(([rel, count]) => `| ${rel} | ${count} |`), '',
+            `Nové uzly: ${Object.entries(stored.after.newNodes).map(([kind, count]) => `${kind} ${count}`).join(', ')}.`, '');
+    }
     for (const key of labels) {
         lines.push(`## Ukázky řetězů dne: ${title[key]}`, '');
-        for (const example of stored[key].examples.slice(0, 10)) {
+        for (const example of stored[key].examples.slice(0, 5)) {
             lines.push(`### ${example.day}: ${example.start}`, '');
             for (const q of example.questions) lines.push(`${q.k}. ${q.text} → **${q.answer}** _(${q.options.join(' · ')})_${q.explain ? `  \n   ${q.explain}` : ''}`);
             lines.push('');
