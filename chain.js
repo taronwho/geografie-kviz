@@ -11,16 +11,20 @@
 // přetrhne, jednou za hru Záchrana (jiná otázka na stejný článek, za 0 bodů). Kdo má pomůcku Záchrana navíc (zásoba na serveru, blok 37),
 // zachrání po použité Záchraně ještě jeden článek. Cvičná řetězovka: náhodný řetěz bez bodů, statistik a pomůcek.
 // Dny před NEW_FROM staví původní generátor (chain-legacy.js), ať se řetěz dne, který už někdo hrál, nezmění.
+// Od VARIETY_FROM (a v cvičné řetězovce) má graf i uzly a vazby z chain-pestrost.js (filozofové, bitvy a války, Nobelovy ceny, Oscary, literární
+// předlohy, spisovatelé, skladatelé a architekti ve směrech a slozích) a hledání přísnější pravidla: nejvýš tři články z jednoho oboru na všech
+// úrovních, začátek nejdřív ze skupiny dne, nejvýš dvě životopisné vazby, střídání malých skupin uzlů po dnech a žádná otázka, na kterou odpověď
+// plyne z příbuzenské vazby v řetězu. Dřívější dny staví graf i řetěz beze změny (buildGraph s options.variety === false, tests/chain-v3-snapshot.json).
 // U otázky je fotka a krátký zakrytý úvod z Wikipedie o předchozí odpovědi (app.js chainSubject, bez sítě se hraje bez nich), po odpovědi
 // jednovětné vysvětlení vazby. Čistá logika bez DOMu a sítě (graf, řetěz, body, uložený stav, sdílení) a vykreslení obrazovek jako HTML;
 // app.js napojí data témat (loadTopic), server (social.js, blok „21: Řetězovka“ v supabase/schema.sql) a klepnutí.
 // Testy: tests/chain.test.js, tests/e2e-chain.test.js; audit: scripts/audit-retezovka.mjs (reports/retezovka-audit.md).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore);
+    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./chain-pestrost.js') : root.MudrlantChainPestrost);
     if (isNode) module.exports = api;
     else root.MudrlantChain = api;
-})(typeof self !== 'undefined' ? self : this, (core) => {
+})(typeof self !== 'undefined' ? self : this, (core, pestrost) => {
     'use strict';
     // Obrázky (icons/topics/<název>.webp, docs/OBRAZKY.md č. 212–214); vyměnit stačí tady
     const ART = {
@@ -47,6 +51,11 @@
     // Od tohoto dne (pražský čas) staví řetěz dne nový generátor; dřívější dny původní (chain-legacy.js), ať řetěz dne, který už někdo hrál,
     // vyjde všem stejně i po nasazení
     const NEW_FROM = '2026-11-15';
+    // Od tohoto dne (pražský čas) má řetěz dne nové uzly a vazby z chain-pestrost.js a přísnější pravidla hledání; cvičná řetězovka hned.
+    // Datum je jen tady: testy i audit ho čtou z exportu (Chain.VARIETY_FROM)
+    const VARIETY_FROM = '2026-12-10';
+    const varietyDay = (day) => !day || !DAY_PATTERN.test(String(day)) || day >= VARIETY_FROM;
+    const graphOptionsFor = (day) => ({ variety: varietyDay(day) });
     // Témata grafu pro daný den (prázdný den = cvičná řetězovka: všechna)
     const newTopicsDay = (day) => !day || !DAY_PATTERN.test(String(day)) || day >= TOPICS_FROM;
     const sourcesFor = (day) => (newTopicsDay(day) ? SOURCES : SOURCES_V2);
@@ -272,7 +281,9 @@
         { topic: 'chemie', c: 'chemici', kind: 'chemist', many: 'chemiků' },
         // Od TOPICS_FROM (v grafu starších dnů nejsou)
         { topic: 'technika', c: 'vynalezci', kind: 'inventor', many: 'vynálezců a průkopníků techniky' },
-        { topic: 'jidlo', c: 'kuchari', kind: 'chef', many: 'kuchařů a gastronomů' }
+        { topic: 'jidlo', c: 'kuchari', kind: 'chef', many: 'kuchařů a gastronomů' },
+        // Od VARIETY_FROM (chain-pestrost.js)
+        pestrost.PHILOSOPHERS
     ];
     const PERSON_KINDS = new Set(PEOPLE.map(entry => entry.kind));
     const MANY = Object.fromEntries(PEOPLE.map(entry => [entry.kind, entry.many]));
@@ -303,6 +314,8 @@
         country: 'zemepis', city: 'zemepis', region: 'zemepis'
     };
     const DOMAINS = ['architektura', 'hudba', 'literatura', 'umeni', 'film', 'sport', 'historie', 'veda', 'priroda', 'mytologie', 'technika', 'jidlo', 'zemepis'];
+    // Druhy uzlů z chain-pestrost.js (filozof, bitva či válka, Nobelova cena; v grafu jen od VARIETY_FROM)
+    for (const [kind, info] of Object.entries(pestrost.KINDS)) { KIND_LABEL[kind] = info.label; KIND_DOMAIN[kind] = info.domain; }
     // Zeměpisné uzly (rozcestníky): odpověď stát, město nebo region je „zeměpisný skok“ – nejvýš dva v řetězu a nikdy dva po sobě
     const GEO_KINDS = new Set(['country', 'city', 'region']);
     // Hudební díla: 4. pád druhu („Kdo složil operu …?“) a skupina (vážná hudba / píseň / album)
@@ -429,7 +442,10 @@
     // extra = data/retezovka.json (vazby z Wikidat mezi známými položkami: rodiště, manželé, rodiče, učitelé, nástupci, pohoří, endemity)
     // Uzel: { id, kind, name, topic, q, fame (0 = nejznámější v kategorii, 1 = nejméně), sex ('f'), role, desc, continent, country, city
     // (kde uzel je: město stavby, klubu, kapely, rodiště osobnosti), … }; hrany: rel → Map(od → [k]); příchozí: k → [{ rel, from }]
-    const buildGraph = (sources, countries = {}, extra = null) => {
+    // options.variety === false: graf dnů před VARIETY_FROM (bez uzlů a vazeb z chain-pestrost.js); výchozí je nejnovější graf
+    const buildGraph = (sources, countries = {}, extra = null, options = {}) => {
+        const variety = options.variety !== false;
+        const varietyData = (variety && extra && extra.variety) || {};
         const nodes = new Map();
         const byKind = new Map();
         const add = (node) => {
@@ -546,10 +562,11 @@
         // Osobnosti (země původu podle dat; popis nesmí zmiňovat jinou národnost)
         const personByQ = new Map();
         const personByQid = new Map();
-        for (const { topic, c, kind } of PEOPLE) {
+        for (const { topic, c, kind, variety: late } of PEOPLE) {
+            if (late && !variety) continue;
             for (const item of known(topic, c)) {
                 // Vynálezce či kuchař, který už je osobností jiného tématu (Edison mezi fyziky), by jméno zdvojil (vazby podle jména by zmizely)
-                if ((kind === 'inventor' || kind === 'chef') && personByQid.has(item.q)) continue;
+                if ((kind === 'inventor' || kind === 'chef' || kind === 'philosopher') && personByQid.has(item.q)) continue;
                 const f = item.f || {};
                 const country = countryOfName(f.land);
                 const mentioned = nationalitiesIn(`${item.d || ''} ${item.ty || ''}`);
@@ -781,6 +798,9 @@
             }
         }
 
+        // Bitvy a války, Nobelovy ceny, konec směrů a slohů (chain-pestrost.js, od VARIETY_FROM)
+        if (variety) pestrostApi.nodes({ variety: varietyData, add, known, fame, itemsOf, countryByQ, hintsCountry, revealsCountry, countries: byKind.get('country') || [], byKind });
+
         // --- Hrany ---
         const edges = new Map(RELATIONS.map(rel => [rel.id, new Map()]));
         const incoming = new Map();
@@ -822,6 +842,7 @@
         for (const [a, b] of extraEdges.parent || []) { const x = personOf(a); const y = personOf(b); if (x && y && (!x.born || !y.born || y.born > x.born + 12)) { linkSet(x, 'child', y.id); linkSet(y, 'parent', x.id); } }
         for (const [a, b] of extraEdges.teacher || []) { const x = personOf(a); const y = personOf(b); if (x && y) { linkSet(x, 'student', y.id); linkSet(y, 'teacher', x.id); } }
         for (const [a, b] of extraEdges.successor || []) { const x = personOf(a); const y = personOf(b); if (x && y) { linkSet(x, 'successor', y.id); linkSet(y, 'predecessor', x.id); } }
+        if (variety) pestrostApi.links({ variety: varietyData, personOf, linkSet, nodes });
         // Koho zobrazuje obraz či socha (postava mytologie nebo osobnost; název díla ji nesmí prozradit: Zrození Venuše)
         // depictsAlso: na díle je i někdo mimo data (Smrt Sokratova: Sókratés), otázka se proto neptá na hlavní postavu (artwork.alsoOnly)
         for (const [a, d, also] of [...(extraEdges.depicts || []), ...(extraEdges.depictsAlso || []).map(([x, y]) => [x, y, true])]) {
@@ -1022,6 +1043,7 @@
         for (const facility of byKind.get('facility') || []) if (facility.country) pair('facilityCountry', 'countryFacility', facility, node(facility.country));
         // Jídlo a pití: země původu
         for (const food of byKind.get('food') || []) { const country = node(food.country); if (country && fromCountry(country.name)) pair('foodCountry', 'countryFood', food, country); }
+        if (variety) pestrostApi.edges({ variety: varietyData, byKind, nodes, pair, link, personOf, nameIndex, itemsOf });
         // Kdo má dílo se stejným názvem (Requiem, Carmen): u otázky na autora ho nejde nabídnout jako nesprávnou možnost
         const titlesBy = new Map();
         for (const kind of ['music', 'book', 'artwork', 'film', 'character']) {
@@ -1034,7 +1056,17 @@
         // Stupeň uzlu (kolik vazeb k němu vede): uzly s mnoha vazbami jsou rozcestníky (Louvre, The Beatles) a v řetězu dne se střídají
         for (const [id, list] of incoming) { const entry = nodes.get(id); if (entry) entry.degree = new Set(list.map(row => row.from)).size; }
         const edgeSets = new Map([...edges].map(([rel, map]) => [rel, new Map([...map].map(([from, list]) => [from, new Set(list)]))]));
-        return { nodes, byKind, edges, edgeSets, incoming, titlesBy, landmarkByName, cityNames, pools: new Map() };
+        return { nodes, byKind, edges, edgeSets, incoming, titlesBy, landmarkByName, cityNames, pools: new Map(), variety, inputs: { sources, countries, extra } };
+    };
+    // Graf s pravidly daného dne: dny před VARIETY_FROM mají graf bez pestrosti (postaví se jednou ze stejných dat a pamatuje se u grafu)
+    const graphVariant = (graph, wanted) => {
+        if (!graph || Boolean(graph.variety) === Boolean(wanted)) return graph;
+        if (!graph.other) {
+            const { sources, countries, extra } = graph.inputs;
+            graph.other = buildGraph(sources, countries, extra, { variety: Boolean(wanted) });
+            graph.other.other = graph;
+        }
+        return graph.other;
     };
 
     // --- Vazby: otázky (2–4 znění), vysvětlení po odpovědi, kdo smí být nesprávnou možností ---
@@ -1110,6 +1142,7 @@
     const FEMALE_LABEL = { composer: 'skladatelka', musician: 'hudebnice', writer: 'spisovatelka', artist: 'výtvarnice', architect: 'architektka', director: 'režisérka', actor: 'herečka',
         athlete: 'sportovkyně', ruler: 'panovnice', statesman: 'státnice', figure: 'osobnost', physicist: 'fyzička', astronomer: 'astronomka', chemist: 'chemička',
         inventor: 'vynálezkyně', chef: 'kuchařka' };
+    for (const [kind, info] of Object.entries(pestrost.KINDS)) if (info.female) FEMALE_LABEL[kind] = info.female;
     const personRole = (node) => (node.role && node.role !== KIND_LABEL[node.kind] ? node.role : node.sex === 'f' ? FEMALE_LABEL[node.kind] || 'osobnost' : KIND_LABEL[node.kind] || 'osobnost');
     // Stavba v otázce: „stavba Allianz Arena“, ale jen „Katedrála svatého Izáka“ (název už říká, co je zač)
     const buildingName = (node) => (BUILDING_WORDS.test(norm(node.name)) ? node.name : `stavba ${node.name}`);
@@ -1124,6 +1157,9 @@
     // mohla odpověď ukázat (fotka města se stavbou, obal alba se jménem kapely, hráč v dresu klubu), key(b, a): podskupina kandidátů }
     const linked = (graph, rel, a, x) => { const set = graph.edgeSets.get(rel).get(a.id); return Boolean(set && set.has(x.id)); };
     const PEOPLE_AND_BANDS = [...PERSON_KINDS, 'band'];
+    // Vazby z chain-pestrost.js (since: true, jen v grafu od VARIETY_FROM); nearDuplicate je definovaná níž, volá se až při stavbě grafu
+    const pestrostApi = pestrost.create({ she, low, cap, norm, reveals, samePrefix, kindOf, linkOf, yearNote, inCountry, personRole, MANY, STYLE_IN,
+        nearDuplicate: (x, y, person) => nearDuplicate(x, y, person) });
     const RELATIONS = [
         // Stavby
         { id: 'landmarkCity', from: ['landmark'], to: ['city'], ask: (a) => [`Ve kterém městě stojí ${landmarkSubject(a)}?`, `Ve kterém městě najdeš stavbu ${a.name}?`],
@@ -1382,13 +1418,15 @@
             explain: (a, b) => `${cap(a.typeWord)} ${a.name} pochází ${fromWord(b)}.`, pool: (b, graph) => kindOf(graph, 'country'), fits: (a, x) => x.id === a.country || (a.nations || []).includes(x.name) },
         { id: 'countryFood', since: TOPICS_FROM, from: ['country'], to: ['food'], ask: (a, b) => [`${FOOD_GROUPS[b.group][1]} pochází ${fromCountry(a.name)}?`],
             explain: (a, b) => `${cap(b.typeWord)} ${b.name} pochází ${fromWord(a)}.`, pool: (b, graph) => kindOf(graph, 'food'), key: (b) => b.group,
-            fits: (a, x) => x.country === a.id || (x.nations || []).includes(a.name) || revealsCountry(x.name, a.name) }
+            fits: (a, x) => x.country === a.id || (x.nations || []).includes(a.name) || revealsCountry(x.name, a.name) },
+        ...pestrostApi.relations
     ];
     const RELATION_BY_ID = new Map(RELATIONS.map(rel => [rel.id, rel]));
     const RELATIONS_FROM = new Map();
     for (const rel of RELATIONS) for (const kind of rel.from) { if (!RELATIONS_FROM.has(kind)) RELATIONS_FROM.set(kind, []); RELATIONS_FROM.get(kind).push(rel); }
     // Obor otázky: obor odpovědi, u zeměpisné odpovědi (stát, město, region) obor toho, na co se ptá
-    const domainOf = (a, b) => (GEO_KINDS.has(b.kind) ? KIND_DOMAIN[a.kind] : KIND_DOMAIN[b.kind]) || 'zemepis';
+    // (uzel může mít vlastní obor: Nobelova cena za literaturu patří k literatuře)
+    const domainOf = (a, b) => (GEO_KINDS.has(b.kind) ? a.domain || KIND_DOMAIN[a.kind] : b.domain || KIND_DOMAIN[b.kind]) || 'zemepis';
     const FAMILY = Object.fromEntries(RELATIONS.map(rel => [rel.id, KIND_DOMAIN[rel.to.find(kind => !GEO_KINDS.has(kind))] || KIND_DOMAIN[rel.from[0]] || 'zemepis']));
 
     // --- Možnosti ---
@@ -1587,6 +1625,7 @@
     // Kolikrát smí být druh uzlu v řetězu: stát nejvýš jednou, město dvakrát (zeměpisné skoky jsou nejvýš dva), skupinové uzly (sloh, směr,
     // olympiáda, historický stát, stadion) jednou
     const KIND_MAX = { country: 1, city: 2, region: 1, landmark: 2, artwork: 1, style: 1, movement: 1, games: 1, realm: 1, stadium: 1, period: 2 };
+    for (const [kind, info] of Object.entries(pestrost.KINDS)) { FAME_LIMIT[kind] = info.fame; if (info.max) KIND_MAX[kind] = info.max; }
     const MAX_GEO = 2;
     // Obory, kterých je v grafu málo vazeb (mytologie, příroda, literatura, věda), dostanou při výběru přednost, stavby a slohy (vazeb nejvíc) méně
     const DOMAIN_BOOST = { architektura: -0.9, zemepis: 0, hudba: 0.3, literatura: 0.6, umeni: 0, film: 0.3, sport: 0, historie: 0.3, veda: 0.5, priroda: 0.6, mytologie: 0.8, technika: 0.5, jidlo: 1.2 };
@@ -1596,6 +1635,7 @@
         personBorn: 'born', cityBorn: 'born', personDied: 'died', cityDied: 'died', teacherOf: 'teacher', studentOf: 'teacher', successor: 'succession', predecessor: 'succession',
         spouse: 'family', parentOf: 'family', childOf: 'family', artDepicts: 'depicts', depictedIn: 'depicts', athleteClub: 'team', clubAthlete: 'team',
         companyCountry: 'made', countryCompany: 'made', foodCountry: 'made', countryFood: 'made', facilityCountry: 'made', countryFacility: 'made' };
+    Object.assign(REL_GROUP, pestrostApi.REL_GROUP);
     // Začátek řetězu: slavná stavba, dílo, osobnost, těleso… (začátek se jen ukáže, otázka na něj není); začátky se po dnech střídají po oborech
     // (dny před TOPICS_FROM se střídají po deseti skupinách START_GROUPS_V2, od TOPICS_FROM přibude technika a jídlo)
     const START_GROUPS_V2 = [['landmark'], ['music', 'band', 'composer', 'musician'], ['book', 'writer', 'character'], ['artwork', 'artist'], ['film', 'director', 'actor'],
@@ -1604,10 +1644,14 @@
     // (jedna skupina navíc: 11 skupin se nepotká s osmidenním a třídenním střídáním rozcestníků, takže se den skupiny nepotká se stejným
     // „rozvrhem“ rozcestníků a řetěz se neopakuje)
     const START_GROUPS = [...START_GROUPS_V2, ['company', 'product', 'inventor', 'facility', 'food', 'chef']];
+    // Od VARIETY_FROM i filozofové (literatura) a bitvy (historie)
+    const START_GROUPS_V3 = START_GROUPS.map(group => (group.includes('writer') ? [...group, 'philosopher'] : group.includes('ruler') ? [...group, 'battle']
+        : group.includes('physicist') ? [...group, 'prize'] : group));
     // Jídlo, kuchař a technická stavba mají jen vazbu na stát (jinou data nemají): začínají řetěz otázkou na zemi původu, jinak by mohly být
     // jen jeho posledním článkem
     const ONE_LINK_STARTS = new Set(['food', 'chef', 'facility']);
     const START_KINDS = START_GROUPS.flat();
+    const START_KINDS_V3 = START_GROUPS_V3.flat();
     const edgesFrom = (graph, node) => (RELATIONS_FROM.get(node.kind) || [])
         .flatMap(rel => (graph.edges.get(rel.id).get(node.id) || []).map(to => ({ rel: rel.id, to: graph.nodes.get(to) })));
     // Kde uzel je (město, stát, muzeum, pohoří, rodiště, endemit) i s obaly (město → stát): co hráč ví, když zná uzel a jeho polohu
@@ -1638,31 +1682,54 @@
         { breadth: 14, domainMax: 5, hubs: 'loose', start: 14, fame: 2.2, starts: 300, budget: 3 },
         { breadth: 14, domainMax: 5, hubs: 'any', start: 1, fame: 1.8, free: true }
     ];
+    // Úrovně od VARIETY_FROM: nejvýš tři články z oboru na všech úrovních (nouzová úroveň povolí rozcestníky kdykoli, volnější známost a vazbu
+    // dvakrát). Každá úroveň se nejdřív zkusí jen se začátky ze skupiny dne (group), až pak se všemi (generate).
+    const LEVELS_V3 = [
+        { breadth: 8, domainMax: 3, hubs: 'strict', start: 30, fame: 1.2, rest: true },
+        { breadth: 12, domainMax: 3, hubs: 'strict', start: 14, fame: 1.6, starts: 120, rest: true },
+        { breadth: 16, domainMax: 3, hubs: 'strict', start: 14, fame: 2.2, starts: 300, budget: 4 },
+        { breadth: 16, domainMax: 3, hubs: 'strict', start: 7, fame: 2.6, starts: 300, budget: 4, free: true },
+        { breadth: 14, domainMax: 3, hubs: 'loose', start: 7, fame: 2.2, starts: 300, budget: 3 },
+        { breadth: 16, domainMax: 3, hubs: 'loose', start: 1, fame: 2.6, starts: 300, budget: 4, free: true },
+        { breadth: 16, domainMax: 3, hubs: 'loose', start: 1, fame: 2.6, starts: 300, budget: 4, free: true, rotate: false },
+        { breadth: 16, domainMax: 3, hubs: 'any', start: 1, fame: 2.6, starts: 300, budget: 3, free: true }
+    ];
+    const levelsFor = (graph) => (graph && graph.variety ? LEVELS_V3 : LEVELS);
     const EMPTY = new Set();
-    const search = (graph, { seed, links, practice, budget, level, day }) => {
-        const rules = LEVELS[level];
+    const search = (graph, { seed, links, practice, budget, level, day, group: groupOnly = false }) => {
+        // v3: graf od VARIETY_FROM (a cvičný) – nové vazby i pravidla (strop životopisných vazeb, střídání malých skupin, příbuzenské prozrazení)
+        const v3 = Boolean(graph.variety);
+        const rules = levelsFor(graph)[level];
         const scale = rules.fame * (practice ? 1.3 : 1);
-        const rng = seededRandom(level ? `${seed}:${level}` : seed);
+        const rng = seededRandom(groupOnly ? `${seed}:skupina:${level}` : level ? `${seed}:${level}` : seed);
         const dn = practice || !day ? null : dayIndex(day);
         const slot = (node, period, salt) => ((dn + hash32(`${salt}|${node.id}`)) % period + period) % period;
         const available = (node) => {
             if (dn === null) return true;
             const period = hubPeriod(node);
-            if (period) return rules.hubs === 'strict' || (rules.hubs === 'loose' && (node.degree || 0) >= 12) ? slot(node, period, 'hub') === 0 : true;
+            // v3: nezeměpisné rozcestníky (Elon Musk, Kurt Cobain, Louvre) jen jeden den z HUB_PERIOD
+            const every = v3 && period && !GEO_KINDS.has(node.kind) ? Math.max(period, pestrost.HUB_PERIOD) : period;
+            if (period) return rules.hubs === 'strict' || (rules.hubs === 'loose' && (node.degree || 0) >= 12) ? slot(node, every, 'hub') === 0 : true;
+            // Malé skupiny (směr, sloh, klub, cena, muzeum) jen jeden den z ROTATE_PERIOD, ať se tytéž dvojice článků nevracejí
+            if (v3 && rules.hubs !== 'any' && rules.rotate !== false && pestrost.rotates(node) && slot(node, pestrost.ROTATE_PERIOD, 'kolo') !== 0) return false;
             return !rules.rest || (node.degree || 0) < 2 || slot(node, 3, 'rest') !== 0;
         };
         // (jídlo, kuchař a technická stavba začínají jen ve dni své skupiny – starts – a jen se státem, který je ten den k dispozici: stačí
         // jim tedy každý čtvrtý den místo jednoho z rules.start)
-        const startOk = (node) => dn === null || rules.start <= 1 || slot(node, ONE_LINK_STARTS.has(node.kind) ? Math.min(4, rules.start) : rules.start, 'start') === 0;
+        // v3: skupina dne se vrací po 11 dnech, takže začátek ze skupiny smí jen jeden den z aspoň dvou (stejný začátek nejdřív za 22 dní);
+        // začátek mimo skupinu jen jeden den z aspoň 15 (nouzová úroveň hubs 'any' beze změny, ať se řetěz postaví vždy)
+        const startEvery = v3 && rules.hubs !== 'any' ? Math.max(groupOnly ? 2 : 15, rules.start) : rules.start;
+        const startOk = (node) => dn === null || startEvery <= 1 || slot(node, ONE_LINK_STARTS.has(node.kind) ? Math.min(4, startEvery) : startEvery, 'start') === 0;
         // Chuť řetězu: každý řetěz má jiné oblíbené vazby (jeden den víc staveb, jiný víc hudby), ať se dny neopakují
         // (vazby přidané později – since – berou chuť ze semínka mimo náhodu dne, ať se pořadí náhody u starších dnů nezmění)
         const taste = new Map(RELATIONS.map(rel => [rel.id, rel.since ? hash32(`${seed}|chut|${rel.id}`) / 4294967296 : rng()]));
-        const startGroups = newTopicsDay(day) ? START_GROUPS : START_GROUPS_V2;
+        const startGroups = v3 ? START_GROUPS_V3 : newTopicsDay(day) ? START_GROUPS : START_GROUPS_V2;
         const groupIndex = dn === null ? hash32(`${seed}|skupina`) % startGroups.length : ((dn % startGroups.length) + startGroups.length) % startGroups.length;
         const group = startGroups[groupIndex];
         const startable = (kind) => kindOf(graph, kind).filter(node => !node.shared && available(node) && startOk(node) && node.fame <= (FAME_LIMIT[node.kind] || 0.3) * (practice ? 1 : 0.9) * rules.fame
             && edgesFrom(graph, node).length >= (ONE_LINK_STARTS.has(node.kind) ? 1 : 2));
-        const starts = [...shuffle(group.flatMap(startable), rng).slice(0, 30), ...shuffle(START_KINDS.filter(kind => !group.includes(kind) && !ONE_LINK_STARTS.has(kind)).flatMap(startable), rng)];
+        const starts = groupOnly ? shuffle(group.flatMap(startable), rng)
+            : [...shuffle(group.flatMap(startable), rng).slice(0, 30), ...shuffle((v3 ? START_KINDS_V3 : START_KINDS).filter(kind => !group.includes(kind) && !ONE_LINK_STARTS.has(kind)).flatMap(startable), rng)];
         let left = budget;
         const questions = [];
         const used = new Set();
@@ -1672,6 +1739,8 @@
         const groups = new Map();
         const domains = new Map();
         const known = new Map(); // uzel → místa, kde podle dřívějších článků je (i s obaly)
+        const kin = new Map(); // uzel → osobnosti, se kterými ho řetěz spojil příbuzenskou vazbou (v3)
+        let bio = 0;
         const shown = new Map(); // možnosti dřívějších otázek (počet)
         const texts = []; // texty a vysvětlení dřívějších otázek (bez diakritiky)
         let geo = 0;
@@ -1712,6 +1781,9 @@
             for (const rel of RELATIONS_FROM.get(node.kind) || []) {
                 const list = graph.edges.get(rel.id).get(node.id);
                 if (!list || (rels.get(rel.id) || 0) >= (rules.free ? 2 : 1) || (REL_GROUP[rel.id] && (groups.get(REL_GROUP[rel.id]) || 0) >= 1)) continue;
+                // Nejvýš dvě životopisné vazby (rodiště, místo úmrtí, země původu)
+                if (v3 && pestrost.BIO_RELS.has(rel.id) && bio >= pestrost.BIO_MAX) continue;
+                const kinOf = v3 && pestrost.ORIGIN_RELS.has(rel.id) ? (kin.get(node.id) || []).map(id => graph.nodes.get(id)) : [];
                 for (const id of list) {
                     const to = graph.nodes.get(id);
                     if (!to || used.has(to.id) || (to.q && usedQ.has(to.q)) || to.noLinks) continue;
@@ -1725,6 +1797,8 @@
                     // Odpověď zadarmo: plyne z toho, co dřívější články o uzlu prozradily (stavba v Londýně → ve Spojeném království),
                     // byla mezi možnostmi dřívější otázky nebo stojí v jejím textu či vysvětlení
                     if (knownHere.has(to.id) || shown.has(to.id) || named(to)) continue;
+                    // Odpověď plyne z příbuzenské vazby (Roosevelt → Truman → „Ze které země pochází Truman?“: stejná země jako Roosevelt)
+                    if (kinOf.some(person => pestrost.sharesOrigin(person, to, linkOf))) continue;
                     const weight = rng() + 1.2 * taste.get(rel.id) + 1.4 * hash32(`${seed}|${to.id}`) / 4294967296 + (DOMAIN_BOOST[domain] || 0)
                         + ((domains.get(domain) || 0) ? -1.5 * (domains.get(domain) || 0) : 1.4) + ((kinds.get(to.kind) || 0) ? -0.3 : 0.3) - 0.6 * to.fame - (isGeo ? 0.9 : 0) - (!isGeo && isHub(to) ? 0.4 : 0)
                         // Řetěz dne: každý uzel má „svůj“ den ze tří, jinak ustoupí (ať se oblíbené mosty jako Stará národní galerie neopakují)
@@ -1752,11 +1826,17 @@
                 if (containersOf(graph, to).includes(node.id)) learned.push(...learn(to.id, node.id));
                 used.add(to.id); if (to.q) usedQ.add(to.q); questions.push(question);
                 bump(kinds, to.kind, 1); bump(rels, rel, 1); bump(domains, domain, 1); if (REL_GROUP[rel]) bump(groups, REL_GROUP[rel], 1); if (isGeo) geo += 1;
+                const isBio = v3 && pestrost.BIO_RELS.has(rel);
+                if (isBio) bio += 1;
+                const kinBefore = kin.get(to.id);
+                if (v3 && pestrost.KIN_RELS.has(rel)) kin.set(to.id, [...new Set([...(kinBefore || []), node.id, ...(kin.get(node.id) || [])])]);
                 question.options.forEach(option => bump(shown, option.id, 1));
                 texts.push(` ${norm(question.text)} `, ` ${norm(question.explain)} `);
                 if (walk(to)) return true;
                 used.delete(to.id); if (to.q) usedQ.delete(to.q); questions.pop();
                 bump(kinds, to.kind, -1); bump(rels, rel, -1); bump(domains, domain, -1); if (REL_GROUP[rel]) bump(groups, REL_GROUP[rel], -1); if (isGeo) geo -= 1;
+                if (isBio) bio -= 1;
+                if (kinBefore) kin.set(to.id, kinBefore); else kin.delete(to.id);
                 question.options.forEach(option => { bump(shown, option.id, -1); if (!shown.get(option.id)) shown.delete(option.id); });
                 texts.length -= 2;
                 for (const [thing, id] of learned) known.get(thing).delete(id);
@@ -1769,6 +1849,7 @@
         for (const start of starts.slice(0, rules.starts || 60)) {
             if (total <= 0) break;
             used.clear(); usedQ.clear(); kinds.clear(); rels.clear(); groups.clear(); domains.clear(); known.clear(); shown.clear(); questions.length = 0; texts.length = 0; geo = 0;
+            kin.clear(); bio = 0;
             used.add(start.id);
             if (start.q) usedQ.add(start.q);
             kinds.set(start.kind, 1);
@@ -1781,7 +1862,23 @@
         return null;
     };
     const generate = (graph, { seed, links = LINKS, practice = false, budget = 400, day = '' } = {}) => {
-        for (let level = 0; level < LEVELS.length; level++) {
+        const levels = levelsFor(graph);
+        // Od VARIETY_FROM: nejdřív všechny úrovně (kromě nouzové, která nestřídá rozcestníky) jen se začátky ze skupiny dne, pak se všemi
+        // začátky; nouzová úroveň stejně (skupina dne, pak všechny)
+        if (graph && graph.variety) {
+            // (úrovně bez střídání malých skupin a rozcestníků – rotate: false a hubs 'any' – až po všech ostatních)
+            const last = levels.findIndex(rules => rules.rotate === false || rules.hubs === 'any');
+            for (const [from, to] of [[0, last], [last, levels.length]]) {
+                for (const group of [true, false]) {
+                    for (let level = from; level < to; level++) {
+                        const chain = search(graph, { seed, links, practice, budget, level, day, group });
+                        if (chain) return chain;
+                    }
+                }
+            }
+            return null;
+        }
+        for (let level = 0; level < levels.length; level++) {
             const chain = search(graph, { seed, links, practice, budget, level, day });
             if (chain) return chain;
         }
@@ -1791,8 +1888,9 @@
     // Řetěz dne: jen ze semínka dne a dat (bez ohledu na předchozí dny, ať vyjde všem stejně a nezávisí na tom, kdy kdo hrál); rozcestníky se po
     // dnech střídají (search: hubs). Dny před NEW_FROM staví původní generátor (chain-legacy.js), viz legacyDailyChain a ovladač.
     const isLegacyDay = (day) => isDay(day) && day < NEW_FROM;
-    const dailyChain = (graph, day) => generate(graph, { seed: seedFor(day), day });
-    const practiceChain = (graph, seed) => generate(graph, { seed: `mudrlant-retezovka-cvicna-${seed}`, practice: true });
+    // (graf se přepne na variantu dne: dny před VARIETY_FROM bez pestrosti, cvičná řetězovka s ní)
+    const dailyChain = (graph, day) => generate(graphVariant(graph, varietyDay(day)), { seed: seedFor(day), day });
+    const practiceChain = (graph, seed) => generate(graphVariant(graph, true), { seed: `mudrlant-retezovka-cvicna-${seed}`, practice: true });
     // Původní generátor (zmrazená kopie v chain-legacy.js) pro dny před NEW_FROM; v prohlížeči ho načte ovladač, v Node require
     let legacyModule = null;
     const legacy = () => {
@@ -2034,6 +2132,7 @@
         mineral: 'pickaxe', period: 'hourglass', breed: 'paw-print', species: 'leaf', style: 'building', movement: 'palette',
         inventor: 'cog', company: 'factory', product: 'cpu', facility: 'plane', food: 'utensils', chef: 'chef-hat'
     };
+    for (const [kind, info] of Object.entries(pestrost.KINDS)) KIND_ICON[kind] = info.icon;
     const iconFor = (kind) => KIND_ICON[kind] || 'sparkles';
 
     // Řetěz z obrázků článků (č. 213 a 214), opravdu provlečený: liché články mají velký otvor (icons/retez/celem), sudé jsou tenké
@@ -2414,10 +2513,11 @@
             return sourcesPromise.then(([loaded, countries, extra]) => {
                 const contexts = loaded.slice(0, topics.length);
                 const lists = contexts.map(ctx => (core.itemsAsOf ? core.itemsAsOf(ctx.items, day) : ctx.items));
-                const key = `${topics.length}:${lists.map(listId).join(',')}`;
+                // (graf dnů před VARIETY_FROM je bez pestrosti; cvičná řetězovka si variantu s pestrostí postaví sama, practiceChain)
+                const key = `${varietyDay(day) ? 'p' : 's'}:${topics.length}:${lists.map(listId).join(',')}`;
                 if (!graphs.has(key)) {
                     const started = perfNow();
-                    graphs.set(key, buildGraph(Object.fromEntries(lists.map((items, i) => [topics[i], items])), countries, extra));
+                    graphs.set(key, buildGraph(Object.fromEntries(lists.map((items, i) => [topics[i], items])), countries, extra, graphOptionsFor(day)));
                     perfSpan('graf', started);
                 }
                 return graphs.get(key);
@@ -2926,7 +3026,7 @@
     };
 
     return {
-        ART, LINKS, MAX_SCORE, KEY, SOURCES, EXTRA_FILE, NEW_FROM, XP_PER_POINT, FULL_XP, COUNTRY_WORDS, MUSEUMS, RELATIONS, RELATION_BY_ID, FAMILY, KIND_LABEL, KIND_DOMAIN, DOMAINS, GEO_KINDS,
+        ART, LINKS, MAX_SCORE, KEY, SOURCES, EXTRA_FILE, NEW_FROM, VARIETY_FROM, varietyDay, graphOptionsFor, graphVariant, LEVELS_V3, levelsFor, START_GROUPS_V3, XP_PER_POINT, FULL_XP, COUNTRY_WORDS, MUSEUMS, RELATIONS, RELATION_BY_ID, FAMILY, KIND_LABEL, KIND_DOMAIN, DOMAINS, GEO_KINDS,
         MAX_GEO, KIND_MAX, LEVELS, isHub, hubPeriod, containersOf, domainOf,
         isDay, addDays, pragueDay, formatDay, pointsWord, linksWord, playersWord, hash32, seededRandom, shuffle, seedFor,
         fromCountry, inCountry, ofCountry, nationalitiesIn, buildGraph, buildQuestion, buildRescue, rescueOptions, pickDistractors, generate, dailyChain, practiceChain, edgesFrom, chainIds,

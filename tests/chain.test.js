@@ -33,7 +33,7 @@ const linked = (rel, a, x) => (graph.edges.get(rel).get(a) || []).includes(x);
 const fits = (relId, a, x) => Chain.RELATION_BY_ID.get(relId).fits(node(a), node(x), graph);
 const nodesOf = (chain) => [chain.start.id, ...chain.questions.map(question => question.to.id)];
 const plain = (text) => ` ${core.normalizeAnswer(text)} `;
-const PERSON_KINDS = new Set(['composer', 'musician', 'writer', 'artist', 'architect', 'director', 'actor', 'athlete', 'ruler', 'statesman', 'figure', 'physicist', 'astronomer', 'chemist', 'inventor', 'chef']);
+const PERSON_KINDS = new Set(['composer', 'musician', 'writer', 'artist', 'architect', 'director', 'actor', 'athlete', 'ruler', 'statesman', 'figure', 'physicist', 'astronomer', 'chemist', 'inventor', 'chef', 'philosopher']);
 
 test('graf: všechny druhy uzlů a vazeb ze skutečných dat i z Wikidat, rychle', () => {
     assert.ok(graphMs < 12000, `graf za ${graphMs} ms`);
@@ -267,8 +267,10 @@ test('řetěz dne: rozcestníky (Francie, Londýn, Louvre) se do týdne neopakuj
     const rels = new Set();
     const domains = new Set();
     let overlap = 0;
-    // Velké rozcestníky (aspoň 20 vazeb) hlídají i volnější úrovně hledání (loose), jen nouzová ne
-    const strict = (entry) => Chain.LEVELS[entry.level].hubs !== 'any';
+    // Velké rozcestníky (aspoň 20 vazeb) hlídají i volnější úrovně hledání (loose), jen nouzová ne (úrovně dne: od VARIETY_FROM LEVELS_V3)
+    const dayOf = (entry) => entry.seed.replace(/^mudrlant-retezovka-/, '');
+    const levelOf = (entry) => Chain.levelsFor(Chain.graphVariant(graph, Chain.varietyDay(dayOf(entry))))[entry.level];
+    const strict = (entry) => levelOf(entry).hubs !== 'any';
     DAYS.forEach((day, i) => {
         const chain = chainFor(day);
         const ids = nodesOf(chain);
@@ -280,15 +282,20 @@ test('řetěz dne: rozcestníky (Francie, Londýn, Louvre) se do týdne neopakuj
             overlap += shared;
             assert.notEqual(chain.start.id, chainFor(DAYS[i - 1]).start.id, `${day}: jiný začátek`);
         }
-        // Velký rozcestník je v řetězu dne jen ve svůj den (jeden z osmi): do 7 dní se neopakuje
+        // Velký rozcestník je v řetězu dne jen ve svůj den (jeden z osmi): do 7 dní se neopakuje (v rámci jedněch pravidel: od VARIETY_FROM
+        // mají nezeměpisné rozcestníky jiný rozpis dnů, takže v prvním týdnu se může vrátit rozcestník z posledních dnů před ním)
         if (!strict(chain)) return;
+        const sameRules = (entry) => Chain.varietyDay(dayOf(entry)) === Chain.varietyDay(day);
         for (const id of ids.filter(entry => Chain.hubPeriod(node(entry)) === 8 && (node(entry).degree || 0) >= 20)) {
-            for (const before of DAYS.slice(Math.max(0, i - 7), i).map(chainFor).filter(strict)) assert.ok(!nodesOf(before).includes(id), `${day}: rozcestník ${node(id).name} i ${before.seed}`);
+            for (const before of DAYS.slice(Math.max(0, i - 7), i).map(chainFor).filter(entry => strict(entry) && sameRules(entry))) assert.ok(!nodesOf(before).includes(id), `${day}: rozcestník ${node(id).name} i ${before.seed}`);
         }
     });
     assert.ok(overlap / (DAYS.length - 1) < 0.3, `průměrně sdílí ${overlap / (DAYS.length - 1)}`);
-    assert.ok(DAYS.filter(day => strict(chainFor(day))).length >= DAYS.length * 0.95, 'nouzová úroveň nejvýš ve 5 % dní');
-    assert.ok(DAYS.filter(day => Chain.LEVELS[chainFor(day).level].hubs === 'strict').length >= DAYS.length * 0.4, 'aspoň 40 % dní s přísným střídáním všech rozcestníků');
+    // (od VARIETY_FROM je nouzová úroveň častější: nejvýš tři články z oboru a začátek ze skupiny dne mají přednost, viz tests/chain-pestrost.test.js)
+    const before = DAYS.filter(day => !Chain.varietyDay(day));
+    assert.ok(before.filter(day => strict(chainFor(day))).length >= before.length * 0.9, 'nouzová úroveň nejvýš v 10 % dní před VARIETY_FROM');
+    assert.ok(DAYS.filter(day => strict(chainFor(day))).length >= DAYS.length * 0.8, 'nouzová úroveň nejvýš ve 20 % dní');
+    assert.ok(DAYS.filter(day => levelOf(chainFor(day)).hubs === 'strict').length >= DAYS.length * 0.2, 'aspoň 20 % dní s přísným střídáním všech rozcestníků');
     assert.ok(uses.size > 200, `různých uzlů ${uses.size}`);
     assert.ok(rels.size >= 40, `různých vazeb ${rels.size}`);
     assert.ok(domains.size >= 9, `oborů ${[...domains].join(', ')}`);

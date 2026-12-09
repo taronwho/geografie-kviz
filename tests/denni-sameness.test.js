@@ -108,7 +108,7 @@ test('stejnost: změna úrovní známosti (geologické věky) platí až od 17. 
     }
 });
 
-test('stejnost: Řetězovka dne je pro dva hráče s vlastními kopiemi dat stejná (i den před změnou úrovní a první den s Technikou a Jídlem)', () => {
+test('stejnost: Řetězovka dne je pro dva hráče s vlastními kopiemi dat stejná (i den před změnou úrovní, první den s Technikou a Jídlem a první den s pestrostí)', () => {
     const chainFor = (data, day) => {
         const sources = Object.fromEntries(Chain.sourcesFor(day).map(id => [id, core.itemsAsOf(data[id], day)]));
         const graph = Chain.buildGraph(sources, countries, extra);
@@ -117,7 +117,7 @@ test('stejnost: Řetězovka dne je pro dva hráče s vlastními kopiemi dat stej
     };
     const first = playerData();
     const second = playerData();
-    for (const day of ['2026-11-16', '2026-11-17', Chain.TOPICS_FROM]) {
+    for (const day of ['2026-11-16', '2026-11-17', Chain.TOPICS_FROM, Chain.VARIETY_FROM]) {
         const a = chainFor(first, day);
         assert.ok(a && a.length === Chain.LINKS + 1, day);
         assert.deepEqual(chainFor(second, day), a, day);
