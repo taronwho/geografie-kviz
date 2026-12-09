@@ -11,7 +11,7 @@
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
-        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView
+        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
@@ -108,7 +108,8 @@
         if (!c || !isReadySp(c.sp || 'sycek')) return null;
         if (c.hatched && !c.sp) return null;
         if (c.hatched && !young && !(growth(c) >= growOf(c.sp)[5])) return null;
-        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk']) delete c[key];
+        // Rozpracované přejmenování (nz) zůstává starému majiteli; jméno a rodné jméno jdou s tvorem (blok 68)
+        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'nz']) delete c[key];
         c.end = ''; c.endDay = ''; c.endCare = '';
         return c;
     };
@@ -796,7 +797,8 @@
     };
     // Koupě nebo vyhraná dražba (až po potvrzení serveru): platba do state.bz[<id nabídky>] a tvor pod klíčem burzak|<id nabídky> (vejce
     // do skladu, dospělý do lesa, mladý tvor do volného hnízda, jinak čeká u babičky; dr = dnes, od = prodávající), karta do Sbírky karet
-    // pod klíčem burza|<id>, balíček karet od Mudrlanta (kind 'pack', nest-balicky.js) mezi balíčky v Hnízdě. Podruhé nic.
+    // pod klíčem burza|<id>, balíček karet od Mudrlanta (kind 'pack', nest-balicky.js) mezi balíčky v Hnízdě, balíček věcí od Mudrlanta
+    // (kind 'balicek', blok 68, nest-mudrlant.js boxMarketIn) rozbalený do Hnízda (got a box pro okno rozbalení). Podruhé nic.
     // row = { id, kind, mode, creature, payload, price, seller }
     const marketBuy = (input, row, today, now = Date.now()) => {
         const mid = String((row && row.id) || '').toLowerCase();
@@ -805,6 +807,7 @@
         if (!price) return fail(input, 'Nabídku se nepodařilo přečíst.');
         let got;
         if (row.kind === 'pack') got = packMarketIn(input, row, today);
+        else if (row.kind === 'balicek') got = boxMarketIn(input, row, today, now);
         else if (row.kind === 'karta') {
             const key = `burzak|${mid}`;
             if (has(input.g, key)) got = { state: input, ok: true, id: '', fresh: false };
@@ -818,9 +821,8 @@
                 got = { state, ok: true, id: '', fresh: true, card: `burza|${mid}` };
             }
         } else {
-            // Jméno od cizího hráče se nepřebírá (nový majitel tvora pojmenuje sám)
-            const payload = isObject(row.payload) && isObject(row.payload.c) ? { ...row.payload, c: { ...row.payload.c, name: '', nameAt: 0 } } : row.payload;
-            got = receive(input, { id: mid, from: row.seller, creature: row.creature, payload, young: true }, today, now, 'burzak', '');
+            // Jméno od jiného majitele jde s tvorem (blok 68); tvor bez jména (starší nabídka) dostane jméno od nového majitele
+            got = receive(input, { id: mid, from: row.seller, creature: row.creature, payload: row.payload, young: true }, today, now, 'burzak', '');
         }
         if (!got.ok) return got;
         if (has(got.state.bz || {}, mid)) return got;
@@ -902,11 +904,13 @@
     };
     // Srovnání se serverem (nest_market_mine): mine = moje nabídky (open: úschova i na zařízení, které o nabídce neví; sold: cena
     // a vzpomínka; cancelled či expired: návrat), bought = moje koupě a vyhrané dražby (platba a tvor či karta), bids = dražby,
-    // do kterých jsem přihodil (snímek blokovaných příhozů). Vrací { state, changed, got: [nově přidaní tvorové], sold, back, bought, won }
+    // do kterých jsem přihodil (snímek blokovaných příhozů). Vrací { state, changed, got: [nově přidaní tvorové], sold, back, bought, won,
+    // boxes: [{ id, mode, box, got, surprise }] nově rozbalené balíčky věcí od Mudrlanta (okno rozbalení, blok 68) }
     const reconcileMarket = (input, data, today, now = Date.now()) => {
         let state = input;
         let changed = false;
         const got = [];
+        const boxes = [];
         const sum = { sold: 0, back: 0, bought: 0, won: 0 };
         const list = (name) => (isObject(data) && Array.isArray(data[name]) ? data[name].slice(0, 500) : []);
         for (const row of list('mine')) {
@@ -932,19 +936,29 @@
         for (const row of list('bought')) {
             if (!isObject(row)) continue;
             const r = marketBuy(state, row, today, now);
-            if (r.ok && r.state !== state) { state = r.state; changed = true; if (r.fresh) { if (r.id) got.push(r.id); if (row.mode === 'auction') sum.won++; else sum.bought++; } }
+            if (r.ok && r.state !== state) {
+                state = r.state; changed = true;
+                if (r.fresh) {
+                    if (r.id) got.push(r.id);
+                    if (row.kind === 'balicek' && r.box) boxes.push({ id: String(row.id).toLowerCase(), mode: row.mode === 'auction' ? 'auction' : 'fixed', box: r.box, got: r.got, surprise: isObject(row.payload) && row.payload.s === 1 });
+                    if (row.mode === 'auction') sum.won++; else sum.bought++;
+                }
+            }
         }
         if (isObject(data) && Array.isArray(data.bids)) {
             const r = setHolds(state, data.bids, now);
             if (r.changed) { state = r.state; changed = true; }
         }
-        return { state, changed, got, ...sum };
+        return { state, changed, got, boxes, ...sum };
     };
-    // Náhled nabídky z burzy (cizí vstup): { c, kind, cls, special, title } bez jména od hráče (jen druh nebo název vejce), u karty
+    // Náhled nabídky z burzy (cizí vstup): { c, kind, cls, special, title, name } (title = druh nebo název vejce, name = jméno tvora
+    // od majitele, blok 68; vejce jméno nemá), u karty
     // { card: { sp, s, c, o }, kind 'karta', cls 'karta', tier, special, title }, u balíčku karet od Mudrlanta { kind 'pack', cls 'karta',
-    // pack (typ), title, special '' }; null = neplatná
+    // pack (typ), title, special '' }, u balíčku věcí od Mudrlanta (blok 68) { kind 'balicek', cls 'balicek', box (null = překvapení),
+    // surprise, title, text, special '' }; null = neplatná
     const marketView = (payload, kind = '') => {
         if (kind === 'pack') return packOfferView(payload);
+        if (kind === 'balicek') return boxOfferView(payload);
         if (kind === 'karta') {
             const card = cardFromPayload(payload);
             if (!card) return null;
@@ -952,7 +966,7 @@
         }
         const c = giftCreature(payload, true);
         if (!c) return null;
-        return { c, kind: marketKind(c), cls: marketClass(c), special: giftSpecial(c), title: c.hatched ? SPECIES[c.sp].short : eggName(c.eg) };
+        return { c, kind: marketKind(c), cls: marketClass(c), special: giftSpecial(c), title: c.hatched ? SPECIES[c.sp].short : eggName(c.eg), name: c.hatched ? c.name || '' : '' };
     };
     // Co je o burze v Hnízdě (když server neodpovídá): prodeje (burza|), návraty (burzaz|) a koupě (bz), nejnovější první
     const marketHistoryLocal = (state) => [

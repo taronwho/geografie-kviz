@@ -44,6 +44,12 @@ okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (odd
 - **Data v zařízení** (nová nepovinná pole tvora, verze stavu se nemění): `dr`, `od`, `gk`, `kd`; konec `end: 'gift'`.
   Darované vejce (`dr`) ve skladu nevychladne. Dárek obsahuje celého tvora (jméno, barvu, karty, schopnosti, moudrost, objevy),
   bez péče, nemocí, místa a údajů o darech; dospělému se dny růstu sečtou do `gn`.
+- **Jméno jde s tvorem (8. 12. 2026, SQL blok 68)**: přání správce „Chci, aby se jméno právě přenášelo i od jiného majitele.“
+  Dárek kamarádovi i výměna nesou jméno (`name`, `nameAt`) a rodné jméno (`rn`); rozpracované přejmenování (`nz`, `{ n, d }`)
+  zůstane starému majiteli (server ho z přenášeného tvora odstraní, aplikace ho při příjmu zahodí, `giftCreature`). Server jméno
+  ověří (`nest_carry_name`: nejvýš 16 znaků, bez `<>&"`\{}` a řídicích znaků, jinak prázdné), vejce jméno nemá
+  (`nest_carry_creature`); hlídají to triggery na `nest_gifts` a `nest_trades` (nové a změněné řádky, už uložené dárky se nemění).
+  Starší dárek bez jména funguje jako dřív: tvor dostane jméno od nového majitele. Burza stejně (oddíl [34](34-burza.md)).
 - **SQL** (blok 55, `if not exists` / `or replace`, jde spustit opakovaně): tabulka `nest_gifts` (`id`, `from_id`, `to_id`,
   `gift_key`, `creature_id`, `kind` egg | tvor, `payload` do 16 kB, `status` sent | claimed | declined | returned, `created_at`,
   `done_at`; RLS: čte jen dárce a příjemce, zapisují jen funkce). Funkce (security definer, jen `authenticated`):

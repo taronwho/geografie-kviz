@@ -30,6 +30,15 @@
         'dnes-serie': 'Za 365 dní Dnešních otázek',
         zlata: 'Ze Zlaté truhly'
     };
+    // Názvy balíčků podle barvy obalu (hn-pack-tint-<důvod> v src/input.css, nest-pack.js), ne podle místa, kde se dají získat;
+    // odkud balíček je (PACK_KINDS, PACK_ORIGIN), ukazuje jen podtitul. Stejné názvy na Burze a Od Mudrlanta (nest-balicky.js PACK_TYPE_NAMES).
+    const PACK_NAMES = {
+        liga: 'Vínový balíček',
+        mistr: 'Zelený balíček',
+        serie: 'Červený balíček',
+        'dnes-serie': 'Modrý balíček',
+        zlata: 'Zlatý balíček'
+    };
     // Série 365 dní: balíček s jistým super vzácným tvorem; ostatní aspoň jeden vzácný
     const PACK_MIN = { serie: 'super', 'dnes-serie': 'super' };
     // Zlatá truhla: když by jinak nedala nic, s touto šancí balíček (asi 5 % všech zlatých truhel)
@@ -110,18 +119,19 @@
         const seed = ctx.seed || ensureSeed(state);
         return addPack(state, seed, key, today) ? { state, pack: key } : { state: input, pack: '' };
     };
-    // Balíček od Mudrlanta (nest-balicky.js, blok 67): koupený na Burze (<typ>|burza-…) či z dárku (<typ>|dar-…) má původ (origin)
-    // a název podle něj, typ dává jen barvu obalu a pojistku
+    // Balíček od Mudrlanta (nest-balicky.js, blok 67): koupený na Burze (<typ>|burza-…, i z balíčku věcí z Burzy, blok 68) či z dárku
+    // (<typ>|dar-…) má původ (origin) a podtitul podle něj, typ dává barvu obalu, název a pojistku.
+    // title: název podle barvy (PACK_NAMES), from: odkud balíček je (podtitul v okně balíčku a v oslavě)
     const PACK_ORIGIN = { burza: 'Z Burzy', dar: 'Dárek od Mudrlanta' };
     const packView = (state, key) => {
         const p = state.bal && state.bal[key];
         if (!p) return null;
         const kind = packKind(key);
         const id = key.split('|')[1] || '';
-        const origin = /^burza-[0-9a-f]{32}$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
+        const origin = /^burza-[0-9a-f]{32}(-[0-9])?$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
         const topic = kind === 'mistr' && !origin ? id : '';
         return {
-            key, kind, topic, origin, title: PACK_ORIGIN[origin] || PACK_KINDS[kind] || 'Balíček karet', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
+            key, kind, topic, origin, title: PACK_NAMES[kind] || 'Balíček karet', from: PACK_ORIGIN[origin] || PACK_KINDS[kind] || '', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
             cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: SUPER_SHAPES.some(id => EGG_SHAPES[id].sp === sp && EGG_SHAPES[id].legend) }))
         };
     };
@@ -800,7 +810,7 @@
 
     return {
         ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
-        EGG_CARD_TIERS, PACK_KINDS, PACK_MIN, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
+        EGG_CARD_TIERS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,

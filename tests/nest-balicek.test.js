@@ -78,7 +78,8 @@ test('udělení: mistrovství a liga jen s rozehraným Hnízdem a jen jednou; st
     const view = Nest.packView(b.state, 'mistr|zeme');
     assert.equal(view.kind, 'mistr');
     assert.equal(view.topic, 'zeme');
-    assert.equal(view.title, 'Za plné mistrovství tématu');
+    assert.equal(view.title, 'Zelený balíček', 'název podle barvy obalu');
+    assert.equal(view.from, 'Za plné mistrovství tématu', 'odkud balíček je');
     assert.equal(view.cards.length, 5);
     assert.ok(view.cards.every(card => TIERS.includes(card.tier) && card.name));
 });
@@ -136,7 +137,8 @@ test('série 365 dní: Kvíz dne i Dnešní otázky dají balíček s jistým su
     assert.deepEqual(again.packs, [], 'jen jednou');
     const dnes = Nest.reward(again.state, 'dnes', { today: Nest.addDays(DAY, 1), count: 5, streak: 365, seed: 'hrac', now: NOW });
     assert.deepEqual(dnes.packs, ['dnes-serie|365']);
-    assert.equal(Nest.packView(dnes.state, 'dnes-serie|365').title, 'Za 365 dní Dnešních otázek');
+    assert.equal(Nest.packView(dnes.state, 'dnes-serie|365').title, 'Modrý balíček');
+    assert.equal(Nest.packView(dnes.state, 'dnes-serie|365').from, 'Za 365 dní Dnešních otázek');
     // Kratší série nic
     assert.deepEqual(Nest.reward(make(), 'kviz', { today: DAY, streak: 364, seed: 'hrac', now: NOW }).packs, []);
 });
@@ -202,7 +204,10 @@ test('ligové sezóny: Mistr na cestě ukazuje balíček karet, balíček dávaj
     const mistr = html.slice(html.indexOf('data-season-reward="mistr"'));
     assert.ok(mistr.slice(0, 1200).includes('data-season-pack'), 'ikonka balíčku u Mistra');
     assert.equal((html.match(/data-season-pack /g) || []).length, 1, 'jen u posledního kroku');
-    assert.match(html, /Mistr: balíček karet/);
+    assert.match(html, /Mistr: balíček karet/, 'bez názvu obecně');
+    const named = LeagueSeasons.dialogHtml({ data, best: 'zlato', rating: 1300 }, { ...h, pack: (cls) => Pack.packIcon('liga', cls), packName: Nest.packTypeName('liga') });
+    assert.match(named, /Mistr: Vínový balíček/);
+    assert.match(named, /title="Mistrovská sezóna a Vínový balíček do Hnízda"/);
 });
 
 test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzácnosti, tlačítko volby, výsledek; bez inline stylů a bez zkracování', () => {
@@ -211,7 +216,9 @@ test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzá
     view.cards = [{ sp: 'sycek', tier: 'bezne', name: 'Sýček obecný', short: 'Sýček' }, { sp: 'vyr', tier: 'vzacne', name: 'Výr velký', short: 'Výr' }, { sp: 'dracek', tier: 'super', name: 'Dráček', short: 'Dráček' }, { sp: 'pustik', tier: 'bezne', name: 'Puštík obecný', short: 'Puštík' }, { sp: 'noh', tier: 'super', name: 'Pták Noh', short: 'Noh', legend: true }];
     const pack = Pack.packHtml(view, 'listopad 2026');
     assert.match(pack, /data-pack-tear/);
-    assert.match(pack, /Za Mistra v ligové sezóně: listopad 2026/);
+    assert.equal(view.title, 'Vínový balíček', 'název podle barvy je nadpis okna');
+    assert.match(pack, /data-pack-from[^>]*>Za Mistra v ligové sezóně: listopad 2026</, 'podtitul: odkud balíček je');
+    assert.ok(!pack.includes('Vínový balíček'), 'název je v nadpisu okna, ne dvakrát');
     assert.equal((pack.match(/<img src="icons\/hnizdo\/balicek-obal\.webp"/g) || []).length, 2, 'horní pruh a tělo');
     assert.match(pack, /data-pack-hint[^>]*>Táhni prstem přes vršek balíčku</);
     assert.match(pack, /data-pack-crack/);
@@ -313,7 +320,7 @@ test('luxusní karta v balíčku: od 8. 12. 2026 už žádný los navíc (Luxusn
 });
 
 test('HTML luxusní karty v balíčku: štítek a kovový odlesk jen u ní, ve výsledku věta o dospělosti; bez inline stylů a bez zkracování', () => {
-    const view = { key: 'mistr|zeme', kind: 'mistr', title: 'Za plné mistrovství tématu', cards: [
+    const view = { key: 'mistr|zeme', kind: 'mistr', title: 'Zelený balíček', from: 'Za plné mistrovství tématu', cards: [
         { sp: 'sycek', lux: 'zlato', tier: 'bezne', name: 'Sýček obecný', short: 'Sýček' },
         { sp: 'pustik', lux: '', tier: 'vzacne', name: 'Puštík obecný', short: 'Puštík' }
     ] };

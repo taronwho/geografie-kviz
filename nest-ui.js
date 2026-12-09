@@ -686,7 +686,9 @@
             const packs = Pack ? Nest.pendingPacks(state) : [];
             if (places.length < 2 && !packs.length) return '';
             const others = places.length < 2 ? [] : places.filter(p => p !== place);
-            const pack = packs.length ? `<button type="button" data-action="nest-pack" data-nest-packs="${packs.length}" aria-label="${esc(`Balíček karet${packs.length > 1 ? `: ${packs.length}` : ''}. Otevřít`)}" class="${SWITCH_BTN} hn-pack-btn">${Pack.packIcon(Nest.packView(state, packs[0]).kind, 'h-9 w-[1.6rem]')}${packs.length > 1 ? `<span aria-hidden="true" class="absolute -bottom-1 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-black leading-4 text-white">${packs.length}</span>` : '<span aria-hidden="true" class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>'}</button>` : '';
+            // Cedulka balíčku: obal a název podle barvy prvního čekajícího (Vínový balíček…), u více balíčků jejich počet
+            const first = packs.length ? Nest.packView(state, packs[0]) : null;
+            const pack = packs.length ? `<button type="button" data-action="nest-pack" data-nest-packs="${packs.length}" aria-label="${esc(`${packs.length > 1 ? `Balíčky karet: ${packs.length}` : first.title}. Otevřít`)}" class="${SWITCH_BTN} hn-pack-btn">${Pack.packIcon(first.kind, 'h-9 w-[1.6rem]')}${packs.length > 1 ? `<span aria-hidden="true" class="absolute -bottom-1 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-black leading-4 text-white">${packs.length}</span>` : '<span aria-hidden="true" class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>'}</button>` : '';
             return `<div data-place-switch class="pointer-events-none absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">${others.map(to => switchOne(state, to)).join('')}${pack}</div>`;
         };
         const switchOne = (state, to) => {
@@ -1324,11 +1326,11 @@
             get forestPick() { return forestPick; }, set forestPick(value) { forestPick = value; },
             get view() { return view; }, set view(value) { view = value; }
         });
-        const { grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs } = sbirka;
+        const { grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs } = sbirka;
         // Výměny mezi hráči, výměna tvorů a karet a Burza (docs/SOVICKA.md oddíly 33, 33b a 34): nest-burza-ui.js createFlows
         const KartaUi = BurzaKarta ? BurzaKarta.create({ deps, Nest, load, today }) : null;
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
-            BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, openAlbum, openProfile, plural, ROW, save,
+            BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, openAlbum, openProfile, openReadProfile, plural, ROW, save,
             shortDate, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });

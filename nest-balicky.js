@@ -11,18 +11,13 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addPack, Cards, clone, COLORS, ensureSeed, fail, grant, has, isObject, isPaintSp, LEGEND_CHANCE, OWL_FORMS, PACK_MIN, PACK_ODDS,
-        PACK_SIZE, packPool, packTier
+        addPack, Cards, clone, COLORS, ensureSeed, fail, grant, has, isObject, isPaintSp, LEGEND_CHANCE, OWL_FORMS, PACK_MIN, PACK_NAMES,
+        PACK_ODDS, PACK_SIZE, packPool, packTier
     } = ctx;
-    // Typy balíčků (stejné jako důvody balíčků v nest-karty.js PACK_KINDS) a jejich názvy na Burze a v okně Od Mudrlanta
+    // Typy balíčků (stejné jako důvody balíčků v nest-karty.js PACK_KINDS) a jejich názvy podle barvy obalu (nest-karty.js PACK_NAMES:
+    // Vínový, Zelený, Červený, Modrý a Zlatý balíček) na Burze, v okně Od Mudrlanta i v Hnízdě
     const PACK_TYPES = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata'];
-    const PACK_TYPE_NAMES = {
-        liga: 'Ligový balíček',
-        mistr: 'Mistrovský balíček',
-        serie: 'Balíček Kvízu dne',
-        'dnes-serie': 'Balíček Dnešních otázek',
-        zlata: 'Zlatý balíček'
-    };
+    const PACK_TYPE_NAMES = PACK_NAMES;
     const isPackType = (t) => PACK_TYPES.includes(t);
     const packTypeName = (t) => PACK_TYPE_NAMES[t] || 'Balíček karet';
     // Nabídka na Burze: { "v": 1, "p": { "t": typ } }, kind 'pack', cls 'karta' (filtr Karty)
@@ -37,11 +32,13 @@
     const hex = (id) => String(id || '').toLowerCase().replace(/[^0-9a-f]/g, '');
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
     const packMarketKey = (t, id) => `${t}|burza-${hex(id)}`;
-    const packGiftKey = (t, gid, n) => `${t}|dar-${hex(gid)}-${n}`;
-    // Odkud balíček je: 'burza' (koupený), 'dar' (od Mudrlanta v dárku), jinak '' (odměna ve hře)
+    // Balíček karet z balíčku od Mudrlanta: z dárku <typ>|dar-<id dárku>-<pořadí>, z balíčku koupeného na Burze (blok 68)
+    // <typ>|burza-<id nabídky>-<pořadí>
+    const packGiftKey = (t, gid, n, where = 'dar') => `${t}|${where === 'burza' ? 'burza' : 'dar'}-${hex(gid)}-${n}`;
+    // Odkud balíček je: 'burza' (koupený, i v balíčku z Burzy), 'dar' (od Mudrlanta v dárku), jinak '' (odměna ve hře)
     const packOrigin = (key) => {
         const id = String(key || '').split('|')[1] || '';
-        return /^burza-[0-9a-f]{32}$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
+        return /^burza-[0-9a-f]{32}(-[0-9])?$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
     };
     // Koupě či vyhraná dražba balíčku (až po potvrzení serveru, Nest.marketBuy): balíček do Hnízda pod pevným klíčem odměny
     // burzak|<id nabídky>, podruhé (druhé zařízení, ztracená odpověď) nic. Vrací { state, ok, id: '', fresh, pack: klíč balíčku }
@@ -58,11 +55,12 @@
         grant(state, key, today, {});
         return { state, ok: true, id: '', fresh: true, pack };
     };
-    // Balíčky karet z dárku od Mudrlanta (state je už kopie): typy po pořadí, vrací [{ key, t }]
-    const packGiftIn = (state, types, gid, today) => {
+    // Balíčky karet z balíčku od Mudrlanta (state je už kopie): typy po pořadí, where = 'dar' (dárek) či 'burza' (koupený na Burze),
+    // vrací [{ key, t }]
+    const packGiftIn = (state, types, gid, today, where = 'dar') => {
         const seed = types.length ? ensureSeed(state) : '';
         return types.map((t, n) => {
-            const key = packGiftKey(t, gid, n);
+            const key = packGiftKey(t, gid, n, where);
             addPack(state, seed, key, today);
             return { key, t };
         });

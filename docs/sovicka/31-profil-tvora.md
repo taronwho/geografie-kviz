@@ -50,6 +50,22 @@ testy `tests/e2e-nest-profil.test.js` a upravené e2e testy Hnízda.)
   třpytivý náhled nejvzácnějších stylů) a tlačítkem Zavřít; zavře se i klepnutím mimo kartu. Tažení přímo v náhledu kartu dál
   jen otáčí, jako dřív. Rozlišuje je `Tilt.wrap`'s `onTap` (zavolá se jen při prostém ťuknutí, ne při tažení ani dvojklepnutí),
   použité zatím jen tady.
+- **Profil jen pro čtení (Burza, 8. 12. 2026)**: přání správce „Ať si jde na Burze rozkliknout profil nabízené sovy.“ Stejné okno
+  s malou volbou `opts.readOnly` v `nest-profile.js` (žádná přestavba), otevírá ho `nest-sbirka-ui.js` `openReadProfile(c, { id, back })`
+  z Burzy (oddíl [34](34-burza.md)). Tvor z nabídky se vloží do kopie stavu pod svým původním id (povaha a vlastnosti se počítají
+  z id, kupující ho obvykle dostane taky; bez id se profil neotevře) a nic se neukládá.
+  - **Co ukáže** (jen to, co nabídka nese): nadpis je jméno od majitele (bez jména druh, u vejce název vejce), pod ním obrázek, druh,
+    pohlaví, fáze bez místa („Dospělá“, „Mládě“) a barva. O tvorovi: fakt o druhu, moudrost (úroveň a ukazatel, bez Učit se), povaha,
+    co má nejradši (jen objevené), rodné jméno (když ho tvor nese a liší se od jména, oddíl [41](41-rodne-jmeno.md); zvykání na nové
+    jméno ne, patří prodávajícímu), vylíhnutí, dospělost, číslo tvora (jen uložené) a znamení jen názvem (věta „u tebe“ patří prvnímu
+    majiteli). Schopnosti: vlastnosti, talent, obory, naučená věta. Karty: řada a náhled uložených karet (karta jde zvětšit), karta
+    fáze, kterou majitel mohl uložit, je „Zatím neuložená“.
+  - **Co ne**: tužka, Rodokmen, akce, Další, péče, věta o růstu a „Dnes poroste“, štítky Parťák a Strážce, Kde je, Máš ho od,
+    Líhnutí, tečka a nástroje na Kartách, poslední záložka se nepamatuje (začíná O tvorovi). **Vejce neprozradí druh**, ani vejce
+    od páru z lesa (jen „Co se z vejce vylíhne, je vždycky překvapení.“).
+  - **Dole jen Zpět** (`data-profile-back`, `data-x-back`): Zpět, křížek, Escape i Zpět na telefonu vrátí, odkud hráč přišel; je-li
+    otevřená zvětšená karta, zavřou nejdřív ji.
+  - Testy: `tests/nest-profil-cteni.test.js` (HTML jen pro čtení), `tests/e2e-nest-burza-profil.test.js` (z Burzy a zpět).
 - **Tip Mudrlanta**: Profil tvora; tipy, které zmiňovaly stará okna (Vypustit, Sovy na větvích, Schopnosti, Strážce, Foťák, Karta
   jako skutečná, Karty vajec a věků), vedou do profilu.
 - **Tipy Mudrlanta**: Styly karet (kdo má v lese dospělého).

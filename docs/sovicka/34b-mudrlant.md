@@ -43,8 +43,9 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     z `EGG_STYLE_IDS`), póza jako `Cards.cleanPose`. Neznámá vlastnost se odmítne; vlastnosti, které podrobně čistí aplikace
     (`cleanCreature`), hlídá server jen typem. Server odebere údaje o darech, burze, péči a místě (`dr`, `od`, `gk`, `kd`, `tz`,
     `mk`, `st`, `pet`, `at`, `pe`, `peAt`, `end…`, `ps`, `w`; vejce a dospělý i `done`, `sick`, `cured`; karta tvora `kr.b`, `kr.g`)
-    a doplní místo (vejce sklad, dospělý les, mladý hnízdo; aplikace ho při přijetí stejně usadí sama). Na Burze se jméno tvora
-    nepřenáší (jako u hráčů).
+    a doplní místo (vejce sklad, dospělý les, mladý hnízdo; aplikace ho při přijetí stejně usadí sama). Jméno tvora jde od bloku 68
+    s tvorem i na Burzu (jako u hráčů, oddíl [34](34-burza.md)): nabídka si nechá jméno, které jí správce dá, i rodné jméno `rn`;
+    prázdné = bez jména.
   - karta `{ "v": 1, "k": { "sp", "s", "c", "o" } }`: hotový druh, styl ze `STYLE_IDS`, barva druhu (`puvodni` se vynechá), póza.
   - Chyba je česká věta pro správce („Barva duhova u druhu kalous není.“, „Dospělý tvor (kalous) potřebuje růst aspoň 70 …“).
   - Příklady: dospělý fénix `{"v":1,"c":{"eg":{"s":"ohnive"},"sp":"fenix","col":"duhova","name":"Plamínek"}}`, vzácné vejce
@@ -78,7 +79,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     dřív ho měnil na `sent`).
   - **Poslat do mého účtu** (zkouška): ve Vývojáři během zkoušky výběr z tvorů, vajec a karet zkušebního Hnízda (`Nest.mudrlantItems`)
     a tlačítko **Poslat do mého účtu**. `Nest.mudrlantItem` vezme obsah bez údajů o péči, darech, burze a místě (u karty tvora bez
-    `kr.b`, `kr.g`), mladému nechá růst, vejci smaže `hatched`. Pošle se `devNestGrant` s poznámkou „Ze zkoušky“ do vlastního účtu,
+    `kr.b`, `kr.g`) a bez rodného jména a zvykání (`rn`, `nz`, oddíl [41](41-rodne-jmeno.md): `nest_admin_item` je nezná, od
+    9. 12. 2026), mladému nechá růst, vejci smaže `hatched`. Pošle se `devNestGrant` s poznámkou „Ze zkoušky“ do vlastního účtu,
     dárek pak čeká ve skutečném Hnízdě v Burze › Kamarádi › Dárky. Mimo zkoušku je tam jen věta, jak ji začít.
   - **Schránka** (`nest-burza-ui.js`): náhled dárku dělá `Nest.giftRowView` (karta a mladý tvor jen od Mudrlanta, ostatní jako dřív
     `giftView`). U dárku od Mudrlanta řádek „Od: Mudrlant“ se štítkem **Dárek od Mudrlanta** a poznámka v uvozovkách. Mladý tvor
@@ -105,7 +107,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     (`mudrlant.giftNotice`), bez sítě zůstane poslední známý. Funguje i se starší databází (bez bloku 63 jen nepřijde upozornění
     na telefon). Test `tests/gift-notice.test.js`.
 - **Balíček od Mudrlanta** (7. 12. 2026, blok 64, přání správce: „ať může Mudrlant darovat kromě tvorů i různé předměty: jídlo, léky,
-  vitamíny atd. Balíček různých věcí, který si hráč rozbalí“). Nový druh dárku `balicek` (jen dárek, na Burzu ne). Obsah
+  vitamíny atd. Balíček různých věcí, který si hráč rozbalí“). Nový druh dárku `balicek` (od 8. 12. 2026 i na Burzu, blok 68 níže). Obsah
   `{ "v": 1, "b": { "f": peříčka, "i": { id předmětu: počet } } }`: peříček 0 až 10000, nejvýš 12 druhů předmětů po 1 až 99 kusech,
   aspoň něco. Předměty jsou celé `ITEMS` z `nest.js` (jídlo, péče a hračky, léky, vitamíny a posilovače, výbava, výzdoba, materiál);
   server je zná z `nest_admin_item_ids()` (shodu s `Nest.ITEM_IDS` hlídá `tests/sql-nest-mudrlant.test.js`) a obsah ověří
@@ -122,15 +124,16 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
 - **Balíčky karet od Mudrlanta a vejce s kartami v balíčku** (7. 12. 2026, blok 67, schéma 67, přání správce: Mudrlant ať prodává
   na Burze balíčky karet a do dárku Balíček ať jde dát i vejce a karty; hráč ať vidí, jaká je šance na kartu). Logika
   `nest-balicky.js` (část `nest.js`), HTML `nest-balicky-ui.js` (část `nest-ui.js`).
-  - **Balíček karet na Burze** (druh nabídky `pack`, jen od Mudrlanta): Od Mudrlanta › Burza › **Balíček**, výběr typu (Ligový,
-    Mistrovský, Balíček Kvízu dne, Balíček Dnešních otázek, Zlatý; `Nest.PACK_TYPES`, názvy `PACK_TYPE_NAMES`), náhled s obalem
+  - **Balíček karet na Burze** (druh nabídky `pack`, jen od Mudrlanta): Od Mudrlanta › Burza › **Balíček karet** (do bloku 68
+    jen Balíček), výběr typu (od 8. 12. 2026 podle barvy obalu: Vínový, Zelený, Červený, Modrý a Zlatý balíček, dřív podle místa;
+    `Nest.PACK_TYPES`, názvy `PACK_TYPE_NAMES` = `nest-karty.js` `PACK_NAMES`, oddíl [32](32-balicek-karet.md)), náhled s obalem
     (`nest-pack.js` `packIcon`) a cena jako u ostatních (pevná bez časového omezení či dražba). Obsah `{ "v": 1, "p": { "t": typ } }`,
     `cls` je `karta` (filtr vzácnosti Karta ho ukáže). Na Burze má vlastní řádek s obalem, štítkem **Balíček karet** a názvem typu;
-    hledání najde `balíček` (všechny typy) i název typu (`ligový`, `zlatý`), Jen co si můžu dovolit platí beze změny. Hráči
+    hledání najde `balíček` (všechny typy) i název typu (`vínový`, `zlatý`), Jen co si můžu dovolit platí beze změny. Hráči
     balíček karet prodat nemůžou (`MARKET_KINDS` beze změny, `social.js` ho z Vystavit odmítne).
   - **Koupě a dražba**: kupující dostane obyčejný balíček karet (`Nest.packMarketIn` z `marketBuy`, i při vyrovnání vyhrané dražby
     `reconcileMarket`): klíč `<typ>|burza-<id nabídky bez pomlček>`, odměna `burzak|<id>` (podruhé nic), záznam `bz` jako u jiných
-    koupí. V Hnízdě ho otevře jako každý jiný (5 karet do Sbírky karet, jedno vejce si vybere), podtitul „Z Burzy“ a název typu.
+    koupí. V Hnízdě ho otevře jako každý jiný (5 karet do Sbírky karet, jedno vejce si vybere), nadpis podle barvy (název typu) a podtitul „Z Burzy“.
     Okno Koupit? i Přihodit říká „Balíček karet přijde do Hnízda. Všech 5 karet přibude do Sbírky karet, jednoho tvora si vybereš
     jako vejce.“ (bez věty o 7 dnech: balíček se dál neprodává).
   - **Šance v balíčku**: rozbalovací řádek (`<details>`, rozbalení se pamatuje do zavření okna) v náhledu Od Mudrlanta › Burza ›
@@ -160,3 +163,63 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     znaků, česká věta, co je špatně. `nest_market_find` má navíc `pt` (typy balíčků karet, nejvýš 5) a `k` nejvýš 5 druhů.
     Testy `tests/sql-nest-mudrlant.test.js`, `tests/sql-nest-burza-filtr.test.js`, `tests/nest-balicky.test.js`,
     `tests/e2e-nest-mudrlant.test.js` a `tests/e2e-nest-balicek.test.js`.
+- **Balíček od Mudrlanta na Burze a úprava vystavených nabídek** (8. 12. 2026, blok 68, schéma 68, přání správce: „Prosím dej
+  možnost přidat balíček od Mudrlanta i na burzu, a půjde tam zatrhnout, že to je balíček překvapení a nebude vidět, co v něm je.“
+  a „A ať jde upravovat už vystavené věci, ne jen stáhnout.“).
+  - **Okno Od Mudrlanta › Burza**: šest druhů, **Vejce, Dospělý, Mladý, Karta, Balíček karet a Balíček věcí** (názvy se nepletou:
+    balíček karet je druh `pack` z bloku 67, balíček věcí je dárek Balíček, druh `balicek`; na kartě Dárek zůstává jen Balíček).
+    Balíček věcí má stejnou skládačku jako dárek (záložky Věci, Vejce, Karty, Balíčky; Překvapení složí náhodný obsah). V náhledu je
+    místo názvu zaškrtávátko **Balíček překvapení** a pod obsahem věta „Obsah nebude na Burze vidět“; náhodné Překvapení je na Burze
+    jen ikonou s popiskem „Překvapení: náhodný obsah“ (dvě různá překvapení vedle sebe by mátla a samostatný řádek by se na 360 × 640
+    nevešel). Cena jako u ostatních: pevná bez časového omezení, nebo dražba. Dárek Balíček se při přechodu na Burzu nemění, zůstane
+    Balíčkem věcí se vším, co v něm je. Obsah je `{ "v": 1|2, "b": { f, i, e, k, p } }` jako u dárku, překvapení navíc `"s": 1`
+    (`Nest.boxBuild(raw, surprise)`, `Nest.boxSurpriseOf`).
+  - **Co hráč vidí**: řádek s obalem dárku, názvem **Balíček od Mudrlanta**, štítkem **Balíček překvapení** nebo **Balíček věcí**
+    a štítkem Od Mudrlanta. Překvapení má jen větu „Co je uvnitř, uvidíš po rozbalení.“, balíček bez překvapení „Uvnitř: 6 věcí
+    a 20 peříček.“ a v oknech Koupit? a Přihodit i malé dlaždice obsahu (`BalicekUi.contentsHtml`: peříčka, věci, vejce, karty
+    a balíčky karet s počtem, názvy pro čtečku). Obě okna říkají „Balíček rozbalíš, jakmile bude tvůj, a všechno přijde do Hnízda.“
+    (bez věty o 7 dnech: balíček se dál neprodává).
+  - **Obsah překvapení neodejde ze serveru**: `nest_market_shown` ho všem kromě kupujícího vrací jako `{ "v": 1, "s": 1 }` (seznam,
+    hledání, moje příhozy, historie, prohraná dražba, výsledek příhozu, i správci, který se dívá jako hráč). Celý ho dostane jen
+    kupující (výsledek koupě, `nest_market_mine` bought, historie koupeno a vyhráno) a správce v přehledu, výsledku vystavení, úpravy
+    a stažení. Starší aplikace druh `balicek` nezná a nabídku vynechá (`marketView` vrátí null).
+  - **Filtr vzácnosti a hledání** (rozhodnutí): balíček věcí má `cls` `balicek` a je jen ve **Vše** (vzácnost by u překvapení
+    prozradila obsah, `p_cls` `balicek` server odmítne „Neplatná vzácnost.“). Hledání `balíček` najde balíčky karet i balíčky věcí,
+    `věcí` jen balíčky věcí, `překvapení` jen balíčky překvapení (`bs`). Balíček bez překvapení najde i jeho obsah (vejce `eg`, karty
+    a druhy `sp`, typy balíčků karet `pt`, předměty `i`), balíček překvapení podle obsahu nikdy (hledání `fénix` ho nenajde, ani
+    když v něm fénixí vejce je). Předmět v ceně najde každou nabídku. **Jen co si můžu dovolit** platí beze změny (cena je veřejná).
+  - **Koupě a rozbalení**: koupě a příhoz jsou atomické jako dřív, peníze z prodeje nikdo nedostane (nabídka Mudrlanta nemá
+    prodávajícího), hráč balíček dál prodat nemůže (`nest_market_offer` druh `balicek` nebere, obsah se rozbalí na věci). Po koupi se
+    hned otevře okno rozbalení (`nest-balicek-ui.js`, nadpis „Balíček z Burzy je tvůj“), Hotovo vrátí Burzu. Obsah jde do Hnízda
+    přes `Nest.marketBuy` (`boxMarketIn`): odměna `burzak|<id nabídky>` (podruhé nic), platba `bz[<id>]`, věci do zásoby, vejce do
+    skladu (`giftIn` od Mudrlanta pod `vym|<id>-v<pořadí>`), karty do Sbírky karet (`boxCardKey`), balíčky karet do Hnízda
+    (`<typ>|burza-<id bez pomlček>-<pořadí>`, podtitul Z Burzy). Druhé zařízení si koupi doplní ze `nest_market_mine` (jen hláška,
+    obsah už nerozbaluje).
+  - **Vyhraná dražba** (rozhodnutí): obsah se připíše při srovnání se serverem (`reconcileMarket` vrací `boxes`), hned po otevření
+    Hnízda nebo Burzy, s hláškou „Burza: vyhraná dražba 1. Vše je v Hnízdě.“. Okno rozbalení („Vyhraná dražba: balíček je tvůj“) se
+    ukáže při nejbližším otevření Burzy na tomto zařízení (fronta, víc balíčků po sobě); po novém spuštění aplikace zůstane jen
+    hláška, obsah je v Hnízdě tak jako tak.
+  - **Upravit** (Od Mudrlanta › Přehled › Nabídky): u živé nabídky všech druhů (tvor, vejce, mladý, karta, balíček karet, balíček
+    věcí) je **Upravit** nad Stáhnout. Otevře stejnou skládačku předvyplněnou z nabídky (`Nest.mudrlantForm`: druh, obsah, cena,
+    způsob, poznámka, příznak překvapení), nahoře řádek „Úprava nabídky na Burze“ místo záložek, dole **Zpět** (i křížek, beze
+    změny) a **Uložit** (na místě, stejné id, `dev_market_system_edit`). Rozdělaná skládačka Dárku či Burzy se po úpravě vrátí.
+    Přehled pak ukáže „upraveno <kdy>“.
+    - Jde měnit obsah, druh, cenu, poznámku, u balíčku příznak překvapení. Přepnout pevnou cenu a dražbu jde **jen bez příhozu**
+      (rozhodnutí: s příhozem by se hráči změnila pravidla). Délka dražby: prázdné pole = konec zůstane (v poli šedě zbývající hodiny),
+      zapsané číslo = nová délka od teď (1 až 336 hodin); přepnutí na dražbu bez zadané délky = 72 hodin.
+    - **Dražba s příhozem**: jen poznámka, okno řekne „Dražba už má příhoz, změnit jde jen poznámka.“
+  - **Server** (`dev_market_system_edit(p_id, p_rev, p_kind, p_payload, p_price, p_mode, p_hours, p_note)`, jen `dev_admins`):
+    obsah ověří stejně jako vystavení (`nest_admin_offer_item`, `nest_market_price`), zámek `nest_mudrlant` a řádek nabídky
+    (`for update`) proti souběhu s koupí, příhozem i jinou úpravou. Prodanou, staženou ani skončenou nabídku upravit nejde, jiná
+    verze = „Nabídka se mezitím změnila. Načti přehled znovu.“ Kdo a kdy upravil a kolikrát: `nest_market_mudrlant` (`edited_by`,
+    `edited_at`, `edits`, v přehledu `editor`, `edited_at`, `edits`). Výsledek vystavení, úpravy i stažení vrací celý obsah a poznámku.
+  - **Ochrana kupujícího**: nabídka má verzi `rev` (jen u nabídek Mudrlanta, jinak 0). Každá změna obsahu, druhu, ceny či způsobu ji
+    zvýší, poznámka ne (hráč ji nevidí). Aplikace posílá při koupi i příhozu verzi, kterou hráč viděl (`nest_market_buy(p_id, p_rev)`,
+    `nest_market_bid(p_id, p_amount, p_rev)`); jiná = „Nabídka se mezitím změnila.“, okno se vrátí do Nabídek a Burza se načte
+    znovu s novou cenou a obsahem. Starší aplikace volá funkce bez `p_rev`: upravenou nabídku (rev > 0) nekoupí ani do ní nepřihodí
+    („Nabídka se mezitím změnila. Obnov aplikaci a zkus to znovu.“), takže nikdy nekoupí za jinou cenu, než viděla.
+  - **Testy**: `tests/sql-nest-mudrlant.test.js` (skrytí překvapení v seznamu, hledání, historii, příhozech i u správce jako hráče,
+    hledání `fénix`, koupě a dražba, úprava a zákazy, souběh úpravy s koupí, stará verze při koupi), `tests/nest-mudrlant.test.js`,
+    `tests/nest-burza-filtr.test.js`, `tests/nest-balicek-ui.test.js` a `tests/e2e-nest-mudrlant.test.js` (skládačka s Balíčkem
+    překvapení, Upravit i dražba s příhozem, řádek na Burze, Přihodit s obsahem, změněná nabídka, koupě s rozbalením, vyhraná dražba;
+    360 × 640 světle a 390 × 780 tmavě).

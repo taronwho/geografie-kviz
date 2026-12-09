@@ -5,6 +5,9 @@
 // (openProfile). Bez inline stylů (CSP style-src 'self'); vlastní třídy hn-pf-* jsou v src/input.css, na nízkém displeji (short:,
 // do 770 px výšky, nebo .fit-short okna) se hlavička zmenší, ať se Schopnosti vejdou celé bez posouvání.
 // Texty pro úplného nováčka: krátce, jasně, genderově neutrálně vůči hráči, v rodu tvora; nic se nezkracuje třemi tečkami.
+// opts.readOnly (profil nabídky z Burzy, nest-sbirka-ui.js openReadProfile): jen co nabídka nese. Bez akcí, Další, péče a toho, kde
+// tvor je a od kdy ho hráč má; vejce neprozradí druh; rodné jméno ano, zvykání na nové jméno ne (oddíl 41); dole jen Zpět
+// (opts.back, data-x-back).
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -66,7 +69,9 @@
 
     // ----- Řada karet: stav každé karty (have = má, now = jde uložit teď, wait = teď, ale jen doma, missed = neuložená,
     // later = později, none = jen vzácná vejce) -----
-    const series = (state, id, today) => {
+    // ro = profil jen pro čtení (Burza): kartu fáze tam uložit nejde, místo now a wait je open (zatím neuložená)
+    const series = (state, id, today, ro = false) => {
+        if (ro) return series(state, id, today).map(x => (x.state === 'now' || x.state === 'wait' ? { kind: x.kind, name: x.name, state: 'open', why: 'Zatím neuložená' } : x));
         const c = state.c[id];
         const names = namesOf(c);
         const phase = c.hatched ? Nest.phaseOf(c) : 0;
@@ -123,8 +128,9 @@
         // V lese mají parťák a strážce svá tlačítka dole, na nízkém displeji se štítek schová (místo pro Schopnosti)
         return `<p data-profile-roles class="${c.w === 'forest' ? 'hn-pf-hide-short ' : ''}flex flex-wrap gap-1">${roles.map(([icon, text, key]) => `<span data-role="${key}" class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black"><i data-lucide="${icon}" class="hn-accent h-3.5 w-3.5"></i>${esc(text)}</span>`).join('')}</p>`;
     };
-    const phaseLine = (state, v) => {
+    const phaseLine = (state, v, ro = false) => {
         const c = v.c;
+        if (ro) return c.hatched ? v.phaseName : '';
         if (!c.hatched) {
             if (c.w === 'sklad') return Nest.isSuperEgg(c.eg) || c.rd ? 'Ve skladu vajec · nevychladne' : 'Ve skladu vajec';
             return v.hatchReady ? 'Už se líhne!' : `Líhnutí za ${daysText(v.info.left)}`;
@@ -150,17 +156,17 @@
             <div class="flex min-w-0 flex-1 flex-col gap-1 short:gap-0.5">
                 <p class="hn-ink wrap-anywhere text-[15px] font-black leading-tight short:text-[14px]">${esc(title)}${sexHtml(state, id)}${c.hatched && v.species && KIND_LABEL[v.species.kind] ? ` <span class="hn-ink-2 text-[12px] font-bold">· ${KIND_LABEL[v.species.kind]}</span>` : ''}</p>
                 ${c.hatched ? '' : `<p class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(eggLook(c.eg))}</p>`}
-                <p data-profile-phase class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(phaseLine(state, v))}</p>
+                ${phaseLine(state, v, opts.readOnly) ? `<p data-profile-phase class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(phaseLine(state, v, opts.readOnly))}</p>` : ''}
                 ${c.hatched ? colorHtml(c) : ''}
-                ${roleChips(state, id)}
+                ${opts.readOnly ? '' : roleChips(state, id)}
             </div>
         </div>`;
     };
 
     // ----- Záložky (stejně velké; u vejce Schopnosti zamčené, na Kartách počet a tečka, když jde uložit kartu fáze) -----
-    const tabsHtml = (state, id, today, on) => {
+    const tabsHtml = (state, id, today, on, opts = {}) => {
         const c = state.c[id];
-        const list = series(state, id, today);
+        const list = series(state, id, today, opts.readOnly);
         const count = list.filter(x => x.state === 'have').length;
         const fresh = list.some(x => x.state === 'now');
         const tabs = [['o', c.hatched ? 'O tvorovi' : 'O vejci'], ['s', 'Schopnosti'], ['k', 'Karty']];
@@ -174,7 +180,7 @@
     const infoRow = (icon, label, body) => `<div class="flex items-start gap-2.5 border-b border-black/5 py-1.5 last:border-0 short:gap-2 short:py-1 dark:border-white/10">${disc(icon)}<div class="hn-pf-body min-w-0 flex-1"><p class="hn-pf-lab hn-ink-2 text-[11px] font-bold leading-tight">${esc(label)}</p>${body}</div></div>`;
     const val = (html, attrs = '') => `<p ${attrs} class="hn-ink text-[13px] font-black leading-snug">${html}</p>`;
     const note = (html, attrs = '') => `<p ${attrs} class="hn-ink-2 text-[11.5px] font-semibold leading-snug">${html}</p>`;
-    const aboutEgg = (state, id, today) => {
+    const aboutEgg = (state, id, today, ro = false) => {
         const c = state.c[id];
         const v = Nest.creatureView(state, id, today);
         const tier = v.egg.tier;
@@ -186,29 +192,31 @@
             : '';
         const hatch = c.w === 'sklad' ? `${daysText(v.info.left)} po vložení do hnízda` : v.hatchReady ? 'Už se líhne!' : `Za ${daysText(v.info.left)}`;
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
-            <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${c.rd && Nest.SPECIES[c.sp] ? esc(`${c.rd.z === 'adopce' ? 'Vejce adoptoval pár ze Sovího lesa' : 'Vejce od páru ze Sovího lesa'}. Vylíhne se z něj ${Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase()}. Rodiče najdeš v rodokmenu.`) : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
+            <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${c.rd && Nest.SPECIES[c.sp] && !ro ? esc(`${c.rd.z === 'adopce' ? 'Vejce adoptoval pár ze Sovího lesa' : 'Vejce od páru ze Sovího lesa'}. Vylíhne se z něj ${Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase()}. Rodiče najdeš v rodokmenu.`) : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
                 ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c.eg) : eggLook(c.eg))) + note(esc(cardNote)))}
-                ${infoRow(c.w === 'sklad' ? 'archive' : 'house', 'Kde je', val(esc(placeText(state, c).replace(/^./, ch => ch.toUpperCase()))) + where)}
-                ${infoRow('hourglass', 'Líhnutí', val(esc(hatch)))}
-                ${infoRow('calendar', 'Máš ho od', val(esc(fullDate(c.got))))}
+                ${ro ? '' : infoRow(c.w === 'sklad' ? 'archive' : 'house', 'Kde je', val(esc(placeText(state, c).replace(/^./, ch => ch.toUpperCase()))) + where)}
+                ${ro ? '' : infoRow('hourglass', 'Líhnutí', val(esc(hatch)))}
+                ${ro ? '' : infoRow('calendar', 'Máš ho od', val(esc(fullDate(c.got))))}
             </div>
         </div>`;
     };
-    const aboutHtml = (state, id, today) => {
+    const aboutHtml = (state, id, today, opts = {}) => {
         const c = state.c[id];
-        if (!c.hatched) return aboutEgg(state, id, today);
+        const ro = Boolean(opts.readOnly);
+        if (!c.hatched) return aboutEgg(state, id, today, ro);
         const v = Nest.creatureView(state, id, today);
         const sk = v.skills;
         const info = Nest.colorInfo(c);
         // Dospělý tvor v lese: řádek Moudrost (úroveň, hvězdičky, ukazatel); když se dnes může učit, celý řádek je tlačítko Učit se
-        const w = v.adult && c.w === 'forest' && sk ? sk.wisdom : null;
-        const ready = Boolean(w) && Nest.wisdomReady(state, id, today);
+        // Jen pro čtení: úroveň moudrosti bez Učit se a bez věty o dnešním učení
+        const w = v.adult && (c.w === 'forest' || ro) && sk ? sk.wisdom : null;
+        const ready = !ro && Boolean(w) && Nest.wisdomReady(state, id, today);
         const wisRow = !w ? '' : `<div class="flex items-center gap-2.5 py-1.5 short:gap-2 short:py-1">${disc('graduation-cap')}<div class="min-w-0 flex-1">
                 <p class="hn-ink flex items-center gap-1.5 text-[13px] font-black leading-snug"><span class="shrink-0">Moudrost ${w.level}</span>${Skills.wisdomStars(w.level, w.max)}</p>
                 ${w.top ? '' : `<progress class="hn-wis-bar my-0.5 block h-1.5 w-full" max="${w.next - w.from}" value="${w.xp - w.from}" aria-label="${esc(`${w.xp - w.from} z ${w.next - w.from} k další úrovni`)}"></progress>`}
                 <p class="${ready ? 'hn-pf-hide-short ' : ''}hn-ink-2 text-[11.5px] font-semibold leading-snug">${esc(Skills.wisdomLine(c, w))}</p>
-                ${ready ? '' : `<p data-owl-learn-done class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Dnes už ${esc(fem(c, 'se učila', 'se učil'))}. Další otázka zítra.</p>`}
+                ${ready || ro ? '' : `<p data-owl-learn-done class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Dnes už ${esc(fem(c, 'se učila', 'se učil'))}. Další otázka zítra.</p>`}
             </div>${ready ? '<span class="hn-learn-choice flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12.5px] font-black"><i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i>Učit se</span>' : ''}</div>`;
         const wisdom = !w ? '' : ready
             ? `<button type="button" data-owl-wisdom="${w.level}" data-owl-learn aria-label="${esc(`Moudrost úroveň ${w.level}. Učit se: otázka z kvízu`)}" class="block w-full border-b border-black/5 text-left active:scale-[0.99] dark:border-white/10">${wisRow}</button>`
@@ -218,17 +226,18 @@
         const fav = Nest.FAVS[c.sp];
         const favs = Object.values(v.favs || {});
         const total = fav ? Nest.FAV_NEEDS.filter(need => fav[need]).length : 0;
-        const favRow = !fav ? '' : infoRow('heart', 'Má nejradši', favs.length
-            ? `<p data-nest-favs class="hn-ink flex flex-wrap items-center gap-x-1 text-[13px] font-black leading-snug">${favs.map(item => `<span class="inline-flex items-center gap-0.5">${img(Nest.itemArt(item), 'h-6 w-6 -my-1 shrink-0 object-contain')}${esc(Nest.likesOf(item))}</span>`).join('<span class="hn-ink-2 font-bold">a</span>')}</p>${favs.length < total ? note('Ještě něco objevíš. Zkoušej jídlo a hračky.') : ''}`
+        const favRow = !fav || (ro && !favs.length) ? '' : infoRow('heart', 'Má nejradši', favs.length
+            ? `<p data-nest-favs class="hn-ink flex flex-wrap items-center gap-x-1 text-[13px] font-black leading-snug">${favs.map(item => `<span class="inline-flex items-center gap-0.5">${img(Nest.itemArt(item), 'h-6 w-6 -my-1 shrink-0 object-contain')}${esc(Nest.likesOf(item))}</span>`).join('<span class="hn-ink-2 font-bold">a</span>')}</p>${favs.length < total && !ro ? note('Ještě něco objevíš. Zkoušej jídlo a hračky.') : ''}`
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));
         const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM] === 'Mladá sova' ? 'bude mladou sovou' : 'bude odrostlým mládětem';
         const egg = v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
-        // Oddíl 41: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu
-        const jm = Nest.nameInfo ? Nest.nameInfo(c, today) : null;
+        // Oddíl 41: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu.
+        // Jen pro čtení (profil z Burzy): rodné jméno ano, když ho tvor nese, zvykání ne (zůstává starému majiteli)
+        const jm = Nest.nameInfo ? Nest.nameInfo(ro && c.nz ? { ...c, nz: null } : c, today) : null;
         const nameRow = !jm || (!jm.born && !jm.next) ? ''
             : infoRow('tag', jm.born ? 'Rodné jméno' : 'Jméno', val(esc(jm.born || jm.name), jm.born ? `data-name-born="${esc(jm.born)}"` : '')
                 + (jm.next ? note(esc(`Zvyká si na jméno ${jm.next}, ještě ${daysText(jm.left)}.`), `data-name-next="${esc(jm.next)}" data-name-left="${jm.left}"`) : ''));
-        const sign = sk.sign ? ` <i data-lucide="${sk.sign.icon}" class="hn-pf-ico hn-accent inline h-3.5 w-3.5"></i> <b data-sign="${esc(sk.sign.id)}" class="hn-ink">${esc(sk.sign.name)}</b>: ${esc(sk.sign.text.charAt(0).toLowerCase() + sk.sign.text.slice(1))}` : '';
+        const sign = sk.sign ? ` <i data-lucide="${sk.sign.icon}" class="hn-pf-ico hn-accent inline h-3.5 w-3.5"></i> <b data-sign="${esc(sk.sign.id)}" class="hn-ink">${esc(sk.sign.name)}</b>${ro ? '.' : `: ${esc(sk.sign.text.charAt(0).toLowerCase() + sk.sign.text.slice(1))}`}` : '';
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
             <p data-profile-about class="${nameRow ? 'hn-pf-hide-short ' : ''}hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${esc(v.species ? v.species.fact : '')}${color}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
@@ -236,7 +245,7 @@
                 ${infoRow('sparkles', 'Povaha', v.personality ? val(`${esc(v.personality.name)} <span class="hn-ink-2 font-bold">· ${esc(v.personality.text.toLowerCase().replace(/\.$/, ''))}</span>`, 'data-nest-personality') : note(esc(`Ukáže se, až ${later}.`), 'data-nest-personality'))}
                 ${favRow}
                 ${nameRow}
-                ${infoRow('egg', fem(c, 'Vylíhla se', 'Vylíhl se'), val(`${esc(fullDate(c.hatched))} <span class="hn-ink-2 font-bold">· ${egg}</span>`) + note(`${c.adult ? `${fem(c, 'Dospělá', 'Dospělý')} od ${esc(fullDate(c.adult))}. ` : ''}Číslo tvora <b data-serial class="hn-ink tabular-nums tracking-wider">${esc(sk.serial)}</b>.${sign}`))}
+                ${infoRow('egg', fem(c, 'Vylíhla se', 'Vylíhl se'), val(`${esc(fullDate(c.hatched))} <span class="hn-ink-2 font-bold">· ${egg}</span>`) + note(`${c.adult ? `${fem(c, 'Dospělá', 'Dospělý')} od ${esc(fullDate(c.adult))}. ` : ''}${ro && !c.no ? '' : `Číslo tvora <b data-serial class="hn-ink tabular-nums tracking-wider">${esc(sk.serial)}</b>.`}${sign}`))}
             </div>
         </div>`;
     };
@@ -251,7 +260,8 @@
                 : c.w === 'forest' ? `V lese už neroste. Vyber ${fem(c, 'ji', 'ho')} za parťáka nebo strážce a bude se dál zlepšovat.`
                     : `${fem(c, 'Dospělá', 'Dospělý')} už neroste. Pošli ${fem(c, 'ji', 'ho')} do lesa a vyber za parťáka nebo strážce.`;
     };
-    const skillsHtml = (state, id, today) => {
+    const skillsHtml = (state, id, today, opts = {}) => {
+        const ro = Boolean(opts.readOnly);
         const v = Nest.creatureView(state, id, today);
         const c = v.c;
         const sk = v.skills;
@@ -265,12 +275,12 @@
             <p class="hn-pf-talent hn-ink-2 min-w-0 flex-1 font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black">${icon('talent', '<i data-lucide="paw-print" class="hn-pf-show-short hn-pf-ico hn-accent h-3.5 w-3.5"></i>', 'hn-pf-show-short hn-pf-ico h-5 w-5 -my-1')} Talent: ${esc(sk.talent.name)}</b> ${Skills.stars(sk.talent.stars)}<br>${esc(sk.talent.text)} ${talentWhen}</p></div>` : '';
         const obory = sk.obory.length
             ? sk.obory.map(o => `<span data-obor="${o.topic}" class="hn-panel flex min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1">${img(`icons/topics/${o.topic}.webp`, 'hn-pf-ti shrink-0 object-contain')}<span class="min-w-0"><span class="hn-ink block text-[12px] font-black leading-tight">${esc(o.name)} ${Skills.stars(o.stars)}</span><span class="hn-pf-grow hn-ink-2 block font-bold leading-tight">${esc(o.level)} · ${o.next ? `${o.drops}/${o.next} kapek` : `${o.drops} kapek`}</span></span></span>`).join('')
-            : `<p class="hn-ink-2 col-span-2 text-[11.5px] font-semibold leading-snug">${v.phase >= 4 ? 'Obor se ukáže po první správné odpovědi v kvízu.' : `Obor dostane, až bude dospívat. Za každou tvou správnou odpověď v kvízu, když je doma, dostane kapku. Zatím má ${plural(sk.drops, 'kapku', 'kapky', 'kapek')}.`}</p>`;
+            : `<p class="hn-ink-2 col-span-2 text-[11.5px] font-semibold leading-snug">${ro ? 'Obor zatím nemá.' : v.phase >= 4 ? 'Obor se ukáže po první správné odpovědi v kvízu.' : `Obor dostane, až bude dospívat. Za každou tvou správnou odpověď v kvízu, když je doma, dostane kapku. Zatím má ${plural(sk.drops, 'kapku', 'kapky', 'kapek')}.`}</p>`;
         // Co jsou obory a kapky (jen mladý tvor, který už obor má; dospělý ví, jak na to); na nízkém displeji se nevejde, schová se
-        const oboryNote = sk.obory.length && !v.adult ? `<p data-obory-note class="hn-pf-hide-short hn-ink-2 px-0.5 text-[11px] font-semibold leading-snug">Obor je téma, ve kterém je ${esc(fem(c, 'chytrá', 'chytrý'))}. Kapka je jedna tvá správná odpověď v tom tématu, když je doma.</p>` : '';
+        const oboryNote = sk.obory.length && !v.adult && !ro ? `<p data-obory-note class="hn-pf-hide-short hn-ink-2 px-0.5 text-[11px] font-semibold leading-snug">Obor je téma, ve kterém je ${esc(fem(c, 'chytrá', 'chytrý'))}. Kapka je jedna tvá správná odpověď v tom tématu, když je doma.</p>` : '';
         return `<div data-profile-panel="s" data-nest-skills="${esc(id)}" class="flex flex-col gap-1.5 short:gap-1">
             <div class="grid grid-cols-2 gap-1.5 short:gap-1">${Nest.TRAITS.map(trait).join('')}</div>
-            <p data-grows${growing.length ? ` data-spark="${esc(sk.spark)}"` : ''} class="hn-ink-2 flex items-start gap-1.5 px-0.5 text-[11px] font-bold leading-snug"><i data-lucide="sprout" class="hn-accent mt-px h-3.5 w-3.5 shrink-0"></i><span>${esc(growsText(v))}${growing.length ? ` Dnes poroste: <b class="hn-ink">${esc(growing.join(' a '))}</b>.` : ''}</span></p>
+            ${ro ? '' : `<p data-grows${growing.length ? ` data-spark="${esc(sk.spark)}"` : ''} class="hn-ink-2 flex items-start gap-1.5 px-0.5 text-[11px] font-bold leading-snug"><i data-lucide="sprout" class="hn-accent mt-px h-3.5 w-3.5 shrink-0"></i><span>${esc(growsText(v))}${growing.length ? ` Dnes poroste: <b class="hn-ink">${esc(growing.join(' a '))}</b>.` : ''}</span></p>`}
             ${talent}
             ${oboryNote}
             <div data-obory class="grid grid-cols-2 gap-1.5 short:gap-1">${obory}</div>
@@ -284,7 +294,8 @@
         const c = state.c[id];
         const styles = opts.styles || {};
         const styleName = (s) => (styles[s] ? styles[s].name : s);
-        const list = series(state, id, today);
+        const ro = Boolean(opts.readOnly);
+        const list = series(state, id, today, ro);
         const kind = pickOf(list, c, opts.pick);
         const sel = list.find(x => x.kind === kind);
         const row = (x) => {
@@ -312,7 +323,7 @@
             caption = `<p data-profile-caption class="hn-ink-2 flex flex-wrap items-center gap-1 text-[11px] font-bold leading-snug">${CardsUi.chip(tier)}<span>${esc(styleName(style))}</span></p>${pose ? `<p data-card-pose class="hn-ink text-[11px] font-bold leading-snug">${esc(pose)}</p>` : ''}`;
             const cv = main ? Nest.cardView(state, id, today) : null;
             const tool = (act, icon, label, primary = false, off = false) => `<button type="button" data-card-do="${act}" ${off ? 'disabled' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : 'btn-3d-light hn-soft'} hn-pf-tool flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center font-black disabled:opacity-50"><i data-lucide="${icon}" class="h-[18px] w-[18px]"></i><span class="hn-pf-tool-label">${esc(label)}</span></button>`;
-            tools = `<div data-card-tools class="flex gap-1.5">${tool('save', 'download', 'Stáhnout', false, true)}${tool('share', 'share-2', 'Sdílet', true, true)}${tool('odds', 'dices', 'Šance')}${main && cv ? `${tool('styles', 'layers', `Styly ${cv.owned.length}`)}${tool('polish', 'sparkles', 'Vyleštit')}` : ''}${main ? '' : tool('polish', 'sparkles', 'Vyleštit')}</div>`;
+            tools = ro ? '' : `<div data-card-tools class="flex gap-1.5">${tool('save', 'download', 'Stáhnout', false, true)}${tool('share', 'share-2', 'Sdílet', true, true)}${tool('odds', 'dices', 'Šance')}${main && cv ? `${tool('styles', 'layers', `Styly ${cv.owned.length}`)}${tool('polish', 'sparkles', 'Vyleštit')}` : ''}${main ? '' : tool('polish', 'sparkles', 'Vyleštit')}</div>`;
         } else if (sel.state === 'now') {
             preview = `<div data-profile-now class="hn-pf-preview hn-pf-slot-now relative flex aspect-[5/7] flex-col items-center justify-center gap-1 overflow-hidden rounded-xl px-2 text-center"><span class="relative block h-[46%] w-[80%]">${opts.pic || ''}</span><span class="hn-ink text-[11px] font-bold leading-snug">Ukáže, jak teď vypadá. V každém věku si uložíš jednu kartu.</span></div>`;
             caption = `<p data-profile-caption class="hn-ink text-[12px] font-black leading-snug">Karta fáze ${esc(sel.name)}</p>`;
@@ -321,7 +332,8 @@
                 : `<button type="button" data-card-do="phase-save" class="${BTN} w-full"><i data-lucide="sparkles" class="h-4 w-4"></i>Uložit kartu: ${esc(sel.name)}</button>`;
         } else {
             preview = `<div data-profile-empty class="hn-pf-preview hn-pf-slot-empty relative flex aspect-[5/7] items-center justify-center rounded-xl" aria-hidden="true"><i data-lucide="lock" class="hn-ink-2 h-6 w-6 opacity-60"></i></div>`;
-            const why = sel.state === 'wait' ? sel.reason
+            const why = sel.state === 'open' ? 'Karta tohoto věku zatím není uložená.'
+                : sel.state === 'wait' ? sel.reason
                 : sel.state === 'none' ? 'Kartu vejce dostávají jen vzácná a super vzácná vejce.'
                     : sel.state === 'missed' ? (sel.kind === 'e' ? 'Vejce kartu nedostalo.' : 'V tomhle věku se karta neuložila. Ukládá se jen v daném věku.')
                         : sel.kind === 'd' ? `Kartu dostane, až ${fem(c, 'dospěje', 'dospěje')}.`
@@ -330,7 +342,7 @@
                                     : 'Až do toho věku doroste, uložíš si tu kartu.';
             caption = `<p data-profile-caption class="hn-ink-2 text-[11.5px] font-bold leading-snug"><b class="hn-ink">${esc(sel.name)}:</b> ${esc(why)}</p>`;
             // Karta za dospělost: jaké má šance (mladý tvor ji dostane v dospělosti)
-            if (sel.kind === 'd' && c.hatched) tools = `<button type="button" data-card-do="odds" class="${BTN_SOFT} w-full"><i data-lucide="dices" class="h-4 w-4"></i>Karta padne v dospělosti: šance</button>`;
+            if (sel.kind === 'd' && c.hatched && !ro) tools = `<button type="button" data-card-do="odds" class="${BTN_SOFT} w-full"><i data-lucide="dices" class="h-4 w-4"></i>Karta padne v dospělosti: šance</button>`;
         }
         return `<div data-profile-panel="k" data-profile-pick="${sel.kind}"${shown} class="flex flex-col gap-1.5">
             <div class="flex gap-2">
@@ -376,6 +388,8 @@
     const moreHtml = (state, id, today, opts = {}) => `<div data-profile-more-menu role="menu" class="hn-pf-pop hn-panel absolute right-0 z-30 rounded-2xl p-1">${moreItems(state, id, today, opts).map(it => `<button type="button" role="menuitem" data-profile-menu="${it.id}" ${it.off ? 'aria-disabled="true"' : ''} class="flex min-h-[3rem] w-full items-center gap-2.5 rounded-xl px-2 py-1 text-left${it.off ? ' opacity-55' : ''}">${it.icon}<span class="min-w-0 flex-1"><span class="block text-[13.5px] font-black leading-tight ${it.danger ? 'hn-pf-danger' : 'hn-ink'}">${esc(it.title)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(it.text)}</span></span></button>`).join('')}</div>`;
     const actionsHtml = (state, id, today, menu = false, opts = {}) => {
         const c = state.c[id];
+        // Jen pro čtení: žádné akce, jen Zpět (křížek dělá totéž, data-x-back)
+        if (opts.readOnly) return `<div data-profile-actions class="hn-pf-sticky hn-pf-sep relative mt-0.5 flex gap-1.5 pt-2"><button type="button" data-profile-back data-x-back class="${BTN_SOFT} w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>${esc(opts.back || 'Zpět')}</button></div>`;
         const more = moreItems(state, id, today, opts).length ? actBtn('data-profile-act="more" aria-haspopup="menu" aria-expanded="' + menu + '"', 'ellipsis', 'Další') : '';
         const list = [];
         if (c.w === 'sklad' || c.w === 'wait') {
@@ -395,14 +409,14 @@
     };
 
     // ----- Celé okno: obsah pod hlavičkou okna (nadpis = jméno, tužka v app.js showDialog aside) -----
-    // opts: { tab, pick, style, menu, scene, portrait, pic, styles, pose, fem, trade }
+    // opts: { tab, pick, style, menu, scene, portrait, pic, styles, pose, fem, trade, readOnly, back }
     const profileHtml = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const tab = tabOf(c, opts.tab);
-        const panel = tab === 'o' ? aboutHtml(state, id, today) : tab === 's' ? skillsHtml(state, id, today) : cardsHtml(state, id, today, opts);
-        return `<div data-nest-profile="${esc(id)}" data-tab="${tab}" class="relative flex flex-col gap-2 short:gap-1">
+        const panel = tab === 'o' ? aboutHtml(state, id, today, opts) : tab === 's' ? skillsHtml(state, id, today, opts) : cardsHtml(state, id, today, opts);
+        return `<div data-nest-profile="${esc(id)}" data-tab="${tab}"${opts.readOnly ? ' data-profile-readonly' : ''} class="relative flex flex-col gap-2 short:gap-1">
             ${heroHtml(state, id, today, opts)}
-            ${tabsHtml(state, id, today, tab)}
+            ${tabsHtml(state, id, today, tab, opts)}
             ${panel}
             ${actionsHtml(state, id, today, Boolean(opts.menu), opts)}
         </div>`;
