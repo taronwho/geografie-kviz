@@ -14483,7 +14483,7 @@
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
-            changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: () => touchTip('nest'),
+            changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
             // Balíček karet za mistrovství tématu (oddíl 32): název tématu v okně balíčku
             topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
@@ -15126,6 +15126,23 @@
         const after = Tips.touch(before, feature);
         if (after !== before && JSON.stringify(after.visited) !== JSON.stringify(before.visited)) writeTipsState(after);
     };
+    // Hnízdo pro tipy (tips.js): vejce či tvor, tvorové v lese, dva dospělí stejného druhu v lese, kteří můžou tvořit pár (Nest.pairSp),
+    // pár v lese, otevřený balíček karet (state.bal), zapnuté výměny a Burza, upozornění na tomhle zařízení ('' = stav ještě neznámý)
+    const tipNest = () => {
+        if (!nestCtl || !Nest) return { nest: false, nestForest: 0 };
+        try {
+            const state = Nest.parse(readJson(Nest.KEY));
+            const forest = Nest.forest(state);
+            const kinds = forest.map(id => state.c[id]).filter(c => c && c.hatched && Nest.isAdult(c) && Nest.pairSp(c.sp)).map(c => c.sp);
+            const push = !pushState ? '' : pushState.kind === 'off' ? 'off' : pushState.kind === 'on' ? 'on' : '';
+            return {
+                nest: Nest.started(state), nestForest: forest.length,
+                nestPairable: kinds.some((sp, i) => kinds.indexOf(sp) !== i), nestPaired: Nest.pairs(state, getDayKey()).length > 0,
+                nestPackOpened: Object.values(state.bal || {}).some(pack => pack && pack.o),
+                nestTrade: Boolean(signedUser() && (Nest.TRADE_ON || tradeLive() || tradeForced())), nestPush: push
+            };
+        } catch (error) { return { nest: false, nestForest: 0 }; }
+    };
     // Další tip k ukázání (jen na úvodu, po tutoriálu); null = žádný
     const nextTip = () => {
         if (!Tips || screen !== 'home') return null;
@@ -15148,9 +15165,8 @@
             chain: Boolean(chainCtl),
             // Seřaď to: tip, dokud hráč nedohrál žádné kolo
             sorting: Boolean(sortingCtl), sortingGames: sortingCtl ? sortingCtl.games() : 0,
-            // Hnízdo: tip, když hráč má vejce nebo sovičku
-            nest: Boolean(nestCtl && Nest && Nest.started(Nest.parse(readJson(Nest.KEY)))),
-            nestForest: nestCtl && Nest ? Nest.forest(Nest.parse(readJson(Nest.KEY))).length : 0,
+            // Hnízdo: tip, když hráč má vejce nebo sovičku; páry, balíčky, výměny a upozornění pro tipy o Hnízdě (tipNest)
+            ...tipNest(),
             // Vánoční vejce a krmítko (nest.js): tip jen o Vánocích (1. 12.–6. 1.)
             nestXmas: Boolean(nestCtl && Nest && Nest.isChristmas && Nest.isChristmas(getDayKey())),
             // Půlnoční výzva: tip jen v jejím čase
@@ -15183,7 +15199,8 @@
         leagueSeasons: () => { closeDialog(); openLeagueSeasons(); },
         groups: () => { closeDialog(); goTab('souperi'); if (GroupsUI) GroupsUI.openList(); },
         gold: () => { closeDialog(); openGoldInfo(); },
-        conquest: () => { closeDialog(); if (ConquestUI) ConquestUI.openHub(); }
+        conquest: () => { closeDialog(); if (ConquestUI) ConquestUI.openHub(); },
+        burza: () => { closeDialog(); if (nestCtl && nestCtl.actions['nest-burza']) nestCtl.actions['nest-burza'](); }
     };
     const openTip = (tip) => {
         if (!tip || document.getElementById('dialog-overlay')) return;
