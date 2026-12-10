@@ -287,12 +287,12 @@ test('znamení: úplněk podle pražského dne, sváteční, prvorozený, jubila
     const base = { ...s.c.tvor, hatched: '2026-11-10' };
     for (let i = 0; i < 4000; i++) { const st = { ...s, c: { a: { ...base, hatched: '2026-01-02' }, b: base } }; counts[Nest.signFor(st, `b${i}`, base)] += 1; }
     assert.ok(counts.hvezdne > 60 && counts.hvezdne < 200 && counts.levacek > 100 && counts.levacek < 300, JSON.stringify(counts));
-    // Ustálí se při vylíhnutí a v rodu tvora
+    // Ustálí se při vylíhnutí a v rodu podle pohlaví tvora (hýl vždy sameček, slepice vždy samička)
     const egg = Nest.devPhase(young(), DAY, 'ready', NOW).state;
     const h = Nest.hatch(egg, '2026-11-24', 'Luna', NOW);
     assert.ok(['prvorozeny', 'uplnek'].includes(h.state.c.tvor.zn));
-    assert.equal(Nest.signOf({ ...h.state.c.tvor, sp: 'dracek', zn: 'uplnek' }).text, 'Vylíhl se za úplňku. V noci jemně svítí.');
-    assert.equal(Nest.signOf({ ...h.state.c.tvor, sp: 'sycek', zn: 'levacek' }).name, 'Levačka');
+    assert.equal(Nest.signOf({ ...h.state.c.tvor, sp: 'hyl', zn: 'uplnek' }).text, 'Vylíhl se za úplňku. V noci jemně svítí.');
+    assert.equal(Nest.signOf({ ...h.state.c.tvor, sp: 'slepice', zn: 'levacek' }).name, 'Levačka');
 });
 
 test('sériové číslo KÓD-RR-XXXX: kód druhu, rok, 4 znaky bez 0/O/1/I; stejné na všech zařízeních a uložené k tvorovi', () => {
@@ -541,7 +541,8 @@ test('talent roste viditelně: postup k další hvězdičce z Pouta a rozpracova
     assert.equal(Nest.talentNext(5, 0), null, '★★★ je nejvíc');
     assert.equal(Nest.talentNext(2, null), null, 'Pouto už neroste (dospělý): bez rozpracované hvězdičky');
     // Věta podle úrovně a rodu: mládě „by nosil(a)“, strážce „nosí“; výjimky svým rytmem
-    const kid = (sp, p, more = {}) => ({ hatched: ago(10), grown: [], gn: 10, sp, boost: [], sb: { p }, name: 'Tvor', ...more });
+    // Rod věty podle pohlaví tvora: sériové číslo SYC-26-6AAA je samička (hýl je vždy sameček, slepice samička)
+    const kid = (sp, p, more = {}) => ({ hatched: ago(10), grown: [], gn: 10, sp, boost: [], sb: { p }, name: 'Tvor', ...(sp === 'sycek' ? { no: 'SYC-26-6AAA' } : {}), ...more });
     const view = (c) => Nest.skillsView({ c: { x: c } }, 'x', DAY).talent;
     const hyl = view(kid('hyl', 9));
     assert.equal(hyl.stars, 1);
@@ -621,10 +622,10 @@ test('dnešní péče: body dne pro Pouto (strop 4), rada podle toho, co dnes je
     s = Nest.pet(s, 'tvor', DAY).state;
     assert.deepEqual(care(s), { points: 3, of: 4, big: false, tip: 'jidlo' });
     assert.equal(care(Nest.pet(s, 'tvor', DAY).state).points, 3);
-    // Rada v rodu tvora (hýl je on, sýček ona) a velká péče
+    // Rada v rodu podle pohlaví tvora (hýl je vždy sameček, slepice samička) a velká péče
     const c = s.c.tvor;
     assert.equal(TalentUi.careTip(c, { tip: 'pet' }, DAY), 'Pomazli ho: podrž na něm prst.');
-    assert.equal(TalentUi.careTip({ ...c, sp: 'sycek' }, { tip: 'pet' }, DAY), 'Pomazli ji: podrž na ní prst.');
+    assert.equal(TalentUi.careTip({ ...c, sp: 'slepice' }, { tip: 'pet' }, DAY), 'Pomazli ji: podrž na ní prst.');
     assert.equal(TalentUi.careTip(c, { tip: 'jidlo' }, DAY), 'Dej mu oblíbené jídlo.');
     assert.equal(TalentUi.careTip({ ...c, done: { odpocinek: DAY } }, { tip: 'spanek' }, DAY), 'Uspi ho znovu pro radost.');
     assert.equal(TalentUi.careTip(c, { big: true }, DAY), 'Velká péče: Pouto dnes poroste.');

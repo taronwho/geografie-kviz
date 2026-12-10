@@ -1473,14 +1473,18 @@ test('migrace na verzi 3: mladý tvor dostane jednou lampičku a polštářek, n
 });
 
 // Texty o tvorovi v jeho rodě (oprava 30. 11.): sovy a slepice ženský, ostatní super vzácní tvorové (ptakopysk, dráček…) mužský
-test('rod: povaha, nálada a varování mužských tvorů jsou v mužském rodě, sovy zůstávají v ženském', () => {
-    const grown = (sp) => {
+test('rod: povaha, nálada a varování samečka jsou v mužském rodě, samičky v ženském (rod podle pohlaví, ne podle druhu)', () => {
+    // Tvor daného druhu a pohlaví: pohlaví určuje sériové číslo c.no (Nest.creatureSex), slepice je vždy samička
+    const grown = (sp, sex) => {
         const s = Nest.devSpecies(Nest.devPhase(fresh(), D0, 3, 700).state, D0, sp).state;
-        return { s, id: Nest.nestId(s), c: owl(s) };
+        const id = Nest.nestId(s);
+        for (let k = 0; sex && Nest.sexOf(s, id) !== sex; k++) s.c[id].no = `${s.c[id].no.slice(0, 7)}${'ABCDEFGH'[k % 8]}${'ABCDEFGH'[(k >> 3) % 8]}AA`;
+        return { s, id, c: s.c[id] };
     };
-    const male = grown('ptakopysk');
-    assert.ok(Nest.isMasc(male.c) && !Nest.isMasc(grown('pustik').c) && !Nest.isMasc(grown('slepice').c));
-    // Každá povaha má mužský tvar (jméno na -ý, text bez ženských tvarů) a personality() ho vrátí podle druhu
+    const male = grown('ptakopysk', 'm');
+    assert.ok(Nest.isMasc(male.c) && !Nest.isMasc(grown('pustik', 'f').c) && Nest.isMasc(grown('pustik', 'm').c) && !Nest.isMasc(grown('slepice').c));
+    assert.ok(!Nest.isMasc(grown('ptakopysk', 'f').c), 'samička ptakopyska je ona');
+    // Každá povaha má mužský tvar (jméno na -ý, text bez ženských tvarů) a personality() ho vrátí podle pohlaví
     // Ženské tvary z povah, nálad a varování (\b v JS nezná česká písmena)
     const FEMININE = /(?<!\p{L})(zvídavá|mazlivá|hravá|klidná|statečná|mlsná|ospalá|veselá|hrála|ráda|spokojená|nemocná|slabá|smutná|schoulená|ji|jí|ni)(?!\p{L})/iu;
     for (const p of Nest.PERSONALITIES) {
@@ -1490,7 +1494,7 @@ test('rod: povaha, nálada a varování mužských tvorů jsou v mužském rodě
     for (let i = 0; i < 40; i++) {
         const id = `les-${i}`;
         const m = Nest.personality(male.c, id);
-        const f = Nest.personality(grown('pustik').c, id);
+        const f = Nest.personality(grown('pustik', 'f').c, id);
         assert.equal(m.id, f.id, 'rod nemění povahu');
         assert.match(m.name, /ý$/);
         assert.match(f.name, /á$/);

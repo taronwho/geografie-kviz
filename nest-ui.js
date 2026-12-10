@@ -92,15 +92,16 @@
     const eggImg = (eg, cls) => (Nest.isSuperEgg(eg)
         ? `<span class="${/\babsolute\b/.test(cls) ? '' : 'relative '}inline-block ${cls}" data-super-egg="${esc(eg.s)}">${img(Nest.eggArt(eg.s), 'absolute inset-0 h-full w-full object-contain')}</span>`
         : tinted(`${ART}/vejce-${eg.s}`, eg, cls, Nest.EGG_SHAPES[eg.s].tier === 'vzacne'));
-    // Rod tvora pro texty (sovy a slepice ženský, ostatní super vzácní tvorové mužský): fem(c, 'vyrostla', 'vyrostl')
-    const fem = (c, f, m) => (c && c.sp && Nest.SPECIES[c.sp] && Nest.SPECIES[c.sp].g === 'm' ? m : f);
+    // Rod textů o tvorovi podle jeho pohlaví (Nest.isMasc; vejce podle druhu): fem(c, 'vyrostla', 'vyrostl')
+    const fem = (c, f, m) => (Nest.isMasc(c) ? m : f);
     // Jak tvora nazvat ve větě: sova, nebo druh super vzácného tvora (dráček, robot Šroubek…) či ptáka, který není sova (ledňáček, oddíl 29)
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
     const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', noh: 'ptáka Noha', hipogryf: 'hipogryfa' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
-    const adultWord = (c) => `${fem(c, 'Dospělá', 'Dospělý')} ${kindWord(c)}`;
+    // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
+    const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
     const tint = (scope) => {
         if (!scope) return;
         scope.querySelectorAll('[data-tint]').forEach(el => { el.style.setProperty('--hn-mask', `url("${el.dataset.tint}")`); el.style.setProperty('--hn-color', el.dataset.color); });

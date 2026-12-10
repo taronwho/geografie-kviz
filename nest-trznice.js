@@ -9,7 +9,7 @@
     'use strict';
     const {
         addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
-        homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, isMasc, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
+        homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt
     } = ctx;
     // --- Tržnice, sklad vajec, předání do dobrých rukou ---
@@ -81,7 +81,8 @@
             } else {
                 const sp = isCreatureSp(other.sp) ? SPECIES[other.sp] : null;
                 const who = sp ? sp.say || sp.short.toLowerCase() : '';
-                if (isAdult(other)) return fail(input, sp ? `V hnízdě ${isMasc(other) ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do Sovího lesa.` : 'V hnízdě je dospělá sova. Nejdřív ji pošli do Sovího lesa.');
+                // Podmětem je název druhu (dospělý dráček, dospělá želvička): shoda podle rodu druhu
+                if (isAdult(other)) return fail(input, sp ? `V hnízdě ${sp.g === 'm' ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do Sovího lesa.` : 'V hnízdě je dospělá sova. Nejdřív ji pošli do Sovího lesa.');
                 if (other.hatched) return fail(input, sp ? 'V hnízdě už je mládě.' : 'V hnízdě už je sovička.');
             }
             other.w = 'sklad'; other.st = today; other.at = now;

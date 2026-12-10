@@ -154,12 +154,16 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         assert.ok(await tab.$('#dialog-overlay [data-dialog-head] [data-profile-rename]'), 'tužka v hlavičce okna');
         const hero = await tab.textContent('#dialog-overlay [data-profile-hero]');
         assert.match(hero, /Sýček obecný/);
-        assert.match(hero, /Dospívající · Dospělá za \d+ d/);
+        // Rod textů podle pohlaví tvora (♂/♀ v titulku profilu, docs/sovicka/37-parovani.md)
+        const sexTvor = await tab.getAttribute('#dialog-overlay [data-profile-sex]', 'data-profile-sex');
+        assert.ok(['m', 'f'].includes(sexTvor), 'pohlaví v titulku');
+        const g = (f, m) => (sexTvor === 'm' ? m : f);
+        assert.ok(hero.includes(`Dospívající · ${g('Dospělá', 'Dospělý')} za `), hero);
         assert.match(await tab.textContent('#dialog-overlay [data-profile-hero] [data-role="pt"]'), /Parťák v tréninku/);
         const about = await tab.textContent('#dialog-overlay [data-profile-panel="o"]');
         assert.match(about, /Povaha/);
         assert.match(about, /Má nejradši/);
-        assert.match(about, /Vylíhla se/);
+        assert.ok(about.includes(g('Vylíhla se', 'Vylíhl se')), about);
         assert.match(about, /Číslo tvora SYC-\d{2}-/);
         assert.ok(await tab.$('#dialog-overlay [data-profile-tab="k"] [data-profile-dot]'), 'tečka: kartu fáze jde uložit');
         await assertEqualTabs(tab, 'hnízdo');
@@ -179,7 +183,7 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         const skills = await tab.textContent('#dialog-overlay [data-profile-panel="s"]');
         for (const t2 of Nest.TRAITS) assert.ok(skills.includes(Nest.TRAIT_INFO[t2].grows), Nest.TRAIT_INFO[t2].name);
         assert.match(skills, /Talent: Soumračná lovkyně/);
-        assert.match(skills, /Naučila se v kvízu: „Hlavní město Austrálie je Canberra, ne Sydney\.“/);
+        assert.ok(skills.includes(`${g('Naučila', 'Naučil')} se v kvízu: „Hlavní město Austrálie je Canberra, ne Sydney.“`), skills);
         assert.ok(await tab.$('#dialog-overlay [data-obor="zemepis"]'));
         await assertFits(tab, 'profil Schopnosti');
         // Karty: řada šesti karet, vejce a Holátko uložené, Dospívající jde uložit
@@ -261,7 +265,8 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         await tab.waitForSelector(`${profile('drak')}[data-tab="o"]`);
         assert.equal(await tab.textContent('#dialog-title'), 'Uhlík');
         assert.match(await tab.textContent('#dialog-overlay [data-profile-hero]'), /Dráček [♂♀] · pohádkový tvor/);
-        assert.match(await tab.textContent('#dialog-overlay [data-profile-hero]'), /Dospělý · v Sovím lese/);
+        const sexDrak = await tab.getAttribute('#dialog-overlay [data-profile-sex]', 'data-profile-sex');
+        assert.ok((await tab.textContent('#dialog-overlay [data-profile-hero]')).includes(`${sexDrak === 'm' ? 'Dospělý' : 'Dospělá'} · v Sovím lese`));
         assert.match(await tab.textContent('#dialog-overlay [data-profile-hero] [data-nest-color="kostliva"]'), /Kostlivá/);
         assert.match(await tab.textContent('#dialog-overlay [data-profile-panel="o"]'), /Znamení úplňku/);
         assert.equal((Nest.parse(await nestState(tab))).c.drak.pet, DAY, 'klepnutí sovu i pohladí');

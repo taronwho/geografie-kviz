@@ -493,7 +493,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="5"] [data-nest-adult]');
         await tab.waitForSelector('#dialog-overlay');
-        assert.match(await tab.textContent('#dialog-overlay'), /Pírko je dospělá!/);
+        const st = await nestState(tab);
+        assert.ok((await tab.textContent('#dialog-overlay')).includes(`Pírko je ${Nest.isMasc(st.c['e-prvni'], st, 'e-prvni') ? 'dospělý' : 'dospělá'}!`), 'rod podle pohlaví');
         assert.match(await tab.textContent('#dialog-overlay'), /Může zůstat v hnízdě/);
         await closeDialog(tab);
         let s = await nestState(tab);
@@ -1248,7 +1249,9 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
             assert.ok(own(''), `${sp}: tělo ${info.srcs}`);
             assert.ok(own('-zavrene'), `${sp}: mrknutí (vrstva s očima)`);
             assert.ok(info.srcs.filter(src => /\/hnizdo-[a-z]+-\d/.test(src)).every(src => src.includes(`/hnizdo-${sp}-${phase}`)), `${sp}: jen obrázky druhu (${info.srcs})`);
-            assert.match(info.label, Nest.SPECIES[sp].g === 'f' ? /pohlaď ji/ : /pohlaď ho/, `${sp}: rod v popisku`);
+            // Rod v popisku podle pohlaví tvora (Nest.isMasc, docs/sovicka/37-parovani.md)
+            const st = await nestState(tab);
+            assert.match(info.label, Nest.isMasc(st.c['e-prvni'], st, 'e-prvni') ? /pohlaď ho/ : /pohlaď ji/, `${sp}: rod v popisku`);
             assert.ok(info.head.includes('Jiskra'), `${sp}: jméno v záhlaví`);
             await assertFits(tab, `Hnízdo ${sp} ${phase}`);
             await shot(tab, `tvor-${sp}-${phase}`);
