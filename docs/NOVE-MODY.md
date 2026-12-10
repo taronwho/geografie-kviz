@@ -37,6 +37,8 @@ Pravidla pro všechno nové (platí v celé hře):
   - jednoznačně: přesné názvy tlačítek a záložek, jak jsou v aplikaci;
   - každý nový text zpětně zkontroluj (pravopis, interpunkce, srozumitelnost).
 - **Ke každé nové funkci nebo oknu** patří tip v `tips.js` (akce, `touchTip`, `used`) a zvážení kroku v tutoriálu (`tutorial.js`).
+  Novinka, která má přijít i dlouholetým hráčům, dostane `news: true` (přednost a projde pravidlem 3 dnů) a případně `from: 'RRRR-MM-DD'`
+  (docs/sovicka/42-tipy-hnizdo.md).
 - **Obrázky**:
   - nové obrázky jsou v `docs/OBRAZKY.md` od č. 206 a uživatel je teprve vygeneruje;
   - do té doby použij existující obrázek (např. `sova-tip`, `truhla`, `stopky`, `serie`) přes jednu konstantu `ART` na začátku modulu, s komentářem `// č. NNN`, aby šel obrázek později vyměnit na jednom místě;

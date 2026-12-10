@@ -1102,6 +1102,8 @@
             const api = tradeApi();
             if (!api) return;
             if (!api.signed()) { notSigned('Burza'); return; }
+            // Tip od Mudrlanta o Burze už není potřeba (app.js touchTip)
+            if (deps.touch) deps.touch('burza');
             ctx.prof = null;
             giftFlow = null; tradeFlow = null; cardFlow = null; sellFlow = null;
             const b = { tab: BurzaUi.TAB_IDS.includes(tab) ? tab : 'buy', friends: BurzaUi.subOf('friends', opts.friends), hist: BurzaUi.subOf('hist', opts.hist), fpage: 0, pick: null };

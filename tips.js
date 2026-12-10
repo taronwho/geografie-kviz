@@ -13,8 +13,14 @@
     // after = kolik odpovědí má hráč mít za sebou, než se tip nabídne; ready = podmínka, aby tip dával smysl;
     // used = hráč funkci už zná (tip se neukáže); multi = tip o hře více hráčů; account = vyžaduje přihlášení
     // action: kam tlačítko „Zkusit“ zavede (settings, learn, progress, multi, single, quiz = Kvíz dne, mystery = Tajemná otázka dne, modes = okno Co hrát
-    // s Bleskovkou a Přežitím, goals = cíle týdne a truhla, gold = okno Zlatá otázka, boss = Boss týdne, chain = Řetězovka dne)
+    // s Bleskovkou a Přežitím, goals = cíle týdne a truhla, gold = okno Zlatá otázka, boss = Boss týdne, chain = Řetězovka dne, burza = okno Burza v Hnízdě)
+    // news = novinka: pick ji nabídne před ostatními tipy (pořadí v poli platí jen mezi novinkami) a projde i pravidlem „po 60 spuštěních
+    // jen jeden tip za 3 dny“; denní rozpočet a odstup MIN_GAP_MS platí dál. from = den RRRR-MM-DD, od kterého se tip smí nabídnout
     const TIPS = [
+        // Burza v Hnízdě (docs/SOVICKA.md oddíl 34, nest-burza-ui.js): novinka od 11. 12. 2026 (přání správce), jen přihlášeným se zapnutými
+        // výměnami (ctx.nestTrade) a s vejcem nebo tvorem v Hnízdě; kdo okno Burza otevřel (touch 'burza'), tip nepotřebuje
+        { id: 'burza', icon: 'tag', news: true, from: '2026-12-11', account: true, after: 3, title: 'Burza v Hnízdě', text: 'V Hnízdě klepni na Víc a pak na Burzu. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant. Pomůže hledání a Jen co si můžu dovolit.',
+            action: { kind: 'burza', label: 'Na Burzu' }, ready: (u) => u.nest && u.nestTrade, used: (u) => Boolean(u.visited.burza) },
         { id: 'napoveda', icon: 'lightbulb', after: 2, title: 'Nevíš si rady?', text: 'Klepni na žluté tlačítko Nápověda. Každá nápověda sice sníží body za správnou odpověď, ale často tě k ní dovede. Čím méně nápověd použiješ, tím víc bodů získáš.',
             used: (u) => num(u.counters.noHint) >= 15 },
         { id: 'dnesni', icon: 'calendar-days', after: 0, title: 'Dnešní otázky', text: 'Každý den máš z každého tématu jednu dnešní otázku. Když je hraješ několik dní po sobě, roste ti série a za ni dostáváš bonusové XP.',
@@ -256,7 +262,7 @@
         { id: 'hnizdo-stavba', icon: 'hammer', after: 7, title: 'Stavba dalších hnízd', text: 'Za hraní a péči sbíráš větvičky, mech a chomáčky vlny. Z nich postavíš po třech etapách hnízdo v lípě u potoka a pak ve skalním výklenku. V každém hnízdě může růst jeden tvor, takže vychováš víc tvorů naráz. Stavbu najdeš na cedulce v Hnízdě.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Karty tvorů (oddíl 24, nest-cards.js): kdo má v lese aspoň jednoho dospělého
-        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden ze 35 stylů, některé jsou vzácnější, ty Mega vzácné padají jen výjimečně. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
+        { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden z mnoha stylů, některé jsou vzácnější, ty Mega vzácné padají jen výjimečně. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Otáčení velké karty (nest-tilt.js, docs/SOVICKA.md oddíl 24): kdo má v lese aspoň jednoho dospělého
         { id: 'hnizdo-karta-otaceni', icon: 'hand', after: 15, title: 'Karta jako skutečná', text: 'Velkou kartu v albu, v profilu tvora i po odhalení můžeš otáčet prstem na všechny strany. Přes bok uvidíš rub s Mudrlantem. Dvojklepnutí nebo tlačítko v rohu ji vrátí zpátky čelem.',
@@ -292,6 +298,26 @@
         // Hýlek roste rychleji než sovy (nest.js SPECIES.hyl.grow): jen o Vánocích a jen tomu, kdo Hnízdo má
         { id: 'hnizdo-hylek', icon: 'sprout', after: 6, title: 'Hýlek roste rychle', text: 'Vánoční hýlek roste rychleji než sovy. Z vejce se vylíhne po 3 dnech tepla a dospělý je asi po 3 týdnech péče. Kdo se o něj stará hned od začátku, vychová ho ještě do konce Vánoc.',
             ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
+        // Páry v Sovím lese a adopce (nest-par.js, docs/SOVICKA.md oddíl 37): kdo má v lese aspoň dva dospělé stejného druhu, který pár tvoří
+        // (ne super vzácný); kdo už pár má, tip nepotřebuje. Šance a lhůty tip neříká
+        { id: 'hnizdo-par', icon: 'heart', after: 10, title: 'Pár v Sovím lese', text: 'Dva dospělí tvorové stejného druhu, kteří v Sovím lese sedí na sousedních větvích (1 a 2, 3 a 4, 5 a 6) a mají dost Pouta, tvoří pár. Pár časem snese nebo adoptuje vejce, které ve skladu nevychladne. Rodiče ukáže Rodokmen v profilu.',
+            ready: (u) => u.nest && u.nestPairable, used: (u) => Boolean(u.nestPaired) },
+        // Rodné jméno a zvykání na nové jméno (nest-jmeno.js, docs/SOVICKA.md oddíl 41): kdo má v lese aspoň jednoho dospělého
+        { id: 'hnizdo-jmeno', icon: 'pencil', after: 12, title: 'Nové jméno pro dospělého', text: 'Jméno tvora změníš tužkou u jména v jeho profilu. Mládě se přejmenuje hned. Dospělý si na nové jméno 14 dní zvyká a do té doby se jmenuje jako dřív. Jméno, které měl v den dospění, zůstane v profilu jako rodné.',
+            ready: (u) => u.nest && num(u.nestForest) >= 1, used: () => false },
+        // Balíčky karet (nest-karty.js, docs/SOVICKA.md oddíl 32): kdo Hnízdo má a balíček ještě neotevřel
+        { id: 'hnizdo-balicky', icon: 'layers', after: 15, title: 'Balíčky karet', text: 'Za velké úspěchy dostaneš do Hnízda balíček karet: za plné mistrovství tématu, za Mistra v ligové sezóně nebo za rok série. Otevřeš ho na cedulce v Hnízdě. Všech 5 karet přibude do Sbírky karet a z jednoho tvora dostaneš vejce.',
+            ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.nestPackOpened) },
+        // Prodej v Tržnici (nest.js sellItem, docs/SOVICKA.md oddíl 36): kdo Hnízdo má
+        { id: 'hnizdo-prodej', icon: 'archive', after: 12, title: 'Prodej v Tržnici', text: 'Věci ze zásoby, které nepotřebuješ, můžeš prodat za peříčka. V Hnízdě otevři Tržnici a záložku Prodat. Dostaneš o něco méně, než věc stála, takže koupit a hned prodat se nevyplatí.',
+            ready: (u) => Boolean(u.nest), used: () => false },
+        // Upozornění z Hnízda (nest-upozorneni.js, docs/SOVICKA.md oddíl 38): přihlášený s Hnízdem, který má upozornění na tomhle zařízení vypnutá
+        // (ctx.nestPush 'off'; dokud aplikace stav nezná, tip se nenabídne)
+        { id: 'hnizdo-upozorneni', icon: 'bell', account: true, after: 10, title: 'Upozornění z Hnízda', text: 'Zapni si na záložce Já Upozornění. Když tvor v Hnízdě onemocní nebo mu hrozí odlet, přijde ti zpráva. Jen při problému, kvůli běžné péči nikdy. V Nastavení hry jde Hnízdo vypnout zvlášť.',
+            ready: (u) => u.nest && u.nestPush === 'off', used: (u) => u.nestPush === 'on' },
+        // Dárky a výměny s kamarády (nest-vymeny.js, docs/SOVICKA.md oddíl 33 a 33b): přihlášený se zapnutými výměnami, Hnízdem a aspoň jedním přítelem
+        { id: 'hnizdo-kamaradi', icon: 'send', multi: true, account: true, after: 15, title: 'Dárky a výměny s kamarády', text: 'Na Burze na záložce Kamarádi můžeš kamarádovi darovat vejce ze skladu nebo dospělého tvora ze Sovího lesa a vyměnit s ním tvora nebo kartu. Dar i výměnu najdeš také v profilu tvora pod Další.',
+            ready: (u) => u.nest && u.nestTrade && num(u.friends) >= 1, used: () => false },
         // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
         { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Na Silvestra od 18:00 až do konce Nového roku čeká na záložce Dnes Půlnoční výzva: 12 otázek, každá z jiného tématu. Kdo odpoví správně aspoň na 6, dostane do Hnízda Novoroční vejce.',
             ready: (u) => Boolean(u.midnight), used: () => false },
@@ -303,7 +329,7 @@
 
     const EMPTY = { seen: [], day: '', n: 0, lastAt: 0, off: false, visited: {} };
     // Navštívené části hry (tip o nich už není potřeba): Učení, Postup, Vzhled, Diplomy, Sezóna, Album, Vitrína, Kronika týdne, skupina Postavičky…
-    const VISITED = ['nest', 'learn', 'progress', 'look', 'diplomas', 'season', 'album', 'showcase', 'leagueSeasons', 'legends', 'looks', 'groups', 'chronicle', 'gold', 'conquest', 'bets', 'conquestInvite', 'poll', 'referral', 'perks', 'robeColor', 'characters', 'tourShare', 'robots', 'snack', 'obor', 'stats', 'puzzle', 'puzzleDaily', 'passport', 'minigameRank'];
+    const VISITED = ['nest', 'burza', 'learn', 'progress', 'look', 'diplomas', 'season', 'album', 'showcase', 'leagueSeasons', 'legends', 'looks', 'groups', 'chronicle', 'gold', 'conquest', 'bets', 'conquestInvite', 'poll', 'referral', 'perks', 'robeColor', 'characters', 'tourShare', 'robots', 'snack', 'obor', 'stats', 'puzzle', 'puzzleDaily', 'passport', 'minigameRank'];
     const parse = (value) => {
         const v = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
         const visited = {};
@@ -319,22 +345,25 @@
     const dailyBudget = (launches) => launches <= 8 ? 3 : launches <= 30 ? 2 : 1;
     const dayNumber = (day) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day || ''); return m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : NaN; };
     // Po 60 spuštěních jen jeden tip za tři dny (kdo hraje dlouho, tipy ho nerozptylují)
-    const allowedToday = (state, today, launches) => {
-        const shown = state.day === today ? state.n : 0;
-        if (shown >= dailyBudget(launches)) return false;
-        if (launches > 60 && state.day !== today && Number.isFinite(dayNumber(state.day)) && dayNumber(today) - dayNumber(state.day) < 3) return false;
-        return true;
-    };
+    const underBudget = (state, today, launches) => (state.day === today ? state.n : 0) < dailyBudget(launches);
+    const resting = (state, today, launches) => launches > 60 && state.day !== today && Number.isFinite(dayNumber(state.day)) && dayNumber(today) - dayNumber(state.day) < 3;
+    const allowedToday = (state, today, launches) => underBudget(state, today, launches) && !resting(state, today, launches);
+    // Novinky (news) mají přednost před ostatními tipy, jinak platí pořadí v poli
+    const ORDER = [...TIPS.filter(tip => tip.news), ...TIPS.filter(tip => !tip.news)];
 
     // ctx = { counters, today, now, launches, signedIn, multiAvailable, reviewOn, friends, quiz, modes, goals (části hry, které aplikace má),
-    // freezes (počet ochran série), maxStars (nejvíc hvězd mistrovství v některém tématu) }
+    // freezes (počet ochran série), maxStars (nejvíc hvězd mistrovství v některém tématu), nest, nestForest, nestXmas, midnight, nestTrade,
+    // nestPairable, nestPaired, nestPackOpened, nestPush (Hnízdo, viz u níž) }
     // Vrátí další tip, který se má nabídnout, nebo null
     const pick = (stateInput, ctx) => {
         const state = parse(stateInput);
         if (state.off) return null;
         const today = ctx.today;
-        if (!allowedToday(state, today, num(ctx.launches))) return null;
+        const launches = num(ctx.launches);
+        if (!underBudget(state, today, launches)) return null;
         if (ctx.now - state.lastAt < MIN_GAP_MS) return null;
+        // Po 60 spuštěních jen jeden tip za 3 dny; novinka (news) tímhle pravidlem projde
+        const onlyNews = resting(state, today, launches);
         const u = { counters: ctx.counters || {}, visited: state.visited, reviewOn: ctx.reviewOn !== false, friends: ctx.friends, signedIn: Boolean(ctx.signedIn),
             quiz: ctx.quiz !== false, mystery: ctx.mystery !== false, modes: ctx.modes !== false, goals: ctx.goals !== false, freezes: ctx.freezes, maxStars: ctx.maxStars,
             season: ctx.season !== false, album: ctx.album !== false, showcase: ctx.showcase !== false, chronicle: ctx.chronicle !== false, stats: ctx.stats !== false, leagueSeasons: Boolean(ctx.leagueSeasons),
@@ -344,10 +373,17 @@
             poll: ctx.poll !== false,
             chain: ctx.chain !== false,
             sorting: Boolean(ctx.sorting), sortingGames: num(ctx.sortingGames),
-            weekend: ctx.weekend !== false, level: ctx.level, prestige: ctx.prestige, referral: Boolean(ctx.referral), invited: ctx.invited, perks: ctx.perks !== false };
+            weekend: ctx.weekend !== false, level: ctx.level, prestige: ctx.prestige, referral: Boolean(ctx.referral), invited: ctx.invited, perks: ctx.perks !== false,
+            // Hnízdo (app.js nextTip): vejce či tvor, počet tvorů v lese, Vánoce, Půlnoční výzva, zapnuté výměny a Burza, pár v lese,
+            // otevřený balíček karet, upozornění na tomhle zařízení ('on' | 'off' | '' = neznámé)
+            nest: Boolean(ctx.nest), nestForest: num(ctx.nestForest), nestXmas: Boolean(ctx.nestXmas), midnight: Boolean(ctx.midnight),
+            nestTrade: Boolean(ctx.nestTrade), nestPairable: Boolean(ctx.nestPairable), nestPaired: Boolean(ctx.nestPaired),
+            nestPackOpened: Boolean(ctx.nestPackOpened), nestPush: typeof ctx.nestPush === 'string' ? ctx.nestPush : '' };
         const answered = num(u.counters.answered);
-        return TIPS.find(tip => {
+        return ORDER.find(tip => {
             if (state.seen.includes(tip.id)) return false;
+            if (onlyNews && !tip.news) return false;
+            if (tip.from && !(String(today || '') >= tip.from)) return false;
             if (tip.multi && !ctx.multiAvailable) return false;
             if (tip.account && !u.signedIn) return false;
             if (answered < tip.after) return false;
