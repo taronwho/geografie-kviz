@@ -21,3 +21,5 @@ Věci ze zásoby jde prodat zpátky za peříčka. Tržnice má pátou záložku
   zásoby `state.sf` (`settleStock`; sloučení bere u každé věci větší vyrovnání, takže se nic nevyrovná dvakrát), zásoba se tak
   nezobrazí ani nepočítá pod nulou (`stockOf`, `balance`) a další odměny jsou celé. Peříčka za oba prodeje zůstanou (jde jen o pár
   peříček). Server (`nest_market_wallet`) o vyrovnání neví, počítá tedy přísněji.
+- **Burza z Tržnice (10. 12. 2026)**: v záhlaví Tržnice je vedle peříček tlačítko **Burza** (jen se zapnutými výměnami, oddíl 34).
+  Otevře Burzu › Nabídky, po zavření okna zůstává Tržnice.

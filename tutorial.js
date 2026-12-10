@@ -31,6 +31,9 @@
             wait: 'Chvilku…', waitLong: TOUR_WAIT },
         { id: 'quiz', phase: 'tour', owl: 'sova-vitej', mode: 'info', skippable: true, target: '#home-specials', title: 'Dnešní výzvy', text: 'Stejné pro všechny: Kvíz dne, Řetězovka, Tajemná otázka, minihry dne a Boss týdne. Zlaté tlačítko ukazuje, co je na řadě.', wait: 'Chvilku…', waitLong: TOUR_WAIT },
         { id: 'daily', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '#daily-card', title: 'Dnešní otázky', text: 'Každý den jedna otázka z každého tématu. Hrát vše je bere postupně, klepnutím na kartu si vybereš téma.', intro: 'Ahoj, jsem Mudrlant! Každý den tu najdeš otázku z každého tématu. Hrát vše je bere postupně.', wait: 'Chvilku…', waitLong: TOUR_WAIT },
+        // Hnízdo (app.js dnesExtrasHtml): řádek #nest-row, na nízké obrazovce čip; nový hráč ho ještě nemá (nabídka vejce přijde po pár dnech hraní),
+        // pak se krok vynechá a nepočítá (hidden)
+        { id: 'nest', phase: 'tour', owl: 'sova-vitej', mode: 'info', skippable: true, target: '#nest-row', alt: '[data-nest-chip]', title: 'Hnízdo', text: 'Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.', wait: 'Chvilku…', waitLong: TOUR_WAIT },
         { id: 'play', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="hrat"]', title: 'Hrát', text: 'Volná hra podle chuti: Mix, 14 témat, Bleskovka, Přežití a Učení.', wait: 'Chvilku…', waitLong: TOUR_WAIT },
         { id: 'multi', phase: 'tour', owl: 'sova-vyzva', mode: 'info', target: '[data-nav="souperi"]', title: 'Soupeři', text: 'Výzvy s kamarády, turnaje, Dobývání a skupiny. Chce to přihlášení přes Google.', wait: TOUR_WAIT, waitLong: TOUR_WAIT, skippable: true },
         { id: 'progress', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="postup"]', title: 'Postup', text: 'Tvoje úroveň, odznaky, sezóna a cíle týdne.', wait: 'Chvilku…', waitLong: TOUR_WAIT },
@@ -144,9 +147,13 @@
     const multiOn = () => {
         try { return Boolean(root.MudrlantAuth && root.MudrlantAuth.isConfigured() && root.MudrlantSocial); } catch (e) { return false; }
     };
+    // Krok Hnízdo se nepočítá, když řádek Hnízda na záložce Dnes není (nový hráč). Pamatuje se, jakmile ho tutoriál uviděl,
+    // ať se počítadlo mimo záložku Dnes (otázka, výsledek) nezmění
+    const NEST_ROW = '#nest-row, [data-nest-chip]';
     const hidden = () => {
         const multi = multiOn() || Boolean(doc.querySelector('[data-nav="souperi"]'));
-        return [...(state && state.noFact ? ['fact'] : []), ...(multi ? [] : ['multi'])];
+        if (state && !state.nest && doc.querySelector(NEST_ROW)) state.nest = true;
+        return [...(state && state.noFact ? ['fact'] : []), ...(state && state.nest ? [] : ['nest']), ...(multi ? [] : ['multi'])];
     };
 
     const build = () => {
@@ -343,7 +350,7 @@
     const begin = (fromStep) => {
         if (state || !doc.body) return;
         const start = fromStep || 0;
-        state = { index: start, painted: null, paintedAt: 0, tapped: -1, firstId: null, fromStart: start === 0, graceUntil: 0, waitSince: 0, noFact: false };
+        state = { index: start, painted: null, paintedAt: 0, tapped: -1, firstId: null, fromStart: start === 0, graceUntil: 0, waitSince: 0, noFact: false, nest: Boolean(doc.querySelector(NEST_ROW)) };
         // Bez žárovky u sovy se krok s ní nepočítá ani nečeká
         if (start === 0 ? !present(STEPS[0]) : resumeNoFact(root.localStorage)) state.noFact = true;
         if (!ui) build();

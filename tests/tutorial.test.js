@@ -13,7 +13,7 @@ const ids = Tutorial.STEPS.map(step => step.id);
 const presentIds = (...list) => (step) => list.includes(step.id);
 
 test('kroky: prohlídka a pak zkoušení, jedinečná id, texty česky a zvýraznění přesně jednoho prvku', () => {
-    assert.deepEqual(ids, ['fact', 'badge', 'quiz', 'daily', 'play', 'multi', 'progress', 'settings', 'try', 'hint', 'choice', 'result', 'menu']);
+    assert.deepEqual(ids, ['fact', 'badge', 'quiz', 'daily', 'nest', 'play', 'multi', 'progress', 'settings', 'try', 'hint', 'choice', 'result', 'menu']);
     assert.equal(new Set(ids).size, ids.length);
     for (const step of Tutorial.STEPS) {
         assert.ok(step.target && step.title && step.text && step.wait, step.id);
@@ -23,7 +23,7 @@ test('kroky: prohlídka a pak zkoušení, jedinečná id, texty česky a zvýraz
         assert.doesNotMatch(step.target + step.text, /<|style=/, step.id);
     }
     const phases = Tutorial.STEPS.map(step => step.phase);
-    assert.deepEqual(phases, ['tour', 'tour', 'tour', 'tour', 'tour', 'tour', 'tour', 'tour', 'try', 'try', 'try', 'try', 'try']);
+    assert.deepEqual(phases, ['tour', 'tour', 'tour', 'tour', 'tour', 'tour', 'tour', 'tour', 'tour', 'try', 'try', 'try', 'try', 'try']);
     for (const step of Tutorial.STEPS.filter(step => step.phase === 'tour' && step.id !== 'fact')) assert.equal(step.mode, 'info', `prohlídka jen vysvětluje: ${step.id}`);
     assert.equal(Tutorial.STEPS[Tutorial.TRY_INDEX].id, 'try');
     assert.equal(Tutorial.STEPS.find(step => step.id === 'fact').target, '#fact-hint:not(.hidden)');
@@ -39,6 +39,15 @@ test('kroky: prohlídka a pak zkoušení, jedinečná id, texty česky a zvýraz
         assert.equal(step.mode, 'info', `záložka se jen vysvětlí, neotvírá: ${id}`);
         assert.ok(step.text.split(/[.!?](\s|$)/).filter(part => part && part.trim()).length <= 2, `jedna až dvě věty: ${id}`);
     }
+    // Hnízdo: řádek na záložce Dnes (na nízké obrazovce čip); nový hráč ho ještě nemá, krok se pak vynechá
+    const nest = Tutorial.STEPS.find(step => step.id === 'nest');
+    assert.equal(nest.target, '#nest-row');
+    assert.equal(nest.alt, '[data-nest-chip]');
+    assert.equal(nest.skippable, true);
+    assert.equal(nest.title, 'Hnízdo');
+    assert.match(nest.text, /sovičku z vejce/);
+    assert.match(nest.text, /jedna krátká návštěva denně/);
+    assert.equal(ids.indexOf('nest'), ids.indexOf('daily') + 1, 'za Dnešními otázkami');
     // Soupeři: bez hry více hráčů (bez Supabase) se krok vynechá; krátce, co tam je, a že to chce přihlášení
     const multi = Tutorial.STEPS.find(step => step.id === 'multi');
     assert.equal(multi.skippable, true, 'bez hry více hráčů se vynechá');
@@ -67,6 +76,8 @@ test('další krok: na chybějící prvek se čeká, přeskakují se jen nepovin
     assert.deepEqual(Tutorial.plan(steps, at('badge'), presentIds('daily', 'play', 'settings')), { state: 'wait', index: at('badge') }, 'prohlídka nic nepřeskakuje');
     assert.deepEqual(Tutorial.plan(steps, at('daily'), presentIds('settings', 'play')), { state: 'wait', index: at('daily') }, 'dnešní otázky se načítají: čeká se');
     assert.deepEqual(Tutorial.plan(steps, at('try'), presentIds('settings', 'menu')), { state: 'wait', index: at('try') });
+    assert.deepEqual(Tutorial.plan(steps, at('nest'), presentIds('play', 'settings')), { state: 'show', index: at('play') }, 'bez řádku Hnízda se jde na Hrát');
+    assert.deepEqual(Tutorial.plan(steps, at('nest'), presentIds('nest', 'play')), { state: 'show', index: at('nest') });
     assert.deepEqual(Tutorial.plan(steps, at('multi'), presentIds('progress', 'settings')), { state: 'show', index: at('progress') }, 'bez záložky Soupeři se jde na Postup');
     assert.deepEqual(Tutorial.plan(steps, at('multi'), presentIds('multi', 'progress')), { state: 'show', index: at('multi') });
     assert.deepEqual(Tutorial.plan(steps, at('quiz'), presentIds('daily', 'play')), { state: 'show', index: at('daily') }, 'bez dnešních výzev rovnou Dnešní otázky');
@@ -83,11 +94,14 @@ test('další krok: na chybějící prvek se čeká, přeskakují se jen nepovin
 
 test('počítadlo kroků podle skutečného počtu', () => {
     const steps = Tutorial.STEPS;
-    assert.deepEqual(Tutorial.position(steps, 0), { n: 1, total: 13 });
-    assert.deepEqual(Tutorial.position(steps, ids.indexOf('badge'), ['fact']), { n: 1, total: 12 }, 'bez žárovky o krok méně');
-    assert.deepEqual(Tutorial.position(steps, ids.indexOf('badge'), ['fact', 'multi']), { n: 1, total: 11 }, 'bez záložky Soupeři (hra bez Supabase)');
-    assert.deepEqual(Tutorial.position(steps, ids.indexOf('multi')), { n: 6, total: 13 });
-    assert.deepEqual(Tutorial.position(steps, ids.indexOf('menu')), { n: 13, total: 13 });
+    assert.deepEqual(Tutorial.position(steps, 0), { n: 1, total: 14 });
+    assert.deepEqual(Tutorial.position(steps, ids.indexOf('badge'), ['fact']), { n: 1, total: 13 }, 'bez žárovky o krok méně');
+    assert.deepEqual(Tutorial.position(steps, ids.indexOf('badge'), ['fact', 'multi']), { n: 1, total: 12 }, 'bez záložky Soupeři (hra bez Supabase)');
+    assert.deepEqual(Tutorial.position(steps, ids.indexOf('multi')), { n: 7, total: 14 });
+    assert.deepEqual(Tutorial.position(steps, ids.indexOf('menu')), { n: 14, total: 14 });
+    // Nový hráč ještě nemá řádek Hnízda: krok se nepočítá (počet jako dřív)
+    assert.deepEqual(Tutorial.position(steps, ids.indexOf('multi'), ['nest']), { n: 6, total: 13 });
+    assert.deepEqual(Tutorial.position(steps, ids.indexOf('nest')), { n: 5, total: 14 });
 });
 
 test('stav: spouští se jednou, hotový nebo přeskočený se nevrací, hráč s postupem ho nedostane', () => {

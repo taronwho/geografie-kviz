@@ -201,7 +201,8 @@ test('želvička pro štěstí: ženský rod, bez křídel, vlastní hlášky, n
     const h = Nest.hatch(s, DAY, 'Štěstěna', 102);
     assert.equal(h.state.c[h.id].sp, 'zelvicka');
     const adult = Nest.devPhase(h.state, DAY, 5, 103).state;
-    assert.equal(Nest.mood(adult, adult.c[h.id], DAY).text, 'Je spokojená');
+    // Rod nálady podle pohlaví tvora (docs/sovicka/37-parovani.md, Pohlaví)
+    assert.equal(Nest.mood(adult, adult.c[h.id], DAY).text, Nest.isMasc(adult.c[h.id]) ? 'Je spokojený' : 'Je spokojená');
     // Barvy jako ostatní super tvorové; v Albu až po objevení
     assert.ok(Nest.colorsFor('zelvicka').length >= 6);
     assert.ok(!Nest.album(Nest.emptyState('d')).list.find(row => row.sp === 'zelvicka').seen);

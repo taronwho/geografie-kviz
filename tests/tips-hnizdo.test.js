@@ -8,7 +8,7 @@ const Tips = require('../tips.js');
 
 const NOW = Date.parse('2026-12-11T10:00:00Z');
 const DAY = 86400000;
-const NEW_TIPS = ['hnizdo-par', 'hnizdo-jmeno', 'hnizdo-balicky', 'hnizdo-prodej', 'hnizdo-upozorneni', 'hnizdo-kamaradi'];
+const NEW_TIPS = ['hnizdo-par', 'hnizdo-jmeno', 'hnizdo-balicky', 'hnizdo-prodej', 'hnizdo-upozorneni', 'hnizdo-kamaradi', 'hnizdo-posilovace'];
 const base = (over = {}) => ({ counters: { answered: 50 }, today: '2026-12-11', now: NOW, launches: 5, signedIn: true, multiAvailable: true, reviewOn: true,
     nest: true, nestForest: 0, nestTrade: true, ...over });
 // Stav, kde hráč viděl všechny tipy kromě vybraných
@@ -138,4 +138,18 @@ test('app.js: kontext Hnízda pro tipy, akce Na Burzu a touch při otevření Bu
     assert.match(ui, /'nest-burza': \(\) =>/);
     const burza = fs.readFileSync(path.join(__dirname, '..', 'nest-burza-ui.js'), 'utf8');
     assert.match(burza, /deps\.touch\('burza'\)/);
+});
+
+test('Posilovače: co dělají a kde jsou; s Hnízdem, kdo už posilovač dal, ho nepotřebuje; Burza v textu podle nové cesty', () => {
+    const tip = Tips.BY_ID.get('hnizdo-posilovace');
+    assert.match(tip.text, /Teplý kámen vylíhne vejce o den dřív/);
+    assert.match(tip.text, /Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív/);
+    assert.match(tip.text, /jeden posilovač za den/);
+    assert.match(tip.text, /záložce Posilovače/);
+    const st = only('hnizdo-posilovace');
+    assert.equal(idOf(Tips.pick(st, base())), 'hnizdo-posilovace');
+    assert.equal(Tips.pick(st, base({ nest: false })), null);
+    assert.equal(Tips.pick(st, base({ nestBoosted: true })), null);
+    assert.match(Tips.BY_ID.get('burza').text, /^Burzu otevřeš tlačítkem Burza nahoře v Hnízdě i v Tržnici\./);
+    assert.doesNotMatch(Tips.BY_ID.get('burza').text, /Víc/);
 });
