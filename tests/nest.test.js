@@ -1514,7 +1514,8 @@ test('rod: povaha, nálada a varování samečka jsou v mužském rodě, samičk
     }
     assert.match(Nest.mood(male.s, male.c, at(3)).text, /smutný/);
     assert.match(Nest.warning(male.s, male.c, at(9)).text, /slabý a sedí schoulený.*o něj/);
-    assert.match(Nest.mood(grown('pustik').s, grown('pustik').c, at(3)).text, /smutná/);
+    const female = grown('pustik', 'f');
+    assert.match(Nest.mood(female.s, female.c, at(3)).text, /smutná/);
     // Hlášky akcí
     const sick = JSON.parse(JSON.stringify(male.s));
     sick.c[male.id].sick = { bricho: at(0) };
