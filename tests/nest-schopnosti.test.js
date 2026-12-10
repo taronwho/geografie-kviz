@@ -408,7 +408,8 @@ test('Schopnosti v profilu tvora pro děti: pírka, věta u každé vlastnosti, 
     for (const text of [html, helpers, Skills.helpersHtml(s, DAY, 'gd', 0, () => '')]) assert.doesNotMatch(text, /jiskr|los\b|pojistk|talent druhu|milník/i);
     assert.match(html, /Talent: Soumračná lovkyně/);
     assert.match(html, /data-obory-note/);
-    assert.match(html, /Znalec · 160\/500 kapek/);
+    assert.match(html, />Znalec<\/span>/);
+    assert.match(html, /160 z 500 kapek/);
     assert.match(html, /Kapka je jedna tvá správná odpověď v tom tématu, když je doma\./);
     assert.match(Nest.TRAIT_INFO.p.grows, /^Roste, když se o tvora staráš a mazlíš se s ním\.$/);
     assert.doesNotMatch(helpers, /style=/);
