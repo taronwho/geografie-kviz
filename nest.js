@@ -235,9 +235,9 @@
         // Lék na parazity: skutečné sýkorky modřinky a špačci si do hnízda nosí čerstvé voňavé bylinky (ochrana hnízda před parazity)
         'vonave-bylinky': { name: 'Kytička z bylinek', cure: 'paraziti', tier: 'lek', price: 12, note: 'Vyžene parazity z hnízda. Sýkorky a špačci si do hnízda nosí čerstvé voňavé bylinky, třeba levanduli nebo řebříček. Vědci zkoumají, jestli tak odhánějí drobné parazity, jako jsou blechy a roztoči.' },
         lekarnicka: { name: 'Lékárnička', cure: '*', tier: 'better', note: 'Vyléčí jakoukoli nemoc.' },
-        'zlaty-pamlsek': { name: 'Zlatý pamlsek', boost: 'owl', tier: 'better', note: 'Sovička vyroste o den navíc.' },
-        vitaminy: { name: 'Vitamíny', boost: 'owl', tier: 'better', note: 'Sovička vyroste o den navíc.' },
-        'teply-kamen': { name: 'Teplý kámen', boost: 'egg', tier: 'better', note: 'Vejce se vylíhne o den dřív.' },
+        'zlaty-pamlsek': { name: 'Zlatý pamlsek', boost: 'owl', tier: 'better', note: 'Mládě vyroste o den navíc, takže dospěje o den dřív. Jen jeden posilovač za den.' },
+        vitaminy: { name: 'Vitamíny', boost: 'owl', tier: 'better', note: 'Mládě vyroste o den navíc, takže dospěje o den dřív. Jen jeden posilovač za den.' },
+        'teply-kamen': { name: 'Teplý kámen', boost: 'egg', tier: 'better', note: 'Vejce se vylíhne o den dřív. Jen jeden posilovač za den.' },
         'pomocnik-babicka-sova': { name: 'Hlídací babička sova', sit: true, tier: 'better', note: 'Pohlídá sovičku až 14 dní navíc.' },
         // --- Oddíl 22 (docs/SOVICKA.md): jídlo a hračky podle druhu, péče podle druhu, šála na zimu a výzdoba hnízda ---
         // likes = jak to zní v „má nejradši …“ (FAVS); only = jen pro tyto druhy (jinde se karta neukáže, v Tržnici je to napsané);

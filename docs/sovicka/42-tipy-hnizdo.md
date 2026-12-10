@@ -10,8 +10,8 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
 - **Novinka (`news: true`)**: `pick` ji nabídne před ostatními vhodnými tipy (mezi novinkami platí pořadí pole) a projde
   i pravidlem „po 60 spuštěních jen jeden tip za 3 dny“. Denní rozpočet (`dailyBudget`) a odstup 20 minut (`MIN_GAP_MS`) platí
   dál. Obecně použitelné pro další novinky. **`from: 'RRRR-MM-DD'`**: tip se nabídne nejdřív v ten den (`ctx.today`).
-- **Tip Burza v Hnízdě** (`burza`, novinka od 11. 12. 2026, `account`, po 3 odpovědích): „V Hnízdě klepni na Víc a pak na Burzu.
-  Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant.
+- **Tip Burza v Hnízdě** (`burza`, novinka od 11. 12. 2026, `account`, po 3 odpovědích): „Burzu otevřeš tlačítkem Burza
+  nahoře v Hnízdě i v Tržnici. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant.
   Pomůže hledání a Jen co si můžu dovolit.“ Tlačítko **Na Burzu** otevře Hnízdo a nad ním Burzu › Nabídky. Jen s vejcem nebo
   tvorem v Hnízdě (`nest`) a se zapnutými výměnami (`nestTrade`: přihlášený a `Nest.TRADE_ON`, schéma aspoň `TRADE_SCHEMA` nebo
   vývojářská zkouška). Kdo okno Burza otevřel, tip nedostane (`VISITED` `burza`, `deps.touch('burza')` v `openBurza`).
@@ -25,3 +25,11 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
     jsou vypnutá (`nestPush: 'off'` z `pushState`); zapnutá nebo neznámý stav tip nenabídne.
   - *Dárky a výměny s kamarády* (`hnizdo-kamaradi`, oddíly 33 a 33b, `multi`, `account`): se zapnutými výměnami a aspoň jedním přítelem.
 - **Oprava textu**: tip Styly karet už neříká „35 stylů“ (stylů je teď víc), ale „jeden z mnoha stylů“.
+- **Posilovače (10. 12. 2026)**: tip *Posilovače* (`hnizdo-posilovace`, bez `news`, za ostatními tipy o Hnízdě, po 8 odpovědích):
+  „Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde
+  jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače.“ S Hnízdem (`nest`); kdo už posilovač dal
+  (`nestBoosted` v `tipNest`: některý tvor má `c.boost`, v dospělosti se seznam maže), tip nedostane.
+- **Tutoriál**: prohlídka má za Dnešními otázkami krok **Hnízdo** (`tutorial.js` `nest`, cíl `#nest-row`, na nízké obrazovce čip
+  `[data-nest-chip]`): „Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.“ Nový hráč řádek Hnízda ještě nemá
+  (nabídka vejce přijde po pár dnech hraní), krok se pak vynechá a do počítadla „Krok N z M“ se nepočítá (`hidden`); jakmile ho
+  tutoriál uvidí, počítá se i mimo záložku Dnes. Testy `tests/tutorial.test.js` a `tests/e2e-tutorial.test.js`.

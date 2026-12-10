@@ -192,7 +192,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         assert.equal(await blocked(tab, '#app-nav [data-nav="hrat"]'), true);
         await tab.click('#daily-card [data-action="play-daily"]');
         await waitTitle(tab, 'Nápověda');
-        assert.equal(await stepOf(tab), 9);
+        assert.equal(await stepOf(tab), 10);
         assert.equal(await tab.locator('#app-nav.hidden').count(), 1, 'při otázce je spodní lišta skrytá');
         assert.equal(await blocked(tab, '[data-action="hint"]'), false);
         await shot(tab, '7-napoveda');
@@ -203,7 +203,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         const before = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.progress') || '{"xp":0}').xp);
         await tab.click('[data-action="choice"]');
         await waitTitle(tab, 'Výsledek');
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'running', step: 11 }, 'po hraní se stav neztratí');
+        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'running', step: 12 }, 'po hraní se stav neztratí');
         // Mimo hlavní obrazovky (bez spodní lišty na obrazovce) počítadlo neposkočí na „z 12“ (bez záložky Soupeři)
         assert.match(await tab.textContent('[data-tut-count]'), /Krok 12 z 13/);
         await shot(tab, '9-vysledek');
@@ -319,7 +319,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
 
     await t.test('pomalá Wikipedie: bublina zůstává s čekacím textem, po 8 s nabídne Přeskočit krok, a dojde se na konec', async () => {
         fact = null;
-        const { context, tab, problems } = await open({ stored: RUNNING(8), slow: 11000 });
+        const { context, tab, problems } = await open({ stored: RUNNING(9), slow: 11000 });
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
         // Čas se měří hodinami stránky od chvíle těsně před klepnutím: tutoriál začne čekat až po klepnutí, takže dokud od něj
         // neuplynulo 8 s (WAIT_MS), Přeskočit krok být vidět nesmí – i když zatížený procesor zdrží jednotlivá měření
@@ -346,7 +346,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
             assert.equal(state.visible, true, 'bublina nesmí zmizet při pomalém načítání');
             if (/Načítám otázku/.test(state.text)) sawWait = true;
             const saved = JSON.parse(state.stored);
-            assert.ok(saved && saved.how === 'running' && saved.step <= 9, 'krok se nepřeskočil');
+            assert.ok(saved && saved.how === 'running' && saved.step <= 10, 'krok se nepřeskočil');
             assert.equal(state.skip, false, `Přeskočit krok až po delším čekání (${elapsed} ms od klepnutí)`);
             earlyChecks++;
             await tab.waitForTimeout(300);
@@ -364,13 +364,13 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
 
     await t.test('Přeskočit krok při čekání posune o jediný krok a tutoriál se dokončí', async () => {
         fact = null;
-        const { context, tab } = await open({ stored: RUNNING(8), slow: 60000 });
+        const { context, tab } = await open({ stored: RUNNING(9), slow: 60000 });
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
         await nav.daily(tab, 'geologie');
         await tab.waitForSelector('[data-tut-skipstep]:not(.hidden)', { timeout: 15000 });
-        assert.equal(await stepOf(tab), 9);
+        assert.equal(await stepOf(tab), 10);
         await tab.click('[data-tut-skipstep]');
-        assert.equal(await stepOf(tab), 10, 'jen o jeden krok');
+        assert.equal(await stepOf(tab), 11, 'jen o jeden krok');
         assert.equal(await bubbleVisible(tab), true);
         await tab.click('[data-tut-skip]');
         await tab.waitForSelector('#tutorial', { state: 'detached' });
@@ -388,7 +388,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await tab.waitForSelector('[data-verdict]');
         await tab.click('[data-action="daily-home"]');
         await nav.waitForHome(tab);
-        await tab.evaluate((value) => { localStorage.setItem('mudrlant.tutorial', value); }, RUNNING(8));
+        await tab.evaluate((value) => { localStorage.setItem('mudrlant.tutorial', value); }, RUNNING(9));
         await tab.reload();
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
         await nav.waitForHome(tab);
@@ -406,7 +406,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
     await t.test('psaná odpověď: Enter bez klepnutí na tlačítko i klepnutí na Odeslat', async () => {
         fact = null;
         for (const submit of ['enter', 'button']) {
-            const { context, tab, problems } = await open({ variant: 'typed', stored: RUNNING(8) });
+            const { context, tab, problems } = await open({ variant: 'typed', stored: RUNNING(9) });
             await waitTitle(tab, 'Teď si to zkusíme doopravdy');
             await playAll(tab);
             await waitTitle(tab, 'Nápověda');
@@ -430,7 +430,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
     await t.test('otázka na mapě v Dnešních otázkách: Hrát vše ji přeskočí, otevřená z okna tutoriál schová a vrátí ho u výsledku', async () => {
         fact = null;
         // 7. 12. 2026 je dnešní otázka Zeměpisu na mapě (Kde leží Německo?)
-        const { context, tab, problems } = await open({ stored: RUNNING(8), now: '2026-12-07T10:00:00' });
+        const { context, tab, problems } = await open({ stored: RUNNING(9), now: '2026-12-07T10:00:00' });
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
         await playAll(tab);
         await waitTitle(tab, 'Nápověda');
@@ -465,7 +465,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await first.tab.waitForTimeout(900);
         assert.equal(await title(first.tab), 'Dnešní výzvy', 'dvojklik posunul jen o jeden krok');
         await first.context.close();
-        const page = await open({ stored: RUNNING(8) });
+        const page = await open({ stored: RUNNING(9) });
         await waitTitle(page.tab, 'Teď si to zkusíme doopravdy');
         await page.tab.dblclick('#daily-card [data-action="play-daily"]');
         await waitTitle(page.tab, 'Nápověda');
@@ -477,7 +477,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
 
     await t.test('Zpět v prohlížeči a návrat na úvod uprostřed zkoušení: tutoriál zůstane a vrátí se k výběru otázky', async () => {
         fact = null;
-        const { context, tab } = await open({ stored: RUNNING(8) });
+        const { context, tab } = await open({ stored: RUNNING(9) });
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
         await playAll(tab);
         await waitTitle(tab, 'Nápověda');
@@ -487,7 +487,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await tab.goBack();
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
         assert.equal(await bubbleVisible(tab), true);
-        assert.equal(await stepOf(tab), 8);
+        assert.equal(await stepOf(tab), 9);
         // Znovu otevřít dnešní otázku a tentokrát se vrátit tlačítkem domů v hlavičce
         await playAll(tab);
         await waitTitle(tab, 'Nápověda');
@@ -500,7 +500,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
 
     await t.test('okna uprostřed zkoušení (událost dne, Nastavení): tutoriál ustoupí a po zavření pokračuje stejným krokem', async () => {
         fact = factFor(dayKey());
-        const { context, tab } = await open({ stored: RUNNING(8) });
+        const { context, tab } = await open({ stored: RUNNING(9) });
         await waitTitle(tab, 'Teď si to zkusíme doopravdy');
         await playAll(tab);
         await waitTitle(tab, 'Nápověda');
@@ -559,7 +559,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await context.close();
 
         // Obnovení na výsledku, když hráč už hrál (má statistiky a postup)
-        const second = await open({ stored: RUNNING(8) });
+        const second = await open({ stored: RUNNING(9) });
         await waitTitle(second.tab, 'Teď si to zkusíme doopravdy');
         await playAll(second.tab);
         await waitTitle(second.tab, 'Nápověda');

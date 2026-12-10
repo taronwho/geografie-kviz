@@ -2273,9 +2273,14 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             assert.equal(await tab.getAttribute(tabSel('nalada'), 'aria-selected'), 'true');
             // Posilovače: vitamíny (vzácné, zlatý rámeček) a babička sova (hlídání zdarma 2×); teplý kámen u sovičky není
             await pickTab(tab, 'posily');
-            assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => [el.dataset.item, el.dataset.kind])), [['vitaminy', 'boost'], ['pomocnik-babicka-sova', 'sit']]);
+            // Za posilovači karta K čemu jsou (přání hráče 10. 12. 2026): klepnutí řekne, co posilovač udělá
+            assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => [el.dataset.item, el.dataset.kind])), [['vitaminy', 'boost'], ['', 'info'], ['pomocnik-babicka-sova', 'sit']]);
             assert.ok(await tab.$(`${cardSel('vitaminy')}.hn-card-better`));
-            assert.match(await tab.textContent(cardSel('vitaminy')), /Růst o den navíc/);
+            assert.match(await tab.textContent(cardSel('vitaminy')), /Dospěje o.den dřív/);
+            assert.match(await tab.textContent('[data-nest-cards] [data-card-how]'), /K.čemu jsou/);
+            assert.equal(await tab.$('[data-nest-cards] [data-card-how].hn-card-off'), null, 'karta K čemu jsou není zašedlá');
+            await tab.click('[data-nest-cards] [data-card-how]');
+            await tab.waitForFunction(() => /dospěje o den dřív\. Jeden posilovač za den\./.test((document.getElementById('toast') || {}).textContent || ''));
             assert.match(await tab.textContent(cardSel('pomocnik-babicka-sova')), /Zdarma ještě 2×/);
             // Léky bez nemoci: lékárnička jde vidět, ale teď ji podat nejde
             await pickTab(tab, 'leky');
@@ -2376,7 +2381,8 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         const egg = await open({ entries: withNest(seeded({ growth: 3, egg: true, stored: 0, v: Nest.VERSION, items: { 'teply-kamen': 1, vitaminy: 1 } })) });
         await egg.tab.click('#nest-row');
         await pickTab(egg.tab, 'posily');
-        assert.deepEqual(await egg.tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.item)), ['teply-kamen', 'pomocnik-babicka-sova']);
+        assert.deepEqual(await egg.tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.item)), ['teply-kamen', '', 'pomocnik-babicka-sova']);
+        assert.match(await egg.tab.getAttribute('[data-nest-cards] [data-card-how]', 'aria-label'), /Teplý kámen přidá vejci den, takže se vylíhne o den dřív/);
         assert.match(await egg.tab.textContent(cardSel('teply-kamen')), /Líhnutí o den dřív/);
         await egg.tab.click(cardSel('teply-kamen'));
         await egg.tab.waitForFunction((d) => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).c['e-prvni'].boost.includes(d), day, { timeout: 3000 });

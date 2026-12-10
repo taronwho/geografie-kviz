@@ -363,9 +363,14 @@
         const item = Nest.ITEMS[id];
         if (need) return `${Nest.NEEDS[need].label} +1${item.bonus ? ' · peříčko navíc' : ''}`;
         if (item.cure) return item.cure === '*' ? 'Na každou nemoc' : `Na ${ILL_ACC[item.cure] || 'nemoc'}`;
-        if (item.boost) return item.boost === 'egg' ? 'Líhnutí o den dřív' : 'Růst o den navíc';
+        if (item.boost) return item.boost === 'egg' ? 'Líhnutí o den dřív' : 'Dospěje o den dřív';
         if (item.sit) return `Hlídá až ${Nest.SIT_DAYS} dní`;
         return item.note || '';
+    };
+    // Co posilovač udělá (karta K čemu jsou v záložce Posilovače): vejce, nebo vylíhnuté mládě před dospělostí; jeden za den (Nest.boost)
+    const BOOST_HOW = {
+        egg: 'Teplý kámen přidá vejci den, takže se vylíhne o den dřív. Jeden posilovač za den.',
+        owl: 'Vitamíny i zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Jeden posilovač za den.'
     };
     // Prázdná záložka: krátce, kde věc vzít; vedle je koupě té nejlevnější (cheapest) a cesta do Tržnice
     const NEED_SOURCE = {
@@ -599,6 +604,8 @@
             </div>`;
         const homeSceneBtn = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${SCENE_BTN}"><i data-lucide="bird" class="ml-1.5 h-4 w-4"></i>Hnízdo</button>`;
         const homeChip = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${CHIP} !pl-1.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 -my-1 object-contain')}<span>Hnízdo</span></button>`;
+        // Burza (oddíl 34) v záhlaví Hnízda (vedle Tržnice) i Tržnice (vedle peříček): jen se zapnutými výměnami, stejně jako řádek ve Víc
+        const burzaChip = () => (tradeApi() ? `<button type="button" data-action="nest-burza" data-nest-burza-chip aria-label="Burza: nabídky, dražby, výměny a dárky" class="${CHIP} !flex-col !justify-center !gap-0 !px-1.5">${img(BurzaUi.IMG.buy, 'h-6 w-6 object-contain')}<span class="text-[10px] font-black leading-none">Burza</span></button>` : '');
         const featherChip = (state, action = 'nest-market') => `<button type="button" data-action="${action}" data-nest-feathers aria-label="Peříčka: ${Nest.balance(state).feathers}. Otevřít Tržnici" class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${Nest.balance(state).feathers}</span></button>`;
         const progressBar = (pct, cls = 'hn-fill-honey') => `<span class="hn-track block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full" aria-hidden="true"><span class="block h-full w-0 rounded-full ${cls}" data-progress="${Math.max(0, Math.min(100, pct))}"></span></span>`;
         const fills = (scope) => scope.querySelectorAll('[data-fill]').forEach(el => { el.style.setProperty('--p', Number(el.dataset.fill) / 100); el.style.setProperty('--p0', Number(el.dataset.fillFrom) / 100); });
@@ -866,11 +873,16 @@
             const t = today();
             const sit = Nest.sitInfo(state, t);
             const boostWhy = v.c.boost.includes(t) ? 'Dnes už jeden posilovač byl. Další zase zítra.' : v.sick.length ? 'Nejdřív lék, pak posilovač.' : v.hatchReady ? 'Vejce se už líhne.' : '';
-            return ids.filter(id => items[id] > 0 || (Nest.ITEMS[id].sit && sit.freeLeft > 0)).map(id => {
+            const cards = ids.filter(id => items[id] > 0 || (Nest.ITEMS[id].sit && sit.freeLeft > 0)).map(id => {
                 const kind = shelf.kind(Nest.ITEMS[id]);
                 const why = kind === 'boost' ? boostWhy : '';
                 return { item: id, kind, n: items[id] || 0, ready: !why, why, effect: kind === 'sit' && !items[id] ? `Zdarma ještě ${sit.freeLeft}×` : effectOf(id) };
             });
+            // S posilovačem v zásobě karta K čemu jsou hned za posilovači (před babičkou sovou, ať je na úzkém telefonu vidět):
+            // klepnutí řekne, co posilovač udělá (BOOST_HOW)
+            const lastBoost = cards.map(cd => cd.kind).lastIndexOf('boost');
+            if (lastBoost >= 0) cards.splice(lastBoost + 1, 0, { item: '', kind: 'info', name: 'K čemu jsou', icon: 'info', ready: false, tip: true, why: BOOST_HOW[v.c.hatched ? 'owl' : 'egg'], effect: 'Klepni' });
+            return cards;
         };
         // Karty záložky Navíc (oddíl 22): voda a úklid zdarma (jdou i přetáhnout na tvora), otázka z kvízu (okno), v zimě šála a dečka;
         // tučňák v zimě jen hláška. Hotové jsou zašedlé s „Na dnes hotovo“.
@@ -908,7 +920,7 @@
             const drag = cd.ready && !buy && (cd.item || cd.free) ? ` data-care-drag="${cd.item}" data-care-need="${cd.kind === 'care' || cd.kind === 'extra' ? cd.need : cd.kind}"` : '';
             const label = buy ? `${name}: ${cd.effect}. Koupit za ${item.price} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${cd.effect}. ${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
             const art = cd.item ? img(Nest.itemArt(cd.item), 'h-full w-full object-contain') : cd.art ? img(`${ART}/${cd.art}.webp`, 'h-full w-full object-contain') : `<span class="hn-disc flex h-full w-full items-center justify-center rounded-full"><i data-lucide="${cd.icon}" class="h-5 w-5"></i></span>`;
-            return `<button type="button" data-action="${buy ? 'nest-buy-item' : 'nest-use'}" data-kind="${cd.kind}" data-item="${cd.item}"${cd.need ? ` data-need="${cd.need}"` : ''} data-ready="${cd.ready ? 1 : 0}"${cd.ready ? '' : ` data-why="${esc(cd.why)}"`}${drag} aria-label="${esc(label)}" class="hn-card hn-card-${buy ? 'buy' : item ? item.tier : 'free'}${cd.hot ? ' hn-card-hot' : ''}${cd.ready ? '' : ' hn-card-off'} relative flex flex-col items-center rounded-xl px-1 pb-1.5 pt-1.5 text-center">
+            return `<button type="button" data-action="${buy ? 'nest-buy-item' : 'nest-use'}" data-kind="${cd.kind}" data-item="${cd.item}"${cd.need ? ` data-need="${cd.need}"` : ''} data-ready="${cd.ready ? 1 : 0}"${cd.ready ? '' : ` data-why="${esc(cd.why)}"`}${drag}${cd.tip ? ' data-card-how' : ''} aria-label="${esc(cd.tip ? `${name}: ${cd.why}` : label)}" class="hn-card hn-card-${buy ? 'buy' : item ? item.tier : 'free'}${cd.hot ? ' hn-card-hot' : ''}${cd.ready || cd.tip ? '' : ' hn-card-off'} relative flex flex-col items-center rounded-xl px-1 pb-1.5 pt-1.5 text-center">
                 ${cd.n ? `<span class="hn-card-n absolute right-1.5 top-1 text-[11px] font-black leading-none tabular-nums">${cd.n}×</span>` : ''}
                 ${cd.fav ? '<span data-card-fav class="hn-card-fav absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded-full" aria-hidden="true"><i data-lucide="heart" class="h-2.5 w-2.5"></i></span>' : ''}
                 <span class="hn-card-art flex h-10 w-10 shrink-0 items-center justify-center short:h-9 short:w-9">${art}</span>
@@ -930,7 +942,7 @@
                 text = ill ? `Pomůže ${Nest.ITEMS[ill.cure].name.toLowerCase()}. Je v denním balíčku za Kvíz dne i v Tržnici.` : 'Teď nikdo není nemocný. Kdyby přišla nemoc, chybějící lék dá denní balíček za Kvíz dne.';
                 if (ill) buy = ill.cure;
             } else {
-                text = 'Posilovače jsou vzácné věci. Za hraní přicházejí zhruba jednou za týden.';
+                text = `${v.c.hatched ? 'Posilovač přidá mláděti den růstu, takže dospěje o den dřív.' : 'Teplý kámen vylíhne vejce o den dřív.'} Posilovače jsou vzácné věci, za hraní přicházejí zhruba jednou za týden.`;
                 market = false;
             }
             const item = buy ? Nest.ITEMS[buy] : null;
@@ -1033,6 +1045,7 @@
                     </div>
                     ${featherChip(state)}
                     <button type="button" data-action="nest-market" aria-label="Tržnice" class="${CHIP} !px-1.5">${img(`${ART}/ikona-trznice.webp`, 'h-8 w-8 object-contain')}</button>
+                    ${burzaChip()}
                 </div>`;
             if (!id && krm) return krmitkoEmptyHtml(state, head);
             // Oddíl 25: s více hnízdy má každé svůj nadpis (Hnízdo v dubu, v lípě, ve skále) a obrazovka id nest-<místo>
@@ -1145,7 +1158,7 @@
 
         // Tržnice a zásoba: obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej (nest-trznice-ui.js)
         const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openItems, openSit, useBoost } = TrzniceUi.create({
-            Album, ART, BTN, BTN_SOFT, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
+            Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
             kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today,
             dialog: (...args) => dialog(...args), open: (...args) => open(...args), react: (...args) => react(...args), render: (...args) => render(...args),
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },

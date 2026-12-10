@@ -557,6 +557,49 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
         });
     }
 
+    // Přání hráče 10. 12. 2026: Burza snadno i z Hnízda a z Tržnice (tlačítko v záhlaví vedle Tržnice, resp. peříček), Escape vrátí na obrazovku pod oknem
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`Burza v záhlaví Hnízda a Tržnice (${label})`, async () => {
+            const { context, tab, problems } = await open({ viewport, colorScheme });
+            await openNest(tab);
+            const header = (screen) => tab.evaluate((sel) => {
+                const chip = document.querySelector(`${sel} [data-nest-burza-chip]`);
+                const row = chip.parentElement;
+                const title = row.querySelector('h1').getBoundingClientRect();
+                const boxes = [...row.children].map(el => el.getBoundingClientRect());
+                const overlap = boxes.some((a, i) => boxes.some((b, j) => i < j && a.right > b.left + 0.5 && b.right > a.left + 0.5));
+                return { text: chip.textContent.trim(), right: Math.max(...boxes.map(b => b.right)), title: title.width, overlap, h: chip.getBoundingClientRect().height };
+            }, screen);
+            const inNest = await header('[data-nest-screen="nest"]');
+            assert.equal(inNest.text, 'Burza');
+            assert.ok(inNest.right <= viewport.width && !inNest.overlap && inNest.title >= 40 && inNest.h >= 44, `${label}: záhlaví Hnízda se vejde (${JSON.stringify(inNest)})`);
+            await assertFits(tab, `${label}: Hnízdo s Burzou`);
+            await tab.click('[data-nest-screen="nest"] [data-nest-burza-chip]');
+            await tab.waitForSelector('#dialog-overlay [data-burza="buy"] [data-market="buy"] [data-market-list]');
+            assert.deepEqual(await selectedTab(tab), ['buy']);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            assert.ok(await tab.$('[data-nest-screen="nest"]'), 'po zavření Burzy zůstává Hnízdo');
+            // Tržnice: Burza vedle peříček, po zavření zpátky v Tržnici a Zpět dál vede do Hnízda
+            await tab.click('[data-nest-screen="nest"] [data-action="nest-market"][aria-label="Tržnice"]');
+            await tab.waitForSelector('[data-nest-screen="market"]');
+            const inMarket = await header('[data-nest-screen="market"]');
+            assert.equal(inMarket.text, 'Burza');
+            assert.ok(inMarket.right <= viewport.width && !inMarket.overlap && inMarket.title >= 40, `${label}: záhlaví Tržnice se vejde (${JSON.stringify(inMarket)})`);
+            await assertFits(tab, `${label}: Tržnice s Burzou`);
+            await tab.click('[data-nest-screen="market"] [data-nest-burza-chip]');
+            await tab.waitForSelector('#dialog-overlay [data-burza="buy"] [data-market="buy"] [data-market-list]');
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            assert.ok(await tab.$('[data-nest-screen="market"]'), 'po zavření Burzy zůstává Tržnice');
+            await tab.click('[data-nest-screen="market"] [data-action="nest-home"]');
+            await tab.waitForSelector('[data-nest-screen="nest"]');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
     await t.test('hledání se starší databází (bez nest_market_find): filtruje se jen stránka, s poznámkou', async () => {
         const db = newDb();
         db.noFind = true;

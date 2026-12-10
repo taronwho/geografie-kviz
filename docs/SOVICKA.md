@@ -49,4 +49,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [39. Tajemná otázka: ano/ne vždy před údajem, který na ni odpoví (8. 12. 2026, platí od 9. 12.)](sovicka/39-tajemna-otazka-ano-ne.md)
 - [40. Větší zásoba běžných věcí a okno Zásoba je plná (8. 12. 2026)](sovicka/40-plna-zasoba.md)
 - [41. Rodné jméno a zvykání na nové jméno (8. 12. 2026)](sovicka/41-rodne-jmeno.md)
-- [42. Tipy od Mudrlanta o Hnízdě a novinka Burza (10. 12. 2026)](sovicka/42-tipy-hnizdo.md)
+- [42. Tipy od Mudrlanta o Hnízdě, novinka Burza, posilovače a Hnízdo v tutoriálu (10. 12. 2026)](sovicka/42-tipy-hnizdo.md)
