@@ -104,7 +104,7 @@ test('Proměna do další fáze', { skip: !chromium && 'Playwright není nainsta
             assert.match(await tab.getAttribute('[data-morph-layer="2"] img', 'src'), /barvy\/hnizdo-dracek-2-mechova\.webp$/);
             assert.match(await tab.getAttribute('[data-morph-layer="2"] [data-cut]', 'data-cut'), /hnizdo-dracek-2-scena\.webp$/);
             assert.match(await tab.getAttribute('[data-nest-creature] .hn-live img', 'src'), /barvy\/hnizdo-dracek-3-mechova\.webp$/);
-            await tab.waitForFunction(() => /Povyrostl!/.test((document.querySelector('[data-morph-say]') || {}).textContent || ''));
+            await tab.waitForFunction(() => /Povyrostla?!/.test((document.querySelector('[data-morph-say]') || {}).textContent || ''));
             assert.match(await tab.textContent('[data-morph-say]'), /Odrostlé mládě/);
             // Zapsáno hned (nezopakuje se), po skončení stará podoba zmizí
             assert.equal((await nestState(tab)).c.t1.ps, 3);
@@ -135,7 +135,7 @@ test('Proměna do další fáze', { skip: !chromium && 'Playwright není nainsta
         const name = Nest.COLORS[col].name.replace(/á(?=\s|$)/g, 'ý');
         // Okno dospělosti čeká na proměnu
         assert.equal(await tab.$('#dialog-overlay'), null);
-        await tab.waitForFunction((text) => ((document.querySelector('[data-morph-say]') || {}).textContent || '').includes(text), col === 'puvodni' ? 'Je z něj dospělý dráček!' : `Je z něj ${name} dráček!`);
+        await tab.waitForFunction((text) => ((document.querySelector('[data-morph-say]') || {}).textContent || '').includes(text), `Je z ${Nest.isMasc(state.c.t1, state, 't1') ? 'něj' : 'ní'} ${col === 'puvodni' ? 'dospělý' : name} dráček!`);
         await tab.waitForSelector('#dialog-overlay');
         assert.equal(await tab.$('[data-morph-old]'), null, 'okno až po proměně');
         assert.match(await tab.textContent('#dialog-overlay'), /dospělý|Dospělý/);

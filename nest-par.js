@@ -12,9 +12,9 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, eggSpec, ensureSeed, fail, forestSlots, GAME_ITEMS, grant, growOf,
+        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS, grant, growOf,
         has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
-        SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone, rollColor, serialOf, traitsOf
+        SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone, rollColor, traitsOf
     } = ctx;
 
     // --- Čísla (docs/sovicka/37-parovani.md) ---
@@ -34,18 +34,13 @@
     const VISIT_CHANCE = 0.3;
     const VISIT_GIFT = 0.35;
     const VISIT_STAY = 60;
-    // Pevné pohlaví podle obrázků (slepice je samička, hýl je kreslený jako sameček)
-    const FIXED_SEX = { slepice: 'f', hyl: 'm' };
+    // Pevné pohlaví podle obrázků (slepice je samička, hýl je kreslený jako sameček): FIXED_SEX a výpočet pohlaví creatureSex jsou
+    // v nest.js, aby rod textů o tvorovi (Nest.isMasc) a ♂/♀ nikdy nedaly pro tentýž tvor různý výsledek
     const SEXES = ['m', 'f'];
     const ORIGINS = ['par', 'adopce'];
 
     // --- Pohlaví ---
-    const sexOf = (state, id) => {
-        const c = state && state.c && state.c[id];
-        if (!c || !c.hatched || !c.sp) return '';
-        if (has(FIXED_SEX, c.sp)) return FIXED_SEX[c.sp];
-        return hash(`pohlavi|${c.no || serialOf(state.seed || 'semeno', id, c)}`) % 2 ? 'm' : 'f';
-    };
+    const sexOf = (state, id) => creatureSex(state && state.c && state.c[id], state && state.seed, id);
     const sexSign = (sex) => (sex === 'm' ? '♂' : sex === 'f' ? '♀' : '');
     const sexWord = (sex) => (sex === 'm' ? 'sameček' : sex === 'f' ? 'samička' : '');
     // Pár tvoří sovy a skuteční ptáci (běžné a vzácné druhy), super vzácní tvorové ne: zůstávají vzácní a líhnou se jen ze svých vajec
@@ -330,7 +325,7 @@
             const cand = `dev-par-${now.toString(36)}-${k}`;
             if (has(state.c, cand) || has(state.x, cand)) continue;
             const probe = { sp: c.sp, hatched: addDays(today, -80) };
-            const sex = has(FIXED_SEX, c.sp) ? FIXED_SEX[c.sp] : hash(`pohlavi|${serialOf(seed, cand, probe)}`) % 2 ? 'm' : 'f';
+            const sex = creatureSex(probe, seed, cand);
             if (same ? sex === me && sameLuck(state, id, cand) : sex !== me) pid = cand;
         }
         if (!pid) return fail(input, same ? 'Stejnopohlavní pár pro tenhle druh nejde vytvořit.' : 'Partnera se nepodařilo najít.');

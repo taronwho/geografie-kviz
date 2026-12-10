@@ -34,7 +34,7 @@
     const talentLine = (state, c, id, stars) => {
         const t = c && TALENTS[c.sp];
         if (!t) return '';
-        const verb = guardianId(state) === id && isAdult(c) ? 'nosí' : `by ${isMasc(c) ? 'nosil' : 'nosila'}`;
+        const verb = guardianId(state) === id && isAdult(c) ? 'nosí' : `by ${isMasc(c, state, id) ? 'nosil' : 'nosila'}`;
         return `Jako strážce ${verb} ${t.brings} ${rhythmText(t, stars)}.`;
     };
     // Talent do okna Schopnosti: úroveň, postup k další hvězdičce a věta

@@ -13,6 +13,14 @@ se kreslí existujícími obrázky a ikonami.
   opačného pohlaví netvoří (jen vzácný stejnopohlavní).
 - **Kde je vidět**: v titulku profilu za jménem („Pírko ♂ · Kalous“, `[data-profile-sex]`, popisek „sameček“ / „samička“), na
   kartičce sovy v Sovím lese a v okně Rodokmen u tvora i rodičů.
+- **Rod textů o tvorovi = jeho pohlaví** (`Nest.isMasc`, hlášení 10. 12. 2026): zájmena (ho/ji, o něj/o ni, mu/jí), příčestí
+  (dostal/dostala, naučil se/naučila se, by nosil/nosila), přídavná jména (dospělý/dospělá, nemocný/nemocná), povaha (Zvídavý/Zvídavá),
+  fáze dospělosti („Dospělý za 21 dní“), karty (`fem` v `Nest.cardData`) i upozornění z Hnízda. `isMasc` a `sexOf` počítá jedna
+  funkce `Nest.creatureSex` (v `nest.js`), takže pro tentýž tvor nikdy nedají různý výsledek (`tests/nest-rody.test.js`). Vejce a
+  cizí tvor bez sériového čísla (nabídka od Mudrlanta) pohlaví ještě nemají: texty jako dřív podle rodu druhu a profil z Burzy ♂/♀
+  neukáže. Rod druhu (`Nest.nounMasc`, `SPECIES[…].g`) zůstává jen tam, kde se slovo shoduje s názvem druhu: „dospělá sova“, „Je
+  z něj dospělá sova!“, „V hnízdě bydlí dospělý dráček“, „Sovička je spokojená“, varování „sovička je velmi slabá“, „Mladá sova“.
+  Věty, kde je podmětem název druhu sovy (rod názvů sov v datech není), se píšou bez shody: „Puštík obecný se jmenuje Zděněk.“
 
 ### Pár
 - **Podmínky** (`Nest.pairs`, `Nest.pairOf`): oba tvorové jsou dospělí, sedí v Sovím lese na dvojici sousedních větví (1 a 2, 3 a 4,

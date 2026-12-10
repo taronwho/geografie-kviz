@@ -48,8 +48,8 @@
     const tabOf = (c, tab) => (!TABS.includes(tab) ? 'o' : tab === 's' && !c.hatched ? 'o' : tab);
     // Řada karet tvora: karta vejce, čtyři karty fází, karta za dospělost
     const KINDS = ['e', 'f1', 'f2', 'f3', 'f4', 'd'];
-    // Názvy v řadě: vylíhnutý tvor podle druhu; vejce neprozradí, co se vylíhne (super vzácné vejce názvy tvorů, jinak sovy)
-    const namesOf = (c) => (c.hatched ? Nest.phaseNames(c.sp) : Nest.isSuperEgg(c.eg) ? Nest.CREATURE_PHASES : Nest.PHASES);
+    // Názvy v řadě: vylíhnutý tvor podle druhu (dospělost podle pohlaví); vejce neprozradí, co se vylíhne (super vzácné vejce názvy tvorů, jinak sovy)
+    const namesOf = (c) => (c.hatched ? Nest.phaseNamesOf(c) : Nest.isSuperEgg(c.eg) ? Nest.CREATURE_PHASES : Nest.PHASES);
     const EGG_LOOK = { ovalne: 'Oválné', kulate: 'Kulaté', velke: 'Velké', protahle: 'Protáhlé' };
     const EGG_PATTERN = { kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké' };
     const eggLook = (eg) => {
@@ -141,9 +141,10 @@
         if (c.w === 'wait') return `${v.phaseName} · ${placeText(state, c)}`;
         return `${v.phaseName} · ${v.info.next} za ${daysText(v.info.left)}`;
     };
-    // Oddíl 37: pohlaví vylíhnutého tvora (♂/♀) za názvem druhu
-    const sexHtml = (state, id) => {
-        const sex = Nest.sexOf ? Nest.sexOf(state, id) : '';
+    // Oddíl 37: pohlaví vylíhnutého tvora (♂/♀) za názvem druhu. Cizí tvor bez sériového čísla (profil z Burzy, tvor od Mudrlanta)
+    // pohlaví ještě nemá: určí se až u nového majitele, proto se neukáže (texty pak jako Nest.isMasc podle rodu druhu)
+    const sexHtml = (state, id, ro = false) => {
+        const sex = Nest.sexOf && !(ro && !state.c[id].no) ? Nest.sexOf(state, id) : '';
         return sex ? ` <span data-profile-sex="${sex}" class="hn-accent font-black" title="${Nest.sexWord(sex)}" aria-label="${Nest.sexWord(sex)}">${Nest.sexSign(sex)}</span>` : '';
     };
     const heroHtml = (state, id, today, opts = {}) => {
@@ -156,7 +157,7 @@
                 ${c.hatched ? `<span class="absolute inset-x-0 bottom-0 block h-[92%] w-full">${opts.portrait || ''}</span>` : `<span class="absolute inset-0 flex items-center justify-center"><span class="relative block h-[72%] w-[72%]">${opts.portrait || ''}</span></span>`}
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-1 short:gap-0.5">
-                <p class="hn-ink wrap-anywhere text-[15px] font-black leading-tight short:text-[14px]">${esc(title)}${sexHtml(state, id)}${c.hatched && v.species && KIND_LABEL[v.species.kind] ? ` <span class="hn-ink-2 text-[12px] font-bold">· ${KIND_LABEL[v.species.kind]}</span>` : ''}</p>
+                <p class="hn-ink wrap-anywhere text-[15px] font-black leading-tight short:text-[14px]">${esc(title)}${sexHtml(state, id, Boolean(opts.readOnly))}${c.hatched && v.species && KIND_LABEL[v.species.kind] ? ` <span class="hn-ink-2 text-[12px] font-bold">· ${KIND_LABEL[v.species.kind]}</span>` : ''}</p>
                 ${c.hatched ? '' : `<p class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(eggLook(c.eg))}</p>`}
                 ${phaseLine(state, v, opts.readOnly) ? `<p data-profile-phase class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(phaseLine(state, v, opts.readOnly))}</p>` : ''}
                 ${c.hatched ? colorHtml(c) : ''}

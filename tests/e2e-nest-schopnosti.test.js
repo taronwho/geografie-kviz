@@ -199,7 +199,9 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             for (const t2 of Nest.TRAITS) assert.ok(text.includes(Nest.TRAIT_INFO[t2].grows), Nest.TRAIT_INFO[t2].name);
             assert.match(text, /Soumračná lovkyně/);
             assert.match(text, /Zeměpis/);
-            assert.match(text, /Naučila se v kvízu: „Hlavní město Austrálie je Canberra, ne Sydney\.“/);
+            // Rod podle pohlaví tvora (♂/♀ v titulku profilu)
+            const masc = (await tab.getAttribute('#dialog-overlay [data-profile-sex]', 'data-profile-sex')) === 'm';
+            assert.ok(text.includes(`${masc ? 'Naučil' : 'Naučila'} se v kvízu: „Hlavní město Austrálie je Canberra, ne Sydney.“`), text);
             await shot(tab, `schopnosti-${viewport.width}-${colorScheme}`);
             // Karty: karta za dospělost čeká (mládě), šance na ni
             await tab.click('#dialog-overlay [data-profile-tab="k"]');
@@ -265,9 +267,10 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             assert.match(star.clip, /^inset\(0px 25%/, JSON.stringify(star));
             assert.ok(star.w > 4, JSON.stringify(star));
             assert.equal(star.label, 'Talent: 1 hvězdička ze 3, další hvězdička ze tří čtvrtin');
-            assert.equal(await tab.textContent('#dialog-overlay [data-talent-line]'), 'Jako strážce by nosila žížalky jednou za 7 dní.');
+            const masc = (await tab.getAttribute('#dialog-overlay [data-profile-sex]', 'data-profile-sex')) === 'm';
+            assert.equal(await tab.textContent('#dialog-overlay [data-talent-line]'), `Jako strážce by ${masc ? 'nosil' : 'nosila'} žížalky jednou za 7 dní.`);
             const care = (await tab.textContent('#dialog-overlay [data-care-today]')).replace(/\s+/g, ' ').trim();
-            assert.equal(care, 'Dnešní péče: 1 ze 4 Pomazli ji: podrž na ní prst.');
+            assert.equal(care, masc ? 'Dnešní péče: 1 ze 4 Pomazli ho: podrž na něm prst.' : 'Dnešní péče: 1 ze 4 Pomazli ji: podrž na ní prst.');
             // Viditelné a celé v okně (nic se neořízne ani nepřeteče)
             const box = await tab.$eval('#dialog-overlay [data-care-today]', el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, vh: innerHeight }; });
             assert.ok(box.top > 0 && box.bottom < box.vh, JSON.stringify(box));
