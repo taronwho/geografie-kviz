@@ -9,7 +9,7 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
   s policí pod ní (papír, v tmavém režimu dřevo) a má nahoře proužek barvy druhu. Vpravo v řádku „Táhni na sovičku“ (hýlka, vejce…).
 - **Výchozí záložka**: při nemoci Léky, jinak první nesplněná potřeba. Po splnění potřeby (nebo po léku) inventář sám přejde na
   další nesplněnou. Volba záložky platí, dokud hráč neodejde k jinému tvorovi; přepnutí nepřekresluje scénu (tvor dál dýchá).
-- **Karty věcí**: obrázek, název, počet a účinek („Hlad +1 · peříčko navíc“, „Na rýmu“, „Na každou nemoc“, „Růst o den navíc“,
+- **Karty věcí**: obrázek, název, počet a účinek („Hlad +1 · peříčko navíc“, „Na rýmu“, „Na každou nemoc“, „Dospěje o den dřív“ (dřív „Růst o den navíc“),
   „Líhnutí o den dřív“, „Hlídá až 14 dní“), rámeček podle vzácnosti (běžná, lék, vzácná zlatě). Lék, který teď pomůže, je první
   a svítí; nepomůže-li žádný z mých, první karta nabídne koupi toho správného. Hotová péče („Na dnes hotovo“) a nepoužitelná věc
   jsou zašedlé a klepnutí řekne proč. Pohrát a Uspat po splnění nabídnou „Pohladit znovu“ / „Uspat znovu“ zdarma a věci se
@@ -33,3 +33,17 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
   38 % výšky displeje), záložky v jednom řádku, texty se nezkracují (zalomí se, jednopísmenné předložky drží se slovem). Animace
   jen transform a opacity (karty po přepnutí záložky vyjedou, léky se pohupují); při „omezit pohyb“ nic nejede.
 - **Tipy Mudrlanta**: Zásoba pod obrázkem, Lék přetažením a Péče přetažením mluví o záložkách.
+- **Co dělají posilovače (přání hráče 10. 12. 2026)**: „Hráči by se měli dozvědět, co dělají vitamíny a zlatý pamlsek.“ Podle
+  `Nest.boost`: vitamíny i zlatý pamlsek přidají vylíhnutému mláděti před dospělostí den růstu (`c.boost`), takže dospěje o den
+  dřív; teplý kámen přidá den vejci, vylíhne se o den dřív. Každý tvor dostane nejvýš jeden posilovač za den (i vejce), nemocný
+  až po léku. Vitamíny a zlatý pamlsek dělají totéž (liší se jen obrázkem a tím, odkud přicházejí).
+  - **Popisy v `ITEMS`**: vitamíny a zlatý pamlsek „Mládě vyroste o den navíc, takže dospěje o den dřív. Jen jeden posilovač za
+    den.“, teplý kámen „Vejce se vylíhne o den dřív. Jen jeden posilovač za den.“ (dřív „Sovička vyroste o den navíc.“).
+  - **Karta**: účinek „Dospěje o den dřív“ (vitamíny, zlatý pamlsek), „Líhnutí o den dřív“ (teplý kámen). S posilovačem v zásobě
+    je za kartami ještě karta **K čemu jsou** (ikona i, „Klepni“, `data-card-how`): klepnutí řekne „Vitamíny i zlatý pamlsek
+    přidají mláděti den růstu, takže dospěje o den dřív. Jeden posilovač za den.“, u vejce „Teplý kámen přidá vejci den, takže se
+    vylíhne o den dřív. Jeden posilovač za den.“ (`BOOST_HOW`).
+  - **Prázdná záložka**: „Posilovač přidá mláděti den růstu, takže dospěje o den dřív. Posilovače jsou vzácné věci, za hraní
+    přicházejí zhruba jednou za týden.“ (u vejce začíná „Teplý kámen vylíhne vejce o den dřív.“).
+  - **Hláška po použití**: u sovy „Sovička povyrostla o den. Dospěje o den dřív.“, u jiného tvora „<jméno> povyrostl(a) o den. Dospěje o den dřív.“,
+    u vejce „Vejce je o den blíž k líhnutí. Další posilovač zase zítra.“

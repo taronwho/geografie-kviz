@@ -19,7 +19,7 @@
     const TIPS = [
         // Burza v Hnízdě (docs/SOVICKA.md oddíl 34, nest-burza-ui.js): novinka od 11. 12. 2026 (přání správce), jen přihlášeným se zapnutými
         // výměnami (ctx.nestTrade) a s vejcem nebo tvorem v Hnízdě; kdo okno Burza otevřel (touch 'burza'), tip nepotřebuje
-        { id: 'burza', icon: 'tag', news: true, from: '2026-12-11', account: true, after: 3, title: 'Burza v Hnízdě', text: 'V Hnízdě klepni na Víc a pak na Burzu. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant. Pomůže hledání a Jen co si můžu dovolit.',
+        { id: 'burza', icon: 'tag', news: true, from: '2026-12-11', account: true, after: 3, title: 'Burza v Hnízdě', text: 'Burzu otevřeš tlačítkem Burza nahoře v Hnízdě i v Tržnici. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant. Pomůže hledání a Jen co si můžu dovolit.',
             action: { kind: 'burza', label: 'Na Burzu' }, ready: (u) => u.nest && u.nestTrade, used: (u) => Boolean(u.visited.burza) },
         { id: 'napoveda', icon: 'lightbulb', after: 2, title: 'Nevíš si rady?', text: 'Klepni na žluté tlačítko Nápověda. Každá nápověda sice sníží body za správnou odpověď, ale často tě k ní dovede. Čím méně nápověd použiješ, tím víc bodů získáš.',
             used: (u) => num(u.counters.noHint) >= 15 },
@@ -318,6 +318,9 @@
         // Dárky a výměny s kamarády (nest-vymeny.js, docs/SOVICKA.md oddíl 33 a 33b): přihlášený se zapnutými výměnami, Hnízdem a aspoň jedním přítelem
         { id: 'hnizdo-kamaradi', icon: 'send', multi: true, account: true, after: 15, title: 'Dárky a výměny s kamarády', text: 'Na Burze na záložce Kamarádi můžeš kamarádovi darovat vejce ze skladu nebo dospělého tvora ze Sovího lesa a vyměnit s ním tvora nebo kartu. Dar i výměnu najdeš také v profilu tvora pod Další.',
             ready: (u) => u.nest && u.nestTrade && num(u.friends) >= 1, used: () => false },
+        // Posilovače (nest.js boost, nest-ui.js SHELVES posily): kdo Hnízdo má; kdo už posilovač dal (c.boost u některého tvora), tip nepotřebuje
+        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače.',
+            ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.nestBoosted) },
         // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
         { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Na Silvestra od 18:00 až do konce Nového roku čeká na záložce Dnes Půlnoční výzva: 12 otázek, každá z jiného tématu. Kdo odpoví správně aspoň na 6, dostane do Hnízda Novoroční vejce.',
             ready: (u) => Boolean(u.midnight), used: () => false },
@@ -353,7 +356,7 @@
 
     // ctx = { counters, today, now, launches, signedIn, multiAvailable, reviewOn, friends, quiz, modes, goals (části hry, které aplikace má),
     // freezes (počet ochran série), maxStars (nejvíc hvězd mistrovství v některém tématu), nest, nestForest, nestXmas, midnight, nestTrade,
-    // nestPairable, nestPaired, nestPackOpened, nestPush (Hnízdo, viz u níž) }
+    // nestPairable, nestPaired, nestPackOpened, nestBoosted, nestPush (Hnízdo, viz u níž) }
     // Vrátí další tip, který se má nabídnout, nebo null
     const pick = (stateInput, ctx) => {
         const state = parse(stateInput);
@@ -378,7 +381,7 @@
             // otevřený balíček karet, upozornění na tomhle zařízení ('on' | 'off' | '' = neznámé)
             nest: Boolean(ctx.nest), nestForest: num(ctx.nestForest), nestXmas: Boolean(ctx.nestXmas), midnight: Boolean(ctx.midnight),
             nestTrade: Boolean(ctx.nestTrade), nestPairable: Boolean(ctx.nestPairable), nestPaired: Boolean(ctx.nestPaired),
-            nestPackOpened: Boolean(ctx.nestPackOpened), nestPush: typeof ctx.nestPush === 'string' ? ctx.nestPush : '' };
+            nestPackOpened: Boolean(ctx.nestPackOpened), nestBoosted: Boolean(ctx.nestBoosted), nestPush: typeof ctx.nestPush === 'string' ? ctx.nestPush : '' };
         const answered = num(u.counters.answered);
         return ORDER.find(tip => {
             if (state.seen.includes(tip.id)) return false;

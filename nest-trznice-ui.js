@@ -11,7 +11,7 @@
     'use strict';
     const create = (ctx) => {
         const {
-            Album, ART, BTN, BTN_SOFT, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
+            Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
             kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today, dialog, react, render
         } = ctx;
         // ----- Tržnice -----
@@ -90,6 +90,7 @@
                         <div class="min-w-0 flex-1"><h1 class="${H1}">Tržnice</h1><p class="${SUB}">Za peříčka z péče a dárků</p></div>
                         ${homeChip()}
                         <span data-nest-feathers class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${bal.feathers}</span></span>
+                        ${burzaChip()}
                     </div>
                     <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-5 gap-1 rounded-2xl p-1">${tabs.map(([id, label]) => `<button type="button" role="tab" data-action="nest-market-tab" data-tab="${id}" aria-selected="${ctx.marketTab === id}" class="min-h-[2.5rem] min-w-0 rounded-xl px-0.5 text-[11.5px] font-black leading-tight ${ctx.marketTab === id ? 'hn-tab-on' : 'hn-tab'}">${esc(label)}</button>`).join('')}</div>
                     ${body}
@@ -124,7 +125,7 @@
             if (result.events) ctx.pendingEvents.push(...result.events);
             deps.closeDialog();
             const grownUp = result.state.c[hereId(result.state)];
-            deps.showToast(Nest.ITEMS[itemId].boost === 'egg' ? 'Vejce je o den blíž k líhnutí.' : grownUp && Nest.isCreatureSp(grownUp.sp) ? `${grownUp.name || cap(kindWord(grownUp))} ${fem(grownUp, 'povyrostla', 'povyrostl')} o den.` : 'Sovička povyrostla o den.');
+            deps.showToast(Nest.ITEMS[itemId].boost === 'egg' ? 'Vejce je o den blíž k líhnutí. Další posilovač zase zítra.' : `${grownUp && Nest.isCreatureSp(grownUp.sp) ? `${grownUp.name || cap(kindWord(grownUp))} ${fem(grownUp, 'povyrostla', 'povyrostl')} o den.` : 'Sovička povyrostla o den.'} Dospěje o den dřív.`);
             render();
             react(Nest.ITEMS[itemId].boost === 'egg' ? 'warm' : 'boost', itemId);
             return true;

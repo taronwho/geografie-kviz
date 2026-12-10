@@ -15139,7 +15139,9 @@
                 nest: Nest.started(state), nestForest: forest.length,
                 nestPairable: kinds.some((sp, i) => kinds.indexOf(sp) !== i), nestPaired: Nest.pairs(state, getDayKey()).length > 0,
                 nestPackOpened: Object.values(state.bal || {}).some(pack => pack && pack.o),
-                nestTrade: Boolean(signedUser() && (Nest.TRADE_ON || tradeLive() || tradeForced())), nestPush: push
+                nestTrade: Boolean(signedUser() && (Nest.TRADE_ON || tradeLive() || tradeForced())), nestPush: push,
+                // Posilovač už dostal některý tvor (c.boost; v dospělosti se seznam vymaže, proto jen dokud roste)
+                nestBoosted: Object.values(state.c || {}).some(c => c && Array.isArray(c.boost) && c.boost.length > 0)
             };
         } catch (error) { return { nest: false, nestForest: 0 }; }
     };
