@@ -96,6 +96,8 @@
         const fb = /courier|jetbrains/i.test(key) ? 'mono' : /caveat|kalam|patrick|shantell|dancing/i.test(key) ? 'hand' : /oswald|bebas|baloo|lilita|fredoka|comfortaa|chakra|rubik/i.test(key) ? 'sans' : 'serif';
         return { family: fam(key, fb), weight: Number(String(def.weight).split(' ')[0]) || 400, style: def.style, size, color, ...extra };
     };
+    // Rod textů o tvorovi podle jeho pohlaví (d.fem z Nest.cardData = !Nest.isMasc). Kde je podmětem název druhu (Puštík obecný,
+    // Sova pálená), věta se píše bez shody s rodem (rod názvu sovy v datech není), u sovy přídavné jméno k „sova“ v ženském rodě.
     const fem = (d, a, b) => (d.fem ? a : b);
     // Registr stylů tohoto souboru (id → definice pro MudrlantNestCard.addStyles); každý styl se zapíše hned za svou kreslicí funkci
     const STYLES = {};
@@ -263,7 +265,7 @@
         row([{ t: 'Znamení: ', f: K }, { t: i.signName, f: V }]);
         if (d.sign && d.sign.text && y < 1300) small(d.sign.text, 1330 - y);
         // Pochvala, razítko Mudrlanta a pastelky
-        rotated(ctx, 180, 1318, -4, () => text(ctx, owl ? `${fem(d, 'Krásná', 'Krásný')} sova!` : 'Výborně!', 0, 46, F('kalamBold', 44, '#d0262d')));
+        rotated(ctx, 180, 1318, -4, () => text(ctx, owl ? 'Krásná sova!' : 'Výborně!', 0, 46, F('kalamBold', 44, '#d0262d')));
         rotated(ctx, 452, 1300, -4, () => text(ctx, '1', 0, 66, F('kalamBold', 64, '#d0262d')));
         const st = stampLayer(160, 160, 13, (c) => {
             c.strokeStyle = '#6a3fa0';
@@ -402,10 +404,10 @@
         text(ctx, 'MIMOŘÁDNÉ VYDÁNÍ', 540 + 7, 304, F('bebas', 50, '#fbf3e2', { spacing: 15 }), 'center');
         // Titulek a perex
         // Karta vejce (oddíl 30): zpráva o vejci, ne o vylíhnutí
-        const head = d.ck === 'e' ? `V HNÍZDĚ SE OBJEVILO ${String(d.tierWord).toUpperCase()}!` : d.ck === 'b' ? `Z BALÍČKU KARET: ${d.short.toUpperCase()}!` : `V HNÍZDĚ SE ${fem(d, 'VYLÍHLA', 'VYLÍHL')} ${d.short.toUpperCase()}!`;
+        const head = d.ck === 'e' ? `V HNÍZDĚ SE OBJEVILO ${String(d.tierWord).toUpperCase()}!` : d.ck === 'b' ? `Z BALÍČKU KARET: ${d.short.toUpperCase()}!` : `NOVÉ MLÁDĚ V HNÍZDĚ: ${d.short.toUpperCase()}!`;
         const hb = fitBox(ctx, head, F('playfair', 88, INK, { weight: 900 }), 980, 180, 0.98, 50);
         hb.lines.forEach((ln, k) => text(ctx, ln, 540, 335 + hb.size * (0.78 + k * 0.98), F('playfair', hb.size, INK, { weight: 900 }), 'center'));
-        const deck = d.ck === 'e' ? `${i.name}. ${d.fact}` : d.ck === 'b' ? `${cap(i.species)}${d.color && d.color.id !== 'puvodni' ? ` v barvě ${i.colorName}` : ''} na sběratelské kartě z ${d.trade ? 'výměny' : 'balíčku karet'}.` : `${cap(i.species)}${d.color ? ` v barvě ${i.colorName}` : ''} ${fem(d, 'dostala', 'dostal')} jméno ${i.name}.${d.personality ? ` Povahou je ${d.personality.toLowerCase()}.` : ''}`;
+        const deck = d.ck === 'e' ? `${i.name}. ${d.fact}` : d.ck === 'b' ? `${cap(i.species)}${d.color && d.color.id !== 'puvodni' ? ` v barvě ${i.colorName}` : ''} na sběratelské kartě z ${d.trade ? 'výměny' : 'balíčku karet'}.` : `${cap(i.species)}${d.color ? ` v barvě ${i.colorName}` : ''} se jmenuje ${i.name}.${d.personality ? ` Povahou je ${d.personality.toLowerCase()}.` : ''}`;
         justify(ctx, [[deck, F('playfairItalic', 30, INK)]], 80, 517, 920, 74, 1.18, { align: 'center', minScale: 0.75 });
         line(ctx, L, 600, RR, 600, INK, 1.5);
         // Fotka v rastru
@@ -426,13 +428,13 @@
         const body = F('oldStd', 21.5, INK);
         const bold = F('oswald', 19, INK, { weight: 600, spacing: 1.1 });
         const [, mm, dd] = d.hatched.split('-').map(Number);
-        const lead = `OVÍ LES (mud) – ${dd}. ${MONTHS[mm - 1]} praskla skořápka vejce a ven ${fem(d, 'vykoukla', 'vykoukl')}`;
+        const lead = `OVÍ LES (mud) – ${dd}. ${MONTHS[mm - 1]} praskla skořápka vejce a ven vykouklo mládě:`;
         text(ctx, 'S', cx, 618 + 66, F('playfair', 84, INK, { weight: 900 }));
         const sw = textWidth(ctx, 'S', F('playfair', 84, INK, { weight: 900 })) + 8;
         let y = 618;
         let box = justify(ctx, [[lead, body], [`${i.species.toUpperCase()}.`, bold], [`Redakce ověřila: jde o ${TIER_ACC[i.tierWord] || i.tierWord}, evidenční číslo ${i.serial}.`, body]], cx, y, cw, 170, 1.32, { indent: { lines: 3, by: sw }, minScale: 0.8 });
         y += box.height + 8;
-        const second = [[`Podle chovatelů je ${i.name} povahou`, body], [` ${(d.personality || 'tajemná').toUpperCase()}.`, bold]];
+        const second = [[`Podle chovatelů je ${i.name} povahou`, body], [` ${(d.personality || fem(d, 'tajemná', 'tajemný')).toUpperCase()}.`, bold]];
         if (d.favs.length) second.push([` Nejradši má ${d.favs.join(' a ')}.`, body]);
         box = justify(ctx, second, cx, y, cw, 90, 1.32, { minScale: 0.75 });
         y += box.height + 12;
@@ -718,7 +720,7 @@
         field(2, 'Druh', i.species.toUpperCase(), 421, 229, 560);
         field(3, 'Vzácnost', tierLine, 421, 297, 560);
         field(4, i.hatchedWord, i.date.split('. ').map((p, k) => (k < 2 ? p.padStart(2, '0') : p)).join('. '), 421, 365, 270);
-        field(5, 'Povaha', (d.personality || 'tajemná').toUpperCase(), 711, 365, 270);
+        field(5, 'Povaha', (d.personality || fem(d, 'tajemná', 'tajemný')).toUpperCase(), 711, 365, 270);
         field(6, d.ck === 'b' ? 'Původ' : 'Místo vylíhnutí', (d.egg || 'vejce').toUpperCase(), 421, 433, 270);
         field(7, 'Znamení', i.signName.toUpperCase(), 711, 433, 270);
         field(8, 'Číslo pasu', i.serial, 421, 501, 560, { ...val, color: RED });

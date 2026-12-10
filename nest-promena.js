@@ -14,17 +14,18 @@
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const img = (src, cls) => `<img src="${esc(src)}" alt="" class="${cls}" draggable="false" decoding="async">`;
-    const isMasc = (c) => Boolean(c && Nest.SPECIES[c.sp] && Nest.SPECIES[c.sp].g === 'm');
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     // Jméno barvy jako přídavné jméno k tvorovi: „Kostlivá“ → „Kostlivý“ (dráček), „Zlatá třpytivá“ → „Zlatý třpytivý“; měkká (Půlnoční) zůstanou
     const colorAdj = (col, masc) => (masc ? Nest.COLORS[col].name.replace(/á(?=\s|$)/g, 'ý') : Nest.COLORS[col].name);
 
-    // Hláška nad tvorem: { title, sub }. Dospělost s barvou: „Je z něj Kostlivý dráček!“, bez barvy „Je z ní dospělá sova!“
+    // Hláška nad tvorem: { title, sub }. Dospělost s barvou: „Je z něj Kostlivý dráček!“, bez barvy „Je z ní dospělá sova!“.
+    // Zájmeno (z něj / z ní) a „Povyrostl!“ podle pohlaví tvora, přídavné jméno před názvem druhu podle rodu druhu („Je z něj dospělá sova!“)
     const sayOf = (c, to) => {
-        const masc = isMasc(c);
+        const masc = Nest.isMasc(c);
         if (to >= 5) {
+            const nounM = Nest.nounMasc(c);
             const col = c && Nest.hasColors(c.sp) ? c.col || '' : '';
-            const adj = col && col !== 'puvodni' ? colorAdj(col, masc) : masc ? 'dospělý' : 'dospělá';
+            const adj = col && col !== 'puvodni' ? colorAdj(col, nounM) : nounM ? 'dospělý' : 'dospělá';
             // Sova (oddíl 27): „Je z ní Rezavá sova!“ s podtitulem „Přirozená barevná forma“, Měsíční „Super vzácné“
             const tier = col && col !== 'puvodni' ? Nest.COLORS[col].tier : 'bezne';
             // Vzor s celým jménem (COLORS[…].noun, Hvězdný jezdec): „Je z něj Hvězdný jezdec!“ bez druhu za ním
@@ -33,7 +34,7 @@
             const fairy = col && col !== 'puvodni' && Nest.isPaintSp && Nest.isPaintSp(c.sp);
             return { title: `Je z ${masc ? 'něj' : 'ní'} ${who}!`, sub: tier === 'bezne' ? (fairy ? 'Pohádková barva' : '') : tier === 'vzacne' ? (fairy ? 'Vzácná pohádková barva' : 'Vzácná barva') : tier === 'forma' ? 'Přirozená barevná forma' : fairy ? 'Super vzácná pohádková barva' : 'Super vzácné' };
         }
-        return { title: masc ? 'Povyrostl!' : 'Povyrostla!', sub: Nest.phaseNames ? Nest.phaseNames(c.sp)[to] : '' };
+        return { title: masc ? 'Povyrostl!' : 'Povyrostla!', sub: Nest.phaseNamesOf ? Nest.phaseNamesOf(c)[to] : '' };
     };
 
     // Stará podoba tvora (fáze p, nádech té fáze) ve scéně: maska scény, světlo denní doby (.hn-shade, .hn-rim jako nest-ui.js cut)

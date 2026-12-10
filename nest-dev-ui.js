@@ -107,7 +107,7 @@
             // Oddíl 30: karta vejce (i běžnému vejci či už vylíhnutému tvorovi) a karta fáze; styl Los = jako ve hře, jinak zvolený
             const extraOwn = Object.keys(state.c).filter(key => state.c[key].w !== 'memory' && (state.c[key].hatched || state.c[key].w !== 'sklad' || Nest.isSuperEgg(state.c[key].eg)));
             if (!extraOwn.includes(devForm.extraId)) devForm = { ...devForm, extraId: id && extraOwn.includes(id) ? id : extraOwn[0] || '' };
-            const extraName = (c) => (c.hatched && c.sp ? `${c.name || Nest.SPECIES[c.sp].short} (${Nest.phaseNames(c.sp)[Nest.phaseOf(c)].toLowerCase()})` : `${Nest.eggName(c.eg)} (${c.w === 'sklad' ? 'sklad' : placeName(c)})`);
+            const extraName = (c) => (c.hatched && c.sp ? `${c.name || Nest.SPECIES[c.sp].short} (${Nest.phaseNamesOf(c)[Nest.phaseOf(c)].toLowerCase()})` : `${Nest.eggName(c.eg)} (${c.w === 'sklad' ? 'sklad' : placeName(c)})`);
             const extraStyles = [['', 'Styl: los'], ...Nest.Cards.EGG_STYLE_IDS.map(st => [st, `Vaječný: ${Card && Card.CARD_STYLES[st] ? Card.CARD_STYLES[st].name : st}`]), ...Nest.Cards.STYLE_IDS.map(st => [st, Card && Card.CARD_STYLES[st] ? Card.CARD_STYLES[st].name : st])];
             const extraTools = !extraOwn.length ? '<p class="text-[11.5px] text-slate-500">Zatím tu není žádné vejce ani tvor.</p>'
                 : `<div class="flex gap-1"><select data-dev-field="extraId" aria-label="Vejce nebo tvor" class="${DEV_SEL}">${extraOwn.map(key => opt(key, extraName(state.c[key]), devForm.extraId)).join('')}</select>

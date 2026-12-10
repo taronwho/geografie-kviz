@@ -138,6 +138,13 @@
     // Fáze ptáků, kteří nejsou sovy (holátko jako u sov, dál jako tvorové)
     const BIRD_PHASES = ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
     const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : isSuperSp(sp) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    // Názvy fází konkrétního tvora: dospělost podle jeho pohlaví („Dospělý“ u samečka sovy, „Dospělá“ u samičky dráčka); vejce podle druhu
+    const phaseNamesOf = (c) => {
+        const names = phaseNames(c && c.sp);
+        if (!c || !c.hatched || !c.sp) return names;
+        const adult = isMasc(c) ? 'Dospělý' : 'Dospělá';
+        return names[5] === adult ? names : names.map((name, i) => (i === 5 ? adult : name));
+    };
     const GROW = [0, 7, 14, 28, 49, 70];
     const growOf = (sp) => (SPECIES[sp] && SPECIES[sp].grow) || GROW;
     const SCALES = [1, 0.5, 0.62, 0.74, 0.87, 1];
@@ -280,8 +287,7 @@
     // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka. Od 8. 12. 2026 60 (dřív 30, oddíl 40); uložené odměny
     // se nepřepočítávají, platí pro nové odměny a nákupy
     const COMMON_CAP = 60;
-    // Povaha: name a text v ženském rodě (sovy, slepice), nameM a textM v mužském (dráček, hýlek, ptakopysk…); personality() vrátí
-    // tvar podle rodu tvora (SPECIES[…].g)
+    // Povaha: name a text v ženském rodě, nameM a textM v mužském; personality() vrátí tvar podle pohlaví tvora (isMasc)
     const PERSONALITIES = [
         { id: 'zvidava', name: 'Zvídavá', text: 'Všechno chce prozkoumat.', nameM: 'Zvídavý', textM: 'Všechno chce prozkoumat.' },
         { id: 'mazliva', name: 'Mazlivá', text: 'Nejradši se mazlí.', nameM: 'Mazlivý', textM: 'Nejradši se mazlí.' },
@@ -856,7 +862,7 @@
     const phaseInfo = (c) => {
         const phase = phaseOf(c);
         const g = growth(c);
-        const names = phaseNames(c.sp);
+        const names = phaseNamesOf(c);
         const grow = growOf(c.sp);
         if (phase === 0) {
             const left = Math.max(0, grow[1] - g);
@@ -889,8 +895,26 @@
     };
     const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...ILLS[id], since: c.sick[id] }));
     const neglect = (state, c, today) => effDays(state, lastCare(c), today);
-    // Rod tvora pro texty: sovy (bez g) a slepice ženský, ostatní super vzácní tvorové mužský
-    const isMasc = (c) => Boolean(c && SPECIES[c.sp] && SPECIES[c.sp].g === 'm');
+    // Pohlaví vylíhnutého tvora (oddíl 37): 'm', 'f', nebo '' (vejce, tvor bez druhu). Jediný zdroj pravdy pro ♂/♀ (sexOf v nest-par.js)
+    // i pro rod textů o tvorovi (isMasc). Slepice je vždy samička a hýl sameček (podle obrázků), ostatní podle sériového čísla c.no
+    // (vzniká při vylíhnutí, ensureSkills, a cestuje s tvorem i při daru). Tvor bez c.no (jen před prvním settle) se dopočítá ze
+    // semínka a id jako v ensureSkills; bez id nejde určit ('').
+    const FIXED_SEX = { slepice: 'f', hyl: 'm' };
+    const creatureSex = (c, seed, id) => {
+        if (!c || !c.hatched || !c.sp) return '';
+        if (has(FIXED_SEX, c.sp)) return FIXED_SEX[c.sp];
+        const no = c.no || (id ? serialOf(seed || 'semeno', id, c) : '');
+        return no ? (hash(`pohlavi|${no}`) % 2 ? 'm' : 'f') : '';
+    };
+    // Mluvnický rod názvu druhu (sova, sovička, slepice, želvička ženský; dráček, hýlek, ledňáček mužský): jen pro shodu s podstatným
+    // jménem druhu ve větě („dospělá sova“, „bydlí dospělý dráček“), nikdy pro texty o samotném tvorovi
+    const nounMasc = (c) => Boolean(c && SPECIES[c.sp] && SPECIES[c.sp].g === 'm');
+    // Rod textů o tvorovi (on/ona, ho/ji, dostal/dostala, zvídavý/zvídavá) = jeho pohlaví. Vejce a tvor, jehož pohlaví nejde určit,
+    // jako dosud podle rodu druhu. state a id jsou nepovinné (jen pro tvora, který ještě nemá c.no).
+    const isMasc = (c, state, id) => {
+        const sex = creatureSex(c, state && state.seed, id);
+        return sex ? sex === 'm' : nounMasc(c);
+    };
     const personality = (c, id) => {
         if (phaseOf(c) < PERSONALITY_FROM) return null;
         const p = PERSONALITIES[hash(`${id}|povaha`) % PERSONALITIES.length];
@@ -913,8 +937,8 @@
             if (left >= 3) return { id: 'cold', expr: 'base', text: 'Vejce chladne' };
             return { id: 'ok', expr: 'base', text: hatchReady(c) ? 'Už se líhne!' : 'Vejce je v teple' };
         }
-        // Texty podle rodu tvora (sovy a slepice ženský, ostatní tvorové mužský)
-        const f = (fem, masc) => (SPECIES[c.sp] && SPECIES[c.sp].g === 'm' ? masc : fem);
+        // Texty podle pohlaví tvora (isMasc)
+        const f = (fem, masc) => (isMasc(c) ? masc : fem);
         if (phaseOf(c) >= 5) return { id: 'adult', expr: 'base', text: f('Je spokojená', 'Je spokojený') };
         const sick = sickList(c);
         if (sick.length) return { id: 'sick', expr: 'smutne', text: `${f('Nemocná', 'Nemocný')}: ${sick[0].name}` };
@@ -932,7 +956,7 @@
         if (!c || !inHome(c) || phaseOf(c) >= 5) return null;
         const left = neglect(state, c, today);
         const egg = !c.hatched;
-        // Sovička, nebo super vzácný tvor jménem druhu (hýlek, dráček…) a v jeho rodu
+        // Sovička, nebo super vzácný tvor jménem druhu (hýlek, dráček…): podmětem je název druhu, proto shoda podle rodu druhu
         const sp = isCreatureSp(c.sp) ? SPECIES[c.sp] : null;
         const who = sp ? sp.say || sp.short.toLowerCase() : 'sovička';
         const Who = who.charAt(0).toUpperCase() + who.slice(1);
@@ -2019,13 +2043,13 @@
     });
     // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
     const {
-        EGG_EVERY, FIXED_SEX, INHERIT, INHERIT_SHINY, PAIR_COURT, PAIR_POUTO, PAIR_SAME, PAIR_SPREAD, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, cleanPar,
+        EGG_EVERY, INHERIT, INHERIT_SHINY, PAIR_COURT, PAIR_POUTO, PAIR_SAME, PAIR_SPREAD, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, cleanPar,
         devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
         seeNews, seedMark, settlePairs, sexOf, sexSign, sexWord, visitOf
     } = Par.create({
-        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, eggSpec, ensureSeed, fail, forestSlots, GAME_ITEMS, grant, growOf,
-        has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
-        rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
+        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS,
+        grant, growOf, has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted,
+        rand, rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
     });
     // Rodné jméno a zvykání dospělého na nové jméno (docs/sovicka/41-rodne-jmeno.md; nest-jmeno.js)
@@ -2969,7 +2993,7 @@
         const c = id ? state.c[id] : null;
         const obor = c ? oboryOf(c).find(o => o.topic === topic) : null;
         if (!obor) return null;
-        return { id, name: c.name || SPECIES[c.sp].short, fem: !isMasc(c), topic, stars: obor.stars, left: Math.max(0, obor.stars - hintUsed(state, topic, today)), look: lookOf(c), phase: phaseOf(c) };
+        return { id, name: c.name || SPECIES[c.sp].short, fem: !isMasc(c, state, id), topic, stars: obor.stars, left: Math.max(0, obor.stars - hintUsed(state, topic, today)), look: lookOf(c), phase: phaseOf(c) };
     };
     const useHint = (input, topic, today) => {
         const info = hintInfo(input, topic, today);
@@ -3341,8 +3365,8 @@
         const pose = cardPose(state, id, c);
         const posed = { pose, expr: Cards.poseExpr(pose) };
         return {
-            id, name: c.name || sp.short, sp: c.sp, species: sp.name, short: sp.short, latin: LATIN[c.sp] || '', kind: sp.kind || '', fem: !isMasc(c),
-            tier: sp.tier, phase, phaseName: phaseNames(c.sp)[phase], adult, look: lookOf(c), art: owlArt(lookOf(c), Math.max(1, phase)),
+            id, name: c.name || sp.short, sp: c.sp, species: sp.name, short: sp.short, latin: LATIN[c.sp] || '', kind: sp.kind || '', fem: !isMasc(c, state, id),
+            tier: sp.tier, phase, phaseName: phaseNamesOf(c)[phase], adult, look: lookOf(c), art: owlArt(lookOf(c), Math.max(1, phase)),
             // Póza karty (oddíl 24, c.kr.o): výraz přes tělo (otevřené oči = žádný), křídla, zrcadlení, větší, náklon
             pose: posed.pose, eyes: posed.expr ? owlArt(lookOf(c), Math.max(1, phase), posed.expr === 'mrk' ? 'zavrene' : posed.expr) : '',
             // Mrknutí: vrstva -mrk je jedno pootevřené oko, které se klade přes zavřené oči (scripts/hnizdo-art.py WINK), ne přes tělo
@@ -3386,7 +3410,7 @@
             color: null, hatched: roll.d, serial: `VEJ-${roll.d.slice(2, 4)}-${tail}`, ordinal: ordinalOf(state, id) || hatchOrder(state).length + 1,
             personality: '', persText: '', traits: { m: 0, o: 0, h: 0, p: 0 }, talent: null, obor: null, obory: [], sentence: null, fact, sign: null,
             egg: eggName(c.eg), favs: [], card: Cards.extraStyle(roll),
-            born: sp ? { name: c.name || sp.short, species: sp.name, day: c.hatched, fem: !isMasc(c) } : null
+            born: sp ? { name: c.name || sp.short, species: sp.name, day: c.hatched, fem: !isMasc(c, state, id) } : null
         };
     };
     // Karta fáze (oddíl 30): tvor v té fázi (obrázek fáze s nádechem barvy, jaký v ní měl), s pózou karty; ostatní údaje jako karta tvora
@@ -3399,7 +3423,7 @@
         const pose = roll.o || {};
         const expr = Cards.poseExpr(pose);
         return {
-            ...base, ck: kind, phase, phaseName: phaseNames(c.sp)[phase], adult: false, look, art: owlArt(look, phase), color: null, pose,
+            ...base, ck: kind, phase, phaseName: phaseNamesOf(c)[phase], adult: false, look, art: owlArt(look, phase), color: null, pose,
             eyes: expr ? owlArt(look, phase, expr === 'mrk' ? 'zavrene' : expr) : '', wink: expr === 'mrk' ? owlArt(look, phase, 'mrk') : '',
             wings: pose.a === 'k' ? wingArt(look, phase) : '', card: Cards.extraStyle(roll)
         };
@@ -3535,14 +3559,14 @@
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
-        CREATURE_PHASES, BIRD_PHASES, phaseNames, isSuperSp, isBirdSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isBirdSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
