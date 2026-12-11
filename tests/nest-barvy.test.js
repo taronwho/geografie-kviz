@@ -189,7 +189,7 @@ test('sloučení dvou zařízení: barva, pamlsky i album se neztratí', () => {
     assert.deepEqual(Nest.merge(b, a, DAY, 9).c.t1.col, 'rubinova');
 });
 
-test('album: druhy × barvy, i vypuštění a vzpomínky; zůstane i po odchodu tvora; vzory bez obrázku se nepočítají', () => {
+test('album: druhy × barvy, i vypuštění a vzpomínky (objevy, karty ne); zůstane i po odchodu tvora; vzory bez obrázku se nepočítají', () => {
     const total = Nest.SPECIES_IDS.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0);
     let state = Nest.emptyState('dev1');
     let a = Nest.album(state);
@@ -218,10 +218,12 @@ test('album: druhy × barvy, i vypuštění a vzpomínky; zůstane i po odchodu 
     // Jen objevené (žádné siluety ani celkový počet, ať zůstane překvapení)
     assert.match(html, /data-album-count[^>]*>1</);
     assert.doesNotMatch(html, /hn-silhouette|Neznám|\?<\/span>| z \d/);
-    assert.match(html, /data-binder="sbirka" data-binder-count="2"/);
+    assert.match(html, /data-binder="sbirka" data-binder-count="1"/);
     assert.doesNotMatch(html, /style=|truncate|line-clamp|…/);
-    // Karty v kapsách: nejdřív hnízdo, pak les, pak vzpomínky (mladý robot v hnízdě, pustík ve vzpomínkách)
-    assert.deepEqual(Album.albumCards(kept).map(x => [x.id, x.group]), [['y', 0], ['o', 2]]);
+    // Karty v kapsách: hnízdo, pak les; karty tvorů ve vzpomínkách v albu nejsou (přání hráče 11. 12. 2026), objevy zůstávají
+    assert.deepEqual(Album.albumCards(kept).map(x => [x.id, x.group]), [['y', 0]]);
+    assert.match(html, /data-album-groups[^>]*>Objeveno druhů a barev: <b[^>]*>1<\/b> · V hnízdě 1<\/p>/);
+    assert.doesNotMatch(html, /Vzpomínky/);
     assert.match(Album.colorLine(kept.c.y), /data-nest-color-hint/);
     assert.match(Album.colorLine({ ...kept.c.y, gn: 80, col: 'ledova' }), /Ledová/);
     assert.match(Album.colorLine(kept.c.o), /data-nest-color-hint/);

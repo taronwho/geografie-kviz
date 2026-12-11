@@ -345,6 +345,9 @@
     const albumCardKey = (item) => (item && item.sb ? `b:${item.sb}` : item && item.id ? `t:${item.id}${item.ck ? `:${item.ck}` : ''}` : '');
     // Existuje karta ještě? (tvor ve stavu, záznam ve sbírce)
     const albumKeyLive = (state, key) => (key.startsWith('b:') ? Boolean(state.sb && has(state.sb, key.slice(2))) : Boolean(state.c[key.split(':')[1]]));
+    // Karta tvora, který je ve Vzpomínkách (vypuštěný, odletěný, předaný): v albech se neukazuje, klíč se ale nemaže (vrátí-li se tvor
+    // z výměny, karta je zpátky na svém místě)
+    const albumKeyMemory = (state, key) => key.startsWith('t:') && Boolean(state.c[key.split(':')[1]]) && state.c[key.split(':')[1]].w === 'memory';
     const ownerOf = (key) => (key.startsWith('t:') ? key.split(':')[1] : '');
     // Pořadí karet: uložené pořadí (bez karet, které už nejsou), nové karty za poslední kartu téhož tvora (řada vývoje zůstane
     // pohromadě), jinak na konec v automatickém pořadí. defaults = klíče v automatickém pořadí. Prázdné uložené pořadí = automaticky.
@@ -441,6 +444,8 @@
         const state = parse(input);
         if (!isCustomAlbum(state, id)) return { state, ok: false, reason: 'Album už není.' };
         if (typeof key !== 'string' || !ALBUM_CARD_KEY.test(key) || (on && !albumKeyLive(state, key))) return { state, ok: false, reason: 'Tuhle kartu do alba dát nejde.' };
+        // Karty tvorů ve Vzpomínkách se v albech neukazují (přání hráče 11. 12. 2026); už vložené klíče zůstávají v datech (skryté)
+        if (on && albumKeyMemory(state, key)) return { state, ok: false, reason: 'Karta tvora ve Vzpomínkách do alba nejde.' };
         const a = state.ab.v[id];
         const live = a.k.filter(k => albumKeyLive(state, k));
         if (on && live.includes(key)) return { state, ok: true, same: true };
@@ -537,6 +542,7 @@
     // Nasadit kartě jiný styl ze sbírky (nic se neztratí, jen se mění vzhled)
     const wearCard = (input, id, style, now = Date.now()) => {
         const c = input.c[id];
+        if (c && c.w === 'memory') return fail(input, 'Karta vzpomínky se už nemění.');
         if (!c || !c.kr || !c.kr.s || !c.kr.s[style]) return fail(input, 'Tenhle styl karta ještě nemá.');
         const state = clone(input);
         state.c[id].card = style;
@@ -546,7 +552,7 @@
     // Vyleštit kartu o stupeň: peříčka a splněný úkol, nejvýš jednou za 7 dní, hráč vybere jeden ze tří stylů (jistý výsledek)
     const polishCard = (input, id, style, today, now = Date.now()) => {
         const c = input.c[id];
-        if (!c || !c.hatched) return fail(input, 'Tvor tu není.');
+        if (!c || !c.hatched || c.w === 'memory') return fail(input, 'Tvor tu není.');
         const info = Cards.polishInfo(ensureSeedView(input), id, c, today, balance(input).feathers);
         if (!info.can) return fail(input, info.reason);
         if (!info.options.includes(style)) return fail(input, 'Tenhle styl teď vybrat nejde.');

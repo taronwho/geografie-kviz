@@ -178,10 +178,11 @@ nekupuje se a nic se neztrácí.
   u hřbetu a průhledné kapsy s leskem fólie; v nich skutečné malé karty nakreslené kódem hry (`nest-card.js`) v jejich stylu a póze,
   se zaoblenými rohy a stínem, u Vzácné a vyšších vzácností jemný třpyt (přejíždějící lesk a blikající hvězdička). List má 3 × 3
   kapes, když se karty vejdou skoro stejně velké jako při 2 × 3, jinak 2 × 3 (na hodně nízkém okně 2 × 2); výška alba se dopočítá,
-  aby se okno vešlo bez posouvání. **Pořadí** v Albu sbírky: tvorové v hnízdech (i krmítko a čekající), pak Soví les, pak
-  vzpomínky (i vypuštění), uvnitř podle vylíhnutí; v Albu stylů objevené styly od nejvzácnějších. **Jen objevené**: žádné siluety
-  ani „X z Y“, prázdné kapsy na konci posledního listu jsou jen fólie. Nad albem jeden řádek (Objeveno druhů a barev N, kolik karet
-  je odkud; v Albu stylů počet a nejvzácnější vzácnost). **Listování** šipkami, tažením prstem nebo myší do strany a klávesami
+  aby se okno vešlo bez posouvání. **Pořadí** v Albu sbírky: tvorové v hnízdech (i krmítko a čekající), pak Soví les, uvnitř podle
+  vylíhnutí; karty tvorů ve Vzpomínkách v albu nejsou (přání hráče 11. 12. 2026, viz Karta vzpomínky); v Albu stylů objevené styly od
+  nejvzácnějších. **Jen objevené**: žádné siluety ani „X z Y“, prázdné kapsy na konci posledního listu jsou jen fólie. Nad albem jeden
+  řádek (Objeveno druhů a barev N, pak kolik karet je V hnízdě a V Sovím lese, prázdná skupina se nepíše; objevy zůstávají i po
+  odchodu tvora; v Albu stylů počet a nejvzácnější vzácnost). **Listování** šipkami, tažením prstem nebo myší do strany a klávesami
   (šipky, Page Up/Down): list se otočí kolem hřbetu (jen transform a opacity, další listování rozpracované otočení hned dokončí),
   při „omezit pohyb“ se listy prolnou. **Klepnutí** kartu vyjme z kapsy a zvětší (doletí z místa kapsy doprostřed), prstem nebo
   myší se dá otáčet (viz Otáčení karty); u nejvzácnějších stylů běží animované vrstvy. Tlačítka Do alba
@@ -195,6 +196,14 @@ nekupuje se a nic se neztrácí.
   se na ní něco změní (dřív klíč nesl celý záznam tvora a dnešní den a karty se kreslily znovu každý den a po každé péči). Service
   worker při nové verzi aplikace mezipaměť alba nemaže (dřív ji mazal při každém nasazení); staré verze kreslení (jiné `STORE_V`)
   uklidí `nest-binder.js`. Při změně kreslení karet nebo obrázku pod stejným jménem se zvedne `STORE_V` v `nest-binder.js`.
+- **Karta vzpomínky** (přání hráče 11. 12. 2026): ve **Vzpomínkách** (Soví les, čip s pírkem) jde klepnout na dlaždici vlastního
+  tvora, který **odletěl** nebo byl **vypuštěn do divočiny**: otevře se jeho karta v nasazeném stylu (okno karty, otáčení prstem jako
+  jinde, Stáhnout a Sdílet) **jen ke čtení**: řádek „Vzpomínka · V divočině · 7. 12.“, Zpět na Vzpomínky a **Styly N** (seznam stylů
+  bez nasazení a bez výměny); Šance, Vyleštit ani uložení karty fáze tu nejsou a logika je odmítne (`wearCard`, `polishCard`).
+  Vychladlé vejce s kartou vejce otevře kartu vejce. Tvor **předaný** jinému hráči (dar, výměna, prodej, Burza) nebo do dobrých rukou
+  v Tržnici si karty **odnesl s sebou**: dlaždice se neotvírá (pod mřížkou věta „Předaní tvorové si karty odnesli s sebou.“), stejně
+  jako vejce bez karty. Dlaždice s kartou je tlačítko (`aria-label` „Jméno: V divočině · 7. 12. – ukázat kartu“, ikona karet v rohu,
+  kurzor ruky a jemné zmáčknutí, `.hn-memory-tile`). Pravidlo je `Album.memoryCard(c)` v `nest-album.js` (`'d'`, `'e'` nebo nic).
 - **Otáčení karty** (přání hráče 1. 12. 2026: „přidej možnost si s kartou jen tak otáčet, aby byl dojem, že je trojrozměrná“,
   `nest-tilt.js`, `src/input.css` `.hn-spin-*`): velká karta se chová jako skutečný předmět. Kde: **vyjmutá karta v albu**
   (`Tilt.zoom`), **okno karty** (náhled `[data-card-box]` obalí `Tilt.wrap`) a **odhalená karta** až po dokončení odhalení
