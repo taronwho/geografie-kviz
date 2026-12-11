@@ -21,12 +21,14 @@ test('ceny: 70 % nákupní ceny, aspoň 1, nekupitelné podle hodnoty, materiál
         const price = Nest.itemSellPrice(id);
         if (item.mat) { assert.equal(price, Nest.MAT_SELL, id); continue; }
         if (item.price) {
-            assert.equal(price, Math.max(1, Math.round(item.price * Nest.SELL_RATE)), id);
+            assert.equal(price, Math.max(1, Math.round((Nest.SELL_VALUE[id] || item.price) * Nest.SELL_RATE)), id);
             assert.ok(price < item.price, `${id}: koupit a prodat se nevyplatí`);
         }
         assert.ok(price >= 0, id);
     }
     assert.equal(Nest.itemSellPrice('lekarnicka'), 18);
+    for (const id of ['zlaty-pamlsek', 'vitaminy', 'teply-kamen']) assert.equal(Nest.itemSellPrice(id), 14, id);
+    assert.equal(Nest.itemSellPrice('pomocnik-babicka-sova'), 28);
     assert.equal(Nest.itemSellPrice('vetvicky'), 2);
     assert.equal(Nest.itemSellPrice('nesmysl'), 0);
 });

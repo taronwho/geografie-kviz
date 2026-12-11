@@ -59,7 +59,7 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
   denní doby stejným výřezem jako na obrazovce, výzdoba, tvor se šťastnýma očima (nebo vejce), přední okraj mechu přes nohy, pod
   scénou pergamen se jménem, druhem, fází a barvou (nebo povahou), Mudrlant a logo. Jen obrázky ze stejného původu a plátno (CSP beze
   změny), žádný server. Okno ukáže náhled a nabídne **Sdílet** (`navigator.share` se souborem PNG, kde to jde) a **Stáhnout**.
-- **Tržnice**: karta Zboží má kategorie Jídlo, Péče, Hračky, Spánek (i šála), Léky, Výzdoba, ať se vše vejde bez posouvání.
+- **Tržnice**: karta Zboží má kategorie Jídlo, Péče, Hračky, Spánek (i šála), Léky (od 11. 12. 2026 Lékárna i s posilovači, oddíl 43), Výzdoba, ať se vše vejde bez posouvání.
 - **Telefon**: na 360×640 i 390×780 (světle i tmavě) bez posouvání; sedm záložek v jednom řádku (s Navíc o stupeň menší písmo a užší
   okraje), Víc má Sklad vajec a Výzdobu vedle sebe a přejmenování je tužka u jména. Animace jen transform a opacity (napití,
   vymetení, bublina se jen prolne), při „omezit pohyb“ se nic nehýbe.

@@ -27,7 +27,8 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
 - **Oprava textu**: tip Styly karet už neříká „35 stylů“ (stylů je teď víc), ale „jeden z mnoha stylů“.
 - **Posilovače (10. 12. 2026)**: tip *Posilovače* (`hnizdo-posilovace`, bez `news`, za ostatními tipy o Hnízdě, po 8 odpovědích):
   „Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde
-  jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače.“ S Hnízdem (`nest`); kdo už posilovač dal
+  jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače, koupit je jde v Tržnici v Lékárně.“ (konec od
+  11. 12. 2026, oddíl 43) S Hnízdem (`nest`); kdo už posilovač dal
   (`nestBoosted` v `tipNest`: některý tvor má `c.boost`, v dospělosti se seznam maže), tip nedostane.
 - **Tutoriál**: prohlídka má za Dnešními otázkami krok **Hnízdo** (`tutorial.js` `nest`, cíl `#nest-row`, na nízké obrazovce čip
   `[data-nest-chip]`): „Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.“ Nový hráč řádek Hnízda ještě nemá

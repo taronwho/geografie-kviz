@@ -19,7 +19,8 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
   svou animací a peříčky, lék s úlevou, posilovač, u babičky sovy okno hlídání s potvrzením. Karty mají `touch-action: pan-x`:
   přejetí do strany posouvá **řádek karet uvnitř police** (stránka se neposouvá, čtvrtá karta vykukuje), tah nahoru věc zvedne.
 - **Prázdná záložka**: krátká výzva, kde věc vzít („Nic k jídlu. Krmení dávají Kvíz dne a Dnešní otázky, nebo je v Tržnici.“),
-  koupě té nejlevnější rovnou z police a tlačítko Tržnice. Posilovače se nekupují (vzácné věci za hraní).
+  koupě té nejlevnější rovnou z police a tlačítko Tržnice. Posilovače mají jen tlačítko Tržnice (od 11. 12. 2026 je
+  Tržnice prodává za 80 peříček, oddíl 43).
 - **Kategorie, které nedávají smysl, se skryjí**: vejce nemá Nakrmit, Vykoupat, Pohrát ani Uspat; v Posilovačích je u vejce jen
   teplý kámen, u vylíhnutého tvora jen vitamíny a zlatý pamlsek. Babička sova je v záložce Navíc (viz níže). Dospělý tvor
   a hlídání babičkou inventář nemají (nic nepotřebují).
@@ -28,7 +29,7 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
   ikona, které věci, co karta udělá) a barva třídou `hn-cat-<id>`.
 - **Zrušeno**: košík Zásoba na scéně, okno výběru předmětu (Nakrmit…), lišta nemoci s tlačítkem Podat lék a pruh „Vejce hřeje
   pletená dečka“. **Zásoba ve Víc** zůstala jen jako přehled všeho (i věcí, jejichž záložka teď není vidět) s vysvětlením, že se
-  věci používají v záložkách.
+  věci používají v záložkách. Od 11. 12. 2026 klepnutí na věc ukáže, k čemu je, a akci (oddíl 43, `nest-zasoba-ui.js`).
 - **Telefon**: vše se vejde bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu, scéna s tvorem zůstane velká (aspoň
   38 % výšky displeje), záložky v jednom řádku, texty se nezkracují (zalomí se, jednopísmenné předložky drží se slovem). Animace
   jen transform a opacity (karty po přepnutí záložky vyjedou, léky se pohupují); při „omezit pohyb“ nic nejede.
@@ -44,8 +45,9 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
     přidají mláděti den růstu, takže dospěje o den dřív. Jeden posilovač za den.“, u vejce „Teplý kámen přidá vejci den, takže se
     vylíhne o den dřív. Jeden posilovač za den.“ (`BOOST_HOW`). Od 11. 12. 2026 (přání hráče) jen do prvního klepnutí, pak natrvalo
     zmizí (`nap.posilovace` ve stavu Hnízda, přes účet; oddíl 42).
-  - **Prázdná záložka**: „Posilovač přidá mláděti den růstu, takže dospěje o den dřív. Posilovače jsou vzácné věci, za hraní
-    přicházejí zhruba jednou za týden.“ (u vejce začíná „Teplý kámen vylíhne vejce o den dřív.“).
+  - **Prázdná záložka**: „Posilovač přidá mláděti den růstu, takže dospěje o den dřív. Za hraní přichází zhruba jednou za týden,
+    v Tržnici stojí 80 peříček.“ (u vejce začíná „Teplý kámen vylíhne vejce o den dřív.“) a tlačítko Tržnice (od 11. 12. 2026,
+    dřív „Posilovače jsou vzácné věci, za hraní přicházejí zhruba jednou za týden.“ bez Tržnice; oddíl 43).
   - **Hláška po použití**: u sovy „Sovička povyrostla o den. Dospěje o den dřív.“, u jiného tvora „<jméno> povyrostl(a) o den. Dospěje o den dřív.“,
     u vejce „Vejce je o den blíž k líhnutí. Další posilovač zase zítra.“
 - **Babička sova v Navíc (přání hráče 11. 12. 2026)**: „Babička sova by měla být spíš v Navíc než v Posilovačích.“ Karta
