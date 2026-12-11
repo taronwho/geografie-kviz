@@ -19,7 +19,7 @@
     const TIPS = [
         // Burza v Hnízdě (docs/SOVICKA.md oddíl 34, nest-burza-ui.js): novinka od 11. 12. 2026 (přání správce), jen přihlášeným se zapnutými
         // výměnami (ctx.nestTrade) a s vejcem nebo tvorem v Hnízdě; kdo okno Burza otevřel (touch 'burza'), tip nepotřebuje
-        { id: 'burza', icon: 'tag', news: true, from: '2026-12-11', account: true, after: 3, title: 'Burza v Hnízdě', text: 'Burzu otevřeš tlačítkem Burza nahoře v Hnízdě i v Tržnici. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant. Pomůže hledání a Jen co si můžu dovolit.',
+        { id: 'burza', icon: 'tag', news: true, from: '2026-12-11', account: true, after: 3, title: 'Burza v Hnízdě', text: 'Burzu otevřeš tlačítkem s košíkem a cenovkou nahoře v Hnízdě i v Tržnici. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant. Pomůže hledání a Jen co si můžu dovolit.',
             action: { kind: 'burza', label: 'Na Burzu' }, ready: (u) => u.nest && u.nestTrade, used: (u) => Boolean(u.visited.burza) },
         { id: 'napoveda', icon: 'lightbulb', after: 2, title: 'Nevíš si rady?', text: 'Klepni na žluté tlačítko Nápověda. Každá nápověda sice sníží body za správnou odpověď, ale často tě k ní dovede. Čím méně nápověd použiješ, tím víc bodů získáš.',
             used: (u) => num(u.counters.noHint) >= 15 },

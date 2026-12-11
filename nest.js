@@ -41,6 +41,8 @@
     const Upozorneni = typeof module === 'object' && module.exports ? require('./nest-upozorneni.js') : root.MudrlantNestUpozorneni;
     // Rodné jméno a zvykání dospělého na nové jméno (nest-jmeno.js, docs/sovicka/41-rodne-jmeno.md)
     const Jmeno = typeof module === 'object' && module.exports ? require('./nest-jmeno.js') : root.MudrlantNestJmeno;
+    // Jednorázové nápovědy (průvodce při první návštěvě, karta K čemu jsou) synchronizované přes účet (nest-napovedy.js, oddíl 42)
+    const Napovedy = typeof module === 'object' && module.exports ? require('./nest-napovedy.js') : root.MudrlantNestNapovedy;
     // Talent a péče, které jdou vidět: postup k další hvězdičce, věta, dnešní péče a oznámení „Talent zesílil“ (nest-talent.js, oddíl 23)
     const Talent = typeof module === 'object' && module.exports ? require('./nest-talent.js') : root.MudrlantNestTalent;
     const KEY = 'mudrlant.hnizdo';
@@ -805,6 +807,9 @@
         // Oddíl 38: data problémů pro upozornění ze serveru (nest-upozorneni.js; přepočítá je každé uložení do účtu, sloučení je nebere)
         const up = cleanAlerts(v.up);
         if (up.length) state.up = up;
+        // Oddíl 42: jednorázové nápovědy (id → den, kdy je hráč viděl; nest-napovedy.js)
+        const nap = cleanNap(v.nap);
+        if (Object.keys(nap).length) state.nap = nap;
         noteFates(state);
         return state;
     };
@@ -2056,6 +2061,10 @@
     const { JMENO_DNY, cancelRename, cleanJmeno, devNameNow, mergeJmeno, nameInfo, rename, settleJmena } = Jmeno.create({
         addDays, cleanName, clone, dayNum, fail, isAdult, isDay, isObject, pragueDayOf: (...args) => pragueDayOf(...args)
     });
+    // Jednorázové nápovědy: průvodce Hnízdem a karta K čemu jsou (docs/sovicka/42-tipy-hnizdo.md; nest-napovedy.js)
+    const { HINT_IDS, cleanNap, mergeNap, hintSeen, seeHint, guideFor } = Napovedy.create({
+        activeSit: (...args) => activeSit(...args), clone, fail: (...args) => fail(...args), homeId: (...args) => homeId(...args), isAdult, isDay, isObject, minDay
+    });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
     const unionDays = (a, b, max) => [...new Set([...a, ...b])].sort().slice(-max);
     const maxMap = (a, b) => { const out = { ...a }; for (const [k, v] of Object.entries(b)) out[k] = maxDay(out[k], v); return out; };
@@ -2276,6 +2285,9 @@
         // Oddíl 35: pořadí v albech a vlastní alba podle novější úpravy, smazání vyhrává nad starší úpravou
         const ab = mergeAlbums(a.ab, b.ab);
         if (Object.keys(ab).length) out.ab = ab;
+        // Oddíl 42: jednorázové nápovědy z obou zařízení (co hráč viděl kdekoli, už neuvidí)
+        const nap = mergeNap(a.nap, b.nap);
+        if (Object.keys(nap).length) out.nap = nap;
         settleStock(out);
         trimGrants(out);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01', now);
@@ -3563,6 +3575,8 @@
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow,
+        // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
+        HINT_IDS, hintSeen, seeHint, guideFor,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,

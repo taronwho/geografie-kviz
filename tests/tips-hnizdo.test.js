@@ -150,6 +150,6 @@ test('Posilovače: co dělají a kde jsou; s Hnízdem, kdo už posilovač dal, h
     assert.equal(idOf(Tips.pick(st, base())), 'hnizdo-posilovace');
     assert.equal(Tips.pick(st, base({ nest: false })), null);
     assert.equal(Tips.pick(st, base({ nestBoosted: true })), null);
-    assert.match(Tips.BY_ID.get('burza').text, /^Burzu otevřeš tlačítkem Burza nahoře v Hnízdě i v Tržnici\./);
+    assert.match(Tips.BY_ID.get('burza').text, /^Burzu otevřeš tlačítkem s košíkem a cenovkou nahoře v Hnízdě i v Tržnici\./);
     assert.doesNotMatch(Tips.BY_ID.get('burza').text, /Víc/);
 });

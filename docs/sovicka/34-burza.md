@@ -222,7 +222,8 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   dospělý / mladý u tvora v hnízdě na klientovi (server ho bere od aplikace, v lese je vždy dospělý).
 - **Snadnější cesta do Burzy (přání hráče 10. 12. 2026)**: „Mělo by se snadněji dát dostat do Burzy a mělo by do ní jít
   prokliknout i z Tržnice.“ Vedle řádku ve Víc je Burza i **tlačítkem v záhlaví**: v Hnízdě (i v dalších hnízdech a ve Vánočním
-  krmítku) vedle Tržnice, v Tržnici vedle peříček. Malá cedulka s obrázkem nabídek (`burza-nabidky.webp`) a nápisem **Burza**
+  krmítku) vedle Tržnice, v Tržnici vedle peříček. Malá cedulka s obrázkem nabídek (`burza-nabidky.webp`, košík s vejci a cenovkou; od 11. 12. 2026 na přání hráče
+  bez nápisu, jen obrázek jako Tržnice vedle, název nese `aria-label` a `title` „Burza“)
   (`nest-ui.js` `burzaChip`, `data-nest-burza-chip`, akce `nest-burza`), jen se zapnutými výměnami (stejná podmínka `tradeApi()`
   jako řádek ve Víc). Otevře Burzu › Nabídky. Burza je okno nad obrazovkou, takže křížek nebo Escape vrátí tam, odkud hráč přišel
   (do Hnízda, nebo do Tržnice; Zpět z Tržnice dál vede do Hnízda). Záhlaví se vejde na 360 × 640 (nadpis má dál místo, nic se
