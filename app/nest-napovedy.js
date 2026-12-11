@@ -1,0 +1,63 @@
+// Hnízdo: jednorázové nápovědy, část logiky nest.js (docs/sovicka/42-tipy-hnizdo.md). Stav Hnízda nese pole nap
+// (id nápovědy → den, kdy ji hráč poprvé viděl), které se ukládá do účtu a slučuje mezi zařízeními (dřívější den vyhrává),
+// takže co hráč jednou viděl, neuvidí znovu ani na druhém zařízení.
+// - 'pruvodce': krátký průvodce při první návštěvě Hnízda (nest-pruvodce-ui.js). Jen pro nové hráče: v Hnízdě (či krmítku) je
+//   vejce nebo tvor, hráč nemá žádného dospělého tvora a nikdy se s žádným tvorem nemazlil (c.pet), nehlídá babička sova.
+// - 'posilovace': karta K čemu jsou v záložce Posilovače zmizí, jakmile na ni hráč poprvé klepne.
+// - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
+//   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
+// nest.js volá create(ctx) vedle rodného jména (nest-jmeno.js); výstupy jsou ve veřejném API Nest.*. Čistá logika bez DOMu.
+(function (root, create) {
+    if (typeof module === 'object' && module.exports) module.exports = { create };
+    else root.MudrlantNestNapovedy = { create };
+})(typeof self !== 'undefined' ? self : this, (ctx) => {
+    'use strict';
+    const { activeSit, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
+
+    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza'];
+
+    // --- Čištění (parse) a sloučení (merge) ---
+    const cleanNap = (raw) => {
+        const out = {};
+        if (isObject(raw)) for (const id of HINT_IDS) if (isDay(raw[id])) out[id] = raw[id];
+        return out;
+    };
+    const mergeNap = (a, b) => {
+        const out = {};
+        for (const id of HINT_IDS) {
+            const day = minDay((a || {})[id], (b || {})[id]);
+            if (day) out[id] = day;
+        }
+        return out;
+    };
+
+    // Den, kdy hráč nápovědu viděl ('' = ještě ne)
+    const hintSeen = (state, id) => ((state && state.nap) || {})[id] || '';
+    // Zápis „viděno“ (jen poprvé; další zápis nic nemění)
+    const seeHint = (input, id, today) => {
+        if (!HINT_IDS.includes(id) || !isDay(today)) return fail(input, 'Neznámá nápověda.');
+        if (hintSeen(input, id)) return { state: input, ok: false };
+        const state = clone(input);
+        state.nap = { ...(state.nap || {}), [id]: today };
+        return { state, ok: true };
+    };
+
+    // Patří průvodce Hnízdem tomuto hráči? (stavová část podmínky; okna, tutoriál a vypnuté tipy hlídá nest-pruvodce-ui.js)
+    // Vrací null (ne), nebo { id, egg: true | false } = co je na místě place k ukázání.
+    const guideFor = (state, place, today) => {
+        if (!state || hintSeen(state, 'pruvodce')) return null;
+        const all = Object.values(state.c || {});
+        if (all.some(c => c && c.hatched && (c.adult || isAdult(c)))) return null;
+        if (all.some(c => c && c.pet)) return null;
+        if (activeSit(state, today)) return null;
+        const id = homeId(state, place);
+        const c = id ? state.c[id] : null;
+        if (!c) return null;
+        return { id, egg: !c.hatched };
+    };
+
+    // Patří hráči okno Novinka: Burza? (stavová část: ještě ho neviděl a Hnízdo už má; tlačítko Burzy, průvodce a okna hlídá UI)
+    const burzaNewsFor = (state) => Boolean(state && !hintSeen(state, 'novinkaBurza') && Object.keys(state.c || {}).length);
+
+    return { HINT_IDS, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor };
+});
