@@ -38,7 +38,7 @@ const adult = (extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova'
 const egg = (extra = {}) => ({ ...base, eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(3), hatched: '', st: ago(3), w: 'sklad', at: 3, ...extra });
 // V lese kalous Hůhů, ve skladu běžné a super vzácné vejce, na burze moje vejce (otevřená nabídka); v zásobě 200 peříček a 20 větviček
 const seeded = () => ({
-    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' },
+    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
     c: {
         kal: adult(),
         vejce: egg(),
