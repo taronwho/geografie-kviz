@@ -149,7 +149,7 @@
     // se starší databází server balíček karet i balíček s vejci a kartami odmítne s českou větou).
     // 68 = Balíček od Mudrlanta na Burze (kind 'balicek', i balíček překvapení se skrytým obsahem) a úprava vystavených nabídek
     // Mudrlanta (dev_market_system_edit; koupě a příhoz s verzí nabídky p_rev).
-    const REQUIRED_SCHEMA = 68;
+    const REQUIRED_SCHEMA = 69;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
