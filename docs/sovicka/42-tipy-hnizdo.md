@@ -10,8 +10,8 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
 - **Novinka (`news: true`)**: `pick` ji nabídne před ostatními vhodnými tipy (mezi novinkami platí pořadí pole) a projde
   i pravidlem „po 60 spuštěních jen jeden tip za 3 dny“. Denní rozpočet (`dailyBudget`) a odstup 20 minut (`MIN_GAP_MS`) platí
   dál. Obecně použitelné pro další novinky. **`from: 'RRRR-MM-DD'`**: tip se nabídne nejdřív v ten den (`ctx.today`).
-- **Tip Burza v Hnízdě** (`burza`, novinka od 11. 12. 2026, `account`, po 3 odpovědích): „Burzu otevřeš tlačítkem Burza
-  nahoře v Hnízdě i v Tržnici. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant.
+- **Tip Burza v Hnízdě** (`burza`, novinka od 11. 12. 2026, `account`, po 3 odpovědích): „Burzu otevřeš tlačítkem s košíkem
+  a cenovkou nahoře v Hnízdě i v Tržnici. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant.
   Pomůže hledání a Jen co si můžu dovolit.“ Tlačítko **Na Burzu** otevře Hnízdo a nad ním Burzu › Nabídky. Jen s vejcem nebo
   tvorem v Hnízdě (`nest`) a se zapnutými výměnami (`nestTrade`: přihlášený a `Nest.TRADE_ON`, schéma aspoň `TRADE_SCHEMA` nebo
   vývojářská zkouška). Kdo okno Burza otevřel, tip nedostane (`VISITED` `burza`, `deps.touch('burza')` v `openBurza`).
@@ -33,3 +33,32 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
   `[data-nest-chip]`): „Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.“ Nový hráč řádek Hnízda ještě nemá
   (nabídka vejce přijde po pár dnech hraní), krok se pak vynechá a do počítadla „Krok N z M“ se nepočítá (`hidden`); jakmile ho
   tutoriál uvidí, počítá se i mimo záložku Dnes. Testy `tests/tutorial.test.js` a `tests/e2e-tutorial.test.js`.
+- **Průvodce při první návštěvě Hnízda (přání hráče 11. 12. 2026)**: krátký průvodce o třech bublinách postupně, jednou za
+  život (`nest-pruvodce-ui.js`, stavová podmínka `nest-napovedy.js` `Nest.guideFor`, testy `tests/nest-pruvodce.test.js`
+  a `tests/e2e-nest-pruvodce.test.js`). Vzhled jako tutoriál aplikace: zbytek obrazovky ztlumený (SVG maska s dírami, bez
+  inline stylů), cíl ve zlatém rámečku, bublina s Mudrlantem, „Krok N z M“, **Přeskočit** a **Dál** (v posledním kroku
+  **Hotovo**). Klepnutí na zvýrazněný cíl je jako Dál; klepnutí mimo bublinu, Přeskočit i Escape průvodce ukončí natrvalo.
+  Kroky:
+  1. *Co dnes potřebuje* (lišta péče `[data-nest-inv]`): „Tady je, co tvor dnes potřebuje. Přetáhni věc na tvora, nebo na ni
+     klepni.“ (u vejce „co vejce dnes potřebuje… na vejce“; péče jde přetažením i klepnutím na kartu).
+  2. *Mazlení* (tvor ve scéně): „Podrž na tvorovi prst a pomazli se s ním. Posílí to Pouto.“ (podržení = mazlení, první
+     mazlení dne dá 2 body péče do Pouta). Vejce se mazlit nedá, krok se u něj vynechá (průvodce má pak 2 kroky).
+  3. *Tržnice, Burza a Víc* (rámeček kolem Tržnice a Burzy v záhlaví a kolem Víc): „Věci koupíš v Tržnici, s ostatními hráči
+     obchoduješ na Burze. Ve Víc najdeš zásobu, album a další.“ Bez zapnutých výměn (Burza v záhlaví chybí) „Tržnice a Víc“
+     a „Věci koupíš v Tržnici. Ve Víc najdeš zásobu, album a další.“
+  - **Komu**: novým hráčům. Stav Hnízda: na místě (hnízdo či krmítko) je vejce nebo tvor, hráč **nemá žádného dospělého tvora**
+    a **nikdy se s žádným tvorem nemazlil** (`c.pet` prázdné u všech), nehlídá babička sova a průvodce ještě neviděl. Dlouholetí
+    hráči ho tak nedostanou.
+  - **Kdy ne**: vypnuté tipy Mudrlanta, běží tutoriál aplikace, zkušební (vývojářský) stav Hnízda (`deps.devTrial`), otevřené
+    okno či jiná vrstva (stejný seznam jako u nabídky upozornění), běží proměna tvora. Spouští se 1,3 s po příchodu do Hnízda;
+    když mu něco brání, zkusí to při další návštěvě.
+  - **Jednou za život**: při ukázání se zapíše `nap.pruvodce` = den do stavu Hnízda (`Nest.seeHint`), který jde do účtu
+    a sloučení dvou zařízení bere dřívější den, takže se neukáže ani na druhém zařízení. V den průvodce se bublina „Podrž na mně
+    prst.“ ani naučená věta neukážou (průvodce je nahradí; `nest-ui.js` `paint`). Při „omezit pohyb“ rámeček nepulzuje.
+  - V testech Hnízda jsou tipy vypnuté, takže se tam průvodce neukáže.
+- **Karta K čemu jsou jednou (přání hráče 11. 12. 2026)**: karta K čemu jsou v záložce Posilovače je vidět jen do prvního
+  klepnutí; klepnutí ukáže vysvětlení a zapíše `nap.posilovace` (stejně jako průvodce, přes účet), karta pak natrvalo zmizí.
+  Prázdná záložka Posilovače vysvětlení dál ukazuje textem a tip *Posilovače* zůstává.
+- **Burza v záhlaví jen obrázkem (přání hráče 11. 12. 2026)**: „Nechci, aby pod tlačítkem Burzy byl text.“ Tlačítko má jen
+  obrázek košíku s vejci a cenovkou (jako Tržnice vedle), název nese `aria-label` a `title` „Burza“. Tip *Burza v Hnízdě* proto
+  říká „tlačítkem s košíkem a cenovkou“.

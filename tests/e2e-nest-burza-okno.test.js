@@ -569,10 +569,10 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
                 const title = row.querySelector('h1').getBoundingClientRect();
                 const boxes = [...row.children].map(el => el.getBoundingClientRect());
                 const overlap = boxes.some((a, i) => boxes.some((b, j) => i < j && a.right > b.left + 0.5 && b.right > a.left + 0.5));
-                return { text: chip.textContent.trim(), right: Math.max(...boxes.map(b => b.right)), title: title.width, overlap, h: chip.getBoundingClientRect().height };
+                return { text: chip.textContent.trim(), label: chip.getAttribute('aria-label'), tip: chip.title, pic: Boolean(chip.querySelector('img')), right: Math.max(...boxes.map(b => b.right)), title: title.width, overlap, h: chip.getBoundingClientRect().height };
             }, screen);
             const inNest = await header('[data-nest-screen="nest"]');
-            assert.equal(inNest.text, 'Burza');
+            assert.ok(inNest.text === '' && inNest.pic && /^Burza/.test(inNest.label) && inNest.tip === 'Burza', `${label}: Burza jen obrázkem bez nápisu (${JSON.stringify(inNest)})`);
             assert.ok(inNest.right <= viewport.width && !inNest.overlap && inNest.title >= 40 && inNest.h >= 44, `${label}: záhlaví Hnízda se vejde (${JSON.stringify(inNest)})`);
             await assertFits(tab, `${label}: Hnízdo s Burzou`);
             await tab.click('[data-nest-screen="nest"] [data-nest-burza-chip]');
@@ -585,7 +585,7 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
             await tab.click('[data-nest-screen="nest"] [data-action="nest-market"][aria-label="Tržnice"]');
             await tab.waitForSelector('[data-nest-screen="market"]');
             const inMarket = await header('[data-nest-screen="market"]');
-            assert.equal(inMarket.text, 'Burza');
+            assert.ok(inMarket.text === '' && inMarket.pic && /^Burza/.test(inMarket.label) && inMarket.tip === 'Burza', `${label}: Burza jen obrázkem bez nápisu (${JSON.stringify(inMarket)})`);
             assert.ok(inMarket.right <= viewport.width && !inMarket.overlap && inMarket.title >= 40, `${label}: záhlaví Tržnice se vejde (${JSON.stringify(inMarket)})`);
             await assertFits(tab, `${label}: Tržnice s Burzou`);
             await tab.click('[data-nest-screen="market"] [data-nest-burza-chip]');

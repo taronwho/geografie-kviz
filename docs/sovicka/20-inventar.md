@@ -21,10 +21,10 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
 - **Prázdná záložka**: krátká výzva, kde věc vzít („Nic k jídlu. Krmení dávají Kvíz dne a Dnešní otázky, nebo je v Tržnici.“),
   koupě té nejlevnější rovnou z police a tlačítko Tržnice. Posilovače se nekupují (vzácné věci za hraní).
 - **Kategorie, které nedávají smysl, se skryjí**: vejce nemá Nakrmit, Vykoupat, Pohrát ani Uspat; v Posilovačích je u vejce jen
-  teplý kámen, u vylíhnutého tvora jen vitamíny a zlatý pamlsek (a vždy babička sova, i když je hlídání zdarma). Dospělý tvor
+  teplý kámen, u vylíhnutého tvora jen vitamíny a zlatý pamlsek. Babička sova je v záložce Navíc (viz níže). Dospělý tvor
   a hlídání babičkou inventář nemají (nic nepotřebují).
 - **Nový druh věcí**: věc patří do záložky podle `Nest.ITEMS` – `need` → záložka té potřeby (např. pamlsek s `need: 'hlad'` se
-  ukáže pod Nakrmit bez úprav UI; barevné pamlsky z oddílu 19 tam jsou, karta ukáže „Hlad +1 · k modré a fialové“, nebo „jen chutná“), `cure` → Léky, `boost`/`sit` → Posilovače. Úplně nový druh = řádek v `SHELVES` (id, název,
+  ukáže pod Nakrmit bez úprav UI; barevné pamlsky z oddílu 19 tam jsou, karta ukáže „Hlad +1 · k modré a fialové“, nebo „jen chutná“), `cure` → Léky, `boost` → Posilovače, `sit` → Navíc. Úplně nový druh = řádek v `SHELVES` (id, název,
   ikona, které věci, co karta udělá) a barva třídou `hn-cat-<id>`.
 - **Zrušeno**: košík Zásoba na scéně, okno výběru předmětu (Nakrmit…), lišta nemoci s tlačítkem Podat lék a pruh „Vejce hřeje
   pletená dečka“. **Zásoba ve Víc** zůstala jen jako přehled všeho (i věcí, jejichž záložka teď není vidět) s vysvětlením, že se
@@ -42,8 +42,15 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
   - **Karta**: účinek „Dospěje o den dřív“ (vitamíny, zlatý pamlsek), „Líhnutí o den dřív“ (teplý kámen). S posilovačem v zásobě
     je za kartami ještě karta **K čemu jsou** (ikona i, „Klepni“, `data-card-how`): klepnutí řekne „Vitamíny i zlatý pamlsek
     přidají mláděti den růstu, takže dospěje o den dřív. Jeden posilovač za den.“, u vejce „Teplý kámen přidá vejci den, takže se
-    vylíhne o den dřív. Jeden posilovač za den.“ (`BOOST_HOW`).
+    vylíhne o den dřív. Jeden posilovač za den.“ (`BOOST_HOW`). Od 11. 12. 2026 (přání hráče) jen do prvního klepnutí, pak natrvalo
+    zmizí (`nap.posilovace` ve stavu Hnízda, přes účet; oddíl 42).
   - **Prázdná záložka**: „Posilovač přidá mláděti den růstu, takže dospěje o den dřív. Posilovače jsou vzácné věci, za hraní
     přicházejí zhruba jednou za týden.“ (u vejce začíná „Teplý kámen vylíhne vejce o den dřív.“).
   - **Hláška po použití**: u sovy „Sovička povyrostla o den. Dospěje o den dřív.“, u jiného tvora „<jméno> povyrostl(a) o den. Dospěje o den dřív.“,
     u vejce „Vejce je o den blíž k líhnutí. Další posilovač zase zítra.“
+- **Babička sova v Navíc (přání hráče 11. 12. 2026)**: „Babička sova by měla být spíš v Navíc než v Posilovačích.“ Karta
+  hlídání (`pomocnik-babicka-sova`, akce `sit`, klepnutí i přetažení otevře okno hlídání jako dřív) je teď v záložce **Navíc**
+  za potřebami navíc (`nest-ui.js` `sitCards`), u vejce i u mláděte. Ukáže se, když je babička v zásobě, nebo zbývá hlídání
+  zdarma („Zdarma ještě 2×“); pak je záložka Navíc vidět, i když dnes žádná potřeba navíc není. Do odznaku Navíc se nepočítá
+  (odznak dál ukazuje jen potřeby navíc, které dnes čekají). **Posilovače** mají jen posilovače (vejce: teplý kámen; mládě:
+  vitamíny, zlatý pamlsek); odznak počítá jen je a prázdná záložka ukazuje dosavadní text. Karta K čemu jsou o babičce nemluví.
