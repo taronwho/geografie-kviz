@@ -1880,6 +1880,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-count { padding: 2px 6px; border-radius: 9999px; line-height: 1; letter-spacing: 0.04em; color: #7a4a0c; background-color: rgb(214 151 37 / 0.2); box-shadow: inset 0 0 0 1px rgb(185 119 27 / 0.28); }
 .hn-count-done { color: #35601a; background-color: rgb(120 170 60 / 0.2); box-shadow: inset 0 0 0 1px rgb(98 140 48 / 0.35); }
 /* Vejce bez dečky (med) a nemoc (šípek) */
+/* Vzpomínky: dlaždice s kartou (vlastní vypuštěný či odletěný tvor, vejce s kartou) jde rozkliknout; klepnutí ji jemně zmáčkne */
+.hn-memory-tile { cursor: pointer; transition: transform 0.12s ease; }
+.hn-memory-tile:active { transform: scale(0.95); }
+.hn-memory-tile:focus-visible { outline: 3px solid #c98a1a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .hn-memory-tile { transition: none; } }
 .hn-panel-warn {
     background-color: #f9e3b2;
     background-image: linear-gradient(180deg, rgb(253 240 204 / 0.9), rgb(247 222 166 / 0.88)), var(--hn-paper);

@@ -1,6 +1,6 @@
 // Hnízdo, oddíl 24 (docs/SOVICKA.md, přání hráče 1. 12. 2026) v prohlížeči: sběratelské album (nest-binder.js) a odhalení nové karty
 // (nest-reveal.js). Album sbírky: listy s kapsami (3 × 3 nebo 2 × 3 podle displeje), v kapsách skutečné karty tvorů hráče v pořadí
-// hnízda, les, vzpomínky, jen objevené (prázdné kapsy bez siluet), listování šipkami, tažením a klávesou, malé karty se kreslí líně
+// hnízda, les (karty vzpomínek v albu nejsou, otevřou se ve Vzpomínkách), jen objevené (prázdné kapsy bez siluet), listování šipkami, tažením a klávesou, malé karty se kreslí líně
 // a zůstávají v mezipaměti, vyjmutí karty a otáčení (při „omezit pohyb“ jen náklon do ±15°), z vyjmuté karty okno karty. Album stylů karet
 // stejně. Odhalení: fáze přílet → záře → otočení → hotovo, klepnutí urychlí, déšť jisker jen u dvou nejvyšších vzácností, animace
 // jen transform a opacity, při „omezit pohyb“ jen prolnutí. Telefon 360×640 a 390×780, světle i tmavě, bez posouvání a bez chyb.
@@ -169,10 +169,11 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await openNest(tab);
             await openAlbum(tab);
             let info = await binderInfo(tab);
-            assert.equal(info.count, 32, '30 v lese, mládě v hnízdě a jedna vzpomínka');
+            assert.equal(info.count, 31, '30 v lese a mládě v hnízdě; vzpomínka v albu není');
+            assert.match((await tab.textContent('#dialog-overlay [data-album-groups]')).trim(), /^Objeveno druhů a barev: \d+ · V hnízdě 1 · V Sovím lese 30$/);
             assert.ok(['3x3', '2x3'].includes(info.layout), info.layout);
             const per = info.layout === '3x3' ? 9 : 6;
-            assert.equal(info.pages, Math.ceil(32 / per));
+            assert.equal(info.pages, Math.ceil(31 / per));
             assert.equal(info.pockets[0].id, 'tvor', 'nejdřív hnízdo');
             assert.equal(info.pockets[1].id, 's01', 'pak les podle vylíhnutí');
             assert.equal(await tab.textContent('#dialog-overlay [data-binder-page-no]'), `Strana 1 z ${info.pages}`);
@@ -200,12 +201,13 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await tab.keyboard.press('ArrowLeft');
             await tab.waitForFunction(() => document.querySelector('[data-binder]').dataset.binderPage === '1');
             await tab.waitForTimeout(600);
-            // Poslední list: vzpomínka na konci, zbytek kapes prázdný bez siluet
+            // Poslední list: poslední vylíhnutý tvor z lesa na konci (vzpomínka tu není), zbytek kapes prázdný bez siluet
             for (let k = 1; k < info.pages - 1; k++) { await tab.keyboard.press('ArrowRight'); await tab.waitForTimeout(600); }
             info = await binderInfo(tab);
             assert.equal(info.page, info.pages - 1);
-            assert.equal(info.pockets[info.pockets.length - 1].id, 'pryc', 'vzpomínky jsou na konci');
-            assert.equal(info.empty, info.pages * per - 32);
+            assert.equal(info.pockets[info.pockets.length - 1].id, 's30', 'les podle vylíhnutí až do konce');
+            assert.ok(!(await tab.$('#dialog-overlay [data-album-card="pryc"]')), 'karta vzpomínky v albu není');
+            assert.equal(info.empty, info.pages * per - 31);
             assert.equal(info.emptyImgs, 0, 'prázdné kapsy jsou jen fólie');
             await waitDrawn(tab);
             await assertFits(tab, `${label}: poslední list`);
@@ -612,7 +614,7 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await tab.waitForSelector('#dialog-overlay [data-album-delete-sure]');
             assert.match(await tab.textContent('#dialog-overlay'), /Karty zůstanou v Mých tvorech a ve Sbírce karet/);
             await tab.click('#dialog-overlay [data-album-delete-sure]');
-            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"][data-binder-count="32"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"][data-binder-count="31"]');
             s = await nestState(tab);
             assert.deepEqual(Object.keys((s.ab && s.ab.v) || {}), []);
             assert.equal(await tab.$(`#dialog-overlay [data-album-tab="${id}"]`), null);
@@ -769,6 +771,107 @@ test('Album sbírky: řada vývoje tvora (karta vejce, karty fází, dospělý)'
             assert.equal(await tab.getAttribute('#dialog-overlay [data-profile-slot][aria-pressed="true"]', 'data-profile-slot'), 'f3');
             assert.match(await tab.textContent('#dialog-overlay [data-profile-slot="f3"]'), /Mladá sova/);
             await assertFits(tab, `${label}: karta fáze z alba`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+});
+
+// Přání hráče 11. 12. 2026: karta tvora ve Vzpomínkách v Albu sbírky není (ani v řádku nad albem, ani ve vlastním albu), otevře se
+// klepnutím na dlaždici ve Vzpomínkách (Soví les) jen ke čtení: nasazený styl, otáčení prstem, Styly bez nasazení, Zpět do Vzpomínek.
+// Předaný tvor (dar) si karty odnesl, jeho dlaždice se neotvírá; vychladlé vejce s kartou ukáže kartu vejce.
+// SHOTS_DIR: vzpominky-album, vzpominky-okno a vzpominky-karta (360×640, světle i tmavě).
+test('vzpomínka není v albu, otevře se ze Vzpomínek', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(label, async () => {
+            const state = seeded({ count: 3 });
+            // Vypuštěný tvor (pryc) má dva styly a nosí Epickou; darovaný tvor; vychladlé vejce s kartou a bez karty
+            const worn = STYLE_OF[20];
+            state.c.pryc.card = worn;
+            state.c.pryc.kr.s[worn] = ago(3);
+            state.c.dar = adult(2, { name: 'Darovaný', w: 'memory', end: 'gift', endDay: ago(1), kd: 'Bobík' });
+            const cold = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(20), hatched: '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'memory', at: 1, adult: '', end: 'cooled', endDay: ago(4), endCare: ago(10), pe: -1, peAt: 0 };
+            state.c.chlad = { ...cold, ke: { e: { d: ago(19), s: 'snezne', t: 'neobvykla', v: 1 } } };
+            state.c.chlad2 = { ...cold, eg: { s: 'ovalne-hladke', c: 'kremova' } };
+            // Vlastní album s kartou tvora, který pak odešel do vzpomínek: kapsa se neukáže, klíč v datech zůstane
+            state.ab = { v: { avlastni: { n: 'Moje', c: 'modra', k: ['t:pryc', 't:s01'], t: 5, z: 5 } } };
+            const { context, tab, problems } = await open({ state, viewport, colorScheme });
+            await openNest(tab);
+            await openAlbum(tab);
+            assert.equal(await tab.$eval('#dialog-overlay [data-binder]', el => el.dataset.binderCount), '4', '3 v lese a mládě; vzpomínky ne');
+            assert.equal(await tab.$('#dialog-overlay [data-album-card="pryc"], #dialog-overlay [data-album-card="dar"], #dialog-overlay [data-album-card="chlad"]'), null);
+            assert.doesNotMatch(await tab.textContent('#dialog-overlay [data-album-groups]'), /Vzpomínky/);
+            await waitDrawn(tab);
+            await assertFits(tab, `${label}: album bez vzpomínky`);
+            await shot(tab, `vzpominky-album-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-album-tab="avlastni"]');
+            await tab.waitForSelector('#dialog-overlay [data-binder="vlastni"][data-binder-count="1"]');
+            assert.equal(await tab.$('#dialog-overlay [data-album-card="pryc"]'), null, 'vlastní album kartu vzpomínky neukazuje');
+            assert.deepEqual((await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')))).ab.v.avlastni.k, ['t:pryc', 't:s01'], 'data zůstala');
+            await tab.click('#dialog-overlay [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Vzpomínky v Sovím lese: dlaždice s kartou jsou tlačítka, darovaný tvor a vejce bez karty ne
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"]');
+            await tab.click('[data-action="nest-memories"]');
+            await tab.waitForSelector('#dialog-overlay [data-memories]');
+            const tiles = await tab.$$eval('#dialog-overlay [data-memories] > *', els => els.map(el => ({ tag: el.tagName, id: el.dataset.memoryOpen || el.dataset.memory, kind: el.dataset.memoryKind || '', label: el.getAttribute('aria-label') || '', cursor: getComputedStyle(el).cursor })));
+            const by = Object.fromEntries(tiles.map(x => [x.id, x]));
+            assert.deepEqual(Object.keys(by).sort(), ['chlad', 'chlad2', 'dar', 'pryc']);
+            assert.deepEqual([by.pryc.tag, by.pryc.kind, by.pryc.cursor], ['BUTTON', 'd', 'pointer']);
+            assert.match(by.pryc.label, /^Vzpomínka: V divočině · \d+\. \d+\. – ukázat kartu$/);
+            assert.deepEqual([by.chlad.tag, by.chlad.kind], ['BUTTON', 'e']);
+            assert.equal(by.dar.tag, 'DIV', 'darovaný tvor si karty odnesl');
+            assert.equal(by.chlad2.tag, 'DIV', 'vejce bez karty');
+            assert.match(await tab.textContent('#dialog-overlay [data-memories-hint]'), /Předaní tvorové si karty odnesli s sebou/);
+            await assertFits(tab, `${label}: Vzpomínky`);
+            await shot(tab, `vzpominky-okno-${viewport.width}-${colorScheme}`);
+            // Karta vypuštěného tvora: nasazený styl, otáčení, jen ke čtení (bez Šancí a Vyleštit)
+            await tab.click('#dialog-overlay [data-memory-open="pryc"]');
+            await tab.waitForSelector(`#dialog-overlay [data-nest-card="${worn}"] [data-card-preview]`, { timeout: 30000 });
+            assert.equal(await tab.$('#dialog-overlay [data-card-do="polish"], #dialog-overlay [data-card-do="odds"]'), null);
+            assert.match(await tab.textContent('#dialog-overlay [data-card-memory]'), /Vzpomínka · V divočině/);
+            assert.match(await tab.textContent('#dialog-overlay [data-card-do="styles"]'), /Styly 2/);
+            await tab.waitForTimeout(400);
+            await assertFits(tab, `${label}: karta vzpomínky`);
+            await shot(tab, `vzpominky-karta-${viewport.width}-${colorScheme}`);
+            const WRAP = '#dialog-overlay [data-nest-card] .hn-spin-wrap';
+            const box = await tab.$eval(WRAP, el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+            await tab.mouse.move(box.x + box.w * 0.3, box.y + box.h * 0.5);
+            await tab.mouse.down();
+            await tab.mouse.move(box.x + box.w * 0.8, box.y + box.h * 0.5, { steps: 6 });
+            await tab.waitForTimeout(150);
+            await tab.mouse.up();
+            const spin = await tab.$eval(WRAP, el => ({ transform: el.style.transform, deg: Number(el.dataset.spinDeg) }));
+            assert.ok(/^matrix3d\(/.test(spin.transform) && spin.deg > 3, `kartou jde otáčet (${JSON.stringify(spin)})`);
+            // Styly jen ke čtení: žádné tlačítko nasazení, Zpět na kartu
+            await tab.click('#dialog-overlay [data-card-do="styles"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-styles][data-styles-ro]');
+            assert.equal(await tab.$('#dialog-overlay [data-wear-style], #dialog-overlay [data-styles-trade]'), null);
+            await assertFits(tab, `${label}: styly vzpomínky`);
+            await tab.click('#dialog-overlay [data-styles-back]');
+            await tab.waitForSelector(`#dialog-overlay [data-nest-card="${worn}"]`);
+            // Zpět do Vzpomínek, karta vejce
+            await tab.click('#dialog-overlay [data-card-do="memories"]');
+            await tab.waitForSelector('#dialog-overlay [data-memories]');
+            await tab.click('#dialog-overlay [data-memory-open="chlad"]');
+            await tab.waitForSelector('#dialog-overlay [data-card-kind="e"][data-nest-card="snezne"] [data-card-preview]', { timeout: 30000 });
+            assert.equal(await tab.$('#dialog-overlay [data-card-do="polish"], #dialog-overlay [data-card-do="odds"]'), null);
+            await assertFits(tab, `${label}: karta vejce vzpomínky`);
+            // Klepnutí na darovaného tvora nic neotevře
+            await tab.click('#dialog-overlay [data-card-do="memories"]');
+            await tab.waitForSelector('#dialog-overlay [data-memories]');
+            await tab.click('#dialog-overlay [data-memory="dar"]');
+            await tab.waitForTimeout(300);
+            assert.ok(await tab.$('#dialog-overlay [data-memories]'), 'Vzpomínky zůstaly otevřené');
+            const after = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            assert.equal(after.c.pryc.card, worn, 'nic se nezměnilo');
             assert.deepEqual(problems, [], label);
             await context.close();
         });
