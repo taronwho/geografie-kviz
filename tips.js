@@ -18,7 +18,8 @@
     // jen jeden tip za 3 dny“; denní rozpočet a odstup MIN_GAP_MS platí dál. from = den RRRR-MM-DD, od kterého se tip smí nabídnout
     const TIPS = [
         // Burza v Hnízdě (docs/SOVICKA.md oddíl 34, nest-burza-ui.js): novinka od 11. 12. 2026 (přání správce), jen přihlášeným se zapnutými
-        // výměnami (ctx.nestTrade) a s vejcem nebo tvorem v Hnízdě; kdo okno Burza otevřel (touch 'burza'), tip nepotřebuje
+        // výměnami (ctx.nestTrade) a s vejcem nebo tvorem v Hnízdě; kdo okno Burza otevřel (touch 'burza'), tip nepotřebuje. Kdo viděl
+        // jednorázové okno Novinka: Burza v Hnízdě (nest-ohlaseni-ui.js), má tip zapsaný jako viděný (markSeen)
         { id: 'burza', icon: 'tag', news: true, from: '2026-12-11', account: true, after: 3, title: 'Burza v Hnízdě', text: 'Burzu otevřeš tlačítkem s košíkem a cenovkou nahoře v Hnízdě i v Tržnici. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant. Pomůže hledání a Jen co si můžu dovolit.',
             action: { kind: 'burza', label: 'Na Burzu' }, ready: (u) => u.nest && u.nestTrade, used: (u) => Boolean(u.visited.burza) },
         { id: 'napoveda', icon: 'lightbulb', after: 2, title: 'Nevíš si rady?', text: 'Klepni na žluté tlačítko Nápověda. Každá nápověda sice sníží body za správnou odpověď, ale často tě k ní dovede. Čím méně nápověd použiješ, tím víc bodů získáš.',
@@ -400,6 +401,11 @@
         const state = parse(stateInput);
         return { ...state, seen: state.seen.includes(id) ? state.seen : [...state.seen, id], day: today, n: (state.day === today ? state.n : 0) + 1, lastAt: now };
     };
+    // Tip už není potřeba (hráč se to dozvěděl jinde, např. z okna Novinka: Burza v Hnízdě): zapíše se jako viděný bez započítání do dne
+    const markSeen = (stateInput, id) => {
+        const state = parse(stateInput);
+        return !BY_ID.has(id) || state.seen.includes(id) ? state : { ...state, seen: [...state.seen, id] };
+    };
     const touch = (stateInput, feature) => {
         const state = parse(stateInput);
         return VISITED.includes(feature) && !state.visited[feature] ? { ...state, visited: { ...state.visited, [feature]: true } } : state;
@@ -407,5 +413,5 @@
     const setOff = (stateInput, off) => ({ ...parse(stateInput), off: Boolean(off) });
     const reset = (stateInput) => ({ ...EMPTY, off: parse(stateInput).off, visited: parse(stateInput).visited });
 
-    return { TIPS, BY_ID, EMPTY, MIN_GAP_MS, parse, dailyBudget, allowedToday, pick, textFor, markShown, touch, setOff, reset };
+    return { TIPS, BY_ID, EMPTY, MIN_GAP_MS, parse, dailyBudget, allowedToday, pick, textFor, markShown, markSeen, touch, setOff, reset };
 });
