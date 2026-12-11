@@ -13744,7 +13744,7 @@ alter table public.nest_swaps drop constraint if exists nest_swaps_shape;
 alter table public.nest_swaps add constraint nest_swaps_shape check (
     status in ('offered', 'accepted', 'declined', 'cancelled') and offer_key ~ '^[a-z0-9-]{1,60}$'
     and jsonb_typeof(give) = 'object' and octet_length(give::text) <= 131072
-    and jsonb_typeof(want) = 'object' and octet_length(want::text) <= 4096
+    and jsonb_typeof(want) = 'object' and octet_length(want::text) <= 131072
     and (status <> 'accepted' or (jsonb_typeof(back) = 'object' and octet_length(back::text) <= 131072 and done_at is not null)));
 create index if not exists nest_swaps_to_idx on public.nest_swaps (to_id, status, created_at);
 create index if not exists nest_swaps_from_idx on public.nest_swaps (from_id, status, created_at);
@@ -14069,7 +14069,8 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- Nabídnout výměnu: p_key = klíč z aplikace (stejný na všech zařízeních; podruhé vrátí původní nabídku s 'dup'), p_give = co dávám
--- ({ f, i, c: [{ id, key }], k: [{ ref, key }] }), p_want = co chci ({ f, i, c: [id], k: [ref] }, prázdné = dárek)
+-- ({ f, i, c: [{ id, key }], k: [{ ref, key }] }), p_want = co chci ({ f, i, c: [id], k: [ref] }, prázdné = dárek). Uloží se give i want
+-- s náhledem z Hnízda v účtu (c: [{ id, key?, kind, payload }], k: [{ ref, key?, payload }]).
 create or replace function public.nest_swap_offer(p_to uuid, p_key text, p_give jsonb, p_want jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); s public.nest_swaps; g jsonb; w jsonb; taken jsonb; wt jsonb; d date := (now() at time zone 'Europe/Prague')::date;
@@ -14103,6 +14104,8 @@ begin
         if wt ? 'error' then
             raise exception '%', case when wt ->> 'what' = 'k' then 'Tahle karta kamaráda se teď vyměnit nedá.' else 'Tenhle tvor kamaráda se teď vyměnit nedá.' end using errcode = 'P0001';
         end if;
+        -- Přání si nese náhled tvorů a karet kamaráda (obrázky v nabídce); přijetí je stejně vezme znovu z jeho Hnízda v účtu
+        w := wt;
     end if;
     insert into public.nest_swaps (from_id, to_id, offer_key, give, want) values (uid, p_to, p_key, taken, w) returning * into s;
     return public.nest_swap_json(s) || jsonb_build_object('dup', false);
@@ -14123,8 +14126,8 @@ begin
     if s.status = 'accepted' then return public.nest_swap_json(s); end if;
     if s.status <> 'offered' or s.created_at <= now() - interval '7 days' then raise exception 'Nabídka už neplatí.' using errcode = 'P0001'; end if;
     if not public.nest_trade_friends(uid, s.from_id) then raise exception 'Vyměňovat jde jen s přáteli.' using errcode = 'P0001'; end if;
-    if array(select y ->> 'id' from jsonb_array_elements(b -> 'c') y order by 1) is distinct from array(select y #>> '{}' from jsonb_array_elements(s.want -> 'c') y order by 1)
-        or array(select y ->> 'ref' from jsonb_array_elements(b -> 'k') y order by 1) is distinct from array(select y #>> '{}' from jsonb_array_elements(s.want -> 'k') y order by 1) then
+    if array(select y ->> 'id' from jsonb_array_elements(b -> 'c') y order by 1) is distinct from array(select y ->> 'id' from jsonb_array_elements(s.want -> 'c') y order by 1)
+        or array(select y ->> 'ref' from jsonb_array_elements(b -> 'k') y order by 1) is distinct from array(select y ->> 'ref' from jsonb_array_elements(s.want -> 'k') y order by 1) then
         raise exception 'Dát je potřeba přesně to, co kamarád chce.' using errcode = 'P0001';
     end if;
     perform pg_advisory_xact_lock(hashtext('nest_trade:' || uid::text));

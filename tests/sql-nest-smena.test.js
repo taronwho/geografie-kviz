@@ -88,7 +88,8 @@ test('SQL: výměna čehokoliv mezi přáteli (blok 69)', { skip: !available && 
         assert.deepEqual(first.give.c.map(c => [c.id, c.key, c.kind]), [['kal', 'kal-s1', 'tvor'], ['vejce', 'vejce-s1', 'egg']]);
         assert.equal(first.give.c[0].payload.c.sp, 'kalous');
         assert.deepEqual(first.give.k[0].payload, { v: 1, sp: 'sycek', s: 'kronika' });
-        assert.deepEqual(first.want, { f: 10, i: { vlna: 1 }, c: ['jeho'], k: ['sb:mistr|zemepis#2'] });
+        assert.deepEqual([first.want.f, first.want.i, first.want.c.map(c => c.id), first.want.k.map(k => k.ref)], [10, { vlna: 1 }, ['jeho'], ['sb:mistr|zemepis#2']]);
+        assert.equal(first.want.c[0].payload.c.sp, 'sycek');
         assert.deepEqual(wallet(A), { f: 170, i: { mech: 4, vetvicky: 4 } });
         const again = ok(offer(A, B, 'smena-1', give, want));
         assert.equal(again.id, first.id);
