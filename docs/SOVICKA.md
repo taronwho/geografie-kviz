@@ -50,3 +50,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [40. Větší zásoba běžných věcí a okno Zásoba je plná (8. 12. 2026)](sovicka/40-plna-zasoba.md)
 - [41. Rodné jméno a zvykání na nové jméno (8. 12. 2026)](sovicka/41-rodne-jmeno.md)
 - [42. Tipy od Mudrlanta o Hnízdě, novinka Burza, posilovače, Hnízdo v tutoriálu a průvodce Hnízdem (10. a 11. 12. 2026)](sovicka/42-tipy-hnizdo.md)
+- [43. Zásoba: k čemu věc je, a posilovače v Tržnici (11. 12. 2026)](sovicka/43-zasoba-k-cemu.md)

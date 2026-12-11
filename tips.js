@@ -319,7 +319,7 @@
         { id: 'hnizdo-kamaradi', icon: 'send', multi: true, account: true, after: 15, title: 'Dárky a výměny s kamarády', text: 'Na Burze na záložce Kamarádi můžeš kamarádovi darovat vejce ze skladu nebo dospělého tvora ze Sovího lesa a vyměnit s ním tvora nebo kartu. Dar i výměnu najdeš také v profilu tvora pod Další.',
             ready: (u) => u.nest && u.nestTrade && num(u.friends) >= 1, used: () => false },
         // Posilovače (nest.js boost, nest-ui.js SHELVES posily): kdo Hnízdo má; kdo už posilovač dal (c.boost u některého tvora), tip nepotřebuje
-        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače.',
+        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače, koupit je jde v Tržnici v Lékárně.',
             ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.nestBoosted) },
         // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
         { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Na Silvestra od 18:00 až do konce Nového roku čeká na záložce Dnes Půlnoční výzva: 12 otázek, každá z jiného tématu. Kdo odpoví správně aspoň na 6, dostane do Hnízda Novoroční vejce.',
