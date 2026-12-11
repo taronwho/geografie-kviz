@@ -216,7 +216,8 @@
             }, DELAY);
             return true;
         };
-        return { maybeStart, finish, active: () => Boolean(run) };
+        // pending: průvodce se chystá (běží prodleva) nebo právě běží; okno novinky (nest-ohlaseni-ui.js) pak počká
+        return { maybeStart, finish, active: () => Boolean(run), pending: () => Boolean(timer || run) };
     };
     api.create = create;
     return api;

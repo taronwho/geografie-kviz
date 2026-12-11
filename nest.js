@@ -202,9 +202,9 @@
     const SICK_AFTER = 5;
     const END_AFTER = 14;
     const ITEMS = {
-        brouci: { name: 'Miska s brouky', need: 'hlad', tier: 'basic', price: 6 },
-        zizalky: { name: 'Žížalky', need: 'hlad', tier: 'basic', price: 6 },
-        'mysi-susenka': { name: 'Myší sušenka', need: 'hlad', tier: 'basic', price: 9, bonus: 1 },
+        brouci: { name: 'Miska s brouky', need: 'hlad', tier: 'basic', price: 6, note: 'Miska křupavých brouků. Sovy je loví i v přírodě.' },
+        zizalky: { name: 'Žížalky', need: 'hlad', tier: 'basic', price: 6, note: 'Čerstvé žížalky, oblíbená ptačí svačina.' },
+        'mysi-susenka': { name: 'Myší sušenka', need: 'hlad', tier: 'basic', price: 9, bonus: 1, note: 'Sušenka ve tvaru myšky, sytá dobrota.' },
         // Barevné pamlsky (docs/SOVICKA.md oddíl 19): nakrmí jako jiné jídlo a u super vzácného tvora od mláděte po
         // dospívajícího se den s pamlskem započítá do barvy, která se ustálí v dospělosti (tone: k jakým barvám COLORS táhne, podíly).
         // Sovám jen chutnají. Počítá se nejvýš jeden pamlsek za den (krmí se jednou denně), vzácné a třpytivé barvy jen mírně podpoří.
@@ -221,44 +221,46 @@
         // (RENAMED_ITEMS), nic se neztratí
         kastany: { name: 'Kaštanová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { cokoladova: 1 }, note: 'Barevný pamlsek: k čokoládově hnědé.', fact: 'Jedlé kaštany rostou na kaštanovníku setém v ostnatých slupkách a v zimě se prodávají pražené na vánočních trzích. Pozor: koňské kaštany z jírovce maďalu jsou jiný strom a jíst se nedají.' },
         mak: { name: 'Maková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { popelava: 1 }, note: 'Barevný pamlsek: k popelavě šedé.', fact: 'Modrý mák má drobná šedomodrá semínka, jedna makovice jich ukrývá stovky. Česko patří k největším pěstitelům máku na světě, proto u nás nechybí na koláčích ani v buchtách.' },
-        koupel: { name: 'Koupel', need: 'cistota', tier: 'basic', price: 7 },
-        hrebinek: { name: 'Hřebínek', need: 'cistota', tier: 'basic', price: 7 },
-        klubicko: { name: 'Klubíčko', need: 'nalada', tier: 'basic', price: 6 },
-        'pericko-na-proutku': { name: 'Peříčko na proutku', need: 'nalada', tier: 'basic', price: 6 },
-        zvonecek: { name: 'Zvoneček', need: 'nalada', tier: 'basic', price: 6 },
-        lampicka: { name: 'Lampička', need: 'odpocinek', tier: 'basic', price: 6 },
-        polstarek: { name: 'Mechový polštářek', need: 'odpocinek', tier: 'basic', price: 6 },
-        'bylinkovy-caj': { name: 'Bylinkový čaj', cure: 'bricho', tier: 'lek', price: 12 },
-        'levandulova-koupel': { name: 'Levandulová koupel', cure: 'peri', tier: 'lek', price: 12 },
-        'hudebni-skrinka': { name: 'Hudební skříňka', cure: 'stesk', tier: 'lek', price: 12 },
+        koupel: { name: 'Koupel', need: 'cistota', tier: 'basic', price: 7, note: 'Miska vlažné vody na koupání peří.' },
+        hrebinek: { name: 'Hřebínek', need: 'cistota', tier: 'basic', price: 7, note: 'Učeše rozčepýřené peří.' },
+        klubicko: { name: 'Klubíčko', need: 'nalada', tier: 'basic', price: 6, note: 'Klubíčko vlny na kutálení a honičku.' },
+        'pericko-na-proutku': { name: 'Peříčko na proutku', need: 'nalada', tier: 'basic', price: 6, note: 'Peříčko na proutku, za kterým se dá skákat.' },
+        zvonecek: { name: 'Zvoneček', need: 'nalada', tier: 'basic', price: 6, note: 'Cinká, když se do něj ťukne.' },
+        lampicka: { name: 'Lampička', need: 'odpocinek', tier: 'basic', price: 6, note: 'Tlumené světýlko na dobrou noc. První uspání za den potřebuje lampičku nebo polštářek.' },
+        polstarek: { name: 'Mechový polštářek', need: 'odpocinek', tier: 'basic', price: 6, note: 'Měkký polštářek z mechu. První uspání za den potřebuje lampičku nebo polštářek.' },
+        'bylinkovy-caj': { name: 'Bylinkový čaj', cure: 'bricho', tier: 'lek', price: 12, note: 'Teplý bylinkový čaj, vyléčí bolení bříška.' },
+        'levandulova-koupel': { name: 'Levandulová koupel', cure: 'peri', tier: 'lek', price: 12, note: 'Koupel s levandulí, vyléčí svědění peří.' },
+        'hudebni-skrinka': { name: 'Hudební skříňka', cure: 'stesk', tier: 'lek', price: 12, note: 'Hraje veselou melodii, vyléčí stesk.' },
         decka: { name: 'Pletená dečka', need: 'teplo', cure: 'vycerpani', tier: 'lek', price: 12, note: 'Zahřeje vejce, vyléčí vyčerpání.' },
-        'caj-s-medem': { name: 'Čaj s medem', cure: 'ryma', tier: 'lek', price: 12 },
+        'caj-s-medem': { name: 'Čaj s medem', cure: 'ryma', tier: 'lek', price: 12, note: 'Teplý čaj s medem, vyléčí rýmu.' },
         mineralka: { name: 'Čerstvá voda s minerály', cure: 'zizen', tier: 'lek', price: 12, note: 'Vyléčí žízeň.' },
         // Lék na parazity: skutečné sýkorky modřinky a špačci si do hnízda nosí čerstvé voňavé bylinky (ochrana hnízda před parazity)
         'vonave-bylinky': { name: 'Kytička z bylinek', cure: 'paraziti', tier: 'lek', price: 12, note: 'Vyžene parazity z hnízda. Sýkorky a špačci si do hnízda nosí čerstvé voňavé bylinky, třeba levanduli nebo řebříček. Vědci zkoumají, jestli tak odhánějí drobné parazity, jako jsou blechy a roztoči.' },
-        lekarnicka: { name: 'Lékárnička', cure: '*', tier: 'better', note: 'Vyléčí jakoukoli nemoc.' },
-        'zlaty-pamlsek': { name: 'Zlatý pamlsek', boost: 'owl', tier: 'better', note: 'Mládě vyroste o den navíc, takže dospěje o den dřív. Jen jeden posilovač za den.' },
-        vitaminy: { name: 'Vitamíny', boost: 'owl', tier: 'better', note: 'Mládě vyroste o den navíc, takže dospěje o den dřív. Jen jeden posilovač za den.' },
-        'teply-kamen': { name: 'Teplý kámen', boost: 'egg', tier: 'better', note: 'Vejce se vylíhne o den dřív. Jen jeden posilovač za den.' },
+        // Lékárnička a posilovače: vzácné věci z odměn (BETTER_POOL) a od 11. 12. 2026 i v Tržnici za 80 peříček (přání hráče). Prodej
+        // dál podle SELL_VALUE (nest-trznice.js), posilovač jde dát jen jeden za den (boost)
+        lekarnicka: { name: 'Lékárnička', cure: '*', tier: 'better', price: 80, note: 'Vyléčí jakoukoli nemoc.' },
+        'zlaty-pamlsek': { name: 'Zlatý pamlsek', boost: 'owl', tier: 'better', price: 80, note: 'Mládě vyroste o den navíc, takže dospěje o den dřív. Jen jeden posilovač za den.' },
+        vitaminy: { name: 'Vitamíny', boost: 'owl', tier: 'better', price: 80, note: 'Mládě vyroste o den navíc, takže dospěje o den dřív. Jen jeden posilovač za den.' },
+        'teply-kamen': { name: 'Teplý kámen', boost: 'egg', tier: 'better', price: 80, note: 'Vejce se vylíhne o den dřív. Jen jeden posilovač za den.' },
         'pomocnik-babicka-sova': { name: 'Hlídací babička sova', sit: true, tier: 'better', note: 'Pohlídá sovičku až 14 dní navíc.' },
         // --- Oddíl 22 (docs/SOVICKA.md): jídlo a hračky podle druhu, péče podle druhu, šála na zimu a výzdoba hnízda ---
         // likes = jak to zní v „má nejradši …“ (FAVS); only = jen pro tyto druhy (jinde se karta neukáže, v Tržnici je to napsané);
         // keep = nespotřebuje se (šála, výzdoba); deco = pozice, kam ozdoba jde (DECO_SLOTS); obrázky icons/hnizdo/predmet-<id>.webp
         // (docs/OBRAZKY.md oddíl 52, vlaječky široké přes celou dutinu)
-        rybicka: { name: 'Rybička', need: 'hlad', tier: 'basic', price: 7, likes: 'rybičky' },
-        seminka: { name: 'Semínka', need: 'hlad', tier: 'basic', price: 6, likes: 'semínka' },
-        olejnicka: { name: 'Olejnička', need: 'hlad', tier: 'basic', price: 7, only: ['robot'], likes: 'olejničku' },
-        papricka: { name: 'Pálivá paprička', need: 'hlad', tier: 'basic', price: 7, likes: 'pálivé papričky' },
-        datle: { name: 'Datle', need: 'hlad', tier: 'basic', price: 7, likes: 'datle' },
-        maso: { name: 'Masíčko', need: 'hlad', tier: 'basic', price: 7, likes: 'masíčko' },
-        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky' },
-        siska: { name: 'Šiška', need: 'nalada', tier: 'basic', price: 6, likes: 'šišku' },
-        zrcatko: { name: 'Zrcátko', need: 'nalada', tier: 'basic', price: 6, likes: 'zrcátko' },
-        bubliny: { name: 'Bubliny', need: 'nalada', tier: 'basic', price: 6, likes: 'bubliny' },
-        'micek-z-peri': { name: 'Míček z peří', need: 'nalada', tier: 'basic', price: 6, likes: 'míček z peří' },
-        'piskova-koupel': { name: 'Písková koupel', need: 'cistota', tier: 'basic', price: 7, only: ['slepice', 'pstros'], likes: 'koupel v písku' },
-        'snehova-koupel': { name: 'Sněhová koupel', need: 'cistota', tier: 'basic', price: 7, only: ['tucnak'], likes: 'koupel ve sněhu' },
-        lestidlo: { name: 'Leštidlo', need: 'cistota', tier: 'basic', price: 7, only: ['robot'], likes: 'leštění' },
+        rybicka: { name: 'Rybička', need: 'hlad', tier: 'basic', price: 7, likes: 'rybičky', note: 'Čerstvá rybička k snědku.' },
+        seminka: { name: 'Semínka', need: 'hlad', tier: 'basic', price: 6, likes: 'semínka', note: 'Hrst výživných semínek.' },
+        olejnicka: { name: 'Olejnička', need: 'hlad', tier: 'basic', price: 7, only: ['robot'], likes: 'olejničku', note: 'Kapka oleje na promazání kloubů.' },
+        papricka: { name: 'Pálivá paprička', need: 'hlad', tier: 'basic', price: 7, likes: 'pálivé papričky', note: 'Pálivá paprička pro odvážné mlsouny.' },
+        datle: { name: 'Datle', need: 'hlad', tier: 'basic', price: 7, likes: 'datle', note: 'Sladké sušené datle.' },
+        maso: { name: 'Masíčko', need: 'hlad', tier: 'basic', price: 7, likes: 'masíčko', note: 'Kousek masíčka na posilněnou.' },
+        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky', note: 'Žlutý květ pampelišky ke snědku.' },
+        siska: { name: 'Šiška', need: 'nalada', tier: 'basic', price: 6, likes: 'šišku', note: 'Šiška na kutálení a ozobávání.' },
+        zrcatko: { name: 'Zrcátko', need: 'nalada', tier: 'basic', price: 6, likes: 'zrcátko', note: 'Zrcátko, ve kterém se dá zkoumat vlastní odraz.' },
+        bubliny: { name: 'Bubliny', need: 'nalada', tier: 'basic', price: 6, likes: 'bubliny', note: 'Mýdlové bubliny na chytání.' },
+        'micek-z-peri': { name: 'Míček z peří', need: 'nalada', tier: 'basic', price: 6, likes: 'míček z peří', note: 'Lehký míček z peří na pinkání.' },
+        'piskova-koupel': { name: 'Písková koupel', need: 'cistota', tier: 'basic', price: 7, only: ['slepice', 'pstros'], likes: 'koupel v písku', note: 'Koupel v jemném písku vyčistí peří.' },
+        'snehova-koupel': { name: 'Sněhová koupel', need: 'cistota', tier: 'basic', price: 7, only: ['tucnak'], likes: 'koupel ve sněhu', note: 'Koupel v čerstvém sněhu osvěží peří.' },
+        lestidlo: { name: 'Leštidlo', need: 'cistota', tier: 'basic', price: 7, only: ['robot'], likes: 'leštění', note: 'Vyleští kovové tělo do lesku.' },
         sala: { name: 'Pletená šála', need: 'zima', tier: 'vybava', keep: true, price: 15, note: 'Hřeje v zimě, nespotřebuje se.' },
         venecek: { name: 'Věneček', deco: ['vlevo', 'vpravo'], tier: 'deco', keep: true, price: 25, note: 'Věneček z lučních kvítí.' },
         kaminky: { name: 'Kamínky', deco: ['mech-l', 'mech-r'], tier: 'deco', keep: true, price: 20, note: 'Hladké kamínky z potoka.' },
@@ -2062,7 +2064,7 @@
         addDays, cleanName, clone, dayNum, fail, isAdult, isDay, isObject, pragueDayOf: (...args) => pragueDayOf(...args)
     });
     // Jednorázové nápovědy: průvodce Hnízdem a karta K čemu jsou (docs/sovicka/42-tipy-hnizdo.md; nest-napovedy.js)
-    const { HINT_IDS, cleanNap, mergeNap, hintSeen, seeHint, guideFor } = Napovedy.create({
+    const { HINT_IDS, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor } = Napovedy.create({
         activeSit: (...args) => activeSit(...args), clone, fail: (...args) => fail(...args), homeId: (...args) => homeId(...args), isAdult, isDay, isObject, minDay
     });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
@@ -3576,7 +3578,7 @@
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow,
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
-        HINT_IDS, hintSeen, seeHint, guideFor,
+        HINT_IDS, hintSeen, seeHint, guideFor, burzaNewsFor,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,

@@ -41,7 +41,7 @@ const adult = (extra = {}) => ({
     ...extra
 });
 const raw = () => ({
-    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, c: { kal: adult() },
+    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) }, c: { kal: adult() },
     x: {}, g: { 'test|start': { d: ago(2), f: 200 } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
     sb: { 'liga|2026-10#0': { sp: 'sycek', s: 'kronika', d: ago(20) }, 'liga|2026-10#1': { sp: 'dracek', s: 'hologram', d: ago(20) } }
 });

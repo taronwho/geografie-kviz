@@ -27,7 +27,8 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
 - **Oprava textu**: tip Styly karet už neříká „35 stylů“ (stylů je teď víc), ale „jeden z mnoha stylů“.
 - **Posilovače (10. 12. 2026)**: tip *Posilovače* (`hnizdo-posilovace`, bez `news`, za ostatními tipy o Hnízdě, po 8 odpovědích):
   „Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde
-  jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače.“ S Hnízdem (`nest`); kdo už posilovač dal
+  jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače, koupit je jde v Tržnici v Lékárně.“ (konec od
+  11. 12. 2026, oddíl 43) S Hnízdem (`nest`); kdo už posilovač dal
   (`nestBoosted` v `tipNest`: některý tvor má `c.boost`, v dospělosti se seznam maže), tip nedostane.
 - **Tutoriál**: prohlídka má za Dnešními otázkami krok **Hnízdo** (`tutorial.js` `nest`, cíl `#nest-row`, na nízké obrazovce čip
   `[data-nest-chip]`): „Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.“ Nový hráč řádek Hnízda ještě nemá
@@ -62,3 +63,21 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
 - **Burza v záhlaví jen obrázkem (přání hráče 11. 12. 2026)**: „Nechci, aby pod tlačítkem Burzy byl text.“ Tlačítko má jen
   obrázek košíku s vejci a cenovkou (jako Tržnice vedle), název nese `aria-label` a `title` „Burza“. Tip *Burza v Hnízdě* proto
   říká „tlačítkem s košíkem a cenovkou“.
+- **Okno Novinka: Burza (přání správce 11. 12. 2026)**: tip *Burza v Hnízdě* v žárovce skoro nikdo neviděl (jen po faktu dne
+  a jen ten, kdo Burzu ještě neotevřel), proto se po příchodu do Hnízda samo ukáže jednorázové okno **Novinka: Burza**
+  (`nest-ohlaseni-ui.js`, stavová podmínka `nest-napovedy.js` `Nest.burzaNewsFor`, testy `tests/nest-ohlaseni.test.js`
+  a `tests/e2e-nest-ohlaseni.test.js`). Obrázek košíku s cenovkou (stejný jako tlačítko Burzy) a tři řádky: „Vystavíš vejce, tvora
+  nebo kartu za peříčka, s pevnou cenou nebo v dražbě.“, „Koupíš, co nabízejí ostatní hráči i Mudrlant.“ a „Burzu otevřeš
+  tlačítkem s košíkem nahoře v Hnízdě i v Tržnici.“ Tlačítka **Rozumím** (zavře) a **Na Burzu** (stejně jako tlačítko Burzy
+  otevře Burzu › Nabídky, `openBurza('buy')`). Vzhled jako ostatní okna Hnízda (`dialog` v `nest-ui.js`), vejde se na 360 × 640
+  světle i tmavě.
+  - **Komu**: všem hráčům, kterým se v Hnízdě ukazuje tlačítko Burzy v záhlaví (`[data-nest-burza-chip]`, zapnuté výměny
+    `tradeApi()`), i těm, kdo Burzu už otevřeli, a i s vypnutými tipy Mudrlanta.
+  - **Jednou za život**: při ukázání se zapíše `nap.novinkaBurza` = den do stavu Hnízda (`Nest.seeHint`, jde do účtu, sloučení
+    bere dřívější den), takže se neukáže znovu ani na druhém zařízení. Zároveň se tip *Burza v Hnízdě* zapíše jako viděný
+    (`Tips.markSeen` přes `deps.tipSeen`, bez započítání do denního rozpočtu tipů), ať ho žárovka neopakuje.
+  - **Kdy ne**: průvodce Hnízdem se v této návštěvě chystá nebo běží (`pending()` v `nest-pruvodce-ui.js`): dvě okna se nevrší,
+    novinka počká na další příchod do Hnízda. Dál běží tutoriál aplikace, zkušební (vývojářský) stav Hnízda, otevřené okno či
+    jiná vrstva (stejný seznam jako u průvodce), proměna tvora. Spouští se 1,6 s po příchodu do Hnízda či krmítka (průvodce za
+    1,3 s se rozhoduje první); když mu něco brání, zkusí to při další návštěvě.
+  - Prohlížečové testy Hnízda se zapnutými výměnami mají v zasetém stavu `nap.novinkaBurza`, ať jim okno nepřekáží.

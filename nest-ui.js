@@ -43,6 +43,8 @@
     const LesUi = typeof module === 'object' && module.exports ? require('./nest-les-ui.js') : root.MudrlantNestLesUi;
     // Tržnice a zásoba (obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej; nest-trznice-ui.js)
     const TrzniceUi = typeof module === 'object' && module.exports ? require('./nest-trznice-ui.js') : root.MudrlantNestTrzniceUi;
+    // Okno Zásoba ve Víc: klepnutí na věc ukáže, k čemu je (oddíl 43)
+    const ZasobaUi = typeof module === 'object' && module.exports ? require('./nest-zasoba-ui.js') : root.MudrlantNestZasobaUi;
     // Péče (okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora; nest-pece-ui.js)
     const PeceUi = typeof module === 'object' && module.exports ? require('./nest-pece-ui.js') : root.MudrlantNestPeceUi;
     // Stavba a zdobení (výzdoba, foťák a stavba hnízda; nest-stavba-ui.js)
@@ -65,6 +67,8 @@
     const JmenoUi = typeof module === 'object' && module.exports ? require('./nest-jmeno-ui.js') : root.MudrlantNestJmenoUi;
     // Krátký průvodce při první návštěvě Hnízda (nest-pruvodce-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const PruvodceUi = typeof module === 'object' && module.exports ? require('./nest-pruvodce-ui.js') : root.MudrlantNestPruvodceUi;
+    // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
+    const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -434,7 +438,8 @@
         { id: 'pece', label: 'Péče', has: (item) => item.need === 'cistota' },
         { id: 'hracky', label: 'Hračky', has: (item) => item.need === 'nalada' },
         { id: 'spanek', label: 'Spánek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },
-        { id: 'leky', label: 'Léky', has: (item) => Boolean(item.cure) },
+        // Léky s lékárničkou a od 11. 12. 2026 i posilovače (za 80 peříček, přání hráče): jedna karta, ať se kategorie vejdou do řádku
+        { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost) },
         { id: 'vyzdoba', label: 'Výzdoba', has: (item) => Boolean(item.deco) }
     ];
     // Otázka z kvízu (app.js deps.question, stejná příprava jako Jednohubka) pro učení: krátký text, možnosti a věta k zapamatování.
@@ -450,7 +455,7 @@
     };
 
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,
-    // showToast, sound, playDays() (dny hraní), seed() (id účtu nebo ''), changed() (po změně: synchronizace do účtu), reducedMotion(), now()
+    // showToast, sound, playDays() (dny hraní), seed() (id účtu nebo ''), changed() (po změně: synchronizace do účtu), reducedMotion(), now(), tipSeen(id) (tip v žárovce už není potřeba)
     const createController = (deps) => {
         let view = null; // 'nest' | 'lipa' | 'skala' (další hnízda, oddíl 25) | 'krmitko' (Vánoční krmítko) | 'forest' | 'market'
         let lastHome = 'nest'; // odkud hráč přišel do Tržnice (hnízdo, nebo krmítko), tam ho vrátí Zpět
@@ -667,7 +672,12 @@
             // Naučená věta v bublině (oddíl 22): občas při příchodu na obrazovku, ne po každém překreslení; ze začátku místo ní
             // bublina „Podrž na mně prst.“ (nest-talent-ui.js, nejvýš 3 dny a jen do prvního mazlení podržením). V den průvodce
             // Hnízdem (oddíl 42) ani jedno: průvodce je nahradí.
-            if ((isHome(name)) && !(same && wrap.dataset.nestScreen === same) && !pruvodce.maybeStart(name) && !maybePetTip()) maybeSay();
+            // Okno Novinka: Burza (nest-ohlaseni-ui.js) jednou za život, ne v téže návštěvě jako průvodce (ten se rozhoduje první)
+            if (isHome(name) && !(same && wrap.dataset.nestScreen === same)) {
+                const guide = pruvodce.maybeStart(name);
+                ohlaseni.maybeStart(name);
+                if (!guide && !maybePetTip()) maybeSay();
+            }
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             else fitScene(wrap);
             if (name === 'nest') setTimeout(warmForestExt, 450);
@@ -950,8 +960,8 @@
                 text = ill ? `Pomůže ${Nest.ITEMS[ill.cure].name.toLowerCase()}. Je v denním balíčku za Kvíz dne i v Tržnici.` : 'Teď nikdo není nemocný. Kdyby přišla nemoc, chybějící lék dá denní balíček za Kvíz dne.';
                 if (ill) buy = ill.cure;
             } else {
-                text = `${v.c.hatched ? 'Posilovač přidá mláděti den růstu, takže dospěje o den dřív.' : 'Teplý kámen vylíhne vejce o den dřív.'} Posilovače jsou vzácné věci, za hraní přicházejí zhruba jednou za týden.`;
-                market = false;
+                // Od 11. 12. 2026 jsou posilovače i v Tržnici (Lékárna); koupě až po potvrzení tam, ne rovnou z police (stojí 80 peříček)
+                text = `${v.c.hatched ? 'Posilovač přidá mláděti den růstu, takže dospěje o den dřív.' : 'Teplý kámen vylíhne vejce o den dřív.'} Za hraní přichází zhruba jednou za týden, v Tržnici stojí ${Nest.ITEMS['teply-kamen'].price} peříček.`;
             }
             const item = buy ? Nest.ITEMS[buy] : null;
             return `<div data-nest-empty-tab class="flex h-full items-center gap-2 px-1.5">
@@ -1171,7 +1181,7 @@
         };
 
         // Tržnice a zásoba: obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej (nest-trznice-ui.js)
-        const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openItems, openSit, useBoost } = TrzniceUi.create({
+        const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost } = TrzniceUi.create({
             Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
             kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today,
             dialog: (...args) => dialog(...args), open: (...args) => open(...args), react: (...args) => react(...args), render: (...args) => render(...args),
@@ -1208,6 +1218,19 @@
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
             get marketTab() { return marketTab; }, set marketTab(value) { marketTab = value; },
             get view() { return view; }, set view(value) { view = value; }
+        });
+        // Zásoba ve Víc (nest-zasoba-ui.js, oddíl 43): klepnutí na věc ukáže, k čemu je, a akci (posilovač, záložka pod scénou,
+        // hlídání, výzdoba). homeInfo = tvor v hnízdě, odkud hráč přišel, a jeho záložky pod scénou (null = prázdné hnízdo)
+        const { openItems } = ZasobaUi.create({
+            BTN, BTN_SOFT, deps, dialog, esc, feather, img, load, Nest, plural, today, openSit, useBoost,
+            openDecor: (...args) => openDecor(...args), showTab: (...args) => showTab(...args),
+            homeInfo: () => {
+                const state = load();
+                const id = hereId(state);
+                if (!id) return null;
+                const v = Nest.creatureView(state, id, today());
+                return v ? { hatched: Boolean(v.c.hatched), tabs: invTabs(v, state).map(tab => tab.id) } : null;
+            }
         });
         // Víc (oddíl 31): jen věci hnízda v mřížce 2 × 3 stejně velkých dlaždic s obrázky (zásoba, sklad vajec, album, výzdoba, parťák
         // a strážce, hlídání), se zapnutými výměnami pod nimi jeden řádek Burza (oddíl 34: nabídky, dražby, výměny a dárky v jednom
@@ -1347,6 +1370,11 @@
         const openName = (...args) => jmeno.openName(...args);
         // Průvodce při první návštěvě: tři bubliny jednou za život (nest-pruvodce-ui.js, oddíl 42)
         const pruvodce = PruvodceUi.create({ busy: () => busy || Boolean(morph), calm, deps, here, isHome, load, Nest, save, today });
+        // Jednorázové okno Novinka: Burza pro každého, komu se ukazuje tlačítko Burzy (nest-ohlaseni-ui.js, oddíly 34 a 42)
+        const ohlaseni = OhlaseniUi.create({
+            BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, here, img, isHome, load, Nest, pruvodce, save, today,
+            openBurza: (...args) => openBurza(...args)
+        });
         // Sbírka: album, parťák a strážce, profil tvora, karty, odhalení a Balíček karet (nest-sbirka-ui.js)
         const sbirka = SbirkaUi.create({
             Album, Binder, BTN, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
@@ -1472,7 +1500,7 @@
             render();
             entryMarketSync();
         };
-        const leave = () => { pruvodce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { pruvodce.finish(); ohlaseni.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });
         // Kam vede řádek na Dnes: tam, kde dnes něco čeká (krmítko, další hnízdo), jinak do hnízda v dubu

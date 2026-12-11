@@ -18,7 +18,8 @@
     // jen jeden tip za 3 dny“; denní rozpočet a odstup MIN_GAP_MS platí dál. from = den RRRR-MM-DD, od kterého se tip smí nabídnout
     const TIPS = [
         // Burza v Hnízdě (docs/SOVICKA.md oddíl 34, nest-burza-ui.js): novinka od 11. 12. 2026 (přání správce), jen přihlášeným se zapnutými
-        // výměnami (ctx.nestTrade) a s vejcem nebo tvorem v Hnízdě; kdo okno Burza otevřel (touch 'burza'), tip nepotřebuje
+        // výměnami (ctx.nestTrade) a s vejcem nebo tvorem v Hnízdě; kdo okno Burza otevřel (touch 'burza'), tip nepotřebuje. Kdo viděl
+        // jednorázové okno Novinka: Burza v Hnízdě (nest-ohlaseni-ui.js), má tip zapsaný jako viděný (markSeen)
         { id: 'burza', icon: 'tag', news: true, from: '2026-12-11', account: true, after: 3, title: 'Burza v Hnízdě', text: 'Burzu otevřeš tlačítkem s košíkem a cenovkou nahoře v Hnízdě i v Tržnici. Vystavíš tam vejce, tvora nebo kartu za peříčka, s pevnou cenou nebo v dražbě, a koupíš, co nabízejí ostatní hráči i Mudrlant. Pomůže hledání a Jen co si můžu dovolit.',
             action: { kind: 'burza', label: 'Na Burzu' }, ready: (u) => u.nest && u.nestTrade, used: (u) => Boolean(u.visited.burza) },
         { id: 'napoveda', icon: 'lightbulb', after: 2, title: 'Nevíš si rady?', text: 'Klepni na žluté tlačítko Nápověda. Každá nápověda sice sníží body za správnou odpověď, ale často tě k ní dovede. Čím méně nápověd použiješ, tím víc bodů získáš.',
@@ -319,7 +320,7 @@
         { id: 'hnizdo-kamaradi', icon: 'send', multi: true, account: true, after: 15, title: 'Dárky a výměny s kamarády', text: 'Na Burze na záložce Kamarádi můžeš kamarádovi darovat vejce ze skladu nebo dospělého tvora ze Sovího lesa a vyměnit s ním tvora nebo kartu. Dar i výměnu najdeš také v profilu tvora pod Další.',
             ready: (u) => u.nest && u.nestTrade && num(u.friends) >= 1, used: () => false },
         // Posilovače (nest.js boost, nest-ui.js SHELVES posily): kdo Hnízdo má; kdo už posilovač dal (c.boost u některého tvora), tip nepotřebuje
-        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače.',
+        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače, koupit je jde v Tržnici v Lékárně.',
             ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.nestBoosted) },
         // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
         { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Na Silvestra od 18:00 až do konce Nového roku čeká na záložce Dnes Půlnoční výzva: 12 otázek, každá z jiného tématu. Kdo odpoví správně aspoň na 6, dostane do Hnízda Novoroční vejce.',
@@ -400,6 +401,11 @@
         const state = parse(stateInput);
         return { ...state, seen: state.seen.includes(id) ? state.seen : [...state.seen, id], day: today, n: (state.day === today ? state.n : 0) + 1, lastAt: now };
     };
+    // Tip už není potřeba (hráč se to dozvěděl jinde, např. z okna Novinka: Burza v Hnízdě): zapíše se jako viděný bez započítání do dne
+    const markSeen = (stateInput, id) => {
+        const state = parse(stateInput);
+        return !BY_ID.has(id) || state.seen.includes(id) ? state : { ...state, seen: [...state.seen, id] };
+    };
     const touch = (stateInput, feature) => {
         const state = parse(stateInput);
         return VISITED.includes(feature) && !state.visited[feature] ? { ...state, visited: { ...state.visited, [feature]: true } } : state;
@@ -407,5 +413,5 @@
     const setOff = (stateInput, off) => ({ ...parse(stateInput), off: Boolean(off) });
     const reset = (stateInput) => ({ ...EMPTY, off: parse(stateInput).off, visited: parse(stateInput).visited });
 
-    return { TIPS, BY_ID, EMPTY, MIN_GAP_MS, parse, dailyBudget, allowedToday, pick, textFor, markShown, touch, setOff, reset };
+    return { TIPS, BY_ID, EMPTY, MIN_GAP_MS, parse, dailyBudget, allowedToday, pick, textFor, markShown, markSeen, touch, setOff, reset };
 });

@@ -228,3 +228,5 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   jako řádek ve Víc). Otevře Burzu › Nabídky. Burza je okno nad obrazovkou, takže křížek nebo Escape vrátí tam, odkud hráč přišel
   (do Hnízda, nebo do Tržnice; Zpět z Tržnice dál vede do Hnízda). Záhlaví se vejde na 360 × 640 (nadpis má dál místo, nic se
   nepřekrývá). Test `tests/e2e-nest-burza-okno.test.js` („Burza v záhlaví Hnízda a Tržnice“).
+- **Okno Novinka: Burza (11. 12. 2026)**: každý hráč, kterému se ukazuje tlačítko Burzy, dostane po příchodu do Hnízda jednou
+  za život okno, co Burza je a kde ji najde, s tlačítkem **Na Burzu** (`nest-ohlaseni-ui.js`, podrobně v oddílu 42).

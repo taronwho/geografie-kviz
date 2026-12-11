@@ -47,7 +47,7 @@ const egg = (extra = {}) => ({ ...base, eg: { s: 'ovalne-kropenate', c: 'modra' 
 const chick = { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(27), hatched: ago(20), grown: Array.from({ length: 15 }, (_, i) => ago(17 - i)), done: Object.fromEntries(Nest.OWL_NEEDS.map(need => [need, DAY])), name: 'Pírko', nameAt: 1, w: 'nest', at: 1 };
 // V lese kalous Hůhů, ve skladu vejce; full = v hnízdě mládě (mladý tvor z dárku nemá kam)
 const seeded = (full = false) => ({
-    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' },
+    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
     c: { kal: adult(), vejce: egg(), ...(full ? { pip: chick } : {}) },
     x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
 });

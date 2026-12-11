@@ -4,6 +4,8 @@
 // - 'pruvodce': krátký průvodce při první návštěvě Hnízda (nest-pruvodce-ui.js). Jen pro nové hráče: v Hnízdě (či krmítku) je
 //   vejce nebo tvor, hráč nemá žádného dospělého tvora a nikdy se s žádným tvorem nemazlil (c.pet), nehlídá babička sova.
 // - 'posilovace': karta K čemu jsou v záložce Posilovače zmizí, jakmile na ni hráč poprvé klepne.
+// - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
+//   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
 // nest.js volá create(ctx) vedle rodného jména (nest-jmeno.js); výstupy jsou ve veřejném API Nest.*. Čistá logika bez DOMu.
 (function (root, create) {
     if (typeof module === 'object' && module.exports) module.exports = { create };
@@ -12,7 +14,7 @@
     'use strict';
     const { activeSit, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
 
-    const HINT_IDS = ['pruvodce', 'posilovace'];
+    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza'];
 
     // --- Čištění (parse) a sloučení (merge) ---
     const cleanNap = (raw) => {
@@ -54,5 +56,8 @@
         return { id, egg: !c.hatched };
     };
 
-    return { HINT_IDS, cleanNap, mergeNap, hintSeen, seeHint, guideFor };
+    // Patří hráči okno Novinka: Burza? (stavová část: ještě ho neviděl a Hnízdo už má; tlačítko Burzy, průvodce a okna hlídá UI)
+    const burzaNewsFor = (state) => Boolean(state && !hintSeen(state, 'novinkaBurza') && Object.keys(state.c || {}).length);
+
+    return { HINT_IDS, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor };
 });

@@ -111,8 +111,9 @@
     };
 
     // --- Prodej předmětů v Tržnici (docs/SOVICKA.md oddíl 36, bez serveru): cokoli ze zásoby za SELL_RATE nákupní ceny (zaokrouhleně,
-    // aspoň 1 peříčko), takže koupit a hned prodat se nevyplatí. Věci, které se koupit nedají, mají hodnotu SELL_VALUE (lepší věci
-    // z odměn), materiál na stavbu MAT_SELL za kus. Předmět ubere počítadlo spotřeby zařízení (dev.u, jako použití), peříčka jsou
+    // aspoň 1 peříčko), takže koupit a hned prodat se nevyplatí. Lepší věci z odměn mají hodnotu SELL_VALUE, která má přednost před
+    // cenou v Tržnici (lékárnička a posilovače se od 11. 12. 2026 kupují za 80, prodávají se dál za 18 a 14), materiál na stavbu
+    // MAT_SELL za kus. Předmět ubere počítadlo spotřeby zařízení (dev.u, jako použití), peříčka jsou
     // odměna pod jedinečným klíčem trhp|<zařízení>|<čas> (sloučení zařízení ji vezme jednou, nic se nezdvojí). Ozdoba, která visí
     // v hnízdě či krmítku (state.dz), se neprodá, dokud ji hráč nesundá.
     const SELL_RATE = 0.7;
@@ -123,7 +124,7 @@
         const item = has(ITEMS, id) ? ITEMS[id] : null;
         if (!item) return 0;
         if (item.mat) return MAT_SELL;
-        const value = item.price || SELL_VALUE[id] || 0;
+        const value = SELL_VALUE[id] || item.price || 0;
         return value ? Math.max(1, Math.round(value * SELL_RATE)) : 0;
     };
     const decoPlaced = (state, id) => Object.values(state.dz || {}).includes(id);

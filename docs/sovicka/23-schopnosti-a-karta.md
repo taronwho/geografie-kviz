@@ -72,6 +72,8 @@ a barva ani vzor sílu nemění.
   dečka, koupel, lampička, peříčka…), nikdy v kvízu; nemoci, tolerance ani pravidla péče se nemění. Úroveň podle Pouta strážce:
   ★ (1–2 pírka) jednou za 7 dní, ★★ (3–4) za 5, ★★★ (5) za 4; fénix (lékárnička) jednou za měsíc, axolotl (vitamíny) za 14 dní,
   slepice Kvočna jednou za vejce (teplý kámen). Jeden společný rytmus pro všechny strážce, výměna strážce dárky nezrychlí.
+  Lékárničku, vitamíny i teplý kámen jde od 11. 12. 2026 koupit i v Tržnici za 80 peříček (oddíl 43); talent tím neztrácí smysl,
+  dárek je zdarma.
 - **Znamení** (`SIGNS`, `c.zn`, jen ozdoba): prvorozený, jubilant (10., 25., 50., 100. tvor), sváteční (24.–26. 12., Silvestr, Velký
   pátek až Velikonoční pondělí), **úplněk** (okamžik úplňku podle Meeuse, kap. 49, na minuty, převedený na pražský den včetně letního
   času; `isFullMoon`), náhodné ze semínka hvězdné pírko (3 %) a leváček (5 %). Ustálí se při vylíhnutí. Úplňkový tvor v noci jemně svítí.
