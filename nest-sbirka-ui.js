@@ -17,8 +17,8 @@
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
             render, tradeApi
         } = ctl;
-        // Album sbírky (nest-album.js, nest-binder.js): skutečné sběratelské album, v kapsách karty tvorů hráče (hnízda, les,
-        // vzpomínky) v jejich stylu a póze; klepnutí kartu vyjme a zvětší, Karta otevře okno karty (sdílení, styly, leštění).
+        // Album sbírky (nest-album.js, nest-binder.js): skutečné sběratelské album, v kapsách karty tvorů hráče (hnízda, les; karty
+        // vzpomínek jen ve Vzpomínkách) v jejich stylu a póze; klepnutí kartu vyjme a zvětší, Karta otevře okno karty (sdílení, styly, leštění).
         // Oddíl 35: kožené album přes celou výšku okna, záložky alb, přeskládání karet přetažením a vlastní alba.
         let albumPage = { sbirka: 0, styly: 0, balicky: 0 };
         // Klíč mezipaměti karty = otisk dat, ze kterých se karta kreslí (Nest.cardData), a styl: karta se překreslí, jen když se na ní
@@ -502,9 +502,11 @@
             const styleId = Card.styleOf(data, wanted);
             const style = Card.CARD_STYLES[styleId];
             const name = data.name;
+            // Karta vzpomínky (okno Vzpomínky, Album.memoryCard): jen ke čtení, bez šancí, leštění a ukládání karty fáze; Styly jen ukážou
+            const memo = state.c[id].w === 'memory';
             // Karta fáze (oddíl 30): mladý tvor si v každém věku může jednou uložit kartu
             const phase = view && !view.has ? Nest.phaseCardInfo(state, id) : null;
-            const phaseRow = !phase || !phase.kind ? '' : phase.have
+            const phaseRow = !phase || !phase.kind || (memo && !phase.have) ? '' : phase.have
                 ? `<button type="button" data-card-do="phase-open" data-phase-kind="${esc(phase.kind)}" class="${BTN_SOFT} w-full"><i data-lucide="layers" class="h-4 w-4"></i>Ukázat kartu: ${esc(phase.name)}</button>`
                 // Od AUTO_PHASE_FROM se karta uloží sama těsně před dorostením (nest.js autoPhaseCard), tlačítko jen dřív
                 : today() >= Nest.AUTO_PHASE_FROM ? `<p data-phase-help class="hn-ink-2 text-center text-[11.5px] font-semibold leading-snug">${esc(`Karta ${phase.name.toLowerCase()} se uloží sama těsně předtím, než doroste.`)}</p>`
@@ -519,7 +521,11 @@
                         <button type="button" data-card-do="save" disabled class="${BTN_SOFT}"><i data-lucide="download" class="h-4 w-4"></i>Stáhnout</button>
                         <button type="button" data-card-do="share" disabled class="${BTN}"><i data-lucide="share-2" class="h-4 w-4"></i>Sdílet</button>
                     </div>
-                    ${view && view.has ? `<div class="grid w-full grid-cols-3 gap-1.5">
+                    ${memo ? `${phaseRow}<p data-card-memory class="hn-ink-2 text-center text-[11.5px] font-semibold leading-snug">${esc(`Vzpomínka · ${memoryWhen(state.c[id])}`)}</p>
+                    <div class="grid w-full ${view && view.has ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                        <button type="button" data-card-do="memories" class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Vzpomínky</button>
+                        ${view && view.has ? `<button type="button" data-card-do="styles" class="${BTN_SOFT}"><i data-lucide="layers" class="h-4 w-4"></i>Styly ${view.owned.length}</button>` : ''}
+                    </div>` : view && view.has ? `<div class="grid w-full grid-cols-3 gap-1.5">
                         <button type="button" data-card-do="odds" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="dices" class="h-4 w-4"></i>Šance</button>
                         <button type="button" data-card-do="styles" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="layers" class="h-4 w-4"></i>Styly ${view.owned.length}</button>
                         <button type="button" data-card-do="polish" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="sparkles" class="h-4 w-4"></i>Vyleštit</button>
@@ -528,8 +534,10 @@
                 const button = event.target.closest('[data-card-do]');
                 if (!button) return;
                 const act = button.dataset.cardDo;
-                if (act === 'phase-save') { savePhase(id); return; }
+                if (act === 'memories') { openMemories(); return; }
+                if (act === 'phase-save') { if (!memo) savePhase(id); return; }
                 if (act === 'phase-open') { openExtraCard(id, button.dataset.phaseKind); return; }
+                if (memo && (act === 'odds' || act === 'polish')) return;
                 if (act === 'odds') { openOdds(id); return; }
                 if (act === 'styles') { openStyles(id); return; }
                 if (act === 'polish') { openPolish(id); return; }
@@ -575,25 +583,28 @@
             const style = Card.CARD_STYLES[ev.style];
             const c = state.c[id];
             const who = kind === 'e' ? data.name : `${data.name}, ${ev.phaseName.toLowerCase()}`;
+            const memo = Boolean(c) && c.w === 'memory';
             const born = kind === 'e' && data.born ? `<p data-card-born class="hn-ink text-center text-[12px] font-bold leading-snug">${esc(`${data.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${data.born.name}. Karta zůstává jako památka.`)}</p>` : '';
             const overlay = dialog(extraTitle(ev), `
                 <div data-nest-card="${esc(style.id)}" data-card-kind="${esc(kind)}" class="flex flex-col items-center gap-2">
                     <div data-card-box class="hn-panel relative flex aspect-[5/7] h-[min(48vh,24rem)] items-center justify-center overflow-hidden hn-card-corners short:h-[min(42vh,21rem)]"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
                     <p class="hn-ink-2 flex flex-wrap items-center justify-center gap-1.5 text-center text-[11.5px] font-bold leading-snug">${CardsUi.chip(style.rarity)}<span>${esc(style.name)} · ${esc(who)}</span></p>
-                    ${born}
-                    <div class="grid w-full grid-cols-3 gap-1.5">
+                    ${born}${memo ? `<p data-card-memory class="hn-ink-2 text-center text-[11.5px] font-semibold leading-snug">${esc(`Vzpomínka · ${memoryWhen(c)}`)}</p>` : ''}
+                    <div class="grid w-full ${memo ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5">
                         <button type="button" data-card-do="save" disabled class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="download" class="h-4 w-4"></i>Stáhnout</button>
                         <button type="button" data-card-do="share" disabled class="${BTN} !px-1 !text-[12.5px]"><i data-lucide="share-2" class="h-4 w-4"></i>Sdílet</button>
-                        <button type="button" data-card-do="odds" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="dices" class="h-4 w-4"></i>Šance</button>
+                        ${memo ? '' : `<button type="button" data-card-do="odds" class="${BTN_SOFT} !px-1 !text-[12.5px]"><i data-lucide="dices" class="h-4 w-4"></i>Šance</button>`}
                     </div>
                     <div class="grid w-full ${c && c.hatched && c.sp ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">
-                        <button type="button" data-card-do="polish" class="${BTN_SOFT}"><i data-lucide="sparkles" class="h-4 w-4"></i>Vyleštit</button>
+                        ${memo ? `<button type="button" data-card-do="memories" class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Vzpomínky</button>` : `<button type="button" data-card-do="polish" class="${BTN_SOFT}"><i data-lucide="sparkles" class="h-4 w-4"></i>Vyleštit</button>`}
                         ${c && c.hatched && c.sp ? `<button type="button" data-card-do="main" class="${BTN_SOFT}"><i data-lucide="layers" class="h-4 w-4"></i>Karta tvora</button>` : ''}
                     </div>
                 </div>`, async (event) => {
                 const button = event.target.closest('[data-card-do]');
                 if (!button) return;
                 const act = button.dataset.cardDo;
+                if (act === 'memories') { openMemories(); return; }
+                if (memo && (act === 'odds' || act === 'polish')) return;
                 if (act === 'odds') { openOdds(id, kind); return; }
                 if (act === 'main') { showCard(id); return; }
                 if (act === 'polish') { openPolish(id, '', kind); return; }
@@ -615,6 +626,13 @@
         const openStyles = (id) => {
             const view = Nest.cardView(load(), id, today());
             if (!view || !view.has) return;
+            // Karta vzpomínky: styly jen ke čtení, bez nasazení a výměny
+            if (load().c[id].w === 'memory') {
+                dialog('Styly karty', `${CardsUi.stylesHtml(view, Card.CARD_STYLES, true)}<button type="button" data-styles-back class="${BTN_SOFT} mt-2 w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button>`, (event) => {
+                    if (event.target.closest('[data-styles-back]')) showCard(id);
+                });
+                return;
+            }
             // Oddíl 33b: Vyměnit kartu (jen se zapnutými výměnami; tvor si nechá aspoň jednu kartu)
             const swap = tradeApi() && tradeApi().cardOffer ? `<button type="button" data-styles-trade ${view.owned.length > 1 ? '' : 'disabled'} class="${BTN_SOFT} w-full"><i data-lucide="repeat" class="h-4 w-4"></i>Vyměnit kartu${view.owned.length > 1 ? '' : ': poslední nejde'}</button>` : '';
             dialog('Styly karty', `${CardsUi.stylesHtml(view, Card.CARD_STYLES)}<div class="mt-2 grid ${swap ? 'grid-cols-2' : 'grid-cols-1'} gap-2">${swap}<button type="button" data-styles-back class="${BTN_SOFT} w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button></div>`, (event) => {
@@ -855,14 +873,35 @@
                 if (!openReveal(pick, { lux: la.key })) deps.closeDialog();
             }));
         };
+        // Vzpomínky (Soví les): vypuštění, odlet, předání a vychladlá vejce. Dlaždice vlastního vypuštěného či odletěného tvora (a vejce
+        // s kartou) otevře jeho kartu jen ke čtení (Album.memoryCard, přání hráče 11. 12. 2026: v Albu sbírky karty vzpomínek nejsou);
+        // předaný tvor odnesl karty s sebou, jeho dlaždice se neotvírá
+        const MEMORY_END = { flown: 'Odletěla do lesa', cooled: 'Vejce zchladlo', given: 'V dobrých rukou', wild: 'V divočině', gift: 'Darováno', trade: 'Vyměněno', sold: 'Prodáno', burza: 'Na burze' };
+        const memoryWhen = (c) => `${c.end === 'flown' ? fem(c, 'Odletěla do lesa', 'Odletěl do lesa') : c.end === 'gift' && c.kd ? `Darováno: ${c.kd}` : c.end === 'trade' && c.kd ? `Výměna: ${c.kd}` : c.end === 'sold' && c.kd ? `Prodáno: ${c.kd}` : MEMORY_END[c.end] || ''}${c.endDay ? ` · ${shortDate(c.endDay)}` : ''}`;
+        const memoryHint = (state, ids) => {
+            const can = ids.some(id => Album.memoryCard(state.c[id]));
+            const gone = ids.some(id => state.c[id].hatched && ['given', 'gift', 'trade', 'sold', 'burza'].includes(state.c[id].end));
+            const text = [can ? 'Klepni na vzpomínku s kartou a karta se ukáže.' : '', gone ? 'Předaní tvorové si karty odnesli s sebou.' : ''].filter(Boolean).join(' ');
+            return text ? `<p data-memories-hint class="hn-ink-2 mt-2 text-[11.5px] font-semibold leading-snug">${text}</p>` : '';
+        };
         const openMemories = () => {
             const state = load();
             const ids = Nest.memories(state);
-            const END = { flown: 'Odletěla do lesa', cooled: 'Vejce zchladlo', given: 'V dobrých rukou', wild: 'V divočině', gift: 'Darováno', trade: 'Vyměněno', sold: 'Prodáno', burza: 'Na burze' };
-            dialog('Vzpomínky', ids.length ? `<div class="grid grid-cols-3 gap-2">${ids.slice(0, 60).map(id => {
+            const TILE = 'hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center';
+            dialog('Vzpomínky', ids.length ? `<div data-memories class="grid grid-cols-3 gap-2">${ids.slice(0, 60).map(id => {
                 const c = state.c[id];
-                return `<div class="hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center">${thumb(c, 'h-12 w-12 grayscale opacity-80')}<span class="hn-ink block w-full wrap-anywhere text-[11px] font-black leading-tight">${esc(c.hatched ? c.name : 'Vejce')}</span><span class="hn-ink-2 block w-full text-[10px] font-semibold leading-tight">${c.end === 'flown' ? fem(c, 'Odletěla do lesa', 'Odletěl do lesa') : c.end === 'gift' && c.kd ? `Darováno: ${esc(c.kd)}` : c.end === 'trade' && c.kd ? `Výměna: ${esc(c.kd)}` : c.end === 'sold' && c.kd ? `Prodáno: ${esc(c.kd)}` : END[c.end] || ''}${c.endDay ? ` · ${shortDate(c.endDay)}` : ''}</span></div>`;
-            }).join('')}</div>` : '<p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zatím tu nic není.</p>', null);
+                const name = c.hatched ? c.name : 'Vejce';
+                const kind = Album.memoryCard(c);
+                const inner = `${thumb(c, 'h-12 w-12 grayscale opacity-80')}<span class="hn-ink block w-full wrap-anywhere text-[11px] font-black leading-tight">${esc(name)}</span><span class="hn-ink-2 block w-full text-[10px] font-semibold leading-tight">${esc(memoryWhen(c))}</span>`;
+                return kind
+                    ? `<button type="button" data-memory-open="${esc(id)}" data-memory-kind="${kind}" aria-label="${esc(`${name}: ${memoryWhen(c)} – ukázat ${kind === 'e' ? 'kartu vejce' : 'kartu'}`)}" class="${TILE} hn-memory-tile relative"><i data-lucide="layers" class="hn-accent absolute right-1 top-1 h-3.5 w-3.5" aria-hidden="true"></i>${inner}</button>`
+                    : `<div data-memory="${esc(id)}" class="${TILE}">${inner}</div>`;
+            }).join('')}</div>${memoryHint(state, ids.slice(0, 60))}` : '<p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zatím tu nic není.</p>', (event) => {
+                const tile = event.target.closest('[data-memory-open]');
+                if (!tile) return;
+                const id = tile.dataset.memoryOpen;
+                if (tile.dataset.memoryKind === 'e') openExtraCard(id, 'e'); else openCard(id);
+            });
         };
 
 
