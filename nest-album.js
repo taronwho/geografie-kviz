@@ -83,12 +83,19 @@
             <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám s barevnými formami (puštík, výreček, sova pálená, puštík bělavý) trochu postrčí formu Kaštanová, Maková a Oříšková.</p>`;
     };
     // Okno Album sbírky jako skutečné sběratelské album (oddíl 24, přání hráče 1. 12. 2026, nest-binder.js): v kapsách listů jsou
-    // skutečné karty tvorů hráče v jejich stylu a póze. Jen to, co hráč má nebo měl (hnízda, pak Soví les, pak vzpomínky, i vypuštění);
-    // neobjevené druhy ani barvy se neukazují ani nepočítají (žádné siluety, žádné „X z Y“), aby každé líhnutí a každá dospělost
-    // zůstaly překvapením (přání hráče 30. 11. 2026). Počítadlo Objeveno = druhy a barvy, které už u hráče vyrostly.
+    // skutečné karty tvorů hráče v jejich stylu a póze. Jen tvorové, které hráč má (hnízda, pak Soví les); karty tvorů ve Vzpomínkách
+    // (vypuštění, odlet, předání) v albu nejsou, vlastní vypuštěné a odletěné jdou rozkliknout ve Vzpomínkách (přání hráče 11. 12. 2026,
+    // memoryCard). Neobjevené druhy ani barvy se neukazují ani nepočítají (žádné siluety, žádné „X z Y“), aby každé líhnutí a každá
+    // dospělost zůstaly překvapením (přání hráče 30. 11. 2026). Počítadlo Objeveno = druhy a barvy, které už u hráče vyrostly (zůstávají
+    // i po odchodu tvora).
     const Cards = Nest.Cards;
-    const GROUP_NAMES = ['V hnízdě', 'V Sovím lese', 'Vzpomínky'];
-    const groupOf = (c) => (!c || !c.hatched || !c.sp ? -1 : Nest.inHome(c) || c.w === 'wait' ? 0 : c.w === 'forest' ? 1 : c.w === 'memory' ? 2 : -1);
+    const GROUP_NAMES = ['V hnízdě', 'V Sovím lese'];
+    const groupOf = (c) => (!c || !c.hatched || !c.sp ? -1 : Nest.inHome(c) || c.w === 'wait' ? 0 : c.w === 'forest' ? 1 : -1);
+    // Karta vzpomínky (okno Vzpomínky): 'd' karta tvora, 'e' karta vejce, '' žádná. Jen vlastní tvor, který odletěl nebo byl vypuštěn
+    // do divočiny, a vychladlé vejce s kartou; tvor předaný jinému hráči (dar, výměna, Burza) či do dobrých rukou v Tržnici odnesl
+    // své karty s sebou, takže se neotvírá.
+    const MEMORY_KEEPS = ['flown', 'wild', 'cooled'];
+    const memoryCard = (c) => (!c || c.w !== 'memory' || !MEMORY_KEEPS.includes(c.end) ? '' : c.hatched && c.sp ? 'd' : !c.hatched && c.ke && c.ke.e ? 'e' : '');
     // Styl, který karta tvora nosí (stejně jako nest-card.js styleOf bez přání): nasazený, u mláděte náhled, jinak výchozí podle vzácnosti
     const cardStyle = (c, id) => {
         if (Cards.isStyle(c.card)) return c.card;
@@ -97,9 +104,9 @@
         return Cards.legacyStyle(Nest.SPECIES[c.sp].tier, col);
     };
     // Karty v albu v pořadí kapes: { id, ck, style, tier, group }. Karty jednoho tvora leží u sebe jako řada vývoje (oddíl 30): karta
-    // vejce, karty fází (holátko až dospívající) a nakonec karta tvora. Vejce s kartou, které se ještě nevylíhlo, je ve skupině podle
-    // místa (doma či ve skladu V hnízdě, vychladlé ve Vzpomínkách) za vylíhnutými tvory.
-    const eggGroupOf = (c) => (!c || c.hatched || !c.ke || !c.ke.e ? -1 : c.w === 'memory' ? 2 : 0);
+    // vejce, karty fází (holátko až dospívající) a nakonec karta tvora. Vejce s kartou, které se ještě nevylíhlo (doma či ve skladu),
+    // je V hnízdě za vylíhnutými tvory; vychladlé vejce je jen ve Vzpomínkách.
+    const eggGroupOf = (c) => (!c || c.hatched || !c.ke || !c.ke.e || c.w === 'memory' ? -1 : 0);
     const seriesOf = (state, id) => {
         const c = state.c[id];
         const out = Cards.extraList(c.ke).map(x => { const style = Cards.extraStyle(x); return { id, ck: x.k, style, tier: Cards.tierOf(style) }; });
@@ -109,7 +116,7 @@
     const albumCards = (state) => {
         const order = Nest.hatchOrder(state);
         const eggs = Object.keys(state.c).filter(id => eggGroupOf(state.c[id]) >= 0).sort((a, b) => (state.c[a].got < state.c[b].got ? -1 : state.c[a].got > state.c[b].got ? 1 : a < b ? -1 : 1));
-        return [0, 1, 2].flatMap(g => [...order.filter(id => groupOf(state.c[id]) === g), ...eggs.filter(id => eggGroupOf(state.c[id]) === g)]
+        return [0, 1].flatMap(g => [...order.filter(id => groupOf(state.c[id]) === g), ...eggs.filter(id => eggGroupOf(state.c[id]) === g)]
             .flatMap(id => seriesOf(state, id).map(x => ({ ...x, group: g }))));
     };
     // Dvě záložky alba (přání hráče 6. 12. 2026): Mí tvorové (karty vychovaných tvorů, dosavadní album) a Sbírka karet (karty z balíčků
@@ -165,8 +172,9 @@
         }
         const data = Nest.album(state);
         const cards = orderedCards(state, 'tvorove');
-        const groups = [0, 1, 2].map(g => cards.filter(x => x.group === g).length);
+        const groups = [0, 1].map(g => cards.filter(x => x.group === g).length);
         // Jeden řádek nad albem (ať má album na telefonu co nejvíc místa): počet objevených druhů a barev, kolik karet je odkud
+        // (V hnízdě, V Sovím lese; prázdná skupina se nepíše)
         const head = `<p data-album-groups class="hn-book-count">Objeveno druhů a barev: <b data-album-count class="hn-ink tabular-nums">${data.have}</b>${cards.length ? ` · ${groups.map((n, g) => (n ? `${GROUP_NAMES[g]} ${n}` : '')).filter(Boolean).join(' · ')}` : ''}</p>`;
         return `<div data-nest-album class="flex min-h-0 flex-1 flex-col">${Binder.shellHtml({ kind: 'sbirka', count: cards.length, head, empty: 'Zatím tu nic není. Až se ti vylíhne tvor, jeho karta bude tady.', tabs, menu: MENU_BTN, cover: { title: 'Mí tvorové', sub: SUB, note: cardsWord(cards.length), color: Nest.ALBUM_BUILTIN_COLOR.tvorove } })}</div>`;
     };
@@ -213,6 +221,6 @@
         <button type="button" data-zoom-act="add" class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="plus" class="h-4 w-4"></i>Přidat do alba</button>
         ${custom ? '<button type="button" data-zoom-act="remove" class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="minus" class="h-4 w-4"></i>Vyjmout z alba</button>' : ''}
     </div>`;
-    return { sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsTab, albumHtml, albumCards, albumTabs, ALBUM_TABS, collectionCards, collectionHtml, COLLECTION_EMPTY, CUSTOM_EMPTY, cardStyle, GROUP_NAMES,
+    return { sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsTab, albumHtml, albumCards, albumTabs, ALBUM_TABS, collectionCards, collectionHtml, COLLECTION_EMPTY, CUSTOM_EMPTY, cardStyle, GROUP_NAMES, memoryCard,
         orderedCards, defaultKeys, cardsWord, menuHtml, formHtml, pickHtml, zoomExtraHtml };
 });

@@ -97,12 +97,12 @@
         </div>`;
     };
 
-    // ----- Styly karty: které styly karta má, klepnutím se nasadí -----
-    const stylesHtml = (view, styles) => `<div data-card-styles class="flex flex-col gap-1.5">
-        <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Vyber, jak má karta vypadat.</p>
-        ${view.owned.map(id => `<button type="button" data-wear-style="${esc(id)}" aria-pressed="${id === view.card}" class="hn-panel flex min-h-[2.75rem] w-full items-center gap-2 rounded-2xl px-3 py-1 text-left">
-            ${chip(Cards.tierOf(id))}<span class="hn-ink min-w-0 flex-1 wrap-anywhere text-[13.5px] font-black">${esc(styleName(styles, id))}</span>${id === view.card ? '<i data-lucide="check" class="hn-accent h-4 w-4 shrink-0"></i>' : ''}
-        </button>`).join('')}
+    // ----- Styly karty: které styly karta má, klepnutím se nasadí. ro = karta vzpomínky (okno Vzpomínky): jen ke čtení, nic se nenasadí -----
+    const stylesHtml = (view, styles, ro = false) => `<div data-card-styles${ro ? ' data-styles-ro' : ''} class="flex flex-col gap-1.5">
+        <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${ro ? 'Styly, které karta má. Karta vzpomínky se už nemění.' : 'Vyber, jak má karta vypadat.'}</p>
+        ${view.owned.map(id => `<${ro ? 'div' : `button type="button" data-wear-style="${esc(id)}" aria-pressed="${id === view.card}"`} class="hn-panel flex min-h-[2.75rem] w-full items-center gap-2 rounded-2xl px-3 py-1 text-left">
+            ${chip(Cards.tierOf(id))}<span class="hn-ink min-w-0 flex-1 wrap-anywhere text-[13.5px] font-black">${esc(styleName(styles, id))}</span>${id === view.card ? `<i data-lucide="check" class="hn-accent h-4 w-4 shrink-0"${ro ? ' aria-label="Nasazený styl"' : ''}></i>` : ''}
+        </${ro ? 'div' : 'button'}>`).join('')}
     </div>`;
 
     // ----- Leštění o stupeň: co leštění udělá, co je potřeba, úkol, tři styly na výběr (náhledy dokreslí nest-ui.js) a proč zatím nejde.

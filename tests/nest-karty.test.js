@@ -587,6 +587,51 @@ test('album: karty jednoho tvora u sebe jako řada vývoje (vejce, fáze, dospě
     assert.equal(cards[1].group, 1, 'řada dospělého v lese');
 });
 
+test('vzpomínka není v albu, otevře se ze Vzpomínek: karty jen u vypuštěných a odletěných, předané odešly s tvorem, vlastní alba je skryjí', () => {
+    const Album = require('../nest-album.js');
+    const ke = { e: { d: ago(90), s: 'mechove', t: 'obycejna', v: 1 } };
+    const s = Nest.parse(base({
+        zije: adult('sycek', { hatched: ago(50), ke }),
+        divo: adult('kalous', { w: 'memory', end: 'wild', endDay: ago(2), ke }),
+        odlet: adult('pustik', { w: 'memory', end: 'flown', endDay: ago(3) }),
+        dar: adult('dracek', { w: 'memory', end: 'gift', endDay: ago(4), kd: 'Bobík' }),
+        vymena: adult('raptor', { w: 'memory', end: 'trade', endDay: ago(4) }),
+        prodej: adult('vyr', { w: 'memory', end: 'sold', endDay: ago(4) }),
+        burza: adult('sycek', { w: 'memory', end: 'burza', endDay: ago(4) }),
+        trh: { ...adult('sycek', { w: 'memory', end: 'given', endDay: ago(5) }), gn: 20, adult: '' },
+        studene: egg('ovalne-kropenate', { w: 'memory', end: 'cooled', endDay: ago(6), ke: { e: { d: ago(9), s: 'snezne', t: 'neobvykla', v: 1 } } }),
+        bezkarty: egg('ovalne-hladke', { w: 'memory', end: 'cooled', endDay: ago(6) })
+    }));
+    // Mí tvorové: jen živý tvor (karta vejce a karta tvora), žádná vzpomínka; řádek nad albem bez Vzpomínek
+    assert.deepEqual(Album.albumCards(s).map(x => `${x.id}${x.ck ? `|${x.ck}` : ''}`), ['zije|e', 'zije']);
+    assert.deepEqual(Album.orderedCards(s, 'tvorove').map(x => x.ak), ['t:zije:e', 't:zije']);
+    assert.doesNotMatch(Album.albumHtml(s), /Vzpomínky/);
+    assert.match(Album.albumHtml(s), /V Sovím lese 2/);
+    // Ve Vzpomínkách se otevře karta jen vlastního vypuštěného či odletěného tvora a vychladlého vejce s kartou
+    const kinds = Object.fromEntries(Object.keys(s.c).map(id => [id, Album.memoryCard(s.c[id])]));
+    assert.deepEqual(kinds, { zije: '', divo: 'd', odlet: 'd', dar: '', vymena: '', prodej: '', burza: '', trh: '', studene: 'e', bezkarty: '' });
+    assert.ok(Nest.cardData(s, 'divo', DAY), 'karta vypuštěného tvora jde nakreslit');
+    assert.ok(Nest.cardData(s, 'studene', DAY, 'e'), 'karta vychladlého vejce jde nakreslit');
+    // Vlastní album: karta tvora, který pak odejde do vzpomínek, se skryje, data zůstanou; karta vzpomínky se do alba přidat nedá
+    let st = Nest.createAlbum(s, 'Moje', 'zelena', 10);
+    const id = st.id;
+    st = Nest.albumCard(st.state, id, 't:zije', true, 11).state;
+    const away = Nest.parse({ ...st, c: { ...st.c, zije: { ...st.c.zije, w: 'memory', end: 'wild', endDay: DAY } } });
+    assert.deepEqual(Album.orderedCards(away, id), [], 'karta vzpomínky se ve vlastním albu neukazuje');
+    assert.deepEqual(away.ab.v[id].k, ['t:zije'], 'klíč karty v datech zůstává');
+    assert.equal(Nest.albumCard(away, id, 't:divo', true, 12).ok, false);
+    assert.match(Nest.albumCard(away, id, 't:divo', true, 12).reason, /Vzpomínkách/);
+    // Přeskládání vlastního alba skrytý klíč nesmaže; když se tvor vrátí, karta je zpátky
+    const re = Nest.setAlbumOrder(away, id, [], 13).state;
+    assert.deepEqual(re.ab.v[id].k, ['t:zije']);
+    const back = Nest.parse({ ...re, c: { ...re.c, zije: { ...re.c.zije, w: 'forest', end: '', endDay: '' } } });
+    assert.deepEqual(Album.orderedCards(back, id).map(x => x.ak), ['t:zije']);
+    // Karta vzpomínky se už nemění: nenasadí se jiný styl ani nevyleští
+    const worn = Nest.parse(base({ m: adult('kalous', { w: 'memory', end: 'wild', endDay: ago(2), card: 'list', kr: { r: [{ k: 'd', d: ago(13), s: 'list', t: 'obycejna' }], s: { list: ago(13), les: ago(13) }, v: 1 } }) }));
+    assert.equal(Nest.wearCard(worn, 'm', 'les').ok, false);
+    assert.equal(Nest.polishCard(worn, 'm', 'les', DAY).ok, false);
+});
+
 test('vaječné styly: 28 stylů od Obyčejné po Luxusní, karta vejce losuje asi z 90 % z nich, šance a pojistka jako u ostatních karet', () => {
     // Rozšíření 6. 12. 2026: Obyčejná až Legendární po čtyřech, Extrémně, Neuvěřitelně, Mega vzácná a Luxusní po dvou (86–103)
     assert.equal(Cards.EGG_STYLE_IDS.length, 28);
