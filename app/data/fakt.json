@@ -1,14 +1,19 @@
 {
-  "date": "2026-12-11",
-  "year": 1886,
-  "title": "Zrod fotbalové legendy Arsenal",
-  "text": "Přesně před 140 lety odehrál slavný fotbalový klub Arsenal, který se tehdy ještě jmenoval Dial Square, svůj vůbec první zápas v historii. Tento historický debut se uskutečnil v londýnské lokalitě zvané Isle of Dogs. Tímto prvním utkáním na poloostrově obklopeném meandrem řeky Temže odstartovala dlouhá cesta budoucího giganta anglického fotbalu.",
-  "url": "https://cs.wikipedia.org/wiki/Isle_of_Dogs",
-  "page": "Isle of Dogs",
-  "en": "Isle_of_Dogs",
-  "category": "společnost a každodenní život",
+  "date": "2026-12-12",
+  "year": 1979,
+  "title": "ničivé zemětřesení a tsunami v kolumbii",
+  "text": "Přesně před 47 lety zasáhlo oblast nedaleko pobřeží kolumbijského města Tumaco silné zemětřesení o magnitudu 8,2. Tato ničivá událost byla výjimečná tím, že vyvolala obrovskou vlnu tsunami, která způsobila hlavní část škod a ztrát na životech. Nejsmutnějším důsledkem této přírodní katastrofy bylo nejméně 300 lidských obětí.",
+  "url": "https://cs.wikipedia.org/wiki/Tsunami",
+  "page": "Tsunami",
+  "en": "Tsunami",
+  "category": "příroda a objevy",
   "source": "Wikipedie",
   "recent": [
+    {
+      "date": "2026-12-11",
+      "page": "Isle of Dogs",
+      "en": "Isle_of_Dogs"
+    },
     {
       "date": "2026-12-10",
       "page": "First-person shooter",
