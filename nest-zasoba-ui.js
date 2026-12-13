@@ -1,7 +1,8 @@
 // Hnízdo: okno Zásoba ve Víc, část ovladače nest-ui.js (docs/SOVICKA.md oddíly 20 a 43). Přehled všeho, co hráč má; klepnutí na
 // věc ukáže, k čemu je (obrázek, popis z ITEMS.note, kolik jich je, cena v Tržnici) a akci, kde nějaká je: posilovač dát hned,
 // lék a péče otevřou svou záložku pod scénou, babička sova hlídání, ozdoba výzdobu. Přání hráče 11. 12. 2026: „Ať když kliknu na
-// cokoli v zásobě, ukáže se k čemu to je.“
+// cokoli v zásobě, ukáže se k čemu to je.“ U věci s faktem od Mudrlanta (barevné pamlsky, ITEMS.fact) je tu i ten: v bublině po
+// použití se ukáže jen poprvé (Nest.factKey, nap), pak už jen tady (přání hráče 13. 12. 2026).
 // Čisté pomocníky purpose a detail (bez DOMu) jdou testovat v Node; createController v nest-ui.js volá create(ctx). Žádné inline
 // styly (CSP).
 (function (root, factory) {
@@ -35,7 +36,7 @@
         if (item.boost) return 'posily';
         return '';
     };
-    // Okno věci: { id, name, n, tier, text, price (v Tržnici, 0 = nekupuje se), action }. home = co je v hnízdě, odkud hráč přišel:
+    // Okno věci: { id, name, n, tier, text, fact (fakt od Mudrlanta, '' = není), price (v Tržnici, 0 = nekupuje se), action }. home = co je v hnízdě, odkud hráč přišel:
     // { hatched, tabs: id záložek pod scénou } nebo null (prázdné hnízdo). action = { kind, label, tab? } nebo null:
     // boost (posilovač hned, jen ten, který se pro vejce či mládě hodí), tab (Použít: přepne na záložku pod scénou, kde věc je),
     // sit (hlídání), decor (výzdoba)
@@ -51,7 +52,7 @@
             action = { kind: 'tab', tab, label: 'Použít' };
         }
         const sold = Nest.MARKET_ITEMS.includes(id) && (!today || Nest.inSeason(id, today));
-        return { id, name: item.name, n, tier: TIER_LABEL[item.tier] || '', text: purpose(Nest, id), price: sold ? item.price : 0, action };
+        return { id, name: item.name, n, tier: TIER_LABEL[item.tier] || '', text: purpose(Nest, id), fact: item.fact || '', price: sold ? item.price : 0, action };
     };
 
     const create = (ctx) => {
@@ -99,6 +100,7 @@
                         </div>
                     </div>
                     <p data-zasoba-text class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(d.text)}</p>
+                    ${d.fact ? `<p data-zasoba-fact class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span class="font-black">Mudrlant:</span> ${esc(d.fact)}</p>` : ''}
                     <div class="grid ${act ? 'grid-cols-2' : 'grid-cols-1'} gap-2"><button type="button" data-zasoba-back class="${BTN_SOFT}">Zpět</button>${act ? `<button type="button" data-zasoba-act="${act.kind}" data-autofocus class="${BTN}">${esc(act.label)}</button>` : ''}</div>
                 </div>`, (event) => {
                 if (event.target.closest('[data-zasoba-back]')) { openItems(); return; }

@@ -185,9 +185,46 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await tab.waitForFunction(() => /Plameňáci/.test(document.body.textContent));
         const state = await nestState(tab);
         assert.equal(state.c.t1.tr[day], 'krevetky');
+        // Fakt v bublině jen poprvé pro každý druh věci: zapíše se do stavu Hnízda (nap, přes účet)
+        assert.equal(state.nap['fakt:krevetky'], day);
         assert.deepEqual(problems, []);
         await context.close();
     });
+
+    // Přání hráče 13. 12. 2026: fakt od Mudrlanta po pamlsku jen poprvé, pak už jen v Zásobě po klepnutí na věc
+    for (const [viewport, colorScheme] of [VIEWS[0], VIEWS[1]]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`pamlsek podruhé bez bubliny s faktem, fakt v Zásobě (${label})`, async () => {
+            const teen = creature({ gn: 50, adult: '' });
+            const st = seeded(teen);
+            st.nap = { 'fakt:krevetky': ago(3) };
+            const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(st) });
+            await tab.click('#nest-row');
+            await tab.waitForSelector('[data-nest-screen="nest"]');
+            await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+            const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="krevetky"]';
+            await tab.waitForSelector(card);
+            await tab.click(card);
+            await tab.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return s.c.t1.tr && Object.values(s.c.t1.tr).includes('krevetky'); });
+            await tab.waitForTimeout(1500);
+            assert.doesNotMatch(await tab.textContent('body'), /Plameňáci/, 'fakt podruhé nevyskočí');
+            assert.equal((await nestState(tab)).nap['fakt:krevetky'], ago(3));
+            // Zásoba › Krevetková kulička: popis i fakt od Mudrlanta
+            await tab.click('[data-action="nest-menu"]');
+            await tab.waitForSelector('#dialog-overlay [data-menu="items"]');
+            await tab.click('#dialog-overlay [data-menu="items"]');
+            await tab.waitForSelector('#dialog-overlay [data-zasoba-item="krevetky"]');
+            await tab.click('#dialog-overlay [data-zasoba-item="krevetky"]');
+            await tab.waitForSelector('#dialog-overlay [data-zasoba-detail="krevetky"] [data-zasoba-fact]');
+            assert.match(await tab.textContent('#dialog-overlay [data-zasoba-fact]'), /Mudrlant:\s*Plameňáci/);
+            await assertDialogFits(tab, `Zásoba s faktem ${label}`);
+            const tall = await tab.evaluate(() => { const box = document.querySelector('#dialog-overlay [data-zasoba-detail]').closest('[role="dialog"]') || document.querySelector('#dialog-overlay > div'); return box.scrollHeight - box.clientHeight; });
+            assert.ok(tall <= 1, `Zásoba s faktem ${label}: vejde se bez posouvání (${tall})`);
+            await shot(tab, `zasoba-fakt-${viewport.width}-${colorScheme}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
 
     // Barevné formy sov (docs/SOVICKA.md oddíl 27): mladý puštík míří k Rezavé (nádech na scéně, nápověda ve Víc), Kaštanová kulička
     // ji postrčí a Mudrlant poctivě řekne, že formu určují geny; dospělý šedý puštík v lese je v Albu s formou a pravdivou větou

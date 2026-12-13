@@ -6,6 +6,9 @@
 // - 'posilovace': karta K čemu jsou v záložce Posilovače zmizí, jakmile na ni hráč poprvé klepne.
 // - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
 //   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
+// - 'fakt:<klíč>': dlouhý fakt od Mudrlanta v bublině po použití věci (barevný pamlsek, miska s vodou u zvláštních druhů) jen
+//   poprvé pro každý druh věci (klíč z Nest.factKey, např. 'fakt:rasy', 'fakt:sova', 'fakt:voda-tucnak'); pak je popis věci už jen
+//   v Zásobě po klepnutí na věc (nest-zasoba-ui.js). Přání hráče 13. 12. 2026: „Tohle se nemůže objevovat pokaždé.“
 // nest.js volá create(ctx) vedle rodného jména (nest-jmeno.js); výstupy jsou ve veřejném API Nest.*. Čistá logika bez DOMu.
 (function (root, create) {
     if (typeof module === 'object' && module.exports) module.exports = { create };
@@ -15,16 +18,24 @@
     const { activeSit, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
 
     const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza'];
+    // Viděné fakty od Mudrlanta: klíč 'fakt:<druh věci>' (nejvýš FACT_MAX klíčů, ať stav neroste bez konce)
+    const FACT_RE = /^fakt:[a-z0-9-]{1,40}$/;
+    const FACT_MAX = 150;
+    const isHintId = (id) => HINT_IDS.includes(id) || FACT_RE.test(id);
+    const factIds = (raw) => (isObject(raw) ? Object.keys(raw).filter(id => FACT_RE.test(id) && isDay(raw[id])).sort() : []);
 
     // --- Čištění (parse) a sloučení (merge) ---
     const cleanNap = (raw) => {
         const out = {};
-        if (isObject(raw)) for (const id of HINT_IDS) if (isDay(raw[id])) out[id] = raw[id];
+        if (!isObject(raw)) return out;
+        for (const id of HINT_IDS) if (isDay(raw[id])) out[id] = raw[id];
+        for (const id of factIds(raw).slice(0, FACT_MAX)) out[id] = raw[id];
         return out;
     };
     const mergeNap = (a, b) => {
         const out = {};
-        for (const id of HINT_IDS) {
+        const facts = [...new Set([...factIds(a), ...factIds(b)])].sort().slice(0, FACT_MAX);
+        for (const id of [...HINT_IDS, ...facts]) {
             const day = minDay((a || {})[id], (b || {})[id]);
             if (day) out[id] = day;
         }
@@ -35,8 +46,9 @@
     const hintSeen = (state, id) => ((state && state.nap) || {})[id] || '';
     // Zápis „viděno“ (jen poprvé; další zápis nic nemění)
     const seeHint = (input, id, today) => {
-        if (!HINT_IDS.includes(id) || !isDay(today)) return fail(input, 'Neznámá nápověda.');
+        if (!isHintId(id) || !isDay(today)) return fail(input, 'Neznámá nápověda.');
         if (hintSeen(input, id)) return { state: input, ok: false };
+        if (FACT_RE.test(id) && factIds((input && input.nap) || {}).length >= FACT_MAX) return { state: input, ok: false };
         const state = clone(input);
         state.nap = { ...(state.nap || {}), [id]: today };
         return { state, ok: true };
@@ -59,5 +71,5 @@
     // Patří hráči okno Novinka: Burza? (stavová část: ještě ho neviděl a Hnízdo už má; tlačítko Burzy, průvodce a okna hlídá UI)
     const burzaNewsFor = (state) => Boolean(state && !hintSeen(state, 'novinkaBurza') && Object.keys(state.c || {}).length);
 
-    return { HINT_IDS, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor };
+    return { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor };
 });
