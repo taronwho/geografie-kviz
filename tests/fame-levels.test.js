@@ -8,7 +8,11 @@ const load = (topic) => require(path.join(__dirname, '..', 'data', `${topic}.jso
 const floorOf = (size) => size < 8 ? 0 : Math.min(size, Math.max(3, Math.ceil(size * 0.25)));
 // Okruhy bez základní úrovně (scripts/lib/fame-levels.mjs demoteKnown): odborná látka, hrají se jen celé z učení; geologické věky jen pro experty
 const EXPERT_ONLY = { geologie: ['veky'] };
-const NO_BASIC = { geologie: ['veky'] };
+const NO_BASIC = { geologie: ['veky'], vlajky: ['obce-cesko', 'mensi-mesta-cesko'] };
+// Znaky českých míst pod 10 000 obyvatel jsou od 14. 12. 2026 o úroveň výš (build-vlajky.mjs CZ_BASIC_MIN_POPULATION, přání hráče):
+// obce a menší města hlavně pro experty, v okruhu Městské části Prahy víc expertů než jinde a v celém tématu Expert víc než třetina
+const SMALL_PLACES = { vlajky: ['prazske-casti'] };
+const EXPERT_MAX = { vlajky: 0.45 };
 
 test('fame-levels: pořadí známosti, známé, spodní hranice okruhu, experti a horní hranice expertů', async () => {
     const { assignLevels, fameRanks, levelGroups } = await import('../scripts/lib/fame-levels.mjs');
@@ -43,7 +47,7 @@ for (const topic of ['vlajky', 'geologie', 'mytologie', 'technika']) {
         const expert = data.items.filter(item => core.levelOf(item) === 3).length;
         const share = (n) => n / data.items.length;
         assert.ok(share(known) >= 0.2 && share(known) <= 0.36, `${topic}: Základní ${known}/${data.items.length}`);
-        assert.ok(share(expert) >= 0.15 && share(expert) <= 0.32, `${topic}: Expert ${expert}/${data.items.length}`);
+        assert.ok(share(expert) >= 0.15 && share(expert) <= (EXPERT_MAX[topic] || 0.32), `${topic}: Expert ${expert}/${data.items.length}`);
         assert.ok(data.items.every(item => !(item.k === 1 && item.x)), 'známá položka není pro experty');
         for (const collection of data.collections) {
             const members = core.filterItems(data.items, { collection: collection.id });
@@ -53,7 +57,7 @@ for (const topic of ['vlajky', 'geologie', 'mytologie', 'technika']) {
                 assert.equal(members.filter(item => item.k === 1).length, 0, `${collection.id}: bez základní úrovně`);
                 continue;
             }
-            assert.ok(experts <= Math.floor(members.length * 0.45) + 1, `${collection.id}: expertů ${experts}/${members.length}`);
+            if (!(SMALL_PLACES[topic] || []).includes(collection.id)) assert.ok(experts <= Math.floor(members.length * 0.45) + 1, `${collection.id}: expertů ${experts}/${members.length}`);
             // Základní úroveň: v okruhu aspoň pár otázek (kde to známost dovolí, aspoň max(3, 25 %))
             if (members.length >= 8) assert.ok(members.filter(item => item.k === 1).length >= Math.min(3, floorOf(members.length)), `${collection.id}: známých málo`);
         }
