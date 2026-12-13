@@ -561,7 +561,8 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
             await tab.click('#dialog-overlay [data-menu="album"]');
             await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-album-card="tvor"][data-album-ck="f4"]');
             const order = await tab.$$eval('#dialog-overlay [data-pocket]', els => els.slice(0, 2).map(el => `${el.dataset.albumCard}|${el.dataset.albumCk || ''}`));
-            assert.deepEqual(order, ['tvor|f4', 'tvor|']);
+            // Karta tvora mláděte v albu není, dokud ji v dospělosti nedostane (jen odhalené karty, přání hráče 13. 12. 2026)
+            assert.deepEqual(order, ['tvor|f4', 's1|']);
             assert.deepEqual(problems, [], label);
             await context.close();
         });
