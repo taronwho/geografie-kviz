@@ -262,7 +262,7 @@ test('hravé sovy v lese: šance 10/15/20 % podle nejhravějšího, aspoň dva v
     const two = Nest.claimFind(s, day).state;
     const merged = Nest.merge(one.state, two);
     assert.equal(Object.keys(merged.g).filter(k => k.startsWith('nalez|')).length, 1);
-    assert.equal(Nest.balance(merged).items[find.item], Nest.balance(s).items[find.item] + 1 || 1);
+    assert.equal(Nest.balance(merged).items[find.item], (Nest.balance(s).items[find.item] || 0) + 1);
     // Nejhravější najde (při shodě ten, kdo je v lese déle)
     const best = Nest.parse({ ...nest({ forest: { a: { name: 'A', pk: { h: 3 } }, b: { name: 'B', pk: { h: 4 } }, c: { name: 'C', pk: { h: 4 } } } }), seed: 'les-test' });
     let d2 = DAY;

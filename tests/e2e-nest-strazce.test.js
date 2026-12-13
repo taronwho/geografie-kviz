@@ -49,10 +49,17 @@ const seeded = (seed) => ({
     x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: { siska: 2, klubicko: 1 }, better: '' }, me: 'dtest', play: { d: '', n: 0 },
     gd: 'sisa', gdd: Nest.STRAZCE_FROM, tl: ago(1)
 });
+// Stav k včerejšku s už viděnými sběratelskými kartami dospělých (jinak by zprávu strážce přebila zpráva o nových kartách)
+const NOW = Date.parse(`${DAY}T10:00:00Z`);
+const prepared = (seed) => {
+    let state = Nest.settle(Nest.parse(seeded(seed)), ago(1), NOW - 86400000).state;
+    for (const id of Object.keys(state.c)) { const r = Nest.seeCards(state, id); if (r.ok) state = r.state; }
+    return state;
+};
 const SEED = (() => {
     for (let i = 0; i < 2000; i++) {
         const seed = `strazce${i}`;
-        const r = Nest.settle(Nest.parse(seeded(seed)), DAY, Date.parse(`${DAY}T10:00:00Z`));
+        const r = Nest.settle(prepared(seed), DAY, NOW);
         if (r.events.some(e => e.kind === 'strazce-hra') && r.events.some(e => e.kind === 'strazce' && e.what === 'paraziti') && Nest.forestFind(r.state, DAY)) return seed;
     }
     throw new Error('žádné semínko');
@@ -74,7 +81,7 @@ test('Hnízdo oddíl 47: statečný a hravý strážce, hravé sovy v lese', { s
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
             for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-        }, { entries: { 'mudrlant.hnizdo': JSON.stringify(seeded(SEED)) } });
+        }, { entries: { 'mudrlant.hnizdo': JSON.stringify(prepared(SEED)) } });
         await context.route('**/*', route => {
             const url = new URL(route.request().url());
             if (url.origin === origin) return route.fallback();
@@ -101,9 +108,15 @@ test('Hnízdo oddíl 47: statečný a hravý strážce, hravé sovy v lese', { s
     const he = Nest.isMasc(Nest.parse(seeded(SEED)).c.sisa);
     const f = (fe, ma) => (he ? ma : fe);
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, name) }); };
+    // Zpráva zmizí (ať snímek ukáže, co je pod ní)
+    const toastShown = (tab) => tab.waitForFunction(() => { const el = document.getElementById('toast'); return Boolean(el) && getComputedStyle(el).opacity === '1'; });
+    const toastGone = (tab) => tab.waitForFunction(() => { const el = document.getElementById('toast'); return !el || (el.classList.contains('opacity-0') && getComputedStyle(el).opacity === '0'); }, null, { timeout: 15000 });
     const toForest = async (tab) => {
         await tab.click('[data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="sisa"]');
+        // Přechod z hnízda do lesa doběhne (na snímku jen les)
+        await tab.waitForFunction(() => !document.querySelector('[data-nest-screen="nest"]'));
+        await tab.waitForTimeout(400);
     };
     const pickOwl = async (tab, id) => {
         await tab.click(`[data-action="nest-owl"][data-id="${id}"]`);
@@ -124,11 +137,12 @@ test('Hnízdo oddíl 47: statečný a hravý strážce, hravé sovy v lese', { s
             // Zpráva po otevření: zahnala parazity a pohrála si s mládětem (jedna krátká zpráva, žádné okno)
             await tab.waitForFunction(() => /parazity/.test((document.getElementById('toast') || {}).textContent || ''));
             const toast = await tab.textContent('#toast');
-            assert.match(toast, new RegExp(`Šiška ${f('zahnala', 'zahnal')} parazity\\.`));
+            assert.match(toast, new RegExp(`^Šiška ${f('zahnala', 'zahnal')} parazity\\.`), 'nejdřív co strážce zařídil');
             assert.match(toast, new RegExp(`Šiška si s mládětem ${f('pohrála', 'pohrál')}\\.`));
             assert.ok(!/…|\.\.\./.test(toast), toast);
             assert.equal(await tab.$('#dialog-overlay'), null, 'bez okna');
             await assertFits(tab, `${label} hnízdo`);
+            await toastShown(tab);
             await shot(tab, `strazce-zprava-${viewport.width}-${colorScheme}.png`);
             // Nálada je odškrtnutá, karta strážce v záložce; hráč může Náladu splnit i sám
             const nalada = await tab.$('[data-action="nest-tab"][data-tab="nalada"]');
@@ -142,6 +156,7 @@ test('Hnízdo oddíl 47: statečný a hravý strážce, hravé sovy v lese', { s
             await card.click();
             await tab.waitForFunction(() => /Pohrát si můžeš i ty\./.test((document.getElementById('toast') || {}).textContent || ''));
             await assertFits(tab, `${label} Nálada`);
+            await toastGone(tab);
             await shot(tab, `strazce-nalada-${viewport.width}-${colorScheme}.png`);
             // Soví les: obrázek nálezu nad Šiškou, věta pod voliérou
             await toForest(tab);
@@ -154,6 +169,7 @@ test('Hnízdo oddíl 47: statečný a hravý strážce, hravé sovy v lese', { s
             await pickOwl(tab, 'sisa');
             const button = await tab.waitForSelector('[data-forest-card] [data-action="nest-find"]');
             await assertFits(tab, `${label} karta sovy`);
+            await toastGone(tab);
             await shot(tab, `strazce-nalez-${viewport.width}-${colorScheme}.png`);
             const before = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             const find = Nest.forestFind(Nest.parse(before), DAY);
@@ -165,7 +181,8 @@ test('Hnízdo oddíl 47: statečný a hravý strážce, hravé sovy v lese', { s
             assert.equal(await tab.$('[data-action="nest-find"]'), null, 'podruhé už nic');
             const after = Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo'))));
             assert.equal(Object.keys(after.g).filter(k => k.startsWith('nalez|')).length, 1);
-            assert.equal(Nest.balance(after).items[find.item], Nest.balance(Nest.parse(before)).items[find.item] + 1);
+            assert.equal(Nest.balance(after).items[find.item], (Nest.balance(Nest.parse(before)).items[find.item] || 0) + 1);
+            await toastShown(tab);
             await shot(tab, `strazce-nalez-vyzvednuto-${viewport.width}-${colorScheme}.png`);
             assert.deepEqual(problems, []);
             await context.close();

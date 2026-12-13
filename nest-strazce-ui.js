@@ -39,21 +39,19 @@
             : `${n} si teď umí hrát s mládětem${play ? ` ${play}` : ''}!`;
         return guard ? text : `${text} Pomůže, až bude strážcem hnízda.`;
     };
+    // Pořadí: co strážce zařídil, hraní s mládětem, nové dovednosti (za tvora jedna věta)
     const news = (state, events) => {
-        const out = [];
+        const known = events.filter(e => state.c[e.id]);
         const ups = new Map();
-        for (const e of events) {
-            const c = state.c[e.id];
-            if (!c) continue;
-            if (e.kind === 'strazce') out.push(guardText(c, e.what));
-            else if (e.kind === 'strazce-hra') out.push(playText(c, (e.kids || []).length));
-            else if (e.kind === 'strazce-up') {
-                const up = ups.get(e.id) || { keys: [], guard: false };
-                ups.set(e.id, { keys: [...up.keys, ...(e.keys || [])], guard: up.guard || Boolean(e.guard) });
-            }
+        for (const e of known.filter(x => x.kind === 'strazce-up')) {
+            const up = ups.get(e.id) || { keys: [], guard: false };
+            ups.set(e.id, { keys: [...up.keys, ...(e.keys || [])], guard: up.guard || Boolean(e.guard) });
         }
-        for (const [id, up] of ups) out.push(skillUpText(state.c[id], up.keys, up.guard));
-        return out;
+        return [
+            ...known.filter(e => e.kind === 'strazce').map(e => guardText(state.c[e.id], e.what)),
+            ...known.filter(e => e.kind === 'strazce-hra').map(e => playText(state.c[e.id], (e.kids || []).length)),
+            ...[...ups].map(([id, up]) => skillUpText(state.c[id], up.keys, up.guard))
+        ];
     };
 
     // --- Záložka Nálada: dnes si s mládětem pohrál strážce ---
