@@ -62,31 +62,38 @@ test('Brazilský real před pravidlem: úvod je nečitelný, popis z Wikidat, fa
     assert.ok(before.plan.hints.some(hint => hint.kind === 'facts' && hint.label === 'čísla a fakta'));
 });
 
-test('Brazilský real po pravidle: fakta z pozdější nápovědy hned, možnosti stejné', () => {
+// Od 14. 12. se nečitelný úvod zkusí znovu s mírnějším posouzením (zakrytý podmět věty se do čitelnosti nepočítá, tests/popis-necitelny-uvod.test.js):
+// úvod Brazilského realu má pak čitelný popis z článku; skoro prázdný popis z Wikidat zůstane, když se Wikipedie nenačte
+test('Brazilský real po pravidle: popis je čitelný úvod článku, fakta zůstanou nápovědou, možnosti stejné', () => {
     const before = compose({ legacyScant: true });
     const after = compose();
-    assert.equal(after.rescue, 'facts');
-    assert.ok(after.plan.leadFacts.length >= 3);
-    assert.deepEqual(factLabels(after), ['Kontinent', 'Od roku', 'Kód ISO']);
-    assert.ok(!after.plan.hints.some(hint => hint.kind === 'facts' && hint.facts.some(fact => fact.label === 'Kód ISO')), 'fakt se v nápovědě neopakuje');
+    assert.equal(after.texts.origin, 'article');
+    assert.equal(after.texts.questionText, '[***] je zákonné platidlo jihoamerického státu [***]. Jeho ISO 4217 kód je [***]. Jedna setina [***] se nazývá centavo.');
+    assert.equal(core.isScantText(after.texts.questionText), false);
+    assert.equal(after.rescue, '');
+    assert.ok(after.plan.hints.some(hint => hint.kind === 'facts'), 'fakta zůstanou nápovědou');
     assert.ok(after.plan.hints.some(hint => hint.kind === 'visual'), 'vlajka státu zůstane nápovědou');
     assert.deepEqual(labels(after), labels(before), 'jen zobrazení: možnosti stejné');
     assert.equal(after.ambiguous, false);
 });
 
-test('bez Wikipedie (popis z Wikidat): stejný popis, stejná fakta hned i stejné možnosti', () => {
-    const withWiki = compose();
+test('bez Wikipedie (popis z Wikidat „Oficiální platidlo v [***].“): fakta z pozdější nápovědy hned, možnosti stejné', () => {
+    const before = compose({ legacyScant: true });
     const without = compose({ fetched: wikidata() });
-    assert.equal(without.texts.questionText, withWiki.texts.questionText);
-    assert.deepEqual(without.plan.leadFacts, withWiki.plan.leadFacts);
-    assert.deepEqual(labels(without), labels(withWiki));
+    assert.equal(without.texts.questionText, 'Oficiální platidlo v [***].');
     assert.equal(without.rescue, 'facts');
+    assert.ok(without.plan.leadFacts.length >= 3);
+    assert.deepEqual(factLabels(without), ['Kontinent', 'Od roku', 'Kód ISO']);
+    assert.ok(!without.plan.hints.some(hint => hint.kind === 'facts' && hint.facts.some(fact => fact.label === 'Kód ISO')), 'fakt se v nápovědě neopakuje');
+    assert.ok(without.plan.hints.some(hint => hint.kind === 'visual'), 'vlajka státu zůstane nápovědou');
+    assert.deepEqual(labels(without), labels(before));
+    assert.equal(without.ambiguous, false);
 });
 
 test('nic k doplnění (položka bez dalších faktů): rescue none, trénink otázku vymění', () => {
     const item = { ...vlajky.byId.get(REAL), f: { from: 1994 } };
     const ctx = { ...vlajky, byId: new Map([...vlajky.byId, [REAL, item]]) };
-    const after = compose({ ctx, item, describeVisual: () => null });
+    const after = compose({ ctx, item, describeVisual: () => null, fetched: wikidata() });
     assert.equal(after.rescue, 'none');
     assert.ok(after.plan.leadFacts.length < 3);
     assert.equal(core.roundWeakness({ thin: after.plan.thin, rescue: after.rescue }), 3);

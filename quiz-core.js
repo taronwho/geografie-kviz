@@ -577,6 +577,10 @@
         const marks = maskCount(text);
         return marks >= maxMasks || (marks >= 2 && censoredShare(text) > MAX_READABLE_MASK_SHARE);
     };
+    // Čitelnost se zakrytím loose (od SCANT_TEXT_FROM; buildQuestionTexts looseChoices): zakrytý podmět na začátku věty („[***] je …“) je
+    // běžný a smysl věty nebere, do počtu zakrytých míst se nepočítá („[***] může být vyvoláno změnami elektrického [***].“ je čitelná)
+    const SUBJECT_MARK = /(^|[.!?]\s+)\[\*\*\*\](?=\s)/g;
+    const tooManyMasksLoose = (text, maxMasks = MAX_DESCRIPTION_MASKS) => tooManyMasks(String(text || '').replace(SUBJECT_MARK, '$1Podmět'), maxMasks);
     const MIN_PREFIX_WORDS = 5;
     const chooseDescription = (description, more, censor, { maxShare = MAX_CENSORED_SHARE, minWords = 14, startOk = () => true, unreadable = () => false } = {}) => {
         const first = description ? censor(description) : '';
@@ -1140,7 +1144,12 @@
     // olympijské u her) ani slovo, které hráč vidí v otázce či štítku (sonda u „Co je to za sondu nebo přístroj?“), nic nevyřadí
     // a zakryté by z popisu udělalo nesmysl („Disciplína sportovní [***]“, „Vesmírná [***] NASA“)
     const choiceStem = (word) => { const plain = normalizeAnswer(word); return plain.slice(0, Math.max(3, Math.min(5, plain.length - 1))); };
-    const hideOtherChoices = (text, question, ctx, visible = '') => {
+    // loose (od SCANT_TEXT_FROM, jen když by úvod jinak byl nečitelný: buildQuestionTexts looseChoices): u víceslovné možnosti, jejíž
+    // jediné odlišující slovo je úvodní přívlastek (Elektrický vodič), se nezakrývá přívlastek sám („elektrický proud“ možnost nevyřadí
+    // ani odpověď neprozradí), jen celé spojení (elektrických vodičů)
+    const LEADING_ADJECTIVE = /^\p{L}+(?:ý|á|é|í)$/u;
+    const choicePhrase = (words) => new RegExp(`(?<![\\p{L}\\p{N}])${words.map(word => `${escapeRegExp(word.slice(0, Math.max(3, word.length - 2)))}\\p{L}*`).join('\\s+')}(?![\\p{L}\\p{N}])`, 'giu');
+    const hideOtherChoices = (text, question, ctx, visible = '', { loose = false } = {}) => {
         if (!text || question.match) return text;
         if (!ctx.itemNames) ctx.itemNames = new Set(ctx.items.map(other => normalizeAnswer(other.n)));
         const wordsOf = (label) => stripBrackets(String(label || '')).split(/[\s,\-–]+/).filter(word => /[\p{L}\p{N}]/u.test(word));
@@ -1148,15 +1157,23 @@
         for (const choice of question.choices) for (const stem of new Set(wordsOf(choice.label).map(choiceStem))) counts.set(stem, (counts.get(stem) || 0) + 1);
         const shown = new Set(wordsOf(`${question.title || ''} ${visible}`).map(choiceStem));
         const distinct = (word) => /^\d+$/.test(word) || !(counts.get(choiceStem(word)) > 1 || shown.has(choiceStem(word)));
+        const phrases = [];
         const labels = question.choices.filter(choice => !choice.correct && ctx.itemNames.has(normalizeAnswer(choice.label))).map(choice => {
             const words = wordsOf(choice.label);
             // Víceslovná možnost: jen odlišující slova a z nich ne přívlastky malým písmenem (fotbalová, pohybové, česká – možnost
             // nevyřadí); jednoslovná (Kyslík, Vlk) celá
             if (words.length < 2) return choice.label;
-            return words.filter((word, index) => distinct(word) && (index === 0 || !/^\p{Ll}/u.test(word)) && /\p{L}{2,}|\d{3,}/u.test(word)).join(' ');
+            const kept = words.filter((word, index) => distinct(word) && (index === 0 || !/^\p{Ll}/u.test(word)) && /\p{L}{2,}|\d{3,}/u.test(word));
+            if (loose && kept.length === 1 && kept[0] === words[0] && LEADING_ADJECTIVE.test(words[0]) && words.slice(1).every(word => /^\p{Ll}/u.test(word))) {
+                phrases.push(words);
+                return '';
+            }
+            return kept.join(' ');
         }).filter(Boolean);
         const extra = genericWordsOf(ctx);
-        return labels.length ? absorbGenericWords(censorName(text, specificWords(labels, extra)), labels, '[***]', extra).replaceAll('[***]', CHOICE_MARK) : text;
+        const phrased = phrases.reduce((result, words) => result.replace(choicePhrase(words), '[***]'), text);
+        if (!labels.length) return phrased === text ? text : mergeCensored(phrased).replaceAll('[***]', CHOICE_MARK);
+        return absorbGenericWords(censorName(phrased, specificWords(labels, extra)), labels, '[***]', extra).replaceAll('[***]', CHOICE_MARK);
     };
     // Popis bez odpovědi: téma může zakrývat po svém (u otázky na stát stát), jinak se zakryje název položky
     // extraGeneric = obecná slova navíc (druh položky společný všem možnostem, sharedTypeWords); bez něj obecná slova tématu
@@ -1696,7 +1713,7 @@
         const others = byId ? (question.choices || []).filter(choice => !choice.correct).map(choice => byId.get(choice.id)).filter(Boolean) : [];
         return others.every(other => other.ty === type) ? words.map(word => word.toLocaleLowerCase('cs')) : [];
     };
-    const hideAnswer = (text, question, item, ctx, { keep = [], lead = false, aliases = [], type = item.ty } = {}) => {
+    const hideAnswer = (text, question, item, ctx, { keep = [], lead = false, aliases = [], type = item.ty, loose = false } = {}) => {
         if (!text) return '';
         const shown = protectShownName(text, question.showName ? item.n : '');
         const typeWords = sharedTypeWords(item, question, ctx, type);
@@ -1709,7 +1726,7 @@
         const subject = named && lead ? leadSubject(shown.text, [...names, ...aliases], { isGeneric, label }) : null;
         const others = named ? aliasWords([...aliases, ...(subject ? subject.aliases : [])], question.choices, isGeneric) : [];
         const category = (ctx.topic.categories || []).find(entry => entry.key === item.c) || {};
-        const hidden = hideOtherChoices(subject ? subject.text : shown.text, question, ctx, [item.ty, category.one].filter(Boolean).join(' '));
+        const hidden = hideOtherChoices(subject ? subject.text : shown.text, question, ctx, [item.ty, category.one].filter(Boolean).join(' '), { loose });
         const censored = mergeCensored(censorForItem(question.type, hidden, item, ctx, extra).replaceAll(CHOICE_MARK, '[***]'));
         const keepWords = [question.title, question.showName ? item.n : '', item.ty, ...(ctx.topic.keepWords ? ctx.topic.keepWords(question.type, item, ctx) : []), ...keep];
         // Název jen z obecných slov a slov oboru (Chemická syntéza) zakrylo celé zakrytí názvu; po slovech (chemie, chemik) ne
@@ -1742,9 +1759,10 @@
     };
     // extend: false = bez prodloužení obecného popisu (audit jednoznačnosti: stav „před“)
     // short = krátký popis z Wikidat ({ description, fallback: true }), který nahradí nečitelný popis z článku (tooManyMasks)
+    // looseChoices = úvodní přívlastek nesprávné možnosti (Elektrický vodič) se zakryje jen ve spojení celé možnosti (hideOtherChoices loose)
     // rich = otázka ukáže víc z úvodu článku (další věty za popisem, zakryté stejně; RICH_TEXT_*); vrátí i extra = věty úvodu bez zakrytí,
     // které otázka ukázala navíc k popisu (text.description) – výsledek je ukáže celé
-    const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null, rich = true } = {}) => {
+    const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null, rich = true, looseChoices = false } = {}) => {
         if (ctx.topic.withholdText && ctx.topic.withholdText(question.type, item, ctx)) {
             return { text: fetched, questionText: '', moreText: '', origin: 'withheld', extra: [] };
         }
@@ -1758,15 +1776,17 @@
         const aliases = [...parenthesised, ...(subject ? subject.aliases : [])];
         // Úvodní věta je i začátek popisu, který chooseDescription zkrátil (nečitelný zbytek přešel do dalších vět)
         const isLead = (value) => value === fetched.description || (!legacyMasking && Boolean(value) && String(fetched.description || '').startsWith(value));
-        const censorText = (value) => hideAnswer(value, question, item, ctx, { aliases, lead: !fetched.fallback && isLead(value) });
+        // looseChoices: zakrytý podmět věty se do čitelnosti nepočítá (tooManyMasksLoose); krátký popis z Wikidat se posuzuje jako dřív
+        const unreadable = (value, maxMasks) => (looseChoices ? tooManyMasksLoose(value, maxMasks) : tooManyMasks(value, maxMasks));
+        const censorText = (value) => hideAnswer(value, question, item, ctx, { aliases, lead: !fetched.fallback && isLead(value), loose: looseChoices });
         const text = fetched.fallback ? fetched
-            : { ...fetched, ...chooseDescription(fetched.description, fetched.more, censorText, { startOk: sentence => !OUT_OF_CONTEXT.test(sentence), unreadable: (value) => tooManyMasks(value) }) };
+            : { ...fetched, ...chooseDescription(fetched.description, fetched.more, censorText, { startOk: sentence => !OUT_OF_CONTEXT.test(sentence), unreadable: (value) => unreadable(value) }) };
         const leakFree = (value) => leakFreeText(value, question, item, ctx);
         let questionText = leakFree(censorText(text.description));
         let origin = fetched.fallback ? 'fallback' : 'article';
         if (!fetched.fallback && censoredShare(questionText) > MAX_USABLE_CENSORED_SHARE) questionText = '';
         // Nečitelný popis (samé [***]) ani jiné věty úvodu nepomohly: krátký popis z Wikidat, když je čitelný, jinak žádný (otázka je chudá)
-        if (tooManyMasks(questionText)) {
+        if (unreadable(questionText)) {
             const shortText = !fetched.fallback && short && short.description ? leakFree(hideAnswer(short.description, question, item, ctx)) : '';
             questionText = shortText && !tooManyMasks(shortText) ? shortText : '';
             if (shortText && questionText) origin = 'fallback';
@@ -1786,7 +1806,7 @@
             let taken = 0;
             while (taken < Math.min(2, sentences.length)) {
                 const next = leakFree(censorText(sentences[taken]));
-                if (!next || censoredShare(next) > MAX_USABLE_CENSORED_SHARE || `${extended} ${next}`.length > MAX_EXTENDED_LENGTH || tooManyMasks(`${extended} ${next}`)) break;
+                if (!next || censoredShare(next) > MAX_USABLE_CENSORED_SHARE || `${extended} ${next}`.length > MAX_EXTENDED_LENGTH || unreadable(`${extended} ${next}`)) break;
                 extended = `${extended} ${next}`;
                 taken += 1;
                 if (isSpecificText(next)) break;
@@ -1812,7 +1832,7 @@
                 full = full || added >= RICH_TEXT_SENTENCES || `${questionText} ${sentence}`.length > RICH_TEXT_LENGTH;
                 if (full) { left.push(sentence); continue; }
                 const next = stripFactSentences(sentence, facts) === sentence && !(skipped && OUT_OF_CONTEXT.test(sentence)) ? leakFree(censorText(sentence)) : '';
-                if (!next || censoredShare(next) > MAX_USABLE_CENSORED_SHARE || tooManyMasks(next) || `${questionText} ${next}`.length > RICH_TEXT_LENGTH) {
+                if (!next || censoredShare(next) > MAX_USABLE_CENSORED_SHARE || unreadable(next) || `${questionText} ${next}`.length > RICH_TEXT_LENGTH) {
                     skipped = true;
                     left.push(sentence);
                     continue;
@@ -4095,7 +4115,7 @@
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
         const stableText = fallback || { description: item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '', funFacts: [], more: '', fallback: true };
-        const build = (source) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText, rich: unique && !legacyRich });
+        const build = (source, more = {}) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText, rich: unique && !legacyRich, ...more });
         const choiceSource = stableChoices ? stableText : fetched;
         let texts = null;
         let conflict = false;
@@ -4157,8 +4177,20 @@
         }
         });
         texts = build(fetched);
-        // Denní módy: jméno nesprávné možnosti v úvodu z Wikipedie se jen zakryje (možnosti se podle něj neměnily)
-        if (stableChoices && !fixed) {
+        // Nečitelný úvod kvůli přívlastku nesprávné možnosti (od SCANT_TEXT_FROM): „Magnetické pole“ mezi možnostmi s „Elektrickým vodičem“ –
+        // každé „elektrický“ v úvodu zakryté udělalo z vět samé [***] a popis byl krátký popis z Wikidat („Fyzikální veličina.“). Když úvod
+        // z článku nevyšel a popis je skoro prázdný (isScantText: krátký popis z Wikidat, žádný, nebo jediná krátká věta), sestaví se znovu
+        // se zakrytím takového přívlastku jen ve spojení celé možnosti (elektrických vodičů) a bez počítání zakrytého podmětu věty do
+        // čitelnosti (tooManyMasksLoose); odpověď se zakrývá stejně a poslední pojistka (leakFreeText) platí. Použije se, jen když popis
+        // z článku vyjde a skoro prázdný není. Jen zobrazení: možnosti se vybraly výše. Otázky dne před SCANT_TEXT_FROM (legacyScant) jako dřív
+        let loose = false;
+        if (!legacyScant && !fixed && !fetched.fallback && isScantText(texts.questionText)) {
+            const retry = build(fetched, { looseChoices: true });
+            if (retry.origin === 'article' && retry.questionText && !isScantText(retry.questionText)) { texts = retry; loose = true; }
+        }
+        // Denní módy: jméno nesprávné možnosti v úvodu z Wikipedie se jen zakryje (možnosti se podle něj neměnily); u textu se zakrytím
+        // loose i mimo denní módy (možnosti se vybraly podle textu se zakrytím přísnějším)
+        if ((stableChoices || loose) && !fixed) {
             const seen = [texts.questionText, texts.moreText].filter(Boolean).join(' ');
             const named = (question.choices || []).filter(choice => !choice.correct && choiceConflict(choice, { question, item, ctx, text: seen }));
             if (named.length) {
@@ -4231,7 +4263,9 @@
             if (article) plan = { ...plan, definitionOnly: true };
             else ambiguous = true;
         }
-        return { question, special: isSpecial, texts, plan, typeLabel: typeLabelOf(), conflict, ambiguous, swapped, swaps: swapList, converted, leadPhoto, rescue };
+        // looseText = text načtený později (retextRound) smí zakrývat přívlastek nesprávné možnosti jen ve spojení (od SCANT_TEXT_FROM)
+        return { question, special: isSpecial, texts, plan, typeLabel: typeLabelOf(), conflict, ambiguous, swapped, swaps: swapList, converted, leadPhoto, rescue,
+            looseText: !legacyScant && !fixed };
     };
 
     // Jak slabou oporu sestavená otázka má (app.js: výměna kvůli chudému popisu nechá tu s nižším číslem; data = createRoundData):
@@ -4243,10 +4277,16 @@
     // krátký popis z Wikidat; app.js refreshWikiText). Možnosti ani nápovědy se nemění: jméno nesprávné možnosti, na kterou by text
     // ukazoval, se jen zakryje (jako v denních módech), neinformativní popis se neukáže (questionText '') a přísudek se srovná podle
     // většiny možností (od AGREEMENT_FROM). Vrátí texty jako buildQuestionTexts (text, questionText, moreText, origin, extra).
-    const retextRound = ({ item, ctx, question, fetched, rich = true }) => {
+    // loose = otázka od SCANT_TEXT_FROM (composeRound looseText): nečitelný úvod se zkusí znovu se zakrytím přívlastku nesprávné možnosti
+    // jen ve spojení celé možnosti (hideOtherChoices loose)
+    const retextRound = ({ item, ctx, question, fetched, rich = true, loose = false }) => {
         const { topic } = ctx;
         const named = question.type === 'name' && !question.showName && !question.match;
         let texts = buildQuestionTexts(item, ctx, question, fetched, { special: question.type !== 'name', rich });
+        if (loose && !fetched.fallback && isScantText(texts.questionText)) {
+            const retry = buildQuestionTexts(item, ctx, question, fetched, { special: question.type !== 'name', rich, looseChoices: true });
+            if (retry.origin === 'article' && retry.questionText && !isScantText(retry.questionText)) texts = retry;
+        }
         const seen = [texts.questionText, texts.moreText].filter(Boolean).join(' ');
         const wrong = (question.choices || []).filter(choice => !choice.correct && choiceConflict(choice, { question, item, ctx, text: seen }));
         if (wrong.length) {

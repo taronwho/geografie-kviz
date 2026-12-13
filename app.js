@@ -676,7 +676,7 @@
         const unanswered = Boolean(round) && !round.answered;
         let texts = null;
         if (item && data.question) {
-            try { texts = retextRound({ item, ctx, question: data.question, fetched }); } catch (e) { console.error(e); }
+            try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText) }); } catch (e) { console.error(e); }
         }
         const text = texts ? texts.text : fetched;
         const extra = texts ? texts.extra || [] : [];
@@ -905,6 +905,8 @@
             thin,
             // Otázka bez opory a čím se doplnila ('excerpt', 'photo', 'facts'; 'none' = ničím): výměna kvůli chudému popisu (roundWeakness)
             ...(composed.rescue ? { rescue: composed.rescue } : {}),
+            // Text načtený později (refreshWikiText) smí zakrýt přívlastek nesprávné možnosti jen ve spojení (od SCANT_TEXT_FROM)
+            ...(composed.looseText ? { looseText: true } : {}),
             funFacts
         };
     };
