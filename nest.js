@@ -1154,6 +1154,9 @@
     };
     // Fakt od Mudrlanta, když se pamlsek započítal: u sovy poctivě, že formu určují geny
     const treatFact = (itemId, sp) => (isPaintSp(sp) ? PAINT_TREAT_FACTS[sp] || PAINT_TREAT_FACT : isOwlSp(sp) ? OWL_TREAT_FACT : ITEMS[itemId] ? ITEMS[itemId].fact : '');
+    // Klíč viděného faktu (nap, nest-napovedy.js): fakt v bublině jen poprvé pro každý druh věci, pak už jen v Zásobě. U sovy a
+    // pohádkově barevného ptáka je fakt o druhu, ne o věci, proto klíč podle něj; miska s vodou podle druhu (waterOf)
+    const factKey = (itemId, sp) => (itemId === 'voda' ? (has(SPECIES, sp) ? `fakt:voda-${sp}` : '') : isPaintSp(sp) ? `fakt:barva-${has(PAINT_TREAT_FACTS, sp) ? sp : 'ptak'}` : isOwlSp(sp) ? 'fakt:sova' : has(ITEMS, itemId) ? `fakt:${itemId}` : '');
     const COMMON_COLORS = COLOR_IDS.filter(id => COLORS[id].tier === 'bezne');
     // Barva vejce, jak vypadá: super vejce podle obrázku (tone), běžné podle přebarvení
     const eggTone = (eg) => (isSuperEgg(eg) ? EGG_SHAPES[eg.s].tone || 'kremova' : eg.c);
@@ -2083,7 +2086,7 @@
         addDays, cleanName, clone, dayNum, fail, isAdult, isDay, isObject, pragueDayOf: (...args) => pragueDayOf(...args)
     });
     // Jednorázové nápovědy: průvodce Hnízdem a karta K čemu jsou (docs/sovicka/42-tipy-hnizdo.md; nest-napovedy.js)
-    const { HINT_IDS, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor } = Napovedy.create({
+    const { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor } = Napovedy.create({
         activeSit: (...args) => activeSit(...args), clone, fail: (...args) => fail(...args), homeId: (...args) => homeId(...args), isAdult, isDay, isObject, minDay
     });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
@@ -3600,7 +3603,7 @@
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow,
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
-        HINT_IDS, hintSeen, seeHint, guideFor, burzaNewsFor,
+        HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
         sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
@@ -3614,7 +3617,7 @@
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, growStep, markGrown, album, albumKeys, maskArt,
+        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,

@@ -1,6 +1,6 @@
 // Hnízdo: okno s vysvětlením schopnosti (přání hráče 13. 12. 2026, docs/sovicka/45-prani-13-12.md, nest-schopnost-ui.js).
 // V profilu tvora na záložce Schopnosti ťuknutí na Moudrost, Odvahu, Hravost, Pouto i Talent otevře malé okno: jak roste, kde je
-// teď, další krok. Tlačítko Zpět v okně i Zpět v telefonu vrátí do Schopností. Vejde se bez posouvání na 360×640 i 390×780,
+// teď a k čemu, nejvýš tři řádky bez bodů. Tlačítko Zpět v okně i Zpět v telefonu vrátí do Schopností. Vejde se bez posouvání na 360×640 i 390×780,
 // světle i tmavě, bez chyb a porušení CSP. SHOTS_DIR = kam uložit snímky.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -99,7 +99,7 @@ test('Hnízdo: vysvětlení schopnosti v profilu tvora', { skip: !chromium && 'P
                 const title = await tab.textContent('#dialog-title');
                 if (what !== 'talent') assert.match(title || '', new RegExp(Nest.TRAIT_INFO[what].name));
                 const keys = await tab.$$eval('#dialog-overlay [data-skill-row]', els => els.map(el => el.dataset.skillRow));
-                assert.ok(keys.includes('how') && keys.includes('now') && keys.includes('next'), `${what}: ${keys}`);
+                assert.ok(keys.includes('how') && keys.includes('now') && keys.length <= 3, `${what}: ${keys}`);
                 const fit = await fits(tab);
                 assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label} ${what}: vejde se bez posouvání (${JSON.stringify(fit)})`);
                 // Celé okno na obrazovce (tlačítko Zpět vidět)
@@ -120,16 +120,17 @@ test('Hnízdo: vysvětlení schopnosti v profilu tvora', { skip: !chromium && 'P
         });
     }
 
-    await t.test('texty v okně: body dne, dnešní stav a rada podle skutečného stavu', async () => {
+    await t.test('texty v okně: jednoduché věty bez bodů, dnešní poznámka podle skutečného stavu', async () => {
         const { context, tab, problems } = await open();
         await tab.click('#dialog-overlay [data-skill-open="m"]');
         const text = await tab.textContent('#dialog-overlay [data-skill-detail="m"]');
-        assert.match(text, /Zatím vede Moudrost \(4 b\.\)/);
-        assert.match(text, /Správná odpověď ½, dohraná soutěž 5, minihra 3/);
+        assert.match(text, /Roste, když hraješ kvízy nebo trénink a staráš se o ni\./);
+        assert.match(text, /Dnes poroste, až dokončíš péči\./);
+        assert.ok(!/Body dne|Další krok| b\.|½/.test(text), text);
         assert.ok(!/…|\.\.\./.test(text));
         await tab.click('#dialog-overlay [data-skill-back]');
         await tab.click('#dialog-overlay [data-skill-open="p"]');
-        assert.match(await tab.textContent('#dialog-overlay [data-skill-detail="p"]'), /Péče 3 ze 4 bodů\. Do velké péče chybí 1 bod\./);
+        assert.match(await tab.textContent('#dialog-overlay [data-skill-detail="p"]'), /Zvedá Talent a je potřeba k párování\./);
         assert.deepEqual(problems, []);
         await context.close();
     });

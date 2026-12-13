@@ -1,6 +1,6 @@
 // Okno s vysvětlením schopnosti (nest-schopnost-ui.js, docs/sovicka/45-prani-13-12.md): ťuknutí na vlastnost nebo Talent v profilu
-// tvora. Texty z konstant nest.js (žádné vymyšlené hodnoty), krok podle stavu tvora (mládě, dospělý s rolí i bez ní, plná vlastnost),
-// bez „…“ a bez inline stylů; profil má karty ke ťuknutí jen u vlastního tvora, ne v Burze (jen pro čtení).
+// tvora. Nejvýš tři jednoduché řádky bez bodů (jak roste, teď, k čemu), podle stavu tvora (mládě, dospělý s rolí i bez ní, plná
+// vlastnost), bez „…“ a bez inline stylů; profil má karty ke ťuknutí jen u vlastního tvora, ne v Burze (jen pro čtení).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
@@ -19,60 +19,79 @@ const seeded = (c, extra = {}) => ({
 const rows = (state, id, what) => Object.fromEntries(SkillUi.info(state, id, DAY, what).rows.map(r => [r.k, r.text]));
 const allTexts = (state, id) => SkillUi.WHATS.flatMap(w => { const i = SkillUi.info(state, id, DAY, w); return i ? [i.title, i.name, ...i.rows.map(r => `${r.label} ${r.text}`)] : []; });
 
-test('Vysvětlení schopnosti: mládě, jak roste, body dne, kde je teď, dnes a další krok', () => {
+test('Vysvětlení schopnosti: mládě, nejvýš tři řádky, jak roste, teď a k čemu bez bodů', () => {
     const s = seeded({ tvor: young() });
     const sk = Nest.skillsView(s, 'tvor', DAY);
+    for (const what of SkillUi.WHATS) {
+        const i = SkillUi.info(s, 'tvor', DAY, what);
+        assert.ok(i.rows.length <= 3, `${what}: ${i.rows.length} řádků`);
+        for (const r of i.rows) assert.ok(!/ b\.|bod|dílk|½/.test(r.text), `${what}: bez bodů a dílků: ${r.text}`);
+    }
     const m = rows(s, 'tvor', 'm');
-    assert.match(m.how, /Kvízu dne/);
-    assert.equal(m.often, `Správná odpověď ½, dohraná soutěž 5, minihra ${Nest.ACT_POINTS.minihra[1]}, hraní s tvorem ${Nest.ACT_POINTS.hracka[1]}. Ze hry roste denně jen jedna vlastnost, ta s nejvíc body.`);
-    // Teď: pírka a dílky k dalšímu přesně podle Nest.traitProgress
-    assert.ok(m.now.startsWith(`${sk.traits.m} pírka a ${sk.progress.m} z ${Nest.SPARK_COST} dílků k dalšímu.`), m.now);
-    // Dnes: 8 správných odpovědí = 4 body Moudrosti, minihra 3 body Hravosti → vede Moudrost
-    assert.match(m.today, /^Zatím vede Moudrost \(4 b\.\)\. Péče ještě není hotová\.$/);
-    assert.match(rows(s, 'tvor', 'h').today, /^Zatím vede Moudrost \(4 b\.\), Hravost má 3 b\.$/);
-    assert.match(m.next, /Kvíz dne/);
-    assert.match(rows(s, 'tvor', 'o').next, /Bleskovku/);
-    assert.match(rows(s, 'tvor', 'h').next, /minihru dne/);
-    // Pouto: každý POUTO_EVERY. den, velká péče aspoň POUTO_CARE bodů, dnešní body a rada (pomazlit)
+    assert.deepEqual(Object.keys(m), ['how', 'now', 'means']);
+    assert.equal(m.how, 'Roste, když hraješ kvízy nebo trénink a staráš se o ni.');
+    // Teď: postup slovy podle Nest.traitProgress; Moudrost dnes vede v bodech dne, péče ještě není hotová
+    assert.ok(sk.progress.m !== null);
+    assert.match(m.now, /pírk/);
+    assert.match(m.now, / Dnes poroste, až dokončíš péči\.$/);
+    assert.equal(m.means, 'Od 4 pírek občas řekne naučenou větu, když ji pohladíš.');
+    assert.equal(rows(s, 'tvor', 'o').how, 'Roste, když hraješ Bleskovku nebo Přežití a staráš se o ni.');
+    assert.equal(rows(s, 'tvor', 'h').how, 'Roste, když hraješ minihry nebo si s ní hraješ a staráš se o ni.');
+    assert.ok(!/Dnes/.test(rows(s, 'tvor', 'h').now), 'Hravost dnes nevede');
+    // S hotovou péčí: Dnes roste právě tahle
+    const done = seeded({ tvor: young({ grown: [...young().grown, DAY] }) });
+    assert.match(rows(done, 'tvor', 'm').now, / Dnes roste právě tahle\.$/);
     const p = rows(s, 'tvor', 'p');
-    assert.match(p.how, new RegExp(`každý ${Nest.POUTO_EVERY}\\. den`));
-    assert.ok(p.often.startsWith(`Aspoň ${Nest.POUTO_CARE} body za den: mazlení (podrž prst) ${Nest.ACT_POINTS.mazleni[1]}`), p.often);
-    assert.equal(p.today, `Péče 3 ze ${Nest.POUTO_CARE} bodů. Do velké péče chybí 1 bod.`);
-    assert.equal(p.next, 'Pomazli ji: podrž na ní prst.');
-    assert.match(p.means, /3 pírka ★★, 5 pírek ★★★/);
-    // Talent: co dělá, kdy, rytmus podle hvězdiček (TALENT_EVERY), kolik Pouta chybí
+    assert.equal(p.how, 'Roste, když se s ní mazlíš a staráš se o ni.');
+    assert.equal(p.means, 'Zvedá Talent a je potřeba k párování.');
+    // Talent: co dělá, jak roste s Poutem, kolik Pouta chybí k další hvězdičce
     const t = rows(s, 'tvor', 'talent');
-    assert.equal(t.does, Nest.TALENTS.sycek.text);
-    assert.match(t.how, new RegExp(`★ za ${Nest.TALENT_EVERY[1]} dní, ★★ za ${Nest.TALENT_EVERY[2]}, ★★★ za ${Nest.TALENT_EVERY[3]}`));
-    assert.match(t.now, new RegExp(`^Pouto ${sk.traits.p} pírka, do ★★★ chybí ${5 - sk.traits.p} pírka\\.`));
-    assert.match(t.next, /Pouto pak poroste\.$/);
+    assert.deepEqual(Object.keys(t), ['does', 'how', 'now']);
+    assert.equal(t.does, `${Nest.TALENTS.sycek.text} Jen jako strážce hnízda.`);
+    assert.equal(t.how, 'Roste s Poutem, když se s ní mazlíš a staráš se o ni.');
+    const goal = Nest.TALENT_FROM[sk.talent.stars + 1] - sk.traits.p;
+    assert.match(t.now, new RegExp(`^Do další hvězdičky chybí ${goal === 1 ? 'pírko' : `${goal} pírka`} Pouta\\. Víc hvězdiček, častější dárek\\.$`));
 });
 
-test('Vysvětlení schopnosti: dospělý bez role, s rolí, plná vlastnost a talent s pevným rytmem', () => {
+test('Vysvětlení schopnosti: postup k dalšímu pírku slovy', () => {
+    const s = seeded({ tvor: young() });
+    const base = Nest.skillsView(s, 'tvor', DAY);
+    const texts = new Set();
+    for (let k = 0; k < Nest.SPARK_COST * 2; k++) {
+        const st = seeded({ tvor: young({ sb: { m: k, p: 8, h: 4 } }) });
+        const prog = Nest.skillsView(st, 'tvor', DAY).progress.m;
+        if (prog === null) continue;
+        texts.add(rows(st, 'tvor', 'm').now.replace(/ Dnes.*$/, ''));
+    }
+    assert.ok(base.progress);
+    assert.deepEqual([...texts].sort(), ['Další pírko je zhruba z půlky.', 'Další pírko se teprve začíná plnit.', 'Do dalšího pírka zbývá kousek.']);
+});
+
+test('Vysvětlení schopnosti: dospělý bez role, s rolí, plná vlastnost a talent', () => {
     const s = seeded({
         kal: adult('kalous', { name: 'Hůhů', sb: { m: 20, o: 10 } }),
         drak: adult('dracek', { name: 'Uhlík', sb: { o: 60, m: 18, p: 20, h: 8 }, at: 3 }),
         fen: adult('fenix', { name: 'Žár', at: 4, sb: { p: 40 } })
     }, { pt: 'drak', ptd: ago(20) });
-    const ho = (id, st = s) => (Nest.isMasc(st.c[id]) ? 'ho' : 'ji');
+    const fm = (id, f, m) => (Nest.isMasc(s.c[id]) ? m : f);
     const k = rows(s, 'kal', 'm');
-    assert.match(k.how, new RegExp(`jen jako parťák nebo strážce v lese, nejvýš o dílek pírka za ${Nest.ROLE_SPARK_DAYS} dní`));
-    assert.equal(k.next, `Vyber ${ho('kal')} za parťáka nebo strážce.`);
-    assert.ok(!('today' in k), 'dospělý nemá řádek Dnes');
-    assert.match(rows(s, 'kal', 'p').how, /^Pouto dospělého už neroste/);
-    assert.ok(!('next' in rows(s, 'kal', 'p')));
-    assert.equal(rows(s, 'kal', 'talent').next, `Vyber ${ho('kal')} za strážce hnízda.`);
-    // Parťák: roste jednou za ROLE_SPARK_DAYS dní; Odvaha už má plných TRAIT_MAX pírek
-    const d = rows(s, 'drak', 'm');
-    assert.match(d.how, new RegExp(`^Jako parťák dostane dílek pírka nejvýš jednou za ${Nest.ROLE_SPARK_DAYS} dní`));
+    assert.equal(k.how, `${fm('kal', 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce v lese.`);
+    assert.equal(k.now, 'Teď neroste.');
+    assert.ok(!/Dnes/.test(k.now), 'dospělý nemá dnešní poznámku');
+    const kp = rows(s, 'kal', 'p');
+    assert.equal(kp.how, 'Pouto dospělého už neroste.');
+    assert.equal(kp.now, 'Pírka zůstanou, jak jsou.');
+    assert.equal(rows(s, 'kal', 'talent').how, `Roste s Poutem a Pouto ${fm('kal', 'dospělé', 'dospělého')} už neroste.`);
+    // Parťák: roste pomalu ze svých her; Odvaha už má plných TRAIT_MAX pírek
+    assert.equal(rows(s, 'drak', 'm').how, 'Jako parťák roste pomalu, když hraješ kvízy nebo trénink.');
     assert.equal(Nest.skillsView(s, 'drak', DAY).traits.o, Nest.TRAIT_MAX);
-    assert.match(rows(s, 'drak', 'o').now, new RegExp(`Má plných ${Nest.TRAIT_MAX} pírek\\.`));
-    // Fénix: pevný rytmus jednou za měsíc, Pouto dospělého už neroste
+    assert.equal(rows(s, 'drak', 'o').now, 'Má plný počet pírek.');
+    // Fénix: nejvyšší úroveň talentu
     const f = rows(s, 'fen', 'talent');
-    assert.match(f.how, /Dárek nosí pevně jednou za měsíc\.$/);
-    // Dospělý mimo les: pošli do lesa
-    const home = seeded({ kal: adult('kalous', { name: 'Hůhů', w: 'sklad' }) });
-    assert.equal(rows(home, 'kal', 'o').next, `Pošli ${ho('kal', home)} do lesa a vyber za parťáka nebo strážce.`);
+    assert.ok(f.now === 'Má nejvyšší úroveň.' || f.now === 'Hvězdičky zůstanou, jak jsou.', f.now);
+    // Kvočna: talent jen s vejcem doma
+    const hen = seeded({ sl: adult('slepice', { name: 'Kvočna' }) });
+    assert.match(rows(hen, 'sl', 'talent').does, /Jen jako strážce hnízda, když je doma vejce\.$/);
 });
 
 test('Vysvětlení schopnosti: vejce nic, texty bez „…“, HTML bez inline stylů a se Zpět', () => {
