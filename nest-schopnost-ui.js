@@ -127,7 +127,7 @@
         const fixed = Boolean(t.every || t.egg);
         const rows = [];
         const row = (k, icon, label, text) => { if (text) rows.push({ k, icon, label, text }); };
-        row('does', 'gift', 'Co dělá', t.text);
+        row('does', 'sparkles', 'Co dělá', t.text);
         row('when', 'shield', 'Kdy', t.egg ? 'Jen jako dospělý strážce hnízda, když je doma vejce. Dárek přijde do zásoby.'
             : 'Jen jako dospělý strážce hnízda, když je doma mládě nebo vejce. Dárek přijde do zásoby.');
         const every = Nest.TALENT_EVERY;

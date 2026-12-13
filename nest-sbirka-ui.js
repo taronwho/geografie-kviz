@@ -10,6 +10,7 @@
     else root.MudrlantNestSbirkaUi = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    const SkillApi = () => (typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi);
     const create = (ctl) => {
         const {
             Album, Binder, BTN, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
@@ -19,8 +20,9 @@
         } = ctl;
         // Krok okna pro tlačítko Zpět v telefonu (nest-zpet-ui.js): volá se hned po dialog
         const step = (key, reopen) => { if (ctl.step) ctl.step(key, reopen); };
-        // Vysvětlení jedné schopnosti (nest-schopnost-ui.js): ťuknutí na vlastnost nebo Talent v profilu, Zpět vrátí do Schopností
-        const SkillUi = typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi;
+        // Vysvětlení jedné schopnosti (nest-schopnost-ui.js): ťuknutí na vlastnost nebo Talent v profilu, Zpět vrátí do Schopností.
+        // Okno globálu (ctl.root je kořen obrazovky, ne self)
+        const SkillUi = SkillApi();
         // Album sbírky (nest-album.js, nest-binder.js): skutečné sběratelské album, v kapsách karty tvorů hráče (hnízda, les; karty
         // vzpomínek jen ve Vzpomínkách) v jejich stylu a póze; klepnutí kartu vyjme a zvětší, Karta otevře okno karty (sdílení, styly, leštění).
         // Oddíl 35: kožené album přes celou výšku okna, záložky alb, přeskládání karet přetažením a vlastní alba.

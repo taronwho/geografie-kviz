@@ -91,6 +91,9 @@ test('Vysvětlení schopnosti: vejce nic, texty bez „…“, HTML bez inline s
         assert.match(html, /data-skill-back data-x-back/);
         assert.ok(!/style=/.test(html), what);
     }
+    // Každá ikona řádků je v icons.js (ikony se skládají za běhu, test icons.test.js je v textu nenajde)
+    const icons = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'icons.js'), 'utf8');
+    for (const id of ['tvor', 'kal']) for (const what of SkillUi.WHATS) for (const r of SkillUi.info(s, id, DAY, what).rows) assert.ok(icons.includes(`"${r.icon}":`), `ikona ${r.icon}`);
     assert.equal(SkillUi.titleOf('o'), 'Odvaha');
     assert.equal(SkillUi.titleOf('talent'), 'Talent');
 });
