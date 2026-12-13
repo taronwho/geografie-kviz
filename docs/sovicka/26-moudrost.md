@@ -1,5 +1,9 @@
 ## 26. Úroveň moudrosti dospělých v Sovím lese (6. 12. 2026)
 
+> Od 13. 12. 2026 (oddíl 47) je jen jedna Moudrost: učení v lese přidává jiskry Moudrosti (2 správné odpovědi = jiskra), hráč
+> nevidí žádnou úroveň. Úrovně níže zůstaly jen uvnitř jako milníky dárků za učení a častějších dárků z lesa (podle počtu
+> správných odpovědí `c.mw`); odznak v lese i pečeť na kartě ukazují pírka Moudrosti. Podrobnosti v oddílu 47.
+
 Rozhodnutí hráče: dospělí tvorové v Sovím lese se můžou dál učit. Mládě se učí doma jako potřeba navíc (oddíl 22, `EXTRA_NEEDS.uceni`),
 dospělý v lese stejnou otázkou z kvízu (stejné okno, stejná záložní otázka `learnQuestion` bez sítě) a každá správná odpověď mu
 přidá **bod moudrosti**.

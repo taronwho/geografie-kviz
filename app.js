@@ -72,6 +72,8 @@
     const Referral = window.MudrlantReferral || null;
     // Části app.js po tématech (každá má create(ctx) a volá se na místě, kde kód dřív byl): Zlatá otázka (gold-ui.js)
     const GoldUi = window.MudrlantGoldUi;
+    // Přivolat parťáka v tréninku (partak-rada-ui.js, oddíl 47): rada v bublině, označené možnosti a reakce po odpovědi
+    const PartakRada = window.MudrlantPartakRada || null;
     const TOPICS = window.MudrlantTopics || [];
     const TOPIC_BY_ID = Object.fromEntries(TOPICS.map(topic => [topic.id, topic]));
     const APP_NAME = 'Mudrlant';
@@ -4321,12 +4323,14 @@
         const strike = nestStrike;
         nestStrike = false;
         const choicesHtml = data.question.choices.map((choice, index) => `
-            <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? `disabled aria-hidden="true" data-nest-removed${strike ? ' data-nest-strike' : ''}` : ''} class="btn-3d-light ${gone(index) ? 'relative ' : ''}min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100">
+            <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? `disabled aria-hidden="true" data-nest-removed${strike ? ' data-nest-strike' : ''}` : ''}${partakRada ? partakRada.mark(index) : ''} class="btn-3d-light ${gone(index) ? 'relative ' : ''}min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100">
                 ${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}
             </button>
         `).join('');
         const partner = nestHintInfo(data);
-        return `<div class="grid grid-cols-2 gap-2">${choicesHtml}</div>${partner && NestSkills ? `<div data-nest-hint class="mt-2">${NestSkills.hintButton(partner, partner.art, Number.isInteger(round.nestHint))}</div>` : ''}`;
+        // Přivolaný parťák (partak-rada-ui.js) má řádek pod možnostmi místo nápovědy škrtnutím (ta je v něm jako malé tlačítko)
+        const summoned = partakRada ? partakRada.row(data, partner) : '';
+        return `<div class="grid grid-cols-2 gap-2">${choicesHtml}</div>${summoned || (partner && NestSkills ? `<div data-nest-hint class="mt-2">${NestSkills.hintButton(partner, partner.art, Number.isInteger(round.nestHint))}</div>` : '')}`;
     };
     // --- Nápověda parťáka z Hnízda (docs/SOVICKA.md oddíl 23): trénink a procvičování, v Kvízu dne jednou za kvíz. Rozhoduje
     // Nest.hintAllowed (výčet POVOLENÝCH míst, nikdy výčet zakázaných), tady se jen předá, kde hráč je. Dnešní otázky, výzva, turnaj,
@@ -4341,12 +4345,14 @@
         if (!Nest || !nestCtl || !nestCtl.hint || !round || !data || !data.question || !Array.isArray(data.question.choices) || !Nest.hintAllowed(nestHintWhere())) return null;
         if (isNumeric(data) || (round.variant === 'typed' && !choicesOnly(data))) return null;
         if (data.question.choices.filter(choice => choice && !choice.correct).length < 2) return null;
-        const info = nestCtl.hint(data.topic);
+        // Trénink: s Moudrostí 4 a 5 pomůže i mimo obor (oddíl 47); Kvíz dne jen v oborech
+        const info = nestCtl.hint(data.topic, mode !== 'quiz');
         // Kvíz dne: denní počet z tréninku neplatí, jen jednou za kvíz a dokud odpověď ještě stojí aspoň 2 body
         if (info && mode === 'quiz') return { ...info, quiz: true, left: DailyQuiz.partnerAllowed(quiz, quizIndex, round.hintLevel) ? 1 : 0 };
         return info;
     };
-    const nestHintPoints = () => (round && Number.isInteger(round.nestHint) ? 1 : 0);
+    // S radou přivolaného parťáka (partak-rada-ui.js) je otázka za další bod méně (rada „nevím“ bod nebere)
+    const nestHintPoints = () => (round && Number.isInteger(round.nestHint) ? 1 : 0) + (partakRada ? partakRada.points() : 0);
     // Kvíz dne: s pomocí parťáka se nápovědy odemknou nejvýš do úrovně, kde bod ještě ubývá (DailyQuiz.partnerBlocksHint)
     const nestBlocksHint = () => mode === 'quiz' && Boolean(DailyQuiz && quiz && round) && DailyQuiz.partnerBlocksHint(quiz, quizIndex, round.hintLevel);
     const useNestHint = () => {
@@ -4361,7 +4367,7 @@
             quiz.partner = { index: quizIndex, removed };
             storeQuiz(quiz);
         } else {
-            const used = nestCtl.useHint(current.topic);
+            const used = nestCtl.useHint(current.topic, true);
             if (!used.ok) { showToast(used.reason); return; }
         }
         round.nestHint = removed;
@@ -4370,6 +4376,11 @@
         renderRound({ keepScroll: true });
         showToast(`${info.name} ${info.fem ? 'škrtla' : 'škrtl'} jednu špatnou odpověď.`);
     };
+    // Přivolat parťáka (partak-rada-ui.js, oddíl 47): kde smí být, rozhoduje Nest.summonAllowed (stejné místo jako nápověda parťáka)
+    const partakRada = PartakRada ? PartakRada.create({
+        Nest, nestCtl: () => nestCtl, round: () => round, current: () => current, where: () => nestHintWhere(), practiceKey: () => practiceKey(),
+        isNumeric: (data) => isNumeric(data), choicesOnly: (data) => choicesOnly(data), escapeHtml, renderRound: (opts) => renderRound(opts)
+    }) : null;
 
     // Obsah panelů dokreslíme až v DOM (fotka se načítá, mapa a nápovědy potřebují rozměry)
     const mountPanels = () => {
@@ -4580,6 +4591,7 @@
 
         renderIcons(appContent);
         mountPanels();
+        if (partakRada) partakRada.mount(appContent);
         if (appContent.querySelector('[data-tour-timer]')) {
             if (!round.timerStart) round.timerStart = Date.now();
             startTourTimer(round.timerStart);
@@ -4997,6 +5009,7 @@
                 <!-- Tlačítko Další je vždy na očích, bez posouvání dolů -->
                 <!-- U dnešní otázky vedle další dnešní otázky (jiné téma) i návrat do menu -->
                 <div class="sticky bottom-0 z-20 flex gap-2 border-t border-slate-200/70 bg-slate-50/95 px-4 pb-4 pt-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+                    ${partakRada ? partakRada.reactionHtml() : ''}
                     ${mode === 'daily' && nextDailyTopic(data.topic) ? `
                         <button type="button" data-action="daily-home" class="flex shrink-0 items-center justify-center gap-1.5 rounded-[1.2rem] bg-slate-200 px-4 py-3.5 text-base font-bold text-slate-700 transition-all active:scale-95 dark:bg-slate-800 dark:text-slate-200">
                             <i data-lucide="house" class="h-5 w-5"></i> <span class="max-[389px]:sr-only">Menu</span>
@@ -6764,6 +6777,8 @@
         // Zvuk odpovědi (Nevím = bez zvuku); oslavy nové úrovně a odznaku zazní až po něm
         if (Sound && !gaveUp) Sound.answer(correct);
         recordResult();
+        // Přivolaný parťák zareaguje a otázku, ve které se spletl, si zapamatuje (partak-rada-ui.js)
+        if (partakRada) partakRada.answered();
         statsLog();
         recordAnswerStat({ correct, answerRef, gaveUp });
         // Hnízdo: kapka v tématu (Moudrost jen v klidných hrách: trénink, Učení, Dnešní otázky, Kvíz dne; výzva a turnaj jsou Odvaha)
@@ -7143,6 +7158,8 @@
             if (mode === 'challenge' && challenge) round.variant = challenge.variant === 'typed' ? 'typed' : 'choices';
             // Kvíz dne: výběr z možností, čas a nápovědy jako před zavřením aplikace
             if (mode === 'quiz') quizRoundReady();
+            // Trénink: asi každá 6.–8. otázka nabídne přivolat parťáka (partak-rada-ui.js, jen kde Nest.summonAllowed)
+            if (partakRada) partakRada.newRound();
             isLoading = false;
             renderRound();
             if (mode === 'daily' && current) { const shownTopic = current.topic; setTimeout(() => { const next = nextDailyTopic(shownTopic); if (next) prepareDaily(next.id); }, 300); }
@@ -16683,6 +16700,7 @@
         'open-learn': () => openLearn('home'),
         hint: () => showNextHint(),
         'nest-hint': () => useNestHint(),
+        'partak-call': () => { if (partakRada) partakRada.summon(); },
         'hint-tab': (button) => switchTab('hint-tab', button.dataset.step),
         'result-tab': (button) => switchTab('result-tab', button.dataset.step),
         'give-up': () => submitAnswer({ correct: false, typed: false, answer: null, gaveUp: true }),

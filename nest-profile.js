@@ -211,19 +211,18 @@
         const v = Nest.creatureView(state, id, today);
         const sk = v.skills;
         const info = Nest.colorInfo(c);
-        // Dospělý tvor v lese: řádek Moudrost (úroveň, hvězdičky, ukazatel); když se dnes může učit, celý řádek je tlačítko Učit se
-        // Jen pro čtení: úroveň moudrosti bez Učit se a bez věty o dnešním učení
+        // Dospělý tvor v lese: řádek Moudrost (pírka s rozpracovaným pírkem, kolik odpovědí do dalšího pírka a dárku; oddíl 47);
+        // když se dnes může učit, celý řádek je tlačítko Učit se. Jen pro čtení: pírka a věta bez Učit se a bez věty o dnešním učení
         const w = v.adult && (c.w === 'forest' || ro) && sk ? sk.wisdom : null;
         const ready = !ro && Boolean(w) && Nest.wisdomReady(state, id, today);
         const wisRow = !w ? '' : `<div class="flex items-center gap-2.5 py-1.5 short:gap-2 short:py-1">${disc('graduation-cap')}<div class="min-w-0 flex-1">
-                <p class="hn-ink flex items-center gap-1.5 text-[13px] font-black leading-snug"><span class="shrink-0">Moudrost ${w.level}</span>${Skills.wisdomStars(w.level, w.max)}</p>
-                ${w.top ? '' : `<progress class="hn-wis-bar my-0.5 block h-1.5 w-full" max="${w.next - w.from}" value="${w.xp - w.from}" aria-label="${esc(`${w.xp - w.from} z ${w.next - w.from} k další úrovni`)}"></progress>`}
+                <p class="hn-ink flex items-center gap-1.5 text-[13px] font-black leading-snug"><span class="shrink-0">Moudrost</span>${Skills.pips(w.m, 'h-4 w-4', w.prog, 'Moudrost')}</p>
                 <p class="${ready ? 'hn-pf-hide-short ' : ''}hn-ink-2 text-[11.5px] font-semibold leading-snug">${esc(Skills.wisdomLine(c, w))}</p>
                 ${ready || ro ? '' : `<p data-owl-learn-done class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Dnes už ${esc(fem(c, 'se učila', 'se učil'))}. Další otázka zítra.</p>`}
             </div>${ready ? '<span class="hn-learn-choice flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12.5px] font-black"><i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i>Učit se</span>' : ''}</div>`;
         const wisdom = !w ? '' : ready
-            ? `<button type="button" data-owl-wisdom="${w.level}" data-owl-learn aria-label="${esc(`Moudrost úroveň ${w.level}. Učit se: otázka z kvízu`)}" class="block w-full border-b border-black/5 text-left active:scale-[0.99] dark:border-white/10">${wisRow}</button>`
-            : `<div data-owl-wisdom="${w.level}" class="border-b border-black/5 dark:border-white/10">${wisRow}</div>`;
+            ? `<button type="button" data-owl-wisdom="${w.m}" data-owl-learn aria-label="${esc(`Moudrost ${w.m} z 5. Učit se: otázka z kvízu`)}" class="block w-full border-b border-black/5 text-left active:scale-[0.99] dark:border-white/10">${wisRow}</button>`
+            : `<div data-owl-wisdom="${w.m}" class="border-b border-black/5 dark:border-white/10">${wisRow}</div>`;
         // Barva: dospělý pravdivou větu o své formě (nebo pohádkové barvě), mladší nápovědu, kam barva míří
         const color = !info ? '' : info.col ? (info.fact ? ` <span data-nest-form-fact>${esc(info.fact)}</span>` : '') : ` <span data-nest-color-hint="${esc(info.lean || '')}">${esc(info.text)}</span>`;
         const fav = Nest.FAVS[c.sp];

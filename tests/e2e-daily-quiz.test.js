@@ -141,6 +141,8 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, acceptDownloads: true, reducedMotion: 'reduce' });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
     await context.addInitScript(entries => {
+        // Přivolat parťáka (oddíl 47) by v tréninku přišel hned na první otázce; v Kvízu dne nesmí nikdy
+        window.MUDRLANT_PARTAK_GAP = 1;
         if (sessionStorage.getItem('test-storage-set')) return;
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([k, v]) => localStorage.setItem(k, v));
@@ -662,6 +664,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
             assert.match(label, /Pírko pomůže · −1 bod/);
             assert.match(label, /Škrtne jednu špatnou odpověď\. V Kvízu dne jen jednou\./);
             assert.ok(await tab.$('[data-nest-hint] img'), 'obrázek parťáka');
+            assert.equal(await tab.$('[data-action="partak-call"], [data-partak-row]'), null, 'Přivolat parťáka v Kvízu dne nikdy');
             await fitsScreen(tab, `otázka Kvízu dne s parťákem (${size})`);
             await audit(tab, `otázka Kvízu dne s parťákem (${size})`);
             if (process.env.SCREENSHOT_DIR) await tab.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, `partak-kviz-${viewport.width}x${viewport.height}-${colorScheme}.png`) });

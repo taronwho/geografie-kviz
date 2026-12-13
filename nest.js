@@ -50,6 +50,8 @@
     // Strážce a hravé sovy, které jdou vidět: Odvaha (paraziti, nepořádek, nemoc), Hravost (hraní s mládětem, nálezy v lese), oznámení
     // nové dovednosti (nest-strazce.js, docs/sovicka/47-schopnosti-k-necemu.md)
     const Strazce = typeof module === 'object' && module.exports ? require('./nest-strazce.js') : root.MudrlantNestStrazce;
+    // Chytrý parťák a jedna Moudrost: rada v tréninku, pomoc mimo obor, učení v lese jako jiskry Moudrosti (nest-partak.js, oddíl 47)
+    const Partak = typeof module === 'object' && module.exports ? require('./nest-partak.js') : root.MudrlantNestPartak;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
@@ -689,6 +691,8 @@
         // Oddíl 26: mw = body moudrosti (dospělý v lese), mwd = den posledního učení v lese
         if (num(raw.mw, WISDOM_CAP)) out.mw = num(raw.mw, WISDOM_CAP);
         if (isDay(raw.mwd)) out.mwd = raw.mwd;
+        // Oddíl 47: pz = otázky, ve kterých se parťák spletl (příště je ví), mn = oznámená Moudrost 4 či 5 (nest-partak.js cleanPartak)
+        cleanPartak(raw, out);
         // Oddíl 32: tvor z balíčku karet (ve skladu nevychladne)
         if (raw.bal === 1) out.bal = 1;
         // Oddíl 33 (výměny): dr = den, kdy tvor přišel jako dárek (pak ho 30 dní nejde darovat dál), od = od koho, gk = klíč dárku,
@@ -2183,6 +2187,8 @@
         if (mw) out.mw = mw;
         const mwd = maxDay(x.mwd, y.mwd);
         if (mwd) out.mwd = mwd;
+        // Oddíl 47: paměť chyb parťáka sjednocená (novější den, strop), oznámená Moudrost na maximum (nest-partak.js mergePartak)
+        mergePartak(x, y, out);
         if (x.bal || y.bal) out.bal = 1;
         // Oddíl 33: darovaný tvor je pryč i na zařízení, kde se o něm ještě neví (dar potvrdil server). Vrátí se jen tím, že znovu
         // přijde jako dárek (dr a novější at než darování)
@@ -2916,6 +2922,8 @@
     const sparkCounts = (state, c, id, today = '', provisional = true) => {
         const out = { m: 0, o: 0, h: 0, p: 0 };
         for (const t of TRAITS) out[t] += (c.sb && c.sb[t]) || 0;
+        // Oddíl 47: učení dospělého v lese (c.mw správných odpovědí) dává jiskry Moudrosti (nest-partak.js learnSparks)
+        out.m += learnSparks(c);
         const pers = persOf(c, id);
         const start = sparkStart(c);
         for (const [day, letters] of Object.entries(c.sk || {})) {
@@ -2950,7 +2958,8 @@
         const full = TRAITS.reduce((s, t) => s + shown[t], 0) >= TRAITS_CAP;
         return Object.fromEntries(TRAITS.map(t => {
             const raw = Math.min(TRAIT_MAX, 1 + Math.floor(counts[t] / SPARK_COST) + (t === own ? 1 : 0));
-            const stuck = full || shown[t] >= TRAIT_MAX || raw < shown[t] || (adult && (t === 'p' || !role));
+            // Moudrost dospělého v lese roste učením i bez role (oddíl 47, learnGrows)
+            const stuck = full || shown[t] >= TRAIT_MAX || raw < shown[t] || (adult && (t === 'p' || (!role && !(t === 'm' && learnGrows(c)))));
             return [t, stuck ? null : counts[t] % SPARK_COST];
         }));
     };
@@ -3053,22 +3062,37 @@
         return !where.quiz;
     };
     const hintUsed = (state, topic, today) => (state.np && state.np.d === today && state.np.u[topic]) || 0;
-    // Co parťák v tématu umí: { id, name, topic, stars, left } (left = kolikrát ještě dnes), jinak null
-    const hintInfo = (state, topic, today) => {
+    // Co parťák v tématu umí: { id, name, topic, stars, left } (left = kolikrát ještě dnes), jinak null.
+    // opts.outside (jen trénink, app.js; Kvíz dne ne): s Moudrostí 4 i příbuzná témata, s 5 každé téma, mimo obor jednou denně
+    // (stars 1, reach 'related' | 'any'; oddíl 47, nest-partak.js hintReach)
+    const hintInfo = (state, topic, today, opts = {}) => {
         const id = partnerId(state);
         const c = id ? state.c[id] : null;
-        const obor = c ? oboryOf(c).find(o => o.topic === topic) : null;
+        const found = c ? oboryOf(c).find(o => o.topic === topic) : null;
+        const reach = !found && c && opts && opts.outside === true ? hintReach(state, c, id, topic, today) : '';
+        const obor = found || (reach ? { stars: 1 } : null);
         if (!obor) return null;
-        return { id, name: c.name || SPECIES[c.sp].short, fem: !isMasc(c, state, id), topic, stars: obor.stars, left: Math.max(0, obor.stars - hintUsed(state, topic, today)), look: lookOf(c), phase: phaseOf(c) };
+        return { id, name: c.name || SPECIES[c.sp].short, fem: !isMasc(c, state, id), topic, stars: obor.stars, left: Math.max(0, obor.stars - hintUsed(state, topic, today)), look: lookOf(c), phase: phaseOf(c), reach };
     };
-    const useHint = (input, topic, today) => {
-        const info = hintInfo(input, topic, today);
+    const useHint = (input, topic, today, opts = {}) => {
+        const info = hintInfo(input, topic, today, opts);
         if (!info || !info.left) return fail(input, info ? 'Parťák už dnes v tomhle tématu pomohl.' : 'Tohle téma parťák neumí.');
         const state = clone(input);
         const used = state.np && state.np.d === today ? state.np.u : {};
         state.np = { d: today, u: { ...used, [topic]: (used[topic] || 0) + 1 } };
         return { state, ok: true, left: info.left - 1, id: info.id, name: info.name };
     };
+    // Chytrý parťák (oddíl 47, nest-partak.js): přesnost podle Moudrosti, druhy rady, Přivolat parťáka (SUMMON_PLACES), pomoc mimo obor,
+    // paměť chyb (c.pz), učení v lese jako jiskry Moudrosti (learnSparks) a oznámení nové dovednosti (moudrost-up, c.mn)
+    const {
+        PARTAK_ACCURACY, PARTAK_OBOR_BONUS, PARTAK_ACCURACY_MAX, ADVICE_TYPES, ADVICE_PLAN, ADVICE_WEIGHTS, ADVICE_CONF, ADVICE_MARK, PHRASES, REACTIONS,
+        SUMMON_PLACES, SUMMON_GAP, SUMMON_MAX, TOPIC_FAMILIES, REACH_FROM, PARTAK_MEMORY_MAX, LEARN_PER_SPARK, partakAccuracy, adviceText, advise,
+        reactionOf, summonAllowed, summonGap, summonPlan, relatedTopics, hintReach, knows, rememberMiss, advisorInfo, learnSparks, learnGrows,
+        learnView, settleMoudrostUp, moudrostUpText, abilityLine, cleanPartak, mergePartak
+    } = Partak.create({
+        clone, fail, has, isAdult, isDay, isMasc, isObject, lookOf, phaseOf, rand, SPECIES, SPARK_COST, TRAIT_MAX, TOPIC_IDS, WISDOM_XP, WISDOM_REWARDS,
+        partnerId, traitsOf, traitProgress
+    });
 
     // Talent druhu: působí, když je dospělý strážcem hnízda (state.gd) a doma je mládě nebo vejce. Jen dárek do zásoby (předmět
     // nebo peříčka) pod pevným klíčem talent|…, nikdy v kvízu; nemoci, tolerance ani pravidla péče se nemění. Úroveň podle Pouta
@@ -3340,6 +3364,8 @@
             settleObory(state, id, c, events);
             settleFloor(state, id, c, today);
         }
+        // Oddíl 47: Moudrost 4 nebo 5 odemkla pomoc mimo obor (jednou za tvora a úroveň, c.mn)
+        settleMoudrostUp(state, today, events);
         settleTalent(state, today, events);
         settleTalentUp(state, today, events);
     };
@@ -3409,7 +3435,8 @@
             talent: talent ? { ...talent, ...talentView(state, c, id, today, traits, progress) } : null, care: careToday(state, c, id, today),
             obory: oboryOf(c), slots: slotsOf(c), drops: dropsTotal(c), sentence: sentenceOf(c), learned: Object.keys(c.ln || {}).length, sign: signOf(c),
             serial: c.no || serialOf(state.seed || 'semeno', id, c), partner: partnerId(state) === id, guardian: guardianId(state) === id, helper: c.w === 'forest' && isAdult(c),
-            ordinal: ordinalOf(state, id), wisdom: isAdult(c) ? wisdomOf(c) : null
+            // Oddíl 47: učení v lese (počet správných odpovědí, pírka Moudrosti, postup a další dárek), jen dospělý
+            ordinal: ordinalOf(state, id), wisdom: isAdult(c) ? learnView(state, id, today) : null
         };
     };
     // Latinské jméno druhu na kartu (pohádkoví tvorové a Želvička pro štěstí ho nemají)
@@ -3452,8 +3479,8 @@
             hatched: c.hatched, serial: sk.serial, ordinal: sk.ordinal, personality: pers ? pers.name : '', persText: pers ? pers.text : '',
             traits: sk.traits, talent: sk.talent, obor: best, obory: sk.obory, sentence: sk.sentence, fact: sp.fact, sign: sk.sign,
             egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : '', ck: '',
-            // Oddíl 26: úroveň moudrosti (0 = dospělý se v lese ještě neučil; karta pak odznak nekreslí)
-            wisdom: adult && c.mw ? wisdomLevel(c.mw) : 0
+            // Oddíl 47: pečeť učení v lese ukáže pírka Moudrosti (0 = dospělý se v lese ještě neučil; karta pak pečeť nekreslí)
+            wisdom: adult && c.mw ? sk.traits.m : 0
         };
     };
     // Barvy přebarvení vejce (vrstvy -skorapka a -vzor, stejné jako .hn-tint v nest-ui.js): [skořápka, vzor]
@@ -3672,6 +3699,11 @@
         EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, autoPhaseCard, AUTO_PHASE_FROM, extraUnseen, seeExtra, extraView, devExtraCard,
         // Oddíl 26: úroveň moudrosti dospělých v lese
         WISDOM_XP, WISDOM_MAX, WISDOM_REWARDS, WISDOM_GIFT, wisdomLevel, wisdomOf, wisdomReady, wisdomGiftChance, learnWisdom,
+        // Oddíl 47: chytrý parťák a jedna Moudrost
+        PARTAK_ACCURACY, PARTAK_OBOR_BONUS, PARTAK_ACCURACY_MAX, ADVICE_TYPES, ADVICE_PLAN, ADVICE_WEIGHTS, ADVICE_CONF, ADVICE_MARK, PHRASES, REACTIONS,
+        SUMMON_PLACES, SUMMON_GAP, SUMMON_MAX, TOPIC_FAMILIES, REACH_FROM, PARTAK_MEMORY_MAX, LEARN_PER_SPARK, partakAccuracy, adviceText, advise,
+        reactionOf, summonAllowed, summonGap, summonPlan, relatedTopics, hintReach, knows, rememberMiss, advisorInfo, learnSparks, learnGrows,
+        learnView, moudrostUpText, abilityLine,
         // Oddíl 33: výměny mezi hráči (za vypínačem TRADE_ON)
         TRADE_ON, GIFT_DAY_MAX, GIFT_REGIFT_DAYS, GIFT_EXPIRE_DAYS, giftKind, giftSpecial, giftsToday, canGift, giftKey, prepareGift, giftOut, giftCreature, giftView, giftIn, giftBack, reconcileGifts,
         TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_OPEN_MAX, tradesToday, canTrade, tradeKey, prepareTrade, tradeOut, tradeIn, tradeBack, reconcileTrades, tradeable,
