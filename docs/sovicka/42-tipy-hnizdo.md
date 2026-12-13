@@ -81,3 +81,12 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
     jiná vrstva (stejný seznam jako u průvodce), proměna tvora. Spouští se 1,6 s po příchodu do Hnízda či krmítka (průvodce za
     1,3 s se rozhoduje první); když mu něco brání, zkusí to při další návštěvě.
   - Prohlížečové testy Hnízda se zapnutými výměnami mají v zasetém stavu `nap.novinkaBurza`, ať jim okno nepřekáží.
+- **Fakt od Mudrlanta po použití věci jen poprvé (přání hráče 13. 12. 2026)**: „Tohle se nemůže objevovat pokaždé.“ Bublina
+  „Mudrlant: …“ s dlouhým faktem po podání barevného pamlsku (`Nest.treatFact`, např. Řasová kulička: „Spirulina je drobná
+  modrozelená sinice…“) a po misce s vodou u druhů se zvláštní vodou (`Nest.waterOf(sp).fact`) se ukáže jen poprvé pro každý druh
+  věci. Klíč `Nest.factKey(věc, druh)`: `fakt:<id věci>`, u sov `fakt:sova` (fakt o genech), u pohádkově barevných ptáků
+  `fakt:barva-plamenak` / `fakt:barva-ptak`, u vody `fakt:voda-<druh>`. Viděno se zapíše do `nap` (`Nest.seeHint`, `factOnce`
+  v `nest-pece-ui.js`), jde do účtu a sloučení bere oba klíče s dřívějším dnem; klíčů nejvýš 150. Krátké reakce (animace, srdíčka,
+  peříčka, okno Objev!, hláška Na dnes je vše hotovo) zůstávají; když fakt už nevyskočí, přijde místo něj hláška Na dnes je vše
+  hotovo. Fakt věci je pak v Zásobě (Víc › Zásoba, klepnutí na věc, `[data-zasoba-fact]`, `detail().fact` z `ITEMS.fact`)
+  u všech barevných pamlsků. Testy `tests/nest-fakt-jednou.test.js` a `tests/e2e-nest-barvy.test.js`.
