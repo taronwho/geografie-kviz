@@ -95,7 +95,8 @@
         const cells = Array.from({ length: lay.per }, (_, k) => pocketHtml(items[start + k], start + k, lift)).join('');
         return `<div data-binder-page="${page}" class="hn-binder-page hn-binder-cols-${lay.cols}" role="group" aria-label="Strana ${page + 1}"><span class="hn-binder-holes" aria-hidden="true"><i></i><i></i><i></i></span>${cells}<span class="hn-page-no" aria-hidden="true">${page + 1}</span></div>`;
     };
-    // Vyjmutá karta: zvětšená, otáčí se prstem (nest-tilt.js); dole zpět do alba a otevření karty (sdílení, styly, leštění)
+    // Vyjmutá karta: zvětšená, otáčí se prstem (nest-tilt.js); dole zpět do alba a otevření karty (sdílení, styly, leštění).
+    // Tlačítko zpět nese data-x-back: Zpět v telefonu, Escape i křížek okna zavřou nejdřív zvětšenou kartu
     // back = text a ikona tlačítka zpět (balíček karet: Zpět ke kartám); extra = další řádek tlačítek (Přidat do alba, Vyjmout z alba; data-zoom-act);
     // openIcon = ikona tlačítka openText (u karty ze Sbírky karet Vyměnit kartu, oddíl 33b)
     const zoomHtml = (item, openText, back = { text: 'Do alba', icon: 'book-open' }, extra = '', openIcon = 'layers') => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
@@ -107,7 +108,7 @@
         </div>
         <div class="hn-zoom-bar flex flex-col gap-2" data-zoom-bar>
             <div class="grid ${openText ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                <button type="button" data-zoom-close class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="${esc(back.icon)}" class="h-4 w-4"></i>${esc(back.text)}</button>
+                <button type="button" data-zoom-close data-x-back class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="${esc(back.icon)}" class="h-4 w-4"></i>${esc(back.text)}</button>
                 ${openText ? `<button type="button" data-zoom-open class="btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white"><i data-lucide="${esc(openIcon)}" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
             </div>
             ${extra}

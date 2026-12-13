@@ -9935,6 +9935,16 @@
         if (local) local.click();
         else dialogBack();
     };
+    // Zpět v telefonu: jako křížek, navíc o krok v oknech Hnízda (nest-zpet-ui.js: záložka, vybraná karta či věc,
+    // okno otevřené z jiného okna Hnízda), ať Zpět nezavře všechno najednou (přání hráče 13. 12. 2026)
+    const dialogPhoneBack = () => {
+        const overlay = document.getElementById('dialog-overlay');
+        // Poslední označený krok je nejvnitřnější (zvětšená karta se přidá na konec okna)
+        const marks = overlay ? overlay.querySelectorAll('[data-x-back]') : [];
+        const local = marks.length ? marks[marks.length - 1] : null;
+        if (local) local.click();
+        else if (!(nestCtl && nestCtl.dialogBack && nestCtl.dialogBack())) dialogBack();
+    };
     // Tlačítko zpět do rodičovského okna; bez rodiče nic (okno se zavírá křížkem)
     const backLabel = () => (dialogTrail.length ? dialogTrail[dialogTrail.length - 1].label : '');
     const dialogBackButton = (extra = '') => (dialogTrail.length ? `<button type="button" data-dialog-back class="${SECONDARY_BUTTON} !py-2.5 text-sm ${extra}"><i data-lucide="chevron-left" class="h-4 w-4"></i> ${escapeHtml(backLabel())}</button>` : '');
@@ -16834,7 +16844,7 @@
     const goBack = () => {
         if (document.getElementById('photo-source')) closePhotoSource();
         else if (document.getElementById('fact-overlay')) closeFact();
-        else if (document.getElementById('dialog-overlay')) dialogStepBack();
+        else if (document.getElementById('dialog-overlay')) dialogPhoneBack();
         else if (document.getElementById('photo-zoom')) closePhotoZoom();
         else if (document.getElementById('place-info')) closePlaceInfo();
         else if (document.getElementById('play-chooser')) closeChooser();
