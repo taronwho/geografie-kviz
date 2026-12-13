@@ -7,6 +7,7 @@
 // popis z Wikidat. Od 14. 12. se skoro prázdný popis (isScantText) sestaví znovu: úvodní přívlastek nesprávné možnosti se zakryje jen
 // ve spojení celé možnosti (elektrických vodičů) a zakrytý podmět věty („[***] je …“) se do čitelnosti nepočítá. Odpověď se zakrývá
 // stejně, poslední pojistka (leakFreeText) platí a možnosti se nemění.
+// Od 14. 12. se zakryjí i složeniny s kmenem odpovědi (elektro|magnet|ického: hideAnswerCompounds), jen v zobrazeném textu.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadContext, loadIntros, questionsFor } = require('./pipeline.js');
@@ -58,6 +59,9 @@ test('od 14. 12.: popis je čitelná část úvodu bez odpovědi, možnosti stej
     assert.equal(after.texts.origin, 'article');
     assert.match(after.texts.questionText, /^\[\*\*\*\] je fyzikální \[\*\*\*\], jehož zdrojem je pohybující se elektrický náboj, to jest elektrický proud\./);
     assert.match(after.texts.questionText, /vyvoláno změnami elektrického \[\*\*\*\]/);
+    // Složenina s kmenem odpovědi (elektro|magnet|ického) se zakryje také
+    assert.match(after.texts.questionText, /dílčím projevem obecného \[\*\*\*\]\.$/);
+    assert.doesNotMatch(after.texts.questionText, /magnet/i);
     assert.equal(core.isScantText(after.texts.questionText), false);
     assert.doesNotMatch(after.texts.questionText, /(?<!\p{L})pol(?:e|i)(?!\p{L})|(?<!\p{L})magnet/iu);
     assert.deepEqual(leftOver(after.texts.questionText), []);
@@ -86,6 +90,22 @@ test('Wikipedie se načetla později (retextRound): od 14. 12. stejný čitelný
     assert.notEqual(today.origin === 'article' && !core.isScantText(today.questionText), true);
 });
 
+test('hideAnswerCompounds: složenina s kmenem odpovědi za předponou, ne krátké kmeny ani obecná slova', () => {
+    const q = question();
+    const hide = (text) => core.hideAnswerCompounds(text, q, REAL, fyzika);
+    assert.equal(hide('[***] je projevem obecného elektromagnetického [***].'), '[***] je projevem obecného [***].');
+    assert.equal(hide('Elektromagnetismus je obor. Geomagnetické bouře.'), '[***] je obor. [***] bouře.');
+    // Slovo, které kmenem začíná, zakrývá hideAnswer; tady zůstane, stejně jako slova bez kmene
+    assert.equal(hide('Magnetismus, elektrický proud a pole.'), 'Magnetismus, elektrický proud a pole.');
+    // Otázka se jménem (showName) a otázky jiného druhu beze změny
+    assert.equal(core.hideAnswerCompounds('elektromagnetického', { ...q, showName: true }, REAL, fyzika), 'elektromagnetického');
+    // Krátký kmen (Real, Brazilský real: „real“) nic nezakryje
+    const vlajky = loadContext('vlajky');
+    const realItem = vlajky.byId.get('Q173117');
+    const realQuestion = { type: 'name', title: 'Která měna to je?', showName: false, choices: [{ id: realItem.q, label: realItem.n, correct: true }] };
+    assert.equal(core.hideAnswerCompounds('Ireálné a surreálné číslo.', realQuestion, realItem, vlajky), 'Ireálné a surreálné číslo.');
+});
+
 test('Dobývání (fixed) beze změny', () => {
     const fixed = compose({ fixed: true, swaps: false });
     const legacy = compose({ fixed: true, swaps: false, legacyScant: true });
@@ -99,9 +119,10 @@ test('app.js: příznak looseText v datech otázky a retextRound s ním', () => 
     assert.match(source, /retextRound\(\{ item, ctx, question: data\.question, fetched, loose: Boolean\(data\.looseText\) \}\)/);
 });
 
-test('napříč tématy (vzorek úvodů): skoro prázdný popis dostane čitelný úvod bez odpovědi, jinak se nic nemění', () => {
+test('napříč tématy (vzorek úvodů): skoro prázdný popis dostane čitelný úvod bez odpovědi; složeniny s kmenem odpovědi jen výjimečně', () => {
     let scant = 0;
     let readable = 0;
+    const compounds = new Set();
     for (const [key, entry] of Object.entries(loadIntros())) {
         const [topicId, id] = key.split(':');
         const ctx = loadContext(topicId);
@@ -112,6 +133,8 @@ test('napříč tématy (vzorek úvodů): skoro prázdný popis dostane čiteln�
         const fetched = { ...core.processWikiText(entry.extract), fallback: false };
         const short = { description: item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '', funFacts: [], more: '', fallback: true };
         const strict = core.buildQuestionTexts(item, ctx, q, fetched, { short });
+        // Složeniny s kmenem odpovědi (nikotinamidadenindinukleotid u Adeninu, tetrahydroxohlinitanový u Hydroxidu hlinitého)
+        if ([strict.questionText, strict.moreText].some(value => core.hideAnswerCompounds(value, q, item, ctx) !== value)) compounds.add(key);
         if (!core.isScantText(strict.questionText)) continue;
         scant += 1;
         const loose = core.buildQuestionTexts(item, ctx, q, fetched, { short, looseChoices: true });
@@ -122,6 +145,8 @@ test('napříč tématy (vzorek úvodů): skoro prázdný popis dostane čiteln�
         assert.deepEqual(core.answerWordsLeft(loose.questionText, q.choices, { isGeneric: (word) => core.isGenericWord(word, extra), keep }), [], `${key}: ${loose.questionText}`);
         assert.ok(!core.tooManyMasks(loose.questionText.replace(/(^|[.!?]\s+)\[\*\*\*\](?=\s)/g, '$1X')), `${key}: čitelný ${loose.questionText}`);
     }
+    assert.ok(compounds.has('chemie:Q15277') && compounds.has('chemie:Q407125'), [...compounds].join(', '));
+    assert.ok(compounds.size <= 8, `složeniny zakryté u ${compounds.size} položek: ${[...compounds].join(', ')}`);
     // Vzorek úvodů (tests/wiki-intros.json, 1128 položek všech témat): 37 skoro prázdných popisů, z nich 9 dostane čitelný úvod
     assert.ok(scant >= 20, `skoro prázdných popisů ${scant}`);
     assert.ok(readable >= 8, `čitelný úvod místo skoro prázdného popisu: ${readable} z ${scant}`);

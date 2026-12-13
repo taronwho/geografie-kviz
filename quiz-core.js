@@ -1757,6 +1757,26 @@
         const keep = [question.title, question.showName ? item.n : '', item.ty, ...(ctx.topic.keepWords ? ctx.topic.keepWords(question.type, item, ctx) : [])].filter(Boolean);
         return answerWordsLeft(value, question.choices, { isGeneric: (word) => isGenericWord(word, extra), keep }).length ? '' : value;
     };
+    // Složenina s kmenem slova odpovědi (od SCANT_TEXT_FROM; composeRound, retextRound loose): „elektromagnetického [***]“ u Magnetického
+    // pole prozradí odpověď, i když samo „magnetické“ je zakryté. Zakryje se slovo, které kmen výrazného slova odpovědi (aspoň
+    // MIN_COMPOUND_STEM písmen, bez obecných slov) obsahuje uvnitř, za předponou aspoň MIN_COMPOUND_PREFIX písmen (elektro|magnet|ického);
+    // slovo, které kmenem začíná, zakrývá už hideAnswer. Jen zobrazení: možnosti se vybírají podle textu bez tohoto kroku
+    const MIN_COMPOUND_STEM = 5;
+    const MIN_COMPOUND_PREFIX = 2;
+    const hideAnswerCompounds = (text, question, item, ctx) => {
+        if (!text || question.type !== 'name' || question.showName || question.match) return text || '';
+        const extra = genericWordsOf(ctx);
+        const keep = new Set(String(question.title || '').split(/[^\p{L}]+/u).filter(Boolean).map(foldPlain));
+        const stems = [...new Set(answerNamesFor(question, item, ctx).flatMap(name => String(name).split(/[^\p{L}]+/u))
+            .filter(word => word.length >= MIN_COMPOUND_STEM && !isGenericWord(word, extra) && !keep.has(foldPlain(word)))
+            .map(word => foldPlain(word)).map(word => word.slice(0, Math.max(MIN_COMPOUND_STEM, word.length - 4))))];
+        if (!stems.length) return text;
+        const masked = text.replace(/(?<![\p{L}\p{N}])\p{L}+(?![\p{L}\p{N}])/gu, word => {
+            const plain = foldPlain(word);
+            return stems.some(stem => plain.indexOf(stem, MIN_COMPOUND_PREFIX) >= MIN_COMPOUND_PREFIX) ? '[***]' : word;
+        });
+        return masked === text ? text : mergeCensored(masked);
+    };
     // extend: false = bez prodloužení obecného popisu (audit jednoznačnosti: stav „před“)
     // short = krátký popis z Wikidat ({ description, fallback: true }), který nahradí nečitelný popis z článku (tooManyMasks)
     // looseChoices = úvodní přívlastek nesprávné možnosti (Elektrický vodič) se zakryje jen ve spojení celé možnosti (hideOtherChoices loose)
@@ -4198,6 +4218,11 @@
                 texts = { ...texts, questionText: hide(texts.questionText), moreText: hide(texts.moreText) };
             }
         }
+        // Složeniny s kmenem odpovědi (elektromagnetického u Magnetického pole) se od SCANT_TEXT_FROM zakryjí (hideAnswerCompounds)
+        if (!legacyScant && !fixed) {
+            const compounds = (value) => hideAnswerCompounds(value, question, item, ctx);
+            texts = { ...texts, questionText: compounds(texts.questionText), moreText: compounds(texts.moreText) };
+        }
         // Neinformativní popis („Druh ptáka rodu [***].“; isBareText, od BARE_TEXT_FROM) se neukáže: fakta ukázaná hned budou ta nejvíc
         // rozlišující, a u témat, kde je fotka hlavní vodítko (topic.leadPhoto: zvířata, rostliny), je ověřená fotka (photoReady) součástí
         // otázky zdarma (leadPhoto, jako obrázek otázky; ne v Tajemné otázce ani v Dobývání). Jen zobrazení: možnosti se vybraly výše.
@@ -4287,6 +4312,7 @@
             const retry = buildQuestionTexts(item, ctx, question, fetched, { special: question.type !== 'name', rich, looseChoices: true });
             if (retry.origin === 'article' && retry.questionText && !isScantText(retry.questionText)) texts = retry;
         }
+        if (loose) texts = { ...texts, questionText: hideAnswerCompounds(texts.questionText, question, item, ctx), moreText: hideAnswerCompounds(texts.moreText, question, item, ctx) };
         const seen = [texts.questionText, texts.moreText].filter(Boolean).join(' ');
         const wrong = (question.choices || []).filter(choice => !choice.correct && choiceConflict(choice, { question, item, ctx, text: seen }));
         if (wrong.length) {
@@ -4315,7 +4341,7 @@
         getDayKey, pragueDayKey, itemsAsOf, dailyPick, hashText, fuzzyTwins, shiftDayKey, formatDayKey, createSeededRandom, pickRandom, pickWeighted, shuffle,
         ELEMENT_FAMILIES, elementFamily, periodicPosition,
         maskLeaks, findLeaks, answerTokens, foldKeys, isPersonName, genericWordsOf, isGenericWord, specificWords, absorbGenericWords, hideNicknames, CHOICE_MARK, hideOtherChoices,
-        censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, agreementClass, agreementTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
+        censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, agreementClass, agreementTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
         composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
