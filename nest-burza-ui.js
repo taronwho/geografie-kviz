@@ -77,7 +77,7 @@
     // ----- Historie s kamarády (Historie › Kamarádi) ze stažených dat schránky dárků a výměn (social.js nestGiftInbox,
     // nestTradeInbox, nestCardInbox): dárky přijaté (got) a moje dary (out: na cestě, přijaté, odmítnuté, vrácené), moje nabídky
     // výměn kromě čekajících (out: vyměněno, odmítnuto, zrušeno, vypršelo) a výměny, které jsem přijal (acc). Server drží 60 dní.
-    // Položka: { id, type: dar | tvor | karta, role, who, dir: od | pro, at, payload (co se ukáže), done (pečeť) }. Po výměně se ukáže,
+    // Položka: { id, type: dar | tvor | karta | vymena (side, own), role, who, dir: od | pro, at, payload (co se ukáže), done (pečeť) }. Po výměně se ukáže,
     // co přišlo, a od koho (i u mojí nabídky)
     const GIFT_ROLE = { sent: 'way', claimed: 'given', declined: 'declined', returned: 'returned', expired: 'returned' };
     const TRADE_ROLE = { accepted: 'swap', declined: 'refused', cancelled: 'cancelled', expired: 'expired' };
@@ -87,7 +87,7 @@
     };
     const DONE = ['got', 'mudrlant', 'given', 'swap'];
     const list = (data, name) => (data && Array.isArray(data[name]) ? data[name].filter(row => row && typeof row === 'object' && row.id) : []);
-    const friendHistory = (gifts, trades, cards) => {
+    const friendHistory = (gifts, trades, cards, swaps) => {
         const out = [];
         const add = (row, type, role, dir, payload, who) => out.push({ id: `${type}|${row.id}|${role}`, type, role, who: who || (dir === 'od' ? row.from : row.to), dir, at: String(row.done_at || row.created_at || ''), payload: payload || null, done: DONE.includes(role) });
         // Dárek od Mudrlanta (oddíl 34b): vlastní nadpis; system, kind a young pro náhled karty a mladého tvora
@@ -104,6 +104,12 @@
             }
             for (const row of list(data, 'acc')) if (row.status === 'accepted') add(row, type, 'swap', 'od', row.payload);
         }
+        // Výměna čehokoliv (oddíl 44): side = co přišlo (po výměně) nebo co jsem nabízel (own = moje věci, náhled z Hnízda)
+        const side = (e, v, own) => { e.side = v && typeof v === 'object' ? v : {}; e.own = own; };
+        for (const row of list(swaps, 'out')) {
+            if (row.status === 'accepted') { add(row, 'vymena', 'swap', 'od', null, row.to); side(out[out.length - 1], row.back, false); } else if (TRADE_ROLE[row.status]) { add(row, 'vymena', TRADE_ROLE[row.status], 'pro', null); side(out[out.length - 1], row.give, true); }
+        }
+        for (const row of list(swaps, 'acc')) if (row.status === 'accepted') { add(row, 'vymena', 'swap', 'od', null); side(out[out.length - 1], row.give, false); }
         const seen = new Set();
         return out.filter(e => (seen.has(e.id) ? false : seen.add(e.id))).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : a.id < b.id ? -1 : 1));
     };
@@ -116,7 +122,7 @@
     const createFlows = (ctx) => {
         const {
             BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, ROW,
-            save, shortDate, thumb, today, openStyles, render
+            save, shortDate, SmenaUi, thumb, today, openStyles, render
         } = ctx;
         // ----- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): jen když jsou zapnuté (Nest.TRADE_ON, ve vývojářském režimu na zkoušku).
         // Darovat kamarádovi (z profilu › Další, nebo v Burze › Kamarádi › Dárky › Darovat kamarádovi): výběr přítele po stránkách,
@@ -547,7 +553,7 @@
             ...data.out.filter(row => row.status === 'offered').map(row => ({ row, kind: 'out' }))
         ].map(item => ({ ...item, type: 'card', view: Nest.cardTradeView(item.row.payload) })).filter(item => item.view);
         const allTradeItems = (box) => {
-            const list = [...tradeItems(box.data), ...cardTradeItems(box.cdata)];
+            const list = [...(box.sdata && smena() ? smena().items(box.sdata) : []), ...tradeItems(box.data), ...cardTradeItems(box.cdata)];
             return [...list.filter(it => it.kind === 'in'), ...list.filter(it => it.kind === 'out')];
         };
         const tradesPart = () => {
@@ -557,7 +563,7 @@
             const items = allTradeItems(box);
             const pages = Math.max(1, Math.ceil(items.length / LIST_PAGE));
             box.page = Math.min(box.page, pages - 1);
-            const card = (item) => (item.type === 'card' ? cardTradeRow(item, box) : tvorRow(item));
+            const card = (item) => (item.type === 'swap' ? smena().rowHtml(item, box.busy) : item.type === 'card' ? cardTradeRow(item, box) : tvorRow(item));
             const tvorRow = ({ row, kind, view }) => {
                 const busy = box.busy === row.id;
                 const wanted = kind === 'in' ? (row.want && state.c[row.want]) : null;
@@ -578,12 +584,15 @@
                     : !items.length ? BurzaUi.emptyHtml('friends', 'Teď tu žádná výměna nečeká. Novou nabídneš tlačítkem dole.', 'data-trade-empty')
                         : `<div data-trade-list class="flex flex-col gap-1.5">${items.slice(box.page * LIST_PAGE, (box.page + 1) * LIST_PAGE).map(card).join('')}</div>${pager(box.page, pages, 'data-trades-page')}`;
             const cd = box.cdata;
-            const sent = data ? `Dnes nabídnuto: tvorové ${Math.min(data.today, data.limit)} z ${data.limit}${cd ? `, karty ${Math.min(cd.today, cd.limit)} z ${cd.limit}` : ''}. Nabídka platí ${Nest.TRADE_EXPIRE_DAYS} dní.` : '';
+            const sd = box.sdata;
+            const sent = data ? `Dnes nabídnuto: ${sd ? `výměny ${Math.min(sd.today, sd.limit)} z ${sd.limit}, ` : ''}tvorové ${Math.min(data.today, data.limit)} z ${data.limit}${cd ? `, karty ${Math.min(cd.today, cd.limit)} z ${cd.limit}` : ''}. Nabídka platí ${Nest.TRADE_EXPIRE_DAYS} dní.` : '';
             const cards = Boolean(api && api.cardOffer);
+            // Výměna čehokoliv: hlavní tlačítko nahoře, výměna jednoho tvora či karty zůstává pod ním
+            const swapBtn = swapOn() ? `<button type="button" data-swap-start class="${BTN} col-span-2 !min-h-[2.75rem]"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i>Nabídnout výměnu</button>` : '';
             return {
                 body: `<div data-trades class="flex flex-col gap-1.5">${body}</div>`,
                 foot: sent ? `<p data-trade-today class="hn-ink-2 shrink-0 px-1 text-[11.5px] font-semibold leading-snug">${esc(sent)}</p>` : '',
-                actions: `<div class="grid shrink-0 ${cards ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5"><button type="button" data-burza-start="trade" class="${BTN_SOFT} !px-2"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i>Nabídnout tvora</button>${cards ? `<button type="button" data-burza-start="card" class="${BTN_SOFT} !px-2"><i data-lucide="layers" class="h-4 w-4 shrink-0"></i>Nabídnout kartu</button>` : ''}</div>`
+                actions: `<div class="grid shrink-0 ${cards || swapBtn ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">${swapBtn}<button type="button" data-burza-start="trade" class="${BTN_SOFT} ${swapBtn && !cards ? 'col-span-2 ' : ''}!min-h-[2.5rem] !px-2"><i data-lucide="${swapBtn ? 'bird' : 'repeat'}" class="h-4 w-4 shrink-0"></i>${swapBtn ? 'Jen tvor' : 'Nabídnout tvora'}</button>${cards ? `<button type="button" data-burza-start="card" class="${BTN_SOFT} !min-h-[2.5rem] !px-2"><i data-lucide="layers" class="h-4 w-4 shrink-0"></i>${swapBtn ? 'Jen karta' : 'Nabídnout kartu'}</button>` : ''}</div>`
             };
         };
         // Přijetí: výběr vlastního tvora (když kamarád nechal výběr na mně) a potvrzení
@@ -659,6 +668,12 @@
             }
             const page = target.closest('[data-trades-page]');
             if (page && !page.disabled) { const n = Math.max(0, Number(page.dataset.tradesPage) || 0); if (p) p.page = n; else box.page = n; drawBurza(); return; }
+            // Výměna čehokoliv (oddíl 44): Prohlédnout, Odmítnout, Zrušit (nest-smena-ui.js)
+            if (!p && smena() && target.closest('[data-swap-open], [data-swap-close]')) {
+                if (box.busy) return;
+                smena().onList(event, box.sdata, (id) => { box.busy = id; if (trades === box && burzaMain()) drawBurza(); });
+                return;
+            }
             // Výměna karet (oddíl 33b): přijetí vlastní kartou, odmítnutí a zrušení
             if ((p && p.type === 'card') || target.closest('[data-ctrade-take], [data-ctrade-close]')) { onCardTrades(event, box, api); return; }
             if (p) {
@@ -728,6 +743,14 @@
         // Upozornění u vzácné karty ve výměně (burza má vlastní CARD_NOTE s jinou hranicí vzácnosti)
         const TRADE_CARD_NOTE = { rare: 'Tak vzácná karta padá jen výjimečně. Druhou takovou mít nemusíš.', luxus: 'Luxusní karta je ze všech nejvzácnější. Druhou takovou mít nemusíš.' };
         const cardGrid = (list, attr) => `<div data-trade-grid class="grid grid-cols-2 gap-1.5">${list.map(v => `<button type="button" ${attr}="${esc(v.ref || v.card)}" class="hn-panel flex min-h-[3.75rem] min-w-0 items-center gap-2 rounded-2xl px-2 py-1 text-left">${cardThumb(v, 'h-[3.25rem] w-[2.3rem]', { open: false })}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[12px] font-black leading-tight">${esc(v.who || v.title)}</span><span class="hn-ink-2 block wrap-anywhere text-[10.5px] font-bold leading-tight">${esc(styleNameOf(v.s))}</span></span></button>`).join('')}</div>`;
+        // Výměna čehokoliv (oddíl 44, blok 69, nest-smena-ui.js): okno Nabídnout výměnu a nabídky v seznamu Výměn; vytvoří se při prvním použití
+        let smenaUi = null;
+        const smena = () => (SmenaUi && tradeApi() && tradeApi().swap ? (smenaUi || (smenaUi = SmenaUi.create({
+            BTN, BTN_SOFT, deps, esc, feather, img, Nest, load, save, today, now, thumb, cardThumb, styleNameOf, burzaDialog, render, giftNote, loading, SPECIAL_NOTE, TRADE_CARD_NOTE,
+            tradeApi: () => tradeApi(), openBurza: (...args) => openBurza(...args), backToBurza: (...args) => backToBurza(...args),
+            dropRow: (id) => { if (trades && trades.sdata) { trades.sdata.in = trades.sdata.in.filter(row => row.id !== id); trades.sdata.out = trades.sdata.out.filter(row => row.id !== id); } }
+        }))) : null);
+        const swapOn = () => Boolean(smena() && smena().on());
         const cardPair = (give, get, getText) => `<div data-trade-pair class="flex items-center justify-center gap-2">
             <div class="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-center">${cardThumb(give, 'h-[4.5rem] w-[3.2rem]')}<span class="hn-ink-2 text-[11px] font-black">Dáš</span><span class="hn-ink block w-full wrap-anywhere text-[12.5px] font-black leading-tight">${esc(cardName(give))}</span></div>
             ${swapIcon}
@@ -1110,7 +1133,7 @@
             burza = b;
             scrollMem = { key: '', main: null };
             market = { cls: '', q: '', afford: false, seq: 0, page: 0, list: null, mine: null, hist: null, busy: '', error: '', down: false, buy: null, bid: null };
-            trades = { data: null, cdata: null, page: 0, busy: '', error: '', pick: null };
+            trades = { data: null, cdata: null, sdata: null, page: 0, busy: '', error: '', pick: null };
             inbox = { data: null, page: 0, busy: '', error: '' };
             drawBurza();
             await Promise.all([loadBurzaMarket(b), loadFriends(b)]);
@@ -1143,20 +1166,25 @@
             if (!api) return;
             let terr = '';
             let ierr = '';
-            const [data, cdata, idata] = await Promise.all([
+            const swap = swapOn() ? api.swap : null;
+            const [data, cdata, idata, sdata] = await Promise.all([
                 api.trades ? api.trades().catch((e) => { terr = (e && e.message) || 'Výměny se nepodařilo načíst.'; return null; }) : null,
                 api.cardTrades ? api.cardTrades().catch((e) => { terr = terr || (e && e.message) || 'Výměny se nepodařilo načíst.'; return null; }) : null,
-                api.inbox ? api.inbox().catch((e) => { ierr = (e && e.message) || 'Dárky se nepodařilo načíst.'; return null; }) : null
+                api.inbox ? api.inbox().catch((e) => { ierr = (e && e.message) || 'Dárky se nepodařilo načíst.'; return null; }) : null,
+                swap ? swap.inbox().catch((e) => { terr = terr || (e && e.message) || 'Výměny se nepodařilo načíst.'; return null; }) : null
             ]);
             if (burza !== b || trades !== tbox || inbox !== ibox) return;
             let changed = false;
             if (data) { const r = Nest.reconcileTrades(load(), data, today(), now()); if (r.changed) { save(r.state); changed = true; } }
             if (cdata) { const r = Nest.reconcileCardTrades(load(), cdata, today(), now()); if (r.changed) { save(r.state); changed = true; } }
             if (idata) { const r = Nest.reconcileGifts(load(), idata, today(), now()); if (r.changed) { save(r.state); changed = true; } }
+            // Výměna čehokoliv (blok 69): úschova, věci z hotových výměn a návrat nevyřízených nabídek
+            if (sdata) { const r = Nest.reconcileSwaps(load(), sdata, today(), now()); if (r.changed) { save(r.state); changed = true; } }
             if (changed) render();
-            tbox.data = data || (cdata ? { in: [], out: [], acc: [], today: 0, open: 0, limit: Nest.TRADE_DAY_MAX } : null);
+            tbox.data = data || (cdata || sdata ? { in: [], out: [], acc: [], today: 0, open: 0, limit: Nest.TRADE_DAY_MAX } : null);
             tbox.cdata = cdata;
-            tbox.error = data || cdata ? '' : (terr || 'Výměny se nepodařilo načíst.');
+            tbox.sdata = sdata;
+            tbox.error = data || cdata || sdata ? '' : (terr || 'Výměny se nepodařilo načíst.');
             ibox.data = idata;
             ibox.error = idata ? '' : (ierr || 'Dárky se nepodařilo načíst.');
             if (burzaMain()) drawBurza();
@@ -1239,10 +1267,15 @@
         const friendHistPart = () => {
             const b = burza;
             const waiting = (!trades.data && !trades.error) || (!inbox.data && !inbox.error);
-            const rows = BurzaUi.friendHistory(inbox.data, trades.data, trades.cdata);
+            const rows = BurzaUi.friendHistory(inbox.data, trades.data, trades.cdata, trades.sdata);
             const pages = Math.max(1, Math.ceil(rows.length / LIST_PAGE));
             b.fpage = Math.min(b.fpage, pages - 1);
             const line = (entry) => {
+                if (entry.type === 'vymena') {
+                    const v = Nest.sideView(load(), entry.side, entry.own);
+                    const first = v.c[0] && v.c[0].c ? thumb(v.c[0].c, 'h-10 w-10 shrink-0') : v.k[0] && v.k[0].card ? cardThumb(v.k[0].card, 'h-10 w-7', { open: false }) : v.i[0] ? img(Nest.itemArt(v.i[0].id), 'h-10 w-10 shrink-0 object-contain') : feather('h-10 w-10');
+                    return BurzaUi.friendRowHtml(entry, first, Nest.sideText(v) || 'nic');
+                }
                 const card = entry.type === 'karta';
                 const view = card ? Nest.cardTradeView(entry.payload) : Nest.giftRowView({ ...(entry.gift || {}), payload: entry.payload });
                 const rid = String(entry.id.split('|')[1] || '').toLowerCase();
@@ -1319,6 +1352,7 @@
             if (tab) { burzaTab(tab.dataset.burzaTab); return; }
             const sub = target.closest('[data-burza-sub]');
             if (sub) { burzaSub(sub.dataset.burzaSub); return; }
+            if (target.closest('[data-swap-start]') && smena()) { smena().start(); return; }
             const start = target.closest('[data-burza-start]');
             if (start && !start.disabled) { b.pick = { kind: start.dataset.burzaStart, page: 0 }; drawBurza(); return; }
             if (b.tab === 'friends') { if (b.friends === 'gifts') onInbox(event); else onTrades(event); return; }

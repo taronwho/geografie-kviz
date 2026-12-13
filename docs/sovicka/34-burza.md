@@ -114,7 +114,8 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   - **Moje**: moje nabídky (Stáhnout z burzy) a dražby, do kterých jsem přihodil (Vedeš, nebo Někdo tě přehodil s Přihodit), dole
     denní limit a **Vystavit tvora nebo kartu**.
   - **Kamarádi**: přepínač **Výměny | Dárky** s počty. Výměny = dřívější okno Výměny (tvorové i karty, Vyměnit / Odmítnout /
-    Zrušit nabídku), dole **Nabídnout tvora** a **Nabídnout kartu**; Dárky = dřívější schránka (Přijmout / Odmítnout / Vzít zpět),
+    Zrušit nabídku), dole **Nabídnout tvora** a **Nabídnout kartu** (od schématu 69 nad nimi **Nabídnout výměnu** a ony se jmenují
+    **Jen tvor** a **Jen karta**, oddíl 44); Dárky = dřívější schránka (Přijmout / Odmítnout / Vzít zpět),
     dole **Darovat kamarádovi**. Tlačítka dole otevřou výběr přímo v okně (**Co nabídneš?**, **Kterou kartu nabídneš?**, **Co
     daruješ?**, `Nest.tradeable`, `Nest.cardTradeable`, po 20) a pak dosavadní kroky (přítel, co chci, potvrzení). Po odeslání se
     okno vrátí do Kamarádi › Výměny nebo Dárky. Z profilu tvora (Další) a z Alba se dar a výměny otevírají jako dřív.

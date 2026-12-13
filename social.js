@@ -898,6 +898,37 @@
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná výměna.', 400);
         return cleanCardTrade(await giftCall('nest_card_close', { p_id: id }, 'Zkus to znovu.'));
     };
+    // Výměna čehokoliv (oddíl 44, blok 69): balíček { f, i, c, k } za balíček, nebo dárek. Řádek nese give, want a back s náhledy
+    const SWAP_STATUS = ['offered', 'accepted', 'declined', 'cancelled', 'expired'];
+    const swapSide = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+    const cleanSwap = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
+        id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), give: swapSide(row.give) || {}, want: swapSide(row.want) || {}, back: swapSide(row.back),
+        status: SWAP_STATUS.includes(row.status) ? row.status : 'offered',
+        from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
+        from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''), done_at: String(row.done_at || ''),
+        dup: row.dup === true, kind: 'swap'
+    } : null);
+    const nestSwapOffer = async ({ to, key, give, want }) => {
+        if (!TRADE_KEY.test(String(key || '')) || !swapSide(give)) throw new SocialError('Neplatná výměna.', 400);
+        const row = cleanSwap(await giftCall('nest_swap_offer', { p_to: needId(to), p_key: key, p_give: give, p_want: swapSide(want) || {} }, 'Výměnu se nepodařilo nabídnout. Zkus to znovu.'));
+        if (!row) throw new SocialError('Výměnu se nepodařilo nabídnout. Zkus to znovu.', 500);
+        return row;
+    };
+    const nestSwapInbox = async () => {
+        const data = (await giftCall('nest_swap_inbox', {}, 'Výměny se nepodařilo načíst. Zkus to znovu.')) || {};
+        const list = (name) => (Array.isArray(data[name]) ? data[name] : []).map(cleanSwap).filter(Boolean).slice(0, 200);
+        return { in: list('in'), out: list('out'), acc: list('acc'), today: wholeNumber(data.today, 1000), open: wholeNumber(data.open, 1000), limit: wholeNumber(data.limit, 1000) || 3 };
+    };
+    const nestSwapAccept = async ({ id, back }) => {
+        if (!GIFT_ROW_ID.test(String(id || '')) || !swapSide(back)) throw new SocialError('Neplatná výměna.', 400);
+        const row = cleanSwap(await giftCall('nest_swap_accept', { p_id: id, p_back: back }, 'Výměnu se nepodařilo přijmout. Zkus to znovu.'));
+        if (!row) throw new SocialError('Výměnu se nepodařilo přijmout. Zkus to znovu.', 500);
+        return row;
+    };
+    const nestSwapClose = async (id) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná výměna.', 400);
+        return cleanSwap(await giftCall('nest_swap_close', { p_id: id }, 'Zkus to znovu.'));
+    };
     // Burza (oddíl 34, bloky 57 a 58, zatím nenasazené): nabídky všech hráčů (tvorové i karty, pevná cena i dražba), vystavení, koupě,
     // příhoz, stažení, moje nabídky, koupě a příhozy, historie
     const MARKET_STATUS = ['open', 'sold', 'cancelled', 'expired'];
@@ -1914,7 +1945,7 @@
         challengeDetails, tournamentDetails,
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
-        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, devNestGrant, devNestGrantCancel, devMarketSystemOffer, devMarketSystemEdit, devMarketSystemCancel, devNestMudrlant, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
+        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, devNestGrant, devNestGrantCancel, devMarketSystemOffer, devMarketSystemEdit, devMarketSystemCancel, devNestMudrlant, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestSwapOffer, nestSwapInbox, nestSwapAccept, nestSwapClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
         touchSeen, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)
