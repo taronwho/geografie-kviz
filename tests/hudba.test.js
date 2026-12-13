@@ -94,8 +94,8 @@ test('hudba: otázka na hudební období', () => {
     const bach = find('Johann Sebastian Bach');
     const question = hudba.specialQuestion(bach, ctx, rngStartingWith(0.1));
     assert.equal(question.type, 'period');
-    assert.equal(question.answerLabel, 'baroko');
-    assert.deepEqual(question.choices.map(choice => choice.label).sort(), ['baroko', 'klasicismus', 'renesance', 'romantismus'], 'nejbližší období');
+    assert.equal(question.answerLabel, 'barokní hudba');
+    assert.deepEqual(question.choices.map(choice => choice.label).sort(), ['barokní hudba', 'klasicistní hudba', 'renesanční hudba', 'romantická hudba'], 'nejbližší období');
     assert.ok(core.checkAnswer('barokní', question) && core.checkAnswer('Baroko', question) && !core.checkAnswer('klasicismus', question));
     // Z popisu zmizí období i letopočty
     assert.doesNotMatch(hudba.censor('period', 'Německý barokní skladatel (1685–1750), vrchol baroka.', bach, ctx), /barok|1685|1750/i);
@@ -106,6 +106,26 @@ test('hudba: otázka na hudební období', () => {
     assert.ok(!hudba.facts(bach, ctx, 'period').some(fact => /\d/.test(fact.value) || fact.label === 'Období'));
     // Beethoven stojí na přelomu klasicismu a romantismu – na období se u něj neptáme
     assert.equal(hudba.specialQuestion(find('Ludwig van Beethoven'), ctx, rngStartingWith(0.1)), null);
+    // Prokofjev (1891–1953): hudba 20. století; romantismus (pozdní sahá do roku 1920) mezi nesprávnými možnostmi není,
+    // všechny možnosti mají jednotný tvar a výsledek období vysvětlí
+    const prokofjev = find('Sergej Prokofjev');
+    const modern = hudba.specialQuestion(prokofjev, ctx, rngStartingWith(0.1));
+    assert.equal(modern.answerLabel, 'hudba 20. století');
+    assert.deepEqual(modern.choices.map(choice => choice.label).sort(), ['barokní hudba', 'hudba 20. století', 'klasicistní hudba', 'renesanční hudba']);
+    assert.ok(core.checkAnswer('moderna', modern) && core.checkAnswer('20. století', modern) && !core.checkAnswer('romantismus', modern));
+    assert.ok(asLines(hudba.facts(prokofjev, ctx, 'result')).includes('Období: hudba 20. století (moderna, od roku 1900)'));
+    // Obecně: tvorba skladatele (od 20 let do smrti) nezasahuje do žádného nesprávného období ani do jeho volných hranic
+    const LOOSE = { 'renesanční hudba': [1400, 1620], 'barokní hudba': [1580, 1750], 'klasicistní hudba': [1750, 1830], 'romantická hudba': [1810, 1920], 'hudba 20. století': [1890, Infinity] };
+    for (const item of data.items.filter(other => other.c === 'skladatele' && other.f && other.f.per)) {
+        const asked = hudba.specialQuestion(item, ctx, rngStartingWith(0.1));
+        if (!asked) continue;
+        assert.ok(asked.choices.every(choice => Object.hasOwn(LOOSE, choice.label)), item.n);
+        const [start, end] = [item.f.born + 20, item.f.died ?? new Date().getFullYear()];
+        for (const choice of asked.choices.filter(other => !other.correct)) {
+            const [from, to] = LOOSE[choice.label];
+            assert.ok(Math.min(end, to) - Math.max(start, from) <= 0, `${item.n}: ${choice.label}`);
+        }
+    }
 });
 
 test('hudba: nápovědy, časová osa, psané odpovědi a podobné možnosti', () => {
@@ -115,7 +135,7 @@ test('hudba: nápovědy, časová osa, psané odpovědi a podobné možnosti', (
     assert.ok(anchors.length >= 1 && !anchors.some(label => /Smetan/.test(label)), anchors.join(' / '));
     // Otázka na jméno: fakta → osa → fotka → slavné dílo
     assert.deepEqual(hudba.hints(smetana, ctx, 'name').map(step => step.kind), ['facts', 'visual', 'photo', 'facts']);
-    assert.ok(asLines(hudba.facts(smetana, ctx, 'result')).includes('Období: romantismus'));
+    assert.ok(asLines(hudba.facts(smetana, ctx, 'result')).includes('Období: romantismus (asi 1820–1900, pozdní až do 1920)'));
     // Psané odpovědi: příjmení, název kapely bez „The“, známý název symfonie
     assert.ok(hudba.nameAliases(find('Wolfgang Amadeus Mozart'), ctx).includes('Mozart'));
     assert.ok(hudba.nameAliases(find('The Beatles'), ctx).includes('Beatles'));
