@@ -3131,7 +3131,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnCardTitle { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
 /* Balíček karet (docs/SOVICKA.md oddíl 32, nest-pack.js): obal je obrázek fólie se sovou (icons/hnizdo/balicek-obal.webp) dvakrát nad
    sebou, horní pruh a tělo oříznuté podél stejné klikaté čáry pod horním svárem (clip-path, 10 % výšky, Pack.TEAR_LINE). Barva podle
-   důvodu balíčku: celý obrázek (fólie, pruhy i Mudrlant) přebarví filtr třídy .hn-pack-tint-<důvod>.
+   důvodu balíčku: přebarví se jen vínový talár, čepice a diagonální pruhy (vrstva .hn-pack-paint = týž obrázek s filtrem třídy
+   .hn-pack-tint-<důvod>, oříznutý maskou icons/hnizdo/balicek-obal-maska.webp ze scripts/balicek-maska.py); fólie, zlaté linky,
+   obličej, zobák a ruce sovy zůstanou v původních barvách. Vínová liga je původní obrázek, vrstvu nemá.
    Tah prstem přes vršek (nest-ui.js openPack): --hn-rip = 0–1 dotržení, data-pack-rip = směr (r zleva doprava, l zprava doleva).
    Pruh se odchlipuje od začátku tahu (otáčí se kolem ještě přidržené strany), trhlina [data-pack-crack] roste za prstem, cáry
    fólie (.hn-pack-bits i) odletují; puštění před dotržením vrátí pruh zpět (přechod) a ukáže nápovědu (data-pack-hint="again").
@@ -3142,13 +3144,15 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-pack-sway { position: absolute; inset: 0; display: block; }
 .hn-pack-part { position: absolute; inset: 0; display: block; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.35)); }
 .hn-pack-part img, .hn-pack-icon img { display: block; height: 100%; width: 100%; object-fit: contain; pointer-events: none; }
-.hn-pack-icon { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+.hn-pack-icon { position: relative; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+.hn-pack-paint { position: absolute; inset: 0; display: block; pointer-events: none; background: url(icons/hnizdo/balicek-obal.webp) center / contain no-repeat; -webkit-mask-image: url(icons/hnizdo/balicek-obal-maska.webp); mask-image: url(icons/hnizdo/balicek-obal-maska.webp); -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.hn-pack-tint-liga .hn-pack-paint { display: none; }
 /* Barvy balíčků: vínová liga (původní obrázek), smaragdové mistrovství tématu, ohnivá série Kvízu dne, modrá série Dnešních otázek,
-   zlatá Zlatá truhla */
-.hn-pack-tint-mistr img { filter: hue-rotate(110deg) saturate(1.2) brightness(1.02); }
-.hn-pack-tint-serie img { filter: hue-rotate(18deg) saturate(1.7); }
-.hn-pack-tint-dnes-serie img { filter: hue-rotate(195deg) saturate(1.3); }
-.hn-pack-tint-zlata img { filter: sepia(0.85) saturate(2.6) hue-rotate(-8deg) brightness(1.05); }
+   zlatá Zlatá truhla (filtr jen na vrstvě talára a pruhů) */
+.hn-pack-tint-mistr .hn-pack-paint { filter: hue-rotate(110deg) saturate(1.2) brightness(1.02); }
+.hn-pack-tint-serie .hn-pack-paint { filter: hue-rotate(18deg) saturate(1.7); }
+.hn-pack-tint-dnes-serie .hn-pack-paint { filter: hue-rotate(240deg) saturate(1.4) brightness(1.15); }
+.hn-pack-tint-zlata .hn-pack-paint { filter: sepia(1) saturate(5) hue-rotate(-4deg) brightness(1.7) contrast(1.1); }
 .hn-pack-top { clip-path: polygon(0 0, 100% 0, 100% 9.2%, 96% 10.8%, 92% 9.2%, 88% 10.8%, 84% 9.2%, 80% 10.8%, 76% 9.2%, 72% 10.8%, 68% 9.2%, 64% 10.8%, 60% 9.2%, 56% 10.8%, 52% 9.2%, 48% 10.8%, 44% 9.2%, 40% 10.8%, 36% 9.2%, 32% 10.8%, 28% 9.2%, 24% 10.8%, 20% 9.2%, 16% 10.8%, 12% 9.2%, 8% 10.8%, 4% 9.2%, 0 10.8%); transform-origin: 100% 10%; transform: rotate(calc(var(--hn-rip, 0) * -20deg)); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
 [data-pack-rip="l"] .hn-pack-top { transform-origin: 0 10%; transform: rotate(calc(var(--hn-rip, 0) * 20deg)); }
 [data-pack-drag] .hn-pack-top, [data-pack-drag] .hn-pack-crack { transition: none; }

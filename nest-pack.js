@@ -27,12 +27,13 @@
     const TEAR_ZONE = 0.3;
     const TEAR_DONE = 0.65;
     // Obal balíčku: obrázek fólie se sovou Mudrlantem (icons/hnizdo/balicek-obal.webp, od hráče, docs/OBRAZKY.md oddíl 65).
-    // Barva podle toho, za co balíček je: celý obrázek se přebarví CSS filtrem (třída hn-pack-tint-<důvod> v src/input.css):
-    // liga vínová (původní), mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá
+    // Barva podle toho, za co balíček je (třída hn-pack-tint-<důvod> v src/input.css): nad obrázkem vrstva .hn-pack-paint, týž
+    // obrázek s CSS filtrem oříznutý maskou talára a pruhů (icons/hnizdo/balicek-obal-maska.webp), obličej a ruce sovy se nepřebarví.
+    // Liga vínová (původní), mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá
     const PACK_ART = 'icons/hnizdo/balicek-obal.webp';
     const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata'];
     const tint = (kind) => `hn-pack-tint-${TINTS.includes(kind) ? kind : 'liga'}`;
-    const packArt = () => `<img src="${PACK_ART}" alt="" draggable="false" decoding="async">`;
+    const packArt = () => `<img src="${PACK_ART}" alt="" draggable="false" decoding="async"><span class="hn-pack-paint"></span>`;
     // Malý obal (ikonka na cedulce v Hnízdě, v oslavě, v okně Mistrovství a Ligových sezón): jen obrázek bez roztržení
     const packIcon = (kind = '', cls = 'h-8 w-6') => `<span class="hn-pack-icon ${tint(kind)} inline-block ${cls}" aria-hidden="true">${packArt()}</span>`;
 

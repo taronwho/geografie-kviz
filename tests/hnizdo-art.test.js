@@ -59,8 +59,9 @@ const FOREGROUNDS = ['prechod-kmen'];
 const TEXTURES = { 'textura-pergamen': 512, 'textura-drevo': 512, 'textura-mech': 256 };
 const DECOR = ['ozdoba-vetvicka', 'ozdoba-list'];
 // Obal balíčku karet (docs/OBRAZKY.md oddíl 65, obrázek od hráče, bez zdroje v branding/hnizdo): průhledné okolí, oříznutý na obsah
-// na výšku (fólie se zubatými sváry), nest-pack.js ho přebarví CSS filtrem podle důvodu balíčku
-const PLAYER = ['balicek-obal'];
+// na výšku (fólie se zubatými sváry), nest-pack.js ho přebarví CSS filtrem podle důvodu balíčku; maska talára a pruhů (místně ze
+// scripts/balicek-maska.py, stejný rozměr) omezí přebarvení, ať obličej a ruce sovy zůstanou
+const PLAYER = ['balicek-obal', 'balicek-obal-maska'];
 // Sběratelské album (docs/OBRAZKY.md oddíl 66, č. 2019–2022, bez zdroje v branding/hnizdo): mosazný roh desek, kroužková mechanika
 // a zlatý erb titulního listu jsou průhledné a oříznuté na obsah, karton listu je bezešvá neprůhledná dlaždice; bere je src/input.css
 const BOOK = { 'album-roh': { w: 192, alpha: true, max: 16 }, 'album-krouzky': { h: 600, alpha: true, max: 40 }, 'album-erb': { w: 560, alpha: true, max: 100 }, 'album-list': { w: 512, h: 512, alpha: false, max: 12 } };
@@ -215,6 +216,9 @@ test('obal balíčku karet: průhledný na výšku, šířka 640, do 150 kB, pou
     }
     const pack = fs.readFileSync(path.join(ROOT, 'nest-pack.js'), 'utf8');
     assert.ok(pack.includes("'icons/hnizdo/balicek-obal.webp'"), 'nest-pack.js PACK_ART');
+    assert.deepEqual(webp('balicek-obal-maska').size, webp('balicek-obal').size, 'maska má rozměr obalu');
+    const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
+    assert.ok(css.includes('mask-image: url(icons/hnizdo/balicek-obal-maska.webp)'), 'src/input.css používá masku');
 });
 
 test('sběratelské album: roh, kroužky a erb průhledné, karton listu bezešvý; malé; používá je src/input.css', () => {
