@@ -51,3 +51,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [41. Rodné jméno a zvykání na nové jméno (8. 12. 2026)](sovicka/41-rodne-jmeno.md)
 - [42. Tipy od Mudrlanta o Hnízdě, novinka Burza, posilovače, Hnízdo v tutoriálu, průvodce Hnízdem a okno Novinka: Burza (10. a 11. 12. 2026)](sovicka/42-tipy-hnizdo.md)
 - [43. Zásoba: k čemu věc je, a posilovače v Tržnici (11. 12. 2026)](sovicka/43-zasoba-k-cemu.md)
+- [45. Přání hráče 13. 12. 2026: album jen s odhalenými kartami, nepořádek v krmítku, tlačítko Zpět, vysvětlení schopností, barvy balíčků](sovicka/45-prani-13-12.md)

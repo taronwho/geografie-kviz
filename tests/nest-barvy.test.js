@@ -199,7 +199,7 @@ test('album: druhy × barvy, i vypuštění a vzpomínky (objevy, karty ne); zů
     state = Nest.parse({ seed: 's1', c: {
         o: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' }, gn: 20, w: 'memory', end: 'flown' }),
         d: creature({ gn: 70, adult: '2026-10-10', col: 'zlata', w: 'memory', end: 'wild' }),
-        y: creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' }, gn: 30 })
+        y: creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' }, gn: 30, ke: { f1: { d: '2026-10-01', s: 'les', t: 'zakladni', v: 1 }, f2: { d: '2026-10-20', s: 'mapa', t: 'neobvykla' } } })
     } });
     a = Nest.album(state);
     assert.equal(a.have, 1);
@@ -221,7 +221,8 @@ test('album: druhy × barvy, i vypuštění a vzpomínky (objevy, karty ne); zů
     assert.match(html, /data-binder="sbirka" data-binder-count="1"/);
     assert.doesNotMatch(html, /style=|truncate|line-clamp|…/);
     // Karty v kapsách: hnízdo, pak les; karty tvorů ve vzpomínkách v albu nejsou (přání hráče 11. 12. 2026), objevy zůstávají
-    assert.deepEqual(Album.albumCards(kept).map(x => [x.id, x.group]), [['y', 0]]);
+    // Mladý tvor: jen odhalená karta fáze; neodhalená karta fáze ani karta tvora před dospělostí v albu nejsou (přání hráče 13. 12. 2026)
+    assert.deepEqual(Album.albumCards(kept).map(x => [x.id, x.ck, x.group]), [['y', 'f1', 0]]);
     assert.match(html, /data-album-groups[^>]*>Objeveno druhů a barev: <b[^>]*>1<\/b> · V hnízdě 1<\/p>/);
     assert.doesNotMatch(html, /Vzpomínky/);
     assert.match(Album.colorLine(kept.c.y), /data-nest-color-hint/);

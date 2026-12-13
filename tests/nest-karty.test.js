@@ -479,6 +479,8 @@ test('Luxusní: 0,01 % u každého tvora, nejvyšší vzácnost, pojistka ani le
 
 // ===== Oddíl 30: karty vzácných vajec a karty fází =====
 const egg = (s, extra = {}) => ({ eg: { s, c: 'modra' }, sp: '', got: ago(3), hatched: '', grown: [], gn: 0, boost: [], done: { teplo: DAY }, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...extra });
+// Karta tvora s odhaleným losem (album ukazuje jen odhalené karty)
+const SEEN = { r: [{ k: 'd', d: ago(13), s: 'list', t: 'obycejna' }], s: { list: ago(13) }, v: 1 };
 const young = (sp, gn, extra = {}) => ({ ...adult(sp), gn, adult: '', w: 'nest', done: { hlad: DAY, cistota: DAY, nalada: DAY, odpocinek: DAY, voda: DAY }, ...extra });
 
 test('karta vejce: vzácné, super i legendární vejce ji dostane, hned jak leží v hnízdě; běžné vejce ani vejce ve skladu ne; po vylíhnutí zůstane', () => {
@@ -577,21 +579,28 @@ test('album: karty jednoho tvora u sebe jako řada vývoje (vejce, fáze, dospě
     const Album = require('../nest-album.js');
     const s = Nest.parse(base({
         aa: adult('dracek', { hatched: ago(83), card: 'list', kr: { r: [{ k: 'd', d: ago(13), s: 'list', t: 'obycejna' }], s: { list: ago(13) }, v: 1 }, ke: { e: { d: ago(90), s: 'mechove', t: 'obycejna', v: 1 }, f1: { d: ago(80), s: 'les', t: 'zakladni', v: 1 }, f3: { d: ago(40), s: 'mapa', t: 'neobvykla', v: 1 } } }),
-        bb: adult('sycek', { hatched: ago(50) }),
-        vz: egg('ovalne-kropenate', { ke: { e: { d: ago(1), s: 'snezne', t: 'neobvykla', v: 1 } } })
+        bb: adult('sycek', { hatched: ago(50), kr: SEEN }),
+        vz: egg('ovalne-kropenate', { ke: { e: { d: ago(1), s: 'snezne', t: 'neobvykla', v: 1 } } }),
+        // Přání hráče 13. 12. 2026: mladý tvor jen s odhalenými kartami (karta tvora až v dospělosti, ne náhled stylu); neodhalená
+        // karta (fáze uložená sama, ještě neotočená) ani dospělý s neodhaleným losem v albu nejsou
+        ml: young('kalous', 30, { ke: { f1: { d: ago(20), s: 'les', t: 'zakladni', v: 1 }, f2: { d: ago(1), s: 'mapa', t: 'neobvykla' } } }),
+        nov: adult('kalous', { hatched: ago(40), kr: { r: [{ k: 'd', d: DAY, s: 'list', t: 'obycejna' }], s: { list: DAY } } })
     }));
     const cards = Album.albumCards(s);
-    assert.deepEqual(cards.map(x => `${x.id}${x.ck ? `|${x.ck}` : ''}`), ['vz|e', 'aa|e', 'aa|f1', 'aa|f3', 'aa', 'bb']);
+    assert.deepEqual(cards.map(x => `${x.id}${x.ck ? `|${x.ck}` : ''}`), ['ml|f1', 'vz|e', 'aa|e', 'aa|f1', 'aa|f3', 'aa', 'bb']);
+    assert.equal(Album.cardShown(s.c.nov), false);
+    assert.equal(Album.cardShown(Nest.seeCards(s, 'nov').state.c.nov), true, 'po odhalení je karta v albu');
+    assert.deepEqual(Album.albumCards(Nest.seeExtra(s, 'ml', 'f2').state).filter(x => x.id === 'ml').map(x => x.ck), ['f1', 'f2']);
     assert.deepEqual(cards.filter(x => x.id === 'aa').map(x => x.style), ['mechove', 'les', 'mapa', 'list']);
-    assert.equal(cards[0].group, 0, 'vejce v hnízdě');
-    assert.equal(cards[1].group, 1, 'řada dospělého v lese');
+    assert.equal(cards[1].group, 0, 'vejce v hnízdě');
+    assert.equal(cards[2].group, 1, 'řada dospělého v lese');
 });
 
 test('vzpomínka není v albu, otevře se ze Vzpomínek: karty jen u vypuštěných a odletěných, předané odešly s tvorem, vlastní alba je skryjí', () => {
     const Album = require('../nest-album.js');
     const ke = { e: { d: ago(90), s: 'mechove', t: 'obycejna', v: 1 } };
     const s = Nest.parse(base({
-        zije: adult('sycek', { hatched: ago(50), ke }),
+        zije: adult('sycek', { hatched: ago(50), ke, kr: SEEN }),
         divo: adult('kalous', { w: 'memory', end: 'wild', endDay: ago(2), ke }),
         odlet: adult('pustik', { w: 'memory', end: 'flown', endDay: ago(3) }),
         dar: adult('dracek', { w: 'memory', end: 'gift', endDay: ago(4), kd: 'Bobík' }),

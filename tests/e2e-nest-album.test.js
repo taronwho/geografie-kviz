@@ -56,7 +56,7 @@ const seeded = ({ count = 30, reveal = '' } = {}) => {
     const c = {};
     for (let n = 1; n <= count; n++) c[`s${String(n).padStart(2, '0')}`] = adult(n);
     c.pryc = adult(5, { name: 'Vzpomínka', w: 'memory', end: 'wild', endDay: ago(2), hatched: ago(140) });
-    c.tvor = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(57), hatched: ago(50), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 29, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Mládě', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, skd: ago(30) };
+    c.tvor = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(57), hatched: ago(50), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 29, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Mládě', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, skd: ago(30), ke: { f1: { d: ago(45), s: 'les', t: 'zakladni', v: 1 } } };
     if (reveal) c.nov = adult(29, { name: 'Hvězdička', card: reveal, kr: { r: [{ k: 'd', d: DAY, s: reveal, t: Cards.tierOf(reveal) }], s: { [reveal]: DAY } } });
     return { v: Nest.VERSION, seed: 'testseed', start: ago(150), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
 };
@@ -169,7 +169,7 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await openNest(tab);
             await openAlbum(tab);
             let info = await binderInfo(tab);
-            assert.equal(info.count, 31, '30 v lese a mládě v hnízdě; vzpomínka v albu není');
+            assert.equal(info.count, 31, '30 v lese a karta holátka mláděte v hnízdě; vzpomínka v albu není');
             assert.match((await tab.textContent('#dialog-overlay [data-album-groups]')).trim(), /^Objeveno druhů a barev: \d+ · V hnízdě 1 · V Sovím lese 30$/);
             assert.ok(['3x3', '2x3'].includes(info.layout), info.layout);
             const per = info.layout === '3x3' ? 9 : 6;
@@ -512,7 +512,7 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             const moved = await pocketKeys(tab);
             assert.deepEqual(moved.slice(0, 3), [first[1], first[2], first[0]]);
             let s = await nestState(tab);
-            assert.deepEqual(s.ab.o.tvorove.k.slice(0, 3).map(k => k.slice(2)), [first[1], first[2], first[0]], 'pořadí se uložilo');
+            assert.deepEqual(s.ab.o.tvorove.k.slice(0, 3).map(k => k.split(':')[1]), [first[1], first[2], first[0]], 'pořadí se uložilo');
             // Klepnutí dál kartu zvětší
             await tab.click('#dialog-overlay [data-binder-page]:last-child [data-pocket="0"]');
             await tab.waitForSelector('#dialog-overlay [data-binder-zoom] [data-zoom-act="add"]');
@@ -639,12 +639,13 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
     await t.test('album: bez tvorů je prázdné, bez siluet', async () => {
         const state = seeded({ count: 0 });
         delete state.c.pryc;
+        delete state.c.tvor.ke;
         const { context, tab, problems } = await open({ state });
         await openNest(tab);
         await tab.click('[data-action="nest-menu"]');
         await tab.click('#dialog-overlay [data-menu="album"]');
         await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"]');
-        assert.equal(await tab.$eval('#dialog-overlay [data-binder]', el => el.dataset.binderCount), '1', 'jen mládě v hnízdě');
+        assert.equal(await tab.$eval('#dialog-overlay [data-binder]', el => el.dataset.binderCount), '0', 'mládě bez uložené karty v albu nemá nic (náhled karty tvora ne)');
         await tab.click('#dialog-overlay [data-card-album-open]');
         await tab.waitForSelector('#dialog-overlay [data-binder="styly"] [data-binder-empty]');
         assert.deepEqual(problems, []);
@@ -771,6 +772,39 @@ test('Album sbírky: řada vývoje tvora (karta vejce, karty fází, dospělý)'
             assert.equal(await tab.getAttribute('#dialog-overlay [data-profile-slot][aria-pressed="true"]', 'data-profile-slot'), 'f3');
             assert.match(await tab.textContent('#dialog-overlay [data-profile-slot="f3"]'), /Mladá sova/);
             await assertFits(tab, `${label}: karta fáze z alba`);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+});
+
+// Přání hráče 13. 12. 2026: v albu jsou jen karty, které hráč má a viděl jejich odhalení. Mládě s uloženou kartou holátka a kartou
+// mláděte, která se teprve uloží sama, má v albu jen kartu holátka (žádný náhled karty tvora před dospělostí); hýl s kartou vejce
+// a mláďátka jen ty dvě. Záložka Karty v profilu ukazuje totéž. SHOTS_DIR: jen-odhalene-<šířka>-<schéma>.
+test('Album sbírky: jen odhalené karty, žádný náhled karty tvora před dospělostí', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(label, async () => {
+            const state = seeded({ count: 1 });
+            delete state.c.pryc;
+            const done = { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) };
+            state.c.tvor = { ...state.c.tvor, name: 'Zdeněk', gn: 13, grown: Array.from({ length: 13 }, (_, i) => ago(13 - i)), ke: { f1: { d: ago(8), s: 'les', t: 'zakladni', v: 1 } } };
+            state.c.hyl = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: 'hyl', got: ago(30), hatched: ago(10), grown: Array.from({ length: 6 }, (_, i) => ago(6 - i)), gn: 6, boost: [], done, sick: {}, cured: {}, name: 'Pan Jahoda', nameAt: 1, pet: '', w: 'wait', at: 2, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ke: { e: { d: ago(25), s: 'mechove', t: 'obycejna', v: 1 }, f1: { d: ago(4), s: 'louka', t: 'zakladni', v: 1 } } };
+            const { context, tab, problems } = await open({ state, viewport, colorScheme });
+            await openNest(tab);
+            await openAlbum(tab);
+            const order = await tab.$$eval('#dialog-overlay [data-pocket]', els => els.map(el => `${el.dataset.albumCard}|${el.dataset.albumCk || ''}`));
+            assert.deepEqual(order.filter(x => !x.startsWith('s01')).sort(), ['hyl|e', 'hyl|f1', 'tvor|f1'], 'Zdeněk jen holátko, Pan Jahoda vejce a mláďátko');
+            assert.equal(await tab.$eval('#dialog-overlay [data-binder]', el => el.dataset.binderCount), '4');
+            assert.ok(!order.includes('tvor|') && !order.includes('hyl|'), 'karta tvora před dospělostí v albu není');
+            await waitDrawn(tab);
+            await assertFits(tab, `${label}: album`);
+            await shot(tab, `jen-odhalene-${viewport.width}-${colorScheme}`);
             assert.deepEqual(problems, [], label);
             await context.close();
         });

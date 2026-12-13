@@ -151,14 +151,16 @@ test('migrace: dospělé sovy si nechají dnešní vzhled, mladé dostanou formu
     assert.ok(Nest.album(s).list.find(item => item.sp === 'pustik').colors.find(col => col.id === 'puvodni').got);
 });
 
+// Karta tvora s odhaleným losem (album ukazuje jen odhalené karty)
+const SEEN = { r: [{ k: 'd', d: '2026-11-01', s: 'les', t: 'zakladni' }], s: { les: '2026-11-01' }, v: 1 };
 test('karty, album a hláška: Měsíční sova má třpytivou kartu, forma vzácnost nemění; sova s formou v albu', () => {
     assert.equal(Cards.classOf('bezne', 'trpytiva'), 'trpyt');
     assert.equal(Cards.classOf('bezne', 'forma'), 'sova');
     assert.equal(Cards.classOf('vzacne', 'forma'), 'sovaVzacna');
     assert.equal(Cards.legacyStyle('bezne', 'trpytiva'), 'folie');
     const state = Nest.parse({ v: Nest.VERSION, seed: 'semeno1', c: {
-        a: owl('pustik', { gn: 80, adult: '2026-11-01', col: 'rezava', w: 'forest' }),
-        b: owl('sycek', { gn: 80, adult: '2026-11-01', col: 'mesicni', w: 'forest' })
+        a: owl('pustik', { gn: 80, adult: '2026-11-01', col: 'rezava', w: 'forest', kr: SEEN }),
+        b: owl('sycek', { gn: 80, adult: '2026-11-01', col: 'mesicni', w: 'forest', kr: SEEN })
     } });
     const data = Nest.cardData(state, 'a', DAY);
     assert.deepEqual([data.color.id, data.color.tier], ['rezava', 'forma']);
