@@ -268,15 +268,19 @@
         const v = Nest.creatureView(state, id, today);
         const c = v.c;
         const sk = v.skills;
-        const trait = (t) => `<div data-trait="${t}" class="hn-panel flex min-w-0 flex-col gap-0.5 rounded-xl px-2 py-1 short:py-0.5">
+        // Karta vlastnosti a Talent jdou ťuknout: malé okno s vysvětlením, jak roste (nest-schopnost-ui.js; jen u vlastního tvora)
+        const tag = ro ? 'div' : 'button';
+        const tap = (what) => (ro ? '' : ` type="button" data-skill-open="${what}"`);
+        const info = ro ? '' : '<i data-lucide="info" class="hn-skill-i" aria-hidden="true"></i>';
+        const trait = (t) => `<${tag}${tap(t)} data-trait="${t}" class="hn-panel hn-skill-tap relative flex min-w-0 flex-col gap-0.5 rounded-xl px-2 py-1 text-left short:py-0.5">
                 <span class="flex items-center gap-1.5">${traitIcon(t, 'hn-pf-ti')}<span class="flex min-w-0 flex-1 flex-col"><b class="hn-ink text-[13px] font-black leading-tight">${esc(Nest.TRAIT_INFO[t].name)}</b>${Skills.pips(sk.traits[t], 'h-3.5 w-3.5', sk.progress ? sk.progress[t] : null, Nest.TRAIT_INFO[t].name)}</span></span>
-                <span class="hn-pf-grow hn-ink-2 block font-semibold leading-[1.2]">${esc(Nest.TRAIT_INFO[t].grows)}</span>
-            </div>`;
+                <span class="hn-pf-grow hn-ink-2 block font-semibold leading-[1.2]">${esc(Nest.TRAIT_INFO[t].grows)}</span>${info}
+            </${tag}>`;
         const growing = (sk.spark || '').split('').filter(t => Nest.TRAIT_INFO[t]).map(t => Nest.TRAIT_INFO[t].name);
         // Talent: hvězdičky s rozpracovanou další (Pouto mláděte roste), popis druhu (na nízkém displeji schovaný; výjimky s pevným
         // rytmem ho nemají, řekne ho věta) a věta, co by talent dělal teď (Nest.talentView line)
-        const talent = sk.talent ? `<div data-talent class="hn-panel flex items-start gap-2 rounded-xl px-2 py-1.5 short:py-1"><span class="hn-pf-hide-short">${icon('talent', disc('paw-print'), 'h-7 w-7')}</span>
-            <p class="hn-pf-talent hn-ink-2 min-w-0 flex-1 font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black">${icon('talent', '<i data-lucide="paw-print" class="hn-pf-show-short hn-pf-ico hn-accent h-3.5 w-3.5"></i>', 'hn-pf-show-short hn-pf-ico h-5 w-5 -my-1')} Talent: ${esc(sk.talent.name)}</b> ${TalentUi.talentStars(sk.talent.stars, ro ? null : sk.talent.next)}<br>${sk.talent.fixed ? '' : `<span class="hn-pf-hide-short">${esc(sk.talent.text)} </span>`}<span data-talent-line>${esc(sk.talent.line || '')}</span></p></div>` : '';
+        const talent = sk.talent ? `<${tag}${tap('talent')} data-talent class="hn-panel hn-skill-tap relative flex items-start gap-2 rounded-xl px-2 py-1.5 text-left short:py-1"><span class="hn-pf-hide-short">${icon('talent', disc('paw-print'), 'h-7 w-7')}</span>
+            <span class="hn-pf-talent hn-ink-2 block min-w-0 flex-1 font-semibold leading-[1.25]"><b class="hn-ink text-[13px] font-black">${icon('talent', '<i data-lucide="paw-print" class="hn-pf-show-short hn-pf-ico hn-accent h-3.5 w-3.5"></i>', 'hn-pf-show-short hn-pf-ico h-5 w-5 -my-1')} Talent: ${esc(sk.talent.name)}</b> ${TalentUi.talentStars(sk.talent.stars, ro ? null : sk.talent.next)}<br>${sk.talent.fixed ? '' : `<span class="hn-pf-hide-short">${esc(sk.talent.text)} </span>`}<span data-talent-line>${esc(sk.talent.line || '')}</span></span>${info}</${tag}>` : '';
         const care = ro ? '' : TalentUi.careHtml(c, sk.care, today);
         const obory = sk.obory.length
             ? sk.obory.map(o => `<span data-obor="${o.topic}" class="hn-panel flex min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1">${img(`icons/topics/${o.topic}.webp`, 'hn-pf-ti shrink-0 object-contain')}<span class="min-w-0"><span class="hn-ink block text-[12px] font-black leading-tight">${esc(o.name)} ${Skills.stars(o.stars)}</span><span class="hn-pf-grow hn-ink-2 block font-bold leading-tight">${esc(o.level)}</span><span class="hn-pf-grow hn-ink-2 block whitespace-nowrap font-semibold leading-tight">${o.next ? `${o.drops} z ${o.next} kapek` : `${o.drops} kapek`}</span></span></span>`).join('')

@@ -19,6 +19,8 @@
         } = ctl;
         // Krok okna pro tlačítko Zpět v telefonu (nest-zpet-ui.js): volá se hned po dialog
         const step = (key, reopen) => { if (ctl.step) ctl.step(key, reopen); };
+        // Vysvětlení jedné schopnosti (nest-schopnost-ui.js): ťuknutí na vlastnost nebo Talent v profilu, Zpět vrátí do Schopností
+        const SkillUi = typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi;
         // Album sbírky (nest-album.js, nest-binder.js): skutečné sběratelské album, v kapsách karty tvorů hráče (hnízda, les; karty
         // vzpomínek jen ve Vzpomínkách) v jejich stylu a póze; klepnutí kartu vyjme a zvětší, Karta otevře okno karty (sdílení, styly, leštění).
         // Oddíl 35: kožené album přes celou výšku okna, záložky alb, přeskládání karet přetažením a vlastní alba.
@@ -391,6 +393,12 @@
             })().catch(() => {});
         };
         const backToProfile = (id, tab = '') => () => openProfile(id, tab ? { tab } : {});
+        const openSkill = (id, what) => {
+            const body = SkillUi ? SkillUi.html(load(), id, today(), what, BTN_SOFT) : '';
+            if (!body) return;
+            dialog(SkillUi.titleOf(what), body, (event) => { if (event.target.closest('[data-skill-back]')) openProfile(id, { tab: 's' }); });
+            step(`schopnost:${id}:${what}`, () => openSkill(id, what));
+        };
         const onProfile = async (event) => {
             if (!prof) return;
             const id = prof.id;
@@ -413,6 +421,8 @@
             if (target.closest('[data-profile-rename]')) { openName(id, false, false, backToProfile(id)); return; }
             if (target.closest('[data-profile-pedigree]')) { ctl.openPedigree(id, backToProfile(id)); return; }
             if (target.closest('[data-owl-learn]')) { openLearn(id); return; }
+            const skill = target.closest('[data-skill-open]');
+            if (skill) { openSkill(id, skill.dataset.skillOpen); return; }
             const tab = target.closest('[data-profile-tab]');
             if (tab) {
                 if (tab.getAttribute('aria-disabled') === 'true') { deps.showToast('Schopnosti má až vylíhnutý tvor.'); return; }
