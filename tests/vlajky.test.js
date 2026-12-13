@@ -199,6 +199,49 @@ test('vlajky: regiony, území a zaniklé státy v okruzích, obce a úrovně', 
     assert.ok(core.filterItems(data.items, { collection: 'egypt', tier: 'known' }).length >= 3);
 });
 
+// Hlášení hráče 13. 12. 2026 (Dnešní otázky, znak Návsí, 3 880 obyvatel, možnosti Dolní Lutyně a Dobrá): „znaky až tak od cca 10 tis
+// obyvatel“. Od 14. 12. 2026 je každé české město, obec a městská část pod 10 000 obyvatel o úroveň výš (Základní → Mudrlant,
+// Mudrlant → Expert), takže ani těžší dnešní otázka (úroveň Mudrlant) malou obec nevybere; dny do 13. 12. zůstávají, jak byly
+test('vlajky: znaky malých českých míst nejsou v Základní a Dnešní otázky je od 14. 12. 2026 nevyberou', () => {
+    const isPlace = (item) => item.c === 'cesko' && ['město', 'obec', 'městská část'].includes(item.ty);
+    const small = (item) => isPlace(item) && item.f.pop < 10000;
+    const navsi = find('Návsí', 'cesko');
+    assert.equal(navsi.f.pop, 3880);
+    // Od 14. 12.: Návsí jen pro experty, v Základní ani v Mudrlantovi není; Základní má jen místa od 10 000 obyvatel
+    assert.equal(core.levelOf(navsi), 3);
+    for (const tier of ['known', 'all']) assert.ok(!core.filterItems(data.items, { tier }).includes(navsi), tier);
+    const basic = core.filterItems(data.items, { tier: 'known' }).filter(isPlace);
+    assert.ok(basic.length >= 100 && basic.every(item => item.f.pop >= 10000), `${basic.length}`);
+    for (const name of ['Praha', 'Brno', 'Frýdek-Místek', 'Český Krumlov']) assert.equal(core.levelOf(find(name, 'cesko')), 1, name);
+    // Malá známá města (Telč, Mikulov) jsou o úroveň výš v Mudrlantovi, ne pro experty
+    for (const name of ['Telč', 'Mikulov']) assert.equal(core.levelOf(find(name, 'cesko')), 2, name);
+    assert.ok(data.items.filter(small).every(item => core.levelOf(item) >= 2));
+    // Nesprávné možnosti ke známému znaku jsou také místa od 10 000 obyvatel (známé dostanou přednost)
+    const wrong = basic.flatMap(item => [1, 2, 3].flatMap(seed => choicesOf(item, `male-obce-${seed}-${item.q}`).filter(choice => !choice.correct)))
+        .map(choice => ctx.byId.get(choice.id));
+    assert.ok(wrong.filter(small).length <= wrong.length * 0.01, `${wrong.filter(small).length} z ${wrong.length}`);
+    // Do 13. 12. data jako dřív (Návsí v úrovni Mudrlant, Telč známá), od 14. 12. data, jak jsou
+    const before = core.itemsAsOf(data.items, '2026-12-13');
+    assert.equal(core.levelOf(before.find(item => item.q === navsi.q)), 2);
+    assert.equal(core.levelOf(before.find(item => item.n === 'Telč' && item.c === 'cesko')), 1);
+    assert.equal(core.itemsAsOf(data.items, '2026-12-14'), data.items);
+    // Dnešní otázka tématu (app.js dailyPicker): 13. 12. zůstává Návsí, od 14. 12. těžší otázka malou obec nevybere
+    const categories = vlajky.categories.map(category => category.key);
+    const daily = (day, items = core.itemsAsOf(data.items, day)) => core.dailyPick(items, { seed: `mudrlant-vlajky-${day}`, categories, hardShare: 0.1,
+        rotation: { prefix: 'mudrlant-vlajky-', day, from: '2026-11-24' } });
+    assert.equal(daily('2026-12-13').q, navsi.q);
+    // Těžší otázka (úroveň Mudrlant) každý den: hardShare 1
+    const hard = (day) => core.dailyPick(core.itemsAsOf(data.items, day), { seed: `mudrlant-vlajky-${day}`, categories, hardShare: 1,
+        rotation: { prefix: 'mudrlant-vlajky-', day, from: '2026-12-14' } });
+    for (let i = 0; i < 60; i++) {
+        const day = core.shiftDayKey('2026-12-14', i);
+        const item = hard(day);
+        assert.ok(item && core.levelOf(item) === 2, day);
+        // Malé místo jen z dřívější Základní (Telč, Mikulov), obce jako Návsí ne
+        assert.ok(!small(item) || before.find(old => old.q === item.q).k === 1, `${day}: ${item.n}`);
+    }
+});
+
 test('vlajky: měny a bankovky – kategorie na konci, data, úrovně a žádná položka jiného tématu', () => {
     const fs = require('node:fs');
     assert.equal(vlajky.categories[vlajky.categories.length - 1].key, 'meny');

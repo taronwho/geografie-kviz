@@ -10,7 +10,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { qlever, sparql, id, values, parsePoint, fileName, thumbHash, compact, cached, inBatches, readCountries, writeTopic, sleep, CZECHIA } from './lib/wikidata.mjs';
 import { REGION_COUNTRIES, REGION_ONLY, REGION_NO_MAP, NOT_A_REGION, CITY_MIN_POPULATION, MAX_CITIES, HISTORICAL_TITLES, KNOWN_HISTORICAL, HISTORICAL_SKIP_FILE, HISTORICAL_FILES, HISTORICAL_MIN_SITELINKS, HISTORICAL_MIN_END_YEAR, HISTORICAL_SKIP_NAMES, TERRITORY_TITLES, ORGANIZATION_TITLES } from './lib/vlajky-extra.mjs';
 import { cachedByKey } from './lib/zemepis-levels.mjs';
-import { topicPageviews, assignLevels, levelGroups, levelSummary } from './lib/fame-levels.mjs';
+import { topicPageviews, assignLevels, levelGroups, levelSummary, demoteKnown } from './lib/fame-levels.mjs';
 import { extendVlajky, printReport as printCurrencies, CATEGORY as CURRENCY_CATEGORY } from './lib/vlajky-meny.mjs';
 
 // QLever, a když je přetížený, query.wikidata.org (dotazy jsou malé, zvládne je i ten); WIKIDATA_ENDPOINT=wdqs rovnou query.wikidata.org
@@ -97,6 +97,11 @@ const CZ_MUNICIPALITY = 'Q5153359';
 const CZ_PRAGUE_PART = 'Q75338598';
 const CZ_MUNICIPALITY_MIN_POPULATION = 2000;
 const CZ_KNOWN_POPULATION = 20000;
+// Znaky měst, obcí a městských částí pod tímto počtem obyvatel nejsou v základní úrovni (přání hráče 13. 12. 2026 u znaku Návsí,
+// 3 880 obyvatel, v Dnešních otázkách: „znaky až tak od cca 10 tis obyvatel“); každé takové místo jde o úroveň výš (Základní → Mudrlant,
+// Mudrlant → Expert), takže ani těžší dnešní otázka (úroveň Mudrlant) malou obec nevybere. Denní módy berou dny před CZ_SMALL_FROM jako dřív
+const CZ_BASIC_MIN_POPULATION = 10000;
+const CZ_SMALL_FROM = '2026-12-14';
 // Turisticky proslulá města, která zná každý, i když jsou malá
 const CZ_KNOWN_TOWNS = ['Český Krumlov', 'Kutná Hora', 'Telč', 'Litomyšl', 'Kroměříž', 'Mikulov', 'Lednice', 'Karlštejn', 'Třeboň', 'Špindlerův Mlýn', 'Nové Město na Moravě', 'Terezín', 'Lidice', 'Kolín'];
 // Malý znak Česka je zároveň znakem Čech – psaná odpověď „Česko“ u Čech proto platí taky
@@ -1230,6 +1235,13 @@ const promoted = assignLevels(unique, {
     groups: levelGroups(unique, collections)
 });
 console.log(`Povýšeno kvůli spodní hranici okruhu: ${promoted.length}`);
+// Malá česká místa (pod CZ_BASIC_MIN_POPULATION) o úroveň výš: nejdřív Mudrlant → Expert (xs), pak Základní → Mudrlant (ku)
+{
+    const isSmallPlace = (item) => item.c === 'cesko' && ['město', 'obec', 'městská část'].includes(item.ty) && ((item.f || {}).pop || 0) < CZ_BASIC_MIN_POPULATION;
+    demoteKnown(unique, item => isSmallPlace(item) && !item.k && !item.x, { until: CZ_SMALL_FROM, expert: true });
+    const demoted = demoteKnown(unique, item => isSmallPlace(item) && item.k === 1, { until: CZ_SMALL_FROM });
+    console.log(`Malá česká místa mimo Základní: ${demoted.length}`);
+}
 for (const category of ['vlajka', 'znak', 'cesko', 'uzemi', 'regiony', 'mesta', 'historie']) console.log(levelSummary(category, unique.filter(item => item.c === category)));
 for (const collection of collections) console.log(levelSummary(`okruh ${collection.id}`, unique.filter(item => (item.g || []).includes(collection.id))));
 console.log(levelSummary('celkem', unique));
