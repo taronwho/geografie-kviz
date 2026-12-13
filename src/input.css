@@ -2851,8 +2851,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-role-on { background-color: #5a4426; box-shadow: inset 0 0 0 2px #f1c56d, 0 4px 10px -6px rgb(0 0 0 / 0.8); }
     .hn-hint-btn { background-color: #33302a; }
 }
-/* Oddíl 26: úroveň moudrosti dospělých v lese – odznak u jména (karta sovy v lese), hvězdičky 1–10 a ukazatel k další úrovni
-   (<progress>, šířku kreslí prohlížeč, žádný inline styl) */
+/* Oddíl 26 a 47: učení dospělých v lese – odznak u jména (karta sovy v lese) s pírkem a počtem pírek Moudrosti; hvězdičky
+   a ukazatel (<progress>) zůstaly pro starší okna */
 .hn-wis-badge { color: #4a2c06; background: linear-gradient(180deg, #ffe39a, #e7b443); box-shadow: inset 0 0 0 1px rgb(107 67 16 / 0.45); }
 .hn-wis-stars { font-size: 11px; letter-spacing: -0.06em; }
 .hn-wis-bar { appearance: none; -webkit-appearance: none; border: 0; border-radius: 9999px; overflow: hidden; background-color: rgb(133 92 50 / 0.18); color: #c98a1a; }
@@ -2878,6 +2878,84 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 }
 @keyframes hnStrikeLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes hnStrikeOut { 0% { opacity: 1; transform: none; } 20% { transform: rotate(-2deg) scale(1.03); } 40% { opacity: 1; transform: rotate(2deg) scale(1.03); } 60% { transform: none; } 100% { opacity: 0.25; transform: none; } }
+/* Oddíl 47: Přivolat parťáka v tréninku (partak-rada-ui.js). Parťák přihopká od pravého kraje obrazovky (--hop-from nastaví JS přes
+   style.setProperty, několik skoků se zmáčknutím při dopadu), pak vyskočí bublina s radou (tečky jistoty) a označí se možnosti:
+   plně = jistě, čárkovaně = myslím či jedna ze dvou, tečkovaně = tip, přeškrtnutě = vyřazená. Po odpovědi reakce nad tlačítkem Další
+   (pyšná, omluvná) a odhopká. Při „omezit pohyb“ jen prolnutí. Animuje se transform a opacity; dokud parťák skáče, obsah otázky
+   nejde posouvat do strany (#app-content:has(.pk-actor)). */
+#app-content:has(.pk-actor) { overflow-x: hidden; }
+.pk-owl { --hop-from: 16rem; transform-origin: 50% 100%; }
+.pk-bubble { background-color: #fffdf6; color: #334155; box-shadow: 0 0 0 1px rgb(201 138 26 / 0.5), 0 4px 10px -8px rgb(60 35 10 / 0.6); }
+.pk-row .pk-bubble::before, .pk-bubble-r::after { content: ''; position: absolute; width: 10px; height: 10px; background-color: inherit; transform: rotate(45deg); pointer-events: none; }
+.pk-row .pk-bubble::before { left: -5px; top: 50%; margin-top: -5px; box-shadow: -1px 1px 0 0 rgb(201 138 26 / 0.5); }
+.pk-bubble-r { position: relative; }
+.pk-bubble-r::after { right: -5px; bottom: 12px; box-shadow: 1px -1px 0 0 rgb(201 138 26 / 0.5); }
+.pk-say { display: block; overflow-wrap: anywhere; }
+.pk-dots { display: inline-flex; gap: 2px; margin-right: 4px; vertical-align: 1px; }
+.pk-dot { display: inline-block; width: 5px; height: 5px; border-radius: 9999px; background-color: rgb(148 163 184 / 0.45); }
+.pk-dot.pk-dot-on { background-color: #c98a1a; }
+.pk-free { font-weight: 600; color: #64748b; }
+[data-pk-mark] { outline-offset: 2px; }
+[data-pk-mark="sure"] { outline: 2.5px solid #c98a1a; }
+[data-pk-mark="lean"] { outline: 2.5px dashed #c98a1a; }
+[data-pk-mark="guess"] { outline: 2.5px dotted #c98a1a; }
+[data-pk-mark="out"] { text-decoration-line: line-through; text-decoration-thickness: 2px; opacity: 0.55; }
+@media (prefers-color-scheme: dark) {
+    .pk-bubble { background-color: #33302a; color: #f1f5f9; box-shadow: 0 0 0 1px rgb(241 197 109 / 0.55), 0 4px 10px -8px rgb(0 0 0 / 0.9); }
+    .pk-row .pk-bubble::before { box-shadow: -1px 1px 0 0 rgb(241 197 109 / 0.55); }
+    .pk-bubble-r::after { box-shadow: 1px -1px 0 0 rgb(241 197 109 / 0.55); }
+    .pk-dot { background-color: rgb(148 163 184 / 0.4); }
+    .pk-dot.pk-dot-on { background-color: #f1c56d; }
+    .pk-free { color: #94a3b8; }
+    [data-pk-mark="sure"], [data-pk-mark="lean"], [data-pk-mark="guess"] { outline-color: #f1c56d; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .pk-hop { animation: pkHopIn 1.05s ease-in-out both; }
+    .pk-pop { transform-origin: 0 50%; animation: pkPop 0.35s cubic-bezier(0.2, 1.4, 0.5, 1) 1s both; }
+    [data-pk-fresh] { animation: pkMarkIn 0.45s ease-out 1.15s both; }
+    [data-pk-fresh][data-pk-mark="out"] { animation-name: pkOutIn; }
+    .pk-peek { animation: pkPeek 2.4s ease-in-out 0.3s 2; }
+    .pk-react { animation: pkReactIn 0.35s ease-out both, pkAway 1s ease-in 4.4s forwards; }
+    .pk-react .pk-bubble { animation: pkFadeOut 0.3s ease-in 4.1s forwards; }
+    .pk-react-owl { transform-origin: 50% 100%; }
+    .pk-react-proud .pk-react-owl { animation: pkProud 0.9s ease-in-out 0.3s 2; }
+    .pk-react-sorry .pk-react-owl { animation: pkSorry 1.2s ease-in-out 0.3s both; }
+    .pk-react-meh .pk-react-owl { animation: pkMeh 1s ease-in-out 0.3s; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pk-hop, .pk-pop { animation: pkFade 0.3s ease-out both; }
+    .pk-react { animation: pkFadeHold 5.4s linear forwards; }
+}
+@keyframes pkHopIn {
+    0% { transform: translateX(var(--hop-from)); }
+    13% { transform: translateX(calc(var(--hop-from) * 0.8)) translateY(-16px) scale(0.95, 1.06); }
+    24% { transform: translateX(calc(var(--hop-from) * 0.6)) scale(1.12, 0.86); }
+    37% { transform: translateX(calc(var(--hop-from) * 0.38)) translateY(-14px) scale(0.95, 1.06); }
+    50% { transform: translateX(calc(var(--hop-from) * 0.18)) scale(1.12, 0.86); }
+    63% { transform: translateX(calc(var(--hop-from) * 0.06)) translateY(-9px) scale(0.97, 1.04); }
+    76% { transform: translateX(0) scale(1.16, 0.82); }
+    88% { transform: translateY(-2px) scale(0.96, 1.05); }
+    100% { transform: none; }
+}
+@keyframes pkPop { from { opacity: 0; transform: translateX(-6px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes pkMarkIn { from { outline-color: transparent; } }
+@keyframes pkOutIn { from { opacity: 1; text-decoration-color: transparent; } }
+@keyframes pkPeek { 0%, 40%, 100% { transform: none; } 10% { transform: translateY(-3px) rotate(-6deg); } 20% { transform: none; } 30% { transform: translateY(-2px) rotate(5deg); } }
+@keyframes pkReactIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pkAway {
+    0% { opacity: 1; transform: none; }
+    20% { transform: translateX(1.5rem) translateY(-12px); }
+    40% { transform: translateX(3rem) scale(1.08, 0.9); }
+    60% { transform: translateX(4.5rem) translateY(-10px); }
+    80% { opacity: 0.7; transform: translateX(6rem) scale(1.06, 0.92); }
+    100% { opacity: 0; visibility: hidden; transform: translateX(8rem) translateY(-8px); }
+}
+@keyframes pkFadeOut { to { opacity: 0; } }
+@keyframes pkProud { 0%, 100% { transform: none; } 30% { transform: translateY(-12px) scale(0.95, 1.06); } 55% { transform: scale(1.12, 0.88); } 75% { transform: translateY(-4px); } }
+@keyframes pkSorry { 0% { transform: none; } 40% { transform: rotate(-9deg) translateY(2px); } 70%, 100% { transform: rotate(-6deg) translateY(3px) scale(1, 0.96); } }
+@keyframes pkMeh { 0%, 100% { transform: none; } 25% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
+@keyframes pkFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pkFadeHold { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 
 /* ----- Oddíl 25 (docs/SOVICKA.md): další hnízda ze stavby ----- */
 /* Rám scény lípy a skály jako u hnízda v dubu */

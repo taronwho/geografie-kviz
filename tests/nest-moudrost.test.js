@@ -1,6 +1,7 @@
-// Hnízdo, oddíl 26 (docs/SOVICKA.md): úroveň moudrosti dospělých tvorů v Sovím lese. Učení jednou denně (správná odpověď = bod),
-// úrovně 1–10 s rostoucími rozestupy, dárek za každou úroveň jen jednou (i po sloučení zařízení), častější dárky z lesa od úrovně 5 a 8,
-// pole c.mw a c.mwd přežijí parse a sloučení bere maximum; data karty a odznak v profilu (nest-skills.js).
+// Hnízdo, oddíly 26 a 47 (docs/sovicka/): učení dospělých tvorů v Sovím lese. Učení jednou denně (správná odpověď = bod c.mw),
+// milníky 1–10 s rostoucími rozestupy (vnitřně „úrovně“ nest-les.js, hráč vidí jen dárky za počet správných odpovědí), dárek za každý
+// milník jen jednou (i po sloučení zařízení), častější dárky z lesa od 14 a 35 odpovědí, pole c.mw a c.mwd přežijí parse a sloučení
+// bere maximum. Od oddílu 47 je jen jedna Moudrost: 2 správné odpovědi = jiskra Moudrosti (Nest.learnView), karta a profil ukazují pírka.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
@@ -134,21 +135,22 @@ test('dárky z lesa: moudrý obyvatel (úroveň 5 a 8) nosí dárek častěji', 
     assert.equal(Nest.claimGift(r.state, 'kal', day).ok, false);
 });
 
-test('zobrazení: skillsView, cardData a HTML profilu (hvězdičky, ukazatel, tlačítko jen když se dnes může učit)', () => {
+test('zobrazení (oddíl 47): učení v lese jako pírka Moudrosti, pečeť karty = pírka, věta o dalším pírku a dárku bez slova úroveň', () => {
     const s = seeded({ mw: 6, name: 'Hůhů' });
-    assert.equal(Nest.skillsView(s, 'kal', DAY).wisdom.level, 3);
-    assert.equal(Nest.skillsView(s, 'tvor', DAY).wisdom, null, 'mládě úroveň moudrosti nemá');
-    assert.equal(Nest.cardData(s, 'kal', DAY).wisdom, 3);
+    const w = Nest.skillsView(s, 'kal', DAY).wisdom;
+    const m = Nest.traitsOf(s, s.c.kal, 'kal', DAY).m;
+    assert.deepEqual(w, { count: 6, m, prog: 3, left: 6, gift: { at: 9, left: 3, reward: Nest.WISDOM_REWARDS[4] }, day: '', top: false });
+    assert.equal(Nest.skillsView(s, 'tvor', DAY).wisdom, null, 'mládě se v lese neučí');
+    assert.equal(Nest.cardData(s, 'kal', DAY).wisdom, m, 'pečeť karty = pírka Moudrosti');
     assert.equal(Nest.cardData(seeded(), 'kal', DAY).wisdom, 0, 'bez učení karta odznak nekreslí');
-    const w = Nest.wisdomOf(s.c.kal);
+    // 12 správných odpovědí = 6 jisker = pírko Moudrosti navíc
+    assert.equal(Nest.skillsView(seeded({ mw: 12 }), 'kal', DAY).wisdom.m, m + 1);
     const ready = Skills.wisdomHtml(s.c.kal, w, true);
-    assert.match(ready, /data-owl-wisdom="3"/);
-    assert.match(ready, /Úroveň moudrosti 3/);
-    assert.match(ready, /<progress class="hn-wis-bar[^"]*" max="4" value="1"/);
+    assert.match(ready, new RegExp(`data-owl-wisdom="${m}"`));
+    assert.match(ready, /aria-label="Moudrost: \d pír(?:ko|ka|ek), další pírko z poloviny"/);
     assert.match(ready, /data-owl-learn/);
-    assert.match(ready, /Ještě 3 správné odpovědi do úrovně 4, ta přinese 5 peříček\./);
-    assert.doesNotMatch(ready, /style=/);
-    assert.doesNotMatch(ready, /…/);
+    assert.match(ready, /Ještě 6 správných odpovědí do dalšího pírka\. Dárek za 3 správné odpovědi: 5 peříček\./);
+    assert.doesNotMatch(ready, /style=|…|[Úú]rove/);
     const done = Skills.wisdomHtml(s.c.kal, w, false);
     assert.doesNotMatch(done, /data-owl-learn[ >]/);
     assert.match(done, /data-owl-learn-done/);
@@ -156,9 +158,9 @@ test('zobrazení: skillsView, cardData a HTML profilu (hvězdičky, ukazatel, tl
     assert.match(done, /Dnes už se učila\. Další otázka zítra\./);
     const masc = Skills.wisdomHtml({ ...adult({ sp: 'raptor' }), name: 'Drápek' }, w, false);
     assert.match(masc, /Dnes už se učil\. Další otázka zítra\./);
-    const top = Skills.wisdomHtml(s.c.kal, Nest.wisdomOf({ mw: 99 }), false);
-    assert.match(top, /Nejvyšší úroveň!/);
-    assert.doesNotMatch(top, /<progress/);
-    assert.equal(Skills.wisdomBadge(Nest.wisdomOf({})), '');
-    assert.match(Skills.wisdomBadge(w), /data-wisdom-badge="3"[^>]*>★3</);
+    const top = Nest.skillsView(seeded({ mw: 99 }), 'kal', DAY).wisdom;
+    assert.equal(top.m, 5);
+    assert.equal(Skills.wisdomLine(s.c.kal, top), 'Hůhů je moudrá jako stará sova.');
+    assert.equal(Skills.wisdomBadge(Nest.skillsView(seeded(), 'kal', DAY).wisdom), '', 'bez učení odznak není');
+    assert.match(Skills.wisdomBadge(w), new RegExp(`data-wisdom-badge="${m}"[^>]*><img[^>]*pericko\\.webp[^>]*>${m}<`));
 });

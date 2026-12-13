@@ -111,34 +111,34 @@
         </button>`;
     };
 
-    // Úroveň moudrosti dospělého v lese (oddíl 26): hvězdičky 1–10, ukazatel k další úrovni (<progress>, bez inline stylů),
-    // co dá další úroveň a tlačítko Učit se (jednou denně). w = Nest.wisdomOf(c), ready = Nest.wisdomReady(...)
+    // Učení dospělého v lese (oddíly 26 a 47): jedna Moudrost. Správné odpovědi při učení přidávají pírka Moudrosti a dárky za učení
+    // přicházejí jako milníky podle počtu správných odpovědí. w = Nest.learnView (count, m, prog, left, gift, top), bez slova „úroveň“
     const rewardText = (r) => (!r ? '' : r.item ? `dárek z Tržnice${r.f ? ` a ${plural(r.f, 'peříčko', 'peříčka', 'peříček')}` : ''}` : plural(r.f, 'peříčko', 'peříčka', 'peříček'));
-    const wisdomStars = (level, max) => `<span class="hn-stars hn-wis-stars shrink-0 font-black tracking-tight" role="img" aria-label="${esc(`Úroveň ${level} z ${max}`)}">${'★'.repeat(level)}<span class="hn-stars-off">${'★'.repeat(Math.max(0, max - level))}</span></span>`;
-    const wisdomBadge = (w) => (w && w.xp > 0 ? `<span data-wisdom-badge="${w.level}" class="hn-wis-badge inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 align-middle text-[11px] font-black leading-[1.15rem] tabular-nums" title="${esc(`Úroveň moudrosti ${w.level}`)}" aria-label="${esc(`Úroveň moudrosti ${w.level}`)}">★${w.level}</span>` : '');
-    // Věta pod úrovní: kolik správných odpovědí zbývá do další úrovně a co přinese
+    const answers = (n) => plural(n, 'správná odpověď', 'správné odpovědi', 'správných odpovědí');
+    const answersAcc = (n) => plural(n, 'správnou odpověď', 'správné odpovědi', 'správných odpovědí');
+    // Odznak u jména v lese: pírko a počet pírek Moudrosti, jen když se tvor v lese učil
+    const wisdomBadge = (w) => (w && w.count > 0 ? `<span data-wisdom-badge="${w.m}" class="hn-wis-badge inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 align-middle text-[11px] font-black leading-[1.15rem] tabular-nums" title="${esc(`Moudrost ${w.m}, učí se v lese`)}" aria-label="${esc(`Moudrost ${w.m}, učí se v lese`)}">${img(`${ART}/pericko.webp`, 'h-3.5 w-3.5 object-contain')}${w.m}</span>` : '');
+    // Věta pod pírky: kolik správných odpovědí zbývá do dalšího pírka a do dalšího dárku za učení
     const wisdomLine = (c, w) => {
         const fem = (x, f, m) => (Nest.isMasc(x) ? m : f);
         const name = (c && c.name) || 'Tvor';
-        return w.top ? `Nejvyšší úroveň! ${name} je ${fem(c, 'moudrá', 'moudrý')} jako stará sova.`
-            : `Ještě ${plural(w.left, 'správná odpověď', 'správné odpovědi', 'správných odpovědí')} do úrovně ${w.level + 1}${w.reward ? `, ta přinese ${rewardText(w.reward)}` : ''}.`;
+        if (w.left === null && !w.gift) return `${name} je ${fem(c, 'moudrá', 'moudrý')} jako stará sova.`;
+        const grow = w.left !== null ? `Ještě ${answers(w.left)} do dalšího pírka.` : w.top ? 'Moudrost je plná.' : 'Víc pírek už nepřibude.';
+        return `${grow}${w.gift ? ` Dárek za ${answersAcc(w.gift.left)}: ${rewardText(w.gift.reward)}.` : ''}`;
     };
     const wisdomHtml = (c, w, ready) => {
         const fem = (x, f, m) => (Nest.isMasc(x) ? m : f);
         if (!w) return '';
-        const name = (c && c.name) || 'Tvor';
         const learned = fem(c, 'se učila', 'se učil');
-        const line = wisdomLine(c, w);
-        const bar = w.top ? '' : `<progress class="hn-wis-bar h-1.5 w-full" max="${w.next - w.from}" value="${w.xp - w.from}" aria-label="${esc(`${w.xp - w.from} z ${w.next - w.from} k další úrovni`)}"></progress>`;
-        // Úroveň, hvězdičky a ukazatel vlevo, Učit se vpravo; vysvětlující věta se na nízkém displeji schová
-        return `<div data-owl-wisdom="${w.level}" class="hn-soft flex flex-col gap-1 rounded-xl px-2.5 py-1.5">
+        // Pírka Moudrosti s rozpracovaným pírkem vlevo, Učit se vpravo; vysvětlující věta se na nízkém displeji schová
+        return `<div data-owl-wisdom="${w.m}" class="hn-soft flex flex-col gap-1 rounded-xl px-2.5 py-1.5">
             <div class="flex items-center gap-2">
-                <div class="flex min-w-0 flex-1 flex-col gap-1"><span class="flex items-center gap-1.5"><b class="hn-ink min-w-0 flex-1 text-[13px] font-black leading-tight">Úroveň moudrosti ${w.level}</b>${wisdomStars(w.level, w.max)}</span>${bar}</div>
+                <span class="flex min-w-0 flex-1 items-center gap-1.5"><b class="hn-ink min-w-0 text-[13px] font-black leading-tight">Moudrost</b>${pips(w.m, 'h-4 w-4', w.prog, 'Moudrost')}</span>
                 ${ready ? `<button type="button" data-owl-learn aria-label="Učit se: otázka z kvízu" class="hn-learn-choice flex min-h-[2.75rem] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-black"><i data-lucide="graduation-cap" class="h-4 w-4"></i>Učit se</button>` : ''}
             </div>
-            <p class="${ready ? 'hn-pf-hide-short ' : ''}hn-ink-2 text-[11.5px] font-semibold leading-snug">${esc(line)}</p>
+            <p class="${ready ? 'hn-pf-hide-short ' : ''}hn-ink-2 text-[11.5px] font-semibold leading-snug">${esc(wisdomLine(c, w))}</p>
             ${ready ? '' : `<p data-owl-learn-done class="hn-moss-text text-[11.5px] font-bold leading-snug">Dnes už ${esc(learned)}. Další otázka zítra.</p>`}
         </div>`;
     };
-    return { wisdomHtml, wisdomLine, wisdomBadge, wisdomStars, pips, stars, traitIcon, helpersHtml, helpersLine, hintButton, HELPERS_PER_PAGE, shortDate };
+    return { wisdomHtml, wisdomLine, wisdomBadge, rewardText, answers, pips, stars, traitIcon, helpersHtml, helpersLine, hintButton, HELPERS_PER_PAGE, shortDate };
 });
