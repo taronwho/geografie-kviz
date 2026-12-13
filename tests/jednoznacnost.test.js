@@ -180,7 +180,9 @@ test('Vzorek her a témat: po úpravě odpověď určí to, co hráč vidí bez 
             }
         }
     }
-    assert.ok(total >= 120, `posouzeno ${total}`);
+    // Skoro prázdný popis (od SCANT_TEXT_FROM) u položek bez úvodu doplní fotka hned: taková otázka je otázka s obrázkem a do vzorku
+    // popisů nepatří (proto méně než dřív 120)
+    assert.ok(total >= 100, `posouzeno ${total}`);
     assert.ok(before > total * 0.1, `před úpravou nejednoznačných ${before} z ${total}`);
     assert.deepEqual(failures, []);
     // Otázky, které nejde určit ani podobnou výměnou, ani otázkou se jménem, hra v tréninku nahradí jinou položkou. Vzorek má úvody

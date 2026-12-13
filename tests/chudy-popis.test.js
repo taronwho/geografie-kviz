@@ -38,7 +38,8 @@ test('isBareText: obecný druh a rod bez údaje je neinformativní, číslo, jm�
 });
 
 test('Sup mrchožravý: před pravidlem popis „Druh ptáka rodu [***].“ a jediný fakt Hmotnost', () => {
-    const before = compose({ legacyBare: true, photoReady: true });
+    // I bez pravidla skoro prázdného popisu (legacyScant, od SCANT_TEXT_FROM), které by fotku ukázalo hned
+    const before = compose({ legacyBare: true, legacyScant: true, photoReady: true });
     assert.equal(before.texts.questionText, 'Druh ptáka rodu [***].');
     assert.deepEqual(before.plan.leadFacts.map(fact => fact.label), ['Hmotnost']);
     assert.equal(before.leadPhoto, null);
