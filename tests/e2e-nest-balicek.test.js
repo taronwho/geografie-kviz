@@ -2,7 +2,7 @@
 // přes vršek ho roztrhne, krátký tah ne, klepnutí ano), pět karet rubem nahoru vedle sebe (aktivní uprostřed, další vpravo zešedlá, přejetí řadou i šipkami), otočení karty
 // klepnutím, volba s potvrzením, vejce do skladu (plné hnízdo) či do hnízda (prázdné), balíček za plné mistrovství tématu po spuštění
 // (oslava a cedulka) a ikonka balíčku v okně Mistrovství tématu. Telefon 360×640 a 390×780, světle i tmavě, s pohybem i bez,
-// bez posouvání stránky, bez chyb a porušení CSP. Obrázky Hnízda jsou podvržené (1×1 PNG), kromě obalu balíčku (icons/hnizdo/balicek-obal.webp, na snímcích skutečný). Čas je pevný (Praha, 10:00 UTC).
+// bez posouvání stránky, bez chyb a porušení CSP. Obrázky Hnízda jsou podvržené (1×1 PNG), kromě obalu balíčku a jeho masky barvy (icons/hnizdo/balicek-obal.webp, balicek-obal-maska.webp, na snímcích skutečné). Čas je pevný (Praha, 10:00 UTC).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -64,7 +64,7 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {
-            if (!art && /^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname) && url.pathname !== '/icons/hnizdo/balicek-obal.webp') return route.fulfill({ contentType: 'image/png', body: PNG });
+            if (!art && /^\/icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(url.pathname) && !/^\/icons\/hnizdo\/balicek-obal(-maska)?\.webp$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.fallback();
         }
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
@@ -253,6 +253,11 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             await tab.click('[data-action="nest-pack"]');
             await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
             assert.equal(await tab.$eval('[data-pack-tear]', el => el.className.match(/hn-pack-tint-[a-z-]+/)[0]), `hn-pack-tint-${kind}`);
+            // Barva jen na taláru a pruzích: vrstva s filtrem a maskou (liga bez vrstvy), obrázek pod ní bez filtru
+            const paint = await tab.$eval('[data-pack-tear] .hn-pack-body', el => { const p = getComputedStyle(el.querySelector('.hn-pack-paint')); return { display: p.display, mask: p.maskImage || p.webkitMaskImage, filter: p.filter, img: getComputedStyle(el.querySelector('img')).filter }; });
+            assert.equal(paint.img, 'none', 'obrázek bez filtru');
+            if (kind === 'liga') assert.equal(paint.display, 'none');
+            else { assert.match(paint.mask, /balicek-obal-maska\.webp/); assert.notEqual(paint.filter, 'none'); }
             assert.match(await tab.textContent('[data-pack-hint]'), /^Táhni prstem přes vršek balíčku$/);
             await tab.waitForTimeout(900);
             await assertFits(tab, 'zavřený balíček');
