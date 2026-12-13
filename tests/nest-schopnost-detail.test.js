@@ -34,7 +34,7 @@ test('Vysvětlení schopnosti: mládě, nejvýš tři řádky, jak roste, teď a
     assert.ok(sk.progress.m !== null);
     assert.match(m.now, /pírk/);
     assert.match(m.now, / Dnes poroste, až dokončíš péči\.$/);
-    assert.equal(m.means, 'Od 4 pírek občas řekne naučenou větu, když ji pohladíš.');
+    assert.equal(m.means, 'Jako parťák ti v tréninku poradí. Od 4 pírek i mimo svůj obor.');
     assert.equal(rows(s, 'tvor', 'o').how, 'Roste, když hraješ Bleskovku nebo Přežití a staráš se o ni.');
     assert.equal(rows(s, 'tvor', 'h').how, 'Roste, když hraješ minihry nebo si s ní hraješ a staráš se o ni.');
     assert.ok(!/Dnes/.test(rows(s, 'tvor', 'h').now), 'Hravost dnes nevede');
@@ -74,10 +74,13 @@ test('Vysvětlení schopnosti: dospělý bez role, s rolí, plná vlastnost a ta
         fen: adult('fenix', { name: 'Žár', at: 4, sb: { p: 40 } })
     }, { pt: 'drak', ptd: ago(20) });
     const fm = (id, f, m) => (Nest.isMasc(s.c[id]) ? m : f);
+    // Moudrost dospělého v lese bez role roste učením v lese (oddíl 47); ostatní vlastnosti bez role ne
     const k = rows(s, 'kal', 'm');
-    assert.equal(k.how, `${fm('kal', 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce v lese.`);
-    assert.equal(k.now, 'Teď neroste.');
+    assert.equal(k.how, `Roste, když se s ${fm('kal', 'ní', 'ním')} v lese učíš (Učit se v profilu).`);
+    assert.match(k.now, /pírk/);
     assert.ok(!/Dnes/.test(k.now), 'dospělý nemá dnešní poznámku');
+    assert.equal(rows(s, 'kal', 'h').how, `${fm('kal', 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce v lese.`);
+    assert.equal(rows(s, 'kal', 'h').now, 'Teď neroste.');
     const kp = rows(s, 'kal', 'p');
     assert.equal(kp.how, 'Pouto dospělého už neroste.');
     assert.equal(kp.now, 'Pírka zůstanou, jak jsou.');

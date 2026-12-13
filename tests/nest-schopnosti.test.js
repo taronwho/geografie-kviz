@@ -509,9 +509,11 @@ test('rozpracované pírko: postup k dalšímu pírku v šestinách (jisker % 6)
     const t3 = kid({ m: 3, o: 3 }, { pk: { m: 3 } });
     assert.equal(P(t3).m, null, 'pírka drží podlaha');
     assert.equal(P(t3).o, 3);
-    // Dospělý: v lese bez role neroste vůbec, jako parťák roste, ale Pouto ne
+    // Dospělý: v lese bez role roste jen Moudrost (učením v lese, oddíl 47), jako parťák roste, ale Pouto ne
     let s = young({ forest: { sova: { sb: { m: 2, o: 1, h: 4, p: 3 } } } });
-    assert.ok(Object.values(Nest.traitProgress(s, s.c.sova, 'sova', DAY)).every(v => v === null), 'dospělý bez role neroste');
+    const alone = Nest.traitProgress(s, s.c.sova, 'sova', DAY);
+    assert.deepEqual([alone.o, alone.h, alone.p], [null, null, null], 'dospělý bez role neroste');
+    assert.equal(alone.m, 2, 'Moudrost roste učením v lese');
     s = Nest.setHelper(s, 'pt', 'sova', DAY, NOW).state;
     const pr = Nest.traitProgress(s, s.c.sova, 'sova', DAY);
     assert.equal(pr.p, null, 'Pouto dospělého neroste');

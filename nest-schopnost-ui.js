@@ -25,9 +25,10 @@
         o: () => 'hraješ Bleskovku nebo Přežití',
         h: (c) => `hraješ minihry nebo si s ${fem(c, 'ní', 'ním')} hraješ`
     };
-    // K čemu je vlastnost (reakce na pohlazení, petReaction; Pouto zvedá talent a pár potřebuje Pouto PAIR_POUTO)
+    // K čemu je vlastnost (Moudrost: rada parťáka v tréninku a pomoc mimo obor od 4 pírek, oddíl 47; reakce na pohlazení, petReaction;
+    // Pouto zvedá talent a pár potřebuje Pouto PAIR_POUTO)
     const MEANS = {
-        m: (c) => `Od 4 pírek občas řekne naučenou větu, když ${fem(c, 'ji', 'ho')} pohladíš.`,
+        m: () => 'Jako parťák ti v tréninku poradí. Od 4 pírek i mimo svůj obor.',
         o: () => 'Od 4 pírek se při pohlazení víc čepýří a houká.',
         h: () => 'Od 4 pírek při pohlazení víc tančí a točí piruetky.',
         p: () => 'Zvedá Talent a je potřeba k párování.'
@@ -63,8 +64,11 @@
         const care = `staráš se o ${fem(c, 'ni', 'něj')}`;
         let how;
         if (adult && t === 'p') how = 'Pouto dospělého už neroste.';
-        else if (adult && !role) how = `${fem(c, 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce v lese.`;
-        else if (adult) how = `Jako ${sk.partner ? 'parťák' : 'strážce'} roste pomalu, když ${GROW[t](c)}.`;
+        else if (adult && role) how = `Jako ${sk.partner ? 'parťák' : 'strážce'} roste pomalu, když ${GROW[t](c)}.`;
+        // Moudrost dospělého bez role roste učením v Sovím lese (oddíl 47, Nest.learnGrows)
+        else if (adult && t === 'm' && Nest.learnGrows(c)) how = `Roste, když se s ${fem(c, 'ní', 'ním')} v lese učíš (Učit se v profilu).`;
+        else if (adult && t === 'm') how = `Roste v Sovím lese, když se s ${fem(c, 'ní', 'ním')} učíš.`;
+        else if (adult) how = `${fem(c, 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce v lese.`;
         else if (t === 'p') how = `Roste, když se s ${fem(c, 'ní', 'ním')} mazlíš a ${care}.`;
         else how = `Roste, když ${GROW[t](c)} a ${care}.`;
         row('how', 'sprout', 'Jak roste', how);

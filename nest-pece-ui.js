@@ -44,6 +44,8 @@
                 ...events.filter(e => e.kind === 'talent' && state.c[e.id]).map(e => `Strážce ${state.c[e.id].name || Nest.SPECIES[state.c[e.id].sp].short} ${fem(state.c[e.id], 'přinesla', 'přinesl')} mláděti dárek: ${giftText(e)}.`),
                 // Oddíl 23: Pouto mláděte dosáhlo 3 nebo 5 pírek, talent zesílil (jednou za úroveň, c.tn)
                 ...events.filter(e => e.kind === 'talent-up' && state.c[e.id]).map(e => TalentUi.talentUpText(state, e)).filter(Boolean),
+                // Oddíl 47: Moudrost 4 nebo 5 odemkla pomoc mimo obor (jednou za úroveň, c.mn; víc tvorů najednou jednou větou)
+                ...[Nest.moudrostUpText(state, events)].filter(Boolean),
                 ...events.filter(e => e.kind === 'obor' && state.c[e.id]).map(e => `${state.c[e.id].name || 'Tvor'} má ${e.slot}. obor: ${Nest.TOPIC_NAMES[e.topic]}. V tréninku ti v něm pomůže.`),
                 // Oddíl 41: dospělý si po 14 dnech zvykl na nové jméno
                 ...events.filter(e => e.kind === 'jmeno' && state.c[e.id]).map(e => `${e.from} si ${fem(state.c[e.id], 'zvykla', 'zvykl')} na nové jméno ${e.to}.`)
@@ -290,7 +292,7 @@
                     ? `<p data-learn-done class="hn-moss-text text-[13px] font-bold leading-snug">${esc(`Správně! ${who} si ${fem(v && v.c, 'zapamatovala', 'zapamatoval')}: ${q.fact}`)}</p><button type="button" data-close class="${BTN} w-full">Hotovo</button>`
                     : `<p data-learn-miss class="text-[13px] font-bold leading-snug text-slate-600 dark:text-slate-300">Nevadí, učení je zkoušení. Zkusíme jinou otázku?</p><button type="button" data-learn-next class="${BTN} w-full">Jiná otázka</button>`}`;
         };
-        // forestId: dospělý tvor v Sovím lese (oddíl 26, úroveň moudrosti): stejná otázka, správně = bod moudrosti (Nest.learnWisdom)
+        // forestId: dospělý tvor v Sovím lese (oddíly 26 a 47): stejná otázka, správně = kousek pírka Moudrosti (Nest.learnWisdom)
         const openLearn = (forestId = '') => {
             const state = load();
             const who = () => forestId || hereId(load());
@@ -318,17 +320,21 @@
                     if (!result.ok) { deps.showToast(result.reason); return; }
                     save(result.state);
                     sound('nest');
-                    // Pod větu přibude řádek o moudrosti (nová úroveň a dárek, jinak kolik ještě zbývá)
+                    // Pod větu přibude řádek o Moudrosti (oddíl 47): nové pírko (a nová dovednost parťáka), dárek za učení, jinak kolik
+                    // správných odpovědí zbývá do dalšího pírka
                     const c = result.state.c[forestId];
-                    const w = Nest.wisdomOf(c);
+                    const was = Nest.learnView(before, forestId, today());
+                    const w = Nest.learnView(result.state, forestId, today());
                     const g = result.gift || {};
                     const items = Object.keys(g.i || {}).map(item => Nest.ITEMS[item].name);
                     const gift = [g.f ? plural(g.f, 'peříčko', 'peříčka', 'peříček') : '', ...items].filter(Boolean).join(' a ');
-                    const line = result.up
-                        ? `Úroveň moudrosti ${w.level}!${gift ? ` ${c.name || 'Sova'} ti ${fem(c, 'dala', 'dal')}: ${gift}.` : ''}`
-                        : w.top ? `Úroveň moudrosti ${w.level}, víc už nejde.` : `Moudrost +1. Do úrovně ${w.level + 1} ještě ${plural(w.left, 'správná odpověď', 'správné odpovědi', 'správných odpovědí')}.`;
+                    const grew = w.m > was.m;
+                    const ability = grew ? Nest.abilityLine(c.name || 'Sova', w.m) : '';
+                    const growLine = grew ? `Moudrost má teď ${plural(w.m, 'pírko', 'pírka', 'pírek')}!${ability ? ` ${ability}` : ''}`
+                        : w.left !== null ? `Moudrost roste. ${Skills.wisdomLine(c, { ...w, gift: null })}` : w.top ? 'Moudrost je plná.' : 'Víc pírek Moudrosti už nepřibude.';
+                    const line = `${growLine}${gift ? ` Za učení ti ${fem(c, 'dala', 'dal')}: ${gift}.` : ''}`;
                     const done = box.querySelector('[data-learn-done]');
-                    if (done) done.insertAdjacentHTML('afterend', `<p data-learn-wisdom="${w.level}" class="hn-ink flex items-center gap-1.5 text-[13px] font-black leading-snug">${Skills.wisdomStars(w.level, w.max)}<span class="min-w-0 flex-1">${esc(line)}</span></p>`);
+                    if (done) done.insertAdjacentHTML('afterend', `<p data-learn-wisdom="${w.m}" class="hn-ink flex items-center gap-1.5 text-[13px] font-black leading-snug">${Skills.pips(w.m, 'h-4 w-4', w.prog, 'Moudrost')}<span class="min-w-0 flex-1">${esc(line)}</span></p>`);
                     if (ctx.view === 'forest') render();
                     return;
                 }

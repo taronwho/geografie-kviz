@@ -1302,8 +1302,28 @@
         if (PREP[style]) PREP[style](A, d);
         return A;
     };
-    // Odznak úrovně moudrosti (oddíl 26): malá zlatá pečeť s hvězdou a číslem v pravém horním rohu, nad každým stylem stejně.
-    // Jen když se dospělý tvor v lese učil (d.wisdom > 0), jinak karta zůstává beze změny.
+    // Pečeť učení v lese (oddíly 26 a 47): malá zlatá pečeť s pírkem a počtem pírek Moudrosti (stejné číslo jako pírka Moudrosti
+    // na kartě, žádná zvláštní úroveň) v pravém horním rohu, nad každým stylem stejně. Jen když se dospělý tvor v lese učil
+    // (d.wisdom > 0), jinak karta zůstává beze změny.
+    const featherIcon = (ctx, x, y, s) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.6);
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.bezierCurveTo(s * 0.62, -s * 0.5, s * 0.5, s * 0.5, 0, s * 0.8);
+        ctx.bezierCurveTo(-s * 0.5, s * 0.5, -s * 0.62, -s * 0.5, 0, -s);
+        ctx.fillStyle = '#fff6d8';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.8);
+        ctx.lineTo(0, s * 1.2);
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#8a5a14';
+        ctx.stroke();
+        ctx.restore();
+    };
     const wisdomBadge = (ctx, level) => {
         const x = W - 86;
         const y = 86;
@@ -1317,9 +1337,7 @@
         ctx.lineWidth = 5;
         ctx.strokeStyle = '#6b4310';
         ctx.stroke();
-        starPath(ctx, x, y - 14, 24, 10, 5);
-        ctx.fillStyle = '#fff6d8';
-        ctx.fill();
+        featherIcon(ctx, x, y - 16, 24);
         text(ctx, String(level), x, y + 40, { family: fam('baloo', 'sans'), weight: 800, size: 34, color: '#4a2c06' }, 'center');
         ctx.restore();
     };

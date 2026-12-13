@@ -1535,18 +1535,28 @@
                 return result.learned;
             } catch (error) { return []; }
         };
-        // Nápověda parťáka v tréninku (app.js jen tam, kde Nest.hintAllowed): co umí v tématu, obrázek a použití
-        const hint = (topic) => {
+        // Nápověda parťáka v tréninku (app.js jen tam, kde Nest.hintAllowed): co umí v tématu, obrázek a použití.
+        // outside = trénink (ne Kvíz dne): s Moudrostí 4 i příbuzná témata, s 5 každé (oddíl 47)
+        const hint = (topic, outside = false) => {
             try {
-                const info = Nest.hintInfo(load(), topic, today());
+                const info = Nest.hintInfo(load(), topic, today(), { outside: outside === true });
                 return info ? { ...info, art: Nest.owlArt(info.look, Math.max(1, info.phase)) } : null;
             } catch (error) { return null; }
         };
-        const useHint = (topic) => {
-            const result = Nest.useHint(load(), topic, today());
+        const useHint = (topic, outside = false) => {
+            const result = Nest.useHint(load(), topic, today(), { outside: outside === true });
             if (result.ok) save(result.state);
             return result;
         };
+        // Přivolat parťáka v tréninku (partak-rada-ui.js, oddíl 47): kdo radí (s obrázkem) a zápis otázky, ve které se spletl
+        const advisor = (topic, key) => {
+            try {
+                const state = load();
+                const info = Nest.advisorInfo(state, topic, key, today());
+                return info ? { ...info, seed: state.seed || '', day: today(), art: (expr) => Nest.owlArt(info.look, Math.max(1, info.phase), expr) } : null;
+            } catch (error) { return null; }
+        };
+        const advisorMiss = (id, key) => { try { const result = Nest.rememberMiss(load(), id, key, today()); if (result.ok) save(result.state); return result.ok; } catch (error) { return false; } };
         // Odměna z dohrané hry (app.js volá na konci hry); vrací udělenou odměnu, nebo null
         const reward = (game, ctx = {}) => {
             try {
@@ -1795,7 +1805,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, tint, offerChip, note, hint, useHint, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };
