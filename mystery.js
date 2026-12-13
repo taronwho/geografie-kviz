@@ -1103,6 +1103,46 @@
     // (YESNO_ANSWERS). Výrok ano/ne se proto nespojí s údajem, který na něj odpoví, přijde před ním, první nápověda (nejslabší fakt) ho
     // neprozradí a výrok, na který odpoví už druh („Hledáme: plemeno psa“ × „Je to domácí zvíře?“), se neukáže.
     const YESNO_FROM = '2026-12-09';
+    // Od CONTEXT_FROM (14. 12. 2026, hlášení hráče k Tajemné otázce 13. 12. – Roberto Baggio, 4. nápověda „Z článku · Souvislost“ s větou
+    // „[***] později označil tento moment za nejhorší ve své kariéře.“: „4 nápověda je nic neříkající“; dřívější dny zůstávají, jak byly):
+    // věta vytržená z článku nebo popisu, jejíž smysl stojí na předchozí větě, se neukáže a místo ní přijde jiná nápověda. Předchozí věta
+    // v nápovědě často není (úryvek ji vynechal), proto se věta nespojuje, ale vynechá. Závislá věta: ukazovací zájmeno s obecným slovem
+    // o události nebo čase („tento moment“, „tato událost“, „ten zápas“, „toho roku“, „v této době“), „téhož/tentýž“, „zmíněný“,
+    // a věta, která začíná odkazem („To…“, „Tehdy…“, „Proto…“, „Ten…“, „Tímto…“). „Tento druh“ či „tato válka“, když jde o druh hledané
+    // věci (typeLabel), smysl má: mluví o odpovědi.
+    const CONTEXT_FROM = '2026-12-14';
+    const CONTEXT_POINTER = '(?:ten|ta|to|toho|tomu|tom|tím|tu|té|ti|ty|těch|těm|těmi|tento|tato|toto|tito|tyto|tohoto|této|tomuto|tomto|tímto|tuto|těchto|těmto|těmito)';
+    const CONTEXT_NOUN = /^(?:moment|okamžik|chvíl|událost|krok|čin(?:u|em|y|ů)?$|zápas|utkání|rozhodnutí|porážk|prohr[aěuy]|vítězstv|výhr[aěuy]|úspěch|neúspěch|výkon|incident|případ|situac|období|dob[aěuo]$|dobách$|rok(?:u|em|y|ů)?$|roce$|dn[eiy]$|dnech$|den$|večer|sezón|turnaj|finál(?:e|ech)?$|závod|akc[eií]$|změn|gól|trest|skandál|spor(?:u|em|y|ů)?$|konflikt|zážit|zkušenost|zranění|nehod|epizod|chyb[aěuy]$|omyl|pokus|plán(?:u|em|y|ů)?$|myšlenk|nápad|názor|výrok|slov[oaěu]?$|tvrzení|důvod|účel|smysl|způsob|kontext|souvislost|fakt(?:u|em|y|ů)?$|skutečnost|stav(?:u|em|y|ů)?$|počin|gest(?:o|a|u|em)?$|akt(?:u|em|y|ů)?$|vystoupení|koncert|představení|premiér|setkání|návštěv|cest[aěuyo]?$|let$|letech$|bitv|válk|povstání|vzpour|převrat|revoluc|reform|zákon(?:a|u|em|y|ů)?$|smlouv|dohod|nabídk|přestup|odchod|návrat|příchod|kon(?:ec|ci|cem)$|začát|počát)/u;
+    // Ukazovací zájmeno a jedno nebo dvě další slova (tento moment, tento nešťastný moment); druhé slovo jen u „tento, tato…“
+    const CONTEXT_PHRASE = new RegExp(`(?<![\\p{L}])(${CONTEXT_POINTER})\\s+(\\p{Ll}+)(?:\\s+(\\p{Ll}+))?`, 'giu');
+    const CONTEXT_WORD = /(?<![\p{L}])(?:téhož|tentýž|tatáž|totéž|týž|tutéž|témže|tomtéž|zmíněn(?:ý|á|é|í|ého|ému|ém|ým|ou|ých|ými)|výše uveden\p{L}*|uveden\p{L}* výše)(?![\p{L}])(?!\s+(?:co|jako)(?![\p{L}]))/iu;
+    // Údaj o čase, ke kterému se „téhož roku“ či „toho dne“ vztáhne už ve stejné větě (rok, „****“ po přísném zakrytí)
+    const CONTEXT_TIME_NOUN = /^(?:rok|roce|dn[eiy]$|dnech$|den$|let$|letech$|večer)/u;
+    const CONTEXT_YEAR = /\d{3,4}|\*{4}/;
+    // Na začátku věty: krátké zájmeno, „tímto“, „tehdy“, „proto“, „Díky tomu…“ a „tento, tato…“ hned se slovesem („Toto jsou…“);
+    // „Tento park nabízí…“ nebo „Tato skladba patří…“ mluví nejspíš o odpovědi, a tak smysl má (posoudí ho až slovo o události, CONTEXT_PHRASE)
+    const CONTEXT_START = /^(?:(?:to|ten|ta|ti|ty|toho|tomu|tom|tím|tímto|tu|té|tehdy|proto|zde|tam|odtud|přesto|nicméně|však)(?![\p{L}])(?!\s*,)|(?:tento|tato|toto|tito|tyto)\s+(?:je|jsou|byl|byla|bylo|byli|byly|se|si|bude|budou|má|mají|měl|měla|mělo)(?![\p{L}])|(?:díky|kvůli|navzdory|kromě|oproti|vzhledem\s+k|v\s+důsledku|na\s+základě)\s+(?:tomu|toho|tomuto|tohoto)(?![\p{L}]))/iu;
+    // Závisí věta na předchozí? known = druh hledané věci (typeLabel): ukazovací zájmeno se slovem druhu mluví o odpovědi
+    const needsContext = (text, known = '') => {
+        const sentence = String(text || '').trim();
+        if (CONTEXT_START.test(sentence)) return true;
+        // Odkaz, který se vyřeší už ve stejné větě, smysl má: rok před „téhož roku“, stejné slovo dřív ve větě („Od doby… v této době“)
+        // a odkaz za čárkou („Od doby svého vzniku si získal příznivců, z toho důvodu…“, „…vynalezl olejomalbu, ačkoli toto tvrzení…“);
+        // za čárkou neplatí jen „v tomto roce“ bez letopočtu („Skupina se rozpadla poté, co zpěvák v tomto roce zemřel.“)
+        const word = sentence.match(CONTEXT_WORD);
+        if (word && !CONTEXT_YEAR.test(sentence.slice(0, word.index)) && !sentence.slice(0, word.index).includes(',')) return true;
+        const kinds = fold(known).split(/[^\p{L}]+/u).filter(part => part.length >= 3).map(part => part.slice(0, 4));
+        const stem = (part) => fold(part).slice(0, part.length > 4 ? 4 : 3);
+        return [...sentence.matchAll(CONTEXT_PHRASE)].some(match => {
+            const long = /^t\p{L}*(?:to|mto|chto|mito)$/u.test(match[1].toLocaleLowerCase('cs'));
+            const noun = [match[2], long ? match[3] : null].find(part => part && CONTEXT_NOUN.test(part.toLocaleLowerCase('cs')));
+            if (!noun || kinds.includes(fold(noun).slice(0, 4))) return false;
+            const before = sentence.slice(0, match.index);
+            if (CONTEXT_TIME_NOUN.test(noun) && CONTEXT_YEAR.test(before)) return false;
+            if (before.split(/[^\p{L}]+/u).some(part => part.length >= 3 && stem(part) === stem(noun))) return false;
+            return !before.includes(',') || (long && CONTEXT_TIME_NOUN.test(noun.toLocaleLowerCase('cs')));
+        });
+    };
     // Údaj o době: letopočet (ne délka, počet ani výška: 1200 m, 1500 obyvatel), století, tisíciletí nebo rok s „n. l.“
     const TIME_TEXT = /(?<![\d.,])(?:1\d{3}|20\d{2})(?![\d.,]|\s?(?:m|km|cm|mm|m²|km²|kg|g|t|l|%|°C|K|Kč|metr\p{L}*|kilometr\p{L}*|obyv\p{L}*|lidí|osob|stran|kusů|mil\p{L}*|tis\p{L}*)(?![\p{L}\d]))|století|tisíciletí|n\. l\./u;
     const TIME_LABELS = new Set([...ERA_COVERS, 'Století', 'Založení', 'Poprvé', 'Uvedení na trh', 'Výroba od', 'V provozu od', 'První let', 'Na olympiádě od']);
@@ -1281,12 +1321,25 @@
         const core = landText ? coreApi() : null;
         const knownWords = [data && data.typeLabel, topicTitle].filter(Boolean).join(' ');
         const informative = (text) => !core || !core.isBareText || !core.isBareText(String(text).replace(/\*{4}/g, MARK), { known: knownWords });
+        // Od CONTEXT_FROM ani věta, jejíž smysl stojí na předchozí větě („[***] později označil tento moment za nejhorší…“, needsContext)
+        const contextDay = String(day) >= CONTEXT_FROM;
+        const standalone = (text) => informative(text) && !(contextDay && needsContext(text, data && data.typeLabel));
         const reveal = (text) => [...display.keys()].sort((a, b) => b.length - a.length).reduce((result, before) => result.split(before).join(display.get(before)), text);
-        const sentences = sentencesOf(data && data.questionText).map(mask).filter(part => realWords(part) >= 3).filter(informative);
+        const sentences = sentencesOf(data && data.questionText).map(mask).filter(part => realWords(part) >= 3).filter(standalone);
         // Úryvek z článku bez vět, které už jsou v popisu (článek často začíná stejně), nanejvýš dvě věty
         const said = new Set(sentences.map(text => text.toLocaleLowerCase('cs')));
+        // Od CONTEXT_FROM závislá věta úryvku jen jako druhá hned za první, se kterou se v nápovědě spojí („Používali ji Řekové a Římané.
+        // Ti ji nazývali…“); briefText dá do nápovědy nanejvýš první dvě věty
+        const excerptSentences = (text) => {
+            const kept = [];
+            sentencesOf(mask(text)).forEach((sentence, i) => {
+                const fine = !said.has(sentence.toLocaleLowerCase('cs')) && informative(sentence);
+                kept.push(fine && (standalone(sentence) || (i === 1 && kept[0] !== false)) ? sentence : false);
+            });
+            return kept.filter(Boolean);
+        };
         const extraTexts = hints.filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text)
-            .map(hint => briefText(sentencesOf(mask(hint.text)).filter(text => !said.has(text.toLocaleLowerCase('cs'))).filter(informative))).filter(text => realWords(text) >= 3);
+            .map(hint => briefText(excerptSentences(hint.text))).filter(text => realWords(text) >= 3);
         const visuals = hints.filter(hint => hint.kind === 'visual' && hint.spec).map(hint => ({ spec: hint.spec, label: hint.label || 'obrázek', icon: hint.icon || 'map' }));
         const anyPhoto = (data && data.questionImage && data.questionImage.url) || (hints.some(hint => hint.kind === 'photo') && data.photoUrl) || null;
         // Obecná fotka jde brzy (early), jinak na konec (photo: rozmazaná předposlední, ostrá poslední)
@@ -1352,7 +1405,7 @@
             const shown = new Set(entries.flatMap(entry => entry.parts.filter(part => part.type === 'text').map(part => part.text.toLocaleLowerCase('cs'))));
             const more = [...sentences.slice(from).map(text => ({ text, title: 'Další věta popisu', icon: 'book-open', sentence: true })),
                 ...hints.filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text)
-                    .flatMap(hint => sentencesOf(mask(hint.text)).filter(informative).map(text => ({ text, title: 'Z článku', icon: 'book-open' })))];
+                    .flatMap(hint => sentencesOf(mask(hint.text)).filter(standalone).map(text => ({ text, title: 'Z článku', icon: 'book-open' })))];
             const result = [];
             for (const item of more) {
                 const key = item.text.toLocaleLowerCase('cs');
@@ -1854,7 +1907,7 @@
         hash32, seededRandom, seedFor, topicForDay, hasPhoto, candidatesOf, pickItem, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
-        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, YESNO_FROM, extraOf, cleanExtra,
+        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
         homeText, statsHtml, screenHtml, MARK
     };
