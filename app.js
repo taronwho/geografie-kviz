@@ -149,7 +149,7 @@
     // se starší databází server balíček karet i balíček s vejci a kartami odmítne s českou větou).
     // 68 = Balíček od Mudrlanta na Burze (kind 'balicek', i balíček překvapení se skrytým obsahem) a úprava vystavených nabídek
     // Mudrlanta (dev_market_system_edit; koupě a příhoz s verzí nabídky p_rev).
-    const REQUIRED_SCHEMA = 68;
+    const REQUIRED_SCHEMA = 69;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1529,6 +1529,9 @@
     // Výměny a Burza běží naostro, až když databáze má bloky 55–59 (schéma aspoň 59); ověří se po přihlášení (checkSchemaVersion)
     const TRADE_SCHEMA = 59;
     const tradeLive = () => typeof schemaHave === 'number' && schemaHave >= TRADE_SCHEMA;
+    // Výměna čehokoliv (oddíl 44, blok 69): až od schématu 69, na zkoušku i ve vývojářském režimu
+    const SWAP_SCHEMA = 69;
+    const swapLive = () => typeof schemaHave === 'number' && schemaHave >= SWAP_SCHEMA;
     const tradeForced = () => { try { return devOn() && localStorage.getItem(DEV_TRADE) === '1'; } catch (e) { return false; } };
     const devTradeRow = () => `<div data-dev-trade class="mt-1.5 flex flex-wrap items-center gap-1"><span class="mr-auto text-[11px] font-black text-amber-800 dark:text-amber-200">Výměny v Hnízdě</span><button type="button" data-dev="trade-force" aria-pressed="${tradeForced()}" class="rounded-lg px-2 py-1 text-[11px] font-bold active:scale-95 ${tradeForced() ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${tradeForced() ? 'Zapnuto na zkoušku' : 'Zapnout na zkoušku'}</button></div>`;
     const renderDevPanel = () => !devOn() ? '' : `
@@ -14516,6 +14519,11 @@
                 // Výměna karet (blok 59): karty přítele z jeho Hnízda v účtu, nabídka, přehled, přijetí, odmítnutí či zrušení
                 cardItems: (friend) => Social.nestCardItems(friend), cardOffer: (body) => Social.nestCardOffer(body), cardTrades: () => Social.nestCardInbox(),
                 cardAccept: (body) => Social.nestCardAccept(body), cardClose: (id) => Social.nestCardClose(id),
+                // Výměna čehokoliv (blok 69, docs/sovicka/44-vymena-cehokoliv.md): balíček za balíček, nabídka, přehled, přijetí, odmítnutí či zrušení
+                swap: {
+                    on: () => Boolean(swapLive() || tradeForced()), offer: (body) => Social.nestSwapOffer(body), inbox: () => Social.nestSwapInbox(),
+                    accept: (body) => Social.nestSwapAccept(body), close: (id) => Social.nestSwapClose(id)
+                },
                 // Burza (bloky 57 a 58): nabídky po stránkách, moje nabídky, koupě a příhozy, vystavení, koupě, příhoz, stažení, historie
                 marketList: (query) => Social.nestMarketList(query), marketMine: () => Social.nestMarketMine(), marketOffer: (body) => Social.nestMarketOffer(body),
                 // Koupě a příhoz s verzí nabídky (rev, blok 68): po úpravě Mudrlanta server odpoví „Nabídka se mezitím změnila.“

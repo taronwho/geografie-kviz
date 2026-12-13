@@ -36,6 +36,8 @@
     const BurzaKarta = typeof module === 'object' && module.exports ? require('./nest-burza-karta-ui.js') : root.MudrlantNestBurzaKarta;
     // Hledání a filtr Jen co si můžu dovolit v Burze › Nabídky (nest-burza-filtr-ui.js)
     const BurzaFiltr = typeof module === 'object' && module.exports ? require('./nest-burza-filtr-ui.js') : root.MudrlantNestBurzaFiltr;
+    // Výměna čehokoliv mezi přáteli v Burze › Kamarádi › Výměny (nest-smena-ui.js, docs/sovicka/44-vymena-cehokoliv.md)
+    const SmenaUi = typeof module === 'object' && module.exports ? require('./nest-smena-ui.js') : root.MudrlantNestSmenaUi;
     // Části ovladače po tématech (každá má create(ctx) a volá se z createController na místě, kde kód dřív byl):
     // sbírka (album, parťák a strážce, profil tvora, karty, Balíček karet; nest-sbirka-ui.js)
     const SbirkaUi = typeof module === 'object' && module.exports ? require('./nest-sbirka-ui.js') : root.MudrlantNestSbirkaUi;
@@ -1410,7 +1412,7 @@
         const KartaUi = BurzaKarta ? BurzaKarta.create({ deps, Nest, load, today }) : null;
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
             BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, ROW, save,
-            shortDate, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
+            shortDate, SmenaUi, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });
         // Od Mudrlanta: dárek a nabídka na burze od správce, přehled a Poslat do mého účtu ze zkoušky (nest-mudrlant-ui.js)

@@ -40,13 +40,21 @@
     const ORIGIN_QUIZ_SHARE = 0.35;
     const THIS_YEAR = new Date().getFullYear();
 
-    // Hudební období (u skladatele určené při sestavení dat jen tam, kde je zařazení jasné)
+    // Hudební období (u skladatele určené při sestavení dat jen tam, kde je zařazení jasné). Možnosti mají jednotný tvar
+    // „… hudba“ (ne směs slohů a století); name a span vysvětlí období po odpovědi. from a to jsou volné hranice, kam období
+    // ještě sahá (pozdní romantismus do 1920, hudba 20. století od 1890): období, do kterého zasahují léta tvorby skladatele,
+    // nebývá nesprávnou možností, protože by šlo za správné považovat také (Prokofjev a romantismus)
     const PERIODS = [
-        { key: 'renesance', label: 'renesance', accepted: ['renesance', 'renesanční hudba', 'renesanční'] },
-        { key: 'baroko', label: 'baroko', accepted: ['baroko', 'barokní hudba', 'barokní'] },
-        { key: 'klasicismus', label: 'klasicismus', accepted: ['klasicismus', 'klasicistní hudba', 'klasicistní', 'hudební klasicismus'] },
-        { key: 'romantismus', label: 'romantismus', accepted: ['romantismus', 'romantická hudba', 'romantický', 'hudební romantismus'] },
-        { key: 'moderna', label: '20. století', accepted: ['20. století', 'hudba 20. století', '20', 'moderna', 'moderní hudba'] }
+        { key: 'renesance', label: 'renesanční hudba', name: 'renesance', span: 'asi 1400–1600', from: 1400, to: 1620,
+            accepted: ['renesance', 'renesanční hudba', 'renesanční'] },
+        { key: 'baroko', label: 'barokní hudba', name: 'baroko', span: 'asi 1600–1750', from: 1580, to: 1750,
+            accepted: ['baroko', 'barokní hudba', 'barokní'] },
+        { key: 'klasicismus', label: 'klasicistní hudba', name: 'klasicismus', span: 'asi 1750–1820', from: 1750, to: 1830,
+            accepted: ['klasicismus', 'klasicistní hudba', 'klasicistní', 'hudební klasicismus'] },
+        { key: 'romantismus', label: 'romantická hudba', name: 'romantismus', span: 'asi 1820–1900, pozdní až do 1920', from: 1810, to: 1920,
+            accepted: ['romantismus', 'romantická hudba', 'romantický', 'hudební romantismus'] },
+        { key: 'moderna', label: 'hudba 20. století', name: 'hudba 20. století', span: 'moderna, od roku 1900', from: 1890, to: Infinity,
+            accepted: ['hudba 20. století', '20. století', '20', 'moderna', 'moderní hudba'] }
     ];
     const periodOf = (item) => PERIODS.find(period => period.key === (item.f || {}).per);
 
@@ -109,7 +117,7 @@
             const facts = [];
             if (answered && f.born !== undefined) facts.push({ label: 'Život', value: lifeRange(f) });
             facts.push(...formatFacts(item, [['land', 'Země', v => v]]));
-            if (period && mode !== 'period') facts.push({ label: 'Období', value: period.label });
+            if (period && mode !== 'period') facts.push({ label: 'Období', value: answered ? `${period.name} (${period.span})` : period.name });
             facts.push(...formatFacts(item, [['genre', 'Žánr', v => v]]));
             if (answered) facts.push(...formatFacts(item, [['band', 'Kapela', v => v], ['work', 'Slavné dílo', v => v]]));
             return facts;
@@ -305,9 +313,14 @@
         const period = periodOf(item);
         if (!period) return null;
         const index = PERIODS.indexOf(period);
-        // Nesprávná období co nejbližší (k baroku renesance, klasicismus a romantismus)
-        const wrong = PERIODS.filter(other => other !== period)
+        // Nesprávná období co nejbližší (k baroku renesance, klasicismus a romantismus), ale ne ta, do kterých tvorba
+        // skladatele zasahuje (léta od dvaceti let do smrti): ta by mohla platit také
+        const f = item.f || {};
+        const active = f.born !== undefined ? [f.born + 20, f.died ?? THIS_YEAR] : null;
+        const overlaps = (other) => active && Math.min(active[1], other.to) - Math.max(active[0], other.from) > 0;
+        const wrong = PERIODS.filter(other => other !== period && !overlaps(other))
             .sort((a, b) => Math.abs(PERIODS.indexOf(a) - index) - Math.abs(PERIODS.indexOf(b) - index) || PERIODS.indexOf(a) - PERIODS.indexOf(b)).slice(0, 3);
+        if (wrong.length < 2) return null;
         return {
             type: 'period',
             title: 'Do kterého hudebního období patří?',

@@ -284,3 +284,27 @@ test('bohatší otázka: další věty úvodu v otázce zakryté, věty s údaji
     assert.doesNotMatch(`${later.questionText} ${later.moreText}`, /Newton/);
     assert.equal(later.origin, 'article');
 });
+
+test('slovo druhu společné všem možnostem se nezakryje: souhvězdí u Pastýře mezi souhvězdími, planeta mezi nimi ano', () => {
+    const fyzika = require('../topics/fyzika.js');
+    const data = require('../data/fyzika.json');
+    const ctx = { topic: fyzika, items: data.items, byId: new Map(data.items.map(item => [item.q, item])) };
+    const find = (name) => data.items.find(item => item.n === name);
+    const item = find('Pastýř');
+    assert.equal(item.t, 'Souhvězdí Pastýře');
+    const questionWith = (others) => ({ type: 'name', title: 'Co je to za těleso?',
+        choices: [item, ...others.map(find)].map((other, index) => ({ id: other.q, label: other.n, correct: index === 0 })) });
+    const text = 'Pastýř je souhvězdí severní nebeské polokoule.';
+    // Všechny možnosti jsou souhvězdí: druh nic neprozradí, zůstane v popisu i ve štítku pod otázkou
+    const same = questionWith(['Kentaur', 'Perseus', 'Malá medvědice']);
+    assert.equal(core.hideAnswer(text, same, item, ctx, { lead: true }), '[***] je souhvězdí severní nebeské polokoule.');
+    const round = core.composeRound({ item, ctx, question: same, fetched: { description: text, more: '' } });
+    assert.equal(round.typeLabel, 'souhvězdí');
+    assert.match(round.texts.questionText, /souhvězdí severní/);
+    // Mezi možnostmi je i planeta: druh by možnosti zúžil, zůstane zakrytý
+    const mixed = questionWith(['Mars', 'Kentaur', 'Perseus']);
+    assert.doesNotMatch(core.hideAnswer(text, mixed, item, ctx, { lead: true }), /souhvězdí/);
+    assert.notEqual(core.composeRound({ item, ctx, question: mixed, fetched: { description: text, more: '' } }).typeLabel, 'souhvězdí');
+    // Jméno samo zakryté zůstane i ve tvaru z titulku (Souhvězdí Pastýře)
+    assert.doesNotMatch(core.hideAnswer('Souhvězdí Pastýře leží u Velké medvědice.', same, item, ctx), /Pastýř/);
+});
