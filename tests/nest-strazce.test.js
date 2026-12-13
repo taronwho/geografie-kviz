@@ -139,7 +139,7 @@ test('Hravost strážce: Nálada za hráče od 3 jednou za 7 dní, s 5 každý 3
         assert.ok(days.every(d => Nest.playDay('testseed', every, d)), 'dny rytmu pevné ze semínka');
     }
     assert.deepEqual(plays({ h: 2 }), [], 'Hravost 2: nic');
-    assert.notDeepEqual(plays({ h: 3 }, 21, 'testseed'), plays({ h: 3 }, 21, 'jinesemínko'), 'jiný hráč, jiné dny');
+    assert.notDeepEqual(plays({ h: 3 }, 21, 'testseed'), plays({ h: 3 }, 21, 'jineseminko'), 'jiný hráč, jiné dny');
     // Hraní splní Náladu (Co dnes potřebuje, růst), nespočítá se do péče hráče (odlet), hráč může Náladu splnit i sám s peříčky
     let s = guard(nest({ forest: { sisa: { name: 'Šiška', pk: { h: 5 } } } }), 'sisa');
     let day = DAY;
