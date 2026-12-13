@@ -52,3 +52,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [42. Tipy od Mudrlanta o Hnízdě, novinka Burza, posilovače, Hnízdo v tutoriálu, průvodce Hnízdem a okno Novinka: Burza (10. a 11. 12. 2026)](sovicka/42-tipy-hnizdo.md)
 - [43. Zásoba: k čemu věc je, a posilovače v Tržnici (11. 12. 2026)](sovicka/43-zasoba-k-cemu.md)
 - [44. Výměna čehokoliv mezi přáteli (11. 12. 2026)](sovicka/44-vymena-cehokoliv.md)
+- [45. Přání hráče 13. 12. 2026: album jen s odhalenými kartami, nepořádek v krmítku, tlačítko Zpět, vysvětlení schopností, barvy balíčků](sovicka/45-prani-13-12.md)

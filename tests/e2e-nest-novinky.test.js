@@ -46,7 +46,7 @@ const seeded = ({ day = AUTUMN, sp = 'tucnak', items = {}, feathers = 200, v = N
     };
 };
 
-const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { width: 360, height: 640 }, colorScheme = 'light', art = false, share = '' } = {}) => {
+const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { width: 360, height: 640 }, colorScheme = 'light', art = false, share = '', screen = 'nest' } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce', acceptDownloads: true });
     await context.addInitScript(({ entries, share }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
@@ -83,7 +83,7 @@ const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { w
     await tab.goto(`${origin}/`);
     await nav.waitForHome(tab);
     await tab.click('[data-action="nest-open"]');
-    await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
+    await tab.waitForSelector(`[data-nest-screen="${screen}"] [data-nest-inv]`);
     return { context, tab, problems };
 };
 
@@ -125,6 +125,23 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
 
+    // Přání hráče 13. 12. 2026: ve Vánočním krmítku leží nepořádek na prkénku nad předním okrajem hnízda (výřez okraje dřív stéblům
+    // a pírkům ořízl vršky rovnou čarou); v hnízdě v dubu zůstává za tvorem a za okrajem hnízda. SHOTS_DIR: neporadek-krmitko-<schéma>.
+    for (const colorScheme of ['light', 'dark']) {
+        await t.test(`nepořádek v krmítku celý, nad předním okrajem hnízda (${colorScheme})`, async () => {
+            const state = seeded({ day: WINTER, sp: 'hyl', extra: { eg: { s: 'vanocni', c: 'kremova' }, w: 'krmitko', gn: 8, grown: Array.from({ length: 8 }, (_, i) => Nest.addDays(WINTER, -10 + i)) } });
+            const { context, tab, problems } = await open({ state, day: WINTER, colorScheme, art: true, screen: 'krmitko' });
+            await tab.waitForSelector('[data-nest-stage][data-nest-place="krmitko"] [data-nest-mess] img.hn-mess');
+            const order = await tab.$eval('[data-nest-stage][data-nest-place="krmitko"]', stage => [...stage.children].map(el => (el.matches('[data-nest-mess]') ? 'mess' : el.querySelector('.hn-front-krm') ? 'front' : el.matches('[data-nest-creature], .hn-spot') || el.querySelector('[data-nest-creature]') ? 'tvor' : '')).filter(Boolean));
+            assert.deepEqual(order.filter(x => x !== 'tvor').slice(-2), ['front', 'mess'], `nepořádek nad předním okrajem (${order})`);
+            // Nepořádek leží na prkénku: pod hnízdem, uvnitř scény
+            const box = await tab.$eval('[data-nest-mess] img.hn-mess:last-child', el => { const r = el.getBoundingClientRect(); const s = el.closest('[data-nest-stage]').getBoundingClientRect(); return { top: (r.top - s.top) / s.height, bottom: (r.bottom - s.top) / s.height, l: r.left >= s.left, r: r.right <= s.right }; });
+            assert.ok(box.top > 0.5 && box.bottom < 1 && box.l && box.r, JSON.stringify(box));
+            await shot(tab, `neporadek-krmitko-${colorScheme}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
     await t.test('miska s vodou je pátá potřeba (záložka Napojit), záložka Navíc: úklid přetažením, učení; navíc se do seznamu nepočítá', async () => {
         const { context, tab, problems } = await open({ state: seeded() });
         const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab));

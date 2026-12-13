@@ -781,6 +781,8 @@
         const c = input.c[id];
         const x = c && c.ke && c.ke[kind];
         if (!x || !isDay(today)) return fail(input, 'Tahle karta tu není.');
+        // Karta vzpomínky (vychladlé vejce, tvor ve Vzpomínkách) je jen ke čtení, okno ji leštit nenabízí (PR #351)
+        if (c.w === 'memory') return fail(input, 'Karta vzpomínky se už nemění.');
         const info = Cards.polishExtraInfo(ensureSeedView(input), id, kind, x, today, dev ? Infinity : balance(input).feathers);
         if (dev ? !info.to : !info.can) return fail(input, info.reason);
         if (!info.options.includes(style)) return fail(input, 'Tenhle styl teď vybrat nejde.');

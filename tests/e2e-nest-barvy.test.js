@@ -96,6 +96,8 @@ const seeded = (nest, extra = {}) => ({
     c: { t1: nest, les: creature({ sp: 'tucnak', eg: { s: 'ledove', c: 'kremova' }, name: 'Ledňák', w: 'forest', adult: ago(10), col: 'pulnocni', at: 2, pe: 1 }), pryc: creature({ sp: 'fenix', eg: { s: 'ohnive', c: 'kremova' }, name: 'Jiskra', w: 'memory', end: 'wild', endDay: ago(3), adult: ago(20), col: 'rubinova', at: 3 }), ...extra },
     x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { krevetky: 2, boruvky: 1, brouci: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
 });
+// Karta za dospělost, kterou hráč už viděl odhalit (album ukazuje jen odhalené karty, docs/sovicka/45-prani-13-12.md)
+const seenCard = (style, tier) => ({ r: [{ k: 'g', d: ago(2), s: style, t: tier }], s: { [style]: ago(2) }, v: 1 });
 const withNest = (state) => ({ 'mudrlant.hnizdo': JSON.stringify(state) });
 const VIEWS = [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']];
 
@@ -109,7 +111,7 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
     for (const [viewport, colorScheme] of VIEWS) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
         await t.test(`dospělý tvor v třpytivé barvě, Album a Pamlsky (${label})`, async () => {
-            const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(seeded(creature({ adult: ago(2), col: 'zlata' }))) });
+            const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(seeded(creature({ adult: ago(2), col: 'zlata', kr: seenCard('intarzie', 'neobvykla') }), { les: creature({ sp: 'tucnak', eg: { s: 'ledove', c: 'kremova' }, name: 'Ledňák', w: 'forest', adult: ago(10), col: 'pulnocni', at: 2, pe: 1, kr: seenCard('porcelan', 'epicka') }) })) });
             await tab.click('#nest-row');
             await tab.waitForSelector('[data-nest-screen="nest"]');
             // Tělo i všechny výrazy ve zlaté třpytivé, maska scény z původního obrázku, jiskřičky v obrysu
@@ -131,10 +133,10 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             await tab.click('#dialog-overlay [data-menu="album"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-album]');
             // Jen objevené, bez celkového počtu: co se dá ještě sehnat, je překvapení
-            assert.equal((await tab.textContent('#dialog-overlay [data-album-count]')).trim(), '3', 'dráček zlatý, tučňák půlnoční v lese, vypuštěný rubínový fénix');
-            // Sběratelské album (oddíl 24): v kapsách karty tvorů hráče, nejdřív hnízdo, pak les, pak vzpomínky (i vypuštěný fénix)
+            assert.equal((await tab.textContent('#dialog-overlay [data-album-count]')).trim(), '3', 'objeveno: dráček zlatý, tučňák půlnoční v lese, vypuštěný rubínový fénix (objev zůstává i po odchodu)');
+            // Sběratelské album (oddíl 24): v kapsách karty tvorů hráče, nejdřív hnízdo, pak les; vypuštěný fénix je jen ve Vzpomínkách (PR #351)
             await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"] [data-binder-page]');
-            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-pocket]', list => list.map(el => el.dataset.albumTile)), ['dracek|zlata', 'tucnak|pulnocni', 'fenix|rubinova'], 'vypuštěný tvor zůstává v albu');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-pocket]', list => list.map(el => el.dataset.albumTile)), ['dracek|zlata', 'tucnak|pulnocni'], 'vypuštěný tvor v albu není');
             assert.equal(await tab.$$eval('#dialog-overlay .hn-silhouette', list => list.length), 0);
             await tab.waitForFunction(() => [...document.querySelectorAll('#dialog-overlay [data-pocket]')].every(el => el.dataset.drawn), null, { timeout: 60000 });
             await assertDialogFits(tab, `Album ${label}`);
@@ -192,7 +194,7 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
     const owlYoung = creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'kremova' }, name: 'Hůhů', gn: 30, adult: '' });
     const rustyId = Array.from({ length: 400 }, (_, i) => `sova${i}`).find(id => Nest.rollColor('testseed', id, owlYoung) === 'rezava');
     const owlState = () => {
-        const st = seeded(owlYoung, { sedy: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'kremova' }, name: 'Šedík', w: 'forest', adult: ago(5), col: 'seda', at: 4, pe: 2 }) });
+        const st = seeded(owlYoung, { sedy: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'kremova' }, name: 'Šedík', w: 'forest', adult: ago(5), col: 'seda', at: 4, pe: 2, kr: seenCard('porcelan', 'epicka') }) });
         st.c[rustyId] = st.c.t1;
         delete st.c.t1;
         st.g['test|sova'] = { d: ago(2), i: { kastany: 2 } };

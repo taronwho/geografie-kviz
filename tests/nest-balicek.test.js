@@ -259,14 +259,17 @@ test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzá
         assert.ok(!html.includes('…'), 'nic se nezkracuje');
         assert.ok(!/\(a\)/.test(html), 'neutrální texty');
     }
-    // Barva obalu podle důvodu (třída s CSS filtrem), neznámý důvod = liga; každá barva má pravidlo v src/input.css
+    // Barva obalu podle důvodu (třída s CSS filtrem na vrstvě .hn-pack-paint oříznuté maskou talára a pruhů, obličej sovy se
+    // nepřebarví), neznámý důvod = liga; každá barva má pravidlo v src/input.css, původní obrázek pod vrstvou je bez filtru
     const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'input.css'), 'utf8');
     for (const kind of Pack.TINTS) {
         assert.match(Pack.packIcon(kind), new RegExp(`hn-pack-tint-${kind} `));
-        if (kind !== 'liga') assert.match(css, new RegExp(`\\.hn-pack-tint-${kind} img \\{ filter: [^}]*\\}`));
+        if (kind !== 'liga') assert.match(css, new RegExp(`\\.hn-pack-tint-${kind} \\.hn-pack-paint \\{ filter: [^}]*\\}`));
+        assert.ok(!new RegExp(`\\.hn-pack-tint-${kind} img`).test(css), `${kind}: filtr ne na celém obrázku`);
     }
     assert.match(Pack.packIcon('neznamy'), /hn-pack-tint-liga /);
-    assert.match(Pack.packIcon('zlata'), /<img src="icons\/hnizdo\/balicek-obal\.webp" alt=""/);
+    assert.match(Pack.packIcon('zlata'), /<img src="icons\/hnizdo\/balicek-obal\.webp" alt=""[^>]*><span class="hn-pack-paint"><\/span>/);
+    assert.match(css, /\.hn-pack-tint-liga \.hn-pack-paint \{ display: none; \}/);
     assert.deepEqual([...Pack.TINTS].sort(), Object.keys(Nest.PACK_KINDS).sort(), 'barva pro každý důvod');
     assert.ok(Pack.TEAR_DONE > 0.5 && Pack.TEAR_DONE < 0.8 && Pack.TEAR_LINE > 0 && Pack.TEAR_LINE < Pack.TEAR_ZONE);
 });

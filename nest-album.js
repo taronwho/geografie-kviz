@@ -107,10 +107,14 @@
     // vejce, karty fází (holátko až dospívající) a nakonec karta tvora. Vejce s kartou, které se ještě nevylíhlo (doma či ve skladu),
     // je V hnízdě za vylíhnutými tvory; vychladlé vejce je jen ve Vzpomínkách.
     const eggGroupOf = (c) => (!c || c.hatched || !c.ke || !c.ke.e || c.w === 'memory' ? -1 : 0);
+    // Jen karty, které hráč opravdu má a už viděl jejich odhalení (přání hráče 13. 12. 2026): karta navíc s v = 1, karta tvora až po
+    // prvním odhaleném losu (c.kr.v). Karta fáze, která se teprve uloží, ani karta tvora před dospělostí (náhled stylu) v albu nejsou.
+    const extraShown = (x) => x.v === 1;
+    const cardShown = (c) => Boolean(c.hatched && c.sp && c.kr && c.kr.r && c.kr.r.length && (c.kr.v || 0) >= 1);
     const seriesOf = (state, id) => {
         const c = state.c[id];
-        const out = Cards.extraList(c.ke).map(x => { const style = Cards.extraStyle(x); return { id, ck: x.k, style, tier: Cards.tierOf(style) }; });
-        if (c.hatched && c.sp) { const style = cardStyle(c, id); out.push({ id, ck: '', style, tier: Cards.tierOf(style) }); }
+        const out = Cards.extraList(c.ke).filter(extraShown).map(x => { const style = Cards.extraStyle(x); return { id, ck: x.k, style, tier: Cards.tierOf(style) }; });
+        if (cardShown(c)) { const style = cardStyle(c, id); out.push({ id, ck: '', style, tier: Cards.tierOf(style) }); }
         return out;
     };
     const albumCards = (state) => {
@@ -221,6 +225,6 @@
         <button type="button" data-zoom-act="add" class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="plus" class="h-4 w-4"></i>Přidat do alba</button>
         ${custom ? '<button type="button" data-zoom-act="remove" class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="minus" class="h-4 w-4"></i>Vyjmout z alba</button>' : ''}
     </div>`;
-    return { sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsTab, albumHtml, albumCards, albumTabs, ALBUM_TABS, collectionCards, collectionHtml, COLLECTION_EMPTY, CUSTOM_EMPTY, cardStyle, GROUP_NAMES, memoryCard,
+    return { cardShown, extraShown, sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsTab, albumHtml, albumCards, albumTabs, ALBUM_TABS, collectionCards, collectionHtml, COLLECTION_EMPTY, CUSTOM_EMPTY, cardStyle, GROUP_NAMES, memoryCard,
         orderedCards, defaultKeys, cardsWord, menuHtml, formHtml, pickHtml, zoomExtraHtml };
 });

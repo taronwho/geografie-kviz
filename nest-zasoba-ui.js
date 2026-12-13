@@ -56,6 +56,7 @@
 
     const create = (ctx) => {
         const { BTN, BTN_SOFT, deps, esc, feather, img, load, Nest, plural, today, dialog } = ctx;
+        const step = (key, reopen) => { if (ctx.step) ctx.step(key, reopen); };
         // Zásoba ve Víc: přehled všeho, co hráč má (i věcí, jejichž záložka teď není vidět, třeba krmení u vejce). Každá věc je
         // tlačítko, které ukáže okno věci (openItem); používají se v inventáři pod scénou (záložky potřeb, Léky, Posilovače)
         const openItems = () => {
@@ -78,6 +79,7 @@
                 const button = event.target.closest('[data-zasoba-item]');
                 if (button) openItem(button.dataset.zasobaItem);
             });
+            step('zasoba', openItems);
         };
         // Okno věci: obrázek, druh, k čemu je, kolik jich je, cena v Tržnici; Zpět vrátí do Zásoby, akce (je-li) věc použije
         const openItem = (id) => {
@@ -110,6 +112,7 @@
                     deps.showToast(`${d.name}: přetáhni na tvora, nebo klepni.`);
                 }
             });
+            step(`zasoba:${id}`, () => openItem(id));
         };
         return { openItem, openItems };
     };

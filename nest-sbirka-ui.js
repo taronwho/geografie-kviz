@@ -10,6 +10,7 @@
     else root.MudrlantNestSbirkaUi = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    const SkillApi = () => (typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi);
     const create = (ctl) => {
         const {
             Album, Binder, BTN, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
@@ -17,6 +18,11 @@
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
             render, tradeApi
         } = ctl;
+        // Krok okna pro tlačítko Zpět v telefonu (nest-zpet-ui.js): volá se hned po dialog
+        const step = (key, reopen) => { if (ctl.step) ctl.step(key, reopen); };
+        // Vysvětlení jedné schopnosti (nest-schopnost-ui.js): ťuknutí na vlastnost nebo Talent v profilu, Zpět vrátí do Schopností.
+        // Okno globálu (ctl.root je kořen obrazovky, ne self)
+        const SkillUi = SkillApi();
         // Album sbírky (nest-album.js, nest-binder.js): skutečné sběratelské album, v kapsách karty tvorů hráče (hnízda, les; karty
         // vzpomínek jen ve Vzpomínkách) v jejich stylu a póze; klepnutí kartu vyjme a zvětší, Karta otevře okno karty (sdílení, styly, leštění).
         // Oddíl 35: kožené album přes celou výšku okna, záložky alb, přeskládání karet přetažením a vlastní alba.
@@ -160,6 +166,8 @@
                 if (sheet && !event.target.closest('[data-album-sheet]')) sheet.remove();
             }, stylesBtn);
             if (overlay && overlay.firstElementChild) overlay.firstElementChild.classList.add('hn-book-panel');
+            const shownTab = albumTab;
+            step(`album:${shownTab}`, () => openAlbum(shownTab));
             const kind = albumTab === 'sbirka' ? 'balicky' : custom ? 'vlastni' : 'sbirka';
             const list = Album.orderedCards(state, albumTab).map(x => (x.sb ? sbItem(state, x) : creatureItem(state, x)));
             const cover = { title: albumName(state, albumTab), sub: 'Hnízdo · sběratelské album', note: Album.cardsWord(list.length), color: custom ? (Nest.customAlbums(state).find(a => a.id === albumTab) || {}).c : Nest.ALBUM_BUILTIN_COLOR[albumTab] };
@@ -223,6 +231,8 @@
                 save(result.state);
                 openHelpers(role);
             });
+            const page = helperPage;
+            step(`pomocnici:${role}:${page}`, () => { helperPage = page; openHelpers(role); });
         };
         // Fotka a karta (foťák): přepínač nahoře v obou oknech
         const shotTabs = (on, can) => `<div role="tablist" class="hn-tabs grid w-full shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">
@@ -301,6 +311,9 @@
             const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';
             const aside = ro ? '' : `<span class="flex items-center gap-1.5">${pedigree}${c.hatched ? `<button type="button" data-profile-rename aria-label="${esc(`Přejmenovat: ${name}`)}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="pencil" class="h-4 w-4"></i></button>` : ''}</span>`;
             const overlay = dialog(name, html, onProfile, aside);
+            // Krok profilu: tvor, záložka a vybraná karta (nabídka Další krokem není); Zpět vrátí předchozí záložku či kartu
+            const snap = { ...prof, menu: false };
+            step(`profil:${id}:${prof.tab}:${prof.pick}:${prof.style}`, () => { prof = { ...snap }; drawProfile(); });
             if (prof.tab === 'k') paintProfile(overlay, state, id);
         };
         // Zvětšené prohlížení karty z profilu (ťuknutí na náhled v záložce Karty, hlášení 2. 12. 2026): stejný vzhled a otáčení
@@ -382,6 +395,12 @@
             })().catch(() => {});
         };
         const backToProfile = (id, tab = '') => () => openProfile(id, tab ? { tab } : {});
+        const openSkill = (id, what) => {
+            const body = SkillUi ? SkillUi.html(load(), id, today(), what, BTN_SOFT) : '';
+            if (!body) return;
+            dialog(SkillUi.titleOf(what), body, (event) => { if (event.target.closest('[data-skill-back]')) openProfile(id, { tab: 's' }); });
+            step(`schopnost:${id}:${what}`, () => openSkill(id, what));
+        };
         const onProfile = async (event) => {
             if (!prof) return;
             const id = prof.id;
@@ -404,6 +423,8 @@
             if (target.closest('[data-profile-rename]')) { openName(id, false, false, backToProfile(id)); return; }
             if (target.closest('[data-profile-pedigree]')) { ctl.openPedigree(id, backToProfile(id)); return; }
             if (target.closest('[data-owl-learn]')) { openLearn(id); return; }
+            const skill = target.closest('[data-skill-open]');
+            if (skill) { openSkill(id, skill.dataset.skillOpen); return; }
             const tab = target.closest('[data-profile-tab]');
             if (tab) {
                 if (tab.getAttribute('aria-disabled') === 'true') { deps.showToast('Schopnosti má až vylíhnutý tvor.'); return; }
@@ -547,6 +568,7 @@
                 if (how === 'downloaded') deps.showToast('Sdílení tu nejde, karta je uložená ve stažených souborech');
                 else if (how === 'failed') deps.showToast('Kartu se nepodařilo uložit');
             });
+            step(`karta:${id}:${styleId}`, () => openCard(id, fromPhoto, wanted));
             const box = overlay && overlay.querySelector('[data-card-box]');
             // Kartou jde otáčet prstem (nest-tilt.js: rub, hrana, odlesk, dvojklepnutí zpět čelem)
             if (box && Tilt) Tilt.wrap(box, { calm: calm() });
@@ -561,6 +583,7 @@
             const view = kind ? Nest.extraView(load(), id, kind) : Nest.cardView(load(), id, today());
             if (!view) return;
             dialog('Jakou kartu může dostat?', `${CardsUi.oddsHtml(view, kind)}<button type="button" data-odds-back class="${BTN_SOFT} mt-2 w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button>`, (event) => { if (event.target.closest('[data-odds-back]')) showCard(id, kind); });
+            step(`sance:${id}:${kind}`, () => openOdds(id, kind));
         };
         // ----- Oddíl 30: karta vejce a karty fází -----
         // Název karty navíc pro okna: „Karta vejce“, „Karta fáze Mládě“
@@ -614,6 +637,7 @@
                 if (how === 'downloaded') deps.showToast('Sdílení tu nejde, karta je uložená ve stažených souborech');
                 else if (how === 'failed') deps.showToast('Kartu se nepodařilo uložit');
             });
+            step(`karta:${id}:${kind}`, () => openExtraCard(id, kind));
             const box = overlay && overlay.querySelector('[data-card-box]');
             // Kartou vejce či fáze jde otáčet prstem stejně jako kartou tvora (nest-tilt.js)
             if (box && Tilt) Tilt.wrap(box, { calm: calm() });
@@ -631,6 +655,7 @@
                 dialog('Styly karty', `${CardsUi.stylesHtml(view, Card.CARD_STYLES, true)}<button type="button" data-styles-back class="${BTN_SOFT} mt-2 w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button>`, (event) => {
                     if (event.target.closest('[data-styles-back]')) showCard(id);
                 });
+                step(`styly:${id}`, () => openStyles(id));
                 return;
             }
             // Oddíl 33b: Vyměnit kartu (jen se zapnutými výměnami; tvor si nechá aspoň jednu kartu)
@@ -646,6 +671,7 @@
                 save(result.state);
                 showCard(id);
             });
+            step(`styly:${id}`, () => openStyles(id));
         };
         // Leštění: tři styly o stupeň výš na výběr (náhledy karty v každém z nich), peříčka a úkol. kind = karta vejce (e) či fáze
         // (f1–f4): stejná pravidla, vlastní úkol a odpočet (6. 12. 2026); karta vejce se leští vaječnými styly
@@ -685,6 +711,7 @@
                 save(result.state);
                 openPolishFx(id, data, result.style, result.tier, kind);
             });
+            step(`lesteni:${id}:${kind}`, () => openPolish(id, polishPick, kind));
             // Náhledy postupně (jedno plátno po druhém), zmenšené na šířku dlaždice
             (async () => {
                 for (const style of view.polish.options) {
@@ -752,6 +779,7 @@
                     attrs: { 'data-card-album-style': x.style, 'data-creature': has ? x.id : '', ...(has && x.ck ? { 'data-album-ck': x.ck } : {}) }
                 };
             });
+            step('album-stylu', openCardAlbum);
             mountBinder(overlay, 'styly', items, (item) => showCard(item.id, item.ck || '', item.style));
         };
         // Odhalení nové karty (dospělost, milník; nest-reveal.js): karta přiletí rubem, třese se a září v barvě vzácnosti, pak se sama
@@ -902,6 +930,7 @@
                 const id = tile.dataset.memoryOpen;
                 if (tile.dataset.memoryKind === 'e') openExtraCard(id, 'e'); else openCard(id);
             });
+            step('vzpominky', openMemories);
         };
 
 
