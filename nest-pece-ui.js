@@ -108,6 +108,18 @@
             const id = hereId(state);
             return Nest.treatNote(id ? state.c[id] : null, itemId);
         };
+        // Dlouhý fakt od Mudrlanta v bublině jen poprvé pro každý druh věci (Nest.factKey): zapíše se do stavu Hnízda (nap, přes účet,
+        // Nest.seeHint), další použití už bublinu nemá. Vrací text k ukázání, nebo '' (už viděno). Přání hráče 13. 12. 2026
+        const factOnce = (itemId, sp, text) => {
+            if (!text) return '';
+            const key = Nest.factKey(itemId, sp);
+            if (!key) return text;
+            const state = load();
+            if (Nest.hintSeen(state, key)) return '';
+            const seen = Nest.seeHint(state, key, today());
+            if (seen.ok) save(seen.state);
+            return text;
+        };
         const doCare = (need, itemId) => {
             // Potřeby navíc (voda, úklid, zima) mají vlastní logiku (Nest.careExtra), učení okno s otázkou
             if (Nest.EXTRA_NEEDS[need]) { if (need === 'uceni') openLearn(); else doExtra(need, itemId || null); return; }
@@ -139,11 +151,15 @@
             const doneNote = list && list.list.total && list.list.done === list.list.total
                 ? `${list.c.hatched ? (Nest.isCreatureSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}` : '';
             // Objev: okno až po animaci péče a přeletu peříček; fakt o barevném pamlsku a hláška „vše hotovo“ přijdou po jeho zavření
-            if (result.found && list) { openFound(list.id, itemId, need); if (result.treat) toast(`Mudrlant: ${Nest.treatFact(itemId, list.c.sp)}`); if (doneNote) toast(doneNote); }
-            // Barevný pamlsek se započítal do barvy: Mudrlant přidá krátký fakt (plameňáci, karotenoidy…)
-            else if (result.treat) toast(`Mudrlant: ${Nest.treatFact(itemId, list ? list.c.sp : '')}`);
+            // Fakt od Mudrlanta jen poprvé pro každý druh věci (factOnce); pak je popis věci v Zásobě (klepnutí na věc)
+            const sp = list ? list.c.sp : '';
+            // Barevný pamlsek se započítal do barvy: Mudrlant přidá fakt (plameňáci, karotenoidy)
+            const treatText = result.treat ? factOnce(itemId, sp, Nest.treatFact(itemId, sp)) : '';
             // Miska s vodou (od verze 6 základní potřeba): u druhů se zvláštní vodou fakt od Mudrlanta
-            else if (need === 'voda' && list && Nest.waterOf(list.c.sp).fact && !(list.list.done === list.list.total)) toast(`Mudrlant: ${Nest.waterOf(list.c.sp).fact}`);
+            const waterText = need === 'voda' && list && !(list.list.done === list.list.total) ? factOnce('voda', sp, Nest.waterOf(sp).fact) : '';
+            if (result.found && list) { openFound(list.id, itemId, need); if (treatText) toast(`Mudrlant: ${treatText}`); if (doneNote) toast(doneNote); }
+            else if (treatText) toast(`Mudrlant: ${treatText}`);
+            else if (waterText) toast(`Mudrlant: ${waterText}`);
             else if (doneNote) toast(doneNote);
         };
         // Materiál na stavbu za hotovou péči (oddíl 25), jednou denně
