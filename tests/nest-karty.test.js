@@ -780,6 +780,10 @@ test('leštění karty vejce: v hnízdě i po vylíhnutí, vaječné styly o stu
     const pick = ev.polish.options[2];
     const before = Nest.balance(st).feathers;
     const pityBefore = Cards.pityOf(st.c);
+    // Stejné vejce jako vzpomínka (vychladlé): karta jen ke čtení, leštění logika odmítne
+    const cold = JSON.parse(JSON.stringify(st));
+    Object.assign(cold.c.vz, { w: 'memory', end: 'cooled', endDay: day });
+    assert.equal(Nest.polishExtra(cold, 'vz', 'e', pick, day).reason, 'Karta vzpomínky se už nemění.');
     const done = Nest.polishExtra(st, 'vz', 'e', pick, day);
     assert.ok(done.ok, done.reason);
     assert.deepEqual([done.style, done.tier, done.cost], [pick, 'neobvykla', 40]);

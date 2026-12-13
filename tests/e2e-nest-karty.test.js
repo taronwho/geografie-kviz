@@ -568,7 +568,7 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
         });
     }
 
-    // Leštění karet vajec a fází (přání hráče 6. 12. 2026): Vyleštit v profilu (záložka Karty) i v okně karty vzpomínky, výběr ze tří
+    // Leštění karet vajec a fází (přání hráče 6. 12. 2026): Vyleštit v profilu (záložka Karty; karta vzpomínky je jen ke čtení), výběr ze tří
     // stylů s náhledy (karta vejce vaječnými styly, karta fáze běžnými), peříčka, animace, karta pak nosí nový styl
     const polishFlow = async (tab, label, { kind, tier, egg }) => {
         await tab.click('#dialog-overlay [data-card-do="polish"]');
@@ -594,7 +594,7 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
     };
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-        await t.test(`telefon ${label}: Vyleštit kartu vejce a kartu fáze (profil i okno karty vzpomínky)`, async () => {
+        await t.test(`telefon ${label}: Vyleštit kartu vejce a kartu fáze v profilu, karta vzpomínky jen ke čtení`, async () => {
             const q = [ago(3), ago(2), ago(1)];
             const state = seeded({ reveal: '' });
             state.c.vz = rareEgg({ w: 'sklad', st: ago(1), ke: { e: { d: ago(10), s: 'mechove', t: 'obycejna', v: 1, q } } });
@@ -637,11 +637,16 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
             await tab.click('#dialog-overlay [data-card-album-open]');
             await openPocket(tab, 'snezne');
             await tab.waitForSelector('#dialog-overlay [data-card-kind="e"][data-nest-card="snezne"] [data-card-preview]', { timeout: 30000 });
-            assert.ok(await tab.$('#dialog-overlay [data-nest-card="snezne"] [data-card-do="polish"]'), 'Vyleštit v okně karty vejce');
-            await assertFits(tab, `${label}: okno karty vejce s tlačítkem Vyleštit`);
-            await shot(tab, `vejce-okno-vylestit-${viewport.width}-${colorScheme}`);
-            const memPick = await polishFlow(tab, label, { kind: 'e', tier: 'vzacna', egg: true });
-            assert.equal(Cards.extraStyle(Nest.parse(await nestState(tab)).c.mem.ke.e), memPick);
+            // Karta vzpomínky je jen ke čtení (PR #351, docs/sovicka/24-styly-karet.md): bez Vyleštit a Šance, se Zpět na Vzpomínky;
+            // logika polishExtra ji odmítne, styl se nemění
+            assert.equal(await tab.$('#dialog-overlay [data-nest-card="snezne"] [data-card-do="polish"]'), null, 'karta vzpomínky se neleští');
+            assert.equal(await tab.$('#dialog-overlay [data-nest-card="snezne"] [data-card-do="odds"]'), null);
+            assert.ok(await tab.$('#dialog-overlay [data-nest-card="snezne"] [data-card-do="memories"]'), 'Zpět na Vzpomínky');
+            await assertFits(tab, `${label}: okno karty vzpomínky`);
+            await shot(tab, `vejce-okno-vzpominka-${viewport.width}-${colorScheme}`);
+            const memState = Nest.parse(await nestState(tab));
+            assert.equal(Cards.extraStyle(memState.c.mem.ke.e), 'snezne');
+            assert.equal(Nest.polishExtra(memState, 'mem', 'e', 'snezne', ago(0)).reason, 'Karta vzpomínky se už nemění.');
             assert.deepEqual(problems, [], label);
             await context.close();
         });
