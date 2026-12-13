@@ -28,8 +28,11 @@
     // K čemu je vlastnost (reakce na pohlazení, petReaction; Pouto zvedá talent a pár potřebuje Pouto PAIR_POUTO)
     const MEANS = {
         m: (c) => `Od 4 pírek občas řekne naučenou větu, když ${fem(c, 'ji', 'ho')} pohladíš.`,
-        o: () => 'Od 4 pírek se při pohlazení víc čepýří a houká.',
-        h: () => 'Od 4 pírek při pohlazení víc tančí a točí piruetky.',
+        // Oddíl 47: Odvaha a Hravost podle počtu pírek n (statečný a hravý strážce, hravé sovy v lese; nest-strazce.js)
+        o: (c, n = 1) => (n >= 5 ? 'Jako strážce zažene parazity, hlídá nepořádek a oddálí nemoc o den.'
+            : n >= 3 ? 'Jako strážce zažene parazity a hlídá nepořádek, s 5 pírky oddálí i nemoc.' : 'Od 3 pírek jako strážce zažene parazity a hlídá nepořádek.'),
+        h: (c, n = 1) => (n >= 5 ? 'Jako strážce si každý třetí den hraje s mládětem a v lese občas něco najde.'
+            : n >= 3 ? 'Jako strážce si jednou za týden hraje s mládětem a v lese občas něco najde.' : 'Od 3 pírek si jako strážce hraje s mládětem a v lese občas něco najde.'),
         p: () => 'Zvedá Talent a je potřeba k párování.'
     };
     // Postup k dalšímu pírku slovy (dílky z SPARK_COST se hráči neukazují, pírko se vybarvuje po šestinách)
@@ -76,7 +79,7 @@
             if (leads) note = (c.grown || []).includes(today) ? ' Dnes roste právě tahle.' : ' Dnes poroste, až dokončíš péči.';
         }
         row('now', 'feather', 'Teď', `${prog === null ? stuckText(c, t, sk.traits) : progressText(prog)}${note}`);
-        row('means', 'sparkles', 'K čemu', MEANS[t](c));
+        row('means', 'sparkles', 'K čemu', MEANS[t](c, n));
         return { what: t, title: name, name, n, prog, rows };
     };
     // Talent: Co dělá, Jak roste (s Poutem, i s výzvou), Teď (kolik Pouta chybí k další hvězdičce)

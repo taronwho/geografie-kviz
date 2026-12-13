@@ -19,6 +19,8 @@
     const Skills = typeof module === 'object' && module.exports ? require('./nest-skills.js') : root.MudrlantNestSkills;
     // Talent a péče, které jdou vidět: oznámení „Talent zesílil“ a bublina „Podrž na mně prst.“ (nest-talent-ui.js)
     const TalentUi = typeof module === 'object' && module.exports ? require('./nest-talent-ui.js') : root.MudrlantNestTalentUi;
+    // Strážce a hravé sovy, které jdou vidět: karta „Pohrála si s mládětem“ v Náladě, nález v Sovím lese (nest-strazce-ui.js, oddíl 47)
+    const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
     const Card =typeof module === 'object' && module.exports ? null : root.MudrlantNestCard;
     // Karty tvorů: padání, odhalení, šance, leštění a album stylů (nest-cards.js, nest-cards-ui.js, docs/SOVICKA.md oddíl 24)
     const CardsUi = typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi;
@@ -874,16 +876,20 @@
             const items = Nest.balance(state).items;
             if (tab.need) {
                 const need = tab.need;
-                // Pohrát si a uspat jde po splnění znovu (jen pro radost: předmět se nespotřebuje); ostatní potřeby jednou za den
-                const again = need.today && Nest.REPEAT_NEEDS.includes(need.id);
+                // Pohrát si a uspat jde po splnění znovu (jen pro radost: předmět se nespotřebuje); ostatní potřeby jednou za den.
+                // Náladu, kterou dnes splnil hravý strážce (need.guard, oddíl 47), může hráč splnit i sám jako obvykle
+                const open = !need.today || Boolean(need.guard);
+                const again = !open && Nest.REPEAT_NEEDS.includes(need.id);
                 // Věci jen pro jiný druh (olejnička, písková koupel…) se neukážou; oblíbená věc, kterou hráč už objevil, má srdíčko
                 const fav = (v.favs || {})[need.id];
                 const cards = NEED_ITEMS(need.id).filter(id => items[id] > 0 && Nest.fitsSpecies(id, v.c.sp)).map(id => ({
-                    item: id, kind: 'care', need: need.id, n: items[id], ready: !need.today || again, why: 'Na dnes už hotovo.', fav: fav === id,
-                    effect: `${again ? 'Znovu, nespotřebuje se' : need.today ? 'Na dnes hotovo' : treatEffect(state, id, effectOf(id, need.id))}${fav === id ? ' · oblíbené' : ''}`
+                    item: id, kind: 'care', need: need.id, n: items[id], ready: open || again, why: 'Na dnes už hotovo.', fav: fav === id,
+                    effect: `${again ? 'Znovu, nespotřebuje se' : !open ? 'Na dnes hotovo' : treatEffect(state, id, effectOf(id, need.id))}${fav === id ? ' · oblíbené' : ''}`
                 })).sort((a, b) => Number(b.fav) - Number(a.fav));
-                const free = again ? AGAIN_CARD[need.id] : !need.today && FREE_CARD[need.id];
+                const free = again ? AGAIN_CARD[need.id] : open && FREE_CARD[need.id];
                 if (free) cards[again ? 'unshift' : 'push']({ item: '', kind: 'care', need: need.id, name: need.id === 'voda' ? Nest.waterOf(v.c.sp).name : free.name, icon: need.id === 'voda' ? need.icon : free.icon, art: need.id === 'voda' && v.c.sp !== 'robot' ? 'predmet-miska-vody' : '', ready: true, effect: again ? 'Zdarma, pro radost' : free.effect || 'Zdarma', free: true });
+                const play = need.guard ? StrazceUi.playCard(state) : null;
+                if (play) cards.unshift(play);
                 return cards;
             }
             if (tab.extras) return [...extraCards(tab, items, v), ...sitCards(state)];
@@ -1739,6 +1745,8 @@
                 sound('nest');
                 render();
             },
+            // Oddíl 47: nález hravých sov v lese (jednou denně za celý les)
+            'nest-find': () => StrazceUi.claimFind({ load, save, today, toast: deps.showToast, sound, render }),
             'nest-home': () => { if (deps.touch) deps.touch(); forestMove = ''; if (view === 'forest') { finishPage(); travel('nest'); } else { view = view === 'market' ? lastHome : 'nest'; render(); } },
             'nest-send': (button) => confirmSend(button.dataset.id),
             'nest-bring': (button) => choosePlace(button.dataset.id, 'forest', (target) => bring(button.dataset.id, target)),

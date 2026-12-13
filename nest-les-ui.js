@@ -10,6 +10,8 @@
     else root.MudrlantNestLesUi = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    // Oddíl 47: nález hravých sov (obrázek věci nad sovou, tlačítko Nález, věta pod voliérou; nest-strazce-ui.js)
+    const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
     const create = (ctx) => {
         const {
             ART, BTN, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
@@ -32,6 +34,7 @@
             const pages = Nest.forestPages(state) + (ctx.forestMove ? 1 : 0);
             ctx.forestPage = Math.min(ctx.forestPage, pages - 1);
             const memories = Nest.memories(state).length;
+            const find = Nest.forestFind(state, t);
             const owls = PERCHES.map(([x, y], index) => {
                 const slot = ctx.forestPage * Nest.PERCHES + index;
                 const id = slots[slot];
@@ -58,6 +61,7 @@
                             </span>
                         </span>
                         ${gift ? `<span class="hn-gift pointer-events-none absolute -right-1 -top-1">${img(`${ART}/darek-od-sovy.webp`, 'h-7 w-7 object-contain drop-shadow')}</span>` : ''}
+                        ${StrazceUi.findBadge(find, id, img)}
                     </button>`;
             }).join('');
             const pick = ctx.forestPick && state.c[ctx.forestPick] && state.c[ctx.forestPick].w === 'forest' ? ctx.forestPick : '';
@@ -77,6 +81,7 @@
                 // break-words jen jako poslední záchrana u extrémně dlouhého jména)
                 const buttons = [
                     gift ? `<button type="button" data-action="nest-gift" data-id="${esc(pick)}" class="${BTN} min-w-0 flex-1">${img(`${ART}/darek-od-sovy.webp`, 'h-6 w-6 object-contain')}Dárek</button>` : '',
+                    StrazceUi.findButton(find, pick, img, gift ? BTN_SOFT : BTN),
                     Nest.canBringHome(state, pick) ? (Nest.placeOf(v.c) === 'krmitko'
                         ? `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do Vánočního krmítka" class="${gift ? BTN_SOFT : BTN} min-w-0 flex-1 !px-2.5"><i data-lucide="bell" class="h-4 w-4"></i>Do krmítka</button>`
                         : `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do hnízda" class="${gift ? BTN_SOFT : BTN} min-w-0 flex-1 !px-2.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-1 object-contain')}Do hnízda</button>`) : ''
@@ -91,7 +96,7 @@
                         </button>
                         ${buttons.length ? `<div data-forest-actions class="flex gap-1.5">${buttons.join('')}</div>` : ''}
                     </div>`;
-            })() : `<p class="hn-ink-2 shrink-0 px-1 text-center text-[12.5px] font-semibold leading-snug">${adults.length ? (mixed ? `Klepni na obyvatele lesa a pohlaď ho. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ho můžeš vzít zpátky.' : ''}` : `Klepni na sovu a pohlaď ji. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ji můžeš vzít zpátky.' : ''}`) : 'Dospělou sovu sem pošleš z hnízda. Tady nic nepotřebuje a nikdy neodletí.'}</p>`);
+            })() : find ? StrazceUi.findHint(state, find) : `<p class="hn-ink-2 shrink-0 px-1 text-center text-[12.5px] font-semibold leading-snug">${adults.length ? (mixed ? `Klepni na obyvatele lesa a pohlaď ho. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ho můžeš vzít zpátky.' : ''}` : `Klepni na sovu a pohlaď ji. Občas ti přinese dárek.${Nest.canBringHome(state) ? ' Do prázdného hnízda ji můžeš vzít zpátky.' : ''}`) : 'Dospělou sovu sem pošleš z hnízda. Tady nic nepotřebuje a nikdy neodletí.'}</p>`);
             return `
                 <div id="nest-forest" data-nest-screen="forest" ${ctx.forestMove ? 'data-perch-move' : ''} class="fade-in ${ROOT}">
                     <div class="flex shrink-0 items-center gap-2">

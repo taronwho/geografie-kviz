@@ -9,6 +9,8 @@
     else root.MudrlantNestPeceUi = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    // Oddíl 47: zprávy o strážci (zahnal parazity, pohrál si s mládětem, nová dovednost; nest-strazce-ui.js)
+    const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
@@ -46,7 +48,9 @@
                 ...events.filter(e => e.kind === 'talent-up' && state.c[e.id]).map(e => TalentUi.talentUpText(state, e)).filter(Boolean),
                 ...events.filter(e => e.kind === 'obor' && state.c[e.id]).map(e => `${state.c[e.id].name || 'Tvor'} má ${e.slot}. obor: ${Nest.TOPIC_NAMES[e.topic]}. V tréninku ti v něm pomůže.`),
                 // Oddíl 41: dospělý si po 14 dnech zvykl na nové jméno
-                ...events.filter(e => e.kind === 'jmeno' && state.c[e.id]).map(e => `${e.from} si ${fem(state.c[e.id], 'zvykla', 'zvykl')} na nové jméno ${e.to}.`)
+                ...events.filter(e => e.kind === 'jmeno' && state.c[e.id]).map(e => `${e.from} si ${fem(state.c[e.id], 'zvykla', 'zvykl')} na nové jméno ${e.to}.`),
+                // Oddíl 47: co zařídil statečný či hravý strážce a nová dovednost (Odvaha nebo Hravost 3 či 5)
+                ...StrazceUi.news(state, events)
             ].join(' ');
             if (!main) { if (sleepNews || scarfNews || skillNews) toast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
             const who = whoOf();
