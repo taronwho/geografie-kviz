@@ -4063,6 +4063,22 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-burza-q:focus-visible, .hn-burza-check:focus-visible { outline: 2px solid var(--hn-accent); outline-offset: 1px; }
 .hn-burza-check { accent-color: var(--hn-accent); color-scheme: light; }
 @media (prefers-color-scheme: dark) { .hn-burza-q, .hn-burza-check { color-scheme: dark; } }
+/* Výměna čehokoliv (nest-smena-ui.js, oddíl 44): kroky 1–4, vybraná věc s medovým lemem, dlaždice shrnutí */
+.hn-swap-num { color: #fff; background-color: var(--hn-accent); }
+.hn-swap-done { color: var(--hn-ink); background-color: rgb(240 200 110 / 0.35); }
+.hn-swap-next { color: var(--hn-ink-2); background-color: rgb(110 76 40 / 0.12); }
+.hn-swap-next .hn-swap-num { background-color: rgb(110 76 40 / 0.45); }
+.hn-swap-on { box-shadow: inset 0 0 0 2px #c98a1a, 0 3px 8px -5px rgb(120 70 10 / 0.6); background-color: rgb(240 200 110 / 0.28); }
+.hn-swap-pick { -webkit-tap-highlight-color: transparent; }
+.hn-swap-tile { background-color: rgb(118 82 44 / 0.08); }
+@media (prefers-color-scheme: dark) {
+    .hn-swap-num { color: #2a1a08; }
+    .hn-swap-done { background-color: rgb(241 197 109 / 0.18); }
+    .hn-swap-next { background-color: rgb(255 214 150 / 0.08); }
+    .hn-swap-next .hn-swap-num { color: #fbf3e0; background-color: rgb(255 214 150 / 0.3); }
+    .hn-swap-on { box-shadow: inset 0 0 0 2px #f1c56d, 0 3px 8px -5px rgb(0 0 0 / 0.8); background-color: rgb(241 197 109 / 0.14); }
+    .hn-swap-tile { background-color: rgb(255 214 150 / 0.07); }
+}
 /* Nízký displej (360 × 640): menší pruh a záložky, ať je pro seznam víc místa */
 @media (max-height: 700px) {
     .hn-burza-hero { height: 3.5rem; }

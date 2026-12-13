@@ -32,6 +32,8 @@
     const Trznice = typeof module === 'object' && module.exports ? require('./nest-trznice.js') : root.MudrlantNestTrznice;
     const Les = typeof module === 'object' && module.exports ? require('./nest-les.js') : root.MudrlantNestLes;
     const Vymeny = typeof module === 'object' && module.exports ? require('./nest-vymeny.js') : root.MudrlantNestVymeny;
+    // Výměna čehokoliv mezi přáteli: balíček za balíček (nest-smena.js, docs/sovicka/44-vymena-cehokoliv.md)
+    const Smena = typeof module === 'object' && module.exports ? require('./nest-smena.js') : root.MudrlantNestSmena;
     // Balíčky karet od Mudrlanta: na Burze a v dárku, šance v balíčku (nest-balicky.js)
     const Balicky = typeof module === 'object' && module.exports ? require('./nest-balicky.js') : root.MudrlantNestBalicky;
     // Dárek a nabídky od Mudrlanta: přijetí mladého tvora a karty ze schránky, obsah pro formulář správce (nest-mudrlant.js)
@@ -794,6 +796,9 @@
         // Oddíl 34: platby za koupě na burze (id nabídky → { d, f, i }); balance je odečte
         const bz = cleanBz(v.bz);
         if (Object.keys(bz).length) state.bz = bz;
+        // Oddíl 44: úschova peříček a předmětů ve výměně čehokoliv (id výměny → { d, o, f, i, z })
+        const vb = cleanVb(v.vb);
+        if (Object.keys(vb).length) state.vb = vb;
         // Oddíl 36: vyrovnání zásoby po souběžném prodeji či spotřebě téhož kusu na dvou zařízeních
         const sf = cleanCounts(v.sf);
         if (Object.keys(sf).length) state.sf = sf;
@@ -999,6 +1004,10 @@
             feathers -= pay.f || 0;
             for (const [id, n] of Object.entries(pay.i || {})) items[id] = (items[id] || 0) - n;
         }
+        // Oddíl 44: peříčka a předměty ve výměně čehokoliv (nabídnuté i dané; vrácené ne)
+        const held = vbHeld(state);
+        feathers -= held.f;
+        for (const [id, n] of Object.entries(held.i)) items[id] = (items[id] || 0) - n;
         for (const [id, n] of Object.entries(state.sf || {})) items[id] = (items[id] || 0) + n;
         return { feathers, items };
     };
@@ -2039,6 +2048,16 @@
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
         boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args)
     });
+    // Výměna čehokoliv mezi přáteli (docs/sovicka/44-vymena-cehokoliv.md; nest-smena.js)
+    const {
+        SWAP_C_MAX, SWAP_DAY_MAX, SWAP_EXPIRE_DAYS, SWAP_F_MAX, SWAP_K_MAX, SWAP_KINDS_MAX, SWAP_N_MAX, SWAP_OPEN_MAX, bundleEmpty, bundleSize,
+        cleanBundle, cleanVb, emptyBundle, mergeVb, prepareSwap, reconcileSwaps, sideText, sideView, swapAcceptPrep, swapAccepted, swapAfford,
+        swapFeathers, swapGiveCheck, swapItem, swapKey, swapMine, swapOut, swapSpecial, swapToggle, swapsToday, vbHeld
+    } = Smena.create({
+        balance, CARD_REF, cardBack, cardIn, cardRefView, cardTradeable, cardTradeView, clone, eggName, fail, giftSpecial, giftView, grant, has,
+        hash, ID, isDay, isObject, ITEMS, ITEM_IDS, MARKET_F_MAX, SPECIES, tradeable, tradeBack, tradeCardCheck, tradeCardKey, tradeCardOut,
+        tradeCardSpecial, tradeIn, tradeKey, tradeOut, canTrade, Cards
+    });
     // Dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md; nest-mudrlant.js)
     const {
         BOX_CARD_MAX, BOX_EGG_MAX, BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, BOX_PACK_MAX, BOX_SURPRISE_TITLE, BOX_TITLE, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX,
@@ -2273,6 +2292,9 @@
         const bz = { ...(b.bz || {}) };
         for (const [key, pay] of Object.entries(a.bz || {})) if (!bz[key] || JSON.stringify(pay) > JSON.stringify(bz[key])) bz[key] = clone(pay);
         if (Object.keys(bz).length) out.bz = bz;
+        // Oddíl 44: úschova výměn čehokoliv podle id výměny (návrat platí, kde se stal)
+        const vb = mergeVb(a.vb, b.vb);
+        if (Object.keys(vb).length) out.vb = vb;
         // Oddíl 36: vyrovnání zásoby z obou zařízení (u každé věci větší), pak doplnit, co by po sloučení bylo pod nulou (tentýž
         // poslední kus prodaný či spotřebovaný na dvou zařízeních); vyplacená peříčka zůstanou
         const sf = { ...(b.sf || {}) };
@@ -3637,6 +3659,10 @@
         sexOf, sexSign, sexWord, pairSp, seedMark, pairs, pairOf, pairInfo, keepsWarm, parColor, originOf, pedigree, kidsOf, pairNews, seeNews,
         visitOf, greetVisit, devPair, devPairEgg, devVisit,
         // Oddíl 38: upozornění při problému (data pro server)
-        ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts
+        ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts,
+        // Oddíl 44: výměna čehokoliv mezi přáteli (balíček za balíček, úschova vb)
+        SWAP_C_MAX, SWAP_DAY_MAX, SWAP_EXPIRE_DAYS, SWAP_F_MAX, SWAP_K_MAX, SWAP_KINDS_MAX, SWAP_N_MAX, SWAP_OPEN_MAX, bundleEmpty, bundleSize,
+        cleanBundle, cleanVb, emptyBundle, mergeVb, prepareSwap, reconcileSwaps, sideText, sideView, swapAcceptPrep, swapAccepted, swapAfford,
+        swapFeathers, swapGiveCheck, swapItem, swapKey, swapMine, swapOut, swapSpecial, swapToggle, swapsToday, vbHeld
     };
 });
