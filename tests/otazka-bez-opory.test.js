@@ -23,9 +23,10 @@ const lanyzQuestion = () => ({
 });
 const article = (intro = INTRO) => ({ ...core.processWikiText(intro), fallback: false });
 const wikidata = () => ({ description: '', funFacts: [], more: '', fallback: true });
-// Dnešní otázka: možnosti jen podle dat (stableChoices), semínko dne
+// Dnešní otázka: možnosti jen podle dat (stableChoices), semínko dne. Pravidlo skoro prázdného popisu (SCANT_TEXT_FROM) je vypnuté
+// (legacyScant), ať se tu ověří jen otázka bez opory; skoro prázdný popis hlídá tests/popis-skoro-prazdny.test.js
 const compose = ({ ctx = jidlo, item = jidlo.byId.get(LANYZ), fetched = article(), ...options } = {}) => core.composeRound({ item, ctx, question: lanyzQuestion(), fetched,
-    stableChoices: true, swaps: true, rng: core.createSeededRandom(`mudrlant-jidlo-${DAY}`), photoUrl: 'https://upload.wikimedia.org/lanyz.jpg', textPhotos: new Set(), ...options });
+    stableChoices: true, swaps: true, rng: core.createSeededRandom(`mudrlant-jidlo-${DAY}`), photoUrl: 'https://upload.wikimedia.org/lanyz.jpg', textPhotos: new Set(), legacyScant: true, ...options });
 const labels = (round) => round.question.choices.map(choice => choice.label);
 const kinds = (round) => round.plan.hints.map(hint => hint.kind);
 
