@@ -1159,13 +1159,14 @@
         return labels.length ? absorbGenericWords(censorName(text, specificWords(labels, extra)), labels, '[***]', extra).replaceAll('[***]', CHOICE_MARK) : text;
     };
     // Popis bez odpovědi: téma může zakrývat po svém (u otázky na stát stát), jinak se zakryje název položky
-    const censorForItem = (type, text, item, ctx) => {
+    // extraGeneric = obecná slova navíc (druh položky společný všem možnostem, sharedTypeWords); bez něj obecná slova tématu
+    const censorForItem = (type, text, item, ctx, extraGeneric = null) => {
         if (!text) return '';
         const custom = ctx.topic.censor ? ctx.topic.censor(type, text, item, ctx) : null;
         if (custom !== null && custom !== undefined) return custom;
         const aliases = ctx.topic.nameAliases ? ctx.topic.nameAliases(item, ctx) : [];
         const names = [item.n, displayName(item.t), ...aliases];
-        const extra = genericWordsOf(ctx);
+        const extra = extraGeneric || genericWordsOf(ctx);
         return hideNicknames(mergeCensored(absorbGenericWords(censorItemName(text, names, extra), names, '[***]', extra)), item, extra);
     };
     // Co je odpověď na otázku: u otázky na název název položky, jeho titulek a další názvy (vědecký název druhu je schválně
@@ -1675,10 +1676,31 @@
 
     // Text pro hráče bez odpovědi. lead = text začíná úvodní větou článku (její podmět je název), aliases = další názvy odpovědi
     // z úvodu (leadAliases)
-    const hideAnswer = (text, question, item, ctx, { keep = [], lead = false, aliases = [] } = {}) => {
+    // Slovo druhu položky (souhvězdí u Souhvězdí Pastýře, letiště, stadion), které je v titulku článku, ale ne ve jménu odpovědi:
+    // když mají stejný druh všechny možnosti, nic neprozradí a zakryté by jen ztížilo čtení („[***] severní nebeské polokoule“).
+    // Možnosti, které položkami nejsou (otázka na období, stát), druh neurčují: pak stačí, že druh je společný aspoň
+    // SHARED_TYPE_MIN položkám tématu (je to druh, ne jméno). Možnost jiného druhu (planeta mezi souhvězdími) slovo zakryté nechá.
+    // Pravidlo od MASK_RULES_FROM (postaru se nemění).
+    const SHARED_TYPE_MIN = 4;
+    const sharedTypeWords = (item, question, ctx, type = item.ty) => {
+        if (legacyMasking || !type || !ctx.items) return [];
+        const nameKeys = new Set(normalizeAnswer(item.n).split(' '));
+        const words = stripBrackets(String(type)).split(/\s+/).filter(word => /^\p{Ll}{3,}$/u.test(word) && !nameKeys.has(normalizeAnswer(word)));
+        if (!words.length) return [];
+        if (!ctx.byTypeCount) {
+            ctx.byTypeCount = new Map();
+            for (const other of ctx.items) if (other.ty) ctx.byTypeCount.set(other.ty, (ctx.byTypeCount.get(other.ty) || 0) + 1);
+        }
+        if ((ctx.byTypeCount.get(type) || 0) < SHARED_TYPE_MIN) return [];
+        const byId = ctx.byId || null;
+        const others = byId ? (question.choices || []).filter(choice => !choice.correct).map(choice => byId.get(choice.id)).filter(Boolean) : [];
+        return others.every(other => other.ty === type) ? words.map(word => word.toLocaleLowerCase('cs')) : [];
+    };
+    const hideAnswer = (text, question, item, ctx, { keep = [], lead = false, aliases = [], type = item.ty } = {}) => {
         if (!text) return '';
         const shown = protectShownName(text, question.showName ? item.n : '');
-        const extra = genericWordsOf(ctx);
+        const typeWords = sharedTypeWords(item, question, ctx, type);
+        const extra = typeWords.length ? new Set([...genericWordsOf(ctx), ...typeWords]) : genericWordsOf(ctx);
         const isGeneric = (word) => isGenericWord(word, extra);
         // Otázka na název (ne na autora díla, které otázka ukazuje): podmět úvodu a další názvy patří k odpovědi
         const named = question.type === 'name' && !question.showName && !question.match;
@@ -1688,7 +1710,7 @@
         const others = named ? aliasWords([...aliases, ...(subject ? subject.aliases : [])], question.choices, isGeneric) : [];
         const category = (ctx.topic.categories || []).find(entry => entry.key === item.c) || {};
         const hidden = hideOtherChoices(subject ? subject.text : shown.text, question, ctx, [item.ty, category.one].filter(Boolean).join(' '));
-        const censored = mergeCensored(censorForItem(question.type, hidden, item, ctx).replaceAll(CHOICE_MARK, '[***]'));
+        const censored = mergeCensored(censorForItem(question.type, hidden, item, ctx, extra).replaceAll(CHOICE_MARK, '[***]'));
         const keepWords = [question.title, question.showName ? item.n : '', item.ty, ...(ctx.topic.keepWords ? ctx.topic.keepWords(question.type, item, ctx) : []), ...keep];
         // Název jen z obecných slov a slov oboru (Chemická syntéza) zakrylo celé zakrytí názvu; po slovech (chemie, chemik) ne
         const leakNames = names.filter(name => !onlyGenericWords(name, extra));
@@ -4062,7 +4084,7 @@
         let swapList = [];
         let converted = false;
         // Typ položky („obec ve Španělsku“, „král“) nesmí prozradit odpověď
-        const typeLabelOf = () => (item.ty && !hideAnswer(item.ty, question, { ...item, ty: '' }, ctx).includes('[***]') ? item.ty : category.one);
+        const typeLabelOf = () => (item.ty && !hideAnswer(item.ty, question, { ...item, ty: '' }, ctx, { type: item.ty }).includes('[***]') ? item.ty : category.one);
         // Rozlišující údaj smí být i dva údaje spolu (A vyvrací část možností, B zbytek): radši dva údaje než snazší možnosti
         const planOf = (source, view = shown, support = false) => planRound({ item, ctx, question, texts: { questionText: source.questionText, moreText: source.moreText, origin: source.origin, bare: Boolean(source.bare) },
             typeLabel: typeLabelOf(), shown: view, special: isSpecial, photoUrl, describeVisual, photoMasks, textPhotos, unique, cluePair: true, support });
