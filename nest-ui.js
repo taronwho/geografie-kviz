@@ -417,7 +417,9 @@
         return `<div data-nest-layer="vyzdoba" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${list.map(d => `<img src="${esc(Nest.itemArt(d.id))}" alt="" draggable="false" data-deco="${d.id}" data-slot="${d.slot}" class="hn-deco absolute object-contain" ${at(...spots[d.slot])}>`).join('')}</div>`;
     };
     // Nepořádek v hnízdě (úklid čeká): obrázek stébel, větviček a pírek v řadě na mechu kolem nohou, za tvorem (souřadnice pozadí,
-    // x, y, šířka, výška; icons/hnizdo/hnizdo-neporadek.webp, docs/OBRAZKY.md č. 1548); ve Vánočním krmítku o kus níž na seně
+    // x, y, šířka, výška; icons/hnizdo/hnizdo-neporadek.webp, docs/OBRAZKY.md č. 1548); ve Vánočním krmítku o kus níž na prkénku
+    // před hnízdem a nad předním okrajem hnízda (KRM_FRONT): výřez okraje sahá spodní rovnou hranou až do řady nepořádku a dřív
+    // stéblům a pírkům ořízl vršky (přání hráče 13. 12. 2026)
     const MESS_AT = [0.25, 0.56, 0.5, 0.046];
     // Úrovně nepořádku (Nest.MESS_LEVELS: 4, 7, 14, 20 dní bez úklidu): s každou úrovní přibude další kopie obrázku (převrácená,
     // posunutá), vrstva je hustší a širší; na nejvyšší úrovni (paraziti) je nepořádek navíc tmavší a zanesený
@@ -818,10 +820,11 @@
                 <div data-nest-stage data-light="${tod}" data-nest-place="${place}" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
                     ${bg}
                     ${decoLayer(state, place)}
-                    ${mess ? messLayer(place, messLevel) : ''}
+                    ${mess && place !== 'krmitko' ? messLayer(place, messLevel) : ''}
                     ${body}
                     ${par.visitLayer(state, v, place)}
                     ${place === 'krmitko' ? krmitkoFrontHtml(tod) : frontHtml(tod, place)}
+                    ${mess && place === 'krmitko' ? messLayer(place, messLevel) : ''}
                     ${christmas() ? decorHtml(place) : ''}
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
