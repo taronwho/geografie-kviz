@@ -156,7 +156,8 @@
             }, { rootMargin: '200px 0px' }) : false;
             return seen;
         };
-        // Klepnutí na malou kartu ji zvětší: posluchač v zachytávací fázi na okně (okno #dialog-overlay zůstává, mění se jen obsah)
+        // Klepnutí na malou kartu ji zvětší: posluchač v zachytávací fázi na okně (okno #dialog-overlay zůstává, mění se jen obsah);
+        // zvětšení se přidá do okna, ve kterém karta je (i okno rozbalení dárku #nest-unwrap nad Burzou, nest-rozbaleni-ui.js)
         const hooked = new WeakSet();
         const hook = (overlay) => {
             if (!overlay || hooked.has(overlay) || !overlay.addEventListener) return;
@@ -166,7 +167,7 @@
                 if (!btn || !overlay.contains(btn) || (zoom && zoom.contains(btn))) return;
                 event.preventDefault();
                 event.stopPropagation();
-                open(btn.dataset.knOpen);
+                open(btn.dataset.knOpen, overlay);
             }, true);
         };
         // Po každém vykreslení okna: malé karty z mezipaměti hned, ostatní až budou vidět
@@ -197,9 +198,9 @@
             el.classList.add('hn-zoom-out');
             setTimeout(() => { el.remove(); if (!zoom) dropUrl(); }, calm() ? 10 : 260);
         };
-        const open = (key) => {
+        const open = (key, host) => {
             const spec = specs.get(key);
-            const overlay = root.document && root.document.getElementById('dialog-overlay');
+            const overlay = host && host.isConnected ? host : root.document && root.document.getElementById('dialog-overlay');
             if (!spec || !overlay || !Binder || !Card) return;
             const d = data(spec);
             if (!d) return;

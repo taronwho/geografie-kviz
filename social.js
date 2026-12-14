@@ -784,14 +784,16 @@
     // Výměny v Hnízdě (docs/SOVICKA.md oddíl 33, blok 55 ve schema.sql, zatím nenasazený): dar vejce nebo dospělého tvora příteli.
     // Chybějící funkce (404) vypne jen výměny, ne ostatní sociální části; hlášky serveru v češtině se předají, jinak obecná věta.
     const GIFT_ROW_ID = /^[0-9a-f-]{8,64}$/i;
+    const WRAP_ID = /^[a-z-]{1,24}$/;
     const cleanGift = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
         id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
         kind: ['egg', 'mlady', 'karta', 'balicek'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired', 'cancelled'].includes(row.status) ? row.status : 'sent',
         from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
         from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''),
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true,
-        // Dárek od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): system, poznámka správce, young = mladý tvor
-        ...(row.system === true ? { system: true, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '' } : {}),
+        // Dárek od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): system, poznámka správce, young = mladý tvor; obal (blok 70,
+        // docs/sovicka/34c-rozbaleni-darku.md), neznámý tvar = Obyčejný (aplikace obal ještě ověří, Nest.cleanWrap)
+        ...(row.system === true ? { system: true, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '', wrap: WRAP_ID.test(String(row.wrap || '')) ? row.wrap : 'mudrlant' } : {}),
         ...(row.young === true ? { young: true } : {})
     } : null);
     const giftCall = async (name, body, fallback) => {
@@ -1070,9 +1072,10 @@
         return payload;
     };
     const mudrlantNote = (note) => String(note || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta | balicek, payload, note }; vrací dárek jako ve schránce
-    const devNestGrant = async ({ to, kind, payload, note = '' }) => {
-        const row = cleanGift(await devMudrlant('dev_nest_grant', { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload, true), p_note: mudrlantNote(note) }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
+    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta | balicek, payload, note, wrap (obal, blok 70) };
+    // vrací dárek jako ve schránce
+    const devNestGrant = async ({ to, kind, payload, note = '', wrap = 'mudrlant' }) => {
+        const row = cleanGift(await devMudrlant('dev_nest_grant', { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload, true), p_note: mudrlantNote(note), p_wrap: WRAP_ID.test(String(wrap || '')) ? wrap : 'mudrlant' }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
         if (!row) throw new SocialError('Dárek se nepodařilo poslat. Zkus to znovu.', 500);
         return row;
     };

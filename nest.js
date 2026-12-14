@@ -27,7 +27,7 @@
     // Části logiky po tématech (každá má create(ctx) a volá se níž na místě, kde kód dřív byl; výstupy jsou dál v API Nest.*):
     // karty a sbírka (nest-karty.js), Tržnice (nest-trznice.js), Soví les (nest-les.js), výměny a Burza (nest-vymeny.js),
     // balíčky karet od Mudrlanta (nest-balicky.js), stavba dalších hnízd (nest-stavba.js), páry v lese, rodokmen a návštěvy rodičů
-    // (nest-par.js), upozornění při problému (nest-upozorneni.js), rodné jméno a zvykání na nové jméno (nest-jmeno.js)
+    // (nest-par.js), upozornění při problému (nest-upozorneni.js), rodné jméno a zvykání na nové jméno (nest-jmeno.js), obaly dárků (nest-obaly.js)
     const Karty = typeof module === 'object' && module.exports ? require('./nest-karty.js') : root.MudrlantNestKarty;
     const Trznice = typeof module === 'object' && module.exports ? require('./nest-trznice.js') : root.MudrlantNestTrznice;
     const Les = typeof module === 'object' && module.exports ? require('./nest-les.js') : root.MudrlantNestLes;
@@ -38,6 +38,8 @@
     const Balicky = typeof module === 'object' && module.exports ? require('./nest-balicky.js') : root.MudrlantNestBalicky;
     // Dárek a nabídky od Mudrlanta: přijetí mladého tvora a karty ze schránky, obsah pro formulář správce (nest-mudrlant.js)
     const Mudrlant = typeof module === 'object' && module.exports ? require('./nest-mudrlant.js') : root.MudrlantNestMudrlant;
+    // Obaly dárků od Mudrlanta: seznam, obrázek, obal podle dne (nest-obaly.js, docs/sovicka/34c-rozbaleni-darku.md)
+    const Obaly = typeof module === 'object' && module.exports ? require('./nest-obaly.js') : root.MudrlantNestObaly;
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
     const Par = typeof module === 'object' && module.exports ? require('./nest-par.js') : root.MudrlantNestPar;
     const Upozorneni = typeof module === 'object' && module.exports ? require('./nest-upozorneni.js') : root.MudrlantNestUpozorneni;
@@ -2115,6 +2117,8 @@
         Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
         grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
     });
+    // Obaly dárků od Mudrlanta a obal podle dne (docs/sovicka/34c-rozbaleni-darku.md; nest-obaly.js)
+    const { WRAPS, WRAP_IDS, WRAP_DEFAULT, cleanWrap, wrapArt, wrapForDay } = Obaly.create({ addDays, easter, has, isDay });
     // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
     const {
         EGG_EVERY, INHERIT, INHERIT_SHINY, PAIR_COURT, PAIR_POUTO, PAIR_SAME, PAIR_SPREAD, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, cleanPar,
@@ -3742,6 +3746,8 @@
         marketHistoryLocal, arrive, marketable,
         // Oddíl 34b: dárek a nabídky od Mudrlanta (schránka: mladý tvor a karta; formulář správce a zkušební režim)
         MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote,
+        // Oddíl 34c: obaly dárků od Mudrlanta
+        WRAPS, WRAP_IDS, WRAP_DEFAULT, cleanWrap, wrapArt, wrapForDay,
         BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, boxBuild, boxOf, boxSurprise, boxText, cleanBox, giftBoxIn,
         // Oddíl 34b, blok 67: balíček karet od Mudrlanta na Burze, vejce, karty a balíčky karet v dárku Balíček, šance v balíčku
         BOX_CARD_MAX, BOX_EGG_MAX, BOX_PACK_MAX, boxCardKey, PACK_KIND, PACK_TYPES, PACK_TYPE_NAMES, isPackType, packBuild, packGiftKey, packMarketIn,

@@ -8,7 +8,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
 `devMarketSystemCancel`, `devNestMudrlant`). Okna v aplikaci popisuje **Aplikace** na konci oddílu. Testy
 `tests/sql-nest-mudrlant.test.js`, `tests/nest-mudrlant.test.js` (logika) a `tests/e2e-nest-mudrlant.test.js` (okna s falešným serverem).
 
-- **Dárek od Mudrlanta** (`dev_nest_grant(p_to, p_kind, p_payload, p_note)`): do účtu `p_to` (i vlastního) přijde vejce (`egg`),
+- **Dárek od Mudrlanta** (`dev_nest_grant(p_to, p_kind, p_payload, p_note)`, od bloku 70 aplikace volá verzi s obalem `p_wrap`,
+  oddíl 34c): do účtu `p_to` (i vlastního) přijde vejce (`egg`),
   dospělý tvor (`tvor`), mladý tvor (`mlady`) nebo karta (`karta`) s poznámkou pro příjemce (nejvýš 200 znaků, např. „Vítej v Hnízdě!“).
   Dárek leží ve vlastní tabulce `nest_admin_grants` (dárky mezi přáteli `nest_gifts` mají vždy dárce a jen vejce či dospělého).
   Schránka dárků (`nest_gift_inbox`, oddíl 33) ho vrací ve stejném tvaru jako dárek od přítele: od **Mudrlant**, `from_id` null,
@@ -84,7 +85,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     9. 12. 2026), mladému nechá růst, vejci smaže `hatched`. Pošle se `devNestGrant` s poznámkou „Ze zkoušky“ do vlastního účtu,
     dárek pak čeká ve skutečném Hnízdě v Burze › Kamarádi › Dárky. Mimo zkoušku je tam jen věta, jak ji začít.
   - **Schránka** (`nest-burza-ui.js`): náhled dárku dělá `Nest.giftRowView` (karta a mladý tvor jen od Mudrlanta, ostatní jako dřív
-    `giftView`). U dárku od Mudrlanta řádek „Od: Mudrlant“ se štítkem **Dárek od Mudrlanta** a poznámka v uvozovkách. Mladý tvor
+    `giftView`). U dárku od Mudrlanta řádek „Od: Mudrlant“ se štítkem **Dárek od Mudrlanta** a poznámka v uvozovkách (od 14. 12. 2026
+    je dárek od Mudrlanta zabalený a obsah ukáže až rozbalení po Přijmout, oddíl 34c). Mladý tvor
     bez volného místa (`canHouse`) má místo Přijmout větu z `houseReason`. Přijetí `Nest.giftRowIn`: karta přes `giftCardIn`
     (Sbírka karet pod `burza|<id dárku>`, album `ka`, odměna `vym|<id dárku>`, hláška „Dárek je u tebe: karta ve Sbírce karet“),
     tvor a vejce přes `giftIn` (mladý s `young: true`). Po odmítnutí dárku od Mudrlanta hláška „Dárek zmizí“. `reconcileGifts`
@@ -118,8 +120,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     lékárnička a ozdoba, 20 až 80 peříček; bez předmětů jen pro některé druhy a bez sezónních ozdob). Náhled řekne obsah slovy
     („24 věcí a 25 peříček“). V přehledu je řádek „Balíček: …“.
   - **Hráč**: v Burze › Kamarádi › Dárky karta „Balíček od Mudrlanta“ s řádkem „Uvnitř: 12 věcí a 40 peříček“ a poznámkou.
-    Po Přijmout se otevře okno rozbalení (`nest-balicek-ui.js`): balíček se vrtí a svítí, klepnutím (nebo Rozbalit) se otevře
-    a věci po jedné vyskočí (dlaždice s obrázkem, názvem a počtem; bez pohybu, když si to hráč přeje). Věci jdou do zásoby
+    Po Přijmout se otevře okno rozbalení (od 14. 12. 2026 společné okno `nest-rozbaleni-ui.js` v barvách obalu, oddíl 34c; dlaždice
+    dál dělá `nest-balicek-ui.js`): balíček se vrtí a svítí, rozbalí se sám (klepnutí urychlí) a věci po jedné vyskočí (dlaždice s obrázkem, názvem a počtem; bez pohybu, když si to hráč přeje). Věci jdou do zásoby
     Hnízda (`Nest.giftBoxIn`, klíč `vym|<id dárku>`, podruhé nic); základní jídlo a péče nad zásobu (60, oddíl 40) se promění na peříčka
     a okno to řekne. Hotovo vrátí Burzu. Druhé zařízení si balíček doplní ze seznamu přijatých (`reconcileGifts`).
 - **Balíčky karet od Mudrlanta a vejce s kartami v balíčku** (7. 12. 2026, blok 67, schéma 67, přání správce: Mudrlant ať prodává
@@ -205,7 +207,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     když v něm fénixí vejce je). Předmět v ceně najde každou nabídku. **Jen co si můžu dovolit** platí beze změny (cena je veřejná).
   - **Koupě a rozbalení**: koupě a příhoz jsou atomické jako dřív, peníze z prodeje nikdo nedostane (nabídka Mudrlanta nemá
     prodávajícího), hráč balíček dál prodat nemůže (`nest_market_offer` druh `balicek` nebere, obsah se rozbalí na věci). Po koupi se
-    hned otevře okno rozbalení (`nest-balicek-ui.js`, nadpis „Balíček z Burzy je tvůj“), Hotovo vrátí Burzu. Obsah jde do Hnízda
+    hned otevře okno rozbalení (`nest-rozbaleni-ui.js`, oddíl 34c, nadpis „Balíček z Burzy je tvůj“), Hotovo vrátí Burzu. Obsah jde do Hnízda
     přes `Nest.marketBuy` (`boxMarketIn`): odměna `burzak|<id nabídky>` (podruhé nic), platba `bz[<id>]`, věci do zásoby, vejce do
     skladu (`giftIn` od Mudrlanta pod `vym|<id>-v<pořadí>`), karty do Sbírky karet (`boxCardKey`), balíčky karet do Hnízda
     (`<typ>|burza-<id bez pomlček>-<pořadí>`, podtitul Z Burzy). Druhé zařízení si koupi doplní ze `nest_market_mine` (jen hláška,

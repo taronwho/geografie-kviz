@@ -1,8 +1,8 @@
--- Aktualizace databáze ze schématu 69 na 70 (barva dospělého u vejce a mladého tvora od Mudrlanta).
+-- Aktualizace databáze ze schématu 69 na 70 (barva dospělého u vejce a mladého tvora od Mudrlanta a vzhled dárku od Mudrlanta).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
 -- oproti schématu 69 (vyjmuto ze schema.sql): kontrolu obsahu od správce (nest_admin_item), kartu tvora pro Burzu a výměnu karet
--- s barvou jen u dospělého (nest_market_card, nest_card_item) a blok 70. Spouští se jen na databázi se schématem 69; jde spustit
--- i opakovaně.
+-- s barvou jen u dospělého (nest_market_card, nest_card_item) a blok 70 (i obal dárku: nest_admin_grants.wrap, nest_admin_wraps,
+-- nest_admin_grant_json, dev_nest_grant s p_wrap). Spouští se jen na databázi se schématem 69; jde spustit i opakovaně.
 -- Po spuštění: select schema_version(); musí vrátit 70.
 
 -- Tvor, vejce nebo karta od správce: { kind, cls, sp, payload } nebo { error } (česká věta pro správce). Ověří vše, co určuje, co
@@ -312,7 +312,7 @@ begin
 end;
 $$;
 
--- ===== 70: Barva dospělého u vejce a mladého tvora od Mudrlanta (docs/sovicka/34b-mudrlant.md) — ZAČÁTEK BLOKU =====
+-- ===== 70: Barva dospělého u vejce a mladého tvora a vzhled dárku od Mudrlanta (docs/sovicka/34b-mudrlant.md, docs/sovicka/34c-rozbaleni-darku.md) — ZAČÁTEK BLOKU =====
 -- Správce může vejci (se známým druhem) a mladému tvorovi v dárku i v nabídce na Burze vybrat barvu, kterou tvor dostane v dospělosti
 -- (nest_admin_item výš: col i u egg a mlady, jen barva druhu). Barva leží v col už od vejce, ukáže se ale až v dospělosti: karta tvora
 -- z Hnízda v účtu (nest_market_card, nest_card_item) nese barvu jen u dospělého tvora (nest_grown_col).
@@ -329,7 +329,48 @@ language sql stable set search_path = public as $$
         then acc ->> 'col' end
 $$;
 revoke all on function public.nest_grown_col(jsonb) from public, anon, authenticated;
--- ===== 70: Barva dospělého u vejce a mladého tvora od Mudrlanta — KONEC BLOKU =====
+
+-- Vzhled dárku (oddíl 34c, docs/sovicka/34c-rozbaleni-darku.md): obal, ve kterém dárek od Mudrlanta přijde (správce ho vybere v okně
+-- Od Mudrlanta › Dárek, výchozí podle dne). Obal leží u dárku (nest_admin_grants.wrap) a schránka ho vrací (nest_admin_grant_json),
+-- příjemce dárek rozbalí v tom obalu. Stejný seznam má aplikace (nest-obaly.js WRAPS), neznámý obal server odmítne. Dárek od přítele
+-- obal nemá (rozbalí se v Obyčejném), nabídka na Burze taky ne.
+create or replace function public.nest_admin_wraps() returns text[]
+language sql immutable set search_path = public as $$
+    select array['mudrlant', 'vanoce', 'novy-rok', 'velikonoce', 'valentyn', 'narozeniny', 'leto', 'slavnostni']::text[]
+$$;
+revoke all on function public.nest_admin_wraps() from public, anon, authenticated;
+
+alter table public.nest_admin_grants add column if not exists wrap text not null default 'mudrlant';
+alter table public.nest_admin_grants drop constraint if exists nest_admin_grants_wrap;
+alter table public.nest_admin_grants add constraint nest_admin_grants_wrap check (wrap ~ '^[a-z-]{1,24}$');
+
+-- Dárek od Mudrlanta ve schránce (přepisuje blok 60): navíc wrap
+create or replace function public.nest_admin_grant_json(a public.nest_admin_grants) returns jsonb
+language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('id', a.id, 'key', a.creature_id, 'creature', a.creature_id, 'kind', a.kind, 'status', a.status,
+        'created_at', a.created_at, 'done_at', a.done_at, 'payload', a.payload,
+        'from', 'Mudrlant', 'from_id', null, 'from_avatar', '🦉', 'from_color', null,
+        'to', (select p.display_name from public.profiles p where p.id = a.to_id), 'to_id', a.to_id,
+        'system', true, 'note', a.note, 'young', a.kind = 'mlady', 'wrap', a.wrap)
+$$;
+revoke all on function public.nest_admin_grant_json(public.nest_admin_grants) from public, anon, authenticated;
+
+-- Dárek od Mudrlanta v obalu: obsah, limity a zápis jako dev_nest_grant se čtyřmi parametry (blok 64; starší aplikace volá ten
+-- a dárek přijde v Obyčejném obalu), pak obal
+create or replace function public.dev_nest_grant(p_to uuid, p_kind text, p_payload jsonb, p_note text, p_wrap text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare w text := coalesce(nullif(p_wrap, ''), 'mudrlant'); g jsonb; a public.nest_admin_grants;
+begin
+    perform public.nest_admin_check();
+    if not (w = any(public.nest_admin_wraps())) then raise exception 'Neznámý vzhled dárku (%).', left(w, 24) using errcode = '22023'; end if;
+    g := public.dev_nest_grant(p_to, p_kind, p_payload, p_note);
+    update public.nest_admin_grants set wrap = w where id = (g ->> 'id')::uuid returning * into a;
+    return public.nest_admin_grant_json(a);
+end;
+$$;
+revoke all on function public.dev_nest_grant(uuid, text, jsonb, text, text) from public, anon;
+grant execute on function public.dev_nest_grant(uuid, text, jsonb, text, text) to authenticated;
+-- ===== 70: Barva dospělého u vejce a mladého tvora a vzhled dárku od Mudrlanta — KONEC BLOKU =====
 
 -- ===== Verze schématu =====
 create or replace function public.schema_version() returns integer
