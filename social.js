@@ -38,7 +38,7 @@
 
     const request = async (method, path, { body, prefer } = {}, retried = false) => {
         const token = await auth().accessToken(retried);
-        if (!token) throw new SocialError('Nejsi přihlášený.', 401);
+        if (!token) throw new SocialError('Chybí přihlášení.', 401);
         const response = await fetch(`${baseUrl()}/rest/v1/${path}`, {
             method,
             headers: { apikey: config().supabaseAnonKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) },
@@ -310,7 +310,7 @@
             return await request('POST', `rpc/${name}`, { body });
         } catch (error) {
             if (error instanceof SocialError && error.status === 404) { tournamentsMissing = true; throw new SocialError('Turnaje zatím nejsou k dispozici.', 404); }
-            if (error instanceof SocialError && error.status === 401) throw new SocialError('Nejsi přihlášený.', 401);
+            if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
         }
@@ -738,7 +738,7 @@
             return await request('POST', `rpc/${name}`, { body: {} });
         } catch (error) {
             if (error instanceof SocialError && error.status === 404) throw new SocialError('Tato funkce na serveru zatím není zapnutá. Napiš provozovateli (kontakt v Zásadách ochrany osobních údajů).', 404);
-            if (error instanceof SocialError && error.status === 401) throw new SocialError('Nejsi přihlášený.', 401);
+            if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && /hraješ turnaj/.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
         }
@@ -762,7 +762,7 @@
         if (socialMissing) throw new SocialError('Tahle část zatím není k dispozici (databáze potřebuje nejnovější schema.sql).', 404);
         try { return await run(); } catch (error) {
             if (error instanceof SocialError && error.status === 404) { socialMissing = true; throw new SocialError('Tahle část zatím není k dispozici (databáze potřebuje nejnovější schema.sql).', 404); }
-            if (error instanceof SocialError && error.status === 401) throw new SocialError('Nejsi přihlášený.', 401);
+            if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
         }
@@ -797,7 +797,7 @@
     const giftCall = async (name, body, fallback) => {
         try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
             if (error instanceof SocialError && error.status === 404) throw new SocialError('Výměny zatím na serveru nejsou.', 404);
-            if (error instanceof SocialError && error.status === 401) throw new SocialError('Nejsi přihlášený.', 401);
+            if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
         }
@@ -1422,7 +1422,7 @@
         if (groupsMissing) throw new SocialError(GROUPS_MISSING, 404);
         try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
             if (error instanceof SocialError && error.status === 404) { groupsMissing = true; throw new SocialError(GROUPS_MISSING, 404); }
-            if (error instanceof SocialError && error.status === 401) throw new SocialError('Nejsi přihlášený.', 401);
+            if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
         }
@@ -1630,7 +1630,7 @@
         try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
             if (error instanceof SocialError && error.status === 404 && part) { partMissing[part] = true; throw new SocialError(PART_MISSING[part], 404); }
             if (error instanceof SocialError && error.status === 404) { conquestMissing = true; throw new SocialError(CONQUEST_MISSING, 404); }
-            if (error instanceof SocialError && error.status === 401) throw new SocialError('Nejsi přihlášený.', 401);
+            if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
         }

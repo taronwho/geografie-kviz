@@ -184,7 +184,7 @@ test('ligové sezóny a vitrína v profilu', { skip: !chromium && 'Playwright ne
             await nav.challenges(tab);
             await tab.click('#league-card [data-league-strip]');
             await tab.waitForSelector('[data-league-seasons]');
-            assert.match(await text(tab, '[data-season-now]'), /Ligová sezóna listopad 2026 Nejvýš zatím: Zlato 1380 · 7 výzev · ještě 20 dní/);
+            assert.match(await text(tab, '[data-season-now]'), /^Sezóna listopad 2026 Nejvýš zatím: Zlato 1380 · 7 výzev · ještě 20 dní/);
             assert.equal(await text(tab, '[data-season-goal] p'), 'Dosáhni Mistra do konce listopadu a získáš rámeček Mistrovská sezóna. Chybí ti 320 bodů ratingu.');
             assert.deepEqual(await tab.$$eval('[data-season-reward]', nodes => nodes.map(node => `${node.dataset.seasonReward}:${node.hasAttribute('data-earned')}`)), ['stribro:true', 'zlato:true', 'platina:true', 'diamant:true', 'mistr:false']);
             assert.equal(await tab.locator('[data-season-month]').count(), 12, '12 skončených měsíců');
