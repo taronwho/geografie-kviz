@@ -626,7 +626,7 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
                 const q = r('[data-market-q]'); const v = r('[data-market-rarity-label]'); const a = r('[data-market-afford-label]');
                 return { same: Math.abs(q.top - v.top) < 2 && Math.abs(v.top - a.top) < 2, order: q.right <= v.left && v.right <= a.left, qw: Math.round(q.width), right: Math.round(a.right) };
             });
-            assert.ok(line.same && line.order && line.qw >= 90 && line.right <= viewport.width, `${label}: pole, vzácnost a zaškrtávátko v jedné řadě (${JSON.stringify(line)})`);
+            assert.ok(line.same && line.order && line.qw >= 85 && line.right <= viewport.width, `${label}: pole, vzácnost a zaškrtávátko v jedné řadě (${JSON.stringify(line)})`);
             await assertFits(tab, `${label}: Vejce`);
             await noDots(tab, `${label}: Vejce`);
             await shot(tab, `druh-vejce-${sfx}`);
@@ -653,6 +653,9 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
             assert.deepEqual(await items(tab), [M_CARD]);
             assert.ok(findCalls(db).pop().body.p_find.ks.includes('zlato'), 'styly luxusních karet');
             await pickRarity(tab, 'neuveritelna');
+            // Nejdelší vzácnost se vejde na dva řádky a nezajede pod šipku
+            const rar = await tab.$eval('#dialog-overlay [data-market-rarity-text]', el => ({ text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth, h: el.getBoundingClientRect().height }));
+            assert.ok(rar.text === 'Neuvěřitelně vzácná' && rar.sw <= rar.cw + 1 && rar.h <= 32, `${label}: vzácnost se vejde (${JSON.stringify(rar)})`);
             assert.equal(await emptyText(tab), 'Teď nikdo neprodává žádné neuvěřitelně vzácné karty.');
             await assertFits(tab, `${label}: Karty s dlouhou vzácností`);
             await shot(tab, `druh-karty-${sfx}`);

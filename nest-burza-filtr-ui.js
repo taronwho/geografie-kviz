@@ -179,13 +179,14 @@
         const on = kindOf(filter && filter.kind).id;
         return `<div data-market-kinds role="group" aria-label="Druh nabídky" class="hn-tabs flex shrink-0 gap-0.5 rounded-2xl p-0.5">${KINDS.map(k => `<button type="button" data-market-kind="${k.id}" aria-pressed="${on === k.id}" class="${on === k.id ? 'hn-tab-on' : 'hn-tab'} flex min-h-[2.25rem] min-w-0 flex-auto items-center justify-center gap-1 rounded-xl px-1 text-[11.5px] font-black leading-none">${k.icon ? `<i data-lucide="${k.icon}" class="hn-accent h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>` : ''}<span class="whitespace-nowrap">${k.label}</span></button>`).join('')}</div>`;
     };
-    // Vzácnost: rozbalovací výběr jen u druhu, který ji má. Nápis ukazuje vybranou vzácnost (dlouhý název na dva řádky), bez výběru
+    // Vzácnost: rozbalovací výběr jen u druhu, který ji má. Nápis ukazuje vybranou vzácnost (dlouhý název na dva řádky, šířka podle
+    // nejdelšího slova Neuvěřitelně), bez výběru
     // slovo Vzácnost; skutečný select leží průhledně přes nápis (telefon otevře svůj výběr), vybraná vzácnost má lístek jako druh
     const rarityHtml = (Nest, filter) => {
         const list = rarities(Nest, filter && filter.kind);
         if (!list.length) return '';
         const r = rarityOf(Nest, filter);
-        return `<label data-market-rarity-label class="${r ? 'hn-tab-on' : 'hn-soft'} hn-ink hn-burza-rar relative flex min-h-[2.25rem] w-[5.25rem] shrink-0 cursor-pointer items-center gap-0.5 rounded-xl py-0.5 pl-2 pr-1 text-[11px] font-black leading-tight"><span data-market-rarity-text class="min-w-0 flex-1">${esc(r ? r.label : 'Vzácnost')}</span><i data-lucide="chevron-down" class="hn-ink-2 h-3.5 w-3.5 shrink-0" aria-hidden="true"></i><select data-market-rarity aria-label="Vzácnost" class="absolute inset-0 h-full w-full cursor-pointer opacity-0"><option value="">Všechny vzácnosti</option>${list.map(x => `<option value="${x.id}"${r && r.id === x.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>`;
+        return `<label data-market-rarity-label class="${r ? 'hn-tab-on' : 'hn-soft'} hn-ink hn-burza-rar relative flex min-h-[2.25rem] w-[6.25rem] shrink-0 cursor-pointer items-center gap-0.5 rounded-xl py-0.5 pl-1.5 pr-1 text-[11px] font-black leading-tight"><span data-market-rarity-text class="min-w-0 flex-1">${esc(r ? r.label : 'Vzácnost')}</span><i data-lucide="chevron-down" class="hn-ink-2 h-3 w-3 shrink-0" aria-hidden="true"></i><select data-market-rarity aria-label="Vzácnost" class="absolute inset-0 h-full w-full cursor-pointer opacity-0"><option value="">Všechny vzácnosti</option>${list.map(x => `<option value="${x.id}"${r && r.id === x.id ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>`;
     };
     // Řádek nad seznamem: hledání (nápověda podle druhu), vzácnost a zaškrtávátko Jen co si můžu dovolit. data-market-row = druh
     // a vzácnost: jiná hodnota znamená překreslit celý řádek (jinak zůstane pole i s rozepsaným textem)
