@@ -122,7 +122,7 @@
     const createFlows = (ctx) => {
         const {
             BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, ROW,
-            save, shortDate, SmenaUi, thumb, today, openStyles, render
+            RozbaleniUi, save, shortDate, SmenaUi, thumb, today, openStyles, render
         } = ctx;
         // ----- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): jen když jsou zapnuté (Nest.TRADE_ON, ve vývojářském režimu na zkoušku).
         // Darovat kamarádovi (z profilu › Další, nebo v Burze › Kamarádi › Dárky › Darovat kamarádovi): výběr přítele po stránkách,
@@ -159,6 +159,8 @@
             if (overlay && overlay.firstElementChild) overlay.firstElementChild.classList.add('hn-burza-panel');
             // Malé skutečné karty (nest-burza-karta-ui.js): z mezipaměti hned, ostatní líně, až k nim seznam dojede
             if (KartaUi) KartaUi.paint(overlay);
+            // Obrázek obalu dárku od Mudrlanta se nenačetl (obaly nejsou v precache): náhradní obrázek (nest-rozbaleni-ui.js)
+            if (RozbaleniUi) RozbaleniUi.fallback(overlay);
             const list = overlay && overlay.querySelector ? overlay.querySelector('[data-burza-scroll]') : null;
             const back = key === scrollMem.key ? top : scrollMem.main && scrollMem.main.key === key ? scrollMem.main.top : 0;
             if (list) list.scrollTop = back;
@@ -286,7 +288,7 @@
             const card = ({ row, kind, view }) => {
                 const busy = box.busy === row.id;
                 const system = kind === 'in' && row.system === true;
-                const line = kind === 'in' ? `Od: ${row.from}` : row.status === 'declined' ? `Nepřijato: ${row.to}` : `Nevyzvednuto: ${row.to}`;
+                const line = `${kind === 'in' ? `Od: ${row.from}` : row.status === 'declined' ? `Nepřijato: ${row.to}` : `Nevyzvednuto: ${row.to}`}`;
                 // Mladý tvor od Mudrlanta potřebuje volné hnízdo (krmítko) jako na burze; jinak Přijmout počká
                 const house = kind === 'in' && view.kind === 'mlady' && !Nest.canHouse(state, view.c) ? Nest.houseReason(view.c) : '';
                 // Bez volného místa je místo Přijmout věta proč (Přijmout se ukáže, až bude kam)
@@ -301,10 +303,20 @@
                 const title = view.card ? `Karta: ${view.title}, ${styleNameOf(view.card.s)}` : view.title;
                 // Balíček: co v něm je, prozradí až rozbalení (tady jen kolik)
                 const inside = view.kind === 'balicek' ? `<p data-gift-box class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold leading-snug">Uvnitř: ${esc(view.text)}</p>` : '';
+                const note = system && row.note ? `<p data-gift-note class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold italic leading-snug">„${esc(row.note)}“</p>` : '';
+                // Dárek od Mudrlanta je překvapení (oddíl 34c): obal, který vybral správce, obsah až po přijetí v okně rozbalení
+                if (system && wrapOn()) {
+                    const wrap = Nest.cleanWrap(row.wrap);
+                    return `<div data-gift-item="${esc(row.id)}" data-gift-kind="${kind}" data-gift-system data-gift-wrapped="${esc(wrap)}" class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
+                    <div class="flex items-center gap-2.5"><span data-gift-wrap="${esc(wrap)}" class="flex h-12 w-12 shrink-0 items-center justify-center">${img(Nest.wrapArt(wrap), 'hn-wrap-art h-12 w-12 object-contain', `${Nest.WRAPS[wrap].name} obal`)}</span><span class="min-w-0 flex-1"><span data-gift-mudrlant class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">Dárek od Mudrlanta</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">Co je uvnitř, uvidíš po rozbalení.</span></span></div>
+                    ${note}
+                    <div class="grid grid-cols-2 gap-1.5">${buttons}</div>
+                </div>`;
+                }
                 return `<div data-gift-item="${esc(row.id)}" data-gift-kind="${kind}"${system ? ' data-gift-system' : ''} class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
                     <div class="flex items-center gap-2.5">${pic}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(title)}</span><span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hn-ink-2 wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(line)}</span>${chips}</span></span></div>
                     ${inside}
-                    ${system && row.note ? `<p data-gift-note class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold italic leading-snug">„${esc(row.note)}“</p>` : ''}
+                    ${note}
                     <div class="grid grid-cols-2 gap-1.5">${buttons}</div>
                 </div>`;
             };
@@ -320,7 +332,23 @@
                 actions: `<button type="button" data-burza-start="gift" class="${BTN_SOFT} shrink-0"><i data-lucide="send" class="h-4 w-4"></i>Darovat kamarádovi</button>`
             };
         };
-        // Kam přišel přijatý dárek: karta do Sbírky karet, vejce do skladu, dospělý do lesa, mladý tvor do hnízda (či čeká u babičky)
+        // Kam přišel přijatý dárek (věta pod obsahem v okně rozbalení): karta, vejce, dospělý v lese, mladý tvor v hnízdě či u babičky
+        const giftWhere = (got) => {
+            if (got.card) return 'Karta je ve Sbírce karet.';
+            const c = got.state.c[got.id];
+            return !c || !c.hatched ? 'Vejce je ve skladu vajec.' : c.w === 'forest' ? 'Je v Sovím lese.' : c.w === 'wait' ? 'Čeká u babičky sovy na volné hnízdo.' : c.w === 'krmitko' ? 'Je ve Vánočním krmítku.' : 'Je v hnízdě.';
+        };
+        // Co se rozbalí: balíček (věci, vejce, karty), karta (jako ve Sbírce karet pod burza|id), vejce či tvor z Hnízda
+        const giftUnwrap = (item, got, gid) => {
+            const row = item.row;
+            const system = row.system === true;
+            const head = system ? { wrap: row.wrap, head: 'Dárek od Mudrlanta', note: row.note || '' } : { wrap: Nest.WRAP_DEFAULT, head: 'Dárek', from: row.from || '' };
+            if (item.view.kind === 'balicek') return { ...head, kind: 'balicek', box: got.box, got: got.got };
+            if (got.card) return { ...head, kind: 'karta', card: item.view.card, cardKey: `burza|${String(gid).toLowerCase()}`, where: giftWhere(got) };
+            const c = got.state.c[got.id];
+            return { ...head, kind: !c || !c.hatched ? 'egg' : Nest.isAdult(c) ? 'tvor' : 'mlady', c, where: giftWhere(got) };
+        };
+        // Kam přišel přijatý dárek, když okno rozbalení není (věta v hlášce)
         const giftGotText = (got) => {
             if (got.card) return 'Dárek je u tebe: karta ve Sbírce karet';
             const c = got.state.c[got.id];
@@ -340,6 +368,7 @@
             const gid = claim ? claim.dataset.giftClaim : decline.dataset.giftDecline;
             const item = inboxItems(box.data).find(it => it.row.id === gid);
             if (!item) return;
+            let opened = null; // co se po přijetí rozbalí (giftUnwrap)
             box.busy = gid;
             drawBurza();
             try {
@@ -358,8 +387,9 @@
                     if (!got.ok) throw new Error(got.reason);
                     save(got.state);
                     if (item.kind === 'in') box.data.got = [...box.data.got, { ...row, status: 'claimed' }];
-                    // Balíček od Mudrlanta se rozbalí ve vlastním okně, ostatní dárky ohlásí věta
-                    if (item.kind === 'in' && item.view.kind === 'balicek') unwrap = { got: got.got, box: got.box, note: item.row.note || '', open: false, head: '' };
+                    // Přijatý dárek (od Mudrlanta v jeho obalu, od přítele v Obyčejném) se rozbalí přes celou obrazovku (oddíl 34c);
+                    // vzatý zpět ohlásí věta
+                    if (item.kind === 'in' && wrapOn()) opened = giftUnwrap(item, got, gid);
                     else deps.showToast(item.kind === 'in' ? giftGotText(got) : 'Dárek je zpátky u tebe');
                     render();
                 }
@@ -369,33 +399,34 @@
                 deps.showToast((e && e.message) || 'Zkus to znovu.');
             }
             box.busy = '';
-            if (unwrap && burzaOn()) drawUnwrap();
-            else if (inbox === box && burzaOn()) drawBurza();
+            if (inbox === box && burzaOn()) drawBurza();
+            if (opened) showUnwrap(opened);
         };
-        // Okno rozbalení balíčku (nest-balicek-ui.js): balíček se vrtí, klepnutím se otevře; Hotovo vrátí Burzu (Dárky či Nabídky).
-        // Balíček z Burzy (blok 68): po koupi hned, vyhraná dražba (srovnání se serverem) čeká ve frontě, než se otevře Burza.
-        let unwrap = null; // { got, box, note, open, head }
+        // Okno rozbalení dárku (nest-rozbaleni-ui.js, oddíl 34c): přes celou obrazovku nad Burzou, Hotovo ji zase ukáže. Přijatý dárek
+        // hned po Přijmout, balíček z Burzy (blok 68) po koupi hned, vyhraná dražba (srovnání se serverem) čeká ve frontě, než se
+        // otevře Burza. Bez modulu rozbalení (testy bez prohlížeče) dárek ohlásí věta jako dřív.
         const boxQueue = [];
         // Vejce, karty a balíčky karet z balíčku (blok 67): vejce jako ve skladu, karta jako ve Sbírce karet (bez vodoznaku), obal balíčku
         const boxCard = (key, card, cls) => cardThumb({ ...card, t: Nest.Cards.tierOf(card.s), title: Nest.SPECIES[card.sp].short }, cls, { key });
-        const drawUnwrap = () => {
-            const u = unwrap;
-            if (!u) return;
-            const overlay = dialog('Balíček od Mudrlanta', BalicekUi.unwrapHtml({ esc, img, feather, BTN, BTN_SOFT, Nest, BalickyUi, thumb, cardThumb: KartaUi ? boxCard : null }, u), (event) => {
-                const t = event.target;
-                if (t.closest('[data-box-open]') && !u.open) { u.open = true; drawUnwrap(); return; }
-                if (t.closest('[data-box-done]')) {
-                    unwrap = burza && boxQueue.length ? boxQueue.shift() : null;
-                    if (unwrap) drawUnwrap(); else if (burza) drawBurza(); else deps.closeDialog();
-                }
-            });
-            if (KartaUi && u.open) KartaUi.paint(overlay);
+        let unwrapUi = null;
+        const wrapOn = () => Boolean(RozbaleniUi) && typeof document !== 'undefined';
+        const unwrapper = () => unwrapUi || (unwrapUi = RozbaleniUi.create({
+            Nest, esc, img, feather, BTN, BalicekUi, BalickyUi, thumb, cardThumb: KartaUi ? boxCard : null, styleName: styleNameOf, KartaUi,
+            calm: () => Boolean(deps.reducedMotion && deps.reducedMotion()),
+            sound: (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } },
+            renderIcons: deps.renderIcons
+        }));
+        const unwrapOpen = () => Boolean(unwrapUi && unwrapUi.isOpen());
+        // u = { wrap, head, note, kind, … } (nest-rozbaleni-ui.js show); po Hotovo další vyhraný balíček z fronty
+        const showUnwrap = (u) => {
+            if (!wrapOn()) return;
+            unwrapper().show(u, () => { if (burzaOn()) showBoxQueue(); });
         };
+        const boxUnwrap = (x, head) => ({ wrap: Nest.WRAP_DEFAULT, head, note: '', kind: 'balicek', got: x.got, box: x.box });
         // Vyhrané dražby balíčků čekají na otevřenou Burzu (hlavní okno, ne rozdělaný krok ani jiné rozbalení)
         const showBoxQueue = () => {
-            if (!boxQueue.length || !burzaMain()) return;
-            unwrap = boxQueue.shift();
-            drawUnwrap();
+            if (!boxQueue.length || !burzaMain() || unwrapOpen()) return;
+            showUnwrap(boxQueue.shift());
         };
         // ----- Výměna dvou tvorů (oddíl 33, za stejným vypínačem): z profilu (Další › Vyměnit s kamarádem) nebo z Burzy (Kamarádi ›
         // Výměny › Nabídnout tvora) výběr přítele, výběr jeho tvora (seznam z jeho Hnízda v účtu) nebo „Ať vybere kamarád“, potvrzení
@@ -1030,13 +1061,12 @@
             box.busy = '';
             if (trades === box && burzaOn()) drawBurza();
         };
-        // ----- Burza (docs/SOVICKA.md oddíl 34, za stejným vypínačem): záložky Nabídky (nabídky všech hráčů po stránkách podle serveru, filtr vzácnosti a karet,
-        // koupě za pevnou cenu, příhoz do dražby), Moje (moje nabídky, stažení, dražby, do kterých jsem přihodil, Vystavit) a Historie ›
+        // ----- Burza (docs/SOVICKA.md oddíl 34, za stejným vypínačem): záložky Nabídky (nabídky všech hráčů po stránkách podle serveru, druh
+        // Vše · Vejce · Tvorové · Karty · Balíčky a vzácnost, hledání; koupě za pevnou cenu, příhoz do dražby), Moje (moje nabídky, stažení, dražby, do kterých jsem přihodil, Vystavit) a Historie ›
         // Burza (prodeje, koupě, dražby a vrácené nabídky ze serveru, bez sítě z Hnízda) okna Burza (dole). Vystavení (z profilu › Další ›
         // Nabídnout na burze, nebo z Moje): výběr tvora nebo karty, cena (peříčka krokem 10, 100 či 1000 nebo zapsaná, kterýkoli předmět z Hnízda, nejvýš 6 druhů),
         // potvrzení s volbou Pevná cena / Dražba. Úschova až po potvrzení serveru, platba až po potvrzení serveru.
         const CLS_LABEL = { bezne: 'Běžné', vzacne: 'Vzácné', super: 'Super vzácné', season: 'Sváteční', legend: 'Legendární' };
-        const CLS_SHORT = [['', 'Vše', 'Všechny nabídky'], ['bezne', 'Běžné', 'Běžné'], ['vzacne', 'Vzác.', 'Vzácné'], ['super', 'Super', 'Super vzácné'], ['season', 'Svátek', 'Sváteční'], ['legend', 'Leg.', 'Legendární'], ['karta', 'Karty', 'Karty']];
         // Návrh ceny podle vzácnosti (hráč ji pak upraví)
         const SUGGEST = { bezne: 40, vzacne: 120, super: 250, season: 300, legend: 400, karta: 30 };
         const ROLE_LABEL = { sold: 'Prodáno', bought: 'Koupeno', won: 'Vyhraná dražba', lost: 'Prohraná dražba', back: 'Vráceno' };
@@ -1073,8 +1103,9 @@
                 : viewThumb(view, cls));
         const viewChip = (view) => (isBox(view) ? `<span data-market-cls="balicek"${view.surprise ? ' data-market-surprise' : ''} class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">${esc(view.title)}</span>`
             : view.pack && BalickyUi ? BalickyUi.chipHtml() : view.card ? `<span data-market-cls="karta" class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">Karta ${esc(Nest.Cards.tierName(view.tier))}</span>` : clsChip(view.cls));
-        // Tvor se jménem od majitele (blok 68: jméno jde s tvorem): „Jiskra · Sýček“; vejce a tvor bez jména jen druh či název vejce
-        const viewName = (view) => (isBox(view) ? 'Balíček od Mudrlanta' : view.card ? `Karta: ${view.title}` : view.name ? `${view.name} · ${view.title}` : view.title);
+        // Tvor se jménem od majitele (blok 68: jméno jde s tvorem): „Jiskra · Sýček“; vejce a tvor bez jména jen druh či název vejce.
+        // Předem zvolenou barvu dospělého (schéma 70, Nest.presetCol) název neprozradí: je to překvapení až v dospělosti (vidí ji jen správce v okně Mudrlanta)
+        const viewName = (view) => (isBox(view) ? 'Balíček od Mudrlanta' : view.card ? `Karta: ${view.title}` : `${view.name ? `${view.name} · ${view.title}` : view.title}`);
         // Profil nabízeného tvora či vejce (jen pro čtení): jen u nabídky s id tvora (povaha a vlastnosti se počítají z id; Historie ho
         // ze serveru nemá, proto profil nemá). Karta, balíček karet a balíček věcí profil nemají (karta se klepnutím zvětší).
         const profileId = (view, row) => (openReadProfile && view && view.c && !view.card && !view.pack && !isBox(view) && row && row.id
@@ -1099,7 +1130,7 @@
             if (!r.changed) return;
             save(r.state);
             // Vyhraná dražba balíčku od Mudrlanta (blok 68): obsah už je v Hnízdě, rozbalí se v Burze (koupě na jiném zařízení jen větou)
-            for (const x of r.boxes || []) if (x.mode === 'auction') boxQueue.push({ got: x.got, box: x.box, note: '', open: false, head: 'Vyhraná dražba: balíček je tvůj' });
+            for (const x of r.boxes || []) if (x.mode === 'auction' && wrapOn()) boxQueue.push(boxUnwrap(x, 'Vyhraná dražba: balíček je tvůj'));
             // Nejdřív překreslit (může ohlásit kartu v Albu), pak hláška o burze, ať ji nic nepřepíše
             render();
             const news = marketNews(r);
@@ -1132,7 +1163,7 @@
             const b = { tab: BurzaUi.TAB_IDS.includes(tab) ? tab : 'buy', friends: BurzaUi.subOf('friends', opts.friends), hist: BurzaUi.subOf('hist', opts.hist), fpage: 0, pick: null };
             burza = b;
             scrollMem = { key: '', main: null };
-            market = { cls: '', q: '', afford: false, seq: 0, page: 0, list: null, mine: null, hist: null, busy: '', error: '', down: false, buy: null, bid: null };
+            market = { ...savedPick(), q: '', afford: false, seq: 0, page: 0, list: null, mine: null, hist: null, busy: '', error: '', down: false, buy: null, bid: null };
             trades = { data: null, cdata: null, sdata: null, page: 0, busy: '', error: '', pick: null };
             inbox = { data: null, page: 0, busy: '', error: '' };
             drawBurza();
@@ -1210,7 +1241,7 @@
             const row = b.tab === 'friends' ? BurzaUi.subHtml('friends', b.friends, counts) : b.tab === 'hist' ? BurzaUi.subHtml('hist', b.hist) : (part.row || '');
             // Klíč posunu: záložka, přepínač, filtr a stránka (jiný klíč = seznam nahoře)
             const page = b.tab === 'friends' ? (b.friends === 'gifts' ? inbox.page : trades.page) : b.tab === 'hist' && b.hist === 'friends' ? b.fpage : market.page;
-            const key = `main|${b.tab}|${b.tab === 'friends' ? b.friends : b.tab === 'hist' ? b.hist : ''}|${b.tab === 'buy' ? `${market.cls}|${filterSig(market)}` : ''}|${page}`;
+            const key = `main|${b.tab}|${b.tab === 'friends' ? b.friends : b.tab === 'hist' ? b.hist : ''}|${b.tab === 'buy' ? filterSig(market) : ''}|${page}`;
             const html = BurzaUi.frameHtml({ tab: b.tab, row, body: part.body, foot: part.foot || '', actions: part.actions || '', counts: { mine: counts.mine, friends: counts.trades + counts.gifts } });
             if (b.tab === 'buy' && patchBuy(html, key)) return;
             wireFilter(burzaDialog('Burza', html, onBurza, key));
@@ -1218,7 +1249,7 @@
         // ----- Hledání a Jen co si můžu dovolit v Nabídkách (nest-burza-filtr-ui.js, filtruje server: nest_market_find, blok 66). Pole se při psaní
         // nepřekresluje (na telefonu by zmizela klávesnice): když už okno ukazuje Nabídky, vymění se jen ostatní části okna (patchBuy).
         // Hledá se 300 ms po posledním písmenu (Enter hned), změna filtru vrací na první stránku.
-        const filterSig = (box) => (BurzaFiltr ? `${BurzaFiltr.words(box.q).join(' ')}|${box.afford ? 1 : 0}` : '');
+        const filterSig = (box) => (BurzaFiltr ? `${box.kind || ''}|${box.rarity || ''}|${BurzaFiltr.words(box.q).join(' ')}|${box.afford ? 1 : 0}` : '');
         let filterTimer = null;
         const refilter = () => {
             clearTimeout(filterTimer);
@@ -1227,16 +1258,35 @@
             box.page = 0; box.error = '';
             loadMarketList(box);
         };
+        // Druh a vzácnost (přání hráče 14. 12. 2026): Burza si je pamatuje v tomhle zařízení (localStorage), takže kdo sbírá karty,
+        // najde je hned i po dalším otevření; hledání a Jen co si můžu dovolit začínají s každým otevřením znovu
+        const PICK_KEY = 'mudrlant.nestBurzaDruh';
+        const savedPick = () => {
+            let raw = null;
+            try { raw = JSON.parse(localStorage.getItem(PICK_KEY) || 'null'); } catch (e) { raw = null; }
+            return BurzaFiltr ? BurzaFiltr.cleanPick(Nest, raw) : { kind: '', rarity: '' };
+        };
+        const pickMarket = (box, pick, force = false) => {
+            const p = BurzaFiltr ? BurzaFiltr.cleanPick(Nest, pick) : { kind: '', rarity: '' };
+            if (!force && p.kind === box.kind && p.rarity === box.rarity) return;
+            box.kind = p.kind; box.rarity = p.rarity;
+            try { if (p.kind || p.rarity) localStorage.setItem(PICK_KEY, JSON.stringify(p)); else localStorage.removeItem(PICK_KEY); } catch (e) { /* bez úložiště */ }
+            box.page = 0; box.error = '';
+            loadMarketList(box);
+        };
         const wireFilter = (overlay) => {
             const row = overlay && overlay.querySelector ? overlay.querySelector('[data-burza-main] [data-market-search]') : null;
             if (!row || !BurzaFiltr) return;
             const q = row.querySelector('[data-market-q]');
             const af = row.querySelector('[data-market-afford]');
+            const rar = row.querySelector('[data-market-rarity]');
             q.addEventListener('input', () => { if (market) market.q = BurzaFiltr.cleanQ(q.value); clearTimeout(filterTimer); filterTimer = setTimeout(refilter, 300); });
             q.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); refilter(); } });
             af.addEventListener('change', () => { if (market) market.afford = af.checked; refilter(); });
+            if (rar) rar.addEventListener('change', () => { if (market) pickMarket(market, { kind: market.kind, rarity: rar.value }); });
         };
-        // Okno už ukazuje Nabídky: vymění se všechno kromě řádku s hledáním (zůstane zaměřené i s rozepsaným textem)
+        // Okno už ukazuje Nabídky: vymění se všechno kromě řádku s hledáním (zůstane zaměřené i s rozepsaným textem); jiný druh či
+        // vzácnost (data-market-row) překreslí celé okno, protože se mění nápověda v poli a výběr vzácnosti
         const patchBuy = (html, key) => {
             if (typeof document === 'undefined' || !BurzaFiltr) return false;
             const overlay = document.getElementById('dialog-overlay');
@@ -1248,7 +1298,7 @@
             const fresh = tpl.content.querySelector('[data-burza-main]');
             const kids = fresh ? [...fresh.children] : [];
             const at = kids.findIndex(el => el.matches('[data-market-search]'));
-            if (at < 0) return false;
+            if (at < 0 || kids[at].dataset.marketRow !== keep.dataset.marketRow) return false;
             const oldList = old.querySelector('[data-burza-scroll]');
             const top = oldList ? oldList.scrollTop : 0;
             for (const el of [...old.children]) if (el !== keep) el.remove();
@@ -1375,7 +1425,7 @@
             let list = null;
             let error = '';
             const find = BurzaFiltr ? BurzaFiltr.queryOf(Nest, load(), box) : null;
-            try { list = await api.marketList({ cls: box.cls, page: box.page, find }); } catch (e) { error = (e && e.message) || 'Nabídky se nepodařilo načíst.'; }
+            try { list = await api.marketList({ cls: BurzaFiltr ? BurzaFiltr.clsOf(Nest, box) : '', page: box.page, find }); } catch (e) { error = (e && e.message) || 'Nabídky se nepodařilo načíst.'; }
             if (market !== box || box.seq !== seq) return;
             if (error) box.error = error;
             box.list = list || { rows: [], total: 0, size: LIST_PAGE };
@@ -1414,7 +1464,6 @@
             const foot = (text) => `<p data-market-foot class="hn-ink-2 shrink-0 px-1 text-[11.5px] font-semibold leading-snug">${esc(text)}</p>`;
             const head = (view, sub, mode, row = null, own = row) => profileHead(profileId(view, own), `<span class="relative flex shrink-0">${marketPic(view, own, 'h-12 w-12 shrink-0', 'h-14 w-10')}${BurzaUi.modeIconHtml(mode)}</span><span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hn-ink wrap-anywhere text-[14px] font-black leading-tight">${esc(viewName(view))}</span>${viewChip(view)}${systemChip(row)}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(sub)}</span></span>`);
             if (which === 'buy') {
-                const chips = `<div role="group" aria-label="Vzácnost" class="flex shrink-0 gap-0.5">${CLS_SHORT.map(([id, label, full]) => `<button type="button" data-market-filter="${id}" aria-pressed="${box.cls === id}" aria-label="${esc(full)}" class="${box.cls === id ? 'hn-tab-on' : 'hn-tab hn-burza-chip'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[10.5px] font-black leading-tight">${label}</button>`).join('')}</div>`;
                 const items = marketRows(box);
                 // Velikost stránky určuje server (size: od schématu 65 po 20, starší databáze po 2)
                 const pages = Math.max(1, Math.ceil(((box.list && box.list.total) || 0) / ((box.list && box.list.size) || LIST_PAGE)));
@@ -1425,13 +1474,16 @@
                         ? `<button type="button" data-market-bid="${esc(row.id)}" ${box.busy || row.leading ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem] shrink-0"><i data-lucide="${row.leading ? 'crown' : 'hammer'}" class="h-4 w-4"></i>${row.leading ? 'Vedeš' : 'Přihodit'}</button>`
                         : `<button type="button" data-market-take="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem] shrink-0"><i data-lucide="check" class="h-4 w-4"></i>Koupit</button>`}</div>
                 </div>`;
+                // Prázdná řada říká, co je vybrané, a s jakýmkoli filtrem nabídne Ukázat všechny nabídky
                 const filtered = Boolean(BurzaFiltr && BurzaFiltr.active(box));
+                const narrowed = Boolean(BurzaFiltr && BurzaFiltr.any(box));
+                const reset = narrowed ? `<button type="button" data-market-reset class="${BTN_SOFT} !min-h-[2.5rem] shrink-0"><i data-lucide="x" class="h-4 w-4"></i>Ukázat všechny nabídky</button>` : '';
                 const body = box.error ? giftNote(box.error, 'data-market-error') : box.list === null ? loading('Načítám nabídky')
-                    : !items.length ? BurzaUi.emptyHtml('buy', filtered ? BurzaFiltr.EMPTY : box.cls ? 'Tady teď nikdo nic neprodává.' : 'Na burze teď nikdo nic neprodává. Zkus to později.', `data-market-empty${filtered ? ' data-market-nofind' : ''}`) + (pages > 1 ? pager(box.page, pages, 'data-market-page') : '')
+                    : !items.length ? BurzaUi.emptyHtml('buy', BurzaFiltr ? BurzaFiltr.emptyText(Nest, box) : 'Na burze teď nikdo nic neprodává. Zkus to později.', `data-market-empty${filtered ? ' data-market-nofind' : ''}`) + reset + (pages > 1 ? pager(box.page, pages, 'data-market-page') : '')
                         : `<div data-market-list class="flex flex-col gap-1.5">${items.map(card).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
                 const held = Nest.heldFeathers(state);
-                const note = [held ? `V příhozech máš ${feathersText(held)}.` : '', filtered && box.list && box.list.local ? 'Hledá se jen na této stránce.' : ''].filter(Boolean).join(' ');
-                return { row: `${chips}${BurzaFiltr ? BurzaFiltr.rowHtml(box) : ''}`, body: `<div data-market="buy" class="flex flex-col gap-1.5">${body}</div>`, foot: note ? foot(note) : '' };
+                const note = [held ? `V příhozech máš ${feathersText(held)}.` : '', narrowed && box.list && box.list.local ? 'Filtr platí jen pro tuto stránku.' : ''].filter(Boolean).join(' ');
+                return { row: BurzaFiltr ? `${BurzaFiltr.kindsHtml(box)}${BurzaFiltr.rowHtml(box, Nest)}` : '', body: `<div data-market="buy" class="flex flex-col gap-1.5">${body}</div>`, foot: note ? foot(note) : '' };
             }
             if (which === 'mine') {
                 const items = myRows(box);
@@ -1455,13 +1507,13 @@
                 </div>`;
                 };
                 const body = box.error ? giftNote(box.error, 'data-market-error') : box.mine === null ? loading('Načítám tvoje nabídky')
-                    : !items.length ? BurzaUi.emptyHtml('mine', 'Na burze teď nic nemáš. Vystavit jde každého tvora i kartu.', 'data-market-empty')
+                    : !items.length ? BurzaUi.emptyHtml('mine', 'Na burze teď nic nemáš. Vystavit jde vejce, tvora i kartu.', 'data-market-empty')
                         : `<div data-market-list class="flex flex-col gap-1.5">${items.slice(box.page * LIST_PAGE, (box.page + 1) * LIST_PAGE).map(card).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
                 const m = box.mine;
                 return {
                     body: `<div data-market="mine" class="flex flex-col gap-1.5">${body}</div>`,
                     foot: m ? foot(`Dnes vystaveno ${Math.min(m.today, Nest.MARKET_DAY_MAX)} z ${Nest.MARKET_DAY_MAX}, najednou nejvýš ${Nest.MARKET_OPEN_MAX}.`) : '',
-                    actions: `<button type="button" data-market-new ${box.mine === null || box.error ? 'disabled' : ''} class="${BTN} shrink-0">${img(BurzaUi.IMG.fixed, 'h-6 w-6 shrink-0 object-contain')}Vystavit tvora nebo kartu</button>`
+                    actions: `<button type="button" data-market-new ${box.mine === null || box.error ? 'disabled' : ''} class="${BTN} shrink-0">${img(BurzaUi.IMG.fixed, 'h-6 w-6 shrink-0 object-contain')}Vystavit vejce, tvora nebo kartu</button>`
                 };
             }
             const h = box.hist;
@@ -1532,16 +1584,16 @@
                 const got = Nest.marketBuy(load(), { ...b.row, ...res, price: (res && res.price) || b.row.price, payload: (res && res.payload) || b.row.payload, seller: (res && res.seller) || b.row.seller }, today(), now());
                 if (!got.ok) throw new Error(got.reason);
                 save(got.state);
-                // Balíček od Mudrlanta (blok 68) se hned rozbalí ve vlastním okně, ostatní ohlásí věta
-                const boxed = b.row.kind === 'balicek' && got.box && got.fresh;
-                if (boxed) unwrap = { got: got.got, box: got.box, note: '', open: false, head: 'Balíček z Burzy je tvůj' };
-                else deps.showToast(`Koupeno! ${gotText(got)}`);
+                // Balíček od Mudrlanta (blok 68) se hned rozbalí přes celou obrazovku (oddíl 34c), ostatní ohlásí věta
+                const boxed = b.row.kind === 'balicek' && got.box && got.fresh && wrapOn();
+                if (!boxed) deps.showToast(`Koupeno! ${gotText(got)}`);
                 render();
                 if (box.mine) box.mine.buys += 1;
                 box.buy = null;
-                if (market === box && burzaOn()) {
-                    if (boxed) { drawUnwrap(); loadMarketList(box); } else { drawBurza(); await loadMarketList(box); }
-                }
+                const shown = market === box && burzaOn();
+                if (shown) drawBurza();
+                if (boxed) showUnwrap(boxUnwrap(got, 'Balíček z Burzy je tvůj'));
+                if (shown) await loadMarketList(box);
                 return;
             } catch (e) {
                 b.busy = false;
@@ -1697,8 +1749,17 @@
                 if (target.closest('[data-market-bidyes]')) bidMarket();
                 return;
             }
-            const filter = target.closest('[data-market-filter]');
-            if (filter) { box.cls = filter.dataset.marketFilter; box.page = 0; box.error = ''; loadMarketList(box); return; }
+            // Druh nabídky (Vše, Vejce, Tvorové, Karty, Balíčky): vzácnost zůstane, jen když k novému druhu patří (vejce a tvorové)
+            const kind = target.closest('[data-market-kind]');
+            if (kind) { pickMarket(box, { kind: kind.dataset.marketKind, rarity: box.rarity }); return; }
+            // Prázdná řada: Ukázat všechny nabídky zruší druh, vzácnost, hledání i Jen co si můžu dovolit
+            if (target.closest('[data-market-reset]')) {
+                box.q = ''; box.afford = false;
+                const q = typeof document !== 'undefined' ? document.querySelector('#dialog-overlay [data-market-q]') : null;
+                if (q) q.value = '';
+                pickMarket(box, { kind: '', rarity: '' }, true);
+                return;
+            }
             const page = target.closest('[data-market-page]');
             if (page && !page.disabled) { box.page = Math.max(0, Number(page.dataset.marketPage) || 0); if (burza.tab === 'buy') loadMarketList(box); else if (burza.tab === 'hist') loadHistory(box); else drawBurza(); return; }
             const take = target.closest('[data-market-take]');
@@ -1783,7 +1844,7 @@
             const inB = f.from === 'market';
             const back = `<button type="button" data-mkt-back${xb(inB)} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>`;
             if (f.step === 'pick') {
-                const tabs = `<div role="tablist" aria-label="Co vystavit" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${[['tvor', 'Tvorové'], ['karta', 'Karty']].map(([id, label]) => `<button type="button" role="tab" data-mkt-picktab="${id}" aria-selected="${f.pick === id}" class="min-h-[2.5rem] rounded-xl px-1 text-[13px] font-black ${f.pick === id ? 'hn-tab-on' : 'hn-tab'}">${label}</button>`).join('')}</div>`;
+                const tabs = `<div role="tablist" aria-label="Co vystavit" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${[['tvor', 'Vejce a tvorové'], ['karta', 'Karty']].map(([id, label]) => `<button type="button" role="tab" data-mkt-picktab="${id}" aria-selected="${f.pick === id}" class="min-h-[2.5rem] rounded-xl px-1 text-[13px] font-black ${f.pick === id ? 'hn-tab-on' : 'hn-tab'}">${label}</button>`).join('')}</div>`;
                 let grid;
                 let pages = 1;
                 const n = per(inB, TRADE_PAGE);
@@ -1791,7 +1852,7 @@
                     const list = Nest.marketable(state, today()).map(id => ({ id, c: state.c[id] }));
                     pages = Math.max(1, Math.ceil(list.length / n));
                     f.page = Math.min(f.page, pages - 1);
-                    grid = list.length ? scrollList(inB, pickGrid(list.slice(f.page * n, (f.page + 1) * n), 'data-mkt-pick')) : giftNote('Teď nemáš žádného tvora, kterého jde prodat.', 'data-mkt-empty');
+                    grid = list.length ? scrollList(inB, pickGrid(list.slice(f.page * n, (f.page + 1) * n), 'data-mkt-pick')) : giftNote('Teď nemáš žádné vejce ani tvora, které jde prodat.', 'data-mkt-empty');
                 } else {
                     const list = Nest.marketCardList(state);
                     pages = Math.max(1, Math.ceil(list.length / n));

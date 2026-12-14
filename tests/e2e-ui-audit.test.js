@@ -60,7 +60,8 @@ const inspect = () => {
         if (at.bottom > vh + 0.5 || at.top < -0.5 || at.right > vw + 0.5 || at.left < -0.5) { out.unreachable.push(`${name(el)} top ${Math.round(at.top)} bottom ${Math.round(at.bottom)}`); continue; }
         const hit = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
         // Žárovka zajímavosti sedí přes sovu ve štítku záměrně (obě otevřou zajímavost); úroveň vedle hlídá test hlavičky
-        if (hit && !(el.contains(hit) || hit.contains(el)) && !(el.id === 'status-badge' && hit.closest('#fact-hint'))) out.covered.push(`${name(el)} překrývá ${hit.tagName.toLowerCase()}`);
+        // Hláška (#toast) vyjede shora přes hlavičku jen na chvíli, sama zmizí a jde zavřít: její dočasné zakrytí není chyba rozložení
+        if (hit && !(el.contains(hit) || hit.contains(el)) && !(el.id === 'status-badge' && hit.closest('#fact-hint')) && !hit.closest('#toast')) out.covered.push(`${name(el)} překrývá ${hit.tagName.toLowerCase()}`);
     }
     main.scrollTop = saved;
     // Kontrast textu (bez přechodů na pozadí a bez emoji)

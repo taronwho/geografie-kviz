@@ -1,8 +1,9 @@
 // Hnízdo, oddíl 36 (docs/SOVICKA.md) v prohlížeči: Tržnice › Prodat. Mřížka věcí ze zásoby (obrázek, kolik mám, cena za kus) po 15
 // na stránce, okno prodeje s výběrem počtu (po kusech nebo vše), dražší prodej nebo věc, která se koupit nedá, se potvrzuje
 // zaškrtnutím, ozdoba, která visí, se prodejem sundá. Oddíl 40: plná zásoba běžných věcí otevře okno Zásoba je plná, Prodat věci
-// přepne na záložku Prodat. Telefon 360×640 a 390×780, světle i tmavě, bez posouvání, bez chyb a porušení CSP. SHOTS_DIR = kam uložit
-// snímky (trznice-prodej-*.png).
+// přepne na záložku Prodat. Oddíl 49: v okně Koupit krokovač počtu − / + jako u prodeje, cena celkem na tlačítku, nejvýš podle
+// peříček a stropu zásoby, výzdoba bez krokovače. Telefon 360×640 a 390×780, světle i tmavě, bez posouvání, bez chyb a porušení CSP.
+// SHOTS_DIR = kam uložit snímky (trznice-prodej-*.jpg).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -91,7 +92,7 @@ const noDots = async (tab, label) => {
     const text = await tab.evaluate(() => (document.getElementById('dialog-overlay') || document.body).innerText);
     assert.doesNotMatch(text, /…|\.\.\./, `${label}: bez tří teček`);
 };
-const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `trznice-prodej-${name}.png`) }); };
+const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `trznice-prodej-${name}.jpg`), type: 'jpeg', quality: 80 }); };
 const have = (s, id) => Nest.balance(s).items[id] || 0;
 const openSell = async (tab) => {
     await nav.go(tab, 'dnes');
@@ -235,6 +236,112 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             s = await nestState(tab);
             assert.deepEqual([have(s, 'zizalky'), Nest.commonCount(Nest.balance(s).items)], [have(s0, 'zizalky') + 1, 60]);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+        // Oddíl 49: v okně Koupit jde vybrat počet krokovačem − / + jako u prodeje (výchozí 1), tlačítko řekne počet a cenu celkem,
+        // nejvýš na kolik jsou peříčka a kolik se vejde do zásoby; věc, která stačí jednou, okno bez krokovače jako dřív
+        await t.test(`Koupit víc kusů: − / +, cena na tlačítku, 3 kusy, strop a peříčka (${label})`, async () => {
+            const state = raw();
+            // Běžných věcí 54 z 60, peříček 50
+            state.g['test|start'].i = { ...ITEMS, zizalky: 54 - Nest.commonCount(ITEMS) };
+            const { context, tab, problems } = await open({ state, viewport, colorScheme });
+            await nav.go(tab, 'dnes');
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('[data-nest-screen="nest"]');
+            await tab.click('[data-action="nest-market"]');
+            await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="zbozi"] [data-market-cat="jidlo"]');
+            const s0 = await nestState(tab);
+            assert.deepEqual([Nest.commonCount(Nest.balance(s0).items), Nest.balance(s0).feathers], [54, 50]);
+            const buyN = async (n) => tab.waitForSelector(`#dialog-overlay [data-buy-confirm][data-buy-n="${n}"]`);
+            const yesText = async () => (await tab.textContent('#dialog-overlay [data-buy-yes]')).replace(/\s+/g, ' ').trim();
+            // Text tlačítka Koupit se nezalomí (text v jednom řádku)
+            const oneLine = () => tab.$eval('#dialog-overlay [data-buy-yes]', (el) => {
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                const tops = new Set();
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                    if (!node.textContent.trim()) continue;
+                    const range = document.createRange();
+                    range.selectNodeContents(node);
+                    for (const r of range.getClientRects()) if (r.width > 1) tops.add(Math.round(r.top));
+                }
+                return tops.size === 1;
+            });
+            // Žížalky za 6: výchozí 1, − vypnuté, tlačítko Koupit 1 za 6
+            await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
+            await buyN(1);
+            assert.equal(await tab.textContent('#dialog-title'), 'Koupit: Žížalky?');
+            assert.ok(await tab.$('#dialog-overlay [data-buy-count] [data-buy-step="-1"][disabled]'), '− na kraji vypnuté');
+            assert.equal(await tab.textContent('#dialog-overlay [data-buy-n-label]'), '1×');
+            assert.equal(await yesText(), 'Koupit 1 za 6');
+            assert.match((await tab.textContent('#dialog-overlay')).replace(/\s+/g, ' '), /Máš \d+× · cena 6 peříček \(máš 50\)/);
+            // Stejný krokovač jako v okně prodeje (stejné třídy a velikost)
+            const stepClass = await tab.getAttribute('#dialog-overlay [data-buy-step="1"]', 'class');
+            assert.match(stepClass, /\bhn-disc\b.*\bh-11 w-11\b.*\brounded-full\b.*disabled:opacity-40/);
+            // + dvakrát, − jednou, + jednou: 3 kusy za 18
+            await tab.click('#dialog-overlay [data-buy-step="1"]');
+            await buyN(2);
+            await tab.click('#dialog-overlay [data-buy-step="1"]');
+            await buyN(3);
+            await tab.click('#dialog-overlay [data-buy-step="-1"]');
+            await buyN(2);
+            assert.equal(await yesText(), 'Koupit 2 za 12');
+            await tab.click('#dialog-overlay [data-buy-step="1"]');
+            await buyN(3);
+            assert.equal(await tab.textContent('#dialog-overlay [data-buy-n-label]'), '3×');
+            assert.equal(await yesText(), 'Koupit 3 za 18');
+            assert.equal(await oneLine(), true, 'Koupit 3 za 18 v jednom řádku');
+            assert.equal(await tab.$('#dialog-overlay [data-buy-limit]'), null, 'pod maximem bez věty o omezení');
+            assert.ok(await tab.$('#dialog-overlay [data-buy-step="-1"]:not([disabled])'));
+            await noDots(tab, `${label}: okno nákupu`);
+            await assertFits(tab, `${label}: okno nákupu`);
+            await shot(tab, `nakup-3-${sfx}-${viewport.height}`);
+            await tab.click('#dialog-overlay [data-buy-yes]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            await tab.waitForFunction(() => /Koupeno: Žížalky 3×/.test((document.getElementById('toast') || {}).textContent || ''));
+            let s = await nestState(tab);
+            assert.deepEqual([have(s, 'zizalky'), Nest.balance(s).feathers], [have(s0, 'zizalky') + 3, 50 - 18]);
+            assert.equal(s.dev.dtest.b.zizalky, 3, 'jeden zápis s počtem');
+            // Strop: 57 z 60, peříček 32 (na 5): nejvýš 3, pak věta o zásobě a + vypnuté
+            await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
+            await buyN(1);
+            await tab.click('#dialog-overlay [data-buy-step="1"]');
+            await buyN(2);
+            await tab.click('#dialog-overlay [data-buy-step="1"]');
+            await buyN(3);
+            assert.ok(await tab.$('#dialog-overlay [data-buy-step="1"][disabled]'), '+ na kraji vypnuté');
+            assert.equal(await tab.textContent('#dialog-overlay [data-buy-limit]'), `Víc se do zásoby nevejde (nejvýš ${Nest.COMMON_CAP} běžných věcí).`);
+            await noDots(tab, `${label}: nákup do stropu`);
+            await assertFits(tab, `${label}: nákup do stropu`);
+            await shot(tab, `nakup-strop-${sfx}-${viewport.height}`);
+            // Zpět nic nekoupí
+            await tab.click('#dialog-overlay [data-buy-confirm] [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            assert.equal(have(await nestState(tab), 'zizalky'), have(s, 'zizalky'));
+            // Výzdoba stačí jednou (peříček je dost): okno bez krokovače jako dřív (Koupit za cenu)
+            await tab.click('[data-action="nest-market-cat"][data-cat="vyzdoba"]');
+            await tab.click('[data-action="nest-buy"][data-item="hribek"]');
+            await tab.waitForSelector('#dialog-overlay [data-buy-confirm="hribek"]');
+            assert.equal(await tab.$('#dialog-overlay [data-buy-count]'), null, 'bez krokovače');
+            assert.equal(await yesText(), `Koupit za ${Nest.ITEMS.hribek.price}`);
+            await assertFits(tab, `${label}: nákup výzdoby`);
+            await tab.click('#dialog-overlay [data-buy-confirm] [data-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            // Lék za 12 při 32 peříčkách: nejvýš 2, věta o peříčkách
+            await tab.click('[data-action="nest-market-cat"][data-cat="leky"]');
+            await tab.click('[data-action="nest-buy"][data-item="bylinkovy-caj"]');
+            await buyN(1);
+            await tab.click('#dialog-overlay [data-buy-step="1"]');
+            await buyN(2);
+            assert.ok(await tab.$('#dialog-overlay [data-buy-step="1"][disabled]'));
+            assert.equal(await tab.textContent('#dialog-overlay [data-buy-limit]'), 'Na víc kusů nemáš dost peříček.');
+            assert.equal(await yesText(), 'Koupit 2 za 24');
+            assert.equal(await oneLine(), true, 'Koupit 2 za 24 v jednom řádku');
+            await assertFits(tab, `${label}: nákup do peříček`);
+            await tab.click('#dialog-overlay [data-buy-yes]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            s = await nestState(tab);
+            assert.deepEqual([have(s, 'bylinkovy-caj'), Nest.balance(s).feathers], [have(s0, 'bylinkovy-caj') + 2, 50 - 18 - 24]);
             assert.deepEqual(problems, [], label);
             await context.close();
         });

@@ -1,8 +1,9 @@
 // Hnízdo, oddíl 25 (docs/SOVICKA.md) v prohlížeči: další hnízda ze stavby. Cedulka a posun mezi místy (dub → lípa → skála, tečky
-// pod scénou), péče o vejce v lípě, řádek na Dnes se všemi hnízdy a společným seznamem péče, okno Stavba hnízda (etapa, oslava
-// dokončení, cesta do nového hnízda), vejce ze skladu do kteréhokoli prázdného hnízda (výběr místa) a dospělý z lesa do volného hnízda.
+// pod scénou), péče o vejce v lípě, řádek na Dnes se všemi hnízdy a společným seznamem péče, okno Stavba hnízda (šest kroků s obrázky,
+// krok na prázdném místě přesně na hnízdě, animace kroku bez znovuotevření okna, oslava dokončení, cesta do nového hnízda), vejce ze
+// skladu do kteréhokoli prázdného hnízda (výběr místa) a dospělý z lesa do volného hnízda.
 // Telefon: obrazovky i okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
-// SHOTS_DIR = kam uložit snímky (skutečné obrázky icons/hnizdo, jinak podvržené 1×1 PNG s ART=0).
+// SHOTS_DIR = kam uložit snímky JPG (skutečné obrázky icons/hnizdo, jinak podvržené 1×1 PNG s ART=0).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -96,7 +97,9 @@ const tapOwl = async (tab, selector) => {
     await tab.click('#dialog-overlay [data-dialog-head] [data-close]');
     await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
 };
-const shot = async (tab, name) => { if (SHOTS) { await tab.waitForTimeout(250); await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); } };
+const shot = async (tab, name, wait = 250) => { if (SHOTS) { if (wait) await tab.waitForTimeout(wait); await tab.screenshot({ path: path.join(SHOTS, `${name}.jpg`), type: 'jpeg', quality: 80 }); } };
+// Hláška nahoře (karta dospělého z lesa) by na snímku okna překážela; showToast si ji při další hlášce vytvoří znovu
+const hideToast = (tab) => tab.evaluate(() => { const toast = document.getElementById('toast'); if (toast) toast.remove(); });
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
 const fits = (tab) => tab.evaluate(async () => {
     await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
@@ -162,7 +165,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             const build = await tab.$('#nest-screen [data-action="nest-build"]');
             assert.ok(build, 'cedulka Stavba');
             assert.match(await build.textContent(), /\d+ %/);
-            assert.ok(await tab.$('#nest-screen [data-build-ready]'), 'na 2. etapu skály je materiál');
+            assert.ok(await tab.$('#nest-screen [data-build-ready]'), 'na 3. krok skály je materiál');
             assert.deepEqual(await plaquesFit(tab), []);
             await assertFits(tab, `Hnízdo v dubu ${viewport.width}×${viewport.height} ${colorScheme}`);
             if (viewport.width === 390) await shot(tab, `dub-cedulky-${colorScheme}`);
@@ -192,28 +195,169 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         }
     });
 
-    await t.test('okno Stavba hnízda: etapa, materiál, oslava a nové hnízdo ve skále; vše se vejde', async () => {
+    // Rozestavěná hnízda pro okno Stavba: postavené klíče bd a materiál navíc (ke zaplaceným krokům)
+    const building = (bd, extra = {}) => {
+        const need = {};
+        for (const key of Object.keys(bd)) for (const [id, n] of Object.entries(Nest.stageNeed(key, bd))) need[id] = (need[id] || 0) + n;
+        for (const [id, n] of Object.entries(extra)) need[id] = (need[id] || 0) + n;
+        const g = { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2, decka: 3 } } };
+        let k = 0;
+        for (const [id, total] of Object.entries(need)) for (let left = total; left > 0; left -= 100) g[`test|mat${k++}`] = { d: ago(3), i: { [id]: Math.min(100, left) } };
+        const state = seeded({ bd, g });
+        if (!bd['lipa|3']) { state.c.lipaegg.w = 'sklad'; state.c.lipaegg.st = ago(1); }
+        return state;
+    };
+    const LIPA_BD = { 'lipa|1': ago(40), 'lipa|2': ago(30), 'lipa|3': ago(20) };
+    const BUILDS = [
+        ['lipa', 0, {}, { vetvicky: 60 }], ['lipa', 3, { 'lipa|1': ago(9), 'lipa|2a': ago(5) }, { vetvicky: 4, mech: 12 }],
+        ['lipa', 5, { 'lipa|1': ago(9), 'lipa|2': ago(5), 'lipa|3a': ago(2) }, { vetvicky: 10, mech: 15, vlna: 25 }],
+        ['skala', 0, { ...LIPA_BD }, { vetvicky: 20 }], ['skala', 3, { ...LIPA_BD, 'skala|1': ago(9), 'skala|2a': ago(5) }, { vetvicky: 15, mech: 45 }],
+        ['skala', 5, { ...LIPA_BD, 'skala|1': ago(9), 'skala|2': ago(5), 'skala|3a': ago(2) }, { vlna: 12 }]
+    ];
+    // Poloha obrázku kroku proti rámečku scény (1080 × 1912 ořezaný jako object-cover 50 % 62 %): x, šířka, spodek v pixelech pozadí
+    const STAGE_AT = { lipa: [232, 612, 1296, 455 / 280], skala: [282, 516, 1262, 473 / 307] };
+    const sceneGeo = (tab) => tab.evaluate(() => {
+        const scene = document.querySelector('#dialog-overlay [data-build-scene]');
+        const frame = scene.querySelector('[data-build-frame]');
+        const art = scene.querySelector('[data-build-art]');
+        const r = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; };
+        return { scene: r(scene), frame: r(frame), art: art ? r(art) : null, n: art ? Number(art.dataset.buildArt) : 0, src: art ? art.getAttribute('src') : '', empty: frame.querySelector('img').getAttribute('src') };
+    });
+    const assertAt = (geo, site, label) => {
+        const [x, w, bottom, ratio] = STAGE_AT[site];
+        const [fx, fy, fw, fh] = geo.frame;
+        const [sx, sy, sw, sh] = geo.scene;
+        // Rámeček se ořezává jako pozadí ve scéně Hnízda: celá šířka, svisle 62 % přesahu
+        assert.ok(Math.abs(fw - sw) <= 1 && Math.abs(fh - sw * 1912 / 1080) <= 1.5 && Math.abs(fy - (sy + (sh - fh) * 0.62)) <= 1.5, `${label}: rámeček jako object-cover 50 % 62 % (${geo.frame} ve ${geo.scene})`);
+        if (!geo.art) return;
+        const [ax, ay, aw, ah] = geo.art;
+        assert.ok(Math.abs(ax - (fx + x / 1080 * fw)) <= 1 && Math.abs(aw - w / 1080 * fw) <= 1, `${label}: krok vodorovně na hnízdě (${geo.art})`);
+        assert.ok(Math.abs(ay + ah - (fy + bottom / 1912 * fh)) <= 1.5 && Math.abs(ah - aw / ratio) <= 1.5, `${label}: spodek kroku na místě hnízda (${geo.art})`);
+    };
+
+    await t.test('okno Stavba hnízda: šest kroků s obrázky, krok přesně na místě hnízda, vejde se na 360×640 i 390×780 světle i tmavě', async () => {
+        for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) for (const colorScheme of ['light', 'dark']) {
+            for (const [site, done, bd, extra] of BUILDS) {
+                const label = `${site} krok ${done} ${viewport.width}×${viewport.height} ${colorScheme}`;
+                const { context, tab, problems } = await open({ state: building(bd, extra), viewport, colorScheme });
+                await tab.click('[data-action="nest-open"]');
+                await tab.waitForSelector('#nest-screen [data-action="nest-build"]');
+                await tab.click('#nest-screen [data-action="nest-build"]');
+                await tab.waitForSelector(`#dialog-overlay [data-build-site="${site}"][data-build-stage="${done}"]`);
+                const steps = await tab.$$eval('#dialog-overlay [data-build-step]', els => els.map(el => ({ n: Number(el.dataset.buildStep), done: el.classList.contains('hn-step-done'), now: el.classList.contains('hn-step-now'), src: el.querySelector('img').getAttribute('src') })));
+                assert.equal(steps.length, 6, label);
+                steps.forEach((st, i) => {
+                    assert.equal(st.done, i < done, `${label}: krok ${i + 1} hotový`);
+                    assert.equal(st.now, i === done, `${label}: krok ${i + 1} na řadě`);
+                    assert.match(st.src, new RegExp(`stavba-${site}-${i + 1}\\.webp$`));
+                });
+                assert.match(await tab.textContent('#dialog-overlay [data-build-text]'), new RegExp(`^${done + 1}\\. krok · ${Nest.STAGES[site][done].name}\\.`));
+                const geo = await sceneGeo(tab);
+                assert.match(geo.empty, new RegExp(`${site}-prazdna\\.webp$`), `${label}: prázdné místo`);
+                assert.equal(geo.n, done, `${label}: obrázek posledního hotového kroku`);
+                if (done) assert.match(geo.src, new RegExp(`stavba-${site}-${done}\\.webp$`));
+                assertAt(geo, site, label);
+                // Materiál na rozestavěný krok
+                const need = Nest.STAGES[site][done].need;
+                assert.deepEqual(await tab.$$eval('#dialog-overlay [data-build-mat]', els => els.map(el => el.dataset.buildMat)), Nest.MATERIALS.filter(m => need[m]), label);
+                const go = await tab.$eval('#dialog-overlay [data-build-go]', el => ({ disabled: el.disabled, text: el.textContent.trim() }));
+                const can = Nest.buildInfo(Nest.parse(building(bd, extra)), DAY).can;
+                assert.equal(go.disabled, !can, label);
+                assert.match(go.text, can ? new RegExp(`Postavit: ${Nest.STAGES[site][done].name}`) : /Ještě chybí /);
+                await assertFits(tab, `Stavba ${label}`);
+                if (viewport.width === 390 && [0, 3, 5].includes(done)) { await hideToast(tab); await shot(tab, `stavba-${site}-krok${done}-${colorScheme}`); }
+                assert.deepEqual(problems, []);
+                await context.close();
+            }
+        }
+    });
+
+    await t.test('stavba: animace kroku (kousky materiálu obloukem do hnízda, prolnutí s usazením, jiskřičky), tlačítko neaktivní, okno se neotevře znovu; omezit pohyb jen prolnutí', async () => {
+        for (const reducedMotion of ['no-preference', 'reduce']) {
+            const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 }, reducedMotion });
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('#nest-screen [data-nest-inv]');
+            await tab.click('#nest-screen [data-action="nest-build"]');
+            await tab.waitForSelector('#dialog-overlay [data-build-site="skala"][data-build-stage="2"]');
+            // Značky na okně a scéně: po kroku musí zůstat (obsah se přepíše na místě, okno se znovu neotevře)
+            await tab.evaluate(() => { document.getElementById('dialog-overlay').dataset.mark = 'okno'; document.querySelector('#dialog-overlay [data-build-scene]').dataset.mark = 'scena'; });
+            // Skutečná délka se měří ve stránce (klepnutí → konec animace), ne přes Playwright
+            await tab.evaluate(() => {
+                const box = document.querySelector('#dialog-overlay [data-build]');
+                window.buildTiming = { start: 0, end: 0 };
+                box.querySelector('[data-build-go]').addEventListener('click', () => { window.buildTiming.start = performance.now(); }, { capture: true, once: true });
+                new MutationObserver(() => { if (window.buildTiming.start && !box.dataset.buildBusy && !window.buildTiming.end) window.buildTiming.end = performance.now(); }).observe(box, { attributes: true, attributeFilter: ['data-build-busy'] });
+            });
+            await tab.click('#dialog-overlay [data-build-go]');
+            const mid = await tab.evaluate(async (wait) => {
+                await new Promise(resolve => setTimeout(resolve, wait));
+                const box = document.querySelector('#dialog-overlay [data-build]');
+                const go = box.querySelector('[data-build-go]');
+                const props = new Set();
+                let span = 0;
+                for (const a of document.getAnimations()) {
+                    if (!a.effect || !a.effect.target || !box.contains(a.effect.target)) continue;
+                    span = Math.max(span, a.effect.getComputedTiming().endTime);
+                    for (const frame of a.effect.getKeyframes()) for (const key of Object.keys(frame)) if (!['offset', 'computedOffset', 'easing', 'composite'].includes(key)) props.add(key);
+                }
+                return { busy: box.dataset.buildBusy === '1', disabled: go.disabled, flying: box.querySelectorAll('[data-build-fx] .hn-bld-fly').length, sparks: box.querySelectorAll('[data-build-fx] .hn-bld-burst').length, arts: [...box.querySelectorAll('[data-build-art]')].map(el => Number(el.dataset.buildArt)), props: [...props], span };
+            }, reducedMotion === 'reduce' ? 60 : 420);
+            // Délka podle časové osy animací (nezávisí na vytížení počítače): asi 1,2–1,8 s, při „omezit pohyb“ krátké prolnutí
+            if (reducedMotion === 'no-preference') assert.ok(mid.span >= 1200 && mid.span <= 1800, `animace asi 1,2–1,8 s (${mid.span} ms)`);
+            else assert.ok(mid.span <= 300, `omezit pohyb: krátké prolnutí (${mid.span} ms)`);
+            assert.ok(mid.busy && mid.disabled, `${reducedMotion}: tlačítko během animace neaktivní (${JSON.stringify(mid)})`);
+            assert.deepEqual(mid.arts, [2, 3], `${reducedMotion}: nový krok se prolíná přes předchozí`);
+            if (reducedMotion === 'reduce') assert.equal(mid.flying, 0, 'omezit pohyb: nic nelétá');
+            else {
+                assert.equal(mid.flying, 4, 'po dvou kouscích větviček a mechu');
+                assert.equal(mid.sparks, 6, 'jiskřičky');
+                await hideToast(tab);
+                await shot(tab, 'stavba-animace', 0);
+                if (SHOTS) { await tab.waitForTimeout(380); await shot(tab, 'stavba-animace-usazeni', 0); }
+            }
+            assert.deepEqual(mid.props.filter(p => !['transform', 'opacity'].includes(p)), [], `${reducedMotion}: animuje se jen transform a opacity (${mid.props})`);
+            await tab.waitForSelector('#dialog-overlay [data-build-stage="3"]');
+            // Okno se uvolní hned po doběhnutí (žádné čekání navíc); vytížený počítač animaci jen trochu protáhne
+            const took = await tab.evaluate(() => window.buildTiming.end - window.buildTiming.start);
+            if (reducedMotion === 'no-preference') assert.ok(took >= mid.span - 50 && took <= mid.span + 1500, `animace doběhla za ${took} ms (osa ${mid.span} ms)`);
+            else assert.ok(took < 1000, `omezit pohyb: krátké prolnutí (${took} ms)`);
+            const after = await tab.evaluate(() => {
+                const box = document.querySelector('#dialog-overlay [data-build]');
+                return { mark: document.getElementById('dialog-overlay').dataset.mark, scene: box.querySelector('[data-build-scene]').dataset.mark, fx: box.querySelector('[data-build-fx]').children.length, arts: [...box.querySelectorAll('[data-build-art]')].map(el => Number(el.dataset.buildArt)), busy: box.dataset.buildBusy || '', disabled: box.querySelector('[data-build-go]').disabled, now: box.querySelector('.hn-step-now').dataset.buildStep };
+            });
+            assert.deepEqual(after, { mark: 'okno', scene: 'scena', fx: 0, arts: [3], busy: '', disabled: false, now: '4' }, `${reducedMotion}: okno zůstalo, obsah přepsaný na místě`);
+            assert.equal((await nestState(tab)).bd['skala|2a'], DAY);
+            assertAt(await sceneGeo(tab), 'skala', `${reducedMotion} po kroku`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
+    await t.test('okno Stavba hnízda: kroky po sobě, chybějící materiál, oslava a nové hnízdo ve skále; vše se vejde', async () => {
         for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
             const { context, tab, problems } = await open({ viewport, colorScheme });
             await tab.click('[data-action="nest-open"]');
             await tab.waitForSelector('#nest-screen [data-nest-inv]');
             await tab.click('#nest-screen [data-action="nest-build"]');
-            await tab.waitForSelector('#dialog-overlay [data-build-site="skala"][data-build-stage="1"]');
-            assert.equal(await tab.$$eval('#dialog-overlay [data-build-step]', els => els.length), 3);
-            assert.equal(await tab.$$eval('#dialog-overlay [data-build-mat]', els => els.length), 2, 'na 2. etapu větvičky a mech');
-            assert.match(await tab.textContent('#dialog-overlay [data-build-mat="mech"]'), /75\/75/);
+            await tab.waitForSelector('#dialog-overlay [data-build-site="skala"][data-build-stage="2"]');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-build-step]', els => els.length), 6);
+            assert.equal(await tab.$$eval('#dialog-overlay [data-build-mat]', els => els.length), 2, 'na 3. krok větvičky a mech');
+            assert.match(await tab.textContent('#dialog-overlay [data-build-mat="mech"]'), /30\/30/);
             assert.match(await tab.textContent('#dialog-overlay [data-build-day]'), /Z her dnes 0 z 5 kusů/);
             assert.equal(await tab.$eval('#dialog-overlay [data-build-go]', el => el.disabled), false);
             await assertFits(tab, `Stavba ${viewport.width}×${viewport.height} ${colorScheme}`);
-            if (viewport.width === 390) await shot(tab, `stavba-okno-${colorScheme}`);
+            // Dva kroky za sebou (materiál na celou dřívější 2. etapu skály)
             await tab.click('#dialog-overlay [data-build-go]');
-            await tab.waitForSelector('#dialog-overlay [data-build-stage="2"] [data-bld-layer="2"].hn-bld-pop');
+            await tab.waitForSelector('#dialog-overlay [data-build-stage="3"]');
+            assert.equal((await nestState(tab)).bd['skala|2a'], DAY);
+            await tab.click('#dialog-overlay [data-build-go]');
+            await tab.waitForSelector('#dialog-overlay [data-build-stage="4"]');
             assert.equal((await nestState(tab)).bd['skala|2'], DAY);
-            // Na 3. etapu chybí vlna: tlačítko řekne co
+            // Na 5. krok chybí materiál: tlačítko řekne co
             assert.equal(await tab.$eval('#dialog-overlay [data-build-go]', el => el.disabled), true);
             assert.match(await tab.textContent('#dialog-overlay [data-build-go]'), /Ještě chybí .*chomáčků vlny/);
-            await assertFits(tab, `Stavba 2. etapa ${viewport.width}×${viewport.height} ${colorScheme}`);
-            // Materiál na poslední etapu (jako by ho hráč nasbíral) a dokončení: oslava a cesta do nového hnízda
+            await assertFits(tab, `Stavba 4. krok ${viewport.width}×${viewport.height} ${colorScheme}`);
+            // Materiál na poslední dva kroky (jako by ho hráč nasbíral) a dokončení: oslava a cesta do nového hnízda
             await tab.evaluate(() => {
                 const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo'));
                 s.g['test|mat9'] = { d: '2026-11-19', i: { vetvicky: 20, mech: 30, vlna: 50 } };
@@ -221,9 +365,12 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             });
             await tab.click('#dialog-overlay [data-close]');
             await tab.click('#nest-screen [data-action="nest-build"]');
-            await tab.waitForSelector('#dialog-overlay [data-build-stage="2"]');
+            await tab.waitForSelector('#dialog-overlay [data-build-stage="4"]');
+            await tab.click('#dialog-overlay [data-build-go]');
+            await tab.waitForSelector('#dialog-overlay [data-build-stage="5"]');
             await tab.click('#dialog-overlay [data-build-go]');
             await tab.waitForSelector('#dialog-overlay [data-build-celebrate="skala"]');
+            assert.deepEqual(Object.keys((await nestState(tab)).bd).filter(k => k.startsWith('skala')).sort(), ['skala|1', 'skala|2', 'skala|2a', 'skala|3', 'skala|3a']);
             assert.match(await tab.textContent('#dialog-title'), /Hnízdo ve skále je postavené!/);
             await assertFits(tab, `Oslava ${viewport.width}×${viewport.height} ${colorScheme}`);
             if (viewport.width === 390) await shot(tab, `stavba-oslava-${colorScheme}`);
@@ -309,6 +456,22 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         }
         assert.deepEqual(problems, []);
         await context.close();
+        // Skála s dráčkem o Vánocích ve dne a v noci: girlanda kolem výklenku, noční skála bez záře měsíce (obrázek měsíc nemá,
+        // svit jde zprava shora)
+        for (const [tod, hour] of [['den', '09'], ['noc', '22']]) {
+            const run = await open({ state: allNests(), viewport: { width: 390, height: 780 }, time: `${XDAY}T${hour}:00:00Z` });
+            await run.tab.click('[data-action="nest-open"]');
+            await closeEvents(run.tab);
+            await run.tab.click('[data-nest-stage] [data-action="nest-switch"][data-to="skala"]');
+            await run.tab.waitForSelector('#nest-skala [data-nest-creature="owl"]');
+            await run.tab.waitForSelector('#nest-skala [data-nest-decor="skala"] .hn-bulb');
+            assert.equal(await run.tab.$$eval('#nest-skala [data-nest-scene] .hn-moonglow', els => els.length), 0, 'skála: bez záře měsíce');
+            assert.equal(await run.tab.$$eval('#nest-skala [data-nest-scene] .hn-moonlight', els => els.length), tod === 'noc' ? 1 : 0);
+            await hideToast(run.tab);
+            await shot(run.tab, `skala-vanoce-${tod}`);
+            assert.deepEqual(run.problems, []);
+            await run.context.close();
+        }
     });
     // Hlášení: listy v dubu prosvítaly a kolem nich byla světlá skvrna. Příčiny: animace karet (oddíl 24) měla stejný název
     // @keyframes hnSway jako houpání listů (posun, zkosení a průhlednost 0,75–1) a vrstva prostředí v Hnízdě nebyla usazená

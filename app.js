@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
     const Visuals = window.MudrlantVisuals;
     // Opakování karet (review.js) a týdenní cíle (goals.js); bez skriptu se jen nezobrazí
     const Review = window.MudrlantReview || null;
@@ -151,7 +151,12 @@
     // se starší databází server balíček karet i balíček s vejci a kartami odmítne s českou větou).
     // 68 = Balíček od Mudrlanta na Burze (kind 'balicek', i balíček překvapení se skrytým obsahem) a úprava vystavených nabídek
     // Mudrlanta (dev_market_system_edit; koupě a příhoz s verzí nabídky p_rev).
-    const REQUIRED_SCHEMA = 69;
+    // 70 = Barva dospělého u vejce a mladého tvora od Mudrlanta (nest_admin_item: col i u egg a mlady; se starší databází server
+    // takový dárek odmítne „Barvu (col) má jen dospělý tvor.“), vzhled dárku od Mudrlanta (dev_nest_grant s p_wrap, wrap ve schránce)
+    // a druh nabídky a vzácnost karty v hledání Burzy (nest_market_find: t, ks).
+    // 71 = Stavba hnízda po šesti krocích: zůstatek na Burze a ve výměnách (nest_market_wallet) zná poloviční klíče stavby lipa|1a až
+    // skala|3a (se starší databází je server nezná a materiál za první krok etapy na serveru neodečte).
+    const REQUIRED_SCHEMA = 71;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -893,6 +898,9 @@
             // Skoro prázdný popis („Oficiální platidlo v [***].“) je chudý vždy, i s fakty ukázanými hned; otázky dne před SCANT_TEXT_FROM
             // (denní módy podle dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyScant: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SCANT_TEXT_FROM)) < SCANT_TEXT_FROM,
+            // U otázky na stát se zakryjí i místa uvnitř státu (Kalifornie u Applu); možnosti otázek dne před PLACES_FROM (denní módy podle
+            // dne otázky, výzvy a turnaj podle dneška) se vyberou jako dřív, zobrazený text je zakrytý hned
+            legacyPlaces: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : PLACES_FROM)) < PLACES_FROM,
             photoReady: Boolean(settled && settled.result) });
         question = composed.question;
         const { conflict, ambiguous, typeLabel } = composed;

@@ -12,6 +12,7 @@ import { REGION_COUNTRIES, REGION_ONLY, REGION_NO_MAP, NOT_A_REGION, CITY_MIN_PO
 import { cachedByKey } from './lib/zemepis-levels.mjs';
 import { topicPageviews, assignLevels, levelGroups, levelSummary, demoteKnown } from './lib/fame-levels.mjs';
 import { extendVlajky, printReport as printCurrencies, CATEGORY as CURRENCY_CATEGORY } from './lib/vlajky-meny.mjs';
+import { updateCountryPlaces } from './build-country-places.mjs';
 
 // QLever, a když je přetížený, query.wikidata.org (dotazy jsou malé, zvládne je i ten); WIKIDATA_ENDPOINT=wdqs rovnou query.wikidata.org
 const run = process.env.WIKIDATA_ENDPOINT === 'wdqs' ? (query) => sparql(query) : (query) => qlever(query, 2).catch(() => sparql(query));
@@ -1263,3 +1264,5 @@ for (const collection of collections) console.log(`okruh ${collection.label}: ${
 }
 
 writeTopic('vlajky', { collections, items: unique });
+// Regiony, města a území z vlajek jsou i místa uvnitř států v data/countries.json (places, zakrytí u otázky na stát)
+updateCountryPlaces();

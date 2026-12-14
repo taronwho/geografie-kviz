@@ -1,12 +1,12 @@
-// Hnízdo: balíček od Mudrlanta (druh dárku 'balicek', blok 64, docs/sovicka/34b-mudrlant.md), část ovladače nest-ui.js. Okno
-// rozbalení po přijetí v Burze › Kamarádi › Dárky (balíček se vrtí, klepnutím se otevře a věci postupně vyskočí; bez pohybu,
-// když si to hráč přeje) a části skládačky balíčku v okně Od Mudrlanta (peříčka, předměty po skupinách, počet, Překvapení).
+// Hnízdo: balíček od Mudrlanta (druh dárku 'balicek', blok 64, docs/sovicka/34b-mudrlant.md), část ovladače nest-ui.js. Obsah
+// rozbaleného balíčku (revealHtml: věci postupně vyskočí; okno rozbalení dárku je společné, nest-rozbaleni-ui.js, oddíl 34c)
+// a části skládačky balíčku v okně Od Mudrlanta (peříčka, předměty po skupinách, počet, Překvapení).
 // Výběr předmětů (pickerHtml, pickAdd, pickDel) sdílí skládačka balíčku i cena na Burze (Vystavit v nest-burza-ui.js a Burza
 // v okně Od Mudrlanta): kterýkoli předmět z ITEMS, select po skupinách, počet, +, dlaždice vybraných věcí (klepnutím pryč).
 // Čisté funkce vracejí HTML; obsluhu klepnutí mají nest-burza-ui.js a nest-mudrlant-ui.js. Žádné inline styly (CSP): pořadí
 // vyskakování dělá CSS (:nth-child v src/input.css). Blok 67: v balíčku můžou být i vejce, karty a balíčky karet (záložky skládačky
 // Věci, Vejce, Karty, Balíčky; dlaždice v rozbaleném balíčku kreslí nest-balicky-ui.js extraTiles, víc než 12 dlaždic = hustší mřížka).
-// Blok 68: balíček věcí od Mudrlanta i na Burze; po koupi či vyhrané dražbě stejné okno rozbalení s vlastním nadpisem (u.head),
+// Blok 68: balíček věcí od Mudrlanta i na Burze; po koupi či vyhrané dražbě stejné okno rozbalení s vlastním nadpisem,
 // obsah balíčku bez překvapení v Koupit? a Přihodit jako malé dlaždice (contentsHtml), na Burze v náhledu místo názvu zaškrtávátko
 // Balíček překvapení s větou (market v previewHtml) a Překvapení (náhodný obsah) jen ikonou, aby se okno vešlo i na 360×640.
 (function (root, factory) {
@@ -34,20 +34,11 @@
 
     // Kolik dlaždic se vejde po 4 s názvem; víc (až 26: peříčka, 12 předmětů, 5 vajec, 5 karet, 3 balíčky karet) jde po 6 bez názvů
     const TILES_ROOMY = 12;
-    // h = { esc, img, feather, BTN, BTN_SOFT, Nest, BalickyUi, thumb, cardThumb }; u = { box, got, note, open, head (nadpis zavřeného balíčku,
-    // jinak Mudrlant ti posílá balíček) }
-    const unwrapHtml = (h, u) => {
+    // Obsah rozbaleného balíčku v okně rozbalení dárku (nest-rozbaleni-ui.js, oddíl 34c): co v něm bylo slovy, dlaždice věc po věci
+    // (pořadí vyskakování dělá CSS), věta o proměně na peříčka a kam co přišlo. Zavřený dárek, záblesk a Hotovo kreslí okno rozbalení.
+    // h = { esc, img, feather, Nest, BalickyUi, thumb, cardThumb }; u = { box (jak byl poslaný), got (co opravdu přišlo, Nest.giftBoxIn) }
+    const revealHtml = (h, u) => {
         const { esc, img, Nest } = h;
-        const note = u.note ? `<p data-box-note class="hn-ink-2 wrap-anywhere px-1 text-center text-[12.5px] font-semibold italic leading-snug">„${esc(u.note)}“</p>` : '';
-        if (!u.open) {
-            return `<div data-box-unwrap="shut" class="flex flex-col items-center gap-3 py-2">
-                <button type="button" data-box-open aria-label="Rozbalit balíček" class="hn-box-glow relative flex h-44 w-44 items-center justify-center rounded-full">${img(ART, 'hn-box-shut h-36 w-36 object-contain drop-shadow-lg')}</button>
-                <p data-box-head class="hn-ink text-center text-[15px] font-black leading-tight">${esc(u.head || 'Mudrlant ti posílá balíček')}</p>
-                ${note}
-                <p class="hn-ink-2 text-center text-[12.5px] font-semibold">Klepni na něj a rozbal ho.</p>
-                <button type="button" data-box-open class="${h.BTN} w-full"><i data-lucide="sparkles" class="h-4 w-4"></i>Rozbalit</button>
-            </div>`;
-        }
         const tiles = tilesOf(Nest, u.got);
         const f = (u.got && u.got.f) || 0;
         const got = u.got || {};
@@ -66,11 +57,10 @@
         const text = Nest.boxText({ f, i: items, e: got.e || [], k: got.k || [], p: got.p || [] });
         const where = h.BalickyUi && extra ? h.BalickyUi.whereText(got, tiles.length > 0 || f > 0) : 'Všechno je v zásobě Hnízda.';
         return `<div data-box-unwrap="open" class="flex flex-col gap-2">
-            <div class="flex items-center gap-2.5">${img(ART, 'hn-box-burst h-14 w-14 shrink-0 object-contain')}<span class="min-w-0"><span class="hn-ink block text-[15px] font-black leading-tight">Uvnitř bylo</span><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">${esc(text || 'Nic')}</span></span></div>
+            <p class="hn-unwrap-line px-1 text-center"><span class="hn-ink block text-[15px] font-black leading-tight">Uvnitř bylo</span><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">${esc(text || 'Nic')}</span></p>
             <ul data-box-tiles ${dense ? 'data-box-dense ' : ''}class="grid ${dense ? 'grid-cols-6 gap-1' : 'grid-cols-4 gap-1.5'}">${list.join('')}</ul>
             ${changed(u.box, u.got) ? '<p data-box-changed class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">Co se z jídla a péče nevešlo do zásoby, je proměněné na peříčka.</p>' : ''}
             <p data-box-where class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">${esc(where)}</p>
-            <button type="button" data-box-done class="${h.BTN} w-full"><i data-lucide="check" class="h-4 w-4"></i>Hotovo</button>
         </div>`;
     };
 
@@ -78,7 +68,7 @@
     const thumbHtml = (h, cls) => h.img(ART, `${cls} object-contain`);
 
     // Obsah balíčku bez překvapení v Koupit? a Přihodit (blok 68): malé dlaždice jako po rozbalení, název jen pro čtečku. box = Nest.boxOf,
-    // mid = id nabídky (karta pod klíčem jako po koupi, Nest.boxCardKey); h jako u unwrapHtml
+    // mid = id nabídky (karta pod klíčem jako po koupi, Nest.boxCardKey); h jako u revealHtml
     const contentsHtml = (h, box, mid) => {
         if (!box) return '';
         const { esc, img, Nest } = h;
@@ -175,7 +165,7 @@
     const setFeathers = (Nest, f, value) => ({ ...f, box: { ...f.box, f: Math.max(0, Math.min(Nest.BOX_F_MAX, Math.floor(Number(value) || 0))) } });
 
     return {
-        ART, BOX_TABS, GROUPS, TILES_ROOMY, groupOf, tilesOf, changed, unwrapHtml, thumbHtml, contentsHtml, composerHtml, previewHtml, addItem, delItem, setFeathers, pickerHtml, pickAdd, pickDel,
+        ART, BOX_TABS, GROUPS, TILES_ROOMY, groupOf, tilesOf, changed, revealHtml, thumbHtml, contentsHtml, composerHtml, previewHtml, addItem, delItem, setFeathers, pickerHtml, pickAdd, pickDel,
         tabsHtml, addRowHtml, chosenHtml, addTo, delFrom
     };
 });

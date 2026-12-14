@@ -75,8 +75,8 @@ const newDb = ({ admin = true } = {}) => ({
     mine: { mine: [], bids: [], bought: [], today: 0, open: 0, buys: 0 },
     inbox: {
         in: [
-            sysGift(G_YOUNG, 'mlady', build({ kind: 'mlady', sp: 'sycek', phase: 2, name: 'Jiskra' }).payload, { note: 'Vítej v Hnízdě!' }),
-            sysGift(G_CARD, 'karta', build({ kind: 'karta', sp: 'kalous', card: 'zlato', col: 'mesicni', pose: { e: 'm' } }).payload),
+            sysGift(G_YOUNG, 'mlady', build({ kind: 'mlady', sp: 'sycek', phase: 2, name: 'Jiskra', ac: 'mesicni' }).payload, { note: 'Vítej v Hnízdě!', wrap: 'vanoce' }),
+            sysGift(G_CARD, 'karta', build({ kind: 'karta', sp: 'kalous', card: 'zlato', col: 'mesicni', pose: { e: 'm' } }).payload, { wrap: 'narozeniny' }),
             sysGift(G_EGG, 'egg', build({ kind: 'egg', s: 'ovalne-kropenate', ec: 'zelena' }).payload, { note: 'Na zkoušku' })
         ],
         got: [sysGift(G_GOT, 'karta', build({ kind: 'karta', sp: 'sycek', card: 'list' }).payload, { status: 'claimed', created_at: `${ago(3)}T10:00:00Z` })],
@@ -148,7 +148,7 @@ const backend = async (context, db) => {
         }
         if (name === 'dev_nest_grant') {
             const to = body.p_to === ME ? 'Jana' : (db.friends.find(f => f.id === body.p_to) || {}).display_name || 'Hráč';
-            return json(sysGift(id(db.calls.length % 10), body.p_kind, body.p_payload, { to, to_id: body.p_to, note: body.p_note || '' }));
+            return json(sysGift(id(db.calls.length % 10), body.p_kind, body.p_payload, { to, to_id: body.p_to, note: body.p_note || '', wrap: body.p_wrap || 'mudrlant' }));
         }
         if (name === 'dev_market_system_offer') {
             return json({ id: id('c'), kind: body.p_kind, cls: body.p_kind === 'balicek' ? 'balicek' : 'bezne', rev: 0, note: body.p_note || '', status: 'open', mode: body.p_mode, seller: 'Mudrlant', system: true, price: body.p_price, ends_at: body.p_mode === 'auction' ? `${Nest.addDays(DAY, 1)}T10:00:00Z` : null, payload: body.p_payload });
@@ -169,8 +169,9 @@ const backend = async (context, db) => {
     });
 };
 
-const opener = (browser) => async ({ viewport, colorScheme, db = newDb(), dev = false, full = false }) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+// motion = pohyb jako u hráče bez omezení pohybu (rozbalení dárku), jinak reducedMotion jako všude v testech
+const opener = (browser) => async ({ viewport, colorScheme, db = newDb(), dev = false, full = false, motion = false }) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 2, reducedMotion: motion ? 'no-preference' : 'reduce' });
     await context.addInitScript(({ entries }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;
@@ -213,6 +214,27 @@ const fits = (tab) => tab.evaluate(async () => {
 const assertFits = async (tab, label) => {
     const fit = await fits(tab);
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1 && fit.out === 0, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+};
+// Okno rozbalení dárku (nest-rozbaleni-ui.js, oddíl 34c) přes celou obrazovku: nic nepřeteče, okno se neposouvá
+const unwrapFits = async (tab, label) => {
+    const fit = await tab.evaluate(async () => {
+        await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+        const el = document.getElementById('nest-unwrap');
+        const out = [...el.querySelectorAll('button, img, p, li')].filter(x => { const r = x.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.top < -1 || r.right > innerWidth + 1 || r.left < -1); }).map(x => x.outerHTML.slice(0, 80));
+        return { out, scroll: el.scrollHeight - el.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    assert.ok(fit.out.length === 0 && fit.scroll <= 1 && fit.wide <= 0, `${label}: rozbalení se vejde (${JSON.stringify(fit)})`);
+    const text = await tab.evaluate(() => document.getElementById('nest-unwrap').innerText);
+    assert.doesNotMatch(text, /…|\.\.\./, `${label}: bez tří teček`);
+};
+// Rozbalení doběhne (bez pohybu krátké zastavení a prolnutí), vrací text obsahu; Hotovo okno zavře
+const unwrapOpen = async (tab, kind) => {
+    await tab.waitForSelector(`#nest-unwrap[data-unwrap="open"] [data-unwrap-open="${kind}"]`);
+    return tab.textContent('#nest-unwrap [data-unwrap-reveal]');
+};
+const unwrapDone = async (tab) => {
+    await tab.click('#nest-unwrap [data-unwrap-done]');
+    await tab.waitForSelector('#nest-unwrap', { state: 'detached' });
 };
 const noDots = async (tab, label) => {
     const text = await tab.evaluate(() => (document.getElementById('dialog-overlay') || document.body).innerText);
@@ -273,6 +295,11 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal(await tab.$('#dialog-overlay [data-mudr-back]'), null, 'z Víc bez Zpět (zavře křížek)');
             // Přátelé v Komu (načtou se po otevření)
             await tab.waitForSelector(`#dialog-overlay [data-mudr-to] option[value="${PETR}"]`, { state: 'attached' });
+            // Vzhled dárku (oddíl 34c): obal podle dne (20. 11. Obyčejný), všechny obaly, malý obrázek vedle
+            assert.equal(await tab.getAttribute('#mudr-wrap', 'aria-label'), 'Vzhled dárku');
+            assert.equal(await tab.inputValue('#mudr-wrap'), Nest.wrapForDay(DAY));
+            assert.deepEqual(await tab.$$eval('#mudr-wrap option', els => els.map(el => `${el.value}:${el.textContent}`)), Nest.WRAP_IDS.map(w => `${w}:${Nest.WRAPS[w].name}`));
+            assert.ok(await tab.$('#dialog-overlay [data-mudr-wrap-art="mudrlant"] img[src="icons/hnizdo/darek-mudrlant.webp"]'), 'obrázek Obyčejného obalu');
             await assertFits(tab, `${label}: Dárek, vejce`);
             await noDots(tab, `${label}: Dárek, vejce`);
             await shot(tab, `darek-vejce-${sfx}`);
@@ -286,6 +313,8 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.selectOption('#mudr-card', 'zlato');
             await tab.selectOption('#mudr-pose', 'm');
             await tab.selectOption('#mudr-to', PETR);
+            await tab.selectOption('#mudr-wrap', 'slavnostni');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-wrap-art="slavnostni"] img[src="icons/hnizdo/darek-slavnostni.webp"]');
             await tab.fill('#mudr-note', 'Díky za hraní');
             await tab.waitForSelector('#dialog-overlay [data-mudr-preview="tvor"]');
             assert.match(await tab.textContent('#dialog-overlay [data-mudr-preview]'), /Plamínek[^]*Super vzácné[^]*karta/);
@@ -297,7 +326,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-mudr-send]');
             await tab.waitForSelector('#dialog-overlay [data-mudr-status]');
             const g = lastCall(db, 'dev_nest_grant').body;
-            assert.deepEqual([g.p_to, g.p_kind, g.p_note, g.p_payload.c.sp, g.p_payload.c.col, g.p_payload.c.name, g.p_payload.c.card, g.p_payload.c.kr.o], [PETR, 'tvor', 'Díky za hraní', 'fenix', col, 'Plamínek', 'zlato', { e: 'm' }]);
+            assert.deepEqual([g.p_to, g.p_kind, g.p_note, g.p_wrap, g.p_payload.c.sp, g.p_payload.c.col, g.p_payload.c.name, g.p_payload.c.card, g.p_payload.c.kr.o], [PETR, 'tvor', 'Díky za hraní', 'slavnostni', 'fenix', col, 'Plamínek', 'zlato', { e: 'm' }]);
             assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Posláno: Plamínek pro Petr Svoboda/);
 
             // Mladý tvor do mého účtu; karta s náhledem karty
@@ -307,7 +336,40 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-mudr-send]');
             await tab.waitForFunction(() => /Najdeš to v Burze/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
             const y = lastCall(db, 'dev_nest_grant').body;
-            assert.deepEqual([y.p_to, y.p_kind, Nest.phaseOf(Nest.giftCreature(y.p_payload, true))], [ME, 'mlady', 3]);
+            assert.deepEqual([y.p_to, y.p_kind, y.p_wrap, Nest.phaseOf(Nest.giftCreature(y.p_payload, true)), 'col' in y.p_payload.c], [ME, 'mlady', 'slavnostni', 3, false], 'vybraný obal zůstane pro další dárek');
+            // Barva dospělého (schéma 70): u mladého a vejce výběr, první Náhodná (nic se nezapíše), pak barvy druhu; dospělý ho nemá
+            assert.deepEqual(await tab.$$eval('#mudr-ac option', els => els.map(el => el.value)), ['', ...Nest.colorsFor('fenix')]);
+            assert.equal(await tab.inputValue('#mudr-ac'), '');
+            assert.equal(await tab.getAttribute('#mudr-ac', 'aria-label'), 'Barva dospělého');
+            const rare = Nest.colorsFor('fenix').find(c => Nest.COLORS[c].tier === 'vzacne');
+            await tab.selectOption('#mudr-ac', rare);
+            await tab.waitForFunction((name) => (document.querySelector('#dialog-overlay [data-mudr-preview="mlady"]') || {}).textContent.includes(`v dospělosti ${name}`), Nest.COLORS[rare].name);
+            await assertFits(tab, `${label}: Dárek, mladý s barvou dospělého`);
+            // Další dárek odešel (počet volání vzroste)
+            const grants = () => db.calls.filter(c => c.name === 'dev_nest_grant').length;
+            const sendMore = async () => { const n = grants(); await tab.click('#dialog-overlay [data-mudr-send]'); for (let i = 0; i < 100 && grants() <= n; i++) await tab.waitForTimeout(50); assert.ok(grants() > n, 'dárek odešel'); };
+            await sendMore();
+            assert.equal(lastCall(db, 'dev_nest_grant').body.p_payload.c.col, rare);
+            await tab.click('#dialog-overlay [data-mudr-kind="tvor"]');
+            assert.equal(await tab.$('#mudr-ac'), null, 'dospělý má svou barvu');
+            // Vejce bez druhu barvu dospělého nemá; super vejce podle tvaru ano, přes celou šířku
+            await tab.click('#dialog-overlay [data-mudr-kind="egg"]');
+            await tab.selectOption('#mudr-s', 'ovalne-kropenate');
+            await tab.selectOption('#mudr-sp', '');
+            assert.equal(await tab.$('#mudr-ac'), null, 'vejce bez druhu');
+            await tab.selectOption('#mudr-sp', 'kalous');
+            assert.deepEqual(await tab.$$eval('#mudr-ac option', els => els.map(el => el.value)), ['', ...Nest.colorsFor('kalous')]);
+            await tab.selectOption('#mudr-s', 'supinate');
+            await tab.selectOption('#mudr-ac', 'pulnocni');
+            await tab.waitForFunction(() => /vylíhne se Dráček · v dospělosti Půlnoční/.test((document.querySelector('#dialog-overlay [data-mudr-preview="egg"]') || {}).textContent || ''));
+            assert.ok(await tab.$eval('#mudr-ac', el => el.classList.contains('col-span-2')));
+            assert.match(await tab.textContent('#mudr-ac option:checked'), /^V dospělosti: Půlnoční$/);
+            await assertFits(tab, `${label}: Dárek, vejce s barvou dospělého`);
+            await noDots(tab, `${label}: Dárek, vejce s barvou dospělého`);
+            await shot(tab, `barva-vejce-${sfx}`);
+            await sendMore();
+            const ge = lastCall(db, 'dev_nest_grant').body;
+            assert.deepEqual([ge.p_kind, ge.p_payload.c.sp, ge.p_payload.c.col], ['egg', 'dracek', 'pulnocni']);
             await tab.click('#dialog-overlay [data-mudr-kind="karta"]');
             await tab.waitForSelector('#dialog-overlay [data-mudr-preview="karta"] [data-mudr-card]');
             await assertFits(tab, `${label}: Dárek, karta`);
@@ -370,6 +432,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector('#dialog-overlay [data-mudr-status]');
             const o = lastCall(db, 'dev_market_system_offer').body;
             assert.deepEqual([o.p_kind, o.p_price, o.p_mode, o.p_hours, o.p_note], ['egg', { f: 80, i: { vetvicky: 10 } }, 'auction', 24, 'Start burzy']);
+            assert.equal(o.p_payload.c.col, 'pulnocni', 'barva dospělého jde i na Burzu');
             assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze:[^]*dražba do/);
             // Pevná cena: bez hodin (p_hours null) a bez časového omezení
             await tab.click('#dialog-overlay [data-mudr-mode="fixed"]');
@@ -492,30 +555,57 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.doesNotMatch(await tab.textContent(`#dialog-overlay [data-market-buy="${M_SYS}"]`), /Platí do/);
             await assertFits(tab, `${label}: Koupit?`);
             await tab.keyboard.press('Escape');
-            // Kamarádi › Dárky: mladý tvor s poznámkou a karta, oba se štítkem Dárek od Mudrlanta
+            // Kamarádi › Dárky: dárky od Mudrlanta jako překvapení v obalu (oddíl 34c), obsah až po rozbalení; poznámka zůstává
             await tab.click('#dialog-overlay [data-burza-tab="friends"]');
             await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
             await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_YOUNG}"][data-gift-system] [data-gift-mudrlant]`);
-            assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_YOUNG}"]`), /Jiskra[^]*Od: Mudrlant[^]*Dárek od Mudrlanta[^]*„Vítej v Hnízdě!“/);
-            assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_CARD}"]`), /Karta: Kalous, [^]*Od: Mudrlant/);
-            assert.ok(await tab.$(`#dialog-overlay [data-gift-item="${G_CARD}"] [data-mcard]`), 'náhled karty');
-            assert.ok(await tab.$(`#dialog-overlay [data-gift-item="${G_CARD}"] [data-kn-open="burza|${G_CARD}"]:not([data-kn-marked])`), 'dárek: skutečná karta bez vodoznaku');
+            const youngRow = await tab.textContent(`#dialog-overlay [data-gift-item="${G_YOUNG}"]`);
+            assert.match(youngRow, /Dárek od Mudrlanta[^]*Co je uvnitř, uvidíš po rozbalení\.[^]*„Vítej v Hnízdě!“/);
+            assert.doesNotMatch(youngRow, /Jiskra|Měsíční|Od: /, 'obsah je překvapení');
+            assert.ok(await tab.$(`#dialog-overlay [data-gift-item="${G_YOUNG}"][data-gift-wrapped="vanoce"] [data-gift-wrap="vanoce"] img[src="icons/hnizdo/darek-vanoce.webp"][alt="Vánoční obal"]`), 'Vánoční obal');
+            assert.ok(await tab.$(`#dialog-overlay [data-gift-item="${G_CARD}"][data-gift-wrapped="narozeniny"]`), 'Narozeninový obal');
+            assert.ok(await tab.$(`#dialog-overlay [data-gift-item="${G_EGG}"][data-gift-wrapped="mudrlant"]`), 'bez obalu Obyčejný');
+            assert.equal(await tab.$(`#dialog-overlay [data-gift-item="${G_CARD}"] [data-mcard]`), null, 'karta se ukáže až po rozbalení');
             await assertFits(tab, `${label}: Dárky od Mudrlanta`);
             await noDots(tab, `${label}: Dárky`);
             await shot(tab, `darky-${sfx}`);
-            // Přijmout kartu: do Sbírky karet pod burza|<id>
+            // Přijmout kartu: rozbalení v Narozeninovém obalu, karta (zvětší se v okně rozbalení), do Sbírky karet pod burza|<id>
             await tab.click(`#dialog-overlay [data-gift-claim="${G_CARD}"]`);
-            assert.match(await toast(tab, /karta ve Sbírce karet/), /karta ve Sbírce karet/);
+            await tab.waitForSelector('#nest-unwrap.hn-wrap-narozeniny [data-unwrap-gift="narozeniny"]');
+            assert.equal((await tab.textContent('#nest-unwrap-title')).trim(), 'Dárek od Mudrlanta');
+            const cardText = await unwrapOpen(tab, 'karta');
+            assert.match(cardText, /Karta: Kalous[^]*Měsíční[^]*Karta je ve Sbírce karet\./);
+            assert.equal(await tab.getAttribute('#nest-unwrap', 'role'), 'dialog');
+            assert.equal(await tab.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-unwrap-done')), true, 'fokus na Hotovo');
+            await unwrapFits(tab, `${label}: rozbalená karta`);
+            await shot(tab, `rozbaleni-karta-${sfx}`);
+            await tab.waitForSelector(`#nest-unwrap [data-kn-open="burza|${G_CARD}"][data-kn-drawn="1"]`, { timeout: 20000 });
+            await tab.click(`#nest-unwrap [data-kn-open="burza|${G_CARD}"]`);
+            await tab.waitForSelector(`#nest-unwrap [data-kn-zoom="burza|${G_CARD}"] [data-zoom-box]`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#nest-unwrap [data-kn-zoom]', { state: 'detached' });
+            assert.ok(await tab.$('#nest-unwrap [data-unwrap-done]'), 'Escape zavřel jen zvětšenou kartu');
+            await unwrapDone(tab);
             await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_CARD}"]`, { state: 'detached' });
             let s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             assert.deepEqual(s.sb[`burza|${G_CARD}`], { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' }, d: DAY });
             assert.ok(s.g[`vym|${G_CARD}`]);
-            // Přijmout mladého tvora: do volného hnízda
+            // Přijmout mladého tvora: Vánoční obal, jméno a hnízdo; barvu dospělého okno neprozradí (překvapení, přání hráče 14. 12. 2026)
             await tab.click(`#dialog-overlay [data-gift-claim="${G_YOUNG}"]`);
-            assert.equal(await toast(tab, /Dárek je u tebe: v/), 'Dárek je u tebe: v hnízdě');
+            assert.match(await tab.textContent('#nest-unwrap [data-unwrap-head]'), /Dárek od Mudrlanta[^]*„Vítej v Hnízdě!“/);
+            const youngText = await unwrapOpen(tab, 'mlady');
+            assert.match(youngText, /Jiskra[^]*Je v hnízdě\./);
+            assert.doesNotMatch(youngText, /V dospělosti|Měsíční/, 'barva dospělého je překvapení');
+            assert.ok(await tab.$('#nest-unwrap.hn-wrap-vanoce'), 'barvy Vánočního obalu');
+            await unwrapFits(tab, `${label}: rozbalený mladý tvor`);
+            await shot(tab, `rozbaleni-mlady-${sfx}`);
+            // Escape v hotovém rozbalení okno zavře, Burza zůstane
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#nest-unwrap', { state: 'detached' });
+            assert.ok(await tab.$('#dialog-overlay [data-gift-inbox]'), 'Burza pod rozbalením zůstala');
             s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             const young = Object.values(s.c).find(c => c.od === 'Mudrlant' && c.sp === 'sycek');
-            assert.deepEqual([young.name, young.w], ['Jiskra', 'nest']);
+            assert.deepEqual([young.name, young.w, young.col], ['Jiskra', 'nest', 'mesicni'], 'barva dospělého zůstane');
             // Odmítnout vejce od Mudrlanta: Dárek zmizí
             await tab.waitForSelector(`#dialog-overlay [data-gift-decline="${G_EGG}"]:not([disabled])`);
             await tab.click(`#dialog-overlay [data-gift-decline="${G_EGG}"]`);
@@ -556,9 +646,11 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.ok(await tab.$('[data-nest-screen]'), 'pod Burzou Hnízdo');
             assert.equal(await tab.getAttribute('#dialog-overlay [data-burza-tab="friends"]', 'aria-selected'), 'true');
             await assertFits(tab, `${label}: Dárky z řádku`);
-            // Přijatá karta z řádku hned ubude
+            // Přijatá karta z řádku hned ubude (pod oknem rozbalení)
             await tab.click(`#dialog-overlay [data-gift-claim="${G_CARD}"]`);
             await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_CARD}"]`, { state: 'detached' });
+            await unwrapOpen(tab, 'karta');
+            await unwrapDone(tab);
             assert.equal(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.giftNotice')).n), 2);
             await tab.keyboard.press('Escape');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
@@ -599,6 +691,77 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         assert.deepEqual(problems, []);
         await context.close();
     });
+
+    // Rozbalení s pohybem (oddíl 34c): vrtění, povolená mašle, záblesk s konfetami v barvách obalu, obsah; klepnutí přeskočí.
+    // Snímky fází (rozbaleni-*.png): po doběhnutí se fáze nastaví znovu a animace zastaví v daném okamžiku
+    for (const colorScheme of ['light', 'dark']) {
+        await t.test(`rozbalení s pohybem: fáze, klepnutí přeskočí, snímky (360×640 ${colorScheme})`, async () => {
+            const G_W = id('e');
+            const G_B = id('f');
+            const db = newDb({ admin: false });
+            db.inbox.in = [
+                sysGift(G_W, 'egg', build({ kind: 'egg', s: 'supinate', ec: 'kremova', sp: 'dracek', ac: 'pulnocni' }).payload, { note: 'Pro radost', wrap: 'vanoce' }),
+                sysGift(G_B, 'balicek', { v: 1, b: { f: 30, i: { vitaminy: 2, mak: 4 } } }, { wrap: 'narozeniny' })
+            ];
+            const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme, db, motion: true });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+            await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_W}"][data-gift-wrapped="vanoce"]`);
+            await shot(tab, `rozbaleni-schranka-${colorScheme}`);
+            // Fáze se zapisují do data-unwrap; bez klepnutí všechny čtyři
+            await tab.evaluate(() => {
+                window.unwrapPhases = [];
+                new MutationObserver(list => list.forEach(m => { if (m.target.id === 'nest-unwrap') window.unwrapPhases.push(m.target.dataset.unwrap); })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-unwrap'] });
+            });
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_W}"]`);
+            await tab.waitForSelector('#nest-unwrap.hn-wrap-vanoce[data-unwrap="shut"]');
+            assert.equal(await tab.$('#nest-unwrap[data-unwrap-still]'), null, 'pohyb povolen');
+            assert.ok((await tab.evaluate(() => document.getAnimations().map(a => a.animationName))).includes('hn-unwrap-wiggle'), 'dárek se vrtí');
+            assert.equal(await tab.$('#nest-unwrap [data-unwrap-open]'), null, 'obsah ještě není');
+            await tab.waitForSelector('#nest-unwrap[data-unwrap="open"] [data-unwrap-open="egg"]', { timeout: 8000 });
+            assert.deepEqual(await tab.evaluate(() => window.unwrapPhases), ['loose', 'burst', 'open']);
+            const eggText = await tab.textContent('#nest-unwrap [data-unwrap-reveal]');
+            assert.match(eggText, /Vylíhne se Dráček\.[^]*Vejce je ve skladu vajec\./);
+            assert.doesNotMatch(eggText, /V dospělosti|Půlnoční/, 'barva dospělého je překvapení');
+            await unwrapFits(tab, `rozbalení s pohybem ${colorScheme}: vejce`);
+            await shot(tab, `rozbaleni-vejce-${colorScheme}`);
+            // Snímky fází: obsah schovaný, fáze znovu, animace zastavené (vrtění v 80 %, záblesk na vrcholu, konfety v rozletu)
+            const phase = (name, at) => tab.evaluate(async ({ name, at }) => {
+                const el = document.getElementById('nest-unwrap');
+                el.querySelector('[data-unwrap-reveal]').style.display = name === 'open' ? '' : 'none';
+                el.dataset.unwrap = name;
+                await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+                document.getAnimations().forEach(a => { if (a.animationName in at) { a.pause(); a.currentTime = at[a.animationName]; } });
+            }, { name, at });
+            await phase('shut', { 'hn-unwrap-wiggle': 1720, 'hn-box-pulse': 600 });
+            await shot(tab, `rozbaleni-vrti-${colorScheme}`);
+            await phase('loose', { 'hn-unwrap-loose': 200, 'hn-box-pulse': 600 });
+            await shot(tab, `rozbaleni-masle-${colorScheme}`);
+            await phase('burst', { 'hn-unwrap-gone': 160, 'hn-unwrap-flash': 150, 'hn-unwrap-confetti': 620 });
+            await shot(tab, `rozbaleni-zablesk-${colorScheme}`);
+            await phase('open', {});
+            await unwrapDone(tab);
+            // Klepnutí kamkoli: vrtění rovnou praskne, pak obsah balíčku naráz; Hotovo zavře
+            await tab.evaluate(() => { window.unwrapPhases = []; });
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_B}"]`);
+            await tab.waitForSelector('#nest-unwrap.hn-wrap-narozeniny[data-unwrap="shut"]');
+            await tab.click('#nest-unwrap', { position: { x: 20, y: 20 } });
+            await tab.waitForSelector('#nest-unwrap[data-unwrap="open"] [data-unwrap-open="balicek"]', { timeout: 4000 });
+            assert.deepEqual(await tab.evaluate(() => window.unwrapPhases), ['burst', 'open'], 'bez povolování mašle');
+            await tab.click('#nest-unwrap', { position: { x: 20, y: 20 } });
+            await tab.waitForSelector('#nest-unwrap[data-unwrap-now]');
+            assert.deepEqual(await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile)), ['f', 'vitaminy', 'mak']);
+            await unwrapFits(tab, `rozbalení s pohybem ${colorScheme}: balíček`);
+            await shot(tab, `rozbaleni-balicek-${colorScheme}`);
+            await unwrapDone(tab);
+            await tab.waitForSelector('#dialog-overlay [data-gift-empty]');
+            assert.deepEqual(problems, [], colorScheme);
+            await context.close();
+        });
+    }
 
     // Balíček od Mudrlanta (blok 64): skládačka správce (peříčka, předměty, Překvapení, na Burzu ne) a rozbalení u hráče
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
@@ -665,28 +828,24 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-menu="burza"]');
             await tab.click('#dialog-overlay [data-burza-tab="friends"]');
             await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
-            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_BOX}"] [data-gift-box]`);
-            assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_BOX}"]`), /Balíček od Mudrlanta[^]*Od: Mudrlant[^]*Uvnitř: 74 věcí a 40 peříček[^]*„Na zimu“/);
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_BOX}"][data-gift-wrapped="mudrlant"]`);
+            assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_BOX}"]`), /Dárek od Mudrlanta[^]*Co je uvnitř, uvidíš po rozbalení\.[^]*„Na zimu“/);
+            assert.doesNotMatch(await tab.textContent(`#dialog-overlay [data-gift-item="${G_BOX}"]`), /Uvnitř:/, 'kolik toho je, prozradí až rozbalení');
             await assertFits(tab, `${label}: Dárky, balíček`);
             const before = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             await tab.click(`#dialog-overlay [data-gift-claim="${G_BOX}"]`);
-            // Okno rozbalení: zavřený balíček, Rozbalit, věci a peříčka, věta o proměně na peříčka
-            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="shut"]');
-            assert.equal(await tab.textContent('#dialog-title'), 'Balíček od Mudrlanta');
-            assert.match(await tab.textContent('#dialog-overlay [data-box-unwrap]'), /„Na zimu“/);
-            await assertFits(tab, `${label}: Balíček zavřený`);
-            await shot(tab, `balicek-zavreny-${sfx}`);
-            await tab.click('#dialog-overlay button[data-box-open]:not([aria-label])');
-            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="open"]');
-            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-box-tile]', els => els.map(el => el.dataset.boxTile)), ['f', 'vitaminy', 'brouci', 'lekarnicka']);
-            assert.ok(await tab.$('#dialog-overlay [data-box-changed]'), 'brouci nad zásobu jsou peříčka');
-            await assertFits(tab, `${label}: Balíček otevřený`);
-            await noDots(tab, `${label}: Balíček otevřený`);
+            // Okno rozbalení: zavřený dárek s poznámkou, pak věci a peříčka, věta o proměně na peříčka
+            await tab.waitForSelector('#nest-unwrap [data-unwrap-gift="mudrlant"]');
+            assert.match(await tab.textContent('#nest-unwrap [data-unwrap-head]'), /Dárek od Mudrlanta[^]*„Na zimu“/);
+            await unwrapOpen(tab, 'balicek');
+            assert.deepEqual(await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile)), ['f', 'vitaminy', 'brouci', 'lekarnicka']);
+            assert.ok(await tab.$('#nest-unwrap [data-box-changed]'), 'brouci nad zásobu jsou peříčka');
+            await unwrapFits(tab, `${label}: Balíček otevřený`);
             await shot(tab, `balicek-otevreny-${sfx}`);
             const s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             assert.ok(s.g[`vym|${G_BOX}`], 'zápis pod vym|id');
             assert.equal(Nest.stockOf(Nest.parse(s)).items.vitaminy - (Nest.stockOf(Nest.parse(before)).items.vitaminy || 0), 3);
-            await tab.click('#dialog-overlay [data-box-done]');
+            await unwrapDone(tab);
             await tab.waitForSelector('#dialog-overlay .hn-burza-panel [data-gift-inbox]');
             assert.equal(await tab.$(`#dialog-overlay [data-gift-item="${G_BOX}"]`), null, 'přijatý balíček ze schránky zmizí');
             assert.deepEqual(problems, [], label);
@@ -872,27 +1031,24 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             // Největší balíček od Mudrlanta: 12 druhů věcí, 5 vajec, 5 karet, 3 balíčky karet a peříčka = 26 dlaždic v hustší mřížce
             await tab.click('#dialog-overlay [data-burza-tab="friends"]');
             await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
-            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_MAX}"] [data-gift-box]`);
-            assert.match(await tab.textContent(`#dialog-overlay [data-gift-item="${G_MAX}"]`), /Uvnitř: 24 věcí, 5 vajec, 5 karet, 3 balíčky karet a 40 peříček/);
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_MAX}"][data-gift-wrapped]`);
             await assertFits(tab, `${label}: Dárky, velký balíček`);
             const before = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             await tab.click(`#dialog-overlay [data-gift-claim="${G_MAX}"]`);
-            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="shut"]');
-            await tab.click('#dialog-overlay button[data-box-open]:not([aria-label])');
-            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="open"] [data-box-dense]');
-            const tiles = await tab.$$eval('#dialog-overlay [data-box-tile]', els => els.map(el => el.dataset.boxTile));
+            assert.match(await unwrapOpen(tab, 'balicek'), /Uvnitř bylo[^]*24 věcí, 5 vajec, 5 karet, 3 balíčky karet a 40 peříček/);
+            await tab.waitForSelector('#nest-unwrap [data-box-unwrap="open"] [data-box-dense]');
+            const tiles = await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile));
             assert.equal(tiles.length, 26);
             assert.deepEqual([tiles.filter(x => x === 'egg').length, tiles.filter(x => x === 'card').length, tiles.filter(x => x === 'pack').length], [5, 5, 3]);
-            assert.equal((await tab.textContent('#dialog-overlay [data-box-where]')).trim(), 'Vejce jsou ve skladu, karty jsou ve Sbírce karet, balíčky karet čekají v Hnízdě na otevření a ostatní je v zásobě Hnízda.');
-            await assertFits(tab, `${label}: velký balíček otevřený`);
-            await noDots(tab, `${label}: velký balíček otevřený`);
+            assert.equal((await tab.textContent('#nest-unwrap [data-box-where]')).trim(), 'Vejce jsou ve skladu, karty jsou ve Sbírce karet, balíčky karet čekají v Hnízdě na otevření a ostatní je v zásobě Hnízda.');
+            await unwrapFits(tab, `${label}: velký balíček otevřený`);
             await shot(tab, `balicek-velky-${sfx}`);
             s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             assert.ok(s.g[`vym|${G_MAX}`], 'zápis pod vym|id');
             assert.equal(Object.keys(s.c).length - Object.keys(before.c).length, 5, '5 vajec');
             assert.equal(Object.keys(s.sb || {}).filter(k => !(before.sb || {})[k]).length, 5, '5 karet');
             assert.deepEqual(Object.keys(s.bal).filter(k => Nest.packOrigin(k) === 'dar').sort(), ['liga', 'serie', 'zlata'].map((t, n) => Nest.packGiftKey(t, G_MAX, n)).sort());
-            await tab.click('#dialog-overlay [data-box-done]');
+            await unwrapDone(tab);
             await tab.waitForSelector('#dialog-overlay .hn-burza-panel [data-gift-inbox]');
             assert.deepEqual(problems, [], label);
             await context.close();
@@ -977,22 +1133,18 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click(`#dialog-overlay [data-market-take="${M_SURP}"]`);
             await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_SURP}"]`);
             await tab.click('#dialog-overlay [data-market-yes]');
-            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="shut"]');
+            await tab.waitForSelector('#nest-unwrap [data-unwrap-gift="mudrlant"]');
             assert.equal(lastCall(db, 'nest_market_buy').body.p_rev, 2);
-            assert.equal((await tab.textContent('#dialog-overlay [data-box-head]')).trim(), 'Balíček z Burzy je tvůj');
-            await assertFits(tab, `${label}: Balíček z Burzy zavřený`);
-            await shot(tab, `burza-balicek-zavreny-${sfx}`);
-            await tab.click('#dialog-overlay button[data-box-open]:not([aria-label])');
-            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="open"]');
-            assert.deepEqual((await tab.$$eval('#dialog-overlay [data-box-tile]', els => els.map(el => el.dataset.boxTile))).sort(), ['egg', 'f', 'pack', 'vitaminy']);
-            await assertFits(tab, `${label}: Balíček z Burzy otevřený`);
-            await noDots(tab, `${label}: Balíček z Burzy otevřený`);
+            assert.equal((await tab.textContent('#nest-unwrap-title')).trim(), 'Balíček z Burzy je tvůj');
+            await unwrapOpen(tab, 'balicek');
+            assert.deepEqual((await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile))).sort(), ['egg', 'f', 'pack', 'vitaminy']);
+            await unwrapFits(tab, `${label}: Balíček z Burzy otevřený`);
             await shot(tab, `burza-balicek-otevreny-${sfx}`);
             s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             assert.ok(s.g[`burzak|${M_SURP}`], 'zápis pod burzak|id');
             assert.deepEqual(s.bz[M_SURP], { d: DAY, f: 60 });
             assert.equal(Object.keys(s.bal || {}).filter(k => /^zlata\|burza-/.test(k)).length, 1, 'balíček karet Z Burzy');
-            await tab.click('#dialog-overlay [data-box-done]');
+            await unwrapDone(tab);
             await tab.waitForSelector('#dialog-overlay [data-burza-main]');
             await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_SURP}"]`, { state: 'detached' });
             // Vyhraná dražba (srovnání se serverem při dalším otevření Burzy): rozbalí se jednou, koupené překvapení podruhé nic
@@ -1001,19 +1153,18 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             await tab.click('[data-action="nest-menu"]');
             await tab.click('#dialog-overlay [data-menu="burza"]');
-            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="shut"]');
-            assert.equal((await tab.textContent('#dialog-overlay [data-box-head]')).trim(), 'Vyhraná dražba: balíček je tvůj');
+            await tab.waitForSelector('#nest-unwrap [data-unwrap-gift="mudrlant"]');
+            assert.equal((await tab.textContent('#nest-unwrap-title')).trim(), 'Vyhraná dražba: balíček je tvůj');
             assert.match(await toast(tab, /vyhraná dražba/), /Burza: vyhraná dražba 1\. Vše je v Hnízdě\./);
-            await assertFits(tab, `${label}: Vyhraná dražba, balíček`);
-            await tab.click('#dialog-overlay button[data-box-open]:not([aria-label])');
-            await tab.waitForSelector('#dialog-overlay [data-box-unwrap="open"]');
-            assert.deepEqual((await tab.$$eval('#dialog-overlay [data-box-tile]', els => els.map(el => el.dataset.boxTile))).sort(), ['f', 'vitaminy']);
+            await unwrapOpen(tab, 'balicek');
+            await unwrapFits(tab, `${label}: Vyhraná dražba, balíček`);
+            assert.deepEqual((await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile))).sort(), ['f', 'vitaminy']);
             s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             assert.ok(s.g[`burzak|${M_WON}`]);
             assert.deepEqual([s.bz[M_WON], s.bz[M_SURP]], [{ d: DAY, f: 35 }, { d: DAY, f: 60 }]);
-            await tab.click('#dialog-overlay [data-box-done]');
+            await unwrapDone(tab);
             await tab.waitForSelector('#dialog-overlay [data-burza-main]');
-            assert.equal(await tab.$('#dialog-overlay [data-box-unwrap]'), null, 'jen jedno rozbalení');
+            assert.equal(await tab.$('#nest-unwrap'), null, 'jen jedno rozbalení');
             assert.deepEqual(problems, [], label);
             await context.close();
         });

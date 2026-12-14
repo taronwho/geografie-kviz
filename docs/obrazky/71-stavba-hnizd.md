@@ -88,3 +88,5 @@ Převod (Python, Pillow, NumPy, SciPy):
 - skála: x 282, šířka 516, spodek y 1262 (podíl 0,2611 / 0,4778 / 0,6601).
 
 Výška vychází z poměru stran obrázku etapy.
+
+**Do hry** (`scripts/hnizdo-art.py`): `skala-den|soumrak|noc` a nová `lipa-prazdna`, `skala-prazdna` jako ostatní pozadí (`BACKGROUNDS`, WebP 1080 × 1912 do 250 kB). Etapy `stavba-<místo>-1…6` (`BUILD_STAGES`) jako průhledný WebP v původní velikosti, kvalita od 90 dolů, dokud soubor nemá nejvýš 60 kB (vyšlo 23–52 kB, všechny v kvalitě 90). Okno Stavba hnízda je bere přes `Nest.emptyArt(místo)` a `Nest.stageArt(místo, krok)`. Do předběžné mezipaměti se jako ostatní obrázky Hnízda nepřidávají, uloží se při prvním otevření okna (`sw.js` networkFirst). Složka `icons/hnizdo` má s nimi asi 22,1 MiB, strop v `tests/hnizdo-art.test.js` je proto 23 MiB.

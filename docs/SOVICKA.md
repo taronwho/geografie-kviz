@@ -42,6 +42,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [33. Výměny mezi hráči: dar kamarádovi (6. 12. 2026, za vypínačem)](sovicka/33-vymeny.md)
 - [34. Burza: prodej tvorů jiným hráčům (6. 12. 2026, za vypínačem výměn)](sovicka/34-burza.md)
 - [34b. Dárek a nabídky od Mudrlanta (6. 12. 2026, jen pro správce hry)](sovicka/34b-mudrlant.md)
+- [34c. Rozbalení dárku a vzhled dárku (14. 12. 2026)](sovicka/34c-rozbaleni-darku.md)
 - [35. Kožené album, přeskládání karet a vlastní alba (6. 12. 2026)](sovicka/35-album.md)
 - [36. Prodej v Tržnici (6. 12. 2026, pro všechny, bez serveru)](sovicka/36-trznice-prodej.md)
 - [37. Páry v Sovím lese, adopce, rodokmen a návštěvy rodičů (7. 12. 2026)](sovicka/37-parovani.md)
@@ -56,3 +57,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [46. Tajemná otázka: bez vět vytržených z kontextu (13. 12. 2026, platí od 14. 12.)](sovicka/46-tajemna-otazka-vytrzena-veta.md)
 - [47. Schopnosti k něčemu: parťák, strážce a hravé sovy (13. 12. 2026, schválil hráč)](sovicka/47-schopnosti-k-necemu.md)
 - [48. Hlášky nahoře a bubliny v Hnízdě (14. 12. 2026)](sovicka/48-bubliny-a-hlasky.md)
+- [49. Nákup víc kusů naráz v Tržnici (14. 12. 2026)](sovicka/49-nakup-vic-kusu.md)

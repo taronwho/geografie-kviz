@@ -136,8 +136,10 @@ const backend = async (context, db) => {
                 const p = r.price || {};
                 return (r.mode === 'auction' ? Nest.minBid(r) : (p.f || 0)) <= f.af.f && Object.entries(p.i || {}).every(([k, n]) => (f.af.i[k] || 0) >= n);
             };
-            const all = db.rows.filter(r => (!body.p_cls || r.cls === body.p_cls) && (!f.q || Filtr.rowMatches(Nest, r, f)) && (!f.af || can(r)));
-            return json({ rows: all.slice(body.p_page * db.size, (body.p_page + 1) * db.size), total: all.length, size: db.size });
+            // Od schématu 70 druh nabídky (t) a styly karet (ks) A ZÁROVEŇ a "t": true; db.noKind = databáze se schématem 66 až 69
+            const kind = db.noKind ? null : f;
+            const all = db.rows.filter(r => (!body.p_cls || r.cls === body.p_cls) && Filtr.kindFits(Nest, r, kind) && (!f.q || Filtr.rowMatches(Nest, r, f)) && (!f.af || can(r)));
+            return json({ rows: all.slice(body.p_page * db.size, (body.p_page + 1) * db.size), total: all.length, size: db.size, ...(db.noKind ? {} : { t: true }) });
         }
         if (name === 'nest_market_list') {
             const all = db.rows.filter(r => !body.p_cls || r.cls === body.p_cls);
@@ -483,13 +485,13 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
             await tab.click('[data-action="nest-menu"]');
             await tab.click('#dialog-overlay [data-menu="burza"]');
             await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
-            // Jeden řádek: pole a zaškrtávátko vedle sebe, pod filtrem vzácnosti, nad seznamem
+            // Jeden řádek: pole a zaškrtávátko vedle sebe, pod řadou druhů, nad seznamem
             const row = await tab.$eval('#dialog-overlay [data-market-search]', el => {
                 const r = el.getBoundingClientRect();
                 const q = el.querySelector('[data-market-q]').getBoundingClientRect();
                 const c = el.querySelector('[data-market-afford-label]').getBoundingClientRect();
                 const list = document.querySelector('#dialog-overlay [data-burza-scroll]').getBoundingClientRect();
-                const chips = document.querySelector('#dialog-overlay [data-market-filter]').getBoundingClientRect();
+                const chips = document.querySelector('#dialog-overlay [data-market-kinds]').getBoundingClientRect();
                 return { h: Math.round(r.height), sameLine: Math.abs(q.top + q.height / 2 - (c.top + c.height / 2)) < 2, aboveList: r.bottom <= list.top + 1, belowChips: r.top >= chips.bottom - 1, qw: Math.round(q.width) };
             });
             assert.ok(row.h <= 44 && row.sameLine && row.aboveList && row.belowChips && row.qw >= 120, `${label}: kompaktní řádek (${JSON.stringify(row)})`);
@@ -557,6 +559,160 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
         });
     }
 
+    // Druh a vzácnost (přání hráče 14. 12. 2026: „Nejde tam třeba zadat jenom balíčky a tak. Ať je to přehledné a logické a hlavně
+    // intuitivní.“): řada Vše · Vejce · Tvorové · Karty · Balíčky celými slovy s ikonami, vzácnost jen u vajec, tvorů a karet, druh
+    // A ZÁROVEŇ s hledáním (server p_find.t, blok 70), prázdná řada říká, co je vybrané, a nabídne Ukázat všechny nabídky; Burza si
+    // druh a vzácnost pamatuje, hledání ne
+    const M_CARD = nid(950);
+    const M_PACK = nid(951);
+    const M_BOX = nid(952);
+    const kindDb = () => {
+        const db = newDb();
+        db.rows.push(
+            mrow(M_CARD, { creature: '', kind: 'karta', cls: 'karta', price: { f: 40 }, payload: Nest.mudrlantBuild({ kind: 'karta', sp: 'palena', card: 'zlato', col: 'puvodni' }, ago(2)).payload }),
+            mrow(M_PACK, { creature: '', kind: 'pack', cls: 'karta', seller: 'Mudrlant', system: true, ends_at: null, price: { f: 40 }, payload: { v: 1, p: { t: 'zlata' } } }),
+            mrow(M_BOX, { creature: '', kind: 'balicek', cls: 'balicek', seller: 'Mudrlant', system: true, ends_at: null, rev: 0, price: { f: 50 }, payload: { v: 1, s: 1 } }));
+        return db;
+    };
+    const pressed = (tab) => tab.$$eval('#dialog-overlay [data-market-kind]', els => els.filter(el => el.getAttribute('aria-pressed') === 'true').map(el => el.dataset.marketKind));
+    // Seznam je načtený (bez Načítám nabídky)
+    const settled = (tab) => tab.waitForFunction(() => !document.querySelector('#dialog-overlay [data-gift-loading]') && document.querySelector('#dialog-overlay [data-market-list], #dialog-overlay [data-market-empty]'));
+    const pickKind = async (tab, kind) => {
+        await tab.click(`#dialog-overlay [data-market-kind="${kind}"]`);
+        await tab.waitForFunction((k) => { const b = document.querySelector(`#dialog-overlay [data-market-kind="${k}"]`); return b && b.getAttribute('aria-pressed') === 'true'; }, kind);
+        await settled(tab);
+    };
+    const pickRarity = async (tab, rarity) => {
+        await tab.selectOption('#dialog-overlay [data-market-rarity]', rarity);
+        await tab.waitForFunction((r) => { const sel = document.querySelector('#dialog-overlay [data-market-rarity]'); return sel && sel.value === r && document.querySelector('#dialog-overlay [data-market-search]').dataset.marketRow.endsWith(`|${r}`); }, rarity);
+        await settled(tab);
+    };
+    const emptyText = (tab) => tab.$eval('#dialog-overlay [data-market-empty]', el => el.textContent.trim());
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        const sfx = `${viewport.width}-${colorScheme}`;
+        await t.test(`druh a vzácnost v Nabídkách (${label})`, async () => {
+            const db = kindDb();
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            await openNest(tab);
+            await tab.click('[data-nest-screen="nest"] [data-nest-burza-chip]');
+            await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+            // Řada druhů celými slovy pod záložkami, nad hledáním; Vše bez vzácnosti
+            const row = await tab.evaluate(() => {
+                const q = (sel) => document.querySelector(`#dialog-overlay ${sel}`).getBoundingClientRect();
+                const kinds = [...document.querySelectorAll('#dialog-overlay [data-market-kind]')].map(el => ({ text: el.textContent.trim(), icon: Boolean(el.querySelector('svg')), r: el.getBoundingClientRect() }));
+                const tabs = q('[data-burza-tab="buy"]');
+                const search = q('[data-market-search]');
+                return { texts: kinds.map(k => k.text), icons: kinds.map(k => k.icon), oneLine: kinds.every(k => Math.abs(k.r.top - kinds[0].r.top) < 1 && k.r.height <= 40), below: kinds[0].r.top >= tabs.bottom - 1, above: kinds[0].r.bottom <= search.top + 1, fit: kinds.every(k => k.r.right <= innerWidth && k.r.width >= 36) };
+            });
+            assert.deepEqual(row.texts, ['Vše', 'Vejce', 'Tvorové', 'Karty', 'Balíčky']);
+            assert.deepEqual(row.icons, [false, true, true, true, true], 'ikony jako ve Výměně, Vše bez ikony');
+            assert.ok(row.oneLine && row.below && row.above && row.fit, `${label}: jedna řada pod záložkami (${JSON.stringify(row)})`);
+            assert.deepEqual(await pressed(tab), ['']);
+            assert.equal(await tab.$('#dialog-overlay [data-market-rarity]'), null, 'Vše vzácnost nemá');
+            assert.equal((await items(tab)).length, 6);
+            const fit = await assertFits(tab, `${label}: Vše`);
+            assert.ok(fit.list > 0, `${label}: seznam se posouvá uvnitř (${JSON.stringify(fit)})`);
+            await shot(tab, `druh-vse-${sfx}`);
+
+            // Vejce: jen vejce (server dostal t), vzácnost s nápisem Vzácnost, nápověda v poli podle druhu
+            await pickKind(tab, 'vejce');
+            assert.deepEqual(await items(tab), [M_EGG]);
+            assert.deepEqual(findCalls(db).pop().body.p_find, { t: ['egg'] });
+            assert.equal(await tab.textContent('#dialog-overlay [data-market-rarity-text]'), 'Vzácnost');
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-market-q]', 'placeholder'), 'Hledat', 'krátká nápověda: vedle je vzácnost');
+            const line = await tab.evaluate(() => {
+                const r = (sel) => document.querySelector(`#dialog-overlay ${sel}`).getBoundingClientRect();
+                const q = r('[data-market-q]'); const v = r('[data-market-rarity-label]'); const a = r('[data-market-afford-label]');
+                return { same: Math.abs(q.top - v.top) < 2 && Math.abs(v.top - a.top) < 2, order: q.right <= v.left && v.right <= a.left, qw: Math.round(q.width), right: Math.round(a.right) };
+            });
+            assert.ok(line.same && line.order && line.qw >= 85 && line.right <= viewport.width, `${label}: pole, vzácnost a zaškrtávátko v jedné řadě (${JSON.stringify(line)})`);
+            await assertFits(tab, `${label}: Vejce`);
+            await noDots(tab, `${label}: Vejce`);
+            await shot(tab, `druh-vejce-${sfx}`);
+            // Vzácnost Super vzácné: server p_cls, prázdná řada říká co, nabídne Ukázat všechny nabídky
+            await pickRarity(tab, 'super');
+            assert.equal(db.calls.filter(c => c.name === 'nest_market_find').pop().body.p_cls, 'super');
+            assert.equal(await emptyText(tab), 'Teď nikdo neprodává žádná super vzácná vejce.');
+            assert.equal(await tab.textContent('#dialog-overlay [data-market-rarity-text]'), 'Super vzácné');
+            assert.ok(await tab.$('#dialog-overlay [data-market-reset]'), 'Ukázat všechny nabídky');
+            await assertFits(tab, `${label}: žádná super vzácná vejce`);
+            await noDots(tab, `${label}: prázdná vejce`);
+            await shot(tab, `druh-vejce-super-${sfx}`);
+            // Tvorové: vzácnost zůstane (stejná řada), Karty: vzácnost karty (Základní až Luxusní)
+            await pickKind(tab, 'tvorove');
+            assert.equal(await emptyText(tab), 'Teď nikdo neprodává žádné super vzácné tvory.');
+            assert.deepEqual([findCalls(db).pop().body.p_find.t, findCalls(db).pop().body.p_cls], [['tvor', 'mlady'], 'super']);
+            await pickRarity(tab, '');
+            assert.deepEqual((await items(tab)).sort(), [M_AUC, M_PAL].sort());
+            await pickKind(tab, 'karty');
+            assert.deepEqual(await items(tab), [M_CARD], 'jen karty, ne balíček karet');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-market-rarity] option', els => els.map(el => el.textContent)), ['Všechny vzácnosti', ...Nest.Cards.TIERS.map(x => x.name)]);
+            await pickRarity(tab, 'luxus');
+            assert.equal(await tab.textContent('#dialog-overlay [data-market-rarity-text]'), 'Luxusní');
+            assert.deepEqual(await items(tab), [M_CARD]);
+            assert.ok(findCalls(db).pop().body.p_find.ks.includes('zlato'), 'styly luxusních karet');
+            await pickRarity(tab, 'neuveritelna');
+            // Nejdelší vzácnost se vejde na dva řádky a nezajede pod šipku
+            const rar = await tab.$eval('#dialog-overlay [data-market-rarity-text]', el => ({ text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth, h: el.getBoundingClientRect().height }));
+            assert.ok(rar.text === 'Neuvěřitelně vzácná' && rar.sw <= rar.cw + 1 && rar.h <= 32, `${label}: vzácnost se vejde (${JSON.stringify(rar)})`);
+            assert.equal(await emptyText(tab), 'Teď nikdo neprodává žádné neuvěřitelně vzácné karty.');
+            await assertFits(tab, `${label}: Karty s dlouhou vzácností`);
+            await shot(tab, `druh-karty-${sfx}`);
+            // Balíčky: balíček karet i balíček od Mudrlanta, bez vzácnosti; hledání platí A ZÁROVEŇ s druhem
+            await pickKind(tab, 'balicky');
+            assert.deepEqual((await items(tab)).sort(), [M_PACK, M_BOX].sort());
+            assert.equal(await tab.$('#dialog-overlay [data-market-rarity]'), null);
+            await tab.fill('#dialog-overlay [data-market-q]', 'zlat');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 1);
+            assert.deepEqual(await items(tab), [M_PACK]);
+            const both = findCalls(db).pop().body.p_find;
+            assert.deepEqual([both.q, both.t], [true, ['pack', 'balicek']]);
+            assert.deepEqual(await pressed(tab), ['balicky'], 'hledání druh nezruší');
+            await shot(tab, `druh-balicky-${sfx}`);
+            // Nic neodpovídá: Ukázat všechny nabídky zruší druh, vzácnost i hledání
+            await tab.fill('#dialog-overlay [data-market-q]', 'xyz');
+            await tab.waitForSelector('#dialog-overlay [data-market-empty][data-market-nofind]');
+            assert.equal(await emptyText(tab), 'Hledání nenašlo žádné balíčky.', 'prázdná řada říká, co je vybrané');
+            await assertFits(tab, `${label}: nic neodpovídá`);
+            await tab.click('#dialog-overlay [data-market-reset]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 6 && !document.querySelector('#dialog-overlay [data-gift-loading]'));
+            assert.deepEqual([await pressed(tab), await tab.inputValue('#dialog-overlay [data-market-q]')], [[''], '']);
+            // Burza si druh a vzácnost pamatuje (i po zavření), hledání a Jen co si můžu dovolit ne
+            await pickKind(tab, 'karty');
+            await pickRarity(tab, 'luxus');
+            await tab.fill('#dialog-overlay [data-market-q]', 'pal');
+            await tab.click('#dialog-overlay [data-market-afford-label]');
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            await tab.click('[data-nest-screen="nest"] [data-nest-burza-chip]');
+            await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+            await settled(tab);
+            assert.deepEqual([await pressed(tab), await tab.textContent('#dialog-overlay [data-market-rarity-text]'), await tab.inputValue('#dialog-overlay [data-market-q]'), await tab.isChecked('#dialog-overlay [data-market-afford]')], [['karty'], 'Luxusní', '', false]);
+            assert.deepEqual(await items(tab), [M_CARD]);
+            assert.deepEqual(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.nestBurzaDruh'))), { kind: 'karty', rarity: 'luxus' });
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    await t.test('druh se starší databází (schéma 66 až 69, bez "t": true): filtruje se jen stránka, s poznámkou', async () => {
+        const db = kindDb();
+        db.noKind = true;
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db });
+        await openNest(tab);
+        await tab.click('[data-nest-screen="nest"] [data-nest-burza-chip]');
+        await tab.waitForSelector('#dialog-overlay [data-market="buy"] [data-market-list]');
+        await pickKind(tab, 'vejce');
+        assert.deepEqual(await items(tab), [M_EGG]);
+        assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Filtr platí jen pro tuto stránku\./);
+        await pickKind(tab, 'balicky');
+        assert.deepEqual((await items(tab)).sort(), [M_PACK, M_BOX].sort());
+        await assertFits(tab, 'starší databáze s druhem');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     // Přání hráče 10. 12. 2026: Burza snadno i z Hnízda a z Tržnice (tlačítko v záhlaví vedle Tržnice, resp. peříček), Escape vrátí na obrazovku pod oknem
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
@@ -611,7 +767,7 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
         await tab.fill('#dialog-overlay [data-market-q]', 'vejce');
         await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-market-item]').length === 1);
         assert.deepEqual(await items(tab), [M_EGG]);
-        assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Hledá se jen na této stránce\./);
+        assert.match(await tab.textContent('#dialog-overlay [data-market-foot]'), /Filtr platí jen pro tuto stránku\./);
         assert.deepEqual(db.calls.filter(c => c.name.startsWith('nest_market_find') || c.name === 'nest_market_list').map(c => c.name).slice(-2), ['nest_market_find', 'nest_market_list']);
         await assertFits(tab, 'starší databáze s hledáním');
         assert.deepEqual(problems, []);

@@ -456,7 +456,61 @@
     const isKnownCountry = (country) => Boolean(country) && country !== UNKNOWN_COUNTRY && country !== INTERNATIONAL_WATERS;
 
     // aliases: další názvy a zkratky státu (USA, ČR, Ruská federace…) – zakryjí se také
-    const censorCountry = (text, country, aliases = []) => {
+    // --- Místa uvnitř státu (od PLACES_FROM): u otázky na stát prozradí odpověď i region, velké či hlavní město nebo závislé území
+    // („firma se sídlem ve městě [***] v Kalifornii“ u Applu). Seznam je v data/countries.json (places, scripts/lib/country-places.mjs),
+    // setCountries ho předá sem. Jméno s velkým písmenem ve všech pádech (Kalifornii, Nevadou), malým písmenem jen přídavné jméno
+    // s -sk-/-ck- (kalifornská, bavorský; „nevadí“ zůstane), víceslovné jméno jen celé (Jižní Karolína, v Novém Mexiku; samotné „Jižní“
+    // ani „Nové“ ne), krátké jméno (3–4 písmena: Ohio, Řím, Soul) jen s pádovou koncovkou.
+    // Výběr možností denních módů pro den před PLACES_FROM (composeRound legacyPlaces) se počítá bez míst, ať se dnešní sada nezmění;
+    // text, který hráč uvidí, je už zakrytý celý.
+    const PLACES_FROM = '2026-12-15';
+    let placesByLand = new Map();
+    let legacyPlaces = false;
+    const withLegacyPlaces = (legacy, run) => {
+        if (!legacy || legacyPlaces) return run();
+        legacyPlaces = true;
+        try { return run(); } finally { legacyPlaces = false; }
+    };
+    const placePatterns = new Map();
+    const SHORT_PLACE_ADJECTIVE = '(?:sk|ck|ijsk|ánsk|ansk|ensk|ěnsk)(?:ý|á|é|ého|ém|ému|ou|ých|ým|ými|í)';
+    const PLACE_JOINING = /^(?:a|i|y|e|de|del|do|da|dos|das|du|des|la|le|les|el|al|nad|pod|na|of|the|and|und|am|an|im)$/u;
+    // Kmeny jména (getWordStems) aspoň o třech písmenech, delší první (alternace v regulárním výrazu bere první shodu)
+    const placeStems = (word) => [...new Set([word, ...getWordStems(word)])].filter(stem => stem.length >= 3).sort((a, b) => b.length - a.length);
+    // Slovo s tečkou (D.C., St.) doslova, čárka za slovem (Washington, D.C.) za kmeny
+    const placeWordPattern = (word) => {
+        if (PLACE_JOINING.test(word) || word.includes('.')) return escapeRegExp(word);
+        const bare = word.replace(/,$/u, '');
+        const stems = `(?:${placeStems(bare).map(stem => `${escapeRegExp(stem)}\\p{Ll}*`).join('|')})`;
+        return bare === word ? stems : `${stems},`;
+    };
+    const placePatternsFor = (country) => {
+        if (placePatterns.has(country)) return placePatterns.get(country);
+        const single = [];
+        const short = [];
+        const phrases = [];
+        for (const name of placesByLand.get(country) || []) {
+            const words = name.split(/[\s\-–]+/u).filter(Boolean);
+            if (words.length > 1) phrases.push(words.map(placeWordPattern).join('[\\s\\-–]+'));
+            else if (name.length >= 5) single.push(name);
+            else if (name.length >= 3) short.push(name.length === 4 ? name.replace(/[aeiouyáéěíóúůý]$/iu, '') : name);
+        }
+        const adjectives = single.flatMap(name => placeStems(name).filter(stem => stem.length >= 4).map(stem => escapeRegExp(stem.toLocaleLowerCase('cs'))));
+        // Přídavné jméno od krátkého jména jen s příponou hned za kmenem (římský, brněnský, soulský)
+        const shortAdjectives = short.map(stem => escapeRegExp(stem.toLocaleLowerCase('cs')));
+        const patterns = [
+            phrases.length ? new RegExp(`${NOT_LETTER_BEFORE}(?:${phrases.join('|')})${NOT_LETTER_AFTER}`, 'gu') : null,
+            single.length ? new RegExp(`${NOT_LETTER_BEFORE}(?:${single.map(placeWordPattern).join('|')})${NOT_LETTER_AFTER}`, 'gu') : null,
+            adjectives.length ? new RegExp(`${NOT_LETTER_BEFORE}(?=\\p{Ll}*(?:sk|ck|št|čt))(?:${adjectives.join('|')})\\p{Ll}*${NOT_LETTER_AFTER}`, 'gu') : null,
+            short.length ? new RegExp(`${NOT_LETTER_BEFORE}(?:${short.map(escapeRegExp).join('|')})${SHORT_STEM_ENDINGS}${NOT_LETTER_AFTER}`, 'gu') : null,
+            short.length ? new RegExp(`${NOT_LETTER_BEFORE}(?:${shortAdjectives.join('|')})${SHORT_PLACE_ADJECTIVE}${NOT_LETTER_AFTER}`, 'gu') : null
+        ].filter(Boolean);
+        placePatterns.set(country, patterns);
+        return patterns;
+    };
+    const censorPlaces = (text, country) => placePatternsFor(country).reduce((res, pattern) => res.replace(pattern, '[***]'), text);
+
+    // places = false: jen název státu a obecné vzory, bez míst uvnitř státu (zemepis.js: prozradí stát už název položky?)
+    const censorCountry = (text, country, aliases = [], { places = true } = {}) => {
         let res = stripBrackets(text).replace(/\s{2,}/g, ' ');
         res = res
             .replace(NATIONALITY_PATTERN, '[***]')
@@ -466,7 +520,8 @@
             .replace(REGION_ADJECTIVE_PATTERN, '[***]');
 
         if (!isKnownCountry(country)) return mergeCensored(res);
-        return mergeCensored(censorWords(res, [country, ...aliases].join(', ')));
+        const own = censorWords(res, [country, ...aliases].join(', '));
+        return mergeCensored(places && !legacyPlaces && !legacyMasking ? censorPlaces(own, country) : own);
     };
 
     // Vzorce z Wikipedie ({\displaystyle E=mc^{2}}) jsou v textu nečitelné – i s vnořenými závorkami pryč
@@ -2126,6 +2181,8 @@
     const setCountries = (countries) => {
         registerNames(Object.values(countries || {}).filter(country => country && country.name).map(country => country.name));
         continentByLand = new Map(Object.values(countries || {}).filter(country => country && country.name).map(country => [country.name, country.continent]));
+        placesByLand = new Map(Object.values(countries || {}).filter(country => country && country.name && (country.places || []).length).map(country => [country.name, country.places]));
+        placePatterns.clear();
     };
     // Přídavná jména národností v popisu („český a rakouský dirigent“, „anglická rocková skupina“): když položka nemá zemi
     // v datech, je to záložní zdroj. Kmen přídavného jména → dnešní stát.
@@ -4130,7 +4187,7 @@
     // Wikipedie načetla. Rozlišující údaj (jen zobrazení) se vybírá podle textu, který hráč opravdu vidí.
     const composeRound = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
-        legacyBare = false, legacyAgreement = false, legacyRich = false, legacySupport = false, legacyScant = false, photoReady = false }) => {
+        legacyBare = false, legacyAgreement = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
@@ -4148,8 +4205,9 @@
         const planOf = (source, view = shown, support = false) => planRound({ item, ctx, question, texts: { questionText: source.questionText, moreText: source.moreText, origin: source.origin, bare: Boolean(source.bare) },
             typeLabel: typeLabelOf(), shown: view, special: isSpecial, photoUrl, describeVisual, photoMasks, textPhotos, unique, cluePair: true, support });
         // Možnosti denních módů (stableChoices, stableSwaps) pro den před MASK_RULES_FROM (legacyChoices: app.js podle dne otázky) se
-        // vybírají se zakrýváním jako dřív, aby se dnešní sada nezměnila; text, který hráč uvidí (níže), už se zakryje novými pravidly
-        withLegacyMasking(Boolean(legacyChoices) && (stableChoices || stableSwaps), () => {
+        // vybírají se zakrýváním jako dřív, aby se dnešní sada nezměnila; text, který hráč uvidí (níže), už se zakryje novými pravidly.
+        // Stejně místa uvnitř státu (legacyPlaces: den před PLACES_FROM): možnosti bez nich, zobrazený text s nimi
+        withLegacyMasking(Boolean(legacyChoices) && (stableChoices || stableSwaps), () => withLegacyPlaces(Boolean(legacyPlacePick) && (stableChoices || stableSwaps), () => {
         texts = build(choiceSource);
         for (let attempt = 0; attempt <= 3; attempt++) {
             const seen = [texts.questionText, texts.moreText].filter(Boolean).join(' ');
@@ -4195,7 +4253,7 @@
             }
             trySwap(3);
         }
-        });
+        }));
         texts = build(fetched);
         // Nečitelný úvod kvůli přívlastku nesprávné možnosti (od SCANT_TEXT_FROM): „Magnetické pole“ mezi možnostmi s „Elektrickým vodičem“ –
         // každé „elektrický“ v úvodu zakryté udělalo z vět samé [***] a popis byl krátký popis z Wikidat („Fyzikální veličina.“). Když úvod
@@ -4344,7 +4402,7 @@
         censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, agreementClass, agreementTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
-        composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
+        composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
         setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isNearMiss, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,
         distanceKm, nearness, STATE_STEPS, sharesGroup, eraNearness, personSimilarity, rankBySimilarity, takeDistinct, isNamePart, nameStems, sameNameStem,

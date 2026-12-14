@@ -1,6 +1,6 @@
 // Hnízdo: dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md), část logiky nest.js. Přijetí dárku od Mudrlanta ve schránce
 // (mladý tvor, karta a balíček věcí, vajec, karet a balíčků karet navíc k vejci a dospělému), obsah pro vývojářský formulář správce
-// (balíček karet na Burzu přes nest-balicky.js; skládačka: druh, vejce, barva, růst, jméno,
+// (balíček karet na Burzu přes nest-balicky.js; skládačka: druh, vejce, barva, barva dospělého u vejce a mladého tvora, růst, jméno,
 // styl karty a póza) a obsah tvora, vejce či karty ze zkušebního Hnízda (Poslat do mého účtu, bez údajů o péči). Server obsah přísně
 // ověří (nest_admin_item, blok 60); tady se skládá tak, aby prošel. nest.js volá create(ctx) za částí výměn (nest-vymeny.js), výstupy
 // jsou v API Nest.*. Čistá logika bez DOMu a bez sítě; v Node přes require, v prohlížeči se načte před nest.js.
@@ -11,7 +11,7 @@
     'use strict';
     const {
         Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
+        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
     } = ctx;
     // Druhy obsahu jako na serveru: vejce, dospělý tvor, mladý tvor, karta
     const MUDRLANT_KINDS = ['egg', 'tvor', 'mlady', 'karta'];
@@ -219,7 +219,9 @@
     // ----- Zkušební režim: Poslat do mého účtu. Co jde poslat: tvor či vejce (ref c:<id>), karta ze Sbírky karet (sb:<klíč>)
     // a karta tvora (kr:<id>:<styl>). Obsah bez údajů o péči, místě, darech a burze (server je stejně odebere a neznámé vlastnosti
     // odmítne); dospělému a mladému se dny růstu sečtou do gn, vejce přijde bez růstu. Jméno jde s tvorem, rodné jméno (rn) a zvykání
-    // (nz, oddíl 41) ne: server (nest_admin_item) je nezná, rodné jméno si příjemce doplní ze jména (cleanJmeno). -----
+    // (nz, oddíl 41) ne: server (nest_admin_item) je nezná, rodné jméno si příjemce doplní ze jména (cleanJmeno). Barva dospělého
+    // předem zvolená u vejce či mladého tvora (col, schéma 70) jde s ním, jen když druh je známý a barvu má; karta mladšího tvora
+    // je v původní barvě (barva se ukáže až v dospělosti). -----
     const SEND_DROP = ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'at', 'pe', 'peAt', 'end', 'endDay', 'endCare', 'ps', 'w', 'done', 'sick', 'cured', 'rn', 'nz'];
     const kindOfCreature = (c) => (!c.hatched ? 'egg' : isAdult(c) ? 'tvor' : 'mlady');
     const creatureOk = (c) => Boolean(c) && c.w !== 'memory' && isReadySp(c.sp || 'sycek') && (!c.hatched || Boolean(c.sp));
@@ -248,7 +250,7 @@
             const [, id, s] = text.split(':');
             const c = state.c[id];
             if (!creatureOk(c) || !c.hatched || !c.kr || !(c.kr.s || {})[s]) return { ok: false, reason: 'Tuhle kartu už nemáš.' };
-            return { ok: true, kind: 'karta', payload: { v: 1, k: cardOf(c.sp, s, c.col, c.kr.o) } };
+            return { ok: true, kind: 'karta', payload: { v: 1, k: cardOf(c.sp, s, isAdult(c) ? c.col : '', c.kr.o) } };
         }
         const c = text.startsWith('c:') ? state.c[text.slice(2)] : null;
         if (!creatureOk(c)) return { ok: false, reason: 'Tenhle tvor tu už není.' };
@@ -259,13 +261,16 @@
         out.gn = kind === 'egg' ? 0 : Math.min(1000, growth(c));
         out.grown = []; out.boost = [];
         if (kind === 'egg') out.hatched = '';
-        if (kind !== 'tvor') { delete out.adult; delete out.col; }
+        if (kind !== 'tvor') delete out.adult;
+        if (kind !== 'tvor' && !adultColOk(out.sp || (EGG_SHAPES[out.eg && out.eg.s] || {}).sp, out.col)) delete out.col;
         return { ok: true, kind, payload: { v: 1, c: out } };
     };
 
     // ----- Vývojářský formulář (skládačka obsahu): form = { kind, s (tvar vejce), ec (barva vejce), sp, col (barva tvora či karty),
-    // phase (mladý tvor 1 až 4), name, card (styl karty; '' = podle vzácnosti), pose { e, a } }. Vejce bez druhu se vylíhne podle
-    // tvaru; vylíhnutý tvor dostane vejce podle druhu (super vzácný své vejce, vzácný kropenaté, jinak hladké). -----
+    // ac (barva dospělého u vejce a mladého tvora, schéma 70; '' = náhodná jako dřív), phase (mladý tvor 1 až 4), name, card (styl
+    // karty; '' = podle vzácnosti), pose { e, a } }. Vejce bez druhu se vylíhne podle tvaru; vylíhnutý tvor dostane vejce podle druhu
+    // (super vzácný své vejce, vzácný kropenaté, jinak hladké). Barva dospělého jen u známého druhu, který barvy má (hasColors). -----
+    const adultColOk = (sp, col) => Boolean(sp) && hasColors(sp) && colorsFor(sp).includes(col);
     const shapeFor = (sp) => {
         const own = Object.keys(EGG_SHAPES).filter(s => EGG_SHAPES[s].sp === sp);
         if (own.length) return own.find(s => !EGG_SHAPES[s].season) || own[0];
@@ -281,7 +286,7 @@
         if (kind === 'egg') {
             const s = has(EGG_SHAPES, f.s) ? f.s : 'ovalne-hladke';
             const sp = EGG_SHAPES[s].sp || (isReadySp(f.sp) ? f.sp : '');
-            return { kind, payload: { v: 1, c: { eg: { s, c: eggColor }, ...(sp ? { sp } : {}), got: today } } };
+            return { kind, payload: { v: 1, c: { eg: { s, c: eggColor }, ...(sp ? { sp } : {}), ...(adultColOk(sp, f.ac) ? { col: f.ac } : {}), got: today } } };
         }
         const sp = isReadySp(f.sp) ? f.sp : READY_IDS[0];
         const style = Cards.STYLE_IDS.includes(f.card) ? f.card : '';
@@ -292,6 +297,7 @@
         const c = { eg: { s: shapeFor(sp), c: eggColor }, sp, got: today, hatched: today, gn: kind === 'tvor' ? grow[5] : grow[phase] };
         if (name) c.name = name;
         if (kind === 'tvor' && colorsFor(sp).includes(f.col)) c.col = f.col;
+        if (kind === 'mlady' && adultColOk(sp, f.ac)) c.col = f.ac;
         if (style) {
             const o = Cards.cleanPose(f.pose);
             c.card = style;
@@ -301,7 +307,7 @@
     };
     // Úprava nabídky na Burze (blok 68): skládačka předvyplněná z obsahu vystavené nabídky. Vrací { form (jako pro mudrlantBuild),
     // box (obsah balíčku věcí pro skládačku balíčku, jinak null), surprise } nebo null (obsah, který skládačka neumí). Jméno tvora
-    // zůstane (blok 68: jde s tvorem i na Burzu), mladý tvor dostane fázi podle dnů růstu.
+    // zůstane (blok 68: jde s tvorem i na Burzu), mladý tvor dostane fázi podle dnů růstu. Barva dospělého u vejce a mladého (ac).
     const mudrlantForm = (kind, payload) => {
         if (kind === 'balicek') {
             const box = boxOf(payload);
@@ -317,14 +323,16 @@
         const c = isObject(payload) && isObject(payload.c) ? payload.c : null;
         if (!MUDRLANT_KINDS.includes(kind) || !c || !isObject(c.eg) || !has(EGG_SHAPES, c.eg.s)) return null;
         const ec = has(EGG_COLORS, c.eg.c) ? c.eg.c : 'kremova';
-        if (kind === 'egg') return { form: { kind, s: c.eg.s, ec, sp: isReadySp(c.sp) ? c.sp : '' }, box: null, surprise: false };
+        const egSp = isReadySp(c.sp) ? c.sp : '';
+        const ac = kind !== 'tvor' && adultColOk(egSp || EGG_SHAPES[c.eg.s].sp, c.col) ? c.col : '';
+        if (kind === 'egg') return { form: { kind, s: c.eg.s, ec, sp: egSp, ac }, box: null, surprise: false };
         if (!isReadySp(c.sp)) return null;
         const grow = growOf(c.sp);
         const gn = Number(c.gn) || 0;
         const phase = [4, 3, 2, 1].find(p => gn >= grow[p]) || 1;
         const style = Cards.STYLE_IDS.includes(c.card) ? c.card : '';
         const o = (style && isObject(c.kr) && isObject(c.kr.o)) ? c.kr.o : {};
-        return { form: { kind, sp: c.sp, ec, col: c.col || 'puvodni', phase, name: cleanFormName(c.name), card: style, pose: o.a || o.e || '' }, box: null, surprise: false };
+        return { form: { kind, sp: c.sp, ec, ...(kind === 'tvor' ? { col: c.col || 'puvodni' } : { ac }), phase, name: cleanFormName(c.name), card: style, pose: o.a || o.e || '' }, box: null, surprise: false };
     };
     // Poznámka pro příjemce (či u nabídky pro správce): jeden řádek, nejvýš 200 znaků
     const mudrlantNote = (raw) => String(raw || '').replace(/\s+/g, ' ').trim().slice(0, MUDRLANT_NOTE_MAX);

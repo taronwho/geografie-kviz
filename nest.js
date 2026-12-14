@@ -27,7 +27,7 @@
     // Části logiky po tématech (každá má create(ctx) a volá se níž na místě, kde kód dřív byl; výstupy jsou dál v API Nest.*):
     // karty a sbírka (nest-karty.js), Tržnice (nest-trznice.js), Soví les (nest-les.js), výměny a Burza (nest-vymeny.js),
     // balíčky karet od Mudrlanta (nest-balicky.js), stavba dalších hnízd (nest-stavba.js), páry v lese, rodokmen a návštěvy rodičů
-    // (nest-par.js), upozornění při problému (nest-upozorneni.js), rodné jméno a zvykání na nové jméno (nest-jmeno.js)
+    // (nest-par.js), upozornění při problému (nest-upozorneni.js), rodné jméno a zvykání na nové jméno (nest-jmeno.js), obaly dárků (nest-obaly.js)
     const Karty = typeof module === 'object' && module.exports ? require('./nest-karty.js') : root.MudrlantNestKarty;
     const Trznice = typeof module === 'object' && module.exports ? require('./nest-trznice.js') : root.MudrlantNestTrznice;
     const Les = typeof module === 'object' && module.exports ? require('./nest-les.js') : root.MudrlantNestLes;
@@ -38,6 +38,8 @@
     const Balicky = typeof module === 'object' && module.exports ? require('./nest-balicky.js') : root.MudrlantNestBalicky;
     // Dárek a nabídky od Mudrlanta: přijetí mladého tvora a karty ze schránky, obsah pro formulář správce (nest-mudrlant.js)
     const Mudrlant = typeof module === 'object' && module.exports ? require('./nest-mudrlant.js') : root.MudrlantNestMudrlant;
+    // Obaly dárků od Mudrlanta: seznam, obrázek, obal podle dne (nest-obaly.js, docs/sovicka/34c-rozbaleni-darku.md)
+    const Obaly = typeof module === 'object' && module.exports ? require('./nest-obaly.js') : root.MudrlantNestObaly;
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
     const Par = typeof module === 'object' && module.exports ? require('./nest-par.js') : root.MudrlantNestPar;
     const Upozorneni = typeof module === 'object' && module.exports ? require('./nest-upozorneni.js') : root.MudrlantNestUpozorneni;
@@ -1011,7 +1013,8 @@
         }
         // Postavené etapy hnízd (oddíl 25) spotřebovaly materiál: počítá se z etap, ne po zařízeních, takže stejná etapa postavená
         // na dvou zařízeních se po sloučení nezaplatí dvakrát
-        for (const key of Object.keys(state.bd || {})) for (const [id, n] of Object.entries(stageNeed(key))) items[id] = (items[id] || 0) - n;
+        // (poloviční klíč „místo|ka“ prvního kroku etapy vedle hraničního „místo|k“ nestojí nic, stageNeed)
+        for (const key of Object.keys(state.bd || {})) for (const [id, n] of Object.entries(stageNeed(key, state.bd))) items[id] = (items[id] || 0) - n;
         // Oddíl 34: zaplacené koupě na burze (jedna platba pod id nabídky, i po sloučení zařízení) a blokované příhozy v dražbách,
         // ve kterých hráč vede (dokud se z nich nestane platba)
         for (const pay of Object.values(state.bz || {})) {
@@ -1146,6 +1149,11 @@
     const formsOf = (sp) => Object.keys(OWL_FORMS[sp] || {}).filter(id => id !== 'puvodni');
     const colorsFor = (sp) => (isPaintSp(sp) ? COLOR_IDS.filter(id => ['bezne', 'vzacne', 'trpytiva'].includes(COLORS[id].tier) && (!COLORS[id].owl || id === 'mesicni') && colorReady(id, sp))
         : isOwlSp(sp) ? ['puvodni', ...formsOf(sp), 'mesicni'] : hasColors(sp) ? COLOR_IDS.filter(id => !COLORS[id].owl && colorReady(id, sp)) : ['puvodni']);
+    // Barva dospělého předem zvolená u vejce či mladého tvora (dárek a nabídka od Mudrlanta, oddíl 34b): přebije losování i pamlsky,
+    // ukáže se ale až v dospělosti (album, karta a vzácnost karty ji do té doby neznají, nádech od mláděte k ní míří). '' = žádná
+    // Bere i surový obsah dárku či nabídky (payload.c bez seznamů grown a boost), proto se fáze počítá z doplněné kopie
+    const presetCol = (c) => (c && c.col && has(COLORS, c.col) && hasColors(c.sp || (EGG_SHAPES[c.eg && c.eg.s] || {}).sp)
+        && !isAdult({ ...c, gn: Number(c.gn) || 0, grown: Array.isArray(c.grown) ? c.grown : [], boost: Array.isArray(c.boost) ? c.boost : [] }) ? c.col : '');
     // Pamlsek, který barvu tvora opravdu postrčí: super tvorovi každý barevný, sově jen ten, který táhne k některé její formě
     const treatWorks = (itemId, sp) => {
         const item = ITEMS[itemId];
@@ -1161,6 +1169,8 @@
         if (!c || !c.hatched || !hasColors(c.sp)) return 'Barevný pamlsek, téhle sově jen chutná.';
         if (!treatWorks(itemId, c.sp)) return isBirdSp(c.sp) ? `Tenhle ${SPECIES[c.sp].short.toLowerCase()} barevné formy nemá, pamlsek mu jen chutná.` : isOwlSp(c.sp) ? (formsOf(c.sp).length ? 'Barvu téhle sovy nepostrčí, jen jí chutná.' : 'Tahle sova barevné formy nemá, pamlsek jí jen chutná.') : 'Barevný pamlsek, teď jen chutná.';
         if (!TREAT_PHASES.includes(phaseOf(c))) return phaseOf(c) < 2 ? 'Barvu postrčí až mláděti. Teď jen chutná.' : 'Barva je ustálená, teď jen chutná.';
+        // Barvu dospělého předem zvolil Mudrlant (oddíl 34b, presetCol): pamlsek ji nezmění
+        if (presetCol(c)) return 'Barvu už vybral Mudrlant, teď jen chutná.';
         if (!isOwlSp(c.sp)) return item.note;
         if (isPaintSp(c.sp)) return `${item.note.replace(/\.$/, '')}, pohádková barva jen ve hře.`;
         const forms = Object.keys(item.tone).flatMap(tone => OWL_TONE[tone] || []).filter(id => has(OWL_FORMS[c.sp], id));
@@ -1226,7 +1236,8 @@
     // podle objektu tvora, neukládá se), takže lookOf a colorInfo stačí tvor sám. Tvor bez zapsaného osudu (jiná kopie stavu) se
     // chová jako dřív: nádech běžné barvy, ke které se kloní.
     const FATES = new WeakMap();
-    const fateOf = (c) => (c && typeof c === 'object' && FATES.has(c) ? FATES.get(c) : '');
+    // Předem zvolená barva dospělého (presetCol, oddíl 34b) je osud sama, i když noteFates ještě neproběhlo
+    const fateOf = (c) => presetCol(c) || (c && typeof c === 'object' && FATES.has(c) ? FATES.get(c) : '');
     const noteFates = (state) => {
         if (!state || !isObject(state.c) || !state.seed) return state;
         for (const [id, c] of Object.entries(state.c)) if (c && c.hatched && hasColors(c.sp)) FATES.set(c, c.col || rollColor(state.seed, id, c));
@@ -1243,6 +1254,9 @@
         const fate = fateOf(c);
         // Sova (oddíl 27): nádech formy, ke které míří (osud); k Měsíční jen zajiskření, bez zapsaného osudu původní
         if (isOwlSp(c.sp) && !isPaintSp(c.sp)) return fate && COLORS[fate].tier === 'forma' ? fate : 'puvodni';
+        // Předem zvolená barva (presetCol): běžná a vzácná dají nádech rovnou k ní, třpytivá a vzor jen zajiskří; pamlsky nic nezmění
+        const set = presetCol(c);
+        if (set) return ['bezne', 'vzacne'].includes(COLORS[set].tier) ? set : 'puvodni';
         return fate && COLORS[fate] && COLORS[fate].tier === 'vzacne' ? fate : leanOf(c);
     };
     // Míří tvor k třpytivé barvě či vzoru? (jen mladší od mláděte: občas tajemně zajiskří, nic víc neprozradí)
@@ -1260,7 +1274,9 @@
         return col === 'puvodni' ? sp : `${sp}~${col}`;
     };
     const parseLook = (look) => { const [sp, col, omen] = String(look).split('~'); return { sp, col: col && has(COLORS, col) ? col : '', omen: omen === 'jiskra' }; };
-    // Co o barvě říct v info o tvorovi: { col, name, tier, text, lean } (text tajemně naznačí, kam to směřuje)
+    // Co o barvě říct v info o tvorovi: { col, name, tier, text, lean } (text tajemně naznačí, kam to směřuje). Předem zvolenou barvu
+    // (presetCol) neprozradí, jen řekne, že ji pamlsky nezmění
+    const SET_TEXT = 'Barvu vybral Mudrlant, pamlsky ji nezmění.';
     const colorInfo = (c) => {
         if (!c || !c.hatched || !hasColors(c.sp)) return null;
         const phase = phaseOf(c);
@@ -1277,12 +1293,14 @@
             const kind = isBirdSp(c.sp) ? 'ptáka' : 'sovy';
             let text;
             if (!formsOf(c.sp).length) text = phase <= 1 ? `Tenhle druh ${kind} barevné formy nemá. Kdo ví, co přinese dospělost.` : `Tenhle druh ${kind} barevné formy nemá.`;
-            else if (phase <= 1) text = 'Barevnou formu prozradí až dospělost. Od mláděte ji můžou trochu postrčit barevné pamlsky.';
+            else if (phase <= 1) text = presetCol(c) ? 'Barevnou formu vybral Mudrlant a prozradí ji až dospělost. Pamlsky ji nezmění.' : 'Barevnou formu prozradí až dospělost. Od mláděte ji můžou trochu postrčit barevné pamlsky.';
             else if (look !== 'puvodni') text = `${phase < 4 ? 'Už má jemný nádech' : 'Pomalu se barví'} ${COLORS[look].lean}. Forma se ustálí v dospělosti.`;
             else text = 'Zatím drží svou původní barvu. Forma se ustálí v dospělosti.';
             return { col: '', name: '', tier: '', text: text + omen, lean: look !== 'puvodni' ? look : '', fact: '' };
         }
-        const lean = leanOf(c);
+        // Předem zvolená barva: nádech i text míří k ní (jako colorOf; vzácná a třpytivá dál tajemně)
+        const set = presetCol(c);
+        const lean = set ? (COLORS[set].tier === 'bezne' ? set : 'puvodni') : leanOf(c);
         const treats = Object.keys(c.tr || {}).length;
         // Oddíl 26: nádech je vidět už od mláděte; míří-li ke vzácné barvě, text jen naznačí zvláštní nádech, k třpytivé či vzoru
         // přidá větu „Něco se v něm chystá.“ (nic přesně neprozradí)
@@ -1290,8 +1308,10 @@
         const rare = phase >= 2 && fate && COLORS[fate] && COLORS[fate].tier === 'vzacne';
         const omen = omenOf(c) ? ` Něco se v ${isMasc(c) ? 'něm' : 'ní'} chystá.` : '';
         let text;
-        if (phase <= 1) text = 'Barvu prozradí až dospělost. Od mláděte ji můžou postrčit barevné pamlsky.';
+        if (phase <= 1) text = set ? 'Barvu vybral Mudrlant a prozradí ji až dospělost. Pamlsky ji nezmění.' : 'Barvu prozradí až dospělost. Od mláděte ji můžou postrčit barevné pamlsky.';
+        else if (rare && set) text = `${phase < 4 ? 'Barva se teprve ukáže. Má zvláštní jemný nádech.' : 'Barví se do zvláštního odstínu.'} ${SET_TEXT}`;
         else if (rare) text = phase < 4 ? 'Barva se teprve ukáže. Má zvláštní jemný nádech, kdo ví, co z něj bude.' : 'Barví se do zvláštního odstínu. Ustálí se v dospělosti.';
+        else if (set) text = `${lean === 'puvodni' ? (phase < 4 ? 'Barva se teprve ukáže.' : 'Zatím drží svou původní barvu.') : `${phase < 4 ? 'Už má jemný nádech' : 'Pomalu se barví'} ${COLORS[lean].lean}.`} ${SET_TEXT}`;
         else if (phase < 4) text = lean !== 'puvodni' ? `Barva se teprve ukáže. Už má jemný nádech, možná se zbarví ${COLORS[lean].lean}.` : 'Barva se teprve ukáže. Postrčit ji můžou barevné pamlsky.';
         else text = lean === 'puvodni' ? 'Zatím drží svou původní barvu. Kdo ví, třeba se v dospělosti zatřpytí…' : `Pomalu se barví ${COLORS[lean].lean}. Ustálí se v dospělosti, vzácná barva ale může všechno změnit.`;
         return { col: '', name: '', tier: '', text: paint + text + omen, lean: rare ? '' : lean, fact: '' };
@@ -1323,7 +1343,8 @@
             if (!c.hatched || !c.sp) continue;
             put(c.sp, c.hatched);
             if (!hasColors(c.sp)) put(`${c.sp}|puvodni`, c.hatched);
-            else if (phaseOf(c) >= 5 || c.col) put(`${c.sp}|${c.col || 'puvodni'}`, c.adult || c.hatched);
+            // Barva až v dospělosti: předem zvolená barva vejce či mladého tvora (presetCol) se do alba nepočítá dřív
+            else if (phaseOf(c) >= 5) put(`${c.sp}|${c.col || 'puvodni'}`, c.adult || c.hatched);
         }
         return out;
     };
@@ -2035,8 +2056,8 @@
 
     // Tržnice: zboží, nákup, vejce ze skladu, předání tvora a prodej předmětů (docs/SOVICKA.md oddíly 17 a 36; nest-trznice.js)
     const {
-        MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, canSell, decoPlaced, inSeason, itemSellPrice, marketEggs,
-        marketItems, moveToNest, sell, sellItem, sellList, sellPrice
+        BUY_MAX, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, decoPlaced, inSeason, itemSellPrice,
+        marketEggs, marketItems, moveToNest, sell, sellItem, sellList, sellPrice
     } = Trznice.create({
         addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, isMasc, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
@@ -2095,8 +2116,10 @@
         giftRowView, mudrlantBuild, mudrlantForm, mudrlantItem, mudrlantItems, mudrlantNote
     } = Mudrlant.create({
         Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
+        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
     });
+    // Obaly dárků od Mudrlanta a obal podle dne (docs/sovicka/34c-rozbaleni-darku.md; nest-obaly.js)
+    const { WRAPS, WRAP_IDS, WRAP_DEFAULT, cleanWrap, wrapArt, wrapForDay } = Obaly.create({ addDays, easter, has, isDay });
     // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
     const {
         EGG_EVERY, INHERIT, INHERIT_SHINY, PAIR_COURT, PAIR_POUTO, PAIR_SAME, PAIR_SPREAD, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, cleanPar,
@@ -2583,16 +2606,25 @@
         const result = id ? bringHome(input, id, today, now, place) : fail(input, place === 'krmitko' ? 'V lese není Vánoční tvor.' : 'Soví les je prázdný.');
         return result.ok ? devDone(result.state, today, now) : result;
     };
-    // Stavba (oddíl 25): postavit rozestavěné hnízdo celé hned (všechny zbylé etapy bez materiálu), nebo ho zbourat ('' = poslední
-    // postavené), ať jde vyzkoušet víc hnízd i stavba od začátku; tvor ze zbouraného hnízda uhne (resolveNest), nic se neztratí
+    // Stavba (oddíl 25): postavit rozestavěné hnízdo celé hned (všechny zbylé kroky bez materiálu), nebo ho zbourat ('' = poslední
+    // postavené), ať jde vyzkoušet víc hnízd i stavba od začátku; tvor ze zbouraného hnízda uhne (resolveNest), nic se neztratí.
+    // Hnízdo stojí s hraničními klíči „místo|1“ až „místo|3“; poloviční klíče „místo|ka“ vedle nich nic nestojí, proto zůstanou.
     const devBuild = (input, today, now = Date.now()) => {
         const site = buildSite(input);
         if (!site) return fail(input, 'Všechna hnízda už stojí.');
         const state = clone(input);
-        const bd = { ...(state.bd || {}) };
-        for (let n = 1; n <= STAGE_COUNT; n++) bd[`${site}|${n}`] = bd[`${site}|${n}`] || today;
-        // Materiál za etapy dostane zkouška zdarma: stejný počet se připíše vývojářskou odměnou, ať zůstatek nespadne pod nulu
-        for (let n = stagesDone(state, site) + 1; n <= STAGE_COUNT; n++) state.g[`dev|stavba|${site}|${n}`] = { d: today, i: { ...STAGES[site][n - 1].need } };
+        const before = state.bd || {};
+        const bd = { ...before };
+        for (let k = 1; k <= STAGE_COUNT / 2; k++) {
+            const key = `${site}|${k}`;
+            if (bd[key]) continue;
+            bd[key] = today;
+            // Materiál za kroky dostane zkouška zdarma: co etapa stojí navíc proti tomu, co už je zaplacené (poloviční klíč), se připíše
+            // vývojářskou odměnou, ať zůstatek nespadne pod nulu
+            const paid = before[`${key}a`] ? stageNeed(`${key}a`, before) : {};
+            const add = Object.fromEntries(Object.entries(stageNeed(key)).map(([id, n]) => [id, n - (paid[id] || 0)]).filter(([, n]) => n > 0));
+            if (Object.keys(add).length) state.g[`dev|stavba|${site}|${k}`] = { d: today, i: add };
+        }
         state.bd = bd;
         return devDone(state, today, now);
     };
@@ -2600,7 +2632,7 @@
         const site = [...SITES].reverse().find(p => stagesDone(input, p) > 0);
         if (!site) return fail(input, 'Žádné hnízdo se nestaví.');
         const state = clone(input);
-        for (let n = 1; n <= STAGE_COUNT; n++) { delete state.bd[`${site}|${n}`]; delete state.g[`dev|stavba|${site}|${n}`]; }
+        for (let k = 1; k <= STAGE_COUNT / 2; k++) { delete state.bd[`${site}|${k}`]; delete state.bd[`${site}|${k}a`]; delete state.g[`dev|stavba|${site}|${k}`]; }
         if (!Object.keys(state.bd).length) delete state.bd;
         return devDone(state, today, now);
     };
@@ -3572,7 +3604,7 @@
     // Stavba dalších hnízd (docs/SOVICKA.md oddíl 25; nest-stavba.js)
     const {
         MATERIALS, MAT_DAY_CAP, MAT_ODDS, MAT_SOURCE_CAP, SITE_INFO, STAGES, STAGE_COUNT, addMats, buildInfo, buildSite, buildStage, building,
-        builtNests, careMats, cleanBuild, freeHome, matPick, matsOn, matsToday, siteBuilt, stageNeed, stagesDone
+        builtNests, careMats, cleanBuild, freeHome, matPick, matsOn, matsToday, siteBuilt, stageNeed, stagesDone, stepKey
     } = Stavba.create({
         balance, clone, ensureDevice, ensureSeed, fail, grant, has, homeId, isDay, isObject, NESTS, pickWeighted, rand, SITES, started
     });
@@ -3661,6 +3693,10 @@
     // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
     // (oddíl 25: lípa u potoka lipa-*, skalní výklenek skala-*)
     const sceneArt = (place, tod) => `${ART}/${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : 'hnizdo'}-${tod}.webp`;
+    // Okno Stavba hnízda (oddíl 25, obrázky docs/OBRAZKY.md oddíl 71): prázdné místo bez hnízda (jen den) a hnízdo po n-tém kroku
+    // stavby (průhledné, všech šest kroků místa ve stejném rámečku)
+    const emptyArt = (site) => `${ART}/${site}-prazdna.webp`;
+    const stageArt = (site, n) => `${ART}/stavba-${site}-${n}.webp`;
 
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
@@ -3673,7 +3709,7 @@
         JMENO_DNY, cancelRename, nameInfo, devNameNow,
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
-        sitInfo, startSit, endSit, marketEggs, buyItem, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
+        sitInfo, startSit, endSit, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isBirdSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
@@ -3681,12 +3717,12 @@
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
         PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
-        HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,
+        HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
-        homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, MAT_SOURCE_CAP,
+        homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, growStep, markGrown, album, albumKeys, maskArt,
+        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
@@ -3724,6 +3760,8 @@
         marketHistoryLocal, arrive, marketable,
         // Oddíl 34b: dárek a nabídky od Mudrlanta (schránka: mladý tvor a karta; formulář správce a zkušební režim)
         MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote,
+        // Oddíl 34c: obaly dárků od Mudrlanta
+        WRAPS, WRAP_IDS, WRAP_DEFAULT, cleanWrap, wrapArt, wrapForDay,
         BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, boxBuild, boxOf, boxSurprise, boxText, cleanBox, giftBoxIn,
         // Oddíl 34b, blok 67: balíček karet od Mudrlanta na Burze, vejce, karty a balíčky karet v dárku Balíček, šance v balíčku
         BOX_CARD_MAX, BOX_EGG_MAX, BOX_PACK_MAX, boxCardKey, PACK_KIND, PACK_TYPES, PACK_TYPE_NAMES, isPackType, packBuild, packGiftKey, packMarketIn,

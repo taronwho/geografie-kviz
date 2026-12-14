@@ -175,7 +175,8 @@ test('Hnízdo oddíl 43: k čemu je věc v Zásobě, posilovače v Tržnici', { 
             await tab.click('[data-market-cat="leky"] [data-action="nest-buy"][data-item="vitaminy"]');
             await tab.waitForSelector('#dialog-overlay [data-buy-yes]');
             assert.equal(await tab.textContent('#dialog-title'), 'Koupit: Vitamíny?');
-            assert.match(await tab.textContent('#dialog-overlay [data-buy-yes]'), /Koupit za 80/);
+            // Na víc kusů jsou peříčka: krokovač (oddíl 49) a tlačítko Koupit 1 za 80, jinak Koupit za 80
+            assert.match(await tab.textContent('#dialog-overlay [data-buy-yes]'), Nest.buyLimit(s1, 'vitaminy', DAY).max > 1 ? /Koupit 1 za 80/ : /Koupit za 80/);
             await assertFits(tab, `${label}: Koupit vitamíny`);
             await tab.click('#dialog-overlay [data-buy-yes]');
             await closed(tab);

@@ -187,7 +187,10 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
             ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, hatched: today } }, /hatched musí být prázdné/],
             ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, gn: 3 } }, /Vejce ještě neroste/],
             ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', col: 'duhova' } }, /Barva duhova u druhu kalous není/],
-            ['mlady', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', col: 'mesicni' } }, /jen dospělý/],
+            // Blok 70: barva dospělého u vejce a mladého jen barva druhu, vejce jen se známým druhem
+            ['mlady', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', col: 'duhova' } }, /Barva duhova u druhu kalous není/],
+            ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, col: 'mesicni' } }, /jen se známým druhem/],
+            ['egg', { v: 1, c: { eg: { s: 'supinate' }, col: 'mesicni' } }, /Barva mesicni u druhu dracek není/],
             ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, got: '2999-01-01' } }, /got: den/],
             ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, got: '2026-02-30' } }, /got: den/],
             ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', got: '2026-11-02', hatched: '2026-11-01' } }, /hatched: den/],
@@ -809,6 +812,64 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         ok(edit(id(1), { id: keep.id, rev: 0, kind: 'balicek', payload: Nest.boxBuild({ f: 6, e: [fenixEgg] }, true).payload, price: { f: 26 } }));
     });
 
+    await t.test('barva dospělého u vejce a mladého tvora (blok 70): server ji přijme, karta tvora ji nese až v dospělosti', () => {
+        const need = /const REQUIRED_SCHEMA = (\d+);/.exec(require('node:fs').readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1];
+        assert.ok(Number(need) >= 70, 'barva dospělého je od schématu 70');
+        assert.equal(q('select schema_version()'), need);
+        // Skládačka z okna Od Mudrlanta: každý hotový druh s barvami, vejce i mladý
+        for (const sp of Nest.SPECIES_IDS.filter(Nest.isReadySp)) {
+            const ac = Nest.colorsFor(sp).at(-1);
+            const shape = Object.keys(Nest.EGG_SHAPES).find(x => Nest.EGG_SHAPES[x].sp === sp) || 'ovalne-hladke';
+            const e = item('egg', Nest.mudrlantBuild({ kind: 'egg', s: shape, ec: 'modra', sp: Nest.EGG_SHAPES[shape].sp ? '' : sp, ac }, today).payload);
+            assert.deepEqual([e.error, e.payload.c.sp, e.payload.c.col], [undefined, sp, ac], `${sp} vejce`);
+            const y = item('mlady', Nest.mudrlantBuild({ kind: 'mlady', sp, phase: 2, ac }, today).payload);
+            assert.deepEqual([y.error, y.payload.c.col], [undefined, ac], `${sp} mladý`);
+            assert.equal(Nest.giftCreature(y.payload, true).col, ac, 'aplikace barvu přijme');
+        }
+        // Dárek s barvou dojde a v aplikaci je to vejce s barvou do dospělosti
+        const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', ec: 'kremova', ac: 'kostliva' }, today).payload;
+        const sent = json(grant(id(1), id(2), 'egg', egg));
+        const row = inbox(id(2)).in.find(g => g.id === sent.id);
+        assert.equal(Nest.giftRowView(row).c.col, 'kostliva');
+        assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${sent.id}')`)).status, 'cancelled');
+        // Karta mladého tvora z Hnízda v účtu: barvu ještě nemá (nest_grown_col), dospělý ano
+        const kr = { s: { list: '2026-11-20', zlato: '2026-11-21' } };
+        const young = { eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: '2026-11-01', hatched: '2026-11-03', gn: 30, grown: [], boost: [], col: 'kostliva', w: 'nest', kr };
+        nest(id(6), { base: { f: 0 }, c: { mlady: young, dospely: { ...young, gn: 60, grown: Array.from({ length: 10 }, (_, i) => Nest.addDays('2026-11-01', i)), adult: '2026-11-20', w: 'forest' } } });
+        assert.equal(q(`select coalesce(nest_grown_col(${lit(young)}), 'nic')`), 'nic');
+        assert.equal(q(`select nest_grown_col(${lit({ ...young, gn: 70 })})`), 'kostliva');
+        assert.equal(q(`select coalesce(nest_grown_col(${lit({ ...young, sp: 'hyl', gn: 22 })}), 'nic')`), 'kostliva', 'práh druhu (hýl 22)');
+        assert.deepEqual(JSON.parse(q(`select nest_market_card('${id(6)}', '{"c": "mlady", "s": "list"}')`)).payload.k, { sp: 'dracek', s: 'list' });
+        assert.deepEqual(JSON.parse(q(`select nest_market_card('${id(6)}', '{"c": "dospely", "s": "list"}')`)).payload.k, { sp: 'dracek', s: 'list', c: 'kostliva' });
+        assert.deepEqual(JSON.parse(q(`select nest_card_item('${id(6)}', 'kr:mlady:list')`)).payload, { v: 1, sp: 'dracek', s: 'list' });
+        assert.deepEqual(JSON.parse(q(`select nest_card_item('${id(6)}', 'kr:dospely:list')`)).payload, { v: 1, sp: 'dracek', s: 'list', c: 'kostliva' });
+        denied(as(id(6), `select nest_grown_col('{}')`), /permission denied/);
+    });
+
+    await t.test('vzhled dárku (blok 70): seznam obalů jako nest-obaly.js, obal u dárku a ve schránce, neznámý obal server odmítne', () => {
+        assert.deepEqual(JSON.parse(q('select to_jsonb(nest_admin_wraps())')), Nest.WRAP_IDS);
+        // Starší aplikace (4 parametry): Obyčejný obal
+        const plain = json(grant(id(1), id(2), 'egg', vejce, 'Bez obalu'));
+        assert.equal(plain.wrap, 'mudrlant');
+        // Každý obal projde a schránka ho vrátí
+        const sent = Nest.WRAP_IDS.map(w => json(as(id(1), `select dev_nest_grant(${str(id(2))}, 'egg', ${lit(vejce)}, 'Obal', ${str(w)});`)));
+        assert.deepEqual(sent.map(g => g.wrap), Nest.WRAP_IDS);
+        const rows = inbox(id(2)).in;
+        assert.deepEqual(sent.map(g => rows.find(r => r.id === g.id).wrap), Nest.WRAP_IDS);
+        assert.equal(rows.find(r => r.id === plain.id).wrap, 'mudrlant');
+        // Prázdný obal = Obyčejný; neznámý odmítne a nic nepošle; hráč bez dev_admins nic nepošle
+        assert.equal(json(as(id(1), `select dev_nest_grant(${str(id(2))}, 'egg', ${lit(vejce)}, null, '');`)).wrap, 'mudrlant');
+        const count = q('select count(*) from nest_admin_grants');
+        denied(as(id(1), `select dev_nest_grant(${str(id(2))}, 'egg', ${lit(vejce)}, null, 'podzim');`), /Neznámý vzhled dárku \(podzim\)/);
+        denied(as(id(6), `select dev_nest_grant(${str(id(2))}, 'egg', ${lit(vejce)}, null, 'vanoce');`), /dev_admins/);
+        assert.equal(q('select count(*) from nest_admin_grants'), count);
+        denied(psql(dbName, `update nest_admin_grants set wrap = 'Vánoce' where id = '${plain.id}'`), /nest_admin_grants_wrap/);
+        denied(as(id(6), 'select nest_admin_wraps()'), /permission denied/);
+        // Úklid: dárky na zkoušku zpátky (limit nevyzvednutých)
+        for (const g of [plain, ...sent]) assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${g.id}')`)).status, 'cancelled');
+        q(`delete from nest_admin_grants where to_id = '${id(2)}' and note in ('Obal', '') and status = 'sent'`);
+    });
+
     await t.test('schéma jde spustit znovu: dárky i nabídky Mudrlanta zůstanou, burza hráčů běží dál', () => {
         // Živá pevná cena ze starší verze (s platností) přijde po spuštění schématu o časové omezení (blok 63), propadlá zůstane propadlá
         const old = json(offer(id(1), 'egg', vejce, { f: 15 }));
@@ -855,8 +916,13 @@ test('social.js: dárek a nabídky od Mudrlanta', async () => {
         reply = () => [200, { id: GID, key: 'mudrlant-abc', creature: 'mudrlant-abc', kind: 'karta', status: 'sent', from: 'Mudrlant', from_id: null, system: true,
             note: 'Vítej', young: false, to: 'Hráč 2', to_id: id(2), payload: karta }];
         const g = await Social.devNestGrant({ to: id(2), kind: 'karta', payload: karta, note: '  Vítej\n v Hnízdě ' });
-        assert.deepEqual(calls.pop(), { name: 'dev_nest_grant', body: { p_to: id(2), p_kind: 'karta', p_payload: karta, p_note: 'Vítej v Hnízdě' } });
-        assert.deepEqual([g.id, g.kind, g.from, g.system, g.note, 'young' in g], [GID, 'karta', 'Mudrlant', true, 'Vítej', false]);
+        assert.deepEqual(calls.pop(), { name: 'dev_nest_grant', body: { p_to: id(2), p_kind: 'karta', p_payload: karta, p_note: 'Vítej v Hnízdě', p_wrap: 'mudrlant' } });
+        assert.deepEqual([g.id, g.kind, g.from, g.system, g.note, 'young' in g, g.wrap], [GID, 'karta', 'Mudrlant', true, 'Vítej', false, 'mudrlant']);
+        // Vzhled dárku (blok 70): obal jde na server, nesmyslný tvar jako Obyčejný
+        await Social.devNestGrant({ to: id(2), kind: 'karta', payload: karta, wrap: 'vanoce' });
+        assert.equal(calls.pop().body.p_wrap, 'vanoce');
+        await Social.devNestGrant({ to: id(2), kind: 'karta', payload: karta, wrap: 'Vánoce!' });
+        assert.equal(calls.pop().body.p_wrap, 'mudrlant');
         await assert.rejects(Social.devNestGrant({ to: id(2), kind: 'drak', payload: karta }), /Neplatný obsah/);
         await assert.rejects(Social.devNestGrant({ to: 'x y', kind: 'egg', payload: vejce }), /Neplatný hráč/);
         assert.equal(calls.length, 0, 'neplatný vstup na server nejde');
@@ -885,10 +951,10 @@ test('social.js: dárek a nabídky od Mudrlanta', async () => {
         assert.deepEqual([view.grants[0].status, view.grants[0].admin, view.offers[0].status, view.offers[0].buyer, view.offers[0].note, view.today_offers, view.limits.offers_open],
             ['cancelled', 'Hráč 1', 'sold', 'Hráč 3', 'x', 2, 200]);
         // Schránka: dárek od Mudrlanta si nese system a poznámku, dárek od přítele ne
-        reply = () => [200, { in: [{ id: GID, kind: 'mlady', status: 'sent', from: 'Mudrlant', system: true, note: 'Ahoj', young: true, payload: mlady },
-            { id: GID.replace('1111', '2222'), kind: 'egg', status: 'sent', from: 'Kamarád', from_id: id(4), payload: vejce }], got: [], out: [], back: [], today: 0, limit: 3 }];
+        reply = () => [200, { in: [{ id: GID, kind: 'mlady', status: 'sent', from: 'Mudrlant', system: true, note: 'Ahoj', young: true, payload: mlady, wrap: 'novy-rok' },
+            { id: GID.replace('1111', '2222'), kind: 'egg', status: 'sent', from: 'Kamarád', from_id: id(4), payload: vejce, wrap: 'vanoce' }], got: [], out: [], back: [], today: 0, limit: 3 }];
         const box = await Social.nestGiftInbox();
-        assert.deepEqual(box.in.map(r => [r.kind, r.from, r.system, r.note, r.young]), [['mlady', 'Mudrlant', true, 'Ahoj', true], ['egg', 'Kamarád', undefined, undefined, undefined]]);
+        assert.deepEqual(box.in.map(r => [r.kind, r.from, r.system, r.note, r.young, r.wrap]), [['mlady', 'Mudrlant', true, 'Ahoj', true, 'novy-rok'], ['egg', 'Kamarád', undefined, undefined, undefined, undefined]]);
         // Blok 68: balíček věcí na Burzu, úprava nabídky (s obsahem i jen poznámka), verze při koupi a příhozu, hledání překvapení
         calls.length = 0;
         const boxPayload = Nest.boxBuild({ f: 5, e: [Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }, today).payload.c] }, true).payload;

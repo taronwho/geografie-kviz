@@ -720,9 +720,9 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     Nest.devRestore(storage);
     assert.equal(storage.getItem(Nest.KEY), null);
     assert.equal(Nest.devRestore(storage), false, 'bez zálohy nic');
-    // app.js: záloha při každém vývojářském nástroji, obnova při Vrátit i Ukončit zkoušku, synchronizace stojí při zkoušce
+    // app.js: záloha při každém vývojářském nástroji, obnova při Vrátit, Ukončit zkoušku i Uložit zkoušku (pause), synchronizace stojí při zkoušce
     const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-    assert.match(app, /if \(kind === 'restore' \|\| kind === 'keep'\) \{\n[^\n]*\n[^\n]*\n\s*if \(Nest\) Nest\.devRestore\(localStorage\);/);
+    assert.match(app, /if \(kind === 'restore' \|\| kind === 'keep' \|\| kind === 'pause'\) \{\n[^\n]*\n[^\n]*\n\s*if \(Nest\) Nest\.devRestore\(localStorage\);/);
     assert.match(app, /if \(Nest\) Nest\.devBackup\(localStorage\);/);
     assert.match(app, /if \(!BonusSync \|\| !Social \|\| !Social\.getBonusProgress \|\| !user \|\| devActive\(\)\) return;/);
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);

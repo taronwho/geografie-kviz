@@ -1,6 +1,7 @@
-// Hnízdo: Tržnice, část ovladače nest-ui.js (docs/SOVICKA.md oddíly 17, 20, 36 a 40). Obrazovka Tržnice (zásoba ve Víc je
-// v nest-zasoba-ui.js), posilovače, hlídání babičkou sovou, předání tvora, potvrzení nákupu s tím, k čemu věc je, prodej věcí ze zásoby, nákup
-// vejce, rychlý nákup dečky či lampičky z Hnízda a okno Zásoba je plná (oddíl 40). Logika je v nest.js.
+// Hnízdo: Tržnice, část ovladače nest-ui.js (docs/SOVICKA.md oddíly 17, 20, 36, 40 a 49). Obrazovka Tržnice (zásoba ve Víc je
+// v nest-zasoba-ui.js), posilovače, hlídání babičkou sovou, předání tvora, potvrzení nákupu s tím, k čemu věc je (i víc kusů
+// naráz), prodej věcí ze zásoby, nákup vejce, rychlý nákup dečky či lampičky z Hnízda a okno Zásoba je plná (oddíl 40). Logika je
+// v nest.js.
 // createController v nest-ui.js volá create(ctx) na místě, kde kód dřív byl: ctx dává pomocníky a kroky ovladače, sdílený
 // stav ovladače se čte i zapisuje přes ctx. Žádné inline styly (CSP), rozměry přes style.setProperty.
 (function (root, factory) {
@@ -178,26 +179,41 @@
                 else ctx.open('market');
             });
         };
+        // Krokovač počtu − / + (okno nákupu i prodeje stejně): na krajích (1 a nejvýš) je tlačítko vypnuté
+        const stepBtn = (attrs, icon, label, off) => `<button type="button" ${attrs} ${off ? 'disabled' : ''} aria-label="${esc(label)}" class="hn-disc flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
+        // Proč víc kusů koupit nejde (věta pod krokovačem, jen když je počet na maximu; Nest.buyLimit by)
+        const BUY_WHY = { peri: 'Na víc kusů nemáš dost peříček.', strop: `Víc se do zásoby nevejde (nejvýš ${Nest.COMMON_CAP} běžných věcí).`, max: `Naráz jde koupit nejvýš ${Nest.BUY_MAX} kusů.` };
         // Nákup v Tržnici: nejdřív se zeptá a řekne, k čemu věc je (hráč klepnutím nekoupí omylem); běžná věc při plné zásobě rovnou
-        // okno Zásoba je plná
-        const confirmBuy = (id) => {
+        // okno Zásoba je plná. Víc kusů naráz (oddíl 49): krokovač − / + jako u prodeje, výchozí 1, nejvýš Nest.buyLimit (peříčka,
+        // místo v zásobě, věc, která stačí jednou); vejde-li se jen jeden kus, okno je bez krokovače jako dřív. want = vybraný počet.
+        // S krokovačem je Zpět jen tak široké, jak musí, ať se „Koupit 12 za 72“ vejde do řádku i na 360 px.
+        const confirmBuy = (id, want = 1) => {
             const item = Nest.ITEMS[id];
             if (!item) return;
             if (isFull(id)) { openFull(); return; }
-            const bal = Nest.balance(load());
+            const state = load();
+            const bal = Nest.balance(state);
             const afford = bal.feathers >= item.price;
+            const { max, by } = Nest.buyLimit(state, id, today());
+            const many = max > 1;
+            const n = many ? Math.max(1, Math.min(max, Math.floor(want) || 1)) : 1;
             dialog(`Koupit: ${item.name}?`, `
-                <div class="flex flex-col gap-3">
-                    <div class="flex items-center gap-3">${img(Nest.itemArt(id), 'h-16 w-16 shrink-0 object-contain')}<div class="min-w-0 flex-1"><p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(itemPurpose(id))}</p><p class="mt-1 text-[12.5px] font-bold text-slate-500 dark:text-slate-400">Máš ${bal.items[id] || 0}× · cena ${item.price} peříček (máš ${bal.feathers})</p></div></div>
-                    <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}Koupit za ${item.price}</button></div>
+                <div data-buy-confirm="${id}" data-buy-n="${n}" class="flex flex-col gap-3">
+                    <div class="flex items-center gap-3">${img(Nest.itemArt(id), 'h-16 w-16 shrink-0 object-contain')}<div class="min-w-0 flex-1"><p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(itemPurpose(id))}</p><p class="mt-1 text-[12.5px] font-bold text-slate-500 dark:text-slate-400">Máš ${bal.items[id] || 0}× · cena ${item.price} peříček <span class="whitespace-nowrap">(máš ${bal.feathers})</span></p></div></div>
+                    ${many ? `<div data-buy-count class="flex items-center justify-center gap-2">${stepBtn('data-buy-step="-1"', 'minus', 'O kus méně', n <= 1)}<span data-buy-n-label class="hn-ink min-w-[3rem] text-center text-[20px] font-black tabular-nums">${n}×</span>${stepBtn('data-buy-step="1"', 'plus', 'O kus víc', n >= max)}</div>` : ''}
+                    ${many && n >= max && BUY_WHY[by] ? `<p data-buy-limit class="-mt-1 text-center text-[12px] font-bold leading-snug text-slate-500 dark:text-slate-400">${esc(BUY_WHY[by])}</p>` : ''}
+                    <div class="grid ${many ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-2'} gap-2"><button type="button" data-close class="${BTN_SOFT}${many ? ' !px-4' : ''}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}${many ? `Koupit ${n} za ${item.price * n}` : `Koupit za ${item.price}`}</button></div>
                 </div>`, (event) => {
-                if (!event.target.closest('[data-buy-yes]')) return;
-                const result = Nest.buyItem(load(), id, today());
+                const t = event.target;
+                const stepper = t.closest('[data-buy-step]');
+                if (stepper && !stepper.disabled) { confirmBuy(id, n + (Number(stepper.dataset.buyStep) || 0)); return; }
+                if (!t.closest('[data-buy-yes]')) return;
+                const result = Nest.buyItem(load(), id, today(), n);
                 if (!result.ok) { if (result.full) openFull(); else deps.showToast(result.reason); return; }
                 save(result.state);
                 sound('nest');
                 deps.closeDialog();
-                deps.showToast(`Koupeno: ${item.name}`);
+                deps.showToast(n > 1 ? `Koupeno: ${item.name} ${n}×` : `Koupeno: ${item.name}`);
                 render();
             });
         };
@@ -220,11 +236,10 @@
             const needSure = total >= SELL_SURE || rare || item.tier === 'better';
             const placed = Nest.decoPlaced(state, id);
             const ready = !needSure || p.sure;
-            const step = (attrs, icon, label, off) => `<button type="button" ${attrs} ${off ? 'disabled' : ''} aria-label="${esc(label)}" class="hn-disc flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
             dialog(`Prodat: ${item.name}?`, `
                 <div data-sell-confirm="${id}" data-sell-n="${p.n}" class="flex flex-col gap-2.5">
                     <div class="flex items-center gap-3">${img(Nest.itemArt(id), 'h-14 w-14 shrink-0 object-contain')}<div class="min-w-0 flex-1"><p class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Máš ${have}×. Za kus dostaneš ${plural(price, 'peříčko', 'peříčka', 'peříček')}.</p>${rare ? '<p class="mt-0.5 text-[12px] font-bold leading-snug text-slate-500 dark:text-slate-400">V Tržnici se tahle věc koupit nedá.</p>' : ''}</div></div>
-                    ${max > 1 ? `<div data-sell-count class="flex items-center justify-center gap-2">${step('data-sell-step="-1"', 'minus', 'O kus méně', p.n <= 1)}<span data-sell-n-label class="hn-ink min-w-[3rem] text-center text-[20px] font-black tabular-nums">${p.n}×</span>${step('data-sell-step="1"', 'plus', 'O kus víc', p.n >= max)}<button type="button" data-sell-all ${p.n >= max ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.75rem] !px-3 disabled:!opacity-40">Vše (${max})</button></div>` : ''}
+                    ${max > 1 ? `<div data-sell-count class="flex items-center justify-center gap-2">${stepBtn('data-sell-step="-1"', 'minus', 'O kus méně', p.n <= 1)}<span data-sell-n-label class="hn-ink min-w-[3rem] text-center text-[20px] font-black tabular-nums">${p.n}×</span>${stepBtn('data-sell-step="1"', 'plus', 'O kus víc', p.n >= max)}<button type="button" data-sell-all ${p.n >= max ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.75rem] !px-3 disabled:!opacity-40">Vše (${max})</button></div>` : ''}
                     ${placed ? '<p data-sell-placed class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12.5px] font-semibold leading-snug">Ozdoba teď visí v hnízdě. Prodejem ji sundáš.</p>' : ''}
                     ${needSure ? `<label class="hn-ink flex min-h-[2.75rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-sell-sure ${p.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci prodat</label>` : ''}
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-sell-yes ${ready ? 'data-autofocus' : 'disabled'} class="${BTN} tabular-nums">${feather('h-5 w-5')}Prodat za ${total}</button></div>
