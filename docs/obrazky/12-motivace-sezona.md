@@ -4,6 +4,8 @@ Obrázky k novým odměnám. Funkce fungují i bez nich (dočasně se použijí 
 
 ### 133. `sezona.png` – Sezóna Mudrlanta (karta a okno cesty odměn) – ✅ dodáno, zapojeno (karta, okno sezóny, tip)
 
+Od 14. 12. 2026 má karta, okno cesty a čip na úvodu obrázek podle měsíce (č. 2056–2067, oddíl 69); tenhle zůstává v tipu, v Profilu a jako náhrada, když se obrázek měsíce nenačte.
+
 Přiložit: `branding/sova-original.jpg` (vzor stylu)
 
 ```text

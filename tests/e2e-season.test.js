@@ -141,6 +141,8 @@ test('sezóna: pruh, odhalení odměn, cesta, Sezónní truhla, dovybrání a od
             await nav.go(tab, 'postup');
             await tab.waitForSelector('#tab-postup [data-season-card]');
             assert.match(await tab.textContent('[data-season-card]'), /Sezóna Listopad[\s\S]*10\/20[\s\S]*zbývá 20 dní[\s\S]*Vzít\s*6/);
+            assert.equal(await tab.locator('[data-season-card] img[data-season-art="11"][src="icons/sezona/mesic-11.webp"]').count(), 1, 'karta: obrázek cesty v náladě listopadu');
+            assert.equal(await tab.locator('[data-season-card] [data-season-decor="lampiony"]').count(), 1, 'karta: ozdoby listopadu');
             assert.ok(await noScroll(tab), 'záložka Postup se vejde');
             await shot(tab, `sezona-muj-postup-${tag}`);
             // Okno s cestou: 20 stupňů (vyzvednuté, čekající, zamčené), popis zvoleného stupně
@@ -153,11 +155,26 @@ test('sezóna: pruh, odhalení odměn, cesta, Sezónní truhla, dovybrání a od
             assert.deepEqual(states.slice(4, 10), Array(6).fill('ready'));
             assert.deepEqual(states.slice(10), Array(10).fill('locked'));
             assert.equal(await dialogOverflow(tab), 0, 'okno sezóny bez posouvání');
+            // Nálada měsíce: obrázek cesty listopadu (načtený), ozdoby s lampiony, deska v barvě měsíce
+            assert.equal(await tab.locator('[data-season-path] [data-season-mood="lampiony"] [data-season-decor="lampiony"]').count(), 1);
+            assert.ok(await tab.$eval('[data-season-path] img[data-season-art="11"]', img => img.complete && img.naturalWidth > 0 && img.getAttribute('src') === 'icons/sezona/mesic-11.webp'), 'obrázek listopadu načtený');
+            // Další cíl: jediný, hned za dosaženými stupni, s ukazatelem a sovou; neodhalená věc je dárek, na 20. stupni Sezónní truhla
+            assert.deepEqual(await tab.$$eval('[data-season-tier][data-next]', nodes => nodes.map(node => node.dataset.seasonTier)), ['11']);
+            assert.equal(await tab.locator('[data-season-tier="11"] [data-season-pawn]').count(), 1);
+            assert.equal(await tab.locator('[data-season-tier="11"] [data-season-gift]').count(), 1);
+            assert.equal(await tab.locator('[data-season-tier="5"] .season-tile-take').count(), 1, 'čekající stupeň láká: Vzít!');
+            assert.equal(await tab.locator('[data-season-tier="1"] .season-tile-check').count(), 1, 'vyzvednutý stupeň: fajfka');
+            // Cesta hada: první řada zleva doprava, druhá zprava doleva (6. stupeň pod 5.), spojky mezi dlaždicemi
+            const box = async (tier) => tab.locator(`[data-season-tier="${tier}"]`).boundingBox();
+            const [b1, b5, b6, b10, b11] = await Promise.all([1, 5, 6, 10, 11].map(box));
+            assert.ok(b5.x > b1.x + 100 && Math.abs(b6.x - b5.x) < 2 && b6.y > b5.y + 20, 'druhá řada začíná vpravo pod 5. stupněm');
+            assert.ok(Math.abs(b10.x - b1.x) < 2 && Math.abs(b11.x - b10.x) < 2 && b11.y > b10.y + 20, 'třetí řada začíná vlevo pod 10. stupněm');
+            assert.equal(await tab.locator('[data-season-path] .season-link-on').count(), 9, 'ušlá cesta 1 → 10');
             await shot(tab, `sezona-cesta-${tag}`);
             // Dopředu je vidět, co je na 10. a 20. stupni: druhý rámeček měsíce, Sezónní truhla se zdobnějším (znak v tom rámečku)
             assert.match(await tab.getAttribute('[data-season-tier="10"]', 'aria-label'), /^Stupeň 10: Truhla v půli sezóny: rámeček Listopadové lampiony a k tomu další věc, odměna čeká/);
             assert.match(await tab.getAttribute('[data-season-tier="20"]', 'aria-label'), /^Stupeň 20: Sezónní truhla: Lampion, Listopadový rámeček, postavička Hrnek čaje, titul Šampion sezóny, za 19\s100 XP/);
-            assert.equal(await tab.locator('[data-season-tier="20"] .frame-art.frame-sezona-11').count(), 1);
+            assert.equal(await tab.locator('[data-season-tier="20"] img[data-season-chest][src="icons/topics/truhla-podzim.webp"]').count(), 1, '20. stupeň: Sezónní truhla podzimu');
             await tab.click('[data-season-tier="20"]');
             assert.match(await tab.textContent('[data-season-detail]'), /Stupeň 20:.*Sezónní truhla: Lampion, Listopadový rámeček, postavička Hrnek čaje, titul Šampion sezóny.*19\s100 XP/);
             // Klepnutí na čekající stupeň ho rovnou otevře
@@ -249,6 +266,35 @@ test('sezóna: pruh, odhalení odměn, cesta, Sezónní truhla, dovybrání a od
         assert.deepEqual(problems, []);
         await context.close();
     });
+
+    // Každý měsíc vlastní náladu: obrázek cesty, ozdoby a barvy karty i desky (prosinec, duben, říjen), okno se vejde
+    for (const [mm, mood, viewport, colorScheme] of [['12', 'svetla', { width: 360, height: 640 }, 'light'], ['04', 'kapky', { width: 390, height: 780 }, 'dark'], ['10', 'listi', { width: 360, height: 640 }, 'dark']]) {
+        await t.test(`nálada měsíce ${mm}: obrázek, ozdoby a barvy karty, cesta se vejde (${viewport.width}×${viewport.height} ${colorScheme})`, async () => {
+            const id = `2026-${mm}`;
+            const claimed = { 1: 'themes:les', 2: 'colors:zelena', 3: 'freeze', 4: 'colors:ruzova' };
+            const seed = { 'mudrlant.progress': { xp: 26000, counters: { bestStreak: 5 }, badges: BADGES }, 'mudrlant.rewards': { season: { id, startXp: 21000, claimed }, freezes: 2 } };
+            const { context, tab, problems } = await open({ viewport, colorScheme, seed, now: `2026-${mm}-13T10:00:00Z` });
+            await clearCelebrations(tab);
+            await nav.action(tab, 'season-open');
+            await tab.waitForSelector('[data-season-path]');
+            assert.equal(await tab.getAttribute('[data-season-path]', 'data-season-path'), id);
+            assert.equal(await tab.locator(`[data-season-mood="${mood}"] [data-season-decor="${mood}"]`).count(), 1, 'ozdoby měsíce');
+            assert.ok(await tab.$eval(`[data-season-path] img[data-season-art="${mm}"]`, img => img.complete && img.naturalWidth > 0), 'obrázek měsíce načtený');
+            // Barvy měsíce: obloha karty a deska cesty podle .season-mMM
+            const look = await tab.evaluate(() => ({ hero: getComputedStyle(document.querySelector('[data-season-mood]')).backgroundImage, board: getComputedStyle(document.querySelector('.season-board')).backgroundColor }));
+            assert.match(look.hero, /linear-gradient/);
+            assert.notEqual(look.board, 'rgba(0, 0, 0, 0)');
+            // Barvy v odměnách: téma jako vějíř vzorníku, barva doplňků jako látka
+            assert.equal(await tab.locator('[data-season-tier="1"] [data-season-swatch="theme"][data-theme="les"]').count(), 1);
+            assert.equal(await tab.locator('[data-season-tier="2"] [data-season-swatch="color"] .season-cloth-zelena').count(), 1);
+            assert.deepEqual(await tab.$$eval('[data-season-tier][data-next]', nodes => nodes.map(node => node.dataset.seasonTier)), ['11']);
+            assert.equal(await dialogOverflow(tab), 0, 'okno sezóny bez posouvání');
+            await fits(tab, '#dialog-overlay [data-season-claim]', viewport);
+            await shot(tab, `sezona-nalada-${mm}-${viewport.width}-${colorScheme}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
 
     await t.test('omezený pohyb: pečeť se otevře hned, bez animací', async () => {
         const seed = { 'mudrlant.progress': { xp: 1000, counters: {}, badges: {} }, 'mudrlant.rewards': { season: { id: NOV, startXp: 700, claimed: {} } } };

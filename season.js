@@ -26,10 +26,11 @@
 // - První stupně jsou blízko (200, 450, 750 XP): první krátká hra dá první odměnu, aktivní hráč má první den 3–4 stupně.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(root.MudrlantLook || (isNode ? require('./look.js') : null), root.MudrlantRewards || (isNode ? require('./rewards.js') : null));
+    const api = factory(root.MudrlantLook || (isNode ? require('./look.js') : null), root.MudrlantRewards || (isNode ? require('./rewards.js') : null),
+        root.MudrlantSeasonLook || (isNode ? require('./season-vzhled.js') : null));
     if (isNode) module.exports = api;
     else root.MudrlantSeason = api;
-})(typeof self !== 'undefined' ? self : this, (Look, Rewards) => {
+})(typeof self !== 'undefined' ? self : this, (Look, Rewards, SeasonLook) => {
     'use strict';
     const TIERS = 20;
     // XP na další stupeň (stupeň 1 = 200 XP od začátku sezóny); součet 19 100 XP
@@ -265,9 +266,10 @@
     const formatXp = (value) => Math.round(value).toLocaleString('cs-CZ').replace(/\s/g, ' ');
     const KIND_NAMES = { ...(Rewards ? Rewards.KIND_NAMES : {}), titles: 'titul u jména', avatars: 'postavička' };
     const mm = (id) => pad2(monthOf(id));
-    // Obrázek Sezóny (cesta se stupni a truhlou na vrcholu, docs/OBRAZKY.md č. 133): karta v Mém postupu a záhlaví okna sezóny
-    const artHtml = (cls) => `<img src="icons/topics/sezona.webp" alt="" class="${cls} shrink-0 object-contain drop-shadow-md" data-season-art>`;
-    // Znak sezóny (pruh na úvodu, 20. stupeň na cestě, odkaz na minulou sezónu): logo Mudrlanta ve zdobnějším rámečku měsíce ze Sezónní
+    // Obrázek Sezóny v náladě měsíce (cesta na kopec s truhlou, season-vzhled.js, docs/OBRAZKY.md oddíl 69): karta v Mém postupu,
+    // záhlaví okna sezóny a čip na úvodu
+    const artHtml = (id, cls) => SeasonLook.artHtml(id, cls);
+    // Znak sezóny (pruh na úvodu, odkaz na minulou sezónu): logo Mudrlanta ve zdobnějším rámečku měsíce ze Sezónní
     // truhly (obrázkový prsten .frame-art .frame-sezona-MM v src/input.css; text = velikost písma, dřív tloušťka kroužku z CSS)
     const emblemHtml = (id, cls = 'h-10 w-10', text = 'text-[1.6rem]') => `<span class="relative flex ${cls} ${text} shrink-0 items-center justify-center rounded-full bg-white frame frame-art frame-sezona-${mm(id)}" aria-hidden="true"><img src="icons/logo.webp" alt="" class="h-[80%] w-[80%] object-contain"></span>`;
     // Ukázka části odměny (věc, ochrana, XP, titul, postavička)
@@ -280,6 +282,9 @@
         if (part.xp) return `<span class="flex ${size} flex-col items-center justify-center rounded-full bg-gradient-to-br from-gold-200 to-gold-500 text-brand-950 shadow-lg ring-4 ring-white/70"><i data-lucide="star" class="h-1/3 w-1/3"></i><span class="text-[0.8rem] font-black leading-none">+${part.xp}</span></span>`;
         if (part.category === 'titles') return `<span class="season-title-orb flex ${size} items-center justify-center rounded-full bg-gradient-to-br from-gold-200 via-gold-400 to-gold-600 text-brand-950 shadow-lg ring-4 ring-white/70"><i data-lucide="crown" class="h-1/2 w-1/2"></i></span>`;
         if (part.category === 'avatars') return `<img src="icons/avatars/${esc(part.item.id)}.webp" alt="" class="${size} object-contain drop-shadow-lg">`;
+        // Barevné téma jako vějíř vzorníku, barva doplňků jako kousek látky (dřív plné kolečko)
+        if (part.category === 'themes') return SeasonLook.themeSwatchHtml(esc(part.item.id), size);
+        if (part.category === 'colors') return SeasonLook.clothSwatchHtml(part.item.id, size);
         return Rewards.previewHtml(part, h, size);
     };
     const partName = (part) => (part.pomucka ? POMUCKA_NAMES[part.pomucka] : part.freeze ? 'Ochrana série' : part.xp ? `+${part.xp} XP` : part.item.title);
@@ -312,13 +317,15 @@
     const partKind = (part) => (part.pomucka ? `Nová pomůcka ${placeOf(part.pomucka)}` : part.freeze ? 'ochrana série' : part.xp ? 'body zkušeností' : KIND_NAMES[part.category] || '');
     // Malá ikona stupně na cestě (nevyzvednutý: co ho čeká); pomucky = { stupeň: druh } pomůcek, které hráči teď platí (přihlášený,
     // zásoba není plná), h.itemArt = pečeť pomůcky
+    // 20. stupeň ukazuje Sezónní truhlu ročního období (stejnou, jaká se pak otevře), 10. Truhlu Mudrlanta, neodhalená věc je dárek
+    // v barvách měsíce (season-vzhled.js giftHtml)
     const tierIconHtml = (tier, id, ready = false, pomucky = null, h = {}) => {
         if (pomucky && pomucky[tier]) return `<span class="flex h-7 w-7 items-center justify-center" data-season-pomucka="${esc(pomucky[tier])}">${pomuckaArt(pomucky[tier], h, 'h-7 w-7')}</span>`;
         const kind = kindOf(tier);
-        if (kind === 'bundle') return emblemHtml(id, 'h-7 w-7', 'text-[1.1rem]');
-        if (kind === 'double') return Rewards.chestSvg('h-7 w-7');
+        if (kind === 'bundle') return `<img src="icons/topics/${(seasonChestArt(id) || { closed: 'truhla' }).closed}.webp" alt="" class="h-8 w-8 shrink-0 object-contain drop-shadow-md" data-season-chest>`;
+        if (kind === 'double') return Rewards.chestSvg('h-8 w-8');
         if (kind === 'freeze') return Rewards.freezeArt('h-7 w-7');
-        return `<span class="flex h-7 w-7 items-center justify-center rounded-full ${ready ? 'bg-white/80 text-violet-700' : 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-200'}"><i data-lucide="sparkles" class="h-4 w-4"></i></span>`;
+        return SeasonLook.giftHtml('h-7 w-7');
     };
     const TIER_TEXT = { item: 'Věc pro Mudrlanta, kterou ještě nemáš', freeze: 'Ochrana série (při plném počtu věc)', double: 'Truhla v půli sezóny: dvě věci naráz', bundle: 'Sezónní truhla: rámeček měsíce a titul Šampion sezóny' };
     // 10. stupeň: druhý rámeček měsíce a k němu další věc; frame = ten rámeček, null = hráč ho už má (pak dvě věci), bez něj podle sezóny
@@ -348,23 +355,27 @@
         const count = list.length;
         const step = progress.next ? `${formatXp(progress.into)} / ${formatXp(progress.needed)} XP` : 'Cesta je celá!';
         return `
-        <div data-season-card class="season-card season-m${mm(id)} relative flex items-center gap-1.5 overflow-hidden rounded-[1.15rem] p-1.5 pl-2 text-white shadow-sm">
-            <button type="button" data-season-open aria-label="Sezóna ${esc(label(id))}: stupeň ${progress.tier} z ${TIERS}, ${step}, ${left} ${daysWord(left)} do konce. Zobrazit cestu odměn" class="flex min-w-0 flex-1 items-center gap-2 text-left">
-                ${artHtml('h-11 w-11 -my-1')}
+        <div data-season-card class="season-card season-hero season-m${mm(id)} relative flex items-center gap-1.5 overflow-hidden rounded-[1.15rem] p-1.5 pl-2 text-white shadow-sm">
+            ${SeasonLook.decorHtml(id, '', { band: false })}
+            <button type="button" data-season-open aria-label="Sezóna ${esc(label(id))}: stupeň ${progress.tier} z ${TIERS}, ${step}, ${left} ${daysWord(left)} do konce. Zobrazit cestu odměn" class="relative flex min-w-0 flex-1 items-center gap-2 text-left">
+                ${artHtml(id, 'h-11 w-11 -my-1')}
                 <span class="min-w-0 flex-1">
                     <span class="flex items-baseline justify-between gap-2"><span class="wrap-anywhere text-[13px] font-black leading-tight">Sezóna ${esc(monthName(id))}</span><span class="shrink-0 text-[11px] font-black text-white/90" data-season-level title="Stupeň ${progress.tier} z ${TIERS}">${progress.tier}/${TIERS}</span></span>
-                    <span class="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="season-bar block h-full w-0 rounded-full" data-progress="${Math.round(progress.ratio * 100)}"></span></span>
+                    <span class="season-track mt-1 block h-1.5 overflow-hidden rounded-full" aria-hidden="true"><span class="season-bar block h-full w-0 rounded-full" data-progress="${Math.round(progress.ratio * 100)}"></span></span>
                     <span class="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] font-bold leading-tight text-white/85"><span class="wrap-anywhere">${step}</span><span class="shrink-0">${left === 1 ? 'poslední den' : `<span class="max-[380px]:hidden">zbývá </span>${left} ${daysWord(left)}`}</span></span>
                 </span>
             </button>
             ${count ? `<button type="button" data-season-claim aria-label="Vyzvednout ${countText(count)}" class="season-claim relative flex min-h-[2.5rem] shrink-0 items-center gap-1 rounded-xl bg-white pl-2 pr-1.5 text-[12px] font-black text-violet-900 shadow-md"><i data-lucide="sparkles" class="h-4 w-4"></i><span class="max-[380px]:hidden">Vzít</span><span class="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-gold-500 px-1 text-[11px] text-brand-950" data-season-count>${count}</span></button>`
-                : '<i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-white/70" aria-hidden="true"></i>'}
+                : '<i data-lucide="chevron-right" class="relative h-5 w-5 shrink-0 text-white/70" aria-hidden="true"></i>'}
         </div>`;
     };
 
-    // Okno sezóny: hlavička (znak, stupeň, ukazatel, dny), případně nevyzvednuté odměny minulé sezóny, celá cesta 20 stupňů (5 × 4)
-    // a pod ní popis zvoleného stupně. Dlaždice: zamčená (šedá, XP potřebné na stupeň), čeká (zlatá, svítí), vyzvednutá (co dala).
+    // Okno sezóny: hlavička v náladě měsíce (obrázek, ozdoby, stupeň, ukazatel, dny), případně nevyzvednuté odměny minulé sezóny,
+    // celá cesta 20 stupňů jako had na desce v barvě měsíce (5 × 4, spojky mezi dlaždicemi; pořadí v HTML zůstává 1–20) a pod ní
+    // popis zvoleného stupně. Dlaždice: vyzvednutá (klidná, co dala, zelená fajfka), čeká (zlatá, svítí, „Vzít!“), další cíl
+    // (rámeček v barvě měsíce, ukazatel, sova Mudrlanta), zamčená (tlumená, zámek a XP potřebné na stupeň).
     // notice: krátká poznámka pod kartou postupu (app.js: zkušební režim vývojáře, kdy XP sezóny nepřibývá), '' = žádná
+    const shortXp = (value) => (value >= 10000 ? `${String(Math.round(value / 100) / 10).replace('.', ',')}k` : formatXp(value));
     const pathHtml = (view, { selected = null, h = {}, notice = '' } = {}) => {
         const { id, record, progress, daysLeft: left, current, pastPending, past, pastUntil } = view;
         // Co čeká na 10. stupni: druhý rámeček měsíce, dokud ho hráč nemá (view.midFrame; starší přehled bez něj = podle sezóny)
@@ -374,41 +385,52 @@
         const claimed = record ? record.claimed : {};
         const waiting = new Set(current.map(entry => entry.tier));
         const pick = selected || (current[0] ? current[0].tier : Math.min(TIERS, progress.tier + 1));
+        // Další cíl: první stupeň, na který XP ještě nestačí
+        const goal = progress.tier < TIERS ? progress.tier + 1 : 0;
+        const mood = SeasonLook.moodOf(id);
         const tile = (tier) => {
             const got = claimed[tier] ? decode(claimed[tier]) : null;
             const ready = waiting.has(tier);
             const state = got ? 'claimed' : ready ? 'ready' : 'locked';
+            const next = state === 'locked' && tier === goal;
             const special = tier === DOUBLE_TIER || tier === BUNDLE_TIER;
-            const icon = got && got.length ? `<span class="flex h-7 w-7 items-center justify-center">${prizeHtml(got[0], h, 'h-7 w-7')}</span>` : tierIconHtml(tier, id, ready, pomucky, h);
-            const foot = got ? '<i data-lucide="check" class="h-3 w-3 stroke-[3]"></i>' : ready ? 'Vzít!' : `${THRESHOLDS[tier - 1] >= 10000 ? `${String(Math.round(THRESHOLDS[tier - 1] / 100) / 10).replace('.', ',')}k` : formatXp(THRESHOLDS[tier - 1])}`;
+            const icon = got && got.length ? prizeHtml(got[0], h, 'h-7 w-7') : tierIconHtml(tier, id, ready, pomucky, h);
+            const foot = got ? '' : ready ? '<span class="season-tile-take">Vzít!</span>'
+                : `<span class="flex items-center gap-0.5 text-[9.5px] font-black leading-none tabular-nums">${next ? '' : '<i data-lucide="lock" class="h-2.5 w-2.5 shrink-0 opacity-60"></i>'}${shortXp(THRESHOLDS[tier - 1])}</span>`;
             const text = `Stupeň ${tier}: ${got ? `vyzvednuto – ${got.map(partName).join(', ')}` : `${special || (pomucky && pomucky[tier]) ? `${tierText(tier, id, frame, pomucky)}, ` : ''}${ready ? 'odměna čeká, klepni a vyzvedni ji' : `za ${formatXp(THRESHOLDS[tier - 1])} XP v sezóně`}`}`;
-            const tone = state === 'ready' ? 'season-ready bg-gradient-to-b from-gold-100 to-gold-300 text-brand-950 ring-2 ring-gold-500 shadow-md'
-                : state === 'claimed' ? 'bg-white text-emerald-700 shadow-sm ring-1 ring-emerald-300 dark:bg-slate-800 dark:text-emerald-300 dark:ring-emerald-700'
-                    : `bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400${special ? ' ring-1 ring-violet-300 dark:ring-violet-700' : ''}`;
-            return `<li><button type="button" data-season-tier="${tier}" data-state="${state}" aria-label="${esc(text)}" aria-pressed="${tier === pick}" class="season-tile relative flex h-[3.6rem] w-full flex-col items-center justify-between rounded-xl px-0.5 pb-1 pt-1 short:h-[3.3rem] ${tone}${tier === pick ? ' outline outline-2 outline-offset-1 outline-violet-600 dark:outline-violet-400' : ''}">
-                <span class="absolute left-1 top-0.5 text-[9px] font-black leading-none opacity-80">${tier}</span>
-                <span class="${state === 'locked' ? 'opacity-55 grayscale-[60%]' : ''}">${icon}</span>
-                <span class="text-[9.5px] font-black leading-none tabular-nums">${foot}</span>
+            const tone = state === 'ready' ? 'season-tile-ready season-ready' : state === 'claimed' ? 'season-tile-claimed' : `season-tile-locked${next ? ' season-tile-next' : ''}`;
+            const link = SeasonLook.linkOf(tier, TIERS);
+            const walked = link && progress.tier > tier;
+            return `<li class="season-cell ${SeasonLook.cellClass(tier)}${link ? ` season-link-${link}` : ''}${walked ? ' season-link-on' : ''}"><button type="button" data-season-tier="${tier}" data-state="${state}"${next ? ' data-next' : ''} aria-label="${esc(text)}" aria-pressed="${tier === pick}" class="season-tile ${tone}${special ? ' season-tile-big' : ''} flex h-[3.6rem] w-full flex-col items-center justify-center gap-0.5 px-0.5 short:h-[3.2rem]${tier === pick ? ' outline outline-2 outline-offset-2 outline-violet-600 dark:outline-violet-400' : ''}">
+                <span class="season-tile-num">${tier}</span>
+                <span class="season-tile-art flex h-8 w-8 items-center justify-center">${icon}</span>
+                ${foot}${got ? '<span class="season-tile-check" aria-hidden="true"><i data-lucide="check" class="h-2.5 w-2.5 stroke-[3.5]"></i></span>' : ''}${ready ? '<span class="season-tile-shine" aria-hidden="true"></span>' : ''}${next ? `<span class="season-tile-meter" aria-hidden="true"><span class="w-0" data-progress="${Math.round(progress.ratio * 100)}"></span></span><img src="icons/logo.webp" alt="" class="season-pawn" data-season-pawn>` : ''}
             </button></li>`;
         };
         const tiers = Array.from({ length: TIERS }, (_, index) => tile(index + 1)).join('');
         const got = claimed[pick] ? decode(claimed[pick]) : null;
         const detail = got ? `Vyzvednuto: ${got.map(part => `${partName(part)} (${part.pomucka ? `pomůcka ${placeOf(part.pomucka)}` : partKind(part)})`).join(', ')}` : waiting.has(pick) ? `${tierText(pick, id, frame, pomucky)}. Čeká na tebe!` : `${tierText(pick, id, frame, pomucky)}. Za ${formatXp(THRESHOLDS[pick - 1])} XP v sezóně${progress.xp < THRESHOLDS[pick - 1] ? ` (chybí ${formatXp(THRESHOLDS[pick - 1] - progress.xp)})` : ''}.`;
+        const detailIcon = got && got.length ? prizeHtml(got[0], h, 'h-7 w-7') : tierIconHtml(pick, id, waiting.has(pick), pomucky, h);
         const total = pastPending.length + current.length;
         return `
-        <div class="flex flex-col gap-2" data-season-path="${esc(id)}">
-            <div class="season-card season-m${mm(id)} flex items-center gap-2.5 rounded-2xl p-2.5 text-white shadow-sm">
-                ${artHtml('h-16 w-16 -my-1.5')}
-                <div class="min-w-0 flex-1">
+        <div class="season-m${mm(id)} flex flex-col gap-2" data-season-path="${esc(id)}">
+            <div class="season-card season-hero season-m${mm(id)} relative flex items-center gap-2.5 overflow-hidden rounded-2xl px-2.5 pb-2.5 pt-5 text-white shadow-sm"${mood ? ` data-season-mood="${mood.id}"` : ''}>
+                ${SeasonLook.decorHtml(id)}
+                ${artHtml(id, 'relative h-16 w-16 -my-1.5')}
+                <div class="relative min-w-0 flex-1">
+                    ${mood ? `<p class="text-[10px] font-black uppercase leading-none tracking-wider text-white/75 short:hidden">${esc(mood.name)}</p>` : ''}
                     <p class="flex items-baseline justify-between gap-2"><span class="text-lg font-black leading-tight">Stupeň ${progress.tier} <span class="text-sm text-white/80">z ${TIERS}</span></span><span class="shrink-0 text-[11px] font-bold text-white/85" title="XP získané v této sezóně">${formatXp(progress.xp)} XP</span></p>
-                    <span class="mt-1 block h-2 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="season-bar block h-full w-0 rounded-full" data-progress="${Math.round(progress.ratio * 100)}"></span></span>
+                    <span class="season-track mt-1 block h-2 overflow-hidden rounded-full" aria-hidden="true"><span class="season-bar block h-full w-0 rounded-full" data-progress="${Math.round(progress.ratio * 100)}"></span></span>
                     <p class="mt-0.5 flex items-baseline justify-between gap-2 text-[11px] font-bold leading-tight text-white/85"><span class="min-w-0 wrap-anywhere">${progress.next ? `${formatXp(progress.into)} / ${formatXp(progress.needed)} XP do stupně ${progress.next}` : 'Cesta je hotová!'}</span><span class="shrink-0">${left === 1 ? 'poslední den' : `zbývá ${left} ${daysWord(left)}`}</span></p>
                 </div>
             </div>
             ${notice ? `<p data-season-notice role="note" class="flex items-center gap-1.5 rounded-xl bg-amber-50 px-2 py-1 text-[11px] font-bold leading-snug text-amber-900 ring-1 ring-amber-300 dark:bg-amber-900/30 dark:text-amber-100 dark:ring-amber-700"><i data-lucide="flask-conical" class="h-3.5 w-3.5 shrink-0"></i><span class="min-w-0">${esc(notice)}</span></p>` : ''}
             ${past && pastPending.length ? `<button type="button" data-season-claim-past class="flex min-h-[2.5rem] items-center gap-2 rounded-2xl bg-gold-100 px-2.5 py-1.5 text-left text-[12px] font-black leading-snug text-gold-900 ring-2 ring-gold-400 dark:bg-gold-900/40 dark:text-gold-100">${emblemHtml(past.id, 'h-7 w-7', 'text-[1.1rem]')}<span class="min-w-0 flex-1">Sezóna ${esc(label(past.id))}: ${countText(pastPending.length)} vyzvedni do ${formatDay(pastUntil)}</span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0"></i></button>` : ''}
-            <ol class="grid grid-cols-5 gap-1.5" aria-label="Cesta odměn sezóny">${tiers}</ol>
-            <p class="min-h-[2.1rem] text-[12px] font-semibold leading-snug text-slate-700 dark:text-slate-200" data-season-detail role="status"><b>Stupeň ${pick}:</b> ${esc(detail)}</p>
+            <ol class="season-board -mx-1 grid grid-cols-5 gap-x-2.5 gap-y-2 rounded-[1.4rem] p-2" aria-label="Cesta odměn sezóny">${tiers}</ol>
+            <div class="season-detail flex min-h-[2.6rem] items-center gap-2 rounded-2xl py-1 pl-1.5 pr-2.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center" aria-hidden="true">${detailIcon}</span>
+                <p class="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-slate-700 dark:text-slate-200" data-season-detail role="status"><b>Stupeň ${pick}:</b> ${esc(detail)}</p>
+            </div>
             ${total ? `<button type="button" data-season-claim class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-violet-700 px-4 py-3 text-[15px] font-black text-white"><i data-lucide="sparkles" class="h-5 w-5"></i>Vyzvednout ${countText(total)}</button>` : ''}
         </div>`;
     };
@@ -445,7 +467,8 @@
             : `<p class="chest-hint relative z-10 flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-black text-white ring-1 ring-white/30"><i data-lucide="sparkles" class="h-4 w-4"></i> ${chest ? 'Klepni na truhlu' : 'Klepni na pečeť'}</p>
                <button type="button" data-season-close class="relative z-10 -mb-2 min-h-[2.5rem] px-4 text-xs font-bold text-white/70 underline underline-offset-2">Později</button>`;
         return `
-            <div data-season-card class="season-reveal season-m${mm(id)}${kind === 'bundle' ? ' season-royal' : ''} relative flex w-full max-w-xs flex-col items-center gap-3 rounded-[1.8rem] p-5 text-white shadow-2xl ring-2">
+            <div data-season-card class="season-reveal season-m${mm(id)}${kind === 'bundle' ? ' season-royal' : ''} relative flex w-full max-w-xs flex-col items-center gap-3 rounded-[1.8rem] p-5 pt-7 text-white shadow-2xl ring-2">
+                <span class="pointer-events-none absolute inset-x-0 top-0 h-24 overflow-hidden rounded-t-[1.8rem]" aria-hidden="true">${SeasonLook.decorHtml(id)}</span>
                 <button type="button" data-season-close data-season-x aria-label="Zavřít" class="absolute right-1.5 top-1.5 z-20 flex h-10 w-10 items-center justify-center rounded-full text-white/70"><i data-lucide="x" class="h-5 w-5"></i></button>
                 ${kind === 'bundle' ? `<p class="season-ribbon relative z-10 -mt-1 px-6 py-1 text-[12px] font-black uppercase tracking-wider">Sezóna ${esc(label(id))}</p>` : ''}
                 <div class="relative z-10 text-center">
@@ -471,6 +494,6 @@
         TIERS, STEPS, THRESHOLDS, GRACE_DAYS, FREEZE_TIERS, DOUBLE_TIER, BUNDLE_TIER, FALLBACK_XP, POMUCKA_TIERS, POMUCKA_NAMES, POMUCKA_PLACES, pomuckaOf, pomuckyFor, CHEST_PERIODS, CHEST_READY, periodOf, seasonChestArt, MONTHS, MONTHS_GEN,
         pragueDay, isSeason, seasonOf, monthOf, shiftSeason, label, monthName, lastDay, daysLeft, graceEnd, inGrace, formatDay, LAUNCH, availability,
         tierOf, progressOf, kindOf, xpOf, ensure, shift, pending, info, rngFor, encode, decode, pickItem, claim,
-        emblemHtml, prizeHtml, partName, partKind, tierText, stripText, cardHtml, pathHtml, revealHtml
+        emblemHtml, artHtml, prizeHtml, partName, partKind, tierText, stripText, cardHtml, pathHtml, revealHtml
     };
 });
