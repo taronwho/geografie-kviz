@@ -43,6 +43,7 @@ Body obnovy:
 - `eb44620` (9. 12. 2026): nasazený stav před pestrostí Řetězovky (nový modul `chain-pestrost.js`, řetěz dne od 10. 12. 2026; schéma 68, PR #341, živě `mudrlant-eb44620`).
 - `0803412` (9. 12. 2026): nasazená pestrost Řetězovky, stav před doplněním úzkých míst a kalendářem řetězů (nový modul `chain-doplneni.js`, řetěz dne od 11. 12. 2026; schéma 68, PR #342).
 - `5234bb0` (11. 12. 2026): nasazený stav před schématem 69 (okno Novinka: Burza, posilovače v Tržnici, Zásoba; schéma 68, PR #352).
+- `8be11f3` (14. 12. 2026): stav `main` před schématem 70 (stavba hnízd po šesti krocích, nová skála; schéma 69, PR #364).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
