@@ -327,7 +327,7 @@
         if (kind === 'freeze') return Rewards.freezeArt('h-7 w-7');
         return SeasonLook.giftHtml('h-7 w-7');
     };
-    const TIER_TEXT = { item: 'Věc pro Mudrlanta, kterou ještě nemáš', freeze: 'Ochrana série (při plném počtu věc)', double: 'Truhla v půli sezóny: dvě věci naráz', bundle: 'Sezónní truhla: rámeček měsíce a titul Šampion sezóny' };
+    const TIER_TEXT = { item: 'Věc pro Mudrlanta, kterou ještě nemáš', freeze: 'Ochrana série (s plnou zásobou věc pro Mudrlanta)', double: 'Truhla v půli sezóny: dvě věci naráz', bundle: 'Sezónní truhla: rámeček měsíce a titul Šampion sezóny' };
     // 10. stupeň: druhý rámeček měsíce a k němu další věc; frame = ten rámeček, null = hráč ho už má (pak dvě věci), bez něj podle sezóny
     const doubleText = (id, frame = midFrame(id)) => (frame ? `Truhla v půli sezóny: ${partLabel({ category: 'frames', item: frame })} a k tomu další věc` : TIER_TEXT.double);
     const bundleText = (id) => {
@@ -418,10 +418,9 @@
                 ${SeasonLook.decorHtml(id)}
                 ${artHtml(id, 'relative h-16 w-16 -my-1.5')}
                 <div class="relative min-w-0 flex-1">
-                    ${mood ? `<p class="text-[10px] font-black uppercase leading-none tracking-wider text-white/75 short:hidden">${esc(mood.name)}</p>` : ''}
                     <p class="flex items-baseline justify-between gap-2"><span class="text-lg font-black leading-tight">Stupeň ${progress.tier} <span class="text-sm text-white/80">z ${TIERS}</span></span><span class="shrink-0 text-[11px] font-bold text-white/85" title="XP získané v této sezóně">${formatXp(progress.xp)} XP</span></p>
                     <span class="season-track mt-1 block h-2 overflow-hidden rounded-full" aria-hidden="true"><span class="season-bar block h-full w-0 rounded-full" data-progress="${Math.round(progress.ratio * 100)}"></span></span>
-                    <p class="mt-0.5 flex items-baseline justify-between gap-2 text-[11px] font-bold leading-tight text-white/85"><span class="min-w-0 wrap-anywhere">${progress.next ? `${formatXp(progress.into)} / ${formatXp(progress.needed)} XP do stupně ${progress.next}` : 'Cesta je hotová!'}</span><span class="shrink-0">${left === 1 ? 'poslední den' : `zbývá ${left} ${daysWord(left)}`}</span></p>
+                    <p class="mt-0.5 flex items-baseline justify-between gap-2 text-[11px] font-bold leading-tight text-white/85"><span class="min-w-0 wrap-anywhere">${progress.next ? `${formatXp(progress.needed - progress.into)} XP do stupně ${progress.next}` : 'Cesta je hotová!'}</span><span class="shrink-0">${left === 1 ? 'poslední den' : `zbývá ${left} ${daysWord(left)}`}</span></p>
                 </div>
             </div>
             ${notice ? `<p data-season-notice role="note" class="flex items-center gap-1.5 rounded-xl bg-amber-50 px-2 py-1 text-[11px] font-bold leading-snug text-amber-900 ring-1 ring-amber-300 dark:bg-amber-900/30 dark:text-amber-100 dark:ring-amber-700"><i data-lucide="flask-conical" class="h-3.5 w-3.5 shrink-0"></i><span class="min-w-0">${esc(notice)}</span></p>` : ''}
