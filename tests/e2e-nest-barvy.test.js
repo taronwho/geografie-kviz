@@ -179,7 +179,10 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
         const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="krevetky"]';
         await tab.waitForSelector(card);
-        assert.match(await tab.textContent(card), /Hlad \+1 · k\u00a0růžové a\u00a0korálové/);
+        // Popisek jen barva (oddíl 20: „Hlad +1“ říká záložka), plná věta pro čtečku
+        assert.match(await tab.textContent(card), /K\u00a0růžové a\u00a0korálové/);
+        assert.doesNotMatch(await tab.textContent(card), /\+1/);
+        assert.match(await tab.getAttribute(card, 'aria-label'), /Barevný pamlsek: k růžové a korálové/);
         await tab.click(card);
         await tab.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return s.c.t1.tr && Object.values(s.c.t1.tr).includes('krevetky'); });
         await tab.waitForFunction(() => /Plameňáci/.test(document.body.textContent));
@@ -262,7 +265,8 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
             const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="kastany"]';
             await tab.waitForSelector(card);
-            assert.match(await tab.textContent(card), /sově trochu postrčí rezavou formu/);
+            assert.match(await tab.textContent(card), /Postrčí rezavou formu/);
+            assert.match(await tab.getAttribute(card, 'aria-label'), /sově trochu postrčí rezavou formu/);
             await shot(tab, `sovy-pamlsek-${viewport.width}-${colorScheme}`);
             await tab.click(card);
             await tab.waitForFunction(() => /určují geny/.test(document.body.textContent));
@@ -320,7 +324,9 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
             const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="kastany"]';
             await tab.waitForSelector(card);
-            assert.match(await tab.textContent(card), /pohádková barva jen ve\u00a0hře|pohádková barva jen ve hře/);
+            // Karta jen barva, že je pohádková (jen ve hře), řekne čtečka a fakt po podání
+            assert.match(await tab.textContent(card), /K\u00a0čokoládově hnědé/);
+            assert.match(await tab.getAttribute(card, 'aria-label'), /pohádková barva jen ve hře/);
             await assertFits(tab, `Pamlsky ledňáčka ${label}`);
             await tab.click('[data-action="nest-forest"]');
             await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="rubin"]');

@@ -3606,9 +3606,14 @@
             minisRow.classList.toggle('hidden', compact);
             minisChips.classList.toggle('hidden', !compact);
         };
+        // Dlaždice záložky Postup (Odznaky, Album, Pas…) mají obrázky; bez obrázků (třída postup-noart) jen jako poslední krok, když se
+        // záložka nevejde ani bez bloků navíc. Dřív je na nízkém displeji schovávalo CSS natvrdo od 10 dlaždic, i když místo zbývalo
+        // (prohlížeč s adresním řádkem, přání hráče 14. 12. 2026).
+        const postupTiles = wrap.querySelector('#postup-tiles');
         const over = () => wrap.scrollHeight > appContent.clientHeight + 1;
         const relax = () => {
             setMinis(false);
+            if (postupTiles) postupTiles.classList.remove('postup-noart');
             optional.forEach(block => block.classList.remove('hidden'));
             if (extras && extras.dataset.mode === 'chips' && appContent.clientHeight - wrap.scrollHeight + extras.offsetHeight >= Number(extras.dataset.stripsHeight || Infinity)) setExtras('strips');
         };
@@ -3621,6 +3626,7 @@
             }
             if (over()) setMinis(true);
             for (let index = optional.length - 1; index >= 0 && over(); index--) optional[index].classList.add('hidden');
+            if (postupTiles && over()) postupTiles.classList.add('postup-noart');
         };
         // Měří se bez přechodů (dlaždice mají transition): jinak by se hned po odebrání třídy změřila ještě zhuštěná výška (fit-measure v src/input.css)
         root.classList.add('fit-measure');
@@ -4374,8 +4380,8 @@
             </button>
         `).join('');
         const partner = nestHintInfo(data);
-        // Přivolaný parťák (partak-rada-ui.js) má řádek pod možnostmi místo nápovědy škrtnutím (ta je v něm jako malé tlačítko)
-        const summoned = partakRada ? partakRada.row(data, partner) : '';
+        // Přivolaný parťák (partak-rada-ui.js) má řádek pod možnostmi místo nápovědy škrtnutím (u otázky s nabídkou se škrtnutí neukazuje)
+        const summoned = partakRada ? partakRada.row(data) : '';
         return `<div class="grid grid-cols-2 gap-2">${choicesHtml}</div>${summoned || (partner && NestSkills ? `<div data-nest-hint class="mt-2">${NestSkills.hintButton(partner, partner.art, Number.isInteger(round.nestHint))}</div>` : '')}`;
     };
     // --- Nápověda parťáka z Hnízda (docs/SOVICKA.md oddíl 23): trénink a procvičování, v Kvízu dne jednou za kvíz. Rozhoduje
@@ -10822,7 +10828,7 @@
             </button>
             ${season ? `<div class="shrink-0">${Season.cardHtml(season)}</div>` : ''}
             ${renderGoalsCard()}
-            <section id="postup-tiles" aria-label="Sbírky a odměny" class="${tiles.length > 9 ? 'postup-many ' : ''}${tiles.length > 10 ? 'postup-lots ' : ''}grid shrink-0 grid-cols-3 gap-2 short:gap-1.5">${tiles.join('')}</section>
+            <section id="postup-tiles" aria-label="Sbírky a odměny" class="${tiles.length > 10 ? 'postup-lots ' : ''}grid shrink-0 grid-cols-3 gap-2 short:gap-1.5">${tiles.join('')}</section>
             ${goals.length ? `
             <section data-optional aria-label="Nejbližší odznaky" class="flex shrink-0 flex-col gap-1.5">
                 <h2 class="${SEC_LABEL}">Nejbližší odznaky</h2>
@@ -14557,8 +14563,6 @@
 
     // --- Hnízdo (nest.js, nest-ui.js): sovička z vejce; obrazovky Hnízdo, Soví les a Tržnice, okna a odměny má nest-ui.js, sem patří napojení ---
     // Řádek na záložce Dnes (dnesExtrasHtml), odměny z her (nestGame na konci her) a synchronizace do účtu přes bonus-sync.js (část hnizdo)
-    // Otázky, které tvor v Hnízdě dostal k učení (ať se v jedné návštěvě aplikace neopakují)
-    const nestSeen = new Set();
     if (Nest && NestUI) {
         nestCtl = NestUI.createController({
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
@@ -14607,9 +14611,10 @@
                     overview: () => Social.devNestMudrlant()
                 }
             } : null,
-            // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
-            // vezme nest-ui.js záložní otázku z nest.js
-            question: Modes ? () => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: nestSeen, asked: 0 }) : null,
+            // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu). seen jsou
+            // položky, které už při učení byly (trvalá paměť v nest-uceni-ui.js, do ní se přidá i tahle); bez sítě vezme nest-ui.js
+            // záložní otázku z nest.js
+            question: Modes ? (seen) => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: seen instanceof Set ? seen : new Set(), asked: 0 }) : null,
             // Schopnosti (docs/SOVICKA.md oddíl 23): hráčova témata (správné odpovědi) a dosavadní hraní pro tvory vylíhnuté dřív
             profile: () => {
                 const c = loadProgress().counters;
