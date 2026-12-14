@@ -1887,8 +1887,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes pzHint { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @keyframes pzComplete { 0% { scale: 1; } 40% { scale: 1.03; } 100% { scale: 1; } }
 /* Dlaždice záložky Postup bez obrázků, jen název a hodnota: jen když se záložka jinak nevejde bez posouvání (app.js fitHome dá třídu
-   postup-noart až po schování bloků navíc). Dřív natvrdo od 10 dlaždic na každém nízkém displeji (postup-many), i když místo
+   postup-noart až po schování bloků navíc; před tím zkusí menší obrázky, postup-smallart). Dřív natvrdo od 10 dlaždic na každém nízkém displeji (postup-many), i když místo
    zbývalo; přání hráče 14. 12. 2026: obrázky mají být vidět. */
+#postup-tiles.postup-smallart > button > :first-child { width: 1.5rem; height: 1.5rem; }
 #postup-tiles.postup-noart > button { min-height: 3.1rem; }
 #postup-tiles.postup-noart > button > :first-child { display: none; }
 @media (max-height: 600px) { #postup-tiles.postup-noart > button { min-height: 2.6rem; } }

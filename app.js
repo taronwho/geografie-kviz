@@ -3604,14 +3604,14 @@
             minisRow.classList.toggle('hidden', compact);
             minisChips.classList.toggle('hidden', !compact);
         };
-        // Dlaždice záložky Postup (Odznaky, Album, Pas…) mají obrázky; bez obrázků (třída postup-noart) jen jako poslední krok, když se
+        // Dlaždice záložky Postup (Odznaky, Album, Pas…) mají obrázky; menší (postup-smallart) a bez obrázků (postup-noart) jen jako poslední krok, když se
         // záložka nevejde ani bez bloků navíc. Dřív je na nízkém displeji schovávalo CSS natvrdo od 10 dlaždic, i když místo zbývalo
         // (prohlížeč s adresním řádkem, přání hráče 14. 12. 2026).
         const postupTiles = wrap.querySelector('#postup-tiles');
         const over = () => wrap.scrollHeight > appContent.clientHeight + 1;
         const relax = () => {
             setMinis(false);
-            if (postupTiles) postupTiles.classList.remove('postup-noart');
+            if (postupTiles) postupTiles.classList.remove('postup-smallart', 'postup-noart');
             optional.forEach(block => block.classList.remove('hidden'));
             if (extras && extras.dataset.mode === 'chips' && appContent.clientHeight - wrap.scrollHeight + extras.offsetHeight >= Number(extras.dataset.stripsHeight || Infinity)) setExtras('strips');
         };
@@ -3624,7 +3624,9 @@
             }
             if (over()) setMinis(true);
             for (let index = optional.length - 1; index >= 0 && over(); index--) optional[index].classList.add('hidden');
-            if (postupTiles && over()) postupTiles.classList.add('postup-noart');
+            // Nejdřív menší obrázky (stačí na pár chybějících pixelů, okno prohlížeče 385×690 s 10 dlaždicemi), až pak bez obrázků
+            if (postupTiles && over()) postupTiles.classList.add('postup-smallart');
+            if (postupTiles && over()) postupTiles.classList.replace('postup-smallart', 'postup-noart');
         };
         // Měří se bez přechodů (dlaždice mají transition): jinak by se hned po odebrání třídy změřila ještě zhuštěná výška (fit-measure v src/input.css)
         root.classList.add('fit-measure');
