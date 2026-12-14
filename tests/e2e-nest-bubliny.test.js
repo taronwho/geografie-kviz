@@ -266,7 +266,7 @@ test('Hnízdo: hláška nahoře a zavíratelná, fakt od Mudrlanta v bublině ve
         assert.equal(await tab.getAttribute(card, 'data-ready'), '0');
         await tab.click(card);
         await tab.waitForSelector('[data-card-why]');
-        assert.equal(await tab.textContent('[data-card-why]'), 'Na dnes je naučeno. Další otázka přijde za pár dní.');
+        assert.equal(await tab.textContent('[data-card-why]'), 'Na dnes už hotovo. Další otázka za pár dní.');
         assert.equal(await tab.$('#dialog-overlay'), null);
         const why = await box(tab, '[data-card-why]');
         assert.ok(why.l >= 0 && why.r <= VIEWPORT.width, 'celá na displeji');
