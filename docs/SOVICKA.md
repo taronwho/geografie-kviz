@@ -60,3 +60,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [49. Nákup víc kusů naráz v Tržnici (14. 12. 2026)](sovicka/49-nakup-vic-kusu.md)
 - [50. Tajemná otázka: nápovědy bez opakování, děj a postavy, méně rozmazaná fotka (14. 12. 2026, platí od 15. 12.)](sovicka/50-tajemna-otazka-dej.md)
 - [51. Vejce neonemocní, jen chladne (14. 12. 2026)](sovicka/51-vejce-bez-nemoci.md)
+- [52. Rychlejší obrázky: mezipaměť, která přežije nasazení, a stahování předem (14. 12. 2026)](sovicka/52-obrazky-predem.md)

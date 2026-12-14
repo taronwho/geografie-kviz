@@ -17,6 +17,8 @@
     const BTN_DANGER = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-rose-700 px-3 text-sm font-black text-white disabled:opacity-50';
     const withButtons = (api) => (api && api.create ? api.create({ BTN, BTN_SOFT }) : api);
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
+    // Obrázky Hnízda předem (nest-predem.js); v Node bez stahování
+    const Predem = typeof module === 'object' && module.exports ? null : root.MudrlantNestPredem;
     // Barvy tvorů a Album sbírky (nest-album.js): okno Album, řádek s barvou, karta Pamlsky a třpyt třpytivých barev
     const Album = withButtons(typeof module === 'object' && module.exports ? require('./nest-album.js') : root.MudrlantNestAlbum);
     // Proměna do další fáze (oddíl 26, nest-promena.js)
@@ -508,6 +510,8 @@
         // Bublina Mudrlanta ve scéně (fakt, vše hotovo, tip) počká na zavřené okno a proměnu tvora; bublinka u karty (nest-bublina-ui.js)
         const bublina = BublinaUi.create({ calm, here, root: () => root(), hold: () => busy || Boolean(foundWait) || Boolean(typeof document !== 'undefined' && document.getElementById('dialog-overlay')) });
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
+        // Obrázky oken Hnízda se chvíli po spuštění stáhnou předem (nest-predem.js, oddíl 52)
+        if (Predem) Predem.start({ Nest, load, tod: () => timeOfDay(pragueHour()), day: today, extra: (tod) => [lesBg(tod), lesExt(tod)] });
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
         const sound = (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } };
         // Stav k dnešku: nemoci, dospělost, odlet; události se ukážou v okně (nejdřív ty nejdůležitější)
