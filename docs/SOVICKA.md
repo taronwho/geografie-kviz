@@ -55,3 +55,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [45. Přání hráče 13. 12. 2026: album jen s odhalenými kartami, nepořádek v krmítku, tlačítko Zpět, vysvětlení schopností, barvy balíčků](sovicka/45-prani-13-12.md)
 - [46. Tajemná otázka: bez vět vytržených z kontextu (13. 12. 2026, platí od 14. 12.)](sovicka/46-tajemna-otazka-vytrzena-veta.md)
 - [47. Schopnosti k něčemu: parťák, strážce a hravé sovy (13. 12. 2026, schválil hráč)](sovicka/47-schopnosti-k-necemu.md)
+- [48. Hlášky nahoře a bubliny v Hnízdě (14. 12. 2026)](sovicka/48-bubliny-a-hlasky.md)

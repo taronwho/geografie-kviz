@@ -12,7 +12,7 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
 - **Karty věcí**: obrázek, název, počet a účinek („Hlad +1 · peříčko navíc“, „Na rýmu“, „Na každou nemoc“, „Dospěje o den dřív“ (dřív „Růst o den navíc“),
   „Líhnutí o den dřív“, „Hlídá až 14 dní“), rámeček podle vzácnosti (běžná, lék, vzácná zlatě). Lék, který teď pomůže, je první
   a svítí; nepomůže-li žádný z mých, první karta nabídne koupi toho správného. Hotová péče („Na dnes hotovo“) a nepoužitelná věc
-  jsou zašedlé a klepnutí řekne proč. Pohrát a Uspat po splnění nabídnou „Pohladit znovu“ / „Uspat znovu“ zdarma a věci se
+  jsou zašedlé a klepnutí řekne proč (od 14. 12. 2026 kartou zatřese a důvod ukáže v bublince u karty, oddíl 48). Pohrát a Uspat po splnění nabídnou „Pohladit znovu“ / „Uspat znovu“ zdarma a věci se
   nespotřebují (oddíl 17); Pohrát má vždy i „Pomazlit se“ zdarma.
 - **Přetažení i klepnutí**: kartu jde chytit prstem či myší a pustit na tvora (stejná logika jako lék přetažením: zvednutí, záře,
   tvor zvedne hlavu, let do tvora, minutí → návrat na kartu); klepnutí je záloha. Puštění udělá totéž co klepnutí: péče se
@@ -41,7 +41,8 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
   - **Popisy v `ITEMS`**: vitamíny a zlatý pamlsek „Mládě vyroste o den navíc, takže dospěje o den dřív. Jen jeden posilovač za
     den.“, teplý kámen „Vejce se vylíhne o den dřív. Jen jeden posilovač za den.“ (dřív „Sovička vyroste o den navíc.“).
   - **Karta**: účinek „Dospěje o den dřív“ (vitamíny, zlatý pamlsek), „Líhnutí o den dřív“ (teplý kámen). S posilovačem v zásobě
-    je za kartami ještě karta **K čemu jsou** (ikona i, „Klepni“, `data-card-how`): klepnutí řekne „Vitamíny i zlatý pamlsek
+    je za kartami ještě karta **K čemu jsou** (ikona i, „Klepni“, `data-card-how`): klepnutí řekne (Mudrlant v bublině ve scéně,
+    oddíl 48) „Vitamíny i zlatý pamlsek
     přidají mláděti den růstu, takže dospěje o den dřív. Jeden posilovač za den.“, u vejce „Teplý kámen přidá vejci den, takže se
     vylíhne o den dřív. Jeden posilovač za den.“ (`BOOST_HOW`). Od 11. 12. 2026 (přání hráče) jen do prvního klepnutí, pak natrvalo
     zmizí (`nap.posilovace` ve stavu Hnízda, přes účet; oddíl 42).

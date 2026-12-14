@@ -90,6 +90,18 @@ const assertFits = async (tab, label) => {
     assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
 };
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
+// Celý text bubliny Mudrlanta ve scéně (nest-bublina-ui.js): další části klepnutím na obrázek, bublina zůstane na poslední části
+const bublinaText = async (tab) => {
+    const parts = [];
+    for (let i = 0; i < 8; i++) {
+        parts.push(await tab.textContent('[data-nest-bublina] [data-bublina-text]'));
+        const more = await tab.$eval('[data-nest-bublina]', el => { const next = el.querySelector('[data-bublina-next]'); return !next.hidden && next.getAttribute('aria-label') !== 'Zavřít bublinu'; });
+        if (!more) break;
+        await tab.click('[data-nest-bublina] .hn-bublina-art');
+        await tab.waitForFunction((page) => { const el = document.querySelector('[data-nest-bublina]'); return Boolean(el) && el.dataset.bublinaPage === String(page); }, i + 1);
+    }
+    return parts.join(' ');
+};
 const closeDialog = async (tab) => { await tab.click('#dialog-overlay [data-close]'); await tab.waitForSelector('#dialog-overlay', { state: 'detached' }); };
 // Klepnutí na sovu v lese ji pohladí, vybere (kartička dole) a otevře její profil (docs/SOVICKA.md oddíl 31); tady se profil zavře
 const tapOwl = async (tab, selector) => {
@@ -1869,7 +1881,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await pickTab(none.tab, 'leky');
         assert.deepEqual(await none.tab.$$eval('[data-nest-cards] > button', els => els.map(el => [el.dataset.action, el.dataset.item, el.dataset.ready])), [['nest-buy-item', 'bylinkovy-caj', '1'], ['nest-use', 'caj-s-medem', '0']]);
         await none.tab.click(cardSel('caj-s-medem'));
-        await none.tab.waitForFunction(() => /Tenhle lék teď nepomůže/.test((document.getElementById('toast') || {}).textContent || ''));
+        await none.tab.waitForFunction(() => (document.querySelector('[data-nest-inv] [data-card-why]') || {}).textContent === 'Tenhle lék teď nepomůže.');
         assert.deepEqual(none.problems, []);
         await none.context.close();
     });
@@ -2200,7 +2212,9 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         assert.equal(await tab.getAttribute(cardSel('brouci'), 'data-ready'), '0');
         assert.equal(await tab.$('[data-nest-cards] [data-care-drag]'), null, 'hotovou péči nejde přetáhnout');
         await tab.click(cardSel('brouci'));
-        await tab.waitForFunction(() => /Na dnes už hotovo/.test((document.getElementById('toast') || {}).textContent || ''));
+        // Důvod v bublince u karty (nest-bublina-ui.js, oddíl 48), ne v obecné hlášce
+        await tab.waitForFunction(() => (document.querySelector('[data-nest-inv] [data-card-why]') || {}).textContent === 'Na dnes už hotovo.');
+        assert.doesNotMatch(await tab.evaluate(() => (document.getElementById('toast') || {}).textContent || ''), /Na dnes už hotovo/);
         assert.equal(await tab.$('#dialog-overlay'), null);
         assert.equal(plain(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))), plain(before));
         await assertFits(tab, 'Hnízdo se znovu hratelnými záložkami');
@@ -2281,7 +2295,9 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             assert.match(await tab.textContent('[data-nest-cards] [data-card-how]'), /K.čemu jsou/);
             assert.equal(await tab.$('[data-nest-cards] [data-card-how].hn-card-off'), null, 'karta K čemu jsou není zašedlá');
             await tab.click('[data-nest-cards] [data-card-how]');
-            await tab.waitForFunction(() => /dospěje o den dřív\. Jeden posilovač za den\./.test((document.getElementById('toast') || {}).textContent || ''));
+            // Vysvětlení řekne Mudrlant v bublině ve scéně (nest-bublina-ui.js, oddíl 48); delší text po částech
+            await tab.waitForSelector('[data-nest-stage] [data-nest-bublina]');
+            assert.match(await bublinaText(tab), /dospěje o den dřív\. Jeden posilovač za den\.$/);
             // Karta K čemu jsou jen do prvního klepnutí (přání hráče 11. 12. 2026): pak zmizí natrvalo (stav Hnízda nap.posilovace)
             await tab.waitForSelector('[data-nest-cards] [data-card-how]', { state: 'detached' });
             assert.match((await nestState(tab)).nap.posilovace, /^\d{4}-\d{2}-\d{2}$/);
