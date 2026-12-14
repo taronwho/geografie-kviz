@@ -1962,7 +1962,6 @@
                 </details>
                 ${pushHelp.note ? `<p data-push-help-note role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-[13px] font-semibold leading-snug text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:ring-rose-800/60">${escapeHtml(pushHelp.note)}</p>` : ''}
                 <button type="button" data-push-help-check class="${PRIMARY_BUTTON}"${pushHelp.busy ? ' disabled' : ''}><i data-lucide="${pushHelp.busy ? 'hourglass' : 'repeat'}" class="h-5 w-5${pushHelp.busy ? ' animate-pulse' : ''}"></i> ${pushHelp.busy ? 'Zapínám…' : 'Mám povoleno – zkontrolovat'}</button>
-                <button type="button" data-close class="mx-auto rounded-xl px-3 py-2 text-[13px] font-bold text-slate-600 underline underline-offset-2 dark:text-slate-300">Zavřít</button>
             </div>`, {
             onClick: (event) => {
                 if (!event.target.closest('[data-push-help-check]') || pushHelp.busy) return;
@@ -2052,7 +2051,7 @@
     const testBox = (tone, text) => `<p data-push-test-result="${tone}" role="${tone === 'ok' ? 'status' : 'alert'}" class="flex items-start gap-2 rounded-2xl px-3 py-2.5 text-[15px] font-black leading-snug ${tone === 'ok' ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-800/60' : 'bg-rose-50 text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:ring-rose-800/60'}"><i data-lucide="${TEST_ICON[tone]}" class="mt-0.5 h-5 w-5 shrink-0"></i><span>${escapeHtml(text)}</span></p>`;
     const showPushTest = (html, onClick = null) => showDialog(PUSH_TEST_TITLE, `<div id="push-test" class="flex flex-col gap-3">${html}</div>`, { onClick });
     const CLOSE_TEST = () => `<button type="button" data-close class="${PRIMARY_BUTTON}">Rozumím</button>`;
-    const ENABLE_TEST = (label) => `<button type="button" data-push-test-enable class="${PRIMARY_BUTTON}"><i data-lucide="bell" class="h-5 w-5"></i> ${escapeHtml(label)}</button><button type="button" data-close class="mx-auto rounded-xl px-3 py-2 text-[13px] font-bold text-slate-600 underline underline-offset-2 dark:text-slate-300">Teď ne</button>`;
+    const ENABLE_TEST = (label) => `<button type="button" data-push-test-enable class="${PRIMARY_BUTTON}"><i data-lucide="bell" class="h-5 w-5"></i> ${escapeHtml(label)}</button><button type="button" data-close class="${SECONDARY_BUTTON}">Teď ne</button>`;
     // „Zkusit upozornění v tomto zařízení“: stránka pošle zprávu service workeru, ten ukáže upozornění stejnou funkcí jako skutečný push
     // a klepnutí na něj otevře záložku Soupeři (stejně jako u upozornění ze serveru)
     const devPushLocal = () => {
@@ -2250,7 +2249,7 @@
                 ${note === PUSH_NOTES.denied
                     ? `<button type="button" data-push-offer-help class="${PRIMARY_BUTTON}"><i data-lucide="info" class="h-5 w-5"></i> Jak je povolit</button>`
                     : `<button type="button" data-push-offer-on class="${PRIMARY_BUTTON}"${pushOffer.busy ? ' disabled aria-busy="true"' : ''}><i data-lucide="${pushOffer.busy ? 'hourglass' : 'bell'}" class="h-5 w-5"></i> ${pushOffer.busy ? 'Zapínám… potvrď dotaz prohlížeče' : note ? 'Zkusit znovu' : 'Zapnout upozornění'}</button>`}
-                <button type="button" data-close class="mx-auto rounded-xl px-4 py-2.5 text-[13px] font-bold text-slate-600 underline underline-offset-2 dark:text-slate-300">Teď ne</button>
+                <button type="button" data-close class="${SECONDARY_BUTTON}">Teď ne</button>
             </div>`, {
             onClick: (event) => {
                 if (event.target.closest('[data-push-offer-help]')) { openPushHelp(); return; }
@@ -15264,7 +15263,8 @@
                         <p class="mt-1 text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(Tips.textFor(tip, Boolean(signedUser())))}</p></div>
                 </div>
                 ${tip.action ? `<button type="button" data-tip-go="${escapeHtml(tip.action.kind)}" class="${PRIMARY_BUTTON}">${escapeHtml(tip.action.label)}</button>` : ''}
-                <div class="flex items-center justify-between gap-2"><button type="button" data-tip-off class="${TOUR_LINK}">Tipy už nechci</button><button type="button" data-close class="rounded-xl px-3 py-2.5 text-[13px] font-bold text-slate-600 dark:text-slate-300">Rozumím</button></div>
+                <button type="button" data-close class="${tip.action ? SECONDARY_BUTTON : PRIMARY_BUTTON}">Rozumím</button>
+                <button type="button" data-tip-off class="${TOUR_LINK} -my-1 self-center">Tipy už nechci</button>
             </div>`, {
             onClick: (event) => {
                 const go = event.target.closest('[data-tip-go]');
@@ -15299,7 +15299,7 @@
                 <p class="text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200">Hrají jako lidé: tahy si rozloží do kola, chvíli přemýšlí a přidávají se do bitev. XP dává hra podle nejsilnějšího bota.</p>
                 ${user ? '' : '<p class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">Dobývání hrají přihlášení hráči.</p>'}
                 <button type="button" data-news-go class="${PRIMARY_BUTTON}">${user ? 'Otevřít Dobývání' : 'Přihlásit se'}</button>
-                <button type="button" data-close class="self-center rounded-xl px-3 py-2 text-[13px] font-bold text-slate-600 dark:text-slate-300">Teď ne</button>
+                <button type="button" data-close class="${SECONDARY_BUTTON}">Teď ne</button>
             </div>`, {
             onClick: (event) => {
                 if (!event.target.closest('[data-news-go]')) return;
@@ -15329,7 +15329,8 @@
                 <div class="flex items-center gap-3">${uiArt('turnaj', 'h-14 w-14')}
                     <p class="text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200">Přihlášky do týdenního turnaje jsou otevřené. Začíná <b>${escapeHtml(when)}</b>, každý den jedno kolo (10 otázek), vítěz postupuje dál až do finále.</p></div>
                 <button type="button" data-offer-join="${escapeHtml(tournament.id)}" class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-emerald-600 px-4 py-3 text-base font-black text-white active:scale-[0.98]"><i data-lucide="trophy" class="h-5 w-5"></i> Přihlásit se</button>
-                <div class="flex items-center justify-between gap-2"><button type="button" data-offer-rules class="${TOUR_LINK}">Jak turnaje fungují</button><button type="button" data-close class="rounded-xl px-3 py-2.5 text-[13px] font-bold text-slate-500 underline underline-offset-2 dark:text-slate-400">Teď ne</button></div>
+                <button type="button" data-close class="${SECONDARY_BUTTON}">Teď ne</button>
+                <button type="button" data-offer-rules class="${TOUR_LINK} -my-1 self-center">Jak turnaje fungují</button>
             </div>`, {
             onClick: (event) => {
                 const join = event.target.closest('[data-offer-join]');
