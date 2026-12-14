@@ -2411,7 +2411,7 @@
         const nameField = meTab === 'profile' && profileBody ? `<label class="block"><span class="sr-only">Přezdívka (jedinečná, podle ní tě ostatní najdou)</span>
                             <span class="relative block"><input id="profile-name" form="profile-form" type="text" maxlength="${Social.NAME_MAX}" value="${escapeHtml(meDraft.name)}" title="Přezdívka: jedinečná, podle ní tě ostatní najdou" class="h-9 w-full rounded-xl border-2 border-slate-200 bg-white py-0 pl-2.5 pr-8 text-base font-black text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="pencil" class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500"></i></span></label>` : '';
         overlay.innerHTML = `
-            <div class="${reopened ? '' : 'fade-in '}max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-slate-50 p-4 short:max-h-[calc(100dvh-0.75rem)] short:py-2.5 max-[380px]:px-3 dark:bg-slate-900">
+            <div class="${reopened ? '' : 'fade-in '}max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-slate-50 p-4 shadow-2xl short:max-h-[calc(100dvh-0.75rem)] short:py-2.5 max-[380px]:px-3 dark:bg-slate-900">
                 <div class="flex items-center gap-3">
                     ${shown ? avatarHtml(shown, 'h-14 w-14 text-3xl short:h-12 short:w-12') : owlLogo('shrink-0 mt-1', 'h-14 w-auto drop-shadow-md short:h-12')}
                     <div class="min-w-0 flex-1">
@@ -4125,7 +4125,7 @@
         overlay.setAttribute('aria-labelledby', 'photo-source-title');
         overlay.className = 'fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/60 p-4 backdrop-blur-sm sm:items-center';
         overlay.innerHTML = `
-            <div class="fade-in flex max-h-[92dvh] w-full max-w-sm flex-col gap-3 overflow-y-auto rounded-[1.75rem] bg-slate-50 p-5 shadow-2xl dark:bg-slate-900">
+            <div class="fade-in flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-[1.75rem] bg-slate-50 p-5 shadow-2xl dark:bg-slate-900">
                 <div class="-mt-1 flex items-center justify-between">
                     <h2 id="photo-source-title" class="flex items-center gap-2 text-lg font-black text-slate-800 dark:text-slate-100"><i data-lucide="image" class="h-5 w-5"></i> ${escapeHtml(PhotoSource.TITLE)}</h2>
                     <button type="button" data-close aria-label="Zavřít" class="-m-1 rounded-xl p-2.5 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
