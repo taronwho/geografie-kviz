@@ -1,5 +1,5 @@
 // Hnízdo: stavba a zdobení, část ovladače nest-ui.js (docs/SOVICKA.md oddíly 22 a 25). Výzdoba (ozdoby z Tržnice na svých
-// pozicích), foťák (obrázek tvora ve scéně, nest-photo.js), stavba hnízda po etapách s materiálem a oslava hotového hnízda.
+// pozicích), foťák (obrázek tvora ve scéně, nest-photo.js), stavba hnízda po krocích s materiálem a oslava hotového hnízda.
 // Logika je v nest.js. createController v nest-ui.js volá create(ctx) na místě, kde kód dřív byl: ctx dává pomocníky a kroky
 // ovladače, sdílený stav ovladače se čte i zapisuje přes ctx. Žádné inline styly (CSP), rozměry přes style.setProperty.
 (function (root, factory) {
@@ -135,30 +135,36 @@
                 if (box) box.innerHTML = '<p class="hn-ink-2 px-3 text-center text-[13px] font-bold">Fotku se nepodařilo vytvořit.</p>';
             });
         };
-        // ----- Stavba hnízda (oddíl 25): obrázek místa, kde hnízdo po etapách roste (větvičky, mech, vlna se objevují ve středu),
-        // tři etapy, materiál na rozestavěnou etapu s ukazateli, dnešní strop a odkud materiál je; tlačítko postaví etapu.
-        // Po třetí etapě oslava a cesta do nového hnízda. Animace jen transform a opacity, při „omezit pohyb“ se nic nehýbe.
+        // ----- Stavba hnízda (oddíl 25): hráč staví hnízdo sám krok za krokem (šest kroků, nest-stavba.js STAGES) a hnízdo viditelně
+        // roste. Scéna: prázdné místo (Nest.emptyArt, jen den; soumrak a noc jemným zbarvením přes celou scénu) a přes něj obrázek
+        // posledního hotového kroku (Nest.stageArt) přesně na místě hnízda. Pod scénou šest kroků s malým obrázkem, věta o kroku,
+        // materiál na rozestavěný krok s ukazateli, dnešní strop a odkud materiál je; tlačítko postaví krok.
+        // Animace kroku (asi 1,2–1,8 s, jen transform a opacity): kousky materiálu přiletí obloukem z dlaždic do hnízda, nový krok se
+        // prolne přes předchozí s malým usazením a pár jiskřičkami; tlačítko je mezitím neaktivní. Při „omezit pohyb“ jen krátké
+        // prolnutí. Okno se po kroku neotvírá znovu (žádné probliknutí): obsah pod scénou se přepíše na místě. Po šestém kroku oslava.
         const MAT_FROM = 'Větvičky dává hlavně Kvíz dne, mech a vlnu hotová péče, vlnu i Soví les a strážce hnízda. Kousek přinese každá další hra.';
-        const buildScene = (b, fresh = 0) => {
+        const calm = () => Boolean(deps.reducedMotion && deps.reducedMotion());
+        // Obrázek kroku n ve scéně: rámeček 1080 × 1912 jako pozadí, poloha hnízda v procentech rámečku (src/input.css .hn-bld-at-<místo>)
+        const stageImg = (site, n, cls = '') => `<img src="${esc(Nest.stageArt(site, n))}" alt="" draggable="false" data-build-art="${n}" class="hn-bld-art hn-bld-at-${site}${cls} absolute">`;
+        const buildScene = (b) => {
             const tod = timeOfDay(pragueHour());
-            const layers = Nest.MATERIALS.map((m, i) => {
-                const shown = i < b.stage;
-                return `<img src="${esc(Nest.itemArt(m))}" alt="" draggable="false" data-bld-layer="${i + 1}" class="hn-bld-layer hn-bld-l${i + 1}${shown ? ' hn-bld-on' : ''}${fresh === i + 1 ? ' hn-bld-pop' : ''} absolute object-contain">`;
-            }).join('');
-            return `<div data-build-scene class="hn-bld-scene relative w-full shrink-0 overflow-hidden rounded-2xl">
-                ${img(Nest.sceneArt(b.site, tod), 'absolute inset-0 h-full w-full object-cover object-[50%_62%]')}
-                <span aria-hidden="true" class="hn-bld-fog hn-bld-fog-${b.stage} pointer-events-none absolute inset-0"></span>
-                <span aria-hidden="true" class="pointer-events-none absolute inset-0">${layers}</span>
-                ${fresh ? `<span aria-hidden="true" class="pointer-events-none absolute inset-0">${[0, 1, 2, 3, 4, 5].map(i => `<span class="hn-sparkle hn-bld-spark hn-sp${i} absolute">✦</span>`).join('')}</span>` : ''}
-                <span class="hn-plaque absolute left-2 top-2 rounded-lg px-2 py-1 text-[11.5px] font-black">${esc(b.info.place)}</span>
+            return `<div data-build-scene data-build-tod="${tod}" role="img" aria-label="${esc(`${b.info.place}: postavené kroky ${b.stage} z ${Nest.STAGE_COUNT}`)}" class="hn-bld-scene relative w-full shrink-0 overflow-hidden rounded-2xl">
+                <div data-build-frame class="hn-bld-frame absolute left-0 w-full">
+                    ${img(Nest.emptyArt(b.site), 'absolute inset-0 h-full w-full')}
+                    <span data-build-target aria-hidden="true" class="hn-bld-at-${b.site} pointer-events-none absolute"></span>
+                    ${b.stage ? stageImg(b.site, b.stage) : ''}
+                </div>
+                <span aria-hidden="true" class="hn-bld-tod hn-bld-tod-${tod} pointer-events-none absolute inset-0"></span>
+                <span aria-hidden="true" class="hn-plaque absolute left-2 top-2 rounded-lg px-2 py-1 text-[11.5px] font-black">${esc(b.info.place)}</span>
             </div>`;
         };
-        const buildHtml = (state, fresh = 0) => {
-            const b = Nest.buildInfo(state, today());
-            if (!b.site) return `<div data-build-done class="flex flex-col gap-2"><p class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Všechna hnízda stojí: v dubu, v lípě u potoka i ve skalním výklenku. V každém může růst jeden tvor.</p></div>`;
-            const step = (st) => `<li data-build-step="${st.n}" class="hn-panel${st.done ? ' hn-step-done' : st.n === b.stage + 1 ? ' hn-step-now' : ''} flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-center">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-full ${st.done ? 'hn-step-ok' : 'hn-disc'} text-[12px] font-black">${st.done ? '<i data-lucide="check" class="h-4 w-4"></i>' : st.n}</span>
-                    <span class="hn-ink block w-full hyphens-auto wrap-anywhere text-[11px] font-black leading-tight" lang="cs">${esc(st.name)}</span>
+        // Vše pod scénou (přepisuje se po každém kroku na místě)
+        const buildPanel = (b) => {
+            const next = b.stage + 1;
+            const step = (st) => `<li data-build-step="${st.n}" title="${esc(`${st.n}. ${st.name}`)}" class="hn-panel hn-bld-step${st.done ? ' hn-step-done' : st.n === next ? ' hn-step-now' : ''} flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-0.5 pt-1">
+                    <img src="${esc(Nest.stageArt(b.site, st.n))}" alt="" draggable="false" class="hn-bld-thumb${st.done || st.n === next ? '' : ' hn-bld-later'} h-7 w-full object-contain">
+                    <span aria-hidden="true" class="flex h-4 min-w-[1rem] items-center justify-center rounded-full px-0.5 ${st.done ? 'hn-step-ok' : 'hn-disc'} text-[10.5px] font-black tabular-nums">${st.done ? '<i data-lucide="check" class="h-3 w-3"></i>' : st.n}</span>
+                    <span class="sr-only">${esc(`${st.n}. ${st.name}${st.done ? ', hotovo' : st.n === next ? ', teď na řadě' : ''}`)}</span>
                 </li>`;
             const mat = (m) => {
                 const need = b.current.need[m] || 0;
@@ -173,27 +179,133 @@
             };
             const mats = Nest.MATERIALS.map(mat).filter(Boolean);
             const lack = Nest.MATERIALS.filter(m => b.missing[m]).map(m => `${b.missing[m]} ${m === 'vetvicky' ? 'větviček' : m === 'mech' ? 'mechu' : 'chomáčků vlny'}`);
-            return `<div data-build data-build-site="${b.site}" data-build-stage="${b.stage}" class="flex flex-col gap-1.5">
-                ${buildScene(b, fresh)}
-                <div class="flex items-center gap-2 px-0.5"><span class="hn-ink min-w-0 flex-1 text-[13.5px] font-black leading-tight">${esc(b.info.name)} · hotovo ${b.pct} %</span></div>
-                <span class="flex w-full px-0.5">${progressBar(b.pct)}</span>
-                <ol class="grid grid-cols-3 gap-1.5">${b.stages.map(step).join('')}</ol>
-                <p class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug"><b class="hn-ink">${b.stage + 1}. etapa:</b> ${esc(b.current.text)}</p>
-                <div class="grid ${mats.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5">${mats.join('')}</div>
+            // Postup ukazují kroky s obrázky; procenta (podíl materiálu jako na cedulce Stavba) jen v nadpisu
+            return `<p class="hn-ink px-0.5 text-[13.5px] font-black leading-tight">${esc(b.info.name)} · hotovo ${b.pct} %</p>
+                <ol aria-label="Kroky stavby" class="grid grid-cols-6 gap-1">${b.stages.map(step).join('')}</ol>
+                <p data-build-text class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug"><b class="hn-ink">${next}. krok · ${esc(b.current.name)}.</b> ${esc(b.current.text)}</p>
+                <div class="grid ${mats.length === 1 ? 'grid-cols-1' : mats.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5">${mats.join('')}</div>
                 <p data-build-day class="hn-ink-2 px-0.5 text-[11px] font-semibold leading-snug">Z her dnes ${b.day.got} z ${b.day.cap} kusů. ${esc(MAT_FROM)}</p>
-                <button type="button" data-build-go ${b.can ? '' : 'disabled'} class="${BTN} w-full">${b.can ? `<i data-lucide="hammer" class="h-4 w-4"></i>Postavit: ${esc(b.current.name)}` : esc(`Ještě chybí ${lack.join(', ')}`)}</button>
+                <button type="button" data-build-go ${b.can ? '' : 'disabled'} class="${BTN} w-full">${b.can ? `<i data-lucide="hammer" class="h-4 w-4"></i>Postavit: ${esc(b.current.name)}` : esc(`Ještě chybí ${lack.join(', ')}`)}</button>`;
+        };
+        const buildHtml = (state) => {
+            const b = Nest.buildInfo(state, today());
+            if (!b.site) return `<div data-build-done class="flex flex-col gap-2"><p class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Všechna hnízda stojí: v dubu, v lípě u potoka i ve skalním výklenku. V každém může růst jeden tvor.</p></div>`;
+            return `<div data-build data-build-site="${b.site}" data-build-stage="${b.stage}" class="relative flex flex-col gap-1.5">
+                ${buildScene(b)}
+                <div data-build-panel class="flex flex-col gap-1.5">${buildPanel(b)}</div>
+                <div data-build-fx aria-hidden="true" class="pointer-events-none absolute inset-0 z-10"></div>
             </div>`;
         };
-        const openBuild = (fresh = 0) => {
-            const state = load();
-            dialog('Stavba hnízda', buildHtml(state, fresh), (event) => {
-                if (!event.target.closest('[data-build-go]')) return;
+        const fromHtml = (doc, html) => { const box = doc.createElement('div'); box.innerHTML = html.trim(); return box.firstElementChild; };
+        const boxOf = (el, base) => { const r = el.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; };
+        const playAll = (list) => Promise.all(list.filter(Boolean).map(a => a.finished.catch(() => {})));
+        // Animace postaveného kroku: kousky materiálu (2 od každého druhu z ceny kroku) obloukem z dlaždic do hnízda, pak prolnutí
+        // na nový obrázek s usazením a jiskřičky. Vrací slib, který se splní po doběhnutí (při „omezit pohyb“ jen krátké prolnutí).
+        const BUILD_FLY = 620;
+        const BUILD_GAP = 110;
+        const BUILD_SETTLE = 560;
+        const animateStep = (box, site, n, need) => {
+            const frame = box.querySelector('[data-build-frame]');
+            const old = frame.querySelector('[data-build-art]');
+            const doc = box.ownerDocument;
+            const fresh = fromHtml(doc, stageImg(site, n));
+            frame.appendChild(fresh);
+            const finish = () => { if (old && old.isConnected) old.remove(); };
+            if (calm() || !fresh.animate) {
+                const fade = fresh.animate ? fresh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out', fill: 'backwards' }) : null;
+                const out = old && old.animate ? old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }) : null;
+                return playAll([fade, out]).then(finish);
+            }
+            const fx = box.querySelector('[data-build-fx]');
+            const base = box.getBoundingClientRect();
+            const target = boxOf(box.querySelector('[data-build-target]'), base);
+            const tx = target.x + target.w / 2;
+            const ty = target.y + target.h * 0.62;
+            const anims = [];
+            const pieces = Nest.MATERIALS.filter(m => need[m]).flatMap(m => [m, m]);
+            pieces.forEach((m, i) => {
+                const tile = box.querySelector(`[data-build-mat="${m}"] img`);
+                if (!tile) return;
+                const from = boxOf(tile, base);
+                const piece = fromHtml(doc, `<img src="${esc(Nest.itemArt(m))}" alt="" draggable="false" class="hn-bld-fly absolute">`);
+                const size = Math.min(from.w, 34);
+                const sx = from.x + from.w / 2 + (i % 2 ? 5 : -5);
+                const sy = from.y + from.h / 2;
+                piece.style.setProperty('left', `${(sx - size / 2).toFixed(1)}px`);
+                piece.style.setProperty('top', `${(sy - size / 2).toFixed(1)}px`);
+                piece.style.setProperty('width', `${size.toFixed(1)}px`);
+                piece.style.setProperty('height', `${size.toFixed(1)}px`);
+                fx.appendChild(piece);
+                // Oblouk (kvadratická Bézierova křivka): vrchol nad spojnicí, každý kousek dopadne trochu jinam do hnízda
+                const ex = tx + ((i % 3) - 1) * target.w * 0.12 - sx;
+                const ey = ty + ((i % 2) ? -1 : 1) * target.h * 0.08 - sy;
+                const cx = ex * 0.45 + (i % 2 ? 18 : -18);
+                const cy = Math.min(ey, 0) - 46 - (i % 3) * 10;
+                const spin = (i % 2 ? 1 : -1) * (40 + i * 12);
+                const frames = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 1].map(t => {
+                    const x = 2 * (1 - t) * t * cx + t * t * ex;
+                    const y = 2 * (1 - t) * t * cy + t * t * ey;
+                    return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(spin * t).toFixed(1)}deg) scale(${(1 - 0.5 * t).toFixed(3)})`, opacity: t === 0 ? 0 : t >= 0.88 ? (t === 1 ? 0 : 0.9) : 1, offset: t };
+                });
+                anims.push(piece.animate(frames, { duration: BUILD_FLY, delay: i * BUILD_GAP, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' }));
+            });
+            const t0 = Math.max(0, (pieces.length - 1) * BUILD_GAP + BUILD_FLY * 0.75);
+            anims.push(fresh.animate([
+                { opacity: 0, transform: 'translateY(-4%) scale(0.96)' },
+                { opacity: 1, transform: 'translateY(1.5%) scale(1.025)', offset: 0.55 },
+                { opacity: 1, transform: 'translateY(-0.5%) scale(0.995)', offset: 0.8 },
+                { opacity: 1, transform: 'none' }
+            ], { duration: BUILD_SETTLE, delay: t0, easing: 'ease-out', fill: 'backwards' }));
+            if (old) anims.push(old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BUILD_SETTLE * 0.7, delay: t0, easing: 'ease-in', fill: 'forwards' }));
+            // Jiskřičky kolem hnízda při usazení
+            [[-0.42, -0.2], [0.4, -0.3], [-0.2, -0.55], [0.18, -0.62], [0.47, 0.05], [-0.48, 0.08]].forEach(([dx, dy], i) => {
+                const spark = fromHtml(doc, '<span class="hn-bld-burst absolute">✦</span>');
+                spark.style.setProperty('left', `${(tx + dx * target.w).toFixed(1)}px`);
+                spark.style.setProperty('top', `${(ty + dy * target.h).toFixed(1)}px`);
+                fx.appendChild(spark);
+                anims.push(spark.animate([
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(0.3)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1.25)', offset: 0.35 },
+                    { opacity: 0, transform: 'translate(-50%, -90%) scale(0.7)' }
+                ], { duration: 640, delay: t0 + 120 + i * 55, easing: 'ease-out', fill: 'both' }));
+            });
+            return playAll(anims).then(() => { fx.replaceChildren(); finish(); });
+        };
+        const openBuild = () => {
+            let busy = false;
+            const overlay = dialog('Stavba hnízda', buildHtml(load()), (event) => {
+                const go = event.target.closest('[data-build-go]');
+                if (!go || busy) return;
+                const box = overlay && overlay.querySelector('[data-build]');
                 const result = Nest.buildStage(load(), today(), now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
+                const site = result.site;
+                const n = Nest.stagesDone(result.state, site);
+                const need = (Nest.STAGES[site][n - 1] || {}).need || {};
                 save(result.state);
                 sound('nest');
-                if (result.done) { celebrateBuild(result.site); return; }
-                openBuild(result.stage);
+                if (!box) { if (result.done) celebrateBuild(site); return; }
+                busy = true;
+                go.disabled = true;
+                go.setAttribute('aria-busy', 'true');
+                box.dataset.buildBusy = '1';
+                animateStep(box, site, n, need).then(() => {
+                    busy = false;
+                    delete box.dataset.buildBusy;
+                    // Oslava hotového hnízda i tehdy, když hráč okno během animace zavřel
+                    if (result.done) { celebrateBuild(site); return; }
+                    if (!box.isConnected) { render(); return; }
+                    const b = Nest.buildInfo(load(), today());
+                    if (b.site !== site) { celebrateBuild(site); return; }
+                    box.dataset.buildStage = String(b.stage);
+                    const scene = box.querySelector('[data-build-scene]');
+                    if (scene) scene.setAttribute('aria-label', `${b.info.place}: postavené kroky ${b.stage} z ${Nest.STAGE_COUNT}`);
+                    const panel = box.querySelector('[data-build-panel]');
+                    panel.innerHTML = buildPanel(b);
+                    panel.querySelectorAll('[data-progress]').forEach(bar => { bar.style.setProperty('width', `${bar.dataset.progress}%`); });
+                    deps.renderIcons(panel);
+                    render();
+                });
             });
         };
         // Oslava dokončeného hnízda: obrázek nového místa, krátké pravidlo (jeden tvor v každém hnízdě) a cesta do něj

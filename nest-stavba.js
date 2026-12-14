@@ -143,7 +143,8 @@
         const got = stages.slice(0, stage).reduce((n, st) => n + sum(st.need), 0) + MATERIALS.reduce((n, id) => n + Math.min(have[id], current.need[id] || 0), 0);
         return {
             site, info: SITE_INFO[site], index: SITES.indexOf(site) + 2, stage, stages, current, have, missing, can: MATERIALS.every(id => !missing[id]),
-            pct: Math.min(100, Math.floor(got / total * 100)), built: builtNests(state), day, done: false
+            // Nejvýš 99 %: „hotovo 100 %“ až když hnízdo stojí (s materiálem na poslední krok ještě nestojí)
+            pct: Math.min(99, Math.floor(got / total * 100)), built: builtNests(state), day, done: false
         };
     };
     // Postavit další krok rozestavěného hnízda: lichý krok zapíše poloviční klíč, sudý hraniční (materiál se odečte z klíčů, balance:

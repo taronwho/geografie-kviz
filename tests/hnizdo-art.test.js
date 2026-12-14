@@ -271,6 +271,9 @@ test('etapy stavby hnízda (oddíl 71): šest průhledných obrázků na místo,
     }
     assert.equal(Nest.stageArt('lipa', 3), 'icons/hnizdo/stavba-lipa-3.webp');
     assert.equal(Nest.emptyArt('skala'), 'icons/hnizdo/skala-prazdna.webp');
+    const ui = readSource('nest-stavba-ui.js');
+    assert.match(ui, /Nest\.stageArt\(/);
+    assert.match(ui, /Nest\.emptyArt\(/);
 });
 
 test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', () => {

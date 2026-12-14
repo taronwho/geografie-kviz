@@ -3153,33 +3153,35 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-dots { background-color: rgb(30 20 10 / 0.5); box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.2); }
 .hn-dot { width: 6px; height: 6px; background-color: rgb(252 239 214 / 0.55); }
 .hn-dot-on { width: 8px; height: 8px; background-color: #f0b43c; box-shadow: 0 0 5px rgb(255 200 90 / 0.8); }
-/* Okno Stavba hnízda: obrázek místa (poměr 16 : 9 kolem hnízda), mlha ubývá s etapami, materiál se objeví uprostřed */
-.hn-bld-scene { aspect-ratio: 16 / 8.2; box-shadow: inset 0 0 0 1px rgb(96 62 30 / 0.4), 0 6px 14px -10px rgb(60 35 10 / 0.7); }
-/* Rozestavěné hnízdo zakrývá mlha (elipsa kolem hnízda), s každou etapou řídne; hromádky materiálu postavených etap stojí před ním */
-.hn-bld-fog { background: radial-gradient(ellipse 40% 34% at 50% 58%, rgb(246 238 220 / 0.96) 0%, rgb(246 238 220 / 0.9) 55%, rgb(246 238 220 / 0) 100%); }
-.hn-bld-fog-1 { opacity: 0.75; }
-.hn-bld-fog-2 { opacity: 0.45; }
-.hn-bld-fog-3 { opacity: 0; }
-.hn-bld-layer { width: 20%; height: 38%; top: 52%; opacity: 0.4; filter: grayscale(1); scale: 0.82; }
-.hn-bld-l1 { left: 19%; rotate: -10deg; }
-.hn-bld-l2 { left: 40%; top: 56%; }
-.hn-bld-l3 { left: 61%; rotate: 8deg; }
-.hn-bld-on { opacity: 1; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35)); scale: 1; }
-.hn-bld-spark { font-size: 14px; }
+/* Okno Stavba hnízda (nest-stavba-ui.js): prázdné místo a přes něj obrázek posledního hotového kroku. Scéna je výřez kolem hnízda;
+   rámeček .hn-bld-frame má poměr pozadí 1080 : 1912 a ořezává se jako object-cover s object-position 50 % 62 % (top 62 % a posun
+   o −62 % vlastní výšky), takže obrázek kroku v procentech rámečku sedí přesně na místě hnízda. */
+.hn-bld-scene { aspect-ratio: 16 / 8.6; box-shadow: inset 0 0 0 1px rgb(96 62 30 / 0.4), 0 6px 14px -10px rgb(60 35 10 / 0.7); }
+.hn-bld-frame { top: 62%; aspect-ratio: 1080 / 1912; transform: translateY(-62%); }
+/* Poloha kroku v pixelech pozadí 1080 × 1912 (docs/obrazky/71-stavba-hnizd.md): lípa x 232, šířka 612, spodek y 1296 (obrázek 455 × 280),
+   skála x 282, šířka 516, spodek y 1262 (473 × 307); výška z poměru stran obrázku */
+.hn-bld-at-lipa { left: 21.481%; width: 56.667%; top: 48.085%; height: 19.697%; }
+.hn-bld-at-skala { left: 26.111%; width: 47.778%; top: 48.488%; height: 17.516%; }
+.hn-bld-art { transform-origin: 50% 85%; }
+/* Soumrak a noc: prázdné místo je jen denní, denní dobu dodá jemné zbarvení přes celou scénu (i přes hnízdo); v noci svit zprava shora */
+.hn-bld-tod-soumrak { background: linear-gradient(180deg, rgb(255 170 110 / 0.34), rgb(190 110 140 / 0.4)); mix-blend-mode: multiply; }
+.hn-bld-tod-noc { background: radial-gradient(circle at 88% 4%, rgb(205 220 255 / 0.55), rgb(205 220 255 / 0) 62%), linear-gradient(180deg, rgb(60 80 140 / 0.78), rgb(36 48 100 / 0.86)); mix-blend-mode: multiply; }
+/* Kroky stavby: malý obrázek kroku, číslo nebo fajfka; budoucí kroky jen naznačené */
+.hn-bld-later { opacity: 0.35; filter: grayscale(0.8); }
 .hn-step-done { box-shadow: inset 0 0 0 2px #6f9f38; }
 .hn-step-now { box-shadow: inset 0 0 0 2px #c98a1a, 0 4px 10px -6px rgb(120 70 10 / 0.6); }
 .hn-step-ok { color: #fff; background-color: #5f8f2c; }
+/* Animace kroku: kousky materiálu letí obloukem do hnízda (poloha a velikost z nest-stavba-ui.js přes style.setProperty), jiskřičky */
+.hn-bld-fly { object-fit: contain; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35)); will-change: transform, opacity; }
+.hn-bld-burst { font-size: 15px; line-height: 1; color: #fff3b8; text-shadow: 0 0 6px rgb(255 214 110 / 0.95); opacity: 0; will-change: transform, opacity; }
+.hn-bld-spark { font-size: 14px; }
 @media (prefers-color-scheme: dark) {
-    .hn-bld-fog { background: radial-gradient(ellipse 40% 34% at 50% 58%, rgb(28 22 16 / 0.96) 0%, rgb(28 22 16 / 0.9) 55%, rgb(28 22 16 / 0) 100%); }
     .hn-step-done { box-shadow: inset 0 0 0 2px #9ccc5c; }
     .hn-step-now { box-shadow: inset 0 0 0 2px #f1c56d, 0 4px 10px -6px rgb(0 0 0 / 0.8); }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .hn-bld-fog { transition: opacity 0.9s ease; }
-    .hn-bld-pop { animation: hnBuildPop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
     .hn-bld-party img { animation: hnBuildZoom 1.6s ease-out both; }
 }
-@keyframes hnBuildPop { 0% { opacity: 0; scale: 0.3; translate: 0 -40%; } 60% { opacity: 1; scale: 1.12; translate: 0 4%; } 100% { opacity: 1; scale: 1; translate: 0 0; } }
 @keyframes hnBuildZoom { 0% { scale: 1.12; opacity: 0.6; } 100% { scale: 1; opacity: 1; } }
 /* Oddíl 24: karty tvorů (nest-cards-ui.js). Štítky vzácnosti stylu (barva vzácnosti, tmavé písmo, čitelné světle i tmavě),
    odhalení karty otočením (jen transform a opacity; při „omezit pohyb“ prolnutí), vybraný styl při leštění a animované vrstvy
