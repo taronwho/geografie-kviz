@@ -10295,14 +10295,15 @@
             const quick = Friends ? Friends.quickFriends(Friends.split(friendRows).friends, friendsHelpers()) : '';
             return `${quick}<input id="opp-search" type="text" maxlength="24" autocomplete="off" placeholder="${quick ? 'Nebo začni psát přezdívku hráče' : 'Začni psát přezdívku hráče'}" value="${escapeHtml(draft.query)}" class="mt-2 w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-base font-bold text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"><div id="opp-results" class="mt-2 flex flex-col gap-1.5 empty:mt-0">${foundRows()}</div>`;
         };
-        // Tři jasně odlišené možnosti: konkrétní hráč (výchozí), náhodný hráč, odkaz pro kohokoli
+        // Tři jasně odlišené možnosti: konkrétní hráč (výchozí), náhodný hráč, odkaz pro kohokoli. Na nízkém displeji (360×640) jsou
+        // o kousek nižší a u konkrétního hráče chybí podnadpis (pole hledání pod ním říká totéž), ať se okno vejde i se sázkou
         const whoCard = (id, icon, title, text) => {
             const active = draft.who === id;
             return `
                 <div>
-                    <button type="button" data-ch-who="${id}" role="radio" aria-checked="${active}" class="flex min-h-[2.75rem] w-full items-center gap-3 rounded-2xl border-2 px-3 py-1.5 text-left active:scale-[0.99] ${active ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/40' : 'border-transparent bg-white dark:bg-slate-800'}">
+                    <button type="button" data-ch-who="${id}" role="radio" aria-checked="${active}" class="flex min-h-[2.75rem] w-full items-center gap-3 rounded-2xl border-2 px-3 py-1.5 text-left active:scale-[0.99] short:min-h-[2.5rem] short:py-1 ${active ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/40' : 'border-transparent bg-white dark:bg-slate-800'}">
                         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full short:h-7 short:w-7 ${active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300'}"><i data-lucide="${icon}" class="h-[1.125rem] w-[1.125rem]"></i></span>
-                        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span class="block wrap-anywhere text-[11px] text-slate-500 dark:text-slate-400${active && !(id === 'player' && draft.opponent) ? '' : ' short:hidden'}">${text}</span></span>
+                        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span class="block wrap-anywhere text-[11px] text-slate-500 dark:text-slate-400${active && id !== 'player' ? '' : ' short:hidden'}">${text}</span></span>
                         <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 dark:border-slate-600'}">${active ? '<i data-lucide="check" class="h-3 w-3"></i>' : ''}</span>
                     </button>
                     ${active && id === 'player' ? opponentSearch() : ''}
@@ -10349,21 +10350,21 @@
         const draw = () => showDialog('Nová výzva', `
             <div class="flex flex-col gap-2.5 short:gap-1.5">
                 ${draft.group ? `<div data-ch-group class="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm ring-2 ring-brand-600 dark:bg-slate-800"><span aria-hidden="true" class="text-2xl">${escapeHtml(draft.group.icon)}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Výzva skupině</span><span class="block wrap-anywhere text-[14px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(draft.group.name)}</span></span></div>` : `
-                <div role="radiogroup" aria-label="Koho vyzvat" class="flex flex-col gap-1.5">
+                <div role="radiogroup" aria-label="Koho vyzvat" class="flex flex-col gap-1.5 short:gap-1">
                     <p class="${LABEL} short:hidden">Koho vyzvat</p>
                     ${whoCard('player', 'user-round', 'Konkrétního hráče', 'Najdeš ho podle přezdívky')}
                     ${whoCard('random', 'shuffle', 'Náhodného hráče', 'Soupeře vybereme za tebe')}
                     ${whoCard('anyone', 'share-2', 'Kamaráda přes odkaz', 'Pošleš odkaz nebo kód komukoli')}
                 </div>`}
                 ${accordion('topics', challengeTopicIcon(topicValue()), 'Téma', topicSummary(), topicBody())}
-                <div class="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm dark:bg-slate-800/70">
+                <div class="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm short:py-1.5 dark:bg-slate-800/70">
                     <i data-lucide="hash" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
                     <span class="min-w-0 flex-1 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Počet otázek</span>
                     <div class="grid grid-cols-3 gap-1">${Social.COUNTS.map(count => chip('data-ch-count', count, draft.count === count, `<span class="px-1.5 font-black">${count}</span>`)).join('')}</div>
                 </div>
                 ${accordion('settings', 'pencil', 'Nastavení', settingsSummary(), settingsBody())}
                 ${betPickerHtml(draft)}
-                <div class="sticky -bottom-5 -mx-5 mt-1 bg-slate-50/95 px-5 pb-5 pt-3 backdrop-blur short:pt-2 dark:bg-slate-900/95">
+                <div class="sticky -bottom-5 -mx-5 mt-1 bg-slate-50/95 px-5 pb-5 pt-3 backdrop-blur short:pt-1.5 dark:bg-slate-900/95">
                     <button type="button" data-ch-create ${busy ? 'disabled' : ''} class="${PRIMARY_BUTTON} short:py-2.5">${uiArt('vyzva', 'h-7 w-7')} ${busy ? 'Zakládám…' : 'Vytvořit a hrát'}</button>
                     ${note ? (Object.values(NO_RANDOM_OPPONENT).includes(note) ? lookoutNote(note) : DIALOG_NOTE(note)) : ''}
                 </div>
@@ -11483,7 +11484,7 @@
                     </div>
                 </div>
                 ${goal ? goalBar((known - before) / (goal - before)) : ''}
-                <p class="text-[12px] leading-snug text-slate-600 dark:text-slate-300">Mistrovství ukazuje, kolik různých položek tématu jsi už aspoň jednou správně poznal (každá se počítá jen jednou). Hvězdičky přibývají za ${MASTERY_STEPS.join(', ')} poznaných položek.</p>
+                <p class="text-[12px] leading-snug text-slate-600 dark:text-slate-300">Mistrovství počítá, kolik různých položek tématu už znáš (aspoň jednou správně, každá se počítá jen jednou). Hvězdičky přibývají za ${MASTERY_STEPS.join(', ')} poznaných položek.</p>
                 <ul class="flex flex-col gap-1.5" aria-label="Co hvězdičky přinášejí">
                     ${reward(3, `odznak ${skill ? `„${escapeHtml(skill.title)}“` : 'Zběhlost'}${accessory ? ` a doplněk pro Mudrlanta: ${escapeHtml(accessory.title)}` : ''}. Doplněk získáš i tak, že v tématu 12× správně odpovíš za sebou.`)}
                     ${reward(5, `odznak${master ? ` „${escapeHtml(master.title)}“` : ''}, nejvyšší mistrovství v oboru${NestPack && nestCtl ? ` a <span data-mastery-pack class="whitespace-nowrap">${NestPack.packIcon('mistr', 'mx-0.5 -my-1 h-5 w-[0.9rem] align-middle')}${packName('mistr')}</span> do Hnízda` : ''}.`)}
@@ -11643,7 +11644,8 @@
             const toggle = fold ? `<button type="button" data-profile-badges aria-expanded="${badgesOpen}" aria-label="${badgesOpen ? 'Méně odznaků' : `Všechny odznaky (${earned.length})`}" class="flex h-10 min-w-[2.5rem] shrink-0 items-center justify-center rounded-full bg-slate-200 px-2.5 text-[12px] font-black text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">${badgesOpen ? '<i data-lucide="chevron-down" class="h-4 w-4 rotate-180"></i>' : `+${earned.length - BADGES_SHOWN}`}</button>` : '';
             return `<div class="flex ${badgesOpen ? 'flex-wrap' : 'flex-nowrap overflow-hidden'} items-center justify-center gap-1.5" aria-label="Odznaky" data-profile-badge-row>${shown.map(medal).join('')}${toggle}</div>`;
         };
-        // Statistiky z výzev a vzájemná bilance v jedné kartě: tři čísla v řádku, pod nimi bilance jako čipy
+        // Statistiky z výzev a vzájemná bilance v jedné kartě: tři čísla v řádku, pod nimi bilance jako čipy (s otevřenou nabídkou ⋯ nebo
+        // potvrzením blokování se bilance na nízkém displeji skryje, ať se okno vejde; bilanci přátel ukazuje i řádek pod nabídkou)
         const stat = (label, value) => `<div class="px-1 text-center"><p class="text-lg font-black leading-tight text-slate-800 dark:text-slate-100">${value}</p><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</p></div>`;
         const chip = (label, tone) => `<span class="rounded-lg px-2 py-0.5 text-[12px] font-black ${tone}">${escapeHtml(label)}</span>`;
         const render = () => {
@@ -11661,7 +11663,7 @@
                 body = `
                     <div class="rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800" data-player-stats>
                         <div class="grid grid-cols-3 divide-x divide-slate-200 dark:divide-slate-700">${stat('Výzvy', stats.games)}${stat('Úspěšnost', percent)}${stat('Nejlepší', stats.best ? `${stats.best.correct}/${stats.best.count}` : '–')}</div>
-                        <div class="mt-2 border-t border-slate-200 pt-2 short:mt-1.5 short:pt-1.5 dark:border-slate-700">${versus}</div>
+                        <div class="mt-2 border-t border-slate-200 pt-2 short:mt-1.5 short:pt-1.5 dark:border-slate-700${menuOpen || view === 'block' ? ' short:hidden' : ''}">${versus}</div>
                         ${theirBets && theirBets.bets ? `<div class="mt-2 border-t border-slate-200 pt-2 dark:border-slate-700${menuOpen || view === 'block' ? ' short:hidden' : ''}">${Bets.balanceHtml(theirBets, betHelpers())}</div>` : ''}
                     </div>
                     <div>
