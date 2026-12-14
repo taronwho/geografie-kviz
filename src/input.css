@@ -3735,18 +3735,24 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     background-size: auto, auto, 256px;
     background-blend-mode: normal, normal, luminosity;
 }
-/* Okno: bez vnitřního posouvání, přes celou výšku, dřevěný stůl */
-#dialog-overlay:has(> .hn-book-panel) { padding: 0.375rem; }
-#dialog-overlay > .hn-book-panel {
+/* Dřevěný panel Hnízda (Album sbírky a Album stylů karet .hn-book-panel, Burza a Od Mudrlanta .hn-burza-panel): okno přes celou
+   výšku bez vnitřního posouvání, dřevěný stůl, nadpis Georgia kurzívou. Společné vlastnosti jsou tu jednou pro obě třídy, zvlášť
+   jen pozadí (album: stůl se světlem uprostřed, Burza: pult s nádechem mechu dole) a okraj hlavičky. Názvy tříd zůstávají:
+   nest-burza-ui.js podle .hn-burza-panel hledá prvky okna. */
+#dialog-overlay:has(> .hn-book-panel), #dialog-overlay:has(> .hn-burza-panel) { padding: 0.375rem; }
+#dialog-overlay > .hn-book-panel, #dialog-overlay > .hn-burza-panel {
     display: flex; flex-direction: column; height: calc(100dvh - 0.75rem); max-height: calc(100dvh - 0.75rem); padding: 0.5rem 0.5rem 0.625rem; overflow: hidden; border-radius: 1.4rem;
-    background-color: #d9b886;
-    background-image: radial-gradient(ellipse at 50% 38%, rgb(255 248 232 / 0.5), transparent 72%), linear-gradient(180deg, rgb(246 232 206 / 0.82), rgb(226 200 160 / 0.82)), var(--hn-wood);
     background-size: auto, auto, 380px;
     box-shadow: inset 0 0 0 1px rgb(120 80 40 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.65);
 }
-#dialog-overlay > .hn-book-panel > [data-dialog-head] { position: relative; top: 0; margin: 0 0 0.125rem; padding: 0 0.125rem 0.25rem 0.375rem; background: transparent; gap: 0.25rem; }
-#dialog-overlay > .hn-book-panel #dialog-title { color: var(--hn-ink); font-family: Georgia, 'Times New Roman', serif; font-style: italic; letter-spacing: 0.01em; text-shadow: 0 1px 0 rgb(255 248 230 / 0.6); }
-#dialog-overlay > .hn-book-panel > [data-dialog-head] [data-close] { color: var(--hn-ink-2); }
+#dialog-overlay > .hn-book-panel > [data-dialog-head], #dialog-overlay > .hn-burza-panel > [data-dialog-head] { position: relative; top: 0; margin: 0 0 0.125rem; padding: 0 0.125rem 0.25rem 0.375rem; background: transparent; gap: 0.25rem; }
+#dialog-overlay > .hn-burza-panel > [data-dialog-head] { margin-bottom: 0.25rem; padding-bottom: 0; }
+#dialog-overlay > .hn-book-panel #dialog-title, #dialog-overlay > .hn-burza-panel #dialog-title { color: var(--hn-ink); font-family: Georgia, 'Times New Roman', serif; font-style: italic; letter-spacing: 0.01em; text-shadow: 0 1px 0 rgb(255 248 230 / 0.6); }
+#dialog-overlay > .hn-book-panel > [data-dialog-head] [data-close], #dialog-overlay > .hn-burza-panel > [data-dialog-head] [data-close] { color: var(--hn-ink-2); }
+#dialog-overlay > .hn-book-panel {
+    background-color: #d9b886;
+    background-image: radial-gradient(ellipse at 50% 38%, rgb(255 248 232 / 0.5), transparent 72%), linear-gradient(180deg, rgb(246 232 206 / 0.82), rgb(226 200 160 / 0.82)), var(--hn-wood);
+}
 .hn-book-root { position: relative; }
 .hn-book { position: relative; }
 .hn-book-head { padding: 0 0.375rem 0.25rem; }
@@ -3894,13 +3900,14 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .hn-book-hneda { --hn-leather: #6c4523; --hn-leather-dark: #321f0c; }
     .hn-book-medova { --hn-leather: #9a6d1f; --hn-leather-dark: #4c330a; }
     .hn-book-svestkova { --hn-leather: #4e2b57; --hn-leather-dark: #24122a; }
+    /* Dřevěný panel (album i Burza): tmavší stín a nadpis bez světlého odlesku */
+    #dialog-overlay > .hn-book-panel, #dialog-overlay > .hn-burza-panel { box-shadow: inset 0 0 0 1px rgb(255 220 170 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.8); }
+    #dialog-overlay > .hn-book-panel #dialog-title, #dialog-overlay > .hn-burza-panel #dialog-title { text-shadow: 0 1px 0 rgb(0 0 0 / 0.6); }
     /* Tmavý ořechový stůl, nad albem teplé světlo lampy */
     #dialog-overlay > .hn-book-panel {
         background-color: #2a1d14;
         background-image: radial-gradient(ellipse 85% 60% at 50% 42%, rgb(255 196 120 / 0.2), transparent 70%), linear-gradient(180deg, rgb(26 18 12 / 0.82), rgb(14 10 7 / 0.9)), var(--hn-wood);
-        box-shadow: inset 0 0 0 1px rgb(255 220 170 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.8);
     }
-    #dialog-overlay > .hn-book-panel #dialog-title { text-shadow: 0 1px 0 rgb(0 0 0 / 0.6); }
     /* List pod lampou: teplejší a tmavší karton, světlo uprostřed, k okrajům šero */
     .hn-binder-page, .hn-page-back { background-color: #d9c7a3; }
     .hn-binder-page { background-image: radial-gradient(ellipse 90% 70% at 50% 34%, rgb(255 226 168 / 0.3), transparent 72%), linear-gradient(90deg, rgb(60 38 14 / 0.3), rgb(60 38 14 / 0.08) 22px, transparent 34px), radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(40 24 8 / 0.3)), url(icons/hnizdo/album-list.webp); background-size: auto, auto, auto, 256px; background-blend-mode: normal, normal, normal, multiply;
@@ -4156,17 +4163,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
    pergamenové lístky s cenou v drážce, odznak dražby (kladívko) či pevné ceny (cenovka) a pečeť u hotových obchodů. Seznam záložky
    (až 20 záznamů na stránku, přání hráče 7. 12. 2026) se posouvá prstem uvnitř okna (.hn-burza-scroll), okno samo ne; kroky (Koupit?, Přihodit, dar, výměna, vystavení) jsou pergamenový list na pultu
    s tlačítky dole. Rámečky jsou stíny (inset), rozměry se nemění. ===== */
-#dialog-overlay:has(> .hn-burza-panel) { padding: 0.375rem; }
+/* Rozměry, hlavička a nadpis dřevěného panelu jsou společné s albem (výš u .hn-book-panel), tady jen pozadí pultu */
 #dialog-overlay > .hn-burza-panel {
-    display: flex; flex-direction: column; height: calc(100dvh - 0.75rem); max-height: calc(100dvh - 0.75rem); padding: 0.5rem 0.5rem 0.625rem; overflow: hidden; border-radius: 1.4rem;
     background-color: #d8c294;
     background-image: radial-gradient(120% 42% at 50% 0%, rgb(255 248 228 / 0.62), transparent 72%), linear-gradient(180deg, rgb(245 234 208 / 0.84) 0%, rgb(230 212 172 / 0.84) 62%, rgb(196 196 140 / 0.82) 100%), var(--hn-wood);
-    background-size: auto, auto, 380px;
-    box-shadow: inset 0 0 0 1px rgb(120 80 40 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.65);
 }
-#dialog-overlay > .hn-burza-panel > [data-dialog-head] { position: relative; top: 0; margin: 0 0 0.25rem; padding: 0 0.125rem 0 0.375rem; background: transparent; gap: 0.25rem; }
-#dialog-overlay > .hn-burza-panel #dialog-title { color: var(--hn-ink); font-family: Georgia, 'Times New Roman', serif; font-style: italic; letter-spacing: 0.01em; text-shadow: 0 1px 0 rgb(255 248 230 / 0.6); }
-#dialog-overlay > .hn-burza-panel > [data-dialog-head] [data-close] { color: var(--hn-ink-2); }
 #dialog-overlay > .hn-burza-panel > :not([data-dialog-head]) { flex: 1 1 auto; min-height: 0; }
 /* Krok: pergamenový list, obsah nahoře, tlačítka dole */
 #dialog-overlay > .hn-burza-panel > :not([data-dialog-head]):not([data-burza-main]) {
@@ -4289,9 +4290,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     #dialog-overlay > .hn-burza-panel {
         background-color: #221a12;
         background-image: radial-gradient(110% 40% at 50% 0%, rgb(255 196 120 / 0.2), transparent 72%), linear-gradient(180deg, rgb(30 22 14 / 0.8) 0%, rgb(18 13 9 / 0.88) 70%, rgb(22 30 14 / 0.9) 100%), var(--hn-wood);
-        box-shadow: inset 0 0 0 1px rgb(255 220 170 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.8);
     }
-    #dialog-overlay > .hn-burza-panel #dialog-title { text-shadow: 0 1px 0 rgb(0 0 0 / 0.6); }
     #dialog-overlay > .hn-burza-panel > :not([data-dialog-head]):not([data-burza-main]) {
         background-color: #33281d;
         background-image: linear-gradient(180deg, rgb(62 49 35 / 0.92), rgb(42 33 24 / 0.94)), var(--hn-wood);
