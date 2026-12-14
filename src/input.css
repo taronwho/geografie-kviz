@@ -352,6 +352,116 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes seasonGlint { 0%, 70%, 100% { rotate: 0deg; scale: var(--glint, 1); } 78% { rotate: -10deg; scale: calc(var(--glint, 1) * 1.08); } 86% { rotate: 8deg; scale: calc(var(--glint, 1) * 1.08); } 94% { rotate: 0deg; scale: var(--glint, 1); } }
 @keyframes seasonRoyal { 0%, 100% { filter: drop-shadow(0 0 1.1rem rgb(167 139 250 / 0.4)); } 50% { filter: drop-shadow(0 0 1.8rem rgb(216 180 254 / 0.65)); } }
 
+/* Nálada měsíce (season-vzhled.js): obloha karty (--h1 → --h3), pruh postupu (--bar1 → --bar2), tajemný dárek (--gift1 krabice,
+   --gift2 stuha, --gift3 víko) a deska cesty (--board světlá, --board-d tmavá). Ozdoby nahoře kreslí SVG (decorHtml). */
+.season-m01 { --h1: #0b3a5c; --h2: #0e5a82; --h3: #1e3a8a; --bar1: #7dd3fc; --bar2: #f0f9ff; --gift1: #38bdf8; --gift2: #f0f9ff; --gift3: #7dd3fc; --board: #e8f3fb; --board-d: #132433; }
+.season-m02 { --h1: #3b0d6b; --h2: #6d1a8a; --h3: #9d174d; --bar1: #f472b6; --bar2: #fde68a; --gift1: #a855f7; --gift2: #facc15; --gift3: #c084fc; --board: #f5eefc; --board-d: #241a33; }
+.season-m03 { --h1: #123f25; --h2: #1d5c2e; --h3: #3f6212; --bar1: #a3e635; --bar2: #fef9c3; --gift1: #4ade80; --gift2: #fef08a; --gift3: #86efac; --board: #edf7e8; --board-d: #17261b; }
+.season-m04 { --h1: #172f6e; --h2: #1d4e9c; --h3: #0f6b6b; --bar1: #60a5fa; --bar2: #bbf7d0; --gift1: #3b82f6; --gift2: #fde047; --gift3: #60a5fa; --board: #eaf2fd; --board-d: #152338; }
+.season-m05 { --h1: #6b1238; --h2: #8f1d52; --h3: #5b1f86; --bar1: #f9a8d4; --bar2: #fdf2f8; --gift1: #f472b6; --gift2: #ffffff; --gift3: #f9a8d4; --board: #fceef5; --board-d: #2c1824; }
+.season-m06 { --h1: #7a2f0c; --h2: #a14d0a; --h3: #0e6a8c; --bar1: #fbbf24; --bar2: #fef9c3; --gift1: #facc15; --gift2: #38bdf8; --gift3: #fde047; --board: #fbf5e2; --board-d: #2b2314; }
+.season-m07 { --h1: #0f4744; --h2: #0f6f6a; --h3: #0b5f8f; --bar1: #2dd4bf; --bar2: #f0fdfa; --gift1: #2dd4bf; --gift2: #fb7185; --gift3: #5eead4; --board: #e7f6f4; --board-d: #132a2a; }
+.season-m08 { --h1: #15123d; --h2: #241f63; --h3: #0f1730; --bar1: #f97316; --bar2: #fef3c7; --gift1: #6366f1; --gift2: #fb923c; --gift3: #818cf8; --board: #eeeffa; --board-d: #181a33; }
+.season-m09 { --h1: #6b2a0e; --h2: #8a3a10; --h3: #1f4a6e; --bar1: #f59e0b; --bar2: #fffbeb; --gift1: #ef4444; --gift2: #facc15; --gift3: #f87171; --board: #fcf2e7; --board-d: #2a1e16; }
+.season-m10 { --h1: #6e2410; --h2: #9a3412; --h3: #713f12; --bar1: #f97316; --bar2: #ffedd5; --gift1: #ea580c; --gift2: #65a30d; --gift3: #fb923c; --board: #fcefe4; --board-d: #2c1c14; }
+.season-m11 { --h1: #2e0a52; --h2: #4a1d7a; --h3: #241a4a; --bar1: #f59e0b; --bar2: #fef3c7; --gift1: #8b5cf6; --gift2: #fbbf24; --gift3: #a78bfa; --board: #f3eefb; --board-d: #211b31; }
+.season-m12 { --h1: #102a4c; --h2: #3b1a4a; --h3: #7f1d1d; --bar1: #facc15; --bar2: #fef9c3; --gift1: #dc2626; --gift2: #facc15; --gift3: #ef4444; --board: #ecf2f9; --board-d: #172131; }
+/* Karta sezóny (Můj postup, hlavička okna): obloha měsíce, světlo za obrázkem vlevo, ozdoby (.season-decor) pod textem */
+.season-card.season-hero {
+    background: radial-gradient(55% 95% at 13% 62%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 70%), linear-gradient(115deg, var(--h1), var(--h2) 55%, var(--h3));
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+/* Ozdoby na celou šířku karty (výška podle poměru stran SVG, nic se po stranách neořízne; zbytek pod nimi ořízne karta) */
+.season-decor { position: absolute; left: 0; top: 0; width: 100%; height: auto; pointer-events: none; }
+.season-hero .season-bar, .season-reveal .season-bar { background: linear-gradient(90deg, var(--bar1), var(--bar2)); box-shadow: 0 0 0.45rem var(--bar1); }
+.season-track { background: rgb(0 0 0 / 0.28); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.16); }
+/* Deska s cestou hada: světlý (tmavý) odstín měsíce, dlaždice spojené stezkou */
+.season-board { background: var(--board); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.05); }
+@media (prefers-color-scheme: dark) { .season-board { background: var(--board-d); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); } }
+/* Spojka k dalšímu stupni (::before buňky, pod dlaždicemi): ušlá cesta jsou zlaté kameny, zbytek tečkovaná stezka */
+.season-cell { position: relative; }
+.season-cell > .season-tile { position: relative; z-index: 1; }
+.season-cell::before { content: ''; position: absolute; z-index: 0; pointer-events: none; }
+.season-link-r::before, .season-link-l::before { top: calc(50% - 3px); height: 6px; width: calc(100% + 0.625rem); }
+.season-link-r::before { left: 50%; }
+.season-link-l::before { right: 50%; }
+.season-link-d::before { left: calc(50% - 3px); width: 6px; top: 50%; height: calc(100% + 0.5rem); }
+.season-link-r::before, .season-link-l::before { background: radial-gradient(circle, rgb(148 142 135 / 0.75) 1.4px, transparent 1.9px) 0 50% / 6px 6px repeat-x; }
+.season-link-d::before { background: radial-gradient(circle, rgb(148 142 135 / 0.75) 1.4px, transparent 1.9px) 50% 0 / 6px 6px repeat-y; }
+.season-link-on::before { background: linear-gradient(180deg, #f5dc93, #d69725); border-radius: 9999px; box-shadow: 0 0 0 1px rgb(122 70 27 / 0.55); }
+.season-link-on.season-link-d::before { background: linear-gradient(90deg, #f5dc93, #d69725); }
+/* Dlaždice stupně: vyzvednutá (klidná, zelená pečeť s fajfkou), čeká (zlatá, svítí a láká), další cíl (rámeček v barvě měsíce,
+   ukazatel a sova Mudrlanta), zamčená (tlumená, čárkovaný okraj, zámek) */
+.season-tile { border-radius: 0.95rem; transition: transform 0.15s ease; }
+.season-tile:active { transform: scale(0.95); }
+.season-tile-claimed { background: #ffffff; color: #475569; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), inset 0 0 0 1px rgb(0 0 0 / 0.07); }
+.season-tile-locked { background: rgb(255 255 255 / 0.55); color: #686a6e; box-shadow: inset 0 0 0 1.5px rgb(157 154 149 / 0.45); }
+.season-tile-locked:not(.season-tile-next) { background-image: radial-gradient(rgb(0 0 0 / 0.045) 1px, transparent 1.2px); background-size: 6px 6px; }
+.season-tile-next { background: #ffffff; color: #41454a; box-shadow: 0 0 0 2px var(--s2), 0 0.25rem 0.75rem rgb(0 0 0 / 0.12); }
+.season-tile-ready { background: linear-gradient(180deg, #fdf3d2, #f5d47a 55%, #e8ae38); color: #3b1e0a; box-shadow: 0 0 0 2px #d69725, 0 0.3rem 0.8rem rgb(214 151 37 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.7); }
+.season-tile-big.season-tile-locked:not(.season-tile-next) { box-shadow: inset 0 0 0 1.5px rgb(214 151 37 / 0.7), inset 0 0 0 3.5px rgb(250 238 203 / 0.7); }
+.season-tile-big.season-tile-claimed { box-shadow: inset 0 0 0 1.5px rgb(214 151 37 / 0.7), 0 1px 2px rgb(0 0 0 / 0.08); }
+@media (prefers-color-scheme: dark) {
+    .season-tile-claimed { background: #2d3034; color: #c9c6c0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+    .season-tile-locked { background: rgb(22 23 25 / 0.45); color: #9d9a95; box-shadow: inset 0 0 0 1.5px rgb(157 154 149 / 0.3); }
+    .season-tile-locked:not(.season-tile-next) { background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1.2px); }
+    .season-tile-next { background: #2d3034; color: #eeece8; box-shadow: 0 0 0 2px var(--s2), 0 0.25rem 0.75rem rgb(0 0 0 / 0.35); }
+    .season-tile-big.season-tile-locked:not(.season-tile-next) { box-shadow: inset 0 0 0 1.5px rgb(214 151 37 / 0.55), inset 0 0 0 3.5px rgb(103 59 26 / 0.45); }
+    .season-tile-big.season-tile-claimed { box-shadow: inset 0 0 0 1.5px rgb(214 151 37 / 0.6); }
+}
+.season-tile-locked:not(.season-tile-next):not(.season-tile-big) .season-tile-art { filter: grayscale(0.55); opacity: 0.6; }
+.season-tile-big.season-tile-locked .season-tile-art { opacity: 0.9; }
+.season-tile-num { position: absolute; z-index: 2; left: 0.3rem; top: 0.18rem; font-size: 9.5px; font-weight: 900; line-height: 1; opacity: 0.75; }
+.season-tile-check { position: absolute; right: -0.25rem; bottom: -0.25rem; display: flex; height: 1.05rem; width: 1.05rem; align-items: center; justify-content: center; border-radius: 9999px; background: #10b981; color: #fff; box-shadow: 0 0 0 2px #fff, 0 1px 2px rgb(0 0 0 / 0.25); }
+@media (prefers-color-scheme: dark) { .season-tile-check { box-shadow: 0 0 0 2px #212326; } }
+.season-tile-lock { position: absolute; right: 0.25rem; top: 0.2rem; opacity: 0.55; }
+.season-tile-take { border-radius: 9999px; background: #7a461b; color: #fdf9ec; padding: 0.05rem 0.35rem; font-size: 9.5px; font-weight: 900; line-height: 1.25; box-shadow: 0 1px 0 rgb(255 255 255 / 0.4); }
+.season-tile-meter { position: absolute; left: 0.4rem; right: 0.4rem; bottom: 0.22rem; height: 0.2rem; border-radius: 9999px; background: rgb(0 0 0 / 0.1); overflow: hidden; }
+.season-tile-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--s2); }
+@media (prefers-color-scheme: dark) { .season-tile-meter { background: rgb(255 255 255 / 0.14); } }
+/* Sova Mudrlanta na dalším cíli („tady jsi“): v pravém horním rohu dlaždice, ať nepřekryje sousední */
+.season-pawn { position: absolute; right: 0.1rem; top: 0.05rem; z-index: 2; height: 1.2rem; width: auto; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35)); pointer-events: none; }
+/* Lesk přes čekající dlaždici (vnitřní pruh, záře kolem je ::after z .season-ready) */
+.season-tile-shine { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.season-tile-shine::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.75), rgb(255 255 255 / 0)); transform: skewX(-18deg); opacity: 0; }
+/* Popis zvoleného stupně pod cestou */
+.season-detail { background: #ffffff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07); }
+@media (prefers-color-scheme: dark) { .season-detail { background: #2d3034; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); } }
+/* Tajemný dárek v barvách měsíce */
+.season-gift .season-gift-box { fill: var(--gift1, #8b5cf6); }
+.season-gift .season-gift-lid { fill: var(--gift3, #a78bfa); }
+.season-gift .season-gift-bow { fill: var(--gift2, #facc15); }
+/* Barevné téma: vějíř tří proužků vzorníku (odstíny tématu z data-theme) */
+.season-vzornik > .season-chip { position: absolute; left: 30%; bottom: 6%; width: 40%; height: 84%; border-radius: 0.22em 0.22em 0.18em 0.18em; border: 1.5px solid #3b1424; transform-origin: 50% 90%; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.season-vzornik > .season-chip::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 8%; height: 16%; border-radius: 1px; background: rgb(255 255 255 / 0.85); }
+.season-chip-1 { background: rgb(var(--brand-300)); rotate: -26deg; }
+.season-chip-2 { background: rgb(var(--brand-500)); z-index: 1; }
+.season-chip-3 { background: rgb(var(--brand-800)); rotate: 26deg; }
+.season-chip-pin { position: absolute; left: 50%; bottom: 10%; width: 16%; height: 16%; translate: -50% 0; border-radius: 9999px; background: radial-gradient(circle at 35% 35%, #faeecb, #d69725 60%, #7a461b); border: 1px solid #3b1424; z-index: 2; }
+.season-vzornik { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3)); font-size: 1rem; }
+/* Barva doplňků: kousek látky s cikcak okrajem (nůžky), tkaním a stehy */
+.season-cloth-wrap { filter: drop-shadow(0 0 0.6px #3b1424) drop-shadow(0 0 0.6px #3b1424) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.35)); }
+.season-cloth { position: relative; display: block; width: 86%; height: 78%; rotate: -8deg; background-color: var(--cloth);
+    background-image: linear-gradient(135deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.18)), repeating-linear-gradient(0deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
+    clip-path: polygon(0 0, 8% 5%, 16% 0, 24% 5%, 32% 0, 40% 5%, 48% 0, 56% 5%, 64% 0, 72% 5%, 80% 0, 88% 5%, 96% 0, 100% 4%, 95% 12%, 100% 20%, 95% 28%, 100% 36%, 95% 44%, 100% 52%, 95% 60%, 100% 68%, 95% 76%, 100% 84%, 95% 92%, 100% 100%, 92% 95%, 84% 100%, 76% 95%, 68% 100%, 60% 95%, 52% 100%, 44% 95%, 36% 100%, 28% 95%, 20% 100%, 12% 95%, 4% 100%, 0 96%, 5% 88%, 0 80%, 5% 72%, 0 64%, 5% 56%, 0 48%, 5% 40%, 0 32%, 5% 24%, 0 16%, 5% 8%); }
+.season-cloth-stitch { position: absolute; inset: 16% 14%; border: 1.5px dashed rgb(255 255 255 / 0.8); border-radius: 0.12em; }
+.season-cloth-cervena { --cloth: #dc2626; } .season-cloth-oranzova { --cloth: #f97316; } .season-cloth-zluta { --cloth: #facc15; } .season-cloth-zelena { --cloth: #16a34a; }
+.season-cloth-modra { --cloth: #2563eb; } .season-cloth-fialova { --cloth: #9333ea; } .season-cloth-ruzova { --cloth: #f472b6; } .season-cloth-cerna { --cloth: #26272b; }
+.season-cloth-vlastni { --cloth: #ec4899; background-image: linear-gradient(135deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.15)), conic-gradient(from 30deg, #f43f5e, #facc15, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e); }
+.season-cloth-zluta .season-cloth-stitch { border-color: rgb(120 53 15 / 0.55); }
+@media (prefers-reduced-motion: no-preference) {
+    .season-decor .season-twinkle { animation: seasonTwinkle 2.4s ease-in-out infinite; }
+    .season-decor .season-tw-1 { animation-delay: 0.8s; }
+    .season-decor .season-tw-2 { animation-delay: 1.6s; }
+    .season-tile-ready .season-tile-art { animation: seasonHop 1.6s ease-in-out infinite; }
+    .season-tile-shine::before { animation: seasonShine 2.8s ease-in-out infinite; }
+    .season-pawn { animation: seasonPawn 2.2s ease-in-out infinite; }
+}
+@keyframes seasonTwinkle { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.55; } }
+@keyframes seasonHop { 0%, 60%, 100% { translate: 0 0; } 75% { translate: 0 -3px; } 88% { translate: 0 0.5px; } }
+@keyframes seasonShine { 0%, 55% { left: -60%; opacity: 0; } 60% { opacity: 1; } 85%, 100% { left: 120%; opacity: 0; } }
+@keyframes seasonPawn { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+
 /* Ligy (rating.js): barevný kroužek s ikonou (.league-*) a barva textu (.league-fg-*); světlé i tmavé pozadí */
 .league-bronz { background: linear-gradient(135deg, #d9924f, #8c5a2b); color: #fff7ed; }
 .league-stribro { background: linear-gradient(135deg, #e2e8f0, #8d98a8); color: #1e293b; }
