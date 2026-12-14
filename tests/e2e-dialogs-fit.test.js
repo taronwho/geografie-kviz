@@ -29,8 +29,8 @@ const NOW = '2026-11-11T10:00:00Z'; // středa
 const TODAY = '2026-11-11';
 const MON = '2026-11-09';
 const SIZES = [{ width: 390, height: 780 }, { width: 360, height: 640 }];
-// Na 360×640 smí okno přetéct nejvýš o tolik (víc než stejná tvrdá nula by znamenalo skládat obsah do sloupců, které se nevejdou)
-const SMALL_TOLERANCE = 24;
+// Na 360×640 smí okno přetéct nejvýš o tolik (zaokrouhlení subpixelů, jinak se okna vejdou celá jako na 390×780)
+const SMALL_TOLERANCE = 2;
 // Záložky Nastavení (a jejich stavy), karty Kroniky týdne a okna Bosse týdne (Pravidla souboje, Síň bossů) se musí vejít bez posouvání
 // na obou velikostech, bez rezervy
 const SETTINGS_STRICT = /^(Nastavení|Kronika týdne|Pravidla souboje|Síň bossů)/;

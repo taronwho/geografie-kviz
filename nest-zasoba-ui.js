@@ -101,7 +101,7 @@
                     </div>
                     <p data-zasoba-text class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(d.text)}</p>
                     ${d.fact ? `<p data-zasoba-fact class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span class="font-black">Mudrlant:</span> ${esc(d.fact)}</p>` : ''}
-                    <div class="grid ${act ? 'grid-cols-2' : 'grid-cols-1'} gap-2"><button type="button" data-zasoba-back class="${BTN_SOFT}">Zpět</button>${act ? `<button type="button" data-zasoba-act="${act.kind}" data-autofocus class="${BTN}">${esc(act.label)}</button>` : ''}</div>
+                    <div class="grid ${act ? 'grid-cols-2' : 'grid-cols-1'} gap-2"><button type="button" data-zasoba-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>${act ? `<button type="button" data-zasoba-act="${act.kind}" data-autofocus class="${BTN}">${esc(act.label)}</button>` : ''}</div>
                 </div>`, (event) => {
                 if (event.target.closest('[data-zasoba-back]')) { openItems(); return; }
                 if (!event.target.closest('[data-zasoba-act]') || !act) return;
