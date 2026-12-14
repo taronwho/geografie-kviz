@@ -70,7 +70,8 @@
     const create = (ctx) => {
         const { deps, Nest, load, today } = ctx;
         const Card = node ? null : root.MudrlantNestCard;
-        const Binder = node ? require('./nest-binder.js') : root.MudrlantNestBinder;
+        // Zvětšená karta s tlačítky Hnízda: Binder z nest-ui.js (withButtons), bez něj podoba bez tříd tlačítek
+        const Binder = ctx.Binder || (node ? require('./nest-binder.js') : root.MudrlantNestBinder);
         const Tilt = node ? require('./nest-tilt.js') : root.MudrlantNestTilt;
         const CardsUi = node ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi;
         const calm = () => Boolean(deps && deps.reducedMotion && deps.reducedMotion());

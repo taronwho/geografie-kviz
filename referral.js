@@ -153,13 +153,14 @@
                 ${join}
             </div>`;
     };
-    // Okno po otevření odkazu bez přihlášení
+    // Okno po otevření odkazu bez přihlášení: Přihlásit se jako hlavní tlačítko, Později jako vedlejší (třídy jako PRIMARY_BUTTON a
+    // SECONDARY_BUTTON v app.js, vzor jednorázových oken)
     const welcomeHtml = () => `
         <div class="flex flex-col items-center gap-2.5 text-center" data-referral-welcome>
             <img src="icons/topics/sova-pozvanka.webp" alt="" class="h-20 w-20 object-contain drop-shadow-sm" data-referral-art>
             <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Kamarád tě zve do Mudrlanta. Přihlas se a po první hře oba dostanete rámeček Přátelský a XP navíc. Budete taky přátelé ve hře.</p>
             <button type="button" data-referral-login class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 text-base font-black text-white"><i data-lucide="log-in" class="h-5 w-5"></i>Přihlásit se</button>
-            <button type="button" data-referral-later class="min-h-[2.5rem] px-4 text-[13px] font-bold text-slate-500 underline underline-offset-2 dark:text-slate-400">Později</button>
+            <button type="button" data-referral-later class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d-light bg-white px-4 py-3 text-base font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100">Později</button>
         </div>`;
     // Text oslavy po vyzvednutí odměn
     const celebrationText = (list) => keys(list).map(key => REWARDS[key].text).join(' · ');
