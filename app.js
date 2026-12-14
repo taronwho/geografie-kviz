@@ -154,7 +154,9 @@
     // 70 = Barva dospělého u vejce a mladého tvora od Mudrlanta (nest_admin_item: col i u egg a mlady; se starší databází server
     // takový dárek odmítne „Barvu (col) má jen dospělý tvor.“), vzhled dárku od Mudrlanta (dev_nest_grant s p_wrap, wrap ve schránce)
     // a druh nabídky a vzácnost karty v hledání Burzy (nest_market_find: t, ks).
-    const REQUIRED_SCHEMA = 70;
+    // 71 = Stavba hnízda po šesti krocích: zůstatek na Burze a ve výměnách (nest_market_wallet) zná poloviční klíče stavby lipa|1a až
+    // skala|3a (se starší databází je server nezná a materiál za první krok etapy na serveru neodečte).
+    const REQUIRED_SCHEMA = 71;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

@@ -203,10 +203,11 @@
     const FRONT_AT = { nest: [0.3, 0.585, 0.4, 0.06], lipa: [0.3, 0.585, 0.4, 0.06], skala: [0.27, 0.6, 0.46, 0.06] };
     const frontHtml = (tod, place = 'nest') => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><span class="hn-front absolute" ${at(...(FRONT_AT[place] || FRONT_AT.nest))} data-bg="${Nest.sceneArt(place, tod)}"></span></div>`;
     // Živé prostředí dalších hnízd (oddíl 25): ve dne paprsky a zrnka prachu, za soumraku a v noci světlušky, v noci měsíční svit
-    // a záře u měsíce (poloha měsíce v obrázku), u lípy třpyt na potoce
+    // (light: odkud svítí měsíc v obrázku) a záře u měsíce (moon: poloha měsíce v obrázku), u lípy třpyt na potoce. Noční skála
+    // (pískovcová stěna od 14. 12. 2026) měsíc nemá, svit jde zprava shora, proto jen měsíční svit vpravo nahoře, bez záře
     const SITE_SCENE = {
-        lipa: { moon: [0.74, 0, 0.26, 0.12], water: [[0.08, 0.86], [0.22, 0.9], [0.4, 0.875], [0.58, 0.9], [0.14, 0.95], [0.34, 0.96]] },
-        skala: { moon: [0.7, 0.02, 0.26, 0.12], water: [] }
+        lipa: { light: [0.22, 0.08, 0.6, 0.5], moon: [0.74, 0, 0.26, 0.12], water: [[0.08, 0.86], [0.22, 0.9], [0.4, 0.875], [0.58, 0.9], [0.14, 0.95], [0.34, 0.96]] },
+        skala: { light: [0.4, 0.04, 0.6, 0.5], moon: null, water: [] }
     };
     const siteSceneHtml = (place, tod) => {
         const spec = SITE_SCENE[place];
@@ -217,8 +218,8 @@
         } else if (tod === 'soumrak') {
             parts.push(dots('hn-firefly', [[0.25, 0.62], [0.7, 0.66], [0.4, 0.33], [0.82, 0.52]]));
         } else {
-            parts.push(`<span class="hn-moonlight absolute" ${at(0.22, 0.08, 0.6, 0.5)}></span>`);
-            parts.push(`<span class="hn-moonglow absolute" ${at(...spec.moon)}></span>`);
+            parts.push(`<span class="hn-moonlight absolute" ${at(...spec.light)}></span>`);
+            if (spec.moon) parts.push(`<span class="hn-moonglow absolute" ${at(...spec.moon)}></span>`);
             parts.push(dots('hn-firefly', [[0.22, 0.42], [0.74, 0.47], [0.3, 0.66], [0.68, 0.7], [0.5, 0.36]]));
         }
         if (spec.water.length) parts.push(dots(tod === 'soumrak' ? 'hn-star hn-star-warm' : 'hn-star', spec.water));
@@ -266,9 +267,11 @@
         nest: [[[0.1, 0.3], [0.055, 0.4], [0.06, 0.5], [0.12, 0.6], [0.24, 0.672], [0.38, 0.703], [0.5, 0.71], [0.62, 0.703], [0.76, 0.672], [0.86, 0.6], [0.915, 0.5], [0.92, 0.4], [0.885, 0.3]]],
         // Vánoční krmítko: po levém sloupku dolů, podél přední hrany prkénka a po pravém sloupku nahoru
         krmitko: [[[0.22, 0.432], [0.215, 0.662], [0.12, 0.697], [0.35, 0.714], [0.55, 0.722], [0.75, 0.717], [0.98, 0.707], [0.83, 0.667], [0.825, 0.432]]],
-        // Další hnízda (oddíl 25): lípa kolem okraje dutiny jako v dubu, skála kolem výklenku a podél přední hrany římsy
+        // Další hnízda (oddíl 25): lípa kolem okraje dutiny jako v dubu. Skála (pískovcová stěna od 14. 12. 2026): zleva po spodní
+        // hraně převisu k rohu výklenku, dolů po levém okraji, podél přední hrany římsy pod hnízdem, nahoru po pravém okraji a po
+        // hraně převisu doprava; prostředek převisu nad hnízdem zůstane volný, aby girlanda nikdy nepřekryla tvora
         lipa: [[[0.1, 0.3], [0.055, 0.4], [0.06, 0.5], [0.12, 0.6], [0.24, 0.672], [0.38, 0.703], [0.5, 0.71], [0.62, 0.703], [0.76, 0.672], [0.86, 0.6], [0.915, 0.5], [0.92, 0.4], [0.885, 0.3]]],
-        skala: [[[0.17, 0.27], [0.13, 0.4], [0.14, 0.53], [0.2, 0.63], [0.34, 0.675], [0.5, 0.69], [0.66, 0.675], [0.8, 0.63], [0.87, 0.53], [0.88, 0.4], [0.84, 0.27]]],
+        skala: [[[0.1, 0.405], [0.18, 0.407], [0.245, 0.415], [0.25, 0.48], [0.255, 0.55], [0.245, 0.625], [0.28, 0.662], [0.4, 0.67], [0.52, 0.672], [0.64, 0.664], [0.74, 0.645], [0.735, 0.56], [0.73, 0.47], [0.735, 0.425], [0.8, 0.405], [0.9, 0.395]]],
         // Soví les: pod přední hranou každé police (sovy sedí nahoře, řetěz visí pod nimi)
         les: [
             [[0.17, 0.238], [0.48, 0.238]], [[0.53, 0.328], [0.86, 0.328]], [[0.14, 0.405], [0.48, 0.405]],
@@ -748,12 +751,12 @@
             if (places.length < 2 || Nest.builtNests(state).length < 2) return '';
             return `<span data-place-dots aria-hidden="true" class="hn-dots pointer-events-none absolute ${raised ? 'bottom-[3.6rem]' : 'bottom-3.5'} left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2 py-1">${places.map(p => `<span class="hn-dot${p === place ? ' hn-dot-on' : ''} block rounded-full"></span>`).join('')}</span>`;
         };
-        // Cedulka Stavba (oddíl 25) v hnízdě v dubu pod cedulkou míst: kolik je hotovo a zlatá tečka, když jde postavit další etapu
+        // Cedulka Stavba (oddíl 25) v hnízdě v dubu pod cedulkou míst: kolik je hotovo a zlatá tečka, když jde postavit další krok
         // (dole uprostřed mezi Sovím lesem a Víc: v rozích nahoře visí ozdoby a cedulka míst)
         const buildPlaque = (state, place) => {
             if (place !== 'nest' || !Nest.building(state)) return '';
             const b = Nest.buildInfo(state, today());
-            return `<button type="button" data-action="nest-build" aria-label="${esc(`Stavba hnízda ${b.info.where}: hotovo ${b.pct} %${b.can ? ', další etapa jde postavit' : ''}`)}" class="hn-plaque absolute bottom-2 left-1/2 z-10 flex min-h-[2.75rem] -translate-x-1/2 items-center gap-1 rounded-xl pl-1 pr-2 text-[12.5px] font-black">${img(`${ART}/predmet-vetvicky.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain')}<span class="tabular-nums">${b.pct} %</span>${b.can ? '<span aria-hidden="true" data-build-ready class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
+            return `<button type="button" data-action="nest-build" aria-label="${esc(`Stavba hnízda ${b.info.where}: hotovo ${b.pct} %${b.can ? ', další krok jde postavit' : ''}`)}" class="hn-plaque absolute bottom-2 left-1/2 z-10 flex min-h-[2.75rem] -translate-x-1/2 items-center gap-1 rounded-xl pl-1 pr-2 text-[12.5px] font-black">${img(`${ART}/predmet-vetvicky.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain')}<span class="tabular-nums">${b.pct} %</span>${b.can ? '<span aria-hidden="true" data-build-ready class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
         };
         const owlStage = (state, v, place = 'nest') => {
             const c = v.c;

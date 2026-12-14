@@ -112,7 +112,14 @@ BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-l
                'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
                # Další hnízda ze stavby (docs/OBRAZKY.md oddíl 54, docs/SOVICKA.md oddíl 25): dutina staré lípy u potoka a skalní výklenek;
                # mech, resp. vnitřek hnízda je jako v dubu uprostřed šířky v 60 % výšky, takže se neořezávají
-               'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc']
+               'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc',
+               # Prázdné místo bez hnízda pro okno Stavba hnízda (docs/OBRAZKY.md oddíl 71), jen den; stejná kompozice jako lipa-den a skala-den
+               'lipa-prazdna', 'skala-prazdna']
+# Šest etap stavby hnízda pro každé místo (docs/OBRAZKY.md oddíl 71, nest-stavba-ui.js): průhledné obrázky v původní velikosti
+# (lípa 455 × 280, skála 473 × 307), všech šest jednoho místa ve stejném rámečku, takže leží přesně na sobě. Kvalita se snižuje,
+# dokud soubor nemá nejvýš STAGE_MAX bajtů.
+BUILD_STAGES = [f'stavba-{site}-{n}' for site in ('lipa', 'skala') for n in range(1, 7)]
+STAGE_MAX = 60_000
 # Vánoční krmítko (docs/OBRAZKY.md oddíl 48): generátor nakreslil krmítko menší, než scéna potřebuje, proto se ze všech tří denních dob
 # (soumrak a noc jsou úpravy denního, stejná kompozice) vyřízne stejný výřez 80 % × 80 % (přiblížení 1,25×, pořád víc než 1080 px
 # zdroje na šířku): x, y, šířka, výška v podílu obrázku. Tvor stojí v 60 % výšky jako sova na mechu v hnízdě.
@@ -823,6 +830,17 @@ def background(name, width=BG_W, limit=BG_MAX):
     return path
 
 
+def build_stage(name, limit=STAGE_MAX):
+    """Etapa stavby hnízda: průhledný WebP v původní velikosti, kvalita od 90 dolů, dokud se nevejde do limitu."""
+    im = Image.open(src(name)).convert('RGBA')
+    path = os.path.join(OUT, name + '.webp')
+    for quality in range(90, 40, -4):
+        im.save(path, 'WEBP', quality=quality, alpha_quality=90, method=6)
+        if os.path.getsize(path) <= limit: break
+    print(f'  {name}: kvalita {quality}')
+    return path
+
+
 def catmull_rom(points, steps=24):
     """Hladká křivka (Catmull–Rom) přes body; vrací hustě vzorkované body."""
     p = np.array(points, np.float64)
@@ -1042,6 +1060,7 @@ def main(wanted, preview_path):
     paths += [item(n) for n in items() if not wanted or n in wanted]
     paths += [wide(n) for n in WIDE if not wanted or n in wanted]
     paths += [background(n) for n in BACKGROUNDS if not wanted or n in wanted]
+    paths += [build_stage(n) for n in BUILD_STAGES if not wanted or n in wanted]
     # Přední okraj hnízda v krmítku se bere z hotového pozadí (až po něm)
     paths += [front(n) for n in FRONT if not wanted or n in wanted or f'{n}-predek' in wanted]
     paths += [background(n, PANO_W, PANO_MAX) for n in PANORAMAS if not wanted or n in wanted]

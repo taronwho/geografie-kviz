@@ -1013,7 +1013,8 @@
         }
         // Postavené etapy hnízd (oddíl 25) spotřebovaly materiál: počítá se z etap, ne po zařízeních, takže stejná etapa postavená
         // na dvou zařízeních se po sloučení nezaplatí dvakrát
-        for (const key of Object.keys(state.bd || {})) for (const [id, n] of Object.entries(stageNeed(key))) items[id] = (items[id] || 0) - n;
+        // (poloviční klíč „místo|ka“ prvního kroku etapy vedle hraničního „místo|k“ nestojí nic, stageNeed)
+        for (const key of Object.keys(state.bd || {})) for (const [id, n] of Object.entries(stageNeed(key, state.bd))) items[id] = (items[id] || 0) - n;
         // Oddíl 34: zaplacené koupě na burze (jedna platba pod id nabídky, i po sloučení zařízení) a blokované příhozy v dražbách,
         // ve kterých hráč vede (dokud se z nich nestane platba)
         for (const pay of Object.values(state.bz || {})) {
@@ -2605,16 +2606,25 @@
         const result = id ? bringHome(input, id, today, now, place) : fail(input, place === 'krmitko' ? 'V lese není Vánoční tvor.' : 'Soví les je prázdný.');
         return result.ok ? devDone(result.state, today, now) : result;
     };
-    // Stavba (oddíl 25): postavit rozestavěné hnízdo celé hned (všechny zbylé etapy bez materiálu), nebo ho zbourat ('' = poslední
-    // postavené), ať jde vyzkoušet víc hnízd i stavba od začátku; tvor ze zbouraného hnízda uhne (resolveNest), nic se neztratí
+    // Stavba (oddíl 25): postavit rozestavěné hnízdo celé hned (všechny zbylé kroky bez materiálu), nebo ho zbourat ('' = poslední
+    // postavené), ať jde vyzkoušet víc hnízd i stavba od začátku; tvor ze zbouraného hnízda uhne (resolveNest), nic se neztratí.
+    // Hnízdo stojí s hraničními klíči „místo|1“ až „místo|3“; poloviční klíče „místo|ka“ vedle nich nic nestojí, proto zůstanou.
     const devBuild = (input, today, now = Date.now()) => {
         const site = buildSite(input);
         if (!site) return fail(input, 'Všechna hnízda už stojí.');
         const state = clone(input);
-        const bd = { ...(state.bd || {}) };
-        for (let n = 1; n <= STAGE_COUNT; n++) bd[`${site}|${n}`] = bd[`${site}|${n}`] || today;
-        // Materiál za etapy dostane zkouška zdarma: stejný počet se připíše vývojářskou odměnou, ať zůstatek nespadne pod nulu
-        for (let n = stagesDone(state, site) + 1; n <= STAGE_COUNT; n++) state.g[`dev|stavba|${site}|${n}`] = { d: today, i: { ...STAGES[site][n - 1].need } };
+        const before = state.bd || {};
+        const bd = { ...before };
+        for (let k = 1; k <= STAGE_COUNT / 2; k++) {
+            const key = `${site}|${k}`;
+            if (bd[key]) continue;
+            bd[key] = today;
+            // Materiál za kroky dostane zkouška zdarma: co etapa stojí navíc proti tomu, co už je zaplacené (poloviční klíč), se připíše
+            // vývojářskou odměnou, ať zůstatek nespadne pod nulu
+            const paid = before[`${key}a`] ? stageNeed(`${key}a`, before) : {};
+            const add = Object.fromEntries(Object.entries(stageNeed(key)).map(([id, n]) => [id, n - (paid[id] || 0)]).filter(([, n]) => n > 0));
+            if (Object.keys(add).length) state.g[`dev|stavba|${site}|${k}`] = { d: today, i: add };
+        }
         state.bd = bd;
         return devDone(state, today, now);
     };
@@ -2622,7 +2632,7 @@
         const site = [...SITES].reverse().find(p => stagesDone(input, p) > 0);
         if (!site) return fail(input, 'Žádné hnízdo se nestaví.');
         const state = clone(input);
-        for (let n = 1; n <= STAGE_COUNT; n++) { delete state.bd[`${site}|${n}`]; delete state.g[`dev|stavba|${site}|${n}`]; }
+        for (let k = 1; k <= STAGE_COUNT / 2; k++) { delete state.bd[`${site}|${k}`]; delete state.bd[`${site}|${k}a`]; delete state.g[`dev|stavba|${site}|${k}`]; }
         if (!Object.keys(state.bd).length) delete state.bd;
         return devDone(state, today, now);
     };
@@ -3594,7 +3604,7 @@
     // Stavba dalších hnízd (docs/SOVICKA.md oddíl 25; nest-stavba.js)
     const {
         MATERIALS, MAT_DAY_CAP, MAT_ODDS, MAT_SOURCE_CAP, SITE_INFO, STAGES, STAGE_COUNT, addMats, buildInfo, buildSite, buildStage, building,
-        builtNests, careMats, cleanBuild, freeHome, matPick, matsOn, matsToday, siteBuilt, stageNeed, stagesDone
+        builtNests, careMats, cleanBuild, freeHome, matPick, matsOn, matsToday, siteBuilt, stageNeed, stagesDone, stepKey
     } = Stavba.create({
         balance, clone, ensureDevice, ensureSeed, fail, grant, has, homeId, isDay, isObject, NESTS, pickWeighted, rand, SITES, started
     });
@@ -3683,6 +3693,10 @@
     // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
     // (oddíl 25: lípa u potoka lipa-*, skalní výklenek skala-*)
     const sceneArt = (place, tod) => `${ART}/${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : 'hnizdo'}-${tod}.webp`;
+    // Okno Stavba hnízda (oddíl 25, obrázky docs/OBRAZKY.md oddíl 71): prázdné místo bez hnízda (jen den) a hnízdo po n-tém kroku
+    // stavby (průhledné, všech šest kroků místa ve stejném rámečku)
+    const emptyArt = (site) => `${ART}/${site}-prazdna.webp`;
+    const stageArt = (site, n) => `${ART}/stavba-${site}-${n}.webp`;
 
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
@@ -3703,10 +3717,10 @@
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
         PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
-        HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt,
+        HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
-        homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, MAT_SOURCE_CAP,
+        homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
