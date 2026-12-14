@@ -1,5 +1,5 @@
-// Balíček od Mudrlanta v okně (nest-balicek-ui.js, docs/sovicka/34b-mudrlant.md): skupiny předmětů pokrývají celé ITEMS, okno rozbalení
-// (zavřené, otevřené s věcmi a peříčky, věta o proměně na peříčka), skládačka správce (přidat, odebrat, nejvýš 12 druhů, peříčka) a sdílený výběr předmětů do ceny na Burze.
+// Balíček od Mudrlanta v okně (nest-balicek-ui.js, docs/sovicka/34b-mudrlant.md): skupiny předmětů pokrývají celé ITEMS, obsah
+// rozbaleného balíčku (věci a peříčka, věta o proměně na peříčka; okno rozbalení je nest-rozbaleni-ui.js), skládačka správce (přidat, odebrat, nejvýš 12 druhů, peříčka) a sdílený výběr předmětů do ceny na Burze.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
@@ -15,20 +15,17 @@ test('skupiny: každý předmět v právě jedné skupině', () => {
     assert.equal(Ui.groupOf(Nest.ITEMS.mech), 'material');
 });
 
-test('okno rozbalení: zavřené, pak věci a peříčka; věta o proměně jen při přebytku', () => {
-    const shut = Ui.unwrapHtml(h, { box: { f: 10, i: { mak: 2 } }, got: { f: 10, i: { mak: 2 } }, note: 'Pro <tebe>', open: false });
-    assert.match(shut, /data-box-unwrap="shut"/);
-    assert.match(shut, /data-box-open/);
-    assert.match(shut, /„Pro &lt;tebe>“/);
-    assert.doesNotMatch(shut, /data-box-tile/, 'obsah se ukáže až po rozbalení');
-    const open = Ui.unwrapHtml(h, { box: { f: 10, i: { mak: 2, vitaminy: 1 } }, got: { f: 25, i: { mak: 2, vitaminy: 1 } }, open: true });
+test('obsah rozbaleného balíčku: věci a peříčka, věta o proměně jen při přebytku (zavřený dárek a Hotovo kreslí okno rozbalení)', () => {
+    const open = Ui.revealHtml(h, { box: { f: 10, i: { mak: 2, vitaminy: 1 } }, got: { f: 25, i: { mak: 2, vitaminy: 1 } } });
+    assert.match(open, /data-box-unwrap="open"/);
     assert.deepEqual([...open.matchAll(/data-box-tile="([^"]+)"/g)].map(m => m[1]), ['f', 'mak', 'vitaminy']);
     assert.match(open, /25×/);
     assert.match(open, /3 věci a 25 peříček/);
     assert.match(open, /data-box-changed/);
-    assert.match(open, /data-box-done/);
-    assert.doesNotMatch(Ui.unwrapHtml(h, { box: { f: 10, i: { mak: 2 } }, got: { f: 10, i: { mak: 2 } }, open: true }), /data-box-changed/);
-    for (const html of [shut, open]) { assert.doesNotMatch(html, /style=/); assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /…|\.\.\./); }
+    assert.doesNotMatch(open, /data-box-done|data-box-open|<button/, 'Hotovo má okno rozbalení (nest-rozbaleni-ui.js)');
+    assert.doesNotMatch(Ui.revealHtml(h, { box: { f: 10, i: { mak: 2 } }, got: { f: 10, i: { mak: 2 } } }), /data-box-changed/);
+    assert.doesNotMatch(open, /style=/);
+    assert.doesNotMatch(open.replace(/<[^>]+>/g, ' '), /…|\.\.\./);
 });
 
 test('skládačka: přidat, sečíst, odebrat, nejvýš 12 druhů, peříčka v mezích', () => {
@@ -82,10 +79,7 @@ test('výběr předmětů do ceny na Burze: všechny předměty po skupinách, n
     assert.doesNotMatch(full.replace(/<[^>]+>/g, ' '), /…|\.\.\./);
 });
 
-test('blok 68: balíček na Burze: nadpis okna rozbalení, obsah v Koupit? jako dlaždice, náhled se zaškrtávátkem Balíček překvapení', () => {
-    // Okno rozbalení po koupi či vyhrané dražbě má vlastní nadpis, jinak dárkový
-    assert.match(Ui.unwrapHtml(h, { box: { f: 5, i: {} }, got: { f: 5, i: {} }, open: false, head: 'Balíček z Burzy je tvůj' }), /data-box-head[^>]*>Balíček z Burzy je tvůj</);
-    assert.match(Ui.unwrapHtml(h, { box: { f: 5, i: {} }, got: { f: 5, i: {} }, open: false }), /data-box-head[^>]*>Mudrlant ti posílá balíček</);
+test('blok 68: balíček na Burze: obsah v Koupit? jako dlaždice, náhled se zaškrtávátkem Balíček překvapení', () => {
     // Obsah bez překvapení: peříčka a věci jako dlaždice s počtem, slovy pro čtečku; prázdný (překvapení) nic
     const tiles = Ui.contentsHtml(h, { f: 20, i: { brouci: 5, vitaminy: 1 }, e: [], k: [], p: [] }, 'abcdef01-2345-4678-89ab-cdef01234567');
     assert.match(tiles, /data-box-contents aria-label="Uvnitř: 6 věcí a 20 peříček"/);

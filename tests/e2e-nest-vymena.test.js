@@ -317,6 +317,15 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
             if (SHOTS && viewport.width === 360) await tab.screenshot({ path: path.join(SHOTS, `vymena-darky-${colorScheme}.png`) });
             await tab.click(`#dialog-overlay [data-gift-claim="${GIFT_IN}"]`);
             await tab.waitForSelector(`#dialog-overlay [data-gift-item="${GIFT_IN}"]`, { state: 'detached' });
+            // Dárek od kamaráda se po přijetí rozbalí v Obyčejném obalu (oddíl 34c)
+            await tab.waitForSelector('#nest-unwrap.hn-wrap-mudrlant[data-unwrap="open"] [data-unwrap-open]');
+            assert.equal((await tab.textContent('#nest-unwrap-title')).trim(), 'Dárek');
+            assert.equal((await tab.textContent('#nest-unwrap [data-unwrap-from]')).trim(), 'Od: Petr Svoboda');
+            assert.match(await tab.textContent('#nest-unwrap [data-unwrap-reveal]'), /Bělka[^]*Je v Sovím lese\./);
+            await tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+            if (SHOTS && viewport.width === 360) await tab.screenshot({ path: path.join(SHOTS, `vymena-rozbaleni-${colorScheme}.png`) });
+            await tab.click('#nest-unwrap [data-unwrap-done]');
+            await tab.waitForSelector('#nest-unwrap', { state: 'detached' });
             let s = await nestState(tab);
             assert.deepEqual([s.c.bela.w, s.c.bela.name, s.c.bela.od, s.c.bela.dr], ['forest', 'Bělka', 'Petr Svoboda', DAY]);
             assert.ok(s.g[`vym|${GIFT_IN}`]);

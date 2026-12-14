@@ -11376,7 +11376,8 @@ begin
         if public.nest_card_busy(p_uid, 'kr:' || cid || ':' || st) is not null then return jsonb_build_object('error', public.nest_card_busy(p_uid, 'kr:' || cid || ':' || st)); end if;
     end if;
     k := jsonb_build_object('sp', acc ->> 'sp', 's', st)
-        || case when jsonb_typeof(acc -> 'col') = 'string' and acc ->> 'col' <> 'puvodni' then jsonb_build_object('c', acc -> 'col') else '{}'::jsonb end
+        -- Barva jen dospělého (blok 70, nest_grown_col): předem zvolená barva mladšího tvora se na kartě ukáže až v dospělosti
+        || case when coalesce(public.nest_grown_col(acc), 'puvodni') <> 'puvodni' then jsonb_build_object('c', public.nest_grown_col(acc)) else '{}'::jsonb end
         || case when jsonb_typeof(acc -> 'kr' -> 'o') = 'object' then jsonb_build_object('o', acc -> 'kr' -> 'o') else '{}'::jsonb end;
     return jsonb_build_object('creature', cid, 'card', jsonb_build_object('c', cid, 's', st), 'kind', 'karta', 'payload', jsonb_build_object('v', 1, 'k', k));
 end;
@@ -12056,8 +12057,8 @@ $$;
 
 -- Tvor, vejce nebo karta od správce: { kind, cls, sp, payload } nebo { error } (česká věta pro správce). Ověří vše, co určuje, co
 -- hráč dostane: tvar a barvu vejce, hotový druh (u super vejce jeho druh), dny (got, hatched, grown, boost: nejpozději dnes), růst
--- (dospělý aspoň práh dospělosti, bez gn se doplní; mladý pod prahem; vejce bez růstu), barvu tvora (col jen dospělý, jen barva
--- druhu), jméno, styly karet (card, kr, ke) a pózu. Neznámé vlastnosti odmítne; vlastnosti, které podrobně čistí aplikace
+-- (dospělý aspoň práh dospělosti, bez gn se doplní; mladý pod prahem; vejce bez růstu), barvu tvora (col jen barva druhu; u vejce
+-- a mladého tvora barva, kterou dostane v dospělosti, blok 70, vejce jen se známým druhem), jméno, styly karet (card, kr, ke) a pózu. Neznámé vlastnosti odmítne; vlastnosti, které podrobně čistí aplikace
 -- (cleanCreature), hlídá jen typem. Odebere údaje o darech, burze, péči a místě (dr, od, gk, kd, tz, mk, st, pet, at, pe, peAt, end…,
 -- ps, w; vejce a dospělý i done, sick, cured; karta tvora i kr.b, kr.g) a doplní místo: vejce sklad, dospělý les, mladý hnízdo.
 create or replace function public.nest_admin_item(p_kind text, p_payload jsonb) returns jsonb
@@ -12173,8 +12174,9 @@ begin
         return jsonb_build_object('error', format('Mladý tvor (%s) má růst nejvýš %s (gn + dny v grown a boost), má %s. Jinak je dospělý.', sp, adult - 1, g + gn));
     end if;
     -- Barva, den dospělosti, jméno, styl karty
-    if c ? 'col' and p_kind <> 'tvor' then return jsonb_build_object('error', 'Barvu (col) má jen dospělý tvor.'); end if;
-    if c ? 'col' and not ((spc -> 'colors') ? (c ->> 'col')) then
+    -- Blok 70: vejce a mladý tvor smí mít barvu, kterou dostane v dospělosti (předem zvolenou správcem), vejce jen se známým druhem
+    if c ? 'col' and sp = '' then return jsonb_build_object('error', 'Barvu dospělého (col) jde vejci dát jen se známým druhem (sp).'); end if;
+    if c ? 'col' and not coalesce((spc -> 'colors') ? (c ->> 'col'), false) then
         return jsonb_build_object('error', format('Barva %s u druhu %s není.', c ->> 'col', sp));
     end if;
     if c ? 'adult' and (p_kind <> 'tvor' or public.nest_admin_day(c -> 'adult') is null or public.nest_admin_day(c -> 'adult') < hat
@@ -13993,7 +13995,8 @@ begin
             return jsonb_build_object('error', 'Poslední kartu tvora vyměnit nejde. Tvor si musí nechat aspoň jednu.');
         end if;
         out := jsonb_build_object('v', 1, 'sp', cr -> 'sp', 's', to_jsonb(st));
-        if coalesce(cr ->> 'col', 'puvodni') <> 'puvodni' and cr ->> 'col' ~ '^[a-z0-9-]{1,30}$' then out := out || jsonb_build_object('c', cr -> 'col'); end if;
+        -- Barva jen dospělého (blok 70, nest_grown_col): předem zvolená barva mladšího tvora se na kartě ukáže až v dospělosti
+        if coalesce(public.nest_grown_col(cr), 'puvodni') <> 'puvodni' and public.nest_grown_col(cr) ~ '^[a-z0-9-]{1,30}$' then out := out || jsonb_build_object('c', public.nest_grown_col(cr)); end if;
         if jsonb_typeof(cr -> 'kr' -> 'o') = 'object' then out := out || jsonb_build_object('o', cr -> 'kr' -> 'o'); end if;
     end if;
     if exists (select 1 from public.nest_card_trades t where t.from_id = p_uid and t.card = p_ref and t.status = 'offered' and t.created_at > now() - interval '7 days') then
@@ -14191,6 +14194,148 @@ grant execute on function public.nest_swap_offer(uuid, text, jsonb, jsonb), publ
     public.nest_swap_inbox() to authenticated;
 -- ===== 69: Výměna čehokoliv mezi přáteli — KONEC BLOKU =====
 
+-- ===== 70: Barva dospělého u vejce a mladého tvora a vzhled dárku od Mudrlanta (docs/sovicka/34b-mudrlant.md, docs/sovicka/34c-rozbaleni-darku.md) — ZAČÁTEK BLOKU =====
+-- Správce může vejci (se známým druhem) a mladému tvorovi v dárku i v nabídce na Burze vybrat barvu, kterou tvor dostane v dospělosti
+-- (nest_admin_item výš: col i u egg a mlady, jen barva druhu). Barva leží v col už od vejce, ukáže se ale až v dospělosti: karta tvora
+-- z Hnízda v účtu (nest_market_card, nest_card_item) nese barvu jen u dospělého tvora (nest_grown_col).
+
+-- Barva dospělého tvora z Hnízda v účtu, jinak null: vylíhnutý tvor s růstem (gn + dny v grown a boost) aspoň na práh dospělosti druhu
+-- (nest_admin_catalog, neznámý druh 70) jako nest.js isAdult
+create or replace function public.nest_grown_col(acc jsonb) returns text
+language sql stable set search_path = public as $$
+    select case when jsonb_typeof(acc) = 'object' and jsonb_typeof(acc -> 'col') = 'string' and coalesce(acc ->> 'hatched', '') <> ''
+        and coalesce(case when jsonb_typeof(acc -> 'gn') = 'number' then (acc ->> 'gn')::numeric end, 0)
+            + case when jsonb_typeof(acc -> 'grown') = 'array' then jsonb_array_length(acc -> 'grown') else 0 end
+            + case when jsonb_typeof(acc -> 'boost') = 'array' then jsonb_array_length(acc -> 'boost') else 0 end
+            >= coalesce((public.nest_admin_catalog() -> 'species' -> (acc ->> 'sp') ->> 'adult')::integer, 70)
+        then acc ->> 'col' end
+$$;
+revoke all on function public.nest_grown_col(jsonb) from public, anon, authenticated;
+
+-- Vzhled dárku (oddíl 34c, docs/sovicka/34c-rozbaleni-darku.md): obal, ve kterém dárek od Mudrlanta přijde (správce ho vybere v okně
+-- Od Mudrlanta › Dárek, výchozí podle dne). Obal leží u dárku (nest_admin_grants.wrap) a schránka ho vrací (nest_admin_grant_json),
+-- příjemce dárek rozbalí v tom obalu. Stejný seznam má aplikace (nest-obaly.js WRAPS), neznámý obal server odmítne. Dárek od přítele
+-- obal nemá (rozbalí se v Obyčejném), nabídka na Burze taky ne.
+create or replace function public.nest_admin_wraps() returns text[]
+language sql immutable set search_path = public as $$
+    select array['mudrlant', 'vanoce', 'novy-rok', 'velikonoce', 'valentyn', 'narozeniny', 'leto', 'slavnostni']::text[]
+$$;
+revoke all on function public.nest_admin_wraps() from public, anon, authenticated;
+
+alter table public.nest_admin_grants add column if not exists wrap text not null default 'mudrlant';
+alter table public.nest_admin_grants drop constraint if exists nest_admin_grants_wrap;
+alter table public.nest_admin_grants add constraint nest_admin_grants_wrap check (wrap ~ '^[a-z-]{1,24}$');
+
+-- Dárek od Mudrlanta ve schránce (přepisuje blok 60): navíc wrap
+create or replace function public.nest_admin_grant_json(a public.nest_admin_grants) returns jsonb
+language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('id', a.id, 'key', a.creature_id, 'creature', a.creature_id, 'kind', a.kind, 'status', a.status,
+        'created_at', a.created_at, 'done_at', a.done_at, 'payload', a.payload,
+        'from', 'Mudrlant', 'from_id', null, 'from_avatar', '🦉', 'from_color', null,
+        'to', (select p.display_name from public.profiles p where p.id = a.to_id), 'to_id', a.to_id,
+        'system', true, 'note', a.note, 'young', a.kind = 'mlady', 'wrap', a.wrap)
+$$;
+revoke all on function public.nest_admin_grant_json(public.nest_admin_grants) from public, anon, authenticated;
+
+-- Dárek od Mudrlanta v obalu: obsah, limity a zápis jako dev_nest_grant se čtyřmi parametry (blok 64; starší aplikace volá ten
+-- a dárek přijde v Obyčejném obalu), pak obal
+create or replace function public.dev_nest_grant(p_to uuid, p_kind text, p_payload jsonb, p_note text, p_wrap text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare w text := coalesce(nullif(p_wrap, ''), 'mudrlant'); g jsonb; a public.nest_admin_grants;
+begin
+    perform public.nest_admin_check();
+    if not (w = any(public.nest_admin_wraps())) then raise exception 'Neznámý vzhled dárku (%).', left(w, 24) using errcode = '22023'; end if;
+    g := public.dev_nest_grant(p_to, p_kind, p_payload, p_note);
+    update public.nest_admin_grants set wrap = w where id = (g ->> 'id')::uuid returning * into a;
+    return public.nest_admin_grant_json(a);
+end;
+$$;
+revoke all on function public.dev_nest_grant(uuid, text, jsonb, text, text) from public, anon;
+grant execute on function public.dev_nest_grant(uuid, text, jsonb, text, text) to authenticated;
+-- ===== 70: Barva dospělého u vejce a mladého tvora a vzhled dárku od Mudrlanta — KONEC BLOKU =====
+
+-- ===== 70: Burza: druh nabídky a vzácnost karty v hledání (docs/sovicka/34-burza.md) — ZAČÁTEK BLOKU =====
+-- Přání hráče (14. 12. 2026): „Ještě proveď revizi záložek na burze. Nejde tam třeba zadat jenom balíčky a tak. Ať je to přehledné
+-- a logické a hlavně intuitivní.“ Burza › Nabídky má nad hledáním řadu druhů Vše, Vejce, Tvorové, Karty, Balíčky a u vajec, tvorů
+-- a karet výběr vzácnosti. Navazuje na bloky 66 až 68 (spouštět celý soubor; jde spustit opakovaně a nic nemaže).
+-- • nest_market_find (přepisuje blok 68) bere v p_find navíc:
+--   t: druhy nabídky (egg, tvor, mlady, karta, pack, balicek; nejvýš 6). Platí A ZÁROVEŇ s hledáním (q), vzácností (p_cls) i Jen co si
+--      můžu dovolit (af): Vejce = ['egg'], Tvorové = ['tvor', 'mlady'], Karty = ['karta'], Balíčky = ['pack', 'balicek']. Dřív šel druh
+--      jen přes k, a to jako NEBO s hledaným textem, takže „vejce + hledaný text“ nešlo.
+--   ks: styly karet (nejvýš 200) = vzácnost karty. Vzácnost karty (Základní až Luxusní) zná jen aplikace (nest-cards.js), proto pošle
+--      styly vybrané vzácnosti; projdou jen karty (kind 'karta') s jedním z nich.
+--   Klíč t či ks, který je pole, filtr zapne (prázdné pole nenajde nic); bez nich se nic nemění. p_cls (vzácnost vajec a tvorů) zůstává.
+-- • Výsledek má navíc "t": true: aplikace tak pozná, že server druh a vzácnost karty umí. Databáze se schématem 66 až 69 klíče t a ks
+--   neuzná a "t" nevrátí; aplikace pak filtruje jen stránku, kterou dostala (jako bez nest_market_find).
+-- • Filtr jen zužuje seznam, koupi a příhoz dál hlídá server sám. Balíček překvapení se dál podle obsahu nenajde.
+create or replace function public.nest_market_find(p_cls text, p_page integer, p_find jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); size integer := 20; page integer := greatest(0, least(coalesce(p_page, 0), 1000));
+    q boolean; bs boolean; sp text[]; eg text[]; it text[]; kd text[]; pt text[]; nm text[]; af boolean; af_f numeric; af_i jsonb;
+    tf boolean; td text[]; kf boolean; ks text[];
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_cls is not null and p_cls not in ('bezne', 'vzacne', 'super', 'season', 'legend', 'karta') then raise exception 'Neplatná vzácnost.' using errcode = '22023'; end if;
+    if p_find is not null and (jsonb_typeof(p_find) <> 'object' or octet_length(p_find::text) > 32768) then raise exception 'Neplatné hledání.' using errcode = '22023'; end if;
+    q := coalesce(p_find -> 'q' = 'true'::jsonb, false);
+    bs := coalesce(p_find -> 'bs' = 'true'::jsonb, false);
+    sp := public.nest_market_ids(p_find -> 'sp', 300);
+    eg := public.nest_market_ids(p_find -> 'eg', 400);
+    it := public.nest_market_ids(p_find -> 'i', 300);
+    kd := public.nest_market_ids(p_find -> 'k', 6);
+    pt := public.nest_market_ids(p_find -> 'pt', 5);
+    nm := array(select w from unnest(public.nest_market_ids(p_find -> 'n', 5)) w where w ~ '^[a-z0-9]{1,16}$');
+    af := coalesce(jsonb_typeof(p_find -> 'af') = 'object', false);
+    af_f := public.nest_market_num(p_find -> 'af' -> 'f');
+    af_i := public.nest_market_obj(p_find -> 'af' -> 'i');
+    tf := coalesce(jsonb_typeof(p_find -> 't') = 'array', false);
+    td := public.nest_market_ids(p_find -> 't', 6);
+    kf := coalesce(jsonb_typeof(p_find -> 'ks') = 'array', false);
+    ks := public.nest_market_ids(p_find -> 'ks', 200);
+    perform public.nest_market_settle();
+    return (with hits as (
+        select m.* from public.nest_market m where public.nest_market_live(m) and m.seller_id is distinct from uid
+            and (p_cls is null or m.cls = p_cls) and not public.is_blocked(uid, m.seller_id)
+            and (not tf or m.kind = any (td))
+            and (not kf or (m.kind = 'karta' and (m.payload #>> '{k,s}') = any (ks)))
+            and (not q
+                or m.kind = any (kd)
+                or (bs and m.kind = 'balicek' and m.payload -> 's' = '1'::jsonb)
+                or (m.kind = 'egg' and ((m.payload #>> '{c,eg,s}') = any (eg) or ((m.payload #>> '{c,eg,s}') || '~' || (m.payload #>> '{c,eg,c}')) = any (eg)))
+                or (m.kind = 'karta' and (m.payload #>> '{k,sp}') = any (sp))
+                or (m.kind = 'pack' and (m.payload #>> '{p,t}') = any (pt))
+                or (m.kind not in ('egg', 'karta', 'pack', 'balicek') and (m.payload #>> '{c,sp}') = any (sp))
+                or (m.kind in ('tvor', 'mlady') and cardinality(nm) > 0
+                    and not exists (select 1 from unnest(nm) w where strpos(public.nest_fold(m.payload #>> '{c,name}'), w) = 0))
+                or (m.kind = 'balicek' and not coalesce(m.payload -> 's' = '1'::jsonb, false) and (
+                    exists (select 1 from jsonb_array_elements(case when jsonb_typeof(m.payload #> '{b,e}') = 'array' then m.payload #> '{b,e}' else '[]'::jsonb end) e
+                        where (e.value #>> '{eg,s}') = any (eg) or ((e.value #>> '{eg,s}') || '~' || (e.value #>> '{eg,c}')) = any (eg))
+                    or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(m.payload #> '{b,k}') = 'array' then m.payload #> '{b,k}' else '[]'::jsonb end) k
+                        where (k.value ->> 'sp') = any (sp))
+                    or exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(m.payload #> '{b,p}') = 'array' then m.payload #> '{b,p}' else '[]'::jsonb end) p
+                        where p.value = any (pt))
+                    or exists (select 1 from jsonb_object_keys(public.nest_market_obj(m.payload #> '{b,i}')) x where x = any (it))))
+                or exists (select 1 from jsonb_object_keys(public.nest_market_obj(m.price -> 'i')) x where x = any (it)))
+            and (not af
+                or (m.mode = 'auction' and m.bidder_id is not distinct from uid)
+                or ((case when m.mode = 'auction'
+                        then least(1000000, case when m.bid_f > 0 then m.bid_f + greatest(10, ceil(m.bid_f * 5 / 100.0)::integer) else greatest(m.price_f, 10) end)
+                        else public.nest_market_num(m.price -> 'f') end) <= af_f
+                    and not exists (select 1 from jsonb_each(public.nest_market_obj(m.price -> 'i')) e
+                        where public.nest_market_num(af_i -> e.key) < public.nest_market_num(e.value))))
+    )
+    select jsonb_build_object(
+        'rows', coalesce((select jsonb_agg(public.nest_market_json(s, uid) order by s.created_at desc, s.id) from (
+            select * from hits h order by h.created_at desc, h.id offset page * size limit size) s), '[]'::jsonb),
+        'total', (select count(*) from hits),
+        'size', size,
+        't', true));
+end;
+$$;
+revoke all on function public.nest_market_find(text, integer, jsonb) from public, anon;
+grant execute on function public.nest_market_find(text, integer, jsonb) to authenticated;
+-- ===== 70: Burza: druh nabídky a vzácnost karty v hledání — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -14218,7 +14363,12 @@ grant execute on function public.nest_swap_offer(uuid, text, jsonb, jsonb), publ
 -- 69: výměna čehokoliv mezi přáteli (nest_swaps; nest_swap_offer, nest_swap_accept, nest_swap_close, nest_swap_inbox): peříčka, předměty,
 --     tvorové, vejce a karty za cokoliv z toho; zůstatek nest_market_wallet odečte i úschovu výměn, nest_market_busy, nest_card_busy
 --     a nest_card_item hlídají tvory a karty v nabídce; export_my_data má i 'hnizdo_vymeny_cehokoliv'.
+-- 70: barva dospělého u vejce a mladého tvora od Mudrlanta (nest_admin_item: col i u egg a mlady, vejce jen se známým druhem);
+--     karta tvora nese barvu jen u dospělého (nest_grown_col v nest_market_card a nest_card_item); vzhled dárku od Mudrlanta
+--     (nest_admin_grants.wrap, nest_admin_wraps, dev_nest_grant s p_wrap; schránka vrací wrap v nest_admin_grant_json).
+--     Burza › Nabídky podle druhu a vzácnosti karty (nest_market_find: p_find.t = druhy nabídky A ZÁROVEŇ s hledáním, p_find.ks = styly
+--     karet vybrané vzácnosti; výsledek má "t": true).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 69 $$;
+language sql immutable as $$ select 70 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

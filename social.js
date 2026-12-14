@@ -784,14 +784,16 @@
     // Výměny v Hnízdě (docs/SOVICKA.md oddíl 33, blok 55 ve schema.sql, zatím nenasazený): dar vejce nebo dospělého tvora příteli.
     // Chybějící funkce (404) vypne jen výměny, ne ostatní sociální části; hlášky serveru v češtině se předají, jinak obecná věta.
     const GIFT_ROW_ID = /^[0-9a-f-]{8,64}$/i;
+    const WRAP_ID = /^[a-z-]{1,24}$/;
     const cleanGift = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
         id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
         kind: ['egg', 'mlady', 'karta', 'balicek'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired', 'cancelled'].includes(row.status) ? row.status : 'sent',
         from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
         from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''),
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true,
-        // Dárek od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): system, poznámka správce, young = mladý tvor
-        ...(row.system === true ? { system: true, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '' } : {}),
+        // Dárek od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): system, poznámka správce, young = mladý tvor; obal (blok 70,
+        // docs/sovicka/34c-rozbaleni-darku.md), neznámý tvar = Obyčejný (aplikace obal ještě ověří, Nest.cleanWrap)
+        ...(row.system === true ? { system: true, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '', wrap: WRAP_ID.test(String(row.wrap || '')) ? row.wrap : 'mudrlant' } : {}),
         ...(row.young === true ? { young: true } : {})
     } : null);
     const giftCall = async (name, body, fallback) => {
@@ -982,6 +984,9 @@
         if (!find || typeof find !== 'object') return null;
         const out = {};
         if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 6), pt: findIds(find.pt, 5), ...(find.bs === true ? { bs: true } : {}), ...(findWords(find.n).length ? { n: findWords(find.n) } : {}) });
+        // Druh nabídky a styly karet vybrané vzácnosti (blok 70): A ZÁROVEŇ s hledáním
+        if (Array.isArray(find.t)) out.t = findIds(find.t, 6).filter(k => MARKET_KIND.includes(k));
+        if (Array.isArray(find.ks)) out.ks = findIds(find.ks, 200);
         if (find.af && typeof find.af === 'object') {
             const i = {};
             for (const [id, n] of Object.entries(find.af.i && typeof find.af.i === 'object' ? find.af.i : {}).slice(0, 300)) if (MARKET_FIND_ID.test(id) && Number.isInteger(n) && n > 0) i[id] = Math.min(n, MARKET_F_MAX);
@@ -989,7 +994,8 @@
         }
         return Object.keys(out).length ? out : null;
     };
-    // Databáze bez nest_market_find (starší než blok 66): server vrátí stránku bez filtru a aplikace filtruje jen ji (local)
+    // Databáze bez nest_market_find (starší než blok 66): server vrátí stránku bez filtru a aplikace filtruje jen ji (local). Databáze
+    // s nest_market_find, ale bez bloku 70, druh (t) a styly karet (ks) nezná a nevrátí "t": true: i pak filtruje stránku aplikace.
     let marketFindMissing = false;
     const nestMarketList = async ({ cls = '', page = 0, find = null } = {}) => {
         const body = { p_cls: MARKET_CLS.includes(cls) ? cls : null, p_page: Math.max(0, Math.min(1000, Math.floor(Number(page) || 0))) };
@@ -1001,7 +1007,7 @@
                 marketFindMissing = true;
             }
         }
-        const local = Boolean(p) && !data;
+        const local = Boolean(p) && (!data || (Boolean(p.t || p.ks) && data.t !== true));
         if (!data) data = (await giftCall('nest_market_list', body, 'Nabídky se nepodařilo načíst. Zkus to znovu.')) || {};
         return { rows: (Array.isArray(data.rows) ? data.rows : []).map(cleanMarket).filter(Boolean).slice(0, 20), total: wholeNumber(data.total, 100000), size: wholeNumber(data.size, 100) || 2, ...(local ? { local: true } : {}) };
     };
@@ -1070,9 +1076,10 @@
         return payload;
     };
     const mudrlantNote = (note) => String(note || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta | balicek, payload, note }; vrací dárek jako ve schránce
-    const devNestGrant = async ({ to, kind, payload, note = '' }) => {
-        const row = cleanGift(await devMudrlant('dev_nest_grant', { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload, true), p_note: mudrlantNote(note) }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
+    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta | balicek, payload, note, wrap (obal, blok 70) };
+    // vrací dárek jako ve schránce
+    const devNestGrant = async ({ to, kind, payload, note = '', wrap = 'mudrlant' }) => {
+        const row = cleanGift(await devMudrlant('dev_nest_grant', { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload, true), p_note: mudrlantNote(note), p_wrap: WRAP_ID.test(String(wrap || '')) ? wrap : 'mudrlant' }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
         if (!row) throw new SocialError('Dárek se nepodařilo poslat. Zkus to znovu.', 500);
         return row;
     };

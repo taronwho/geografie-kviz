@@ -80,7 +80,9 @@ const backend = async (context, db) => {
             db.calls.push({ name: rpc[1], body });
             if (db.down) return json({ message: 'not found' }, 404);
             if (rpc[1] === 'nest_market_mine') return json(db.mine);
-            // Jako databáze před schématem 65 (po 2 nabídkách a 4 záznamech historie): aplikace stránkuje podle size ze serveru
+            // Jako databáze před schématem 65 (po 2 nabídkách a 4 záznamech historie): aplikace stránkuje podle size ze serveru;
+            // bez nest_market_find (blok 66) filtruje druh a hledání jen na stránce
+            if (rpc[1] === 'nest_market_find') return json({ message: 'Could not find the function' }, 404);
             if (rpc[1] === 'nest_market_list') {
                 const all = db.rows.filter(r => !body.p_cls || r.cls === body.p_cls);
                 return json({ rows: all.slice(body.p_page * 2, body.p_page * 2 + 2), total: all.length, size: 2 });
@@ -294,10 +296,13 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             await noDots(tab, `${label}: nabídky`);
             await assertFits(tab, `${label}: nabídky`);
             if (small) await shot(tab, `burza-nabidky-${colorScheme}.png`);
-            // Filtr Legendární: drahé vejce, na které nemám
-            await tab.click('#dialog-overlay [data-market-filter="legend"]');
+            // Vejce, vzácnost Legendární: drahé vejce, na které nemám (vzácnost filtruje server i ve starší databázi)
+            await tab.click('#dialog-overlay [data-market-kind="vejce"]');
+            await tab.waitForSelector('#dialog-overlay [data-market-rarity]');
+            await tab.selectOption('#dialog-overlay [data-market-rarity]', 'legend');
             await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_LEG}"]`);
             assert.equal(db.calls.filter(c => c.name === 'nest_market_list').pop().body.p_cls, 'legend');
+            assert.equal(await tab.textContent('#dialog-overlay [data-market-rarity-text]'), 'Legendární');
             await tab.click(`#dialog-overlay [data-market-take="${M_LEG}"]`);
             await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_LEG}"] [data-market-short]`);
             assert.match(await tab.textContent('#dialog-overlay [data-market-short]'), /Chybí: 700 peříček, Lékárnička 2×\./);
@@ -305,8 +310,9 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             await assertFits(tab, `${label}: málo peříček`);
             if (small) await shot(tab, `burza-malo-${colorScheme}.png`);
             await tab.click('#dialog-overlay [data-market-back]');
-            await tab.click('#dialog-overlay [data-market-filter=""]');
+            await tab.click('#dialog-overlay [data-market-kind=""]');
             await tab.waitForSelector(`#dialog-overlay [data-market-item="${M_PAL}"]`);
+            assert.equal(await tab.$('#dialog-overlay [data-market-rarity]'), null, 'Vše vzácnost nemá');
             // Koupě: nejdřív chyba serveru (nic se nezaplatí), pak úspěch
             await tab.click(`#dialog-overlay [data-market-take="${M_PAL}"]`);
             await tab.waitForSelector(`#dialog-overlay [data-market-buy="${M_PAL}"]`);

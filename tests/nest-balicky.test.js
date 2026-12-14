@@ -233,7 +233,7 @@ test('HTML: obal, štítek, šance, náhled a dlaždice z dárku', () => {
     const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke' }, DAY).payload.c;
     const card = { sp: 'kalous', s: 'zlato' };
     const got = { f: 10, i: { vitaminy: 2 }, e: [{ id: 'x', c: egg }], k: [{ key: 'burza|k', card }], p: [{ key: 'liga|dar-x-0', t: 'liga' }] };
-    const open = BalicekUi.unwrapHtml(h, { box: null, got, open: true });
+    const open = BalicekUi.revealHtml(h, { box: null, got });
     assert.match(open, /data-box-tile="egg"/);
     assert.match(open, /data-box-tile="card"[\s\S]*data-card="burza\|k"/);
     assert.match(open, /data-box-tile="pack"/);
@@ -242,11 +242,11 @@ test('HTML: obal, štítek, šance, náhled a dlaždice z dárku', () => {
     assert.match(open, /grid-cols-4/);
     assert.doesNotMatch(open, /data-box-dense/);
     const many = { f: 10, i: Object.fromEntries(Nest.ITEM_IDS.slice(0, 8).map(id => [id, 1])), e: [{ id: 'x', c: egg }, { id: 'y', c: egg }], k: [{ key: 'burza|k', card }, { key: 'burza|l', card }], p: [] };
-    const dense = BalicekUi.unwrapHtml(h, { box: null, got: many, open: true });
+    const dense = BalicekUi.revealHtml(h, { box: null, got: many });
     assert.match(dense, /data-box-dense class="grid grid-cols-6/);
     assert.match(dense, /class="sr-only"/, 'názvy jen pro čtečku');
     // Bez vajec a karet jako dřív
-    assert.match(BalicekUi.unwrapHtml(h, { box: null, got: { f: 5, i: {} }, open: true }), /Všechno je v zásobě Hnízda\./);
+    assert.match(BalicekUi.revealHtml(h, { box: null, got: { f: 5, i: {} } }), /Všechno je v zásobě Hnízda\./);
 });
 
 test('skládačka balíčku: záložky s počty, přidat a odebrat vejce, kartu, balíček karet', () => {

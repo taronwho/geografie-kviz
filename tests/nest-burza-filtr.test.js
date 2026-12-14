@@ -2,7 +2,7 @@
 // a velkých písmen), překlad textu na seznamy id pro server (druhy, vejce podle názvu, předměty, druh nabídky), zásoba pro server,
 // shoda nabídky a „můžu si dovolit“ (pevná cena, dražba, vedoucí dražba, vlastní nabídka), filtr stránky ze starší databáze,
 // HTML řádku (CSP, bez tří teček) a social.js nestMarketList: nest_market_find s filtrem, se starší databází (404) nest_market_list
-// a local.
+// a local. Blok 70: druh nabídky a vzácnost (KINDS, rarities, queryOf t a ks, kindFits, emptyText, kindsHtml).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -251,4 +251,106 @@ test('hledání podle jména tvora (blok 68): n = slova hledání, shoda jen u v
     assert.deepEqual(calls[0].body.p_find.n, ['jiskra', 'b', 'c', 'd', 'e'], 'jen [a-z0-9] do 16 znaků, bez opakování, nejvýš 5');
     await Social.nestMarketList({ find: { q: true, sp: ['kalous'] } });
     assert.equal('n' in calls[1].body.p_find, false, 'bez slov n chybí (starší databáze ho nezná)');
+});
+
+// Blok 70 (přání hráče 14. 12. 2026): řada druhů Vše · Vejce · Tvorové · Karty · Balíčky celými slovy, vzácnost zvlášť a jen tam, kde
+// ji druh má (vejce a tvorové podle vejce, karty podle stylu), druh A ZÁROVEŇ s hledáním, prázdná řada říká, co je vybrané
+test('druh a vzácnost: dotaz pro server (t, ks, p_cls), shoda nabídky, výběr z úložiště', () => {
+    assert.deepEqual(F.KINDS.map(k => k.label), ['Vše', 'Vejce', 'Tvorové', 'Karty', 'Balíčky']);
+    assert.deepEqual(F.KINDS.map(k => k.t), [null, ['egg'], ['tvor', 'mlady'], ['karta'], ['pack', 'balicek']]);
+    // Samotné věci se na Burze neprodávají: druhy pokrývají všechny druhy nabídek ze serveru
+    assert.deepEqual(F.KINDS.flatMap(k => k.t || []).sort(), ['balicek', 'egg', 'karta', 'mlady', 'pack', 'tvor']);
+    // Vzácnost: vejce a tvorové stejná řada jako štítek nabídky, karty vzácnost stylu, Vše a Balíčky žádná
+    assert.deepEqual(F.rarities(Nest, 'vejce').map(r => r.label), ['Běžné', 'Vzácné', 'Super vzácné', 'Sváteční', 'Legendární']);
+    assert.deepEqual(F.rarities(Nest, 'tvorove').map(r => r.id), Nest.MARKET_CLASSES.filter(c => c !== 'karta'));
+    assert.deepEqual(F.rarities(Nest, 'karty').map(r => r.label), Nest.Cards.TIERS.map(t => t.name));
+    assert.deepEqual([F.rarities(Nest, '').length, F.rarities(Nest, 'balicky').length], [0, 0]);
+    // Dotaz: bez druhu a hledání nic; druh jako t, vzácnost karty jako styly (ks), vzácnost vajec a tvorů jako p_cls
+    assert.equal(F.queryOf(Nest, state(0), { kind: '', q: '', afford: false }), null);
+    assert.deepEqual(F.queryOf(Nest, state(0), { kind: 'balicky' }), { t: ['pack', 'balicek'] });
+    assert.deepEqual(F.queryOf(Nest, state(0), { kind: 'vejce', rarity: 'super' }), { t: ['egg'] });
+    assert.equal(F.clsOf(Nest, { kind: 'vejce', rarity: 'super' }), 'super');
+    assert.equal(F.clsOf(Nest, { kind: 'tvorove', rarity: 'legend' }), 'legend');
+    assert.equal(F.clsOf(Nest, { kind: 'karty', rarity: 'luxus' }), '', 'karty vzácnost posílají styly');
+    assert.equal(F.clsOf(Nest, { kind: '', rarity: 'super' }), '', 'Vše vzácnost nemá');
+    const lux = F.queryOf(Nest, state(0), { kind: 'karty', rarity: 'luxus' });
+    assert.deepEqual(lux.t, ['karta']);
+    assert.ok(lux.ks.length > 0 && lux.ks.includes('zlato') && lux.ks.every(s => Nest.Cards.tierOf(s) === 'luxus'), JSON.stringify(lux.ks));
+    const both = F.queryOf(Nest, state(200), { kind: 'vejce', q: 'zlatavé', afford: true });
+    assert.deepEqual([both.q, both.t, both.af.f, both.eg.length > 0], [true, ['egg'], 200, true]);
+    // Shoda nabídky s druhem a stylem karty (stejně jako server, pro starší databázi)
+    const young = row({ kind: 'mlady', payload: pay(adult('sycek', { adult: '', w: 'nest', gn: 20 })) });
+    const pack = row({ kind: 'pack', cls: 'karta', payload: { v: 1, p: { t: 'zlata' } } });
+    const fits = (r, pick) => F.kindFits(Nest, r, F.queryOf(Nest, state(0), pick));
+    assert.deepEqual([fits(ROWS.kal, { kind: 'tvorove' }), fits(young, { kind: 'tvorove' }), fits(ROWS.dra, { kind: 'tvorove' })], [true, true, false]);
+    assert.deepEqual([fits(ROWS.karta, { kind: 'karty' }), fits(pack, { kind: 'karty' }), fits(pack, { kind: 'balicky' })], [true, false, true]);
+    assert.deepEqual([fits(ROWS.karta, { kind: 'karty', rarity: 'luxus' }), fits(ROWS.karta, { kind: 'karty', rarity: 'mega' })], [true, false]);
+    assert.equal(fits(ROWS.kal, { kind: '' }), true);
+    // Stránka ze starší databáze: druh A ZÁROVEŇ s hledáním (vejce + zlatavé jen Zlatavé vejce, ne karta)
+    const page = Object.values(ROWS);
+    assert.deepEqual(F.filterRows(Nest, state(0), page, { kind: 'vejce' }).length, 2);
+    assert.deepEqual(F.filterRows(Nest, state(0), page, { kind: 'vejce', q: 'zlatavé' }).map(r => r.payload.c.eg.c), ['zlata']);
+    assert.deepEqual(F.filterRows(Nest, state(0), page, { kind: 'karty', q: 'vejce' }), []);
+    assert.deepEqual(F.filterRows(Nest, state(100), page, { kind: 'tvorove', afford: true }).map(r => r.payload.c.sp), ['kalous', 'sycek']);
+    // Výběr z úložiště (cizí vstup): neplatný druh = Vše, vzácnost jen ta, která k druhu patří
+    assert.deepEqual(F.cleanPick(Nest, { kind: 'karty', rarity: 'luxus' }), { kind: 'karty', rarity: 'luxus' });
+    assert.deepEqual(F.cleanPick(Nest, { kind: 'tvorove', rarity: 'luxus' }), { kind: 'tvorove', rarity: '' });
+    assert.deepEqual(F.cleanPick(Nest, { kind: 'vejce', rarity: 'vzacne' }), { kind: 'vejce', rarity: 'vzacne' });
+    assert.deepEqual(F.cleanPick(Nest, { kind: 'veci', rarity: 'super' }), { kind: '', rarity: '' });
+    for (const raw of [null, 'karty', 7, { kind: 5 }]) assert.deepEqual(F.cleanPick(Nest, raw), { kind: '', rarity: '' });
+    assert.deepEqual([F.any({ kind: 'vejce' }), F.any({ kind: '', rarity: '' }), F.any({ q: 'x' })], [true, false, true]);
+});
+
+test('druh a vzácnost: prázdná řada říká, co je vybrané; HTML řady a výběru (celá slova, CSP, bez tří teček)', () => {
+    const text = (pick) => F.emptyText(Nest, pick);
+    assert.equal(text({ kind: '' }), 'Na burze teď nikdo nic neprodává. Zkus to později.');
+    assert.equal(text({ kind: 'vejce' }), 'Teď nikdo neprodává žádná vejce.');
+    assert.equal(text({ kind: 'vejce', rarity: 'super' }), 'Teď nikdo neprodává žádná super vzácná vejce.');
+    assert.equal(text({ kind: 'tvorove' }), 'Teď nikdo neprodává žádné tvory.');
+    assert.equal(text({ kind: 'tvorove', rarity: 'legend' }), 'Teď nikdo neprodává žádné legendární tvory.');
+    assert.equal(text({ kind: 'karty', rarity: 'obycejna' }), 'Teď nikdo neprodává žádné obyčejné karty.');
+    assert.equal(text({ kind: 'karty', rarity: 'neuveritelna' }), 'Teď nikdo neprodává žádné neuvěřitelně vzácné karty.');
+    assert.equal(text({ kind: 'karty', rarity: 'luxus' }), 'Teď nikdo neprodává žádné luxusní karty.');
+    assert.equal(text({ kind: 'balicky' }), 'Teď nikdo neprodává žádné balíčky.');
+    // S hledáním či zaškrtávátkem říká, co je vybrané; Vše a obojí zároveň jen krátce
+    assert.equal(text({ kind: 'balicky', q: 'xyz' }), 'Hledání nenašlo žádné balíčky.');
+    assert.equal(text({ kind: 'vejce', rarity: 'legend', q: 'zlat' }), 'Hledání nenašlo žádná legendární vejce.');
+    assert.equal(text({ kind: 'karty', rarity: 'luxus', afford: true }), 'Teď si nemůžeš dovolit žádné luxusní karty.');
+    assert.equal(text({ kind: 'tvorove', afford: true }), 'Teď si nemůžeš dovolit žádné tvory.');
+    assert.equal(text({ kind: 'tvorove', q: 'kalous', afford: true }), F.EMPTY);
+    assert.equal(text({ kind: '', q: 'xyz' }), F.EMPTY);
+    assert.equal(text({ kind: '', afford: true }), F.EMPTY);
+    assert.equal(text({ kind: 'karty', q: '   ' }), 'Teď nikdo neprodává žádné karty.', 'mezery nejsou hledání');
+    const kinds = F.kindsHtml({ kind: 'karty' });
+    assert.deepEqual([...kinds.matchAll(/data-market-kind="([a-z]*)" aria-pressed="(true|false)"/g)].map(m => `${m[1]}:${m[2]}`), [':false', 'vejce:false', 'tvorove:false', 'karty:true', 'balicky:false']);
+    assert.deepEqual([...kinds.matchAll(/data-lucide="([a-z-]+)"/g)].map(m => m[1]), ['egg', 'bird', 'layers', 'package'], 'ikony jako ve Výměně, Vše bez ikony');
+    for (const html of [kinds, F.rowHtml({ kind: 'karty', rarity: 'mega' }, Nest), F.rowHtml({ kind: 'vejce' }, Nest)]) assert.doesNotMatch(html, /style=|…|\.\.\.|Vzác\.|Leg\./);
+    // Vzácnost jen u druhu, který ji má; bez výběru nápis Vzácnost, s výběrem celý název a vystouplý lístek
+    assert.doesNotMatch(F.rowHtml({ kind: '' }, Nest), /data-market-rarity/);
+    assert.doesNotMatch(F.rowHtml({ kind: 'balicky' }, Nest), /data-market-rarity/);
+    const egg = F.rowHtml({ kind: 'vejce' }, Nest);
+    assert.match(egg, /<span data-market-rarity-text[^>]*>Vzácnost<\/span>/);
+    assert.match(egg, /<option value="">Všechny vzácnosti<\/option>/);
+    assert.match(egg, /placeholder="Hledat"/);
+    assert.match(egg, /data-market-row="vejce\|"/);
+    const mega = F.rowHtml({ kind: 'karty', rarity: 'mega' }, Nest);
+    assert.match(mega, /<span data-market-rarity-text[^>]*>Mega vzácná<\/span>/);
+    assert.match(mega, /<option value="mega" selected>Mega vzácná<\/option>/);
+    assert.match(mega, /class="hn-tab-on hn-ink hn-burza-rar/);
+    assert.match(F.rowHtml({ kind: '' }, Nest), /placeholder="Hledat tvora nebo věc"/);
+});
+
+test('social: druh (t) a styly karet (ks) vyčištěné; databáze bez bloku 70 (bez "t": true) → local', async () => {
+    const { Social, calls } = setup(() => ({ status: 200, body: { ...LIST, t: true } }));
+    const res = await Social.nestMarketList({ find: { t: ['egg', 'egg', 'veci', "x'y"], ks: ['zlato', 'ZLE', 7] } });
+    assert.equal(res.local, undefined);
+    assert.deepEqual(calls[0].body, { p_cls: null, p_page: 0, p_find: { t: ['egg'], ks: ['zlato'] } });
+    await Social.nestMarketList({ cls: 'super', find: { t: ['tvor', 'mlady'] } });
+    assert.deepEqual(calls[1].body, { p_cls: 'super', p_page: 0, p_find: { t: ['tvor', 'mlady'] } });
+    await Social.nestMarketList({ find: { q: true, sp: ['kalous'] } });
+    assert.equal('t' in calls[2].body.p_find, false, 'bez druhu t chybí');
+    // Databáze se schématem 66 až 69: nest_market_find druh nezná a "t" nevrátí → aplikace filtruje stránku
+    const old = setup(() => ({ status: 200, body: LIST }));
+    assert.equal((await old.Social.nestMarketList({ find: { t: ['egg'] } })).local, true);
+    assert.equal((await old.Social.nestMarketList({ find: { q: true, sp: ['kalous'] } })).local, undefined, 'hledání starší databáze umí');
 });

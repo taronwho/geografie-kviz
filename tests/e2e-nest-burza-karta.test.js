@@ -1,7 +1,7 @@
 // Hnízdo, oddíl 34 (docs/sovicka/34-burza.md) v prohlížeči: skutečná karta v Burze (nest-burza-karta-ui.js, přání hráče 7. 12. 2026).
 // Karta na prodej má v Nabídkách i v kroku Koupit? zmenšenou hotovou kartu s vodoznakem Na prodej; klepnutí ji zvětší (okno jako
 // vyjmutá karta v albu) a jde s ní otáčet, vodoznak je i ve zvětšení, Escape a Zavřít vrátí Burzu. Po koupi je karta ve Sbírce
-// karet bez vodoznaku. Dárek s kartou od Mudrlanta a výměna karty u Kamarádů mají stejnou kartu bez vodoznaku. Telefon 360×640
+// karet bez vodoznaku. Dárek s kartou od Mudrlanta (v okně rozbalení po přijetí) a výměna karty u Kamarádů mají stejnou kartu bez vodoznaku. Telefon 360×640
 // světle a 390×780 tmavě, okno se neposouvá (posouvá se jen seznam), bez tří teček, bez chyb a porušení CSP. SHOTS_DIR = kam uložit
 // snímky (burza-karta-*.png).
 const test = require('node:test');
@@ -97,6 +97,13 @@ const backend = async (context, db) => {
         if (name === 'nest_trade_inbox') return json({ in: [], out: [], acc: [], today: 0, open: 0, limit: 3 });
         if (name === 'nest_card_inbox') return json(db.cards);
         if (name === 'nest_gift_inbox') return json(db.inbox);
+        if (name === 'nest_gift_claim') {
+            const row = db.inbox.in.find(r => r.id === body.p_id);
+            db.inbox.in = db.inbox.in.filter(r => r.id !== body.p_id);
+            const done = { ...row, status: 'claimed' };
+            db.inbox.got.unshift(done);
+            return json(done);
+        }
         return json({});
     });
 };
@@ -176,16 +183,17 @@ const markSeen = (tab, sel) => tab.$eval(sel, (el) => {
     };
 });
 // Zvětšená karta: otevřít klepnutím, počkat na nakreslený líc, otočit tahem (při omezit pohyb náklon do 15°)
-const zoomIn = async (tab, sel, key) => {
+// host = okno, ve kterém karta je (Burza, nebo okno rozbalení dárku #nest-unwrap); zvětšení se přidá do něj
+const zoomIn = async (tab, sel, key, host = '#dialog-overlay') => {
     await tab.click(sel);
-    await tab.waitForSelector(`#dialog-overlay [data-kn-zoom="${key}"] [data-zoom-box] img[data-card-preview]`, { timeout: 20000 });
-    const card = await tab.$(`#dialog-overlay [data-kn-zoom="${key}"] [data-zoom-card]`);
+    await tab.waitForSelector(`${host} [data-kn-zoom="${key}"] [data-zoom-box] img[data-card-preview]`, { timeout: 20000 });
+    const card = await tab.$(`${host} [data-kn-zoom="${key}"] [data-zoom-card]`);
     const box = await card.boundingBox();
     await tab.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await tab.mouse.down();
     await tab.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 10, { steps: 6 });
     await tab.mouse.up();
-    return tab.$eval(`#dialog-overlay [data-kn-zoom="${key}"] [data-zoom-card]`, el => ({ spin: el.dataset.spin || '', deg: Number(el.dataset.spinDeg || 0) }));
+    return tab.$eval(`${host} [data-kn-zoom="${key}"] [data-zoom-card]`, el => ({ spin: el.dataset.spin || '', deg: Number(el.dataset.spinDeg || 0) }));
 };
 
 test('Hnízdo oddíl 34: skutečná karta v Burze, zvětšení s otáčením a vodoznak', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
@@ -262,17 +270,22 @@ test('Hnízdo oddíl 34: skutečná karta v Burze, zvětšení s otáčením a v
             await tab.click('#dialog-overlay [data-menu="burza"]');
             await tab.click('#dialog-overlay [data-burza-tab="friends"]');
             await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
-            const gift = `#dialog-overlay [data-gift-item="${G_CARD}"] [data-kn-open="burza|${G_CARD}"]`;
+            // Dárek od Mudrlanta je zabalený (oddíl 34c): karta se ukáže až v okně rozbalení po Přijmout
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_CARD}"][data-gift-wrapped]`);
+            assert.equal(await tab.$(`#dialog-overlay [data-gift-item="${G_CARD}"] [data-mcard]`), null, 'karta až po rozbalení');
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_CARD}"]`);
+            const gift = `#nest-unwrap [data-unwrap-open="karta"] [data-kn-open="burza|${G_CARD}"]`;
             await tab.waitForSelector(`${gift}[data-mcard]`);
             assert.equal(await tab.$(`${gift}[data-kn-marked]`), null, 'dárek bez vodoznaku');
             await tab.waitForSelector(`${gift}[data-kn-drawn="1"]`, { timeout: 20000 });
-            await assertFits(tab, `${label}: Dárky`);
             await shot(tab, `darek-${sfx}`);
-            await zoomIn(tab, gift, `burza|${G_CARD}`);
-            assert.equal(await tab.$(`#dialog-overlay [data-kn-zoom="burza|${G_CARD}"] [data-kn-mark]`), null, 'zvětšený dárek bez vodoznaku');
-            await assertFits(tab, `${label}: zvětšený dárek`);
+            await zoomIn(tab, gift, `burza|${G_CARD}`, '#nest-unwrap');
+            assert.equal(await tab.$(`#nest-unwrap [data-kn-zoom="burza|${G_CARD}"] [data-kn-mark]`), null, 'zvětšený dárek bez vodoznaku');
             await tab.keyboard.press('Escape');
-            await tab.waitForSelector('#dialog-overlay [data-kn-zoom]', { state: 'detached' });
+            await tab.waitForSelector('#nest-unwrap [data-kn-zoom]', { state: 'detached' });
+            await tab.click('#nest-unwrap [data-unwrap-done]');
+            await tab.waitForSelector('#nest-unwrap', { state: 'detached' });
+            await assertFits(tab, `${label}: Dárky`);
             // Výměny: karta od Petra (kam po přijetí přijde: vymk|<id>#0)
             await tab.click('#dialog-overlay [data-burza-sub="trades"]');
             const trade = `#dialog-overlay [data-trade-item="${T_CARD}"] [data-kn-open="vymk|${T_CARD}#0"]`;
