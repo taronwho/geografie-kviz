@@ -29,8 +29,8 @@ a klepnutí v `tests/push.test.js` a `tests/e2e-push.test.js`.
   sloučeného stavu všech zařízení, takže péče na jiném zařízení je v nich, jakmile se uloží do účtu. Liší-li se přepočítaná data od
   účtu (třeba druhý den, kdy jedna položka odpadla), uloží se znovu.
 - **Texty** (server, `nest_push_items`): nemoc „Pírko je nemocná“ / „Hýlek je nemocný“ a „V Hnízdě uvidíš, který lék pomůže.“,
-  odlet „Pírko brzy odletí“ a „Postarej se o ni (o něj) dnes, ať v Hnízdě zůstane.“, vejce „Vejce v Hnízdě má rýmu“ („Pomůže čaj s
-  medem a teplá dečka.“) a „Vejce v Hnízdě brzy vychladne“ („Zahřej ho dnes dečkou, jinak vychladne.“). Jméno, které server nepřijme
+  odlet „Pírko brzy odletí“ a „Postarej se o ni (o něj) dnes, ať v Hnízdě zůstane.“, vejce „Vejce v Hnízdě má rýmu“ (od oddílu 51 nechodí, vejce
+  neonemocní) a „Vejce v Hnízdě brzy vychladne“ („Zahřej ho dnes dečkou, jinak vychladne.“). Jméno, které server nepřijme
   (značky, řídicí znaky, víc než 16 znaků), nahradí „Mládě v Hnízdě“.
 - **Odeslání**: druh `nest`, klíč `nest:druh:hráč:den` (každé jednou), odkaz `./?hnizdo=1` otevře Hnízdo tam, kde dnes něco čeká (jako
   řádek na Dnes; rozehranou hru nepřeruší). Noční klid 21–7 a hodinový limit druhu platí jako u ostatních upozornění, upozornění na

@@ -192,8 +192,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="0"]');
         await assertFits(tab, 'Hnízdo s vejcem');
         assert.match(await tab.textContent('[data-nest-count]'), /0\/1/);
-        // Vejce: záložky Zahřát, Navíc (babička sova, hlídání zdarma), Léky a Posilovače (krmení, koupel, hra a spánek nedávají smysl); výchozí je Zahřát s dečkou
-        assert.deepEqual(await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab)), ['teplo', 'navic', 'leky', 'posily']);
+        // Vejce: záložky Zahřát, Navíc (babička sova, hlídání zdarma) a Posilovače (krmení, koupel, hra a spánek nedávají smysl; Léky ne,
+        // vejce neonemocní, oddíl 51); výchozí je Zahřát s dečkou
+        assert.deepEqual(await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab)), ['teplo', 'navic', 'posily']);
         await tab.waitForSelector('[data-nest-inv][data-tab="teplo"]');
         assert.match(await tab.textContent(cardSel('decka')), /2×/, 'startovní zásoba 2 dečky je vidět');
         // Popisek karty jen to, co pomůže se rozhodnout (oddíl 20): dečka v záložce Zahřát bez popisku, čtečka dostane název a počet
@@ -2059,28 +2060,21 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await context.close();
     });
 
-    await t.test('lék přetažením na vejce s rýmou (vejce nemluví, jen záře a srdíčka)', async () => {
+    await t.test('vejce bez tepla neonemocní: žádná rýma ani záložka Léky, jen varování, že chladne (oddíl 51)', async () => {
         const state = seeded({ growth: 3, egg: true, stored: 0, v: Nest.VERSION, items: { 'caj-s-medem': 1 } });
         state.c['e-prvni'].done = { teplo: ago(6) };
-        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(state) });
+        // Rýma z dřívějška (stará verze) se při usazení sama vyléčí
+        state.c['e-prvni'].sick = { ryma: ago(1) };
+        const { context, tab, problems } = await open({ entries: withNest(state) });
         await tab.click('#nest-row');
-        await tab.waitForSelector('#dialog-overlay');
-        await closeDialog(tab);
-        await tab.waitForSelector('[data-nest-inv][data-tab="leky"] [data-care-drag="caj-s-medem"]');
-        assert.match(await tab.textContent('[data-nest-sick]'), /Rýma/);
-        assert.match(await tab.textContent('[data-nest-drag-hint]'), /Táhni na vejce/);
-        const h = await handleAt(tab, 'caj-s-medem');
-        const o = await creatureAt(tab);
-        await tab.mouse.move(h.x, h.y);
-        await tab.mouse.down();
-        await tab.mouse.move(o.x, o.y + 10, { steps: 10 });
-        await tab.waitForSelector('[data-nest-stage].hn-cure-hover');
-        await tab.mouse.up();
-        await tab.waitForSelector('[data-nest-sick]', { state: 'detached', timeout: 3000 });
-        assert.ok((await nestState(tab)).c['e-prvni'].cured.ryma, 'vejce vyléčené');
-        assert.match(await tab.textContent('#toast'), /Vejce je v pořádku/);
-        await tab.waitForSelector('[data-nest-fx] [data-pet-fx="uleva"]', { state: 'attached' });
-        assert.equal(await tab.$('[data-nest-fx] .hn-speech'), null, 'vejce nemluví');
+        // Bez nemoci nepřijde ani okno události (dřív „Vejce má rýmu“)
+        await tab.waitForSelector('[data-nest-inv][data-tab="teplo"]');
+        assert.equal(await tab.$('#dialog-overlay'), null, 'žádné okno o nemoci');
+        assert.equal(await tab.$('[data-nest-sick]'), null, 'vejce nemá rýmu');
+        assert.equal(await tab.$('[data-action="nest-tab"][data-tab="leky"]'), null, 'vejce nemá záložku Léky');
+        assert.ok(await tab.$('[data-action="nest-tab"][data-tab="posily"]'), 'posilovače zůstanou');
+        assert.match(await tab.textContent('[data-nest-warning]'), /Vejce dlouho nikdo nezahřál/);
+        await assertFits(tab, 'Vejce bez tepla');
         assert.deepEqual(problems, []);
         await context.close();
     });

@@ -218,11 +218,11 @@
         if (Object.keys(sg).length) state.sg = sg; else delete state.sg;
         settlePlay(state, today, events);
     };
-    // Co strážce zařídil a kdy (seen: paraziti, nemoc, vejce, neporadek → den, kdy by se to bez něj stalo)
+    // Co strážce zařídil a kdy (seen: paraziti, nemoc, neporadek → den, kdy by se to bez něj stalo; vejce neonemocní, oddíl 51)
     const noteGuard = (seen, what, day) => { if (isDay(day) && day > (seen.get(what) || '')) seen.set(what, day); };
     // Zpráva v hnízdě nejvýš jedna denně (state.sz), jen o tom, co se stalo od minulé zprávy a nejvýš NEWS_DAYS dní zpátky (stará
     // věc se po dlouhé pauze neoznamuje); pořadí podle důležitosti
-    const NEWS_ORDER = ['paraziti', 'nemoc', 'vejce', 'neporadek'];
+    const NEWS_ORDER = ['paraziti', 'nemoc', 'neporadek'];
     const NEWS_DAYS = 2;
     const strazceNews = (state, today, events, seen) => {
         const gid = guardianId(state);

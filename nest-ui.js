@@ -862,7 +862,8 @@
         };
         // Záložky pro tvora: potřeby z dnešního seznamu (vejce jen Zahřát), pak další druhy věcí
         // (za potřebami záložka Navíc s potřebami navíc, když nějaká dnes je, když tučňák slaví zimu, nebo s kartou babičky sovy; oddíl 22)
-        const invTabs = (v, state) => [...v.list.needs.map(need => ({ id: need.id, need })), ...((v.extras || []).length || Nest.winterJoke(v.c, today()) || sitCards(state).length ? [{ id: EXTRA_TAB.id, extras: v.extras || [] }] : []), ...SHELVES.map(shelf => ({ id: shelf.id, shelf }))];
+        // Vejce neonemocní (oddíl 51), Léky má jen vylíhnutý tvor
+        const invTabs = (v, state) => [...v.list.needs.map(need => ({ id: need.id, need })), ...((v.extras || []).length || Nest.winterJoke(v.c, today()) || sitCards(state).length ? [{ id: EXTRA_TAB.id, extras: v.extras || [] }] : []), ...SHELVES.filter(shelf => shelf.id !== 'leky' || v.c.hatched).map(shelf => ({ id: shelf.id, shelf }))];
         // Babička sova (hlídání, oddíl 13) v záložce Navíc (přání hráče 11. 12. 2026, dřív v Posilovačích): karta, když je v zásobě,
         // nebo zbývá hlídání zdarma; akce 'sit' (klepnutí i přetažení otevře okno hlídání). Do odznaku Navíc se nepočítá (nic nečeká).
         const sitCards = (state) => {

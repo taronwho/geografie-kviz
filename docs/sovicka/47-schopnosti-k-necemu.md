@@ -119,11 +119,11 @@ Moudrost 4 nebo 5 mají.
   než 90 dní se počítají celé (paraziti přijdou nejdřív po 40 hlídaných dnech, takže na nich nezáleží).
 - **Odvaha 3**: dny bez úklidu (nepořádek a paraziti, `dirtDays`) se ve dny hlídání počítají napůl: skutečné dny minus polovina
   hlídaných (zaokrouhleno nahoru). Paraziti přijdou, až počet (hlídaný den 0,5, ostatní 1) dosáhne 20 v den, kdy strážce
-  nehlídá, takže dokud hlídá, mládě je nechytí. **Odvaha 5**: nemoc (i rýma vejce) přijde o den později, když den, kdy by přišla,
+  nehlídá, takže dokud hlídá, mládě je nechytí. **Odvaha 5**: nemoc přijde o den později (vejce neonemocní, oddíl 51), když den, kdy by přišla,
   strážce hlídal. Odlet ani zanedbání se nemění (péči hráče strážce nenahradí).
 - **Zpráva v hnízdě** (událost `strazce`, `state.sz` = den poslední zprávy): nejvýš jedna denně a jen o tom, co strážce opravdu
   zařídil od minulé zprávy, nejvýš 2 dny zpátky (po dlouhé pauze se stará věc neoznamuje). Pořadí: „Šiška zahnala parazity.“
-  (den, kdy by bez strážce přišli), „Šiška hlídala a mládě zatím neonemocnělo.“, „Šiška hlídala a vejce zatím nenastydlo.“, „Šiška hlídala,
+  (den, kdy by bez strážce přišli), „Šiška hlídala a mládě zatím neonemocnělo.“, „Šiška hlídala,
   nepořádku přibylo méně.“ (jen v den, kdy by bez strážce přibyla vrstva nepořádku: 4, 7, 14 nebo 20 dní). Ukáže se jako krátká
   zpráva s ostatními zprávami o schopnostech (`nest-pece-ui.js`), bez okna.
 - **Hravost 3 a 4 jednou za 7 dní, 5 každý 3. den** (`PLAY_EVERY`): v pevné dny rytmu ze semínka hráče (`playDay`) a nejdřív po

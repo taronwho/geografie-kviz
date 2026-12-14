@@ -22,7 +22,6 @@
         const n = nameOf(c);
         if (what === 'paraziti') return `${n} ${fem(c, 'zahnala', 'zahnal')} parazity.`;
         if (what === 'nemoc') return `${n} ${fem(c, 'hlídala', 'hlídal')} a mládě zatím neonemocnělo.`;
-        if (what === 'vejce') return `${n} ${fem(c, 'hlídala', 'hlídal')} a vejce zatím nenastydlo.`;
         return `${n} ${fem(c, 'hlídala', 'hlídal')}, nepořádku přibylo méně.`;
     };
     // Hravý strážce si pohrál s mládětem (splnil mu Náladu)

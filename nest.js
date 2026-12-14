@@ -900,7 +900,8 @@
     // Péči potřebuje tvor v hnízdě, v krmítku a mladý tvor, který čeká u babičky sovy (po návratu do hnízda)
     const inHome = (c) => Boolean(c) && HOMES.includes(c.w);
     const needsOf = (c) => (!inHome(c) && c.w !== 'wait' ? [] : !c.hatched ? ['teplo'] : phaseOf(c) >= 5 ? [] : OWL_NEEDS);
-    // Holátko bez odpočinku (tepla v hnízdě) a vejce bez tepla dostanou rýmu, jinak nemoc podle potřeby
+    // Holátko bez odpočinku (tepla v hnízdě) dostane rýmu, jinak nemoc podle potřeby. Vejce neonemocní (oddíl 51): bez tepla
+    // jen chladne (warning) a nakonec vychladne (END_AFTER)
     const illFor = (c, need) => (need === 'teplo' || (need === 'odpocinek' && phaseOf(c) === 1) ? 'ryma' : ILL_IDS.find(id => ILLS[id].need === need));
     const startOf = (c) => maxDay(c.got, c.hatched);
     // (potřeby navíc z oddílu 22 se do péče nepočítají: pravidla zanedbání a odletu se nemění)
@@ -961,7 +962,6 @@
         if (!c) return { id: 'none', text: '' };
         if (!c.hatched) {
             const left = neglect(state, c, today);
-            if (sickList(c).length) return { id: 'sick', expr: 'base', text: 'Vejce má rýmu' };
             if (left >= 3) return { id: 'cold', expr: 'base', text: 'Vejce chladne' };
             return { id: 'ok', expr: 'base', text: hatchReady(c) ? 'Už se líhne!' : 'Vejce je v teple' };
         }
@@ -1409,17 +1409,19 @@
                 events.push({ kind: 'stored-cooled', id, feathers: STORE_COOL_FEATHERS });
                 continue;
             }
+            // Oddíl 51: vejce neonemocní; nemoc, kterou vejce dostalo dřív (i na jiném zařízení), se vyléčí sama
+            if (!c.hatched) for (const ill of ILL_IDS) if (c.sick[ill] && c.sick[ill] > (c.cured[ill] || '')) c.cured[ill] = c.sick[ill];
             if (!inHome(c)) continue;
             // Při hlídání a u vejce, které se už líhne (čeká jen na hráče), se nic nezhorší
             if (inSit(state, today) || hatchReady(c)) continue;
-            // Nemoc: 5 dnů bez potřeby (od péče nebo posledního vyléčení)
+            // Nemoc: 5 dnů bez potřeby (od péče nebo posledního vyléčení), jen u vylíhnutého tvora (oddíl 51)
             // (oddíl 47: hraní strážce splní Náladu, statečný strážce s Odvahou 5 oddálí nemoc o den, guardSick)
-            for (const need of needsOf(c)) {
+            if (c.hatched) for (const need of needsOf(c)) {
                 const kind = illFor(c, need);
                 const from = maxDay(c.done[need], startOf(c), c.cured[kind], guardPlayDay(c, need));
                 const { day, plain } = guardSick(state, from, today, guardMap);
                 if (day <= today && (c.sick[kind] || '') < day) { c.sick[kind] = day; events.push({ kind: 'sick', id, ill: kind }); }
-                else if (plain <= today && (c.sick[kind] || '') < plain) noteGuard(guardSeen, c.hatched ? 'nemoc' : 'vejce', plain);
+                else if (plain <= today && (c.sick[kind] || '') < plain) noteGuard(guardSeen, 'nemoc', plain);
             }
             // Paraziti: mladý vylíhnutý tvor v hnízdě, které se PARASITE_AFTER dní neuklidilo (oddíl 47: statečný strážce je zažene
             // a dny, kdy hlídal, se počítají napůl, guardParasite)
