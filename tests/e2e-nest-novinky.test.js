@@ -181,9 +181,13 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         // (klepnutí hned po přetažení se nepočítá: prohlížeč ho někdy pošle po puštění, nest-ui.js dragEnded)
         await tab.waitForTimeout(500);
         // Učení: okno s otázkou; špatná odpověď = jiná otázka bez trestu, správná splní potřebu a tvor si větu zapamatuje
+        // Karta otázky říká, k čemu je (oddíl 22): roste Moudrost
+        assert.match(await tab.textContent('[data-nest-cards] [data-kind="learn"] .hn-card-fx'), /^Roste Moudrost$/);
         await tab.click('[data-nest-cards] [data-kind="learn"]');
-        // (otázka z kvízu se chystá nejvýš 7 s, pak záložní; pod zátěží i déle)
+        // (otázka z kvízu: až 3 pokusy dohromady nejvýš 8 s, pak záložní; pod zátěží i déle)
         await tab.waitForSelector('#dialog-overlay [data-learn-choice]', { timeout: 45000 });
+        // Pod otázkou jedna věta, co dá správná odpověď (jen než hráč odpoví)
+        assert.equal((await tab.textContent('#dialog-overlay [data-learn-reward]')).trim(), 'Za správnou odpověď: 2 peříčka, Moudrost a věta, kterou bude občas říkat.');
         await assertFits(tab, 'okno Učení');
         await shot(tab, 'novinky-uceni');
         let learned = false;
@@ -191,6 +195,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
             const n = await tab.$$eval('#dialog-overlay [data-learn-choice]', els => els.length);
             await tab.click(`#dialog-overlay [data-learn-choice="${i % n}"]`);
             await tab.waitForSelector('#dialog-overlay [data-learn-done], #dialog-overlay [data-learn-miss]');
+            assert.equal(await tab.$('#dialog-overlay [data-learn-reward]'), null, 'po odpovědi už věta o odměně není');
             if (await tab.$('#dialog-overlay [data-learn-done]')) learned = true;
             else {
                 assert.equal(await feathers(tab), before + 3, 'špatná odpověď nic nebere');
@@ -229,7 +234,8 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         await closeDialog(tab);
         await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
         await tab.waitForSelector('[data-nest-cards] [data-item="rybicka"] [data-card-fav]');
-        assert.match(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), /oblíbené/);
+        assert.match(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), /Oblíbené, peříčko navíc/);
+        assert.match(await tab.textContent('[data-nest-cards] [data-item="rybicka"] .hn-card-fx'), /^Oblíbené$/);
         // Profil tvora (jméno nad scénou), záložka O tvorovi: oblíbené jídlo s obrázkem
         await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-favs]');
