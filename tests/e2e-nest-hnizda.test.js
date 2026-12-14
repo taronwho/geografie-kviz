@@ -444,6 +444,22 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         }
         assert.deepEqual(problems, []);
         await context.close();
+        // Skála s dráčkem o Vánocích ve dne a v noci: girlanda kolem výklenku, noční skála bez záře měsíce (obrázek měsíc nemá,
+        // svit jde zprava shora)
+        for (const [tod, hour] of [['den', '09'], ['noc', '22']]) {
+            const run = await open({ state: allNests(), viewport: { width: 390, height: 780 }, time: `${XDAY}T${hour}:00:00Z` });
+            await run.tab.click('[data-action="nest-open"]');
+            await closeEvents(run.tab);
+            await run.tab.click('[data-nest-stage] [data-action="nest-switch"][data-to="skala"]');
+            await run.tab.waitForSelector('#nest-skala [data-nest-creature="owl"]');
+            await run.tab.waitForSelector('#nest-skala [data-nest-decor="skala"] .hn-bulb');
+            assert.equal(await run.tab.$$eval('#nest-skala [data-nest-scene] .hn-moonglow', els => els.length), 0, 'skála: bez záře měsíce');
+            assert.equal(await run.tab.$$eval('#nest-skala [data-nest-scene] .hn-moonlight', els => els.length), tod === 'noc' ? 1 : 0);
+            await hideToast(run.tab);
+            await shot(run.tab, `skala-vanoce-${tod}`);
+            assert.deepEqual(run.problems, []);
+            await run.context.close();
+        }
     });
     // Hlášení: listy v dubu prosvítaly a kolem nich byla světlá skvrna. Příčiny: animace karet (oddíl 24) měla stejný název
     // @keyframes hnSway jako houpání listů (posun, zkosení a průhlednost 0,75–1) a vrstva prostředí v Hnízdě nebyla usazená
