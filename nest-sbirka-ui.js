@@ -13,7 +13,7 @@
     const SkillApi = () => (typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi);
     const create = (ctl) => {
         const {
-            Album, Binder, BTN, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
+            Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
             feather, fem, isHome, lesBg, load, Nest, now, openLearn, openName, Pack, Photo, pragueHour, Profile, Reveal, root, save, shortDate,
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
             render, tradeApi
@@ -118,8 +118,8 @@
             dialog('Smazat album', `<div class="flex flex-col gap-3">
                 <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Opravdu smazat album <b>${esc(a.n)}</b>? Karty zůstanou v Mých tvorech a ve Sbírce karet, zmizí jen tohle album.</p>
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" data-album-keep class="btn-3d-light flex min-h-[2.75rem] items-center justify-center rounded-2xl bg-white px-3 text-sm font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100">Nechat</button>
-                    <button type="button" data-album-delete-sure class="btn-3d flex min-h-[2.75rem] items-center justify-center rounded-2xl bg-rose-700 px-3 text-sm font-black text-white">Smazat</button>
+                    <button type="button" data-album-keep data-autofocus class="${BTN_SOFT}">Nechat</button>
+                    <button type="button" data-album-delete-sure class="${BTN_DANGER}"><i data-lucide="trash-2" class="h-4 w-4"></i>Smazat</button>
                 </div>
             </div>`, (event) => {
                 if (event.target.closest('[data-album-keep]')) { openAlbum(id); return; }

@@ -7,16 +7,18 @@
 // při „omezit pohyb“ se balíček jen prolne a karty se jen prolnou (pravidla .hn-reveal).
 (function (root, factory) {
     const api = factory(root);
+    // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda; jediná kopie jejich tříd je v nest-ui.js (bez create tlačítka bez tříd)
+    api.create = (ctx) => factory(root, ctx);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestPack = api;
-})(typeof self !== 'undefined' ? self : this, (root) => {
+})(typeof self !== 'undefined' ? self : this, (root, ctx) => {
     'use strict';
     const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
     // nest.js se načte dřív (index.html); v Node až při volání
     const NestApi = () => (typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest);
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
-    const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
+    // Hlavní a měkké tlačítko Hnízda dodá nest-ui.js přes create(ctx)
+    const { BTN = '', BTN_SOFT = '' } = ctx || {};
     // Vzácnost tvora → vzácnost rubu karty (Cards.backOf: barva rubu napoví vzácnost) a délka napětí při otočení (nest-reveal.js)
     const BACK_TIER = { bezne: 'obycejna', vzacne: 'vzacna', super: 'legendarni' };
     const TIER_NAME = { bezne: 'Běžný tvor', vzacne: 'Vzácný tvor', super: 'Super vzácný tvor' };

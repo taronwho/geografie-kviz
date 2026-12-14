@@ -2,7 +2,7 @@
 
 Bossové pro zbylých osm témat, takže každé téma má svého bosse. Jsou to zase Mudrlant v převleku, s celým kostýmem místo taláru a čepice, a nepřebarvují se (stejně jako v oddílech 16 a 19). Každý má stejnou sadu pěti obrázků jako dosavadní bossové: portrét (1. fáze Plná síla), 2. fázi Zraněný, 3. fázi V koncích, 4. fázi Poražený a vlastní arénu. Kostým musí být ve všech fázích stejný, proto ho každý prompt popisuje celý. Postup: nejdřív portrét, k dalším fázím přiložte i hotový portrét bosse. Portrét je zároveň emblém poraženého bosse v Albu a ve Vitríně, takže hlava a hruď musí být uprostřed.
 
-Texty a povahy jsou v `boss.js` (soupiska `ROSTER`), barvy v `src/input.css` (`boss-theme-<id>`), emblémy zná server předem (schéma 51). **Do hry se boss dostane, až má všech pět obrázků** a až ho zapojí skript (viz Zapojení po dodání na konci oddílu); do té doby není v rotaci, v Síni bossů ani mezi odznaky. Proběhlé ani běžící týdny se zapojením nezmění, nový boss přijde nejdřív od příštího pondělí.
+Texty a povahy jsou v `boss.js` (soupiska `ROSTER`; každý boss má i krátké jméno `short`, jedno slovo do 10 znaků, do mřížky Síně bossů po čtyřech), barvy v `src/input.css` (`boss-theme-<id>`), emblémy zná server předem (schéma 51). **Do hry se boss dostane, až má všech pět obrázků** a až ho zapojí skript (viz Zapojení po dodání na konci oddílu); do té doby není v rotaci, v Síni bossů ani mezi odznaky. Proběhlé ani běžící týdny se zapojením nezmění, nový boss přijde nejdřív od příštího pondělí.
 
 | id | Jméno | Epiteton | Téma | Obrázky |
 |---|---|---|---|---|
@@ -241,6 +241,8 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 #### 546. `boss-trener-zraneny.png` – Zraněný Nekompromisní Trenér – ✅ dodáno, zapojeno
 
+> Oprava 14. 12. 2026: soubory `boss-trener-zraneny.webp` a `boss-sefkuchar.webp` byly v `icons/topics` prohozené (Šéfkuchař v první týden ukazoval zraněného Trenéra, Trenér ve 2. fázi Šéfkuchaře). Prohozeno zpět, nic se negenerovalo znovu.
+
 Kam: 2. fáze souboje s Nekompromisním Trenérem (66–34 % životů) a dlaždice Boss týdne, když v této fázi skončil nejlepší pokus týdne. Přiložit: `branding/sova-original.jpg` (postava) a hotový `boss-trener.png` (vzor kostýmu)
 
 ```text
@@ -316,6 +318,8 @@ Tall background illustration for a mobile game screen, in painterly hand-painted
 ### Egocentrický Šéfkuchař – Jídlo a pití (č. 555–559)
 
 #### 555. `boss-sefkuchar.png` – Egocentrický Šéfkuchař (Jídlo a pití) – ✅ dodáno, zapojeno
+
+> Oprava 14. 12. 2026: soubory `boss-trener-zraneny.webp` a `boss-sefkuchar.webp` byly v `icons/topics` prohozené (Šéfkuchař v první týden ukazoval zraněného Trenéra, Trenér ve 2. fázi Šéfkuchaře). Prohozeno zpět, nic se negenerovalo znovu.
 
 Kam: v týdnu Egocentrického Šéfkuchaře úvod souboje v aréně, 1. fáze souboje (100–67 % životů) a dlaždice Boss týdne; po výhře emblém v Albu a ve Vitríně. Přiložit: `branding/sova-original.jpg` (postava)
 

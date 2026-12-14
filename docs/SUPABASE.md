@@ -678,7 +678,7 @@ se na ně dál neptá): souboje, XP, emblémy a titul fungují, chybí jen spole
   XP si připíše aplikace (příští týden při otevření, po sloučení XP s účtem).
 - Export dat má `boss_tydne`, smazání účtu řádky smaže (cizí klíč na profil). Anon nic.
 - Aplikace: dlaždice „Boss týdne“ v řadě Výzvy na úvodu (portrét podle stupně nejlepšího pokusu, „3 pokusy“ / „Souboj běží“ / „❤ 62 %“ /
-  „Poraženo!“, tenká lišta životů), úvod v aréně (nástup bosse, řeč, Pravidla, Síň bossů), souboj s animacemi (zásah, číslo poškození, prasklé
+  „Poraženo!“, tenká lišta životů), úvod v aréně (nástup bosse, řeč, Pravidla, Síň bossů: karta bosse týdne a mřížka emblémů všech bossů), souboj s animacemi (zásah, číslo poškození, prasklé
   srdce, hlášky podle stupně) a výsledek. Stav v zařízení `mudrlant.boss`.
 - Testy: `tests/sql-boss.test.js` (týden v Praze, rozsahy, pokusy, opakované odeslání, půlnoc, společná lišta a bonus, pravidla řádků, export
   a smazání), `tests/boss.test.js` a `tests/e2e-boss.test.js`.

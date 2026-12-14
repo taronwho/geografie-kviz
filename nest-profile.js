@@ -10,9 +10,11 @@
 // (opts.back, data-x-back).
 (function (root, factory) {
     const api = factory(root);
+    // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda; jediná kopie jejich tříd je v nest-ui.js (bez create tlačítka bez tříd)
+    api.create = (ctx) => factory(root, ctx);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestProfile = api;
-})(typeof self !== 'undefined' ? self : this, (root) => {
+})(typeof self !== 'undefined' ? self : this, (root, ctx) => {
     'use strict';
     const node = typeof module === 'object' && module.exports;
     const Nest = node ? require('./nest.js') : root.MudrlantNest;
@@ -28,8 +30,8 @@
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
     const fullDate = (day) => { const [y, m, d] = String(day).split('-').map(Number); return `${d}. ${m}. ${y}`; };
     const fem = (c, f, m) => (Nest.isMasc(c) ? m : f);
-    const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
-    const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
+    // Hlavní a měkké tlačítko Hnízda dodá nest-ui.js přes create(ctx)
+    const { BTN = '', BTN_SOFT = '' } = ctx || {};
     // Malované ikony profilu a okna Víc (icons/hnizdo/ikona-<id>.webp, scripts/hnizdo-art.py PROFILE_ICONS, docs/OBRAZKY.md oddíl 62).
     // icon() je jediné místo, kde se vybírá: ikona z PAINTED se kreslí obrázkem, jinak náhradní ikona (lucide nebo barevný kotouček
     // vlastnosti). Nová malovaná ikona = přidat její id do ICON_IDS (a obrázek do icons/hnizdo), vyřadit = vynechat ji z PAINTED.

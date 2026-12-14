@@ -245,16 +245,22 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await tab.click('[data-action="boss-rules"]');
         await tab.waitForSelector('[data-boss-rules]');
         assert.match(await compact(tab, '[data-boss-rules]'), /4\. a 8\. otázky schová možnosti/);
-        // Okno pravidel se na 360×640 vejde (nejvýš malá rezerva jako tests/e2e-dialogs-fit.test.js)
-        const rulesOverflow = await tab.evaluate(() => { const panel = document.querySelector('#dialog-overlay').firstElementChild; return panel.scrollHeight - panel.clientHeight; });
+        // Okna pravidel a Síně bossů se na 360×640 vejdou bez posouvání (hlídá i tests/e2e-dialogs-fit.test.js)
+        const dialogOverflow = () => tab.evaluate(() => { const panel = document.querySelector('#dialog-overlay').firstElementChild; return panel.scrollHeight - panel.clientHeight; });
+        const rulesOverflow = await dialogOverflow();
         await shot(tab, 'pravidla-360x640');
-        assert.ok(rulesOverflow <= 24, `pravidla přetékají o ${rulesOverflow} px`);
+        assert.ok(rulesOverflow <= 0, `pravidla přetékají o ${rulesOverflow} px`);
         assert.match(await compact(tab, '[data-boss-rules]'), /Popis z Wikipedie a nápovědy jako v běžné hře, čas ale běží dál/);
         await tab.click('#dialog-overlay [data-close]');
         await tab.click('[data-action="boss-hall"]');
         await tab.waitForSelector('[data-boss-hall-list]');
+        // Nahoře karta bosse tohoto týdne, pod ní mřížka všech bossů po čtyřech (krátké jméno, celé jméno a stav pro čtečku)
+        assert.match(await compact(tab, '[data-boss-hall-week="kapitan"]'), /Boss tohoto týdne Kapitán Mudrlant Zeměpis · Mořský vlk Za výhru titul „Přemožitel Kapitána“/);
         assert.equal(await tab.$$eval('[data-boss-hall]', items => items.length), Boss.BOSSES.length);
-        assert.match(await compact(tab, '[data-boss-hall="kapitan"]'), /Boss tohoto týdne/);
+        assert.match(await compact(tab, '[data-boss-hall="kapitan"]'), /Kapitán Kapitán Mudrlant · Zeměpis\. Boss tohoto týdne/);
+        assert.equal(await tab.$$eval('[data-boss-hall-list] ul > li', items => new Set(items.map(item => Math.round(item.getBoundingClientRect().top))).size), Math.ceil(Boss.BOSSES.length / 4), 'po čtyřech v řadě');
+        const hallOverflow = await dialogOverflow();
+        assert.ok(hallOverflow <= 0, `Síň bossů přetéká o ${hallOverflow} px`);
         await audit(tab, 'Síň bossů (360×640)');
         await shot(tab, 'sin-bossu-360x640');
         await tab.click('#dialog-overlay [data-close]');

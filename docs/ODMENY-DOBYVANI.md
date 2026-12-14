@@ -161,7 +161,7 @@ pomůcku nikdy.
   klepnutím okno Pomůcky (co dělají a „Jak získat“). Ve hře totéž okno klepnutím na počítadlo tahů, i s tím, co jde v té hře použít.
   Hra, ve které hráči nezbylo žádné území, má v Mých hrách „všechna tvá území padla“ a tlačítko Mapa (nečeká na tah).
 - **Vzkříšení**: když hráč přijde o poslední území (i když se na hru jen podívá), vyskočí okno „Všechna tvá území padla. Použít
-  Vzkříšení?“ se zásobou (Použít / Teď ne); bez pomůcky „Vzkříšení nemáš, hru teď jen sleduješ“ a jak ho získat. Pak zůstane štítek
+  Vzkříšení?“ se zásobou (Teď ne / Použít); bez pomůcky „Vzkříšení nemáš, hru teď jen sleduješ“ a jak ho získat. Pak zůstane štítek
   dole na mapě (Vzkříšení 2/3, nebo Mimo hru · jak se vrátit) a nabídka v listu území. Po Použít mapa ztmavne, platná území zlatě září
   a nahoře je pruh „Klepni na zářící území“ se Zrušit; klepnutí na neplatné řekne proč. Po výběru zlatý ankh vystoupá, kolem běží vlny,
   území se přebarví barvou hráče, zapíchne se vlaječka a banner „Vzkříšení! … je tvoje, 60 s chráněné.“ (při omezeném pohybu bez

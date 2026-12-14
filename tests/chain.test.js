@@ -592,6 +592,8 @@ test('vykreslení: bez inline stylů a skriptů, ikony z icons.js, obrázky exis
     pages.push(play, Chain.introHtml({ day: '2026-11-12' }, h), Chain.loadingHtml(h), Chain.resultHtml({ attempt, xp: { total: 2, parts: [] }, guest: true, canLogin: true }, h),
         Chain.resultHtml({ attempt, stats: { players: 3, full_pct: 33, best: 28, me: { rank: 2 } } }, h), Chain.stepHtml(attempt, 2), Chain.decideHtml({ chosenName: 'X' }), Chain.brokenHtml({ correctName: 'Y', k: 2 }),
         Chain.rankingHtml({ players: 2, full_pct: 50, best: 28, top: [{ rank: 1, id: 'a', display_name: 'Ana', score: 28, links: 7 }], me: null }, h));
+    // Okna N. článek a Pořadí dne se zavírají křížkem v nadpisu okna, bez velkého Zavřít (audit oken, krok 17)
+    for (const html of [Chain.stepHtml(attempt, 2), Chain.rankingHtml({ players: 2, full_pct: 50, best: 28, top: [], me: null }, h)]) assert.doesNotMatch(html, /data-close|Zavřít/);
     // Ikony všech druhů uzlů jsou v icons.js
     for (const kind of Object.keys(Chain.KIND_LABEL)) pages.push(`<i data-lucide="${Chain.iconFor(kind)}"></i>`);
     const icons = read('icons.js');
