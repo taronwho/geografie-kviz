@@ -240,8 +240,9 @@ test('UI: nabídka podle plánu, jen otázka s výběrem, bod za radu, „nevím
     state.round = { variant: 'choices', answered: false };
     ui.newRound();
     assert.deepEqual(state.round.partak, { offer: 1 }, 'nabídka na další vhodné otázce');
-    assert.match(ui.row(state.current, null), /data-action="partak-call"[\s\S]*Šiška: Tohle možná vím!/);
-    assert.match(ui.row(state.current, { name: 'Šiška', left: 1 }), /data-action="nest-hint"/, 'škrtnutí zůstane jako malé tlačítko');
+    assert.match(ui.row(state.current), /data-action="partak-call"[\s\S]*Šiška: Tohle možná vím!/);
+    // U otázky s nabídkou se nápověda škrtnutím neukazuje (ani když by šla použít), v řádku je jen nabídka
+    assert.doesNotMatch(ui.row(state.current, { name: 'Šiška', left: 1 }), /data-action="nest-hint"|Škrtnout/, 'u nabídky bez Škrtnout');
     assert.equal(ui.points(), 0);
     ui.summon();
     const a = state.round.partak.advice;

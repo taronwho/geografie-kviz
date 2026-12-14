@@ -41,8 +41,9 @@ místem jako nápověda parťáka, výčet povolených míst; nový `mode` v `ap
   vždy o 6–8 otázek dál (`SUMMON_GAP`, semínko `seed hnízda | den | trénink`, `summonPlan`), nejvýš `SUMMON_MAX = 3` za trénink.
   Otázka, kde rada nedává smysl (Zlatá otázka, psaní, číselná, mapa, méně než 3 možnosti), nabídku odloží na další vhodnou.
   Nevyužitá nabídka propadne. Testy nastaví odstup `window.MUDRLANT_PARTAK_GAP`.
-- Řádek pod možnostmi: „Šiška: Tohle možná vím!“ (Poradí · o bod méně) a vedle malé **Škrtnout** (nápověda parťáka, když jde
-  použít). Po klepnutí parťák **přihopká od pravého kraje obrazovky** (několik skoků se zmáčknutím při dopadu, `pkHopIn`,
+- Řádek pod možnostmi: „Šiška: Tohle možná vím!“ (Poradí · o bod méně) přes celou šířku. U otázky s nabídkou se nápověda
+  škrtnutím (**Škrtnout**) neukazuje: dvě tlačítka za bod méně vedle sebe mátla. Otázky bez nabídky mají obvyklou nápovědu
+  parťáka jako dřív (`partakRada.row` vrátí prázdný řetězec a app.js ukáže `NestSkills.hintButton`). Po klepnutí parťák **přihopká od pravého kraje obrazovky** (několik skoků se zmáčknutím při dopadu, `pkHopIn`,
   vzdálenost `--hop-from` přes `style.setProperty`), pak vyskočí bublina s radou a **tečkami jistoty** (0–3) a označí možnost(i).
   Při „omezit pohyb“ jen prolnutí (`pkFade`). Bublina a parťák jsou v řádku místo nápovědy, nic nepřekrývají; během skoku obsah
   nejde posouvat do strany (`#app-content:has(.pk-actor)`).

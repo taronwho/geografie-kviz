@@ -21,6 +21,8 @@
     const TalentUi = typeof module === 'object' && module.exports ? require('./nest-talent-ui.js') : root.MudrlantNestTalentUi;
     // Strážce a hravé sovy, které jdou vidět: karta „Pohrála si s mládětem“ v Náladě, nález v Sovím lese (nest-strazce-ui.js, oddíl 47)
     const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
+    // Učení: otázka z kvízu, věta k zapamatování a paměť položených otázek (nest-uceni-ui.js, oddíly 22 a 26)
+    const UceniUi = typeof module === 'object' && module.exports ? require('./nest-uceni-ui.js') : root.MudrlantNestUceniUi;
     const Card =typeof module === 'object' && module.exports ? null : root.MudrlantNestCard;
     // Karty tvorů: padání, odhalení, šance, leštění a album stylů (nest-cards.js, nest-cards-ui.js, docs/SOVICKA.md oddíl 24)
     const CardsUi = typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi;
@@ -449,17 +451,9 @@
         { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost) },
         { id: 'vyzdoba', label: 'Výzdoba', has: (item) => Boolean(item.deco) }
     ];
-    // Otázka z kvízu (app.js deps.question, stejná příprava jako Jednohubka) pro učení: krátký text, možnosti a věta k zapamatování.
-    // Dlouhý popis se zkrátí po celých větách (nikdy třemi tečkami); otázka bez krátké věty se nehodí (null, vezme se jiná).
-    const sentences = (text) => String(text || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ0-9„])/).filter(Boolean);
-    const learnFromQuiz = (data) => {
-        if (!data || !data.question || !Array.isArray(data.question.choices) || data.question.choices.filter(ch => ch && ch.correct).length !== 1 || data.question.choices.length < 2) return null;
-        const first = sentences(data.questionText)[0] || '';
-        if (!first || first.length > 200 || !first.includes('[***]')) return null;
-        const fact = Nest.cleanFact(first.replace(/\[\*\*\*\]/g, data.name || ''));
-        if (!fact) return null;
-        return { title: data.question.title || 'Co je to?', text: first.replace(/\[\*\*\*\]/g, '___'), choices: data.question.choices.map(ch => ({ label: String(ch.label), correct: Boolean(ch.correct) })), fact, topic: data.topic || '' };
-    };
+    // Otázka z kvízu (app.js deps.question, stejná příprava jako Jednohubka) pro učení: krátký text, možnosti a věta k zapamatování
+    // (nest-uceni-ui.js: věta se zakrytou odpovědí z prvních dvou vět, dlouhá zkrácená na celou hlavní větu; null = vezme se jiná)
+    const learnFromQuiz = UceniUi.learnFromQuiz;
 
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,
     // showToast, sound, playDays() (dny hraní), seed() (id účtu nebo ''), changed() (po změně: synchronizace do účtu), reducedMotion(), now(), tipSeen(id) (tip v žárovce už není potřeba)
