@@ -2551,7 +2551,8 @@
                 <button type="button" data-export-data class="${SECONDARY_BUTTON}"><i data-lucide="download" class="h-5 w-5"></i> Stáhnout moje data (JSON)</button>
                 <button type="button" data-delete-account class="${DANGER_BUTTON}"><i data-lucide="trash-2" class="h-5 w-5"></i> Smazat účet a data</button>
             </div>`}
-            <p id="privacy-note" class="mt-2 min-h-[1.1rem] text-xs font-semibold text-slate-600 dark:text-slate-300" role="status">${escapeHtml(note)}</p>`;
+            <p id="privacy-note" class="mt-2 min-h-[1.1rem] text-xs font-semibold text-slate-600 dark:text-slate-300" role="status">${escapeHtml(note)}</p>
+            ${dialogBackButton('mt-1')}`;
         showDialog('Moje data a soukromí', body, { onClick: (event) => {
             if (event.target.closest('[data-export-data]')) { exportMyData(); return; }
             if (event.target.closest('[data-delete-account]')) { privacyState = 'confirm'; openPrivacy('', '[data-delete-cancel]'); return; }
@@ -2714,7 +2715,6 @@
             const pushPref = event.target.closest('[data-push-pref]');
             if (pushPref) { changePushPref(pushPref.dataset.pushPref); return; }
             if (event.target.closest('[data-update-app]')) { updateApp(); return; }
-            if (event.target.closest('[data-open-privacy]')) { if (privacyState !== 'busy') privacyState = ''; openPrivacy(); return; }
             if (event.target.closest('[data-tutorial-restart]')) {
                 // Tutoriál začíná na záložce Dnes (dnešní výzvy a otázky); jinak by se ukázal jen poslední krok
                 closeSettings();
@@ -2728,6 +2728,7 @@
             if (event.target.closest('[data-open-showcase]')) { fromSettings(openShowcase); return; }
             if (event.target.closest('[data-open-accept]')) { fromSettings(openAccepted); return; }
             if (event.target.closest('[data-open-blocked]')) { fromSettings(openBlockedList); return; }
+            if (event.target.closest('[data-open-privacy]')) { if (privacyState !== 'busy') privacyState = ''; fromSettings(() => openPrivacy()); return; }
             const devButton = event.target.closest('[data-dev]');
             if (devButton && devButton.dataset.dev.startsWith('tour-')) { devTournamentAction(devButton.dataset.dev); return; }
             if (devButton && devButton.dataset.dev === 'sp-create') { closeSettings(); openSpecialTournamentCreate(); return; }
@@ -8880,6 +8881,7 @@
                         ${blocked.length ? '<button type="button" data-accept-all class="rounded-lg bg-slate-200 px-2.5 py-1.5 text-xs font-black text-slate-700 dark:bg-slate-700 dark:text-slate-200">Zapnout vše</button>' : ''}
                     </div>
                     <p class="min-h-[1rem] text-xs font-semibold short:-mt-1 ${note.startsWith('Uloženo') ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-400'}" role="status">${escapeHtml(note)}</p>
+                    ${dialogBackButton()}
                 </div>`, {
                 onClick: async (event) => {
                     const toggle = event.target.closest('[data-accept-topic]');
@@ -11759,6 +11761,7 @@
                 <p class="text-xs leading-snug text-slate-500 dark:text-slate-400">Zablokovaný hráč tě nenajde v hledání, nevyzve tě a nevybere se ti jako náhodný soupeř. V žebříčku zůstává.</p>
                 ${myBlocks === undefined ? '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>' : Friends.blockedList(myBlocks, friendsHelpers())}
                 ${note ? DIALOG_NOTE(note) : ''}
+                ${dialogBackButton()}
             </div>`, {
             onClick: async (event) => {
                 const button = event.target.closest('[data-unblock]');
