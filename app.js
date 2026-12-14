@@ -3849,7 +3849,7 @@
             items.push({
                 strip: actionRow({ id: 'season-strip', attrs: 'data-action="season-claim" data-season-ready', art: Season.emblemHtml(season.id, 'mx-1 h-8 w-8 season-mini tiny:h-7 tiny:w-7', 'text-[1.2rem]'), title: escapeHtml(season.title), text: escapeHtml(season.text),
                     cta: 'Vzít', icon: 'chevron-right', gold: true }),
-                chip: `<button type="button" data-action="season-claim" data-season-ready data-chip class="${HOME_CHIP}">${uiArt('sezona', CHIP_ART)}<span class="wrap-anywhere">Odměna Sezóny</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
+                chip: `<button type="button" data-action="season-claim" data-season-ready data-chip class="${HOME_CHIP}">${Season.artHtml(season.id, CHIP_ART)}<span class="wrap-anywhere">Odměna Sezóny</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
             });
         }
         const chronicle = chronicleStripView();

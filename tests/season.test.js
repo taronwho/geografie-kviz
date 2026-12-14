@@ -458,6 +458,70 @@ test('napojení a HTML: season.js v index.html, service workeru, nasazení a Tai
     assert.doesNotMatch(html, /\b(získal|vyzvedl|dosáhl|hrál) jsi\b/);
 });
 
+// Vzhled sezóny podle měsíce (season-vzhled.js): obrázek cesty, ozdoby a barvy každého měsíce, cesta hada, dárek a ukázky barev
+test('nálada měsíce: každý měsíc vlastní obrázek, ozdoby a barvy; cesta hada 5 × 4; dárek, vzorník tématu a látka barvy bez inline stylů', () => {
+    const SeasonLook = require('../season-vzhled.js');
+    const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.ok(index.indexOf('season-vzhled.js') > 0 && index.indexOf('season-vzhled.js') < index.indexOf('"season.js"'), 'season-vzhled.js před season.js');
+    assert.match(sw, /'season-vzhled\.js'/);
+    assert.match(sw, /icons\/sezona\/mesic-\$\{String\(i \+ 1\)\.padStart\(2, '0'\)\}\.webp/, 'obrázky měsíců v mezipaměti service workeru');
+    assert.equal(SeasonLook.MOODS.length, 12);
+    assert.equal(new Set(SeasonLook.MOODS.map(mood => mood.id)).size, 12, 'každý měsíc jiná nálada');
+    for (let month = 1; month <= 12; month++) {
+        const mm = String(month).padStart(2, '0');
+        const id = `2027-${mm}`;
+        const mood = SeasonLook.moodOf(id);
+        const src = SeasonLook.artSrc(id);
+        assert.equal(src, `icons/sezona/mesic-${mm}.webp`);
+        const file = path.join(ROOT, src);
+        assert.ok(fs.existsSync(file) && fs.statSync(file).size < 20000, `${src} existuje a je malý`);
+        assert.match(SeasonLook.artHtml(id, 'h-8 w-8'), new RegExp(`<img src="icons/sezona/mesic-${mm}\\.webp"[^>]*data-season-art="${mm}"`));
+        const decor = SeasonLook.decorHtml(id);
+        assert.match(decor, new RegExp(`^<svg class="season-decor season-decor-${mood.id}"[^>]*viewBox="0 0 400 100"[^>]*aria-hidden="true"[^>]*data-season-decor="${mood.id}"`));
+        assert.doesNotMatch(decor, /style=|data:|NaN|undefined|Infinity/, `${mood.id}: bez inline stylů a chyb ve výpočtu`);
+        assert.equal(decor, SeasonLook.decorHtml(id), 'ozdoby jsou pokaždé stejné');
+        assert.match(SeasonLook.decorHtml(id, '', { band: false }), /viewBox="0 26 400 74"/, 'nízká karta bez horního pásu');
+        assert.match(css, new RegExp(`\\.season-m${mm} \\{ --h1: #[0-9a-f]{6};[^}]*--gift1: [^}]*--board: #[0-9a-f]{6}; --board-d: #[0-9a-f]{6}; \\}`), `barvy nálady ${mm}`);
+    }
+    assert.equal(SeasonLook.artSrc('nesmysl'), 'icons/topics/sezona.webp', 'neznámý měsíc: společný obrázek Sezóny');
+    assert.equal(SeasonLook.decorHtml('nesmysl'), '');
+    // Cesta hada: každý stupeň jinde, sousední stupně vedle sebe, spojka míří k dalšímu
+    const cells = Array.from({ length: Season.TIERS }, (_, i) => SeasonLook.cellOf(i + 1));
+    assert.equal(new Set(cells.map(cell => `${cell.row}:${cell.col}`)).size, Season.TIERS);
+    assert.deepEqual(cells.slice(0, 7).map(cell => [cell.row, cell.col]), [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [1, 3]]);
+    for (let tier = 1; tier < Season.TIERS; tier++) {
+        const [a, b] = [cells[tier - 1], cells[tier]];
+        const step = { r: [0, 1], l: [0, -1], d: [1, 0] }[SeasonLook.linkOf(tier, Season.TIERS)];
+        assert.deepEqual([b.row - a.row, b.col - a.col], step, `spojka ${tier} → ${tier + 1}`);
+    }
+    assert.equal(SeasonLook.linkOf(Season.TIERS, Season.TIERS), '');
+    assert.equal(SeasonLook.cellClass(7), 'row-start-2 col-start-4');
+    // Okno cesty: stavy dlaždic, další cíl, dárek, Sezónní truhla na 20. stupni, ukázky barev, ušlá cesta
+    const state = Rewards.parse({ season: { id: NOV, startXp: 0, claimed: { 1: 'themes:les', 2: 'colors:zelena' } } });
+    const view = Season.info(state, { today: '2026-11-03', xp: 1000 });
+    const html = Season.pathHtml(view, { h: {} });
+    const tileOf = (tier) => html.match(new RegExp(`<li class="season-cell[^"]*"><button type="button" data-season-tier="${tier}"[\\s\\S]*?</button></li>`))[0];
+    assert.match(html, /<div class="season-m11 flex flex-col gap-2" data-season-path="2026-11">/);
+    assert.match(html, /data-season-mood="lampiony"[\s\S]*data-season-decor="lampiony"[\s\S]*data-season-art="11"/);
+    assert.match(tileOf(1), /class="season-cell row-start-1 col-start-1 season-link-r season-link-on"[\s\S]*data-state="claimed"[\s\S]*data-theme="les" data-season-swatch="theme"/);
+    assert.match(tileOf(1), /season-tile-check/);
+    assert.match(tileOf(2), /data-season-swatch="color"[\s\S]*season-cloth-zelena/);
+    assert.match(tileOf(3), /data-state="ready"[\s\S]*season-tile-take">Vzít!/);
+    assert.match(tileOf(4), /data-state="locked" data-next[\s\S]*season-tile-next[\s\S]*data-season-gift[\s\S]*season-tile-meter[\s\S]*data-season-pawn/);
+    assert.equal((html.match(/ data-next /g) || []).length, 1, 'jeden další cíl');
+    assert.match(tileOf(5), /class="season-cell row-start-1 col-start-5 season-link-d"/);
+    assert.match(tileOf(6), /class="season-cell row-start-2 col-start-5 season-link-l"/);
+    assert.match(tileOf(20), /class="season-cell row-start-4 col-start-1"[\s\S]*season-tile-big[\s\S]*src="icons\/topics\/truhla-podzim\.webp"[^>]*data-season-chest/);
+    assert.match(tileOf(10), /season-tile-big[\s\S]*icons\/topics\/truhla\.webp/);
+    assert.equal((html.match(/season-link-on/g) || []).length, 2, 'ušlá cesta 1 → 3');
+    assert.doesNotMatch(html, /style=/);
+    // Odhalení odměny: ozdoby měsíce nahoře; barva doplňků jako látka i v odhalení
+    const reveal = Season.revealHtml({ id: '2026-12', tier: 4, opened: { parts: [{ category: 'colors', item: { id: 'modra', title: 'Modrá' } }] }, h: {} });
+    assert.match(reveal, /data-season-decor="svetla"[\s\S]*season-cloth-modra/);
+});
+
 // Pomůcky do Dobývání (blok 30 ve schema.sql): 5. stupeň 50/50, 15. stupeň Tah navíc, když je server dá (přihlášený, zásoba není plná)
 test('pomůcky do Dobývání: 5. stupeň 50/50 a 15. stupeň Tah navíc místo věci; bez nich (host, plná zásoba) stejná věc jako dřív', () => {
     const C = require('../conquest.js');

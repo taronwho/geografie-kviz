@@ -168,7 +168,7 @@ test('XP sezóny: souběh se synchronizací a zkušební režim vývojáře', { 
                 raw: { 'mudrlant.dev': '1' } });
             const text = await seasonCard(tab);
             assert.match(text, /Stupeň 14 z 20\s*8\s934 XP/, 'XP sezóny stojí na záloze');
-            assert.match(text, /184 \/ 1\s300 XP do stupně 15/);
+            assert.match(text, /1\s116 XP do stupně 15/, 'kolik XP chybí do dalšího stupně');
             assert.match(await tab.textContent('[data-season-notice]'), /Zkušební režim: XP sezóny se nepočítá\. Ukončíš ho v Nastavení\./);
             assert.equal(await dialogOverflow(tab), 0, 'okno sezóny s poznámkou bez posouvání');
             await shot(tab, `sezona-zkusebni-rezim-${tag}`);

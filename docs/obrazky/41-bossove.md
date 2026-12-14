@@ -241,6 +241,8 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 #### 546. `boss-trener-zraneny.png` – Zraněný Nekompromisní Trenér – ✅ dodáno, zapojeno
 
+> Oprava 14. 12. 2026: soubory `boss-trener-zraneny.webp` a `boss-sefkuchar.webp` byly v `icons/topics` prohozené (Šéfkuchař v první týden ukazoval zraněného Trenéra, Trenér ve 2. fázi Šéfkuchaře). Prohozeno zpět, nic se negenerovalo znovu.
+
 Kam: 2. fáze souboje s Nekompromisním Trenérem (66–34 % životů) a dlaždice Boss týdne, když v této fázi skončil nejlepší pokus týdne. Přiložit: `branding/sova-original.jpg` (postava) a hotový `boss-trener.png` (vzor kostýmu)
 
 ```text
@@ -316,6 +318,8 @@ Tall background illustration for a mobile game screen, in painterly hand-painted
 ### Egocentrický Šéfkuchař – Jídlo a pití (č. 555–559)
 
 #### 555. `boss-sefkuchar.png` – Egocentrický Šéfkuchař (Jídlo a pití) – ✅ dodáno, zapojeno
+
+> Oprava 14. 12. 2026: soubory `boss-trener-zraneny.webp` a `boss-sefkuchar.webp` byly v `icons/topics` prohozené (Šéfkuchař v první týden ukazoval zraněného Trenéra, Trenér ve 2. fázi Šéfkuchaře). Prohozeno zpět, nic se negenerovalo znovu.
 
 Kam: v týdnu Egocentrického Šéfkuchaře úvod souboje v aréně, 1. fáze souboje (100–67 % životů) a dlaždice Boss týdne; po výhře emblém v Albu a ve Vitríně. Přiložit: `branding/sova-original.jpg` (postava)
 
