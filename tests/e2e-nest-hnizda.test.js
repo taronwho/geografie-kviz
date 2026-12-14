@@ -281,19 +281,30 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await tab.waitForSelector('#dialog-overlay [data-build-site="skala"][data-build-stage="2"]');
             // Značky na okně a scéně: po kroku musí zůstat (obsah se přepíše na místě, okno se znovu neotevře)
             await tab.evaluate(() => { document.getElementById('dialog-overlay').dataset.mark = 'okno'; document.querySelector('#dialog-overlay [data-build-scene]').dataset.mark = 'scena'; });
-            const start = Date.now();
+            // Skutečná délka se měří ve stránce (klepnutí → konec animace), ne přes Playwright
+            await tab.evaluate(() => {
+                const box = document.querySelector('#dialog-overlay [data-build]');
+                window.buildTiming = { start: 0, end: 0 };
+                box.querySelector('[data-build-go]').addEventListener('click', () => { window.buildTiming.start = performance.now(); }, { capture: true, once: true });
+                new MutationObserver(() => { if (window.buildTiming.start && !box.dataset.buildBusy && !window.buildTiming.end) window.buildTiming.end = performance.now(); }).observe(box, { attributes: true, attributeFilter: ['data-build-busy'] });
+            });
             await tab.click('#dialog-overlay [data-build-go]');
             const mid = await tab.evaluate(async (wait) => {
                 await new Promise(resolve => setTimeout(resolve, wait));
                 const box = document.querySelector('#dialog-overlay [data-build]');
                 const go = box.querySelector('[data-build-go]');
                 const props = new Set();
+                let span = 0;
                 for (const a of document.getAnimations()) {
                     if (!a.effect || !a.effect.target || !box.contains(a.effect.target)) continue;
+                    span = Math.max(span, a.effect.getComputedTiming().endTime);
                     for (const frame of a.effect.getKeyframes()) for (const key of Object.keys(frame)) if (!['offset', 'computedOffset', 'easing', 'composite'].includes(key)) props.add(key);
                 }
-                return { busy: box.dataset.buildBusy === '1', disabled: go.disabled, flying: box.querySelectorAll('[data-build-fx] .hn-bld-fly').length, sparks: box.querySelectorAll('[data-build-fx] .hn-bld-burst').length, arts: [...box.querySelectorAll('[data-build-art]')].map(el => Number(el.dataset.buildArt)), props: [...props] };
+                return { busy: box.dataset.buildBusy === '1', disabled: go.disabled, flying: box.querySelectorAll('[data-build-fx] .hn-bld-fly').length, sparks: box.querySelectorAll('[data-build-fx] .hn-bld-burst').length, arts: [...box.querySelectorAll('[data-build-art]')].map(el => Number(el.dataset.buildArt)), props: [...props], span };
             }, reducedMotion === 'reduce' ? 60 : 420);
+            // Délka podle časové osy animací (nezávisí na vytížení počítače): asi 1,2–1,8 s, při „omezit pohyb“ krátké prolnutí
+            if (reducedMotion === 'no-preference') assert.ok(mid.span >= 1200 && mid.span <= 1800, `animace asi 1,2–1,8 s (${mid.span} ms)`);
+            else assert.ok(mid.span <= 300, `omezit pohyb: krátké prolnutí (${mid.span} ms)`);
             assert.ok(mid.busy && mid.disabled, `${reducedMotion}: tlačítko během animace neaktivní (${JSON.stringify(mid)})`);
             assert.deepEqual(mid.arts, [2, 3], `${reducedMotion}: nový krok se prolíná přes předchozí`);
             if (reducedMotion === 'reduce') assert.equal(mid.flying, 0, 'omezit pohyb: nic nelétá');
@@ -306,9 +317,10 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             }
             assert.deepEqual(mid.props.filter(p => !['transform', 'opacity'].includes(p)), [], `${reducedMotion}: animuje se jen transform a opacity (${mid.props})`);
             await tab.waitForSelector('#dialog-overlay [data-build-stage="3"]');
-            const took = Date.now() - start;
-            if (reducedMotion === 'no-preference') assert.ok(took >= 1000 && took <= 2600, `animace asi 1,2–1,8 s (${took} ms)`);
-            else assert.ok(took < 1200, `omezit pohyb: krátké prolnutí (${took} ms)`);
+            // Okno se uvolní hned po doběhnutí (žádné čekání navíc); vytížený počítač animaci jen trochu protáhne
+            const took = await tab.evaluate(() => window.buildTiming.end - window.buildTiming.start);
+            if (reducedMotion === 'no-preference') assert.ok(took >= mid.span - 50 && took <= mid.span + 1500, `animace doběhla za ${took} ms (osa ${mid.span} ms)`);
+            else assert.ok(took < 1000, `omezit pohyb: krátké prolnutí (${took} ms)`);
             const after = await tab.evaluate(() => {
                 const box = document.querySelector('#dialog-overlay [data-build]');
                 return { mark: document.getElementById('dialog-overlay').dataset.mark, scene: box.querySelector('[data-build-scene]').dataset.mark, fx: box.querySelector('[data-build-fx]').children.length, arts: [...box.querySelectorAll('[data-build-art]')].map(el => Number(el.dataset.buildArt)), busy: box.dataset.buildBusy || '', disabled: box.querySelector('[data-build-go]').disabled, now: box.querySelector('.hn-step-now').dataset.buildStep };

@@ -267,7 +267,7 @@
                     { opacity: 0, transform: 'translate(-50%, -50%) scale(0.3)' },
                     { opacity: 1, transform: 'translate(-50%, -50%) scale(1.25)', offset: 0.35 },
                     { opacity: 0, transform: 'translate(-50%, -90%) scale(0.7)' }
-                ], { duration: 640, delay: t0 + 120 + i * 55, easing: 'ease-out', fill: 'both' }));
+                ], { duration: 560, delay: t0 + 80 + i * 45, easing: 'ease-out', fill: 'both' }));
             });
             return playAll(anims).then(() => { fx.replaceChildren(); finish(); });
         };

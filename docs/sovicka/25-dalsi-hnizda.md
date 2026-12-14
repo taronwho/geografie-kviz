@@ -55,7 +55,7 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   516, spodek 1262 (skála) (`src/input.css` `.hn-bld-at-lipa`, `.hn-bld-at-skala`). Pod scénou název a „hotovo X %“ (podíl
   materiálu jako na cedulce, nejvýš 99 %, dokud hnízdo nestojí), **šest kroků** s malým obrázkem (hotové s fajfkou, rozestavěný zvýrazněný, další bledé), věta „3. krok ·
   Mech do mezer.“ s popisem, materiál na rozestavěný krok (obrázek, má/potřeba, ukazatel), „Z her dnes X z 5 kusů“ a odkud materiál
-  je, tlačítko **Postavit: …** (bez materiálu „Ještě chybí 20 větviček, 30 mechu“). **Animace kroku** (asi 1,5 s, jen transform
+  je, tlačítko **Postavit: …** (bez materiálu „Ještě chybí 20 větviček, 30 mechu“). **Animace kroku** (asi 1,7 s, jen transform
   a opacity, Web Animations): po dvou kouscích každého použitého materiálu přiletí obloukem z dlaždic do hnízda, nový krok se prolne
   přes předchozí s malým usazením a kolem hnízda zajiskří; tlačítko je mezitím neaktivní (`aria-busy`). Při „omezit pohyb“ jen
   krátké prolnutí. Okno se po kroku neotvírá znovu (žádné probliknutí), obsah pod scénou se přepíše na místě. Po šestém kroku
