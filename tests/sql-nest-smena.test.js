@@ -65,7 +65,7 @@ test('SQL: výměna čehokoliv mezi přáteli (blok 69)', { skip: !available && 
     q(bootstrap);
     const schema = path.join(__dirname, '..', 'supabase', 'schema.sql');
     for (let run = 0; run < 2; run++) { const r = psql(dbName, '', schema); assert.equal(r.status, 0, `schema.sql běh ${run + 1}: ${r.stderr}`); }
-    assert.equal(q('select schema_version()'), '69');
+    assert.ok(Number(q('select schema_version()')) >= 69, 'výměna čehokoliv je od schématu 69');
     q(`insert into auth.users (id, email, raw_user_meta_data) values
         ('${A}', 'a@example.com', '{"full_name": "Alena"}'), ('${B}', 'b@example.com', '{"full_name": "Bohumil"}'), ('${C}', 'c@example.com', '{"full_name": "Cecil"}')`);
     q(`insert into friendships (user_id, friend_id, status) values ('${A}', '${B}', 'pending')`);
