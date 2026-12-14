@@ -1,4 +1,4 @@
-// Hnízdo: Tržnice, část logiky nest.js (docs/SOVICKA.md oddíly 17, 36 a 40). Zboží v sezóně, nákup věcí a vajec, vejce ze
+// Hnízdo: Tržnice, část logiky nest.js (docs/SOVICKA.md oddíly 17, 36, 40 a 49). Zboží v sezóně, nákup věcí (i víc kusů) a vajec, vejce ze
 // skladu do hnízda, předání tvora do dobrých rukou a prodej předmětů ze zásoby.
 // nest.js volá create(ctx) na místě, kde kód dřív byl (pořadí se nemění): ctx dává pomocníky a tabulky nest.js, výstupy jsou
 // dál ve veřejném API Nest.* beze změny. Čistá logika bez DOMu a bez sítě; v Node přes require, v prohlížeči se načte před nest.js.
@@ -29,22 +29,42 @@
             return { id, tier, price: EGG_PRICE[tier], eg: eggSpec(seed, id, tier), sold: has(state.c, id) || has(state.x, id) };
         });
     };
-    const buyItem = (input, itemId, today = '') => {
+    // Nákup víc kusů naráz (oddíl 49): nejvýš BUY_MAX. buyLimit řekne, kolik kusů jde teď koupit (max, 0 = teď nic) a co počet
+    // omezuje (by): 'peri' peříčka, 'strop' zásoba běžných věcí (COMMON_CAP), 'jednou' věc, která se nespotřebuje (keep, stačí
+    // jednou), 'max' BUY_MAX. Okno nákupu podle toho ukáže krokovač − / + (jen při max > 1).
+    const BUY_MAX = 99;
+    const buyLimit = (state, itemId, today = '') => {
+        const item = has(ITEMS, itemId) ? ITEMS[itemId] : null;
+        if (!item || !item.price || !inSeason(itemId, today)) return { max: 0, by: '' };
+        const bal = balance(state);
+        const limits = [['max', BUY_MAX], ['peri', Math.floor(bal.feathers / item.price)]];
+        if (item.tier === 'basic') limits.push(['strop', Math.max(0, COMMON_CAP - commonCount(bal.items))]);
+        if (item.keep) limits.push(['jednou', bal.items[itemId] > 0 ? 0 : 1]);
+        const [by, max] = limits.reduce((low, next) => (next[1] < low[1] ? next : low));
+        return { max, by };
+    };
+    // count = kolik kusů (bez něj 1); peříčka, strop a „stačí jednou“ se hlídají pro celý počet naráz. Zápis jako u jednoho kusu:
+    // útrata zařízení dev.f o cenu všech kusů, nákupy dev.b o počet (sloučení zařízení i zůstatek na serveru je sečtou správně)
+    const buyItem = (input, itemId, today = '', count = 1) => {
         const item = ITEMS[itemId];
         if (!item || !item.price) return fail(input, 'Tohle se neprodává.');
         if (!inSeason(itemId, today)) return fail(input, 'Tohle je v Tržnici jen ve své sezóně.');
+        const n = Math.floor(Number(count));
+        if (!Number.isFinite(n) || n < 1 || n > BUY_MAX) return fail(input, 'Tolik kusů koupit nejde.');
+        // Šála a výzdoba se nespotřebují: stačí jednou
+        if (item.keep && n > 1) return fail(input, 'Tohle stačí mít jednou.');
         const state = clone(input);
         const bal = balance(state);
         // Běžné věci jen do stropu COMMON_CAP (oddíl 40): full = okno Zásoba je plná s cestou do Prodat; ostatní věci bez omezení
         const common = item.tier === 'basic' ? commonCount(bal.items) : 0;
         if (item.tier === 'basic' && common >= COMMON_CAP) return { ...fail(input, `Zásoba je plná (${common} z ${COMMON_CAP}).`), full: true, common };
-        if (bal.feathers < item.price) return fail(input, 'Nemáš dost peříček.');
-        // Šála a výzdoba se nespotřebují: stačí jednou
+        if (item.tier === 'basic' && common + n > COMMON_CAP) return { ...fail(input, `V zásobě je místo už jen na ${COMMON_CAP - common} (${common} z ${COMMON_CAP}).`), common };
+        if (bal.feathers < item.price * n) return fail(input, 'Nemáš dost peříček.');
         if (item.keep && bal.items[itemId] > 0) return fail(input, 'Tohle už máš.');
-        spend(state, item.price);
+        spend(state, item.price * n);
         const dev = ensureDevice(state);
-        dev.b[itemId] = (dev.b[itemId] || 0) + 1;
-        return { state, ok: true };
+        dev.b[itemId] = (dev.b[itemId] || 0) + n;
+        return { state, ok: true, n };
     };
     // target (oddíl 25): hnízdo, kam vejce dát, je-li prázdné a postavené (jinak první prázdné, jinak sklad)
     const buyEgg = (input, today, offerId, now = Date.now(), target = '') => {
@@ -163,7 +183,7 @@
     };
 
     return {
-        MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, canSell, decoPlaced, inSeason, itemSellPrice, marketEggs,
-        marketItems, moveToNest, sell, sellItem, sellList, sellPrice
+        BUY_MAX, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, decoPlaced, inSeason, itemSellPrice,
+        marketEggs, marketItems, moveToNest, sell, sellItem, sellList, sellPrice
     };
 });
