@@ -1961,7 +1961,7 @@
                     <div class="mt-2 flex flex-col gap-2">${others.map(id => helpSection(id)).join('')}</div>
                 </details>
                 ${pushHelp.note ? `<p data-push-help-note role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-[13px] font-semibold leading-snug text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:ring-rose-800/60">${escapeHtml(pushHelp.note)}</p>` : ''}
-                <button type="button" data-push-help-check class="${PRIMARY_BUTTON}"${pushHelp.busy ? ' disabled' : ''}><i data-lucide="${pushHelp.busy ? 'hourglass' : 'repeat'}" class="h-5 w-5${pushHelp.busy ? ' animate-pulse' : ''}"></i> ${pushHelp.busy ? 'Zapínám…' : 'Už jsem povolil – zkontrolovat'}</button>
+                <button type="button" data-push-help-check class="${PRIMARY_BUTTON}"${pushHelp.busy ? ' disabled' : ''}><i data-lucide="${pushHelp.busy ? 'hourglass' : 'repeat'}" class="h-5 w-5${pushHelp.busy ? ' animate-pulse' : ''}"></i> ${pushHelp.busy ? 'Zapínám…' : 'Mám povoleno – zkontrolovat'}</button>
                 <button type="button" data-close class="mx-auto rounded-xl px-3 py-2 text-[13px] font-bold text-slate-600 underline underline-offset-2 dark:text-slate-300">Zavřít</button>
             </div>`, {
             onClick: (event) => {
@@ -2541,7 +2541,7 @@
             ${privacyState ? `
             <div class="mt-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 dark:border-rose-800 dark:bg-rose-950/40" role="alertdialog" aria-labelledby="del-title" aria-describedby="del-text">
                 <p id="del-title" class="text-sm font-black text-rose-800 dark:text-rose-200">Opravdu smazat účet?</p>
-                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a skončíš odhlášený. Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
+                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí. Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" data-delete-cancel ${busy ? 'disabled' : ''} class="${SECONDARY_BUTTON} !py-2 text-sm">Zrušit</button>
                     <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-rose-700 px-3 py-2 text-sm font-black text-white disabled:opacity-50">${busy ? 'Mažu…' : 'Ano, smazat navždy'}</button>
@@ -15786,9 +15786,9 @@
         if (state.phase === 'open') {
             body = `
                 ${special ? `<p data-special-theme class="flex items-center gap-2 text-[15px] font-black text-slate-800 dark:text-slate-100">${specialArt(tournament)}<span class="min-w-0">${escapeHtml(tournament.title)}<span class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Všechny otázky jsou z tohoto tématu.</span></span></p>` : ''}
-                <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${special ? `Začíná ${escapeHtml(Tournament.whenText(state.startsAt))}, každé kolo trvá ${escapeHtml(Tournament.durationText(tournament.round_minutes))}.` : `Začíná ${escapeHtml(Tournament.weekdayName(state.start))} ${escapeHtml(Tournament.formatDay(state.start))}.`} Hraje nejvyšší mocnina dvou nejdřív přihlášených (nejméně ${Tournament.MIN_PLAYERS}, nejvýš ${state.capacity}).</p>
+                <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${special ? `Začíná ${escapeHtml(Tournament.whenText(state.startsAt))}, každé kolo trvá ${escapeHtml(Tournament.durationText(tournament.round_minutes))}.` : `Začíná ${escapeHtml(Tournament.weekdayName(state.start))} ${escapeHtml(Tournament.formatDay(state.start))}`} Hraje nejvyšší mocnina dvou nejdřív přihlášených (nejméně ${Tournament.MIN_PLAYERS}, nejvýš ${state.capacity}).</p>
                 <div class="flex items-center gap-2">${fillBar(state.percent, state.count)}<span class="text-sm font-black tabular-nums text-slate-700 dark:text-slate-200">${state.count}/${state.capacity}</span></div>
-                ${state.joined ? `<p class="text-sm font-black text-emerald-700 dark:text-emerald-400">${special ? 'Přihláška je hotová.' : 'Jsi přihlášen.'}</p>` : ''}
+                ${state.joined ? '<p class="text-sm font-black text-emerald-700 dark:text-emerald-400">Přihláška je hotová.</p>' : ''}
                 ${state.canJoin ? `<button type="button" data-t-join class="${PRIMARY_BUTTON}" ${tournamentBusy ? 'disabled' : ''}>Přihlásit se</button>` : ''}
                 ${state.canLeave ? `<button type="button" data-t-leave class="${SECONDARY_BUTTON}" ${tournamentBusy ? 'disabled' : ''}>Odhlásit se</button>` : ''}
                 <details data-keep="entries" class="group rounded-2xl bg-slate-100/70 p-1.5 dark:bg-slate-800/50">
@@ -16170,7 +16170,7 @@
         let joined = false;
         try {
             await (join ? Social.joinTournament(tid) : Social.leaveTournament(tid));
-            showToast(join ? 'Jsi přihlášen do turnaje' : 'Odhlášen z turnaje');
+            showToast(join ? 'Přihláška do turnaje je hotová' : 'Přihláška do turnaje je zrušená');
             joined = join;
         } catch (error) {
             showToast(error.message);

@@ -48,7 +48,7 @@
 
         const rest = async (method, path, body, retried = false) => {
             const token = await auth().accessToken(retried);
-            if (!token) throw new PushError('Nejsi přihlášený.', 401, 'auth');
+            if (!token) throw new PushError('Chybí přihlášení.', 401, 'auth');
             let response;
             try {
                 response = await root.fetch(`${baseUrl()}/rest/v1/${path}`, {
