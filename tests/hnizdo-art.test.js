@@ -49,7 +49,12 @@ const WIDE = ['predmet-vlajecka', ...GARLANDS, 'hnizdo-neporadek'];
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
     // Další hnízda ze stavby (docs/OBRAZKY.md oddíl 54): lípa u potoka a skalní výklenek
-    'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc'];
+    'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc',
+    // Prázdné místo bez hnízda pro okno Stavba hnízda (oddíl 71), jen den
+    'lipa-prazdna', 'skala-prazdna'];
+// Šest etap stavby hnízda (oddíl 71): průhledné, v původní velikosti, všech šest jednoho místa ve stejném rámečku (leží přesně na sobě)
+const BUILD_STAGES = { lipa: [455, 280], skala: [473, 307] };
+const STAGE_NAMES = Object.keys(BUILD_STAGES).flatMap(site => [1, 2, 3, 4, 5, 6].map(n => `stavba-${site}-${n}`));
 const PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc'];
 // Okolí voliéry Sovího lesa (oddíl 49): týž les dokreslený do stran, nahoru i dolů, čtverec v měřítku sovi-les*.webp
 const EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc'];
@@ -92,7 +97,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
     const items = sources.filter(name => name.startsWith('predmet-') && !WIDE.includes(name));
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
+    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 29 hotových druhů s vlastními obrázky (15 sov, ledňáček, 11 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel
@@ -253,7 +258,22 @@ test('okno Burza: pruh tržiště bez průhlednosti, ikony a odznaky průhledné
     for (const name of ['burza-nabidky', 'burza-moje', 'burza-kamaradi', 'burza-historie']) assert.equal(webp(name).size[1], 128, name);
 });
 
-test('icons/hnizdo je celkem menší než 22 MB a nasadí se na GitHub Pages', () => {
+test('etapy stavby hnízda (oddíl 71): šest průhledných obrázků na místo, stejný rámeček, malé, bere je nest-stavba-ui.js, ne předběžná mezipaměť', () => {
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    for (const [site, size] of Object.entries(BUILD_STAGES)) for (let n = 1; n <= 6; n++) {
+        const name = `stavba-${site}-${n}`;
+        const info = webp(name);
+        assert.deepEqual(info.size, size, `${name}: ${info.size}`);
+        assert.ok(info.alpha, `${name}: průhlednost`);
+        assert.ok(info.bytes <= 60 * 1024, `${name}: ${info.bytes} B`);
+        // Obrázky Hnízda se ukládají až při použití (networkFirst), jako ostatní v icons/hnizdo
+        assert.ok(!sw.includes(`${name}.webp`), `${name} není v sw.js`);
+    }
+    assert.equal(Nest.stageArt('lipa', 3), 'icons/hnizdo/stavba-lipa-3.webp');
+    assert.equal(Nest.emptyArt('skala'), 'icons/hnizdo/skala-prazdna.webp');
+});
+
+test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', () => {
     // Do mezipaměti se neukládá při instalaci (jen při použití); snímky křídel přidaly asi 1,5 MB (52 vrstev a masek scény).
     // Super vzácní tvorové (oddíl 46) se vešli díky výrazům jen s očima (dřív celé tělo, 30–45 kB na výraz).
     const total = fs.readdirSync(OUT).reduce((sum, file) => sum + fs.statSync(path.join(OUT, file)).size, 0);
@@ -262,7 +282,8 @@ test('icons/hnizdo je celkem menší než 22 MB a nasadí se na GitHub Pages', (
     // Blakistonův, kulíšek trpasličí a ledňáček (oddíl 59, asi 1,4 MiB: 5 těl, výrazy jen s očima, mrk, křídla a masky scény na druh),
     // celkem asi 20,6 MiB. Do mezipaměti se při instalaci neukládá, hráč stahuje jen obrázky svého tvora; menší WebP by zhoršily těla tvorů.
     // Tukan a plameňák (oddíl 59, po 28. 12. 2026) přidají asi 0,9 MiB, pak je potřeba strop znovu posoudit.
-    assert.ok(total < 22 * 1024 * 1024, `celkem ${total} B`);
+    // 23 MiB: od 14. 12. 2026 prázdná místa a šest etap stavby pro lípu i skálu (oddíl 71, asi 0,85 MiB), celkem asi 22,1 MiB
+    assert.ok(total < 23 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
