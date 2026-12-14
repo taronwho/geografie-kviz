@@ -5,15 +5,17 @@
 // Logiku má nest.js (cardView, seeCards, wearCard, polishCard, cardAlbum) a nest-cards.js, kreslení nest-card.js a nest-card-styles.js.
 (function (root, factory) {
     const api = factory(root);
+    // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda; jediná kopie jejich tříd je v nest-ui.js (bez create tlačítka bez tříd)
+    api.create = (ctx) => factory(root, ctx);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestCardsUi = api;
-})(typeof self !== 'undefined' ? self : this, (root) => {
+})(typeof self !== 'undefined' ? self : this, (root, ctx) => {
     'use strict';
     const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
     const Binder = typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
-    const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
+    // Hlavní a měkké tlačítko Hnízda dodá nest-ui.js přes create(ctx)
+    const { BTN = '', BTN_SOFT = '' } = ctx || {};
     // Procenta: od 1 % na desetiny, pod 1 % na setiny, pod 0,1 % na tisíciny (Mega vzácná u sovy 0,015 %)
     const pct = (v) => String(v >= 1 ? Math.round(v * 10) / 10 : v >= 0.1 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000).replace('.', ',');
     // „1 : 20 000“ u šancí pod 0,1 % (čitelnější než malé procento); mezera po tisících je nezlomitelná

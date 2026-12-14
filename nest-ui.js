@@ -8,6 +8,12 @@
     else root.MudrlantNestUI = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    // Tlačítka Hnízda (výška 44 px), jediná kopie tříd: části bez stavu (nest-cards-ui.js, nest-pack.js, nest-profile.js) je dostanou
+    // přes create (withButtons), ovladače nest-<téma>-ui.js v ctx. Vzhled lesa (src/input.css .hn-*): pergamen ve světlém, tmavé dřevo
+    // v tmavém režimu; hlavní tlačítko zůstává v barvě tématu.
+    const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
+    const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
+    const withButtons = (api) => (api && api.create ? api.create({ BTN, BTN_SOFT }) : api);
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
     // Barvy tvorů a Album sbírky (nest-album.js): okno Album, řádek s barvou, karta Pamlsky a třpyt třpytivých barev
     const Album = typeof module === 'object' && module.exports ? require('./nest-album.js') : root.MudrlantNestAlbum;
@@ -23,15 +29,15 @@
     const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
     const Card =typeof module === 'object' && module.exports ? null : root.MudrlantNestCard;
     // Karty tvorů: padání, odhalení, šance, leštění a album stylů (nest-cards.js, nest-cards-ui.js, docs/SOVICKA.md oddíl 24)
-    const CardsUi = typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi;
+    const CardsUi = withButtons(typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi);
     // Sběratelské album s kapsami (nest-binder.js) a fáze odhalení nové karty (nest-reveal.js), přání hráče 1. 12. 2026
     const Binder = typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder;
     const Reveal = typeof module === 'object' && module.exports ? require('./nest-reveal.js') : root.MudrlantNestReveal;
     const Tilt = typeof module === 'object' && module.exports ? require('./nest-tilt.js') : root.MudrlantNestTilt;
     // Profil tvora: jedno okno pro tvora i vejce se záložkami O tvorovi, Schopnosti a Karty (nest-profile.js, docs/SOVICKA.md oddíl 31)
-    const Profile = typeof module === 'object' && module.exports ? require('./nest-profile.js') : root.MudrlantNestProfile;
+    const Profile = withButtons(typeof module === 'object' && module.exports ? require('./nest-profile.js') : root.MudrlantNestProfile);
     // Balíček karet: obal, roztržení, karty k výběru (nest-pack.js, docs/SOVICKA.md oddíl 32)
-    const Pack = typeof module === 'object' && module.exports ? require('./nest-pack.js') : root.MudrlantNestPack;
+    const Pack = withButtons(typeof module === 'object' && module.exports ? require('./nest-pack.js') : root.MudrlantNestPack);
     // Okno Burza: jedno okno přes celou výšku se záložkami Nabídky, Moje, Kamarádi a Historie (nest-burza-ui.js, docs/SOVICKA.md oddíl 34)
     const BurzaUi = typeof module === 'object' && module.exports ? require('./nest-burza-ui.js') : root.MudrlantNestBurza;
     // Skutečná karta v Burze a v okně Od Mudrlanta: malá hotová karta, zvětšení s otáčením a vodoznak (nest-burza-karta-ui.js)
@@ -337,9 +343,6 @@
             layer.style.top = `${(rect.height - height) * 0.6}px`;
         });
     };
-    const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
-    // Vzhled lesa (src/input.css .hn-*): pergamen ve světlém, tmavé dřevo v tmavém režimu; hlavní tlačítko zůstává v barvě tématu
-    const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold';
     const ROOT = 'hn-root relative flex h-full min-h-0 w-full flex-col gap-2 p-3 short:gap-1.5 short:p-2';
     const CHIP = 'hn-chip flex min-h-[2.75rem] shrink-0 items-center gap-1 rounded-2xl px-2.5 text-sm font-black';
     // Řádek v okně (výběr předmětu, menu, sklad): papírová (dřevěná) destička
