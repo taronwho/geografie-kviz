@@ -234,8 +234,9 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         await closeDialog(tab);
         await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
         await tab.waitForSelector('[data-nest-cards] [data-item="rybicka"] [data-card-fav]');
-        assert.match(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), /Oblíbené, peříčko navíc/);
-        assert.match(await tab.textContent('[data-nest-cards] [data-item="rybicka"] .hn-card-fx'), /^Oblíbené$/);
+        // Záložka je na dnes hotová: srdíčko zůstane, popisek se nevykreslí, čtečka řekne Oblíbené a proč karta nejde
+        assert.equal(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), 'Rybička, 1×. Oblíbené. Na dnes už hotovo.');
+        assert.equal(await tab.locator('[data-nest-cards] [data-item="rybicka"] .hn-card-fx').count(), 0, 'na hotové záložce bez popisku');
         // Profil tvora (jméno nad scénou), záložka O tvorovi: oblíbené jídlo s obrázkem
         await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-favs]');
