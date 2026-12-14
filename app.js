@@ -3604,9 +3604,14 @@
             minisRow.classList.toggle('hidden', compact);
             minisChips.classList.toggle('hidden', !compact);
         };
+        // Dlaždice záložky Postup (Odznaky, Album, Pas…) mají obrázky; bez obrázků (třída postup-noart) jen jako poslední krok, když se
+        // záložka nevejde ani bez bloků navíc. Dřív je na nízkém displeji schovávalo CSS natvrdo od 10 dlaždic, i když místo zbývalo
+        // (prohlížeč s adresním řádkem, přání hráče 14. 12. 2026).
+        const postupTiles = wrap.querySelector('#postup-tiles');
         const over = () => wrap.scrollHeight > appContent.clientHeight + 1;
         const relax = () => {
             setMinis(false);
+            if (postupTiles) postupTiles.classList.remove('postup-noart');
             optional.forEach(block => block.classList.remove('hidden'));
             if (extras && extras.dataset.mode === 'chips' && appContent.clientHeight - wrap.scrollHeight + extras.offsetHeight >= Number(extras.dataset.stripsHeight || Infinity)) setExtras('strips');
         };
@@ -3619,6 +3624,7 @@
             }
             if (over()) setMinis(true);
             for (let index = optional.length - 1; index >= 0 && over(); index--) optional[index].classList.add('hidden');
+            if (postupTiles && over()) postupTiles.classList.add('postup-noart');
         };
         // Měří se bez přechodů (dlaždice mají transition): jinak by se hned po odebrání třídy změřila ještě zhuštěná výška (fit-measure v src/input.css)
         root.classList.add('fit-measure');
@@ -10820,7 +10826,7 @@
             </button>
             ${season ? `<div class="shrink-0">${Season.cardHtml(season)}</div>` : ''}
             ${renderGoalsCard()}
-            <section id="postup-tiles" aria-label="Sbírky a odměny" class="${tiles.length > 9 ? 'postup-many ' : ''}${tiles.length > 10 ? 'postup-lots ' : ''}grid shrink-0 grid-cols-3 gap-2 short:gap-1.5">${tiles.join('')}</section>
+            <section id="postup-tiles" aria-label="Sbírky a odměny" class="${tiles.length > 10 ? 'postup-lots ' : ''}grid shrink-0 grid-cols-3 gap-2 short:gap-1.5">${tiles.join('')}</section>
             ${goals.length ? `
             <section data-optional aria-label="Nejbližší odznaky" class="flex shrink-0 flex-col gap-1.5">
                 <h2 class="${SEC_LABEL}">Nejbližší odznaky</h2>

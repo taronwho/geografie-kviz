@@ -105,24 +105,25 @@ test('cestovní pas: obálka, stránky kontinentů, listování, nová razítka 
             const scroll = await tab.evaluate(() => { const content = document.getElementById('app-content'); return { y: content.firstElementChild.scrollHeight - content.clientHeight, x: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
             assert.deepEqual(scroll, { x: 0, y: 0 }, 'záložka Postup s dlaždicí Pas bez posouvání');
             await shot(tab, `postup-${tag}`);
-            // Přihlášený hráč má navíc Vitrínu: s 10 dlaždicemi (postup-many) se záložka vejde také (na nízkém displeji dlaždice bez obrázků); Statistiky jsou v Mistrovství
-            const tenTiles = await tab.evaluate(() => {
+            // Přihlášený hráč má navíc Vitrínu: s 10 dlaždicemi se záložka vejde také. Obrázky dlaždic schová fitHome (postup-noart) až jako
+            // poslední krok, když se záložka nevejde ani bez bloků navíc (přání hráče 14. 12. 2026); na 390×780 zůstanou. Statistiky jsou v Mistrovství
+            const tenTiles = await tab.evaluate(async () => {
                 const grid = document.getElementById('postup-tiles');
                 const extra = grid.querySelector('[data-open-chronicle]').cloneNode(true);
                 extra.removeAttribute('data-open-chronicle');
                 grid.appendChild(extra);
-                grid.classList.add('postup-many');
+                // Přeměření po změně obsahu (MutationObserver → requestAnimationFrame)
+                for (let i = 0; i < 3; i++) await new Promise(resolve => requestAnimationFrame(resolve));
                 const content = document.getElementById('app-content');
-                return { over: content.firstElementChild.scrollHeight - content.clientHeight, tiles: grid.children.length };
+                const art = grid.querySelector('button > img');
+                return { over: content.firstElementChild.scrollHeight - content.clientHeight, tiles: grid.children.length, noart: grid.classList.contains('postup-noart'), artShown: Boolean(art && art.offsetHeight > 0) };
             });
             await shot(tab, `postup-10-dlazdic-${tag}`);
-            await tab.evaluate(() => {
-                const grid = document.getElementById('postup-tiles');
-                grid.lastElementChild.remove();
-                grid.classList.remove('postup-many');
-            });
+            await tab.evaluate(() => document.getElementById('postup-tiles').lastElementChild.remove());
             assert.equal(tenTiles.tiles, 10);
             assert.ok(tenTiles.over <= 0, `10 dlaždic bez posouvání (${tenTiles.over} px)`);
+            assert.equal(tenTiles.artShown, !tenTiles.noart, 'obrázky dlaždic schované právě tehdy, když je třída postup-noart');
+            if (viewport.height >= 780) assert.equal(tenTiles.noart, false, 'na 390×780 mají dlaždice obrázky');
             await openPass(tab);
             assert.match(await where(tab), /Obsah pasu · 1 \/ 14/);
             assert.equal((await tab.textContent('[data-pas-total]')).trim(), '15 / 197');
@@ -186,6 +187,29 @@ test('cestovní pas: obálka, stránky kontinentů, listování, nová razítka 
             await context.close();
         });
     }
+
+    // Hlášení hráče 14. 12. 2026: v prohlížeči (adresní řádek ukrojí výšku, okno asi 385×690) měly dlaždice Postupu s 10 dlaždicemi
+    // obrázky schované, i když pod nimi zbývalo místo. Obrázky se schovají jen, když se záložka nevejde.
+    await t.test('Postup v prohlížeči (385×690): 10 dlaždic s obrázky, bez posouvání', async () => {
+        const { context, tab, problems } = await open({ viewport: { width: 385, height: 690 }, colorScheme: 'dark', seed: veteran() });
+        await nav.go(tab, 'postup');
+        await tab.waitForFunction(() => /15 \/ 197/.test((document.querySelector('[data-open-passport]') || {}).textContent || ''), null, { timeout: 30000 });
+        const state = await tab.evaluate(async () => {
+            const grid = document.getElementById('postup-tiles');
+            const extra = grid.querySelector('[data-open-chronicle]').cloneNode(true);
+            extra.removeAttribute('data-open-chronicle');
+            grid.appendChild(extra);
+            for (let i = 0; i < 3; i++) await new Promise(resolve => requestAnimationFrame(resolve));
+            const content = document.getElementById('app-content');
+            return { over: content.firstElementChild.scrollHeight - content.clientHeight, noart: grid.classList.contains('postup-noart'), shown: [...grid.querySelectorAll('button > img')].filter(art => art.offsetHeight > 0).length };
+        });
+        await shot(tab, 'postup-prohlizec-385x690');
+        assert.ok(state.over <= 0, `bez posouvání (${state.over} px)`);
+        assert.equal(state.noart, false, 'dlaždice mají obrázky, místo na ně je');
+        assert.ok(state.shown >= 9, `obrázky vidět (${state.shown})`);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
 
     await t.test('nové razítko: zlatá dlaždice, pas otevře jeho stránku, bouchne jednou; velké razítko kontinentu', async () => {
         const stamps = Object.fromEntries(SOUTH.map(id => [id, '2026-11-20']));

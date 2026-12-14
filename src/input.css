@@ -1886,12 +1886,12 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes pzSnap { 0% { scale: 1.08; filter: brightness(1.25); } 100% { scale: 1; filter: none; } }
 @keyframes pzHint { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @keyframes pzComplete { 0% { scale: 1; } 40% { scale: 1.03; } 100% { scale: 1; } }
-/* Záložka Postup s víc než 9 dlaždicemi (přihlášený hráč s Vitrínou a Pasem): na nízkém displeji všechny dlaždice bez obrázků,
-   jen název a hodnota, ať se záložka vejde bez posouvání (app.js renderPostup, třída postup-many) */
-@media (max-height: 770px) { #postup-tiles.postup-many > button { min-height: 3.1rem; } #postup-tiles.postup-many > button > :first-child { display: none; } }
-.fit-short #postup-tiles.postup-many > button { min-height: 3.1rem; }
-.fit-short #postup-tiles.postup-many > button > :first-child { display: none; }
-@media (max-height: 600px) { #postup-tiles.postup-many > button { min-height: 2.6rem; } }
+/* Dlaždice záložky Postup bez obrázků, jen název a hodnota: jen když se záložka jinak nevejde bez posouvání (app.js fitHome dá třídu
+   postup-noart až po schování bloků navíc). Dřív natvrdo od 10 dlaždic na každém nízkém displeji (postup-many), i když místo
+   zbývalo; přání hráče 14. 12. 2026: obrázky mají být vidět. */
+#postup-tiles.postup-noart > button { min-height: 3.1rem; }
+#postup-tiles.postup-noart > button > :first-child { display: none; }
+@media (max-height: 600px) { #postup-tiles.postup-noart > button { min-height: 2.6rem; } }
 /* Od 11 dlaždic (Statistiky, Cestovní pas a Vitrína přihlášeného hráče) na nízkém displeji čtyři sloupce: tři řádky místo čtyř */
 @media (max-height: 770px) { #postup-tiles.postup-lots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .fit-short #postup-tiles.postup-lots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
