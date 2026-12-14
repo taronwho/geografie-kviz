@@ -2553,8 +2553,8 @@
                 <button type="button" data-export-data class="${SECONDARY_BUTTON}"><i data-lucide="download" class="h-5 w-5"></i> Stáhnout moje data (JSON)</button>
                 <button type="button" data-delete-account class="${DANGER_BUTTON}"><i data-lucide="trash-2" class="h-5 w-5"></i> Smazat účet a data</button>
             </div>`}
-            <p id="privacy-note" class="mt-2 min-h-[1.1rem] text-xs font-semibold text-slate-600 dark:text-slate-300" role="status">${escapeHtml(note)}</p>
-            ${dialogBackButton('mt-1')}`;
+            <p id="privacy-note" class="mt-2 text-xs font-semibold text-slate-600 empty:hidden dark:text-slate-300" role="status">${escapeHtml(note)}</p>
+            ${dialogBackButton('mt-2')}`;
         showDialog('Moje data a soukromí', body, { onClick: (event) => {
             if (event.target.closest('[data-export-data]')) { exportMyData(); return; }
             if (event.target.closest('[data-delete-account]')) { privacyState = 'confirm'; openPrivacy('', '[data-delete-cancel]'); return; }
