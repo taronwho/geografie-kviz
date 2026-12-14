@@ -6254,7 +6254,7 @@
     const openChestHelp = () => {
         if (!Rewards) return;
         if (Rewards.pendingChest(loadRewards())) { closeDialog(); openChestOverlay(); return; }
-        showDialog('Truhla Mudrlanta', `${Rewards.chestHelpHtml(lastChestText(loadRewards()))}<div class="mt-3 grid ${dialogTrail.length ? 'grid-cols-2' : 'grid-cols-1'} gap-2"><button type="button" data-goals-open class="${SECONDARY_BUTTON} !py-2.5 text-sm"><i data-lucide="target" class="h-4 w-4"></i> Cíle týdne</button>${dialogTrail.length ? dialogBackButton().replace('Zpět na ', '') : ''}</div>`,
+        showDialog('Truhla Mudrlanta', `${Rewards.chestHelpHtml(lastChestText(loadRewards()))}<div class="mt-3 flex flex-col gap-2"><button type="button" data-goals-open class="${SECONDARY_BUTTON} !py-2.5 text-sm"><i data-lucide="target" class="h-4 w-4"></i> Cíle týdne</button>${dialogBackButton()}</div>`,
             { onClick: (event) => { if (event.target.closest('[data-goals-open]')) openChild('Zpět na Truhlu', openChestHelp, openGoals); } });
     };
 
@@ -6569,10 +6569,11 @@
         const row = diplomaRows().find(entry => entry.topic.id === topicId);
         if (!row) return;
         let name = diplomaName();
-        // Získaný diplom jde vystavit ve vitríně profilu (schéma 18): Vystavit vedle tlačítka Diplomy, okno se tím nezvětší
+        // Získaný diplom jde vystavit ve vitríně profilu (schéma 18): Vystavit přes celou šířku, pod ním samostatně Zpět na Diplomy
+        // (tlačítko zpět nikdy v mřížce vedle jiného, jinak se jeho text láme na dva řádky)
         const entry = Showcase ? Showcase.diploma(row.topic.id) : '';
         const backButton = dialogBackButton();
-        const backRow = () => (row.earned && showcaseToggle(entry) ? `<div class="mt-2.5 grid ${backButton ? 'grid-cols-2' : 'grid-cols-1'} gap-2" data-diploma-showcase>${backButton}${showcaseToggle(entry, true)}</div>` : `<div class="mt-2.5">${backButton}</div>`);
+        const backRow = () => `<div class="mt-2.5 flex flex-col gap-2" data-diploma-showcase>${row.earned ? showcaseToggle(entry, true) : ''}${backButton}</div>`;
         const back = backRow();
         if (row.earned && myShowcase === null && signedUser()) loadMyShowcase(signedUser()).then(() => {
             const box = document.querySelector('#dialog-overlay [data-diploma-dialog]');
