@@ -26,7 +26,8 @@ než ho hráč dočetl. Teď jsou tři různé věci:
   tvora, a ukážou se jen na místě, kde vznikly (Hnízdo, krmítko). Překreslení obrazovky rozečtenou bublinu vrátí, odchod z Hnízda
   frontu zahodí. Naučená věta tvora („Pamatuju si“) se neukáže, když mluví Mudrlant.
 - **Bublinka u karty, která teď nejde** (`nest-bublina-ui.js` `card`, `[data-card-why]`): klepnutí na zašedlou kartu (Na dnes už
-  hotovo, Na dnes je naučeno, Tenhle lék teď nepomůže, Dnes už jeden posilovač byl) už neukáže obecnou hlášku. Karta se jemně
+  hotovo, Na dnes je naučeno, Tenhle lék teď nepomůže, Dnes už jeden posilovač byl, karta strážce v Náladě) už neukáže obecnou
+  hlášku. Karta se jemně
   zatřese (`.hn-card-nope`, jen bez omezení pohybu) a nad lištou péče, přes nadpis Co dnes potřebuje, se ukáže krátký důvod
   s ocáskem ke kartě. Nezakryje kartu ani lištu péče, celá zůstane v řádku inventáře. Zmizí po 2,6–5 s nebo při dalším klepnutí
   kamkoli.

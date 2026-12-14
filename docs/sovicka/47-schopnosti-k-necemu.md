@@ -131,7 +131,7 @@ Moudrost 4 nebo 5 mají.
   Nálada je v „Co dnes potřebuje“ odškrtnutá a plná, den se počítá do růstu a jisker dne, ale ne do odletu, Pouta ani peříček.
   Hráč může Náladu ten den splnit i sám jako obvykle (dostane peříčka a body Pouta), proto hraní strážce nikdy nic nebere. Zpráva
   „Šiška si s mládětem pohrála.“ (událost `strazce-hra`) a v záložce Nálada karta strážce („Pohrála si s mládětem“, klepnutí:
-  „Pohrát si můžeš i ty.“).
+  „Pohrát si můžeš i ty.“, od 14. 12. 2026 v bublince u karty, oddíl 48).
 - **Hravé sovy v lese** (`forestFind`, `claimFind`): v lese aspoň dva dospělí (`FIND_MIN = 2`, hrají si spolu), najde ten s nejvyšší
   Hravostí (bez dnešní jiskry naoko; při shodě kdo je v lese déle), od 3 pírek. Šance za den podle něj `FIND_CHANCE`: 3 → 10 %,
   4 → 15 %, 5 → 20 %, pevně ze semínka a dne (během dne se nemění). Co najde (`FIND_ITEMS`, běžné hračky z Tržnice): šiška 3,

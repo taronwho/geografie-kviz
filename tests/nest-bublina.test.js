@@ -87,6 +87,8 @@ test('UI: fakt od Mudrlanta a vše hotovo jdou do bubliny ve scéně, nedostupn�
     assert.match(ui, /bublina\.card\(button, button\.dataset\.why \|\| 'Teď to nejde\.'\)/);
     assert.match(ui, /if \(button\.hasAttribute\('data-card-how'\)\) \{\s+bublina\.say\(/);
     assert.doesNotMatch(ui, /data-ready === '0'\) \{ deps\.showToast/);
+    // Mudrlant ve scéně jen u karty bez potřeby (tučňák v zimě); karta strážce v Náladě má důvod u karty
+    assert.match(ui, /if \(button\.dataset\.kind === 'info' && !button\.dataset\.need\) bublina\.say\(/);
     assert.match(ui, /if \(isHome\(name\)\) bublina\.redraw\(\);/);
     assert.match(ui, /const leave = \(\) => \{ bublina\.clear\(\);/);
     // Bublina: křížek s popiskem, role status, poloha jen přes style.setProperty (CSP)

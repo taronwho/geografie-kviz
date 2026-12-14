@@ -1062,8 +1062,9 @@
                 if (seen.ok) { save(seen.state); showTab(invTab || 'posily'); }
                 return;
             }
-            // Karta, která teď nejde: důvod v bublince u ní; tučňák v zimě je zajímavost, tu řekne Mudrlant ve scéně
-            if (button.dataset.ready === '0') { if (button.dataset.kind === 'info') bublina.say(button.dataset.why || ''); else bublina.card(button, button.dataset.why || 'Teď to nejde.'); return; }
+            // Karta, která teď nejde (i karta strážce v Náladě): důvod v bublince u ní; tučňák v zimě (karta bez potřeby) je
+            // zajímavost, tu řekne Mudrlant ve scéně
+            if (button.dataset.ready === '0') { if (button.dataset.kind === 'info' && !button.dataset.need) bublina.say(button.dataset.why || ''); else bublina.card(button, button.dataset.why || 'Teď to nejde.'); return; }
             const kind = button.dataset.kind;
             const item = button.dataset.item || null;
             if (kind === 'care') doCare(button.dataset.need, item);
