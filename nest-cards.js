@@ -269,6 +269,8 @@
         if (!isObject(raw) || !KINDS.includes(raw.k) || !isDay(raw.d) || !isCardStyle(raw.s) || !TIER_IDS.includes(raw.t)) return null;
         const out = { k: raw.k, d: raw.d, s: raw.s, t: raw.t };
         if (raw.p === 1 || raw.p === 2) out.p = raw.p;
+        // u = kartu v dospělosti vybral Mudrlant (blok 72, oddíl 53): není to los, do pojistky se nepočítá
+        if (raw.u === 1) out.u = 1;
         return out;
     };
     // ----- Póza tvora na kartě (c.kr.o): další náhodná vlastnost karty, ze semínka hráče a id tvora (stejná na všech zařízeních),
@@ -483,13 +485,15 @@
     };
     // { since: [od poslední aspoň Vzácné, od poslední aspoň Epické], left: [za kolik losů nejpozději, ...], floor: vzácnost, kterou
     // pojistka zaručí příštímu losu (nebo '') }
+    // Karta vybraná Mudrlantem (u: 1, blok 72) se nepočítá: není to los
     const pityOf = (creatures) => {
         const since = PITY.map(() => 0);
-        for (const roll of rollsOf(creatures)) PITY.forEach((p, i) => { since[i] = tierIndex(roll.t) >= tierIndex(p.tier) ? 0 : since[i] + 1; });
+        const rolls = rollsOf(creatures).filter(roll => roll.u !== 1);
+        for (const roll of rolls) PITY.forEach((p, i) => { since[i] = tierIndex(roll.t) >= tierIndex(p.tier) ? 0 : since[i] + 1; });
         const left = PITY.map((p, i) => Math.max(1, p.every - since[i]));
         let floor = '';
         PITY.forEach((p, i) => { if (since[i] >= p.every - 1) floor = p.tier; });
-        return { since, left, floor, total: rollsOf(creatures).length };
+        return { since, left, floor, total: rolls.length };
     };
     // Šance pro tvora (v %, pořadí TIERS); s pojistkou se šance vzácností pod zaručenou přičtou zaručené (tři nejvyšší se nemění).
     // Vzácnost bez stylů (kdyby je tabulka všechny přesunula) se přičte nejbližší nižší se styly, jinak vyšší.

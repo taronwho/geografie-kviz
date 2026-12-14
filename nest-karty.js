@@ -462,10 +462,14 @@
     const cardClass = (c) => Cards.classOf(SPECIES[c.sp] ? SPECIES[c.sp].tier : 'bezne', grownTier(c));
     // Milník pro druhý los: Pouto 5, nebo obor na stupni Mistr (★★★)
     const cardMilestone = (state, c, id, today) => (traitsOf(state, c, id, today).p >= ctl.TRAIT_MAX) || oboryOf(c).some(o => o.stars >= 3);
+    // Karta v dospělosti vybraná Mudrlantem (c.dk, blok 72, oddíl 53): místo losu d či g padne ona (u: 1), nasadí se a dk zmizí.
+    // Odhalí se otočením jako každý los (Cards.unseen); druhý los za milník zůstává náhodný.
     const rollCard = (state, id, kind, today) => {
         const c = state.c[id];
+        const preset = (kind === 'd' || kind === 'g') && Cards.isCardStyle(c.dk) ? c.dk : '';
+        if (kind === 'd' || kind === 'g') delete c.dk;
         const pity = Cards.pityOf(state.c);
-        const roll = Cards.roll(ensureSeed(state), id, kind, cardClass(c), pity.floor, today);
+        const roll = preset ? { k: kind, d: today, s: preset, t: Cards.tierOf(preset), u: 1 } : Cards.roll(ensureSeed(state), id, kind, cardClass(c), pity.floor, today);
         const kr = { ...(c.kr || {}) };
         kr.r = [...(kr.r || []), roll];
         kr.s = { ...(kr.s || {}), [roll.s]: minDay((kr.s || {})[roll.s], today) };
@@ -474,7 +478,7 @@
             const legacy = Cards.legacyStyle(SPECIES[c.sp].tier, grownTier(c));
             kr.s[legacy] = minDay(kr.s[legacy], today);
             const keep = ctl.CARD_ID.test(c.card || '') && kr.s[c.card] ? c.card : legacy;
-            c.card = Cards.tierIndex(roll.t) > Cards.tierIndex(Cards.tierOf(keep)) ? roll.s : keep;
+            c.card = preset || (Cards.tierIndex(roll.t) > Cards.tierIndex(Cards.tierOf(keep)) ? roll.s : keep);
         } else if (kind === 'd') c.card = roll.s;
         c.kr = Cards.clean(kr);
         return roll;

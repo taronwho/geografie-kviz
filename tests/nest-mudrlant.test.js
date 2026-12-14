@@ -152,7 +152,7 @@ test('barva dospělého předem: skládačka, úprava, vejce i mladý ji donesou
     assert.equal(Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'puvodni', ac: 'mesicni' }, DAY).payload.c.col, 'puvodni', 'dospělý má svůj výběr barvy');
     // Úprava nabídky: barva se předvyplní a složí znovu stejně
     const f = Nest.mudrlantForm('egg', egg.payload).form;
-    assert.deepEqual(f, { kind: 'egg', s: 'supinate', ec: 'kremova', sp: 'dracek', ac: 'mechova' });
+    assert.deepEqual(f, { kind: 'egg', s: 'supinate', ec: 'kremova', sp: 'dracek', ac: 'mechova', dk: '' });
     assert.deepEqual(Nest.mudrlantBuild(f, DAY), egg);
     const young = Nest.mudrlantBuild({ kind: 'mlady', sp: 'dracek', phase: 2, ac: 'rubinova' }, DAY);
     assert.equal(Nest.mudrlantForm('mlady', young.payload).form.ac, 'rubinova');
@@ -190,6 +190,69 @@ test('barva dospělého předem: skládačka, úprava, vejce i mladý ji donesou
     const ys = JSON.parse(JSON.stringify(y.state));
     Object.assign(ys.c[y.id], { gn: 70, grown: [] , boost: [] });
     assert.equal(Nest.settle(Nest.parse(ys), DAY, NOW).state.c[y.id].col, 'rubinova');
+});
+
+// Karta v dospělosti (blok 72, oddíl 53): Mudrlant vybere vejci či mladému tvorovi styl karty, která v dospělosti padne místo losu
+test('karta v dospělosti: skládačka, úprava, dárek, karta místo losu a pojistka losů beze změny', () => {
+    const lux = 'zlato';
+    assert.equal(Nest.Cards.tierOf(lux), 'luxus');
+    const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', ec: 'kremova', dk: lux }, DAY);
+    assert.deepEqual(egg.payload.c, { eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', dk: lux, got: DAY });
+    assert.equal(Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', ec: 'modra', dk: 'nebe' }, DAY).payload.c.dk, 'nebe', 'styl karty na druhu nezávisí');
+    assert.equal(Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', ec: 'modra', dk: 'nic' }, DAY).payload.c.dk, undefined, 'neznámý styl ne');
+    assert.equal(Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', ec: 'modra', dk: Nest.Cards.EGG_STYLE_IDS.find(s => !Nest.Cards.isCardStyle(s)) }, DAY).payload.c.dk, undefined, 'styl karty vejce ne');
+    assert.equal(Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'puvodni', dk: lux }, DAY).payload.c.dk, undefined, 'dospělý kartu už má');
+    const young = Nest.mudrlantBuild({ kind: 'mlady', sp: 'kalous', phase: 3, dk: 'nebe', card: 'les' }, DAY);
+    assert.deepEqual([young.payload.c.dk, young.payload.c.card], ['nebe', 'les'], 'karta mladého tvora a karta v dospělosti jsou dvě věci');
+    // Úprava nabídky: předvyplní se a složí znovu stejně
+    assert.equal(Nest.mudrlantForm('egg', egg.payload).form.dk, lux);
+    assert.deepEqual(Nest.mudrlantBuild(Nest.mudrlantForm('egg', egg.payload).form, DAY), egg);
+    assert.equal(Nest.mudrlantForm('mlady', young.payload).form.dk, 'nebe');
+    assert.deepEqual(Nest.mudrlantBuild(Nest.mudrlantForm('mlady', young.payload).form, DAY), young);
+    assert.equal(Nest.mudrlantForm('tvor', Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'puvodni' }, DAY).payload).form.dk, undefined);
+    // Náhled pro správce čte surový obsah (presetCard); dospělý ji nemá
+    assert.deepEqual([Nest.presetCard(egg.payload.c), Nest.presetCard(young.payload.c), Nest.presetCard({ ...young.payload.c, dk: 'nic' }), Nest.presetCard(null)], [lux, 'nebe', '', '']);
+    // Dárek: vejce ve skladu s kartou, o které hráč zatím neví (žádný styl ani los)
+    const got = Nest.giftRowIn(player(), system('egg', egg.payload), DAY, NOW);
+    assert.ok(got.ok, got.reason);
+    const c0 = got.state.c[got.id];
+    assert.deepEqual([c0.dk, c0.card, c0.kr], [lux, undefined, undefined]);
+    const at = (gn, extra = {}) => { const s = JSON.parse(JSON.stringify(got.state)); Object.assign(s.c[got.id], { w: 'nest', at: 1, st: '', hatched: ago(10), name: 'Jiskra', nameAt: 1, gn, ...extra }); return Nest.parse(s); };
+    assert.equal(at(49).c[got.id].dk, lux, 'mladý ji nese dál');
+    // Zkušební Hnízdo: vejce a mladý kartu pošlou dál, dospělý ne
+    assert.equal(Nest.mudrlantItem(at(49), `c:${got.id}`).payload.c.dk, lux);
+    assert.equal(Nest.mudrlantItem(got.state, `c:${got.id}`).payload.c.dk, lux);
+    // Dospělost: místo losu padne vybraná karta, nasadí se, odhalí se otočením jako každý los a dk zmizí
+    const grown = Nest.settle(at(70), DAY, NOW).state;
+    const c5 = grown.c[got.id];
+    assert.ok(Nest.isAdult(c5));
+    assert.deepEqual(c5.kr.r, [{ k: 'd', d: DAY, s: lux, t: 'luxus', u: 1 }]);
+    assert.deepEqual([c5.card, c5.dk, Nest.presetCard(c5)], [lux, undefined, '']);
+    assert.deepEqual(Nest.Cards.unseen(c5.kr).map(r => r.s), [lux]);
+    assert.notEqual(Nest.Cards.roll(grown.seed, got.id, 'd', Nest.cardClass(c5), '', DAY).s, lux, 'los by dal jiný styl (test má smysl)');
+    assert.equal(Nest.mudrlantItem(grown, `c:${got.id}`).payload.c.dk, undefined);
+    // Dospělý, který dospěl dřív (jiné zařízení, starší verze), dostane vybranou kartu i v dodatečném losu
+    const late = Nest.settle(at(70, { adult: ago(3) }), DAY, NOW).state.c[got.id];
+    assert.deepEqual([late.kr.r.map(r => [r.k, r.s, r.u]), late.card, late.dk], [[['g', lux, 1]], lux, undefined]);
+    // Sloučení: dk z kteréhokoli zařízení zůstane, dokud tvor nemá kartu dospělosti; pak zmizí
+    const plain = JSON.parse(JSON.stringify(at(49)));
+    delete plain.c[got.id].dk;
+    assert.equal(Nest.merge(at(49), Nest.parse(plain)).c[got.id].dk, lux);
+    assert.equal(Nest.merge(Nest.parse(plain), at(49)).c[got.id].dk, lux);
+    assert.equal(Nest.merge(at(49), grown).c[got.id].dk, undefined);
+    // Mladý tvor se stylem karty i kartou v dospělosti: v dospělosti nasazená ta vybraná, styl mladého zůstane ve sbírce
+    const y = Nest.giftRowIn(player(), system('mlady', young.payload, { young: true, id: GID2 }), DAY, NOW);
+    assert.ok(y.ok, y.reason);
+    const ys = JSON.parse(JSON.stringify(y.state));
+    Object.assign(ys.c[y.id], { gn: Nest.growOf('kalous')[5], grown: [], boost: [] });
+    const ya = Nest.settle(Nest.parse(ys), DAY, NOW).state.c[y.id];
+    assert.deepEqual([ya.card, ya.kr.r.map(r => [r.k, r.s, r.u]), Object.keys(ya.kr.s).sort()], ['nebe', [['d', 'nebe', 1]], ['les', 'nebe']]);
+    // Pojistka losů (Cards.pityOf) kartu od Mudrlanta nepočítá: luxusní karta nezkrátí čekání na vzácnou ani nepřidá los
+    const rolls = (r) => ({ a: { kr: Nest.Cards.clean({ r: [{ k: 'd', d: ago(3), s: 'les', t: 'zakladni' }] }) }, b: { kr: Nest.Cards.clean({ r: [r] }) } });
+    assert.deepEqual(Nest.Cards.clean({ r: [{ k: 'd', d: DAY, s: lux, t: 'luxus', u: 1 }] }).r, [{ k: 'd', d: DAY, s: lux, t: 'luxus', u: 1 }], 'clean příznak nechá');
+    const mud = Nest.Cards.pityOf(rolls({ k: 'd', d: ago(1), s: lux, t: 'luxus', u: 1 }));
+    assert.deepEqual([mud.since, mud.total], [[1, 1], 1]);
+    assert.deepEqual(Nest.Cards.pityOf(rolls({ k: 'd', d: ago(1), s: lux, t: 'luxus' })).since, [0, 0], 'skutečný los pojistku vynuluje');
 });
 
 // Balíček od Mudrlanta (blok 64): obsah, náhled, přijetí do zásoby (základní věci nad zásobu na peříčka), podruhé nic, Překvapení
@@ -315,7 +378,7 @@ test('balíček z Burzy do Hnízda: klíč burzak|<id>, platba, vejce, karta, ba
 
 test('úprava nabídky: skládačka předvyplněná z obsahu (mudrlantForm) složí stejný obsah', () => {
     const egg = Nest.mudrlantForm('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous' }, DAY).payload);
-    assert.deepEqual(egg, { form: { kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous', ac: '' }, box: null, surprise: false });
+    assert.deepEqual(egg, { form: { kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous', ac: '', dk: '' }, box: null, surprise: false });
     assert.equal(Nest.mudrlantForm('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }, DAY).payload).form.sp, '', 'druh podle vejce');
     const adult = Nest.mudrlantForm('tvor', Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'mesicni', name: 'Pírko', card: 'zlato', pose: { e: 'm' } }, DAY).payload);
     assert.deepEqual(adult.form, { kind: 'tvor', sp: 'kalous', ec: 'kremova', col: 'mesicni', phase: 4, name: 'Pírko', card: 'zlato', pose: 'm' }, 'jméno zůstane (blok 68: jde s tvorem i na Burzu)');

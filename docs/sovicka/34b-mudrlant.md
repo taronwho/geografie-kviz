@@ -267,3 +267,5 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
   - **Testy**: `tests/nest-mudrlant.test.js` (skládačka, Upravit, dárek, nádech, pamlsky, album a karta až v dospělosti, mladý se
     vzácnou barvou), `tests/sql-nest-mudrlant.test.js` (blok 70: všechny druhy, chyby, karta mladého bez barvy) a
     `tests/e2e-nest-mudrlant.test.js` (výběr Barva dospělého, náhled, obsah dárku, rozbalení bez barvy, 360 × 640 a 390 × 780).
+- **Karta v dospělosti u vejce a mladého tvora** (14. 12. 2026, blok 72, schéma 72): výběr **Karta v dospělosti** (náhodná, nebo
+  styl karty, který v dospělosti padne místo losu, `c.dk`). Celý popis v oddílu 53 (`docs/sovicka/53-karta-v-dospelosti.md`).

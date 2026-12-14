@@ -61,3 +61,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [50. Tajemná otázka: nápovědy bez opakování, děj a postavy, méně rozmazaná fotka (14. 12. 2026, platí od 15. 12.)](sovicka/50-tajemna-otazka-dej.md)
 - [51. Vejce neonemocní, jen chladne (14. 12. 2026)](sovicka/51-vejce-bez-nemoci.md)
 - [52. Rychlejší obrázky: mezipaměť, která přežije nasazení, a stahování předem (14. 12. 2026)](sovicka/52-obrazky-predem.md)
+- [53. Karta v dospělosti u dárku od Mudrlanta (14. 12. 2026, schéma 72)](sovicka/53-karta-v-dospelosti.md)
