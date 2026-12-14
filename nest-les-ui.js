@@ -14,7 +14,7 @@
     const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
     const create = (ctx) => {
         const {
-            ART, BTN, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
+            ART, BTN, BTN_DANGER, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
             homeSceneBtn, img, isHome, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
             ROOT, save, shadow, Skills, sound, SUB, thumb, timeOfDay, today, traitAttr, openProfile, render, switchTo, travel
         } = ctx;
@@ -556,7 +556,7 @@
                 <div data-release-ask class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}
                     <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(name)} odletí do divočiny natrvalo a už se nevrátí. Vzpomínka na ${fem(c, 'ni', 'něj')} zůstane${feathers ? ` a na rozloučenou ti nechá ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.</p></div>
-                    <div class="grid grid-cols-2 gap-2"><button type="button" data-release-no data-autofocus class="${BTN_SOFT}">Nechat v lese</button><button type="button" data-release-yes class="${BTN} !bg-rose-600">Vypustit</button></div>
+                    <div class="grid grid-cols-2 gap-2"><button type="button" data-release-no data-autofocus class="${BTN_SOFT}">Nechat v lese</button><button type="button" data-release-yes class="${BTN_DANGER}">Vypustit</button></div>
                 </div>`, (event) => {
                 if (event.target.closest('[data-release-no]')) { openProfile(id); return; }
                 if (!event.target.closest('[data-release-yes]')) return;

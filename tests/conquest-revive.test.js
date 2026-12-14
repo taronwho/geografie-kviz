@@ -110,9 +110,9 @@ test('ochrana 60 s: štít s odpočtem na mapě, zašedlé Zaútočit s odpočte
     } finally { Date.now = real; }
 });
 
-test('okno „Všechna tvá území padla“: s Ankhem vzkříšení Použít / Teď ne, bez něj jak ho získat; štítek na mapě; bez rodu a vložených stylů', () => {
+test('okno „Všechna tvá území padla“: s Ankhem vzkříšení Teď ne / Použít, bez něj jak ho získat; štítek na mapě; bez rodu a vložených stylů', () => {
     const offer = C.reviveOfferHtml(ITEMS);
-    assert.match(offer, /data-cq-revive-offer[\s\S]*Všechna tvá území padla\.[\s\S]*Použít Ankh vzkříšení\?[\s\S]*Na 60 s bude chráněné před útoky\. Domovské nebude\.[\s\S]*Máš 2 ze 3\.[\s\S]*data-cq="revive-start"[\s\S]*data-cq="revive-later"[\s\S]*Teď ne/);
+    assert.match(offer, /data-cq-revive-offer[\s\S]*Všechna tvá území padla\.[\s\S]*Použít Ankh vzkříšení\?[\s\S]*Na 60 s bude chráněné před útoky\. Domovské nebude\.[\s\S]*Máš 2 ze 3\.[\s\S]*data-cq="revive-later"[\s\S]*Teď ne[\s\S]*data-cq="revive-start"/, 'hlavní akce vpravo: Teď ne | Použít');
     const none = C.reviveOfferHtml({ ...ITEMS, revive: 0, can_revive: false, revive_block: 'Ankh vzkříšení teď nemáš.' });
     assert.match(none, /data-cq-revive-none[\s\S]*Ankh vzkříšení nemáš, hru teď jen sleduješ\. Když ho během hry získáš, můžeš se vrátit\.[\s\S]*Jak získat Ankh vzkříšení:<\/b> Jeden na začátek, dohraná započítaná hra Dobývání s body, série Kvízu dne \(7, 30, 100 a 365 dní\), 8\. stupeň Sezóny Mudrlanta a vzácně Truhla Mudrlanta nebo Zlatá truhla\. Nejvýš 3\./);
     assert.doesNotMatch(none, /revive-start/);

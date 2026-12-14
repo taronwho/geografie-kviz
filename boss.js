@@ -65,13 +65,13 @@
     // Týden, kdy začal Kapitán (první v rotaci); od něj se počítá pořadové číslo týdne (weekSerial, životy bosse) a první úsek rotace
     const ROTATION_START = '2026-11-09';
 
-    // --- Bossové: id, jméno (1. a 4. pád), krátký 2. pád do titulu, téma, povaha a hlášky ---
+    // --- Bossové: id, jméno (1. a 4. pád), krátké jméno do mřížky Síně bossů (short, jedno slovo), krátký 2. pád do titulu, téma, povaha a hlášky ---
     // intro = úvodní řeč (3 varianty), hit = zásah, taunt = posměšek po chybě hráče podle stupně (1 nafoukaný, 2 nervózní, 3 zoufalý),
     // stage = hláška při přechodu do stupně 2 a 3, defeat = porážka bosse, win = boss vyhrál. Texty neoslovují hráče v minulém čase (rod).
     // ROSTER = všichni připravení bossové; ve hře (BOSSES) jsou jen ti z rotace (ROTATION níž), ostatní čekají na obrázky (PENDING).
     const ROSTER = [
         {
-            id: 'kapitan', name: 'Kapitán Mudrlant', whom: 'Kapitána Mudrlanta', title: 'Přemožitel Kapitána', topic: 'zemepis', epithet: 'Mořský vlk',
+            id: 'kapitan', name: 'Kapitán Mudrlant', short: 'Kapitán', whom: 'Kapitána Mudrlanta', title: 'Přemožitel Kapitána', topic: 'zemepis', epithet: 'Mořský vlk',
             intro: [
                 'Ahoj, posádko! Obeplul jsem svět sedmkrát, z toho dvakrát pozpátku. Myslíš, že mě porazíš v zeměpisu? To spíš na Sahaře zaprší kakao!',
                 'Vítej na palubě! Byl jsem na všech sedmi kontinentech a na osmém taky, jen ho ještě nikdo nenakreslil. Teď tvoje znalosti prověří pořádná bouře!',
@@ -91,7 +91,7 @@
             win: ['Ha! Kapitánem zůstávám já. Přijď zase, posádko!', 'Moře je dnes moje! Příště si vezmi lepší kompas.']
         },
         {
-            id: 'rytir', name: 'Rytíř Mudrlant', whom: 'Rytíře Mudrlanta', title: 'Přemožitel Rytíře', topic: 'historie', epithet: 'Vznešený rytíř',
+            id: 'rytir', name: 'Rytíř Mudrlant', short: 'Rytíř', whom: 'Rytíře Mudrlanta', title: 'Přemožitel Rytíře', topic: 'historie', epithet: 'Vznešený rytíř',
             intro: [
                 'Buď pozdravena, statečná duše! Já, Rytíř Mudrlant, pamatuji bitvu u Kresčaku i první knedlík. V dějinách mne nepřemůže nikdo!',
                 'Slyšte, slyšte! Přede mnou stojí vyzyvatel… či snad vyzyvatelka? Nuže, mé brnění je z čistého vědění a můj meč z letopočtů!',
@@ -111,7 +111,7 @@
             win: ['Vítězství je mé, jak velí kronika! Vrať se, až dočteš dějepis.', 'Kolbiště zůstává mé. Však statečnost ti upřít nelze!']
         },
         {
-            id: 'alchymista', name: 'Alchymista', whom: 'Alchymistu', title: 'Přemožitel Alchymisty', topic: 'chemie', epithet: 'Šílený vědec',
+            id: 'alchymista', name: 'Alchymista', short: 'Alchymista', whom: 'Alchymistu', title: 'Přemožitel Alchymisty', topic: 'chemie', epithet: 'Šílený vědec',
             intro: [
                 'Muhaha! Vítej v mé laboratoři! Tady všechno bublá, syčí a občas… BUM! Tvůj mozek bude můj další pokus!',
                 'Pozor, nešlápni do toho zeleného slizu! Uvařil jsem lektvar z deseti otázek. Kdo nezná odpověď, ten zezelená!',
@@ -131,7 +131,7 @@
             win: ['Muhaha! Pokus se vydařil, vítězí věda! Přijď zas, mám nový lektvar.', 'Experiment ukončen! Výsledek: Alchymista jedna, ty nula. Zkus to znovu!']
         },
         {
-            id: 'amper', name: 'Profesor Ampér', whom: 'Profesora Ampéra', title: 'Přemožitel Profesora Ampéra', topic: 'fyzika', epithet: 'Nabitý energií',
+            id: 'amper', name: 'Profesor Ampér', short: 'Ampér', whom: 'Profesora Ampéra', title: 'Přemožitel Profesora Ampéra', topic: 'fyzika', epithet: 'Nabitý energií',
             intro: [
                 'Bzzzt! Jsem nabitý až po konečky brk! Odpor je marný, ale klidně to zkus. Ohmův zákon tě nešetří!',
                 'Vítej v mé elektrárně! Mám napětí jako tisíc baterek a otázky rychlé jako blesk. Kdo neví, toho to kopne!',
@@ -151,7 +151,7 @@
             win: ['Bzzzt! Dnes je proud na mé straně. Dobij se a přijď znovu!', 'Odpor byl marný! Ale příště to může zajiskřit jinak.']
         },
         {
-            id: 'maestro', name: 'Maestro', whom: 'Maestra', title: 'Přemožitel Maestra', topic: 'hudba', epithet: 'Umělec s noblesou',
+            id: 'maestro', name: 'Maestro', short: 'Maestro', whom: 'Maestra', title: 'Přemožitel Maestra', topic: 'hudba', epithet: 'Umělec s noblesou',
             intro: [
                 'Ticho v sále! Maestro přichází. Dnes diriguji deset otázek a ty hraješ první housle. Pozor na falešné tóny!',
                 'Ach, publikum! Připravil jsem symfonii o deseti větách. Fortissimo otázky, pianissimo odpovědi… nebo snad naopak?',
@@ -171,7 +171,7 @@
             win: ['Konec skladby a vítězí maestro! Přijď zas, procvič si stupnice.', 'Da capo! Zahraj to ode začátku, a tentokrát čistě.']
         },
         {
-            id: 'druid', name: 'Druid', whom: 'Druida', title: 'Přemožitel Druida', topic: 'biologie', epithet: 'Mudrc lesa',
+            id: 'druid', name: 'Druid', short: 'Druid', whom: 'Druida', title: 'Přemožitel Druida', topic: 'biologie', epithet: 'Mudrc lesa',
             intro: [
                 'Vítej v mém lese. Je tu klid, ptáci zpívají a já kladu otázky. Neboj, nekoušu. Moje otázky trochu ano.',
                 'Klid… dýchej… cítíš ten mech? Znám každý strom, každého brouka a každou houbu. Hlavně houby. Houby mám rád.',
@@ -191,7 +191,7 @@
             win: ['Les zůstává můj. Přijď znovu, až vyrosteš jako houba po dešti!', 'Klid a mír. Tentokrát vítězí druid a jeho houby.']
         },
         {
-            id: 'olympan', name: 'Olympan', whom: 'Olympana', title: 'Přemožitel Olympana', topic: 'mytologie', epithet: 'Hromovládce',
+            id: 'olympan', name: 'Olympan', short: 'Olympan', whom: 'Olympana', title: 'Přemožitel Olympana', topic: 'mytologie', epithet: 'Hromovládce',
             intro: [
                 'HROM A BLESK! Kdo se opovažuje vstoupit na Olymp? Já jsem Olympan a moje otázky padají z nebe jako blesky!',
                 'Pokloň se, smrtelníku… ehm, smrtelná bytosti! Bohové se nudí a ty jsi dnešní zábava!',
@@ -211,7 +211,7 @@
             win: ['Olymp stojí pevně! Vrať se, až budeš moudřejší než Athéna.', 'Hrom zahřměl naposledy! Pro dnešek.']
         },
         {
-            id: 'reziser', name: 'Režisér', whom: 'Režiséra', title: 'Přemožitel Režiséra', topic: 'film', epithet: 'Dramatik',
+            id: 'reziser', name: 'Režisér', short: 'Režisér', whom: 'Režiséra', title: 'Přemožitel Režiséra', topic: 'film', epithet: 'Dramatik',
             intro: [
                 'Klapka, scéna jedna, záběr jedna… AKCE! Já jsem Režisér a dnes točíme velké drama. Hlavní roli hraješ ty!',
                 'Světla! Kamera! Otázky! Tohle bude trhák. Jen doufám, že nebudeš potřebovat dvojníka.',
@@ -232,7 +232,7 @@
         },
         // --- Další bossové (docs/OBRAZKY.md oddíl 41, č. 520–559): do rotace je zařadí scripts/boss-zapoj.mjs, až budou mít všechny obrázky ---
         {
-            id: 'herold', name: 'Herold', whom: 'Herolda', title: 'Přemožitel Herolda', topic: 'vlajky', epithet: 'Královský hlasatel',
+            id: 'herold', name: 'Herold', short: 'Herold', whom: 'Herolda', title: 'Přemožitel Herolda', topic: 'vlajky', epithet: 'Královský hlasatel',
             intro: [
                 'Trararáá! Z rozkazu Jeho Veličenstva ohlašuji souboj! Znám každou vlajku od Andorry po Zimbabwe a každý erb i s jeho lvem.',
                 'Prapory vzhůru! Viděl jsem víc vlajek, než má vítr nápadů. Hádej barvy, pruhy a hvězdy, jestli si troufáš!',
@@ -252,7 +252,7 @@
             win: ['Trararáá! Vítězí Herold! Přijď zas, až se naučíš všechny pruhy a hvězdy.', 'Prapory vlají na mé straně. Příště si vezmi atlas vlajek!']
         },
         {
-            id: 'permonik', name: 'Permoník', whom: 'Permoníka', title: 'Přemožitel Permoníka', topic: 'geologie', epithet: 'Pán podzemí',
+            id: 'permonik', name: 'Permoník', short: 'Permoník', whom: 'Permoníka', title: 'Přemožitel Permoníka', topic: 'geologie', epithet: 'Pán podzemí',
             intro: [
                 'Zdař bůh! Vítej v mé štole. Kopu tu tisíc let a každý kámen znám jménem. Dnes zjistíme, jestli máš v hlavě žulu, nebo písek.',
                 'Rozsviť lucernu a pozor na hlavu! Deset otázek leží hluboko pod zemí a já je hlídám jako poklad.',
@@ -272,7 +272,7 @@
             win: ['Zdař bůh! Štola zůstává moje. Přijď zas, až se prokopeš hlouběji!', 'Kámen na kameni zůstal stát. Dnes vítězí permoník!']
         },
         {
-            id: 'stavitel', name: 'Mistr stavitel', whom: 'Mistra stavitele', title: 'Přemožitel Mistra stavitele', topic: 'architektura', epithet: 'Pán lešení',
+            id: 'stavitel', name: 'Mistr stavitel', short: 'Stavitel', whom: 'Mistra stavitele', title: 'Přemožitel Mistra stavitele', topic: 'architektura', epithet: 'Pán lešení',
             intro: [
                 'Pozor, stavba! Postavil jsem katedrálu, dva hrady a jednu kůlnu na zahradě. Dnes stavím deset otázek a každá drží jako beton!',
                 'Vítej na mém staveništi! Nasaď si přilbu a do plánů mi nekoukej. Gotika, baroko, funkcionalismus… znám každý sloup.',
@@ -292,7 +292,7 @@
             win: ['Stavba stojí a mistr taky! Přijď zas, až si přečteš plány.', 'Zkolaudováno! Dnes vítězí mistr stavitel.']
         },
         {
-            id: 'malir', name: 'Dokonalý Malíř', whom: 'Dokonalého Malíře', title: 'Přemožitel Dokonalého Malíře', topic: 'umeni', epithet: 'Mistr štětce',
+            id: 'malir', name: 'Dokonalý Malíř', short: 'Malíř', whom: 'Dokonalého Malíře', title: 'Přemožitel Dokonalého Malíře', topic: 'umeni', epithet: 'Mistr štětce',
             intro: [
                 'Stůj! Nehýbej se! Tvůj postoj je nesouměrný o dva milimetry. Já jsem Dokonalý Malíř a mých deset otázek je bez jediné kaňky.',
                 'Vítej v mém ateliéru. Na nic nesahej, všechno tu visí přesně podle vodováhy. Jedna chyba a škrtnu tě ze seznamu hostů vernisáže.',
@@ -312,7 +312,7 @@
             win: ['Dokonalé, jako vždy! Vítězí Dokonalý Malíř. Přijď zas, až se naučíš držet štětec.', 'Další bezchybné dílo do mé sbírky! Příště méně kaněk, prosím.']
         },
         {
-            id: 'kronikar', name: 'Všemocný Kronikář', whom: 'Všemocného Kronikáře', title: 'Přemožitel Všemocného Kronikáře', topic: 'literatura', epithet: 'Strážce příběhů',
+            id: 'kronikar', name: 'Všemocný Kronikář', short: 'Kronikář', whom: 'Všemocného Kronikáře', title: 'Přemožitel Všemocného Kronikáře', topic: 'literatura', epithet: 'Strážce příběhů',
             intro: [
                 'Vítej. Co zapíšu do Knihy osudů, to se stane. A právě píšu: dnešní souboj končí mou výhrou. Inkoust už schne.',
                 'Pst! Stránky šeptají tvé jméno. Tvůj osud mám sepsaný až do poslední otázky. Ale klidně to zkus, je to dojemné.',
@@ -332,7 +332,7 @@
             win: ['Stalo se, jak bylo psáno: vítězí Všemocný Kronikář! Přijď zas, další kapitola čeká.', 'Zavírám knihu. Ve druhém díle ti osud možná bude přát víc.']
         },
         {
-            id: 'trener', name: 'Nekompromisní Trenér', whom: 'Nekompromisního Trenéra', title: 'Přemožitel Nekompromisního Trenéra', topic: 'sport', epithet: 'Věčný šampion',
+            id: 'trener', name: 'Nekompromisní Trenér', short: 'Trenér', whom: 'Nekompromisního Trenéra', title: 'Přemožitel Nekompromisního Trenéra', topic: 'sport', epithet: 'Věčný šampion',
             intro: [
                 'POZOR! Do řady! Já jsem Nekompromisní Trenér a tady se nefňuká. Deset otázek, žádné výmluvy, žádné přestávky!',
                 'Vítej v mém výcvikovém táboře! Za každou chybu dvacet kliků, za každou výmluvu padesát. Rozumíš? Neslyším!',
@@ -352,7 +352,7 @@
             win: ['Píííp! Vítězí Nekompromisní Trenér! Zítra v šest ráno nástup, žádné výmluvy!', 'Zlato zůstává doma! Příště víc tréninku a míň fňukání.']
         },
         {
-            id: 'vynalezce', name: 'Šílený Vynálezce', whom: 'Šíleného Vynálezce', title: 'Přemožitel Šíleného Vynálezce', topic: 'technika', epithet: 'Génius s robotem',
+            id: 'vynalezce', name: 'Šílený Vynálezce', short: 'Vynálezce', whom: 'Šíleného Vynálezce', title: 'Přemožitel Šíleného Vynálezce', topic: 'technika', epithet: 'Génius s robotem',
             intro: [
                 'MUHAHA! Vítej v mé laboratoři! Tohle je Šroubek, můj robot. Spočítal, kolik otázek zvládneš. Prý žádnou. A pak vybouchl.',
                 'Pozor na kabely! Tahle cívka má milion voltů a tahle páka… to raději nechtěj vědět. Sestrojil jsem deset otázek a vybuchují jen tři.',
@@ -372,7 +372,7 @@
             win: ['MUHAHA! Pokus se zdařil a vítězí Šílený Vynálezce! Přijď zas, Šroubek se těší.', 'Výbuch úspěchu! Příště si přines ochranné brýle a lepší nápady.']
         },
         {
-            id: 'sefkuchar', name: 'Egocentrický Šéfkuchař', whom: 'Egocentrického Šéfkuchaře', title: 'Přemožitel Egocentrického Šéfkuchaře', topic: 'jidlo', epithet: 'Mistr plotny',
+            id: 'sefkuchar', name: 'Egocentrický Šéfkuchař', short: 'Šéfkuchař', whom: 'Egocentrického Šéfkuchaře', title: 'Přemožitel Egocentrického Šéfkuchaře', topic: 'jidlo', epithet: 'Mistr plotny',
             intro: [
                 'Vítej v mé kuchyni! Ano, jsem to opravdu já, Egocentrický Šéfkuchař. Ne, autogram nedostaneš. Dnes vařím deset dokonalých otázek.',
                 'Zrcátko, zrcátko, kdo vaří nejlíp na světě? Správně, já. Ochutnej moje otázky, ale opatrně, jsou až příliš geniální.',
@@ -834,10 +834,10 @@
             <p class="mt-1 text-[11px] font-semibold leading-snug ${reached ? 'text-gold-200' : 'text-white/80'}">${esc(note)}<span class="sr-only"> Cíl je ${goal} %.</span></p>
         </div>`;
     };
-    // Pravidla (okno Pravidla souboje)
+    // Pravidla (okno Pravidla souboje): šest karet se vejde bez posouvání i na 360×640 (hustší okraje karet a mezery)
     const rulesHtml = (boss, topicTitle = '', week = '') => {
-        const rule = (icon, text) => `<li class="flex items-start gap-2.5 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70"><i data-lucide="${icon}" class="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-300"></i><span class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</span></li>`;
-        return `<ul data-boss-rules class="flex flex-col gap-1.5">
+        const rule = (icon, text) => `<li class="flex items-start gap-2.5 rounded-2xl bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200/70 short:py-1 dark:bg-slate-800/70 dark:ring-slate-700/70"><i data-lucide="${icon}" class="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-300"></i><span class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</span></li>`;
+        return `<ul data-boss-rules class="flex flex-col gap-1">
             ${rule('swords', `${esc(boss.name)} má ${hpForWeek(week)} životů. Čeká tě ${QUESTIONS} těžkých otázek${topicTitle ? ` z tématu ${esc(topicTitle)}` : ''}, stejných pro všechny.`)}
             ${rule('zap', `Správná odpověď ubere bossovi ${BASE_DAMAGE} životů a za rychlost až ${SPEED_BONUS} navíc: plný bonus do ${FULL_BONUS_MS / 1000} s, do ${ZERO_BONUS_MS / 1000} s klesá k nule.`)}
             ${rule('heart', `Máš ${HEARTS} srdce, chyba i vypršený čas jedno ubere. Na odpověď máš ${TIME_MS / 1000}\u00a0s, na psanou ${TYPED_TIME_MS / 1000}\u00a0s, u posledních 3 otázek polovinu.`)}
@@ -985,25 +985,40 @@
                 </div>
             </div>`;
     };
-    // Síň bossů: všichni bossové s emblémy (poražení barevně), boss týdne zvýrazněný. h.medal(id, earned, cls) = emblém z app.js
+    // Síň bossů (vejde se bez posouvání i na 360×640): nahoře větší karta bosse tohoto týdne (jméno, téma, povaha, stav a titul), pod ní
+    // mřížka všech bossů po čtyřech v pořadí soupisky (emblém a krátké jméno, boss týdne v rámečku). Poražení mají emblém barevně, ostatní
+    // šedě se zámkem; celé jméno, téma a stav má každá buňka v title a pro čtečku (sr-only). h.medal(id, earned, cls) = emblém z app.js
     const hallHtml = ({ week, emblems = {} }, h = {}) => {
-        const current = bossForWeek(week).id;
+        const current = bossForWeek(week);
         const count = BOSSES.filter(boss => emblems[boss.id]).length;
-        const row = (boss) => {
-            const have = Boolean(emblems[boss.id]);
+        const topicOf = (boss) => (h.topicTitle ? h.topicTitle(boss.topic) : boss.topic);
+        const have = (boss) => Boolean(emblems[boss.id]);
+        const stateOf = (boss) => {
             const when = typeof emblems[boss.id] === 'string' ? emblems[boss.id] : '';
-            const state = have ? (when ? `Poražen ${formatDay(when)}` : 'Poražen') : boss.id === current ? 'Boss tohoto týdne' : 'Zatím neporažen';
-            return `<li data-boss-hall="${esc(boss.id)}" data-have="${have}" class="flex min-w-0 items-center gap-2.5 rounded-2xl bg-white px-2 py-1.5 shadow-sm dark:bg-slate-800 ${boss.id === current ? 'ring-2 ring-rose-500' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}">
-                ${h.medal ? h.medal(badgeId(boss.id), have, 'h-10 w-10') : ''}
-                <span class="min-w-0 flex-1">
-                    <span class="block text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(boss.name)} <span class="font-bold text-slate-500 dark:text-slate-400">· ${esc(h.topicTitle ? h.topicTitle(boss.topic) : boss.topic)}</span></span>
-                    <span class="block text-[11.5px] font-bold leading-tight ${have ? 'text-emerald-700 dark:text-emerald-400' : boss.id === current ? 'text-rose-700 dark:text-rose-300' : 'text-slate-500 dark:text-slate-400'}">${esc(state)}${have ? ` · titul „${esc(boss.title)}“` : ''}</span>
-                </span>
+            if (have(boss)) return `${when ? `Poražen ${formatDay(when)}` : 'Poražen'} · titul „${boss.title}“`;
+            return boss.id === current.id ? 'Boss tohoto týdne' : 'Zatím neporažen';
+        };
+        const medal = (boss, cls) => (h.medal ? h.medal(badgeId(boss.id), have(boss), cls) : '');
+        const cell = (boss) => {
+            const label = `${boss.name} · ${topicOf(boss)}. ${stateOf(boss)}`;
+            return `<li data-boss-hall="${esc(boss.id)}" data-have="${have(boss)}" title="${esc(label)}" class="flex min-w-0 flex-col items-center gap-1 rounded-2xl bg-white px-0.5 pb-1.5 pt-2 shadow-sm short:pb-1 short:pt-1.5 dark:bg-slate-800 ${boss.id === current.id ? 'ring-2 ring-rose-500' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}">
+                ${medal(boss, 'h-11 w-11 short:h-10 short:w-10')}
+                <span aria-hidden="true" class="block w-full whitespace-nowrap text-center text-[11px] font-black leading-tight tracking-tight text-slate-800 dark:text-slate-100">${esc(boss.short || boss.name)}</span>
+                <span class="sr-only">${esc(label)}</span>
             </li>`;
         };
         return `<div data-boss-hall-list class="flex flex-col gap-2">
             <p class="text-[13px] leading-snug text-slate-600 dark:text-slate-300">Každý týden přijde jiný boss. Za výhru získáš jeho emblém do Alba a Vitríny a titul u jména. Máš <b class="text-slate-800 dark:text-slate-100">${count} z ${BOSSES.length}</b> emblémů.</p>
-            <ul class="flex flex-col gap-1">${BOSSES.map(row).join('')}</ul>
+            <div data-boss-hall-week="${esc(current.id)}" class="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-2 ring-rose-500 dark:bg-slate-800">
+                ${medal(current, 'h-14 w-14')}
+                <span class="min-w-0 flex-1">
+                    <span class="block text-[10.5px] font-black uppercase tracking-widest text-rose-700 dark:text-rose-300">Boss tohoto týdne</span>
+                    <span class="block wrap-anywhere text-[15px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(current.name)}</span>
+                    <span class="block text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">${esc(topicOf(current))} · ${esc(current.epithet)}</span>
+                    <span class="mt-0.5 block text-[11.5px] font-bold leading-tight ${have(current) ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}">${esc(have(current) ? stateOf(current) : `Za výhru titul „${current.title}“`)}</span>
+                </span>
+            </div>
+            <ul aria-label="Všichni bossové" class="grid grid-cols-4 gap-1">${BOSSES.map(cell).join('')}</ul>
         </div>`;
     };
 

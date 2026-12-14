@@ -1847,7 +1847,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             // Okno se ukáže samo: Všechna tvá území padla, Použít Ankh vzkříšení? Máš 2 ze 3
             await tab.waitForFunction(() => (document.getElementById('dialog-overlay') || { dataset: {} }).dataset.title === 'Ankh vzkříšení', null, { timeout: 15000 });
             const offer = await bodyText(tab, '#dialog-overlay');
-            assert.match(offer, /Všechna tvá území padla\.\s*Použít Ankh vzkříšení\? Vybereš si volné nebo neopevněné území \(ne domovský hrad\)[\s\S]*Na 60 s bude chráněné před útoky\. Domovské nebude\.\s*Máš 2 ze 3\.\s*Použít\s*Teď ne/);
+            assert.match(offer, /Všechna tvá území padla\.\s*Použít Ankh vzkříšení\? Vybereš si volné nebo neopevněné území \(ne domovský hrad\)[\s\S]*Na 60 s bude chráněné před útoky\. Domovské nebude\.\s*Máš 2 ze 3\.\s*Teď ne\s*Použít/, 'hlavní akce vpravo');
             assert.doesNotMatch(offer, /\b(přišel|přišla)\b/);
             assert.ok(await reviveDialogFits(tab, height), 'okno se vejde');
             await tab.waitForTimeout(350);
@@ -2271,7 +2271,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.keyboard.press('Escape');
         await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
         assert.equal((await tab.textContent('[data-cq-tab="mine"] [data-cq-invite-count]')).replace(/\s+/g, ' ').trim(), 'Pozvánky: 2');
-        assert.match((await tab.textContent(`[data-cq-invite="${created.id}"]`)).replace(/\s+/g, ' '), /Jana Nováková tě zve do hry Evropa · 3 dny · 1\/4 Přidat se Odmítnout/);
+        assert.match((await tab.textContent(`[data-cq-invite="${created.id}"]`)).replace(/\s+/g, ' '), /Jana Nováková tě zve do hry Evropa · 3 dny · 1\/4 Odmítnout Přidat se/, 'hlavní akce vpravo');
         assert.match((await tab.textContent(`[data-cq-invite="${uuid(3)}"]`)).replace(/\s+/g, ' '), /Eva Mistr tě zve do hry Asie · 1 den · 1\/3/);
         assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 }, 'Moje hry s pozvánkami se vejdou na 390×780');
         await shot(tab, 'moje-hry-pozvanky-390-dark');

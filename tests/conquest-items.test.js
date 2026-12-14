@@ -95,7 +95,7 @@ test('rozcestník a okno Pomůcky: zásoba, co dělají, jak je získat; ve hře
         assert.doesNotMatch(html, /\sstyle=/);
         assert.doesNotMatch(html, GENDERED);
     }
-    assert.match(C.extraConfirmHtml(state().items), /V tomto kole budeš mít o 1 tah víc\.[\s\S]*Máš 1 z 1\.[\s\S]*data-cq="extra-confirm"[\s\S]*data-cq="extra-cancel"/);
+    assert.match(C.extraConfirmHtml(state().items), /V tomto kole budeš mít o 1 tah víc\.[\s\S]*Máš 1 z 1\.[\s\S]*data-cq="extra-cancel"[\s\S]*data-cq="extra-confirm"/, 'hlavní akce vpravo: Zpět | Použít');
 });
 
 test('Tah navíc ve hře: nabídka v listu území a štítek na mapě, až tahy dojdou; „+1“ u počítadla a u tahů hráče; záznam v kronice', () => {

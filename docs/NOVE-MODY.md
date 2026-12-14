@@ -325,7 +325,7 @@ Hra více hráčů o území na mapě. Hráči si hry sami zakládají a přidá
 - **Pozvánky pro přátele** (schéma 24): ve formuláři Založit hru je vedle Barvy a znaku „Pozvat přátele“ (okno se seznamem přátel s obrázky,
   víc jich jde vybrat, „Pozvat (N)“); pozvánky odejdou hned po založení. V lobby hry je „Pozvat přátele“ (jen s volným místem) a pozvaní,
   kteří se ještě nepřidali, jsou zašedlí s „Pozváno“. Čekajících pozvánek je nejvýš tolik, kolik je volných míst; pozvat jde jen přijaté přátele.
-  Pozvaný vidí pozvánku na kartě Dobývání („Pozvánka od X“, Přidat se) a nahoře v Mých hrách (Přidat se / Odmítnout), dostane push
+  Pozvaný vidí pozvánku na kartě Dobývání („Pozvánka od X“, Přidat se) a nahoře v Mých hrách (Odmítnout / Přidat se), dostane push
   „Dobývání: X tě zve do hry“ (jednou za pozvánku, vypíná ho dlaždice Dobývání) a přidá se i do soukromé hry bez kódu.
 
 **Pravidla na mapě**
