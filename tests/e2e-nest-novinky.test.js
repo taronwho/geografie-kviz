@@ -174,6 +174,9 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.ok(await tab.$('[data-nest-cards] [data-need="voda"] .hn-card-art img[src$="/predmet-miska-vody.webp"]'), 'miska s vodou s vlastním obrázkem');
         await tab.click('[data-nest-cards] [data-kind="care"][data-need="voda"]');
         await bublina(tab, /^Tučňáci umí pít i slanou mořskou vodu/);
+        // Fakt zůstane, dokud ho hráč nezavře (křížek); naučená věta tvora pak má ve scéně místo
+        await tab.click('[data-nest-bublina] [data-bublina-close]');
+        await tab.waitForSelector('[data-nest-bublina]', { state: 'detached' });
         assert.equal(await feathers(tab), before + 1);
         await tab.waitForSelector('[data-action="nest-tab"][data-tab="voda"][data-done="1"]');
         assert.equal(await tab.textContent('[data-nest-count]'), '1/5');

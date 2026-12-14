@@ -34,8 +34,9 @@
     const NEXT_SVG = '<svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
     // Text na části, které se vejdou (fits(text) = vejde se do bubliny): plné části po slovech, ať jich není zbytečně moc; když část
-    // přeteče a končí v ní věta, zbytek za koncem věty (nejvýš TAIL slov části) jde až do další části, ať část končí celou větou
-    const TAIL = 0.4;
+    // přeteče a končí v ní věta, zbytek za koncem věty (nejvýš polovina slov části) jde až do další části, ať část končí celou
+    // větou (a další část nezačne dvěma osamělými slovy)
+    const TAIL = 0.5;
     const sentences = (text) => String(text || '').trim().split(/(?<=[.!?])\s+(?=[„"(A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/u).filter(Boolean);
     const pages = (text, fits) => {
         const words = [];
@@ -61,6 +62,13 @@
             }
         }
         if (page.length) out.push(join(page));
+        // Dlouhá věta přes dvě části: osamělý konec (pár slov) dorovná slovy z konce předchozí části
+        if (out.length > 1) {
+            const prev = out[out.length - 2].split(' ');
+            const last = out[out.length - 1].split(' ');
+            while (last.length < 4 && prev.length > 4 && !/[.!?]$/.test(prev[prev.length - 1]) && fits([prev[prev.length - 1], ...last].join(' '))) last.unshift(prev.pop());
+            out.splice(-2, 2, prev.join(' '), last.join(' '));
+        }
         return out;
     };
     // Doba čtení bubliny, která zmizí sama (asi 60 ms na znak, 4–12 s), a bublinky u karty (2,6–5 s)

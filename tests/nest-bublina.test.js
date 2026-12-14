@@ -33,6 +33,9 @@ test('části: krátký text celý, delší po plných částech, které končí
     // Plné části: ne víc, než je potřeba (každá dvojice sousedních částí by se do jedné nevešla)
     const parts = Bublina.pages(fact, upTo(110));
     for (let i = 1; i < parts.length; i++) assert.ok(`${parts[i - 1]} ${parts[i]}`.length > 110, 'části nejsou zbytečně krátké');
+    // Dlouhá věta přes dvě části: konec nezůstane osamělý (dvě slova), dorovná se slovy z předchozí části
+    const tail = Bublina.pages(fact, upTo(110));
+    assert.ok(tail[tail.length - 1].split(' ').length >= 4, tail.join(' | '));
     // Konec věty: dvě věty, které se vejdou jen každá zvlášť, jdou do dvou částí přesně po větách
     assert.deepEqual(Bublina.pages('Krátká první věta tady. Druhá věta je tu taky.', upTo(30)), ['Krátká první věta tady.', 'Druhá věta je tu taky.']);
 });

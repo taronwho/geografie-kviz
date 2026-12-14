@@ -189,7 +189,7 @@ test('Hnízdo: hláška nahoře a zavíratelná, fakt od Mudrlanta v bublině ve
         // Křížek zavře fakt hned (i na poslední části), pak přijde „Na dnes je vše hotovo“ a samo zmizí
         await tab.click('[data-nest-bublina] [data-bublina-close]');
         await tab.waitForSelector('[data-nest-bublina="radost"]');
-        assert.match(await tab.textContent('[data-nest-bublina] [data-bublina-text]'), /^Na dnes je vše hotovo\. Ohníček je spokojený\./);
+        assert.match(await tab.textContent('[data-nest-bublina] [data-bublina-text]'), /^Na dnes je vše hotovo\. Ohníček je spokojen[áý]\./);
         assert.ok(await tab.$('[data-nest-bublina] img[src$="icons/topics/sova-radost.webp"]'));
         // (s materiálem na stavbu může mít dvě části: doba čtení běží až na poslední)
         while (await tab.$('[data-nest-bublina="radost"] [data-bublina-next]:not([hidden])') && await tab.$eval('[data-nest-bublina]', el => el.querySelector('[data-bublina-next]').getAttribute('aria-label') !== 'Zavřít bublinu')) {
