@@ -746,12 +746,12 @@
             if (places.length < 2 || Nest.builtNests(state).length < 2) return '';
             return `<span data-place-dots aria-hidden="true" class="hn-dots pointer-events-none absolute ${raised ? 'bottom-[3.6rem]' : 'bottom-3.5'} left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2 py-1">${places.map(p => `<span class="hn-dot${p === place ? ' hn-dot-on' : ''} block rounded-full"></span>`).join('')}</span>`;
         };
-        // Cedulka Stavba (oddíl 25) v hnízdě v dubu pod cedulkou míst: kolik je hotovo a zlatá tečka, když jde postavit další etapu
+        // Cedulka Stavba (oddíl 25) v hnízdě v dubu pod cedulkou míst: kolik je hotovo a zlatá tečka, když jde postavit další krok
         // (dole uprostřed mezi Sovím lesem a Víc: v rozích nahoře visí ozdoby a cedulka míst)
         const buildPlaque = (state, place) => {
             if (place !== 'nest' || !Nest.building(state)) return '';
             const b = Nest.buildInfo(state, today());
-            return `<button type="button" data-action="nest-build" aria-label="${esc(`Stavba hnízda ${b.info.where}: hotovo ${b.pct} %${b.can ? ', další etapa jde postavit' : ''}`)}" class="hn-plaque absolute bottom-2 left-1/2 z-10 flex min-h-[2.75rem] -translate-x-1/2 items-center gap-1 rounded-xl pl-1 pr-2 text-[12.5px] font-black">${img(`${ART}/predmet-vetvicky.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain')}<span class="tabular-nums">${b.pct} %</span>${b.can ? '<span aria-hidden="true" data-build-ready class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
+            return `<button type="button" data-action="nest-build" aria-label="${esc(`Stavba hnízda ${b.info.where}: hotovo ${b.pct} %${b.can ? ', další krok jde postavit' : ''}`)}" class="hn-plaque absolute bottom-2 left-1/2 z-10 flex min-h-[2.75rem] -translate-x-1/2 items-center gap-1 rounded-xl pl-1 pr-2 text-[12.5px] font-black">${img(`${ART}/predmet-vetvicky.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain')}<span class="tabular-nums">${b.pct} %</span>${b.can ? '<span aria-hidden="true" data-build-ready class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
         };
         const owlStage = (state, v, place = 'nest') => {
             const c = v.c;

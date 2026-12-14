@@ -260,7 +260,7 @@
         { id: 'hnizdo-strazce', icon: 'shield-check', after: 13, title: 'Strážce hnízda', text: 'V Sovím lese klepni na dospělého tvora a v jeho profilu zvol Za strážce. Občas přinese mláděti dárek, třeba žížalky nebo dečku. Čím víc má Pouta, tím častěji. Vybrat jde i ve Víc.',
             ready: (u) => num(u.nestForest) >= 1, used: () => false },
         // Další hnízda ze stavby (nest.js buildStage, docs/SOVICKA.md oddíl 25): kdo Hnízdo má a ještě je co stavět
-        { id: 'hnizdo-stavba', icon: 'hammer', after: 7, title: 'Stavba dalších hnízd', text: 'Za hraní a péči sbíráš větvičky, mech a chomáčky vlny. Z nich postavíš po třech etapách hnízdo v lípě u potoka a pak ve skalním výklenku. V každém hnízdě může růst jeden tvor, takže vychováš víc tvorů naráz. Stavbu najdeš na cedulce v Hnízdě.',
+        { id: 'hnizdo-stavba', icon: 'hammer', after: 7, title: 'Stavba dalších hnízd', text: 'Za hraní a péči sbíráš větvičky, mech a chomáčky vlny. Z nich postavíš po šesti krocích hnízdo v lípě u potoka a pak ve skalním výklenku. V každém hnízdě může růst jeden tvor, takže vychováš víc tvorů naráz. Stavbu najdeš na cedulce v Hnízdě.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Karty tvorů (oddíl 24, nest-cards.js): kdo má v lese aspoň jednoho dospělého
         { id: 'hnizdo-karty', icon: 'layers', after: 14, title: 'Styly karet', text: 'Když tvor dospěje, dostane sběratelskou kartu. Karta může mít jeden z mnoha stylů, některé jsou vzácnější, ty Mega vzácné padají jen výjimečně. Za peříčka a splněný úkol ji můžeš vyleštit na vzácnější styl.',

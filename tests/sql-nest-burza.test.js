@@ -273,4 +273,28 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         denied(as(id(7), `select nest_market_bid('${y2.id}', 10)`), /volné hnízdo/);
         denied(as(id(2), `select nest_market_bid('${y2.id}', 10)`), /volné hnízdo/);
     });
+
+    await t.test('stavba po šesti krocích (blok 70): zůstatek odečte poloviční klíč jen bez hraničního, stejně jako aplikace; hnízdo stojí s hraničními klíči', () => {
+        const start = { vetvicky: 300, mech: 200, vlna: 100 };
+        const cases = [
+            {},
+            { 'lipa|1a': '2026-12-01' },
+            { 'lipa|1a': '2026-12-01', 'lipa|1': '2026-12-02' },
+            { 'lipa|1': '2026-12-02', 'lipa|2a': '2026-12-03' },
+            { 'lipa|1a': '2026-12-01', 'lipa|1': '2026-12-01', 'lipa|2a': '2026-12-02', 'lipa|2': '2026-12-02', 'lipa|3a': '2026-12-03', 'lipa|3': '2026-12-03', 'skala|1a': '2026-12-04' },
+            { 'lipa|1': '2026-12-01', 'lipa|2': '2026-12-02', 'lipa|3': '2026-12-03', 'skala|1': '2026-12-04', 'skala|2a': '2026-12-05' }
+        ];
+        for (const bd of cases) {
+            nest(id(8), { base: { f: 0, i: start }, c: {}, bd });
+            const state = Nest.parse({ v: Nest.VERSION, seed: 's', start: '2026-10-01', offer: { n: 0, next: '' }, c: {}, x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: start, better: '' }, me: 'd', play: { d: '', n: 0 }, bd });
+            const app = Nest.balance(state).items;
+            const server = wallet(id(8)).i;
+            for (const mat of Nest.MATERIALS) assert.equal(server[mat] || 0, app[mat] || 0, `${Object.keys(bd)}: ${mat}`);
+        }
+        // Poloviční klíč bez hraničního hnízdo nepostaví: dub obsazený, lípa rozestavěná = žádné volné hnízdo
+        nest(id(8), { base: { f: 0, i: start }, c: { doma: youngOwl('sycek', { w: 'nest' }) }, bd: { 'lipa|1': '2026-12-01', 'lipa|2': '2026-12-02', 'lipa|3a': '2026-12-03' } });
+        assert.equal(q(`select nest_market_house('${id(8)}', 'sycek')`), 'f');
+        nest(id(8), { base: { f: 0, i: start }, c: { doma: youngOwl('sycek', { w: 'nest' }) }, bd: { 'lipa|1': '2026-12-01', 'lipa|2': '2026-12-02', 'lipa|3a': '2026-12-03', 'lipa|3': '2026-12-04' } });
+        assert.equal(q(`select nest_market_house('${id(8)}', 'sycek')`), 't');
+    });
 });
