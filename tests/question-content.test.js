@@ -241,6 +241,20 @@ test('technika: název výrobku napsaný na fotce otázky (Nintendo GAME BOY, Sp
     }
 });
 
+test('literatura: tištěný popisek rytiny s názvem hry (SHAKSPEARE. Winter’s Tale) je na fotce zakrytý', () => {
+    // Drobné skloněné písmo popisku OCR nepřečte: ruční zakrytí spodního pruhu (scripts/photo-masks-manual.json). Tajemná otázka
+    // ukazuje ostrou fotku jen se zakrytím z data/photo-masks.json (hlášení hráče 14. 12. 2026)
+    const photoMasks = JSON.parse(fs.readFileSync(path.join(P.ROOT, 'data', 'photo-masks.json'), 'utf8'));
+    const manual = JSON.parse(fs.readFileSync(path.join(P.ROOT, 'scripts', 'photo-masks-manual.json'), 'utf8'));
+    const ctx = P.loadContext('literatura');
+    const item = ctx.items.find(other => other.n === 'Zimní pohádka');
+    assert.equal(item && item.im, "John Opie - Winter's Tale, Act II. Scene III.jpg");
+    assert.ok(manual[item.im], 'ruční zakrytí');
+    assert.deepEqual(photoMasks[item.im], manual[item.im], 'zakrytí v data/photo-masks.json');
+    const [x, y, w, h] = manual[item.im][0];
+    assert.ok(x === 0 && w === 1 && y <= 0.91 && y + h >= 0.999, 'celý spodní pruh s popiskem');
+});
+
 test('popis: přídavné jméno s c → č prozradí název (cykloadice – cykloadiční), Hradec – Hradčany ne', () => {
     assert.equal(core.censorName('1,3-dipolární cykloadiční reakce.', 'Azido-alkynová Huisgenova cykloadice'), '1,3-dipolární [***] reakce.');
     assert.equal(core.censorName('Hradčany a Hradec.', 'Hradec Králové'), 'Hradčany a [***].');
