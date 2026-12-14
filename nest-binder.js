@@ -9,13 +9,15 @@
 // Výkon: malé karty se kreslí líně jen pro viditelný list (pak tiše další list), jejich bitmapy (WebP) zůstávají v mezipaměti.
 // Žádné inline styly v HTML (CSP): rozměry přes style.setProperty. Čisté části (rozvržení, HTML) jdou otestovat v Node bez DOMu.
 (function (root, factory) {
-    const api = factory(root);
+    // Stav modulu (mezipaměť malých karet) je jeden pro všechny podoby z create, ať se karta nekreslí pro každou znovu
+    const shared = { cache: new Map(), pruned: false };
+    const api = factory(root, null, shared);
     // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda (zvětšená karta: Do alba, Karta); jediná kopie jejich tříd je v nest-ui.js.
     // Album, karty z balíčku a karta v Burze berou tuto podobu z nest-ui.js (withButtons), bez create jsou tlačítka bez tříd
-    api.create = (ctx) => factory(root, ctx);
+    api.create = (ctx) => factory(root, ctx, shared);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestBinder = api;
-})(typeof self !== 'undefined' ? self : this, (root, ctx) => {
+})(typeof self !== 'undefined' ? self : this, (root, ctx, shared) => {
     'use strict';
     const { BTN = '', BTN_SOFT = '' } = ctx || {};
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -121,7 +123,7 @@
 
     // ----- Mezipaměť malých karet (WebP bitmapy, sdílená mezi otevřeními alba; nejstarší se uvolní) -----
     const CACHE_MAX = 160;
-    const cache = new Map();
+    const { cache } = shared;
     const remember = (key, url) => {
         cache.set(key, url);
         while (cache.size > CACHE_MAX) {
@@ -138,10 +140,9 @@
     const storeName = (kind) => `mudrlant-album-${kind}-v${STORE_V}`;
     const storeUrl = (key) => `${(root.location && root.location.origin) || ''}/__album/${encodeURIComponent(key)}`;
     // Mezipaměti starších verzí kreslení (jiné STORE_V) se smažou jednou za spuštění; service worker je při nové verzi aplikace nechává
-    let pruned = false;
     const pruneOld = () => {
-        if (pruned) return;
-        pruned = true;
+        if (shared.pruned) return;
+        shared.pruned = true;
         root.caches.keys().then(names => Promise.all(names.filter(n => /^mudrlant-album-/.test(n) && !n.endsWith(`-v${STORE_V}`)).map(n => root.caches.delete(n)))).catch(() => {});
     };
     const openStore = (kind) => {

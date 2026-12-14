@@ -3,12 +3,14 @@
 // a jemný třpyt třpytivých barev. Odděleně od nest-ui.js, ať se dá snadno slučovat se změnami obrazovek.
 // Bez inline stylů (CSP style-src 'self'): barva vzorku přes data-fx-color (nest-ui.js tint), třpyt a siluety jsou třídy v src/input.css.
 (function (root, factory) {
-    const api = factory(root);
+    // Stav modulu (hlídání jiskřiček mimo obrazovku) je jeden pro všechny podoby z create
+    const shared = { watcher: null, watched: new Set() };
+    const api = factory(root, null, shared);
     // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda; jediná kopie jejich tříd je v nest-ui.js (bez create tlačítka bez tříd)
-    api.create = (ctx) => factory(root, ctx);
+    api.create = (ctx) => factory(root, ctx, shared);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestAlbum = api;
-})(typeof self !== 'undefined' ? self : this, (root, ctx) => {
+})(typeof self !== 'undefined' ? self : this, (root, ctx, shared) => {
     'use strict';
     // Hlavní a měkké tlačítko Hnízda dodá nest-ui.js přes create(ctx) (formulář alba, Přidat do alba a Vyjmout z alba u vyjmuté karty)
     const { BTN = '', BTN_SOFT = '' } = ctx || {};
@@ -41,11 +43,11 @@
         return `<span data-nest-sparkler="${esc(sp)}" class="hn-prsk hn-prsk-${esc(sp)}${small ? ' hn-prsk-sm' : ''} pointer-events-none absolute" aria-hidden="true"><span class="hn-prsk-glow absolute"></span>${rays}</span>`;
     };
     // Jiskřičky mimo obrazovku stojí (třída hn-prsk-off pozastaví animace): nest-ui.js tint() po každém vykreslení předá nové prvky
-    let watcher = null;
-    const watched = new Set();
+    const { watched } = shared;
     const watchSparklers = (scope) => {
         if (!scope || !scope.querySelectorAll || !root.IntersectionObserver) return;
-        if (!watcher) watcher = new root.IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('hn-prsk-off', !entry.isIntersecting)));
+        if (!shared.watcher) shared.watcher = new root.IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('hn-prsk-off', !entry.isIntersecting)));
+        const { watcher } = shared;
         // Prvky, které z obrazovky zmizely (nové vykreslení), už se nehlídají
         watched.forEach(el => { if (!el.isConnected) { watcher.unobserve(el); watched.delete(el); } });
         scope.querySelectorAll('[data-nest-sparkler]').forEach(el => { if (!watched.has(el)) { watched.add(el); watcher.observe(el); } });

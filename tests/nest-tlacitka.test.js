@@ -16,7 +16,7 @@ test('tlačítka Hnízda: jediná kopie tříd v nest-ui.js', () => {
     for (const [file, global] of Object.entries(PARTS)) {
         const src = read(file);
         assert.doesNotMatch(src, /const BTN(_SOFT)? = '/, `${file} nemá vlastní kopii tříd`);
-        assert.match(src, /api\.create = \(ctx\) => factory\(root, ctx\)/, `${file} má create(ctx)`);
+        assert.match(src, /api\.create = \(ctx\) => factory\(root, ctx(, shared)?\)/, `${file} má create(ctx)`);
         assert.ok(ui.includes(`withButtons(typeof module === 'object' && module.exports ? require('./${file}') : root.${global})`), `nest-ui.js předá tlačítka do ${file}`);
     }
 });
@@ -46,6 +46,8 @@ test('tlačítka Hnízda: album a zvětšená karta s třídami z nest-ui.js', (
     const zoom = Binder.zoomHtml({ key: 'a', label: 'A', tier: 'zakladni' }, 'Karta');
     assert.match(zoom, /data-zoom-close data-x-back class="tlacitko-mekke"/);
     assert.match(zoom, /data-zoom-open class="tlacitko-hlavni"/);
+    // Podoba z create sdílí stav modulu: mezipaměť malých karet je jedna (e2e-nest-album čte window.MudrlantNestBinder.cache)
+    assert.equal(Binder.cache, require('../nest-binder.js').cache);
     // Karta v Burze zvětšuje přes Binder z nest-ui.js (s třídami tlačítek), ne přes vlastní kopii bez nich
     assert.match(read('nest-burza-karta-ui.js'), /const Binder = ctx\.Binder \|\|/);
     assert.match(read('nest-ui.js'), /BurzaKarta\.create\(\{ Binder, /);
