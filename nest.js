@@ -1148,7 +1148,9 @@
         : isOwlSp(sp) ? ['puvodni', ...formsOf(sp), 'mesicni'] : hasColors(sp) ? COLOR_IDS.filter(id => !COLORS[id].owl && colorReady(id, sp)) : ['puvodni']);
     // Barva dospělého předem zvolená u vejce či mladého tvora (dárek a nabídka od Mudrlanta, oddíl 34b): přebije losování i pamlsky,
     // ukáže se ale až v dospělosti (album, karta a vzácnost karty ji do té doby neznají, nádech od mláděte k ní míří). '' = žádná
-    const presetCol = (c) => (c && c.col && has(COLORS, c.col) && !isAdult(c) && hasColors(c.sp || (EGG_SHAPES[c.eg && c.eg.s] || {}).sp) ? c.col : '');
+    // Bere i surový obsah dárku či nabídky (payload.c bez seznamů grown a boost), proto se fáze počítá z doplněné kopie
+    const presetCol = (c) => (c && c.col && has(COLORS, c.col) && hasColors(c.sp || (EGG_SHAPES[c.eg && c.eg.s] || {}).sp)
+        && !isAdult({ ...c, gn: Number(c.gn) || 0, grown: Array.isArray(c.grown) ? c.grown : [], boost: Array.isArray(c.boost) ? c.boost : [] }) ? c.col : '');
     // Pamlsek, který barvu tvora opravdu postrčí: super tvorovi každý barevný, sově jen ten, který táhne k některé její formě
     const treatWorks = (itemId, sp) => {
         const item = ITEMS[itemId];

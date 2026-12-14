@@ -157,6 +157,9 @@ test('barva dospělého předem: skládačka, úprava, vejce i mladý ji donesou
     const young = Nest.mudrlantBuild({ kind: 'mlady', sp: 'dracek', phase: 2, ac: 'rubinova' }, DAY);
     assert.equal(Nest.mudrlantForm('mlady', young.payload).form.ac, 'rubinova');
     assert.deepEqual(Nest.mudrlantBuild(Nest.mudrlantForm('mlady', young.payload).form, DAY), young);
+    // Náhled v okně Od Mudrlanta a na Burze čte surový obsah (bez seznamů grown a boost): barva se ukáže, nic nespadne
+    assert.deepEqual([Nest.presetCol(young.payload.c), Nest.presetCol(egg.payload.c), Nest.presetCol(Nest.mudrlantBuild({ kind: 'mlady', sp: 'fenix', phase: 4, ac: 'rubinova' }, DAY).payload.c)], ['rubinova', 'mechova', 'rubinova']);
+    assert.equal(Nest.presetCol(Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'mesicni' }, DAY).payload.c), '', 'dospělý nemá barvu předem');
     // Dárek: vejce ve skladu s barvou, kterou zatím nikde neukazuje
     const got = Nest.giftRowIn(player(), system('egg', egg.payload), DAY, NOW);
     assert.ok(got.ok, got.reason);
