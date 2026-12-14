@@ -2530,7 +2530,10 @@
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
     };
+    // Nebezpečná tlačítka: DANGER_BUTTON = první krok, o který jde něco ztratit (Smazat účet a data, Ukončit hru), DANGER_CONFIRM =
+    // potvrzení, které nejde vrátit (Ano, smazat navždy); Hnízdo má totéž ve své velikosti (nest-ui.js BTN_DANGER)
     const DANGER_BUTTON = 'flex w-full items-center justify-center gap-2 rounded-2xl btn-3d-light bg-white px-4 py-3 text-base font-bold text-rose-700 dark:bg-slate-800 dark:text-rose-400';
+    const DANGER_CONFIRM = 'flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-rose-700 px-4 py-3 text-base font-black text-white disabled:opacity-50';
     // Okno Moje data a soukromí (Nastavení → Moje data): odkazy, export a smazání účtu s potvrzením
     const openPrivacy = (note = '', focusSelector = null) => {
         if (!Social || !signedUser()) return;
@@ -2543,7 +2546,7 @@
                 <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí. Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" data-delete-cancel ${busy ? 'disabled' : ''} class="${SECONDARY_BUTTON} !py-2 text-sm">Zrušit</button>
-                    <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-rose-700 px-3 py-2 text-sm font-black text-white disabled:opacity-50">${busy ? 'Mažu…' : 'Ano, smazat navždy'}</button>
+                    <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="${DANGER_CONFIRM} !px-3 !py-2 !text-sm">${busy ? 'Mažu…' : 'Ano, smazat navždy'}</button>
                 </div>
             </div>` : `
             <div class="mt-3 grid gap-2">
@@ -8092,7 +8095,7 @@
                 <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(title)} se nedohraje a výsledek se nezapíše.</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" data-leave-mode="stay" data-autofocus class="${SECONDARY_BUTTON}">Hrát dál</button>
-                    <button type="button" data-leave-mode="go" class="${PRIMARY_BUTTON}">Ukončit</button>
+                    <button type="button" data-leave-mode="go" class="${DANGER_BUTTON}">Ukončit</button>
                 </div>
             </div>`, { onClick: (event) => {
             const pick = event.target.closest('[data-leave-mode]');
