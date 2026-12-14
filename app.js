@@ -460,25 +460,69 @@
     }).observe(document.body, { childList: true });
 
     const toastLife = (message) => Math.min(12000, Math.max(2500, 1500 + String(message || '').length * 60));
+    // Obecná hláška (14. 12. 2026, hráč: „nejdou zavřít a zavazí přesně těm ikonám“): vždy nahoře pod bezpečnou oblastí displeje,
+    // ať nezakryje spodní ovládání (tlačítko Další, spodní lištu, lištu péče v Hnízdě); nad otevřenými okny (z-[75] nad překryvy).
+    // Kompaktní karta, zavře ji klepnutí kamkoli na ni, křížek i švihnutí nahoru. Skrytá má .opacity-0 a klepnutí nezachytí
+    // (src/input.css .app-toast: poloha, šířka, sjetí shora jen bez prefers-reduced-motion). textContent hlášky = text zprávy.
+    const hideToast = () => {
+        clearTimeout(showToast.timer);
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.style.removeProperty('--toast-dy');
+        toast.classList.add('opacity-0');
+    };
+    const toastSwipe = (toast) => {
+        let start = null;
+        toast.addEventListener('pointerdown', (event) => {
+            start = { y: event.clientY, id: event.pointerId };
+            // (prst smí při švihnutí z hlášky sjet, tahání dál patří jí)
+            try { toast.setPointerCapture(event.pointerId); } catch (e) { /* bez zachycení */ }
+        });
+        toast.addEventListener('pointermove', (event) => {
+            if (!start || event.pointerId !== start.id) return;
+            toast.classList.add('app-toast-drag');
+            toast.style.setProperty('--toast-dy', `${Math.min(0, event.clientY - start.y)}px`);
+        });
+        const end = (event) => {
+            if (!start || event.pointerId !== start.id) return;
+            const dy = event.clientY - start.y;
+            start = null;
+            toast.classList.remove('app-toast-drag');
+            if (dy < -24) hideToast();
+            else toast.style.removeProperty('--toast-dy');
+        };
+        toast.addEventListener('pointerup', end);
+        toast.addEventListener('pointercancel', end);
+    };
     const showToast = (message) => {
         let toast = document.getElementById('toast');
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'toast';
             toast.setAttribute('role', 'status');
-            // Nad přilepeným tlačítkem Další a bez zachytávání klepnutí, ať ho nezakryje; nad okny (Nastavení), ať je hláška vidět i v nich
-            toast.className = 'pointer-events-none fixed bottom-24 left-1/2 z-[70] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white opacity-0 shadow-lg transition-opacity duration-300 dark:bg-white dark:text-slate-900';
+            toast.className = 'app-toast fixed inset-x-0 z-[75] mx-auto flex w-max cursor-pointer select-none items-start gap-0.5 rounded-2xl bg-white py-1 pl-3.5 pr-1 text-left text-sm font-semibold leading-snug text-slate-800 opacity-0 shadow-xl shadow-slate-900/20 ring-1 ring-slate-900/10 dark:bg-slate-800 dark:text-slate-50 dark:shadow-black/50 dark:ring-white/15';
+            const text = document.createElement('p');
+            text.dataset.toastText = '';
+            text.className = 'min-w-0 flex-1 py-1.5';
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.dataset.toastClose = '';
+            close.setAttribute('aria-label', 'Zavřít hlášku');
+            close.className = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200';
+            close.innerHTML = '<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+            toast.append(text, close);
+            toast.addEventListener('click', hideToast);
+            toastSwipe(toast);
             document.body.appendChild(toast);
+            // (skrytý stav se spočítá dřív, než se hláška ukáže, ať první hláška taky sjede shora)
+            toast.getBoundingClientRect();
         }
-        toast.textContent = message;
-        // V otevřeném okně (Nastavení, dialog) nahoře, ať nezakryje řádek, u kterého se výsledek právě ukázal
-        const inWindow = Boolean(document.getElementById('settings-overlay') || document.getElementById('dialog-overlay'));
-        toast.classList.toggle('bottom-24', !inWindow);
-        toast.classList.toggle('top-4', inWindow);
+        toast.querySelector('[data-toast-text]').textContent = message;
+        toast.style.removeProperty('--toast-dy');
         toast.classList.remove('opacity-0');
         clearTimeout(showToast.timer);
-        // Krátká věta 2,5 s, delší text (fakt od Mudrlanta, novinky) déle podle délky, asi 60 ms na znak, nejvýš 12 s
-        showToast.timer = setTimeout(() => toast.classList.add('opacity-0'), toastLife(message));
+        // Krátká věta 2,5 s, delší text (novinky, zprávy strážce) déle podle délky, asi 60 ms na znak, nejvýš 12 s
+        showToast.timer = setTimeout(hideToast, toastLife(message));
     };
 
     // --- Data: témata, tabulka států a obrysy států (vlastní soubory, service worker je drží i bez internetu) ---

@@ -14,7 +14,7 @@
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render
+            learnFromQuiz, load, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -156,17 +156,18 @@
             if (result.fav) setTimeout(() => favJoy(), calm() ? 0 : 700);
             const doneNote = list && list.list.total && list.list.done === list.list.total
                 ? `${list.c.hatched ? (Nest.isCreatureSp(list.c.sp) ? `Na dnes je vše hotovo. ${list.name} je ${fem(list.c, 'spokojená', 'spokojený')}.` : 'Na dnes je vše hotovo. Sovička je spokojená.') : 'Vejce je na dnes v teple.'}${matsNote(result.mats)}` : '';
-            // Objev: okno až po animaci péče a přeletu peříček; fakt o barevném pamlsku a hláška „vše hotovo“ přijdou po jeho zavření
+            // Objev: okno až po animaci péče a přeletu peříček; fakt o barevném pamlsku a „vše hotovo“ přijdou po jeho zavření
+            // Fakt a „vše hotovo“ řekne Mudrlant v bublině nahoře ve scéně (nest-bublina-ui.js, oddíl 48): fakt zůstane do zavření,
+            // „vše hotovo“ zmizí samo po době čtení; bublina sama počká na zavřené okno Objev a zprávy jdou jedna po druhé
             // Fakt od Mudrlanta jen poprvé pro každý druh věci (factOnce); pak je popis věci v Zásobě (klepnutí na věc)
             const sp = list ? list.c.sp : '';
             // Barevný pamlsek se započítal do barvy: Mudrlant přidá fakt (plameňáci, karotenoidy)
             const treatText = result.treat ? factOnce(itemId, sp, Nest.treatFact(itemId, sp)) : '';
             // Miska s vodou (od verze 6 základní potřeba): u druhů se zvláštní vodou fakt od Mudrlanta
             const waterText = need === 'voda' && list && !(list.list.done === list.list.total) ? factOnce('voda', sp, Nest.waterOf(sp).fact) : '';
-            if (result.found && list) { openFound(list.id, itemId, need); if (treatText) toast(`Mudrlant: ${treatText}`); if (doneNote) toast(doneNote); }
-            else if (treatText) toast(`Mudrlant: ${treatText}`);
-            else if (waterText) toast(`Mudrlant: ${waterText}`);
-            else if (doneNote) toast(doneNote);
+            if (result.found && list) openFound(list.id, itemId, need);
+            if (treatText || waterText) say(treatText || waterText);
+            if (doneNote) say(doneNote, { art: 'radost', life: true });
         };
         // Materiál na stavbu za hotovou péči (oddíl 25), jednou denně
         const matsNote = (mats) => (mats && Object.keys(mats).length ? ` Na stavbu hnízda: ${Object.entries(mats).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`).join(', ')}.` : '');
@@ -376,7 +377,8 @@
             setTimeout(() => {
                 const wrap = root();
                 // Jen když je hráč pořád u téhož tvora (Hnízdo, nebo krmítko); obrazovka se mezitím smí překreslit
-                if (!wrap || wrap.dataset.nestScreen !== place || here() !== place || !text) return;
+                // (ani když ve scéně mluví Mudrlant, nest-bublina-ui.js)
+                if (!wrap || wrap.dataset.nestScreen !== place || here() !== place || !text || wrap.querySelector('[data-nest-bublina]')) return;
                 const fx = wrap.querySelector('[data-nest-fx]');
                 if (!fx) return;
                 fx.querySelectorAll('[data-nest-say]').forEach(el => el.remove());

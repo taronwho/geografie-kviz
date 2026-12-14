@@ -82,6 +82,8 @@
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
     const ZpetUi = typeof module === 'object' && module.exports ? require('./nest-zpet-ui.js') : root.MudrlantNestZpetUi;
+    // Bubliny místo hlášek dole: Mudrlant ve scéně a důvod u karty, která teď nejde (nest-bublina-ui.js, docs/sovicka/48-bubliny-a-hlasky.md)
+    const BublinaUi = typeof module === 'object' && module.exports ? require('./nest-bublina-ui.js') : root.MudrlantNestBublinaUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -502,6 +504,8 @@
         // Krátké hlášky Hnízda. Když čeká nebo je otevřené okno Objev (openFound), počkají, až ho hráč zavře, ať ho nic nepřebije
         let foundWait = null; // { queue: [hlášky] }
         const toast = (text) => { if (foundWait) foundWait.queue.push(text); else deps.showToast(text); };
+        // Bublina Mudrlanta ve scéně (fakt, vše hotovo, tip) počká na zavřené okno a proměnu tvora; bublinka u karty (nest-bublina-ui.js)
+        const bublina = BublinaUi.create({ calm, here, root: () => root(), hold: () => busy || Boolean(foundWait) || Boolean(typeof document !== 'undefined' && document.getElementById('dialog-overlay')) });
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
         const sound = (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } };
@@ -702,6 +706,7 @@
             // Proměna tvora běží dřív než okno dospělosti a odhalení karty (busy je odloží, startMorph je pak ukáže)
             startMorph(wrap);
             showEvents();
+            if (isHome(name)) bublina.redraw();
             // Oddíl 37: host v hnízdě (sám odletí), nový pár v lese, novinka o vejci od páru či adopci
             par.afterPaint(name);
             // Oddíl 24: nová karta (dospělost, milník) se odhalí, když není otevřené jiné okno
@@ -1057,12 +1062,14 @@
         // Klepnutí na kartu (záloha přetažení): stejné akce jako puštění na tvora
         const useCard = (button) => {
             if (button.hasAttribute('data-card-how')) {
-                deps.showToast(button.dataset.why || '');
+                bublina.say(button.dataset.why || '');
                 const seen = Nest.seeHint(load(), 'posilovace', today());
                 if (seen.ok) { save(seen.state); showTab(invTab || 'posily'); }
                 return;
             }
-            if (button.dataset.ready === '0') { deps.showToast(button.dataset.why || 'Teď to nejde.'); return; }
+            // Karta, která teď nejde (i karta strážce v Náladě): důvod v bublince u ní; tučňák v zimě (karta bez potřeby) je
+            // zajímavost, tu řekne Mudrlant ve scéně
+            if (button.dataset.ready === '0') { if (button.dataset.kind === 'info' && !button.dataset.need) bublina.say(button.dataset.why || ''); else bublina.card(button, button.dataset.why || 'Teď to nejde.'); return; }
             const kind = button.dataset.kind;
             const item = button.dataset.item || null;
             if (kind === 'care') doCare(button.dataset.need, item);
@@ -1227,7 +1234,7 @@
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost,
+            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), render: (...args) => render(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },
@@ -1529,7 +1536,7 @@
             render();
             entryMarketSync();
         };
-        const leave = () => { pruvodce.finish(); ohlaseni.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         // Zpět (šipka v hlavičce, Zpět v telefonu): o jeden krok; v lese nejdřív zruší stěhování, pak výběr tvora (kartička dole)
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest' && forestPick && deps.appContent.querySelector('[data-forest-card]')) { forestPick = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });

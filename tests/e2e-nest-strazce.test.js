@@ -154,7 +154,9 @@ test('Hnízdo oddíl 47: statečný a hravý strážce, hravé sovy v lese', { s
             assert.match(await card.textContent(), /Šiška/);
             assert.ok(await tab.$('[data-nest-inv] [data-action="nest-use"][data-kind="care"][data-need="nalada"][data-ready="1"]'), 'hráč může Náladu splnit sám');
             await card.click();
-            await tab.waitForFunction(() => /Pohrát si můžeš i ty\./.test((document.getElementById('toast') || {}).textContent || ''));
+            // Důvod v bublince u karty (nest-bublina-ui.js, oddíl 48), ne v obecné hlášce
+            await tab.waitForFunction(() => /Pohrát si můžeš i ty\.$/.test((document.querySelector('[data-nest-inv] [data-card-why="nalada"]') || {}).textContent || ''));
+            assert.doesNotMatch(await tab.evaluate(() => (document.getElementById('toast') || {}).textContent || ''), /Pohrát si můžeš i ty/);
             await assertFits(tab, `${label} Nálada`);
             await toastGone(tab);
             await shot(tab, `strazce-nalada-${viewport.width}-${colorScheme}.png`);
