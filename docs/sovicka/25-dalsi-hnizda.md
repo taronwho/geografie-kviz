@@ -19,19 +19,48 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   - **Soví les**: první dárek dne od obyvatele lesa přinese i kousek materiálu (vlna 60 %, mech 40 %), další dárky téhož dne ne.
   - **Strážce hnízda**: ke každému dárku talentu chomáček vlny (rytmus strážce se nemění, nejčastěji jednou za 4 dny).
   - Jakmile stojí obě hnízda, materiál už nepřichází (zbytek zůstane v zásobě jako vzpomínka).
-- **Stavba po třech etapách** (`STAGES`): **Kostra z větviček**, **Mechová výplň**, **Teplá výstelka**. Lípa: 80 V + 20 M, 40 V + 60 M,
-  20 V + 30 M + 40 vlny (celkem 290 kusů); skála: 90 V + 25 M, 50 V + 75 M, 20 V + 30 M + 50 vlny (340 kusů). Etapa se postaví
-  tlačítkem, když je na ni všechen materiál (`buildStage`); materiál za ni odečte `balance` z postavených etap (`state.bd`: místo|etapa → den),
-  ne po zařízeních. **Tempo** (simulace v testu, semínko pevné): Kvíz dne, péče a 1 hra denně: lípa za 91 dní, skála celkem za 189;
-  se 2 hrami 66 a 145 dní; kdo hraje hodně (strop) 59 a 124 dní; jen Kvíz dne a péče 126 a 256 dní. Běžné hraní tedy dá 2. hnízdo za
-  2–3 měsíce a 3. za 5–6 měsíců.
+- **Stavba po šesti krocích** (`STAGES`, od 14. 12. 2026; dřív tři etapy, každá je teď rozdělená na dva kroky se stejnou cenou
+  dohromady). Kroky a cena (V = větvičky, M = mech, Vl = chomáčky vlny):
+
+  | Krok | Lípa | Skála |
+  | --- | --- | --- |
+  | 1. Základ z větviček | V 50 | V 55 |
+  | 2. Věnec z větviček | V 30 + M 20 | V 35 + M 25 |
+  | 3. Mech do mezer | V 30 + M 25 | V 35 + M 30 |
+  | 4. Mechový polštář | V 10 + M 35 | V 15 + M 45 |
+  | 5. Chomáčky vlny | V 10 + M 15 + Vl 15 | V 10 + M 15 + Vl 20 |
+  | 6. Teplá výstelka | V 10 + M 15 + Vl 25 | V 10 + M 15 + Vl 30 |
+
+  Celkem lípa 290 kusů (80 V + 20 M, 40 V + 60 M, 20 V + 30 M + 40 Vl po dvojicích kroků), skála 340 kusů, stejně jako dřív.
+  Krok se postaví tlačítkem, když je na něj všechen materiál (`buildStage`); materiál za něj odečte `balance` z postavených kroků
+  (`state.bd`: klíč → den), ne po zařízeních. **Klíče**: dřívější `místo|1`, `místo|2`, `místo|3` zůstávají a znamenají kroky 2, 4
+  a 6 (hranice dřívějších etap) s **plnou dřívější cenou etapy**; první krok dvojice má klíč `místo|1a`, `místo|2a`, `místo|3a`
+  a platí jen svou polovinu, a to **jen když chybí klíč hranice** (`stageNeed(klíč, bd)`), takže dvojice stojí vždy právě tolik
+  jako dřívější etapa a nic se neplatí dvakrát. Hotové kroky se počítají za sebou (`stagesDone`): krok 2k−1 je hotový s `ka` nebo
+  `k`, krok 2k s `k`. **Rozestavěná hnízda** se nepřevádějí: kdo měl hotové etapy, má hotové odpovídající dvojice kroků, stejný
+  zůstatek materiálu a stejná postavená hnízda (`siteBuilt`); s materiálem na celou dřívější etapu postaví dva kroky za sebou.
+  **Starší aplikace** (bez kroků) poloviční klíče při čtení zahodí (pro ni krok 2k−1 nic nestojí, ukáže o něco víc materiálu);
+  po sloučení se vrátí a hranice postavená starší aplikací zaplatí celou dvojici jednou. Záporný zůstatek se nikde neukazuje
+  (`balance` bere jen kladné kusy, okno ukazuje „má“ nejméně 0). **Tempo** se nemění (každá polovina stojí nejvýš tolik co celá
+  etapa, takže hranice padnou na stejné dny; test porovnává se starou stavbou po etapách; simulace, semínko pevné): Kvíz dne,
+  péče a 1 hra denně: lípa za 91 dní, skála celkem za 189; se 2 hrami 66 a 145 dní; kdo hraje hodně (strop) 59 a 124 dní; jen Kvíz
+  dne a péče 126 a 256 dní. Běžné hraní tedy dá 2. hnízdo za 2–3 měsíce a 3. za 5–6 měsíců. Server počítá poloviny stejně
+  (`nest_market_wallet`, blok 70 ve `supabase/schema.sql`, schéma 70, `supabase/aktualizace-69-na-70.sql`).
 - **Okno Stavba hnízda** (cedulka **Stavba** dole uprostřed scény hnízda v dubu: svazek větviček, procenta a zlatá tečka, když jde
-  postavit další etapu; v horních rozích visí ozdoby a cedulka míst, ta má s vlaječkami nahoře jen obrázek; okno Víc má jen přehledy, ať se vejde na 360×640): obrázek místa (výřez kolem hnízda), nad hnízdem mlha, která s každou etapou řídne, a před ním hromádky
-  materiálu postavených etap (nová vyskočí s jiskřičkami), postup v procentech, tři etapy (hotové s fajfkou, rozestavěná zvýrazněná),
-  věta o etapě, materiál na rozestavěnou etapu (obrázek, má/potřeba, ukazatel), „Z her dnes X z 5 kusů“ a odkud materiál je,
-  tlačítko **Postavit: …** (bez materiálu „Ještě chybí 20 větviček, 30 mechu“). Po třetí etapě **oslava**: „Hnízdo v lípě je
-  postavené!“, obrázek nového místa s jiskřičkami, krátký fakt a pravidlo (jeden tvor v hnízdě, společný seznam péče), tlačítka
-  **Podívat se** (posun do nového hnízda) a **Vložit vejce (N)** / **Koupit vejce**.
+  postavit další krok; v horních rozích visí ozdoby a cedulka míst, ta má s vlaječkami nahoře jen obrázek; okno Víc má jen přehledy,
+  ať se vejde na 360×640, `nest-stavba-ui.js`): **scéna** = prázdné místo (`Nest.emptyArt`, `lipa-prazdna`, `skala-prazdna`, jen denní
+  obrázek; za soumraku a v noci ho jemně zbarví vrstva přes celou scénu podle `timeOfDay`) a přes něj obrázek posledního hotového
+  kroku (`Nest.stageArt`, `stavba-<místo>-<n>`, oddíl obrázků 71) přesně na místě hnízda: vnitřní rámeček 1080 × 1912 se ořízne
+  jako pozadí Hnízda (object-cover 50 % 62 %) a krok leží v pixelech pozadí na x 232, šířka 612, spodek 1296 (lípa) a x 282, šířka
+  516, spodek 1262 (skála) (`src/input.css` `.hn-bld-at-lipa`, `.hn-bld-at-skala`). Pod scénou název a „hotovo X %“ (podíl
+  materiálu jako na cedulce, nejvýš 99 %, dokud hnízdo nestojí), **šest kroků** s malým obrázkem (hotové s fajfkou, rozestavěný zvýrazněný, další bledé), věta „3. krok ·
+  Mech do mezer.“ s popisem, materiál na rozestavěný krok (obrázek, má/potřeba, ukazatel), „Z her dnes X z 5 kusů“ a odkud materiál
+  je, tlačítko **Postavit: …** (bez materiálu „Ještě chybí 20 větviček, 30 mechu“). **Animace kroku** (asi 1,5 s, jen transform
+  a opacity, Web Animations): po dvou kouscích každého použitého materiálu přiletí obloukem z dlaždic do hnízda, nový krok se prolne
+  přes předchozí s malým usazením a kolem hnízda zajiskří; tlačítko je mezitím neaktivní (`aria-busy`). Při „omezit pohyb“ jen
+  krátké prolnutí. Okno se po kroku neotvírá znovu (žádné probliknutí), obsah pod scénou se přepíše na místě. Po šestém kroku
+  **oslava**: „Hnízdo v lípě je postavené!“, obrázek nového místa s jiskřičkami, krátký fakt a pravidlo (jeden tvor v hnízdě,
+  společný seznam péče), tlačítka **Podívat se** (posun do nového hnízda) a **Vložit vejce (N)** / **Koupit vejce**.
 - **Přepínání mezi hnízdy** (rozšíření cedulky a posunu z oddílu 16; od 1. 12. 2026): vpravo nahoře jsou pod sebou **stejně velké
   čtvercové cedulky všech ostatních míst** (pořadí Dub → Lípa → Skála → Krmítko jako tečky) s obrázkem tvora, který tam bydlí (prázdné
   hnízdo: výřez místa), a zlatou tečkou v rohu, když tam dnes něco čeká (název místa v aria-label a title). Mezi místy jde i **přejet
@@ -59,13 +88,15 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   vybraný dospělý z lesa, jinak první vylíhnutý tvor v pořadí míst; kapky ze správných odpovědí dostanou všichni vylíhnutí tvorové doma.
 - **Oprava stavu** (`resolveNest`): tvor v nepostaveném hnízdě (poškozený stav, starší zařízení) uhne jako při sloučení (vejce do
   skladu, mládě k babičce, dospělý do lesa); v každém místě nejvýš jeden tvor.
-- **Uložení verze 7**: jediné nové pole `bd` (postavené etapy), materiál jsou běžné předměty v odměnách `g`, nic se nepřepočítává.
-  **Sloučení zařízení**: etapy z obou zařízení se sjednotí (dřívější den), materiál za etapu se počítá z etap, takže etapa postavená
-  na dvou zařízeních se zaplatí jednou; tvor, kterého starší aplikace (bez lípy a skály) uložila do skladu se stejným časem přesunu,
-  se vrátí do svého hnízda; dva tvorové v jednom hnízdě se rozdělí bez ztráty. Účet dál přes `bonus-sync.js`, **schéma databáze
-  se nemění**.
-- **Vývojář** (Víc › Vývojář › Stavba hnízd): Postavit (rozestavěné hnízdo hned celé, materiál zdarma), Zbourat poslední, +50 materiálu.
+- **Uložení verze 7**: jediné nové pole `bd` (postavené kroky), materiál jsou běžné předměty v odměnách `g`, nic se nepřepočítává
+  (kroky z 14. 12. 2026 přidaly jen nové klíče `místo|ka`, verze uložení zůstává). **Sloučení zařízení**: kroky z obou zařízení se
+  sjednotí (dřívější den), materiál za krok se počítá z kroků, takže krok postavený na dvou zařízeních se zaplatí jednou a polovina
+  vedle hranice nic nestojí; tvor, kterého starší aplikace (bez lípy a skály) uložila do skladu se stejným časem přesunu, se vrátí
+  do svého hnízda; dva tvorové v jednom hnízdě se rozdělí bez ztráty. Účet dál přes `bonus-sync.js`; peněženka Burzy na serveru
+  odečítá kroky stejně jako `balance` (schéma 70).
+- **Vývojář** (Víc › Vývojář › Stavba hnízd): Postavit (rozestavěné hnízdo hned celé, materiál zdarma: dostane jen to, co chybělo
+  k už zaplaceným krokům, takže zůstatek se nezmění), Zbourat poslední (smaže všechny kroky místa i materiál zdarma), +50 materiálu.
 - **Telefon**: Hnízdo, lípa, skála, okno Stavba, oslava a výběr hnízda se vejdou bez posouvání na 360×640 i 390×780, světle
-  i tmavě; animace jen transform a opacity (posun obrazovky, vyskočení materiálu, jiskřičky, mlha řídne prolnutím), při „omezit
-  pohyb“ se nic nehýbe. Vánoční ozdoby mají světýlka i kolem dutiny lípy a výklenku skály (`LIGHTS.lipa`, `LIGHTS.skala`).
+  i tmavě; animace jen transform a opacity (posun obrazovky, let materiálu, prolnutí kroku, jiskřičky), při „omezit pohyb“ jen
+  krátké prolnutí. Vánoční ozdoby mají světýlka i kolem dutiny lípy a výklenku skály (`LIGHTS.lipa`, `LIGHTS.skala`).
 - **Tip Mudrlanta**: Stavba dalších hnízd.

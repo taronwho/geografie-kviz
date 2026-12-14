@@ -25,7 +25,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   80 peříček“); na co hráč nemá, napíše „Chybí: 700 peříček, Lékárnička 2×“ a tlačítko je vypnuté.
 - **Platba bezpečně**: server je jediný rozhodčí. `nest_market_buy` zamkne kupujícího (`pg_advisory_xact_lock`) i řádek nabídky
   (`for update`), spočte peněženku kupujícího z `bonus_progress.data.hnizdo` (stejný vzorec jako `Nest.balance`: base + odměny `g`
-  + vývojářské `dev` − etapy staveb `bd` − zaplacené nákupy `bz`) **minus nákupy, které ještě nejsou v `bz`** (takže zastaralý snímek,
+  + vývojářské `dev` − kroky staveb `bd` (poloviční klíč `místo|ka` jen bez hranice `místo|k`, blok 70) − zaplacené nákupy `bz`) **minus nákupy, které ještě nejsou v `bz`** (takže zastaralý snímek,
   starý klient ani smazané `bz` nedovolí zaplatit dvakrát), ověří denní limit, že nejde o vlastní nabídku ani blokovaného hráče,
   a zapíše `status = 'sold'`, `buyer_id`, `done_at`. Teprve po odpovědi serveru klient zapíše platbu `state.bz[<id nabídky>] = { d, f, i }`
   (odečte se v `balance`) a tvora pod klíčem `burzak|<id>` (do lesa nebo do skladu, od bloku 68 se jménem od prodávajícího, `od` = prodávající, `dr` = dnes).
