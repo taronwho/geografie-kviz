@@ -45,7 +45,7 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   etapa, takže hranice padnou na stejné dny; test porovnává se starou stavbou po etapách; simulace, semínko pevné): Kvíz dne,
   péče a 1 hra denně: lípa za 91 dní, skála celkem za 189; se 2 hrami 66 a 145 dní; kdo hraje hodně (strop) 59 a 124 dní; jen Kvíz
   dne a péče 126 a 256 dní. Běžné hraní tedy dá 2. hnízdo za 2–3 měsíce a 3. za 5–6 měsíců. Server počítá poloviny stejně
-  (`nest_market_wallet`, blok 70 ve `supabase/schema.sql`, schéma 70, `supabase/aktualizace-69-na-70.sql`).
+  (`nest_market_wallet`, blok 71 ve `supabase/schema.sql`, schéma 71, `supabase/aktualizace-70-na-71.sql`).
 - **Okno Stavba hnízda** (cedulka **Stavba** dole uprostřed scény hnízda v dubu: svazek větviček, procenta a zlatá tečka, když jde
   postavit další krok; v horních rozích visí ozdoby a cedulka míst, ta má s vlaječkami nahoře jen obrázek; okno Víc má jen přehledy,
   ať se vejde na 360×640, `nest-stavba-ui.js`): **scéna** = prázdné místo (`Nest.emptyArt`, `lipa-prazdna`, `skala-prazdna`, jen denní
@@ -93,7 +93,7 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   sjednotí (dřívější den), materiál za krok se počítá z kroků, takže krok postavený na dvou zařízeních se zaplatí jednou a polovina
   vedle hranice nic nestojí; tvor, kterého starší aplikace (bez lípy a skály) uložila do skladu se stejným časem přesunu, se vrátí
   do svého hnízda; dva tvorové v jednom hnízdě se rozdělí bez ztráty. Účet dál přes `bonus-sync.js`; peněženka Burzy na serveru
-  odečítá kroky stejně jako `balance` (schéma 70).
+  odečítá kroky stejně jako `balance` (schéma 71).
 - **Vývojář** (Víc › Vývojář › Stavba hnízd): Postavit (rozestavěné hnízdo hned celé, materiál zdarma: dostane jen to, co chybělo
   k už zaplaceným krokům, takže zůstatek se nezmění), Zbourat poslední (smaže všechny kroky místa i materiál zdarma), +50 materiálu.
 - **Telefon**: Hnízdo, lípa, skála, okno Stavba, oslava a výběr hnízda se vejdou bez posouvání na 360×640 i 390×780, světle

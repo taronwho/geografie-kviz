@@ -274,7 +274,7 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         denied(as(id(2), `select nest_market_bid('${y2.id}', 10)`), /volné hnízdo/);
     });
 
-    await t.test('stavba po šesti krocích (blok 70): zůstatek odečte poloviční klíč jen bez hraničního, stejně jako aplikace; hnízdo stojí s hraničními klíči', () => {
+    await t.test('stavba po šesti krocích (blok 71): zůstatek odečte poloviční klíč jen bez hraničního, stejně jako aplikace; hnízdo stojí s hraničními klíči', () => {
         const start = { vetvicky: 300, mech: 200, vlna: 100 };
         const cases = [
             {},

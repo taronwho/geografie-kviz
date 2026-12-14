@@ -982,6 +982,9 @@
         if (!find || typeof find !== 'object') return null;
         const out = {};
         if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 6), pt: findIds(find.pt, 5), ...(find.bs === true ? { bs: true } : {}), ...(findWords(find.n).length ? { n: findWords(find.n) } : {}) });
+        // Druh nabídky a styly karet vybrané vzácnosti (blok 70): A ZÁROVEŇ s hledáním
+        if (Array.isArray(find.t)) out.t = findIds(find.t, 6).filter(k => MARKET_KIND.includes(k));
+        if (Array.isArray(find.ks)) out.ks = findIds(find.ks, 200);
         if (find.af && typeof find.af === 'object') {
             const i = {};
             for (const [id, n] of Object.entries(find.af.i && typeof find.af.i === 'object' ? find.af.i : {}).slice(0, 300)) if (MARKET_FIND_ID.test(id) && Number.isInteger(n) && n > 0) i[id] = Math.min(n, MARKET_F_MAX);
@@ -989,7 +992,8 @@
         }
         return Object.keys(out).length ? out : null;
     };
-    // Databáze bez nest_market_find (starší než blok 66): server vrátí stránku bez filtru a aplikace filtruje jen ji (local)
+    // Databáze bez nest_market_find (starší než blok 66): server vrátí stránku bez filtru a aplikace filtruje jen ji (local). Databáze
+    // s nest_market_find, ale bez bloku 70, druh (t) a styly karet (ks) nezná a nevrátí "t": true: i pak filtruje stránku aplikace.
     let marketFindMissing = false;
     const nestMarketList = async ({ cls = '', page = 0, find = null } = {}) => {
         const body = { p_cls: MARKET_CLS.includes(cls) ? cls : null, p_page: Math.max(0, Math.min(1000, Math.floor(Number(page) || 0))) };
@@ -1001,7 +1005,7 @@
                 marketFindMissing = true;
             }
         }
-        const local = Boolean(p) && !data;
+        const local = Boolean(p) && (!data || (Boolean(p.t || p.ks) && data.t !== true));
         if (!data) data = (await giftCall('nest_market_list', body, 'Nabídky se nepodařilo načíst. Zkus to znovu.')) || {};
         return { rows: (Array.isArray(data.rows) ? data.rows : []).map(cleanMarket).filter(Boolean).slice(0, 20), total: wholeNumber(data.total, 100000), size: wholeNumber(data.size, 100) || 2, ...(local ? { local: true } : {}) };
     };

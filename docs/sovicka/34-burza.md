@@ -11,7 +11,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
 - **Zpětná kompatibilita prodeje hře**: kdo už prodal, má vzpomínku `end: 'sold'` („Prodáno“) a odměnu pod klíčem `prodat|<id>`;
   obojí dál projde `parse` i sloučením, nic se nevrací ani neodebírá. Konec `sold` se nově používá i pro prodej na burze (s `kd` =
   přezdívka kupujícího, „Prodáno: Petr“).
-- **Vystavení**: profil tvora › Další › **Nabídnout na burze**, nebo Burza › Moje › **Vystavit tvora** (výběr vejce ze skladu
+- **Vystavení**: profil tvora › Další › **Nabídnout na burze**, nebo Burza › Moje › **Vystavit vejce, tvora nebo kartu** (výběr vejce ze skladu
   nebo dospělého ze Sovího lesa, po 4). Okno **Za kolik?**: peříčka krokovačem po 10 (0 až 1000), k tomu nejvýš 3 druhy věcí ze
   zásoby (větvičky, mech, vlna po 5 do 50; lékárnička, zlatý pamlsek, vitamíny, teplý kámen, babička sova po 1 do 5). Cena nesmí
   být prázdná. Návrh: běžné 40, vzácné 120, super 250, sváteční 300, legendární 400 peříček, dospělý o 60 víc. Pak **Vystavit?**
@@ -19,13 +19,14 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   sváteční, legendární) se zaškrtávátkem **Opravdu chci prodat**.
 - **Úschova**: teprve úspěšné `nest_market_offer` zavolá `marketOut`: vzpomínka `end: 'burza'` („Na burze“), `gk` = klíč nabídky,
   `mk` = den vystavení. Takový tvor nejde darovat, vyměnit ani vystavit podruhé (i na serveru). Chyba serveru tvora nechá.
-- **Okno Burza** (Víc › Burza; podrobně „Jedno okno Burza“ níže): záložka **Nabídky** (ostatní hráči, po 2 na stránce, filtr Vše /
-  Běžné / Vzácné / Super / Svátek / Legenda; obrázek, druh nebo název vejce, vzácnost, „Prodává: přezdívka“, cena, **Koupit**)
-  a **Moje** (moje otevřené a nedávné nabídky, **Stáhnout z burzy**, **Vystavit tvora**). Koupit otevře potvrzení s cenou („Zbude ti
+- **Okno Burza** (Víc › Burza; podrobně „Jedno okno Burza“ níže): záložka **Nabídky** (ostatní hráči, po 20 na stránce, druh
+  Vše / Vejce / Tvorové / Karty / Balíčky a u vajec, tvorů a karet Vzácnost; obrázek, druh nebo název vejce, vzácnost, „Prodává:
+  přezdívka“, cena, **Koupit**) a **Moje** (moje otevřené a nedávné nabídky, **Stáhnout z burzy**, **Vystavit vejce, tvora nebo
+  kartu**). Koupit otevře potvrzení s cenou („Zbude ti
   80 peříček“); na co hráč nemá, napíše „Chybí: 700 peříček, Lékárnička 2×“ a tlačítko je vypnuté.
 - **Platba bezpečně**: server je jediný rozhodčí. `nest_market_buy` zamkne kupujícího (`pg_advisory_xact_lock`) i řádek nabídky
   (`for update`), spočte peněženku kupujícího z `bonus_progress.data.hnizdo` (stejný vzorec jako `Nest.balance`: base + odměny `g`
-  + vývojářské `dev` − kroky staveb `bd` (poloviční klíč `místo|ka` jen bez hranice `místo|k`, blok 70) − zaplacené nákupy `bz`) **minus nákupy, které ještě nejsou v `bz`** (takže zastaralý snímek,
+  + vývojářské `dev` − kroky staveb `bd` (poloviční klíč `místo|ka` jen bez hranice `místo|k`, blok 71) − zaplacené nákupy `bz`) **minus nákupy, které ještě nejsou v `bz`** (takže zastaralý snímek,
   starý klient ani smazané `bz` nedovolí zaplatit dvakrát), ověří denní limit, že nejde o vlastní nabídku ani blokovaného hráče,
   a zapíše `status = 'sold'`, `buyer_id`, `done_at`. Teprve po odpovědi serveru klient zapíše platbu `state.bz[<id nabídky>] = { d, f, i }`
   (odečte se v `balance`) a tvora pod klíčem `burzak|<id>` (do lesa nebo do skladu, od bloku 68 se jménem od prodávajícího, `od` = prodávající, `dr` = dnes).
@@ -106,13 +107,13 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     a **čtyři záložky s malovanými ikonami**: **Nabídky** (košík), **Moje** (brašna), **Kamarádi** (dárek se šipkami výměny),
     **Historie** (kniha). Na záložce červený **počet, co čeká**: u Moje přehozené dražby, u Kamarádi nabídky výměn a dárky pro mě.
     Vzhled lesního tržiště z Hnízda (dřevěný pult, pergamenové lístky, nádech mechu dole), světle i tmavě (ořechový pult).
-  - **Nabídky**: nabídky ostatních hráčů po 20 (server stránkuje i filtruje, proto dražby nemají vlastní záložku), filtr Vše /
-    Běžné / Vzác. / Super / Svátek / Leg. / Karty pod záložkami a pod ním řádek **hledání** a **Jen co si můžu dovolit** (viz
-    „Hledání a Jen co si můžu dovolit“ níže). Na rohu obrázku **odznak** kladívka (dražba)
+  - **Nabídky**: nabídky ostatních hráčů po 20 (server stránkuje i filtruje, proto dražby nemají vlastní záložku), pod záložkami
+    řada **druhů** Vše / Vejce / Tvorové / Karty / Balíčky a pod ní řádek **hledání**, **Vzácnost** (jen u vajec, tvorů a karet)
+    a **Jen co si můžu dovolit** (viz „Druh a vzácnost v Nabídkách“ a „Hledání a Jen co si můžu dovolit“ níže). Na rohu obrázku **odznak** kladívka (dražba)
     nebo cenovky (pevná cena), cena v drážce lístku („Příhoz od“ / „Cena“) a **Přihodit** / **Vedeš** / **Koupit**. Dole jen
     „V příhozech máš X peříček“, když nějaké drží příhoz.
   - **Moje**: moje nabídky (Stáhnout z burzy) a dražby, do kterých jsem přihodil (Vedeš, nebo Někdo tě přehodil s Přihodit), dole
-    denní limit a **Vystavit tvora nebo kartu**.
+    denní limit a **Vystavit vejce, tvora nebo kartu** (od 14. 12. 2026; vejce šlo vystavit i dřív, tlačítko ho jen nejmenovalo).
   - **Kamarádi**: přepínač **Výměny | Dárky** s počty. Výměny = dřívější okno Výměny (tvorové i karty, Vyměnit / Odmítnout /
     Zrušit nabídku), dole **Nabídnout tvora** a **Nabídnout kartu** (od schématu 69 nad nimi **Nabídnout výměnu** a ony se jmenují
     **Jen tvor** a **Jen karta**, oddíl 44); Dárky = dřívější schránka (Přijmout / Odmítnout / Vzít zpět),
@@ -144,13 +145,14 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   zůstávají výběry po 4 bez posouvání.
 - **Hledání a Jen co si můžu dovolit (7. 12. 2026, SQL blok 66)**: přání hráče „V burze by měl být filtr vyhledávání a možnost
   zatrhnout, zobrazit jen ty které si hráč může dovolit.“
-  - **Ovládání**: v Nabídkách jeden řádek pod filtrem vzácnosti a nad seznamem: pole **Hledat tvora nebo věc** a zaškrtávátko
+  - **Ovládání**: v Nabídkách jeden řádek pod řadou druhů a nad seznamem: pole **Hledat tvora nebo věc** a zaškrtávátko
     **Jen co si můžu dovolit** (`nest-burza-filtr-ui.js` `rowHtml`). Hledá se 300 ms po posledním písmenu (Enter hned), velká
     písmena a diakritika nevadí, každé slovo zvlášť a kdekoli v názvu (`kremove vzac` najde Krémové vzácné). Najde se: druh tvora
     i karty (krátký i plný název, `pálená`, `kalous`), vejce podle jeho názvu (Šupinaté vejce, Zlatavé běžné; tvor ve vejci se
     neprozradí), předmět v ceně (`větvičky`) a druh nabídky (`vejce`, `karta`, `mladý`). Hledání i zaškrtnutí platí spolu
-    s filtrem vzácnosti; změna vrací na první stránku a seznam začíná nahoře. Prázdný výsledek: „Nic tomu neodpovídá.“ Filtr
-    zůstane při kroku Koupit? i přepnutí záložek, nové otevření Burzy začíná bez filtru.
+    s druhem a vzácností; změna vrací na první stránku a seznam začíná nahoře. Prázdný výsledek: „Nic tomu neodpovídá.“ (od
+    14. 12. 2026 u vybraného druhu přesněji, viz níže). Filtr zůstane při kroku Koupit? i přepnutí záložek, nové otevření Burzy
+    začíná bez hledání a zaškrtnutí (druh a vzácnost si od 14. 12. 2026 pamatuje).
   - **Jen co si můžu dovolit**: pevná cena = hráč má dost peříček i všech předmětů z ceny; dražba = má na nejmenší další příhoz
     (`Nest.minBid`) a věci z vyvolávací ceny; dražba, ve které vede, zůstává. Počítá se ze zůstatku bez blokovaných příhozů
     (`Nest.balance`, stejně jako okno Koupit?). Vlastní nabídky v Nabídkách nejsou (server je neposílá).
@@ -162,19 +164,58 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   - **Pole se při psaní nepřekresluje**: když už okno ukazuje Nabídky, vymění se jen ostatní části okna (`patchBuy`), pole
     zůstane zaměřené (na telefonu nezmizí klávesnice); platí jen poslední odpověď serveru (`seq`).
   - **Starší databáze** (bez `nest_market_find`, 404): `social.js` vezme `nest_market_list` a aplikace filtruje jen stránku, kterou
-    dostala (`filterRows`), dole „Hledá se jen na této stránce.“ Starší aplikace volá dál `nest_market_list` beze změny.
+    dostala (`filterRows`), dole „Filtr platí jen pro tuto stránku.“ (do 14. 12. 2026 „Hledá se jen na této stránce.“). Starší
+    aplikace volá dál `nest_market_list` beze změny.
   - Testy: `tests/nest-burza-filtr.test.js` (normalizace, překlad textu, můžu si dovolit, social.js), `tests/sql-nest-burza-filtr.test.js`
     (server), `tests/e2e-nest-burza-okno.test.js` (okno na 360 × 640 a 390 × 780, pole zůstane zaměřené, první stránka, starší
     databáze).
   - **Balíčky karet od Mudrlanta (blok 67)**: hledání `balíček` najde všechny balíčky karet (druh `pack`), název typu podle barvy
     (`vínový`, `zelený`, `červený`, `modrý`, `zlatý balíček`, od 8. 12. 2026) jen ten typ (`pt`). Řádek nabídky má obal balíčku, štítek Balíček karet a název typu; okna Koupit?
     a Přihodit mají rozbalovací **Šance v balíčku**. Podrobně v [34b](34b-mudrlant.md).
-  - **Balíčky věcí od Mudrlanta (blok 68)**: jen ve filtru Vše (vzácnost by prozradila obsah). `balíček` najde i je, `věcí` jen je,
+  - **Balíčky věcí od Mudrlanta (blok 68)**: ve Vše a od 14. 12. 2026 v druhu Balíčky, nikdy pod vzácností (ta by prozradila obsah). `balíček` najde i je, `věcí` jen je,
     `překvapení` jen balíčky překvapení (`bs`); balíček bez překvapení najde i jeho obsah, balíček překvapení podle obsahu nikdy.
     Balíček bez překvapení ukazuje přesný obsah (9. 12. 2026): řádek ikon s počty v kartě nabídky, v Koupit?, Přihodit, Moje
     a Historii, klepnutím okno **Obsah balíčku** s úplným seznamem (`nest-balicek-obsah-ui.js`); překvapení obsah nemá.
     Jen co si můžu dovolit beze změny. Koupě a příhoz posílají verzi nabídky (`p_rev`), upravená nabídka = „Nabídka se mezitím
     změnila.“ a Burza se načte znovu. Podrobně v [34b](34b-mudrlant.md).
+- **Druh a vzácnost v Nabídkách (14. 12. 2026, SQL blok 70)**: přání hráče „Nejde tam třeba zadat jenom balíčky“ a „Ať je to
+  přehledné a logické a hlavně intuitivní.“
+  - **Dřív**: pod záložkami řada zkratek Vše · Běžné · Vzác. · Super · Svátek · Leg. · Karty. Míchala vzácnost vajec a tvorů
+    s jedním druhem, zkratky byly nesrozumitelné, jen vejce, jen tvory ani jen balíčky vybrat nešlo a Karty ukazovaly i balíčky karet.
+  - **Teď**: hlavní řada je **druh** celými slovy s malou ikonou Lucide jako ve Výměně (`nest-burza-filtr-ui.js` `kindsHtml`,
+    `data-market-kinds`, vybraný druh je vystouplý lístek s `aria-pressed`): **Vše**, **Vejce** (`egg`), **Tvorové** (`bird`,
+    dospělí i mladí), **Karty** (`layers`, jen karty) a **Balíčky** (`package`, balíčky karet i věcí od Mudrlanta). Samotné věci
+    se na Burze neprodávají (jsou jen v ceně a v balíčcích), proto druh Věci není.
+  - **Vzácnost** jen tam, kde dává smysl: rozbalovací výběr v řádku s hledáním (`rarityHtml`; skutečný `select` leží průhledně
+    přes nápis, telefon otevře svůj výběr). Vejce a Tvorové: Všechny vzácnosti, Běžné, Vzácné, Super vzácné, Sváteční,
+    Legendární (stejně jako štítek nabídky, server `p_cls`). Karty: vzácnost stylu karty Základní až Luxusní (`Nest.Cards.TIERS`,
+    server dostane styly té vzácnosti v `ks`). Vše a Balíčky vzácnost nemají (u balíčků by prozradila obsah). Nápis ukazuje
+    vybranou vzácnost celým názvem (dlouhý na dva řádky) a má lístek jako vybraný druh. Přepnutí Vejce a Tvorové vzácnost nechá,
+    jiný druh ji zruší.
+  - **Řádek pod druhy**: hledání, Vzácnost (je-li) a Jen co si můžu dovolit. U druhu se vzácností má pole krátkou nápovědu
+    **Hledat** (na 360 px je užší), jinak **Hledat tvora nebo věc** a **Hledat balíček**. Druh, vzácnost, hledání i zaškrtávátko
+    platí spolu. Okno se vejde na 360 × 640 i 390 × 780 světle i tmavě, seznamu ubyly jen 4 px.
+  - **Prázdná řada říká, co je vybrané** (`emptyText`): „Teď nikdo neprodává žádná super vzácná vejce.“, „Teď nikdo neprodává
+    žádné luxusní karty.“, s hledáním „Hledání nenašlo žádné balíčky.“, jen se zaškrtávátkem „Teď si nemůžeš dovolit žádné
+    tvory.“; ve Vše s hledáním nebo zaškrtnutím a s hledáním i zaškrtnutím zároveň krátce „Nic tomu neodpovídá.“, Vše bez filtru
+    „Na burze teď nikdo nic neprodává. Zkus to později.“ S jakýmkoli filtrem je pod větou tlačítko **Ukázat všechny nabídky**
+    (`data-market-reset`), které zruší druh, vzácnost, hledání i zaškrtnutí.
+  - **Burza si pamatuje druh a vzácnost** v tomhle zařízení (`localStorage` `mudrlant.nestBurzaDruh`, jako záložka profilu), takže
+    kdo sbírá třeba jen karty nebo balíčky, nemusí je vybírat při každém otevření. Hledání a Jen co si můžu dovolit začínají
+    s každým otevřením znovu (zapomenutý text by tiše schovával nabídky). Neplatný či starý záznam znamená Vše (`cleanPick`).
+  - **Server (blok 70)**: `nest_market_find` bere navíc `p_find.t` (druhy `egg`, `tvor`, `mlady`, `karta`, `pack`, `balicek`,
+    nejvýš 6) a `p_find.ks` (styly karet, nejvýš 200, jen druh `karta`), obojí platí zároveň s ostatním filtrem; jiný typ než pole
+    filtr nezapne. Odpověď má navíc `"t": true`. Bez `t` a `ks` se chová jako dřív (blok 68). `schema_version()` je 70 (spolu
+    s `REQUIRED_SCHEMA` v `app.js`), změny jsou i v `supabase/aktualizace-69-na-70.sql`.
+  - **Starší databáze**: bez `"t": true` v odpovědi (schéma 66 až 69) nebo bez `nest_market_find` filtruje druh a vzácnost karty
+    aplikace na stránce, kterou dostala (`filterRows`, `kindFits`); vzácnost vajec a tvorů filtruje server i dřív (`p_cls`). Dole
+    pak „Filtr platí jen pro tuto stránku.“
+  - **Moje a vystavení**: tlačítko **Vystavit vejce, tvora nebo kartu**, prázdné Moje „Na burze teď nic nemáš. Vystavit jde vejce,
+    tvora i kartu.“, ve výběru Co vystavit? záložka **Vejce a tvorové** (dřív Tvorové), prázdná „Teď nemáš žádné vejce ani tvora,
+    které jde prodat.“
+  - Testy: `tests/nest-burza-filtr.test.js`, `tests/sql-nest-burza-filtr.test.js` (blok 70 proti `filterRows`),
+    `tests/e2e-nest-burza-okno.test.js` (druh a vzácnost na 360 × 640 světle i tmavě a 390 × 780, zapamatování, starší databáze),
+    `tests/e2e-nest-burza.test.js`.
 - **Jméno tvora na Burze (8. 12. 2026, SQL blok 68)**: přání správce „Chci, aby se jméno právě přenášelo i od jiného majitele.“
   Dřív `nest_market_item` jméno mazal a aplikace ho při koupi zahodila; teď jde s tvorem jméno (`name`, `nameAt`) i rodné jméno
   (`rn`), rozpracované přejmenování (`nz`) ne. Server ho ověří stejně jako u dárku (`nest_carry_creature`, trigger na `nest_market`,
@@ -194,7 +235,7 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
   vejce druh neprozradí. Karta, balíček karet a balíček věcí profil nemají (karta se klepnutím dál zvětší). **Historie profil
   nemá**: server u ní neposílá id tvora a bez něj by povaha a vlastnosti byly vymyšlené (schéma se kvůli tomu neměnilo).
   - **Zpět na stejné místo**: Zpět, křížek i Escape v profilu nakreslí Burzu znovu ze stavu okna, takže zůstane záložka, stránka,
-    filtr vzácnosti, hledání i posun seznamu (`scrollMem`), z Koupit? a Přihodit se vrací do nich (rozepsaný příhoz zůstane).
+    druh a vzácnost, hledání i posun seznamu (`scrollMem`), z Koupit? a Přihodit se vrací do nich (rozepsaný příhoz zůstane).
     Nic se znovu nenačítá. Profil je samostatné okno (ne `.hn-burza-panel`), takže ho načítání Burzy na pozadí nepřekreslí.
 - **Cena z jakýchkoli předmětů (7. 12. 2026, SQL blok 64)**: přání hráče „V burze by mělo jít zadat jakýkoliv předmět, který hráč
   může požadovat za nabídnutého tvora.“ Dřív šlo k peříčkům chtít jen 8 věcí (větvičky, mech, vlna, lékárnička, zlatý pamlsek,
