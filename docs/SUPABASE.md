@@ -346,7 +346,7 @@ Aplikace potřebuje verzi 5; správci (vývojářský režim) jinak v Nastavení
 
 **Když přepínač nejde zapnout:** výsledek se ukáže hned u přepínače (podtitulek řádku Upozornění, pod ním rada, krátce i v hlášce dole). Během čekání je tam „Zapínám…“.
 Možné příčiny: *Prohlížeč upozornění zablokoval* (klepnutí na řádek otevře okno „Jak povolit upozornění“ s postupem pro Android, aplikaci na ploše, iPhone a počítač;
-tlačítko „Už jsem povolil – zkontrolovat“ zapnutí dokončí, stejně tak samotný návrat do aplikace z nastavení), *Dotaz prohlížeče se zavřel bez volby* (Chrome dotaz
+tlačítko „Mám povoleno – zkontrolovat“ zapnutí dokončí, stejně tak samotný návrat do aplikace z nastavení), *Dotaz prohlížeče se zavřel bez volby* (Chrome dotaz
 někdy ztlumí – ikona zvonku v adresním řádku), *Nespustila se část aplikace pro upozornění (service worker)* (obnovit stránku), *Push služba prohlížeče odběr odmítla*
 (s názvem chyby, např. `AbortError`; v Brave je potřeba zapnout „Používat služby Google pro zasílání zpráv“), *Databáze nemá funkce upozornění* (404: spustit schéma),
 *Přihlášení vypršelo* (401) a *Server odpověděl chybou …* (jiný kód).

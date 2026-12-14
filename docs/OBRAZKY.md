@@ -76,3 +76,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [67. Hnízdo – podklady nových vaječných stylů karet (č. 2030–2047)](obrazky/67-vajecne-styly-nove.md)
 - [68. Hnízdo – okno Burza: lesní tržiště, ikony záložek, odznaky a pečeť (č. 2048–2055)](obrazky/68-burza.md)
 - [69. Sezóna – nálada měsíců: cesta na kopec s truhlou pro každý měsíc (č. 2056–2067)](obrazky/69-sezona-mesice.md)
+- [70. Hnízdo – obaly dárků od Mudrlanta podle příležitosti (č. 2068–2075)](obrazky/70-obaly-darku.md)
+- [71. Hnízdo – nová skála a šest etap postupné stavby hnízd (č. 2076–2081)](obrazky/71-stavba-hnizd.md)

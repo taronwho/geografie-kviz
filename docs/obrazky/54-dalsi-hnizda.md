@@ -38,6 +38,8 @@ Edit the attached background illustration. Keep absolutely everything identical 
 
 ### 1573. `skala-den.png` – Hnízdo ve skalním výklenku – den
 
+**Nahrazeno 14. 12. 2026:** skalní sloup s kulatou dírou vypadal jako kamenný strom. Obrázky `skala-den`, `skala-soumrak` a `skala-noc` jsou teď pískovcová stěna s římsou (č. 2076, 2078, 2079 v oddílu 71, `docs/obrazky/71-stavba-hnizd.md`). Prompty níž platí pro původní verzi.
+
 Kam: pozadí obrazovky Hnízdo ve skále přes den (3. hnízdo ze stavby), výřez v okně Stavba hnízda, oslava dokončení. Přiložit: `icons/hnizdo/hnizdo-den.webp` (jen vzor malby). 9 : 16, 2K. Uzel `FDoWxDLixSQFE7uceDIg`.
 
 ```text
