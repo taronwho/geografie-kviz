@@ -10009,8 +10009,10 @@
         const activeId = !created && overlay.contains(document.activeElement) ? document.activeElement.id : '';
         const retitled = overlay.dataset.title !== title;
         overlay.dataset.title = title;
+        // Nově otevřené okno krátce prolne (tab-in: jen průhlednost 0,22 s, bez posunu, takže měření polohy a výšky nic nezmate;
+        // při „omezit pohyb“ nic); překreslení otevřeného okna a krok do dalšího okna bez animace, jinak by okno blikalo
         overlay.innerHTML = `
-            <div class="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-slate-50 p-5 shadow-2xl dark:bg-slate-900">
+            <div class="${created ? 'tab-in ' : ''}relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-slate-50 p-5 shadow-2xl dark:bg-slate-900">
                 <div data-dialog-head class="sticky -top-5 z-20 -mx-5 -mt-5 mb-2 flex items-center justify-between bg-slate-50 px-5 pb-2 pt-5 dark:bg-slate-900">
                     <h2 id="dialog-title" class="text-lg font-black text-slate-800 dark:text-slate-100">${escapeHtml(title)}</h2>
                     ${aside ? `<span class="ml-auto mr-1 shrink-0">${aside}</span>` : ''}
