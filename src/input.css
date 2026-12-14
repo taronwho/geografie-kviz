@@ -4418,13 +4418,14 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-burza-price { background-color: rgb(118 82 44 / 0.1); box-shadow: inset 0 1px 2px rgb(80 50 20 / 0.2), 0 1px 0 rgb(255 255 255 / 0.55); }
 .hn-burza-modeicon, .hn-burza-seal { pointer-events: none; filter: drop-shadow(0 1px 1.5px rgb(40 22 6 / 0.45)); }
 .hn-burza-seal { rotate: -14deg; }
-.hn-burza-chip { color: var(--hn-ink-2); }
 .hn-burza-empty { flex: 1 1 auto; max-height: 13rem; }
 .hn-burza-menu { -webkit-tap-highlight-color: transparent; }
-/* Hledání a Jen co si můžu dovolit nad Nabídkami (nest-burza-filtr-ui.js): pole a zaškrtávátko v barvách Hnízda */
+/* Hledání, vzácnost a Jen co si můžu dovolit nad Nabídkami (nest-burza-filtr-ui.js): pole, výběr a zaškrtávátko v barvách Hnízda;
+   výběr vzácnosti je průhledný select přes nápis, proto obrys při ovládání klávesnicí nese nápis */
 .hn-burza-q { color-scheme: light; }
 .hn-burza-q::placeholder { color: var(--hn-ink-2); opacity: 0.85; font-weight: 600; }
-.hn-burza-q:focus-visible, .hn-burza-check:focus-visible { outline: 2px solid var(--hn-accent); outline-offset: 1px; }
+.hn-burza-q:focus-visible, .hn-burza-check:focus-visible, .hn-burza-rar:has(select:focus-visible) { outline: 2px solid var(--hn-accent); outline-offset: 1px; }
+.hn-burza-rar { -webkit-tap-highlight-color: transparent; }
 .hn-burza-check { accent-color: var(--hn-accent); color-scheme: light; }
 @media (prefers-color-scheme: dark) { .hn-burza-q, .hn-burza-check { color-scheme: dark; } }
 /* Výměna čehokoliv (nest-smena-ui.js, oddíl 44): kroky 1–4, vybraná věc s medovým lemem, dlaždice shrnutí */

@@ -70,7 +70,9 @@ const ICONS = [
     // Statistiky pro nadšence (statistiky.js): ikona tipu a šipka směru řazení tabulky témat
     'chart-column', 'arrow-up', 'arrow-down',
     // Cestovní pas (passport.js): razítka států
-    'stamp'
+    'stamp',
+    // Burza › Nabídky (nest-burza-filtr-ui.js): druh Balíčky (balíčky karet a balíčky věcí od Mudrlanta)
+    'package'
 ];
 
 const toPascalCase = (name) => name.replace(/(^|-)(\w)/g, (_, __, letter) => letter.toUpperCase());

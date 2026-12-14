@@ -131,7 +131,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     jen Balíček), výběr typu (od 8. 12. 2026 podle barvy obalu: Vínový, Zelený, Červený, Modrý a Zlatý balíček, dřív podle místa;
     `Nest.PACK_TYPES`, názvy `PACK_TYPE_NAMES` = `nest-karty.js` `PACK_NAMES`, oddíl [32](32-balicek-karet.md)), náhled s obalem
     (`nest-pack.js` `packIcon`) a cena jako u ostatních (pevná bez časového omezení či dražba). Obsah `{ "v": 1, "p": { "t": typ } }`,
-    `cls` je `karta` (filtr vzácnosti Karta ho ukáže). Na Burze má vlastní řádek s obalem, štítkem **Balíček karet** a názvem typu;
+    `cls` je `karta` (do 14. 12. 2026 ho ukázal filtr Karty, teď druh **Balíčky**, oddíl [34](34-burza.md)). Na Burze má vlastní řádek s obalem, štítkem **Balíček karet** a názvem typu;
     hledání najde `balíček` (všechny typy) i název typu (`vínový`, `zlatý`), Jen co si můžu dovolit platí beze změny. Hráči
     balíček karet prodat nemůžou (`MARKET_KINDS` beze změny, `social.js` ho z Vystavit odmítne).
   - **Koupě a dražba**: kupující dostane obyčejný balíček karet (`Nest.packMarketIn` z `marketBuy`, i při vyrovnání vyhrané dražby
@@ -200,8 +200,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     hledání, moje příhozy, historie, prohraná dražba, výsledek příhozu, i správci, který se dívá jako hráč). Celý ho dostane jen
     kupující (výsledek koupě, `nest_market_mine` bought, historie koupeno a vyhráno) a správce v přehledu, výsledku vystavení, úpravy
     a stažení. Starší aplikace druh `balicek` nezná a nabídku vynechá (`marketView` vrátí null).
-  - **Filtr vzácnosti a hledání** (rozhodnutí): balíček věcí má `cls` `balicek` a je jen ve **Vše** (vzácnost by u překvapení
-    prozradila obsah, `p_cls` `balicek` server odmítne „Neplatná vzácnost.“). Hledání `balíček` najde balíčky karet i balíčky věcí,
+  - **Filtr vzácnosti a hledání** (rozhodnutí): balíček věcí má `cls` `balicek` a je ve **Vše** a od 14. 12. 2026
+    v druhu **Balíčky** (`p_find.t`, blok 70), nikdy pod vzácností (ta by u překvapení prozradila obsah, `p_cls` `balicek` server odmítne „Neplatná vzácnost.“). Hledání `balíček` najde balíčky karet i balíčky věcí,
     `věcí` jen balíčky věcí, `překvapení` jen balíčky překvapení (`bs`). Balíček bez překvapení najde i jeho obsah (vejce `eg`, karty
     a druhy `sp`, typy balíčků karet `pt`, předměty `i`), balíček překvapení podle obsahu nikdy (hledání `fénix` ho nenajde, ani
     když v něm fénixí vejce je). Předmět v ceně najde každou nabídku. **Jen co si můžu dovolit** platí beze změny (cena je veřejná).
