@@ -11655,7 +11655,7 @@
             else {
                 const percent = stats.answered ? `${Math.round(stats.correct / stats.answered * 100)} %` : '–';
                 const versus = stats.versus && (stats.versus.wins + stats.versus.draws + stats.versus.losses)
-                    ? `<div class="flex flex-wrap items-center justify-center gap-1.5"><p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400"><span class="max-[380px]:sr-only">Vaše </span>bilance</p>${chip(plural(stats.versus.wins, 'výhra', 'výhry', 'výher'), 'bg-emerald-600 text-white')}${chip(plural(stats.versus.draws, 'remíza', 'remízy', 'remíz'), 'bg-slate-500 text-white')}${chip(plural(stats.versus.losses, 'prohra', 'prohry', 'proher'), 'bg-rose-600 text-white')}</div>`
+                    ? `<div class="flex flex-wrap items-center justify-center gap-1.5"><p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400"><span class="max-[380px]:sr-only">Vaše </span>bilance</p>${chip(plural(stats.versus.wins, 'výhra', 'výhry', 'výher'), 'bg-emerald-700 text-white')}${chip(plural(stats.versus.draws, 'remíza', 'remízy', 'remíz'), 'bg-slate-500 text-white')}${chip(plural(stats.versus.losses, 'prohra', 'prohry', 'proher'), 'bg-rose-700 text-white')}</div>`
                     : '<p class="text-center text-xs text-slate-500 dark:text-slate-400">Ještě jste spolu nehráli.</p>';
                 const same = stats.last ? `${challengeTopicTitle(stats.last.topic)} · ${Social.COUNTS.includes(stats.last.count) ? stats.last.count : 10} otázek` : 'Mix · 10 otázek';
                 body = `
