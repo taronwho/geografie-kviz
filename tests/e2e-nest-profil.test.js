@@ -464,6 +464,15 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
             await tab.waitForSelector('#dialog-overlay [data-profile-more-menu]');
             await assertFits(tab, `${label}: les Další`);
             await shot(tab, `profil-dalsi-${name}`);
+            // Vypustit?: nebezpečné tlačítko Hnízda (BTN_DANGER, vínové v každém tématu), Nechat v lese vrátí do profilu
+            await tab.click('#dialog-overlay [data-profile-menu="release"]');
+            await tab.waitForSelector('#dialog-overlay [data-release-yes]');
+            assert.match(await tab.getAttribute('#dialog-overlay [data-release-yes]', 'class'), /\bbg-rose-700\b/);
+            assert.doesNotMatch(await tab.getAttribute('#dialog-overlay [data-release-yes]', 'class'), /bg-brand-700/);
+            await assertFits(tab, `${label}: Vypustit?`);
+            await shot(tab, `vypustit-${name}`);
+            await tab.click('#dialog-overlay [data-release-no]');
+            await tab.waitForSelector(profile('drak'));
             await closeDialog(tab);
             await tab.click('[data-action="nest-market"]');
             await tab.waitForSelector('[data-nest-screen="market"]');

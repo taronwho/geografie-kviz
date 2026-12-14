@@ -613,6 +613,11 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await tab.click('#dialog-overlay [data-album-do="delete"]');
             await tab.waitForSelector('#dialog-overlay [data-album-delete-sure]');
             assert.match(await tab.textContent('#dialog-overlay'), /Karty zůstanou v Mých tvorech a ve Sbírce karet/);
+            // Nebezpečné tlačítko Hnízda (BTN_DANGER) a vedle něj měkké Nechat jako v ostatních oknech Hnízda
+            assert.match(await tab.getAttribute('#dialog-overlay [data-album-delete-sure]', 'class'), /\bbg-rose-700\b/);
+            assert.match(await tab.getAttribute('#dialog-overlay [data-album-keep]', 'class'), /\bhn-soft\b/);
+            await assertFits(tab, `Smazat album (${label})`);
+            await shot(tab, `album-smazat-${viewport.width}-${colorScheme}`);
             await tab.click('#dialog-overlay [data-album-delete-sure]');
             await tab.waitForSelector('#dialog-overlay [data-binder="sbirka"][data-binder-count="31"]');
             s = await nestState(tab);
