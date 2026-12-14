@@ -148,6 +148,7 @@
         </button>`;
     };
     // Okno Ligové sezóny: běžící sezóna (vrchol zatím, kolik dní zbývá, další odměna), rámečky za sezóny a minulé sezóny s vystavením do vitríny.
+    // Štítek běžící sezóny bez slova Ligová (je v nadpisu okna), ať se vejde na jeden řádek i na 360×640.
     // view = { data, best, rating, now, selected: měsíc vybrané minulé sezóny, showcase: { on(entry), count, busy } | null (vitrína není) }
     const dialogHtml = ({ data, best, rating, now = new Date(), selected = null, showcase = null }, h) => {
         const g = goal(data, best, rating);
@@ -160,7 +161,7 @@
                 <div class="flex items-center gap-3">
                     <span class="flex h-14 w-14 shrink-0 items-center justify-center short:h-12 short:w-12">${cur ? h.emblem(cur.league, 'h-full w-full') : h.art ? h.art('ligova-sezona', 'h-full w-full') : h.emblem('bronz', 'h-full w-full opacity-40 grayscale')}</span>
                     <div class="min-w-0 flex-1">
-                        <p class="text-[11px] font-black uppercase tracking-widest text-gold-300">Ligová sezóna ${h.esc(monthLabel(data.month))}</p>
+                        <p class="text-[11px] font-black uppercase tracking-widest text-gold-300">Sezóna ${h.esc(monthLabel(data.month))}</p>
                         <p class="text-lg font-black leading-tight" data-season-peak>${cur ? `Nejvýš zatím: ${h.esc(leagueName(cur.league))}` : 'Zatím bez výsledku'}</p>
                         <p class="text-[12px] font-semibold leading-snug text-white/85">${cur ? `${cur.peak} · ${plural(cur.games, 'výzva', 'výzvy', 'výzev')} · ` : 'Zahraj výzvu proti jinému hráči · '}${h.esc(leftText(left))}</p>
                     </div>

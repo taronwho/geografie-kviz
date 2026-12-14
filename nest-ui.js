@@ -8,8 +8,8 @@
     else root.MudrlantNestUI = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
-    // Tlačítka Hnízda (výška 44 px), jediná kopie tříd: části bez stavu (nest-cards-ui.js, nest-pack.js, nest-profile.js) je dostanou
-    // přes create (withButtons), ovladače nest-<téma>-ui.js v ctx. Vzhled lesa (src/input.css .hn-*): pergamen ve světlém, tmavé dřevo
+    // Tlačítka Hnízda (výška 44 px), jediná kopie tříd: části nest-cards-ui.js, nest-pack.js, nest-profile.js, nest-album.js
+    // a nest-binder.js je dostanou přes create (withButtons), ovladače nest-<téma>-ui.js v ctx. Vzhled lesa (src/input.css .hn-*): pergamen ve světlém, tmavé dřevo
     // v tmavém režimu; hlavní tlačítko zůstává v barvě tématu.
     const BTN = 'btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white disabled:opacity-50';
     const BTN_SOFT = 'btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold disabled:opacity-50';
@@ -18,7 +18,7 @@
     const withButtons = (api) => (api && api.create ? api.create({ BTN, BTN_SOFT }) : api);
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
     // Barvy tvorů a Album sbírky (nest-album.js): okno Album, řádek s barvou, karta Pamlsky a třpyt třpytivých barev
-    const Album = typeof module === 'object' && module.exports ? require('./nest-album.js') : root.MudrlantNestAlbum;
+    const Album = withButtons(typeof module === 'object' && module.exports ? require('./nest-album.js') : root.MudrlantNestAlbum);
     // Proměna do další fáze (oddíl 26, nest-promena.js)
     const Promena = typeof module === 'object' && module.exports ? require('./nest-promena.js') : root.MudrlantNestPromena;
     // Foťák a pozice výzdoby (nest-photo.js, docs/SOVICKA.md oddíl 22)
@@ -35,7 +35,7 @@
     // Karty tvorů: padání, odhalení, šance, leštění a album stylů (nest-cards.js, nest-cards-ui.js, docs/SOVICKA.md oddíl 24)
     const CardsUi = withButtons(typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi);
     // Sběratelské album s kapsami (nest-binder.js) a fáze odhalení nové karty (nest-reveal.js), přání hráče 1. 12. 2026
-    const Binder = typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder;
+    const Binder = withButtons(typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder);
     const Reveal = typeof module === 'object' && module.exports ? require('./nest-reveal.js') : root.MudrlantNestReveal;
     const Tilt = typeof module === 'object' && module.exports ? require('./nest-tilt.js') : root.MudrlantNestTilt;
     // Profil tvora: jedno okno pro tvora i vejce se záložkami O tvorovi, Schopnosti a Karty (nest-profile.js, docs/SOVICKA.md oddíl 31)
@@ -1446,7 +1446,7 @@
         });
         const { grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs } = sbirka;
         // Výměny mezi hráči, výměna tvorů a karet a Burza (docs/SOVICKA.md oddíly 33, 33b a 34): nest-burza-ui.js createFlows
-        const KartaUi = BurzaKarta ? BurzaKarta.create({ deps, Nest, load, today }) : null;
+        const KartaUi = BurzaKarta ? BurzaKarta.create({ Binder, deps, Nest, load, today }) : null;
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
             BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, ROW, save,
             shortDate, SmenaUi, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),

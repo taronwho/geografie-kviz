@@ -340,7 +340,7 @@
             const m = mApi();
             if (!w || w.busy || !m) return;
             const to = w.to === 'me' ? me() : w.to === 'other' ? w.other.trim().toLowerCase() : w.to;
-            if (!UUID.test(to)) { w.error = w.to === 'other' ? 'Zadej id účtu (uuid).' : 'Nejsi přihlášený.'; w.status = ''; draw(); return; }
+            if (!UUID.test(to)) { w.error = w.to === 'other' ? 'Zadej id účtu (uuid).' : 'Chybí přihlášení.'; w.status = ''; draw(); return; }
             const b = build();
             const v = viewOf(b);
             if (!v) { w.error = form.kind === 'balicek' ? 'Balíček je prázdný: přidej peříčka, předměty, vejce, karty nebo balíčky karet.' : 'Tohle složit nejde.'; draw(); return; }

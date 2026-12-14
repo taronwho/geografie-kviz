@@ -292,7 +292,8 @@
     const balanceHtml = (stats, h, { label = 'Sázky' } = {}) => {
         const s = cleanStats(stats);
         if (!s.bets) return '';
-        const tone = s.balance > 0 ? 'bg-emerald-600 text-white' : s.balance < 0 ? 'bg-rose-600 text-white' : 'bg-slate-500 text-white';
+        // Bílé písmo 12 px: tmavší zelená a červená (kontrast nad 4,5 : 1)
+        const tone = s.balance > 0 ? 'bg-emerald-700 text-white' : s.balance < 0 ? 'bg-rose-700 text-white' : 'bg-slate-500 text-white';
         const chip = (text, cls) => `<span class="rounded-lg px-2 py-0.5 text-[12px] font-black ${cls}">${h.esc(text)}</span>`;
         return `<div data-bet-balance class="flex flex-wrap items-center justify-center gap-1.5"><p class="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">${coinHtml('h-3.5 w-3.5')}${h.esc(label)}</p>${chip(formatDelta(s.balance), tone)}${chip(winsWord(s.wins), 'bg-gold-100 text-gold-900 dark:bg-gold-900/50 dark:text-gold-100')}${chip(lossesWord(s.losses), 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200')}</div>`;
     };
