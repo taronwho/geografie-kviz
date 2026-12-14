@@ -12,7 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     const pad2 = (n) => String(n).padStart(2, '0');
-    // Nálada měsíce: id = motiv ozdob, name = krátký popis (karta sezóny, čtečka)
+    // Nálada měsíce: id = motiv ozdob (name je jen pomůcka pro vývojáře, hráči se neukazuje: nadpis typu „Sníh a světýlka“ nic neříká, přání hráče 14. 12. 2026)
     const MOODS = [
         { id: 'led', name: 'Led a jinovatka' },
         { id: 'masopust', name: 'Masopust' },
