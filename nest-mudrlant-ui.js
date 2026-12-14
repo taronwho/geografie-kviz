@@ -51,7 +51,8 @@
 
         // ----- Skládačka obsahu (pamatuje se mezi otevřeními okna): Nest.mudrlantBuild složí obsah, který projde kontrolou serveru -----
         // pt: typ balíčku karet (Burza › Balíček a záložka Balíčky v dárku), odds: rozbalená Šance v balíčku
-        let form = { kind: 'egg', s: 'ovalne-kropenate', ec: 'kremova', sp: '', col: 'puvodni', phase: 2, name: '', card: '', pose: '', pt: 'liga', odds: false };
+        // ac: barva dospělého u vejce a mladého tvora ('' = náhodná, schéma 70)
+        let form = { kind: 'egg', s: 'ovalne-kropenate', ec: 'kremova', sp: '', col: 'puvodni', ac: '', phase: 2, name: '', card: '', pose: '', pt: 'liga', odds: false };
         // Balíček: obsah { f, i, e (vejce), k (karty), p (typy balíčků karet) }, záložka tab (i, e, k, p), vybraný předmět a počet kusů (BalicekUi.addItem)
         let pack = { box: { f: 0, i: {}, e: [], k: [], p: [] }, tab: 'i', item: '', n: 1, error: '' };
         const boxH = () => ({ esc, img, feather, Nest, SEL, INPUT, BTN_SOFT });
@@ -82,6 +83,8 @@
             : '');
         const cardStub = (card, tier, cls) => `<span data-mudr-card="${esc(card.s)}" class="hn-mcard hn-tier-${esc(tier)} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md" aria-hidden="true">${img(Nest.owlArt(look(card), 5), 'h-[84%] w-[94%] object-contain')}</span>`;
         const poseText = (o) => { const id = (o && (o.a || o.e)) || ''; const p = POSES.find(([k]) => k === id); return id && p ? ` · ${p[1].toLowerCase()}` : ''; };
+        // Barva dospělého předem zvolená u vejce či mladého tvora (Nest.presetCol): „ · v dospělosti Půlnoční“
+        const grownText = (c) => { const col = Nest.presetCol ? Nest.presetCol(c) : ''; return col ? ` · v dospělosti ${Nest.COLORS[col].name}` : ''; };
         // Náhled: obrázek, co to je a podrobnosti (vzácnost, fáze, barva, karta)
         const previewHtml = (b) => {
             const v = viewOf(b);
@@ -92,8 +95,8 @@
             const cardPart = c && c.card ? ` · karta ${styleName(c.card)}${poseText(c.kr && c.kr.o)}` : '';
             const title = v.card ? `Karta: ${v.title}` : (c.name || (c.hatched ? Nest.SPECIES[c.sp].name : Nest.eggName(c.eg)));
             const sub = v.card ? `${Nest.Cards.tierName(v.tier)} · ${styleName(v.card.s)}${v.card.c ? ` · ${Nest.COLORS[v.card.c].name}` : ''}${poseText(v.card.o)}`
-                : b.kind === 'egg' ? `Vejce · ${CLS_LABEL[v.cls] || ''}${c.sp ? ` · vylíhne se ${Nest.SPECIES[c.sp].short}` : ''}`
-                    : b.kind === 'mlady' ? `${Nest.phaseNames(c.sp)[Nest.phaseOf(v.c)]} · ${CLS_LABEL[v.cls] || ''}${cardPart}`
+                : b.kind === 'egg' ? `Vejce · ${CLS_LABEL[v.cls] || ''}${c.sp ? ` · vylíhne se ${Nest.SPECIES[c.sp].short}` : ''}${grownText(c)}`
+                    : b.kind === 'mlady' ? `${Nest.phaseNames(c.sp)[Nest.phaseOf(v.c)]} · ${CLS_LABEL[v.cls] || ''}${grownText(c)}${cardPart}`
                         : `Dospělý · ${CLS_LABEL[v.cls] || ''}${c.col && c.col !== 'puvodni' ? ` · ${Nest.COLORS[c.col].name}` : ''}${cardPart}`;
             const side = v.card ? '' : creatureCard(c);
             return `<div data-mudr-preview="${b.kind}" class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${pic}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(title)}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(sub)}</span></span>${side}</div>`;
@@ -116,14 +119,18 @@
             const poseSel = select('pose', 'Póza karty', poses.map(([id, label]) => opt(id, label, form.pose)).join(''));
             const nameInput = `<input id="mudr-name" data-mudr-field="name" maxlength="16" autocomplete="off" value="${esc(form.name)}" placeholder="Jméno" aria-label="Jméno (nepovinné)" class="${INPUT} w-full">`;
             const shapeSp = Nest.EGG_SHAPES[form.s] && Nest.EGG_SHAPES[form.s].sp;
+            // Barva dospělého (vejce a mladý tvor): Náhodná jako dřív, nebo barva z colorsFor; jen u známého druhu, který barvy má
+            const grownSp = kind === 'egg' ? shapeSp || sp : sp;
+            const acSel = (cls = '') => (grownSp && Nest.hasColors(grownSp) ? select('ac', 'Barva dospělého', [['', 'náhodná'], ...Nest.colorsFor(grownSp).map(col => [col, Nest.COLORS[col].name])]
+                .map(([col, name]) => opt(col, `V dospělosti: ${name}`, Nest.colorsFor(grownSp).includes(form.ac) ? form.ac : '')).join(''), cls) : '');
             if (kind === 'egg') {
                 return `${select('s', 'Tvar a vzor vejce', Object.keys(Nest.EGG_SHAPES).map(s => opt(s, shapeLabel(s), form.s)).join(''))}
                     ${select('ec', 'Barva vejce', Object.entries(Nest.EGG_COLORS).map(([c, label]) => opt(c, label, form.ec)).join(''))}
-                    ${shapeSp ? '' : select('sp', 'Druh, který se vylíhne', spOpts('Druh podle vejce'), 'col-span-2')}`;
+                    ${shapeSp ? acSel('col-span-2') : `${select('sp', 'Druh, který se vylíhne', spOpts('Druh podle vejce'), sp ? '' : 'col-span-2')}${acSel()}`}`;
             }
             if (kind === 'karta') return `${select('sp', 'Druh', spOpts(''))}${colSel}${select('card', 'Styl karty', styleOpts(Nest.Cards.STYLE_IDS.includes(form.card) ? form.card : Nest.Cards.STYLE_IDS[0], ''))}${poseSel}`;
             const phases = [1, 2, 3, 4].map(n => opt(n, Nest.phaseNames(sp)[n], form.phase)).join('');
-            return `${select('sp', 'Druh', spOpts(''))}${kind === 'tvor' ? colSel : select('phase', 'Fáze', phases)}${nameInput}${select('card', 'Karta tvora', styleOpts(form.card, 'Bez karty'))}${form.card ? poseSel : ''}`;
+            return `${select('sp', 'Druh', spOpts(''))}${kind === 'tvor' ? colSel : `${select('phase', 'Fáze', phases)}${acSel()}`}${nameInput}${select('card', 'Karta tvora', styleOpts(form.card, 'Bez karty'))}${form.card ? poseSel : ''}`;
         };
         const ptSelect = (attrs) => (BalickyUi ? BalickyUi.typeSelectHtml(Nest, ptOf(), attrs, SEL) : '');
         // Záložky dárku Balíček: Věci (peříčka a předměty), Vejce a Karty (stejná pole jako dárek vejce či karta, náhled, +), Balíčky karet
@@ -134,7 +141,7 @@
                 const c = b.payload.c;
                 const chosen = box.e.map(e => ({ art: thumb(e, 'h-8 w-8'), name: Nest.eggName(e.eg) }));
                 return `<div data-mudr-fields class="grid grid-cols-2 gap-1">${fieldsHtml('egg')}</div>
-                    ${BalicekUi.addRowHtml(boxH(), { key: 'egg', pic: thumb(c, 'h-10 w-10 shrink-0'), title: Nest.eggName(c.eg), sub: c.sp ? `Vylíhne se ${Nest.SPECIES[c.sp].short}` : 'Druh podle vejce', full: box.e.length >= Nest.BOX_EGG_MAX, label: 'Přidat vejce do balíčku' })}
+                    ${BalicekUi.addRowHtml(boxH(), { key: 'egg', pic: thumb(c, 'h-10 w-10 shrink-0'), title: Nest.eggName(c.eg), sub: `${c.sp ? `Vylíhne se ${Nest.SPECIES[c.sp].short}` : 'Druh podle vejce'}${grownText(c)}`, full: box.e.length >= Nest.BOX_EGG_MAX, label: 'Přidat vejce do balíčku' })}
                     ${BalicekUi.chosenHtml(boxH(), 'egg', chosen, `Nejvýš ${Nest.BOX_EGG_MAX} vajec. Klepnutím na vejce ho z balíčku zase odebereš.`)}`;
             }
             if (pack.tab === 'k') {

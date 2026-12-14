@@ -286,7 +286,7 @@
             const card = ({ row, kind, view }) => {
                 const busy = box.busy === row.id;
                 const system = kind === 'in' && row.system === true;
-                const line = kind === 'in' ? `Od: ${row.from}` : row.status === 'declined' ? `Nepřijato: ${row.to}` : `Nevyzvednuto: ${row.to}`;
+                const line = `${kind === 'in' ? `Od: ${row.from}` : row.status === 'declined' ? `Nepřijato: ${row.to}` : `Nevyzvednuto: ${row.to}`}${view.c ? grownPart(view.c) : ''}`;
                 // Mladý tvor od Mudrlanta potřebuje volné hnízdo (krmítko) jako na burze; jinak Přijmout počká
                 const house = kind === 'in' && view.kind === 'mlady' && !Nest.canHouse(state, view.c) ? Nest.houseReason(view.c) : '';
                 // Bez volného místa je místo Přijmout věta proč (Přijmout se ukáže, až bude kam)
@@ -1073,8 +1073,10 @@
                 : viewThumb(view, cls));
         const viewChip = (view) => (isBox(view) ? `<span data-market-cls="balicek"${view.surprise ? ' data-market-surprise' : ''} class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">${esc(view.title)}</span>`
             : view.pack && BalickyUi ? BalickyUi.chipHtml() : view.card ? `<span data-market-cls="karta" class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">Karta ${esc(Nest.Cards.tierName(view.tier))}</span>` : clsChip(view.cls));
-        // Tvor se jménem od majitele (blok 68: jméno jde s tvorem): „Jiskra · Sýček“; vejce a tvor bez jména jen druh či název vejce
-        const viewName = (view) => (isBox(view) ? 'Balíček od Mudrlanta' : view.card ? `Karta: ${view.title}` : view.name ? `${view.name} · ${view.title}` : view.title);
+        // Tvor se jménem od majitele (blok 68: jméno jde s tvorem): „Jiskra · Sýček“; vejce a tvor bez jména jen druh či název vejce.
+        // Vejce či mladý tvor s předem zvolenou barvou dospělého (schéma 70): „Šupinaté vejce · v dospělosti Půlnoční“
+        const grownPart = (c) => { const col = c && Nest.presetCol ? Nest.presetCol(c) : ''; return col ? ` · v dospělosti ${Nest.COLORS[col].name}` : ''; };
+        const viewName = (view) => (isBox(view) ? 'Balíček od Mudrlanta' : view.card ? `Karta: ${view.title}` : `${view.name ? `${view.name} · ${view.title}` : view.title}${grownPart(view.c)}`);
         // Profil nabízeného tvora či vejce (jen pro čtení): jen u nabídky s id tvora (povaha a vlastnosti se počítají z id; Historie ho
         // ze serveru nemá, proto profil nemá). Karta, balíček karet a balíček věcí profil nemají (karta se klepnutím zvětší).
         const profileId = (view, row) => (openReadProfile && view && view.c && !view.card && !view.pack && !isBox(view) && row && row.id

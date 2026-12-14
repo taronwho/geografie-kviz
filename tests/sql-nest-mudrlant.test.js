@@ -187,7 +187,10 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
             ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, hatched: today } }, /hatched musí být prázdné/],
             ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, gn: 3 } }, /Vejce ještě neroste/],
             ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', col: 'duhova' } }, /Barva duhova u druhu kalous není/],
-            ['mlady', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', col: 'mesicni' } }, /jen dospělý/],
+            // Blok 70: barva dospělého u vejce a mladého jen barva druhu, vejce jen se známým druhem
+            ['mlady', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', col: 'duhova' } }, /Barva duhova u druhu kalous není/],
+            ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, col: 'mesicni' } }, /jen se známým druhem/],
+            ['egg', { v: 1, c: { eg: { s: 'supinate' }, col: 'mesicni' } }, /Barva mesicni u druhu dracek není/],
             ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, got: '2999-01-01' } }, /got: den/],
             ['egg', { v: 1, c: { eg: { s: 'ovalne-hladke' }, got: '2026-02-30' } }, /got: den/],
             ['tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'kalous', got: '2026-11-02', hatched: '2026-11-01' } }, /hatched: den/],
@@ -807,6 +810,40 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         // Otevřená upravená nabídka balíčku zůstane pro opakované spuštění schématu
         const keep = json(offer(id(1), 'balicek', Nest.boxBuild({ f: 5 }, true).payload, { f: 25 }));
         ok(edit(id(1), { id: keep.id, rev: 0, kind: 'balicek', payload: Nest.boxBuild({ f: 6, e: [fenixEgg] }, true).payload, price: { f: 26 } }));
+    });
+
+    await t.test('barva dospělého u vejce a mladého tvora (blok 70): server ji přijme, karta tvora ji nese až v dospělosti', () => {
+        const need = /const REQUIRED_SCHEMA = (\d+);/.exec(require('node:fs').readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1];
+        assert.ok(Number(need) >= 70, 'barva dospělého je od schématu 70');
+        assert.equal(q('select schema_version()'), need);
+        // Skládačka z okna Od Mudrlanta: každý hotový druh s barvami, vejce i mladý
+        for (const sp of Nest.SPECIES_IDS.filter(Nest.isReadySp)) {
+            const ac = Nest.colorsFor(sp).at(-1);
+            const shape = Object.keys(Nest.EGG_SHAPES).find(x => Nest.EGG_SHAPES[x].sp === sp) || 'ovalne-hladke';
+            const e = item('egg', Nest.mudrlantBuild({ kind: 'egg', s: shape, ec: 'modra', sp: Nest.EGG_SHAPES[shape].sp ? '' : sp, ac }, today).payload);
+            assert.deepEqual([e.error, e.payload.c.sp, e.payload.c.col], [undefined, sp, ac], `${sp} vejce`);
+            const y = item('mlady', Nest.mudrlantBuild({ kind: 'mlady', sp, phase: 2, ac }, today).payload);
+            assert.deepEqual([y.error, y.payload.c.col], [undefined, ac], `${sp} mladý`);
+            assert.equal(Nest.giftCreature(y.payload, true).col, ac, 'aplikace barvu přijme');
+        }
+        // Dárek s barvou dojde a v aplikaci je to vejce s barvou do dospělosti
+        const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', ec: 'kremova', ac: 'kostliva' }, today).payload;
+        const sent = json(grant(id(1), id(2), 'egg', egg));
+        const row = inbox(id(2)).in.find(g => g.id === sent.id);
+        assert.equal(Nest.giftRowView(row).c.col, 'kostliva');
+        assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${sent.id}')`)).status, 'cancelled');
+        // Karta mladého tvora z Hnízda v účtu: barvu ještě nemá (nest_grown_col), dospělý ano
+        const kr = { s: { list: '2026-11-20', zlato: '2026-11-21' } };
+        const young = { eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: '2026-11-01', hatched: '2026-11-03', gn: 30, grown: [], boost: [], col: 'kostliva', w: 'nest', kr };
+        nest(id(6), { base: { f: 0 }, c: { mlady: young, dospely: { ...young, gn: 60, grown: Array.from({ length: 10 }, (_, i) => Nest.addDays('2026-11-01', i)), adult: '2026-11-20', w: 'forest' } } });
+        assert.equal(q(`select coalesce(nest_grown_col(${lit(young)}), 'nic')`), 'nic');
+        assert.equal(q(`select nest_grown_col(${lit({ ...young, gn: 70 })})`), 'kostliva');
+        assert.equal(q(`select coalesce(nest_grown_col(${lit({ ...young, sp: 'hyl', gn: 22 })}), 'nic')`), 'kostliva', 'práh druhu (hýl 22)');
+        assert.deepEqual(JSON.parse(q(`select nest_market_card('${id(6)}', '{"c": "mlady", "s": "list"}')`)).payload.k, { sp: 'dracek', s: 'list' });
+        assert.deepEqual(JSON.parse(q(`select nest_market_card('${id(6)}', '{"c": "dospely", "s": "list"}')`)).payload.k, { sp: 'dracek', s: 'list', c: 'kostliva' });
+        assert.deepEqual(JSON.parse(q(`select nest_card_item('${id(6)}', 'kr:mlady:list')`)).payload, { v: 1, sp: 'dracek', s: 'list' });
+        assert.deepEqual(JSON.parse(q(`select nest_card_item('${id(6)}', 'kr:dospely:list')`)).payload, { v: 1, sp: 'dracek', s: 'list', c: 'kostliva' });
+        denied(as(id(6), `select nest_grown_col('{}')`), /permission denied/);
     });
 
     await t.test('schéma jde spustit znovu: dárky i nabídky Mudrlanta zůstanou, burza hráčů běží dál', () => {

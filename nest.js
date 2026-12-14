@@ -1146,6 +1146,9 @@
     const formsOf = (sp) => Object.keys(OWL_FORMS[sp] || {}).filter(id => id !== 'puvodni');
     const colorsFor = (sp) => (isPaintSp(sp) ? COLOR_IDS.filter(id => ['bezne', 'vzacne', 'trpytiva'].includes(COLORS[id].tier) && (!COLORS[id].owl || id === 'mesicni') && colorReady(id, sp))
         : isOwlSp(sp) ? ['puvodni', ...formsOf(sp), 'mesicni'] : hasColors(sp) ? COLOR_IDS.filter(id => !COLORS[id].owl && colorReady(id, sp)) : ['puvodni']);
+    // Barva dospělého předem zvolená u vejce či mladého tvora (dárek a nabídka od Mudrlanta, oddíl 34b): přebije losování i pamlsky,
+    // ukáže se ale až v dospělosti (album, karta a vzácnost karty ji do té doby neznají, nádech od mláděte k ní míří). '' = žádná
+    const presetCol = (c) => (c && c.col && has(COLORS, c.col) && !isAdult(c) && hasColors(c.sp || (EGG_SHAPES[c.eg && c.eg.s] || {}).sp) ? c.col : '');
     // Pamlsek, který barvu tvora opravdu postrčí: super tvorovi každý barevný, sově jen ten, který táhne k některé její formě
     const treatWorks = (itemId, sp) => {
         const item = ITEMS[itemId];
@@ -1161,6 +1164,8 @@
         if (!c || !c.hatched || !hasColors(c.sp)) return 'Barevný pamlsek, téhle sově jen chutná.';
         if (!treatWorks(itemId, c.sp)) return isBirdSp(c.sp) ? `Tenhle ${SPECIES[c.sp].short.toLowerCase()} barevné formy nemá, pamlsek mu jen chutná.` : isOwlSp(c.sp) ? (formsOf(c.sp).length ? 'Barvu téhle sovy nepostrčí, jen jí chutná.' : 'Tahle sova barevné formy nemá, pamlsek jí jen chutná.') : 'Barevný pamlsek, teď jen chutná.';
         if (!TREAT_PHASES.includes(phaseOf(c))) return phaseOf(c) < 2 ? 'Barvu postrčí až mláděti. Teď jen chutná.' : 'Barva je ustálená, teď jen chutná.';
+        // Barvu dospělého předem zvolil Mudrlant (oddíl 34b, presetCol): pamlsek ji nezmění
+        if (presetCol(c)) return 'Barvu už vybral Mudrlant, teď jen chutná.';
         if (!isOwlSp(c.sp)) return item.note;
         if (isPaintSp(c.sp)) return `${item.note.replace(/\.$/, '')}, pohádková barva jen ve hře.`;
         const forms = Object.keys(item.tone).flatMap(tone => OWL_TONE[tone] || []).filter(id => has(OWL_FORMS[c.sp], id));
@@ -1226,7 +1231,8 @@
     // podle objektu tvora, neukládá se), takže lookOf a colorInfo stačí tvor sám. Tvor bez zapsaného osudu (jiná kopie stavu) se
     // chová jako dřív: nádech běžné barvy, ke které se kloní.
     const FATES = new WeakMap();
-    const fateOf = (c) => (c && typeof c === 'object' && FATES.has(c) ? FATES.get(c) : '');
+    // Předem zvolená barva dospělého (presetCol, oddíl 34b) je osud sama, i když noteFates ještě neproběhlo
+    const fateOf = (c) => presetCol(c) || (c && typeof c === 'object' && FATES.has(c) ? FATES.get(c) : '');
     const noteFates = (state) => {
         if (!state || !isObject(state.c) || !state.seed) return state;
         for (const [id, c] of Object.entries(state.c)) if (c && c.hatched && hasColors(c.sp)) FATES.set(c, c.col || rollColor(state.seed, id, c));
@@ -1243,6 +1249,9 @@
         const fate = fateOf(c);
         // Sova (oddíl 27): nádech formy, ke které míří (osud); k Měsíční jen zajiskření, bez zapsaného osudu původní
         if (isOwlSp(c.sp) && !isPaintSp(c.sp)) return fate && COLORS[fate].tier === 'forma' ? fate : 'puvodni';
+        // Předem zvolená barva (presetCol): běžná a vzácná dají nádech rovnou k ní, třpytivá a vzor jen zajiskří; pamlsky nic nezmění
+        const set = presetCol(c);
+        if (set) return ['bezne', 'vzacne'].includes(COLORS[set].tier) ? set : 'puvodni';
         return fate && COLORS[fate] && COLORS[fate].tier === 'vzacne' ? fate : leanOf(c);
     };
     // Míří tvor k třpytivé barvě či vzoru? (jen mladší od mláděte: občas tajemně zajiskří, nic víc neprozradí)
@@ -1260,7 +1269,9 @@
         return col === 'puvodni' ? sp : `${sp}~${col}`;
     };
     const parseLook = (look) => { const [sp, col, omen] = String(look).split('~'); return { sp, col: col && has(COLORS, col) ? col : '', omen: omen === 'jiskra' }; };
-    // Co o barvě říct v info o tvorovi: { col, name, tier, text, lean } (text tajemně naznačí, kam to směřuje)
+    // Co o barvě říct v info o tvorovi: { col, name, tier, text, lean } (text tajemně naznačí, kam to směřuje). Předem zvolenou barvu
+    // (presetCol) neprozradí, jen řekne, že ji pamlsky nezmění
+    const SET_TEXT = 'Barvu vybral Mudrlant, pamlsky ji nezmění.';
     const colorInfo = (c) => {
         if (!c || !c.hatched || !hasColors(c.sp)) return null;
         const phase = phaseOf(c);
@@ -1277,12 +1288,14 @@
             const kind = isBirdSp(c.sp) ? 'ptáka' : 'sovy';
             let text;
             if (!formsOf(c.sp).length) text = phase <= 1 ? `Tenhle druh ${kind} barevné formy nemá. Kdo ví, co přinese dospělost.` : `Tenhle druh ${kind} barevné formy nemá.`;
-            else if (phase <= 1) text = 'Barevnou formu prozradí až dospělost. Od mláděte ji můžou trochu postrčit barevné pamlsky.';
+            else if (phase <= 1) text = presetCol(c) ? 'Barevnou formu vybral Mudrlant a prozradí ji až dospělost. Pamlsky ji nezmění.' : 'Barevnou formu prozradí až dospělost. Od mláděte ji můžou trochu postrčit barevné pamlsky.';
             else if (look !== 'puvodni') text = `${phase < 4 ? 'Už má jemný nádech' : 'Pomalu se barví'} ${COLORS[look].lean}. Forma se ustálí v dospělosti.`;
             else text = 'Zatím drží svou původní barvu. Forma se ustálí v dospělosti.';
             return { col: '', name: '', tier: '', text: text + omen, lean: look !== 'puvodni' ? look : '', fact: '' };
         }
-        const lean = leanOf(c);
+        // Předem zvolená barva: nádech i text míří k ní (jako colorOf; vzácná a třpytivá dál tajemně)
+        const set = presetCol(c);
+        const lean = set ? (COLORS[set].tier === 'bezne' ? set : 'puvodni') : leanOf(c);
         const treats = Object.keys(c.tr || {}).length;
         // Oddíl 26: nádech je vidět už od mláděte; míří-li ke vzácné barvě, text jen naznačí zvláštní nádech, k třpytivé či vzoru
         // přidá větu „Něco se v něm chystá.“ (nic přesně neprozradí)
@@ -1290,8 +1303,10 @@
         const rare = phase >= 2 && fate && COLORS[fate] && COLORS[fate].tier === 'vzacne';
         const omen = omenOf(c) ? ` Něco se v ${isMasc(c) ? 'něm' : 'ní'} chystá.` : '';
         let text;
-        if (phase <= 1) text = 'Barvu prozradí až dospělost. Od mláděte ji můžou postrčit barevné pamlsky.';
+        if (phase <= 1) text = set ? 'Barvu vybral Mudrlant a prozradí ji až dospělost. Pamlsky ji nezmění.' : 'Barvu prozradí až dospělost. Od mláděte ji můžou postrčit barevné pamlsky.';
+        else if (rare && set) text = `${phase < 4 ? 'Barva se teprve ukáže. Má zvláštní jemný nádech.' : 'Barví se do zvláštního odstínu.'} ${SET_TEXT}`;
         else if (rare) text = phase < 4 ? 'Barva se teprve ukáže. Má zvláštní jemný nádech, kdo ví, co z něj bude.' : 'Barví se do zvláštního odstínu. Ustálí se v dospělosti.';
+        else if (set) text = `${lean === 'puvodni' ? (phase < 4 ? 'Barva se teprve ukáže.' : 'Zatím drží svou původní barvu.') : `${phase < 4 ? 'Už má jemný nádech' : 'Pomalu se barví'} ${COLORS[lean].lean}.`} ${SET_TEXT}`;
         else if (phase < 4) text = lean !== 'puvodni' ? `Barva se teprve ukáže. Už má jemný nádech, možná se zbarví ${COLORS[lean].lean}.` : 'Barva se teprve ukáže. Postrčit ji můžou barevné pamlsky.';
         else text = lean === 'puvodni' ? 'Zatím drží svou původní barvu. Kdo ví, třeba se v dospělosti zatřpytí…' : `Pomalu se barví ${COLORS[lean].lean}. Ustálí se v dospělosti, vzácná barva ale může všechno změnit.`;
         return { col: '', name: '', tier: '', text: paint + text + omen, lean: rare ? '' : lean, fact: '' };
@@ -1323,7 +1338,8 @@
             if (!c.hatched || !c.sp) continue;
             put(c.sp, c.hatched);
             if (!hasColors(c.sp)) put(`${c.sp}|puvodni`, c.hatched);
-            else if (phaseOf(c) >= 5 || c.col) put(`${c.sp}|${c.col || 'puvodni'}`, c.adult || c.hatched);
+            // Barva až v dospělosti: předem zvolená barva vejce či mladého tvora (presetCol) se do alba nepočítá dřív
+            else if (phaseOf(c) >= 5) put(`${c.sp}|${c.col || 'puvodni'}`, c.adult || c.hatched);
         }
         return out;
     };
@@ -2095,7 +2111,7 @@
         giftRowView, mudrlantBuild, mudrlantForm, mudrlantItem, mudrlantItems, mudrlantNote
     } = Mudrlant.create({
         Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
+        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
     });
     // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
     const {
@@ -3682,7 +3698,7 @@
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, growStep, markGrown, album, albumKeys, maskArt,
+        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
