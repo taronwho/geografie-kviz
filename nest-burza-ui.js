@@ -1030,13 +1030,12 @@
             box.busy = '';
             if (trades === box && burzaOn()) drawBurza();
         };
-        // ----- Burza (docs/SOVICKA.md oddíl 34, za stejným vypínačem): záložky Nabídky (nabídky všech hráčů po stránkách podle serveru, filtr vzácnosti a karet,
-        // koupě za pevnou cenu, příhoz do dražby), Moje (moje nabídky, stažení, dražby, do kterých jsem přihodil, Vystavit) a Historie ›
+        // ----- Burza (docs/SOVICKA.md oddíl 34, za stejným vypínačem): záložky Nabídky (nabídky všech hráčů po stránkách podle serveru, druh
+        // Vše · Vejce · Tvorové · Karty · Balíčky a vzácnost, hledání; koupě za pevnou cenu, příhoz do dražby), Moje (moje nabídky, stažení, dražby, do kterých jsem přihodil, Vystavit) a Historie ›
         // Burza (prodeje, koupě, dražby a vrácené nabídky ze serveru, bez sítě z Hnízda) okna Burza (dole). Vystavení (z profilu › Další ›
         // Nabídnout na burze, nebo z Moje): výběr tvora nebo karty, cena (peříčka krokem 10, 100 či 1000 nebo zapsaná, kterýkoli předmět z Hnízda, nejvýš 6 druhů),
         // potvrzení s volbou Pevná cena / Dražba. Úschova až po potvrzení serveru, platba až po potvrzení serveru.
         const CLS_LABEL = { bezne: 'Běžné', vzacne: 'Vzácné', super: 'Super vzácné', season: 'Sváteční', legend: 'Legendární' };
-        const CLS_SHORT = [['', 'Vše', 'Všechny nabídky'], ['bezne', 'Běžné', 'Běžné'], ['vzacne', 'Vzác.', 'Vzácné'], ['super', 'Super', 'Super vzácné'], ['season', 'Svátek', 'Sváteční'], ['legend', 'Leg.', 'Legendární'], ['karta', 'Karty', 'Karty']];
         // Návrh ceny podle vzácnosti (hráč ji pak upraví)
         const SUGGEST = { bezne: 40, vzacne: 120, super: 250, season: 300, legend: 400, karta: 30 };
         const ROLE_LABEL = { sold: 'Prodáno', bought: 'Koupeno', won: 'Vyhraná dražba', lost: 'Prohraná dražba', back: 'Vráceno' };
@@ -1132,7 +1131,7 @@
             const b = { tab: BurzaUi.TAB_IDS.includes(tab) ? tab : 'buy', friends: BurzaUi.subOf('friends', opts.friends), hist: BurzaUi.subOf('hist', opts.hist), fpage: 0, pick: null };
             burza = b;
             scrollMem = { key: '', main: null };
-            market = { cls: '', q: '', afford: false, seq: 0, page: 0, list: null, mine: null, hist: null, busy: '', error: '', down: false, buy: null, bid: null };
+            market = { ...savedPick(), q: '', afford: false, seq: 0, page: 0, list: null, mine: null, hist: null, busy: '', error: '', down: false, buy: null, bid: null };
             trades = { data: null, cdata: null, sdata: null, page: 0, busy: '', error: '', pick: null };
             inbox = { data: null, page: 0, busy: '', error: '' };
             drawBurza();
@@ -1210,7 +1209,7 @@
             const row = b.tab === 'friends' ? BurzaUi.subHtml('friends', b.friends, counts) : b.tab === 'hist' ? BurzaUi.subHtml('hist', b.hist) : (part.row || '');
             // Klíč posunu: záložka, přepínač, filtr a stránka (jiný klíč = seznam nahoře)
             const page = b.tab === 'friends' ? (b.friends === 'gifts' ? inbox.page : trades.page) : b.tab === 'hist' && b.hist === 'friends' ? b.fpage : market.page;
-            const key = `main|${b.tab}|${b.tab === 'friends' ? b.friends : b.tab === 'hist' ? b.hist : ''}|${b.tab === 'buy' ? `${market.cls}|${filterSig(market)}` : ''}|${page}`;
+            const key = `main|${b.tab}|${b.tab === 'friends' ? b.friends : b.tab === 'hist' ? b.hist : ''}|${b.tab === 'buy' ? filterSig(market) : ''}|${page}`;
             const html = BurzaUi.frameHtml({ tab: b.tab, row, body: part.body, foot: part.foot || '', actions: part.actions || '', counts: { mine: counts.mine, friends: counts.trades + counts.gifts } });
             if (b.tab === 'buy' && patchBuy(html, key)) return;
             wireFilter(burzaDialog('Burza', html, onBurza, key));
@@ -1218,7 +1217,7 @@
         // ----- Hledání a Jen co si můžu dovolit v Nabídkách (nest-burza-filtr-ui.js, filtruje server: nest_market_find, blok 66). Pole se při psaní
         // nepřekresluje (na telefonu by zmizela klávesnice): když už okno ukazuje Nabídky, vymění se jen ostatní části okna (patchBuy).
         // Hledá se 300 ms po posledním písmenu (Enter hned), změna filtru vrací na první stránku.
-        const filterSig = (box) => (BurzaFiltr ? `${BurzaFiltr.words(box.q).join(' ')}|${box.afford ? 1 : 0}` : '');
+        const filterSig = (box) => (BurzaFiltr ? `${box.kind || ''}|${box.rarity || ''}|${BurzaFiltr.words(box.q).join(' ')}|${box.afford ? 1 : 0}` : '');
         let filterTimer = null;
         const refilter = () => {
             clearTimeout(filterTimer);
@@ -1227,16 +1226,35 @@
             box.page = 0; box.error = '';
             loadMarketList(box);
         };
+        // Druh a vzácnost (přání hráče 14. 12. 2026): Burza si je pamatuje v tomhle zařízení (localStorage), takže kdo sbírá karty,
+        // najde je hned i po dalším otevření; hledání a Jen co si můžu dovolit začínají s každým otevřením znovu
+        const PICK_KEY = 'mudrlant.nestBurzaDruh';
+        const savedPick = () => {
+            let raw = null;
+            try { raw = JSON.parse(localStorage.getItem(PICK_KEY) || 'null'); } catch (e) { raw = null; }
+            return BurzaFiltr ? BurzaFiltr.cleanPick(Nest, raw) : { kind: '', rarity: '' };
+        };
+        const pickMarket = (box, pick, force = false) => {
+            const p = BurzaFiltr ? BurzaFiltr.cleanPick(Nest, pick) : { kind: '', rarity: '' };
+            if (!force && p.kind === box.kind && p.rarity === box.rarity) return;
+            box.kind = p.kind; box.rarity = p.rarity;
+            try { if (p.kind || p.rarity) localStorage.setItem(PICK_KEY, JSON.stringify(p)); else localStorage.removeItem(PICK_KEY); } catch (e) { /* bez úložiště */ }
+            box.page = 0; box.error = '';
+            loadMarketList(box);
+        };
         const wireFilter = (overlay) => {
             const row = overlay && overlay.querySelector ? overlay.querySelector('[data-burza-main] [data-market-search]') : null;
             if (!row || !BurzaFiltr) return;
             const q = row.querySelector('[data-market-q]');
             const af = row.querySelector('[data-market-afford]');
+            const rar = row.querySelector('[data-market-rarity]');
             q.addEventListener('input', () => { if (market) market.q = BurzaFiltr.cleanQ(q.value); clearTimeout(filterTimer); filterTimer = setTimeout(refilter, 300); });
             q.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); refilter(); } });
             af.addEventListener('change', () => { if (market) market.afford = af.checked; refilter(); });
+            if (rar) rar.addEventListener('change', () => { if (market) pickMarket(market, { kind: market.kind, rarity: rar.value }); });
         };
-        // Okno už ukazuje Nabídky: vymění se všechno kromě řádku s hledáním (zůstane zaměřené i s rozepsaným textem)
+        // Okno už ukazuje Nabídky: vymění se všechno kromě řádku s hledáním (zůstane zaměřené i s rozepsaným textem); jiný druh či
+        // vzácnost (data-market-row) překreslí celé okno, protože se mění nápověda v poli a výběr vzácnosti
         const patchBuy = (html, key) => {
             if (typeof document === 'undefined' || !BurzaFiltr) return false;
             const overlay = document.getElementById('dialog-overlay');
@@ -1248,7 +1266,7 @@
             const fresh = tpl.content.querySelector('[data-burza-main]');
             const kids = fresh ? [...fresh.children] : [];
             const at = kids.findIndex(el => el.matches('[data-market-search]'));
-            if (at < 0) return false;
+            if (at < 0 || kids[at].dataset.marketRow !== keep.dataset.marketRow) return false;
             const oldList = old.querySelector('[data-burza-scroll]');
             const top = oldList ? oldList.scrollTop : 0;
             for (const el of [...old.children]) if (el !== keep) el.remove();
@@ -1375,7 +1393,7 @@
             let list = null;
             let error = '';
             const find = BurzaFiltr ? BurzaFiltr.queryOf(Nest, load(), box) : null;
-            try { list = await api.marketList({ cls: box.cls, page: box.page, find }); } catch (e) { error = (e && e.message) || 'Nabídky se nepodařilo načíst.'; }
+            try { list = await api.marketList({ cls: BurzaFiltr ? BurzaFiltr.clsOf(Nest, box) : '', page: box.page, find }); } catch (e) { error = (e && e.message) || 'Nabídky se nepodařilo načíst.'; }
             if (market !== box || box.seq !== seq) return;
             if (error) box.error = error;
             box.list = list || { rows: [], total: 0, size: LIST_PAGE };
@@ -1414,7 +1432,6 @@
             const foot = (text) => `<p data-market-foot class="hn-ink-2 shrink-0 px-1 text-[11.5px] font-semibold leading-snug">${esc(text)}</p>`;
             const head = (view, sub, mode, row = null, own = row) => profileHead(profileId(view, own), `<span class="relative flex shrink-0">${marketPic(view, own, 'h-12 w-12 shrink-0', 'h-14 w-10')}${BurzaUi.modeIconHtml(mode)}</span><span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hn-ink wrap-anywhere text-[14px] font-black leading-tight">${esc(viewName(view))}</span>${viewChip(view)}${systemChip(row)}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(sub)}</span></span>`);
             if (which === 'buy') {
-                const chips = `<div role="group" aria-label="Vzácnost" class="flex shrink-0 gap-0.5">${CLS_SHORT.map(([id, label, full]) => `<button type="button" data-market-filter="${id}" aria-pressed="${box.cls === id}" aria-label="${esc(full)}" class="${box.cls === id ? 'hn-tab-on' : 'hn-tab hn-burza-chip'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[10.5px] font-black leading-tight">${label}</button>`).join('')}</div>`;
                 const items = marketRows(box);
                 // Velikost stránky určuje server (size: od schématu 65 po 20, starší databáze po 2)
                 const pages = Math.max(1, Math.ceil(((box.list && box.list.total) || 0) / ((box.list && box.list.size) || LIST_PAGE)));
@@ -1425,13 +1442,16 @@
                         ? `<button type="button" data-market-bid="${esc(row.id)}" ${box.busy || row.leading ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem] shrink-0"><i data-lucide="${row.leading ? 'crown' : 'hammer'}" class="h-4 w-4"></i>${row.leading ? 'Vedeš' : 'Přihodit'}</button>`
                         : `<button type="button" data-market-take="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem] shrink-0"><i data-lucide="check" class="h-4 w-4"></i>Koupit</button>`}</div>
                 </div>`;
+                // Prázdná řada říká, co je vybrané, a s jakýmkoli filtrem nabídne Ukázat všechny nabídky
                 const filtered = Boolean(BurzaFiltr && BurzaFiltr.active(box));
+                const narrowed = Boolean(BurzaFiltr && BurzaFiltr.any(box));
+                const reset = narrowed ? `<button type="button" data-market-reset class="${BTN_SOFT} !min-h-[2.5rem] shrink-0"><i data-lucide="x" class="h-4 w-4"></i>Ukázat všechny nabídky</button>` : '';
                 const body = box.error ? giftNote(box.error, 'data-market-error') : box.list === null ? loading('Načítám nabídky')
-                    : !items.length ? BurzaUi.emptyHtml('buy', filtered ? BurzaFiltr.EMPTY : box.cls ? 'Tady teď nikdo nic neprodává.' : 'Na burze teď nikdo nic neprodává. Zkus to později.', `data-market-empty${filtered ? ' data-market-nofind' : ''}`) + (pages > 1 ? pager(box.page, pages, 'data-market-page') : '')
+                    : !items.length ? BurzaUi.emptyHtml('buy', BurzaFiltr ? BurzaFiltr.emptyText(Nest, box) : 'Na burze teď nikdo nic neprodává. Zkus to později.', `data-market-empty${filtered ? ' data-market-nofind' : ''}`) + reset + (pages > 1 ? pager(box.page, pages, 'data-market-page') : '')
                         : `<div data-market-list class="flex flex-col gap-1.5">${items.map(card).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
                 const held = Nest.heldFeathers(state);
-                const note = [held ? `V příhozech máš ${feathersText(held)}.` : '', filtered && box.list && box.list.local ? 'Hledá se jen na této stránce.' : ''].filter(Boolean).join(' ');
-                return { row: `${chips}${BurzaFiltr ? BurzaFiltr.rowHtml(box) : ''}`, body: `<div data-market="buy" class="flex flex-col gap-1.5">${body}</div>`, foot: note ? foot(note) : '' };
+                const note = [held ? `V příhozech máš ${feathersText(held)}.` : '', narrowed && box.list && box.list.local ? 'Filtr platí jen pro tuto stránku.' : ''].filter(Boolean).join(' ');
+                return { row: BurzaFiltr ? `${BurzaFiltr.kindsHtml(box)}${BurzaFiltr.rowHtml(box, Nest)}` : '', body: `<div data-market="buy" class="flex flex-col gap-1.5">${body}</div>`, foot: note ? foot(note) : '' };
             }
             if (which === 'mine') {
                 const items = myRows(box);
@@ -1455,13 +1475,13 @@
                 </div>`;
                 };
                 const body = box.error ? giftNote(box.error, 'data-market-error') : box.mine === null ? loading('Načítám tvoje nabídky')
-                    : !items.length ? BurzaUi.emptyHtml('mine', 'Na burze teď nic nemáš. Vystavit jde každého tvora i kartu.', 'data-market-empty')
+                    : !items.length ? BurzaUi.emptyHtml('mine', 'Na burze teď nic nemáš. Vystavit jde vejce, tvora i kartu.', 'data-market-empty')
                         : `<div data-market-list class="flex flex-col gap-1.5">${items.slice(box.page * LIST_PAGE, (box.page + 1) * LIST_PAGE).map(card).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
                 const m = box.mine;
                 return {
                     body: `<div data-market="mine" class="flex flex-col gap-1.5">${body}</div>`,
                     foot: m ? foot(`Dnes vystaveno ${Math.min(m.today, Nest.MARKET_DAY_MAX)} z ${Nest.MARKET_DAY_MAX}, najednou nejvýš ${Nest.MARKET_OPEN_MAX}.`) : '',
-                    actions: `<button type="button" data-market-new ${box.mine === null || box.error ? 'disabled' : ''} class="${BTN} shrink-0">${img(BurzaUi.IMG.fixed, 'h-6 w-6 shrink-0 object-contain')}Vystavit tvora nebo kartu</button>`
+                    actions: `<button type="button" data-market-new ${box.mine === null || box.error ? 'disabled' : ''} class="${BTN} shrink-0">${img(BurzaUi.IMG.fixed, 'h-6 w-6 shrink-0 object-contain')}Vystavit vejce, tvora nebo kartu</button>`
                 };
             }
             const h = box.hist;
@@ -1697,8 +1717,17 @@
                 if (target.closest('[data-market-bidyes]')) bidMarket();
                 return;
             }
-            const filter = target.closest('[data-market-filter]');
-            if (filter) { box.cls = filter.dataset.marketFilter; box.page = 0; box.error = ''; loadMarketList(box); return; }
+            // Druh nabídky (Vše, Vejce, Tvorové, Karty, Balíčky): vzácnost zůstane, jen když k novému druhu patří (vejce a tvorové)
+            const kind = target.closest('[data-market-kind]');
+            if (kind) { pickMarket(box, { kind: kind.dataset.marketKind, rarity: box.rarity }); return; }
+            // Prázdná řada: Ukázat všechny nabídky zruší druh, vzácnost, hledání i Jen co si můžu dovolit
+            if (target.closest('[data-market-reset]')) {
+                box.q = ''; box.afford = false;
+                const q = typeof document !== 'undefined' ? document.querySelector('#dialog-overlay [data-market-q]') : null;
+                if (q) q.value = '';
+                pickMarket(box, { kind: '', rarity: '' }, true);
+                return;
+            }
             const page = target.closest('[data-market-page]');
             if (page && !page.disabled) { box.page = Math.max(0, Number(page.dataset.marketPage) || 0); if (burza.tab === 'buy') loadMarketList(box); else if (burza.tab === 'hist') loadHistory(box); else drawBurza(); return; }
             const take = target.closest('[data-market-take]');
@@ -1783,7 +1812,7 @@
             const inB = f.from === 'market';
             const back = `<button type="button" data-mkt-back${xb(inB)} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>`;
             if (f.step === 'pick') {
-                const tabs = `<div role="tablist" aria-label="Co vystavit" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${[['tvor', 'Tvorové'], ['karta', 'Karty']].map(([id, label]) => `<button type="button" role="tab" data-mkt-picktab="${id}" aria-selected="${f.pick === id}" class="min-h-[2.5rem] rounded-xl px-1 text-[13px] font-black ${f.pick === id ? 'hn-tab-on' : 'hn-tab'}">${label}</button>`).join('')}</div>`;
+                const tabs = `<div role="tablist" aria-label="Co vystavit" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${[['tvor', 'Vejce a tvorové'], ['karta', 'Karty']].map(([id, label]) => `<button type="button" role="tab" data-mkt-picktab="${id}" aria-selected="${f.pick === id}" class="min-h-[2.5rem] rounded-xl px-1 text-[13px] font-black ${f.pick === id ? 'hn-tab-on' : 'hn-tab'}">${label}</button>`).join('')}</div>`;
                 let grid;
                 let pages = 1;
                 const n = per(inB, TRADE_PAGE);
@@ -1791,7 +1820,7 @@
                     const list = Nest.marketable(state, today()).map(id => ({ id, c: state.c[id] }));
                     pages = Math.max(1, Math.ceil(list.length / n));
                     f.page = Math.min(f.page, pages - 1);
-                    grid = list.length ? scrollList(inB, pickGrid(list.slice(f.page * n, (f.page + 1) * n), 'data-mkt-pick')) : giftNote('Teď nemáš žádného tvora, kterého jde prodat.', 'data-mkt-empty');
+                    grid = list.length ? scrollList(inB, pickGrid(list.slice(f.page * n, (f.page + 1) * n), 'data-mkt-pick')) : giftNote('Teď nemáš žádné vejce ani tvora, které jde prodat.', 'data-mkt-empty');
                 } else {
                     const list = Nest.marketCardList(state);
                     pages = Math.max(1, Math.ceil(list.length / n));

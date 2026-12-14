@@ -2,7 +2,8 @@
 // aplikací (nest-burza-filtr-ui.js queryOf) na druhy tvorů a karet, vejce podle názvu (tvor ve vejci se neprozradí), předměty v ceně
 // a druh nabídky; Jen co si můžu dovolit podle zásoby z aplikace (pevná cena celá, dražba nejmenší další příhoz, vedoucí dražba zůstává);
 // total po filtru, stránky po 20, vlastní a blokované nabídky ne, cizí vstup v p_find neublíží, anon ne. Blok 67: balíček karet
-// od Mudrlanta podle slova balíček (k 'pack') a názvu typu (pt).
+// od Mudrlanta podle slova balíček (k 'pack') a názvu typu (pt). Blok 70: druh nabídky (t) a styly karet vybrané vzácnosti (ks) platí
+// A ZÁROVEŇ s hledáním, vzácností i Jen co si můžu dovolit; výsledek má "t": true.
 // Spouští se jen když je dostupný psql a server (viz tests/sql-rating.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -34,7 +35,7 @@ const offer = (uid, o) => {
 const nest = (uid, h) => q(`insert into bonus_progress (user_id, data, updated_at) values ('${uid}', jsonb_build_object('hnizdo', ${lit(h)}), now() - interval '1 minute')
     on conflict (user_id) do update set data = excluded.data, updated_at = excluded.updated_at`);
 const find = (uid, f, cls = null, page = 0) => json(as(uid, `select nest_market_find(${cls ? `'${cls}'` : 'null'}, ${page}, ${f === null ? 'null' : lit(f)})`));
-const keys = (res) => res.rows.map(r => (r.kind === 'pack' ? `pack:${r.payload.p.t}` : r.kind === 'karta' ? `karta:${r.payload.k.sp}` : r.kind === 'egg' ? `${r.payload.c.eg.s}~${r.payload.c.eg.c}` : r.payload.c.sp)).sort();
+const keys = (res) => res.rows.map(r => (r.kind === 'balicek' ? 'balicek' : r.kind === 'pack' ? `pack:${r.payload.p.t}` : r.kind === 'karta' ? `karta:${r.payload.k.sp}` : r.kind === 'egg' ? `${r.payload.c.eg.s}~${r.payload.c.eg.c}` : r.payload.c.sp)).sort();
 // Hledání jako v aplikaci: text → seznamy id
 const text = (s) => ({ q: true, ...Filtr.findOf(Nest, s) });
 
@@ -178,5 +179,45 @@ test('SQL: hledání a Jen co si můžu dovolit v Burze (blok 66)', { skip: !ava
         const page = json(as(id(2), 'select nest_market_list(null, 0)')).rows;
         assert.deepEqual(keys({ rows: Filtr.filterRows(Nest, Nest.emptyState(), page, { q: 'balíček' }) }), ['pack:liga', 'pack:zlata']);
         assert.deepEqual(keys(find(id(2), text('zlat'))), ['ovalne-hladke~zlata', 'pack:zlata'], 'Zlatavé vejce i Zlatý balíček');
+    });
+
+    // Blok 70 (přání hráče 14. 12. 2026): řada druhů Vše · Vejce · Tvorové · Karty · Balíčky a vzácnost karty, A ZÁROVEŇ se vším ostatním
+    await t.test('druh nabídky a vzácnost karty (blok 70): t a ks A ZÁROVEŇ s hledáním, vzácností a Jen co si můžu dovolit', () => {
+        q(`insert into nest_market (seller_id, system, offer_key, creature_id, kind, cls, payload, price, price_f) values
+            (null, true, 'mudrlant-b1', 'mudrlant-b1', 'balicek', 'balicek', '{"v": 1, "b": {"f": 30}, "s": 1}', '{"f": 50}', 50),
+            ('${id(4)}', false, 'mlady-x1', 'mlady', 'mlady', 'vzacne', ${lit({ v: 1, c: adult('kulisek', { adult: '' }) })}, '{"f": 70}', 70)`);
+        // Karta se skutečným stylem (Zlato je Luxusní; karta Pálené výš má zkušební styl, který aplikace nezobrazí)
+        q(`insert into nest_market (seller_id, offer_key, creature_id, kind, cls, card, payload, price, price_f) values
+            ('${id(4)}', 'lux-k1', 'sbirka', 'karta', 'karta', '{"c": "sbirka", "s": "zlato"}', '{"v": 1, "k": {"sp": "kalous", "s": "zlato"}}', '{"f": 90}', 90)`);
+        const by = (pick, cls = null) => find(id(2), Filtr.queryOf(Nest, Nest.emptyState(), pick), cls);
+        assert.equal(by({ kind: 'vejce' }).t, true, 'server druh umí');
+        assert.deepEqual(keys(by({ kind: 'vejce' })), ['ovalne-hladke~zlata', 'ovalne-kropenate~kremova', 'supinate~kremova']);
+        assert.deepEqual(keys(by({ kind: 'tvorove' })), ['kalous', 'kulisek', 'pustik', 'sycek'], 'dospělí i mladí');
+        assert.deepEqual(keys(by({ kind: 'karty' })), ['karta:kalous', 'karta:palena'], 'jen karty, ne balíčky karet');
+        assert.deepEqual(keys(by({ kind: 'balicky' })), ['balicek', 'pack:liga', 'pack:zlata'], 'balíčky karet i balíček věcí');
+        // Vzácnost vajec a tvorů (p_cls) a vzácnost karty (styly)
+        assert.deepEqual(keys(by({ kind: 'vejce', rarity: 'super' }, Filtr.clsOf(Nest, { kind: 'vejce', rarity: 'super' }))), ['supinate~kremova']);
+        assert.deepEqual(keys(by({ kind: 'tvorove', rarity: 'vzacne' }, 'vzacne')), ['kulisek']);
+        assert.equal(Nest.Cards.tierOf('zlato'), 'luxus');
+        assert.deepEqual(keys(by({ kind: 'karty', rarity: 'luxus' })), ['karta:kalous']);
+        assert.deepEqual(keys(by({ kind: 'karty', rarity: 'obycejna' })), []);
+        // A ZÁROVEŇ s hledáním (dřív šel druh jen jako NEBO s textem): vejce + zlat jen Zlatavé vejce, karta + vejce nic
+        assert.deepEqual(keys(by({ kind: 'vejce', q: 'zlat' })), ['ovalne-hladke~zlata']);
+        assert.deepEqual(keys(by({ kind: 'balicky', q: 'zlat' })), ['pack:zlata']);
+        assert.deepEqual(keys(by({ kind: 'karty', q: 'vejce' })), []);
+        assert.deepEqual(keys(by({ kind: 'tvorove', q: 'větvičk' })), ['pustik'], 'předmět v ceně jen u tvorů');
+        // A ZÁROVEŇ s Jen co si můžu dovolit: krémové za 20, šupinaté za 3 větvičky; zlatavé za 500 ne
+        assert.deepEqual(keys(find(id(2), { t: ['egg'], af: { f: 100, i: { vetvicky: 5 } } })), ['ovalne-kropenate~kremova', 'supinate~kremova']);
+        // Prázdné pole nenajde nic, cizí vstup se zahodí, t mimo pole filtr nezapne
+        assert.deepEqual([find(id(2), { t: [] }).total, find(id(2), { ks: [] }).total, find(id(2), { t: ['egg; drop table nest_market'] }).total], [0, 0, 0]);
+        assert.equal(find(id(2), { t: 'egg' }).total, find(id(2), null).total);
+        assert.deepEqual(keys(find(id(2), { t: ['karta', 'karta'], ks: ['zlato', 5, null] })), ['karta:kalous']);
+        assert.deepEqual(keys(find(id(2), { ks: ['zlato'] })), ['karta:kalous'], 'styl karty jen u karet');
+        // Starší databáze: aplikace dofiltruje stránku nest_market_list stejně jako server (u nabídek, které umí ukázat)
+        const page = json(as(id(2), 'select nest_market_list(null, 0)')).rows;
+        const shown = (res) => ({ rows: res.rows.filter(r => Nest.marketView(r.payload, r.kind)) });
+        for (const pick of [{ kind: 'vejce' }, { kind: 'tvorove' }, { kind: 'karty' }, { kind: 'balicky' }, { kind: 'karty', rarity: 'luxus' }, { kind: 'vejce', q: 'zlat' }]) {
+            assert.deepEqual(keys({ rows: Filtr.filterRows(Nest, Nest.emptyState(), page, pick) }), keys(shown(by(pick))), JSON.stringify(pick));
+        }
     });
 });
