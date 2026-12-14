@@ -687,6 +687,36 @@
         wikiLoads.set(title, load);
         return load;
     };
+    // Celý článek jako prostý text s nadpisy oddílů („== Děj ==“): děj a postavy díla pro Tajemnou otázku (mystery-story.js, od
+    // MudrlantMystery.STORY_FROM). Bez úložiště v zařízení (načte se jednou za den a otázku); při chybě nebo pauze Wikipedie ''
+    const loadWikiStory = async (title) => {
+        if (!title || wikiPaused()) return '';
+        try {
+            const data = await wikiGet(`${WIKI_API}&action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&titles=${encodeURIComponent(title)}`);
+            const page = Object.values((data.query && data.query.pages) || {})[0];
+            wikiStrikes = 0;
+            return page && typeof page.extract === 'string' ? page.extract : '';
+        } catch (error) {
+            if (error && error.status === 429) pauseWiki(error.retryAfter);
+            return '';
+        }
+    };
+    // Děj díla pro Tajemnou otázku dne day: { lines, cast } z celého článku, nebo null (položka bez příběhu, den před STORY_FROM,
+    // článek bez oddílu o ději či postavách, Wikipedie nedostupná). aliases = další názvy z úvodu (zakryjí se jako odpověď)
+    const mysteryStoryFor = async (item, ctx, question, day, aliases = []) => {
+        const Story = window.MudrlantStory;
+        const Riddles = window.MudrlantMystery;
+        if (!Story || !Riddles || !Riddles.STORY_FROM || !day || day < Riddles.STORY_FROM || !item || !item.t || !ctx || !ctx.topic || !question) return null;
+        if (!Story.hasStory(ctx.topic.id, item.c)) return null;
+        const extract = await timed('dej', loadWikiStory(item.t));
+        if (!extract) return null;
+        try {
+            return Story.storyData({ extract, item, ctx, question, core: window.MudrlantCore, aliases: Array.isArray(aliases) ? aliases : [] });
+        } catch (error) {
+            console.error(error);
+            return null;
+        }
+    };
     const fetchItemText = async (item) => {
         if (itemTexts.has(item.t)) return itemTexts.get(item.t);
         const cached = cachedExtract(item.t);
@@ -915,6 +945,8 @@
         const riddle = options.plain && !options.wrong && Riddles && Riddles.riddleOf
             ? Riddles.riddleOf(item, { ctx, question, typeLabel, facts: resultFacts, year: options.year || new Date().getFullYear(), day: options.day || '',
                 texts: [questionText, ...(hints || []).filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text).map(hint => hint.text)] }) : null;
+        // Děj díla (od MudrlantMystery.STORY_FROM): jména postav a začátek příběhu z celého článku pro nápovědy Postavy a Z děje
+        const story = riddle ? await mysteryStoryFor(item, ctx, question, options.day || '', fetchedText.aliases) : null;
         return {
             topic: topic.id,
             id: item.q,
@@ -949,6 +981,7 @@
             hints,
             leadFacts,
             ...(riddle ? { riddle } : {}),
+            ...(story ? { story } : {}),
             subtitle: topic.subtitle(item, ctx),
             coords: topic.coords ? topic.coords(item, ctx) : null,
             isCzech: Boolean(topic.isCzech && topic.isCzech(item, ctx)),
@@ -13303,6 +13336,31 @@
             mysteryExtras.set(day, { names: [], extra: null });
         }
     };
+    // Děj díla (od MudrlantMystery.STORY_FROM) pro otázku dne sestavenou bez něj (dřívější verzí aplikace, zamrzlou na serveru, nebo když
+    // se článek nenačetl): doplní se při otevření a uloží do otázky dne v zařízení, jen dokud hráč neviděl víc než první nápovědu
+    // a netipoval (pořadí nápověd, které už viděl, se nezmění). Nejvýš jednou za spuštění a den
+    const storyTried = new Set();
+    const upgradeMysteryStory = async (day) => {
+        const state = loadMystery();
+        const data = state.rounds[day];
+        const entry = state.days[day];
+        if (!Mystery.STORY_FROM || day < Mystery.STORY_FROM || !data || data.story || !data.question || storyTried.has(day)) return;
+        if (entry && ((entry.seen || 0) > 1 || entry.tips.length)) return;
+        storyTried.add(day);
+        try {
+            const ctx = await loadTopic(data.topic);
+            const item = ctx && ctx.byId.get(data.id);
+            const text = item ? itemTexts.get(item.t) : null;
+            const story = item ? await mysteryStoryFor(item, ctx, data.question, day, text && text.aliases) : null;
+            if (!story) return;
+            const fresh = loadMystery();
+            if (!fresh.rounds[day] || fresh.rounds[day].story || fresh.rounds[day].id !== data.id) return;
+            fresh.rounds[day] = { ...fresh.rounds[day], story };
+            saveMystery(fresh);
+        } catch (error) {
+            console.error(error);
+        }
+    };
     const renderMystery = () => {
         if (!Mystery || !mysteryView) return;
         const view = mysteryView;
@@ -13386,7 +13444,7 @@
             closePlaceInfo();
             appContent.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">${uiArt(Mystery.ART, 'h-24 w-24')}<p class="text-sm font-bold text-slate-600 dark:text-slate-300">Načítám tajemnou otázku…</p></div>`;
             updateControlsUI();
-            try { await mysteryRoundFor(day); await prepareMysteryExtras(day); } catch (error) {
+            try { await mysteryRoundFor(day); if (!reveal) await upgradeMysteryStory(day); await prepareMysteryExtras(day); } catch (error) {
                 console.error(error);
                 if (screen === 'mystery') { showToast('Tajemnou otázku se teď nepodařilo načíst.'); renderHome(); }
                 return;

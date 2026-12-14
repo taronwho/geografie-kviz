@@ -498,6 +498,8 @@
         // Záložní nápovědy (od FILL_FROM): co to není uprostřed, nejbližší známé místo jako související jméno, počet písmen a vzor
         // s písmeny nakonec
         if (part.type === 'others') return OTHERS_SCORE;
+        // Jména postav díla (od STORY_FROM)
+        if (part.type === 'cast') return CAST_SCORE;
         if (part.type === 'near') return NEAR_SCORE;
         if (part.type === 'note' && part.letters) return LETTERS_SCORE;
         if (part.type === 'pattern') return PATTERN_SCORE + 0.1 * Math.max(0, (part.shown || 1) - 1);
@@ -1111,6 +1113,38 @@
     // a věta, která začíná odkazem („To…“, „Tehdy…“, „Proto…“, „Ten…“, „Tímto…“). „Tento druh“ či „tato válka“, když jde o druh hledané
     // věci (typeLabel), smysl má: mluví o odpovědi.
     const CONTEXT_FROM = '2026-12-14';
+    // Od STORY_FROM (15. 12. 2026, hlášení hráče k Tajemné otázce 14. 12. – Zimní pohádka: „V podstatě tři nápovědy za sebou říkají jen
+    // to, že je to Shakespeare… Plus teda datum, ale první polovina 17. století byla už druhá nápověda… A ta rozmazaná fotka je až moc
+    // rozmazaná, je to nápověda k ničemu… Určitě musí být v popisu víc věcí, které mohly sloužit jako nápovědy, třeba úryvky z děje, jména
+    // postav, zápletka“; dřívější dny, rozehrané nebo zamrzlé na serveru, zůstávají, jak byly):
+    // - každá nápověda přinese něco nového: indicie se stejným kmenem jako související jméno (Shakespearovy hry × William Shakespeare)
+    //   se neukáže a věta popisu či článku, ve které po odečtení toho, co říkají ostatní nápovědy (druh, téma, zadání, indicie, související
+    //   jméno, jména, doba, fakta), plnicích slov definice (napsaná, pravděpodobně, v roce) a letopočtů, které pokryje doba, nezbude
+    //   žádné nové obsahové slovo, také ne („[***] je hra Williama Shakespearea, napsaná pravděpodobně v roce 1610 nebo 1611.“);
+    // - u děl s příběhem (knihy, hry, pohádky, filmy, seriály, opery; data.story z mystery-story.js) přibudou nápovědy Postavy (jména ze
+    //   seznamu postav v článku) a Z děje (začátek příběhu, dvakrát nanejvýš dvě věty, které jdou po sobě), po souvisejícím jménu;
+    // - rozmazaná fotka je rozmazaná méně (6 px místo 16 px): je poznat, co na ní zhruba je (postavy, lůžko, květ), podrobnosti ne.
+    const STORY_FROM = '2026-12-15';
+    const STORY_LINES = 8;
+    const STORY_CLUE_LENGTH = 240;
+    const CAST_SCORE = 1;
+    const STORY_SCORE = 1.15;
+    const STORY_NEXT_SCORE = 1.3;
+    // Děj z uložených dat (localStorage, server): jen v očekávaném tvaru
+    const cleanStory = (raw) => {
+        if (!raw || typeof raw !== 'object') return { lines: [], cast: [] };
+        const lines = (Array.isArray(raw.lines) ? raw.lines : [])
+            .filter(line => line && Number.isInteger(line.at) && line.at >= 0 && Number.isInteger(line.p) && line.p >= 0 && typeof line.text === 'string' && line.text.trim())
+            .slice(0, STORY_LINES).map(line => ({ at: line.at, p: line.p, text: line.text.trim().slice(0, 260) }));
+        const cast = (Array.isArray(raw.cast) ? raw.cast : []).filter(name => typeof name === 'string' && name.length <= 40 && /^\p{Lu}/u.test(name.trim()))
+            .map(name => name.trim()).slice(0, 3);
+        return { lines, cast };
+    };
+    // Plnicí slova definice díla nebo věci (po quiz-core contentWords: malá písmena bez diakritiky), která nic nového neřeknou
+    const FILLER_WORD = /^(?:napsa\p{L}*|napis\p{L}*|vyda[nl]\p{L}*|vznikl\p{L}*|pravdepodobn\p{L}*|priblizn\p{L}*|zrejm\p{L}*|udajn\p{L}*|roce|roku|rok|let|leta|letech|stoleti|desetileti|tisicileti|nejznamejsi\p{L}*|znam[aeyiou]\p{L}*|slavn\p{L}*|povazovan\p{L}*|patri\p{L}*|autor\p{L}*|dilo|dila|dilem|dile|poprve|uveden\p{L}*|uvedl\p{L}*|puvodne|nazev|nazvem|nazyva\p{L}*|oznacovan\p{L}*|takzvan\p{L}*|naprikla\p{L}*|dalsi\p{L}*|zhruba|asi|kolem|okolo)$/u;
+    // Letopočet v textu (ne rozměr, výška, počet: 1500×1250 km, 1200 m, 2000 obyvatel; jako TIME_TEXT)
+    const YEAR_IN_TEXT = /(?<![\d.,×])(1\d{3}|20\d{2})(?![\d,×x]|\.\d|\s?(?:m|km|cm|mm|m²|km²|kg|g|t|l|%|°C|K|Kč|metr\p{L}*|kilometr\p{L}*|obyv\p{L}*|lidí|osob|stran|kusů|mil\p{L}*|tis\p{L}*)(?![\p{L}\d]))/gu;
+    const keyOf = (word) => (/^\d+$/.test(word) ? word : word.slice(0, Math.max(3, Math.min(5, word.length - 2))));
     const CONTEXT_POINTER = '(?:ten|ta|to|toho|tomu|tom|tím|tu|té|ti|ty|těch|těm|těmi|tento|tato|toto|tito|tyto|tohoto|této|tomuto|tomto|tímto|tuto|těchto|těmto|těmito)';
     const CONTEXT_NOUN = /^(?:moment|okamžik|chvíl|událost|krok|čin(?:u|em|y|ů)?$|zápas|utkání|rozhodnutí|porážk|prohr[aěuy]|vítězstv|výhr[aěuy]|úspěch|neúspěch|výkon|incident|případ|situac|období|dob[aěuo]$|dobách$|rok(?:u|em|y|ů)?$|roce$|dn[eiy]$|dnech$|den$|večer|sezón|turnaj|finál(?:e|ech)?$|závod|akc[eií]$|změn|gól|trest|skandál|spor(?:u|em|y|ů)?$|konflikt|zážit|zkušenost|zranění|nehod|epizod|chyb[aěuy]$|omyl|pokus|plán(?:u|em|y|ů)?$|myšlenk|nápad|názor|výrok|slov[oaěu]?$|tvrzení|důvod|účel|smysl|způsob|kontext|souvislost|fakt(?:u|em|y|ů)?$|skutečnost|stav(?:u|em|y|ů)?$|počin|gest(?:o|a|u|em)?$|akt(?:u|em|y|ů)?$|vystoupení|koncert|představení|premiér|setkání|návštěv|cest[aěuyo]?$|let$|letech$|bitv|válk|povstání|vzpour|převrat|revoluc|reform|zákon(?:a|u|em|y|ů)?$|smlouv|dohod|nabídk|přestup|odchod|návrat|příchod|kon(?:ec|ci|cem)$|začát|počát)/u;
     // Ukazovací zájmeno a jedno nebo dvě další slova (tento moment, tento nešťastný moment); druhé slovo jen u „tento, tato…“
@@ -1233,6 +1267,10 @@
         const yesnoDay = String(day) >= YESNO_FROM;
         const hints = (data && Array.isArray(data.hints)) ? data.hints : [];
         const riddle = cleanRiddle(data && data.riddle);
+        // Od STORY_FROM se indicie se stejným kmenem jako související jméno (Shakespearovy hry × William Shakespeare) neukáže: nic nepřidá
+        const storyDay = String(day) >= STORY_FROM;
+        const sameWords = storyDay && riddle.related ? riddle.keywords.filter(word => sharesStem(word, wordsOf(riddle.related.name), 5)) : [];
+        if (sameWords.length) riddle.keywords = riddle.keywords.filter(word => !sameWords.includes(word));
         // Od YESNO_FROM se výrok ano/ne, na který odpoví už druh v první nápovědě (Hledáme: plemeno psa), neukáže
         const typePart = { type: 'type', label: (data && data.typeLabel) || '' };
         if (yesnoDay) riddle.yesno = riddle.yesno.filter(entry => !answersYesNo(entry.q, typePart));
@@ -1265,7 +1303,7 @@
         };
         // Fakt, ze kterého je indicie, odpadne celý (indicie je jeho hádankovou podobou); související jméno z výčtu ve faktu chybí
         // (Kluby: Juventus FC bez Realu Madrid); dobu nahradí i fakt „Století“
-        const clueWords = new Set(riddle.keywords.map(fold));
+        const clueWords = new Set([...riddle.keywords, ...sameWords].map(fold));
         const used = new Set([...clueWords, ...(riddle.related ? [fold(riddle.related.name)] : [])]);
         // Od YESNO_FROM po době i další přesné údaje o čase (Založení: 1937, Uvedení na trh: 2013 – rok před „30. léta 20. století“ by dobu prozradil)
         const covered = new Set([...COVERS.filter(([pattern]) => riddle.yesno.some(entry => pattern.test(entry.q))).flatMap(([, labels]) => labels),
@@ -1325,7 +1363,22 @@
         const contextDay = String(day) >= CONTEXT_FROM;
         const standalone = (text) => informative(text) && !(contextDay && needsContext(text, data && data.typeLabel));
         const reveal = (text) => [...display.keys()].sort((a, b) => b.length - a.length).reduce((result, before) => result.split(before).join(display.get(before)), text);
-        const sentences = sentencesOf(data && data.questionText).map(mask).filter(part => realWords(part) >= 3).filter(standalone);
+        // Od STORY_FROM ani věta, která nic nového neřekne: po odečtení slov, která říkají ostatní nápovědy (druh, téma, zadání, indicie,
+        // související jméno, doba, fakta), plnicích slov definice a letopočtů pokrytých dobou nezbude žádné obsahové slovo. Posuzuje
+        // se text, jak ho hráč uvidí (openText: jména a letopočty vidět)
+        const contentWords = storyDay ? (coreApi() || {}).contentWords : null;
+        const knownKeys = contentWords ? new Set(contentWords([data && data.typeLabel, topicTitle, data && data.question && data.question.title, ...riddle.keywords, ...sameWords,
+            riddle.related && riddle.related.name, riddle.era && riddle.era.label, riddle.era && riddle.era.value, ...facts.flatMap(fact => [fact.label, fact.value])]
+            .filter(value => typeof value === 'string' && value).join(' · ')).map(keyOf)) : null;
+        const timeKnown = Boolean(riddle.era) || facts.some(fact => TIME_LABELS.has(fact.label));
+        const fresh = (text) => {
+            if (!knownKeys) return true;
+            const open = openSources.length ? openText(text, openSources, openStems) : String(text || '');
+            // Letopočty (ne rozměry ani počty: 1500×1250 km, 1200 m), když dobu už říká jiná nápověda
+            const years = timeKnown ? new Set([...open.matchAll(YEAR_IN_TEXT)].map(match => match[1])) : new Set();
+            return contentWords(open).some(word => !FILLER_WORD.test(word) && !knownKeys.has(keyOf(word)) && !years.has(word));
+        };
+        const sentences = sentencesOf(data && data.questionText).map(mask).filter(part => realWords(part) >= 3).filter(standalone).filter(fresh);
         // Úryvek z článku bez vět, které už jsou v popisu (článek často začíná stejně), nanejvýš dvě věty
         const said = new Set(sentences.map(text => text.toLocaleLowerCase('cs')));
         // Od CONTEXT_FROM závislá věta úryvku jen jako druhá hned za první, se kterou se v nápovědě spojí („Používali ji Řekové a Římané.
@@ -1333,7 +1386,7 @@
         const excerptSentences = (text) => {
             const kept = [];
             sentencesOf(mask(text)).forEach((sentence, i) => {
-                const fine = !said.has(sentence.toLocaleLowerCase('cs')) && informative(sentence);
+                const fine = !said.has(sentence.toLocaleLowerCase('cs')) && informative(sentence) && fresh(sentence);
                 kept.push(fine && (standalone(sentence) || (i === 1 && kept[0] !== false)) ? sentence : false);
             });
             return kept.filter(Boolean);
@@ -1368,6 +1421,22 @@
         if (riddle.era) queue.push({ title: 'Doba', icon: 'hourglass', keep: 0, parts: [{ type: 'era', label: riddle.era.label, value: riddle.era.value }] });
         if (riddle.keywords.length) queue.push({ title: 'Indicie', icon: 'lightbulb', keep: 0, parts: [{ type: 'keywords', words: riddle.keywords }] });
         if (riddle.related) queue.push({ title: 'Souvislost', icon: 'network', keep: 0, parts: [{ type: 'related', name: riddle.related.name, strong: riddle.related.strong }] });
+        // Děj díla (od STORY_FROM, data.story z mystery-story.js): jména postav a začátek příběhu po souvisejícím jménu, s pevnou silou
+        // (text děje má vlastní jména a podle textScore by šel až na konec). Postava, kterou už říká jiná nápověda, se neukáže; nápověda
+        // Z děje začne větou, která nestojí na předchozí, a připojí nanejvýš jednu další, která jde hned po ní ve stejném odstavci
+        if (storyDay) {
+            const story = cleanStory(data && data.story);
+            const cast = story.cast.filter(person => !wordsOf(person).length || !knownKeys || wordsOf(person).some(word => !knownKeys.has(keyOf(word))));
+            if (cast.length) queue.push({ title: 'Postavy', icon: 'users', keep: 2, fixed: CAST_SCORE, parts: [{ type: 'cast', names: cast }] });
+            const plots = [];
+            story.lines.forEach((line, i) => {
+                if (plots.length >= 2 || plots.some(group => group.includes(line)) || needsContext(line.text, data && data.typeLabel)) return;
+                const next = story.lines[i + 1];
+                const group = next && next.at === line.at + 1 && next.p === line.p && line.text.length + next.text.length < STORY_CLUE_LENGTH ? [line, next] : [line];
+                if (fresh(group.map(part => part.text).join(' '))) plots.push(group);
+            });
+            plots.forEach((group, i) => queue.push({ title: 'Z děje', icon: 'scroll-text', keep: i ? 3 : 1, fixed: i ? STORY_NEXT_SCORE : STORY_SCORE, ...(i ? { storyMore: true } : {}), parts: [{ type: 'text', text: group.map(part => part.text).join(' ') }] }));
+        }
         // Počet slov (od WORDS_FROM): slabá nápověda brzy, jen když se liší od obvyklého počtu v kategorii; když je materiálu víc, než se
         // vejde, vypadne první (keep 5), jinak se může spojit s jinou slabou nápovědou. Název se závorkou (C/2020 F3 (NEOWISE)) ho nemá:
         // není jasné, co z něj hráč napíše
@@ -1385,17 +1454,19 @@
         visuals.slice(0, 2).forEach((visual, i) => queue.push({ title: visual.label.charAt(0).toUpperCase() + visual.label.slice(1), icon: visual.icon, keep: i === 0 ? 0 : 3, ...(mapLate && visual.icon === 'map' ? { bonus: MAP_LATE_BOOST } : {}), parts: [{ type: 'visual', spec: visual.spec }] }));
         extraTexts.slice(0, 1).forEach(text => queue.push({ title: 'Z článku', icon: 'book-open', keep: 4, parts: [{ type: 'text', text }] }));
         while (factQueue.length) takeFacts(2, 3);
-        queue.forEach((entry, index) => { entry.order = index; entry.score = revealScore(entry) + (entry.lead ? 0.35 : 0) + (entry.bonus || 0); });
+        queue.forEach((entry, index) => { entry.order = index; entry.score = entry.fixed !== undefined ? entry.fixed : revealScore(entry) + (entry.lead ? 0.35 : 0) + (entry.bonus || 0); });
         // Věta s národností nebo státem (od LAND_TEXT_FROM): přirážka jako fakt o státu a nejdřív spolu s ním (ne před ním)
         if (land) {
             const landFacts = queue.filter(entry => entry.parts.some(part => part.type === 'facts' && part.facts.some(fact => LAND_LABELS.has(fact.label))));
             const floor = landFacts.length ? Math.max(...landFacts.map(entry => entry.score)) : -Infinity;
             queue.filter(entry => entry.parts.some(part => part.type === 'text' && land.shows(part.text)))
-                .forEach(entry => { entry.land = true; entry.score = Math.max(entry.score + PLACE_BOOST, floor + 0.01); });
+                .forEach(entry => { entry.land = true; entry.score = entry.fixed !== undefined ? Math.max(entry.score, floor + 0.01) : Math.max(entry.score + PLACE_BOOST, floor + 0.01); });
         }
         // Do pěti (šesti) nápověd se vejde nanejvýš osm (devět) kousků, víc by byla zase stěna textu
         const budget = middle + 3;
         const kept = new Set([...queue].sort((a, b) => a.keep - b.keep || a.order - b.order).slice(0, budget));
+        // Druhá nápověda Z děje (od STORY_FROM) jen na vlastní místo: když by se musela spojit s jinou, neukáže se (stěna textu)
+        if (kept.size > middle) queue.filter(entry => entry.storyMore && kept.has(entry)).forEach(entry => kept.delete(entry));
         const sorted = queue.filter(entry => kept.has(entry)).sort((a, b) => a.score - b.score || a.order - b.order);
         // Od YESNO_FROM výrok ano/ne vždy před údajem, který na něj odpoví
         const chosen = yesnoDay ? yesNoFirst(sorted, spoils) : sorted;
@@ -1405,7 +1476,7 @@
             const shown = new Set(entries.flatMap(entry => entry.parts.filter(part => part.type === 'text').map(part => part.text.toLocaleLowerCase('cs'))));
             const more = [...sentences.slice(from).map(text => ({ text, title: 'Další věta popisu', icon: 'book-open', sentence: true })),
                 ...hints.filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text)
-                    .flatMap(hint => sentencesOf(mask(hint.text)).filter(standalone).map(text => ({ text, title: 'Z článku', icon: 'book-open' })))];
+                    .flatMap(hint => sentencesOf(mask(hint.text)).filter(standalone).filter(fresh).map(text => ({ text, title: 'Z článku', icon: 'book-open' })))];
             const result = [];
             for (const item of more) {
                 const key = item.text.toLocaleLowerCase('cs');
@@ -1434,7 +1505,7 @@
         const partText = (part) => (part.type === 'text' || part.type === 'note' || part.type === 'pattern' || part.type === 'compass' ? part.text || ''
             : part.type === 'facts' ? part.facts.map(fact => fact.value).join(' · ') : part.type === 'yesno' ? part.items.map(entry => entry.q).join(' · ')
                 : part.type === 'keywords' ? part.words.join(' · ') : part.type === 'related' || part.type === 'near' ? part.name
-                    : part.type === 'others' ? part.names.join(' · ') : part.type === 'era' ? part.value : '');
+                    : part.type === 'others' || part.type === 'cast' ? part.names.join(' · ') : part.type === 'era' ? part.value : '');
         // Bez čehokoli dalšího (jen teoreticky: otázka bez dat, fotky i možností s názvem o pár písmenech) aspoň počet slov
         const lengthNote = () => ({ title: 'Délka odpovědi', icon: 'ruler', parts: [{ type: 'note', text: `Odpověď má ${plural(words, 'slovo', 'slova', 'slov')}.` }] });
         // sorted = záložní nápovědy se pak seřadí podle síly mezi ostatní (výrok ano/ne přijde před údaj, který na něj odpoví)
@@ -1540,7 +1611,7 @@
         }
         // První zobrazená věta je „Z popisu“, další „Další věta popisu“
         let sentenceSeen = false;
-        (filled || chosen).forEach(entry => { if (entry.sentence) { if (sentenceSeen) { entry.title = 'Další věta popisu'; entry.icon = 'book-open'; } else if (filled) { entry.title = 'Z popisu'; entry.icon = 'quote'; } sentenceSeen = true; } ['sentence', 'lead', 'order', 'score', 'keep', 'bonus', 'land'].forEach(key => delete entry[key]); });
+        (filled || chosen).forEach(entry => { if (entry.sentence) { if (sentenceSeen) { entry.title = 'Další věta popisu'; entry.icon = 'book-open'; } else if (filled) { entry.title = 'Z popisu'; entry.icon = 'quote'; } sentenceSeen = true; } ['sentence', 'lead', 'order', 'score', 'keep', 'bonus', 'land', 'fixed', 'storyMore'].forEach(key => delete entry[key]); });
         // Málo materiálu (do WORDS_FROM): nejdřív další věty popisu a článku, až pak počet slov a písmen (žádná písmena ani konce odpovědi –
         // hádanka má zůstat hádankou)
         const spare = !filled && chosen.length < middle
@@ -1638,7 +1709,8 @@
             placeFirst();
         }
         const first = { title: 'Co hledáme', icon: 'telescope', parts: [{ type: 'type', topic: topicTitle, label: (data && data.typeLabel) || '' }, ...(opener ? [{ type: 'facts', facts: [opener] }] : [])] };
-        const blurred = photo ? [{ title: 'Rozmazaná fotka', icon: 'image', parts: [{ type: 'photo', url: photo, blur: true }] }] : [];
+        // Od STORY_FROM rozmazaná méně (soft: 6 px místo 16 px), ať je poznat, co na fotce zhruba je
+        const blurred = photo ? [{ title: 'Rozmazaná fotka', icon: 'image', parts: [{ type: 'photo', url: photo, blur: true, ...(storyDay ? { soft: true } : {}) }] }] : [];
         // Poslední nápověda: ostrá fotka (bez možností a bez písmen – ty hádanku úplně prozradily); bez fotky další věty popisu, a když
         // nejsou, nejsilnější záložní nápověda, která ještě nezazněla (dřív poznámka, že víc nebude – i u dřívějších dnů)
         const lastFillers = !photo && sentences.length <= 3 ? fillersFor([first, ...slots]) : [];
@@ -1783,6 +1855,10 @@
         if (part.type === 'keywords') {
             return `<ul data-mystery-keywords class="flex flex-wrap gap-1.5">${part.words.map(word => `<li class="rounded-full bg-violet-100 px-3 py-1 text-[14px] font-black leading-snug text-violet-900 dark:bg-violet-900/60 dark:text-violet-50">${esc(word)}</li>`).join('')}</ul>`;
         }
+        // Jména postav díla (od STORY_FROM)
+        if (part.type === 'cast') {
+            return `<ul data-mystery-cast class="flex flex-wrap gap-1.5">${part.names.map(person => `<li class="rounded-full bg-slate-100 px-3 py-1 text-[14px] font-black leading-snug text-slate-900 dark:bg-slate-900/70 dark:text-white">${esc(person)}</li>`).join('')}</ul>`;
+        }
         if (part.type === 'related') {
             return `<p data-mystery-related class="flex flex-wrap items-baseline gap-x-2 rounded-xl bg-slate-50 px-2.5 py-1.5 dark:bg-slate-900/60"><span class="text-[13px] font-bold text-slate-600 dark:text-slate-300">Souvisí s:</span><b class="text-[16px] font-black leading-snug text-slate-900 dark:text-white">${esc(part.name)}</b></p>`;
         }
@@ -1809,7 +1885,7 @@
             // Ostrá fotka, až když je odkrytá i poslední nápověda; dřív (a v rozmazané nápovědě) rozmazaná
             // Hodně rozmazaná (heavy, záložní nápověda) ukáže jen barvy a obrys
             const blur = part.blur && !view.finished;
-            return `<div class="relative h-44 overflow-hidden rounded-2xl">${blur ? `<div data-mystery-photo="blur" data-url="${esc(part.url)}" class="absolute -inset-4 scale-110 bg-cover bg-center ${part.heavy ? 'blur-xl' : 'blur-lg'}" aria-hidden="true"></div><span class="absolute bottom-2 left-2 rounded-lg bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white">${part.heavy ? 'Hodně rozmazaná fotka' : 'Rozmazaná fotka'}</span>` : h.photoFrame ? h.photoFrame(`id="mystery-photo-${clue.n}" data-mystery-photo="sharp" data-url="${esc(part.url)}"`) : ''}</div>`;
+            return `<div class="relative h-44 overflow-hidden rounded-2xl">${blur ? `<div data-mystery-photo="blur" data-url="${esc(part.url)}" class="absolute -inset-4 scale-110 bg-cover bg-center ${part.heavy ? 'blur-xl' : part.soft ? 'blur-[6px]' : 'blur-lg'}" aria-hidden="true"></div><span class="absolute bottom-2 left-2 rounded-lg bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white">${part.heavy ? 'Hodně rozmazaná fotka' : 'Rozmazaná fotka'}</span>` : h.photoFrame ? h.photoFrame(`id="mystery-photo-${clue.n}" data-mystery-photo="sharp" data-url="${esc(part.url)}"`) : ''}</div>`;
         }
         if (part.type === 'choices') {
             if (!view.canGuess) return '';
@@ -1907,7 +1983,7 @@
         hash32, seededRandom, seedFor, topicForDay, hasPhoto, candidatesOf, pickItem, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
-        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra,
+        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
         homeText, statsHtml, screenHtml, MARK
     };
