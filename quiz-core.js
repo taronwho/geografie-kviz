@@ -583,7 +583,8 @@
         // following = všechny další věty úvodu za popisem (celé věty): z nich otázka bere další text (buildQuestionTexts, rich) a výsledek
         // zajímavosti, které otázka neukázala
         // Další názvy ze závorky úvodní věty (polsky …, německy …, též …): závorky z textu zmizely, zakrýt se ale mají
-        return { description, funFacts, more, following: sentences.slice(index), aliases: leadAliases(stripMath(extract)) };
+        // sentences = všechny věty textu po vyčištění (děj díla v Tajemné otázce, mystery-story.js)
+        return { description, funFacts, more, following: sentences.slice(index), aliases: leadAliases(stripMath(extract)), sentences };
     };
 
     // Věty textu, které říkají totéž co nápověda „Fakta“ (hlavní město, počet obyvatel, rozloha, rok…): z nápovědy s dalšími

@@ -58,3 +58,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [47. Schopnosti k něčemu: parťák, strážce a hravé sovy (13. 12. 2026, schválil hráč)](sovicka/47-schopnosti-k-necemu.md)
 - [48. Hlášky nahoře a bubliny v Hnízdě (14. 12. 2026)](sovicka/48-bubliny-a-hlasky.md)
 - [49. Nákup víc kusů naráz v Tržnici (14. 12. 2026)](sovicka/49-nakup-vic-kusu.md)
+- [50. Tajemná otázka: nápovědy bez opakování, děj a postavy, méně rozmazaná fotka (14. 12. 2026, platí od 15. 12.)](sovicka/50-tajemna-otazka-dej.md)
