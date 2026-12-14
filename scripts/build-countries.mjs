@@ -2,6 +2,7 @@
 // Spuštění: npm run build:countries
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { sparql, id, CONTINENTS } from './lib/wikidata.mjs';
+import { updateCountryPlaces } from './build-country-places.mjs';
 
 // Nizozemské a Dánské království (celky i se zámořím) by se pletly s Nizozemskem a Dánskem – místo nich
 // samotné Nizozemsko a Dánsko, které ve Wikidatech jako suverénní stát vedené nejsou
@@ -32,3 +33,5 @@ Object.assign(countries, ADDED_STATES);
 mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../data/countries.json', import.meta.url), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), countries }));
 console.log(`countries.json: ${Object.keys(countries).length} států`);
+// Místa uvnitř států (places) z data/vlajky.json, ať je otázka na stát zakryje (scripts/lib/country-places.mjs)
+updateCountryPlaces();

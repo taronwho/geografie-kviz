@@ -104,7 +104,8 @@
         if (DISPUTED.has(countryId) || (countryId === ISRAEL && item.la !== undefined && distanceKm(item, JERUSALEM) < 25)) return false;
         // Místa v Česku: český název a popis (jižní Čechy, Jindřichohradecko, Morava) odpověď prozradí vždycky, otázka by byla zadarmo
         if (countryId === CZECHIA_QID) return false;
-        if (censorCountry(item.n, countries[countryId].name, getCountryAliases(item.co)).includes('[***]')) return false;
+        // Jen název státu: místo uvnitř státu v názvu (Kansas City, New York) otázku nezradí, ostatní výskyty zakryje censor
+        if (censorCountry(item.n, countries[countryId].name, getCountryAliases(item.co), { places: false }).includes('[***]')) return false;
         // U měst se jiná města nehledají (Dillí × Nové Dillí)
         return item.c === 'mesto' || !knownCities(countryId, items, item).some(city => namesCity(item.n, city));
     };

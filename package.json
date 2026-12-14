@@ -7,6 +7,7 @@
     "build:css": "npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i src/input.css -o styles.css --minify",
     "build:icons": "node scripts/build-icons.mjs",
     "build:countries": "node scripts/build-countries.mjs",
+    "build:mista": "node scripts/build-country-places.mjs",
     "build:world": "node scripts/build-world.mjs",
     "build:mapa": "node scripts/build-mapa.mjs",
     "build:mapa-tvary": "node scripts/build-mapa-tvary.mjs",

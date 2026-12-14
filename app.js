@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
     const Visuals = window.MudrlantVisuals;
     // Opakování karet (review.js) a týdenní cíle (goals.js); bez skriptu se jen nezobrazí
     const Review = window.MudrlantReview || null;
@@ -898,6 +898,9 @@
             // Skoro prázdný popis („Oficiální platidlo v [***].“) je chudý vždy, i s fakty ukázanými hned; otázky dne před SCANT_TEXT_FROM
             // (denní módy podle dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyScant: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SCANT_TEXT_FROM)) < SCANT_TEXT_FROM,
+            // U otázky na stát se zakryjí i místa uvnitř státu (Kalifornie u Applu); možnosti otázek dne před PLACES_FROM (denní módy podle
+            // dne otázky, výzvy a turnaj podle dneška) se vyberou jako dřív, zobrazený text je zakrytý hned
+            legacyPlaces: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : PLACES_FROM)) < PLACES_FROM,
             photoReady: Boolean(settled && settled.result) });
         question = composed.question;
         const { conflict, ambiguous, typeLabel } = composed;
