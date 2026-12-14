@@ -2669,12 +2669,12 @@
             ${others.length ? `<ul class="flex flex-col gap-2">${others.map(otherRow).join('')}</ul>` : ''}
         </div>`;
     };
-    // Potvrzení Tahu navíc (vzácná pomůcka: klepnutí a potvrzení)
+    // Potvrzení Tahu navíc (vzácná pomůcka: klepnutí a potvrzení); hlavní akce vpravo jako v ostatních dvojicích (Zpět | Použít)
     const extraConfirmHtml = (items) => `<div class="flex flex-col items-center gap-2.5 text-center" data-cq-extra-confirm>
             ${itemSealHtml('extra_move', 'h-16 w-16', { mark: 'text-[14px]' })}
             <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">V tomto kole budeš mít o 1 tah víc. V jedné hře jde Tah navíc použít jen jednou a ostatní ho uvidí v kronice tažení.</p>
             <p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">Máš ${stockLabel(items, 'extra_move')}.</p>
-            <div class="grid w-full grid-cols-2 gap-2"><button type="button" data-cq="extra-confirm" class="${GOLD_BUTTON} py-2.5"><i data-lucide="${ITEMS.extra_move.icon}" class="h-4 w-4"></i> Použít</button><button type="button" data-cq="extra-cancel" class="${LIGHT_BUTTON} py-2.5">Zpět</button></div>
+            <div class="grid w-full grid-cols-2 gap-2"><button type="button" data-cq="extra-cancel" class="${LIGHT_BUTTON} py-2.5">Zpět</button><button type="button" data-cq="extra-confirm" class="${GOLD_BUTTON} py-2.5"><i data-lucide="${ITEMS.extra_move.icon}" class="h-4 w-4"></i> Použít</button></div>
         </div>`;
     // Jde teď použít Tah navíc? (server: items.can_extra)
     const extraReady = (view) => Boolean(view && view.running && view.state.items && view.state.items.can_extra);
@@ -2695,7 +2695,7 @@
             return `<div class="flex flex-col items-center gap-2 text-center" data-cq-revive-offer>${head}
                 <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Použít Ankh vzkříšení? Vybereš si volné nebo neopevněné území (ne domovský hrad), dostaneš ho a hraješ dál se zbytkem tahů v kole. Na 60 s bude chráněné před útoky. Domovské nebude.</p>
                 <p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">Máš ${stockLabel(have, 'revive')}.</p>
-                <div class="grid w-full grid-cols-2 gap-2"><button type="button" data-cq="revive-start" class="${GOLD_BUTTON} py-2.5"><i data-lucide="${ITEMS.revive.icon}" class="h-4 w-4"></i> Použít</button><button type="button" data-cq="revive-later" class="${LIGHT_BUTTON} py-2.5">Teď ne</button></div>
+                <div class="grid w-full grid-cols-2 gap-2"><button type="button" data-cq="revive-later" class="${LIGHT_BUTTON} py-2.5">Teď ne</button><button type="button" data-cq="revive-start" class="${GOLD_BUTTON} py-2.5"><i data-lucide="${ITEMS.revive.icon}" class="h-4 w-4"></i> Použít</button></div>
             </div>`;
         }
         const why = have.revive ? (have.revive_block || 'Ankh vzkříšení teď použít nejde.') : 'Ankh vzkříšení nemáš, hru teď jen sleduješ. Když ho během hry získáš, můžeš se vrátit.';
@@ -2889,7 +2889,7 @@
         </li>`;
     };
     const codeRow = () => `<button type="button" data-cq="code" class="flex min-h-[2.5rem] items-center justify-center gap-1.5 rounded-xl text-[13px] font-black text-brand-700 dark:text-cream"><i data-lucide="hash" class="h-4 w-4"></i> Mám kód hry</button>`;
-    // Pozvánka od přítele (Moje hry, nahoře): kdo zve, mapa, délka a obsazenost, náhled mapy; Přidat se (barva a znak, pak do hry) a Odmítnout
+    // Pozvánka od přítele (Moje hry, nahoře): kdo zve, mapa, délka a obsazenost, náhled mapy; Odmítnout a vpravo hlavní Přidat se (barva a znak, pak do hry)
     const inviteCardHtml = (invite, { maps = {}, avatar = null } = {}) => {
         const data = maps[invite.map];
         const seatColors = Object.fromEntries((invite.players || []).map(player => [player.seat, player.flag_color]));
@@ -2900,9 +2900,9 @@
                     <span class="flex min-w-0 items-center gap-1 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="wrap-anywhere">${esc(inviteFacts(invite))}</span>${invite.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>' : ''}</span></span>
                 <span class="cq-thumb-frame flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl">${data ? thumbSvg(data, {}, seatColors, 'h-10 w-12') : ''}</span>
             </div>
-            <div class="grid grid-cols-[1fr_auto] gap-1.5">
-                <button type="button" data-cq-accept="${esc(invite.id)}" class="${GOLD_BUTTON}"><i data-lucide="user-plus" class="h-4 w-4"></i> Přidat se</button>
-                <button type="button" data-cq-decline="${esc(invite.id)}" class="${LIGHT_BUTTON}"><i data-lucide="x" class="h-4 w-4"></i> Odmítnout</button>
+            <div class="flex gap-1.5">
+                <button type="button" data-cq-decline="${esc(invite.id)}" class="${LIGHT_BUTTON} shrink-0"><i data-lucide="x" class="h-4 w-4"></i> Odmítnout</button>
+                <button type="button" data-cq-accept="${esc(invite.id)}" class="${GOLD_BUTTON} min-w-0 flex-1"><i data-lucide="user-plus" class="h-4 w-4"></i> Přidat se</button>
             </div>
         </li>`;
     };

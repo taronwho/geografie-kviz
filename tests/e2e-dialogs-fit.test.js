@@ -31,8 +31,9 @@ const MON = '2026-11-09';
 const SIZES = [{ width: 390, height: 780 }, { width: 360, height: 640 }];
 // Na 360×640 smí okno přetéct nejvýš o tolik (víc než stejná tvrdá nula by znamenalo skládat obsah do sloupců, které se nevejdou)
 const SMALL_TOLERANCE = 24;
-// Záložky Nastavení (a jejich stavy) a karty Kroniky týdne se musí vejít bez posouvání na obou velikostech, bez rezervy
-const SETTINGS_STRICT = /^(Nastavení|Kronika týdne)/;
+// Záložky Nastavení (a jejich stavy), karty Kroniky týdne a okna Bosse týdne (Pravidla souboje, Síň bossů) se musí vejít bez posouvání
+// na obou velikostech, bez rezervy
+const SETTINGS_STRICT = /^(Nastavení|Kronika týdne|Pravidla souboje|Síň bossů)/;
 // FIT_SCHEME=dark projde okna v tmavém režimu (snímky pro kontrolu vzhledu)
 const SCHEME = process.env.FIT_SCHEME === 'dark' ? 'dark' : 'light';
 
@@ -673,6 +674,19 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
             await scene(tab, 'Zlatá otázka', size, async () => { await progress(); await tab.click('[data-rewards-info="gold"]'); await tab.waitForSelector('[data-gold-info] [data-gold-open]'); });
             await scene(tab, 'Zlatá truhla', size, async () => { await action(tab, 'gold-chest'); await tab.waitForSelector('#chest-overlay .gold-chest [data-chest-go]'); }, { keep: true });
             await scene(tab, 'Zlatá truhla – odměna', size, async () => { await tab.click('#chest-overlay [data-chest-go]'); await tab.waitForSelector('#chest-overlay [data-chest-reveal]'); await tab.waitForFunction(() => [...document.querySelectorAll('#chest-overlay img')].every(img => img.complete)); });
+            // Boss týdne (boss.js): Pravidla souboje a Síň bossů (karta bosse týdne a mřížka všech bossů); poražený boss týdne má nejdelší
+            // kartu (datum a titul), proto i s emblémy v zařízení (mudrlant.boss, po scéně se smaže, ať nemění ostatní okna)
+            const bossEmblems = (emblems) => tab.evaluate((value) => { if (value) localStorage.setItem('mudrlant.boss', value); else localStorage.removeItem('mudrlant.boss'); }, emblems ? JSON.stringify({ emblems }) : '');
+            await scene(tab, 'Pravidla souboje', size, async () => { await action(tab, 'boss-rules'); await tab.waitForSelector('#dialog-overlay [data-boss-rules]'); });
+            await scene(tab, 'Síň bossů', size, async () => { await action(tab, 'boss-hall'); await tab.waitForSelector('#dialog-overlay [data-boss-hall-list]'); await tab.waitForFunction(() => [...document.querySelectorAll('#dialog-overlay img')].every(img => img.complete)); });
+            await scene(tab, 'Síň bossů (boss týdne poražen)', size, async () => {
+                await bossEmblems({ kapitan: MON, rytir: '2026-10-19', druid: '2026-10-26', herold: '2026-11-02' });
+                await action(tab, 'boss-hall');
+                await tab.waitForSelector('#dialog-overlay [data-boss-hall="kapitan"][data-have="true"]');
+                assert.match(await tab.textContent('#dialog-overlay [data-boss-hall-week="kapitan"]'), /Poražen 9\. 11\. · titul „Přemožitel Kapitána“/);
+                await tab.waitForFunction(() => [...document.querySelectorAll('#dialog-overlay img')].every(img => img.complete));
+            });
+            await bossEmblems(null);
             // Sezóna Mudrlanta: okno s cestou 20 stupňů a odhalení odměny (zavřená pečeť, otevřená)
             await scene(tab, 'Sezóna', size, async () => { await progress(); await tab.click('[data-season-open]'); await tab.waitForSelector('[data-season-path]'); });
             await scene(tab, 'Sezóna – pečeť', size, async () => { await action(tab, 'season-claim'); await tab.waitForSelector('#season-overlay [data-season-go]'); });

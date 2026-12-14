@@ -102,6 +102,9 @@ test('bossové: témata, povahy, obrázky stupňů a emblémy v quiz-core', () =
     assert.deepEqual(Boss.BOSSES.slice(0, 8).map(boss => boss.id), Boss.ROTATION[0].ids, 'původní bossové napřed');
     for (const boss of Boss.ROSTER) {
         assert.ok(boss.name && boss.whom && boss.epithet && /^Přemožitel /.test(boss.title), boss.id);
+        // Krátké jméno do mřížky Síně bossů (čtyři v řadě i na 360×640): jedno slovo z celého jména, nejvýš 10 znaků
+        assert.match(boss.short, /^\p{Lu}\p{Ll}{1,9}$/u, `${boss.id}: krátké jméno`);
+        assert.ok(boss.name.toLocaleLowerCase('cs').includes(boss.short.toLocaleLowerCase('cs')), `${boss.id}: krátké jméno z celého`);
         assert.match(boss.id, /^[a-z]+$/, `${boss.id}: id do odznaku boss-<id>`);
         assert.deepEqual(Boss.artNames(boss.id), [...Boss.ART[boss.id], Boss.ART.arena[boss.id]]);
         assert.equal(Boss.ART[boss.id].length, 4, `${boss.id}: obrázek pro každý stupeň`);
@@ -372,6 +375,14 @@ test('HTML: úvod, souboj, výsledek a síň bez inline stylů, texty escapovan�
     assert.match(Boss.resultHtml({ boss, status, n: 1, used: 1, best: 80, line: '' }), /data-action="boss-again"/);
     assert.ok(!/data-action="boss-again"/.test(Boss.resultHtml({ boss, status, n: 3, used: 3, best: 80, line: '' })), 'bez pokusů už ne');
     assert.equal((Boss.hallHtml({ week: '2026-11-09' }, {}).match(/data-boss-hall=/g) || []).length, Boss.BOSSES.length, 'v Síni jen bossové ve hře');
+    // Síň bossů: nahoře karta bosse tohoto týdne, pod ní mřížka po čtyřech s krátkými jmény (celé jméno a stav v title a pro čtečku)
+    const hall = Boss.hallHtml({ week: '2026-11-09', emblems: { kapitan: '2026-11-09', rytir: true } }, { medal: () => '', topicTitle: () => 'Téma' });
+    assert.match(hall, /data-boss-hall-week="kapitan"[\s\S]*Boss tohoto týdne[\s\S]*Kapitán Mudrlant[\s\S]*Téma · Mořský vlk[\s\S]*Poražen 9\. 11\. · titul „Přemožitel Kapitána“/);
+    assert.match(hall, /class="grid grid-cols-4[^"]*">\s*<li data-boss-hall="kapitan"/);
+    assert.match(hall, /data-boss-hall="rytir" data-have="true" title="Rytíř Mudrlant · Téma\. Poražen · titul „Přemožitel Rytíře“"[\s\S]*?>Rytíř<\/span>/);
+    assert.match(hall, /data-boss-hall="alchymista" data-have="false" title="Alchymista · Téma\. Zatím neporažen"/);
+    assert.match(Boss.hallHtml({ week: '2026-11-09' }, {}), /Za výhru titul „Přemožitel Kapitána“/);
+    assert.doesNotMatch(hall, /truncate|…/, 'krátká jména se nezkracují třemi tečkami');
     // Všechny obrázky bosse se nepřebarví podle obleku Mudrlanta (data-keep)
     assert.ok([...html.matchAll(/<img [^>]*>/g)].every(match => match[0].includes('data-keep')));
 });

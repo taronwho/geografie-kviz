@@ -227,7 +227,7 @@
                 ${special ? `<div data-gift-warn class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(SPECIAL_NOTE[special])}</p>
                     <label class="hn-ink flex min-h-[2.75rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-gift-sure ${f.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci darovat</label></div>` : ''}
                 ${f.error ? giftNote(f.error, 'data-gift-error role="alert"') : ''}
-                <div class="grid grid-cols-2 gap-2"><button type="button" data-gift-back${xb(f.burza)} class="${BTN_SOFT}">Zpět</button><button type="button" data-gift-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'send'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Darovat'}</button></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-gift-back${xb(f.burza)} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-gift-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'send'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Darovat'}</button></div>
             </div>`, onGift);
         };
         const sendGift = async () => {
@@ -493,7 +493,7 @@
                 ${special ? `<div data-trade-warn class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(SPECIAL_NOTE[special])}</p>
                     <label class="hn-ink flex min-h-[2.75rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-trade-sure ${f.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci vyměnit</label></div>` : ''}
                 ${f.error ? giftNote(f.error, 'data-trade-error role="alert"') : ''}
-                <div class="grid grid-cols-2 gap-2"><button type="button" data-trade-back${xb(f.burza)} class="${BTN_SOFT}">Zpět</button><button type="button" data-trade-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'repeat'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Nabídnout'}</button></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-trade-back${xb(f.burza)} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-trade-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'repeat'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Nabídnout'}</button></div>
             </div>`, onTrade);
         };
         const sendTrade = async () => {
@@ -622,7 +622,7 @@
                 ${special ? `<div data-trade-warn class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(SPECIAL_NOTE[special])}</p>
                     <label class="hn-ink flex min-h-[2.75rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-trade-sure ${p.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci vyměnit</label></div>` : ''}
                 ${p.error ? giftNote(p.error, 'data-trade-error role="alert"') : ''}
-                <div class="grid grid-cols-2 gap-2"><button type="button" data-trade-back data-x-back class="${BTN_SOFT}">Zpět</button><button type="button" data-trade-yes ${ready && !p.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${p.busy ? 'loader' : 'repeat'}" class="h-4 w-4${p.busy ? ' motion-safe:animate-spin' : ''}"></i>${p.busy ? 'Měním' : 'Vyměnit'}</button></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-trade-back data-x-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-trade-yes ${ready && !p.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${p.busy ? 'loader' : 'repeat'}" class="h-4 w-4${p.busy ? ' motion-safe:animate-spin' : ''}"></i>${p.busy ? 'Měním' : 'Vyměnit'}</button></div>
             </div>`, onTrades);
         };
         const acceptTrade = async () => {
@@ -865,7 +865,7 @@
                 ${special ? `<div data-ctrade-warn class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(TRADE_CARD_NOTE[special])}</p>
                     <label class="hn-ink flex min-h-[2.75rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-ctrade-sure ${f.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci vyměnit</label></div>` : ''}
                 ${f.error ? giftNote(f.error, 'data-ctrade-error role="alert"') : ''}
-                <div class="grid grid-cols-2 gap-2"><button type="button" data-ctrade-back${xb(inB)} class="${BTN_SOFT}">Zpět</button><button type="button" data-ctrade-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'repeat'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Nabídnout'}</button></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-ctrade-back${xb(inB)} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-ctrade-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'repeat'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Nabídnout'}</button></div>
             </div>`, onCardTrade);
         };
         const sendCardTrade = async () => {
@@ -958,7 +958,7 @@
                 ${special ? `<div data-ctrade-warn class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(TRADE_CARD_NOTE[special])}</p>
                     <label class="hn-ink flex min-h-[2.75rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-ctrade-sure ${p.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci vyměnit</label></div>` : ''}
                 ${p.error ? giftNote(p.error, 'data-trade-error role="alert"') : ''}
-                <div class="grid grid-cols-2 gap-2"><button type="button" data-trade-back data-x-back class="${BTN_SOFT}">Zpět</button><button type="button" data-ctrade-yes ${ready && !p.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${p.busy ? 'loader' : 'repeat'}" class="h-4 w-4${p.busy ? ' motion-safe:animate-spin' : ''}"></i>${p.busy ? 'Měním' : 'Vyměnit'}</button></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-trade-back data-x-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-ctrade-yes ${ready && !p.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${p.busy ? 'loader' : 'repeat'}" class="h-4 w-4${p.busy ? ' motion-safe:animate-spin' : ''}"></i>${p.busy ? 'Měním' : 'Vyměnit'}</button></div>
             </div>`, onTrades);
         };
         const acceptCardTrade = async (box, api) => {
@@ -1499,7 +1499,7 @@
                 ${packOdds(view)}
                 ${note ? giftNote(note, 'data-market-short role="alert"') : ''}
                 ${b.error ? giftNote(b.error, 'data-market-error role="alert"') : ''}
-                <div class="grid grid-cols-2 gap-2"><button type="button" data-market-back data-x-back class="${BTN_SOFT}">Zpět</button><button type="button" data-market-yes ${can.ok && !b.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${b.busy ? 'loader' : 'check'}" class="h-4 w-4${b.busy ? ' motion-safe:animate-spin' : ''}"></i>${b.busy ? 'Kupuji' : 'Koupit'}</button></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-market-back data-x-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-market-yes ${can.ok && !b.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${b.busy ? 'loader' : 'check'}" class="h-4 w-4${b.busy ? ' motion-safe:animate-spin' : ''}"></i>${b.busy ? 'Kupuji' : 'Koupit'}</button></div>
             </div>`, onMarket);
         };
         const gotText = (got) => {
@@ -1603,7 +1603,7 @@
                 ${packOdds(view)}
                 ${!can.ok && b.touched ? giftNote(can.reason, 'data-market-short role="alert"') : ''}
                 ${b.error ? giftNote(b.error, 'data-market-error role="alert"') : ''}
-                <div class="grid grid-cols-2 gap-2"><button type="button" data-market-back data-x-back class="${BTN_SOFT}">Zpět</button><button type="button" data-market-bidyes ${b.busy ? 'disabled' : ''} class="${BTN}"><i data-lucide="${b.busy ? 'loader' : 'hammer'}" class="h-4 w-4${b.busy ? ' motion-safe:animate-spin' : ''}"></i>${b.busy ? 'Posílám' : 'Přihodit'}</button></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-market-back data-x-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-market-bidyes ${b.busy ? 'disabled' : ''} class="${BTN}"><i data-lucide="${b.busy ? 'loader' : 'hammer'}" class="h-4 w-4${b.busy ? ' motion-safe:animate-spin' : ''}"></i>${b.busy ? 'Posílám' : 'Přihodit'}</button></div>
             </div>`, onMarket);
         };
         const bidMarket = async () => {
@@ -1824,7 +1824,7 @@
                     </div>
                     <div data-mkt-goods class="flex flex-col gap-1">${goods}</div>
                     ${f.error ? giftNote(f.error, 'data-mkt-error role="alert"') : ''}
-                    <div class="grid grid-cols-2 gap-2"><button type="button" data-mkt-back${xb(inB)} class="${BTN_SOFT}">Zpět</button><button type="button" data-mkt-next class="${BTN}">Dál<i data-lucide="chevron-right" class="h-4 w-4"></i></button></div>
+                    <div class="grid grid-cols-2 gap-2"><button type="button" data-mkt-back${xb(inB)} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-mkt-next class="${BTN}">Dál<i data-lucide="chevron-right" class="h-4 w-4"></i></button></div>
                 </div>`, onSell);
                 return;
             }
@@ -1844,7 +1844,7 @@
                 ${special ? `<div data-mkt-warn class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-1.5"><p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(info.card ? CARD_NOTE[special] : SPECIAL_NOTE[special])}</p>
                     <label class="hn-ink flex min-h-[2.5rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-mkt-sure ${f.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci prodat</label></div>` : ''}
                 ${f.error ? giftNote(f.error, 'data-mkt-error role="alert"') : ''}
-                <div class="grid grid-cols-2 gap-2"><button type="button" data-mkt-back${xb(inB)} class="${BTN_SOFT}">Zpět</button><button type="button" data-mkt-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'tag'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Vystavit'}</button></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" data-mkt-back${xb(inB)} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-mkt-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'tag'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Vystavit'}</button></div>
             </div>`, onSell);
         };
         const sendSell = async () => {

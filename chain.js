@@ -2480,7 +2480,7 @@
                 </div>
             </div>`;
     };
-    // Okno s článkem (klepnutí na řádek výsledku): otázka, možnosti, správná odpověď a co hráč zvolil
+    // Okno s článkem (klepnutí na řádek výsledku): otázka, možnosti, správná odpověď a co hráč zvolil; zavírá se křížkem v nadpisu okna (bez velkého Zavřít)
     const stepHtml = (attempt, k) => {
         const question = attempt.chain.questions[k - 1];
         const row = attempt.results.find(entry => entry.k === k);
@@ -2502,10 +2502,9 @@
                 <ul class="flex flex-col gap-1">${question.options.map(option).join('')}</ul>
                 ${question.explain && row ? `<p data-chain-explain class="rounded-xl bg-emerald-50 px-2.5 py-1.5 text-[13px] font-bold leading-snug text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-100 dark:ring-emerald-800">${esc(question.explain)}</p>` : ''}
                 <p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">${esc(verdict)}</p>
-                <button type="button" data-close class="${PRIMARY}">Zavřít</button>
             </div>`;
     };
-    // Okno s pořadím dne (nejlepší hráči a moje místo)
+    // Okno s pořadím dne (nejlepší hráči a moje místo); stejně jako okno článku se zavírá křížkem v nadpisu okna
     const rankingHtml = (stats, h) => {
         if (!stats || !Array.isArray(stats.top)) return '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Pořadí se nepodařilo načíst.</p>';
         const row = (entry) => { const lost = Math.max(0, triangle(entry.links || 0) - (entry.score || 0)); return `<li data-chain-row="${esc(entry.id)}" class="flex items-center gap-2 rounded-xl px-1.5 py-1 ${entry.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}"><span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${entry.rank === 1 ? '🏆' : `${entry.rank}.`}</span>${h.avatarHtml ? h.avatarHtml(entry, 'h-7 w-7 text-sm', !entry.me) : ''}<span class="flex min-w-0 flex-1 flex-col"><span data-player-name class="wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(entry.display_name || 'Hráč')}${entry.me ? ' (ty)' : ''}</span><span data-chain-links class="wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(`${linksWord(entry.links)} z ${LINKS}`)}${lost > 0 ? ` · Záchrana −${esc(pointsWord(lost))}` : ''}</span></span><span class="shrink-0 text-right text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(pointsWord(entry.score))}</span></li>`; };
@@ -2514,7 +2513,6 @@
             <div data-chain-ranking class="flex flex-col gap-2">
                 <p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">${esc(playersWord(stats.players))} · celý řetěz ${stats.full_pct} % · nejlepší ${esc(pointsWord(stats.best))}</p>
                 ${stats.top.length ? `<ol class="flex flex-col gap-1">${stats.top.map(row).join('')}${mine}</ol>` : '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Zatím nikdo nedohrál.</p>'}
-                <button type="button" data-close class="${PRIMARY}">Zavřít</button>
             </div>`;
     };
 
