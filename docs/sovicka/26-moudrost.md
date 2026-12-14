@@ -26,6 +26,11 @@ přidá **bod moudrosti**.
 - **Uložení**: `c.mw` (body, strop 9999) a `c.mwd` (den posledního učení v lese); nepovinná pole, `parse` je zachová, `mergeCreature`
   bere maximum bodů i pozdější den. Verze uložení se nemění (nic se nepřepočítává).
 - **Texty** podle rodu tvora (`Nest.isMasc`, sovy „ona“, raptor „on“): „Dnes už se učila/učil. Další otázka zítra.“
+  Odmítnutí v `Nest.forestLearn` a hláška po klepnutí: „Na dnes už hotovo. Další otázka zítra.“ (od 14. 12. 2026).
+- **Otázky (14. 12. 2026, oddíl 22)**: les bere otázky stejně jako mládě doma (`nest-uceni-ui.js`: až 3 pokusy o otázku z kvízu,
+  pak záložní) a ze **stejné trvalé paměti** `mudrlant.nestLearn` (200 položek a kolo záložních otázek), takže se otázka neopakuje
+  ani mezi tvorem doma a sovami v lese. Pod otázkou je jedna věta o odměně: „Za správnou odpověď: Moudrost a věta, kterou si
+  zapamatuje.“ Aktivita Moudrost za učení v lese zůstává 1 (mládě doma 5, `Nest.LEARN_ACT`).
 - **Testy**: `tests/nest-moudrost.test.js` (úrovně, jednou denně, dárky jednou, parse a sloučení, častější dárky, HTML profilu),
   `tests/e2e-nest-moudrost.test.js` (odznak a čepička v lese, profil na 360×640 i 390×780 světle i tmavě bez posouvání, učení
   v prohlížeči, pečeť na kartě).

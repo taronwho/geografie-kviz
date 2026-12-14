@@ -41,8 +41,9 @@ místem jako nápověda parťáka, výčet povolených míst; nový `mode` v `ap
   vždy o 6–8 otázek dál (`SUMMON_GAP`, semínko `seed hnízda | den | trénink`, `summonPlan`), nejvýš `SUMMON_MAX = 3` za trénink.
   Otázka, kde rada nedává smysl (Zlatá otázka, psaní, číselná, mapa, méně než 3 možnosti), nabídku odloží na další vhodnou.
   Nevyužitá nabídka propadne. Testy nastaví odstup `window.MUDRLANT_PARTAK_GAP`.
-- Řádek pod možnostmi: „Šiška: Tohle možná vím!“ (Poradí · o bod méně) a vedle malé **Škrtnout** (nápověda parťáka, když jde
-  použít). Po klepnutí parťák **přihopká od pravého kraje obrazovky** (několik skoků se zmáčknutím při dopadu, `pkHopIn`,
+- Řádek pod možnostmi: „Šiška: Tohle možná vím!“ (Poradí · o bod méně) přes celou šířku. U otázky s nabídkou se nápověda
+  škrtnutím (**Škrtnout**) neukazuje: dvě tlačítka za bod méně vedle sebe mátla. Otázky bez nabídky mají obvyklou nápovědu
+  parťáka jako dřív (`partakRada.row` vrátí prázdný řetězec a app.js ukáže `NestSkills.hintButton`). Po klepnutí parťák **přihopká od pravého kraje obrazovky** (několik skoků se zmáčknutím při dopadu, `pkHopIn`,
   vzdálenost `--hop-from` přes `style.setProperty`), pak vyskočí bublina s radou a **tečkami jistoty** (0–3) a označí možnost(i).
   Při „omezit pohyb“ jen prolnutí (`pkFade`). Bublina a parťák jsou v řádku místo nápovědy, nic nepřekrývají; během skoku obsah
   nejde posouvat do strany (`#app-content:has(.pk-actor)`).
@@ -131,7 +132,7 @@ Moudrost 4 nebo 5 mají.
   Nálada je v „Co dnes potřebuje“ odškrtnutá a plná, den se počítá do růstu a jisker dne, ale ne do odletu, Pouta ani peříček.
   Hráč může Náladu ten den splnit i sám jako obvykle (dostane peříčka a body Pouta), proto hraní strážce nikdy nic nebere. Zpráva
   „Šiška si s mládětem pohrála.“ (událost `strazce-hra`) a v záložce Nálada karta strážce („Pohrála si s mládětem“, klepnutí:
-  „Pohrát si můžeš i ty.“).
+  „Pohrát si můžeš i ty.“, od 14. 12. 2026 v bublince u karty, oddíl 48).
 - **Hravé sovy v lese** (`forestFind`, `claimFind`): v lese aspoň dva dospělí (`FIND_MIN = 2`, hrají si spolu), najde ten s nejvyšší
   Hravostí (bez dnešní jiskry naoko; při shodě kdo je v lese déle), od 3 pírek. Šance za den podle něj `FIND_CHANCE`: 3 → 10 %,
   4 → 15 %, 5 → 20 %, pevně ze semínka a dne (během dne se nemění). Co najde (`FIND_ITEMS`, běžné hračky z Tržnice): šiška 3,

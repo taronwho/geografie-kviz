@@ -26,8 +26,9 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
   den objevu) v **okně Objev!** (`nest-ui.js` `openFound`, od 1. 12. 2026 po hlášení hráče, že krátká hláška zmizela dřív, než
   ji dočetl): obrázek tvora se šťastnýma očima, srdíčko a obrázek věci, věta „Šiška má nejradši žížalky“, u jídla pravdivý fakt
   od Mudrlanta (proč to druh jí) a tlačítko **Super**. Okno samo nezmizí, otevře se až po animaci péče, srdíčkách a přeletu
-  peříček (asi 1,6 s) a počká, když je otevřené jiné okno (dospělost, karta). Hlášky, které mezitím přijdou (fakt o barevném
-  pamlsku, „Na dnes je vše hotovo“), se ukážou až po jeho zavření, jedna po druhé. Teprve pak má karta
+  peříček (asi 1,6 s) a počká, když je otevřené jiné okno (dospělost, karta). Hlášky a bubliny Mudrlanta, které mezitím přijdou (fakt
+  o barevném pamlsku, „Na dnes je vše hotovo“; od 14. 12. 2026 v bublině ve scéně, oddíl 48), se ukážou až po jeho zavření, jedna
+  po druhé. Teprve pak má karta
   srdíčko a „oblíbené“ a řadí se první; Víc ukáže „Má nejradši: …“ jen u objevených. Nedá se vyfarmit: krmí se jednou denně.
   Věci podle druhu dává Kvíz dne a Dnešní otázky s šancí 30 % (jen ty, které se mladému tvorovi doma hodí), jinak Tržnice (6–7 peříček).
 - **Potřeby navíc** (`EXTRA_NEEDS`, jen vylíhnutý mladý tvor doma, ne vejce, dospělý ani při hlídání), všechny v jedné záložce
@@ -40,12 +41,38 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
     popis do 200 znaků po celých větách, nikdy třemi tečkami); bez sítě záložní otázky o přírodě z `nest.js` (`LEARN_BANK`).
     Správně = potřeba splněná, 2 peříčka, tvor si větu zapamatuje (`c.ln`: den → věta, posledních 12) a občas (35 % při příchodu
     do Hnízda, hned po naučení) ji řekne v bublině „Pamatuju si: …“ (6,5 s, delší věta déle, asi 60 ms na znak).
-    Krátké hlášky (`app.js` `showToast`) svítí 2,5 s, delší text (fakt od Mudrlanta po pamlsku či misce vody) déle podle délky,
-    asi 60 ms na znak, nejvýš 12 s. Špatně = bez trestu: ukáže se správná odpověď a „Jiná otázka“.
+    **K čemu otázka je (14. 12. 2026)**: karta v Navíc má popisek „Roste Moudrost“ (dřív „Správně = peříčka“) a okno pod otázkou
+    jednu větu, jen než hráč odpoví: „Za správnou odpověď: 2 peříčka, Moudrost a věta, kterou bude občas říkat.“ (dospělý v lese
+    „Za správnou odpověď: Moudrost a věta, kterou si zapamatuje.“; `nest-pece-ui.js` `rewardLine`, `data-learn-reward`). Učení
+    mláděte se do záznamu dne pro schopnosti počítá jako **5 správných odpovědí** (`Nest.LEARN_ACT`, dřív 1, oddíl 23); učení
+    dospělého v lese zůstává za 1. Hotovo: „Na dnes už hotovo. Další otázka za pár dní.“ (v lese „… zítra.“).
+    **Méně opakování (přání hráče 14. 12. 2026, „ty otázky mi přijdou, že se dost opakují“)**, `nest-uceni-ui.js`, testy
+    `tests/nest-uceni.test.js`:
+    - Měření v prohlížeči (`deps.question`, skutečná síť): Wikipedie tu odpovídala 429, takže otázky měly jen krátký popis
+      z Wikidat; z 45 učení dostalo otázku z kvízu jen 4 (9 %), zbytek záložní: 24× popis bez zakryté odpovědi v 1. větě, 17× bez
+      textu (vlajky, prázdný popis), časový limit ani chyba sítě ani jednou (medián 145 ms). Se skutečnými úvody článků (250 volání)
+      62 (25 %), z úvodů článků 32 z 38. Opakování dělalo hlavně 8 záložních otázek (výběr ze semínka a dne) a paměť položek jen do
+      zavření aplikace.
+    - Otázka z kvízu se zkusí **až 3×** (`TRIES`), všechny pokusy dohromady nejvýš 8 s (`QUESTION_WAIT`), pak záložní.
+    - Věta: první ze **dvou prvních vět** se zakrytou odpovědí; dlouhou větu zkrátí na **celou hlavní větu** (odřízne vedlejší
+      větu za čárkou před který, kde, protože…, za středníkem či pomlčkou; před vztažnou větou za „nejdelší“, „první“, „jediný“…
+      neodřezává). Věta k zapamatování je z **nezakrytého textu** (správné tvary: „Karlův most v Praze“, ne „v Praha“), nikdy se
+      nevezme věta, ve které je zakrytá jiná možnost (kvíz zakrývá i jména nesprávných možností, dosazení by dalo nepravdu), věta
+      vytržená z kontextu („Jeho…“) ani otázka, kterou kvíz označil za nejednoznačnou. Bez textu odpovědi (krátký popis z Wikidat)
+      jen úvodní věta se zakrytým podmětem jako dřív. Dál platí `Nest.cleanFact` a `LEARN_KEEP`.
+    - **Trvalá paměť** (`mudrlant.nestLearn` v úložišti aplikace): posledních 200 položek z kvízu („téma:položka“), které se při
+      učení objevily, a kolo záložních otázek. Položky se neopakují ani po restartu; záložní otázky se **nejdřív vystřídají všechny**
+      a nikdy nepřijde stejná dvakrát po sobě. Ručně psané otázky se nepřidávají. Tvor doma i sovy v Sovím lese berou z jedné paměti.
+    - Po opravě (stejné měření): skutečná síť 7 ze 45 (16 %), s úvody článků 59 ze 120 (49 %; pokusy z úvodu článku 54 z 67
+      v pořádku). Se skutečnou Wikipedií u hráčů vychází otázka z kvízu skoro vždy (3 pokusy po asi 80 %).
+    Krátké hlášky (`app.js` `showToast`, od 14. 12. 2026 nahoře, se zavřením křížkem i klepnutím, oddíl 48) svítí 2,5 s, delší
+    text déle podle délky, asi 60 ms na znak, nejvýš 12 s. Fakt od Mudrlanta po pamlsku či misce vody je v bublině ve scéně
+    a zůstane, dokud ji hráč nezavře. Špatně = bez trestu: ukáže se správná odpověď a „Jiná otázka“.
   - **Úklid hnízda**: po 4 dnech od posledního (od vylíhnutí), zdarma, 2 peříčka. Na mechu se objeví pár stébel a pírek; karta
     **Vymést hnízdo** jde přetáhnout na hnízdo (nebo klepnout), stébla odletí do stran a nepořádek zmizí.
     Nepořádek přibývá na pohled ve čtyřech úrovních (`Nest.MESS_LEVELS`, dny bez úklidu): 4 dny trochu, 7 dní víc (druhá kopie
-    obrázku), 14 dní hodně (tři kopie, karta „Hodně nepořádku · hrozí paraziti“), 20 dní zanesené hnízdo (pět kopií, tmavší
+    obrázku, karta „Víc nepořádku“), 14 dní hodně (tři kopie, karta „Hrozí paraziti“, do 14. 12. 2026 „Hodně nepořádku · hrozí
+    paraziti“), 20 dní zanesené hnízdo (karta „Paraziti“; pět kopií, tmavší
     `hn-mess-grime`, nemoc Paraziti). Úroveň je v `data-nest-mess` (1–4).
   - **Teplo v zimě**: prosinec až únor (pražský den), každý den, 1 peříčko. Zahřeje **pletená šála** (nespotřebuje se; první dá
     Mudrlant v zimě jednou pod pevným klíčem, kdo ji nemá, koupí ji v Tržnici za 15) nebo dečka (spotřebuje se). „Mírně“ = jen bonus, žádná rýma ani

@@ -29,6 +29,8 @@
     const TalentUi = typeof module === 'object' && module.exports ? require('./nest-talent-ui.js') : root.MudrlantNestTalentUi;
     // Strážce a hravé sovy, které jdou vidět: karta „Pohrála si s mládětem“ v Náladě, nález v Sovím lese (nest-strazce-ui.js, oddíl 47)
     const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
+    // Učení: otázka z kvízu, věta k zapamatování a paměť položených otázek (nest-uceni-ui.js, oddíly 22 a 26)
+    const UceniUi = typeof module === 'object' && module.exports ? require('./nest-uceni-ui.js') : root.MudrlantNestUceniUi;
     const Card =typeof module === 'object' && module.exports ? null : root.MudrlantNestCard;
     // Karty tvorů: padání, odhalení, šance, leštění a album stylů (nest-cards.js, nest-cards-ui.js, docs/SOVICKA.md oddíl 24)
     const CardsUi = withButtons(typeof module === 'object' && module.exports ? require('./nest-cards-ui.js') : root.MudrlantNestCardsUi);
@@ -82,6 +84,8 @@
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
     const ZpetUi = typeof module === 'object' && module.exports ? require('./nest-zpet-ui.js') : root.MudrlantNestZpetUi;
+    // Bubliny místo hlášek dole: Mudrlant ve scéně a důvod u karty, která teď nejde (nest-bublina-ui.js, docs/sovicka/48-bubliny-a-hlasky.md)
+    const BublinaUi = typeof module === 'object' && module.exports ? require('./nest-bublina-ui.js') : root.MudrlantNestBublinaUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
@@ -369,19 +373,21 @@
     ];
     // Péče zdarma (karta bez předmětu): pomazlení, a po splnění pohrát si a uspat znovu (Nest.REPEAT_NEEDS, jen pro radost)
     // Miska s vodou (od verze 6 pátá povinná potřeba) je vždy zdarma; robot má místo ní olejíček (Nest.waterOf)
-    const FREE_CARD = { nalada: { name: 'Pomazlit se', icon: 'hand' }, voda: { name: '', icon: 'droplets', effect: 'Zdarma · peříčko' } };
+    const FREE_CARD = { nalada: { name: 'Pomazlit se', icon: 'hand' }, voda: { name: '', icon: 'droplets' } };
     const AGAIN_CARD = { nalada: { name: 'Pohladit znovu', icon: 'hand' }, odpocinek: { name: 'Uspat znovu', icon: 'moon' } };
     const REPEAT_DONE = { nalada: 'pohráno', odpocinek: 'vyspáno' };
     // Nemoc ve 4. pádě pro účinek léku („Na rýmu“)
-    const ILL_ACC = { bricho: 'bolení bříška', peri: 'svědění peří', stesk: 'stesk', vycerpani: 'vyčerpání', ryma: 'rýmu', zizen: 'žízeň' };
-    // Co věc udělá (řádek pod názvem karty): „Hlad +1 · peříčko navíc“, „Na rýmu“, „Růst o den navíc“
-    const effectOf = (id, need) => {
+    const ILL_ACC = { bricho: 'bolení bříška', peri: 'svědění peří', stesk: 'stesk', vycerpani: 'vyčerpání', ryma: 'rýmu', zizen: 'žízeň', paraziti: 'parazity' };
+    // Popisek karty (řádek pod názvem, docs/sovicka/20-inventar.md): jen to, co pomůže se rozhodnout, nejvýš dva krátké údaje na jeden
+    // až dva řádky karty. Co platí pro celou záložku (peříčka, „+1“, název potřeby), se neopakuje; prázdný popisek je v pořádku (karta
+    // pak má jen obrázek a název). Plnější věta pro čtečku je v aria-label (cd.say, jinak popisek). Lék: na jakou nemoc; posilovač:
+    // co udělá; babička sova: na jak dlouho (hlídání zdarma ukáže sitCards)
+    const effectOf = (id) => {
         const item = Nest.ITEMS[id];
-        if (need) return `${Nest.NEEDS[need].label} +1${item.bonus ? ' · peříčko navíc' : ''}`;
         if (item.cure) return item.cure === '*' ? 'Na každou nemoc' : `Na ${ILL_ACC[item.cure] || 'nemoc'}`;
-        if (item.boost) return item.boost === 'egg' ? 'Líhnutí o den dřív' : 'Dospěje o den dřív';
-        if (item.sit) return `Hlídá až ${Nest.SIT_DAYS} dní`;
-        return item.note || '';
+        if (item.boost) return item.boost === 'egg' ? 'Vylíhne se o den dřív' : 'Dospěje o den dřív';
+        if (item.sit) return `Až ${Nest.SIT_DAYS} dní`;
+        return '';
     };
     // Co posilovač udělá (karta K čemu jsou v záložce Posilovače): vejce, nebo vylíhnuté mládě před dospělostí; jeden za den (Nest.boost)
     const BOOST_HOW = {
@@ -409,8 +415,8 @@
     // Karty potřeb navíc bez předmětu: vlastní obrázek (icons/hnizdo/<art>.webp, docs/OBRAZKY.md oddíl 52), ve skladu nejsou
     // (miska s vodou je od verze 6 základní potřeba se záložkou Napojit, obrázek WATER_ART)
     const EXTRA_CARD = {
-        uceni: { name: 'Otázka z kvízu', art: 'predmet-otazka', effect: 'Správně = peříčka' },
-        uklid: { name: 'Vymést hnízdo', art: 'predmet-kostet', effect: 'Zdarma · peříčka' }
+        uceni: { name: 'Otázka z kvízu', art: 'predmet-otazka', effect: 'Roste Moudrost', say: 'Za správnou odpověď peříčka, Moudrost a věta, kterou bude občas říkat' },
+        uklid: { name: 'Vymést hnízdo', art: 'predmet-kostet', effect: '', say: 'Zdarma' }
     };
     const EXTRA_SOURCE = {
         zima: 'V zimě hřeje pletená šála (nespotřebuje se) nebo dečka. Šálu dá Mudrlant, další je v Tržnici.'
@@ -454,17 +460,9 @@
         { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost) },
         { id: 'vyzdoba', label: 'Výzdoba', has: (item) => Boolean(item.deco) }
     ];
-    // Otázka z kvízu (app.js deps.question, stejná příprava jako Jednohubka) pro učení: krátký text, možnosti a věta k zapamatování.
-    // Dlouhý popis se zkrátí po celých větách (nikdy třemi tečkami); otázka bez krátké věty se nehodí (null, vezme se jiná).
-    const sentences = (text) => String(text || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ0-9„])/).filter(Boolean);
-    const learnFromQuiz = (data) => {
-        if (!data || !data.question || !Array.isArray(data.question.choices) || data.question.choices.filter(ch => ch && ch.correct).length !== 1 || data.question.choices.length < 2) return null;
-        const first = sentences(data.questionText)[0] || '';
-        if (!first || first.length > 200 || !first.includes('[***]')) return null;
-        const fact = Nest.cleanFact(first.replace(/\[\*\*\*\]/g, data.name || ''));
-        if (!fact) return null;
-        return { title: data.question.title || 'Co je to?', text: first.replace(/\[\*\*\*\]/g, '___'), choices: data.question.choices.map(ch => ({ label: String(ch.label), correct: Boolean(ch.correct) })), fact, topic: data.topic || '' };
-    };
+    // Otázka z kvízu (app.js deps.question, stejná příprava jako Jednohubka) pro učení: krátký text, možnosti a věta k zapamatování
+    // (nest-uceni-ui.js: věta se zakrytou odpovědí z prvních dvou vět, dlouhá zkrácená na celou hlavní větu; null = vezme se jiná)
+    const learnFromQuiz = UceniUi.learnFromQuiz;
 
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,
     // showToast, sound, playDays() (dny hraní), seed() (id účtu nebo ''), changed() (po změně: synchronizace do účtu), reducedMotion(), now(), tipSeen(id) (tip v žárovce už není potřeba)
@@ -502,6 +500,8 @@
         // Krátké hlášky Hnízda. Když čeká nebo je otevřené okno Objev (openFound), počkají, až ho hráč zavře, ať ho nic nepřebije
         let foundWait = null; // { queue: [hlášky] }
         const toast = (text) => { if (foundWait) foundWait.queue.push(text); else deps.showToast(text); };
+        // Bublina Mudrlanta ve scéně (fakt, vše hotovo, tip) počká na zavřené okno a proměnu tvora; bublinka u karty (nest-bublina-ui.js)
+        const bublina = BublinaUi.create({ calm, here, root: () => root(), hold: () => busy || Boolean(foundWait) || Boolean(typeof document !== 'undefined' && document.getElementById('dialog-overlay')) });
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
         const sound = (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } };
@@ -702,6 +702,7 @@
             // Proměna tvora běží dřív než okno dospělosti a odhalení karty (busy je odloží, startMorph je pak ukáže)
             startMorph(wrap);
             showEvents();
+            if (isHome(name)) bublina.redraw();
             // Oddíl 37: host v hnízdě (sám odletí), nový pár v lese, novinka o vejci od páru či adopci
             par.afterPaint(name);
             // Oddíl 24: nová karta (dospělost, milník) se odhalí, když není otevřené jiné okno
@@ -863,7 +864,8 @@
             const items = Nest.balance(state).items;
             const sit = Nest.sitInfo(state, today());
             return Nest.ITEM_IDS.filter(id => Nest.ITEMS[id].sit && (items[id] > 0 || sit.freeLeft > 0))
-                .map(id => ({ item: id, kind: 'sit', n: items[id] || 0, ready: true, why: '', effect: items[id] ? effectOf(id) : `Zdarma ještě ${sit.freeLeft}×` }));
+                // Hlídání zdarma se použije dřív než babička ze zásoby (Nest.startSit), proto ho karta ukáže první
+                .map(id => ({ item: id, kind: 'sit', n: items[id] || 0, ready: true, why: '', effect: sit.freeLeft > 0 ? `${sit.freeLeft}× zdarma` : effectOf(id), say: sit.freeLeft > 0 ? `Hlídání zdarma ještě ${sit.freeLeft}×, hlídá až ${Nest.SIT_DAYS} dní` : `Hlídá až ${Nest.SIT_DAYS} dní` }));
         };
         // Výchozí záložka: nemoc → Léky, jinak první nesplněná potřeba (vše hotovo: první potřeba)
         const pickTab = (v, tabs) => {
@@ -876,7 +878,8 @@
             if ((v.extras || []).some(extra => !extra.today) && tabs.some(tab => tab.id === EXTRA_TAB.id)) return EXTRA_TAB.id;
             return v.list.needs[0] ? v.list.needs[0].id : tabs[0].id;
         };
-        // Karty záložky: { item, kind (care | cure | boost | sit | buy), need, n, name, icon, effect, ready, why, hot }
+        // Karty záložky: { item, kind (care | cure | boost | sit | buy | extra | learn | info), need, n, name, icon, effect (popisek na kartě,
+        // smí být prázdný), say (plnější popis pro čtečku, jinak effect), ready, why, hot }
         const invCards = (tab, state, v) => {
             const items = Nest.balance(state).items;
             if (tab.need) {
@@ -889,10 +892,11 @@
                 const fav = (v.favs || {})[need.id];
                 const cards = NEED_ITEMS(need.id).filter(id => items[id] > 0 && Nest.fitsSpecies(id, v.c.sp)).map(id => ({
                     item: id, kind: 'care', need: need.id, n: items[id], ready: open || again, why: 'Na dnes už hotovo.', fav: fav === id,
-                    effect: `${again ? 'Znovu, nespotřebuje se' : !open ? 'Na dnes hotovo' : treatEffect(state, id, effectOf(id, need.id))}${fav === id ? ' · oblíbené' : ''}`
+                    ...careEffect(state, id, { fav: fav === id, open, again })
                 })).sort((a, b) => Number(b.fav) - Number(a.fav));
+                // Pomazlit se a miska s vodou jsou vždy zdarma, pohladit a uspat znovu taky (celá záložka je pak jen pro radost): bez popisku
                 const free = again ? AGAIN_CARD[need.id] : open && FREE_CARD[need.id];
-                if (free) cards[again ? 'unshift' : 'push']({ item: '', kind: 'care', need: need.id, name: need.id === 'voda' ? Nest.waterOf(v.c.sp).name : free.name, icon: need.id === 'voda' ? need.icon : free.icon, art: need.id === 'voda' && v.c.sp !== 'robot' ? 'predmet-miska-vody' : '', ready: true, effect: again ? 'Zdarma, pro radost' : free.effect || 'Zdarma', free: true });
+                if (free) cards[again ? 'unshift' : 'push']({ item: '', kind: 'care', need: need.id, name: need.id === 'voda' ? Nest.waterOf(v.c.sp).name : free.name, icon: need.id === 'voda' ? need.icon : free.icon, art: need.id === 'voda' && v.c.sp !== 'robot' ? 'predmet-miska-vody' : '', ready: true, effect: '', say: again ? 'Znovu jen pro radost, zdarma' : 'Zdarma', free: true });
                 const play = need.guard ? StrazceUi.playCard(state) : null;
                 if (play) cards.unshift(play);
                 return cards;
@@ -903,14 +907,14 @@
             if (shelf.id === 'leky') {
                 // Lék, který teď pomůže, je první a svítí; chybí-li, je první karta jeho koupě
                 const helps = (id) => v.sick.some(ill => Nest.ITEMS[id].cure === '*' || Nest.ITEMS[id].cure === ill.id);
-                const cards = ids.filter(id => items[id] > 0).map(id => ({ item: id, kind: 'cure', n: items[id], hot: helps(id), ready: helps(id), why: v.sick.length ? 'Tenhle lék teď nepomůže.' : 'Teď není potřeba, nikdo není nemocný.', effect: effectOf(id) }))
+                const cards = ids.filter(id => items[id] > 0).map(id => ({ item: id, kind: 'cure', n: items[id], hot: helps(id), ready: helps(id), why: v.sick.length ? 'Tenhle lék teď nepomůže.' : 'Teď nikdo není nemocný.', effect: effectOf(id) }))
                     .sort((a, b) => Number(b.hot) - Number(a.hot));
                 const ill = v.sick[0];
                 if (ill && cards.length && !cards.some(cd => cd.hot)) cards.unshift({ item: ill.cure, kind: 'buy', ready: true, effect: effectOf(ill.cure) });
                 return cards;
             }
             const t = today();
-            const boostWhy = v.c.boost.includes(t) ? 'Dnes už jeden posilovač byl. Další zase zítra.' : v.sick.length ? 'Nejdřív lék, pak posilovač.' : v.hatchReady ? 'Vejce se už líhne.' : '';
+            const boostWhy = v.c.boost.includes(t) ? 'Dnes už jeden posilovač byl. Další zítra.' : v.sick.length ? 'Nejdřív lék, pak posilovač.' : v.hatchReady ? 'Vejce se už líhne.' : '';
             const cards = ids.filter(id => items[id] > 0).map(id => ({ item: id, kind: shelf.kind(Nest.ITEMS[id]), n: items[id], ready: !boostWhy, why: boostWhy, effect: effectOf(id) }));
             // S posilovačem v zásobě karta K čemu jsou hned za posilovači: klepnutí řekne, co posilovač udělá (BOOST_HOW). Jen do
             // prvního klepnutí (přání hráče 11. 12. 2026): pak natrvalo zmizí (Nest.seeHint 'posilovace', přes účet), vysvětlení
@@ -919,48 +923,68 @@
             if (lastBoost >= 0 && !Nest.hintSeen(state, 'posilovace')) cards.splice(lastBoost + 1, 0, { item: '', kind: 'info', name: 'K čemu jsou', icon: 'info', ready: false, tip: true, why: BOOST_HOW[v.c.hatched ? 'owl' : 'egg'], effect: 'Klepni' });
             return cards;
         };
-        // Karty záložky Navíc (oddíl 22): voda a úklid zdarma (jdou i přetáhnout na tvora), otázka z kvízu (okno), v zimě šála a dečka;
-        // tučňák v zimě jen hláška. Hotové jsou zašedlé s „Na dnes hotovo“.
+        // Karty záložky Navíc (oddíl 22): úklid zdarma (jde i přetáhnout na tvora), otázka z kvízu (okno), v zimě šála a dečka;
+        // tučňák v zimě jen hláška. Hotové jsou zašedlé s „Hotovo“ (v Navíc jsou vedle sebe hotové i čekající). Úklid ukáže jen
+        // nepořádek, který už škodí (Nest.messInfo: 2 víc nepořádku, 3 hrozí paraziti, 4 paraziti)
         const extraCards = (tab, items, v) => {
             const cards = [];
             for (const x of tab.extras) {
                 if (x.id === 'zima') {
-                    if (x.today) { cards.push({ item: '', kind: 'extra', need: 'zima', name: 'V teple', icon: 'thermometer', ready: false, why: 'Na dnes je v teple.', effect: 'Na dnes hotovo' }); continue; }
+                    if (x.today) { cards.push({ item: '', kind: 'extra', need: 'zima', name: 'V teple', icon: 'thermometer', ready: false, why: 'Na dnes už hotovo.', effect: '' }); continue; }
                     const own = Nest.WINTER_ITEMS.filter(id => items[id] > 0);
-                    own.forEach(id => cards.push({ item: id, kind: 'extra', need: 'zima', n: Nest.ITEMS[id].keep ? 0 : items[id], ready: true, effect: Nest.ITEMS[id].keep ? 'Zima · nespotřebuje se' : 'Zima · spotřebuje se' }));
+                    own.forEach(id => { const keep = Nest.ITEMS[id].keep; cards.push({ item: id, kind: 'extra', need: 'zima', n: keep ? 0 : items[id], ready: true, effect: keep ? 'Nespotřebuje se' : 'Spotřebuje se', say: `Hřeje v zimě, ${keep ? 'nespotřebuje se' : 'spotřebuje se'}` }); });
                     if (!own.length) cards.push({ item: 'sala', kind: 'buy', ready: true, effect: 'Hřeje v zimě' });
                     continue;
                 }
                 const card = EXTRA_CARD[x.id];
                 cards.push({
                     item: '', kind: x.id === 'uceni' ? 'learn' : 'extra', need: x.id, name: card.name, art: card.art, ready: !x.today,
-                    why: x.id === 'uceni' ? 'Na dnes je naučeno. Další otázka přijde za pár dní.' : 'Na dnes už hotovo.', effect: x.today ? 'Na dnes hotovo' : x.mess >= 4 ? 'Zanesené hnízdo · paraziti' : x.mess === 3 ? 'Hodně nepořádku · hrozí paraziti' : x.mess === 2 ? 'Víc nepořádku' : card.effect, free: x.id !== 'uceni'
+                    why: x.id === 'uceni' ? 'Na dnes už hotovo. Další otázka za pár dní.' : 'Na dnes už hotovo.', free: x.id !== 'uceni',
+                    effect: x.today ? 'Hotovo' : x.mess >= 4 ? 'Paraziti' : x.mess === 3 ? 'Hrozí paraziti' : x.mess === 2 ? 'Víc nepořádku' : card.effect,
+                    say: x.today ? '' : x.mess >= 4 ? 'Zanesené hnízdo, paraziti, zdarma' : x.mess === 3 ? 'Hodně nepořádku, hrozí paraziti, zdarma' : x.mess === 2 ? 'Víc nepořádku, zdarma' : card.say
                 });
             }
             const joke = Nest.winterJoke(v.c, today());
             if (joke) cards.push({ item: '', kind: 'info', name: 'Zima? Hurá!', icon: 'thermometer', ready: false, why: joke, effect: 'Tučňák zimu miluje' });
             return cards;
         };
-        // Barevný pamlsek (Nest.ITEMS[…].tone, nest-album.js): k čemu táhne barvu, nebo že teď jen chutná (treatNote)
-        const treatEffect = (state, id, base) => {
+        // Barevný pamlsek (Nest.ITEMS[…].tone, nest-album.js): k jaké barvě táhne („K modré a fialové“, u sovy „Postrčí šedou formu“),
+        // nebo že barvu nezmění (mláděti teprve časem, jinak vůbec); plná věta treatNote jde do aria-label
+        const treatEffect = (note) => {
+            if (!note.startsWith('Barevný pamlsek:')) return /až mláděti/.test(note) ? 'Barvu zatím nezmění' : 'Barvu nezmění';
+            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sově trochu postrčí/, 'postrčí').replace(/\.$/, '');
+            return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1);
+        };
+        // Popisek věci v záložce potřeby: barva u barevného pamlsku, jinak oblíbená věc a peříčko navíc (myší sušenka); u oblíbeného
+        // barevného pamlsku jen barva (oblíbenou ukáže srdíčko v rohu karty). Hotová záložka bez popisku (celá je zašedlá), znovu
+        // hratelná záložka (pohrát, uspat) jen „Nespotřebuje se“: celá je pro radost, věc zůstane
+        const careEffect = (state, id, { fav, open, again }) => {
             const item = Nest.ITEMS[id];
-            if (!item.tone) return base;
-            const note = treatNote(state, id);
-            return `${base} · ${note.startsWith('Barevný pamlsek:') ? note.replace(/^[^:]*:\s*/, '').replace(/\.$/, '') : 'jen chutná'}`;
+            if (again) return { effect: 'Nespotřebuje se', say: `Znovu jen pro radost, nespotřebuje se${fav ? ', oblíbené' : ''}` };
+            if (!open) return { effect: '', say: fav ? 'Oblíbené' : '' };
+            const note = item.tone ? treatNote(state, id) : '';
+            // Peříčka navíc: věc s bonusem (myší sušenka) a oblíbená věc (Nest.FAV_BONUS); na kartě stačí „Oblíbené“
+            const more = (item.bonus || 0) + (fav ? Nest.FAV_BONUS : 0);
+            const effect = note ? treatEffect(note) : fav ? 'Oblíbené' : more ? 'Peříčko navíc' : '';
+            const gain = [fav ? 'Oblíbené' : '', more > 1 ? `${more} peříčka navíc` : more ? 'peříčko navíc' : ''].filter(Boolean).join(', ');
+            const say = [gain.charAt(0).toLocaleUpperCase('cs') + gain.slice(1), note.replace(/\.$/, '')].filter(Boolean).join('. ');
+            return { effect, say };
         };
         const cardHtml = (cd, whom) => {
             const item = cd.item ? Nest.ITEMS[cd.item] : null;
             const name = cd.name || item.name;
             const buy = cd.kind === 'buy';
             const drag = cd.ready && !buy && (cd.item || cd.free) ? ` data-care-drag="${cd.item}" data-care-need="${cd.kind === 'care' || cd.kind === 'extra' ? cd.need : cd.kind}"` : '';
-            const label = buy ? `${name}: ${cd.effect}. Koupit za ${item.price} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${cd.effect}. ${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
+            // Čtečka: název, počet, plnější popis (cd.say, jinak popisek; prázdný se vynechá) a co s kartou jde udělat
+            const say = String(cd.say !== undefined ? cd.say : cd.effect || '').replace(/\.$/, '');
+            const label = buy ? `${name}: ${say}. Koupit za ${item.price} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${say ? `${say}. ` : ''}${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
             const art = cd.item ? img(Nest.itemArt(cd.item), 'h-full w-full object-contain') : cd.art ? img(`${ART}/${cd.art}.webp`, 'h-full w-full object-contain') : `<span class="hn-disc flex h-full w-full items-center justify-center rounded-full"><i data-lucide="${cd.icon}" class="h-5 w-5"></i></span>`;
             return `<button type="button" data-action="${buy ? 'nest-buy-item' : 'nest-use'}" data-kind="${cd.kind}" data-item="${cd.item}"${cd.need ? ` data-need="${cd.need}"` : ''} data-ready="${cd.ready ? 1 : 0}"${cd.ready ? '' : ` data-why="${esc(cd.why)}"`}${drag}${cd.tip ? ' data-card-how' : ''} aria-label="${esc(cd.tip ? `${name}: ${cd.why}` : label)}" class="hn-card hn-card-${buy ? 'buy' : item ? item.tier : 'free'}${cd.hot ? ' hn-card-hot' : ''}${cd.ready || cd.tip ? '' : ' hn-card-off'} relative flex flex-col items-center rounded-xl px-1 pb-1.5 pt-1.5 text-center">
                 ${cd.n ? `<span class="hn-card-n absolute right-1.5 top-1 text-[11px] font-black leading-none tabular-nums">${cd.n}×</span>` : ''}
                 ${cd.fav ? '<span data-card-fav class="hn-card-fav absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded-full" aria-hidden="true"><i data-lucide="heart" class="h-2.5 w-2.5"></i></span>' : ''}
                 <span class="hn-card-art flex h-10 w-10 shrink-0 items-center justify-center short:h-9 short:w-9">${art}</span>
                 <span class="hn-ink mt-0.5 block w-full hyphens-auto wrap-anywhere text-[11.5px] font-black leading-[1.12] short:text-[11px]" lang="cs">${esc(glue(name))}</span>
-                <span class="hn-card-fx mt-0.5 flex w-full flex-wrap items-center justify-center gap-x-0.5 hyphens-auto wrap-anywhere text-[10px] font-extrabold leading-[1.15]" lang="cs">${buy ? `${feather('h-3.5 w-3.5')}<span class="tabular-nums">Koupit za ${item.price}</span>` : esc(glue(cd.effect))}</span>
+                ${buy || cd.effect ? `<span class="hn-card-fx mt-0.5 flex w-full flex-wrap items-center justify-center gap-x-0.5 text-[10px] font-extrabold leading-[1.15]" lang="cs">${buy ? `${feather('h-3.5 w-3.5')}<span class="tabular-nums">Koupit za ${item.price}</span>` : esc(glue(cd.effect))}</span>` : ''}
             </button>`;
         };
         // Prázdná záložka: krátká výzva, kde věc získat, koupě té nejlevnější a Tržnice
@@ -1057,12 +1081,14 @@
         // Klepnutí na kartu (záloha přetažení): stejné akce jako puštění na tvora
         const useCard = (button) => {
             if (button.hasAttribute('data-card-how')) {
-                deps.showToast(button.dataset.why || '');
+                bublina.say(button.dataset.why || '');
                 const seen = Nest.seeHint(load(), 'posilovace', today());
                 if (seen.ok) { save(seen.state); showTab(invTab || 'posily'); }
                 return;
             }
-            if (button.dataset.ready === '0') { deps.showToast(button.dataset.why || 'Teď to nejde.'); return; }
+            // Karta, která teď nejde (i karta strážce v Náladě): důvod v bublince u ní; tučňák v zimě (karta bez potřeby) je
+            // zajímavost, tu řekne Mudrlant ve scéně
+            if (button.dataset.ready === '0') { if (button.dataset.kind === 'info' && !button.dataset.need) bublina.say(button.dataset.why || ''); else bublina.card(button, button.dataset.why || 'Teď to nejde.'); return; }
             const kind = button.dataset.kind;
             const item = button.dataset.item || null;
             if (kind === 'care') doCare(button.dataset.need, item);
@@ -1227,7 +1253,7 @@
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost,
+            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), render: (...args) => render(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },
@@ -1529,7 +1555,7 @@
             render();
             entryMarketSync();
         };
-        const leave = () => { pruvodce.finish(); ohlaseni.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         // Zpět (šipka v hlavičce, Zpět v telefonu): o jeden krok; v lese nejdřív zruší stěhování, pak výběr tvora (kartička dole)
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest' && forestPick && deps.appContent.querySelector('[data-forest-card]')) { forestPick = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });

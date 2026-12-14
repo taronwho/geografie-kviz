@@ -120,7 +120,9 @@ test('Přivolat parťáka v tréninku', { skip: !chromium && 'Playwright není n
             await toOffer(tab);
             assert.match((await tab.textContent('[data-action="partak-call"]')).replace(/\s+/g, ' '), /Šiška: Tohle možná vím!\s*Poradí · o bod méně/);
             assert.ok(await tab.$('[data-action="partak-call"] img'), 'obrázek parťáka');
-            assert.ok(await tab.$('[data-partak-row] [data-action="nest-hint"]'), 'škrtnutí zůstane jako malé tlačítko');
+            // U otázky s nabídkou se nápověda škrtnutím neukazuje (ani v řádku, ani pod ním)
+            assert.equal(await tab.$('[data-action="nest-hint"]'), null, 'u nabídky bez Škrtnout');
+            assert.doesNotMatch(await tab.textContent('[data-partak-row]'), /Škrtnout/);
             await assertFits(tab, `${label}: otázka s nabídkou`);
             if (small) await shot(tab, `partak-tlacitko-360-${colorScheme}`);
             const before = await tab.textContent('h3:has-text("Za ")');

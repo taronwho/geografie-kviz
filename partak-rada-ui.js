@@ -81,9 +81,9 @@
             const kind = (a.picks || []).includes(index) ? a.mark : a.out === index ? 'out' : '';
             return kind ? ` data-pk-mark="${kind}"${fresh ? ' data-pk-fresh' : ''}` : '';
         };
-        // Řádek pod možnostmi: nabídka (s malým tlačítkem Škrtnout, když jde použít nápověda parťáka), nebo parťák s bublinou.
-        // '' = nic z toho (app.js pak ukáže obvyklou nápovědu parťáka). partner = nestHintInfo (nápověda škrtnutím)
-        const row = (data, partner) => {
+        // Řádek pod možnostmi: nabídka, nebo parťák s bublinou. U otázky s nabídkou se nápověda škrtnutím neukazuje (dvě tlačítka
+        // za bod méně vedle sebe mátla). '' = nic z toho (app.js pak ukáže obvyklou nápovědu parťáka, jako dřív)
+        const row = (data) => {
             const round = ctx.round();
             const p = round && round.partak;
             if (!p || round.answered || !allowed()) return '';
@@ -99,13 +99,10 @@
                     </p>
                 </div>`;
             }
-            const strike = partner && !partner.quiz && partner.left > 0 && !Number.isInteger(round.nestHint)
-                ? `<button type="button" data-action="nest-hint" aria-label="${esc(`${partner.name} odebere jednu špatnou možnost, o bod méně`)}" class="hn-hint-btn flex min-h-[2.75rem] w-[5.25rem] shrink-0 flex-col items-center justify-center rounded-xl px-1 py-1 text-center leading-tight text-slate-700 ring-1 ring-slate-200 dark:text-slate-200 dark:ring-slate-600"><span class="text-[12px] font-black">Škrtnout</span><span class="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">o bod méně</span></button>`
-                : '';
             return `<div data-partak-row class="mt-2 flex gap-2">
                 <button type="button" data-action="partak-call" class="pk-call hn-hint-btn flex min-h-[2.75rem] min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-1 text-left leading-tight text-slate-700 ring-1 ring-slate-200 dark:text-slate-200 dark:ring-slate-600">
                     <img src="${esc(info.art())}" alt="" class="pk-peek h-8 w-8 shrink-0 object-contain" draggable="false"><span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[12.5px] font-black">${esc(info.name)}: Tohle možná vím!</span><span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Poradí · o bod méně</span></span>
-                </button>${strike}
+                </button>
             </div>`;
         };
         // Po vykreslení otázky: odkud parťák přihopká (od pravého kraje obrazovky), pak už se animace neopakuje

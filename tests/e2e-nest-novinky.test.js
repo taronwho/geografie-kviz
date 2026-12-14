@@ -91,6 +91,11 @@ const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
 const feathers = async (tab) => Nest.balance(Nest.parse(await nestState(tab))).feathers;
 const toast = (tab, re) => tab.waitForFunction((source) => new RegExp(source).test((document.getElementById('toast') || {}).textContent || ''), re.source);
+// Bublina Mudrlanta nahoře ve scéně (fakt, tučňák v zimě; nest-bublina-ui.js, oddíl 48): první část textu, obecná hláška bez faktu
+const bublina = (tab, re) => tab.waitForFunction((source) => {
+    const text = document.querySelector('[data-nest-stage] [data-nest-bublina] [data-bublina-text]');
+    return Boolean(text) && new RegExp(source).test(text.textContent) && !new RegExp(source).test((document.getElementById('toast') || {}).textContent || '');
+}, re.source);
 // Obrazovka bez posouvání; otevřené okno bez posouvání vlastního panelu
 const fits = (tab) => tab.evaluate(async () => {
     await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
@@ -168,7 +173,10 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.match(await tab.textContent('[data-nest-cards] [data-kind="care"][data-need="voda"]'), /Ledová voda/);
         assert.ok(await tab.$('[data-nest-cards] [data-need="voda"] .hn-card-art img[src$="/predmet-miska-vody.webp"]'), 'miska s vodou s vlastním obrázkem');
         await tab.click('[data-nest-cards] [data-kind="care"][data-need="voda"]');
-        await toast(tab, /Mudrlant: Tučňáci umí pít i slanou mořskou vodu/);
+        await bublina(tab, /^Tučňáci umí pít i slanou mořskou vodu/);
+        // Fakt zůstane, dokud ho hráč nezavře (křížek); naučená věta tvora pak má ve scéně místo
+        await tab.click('[data-nest-bublina] [data-bublina-close]');
+        await tab.waitForSelector('[data-nest-bublina]', { state: 'detached' });
         assert.equal(await feathers(tab), before + 1);
         await tab.waitForSelector('[data-action="nest-tab"][data-tab="voda"][data-done="1"]');
         assert.equal(await tab.textContent('[data-nest-count]'), '1/5');
@@ -181,9 +189,13 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         // (klepnutí hned po přetažení se nepočítá: prohlížeč ho někdy pošle po puštění, nest-ui.js dragEnded)
         await tab.waitForTimeout(500);
         // Učení: okno s otázkou; špatná odpověď = jiná otázka bez trestu, správná splní potřebu a tvor si větu zapamatuje
+        // Karta otázky říká, k čemu je (oddíl 22): roste Moudrost
+        assert.match(await tab.textContent('[data-nest-cards] [data-kind="learn"] .hn-card-fx'), /^Roste Moudrost$/);
         await tab.click('[data-nest-cards] [data-kind="learn"]');
-        // (otázka z kvízu se chystá nejvýš 7 s, pak záložní; pod zátěží i déle)
+        // (otázka z kvízu: až 3 pokusy dohromady nejvýš 8 s, pak záložní; pod zátěží i déle)
         await tab.waitForSelector('#dialog-overlay [data-learn-choice]', { timeout: 45000 });
+        // Pod otázkou jedna věta, co dá správná odpověď (jen než hráč odpoví)
+        assert.equal((await tab.textContent('#dialog-overlay [data-learn-reward]')).trim(), 'Za správnou odpověď: 2 peříčka, Moudrost a věta, kterou bude občas říkat.');
         await assertFits(tab, 'okno Učení');
         await shot(tab, 'novinky-uceni');
         let learned = false;
@@ -191,6 +203,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
             const n = await tab.$$eval('#dialog-overlay [data-learn-choice]', els => els.length);
             await tab.click(`#dialog-overlay [data-learn-choice="${i % n}"]`);
             await tab.waitForSelector('#dialog-overlay [data-learn-done], #dialog-overlay [data-learn-miss]');
+            assert.equal(await tab.$('#dialog-overlay [data-learn-reward]'), null, 'po odpovědi už věta o odměně není');
             if (await tab.$('#dialog-overlay [data-learn-done]')) learned = true;
             else {
                 assert.equal(await feathers(tab), before + 3, 'špatná odpověď nic nebere');
@@ -229,7 +242,9 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         await closeDialog(tab);
         await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
         await tab.waitForSelector('[data-nest-cards] [data-item="rybicka"] [data-card-fav]');
-        assert.match(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), /oblíbené/);
+        // Záložka je na dnes hotová: srdíčko zůstane, popisek se nevykreslí, čtečka řekne Oblíbené a proč karta nejde
+        assert.equal(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), 'Rybička, 1×. Oblíbené. Na dnes už hotovo.');
+        assert.equal(await tab.locator('[data-nest-cards] [data-item="rybicka"] .hn-card-fx').count(), 0, 'na hotové záložce bez popisku');
         // Profil tvora (jméno nad scénou), záložka O tvorovi: oblíbené jídlo s obrázkem
         await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-favs]');
@@ -275,11 +290,11 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
                 const box = await run.tab.locator('#dialog-overlay [data-nest-found] [data-close]').boundingBox();
                 assert.ok(box && box.y + box.height <= viewport.height, 'tlačítko Super je vidět');
                 await shot(run.tab, `novinky-objev-${viewport.width}-${colorScheme}`);
-                // Fakt o barevném pamlsku počkal, až hráč okno zavře
+                // Fakt o barevném pamlsku počkal, až hráč okno zavře (pak bublina Mudrlanta ve scéně)
                 if (sp === 'ptakopysk') {
                     assert.doesNotMatch(await run.tab.evaluate(() => (document.getElementById('toast') || {}).textContent || ''), /Plameňáci/);
                     await closeDialog(run.tab);
-                    await toast(run.tab, /Mudrlant: Plameňáci se rodí šedí/);
+                    await bublina(run.tab, /^Plameňáci se rodí šedí/);
                 }
                 assert.deepEqual(run.problems, []);
                 await run.context.close();
@@ -370,7 +385,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         await penguin.tab.click('[data-action="nest-tab"][data-tab="navic"]');
         assert.equal(await penguin.tab.$('[data-nest-cards] [data-need="zima"]'), null);
         await penguin.tab.click('[data-nest-cards] [data-kind="info"]');
-        await toast(penguin.tab, /Tučňák zimu miluje/);
+        await bublina(penguin.tab, /^Tučňák zimu miluje/);
         assert.deepEqual([...problems, ...penguin.problems], []);
         await penguin.context.close();
     });
