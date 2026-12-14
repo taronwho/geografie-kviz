@@ -126,7 +126,8 @@ test('zkušební Hnízdo: co jde poslat do mého účtu a obsah bez údajů o p�
     assert.ok(!('rn' in a.payload.c) && !('nz' in a.payload.c), 'bez rn a nz');
     assert.deepEqual([Nest.giftCreature(a.payload).name, Nest.giftCreature(a.payload).rn], ['Hůhů', 'Hůhů']);
     const y = Nest.mudrlantItem(s, 'c:chick');
-    assert.deepEqual([y.kind, y.payload.c.gn, 'col' in y.payload.c, 'adult' in y.payload.c], ['mlady', Nest.growth(chick), false, false]);
+    // Barva dospělého zvolená předem (oddíl 34b) jde s mladým tvorem dál, když ji druh má
+    assert.deepEqual([y.kind, y.payload.c.gn, y.payload.c.col, 'adult' in y.payload.c], ['mlady', Nest.growth(chick), 'puvodni', false]);
     assert.equal(Nest.phaseOf(Nest.giftCreature(y.payload, true)), Nest.phaseOf(chick), 'mladý přijde ve stejné fázi');
     const e = Nest.mudrlantItem(s, 'c:vejce');
     assert.deepEqual([e.kind, e.payload.c.hatched, e.payload.c.gn, e.payload.c.eg], ['egg', '', 0, { s: 'ovalne-kropenate', c: 'modra' }]);
@@ -137,6 +138,58 @@ test('zkušební Hnízdo: co jde poslat do mého účtu a obsah bez údajů o p�
     assert.equal(Nest.mudrlantItem(s, 'sb:nic').ok, false);
     assert.equal(Nest.mudrlantItem(s, 'nic').ok, false);
     assert.ok(JSON.stringify(a.payload).length < 16384, 'pod limitem serveru');
+});
+
+// Barva dospělého předem (14. 12. 2026): vejce a mladý tvor od Mudrlanta s barvou, kterou správce vybral. Zůstane v c.col, nádech
+// od mláděte míří k ní, pamlsky ji nezmění, v dospělosti se nelosuje a do alba, karet a vzácnosti karty se počítá až v dospělosti
+test('barva dospělého předem: skládačka, úprava, vejce i mladý ji donesou až do dospělosti', () => {
+    const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', ec: 'kremova', ac: 'mechova' }, DAY);
+    assert.deepEqual(egg.payload.c, { eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', col: 'mechova', got: DAY }, 'druh podle tvaru vejce');
+    assert.equal(Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', ac: 'mesicni' }, DAY).payload.c.col, undefined, 'vejce bez druhu barvu nemá');
+    assert.equal(Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous', ac: 'mesicni' }, DAY).payload.c.col, 'mesicni');
+    assert.equal(Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous', ac: 'mechova' }, DAY).payload.c.col, undefined, 'cizí barva druhu ne');
+    assert.equal(Nest.mudrlantBuild({ kind: 'mlady', sp: 'sycek', phase: 2, ac: 'mechova' }, DAY).payload.c.col, undefined, 'sova bez té formy ne');
+    assert.equal(Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'puvodni', ac: 'mesicni' }, DAY).payload.c.col, 'puvodni', 'dospělý má svůj výběr barvy');
+    // Úprava nabídky: barva se předvyplní a složí znovu stejně
+    const f = Nest.mudrlantForm('egg', egg.payload).form;
+    assert.deepEqual(f, { kind: 'egg', s: 'supinate', ec: 'kremova', sp: 'dracek', ac: 'mechova' });
+    assert.deepEqual(Nest.mudrlantBuild(f, DAY), egg);
+    const young = Nest.mudrlantBuild({ kind: 'mlady', sp: 'dracek', phase: 2, ac: 'rubinova' }, DAY);
+    assert.equal(Nest.mudrlantForm('mlady', young.payload).form.ac, 'rubinova');
+    assert.deepEqual(Nest.mudrlantBuild(Nest.mudrlantForm('mlady', young.payload).form, DAY), young);
+    // Náhled v okně Od Mudrlanta a na Burze čte surový obsah (bez seznamů grown a boost): barva se ukáže, nic nespadne
+    assert.deepEqual([Nest.presetCol(young.payload.c), Nest.presetCol(egg.payload.c), Nest.presetCol(Nest.mudrlantBuild({ kind: 'mlady', sp: 'fenix', phase: 4, ac: 'rubinova' }, DAY).payload.c)], ['rubinova', 'mechova', 'rubinova']);
+    assert.equal(Nest.presetCol(Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'mesicni' }, DAY).payload.c), '', 'dospělý nemá barvu předem');
+    // Dárek: vejce ve skladu s barvou, kterou zatím nikde neukazuje
+    const got = Nest.giftRowIn(player(), system('egg', egg.payload), DAY, NOW);
+    assert.ok(got.ok, got.reason);
+    const c0 = got.state.c[got.id];
+    assert.deepEqual([c0.w, c0.col, Nest.presetCol(c0), Nest.colorOf(c0), Nest.lookOf(c0)], ['sklad', 'mechova', 'mechova', 'puvodni', 'dracek']);
+    // Holátko původní, od mláděte nádech k vybrané barvě, i když pamlsky táhnou jinam
+    const at = (gn, extra = {}) => { const s = JSON.parse(JSON.stringify(got.state)); Object.assign(s.c[got.id], { w: 'nest', at: 1, st: '', hatched: ago(10), name: 'Jiskra', nameAt: 1, gn, ...extra }); return Nest.parse(s); };
+    const tr = Object.fromEntries(Array.from({ length: 25 }, (_, i) => [ago(40 - i), 'boruvky']));
+    assert.equal(Nest.colorOf(at(3, { tr }).c[got.id]), 'puvodni', 'holátko');
+    for (const gn of [20, 49]) assert.equal(Nest.colorOf(at(gn, { tr }).c[got.id]), 'mechova', `růst ${gn}`);
+    assert.equal(Nest.treatNote(at(20).c[got.id], 'boruvky'), 'Barvu už vybral Mudrlant, teď jen chutná.');
+    assert.match(Nest.colorInfo(at(20).c[got.id]).text, /Barvu vybral Mudrlant/);
+    // Album, karta a karty fází: barvu do dospělosti neznají
+    const teen = at(49, { tr });
+    assert.ok(!Nest.albumKeys(teen)['dracek|mechova'], 'album ne');
+    assert.equal(Nest.cardClass(teen.c[got.id]), Nest.cardClass({ ...teen.c[got.id], col: undefined }), 'vzácnost karty bez barvy');
+    // Dospělost: barva se nelosuje, zůstane vybraná; teď ji zná album i karta
+    const grown = Nest.settle(at(70, { tr }), DAY, NOW).state;
+    const c5 = grown.c[got.id];
+    assert.ok(Nest.isAdult(c5));
+    assert.deepEqual([c5.col, Nest.presetCol(c5), Nest.colorOf(c5), Nest.colorInfo(c5).name], ['mechova', '', 'mechova', Nest.COLORS.mechova.name]);
+    assert.notEqual(Nest.rollColor(grown.seed, got.id, { ...c5, col: undefined }), 'mechova', 'losování by dalo jinou (test má smysl)');
+    assert.ok(Nest.albumKeys(grown)['dracek|mechova'], 'album v dospělosti');
+    // Mladý tvor od Mudrlanta se vzácnou barvou: nádech k ní, v dospělosti ji má
+    const y = Nest.giftRowIn(player(), system('mlady', young.payload, { young: true, id: GID2 }), DAY, NOW);
+    assert.ok(y.ok, y.reason);
+    assert.deepEqual([y.state.c[y.id].col, Nest.colorOf(y.state.c[y.id])], ['rubinova', 'rubinova']);
+    const ys = JSON.parse(JSON.stringify(y.state));
+    Object.assign(ys.c[y.id], { gn: 70, grown: [] , boost: [] });
+    assert.equal(Nest.settle(Nest.parse(ys), DAY, NOW).state.c[y.id].col, 'rubinova');
 });
 
 // Balíček od Mudrlanta (blok 64): obsah, náhled, přijetí do zásoby (základní věci nad zásobu na peříčka), podruhé nic, Překvapení
@@ -262,7 +315,7 @@ test('balíček z Burzy do Hnízda: klíč burzak|<id>, platba, vejce, karta, ba
 
 test('úprava nabídky: skládačka předvyplněná z obsahu (mudrlantForm) složí stejný obsah', () => {
     const egg = Nest.mudrlantForm('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous' }, DAY).payload);
-    assert.deepEqual(egg, { form: { kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous' }, box: null, surprise: false });
+    assert.deepEqual(egg, { form: { kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp: 'kalous', ac: '' }, box: null, surprise: false });
     assert.equal(Nest.mudrlantForm('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra' }, DAY).payload).form.sp, '', 'druh podle vejce');
     const adult = Nest.mudrlantForm('tvor', Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'mesicni', name: 'Pírko', card: 'zlato', pose: { e: 'm' } }, DAY).payload);
     assert.deepEqual(adult.form, { kind: 'tvor', sp: 'kalous', ec: 'kremova', col: 'mesicni', phase: 4, name: 'Pírko', card: 'zlato', pose: 'm' }, 'jméno zůstane (blok 68: jde s tvorem i na Burzu)');

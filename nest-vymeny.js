@@ -379,7 +379,8 @@
         }
         const c = state.c[p.id];
         if (!c || !c.hatched || !c.sp || !SPECIES[c.sp] || c.w === 'memory' || !c.kr || !(c.kr.s || {})[p.s]) return null;
-        return { ref, kind: 'kr', id: p.id, sp: c.sp, s: p.s, c: hasColors(c.sp) ? c.col || 'puvodni' : 'puvodni', t: Cards.tierOf(p.s), title: SPECIES[c.sp].short, who: c.name || SPECIES[c.sp].short, worn: (c.card || '') === p.s, day: c.kr.s[p.s], z: false };
+        // Barva karty tvora jen u dospělého (předem zvolená barva mladšího tvora, oddíl 34b, se ukáže až v dospělosti)
+        return { ref, kind: 'kr', id: p.id, sp: c.sp, s: p.s, c: hasColors(c.sp) && isAdult(c) ? c.col || 'puvodni' : 'puvodni', t: Cards.tierOf(p.s), title: SPECIES[c.sp].short, who: c.name || SPECIES[c.sp].short, worn: (c.card || '') === p.s, day: c.kr.s[p.s], z: false };
     };
     // Vzácná karta (potvrzení zaškrtnutím): od Legendární výš, luxusní zvlášť
     const tradeCardSpecial = (view) => (!view ? '' : view.t === 'luxus' ? 'luxus' : Cards.tierIndex(view.t) >= Cards.tierIndex('legendarni') ? 'rare' : '');
@@ -649,7 +650,7 @@
         const out = [];
         for (const [id, c] of Object.entries(state.c)) {
             if (c.w === 'memory' || !c.hatched || !c.sp || !c.kr || !c.kr.s || Object.keys(c.kr.s).length < 2) continue;
-            for (const s of Object.keys(c.kr.s)) out.push({ src: { c: id, s }, sp: c.sp, s, t: Cards.tierOf(s), col: c.col || 'puvodni', name: c.name || '' });
+            for (const s of Object.keys(c.kr.s)) out.push({ src: { c: id, s }, sp: c.sp, s, t: Cards.tierOf(s), col: (isAdult(c) && c.col) || 'puvodni', name: c.name || '' });
         }
         for (const x of collectionList(state)) out.push({ src: { sb: x.key }, sp: x.sp, s: x.s, t: x.t, col: x.c, name: '' });
         return out.sort((a, b) => (Cards.tierIndex(b.t) - Cards.tierIndex(a.t)) || (Cards.styleNo(a.s) - Cards.styleNo(b.s)) || (JSON.stringify(a.src) < JSON.stringify(b.src) ? -1 : 1));
@@ -679,7 +680,7 @@
     const cardInfo = (state, src) => {
         if (src.sb) { const e = state.sb[src.sb]; return { sp: e.sp, s: e.s, ...(e.c ? { c: e.c } : {}), ...(e.o ? { o: e.o } : {}) }; }
         const c = state.c[src.c];
-        return { sp: c.sp, s: src.s, ...(c.col && c.col !== 'puvodni' ? { c: c.col } : {}), ...(c.kr && c.kr.o ? { o: c.kr.o } : {}) };
+        return { sp: c.sp, s: src.s, ...(isAdult(c) && c.col && c.col !== 'puvodni' ? { c: c.col } : {}), ...(c.kr && c.kr.o ? { o: c.kr.o } : {}) };
     };
     // Nabídka karty pro server: { ok, key, card, kind 'karta', cls 'karta', tier, special, price, mode, days, info }
     const prepareCardMarket = (state, rawSrc, today, price, opts = {}) => {

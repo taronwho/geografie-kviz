@@ -487,4 +487,6 @@ test('obaly dárků (oddíl 70): osm stejně velkých průhledných obrázků 38
         assert.ok(info.bytes <= 32 * 1024, `${name}: ${info.bytes} B`);
         assert.ok(!sw.includes(`${name}.webp`), `${name} není v sw.js`);
     }
+    // Aplikace používá právě tyhle obaly (nest-obaly.js, oddíl 34c), ve stejném pořadí jako výběr Vzhled dárku
+    assert.deepEqual(Nest.WRAP_IDS.map(id => Nest.wrapArt(id).replace(/^icons\/hnizdo\/|\.webp$/g, '')), OBALY);
 });

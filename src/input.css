@@ -4260,8 +4260,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Okno Od Mudrlanta (nest-mudrlant-ui.js): výběry na pergamenu, rozbalená nabídka voleb v barvách režimu */
 .hn-mudr-sel { color-scheme: light; }
 @media (prefers-color-scheme: dark) { .hn-mudr-sel { color-scheme: dark; } }
-/* Balíček od Mudrlanta (nest-balicek-ui.js): zavřený se vrtí a svítí, po klepnutí věci postupně vyskočí (pořadí přes :nth-child) */
-.hn-box-glow { background: radial-gradient(circle, rgb(251 191 36 / 0.45) 0%, rgb(251 191 36 / 0.12) 55%, transparent 70%); }
+/* Balíček od Mudrlanta (nest-balicek-ui.js): v okně rozbalení věci postupně vyskočí (pořadí přes :nth-child) */
 .hn-box-tile { --i: 0; }
 .hn-box-tile:nth-child(2) { --i: 1; }
 .hn-box-tile:nth-child(3) { --i: 2; }
@@ -4290,9 +4289,6 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-box-tile:nth-child(25) { --i: 24; }
 .hn-box-tile:nth-child(26) { --i: 25; }
 @media (prefers-reduced-motion: no-preference) {
-    .hn-box-shut { transform-origin: 50% 85%; animation: hn-box-wiggle 1.8s ease-in-out infinite; }
-    .hn-box-glow { animation: hn-box-pulse 1.8s ease-in-out infinite; }
-    .hn-box-burst { animation: hn-box-burst 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
     .hn-box-tile { animation: hn-box-tile 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: calc(var(--i) * 90ms + 200ms); }
     [data-box-dense] > .hn-box-tile { animation-delay: calc(var(--i) * 45ms + 200ms); }
 }
@@ -4300,17 +4296,111 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 [data-pack-odds] > summary::-webkit-details-marker { display: none; }
 .hn-odds-chev { transition: transform 0.2s ease; }
 [data-pack-odds][open] .hn-odds-chev { transform: rotate(180deg); }
-@keyframes hn-box-wiggle {
-    0%, 55%, 100% { transform: rotate(0deg) scale(1); }
-    62% { transform: rotate(-8deg) scale(1.04); }
-    70% { transform: rotate(7deg) scale(1.04); }
-    78% { transform: rotate(-5deg) scale(1.02); }
-    86% { transform: rotate(3deg); }
-    93% { transform: rotate(-1deg); }
-}
 @keyframes hn-box-pulse { 0%, 100% { transform: scale(0.94); opacity: 0.75; } 50% { transform: scale(1.04); opacity: 1; } }
 @keyframes hn-box-burst { 0% { transform: scale(1.8) rotate(-10deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
 @keyframes hn-box-tile { 0% { transform: translateY(18px) scale(0.3); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+/* Rozbalení dárku (nest-rozbaleni-ui.js, oddíl 34c): celá obrazovka v barvách obalu (.hn-wrap-<id>: a, b, c, d = konfety a záře,
+   bg1, bg2 = pozadí; barvy podle obrázků icons/hnizdo/darek-<id>.webp). Fáze v data-unwrap: shut (dárek se vrtí čím dál víc),
+   loose (mašle povolí: dárek se natáhne a nadechne), burst (záblesk, konfety, dárek zmizí), open (obsah postupně vyskočí).
+   data-unwrap-now = klepnutí dokončí vyskakování naráz. Pohyb jen bez prefers-reduced-motion, jinak jen prolnutí. */
+.hn-wrap-mudrlant { --wrap-a: #9a6a3a; --wrap-b: #4f8a3c; --wrap-c: #e2c28e; --wrap-d: #6f9e4f; --wrap-bg1: #f4e6c8; --wrap-bg2: #9fb985; }
+.hn-wrap-vanoce { --wrap-a: #d32f2f; --wrap-b: #e8b93c; --wrap-c: #ffffff; --wrap-d: #2e7d4f; --wrap-bg1: #fde8d8; --wrap-bg2: #b3262b; }
+.hn-wrap-novy-rok { --wrap-a: #1e2f6e; --wrap-b: #e8b93c; --wrap-c: #cfd5de; --wrap-d: #f6e7a8; --wrap-bg1: #dfe4f2; --wrap-bg2: #1f2d63; }
+.hn-wrap-velikonoce { --wrap-a: #f5dc6a; --wrap-b: #93cf7e; --wrap-c: #f4a3c4; --wrap-d: #ffffff; --wrap-bg1: #fdf8dc; --wrap-bg2: #b6dfa4; }
+.hn-wrap-valentyn { --wrap-a: #f48fb1; --wrap-b: #d81b40; --wrap-c: #ffd1df; --wrap-d: #ffffff; --wrap-bg1: #ffe4ec; --wrap-bg2: #d4466b; }
+.hn-wrap-narozeniny { --wrap-a: #26c6da; --wrap-b: #8e5bd8; --wrap-c: #ffd54f; --wrap-d: #f48fb1; --wrap-bg1: #e8f8fb; --wrap-bg2: #7e57c2; }
+.hn-wrap-leto { --wrap-a: #ffd54f; --wrap-b: #ff9a3c; --wrap-c: #26c6da; --wrap-d: #ffffff; --wrap-bg1: #fff7d6; --wrap-bg2: #2bb3c4; }
+.hn-wrap-slavnostni { --wrap-a: #d4a72c; --wrap-b: #7b1e3a; --wrap-c: #f3dc8a; --wrap-d: #fff4cf; --wrap-bg1: #fbf1d2; --wrap-bg2: #6e1a33; }
+.hn-unwrap-bg { background: radial-gradient(120% 75% at 50% 36%, var(--wrap-bg1) 0%, var(--wrap-bg1) 22%, var(--wrap-bg2) 100%); }
+@media (prefers-color-scheme: dark) {
+    .hn-unwrap-bg { background: radial-gradient(120% 75% at 50% 36%, var(--wrap-bg2) 0%, rgb(10 12 20) 100%); }
+}
+.hn-unwrap-glow { background: radial-gradient(circle, var(--wrap-c) 0%, transparent 68%); opacity: 0.7; }
+.hn-unwrap-box { filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.35)); }
+.hn-unwrap-flash { background: radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.95) 0%, var(--wrap-c) 35%, transparent 70%); opacity: 0; }
+.hn-unwrap-eggglow { background: radial-gradient(circle, var(--wrap-c) 0%, var(--wrap-a) 38%, transparent 70%); opacity: 0.75; }
+.hn-unwrap-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35), 0 18px 34px -16px rgb(0 0 0 / 0.65); }
+/* Fáze: obsah se ukáže na místě zavřeného dárku (stejná buňka mřížky); konfety z dárku dopadají i přes obsah */
+.hn-unwrap-reveal:empty { display: none; }
+[data-unwrap="open"] .hn-unwrap-closed { visibility: hidden; }
+[data-unwrap="open"] .hn-unwrap-confetti { visibility: visible; }
+/* Konfety: 28 kousků v barvách obalu (každý třetí, čtvrtý), rozlet a pootočení podle pořadí (:nth-child), žádné inline styly */
+.hn-unwrap-confetti > i { position: absolute; left: 50%; top: 50%; width: 9px; height: 14px; margin: -7px 0 0 -4px; border-radius: 2px; background: var(--wrap-a); opacity: 0; --x: 0px; --y: -120px; --r: 200deg; --t: 0ms; }
+.hn-unwrap-confetti > i:nth-child(4n + 2) { background: var(--wrap-b); width: 6px; height: 16px; }
+.hn-unwrap-confetti > i:nth-child(4n + 3) { background: var(--wrap-c); border-radius: 50%; width: 9px; height: 9px; }
+.hn-unwrap-confetti > i:nth-child(4n + 4) { background: var(--wrap-d); width: 12px; height: 7px; }
+.hn-unwrap-confetti > i:nth-child(1) { --x: -150px; --y: -170px; --r: 260deg; }
+.hn-unwrap-confetti > i:nth-child(2) { --x: -110px; --y: -210px; --r: -310deg; --t: 40ms; }
+.hn-unwrap-confetti > i:nth-child(3) { --x: -60px; --y: -235px; --r: 180deg; --t: 20ms; }
+.hn-unwrap-confetti > i:nth-child(4) { --x: -15px; --y: -250px; --r: -220deg; --t: 60ms; }
+.hn-unwrap-confetti > i:nth-child(5) { --x: 30px; --y: -240px; --r: 300deg; --t: 10ms; }
+.hn-unwrap-confetti > i:nth-child(6) { --x: 80px; --y: -220px; --r: -260deg; --t: 50ms; }
+.hn-unwrap-confetti > i:nth-child(7) { --x: 125px; --y: -190px; --r: 240deg; --t: 30ms; }
+.hn-unwrap-confetti > i:nth-child(8) { --x: 160px; --y: -140px; --r: -200deg; --t: 70ms; }
+.hn-unwrap-confetti > i:nth-child(9) { --x: 175px; --y: -80px; --r: 320deg; --t: 15ms; }
+.hn-unwrap-confetti > i:nth-child(10) { --x: 180px; --y: -20px; --r: -280deg; --t: 45ms; }
+.hn-unwrap-confetti > i:nth-child(11) { --x: 170px; --y: 40px; --r: 210deg; --t: 25ms; }
+.hn-unwrap-confetti > i:nth-child(12) { --x: 145px; --y: 95px; --r: -240deg; --t: 65ms; }
+.hn-unwrap-confetti > i:nth-child(13) { --x: 100px; --y: 135px; --r: 290deg; --t: 35ms; }
+.hn-unwrap-confetti > i:nth-child(14) { --x: 50px; --y: 160px; --r: -190deg; --t: 5ms; }
+.hn-unwrap-confetti > i:nth-child(15) { --x: -5px; --y: 170px; --r: 230deg; --t: 55ms; }
+.hn-unwrap-confetti > i:nth-child(16) { --x: -55px; --y: 160px; --r: -300deg; --t: 20ms; }
+.hn-unwrap-confetti > i:nth-child(17) { --x: -105px; --y: 135px; --r: 270deg; --t: 40ms; }
+.hn-unwrap-confetti > i:nth-child(18) { --x: -145px; --y: 95px; --r: -210deg; --t: 10ms; }
+.hn-unwrap-confetti > i:nth-child(19) { --x: -170px; --y: 40px; --r: 250deg; --t: 60ms; }
+.hn-unwrap-confetti > i:nth-child(20) { --x: -180px; --y: -20px; --r: -330deg; --t: 30ms; }
+.hn-unwrap-confetti > i:nth-child(21) { --x: -175px; --y: -85px; --r: 200deg; --t: 50ms; }
+.hn-unwrap-confetti > i:nth-child(22) { --x: -95px; --y: -120px; --r: -250deg; --t: 80ms; }
+.hn-unwrap-confetti > i:nth-child(23) { --x: -35px; --y: -150px; --r: 340deg; --t: 90ms; }
+.hn-unwrap-confetti > i:nth-child(24) { --x: 40px; --y: -145px; --r: -180deg; --t: 85ms; }
+.hn-unwrap-confetti > i:nth-child(25) { --x: 100px; --y: -115px; --r: 220deg; --t: 75ms; }
+.hn-unwrap-confetti > i:nth-child(26) { --x: 120px; --y: 60px; --r: -270deg; --t: 95ms; }
+.hn-unwrap-confetti > i:nth-child(27) { --x: -120px; --y: 60px; --r: 310deg; --t: 100ms; }
+.hn-unwrap-confetti > i:nth-child(28) { --x: 0px; --y: -195px; --r: -240deg; --t: 110ms; }
+/* Obsah po rozbalení: bez pohybu jen prolnutí; pořadí vyskakování dlaždic balíčku dělá .hn-box-tile (--i) */
+[data-unwrap="open"] .hn-unwrap-reveal { animation: hnAlbumFade 0.3s ease-out both; }
+[data-unwrap-now] .hn-unwrap-reveal, [data-unwrap-now] .hn-unwrap-reveal * { animation-delay: 0s !important; animation-duration: 0.01s !important; }
+@media (prefers-reduced-motion: no-preference) {
+    [data-unwrap="shut"] .hn-unwrap-box { transform-origin: 50% 88%; animation: hn-unwrap-wiggle 2.1s ease-in both; }
+    [data-unwrap="shut"] .hn-unwrap-glow, [data-unwrap="loose"] .hn-unwrap-glow { animation: hn-box-pulse 1.2s ease-in-out infinite; }
+    [data-unwrap="loose"] .hn-unwrap-box { transform-origin: 50% 88%; animation: hn-unwrap-loose 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+    [data-unwrap="burst"] .hn-unwrap-box { animation: hn-unwrap-gone 0.4s ease-in both; }
+    [data-unwrap="burst"] .hn-unwrap-glow { animation: hn-unwrap-gone 0.4s ease-in both; }
+    [data-unwrap="burst"] .hn-unwrap-flash { animation: hn-unwrap-flash 0.55s ease-out both; }
+    /* Konfety po dopadu zpět do středu (neviditelné), aby rozlet nezvětšil plochu okna */
+    [data-unwrap="burst"] .hn-unwrap-confetti > i, [data-unwrap="open"] .hn-unwrap-confetti > i { animation: hn-unwrap-confetti 1.5s cubic-bezier(0.15, 0.8, 0.4, 1) backwards; animation-delay: var(--t); }
+    [data-unwrap="open"] .hn-unwrap-reveal { animation: hn-unwrap-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    [data-unwrap="open"] .hn-unwrap-pop { animation: hn-box-burst 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: 0.12s; }
+    [data-unwrap="open"] .hn-unwrap-line { animation: hn-box-tile 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: 0.45s; }
+    [data-unwrap="open"] .hn-unwrap-done { animation: hnAlbumFade 0.3s ease-out both; animation-delay: 0.7s; }
+    [data-unwrap="open"] .hn-unwrap-eggglow { animation: hn-box-pulse 1.6s ease-in-out infinite; }
+}
+@keyframes hn-unwrap-wiggle {
+    0% { transform: rotate(0deg) scale(0.6); opacity: 0; }
+    10% { transform: rotate(0deg) scale(1); opacity: 1; }
+    20% { transform: rotate(-2deg); }
+    28% { transform: rotate(2deg); }
+    38% { transform: rotate(-4deg) scale(1.01); }
+    46% { transform: rotate(4deg) scale(1.01); }
+    55% { transform: rotate(-6deg) scale(1.02); }
+    62% { transform: rotate(6deg) scale(1.02); }
+    70% { transform: rotate(-9deg) scale(1.03); }
+    76% { transform: rotate(9deg) scale(1.03); }
+    82% { transform: rotate(-12deg) scale(1.04); }
+    87% { transform: rotate(12deg) scale(1.05); }
+    92% { transform: rotate(-14deg) scale(1.06); }
+    96% { transform: rotate(14deg) scale(1.07); }
+    100% { transform: rotate(0deg) scale(1.08); }
+}
+@keyframes hn-unwrap-loose { 0% { transform: scale(1.08); } 45% { transform: scale(0.94, 1.14) translateY(-6px); } 100% { transform: scale(1.18, 0.92); } }
+@keyframes hn-unwrap-gone { 0% { transform: scale(1.18, 0.92); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes hn-unwrap-flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hn-unwrap-confetti {
+    0% { transform: translate(0, 0) rotate(0deg) scale(0.4); opacity: 1; }
+    55% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); opacity: 1; }
+    100% { transform: translate(var(--x), calc(var(--y) + 240px)) rotate(calc(var(--r) * 2)) scale(1); opacity: 0; }
+}
+@keyframes hn-unwrap-in { 0% { transform: translateY(24px) scale(0.92); opacity: 0; } 100% { transform: none; opacity: 1; } }
 /* Malovaný pruh tržiště v rámu (jako obraz scény), cedulka s větou záložky */
 .hn-burza-hero { height: clamp(56px, 13dvh, 140px); box-shadow: 0 0 0 1px rgb(96 62 30 / 0.5), 0 0 0 3px rgb(255 249 234 / 0.75), 0 0 0 4px rgb(150 108 62 / 0.32), 0 10px 18px -12px rgb(60 35 10 / 0.65); }
 .hn-burza-hero-img { object-position: 50% 58%; }

@@ -151,6 +151,9 @@
     // se starší databází server balíček karet i balíček s vejci a kartami odmítne s českou větou).
     // 68 = Balíček od Mudrlanta na Burze (kind 'balicek', i balíček překvapení se skrytým obsahem) a úprava vystavených nabídek
     // Mudrlanta (dev_market_system_edit; koupě a příhoz s verzí nabídky p_rev).
+    // 70 = Barva dospělého u vejce a mladého tvora od Mudrlanta (nest_admin_item: col i u egg a mlady; se starší databází server
+    // takový dárek odmítne „Barvu (col) má jen dospělý tvor.“), vzhled dárku od Mudrlanta (dev_nest_grant s p_wrap, wrap ve schránce)
+    // a druh nabídky a vzácnost karty v hledání Burzy (nest_market_find: t, ks).
     // 71 = Stavba hnízda po šesti krocích: zůstatek na Burze a ve výměnách (nest_market_wallet) zná poloviční klíče stavby lipa|1a až
     // skala|3a (se starší databází je server nezná a materiál za první krok etapy na serveru neodečte).
     const REQUIRED_SCHEMA = 71;

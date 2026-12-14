@@ -8,7 +8,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
 `devMarketSystemCancel`, `devNestMudrlant`). Okna v aplikaci popisuje **Aplikace** na konci oddílu. Testy
 `tests/sql-nest-mudrlant.test.js`, `tests/nest-mudrlant.test.js` (logika) a `tests/e2e-nest-mudrlant.test.js` (okna s falešným serverem).
 
-- **Dárek od Mudrlanta** (`dev_nest_grant(p_to, p_kind, p_payload, p_note)`): do účtu `p_to` (i vlastního) přijde vejce (`egg`),
+- **Dárek od Mudrlanta** (`dev_nest_grant(p_to, p_kind, p_payload, p_note)`, od bloku 70 aplikace volá verzi s obalem `p_wrap`,
+  oddíl 34c): do účtu `p_to` (i vlastního) přijde vejce (`egg`),
   dospělý tvor (`tvor`), mladý tvor (`mlady`) nebo karta (`karta`) s poznámkou pro příjemce (nejvýš 200 znaků, např. „Vítej v Hnízdě!“).
   Dárek leží ve vlastní tabulce `nest_admin_grants` (dárky mezi přáteli `nest_gifts` mají vždy dárce a jen vejce či dospělého).
   Schránka dárků (`nest_gift_inbox`, oddíl 33) ho vrací ve stejném tvaru jako dárek od přítele: od **Mudrlant**, `from_id` null,
@@ -38,7 +39,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     `sp` jen hotový (`isReadySp`), u super vejce jen jeho druh (bez `sp` se doplní); `got` a `hatched` skutečné dny nejpozději dnes
     (bez `got` dnes, bez `hatched` v den `got`); `grown` a `boost` nejvýš 120 různých dní, `gn` celé 0 až 1000; dospělý má růst
     (`gn` + dny v `grown` a `boost`) aspoň práh dospělosti (`growOf(sp)[5]`: 70, hýl 22; bez `gn` se doplní), mladý pod prahem,
-    vejce bez růstu a bez `hatched`; barva `col` jen u dospělého a jen barva druhu (`colorsFor`); jméno nejvýš 16 znaků; styl
+    vejce bez růstu a bez `hatched`; barva `col` jen barva druhu (`colorsFor`), u vejce a mladého tvora barva dospělého (od bloku 70,
+    vejce jen se známým druhem); jméno nejvýš 16 znaků; styl
     karty `card`, styly karty tvora `kr` (`s`, `r`, `l`, `x`) a karet navíc `ke` jen ze `STYLE_IDS` (karta vejce `ke.e` i
     z `EGG_STYLE_IDS`), póza jako `Cards.cleanPose`. Neznámá vlastnost se odmítne; vlastnosti, které podrobně čistí aplikace
     (`cleanCreature`), hlídá server jen typem. Server odebere údaje o darech, burze, péči a místě (`dr`, `od`, `gk`, `kd`, `tz`,
@@ -83,7 +85,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     9. 12. 2026), mladému nechá růst, vejci smaže `hatched`. Pošle se `devNestGrant` s poznámkou „Ze zkoušky“ do vlastního účtu,
     dárek pak čeká ve skutečném Hnízdě v Burze › Kamarádi › Dárky. Mimo zkoušku je tam jen věta, jak ji začít.
   - **Schránka** (`nest-burza-ui.js`): náhled dárku dělá `Nest.giftRowView` (karta a mladý tvor jen od Mudrlanta, ostatní jako dřív
-    `giftView`). U dárku od Mudrlanta řádek „Od: Mudrlant“ se štítkem **Dárek od Mudrlanta** a poznámka v uvozovkách. Mladý tvor
+    `giftView`). U dárku od Mudrlanta řádek „Od: Mudrlant“ se štítkem **Dárek od Mudrlanta** a poznámka v uvozovkách (od 14. 12. 2026
+    je dárek od Mudrlanta zabalený a obsah ukáže až rozbalení po Přijmout, oddíl 34c). Mladý tvor
     bez volného místa (`canHouse`) má místo Přijmout větu z `houseReason`. Přijetí `Nest.giftRowIn`: karta přes `giftCardIn`
     (Sbírka karet pod `burza|<id dárku>`, album `ka`, odměna `vym|<id dárku>`, hláška „Dárek je u tebe: karta ve Sbírce karet“),
     tvor a vejce přes `giftIn` (mladý s `young: true`). Po odmítnutí dárku od Mudrlanta hláška „Dárek zmizí“. `reconcileGifts`
@@ -117,8 +120,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     lékárnička a ozdoba, 20 až 80 peříček; bez předmětů jen pro některé druhy a bez sezónních ozdob). Náhled řekne obsah slovy
     („24 věcí a 25 peříček“). V přehledu je řádek „Balíček: …“.
   - **Hráč**: v Burze › Kamarádi › Dárky karta „Balíček od Mudrlanta“ s řádkem „Uvnitř: 12 věcí a 40 peříček“ a poznámkou.
-    Po Přijmout se otevře okno rozbalení (`nest-balicek-ui.js`): balíček se vrtí a svítí, klepnutím (nebo Rozbalit) se otevře
-    a věci po jedné vyskočí (dlaždice s obrázkem, názvem a počtem; bez pohybu, když si to hráč přeje). Věci jdou do zásoby
+    Po Přijmout se otevře okno rozbalení (od 14. 12. 2026 společné okno `nest-rozbaleni-ui.js` v barvách obalu, oddíl 34c; dlaždice
+    dál dělá `nest-balicek-ui.js`): balíček se vrtí a svítí, rozbalí se sám (klepnutí urychlí) a věci po jedné vyskočí (dlaždice s obrázkem, názvem a počtem; bez pohybu, když si to hráč přeje). Věci jdou do zásoby
     Hnízda (`Nest.giftBoxIn`, klíč `vym|<id dárku>`, podruhé nic); základní jídlo a péče nad zásobu (60, oddíl 40) se promění na peříčka
     a okno to řekne. Hotovo vrátí Burzu. Druhé zařízení si balíček doplní ze seznamu přijatých (`reconcileGifts`).
 - **Balíčky karet od Mudrlanta a vejce s kartami v balíčku** (7. 12. 2026, blok 67, schéma 67, přání správce: Mudrlant ať prodává
@@ -204,7 +207,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     když v něm fénixí vejce je). Předmět v ceně najde každou nabídku. **Jen co si můžu dovolit** platí beze změny (cena je veřejná).
   - **Koupě a rozbalení**: koupě a příhoz jsou atomické jako dřív, peníze z prodeje nikdo nedostane (nabídka Mudrlanta nemá
     prodávajícího), hráč balíček dál prodat nemůže (`nest_market_offer` druh `balicek` nebere, obsah se rozbalí na věci). Po koupi se
-    hned otevře okno rozbalení (`nest-balicek-ui.js`, nadpis „Balíček z Burzy je tvůj“), Hotovo vrátí Burzu. Obsah jde do Hnízda
+    hned otevře okno rozbalení (`nest-rozbaleni-ui.js`, oddíl 34c, nadpis „Balíček z Burzy je tvůj“), Hotovo vrátí Burzu. Obsah jde do Hnízda
     přes `Nest.marketBuy` (`boxMarketIn`): odměna `burzak|<id nabídky>` (podruhé nic), platba `bz[<id>]`, věci do zásoby, vejce do
     skladu (`giftIn` od Mudrlanta pod `vym|<id>-v<pořadí>`), karty do Sbírky karet (`boxCardKey`), balíčky karet do Hnízda
     (`<typ>|burza-<id bez pomlček>-<pořadí>`, podtitul Z Burzy). Druhé zařízení si koupi doplní ze `nest_market_mine` (jen hláška,
@@ -238,3 +241,26 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     okno Obsah balíčku) a `tests/e2e-nest-mudrlant.test.js` (skládačka s Balíčkem překvapení, Upravit i dražba s příhozem, řádek na
     Burze, Přihodit s obsahem, změněná nabídka, koupě s rozbalením, vyhraná dražba, obsah balíčku v Nabídkách, Koupit?, Přihodit,
     Moje, Historii a Přehledu, překvapení bez obsahu; 360 × 640 světle a 390 × 780 tmavě).
+- **Barva dospělého u vejce a mladého tvora** (14. 12. 2026, blok 70, schéma 70, přání správce: vybrat i vejci a mladému tvorovi,
+  jakou barvu bude mít v dospělosti). Od Mudrlanta › Dárek i Burza, u **Vejce** a **Mladý** výběr **Barva dospělého**: první
+  **Náhodná** (nic se nezapíše, barva se v dospělosti losuje jako dřív), pak barvy druhu z `colorsFor` („Dospělý: Mechová“). Ukáže se
+  jen se známým druhem, který barvy má (`hasColors`): u super vejce podle tvaru, jinak až po výběru druhu; vejce bez druhu barvu
+  nemá. Výběr barvy dospělého tvora (Dospělý) zůstává, jak byl.
+  - **Obsah**: barva leží v `c.col` už od vejce (`mudrlantBuild` pole formuláře `ac`, `mudrlantForm` ho při Upravit předvyplní;
+    `mudrlantItem` ze zkoušky ji u vejce a mladého nechá, jen platnou). Totéž projde v balíčku (vejce v Balíčku jdou přes stejnou
+    kontrolu) a na Burze od Mudrlanta.
+  - **Celý život tvora** (`presetCol` v `nest.js`): vejce a holátko vypadají jako dosud, od mláděte má nádech rovnou k vybrané barvě
+    (vzácná jemně, třpytivá a vzor jen tajemně zajiskří), barevné pamlsky ji nezmění („Barvu už vybral Mudrlant, teď jen chutná.“,
+    info o barvě „Barvu vybral Mudrlant, pamlsky ji nezmění.“). V dospělosti se barva nelosuje (`settle` losuje jen bez `col`)
+    a zůstane vybraná. Do té doby ji nezná album sbírky (`albumKeys` počítá barvu až od fáze 5), styl a šance karet fází
+    (`cardClass`, `legacyStyle`), karta tvora ve Sbírce karet, výměně a na Burze (`cardRefView`, `marketCardList`, `cardInfo`)
+    ani karta tvora poslaná ze zkoušky.
+  - **Náhled**: skládačka i dárek ve schránce řeknou barvu krátce („Vejce · Super vzácné · vylíhne se Dráček · v dospělosti Mechová“,
+    u mladého „· v dospělosti …“); stejně řádek na Burze.
+  - **Server**: `nest_admin_item` bere `col` i u `egg` a `mlady`, jen barvu druhu; vejce bez známého druhu odmítne („Barvu dospělého
+    (col) jde vejci dát jen se známým druhem (sp).“). Výměny a Burza hráčů tvora berou z účtu a barvu nekontrolují, vejce s barvou
+    tedy projde i dál. Karta tvora z účtu (`nest_market_card`, `nest_card_item`) nese barvu jen u dospělého (`nest_grown_col`: růst
+    aspoň práh druhu). Aktualizace `supabase/aktualizace-69-na-70.sql`.
+  - **Testy**: `tests/nest-mudrlant.test.js` (skládačka, Upravit, dárek, nádech, pamlsky, album a karta až v dospělosti, mladý se
+    vzácnou barvou), `tests/sql-nest-mudrlant.test.js` (blok 70: všechny druhy, chyby, karta mladého bez barvy) a
+    `tests/e2e-nest-mudrlant.test.js` (výběr Barva dospělého, náhled, obsah dárku, 360 × 640 a 390 × 780).

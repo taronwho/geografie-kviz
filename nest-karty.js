@@ -456,8 +456,10 @@
     };
 
     // --- Oddíl 24: karty tvorů (padání, milník, leštění, album; pravidla a tabulky v nest-cards.js) ---
-    // Vzácnost tvora pro tabulku šancí: druh a u super tvora ustálená barva
-    const cardClass = (c) => Cards.classOf(SPECIES[c.sp] ? SPECIES[c.sp].tier : 'bezne', c.col && COLORS[c.col] ? COLORS[c.col].tier : '');
+    // Vzácnost tvora pro tabulku šancí: druh a u super tvora ustálená barva (jen dospělý: barva předem zvolená u mladšího tvora,
+    // oddíl 34b, se do šancí karet fází nepočítá)
+    const grownTier = (c) => (isAdult(c) && c.col && COLORS[c.col] ? COLORS[c.col].tier : '');
+    const cardClass = (c) => Cards.classOf(SPECIES[c.sp] ? SPECIES[c.sp].tier : 'bezne', grownTier(c));
     // Milník pro druhý los: Pouto 5, nebo obor na stupni Mistr (★★★)
     const cardMilestone = (state, c, id, today) => (traitsOf(state, c, id, today).p >= ctl.TRAIT_MAX) || oboryOf(c).some(o => o.stars >= 3);
     const rollCard = (state, id, kind, today) => {
@@ -469,7 +471,7 @@
         kr.s = { ...(kr.s || {}), [roll.s]: minDay((kr.s || {})[roll.s], today) };
         if (kind === 'g') {
             // První karta po vydání: dosavadní výchozí styl (který hráč už viděl a sdílel) zůstane ve sbírce; nasadí se vyšší z obou
-            const legacy = Cards.legacyStyle(SPECIES[c.sp].tier, c.col && COLORS[c.col] ? COLORS[c.col].tier : '');
+            const legacy = Cards.legacyStyle(SPECIES[c.sp].tier, grownTier(c));
             kr.s[legacy] = minDay(kr.s[legacy], today);
             const keep = ctl.CARD_ID.test(c.card || '') && kr.s[c.card] ? c.card : legacy;
             c.card = Cards.tierIndex(roll.t) > Cards.tierIndex(Cards.tierOf(keep)) ? roll.s : keep;
