@@ -2756,6 +2756,7 @@
         if (isObject(raw)) for (const day of Object.keys(raw).filter(isDay).sort().slice(-LEARN_KEEP)) { const text = cleanFact(raw[day]); if (text) out[day] = text; }
         return out;
     };
+    const LEARN_ACT = 5;
     const learn = (input, today, fact, now = Date.now(), place = 'nest', topic = '') => {
         const text = cleanFact(fact);
         if (!text) return fail(input, 'Tohle si zapamatovat nejde.');
@@ -2769,7 +2770,10 @@
         if (TOPIC_IDS.includes(topic)) lt[today] = topic; else delete lt[today];
         c.lt = cleanDayTopics(lt, c.ln);
         if (!Object.keys(c.lt).length) delete c.lt;
-        addAct(state, today, 'm', 1);
+        // Učení mláděte váží jako LEARN_ACT správných odpovědí v kvízu (2,5 bodu dne): přebije hračku či hraní pro radost (1 bod),
+        // minihru (3 body) ne. Učení je u tvora nejvýš jednou za 2 dny a den dá nejvýš jednu jiskru ze hry (sparkTrait), takže
+        // víc jisker nepřinese, jen napoví, kam dnešní jiskra půjde. Učení dospělého v lese (learnWisdom) zůstává za 1.
+        addAct(state, today, 'm', LEARN_ACT);
         grant(state, `p|${id}|${today}|uceni`, today, { f: EXTRA_NEEDS.uceni.feathers });
         return { state: settle(state, today, now).state, ok: true };
     };
@@ -3685,7 +3689,7 @@
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
-        WATER, waterOf, extrasOf, careExtra, learn, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
+        WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
         // Oddíl 23: schopnosti
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,

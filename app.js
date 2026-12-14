@@ -4372,8 +4372,8 @@
             </button>
         `).join('');
         const partner = nestHintInfo(data);
-        // Přivolaný parťák (partak-rada-ui.js) má řádek pod možnostmi místo nápovědy škrtnutím (ta je v něm jako malé tlačítko)
-        const summoned = partakRada ? partakRada.row(data, partner) : '';
+        // Přivolaný parťák (partak-rada-ui.js) má řádek pod možnostmi místo nápovědy škrtnutím (u otázky s nabídkou se škrtnutí neukazuje)
+        const summoned = partakRada ? partakRada.row(data) : '';
         return `<div class="grid grid-cols-2 gap-2">${choicesHtml}</div>${summoned || (partner && NestSkills ? `<div data-nest-hint class="mt-2">${NestSkills.hintButton(partner, partner.art, Number.isInteger(round.nestHint))}</div>` : '')}`;
     };
     // --- Nápověda parťáka z Hnízda (docs/SOVICKA.md oddíl 23): trénink a procvičování, v Kvízu dne jednou za kvíz. Rozhoduje
@@ -14555,8 +14555,6 @@
 
     // --- Hnízdo (nest.js, nest-ui.js): sovička z vejce; obrazovky Hnízdo, Soví les a Tržnice, okna a odměny má nest-ui.js, sem patří napojení ---
     // Řádek na záložce Dnes (dnesExtrasHtml), odměny z her (nestGame na konci her) a synchronizace do účtu přes bonus-sync.js (část hnizdo)
-    // Otázky, které tvor v Hnízdě dostal k učení (ať se v jedné návštěvě aplikace neopakují)
-    const nestSeen = new Set();
     if (Nest && NestUI) {
         nestCtl = NestUI.createController({
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
@@ -14605,9 +14603,10 @@
                     overview: () => Social.devNestMudrlant()
                 }
             } : null,
-            // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu); bez sítě
-            // vezme nest-ui.js záložní otázku z nest.js
-            question: Modes ? () => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: nestSeen, asked: 0 }) : null,
+            // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu). seen jsou
+            // položky, které už při učení byly (trvalá paměť v nest-uceni-ui.js, do ní se přidá i tahle); bez sítě vezme nest-ui.js
+            // záložní otázku z nest.js
+            question: Modes ? (seen) => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: seen instanceof Set ? seen : new Set(), asked: 0 }) : null,
             // Schopnosti (docs/SOVICKA.md oddíl 23): hráčova témata (správné odpovědi) a dosavadní hraní pro tvory vylíhnuté dřív
             profile: () => {
                 const c = loadProgress().counters;

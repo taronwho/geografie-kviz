@@ -196,7 +196,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         assert.deepEqual(await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab)), ['teplo', 'navic', 'leky', 'posily']);
         await tab.waitForSelector('[data-nest-inv][data-tab="teplo"]');
         assert.match(await tab.textContent(cardSel('decka')), /2×/, 'startovní zásoba 2 dečky je vidět');
-        assert.match(await tab.textContent(cardSel('decka')), /Teplo \+1/);
+        // Popisek karty jen to, co pomůže se rozhodnout (oddíl 20): dečka v záložce Zahřát bez popisku, čtečka dostane název a počet
+        assert.equal(await tab.$(`${cardSel('decka')} .hn-card-fx`), null, 'bez popisku: co dečka udělá, říká záložka');
+        assert.match(await tab.getAttribute(cardSel('decka'), 'aria-label'), /^Pletená dečka, 2×\. Přetáhni na .+, nebo klepni$/);
         assert.equal(await tab.$(cardSel('')), null, 'vejce se zdarma nezahřeje');
         await tab.click(cardSel('decka'));
         await tab.waitForSelector(`${tabSel('teplo')}[data-done="1"]`);
@@ -2188,8 +2190,11 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         // Pohrát znovu: pohlazení zdarma (první karta) i s hračkou (nespotřebuje se)
         await pickTab(tab, 'nalada');
         assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.item)), ['', 'klubicko']);
-        assert.match(await tab.textContent(cardSel('')), /Pohladit znovu\s*Zdarma, pro radost/);
-        assert.match(await tab.textContent(cardSel('klubicko')), /Znovu, nespotřebuje se/);
+        // (celá záložka je teď jen pro radost: pohlazení bez popisku, hračka „Nespotřebuje se“; plnější věta jen pro čtečku)
+        assert.match(await tab.textContent(cardSel('')), /Pohladit znovu/);
+        assert.equal(await tab.$(`${cardSel('')} .hn-card-fx`), null);
+        assert.match(await tab.getAttribute(cardSel(''), 'aria-label'), /Znovu jen pro radost, zdarma/);
+        assert.match(await tab.textContent(cardSel('klubicko')), /Nespotřebuje se/);
         await tab.click(cardSel(''));
         await tab.waitForSelector('[data-nest-fx] .hn-hearts', { state: 'attached' });
         assert.ok(await tab.$('[data-nest-creature].hn-do-pet'));
@@ -2208,7 +2213,9 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         assert.equal(plain(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))), plain(before), 'stav beze změny: žádná peříčka, růst ani útrata');
         // Krmení: na dnes hotovo, karta je vidět, ale nejde použít ani přetáhnout
         await pickTab(tab, 'hlad');
-        assert.match(await tab.textContent(cardSel('brouci')), /Na dnes hotovo/);
+        // (hotová záložka je celá zašedlá, karty bez popisku; proč nejde, řekne čtečka i hláška po klepnutí)
+        assert.equal(await tab.$(`${cardSel('brouci')} .hn-card-fx`), null);
+        assert.match(await tab.getAttribute(cardSel('brouci'), 'aria-label'), /Na dnes už hotovo\.$/);
         assert.equal(await tab.getAttribute(cardSel('brouci'), 'data-ready'), '0');
         assert.equal(await tab.$('[data-nest-cards] [data-care-drag]'), null, 'hotovou péči nejde přetáhnout');
         await tab.click(cardSel('brouci'));
@@ -2233,7 +2240,8 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await assertFits(tab, 'Uspat bez lampičky');
         await tab.click('[data-nest-panel] [data-action="nest-buy-item"][data-item="lampicka"]');
         await tab.waitForSelector(cardSel('lampicka'));
-        assert.match(await tab.textContent(cardSel('lampicka')), /Odpočinek \+1/);
+        assert.match(await tab.textContent(cardSel('lampicka')), /Lampička/);
+        assert.equal(await tab.$(`${cardSel('lampicka')} .hn-card-fx`), null, 'bez popisku: odpočinek říká záložka');
         await tab.click(cardSel('lampicka'));
         await tab.waitForSelector(`${tabSel('odpocinek')}[data-done="1"][data-again]`);
         let s = await nestState(tab);
@@ -2272,8 +2280,11 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             assert.match(await tab.textContent('[data-nest-count]'), /0\/5/);
             // Karty: obrázek, název, počet, účinek, rámeček podle vzácnosti
             assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.item)), ['brouci', 'zizalky', 'mysi-susenka']);
-            assert.match(await tab.textContent(cardSel('brouci')), /2×\s*Miska s brouky\s*Hlad \+1/);
-            assert.match(await tab.textContent(cardSel('mysi-susenka')), /Hlad \+1 · peříčko navíc/);
+            // Popisek jen to, co pomůže se rozhodnout (oddíl 20): obyčejné jídlo bez popisku, myší sušenka „Peříčko navíc“
+            assert.match(await tab.textContent(cardSel('brouci')), /2×\s*Miska s brouky/);
+            assert.equal(await tab.$(`${cardSel('brouci')} .hn-card-fx`), null);
+            assert.match(await tab.textContent(cardSel('mysi-susenka')), /Peříčko navíc/);
+            assert.doesNotMatch(await tab.textContent('[data-nest-cards]'), /\+1|=/, 'bez rovnic a „+1“');
             assert.ok(await tab.$(`${cardSel('brouci')}.hn-card-basic img[src$="predmet-brouci.webp"]`));
             await assertFits(tab, `Hnízdo s inventářem ${viewport.width} ${colorScheme}`);
             // Pohrát: tři hračky a pomazlení zdarma se nevejdou, řádek karet se posouvá uvnitř (stránka ne)
@@ -2310,7 +2321,8 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             const navic = await tab.$$eval('[data-nest-cards] > button', els => els.map(el => [el.dataset.item, el.dataset.kind]));
             assert.deepEqual(navic[navic.length - 1], ['pomocnik-babicka-sova', 'sit'], 'babička sova je poslední karta v Navíc');
             assert.equal(String(navic.filter(([, kind]) => kind !== 'sit' && kind !== 'info').length), navicCount, 'odznak Navíc počítá jen potřeby navíc');
-            assert.match(await tab.textContent(cardSel('pomocnik-babicka-sova')), /Zdarma ještě 2×/);
+            assert.match(await tab.textContent(cardSel('pomocnik-babicka-sova')), /2× zdarma/);
+            assert.match(await tab.getAttribute(cardSel('pomocnik-babicka-sova'), 'aria-label'), /Hlídání zdarma ještě 2×, hlídá až 14 dní/);
             // Léky bez nemoci: lékárnička jde vidět, ale teď ji podat nejde
             await pickTab(tab, 'leky');
             assert.equal(await tab.getAttribute(cardSel('lekarnicka'), 'data-ready'), '0');
@@ -2415,7 +2427,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await pickTab(egg.tab, 'posily');
         assert.deepEqual(await egg.tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.item)), ['teply-kamen', '']);
         assert.match(await egg.tab.getAttribute('[data-nest-cards] [data-card-how]', 'aria-label'), /Teplý kámen přidá vejci den, takže se vylíhne o den dřív/);
-        assert.match(await egg.tab.textContent(cardSel('teply-kamen')), /Líhnutí o den dřív/);
+        assert.match(await egg.tab.textContent(cardSel('teply-kamen')), /Vylíhne se o.den dřív/);
         await egg.tab.click(cardSel('teply-kamen'));
         await egg.tab.waitForFunction((d) => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).c['e-prvni'].boost.includes(d), day, { timeout: 3000 });
         assert.match(await egg.tab.textContent('#toast'), /Vejce je o den blíž k líhnutí/);

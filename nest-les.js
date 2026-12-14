@@ -143,7 +143,7 @@
         if (!text) return fail(input, 'Tohle si zapamatovat nejde.');
         const c0 = input.c[id];
         if (!c0 || c0.w !== 'forest' || !isAdult(c0)) return fail(input, 'Učit se v lese může jen dospělý tvor.');
-        if (c0.mwd === today) return fail(input, 'Na dnes je naučeno. Další otázka přijde zítra.');
+        if (c0.mwd === today) return fail(input, 'Na dnes už hotovo. Další otázka zítra.');
         const state = clone(input);
         const c = state.c[id];
         const before = wisdomLevel(c.mw || 0);
