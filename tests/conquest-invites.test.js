@@ -102,8 +102,8 @@ test('Moje hry: pozvánky od přátel nahoře (kdo zve, mapa, délka, obsazenost
     const invites = [invite(), invite({ id: 'g-3', map: 'asie', hours: 24, max_players: 3, visibility: 'public', invited_by: person('u-3', 'Eva Mistr', '🦉') })];
     const html = C.mineHtml({ games: [], invites, maps, avatar });
     clean(html, 'Moje hry');
-    assert.match(text(html), /^Pozvánky od přátel 🦊 Jana Nováková tě zve do hry Evropa · 3 dny · 1\/4 Přidat se Odmítnout 🦉 Eva Mistr tě zve do hry Asie · 1 den · 1\/3 Přidat se Odmítnout/);
-    assert.match(html, /data-cq-accept="g-2"[\s\S]*data-cq-decline="g-2"[\s\S]*data-cq-accept="g-3"/);
+    assert.match(text(html), /^Pozvánky od přátel 🦊 Jana Nováková tě zve do hry Evropa · 3 dny · 1\/4 Odmítnout Přidat se 🦉 Eva Mistr tě zve do hry Asie · 1 den · 1\/3 Odmítnout Přidat se/);
+    assert.match(html, /data-cq-decline="g-2"[\s\S]*data-cq-accept="g-2"[\s\S]*data-cq-accept="g-3"/, 'hlavní akce vpravo: Odmítnout | Přidat se');
     assert.doesNotMatch(html, /Zatím nehraješ žádnou hru/, 's pozvánkou bez rady „Zatím nehraješ“');
     assert.match(html, /data-cq-tab="lobby"/, 'Lobby a Založit hru zůstanou');
     // Dlouhé jméno: celé (zalomí se, nikdy tři tečky), „tě zve do hry“ zůstane vcelku
