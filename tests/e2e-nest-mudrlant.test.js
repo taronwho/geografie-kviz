@@ -590,11 +590,12 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             let s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             assert.deepEqual(s.sb[`burza|${G_CARD}`], { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' }, d: DAY });
             assert.ok(s.g[`vym|${G_CARD}`]);
-            // Přijmout mladého tvora: Vánoční obal, jméno, barva v dospělosti a hnízdo
+            // Přijmout mladého tvora: Vánoční obal, jméno a hnízdo; barvu dospělého okno neprozradí (překvapení, přání hráče 14. 12. 2026)
             await tab.click(`#dialog-overlay [data-gift-claim="${G_YOUNG}"]`);
             assert.match(await tab.textContent('#nest-unwrap [data-unwrap-head]'), /Dárek od Mudrlanta[^]*„Vítej v Hnízdě!“/);
             const youngText = await unwrapOpen(tab, 'mlady');
-            assert.match(youngText, /Jiskra[^]*V dospělosti bude mít barvu Měsíční\.[^]*Je v hnízdě\./);
+            assert.match(youngText, /Jiskra[^]*Je v hnízdě\./);
+            assert.doesNotMatch(youngText, /V dospělosti|Měsíční/, 'barva dospělého je překvapení');
             assert.ok(await tab.$('#nest-unwrap.hn-wrap-vanoce'), 'barvy Vánočního obalu');
             await unwrapFits(tab, `${label}: rozbalený mladý tvor`);
             await shot(tab, `rozbaleni-mlady-${sfx}`);
@@ -722,7 +723,9 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal(await tab.$('#nest-unwrap [data-unwrap-open]'), null, 'obsah ještě není');
             await tab.waitForSelector('#nest-unwrap[data-unwrap="open"] [data-unwrap-open="egg"]', { timeout: 8000 });
             assert.deepEqual(await tab.evaluate(() => window.unwrapPhases), ['loose', 'burst', 'open']);
-            assert.match(await tab.textContent('#nest-unwrap [data-unwrap-reveal]'), /Vylíhne se Dráček\.[^]*V dospělosti bude mít barvu Půlnoční\.[^]*Vejce je ve skladu vajec\./);
+            const eggText = await tab.textContent('#nest-unwrap [data-unwrap-reveal]');
+            assert.match(eggText, /Vylíhne se Dráček\.[^]*Vejce je ve skladu vajec\./);
+            assert.doesNotMatch(eggText, /V dospělosti|Půlnoční/, 'barva dospělého je překvapení');
             await unwrapFits(tab, `rozbalení s pohybem ${colorScheme}: vejce`);
             await shot(tab, `rozbaleni-vejce-${colorScheme}`);
             // Snímky fází: obsah schovaný, fáze znovu, animace zastavené (vrtění v 80 %, záblesk na vrcholu, konfety v rozletu)

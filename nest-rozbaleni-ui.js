@@ -16,9 +16,9 @@
     // Délky fází v ms (vrtění, povolení mašle, záblesk s konfetami); bez pohybu jen krátké zastavení a prolnutí
     const TIMES = { shut: 2100, loose: 420, burst: 520, calm: 900 };
 
-    // Věty o vejci: co se vylíhne (druh známý jen u super vejce nebo když ho vybral Mudrlant) a barva dospělého (Nest.presetCol)
+    // Věta o vejci: co se vylíhne (druh známý jen u super vejce nebo když ho vybral Mudrlant). Barvu dospělého (Nest.presetCol)
+    // okno neprozradí: i když ji Mudrlant určil, je to pro hráče překvapení až v dospělosti (přání hráče 14. 12. 2026)
     const hatchText = (Nest, c) => (c && c.sp && Nest.SPECIES[c.sp] ? `Vylíhne se ${Nest.SPECIES[c.sp].short}.` : 'Co se z něj vylíhne, ukáže až líhnutí.');
-    const grownText = (Nest, c) => { const col = Nest.presetCol ? Nest.presetCol(c) : ''; return col ? `V dospělosti bude mít barvu ${Nest.COLORS[col].name}.` : ''; };
 
     // Obrázek obalu (img.hn-wrap-art) se nenačetl, třeba bez sítě (obaly nejsou v precache): Obyčejný obal, a když chybí i ten,
     // dárek od sovy (je v precache sw.js). Bez inline obsluhy (CSP), posluchač se přidá po vykreslení.
@@ -85,14 +85,14 @@
         if (!c) return panel(where(u.where));
         if (!c.hatched) {
             return panel(`<div class="hn-unwrap-pop relative mx-auto flex h-36 w-36 items-center justify-center"><span class="hn-unwrap-eggglow absolute inset-0 rounded-full" aria-hidden="true"></span>${h.thumb(c, 'relative h-32 w-32')}</div>
-                ${title(Nest.eggName(c.eg))}${line(hatchText(Nest, c), 'data-unwrap-hatch')}${line(grownText(Nest, c), 'data-unwrap-grown')}${where(u.where)}`);
+                ${title(Nest.eggName(c.eg))}${line(hatchText(Nest, c), 'data-unwrap-hatch')}${where(u.where)}`);
         }
         const sp = Nest.SPECIES[c.sp];
         const phase = Nest.phaseOf(c);
         const info = Nest.isAdult(c) ? Nest.colorInfo(c) : null;
         const color = info && info.col && info.col !== 'puvodni' ? ` · ${info.name}` : '';
         const sub = `${sp ? sp.short : ''} · ${Nest.phaseNames(c.sp)[phase]}${color}`;
-        return panel(`<div class="hn-unwrap-pop flex justify-center">${h.thumb(c, 'h-36 w-36')}</div>${title(c.name || (sp ? sp.name : ''))}${line(sub, 'data-unwrap-sub')}${line(grownText(Nest, c), 'data-unwrap-grown')}${where(u.where)}`);
+        return panel(`<div class="hn-unwrap-pop flex justify-center">${h.thumb(c, 'h-36 w-36')}</div>${title(c.name || (sp ? sp.name : ''))}${line(sub, 'data-unwrap-sub')}${where(u.where)}`);
     };
 
     // ctx = { Nest, esc, img, feather, BTN, BalicekUi, BalickyUi, thumb, cardThumb, styleName, KartaUi, calm, sound, renderIcons }
@@ -170,5 +170,5 @@
         };
         return { show, close, isOpen: () => Boolean(open) };
     };
-    return { CONFETTI, TIMES, FALLBACK, hatchText, grownText, fallback, stageHtml, revealHtml, create };
+    return { CONFETTI, TIMES, FALLBACK, hatchText, fallback, stageHtml, revealHtml, create };
 });

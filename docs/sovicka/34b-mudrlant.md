@@ -255,12 +255,15 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     a zůstane vybraná. Do té doby ji nezná album sbírky (`albumKeys` počítá barvu až od fáze 5), styl a šance karet fází
     (`cardClass`, `legacyStyle`), karta tvora ve Sbírce karet, výměně a na Burze (`cardRefView`, `marketCardList`, `cardInfo`)
     ani karta tvora poslaná ze zkoušky.
-  - **Náhled**: skládačka i dárek ve schránce řeknou barvu krátce („Vejce · Super vzácné · vylíhne se Dráček · v dospělosti Mechová“,
-    u mladého „· v dospělosti …“); stejně řádek na Burze.
+  - **Náhled jen pro správce**: skládačka v okně Mudrlanta řekne barvu krátce („Vejce · Super vzácné · vylíhne se Dráček · v dospělosti
+    Mechová“, u mladého „· v dospělosti Půlnoční“). **Hráči se barva neprozradí** (přání hráče 14. 12. 2026: i když ji Mudrlant
+    určil, je to překvapení až v dospělosti): okno rozbalení, řádek dárku v Dárcích (Od, Nepřijato, Nevyzvednuto), název nabídky
+    na Burze ani Historie ji neukážou. Info o barvě u mláděte řekne jen „Barevnou formu vybral Mudrlant a prozradí ji až dospělost.“
+    `Nest.presetCol` proto v rozhraní používá jen `nest-mudrlant-ui.js` (hlídá `tests/nest-rozbaleni-ui.test.js`).
   - **Server**: `nest_admin_item` bere `col` i u `egg` a `mlady`, jen barvu druhu; vejce bez známého druhu odmítne („Barvu dospělého
     (col) jde vejci dát jen se známým druhem (sp).“). Výměny a Burza hráčů tvora berou z účtu a barvu nekontrolují, vejce s barvou
     tedy projde i dál. Karta tvora z účtu (`nest_market_card`, `nest_card_item`) nese barvu jen u dospělého (`nest_grown_col`: růst
     aspoň práh druhu). Aktualizace `supabase/aktualizace-69-na-70.sql`.
   - **Testy**: `tests/nest-mudrlant.test.js` (skládačka, Upravit, dárek, nádech, pamlsky, album a karta až v dospělosti, mladý se
     vzácnou barvou), `tests/sql-nest-mudrlant.test.js` (blok 70: všechny druhy, chyby, karta mladého bez barvy) a
-    `tests/e2e-nest-mudrlant.test.js` (výběr Barva dospělého, náhled, obsah dárku, 360 × 640 a 390 × 780).
+    `tests/e2e-nest-mudrlant.test.js` (výběr Barva dospělého, náhled, obsah dárku, rozbalení bez barvy, 360 × 640 a 390 × 780).

@@ -1,6 +1,6 @@
 // Rozbalení dárku (nest-rozbaleni-ui.js, docs/sovicka/34c-rozbaleni-darku.md): zavřený dárek v obalu (obrázek, konfety, od koho,
-// poznámka), obsah po rozbalení (balíček po dlaždicích, vejce se září a větou, co se vylíhne a jakou barvu bude mít v dospělosti,
-// tvor, karta, kde to je) a Hotovo; žádné inline styly (CSP) a žádný text nekončí třemi tečkami.
+// poznámka), obsah po rozbalení (balíček po dlaždicích, vejce se září a větou, co se vylíhne; barvu dospělého neprozradí ani
+// u vejce, ani u mladého tvora, je to překvapení; tvor, karta, kde to je) a Hotovo; žádné inline styly (CSP) a žádný text nekončí třemi tečkami.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
@@ -48,13 +48,14 @@ test('obsah: balíček po dlaždicích s Hotovo, bez druhého tlačítka a obrá
     clean(open);
 });
 
-test('obsah: vejce se září, co se vylíhne a barva dospělého; neznámé vejce bez druhu', () => {
+test('obsah: vejce se září a co se vylíhne, barvu dospělého neprozradí; neznámé vejce bez druhu', () => {
     const egg = { eg: { s: 'supinate', c: 'zelena' }, sp: 'dracek', hatched: false, gn: 0, grown: [], boost: [], col: 'pulnocni' };
     const html = Ui.revealHtml(h, { kind: 'egg', c: egg, where: 'Vejce je ve skladu vajec.' });
     assert.match(html, /data-unwrap-open="egg"/);
     assert.match(html, /hn-unwrap-eggglow/);
     assert.match(html, /data-unwrap-hatch[^>]*>Vylíhne se Dráček\.</);
-    assert.match(html, /data-unwrap-grown[^>]*>V dospělosti bude mít barvu Půlnoční\.</);
+    // Barvu dospělého určil Mudrlant (col), hráči ji okno neprozradí: překvapení až v dospělosti (přání hráče 14. 12. 2026)
+    assert.doesNotMatch(html, /data-unwrap-grown|V dospělosti|Půlnoční/);
     assert.match(html, /data-unwrap-where[^>]*>Vejce je ve skladu vajec\.</);
     clean(html);
     const plain = Ui.revealHtml(h, { kind: 'egg', c: { eg: { s: 'ovalne', c: 'hneda' }, hatched: false }, where: '' });
@@ -62,11 +63,11 @@ test('obsah: vejce se září, co se vylíhne a barva dospělého; neznámé vej
     assert.doesNotMatch(plain, /data-unwrap-grown|data-unwrap-where/);
 });
 
-test('obsah: mladý tvor s barvou dospělého, karta s obrázkem a stylem', () => {
+test('obsah: mladý tvor bez prozrazené barvy dospělého, karta s obrázkem a stylem', () => {
     const young = { sp: 'kalous', hatched: true, gn: 20, grown: [], boost: [], col: 'mesicni', name: 'Jiskra', eg: { s: 'ovalne', c: 'hneda' } };
     const html = Ui.revealHtml(h, { kind: 'mlady', c: young, where: 'Je v hnízdě.' });
     assert.match(html, /data-unwrap-what[^>]*>Jiskra</);
-    assert.match(html, /data-unwrap-grown[^>]*>V dospělosti bude mít barvu Měsíční\.</);
+    assert.doesNotMatch(html, /data-unwrap-grown|V dospělosti|Měsíční/);
     assert.match(html, /data-unwrap-where[^>]*>Je v hnízdě\.</);
     clean(html);
     const card = Ui.revealHtml(h, { kind: 'karta', card: { sp: 'sycek', s: 'kronika', c: 'puvodni' }, cardKey: 'k1', where: 'Karta je ve Sbírce karet.' });
@@ -83,5 +84,14 @@ test('ve všech obalech má okno třídu obalu a Hotovo jen jedno', () => {
         clean(shut);
     }
     assert.equal(Ui.hatchText(Nest, null), 'Co se z něj vylíhne, ukáže až líhnutí.');
-    assert.equal(Ui.grownText(Nest, { sp: 'kalous', hatched: true, gn: 999, grown: [], boost: [], col: 'mesicni' }), '', 'dospělý barvu už má, věta jen u předem zvolené');
+    assert.equal(Ui.grownText, undefined, 'věta o barvě dospělého není');
+});
+
+test('barvu dospělého určenou Mudrlantem (presetCol) zná jen logika a okno Mudrlanta pro správce, hráčům ji nic neprozradí', () => {
+    // Přání hráče 14. 12. 2026: barva v dárku (vejce, mladý tvor) je překvapení až v dospělosti, ani Burza a Historie ji neukážou
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const root = path.join(__dirname, '..');
+    const users = fs.readdirSync(root).filter(f => f.endsWith('.js') && /presetCol\(/.test(fs.readFileSync(path.join(root, f), 'utf8')));
+    assert.deepEqual(users.sort(), ['nest-mudrlant-ui.js', 'nest.js']);
 });

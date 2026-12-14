@@ -26,8 +26,8 @@ jsou potřeba. Server je SQL blok 70 (schéma 70, spolu s barvou dospělého z o
 - **Rozbalení** (po Přijmout, u dárku od Mudrlanta i od přítele, a po koupi či vyhrané dražbě balíčku od Mudrlanta na Burze): okno
   přes celou obrazovku v barvách obalu. Dárek se vrtí čím dál víc, mašle povolí, blikne světlo a vyletí konfety v barvách obalu,
   dárek zmizí a ukáže se obsah: balíček věc po věci (peříčka, předměty, vejce, karty, balíčky karet, jako dřív v okně balíčku),
-  vejce se září, větou co se z něj vylíhne (když je druh známý) a barvou v dospělosti (když ji vybral Mudrlant), tvor se jménem,
-  druhem a fází, karta s obrázkem (klepnutím se zvětší). Pod obsahem je, kde dárek je (Karta je ve Sbírce karet. / Vejce je ve skladu
+  vejce se září a větou co se z něj vylíhne (když je druh známý), tvor se jménem, druhem a fází (barvu dospělého neprozradí ani
+  u vejce, ani u mladého tvora, i když ji vybral Mudrlant: je to překvapení až v dospělosti, přání hráče 14. 12. 2026), karta s obrázkem (klepnutím se zvětší). Pod obsahem je, kde dárek je (Karta je ve Sbírce karet. / Vejce je ve skladu
   vajec. / Je v Sovím lese. / Čeká u babičky sovy na volné hnízdo. / Je ve Vánočním krmítku. / Je v hnízdě.), a Hotovo, které vrátí
   Burzu. Dárek od přítele se rozbalí v Obyčejném obalu s nadpisem Dárek a řádkem Od: <jméno> (bez skloňování jako v Dárcích),
   balíček z Burzy s nadpisem Balíček z Burzy je tvůj

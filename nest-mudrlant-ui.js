@@ -83,7 +83,8 @@
             : '');
         const cardStub = (card, tier, cls) => `<span data-mudr-card="${esc(card.s)}" class="hn-mcard hn-tier-${esc(tier)} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md" aria-hidden="true">${img(Nest.owlArt(look(card), 5), 'h-[84%] w-[94%] object-contain')}</span>`;
         const poseText = (o) => { const id = (o && (o.a || o.e)) || ''; const p = POSES.find(([k]) => k === id); return id && p ? ` · ${p[1].toLowerCase()}` : ''; };
-        // Barva dospělého předem zvolená u vejce či mladého tvora (Nest.presetCol): „ · v dospělosti Půlnoční“
+        // Barva dospělého předem zvolená u vejce či mladého tvora (Nest.presetCol): „ · v dospělosti Půlnoční“. Vidí ji jen správce
+        // tady v okně Mudrlanta; hráči ji okno rozbalení, Burza ani Historie neprozradí (překvapení až v dospělosti)
         const grownText = (c) => { const col = Nest.presetCol ? Nest.presetCol(c) : ''; return col ? ` · v dospělosti ${Nest.COLORS[col].name}` : ''; };
         // Náhled: obrázek, co to je a podrobnosti (vzácnost, fáze, barva, karta)
         const previewHtml = (b) => {
