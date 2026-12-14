@@ -73,6 +73,9 @@ const BURZA = {
     'burza-cena': { w: 96, alpha: true, max: 8 }, 'burza-pecet': { w: 160, alpha: true, max: 12 }
 };
 
+// Obaly dárků od Mudrlanta podle příležitosti (docs/OBRAZKY.md oddíl 70, bez zdroje v branding/hnizdo): stejná krabička, 384 × 384,
+// průhledné; jen u dárku, ne v předběžné mezipaměti
+const OBALY = ['mudrlant', 'vanoce', 'novy-rok', 'velikonoce', 'valentyn', 'narozeniny', 'leto', 'slavnostni'].map(id => `darek-${id}`);
 // Rozměry a průhlednost z hlavičky WebP (VP8X s příznakem alfa, VP8L s bitem alfa, VP8 bez průhlednosti); bez závislostí
 const webp = (name) => {
     const b = fs.readFileSync(path.join(OUT, `${name}.webp`));
@@ -101,7 +104,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA)]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
@@ -448,5 +451,16 @@ test('prskavka želvičky: kolem hrotu nejsou statické jiskry, jen tyčinka a z
         }
     } finally {
         await browser.close();
+    }
+});
+
+test('obaly dárků (oddíl 70): osm stejně velkých průhledných obrázků 384 × 384, malé, ne v předběžné mezipaměti', () => {
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    for (const name of OBALY) {
+        const info = webp(name);
+        assert.deepEqual(info.size, [384, 384], `${name}: ${info.size}`);
+        assert.equal(info.alpha, true, `${name}: průhlednost`);
+        assert.ok(info.bytes <= 32 * 1024, `${name}: ${info.bytes} B`);
+        assert.ok(!sw.includes(`${name}.webp`), `${name} není v sw.js`);
     }
 });
