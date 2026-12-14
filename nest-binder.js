@@ -10,10 +10,14 @@
 // Žádné inline styly v HTML (CSP): rozměry přes style.setProperty. Čisté části (rozvržení, HTML) jdou otestovat v Node bez DOMu.
 (function (root, factory) {
     const api = factory(root);
+    // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda (zvětšená karta: Do alba, Karta); jediná kopie jejich tříd je v nest-ui.js.
+    // Album, karty z balíčku a karta v Burze berou tuto podobu z nest-ui.js (withButtons), bez create jsou tlačítka bez tříd
+    api.create = (ctx) => factory(root, ctx);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestBinder = api;
-})(typeof self !== 'undefined' ? self : this, (root) => {
+})(typeof self !== 'undefined' ? self : this, (root, ctx) => {
     'use strict';
+    const { BTN = '', BTN_SOFT = '' } = ctx || {};
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const RATIO = 1512 / 1080;
     // Vzácnosti od Vzácné výš mají v kapse jemný třpyt (pořadí jako nest-cards.js TIERS)
@@ -108,8 +112,8 @@
         </div>
         <div class="hn-zoom-bar flex flex-col gap-2" data-zoom-bar>
             <div class="grid ${openText ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                <button type="button" data-zoom-close data-x-back class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="${esc(back.icon)}" class="h-4 w-4"></i>${esc(back.text)}</button>
-                ${openText ? `<button type="button" data-zoom-open class="btn-3d flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-sm font-black text-white"><i data-lucide="${esc(openIcon)}" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
+                <button type="button" data-zoom-close data-x-back class="${BTN_SOFT}"><i data-lucide="${esc(back.icon)}" class="h-4 w-4"></i>${esc(back.text)}</button>
+                ${openText ? `<button type="button" data-zoom-open class="${BTN}"><i data-lucide="${esc(openIcon)}" class="h-4 w-4"></i>${esc(openText)}</button>` : ''}
             </div>
             ${extra}
         </div>
@@ -412,7 +416,7 @@
                 if (cached) box.innerHTML = `<img src="${esc(cached)}" alt="" class="hn-zoom-low" draggable="false">`;
                 Promise.resolve(opts.big(item, box)).catch(() => {});
             }
-            const focus = zoom.querySelector('[data-zoom-close].btn-3d-light');
+            const focus = zoom.querySelector('button[data-zoom-close]');
             if (focus) focus.focus({ preventScroll: true });
         };
         // ----- Přetahování karet: podržet ~300 ms, pak táhnout (prst i myš). Karty se za prstem posunou (vložit a posunout),

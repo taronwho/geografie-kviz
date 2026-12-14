@@ -4,10 +4,14 @@
 // Bez inline stylů (CSP style-src 'self'): barva vzorku přes data-fx-color (nest-ui.js tint), třpyt a siluety jsou třídy v src/input.css.
 (function (root, factory) {
     const api = factory(root);
+    // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda; jediná kopie jejich tříd je v nest-ui.js (bez create tlačítka bez tříd)
+    api.create = (ctx) => factory(root, ctx);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestAlbum = api;
-})(typeof self !== 'undefined' ? self : this, (root) => {
+})(typeof self !== 'undefined' ? self : this, (root, ctx) => {
     'use strict';
+    // Hlavní a měkké tlačítko Hnízda dodá nest-ui.js přes create(ctx) (formulář alba, Přidat do alba a Vyjmout z alba u vyjmuté karty)
+    const { BTN = '', BTN_SOFT = '' } = ctx || {};
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
     const Binder = typeof module === 'object' && module.exports ? require('./nest-binder.js') : root.MudrlantNestBinder;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -202,8 +206,8 @@
         </fieldset>
         <p data-album-form-note class="min-h-[1.1rem] text-[12.5px] font-semibold text-rose-700 dark:text-rose-400" role="status"></p>
         <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-album-form-back class="btn-3d-light flex min-h-[2.75rem] items-center justify-center rounded-2xl bg-white px-3 text-sm font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100">Zpět</button>
-            <button type="submit" class="btn-3d flex min-h-[2.75rem] items-center justify-center rounded-2xl bg-brand-700 px-3 text-sm font-black text-white">${edit ? 'Uložit' : 'Založit album'}</button>
+            <button type="button" data-album-form-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>
+            <button type="submit" class="${BTN}">${edit ? 'Uložit' : 'Založit album'}</button>
         </div>
     </form>`;
     // Výběr vlastních alb u vyjmuté karty (Přidat do alba): zaškrtnutá alba kartu mají, klepnutí ji přidá nebo vyjme
@@ -222,8 +226,8 @@
     };
     // Řádek tlačítek u vyjmuté karty: Přidat do alba; ve vlastním albu i Vyjmout z alba (karta zůstane ve sbírce)
     const zoomExtraHtml = (custom) => `<div class="grid ${custom ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-        <button type="button" data-zoom-act="add" class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="plus" class="h-4 w-4"></i>Přidat do alba</button>
-        ${custom ? '<button type="button" data-zoom-act="remove" class="btn-3d-light hn-soft flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="minus" class="h-4 w-4"></i>Vyjmout z alba</button>' : ''}
+        <button type="button" data-zoom-act="add" class="${BTN_SOFT}"><i data-lucide="plus" class="h-4 w-4"></i>Přidat do alba</button>
+        ${custom ? `<button type="button" data-zoom-act="remove" class="${BTN_SOFT}"><i data-lucide="minus" class="h-4 w-4"></i>Vyjmout z alba</button>` : ''}
     </div>`;
     return { cardShown, extraShown, sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsTab, albumHtml, albumCards, albumTabs, ALBUM_TABS, collectionCards, collectionHtml, COLLECTION_EMPTY, CUSTOM_EMPTY, cardStyle, GROUP_NAMES, memoryCard,
         orderedCards, defaultKeys, cardsWord, menuHtml, formHtml, pickHtml, zoomExtraHtml };
