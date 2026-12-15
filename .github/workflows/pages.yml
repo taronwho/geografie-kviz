@@ -10,12 +10,14 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   deploy:
+    # Záloha rozdělané práce: commit se značkou [zaloha] v popisu se do vývojové větve jen nahraje, nenasadí (živá aplikace zůstane,
+    # jak byla). Úloha se přeskočí dřív, než vstoupí do skupiny nasazení, takže běžící nasazení nezruší.
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[zaloha]') }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
