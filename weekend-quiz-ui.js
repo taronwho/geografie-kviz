@@ -163,7 +163,7 @@
             const homeState = homeView(now.friday);
             const tile = W.homeTile({ ...homeState, okruh: okruhOf(now.friday, now.topic).label });
             return ctx.specialTile({
-                id: 'weekend-quiz-card', action: 'vikend-open', art: 'vikend', title: 'Víkendový kvíz', text: tile.text, label: tile.label, dot: tile.fresh ? 'data-weekend-new' : '',
+                id: 'weekend-quiz-card', action: 'vikend-open', art: 'vikend', artHtml: tile.artHtml, title: 'Víkendový kvíz', text: tile.text, label: tile.label, dot: tile.fresh ? 'data-weekend-new' : '',
                 attrs: `data-weekend-status="${homeState.status}"`, done: homeState.status === 'done', cta: homeState.status === 'progress' ? 'Hrát dál' : 'Hrát'
             });
         };
@@ -447,7 +447,9 @@
         const isScreen = (screen) => screen === 'vikend' || screen === 'vikend-done';
         const home = () => ctx.renderHome();
 
-        return { homeTile, refresh, flush, afterLogin, open, start, roundReady, lateReset, keepOpen, record, answered, nextLabel, next, retry, runningScore, place, setTab, share, login, isScreen, home };
+        // Běží Víkendový kvíz (jeho řádek je na záložce Dnes): app.js pak nevykreslí pruh tematického víkendu
+        const live = () => Boolean(weekendNow());
+        return { homeTile, live, refresh, flush, afterLogin, open, start, roundReady, lateReset, keepOpen, record, answered, nextLabel, next, retry, runningScore, place, setTab, share, login, isScreen, home };
     };
     return { create };
 });

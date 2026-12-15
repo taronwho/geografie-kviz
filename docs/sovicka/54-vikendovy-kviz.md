@@ -28,6 +28,9 @@ jeden pokus s pořadím hráčů, 10 otázek, XP za dohrání a bez chyby, něco
   `weekendDone` a `weekendPerfect`. Odznaky mají zatím čárovou ikonu (obrázek symbolu se může dokreslit).
 - **Výsledek**: body, správně, čas, mřížka 🟩🟥, sdílení textem („Mudrlant · Víkendový kvíz · Hrady a zámky · 31 bodů · 8/10 …“),
   pořadí víkendu (top 50 a moje místo) a přátel. Řádek na úvodu ukáže okruh, rozehranou otázku, nebo místo v pořadí.
+- **Záložka Dnes**: řádek Víkendového kvízu zastoupí pruh tematického víkendu (dva řádky se stejným obrázkem a „do neděle“ se pletly
+  a ubíraly místo ostatním pruhům). Na obrázku řádku je štítek 2× XP, trénink tématu za 2× XP je na úvodu i ve výsledku kvízu, štítek
+  na dlaždici tématu na záložce Hrát zůstává. V pátek před 18:00 a o víkendu bez kvízu se pruh ukazuje jako dřív.
 - **Server** (`supabase/schema.sql` blok 73, aktualizace `supabase/aktualizace-72-na-73.sql`): tabulka `weekend_quiz_results`
   (hráč, pátek, odpovědi, body, čas, mřížka; hráč čte jen svůj řádek), `weekend_quiz_friday()` (stejné okno jako aplikace, pražský
   čas, jen tematický víkend od 18. 12. 2026), `weekend_quiz_state`, `weekend_quiz_start`, `weekend_quiz_answer` (jen další

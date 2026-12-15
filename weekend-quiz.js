@@ -153,7 +153,8 @@
     const LABEL = 'text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
     const plural = (count, one, few, many) => `${count} ${count === 1 ? one : count >= 2 && count <= 4 ? few : many}`;
 
-    // Řádek mezi Dnešními výzvami (vykreslí app.js specialTile): stav pod názvem, celý v popisku pro čtečku
+    // Řádek mezi Dnešními výzvami (vykreslí app.js specialTile): stav pod názvem, celý v popisku pro čtečku. Řádek zastoupí i pruh
+    // tematického víkendu (app.js ho o víkendu s kvízem nevykreslí): štítek 2× XP na obrázku, trénink tématu je na úvodu i ve výsledku
     const homeTile = ({ status = 'new', answered = 0, summary = null, rank = null, okruh = '' }) => {
         const done = status === 'done' && summary;
         const progress = status === 'progress';
@@ -162,7 +163,8 @@
         const label = done ? `Víkendový kvíz ${okruh}: ${pointsWord(summary.score)} · ${summary.correct}/${QUESTIONS}${rank ? ` · ${rank}. místo` : ''}`
             : progress ? `Víkendový kvíz ${okruh}: rozehráno, otázka ${Math.min(answered + 1, QUESTIONS)} z ${QUESTIONS}`
                 : `Víkendový kvíz: ${okruh}, ${QUESTIONS} otázek pro všechny, pořadí do neděle 24:00`;
-        return { text, label, fresh: !done && !progress };
+        const artHtml = `${art('vikend', 'h-10 w-10 short:h-9 short:w-9 tiny:h-8 tiny:w-8')}<span aria-hidden="true" data-weekend-double class="pointer-events-none absolute -bottom-1 -right-1.5 rounded-md bg-gold-400 px-1 text-[9px] font-black leading-tight text-brand-950 shadow">2× XP</span>`;
+        return { text, label: `${label}. Tematický víkend: 2× XP`, fresh: !done && !progress, artHtml };
     };
 
     // Hlavička úvodu: obrázek víkendu, víkend, okruh

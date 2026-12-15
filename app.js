@@ -3977,8 +3977,10 @@
                 chip: `<button type="button" data-action="streak-rescue" data-chip class="${HOME_CHIP}">${Rewards.freezeArt(CHIP_ART)}<span class="wrap-anywhere">Zachránit sérii</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
             });
         }
+        // O víkendu s Víkendovým kvízem pruh vynechá: jeho řádek mezi Dnešními výzvami má štítek 2× XP a trénink tématu na úvodu
+        // (dva řádky se stejným obrázkem a „do neděle“ by se pletly a ubraly místo ostatním pruhům)
         const weekend = weekendNow();
-        if (weekend) {
+        if (weekend && !(weekendCtl && weekendCtl.live())) {
             const label = escapeHtml(Weekend.bannerLabel(weekend, { topicTitle: (id) => TOPIC_BY_ID[id].title }));
             const attrs = `data-action="weekend-play" data-topic="${escapeHtml(weekend.topic)}" data-weekend-state="${weekend.state}" aria-label="${label}" title="${label}"`;
             items.push({
