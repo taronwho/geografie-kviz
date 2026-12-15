@@ -328,6 +328,26 @@ test('Hnízdo oddíl 24: 86 stylů karty, odhalení, šance a pojistka, styly ka
         });
     }
 
+    // Kartu v dospělosti vybral Mudrlant (dk, oddíl 53): padne vybraný styl a odhalení vypadá jako u losu, nikde nestojí, kdo ji vybral
+    await t.test('Dospělost s kartou od Mudrlanta: vybraný styl, šance jako u losu, bez zmínky o Mudrlantovi', async () => {
+        const state = seeded({ reveal: '' });
+        state.c.tvor = { ...state.c.tvor, sp: 'dracek', eg: { s: 'ovalne-hladke', c: 'kremova' }, name: 'Lískáček', gn: 70 - 20, dk: 'zlato' };
+        const { context, tab, problems } = await open({ state, viewport: { width: 360, height: 640 }, colorScheme: 'light', reducedMotion: 'reduce' });
+        await tab.click('[data-action="nest-open"]');
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal] [data-card-preview][data-style="zlato"]', { timeout: 30000 });
+        await tab.click('#dialog-overlay [data-reveal-flip]');
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
+        await tab.waitForTimeout(1200);
+        const info = await tab.textContent('#dialog-overlay [data-reveal-info]');
+        assert.match(info, /Šance na tuto vzácnost byla \d[\d,]* %/);
+        assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /Mudrlant/);
+        const roll = Nest.parse(await nestState(tab)).c.tvor.kr.r.find(r => r.k === 'd');
+        assert.equal(roll.s, 'zlato');
+        assert.equal(roll.u, 1);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     // Mega vzácná: odhalení s tmou a duhovým výbuchem, karta s živými vrstvami; telefon světle i tmavě, s pohybem i bez
     for (const [viewport, colorScheme, reducedMotion, style] of [[{ width: 360, height: 640 }, 'light', 'no-preference', 'mlhovina'], [{ width: 360, height: 640 }, 'dark', 'reduce', 'zrcadla'], [{ width: 390, height: 780 }, 'light', 'reduce', 'bourka'], [{ width: 390, height: 780 }, 'dark', 'no-preference', 'strom']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme} ${reducedMotion}`;
