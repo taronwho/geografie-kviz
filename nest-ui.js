@@ -1622,7 +1622,7 @@
                 if (g.e && !eggs.some(egg => egg.id === g.e)) parts.push('vzácné vejce');
                 if (g.f) parts.push(`${g.f} peříček`);
                 if (parts.length && !ctx.quiet) {
-                    const title = game === 'kviz' ? 'Denní balíček do Hnízda' : 'Do Hnízda';
+                    const title = game === 'kviz' ? 'Denní balíček do Hnízda' : game === 'vikend' ? 'Víkendový balíček do Hnízda' : 'Do Hnízda';
                     if (!rewardPop(title, g)) { if (deps.showToast) deps.showToast(`${title}: ${parts.join(', ')}`); }
                 }
                 if (eggs.length && deps.showToast && !ctx.celebrate && !ctx.quiet) deps.showToast(eggs.map(egg => `${egg.title}: ${egg.name}`).join(' · '));

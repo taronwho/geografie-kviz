@@ -3202,7 +3202,7 @@
         tourPlayed: 0, reviewed: 0, weeksDone: 0,
         // Kvíz dne (dohrané dny, nejdelší série, bez chyby), Bleskovka a Přežití (rekord, hry, hry s aspoň 10 správnými / 15 přežitými),
         // Ukaž na mapě, Odhadni a Seřaď (zodpovězené, s plnými body nebo do 10 %), sdílené obrázky, otevřené truhly a použité ochrany série
-        quizDone: 0, quizBestStreak: 0, quizPerfect: 0, blitzBest: 0, survivalBest: 0, blitzGames: 0, survivalGames: 0, blitzTen: 0, survivalFifteen: 0,
+        quizDone: 0, quizBestStreak: 0, quizPerfect: 0, weekendDone: 0, weekendPerfect: 0, blitzBest: 0, survivalBest: 0, blitzGames: 0, survivalGames: 0, blitzTen: 0, survivalFifteen: 0,
         mapAnswered: 0, mapExact: 0, estimateAnswered: 0, estimateGood: 0, orderAnswered: 0, orderPerfect: 0, sharedImages: 0, chestsOpened: 0, freezesUsed: 0,
         // Časové souvislosti (time-questions.js): zodpovězené otázky
         timeAnswered: 0,
@@ -3337,6 +3337,11 @@
         [T(3, 'Kvízová trojka'), T(7, 'Kvízový týden', 'kviz-tyden'), T(14, 'Dva kvízové týdny'), T(30, 'Kvízový měsíc'), T(100, 'Sto kvízových dní')]);
     addGroup('kviz-perfekt', 'Kvíz dne bez chyby', 'sparkles', (c) => c.quizPerfect, (g) => g === 1 ? 'Všech 10 otázek Kvízu dne správně.' : `${g}× všech 10 otázek Kvízu dne správně.`,
         [T(1, 'Desítka', 'kviz-perfekt'), T(5, 'Pět dokonalých kvízů'), T(20, 'Kvízový mistr'), T(50, 'Kvízová legenda'), T(100, 'Sto desítek')]);
+    // Víkendový kvíz (weekend-quiz.js): dohrané víkendy a víkendy bez chyby
+    addGroup('vikend-kviz', 'Víkendový kvíz', 'calendar-days', (c) => c.weekendDone, (g) => g === 1 ? 'Dohraj svůj první Víkendový kvíz.' : `Dohraj ${g} Víkendových kvízů.`,
+        [T(1, 'Víkendový kvízař', 'vikend-kviz'), T(5, 'Pět víkendů'), T(10, 'Deset víkendů'), T(25, 'Rok víkendů')]);
+    addGroup('vikend-perfekt', 'Víkendový kvíz bez chyby', 'medal', (c) => c.weekendPerfect, (g) => g === 1 ? 'Všech 10 otázek Víkendového kvízu správně.' : `${g}× všech 10 otázek Víkendového kvízu správně.`,
+        [T(1, 'Víkendový znalec', 'vikend-perfekt'), T(3, 'Tři dokonalé víkendy'), T(10, 'Víkendový mistr')]);
     // Bleskovka a Přežití (modes.js): nejlepší výsledek jedné hry v kterémkoli tématu nebo v Mixu
     addGroup('bleskovka', 'Bleskovka', 'zap', (c) => c.blitzBest, (g) => `V Bleskovce ${g} správných odpovědí za 60 sekund.`,
         [T(8, 'Rozběh'), T(12, 'Rychlík'), T(16, 'Blesk'), T(20, 'Hromovládce'), T(25, 'Rychlost světla')]);

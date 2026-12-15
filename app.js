@@ -156,7 +156,7 @@
     // a druh nabídky a vzácnost karty v hledání Burzy (nest_market_find: t, ks).
     // 71 = Stavba hnízda po šesti krocích: zůstatek na Burze a ve výměnách (nest_market_wallet) zná poloviční klíče stavby lipa|1a až
     // skala|3a (se starší databází je server nezná a materiál za první krok etapy na serveru neodečte).
-    const REQUIRED_SCHEMA = 72;
+    const REQUIRED_SCHEMA = 73;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -7030,11 +7030,11 @@
         snapshotFlush = within(run, SNAPSHOT_WAIT).finally(() => { snapshotFlush = null; });
         return snapshotFlush;
     };
-    // Zamrzlé denní módy (schéma 33): Kvíz dne, Dnešní otázky, Řetězovka, Tajemná otázka a Boss týdne mají semínka dne (DAILY_SEED). Jejich
+    // Zamrzlé denní módy (schéma 33): Kvíz dne, Dnešní otázky, Řetězovka, Tajemná otázka, Boss týdne a Víkendový kvíz mají semínka dne (DAILY_SEED). Jejich
     // uložené otázky čte i host (Social.dailySnapshots), aplikace je stáhne předem jedním dotazem po vykreslení úvodu (prefetchDailySnapshots)
     // a drží v paměti (dailyFrozen: semínko → data, nebo null = server ji nemá). Otázka, kterou server prokazatelně nemá, se pak sestaví
     // a ukáže hned a uloží se na pozadí (settleSnapshot quick) – pozdní odpověď ji případně vymění za tu, kterou mezitím uložil jiný hráč.
-    const DAILY_SEED = /^mudrlant-(?:kviz-dne|dnes|retezovka|tajemna|boss)-/;
+    const DAILY_SEED = /^mudrlant-(?:kviz-dne|dnes|retezovka|tajemna|boss|vikend)-/;
     const DAILY_FROZEN_FRESH = 3 * 60000;
     const dailyFrozen = new Map();
     const knownFrozen = (seed) => { const entry = dailyFrozen.get(seed); return entry && Date.now() - entry.at < DAILY_FROZEN_FRESH ? entry : null; };
@@ -7149,7 +7149,7 @@
     const settleSnapshot = async (seed, local, { quick = false } = {}) => {
         const data = JSON.parse(JSON.stringify(local));
         if (!seed || !snapshotsReady()) return { data, late: null };
-        if (/^mudrlant-(?:dnes|kviz-dne|tajemna|boss)-/.test(seed) && data.textOrigin === 'fallback') return { data, late: null };
+        if (/^mudrlant-(?:dnes|kviz-dne|tajemna|boss|vikend)-/.test(seed) && data.textOrigin === 'fallback') return { data, late: null };
         const claim = Social.claimQuestion(seed, data).then(stored => ({ stored }), error => ({ error }));
         if (DAILY_SEED.test(seed)) claim.then(outcome => { if (outcome && outcome.stored) rememberFrozen(seed, outcome.stored); });
         const settled = await within(claim, quick ? 0 : SNAPSHOT_WAIT);
