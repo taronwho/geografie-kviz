@@ -136,6 +136,7 @@
     const nextIndex = DailyQuiz.nextIndex;
     const unsentAttempt = DailyQuiz.unsentAttempt;
     const retryDelay = DailyQuiz.retryDelay;
+    const bitsOf = DailyQuiz.bitsOf;
     // Rozsah víkendu pro nadpis: „18.–20. 12.“, přes konec měsíce „30. 4.–2. 5.“
     const rangeOf = (friday) => {
         if (!isDay(friday)) return '';
@@ -268,7 +269,7 @@
     return {
         QUESTIONS, MAX_POINTS, DIFFICULTY, FIRST, MIN_KNOWN, COMPLETE_XP, PERFECT_XP, KEY, ORDER,
         active, roundOf, okruhOf, seedFor, questionSeed, knownCounts, planFor, xpFor, shareText, rangeOf,
-        parseState, rollover, newAttempt, attemptSummary, nextIndex, unsentAttempt, retryDelay,
+        parseState, rollover, newAttempt, attemptSummary, nextIndex, unsentAttempt, retryDelay, bitsOf,
         homeTile, introHtml, rankingHtml, resultHtml
     };
 });
