@@ -152,6 +152,10 @@ test('vykreslení: dlaždice, úvod, pořadí a výsledek bez inline stylů a be
     const fresh = W.homeTile({ status: 'new', okruh: 'Hrady a zámky' });
     assert.equal(fresh.text, 'Hrady a zámky · do neděle');
     assert.equal(fresh.fresh, true);
+    // Řádek zastoupí pruh tematického víkendu: štítek 2× XP na obrázku (jen pro oko), v popisku pro čtečku
+    assert.match(fresh.artHtml, /icons\/topics\/vikend\.webp/);
+    assert.match(fresh.artHtml, /aria-hidden="true" data-weekend-double[^>]*>2× XP</);
+    assert.match(fresh.label, /Tematický víkend: 2× XP$/);
     assert.equal(W.homeTile({ status: 'progress', answered: 3, okruh: 'Hrady a zámky' }).text, 'Otázka 4/10');
     const summary = { answered: 10, correct: 8, score: 27, time_ms: 95000, bitmap: 0b1011111101 };
     assert.equal(W.homeTile({ status: 'done', summary, rank: 3, okruh: 'Hrady a zámky' }).text, '3. místo · 8/10');
@@ -232,5 +236,7 @@ test('weekend-quiz.js a weekend-quiz-ui.js jsou zapojené: index.html, service w
     assert.ok(pos('weekend.js') < pos('weekend-quiz.js') && pos('daily-quiz.js') < pos('weekend-quiz.js'), 'po weekend.js a daily-quiz.js');
     assert.ok(pos('weekend-quiz.js') < pos('weekend-quiz-ui.js') && pos('weekend-quiz-ui.js') < pos('app.js'), 'ovladač před app.js');
     assert.match(read('app.js'), /const REQUIRED_SCHEMA = 73;/);
+    // O víkendu s kvízem app.js pruh tematického víkendu nevykreslí (zastoupí ho řádek kvízu)
+    assert.match(read('app.js'), /if \(weekend && !\(weekendCtl && weekendCtl\.live\(\)\)\) \{/);
     assert.match(read('supabase/schema.sql'), /schema_version\(\) returns integer\s+language sql immutable as \$\$ select 73 \$\$/);
 });

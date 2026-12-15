@@ -183,6 +183,10 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         const { context, tab, log } = await setup(browser, { 'mudrlant.variant': 'typed' }, { viewport: { width: 360, height: 640 } });
         assert.equal(await tab.getAttribute('#weekend-quiz-card', 'data-weekend-status'), 'new');
         assert.match(await compact(tab, '#weekend-quiz-card'), /Víkendový kvíz Hrady a zámky · do neděle/);
+        // Řádek zastoupí pruh tematického víkendu: štítek 2× XP na obrázku, pruh ani čip víkendu na záložce Dnes nejsou
+        assert.equal(await tab.locator('#weekend-quiz-card [data-weekend-double]').count(), 1);
+        assert.match(await tab.getAttribute('#weekend-quiz-card', 'aria-label'), /Tematický víkend: 2× XP$/);
+        assert.equal(await tab.locator('#weekend-banner, #weekend-chip, #dnes-extras [data-action="weekend-play"]').count(), 0, 'bez pruhu tematického víkendu');
         await fitsScreen(tab, 'úvod s řádkem Víkendového kvízu (360×640)');
         await tab.click('#weekend-quiz-card');
         await tab.waitForSelector('#weekend-intro');
@@ -317,6 +321,8 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         for (const now of ['2026-12-16T10:00:00Z', '2026-12-18T16:00:00Z', '2026-12-26T10:00:00Z']) {
             const { context, tab, log } = await setup(browser, {}, { now, wait: '[data-special-tile]' });
             assert.equal(await tab.$('#weekend-quiz-card'), null, now);
+            // V pátek před 18:00 zůstává pruh tematického víkendu („dnes od 18:00“), řádek kvízu ho zastoupí až od začátku víkendu
+            if (now === '2026-12-18T16:00:00Z') assert.equal(await tab.locator('#dnes-extras [data-action="weekend-play"][data-weekend-state="soon"]').count(), 1, 'pruh před začátkem víkendu');
             assert.deepEqual(log.errors, []);
             await context.close();
         }
