@@ -327,6 +327,8 @@ language sql immutable set search_path = public as $$
         'kviz-dne', 'kviz-dne-10', 'kviz-dne-50', 'kviz-dne-100', 'kviz-dne-365',
         'kviz-serie-3', 'kviz-tyden', 'kviz-serie-14', 'kviz-serie-30', 'kviz-serie-100',
         'kviz-perfekt', 'kviz-perfekt-5', 'kviz-perfekt-20', 'kviz-perfekt-50', 'kviz-perfekt-100',
+        -- Schéma 73: Víkendový kvíz
+        'vikend-kviz', 'vikend-kviz-5', 'vikend-kviz-10', 'vikend-kviz-25', 'vikend-perfekt', 'vikend-perfekt-3', 'vikend-perfekt-10',
         'bleskovka-8', 'bleskovka-12', 'bleskovka-16', 'bleskovka-20', 'bleskovka-25',
         'preziti-10', 'preziti-20', 'preziti-35', 'preziti-50', 'preziti-75',
         'mapa-5', 'mapa-25', 'mapa-100', 'mapa-250', 'mapa-500', 'odhad-5', 'odhad-25', 'odhad-100', 'odhad-250', 'odhad-500',
@@ -1676,7 +1678,9 @@ begin
         -- Dárky od Mudrlanta (schéma 60): přijaté i nepřijaté, bez správce, který je poslal
         'hnizdo_od_mudrlanta', coalesce((select jsonb_agg(to_jsonb(a) - 'admin_id' order by a.created_at) from public.nest_admin_grants a where a.to_id = uid), '[]'::jsonb),
         -- Výměna čehokoliv s přáteli (schéma 69): nabídky odeslané i přijaté
-        'hnizdo_vymeny_cehokoliv', coalesce((select jsonb_agg(to_jsonb(s) order by s.created_at) from public.nest_swaps s where s.from_id = uid or s.to_id = uid), '[]'::jsonb)
+        'hnizdo_vymeny_cehokoliv', coalesce((select jsonb_agg(to_jsonb(s) order by s.created_at) from public.nest_swaps s where s.from_id = uid or s.to_id = uid), '[]'::jsonb),
+        -- Víkendový kvíz (schéma 73, tabulka na konci souboru): moje výsledky po víkendech (pátek)
+        'vikendovy_kviz', coalesce((select jsonb_agg(to_jsonb(w) order by w.friday) from public.weekend_quiz_results w where w.user_id = uid), '[]'::jsonb)
     ) into result;
     return result;
 end;
@@ -7808,6 +7812,8 @@ language sql immutable set search_path = public as $$
         ('kviz-dne', array['kviz-dne', 'kviz-dne-10', 'kviz-dne-50', 'kviz-dne-100', 'kviz-dne-365']),
         ('kviz-serie', array['kviz-serie-3', 'kviz-tyden', 'kviz-serie-14', 'kviz-serie-30', 'kviz-serie-100']),
         ('kviz-perfekt', array['kviz-perfekt', 'kviz-perfekt-5', 'kviz-perfekt-20', 'kviz-perfekt-50', 'kviz-perfekt-100']),
+        ('vikend-kviz', array['vikend-kviz', 'vikend-kviz-5', 'vikend-kviz-10', 'vikend-kviz-25']),
+        ('vikend-perfekt', array['vikend-perfekt', 'vikend-perfekt-3', 'vikend-perfekt-10']),
         ('bleskovka', array['bleskovka-8', 'bleskovka-12', 'bleskovka-16', 'bleskovka-20', 'bleskovka-25']),
         ('preziti', array['preziti-10', 'preziti-20', 'preziti-35', 'preziti-50', 'preziti-75']),
         ('mapa', array['mapa-5', 'mapa-25', 'mapa-100', 'mapa-250', 'mapa-500']),
@@ -14402,6 +14408,307 @@ revoke all on function public.nest_market_wallet(uuid) from public, anon, authen
 -- stejně jako barvu dospělého (blok 70). Jiná data ani funkce se nemění. Jde spustit opakovaně.
 -- ===== 72: Karta v dospělosti od Mudrlanta — KONEC BLOKU =====
 
+-- ===== 73: Víkendový kvíz (docs/sovicka/54-vikendovy-kviz.md) — ZAČÁTEK BLOKU =====
+-- O tematickém víkendu (weekend.js: každý druhý víkend od pátku 2. 1. 2026, od pátku 18:00 do neděle 24:00 pražského času; první
+-- Víkendový kvíz 18. 12. 2026) deset otázek z užšího okruhu tématu víkendu, stejných pro všechny, jeden pokus a pořadí víkendu.
+-- Postup jako Kvíz dne (blok 7): řádek pokusu vznikne jen jednou, každá odpověď se hned uloží, čas měří server, pořadí: víc bodů,
+-- při shodě kratší čas. Po konci víkendu se nedohraný pokus počítá, jak stál. Tabulku hráč jen čte (svůj řádek), zapisují funkce níže.
+-- Otázky víkendu (semínka mudrlant-vikend-<pátek>:otazka:<0–9>) jsou zamrzlé jako u denních módů (blok 33): uložit je jde jen během
+-- jejich víkendu, číst je může každý. Jde spustit opakovaně.
+create table if not exists public.weekend_quiz_results (
+    user_id uuid not null references public.profiles (id) on delete cascade,
+    friday date not null,
+    answered smallint not null default 0,
+    correct smallint not null default 0,
+    score smallint not null default 0,
+    time_ms integer not null default 0,
+    -- bit i = otázka i zodpovězená správně (sdílená mřížka 🟩🟥)
+    bitmap integer not null default 0,
+    -- volání start/answer o tomto víkendu (limit proti zahlcení)
+    calls smallint not null default 0,
+    started_at timestamptz not null default now(),
+    last_at timestamptz not null default now(),
+    finished_at timestamptz,
+    primary key (user_id, friday)
+);
+alter table public.weekend_quiz_results drop constraint if exists weekend_quiz_results_values;
+alter table public.weekend_quiz_results add constraint weekend_quiz_results_values check (
+    extract(isodow from friday) = 5
+    and answered between 0 and 10 and correct between 0 and answered and score between correct and 4 * correct
+    and time_ms between 0 and 3000000 and bitmap >= 0 and bitmap < (1 << answered::integer)
+    and correct = length(replace((bitmap::bit(10))::text, '0', ''))
+    and calls between 0 and 1000 and (finished_at is null) = (answered < 10));
+create index if not exists weekend_quiz_results_rank on public.weekend_quiz_results (friday, score desc, time_ms);
+alter table public.weekend_quiz_results enable row level security;
+drop policy if exists "víkendový kvíz: vlastní řádky" on public.weekend_quiz_results;
+create policy "víkendový kvíz: vlastní řádky" on public.weekend_quiz_results for select to authenticated using (user_id = auth.uid());
+revoke all on public.weekend_quiz_results from anon, authenticated;
+grant select on public.weekend_quiz_results to authenticated;
+
+-- Pátek běžícího víkendu s Víkendovým kvízem (pražský čas), jinak null: pátek od 18:00, sobota, neděle; jen tematický víkend (sudý
+-- týden od 2. 1. 2026, jako weekend.js) od 18. 12. 2026. mudrlant.test_now používají jen testy (z API ho klient nastavit nemůže).
+create or replace function public.weekend_quiz_friday() returns date
+language plpgsql stable set search_path = public as $$
+declare
+    t timestamp := coalesce(nullif(current_setting('mudrlant.test_now', true), '')::timestamptz, now()) at time zone 'Europe/Prague';
+    dow integer := extract(isodow from t)::integer;
+    f date;
+begin
+    if dow = 5 and extract(hour from t) >= 18 then f := t::date;
+    elsif dow = 6 then f := t::date - 1;
+    elsif dow = 7 then f := t::date - 2;
+    else return null;
+    end if;
+    if f < date '2026-12-18' or ((f - date '2026-01-02') / 7) % 2 <> 0 then return null; end if;
+    return f;
+end;
+$$;
+-- Stav pokusu jako JSON pro aplikaci (r bez řádku = ještě nezačatý; f null = víkend s kvízem neběží)
+create or replace function public.weekend_quiz_json(r public.weekend_quiz_results, f date) returns jsonb
+language sql stable set search_path = public as $$
+    select jsonb_build_object('friday', f, 'started', r.user_id is not null, 'answered', coalesce(r.answered, 0), 'correct', coalesce(r.correct, 0),
+        'score', coalesce(r.score, 0), 'time_ms', coalesce(r.time_ms, 0), 'bitmap', coalesce(r.bitmap, 0), 'finished', r.finished_at is not null)
+$$;
+
+-- Stav přihlášeného hráče o běžícím víkendu (nic nezakládá)
+create or replace function public.weekend_quiz_state() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); f date := public.weekend_quiz_friday(); r public.weekend_quiz_results;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if f is not null then select * into r from public.weekend_quiz_results where user_id = uid and friday = f; end if;
+    return public.weekend_quiz_json(r, f);
+end;
+$$;
+
+-- Začátek (nebo pokračování) pokusu: řádek vznikne jen jednou, čas začátku určuje server. Nejvýš 40 volání start/answer za víkend.
+create or replace function public.weekend_quiz_start() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); f date := public.weekend_quiz_friday(); r public.weekend_quiz_results;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if f is null then raise exception 'Víkendový kvíz teď neběží.' using errcode = '22023'; end if;
+    insert into public.weekend_quiz_results (user_id, friday) values (uid, f) on conflict (user_id, friday) do nothing;
+    select * into r from public.weekend_quiz_results where user_id = uid and friday = f for update;
+    if r.calls >= 40 then raise exception 'Příliš mnoho pokusů o uložení Víkendového kvízu.' using errcode = '22023'; end if;
+    update public.weekend_quiz_results set calls = calls + 1 where user_id = uid and friday = f returning * into r;
+    return public.weekend_quiz_json(r, f);
+end;
+$$;
+
+-- Odpověď na otázku idx (od 0); for_friday = víkend, pro který aplikace otázky losovala (po konci víkendu už neplatí).
+-- Stejná odpověď poslaná znovu (ztracená odpověď serveru) nic nezmění; jinou odpověď na zodpovězenou otázku server odmítne.
+create or replace function public.weekend_quiz_answer(for_friday date, idx integer, is_correct boolean, points integer, ms integer) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); f date := public.weekend_quiz_friday(); r public.weekend_quiz_results; gap bigint; counted integer;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if f is null or for_friday is distinct from f then raise exception 'Tenhle Víkendový kvíz už skončil.' using errcode = '22023'; end if;
+    if idx is null or idx < 0 or idx > 9 or is_correct is null or points is null or ms is null then raise exception 'Neplatná odpověď.' using errcode = '22023'; end if;
+    if (is_correct and (points < 1 or points > 4)) or (not is_correct and points <> 0) then raise exception 'Neplatné body.' using errcode = '22023'; end if;
+    select * into r from public.weekend_quiz_results where user_id = uid and friday = f for update;
+    if r.user_id is null then raise exception 'Víkendový kvíz nejdřív začni.' using errcode = '22023'; end if;
+    if r.calls >= 40 then raise exception 'Příliš mnoho pokusů o uložení Víkendového kvízu.' using errcode = '22023'; end if;
+    if idx < r.answered then
+        if ((r.bitmap >> idx) & 1 = 1) = is_correct then
+            update public.weekend_quiz_results set calls = calls + 1 where user_id = uid and friday = f returning * into r;
+            return public.weekend_quiz_json(r, f);
+        end if;
+        raise exception 'Na tuhle otázku už odpověď máš.' using errcode = '22023';
+    end if;
+    if idx > r.answered then raise exception 'Nejdřív se musí uložit předchozí otázka.' using errcode = '22023'; end if;
+    if ms < 500 then raise exception 'Odpověď přišla příliš rychle.' using errcode = '22023'; end if;
+    -- čas na otázku: aspoň to, co uplynulo od předchozí odpovědi (bez 15 s na načtení), nejvýš 5 minut
+    gap := floor(extract(epoch from (now() - r.last_at)) * 1000)::bigint;
+    counted := least(greatest(ms::bigint, gap - 15000), 300000)::integer;
+    update public.weekend_quiz_results set
+        answered = answered + 1,
+        correct = correct + (case when is_correct then 1 else 0 end),
+        score = score + points,
+        time_ms = time_ms + counted,
+        bitmap = bitmap | (case when is_correct then 1 << idx else 0 end),
+        last_at = now(),
+        calls = calls + 1,
+        finished_at = case when answered + 1 = 10 then now() end
+    where user_id = uid and friday = f
+    returning * into r;
+    return public.weekend_quiz_json(r, f);
+end;
+$$;
+
+-- Pokusy, které se o víkendu f počítají do pořadí: dohrané, a po konci víkendu i nedohrané (jak stály)
+create or replace function public.weekend_quiz_counted(f date) returns setof public.weekend_quiz_results
+language sql stable set search_path = public as $$
+    select r.* from public.weekend_quiz_results r
+    where r.friday = f and r.answered > 0 and (r.finished_at is not null or f is distinct from public.weekend_quiz_friday())
+$$;
+-- Víkend pořadí: for_friday null = běžící; jen pátek s Víkendovým kvízem, který už začal (od 18. 12. 2026)
+create or replace function public.weekend_quiz_board_friday(for_friday date) returns date
+language plpgsql stable set search_path = public as $$
+declare f date := coalesce(for_friday, public.weekend_quiz_friday()); t timestamptz := coalesce(nullif(current_setting('mudrlant.test_now', true), '')::timestamptz, now());
+begin
+    if f is null then raise exception 'Víkendový kvíz teď není.' using errcode = '22023'; end if;
+    if extract(isodow from f) <> 5 or f < date '2026-12-18' or ((f - date '2026-01-02') / 7) % 2 <> 0
+        or (f + time '18:00') at time zone 'Europe/Prague' > t then
+        raise exception 'Pořadí tohohle víkendu není.' using errcode = '22023';
+    end if;
+    return f;
+end;
+$$;
+
+-- Pořadí víkendu: top N (výchozí 50, nejvýš 100) a moje místo. Jen veřejné údaje profilu.
+create or replace function public.weekend_quiz_board(for_friday date default null, top_n integer default 50) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); f date; n integer := least(greatest(coalesce(top_n, 50), 1), 100); result jsonb;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    f := public.weekend_quiz_board_friday(for_friday);
+    with ranked as (
+        select c.user_id, c.score, c.correct, c.time_ms, c.bitmap, c.answered,
+            (rank() over (order by c.score desc, c.time_ms))::integer as place,
+            (row_number() over (order by c.score desc, c.time_ms, c.finished_at nulls last, c.user_id))::integer as pos
+        from public.weekend_quiz_counted(f) c
+    )
+    select jsonb_build_object(
+        'friday', f,
+        'total', (select count(*) from ranked),
+        'top', coalesce((select jsonb_agg(jsonb_build_object('rank', k.place, 'id', p.id, 'display_name', p.display_name, 'avatar', p.avatar, 'color', p.color,
+                'frame', p.frame, 'title_pref', p.title_pref, 'owl', p.owl, 'prestige', p.prestige, 'score', k.score, 'correct', k.correct, 'time_ms', k.time_ms, 'me', k.user_id = uid) order by k.pos)
+            from ranked k join public.profiles p on p.id = k.user_id where k.pos <= n), '[]'::jsonb),
+        'me', (select jsonb_build_object('rank', k.place, 'score', k.score, 'correct', k.correct, 'time_ms', k.time_ms, 'bitmap', k.bitmap, 'answered', k.answered)
+            from ranked k where k.user_id = uid)
+    ) into result;
+    return result;
+end;
+$$;
+
+-- Pořadí mezi přáteli (přijatá přátelství oběma směry) a mnou; friends = počet přátel (aplikace pozná „nemáš přátele“ od „ještě nehráli“)
+create or replace function public.weekend_quiz_friends(for_friday date default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); f date; result jsonb;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    f := public.weekend_quiz_board_friday(for_friday);
+    with circle as (
+        select case when fr.user_id = uid then fr.friend_id else fr.user_id end as id
+        from public.friendships fr where fr.status = 'accepted' and uid in (fr.user_id, fr.friend_id)
+    ), ranked as (
+        select c.user_id, c.score, c.correct, c.time_ms,
+            (rank() over (order by c.score desc, c.time_ms))::integer as place,
+            (row_number() over (order by c.score desc, c.time_ms, c.finished_at nulls last, c.user_id))::integer as pos
+        from public.weekend_quiz_counted(f) c where c.user_id = uid or c.user_id in (select id from circle)
+    )
+    select jsonb_build_object(
+        'friday', f,
+        'friends', (select count(*) from circle),
+        'rows', coalesce((select jsonb_agg(jsonb_build_object('rank', k.place, 'id', p.id, 'display_name', p.display_name, 'avatar', p.avatar, 'color', p.color,
+                'frame', p.frame, 'title_pref', p.title_pref, 'owl', p.owl, 'prestige', p.prestige, 'score', k.score, 'correct', k.correct, 'time_ms', k.time_ms, 'me', k.user_id = uid) order by k.pos)
+            from ranked k join public.profiles p on p.id = k.user_id where k.pos <= 200), '[]'::jsonb)
+    ) into result;
+    return result;
+end;
+$$;
+
+-- Zamrzlé otázky (blok 33): semínka Víkendového kvízu jdou uložit jen během jejich víkendu, číst je může každý
+create or replace function public.daily_snapshot_seed_ok(s text) returns boolean
+language plpgsql stable set search_path = public as $$
+declare
+    today date := public.daily_quiz_today();
+    m text[];
+    d date;
+begin
+    if s is null then return false; end if;
+    m := regexp_match(s, '^mudrlant-(?:dnes-([0-9]{4}-[0-9]{2}-[0-9]{2}):[a-z]{2,20}|retezovka-([0-9]{4}-[0-9]{2}-[0-9]{2})|tajemna-([0-9]{4}-[0-9]{2}-[0-9]{2}))$');
+    if m is not null then
+        begin d := coalesce(m[1], m[2], m[3])::date; exception when others then return false; end;
+        return d in (today, today - 1);
+    end if;
+    m := regexp_match(s, '^mudrlant-boss-([0-9]{4}-[0-9]{2}-[0-9]{2})-([1-3]):otazka:([0-9])$');
+    if m is not null then
+        begin d := m[1]::date; exception when others then return false; end;
+        return extract(isodow from d) = 1 and d in (date_trunc('week', today)::date, date_trunc('week', today)::date - 7);
+    end if;
+    m := regexp_match(s, '^mudrlant-vikend-([0-9]{4}-[0-9]{2}-[0-9]{2}):otazka:([0-9])$');
+    if m is not null then
+        begin d := m[1]::date; exception when others then return false; end;
+        return coalesce(d = public.weekend_quiz_friday(), false);
+    end if;
+    return false;
+end;
+$$;
+create or replace function public.daily_snapshot_public(s text) returns boolean
+language sql immutable set search_path = public as $$
+    select s ~ '^mudrlant-(?:kviz-dne-[0-9]{4}-[0-9]{2}-[0-9]{2}:otazka:[0-9]|dnes-[0-9]{4}-[0-9]{2}-[0-9]{2}:[a-z]{2,20}|retezovka-[0-9]{4}-[0-9]{2}-[0-9]{2}|tajemna-[0-9]{4}-[0-9]{2}-[0-9]{2}|boss-[0-9]{4}-[0-9]{2}-[0-9]{2}-[1-3]:otazka:[0-9]|vikend-[0-9]{4}-[0-9]{2}-[0-9]{2}:otazka:[0-9])$'
+$$;
+
+-- Jako v bloku 33, navíc semínka Víkendového kvízu (daily_snapshot_seed_ok)
+create or replace function public.question_snapshot_claim(seed text, data jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+    uid uuid := auth.uid();
+    s text := question_snapshot_claim.seed;
+    payload jsonb := question_snapshot_claim.data;
+    today date := public.daily_quiz_today();
+    m text[];
+    d date;
+    allowed boolean := false;
+    stored jsonb;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if s is null or char_length(s) not between 1 and 200 or s !~ '^[A-Za-z0-9._:-]+$' then raise exception 'Neplatné semínko otázky.' using errcode = '22023'; end if;
+    if payload is null or jsonb_typeof(payload) <> 'object' then raise exception 'Neplatná otázka.' using errcode = '22023'; end if;
+    if octet_length(payload::text) > 150000 then raise exception 'Otázka je příliš velká.' using errcode = '22023'; end if;
+    select q.data into stored from public.question_snapshots q where q.seed = s;
+    if stored is not null then return stored; end if;
+    -- Kvíz dne: jen dnešek a včerejšek (pokus začatý před půlnocí se dohrává po ní)
+    m := regexp_match(s, '^mudrlant-kviz-dne-([0-9]{4}-[0-9]{2}-[0-9]{2}):otazka:([0-9])$');
+    if m is not null then
+        begin d := m[1]::date; exception when others then d := null; end;
+        if d is null or d not in (today, today - 1) then raise exception 'Otázky Kvízu dne jde uložit jen za dnešek.' using errcode = '22023'; end if;
+        allowed := true;
+    end if;
+    -- Denní módy (schéma 33): Dnešní otázky, Řetězovka, Tajemná otázka (dnešek a včerejšek), Boss týdne (tento a minulý týden)
+    -- a Víkendový kvíz (blok 73: jen během svého víkendu)
+    if not allowed and s ~ '^mudrlant-(dnes|retezovka|tajemna|boss|vikend)-' then
+        if not public.daily_snapshot_seed_ok(s) then raise exception 'Otázky denních módů jde uložit jen za dnešek.' using errcode = '22023'; end if;
+        allowed := true;
+    end if;
+    -- Zápas turnaje: jen hráč zápasu v tom kole
+    if not allowed then
+        m := regexp_match(s, '^(.+)-r([0-9]{1,2}):([0-9]{1,2})$');
+        if m is not null and m[3]::integer < 20 then
+            allowed := exists (select 1 from public.tournaments t join public.tournament_matches mm on mm.tournament_id = t.id
+                where t.seed = m[1] and mm.round = m[2]::integer and uid in (mm.p1, mm.p2));
+        end if;
+    end if;
+    -- Výzva: nejstarší výzva s tímhle semínkem, kterou hráč smí hrát (jako pravidlo zápisu výsledku), a pořadí v rozsahu jejích otázek
+    if not allowed then
+        m := regexp_match(s, '^(.+):([0-9]{1,2})$');
+        if m is not null then
+            select (c.invited_id is null or uid in (c.invited_id, c.creator_id)) and m[2]::integer < c.count into allowed
+            from public.challenges c where c.seed = m[1] order by c.created_at, c.id limit 1;
+            allowed := coalesce(allowed, false);
+        end if;
+    end if;
+    if not allowed then raise exception 'Tuhle otázku uložit nejde.' using errcode = '42501'; end if;
+    if (select count(*) from public.question_snapshots q where q.created_by = uid and q.created_at > now() - interval '1 hour') >= 400 then
+        raise exception 'Příliš mnoho nových otázek, zkus to za chvíli.' using errcode = '22023';
+    end if;
+    insert into public.question_snapshots (seed, data, created_by) values (s, payload, uid) on conflict on constraint question_snapshots_pkey do nothing;
+    select q.data into stored from public.question_snapshots q where q.seed = s;
+    return stored;
+end;
+$$;
+
+-- Pomocné funkce jen interně; hráč volá jen stav, start, odpověď, pořadí a přátele (anon nic); uložené otázky čte i anon (blok 33)
+revoke all on function public.weekend_quiz_friday(), public.weekend_quiz_json(public.weekend_quiz_results, date), public.weekend_quiz_counted(date),
+    public.weekend_quiz_board_friday(date), public.daily_snapshot_seed_ok(text), public.daily_snapshot_public(text) from public, anon, authenticated;
+revoke all on function public.weekend_quiz_state(), public.weekend_quiz_start(), public.weekend_quiz_answer(date, integer, boolean, integer, integer),
+    public.weekend_quiz_board(date, integer), public.weekend_quiz_friends(date), public.question_snapshot_claim(text, jsonb) from public, anon;
+grant execute on function public.weekend_quiz_state(), public.weekend_quiz_start(), public.weekend_quiz_answer(date, integer, boolean, integer, integer),
+    public.weekend_quiz_board(date, integer), public.weekend_quiz_friends(date), public.question_snapshot_claim(text, jsonb) to authenticated;
+-- ===== 73: Víkendový kvíz — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -14437,7 +14744,10 @@ revoke all on function public.nest_market_wallet(uuid) from public, anon, authen
 -- 71: stavba hnízda po šesti krocích: zůstatek nest_market_wallet odečte i poloviční klíče stavby (lipa|1a až skala|3a), jen když
 --     chybí hraniční klíč jejich etapy.
 -- 72: karta v dospělosti u vejce a mladého tvora od Mudrlanta (nest_admin_item: dk = styl karty, kterou tvor dostane, až dospěje).
+-- 73: Víkendový kvíz o tematickém víkendu (weekend_quiz_results; weekend_quiz_state/start/answer/board/friends; odznaky vikend-kviz
+--     a vikend-perfekt; zamrzlé otázky mudrlant-vikend-<pátek>:otazka:<i> v daily_snapshot_seed_ok, daily_snapshot_public
+--     a question_snapshot_claim; export_my_data má i 'vikendovy_kviz').
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 72 $$;
+language sql immutable as $$ select 73 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
