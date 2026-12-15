@@ -187,9 +187,9 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         await tab.click('#weekend-quiz-card');
         await tab.waitForSelector('#weekend-intro');
         const intro = await compact(tab, '#weekend-intro');
-        assert.match(intro, /Víkendový kvíz · Víkend architektury · 18\.–20\. 12\./);
+        assert.match(intro, /Víkend architektury · 18\.–20\. 12\./);
         assert.equal(await compact(tab, '#weekend-intro [data-weekend-okruh]'), 'Hrady a zámky');
-        assert.match(intro, /Stejných 10 otázek pro všechny, hrát jde do neděle 24:00/);
+        assert.match(intro, /Stejných 10 otázek pro všechny, do neděle 24:00/);
         assert.match(intro, /Hraješ bez přihlášení/);
         assert.match(intro, /Trénink: Architektura · 2× XP/);
         assert.match(await compact(tab, '#status-text'), /Víkendový kvíz · 18\.–20\. 12\./);

@@ -159,7 +159,7 @@ test('vykreslení: dlaždice, úvod, pořadí a výsledek bez inline stylů a be
     const intro = W.introHtml({ friday: '2026-12-18', title: 'Víkend architektury', okruh: 'Hrady a zámky', topic: 'architektura', topicTitle: 'Architektura', guest: true });
     assert.match(intro, /id="weekend-intro"/);
     assert.match(intro, /data-weekend-okruh/);
-    assert.match(intro, /Víkendový kvíz · Víkend architektury · 18\.–20\. 12\./);
+    assert.match(intro, /Víkend architektury · 18\.–20\. 12\./);
     assert.match(intro, /data-action="vikend-start"/);
     assert.match(intro, /Začít kvíz/);
     assert.match(intro, /data-weekend-guest/);

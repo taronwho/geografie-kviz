@@ -169,7 +169,7 @@
     const head = ({ friday, title, okruh }, inner) => `
                 <div class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
                     ${art('vikend', 'mx-auto h-14 w-14 short:h-10 short:w-10')}
-                    <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">Víkendový kvíz · ${esc(title)} · ${esc(rangeOf(friday))}</p>
+                    <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">${esc(title)} · ${esc(rangeOf(friday))}</p>
                     <h1 data-weekend-okruh class="mt-0.5 text-2xl font-black leading-tight max-[389px]:text-xl">${esc(okruh)}</h1>
                     ${inner}
                 </div>`;
@@ -177,15 +177,15 @@
     // Úvod: okruh, pravidla, odměny a Začít / Pokračovat; pod tím trénink celého tématu s dvojnásobkem XP
     const introHtml = ({ friday, title, okruh, topic, topicTitle = '', answered = 0, open = false, guest = false, offline = false }) => {
         const resume = answered > 0 || open;
-        const rule = (icon, text) => `<li class="flex items-start gap-2.5 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70"><i data-lucide="${icon}" class="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</span></li>`;
+        const rule = (icon, text) => `<li class="flex items-start gap-2.5 rounded-2xl bg-white px-3 py-2 short:py-1.5 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70"><i data-lucide="${icon}" class="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</span></li>`;
         return `
             <div id="weekend-intro" class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-4 short:gap-2 short:p-3 dark:bg-slate-900">
-                ${head({ friday, title, okruh }, `<p class="mt-0.5 text-[13px] font-bold text-white/90">Stejných ${QUESTIONS} otázek pro všechny, hrát jde do neděle 24:00</p>`)}
+                ${head({ friday, title, okruh }, `<p class="mt-0.5 text-[13px] font-bold text-white/90 short:text-[12px]">Stejných ${QUESTIONS} otázek pro všechny, do neděle 24:00</p>`)}
                 <ul class="flex flex-col gap-1.5">
-                    ${rule('target', `Všech ${QUESTIONS} otázek je z jednoho užšího okruhu tématu víkendu, od snadnějších po těžší.`)}
+                    ${rule('target', `Otázky jsou jen z tohoto okruhu tématu víkendu, od snadnějších po těžší.`)}
                     ${rule('trophy', 'Pořadí rozhodují body (nápověda bod ubere), při shodě rychlejší čas.')}
                     ${rule('timer', 'Jeden pokus za víkend. Když kvíz přerušíš, dokončíš ho později, čas ale běží dál.')}
-                    ${rule('award', `Za odpovědi dvojnásobek XP, za dohrání ${COMPLETE_XP} XP a bez chyby dalších ${PERFECT_XP} XP. K tomu balíček do Hnízda a odznaky.`)}
+                    ${rule('award', `XP: 2× za odpovědi, ${COMPLETE_XP} za dohrání, ${PERFECT_XP} navíc bez chyby. Balíček do Hnízda a odznaky.`)}
                 </ul>
                 ${guest ? '<p data-weekend-guest class="rounded-2xl bg-gold-50 px-3 py-2 text-[12px] font-bold leading-snug text-gold-800 ring-1 ring-gold-200 dark:bg-gold-950/40 dark:text-gold-200 dark:ring-gold-800/60">Hraješ bez přihlášení: výsledek můžeš sdílet, do pořadí se ale nezapíše.</p>' : ''}
                 ${offline ? '<p class="rounded-2xl bg-slate-100 px-3 py-2 text-[12px] font-bold leading-snug text-slate-600 dark:bg-slate-800 dark:text-slate-300">Pořadí teď není dostupné. Výsledek se uloží v zařízení a odešle, až to půjde.</p>' : ''}
