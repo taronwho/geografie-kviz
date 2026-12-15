@@ -16,8 +16,8 @@ tvor dostane, až dospěje.
   dokud karta dospělosti (los `d` či `g`) nepadla. Sloučení dvou zařízení vezme `dk` z kteréhokoli z nich. `Nest.presetCard(c)`
   vrátí vybraný styl (i ze surového obsahu dárku), jinak ''.
 - **Dospělost** (`nest-karty.js rollCard`): místo losu `d` (nebo dodatečného `g`, když tvor dospěl dřív na jiném zařízení) padne
-  vybraná karta `{ k, d, s, t, u: 1 }`, nasadí se a `dk` zmizí. Hráč ji odhalí otočením jako každou kartu, místo šance okno řekne
-  „Tuhle kartu vybral Mudrlant.“ Tichá zpráva pro první karty po vydání (`revealCards`) ji nikdy nespolkne. Druhý los za milník
+  vybraná karta `{ k, d, s, t, u: 1 }`, nasadí se a `dk` zmizí. Hráč ji odhalí otočením jako každou kartu. Odhalení vypadá stejně
+  jako u losu (šance té vzácnosti), že ji vybral Mudrlant, nikde nestojí (přání hráče 15. 12. 2026). Tichá zpráva pro první karty po vydání (`revealCards`) ji nikdy nespolkne. Druhý los za milník
   zůstává náhodný.
 - **Pojistka losů** (`Cards.pityOf`): karta s `u: 1` není los, do pojistky ani do počtu losů se nepočítá (luxusní karta od
   Mudrlanta nezkrátí čekání na Vzácnou). `Cards.clean` příznak `u` nechá.
