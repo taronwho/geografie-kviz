@@ -132,9 +132,9 @@ test('roundWeakness: výměna kvůli chudému popisu dá přednost otázce s lep
     assert.equal(core.roundWeakness(null), 4);
 });
 
-test('app.js: trénink otázku bez opory vymění a nevezme horší náhradu; Dnešní otázky, výzva a Kvíz dne ji nemění', () => {
+test('app.js: trénink otázku bez opory vymění a nevezme horší náhradu; Dnešní otázky, výzva, Kvíz dne a Víkendový kvíz ji nemění', () => {
     const source = readSource('app.js');
-    assert.match(source, /const swapsThin = !picked\.stable && mode !== 'challenge' && mode !== 'quiz';/);
+    assert.match(source, /const swapsThin = !picked\.stable && mode !== 'challenge' && mode !== 'quiz' && mode !== 'vikend';/);
     assert.match(source, /if \(roundWeakness\(candidate\) >= weak\) continue;/);
     assert.match(source, /legacySupport: String\(options\.day \|\| \(\(options\.mode \|\| mode\) === 'challenge' \? getDayKey\(\) : SUPPORT_FROM\)\) < SUPPORT_FROM/);
     assert.doesNotMatch(source, /data\.thin && /, 'výměna se řídí oporou (roundWeakness), ne jen příznakem thin');

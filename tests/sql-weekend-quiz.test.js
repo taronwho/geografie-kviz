@@ -200,7 +200,7 @@ test('SQL: Víkendový kvíz', { skip: !available && 'PostgreSQL není dostupný
 
     await t.test('odznaky, export dat a smazání účtu', () => {
         const ids = Core.BADGES.filter(badge => badge.id.startsWith('vikend-')).map(badge => badge.id);
-        assert.equal(ids.length, 7);
+        assert.equal(ids.length, 10);
         assert.equal(q(`select count(*) from unnest(badge_catalog()) b where b = any (array['${ids.join("', '")}'])`), String(ids.length));
         for (const group of ['vikend-kviz', 'vikend-perfekt']) {
             const tiers = Core.BADGE_GROUPS.find(entry => entry.id === group).badges.map(badge => badge.id);

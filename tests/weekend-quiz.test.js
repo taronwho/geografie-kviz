@@ -214,7 +214,7 @@ test('odznaky: Víkendový kvízař a Víkendový znalec podle počítadel weeke
     assert.equal(Core.EMPTY_COUNTERS.weekendDone, 0);
     assert.equal(Core.EMPTY_COUNTERS.weekendPerfect, 0);
     const ids = new Set(Core.BADGES.map(badge => badge.id));
-    for (const id of ['vikend-kviz', 'vikend-kviz-5', 'vikend-kviz-10', 'vikend-kviz-25', 'vikend-perfekt', 'vikend-perfekt-3', 'vikend-perfekt-10']) assert.ok(ids.has(id), id);
+    for (const id of ['vikend-kviz', 'vikend-kviz-5', 'vikend-kviz-10', 'vikend-kviz-25', 'vikend-kviz-50', 'vikend-perfekt', 'vikend-perfekt-3', 'vikend-perfekt-5', 'vikend-perfekt-10', 'vikend-perfekt-25']) assert.ok(ids.has(id), id);
     const schema = read('supabase/schema.sql');
     for (const id of ids) if (id.startsWith('vikend-')) assert.match(schema, new RegExp(`'${id}'`), `${id} v badge_catalog`);
 });

@@ -24,7 +24,7 @@ jeden pokus s pořadím hráčů, 10 otázek, XP za dohrání a bez chyby, něco
 - **Odměny**: za odpovědi XP jako jinde (o víkendu tématu dvojnásobek), za dohrání 40 XP a bez chyby dalších 40 XP, jednou za víkend
   a zařízení. **Víkendový balíček do Hnízda** (`Nest.reward(..., 'vikend', { friday, perfect })`, klíč `vikend|<pátek>`): 5 peříček,
   běžná věc, větvičky a kus materiálu na stavbu; bez chyby jistě lepší věc (jinak s šancí 15 %), mimo denní strop lepších věcí.
-  **Odznaky** Víkendový kvízař (1, 5, 10, 25 dohraných víkendů) a Víkendový znalec (1, 3, 10 víkendů bez chyby), počítadla
+  **Odznaky** Víkendový kvízař (1, 5, 10, 25, 50 dohraných víkendů) a Víkendový znalec (1, 3, 5, 10, 25 víkendů bez chyby), počítadla
   `weekendDone` a `weekendPerfect`. Odznaky mají zatím čárovou ikonu (obrázek symbolu se může dokreslit).
 - **Výsledek**: body, správně, čas, mřížka 🟩🟥, sdílení textem („Mudrlant · Víkendový kvíz · Hrady a zámky · 31 bodů · 8/10 …“),
   pořadí víkendu (top 50 a moje místo) a přátel. Řádek na úvodu ukáže okruh, rozehranou otázku, nebo místo v pořadí.
