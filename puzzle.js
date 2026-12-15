@@ -655,8 +655,10 @@
             const xpText = left > 0
                 ? `Za složení ${SIZE_XP[4]}–${SIZE_XP[16]} XP, za tip +${GUESS_XP} XP · dnes ještě až ${left} XP`
                 : `Dnešní strop ${DAILY_XP_CAP} XP je vyčerpaný – sbírka roste dál.`;
+            // Překreslení už otevřeného úvodu (dopočítané počty sbírky) nezopakuje náběh: úvod by znovu poskočil a na chvíli přetekl
+            const again = Boolean(deps.appContent.querySelector(':scope > #puzzle-intro'));
             deps.appContent.innerHTML = `
-                <div id="puzzle-intro" data-puzzle-phase="intro" class="fade-in flex min-h-full w-full flex-col gap-3 bg-slate-50 p-4 short:gap-2 short:p-3 dark:bg-slate-900">
+                <div id="puzzle-intro" data-puzzle-phase="intro" class="${again ? '' : 'fade-in '}flex min-h-full w-full flex-col gap-3 bg-slate-50 p-4 short:gap-2 short:p-3 dark:bg-slate-900">
                     <div class="flex items-center gap-3">
                         ${badge('h-14 w-14 short:h-12 short:w-12', 'h-7 w-7', deps.uiArt)}
                         <div class="min-w-0">
