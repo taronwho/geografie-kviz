@@ -136,14 +136,16 @@ test('Hnízdo oddíl 43: k čemu je věc v Zásobě, posilovače v Tržnici', { 
             assert.match(await tab.textContent('#dialog-overlay [data-zasoba-text]'), /Na kostru nového hnízda\./);
             assert.equal(await tab.$('#dialog-overlay [data-zasoba-act]'), null);
             await tab.click('#dialog-overlay [data-zasoba-back]');
-            // Lékárnička: Použít přepne na záložku Léky pod scénou
+            // Lékárnička u vejce: bez akce (vejce neonemocní, záložku Léky nemá, oddíl 51)
             await tab.click('#dialog-overlay [data-zasoba-item="lekarnicka"]');
             await tab.waitForSelector('#dialog-overlay [data-zasoba-detail="lekarnicka"]');
             assert.match(await tab.textContent('#dialog-overlay [data-zasoba-detail]'), /Vzácná věc[\s\S]*V Tržnici za[\s\S]*80[\s\S]*Vyléčí jakoukoli nemoc\./);
-            assert.equal((await tab.textContent('#dialog-overlay [data-zasoba-act]')).trim(), 'Použít');
-            await tab.click('#dialog-overlay [data-zasoba-act]');
+            assert.equal(await tab.$('#dialog-overlay [data-zasoba-act]'), null);
+            assert.equal(await tab.$('[data-action="nest-tab"][data-tab="leky"]'), null);
+            await tab.click('#dialog-overlay [data-zasoba-back]');
+            await tab.waitForSelector('#dialog-overlay [data-zasoba]');
+            await tab.click('#dialog-overlay [data-dialog-head] [data-close]');
             await closed(tab);
-            await tab.waitForSelector('[data-nest-inv][data-tab="leky"]');
             // Teplý kámen: Dát posilovač rovnou, druhý dnes už ne
             const s0 = await nestState(tab);
             await openZasoba(tab);

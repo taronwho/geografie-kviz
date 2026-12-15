@@ -91,9 +91,11 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
     return { context, tab, problems };
 };
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
-// Okno se vejde bez posouvání, nic nepřesahuje do stran, stránka se neposouvá
+// Okno se vejde bez posouvání, nic nepřesahuje do stran, stránka se neposouvá.
+// Měří se až s načteným písmem: dokud se písmo nahrává, náhradní písmo okno na chvíli prodlouží (o 6 px)
 const assertFits = async (tab, label) => {
     const fit = await tab.evaluate(async () => {
+        await document.fonts.ready;
         await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
         const main = document.getElementById('app-content');
         const overlay = document.getElementById('dialog-overlay');

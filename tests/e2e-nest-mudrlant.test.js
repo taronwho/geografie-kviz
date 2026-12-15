@@ -352,7 +352,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal(lastCall(db, 'dev_nest_grant').body.p_payload.c.col, rare);
             await tab.click('#dialog-overlay [data-mudr-kind="tvor"]');
             assert.equal(await tab.$('#mudr-ac'), null, 'dospělý má svou barvu');
-            // Vejce bez druhu barvu dospělého nemá; super vejce podle tvaru ano, přes celou šířku
+            // Vejce bez druhu barvu dospělého nemá; super vejce podle tvaru ano, v řádku s kartou v dospělosti
             await tab.click('#dialog-overlay [data-mudr-kind="egg"]');
             await tab.selectOption('#mudr-s', 'ovalne-kropenate');
             await tab.selectOption('#mudr-sp', '');
@@ -362,14 +362,38 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.selectOption('#mudr-s', 'supinate');
             await tab.selectOption('#mudr-ac', 'pulnocni');
             await tab.waitForFunction(() => /vylíhne se Dráček · v dospělosti Půlnoční/.test((document.querySelector('#dialog-overlay [data-mudr-preview="egg"]') || {}).textContent || ''));
-            assert.ok(await tab.$eval('#mudr-ac', el => el.classList.contains('col-span-2')));
+            assert.equal(await tab.$eval('#mudr-ac', el => el.classList.contains('col-span-2')), false);
             assert.match(await tab.textContent('#mudr-ac option:checked'), /^V dospělosti: Půlnoční$/);
             await assertFits(tab, `${label}: Dárek, vejce s barvou dospělého`);
             await noDots(tab, `${label}: Dárek, vejce s barvou dospělého`);
             await shot(tab, `barva-vejce-${sfx}`);
             await sendMore();
             const ge = lastCall(db, 'dev_nest_grant').body;
-            assert.deepEqual([ge.p_kind, ge.p_payload.c.sp, ge.p_payload.c.col], ['egg', 'dracek', 'pulnocni']);
+            assert.deepEqual([ge.p_kind, ge.p_payload.c.sp, ge.p_payload.c.col, 'dk' in ge.p_payload.c], ['egg', 'dracek', 'pulnocni', false]);
+            // Karta v dospělosti (schéma 72): u vejce vedle barvy dospělého (v půlce řádku jen „Karta: …“), u mladého přes celou šířku;
+            // první náhodná (nic se nezapíše), pak všechny styly karet tvorů
+            assert.deepEqual(await tab.$$eval('#mudr-dk option', els => els.map(el => el.value)), ['', ...Nest.Cards.TIERS.flatMap(tier => Nest.Cards.stylesIn(tier.id))]);
+            assert.equal(await tab.inputValue('#mudr-dk'), '');
+            assert.equal(await tab.getAttribute('#mudr-dk', 'aria-label'), 'Karta v dospělosti');
+            assert.equal(await tab.$eval('#mudr-dk', el => el.classList.contains('col-span-2')), false);
+            await tab.selectOption('#mudr-dk', 'zlato');
+            await tab.waitForFunction(() => /v dospělosti Půlnoční, karta \S/.test((document.querySelector('#dialog-overlay [data-mudr-preview="egg"]') || {}).textContent || ''));
+            assert.match(await tab.textContent('#mudr-dk option:checked'), /^Karta: \S/);
+            await assertFits(tab, `${label}: Dárek, vejce s kartou v dospělosti`);
+            await noDots(tab, `${label}: Dárek, vejce s kartou v dospělosti`);
+            await shot(tab, `karta-dospelost-vejce-${sfx}`);
+            await sendMore();
+            assert.equal(lastCall(db, 'dev_nest_grant').body.p_payload.c.dk, 'zlato');
+            // Mladý ji má taky (vedle Karty tvora), dospělý ne
+            await tab.click('#dialog-overlay [data-mudr-kind="mlady"]');
+            assert.equal(await tab.inputValue('#mudr-dk'), 'zlato');
+            assert.ok(await tab.$eval('#mudr-dk', el => el.classList.contains('col-span-2')));
+            assert.match(await tab.textContent('#mudr-dk option:checked'), /^Karta v dospělosti: \S/);
+            await assertFits(tab, `${label}: Dárek, mladý s kartou v dospělosti`);
+            await tab.click('#dialog-overlay [data-mudr-kind="tvor"]');
+            assert.equal(await tab.$('#mudr-dk'), null, 'dospělý kartu má');
+            await tab.click('#dialog-overlay [data-mudr-kind="egg"]');
+            await tab.selectOption('#mudr-dk', '');
             await tab.click('#dialog-overlay [data-mudr-kind="karta"]');
             await tab.waitForSelector('#dialog-overlay [data-mudr-preview="karta"] [data-mudr-card]');
             await assertFits(tab, `${label}: Dárek, karta`);
@@ -401,6 +425,17 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector('#dialog-overlay [data-mudrlant="market"] [data-mudr-preview="karta"] [data-kn-open][data-kn-marked="nahled"]');
             await assertFits(tab, `${label}: Burza, karta`);
             await tab.click('#dialog-overlay [data-mudr-kind="egg"]');
+            // Vejce s druhem, barvou dospělého i kartou v dospělosti (tři řádky polí) se na Burze vejde
+            const was = { s: await tab.inputValue('#mudr-s'), sp: await tab.$('#mudr-sp') ? await tab.inputValue('#mudr-sp') : null };
+            await tab.selectOption('#mudr-s', 'ovalne-kropenate');
+            await tab.selectOption('#mudr-sp', 'kalous');
+            await tab.selectOption('#mudr-dk', 'zlato');
+            assert.ok(await tab.$('#mudr-ac'));
+            assert.ok(await tab.$eval('#mudr-dk', el => el.classList.contains('col-span-2')));
+            await assertFits(tab, `${label}: Burza, vejce s kartou v dospělosti`);
+            await tab.selectOption('#mudr-dk', '');
+            if (was.sp !== null) await tab.selectOption('#mudr-sp', was.sp);
+            await tab.selectOption('#mudr-s', was.s);
             // Pevná cena od Mudrlanta platí bez časového omezení: místo hodin Neomezeně
             assert.equal(await tab.getAttribute('#dialog-overlay [data-mudr-mode="fixed"]', 'aria-pressed'), 'true');
             assert.equal((await tab.textContent('#dialog-overlay [data-mudr-forever]')).trim(), 'Neomezeně');
@@ -875,6 +910,8 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-box-tab="e"]');
             await tab.waitForSelector('#dialog-overlay [data-box-add-row="egg"] [data-box-add-egg]');
             assert.ok(await tab.$('#dialog-overlay [data-box-chosen-hint="egg"]'), 'bez vajec nápověda');
+            // Vejce v Balíčku kartu v dospělosti nemá (záložka by se na 360×640 nevešla); vybraná u dárku Vejce do Balíčku nepřejde
+            assert.equal(await tab.$('#mudr-dk'), null);
             await tab.selectOption('#mudr-ec', 'zelena');
             await tab.click('#dialog-overlay [data-box-add-egg]');
             await tab.selectOption('#mudr-ec', 'modra');
@@ -917,7 +954,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForFunction(() => /Posláno: balíček \(2 vejce, 1 karta, 3 balíčky karet a 25 peříček\)/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
             const g = lastCall(db, 'dev_nest_grant').body;
             assert.deepEqual([g.p_kind, g.p_payload.v, g.p_payload.b.f, g.p_payload.b.i], ['balicek', 2, 25, undefined]);
-            assert.deepEqual(g.p_payload.b.e.map(e => e.eg.c), ['zelena', 'modra']);
+            assert.deepEqual(g.p_payload.b.e.map(e => [e.eg.c, 'dk' in e]), [['zelena', false], ['modra', false]]);
             assert.deepEqual(g.p_payload.b.k.map(k => [k.sp, k.s]), [['kalous', 'zlato']]);
             assert.deepEqual(g.p_payload.b.p, ['zlata', 'zlata', 'serie']);
             assert.ok(Nest.boxOf(g.p_payload), 'obsah projde kontrolou');
@@ -931,6 +968,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             for (const bt of ['i', 'e', 'k', 'p']) {
                 await tab.click(`#dialog-overlay [data-box-tab="${bt}"]`);
                 await tab.waitForSelector(`#dialog-overlay [data-box-tab="${bt}"][aria-pressed="true"]`);
+                await shot(tab, `burza-balicek-${bt}-${sfx}`);
                 await assertFits(tab, `${label}: Burza, balíček věcí, záložka ${bt}`);
             }
             await tab.click('#dialog-overlay [data-mudr-kind="pack"]');

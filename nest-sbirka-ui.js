@@ -800,8 +800,9 @@
             if (luxKey && !lux) return false;
             if ((kind ? !ev : !view) || !data || !Card || (!demo && !kind && !lux && !view.unseen.length)) return false;
             const roll = demo ? { k: kind || 'd', d: today(), s: demo, t: Nest.Cards.tierOf(demo) } : lux ? { k: 'x', d: lux.d, s: lux.s, t: 'luxus' } : kind ? ev.roll : view.unseen[0];
-            const chance = lux ? 0 : kind ? ev.chance : Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '')[Nest.Cards.tierIndex(roll.t)];
-            const note = !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : 'Luxusní karta z balíčku karet.';
+            // Kartu v dospělosti mohl vybrat Mudrlant (roll.u, blok 72): bez šance, jen poznámka
+            const chance = lux || roll.u ? 0 : kind ? ev.chance : Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '')[Nest.Cards.tierIndex(roll.t)];
+            const note = roll.u ? 'Tuhle kartu vybral Mudrlant.' : !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : 'Luxusní karta z balíčku karet.';
             const see = (st) => (lux ? Nest.seeLux(st, id, luxKey) : kind ? Nest.seeExtra(st, id, kind) : Nest.seeCards(st, id));
             dropUrls();
             if (opts.intro) { const seen = see(state); if (seen.ok) save(seen.state); }
@@ -850,7 +851,8 @@
                 const c = state.c[id];
                 const first = c.kr && c.kr.r && c.kr.r[0];
                 const unseen = c.kr ? Nest.Cards.unseen(c.kr) : [];
-                return unseen.length && first.k === 'g' && unseen.every(r => r.d === first.d && (r.k === 'g' || r.k === 'm'));
+                // Kartu vybranou Mudrlantem (u, blok 72) hráč vždy odhalí otočením
+                return unseen.length && first.k === 'g' && unseen.every(r => r.d === first.d && (r.k === 'g' || r.k === 'm') && !r.u);
             });
             if (quiet.length) {
                 for (const id of quiet) { const r = Nest.seeCards(state, id); if (r.ok) state = r.state; }

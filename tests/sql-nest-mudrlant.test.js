@@ -846,6 +846,37 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         denied(as(id(6), `select nest_grown_col('{}')`), /permission denied/);
     });
 
+    await t.test('karta v dospělosti u vejce a mladého tvora (blok 72): každý styl karty tvora, dospělý ne, neznámý styl ne', () => {
+        const need = /const REQUIRED_SCHEMA = (\d+);/.exec(require('node:fs').readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1];
+        assert.ok(Number(need) >= 72, 'karta v dospělosti je od schématu 72');
+        // Skládačka z okna Od Mudrlanta: všechny styly karet tvorů u vejce (i bez druhu) a mladého
+        for (const dk of Cards.STYLE_IDS) {
+            const e = item('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', ec: 'modra', dk }, today).payload);
+            assert.deepEqual([e.error, e.payload.c.dk], [undefined, dk], `${dk} vejce`);
+            const y = item('mlady', Nest.mudrlantBuild({ kind: 'mlady', sp: 'kalous', phase: 3, dk, card: 'les' }, today).payload);
+            assert.deepEqual([y.error, y.payload.c.dk, y.payload.c.card], [undefined, dk, 'les'], `${dk} mladý`);
+            assert.equal(Nest.giftCreature(y.payload, true).dk, dk, 'aplikace kartu přijme');
+        }
+        // Dospělý kartu v dospělosti nedostane (kartu už má), neznámý styl ani styl karty vejce ne
+        const adult = Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'puvodni' }, today).payload;
+        assert.match(item('tvor', { ...adult, c: { ...adult.c, dk: 'zlato' } }).error, /jen vejci a mladému tvorovi/);
+        const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', ec: 'modra' }, today).payload;
+        assert.match(item('egg', { ...egg, c: { ...egg.c, dk: 'nic' } }).error, /Neznámý styl karty v dospělosti/);
+        const eggStyle = Cards.EGG_STYLE_IDS.find(s => !Cards.isCardStyle(s));
+        assert.match(item('egg', { ...egg, c: { ...egg.c, dk: eggStyle } }).error, /Neznámý styl karty v dospělosti/);
+        assert.match(item('egg', { ...egg, c: { ...egg.c, dk: 5 } }).error || '', /./, 'jiný typ než text ne');
+        // Server ji přijme i u vejce v balíčku (každé vejce ověří nest_admin_item jako dárek vejce); okno Mudrlanta ji u Balíčku nenabízí
+        const boxed = Nest.boxBuild({ e: [Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', ec: 'modra', dk: 'zlato' }, today).payload.c] });
+        assert.equal(JSON.parse(q(`select nest_admin_box(${lit(boxed.payload)})`)).payload.b.e[0].dk, 'zlato');
+        const badBox = { v: 2, b: { e: [{ ...boxed.payload.b.e[0], dk: 'nic' }] } };
+        assert.match(JSON.parse(q(`select nest_admin_box(${lit(badBox)})`)).error, /Neznámý styl karty v dospělosti/);
+        // Dárek s kartou v dospělosti dojde a v aplikaci ji vejce nese
+        const sent = json(grant(id(1), id(2), 'egg', Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', ec: 'kremova', dk: 'zlato' }, today).payload));
+        const row = inbox(id(2)).in.find(g => g.id === sent.id);
+        assert.equal(Nest.presetCard(Nest.giftRowView(row).c), 'zlato');
+        assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${sent.id}')`)).status, 'cancelled');
+    });
+
     await t.test('vzhled dárku (blok 70): seznam obalů jako nest-obaly.js, obal u dárku a ve schránce, neznámý obal server odmítne', () => {
         assert.deepEqual(JSON.parse(q('select to_jsonb(nest_admin_wraps())')), Nest.WRAP_IDS);
         // Starší aplikace (4 parametry): Obyčejný obal

@@ -1,5 +1,6 @@
 // Hnízdo: data problémů pro upozornění ze serveru (nest-upozorneni.js, docs/sovicka/38-upozorneni.md). Upozornění jen při problému:
-// kdy by tvor doma (hnízdo i Vánoční krmítko, vejce i mládě) bez další péče onemocněl a kdy by mu hrozil odlet (den předem),
+// kdy by mládě doma (hnízdo i Vánoční krmítko) bez další péče onemocnělo (vejce neonemocní, oddíl 51) a kdy by tvoru i vejci hrozil odlet
+// nebo vychladnutí (den předem),
 // spočítané skutečným enginem; dny hlídání se přeskočí, péče data posune, bez problému pole up chybí. Uložení do účtu přes bonus-sync.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -47,12 +48,13 @@ const checkEngine = (state, id, list) => {
     }
 };
 
-test('vejce bez péče: rýma 5. den a vychladnutí den předem (13. den), jméno se neposílá', () => {
+test('vejce bez péče: neonemocní, jen vychladnutí den předem (13. den), jméno se neposílá', () => {
     const s = fresh();
     const list = Nest.alerts(s, D0);
-    assert.deepEqual(list, [{ d: at(5), k: 'sick', n: '', g: 'e' }, { d: at(13), k: 'away', n: '', g: 'e' }]);
+    assert.deepEqual(list, [{ d: at(13), k: 'away', n: '', g: 'e' }]);
     checkEngine(s, 'e-prvni', list);
-    // Dnešek se nepočítá a nemocnému vejci stačí upozornění na vychladnutí
+    assert.equal(Nest.sickList(Nest.settle(s, at(12)).state.c['e-prvni']).length, 0, 'vejce neonemocní');
+    // Dnešek se nepočítá
     assert.deepEqual(Nest.alerts(s, at(5)), [{ d: at(13), k: 'away', n: '', g: 'e' }]);
     assert.deepEqual(Nest.alerts(s, at(13)), [], 'den upozornění: hráč má aplikaci otevřenou a problém vidí');
     assert.deepEqual(Nest.alerts(s, at(14)), [], 'vejce vychladlo, doma nikdo není');
@@ -105,16 +107,16 @@ test('Vánoční krmítko: hýlek má vlastní data, nejvýš jedno upozornění
     s = Nest.hatch(Nest.devPhase(s, X0, 'ready', 102, 'krmitko').state, X0, 'Hýlek', 103, 'krmitko').state;
     const kid = Nest.krmitkoId(s);
     assert.equal(s.c[kid].w, 'krmitko');
-    // Vejce v hnízdě i hýlek v krmítku stejné dny: jedno upozornění denně
+    // Vejce v hnízdě i hýlek v krmítku: nemoc jen u hýlka (vejce neonemocní), vychladnutí i odlet týž den = jedno upozornění
     const both = Nest.alerts(s, X0);
-    assert.deepEqual(both.map(item => [item.d, item.k, item.n]), [[Nest.addDays(X0, 5), 'sick', ''], [Nest.addDays(X0, 13), 'away', '']]);
+    assert.deepEqual(both.map(item => [item.d, item.k, item.n]), [[Nest.addDays(X0, 5), 'sick', 'Hýlek'], [Nest.addDays(X0, 13), 'away', '']]);
     // Po péči o vejce v hnízdě zbudou dny hýlka
     let t = give(s, { decka: 1 }, 'test|decka|x', X0);
     t = Nest.care(t, Nest.addDays(X0, 2), 'teplo', 'decka', 104).state;
     const list = Nest.alerts(t, Nest.addDays(X0, 2));
     const g = Nest.isMasc(s.c[kid]) ? 'm' : 'f';
     assert.deepEqual(list.filter(item => item.n === 'Hýlek'), [{ d: Nest.addDays(X0, 5), k: 'sick', n: 'Hýlek', g }, { d: Nest.addDays(X0, 13), k: 'away', n: 'Hýlek', g }]);
-    assert.deepEqual(list.filter(item => item.n === ''), [{ d: Nest.addDays(X0, 7), k: 'sick', n: '', g: 'e' }, { d: Nest.addDays(X0, 15), k: 'away', n: '', g: 'e' }]);
+    assert.deepEqual(list.filter(item => item.n === ''), [{ d: Nest.addDays(X0, 15), k: 'away', n: '', g: 'e' }]);
     checkEngine(t, kid, list.filter(item => item.n === 'Hýlek'));
     // Odlet má přednost před nemocí téhož dne: nové vejce v hnízdě by onemocnělo v den, kdy hýlkovi hrozí odlet
     let u = Nest.devEmpty(s, X0, 105).state;
@@ -122,10 +124,10 @@ test('Vánoční krmítko: hýlek má vlastní data, nejvýš jedno upozornění
     assert.deepEqual(Nest.alerts(u, Nest.addDays(X0, 8)), [{ d: Nest.addDays(X0, 13), k: 'away', n: 'Hýlek', g }, { d: Nest.addDays(X0, 21), k: 'away', n: '', g: 'e' }]);
 });
 
-test('super vzácné vejce nevychladne (uklidí se do skladu): jen nemoc', () => {
+test('super vzácné vejce nevychladne (uklidí se do skladu) ani neonemocní: žádné upozornění', () => {
     let s = Nest.devEmpty(fresh(), D0, 5).state;
     s = Nest.devEgg(s, D0, { s: 'ohnive' }, 200).state;
-    assert.deepEqual(Nest.alerts(s, D0), [{ d: at(5), k: 'sick', n: '', g: 'e' }]);
+    assert.deepEqual(Nest.alerts(s, D0), []);
 });
 
 test('zúžená kopie stavu dá stejné dny jako celý stav (les, sklad a sbírka nevadí)', () => {

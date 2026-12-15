@@ -12058,7 +12058,8 @@ $$;
 -- Tvor, vejce nebo karta od správce: { kind, cls, sp, payload } nebo { error } (česká věta pro správce). Ověří vše, co určuje, co
 -- hráč dostane: tvar a barvu vejce, hotový druh (u super vejce jeho druh), dny (got, hatched, grown, boost: nejpozději dnes), růst
 -- (dospělý aspoň práh dospělosti, bez gn se doplní; mladý pod prahem; vejce bez růstu), barvu tvora (col jen barva druhu; u vejce
--- a mladého tvora barva, kterou dostane v dospělosti, blok 70, vejce jen se známým druhem), jméno, styly karet (card, kr, ke) a pózu. Neznámé vlastnosti odmítne; vlastnosti, které podrobně čistí aplikace
+-- a mladého tvora barva, kterou dostane v dospělosti, blok 70, vejce jen se známým druhem), jméno, styly karet (card, kr, ke; u vejce
+-- a mladého tvora i dk = karta, kterou dostane v dospělosti, blok 72) a pózu. Neznámé vlastnosti odmítne; vlastnosti, které podrobně čistí aplikace
 -- (cleanCreature), hlídá jen typem. Odebere údaje o darech, burze, péči a místě (dr, od, gk, kd, tz, mk, st, pet, at, pe, peAt, end…,
 -- ps, w; vejce a dospělý i done, sick, cured; karta tvora i kr.b, kr.g) a doplní místo: vejce sklad, dospělý les, mladý hnízdo.
 create or replace function public.nest_admin_item(p_kind text, p_payload jsonb) returns jsonb
@@ -12104,12 +12105,12 @@ begin
     end if;
     select string_agg(x, ', ' order by x) into bad from jsonb_object_keys(c) x where x <> all (array['eg', 'sp', 'got', 'hatched', 'st', 'grown',
         'gn', 'boost', 'done', 'sick', 'cured', 'name', 'nameAt', 'pet', 'w', 'at', 'adult', 'end', 'endDay', 'endCare', 'pe', 'peAt', 'tr', 'col',
-        'ps', 'fv', 'ln', 'sk', 'sb', 'skd', 'pk', 'kp', 'ob', 'lt', 'zn', 'no', 'card', 'kr', 'ke', 'mw', 'mwd', 'bal', 'dr', 'od', 'gk', 'kd', 'tz', 'mk']);
+        'ps', 'fv', 'ln', 'sk', 'sb', 'skd', 'pk', 'kp', 'ob', 'lt', 'zn', 'no', 'card', 'kr', 'ke', 'mw', 'mwd', 'bal', 'dr', 'od', 'gk', 'kd', 'tz', 'mk', 'dk']);
     if bad is not null then return jsonb_build_object('error', format('Tvor nezná vlastnost: %s.', bad)); end if;
     select string_agg(e.key, ', ' order by e.key) into bad from jsonb_each(c) e where
         (e.key in ('eg', 'done', 'sick', 'cured', 'tr', 'fv', 'ln', 'sk', 'sb', 'pk', 'kp', 'lt', 'kr', 'ke') and jsonb_typeof(e.value) <> 'object')
         or (e.key in ('grown', 'boost', 'ob') and jsonb_typeof(e.value) <> 'array')
-        or (e.key in ('sp', 'got', 'hatched', 'name', 'adult', 'col', 'card', 'zn', 'no', 'skd', 'mwd') and jsonb_typeof(e.value) <> 'string')
+        or (e.key in ('sp', 'got', 'hatched', 'name', 'adult', 'col', 'card', 'zn', 'no', 'skd', 'mwd', 'dk') and jsonb_typeof(e.value) <> 'string')
         or (e.key in ('gn', 'nameAt', 'mw', 'bal') and jsonb_typeof(e.value) <> 'number');
     if bad is not null then return jsonb_build_object('error', format('Špatný typ vlastnosti: %s.', bad)); end if;
     -- Vejce: tvar a barva; druh u super vejce daný tvarem
@@ -12188,6 +12189,11 @@ begin
     end if;
     if c ? 'card' and not public.nest_admin_style(cat, c -> 'card', false) then
         return jsonb_build_object('error', format('Neznámý styl karty (card): %s.', c ->> 'card'));
+    end if;
+    -- Blok 72: vejce a mladý tvor smí mít kartu, kterou dostane v dospělosti (dk: styl karty tvora, ne styl vejce); dospělý ne (kartu má)
+    if c ? 'dk' and p_kind = 'tvor' then return jsonb_build_object('error', 'Kartu v dospělosti (dk) jde dát jen vejci a mladému tvorovi.'); end if;
+    if c ? 'dk' and not public.nest_admin_style(cat, c -> 'dk', false) then
+        return jsonb_build_object('error', format('Neznámý styl karty v dospělosti (dk): %s.', c ->> 'dk'));
     end if;
     -- Karta tvora (kr) a karty navíc (ke): jen styly z katalogu; burza a výměna (kr.b, kr.g) se nepřenáší
     kr := c -> 'kr';
@@ -14390,6 +14396,12 @@ $$;
 revoke all on function public.nest_market_wallet(uuid) from public, anon, authenticated;
 -- ===== 71: Stavba hnízda po šesti krocích — KONEC BLOKU =====
 
+-- ===== 72: Karta v dospělosti od Mudrlanta (docs/sovicka/53-karta-v-dospelosti.md) — ZAČÁTEK BLOKU =====
+-- Správce může vejci a mladému tvorovi v dárku i v nabídce na Burze vybrat kartu, kterou tvor dostane, až dospěje (vlastnost dk = styl
+-- karty tvora z katalogu, nest_admin_item výš). Aplikace ji při dospění dá místo losu (nest-karty.js rollCard) a hráč ji předem nevidí,
+-- stejně jako barvu dospělého (blok 70). Jiná data ani funkce se nemění. Jde spustit opakovaně.
+-- ===== 72: Karta v dospělosti od Mudrlanta — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -14424,7 +14436,8 @@ revoke all on function public.nest_market_wallet(uuid) from public, anon, authen
 --     karet vybrané vzácnosti; výsledek má "t": true).
 -- 71: stavba hnízda po šesti krocích: zůstatek nest_market_wallet odečte i poloviční klíče stavby (lipa|1a až skala|3a), jen když
 --     chybí hraniční klíč jejich etapy.
+-- 72: karta v dospělosti u vejce a mladého tvora od Mudrlanta (nest_admin_item: dk = styl karty, kterou tvor dostane, až dospěje).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 71 $$;
+language sql immutable as $$ select 72 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

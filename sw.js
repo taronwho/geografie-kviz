@@ -52,7 +52,7 @@ const APP_SHELL = [
     'minigame-rank.js',
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ a podklady mega vzácných karet icons/karty/ (asi 1 MB) se uloží
     // až při použití (minihra je dobrovolná, mega karta vzácná)
-    'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-smena.js', 'nest-stavba.js', 'nest-mudrlant.js', 'nest-obaly.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-par.js', 'nest-jmeno.js', 'nest-napovedy.js', 'nest-talent.js', 'nest-strazce.js', 'nest-partak.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-talent-ui.js', 'nest-strazce-ui.js', 'nest-uceni-ui.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-burza-karta-ui.js', 'nest-burza-filtr-ui.js', 'nest-smena-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-zasoba-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-mudrlant-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-rozbaleni-ui.js', 'nest-balicek-obsah-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js', 'nest-pruvodce-ui.js', 'nest-ohlaseni-ui.js', 'nest-zpet-ui.js', 'nest-bublina-ui.js', 'nest-schopnost-ui.js',
+    'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-smena.js', 'nest-stavba.js', 'nest-mudrlant.js', 'nest-obaly.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-par.js', 'nest-jmeno.js', 'nest-napovedy.js', 'nest-talent.js', 'nest-strazce.js', 'nest-partak.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-talent-ui.js', 'nest-strazce-ui.js', 'nest-uceni-ui.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-predem.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-burza-karta-ui.js', 'nest-burza-filtr-ui.js', 'nest-smena-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-zasoba-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-mudrlant-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-rozbaleni-ui.js', 'nest-balicek-obsah-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js', 'nest-pruvodce-ui.js', 'nest-ohlaseni-ui.js', 'nest-zpet-ui.js', 'nest-bublina-ui.js', 'nest-schopnost-ui.js',
     // Písma sběratelské karty (fonts/, nest-card.js) se tu nepřednačítají: stáhnou se, až hráč kartu poprvé vytvoří (networkFirst níž)
     // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52)
     'bonus-sync.js',
@@ -118,14 +118,39 @@ self.addEventListener('install', (event) => {
         .then(() => self.skipWaiting()));
 });
 
+// Obrázky a písma mimo APP_SHELL (icons/hnizdo asi 100 MB, icons/karty, icons/doplnky, fonts/): vlastní mezipaměť, která přežije
+// nasazení. Dřív je každé nasazení (i několikrát denně) smazalo a každé okno s obrázky je pak při prvním otevření stahovalo znovu,
+// na slabém signálu až NETWORK_WAIT. Uložený obrázek se teď vrátí hned; po novém nasazení se jednou na pozadí ověří u serveru
+// (nezměněný vrátí jen krátké 304), takže překreslený obrázek se ukáže nejpozději při dalším otevření. Nejvýš IMAGE_MAX souborů
+// (nejdéle neověřené jdou pryč první). Jiný název IMAGE_CACHE = celá mezipaměť obrázků se smaže (activate).
+const IMAGE_CACHE = 'mudrlant-obrazky-v1';
+const IMAGE_MAX = 3000;
+const IMAGE_TRIM_EVERY = 100;
+const SAVED = 'x-mudrlant-ulozeno';
+const DEPLOYED_KEY = 'sw-nasazeno';
+const isImage = (url) => /\.(?:webp|png|jpe?g|gif|svg|avif|woff2?|ttf|otf)$/i.test(new URL(url).pathname);
+const deployedKey = () => new URL(DEPLOYED_KEY, scopeUrl()).href;
+
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            // Malé karty alba (nest-binder.js, mudrlant-album-…) přežijí novou verzi: jinak by se po každém nasazení kreslily znovu;
-            // jejich staré verze uklízí nest-binder.js sám
-            .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME && !key.startsWith('mudrlant-album-')).map(key => caches.delete(key))))
-            .then(() => self.clients.claim())
-    );
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        const images = await caches.open(IMAGE_CACHE);
+        // Obrázky, které stará verze uložila do své mezipaměti, se přenesou (bez data uložení: na pozadí se jednou ověří)
+        const older = keys.filter(key => key !== CACHE_NAME && !key.startsWith('mudrlant-obrazky-') && !key.startsWith('mudrlant-album-'));
+        for (const key of older) {
+            const old = await caches.open(key);
+            for (const request of await old.keys()) {
+                if (!isImage(request.url) || inShell(request.url) || await images.match(request)) continue;
+                const response = await old.match(request);
+                if (response && response.ok) await images.put(request, response);
+            }
+        }
+        await images.put(deployedKey(), new Response(String(Date.now())));
+        // Malé karty alba (nest-binder.js, mudrlant-album-…) přežijí novou verzi: jinak by se po každém nasazení kreslily znovu;
+        // jejich staré verze uklízí nest-binder.js sám
+        await Promise.all(keys.filter(key => key !== CACHE_NAME && key !== IMAGE_CACHE && !key.startsWith('mudrlant-album-')).map(key => caches.delete(key)));
+        await self.clients.claim();
+    })());
 });
 
 // Jen vlastní soubory aplikace; Wikipedie, fotky a mapy jdou přímo na síť
@@ -152,8 +177,42 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(own.then(cached => cached || networkFirst(event)));
         return;
     }
-    event.respondWith(networkFirst(event));
+    event.respondWith(isImage(request.url) ? imageFirst(event) : networkFirst(event));
 });
+// Čas posledního nasazení (activate) jednou za běh service workeru
+let deployedAt = null;
+const lastDeploy = (cache) => {
+    if (!deployedAt) deployedAt = cache.match(deployedKey()).then(response => (response ? response.text() : '0')).then(Number).catch(() => 0);
+    return deployedAt;
+};
+let imageSaves = 0;
+// Uloží obrázek s časem uložení (jen skutečný obrázek: přihlašovací stránka Wi-Fi, HTML místo obrázku, se neuloží)
+const storeImage = async (cache, request, response) => {
+    if (!response.ok || response.status !== 200 || /text\/html/i.test(response.headers.get('content-type') || '')) return;
+    const headers = new Headers(response.headers);
+    headers.set(SAVED, String(Date.now()));
+    await cache.put(request, new Response(await response.blob(), { status: 200, statusText: response.statusText, headers }));
+    if (++imageSaves % IMAGE_TRIM_EVERY === 0) await trimImages(cache);
+};
+// Obrázek ze sítě (stránka ho dostane hned, uložení doběhne na pozadí); mode 'no-cache' = ověřit u serveru (nezměněný vrátí jen 304)
+const fetchImage = (event, cache, mode) => fetch(event.request, mode ? { cache: mode } : undefined).then(response => {
+    event.waitUntil(storeImage(cache, event.request, response.clone()).catch(() => {}));
+    return response;
+});
+// Nad IMAGE_MAX souborů jdou pryč ty nejdéle neověřené (cache.keys vrací pořadí uložení, ověřený obrázek se uloží znovu na konec)
+const trimImages = async (cache) => {
+    const keys = (await cache.keys()).filter(request => request.url !== deployedKey());
+    await Promise.all(keys.slice(0, Math.max(0, keys.length - IMAGE_MAX)).map(request => cache.delete(request)));
+};
+const imageFirst = (event) => (async () => {
+    const cache = await caches.open(IMAGE_CACHE);
+    const cached = await cache.match(event.request, { ignoreSearch: true });
+    if (!cached) return fetchImage(event, cache);
+    // Uložený obrázek hned; uložený před posledním nasazením se na pozadí jednou ověří
+    const saved = Number(cached.headers.get(SAVED)) || 0;
+    event.waitUntil(lastDeploy(cache).then(at => (saved < at ? fetchImage(event, cache, 'no-cache') : null)).catch(() => {}));
+    return cached;
+})().catch(() => caches.match(event.request, { ignoreSearch: true }).then(cached => cached || Response.error()));
 const networkFirst = (event) => {
     const { request } = event;
 

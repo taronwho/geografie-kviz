@@ -40,3 +40,8 @@ rozmazaná fotka platí každý den.
 
 **Test**: `tests/mystery-story.test.js` (článek Zimní pohádka v `tests/mystery-story-zimni-pohadka.txt`; 14. 12. beze změny, od 15. 12.
 bez opakování, s postavami a dějem a s méně rozmazanou fotkou).
+
+**Popisek na ostré fotce** (hlášení hráče 14. 12. 2026): rytina k Zimní pohádce (John Opie, Boydell) má dole tištěný popisek
+„SHAKSPEARE. Winter's Tale, Act II. Scene III.“, který prozradí odpověď. Drobné skloněné písmo OCR (`npm run audit:photo-text`)
+nepřečte, proto má fotka ruční zakrytí celého spodního pruhu (`scripts/photo-masks-manual.json`, `data/photo-masks.json`). Ostrá
+fotka se ukáže se zakrytím, nápovědy ani jejich pořadí se nemění. Test: `tests/question-content.test.js`.

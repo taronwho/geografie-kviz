@@ -685,6 +685,8 @@
         // Oddíl 24: kr = karta tvora (styly, losy, leštění, úkol, viděné losy, čas volby stylu; nest-cards.js clean)
         const kr = Cards.clean(raw.kr);
         if (kr) out.kr = kr;
+        // Blok 72 (oddíl 53): dk = styl karty v dospělosti vybraný Mudrlantem, dokud karta dospělosti nepadla
+        if (Cards.isCardStyle(raw.dk) && !adultCardRoll(out.kr)) out.dk = raw.dk;
         fixMarketCard(out);
         fixWorn(out);
         // Oddíl 30: ke = karty navíc (karta vzácného vejce e, karty fází f1–f4; nest-cards.js cleanExtras)
@@ -900,7 +902,8 @@
     // Péči potřebuje tvor v hnízdě, v krmítku a mladý tvor, který čeká u babičky sovy (po návratu do hnízda)
     const inHome = (c) => Boolean(c) && HOMES.includes(c.w);
     const needsOf = (c) => (!inHome(c) && c.w !== 'wait' ? [] : !c.hatched ? ['teplo'] : phaseOf(c) >= 5 ? [] : OWL_NEEDS);
-    // Holátko bez odpočinku (tepla v hnízdě) a vejce bez tepla dostanou rýmu, jinak nemoc podle potřeby
+    // Holátko bez odpočinku (tepla v hnízdě) dostane rýmu, jinak nemoc podle potřeby. Vejce neonemocní (oddíl 51): bez tepla
+    // jen chladne (warning) a nakonec vychladne (END_AFTER)
     const illFor = (c, need) => (need === 'teplo' || (need === 'odpocinek' && phaseOf(c) === 1) ? 'ryma' : ILL_IDS.find(id => ILLS[id].need === need));
     const startOf = (c) => maxDay(c.got, c.hatched);
     // (potřeby navíc z oddílu 22 se do péče nepočítají: pravidla zanedbání a odletu se nemění)
@@ -961,7 +964,6 @@
         if (!c) return { id: 'none', text: '' };
         if (!c.hatched) {
             const left = neglect(state, c, today);
-            if (sickList(c).length) return { id: 'sick', expr: 'base', text: 'Vejce má rýmu' };
             if (left >= 3) return { id: 'cold', expr: 'base', text: 'Vejce chladne' };
             return { id: 'ok', expr: 'base', text: hatchReady(c) ? 'Už se líhne!' : 'Vejce je v teple' };
         }
@@ -1154,6 +1156,10 @@
     // Bere i surový obsah dárku či nabídky (payload.c bez seznamů grown a boost), proto se fáze počítá z doplněné kopie
     const presetCol = (c) => (c && c.col && has(COLORS, c.col) && hasColors(c.sp || (EGG_SHAPES[c.eg && c.eg.s] || {}).sp)
         && !isAdult({ ...c, gn: Number(c.gn) || 0, grown: Array.isArray(c.grown) ? c.grown : [], boost: Array.isArray(c.boost) ? c.boost : [] }) ? c.col : '');
+    // Karta v dospělosti předem zvolená u vejce či mladého tvora (blok 72, oddíl 53): styl karty, která v dospělosti padne místo losu
+    // (c.dk). Platí jen, dokud karta dospělosti (los d či g) nepadla. Bere i surový obsah dárku či nabídky. '' = žádná
+    const adultCardRoll = (kr) => Boolean(kr && Array.isArray(kr.r) && kr.r.some(roll => roll && (roll.k === 'd' || roll.k === 'g')));
+    const presetCard = (c) => (c && typeof c === 'object' && Cards.isCardStyle(c.dk) && !adultCardRoll(c.kr) ? c.dk : '');
     // Pamlsek, který barvu tvora opravdu postrčí: super tvorovi každý barevný, sově jen ten, který táhne k některé její formě
     const treatWorks = (itemId, sp) => {
         const item = ITEMS[itemId];
@@ -1409,17 +1415,19 @@
                 events.push({ kind: 'stored-cooled', id, feathers: STORE_COOL_FEATHERS });
                 continue;
             }
+            // Oddíl 51: vejce neonemocní; nemoc, kterou vejce dostalo dřív (i na jiném zařízení), se vyléčí sama
+            if (!c.hatched) for (const ill of ILL_IDS) if (c.sick[ill] && c.sick[ill] > (c.cured[ill] || '')) c.cured[ill] = c.sick[ill];
             if (!inHome(c)) continue;
             // Při hlídání a u vejce, které se už líhne (čeká jen na hráče), se nic nezhorší
             if (inSit(state, today) || hatchReady(c)) continue;
-            // Nemoc: 5 dnů bez potřeby (od péče nebo posledního vyléčení)
+            // Nemoc: 5 dnů bez potřeby (od péče nebo posledního vyléčení), jen u vylíhnutého tvora (oddíl 51)
             // (oddíl 47: hraní strážce splní Náladu, statečný strážce s Odvahou 5 oddálí nemoc o den, guardSick)
-            for (const need of needsOf(c)) {
+            if (c.hatched) for (const need of needsOf(c)) {
                 const kind = illFor(c, need);
                 const from = maxDay(c.done[need], startOf(c), c.cured[kind], guardPlayDay(c, need));
                 const { day, plain } = guardSick(state, from, today, guardMap);
                 if (day <= today && (c.sick[kind] || '') < day) { c.sick[kind] = day; events.push({ kind: 'sick', id, ill: kind }); }
-                else if (plain <= today && (c.sick[kind] || '') < plain) noteGuard(guardSeen, c.hatched ? 'nemoc' : 'vejce', plain);
+                else if (plain <= today && (c.sick[kind] || '') < plain) noteGuard(guardSeen, 'nemoc', plain);
             }
             // Paraziti: mladý vylíhnutý tvor v hnízdě, které se PARASITE_AFTER dní neuklidilo (oddíl 47: statečný strážce je zažene
             // a dny, kdy hlídal, se počítají napůl, guardParasite)
@@ -2200,6 +2208,9 @@
         if (card) out.card = card;
         const kr = Cards.merge(x.kr, y.kr);
         if (kr) out.kr = kr;
+        // Karta v dospělosti (blok 72): z kteréhokoli zařízení, dokud karta dospělosti nepadla
+        const dk = [x.dk, y.dk].filter(style => Cards.isCardStyle(style)).sort()[0];
+        if (dk && !adultCardRoll(out.kr)) out.dk = dk;
         fixMarketCard(out);
         fixWorn(out);
         // Karty vejce a fází (oddíl 30): každá jednou, viděná na kterémkoli zařízení = viděná
@@ -3722,7 +3733,7 @@
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, growStep, markGrown, album, albumKeys, maskArt,
+        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,

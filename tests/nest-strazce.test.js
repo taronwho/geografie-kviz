@@ -87,14 +87,14 @@ test('Odvaha: méně než 3 pírka nic nemění, s 5 pírky nemoc o den později
     assert.equal(sickDay(five.events, 'bricho'), at(5), 'Odvaha 5: o den později');
     assert.deepEqual(five.events.filter(e => e.kind === 'strazce' && e.what === 'nemoc').map(e => e.day), [at(4)]);
     assert.deepEqual(Object.keys(five.state.c.sisa.sv).sort(), ['o3', 'o5']);
-    // Vejce doma se strážcem s Odvahou 5: rýma o den později, zpráva o vejci
+    // Vejce doma se strážcem s Odvahou 5: vejce neonemocní (oddíl 51), takže ani strážce nemá co hlásit
     let egg = nest({ forest: { sisa: { name: 'Šiška', pk: { o: 5 } } } });
     egg.c.tvor = { ...egg.c.tvor, hatched: '', grown: [], gn: 0, done: { teplo: at(-1) } };
     egg = Nest.parse(egg);
     egg = guard(egg, 'sisa');
     const eggRun = careDays(egg, DAY, 7, { skip: ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda'] });
-    assert.equal(sickDay(eggRun.events, 'ryma'), at(5));
-    assert.ok(eggRun.events.some(e => e.kind === 'strazce' && e.what === 'vejce'));
+    assert.equal(sickDay(eggRun.events, 'ryma'), '');
+    assert.equal(eggRun.events.some(e => e.kind === 'strazce'), false);
 });
 
 test('jen od STRAZCE_FROM a nikdy zpětně: před ním nic, dovednost platí od dne, kdy ji hnízdo poznalo', () => {
@@ -295,7 +295,7 @@ test('texty: zprávy v rodu strážce, karta Nálady, K čemu podle pírek, bez 
     assert.equal(card.kind, 'info');
     assert.equal(card.ready, false);
     assert.equal(card.why, `Šiška si s mládětem ${f('pohrála', 'pohrál')}. Pohrát si můžeš i ty.`);
-    for (const text of ['paraziti', 'nemoc', 'vejce', 'neporadek'].map(w => StrazceUi.guardText(g, w))) assert.doesNotMatch(text, /…|\.\.\./);
+    for (const text of ['paraziti', 'nemoc', 'neporadek'].map(w => StrazceUi.guardText(g, w))) assert.doesNotMatch(text, /…|\.\.\./);
     // K čemu v okně schopnosti: jedna pravdivá věta podle pírek (nest-schopnost-ui.js, MEANS.o a MEANS.h)
     const means = (t, n) => {
         const st = Nest.parse({ ...s, c: { ...s.c, sisa: { ...g, pk: { [t]: n } } } });

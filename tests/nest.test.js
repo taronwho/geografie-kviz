@@ -256,9 +256,19 @@ test('nemoci: holátko bez odpočinku má rýmu, vejce bez tepla také; lék vyl
     assert.equal(Nest.growth(owl(t)), 7);
     t = Nest.cure(give(t, { lekarnicka: 1 }, 'lek2'), at(13), 'lekarnicka').state;
     assert.equal(Nest.growth(owl(t)), 8, 'po vyléčení se den počítá');
-    // Vejce bez tepla 5 dní: rýma
-    const egg = Nest.settle(fresh(), at(5)).state;
-    assert.deepEqual(Nest.sickList(owl(egg)).map(ill => ill.id), ['ryma']);
+    // Vejce neonemocní (oddíl 51): bez tepla jen chladne a nakonec vychladne
+    const eggRun = Nest.settle(fresh(), at(5));
+    assert.deepEqual(Nest.sickList(owl(eggRun.state)), []);
+    assert.equal(eggRun.events.some(e => e.kind === 'sick'), false);
+    assert.equal(Nest.mood(eggRun.state, owl(eggRun.state), at(5)).text, 'Vejce chladne');
+    assert.match(Nest.warning(eggRun.state, owl(eggRun.state), at(5)).text, /^Vejce dlouho nikdo nezahřál/);
+    // Rýma, kterou vejce dostalo dřív (i z jiného zařízení), se při usazení sama vyléčí; po vylíhnutí nemoc nezůstane
+    const old = fresh();
+    const id = Nest.nestId(old);
+    old.c[id] = { ...old.c[id], sick: { ryma: at(1) } };
+    const healed = Nest.settle(Nest.parse(old), at(2)).state;
+    assert.deepEqual(Nest.sickList(owl(healed)), []);
+    assert.equal(owl(healed).cured.ryma, at(1));
 });
 
 test('denní balíček: hlavně krmení, chybějící lék vždy, jen jednou za den; stejné semínko = stejný obsah', () => {

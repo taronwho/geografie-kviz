@@ -263,12 +263,13 @@
         if (kind === 'egg') out.hatched = '';
         if (kind !== 'tvor') delete out.adult;
         if (kind !== 'tvor' && !adultColOk(out.sp || (EGG_SHAPES[out.eg && out.eg.s] || {}).sp, out.col)) delete out.col;
+        if (kind === 'tvor' || !Cards.isCardStyle(out.dk)) delete out.dk;
         return { ok: true, kind, payload: { v: 1, c: out } };
     };
 
     // ----- Vývojářský formulář (skládačka obsahu): form = { kind, s (tvar vejce), ec (barva vejce), sp, col (barva tvora či karty),
     // ac (barva dospělého u vejce a mladého tvora, schéma 70; '' = náhodná jako dřív), phase (mladý tvor 1 až 4), name, card (styl
-    // karty; '' = podle vzácnosti), pose { e, a } }. Vejce bez druhu se vylíhne podle tvaru; vylíhnutý tvor dostane vejce podle druhu
+    // karty; '' = podle vzácnosti), pose { e, a }, dk (karta v dospělosti u vejce a mladého tvora, blok 72; '' = los jako dřív) }. Vejce bez druhu se vylíhne podle tvaru; vylíhnutý tvor dostane vejce podle druhu
     // (super vzácný své vejce, vzácný kropenaté, jinak hladké). Barva dospělého jen u známého druhu, který barvy má (hasColors). -----
     const adultColOk = (sp, col) => Boolean(sp) && hasColors(sp) && colorsFor(sp).includes(col);
     const shapeFor = (sp) => {
@@ -286,7 +287,7 @@
         if (kind === 'egg') {
             const s = has(EGG_SHAPES, f.s) ? f.s : 'ovalne-hladke';
             const sp = EGG_SHAPES[s].sp || (isReadySp(f.sp) ? f.sp : '');
-            return { kind, payload: { v: 1, c: { eg: { s, c: eggColor }, ...(sp ? { sp } : {}), ...(adultColOk(sp, f.ac) ? { col: f.ac } : {}), got: today } } };
+            return { kind, payload: { v: 1, c: { eg: { s, c: eggColor }, ...(sp ? { sp } : {}), ...(adultColOk(sp, f.ac) ? { col: f.ac } : {}), ...(Cards.isCardStyle(f.dk) ? { dk: f.dk } : {}), got: today } } };
         }
         const sp = isReadySp(f.sp) ? f.sp : READY_IDS[0];
         const style = Cards.STYLE_IDS.includes(f.card) ? f.card : '';
@@ -298,6 +299,7 @@
         if (name) c.name = name;
         if (kind === 'tvor' && colorsFor(sp).includes(f.col)) c.col = f.col;
         if (kind === 'mlady' && adultColOk(sp, f.ac)) c.col = f.ac;
+        if (kind === 'mlady' && Cards.isCardStyle(f.dk)) c.dk = f.dk;
         if (style) {
             const o = Cards.cleanPose(f.pose);
             c.card = style;
@@ -307,7 +309,8 @@
     };
     // Úprava nabídky na Burze (blok 68): skládačka předvyplněná z obsahu vystavené nabídky. Vrací { form (jako pro mudrlantBuild),
     // box (obsah balíčku věcí pro skládačku balíčku, jinak null), surprise } nebo null (obsah, který skládačka neumí). Jméno tvora
-    // zůstane (blok 68: jde s tvorem i na Burzu), mladý tvor dostane fázi podle dnů růstu. Barva dospělého u vejce a mladého (ac).
+    // zůstane (blok 68: jde s tvorem i na Burzu), mladý tvor dostane fázi podle dnů růstu. Barva dospělého (ac) a karta v dospělosti (dk)
+    // u vejce a mladého.
     const mudrlantForm = (kind, payload) => {
         if (kind === 'balicek') {
             const box = boxOf(payload);
@@ -325,14 +328,15 @@
         const ec = has(EGG_COLORS, c.eg.c) ? c.eg.c : 'kremova';
         const egSp = isReadySp(c.sp) ? c.sp : '';
         const ac = kind !== 'tvor' && adultColOk(egSp || EGG_SHAPES[c.eg.s].sp, c.col) ? c.col : '';
-        if (kind === 'egg') return { form: { kind, s: c.eg.s, ec, sp: egSp, ac }, box: null, surprise: false };
+        const dk = kind !== 'tvor' && Cards.isCardStyle(c.dk) ? c.dk : '';
+        if (kind === 'egg') return { form: { kind, s: c.eg.s, ec, sp: egSp, ac, dk }, box: null, surprise: false };
         if (!isReadySp(c.sp)) return null;
         const grow = growOf(c.sp);
         const gn = Number(c.gn) || 0;
         const phase = [4, 3, 2, 1].find(p => gn >= grow[p]) || 1;
         const style = Cards.STYLE_IDS.includes(c.card) ? c.card : '';
         const o = (style && isObject(c.kr) && isObject(c.kr.o)) ? c.kr.o : {};
-        return { form: { kind, sp: c.sp, ec, ...(kind === 'tvor' ? { col: c.col || 'puvodni' } : { ac }), phase, name: cleanFormName(c.name), card: style, pose: o.a || o.e || '' }, box: null, surprise: false };
+        return { form: { kind, sp: c.sp, ec, ...(kind === 'tvor' ? { col: c.col || 'puvodni' } : { ac, dk }), phase, name: cleanFormName(c.name), card: style, pose: o.a || o.e || '' }, box: null, surprise: false };
     };
     // Poznámka pro příjemce (či u nabídky pro správce): jeden řádek, nejvýš 200 znaků
     const mudrlantNote = (raw) => String(raw || '').replace(/\s+/g, ' ').trim().slice(0, MUDRLANT_NOTE_MAX);

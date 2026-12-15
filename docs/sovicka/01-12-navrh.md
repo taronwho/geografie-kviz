@@ -44,7 +44,7 @@ Dospělá sova v Sovím lese už nic nepotřebuje (žádná péče navíc), ale 
 | **Svědění peří** (blešky) | čistota | škrábe se, rozčepýřené peří, tečky | koupel s levandulí, hřebínek |
 | **Stesk** | nálada | sedí zády, šedý obláček | hudební skříňka + mazlení |
 | **Vyčerpání** | odpočinek | kruhy pod očima, klimbá | teplá deka a lampička |
-| **Rýma** | vejce/holátko bez tepla (u mláďat) | kýchá, šála, rudý zobáček | čaj s medem, teplý kámen |
+| **Rýma** | holátko bez tepla (vejce neonemocní, jen chladne, oddíl 51) | kýchá, šála, rudý zobáček | čaj s medem, teplý kámen |
 
 - Každá nemoc má 2 stupně (mírná → vážná); mírnou vyléčí lék hned, vážnou lék + 1 den klidu. Vzácný **Sovička lékárnička**
   vyléčí cokoli (za bosse / sérii). Hráč dostane lék nejpozději s denním balíčkem, když je sovička nemocná – nikdy nezůstane bez léku.

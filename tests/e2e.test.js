@@ -1311,6 +1311,99 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await new Promise(resolve => server.close(resolve));
     });
 
+    await t.test('obrázky Hnízda: mezipaměť obrázků přežije nasazení, po něm se obrázek jednou ověří, bez internetu se ukáže', async () => {
+        // Jako GitHub Pages s novým service workerem při každém nasazení; hits = kolikrát server obrázek poslal (bez mezipaměti prohlížeče)
+        let build = 'aaaaaaa';
+        const hits = new Map();
+        const server = http.createServer((request, response) => {
+            const pathname = new URL(request.url, 'http://localhost').pathname;
+            let { status, headers, body } = serveFile(pathname);
+            if (pathname === '/version.json') ({ status, headers, body } = { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ built: '2026-12-14T18:00:00Z', commit: build }) });
+            if (pathname === '/sw.js') body = String(body).replace("const CACHE_NAME = 'mudrlant-v3';", `const CACHE_NAME = 'mudrlant-${build}';`);
+            if (pathname.startsWith('/icons/hnizdo/')) hits.set(pathname, (hits.get(pathname) || 0) + 1);
+            response.writeHead(status, { ...headers, 'cache-control': 'no-store' });
+            response.end(body);
+        });
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        const origin = `http://127.0.0.1:${server.address().port}`;
+        const { context, tab, log } = await setup(browser, { origin, serviceWorkers: 'allow' });
+        await tab.goto(`${origin}/`);
+        await waitForHome(tab);
+        await tab.waitForFunction(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === 'activated');
+        // Stránka, kterou už service worker ovládá (jako každé další otevření): po nasazení se pak sama obnoví (app.js hadController)
+        await tab.reload();
+        await waitForHome(tab);
+        await tab.waitForFunction(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === 'activated');
+        const IMG = '/icons/hnizdo/predmet-sala.webp';
+        const OLD = '/icons/hnizdo/predmet-decka.webp';
+        const load = (url) => tab.evaluate(u => fetch(u).then(r => (r.ok ? r.blob().then(b => b.size) : -r.status)), url);
+        const stored = (url) => tab.evaluate(u => caches.open('mudrlant-obrazky-v1').then(c => c.match(u)).then(Boolean), url);
+        const size = fs.statSync(path.join(ROOT, IMG)).size;
+        assert.equal(await load(IMG), size);
+        await tab.waitForFunction(u => caches.open('mudrlant-obrazky-v1').then(c => c.match(u)).then(Boolean), IMG);
+        assert.equal(hits.get(IMG), 1);
+        assert.equal(await load(IMG), size);
+        assert.equal(hits.get(IMG), 1, 'podruhé z mezipaměti obrázků, bez sítě');
+        // Obrázek, který uložila starší verze do své mezipaměti, se při nasazení přenese
+        await tab.evaluate(u => caches.open('mudrlant-starsi').then(c => fetch(u).then(r => c.put(u, r))), OLD);
+        assert.equal(await stored(OLD), true, 'obrázek prošel service workerem');
+        await tab.evaluate(u => caches.open('mudrlant-obrazky-v1').then(c => c.delete(u)), OLD);
+        const oldHits = hits.get(OLD);
+
+        // Nasazení: nová verze smaže starou mezipaměť aplikace, mezipaměť obrázků zůstane
+        build = 'bbbbbbb';
+        await Promise.all([tab.waitForEvent('load'), tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))]);
+        await waitForHome(tab);
+        await tab.waitForFunction(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === 'activated');
+        await tab.waitForFunction(() => caches.keys().then(keys => keys.includes('mudrlant-bbbbbbb') && !keys.includes('mudrlant-aaaaaaa') && !keys.includes('mudrlant-starsi')));
+        assert.equal(await stored(IMG), true, 'mezipaměť obrázků přežila nasazení');
+        assert.equal(await stored(OLD), true, 'obrázek ze starší mezipaměti přenesený');
+        // Po nasazení: obrázek hned z mezipaměti a jednou se na pozadí ověří u serveru, pak už ne
+        assert.equal(await load(IMG), size);
+        for (let i = 0; i < 40 && hits.get(IMG) < 2; i++) await tab.waitForTimeout(50);
+        assert.equal(hits.get(IMG), 2, 'jedno ověření po nasazení');
+        await tab.waitForTimeout(200);
+        assert.equal(await load(IMG), size);
+        assert.equal(await load(OLD), fs.statSync(path.join(ROOT, OLD)).size);
+        await tab.waitForTimeout(300);
+        assert.equal(hits.get(IMG), 2, 'ověřený obrázek už se znovu neověřuje');
+        assert.equal(hits.get(OLD), oldHits + 1, 'přenesený obrázek se ověří jednou');
+
+        // Bez internetu: obrázek z mezipaměti obrázků
+        await context.setOffline(true);
+        server.closeAllConnections();
+        await new Promise(resolve => server.close(resolve));
+        assert.equal(await load(IMG), size);
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
+
+    await t.test('obrázky Hnízda předem: chvíli po spuštění se stáhnou obrázky vejce doma a předmětů, týž den podruhé už ne', async () => {
+        // nest-predem.js: v automatických testech vypnuté, tady zapnuté přes __mudrlantPredem
+        const Nest = require('../nest.js');
+        const day = new Date().toISOString().slice(0, 10);
+        const state = Nest.acceptOffer(Nest.emptyState('dev1'), day, 1).state;
+        const egg = Nest.eggArt(state.c[Nest.nestId(state)].eg.s);
+        const { context, tab, log } = await setup(browser, { storage: { [Nest.KEY]: JSON.stringify(state) } });
+        await context.addInitScript(() => { window.__mudrlantPredem = true; });
+        const asked = [];
+        tab.on('request', request => { const { pathname } = new URL(request.url()); if (pathname.startsWith('/icons/hnizdo/')) asked.push(pathname.slice(1)); });
+        await tab.goto(`${ORIGIN}/`);
+        await waitForHome(tab);
+        await tab.waitForFunction(() => Boolean(localStorage.getItem('mudrlant.hnizdo-predem')), null, { timeout: 20000 });
+        assert.ok(asked.includes(egg), `vejce ${egg}`);
+        assert.ok(asked.includes(Nest.maskArt(egg)), 'maska barvy vejce');
+        for (const id of Nest.ITEM_IDS) assert.ok(asked.includes(Nest.itemArt(id)), id);
+        // Týž den se stejným seznamem se znovu nestahuje
+        asked.length = 0;
+        await tab.reload();
+        await waitForHome(tab);
+        await tab.waitForTimeout(6000);
+        assert.equal(asked.includes(Nest.itemArt(Nest.ITEM_IDS[0])), false, 'podruhé bez stahování předem');
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
+
     await t.test('tlačítko Zpět na mobilu vrací v aplikaci, na úvodní obrazovce ji teprve opustí', async () => {
         const { context, tab, log } = await setup(browser);
         await tab.goto(`${ORIGIN}/`);
