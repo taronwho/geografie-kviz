@@ -1721,7 +1721,11 @@
         basic: [['brouci', 3], ['zizalky', 3], ['koupel', 2], ['hrebinek', 1], ['klubicko', 1], ['pericko-na-proutku', 1], ['zvonecek', 1], ['lampicka', 1], ['polstarek', 1]],
         food: [['brouci', 5], ['zizalky', 5], ['mysi-susenka', 2]]
     };
-    const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'trenink', 'vyzva'];
+    const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'trenink', 'vyzva', 'vikend'];
+    // Víkendový kvíz (weekend-quiz.js): jednou za víkend balíček (peříčka, běžná věc, větvičky a kus materiálu); bez chyby jistě lepší věc,
+    // jinak s šancí VIKEND_BETTER (mimo denní strop lepších věcí)
+    const VIKEND_FEATHERS = 5;
+    const VIKEND_BETTER = 0.15;
     // Výzvy, zápasy ligy a turnaje: za každou dohranou (nejvýš VYZVA_MAX denně) peříčka a kus materiálu na stavbu hnízda
     const VYZVA_MAX = 3;
     const VYZVA_FEATHERS = 3;
@@ -1732,6 +1736,21 @@
     // Kolik vajec se zahřívá (hnízdo a Vánoční krmítko): každé potřebuje denně dečku
     const eggsInHomes = (state) => HOMES.filter(place => { const id = homeId(state, place); return Boolean(id) && !state.c[id].hatched; }).length;
     const WARM_CHANCE = 0.35;
+    // Lepší věc do balíčku content (z BETTER_POOL): vzácné vejce do skladu (s šancí SUPER_FROM_RARE super vzácné, to sklad přijme vždy),
+    // při plném skladu místo něj 40 peříček
+    const addBetter = (state, seed, key, today, content, now) => {
+        content.b = 1;
+        const better = pickWeighted(BETTER_POOL, rand(seed, `${key}|co`));
+        if (better === 'vejce') {
+            const eggId = `g-${hash(`${seed}|${key}`).toString(36)}`;
+            if (rand(seed, `${key}|super`) < SUPER_FROM_RARE && addSuperEgg(state, seed, eggId, today, now)) content.e = eggId;
+            else if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, 'vzacne'), today, 'sklad', now))) content.e = eggId;
+            else content.f = (content.f || 0) + 40;
+        } else {
+            content.i = content.i || {};
+            content.i[better] = (content.i[better] || 0) + 1;
+        }
+    };
     const reward = (input, game, ctx = {}) => {
         const today = ctx.today;
         if (!GAMES.includes(game) || !isDay(today)) return { state: input, grant: null };
@@ -1756,6 +1775,18 @@
             addMats(state, content, today, [matPick(seed, key, 'hra')]);
             const out = grant(state, key, today, content);
             return { state, grant: out ? { key, game, ...out } : null, eggs: [] };
+        }
+        if (game === 'vikend') {
+            if (!isDay(ctx.friday)) return { state: input, grant: null };
+            key = `vikend|${ctx.friday}`;
+            if (has(state.g, key)) return { state: input, grant: null };
+            const content = { i: {}, f: VIKEND_FEATHERS };
+            content.i[pickWeighted(GAME_ITEMS.basic, rand(seed, `${key}|1`))] = 1;
+            addMats(state, content, today, ['vetvicky', matPick(seed, key, 'hra')]);
+            if (ctx.perfect === true || rand(seed, `${key}|lepsi`) < VIKEND_BETTER) addBetter(state, seed, key, today, content, ctx.now || Date.now());
+            const out = grant(state, key, today, content);
+            const eggs = out && out.e && isSuperEgg(state.c[out.e].eg) ? [{ key, id: out.e, why: 'lepsi' }] : [];
+            return { state, grant: out ? { key, game, ...out } : null, eggs };
         }
         if (has(state.g, key)) return { state, grant: null };
         const content = { i: {} };
@@ -1804,17 +1835,7 @@
         // Lepší věc: malá šance, nejvýš jedna denně, po 20 dnech jistě
         const betterToday = Object.values(state.g).some(g => g.b && g.d === today);
         const pity = dayNum(today) - dayNum(lastBetter(state) || today) >= PITY_DAYS;
-        if (!betterToday && (pity || rand(seed, `${key}|lepsi`) < BETTER_CHANCE)) {
-            content.b = 1;
-            const better = pickWeighted(BETTER_POOL, rand(seed, `${key}|co`));
-            if (better === 'vejce') {
-                const eggId = `g-${hash(`${seed}|${key}`).toString(36)}`;
-                // Vzácné vejce je s šancí SUPER_FROM_RARE super vzácné (to sklad přijme vždy)
-                if (rand(seed, `${key}|super`) < SUPER_FROM_RARE && addSuperEgg(state, seed, eggId, today, ctx.now || Date.now())) content.e = eggId;
-                else if (stored(state).length < STORE_MAX && addCreature(state, eggId, newCreature(eggSpec(seed, eggId, 'vzacne'), today, 'sklad', ctx.now || Date.now()))) content.e = eggId;
-                else content.f = 40;
-            } else add(better);
-        }
+        if (!betterToday && (pity || rand(seed, `${key}|lepsi`) < BETTER_CHANCE)) addBetter(state, seed, key, today, content, ctx.now || Date.now());
         const out = grant(state, key, today, content);
         const eggs = out && out.e && isSuperEgg(state.c[out.e].eg) ? [{ key, id: out.e, why: 'lepsi' }] : [];
         if (game === 'kviz' && out) eggs.push(...quizEggs(state, seed, today, ctx));

@@ -549,7 +549,7 @@
     // Zamrzlé denní módy (schéma 33): uložené otázky Kvízu dne, Dnešních otázek, Řetězovky, Tajemné otázky a Bosse týdne čte i nepřihlášený
     // (daily_snapshots_get s veřejným klíčem); přihlášený se ptá se svým přihlášením. Databáze bez funkce (404): null a dál se neptá.
     let dailySnapshotsMissing = false;
-    const DAILY_SEED = /^mudrlant-(?:kviz-dne|dnes|retezovka|tajemna|boss)-[A-Za-z0-9._:-]{1,120}$/;
+    const DAILY_SEED = /^mudrlant-(?:kviz-dne|dnes|retezovka|tajemna|boss|vikend)-[A-Za-z0-9._:-]{1,120}$/;
     const dailySnapshots = async (seeds) => {
         if (dailySnapshotsMissing || !baseUrl() || !config().supabaseAnonKey) return null;
         const list = [...new Set((Array.isArray(seeds) ? seeds : []).filter(seed => typeof seed === 'string' && DAILY_SEED.test(seed)))].slice(0, 100);
@@ -1248,6 +1248,36 @@
             started_at: typeof row.started_at === 'string' ? row.started_at : null, last_at: typeof row.last_at === 'string' ? row.last_at : null, finished_at: typeof row.finished_at === 'string' ? row.finished_at : null
         }));
     });
+    // --- Víkendový kvíz (schéma 73, weekend-quiz.js): stav, začátek, odpověď po otázkách, pořadí víkendu a přátel ---
+    // Den pokusu je pátek víkendu (friday); mimo víkend s kvízem vrací stav friday null. Databáze bez funkcí (404): null, hraje se jen v zařízení
+    let weekendMissing = false;
+    const guardWeekend = async (run) => {
+        if (weekendMissing) return null;
+        try { return await run(); } catch (error) {
+            if (error.status === 404) { weekendMissing = true; return null; }
+            throw error;
+        }
+    };
+    const cleanWeekendState = (row) => (row && typeof row === 'object' ? {
+        day: cleanDay(row.friday), friday: cleanDay(row.friday), started: Boolean(row.started), answered: wholeNumber(row.answered, 10), correct: wholeNumber(row.correct, 10),
+        score: wholeNumber(row.score, 40), time_ms: wholeNumber(row.time_ms, 3000000), bitmap: wholeNumber(row.bitmap, 1023), finished: Boolean(row.finished)
+    } : null);
+    const weekendQuizState = () => guardWeekend(async () => cleanWeekendState(await request('POST', 'rpc/weekend_quiz_state', { body: {} })));
+    const weekendQuizStart = () => guardWeekend(async () => cleanWeekendState(await request('POST', 'rpc/weekend_quiz_start', { body: {} })));
+    // row = { correct, points, ms }: body za správnou 1–4, za špatnou 0, čas na otázku v ms (server ho ověří)
+    const weekendQuizAnswer = (friday, idx, row) => guardWeekend(async () => cleanWeekendState(await request('POST', 'rpc/weekend_quiz_answer', { body: {
+        for_friday: cleanDay(friday), idx: wholeNumber(idx, 9), is_correct: Boolean(row && row.correct), points: row && row.correct ? Math.max(1, wholeNumber(row.points, 4)) : 0, ms: wholeNumber(row && row.ms, 3600000)
+    } })));
+    const weekendQuizBoard = (friday, top = 50) => guardWeekend(async () => {
+        const data = (await request('POST', 'rpc/weekend_quiz_board', { body: { for_friday: cleanDay(friday), top_n: wholeNumber(top, 100) || 50 } })) || {};
+        const me = data.me && typeof data.me === 'object' ? { rank: wholeNumber(data.me.rank, 10000000) || 1, score: wholeNumber(data.me.score, 40), correct: wholeNumber(data.me.correct, 10), time_ms: wholeNumber(data.me.time_ms, 3000000), bitmap: wholeNumber(data.me.bitmap, 1023), answered: wholeNumber(data.me.answered, 10) } : null;
+        return { friday: cleanDay(data.friday), total: wholeNumber(data.total, 10000000), top: (Array.isArray(data.top) ? data.top : []).map(cleanQuizRow), me };
+    });
+    const weekendQuizFriends = (friday) => guardWeekend(async () => {
+        const data = (await request('POST', 'rpc/weekend_quiz_friends', { body: { for_friday: cleanDay(friday) } })) || {};
+        return { friday: cleanDay(data.friday), friends: wholeNumber(data.friends, 100000), rows: (Array.isArray(data.rows) ? data.rows : []).map(cleanQuizRow) };
+    });
+
     // --- Tajemná otázka dne (schéma 19, mystery.js): můj stav, tip, statistiky dne a výsledky přátel ---
     // Databáze bez funkcí (404): vrací se null a dál se o ně nežádá (aplikace hraje jen v zařízení, bez výsledků ostatních); jiné chyby se vyhodí
     let mysteryMissing = false;
@@ -1957,6 +1987,7 @@
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)
         dailyQuizState, dailyQuizStart, dailyQuizAnswer, dailyQuizDetails, dailyQuizBoard, dailyQuizFriends, dailyQuizHistory,
+        weekendQuizState, weekendQuizStart, weekendQuizAnswer, weekendQuizBoard, weekendQuizFriends,
         mysteryState, mysteryGuess, mysteryStats, mysteryFriends,
         // Skupiny (schéma 8)
         myGroups, groupDetail, groupCreate, groupPreview, groupJoin, groupLeave, groupUpdate, groupNewCode, groupRemoveMember, groupDelete, groupSetChallenge,

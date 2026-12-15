@@ -45,13 +45,15 @@ Body obnovy:
 - `5234bb0` (11. 12. 2026): nasazený stav před schématem 69 (okno Novinka: Burza, posilovače v Tržnici, Zásoba; schéma 68, PR #352).
 - `8be11f3` (14. 12. 2026): nasazený stav před schématy 70 a 71 (druh a vzácnost v Burze, barva dospělého u dárku, obaly a rozbalení dárků; stavba hnízd po šesti krocích a nová skála; schéma 69, PR #364, živě `mudrlant-8be11f3`).
 - `2dcfc95` (14. 12. 2026): nasazený stav před schématem 72 (karta v dospělosti u dárku od Mudrlanta; Tajemná otázka s dějem a postavami, schéma 71, PR #366, živě `mudrlant-2dcfc95`).
+- `ba932ca` (15. 12. 2026): nasazený stav před schématem 73 (Víkendový kvíz s pořadím; karta v dospělosti od Mudrlanta, vejce bez nemoci, mezipaměť obrázků, schéma 72, PR #368, živě `mudrlant-ba932ca`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
 - Prohlížečové testy (`tests/e2e-*`): jen ty, které se změny týkají, nejvýš dva soubory souběžně; velký `tests/e2e-nest.test.js` samostatně. Malá oprava se nasadí hned po logických a dotčených prohlížečových testech (celá sada trvá přes hodinu). Celá sada jen před nasazením velké změny (dělení souborů, přestavba modulů, změna schématu, nový režim).
 - Prohlížečové testy nesmí běžet u víc agentů zároveň (4 jádra, souběh dělá falešné pády na časový limit). Pád, který samostatně projde, je nestabilita testu, ne chyba.
-- Nahrává se až po úspěšných testech.
-- Pozor: `.github/workflows/pages.yml` nasazuje i push do vývojové větve, takže každé nahrání je hned živá aplikace (poslední push z kterékoli větve vyhrává).
+- Nasazuje se až po úspěšných testech.
+- Pozor: `.github/workflows/pages.yml` nasazuje i push do vývojové větve, takže každé běžné nahrání je hned živá aplikace (poslední push z kterékoli větve vyhrává).
+- **Záloha rozdělané práce (povinně):** cloudový kontejner se může kdykoli vyměnit a nenahraná práce zmizí (15. 12. 2026 se tak ztratil celý rozpracovaný Víkendový kvíz). Rozdělanou práci proto commituj po malých krocích a nahrávej do vývojové větve aspoň každou hodinu práce a vždy před dlouhými testy: commit se značkou `[zaloha]` v popisu (např. `[zaloha] Víkendový kvíz: server a testy`) `pages.yml` nenasadí. Nasazení pak dělá až běžný commit bez značky (nebo PR do `main`) po úspěšných testech. Odložené změny (`git stash`) nepřežijí, místo nich zálohovací commit.
 
 ## Databáze
 - `supabase/schema.sql` se spouští vždy celý (uživatel ho pouští ručně v Supabase). Nové věci jako nové číslované bloky na konci.

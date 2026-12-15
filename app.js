@@ -72,6 +72,8 @@
     const Referral = window.MudrlantReferral || null;
     // Části app.js po tématech (každá má create(ctx) a volá se na místě, kde kód dřív byl): Zlatá otázka (gold-ui.js)
     const GoldUi = window.MudrlantGoldUi;
+    // Víkendový kvíz (weekend-quiz-ui.js, logika weekend-quiz.js): o tematickém víkendu 10 otázek z užšího okruhu, jeden pokus a pořadí
+    const WeekendQuizUi = window.MudrlantWeekendQuizUi || null;
     // Přivolat parťáka v tréninku (partak-rada-ui.js, oddíl 47): rada v bublině, označené možnosti a reakce po odpovědi
     const PartakRada = window.MudrlantPartakRada || null;
     const TOPICS = window.MudrlantTopics || [];
@@ -156,7 +158,7 @@
     // a druh nabídky a vzácnost karty v hledání Burzy (nest_market_find: t, ks).
     // 71 = Stavba hnízda po šesti krocích: zůstatek na Burze a ve výměnách (nest_market_wallet) zná poloviční klíče stavby lipa|1a až
     // skala|3a (se starší databází je server nezná a materiál za první krok etapy na serveru neodečte).
-    const REQUIRED_SCHEMA = 72;
+    const REQUIRED_SCHEMA = 73;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3173,6 +3175,7 @@
         }
         if (screen === 'challenge-done') return { icon: 'trophy', art: challenge && challenge.tournament ? 'turnaj' : 'vyzva', text: challenge && challenge.tournament ? 'Zápas hotový' : 'Výzva hotová', topic: null };
         if (screen === 'quiz' || screen === 'quiz-done') return { icon: 'timer', art: 'stopky', text: `Kvíz dne · ${shortDay(quiz ? quiz.day : getDayKey())}`, topic: null };
+        if (weekendCtl && weekendCtl.isScreen(screen)) return weekendCtl.place();
         if (screen === 'mode' && modeGame) return modePlace(modeGame);
         if (screen === 'snack' && snackCtl) return snackCtl.place();
         if (screen === 'mystery') return { icon: 'telescope', art: 'sova-dalekohled', text: 'Tajemná otázka', topic: null };
@@ -3195,6 +3198,7 @@
         }
         if (mode === 'challenge' && challenge) return { icon: challenge.tournament ? 'trophy' : 'swords', text: `${challenge.tournament ? 'Turnaj' : 'Výzva'} · ${challenge.index + 1}/${challenge.count}`, topic };
         if (mode === 'quiz') return { icon: topic.icon, text: `Kvíz dne · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}`, topic };
+        if (mode === 'vikend' && weekendCtl) return weekendCtl.place();
         if (pool.kind === 'mistakes') return { icon: 'repeat', art: 'chyby', text: `Procvičování chyb · ${loadMistakes().length}`, topic };
         if (pool.kind === 'map') return { icon: 'crosshair', art: 'rezim-mapa', text: `Ukaž na mapě · ${pool.topic ? topic.title : 'Mix'}`, topic };
         if (pool.kind === 'review') return { icon: 'repeat', art: 'procvicovani', text: `Procvičování · ${Math.min(pool.done + 1, pool.total)}/${pool.total}`, topic };
@@ -3218,7 +3222,7 @@
     const updateControlsUI = () => {
         // Procvičování okruhu nebo chyb patří k učení
         const fromLearn = mode === 'practice' && (pool.kind === 'collection' || pool.kind === 'mistakes' || pool.kind === 'review' || pool.kind === 'obor');
-        const section = screen === 'learn' ? 'learn' : screen === 'mode' ? (modeGame && modeGame.kind === 'midnight' ? 'home' : 'practice') : screen === 'round' ? (mode === 'daily' || mode === 'challenge' || mode === 'quiz' ? 'home' : fromLearn ? 'learn' : 'practice') : 'home';
+        const section = screen === 'learn' ? 'learn' : screen === 'mode' ? (modeGame && modeGame.kind === 'midnight' ? 'home' : 'practice') : screen === 'round' ? (mode === 'daily' || mode === 'challenge' || mode === 'quiz' || mode === 'vikend' ? 'home' : fromLearn ? 'learn' : 'practice') : 'home';
         updateProfileButton();
         const settingsButton = document.getElementById('btn-settings');
         settingsButton.disabled = isLoading;
@@ -3742,6 +3746,7 @@
             </button>`;
     // Řádky Řetězovky dne a Bosse týdne (doplní je jejich moduly; prázdný řetězec = řádek se nevykreslí)
     let chainCtl = null; // ovladač Řetězovky (chain.js), založí se níž u Kvízu dne a Tajemné otázky
+    let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
     let puzzleCtl = null; // ovladač Skládačky (puzzle.js), založí se níž za Řetězovkou
     let nestCtl = null; // ovladač Hnízda (nest-ui.js), založí se níž za Skládačkou
@@ -3815,7 +3820,7 @@
     const specialsSection = () => {
         // Minihry dne mezi denními hrami, před týdenním Bossem
         // Půlnoční výzva (jen 31. 12. a 1. 1.) nahoře, ať je vidět
-        const rows = [midnightHomeTile(), quizHomeCard(), chainHomeTile(), mysteryHomeCard(), minisHomeRow(), bossHomeTile()].filter(Boolean);
+        const rows = [midnightHomeTile(), quizHomeCard(), weekendCtl ? weekendCtl.homeTile() : '', chainHomeTile(), mysteryHomeCard(), minisHomeRow(), bossHomeTile()].filter(Boolean);
         if (!rows.length) return '';
         // Výzvy se počítají po řádcích i polovinách řádku (Minihry dne); zvýrazní se první nehotová
         const count = (html, text) => html.split(text).length - 1;
@@ -4099,6 +4104,7 @@
         updateControlsUI();
         refreshChallenges();
         if (DailyQuiz) refreshQuizServer();
+        if (weekendCtl) weekendCtl.refresh();
         if (Mystery) refreshMysteryReveal();
         if (Boss) refreshBossServer();
         if (chainCtl) chainCtl.refresh();
@@ -4569,6 +4575,7 @@
     const runningScore = () => {
         if (mode === 'challenge' && challenge) return (challenge.results || []).reduce((sum, row) => sum + (row && row.points > 0 ? row.points : 0), 0);
         if (mode === 'quiz' && quiz && DailyQuiz) return Math.max(DailyQuiz.summarize(quiz.results).score, quiz.server ? quiz.server.score || 0 : 0);
+        if (mode === 'vikend' && weekendCtl) return weekendCtl.runningScore();
         if (mode === 'practice') return practiceRun.key === practiceKey() ? practiceRun.points : 0;
         return null;
     };
@@ -4663,7 +4670,7 @@
                 ${renderAnswerInput(data)}
             </section>`;
 
-        const timed = Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz');
+        const timed = Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz' || mode === 'vikend');
         const header = questionHeaderTop({ timed });
         // Při psaní je pole nahoře: otevřená klávesnice by ho jinak zakryla
         appContent.innerHTML = `
@@ -5014,6 +5021,7 @@
     const getNextLabel = () => {
         if (mode === 'challenge' && challenge) return challenge.index + 1 < challenge.count ? `Další otázka (${challenge.index + 2}/${challenge.count})` : (challenge.tournament ? 'Dokončit zápas' : 'Dokončit výzvu');
         if (mode === 'quiz') return quizNextLabel();
+        if (mode === 'vikend' && weekendCtl) return weekendCtl.nextLabel();
         if (mode === 'daily') {
             const next = nextDailyTopic(current && current.topic);
             return next ? `Další dnešní: ${next.shortTitle || next.title}` : 'Hotovo – zpět do menu';
@@ -5092,7 +5100,7 @@
                         </section>
                     ` : ''}
 
-                    ${(mode === 'daily' && data.dailyDate) || mode === 'challenge' || mode === 'quiz' ? '' : renderStatsCard(data)}
+                    ${(mode === 'daily' && data.dailyDate) || mode === 'challenge' || mode === 'quiz' || mode === 'vikend' ? '' : renderStatsCard(data)}
 
                     <div class="flex gap-2">
                         <a href="${wikipediaUrl(data.title)}" target="_blank" rel="noopener noreferrer" class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
@@ -5332,6 +5340,7 @@
         if (!current || screen === 'boss' || screen === 'mode' || screen === 'snack') return;
         if (mode === 'challenge' && challenge && !challenge.done) rememberOpenChallenge(challenge);
         if (mode === 'quiz') quizKeepOpen();
+        if (mode === 'vikend' && weekendCtl) weekendCtl.keepOpen();
         // Rozehraný zápas turnaje se ukládá také: po návratu v den kola nabídne karta turnaje Pokračovat (od další otázky)
         // Rozehraná výzva (i zápas turnaje) se ukládá i během jiné hry (Hrát dál, dnešní otázky): po zavření aplikace by se jinak ztratila
         // a výzva by šla hrát znovu od začátku, zápas turnaje by už nešel dohrát
@@ -5418,13 +5427,13 @@
         // Boss týdne: během souboje ne, na úvodu a výsledku ano
         if (screen === 'boss') return !bossFight;
         if (screen === 'boss-done') return true;
-        if (screen === 'home' || screen === 'learn' || screen === 'challenge-done' || screen === 'quiz-done' || screen === 'welcome' || screen === 'mystery') return true;
+        if (screen === 'home' || screen === 'learn' || screen === 'challenge-done' || screen === 'quiz-done' || screen === 'vikend-done' || screen === 'welcome' || screen === 'mystery') return true;
         if (screen === 'conquest') return !(ConquestUI && ConquestUI.busy());
         if (screen === 'chain') return !(chainCtl && chainCtl.isPlaying());
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
         if (screen === 'nest') return !nestCtl || nestCtl.calm();
-        if (mode === 'challenge' || mode === 'quiz') return false;
+        if (mode === 'challenge' || mode === 'quiz' || mode === 'vikend') return false;
         return Boolean(round && round.answered);
     };
     const MINI_CELEBRATION = 'pointer-events-none fixed right-3 top-[4.5rem] z-[60] flex max-w-[70vw] items-center gap-1.5 rounded-2xl bg-brand-900/90 px-3 py-1.5 text-xs font-black leading-tight text-gold-200 shadow-lg ring-1 ring-gold-400/60';
@@ -6824,6 +6833,9 @@
         } else if (mode === 'quiz') {
             // Kvíz dne má svůj výsledek (daily-quiz.js), do statistik tréninku se nepočítá
             quizRecord();
+        } else if (mode === 'vikend') {
+            // Víkendový kvíz také (weekend-quiz.js)
+            if (weekendCtl) weekendCtl.record();
         } else {
             stats.practice.played += 1;
             stats.practice.correct += round.correct ? 1 : 0;
@@ -6884,6 +6896,7 @@
         // Odpověď výzvy (zápasu turnaje) hned na server; bez spojení počká v zařízení
         if (mode === 'challenge' && challenge) syncAnswers(challenge);
         if (mode === 'quiz' && quiz) syncQuiz(quiz);
+        if (mode === 'vikend' && weekendCtl) weekendCtl.answered();
     };
 
     const showNextHint = () => {
@@ -6928,7 +6941,7 @@
         // Dnešní otázka z uložené relace platí jen do půlnoci
         const isCurrent = session.mode !== 'daily' || session.data.dailyDate === getDayKey();
         // Kvíz dne se obnovuje jen přes svou kartu (stav má v mudrlant.dailyQuiz)
-        if (!isFresh || !isCurrent || (session.mode === 'challenge' && !session.challenge) || session.mode === 'quiz') return false;
+        if (!isFresh || !isCurrent || (session.mode === 'challenge' && !session.challenge) || session.mode === 'quiz' || session.mode === 'vikend') return false;
         try {
             current = upgradeRoundData(session.data);
             round = session.round;
@@ -7030,11 +7043,11 @@
         snapshotFlush = within(run, SNAPSHOT_WAIT).finally(() => { snapshotFlush = null; });
         return snapshotFlush;
     };
-    // Zamrzlé denní módy (schéma 33): Kvíz dne, Dnešní otázky, Řetězovka, Tajemná otázka a Boss týdne mají semínka dne (DAILY_SEED). Jejich
+    // Zamrzlé denní módy (schéma 33): Kvíz dne, Dnešní otázky, Řetězovka, Tajemná otázka, Boss týdne a Víkendový kvíz mají semínka dne (DAILY_SEED). Jejich
     // uložené otázky čte i host (Social.dailySnapshots), aplikace je stáhne předem jedním dotazem po vykreslení úvodu (prefetchDailySnapshots)
     // a drží v paměti (dailyFrozen: semínko → data, nebo null = server ji nemá). Otázka, kterou server prokazatelně nemá, se pak sestaví
     // a ukáže hned a uloží se na pozadí (settleSnapshot quick) – pozdní odpověď ji případně vymění za tu, kterou mezitím uložil jiný hráč.
-    const DAILY_SEED = /^mudrlant-(?:kviz-dne|dnes|retezovka|tajemna|boss)-/;
+    const DAILY_SEED = /^mudrlant-(?:kviz-dne|dnes|retezovka|tajemna|boss|vikend)-/;
     const DAILY_FROZEN_FRESH = 3 * 60000;
     const dailyFrozen = new Map();
     const knownFrozen = (seed) => { const entry = dailyFrozen.get(seed); return entry && Date.now() - entry.at < DAILY_FROZEN_FRESH ? entry : null; };
@@ -7149,7 +7162,7 @@
     const settleSnapshot = async (seed, local, { quick = false } = {}) => {
         const data = JSON.parse(JSON.stringify(local));
         if (!seed || !snapshotsReady()) return { data, late: null };
-        if (/^mudrlant-(?:dnes|kviz-dne|tajemna|boss)-/.test(seed) && data.textOrigin === 'fallback') return { data, late: null };
+        if (/^mudrlant-(?:dnes|kviz-dne|tajemna|boss|vikend)-/.test(seed) && data.textOrigin === 'fallback') return { data, late: null };
         const claim = Social.claimQuestion(seed, data).then(stored => ({ stored }), error => ({ error }));
         if (DAILY_SEED.test(seed)) claim.then(outcome => { if (outcome && outcome.stored) rememberFrozen(seed, outcome.stored); });
         const settled = await within(claim, quick ? 0 : SNAPSHOT_WAIT);
@@ -7176,6 +7189,7 @@
         // Pomoc parťáka k předchozí verzi otázky se vrací (škrtnutá možnost by v nové nemusela být špatná)
         if (mode === 'quiz' && quiz && quiz.partner && quiz.partner.index === quizIndex) quiz.partner = null;
         if (mode === 'quiz') quizRoundReady();
+        if (mode === 'vikend' && weekendCtl) weekendCtl.lateReset();
         if (screen === 'round') { renderRound(); showToast('Otázka se upravila, ať je stejná pro všechny hráče'); } else persistState();
     };
 
@@ -7204,7 +7218,8 @@
             // Otázka uložená na serveru (soupeř ji hrál dřív): hraje se ta, místní se nesestavuje
             // Otázka připravená dopředu (Kvíz dne, Dnešní otázky) už je sestavená i uložená na serveru
             let data = picked.prepared || (picked.frozen && playableSnapshot(picked.frozen) ? upgradeRoundData(picked.frozen) : null);
-            let late = null;
+            // Víkendový kvíz sestavuje a ukládá otázku sám (weekend-quiz-ui.js): pozdní odpověď serveru vrací s ní
+            let late = picked.prepared && picked.late ? picked.late : null;
             if (!data) {
                 if (!picked.item) throw new Error('Není z čeho vybírat');
                 // Číselná otázka, když ji výběr naplánoval (bez popisu z Wikipedie, takže chudý popis se jí netýká)
@@ -7217,7 +7232,7 @@
                 // (výzva ne: všichni hráči musí dostat stejné otázky, i když se někomu Wikipedie nenačte)
                 // Dnešní otázky od DAILY_STABLE_FROM také ne (picked.stable): výměna by závisela na tom, jestli se hráči načetla Wikipedie;
                 // tam otázku bez opory doplní composeRound (další věty, fotka hned, fakta) stejně pro všechny
-                const swapsThin = !picked.stable && mode !== 'challenge' && mode !== 'quiz';
+                const swapsThin = !picked.stable && mode !== 'challenge' && mode !== 'quiz' && mode !== 'vikend';
                 for (let attempt = 1; swapsThin && attempt <= MAX_UNSUPPORTED_RETRIES; attempt++) {
                     const weak = roundWeakness(data);
                     if (!weak || (weak < 3 && (attempt > MAX_THIN_RETRIES || wikiPaused()))) break;
@@ -7255,6 +7270,7 @@
             if (mode === 'challenge' && challenge) round.variant = challenge.variant === 'typed' ? 'typed' : 'choices';
             // Kvíz dne: výběr z možností, čas a nápovědy jako před zavřením aplikace
             if (mode === 'quiz') quizRoundReady();
+            if (mode === 'vikend' && weekendCtl) weekendCtl.roundReady();
             // Trénink: asi každá 6.–8. otázka nabídne přivolat parťáka (partak-rada-ui.js, jen kde Nest.summonAllowed)
             if (partakRada) partakRada.newRound();
             isLoading = false;
@@ -7544,6 +7560,10 @@
             else renderHome();
             return;
         }
+        if (mode === 'vikend') {
+            if (weekendCtl) weekendCtl.next(); else renderHome();
+            return;
+        }
         if (mode === 'daily') {
             const next = nextDailyTopic(current && current.topic);
             if (next) startNextDaily(next.id);
@@ -7588,6 +7608,7 @@
     const retry = () => {
         if (screen === 'learn') renderLearn();
         else if (mode === 'quiz' && quiz) playQuizQuestion(quizIndex);
+        else if (mode === 'vikend' && weekendCtl) weekendCtl.retry();
         else if (mode === 'daily') startDaily(lastDailyTopic || TOPICS[0].id);
         else startPractice();
     };
@@ -13152,6 +13173,17 @@
         shareImageCounted(quizCardInput(attempt, summary, streak), { name: ShareCard.fileName('kviz-dne', attempt.day), text: DailyQuiz.shareText({ appName: APP_NAME, day: attempt.day, summary, url: appUrl() }), toast: showToast });
     };
 
+    // Víkendový kvíz (weekend-quiz-ui.js): stejný postup jako Kvíz dne, jen o tematickém víkendu a z užšího okruhu tématu víkendu
+    if (WeekendQuizUi && window.MudrlantWeekendQuiz && DailyQuiz) weekendCtl = WeekendQuizUi.create({
+        appContent, Auth, Social, ShareCard, APP_NAME, TOPIC_BY_ID, readJson, writeJson, signedUser, renderIcons, renderLoading, updateControlsUI, closePlaceInfo,
+        renderHome: (...args) => renderHome(...args), showToast, runRound, createRoundData, settleSnapshot, frozenQuestions, playableSnapshot, upgradeRoundData,
+        ctxAsOf, loadTopic, createSeededRandom, timed, getLevelCount, answerDetails, flushPendingSnapshots, within, appUrl, helpers: quizHelpers,
+        loadProgress, saveProgress, grantBadges, announce, levelProgress, settleGoals, applyLook, syncProgress, specialTile, mainShown,
+        nestGame: (...args) => nestGame(...args), startLogin: (...args) => startLogin(...args), paintHome: () => paintTab('dnes'),
+        get isLoading() { return isLoading; }, get round() { return round; }, get current() { return current; },
+        get mode() { return mode; }, set mode(value) { mode = value; }, get screen() { return screen; }, set screen(value) { screen = value; }
+    });
+
     // --- Tajemná otázka dne (mystery.js): jedna tajemná položka denně pro všechny, nápovědy přibývají podle hodin, 3 tipy na den ---
     // Stav (tipy, vyřešení, XP, skrytí včerejší odpovědi) drží zařízení v mudrlant.mystery i s otázkou dne (data z createRoundData, ať se
     // nápovědy během dne nemění). Přihlášenému se každý tip uloží i na server (schéma 19, mystery_*): body a čas vyřešení počítá server,
@@ -16767,6 +16799,13 @@
         'quiz-streak-history': () => openQuizStreak(),
         'quiz-share-image': () => shareQuizImage(),
         'quiz-login': () => { writeJson(QUIZ_LOGIN_KEY, DailyQuiz.pragueDay()); if (Auth) startLogin(); },
+        // Víkendový kvíz (weekend-quiz-ui.js)
+        'vikend-open': () => { if (weekendCtl) weekendCtl.open(); },
+        'vikend-start': () => { if (weekendCtl) weekendCtl.start(); },
+        'vikend-tab': (button) => { if (weekendCtl) weekendCtl.setTab(button.dataset.tab); },
+        'vikend-share': () => { if (weekendCtl) weekendCtl.share(); },
+        'vikend-home': () => renderHome(),
+        'vikend-login': () => { if (weekendCtl) weekendCtl.login(); },
         'share-image': () => shareDailyImage(),
         // Tajemná otázka dne (mystery.js)
         'mystery-open': () => openMystery(),
@@ -17020,7 +17059,7 @@
             else renderHome();
         } else if (screen === 'challenge-done') {
             challengeHome();
-        } else if (screen === 'quiz' || screen === 'quiz-done' || screen === 'mystery') {
+        } else if (screen === 'quiz' || screen === 'quiz-done' || screen === 'vikend' || screen === 'vikend-done' || screen === 'mystery') {
             renderHome();
         } else if (screen === 'conquest') {
             if (!ConquestUI || !ConquestUI.back()) renderHome();
@@ -17171,6 +17210,8 @@
             if (ConquestUI) ConquestUI.afterLogin();
             refreshChallenges();
             if (state.user) { flushReports(); flushAnswerStats(); flushQuiz(); }
+            // Víkendový kvíz: neodeslané odpovědi a návrat k výsledku po přihlášení z něj
+            if (weekendCtl && state.user) weekendCtl.afterLogin();
             // Přihlášení z výsledku Kvízu dne („Přihlas se a uvidíš se v pořadí“): výsledek se otevře znovu a zapíše na účet
             if (DailyQuiz && readJson(QUIZ_LOGIN_KEY)) {
                 try { localStorage.removeItem(QUIZ_LOGIN_KEY); } catch (e) { /* bez úložiště se nic nepamatuje */ }
@@ -17181,8 +17222,8 @@
         // Po obnovení připojení se dopošlou odpovědi z dohraných her (rozehraná hra počká na svůj konec)
         window.addEventListener('online', () => { if (screen !== 'round') flushAnswerStats(); });
         // Neodeslané odpovědi Kvízu dne hned po obnovení spojení a po návratu do aplikace (hraná otázka si je pošle sama)
-        window.addEventListener('online', () => { if (screen !== 'round') flushQuiz(); });
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen !== 'round') flushQuiz(); });
+        window.addEventListener('online', () => { if (screen !== 'round') { flushQuiz(); if (weekendCtl) weekendCtl.flush(); } });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen !== 'round') { flushQuiz(); if (weekendCtl) weekendCtl.flush(); } });
         Auth.init().then(state => {
             // Novinka (jednorázové okno) chvíli po otevření, až nic jiného neběží
             scheduleNews();
