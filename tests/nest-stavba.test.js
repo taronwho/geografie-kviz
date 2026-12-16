@@ -3,7 +3,8 @@
 // (každý dřívější stav dá stejný zůstatek a stejná hnízda), ceny kroků (součet = stará etapa, nic dvakrát, ani se starší aplikací),
 // více hnízd naráz (péče podle místa, vejce do volného hnízda, dospělý z lesa domů, Tržnice), oprava stavu (tvor v nepostaveném
 // hnízdě uhne), migrace uložení na verzi 7, sloučení zařízení (stavba a materiál se nezdvojí ani neztratí) a tempo stavby (simulace
-// běžného hraní: lípa za 2–3 měsíce, skála celkem za 4–6 měsíců; se šesti kroky přesně stejně jako se třemi etapami).
+// běžného hraní: od 16. 12. 2026 za polovinu materiálu lípa za 1–1,5 měsíce, skála celkem za 2–3 měsíce; se šesti kroky přesně
+// stejně jako se třemi etapami).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
@@ -27,11 +28,12 @@ const give = (counts) => {
     return out;
 };
 const LIPA = { 'lipa|1': ago(9), 'lipa|2': ago(8), 'lipa|3': ago(7) };
-const LIPA_COST = { vetvicky: 140, mech: 110, vlna: 40 };
-// Ceny tří etap před rozdělením na kroky (do 13. 12. 2026): klíč „místo|k“ v bd stojí pořád přesně tolik
+const LIPA_COST = { vetvicky: 70, mech: 55, vlna: 20 };
+// Ceny tří etap (dvojic kroků, hraniční klíč „místo|k“ v bd); od 16. 12. 2026 poloviční: dřív lípa 80 V + 20 M, 40 V + 60 M,
+// 20 V + 30 M + 40 Vl, skála 90 V + 25 M, 50 V + 75 M, 20 V + 30 M + 50 Vl (u skály se půlka kusu mechu zaokrouhlí dolů)
 const OLD = {
-    lipa: [{ vetvicky: 80, mech: 20 }, { vetvicky: 40, mech: 60 }, { vetvicky: 20, mech: 30, vlna: 40 }],
-    skala: [{ vetvicky: 90, mech: 25 }, { vetvicky: 50, mech: 75 }, { vetvicky: 20, mech: 30, vlna: 50 }]
+    lipa: [{ vetvicky: 40, mech: 10 }, { vetvicky: 20, mech: 30 }, { vetvicky: 10, mech: 15, vlna: 20 }],
+    skala: [{ vetvicky: 45, mech: 12 }, { vetvicky: 25, mech: 37 }, { vetvicky: 10, mech: 15, vlna: 25 }]
 };
 const minus = (a, ...costs) => { const out = { ...a }; for (const c of costs) for (const [id, n] of Object.entries(c)) out[id] = (out[id] || 0) - n; return out; };
 // Co uloží a přečte starší aplikace (bez kroků): poloviční klíče zahodí (dřívější cleanBuild)
@@ -72,13 +74,14 @@ test('materiál: tři druhy, předměty bez ceny, jen do zásoby; místa a etapy
     }
     // Rozdělení cen (V = větvičky, M = mech, Vl = vlna)
     const need = (site) => Nest.STAGES[site].map(st => [st.need.vetvicky || 0, st.need.mech || 0, st.need.vlna || 0]);
-    assert.deepEqual(need('lipa'), [[50, 0, 0], [30, 20, 0], [30, 25, 0], [10, 35, 0], [10, 15, 15], [10, 15, 25]]);
-    assert.deepEqual(need('skala'), [[55, 0, 0], [35, 25, 0], [35, 30, 0], [15, 45, 0], [10, 15, 20], [10, 15, 30]]);
+    assert.deepEqual(need('lipa'), [[25, 0, 0], [15, 10, 0], [15, 12, 0], [5, 18, 0], [5, 7, 7], [5, 8, 13]]);
+    assert.deepEqual(need('skala'), [[28, 0, 0], [17, 12, 0], [18, 15, 0], [7, 22, 0], [5, 7, 10], [5, 8, 15]]);
     assert.deepEqual(Nest.STAGES.lipa.map(st => st.name), ['Základ z větviček', 'Věnec z větviček', 'Mech do mezer', 'Mechový polštář', 'Chomáčky vlny', 'Teplá výstelka']);
     // Skála je dražší než lípa
     const sum = (site) => Nest.STAGES[site].reduce((n, st) => n + Object.values(st.need).reduce((a, b) => a + b, 0), 0);
-    assert.equal(sum('lipa'), 290);
-    assert.equal(sum('skala'), 340);
+    // Od 16. 12. 2026 za polovinu (dřív 290 a 340)
+    assert.equal(sum('lipa'), 145);
+    assert.equal(sum('skala'), 169);
     assert.equal(Nest.sceneArt('nest', 'den'), 'icons/hnizdo/hnizdo-den.webp');
     assert.equal(Nest.sceneArt('krmitko', 'den'), 'icons/hnizdo/krmitko-den.webp');
 });
@@ -157,7 +160,7 @@ test('stavba: šest kroků po pořadí, chybějící materiál, dokončení líp
     assert.equal(info.stage, 0);
     assert.equal(info.stages.length, 6);
     assert.equal(info.current.name, 'Základ z větviček');
-    assert.equal(info.pct, Math.floor(50 / 290 * 100), 'na 1. krok je všechno (50 z 290)');
+    assert.equal(info.pct, Math.floor(25 / 145 * 100), 'na 1. krok je všechno (25 z 145)');
     assert.deepEqual(info.day, { got: 0, cap: 5, all: 0 });
     assert.ok(info.can);
     const keys = ['lipa|1a', 'lipa|1', 'lipa|2a', 'lipa|2', 'lipa|3a', 'lipa|3'];
@@ -175,7 +178,7 @@ test('stavba: šest kroků po pořadí, chybějící materiál, dokončení líp
         if (n < 6) assert.equal(Nest.buildInfo(r.state, DAY).stages.filter(st => st.done).length, n);
         s = r.state;
     }
-    assert.deepEqual(mats(s), { vetvicky: 260, mech: 190, vlna: 60 }, 'celkem jako dřív za tři etapy');
+    assert.deepEqual(mats(s), { vetvicky: 330, mech: 245, vlna: 80 }, 'celkem jako za tři etapy');
     assert.deepEqual(Nest.builtNests(s), ['nest', 'lipa']);
     info = Nest.buildInfo(s, DAY);
     assert.equal(info.site, 'skala');
@@ -185,13 +188,13 @@ test('stavba: šest kroků po pořadí, chybějící materiál, dokončení líp
     const no = Nest.buildStage(poor, DAY, NOW);
     assert.equal(no.ok, false);
     assert.match(no.reason, /krok/);
-    assert.deepEqual(Nest.buildInfo(poor, DAY).missing, { vetvicky: 40, mech: 0, vlna: 0 });
+    assert.deepEqual(Nest.buildInfo(poor, DAY).missing, { vetvicky: 15, mech: 0, vlna: 0 });
     // Skála celá a pak už nic
     for (let n = 1; n <= 6; n++) s = Nest.buildStage(s, DAY, NOW).state;
     assert.deepEqual(Nest.builtNests(s), ['nest', 'lipa', 'skala']);
     assert.equal(Nest.buildStage(s, DAY, NOW).ok, false);
     assert.equal(Nest.buildInfo(s, DAY).done, true);
-    assert.deepEqual(mats(s), { vetvicky: 100, mech: 60, vlna: 10 });
+    assert.deepEqual(mats(s), { vetvicky: 250, mech: 181, vlna: 55 });
     // Bez Hnízda nejde stavět
     assert.equal(Nest.buildStage(Nest.emptyState('d'), DAY, NOW).ok, false);
 });
@@ -219,18 +222,18 @@ test('rozestavěná hnízda: každý dřívější stav bd dá stejný zůstatek
         assert.deepEqual(mats(Nest.merge(s, oldView(s), DAY, NOW)), mats(s));
     }
     // Hotová 1. etapa ze 3: hráč je na 3. kroku ze 6 a staví dřív (na 3. krok stačí polovina dřívější 2. etapy)
-    const one = make({ bd: { 'lipa|1': ago(9) }, g: give({ vetvicky: 30 + 80, mech: 25 + 20 }) });
+    const one = make({ bd: { 'lipa|1': ago(9) }, g: give({ vetvicky: 15 + 40, mech: 12 + 10 }) });
     const info = Nest.buildInfo(one, DAY);
     assert.equal(info.stage, 2);
     assert.equal(info.current.name, 'Mech do mezer');
     assert.deepEqual(info.stages.map(st => st.done), [true, true, false, false, false, false]);
     assert.equal(info.stages[0].day, ago(9), 'den první poloviny = den staré etapy');
-    assert.ok(info.can, 'na 3. krok stačí V30 M25 (dřív celá 2. etapa V40 M60)');
+    assert.ok(info.can, 'na 3. krok stačí V15 M12 (celá 2. etapa stojí V20 M30)');
     const built = Nest.buildStage(one, DAY, NOW);
     assert.ok(built.ok && built.stage === 3);
     assert.deepEqual(built.state.bd, { 'lipa|1': ago(9), 'lipa|2a': DAY });
     // Materiál na celou starou etapu: dva kroky za sebou, pak už ne
-    let two = make({ bd: { 'lipa|1': ago(9) }, g: give({ vetvicky: 80 + 40, mech: 20 + 60 }) });
+    let two = make({ bd: { 'lipa|1': ago(9) }, g: give({ vetvicky: 40 + 20, mech: 10 + 30 }) });
     for (const n of [3, 4]) { const r = Nest.buildStage(two, DAY, NOW); assert.ok(r.ok && r.stage === n, `krok ${n}`); two = r.state; }
     assert.equal(Nest.buildStage(two, DAY, NOW).ok, false);
     assert.deepEqual(mats(two), { vetvicky: 0, mech: 0, vlna: 0 });
@@ -260,13 +263,13 @@ test('starší aplikace a sloučení: poloviční klíč starší aplikace zahod
     assert.deepEqual(cm.bd, { 'lipa|1a': DAY, 'lipa|1': DAY, 'lipa|2a': DAY, 'lipa|2': Nest.addDays(DAY, 1) });
     assert.deepEqual(mats(cm), minus(start, OLD.lipa[0], OLD.lipa[1]));
     assert.equal(Nest.stagesDone(cm, 'lipa'), 4);
-    // Souběh se starší aplikací, která materiál mezitím utratila jinak: zůstatek by vyšel pod nulou (V −20, M −25), zásoba i okno
+    // Souběh se starší aplikací, která materiál mezitím utratila jinak: zůstatek by vyšel pod nulou (V −10, M −12), zásoba i okno
     // ukážou 0 a nic nespadne
-    const broke = make({ bd: { 'lipa|1a': DAY, 'lipa|1': DAY, 'lipa|2a': DAY }, g: give({ vetvicky: 90, mech: 20 }) });
+    const broke = make({ bd: { 'lipa|1a': DAY, 'lipa|1': DAY, 'lipa|2a': DAY }, g: give({ vetvicky: 45, mech: 10 }) });
     assert.deepEqual(mats(broke), { vetvicky: 0, mech: 0, vlna: 0 });
     const bi = Nest.buildInfo(broke, DAY);
     assert.deepEqual(bi.have, { vetvicky: 0, mech: 0, vlna: 0 });
-    assert.deepEqual(bi.missing, { vetvicky: 10, mech: 35, vlna: 0 });
+    assert.deepEqual(bi.missing, { vetvicky: 5, mech: 18, vlna: 0 });
     assert.equal(bi.can, false);
     assert.ok(bi.pct >= 0 && bi.pct <= 100);
     assert.equal(Nest.buildStage(broke, DAY, NOW).ok, false);
@@ -365,7 +368,7 @@ test('sloučení zařízení: stavba z obou, krok postavený na obou se zaplatí
     const b = [1, 2, 3, 4].reduce(st => Nest.buildStage(st, Nest.addDays(DAY, 1), NOW).state, start);
     const m = Nest.merge(a, b, Nest.addDays(DAY, 1), NOW);
     assert.deepEqual(m.bd, { 'lipa|1a': DAY, 'lipa|1': DAY, 'lipa|2a': Nest.addDays(DAY, 1), 'lipa|2': Nest.addDays(DAY, 1) });
-    assert.deepEqual(mats(m), { vetvicky: 80, mech: 70, vlna: 60 }, 'kroky 1 až 4 zaplacené jen jednou');
+    assert.deepEqual(mats(m), { vetvicky: 140, mech: 110, vlna: 60 }, 'kroky 1 až 4 zaplacené jen jednou');
     assert.deepEqual(Nest.merge(b, a, DAY, NOW).bd, m.bd, 'pořadí sloučení nehraje roli');
     // Materiál z her pod pevným klíčem se po sloučení nesečte
     const r = Nest.reward(start, 'kviz', { today: DAY }).state;
@@ -383,7 +386,7 @@ test('sloučení zařízení: stavba z obou, krok postavený na obou se zaplatí
     assert.deepEqual([xy.c.e1.w, xy.c.o2.w].sort(), ['lipa', 'sklad']);
 });
 
-test('tempo stavby: běžné hraní (Kvíz dne, péče a 1–2 hry denně) postaví lípu za 2–3 měsíce a skálu celkem za 4–6 měsíců', () => {
+test('tempo stavby: běžné hraní (Kvíz dne, péče a 1–2 hry denně) postaví lípu za 1–1,5 měsíce a skálu celkem za 2–3 měsíce', () => {
     const sim = (games, careShare, label) => {
         let s = Nest.acceptOffer(Nest.emptyState('dsim'), '2026-01-01', 1).state;
         s.seed = 'simulace';
@@ -423,11 +426,12 @@ test('tempo stavby: běžné hraní (Kvíz dne, péče a 1–2 hry denně) posta
     const two = sim(['dnes', 'retezovka'], 0.9, 'dvě hry');
     const lots = sim(['dnes', 'retezovka', 'razeni', 'skladacka', 'tajemna', 'trenink'], 1, 'hodně');
     for (const run of [one, two]) {
-        assert.ok(run.lipa >= 55 && run.lipa <= 95, `lípa za 2–3 měsíce (${run.lipa} dní)`);
-        assert.ok(run.skala >= 120 && run.skala <= 195, `skála za 4–6 měsíců (${run.skala} dní)`);
+        // Od 16. 12. 2026 za polovinu materiálu (dřív lípa 55–95 dní, skála 120–195)
+        assert.ok(run.lipa >= 28 && run.lipa <= 50, `lípa za 1–1,5 měsíce (${run.lipa} dní)`);
+        assert.ok(run.skala >= 60 && run.skala <= 100, `skála za 2–3 měsíce (${run.skala} dní)`);
     }
-    // Strop her drží i hodně hrající hráče kolem 2 měsíců
-    assert.ok(lots.lipa >= 50, `strop: lípa nejdřív asi za 2 měsíce (${lots.lipa} dní)`);
+    // Strop her drží i hodně hrající hráče kolem měsíce
+    assert.ok(lots.lipa >= 25, `strop: lípa nejdřív asi za měsíc (${lots.lipa} dní)`);
     // Šest kroků: hnízda stojí přesně ve stejný den jako se třemi etapami
     assert.deepEqual(one, simOld(['dnes'], 0.9));
     assert.deepEqual(two, simOld(['dnes', 'retezovka'], 0.9));

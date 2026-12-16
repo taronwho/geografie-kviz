@@ -46,6 +46,7 @@ Body obnovy:
 - `8be11f3` (14. 12. 2026): nasazený stav před schématy 70 a 71 (druh a vzácnost v Burze, barva dospělého u dárku, obaly a rozbalení dárků; stavba hnízd po šesti krocích a nová skála; schéma 69, PR #364, živě `mudrlant-8be11f3`).
 - `2dcfc95` (14. 12. 2026): nasazený stav před schématem 72 (karta v dospělosti u dárku od Mudrlanta; Tajemná otázka s dějem a postavami, schéma 71, PR #366, živě `mudrlant-2dcfc95`).
 - `ba932ca` (15. 12. 2026): nasazený stav před schématem 73 (Víkendový kvíz s pořadím; karta v dospělosti od Mudrlanta, vejce bez nemoci, mezipaměť obrázků, schéma 72, PR #368, živě `mudrlant-ba932ca`).
+- `77fa5d6` (16. 12. 2026): nasazený Víkendový kvíz, stav před schématem 74 (stavba hnízd za polovinu; schéma 73, PR #371, živě `mudrlant-77fa5d6`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.

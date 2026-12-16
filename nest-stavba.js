@@ -15,10 +15,9 @@
     // proti farmení), a staví krok za krokem (šest kroků) nejdřív hnízdo v dutině staré lípy u potoka, pak ve skalním výklenku. V každém
     // hnízdě bydlí jeden tvor (vejce nebo rostoucí tvor, i dospělý), takže hráč vychovává víc tvorů naráz; Vánoční krmítko zůstává jen pro
     // Vánočního tvora. Postavené kroky jsou v state.bd (klíč → den), materiál za ně odečte balance (ne po zařízeních), sloučení
-    // je sjednotí: co jedno zařízení postavilo, stojí, a nic se nezaplatí dvakrát. Spočítané tempo (simulace v tests/nest-stavba.test.js;
-    // běžné hraní = Kvíz dne, péče a jedna až dvě další hry denně): lípa za 66–91 dní (2–3 měsíce), skála celkem za 145–189 dní
-    // (5–6 měsíců); kdo hraje hodně, narazí na strop her (5 kusů denně) a má lípu nejdřív asi za 2 měsíce, skálu za 4; jen Kvíz dne
-    // a péče: lípa asi za 4 měsíce, skála za 8.
+    // je sjednotí: co jedno zařízení postavilo, stojí, a nic se nezaplatí dvakrát. Tempo s dřívějšími plnými cenami (simulace
+    // v tests/nest-stavba.test.js; běžné hraní = Kvíz dne, péče a jedna až dvě další hry denně): lípa za 2–3 měsíce, skála celkem za 5–6;
+    // od 16. 12. 2026 stojí stavba polovinu, takže zhruba za polovinu času (lípa asi za 1–1,5 měsíce, skála celkem za 2–3).
     const SITE_INFO = {
         nest: { name: 'Hnízdo v dubu', short: 'Dub', where: 'v dubu', place: 'Dutina starého dubu' },
         lipa: { name: 'Hnízdo v lípě', short: 'Lípa', where: 'v lípě', place: 'Dutina staré lípy u potoka', text: 'Stará lípa u potoka má velkou dutinu s měkkým mechem. Lípy se dožívají i přes tisíc let a v dutinách starých stromů hnízdí sovy, datli i netopýři.' },
@@ -28,24 +27,27 @@
     const MATERIALS = ['vetvicky', 'mech', 'vlna'];
     // Šest kroků stavby (od 14. 12. 2026; dřív tři etapy: kostra, mechová výplň, teplá výstelka). Každá stará etapa k (1–3) je
     // rozdělená na dva kroky: krok 2k−1 zapíše poloviční klíč „místo|ka“, krok 2k hraniční klíč „místo|k“ se stejným významem jako
-    // dřív (stará etapa hotová). Ceny obou kroků dají dohromady přesně cenu staré etapy, takže tempo stavby je stejné. Obrázek kroku n
-    // je icons/hnizdo/stavba-<místo>-<n>.webp (Nest.stageArt).
+    // dřív (stará etapa hotová). Obrázek kroku n je icons/hnizdo/stavba-<místo>-<n>.webp (Nest.stageArt).
+    // Ceny od 16. 12. 2026 poloviční (přání hráče): dva kroky dají dohromady přesně polovinu ceny staré etapy (lípa 145 kusů místo 290,
+    // skála 169 místo 340; kde vyjde půlka kusu, rozdělí se mezi kroky, u skály se zaokrouhlí dolů). Cena se počítá z klíčů v state.bd,
+    // takže i dřív postavené kroky stojí nově polovinu (hráč dostal polovinu materiálu zpět). Stejné ceny má zůstatek na serveru
+    // (supabase/schema.sql blok 74, nest_market_wallet).
     const STAGES = {
         lipa: [
-            { id: 'zaklad', name: 'Základ z větviček', text: 'Silné větvičky napříč dnem dutiny. Hnízdo pak neleží na holém dřevě.', need: { vetvicky: 50 } },
-            { id: 'venec', name: 'Věnec z větviček', text: 'Tenčí větvičky propletené do věnce. Drží tvar hnízda.', need: { vetvicky: 30, mech: 20 } },
-            { id: 'mezery', name: 'Mech do mezer', text: 'Mech ucpe mezery mezi větvičkami, aby hnízdem netáhlo.', need: { vetvicky: 30, mech: 25 } },
-            { id: 'polstar', name: 'Mechový polštář', text: 'Silná vrstva mechu uvnitř věnce. Je měkká a drží teplo.', need: { vetvicky: 10, mech: 35 } },
-            { id: 'vlna', name: 'Chomáčky vlny', text: 'První chomáčky vlny na mech. Vlna hřeje, i když trochu navlhne.', need: { vetvicky: 10, mech: 15, vlna: 15 } },
-            { id: 'vystelka', name: 'Teplá výstelka', text: 'Hustá vrstva vlny a pár peříček: teplá peřinka pro vejce i mládě.', need: { vetvicky: 10, mech: 15, vlna: 25 } }
+            { id: 'zaklad', name: 'Základ z větviček', text: 'Silné větvičky napříč dnem dutiny. Hnízdo pak neleží na holém dřevě.', need: { vetvicky: 25 } },
+            { id: 'venec', name: 'Věnec z větviček', text: 'Tenčí větvičky propletené do věnce. Drží tvar hnízda.', need: { vetvicky: 15, mech: 10 } },
+            { id: 'mezery', name: 'Mech do mezer', text: 'Mech ucpe mezery mezi větvičkami, aby hnízdem netáhlo.', need: { vetvicky: 15, mech: 12 } },
+            { id: 'polstar', name: 'Mechový polštář', text: 'Silná vrstva mechu uvnitř věnce. Je měkká a drží teplo.', need: { vetvicky: 5, mech: 18 } },
+            { id: 'vlna', name: 'Chomáčky vlny', text: 'První chomáčky vlny na mech. Vlna hřeje, i když trochu navlhne.', need: { vetvicky: 5, mech: 7, vlna: 7 } },
+            { id: 'vystelka', name: 'Teplá výstelka', text: 'Hustá vrstva vlny a pár peříček: teplá peřinka pro vejce i mládě.', need: { vetvicky: 5, mech: 8, vlna: 13 } }
         ],
         skala: [
-            { id: 'zaklad', name: 'Základ z větviček', text: 'Silné větvičky zapřené o skálu, ať hnízdo po římse nesjede.', need: { vetvicky: 55 } },
-            { id: 'venec', name: 'Věnec z větviček', text: 'Větvičky propletené do pevného věnce. Drží tvar hnízda i ve větru.', need: { vetvicky: 35, mech: 25 } },
-            { id: 'mezery', name: 'Mech do mezer', text: 'Mech utěsní mezery proti větru od údolí.', need: { vetvicky: 35, mech: 30 } },
-            { id: 'polstar', name: 'Mechový polštář', text: 'Silná vrstva mechu na dno, ať studený kámen nestudí.', need: { vetvicky: 15, mech: 45 } },
-            { id: 'vlna', name: 'Chomáčky vlny', text: 'První chomáčky vlny do středu hnízda. Vlna hřeje, i když trochu navlhne.', need: { vetvicky: 10, mech: 15, vlna: 20 } },
-            { id: 'vystelka', name: 'Teplá výstelka', text: 'Hustá vlna a pár peříček, aby na studeném kameni nikomu nebyla zima.', need: { vetvicky: 10, mech: 15, vlna: 30 } }
+            { id: 'zaklad', name: 'Základ z větviček', text: 'Silné větvičky zapřené o skálu, ať hnízdo po římse nesjede.', need: { vetvicky: 28 } },
+            { id: 'venec', name: 'Věnec z větviček', text: 'Větvičky propletené do pevného věnce. Drží tvar hnízda i ve větru.', need: { vetvicky: 17, mech: 12 } },
+            { id: 'mezery', name: 'Mech do mezer', text: 'Mech utěsní mezery proti větru od údolí.', need: { vetvicky: 18, mech: 15 } },
+            { id: 'polstar', name: 'Mechový polštář', text: 'Silná vrstva mechu na dno, ať studený kámen nestudí.', need: { vetvicky: 7, mech: 22 } },
+            { id: 'vlna', name: 'Chomáčky vlny', text: 'První chomáčky vlny do středu hnízda. Vlna hřeje, i když trochu navlhne.', need: { vetvicky: 5, mech: 7, vlna: 10 } },
+            { id: 'vystelka', name: 'Teplá výstelka', text: 'Hustá vlna a pár peříček, aby na studeném kameni nikomu nebyla zima.', need: { vetvicky: 5, mech: 8, vlna: 15 } }
         ]
     };
     const STAGE_COUNT = 6;
