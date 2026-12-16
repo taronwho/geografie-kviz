@@ -48,8 +48,8 @@ const seeded = (extra = {}) => ({
         kal: base({ sp: 'kalous', got: ago(100), hatched: ago(93), gn: 70, name: 'Hůhů', nameAt: 1, w: 'forest', at: 3, adult: ago(20) }),
         sklad1: base({ eg: { s: 'ovalne-kropenate', c: 'zlata' }, st: ago(3), at: 4 })
     },
-    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2, decka: 3 } }, // Materiál: postavená lípa a 1. etapa skály (V 230, M 135, W 40) + na 2. etapu skály (V 50, M 75) + 10 vlny navíc (strop 100 na položku v odměně)
-        'test|mat1': { d: ago(60), i: { vetvicky: 100, mech: 100, vlna: 50 } }, 'test|mat2': { d: ago(50), i: { vetvicky: 100, mech: 100 } }, 'test|mat3': { d: ago(40), i: { vetvicky: 80, mech: 10 } } },
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2, decka: 3 } }, // Materiál (ceny od 16. 12. 2026): postavená lípa a 1. etapa skály (V 115, M 67, W 20) + na 2. etapu skály (V 25, M 37) + 5 vlny navíc (strop 100 na položku v odměně)
+        'test|mat1': { d: ago(60), i: { vetvicky: 100, mech: 100, vlna: 25 } }, 'test|mat2': { d: ago(50), i: { vetvicky: 40, mech: 4 } } },
     dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
     bd: { 'lipa|1': ago(40), 'lipa|2': ago(30), 'lipa|3': ago(20), 'skala|1': ago(5) },
     ...extra
@@ -342,7 +342,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             await tab.waitForSelector('#dialog-overlay [data-build-site="skala"][data-build-stage="2"]');
             assert.equal(await tab.$$eval('#dialog-overlay [data-build-step]', els => els.length), 6);
             assert.equal(await tab.$$eval('#dialog-overlay [data-build-mat]', els => els.length), 2, 'na 3. krok větvičky a mech');
-            assert.match(await tab.textContent('#dialog-overlay [data-build-mat="mech"]'), /30\/30/);
+            assert.match(await tab.textContent('#dialog-overlay [data-build-mat="mech"]'), /15\/15/);
             assert.match(await tab.textContent('#dialog-overlay [data-build-day]'), /Z her dnes 0 z 5 kusů/);
             assert.equal(await tab.$eval('#dialog-overlay [data-build-go]', el => el.disabled), false);
             await assertFits(tab, `Stavba ${viewport.width}×${viewport.height} ${colorScheme}`);
@@ -360,7 +360,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             // Materiál na poslední dva kroky (jako by ho hráč nasbíral) a dokončení: oslava a cesta do nového hnízda
             await tab.evaluate(() => {
                 const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo'));
-                s.g['test|mat9'] = { d: '2026-11-19', i: { vetvicky: 20, mech: 30, vlna: 50 } };
+                s.g['test|mat9'] = { d: '2026-11-19', i: { vetvicky: 10, mech: 15, vlna: 25 } };
                 localStorage.setItem('mudrlant.hnizdo', JSON.stringify(s));
             });
             await tab.click('#dialog-overlay [data-close]');

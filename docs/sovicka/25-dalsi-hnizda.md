@@ -1,7 +1,7 @@
 ## 25. Další hnízda ze stavby (30. 11. 2026)
 
-Rozhodnutí hráče: **„Postavit z materiálu“** – hráč sbírá materiál a postaví nové hnízdo jinde v lese; 2. hnízdo zhruba za 2–3 měsíce
-běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js` oddíl „Oddíl 25“, obrazovky a okno Stavba `nest-ui.js`, vzhled
+Rozhodnutí hráče: **„Postavit z materiálu“** – hráč sbírá materiál a postaví nové hnízdo jinde v lese; 2. hnízdo zhruba za 1–1,5 měsíce
+běžného hraní (od 16. 12. 2026 za polovinu materiálu, dřív 2–3 měsíce), 3. později; v každém hnízdě jeden tvor. Logika `nest.js` oddíl „Oddíl 25“, obrazovky a okno Stavba `nest-ui.js`, vzhled
 `src/input.css` (oddíl 25), obrázky `docs/OBRAZKY.md` oddíl 54, testy `tests/nest-stavba.test.js` a `tests/e2e-nest-hnizda.test.js`.
 
 - **Místa** (`HOMES`, pořadí zleva doprava = posun obrazovky): hnízdo v **dubu** (původní), **dutina staré lípy u potoka** (`lipa`, 2. hnízdo)
@@ -20,21 +20,24 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   - **Strážce hnízda**: ke každému dárku talentu chomáček vlny (rytmus strážce se nemění, nejčastěji jednou za 4 dny).
   - Jakmile stojí obě hnízda, materiál už nepřichází (zbytek zůstane v zásobě jako vzpomínka).
 - **Stavba po šesti krocích** (`STAGES`, od 14. 12. 2026; dřív tři etapy, každá je teď rozdělená na dva kroky se stejnou cenou
-  dohromady). Kroky a cena (V = větvičky, M = mech, Vl = chomáčky vlny):
+  dohromady). **Od 16. 12. 2026 za polovinu** (přání hráče, schéma 74). Kroky a cena (V = větvičky, M = mech, Vl = chomáčky vlny):
 
   | Krok | Lípa | Skála |
   | --- | --- | --- |
-  | 1. Základ z větviček | V 50 | V 55 |
-  | 2. Věnec z větviček | V 30 + M 20 | V 35 + M 25 |
-  | 3. Mech do mezer | V 30 + M 25 | V 35 + M 30 |
-  | 4. Mechový polštář | V 10 + M 35 | V 15 + M 45 |
-  | 5. Chomáčky vlny | V 10 + M 15 + Vl 15 | V 10 + M 15 + Vl 20 |
-  | 6. Teplá výstelka | V 10 + M 15 + Vl 25 | V 10 + M 15 + Vl 30 |
+  | 1. Základ z větviček | V 25 | V 28 |
+  | 2. Věnec z větviček | V 15 + M 10 | V 17 + M 12 |
+  | 3. Mech do mezer | V 15 + M 12 | V 18 + M 15 |
+  | 4. Mechový polštář | V 5 + M 18 | V 7 + M 22 |
+  | 5. Chomáčky vlny | V 5 + M 7 + Vl 7 | V 5 + M 7 + Vl 10 |
+  | 6. Teplá výstelka | V 5 + M 8 + Vl 13 | V 5 + M 8 + Vl 15 |
 
-  Celkem lípa 290 kusů (80 V + 20 M, 40 V + 60 M, 20 V + 30 M + 40 Vl po dvojicích kroků), skála 340 kusů, stejně jako dřív.
+  Celkem lípa 145 kusů (40 V + 10 M, 20 V + 30 M, 10 V + 15 M + 20 Vl po dvojicích kroků), skála 169 kusů (45 V + 12 M,
+  25 V + 37 M, 10 V + 15 M + 25 Vl). Dřív lípa 290 a skála 340: dvojice kroků stojí přesně polovinu dřívější etapy, jen u skály se
+  půlka kusu mechu zaokrouhlí dolů. Cena se počítá z klíčů postavených kroků, takže i dřív postavené kroky stojí nově polovinu a hráč
+  má zbytek materiálu zpět v zásobě. Stejné ceny odečítá zůstatek na serveru (`nest_market_wallet`, blok 74).
   Krok se postaví tlačítkem, když je na něj všechen materiál (`buildStage`); materiál za něj odečte `balance` z postavených kroků
   (`state.bd`: klíč → den), ne po zařízeních. **Klíče**: dřívější `místo|1`, `místo|2`, `místo|3` zůstávají a znamenají kroky 2, 4
-  a 6 (hranice dřívějších etap) s **plnou dřívější cenou etapy**; první krok dvojice má klíč `místo|1a`, `místo|2a`, `místo|3a`
+  a 6 (hranice dřívějších etap) s **cenou celé etapy** (obou kroků dvojice); první krok dvojice má klíč `místo|1a`, `místo|2a`, `místo|3a`
   a platí jen svou polovinu, a to **jen když chybí klíč hranice** (`stageNeed(klíč, bd)`), takže dvojice stojí vždy právě tolik
   jako dřívější etapa a nic se neplatí dvakrát. Hotové kroky se počítají za sebou (`stagesDone`): krok 2k−1 je hotový s `ka` nebo
   `k`, krok 2k s `k`. **Rozestavěná hnízda** se nepřevádějí: kdo měl hotové etapy, má hotové odpovídající dvojice kroků, stejný
@@ -43,8 +46,9 @@ běžného hraní, 3. později; v každém hnízdě jeden tvor. Logika `nest.js`
   po sloučení se vrátí a hranice postavená starší aplikací zaplatí celou dvojici jednou. Záporný zůstatek se nikde neukazuje
   (`balance` bere jen kladné kusy, okno ukazuje „má“ nejméně 0). **Tempo** se nemění (každá polovina stojí nejvýš tolik co celá
   etapa, takže hranice padnou na stejné dny; test porovnává se starou stavbou po etapách; simulace, semínko pevné): Kvíz dne,
-  péče a 1 hra denně: lípa za 91 dní, skála celkem za 189; se 2 hrami 66 a 145 dní; kdo hraje hodně (strop) 59 a 124 dní; jen Kvíz
-  dne a péče 126 a 256 dní. Běžné hraní tedy dá 2. hnízdo za 2–3 měsíce a 3. za 5–6 měsíců. Server počítá poloviny stejně
+  péče a 1 hra denně: lípa za 42 dní, skála celkem za 85; se 2 hrami 34 a 70 dní; kdo hraje hodně (strop) 27 a 57 dní; jen Kvíz
+  dne a péče 62 a 128 dní (od 16. 12. 2026 za polovinu materiálu; dřív 91 a 189, 66 a 145, 59 a 124, 126 a 256 dní). Běžné hraní
+  tedy dá 2. hnízdo za 1–1,5 měsíce a 3. za 2–3 měsíce. Server počítá poloviny stejně
   (`nest_market_wallet`, blok 71 ve `supabase/schema.sql`, schéma 71, `supabase/aktualizace-70-na-71.sql`).
 - **Okno Stavba hnízda** (cedulka **Stavba** dole uprostřed scény hnízda v dubu: svazek větviček, procenta a zlatá tečka, když jde
   postavit další krok; v horních rozích visí ozdoby a cedulka míst, ta má s vlaječkami nahoře jen obrázek; okno Víc má jen přehledy,
