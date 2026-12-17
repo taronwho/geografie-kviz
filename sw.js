@@ -1,6 +1,7 @@
 // Service worker: aplikace se otevře i bez internetu (témata, jejich data i obrysy států jsou v mezipaměti)
-// Nasazení sem dosadí zkratku commitu – každá nová verze je tak nový service worker, který se nainstaluje
-// a otevřenou aplikaci obnoví (jinak by se o nové verzi nedozvěděla)
+// Nasazení sem dosadí zkratku stromu souborů commitu (obsahu, ne commitu: vývojová větev a její sloučení do main se stejným obsahem jsou
+// jedna verze, ne dvě aktualizace za sebou) – každá nová verze je tak nový service worker, který se nainstaluje a otevřenou aplikaci
+// obnoví (jinak by se o nové verzi nedozvěděla)
 const CACHE_NAME = 'mudrlant-v3';
 // Symboly odznaků (icons/topics/odznak-<skupina>.webp); stejný seznam má app.js (BADGE_ART), hlídá tests/badge-art.test.js
 const PRESTIGE_ART = [...Array.from({ length: 10 }, (_, i) => `prestiz-${i + 1}`), 'sova-prestiz',
@@ -109,13 +110,60 @@ const APP_SHELL = [
     ...BADGE_ART.map(id => `icons/topics/odznak-${id}.webp`), ...AVATAR_ART.map(id => `icons/avatars/${id}.webp`), ...FRAME_ART.map(id => `icons/frames/${id}.webp`), 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
+// cache: 'no-cache' – soubor ze sítě se ověří u serveru (GitHub Pages je jinak nechává platit 10 minut), nezměněný vrátí jen krátké 304
+const shellRequest = (entry, mode = 'no-cache') => new Request(entry, { cache: mode });
+// Otisky obsahu (precache.json, vzniká při nasazení: scripts/precache-manifest.js): soubor, který se od minulé verze nezměnil, se při
+// instalaci vezme z mezipaměti předchozí verze (otisk se ověří přímo na uloženém obsahu, takže se verze nesmíchají) a ze sítě se
+// stáhne jen to, co se změnilo. Dřív se při každém nasazení ověřovalo u serveru všech ~680 souborů (~36 MB): na mobilu to trvalo
+// dlouho, instalace občas selhala a aplikace se pak po nasazení obnovovala několikrát za sebou. Rozpracovaná instalace téže verze
+// (přerušená, selhaná) pokračuje tam, kde skončila. Bez otisků (vývoj, starý precache.json z mezipaměti serveru) se stáhne vše.
+const MANIFEST = 'precache.json';
+const SHELL_WORKERS = 6;
+const sha1 = async (buffer) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', buffer))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+const loadManifest = () => fetch(MANIFEST, { cache: 'no-cache' })
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => (data && data.cache === CACHE_NAME && data.files && typeof data.files === 'object' ? data.files : null))
+    .catch(() => null);
+// Soubor ze sítě; když obsah nesedí s otiskem (zastaralá kopie v mezipaměti serveru), zkusí se ještě jednou úplně bez mezipaměti.
+// Nesedí-li ani pak, uloží se, co server vrací (jako dřív bez otisků): instalace kvůli otisku nikdy neselže, aplikace se aktualizuje
+const fetchChecked = async (cache, entry, want) => {
+    let response = await fetch(shellRequest(entry));
+    if (response.ok && want && await sha1(await response.clone().arrayBuffer()) !== want) response = await fetch(shellRequest(entry, 'reload'));
+    if (!response.ok) throw new Error(`${entry}: ${response.status}`);
+    await cache.put(shellRequest(entry), response);
+};
+// Stejný obsah v mezipaměti této verze (rozpracovaná instalace) nebo předchozí: 'own' = už je na místě, 'copied', nebo '' = stáhnout
+const reuseShell = async (cache, sources, entry, want) => {
+    for (const source of sources) {
+        const response = await source.match(shellRequest(entry));
+        if (!response || !response.ok || await sha1(await response.clone().arrayBuffer()) !== want) continue;
+        if (source === cache) return 'own';
+        await cache.put(shellRequest(entry), response);
+        return 'copied';
+    }
+    return '';
+};
+const installShell = async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const hashes = self.crypto && crypto.subtle ? await loadManifest() : null;
+    if (!hashes) {
+        await cache.addAll(APP_SHELL.map(entry => shellRequest(entry)));
+        return;
+    }
+    const keys = await caches.keys();
+    const older = keys.filter(key => key !== CACHE_NAME && key.startsWith('mudrlant-') && !key.startsWith('mudrlant-obrazky-') && !key.startsWith('mudrlant-album-'));
+    const sources = [cache, ...await Promise.all(older.map(key => caches.open(key)))];
+    const queue = APP_SHELL.slice();
+    await Promise.all(Array.from({ length: SHELL_WORKERS }, async () => {
+        while (queue.length) {
+            const entry = queue.shift();
+            const want = hashes[entry];
+            if (!want || !await reuseShell(cache, sources, entry, want)) await fetchChecked(cache, entry, want);
+        }
+    }));
+};
 self.addEventListener('install', (event) => {
-    // cache: 'no-cache' – každý soubor se ověří u serveru (GitHub Pages je jinak nechává platit 10 minut), ale nezměněný soubor vrátí
-    // jen krátké 304 a vezme se z mezipaměti prohlížeče. Nová verze tak stahuje jen to, co se změnilo, ne celých ~25 MB (na mobilních
-    // datech se instalace dřív nestihla a v telefonu zůstávala stará verze)
-    event.waitUntil(caches.open(CACHE_NAME)
-        .then(cache => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'no-cache' }))))
-        .then(() => self.skipWaiting()));
+    event.waitUntil(installShell().then(() => self.skipWaiting()));
 });
 
 // Obrázky a písma mimo APP_SHELL (icons/hnizdo asi 100 MB, icons/karty, icons/doplnky, fonts/): vlastní mezipaměť, která přežije
