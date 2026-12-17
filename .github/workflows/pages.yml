@@ -41,9 +41,14 @@ jobs:
           cp pages-root/index.html pages-root/sw.js _site/
           # Denní zajímavost vzniká zvlášť (fakt.yml) a leží jen v gh-pages; nové nasazení ji zachová
           if git fetch -q --depth 1 origin gh-pages && git show FETCH_HEAD:app/data/fakt.json > "$RUNNER_TEMP/fakt.json" 2>/dev/null; then cp "$RUNNER_TEMP/fakt.json" _site/app/data/fakt.json; fi
-          # Každé nasazení = nový service worker (jiný název mezipaměti), aby se nainstalované aplikace samy aktualizovaly
-          sed -i "s/const CACHE_NAME = 'mudrlant-v3';/const CACHE_NAME = 'mudrlant-${GITHUB_SHA::7}';/" _site/app/sw.js
-          grep -q "mudrlant-${GITHUB_SHA::7}" _site/app/sw.js
+          # Každé nasazení nového obsahu = nový service worker (jiný název mezipaměti), aby se nainstalované aplikace samy aktualizovaly.
+          # Název je ze zkratky stromu souborů, ne commitu: vývojová větev a její sloučení do main mají stejný obsah, takže jsou jedna
+          # verze (dřív dvě aktualizace v telefonech za sebou během pár minut)
+          TREE=$(git rev-parse --short=7 HEAD^{tree})
+          sed -i "s/const CACHE_NAME = 'mudrlant-v3';/const CACHE_NAME = 'mudrlant-${TREE}';/" _site/app/sw.js
+          grep -q "mudrlant-${TREE}" _site/app/sw.js
+          # Otisky souborů pro instalaci nové verze: nezměněné soubory se vezmou z mezipaměti předchozí verze (sw.js installShell)
+          node scripts/precache-manifest.js _site/app
           # Verze pro Nastavení: čas posledního commitu a jeho zkratka
           echo "{\"built\":\"$(git log -1 --format=%cI)\",\"commit\":\"${GITHUB_SHA::7}\"}" > _site/app/version.json
           touch _site/.nojekyll

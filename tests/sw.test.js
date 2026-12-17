@@ -101,3 +101,107 @@ test('nasazení (pages.yml) kopíruje všechny soubory z předběžného seznamu
     const missing = listed.filter(file => !copied.has(file) && file !== 'version.json');
     assert.deepEqual(missing, []);
 });
+
+// Hlášení 17. 12. 2026 (po nasazení se aplikace 3–4× obnovila a hlásila „Aplikace je starší než databáze“): instalace nové verze
+// ověřovala u serveru všech ~680 souborů. Teď vezme nezměněné soubory z mezipaměti předchozí verze (otisk z precache.json ověřený
+// na uloženém obsahu) a ze sítě stáhne jen změněné; rozpracovaná instalace téže verze pokračuje.
+const installWorker = ({ manifest = true, oldFiles = {}, ownFiles = {}, network = {}, staleOnce = [] } = {}) => {
+    const handlers = {};
+    const at = (entry) => new URL(entry, 'https://app.test/').href;
+    const reply = (body, status = 200) => ({ ok: status === 200, status, body, clone() { return this; }, arrayBuffer: async () => new TextEncoder().encode(body).buffer, json: async () => JSON.parse(body) });
+    const store = { 'mudrlant-stara': new Map(Object.entries(oldFiles).map(([entry, body]) => [at(entry), reply(body)])), 'mudrlant-v3': new Map(Object.entries(ownFiles).map(([entry, body]) => [at(entry), reply(body)])), 'mudrlant-obrazky-v1': new Map() };
+    const added = [];
+    const cacheOf = (name) => {
+        if (!store[name]) store[name] = new Map();
+        const map = store[name];
+        return { match: async (request) => map.get(request.url), put: async (request, response) => { map.set(request.url, response); }, addAll: async (requests) => { for (const request of requests) { added.push(request.url); map.set(request.url, reply('ze sítě')); } } };
+    };
+    const fetched = [];
+    const sandbox = {
+        self: { location: { origin: 'https://app.test', href: 'https://app.test/sw.js' }, addEventListener: (name, handler) => { handlers[name] = handler; }, skipWaiting: () => {}, crypto: globalThis.crypto },
+        crypto: globalThis.crypto, caches: { open: async (name) => cacheOf(name), keys: async () => Object.keys(store) }, URL, TextEncoder,
+        Request: class { constructor(url, init = {}) { this.url = at(url); this.cache = init.cache; } }, Response: class {}, Promise, setTimeout, clearTimeout,
+        fetch: async (request, init = {}) => {
+            const url = typeof request === 'string' ? at(request) : request.url;
+            const mode = typeof request === 'string' ? init.cache : request.cache;
+            fetched.push(`${url.replace('https://app.test/', '')}|${mode}`);
+            if (url === at('precache.json')) return manifest ? reply(JSON.stringify(manifest)) : reply('', 404);
+            const entry = url.replace('https://app.test/', '');
+            if (staleOnce.includes(entry) && mode === 'no-cache') return reply(oldFiles[entry] || 'stará kopie');
+            return network[entry] !== undefined ? reply(network[entry]) : reply('', 404);
+        }
+    };
+    vm.runInNewContext(`${source}\n;globalThis.__shell = APP_SHELL;`, sandbox);
+    const install = async () => { let done; handlers.install({ waitUntil: (promise) => { done = promise; } }); await done; };
+    return { install, fetched, added, store, at, shell: sandbox.__shell };
+};
+const sha1 = (text) => require('node:crypto').createHash('sha1').update(text).digest('hex');
+
+test('sw: instalace nové verze vezme nezměněné soubory z předchozí verze, ze sítě stáhne jen změněné', async () => {
+    const probe = installWorker();
+    const shell = probe.shell;
+    const now = Object.fromEntries(shell.map(entry => [entry, `obsah ${entry}`]));
+    now['app.js'] = 'nový skript';
+    const old = Object.fromEntries(shell.map(entry => [entry, `obsah ${entry}`]));
+    old['app.js'] = 'starý skript';
+    const manifest = { cache: 'mudrlant-v3', files: Object.fromEntries(shell.map(entry => [entry, sha1(now[entry])])) };
+    const w = installWorker({ manifest, oldFiles: old, network: now });
+    await w.install();
+    assert.deepEqual(w.fetched, ['precache.json|no-cache', 'app.js|no-cache'], 'ze sítě jen otisky a změněný soubor');
+    assert.deepEqual(w.added, []);
+    const own = w.store['mudrlant-v3'];
+    assert.equal(own.size, shell.length, 'nová mezipaměť má celý předběžný seznam');
+    assert.equal(own.get(w.at('app.js')).body, 'nový skript');
+    assert.equal(own.get(w.at('./')).body, 'obsah ./');
+    assert.equal(own.get(w.at('data/zemepis.json')).body, 'obsah data/zemepis.json');
+    // Zastaralá kopie na serveru (mezipaměť GitHub Pages): obsah nesedí s otiskem, napodruhé úplně bez mezipaměti
+    const stale = installWorker({ manifest, oldFiles: old, network: now, staleOnce: ['app.js'] });
+    await stale.install();
+    assert.deepEqual(stale.fetched, ['precache.json|no-cache', 'app.js|no-cache', 'app.js|reload']);
+    assert.equal(stale.store['mudrlant-v3'].get(stale.at('app.js')).body, 'nový skript', 'verze se nesmíchají');
+    // Server pořád vrací jiný obsah, než říká otisk: po druhém pokusu se uloží, co vrací (instalace kvůli otisku nikdy neselže,
+    // jinak by se aplikace už nikdy neaktualizovala); chybějící soubor (404) instalaci shodí jako dřív
+    const odd = installWorker({ manifest, oldFiles: old, network: { ...now, 'app.js': 'jiný obsah' } });
+    await odd.install();
+    assert.deepEqual(odd.fetched, ['precache.json|no-cache', 'app.js|no-cache', 'app.js|reload']);
+    assert.equal(odd.store['mudrlant-v3'].get(odd.at('app.js')).body, 'jiný obsah');
+    const { 'app.js': gone, ...rest } = now;
+    void gone;
+    await assert.rejects(installWorker({ manifest, oldFiles: old, network: rest }).install(), /app\.js: 404/);
+});
+
+test('sw: rozpracovaná instalace pokračuje, bez otisků (vývoj, jiná verze otisků) se stáhne vše jako dřív', async () => {
+    const shell = installWorker().shell;
+    const now = Object.fromEntries(shell.map(entry => [entry, `obsah ${entry}`]));
+    const manifest = { cache: 'mudrlant-v3', files: Object.fromEntries(shell.map(entry => [entry, sha1(now[entry])])) };
+    // Přerušená instalace stihla polovinu souborů: stáhne se jen zbytek
+    const half = Object.fromEntries(shell.slice(0, 300).map(entry => [entry, now[entry]]));
+    const resumed = installWorker({ manifest, ownFiles: half, network: now });
+    await resumed.install();
+    assert.equal(resumed.fetched.length, 1 + shell.length - 300);
+    assert.equal(resumed.store['mudrlant-v3'].size, shell.length);
+    // Bez precache.json (vývoj) nebo s otisky jiné verze: celý seznam přes addAll jako dřív
+    for (const other of [false, { cache: 'mudrlant-jina', files: manifest.files }]) {
+        const plain = installWorker({ manifest: other, network: now });
+        await plain.install();
+        assert.equal(plain.added.length, shell.length);
+        assert.deepEqual(plain.fetched, ['precache.json|no-cache']);
+    }
+});
+
+test('nasazení: název verze podle obsahu (stromu), otisky souborů pro instalaci', () => {
+    const root = path.join(__dirname, '..');
+    const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'pages.yml'), 'utf8');
+    assert.match(workflow, /TREE=\$\(git rev-parse --short=7 HEAD\^\{tree\}\)/);
+    assert.match(workflow, /mudrlant-\$\{TREE\}/);
+    assert.doesNotMatch(workflow, /mudrlant-\$\{GITHUB_SHA/, 'commit by z větve a sloučení udělal dvě verze');
+    // Otisky až po dosazení názvu verze (precache.json nese CACHE_NAME, sw.js ho porovnává)
+    assert.ok(workflow.indexOf('node scripts/precache-manifest.js _site/app') > workflow.indexOf("sed -i \"s/const CACHE_NAME"));
+    const { build } = require('../scripts/precache-manifest.js');
+    const { manifest, missing } = build(root);
+    assert.deepEqual(missing, []);
+    assert.equal(manifest.cache, 'mudrlant-v3');
+    assert.equal(manifest.files['./'], sha1(fs.readFileSync(path.join(root, 'index.html'))), './ = index.html');
+    assert.equal(manifest.files['app.js'], sha1(fs.readFileSync(path.join(root, 'app.js'))));
+    assert.ok(Object.keys(manifest.files).length > 600);
+});

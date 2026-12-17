@@ -1108,24 +1108,43 @@
     const checkForUpdate = () => ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration
         ? navigator.serviceWorker.getRegistration().then(registration => registration && registration.update()).catch(() => {})
         : Promise.resolve());
-    // Tlačítko v Nastavení: zeptá se na novou verzi a stránku obnoví (s novým service workerem se obnoví sama)
+    const swRegistration = () => ('serviceWorker' in navigator ? navigator.serviceWorker.getRegistration().catch(() => null) : Promise.resolve(null));
+    // Nová verze se stahuje nebo čeká (jen u stránky, kterou už ovládá starší verze; první instalace aplikaci neobnovuje)
+    const pendingVersion = (registration) => Boolean(registration && navigator.serviceWorker.controller && (registration.installing || registration.waiting));
+    // Zeptá se serveru na novou verzi (nejvýš 5 s), když se žádná už nestahuje
+    const askForVersion = async (registration) => {
+        if (registration && !pendingVersion(registration)) await Promise.race([registration.update().catch(() => {}), new Promise(resolve => setTimeout(resolve, 5000))]);
+        return pendingVersion(registration);
+    };
+    // Počká, až nová verze převezme stránku (pak ji jednou obnoví controllerchange níž): true, nebo false, když instalace selhala.
+    // Bez časového limitu: obnovení dřív by načetlo zase starou verzi (dřív po 8 s, proto se aplikace po nasazení obnovovala
+    // a hlásila „Aktualizuj“ několikrát za sebou). Nahradí-li stahovanou verzi ještě novější, čeká se na ni.
+    const waitForVersion = async (registration) => {
+        for (let round = 0; round < 3 && pendingVersion(registration); round++) {
+            const worker = registration.installing || registration.waiting;
+            const done = await new Promise(resolve => {
+                navigator.serviceWorker.addEventListener('controllerchange', () => resolve(true), { once: true });
+                const watch = () => {
+                    if (worker.state === 'redundant') resolve(false);
+                    // Převzetí se ohlásí hned po aktivaci; kdyby nepřišlo, stačí aktivace (obnovená stránka už je z nové verze)
+                    if (worker.state === 'activated') setTimeout(() => resolve(true), 3000);
+                };
+                worker.addEventListener('statechange', watch);
+                watch();
+            });
+            if (done) return true;
+        }
+        return false;
+    };
+    // Tlačítko v Nastavení a v hlášce o starší aplikaci: zeptá se na novou verzi, počká na ni a stránku obnoví jednou
     const updateApp = async () => {
         const button = document.querySelector('[data-update-app]');
         if (button) {
             button.disabled = true;
-            button.textContent = 'Aktualizuji…';
+            button.textContent = 'Aktualizuji';
         }
-        const registration = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration().catch(() => null) : null;
-        if (registration) {
-            await Promise.race([registration.update().catch(() => {}), new Promise(resolve => setTimeout(resolve, 5000))]);
-            // Nová verze se instaluje: stránku obnoví převzetí novým service workerem (jen jednou), jinak obnovit hned
-            if (registration.installing || registration.waiting) {
-                await new Promise(resolve => {
-                    navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-                    setTimeout(resolve, 8000);
-                });
-            }
-        }
+        const registration = await swRegistration();
+        if (await askForVersion(registration)) await waitForVersion(registration);
         if (!swReloading) {
             swReloading = true;
             window.location.reload();
@@ -1563,6 +1582,8 @@
     let schemaNoticeClosed = false;
     const SCHEMA_NOTICE = {
         client: { text: 'Aplikace je starší než databáze. Aktualizuj stránku, ať všechno funguje.', action: 'schema-update', label: 'Aktualizovat' },
+        // Nová verze se už stahuje: stránka se obnoví sama, jakmile je celá (tlačítko by ji obnovilo dřív a načetlo zase starou)
+        loading: { text: 'Stahuje se nová verze aplikace. Až bude hotová, aplikace se sama obnoví.', action: '', label: '' },
         database: { text: 'Databáze není aktuální, některé funkce teď nemusí fungovat. Správce ji brzy aktualizuje.', action: 'schema-close', label: 'Rozumím' }
     };
     const showSchemaNotice = (kind) => {
@@ -1573,16 +1594,30 @@
         element.dataset.kind = kind;
         element.setAttribute('role', 'alert');
         element.className = 'fixed inset-x-3 top-[max(0.5rem,env(safe-area-inset-top))] z-[60] mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-amber-50 px-3 py-2 text-[12px] font-semibold leading-snug text-amber-900 shadow-lg ring-1 ring-amber-300/80 dark:bg-amber-900 dark:text-amber-50 dark:ring-amber-600/70';
-        element.innerHTML = `<p class="min-w-0 flex-1">${escapeHtml(notice.text)}</p><button type="button" data-action="${notice.action}" class="shrink-0 rounded-xl bg-amber-500 px-3 py-1.5 text-[12px] font-black text-white active:scale-95">${escapeHtml(notice.label)}</button>${notice.action === 'schema-close' ? '' : '<button type="button" data-action="schema-close" class="shrink-0 rounded-xl px-2 py-1.5 text-[12px] font-bold underline underline-offset-2">Později</button>'}`;
+        element.innerHTML = `<p class="min-w-0 flex-1">${escapeHtml(notice.text)}</p>${notice.action ? `<button type="button" data-action="${notice.action}" class="shrink-0 rounded-xl bg-amber-500 px-3 py-1.5 text-[12px] font-black text-white active:scale-95">${escapeHtml(notice.label)}</button>` : ''}${notice.action === 'schema-close' ? '' : '<button type="button" data-action="schema-close" class="shrink-0 rounded-xl px-2 py-1.5 text-[12px] font-bold underline underline-offset-2">Později</button>'}`;
         element.addEventListener('click', (event) => {
             const button = event.target.closest('[data-action]');
             if (!button) return;
+            // Aktualizovat: hláška zůstane a řekne, že se nová verze stahuje (obnovení může chvíli trvat, ať to nevypadá, že se nic neděje)
+            if (button.dataset.action === 'schema-update') { element.remove(); showSchemaNotice('loading'); updateApp(); return; }
             closeSchemaNotice();
-            if (button.dataset.action === 'schema-update') updateApp();
         });
         document.body.appendChild(element);
     };
     const closeSchemaNotice = () => { schemaNoticeClosed = true; const element = document.getElementById('schema-notice'); if (element) element.remove(); };
+    // Aplikace je starší než databáze: když se nová verze už stahuje, hláška jen řekne, že se aplikace sama obnoví. Selže-li stažení,
+    // nabídne Aktualizovat (samo se znovu neobnovuje, ať se aplikace při trvalé chybě neobnovuje pořád dokola)
+    const noticeOldApp = async () => {
+        const registration = await swRegistration();
+        if (!await askForVersion(registration)) { showSchemaNotice('client'); return; }
+        showSchemaNotice('loading');
+        if (await waitForVersion(registration)) {
+            if (!swReloading) { swReloading = true; window.location.reload(); }
+            return;
+        }
+        const element = document.getElementById('schema-notice');
+        if (element && element.dataset.kind === 'loading') { element.remove(); showSchemaNotice('client'); }
+    };
     const checkSchemaVersion = async (user) => {
         if (!Social || !user) return;
         try {
@@ -1592,7 +1627,7 @@
             // Výměny běží až podle verze schématu: teprve teď se ověří čekající dárky (řádek Dárek pro tebe) a otevřou dárky z upozornění
             if (giftNotice) giftNotice.check(true);
             if (giftsPending && nestCtl && (screen === 'home' || screen === 'nest')) { giftsPending = false; if (tradeLive()) nestCtl.actions['nest-gifts'](); }
-            if (have !== null && have > REQUIRED_SCHEMA) { schemaOutdated = null; showSchemaNotice('client'); return; }
+            if (have !== null && have > REQUIRED_SCHEMA) { schemaOutdated = null; noticeOldApp(); return; }
             if (have === REQUIRED_SCHEMA) { schemaOutdated = null; return; }
             // Zastaralou databázi umí opravit jen správce, proto se hlásí jen jemu (běžný hráč s tím nic nenadělá)
             const admin = devOn() || await Social.isDevAdmin();
