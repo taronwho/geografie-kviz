@@ -1,6 +1,7 @@
 // Kamarádské sázky: k výzvě konkrétnímu hráči (podle přezdívky, příteli, odveta) jde vsadit 10, 25 nebo 50 XP a přidat jednu z 8 hlášek.
 // Vyzvaný sázku před hrou přijme, nebo hraje bez ní. Až dohrají oba, kdo vyhraje, vklad získá, a kdo prohraje, o něj přijde (nikdy pod hranici své úrovně),
-// remíza nic. Vsadit jde nejvýš tolik, kolik hráč získal za posledních 7 dní. Server (supabase/schema.sql, blok 21) hlídá pravidla a mění XP
+// remíza nic. Vsadit jde nejvýš tolik, kolik hráč získal za posledních 7 dní. Místo XP jde vsadit i 5, 10, 25 nebo 50 peříček z Hnízda
+// (blok 75, docs/sovicka/55-sazka-o-pericka.md; propadne, když ji oba nedohrají do 14 dní). Server (supabase/schema.sql, blok 21) hlídá pravidla a mění XP
 // v účtu; tady je čistá logika (vklady, hlášky, stav sázky pro řádek výzvy, sladění XP v zařízení se součty výher a proher v účtu), vykreslení
 // jako HTML, sypání mincí k vítězi (Web Animations API) a volání serveru. app.js napojí okno Vyzvat, detail a výsledek výzvy, seznam výzev
 // a profil hráče přes createController. Testy: tests/bets.test.js, tests/sql-bets.test.js, tests/e2e-bets.test.js.
@@ -22,6 +23,11 @@
     };
     const STAKES = [10, 25, 50];
     const MAX_STAKE = 50;
+    // Sázka o peříčka z Hnízda (blok 75): vklady, lhůta na dohrání a obrázky peříčka (stejné jako v Hnízdě)
+    const F_STAKES = [5, 10, 25, 50];
+    const F_DAYS = 14;
+    const FEATHER = { one: 'icons/hnizdo/pericko.webp', pile: 'icons/hnizdo/pericka-hromadka.webp' };
+    const UNITS = ['xp', 'f'];
     const OFFER_DAYS = 7;
     const KEY = 'mudrlant.bets';
     // Hlášky k sázce (pořadí = číslo v databázi 0–7, nové jen na konec). Hravé, bez rodu, nikoho neurážejí.
@@ -39,7 +45,8 @@
     const OUTCOMES = ['win', 'loss', 'draw'];
 
     const whole = (value, min, max) => { const n = Math.floor(Number(value)); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : null; };
-    const cleanStake = (value) => (STAKES.includes(Number(value)) ? Number(value) : 0);
+    const cleanUnit = (value) => (value === 'f' ? 'f' : 'xp');
+    const cleanStake = (value, unit = 'xp') => ((cleanUnit(unit) === 'f' ? F_STAKES : STAKES).includes(Number(value)) ? Number(value) : 0);
     const cleanTaunt = (value) => (value === null || value === undefined || value === '' ? null : Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) < TAUNTS.length ? Number(value) : null);
     const tauntText = (index) => (cleanTaunt(index) === null ? '' : TAUNTS[Number(index)]);
     // Další / předchozí hláška v kolečku: null (bez hlášky) → 0 → … → 7 → null
@@ -49,8 +56,11 @@
         return order[(at + (step < 0 ? order.length - 1 : 1)) % order.length];
     };
     const minus = '−';
-    const formatDelta = (delta) => { const n = Math.round(Number(delta) || 0); return n > 0 ? `+${n} XP` : n < 0 ? `${minus}${-n} XP` : `±0 XP`; };
     const plural = (count, one, few, many) => `${count} ${count === 1 ? one : count >= 2 && count <= 4 ? few : many}`;
+    const feathersWord = (n) => plural(n, 'peříčko', 'peříčka', 'peříček');
+    // Částka s jednotkou: 25 XP, 25 peříček
+    const amountText = (n, unit = 'xp') => (cleanUnit(unit) === 'f' ? feathersWord(n) : `${n} XP`);
+    const formatDelta = (delta, unit = 'xp') => { const n = Math.round(Number(delta) || 0); return n > 0 ? `+${amountText(n, unit)}` : n < 0 ? `${minus}${amountText(-n, unit)}` : `±${amountText(0, unit)}`; };
     const winsWord = (n) => plural(n, 'výhra', 'výhry', 'výher');
     const lossesWord = (n) => plural(n, 'prohra', 'prohry', 'proher');
     const drawsWord = (n) => plural(n, 'remíza', 'remízy', 'remíz');
@@ -62,6 +72,13 @@
         ? `Na sázku potřebuješ aspoň ${STAKES[0]} XP z posledních 7 dní. Zahraj si a zkus to znovu.`
         : limit >= MAX_STAKE ? `Vsadit můžeš až ${MAX_STAKE} XP, víc nejde u žádné sázky.`
             : `Vsadit můžeš nejvýš ${limit} XP: víc XP za posledních 7 dní nemáš.`);
+    // Peříčka: limit = volná peříčka v Hnízdě (menší z účtu a zařízení), null = sázka o peříčka nejde (bez Hnízda, starší server)
+    const fOptions = (limitF) => F_STAKES.map(value => ({ value, enabled: limitF === null || limitF === undefined || value <= limitF }));
+    const limitNoteF = (limitF) => (limitF === null || limitF === undefined ? '' : limitF < F_STAKES[0]
+        ? `Na sázku o peříčka potřebuješ aspoň ${F_STAKES[0]} volných peříček v Hnízdě.`
+        : limitF >= MAX_STAKE ? `Vsadit můžeš až ${feathersWord(MAX_STAKE)}, víc nejde u žádné sázky.`
+            : `Vsadit můžeš nejvýš ${feathersWord(limitF)}: víc volných v Hnízdě nemáš.`);
+    const noteFor = (unit, limit) => (cleanUnit(unit) === 'f' ? limitNoteF(limit) : limitNote(limit));
 
     // --- Data ze serveru (challenge_stakes, challenge_settle_stake): jen tvarově platné hodnoty ---
     const isCode = (value) => typeof value === 'string' && /^[A-Z0-9]{6}$/.test(value);
@@ -69,8 +86,10 @@
     const cleanRow = (row) => {
         if (!row || typeof row !== 'object' || !isCode(row.id)) return null;
         const state = STATES.includes(row.state) ? row.state : null;
+        const unit = cleanUnit(row.unit);
         return {
-            id: row.id, stake: state ? cleanStake(row.stake) : 0, state, taunt: cleanTaunt(row.taunt), role: row.role === 'creator' ? 'creator' : 'opponent',
+            id: row.id, stake: state ? cleanStake(row.stake, unit) : 0, unit, void: row.void === true, created_at: typeof row.created_at === 'string' ? row.created_at.slice(0, 40) : '',
+            state, taunt: cleanTaunt(row.taunt), role: row.role === 'creator' ? 'creator' : 'opponent',
             other: isId(row.other) ? row.other : null, expired: row.expired === true, settled: row.settled === true, otherSettled: row.other_settled === true,
             delta: whole(row.delta, -MAX_STAKE, MAX_STAKE), done: row.done === true, otherDone: row.other_done === true,
             outcome: OUTCOMES.includes(row.outcome) ? row.outcome : null, fresh: row.fresh === true,
@@ -80,25 +99,29 @@
     const cleanStats = (stats) => {
         const s = stats && typeof stats === 'object' ? stats : {};
         const n = (value) => whole(value, 0, 1000000) || 0;
-        return { bets: n(s.bets), wins: n(s.wins), losses: n(s.losses), draws: n(s.draws), balance: whole(s.balance, -100000000, 100000000) || 0, best: n(s.best), streak: n(s.streak) };
+        return { bets: n(s.bets), wins: n(s.wins), losses: n(s.losses), draws: n(s.draws), balance: whole(s.balance, -100000000, 100000000) || 0, balanceF: whole(s.balance_f !== undefined ? s.balance_f : s.balanceF, -100000000, 100000000) || 0, best: n(s.best), streak: n(s.streak) };
     };
     const cleanOverview = (data) => {
         if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
         return {
-            limit: whole(data.limit, 0, MAX_STAKE) || 0, weekXp: whole(data.week_xp, 0, 1000000) || 0, open: whole(data.open, 0, 1000000) || 0,
+            limit: whole(data.limit, 0, MAX_STAKE) || 0, limitF: data.limit_f === undefined || data.limit_f === null ? null : whole(data.limit_f, 0, MAX_STAKE) || 0,
+            weekXp: whole(data.week_xp, 0, 1000000) || 0, open: whole(data.open, 0, 1000000) || 0,
             stats: cleanStats(data.stats), rows: (Array.isArray(data.rows) ? data.rows : []).map(cleanRow).filter(Boolean).slice(0, 60)
         };
     };
 
     // Co ukázat u výzvy: offer (čeká na mou odpověď), pending (čeká na odpověď soupeře), active (sázka platí), won / lost / draw (vyrovnaná),
-    // settling (dohráno, vyrovná se), declined (bez sázky), null = žádná sázka
+    // settling (dohráno, vyrovná se), declined (bez sázky), void (sázka o peříčka propadla), null = žádná sázka. unit: xp, f (peříčka)
     const viewOf = (row) => {
         if (!row || !row.state || !row.stake) return null;
-        if (row.state === 'declined' || (row.state === 'offered' && row.expired)) return { kind: 'declined', stake: row.stake, delta: 0 };
-        if (row.state === 'offered') return { kind: row.role === 'opponent' && !row.done ? 'offer' : 'pending', stake: row.stake, delta: 0 };
-        if (!row.outcome) return { kind: 'active', stake: row.stake, delta: 0 };
-        if (!row.settled) return { kind: 'settling', stake: row.stake, delta: 0, outcome: row.outcome };
-        return { kind: row.outcome === 'win' ? 'won' : row.outcome === 'loss' ? 'lost' : 'draw', stake: row.stake, delta: row.delta || 0, outcome: row.outcome };
+        const unit = cleanUnit(row.unit);
+        const base = { stake: row.stake, unit, delta: 0 };
+        if (row.state === 'declined' || (row.state === 'offered' && row.expired)) return { kind: 'declined', ...base };
+        if (row.state === 'offered') return { kind: row.role === 'opponent' && !row.done ? 'offer' : 'pending', ...base };
+        if (row.void && !row.settled) return { kind: 'void', ...base };
+        if (!row.outcome) return { kind: 'active', ...base };
+        if (!row.settled) return { kind: 'settling', ...base, outcome: row.outcome };
+        return { kind: row.outcome === 'win' ? 'won' : row.outcome === 'loss' ? 'lost' : 'draw', ...base, delta: row.delta || 0, outcome: row.outcome };
     };
 
     // --- Sladění XP v zařízení se součty v účtu (profiles.bet_won, bet_lost) ---
@@ -146,9 +169,11 @@
     const countersFrom = (stats) => { const s = cleanStats(stats); return { bets: s.bets, betBestRun: s.best }; };
 
     // --- Vykreslení (h = { esc, art(name, cls), avatar(player, cls) }) ---
-    const coinHtml = (cls = 'h-4 w-4') => (ART.coin ? `<img src="icons/topics/${ART.coin}.webp" alt="" aria-hidden="true" class="${cls} shrink-0 object-contain">` : `<span aria-hidden="true" class="bet-coin ${cls}"></span>`);
+    const coinHtml = (cls = 'h-4 w-4', unit = 'xp') => (cleanUnit(unit) === 'f' ? `<img src="${FEATHER.one}" alt="" aria-hidden="true" data-bet-feather class="${cls} shrink-0 object-contain">`
+        : ART.coin ? `<img src="icons/topics/${ART.coin}.webp" alt="" aria-hidden="true" class="${cls} shrink-0 object-contain">` : `<span aria-hidden="true" class="bet-coin ${cls}"></span>`);
     // Hromádka mincí: tři sloupečky mincí s mincí navrchu (do dodání obrázku č. 242)
-    const pileHtml = (cls = '') => (ART.pile ? `<img src="icons/topics/${ART.pile}.webp" alt="" aria-hidden="true" data-bet-pile class="h-12 w-16 shrink-0 object-contain ${cls}">`
+    const pileHtml = (cls = '', unit = 'xp') => (cleanUnit(unit) === 'f' ? `<img src="${FEATHER.pile}" alt="" aria-hidden="true" data-bet-pile class="h-12 w-16 shrink-0 object-contain ${cls}">`
+        : ART.pile ? `<img src="icons/topics/${ART.pile}.webp" alt="" aria-hidden="true" data-bet-pile class="h-12 w-16 shrink-0 object-contain ${cls}">`
         : `<span aria-hidden="true" data-bet-pile class="bet-pile ${cls}"><span class="bet-stack bet-stack-3"></span><span class="bet-stack bet-stack-5"></span><span class="bet-stack bet-stack-2"></span></span>`);
     const BADGE_TONES = {
         offer: 'bg-gold-400 text-brand-950 ring-gold-500', pending: 'bg-white text-gold-800 ring-gold-400 dark:bg-slate-800 dark:text-gold-200 dark:ring-gold-600',
@@ -161,27 +186,34 @@
     const badgeHtml = (view) => {
         if (!view || view.kind === 'declined') return '';
         const won = view.kind === 'won' || view.kind === 'lost' || view.kind === 'draw';
-        const text = won ? formatDelta(view.delta).replace(' XP', '') : `${view.stake}`;
-        const label = { offer: `Nabídka sázky ${view.stake} XP`, pending: `Sázka ${view.stake} XP čeká na odpověď`, active: `Sázka ${view.stake} XP`, settling: `Sázka ${view.stake} XP`,
-            won: `Vyhraná sázka ${formatDelta(view.delta)}`, lost: `Prohraná sázka ${formatDelta(view.delta)}`, draw: `Sázka ${view.stake} XP, remíza` }[view.kind];
-        return `<span data-stake-badge="${view.kind}" title="${label}" class="inline-flex shrink-0 items-center gap-0.5 rounded-full py-0.5 pl-0.5 pr-1.5 text-[10px] font-black leading-none tabular-nums ring-1 ${BADGE_TONES[view.kind]}">${coinHtml('h-3.5 w-3.5')}<span class="sr-only">${label}</span><span aria-hidden="true">${text}</span></span>`;
+        const unit = cleanUnit(view.unit);
+        const text = won ? formatDelta(view.delta, unit).replace(/ \S+$/, '') : `${view.stake}`;
+        const amount = amountText(view.stake, unit);
+        const label = { offer: `Nabídka sázky ${amount}`, pending: `Sázka ${amount} čeká na odpověď`, active: `Sázka ${amount}`, settling: `Sázka ${amount}`,
+            won: `Vyhraná sázka ${formatDelta(view.delta, unit)}`, lost: `Prohraná sázka ${formatDelta(view.delta, unit)}`, draw: `Sázka ${amount}, remíza`, void: `Sázka ${amount} propadla` }[view.kind];
+        const tone = BADGE_TONES[view.kind === 'void' ? 'draw' : view.kind];
+        return `<span data-stake-badge="${view.kind}" data-stake-unit="${unit}" title="${label}" class="inline-flex shrink-0 items-center gap-0.5 rounded-full py-0.5 pl-0.5 pr-1.5 text-[10px] font-black leading-none tabular-nums ring-1 ${tone}">${coinHtml('h-3.5 w-3.5', unit)}<span class="sr-only">${label}</span><span aria-hidden="true">${text}</span></span>`;
     };
 
     // Volba sázky v okně Vyzvat (jen výzva konkrétnímu hráči): rozbalovací řádek jako Téma a Nastavení (data-ch-open="stake"),
-    // v něm vklady, hláška pro soupeře (šipkami dokola) a limit. state = { stake, taunt, limit, open, note }
+    // v něm vklady (XP, pod nimi peříčka z Hnízda), hláška pro soupeře (šipkami dokola) a limit.
+    // state = { stake, unit, taunt, limit, limitF (null = bez sázky o peříčka), open, note }
     const pickerHtml = (state, h) => {
-        const stake = cleanStake(state.stake);
+        const feathers = state.limitF !== null && state.limitF !== undefined;
+        const unit = feathers ? cleanUnit(state.unit) : 'xp';
+        const stake = cleanStake(state.stake, unit);
         const taunt = cleanTaunt(state.taunt);
         const open = Boolean(state.open);
-        const summary = stake ? `${stake} XP${taunt !== null ? ` · „${TAUNTS[taunt]}“` : ''}` : 'Bez sázky';
-        const chip = (option) => {
-            const active = option.value === stake;
-            const label = option.value ? `${option.value} XP` : 'Bez sázky';
-            return `<button type="button" data-stake-pick="${option.value}" aria-pressed="${active}" ${option.enabled ? '' : 'aria-disabled="true"'}
-                class="flex min-h-[2.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 py-1 text-[12px] font-black leading-tight active:scale-[0.97] ${active
+        const summary = stake ? `${amountText(stake, unit)}${taunt !== null ? ` · „${TAUNTS[taunt]}“` : ''}` : 'Bez sázky';
+        const chip = (option, chipUnit = 'xp') => {
+            const active = option.value === stake && (!option.value || chipUnit === unit);
+            const label = option.value ? amountText(option.value, chipUnit) : 'Bez sázky';
+            const word = chipUnit === 'f' ? (option.value === 1 ? 'peříčko' : 'peříček') : 'XP';
+            return `<button type="button" data-stake-pick="${option.value}" data-stake-unit="${chipUnit}" aria-pressed="${active}" ${option.enabled ? '' : 'aria-disabled="true"'}
+                class="flex min-h-[2.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 py-1 text-[12px] font-black leading-tight active:scale-[0.97] short:min-h-[2.5rem] short:py-0.5 ${active
                     ? 'border-gold-500 bg-gold-50 text-gold-900 dark:border-gold-400 dark:bg-gold-900/40 dark:text-gold-100'
                     : 'border-transparent bg-slate-100 text-slate-700 dark:bg-slate-700/70 dark:text-slate-200'} ${option.enabled ? '' : 'opacity-50'}">${option.value
-                    ? `<span class="flex items-center gap-1">${coinHtml('h-4 w-4')}${option.value}</span><span class="text-[10px] font-bold opacity-75">XP</span>`
+                    ? `<span class="flex items-center gap-1">${coinHtml('h-4 w-4', chipUnit)}${option.value}</span><span class="text-[10px] font-bold opacity-75">${word}</span>`
                     : `<span>Bez</span><span class="text-[10px] font-bold opacity-75">sázky</span>`}<span class="sr-only">${label}</span></button>`;
         };
         const tauntRow = stake ? `
@@ -190,20 +222,24 @@
                 <button type="button" data-taunt-step="1" aria-live="polite" class="min-h-[2.5rem] min-w-0 flex-1 px-1 text-center text-[13px] font-black italic leading-tight ${taunt === null ? 'text-slate-500 dark:text-slate-400' : 'text-gold-900 dark:text-gold-100'}"><span class="sr-only">Hláška pro soupeře: </span>${taunt === null ? 'Bez hlášky' : `„${h.esc(TAUNTS[taunt])}“`}</button>
                 <button type="button" data-taunt-step="1" aria-label="Další hláška" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gold-800 active:scale-95 dark:text-gold-200"><i data-lucide="chevron-right" class="h-5 w-5"></i></button>
             </div>` : '';
-        const note = state.note || limitNote(state.limit);
+        // U sázky o peříčka pravidlo se lhůtou (limit ukážou zašedlé vklady a chyba po klepnutí)
+        const note = state.note || (stake && unit === 'f' ? '' : limitNote(state.limit));
+        const fRow = feathers ? `<div class="mt-1.5 grid grid-cols-4 gap-1.5" role="group" aria-label="Sázka o peříčka" data-stake-feathers>${fOptions(state.limitF).map(option => chip(option, 'f')).join('')}</div>` : '';
+        const rule = unit === 'f' && stake ? `Kdo vyhraje, bere peříčka soupeře. Nedohrajete-li oba do ${F_DAYS} dní, peříčka se vrátí.` : 'Kdo vyhraje, vklad získá. Kdo prohraje, o něj přijde. Úroveň nikdy neklesne.';
         const body = open ? `
-            <div class="border-t border-slate-100 px-3 pb-3 pt-2.5 dark:border-slate-700" data-stake-picker>
-                <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Sázka">${stakeOptions(state.limit).map(chip).join('')}</div>
+            <div class="border-t border-slate-100 px-3 pb-3 pt-2.5 dark:border-slate-700 short:pb-2 short:pt-2" data-stake-picker>
+                <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Sázka">${stakeOptions(state.limit).map(option => chip(option)).join('')}</div>
+                ${fRow}
                 ${tauntRow}
                 <div class="mt-1.5 flex items-center gap-2">
-                    <p data-stake-note class="min-w-0 flex-1 text-[11px] font-semibold leading-snug ${state.note ? 'text-rose-700 dark:text-rose-300' : 'text-slate-500 dark:text-slate-400'}">${h.esc(note || 'Kdo vyhraje, vklad získá. Kdo prohraje, o něj přijde. Úroveň nikdy neklesne.')}</p>
+                    <p data-stake-note class="min-w-0 flex-1 text-[11px] font-semibold leading-snug ${state.note ? 'text-rose-700 dark:text-rose-300' : 'text-slate-500 dark:text-slate-400'}">${h.esc(note || rule)}</p>
                     <button type="button" data-stake-help aria-label="Jak fungují sázky" title="Jak to funguje?" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-50 text-base font-black text-brand-950 ring-1 ring-gold-300/70 active:scale-95 dark:bg-gold-900/20 dark:text-gold-200 dark:ring-gold-700/60">?</button>
                 </div>
             </div>` : '';
         return `
             <div class="rounded-2xl bg-white shadow-sm dark:bg-slate-800/70 ${stake ? 'ring-2 ring-gold-400 dark:ring-gold-500' : ''}" data-stake-card>
                 <button type="button" data-ch-open="stake" aria-expanded="${open}" class="flex w-full items-center gap-3 px-3 py-2 text-left short:py-1.5">
-                    ${coinHtml('h-5 w-5')}
+                    ${coinHtml('h-5 w-5', stake ? unit : 'xp')}
                     <span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Sázka</span><span data-stake-summary class="block wrap-anywhere text-[14px] font-bold short:text-[13px] short:leading-tight ${stake ? 'text-gold-800 dark:text-gold-200' : 'text-slate-800 dark:text-slate-100'}">${h.esc(summary)}</span></span>
                     <i data-lucide="${open ? 'chevron-down' : 'chevron-right'}" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
                 </button>
@@ -216,46 +252,53 @@
 
     // Nabídka sázky v detailu výzvy (vyzvaný ještě nehrál): vklad, co znamená výhra a prohra, hláška; tlačítka Přijmout sázku / Hrát bez sázky
     // dá app.js pod kartu (stejně velká jako Hrát výzvu)
-    const offerHtml = ({ stake, taunt, name, limit }, h) => {
+    const offerHtml = ({ stake, unit = 'xp', taunt, name, limit }, h) => {
         const short = limit !== null && limit !== undefined && limit < stake;
+        const amount = amountText(stake, unit);
+        const tail = cleanUnit(unit) === 'f' ? `Platí ${F_DAYS} dní.` : 'Úroveň neklesne.';
         return `
-            <div data-stake-offer class="bet-glow rounded-2xl bg-gradient-to-br from-gold-100 via-gold-50 to-white p-2.5 ring-2 ring-gold-400 dark:from-gold-900/60 dark:via-slate-800 dark:to-slate-800 dark:ring-gold-500">
+            <div data-stake-offer data-stake-unit="${cleanUnit(unit)}" class="bet-glow rounded-2xl bg-gradient-to-br from-gold-100 via-gold-50 to-white p-2.5 ring-2 ring-gold-400 dark:from-gold-900/60 dark:via-slate-800 dark:to-slate-800 dark:ring-gold-500">
                 <div class="flex items-center gap-2.5">
-                    ${pileHtml('bet-pile-sm')}
+                    ${pileHtml('bet-pile-sm', unit)}
                     <div class="min-w-0 flex-1">
-                        <p class="text-[17px] font-black leading-tight text-gold-900 dark:text-gold-100">Sázka ${stake} XP</p>
-                        <p class="text-[12px] font-semibold leading-snug text-slate-700 dark:text-slate-300"><b>${h.esc(name)}</b> sází. Výhra ti dá <b class="text-emerald-700 dark:text-emerald-300">+${stake} XP</b>, prohra vezme <b class="text-rose-700 dark:text-rose-300">${minus}${stake} XP</b>. Úroveň neklesne.</p>
+                        <p class="text-[17px] font-black leading-tight text-gold-900 dark:text-gold-100">Sázka ${amount}</p>
+                        <p class="text-[12px] font-semibold leading-snug text-slate-700 dark:text-slate-300"><b>${h.esc(name)}</b> sází. Výhra ti dá <b class="text-emerald-700 dark:text-emerald-300">+${amount}</b>, prohra vezme <b class="text-rose-700 dark:text-rose-300">${minus}${amount}</b>. ${tail}</p>
                     </div>
                     <button type="button" data-stake-help aria-label="Jak fungují sázky" title="Jak to funguje?" class="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full text-base font-black text-gold-800 active:scale-95 dark:text-gold-200">?</button>
                 </div>
                 ${tauntBubble(taunt, h, 'mt-2')}
-                ${short ? `<p data-stake-short class="mt-1.5 text-[11.5px] font-bold leading-snug text-rose-700 dark:text-rose-300">${h.esc(limitNote(limit))}</p>` : ''}
+                ${short ? `<p data-stake-short class="mt-1.5 text-[11.5px] font-bold leading-snug text-rose-700 dark:text-rose-300">${h.esc(noteFor(unit, limit))}</p>` : ''}
             </div>`;
     };
 
     // Stav sázky v detailu výzvy a na výsledku, když ještě není rozhodnutá: jedna řádka s mincí
     const statusText = (view, name) => {
         if (!view) return '';
-        if (view.kind === 'pending') return `Sázka ${view.stake} XP čeká, až ji ${name} přijme. Bez přijetí se hraje bez sázky.`;
-        if (view.kind === 'active') return `Sázka ${view.stake} XP platí. Rozhodne se, až dohrajete oba.`;
-        if (view.kind === 'settling') return `Sázka ${view.stake} XP: vyrovnávám…`;
+        const amount = amountText(view.stake, view.unit);
+        const f = cleanUnit(view.unit) === 'f';
+        if (view.kind === 'pending') return `Sázka ${amount} čeká, až ji ${name} přijme. Bez přijetí se hraje bez sázky.`;
+        if (view.kind === 'active') return f ? `Sázka ${amount} platí. Rozhodne se, až dohrajete oba (do ${F_DAYS} dní od výzvy).` : `Sázka ${amount} platí. Rozhodne se, až dohrajete oba.`;
+        if (view.kind === 'settling') return `Sázka ${amount}: vyrovnávám…`;
+        if (view.kind === 'void') return `Sázka ${amount} propadla: nedohráli jste ji do ${F_DAYS} dní. Peříčka se vrátila.`;
         if (view.kind === 'declined') return 'Hraje se bez sázky.';
         return '';
     };
     const statusHtml = (view, name, h) => {
         const text = statusText(view, name);
         if (!text) return '';
-        const muted = view.kind === 'declined';
-        return `<p data-stake-status="${view.kind}" class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12px] font-bold leading-snug ${muted ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' : 'bg-gold-50 text-gold-900 ring-1 ring-gold-300 dark:bg-gold-900/30 dark:text-gold-100 dark:ring-gold-700'}">${coinHtml('h-5 w-5')}<span class="min-w-0">${h.esc(text)}</span></p>`;
+        const muted = view.kind === 'declined' || view.kind === 'void';
+        return `<p data-stake-status="${view.kind}" class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12px] font-bold leading-snug ${muted ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' : 'bg-gold-50 text-gold-900 ring-1 ring-gold-300 dark:bg-gold-900/30 dark:text-gold-100 dark:ring-gold-700'}">${coinHtml('h-5 w-5', view.unit)}<span class="min-w-0">${h.esc(text)}</span></p>`;
     };
 
     // Výsledek sázky: já vlevo, soupeř vpravo, hromádka mincí u vítěze (při remíze uprostřed) a věta pod tím. Mince se k vítězi sypou v pour().
     // h = { esc, avatar(player, cls), name(player) }
     const resultLine = (view) => (view.kind === 'won' ? 'Sázka je tvoje!' : view.kind === 'lost' ? 'Sázka tentokrát nevyšla.' : 'Remíza: vklady zůstávají.');
-    const resultSub = (view) => (view.kind === 'won' ? 'Mince soupeře putují k tobě.' : view.kind === 'lost'
-        ? (view.delta === 0 ? 'Úroveň je v bezpečí, XP zůstávají.' : 'Mince putují k soupeři. Úroveň ti zůstává.') : 'Nikdo nic nezískal ani neztratil.');
+    const resultSub = (view) => (cleanUnit(view.unit) === 'f'
+        ? (view.kind === 'won' ? 'Peříčka soupeře putují k tobě do Hnízda.' : view.kind === 'lost' ? 'Peříčka putují k soupeři.' : 'Nikdo nic nezískal ani neztratil.')
+        : view.kind === 'won' ? 'Mince soupeře putují k tobě.' : view.kind === 'lost'
+            ? (view.delta === 0 ? 'Úroveň je v bezpečí, XP zůstávají.' : 'Mince putují k soupeři. Úroveň ti zůstává.') : 'Nikdo nic nezískal ani neztratil.');
     // Krátká věta pro sevřenou podobu (detail výzvy v okně): vklad i výsledek v jedné řádce
-    const compactLine = (view) => (view.kind === 'won' ? `Sázka ${view.stake} XP je tvoje!` : view.kind === 'lost' ? `Sázka ${view.stake} XP nevyšla.` : `Sázka ${view.stake} XP: remíza.`);
+    const compactLine = (view) => { const amount = amountText(view.stake, view.unit); return view.kind === 'won' ? `Sázka ${amount} je tvoje!` : view.kind === 'lost' ? `Sázka ${amount} nevyšla.` : `Sázka ${amount}: remíza.`; };
     // compact = v okně (detail výzvy): menší obrázky bez jmen (jména jsou v pořadí nad tím) a jedna řádka textu
     const resultHtml = ({ view, me, other, compact = false }, h) => {
         if (!view || !['won', 'lost', 'draw'].includes(view.kind)) return '';
@@ -270,18 +313,18 @@
                 <span class="rounded-full ${winner ? 'ring-[3px] ring-gold-400 ring-offset-2 ring-offset-gold-50 dark:ring-offset-slate-800' : 'opacity-90'}">${h.avatar(player, compact ? 'h-9 w-9 text-lg' : 'h-11 w-11 text-xl')}</span>
                 ${compact ? '' : `<span class="max-w-full wrap-anywhere text-[10px] font-black text-slate-600 dark:text-slate-300">${who === 'me' ? 'Ty' : h.esc(h.name(player))}</span>`}</span>`;
         };
-        const lane = `<span class="relative flex min-w-0 flex-1 ${align} px-1" data-bet-lane><span aria-hidden="true" class="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-gold-300 dark:border-gold-700"></span><span class="relative${compact ? ' scale-90' : ''}">${pileHtml()}</span></span>`;
-        const delta = view.kind === 'draw' ? '' : `<span class="tabular-nums">${h.esc(formatDelta(view.delta))}</span>`;
+        const lane = `<span class="relative flex min-w-0 flex-1 ${align} px-1" data-bet-lane><span aria-hidden="true" class="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-gold-300 dark:border-gold-700"></span><span class="relative${compact ? ' scale-90' : ''}">${pileHtml('', view.unit)}</span></span>`;
+        const delta = view.kind === 'draw' ? '' : `<span class="tabular-nums">${h.esc(formatDelta(view.delta, view.unit))}</span>`;
         if (compact) {
             return `
-            <div data-bet-result="${view.kind}" class="relative overflow-visible rounded-2xl bg-gradient-to-br from-gold-100 via-white to-gold-50 px-2.5 pb-2 pt-2.5 shadow-sm ring-2 ring-gold-300 dark:from-gold-900/50 dark:via-slate-800 dark:to-slate-800 dark:ring-gold-700">
+            <div data-bet-result="${view.kind}" data-bet-unit="${cleanUnit(view.unit)}" class="relative overflow-visible rounded-2xl bg-gradient-to-br from-gold-100 via-white to-gold-50 px-2.5 pb-2 pt-2.5 shadow-sm ring-2 ring-gold-300 dark:from-gold-900/50 dark:via-slate-800 dark:to-slate-800 dark:ring-gold-700">
                 <div class="flex items-center">${person(me, 'me')}${lane}${person(other, 'other')}</div>
                 <p data-bet-line class="mt-1 text-center text-[14px] font-black leading-tight ${tone}">${h.esc(compactLine(view))} ${delta}</p>
             </div>`;
         }
         return `
-            <div data-bet-result="${view.kind}" class="relative overflow-visible rounded-2xl bg-gradient-to-br from-gold-100 via-white to-gold-50 p-2.5 shadow-sm ring-2 ring-gold-300 dark:from-gold-900/50 dark:via-slate-800 dark:to-slate-800 dark:ring-gold-700">
-                <p class="text-center text-[11px] font-black uppercase tracking-widest text-gold-800 dark:text-gold-200">Sázka ${view.stake} XP</p>
+            <div data-bet-result="${view.kind}" data-bet-unit="${cleanUnit(view.unit)}" class="relative overflow-visible rounded-2xl bg-gradient-to-br from-gold-100 via-white to-gold-50 p-2.5 shadow-sm ring-2 ring-gold-300 dark:from-gold-900/50 dark:via-slate-800 dark:to-slate-800 dark:ring-gold-700">
+                <p class="text-center text-[11px] font-black uppercase tracking-widest text-gold-800 dark:text-gold-200">Sázka ${h.esc(amountText(view.stake, view.unit))}</p>
                 <div class="mt-1.5 flex items-center">${person(me, 'me')}${lane}${person(other, 'other')}</div>
                 <p data-bet-line class="mt-1.5 text-center text-[16px] font-black leading-tight ${tone}">${h.esc(resultLine(view))} ${delta}</p>
                 <p class="text-center text-[11.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${h.esc(resultSub(view))}</p>
@@ -295,7 +338,11 @@
         // Bílé písmo 12 px: tmavší zelená a červená (kontrast nad 4,5 : 1)
         const tone = s.balance > 0 ? 'bg-emerald-700 text-white' : s.balance < 0 ? 'bg-rose-700 text-white' : 'bg-slate-500 text-white';
         const chip = (text, cls) => `<span class="rounded-lg px-2 py-0.5 text-[12px] font-black ${cls}">${h.esc(text)}</span>`;
-        return `<div data-bet-balance class="flex flex-wrap items-center justify-center gap-1.5"><p class="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">${coinHtml('h-3.5 w-3.5')}${h.esc(label)}</p>${chip(formatDelta(s.balance), tone)}${chip(winsWord(s.wins), 'bg-gold-100 text-gold-900 dark:bg-gold-900/50 dark:text-gold-100')}${chip(lossesWord(s.losses), 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200')}</div>`;
+        // Peříčka zvlášť (sázky o peříčka): XP jen když se měnily nebo peříčka ne
+        const toneF = s.balanceF > 0 ? 'bg-emerald-700 text-white' : 'bg-rose-700 text-white';
+        const xpChip = s.balance || !s.balanceF ? chip(formatDelta(s.balance), tone) : '';
+        const fChip = s.balanceF ? `<span data-bet-balance-f class="flex items-center gap-0.5 rounded-lg py-0.5 pl-1 pr-2 text-[12px] font-black ${toneF}">${coinHtml('h-3.5 w-3.5', 'f')}${h.esc(formatDelta(s.balanceF, 'f'))}</span>` : '';
+        return `<div data-bet-balance class="flex flex-wrap items-center justify-center gap-1.5"><p class="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">${coinHtml('h-3.5 w-3.5')}${h.esc(label)}</p>${xpChip}${fChip}${chip(winsWord(s.wins), 'bg-gold-100 text-gold-900 dark:bg-gold-900/50 dark:text-gold-100')}${chip(lossesWord(s.losses), 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200')}</div>`;
     };
 
     // Okno Kamarádské sázky (pravidla, moje bilance a limit)
@@ -309,13 +356,14 @@
                 <div class="flex items-center gap-3">${h.art(ART.owl, 'h-16 w-16 -my-1')}<p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">Ve výzvě kamarádovi můžeš vsadit trochu XP. Kdo vyhraje, bere si vklad.</p></div>
                 <ul class="flex flex-col gap-1.5">
                     <li class="${POINT}">${DOT}<span>Vsadit jde <b class="text-slate-800 dark:text-slate-100">10, 25 nebo 50 XP</b>, nejvýš tolik, kolik máš z posledních 7 dní.</span></li>
+                    ${o && o.limitF !== null && o.limitF !== undefined ? `<li class="${POINT}" data-bet-help-f>${DOT}<span>Nebo <b class="text-slate-800 dark:text-slate-100">5, 10, 25 či 50 peříček</b> z Hnízda. Když ji oba nedohrajete do ${F_DAYS} dní, peříčka se vrátí.</span></li>` : ''}
                     <li class="${POINT}">${DOT}<span>Soupeř sázku přijme, nebo zvolí <b class="text-slate-800 dark:text-slate-100">Hrát bez sázky</b>.</span></li>
                     <li class="${POINT}">${DOT}<span>Až dohrajete oba, kdo vyhraje, vklad získá, a kdo prohraje, o něj přijde. Při remíze se nic nemění.</span></li>
                     <li class="${POINT}">${DOT}<span>Tvoje <b class="text-slate-800 dark:text-slate-100">úroveň nikdy neklesne</b>: odečte se jen to, co máš nad její hranicí.</span></li>
                 </ul>
                 ${o ? `<div class="rounded-2xl bg-white p-2.5 shadow-sm dark:bg-slate-800" data-bet-mine>
                     ${s && s.bets ? balanceHtml(s, h, { label: 'Moje sázky' }) : '<p class="text-center text-[12px] font-semibold text-slate-500 dark:text-slate-400">Zatím žádná rozhodnutá sázka.</p>'}
-                    <p class="mt-1.5 text-center text-[12px] font-bold text-gold-800 dark:text-gold-200">${h.esc(o.limit >= STAKES[0] ? `Teď můžeš vsadit až ${Math.min(o.limit, MAX_STAKE)} XP.` : limitNote(o.limit))}</p>
+                    <p class="mt-1.5 text-center text-[12px] font-bold text-gold-800 dark:text-gold-200">${h.esc(o.limit >= STAKES[0] ? `Teď můžeš vsadit až ${Math.min(o.limit, MAX_STAKE)} XP${o.limitF >= F_STAKES[0] ? ` nebo ${feathersWord(Math.min(o.limitF, MAX_STAKE))}` : ''}.` : o.limitF >= F_STAKES[0] ? `Teď můžeš vsadit až ${feathersWord(Math.min(o.limitF, MAX_STAKE))}.` : limitNote(o.limit))}</p>
                 </div>` : ''}
             </div>`;
     };
@@ -335,9 +383,11 @@
         const to = center(winner);
         const doc = panel.ownerDocument;
         if (pile && pile.animate) pile.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 0, transform: 'scale(0.4)', offset: 0.55 }, { opacity: 1, transform: 'scale(1.12)', offset: 0.85 }, { opacity: 1, transform: 'scale(1)' }], { duration: 1500, easing: 'ease-out' });
+        const feathers = panel.dataset.betUnit === 'f';
         for (let i = 0; i < coins; i++) {
-            const coin = doc.createElement('span');
-            coin.className = 'bet-coin bet-flying h-5 w-5';
+            const coin = doc.createElement(feathers ? 'img' : 'span');
+            if (feathers) { coin.src = FEATHER.one; coin.alt = ''; }
+            coin.className = feathers ? 'bet-flying h-5 w-5 object-contain' : 'bet-coin bet-flying h-5 w-5';
             coin.setAttribute('aria-hidden', 'true');
             coin.style.left = `${from.x - 10}px`;
             coin.style.top = `${from.y - 10}px`;
@@ -389,7 +439,7 @@
         return {
             missing: () => missing,
             stakes: async () => cleanOverview(await call('challenge_stakes', {})),
-            offer: async (code, amount, taunt) => cleanRow(await call('challenge_offer_stake', { code, amount: cleanStake(amount), taunt_id: cleanTaunt(taunt) })),
+            offer: async (code, amount, taunt, unit = 'xp') => cleanRow(await call(cleanUnit(unit) === 'f' ? 'challenge_offer_stake_f' : 'challenge_offer_stake', { code, amount: cleanStake(amount, unit), taunt_id: cleanTaunt(taunt) })),
             answer: async (code, accept) => cleanRow(await call('challenge_answer_stake', { code, accept: Boolean(accept) })),
             settle: async (code) => cleanRow(await call('challenge_settle_stake', { code })),
             stats: async (player) => { const data = await call('challenge_stake_stats', { player }); return data && typeof data === 'object' ? cleanStats(data) : null; }
@@ -398,7 +448,7 @@
 
     // --- Řízení v aplikaci: přehled mých sázek, automatické vyrovnání, sladění XP a odznaky ---
     // h = { api, user(), read(key), write(key, value), withProgress(task), applyXp(delta), floorOf(xp), setCounters({ bets, betBestRun }), paint(),
-    //       notify(result) }
+    //       notify(result), nest(rows, all) (sázky o peříčka do Hnízda: úschova, výhra, prohra; all = celý přehled) }
     const createController = (h) => {
         let data = null; // { userId, overview }
         let loading = null;
@@ -423,6 +473,7 @@
                 let result = null;
                 await h.withProgress(async () => {
                     result = await h.api.settle(code);
+                    if (result && result.unit === 'f') { if (h.nest) h.nest([result], false); return false; }
                     if (!result || !result.fresh) return false;
                     const state = ledger();
                     state.users[user.id] = settledLocally(state.users[user.id], result);
@@ -448,6 +499,7 @@
                     if (!overview || !h.user() || h.user().id !== user.id) return null;
                     data = { userId: user.id, overview };
                     counters(overview);
+                    if (h.nest) h.nest(overview.rows, true);
                     h.paint();
                     const due = overview.rows.filter(row => row.state === 'accepted' && row.outcome && !row.settled);
                     for (const row of due) {
@@ -482,6 +534,7 @@
         return {
             refresh, settle, rowFor, remember, reconcileXp, firstShow, overview: () => mine(),
             limit: () => { const o = mine(); return o ? o.limit : null; },
+            limitF: () => { const o = mine(); return o ? o.limitF : null; },
             view: (code) => viewOf(rowFor(code)),
             available: () => !h.api.missing(),
             reset: () => { data = null; }
@@ -489,8 +542,9 @@
     };
 
     return {
-        ART, STAKES, MAX_STAKE, OFFER_DAYS, KEY, TAUNTS, STATES,
-        cleanStake, cleanTaunt, tauntText, nextTaunt, formatDelta, betsWord, winsWord, lossesWord, drawsWord, stakeOptions, limitNote,
+        ART, STAKES, MAX_STAKE, OFFER_DAYS, KEY, TAUNTS, STATES, F_STAKES, F_DAYS, FEATHER, UNITS,
+        cleanStake, cleanUnit, cleanTaunt, tauntText, nextTaunt, formatDelta, amountText, feathersWord, betsWord, winsWord, lossesWord, drawsWord, stakeOptions, limitNote,
+        fOptions, limitNoteF, noteFor,
         cleanRow, cleanStats, cleanOverview, viewOf, reconcile, settledLocally, applyDelta, parseLedger, countersFrom,
         coinHtml, pileHtml, badgeHtml, pickerHtml, tauntBubble, offerHtml, statusText, statusHtml, resultLine, resultSub, resultHtml, balanceHtml, helpHtml, pour,
         BetsError, createApi, createController

@@ -10,6 +10,7 @@ const nav = require('./nav.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../quiz-core.js');
+const Nest = require('../nest.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -39,33 +40,53 @@ const newDb = () => ({
     profiles: { 'u-1': player('u-1', 'Jana Nováková', '🦊', { color: 'emerald' }), 'u-2': player('u-2', 'Petr Svoboda', '🐼'), 'u-3': player('u-3', 'Eva Mistrová', '🦉') },
     challenges: {}, results: [], progress: [],
     // XP za posledních 7 dní (stake_week_xp) po hráčích; force = výsledek, který „server“ spočítá (body a správné), ať je vítěz jistý
-    week: { 'u-1': 30, 'u-2': 200, 'u-3': 200 }, force: {}
+    week: { 'u-1': 30, 'u-2': 200, 'u-3': 200 }, force: {},
+    // Sázka o peříčka (blok 75): fOn = server zná limit_f; peříčka v Hnízdě v účtu po hráčích (nest_market_wallet)
+    fOn: false, feathers: { 'u-1': 40, 'u-2': 30, 'u-3': 30 }
 });
+// Hnízdo s tvorem a peříčky (sázka o peříčka potřebuje začaté Hnízdo)
+const nestWith = (f) => {
+    const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+    return { [Nest.KEY]: JSON.stringify({ v: Nest.VERSION, seed: 'betseed', start: day(40), offer: { n: 0, next: '' },
+        c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: day(27), hatched: day(20), grown: Array.from({ length: 15 }, (_, i) => day(17 - i)), gn: 0, boost: [],
+            done: { hlad: day(0), cistota: day(0), nalada: day(0), odpocinek: day(0), voda: day(0) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '' } },
+        x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f, i: {}, better: '' }, me: 'dbets', play: { d: '', n: 0 } }) };
+};
 const OUTCOME = (mine, theirs) => (mine.points !== theirs.points ? (mine.points > theirs.points ? 'win' : 'loss') : mine.correct !== theirs.correct ? (mine.correct > theirs.correct ? 'win' : 'loss') : 'draw');
 
 // Funkce sázek jako v databázi (challenge_offer_stake, challenge_answer_stake, challenge_settle_stake, challenge_stakes, challenge_stake_stats)
 const betRpc = (db, me, name, body) => {
     const fail = (message, status = 400) => ({ status, body: { code: 'P0001', message } });
-    const open = (uid, skip) => Object.values(db.challenges).filter(c => c.stake && c.id !== skip && ((c.creator_id === uid && ['offered', 'accepted'].includes(c.stake_state) && !c.stake_settled_creator)
+    const open = (uid, skip) => Object.values(db.challenges).filter(c => c.stake && c.stake_unit !== 'f' && c.id !== skip && ((c.creator_id === uid && ['offered', 'accepted'].includes(c.stake_state) && !c.stake_settled_creator)
         || (c.invited_id === uid && c.stake_state === 'accepted' && !c.stake_settled_opponent))).reduce((sum, c) => sum + c.stake, 0);
     const available = (uid, skip = null) => Math.min(50, Math.max(0, (db.week[uid] || 0) - open(uid, skip)));
+    // Peříčka v sázkách (stake_f_held): nabídka zakladatele, přijatá nevyrovnaná, prohra natrvalo
+    const heldF = (uid) => Object.values(db.challenges).filter(c => c.stake_unit === 'f').reduce((sum, c) => {
+        const creator = c.creator_id === uid;
+        if (!creator && c.invited_id !== uid) return sum;
+        const settled = creator ? c.stake_settled_creator : c.stake_settled_opponent;
+        const delta = creator ? c.stake_delta_creator : c.stake_delta_opponent;
+        if (settled) return sum + Math.max(-(delta || 0), 0);
+        return sum + ((c.stake_state === 'accepted' || (creator && c.stake_state === 'offered')) ? c.stake : 0);
+    }, 0);
+    const availableF = (uid) => Math.min(50, Math.max(0, (db.feathers[uid] || 0) - heldF(uid)));
     const json = (c, uid) => {
         const creator = c.creator_id === uid;
         const other = creator ? c.invited_id : c.creator_id;
         const mine = db.results.find(r => r.challenge_id === c.id && r.user_id === uid);
         const theirs = db.results.find(r => r.challenge_id === c.id && r.user_id === other);
-        return { id: c.id, stake: c.stake || null, state: c.stake_state || null, taunt: c.taunt ?? null, role: creator ? 'creator' : 'opponent', other, expired: false,
+        return { id: c.id, stake: c.stake || null, unit: c.stake_unit === 'f' ? 'f' : 'xp', void: false, state: c.stake_state || null, taunt: c.taunt ?? null, role: creator ? 'creator' : 'opponent', other, expired: false,
             settled: Boolean(creator ? c.stake_settled_creator : c.stake_settled_opponent), delta: (creator ? c.stake_delta_creator : c.stake_delta_opponent) ?? null,
             other_settled: Boolean(creator ? c.stake_settled_opponent : c.stake_settled_creator), done: Boolean(mine), other_done: Boolean(theirs), outcome: mine && theirs ? OUTCOME(mine, theirs) : null };
     };
     const stats = (uid) => {
         const rows = Object.values(db.challenges).filter(c => c.stake_state === 'accepted' && (c.creator_id === uid || c.invited_id === uid)).map(c => json(c, uid)).filter(r => r.outcome);
         return { bets: rows.length, wins: rows.filter(r => r.outcome === 'win').length, losses: rows.filter(r => r.outcome === 'loss').length, draws: rows.filter(r => r.outcome === 'draw').length,
-            balance: rows.reduce((sum, r) => sum + (r.delta || 0), 0), best: rows.filter(r => r.outcome === 'win').length, streak: 0 };
+            balance: rows.filter(r => r.unit !== 'f').reduce((sum, r) => sum + (r.delta || 0), 0), balance_f: rows.filter(r => r.unit === 'f').reduce((sum, r) => sum + (r.delta || 0), 0), best: rows.filter(r => r.outcome === 'win').length, streak: 0 };
     };
     const c = body && body.code ? db.challenges[body.code] : null;
     if (name === 'challenge_stakes') {
-        return { status: 200, body: { limit: available(me), week_xp: db.week[me] || 0, open: open(me), stats: stats(me),
+        return { status: 200, body: { limit: available(me), ...(db.fOn ? { limit_f: availableF(me) } : {}), week_xp: db.week[me] || 0, open: open(me), stats: stats(me),
             rows: Object.values(db.challenges).filter(ch => ch.stake && (ch.creator_id === me || ch.invited_id === me)).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(ch => json(ch, me)) } };
     }
     if (name === 'challenge_stake_stats') return { status: 200, body: db.profiles[body.player] ? stats(body.player) : null };
@@ -80,10 +101,19 @@ const betRpc = (db, me, name, body) => {
         Object.assign(c, { stake: body.amount, stake_state: 'offered', taunt: body.taunt_id ?? null });
         return { status: 200, body: json(c, me) };
     }
+    if (name === 'challenge_offer_stake_f') {
+        if (c.creator_id !== me) return fail('Tuhle sázku nabídnout nemůžeš: výzva není tvoje.', 403);
+        if (c.stake) return fail('Sázka už je nabídnutá.');
+        if (![5, 10, 25, 50].includes(body.amount)) return fail('Vsadit jde 5, 10, 25 nebo 50 peříček.');
+        if (body.amount > availableF(me)) return fail(`Vsadit můžeš nejvýš ${availableF(me)} peříček (tolik volných máš v Hnízdě).`);
+        Object.assign(c, { stake: body.amount, stake_state: 'offered', stake_unit: 'f', taunt: body.taunt_id ?? null });
+        return { status: 200, body: json(c, me) };
+    }
     if (name === 'challenge_answer_stake') {
         if (c.invited_id !== me) return fail('Na tuhle sázku odpovědět nemůžeš.', 403);
         if (c.stake_state !== 'offered') return c.stake_state === (body.accept ? 'accepted' : 'declined') ? { status: 200, body: json(c, me) } : fail('Na sázku už je odpověď.');
-        if (body.accept && c.stake > available(me, c.id)) return fail(`Vsadit můžeš nejvýš ${available(me, c.id)} XP (tolik máš z posledních 7 dní).`);
+        if (body.accept && c.stake_unit === 'f' && c.stake > availableF(me)) return fail(`Vsadit můžeš nejvýš ${availableF(me)} peříček (tolik volných máš v Hnízdě).`);
+        if (body.accept && c.stake_unit !== 'f' && c.stake > available(me, c.id)) return fail(`Vsadit můžeš nejvýš ${available(me, c.id)} XP (tolik máš z posledních 7 dní).`);
         c.stake_state = body.accept ? 'accepted' : 'declined';
         return { status: 200, body: json(c, me) };
     }
@@ -91,6 +121,11 @@ const betRpc = (db, me, name, body) => {
         if (c.creator_id !== me && c.invited_id !== me) return fail('Tahle sázka ti nepatří.', 403);
         const info = json(c, me);
         if (c.stake_state !== 'accepted' || !info.outcome || info.settled) return { status: 200, body: { ...info, fresh: false } };
+        if (c.stake_unit === 'f') {
+            const delta = info.outcome === 'win' ? c.stake : info.outcome === 'loss' ? -c.stake : 0;
+            if (c.creator_id === me) Object.assign(c, { stake_settled_creator: true, stake_delta_creator: delta }); else Object.assign(c, { stake_settled_opponent: true, stake_delta_opponent: delta });
+            return { status: 200, body: { ...json(c, me), fresh: true } };
+        }
         const profile = db.profiles[me];
         const delta = info.outcome === 'win' ? c.stake : info.outcome === 'loss' ? -Math.min(c.stake, profile.xp - floorOf(profile.xp)) : 0;
         profile.xp += delta;
@@ -129,7 +164,7 @@ const backend = async (context, db) => {
             if (name === 'friends_list' || name === 'weekly_leaderboard') return json([]);
             if (name === 'search_players') return json(Object.values(db.profiles).filter(p => p.id !== me.id && p.display_name.toLowerCase().includes(String(body.term).toLowerCase())));
             if (name === 'random_opponent') return json([profile('u-3')]);
-            if (/^challenge_(offer|answer|settle)_stake$|^challenge_stake(s|_stats)$/.test(name)) {
+            if (/^challenge_(offer|answer|settle)_stake$|^challenge_offer_stake_f$|^challenge_stake(s|_stats)$/.test(name)) {
                 if (db.betsMissing) return json({ code: 'PGRST202', message: 'Could not find the function' }, 404);
                 const result = betRpc(db, me.id, name, body);
                 return json(result.body, result.status);
@@ -418,6 +453,95 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
             await context.close();
+        }
+    });
+
+    await t.test('sázka o peříčka: řada peříček s limitem z Hnízda, pravidla, nabídka drží peříčka; vyzvaný přijme a výhra přidá peříčka do Hnízda', async () => {
+        for (const [viewport, colorScheme] of SIZES) {
+            const db = newDb();
+            db.fOn = true;
+            const nestOf = (tab) => tab.evaluate((key) => JSON.parse(localStorage.getItem(key)), Nest.KEY);
+            // Zakladatel: 40 peříček v Hnízdě i v účtu
+            let page = await start(db, 'tok-u1', { viewport, colorScheme, storage: nestWith(40) });
+            let tab = page.tab;
+            await tab.click('[data-action="new-challenge"]');
+            await tab.waitForSelector('[data-ch-who="player"]');
+            await tab.fill('#opp-search', 'Petr');
+            await tab.waitForSelector('[data-pick-opp="u-2"]');
+            await tab.click('[data-pick-opp="u-2"]');
+            await tab.waitForSelector('[data-stake-card]');
+            await tab.click('[data-ch-open="stake"]');
+            await tab.waitForSelector('[data-stake-feathers]');
+            assert.equal(await tab.locator('[data-stake-pick][data-stake-unit="f"]').count(), 4);
+            assert.equal(await tab.getAttribute('[data-stake-pick="50"][data-stake-unit="f"]', 'aria-disabled'), 'true', '50 peříček nad limitem 40');
+            await tab.$eval('[data-stake-pick="50"][data-stake-unit="f"]', el => el.click());
+            await tab.waitForFunction(() => /nejvýš 40 peříček/.test(document.querySelector('[data-stake-note]').textContent));
+            await tab.click('[data-stake-pick="25"][data-stake-unit="f"]');
+            assert.equal(await tab.getAttribute('[data-stake-pick="25"][data-stake-unit="f"]', 'aria-pressed'), 'true');
+            assert.equal(await tab.getAttribute('[data-stake-pick="25"][data-stake-unit="xp"]', 'aria-pressed'), 'false');
+            assert.match(await compact(tab, '[data-stake-summary]'), /^25 peříček$/);
+            assert.match(await compact(tab, '[data-stake-note]'), /bere peříčka soupeře.*do 14 dní/);
+            await shot(tab, `vyzvat-pericka-${viewport.width}-${colorScheme}`);
+            assert.ok(await tab.evaluate(() => { const r = document.querySelector('[data-ch-create]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'Vytvořit a hrát je vidět');
+            await tab.click('[data-stake-help]');
+            await tab.waitForSelector('[data-bet-help-f]');
+            await tab.waitForFunction(() => [...document.querySelectorAll('[data-bet-help] img')].every(img => img.complete && img.naturalWidth > 0), null, { timeout: 5000 });
+            assert.match(await compact(tab, '#dialog-overlay'), /Teď můžeš vsadit až 30 XP nebo 40 peříček/);
+            assert.ok(await overflow(tab) <= 0, `pravidla s peříčky se vejdou: ${await overflow(tab)} px`);
+            await shot(tab, `pravidla-pericka-${viewport.width}-${colorScheme}`);
+            await tab.click('[data-dialog-back]');
+            await tab.waitForSelector('[data-stake-card]');
+            assert.match(await compact(tab, '[data-stake-summary]'), /^25 peříček$/);
+            await tab.click('[data-ch-count="5"]');
+            await tab.click('[data-ch-create]');
+            await tab.waitForSelector('[data-action="give-up"]', { timeout: 30000 });
+            const created = Object.values(db.challenges).find(c => c.creator_id === 'u-1');
+            assert.deepEqual([created.stake, created.stake_unit, created.stake_state], [25, 'f', 'offered']);
+            const held = await nestOf(tab);
+            assert.deepEqual(held.vs[created.id.toLowerCase()], { d: held.vs[created.id.toLowerCase()].d, f: 25 }, 'vklad v úschově Hnízda');
+            for (let i = 0; i < 5; i++) await giveUp(tab);
+            await tab.waitForSelector('[data-stake-status="pending"]');
+            assert.match(await compact(tab, '[data-stake-status]'), /Sázka 25 peříček čeká, až ji Petr Svoboda přijme/);
+            assert.deepEqual(page.log.errors, []);
+            assert.deepEqual(page.log.csp, []);
+            await page.context.close();
+            // Vyzvaný (Petr, 30 peříček): nabídka, přijetí a výhra (Jana dala 0 bodů)
+            db.force[created.id] = { correct: 3, points: 9 };
+            page = await start(db, 'tok-u2', { viewport, colorScheme, storage: nestWith(30) });
+            tab = page.tab;
+            await tab.waitForSelector(`[data-action="challenge-open"][data-code="${created.id}"] [data-stake-badge="offer"][data-stake-unit="f"]`);
+            assert.match(await tab.getAttribute(`[data-code="${created.id}"] [data-stake-badge]`, 'title'), /Nabídka sázky 25 peříček/);
+            await tab.click(`[data-action="challenge-open"][data-code="${created.id}"]`);
+            await tab.waitForSelector('[data-stake-offer][data-stake-unit="f"]');
+            assert.match(await compact(tab, '[data-stake-offer]'), /Sázka 25 peříček.*Jana Nováková sází.*\+25 peříček.*−25 peříček.*Platí 14 dní/);
+            assert.equal(await tab.locator('[data-stake-short]').count(), 0, '30 peříček na sázku stačí');
+            assert.ok(await overflow(tab) <= (viewport.height < 700 ? 24 : 0), `nabídka o peříčka se vejde: ${await overflow(tab)} px`);
+            await shot(tab, `nabidka-pericka-${viewport.width}-${colorScheme}`);
+            await tab.click('[data-stake-answer="yes"]');
+            await tab.waitForSelector('[data-action="give-up"]', { timeout: 30000 });
+            assert.equal(db.challenges[created.id].stake_state, 'accepted');
+            const code = created.id.toLowerCase();
+            assert.equal((await nestOf(tab)).vs[code].f, 25, 'přijetí drží vklad v Hnízdě');
+            for (let i = 0; i < 4; i++) await giveUp(tab);
+            await tab.waitForSelector('[data-action="give-up"]');
+            await tab.click('[data-action="give-up"]');
+            await tab.waitForSelector('[data-action="next"]');
+            await tab.click('[data-action="next"]');
+            await tab.waitForSelector('[data-bet-result="won"][data-bet-unit="f"]');
+            assert.ok(await tab.evaluate(() => document.querySelectorAll('img.bet-flying').length) > 0, 'k vítězi letí peříčka');
+            assert.match(await compact(tab, '[data-bet-result]'), /Sázka 25 peříček.*Sázka je tvoje! \+25 peříček.*Peříčka soupeře putují k tobě do Hnízda/);
+            await tab.waitForFunction(() => !document.querySelector('.bet-flying'), null, { timeout: 5000 });
+            await shot(tab, `vysledek-pericka-${viewport.width}-${colorScheme}`);
+            assert.ok(await fitsScreen(tab), 'výsledek bez vodorovného posunu');
+            const after = await nestOf(tab);
+            assert.equal(after.g[`sazka|${code}`].f, 25, 'výhra v Hnízdě');
+            assert.ok(after.vs[code].z, 'vlastní vklad uvolněný');
+            assert.equal(Nest.balance(Nest.parse(after)).feathers, 55);
+            assert.equal(db.profiles['u-2'].bet_won, 0, 'XP sázek beze změny');
+            await tab.waitForSelector('#dialog-overlay', { timeout: 6000 });
+            assert.deepEqual(page.log.errors, []);
+            assert.deepEqual(page.log.csp, []);
+            await page.context.close();
         }
     });
 

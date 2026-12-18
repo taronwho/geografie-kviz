@@ -65,6 +65,11 @@ const settle = (uid, code) => json(as(uid, `select challenge_settle_stake('${cod
 const xpOf = (uid) => Number(q(`select xp from profiles where id = '${uid}'`));
 const setXp = (uid, xp) => q(`update profiles set xp = ${xp} where id = '${uid}'; delete from xp_weekly where user_id = '${uid}';`);
 const setWeek = (uid, thisWeek, lastWeek = 0) => q(`delete from xp_weekly where user_id = '${uid}'; insert into xp_weekly (user_id, week, gained) values ('${uid}', '${MONDAY}', ${thisWeek}), ('${uid}', '${LAST_MONDAY}', ${lastWeek});`);
+// Hnízdo hráče v účtu s danými peříčky (zůstatek nest_market_wallet)
+const setFeathers = (uid, f) => q(`insert into bonus_progress (user_id, data, rev) values ('${uid}', '{"hnizdo": {"base": {"f": ${f}}}}', 1)
+    on conflict (user_id) do update set data = excluded.data`);
+const feathers = (uid) => Number(JSON.parse(q(`select nest_market_wallet('${uid}')`)).f);
+const offerF = (uid, code, amount, taunt = 'null') => as(uid, `select challenge_offer_stake_f('${code}', ${amount}, ${taunt});`);
 const weekGained = (uid) => Number(q(`select coalesce((select gained from xp_weekly where user_id = '${uid}' and week = '${MONDAY}'), 0)`));
 
 test('SQL: Kamarádské sázky', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
@@ -77,7 +82,7 @@ test('SQL: Kamarádské sázky', { skip: !available && 'PostgreSQL není dostupn
 
     await t.test('sloupce a součty, hranice úrovní jako v quiz-core.js, odznaky sázek (Sázkař, Neomylný sázkař) v katalogu', () => {
         assert.equal(q(`select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_name = 'challenges' and column_name like 'stake%' or (table_name = 'challenges' and column_name = 'taunt')`),
-            'stake,stake_delta_creator,stake_delta_opponent,stake_settled_creator,stake_settled_opponent,stake_state,taunt');
+            'stake,stake_delta_creator,stake_delta_opponent,stake_settled_creator,stake_settled_opponent,stake_state,stake_unit,taunt');
         assert.equal(q(`select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_name = 'profiles' and column_name like 'bet_%'`), 'bet_lost,bet_won');
         // Každá hranice úrovně je sama sebou, o 1 XP níž je předchozí úroveň (stejná tabulka jako LEVEL_XP)
         const floors = q(`select string_agg(stake_level_floor(v)::text || ':' || stake_level_floor(v - 1)::text, ',' order by v) from unnest(array[${core.LEVEL_XP.slice(1).join(',')}]::integer[]) v`).split(',');
@@ -90,10 +95,11 @@ test('SQL: Kamarádské sázky', { skip: !available && 'PostgreSQL není dostupn
 
     await t.test('anon nic; hráč nevolá pomocné funkce, sloupce sázky ani součty nezapíše', () => {
         const code = challenge(A, B);
-        for (const sql of [`select challenge_offer_stake('${code}', 10, null);`, `select challenge_answer_stake('${code}', true);`, `select challenge_settle_stake('${code}');`, 'select challenge_stakes();', `select challenge_stake_stats('${A}');`]) {
+        for (const sql of [`select challenge_offer_stake('${code}', 10, null);`, `select challenge_offer_stake_f('${code}', 10, null);`, `select challenge_answer_stake('${code}', true);`, `select challenge_settle_stake('${code}');`, 'select challenge_stakes();', `select challenge_stake_stats('${A}');`]) {
             denied(as(null, sql, 'anon'), null, `anon: ${sql}`);
         }
-        for (const sql of [`select stake_level_floor(100);`, `select stake_week_xp('${A}');`, `select stake_open('${A}', null);`, `select stake_available('${A}', null);`, `select stake_stats('${A}');`, 'select stake_outcome(1, 1, 0, 0);']) {
+        for (const sql of [`select stake_level_floor(100);`, `select stake_week_xp('${A}');`, `select stake_open('${A}', null);`, `select stake_available('${A}', null);`, `select stake_stats('${A}');`, 'select stake_outcome(1, 1, 0, 0);',
+            `select stake_f_available('${A}');`, `select stake_f_held(c, '${A}') from challenges c limit 1;`, 'select stake_f_void(c) from challenges c limit 1;']) {
             denied(as(A, sql), /permission denied/, `pomocná funkce: ${sql}`);
         }
         denied(as(A, `update profiles set bet_won = 500 where id = '${A}';`), /permission denied/);
@@ -102,6 +108,8 @@ test('SQL: Kamarádské sázky', { skip: !available && 'PostgreSQL není dostupn
         // Výzva založená přímo se sázkou: spoušť sloupce sázky vynuluje
         ok(as(A, `insert into challenges (id, creator_id, topic, seed, count, invited_id, stake, stake_state, taunt, stake_settled_creator, stake_delta_creator) values ('HACK23', '${A}', 'mix', 'vyzva-HACK23', 5, '${B}', 50, 'accepted', 3, true, 50);`));
         assert.equal(q(`select concat_ws('|', stake, stake_state, taunt, stake_settled_creator, stake_delta_creator) from challenges where id = 'HACK23'`), 'f');
+        ok(as(A, `insert into challenges (id, creator_id, topic, seed, count, invited_id, stake, stake_state, stake_unit) values ('HACK34', '${A}', 'mix', 'vyzva-HACK34', 5, '${B}', 5, 'accepted', 'f');`));
+        assert.equal(q(`select concat_ws('|', stake, stake_state, stake_unit) from challenges where id = 'HACK34'`), '', 'ani jednotku sázky klient nezapíše');
     });
 
     await t.test('nabídka: jen zakladatel výzvy konkrétnímu hráči, 10/25/50 XP, hláška 0–7, do limitu, jen před začátkem hry, jednou', () => {
@@ -250,7 +258,7 @@ test('SQL: Kamarádské sázky', { skip: !available && 'PostgreSQL není dostupn
             settle(C, code);
         });
         const mine = json(as(C, 'select challenge_stakes();'));
-        assert.deepEqual(mine.stats, { bets: 6, wins: 5, losses: 1, draws: 0, balance: 40, best: 3, streak: 3 });
+        assert.deepEqual(mine.stats, { bets: 6, wins: 5, losses: 1, draws: 0, balance: 40, balance_f: 0, best: 3, streak: 3 });
         // Starší nevyrovnaná přijatá sázka (C ji ještě nedohrál) v přehledu zůstává, i když je starší než 30 dní
         assert.equal(mine.rows.length, 7);
         assert.equal(mine.rows.filter(row => row.other === A).length, 1);
@@ -282,5 +290,102 @@ test('SQL: Kamarádské sázky', { skip: !available && 'PostgreSQL není dostupn
         setWeek(A, 0, 0);
         assert.equal(json(as(A, 'select challenge_stakes();')).limit, 0, 'bez XP za týden se sázet nedá');
         denied(offer(A, challenge(A, B), 10), /nejvýš 0 XP/);
+    });
+
+    await t.test('sázka o peříčka: 5/10/25/50 do volných peříček Hnízda, úschova v zůstatku, vyrovnání bez XP, propadnutí po 14 dnech, bilance zvlášť', () => {
+        q(`update challenges set created_at = now() - interval '40 days' where stake is not null;`);
+        setXp(A, 3000); setXp(B, 3000); setXp(C, 3000);
+        setWeek(A, 0); setWeek(B, 0); setWeek(C, 0);
+        setFeathers(A, 40); setFeathers(B, 12); setFeathers(C, 100);
+        const code = challenge(A, B);
+        denied(offerF(B, code, 5), /nabídnout nemůžeš: výzva není tvoje/);
+        denied(offerF(A, challenge(A), 5), /konkrétnímu hráči/, 'výzva přes odkaz');
+        for (const amount of [0, 1, 20, 100, -5, 'null']) denied(offerF(A, code, amount), /5, 10, 25 nebo 50 peříček/, `vklad ${amount}`);
+        denied(offerF(A, code, 50), /nejvýš 40 peříček/, 'jen volná peříčka');
+        assert.equal(json(as(A, 'select challenge_stakes();')).limit_f, 40);
+        assert.equal(json(as(A, 'select challenge_stakes();')).limit, 0, 'XP limit sázka o peříčka nepotřebuje');
+        const offered = json(offerF(A, code, 25, 2));
+        assert.deepEqual([offered.stake, offered.unit, offered.state, offered.taunt, offered.void], [25, 'f', 'offered', 2, false]);
+        assert.equal(json(offerF(A, code, 25, 2)).state, 'offered', 'stejná nabídka znovu nic nemění');
+        denied(offerF(A, code, 10), /už je nabídnutá/);
+        denied(offer(A, code, 25), /už je nabídnutá/, 'ani o XP');
+        // Úschova: nabídka drží peříčka zakladatele, XP ne
+        assert.equal(feathers(A), 15);
+        assert.equal(json(as(A, 'select challenge_stakes();')).open, 0, 'sázka o peříčka se do XP sázek nepočítá');
+        denied(offerF(A, challenge(A, C), 25), /nejvýš 15 peříček/);
+        // Vyzvaný: přijme jen do svých volných peříček (B má 12)
+        denied(answer(B, code, true), /nejvýš 12 peříček/);
+        setFeathers(B, 30);
+        const accepted = json(answer(B, code, true));
+        assert.deepEqual([accepted.state, accepted.unit, accepted.role], ['accepted', 'f', 'opponent']);
+        assert.equal(feathers(B), 5, 'přijetí drží vklad i vyzvanému');
+        // Vyrovnání: A vyhraje; XP se nemění, prohra drží peříčka navždy, výhra už nic nedrží (připíše ji Hnízdo vítěze)
+        play(code, A, 5, 20);
+        play(code, B, 2, 6);
+        const betTotals = q(`select concat_ws('|', bet_won, bet_lost) from profiles where id in ('${A}', '${B}') order by id`);
+        const lost = settle(B, code);
+        assert.deepEqual([lost.outcome, lost.delta, lost.fresh, lost.unit, 'xp' in lost], ['loss', -25, true, 'f', false]);
+        assert.equal(xpOf(B), 3000, 'XP beze změny');
+        assert.equal(feathers(B), 5, 'prohra zůstává odečtená');
+        assert.equal(feathers(A), 15, 'výherce drží vklad, dokud nevyrovná');
+        const won = settle(A, code);
+        assert.deepEqual([won.outcome, won.delta, won.fresh], ['win', 25, true]);
+        assert.equal(feathers(A), 40, 'po vyrovnání se vklad uvolní (výhru připíše Hnízdo)');
+        assert.equal(xpOf(A), 3000);
+        assert.equal(settle(A, code).fresh, false, 'podruhé nic');
+        assert.equal(q(`select concat_ws('|', bet_won, bet_lost) from profiles where id in ('${A}', '${B}') order by id`), betTotals, 'součty XP sázek beze změny');
+        // Remíza: nic, vklad se vrátí
+        const draw = challenge(C, A);
+        ok(offerF(C, draw, 10));
+        ok(answer(A, draw, true));
+        assert.deepEqual([feathers(C), feathers(A)], [90, 30]);
+        play(draw, A, 3, 9);
+        play(draw, C, 3, 9);
+        assert.deepEqual([settle(A, draw).delta, settle(C, draw).delta], [0, 0]);
+        assert.deepEqual([feathers(C), feathers(A)], [100, 40]);
+        // Odmítnutá a vypršelá nabídka nic nedrží
+        const declined = challenge(A, C);
+        ok(offerF(A, declined, 5));
+        assert.equal(feathers(A), 35);
+        ok(answer(C, declined, false));
+        assert.equal(feathers(A), 40);
+        const expired = challenge(A, C);
+        ok(offerF(A, expired, 10));
+        q(`update challenges set created_at = now() - interval '8 days' where id = '${expired}'`);
+        assert.equal(feathers(A), 40, 'po 7 dnech nabídka nic nedrží');
+        // Propadnutí: přijatá sázka, kterou oba nedohrají do 14 dní, se vrátí a nevyrovná
+        const lazy = challenge(A, C);
+        ok(offerF(A, lazy, 10));
+        ok(answer(C, lazy, true));
+        play(lazy, A, 5, 20);
+        assert.deepEqual([feathers(A), feathers(C)], [30, 90]);
+        q(`update challenges set created_at = now() - interval '15 days' where id = '${lazy}'`);
+        q(`update challenge_results set finished_at = now() - interval '14 days' + interval '1 hour' where challenge_id = '${lazy}'`);
+        assert.deepEqual([feathers(A), feathers(C)], [40, 100], 'propadlá sázka nic nedrží');
+        play(lazy, C, 0, 0);
+        const voided = settle(A, lazy);
+        assert.deepEqual([voided.void, voided.outcome, voided.fresh, voided.settled], [true, null, false, false]);
+        assert.equal(json(as(C, 'select challenge_stakes();')).rows.find(row => row.id === lazy).void, true);
+        // Dohraná včas, vyrovnaná až po 14 dnech: platí
+        const late = challenge(A, C);
+        ok(offerF(A, late, 5));
+        ok(answer(C, late, true));
+        play(late, A, 5, 20);
+        play(late, C, 1, 2);
+        q(`update challenges set created_at = now() - interval '20 days' where id = '${late}'`);
+        q(`update challenge_results set finished_at = now() - interval '19 days' where challenge_id = '${late}'`);
+        assert.equal(feathers(C), 95, 'nevyrovnaná dohraná sázka drží vklad i po lhůtě');
+        assert.deepEqual([settle(C, late).delta, settle(A, late).delta], [-5, 5]);
+        assert.equal(feathers(C), 95);
+        // Bilance: XP zvlášť, peříčka zvlášť; propadlá se nepočítá
+        const stats = json(as(A, 'select challenge_stakes();')).stats;
+        assert.equal(stats.balance_f, 30, 'výhra 25 + remíza 0 + výhra 5');
+        const statsC = json(as(C, 'select challenge_stakes();')).stats;
+        assert.equal(statsC.balance_f, -5);
+        // Prohra i nabídka se odečtou z jednoho zůstatku (stejného jako na Burze a ve výměnách)
+        setFeathers(B, 50);
+        const busy = challenge(B, C);
+        ok(offerF(B, busy, 25));
+        assert.equal(json(as(B, 'select challenge_stakes();')).limit_f, 0, 'z 50 peříček drží 25 dřívější prohra a 25 nová nabídka');
     });
 });

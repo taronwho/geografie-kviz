@@ -160,7 +160,9 @@
     // a druh nabídky a vzácnost karty v hledání Burzy (nest_market_find: t, ks).
     // 71 = Stavba hnízda po šesti krocích: zůstatek na Burze a ve výměnách (nest_market_wallet) zná poloviční klíče stavby lipa|1a až
     // skala|3a (se starší databází je server nezná a materiál za první krok etapy na serveru neodečte).
-    const REQUIRED_SCHEMA = 74;
+    // 75 = Sázka o peříčka ve výzvě (challenge_offer_stake_f, challenge_stakes s limit_f, stake_json s unit a void; se starší databází
+    // se volba peříček neukáže, protože přehled sázek limit_f nemá).
+    const REQUIRED_SCHEMA = 75;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -5646,11 +5648,21 @@
         paint: () => paintChallenges(),
         // Sázka vyrovnaná na pozadí (po načtení výzev): výhra oslavou, prohra a remíza krátkou zprávou
         notify: (result) => {
-            if (result.delta > 0) showCelebration('vitez', 'Sázka je tvoje!', `${Bets.formatDelta(result.delta)} za vyhranou sázku`, 'badge');
-            else if (result.outcome === 'loss') showToast(result.delta ? `Sázka nevyšla: ${Bets.formatDelta(result.delta)}. Úroveň zůstává.` : 'Sázka nevyšla, ale úroveň je v bezpečí.');
-            else if (result.outcome === 'draw') showToast('Sázka skončila remízou, XP zůstávají.');
-        }
+            const f = result.unit === 'f';
+            if (result.delta > 0) showCelebration('vitez', 'Sázka je tvoje!', `${Bets.formatDelta(result.delta, result.unit)} za vyhranou sázku`, 'badge');
+            else if (result.outcome === 'loss') showToast(f ? `Sázka nevyšla: ${Bets.formatDelta(result.delta, 'f')}.` : result.delta ? `Sázka nevyšla: ${Bets.formatDelta(result.delta)}. Úroveň zůstává.` : 'Sázka nevyšla, ale úroveň je v bezpečí.');
+            else if (result.outcome === 'draw') showToast(f ? 'Sázka skončila remízou, peříčka zůstávají.' : 'Sázka skončila remízou, XP zůstávají.');
+        },
+        // Sázka o peříčka (docs/sovicka/55-sazka-o-pericka.md): úschova, výhra a prohra do Hnízda
+        nest: (rows, all) => { if (nestCtl && nestCtl.stakes) nestCtl.stakes(rows, all); }
     }) : null;
+    // Kolik peříček jde vsadit: menší z volných v účtu (server) a v Hnízdě v zařízení; null = sázka o peříčka nejde
+    const betLimitF = () => {
+        const server = BetsCtl ? BetsCtl.limitF() : null;
+        const local = nestCtl && nestCtl.freeFeathers ? nestCtl.freeFeathers() : null;
+        return server === null || local === null ? null : Math.max(0, Math.min(server, local));
+    };
+    const betNest = (row) => { if (row && row.unit === 'f' && nestCtl && nestCtl.stakes) nestCtl.stakes([row], false); };
     const betsOn = () => Boolean(BetsCtl && BetsCtl.available() && signedUser() && !devActive());
     const betHelpers = () => ({ esc: escapeHtml, art: uiArt, avatar: (player, cls) => avatarHtml(player, cls), name: playerName });
     const betBadge = (code) => (betsOn() ? Bets.badgeHtml(BetsCtl.view(code)) : '');
@@ -5666,15 +5678,16 @@
     // Přehled sázek se načetl: databáze sázky zná (bez něj se volba sázky ani tip neukážou)
     const betsReady = () => betsOn() && BetsCtl.overview() !== null;
     const betPickerShown = (draft) => betsReady() && draft.who === 'player' && Boolean(draft.opponent) && !draft.group;
-    const betPickerHtml = (draft) => (betPickerShown(draft) ? Bets.pickerHtml({ stake: draft.stake, taunt: draft.taunt, limit: BetsCtl.limit(), open: draft.open === 'stake', note: draft.stakeNote }, betHelpers()) : '');
+    const betPickerHtml = (draft) => (betPickerShown(draft) ? Bets.pickerHtml({ stake: draft.stake, unit: draft.stakeUnit, taunt: draft.taunt, limit: BetsCtl.limit(), limitF: betLimitF(), open: draft.open === 'stake', note: draft.stakeNote }, betHelpers()) : '');
     // Klepnutí v řádku Sázka; true = vyřízeno. help = otevře pravidla (s návratem do rozpracované výzvy)
     const betPickerClick = (event, draft, render, help) => {
         const pick = event.target.closest('[data-stake-pick]');
         if (pick) {
-            const value = Bets.cleanStake(pick.dataset.stakePick);
-            const limit = BetsCtl.limit();
-            if (value && limit !== null && value > limit) draft.stakeNote = Bets.limitNote(limit);
-            else { draft.stake = value; draft.stakeNote = ''; if (!value) draft.taunt = null; }
+            const unit = Bets.cleanUnit(pick.dataset.stakeUnit);
+            const value = Bets.cleanStake(pick.dataset.stakePick, unit);
+            const limit = unit === 'f' ? betLimitF() : BetsCtl.limit();
+            if (value && limit !== null && value > limit) draft.stakeNote = Bets.noteFor(unit, limit);
+            else { draft.stake = value; draft.stakeUnit = unit; draft.stakeNote = ''; if (!value) draft.taunt = null; }
             touchTip('bets');
             render();
             return true;
@@ -5686,11 +5699,12 @@
     };
     // Po založení výzvy: nabídka sázky (když nevyjde, hraje se bez ní a hráč se to dozví)
     const offerStake = async (code, draft) => {
-        const amount = betPickerShown(draft) ? Bets.cleanStake(draft.stake) : 0;
+        const unit = Bets.cleanUnit(draft.stakeUnit);
+        const amount = betPickerShown(draft) && (unit === 'xp' || betLimitF() !== null) ? Bets.cleanStake(draft.stake, unit) : 0;
         if (!amount) return null;
         try {
-            const row = await BetsApi.offer(code, amount, draft.taunt);
-            if (row) BetsCtl.remember(row);
+            const row = await BetsApi.offer(code, amount, draft.taunt, unit);
+            if (row) { BetsCtl.remember(row); betNest(row); }
             return row;
         } catch (error) {
             showToast(`${error && error.message ? error.message : 'Sázku se nepodařilo nabídnout.'} Hraje se bez sázky.`);
@@ -5727,7 +5741,7 @@
         const otherPlayer = info.role === 'creator' ? def.invited : def.creator;
         if (view.kind === 'offer' && !mine) {
             touchTip('bets');
-            return { offer: true, html: Bets.offerHtml({ stake: view.stake, taunt: info.taunt, name: playerName(def.creator), limit: BetsCtl.limit() }, betHelpers()) };
+            return { offer: true, unit: view.unit, html: Bets.offerHtml({ stake: view.stake, unit: view.unit, taunt: info.taunt, name: playerName(def.creator), limit: view.unit === 'f' ? betLimitF() : BetsCtl.limit() }, betHelpers()) };
         }
         if (['won', 'lost', 'draw'].includes(view.kind)) {
             const me = results.find(row => row.user_id === user.id);
@@ -5739,7 +5753,7 @@
     const answerStake = async (code, accept) => {
         try {
             const row = await BetsApi.answer(code, accept);
-            if (row) BetsCtl.remember(row);
+            if (row) { BetsCtl.remember(row); betNest(row); }
             return null;
         } catch (error) {
             return error && error.message ? error.message : 'Sázku se nepodařilo potvrdit. Zkus to znovu.';
@@ -10391,8 +10405,8 @@
         // group = výzva skupině (groups.js): výzva pro kohokoli s kódem, kterou server připojí ke skupině
         // Odpovídání ve výzvě je vždy výběr z možností (psaní jen ve hře pro jednoho hráče)
         const draft = { topics: [], count: 10, who: 'player', opponent: null, blocked: null, mixOk: true, query: '', found: null, level: 1, cats: null, open: null, group: null,
-            // Kamarádské sázky (bets.js): vklad (0 = bez sázky), hláška 0–7 a upozornění na limit
-            stake: 0, taunt: null, stakeNote: '' };
+            // Kamarádské sázky (bets.js): vklad (0 = bez sázky), jednotka (xp, f = peříčka), hláška 0–7 a upozornění na limit
+            stake: 0, stakeUnit: 'xp', taunt: null, stakeNote: '' };
         let busy = false;
         let note = '';
         let searchToken = 0;
@@ -12053,7 +12067,7 @@
             else startChallenge({ ...def, group, synced: Array.isArray(progress) ? 0 : -1 }, 0, []);
         };
         const betButtons = () => `<div class="flex flex-col gap-2" data-stake-buttons>
-                <button type="button" data-stake-answer="yes" ${betBusy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-gold-400 to-gold-600 px-4 py-3 text-base font-black text-brand-950 disabled:opacity-60">${Bets.coinHtml('h-6 w-6')} ${betBusy ? 'Potvrzuji…' : 'Přijmout sázku'}</button>
+                <button type="button" data-stake-answer="yes" ${betBusy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-gold-400 to-gold-600 px-4 py-3 text-base font-black text-brand-950 disabled:opacity-60">${Bets.coinHtml('h-6 w-6', bet.unit)} ${betBusy ? 'Potvrzuji…' : 'Přijmout sázku'}</button>
                 <button type="button" data-stake-answer="no" ${betBusy ? 'disabled' : ''} class="${SECONDARY_BUTTON} disabled:opacity-60"><i data-lucide="play" class="h-5 w-5"></i> Hrát bez sázky</button>
                 ${betNote ? `<p data-stake-error class="text-sm font-semibold leading-snug text-rose-700 dark:text-rose-400" role="status">${escapeHtml(betNote)}</p>` : ''}
             </div>`;
