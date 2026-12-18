@@ -1979,7 +1979,7 @@
     // Karty a sbírka: Balíček, Sbírka karet, alba, karty tvorů, Luxusní karta, karty vajec a fází (oddíly 24, 30, 32 a 35; nest-karty.js)
     const {
         ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
-        EGG_CARD_TIERS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
+        EGG_CARD_TIERS, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,
@@ -3748,7 +3748,7 @@
         STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
-        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
+        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, LEAGUE_PACKS, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
         HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,

@@ -41,6 +41,20 @@
     };
     // Série 365 dní: balíček s jistým super vzácným tvorem; ostatní aspoň jeden vzácný
     const PACK_MIN = { serie: 'super', 'dnes-serie': 'super' };
+    // Nižší balíčky za ligovou sezónu (18. 12. 2026): za Platinu a Diamant (vrchol skončené sezóny) balíček s menší šancí na vzácné
+    // tvory. Klíč liga|RRRR-MM-platina a liga|RRRR-MM-diamant (druh balíčku zůstává liga, takže karty z nich server bere jako dosud);
+    // vzhled (look) dává vlastní barvu obalu, název, podtitul a šance. Za Mistra zůstává Vínový balíček (PACK_ODDS, aspoň jeden vzácný).
+    const LEAGUE_PACKS = {
+        platina: { name: 'Stříbrný balíček', from: 'Za Platinu v ligové sezóně', odds: [['bezne', 0.8], ['vzacne', 0.18], ['super', 0.02]], min: 'bezne' },
+        diamant: { name: 'Tyrkysový balíček', from: 'Za Diamant v ligové sezóně', odds: [['bezne', 0.7], ['vzacne', 0.26], ['super', 0.04]], min: 'vzacne' }
+    };
+    const LEAGUE_PACK_ID = /^\d{4}-(0[1-9]|1[0-2])-(platina|diamant)$/;
+    // Vzhled balíčku podle klíče: platina, diamant, jinak druh (liga, mistr…)
+    const packLook = (key) => {
+        const [kind, id = ''] = String(key).split('|');
+        const m = kind === 'liga' ? LEAGUE_PACK_ID.exec(id) : null;
+        return m ? m[2] : kind;
+    };
     // Zlatá truhla: když by jinak nedala nic, s touto šancí balíček (asi 5 % všech zlatých truhel)
     const CHEST_PACK = 0.1;
     const PACK_MAX = 200;
@@ -54,8 +68,9 @@
     // Pět různých druhů: vzácnost losem (PACK_ODDS), u super tvora přednost těm, které hráč ještě nemá; pojistka PACK_MIN
     const packCards = (state, seed, key) => {
         const had = new Set(Object.values(state.c).map(c => c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : '')));
-        const tiers = Array.from({ length: PACK_SIZE }, (_, k) => pickWeighted(PACK_ODDS, rand(seed, `${key}|balicek|${k}`)));
-        const min = PACK_MIN[packKind(key)] || 'vzacne';
+        const lower = LEAGUE_PACKS[packLook(key)] || null;
+        const tiers = Array.from({ length: PACK_SIZE }, (_, k) => pickWeighted(lower ? lower.odds : PACK_ODDS, rand(seed, `${key}|balicek|${k}`)));
+        const min = lower ? lower.min : PACK_MIN[packKind(key)] || 'vzacne';
         if (!tiers.some(t => PACK_TIERS.indexOf(t) >= PACK_TIERS.indexOf(min))) tiers[hash(`${seed}|${key}|pojistka`) % PACK_SIZE] = min;
         const cards = [];
         tiers.forEach((tier, k) => {
@@ -106,7 +121,8 @@
         return true;
     };
     const pendingPacks = (state) => Object.keys(state.bal || {}).filter(key => !state.bal[key].o).sort((a, b) => (state.bal[a].d < state.bal[b].d ? -1 : state.bal[a].d > state.bal[b].d ? 1 : a < b ? -1 : 1));
-    // Balíček za ligovou sezónu nebo mistrovství tématu (app.js); kind 'liga' (id = RRRR-MM) nebo 'mistr' (id = téma).
+    // Balíček za ligovou sezónu nebo mistrovství tématu (app.js); kind 'liga' (id = RRRR-MM za Mistra, RRRR-MM-platina a RRRR-MM-diamant
+    // za Platinu a Diamant) nebo 'mistr' (id = téma).
     // Jen s rozehraným Hnízdem (jinak app.js zkusí znovu později, podmínka trvá). Vrací { state, pack: klíč | '' }.
     const packReward = (input, ctx = {}) => {
         const today = ctx.today;
@@ -130,8 +146,11 @@
         const id = key.split('|')[1] || '';
         const origin = /^burza-[0-9a-f]{32}(-[0-9])?$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
         const topic = kind === 'mistr' && !origin ? id : '';
+        // look: barva obalu (nest-pack.js tint), u nižších ligových balíčků platina či diamant, jinak druh
+        const look = packLook(key);
+        const lower = LEAGUE_PACKS[look] || null;
         return {
-            key, kind, topic, origin, title: PACK_NAMES[kind] || 'Balíček karet', from: PACK_ORIGIN[origin] || PACK_KINDS[kind] || '', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
+            key, kind, look, topic, origin, title: lower ? lower.name : PACK_NAMES[kind] || 'Balíček karet', from: PACK_ORIGIN[origin] || (lower ? lower.from : PACK_KINDS[kind]) || '', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
             cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: SUPER_SHAPES.some(id => EGG_SHAPES[id].sp === sp && EGG_SHAPES[id].legend) }))
         };
     };
@@ -824,7 +843,7 @@
 
     return {
         ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
-        EGG_CARD_TIERS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
+        EGG_CARD_TIERS, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,

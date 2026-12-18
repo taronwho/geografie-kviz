@@ -132,8 +132,15 @@
     // takovou sezónu jeden (klíč liga|RRRR-MM v nest.js). Které sezóny ho dávají: skončené s Mistrem z odpovědi serveru.
     const PACK_LEAGUE = 'mistr';
     const packMonths = (data) => (data ? data.seasons.filter(row => row.finished && row.league === PACK_LEAGUE).map(row => row.month) : []);
+    // Od 18. 12. 2026 i nižší balíčky: vrchol skončené sezóny Platina nebo Diamant dá balíček s menší šancí na vzácné tvory (nest-karty.js
+    // LEAGUE_PACKS). Za sezónu jeden balíček podle vrcholu: Mistr Vínový (id RRRR-MM), Diamant Tyrkysový (RRRR-MM-diamant), Platina
+    // Stříbrný (RRRR-MM-platina). PACK_LOOKS = liga → vzhled balíčku (nest-pack.js packIcon).
+    const PACK_LOOKS = { platina: 'platina', diamant: 'diamant', mistr: 'liga' };
+    const packIds = (data) => (data ? data.seasons.filter(row => row.finished && PACK_LOOKS[row.league])
+        .map(row => (row.league === PACK_LEAGUE ? row.month : `${row.month}-${row.league}`)) : []);
 
-    // --- HTML (pomocníci h od app.js: esc, emblem(liga, cls), frameAvatar(rámeček, cls), pack(cls) = ikonka balíčku karet, když Hnízdo je) ---
+    // --- HTML (pomocníci h od app.js: esc, emblem(liga, cls), frameAvatar(rámeček, cls), pack(cls, vzhled) = ikonka balíčku karet, když
+    // Hnízdo je, packName(vzhled) = název balíčku podle barvy) ---
     const HEADING = 'text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
     // Pruh pod kartou ligy (okno Výzvy na záložce Soupeři): sezóna, kolik dní zbývá a co je další odměna; klepnutí otevře okno Ligové sezóny
     const stripHtml = ({ data, best, rating, now = new Date() }, h) => {
@@ -173,12 +180,14 @@
             </section>`;
         const rewards = `
             <section>
-                <h3 class="${HEADING} mb-1 flex items-center justify-between gap-2 px-0.5"><span>Rámečky za vrchol sezóny</span>${h.pack ? `<span data-season-pack-note class="flex shrink-0 items-center gap-1 short:sr-only text-[11px] font-black normal-case tracking-normal text-gold-800 dark:text-gold-300">${h.pack('h-4 w-3')}Mistr: ${h.esc(h.packName || 'balíček karet')}</span>` : ''}</h3>
+                <h3 class="${HEADING} mb-1 flex items-center justify-between gap-2 px-0.5"><span>Rámečky za vrchol sezóny</span>${h.pack ? `<span data-season-pack-note class="flex shrink-0 items-center gap-1 short:sr-only text-[11px] font-black normal-case tracking-normal text-gold-800 dark:text-gold-300">${h.pack('h-4 w-3', 'platina')}Od Platiny i balíček</span>` : ''}</h3>
                 <ul class="grid grid-cols-5 gap-1">${REWARDS.map(reward => {
                     const earned = rank(best) >= rank(reward.league);
-                    // Poslední krok cesty (Mistr) dá navíc balíček karet do Hnízda: ikonka v rohu dlaždice
-                    const pack = h.pack && reward.league === PACK_LEAGUE ? `<span data-season-pack class="absolute -right-1 -top-1.5 flex h-6 w-5 items-center justify-center" aria-hidden="true">${h.pack('h-6 w-[1.1rem]')}</span>` : '';
-                    return `<li data-season-reward="${reward.league}" ${earned ? 'data-earned' : ''} class="relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-0.5 pb-1 pt-2 shadow-sm ${earned ? 'bg-gold-50 ring-2 ring-gold-400 dark:bg-slate-800' : 'bg-white dark:bg-slate-800'}" title="${h.esc(frameTitle(reward.frame))}${pack ? ` a ${h.esc(h.packName || 'balíček karet')} do Hnízda` : ''}">${pack}
+                    // Platina, Diamant a Mistr dají navíc balíček karet do Hnízda (za sezónu jeden podle vrcholu): ikonka v rohu dlaždice
+                    const look = h.pack ? PACK_LOOKS[reward.league] : '';
+                    const name = look ? (h.packName ? h.packName(look) : '') || 'balíček karet' : '';
+                    const pack = look ? `<span data-season-pack="${look}" class="absolute -right-1 -top-1.5 flex h-6 w-5 items-center justify-center" aria-hidden="true">${h.pack('h-6 w-[1.1rem]', look)}</span>` : '';
+                    return `<li data-season-reward="${reward.league}" ${earned ? 'data-earned' : ''} class="relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-0.5 pb-1 pt-2 shadow-sm ${earned ? 'bg-gold-50 ring-2 ring-gold-400 dark:bg-slate-800' : 'bg-white dark:bg-slate-800'}" title="${h.esc(frameTitle(reward.frame))}${pack ? ` a ${h.esc(name)} do Hnízda` : ''}">${pack}
                         <span class="flex h-11 w-11 items-center justify-center short:h-10 short:w-10 ${earned ? '' : 'opacity-50 grayscale'}">${h.frameAvatar(reward.frame, 'h-9 w-9 text-lg')}</span>
                         <span class="mt-0.5 text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${leagueName(reward.league)}</span>
                         <span class="flex items-center gap-0.5 text-[10px] font-bold leading-tight short:sr-only ${earned ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}"><i data-lucide="${earned ? 'check' : 'lock'}" class="h-3 w-3"></i>${earned ? 'Máš' : 'Zamčeno'}</span>
@@ -219,7 +228,7 @@
     };
 
     return {
-        KEY, LEAGUES, REWARDS, PACK_LEAGUE, packMonths, rank, leagueName, frameTitle, monthOf, addMonths, daysLeft, leftText, monthName, monthLabel, monthOfName, monthShort, isMonth,
+        KEY, LEAGUES, REWARDS, PACK_LEAGUE, PACK_LOOKS, packMonths, packIds, rank, leagueName, frameTitle, monthOf, addMonths, daysLeft, leftText, monthName, monthLabel, monthOfName, monthShort, isMonth,
         clean, currentSeason, seasonOf, history, parseCache, cachedBest, cachedData, adopt, unlockedFrames, goal, securedText, nextText, stripHtml, dialogHtml
     };
 });

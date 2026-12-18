@@ -244,6 +244,28 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
         await context.close();
     });
 
+    // Nižší ligové balíčky (18. 12. 2026): Stříbrný za Platinu a Tyrkysový za Diamant, vlastní barva obalu, název a podtitul
+    for (const [look, title, from, colorScheme] of [['platina', 'Stříbrný balíček', 'Za Platinu v ligové sezóně: listopad 2026', 'light'], ['diamant', 'Tyrkysový balíček', 'Za Diamant v ligové sezóně: listopad 2026', 'dark']]) {
+        await t.test(`nižší ligový balíček: ${title} (${colorScheme})`, async () => {
+            const key = `liga|2026-11-${look}`;
+            const { context, tab, problems } = await open({ state: seeded({ packs: { [key]: { d: Nest.addDays(DAY, -1), c: CARDS } } }), colorScheme });
+            await tab.waitForSelector('[data-nest-stage] [data-place-switch] [data-action="nest-pack"]');
+            assert.equal(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), `${title}. Otevřít`);
+            assert.equal(await tab.$eval('[data-action="nest-pack"] .hn-pack-icon', (el, tint) => el.classList.contains(`hn-pack-tint-${tint}`), look), true, 'cedulka v barvě balíčku');
+            await tab.click('[data-action="nest-pack"]');
+            await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
+            assert.equal(await tab.textContent('#dialog-title'), title);
+            assert.equal(await tab.textContent('#dialog-overlay [data-pack-from]'), from);
+            assert.equal(await tab.$eval('[data-pack-tear]', el => el.className.match(/hn-pack-tint-[a-z-]+/)[0]), `hn-pack-tint-${look}`);
+            const paint = await tab.$eval('[data-pack-tear] .hn-pack-body .hn-pack-paint', el => getComputedStyle(el).filter);
+            assert.notEqual(paint, 'none', 'barva přes vrstvu talára');
+            await assertFits(tab, `okno balíčku ${look}`);
+            await shot(tab, `obal-${look}-${colorScheme}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     // Roztržení tahem prstem přes vršek balíčku (pás pod horním svárem): krátký tah ho neotevře (pruh se vrátí, nápověda), tah
     // přes tělo taky ne, dlouhý tah (přes 65 % šířky) ho roztrhne; Enter ho otevře taky (přístupnost)
     for (const [viewport, colorScheme, kind] of [[{ width: 360, height: 640 }, 'light', 'liga'], [{ width: 390, height: 780 }, 'dark', 'zlata']]) {
