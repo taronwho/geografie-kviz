@@ -38,6 +38,8 @@ const startServer = () => new Promise(resolve => {
 // Nová stránka s aplikací (host, bez tipů a průvodce); block = cesty, které se nenačtou (např. sorting.js), init = skript před aplikací
 const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', block = [], init = null } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
+    // Všední den (středa): o víkendu přibude na Dnes Víkendový kvíz a v hlavičce tematický víkend
+    await context.clock.setFixedTime(new Date('2026-12-16T10:00:00'));
     if (init) await context.addInitScript(init);
     await context.addInitScript(() => {
         window.MUDRLANT_NUMERIC_RATE = 0;
