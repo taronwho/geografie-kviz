@@ -34,6 +34,8 @@
     const Vymeny = typeof module === 'object' && module.exports ? require('./nest-vymeny.js') : root.MudrlantNestVymeny;
     // Výměna čehokoliv mezi přáteli: balíček za balíček (nest-smena.js, docs/sovicka/44-vymena-cehokoliv.md)
     const Smena = typeof module === 'object' && module.exports ? require('./nest-smena.js') : root.MudrlantNestSmena;
+    // Sázka o peříčka ve výzvě: úschova vkladu, výhra a prohra (nest-sazky.js, docs/sovicka/55-sazka-o-pericka.md)
+    const Sazky = typeof module === 'object' && module.exports ? require('./nest-sazky.js') : root.MudrlantNestSazky;
     // Balíčky karet od Mudrlanta: na Burze a v dárku, šance v balíčku (nest-balicky.js)
     const Balicky = typeof module === 'object' && module.exports ? require('./nest-balicky.js') : root.MudrlantNestBalicky;
     // Dárek a nabídky od Mudrlanta: přijetí mladého tvora a karty ze schránky, obsah pro formulář správce (nest-mudrlant.js)
@@ -814,6 +816,9 @@
         // Oddíl 44: úschova peříček a předmětů ve výměně čehokoliv (id výměny → { d, o, f, i, z })
         const vb = cleanVb(v.vb);
         if (Object.keys(vb).length) state.vb = vb;
+        // Oddíl 55: sázky o peříčka ve výzvě (kód výzvy → { d, f vklad, l prohra, z den uvolnění })
+        const vs = cleanVs(v.vs);
+        if (Object.keys(vs).length) state.vs = vs;
         // Oddíl 36: vyrovnání zásoby po souběžném prodeji či spotřebě téhož kusu na dvou zařízeních
         const sf = cleanCounts(v.sf);
         if (Object.keys(sf).length) state.sf = sf;
@@ -1027,6 +1032,8 @@
         const held = vbHeld(state);
         feathers -= held.f;
         for (const [id, n] of Object.entries(held.i)) items[id] = (items[id] || 0) - n;
+        // Oddíl 55: peříčka v sázkách ve výzvě (nevyrovnané vklady a prohry)
+        feathers -= vsHeld(state);
         for (const [id, n] of Object.entries(state.sf || {})) items[id] = (items[id] || 0) + n;
         return { feathers, items };
     };
@@ -2138,6 +2145,8 @@
         hash, ID, isDay, isObject, ITEMS, ITEM_IDS, MARKET_F_MAX, SPECIES, tradeable, tradeBack, tradeCardCheck, tradeCardKey, tradeCardOut,
         tradeCardSpecial, tradeIn, tradeKey, tradeOut, canTrade, Cards
     });
+    // Sázka o peříčka ve výzvě (docs/sovicka/55-sazka-o-pericka.md; nest-sazky.js)
+    const { BET_F, BET_F_MAX, cleanVs, mergeVs, reconcileAllStakes, reconcileStakes, vsHeld } = Sazky.create({ clone, grant, has, isDay, isObject });
     // Dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md; nest-mudrlant.js)
     const {
         BOX_CARD_MAX, BOX_EGG_MAX, BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, BOX_PACK_MAX, BOX_SURPRISE_TITLE, BOX_TITLE, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX,
@@ -2386,6 +2395,8 @@
         // Oddíl 44: úschova výměn čehokoliv podle id výměny (návrat platí, kde se stal)
         const vb = mergeVb(a.vb, b.vb);
         if (Object.keys(vb).length) out.vb = vb;
+        const vs = mergeVs(a.vs, b.vs);
+        if (Object.keys(vs).length) out.vs = vs;
         // Oddíl 36: vyrovnání zásoby z obou zařízení (u každé věci větší), pak doplnit, co by po sloučení bylo pod nulou (tentýž
         // poslední kus prodaný či spotřebovaný na dvou zařízeních); vyplacená peříčka zůstanou
         const sf = { ...(b.sf || {}) };
@@ -3812,6 +3823,8 @@
         // Oddíl 44: výměna čehokoliv mezi přáteli (balíček za balíček, úschova vb)
         SWAP_C_MAX, SWAP_DAY_MAX, SWAP_EXPIRE_DAYS, SWAP_F_MAX, SWAP_K_MAX, SWAP_KINDS_MAX, SWAP_N_MAX, SWAP_OPEN_MAX, bundleEmpty, bundleSize,
         cleanBundle, cleanVb, emptyBundle, mergeVb, prepareSwap, reconcileSwaps, sideText, sideView, swapAcceptPrep, swapAccepted, swapAfford,
-        swapFeathers, swapGiveCheck, swapItem, swapKey, swapMine, swapOut, swapSpecial, swapToggle, swapsToday, vbHeld
+        swapFeathers, swapGiveCheck, swapItem, swapKey, swapMine, swapOut, swapSpecial, swapToggle, swapsToday, vbHeld,
+        // Oddíl 55: sázka o peříčka ve výzvě
+        BET_F, BET_F_MAX, reconcileAllStakes, reconcileStakes, vsHeld
     };
 });

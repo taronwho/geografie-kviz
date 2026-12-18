@@ -1,6 +1,7 @@
 // Kamarádské sázky (bets.js): vklady a limit, hlášky (8, bez rodu, bez volného textu), stav sázky u výzvy, sladění XP v zařízení se součty
 // v účtu (prohra jen nad hranicí úrovně, nové zařízení nic nepřepočítá, dvojí připsání nejde), vykreslení (CSP bez inline stylů, escapování,
 // genderově neutrální texty), volání serveru (404 = databáze bez sázek) a řízení v aplikaci (vyrovnání pod zámkem postupu, odznaky).
+// Sázka o peříčka (blok 75, docs/sovicka/55-sazka-o-pericka.md): vklady 5/10/25/50, limit z Hnízda, texty, volba a vyrovnání do Hnízda.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -224,6 +225,105 @@ test('řízení: vyrovnání pod zámkem postupu připíše XP jednou, prohru je
     // Mince se sypou jen poprvé
     assert.equal(ctl.firstShow('WIN234'), true);
     assert.equal(ctl.firstShow('WIN234'), false);
+});
+
+test('sázka o peříčka: vklady 5/10/25/50, limit z Hnízda, texty a volba', () => {
+    assert.deepEqual(Bets.F_STAKES, [5, 10, 25, 50]);
+    assert.equal(Bets.F_DAYS, 14);
+    assert.deepEqual([[5, 'f'], [50, 'f'], [20, 'f'], [5, 'xp'], [5, undefined], [10, 'x']].map(([v, u]) => Bets.cleanStake(v, u)), [5, 50, 0, 0, 0, 10]);
+    assert.deepEqual([Bets.amountText(25, 'f'), Bets.amountText(1, 'f'), Bets.amountText(3, 'f'), Bets.amountText(25)], ['25 peříček', '1 peříčko', '3 peříčka', '25 XP']);
+    assert.deepEqual([Bets.formatDelta(25, 'f'), Bets.formatDelta(-10, 'f'), Bets.formatDelta(0, 'f')], ['+25 peříček', '−10 peříček', '±0 peříček']);
+    assert.deepEqual(Bets.fOptions(12).map(o => o.enabled), [true, true, false, false]);
+    assert.deepEqual(Bets.fOptions(null).map(o => o.enabled), [true, true, true, true]);
+    assert.match(Bets.limitNoteF(3), /aspoň 5 volných peříček v Hnízdě/);
+    assert.equal(Bets.limitNoteF(12), 'Vsadit můžeš nejvýš 12 peříček: víc volných v Hnízdě nemáš.');
+    assert.equal(Bets.limitNoteF(80), 'Vsadit můžeš až 50 peříček, víc nejde u žádné sázky.');
+    assert.equal(Bets.limitNoteF(null), '');
+    // Data ze serveru
+    const f = Bets.cleanRow({ id: 'FEA234', stake: 5, unit: 'f', state: 'offered', role: 'creator' });
+    assert.deepEqual([f.stake, f.unit, f.void], [5, 'f', false]);
+    assert.equal(Bets.cleanRow({ id: 'FEA234', stake: 5, state: 'offered' }).stake, 0, '5 jen u peříček');
+    assert.equal(Bets.cleanRow({ id: 'FEA234', stake: 10, unit: 'zlato', state: 'offered' }).unit, 'xp');
+    assert.equal(Bets.cleanOverview({ limit: 20, limit_f: 30, rows: [] }).limitF, 30);
+    assert.equal(Bets.cleanOverview({ limit: 20, rows: [] }).limitF, null, 'starší server: sázka o peříčka nejde');
+    assert.equal(Bets.cleanOverview({ limit: 20, limit_f: 80, rows: [] }).limitF, 50);
+    assert.equal(Bets.cleanStats({ balance: 10, balance_f: -25 }).balanceF, -25);
+    const fRow = (extra) => row({ unit: 'f', stake: 25, ...extra });
+    assert.deepEqual([Bets.viewOf(fRow({ outcome: null, settled: false, void: true })).kind, Bets.viewOf(fRow({ outcome: null, settled: false })).kind, Bets.viewOf(fRow()).unit], ['void', 'active', 'f']);
+    assert.equal(Bets.viewOf(fRow({ outcome: 'win', settled: true, void: true })).kind, 'won', 'vyrovnaná sázka nepropadne');
+    // Volba: řada peříček jen se známým limitem
+    const picker = Bets.pickerHtml({ stake: 10, unit: 'f', taunt: null, limit: 30, limitF: 12, open: true }, h);
+    assert.match(picker, /data-stake-feathers/);
+    assert.equal((picker.match(/data-stake-unit="f"/g) || []).length, 4);
+    assert.match(picker, /data-stake-pick="25" data-stake-unit="f" aria-pressed="false" aria-disabled="true"/, '25 peříček nad limitem');
+    assert.match(picker, /data-stake-pick="10" data-stake-unit="f" aria-pressed="true"/);
+    assert.match(picker, /data-stake-pick="10" data-stake-unit="xp" aria-pressed="false"/, 'stejné číslo v XP vybrané není');
+    assert.match(picker, /data-stake-summary[^>]*>10 peříček</);
+    assert.match(picker, /Kdo vyhraje, bere peříčka soupeře\. Nedohrajete-li oba do 14 dní, peříčka se vrátí\./, 'u peříček pravidlo se lhůtou');
+    assert.match(Bets.pickerHtml({ stake: 10, unit: 'f', taunt: null, limit: 30, limitF: 12, open: true, note: Bets.limitNoteF(12) }, h), /nejvýš 12 peříček/, 'chyba po klepnutí nad limit');
+    assert.match(picker, /icons\/hnizdo\/pericko\.webp/);
+    assert.doesNotMatch(Bets.pickerHtml({ stake: 10, unit: 'f', taunt: null, limit: 30, limitF: null, open: true }, h), /data-stake-feathers/, 'bez Hnízda jen XP');
+    assert.match(Bets.pickerHtml({ stake: 10, unit: 'f', taunt: null, limit: 30, limitF: null, open: false }, h), /data-stake-summary[^>]*>10 XP</, 'bez Hnízda se volba peříček nepočítá');
+    // Nabídka, stav, výsledek, odznak, bilance, pravidla
+    const offer = Bets.offerHtml({ stake: 10, unit: 'f', taunt: 1, name: 'Eva', limit: 5 }, h);
+    assert.match(offer, /Sázka 10 peříček/);
+    assert.match(offer, /\+10 peříček.*−10 peříček.*Platí 14 dní\./s);
+    assert.doesNotMatch(offer, /Úroveň/);
+    assert.match(offer, /data-stake-short[^>]*>Vsadit můžeš nejvýš 5 peříček/);
+    assert.match(Bets.statusText({ kind: 'void', stake: 25, unit: 'f' }, 'Eva'), /propadla: nedohráli jste ji do 14 dní\. Peříčka se vrátila\./);
+    assert.match(Bets.statusText({ kind: 'active', stake: 25, unit: 'f' }, 'Eva'), /25 peříček platí.*do 14 dní/);
+    const won = Bets.resultHtml({ view: Bets.viewOf(fRow()), me: { id: 'u-1' }, other: { id: 'u-2' } }, h);
+    assert.match(won, /data-bet-unit="f"/);
+    assert.match(won, /Sázka 25 peříček/);
+    assert.match(won, /Sázka je tvoje!.*\+25 peříček/s);
+    assert.match(won, /Peříčka soupeře putují k tobě do Hnízda/);
+    assert.match(won, /pericka-hromadka\.webp/);
+    assert.match(Bets.resultHtml({ view: Bets.viewOf(fRow({ outcome: 'loss', delta: -25 })), me: {}, other: {}, compact: true }, h), /Sázka 25 peříček nevyšla\..*−25 peříček/s);
+    assert.match(Bets.badgeHtml({ kind: 'won', stake: 10, unit: 'f', delta: 10 }), /title="Vyhraná sázka \+10 peříček".*aria-hidden="true">\+10</s);
+    assert.match(Bets.badgeHtml({ kind: 'void', stake: 10, unit: 'f', delta: 0 }), /Sázka 10 peříček propadla/);
+    const balance = Bets.balanceHtml({ bets: 2, wins: 1, losses: 1, balance: 0, balance_f: 15 }, h);
+    assert.match(balance, /data-bet-balance-f[^>]*>.*\+15 peříček/s);
+    assert.doesNotMatch(balance, /±0 XP/, 'jen peříčka: XP bilance se nepřidá');
+    assert.match(Bets.balanceHtml({ bets: 3, wins: 2, losses: 1, balance: 10, balance_f: -5 }, h), /\+10 XP.*−5 peříček/s);
+    const help = Bets.helpHtml({ limit: 25, limitF: 30, stats: Bets.cleanStats({}) }, h);
+    assert.match(help, /5, 10, 25 či 50 peříček/);
+    assert.match(help, /Teď můžeš vsadit až 25 XP nebo 30 peříček\./);
+    assert.match(Bets.helpHtml({ limit: 0, limitF: 30, stats: Bets.cleanStats({}) }, h), /Teď můžeš vsadit až 30 peříček\./);
+    const all = [picker, offer, won, balance, help].join('');
+    assert.doesNotMatch(all, /style=|<script|on[a-z]+=/i, 'CSP: bez inline stylů a obsluh');
+    assert.doesNotMatch(all, /(vyhrál|prohrál|získal|přišel|nepřijal|vsadil)\b/);
+    for (const file of Object.values(Bets.FEATHER)) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+});
+
+test('sázka o peříčka: server a řízení (Hnízdo místo XP, celý přehled do Hnízda)', async () => {
+    const calls = [];
+    const win = {
+        MUDRLANT_CONFIG: { supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'anon' }, MudrlantAuth: { accessToken: async () => 'tok' },
+        fetch: async (url, options) => { calls.push([url.replace('https://x.supabase.co/rest/v1/rpc/', ''), JSON.parse(options.body)]); const body = { id: 'FEA234', stake: 5, unit: 'f', state: 'offered', role: 'creator' }; return { status: 200, ok: true, json: async () => body, text: async () => JSON.stringify(body) }; }
+    };
+    const api = Bets.createApi({ window: win });
+    const offered = await api.offer('FEA234', 5, 2, 'f');
+    assert.deepEqual([offered.unit, offered.stake], ['f', 5]);
+    await api.offer('FEA234', 10, null);
+    assert.deepEqual(calls, [['challenge_offer_stake_f', { code: 'FEA234', amount: 5, taunt_id: 2 }], ['challenge_offer_stake', { code: 'FEA234', amount: 10, taunt_id: null }]]);
+    // Řízení: výsledek sázky o peříčka jde do Hnízda, XP ani záznam součtů se nemění
+    const store = {};
+    const events = [];
+    const rowF = { id: 'FEA234', stake: 25, unit: 'f', state: 'accepted', role: 'creator', done: true, other_done: true, outcome: 'win', settled: true, delta: 25, fresh: true };
+    const ctl = Bets.createController({
+        api: { missing: () => false, stakes: async () => Bets.cleanOverview({ limit: 40, limit_f: 30, stats: {}, rows: [rowF] }), settle: async () => Bets.cleanRow(rowF) },
+        user: () => ({ id: 'u-1' }), read: (key) => store[key], write: (key, value) => { store[key] = value; }, withProgress: async (task) => { await task(); }, floorOf,
+        applyXp: (delta) => events.push(`xp:${delta}`), setCounters: () => {}, paint: () => {}, notify: (result) => events.push(`notify:${result.unit}:${result.delta}`),
+        nest: (rows, all) => events.push(`nest:${rows.map(item => item.id).join(',')}:${all}`)
+    });
+    const result = await ctl.settle('FEA234');
+    assert.equal(result.unit, 'f');
+    assert.deepEqual(events, ['nest:FEA234:false']);
+    assert.equal(store[Bets.KEY], undefined, 'součty XP sázek beze změny');
+    events.length = 0;
+    await ctl.refresh();
+    assert.deepEqual(events, ['nest:FEA234:true']);
+    assert.equal(ctl.limitF(), 30);
 });
 
 test('napojení: modul v index.html před app.js, v mezipaměti, v nasazení, v Tailwindu; odznaky v katalogu; tip a zvuk', () => {

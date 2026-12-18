@@ -180,7 +180,7 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="krevetky"]';
         await tab.waitForSelector(card);
         // Popisek jen barva (oddíl 20: „Hlad +1“ říká záložka), plná věta pro čtečku
-        assert.match(await tab.textContent(card), /K\u00a0růžové a\u00a0korálové/);
+        assert.match(await tab.textContent(card), /Barví do růžové a\skorálové/);
         assert.doesNotMatch(await tab.textContent(card), /\+1/);
         assert.match(await tab.getAttribute(card, 'aria-label'), /Barevný pamlsek: k růžové a korálové/);
         await tab.click(card);
@@ -325,7 +325,7 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="kastany"]';
             await tab.waitForSelector(card);
             // Karta jen barva, že je pohádková (jen ve hře), řekne čtečka a fakt po podání
-            assert.match(await tab.textContent(card), /K\u00a0čokoládově hnědé/);
+            assert.match(await tab.textContent(card), /Barví do čokoládově hnědé/);
             assert.match(await tab.getAttribute(card, 'aria-label'), /pohádková barva jen ve hře/);
             await assertFits(tab, `Pamlsky ledňáčka ${label}`);
             await tab.click('[data-action="nest-forest"]');

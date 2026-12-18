@@ -34,6 +34,8 @@ test('nasazení: skripty z index.html jsou v service workeru i v kopírování n
     const listed = [...shell.matchAll(/'([^']+\.(?:js|json|css|html|webmanifest|webp|png))'/g)].map(match => match[1]);
     for (const file of listed) {
         if (file.includes('${')) continue;
+        // Otisky obsahu vznikají až při nasazení (scripts/precache-manifest.js), v repozitáři nejsou
+        if (file === 'precache.json') { assert.ok(pages.includes('node scripts/precache-manifest.js _site/app'), 'nasazení vytváří precache.json'); continue; }
         assert.ok(fs.existsSync(path.join(ROOT, file)), `${file} z APP_SHELL neexistuje`);
         assert.ok(copied.includes(file) || copied.includes(file.split('/')[0]), `${file} z APP_SHELL se v pages.yml nekopíruje`);
     }

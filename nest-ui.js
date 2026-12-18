@@ -1849,6 +1849,21 @@
         };
         // Na obrazovce Hnízda se překreslí po změně velikosti (voliéra drží poměr stran)
         if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (view === 'forest' && root() && root().dataset.nestScreen === 'forest') fitForest(); else if (isHome(view) && root()) { fitScene(root()); fitScene(root(), '[data-nest-decor], [data-nest-layer]'); } });
+        // Sázka o peříčka ve výzvě (oddíl 55, nest-sazky.js): řádky sázek ze serveru do Hnízda (úschova vkladu, výhra, prohra);
+        // all = celý přehled (challenge_stakes), pak se uvolní i staré vklady, které v něm už nejsou
+        const stakes = (rows, all = false) => {
+            try {
+                const state = load();
+                if (!Nest.started(state)) return null;
+                const r = (all ? Nest.reconcileAllStakes : Nest.reconcileStakes)(state, rows, today());
+                if (!r.changed) return r;
+                save(r.state);
+                if (isHome(view) && root() && !busy) render();
+                return r;
+            } catch (error) { return null; }
+        };
+        // Volná peříčka na sázku (null = Hnízdo ještě nezačalo)
+        const freeFeathers = () => { try { const state = load(); return Nest.started(state) ? Nest.balance(state).feathers : null; } catch (error) { return null; } };
         // Nenápadný čip u Režimů na záložce Hrát: hráč, který vejce odmítl, si ho může vzít později (true = ukázat)
         const offerChip = () => {
             try {
@@ -1856,7 +1871,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };
