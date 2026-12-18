@@ -536,7 +536,11 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             const after = await nestOf(tab);
             assert.equal(after.g[`sazka|${code}`].f, 25, 'výhra v Hnízdě');
             assert.ok(after.vs[code].z, 'vlastní vklad uvolněný');
-            assert.equal(Nest.balance(Nest.parse(after)).feathers, 55);
+            // Výhra přidá právě 25 peříček (za odehraný kvíz může přibýt i pár běžných peříček)
+            const withoutWin = JSON.parse(JSON.stringify(after));
+            delete withoutWin.g[`sazka|${code}`];
+            assert.equal(Nest.balance(Nest.parse(after)).feathers - Nest.balance(Nest.parse(withoutWin)).feathers, 25, 'výhra +25 peříček');
+            assert.ok(Nest.balance(Nest.parse(after)).feathers >= 55, 'vlastních 30 volných a 25 z výhry');
             assert.equal(db.profiles['u-2'].bet_won, 0, 'XP sázek beze změny');
             await tab.waitForSelector('#dialog-overlay', { timeout: 6000 });
             assert.deepEqual(page.log.errors, []);

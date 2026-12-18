@@ -479,6 +479,8 @@ Hra více hráčů o území na mapě. Hráči si hry sami zakládají a přidá
 
 - **Kde**: v okně Vyzvat (výzva kamarádovi podle přezdívky nebo kódu, odveta, výzva přítele). Ne u náhodného soupeře ani u skupinové výzvy.
 - **Volba sázky**: „Bez sázky · 10 · 25 · 50 XP“. Vsadit jde nejvýš tolik, kolik hráč za posledních 7 dní získal (tabulka `xp_weekly`); úroveň nikdy neklesne.
+- **Sázka o peříčka** (od 18. 12. 2026, schéma 75): pod XP druhá řada „5 · 10 · 25 · 50 peříček“ z Hnízda, propadne po 14 dnech bez dohrání;
+  podrobně `docs/sovicka/55-sazka-o-pericka.md`.
 - **Hláška**: k sázce si hráč může vybrat jednu z 8 přednastavených hlášek (např. „Tohle dám levou zadní“, „Připrav si peněženku“). Soupeř ji uvidí. Žádný volný text.
 - **Přijetí**: vyzvaný hráč u výzvy vidí „Sázka 25 XP · Přijmout sázku / Hrát bez sázky“. Bez přijetí se hraje bez sázky.
 - **Vyrovnání**:
