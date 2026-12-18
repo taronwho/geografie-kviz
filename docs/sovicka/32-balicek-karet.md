@@ -17,7 +17,18 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
 
 - **Za co** (každý klíč jen jednou, i na více zařízeních):
   - ligová sezóna, ve které hráč došel až na Mistra (celá cesta lig), klíč `liga|RRRR-MM`; za každou takovou skončenou sezónu jeden;
-    okno Ligové sezóny ukazuje ikonku balíčku u Mistra a v nadpisu „Mistr: Vínový balíček“ (`league-seasons.js` `packMonths`, `h.pack`, `h.packName`);
+  - **nižší ligové balíčky** (18. 12. 2026, přání hráče „balíčky i za Platinu a Diamant, nižší, s menší šancí na dobré karty“):
+    vrchol skončené sezóny **Diamant** dá **Tyrkysový balíček** (klíč `liga|RRRR-MM-diamant`, šance 70 % běžný, 26 % vzácný,
+    4 % super vzácný tvor, aspoň jeden vzácný), **Platina** **Stříbrný balíček** (`liga|RRRR-MM-platina`, 80 % / 18 % / 2 %, bez
+    pojistky, může být i celý z běžných tvorů). Za sezónu jen jeden balíček podle vrcholu (Mistr Vínový, ne navíc nižší). Druh
+    balíčku zůstává `liga` (klíče karet `liga|RRRR-MM-platina#k` zná server i Burza beze změny schématu); vzhled `look`
+    (`nest-karty.js` `LEAGUE_PACKS`, `packLook`, `Nest.packView` vrací `look`, `title` a `from` „Za Platinu v ligové sezóně“
+    či „Za Diamant v ligové sezóně“) dává barvu obalu (`hn-pack-tint-platina` stříbrná, `hn-pack-tint-diamant` tyrkysová),
+    název a šance. Nevystavuje je Mudrlant (typy na Burze a v dárku zůstávají pět původních). Platí i zpětně pro skončené sezóny,
+    které server vrací. Okno Ligové sezóny ukazuje ikonku balíčku v barvě u Platiny, Diamantu a Mistra, v nadpisu „Od Platiny
+    i balíček“ a v popisku dlaždice název („Platinová sezóna a Stříbrný balíček do Hnízda“; `league-seasons.js` `packIds`,
+    `PACK_LOOKS`, `h.pack(cls, look)`, `h.packName(look)` = `app.js` `packLookName`); nápověda lig dodá „od Platiny i balíček
+    karet do Hnízda“;
   - plné mistrovství tématu (5 hvězdiček), klíč `mistr|<téma>`, navíc k odznaku; v okně Mistrovství tématu u 5 hvězdiček;
   - 365 dní série Kvízu dne (`serie|365`) a zvlášť Dnešních otázek (`dnes-serie|365`), navíc k super vzácnému vejci; v takovém
     balíčku je jistě aspoň jeden super vzácný tvor (`PACK_MIN`);

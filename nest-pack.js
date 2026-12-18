@@ -31,9 +31,10 @@
     // Obal balíčku: obrázek fólie se sovou Mudrlantem (icons/hnizdo/balicek-obal.webp, od hráče, docs/OBRAZKY.md oddíl 65).
     // Barva podle toho, za co balíček je (třída hn-pack-tint-<důvod> v src/input.css): nad obrázkem vrstva .hn-pack-paint, týž
     // obrázek s CSS filtrem oříznutý maskou talára a pruhů (icons/hnizdo/balicek-obal-maska.webp), obličej a ruce sovy se nepřebarví.
-    // Liga vínová (původní), mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá
+    // Liga vínová (původní), mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá;
+    // nižší ligové balíčky (Nest.packView look): za Platinu stříbrný, za Diamant tyrkysový
     const PACK_ART = 'icons/hnizdo/balicek-obal.webp';
-    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata'];
+    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant'];
     const tint = (kind) => `hn-pack-tint-${TINTS.includes(kind) ? kind : 'liga'}`;
     const packArt = () => `<img src="${PACK_ART}" alt="" draggable="false" decoding="async"><span class="hn-pack-paint"></span>`;
     // Malý obal (ikonka na cedulce v Hnízdě, v oslavě, v okně Mistrovství a Ligových sezón): jen obrázek bez roztržení
@@ -47,7 +48,7 @@
     const packHtml = (view, sub = '') => `<div data-pack="${esc(view.key)}" data-pack-phase="closed" class="flex flex-col items-center gap-2 short:gap-1.5">
         <p data-pack-from class="hn-ink text-center text-[13px] font-black leading-snug">${esc(view.from || view.title)}${sub ? `: ${esc(sub)}` : ''}</p>
         <div class="hn-card-clip flex w-full justify-center">
-            <button type="button" data-pack-tear aria-label="Roztrhnout balíček" class="hn-pack ${tint(view.kind)} relative aspect-[40/63] h-[min(46vh,21rem)] short:h-[min(42vh,19rem)]">
+            <button type="button" data-pack-tear aria-label="Roztrhnout balíček" class="hn-pack ${tint(view.look || view.kind)} relative aspect-[40/63] h-[min(46vh,21rem)] short:h-[min(42vh,19rem)]">
                 <span class="hn-pack-glow" aria-hidden="true"></span>
                 <span class="hn-pack-sway" aria-hidden="true">
                     <span class="hn-pack-part hn-pack-body">${packArt()}</span>

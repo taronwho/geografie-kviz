@@ -66,13 +66,15 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
     nevykreslí).
   - Zůstává: spotřebuje / nespotřebuje se, kde to není zřejmé (šála „Nespotřebuje se“, dečka „Spotřebuje se“, hračka při hraní
     znovu „Nespotřebuje se“), oblíbená věc („Oblíbené“, plus srdíčko v rohu; u oblíbeného barevného pamlsku jen barva), barva
-    u barevného pamlsku („K modré a fialové“, u sovy „Postrčí rezavou formu“, jinak „Barvu zatím nezmění“ u mláděte před
-    fází barvení, „Barvu nezmění“), na jakou nemoc je lék („Na rýmu“, „Na parazity“ – dřív chybělo a kytička z bylinek ukazovala
+    u barevného pamlsku vždy, i v hotové záložce (přání hráče 18. 12. 2026: hráč hned vidí, jestli má smysl pamlsek tomuhle
+    tvorovi dát): „Barví do modré a fialové“, u sovy „Postrčí rezavou formu“, jinak „Barví až mládě“ u mláděte před fází
+    barvení, „Už nebarví“ (ustálená barva, barvu vybral Mudrlant) a „Tohoto tvora nebarví“ (druh bez barevných forem, sova,
+    které pamlsek žádnou formu nepostrčí), na jakou nemoc je lék („Na rýmu“, „Na parazity“ – dřív chybělo a kytička z bylinek ukazovala
     „Na nemoc“), co udělá posilovač, „zdarma“ jen u věci, která jinak stojí (babička sova „2× zdarma“, potom „Až 14 dní“; hlídání
     zdarma se použije dřív než babička ze zásoby, dřív karta ukazovala „Hlídá až 14 dní“, i když šlo hlídání zdarma), stav
     nepořádku u úklidu („Víc nepořádku“, „Hrozí paraziti“, „Paraziti“), „Peříčko navíc“ u myší sušenky.
   - Bez popisku: obyčejné jídlo, koupel, hračka a lampička, Pomazlit se, miska s vodou, pohladit a uspat znovu (celá záložka je
-    pak jen pro radost), karty v hotové záložce (celá je zašedlá), úklid bez velkého nepořádku, karta „V teple“. V záložce Navíc
+    pak jen pro radost), karty v hotové záložce (celá je zašedlá; kromě barevného pamlsku), úklid bez velkého nepořádku, karta „V teple“. V záložce Navíc
     hotová karta „Hotovo“ (jsou tam vedle sebe hotové i čekající). Otázka z kvízu „Roste Moudrost“ (oddíl 22).
   - **Čtečka** (`aria-label`) dostane plnější větu (`cd.say`): např. „Myší sušenka, 1×. Oblíbené, 2 peříčka navíc. Přetáhni na
     Pírko, nebo klepni“, „Kopřivová kulička, 1×. Barevný pamlsek: sově trochu postrčí mechovou formu. …“, „Pohladit znovu. Znovu

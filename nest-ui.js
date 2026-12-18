@@ -737,7 +737,7 @@
             const others = places.length < 2 ? [] : places.filter(p => p !== place);
             // Cedulka balíčku: obal a název podle barvy prvního čekajícího (Vínový balíček…), u více balíčků jejich počet
             const first = packs.length ? Nest.packView(state, packs[0]) : null;
-            const pack = packs.length ? `<button type="button" data-action="nest-pack" data-nest-packs="${packs.length}" aria-label="${esc(`${packs.length > 1 ? `Balíčky karet: ${packs.length}` : first.title}. Otevřít`)}" class="${SWITCH_BTN} hn-pack-btn">${Pack.packIcon(first.kind, 'h-9 w-[1.6rem]')}${packs.length > 1 ? `<span aria-hidden="true" class="absolute -bottom-1 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-black leading-4 text-white">${packs.length}</span>` : '<span aria-hidden="true" class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>'}</button>` : '';
+            const pack = packs.length ? `<button type="button" data-action="nest-pack" data-nest-packs="${packs.length}" aria-label="${esc(`${packs.length > 1 ? `Balíčky karet: ${packs.length}` : first.title}. Otevřít`)}" class="${SWITCH_BTN} hn-pack-btn">${Pack.packIcon(first.look || first.kind, 'h-9 w-[1.6rem]')}${packs.length > 1 ? `<span aria-hidden="true" class="absolute -bottom-1 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-black leading-4 text-white">${packs.length}</span>` : '<span aria-hidden="true" class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>'}</button>` : '';
             return `<div data-place-switch class="pointer-events-none absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">${others.map(to => switchOne(state, to)).join('')}${pack}</div>`;
         };
         const switchOne = (state, to) => {
@@ -958,11 +958,12 @@
             if (joke) cards.push({ item: '', kind: 'info', name: 'Zima? Hurá!', icon: 'thermometer', ready: false, why: joke, effect: 'Tučňák zimu miluje' });
             return cards;
         };
-        // Barevný pamlsek (Nest.ITEMS[…].tone, nest-album.js): k jaké barvě táhne („K modré a fialové“, u sovy „Postrčí šedou formu“),
-        // nebo že barvu nezmění (mláděti teprve časem, jinak vůbec); plná věta treatNote jde do aria-label
+        // Barevný pamlsek (Nest.ITEMS[…].tone, nest-album.js): u konkrétního tvora vždy (i v hotové záložce, přání hráče 18. 12. 2026),
+        // jestli ho barví: „Barví do modré a fialové“, u sovy „Postrčí šedou formu“, jinak „Barví až mládě“, „Už nebarví“ (ustálená
+        // barva, barvu vybral Mudrlant) nebo „Tohoto tvora nebarví“; plná věta treatNote jde do aria-label
         const treatEffect = (note) => {
-            if (!note.startsWith('Barevný pamlsek:')) return /až mláděti/.test(note) ? 'Barvu zatím nezmění' : 'Barvu nezmění';
-            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sově trochu postrčí/, 'postrčí').replace(/\.$/, '');
+            if (!note.startsWith('Barevný pamlsek:')) return /až mláděti/.test(note) ? 'Barví až mládě' : /ustálená|vybral Mudrlant/.test(note) ? 'Už nebarví' : 'Tohoto tvora nebarví';
+            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sově trochu postrčí/, 'postrčí').replace(/^k /, 'barví do ').replace(/\.$/, '');
             return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1);
         };
         // Popisek věci v záložce potřeby: barva u barevného pamlsku, jinak oblíbená věc a peříčko navíc (myší sušenka); u oblíbeného
@@ -971,8 +972,9 @@
         const careEffect = (state, id, { fav, open, again }) => {
             const item = Nest.ITEMS[id];
             if (again) return { effect: 'Nespotřebuje se', say: `Znovu jen pro radost, nespotřebuje se${fav ? ', oblíbené' : ''}` };
-            if (!open) return { effect: '', say: fav ? 'Oblíbené' : '' };
             const note = item.tone ? treatNote(state, id) : '';
+            // Hotová záložka bez popisku, jen barevný pamlsek řekne, jestli tvora barví
+            if (!open) return note ? { effect: treatEffect(note), say: [fav ? 'Oblíbené' : '', note.replace(/\.$/, '')].filter(Boolean).join('. ') } : { effect: '', say: fav ? 'Oblíbené' : '' };
             // Peříčka navíc: věc s bonusem (myší sušenka) a oblíbená věc (Nest.FAV_BONUS); na kartě stačí „Oblíbené“
             const more = (item.bonus || 0) + (fav ? Nest.FAV_BONUS : 0);
             const effect = note ? treatEffect(note) : fav ? 'Oblíbené' : more ? 'Peříčko navíc' : '';

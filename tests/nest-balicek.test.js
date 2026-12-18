@@ -193,21 +193,69 @@ test('sloučení zařízení: balíček se nezdvojí, otevřený vyhrává, dvě
     assert.deepEqual(Object.keys(Nest.merge(opened, liga, DAY, NOW).bal).sort(), ['liga|2026-11', 'mistr|zeme']);
 });
 
-test('ligové sezóny: Mistr na cestě ukazuje balíček karet, balíček dávají skončené sezóny s Mistrem', () => {
-    const data = LeagueSeasons.clean({ month: '2026-12', seasons: [{ month: '2026-12', league: 'mistr', peak: 1750, games: 4 }, { month: '2026-11', league: 'mistr', peak: 1720, games: 30 }, { month: '2026-10', league: 'zlato', peak: 1300, games: 12 }] });
+test('ligové sezóny: Platina, Diamant a Mistr na cestě ukazují balíček karet, balíček dávají skončené sezóny podle vrcholu', () => {
+    const data = LeagueSeasons.clean({ month: '2026-12', seasons: [{ month: '2026-12', league: 'mistr', peak: 1750, games: 4 }, { month: '2026-11', league: 'mistr', peak: 1720, games: 30 }, { month: '2026-10', league: 'zlato', peak: 1300, games: 12 }, { month: '2026-09', league: 'diamant', peak: 1600, games: 9 }, { month: '2026-08', league: 'platina', peak: 1450, games: 7 }] });
     assert.deepEqual(LeagueSeasons.packMonths(data), ['2026-11'], 'jen skončená sezóna s Mistrem');
     assert.deepEqual(LeagueSeasons.packMonths(null), []);
+    assert.deepEqual(LeagueSeasons.packIds(data), ['2026-11', '2026-09-diamant', '2026-08-platina'], 'za sezónu jeden balíček podle vrcholu, běžící a Zlato nic');
+    assert.deepEqual(LeagueSeasons.packIds(null), []);
     const h = { esc: (v) => String(v), emblem: () => '<i></i>', frameAvatar: () => '<i></i>' };
     const without = LeagueSeasons.dialogHtml({ data, best: 'mistr', rating: 1750 }, h);
     assert.ok(!without.includes('data-season-pack'), 'bez Hnízda bez balíčku');
-    const html = LeagueSeasons.dialogHtml({ data, best: 'zlato', rating: 1300 }, { ...h, pack: (cls) => Pack.packIcon('liga', cls) });
-    const mistr = html.slice(html.indexOf('data-season-reward="mistr"'));
-    assert.ok(mistr.slice(0, 1200).includes('data-season-pack'), 'ikonka balíčku u Mistra');
-    assert.equal((html.match(/data-season-pack /g) || []).length, 1, 'jen u posledního kroku');
-    assert.match(html, /Mistr: balíček karet/, 'bez názvu obecně');
-    const named = LeagueSeasons.dialogHtml({ data, best: 'zlato', rating: 1300 }, { ...h, pack: (cls) => Pack.packIcon('liga', cls), packName: Nest.packTypeName('liga') });
-    assert.match(named, /Mistr: Vínový balíček/);
+    const html = LeagueSeasons.dialogHtml({ data, best: 'zlato', rating: 1300 }, { ...h, pack: (cls, look) => Pack.packIcon(look, cls) });
+    const tile = (league) => html.slice(html.indexOf(`data-season-reward="${league}"`)).slice(0, 1200);
+    assert.match(tile('mistr'), /data-season-pack="liga"[^]*hn-pack-tint-liga/, 'u Mistra vínový');
+    assert.match(tile('diamant'), /data-season-pack="diamant"[^]*hn-pack-tint-diamant/, 'u Diamantu tyrkysový');
+    assert.match(tile('platina'), /data-season-pack="platina"[^]*hn-pack-tint-platina/, 'u Platiny stříbrný');
+    assert.equal((html.match(/data-season-pack="/g) || []).length, 3, 'Stříbro a Zlato bez balíčku');
+    assert.match(html, /Od Platiny i balíček</);
+    assert.match(html, /title="Mistrovská sezóna a balíček karet do Hnízda"/, 'bez názvu obecně');
+    const name = (look) => (Nest.LEAGUE_PACKS[look] ? Nest.LEAGUE_PACKS[look].name : Nest.packTypeName(look));
+    const named = LeagueSeasons.dialogHtml({ data, best: 'zlato', rating: 1300 }, { ...h, pack: (cls, look) => Pack.packIcon(look, cls), packName: name });
     assert.match(named, /title="Mistrovská sezóna a Vínový balíček do Hnízda"/);
+    assert.match(named, /title="Diamantová sezóna a Tyrkysový balíček do Hnízda"/);
+    assert.match(named, /title="Platinová sezóna a Stříbrný balíček do Hnízda"/);
+    assert.match(named, /title="Zlatá sezóna"/);
+});
+
+test('nižší ligové balíčky: Stříbrný za Platinu a Tyrkysový za Diamant, s menší šancí na vzácné tvory', () => {
+    const start = make();
+    const pl = Nest.packReward(start, { today: DAY, kind: 'liga', id: '2026-11-platina' });
+    assert.equal(pl.pack, 'liga|2026-11-platina');
+    const dia = Nest.packReward(pl.state, { today: DAY, kind: 'liga', id: '2026-10-diamant' });
+    assert.equal(dia.pack, 'liga|2026-10-diamant');
+    const v = Nest.packView(dia.state, 'liga|2026-11-platina');
+    assert.deepEqual([v.kind, v.look, v.title, v.from], ['liga', 'platina', 'Stříbrný balíček', 'Za Platinu v ligové sezóně']);
+    const d = Nest.packView(dia.state, 'liga|2026-10-diamant');
+    assert.deepEqual([d.kind, d.look, d.title, d.from], ['liga', 'diamant', 'Tyrkysový balíček', 'Za Diamant v ligové sezóně']);
+    const m = Nest.packReward(start, { today: DAY, kind: 'liga', id: '2026-11' }).state;
+    const mv = Nest.packView(m, 'liga|2026-11');
+    assert.deepEqual([mv.look, mv.title, mv.from], ['liga', 'Vínový balíček', 'Za Mistra v ligové sezóně'], 'Mistr beze změny');
+    assert.match(Pack.packHtml(v, 'listopad 2026'), /class="hn-pack hn-pack-tint-platina /);
+    assert.match(Pack.packHtml(d, 'říjen 2026'), /class="hn-pack hn-pack-tint-diamant /);
+    // Šance: z mnoha balíčků (různá semínka) Platina dá nejméně vzácných a super tvorů, Diamant víc, Mistr nejvíc
+    const tiers = (suffix) => {
+        const out = { bezne: 0, vzacne: 0, super: 0, bezVzacneho: 0 };
+        for (let n = 0; n < 400; n++) {
+            const cards = Nest.packCards(start, `semeno${n}`, `liga|2026-11${suffix}`);
+            const t = cards.map(sp => Nest.packTier(sp));
+            t.forEach(x => { out[x]++; });
+            if (!t.some(x => x !== 'bezne')) out.bezVzacneho++;
+        }
+        return out;
+    };
+    const p = tiers('-platina');
+    const di = tiers('-diamant');
+    const mi = tiers('');
+    assert.ok(p.vzacne + p.super < di.vzacne + di.super && di.vzacne + di.super < mi.vzacne + mi.super, `vzácní: ${JSON.stringify({ p, di, mi })}`);
+    assert.ok(p.super < mi.super, 'super vzácných méně než u Mistra');
+    assert.ok(p.bezVzacneho > 0, 'Platina nemá pojistku: občas jen běžní tvorové');
+    assert.equal(di.bezVzacneho, 0, 'Diamant aspoň jeden vzácný');
+    assert.equal(mi.bezVzacneho, 0, 'Mistr aspoň jeden vzácný');
+    // Karty z nižšího balíčku mají klíč sbírky, který zná i server (liga|…#k)
+    const opened = Nest.openPack(dia.state, 'liga|2026-11-platina', 0, DAY, NOW).state;
+    assert.ok(Object.keys(opened.sb).some(key => key === 'liga|2026-11-platina#0'));
+    assert.ok(Nest.SB_KEY.test('liga|2026-11-platina#4'));
 });
 
 test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzácnosti, tlačítko volby, výsledek; bez inline stylů a bez zkracování', () => {
@@ -270,7 +318,7 @@ test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzá
     assert.match(Pack.packIcon('neznamy'), /hn-pack-tint-liga /);
     assert.match(Pack.packIcon('zlata'), /<img src="icons\/hnizdo\/balicek-obal\.webp" alt=""[^>]*><span class="hn-pack-paint"><\/span>/);
     assert.match(css, /\.hn-pack-tint-liga \.hn-pack-paint \{ display: none; \}/);
-    assert.deepEqual([...Pack.TINTS].sort(), Object.keys(Nest.PACK_KINDS).sort(), 'barva pro každý důvod');
+    assert.deepEqual([...Pack.TINTS].sort(), [...Object.keys(Nest.PACK_KINDS), ...Object.keys(Nest.LEAGUE_PACKS)].sort(), 'barva pro každý důvod a nižší ligový balíček');
     assert.ok(Pack.TEAR_DONE > 0.5 && Pack.TEAR_DONE < 0.8 && Pack.TEAR_LINE > 0 && Pack.TEAR_LINE < Pack.TEAR_ZONE);
 });
 

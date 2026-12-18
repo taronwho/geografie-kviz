@@ -226,9 +226,13 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     });
 
     await t.test('oblíbené jídlo: objev s faktem, pak srdíčko na kartě; věc jen pro jiný druh se neukáže', async () => {
-        const { context, tab, problems } = await open({ state: seeded({ items: { rybicka: 2, brouci: 1, olejnicka: 1 } }) });
+        const { context, tab, problems } = await open({ state: seeded({ items: { rybicka: 2, brouci: 1, olejnicka: 1, rasy: 1 } }) });
         await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
         assert.equal(await tab.$('[data-nest-cards] [data-item="olejnicka"]'), null, 'olejnička je jen pro robota');
+        // Barevná kulička vždy řekne, jestli tohoto tvora barví (přání hráče 18. 12. 2026)
+        const rasyNote = Nest.treatNote(seeded().c.tvor, 'rasy');
+        const rasyFx = rasyNote.startsWith('Barevný pamlsek: k ') ? `Barví do ${rasyNote.replace(/^Barevný pamlsek: k /, '').replace(/\.$/, '')}` : /ustálená/.test(rasyNote) ? 'Už nebarví' : /až mláděti/.test(rasyNote) ? 'Barví až mládě' : 'Tohoto tvora nebarví';
+        assert.equal(await tab.textContent('[data-nest-cards] [data-item="rasy"] .hn-card-fx'), rasyFx);
         assert.equal(await tab.$('[data-nest-cards] [data-card-fav]'), null, 'srdíčko až po objevu');
         const before = await feathers(tab);
         await tab.click('[data-nest-cards] [data-action="nest-use"][data-item="rybicka"]');
@@ -245,6 +249,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         // Záložka je na dnes hotová: srdíčko zůstane, popisek se nevykreslí, čtečka řekne Oblíbené a proč karta nejde
         assert.equal(await tab.getAttribute('[data-nest-cards] [data-item="rybicka"]', 'aria-label'), 'Rybička, 1×. Oblíbené. Na dnes už hotovo.');
         assert.equal(await tab.locator('[data-nest-cards] [data-item="rybicka"] .hn-card-fx').count(), 0, 'na hotové záložce bez popisku');
+        assert.equal(await tab.textContent('[data-nest-cards] [data-item="rasy"] .hn-card-fx'), rasyFx, 'barevná kulička i na hotové záložce');
         // Profil tvora (jméno nad scénou), záložka O tvorovi: oblíbené jídlo s obrázkem
         await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-favs]');
