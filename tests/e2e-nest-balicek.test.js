@@ -251,7 +251,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             const { context, tab, problems } = await open({ state: seeded({ packs: { [key]: { d: Nest.addDays(DAY, -1), c: CARDS } } }), colorScheme });
             await tab.waitForSelector('[data-nest-stage] [data-place-switch] [data-action="nest-pack"]');
             assert.equal(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), `${title}. Otevřít`);
-            assert.equal(await tab.$eval('[data-action="nest-pack"] .hn-pack-icon', el => el.classList.contains(`hn-pack-tint-${look}`)), true, 'cedulka v barvě balíčku');
+            assert.equal(await tab.$eval('[data-action="nest-pack"] .hn-pack-icon', (el, tint) => el.classList.contains(`hn-pack-tint-${tint}`), look), true, 'cedulka v barvě balíčku');
             await tab.click('[data-action="nest-pack"]');
             await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
             assert.equal(await tab.textContent('#dialog-title'), title);
