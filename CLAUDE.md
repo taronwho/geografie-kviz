@@ -18,6 +18,8 @@
 ## Obrázky
 - Obrázky z ElevenLabs stojí kredity: každý se generuje jen jednou, nikdy se neopakuje. Prompt, flow a kredity se zapíšou do souboru oddílu v `docs/obrazky/`.
 - E-mail ani jiné osobní údaje uživatele nikdy neposílej externím službám.
+- Zdroj obrázků se volí podle kreditů: před dávkou zkontroluj zůstatek (ElevenLabs `account_get_usage`) a vezmi levnější cestu, na kterou kredity stačí. Primárně Gemini-obrazky, model Nano Banana 2 Lite (`lite`) v 1K.
+- Když je potřeba víc obrázků naráz (nový tvor, sada předmětů), v Gemini se primárně používá batch (`submit_image_batch`, výsledky přes `get_image_batch`): stojí polovinu, Lite asi 0,017 $ za obrázek, výsledek do 24 h. Batch nebere přiložené obrázky, takže to, co potřebuje předlohu (fáze tvora podle maskota a dospělého, výrazy jako úprava těla), jde přes `generate_image`. Dávkuj vše, co jde popsat jen textem, a obrázky s předlohou dělej jednotlivě.
 
 ## Souběžná práce agentů (bez konfliktů)
 1. **Slučovat hned a po malých kouscích.** Hotová práce se hned sloučí do vývojové větve a nahraje. Další agent začíná z aktuálního stavu.
