@@ -561,6 +561,18 @@
             if (item.c === 'katastrofy' && roll < DECADE_SHARE) return decadeQuestion(item, rng);
             return null;
         },
+        // Víkendový kvíz (weekend-quiz.js kindsFor): u nerostu a kamene kromě názvu tvrdost a vzorec, u horniny skupina
+        weekendKinds: (item) => [
+            ...(canAskHardness(item) ? ['hardness'] : []),
+            ...(isMineral(item) && canAskFormula(item) ? ['formula'] : []),
+            ...(item.c === 'horniny' && GROUPS[item.f.grp] ? ['group'] : [])
+        ],
+        kindQuestion: (kind, item, ctx, rng) => {
+            if (kind === 'hardness' && canAskHardness(item)) return hardnessQuestion(item, rng);
+            if (kind === 'formula' && isMineral(item) && canAskFormula(item)) return formulaQuestion(item, ctx, rng);
+            if (kind === 'group' && item.c === 'horniny' && GROUPS[item.f.grp]) return groupQuestion(item, rng);
+            return null;
+        },
         // Fotka ukazuje jen ukázku druhu (vzorek nerostu, horniny, zkamenělinu, útvar), ne jedinou věc: odpověď mezi podobnými
         // možnostmi musí určit i rozlišující údaj z dat (quiz-core.js needsUniqueness)
         exampleImage: () => true,

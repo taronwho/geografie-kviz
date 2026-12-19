@@ -199,3 +199,76 @@ test('architektura: obrázek, který neukazuje stavbu (sad, model, rytina, jiná
     assert.equal(topic.questionTitle(find('Karlův most')), 'Který most to je?', 'most mezi mosty a tunely');
     assert.equal(topic.questionTitle(find('Katedrála svatého Víta v Praze')), null);
 });
+
+// Víkendový kvíz (weekend-quiz.js kindsFor, hlášení hráče 19. 12. 2026): u staveb kromě názvu sloh, architekt a „Ve kterém státě stojí?“
+test('architektura: druhy otázek pro Víkendový kvíz a otázka „Ve kterém státě stojí?“', () => {
+    core.setCountries(countries);
+    const castle = find('Neuschwanstein');
+    assert.deepEqual(topic.weekendKinds(castle, ctx), ['location', 'century']);
+    assert.deepEqual(topic.weekendKinds(find('Versailles'), ctx), ['style', 'location', 'century']);
+    assert.ok(!topic.weekendKinds(find('Karlštejn'), ctx).includes('location'), 'česká stavba ne (kde leží, ukáže mapa)');
+    assert.ok(!topic.weekendKinds(find('Britské muzeum'), ctx).includes('location'), 'stát v názvu stavby ne');
+    assert.deepEqual(topic.weekendKinds(find('Gotika'), ctx), [], 'sloh ani architekt nemají druhy');
+    assert.equal(topic.kindQuestion('style', castle, ctx, core.createSeededRandom('x')), null, 'druh, který u položky nejde, nic nevrátí');
+    const question = topic.kindQuestion('location', castle, ctx, core.createSeededRandom('vikend'));
+    assert.equal(question.type, 'location');
+    assert.equal(question.title, 'Ve kterém státě stojí?');
+    assert.equal(question.showName, true);
+    assert.equal(question.answerLabel, 'Německo');
+    assert.equal(question.choices.length, 4);
+    assert.deepEqual(question.choices.filter(choice => choice.correct).map(choice => choice.label), ['Německo']);
+    assert.ok(question.choices.every(choice => choice.topic === 'zemepis'));
+    assert.ok(question.accepted.includes('Německo'));
+    // Nesprávné možnosti: státy blízko (Evropa), ne z druhého konce světa
+    assert.ok(question.choices.every(choice => countries[choice.id].continent === 'EU'), question.choices.map(choice => choice.label).join(', '));
+    // Popis bez státu, národnosti, místa ve státě a města stavby
+    const text = topic.censor('location', 'Neuschwanstein je zámek v Bavorsku v Německu u obce Schwangau, německý romantismus.', castle, ctx);
+    assert.doesNotMatch(text, /Bavorsk|Německ|německ|Schwangau/);
+    assert.match(text, /Neuschwanstein je zámek/);
+    // Fakta a nápovědy bez země a města (jsou odpovědí), slepá mapa až na konec
+    assert.ok(!topic.facts(castle, ctx, 'location').some(fact => ['Země', 'Město', 'Místo'].includes(fact.label)));
+    const hints = topic.hints(castle, ctx, 'location');
+    assert.ok(hints.flatMap(hint => hint.facts || []).every(fact => !['Země', 'Město', 'Místo'].includes(fact.label)));
+    assert.equal(hints[hints.length - 1].spec.type, 'map');
+    assert.deepEqual(topic.findAnswer('location', 'Rakousko', castle, ctx), { topic: 'zemepis', id: 'Q40' });
+    assert.equal(topic.findAnswer('location', 'Německo', castle, ctx), null, 'správná odpověď není jiná položka');
+    // Na stát se jde zeptat u většiny zahraničních staveb
+    const foreign = data.items.filter(item => isBuilding(item) && item.k === 1 && item.cz !== 1 && (item.co || []).length === 1);
+    const asked = foreign.filter(item => topic.weekendKinds(item, ctx).includes('location'));
+    assert.ok(asked.length > foreign.length * 0.9, `${asked.length} z ${foreign.length}`);
+});
+
+test('architektura: otázka „Ve kterém století to vzniklo?“ pro Víkendový kvíz', () => {
+    const castle = find('Karlštejn');
+    assert.ok(topic.weekendKinds(castle, ctx).includes('century'));
+    // Bez roku vzniku, s kulatým rokem (1300 by většina dala do 14. století) nebo s letopočtem v názvu ne
+    assert.ok(!topic.weekendKinds(find('Pražský hrad'), ctx).includes('century'), 'bez roku vzniku');
+    assert.ok(data.items.filter(item => isBuilding(item) && topic.weekendKinds(item, ctx).includes('century'))
+        .every(item => item.f.y % 100 !== 0 && !/\d{3,4}/.test(item.n)));
+    const again = topic.kindQuestion('century', castle, ctx, core.createSeededRandom('vikend'));
+    assert.equal(again.type, 'century');
+    assert.equal(again.title, 'Ve kterém století to vzniklo?');
+    assert.equal(again.match, 'century');
+    assert.equal(again.century, 14);
+    assert.equal(again.answerLabel, '14. století');
+    assert.equal(again.choices.length, 4);
+    assert.equal(new Set(again.choices.map(choice => choice.label)).size, 4);
+    assert.deepEqual(again.choices.filter(choice => choice.correct).map(choice => choice.label), ['14. století']);
+    assert.ok(core.checkAnswer('14', again), 'století jde napsat číslem');
+    // Nesprávná století nejvýš to dnešní, u staveb před naším letopočtem bez „nultého“ století
+    for (const item of data.items.filter(one => isBuilding(one) && topic.weekendKinds(one, ctx).includes('century'))) {
+        const one = topic.kindQuestion('century', item, ctx, core.createSeededRandom(item.q));
+        assert.equal(one.choices.length, 4, item.n);
+        assert.equal(new Set(one.choices.map(choice => choice.id)).size, 4, item.n);
+        assert.ok(one.choices.every(choice => !/^0\./.test(choice.label) && Number(choice.id.replace('stoleti-', '')) <= 21), `${item.n}: ${one.choices.map(choice => choice.label)}`);
+    }
+    // Popis bez letopočtů, století i slohu stavby; fakta bez roku vzniku, bez časové osy, sloh až v poslední nápovědě
+    const text = topic.censor('century', 'Karlštejn je gotický hrad založený roku 1348 Karlem IV., ve 14. století sloužil k uložení korunovačních klenotů.', castle, ctx);
+    assert.doesNotMatch(text, /1348|14\.|gotick/);
+    assert.match(text, /Karlem IV\./, 'římská čísla panovníků zůstanou');
+    assert.ok(!topic.facts(castle, ctx, 'century').some(fact => fact.label === 'Vznik'));
+    assert.equal(topic.visual(castle, ctx, 'century'), null);
+    const hints = topic.hints(castle, ctx, 'century');
+    assert.ok(hints.flatMap(hint => hint.facts || []).every(fact => fact.label !== 'Vznik'));
+    assert.deepEqual(hints[hints.length - 1].facts.map(fact => fact.label), ['Sloh']);
+});

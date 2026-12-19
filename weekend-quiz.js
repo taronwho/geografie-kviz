@@ -113,6 +113,53 @@
         return { category, plan };
     };
 
+    // --- Druhy otázek (pestrost) ---
+    // Hlášení hráče 19. 12. 2026: Víkendový kvíz Hrady a zámky byl skoro jen „Který hrad to je?“ a „Jaký je to sloh?“. Od VARIETY_FROM
+    // (víkendy od 25. 12. 2026; ten první, 18.–20. 12., zůstává, jak se hrál) dostane každý slot druh otázky: 'map' (klepnutí na mapu,
+    // question-map.js), 'order' (Seřaď podle čísla z dat, numeric-questions.js), druh tématu (topic.weekendKinds a topic.kindQuestion,
+    // např. u staveb sloh, architekt a stát) nebo 'name' (otázka na název). '' = jako dřív (téma druh losuje samo, specialQuestion).
+    // options[i] = druhy, na které se jde u položky slotu i zeptat. Na mapě nejvýš MAP_MAX otázek (přednostně jedna v každé třetině
+    // obtížnosti), Seřaď nejvýš ORDER_MAX (přednostně ve střední třetině), každý druh tématu nejvýš KIND_MAX; zbylé sloty dostanou
+    // druh tématu nebo název, co je zatím nejméně (název má o jednu otázku přednost). Rozhoduje otisk semínka víkendu, takže je to
+    // pro všechny stejné; otázky jsou navíc zamrzlé na serveru.
+    const VARIETY_FROM = '2026-12-25';
+    const MAP_MAX = 3;
+    const ORDER_MAX = 1;
+    const KIND_MAX = 2;
+    const SHARED_KINDS = ['map', 'order'];
+    const kindsFor = (friday, options) => {
+        const list = Array.isArray(options) ? options.map(entry => (Array.isArray(entry) ? entry : [])) : [];
+        if (!isDay(friday) || friday < VARIETY_FROM) return list.map(() => '');
+        const seed = `${seedFor(friday)}:druhy`;
+        const rank = (slot, kind = '') => hash32(`${seed}|${slot}|${kind}`);
+        const out = list.map(() => null);
+        const bandOf = (slot) => DIFFICULTY[slot] ?? 1;
+        // Sdílený druh (mapa, Seřaď): nejdřív po jednom v pořadí třetin bands, pak další podle otisku
+        const place = (kind, max, bands) => {
+            const free = list.map((entry, slot) => slot).filter(slot => out[slot] === null && list[slot].includes(kind)).sort((a, b) => rank(a, kind) - rank(b, kind));
+            let taken = 0;
+            for (const band of bands) {
+                const slot = free.find(one => out[one] === null && bandOf(one) === band);
+                if (slot !== undefined && taken < max) { out[slot] = kind; taken += 1; }
+            }
+            for (const slot of free) if (taken < max && out[slot] === null) { out[slot] = kind; taken += 1; }
+        };
+        place('map', MAP_MAX, [0, 1, 2]);
+        place('order', ORDER_MAX, [1, 2, 0]);
+        const counts = { name: 0 };
+        const rest = list.map((entry, slot) => slot).filter(slot => out[slot] === null).sort((a, b) => rank(a) - rank(b));
+        for (const slot of rest) {
+            const own = [...new Set(list[slot].filter(kind => !SHARED_KINDS.includes(kind)))];
+            if (!own.length) { out[slot] = ''; continue; }
+            const open = own.filter(kind => (counts[kind] || 0) < KIND_MAX);
+            const weight = (kind) => (kind === 'name' ? counts.name - 1 : counts[kind] || 0);
+            const pick = [...open, 'name'].sort((a, b) => weight(a) - weight(b) || rank(slot, a) - rank(slot, b))[0];
+            counts[pick] = (counts[pick] || 0) + 1;
+            out[slot] = pick;
+        }
+        return out;
+    };
+
     // --- Výsledek a XP ---
     const xpFor = ({ correct }) => {
         const parts = [{ label: 'za dokončený Víkendový kvíz', xp: COMPLETE_XP }];
@@ -269,8 +316,8 @@
     };
 
     return {
-        QUESTIONS, MAX_POINTS, DIFFICULTY, FIRST, MIN_KNOWN, COMPLETE_XP, PERFECT_XP, KEY, ORDER,
-        active, roundOf, okruhOf, seedFor, questionSeed, knownCounts, planFor, xpFor, shareText, rangeOf,
+        QUESTIONS, MAX_POINTS, DIFFICULTY, FIRST, MIN_KNOWN, COMPLETE_XP, PERFECT_XP, KEY, ORDER, VARIETY_FROM, MAP_MAX, ORDER_MAX, KIND_MAX,
+        active, roundOf, okruhOf, seedFor, questionSeed, knownCounts, planFor, kindsFor, xpFor, shareText, rangeOf,
         parseState, rollover, newAttempt, attemptSummary, nextIndex, unsentAttempt, retryDelay, bitsOf,
         homeTile, introHtml, rankingHtml, resultHtml
     };

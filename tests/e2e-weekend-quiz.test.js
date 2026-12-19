@@ -23,8 +23,8 @@ const FRIDAY = '2026-12-18';
 // Sobota víkendu architektury, 11:00 v Praze
 const SAT = '2026-12-19T10:00:00Z';
 
-const serveFile = (pathname) => {
-    if (fixtures.files[pathname]) return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(fixtures.files[pathname]) };
+const serveFile = (pathname, real = []) => {
+    if (fixtures.files[pathname] && !real.includes(pathname)) return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(fixtures.files[pathname]) };
     const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return { status: 404, headers: {}, body: '' };
     const headers = { 'content-type': CONTENT_TYPES[path.extname(file)] || 'application/octet-stream' };
@@ -114,7 +114,8 @@ const backend = async (context, db) => {
     });
 };
 
-const setup = async (browser, storage, { viewport = { width: 390, height: 780 }, colorScheme = 'light', db = null, now = SAT, wait = '#weekend-quiz-card' } = {}) => {
+// real = soubory dat, které se místo zkrácených (tests/fixtures.js) vezmou skutečné (všechny státy pro otázku „Ve kterém státě stojí?“)
+const setup = async (browser, storage, { viewport = { width: 390, height: 780 }, colorScheme = 'light', db = null, now = SAT, wait = '#weekend-quiz-card', real = [] } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, reducedMotion: 'reduce' });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
     await context.addInitScript(entries => {
@@ -129,7 +130,7 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
     tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) log.csp.push(message.text()); });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
-        if (url.origin === ORIGIN) return route.fulfill(serveFile(url.pathname));
+        if (url.origin === ORIGIN) return route.fulfill(serveFile(url.pathname, real));
         if (url.hostname === 'proj.supabase.co') return db ? route.fallback() : route.fulfill({ json: url.pathname.startsWith('/auth/') ? {} : [] });
         if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: fixtures.extractFor(url.searchParams.get('titles')) } } } } });
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'tile.openstreetmap.org') return route.fulfill({ contentType: 'image/png', body: PNG });
@@ -244,6 +245,68 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         await tab.click('#weekend-quiz-card');
         await tab.waitForSelector('#weekend-result');
         assert.equal(await tab.$('[data-action="vikend-start"]'), null);
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
+        await context.close();
+    });
+
+    // Hlášení hráče 19. 12. 2026: Hrady a zámky byly skoro jen „Který hrad to je?“ a sloh. Od 25. 12. dostane každá otázka druh
+    // (weekend-quiz.js kindsFor): Víkend architektury 2.–4. 7. 2027 (Mrakodrapy) má otázky na mapě, Seřaď, sloh, stát i název
+    await t.test('od 25. 12. pestré druhy otázek: na mapě, Seřaď, sloh, stát i název (Mrakodrapy 2. 7. 2027)', async () => {
+        const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 }, now: '2027-07-03T09:00:00Z', real: ['/data/countries.json'] });
+        assert.match(await compact(tab, '#weekend-quiz-card'), /Víkendový kvíz Mrakodrapy/);
+        await tab.click('#weekend-quiz-card');
+        await tab.waitForSelector('#weekend-intro');
+        await tab.click('[data-action="vikend-start"]');
+        const types = [];
+        const seen = [];
+        for (let i = 0; i < 10; i++) {
+            await tab.waitForSelector('[data-action="choice"], [data-action="map-confirm"], [data-action="order-confirm"]', { timeout: 60000 });
+            assert.match(await compact(tab, '#status-text'), new RegExp(`Víkendový kvíz · ${i + 1}/10`));
+            const data = await session(tab);
+            assert.equal(data.topic, 'architektura');
+            assert.equal(data.category, 'mrakodrapy', 'jen okruh víkendu');
+            seen.push(data.id);
+            const type = data.numeric ? data.numeric.kind : data.question.type;
+            types.push(type);
+            if (type === 'map') {
+                // Jako v Kvízu dne: jen klepnutí na mapu, bez možností
+                assert.deepEqual(data.question.choices, []);
+                assert.match(data.question.title, /^Kde (leží|je|stojí)/);
+                await fitsScreen(tab, `otázka na mapě (${i + 1}/10)`);
+                const box = await tab.locator('[data-map-question]').boundingBox();
+                await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+                await tab.click('[data-action="map-confirm"]');
+            } else if (type === 'order') {
+                assert.equal(data.numeric.items.length, 4);
+                assert.ok(data.numeric.items.some(row => row.id === data.id), 'položka otázky je mezi čtyřmi');
+                await fitsScreen(tab, `Seřaď (${i + 1}/10)`);
+                for (const index of data.numeric.order) await tab.click(`[data-action="order-pick"][data-index="${index}"]`);
+                await tab.click('[data-action="order-confirm"]');
+            } else {
+                if (type === 'location') {
+                    assert.equal(data.question.title, 'Ve kterém státě stojí?');
+                    assert.ok(!String(data.questionText || '').includes(data.question.answerLabel), 'stát v popisu není');
+                }
+                const index = data.question.choices.findIndex(choice => choice.correct);
+                await tab.click(`[data-action="choice"][data-index="${index}"]`);
+            }
+            await tab.waitForSelector('[data-action="next"]', { timeout: 30000 });
+            await tab.click('[data-action="next"]');
+        }
+        const count = (type) => types.filter(one => one === type).length;
+        assert.ok(count('map') >= 1 && count('map') <= 3, `na mapě 1 až 3: ${types}`);
+        assert.equal(count('order'), 1, `jedno Seřaď: ${types}`);
+        assert.ok(count('style') >= 1 && count('location') >= 1, `sloh i stát: ${types}`);
+        assert.ok(new Set(types).size >= 4, `aspoň čtyři druhy otázek: ${types}`);
+        assert.ok(types.every(type => count(type) <= 5), `žádný druh víc než polovina: ${types}`);
+        assert.equal(new Set(seen).size, 10, 'žádná otázka se neopakuje');
+        await tab.waitForSelector('#weekend-result');
+        const store = await weekendStore(tab);
+        assert.equal(store.days['2027-07-02'].done, true);
+        assert.equal(store.attempt.results.length, 10);
+        assert.ok(store.attempt.results.every(row => row.points >= 0 && row.points <= 4 && row.correct === row.points > 0));
+        assert.ok(store.attempt.plan.every(entry => entry && entry.topic === 'architektura'));
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();

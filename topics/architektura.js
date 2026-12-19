@@ -202,7 +202,7 @@
             // U otázky na název slepá mapa, u otázky na sloh rok stavby na ose; po odpovědi stavba v období svého slohu
             if (mode === 'name') return item.la !== undefined ? { type: 'map', lat: item.la, lon: item.lo, span: 24, highlightIso: '', label: 'Stavba je uprostřed' } : null;
             if (mode === 'style') return f.y !== undefined ? timeline(item, [], [f.y]) : null;
-            if (mode === 'architect') return null;
+            if (mode === 'architect' || mode === 'century') return null;
             const style = styleItem(f.st, ctx);
             return timeline(item, styleSpan(style), f.y !== undefined ? [f.y] : [], { spanLabel: style ? style.n.toLowerCase() : 'sloh' });
         }
@@ -234,11 +234,13 @@
         if (isBuilding(item)) {
             const facts = [];
             if (mode !== 'style' && styleName(f.st, ctx)) facts.push({ label: 'Sloh', value: styleName(f.st, ctx) });
-            if (f.y !== undefined) facts.push({ label: 'Vznik', value: formatYear(f.y) });
+            if (f.y !== undefined && mode !== 'century') facts.push({ label: 'Vznik', value: formatYear(f.y) });
             facts.push(...measureFacts(item));
             if (mode !== 'architect' && f.arch) facts.push((mode === 'name' ? placeFact : (label, value) => ({ label, value }))(f.arch.includes(',') ? 'Architekti' : 'Architekt', f.arch, item));
             const countryNames = getCountryNames(item, countries);
             const place = (label, value) => mode === 'name' ? placeFact(label, value, item) : { label, value };
+            // Otázka na stát: země ani město mezi fakty nejsou (jsou odpovědí)
+            if (mode === 'location') return facts.filter(Boolean);
             if (countryNames.length) facts.push(place('Země', countryNames.join(', ')));
             if (f.city) facts.push(place(cityLabel(item), f.city));
             return facts.filter(Boolean);
@@ -310,6 +312,84 @@
         };
     };
 
+    // Ve kterém státě stojí? (Víkendový kvíz, weekendKinds): zahraniční stavba v jednom státě, jehož jméno ani přídavné jméno není
+    // v názvu stavby (Velká čínská zeď ne); nesprávné možnosti jsou státy blízko stavby (podle středu staveb v tom státě)
+    const countryOfBuilding = (item, ctx) => {
+        const co = item.co || [];
+        return isBuilding(item) && item.cz !== 1 && co.length === 1 && (ctx.countries || {})[co[0]] ? co[0] : null;
+    };
+    const canAskCountry = (item, ctx) => {
+        const id = countryOfBuilding(item, ctx);
+        return Boolean(id) && !core.censorCountry(item.n, ctx.countries[id].name, core.getCountryAliases([id]), { places: false }).includes('[***]');
+    };
+    const centresCache = new WeakMap();
+    const countryCentres = (items) => {
+        if (!centresCache.has(items)) {
+            const sums = new Map();
+            for (const other of items) {
+                if (!isBuilding(other) || other.la === undefined || (other.co || []).length !== 1) continue;
+                const sum = sums.get(other.co[0]) || { lat: 0, lon: 0, n: 0 };
+                sums.set(other.co[0], { lat: sum.lat + other.la, lon: sum.lon + other.lo, n: sum.n + 1 });
+            }
+            centresCache.set(items, new Map([...sums].map(([qid, sum]) => [qid, { la: sum.lat / sum.n, lo: sum.lon / sum.n }])));
+        }
+        return centresCache.get(items);
+    };
+    const countryQuestion = (item, ctx, rng) => {
+        const id = countryOfBuilding(item, ctx);
+        const name = ctx.countries[id].name;
+        const centres = item.la !== undefined ? countryCentres(ctx.items || []) : new Map();
+        return {
+            type: 'location',
+            title: 'Ve kterém státě stojí?',
+            showName: true,
+            choices: core.buildCountryChoices(id, ctx.countries, rng, (other) => (centres.has(other) ? core.distanceKm(item, centres.get(other)) : undefined))
+                .map(choice => ({ ...choice, topic: 'zemepis' })),
+            accepted: core.countryAnswers([id], [name]),
+            placeholder: 'Napiš stát…',
+            answerLabel: name
+        };
+    };
+    // Ve kterém století vznikla? (Víkendový kvíz, weekendKinds): stavba s rokem vzniku, který není kulatý (rok 1300 patří do 13. století,
+    // většina by ale řekla 14.) a není v názvu; nesprávná století co nejbližší, nejvýš to dnešní
+    const LAST_CENTURY = core.centuryOf(new Date().getFullYear());
+    const canAskCentury = (item) => isBuilding(item) && Number.isInteger(item.f.y) && item.f.y % 100 !== 0 && !/\d{3,4}/.test(item.n);
+    const centuryQuestion = (item, rng) => {
+        const century = core.centuryOf(item.f.y);
+        const shift = (offset) => { let result = century + offset; if (century > 0 && result <= 0) result -= 1; if (century < 0 && result >= 0) result += 1; return result; };
+        const wrong = [...shuffle([-1, 1], rng), ...shuffle([-2, 2], rng), ...shuffle([-3, 3], rng)].map(shift)
+            .filter((other, index, all) => other <= LAST_CENTURY && other !== century && all.indexOf(other) === index).slice(0, 3);
+        return {
+            type: 'century',
+            title: 'Ve kterém století to vzniklo?',
+            showName: true,
+            choices: shuffle([century, ...wrong], rng).map(other => ({ id: `stoleti-${other}`, label: core.centuryLabel(other), correct: other === century })),
+            match: 'century',
+            century,
+            accepted: [core.centuryLabel(century)],
+            placeholder: 'Napiš století, třeba 19',
+            answerLabel: core.centuryLabel(century)
+        };
+    };
+    // Letopočty a století v popisu („postaven v letech 1386–1420“, „ve 14. století“, „př. n. l.“) zmizí
+    const hideYears = (text) => mergeCensored(String(text).replace(/(?<![\p{L}\d])\d{1,4}(?!\d)(?:\.\s*(?:století|stol\.))?(?:\s*(?:př\.|n\.)\s*n\.\s*l\.)?/gu, '[***]'));
+
+    // Druhy otázek, na které se jde u stavby zeptat kromě názvu (Víkendový kvíz je střídá, weekend-quiz.js kindsFor)
+    const weekendKinds = (item, ctx) => (isBuilding(item) ? [
+        ...(canAskStyle(item, ctx) ? ['style'] : []),
+        ...(canAskArchitect(item, ctx) ? ['architect'] : []),
+        ...(canAskCountry(item, ctx) ? ['location'] : []),
+        ...(canAskCentury(item) ? ['century'] : [])
+    ] : []);
+    const kindQuestion = (kind, item, ctx, rng) => {
+        if (!weekendKinds(item, ctx).includes(kind)) return null;
+        if (kind === 'style') return styleQuestion(item, ctx, rng);
+        if (kind === 'architect') return architectQuestion(item, ctx, rng);
+        if (kind === 'location') return countryQuestion(item, ctx, rng);
+        if (kind === 'century') return centuryQuestion(item, rng);
+        return null;
+    };
+
     // Nápovědy podle druhu otázky (od nejméně po nejvíc prozrazující)
     const hintsOf = (item, ctx, type) => {
         const f = item.f || {};
@@ -344,6 +424,26 @@
                     ...(lifeRange(architect.f) ? [{ label: architect.sx === 'f' ? 'Žila' : 'Žil', value: lifeRange(architect.f) }] : [])
                 ] : [] },
                 { kind: 'facts', label: 'další stavba', icon: 'church', facts: other.length ? [{ label: architect.sx === 'f' ? 'Navrhla také' : 'Navrhl také', value: other.join(', ') }] : [] }
+            ];
+        }
+        if (isBuilding(item) && type === 'location') {
+            // Ve kterém státě: sloh, doba a rozměr, architekt, nakonec slepá mapa kolem stavby (stát ani město ne, ty jsou odpovědí)
+            return [
+                { kind: 'facts', facts: factsOf(item, ctx, type).filter(fact => ['Sloh', 'Vznik', 'Výška', 'Délka'].includes(fact.label)) },
+                { kind: 'facts', label: 'architekt', icon: 'pen-tool', facts: f.arch ? [{ label: f.arch.includes(',') ? 'Architekti' : 'Architekt', value: f.arch }] : [] },
+                { kind: 'visual', spec: visualOf(item, ctx, 'name') }
+            ];
+        }
+        if (isBuilding(item) && type === 'century') {
+            // Ve kterém století: místo a rozměr, architekt s roky života, nakonec sloh (ten století skoro prozradí)
+            const architect = architectOf(item, ctx);
+            return [
+                { kind: 'facts', label: 'místo', icon: 'map-pin', facts: [...place, ...measureFacts(item)] },
+                { kind: 'facts', label: 'architekt', icon: 'pen-tool', facts: f.arch ? [
+                    { label: f.arch.includes(',') ? 'Architekti' : 'Architekt', value: f.arch },
+                    ...(architect && lifeRange(architect.f) ? [{ label: architect.sx === 'f' ? 'Žila' : 'Žil', value: lifeRange(architect.f) }] : [])
+                ] : [] },
+                { kind: 'facts', label: 'sloh', icon: 'columns-3', facts: styleName(f.st, ctx) ? [{ label: 'Sloh', value: styleName(f.st, ctx) }] : [] }
             ];
         }
         if (isBuilding(item)) {
@@ -433,6 +533,9 @@
             if (roll < STYLE_QUIZ_SHARE && canAskStyle(item, ctx)) return styleQuestion(item, ctx, rng);
             return null;
         },
+        // Víkendový kvíz: druhy otázek u položky a otázka daného druhu (weekend-quiz.js kindsFor, app.js createRoundData options.kind)
+        weekendKinds,
+        kindQuestion,
         offSubjectPhoto,
         questionTitle: (item) => {
             if (!isBuilding(item)) return null;
@@ -452,6 +555,15 @@
         },
         censor: (type, text, item, ctx) => {
             if (type === 'style') return hideStyle(text, item.f.st);
+            // Otázka na století: z popisu zmizí letopočty, století i sloh (gotický hrad by století prozradil)
+            if (type === 'century') return hideStyle(hideYears(text), item.f.st);
+            // Otázka na stát: z popisu zmizí stát, národnost, místa ve státě (Bavorsko u Německa) i město stavby
+            if (type === 'location') {
+                const id = countryOfBuilding(item, ctx);
+                if (!id) return null;
+                const hidden = core.censorCountry(text, ctx.countries[id].name, core.getCountryAliases([id]));
+                return item.f && item.f.city ? mergeCensored(censorName(hidden, item.f.city)) : hidden;
+            }
             if (type === 'architect') {
                 const architect = architectOf(item, ctx);
                 return architect ? censorName(text, [architect.n, ...architectAliases(architect, ctx)].join(', ')) : null;
@@ -469,6 +581,10 @@
             return null;
         },
         findAnswer: (type, answer, item, ctx) => {
+            if (type === 'location') {
+                const id = core.findAnswerCountry(answer, item.co || [], ctx.countries || {});
+                return id ? { topic: 'zemepis', id } : null;
+            }
             const category = type === 'style' ? 'slohy' : type === 'architect' ? 'architekti' : null;
             if (!category) return null;
             const found = ctx.items.find(other => other.c === category

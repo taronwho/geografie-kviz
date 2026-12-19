@@ -861,8 +861,9 @@
     const playMode = () => mode;
     const mapQuestionFor = (item, ctx, options = {}, mode = options.mode || playMode()) => !MapQuestion ? null
         : mode === 'challenge' ? (options.map ? loadMapData().then(map => MapQuestion.multiplayerQuestion(item, ctx, map)).catch(() => null) : null)
-        // Dnešní otázky a Kvíz dne: otázka na mapě jako v tréninku (jen klepnutí na mapu, bez možností); stejná pro všechny díky semínku a serveru
-        : mode === 'daily' || mode === 'quiz' ? (options.map ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null) : null)
+        // Dnešní otázky, Kvíz dne a Víkendový kvíz: otázka na mapě jako v tréninku (jen klepnutí na mapu, bez možností); stejná pro všechny
+        // díky semínku a serveru
+        : mode === 'daily' || mode === 'quiz' || mode === 'vikend' ? (options.map ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null) : null)
         : mode === 'practice' && pool.kind === 'map' ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null)
         : mode !== 'practice' || pool.kind === 'mistakes' || pool.kind === 'review' ? null
         : MapQuestion.nextQuestion(item, ctx, { storage: { read: () => readJson(MapQuestion.GAP_KEY), write: (value) => writeJson(MapQuestion.GAP_KEY, value) }, loadMap: loadMapData });
@@ -878,7 +879,11 @@
         const { topic, items } = ctx;
         // Pořadí volání rng je stálé, aby dnešní otázka vyšla všem stejně
         // options.plain = vždy základní otázka „Co je to?“ bez mapy a zvláštních druhů (Tajemná otázka dne, mystery.js)
-        const special = options.plain ? null : (await mapQuestionFor(item, ctx, options)) || (topic.specialQuestion ? topic.specialQuestion(item, ctx, rng) : null);
+        // options.kind = druh otázky, který určil Víkendový kvíz (weekend-quiz.js kindsFor): 'name' = otázka na název, jiný druh sestaví
+        // téma (topic.kindQuestion); když to u položky nejde, otázka na název. Bez options.kind losuje druh téma samo (specialQuestion)
+        const special = options.plain ? null : (await mapQuestionFor(item, ctx, options))
+            || (options.kind ? (options.kind !== 'name' && topic.kindQuestion ? topic.kindQuestion(options.kind, item, ctx, rng) : null)
+                : (topic.specialQuestion ? topic.specialQuestion(item, ctx, rng) : null));
         const category = categoryOf(topic, item.c);
         let question = special || {
             type: 'name',
@@ -7224,8 +7229,9 @@
         rememberPendingSnapshot(seed, data);
         return { data, late: settled ? null : claim };
     };
-    // Dnešní otázky a Kvíz dne: otázka na mapě jako v tréninku, bez možností (i uložená na serveru dřívější verzí s jednou možností pro výzvy)
-    const soloMapRound = (data) => (mode === 'daily' || mode === 'quiz') && data && data.question && data.question.type === 'map'
+    // Dnešní otázky, Kvíz dne a Víkendový kvíz: otázka na mapě jako v tréninku, bez možností (i uložená na serveru dřívější verzí s jednou
+    // možností pro výzvy)
+    const soloMapRound = (data) => (mode === 'daily' || mode === 'quiz' || mode === 'vikend') && data && data.question && data.question.type === 'map'
         && Array.isArray(data.question.choices) && data.question.choices.length ? { ...data, question: { ...data.question, choices: [] } } : data;
     // Pozdní odpověď serveru: otázka je potvrzená; má-li server jinou (soupeř ji uložil dřív), vymění se, dokud hráč neodpověděl
     const lateSnapshot = (seed, shown, outcome) => {
@@ -13246,7 +13252,7 @@
     // Víkendový kvíz (weekend-quiz-ui.js): stejný postup jako Kvíz dne, jen o tematickém víkendu a z užšího okruhu tématu víkendu
     if (WeekendQuizUi && window.MudrlantWeekendQuiz && DailyQuiz) weekendCtl = WeekendQuizUi.create({
         appContent, Auth, Social, ShareCard, APP_NAME, TOPIC_BY_ID, readJson, writeJson, signedUser, renderIcons, renderLoading, updateControlsUI, closePlaceInfo,
-        renderHome: (...args) => renderHome(...args), showToast, runRound, createRoundData, settleSnapshot, frozenQuestions, playableSnapshot, upgradeRoundData,
+        renderHome: (...args) => renderHome(...args), showToast, runRound, createRoundData, settleSnapshot, frozenQuestions, playableSnapshot, upgradeRoundData, MapQuestion, Numeric,
         ctxAsOf, loadTopic, createSeededRandom, timed, getLevelCount, answerDetails, flushPendingSnapshots, within, appUrl, helpers: quizHelpers,
         loadProgress, saveProgress, grantBadges, announce, levelProgress, settleGoals, applyLook, syncProgress, specialTile, mainShown,
         nestGame: (...args) => nestGame(...args), startLogin: (...args) => startLogin(...args), paintHome: () => paintTab('dnes'),

@@ -101,6 +101,62 @@ test('každý okruh každého tématu dá 10 otázek', () => {
     }
 });
 
+// Pestrost (hlášení hráče 19. 12. 2026: Hrady a zámky skoro jen „Který hrad to je?“ a sloh): druhy otázek podle slotů
+test('druhy otázek: od 25. 12. mapa (nejvýš 3), Seřaď (nejvýš 1), druhy tématu nejvýš 2, jinak název; první víkend jako dřív', () => {
+    const options = [['map', 'order', 'style', 'location'], ['map', 'style'], ['map'], ['map', 'order', 'style', 'location', 'architect'], ['map', 'style', 'location'],
+        ['style'], ['map', 'location'], ['order', 'style'], ['map', 'style', 'location'], ['map', 'location']];
+    assert.deepEqual(W.kindsFor('2026-12-18', options), Array(10).fill(''), 'první Víkendový kvíz (18. 12.) zůstává, jak se hrál');
+    assert.equal(W.VARIETY_FROM, '2026-12-25');
+    for (const friday of ['2027-01-01', '2027-07-02', '2029-12-14']) {
+        const kinds = W.kindsFor(friday, options);
+        assert.deepEqual(W.kindsFor(friday, options), kinds, 'stejné pro všechny');
+        const count = (kind) => kinds.filter(one => one === kind).length;
+        assert.equal(count('map'), W.MAP_MAX, `${friday}: ${kinds}`);
+        assert.equal(count('order'), W.ORDER_MAX);
+        for (const kind of ['style', 'location', 'architect']) assert.ok(count(kind) <= W.KIND_MAX, `${friday}: ${kind}`);
+        kinds.forEach((kind, slot) => {
+            assert.ok(kind === '' || kind === 'name' || options[slot].includes(kind), `${friday}: slot ${slot} ${kind}`);
+            // Prázdný druh (téma losuje samo) jen tam, kde položka nemá žádný vlastní druh tématu
+            if (kind === '') assert.deepEqual(options[slot].filter(one => one !== 'map' && one !== 'order'), []);
+        });
+        // Mapa nejdřív po jedné v každé třetině obtížnosti
+        assert.deepEqual([...new Set(kinds.map((kind, slot) => (kind === 'map' ? W.DIFFICULTY[slot] : null)).filter(band => band !== null))].sort(), [0, 1, 2]);
+    }
+    assert.deepEqual(W.kindsFor('2027-01-01', Array(10).fill([])), Array(10).fill(''), 'téma bez druhů: jako dřív');
+    assert.deepEqual(W.kindsFor('2027-01-01', Array(10).fill(['style'])).filter(kind => kind === 'style').length, W.KIND_MAX);
+    assert.deepEqual(W.kindsFor('2027-01-01', []), []);
+});
+
+test('druhy otázek na skutečných datech: hrady 2029, mrakodrapy 2027 a nerosty mají aspoň čtyři různé druhy', () => {
+    const core = require('../quiz-core.js');
+    const MapQ = require('../question-map.js');
+    const Numeric = require('../numeric-questions.js');
+    const countries = JSON.parse(read('data/countries.json')).countries;
+    core.setCountries(countries);
+    for (const [friday, okruh, least] of [['2029-12-14', 'hrady', 5], ['2027-07-02', 'mrakodrapy', 5], ['2027-01-01', 'nerosty', 4]]) {
+        const topicId = Weekend.topicOf(friday);
+        const topic = topicOf(topicId);
+        const items = dataOf(topicId).items;
+        const ctx = { topic, items, countries, byId: new Map(items.map(item => [item.q, item])) };
+        const full = W.planFor(friday, topicId, items);
+        assert.equal(full.category, okruh);
+        const pool = items.filter(other => other.c === full.category && other.k === 1 && !other.nq);
+        const fits = (item) => Numeric.specsFor(topicId).some(spec => spec.order && Numeric.isEligible(spec, item) && pool.filter(other => Numeric.isEligible(spec, other)).length >= 4);
+        const options = full.plan.map(entry => { const item = ctx.byId.get(entry.q); return [...(MapQ.candidate(item, ctx) ? ['map'] : []), ...(fits(item) ? ['order'] : []), ...topic.weekendKinds(item, ctx)]; });
+        const kinds = W.kindsFor(friday, options);
+        const distinct = new Set(kinds.map(kind => kind || 'tema'));
+        assert.ok(distinct.size >= least, `${okruh}: ${kinds}`);
+        assert.ok(kinds.filter(kind => kind === 'name').length <= 5, `${okruh}: názvů nejvýš polovina (${kinds})`);
+        // Otázka daného druhu jde u položky opravdu sestavit
+        full.plan.forEach((entry, slot) => {
+            const kind = kinds[slot];
+            if (!kind || kind === 'name' || kind === 'map' || kind === 'order') return;
+            const question = topic.kindQuestion(kind, ctx.byId.get(entry.q), ctx, core.createSeededRandom(`${friday}:${slot}`));
+            assert.ok(question && question.choices.length === 4 && question.choices.filter(choice => choice.correct).length === 1, `${okruh}: ${kind} u ${entry.q}`);
+        });
+    }
+});
+
 test('semínka: víkend podle pátku, otázka podle pořadí; zamrzlé módy v app.js i social.js znají semínko víkendu', () => {
     assert.equal(W.seedFor('2026-12-18'), 'mudrlant-vikend-2026-12-18');
     assert.equal(W.questionSeed('2026-12-18', 3), 'mudrlant-vikend-2026-12-18:otazka:3');
