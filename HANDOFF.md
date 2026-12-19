@@ -1,0 +1,176 @@
+# Mudrlant – předávací shrnutí
+
+Stav k 19. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-12ed8b7`, PR #379), databáze ve schématu 76.
+
+Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
+
+## 1. Co aplikace dělá
+
+Mudrlant je česká vědomostní kvízová PWA. Původně to byl kvíz ze zeměpisu, dnes má 16 témat:
+- Zeměpis, Historie, Biologie, Chemie, Fyzika, Geologie;
+- Vlajky a znaky, Mytologie, Výtvarné umění, Architektura, Hudba, Literatura, Film;
+- Sport a hry, Technika a vynálezy, Jídlo a pití.
+
+Otázky se nepíšou ručně. Skládají se automaticky z dat (Wikidata, Wikipedie, Commons) s postupnými nápovědami (fakta, mapa, časová osa, obrázek, periodická tabulka). Hra jde hrát bez účtu. Přihlášení účtem Google přes Supabase přidá hru s ostatními a ukládání postupu.
+
+Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobnosti se otevírají v oknech.
+- **Dnes**:
+  - Dnešní otázky (jedna otázka denně z každého tématu);
+  - Kvíz dne (10 stejných otázek pro všechny, pořadí, série, sdílení);
+  - Víkendový kvíz (od pátku 18:00 do neděle, 10 otázek z okruhu tématu víkendu, pořadí víkendu);
+  - Řetězovka, Tajemná otázka (hádání osobnosti s dějem);
+  - Minihry dne (Řazení dne, Skládačka dne), Boss týdne, truhla Mudrlanta.
+- **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
+- **Soupeři**:
+  - výzvy (i se sázkou o XP nebo peříčka);
+  - Dobývání (mapa s útoky a stavbami);
+  - týdenní a speciální turnaje s hlasováním o tématu;
+  - skupiny (třída, rodina) a přátelé.
+- **Postup**: úroveň a XP, Sezóna Mudrlanta po měsících, ligy, cíle týdne, odznaky, mistrovství, diplomy, statistiky.
+- **Já**: profil, vzhled sovy Mudrlanta (obleky, rámečky, motivy, vlajky), nastavení, upozornění (web push), účet.
+- **Hnízdo**: velká minihra ve stylu Tamagotchi napojená na kvíz.
+  - Z vejce se vylíhne tvor (sovy, ptáci, legendární a sezónní tvorové). O tvora se hráč stará: krmení, čistota, nálada, odpočinek, voda, léky.
+  - Za hraní kvízu hráč dostává předměty a peříčka.
+  - Dospělí tvorové odlétají do Sovího lesa a mají sběratelské karty (86 stylů karet, vzácnosti, leštění) v koženém albu.
+  - Dál je tu Tržnice, Burza a výměny mezi hráči, dárky a balíčky od Mudrlanta, páry a rodokmen, stavba dalších hnízd (dub, lípa, skála), schopnosti (parťák, strážce), barevné pamlsky a foťák.
+
+## 2. Architektura
+
+### Klient
+- **Statický web bez sestavování JS.** `index.html` načítá desítky skriptů v pevném pořadí. Každý modul je čistý JS se vzorem „UMD“: v prohlížeči se vystaví na `window`, v Node přes `module.exports`. Díky tomu se logika testuje v Node bez prohlížeče.
+- **Oddělená logika a rozhraní.** Čistá logika bez DOMu je třeba v `quiz-core.js`, `nest.js`, `modes.js`, `daily-quiz.js`, `weekend-quiz.js`, `tournament.js` a `season.js`. Rozhraní (HTML řetězce a obsluha událostí) je v `app.js` a v souborech `*-ui.js`.
+- **`app.js`** (asi 17 400 řádků) je hlavní ovladač obrazovek. Nové věci do něj nepatří, jdou do vlastního modulu. Zlatá otázka je už vyčleněná do `gold-ui.js`.
+- **Hnízdo je rozdělené po tématech.**
+  - Ovladač `nest-ui.js` skládá části `nest-<téma>-ui.js` a logika `nest.js` skládá části `nest-<téma>.js`. Každá část má `create(ctx)` a veřejné API `Nest.*` se nemění.
+  - Nová část se musí zapsat do `index.html` (před hlavní soubor), `sw.js`, `.github/workflows/pages.yml`, `tailwind.config.js` a do `PARTS` v `tests/source-read.js`. Hlídá to `tests/source-parts.test.js`.
+- **Témata.**
+  - `topics/<téma>.js` popisuje kategorie, druhy otázek, fakta, nápovědy a zakrývání odpovědi v textu.
+  - `data/<téma>.json` obsahuje položky a okruhy. Generují ho skripty `scripts/build-*.mjs` z Wikidat (`npm run build:<téma>`).
+  - Audity kvality otázek spouští `npm run audit:*`.
+- **CSS.** Tailwind 3.4: zdroj je `src/input.css`, vygenerovaný `styles.css` se commituje (`npm run -s build:css`).
+- **Bezpečnost.** Přísné CSP: žádné inline `style="..."`, dynamické hodnoty se nastavují přes `style.setProperty`.
+- **PWA a mezipaměť.**
+  - `sw.js` obsahuje precache všech souborů, k tomu je `precache.json` s otisky.
+  - `CACHE_NAME = mudrlant-<zkratka stromu>`, tedy `git rev-parse --short=7 HEAD^{tree}`. Větev i sloučení se stejným obsahem jsou tak jedna verze.
+- **Den.** Všechny denní módy počítají pražský den. Výběr otázek bere jen semínko dne a data tak, jak platila v hraný den: změny známosti mají datum (`ku`, `xs`, `core.itemsAsOf`).
+
+### Server (Supabase)
+- Projekt `mudrlant` (id `huddetwgroskdhozlkcf`, eu-west-1, Postgres 17). Přístup klienta je v `config.js` (veřejný anon klíč).
+- **Schéma.**
+  - Celé je v jediném souboru `supabase/schema.sql` (přes 1 MB, asi 15 000 řádků, opakovatelně spustitelný). Nové věci přibývají jako číslované bloky na konci.
+  - Ke každé verzi patří `supabase/aktualizace-<stará>-na-<nová>.sql`, protože SQL Editor celý soubor nepřijme.
+  - `schema_version()` v SQL a `REQUIRED_SCHEMA` v `app.js` se zvyšují společně. Starší databáze vypne jen funkce, které potřebují novější schéma.
+- **Co dělá server.**
+  - Řádková pravidla (RLS) a RPC funkce. Server rozhoduje o všem, co nesmí jít podvrhnout:
+    - výsledky Kvízu dne a víkendu;
+    - turnaje (`tournament_tick()`), sázky a Dobývání;
+    - Burza, výměny a dárky v Hnízdě;
+    - ligy a sezóny.
+  - Zamrzlé otázky (`question_snapshots`, `daily_snapshots_get`): první sestavená otázka se uloží a všichni dostanou přesně ji, i po nasazení nových dat.
+  - Web push posílá `push.js` s knihovnou `web-push`.
+- Popis tabulek a nastavení je v `docs/SUPABASE.md`.
+
+### Hosting a nasazení
+- GitHub Pages. `.github/workflows/pages.yml` při každém pushi do `main` nebo do vývojové větve `ccr-1065f6ff-x6y4mz` zkopíruje soubory do větve `gh-pages` (aplikace je v `app/`). Platí poslední push z kterékoli větve.
+- Commit se značkou `[zaloha]` v popisu se jen nahraje a nenasadí. Slouží k zálohování rozdělané práce.
+- Běžný postup: testy, push, PR do `main` přes `gh api` (REST), sloučení. Pak ověřit, že živý `sw.js` má nový `CACHE_NAME` a všechny URL z precache vrací 200 se správným otiskem.
+
+### Testy
+- `node --test`.
+- Logické testy (asi 1760, kolem 13 minut): `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
+- Prohlížečové testy (94 souborů `tests/e2e-*`, Playwright s předinstalovaným Chromiem, celá sada kolem 50 minut).
+  - Nejvýš dva soubory souběžně, velký `e2e-nest` vždy samostatně.
+  - Celá sada se pouští jen před velkou změnou nebo změnou schématu.
+- SQL testy (42 souborů `tests/sql-*`) běží proti místnímu Postgres 16 na portu 5439.
+- Testy hledající v kódu čtou rozdělené soubory spojené (`tests/source-read.js`), dokumentaci přes `tests/docs-read.js`.
+
+### Obrázky
+- Ručně kreslený styl tvorů a předmětů. Většina vznikla přes ElevenLabs: každý obrázek jen jednou, prompt, flow a kredity se zapisují do `docs/obrazky/`.
+- Nově je k dispozici konektor Gemini-obrazky. Uživatel chce šetřit, proto se používá model Nano Banana 2 Lite (`gemini-3.1-flash-lite-image`) v 1K, asi 0,034 USD za obrázek.
+- Postup u tvora: nejdřív dospělý, pak fáze 1–4 podle maskota a dospělého, pak výrazy (zavřené oči, šťastný, smutný) jako úprava jen očí, aby seděly na pixel.
+
+## 3. Důležitá rozhodnutí
+
+- **Telefon na prvním místě.** Každé okno se vejde bez posouvání na 360×640 i 390×780, světle i tmavě. Hlídají to prohlížečové testy.
+- **Žádné ručně psané otázky ani ozdobné texty.** Všechno vzniká z dat. Kvalitu hlídají audity (zakrytí odpovědi, jednoznačnost, obrázky mimo téma).
+- **Texty česky, stručně a genderově neutrálně.** Žádný text nekončí třemi tečkami.
+- **Soukromí.** E-mail ani jiné osobní údaje nikdy nejdou externím službám. User-Agent pro Wikipedii a Commons je obecný.
+- **Spravedlnost mezi hráči.** Stejné otázky pro všechny díky semínku dne a zamrzlým otázkám. Server je zdroj pravdy pro vše soutěžní.
+- **`main` je vždy funkční záloha.** Velké změny jdou po otestovaných krocích. Body obnovy (hash commitu) se zapisují do `CLAUDE.md`. Historie vývojové větve se nepřepisuje.
+- **Malé soubory podle témat.** Velké soubory byly 7. 12. 2026 rozdělené a nové funkce dostávají vlastní modul.
+- **Tematický víkend každý víkend** (schéma 76, od 25. 12. 2026).
+  - Sudé víkendy mají téma jako dřív, liché dostávají téma z druhé poloviny kola.
+  - Stejné téma nikdy dva víkendy po sobě.
+  - Server pouští kvíz přes `weekend_quiz_day_ok()`.
+- **Databáze přes Supabase MCP** (od 19. 12. 2026). Aktualizace schématu spouští Claude, ale vždy až po ověření na zkušební databázi a se souhlasem uživatele. Spouští je před nasazením aplikace s novým `REQUIRED_SCHEMA`.
+- **Hnízdo nikoho netrestá.** Má toleranci, ochranu série a obranu proti odletu tvora. Pravidla jsou v `docs/sovicka/01-12-navrh.md`.
+
+## 4. Co je hotové
+
+Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Víkendový kvíz** (schéma 73), pak pestřejší druhy otázek:
+  - až 3 otázky na mapě a nejvýš 1 na pořadí;
+  - druhy podle tématu (u architektury sloh, architekt, kde leží, století);
+  - schéma 75, PR #378.
+- **Tematický víkend každý víkend** (schéma 76, PR #379, databáze aktualizovaná a ověřená). Nejbližší témata:
+
+  | Pátek | Téma |
+  | --- | --- |
+  | 25. 12. | fyzika (vesmír) |
+  | 1. 1. | geologie (nerosty) |
+  | 8. 1. | literatura (díla) |
+  | 15. 1. | sport (kluby) |
+  | 22. 1. | vlajky |
+  | 29. 1. | historie (panovníci) |
+  | 5. 2. | chemie (prvky) |
+  | 12. 2. | zeměpis (státy) |
+
+- Balíčky za ligu Platina a Diamant a levnější balíčky s menšími šancemi.
+- Sázka o peříčka (5, 10, 25, 50) ve výzvě (schéma 75).
+- Popisek barevných kuliček u tvora („Barví do …“, „Postrčí … formu“, „Tohoto tvora nebarví“).
+- Karta v záložce potřeby se vejde i s dlouhým názvem a popiskem (Kaštanová kulička). Test běží na 360×640, 390×780 a 412×915.
+- Stavba hnízd za polovinu (schéma 74), karta v dospělosti od Mudrlanta, vejce bez nemoci, mezipaměť obrázků.
+- Tajemná otázka s dějem a postavami, bez otázky „Žije ještě?“ u dávných osobností.
+- Stabilnější testy alba a hlasování v turnaji (měřily o snímek dřív, chyba nebyla v aplikaci).
+
+Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pádů nesouvisejících se změnou, všechny vyřešené.
+- `e2e-nest`: samostatně prošel 75/75.
+- Album a turnaj: opravené testy, 28/28 a 47/47.
+
+## 5. Co je rozpracované
+
+- **Krtník (nový tvor) přes Gemini.** Proběhla zkouška konzistence, výsledky jsou v `docs/obrazky/72-krtnik-gemini.md`.
+  - Pět návrhů je v `branding/navrhy-gemini/` (předloha dospělého, fáze 1–3, dva výrazy). Hra je zatím nepoužívá.
+  - Lite model drží podobu dobře. U mláďat je potřeba věta „clearly a baby, symmetric, no tail“, jinak fáze 3 vypadá skoro dospěle.
+  - Celá sada (asi 30 obrázků, asi 1–1,30 USD) se dělá **až na pokyn uživatele**.
+- **Batch v Gemini-obrazky.** Uživatel ho přidal do konektoru, ale tahle relace vidí jen `generate_image` a `list_image_models`. Konektor je potřeba znovu připojit v nastavení claude.ai, případně batch zkusit až v nové relaci.
+  - Nově jsou dostupné modely Nano Banana 2.1 (`gemini-nano-banana-2.1`) a Nano Banana 3 (`gemini-nano-banana-3`).
+- **Vývojová větev** má proti `main` navíc jen zálohovací commit s pravidlem o Supabase v `CLAUDE.md` a tento soubor. Rozdělaný kód nikde není.
+
+## 6. Co dál
+
+1. **Neděle 20. 12. 2026: nové hry.** Až uživatel napíše, poslat podrobný český dotazník k Vahám. Po odpovědích je postavit jako nový režim (vlastní modul, nejspíš nové schéma kvůli pořadí).
+   - **Váhy:** na jedné misce je cíl (třeba počet obyvatel Německa), hráč skládá věci z dat co nejblíž, ale bez přetažení. Funguje to se vším, co má číslo.
+   - Další hry v pořadí podle uživatele, ke každé zvlášť dotazník až po dokončení předchozí:
+     1. **Hádej, co jsem** a **Hádej, kde jsem** (společně). U první hráč hádá věc otázkami jedním slovem. U druhé hádá jen známá místa, vidí blízkost a směr až po několika neúspěšných tipech.
+     2. **Mezi:** jmenovat něco mezi dvěma hodnotami, rozmezí se zužuje.
+     3. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
+     4. **Spojka:** tři slova a jedno, které je spojí.
+     5. **Skrývačka** zůstává v záloze.
+2. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.
+3. **Volitelné, jen na pokyn uživatele:**
+   - druhy otázek pro víkend sport a kluby (15. 1.);
+   - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno);
+   - celá sada obrázků krtníka.
+4. **Odložené úpravy** v `docs/ODLOZENE.md`:
+   - otázka Mudrlanta v Dobývání s popovým albem mezi vážnou hudbou;
+   - bod o testu `e2e-conquest`. Ten 19. 12. prošel 51/51, takže je nejspíš vyřízený a jde smazat.
+
+## 7. Provozní poznámky
+
+- Vyvíjí se jen ve větvi `ccr-1065f6ff-x6y4mz`. Commity česky s řádky `Co-Authored-By` a `Claude-Session`.
+- Cloudový kontejner se může kdykoli vyměnit. Rozdělanou práci je potřeba commitovat se značkou `[zaloha]` a nahrávat aspoň každou hodinu a před dlouhými testy. `git stash` ani worktree se nepoužívají.
+- GitHub funguje jen přes `gh api` (REST), síť občas vypadává, push a fetch se opakují ve smyčce.
+- Zkušební Postgres pro SQL testy: data v `/var/lib/postgresql/mudr5439`, start přes `pg_ctl` s `-p 5439 -k /tmp`.
+- Naplánovaná pětihodinová kontrola (`trig_01TTAoFg6G7qmYsozsgUmWaf`) hlídá práci přerušenou limitem. Nikdy ji neměnit a nezakládat další naplánované úlohy.
+- S uživatelem se mluví vždy česky.

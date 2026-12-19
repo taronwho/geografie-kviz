@@ -100,14 +100,14 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
-    // Všech 29 hotových druhů s vlastními obrázky (15 sov, ledňáček, 11 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel
-    // 5 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív Novoroční želvička před dodáním obrázků) by tu chyběl
+    // Všech 32 hotových druhů s vlastními obrázky (15 sov, ledňáček, 14 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel
+    // 6 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív Novoroční želvička před dodáním obrázků) by tu chyběl
     // a hra by kreslila ten zástupný. Druh s ready: false (tukan a plameňák do 28. 12. 2026, docs/OBRAZKY.md oddíl 59) obrázky ještě nemá
     // a nevylíhne se; až je dostane, smaže se ready: false a test je vyžaduje.
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
-    assert.deepEqual(WINGLESS, ['axolotl', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
+    assert.deepEqual(WINGLESS, ['axolotl', 'krtnik', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
@@ -286,6 +286,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // celkem asi 20,6 MiB. Do mezipaměti se při instalaci neukládá, hráč stahuje jen obrázky svého tvora; menší WebP by zhoršily těla tvorů.
     // Tukan a plameňák (oddíl 59, po 28. 12. 2026) přidají asi 0,9 MiB, pak je potřeba strop znovu posoudit.
     // 23 MiB: od 14. 12. 2026 prázdná místa a šest etap stavby pro lípu i skálu (oddíl 71, asi 0,85 MiB), celkem asi 22,1 MiB
+    // Krtník (oddíl 73, 19. 12. 2026, bez křídel) přidal asi 0,4 MiB, celkem asi 22,5 MiB; tukan a plameňák se už nevejdou, strop znovu posoudit
     assert.ok(total < 23 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);

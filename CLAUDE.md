@@ -5,6 +5,10 @@
 ## Komunikace
 - S uživatelem se mluví vždy česky (odpovědi, shrnutí, otázky i dotazníky).
 
+## Svolení k nasazování
+- Od 19. 12. 2026 má Claude svolení uživatele nahrávat a nasazovat bez ptaní: každá požadovaná úprava aplikace musí skončit funkční v živé aplikaci.
+- Pracuje se ve vývojové větvi `ccr-1065f6ff-x6y4mz` (z ní nasazuje `pages.yml`), i když relace dostane přidělenou jinou větev. Po testech push, PR do `main`, sloučení a ověření živého service workeru podle bodu 5 níž.
+
 ## Texty a vzhled
 - Texty česky, stručně a genderově neutrálně. Žádný text nekončí „…“ ani třemi tečkami.
 - Přísné CSP: žádné inline `style="..."` v HTML řetězcích, dynamické hodnoty přes `style.setProperty`.
@@ -14,6 +18,8 @@
 ## Obrázky
 - Obrázky z ElevenLabs stojí kredity: každý se generuje jen jednou, nikdy se neopakuje. Prompt, flow a kredity se zapíšou do souboru oddílu v `docs/obrazky/`.
 - E-mail ani jiné osobní údaje uživatele nikdy neposílej externím službám.
+- Zdroj obrázků se volí podle kreditů: před dávkou zkontroluj zůstatek (ElevenLabs `account_get_usage`) a vezmi levnější cestu, na kterou kredity stačí. Primárně Gemini-obrazky, model Nano Banana 2 Lite (`lite`) v 1K.
+- Když je potřeba víc obrázků naráz (nový tvor, sada předmětů), v Gemini se primárně používá batch (`submit_image_batch`, výsledky přes `get_image_batch`): stojí polovinu, Lite asi 0,017 $ za obrázek, výsledek do 24 h. Batch nebere přiložené obrázky, takže to, co potřebuje předlohu (fáze tvora podle maskota a dospělého, výrazy jako úprava těla), jde přes `generate_image`. Dávkuj vše, co jde popsat jen textem, a obrázky s předlohou dělej jednotlivě.
 
 ## Souběžná práce agentů (bez konfliktů)
 1. **Slučovat hned a po malých kouscích.** Hotová práce se hned sloučí do vývojové větve a nahraje. Další agent začíná z aktuálního stavu.
@@ -49,6 +55,7 @@ Body obnovy:
 - `77fa5d6` (16. 12. 2026): nasazený Víkendový kvíz, stav před schématem 74 (stavba hnízd za polovinu; schéma 73, PR #371, živě `mudrlant-77fa5d6`).
 - `3c32141` (18. 12. 2026): nasazené balíčky za Platinu a Diamant a popisek barevných kuliček, stav před schématem 75 (sázka o peříčka ve výzvě; schéma 74, PR #374, živě `mudrlant-1e80f23`).
 - `035ca35` (19. 12. 2026): nasazený pestřejší Víkendový kvíz, stav před schématem 76 (tematický víkend každý víkend; schéma 75, PR #378, živě `mudrlant-bf7a3a6`).
+- `6e731bd4` (19. 12. 2026): nasazený stav před schématem 77 (legendární tvor krtník; schéma 76, PR #379, živě `mudrlant-12ed8b7`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
@@ -59,9 +66,10 @@ Body obnovy:
 - **Záloha rozdělané práce (povinně):** cloudový kontejner se může kdykoli vyměnit a nenahraná práce zmizí (15. 12. 2026 se tak ztratil celý rozpracovaný Víkendový kvíz). Rozdělanou práci proto commituj po malých krocích a nahrávej do vývojové větve aspoň každou hodinu práce a vždy před dlouhými testy: commit se značkou `[zaloha]` v popisu (např. `[zaloha] Víkendový kvíz: server a testy`) `pages.yml` nenasadí. Nasazení pak dělá až běžný commit bez značky (nebo PR do `main`) po úspěšných testech. Odložené změny (`git stash`) nepřežijí, místo nich zálohovací commit.
 
 ## Databáze
-- `supabase/schema.sql` se spouští vždy celý (uživatel ho pouští ručně v Supabase). Nové věci jako nové číslované bloky na konci.
+- `supabase/schema.sql` se spouští vždy celý. Nové věci jako nové číslované bloky na konci.
 - `schema.sql` má přes 1 MB a SQL Editor v Supabase ho celý nepřijme („Query is too large“). Ke každé nové verzi proto přidej `supabase/aktualizace-<stará>-na-<nová>.sql` se změnami oproti předchozí verzi (nové bloky a změněná místa výš v souboru) a ověř na zkušební databázi, že starší schéma + aktualizace dá totéž co celý `schema.sql`.
 - `schema_version()` v SQL a `REQUIRED_SCHEMA` v `app.js` se zvyšují společně.
+- Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026 se souhlasem uživatele: nejdřív ji ověří na zkušební databázi, před spuštěním se uživatele vždy zeptá, spustí ji před nasazením aplikace s novým `REQUIRED_SCHEMA` a po spuštění zkontroluje `schema_version()` na serveru. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
 
 ## Git
 - Commity česky, zakončené řádky `Co-Authored-By` a `Claude-Session`, které určuje aktuální relace.

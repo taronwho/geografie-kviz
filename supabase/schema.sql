@@ -12009,7 +12009,8 @@ language sql immutable set search_path = public as $$
                 ('slepice', 'super', 70, 'super', '[]', false, false), ('pstros', 'super', 70, 'super', '[]', false, false),
                 ('ptakopysk', 'super', 70, 'super', '[]', false, false), ('hyl', 'super', 22, 'super', '[]', true, false),
                 ('zelvicka', 'super', 70, 'super', '[]', true, false), ('noh', 'super', 70, 'super', '["bourkova"]', false, true),
-                ('hipogryf', 'super', 70, 'super', '["jezdec"]', false, true)) as s (id, tier, adult, pal, extra, season, legend)),
+                ('hipogryf', 'super', 70, 'super', '["jezdec"]', false, true), ('krtnik', 'super', 70, 'super', '["voskova"]', false, true))
+                as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
             "velke-kropenate": {"tier": "vzacne"}, "ovalne-pruhovane": {"tier": "vzacne"}, "ovalne-mramorovane": {"tier": "vzacne"},
@@ -12019,7 +12020,8 @@ language sql immutable set search_path = public as $$
             "obri": {"tier": "super", "sp": "pstros"}, "ricni": {"tier": "super", "sp": "ptakopysk"},
             "vanocni": {"tier": "super", "sp": "hyl", "season": true}, "velikonocni": {"tier": "super", "sp": "slepice", "season": true},
             "halloweenske": {"tier": "super", "sp": "dracek", "season": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
-            "balvanove": {"tier": "super", "sp": "noh", "legend": true}, "perite": {"tier": "super", "sp": "hipogryf", "legend": true}}'::jsonb,
+            "balvanove": {"tier": "super", "sp": "noh", "legend": true}, "perite": {"tier": "super", "sp": "hipogryf", "legend": true},
+            "hrbolate": {"tier": "super", "sp": "krtnik", "legend": true}}'::jsonb,
         'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
         'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
             "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
@@ -15106,6 +15108,12 @@ $$;
 revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_friday(), public.weekend_quiz_board_friday(date) from public, anon, authenticated;
 -- ===== 76: Tematický víkend každý víkend — KONEC BLOKU =====
 
+-- ===== 77: Legendární tvor krtník (docs/sovicka/28-legendarni-tvorove.md) — ZAČÁTEK BLOKU =====
+-- Třetí legendární tvor krtník (z románu Borise Viana Červená tráva) z Hrbolatého vejce, výjimečný vzor Vosková. Katalog Hnízda pro
+-- kontrolu obsahu od správce (nest_admin_catalog výš, blok 60) ho zná, takže ho Mudrlant může dát v dárku i vystavit na Burze. Jiná
+-- data ani funkce se nemění. Jde spustit opakovaně.
+-- ===== 77: Legendární tvor krtník — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -15148,7 +15156,8 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- 75: sázka o peříčka ve výzvě (challenges.stake_unit = 'f', 5/10/25/50; challenge_offer_stake_f, stake_f_held, stake_f_void,
 --     stake_f_available; nest_market_wallet odečte peříčka v sázkách; challenge_stakes má limit_f, stake_stats balance_f).
 -- 76: tematický víkend každý víkend od 25. 12. 2026 (weekend_quiz_day_ok; weekend_quiz_friday a weekend_quiz_board_friday ho používají).
+-- 77: legendární tvor krtník z Hrbolatého vejce se vzorem Vosková v katalogu Hnízda (nest_admin_catalog).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 76 $$;
+language sql immutable as $$ select 77 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

@@ -34,7 +34,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [26. Úroveň moudrosti dospělých v Sovím lese (6. 12. 2026)](sovicka/26-moudrost.md)
 - [26. Proměna do další fáze a nádechy barev od mláděte (1. 12. 2026)](sovicka/26-promena.md)
 - [27. Barevné formy sov a Měsíční sova (1. 12. 2026)](sovicka/27-barevne-formy-sov.md)
-- [28. Legendární tvorové: pták Noh a hipogryf (1. 12. 2026)](sovicka/28-legendarni-tvorove.md)
+- [28. Legendární tvorové: pták Noh, hipogryf a krtník (1. 12. 2026, krtník 19. 12. 2026)](sovicka/28-legendarni-tvorove.md)
 - [29. Noví skuteční ptáci ze vzácných vajec (1. 12. 2026)](sovicka/29-novi-ptaci.md)
 - [30. Karty vzácných vajec a karty fází (1. 12. 2026)](sovicka/30-karty-vajec-a-fazi.md)
 - [31. Profil tvora a nové okno Víc (2. 12. 2026)](sovicka/31-profil-tvora.md)

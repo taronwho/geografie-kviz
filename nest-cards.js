@@ -532,7 +532,7 @@
         return out;
     };
     // ----- Karty vajec a fází (oddíl 30) -----
-    // Vzácnost vejce pro tabulku šancí: vzácné vejce jako vzácná sova, super vejce jako super tvor, legendární vejce (pták Noh, hipogryf)
+    // Vzácnost vejce pro tabulku šancí: vzácné vejce jako vzácná sova, super vejce jako super tvor, legendární vejce (pták Noh, hipogryf, krtník)
     // jako super tvor ve vzácné barvě
     const eggClass = (eggTier, legend = false) => (eggTier !== 'super' ? 'sovaVzacna' : legend ? 'barva' : 'super');
     const EGG_CLASS_NAME = { sovaVzacna: 'Vzácné vejce', super: 'Super vzácné vejce', barva: 'Legendární vejce' };
