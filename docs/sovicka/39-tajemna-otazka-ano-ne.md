@@ -35,3 +35,17 @@ v nápovědě číslo dva. Ta otázka ‚starší než 2000‘ tím ztrácí smy
   s možnostmi jako ve hře, všechny položky, které tajemná otázka může vybrat, a položky s úvodem z Wikipedie: žádný výrok ano/ne
   zodpovězený stejnou ani dřívější nápovědou; zamrzlé otázky 24. 11. až 8. 12. v `tests/mystery-frozen-rounds.json` dávají přesně
   stejné nápovědy jako před změnou).
+
+### Doba místo „Žije ještě?“ u dávných osobností (19. 12. 2026, platí od 20. 12.)
+
+Hlášení hráče k Tajemné otázce dne 19. 12. 2026 (Historie, „Hledáme: faraon“): 2. nápověda „Ano, nebo ne · Žije ještě? Ne“. „Zrovna
+u faraona je jasné, že už nežije.“
+
+- **Pravidlo od 20. 12. 2026** (`PERSON_ERA_FROM`; dřívější dny zůstávají, jak byly): u osobnosti, která by dnes nemohla žít (narozená
+  před víc než 110 lety), přijde místo „Žije ještě?“ doba: „Pochází z doby před víc než 3 000 lety?“. Doba sahá od narození do smrti (bez
+  data smrti 60 let), hranice je kulatá a nejbližší (100, 200, 500, 1 000, 2 000, 3 000, 4 000 let) a nesmí ležet uvnitř života. Tak se
+  liší i faraoni mezi sebou (Tutanchamon ano, Kleopatra ne).
+- Když doba vyjde těsně u hranice, zůstane „Žije ještě?“ jen u osobnosti z posledních 200 let (malíř nebo herec z 19. století může
+  hráči připadat současný), u starší se otázka ano/ne o čase vynechá.
+- Osobnosti zemřelé v posledních 110 letech mají „Žije ještě? Ne“ dál: z druhu odpověď jasná není. Nová otázka se řadí jako ostatní
+  otázky na stáří, tedy před dobu, rok narození a další údaje o čase.
