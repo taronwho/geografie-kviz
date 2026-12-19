@@ -89,6 +89,10 @@ test('SQL: Víkendový kvíz', { skip: !available && 'PostgreSQL není dostupný
         assert.equal(mismatches, 0);
         assert.equal(server.get('2026-12-18T16:59:00Z'), '-');
         assert.equal(server.get('2026-12-18T17:00:00Z'), FRIDAY);
+        // Od 25. 12. 2026 každý víkend (blok 76), dřív jen sudé
+        assert.equal(server.get('2026-12-26T12:00:00.000Z'), '2026-12-25');
+        assert.equal(server.get('2027-01-09T12:00:00.000Z'), '2027-01-08');
+        assert.equal(server.get('2026-12-12T12:00:00.000Z'), '-');
         assert.equal(server.get('2027-06-25T16:00:00Z'), WQ.active(new Date('2027-06-25T16:00:00Z')) ? '2027-06-25' : '-', 'letní čas');
     });
 
@@ -99,12 +103,12 @@ test('SQL: Víkendový kvíz', { skip: !available && 'PostgreSQL není dostupný
         denied(as(A, `insert into weekend_quiz_results (user_id, friday, answered, correct, score, bitmap, finished_at) values ('${A}', '${FRIDAY}', 10, 10, 40, 1023, now());`), /permission denied/);
         denied(as(A, `update weekend_quiz_results set score = 40;`), /permission denied/);
         denied(as(A, `delete from weekend_quiz_results;`), /permission denied/);
-        for (const sql of ['select weekend_quiz_friday();', `select * from weekend_quiz_counted('${FRIDAY}');`, `select weekend_quiz_board_friday('${FRIDAY}');`]) denied(as(A, sql), /permission denied/, sql);
+        for (const sql of ['select weekend_quiz_friday();', `select * from weekend_quiz_counted('${FRIDAY}');`, `select weekend_quiz_board_friday('${FRIDAY}');`, `select weekend_quiz_day_ok('${FRIDAY}');`]) denied(as(A, sql), /permission denied/, sql);
         denied(as(null, 'select weekend_quiz_start();'), /Přihlas se/);
     });
 
     await t.test('mimo víkend s kvízem: stav bez víkendu, začít nejde', () => {
-        for (const now of ['2026-12-18T16:30:00Z', '2026-12-16T12:00:00Z', '2026-12-26T12:00:00Z', '2026-12-05T12:00:00Z']) {
+        for (const now of ['2026-12-18T16:30:00Z', '2026-12-16T12:00:00Z', '2026-12-12T12:00:00Z', '2026-12-05T12:00:00Z']) {
             const state = json(as(A, 'select weekend_quiz_state();', now));
             assert.equal(state.friday, null, now);
             assert.equal(state.started, false);
@@ -191,7 +195,9 @@ test('SQL: Víkendový kvíz', { skip: !available && 'PostgreSQL není dostupný
         assert.equal(json(as(B, `select question_snapshot_claim('${seed}', '{"topic":"architektura","id":"Q2"}'::jsonb);`)).id, 'Q1', 'platí první uložená');
         denied(as(A, `select question_snapshot_claim('${WQ.questionSeed('2027-01-01', 0)}', ${data});`), /jen za dnešek/, 'budoucí víkend');
         denied(as(A, `select question_snapshot_claim('${WQ.questionSeed(FRIDAY, 1)}', ${data});`, '2026-12-21T08:00:00Z'), /jen za dnešek/, 'pondělí po víkendu');
-        denied(as(A, `select question_snapshot_claim('${WQ.questionSeed('2026-12-25', 1)}', ${data});`, '2026-12-26T12:00:00Z'), /jen za dnešek/, 'víkend bez kvízu');
+        denied(as(A, `select question_snapshot_claim('${WQ.questionSeed('2026-12-11', 1)}', ${data});`, '2026-12-12T12:00:00Z'), /jen za dnešek/, 'víkend bez kvízu');
+        // Od 25. 12. 2026 je Víkendový kvíz každý víkend (blok 76): i lichý víkend 25.–27. 12. otázky uloží
+        assert.equal(json(as(A, `select question_snapshot_claim('${WQ.questionSeed('2026-12-25', 1)}', ${data});`, '2026-12-26T12:00:00Z')).id, 'Q1', 'lichý víkend od 25. 12.');
         const read = as(null, `select coalesce(json_agg(seed), '[]') from daily_snapshots_get(array['${seed}']);`, SAT, 'anon');
         assert.deepEqual(JSON.parse(last(ok(read))), [seed], 'host otázku víkendu přečte');
         // Ostatní denní módy dál jako dřív

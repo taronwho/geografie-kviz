@@ -54,10 +54,10 @@
         const weekend = Weekend.active(now);
         return weekend && weekend.friday >= FIRST && ORDER[weekend.topic] ? weekend : null;
     };
-    // Kolikátý tematický víkend svého tématu je pátek friday od FIRST (0 = první)
+    // Kolikátý tematický víkend svého tématu je pátek friday od FIRST (0 = první); od 25. 12. 2026 má téma každý víkend (weekend.js EVERY_FROM)
     const roundOf = (friday, topic = Weekend.topicOf(friday)) => {
         let count = 0;
-        for (let day = FIRST, guard = 0; day < friday && guard < 2000; day = addDays(day, 14), guard++) if (Weekend.topicOf(day) === topic) count += 1;
+        for (let day = FIRST, guard = 0; day < friday && guard < 4000; day = addDays(day, 7), guard++) if (Weekend.topicOf(day) === topic) count += 1;
         return count;
     };
     // Okruh (klíč kategorie) víkendu friday; known = počty známých položek podle kategorie (jen při výběru otázek): okruh, který jich

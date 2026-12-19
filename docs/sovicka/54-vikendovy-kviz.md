@@ -7,6 +7,12 @@ jeden pokus s pořadím hráčů, 10 otázek, XP za dohrání a bez chyby, něco
 - **Kdy**: o tematickém víkendu od pátku 18:00 do neděle 24:00 pražského času (stejné okno jako dvojnásobek XP), poprvé
   18.–20. 12. 2026 (Víkend architektury). Víkendy bez tématu a všední dny kvíz nemají; řádek na úvodu se pak neukáže
   (`MudrlantWeekendQuiz.active`).
+- **Každý víkend** (přání hráče 19. 12. 2026, blok 76, schéma 76): od pátku 25. 12. 2026 má téma každý víkend (`weekend.js
+  EVERY_FROM`), dřív jen každý druhý. Sudé víkendy zůstaly, jak byly ohlášené (1. 1. 2027 geologie, 15. 1. sport); lichý víkend
+  2s + 1 má téma o půl kola dál než sudý víkend 2s (25. 12. fyzika, 8. 1. literatura, 22. 1. vlajky), takže dva víkendy po sobě
+  nemají stejné téma a každé téma přijde zhruba po 15 a 17 týdnech. Okruh se proto střídá rychleji (`roundOf` počítá víkendy tématu
+  po týdnech). Server: `weekend_quiz_day_ok` (pátek od 18. 12. 2026, sudý víkend nebo od 25. 12. 2026 každý), podle něj
+  `weekend_quiz_friday` a `weekend_quiz_board_friday`.
 - **Okruh** (`weekend-quiz.js ORDER`): každé téma má pořadí okruhů (klíče kategorií z `topics/*.js`), u architektury hrady,
   mrakodrapy, architekti, mosty, stavby. Kolikátý víkend svého tématu to od 18. 12. 2026 je (`roundOf`), ten okruh v pořadí, pak
   znovu od začátku. Každý okruh má v datech aspoň 30 známých položek (hlídá test); okruh, který by se zmenšil pod 10 známých

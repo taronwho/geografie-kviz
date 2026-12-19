@@ -21,7 +21,10 @@ test('běží jen o tematickém víkendu od pátku 18:00 do neděle 24:00 pražs
     assert.equal(friday.topic, 'architektura');
     assert.equal(W.active(at('2026-12-20T22:59:00Z')).friday, '2026-12-18', 'neděle 23:59');
     assert.equal(W.active(at('2026-12-20T23:00:00Z')), null, 'pondělí 0:00 už ne');
-    assert.equal(W.active(at('2026-12-26T12:00:00Z')), null, 'víkend bez tématu');
+    assert.equal(W.active(at('2026-12-12T12:00:00Z')), null, 'lichý víkend před 25. 12. 2026 bez tématu');
+    // Od 25. 12. 2026 má téma každý víkend (weekend.js EVERY_FROM), Víkendový kvíz běží každý víkend
+    assert.equal(W.active(at('2026-12-26T12:00:00Z')).topic, 'fyzika', 'lichý víkend od 25. 12. 2026 s tématem');
+    assert.equal(W.active(at('2027-01-09T12:00:00Z')).topic, 'literatura');
     assert.equal(W.active(at('2026-12-05T12:00:00Z')), null, 'tematický víkend před prvním Víkendovým kvízem');
     assert.equal(W.active(at('2027-01-02T12:00:00Z')).topic, 'geologie');
     assert.equal(W.active(at('2026-12-16T12:00:00Z')), null, 'všední den');
@@ -30,8 +33,8 @@ test('běží jen o tematickém víkendu od pátku 18:00 do neděle 24:00 pražs
 test('okruhy: každé téma víkendu má pořadí okruhů, všechny existují v tématu a mají aspoň 30 známých položek', () => {
     const topics = new Set();
     for (let i = 0; i < 80; i++) {
-        const friday = new Date(Date.parse(`${W.FIRST}T12:00:00Z`) + i * 14 * 864e5).toISOString().slice(0, 10);
-        topics.add(Weekend.topicOf(friday));
+        const friday = new Date(Date.parse(`${W.FIRST}T12:00:00Z`) + i * 7 * 864e5).toISOString().slice(0, 10);
+        if (Weekend.topicOf(friday)) topics.add(Weekend.topicOf(friday));
     }
     for (const topic of topics) assert.ok(W.ORDER[topic], `téma ${topic} má okruhy`);
     for (const [topic, order] of Object.entries(W.ORDER)) {
@@ -47,11 +50,11 @@ test('okruhy: každé téma víkendu má pořadí okruhů, všechny existují v 
 
 test('okruh se o víkendech stejného tématu střídá: architektura hrady, mrakodrapy, architekti, mosty, stavby a znovu hrady', () => {
     const fridays = [];
-    for (let i = 0; fridays.length < 6 && i < 400; i++) {
-        const friday = new Date(Date.parse(`${W.FIRST}T12:00:00Z`) + i * 14 * 864e5).toISOString().slice(0, 10);
+    for (let i = 0; fridays.length < 6 && i < 800; i++) {
+        const friday = new Date(Date.parse(`${W.FIRST}T12:00:00Z`) + i * 7 * 864e5).toISOString().slice(0, 10);
         if (Weekend.topicOf(friday) === 'architektura') fridays.push(friday);
     }
-    assert.equal(fridays[0], '2026-12-18');
+    assert.deepEqual(fridays.slice(0, 3), ['2026-12-18', '2027-03-19', '2027-07-02'], 'od 25. 12. 2026 téma každý víkend, architektura zhruba po 15 týdnech');
     assert.deepEqual(fridays.map(friday => W.okruhOf(friday, 'architektura')), ['hrady', 'mrakodrapy', 'architekti', 'mosty', 'stavby', 'hrady']);
     assert.deepEqual(fridays.map(friday => W.roundOf(friday, 'architektura')), [0, 1, 2, 3, 4, 5]);
     assert.equal(W.okruhOf('2026-12-18', 'architektura', { hrady: 5, mrakodrapy: 40 }), 'mrakodrapy', 'malý okruh se přeskočí');
@@ -133,7 +136,7 @@ test('druhy otázek na skutečných datech: hrady 2029, mrakodrapy 2027 a nerost
     const Numeric = require('../numeric-questions.js');
     const countries = JSON.parse(read('data/countries.json')).countries;
     core.setCountries(countries);
-    for (const [friday, okruh, least] of [['2029-12-14', 'hrady', 5], ['2027-07-02', 'mrakodrapy', 5], ['2027-01-01', 'nerosty', 4]]) {
+    for (const [friday, okruh, least] of [['2028-06-09', 'hrady', 5], ['2027-03-19', 'mrakodrapy', 5], ['2027-01-01', 'nerosty', 4]]) {
         const topicId = Weekend.topicOf(friday);
         const topic = topicOf(topicId);
         const items = dataOf(topicId).items;

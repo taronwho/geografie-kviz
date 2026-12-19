@@ -251,9 +251,9 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
     });
 
     // Hlášení hráče 19. 12. 2026: Hrady a zámky byly skoro jen „Který hrad to je?“ a sloh. Od 25. 12. dostane každá otázka druh
-    // (weekend-quiz.js kindsFor): Víkend architektury 2.–4. 7. 2027 (Mrakodrapy) má otázky na mapě, Seřaď, sloh, stát i název
-    await t.test('od 25. 12. pestré druhy otázek: na mapě, Seřaď, sloh, stát i název (Mrakodrapy 2. 7. 2027)', async () => {
-        const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 }, now: '2027-07-03T09:00:00Z', real: ['/data/countries.json'] });
+    // (weekend-quiz.js kindsFor): Víkend architektury 19.–21. 3. 2027 (Mrakodrapy) má otázky na mapě, Seřaď, sloh, stát i název
+    await t.test('od 25. 12. pestré druhy otázek: na mapě, Seřaď, sloh, stát i název (Mrakodrapy 19. 3. 2027)', async () => {
+        const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 }, now: '2027-03-20T09:00:00Z', real: ['/data/countries.json'] });
         assert.match(await compact(tab, '#weekend-quiz-card'), /Víkendový kvíz Mrakodrapy/);
         await tab.click('#weekend-quiz-card');
         await tab.waitForSelector('#weekend-intro');
@@ -303,7 +303,7 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         assert.equal(new Set(seen).size, 10, 'žádná otázka se neopakuje');
         await tab.waitForSelector('#weekend-result');
         const store = await weekendStore(tab);
-        assert.equal(store.days['2027-07-02'].done, true);
+        assert.equal(store.days['2027-03-19'].done, true);
         assert.equal(store.attempt.results.length, 10);
         assert.ok(store.attempt.results.every(row => row.points >= 0 && row.points <= 4 && row.correct === row.points > 0));
         assert.ok(store.attempt.plan.every(entry => entry && entry.topic === 'architektura'));
@@ -381,7 +381,7 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
     });
 
     await t.test('mimo víkend s kvízem řádek není (všední den i pátek před 18:00)', async () => {
-        for (const now of ['2026-12-16T10:00:00Z', '2026-12-18T16:00:00Z', '2026-12-26T10:00:00Z']) {
+        for (const now of ['2026-12-16T10:00:00Z', '2026-12-18T16:00:00Z', '2026-12-12T10:00:00Z']) {
             const { context, tab, log } = await setup(browser, {}, { now, wait: '[data-special-tile]' });
             assert.equal(await tab.$('#weekend-quiz-card'), null, now);
             // V pátek před 18:00 zůstává pruh tematického víkendu („dnes od 18:00“), řádek kvízu ho zastoupí až od začátku víkendu
