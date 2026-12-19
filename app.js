@@ -10476,6 +10476,10 @@
                     ${active && id === 'player' ? opponentSearch() : ''}
                 </div>`;
         };
+        // Rozbalená sázka (soupeř je už vybraný): volba Koho vyzvat se sbalí do jednoho řádku se soupeřem a na nízkém displeji (360×640)
+        // i Téma, Počet otázek a Nastavení do řádku Téma a nastavení, ať se okno vejde bez posouvání (přání hráče 19. 12. 2026);
+        // klepnutí na sbalený řádek sázku sbalí a vše zase ukáže
+        const whoFolded = () => draft.open === 'stake' && betPickerShown(draft);
         // Souhrnný řádek, který se klepnutím rozbalí
         const accordion = (id, icon, label, summary, body) => {
             const open = draft.open === id;
@@ -10516,13 +10520,25 @@
         };
         const draw = () => showDialog('Nová výzva', `
             <div class="flex flex-col gap-2.5 short:gap-1.5">
-                ${draft.group ? `<div data-ch-group class="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm ring-2 ring-brand-600 dark:bg-slate-800"><span aria-hidden="true" class="text-2xl">${escapeHtml(draft.group.icon)}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Výzva skupině</span><span class="block wrap-anywhere text-[14px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(draft.group.name)}</span></span></div>` : `
+                ${draft.group ? `<div data-ch-group class="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm ring-2 ring-brand-600 dark:bg-slate-800"><span aria-hidden="true" class="text-2xl">${escapeHtml(draft.group.icon)}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Výzva skupině</span><span class="block wrap-anywhere text-[14px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(draft.group.name)}</span></span></div>` : whoFolded() ? `
+                <button type="button" data-ch-open="who" data-ch-who-summary aria-expanded="false" class="flex w-full items-center gap-3 rounded-2xl bg-white px-3 py-2 text-left shadow-sm short:py-1.5 dark:bg-slate-800/70">
+                    ${avatarHtml(draft.opponent, 'h-7 w-7 text-sm')}
+                    <span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Koho vyzvat</span><span class="block wrap-anywhere text-[14px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(draft.opponent))}</span></span>
+                    <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
+                </button>` : `
                 <div role="radiogroup" aria-label="Koho vyzvat" class="flex flex-col gap-1.5 short:gap-1">
                     <p class="${LABEL} short:hidden">Koho vyzvat</p>
                     ${whoCard('player', 'user-round', 'Konkrétního hráče', 'Najdeš ho podle přezdívky')}
                     ${whoCard('random', 'shuffle', 'Náhodného hráče', 'Soupeře vybereme za tebe')}
                     ${whoCard('anyone', 'share-2', 'Kamaráda přes odkaz', 'Pošleš odkaz nebo kód komukoli')}
                 </div>`}
+                ${whoFolded() ? `
+                <button type="button" data-ch-open="game" data-ch-game-summary aria-expanded="false" class="hidden w-full items-center gap-3 rounded-2xl bg-white px-3 py-1.5 text-left shadow-sm short:flex dark:bg-slate-800/70">
+                    <i data-lucide="${challengeTopicIcon(topicValue())}" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
+                    <span class="min-w-0 flex-1"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Téma a nastavení</span><span class="block wrap-anywhere text-[14px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(`${topicSummary()} · ${draft.count} otázek · ${LEVEL_TIERS[draft.level].title}`)}</span></span>
+                    <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
+                </button>` : ''}
+                <div class="contents${whoFolded() ? ' short:hidden' : ''}">
                 ${accordion('topics', challengeTopicIcon(topicValue()), 'Téma', topicSummary(), topicBody())}
                 <div class="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-sm short:py-1.5 dark:bg-slate-800/70">
                     <i data-lucide="hash" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i>
@@ -10530,6 +10546,7 @@
                     <div class="grid grid-cols-3 gap-1">${Social.COUNTS.map(count => chip('data-ch-count', count, draft.count === count, `<span class="px-1.5 font-black">${count}</span>`)).join('')}</div>
                 </div>
                 ${accordion('settings', 'pencil', 'Nastavení', settingsSummary(), settingsBody())}
+                </div>
                 ${betPickerHtml(draft)}
                 <div class="sticky -bottom-5 -mx-5 mt-1 bg-slate-50/95 px-5 pb-5 pt-3 backdrop-blur short:pt-1.5 dark:bg-slate-900/95">
                     <button type="button" data-ch-create ${busy ? 'disabled' : ''} class="${PRIMARY_BUTTON} short:py-2.5">${uiArt('vyzva', 'h-7 w-7')} ${busy ? 'Zakládám…' : 'Vytvořit a hrát'}</button>

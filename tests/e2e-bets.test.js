@@ -244,6 +244,25 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
 };
 const waitForHome = (tab) => nav.waitForHome(tab);
 const compact = async (tab, selector) => ((await tab.textContent(selector)) || '').replace(/\s+/g, ' ').trim();
+// Rozbalená sázka v okně Nová výzva (přání hráče 19. 12. 2026): soupeř v jednom řádku místo tří voleb Koho vyzvat, na nízkém displeji
+// i Téma, Počet otázek a Nastavení v řádku Téma a nastavení; okno se vejde bez posouvání
+const foldedFits = async (tab, viewport) => {
+    assert.match(await compact(tab, '[data-ch-who-summary]'), /Koho vyzvat\s*Petr Svoboda$/);
+    assert.equal(await tab.locator('[data-ch-who="random"]').count(), 0, 'volby Koho vyzvat jsou sbalené');
+    const short = viewport.height <= 770;
+    assert.equal(await tab.isVisible('[data-ch-game-summary]'), short, 'Téma a nastavení v jednom řádku jen na nízkém displeji');
+    assert.equal(await tab.isVisible('[data-ch-count="5"]'), !short);
+    if (short) assert.match(await compact(tab, '[data-ch-game-summary]'), /^Téma a nastavení\s*Všechna témata · 10 otázek · Základní$/);
+    assert.ok(await overflow(tab) <= 0, `okno se sázkou se vejde bez posouvání (${viewport.width}×${viewport.height}): ${await overflow(tab)} px`);
+};
+// Klepnutí na sbalený řádek: sázka se sbalí (vklad zůstane) a volby se zase ukážou
+const unfold = async (tab, viewport, summary) => {
+    await tab.click(viewport.height <= 770 ? '[data-ch-game-summary]' : '[data-ch-who-summary]');
+    await tab.waitForSelector('[data-ch-who="random"]');
+    assert.equal(await tab.getAttribute('[data-ch-open="stake"]', 'aria-expanded'), 'false');
+    assert.match(await compact(tab, '[data-stake-summary]'), summary);
+    assert.ok(await tab.isVisible('[data-ch-count="5"]'));
+};
 const giveUp = async (tab) => {
     await tab.waitForSelector('[data-action="give-up"]', { timeout: 30000 });
     await tab.click('[data-action="give-up"]');
@@ -316,7 +335,8 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.match(await compact(tab, '[data-taunt-row]'), /„Připrav si peněženku!“/);
             assert.match(await compact(tab, '[data-stake-summary]'), /25 XP · „Připrav si peněženku!“/);
             await shot(tab, `vyzvat-${viewport.width}-${colorScheme}`);
-            // Rozbalená sázka se smí posunout (jako rozbalené Téma), tlačítko Vytvořit a hrát zůstává přilepené dole na očích
+            // Rozbalená sázka: soupeř v jednom řádku (na nízkém displeji i Téma a nastavení), okno se vejde bez posouvání
+            await foldedFits(tab, viewport);
             assert.ok(await tab.evaluate(() => { const r = document.querySelector('[data-ch-create]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'Vytvořit a hrát je vidět');
             // Pravidla a zpět: rozpracovaná výzva (hráč, sázka, hláška) zůstane
             await tab.click('[data-stake-help]');
@@ -330,6 +350,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.waitForSelector('[data-stake-card]');
             assert.match(await compact(tab, '[data-stake-summary]'), /25 XP · „Připrav si peněženku!“/);
             assert.match(await compact(tab, '#dialog-overlay'), /Petr Svoboda/);
+            await unfold(tab, viewport, /25 XP/);
             // Založení: sázka se nabídne hned (před první otázkou), pak se hraje
             await tab.click('[data-ch-count="5"]');
             await tab.click('[data-ch-create]');
@@ -482,6 +503,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.match(await compact(tab, '[data-stake-summary]'), /^25 peříček$/);
             assert.match(await compact(tab, '[data-stake-note]'), /bere peříčka soupeře.*do 14 dní/);
             await shot(tab, `vyzvat-pericka-${viewport.width}-${colorScheme}`);
+            await foldedFits(tab, viewport);
             assert.ok(await tab.evaluate(() => { const r = document.querySelector('[data-ch-create]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), 'Vytvořit a hrát je vidět');
             await tab.click('[data-stake-help]');
             await tab.waitForSelector('[data-bet-help-f]');
@@ -492,6 +514,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.click('[data-dialog-back]');
             await tab.waitForSelector('[data-stake-card]');
             assert.match(await compact(tab, '[data-stake-summary]'), /^25 peříček$/);
+            await unfold(tab, viewport, /^25 peříček$/);
             await tab.click('[data-ch-count="5"]');
             await tab.click('[data-ch-create]');
             await tab.waitForSelector('[data-action="give-up"]', { timeout: 30000 });
