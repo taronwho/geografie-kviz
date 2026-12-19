@@ -1,4 +1,4 @@
-## 28. Legendární tvorové: pták Noh a hipogryf (1. 12. 2026)
+## 28. Legendární tvorové: pták Noh, hipogryf a krtník (1. 12. 2026, krtník 19. 12. 2026)
 
 Přání hráče: dva nové super vzácné tvory, „hodně vzácné“. Postavené (`nest.js` `SPECIES.noh`, `SPECIES.hipogryf`, `SUPER_EGGS.balvanove`,
 `SUPER_EGGS.perite`, obrázky `docs/OBRAZKY.md` oddíl 56).
@@ -15,12 +15,13 @@ Přání hráče: dva nové super vzácné tvory, „hodně vzácné“. Postave
 - **Vejce**: **Balvanové vejce** (obří, kamenné, se zlatými žilkami; popis „Obří a těžké jako balvan, protkané zlatými žilkami.“,
   tón šedý) a **Peřité vejce** (stříbřité s malovanými peříčky; „Stříbřité, celé posázené jemnými peříčky.“, tón modrý). Popis jen
   o vejci, bez spoileru. Jako ostatní super vejce: nikdy nevychladne, sklad ho přijme i plný, vlastní skořápky na líhnutí.
-- **Vzácnost** (`legend: true`, `LEGEND_CHANCE` 0,06): legendární vejce padají ze stejných zdrojů jako ostatní super vejce (vzácné vejce
-  z her 1 : 6, Kvíz dne 1 : 200, série 100 a 365 dní, turnaj), ale `superPick` nejdřív losuje (ze semínka a klíče odměny, na všech
-  zařízeních stejně), jestli je vejce legendární: jen v 6 % super vajec, každé z obou tedy asi ve 3 % (ostatní celoroční super vejce
-  každé asi v 8,5 %), tedy asi třikrát vzácněji; z Kvízu dne zhruba jednou za 9 let hraní. Přednost chybějícímu tvorovi platí uvnitř
-  skupiny (legendární, nebo ostatní): legendární los se nikdy nepřeskočí kvůli chybějícímu běžnému super tvorovi a naopak. Tržnice ani
-  sváteční vejce je nedávají.
+- **Vzácnost** (`legend: true`, `LEGEND_CHANCE` od 19. 12. 2026 0,09, dřív 0,06 pro dvě vejce): legendární vejce padají ze stejných
+  zdrojů jako ostatní super vejce (vzácné vejce z her 1 : 6, Kvíz dne 1 : 200, série 100 a 365 dní, turnaj), ale `superPick` nejdřív
+  losuje (ze semínka a klíče odměny, na všech zařízeních stejně), jestli je vejce legendární: jen v 9 % super vajec, každé ze tří tedy
+  asi ve 3 % (ostatní celoroční super vejce každé asi v 8,3 %), tedy asi třikrát vzácněji; z Kvízu dne legendární vejce zhruba jednou
+  za 6 let hraní. Šance na každé legendární vejce se s krtníkem nezměnila (dřív 6 % / 2, teď 9 % / 3). Přednost chybějícímu tvorovi
+  platí uvnitř skupiny (legendární, nebo ostatní): legendární los se nikdy nepřeskočí kvůli chybějícímu běžnému super tvorovi
+  a naopak. Tržnice ani sváteční vejce je nedávají.
 - **Péče a hry**: hlášky při rozjaření (`PET_CALLS`: pták Noh „Krííí!“, „Šup do mraků!“, „Fíí-ú!“, „Mávnu a letím!“; hipogryf
   „Íhahá!“, „Klap-klap!“, „Krííí!“, „Cval do oblak!“), oblíbené věci (`FAVS`: pták Noh datle a míček z peří, hipogryf pampeliška
   a zvoneček, s fakty o datlích a o pastvě koní), talent strážce (`TALENTS`: pták Noh „Z dalekých ostrovů“ = datle a 3 peříčka,
@@ -35,3 +36,31 @@ Přání hráče: dva nové super vzácné tvory, „hodně vzácné“. Postave
 - **Velikost**: `icons/hnizdo` asi 19,0 MB (limit 20 MB beze změny); `icons/hnizdo/barvy` +700 souborů, asi 7,5 MiB, celkem asi
   48,6 MiB, limit testu `nest-barvy` zvýšený na 50 MiB (stejná sada jako u ostatních super tvorů, hráč stahuje jen svého tvora).
 - **Tip Mudrlanta**: Legendární vejce (kdo má Hnízdo, tvory nejmenuje).
+
+### Krtník (19. 12. 2026)
+
+Přání hráče: dodělat celého krtníka jako třetího legendárního tvora (obrázky `docs/OBRAZKY.md` oddíl 73, zkouška modelu oddíl 72).
+
+- **Krtník** (`krtnik`, „Krtník“, 4. pád „krtníka“, kód karty `KRT`): pohádkový tvor z románu Borise Viana Červená tráva (L'Herbe
+  rouge, 1950), ve francouzském originálu *ouapiti*. Zelený, s kulatými bodlinami (každá s kuličkou na konci), mátové bříško, hnědé
+  oči, bez uší a bez ocasu. Pohádkový (`kind: 'pohadka'`), mužský rod, **bez křídel** (`wings: false`, jako axolotl nebo ptakopysk:
+  žádné snímky protřepání), růst jako ostatní super tvorové (70 dní péče), bydlí v hnízdě, není sváteční. Fakt pro děti z knihy:
+  „Je zelený, má kulaté bodliny, a když ho hodíš do vody, udělá plop. Bydlí pod kamenem se čtvercovou dírkou a vyleze přesně na
+  čtvrté pípnutí. Ve skutečnosti nikdy nežil.“
+- **Hrbolaté vejce** (`SUPER_EGGS.hrbolate`, tón zelený, záře `#6fae5c`, `legend: true`): popis „Šedozelené s kulatými hrbolky
+  a čtvercovou dírkou.“ (jen o vejci, bez spoileru). Kniha vejce nepopisuje, proto je složené z toho, co o krtníkovi říká: kámen se
+  čtvercovou dírkou, pod kterým bydlí (mechový oblázek), bodliny, které teprve rostou (kulaté hrbolky), a louka z červené trávy
+  (stébla u spodku vejce). Skořápky na líhnutí `skorapka-hrbolate-*` vyřízl skript.
+- **Péče a hry**: hlášky (`PET_CALLS`) „Plop!“, „Tik-tak!“, „Přesně na čas!“, „Vrt-vrt!“; oblíbené věci (`FAVS`) žížalky a bubliny
+  s faktem o žížalách (provzdušňují a hnojí půdu); talent strážce (`TALENTS`) **Na čtvrté pípnutí**: „Vyleze zpod kamene přesně na
+  čas se žížalkami a 3 peříčky.“ (žížalky a 3 peříčka, rytmus jako ostatní).
+- **Barvy**: všechny běžné, vzácné a třpytivá přebarvením (`scripts/hnizdo-barvy.py krtnik`: zelené tělo a bodliny se přebarví,
+  hnědé oči a krémový okraj zůstanou; Mechová posunutá k modrozelené, ať se liší od Původní), nádechy od mláděte jako u ostatních
+  (300 souborů, asi 2,9 MiB). **Výjimečný vzor** jen pro krtníka (`tier: 'vzor'`, padá s třpytivou): **Vosková** (`voskova`)
+  podle květin z Vianovy louky „jako koule z voňavého vosku“: lesklý růžově červený vosk, krémové bříško, voskové perličky na
+  bodlinách; proměna „Je z něj Voskový krtník!“.
+- **Server** (schéma 77, `supabase/aktualizace-76-na-77.sql`): krtník a Hrbolaté vejce v katalogu `nest_admin_catalog()` (blok 60,
+  musí sedět s `nest.js`), aby ho Mudrlant mohl dát nebo vystavit; jinak se nic nemění (výměny a Burza ho berou jako ostatní super
+  tvory). Se starší databází ho Mudrlant nemůže dát ani vystavit, hra jinak funguje.
+- **Tip Mudrlanta** Legendární vejce mluví o třech vejcích (obří těžké jako balvan, stříbřité s peříčky, šedozelené s hrbolky)
+  a o šanci asi v jednom z jedenácti super vajec.

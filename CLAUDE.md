@@ -55,6 +55,7 @@ Body obnovy:
 - `77fa5d6` (16. 12. 2026): nasazený Víkendový kvíz, stav před schématem 74 (stavba hnízd za polovinu; schéma 73, PR #371, živě `mudrlant-77fa5d6`).
 - `3c32141` (18. 12. 2026): nasazené balíčky za Platinu a Diamant a popisek barevných kuliček, stav před schématem 75 (sázka o peříčka ve výzvě; schéma 74, PR #374, živě `mudrlant-1e80f23`).
 - `035ca35` (19. 12. 2026): nasazený pestřejší Víkendový kvíz, stav před schématem 76 (tematický víkend každý víkend; schéma 75, PR #378, živě `mudrlant-bf7a3a6`).
+- `6e731bd4` (19. 12. 2026): nasazený stav před schématem 77 (legendární tvor krtník; schéma 76, PR #379, živě `mudrlant-12ed8b7`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.

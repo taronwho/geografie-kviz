@@ -8,7 +8,7 @@ fáze; v albu leží karty jednoho tvora u sebe jako řada vývoje. (Logika `nes
 obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e2e-nest-karty.test.js`, `tests/e2e-nest-album.test.js`.)
 
 - **Karta vejce**: jakmile v hnízdě (v dubu, lípě, skále) nebo ve Vánočním krmítku leží vzácné nebo super vzácné vejce (i legendární
-  Balvanové a Peřité a vzácná vejce, ze kterých se líhnou ptáci), dostane kartu (`c.ke.e`) a ta se odhalí stejně jako karta tvora:
+  Balvanové, Peřité a Hrbolaté a vzácná vejce, ze kterých se líhnou ptáci), dostane kartu (`c.ke.e`) a ta se odhalí stejně jako karta tvora:
   přilétne rubem, třese se a září v barvě vzácnosti a otočí se (nadpis okna „Karta vzácného vejce“, nad kartou „Karta vejce: Modré
   vzácné vejce“). Běžná vejce kartu nedostávají, vejce ve skladu až v hnízdě. Po vylíhnutí karta zůstane jako památka: na kartě i v okně
   je „Vylíhl se z něj Uhlík.“, do vylíhnutí jen „Co se z něj vylíhne?“ a druh se neprozradí. Na kartě je jméno vejce, vzácnost vejce,

@@ -1,6 +1,6 @@
 ## 72. Hnízdo – krtník: zkouška Gemini Nano Banana 2 Lite (návrhy, 19. 12. 2026)
 
-**Stav: zkouška, do hry nezapojeno.** Správce přidal 19. 12. 2026 druhý zdroj obrázků, plugin **Gemini-obrazky** (Google Gemini API, platí se
+**Stav: zkouška; celý krtník je hotový a zapojený v oddílu 73 (19. 12. 2026), návrhy `krtnik-2`, `krtnik-3` a `krtnik-5-zavrene` šly do hry, `krtnik-1` a `krtnik-1-stastne` ne (fáze 1 je nová).** Správce přidal 19. 12. 2026 druhý zdroj obrázků, plugin **Gemini-obrazky** (Google Gemini API, platí se
 z kreditů správce v dolarech). Primárně se má používat model **Nano Banana 2 Lite** (`gemini-3.1-flash-lite-image`) v rozlišení **1K**,
 aby se šetřilo. První zkouška: nový tvor **krtník** (podle Vianovy Červené trávy, ve francouzském originálu ouapiti: zelený, s kulatými bodlinami). Předlohu dospělého
 dodal správce (`branding/navrhy-gemini/krtnik-5-predloha.jpg`, zmenšená na 1024 px). Úkol: na pár obrázcích ověřit, že s tímto modelem
