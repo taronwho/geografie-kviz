@@ -248,15 +248,41 @@
             const topic = Weekend.topicOf(a.day);
             if (!ctx.TOPIC_BY_ID[topic]) return { data: null, late: null };
             const topicCtx = ctx.ctxAsOf(await ctx.timed('temata', ctx.loadTopic(topic)), a.day);
+            const full = W.planFor(a.day, topic, topicCtx.items);
             const saved = a.plan[i];
             let item = saved && saved.topic === topic ? topicCtx.byId.get(saved.q) : null;
             if (!item) {
-                const entry = W.planFor(a.day, topic, topicCtx.items).plan[i];
+                const entry = full.plan[i];
                 item = entry ? topicCtx.byId.get(entry.q) : null;
             }
             if (!item) return { data: null, late: null };
-            const built = await ctx.timed('sestaveni', ctx.createRoundData(item, topicCtx, ctx.createSeededRandom(seed), { mode: 'vikend', stableChoices: true, day: a.day }));
+            const kind = kindAt(a.day, full, topicCtx, i);
+            // Seřaď: čtyři známé položky okruhu podle čísla z dat (u hradů rok vzniku); otázka patří položce slotu (je mezi čtyřmi)
+            const ordered = kind === 'order' ? orderRound(item, topicCtx, full.category, seed) : null;
+            const built = ordered || await ctx.timed('sestaveni', ctx.createRoundData(item, topicCtx, ctx.createSeededRandom(seed),
+                { mode: 'vikend', stableChoices: true, day: a.day, ...(kind === 'map' ? { map: true } : kind && kind !== 'order' ? { kind } : {}) }));
             return ctx.timed('ulozeni-otazky', ctx.settleSnapshot(seed, built));
+        };
+        // Druh otázky slotu i (weekend-quiz.js kindsFor): z toho, na co se jde zeptat u položek celého plánu víkendu (mapa, Seřaď, druhy
+        // tématu); u víkendů před W.VARIETY_FROM '' (jako dřív)
+        const orderPool = (topicCtx, category) => topicCtx.items.filter(other => other.c === category && other.k === 1 && !other.nq);
+        const orderFits = (item, topicCtx, pool) => Boolean(ctx.Numeric) && ctx.Numeric.specsFor(topicCtx.topic.id)
+            .some(spec => spec.order && ctx.Numeric.isEligible(spec, item) && pool.filter(other => ctx.Numeric.isEligible(spec, other)).length >= 4);
+        const kindOptions = (item, topicCtx, pool) => [
+            ...(ctx.MapQuestion && ctx.MapQuestion.candidate(item, topicCtx) ? ['map'] : []),
+            ...(orderFits(item, topicCtx, pool) ? ['order'] : []),
+            ...(topicCtx.topic.weekendKinds ? topicCtx.topic.weekendKinds(item, topicCtx) : [])
+        ];
+        const kindAt = (friday, full, topicCtx, i) => {
+            if (friday < W.VARIETY_FROM) return '';
+            const pool = orderPool(topicCtx, full.category);
+            return W.kindsFor(friday, full.plan.map(entry => { const one = topicCtx.byId.get(entry.q); return one ? kindOptions(one, topicCtx, pool) : []; }))[i] || '';
+        };
+        const orderRound = (item, topicCtx, category, seed) => {
+            if (!ctx.Numeric) return null;
+            const planned = ctx.Numeric.plan({ topic: topicCtx.topic, item, pool: orderPool(topicCtx, category), rng: ctx.createSeededRandom(`${seed}:cisla`), force: 'order' });
+            const data = planned && planned.ids.includes(item.q) ? ctx.Numeric.buildRound(planned, topicCtx) : null;
+            return data ? { ...data, id: item.q, title: item.t || item.n } : null;
         };
         // Další otázka se připraví dopředu, zatímco hráč odpovídá (stejný výběr i semínko jako po klepnutí, jen dřív)
         const prepare = (a, i) => {
