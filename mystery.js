@@ -665,13 +665,16 @@
         return best ? best.step : null;
     };
     const AGE_STEPS = [10, 20, 50, 100, 200, 500, 1000, 2000];
+    // Doba osobnosti (od PERSON_ERA_FROM) sahá i do starověku: faraoni od 3 000 let, stavitelé pyramid přes 4 000
+    const PERSON_STEPS = [100, 200, 500, 1000, 2000, 3000, 4000];
     const AGE_QUESTIONS = { made: (step) => `Je to starší než ${groupDigits(step)} let?`, event: (step) => `Stalo se to před víc než ${groupDigits(step)} lety?`,
-        found: (step) => `Je objev starší než ${groupDigits(step)} let?`, invent: (step) => `Je vynález starší než ${groupDigits(step)} let?` };
-    const ageStatement = (made, year) => {
+        found: (step) => `Je objev starší než ${groupDigits(step)} let?`, invent: (step) => `Je vynález starší než ${groupDigits(step)} let?`,
+        person: (step) => `Pochází z doby před víc než ${groupDigits(step)} lety?` };
+    const ageStatement = (made, year, steps = AGE_STEPS) => {
         const oldest = year - made.from;
         const newest = year - made.to;
         if (newest < 3) return null;
-        const step = pickStep((oldest + newest) / 2, AGE_STEPS, 0.06, 2);
+        const step = pickStep((oldest + newest) / 2, steps, 0.06, 2);
         if (!step) return null;
         if (newest > step + Math.max(2, step * 0.06)) return { q: AGE_QUESTIONS[made.kind](step), a: true };
         if (oldest < step - Math.max(2, step * 0.06)) return { q: AGE_QUESTIONS[made.kind](step), a: false };
@@ -699,7 +702,13 @@
         return (item.c === 'stat' || item.c === 'ostrov' ? 3 : 1) + 1.5 * radius / 111;
     };
     // all = všechny výroky (od čtvrtého jsou záložní nápovědou chudé otázky, riddle.extra), jinak nanejvýš tři
-    const yesNoOf = (item, { topicId, coords, continent, year, typeLabel = '', all = false }) => {
+    // Od PERSON_ERA_FROM (20. 12. 2026, hlášení hráče k Tajemné otázce 19. 12. – faraon s nápovědou „Žije ještě? Ne“: „Zrovna u faraona
+    // je jasné, že už nežije“; dřívější dny zůstávají, jak byly): u osobnosti, která by dnes nemohla žít (narozená před víc než 110 lety),
+    // je „Žije ještě?“ jasné už z druhu (faraon, římský císař, antický filozof). Místo ní přijde doba („Pochází z doby před víc než
+    // 3 000 lety?“, od narození do smrti, bez data smrti 60 let), u osobnosti z posledních 200 let, kde doba vyjde těsně u hranice, zůstane
+    // „Žije ještě?“ a u starší nic. Žijící a zemřelí v posledních 110 letech mají „Žije ještě?“ dál (odpověď z druhu jasná není).
+    const PERSON_ERA_FROM = '2026-12-20';
+    const yesNoOf = (item, { topicId, coords, continent, year, typeLabel = '', all = false, day = '' }) => {
         const f = item.f || {};
         const groups = new Set(item.g || []);
         const where = [];
@@ -717,7 +726,13 @@
         if ((topicId === 'zemepis' || topicId === 'vlajky') && groups.has('hlavni-mesta') && !fold(typeLabel).includes('hlavni mesto')) where.push({ q: 'Je to hlavní město státu?', a: true });
         // Kdy: osobnost nežije, věc nebo událost je starší než…
         if (num(f.born) !== null) {
-            if (num(f.died) !== null || f.born < year - 110) when.push({ q: 'Žije ještě?', a: false });
+            const born = num(f.born);
+            const died = num(f.died);
+            if (String(day) >= PERSON_ERA_FROM && born < year - 110) {
+                const era = ageStatement({ from: born, to: died !== null && died >= born ? died : born + 60, kind: 'person' }, year, PERSON_STEPS);
+                if (era) when.push(era);
+                else if (born >= year - 200) when.push({ q: 'Žije ještě?', a: false });
+            } else if (died !== null || born < year - 110) when.push({ q: 'Žije ještě?', a: false });
         } else {
             const made = madeOf(item, topicId);
             const statement = made && ageStatement(made, year);
@@ -1022,7 +1037,7 @@
             const usualWords = usualWordsOf(item, ctx.items);
             const spare = spareFactsOf(item, ctx, question, reveals, { core, texts, typeLabel });
             const point = validCoords(coords) ? { lat: Number(coords.lat), lon: Number(coords.lon) } : null;
-            const statements = yesNoOf(item, { topicId, coords: point, continent, year, typeLabel, all: true });
+            const statements = yesNoOf(item, { topicId, coords: point, continent, year, typeLabel, all: true, day });
             // Záložní nápovědy (od FILL_FROM): další výroky ano/ne, další indicie, fakta z dat a nejbližší známé místo
             const extra = cleanExtra({
                 yesno: statements.slice(3),
@@ -1091,7 +1106,7 @@
     const COVERS = [
         [/obyvatel/, ['Počet obyvatel']], [/větší než Česko/, ['Rozloha']], [/vyšší než/, ['Nadmořská výška', 'Výška']], [/delší než/, ['Délka']],
         [/ohrožený|vyhynulý/, ['Ohrožení']], [/vážit/, ['Hmotnost']], [/kov\?/, ['Skupina prvků']], [/nehtem|sklo/, ['Tvrdost']],
-        [/Nobelovu/, ['Nobelova cena']], [/Oscara/, ['Oscar']], [/olympijské zlato/, ['Olympijské zlato']], [/Žije ještě/, ['Úmrtí', 'Život']],
+        [/Nobelovu/, ['Nobelova cena']], [/Oscara/, ['Oscar']], [/olympijské zlato/, ['Olympijské zlato']], [/Žije ještě|Pochází z doby/, ['Úmrtí', 'Život']],
         [/starší než|před víc než/, ['Vznik', 'Objeven', 'Objeveno', 'Premiéra', 'Rok', 'Založena', 'Založen', 'Otevřeno', 'Od roku', 'Doba']]
     ];
     const ERA_COVERS = ['Vznik', 'Objeven', 'Objeveno', 'Premiéra', 'Rok', 'Založena', 'Založen', 'Otevřeno', 'Od roku', 'Doba', 'Doba trvání',

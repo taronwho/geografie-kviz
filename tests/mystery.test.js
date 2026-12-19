@@ -387,6 +387,17 @@ test('ano/ne: jen jisté výroky z dat (kontinent, polokoule, žije, stáří, v
     assert.deepEqual(q(yes({ c: 'herci', f: { born: 1889, died: 1977 } }, { topicId: 'film' })), ['Žije ještě? Ne']);
     assert.deepEqual(q(yes({ c: 'herci', f: { born: 1890 } }, { topicId: 'film' })), ['Žije ještě? Ne']);
     assert.deepEqual(q(yes({ c: 'herci', f: { born: 1984 } }, { topicId: 'film' })), []);
+    // Od 20. 12. 2026: kdo by dnes nemohl žít, má místo „Žije ještě?“ dobu (u faraona je jasné, že nežije); zemřelí v posledních
+    // 110 letech a osobnosti z posledních 200 let s dobou těsně u hranice mají „Žije ještě?“ dál
+    const day = '2026-12-20';
+    assert.deepEqual(q(yes({ c: 'panovnik', f: { born: -1342, died: -1323 } }, { topicId: 'historie' })), ['Žije ještě? Ne'], 'dřívější dny beze změny');
+    assert.deepEqual(q(yes({ c: 'panovnik', f: { born: -1342, died: -1323 } }, { topicId: 'historie', day })), ['Pochází z doby před víc než 3 000 lety? Ano'], 'Tutanchamon');
+    assert.deepEqual(q(yes({ c: 'panovnik', f: { born: -68, died: -29 } }, { topicId: 'historie', day })), ['Pochází z doby před víc než 3 000 lety? Ne'], 'Kleopatra');
+    assert.deepEqual(q(yes({ c: 'panovnik', f: { born: -2589 } }, { topicId: 'historie', day })), ['Pochází z doby před víc než 4 000 lety? Ano'], 'bez data smrti');
+    assert.deepEqual(q(yes({ c: 'spisovatele', f: { born: 1809, died: 1849 } }, { topicId: 'literatura', day })), ['Pochází z doby před víc než 100 lety? Ano']);
+    assert.deepEqual(q(yes({ c: 'herci', f: { born: 1889, died: 1977 } }, { topicId: 'film', day })), ['Žije ještě? Ne'], 'doba těsně u stovky');
+    assert.deepEqual(q(yes({ c: 'herci', f: { born: 1940, died: 2020 } }, { topicId: 'film', day })), ['Žije ještě? Ne']);
+    assert.deepEqual(q(yes({ c: 'herci', f: { born: 1984 } }, { topicId: 'film', day })), []);
     // Stáří: kulatá hranice nejblíž, ne těsně u hodnoty; událost a objev jinými slovy
     assert.deepEqual(q(yes({ c: 'stavby', f: { y: 1961 } }, { topicId: 'architektura' })), ['Je to starší než 50 let? Ano']);
     assert.deepEqual(q(yes({ c: 'stavby', f: { y: 1882 } }, { topicId: 'architektura' })), ['Je to starší než 200 let? Ne']);
