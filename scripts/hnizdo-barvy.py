@@ -120,6 +120,9 @@ SPECIES = {
     # spolu a pruhování zůstane), bílý boční pruh zůstane světlý (nízká sytost), tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
     # Pro původní barvu navíc 4 těla podle nálady (build_mood, hnizdo-chameleon-<1–5>-nalada-<stastne|velke|smutne|zavrene>.webp).
     'chameleon': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'mood': True},
+    # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): zelené boky a hnědý pruh na zádech se přebarví spolu (owl s vyšším cmax), krémové bříško
+    # a bílé čárky zůstanou světlé, tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
+    'jesterka': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
     'pustovka': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'yellow': (95, 125)},
 }

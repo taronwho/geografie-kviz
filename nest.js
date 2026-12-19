@@ -105,6 +105,8 @@
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
         chameleon: { paint: true, moodCol: true, name: 'Chameleon pardálí', short: 'Chameleon', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Pestrobarevný chameleon ze severu a východu Madagaskaru. Barvu mění během pár minut hlavně podle nálady, tepla a stresu, ne jen jako maskování: dělají to drobné krystalky v buňkách kůže, které odrážejí různé barvy světla. Očima umí hýbat každým zvlášť a hmyz chytá dlouhým lepkavým jazykem.' },
+        // Vzácná ještěrka obecná (docs/SOVICKA.md oddíl 57, docs/OBRAZKY.md oddíl 75): plaz ze vzácného vejce, ženský rod, bez křídel, pohádkové barvy.
+        jesterka: { paint: true, name: 'Ještěrka obecná', short: 'Ještěrka', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Naše nejběžnější ještěrka: žije na slunných loukách, mezích a stráních. Sameček bývá na jaře jasně zelený, samička spíš hnědá. V nebezpečí umí pustit ocas, který jí pak znovu doroste.' },
         // Super vzácní tvorové (docs/SOVICKA.md, kolo 5): líhnou se jen ze svého tematického (nebo svátečního) vejce, nikdy z Tržnice.
         // kind: pohádkový / pravěký tvor (štítek v okně), g: rod (texty „vyrostl“ / „vyrostla“), wings: snímek protřepání křídel
         // (bez křídel se protřepe kódem jako holátko), say: jak zní v „Je to …!“ (jinak name malými písmeny)
@@ -440,13 +442,15 @@
         lednacek: 'Skutečný ledňáček září modře a oranžově, a proto se mu říká létající drahokam.',
         tukan: 'Skutečný tukan je černobílý s obřím oranžovým zobákem.',
         plamenak: 'Skutečný plameňák je růžový z potravy a jeho mláďata jsou šedá.',
-        chameleon: 'Skutečný chameleon pardálí je tyrkysově zelený s oranžovočervenými pruhy a barvu mění podle nálady pomocí drobných krystalků v kůži.'
+        chameleon: 'Skutečný chameleon pardálí je tyrkysově zelený s oranžovočervenými pruhy a barvu mění podle nálady pomocí drobných krystalků v kůži.',
+        jesterka: 'Skutečná ještěrka obecná má u samečka jasně zelené boky, u samičky hnědé a na zádech hnědý pruh se světlými čárkami.'
     };
     // Mudrlant k pamlsku, který ptákovi postrčí pohádkovou barvu (poctivě, jak je to ve skutečnosti)
     const PAINT_TREAT_FACT = 'Ve skutečnosti barvu peří tomuhle ptákovi určují geny a stavba pírek a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.';
     const PAINT_TREAT_FACTS = {
         plamenak: 'Plameňák je opravdu růžový z potravy, karotenoidů z korýšů a řas. Jiné pohádkové barvy než růžovou mu ale jídlo dát nemůže, ty jsou jen ve hře.',
-        chameleon: 'Skutečný chameleon mění barvu podle nálady, tepla a světla díky drobným krystalkům v kůži, ne podle jídla. Pohádkové barvy jsou jen ve hře.'
+        chameleon: 'Skutečný chameleon mění barvu podle nálady, tepla a světla díky drobným krystalkům v kůži, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
+        jesterka: 'Skutečné ještěrce barvu kůže určují geny, věk a u samečků i roční období, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.'
     };
     const COLOR_IDS = Object.keys(COLORS);
     const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
@@ -501,6 +505,8 @@
         'plamenak|mesicni': 'Měsíční plameňák je vymyšlený, jen ve hře. Skutečně bledý bývá plameňák, kterému v potravě chybí karotenoidy.',
         'chameleon|puvodni': 'Chameleon pardálí přirozeně mění sytost a odstín své kůže podle nálady: klidný je tyrkysový, spokojený září jasnými barvami, ve stresu tmavne a ve spánku bledne.',
         'chameleon|mesicni': 'Měsíční chameleon je vymyšlený, jen ve hře. Skutečný chameleon pardálí je pestrý a ve spánku přirozeně bledne do jemných odstínů.',
+        'jesterka|puvodni': 'Ještěrky obecné nemají v přírodě pohádkové barvy. Sameček je ale na jaře mnohem zelenější než po zbytek roku a samička bývá hnědá.',
+        'jesterka|mesicni': 'Měsíční ještěrka je vymyšlená, jen ve hře. Skutečná ještěrka obecná má zelené nebo hnědé zbarvení, aby se mohla skrýt v trávě.',
         mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
     };
     // Pohádková barva ptáka ze vzácného vejce (oddíl 29): že je jen ve hře, a skutečné zbarvení
@@ -1691,7 +1697,9 @@
         // Krtník (Červená tráva): ve vodě udělá plop a je citlivý na přesný čas
         krtnik: ['Plop!', 'Tik-tak!', 'Přesně na čas!', 'Vrt-vrt!'],
         // Vzácný chameleon pardálí (oddíl 56): tiché zvuky a proměny
-        chameleon: ['Pst!', 'Šup-šup!', 'Mmm-pohoda!', 'Hops!']
+        chameleon: ['Pst!', 'Šup-šup!', 'Mmm-pohoda!', 'Hops!'],
+        // Vzácná ještěrka obecná (oddíl 57)
+        jesterka: ['Šust-šust!', 'Na sluníčko!', 'Pst!', 'Šup do trávy!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -2752,6 +2760,7 @@
         tukan: { hlad: 'boruvky', nalada: 'micek-z-peri', fact: 'Tukan obrovský jí hlavně šťavnaté ovoce, občas i hmyz, vejce nebo malou ještěrku.' },
         plamenak: { hlad: 'krevetky', nalada: 'zrcatko', fact: 'Plameňák jí s hlavou dolů: zobákem cedí z vody drobné korýše a řasy. Karotenoidy z nich mu barví peří do růžova.' },
         chameleon: { hlad: 'brouci', nalada: 'siska', fact: 'Chameleon chytá brouky a cvrčky dlouhým lepkavým jazykem, který vystřelí za zlomek vteřiny a je delší než celé jeho tělo.' },
+        jesterka: { hlad: 'brouci', nalada: 'siska', fact: 'Ještěrka obecná je studenokrevný plaz: ráno se nejdřív vyhřívá na sluníčku, aby se zahřála a mohla rychle lovit hmyz.' },
         dracek: { hlad: 'papricka', nalada: 'zvonecek', fact: 'Pálivost papriček dělá látka kapsaicin. Savce pálí, ale ptáci ji necítí, a tak semínka papriček roznášejí dál.' },
         fenix: { hlad: 'datle', nalada: 'zrcatko', fact: 'Řecké slovo phoinix znamená fénix i datlová palma. Podle starořímského básníka Ovidia se fénix živil kapkami kadidla.' },
         axolotl: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Axolotl nemá ostré zuby. Žížalu nebo larvu nasaje i s vodou jako vysavač a spolkne ji vcelku.' },
@@ -3225,6 +3234,7 @@
         tukan: { name: 'Dlouhý zobák', text: 'Dlouhým zobákem dosáhne na ovoce i na konci tenkých větví. Přinese borůvkovou kuličku.', brings: 'borůvkovou kuličku', gift: { i: { boruvky: 1 } } },
         plamenak: { name: 'Cedič z laguny', text: 'Nacedí zobákem z vody krevetky: přinese krevetkovou kuličku.', brings: 'krevetkovou kuličku', gift: { i: { krevetky: 1 } } },
         chameleon: { name: 'Mistr proměn', text: 'Při přechodu mezi listím a větvemi najde misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
+        jesterka: { name: 'Sluneční vyhřívání', text: 'Na prosluněné mezi pochytá brouky pro mládě.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
         fenix: { name: 'Z popela', text: 'Jednou za měsíc přinese lékárničku, která vyléčí jakoukoli nemoc.', brings: 'lékárničku na každou nemoc', gift: { i: { lekarnicka: 1 } }, every: 30 },
         axolotl: { name: 'Dorůstání', text: 'Jednou za dva týdny přinese vitamíny: mládě vyroste o den navíc.', brings: 'vitamíny na rychlejší růst', gift: { i: { vitaminy: 1 } }, every: 14 },
@@ -3372,7 +3382,7 @@
     const SERIAL_RE = /^[A-Z]{3}-\d{2}-[2-9A-HJ-NP-Z]{4}$/;
     const SPECIES_CODE = {
         sycek: 'SYC', pustik: 'PUS', palena: 'PAL', kalous: 'KAL', pustovka: 'PUV', vyrecek: 'VYK', kulisek: 'KUL', rousny: 'ROU', belavy: 'BEL',
-        krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA', chameleon: 'CHM', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
+        krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA', chameleon: 'CHM', jesterka: 'JES', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT'
     };
     const serialOf = (seed, id, c) => {
@@ -3552,7 +3562,7 @@
         sycek: 'Athene noctua', pustik: 'Strix aluco', palena: 'Tyto alba', kalous: 'Asio otus', pustovka: 'Asio flammeus', vyrecek: 'Otus scops',
         kulisek: 'Glaucidium passerinum', rousny: 'Aegolius funereus', belavy: 'Strix uralensis', krahujova: 'Surnia ulula', snezna: 'Bubo scandiacus',
         bradaty: 'Strix nebulosa', vyr: 'Bubo bubo', blakiston: 'Ketupa blakistoni', trpaslici: 'Micrathene whitneyi', lednacek: 'Alcedo atthis',
-        tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', chameleon: 'Furcifer pardalis', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
+        tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', chameleon: 'Furcifer pardalis', jesterka: 'Lacerta agilis', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
         pterodaktyl: 'Pterodactylus antiquus', albatros: 'Diomedea exulans', slepice: 'Gallus gallus domesticus', pstros: 'Struthio camelus',
         ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula'
     };

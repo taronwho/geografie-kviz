@@ -738,13 +738,13 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 15 sov, 3 další ptáci, vzácný chameleon a 16 super vzácných tvorů (i Vánoční hýlek, Novoroční želvička a legendární pták Noh, hipogryf a krtník), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+test('druhy: 15 sov, 3 další ptáci, 2 vzácní plazi (chameleon, ještěrka) a 16 super vzácných tvorů (i Vánoční hýlek, Novoroční želvička a legendární pták Noh, hipogryf a krtník), z běžného vejce běžný druh, ze vzácného vzácný', () => {
     // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák zatím bez obrázků)
-    // Oddíl 56: vzácný chameleon pardálí (plaz, bez křídel, s barvou podle nálady)
-    assert.equal(Nest.SPECIES_IDS.length, 35);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 19);
+    // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná
+    assert.equal(Nest.SPECIES_IDS.length, 36);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 20);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['lednacek', 'tukan', 'plamenak']);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), ['tukan', 'plamenak']);
     assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 16);
     for (const tier of ['bezne', 'vzacne']) {

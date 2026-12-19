@@ -22,9 +22,9 @@ const share = (list, col) => list.filter(id => id === col).length / list.length;
 
 test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původní a Měsíční; super tvorům se barvy sov nenabízejí', () => {
     assert.deepEqual(OWLS, Nest.OWL_IDS);
-    // 15 sov, 3 ptáci, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29), a vzácný chameleon pardálí (oddíl 56).
-    // Vzácní ptáci i chameleon mají pohádkové barvy jako super tvorové (tests/nest-novi-ptaci.test.js, tests/nest-chameleon.test.js)
-    assert.equal(OWLS.length, 19);
+    // 15 sov, 3 ptáci, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29), chameleon pardálí (oddíl 56)
+    // a ještěrka obecná (oddíl 57). Všichni mají pohádkové barvy jako super tvorové.
+    assert.equal(OWLS.length, 20);
     const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'] };
     for (const sp of OWLS.filter(sp => !Nest.isPaintSp(sp))) {
         assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...(forms[sp] || []), 'mesicni'], sp);

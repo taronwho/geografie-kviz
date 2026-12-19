@@ -65,3 +65,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [54. Víkendový kvíz: užší okruh tématu víkendu, jeden pokus a pořadí (15. 12. 2026, schéma 73)](sovicka/54-vikendovy-kviz.md)
 - [55. Sázka o peříčka ve výzvě (18. 12. 2026, schéma 75)](sovicka/55-sazka-o-pericka.md)
 - [56. Vzácný tvor chameleon pardálí s barvou podle nálady (19. 12. 2026, schéma 78)](sovicka/56-chameleon.md)
+- [57. Vzácný tvor ještěrka obecná (19. 12. 2026, schéma 79)](sovicka/57-jesterka.md)
