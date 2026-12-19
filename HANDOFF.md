@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 19. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-12ed8b7`, PR #379), databáze ve schématu 76.
+Stav k 19. 12. 2026 večer. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-975e021`, PR #381), databáze ve schématu 77.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -78,16 +78,17 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ### Testy
 - `node --test`.
 - Logické testy (asi 1760, kolem 13 minut): `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
-- Prohlížečové testy (94 souborů `tests/e2e-*`, Playwright s předinstalovaným Chromiem, celá sada kolem 50 minut).
+- Prohlížečové testy (96 souborů `tests/e2e-*`, Playwright s předinstalovaným Chromiem, celá sada kolem 70 minut).
   - Nejvýš dva soubory souběžně, velký `e2e-nest` vždy samostatně.
-  - Celá sada se pouští jen před velkou změnou nebo změnou schématu.
-- SQL testy (42 souborů `tests/sql-*`) běží proti místnímu Postgres 16 na portu 5439.
+  - Celá sada se pouští jen před velkou změnou nebo změnou schématu. Schéma, které jen přidá data do katalogu (nový tvor), stačí s logickými, všemi SQL a dotčenými prohlížečovými testy.
+- SQL testy (43 souborů `tests/sql-*`) běží proti místnímu Postgres 16 na portu 5439.
 - Testy hledající v kódu čtou rozdělené soubory spojené (`tests/source-read.js`), dokumentaci přes `tests/docs-read.js`.
 
 ### Obrázky
 - Ručně kreslený styl tvorů a předmětů. Většina vznikla přes ElevenLabs: každý obrázek jen jednou, prompt, flow a kredity se zapisují do `docs/obrazky/`.
-- Nově je k dispozici konektor Gemini-obrazky. Uživatel chce šetřit, proto se používá model Nano Banana 2 Lite (`gemini-3.1-flash-lite-image`) v 1K, asi 0,034 USD za obrázek.
-- Postup u tvora: nejdřív dospělý, pak fáze 1–4 podle maskota a dospělého, pak výrazy (zavřené oči, šťastný, smutný) jako úprava jen očí, aby seděly na pixel.
+- Zdroj se volí podle kreditů. Primárně Gemini-obrazky, model Nano Banana 2 Lite (`gemini-3.1-flash-lite-image`) v 1K, asi 0,034 USD za obrázek. ElevenLabs má do 28. 12. 2026 skoro nulové kredity.
+- Batch v Gemini (`submit_image_batch`, poloviční cena) nebere přiložené obrázky, proto jde jen na sady popsatelné textem (předměty, ikony, pozadí). U příštího tvora se zkusí výchozí obrázek normálně a část přes batch a zapíše se, kolik obrázků vyšlo dobře (`CLAUDE.md`, Obrázky).
+- Postup u tvora (krtník, `docs/obrazky/73-krtnik.md`): vejce s šedým vejcem jako předlohou velikosti, dospělý, fáze 1–4 podle maskota a dospělého, výrazy (zavřené, šťastné, smutné, velké oči) jako úprava jen očí, vzor jako úprava těla. Pak `scripts/hnizdo-art.py` (webp, masky scény, skořápky, mrk) a `scripts/hnizdo-barvy.py <druh>` (přebarvení, pravidlo druhu v `SPECIES`). Druhy s hustými bodlinami patří do `SCENE_CREAM_FLOOD`, jinak ve scéně zůstane krémový okraj mezi trny.
 
 ## 3. Důležitá rozhodnutí
 
@@ -102,12 +103,14 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
   - Sudé víkendy mají téma jako dřív, liché dostávají téma z druhé poloviny kola.
   - Stejné téma nikdy dva víkendy po sobě.
   - Server pouští kvíz přes `weekend_quiz_day_ok()`.
-- **Databáze přes Supabase MCP** (od 19. 12. 2026). Aktualizace schématu spouští Claude, ale vždy až po ověření na zkušební databázi a se souhlasem uživatele. Spouští je před nasazením aplikace s novým `REQUIRED_SCHEMA`.
+- **Databáze přes Supabase MCP** (od 19. 12. 2026). Aktualizace schématu spouští Claude po ověření na zkušební databázi. Souhlas uživatele si vyžádá jednou, ještě před nasazením (s krátkým shrnutím). Nejdřív se nasadí aplikace s novým `REQUIRED_SCHEMA`, hned potom se spustí aktualizace.
+- **Nasazování bez ptaní** (od 19. 12. 2026): každá požadovaná úprava končí funkční v živé aplikaci.
 - **Hnízdo nikoho netrestá.** Má toleranci, ochranu série a obranu proti odletu tvora. Pravidla jsou v `docs/sovicka/01-12-navrh.md`.
 
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Legendární tvor krtník** z Vianovy Červené trávy a Hrbolaté vejce (schéma 77, PR #380 a #381, databáze aktualizovaná a ověřená). 27 obrázků z Gemini Lite za asi 1,12 USD, vzor Vosková, šance na legendární vejce 9 % super vajec (každé ze tří asi 3 %; zvýšení ze 6 % čeká na potvrzení uživatele). Popis `docs/sovicka/28-legendarni-tvorove.md`, obrázky `docs/obrazky/73-krtnik.md`.
 - **Víkendový kvíz** (schéma 73), pak pestřejší druhy otázek:
   - až 3 otázky na mapě a nejvýš 1 na pořadí;
   - druhy podle tématu (u architektury sloh, architekt, kde leží, století);
@@ -139,13 +142,9 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- **Krtník (nový tvor) přes Gemini.** Proběhla zkouška konzistence, výsledky jsou v `docs/obrazky/72-krtnik-gemini.md`.
-  - Pět návrhů je v `branding/navrhy-gemini/` (předloha dospělého, fáze 1–3, dva výrazy). Hra je zatím nepoužívá.
-  - Lite model drží podobu dobře. U mláďat je potřeba věta „clearly a baby, symmetric, no tail“, jinak fáze 3 vypadá skoro dospěle.
-  - Celá sada (asi 30 obrázků, asi 1–1,30 USD) se dělá **až na pokyn uživatele**.
-- **Batch v Gemini-obrazky.** Uživatel ho přidal do konektoru, ale tahle relace vidí jen `generate_image` a `list_image_models`. Konektor je potřeba znovu připojit v nastavení claude.ai, případně batch zkusit až v nové relaci.
-  - Nově jsou dostupné modely Nano Banana 2.1 (`gemini-nano-banana-2.1`) a Nano Banana 3 (`gemini-nano-banana-3`).
-- **Vývojová větev** má proti `main` navíc jen zálohovací commit s pravidlem o Supabase v `CLAUDE.md` a tento soubor. Rozdělaný kód nikde není.
+- **Šance na legendární vejce:** krtník zvedl `LEGEND_CHANCE` ze 6 na 9 %. Uživatel ještě nepotvrdil, jestli ji nechat, nebo vrátit (6 % = každé legendární vejce asi 2 %).
+- **Tukan a plameňák** (`ready: false`): návrh udělat jeden zkušební obrázek dospělého tukana v Gemini Lite s ledňáčkem jako předlohou stylu a podle výsledku oba hned, nebo čekat na ElevenLabs po 28. 12. Čeká na rozhodnutí uživatele. Strop `icons/hnizdo` je už 25 MiB.
+- **Vývojová větev** má proti `main` navíc jen zálohovací commity: opravené testy `sql-nest-upozorneni` (vejce neonemocní) a `e2e-challenge-breakdown` (měření po načtení písem), pravidla v `CLAUDE.md`, strop testu a tento soubor. Do `main` půjdou s dalším nasazením. Rozdělaný kód nikde není.
 
 ## 6. Co dál
 
@@ -160,8 +159,7 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 2. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.
 3. **Volitelné, jen na pokyn uživatele:**
    - druhy otázek pro víkend sport a kluby (15. 1.);
-   - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno);
-   - celá sada obrázků krtníka.
+   - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno).
 4. **Odložené úpravy** v `docs/ODLOZENE.md`:
    - otázka Mudrlanta v Dobývání s popovým albem mezi vážnou hudbou;
    - bod o testu `e2e-conquest`. Ten 19. 12. prošel 51/51, takže je nejspíš vyřízený a jde smazat.
