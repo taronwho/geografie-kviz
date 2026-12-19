@@ -78,3 +78,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [69. Sezóna – nálada měsíců: cesta na kopec s truhlou pro každý měsíc (č. 2056–2067)](obrazky/69-sezona-mesice.md)
 - [70. Hnízdo – obaly dárků od Mudrlanta podle příležitosti (č. 2068–2075)](obrazky/70-obaly-darku.md)
 - [71. Hnízdo – nová skála a šest etap postupné stavby hnízd (č. 2076–2081)](obrazky/71-stavba-hnizd.md)
+- [72. Hnízdo – krtník: zkouška Gemini Nano Banana 2 Lite (návrhy)](obrazky/72-krtnik-gemini.md)
