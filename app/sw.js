@@ -1,0 +1,337 @@
+// Service worker: aplikace se otevře i bez internetu (témata, jejich data i obrysy států jsou v mezipaměti)
+// Nasazení sem dosadí zkratku stromu souborů commitu (obsahu, ne commitu: vývojová větev a její sloučení do main se stejným obsahem jsou
+// jedna verze, ne dvě aktualizace za sebou) – každá nová verze je tak nový service worker, který se nainstaluje a otevřenou aplikaci
+// obnoví (jinak by se o nové verzi nedozvěděla)
+const CACHE_NAME = 'mudrlant-54ed981';
+// Symboly odznaků (icons/topics/odznak-<skupina>.webp); stejný seznam má app.js (BADGE_ART), hlídá tests/badge-art.test.js
+const PRESTIGE_ART = [...Array.from({ length: 10 }, (_, i) => `prestiz-${i + 1}`), 'sova-prestiz',
+    ...['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'violet'].map(color => `prestiz-10-gem-${color}`)];
+const BADGE_ART = ['sberatel', 'odpovedi', 'rada', 'serie', 'dny', 'dokonale', 'dnes', 'bez-napovedy', 'psani', 'tezke', 'chyby', 'vyzvy', 'vyhry', 'vyhry-v-rade', 'zalozene',
+    'perfektni-vyzvy', 'uroven', 'poznane', 'vsestrannost', 'hvezdy', 'vsechna-temata', 'turnaje', 'turnaj-postupy', 'tydenni-cile', 'kviz-dne',
+    'kviz-serie', 'kviz-perfekt', 'bleskovka', 'preziti', 'mapa', 'odhad', 'serad', 'detektiv', 'dobyvatel', 'retezovka', 'retezovka-cela', 'sazky-v-rade'];
+// Postavičky (profilové obrázky za odměny, icons/avatars/<id>.webp); stejný seznam má look.js (AVATARS s parts), hlídá tests/avatars.test.js.
+// Vrstvy přebarvených částí (<id>-<část><barva>.webp) se uloží až při použití.
+const AVATAR_ART = ['cervik', 'axolot', 'kaktus', 'drak', 'mamut', 'meduza', 'lenoch', 'tukan', 'lev', 'fenix', 'krecek', 'rytir', 'narval', 'zelva',
+    'hodiny', 'chamel', 'gepard', 'zelvus', 'tucnak', 'zabak', 'myval',
+    // Legendární postavičky za diplomy témat
+    'albatr', 'gryf', 'slon', 'sfinga', 'jelen', 'golem', 'liska', 'chobot', 'pav', 'bobr', 'vlk', 'kndrak', 'panda', 'klokan', 'mraven', 'medved',
+    // Další postavičky (look.js NEW_AVATARS, docs/OBRAZKY.md č. 317–408)
+    'vacice', 'spisov', 'pstros', 'koala', 'toust', 'krokod', 'brokol', 'netopy', 'plamak', 'vajko', 'pizza', 'jezek', 'zirafa', 'vydra', 'hroch', 'lama',
+    'pavouk', 'krava', 'velbl', 'kapyba', 'zmrzl', 'kosatk', 'avokad',
+    // č. 341–357
+    'ponozk', 'mrak', 'priser', 'zombie', 'kohout', 'kostli', 'havran', 'holub', 'medoj', 'buldok', 'nosoro', 'duch', 'mumie', 'kocka', 'vlkodl',
+    'krysa', 'dynak',
+    // č. 379–408 (absurdní)
+    'kafe', 'holubz', 'kachna', 'slepic', 'nuget', 'kaktik', 'husa', 'tousto', 'racek', 'sandal', 'aligat', 'zralok', 'snob', 'rohlik', 'komar', 'trpas',
+    'tchyne', 'kuryr', 'kocov', 'gauc', 'podnaj', 'upir', 'plivak', 'bricho', 'papous', 'syr', 'prd', 'jednor', 'kure', 'smrtka', 'brokik', 'zampio', 'chrest', 'celerb', 'candid', 'hrozny', 'sob', 'cocka', 'pazitk', 'brusin', 'pivonk', 'kaprad', 'husita', 'hermel', 'krab',
+    // Sezónní postavičky ze Sezónní truhly (look.js SEASON_AVATARS)
+    'ramp', 'kobliz', 'snezen', 'kapka', 'pampel', 'vysved', 'meloun', 'hvezda', 'aktovk', 'drakpa', 'caj', 'pernik'];
+// Obrázkové rámečky profilu (icons/frames/<id>.webp); stejný seznam má look.js (FRAMES s art: true), hlídá tests/look-frames.test.js
+const FRAME_ART = ['vecny-ohen', 'sezona-01', 'sezona-01-b', 'sezona-02', 'sezona-02-b', 'sezona-03', 'sezona-03-b', 'sezona-04', 'sezona-04-b', 'sezona-05', 'sezona-05-b', 'sezona-06', 'sezona-06-b', 'sezona-07', 'sezona-07-b', 'sezona-08', 'sezona-08-b', 'sezona-09', 'sezona-09-b', 'sezona-10', 'sezona-10-b', 'sezona-11', 'sezona-11-b', 'sezona-12', 'sezona-12-b',
+    'ohen', 'more', 'soukoli', 'galaxie', 'kralovsky-vavrin', 'blesk', 'led', 'drak', 'dobyvatel', 'duha-mracky', 'ruze', 'pratelsky', 'parta', 'prestiz'];
+const APP_SHELL = [
+    './', 'index.html', 'styles.css', 'config.js', 'friends.js', 'groups.js', 'soukromi.html', 'licence.html', 'licence.js', 'question-report.js', 'answer-stats.js', 'monitor.js', 'auth.js', 'social.js', 'icons.js', 'quiz-core.js', 'mystery.js', 'mystery-story.js', 'photo-source.js', 'visuals.js', 'question-map.js', 'numeric-questions.js', 'time-questions.js', 'data/souvislosti.json', 'look-flags.js', 'look.js', 'look-themes.js', 'look-robes.js', 'look-frames.js', 'look-owl.js', 'rating.js', 'league-seasons.js', 'showcase.js', 'prestige.js', 'weekend.js', 'referral.js', 'robe-color.js', 'tournament.js', 'review.js', 'goals.js', 'chronicle.js', 'tips.js', 'tutorial.js', 'push.js', 'daily-quiz.js', 'quiz-streak.js', 'weekend-quiz.js', 'share-card.js', 'rewards.js', 'season-vzhled.js', 'season.js', 'app.js', 'gold-ui.js', 'weekend-quiz-ui.js', 'gift-notice.js', 'partak-rada-ui.js', 'manifest.webmanifest', 'album.js', 'gold.js', 'boss.js', 'bets.js', 'chain-pestrost.js', 'chain-doplneni.js', 'chain.js', 'chain-legacy.js', 'data/retezovka.json', 'data/retezovka-kalendar.json', 'sorting.js', 'statistiky.js', 'passport.js',
+    'topics/zemepis.js', 'data/zemepis.json', 'topics/historie.js', 'data/historie.json', 'topics/biologie.js', 'data/biologie.json',
+    'topics/chemie.js', 'data/chemie.json', 'topics/fyzika.js', 'data/fyzika.json',
+    'topics/vlajky.js', 'data/vlajky.json', 'topics/mytologie.js', 'data/mytologie.json', 'topics/geologie.js', 'data/geologie.json',
+    'topics/umeni.js', 'data/umeni.json', 'topics/architektura.js', 'data/architektura.json', 'topics/hudba.js', 'data/hudba.json',
+    'topics/literatura.js', 'data/literatura.json', 'topics/film.js', 'data/film.json', 'topics/sport.js', 'data/sport.json',
+    'topics/technika.js', 'data/technika.json',
+    'topics/jidlo.js', 'data/jidlo.json',
+    'data/countries.json', 'data/world.json', 'data/mapa.json', 'data/mapa-tvary.json', 'data/mapa-opravy.json', 'data/regiony.json', 'data/photo-text.json', 'data/photo-masks.json',
+    // Režimy Bleskovka a Přežití, zvuky a vibrace
+    'modes.js', 'sound.js',
+    // Půlnoční výzva (silvestrovský kvíz za Novoroční vejce)
+    'midnight.js',
+    // Jednohubka (jedna otázka na jedno klepnutí)
+    'snack.js',
+    // Odškrtávací seznam okruhu a Můj obor v Učení
+    'obor.js',
+    // Skládačka (puzzle.js): vlajka nebo obrys státu z dílků (obrysy států jsou v data/mapa-tvary.json výš)
+    'puzzle.js',
+    // Pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js)
+    'minigame-rank.js',
+    // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ a podklady mega vzácných karet icons/karty/ (asi 1 MB) se uloží
+    // až při použití (minihra je dobrovolná, mega karta vzácná)
+    'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-smena.js', 'nest-sazky.js', 'nest-stavba.js', 'nest-mudrlant.js', 'nest-obaly.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-par.js', 'nest-jmeno.js', 'nest-napovedy.js', 'nest-talent.js', 'nest-strazce.js', 'nest-partak.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-talent-ui.js', 'nest-strazce-ui.js', 'nest-uceni-ui.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-predem.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-burza-karta-ui.js', 'nest-burza-filtr-ui.js', 'nest-smena-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-zasoba-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-mudrlant-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-rozbaleni-ui.js', 'nest-balicek-obsah-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js', 'nest-pruvodce-ui.js', 'nest-ohlaseni-ui.js', 'nest-zpet-ui.js', 'nest-bublina-ui.js', 'nest-schopnost-ui.js',
+    // Písma sběratelské karty (fonts/, nest-card.js) se tu nepřednačítají: stáhnou se, až hráč kartu poprvé vytvoří (networkFirst níž)
+    // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52)
+    'bonus-sync.js',
+    // Fotky otázek jako blob: bez názvu souboru (photo-blob.js; samotné fotky z Commons se do mezipaměti neukládají)
+    'photo-blob.js',
+    // Dobývání (conquest.js, conquest-ui.js) a jeho mapy (scripts/build-dobyvani.js)
+    'conquest.js', 'conquest-ui.js', 'data/dobyvani-evropa.json', 'data/dobyvani-afrika.json', 'data/dobyvani-asie.json', 'data/dobyvani-amerika.json', 'data/dobyvani-cesko.json',
+    // Masky loga (čepice, ruka, obojí: bez načtené masky by se sova nevykreslila) a logo bez monoklu
+    'icons/logo.webp', 'icons/logo-maska.webp', 'icons/logo-maska-ruka.webp', 'icons/logo-maska-oba.webp', 'icons/logo-bez-monoklu.webp', ...[2, 3, 4, 5].flatMap(n => [`icons/logo-vek${n}.webp`, `icons/logo-vek${n}-bez-monoklu.webp`]), ...['zemepis', 'vlajky', 'historie', 'mytologie', 'biologie', 'geologie', 'chemie', 'fyzika', 'umeni', 'architektura', 'hudba', 'literatura', 'film', 'sport', 'technika', 'jidlo', 'mix', 'chyby', 'dnes', 'vyzva', 'napoveda', 'stopky', 'serie', 'sova-radost', 'sova-smutek', 'sova-premysleni', 'sova-oslava', 'sova-vitez', 'sova-prohra', 'sova-vitej', 'sova-retez', 'sova-vyzva', 'sova-serie', 'sova-spi', 'liga-bronz', 'liga-stribro', 'liga-zlato', 'liga-platina', 'liga-diamant', 'liga-mistr', 'turnaj', 'nahodny', 'kod', 'cile', 'procvicovani', 'sova-tip', 'sova-titul-1', 'sova-titul-2', 'sova-titul-3', 'sova-titul-4', 'sova-titul-5', 'sova-titul-6', 'sova-titul-7', 'sova-titul-8', 'sova-titul-9', 'sova-titul-10', 'sova-titul-11', 'truhla', 'ochrana-serie', 'diplom', 'truhla-otevrena',
+        // Režimy, Učení, Skupiny, Archiv turnajů a pózy sovy do prázdných míst (docs/OBRAZKY.md č. 79–89)
+        'rezim-bleskovka', 'rezim-preziti', 'rezim-mapa', 'ucit-prohlizet', 'ucit-procvicit', 'skupiny', 'archiv-turnaju', 'sova-zvonek', 'sova-dalekohled', 'sova-ceka', 'sova-prazdna-posta', 'sova-cisty-sesit', 'sova-prach',
+        // Skládačka, Seřaď to, Jednohubka a Cestovní pas (docs/OBRAZKY.md č. 1304–1307)
+        'skladacka', 'serad-to', 'jednohubka', 'cestovni-pas',
+        // Sezóna, album sbírky a vitrína (docs/OBRAZKY.md č. 133, 148, 150; odznak Sběratel č. 149 je v BADGE_ART)
+        'sezona', 'album', 'vitrina',
+        // Sezónní truhly podle ročního období (season.js CHEST_READY, docs/OBRAZKY.md č. 175–176)
+        'truhla-zima', 'truhla-zima-otevrena', 'truhla-jaro', 'truhla-jaro-otevrena', 'truhla-leto', 'truhla-leto-otevrena', 'truhla-podzim', 'truhla-podzim-otevrena',
+        // Ligová sezóna a Mudrlantova kronika (docs/OBRAZKY.md č. 147 a 205)
+        'ligova-sezona', 'sova-kronika',
+        // Zlatá otázka (gold.js ART, č. 206–209 a 211)
+        'zlata-otazka', 'zlaty-stripek', 'zlata-truhla', 'zlata-truhla-otevrena', 'zlatokop',
+        // Dobývání (conquest.js ART, č. 234–239 a 260–263)
+        'dobyvani', 'hrad-domov', 'poklad', 'vetrna-ruzice', 'plachetnice', 'morska-prisera', 'kartuse-sirka',
+        'pecet', 'vavrin', 'sova-dobyvatel', 'mince', 'mince-hromadka', 'sova-sazka',
+        // Řetězovka (chain.js ART a výsledek, č. 212 a 214: sova s řetězem, prasklý článek)
+        'retezovka', 'clanek-prasknuty',
+        // Pomůcka Záchrana navíc (conquest.js ITEMS.chain_rescue, č. 360)
+        'zachrana-navic', 'boss-dvojity-uder', 'boss-zmrazeni', 'boss-srdce', 'boss-napoveda', 'boss-pokus', 'boss-vybava',
+        // Pomůcka Ankh vzkříšení (conquest.js ITEMS.revive, č. 361)
+        'vzkriseni',
+        // Pomůcky Tah navíc a 50/50 (conquest.js ITEMS, č. 309 a 310)
+        'tah-navic', 'pul-na-pul',
+        // Motivace (č. 311, 315, 316): sova s hvězdou prestiže, sova s pozvánkou, tematický víkend
+        'sova-prestiz-hvezda', 'sova-pozvanka', 'vikend'].map(id => `icons/topics/${id}.webp`),
+    // Medailony prestiže ★1–★10, sova prestiže (prestige.js ART, app.js PRESTIGE_OWL_ART, č. 368–378) a barvy krystalu ★10
+    // pro rozsvěcování od ★11 (scripts/prestige-gem.py)
+    ...PRESTIGE_ART.map(id => `icons/topics/${id}.webp`),
+    // Boss týdne (boss.js ART): čtyři stupně každého bosse a jeho aréna
+    ...['kapitan', 'rytir', 'alchymista', 'amper', 'maestro', 'druid', 'olympan', 'reziser', 'herold', 'permonik', 'stavitel', 'malir', 'kronikar', 'trener', 'vynalezce', 'sefkuchar'].flatMap(id => [`boss-${id}`, `boss-${id}-zraneny`, `boss-${id}-vkoncich`, `boss-${id}-porazeny`, `arena-${id}`]).map(id => `icons/topics/${id}.webp`),
+    // Stavby na mapě Dobývání (conquest.js BUILDINGS, scripts/building-art.py): základ a vrstva střech a vlaječek v barvě hráče
+    // a základní stavby a ozdoby z bloku 41 (strážní věž, důl, tábor obléhatelů, pomník vítěze; zřícenina bez vrstvy barvy). Stavby v sadách
+    // hradů (vez-<sada>, dul-<sada>, zricenina-<sada>) se uloží až při použití jako ostatní obrázky sad
+    ...['palisada', 'hradba', 'pevnost', 'hrad-domov', 'hrad-domov-1', 'hrad-domov-2', 'hrad-domov-3', 'vez', 'dul', 'tabor', 'pomnik'].flatMap(id => [`icons/stavby/${id}.webp`, `icons/stavby/${id}-barva.webp`]),
+    'icons/stavby/zricenina.webp',
+    // Články řetězu v pásu Řetězovky (chain.js linkSvg, scripts/chain-links.py)
+    ...['celem', 'bokem', 'prasknuty'].map(id => `icons/retez/${id}.webp`),
+    // Bezešvé textury (zlatá fólie Zlaté otázky, pergamen a moře map Dobývání; č. 210, 232, 233)
+    ...['textura-zlato', 'textura-pergamen', 'textura-pergamen-svetly', 'textura-more', 'textura-akvarel', 'textura-kuze', 'karta-rub'].map(id => `icons/textury/${id}.webp`),
+    // Sezóna v náladě měsíce: cesta na kopec s truhlou pro každý měsíc (season-vzhled.js artSrc, docs/OBRAZKY.md oddíl 69, asi 150 kB)
+    ...Array.from({ length: 12 }, (_, i) => `icons/sezona/mesic-${String(i + 1).padStart(2, '0')}.webp`),
+    // Výplně území a vzácné znaky Dobývání (icons/vzory, icons/znaky; conquest.js PATTERNS, RARE_EMBLEMS) tu nejsou: jsou to odměny
+    // jen některých hráčů (asi 0,6 MB), uloží se až při použití (networkFirst níže). Stejně sady hradů (icons/stavby/hrad-<sada>-*
+    // a opevneni-<sada>-*, conquest.js CASTLE_SETS, asi 0,26 MB): uloží se, až je hráč nebo soupeř na mapě poprvé má
+    ...BADGE_ART.map(id => `icons/topics/odznak-${id}.webp`), ...AVATAR_ART.map(id => `icons/avatars/${id}.webp`), ...FRAME_ART.map(id => `icons/frames/${id}.webp`), 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+];
+
+// cache: 'no-cache' – soubor ze sítě se ověří u serveru (GitHub Pages je jinak nechává platit 10 minut), nezměněný vrátí jen krátké 304
+const shellRequest = (entry, mode = 'no-cache') => new Request(entry, { cache: mode });
+// Otisky obsahu (precache.json, vzniká při nasazení: scripts/precache-manifest.js): soubor, který se od minulé verze nezměnil, se při
+// instalaci vezme z mezipaměti předchozí verze (otisk se ověří přímo na uloženém obsahu, takže se verze nesmíchají) a ze sítě se
+// stáhne jen to, co se změnilo. Dřív se při každém nasazení ověřovalo u serveru všech ~680 souborů (~36 MB): na mobilu to trvalo
+// dlouho, instalace občas selhala a aplikace se pak po nasazení obnovovala několikrát za sebou. Rozpracovaná instalace téže verze
+// (přerušená, selhaná) pokračuje tam, kde skončila. Bez otisků (vývoj, starý precache.json z mezipaměti serveru) se stáhne vše.
+const MANIFEST = 'precache.json';
+const SHELL_WORKERS = 6;
+const sha1 = async (buffer) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', buffer))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+const loadManifest = () => fetch(MANIFEST, { cache: 'no-cache' })
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => (data && data.cache === CACHE_NAME && data.files && typeof data.files === 'object' ? data.files : null))
+    .catch(() => null);
+// Soubor ze sítě; když obsah nesedí s otiskem (zastaralá kopie v mezipaměti serveru), zkusí se ještě jednou úplně bez mezipaměti.
+// Nesedí-li ani pak, uloží se, co server vrací (jako dřív bez otisků): instalace kvůli otisku nikdy neselže, aplikace se aktualizuje
+const fetchChecked = async (cache, entry, want) => {
+    let response = await fetch(shellRequest(entry));
+    if (response.ok && want && await sha1(await response.clone().arrayBuffer()) !== want) response = await fetch(shellRequest(entry, 'reload'));
+    if (!response.ok) throw new Error(`${entry}: ${response.status}`);
+    await cache.put(shellRequest(entry), response);
+};
+// Stejný obsah v mezipaměti této verze (rozpracovaná instalace) nebo předchozí: 'own' = už je na místě, 'copied', nebo '' = stáhnout
+const reuseShell = async (cache, sources, entry, want) => {
+    for (const source of sources) {
+        const response = await source.match(shellRequest(entry));
+        if (!response || !response.ok || await sha1(await response.clone().arrayBuffer()) !== want) continue;
+        if (source === cache) return 'own';
+        await cache.put(shellRequest(entry), response);
+        return 'copied';
+    }
+    return '';
+};
+const installShell = async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const hashes = self.crypto && crypto.subtle ? await loadManifest() : null;
+    if (!hashes) {
+        await cache.addAll(APP_SHELL.map(entry => shellRequest(entry)));
+        return;
+    }
+    const keys = await caches.keys();
+    const older = keys.filter(key => key !== CACHE_NAME && key.startsWith('mudrlant-') && !key.startsWith('mudrlant-obrazky-') && !key.startsWith('mudrlant-album-'));
+    const sources = [cache, ...await Promise.all(older.map(key => caches.open(key)))];
+    const queue = APP_SHELL.slice();
+    await Promise.all(Array.from({ length: SHELL_WORKERS }, async () => {
+        while (queue.length) {
+            const entry = queue.shift();
+            const want = hashes[entry];
+            if (!want || !await reuseShell(cache, sources, entry, want)) await fetchChecked(cache, entry, want);
+        }
+    }));
+};
+self.addEventListener('install', (event) => {
+    event.waitUntil(installShell().then(() => self.skipWaiting()));
+});
+
+// Obrázky a písma mimo APP_SHELL (icons/hnizdo asi 100 MB, icons/karty, icons/doplnky, fonts/): vlastní mezipaměť, která přežije
+// nasazení. Dřív je každé nasazení (i několikrát denně) smazalo a každé okno s obrázky je pak při prvním otevření stahovalo znovu,
+// na slabém signálu až NETWORK_WAIT. Uložený obrázek se teď vrátí hned; po novém nasazení se jednou na pozadí ověří u serveru
+// (nezměněný vrátí jen krátké 304), takže překreslený obrázek se ukáže nejpozději při dalším otevření. Nejvýš IMAGE_MAX souborů
+// (nejdéle neověřené jdou pryč první). Jiný název IMAGE_CACHE = celá mezipaměť obrázků se smaže (activate).
+const IMAGE_CACHE = 'mudrlant-obrazky-v1';
+const IMAGE_MAX = 3000;
+const IMAGE_TRIM_EVERY = 100;
+const SAVED = 'x-mudrlant-ulozeno';
+const DEPLOYED_KEY = 'sw-nasazeno';
+const isImage = (url) => /\.(?:webp|png|jpe?g|gif|svg|avif|woff2?|ttf|otf)$/i.test(new URL(url).pathname);
+const deployedKey = () => new URL(DEPLOYED_KEY, scopeUrl()).href;
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        const images = await caches.open(IMAGE_CACHE);
+        // Obrázky, které stará verze uložila do své mezipaměti, se přenesou (bez data uložení: na pozadí se jednou ověří)
+        const older = keys.filter(key => key !== CACHE_NAME && !key.startsWith('mudrlant-obrazky-') && !key.startsWith('mudrlant-album-'));
+        for (const key of older) {
+            const old = await caches.open(key);
+            for (const request of await old.keys()) {
+                if (!isImage(request.url) || inShell(request.url) || await images.match(request)) continue;
+                const response = await old.match(request);
+                if (response && response.ok) await images.put(request, response);
+            }
+        }
+        await images.put(deployedKey(), new Response(String(Date.now())));
+        // Malé karty alba (nest-binder.js, mudrlant-album-…) přežijí novou verzi: jinak by se po každém nasazení kreslily znovu;
+        // jejich staré verze uklízí nest-binder.js sám
+        await Promise.all(keys.filter(key => key !== CACHE_NAME && key !== IMAGE_CACHE && !key.startsWith('mudrlant-album-')).map(key => caches.delete(key)));
+        await self.clients.claim();
+    })());
+});
+
+// Jen vlastní soubory aplikace; Wikipedie, fotky a mapy jdou přímo na síť
+// Soubory aplikace z APP_SHELL (skripty, data témat, obrázky) se berou rovnou z mezipaměti této verze: instalace je stáhla všechny
+// najednou, takže kód i data jsou vždy ze stejného nasazení (dřív síť s přednostní mohla po nasazení smíchat nový skript se starými daty
+// a dva hráči pak dostali jinou dnešní otázku) a hlavně se nic nestahuje znovu – na pomalé síti se dřív každé téma (stovky kB) stahovalo
+// při každém spuštění až NETWORK_WAIT. Nová verze = nový service worker (jiný CACHE_NAME), který po instalaci stránku obnoví (app.js).
+// Stránka (navigace) také z mezipaměti této verze, ať k ní patří skripty. Ostatní soubory (denní zajímavost, verze) a vše, co v mezipaměti
+// chybí: síť má přednost, bez internetu, nebo když síť visí déle než NETWORK_WAIT (slabý signál), poslouží mezipaměť; čerstvá odpověď
+// ze sítě ji pak stejně aktualizuje.
+const NETWORK_WAIT = 4000;
+const scopeUrl = () => (self.location && self.location.href) || `${self.location.origin}/`;
+let shellPaths = null;
+const inShell = (url) => {
+    if (!shellPaths) shellPaths = new Set(APP_SHELL.map(entry => new URL(entry, scopeUrl()).pathname));
+    return shellPaths.has(new URL(url).pathname);
+};
+self.addEventListener('fetch', (event) => {
+    const { request } = event;
+    if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+    if (inShell(request.url)) {
+        // Jen z mezipaměti této verze (caches.match by během instalace nové verze sáhl i do její rozpracované mezipaměti)
+        const own = caches.open(CACHE_NAME).then(cache => cache.match(request, { ignoreSearch: true })).catch(() => undefined);
+        event.respondWith(own.then(cached => cached || networkFirst(event)));
+        return;
+    }
+    event.respondWith(isImage(request.url) ? imageFirst(event) : networkFirst(event));
+});
+// Čas posledního nasazení (activate) jednou za běh service workeru
+let deployedAt = null;
+const lastDeploy = (cache) => {
+    if (!deployedAt) deployedAt = cache.match(deployedKey()).then(response => (response ? response.text() : '0')).then(Number).catch(() => 0);
+    return deployedAt;
+};
+let imageSaves = 0;
+// Uloží obrázek s časem uložení (jen skutečný obrázek: přihlašovací stránka Wi-Fi, HTML místo obrázku, se neuloží)
+const storeImage = async (cache, request, response) => {
+    if (!response.ok || response.status !== 200 || /text\/html/i.test(response.headers.get('content-type') || '')) return;
+    const headers = new Headers(response.headers);
+    headers.set(SAVED, String(Date.now()));
+    await cache.put(request, new Response(await response.blob(), { status: 200, statusText: response.statusText, headers }));
+    if (++imageSaves % IMAGE_TRIM_EVERY === 0) await trimImages(cache);
+};
+// Obrázek ze sítě (stránka ho dostane hned, uložení doběhne na pozadí); mode 'no-cache' = ověřit u serveru (nezměněný vrátí jen 304)
+const fetchImage = (event, cache, mode) => fetch(event.request, mode ? { cache: mode } : undefined).then(response => {
+    event.waitUntil(storeImage(cache, event.request, response.clone()).catch(() => {}));
+    return response;
+});
+// Nad IMAGE_MAX souborů jdou pryč ty nejdéle neověřené (cache.keys vrací pořadí uložení, ověřený obrázek se uloží znovu na konec)
+const trimImages = async (cache) => {
+    const keys = (await cache.keys()).filter(request => request.url !== deployedKey());
+    await Promise.all(keys.slice(0, Math.max(0, keys.length - IMAGE_MAX)).map(request => cache.delete(request)));
+};
+const imageFirst = (event) => (async () => {
+    const cache = await caches.open(IMAGE_CACHE);
+    const cached = await cache.match(event.request, { ignoreSearch: true });
+    if (!cached) return fetchImage(event, cache);
+    // Uložený obrázek hned; uložený před posledním nasazením se na pozadí jednou ověří
+    const saved = Number(cached.headers.get(SAVED)) || 0;
+    event.waitUntil(lastDeploy(cache).then(at => (saved < at ? fetchImage(event, cache, 'no-cache') : null)).catch(() => {}));
+    return cached;
+})().catch(() => caches.match(event.request, { ignoreSearch: true }).then(cached => cached || Response.error()));
+const networkFirst = (event) => {
+    const { request } = event;
+
+    // Uložení čerstvé odpovědi do mezipaměti se dokončí, i když stránka mezitím dostala verzi z mezipaměti
+    let saving = Promise.resolve();
+    // Vždy ověřit u serveru (no-cache: nezměněný soubor vrátí jen krátké 304), ne brát z mezipaměti prohlížeče
+    const fresh = request.mode === 'navigate'
+        ? fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(response => response.redirected ? fetch(request) : response)
+        : fetch(request, { cache: 'no-cache' });
+    const fromNetwork = fresh.then(response => {
+        // Do mezipaměti jen skutečný soubor: přihlašovací stránka Wi-Fi (HTML místo skriptu nebo dat) by ji jinak otrávila
+        const type = response.headers.get('content-type') || '';
+        const wrongType = request.mode !== 'navigate' && /text\/html/i.test(type) && !/\.html?$/i.test(new URL(request.url).pathname);
+        if (response.ok && !wrongType) {
+            const copy = response.clone();
+            saving = caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+    });
+    event.waitUntil(fromNetwork.then(() => saving).catch(() => {}));
+    const fallback = () => caches.match(request, { ignoreSearch: true })
+        .then(cached => cached || (request.mode === 'navigate' ? caches.match('index.html') : undefined));
+    return (async () => {
+        const cached = await fallback();
+        if (!cached) return fromNetwork.catch(() => Response.error());
+        const slow = new Promise(resolve => setTimeout(() => resolve(cached), NETWORK_WAIT));
+        return Promise.race([fromNetwork.catch(() => cached), slow]);
+    })();
+};
+
+// Web push (odesílá GitHub Actions, viz docs/SUPABASE.md): ukáže upozornění a po klepnutí otevře aplikaci na záložce Soupeři (adresa ?tab=multi)
+// (upozornění k výzvě rovnou výzvu, upozornění na útok v Dobývání rovnou hru: parametry vyzva a dobyvani)
+const pushText = (value, max, fallback) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : fallback);
+// Jedna funkce pro skutečný push i pro zkoušku z vývojářského režimu (zpráva push-test od stránky): stejné ořezání textů, ikona, tag a adresa
+const showPush = (data) => {
+    const value = data && typeof data === 'object' ? data : {};
+    const kind = pushText(value.kind, 30, 'mudrlant');
+    return self.registration.showNotification(pushText(value.title, 80, 'Mudrlant'), {
+        body: pushText(value.body, 200, ''), icon: 'icons/icon-192.png', tag: kind, data: { url: pushText(value.url, 200, './'), kind }
+    });
+};
+self.addEventListener('push', (event) => {
+    let data = {};
+    try { data = event.data ? event.data.json() : {}; } catch (error) { data = {}; }
+    event.waitUntil(showPush(data));
+});
+// Zkouška bez serveru (Nastavení → Vývojářský režim → Zkusit upozornění v tomto zařízení): zprávu smí poslat jen stránka téže aplikace
+// (prohlížeč doručí service workeru zprávy jen z vlastního původu); odpověď (ukázáno / chyba) jde zpět přes předaný port
+self.addEventListener('message', (event) => {
+    const message = event.data;
+    if (!message || message.type !== 'push-test') return;
+    const port = event.ports && event.ports[0];
+    const reply = (answer) => { if (port) port.postMessage(answer); };
+    const shown = Promise.resolve().then(() => showPush(message.payload)).then(() => reply({ ok: true }), (error) => reply({ ok: false, error: `${error && error.name ? error.name : 'Error'}: ${error && error.message ? error.message : ''}` }));
+    if (event.waitUntil) event.waitUntil(shown);
+});
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const scope = new URL(self.registration.scope);
+    let target = new URL((event.notification.data && event.notification.data.url) || './', scope);
+    if (target.origin !== scope.origin) target = scope;
+    event.waitUntil((async () => {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const open = windows.find(client => new URL(client.url).origin === scope.origin);
+        if (open) {
+            await open.focus();
+            // hnizdo: upozornění z Hnízda (./?hnizdo=1) otevře Hnízdo
+            open.postMessage({ type: 'push-open', tab: target.searchParams.get('tab') || '', vyzva: target.searchParams.get('vyzva') || '', dobyvani: target.searchParams.get('dobyvani') || '',
+                hnizdo: target.searchParams.has('hnizdo'), kind: pushText(event.notification.data && event.notification.data.kind, 30, '') });
+        } else {
+            await self.clients.openWindow(target.href);
+        }
+    })());
+});
