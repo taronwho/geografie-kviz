@@ -1,5 +1,6 @@
 // Ikony aplikace a logo ze samolepky sovy (branding/sova.png – vyříznutá z branding/sova-original.jpg skriptem scripts/logo-cutout.py)
-// Potřebuje Playwright (npm i -D playwright). Spuštění: node scripts/render-app-icons.js
+// Potřebuje Playwright (npm i -D playwright). Spuštění: node scripts/render-app-icons.js (všechno), nebo jen vybrané soubory:
+// node scripts/render-app-icons.js maskable-192.png (ostatní zůstanou bajt po bajtu stejné)
 // Pozadí ikon je tmavě šedé jako u původního loga, se světlem za sovou a jemným stínem pod samolepkou.
 const { chromium } = require('playwright');
 const { readFileSync, writeFileSync } = require('node:fs');
@@ -16,7 +17,11 @@ const OUTPUTS = [
     { file: 'icon-192.png', size: 192, height: 0.84, round: true },
     { file: 'icon-512.png', size: 512, height: 0.84, round: true },
     // Maskovatelná: obsah uvnitř kruhu 80 % plochy (Android ořízne do kruhu nebo kapky)
-    { file: 'icon-maskable-512.png', size: 512, height: 0.62 },
+    // Maskovatelné ve dvou velikostech jako u aplikace Slova (19. 12. 2026: nainstalovaná aplikace měla na Androidu maskovatelnou ikonu
+    // zmenšenou a podloženou bílým rámečkem). Nové názvy souborů (dřív icon-maskable-512.png) přimějí Chrome nainstalovanou aplikaci
+    // (WebAPK) při příští kontrole manifestu přestavět s novou ikonou
+    { file: 'maskable-512.png', size: 512, height: 0.62 },
+    { file: 'maskable-192.png', size: 192, height: 0.62 },
     { file: 'apple-touch-icon.png', size: 180, height: 0.8 },
     { file: 'favicon-32.png', size: 32, height: 1.25, round: true, top: 0.6 }
 ];
@@ -30,13 +35,15 @@ const iconHtml = ({ size, height, round, top = 0.5 }) => `
 (async () => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     const page = await browser.newPage();
-    for (const output of OUTPUTS) {
+    const only = process.argv.slice(2);
+    for (const output of OUTPUTS.filter(entry => !only.length || only.includes(entry.file))) {
         await page.setViewportSize({ width: output.size, height: output.size });
         await page.setContent(iconHtml(output));
         await page.waitForFunction(() => document.images[0].complete);
         await page.screenshot({ path: path.join(ICONS_DIR, output.file), omitBackground: true, clip: { x: 0, y: 0, width: output.size, height: output.size } });
         console.log(`${output.file} (${output.size}×${output.size})`);
     }
+    if (only.length) { await browser.close(); return; }
     // Logo v aplikaci: průhledná samolepka (WebP), 320 px na výšku stačí i pro displeje s hustotou 3×
     const height = 320;
     await page.setContent(`<style>html,body{margin:0;background:transparent}</style><img src="${OWL}" style="display:block;height:${height}px">`);
