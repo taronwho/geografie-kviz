@@ -59,9 +59,10 @@ Body obnovy:
 - **Záloha rozdělané práce (povinně):** cloudový kontejner se může kdykoli vyměnit a nenahraná práce zmizí (15. 12. 2026 se tak ztratil celý rozpracovaný Víkendový kvíz). Rozdělanou práci proto commituj po malých krocích a nahrávej do vývojové větve aspoň každou hodinu práce a vždy před dlouhými testy: commit se značkou `[zaloha]` v popisu (např. `[zaloha] Víkendový kvíz: server a testy`) `pages.yml` nenasadí. Nasazení pak dělá až běžný commit bez značky (nebo PR do `main`) po úspěšných testech. Odložené změny (`git stash`) nepřežijí, místo nich zálohovací commit.
 
 ## Databáze
-- `supabase/schema.sql` se spouští vždy celý (uživatel ho pouští ručně v Supabase). Nové věci jako nové číslované bloky na konci.
+- `supabase/schema.sql` se spouští vždy celý. Nové věci jako nové číslované bloky na konci.
 - `schema.sql` má přes 1 MB a SQL Editor v Supabase ho celý nepřijme („Query is too large“). Ke každé nové verzi proto přidej `supabase/aktualizace-<stará>-na-<nová>.sql` se změnami oproti předchozí verzi (nové bloky a změněná místa výš v souboru) a ověř na zkušební databázi, že starší schéma + aktualizace dá totéž co celý `schema.sql`.
 - `schema_version()` v SQL a `REQUIRED_SCHEMA` v `app.js` se zvyšují společně.
+- Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026 se souhlasem uživatele: nejdřív ji ověří na zkušební databázi, před spuštěním se uživatele vždy zeptá, spustí ji před nasazením aplikace s novým `REQUIRED_SCHEMA` a po spuštění zkontroluje `schema_version()` na serveru. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
 
 ## Git
 - Commity česky, zakončené řádky `Co-Authored-By` a `Claude-Session`, které určuje aktuální relace.
