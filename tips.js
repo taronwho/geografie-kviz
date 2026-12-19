@@ -174,7 +174,7 @@
             action: { kind: 'chain', label: 'Do Řetězovky' }, ready: (u) => u.chain && num(u.counters.chainDone) >= 3, used: () => false },
         // Motivace (blok 32): tematické víkendy (weekend.js), prestiž (prestige.js), Pozvi kamarády (referral.js), reakce a vítězné efekty
         // (friends.js) a vlastní barva obleku od úrovně 20 (robe-color.js)
-        { id: 'vikend', icon: 'calendar-days', art: 'vikend', after: 15, title: 'Tematické víkendy', text: 'Každý druhý víkend má jedno téma, třeba Víkend historie. Od pátku 18:00 do neděle 24:00 dávají otázky z něj dvojnásobek XP. Které téma to je, ukáže pruh na záložce Dnes.',
+        { id: 'vikend', icon: 'calendar-days', art: 'vikend', after: 15, title: 'Tematické víkendy', text: 'Každý víkend má jedno téma, třeba Víkend historie. Od pátku 18:00 do neděle 24:00 dávají otázky z něj dvojnásobek XP. Které téma to je, ukáže pruh na záložce Dnes.',
             action: { kind: 'single', label: 'Na záložku Dnes' }, ready: (u) => u.weekend, used: () => false },
         { id: 'prestiz', icon: 'star', art: 'sova-prestiz-hvezda', after: 100, title: 'Prestiž po úrovni 100', text: 'Na úrovni 100 můžeš na záložce Postup (Úrovně a tituly) přejít do prestiže. Úroveň se ti ukáže znovu od 1 s hvězdou ★ a získáš rámeček Prestižní a postavičku Avokádo jogín. XP, odznaky ani nic odemčeného neztratíš.',
             action: { kind: 'progress', label: 'Postup' }, ready: (u) => num(u.level) >= 90, used: (u) => num(u.prestige) > 0 },

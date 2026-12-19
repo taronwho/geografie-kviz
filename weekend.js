@@ -1,8 +1,10 @@
-// Tematické víkendy: některé víkendy mají téma („Víkend historie“) a otázky z něj dávají dvojnásobek XP za odpověď, od pátku 18:00
+// Tematické víkendy: víkend má téma („Víkend historie“) a otázky z něj dávají dvojnásobek XP za odpověď, od pátku 18:00
 // do neděle 24:00 pražského času. Rozpis je pevný a pro všechny stejný (bez serveru: XP počítá aplikace, server ho jen nechá růst):
-// víkendy se číslují od pátku EPOCH po týdnech, téma má každý druhý víkend (sudé číslo) a témata se střídají v pořadí ROTATION.
-// Každé téma tak přijde na řadu jednou za tolik dvoutýdnů, kolik je témat. Nové téma se do rozpisu přidá až od začátku dalšího celého
-// kola (ROTATION_STEPS), ať se už ohlášené víkendy nezmění. V pátek před 18:00 už úvod ohlásí, že večer začíná („soon“).
+// víkendy se číslují od pátku EPOCH po týdnech. Sudé víkendy mají témata v pořadí ROTATION (každé téma jednou za tolik dvoutýdnů,
+// kolik je témat); nové téma se do rozpisu přidá až od začátku dalšího celého kola (ROTATION_STEPS), ať se už ohlášené víkendy nezmění.
+// Od EVERY_FROM (pátek 25. 12. 2026, přání hráče 19. 12. 2026) má téma každý víkend: lichý víkend 2s + 1 dostane téma o půl kola dál
+// než sudý víkend 2s, takže sudé víkendy zůstanou, jak byly ohlášené, dva víkendy po sobě nemají stejné téma a každé téma přijde
+// zhruba po 15 a 17 týdnech. V pátek před 18:00 už úvod ohlásí, že večer začíná („soon“).
 // Čistá logika a HTML bez DOMu; banner na úvodu, XP navíc v awardXp a tip napojuje app.js.
 (function (root, factory) {
     const api = factory();
@@ -21,6 +23,8 @@
     // Kola rozpisu: od tematického víkendu číslo from (0 = EPOCH, 1 = o dva týdny později…) se střídá prvních count témat z ROTATION,
     // znovu od začátku. Jídlo a pití a Technika a vynálezy přibyly od 3. kola (tematický víkend 28 = pátek 29. 1. 2027), první dvě kola měla 14 témat.
     const ROTATION_STEPS = [{ from: 0, count: 14 }, { from: 28, count: 16 }];
+    // Od tohoto pátku má téma každý víkend (i lichý)
+    const EVERY_FROM = '2026-12-25';
     // „Víkend historie“: název tématu ve 2. pádě (stejné tvary jako diplomy v rewards.js)
     const GENITIVE = {
         zemepis: 'zeměpisu', vlajky: 'vlajek a znaků', historie: 'historie', mytologie: 'mytologie', biologie: 'biologie', geologie: 'geologie',
@@ -50,10 +54,12 @@
     const mod = (value, by) => ((value % by) + by) % by;
     const topicOf = (friday) => {
         const index = indexOf(friday);
-        if (!Number.isFinite(index) || mod(index, 2) !== 0) return null;
-        const slot = index / 2;
+        if (!Number.isFinite(index)) return null;
+        const odd = mod(index, 2) !== 0;
+        if (odd && dayMs(friday) < dayMs(EVERY_FROM)) return null;
+        const slot = Math.floor(index / 2);
         const step = ROTATION_STEPS.filter(entry => slot >= entry.from).pop() || ROTATION_STEPS[0];
-        return ROTATION[mod(slot - step.from, step.count)];
+        return ROTATION[mod(slot - step.from + (odd ? Math.floor(step.count / 2) : 0), step.count)];
     };
     const titleOf = (topic) => (GENITIVE[topic] ? `Víkend ${GENITIVE[topic]}` : '');
     // Víkend, do kterého okamžik patří: { friday, topic, title, state: 'active' | 'soon', endsDay } nebo null (všední den,
@@ -99,5 +105,5 @@
     // Podtitulek řádku na záložce Dnes (řádek i čip kreslí app.js jednotným stylem)
     const rowText = (weekend) => (weekend.state === 'soon' ? '2× XP · dnes od 18:00' : '2× XP · do neděle');
 
-    return { EPOCH, START_HOUR, MULTIPLIER, ROTATION, ROTATION_STEPS, GENITIVE, pragueParts, indexOf, topicOf, titleOf, at, active, multiplier, upcoming, formatDay, bannerLabel, rowText };
+    return { EPOCH, EVERY_FROM, START_HOUR, MULTIPLIER, ROTATION, ROTATION_STEPS, GENITIVE, pragueParts, indexOf, topicOf, titleOf, at, active, multiplier, upcoming, formatDay, bannerLabel, rowText };
 });

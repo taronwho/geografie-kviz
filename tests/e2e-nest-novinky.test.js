@@ -408,6 +408,40 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         await context.close();
     });
 
+    await t.test('karty v záložce Nakrmit: dlouhý název i popisek barevné kuličky se vejdou do karty (360×640, 390×780, 412×915)', async () => {
+        // Přání hráče 19. 12. 2026: u Kaštanové kuličky přetékal text z karty (dvouřádkový název a „Postrčí rezavou formu“);
+        // obrázek se u takové karty zmenší, oba texty zůstanou celé uvnitř
+        const cases = [
+            { sp: 'pustik', items: { kastany: 4, mak: 10, rasy: 7 }, fx: { kastany: 'Postrčí rezavou formu', mak: 'Postrčí šedou formu', rasy: 'Tohoto tvora nebarví' } },
+            { sp: 'palena', items: { kastany: 2, mrkev: 3 }, fx: { kastany: 'Postrčí tmavoprsou formu' } },
+            { sp: 'tucnak', items: { mrkev: 3, krevetky: 2, kastany: 1 }, fx: { mrkev: 'Barví do mandarinkově oranžové', krevetky: 'Barví do růžové a korálové' } }
+        ];
+        for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }, { width: 412, height: 915 }]) {
+            for (const [index, one] of cases.entries()) {
+                const colorScheme = index % 2 ? 'dark' : 'light';
+                const run = await open({ state: seeded({ sp: one.sp, items: one.items }), viewport, colorScheme, art: true });
+                await run.tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+                await run.tab.waitForSelector('[data-nest-cards] [data-item="' + Object.keys(one.items)[0] + '"]');
+                for (const [item, text] of Object.entries(one.fx)) assert.equal((await run.tab.textContent(`[data-nest-cards] [data-item="${item}"] .hn-card-fx`)).replace(/\u00a0/g, ' '), text, `${one.sp} ${item}`);
+                const over = await run.tab.$$eval('[data-nest-cards] .hn-card', cards => cards.map(card => {
+                    const box = card.getBoundingClientRect();
+                    const art = card.querySelector('.hn-card-art').getBoundingClientRect();
+                    const bottom = Math.max(...[...card.children].map(child => child.getBoundingClientRect().bottom));
+                    return { item: card.dataset.item, over: Math.round((bottom - box.bottom) * 10) / 10, art: Math.round(art.height) };
+                }));
+                const label = `${one.sp} ${viewport.width}×${viewport.height} ${colorScheme}`;
+                assert.ok(over.length >= Object.keys(one.items).length, label);
+                for (const card of over) {
+                    assert.ok(card.over <= 0.5, `${label}: text karty ${card.item} přetéká o ${card.over} px`);
+                    assert.ok(card.art >= 24, `${label}: obrázek karty ${card.item} je vidět (${card.art} px)`);
+                }
+                await shot(run.tab, `novinky-karty-${one.sp}-${viewport.width}-${colorScheme}`);
+                assert.deepEqual(run.problems, []);
+                await run.context.close();
+            }
+        }
+    });
+
     await t.test('telefon: Hnízdo s Navíc, Výzdoba a Fotka se vejdou na 360×640 i 390×780, světle i tmavě', async () => {
         for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
             for (const colorScheme of ['light', 'dark']) {

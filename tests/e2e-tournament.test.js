@@ -1682,8 +1682,10 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             await shot(tab, `hlasovani-po-hlasu-${width}`);
             // Změna hlasu
             await tab.click('#tournament-poll [data-theme="opery"]');
+            // Hlas se vybere hned, počty přinese až odpověď serveru: čekat na ně (ne jen na vybrané tlačítko)
             await tab.waitForFunction(() => document.querySelector('#tournament-poll [data-theme="opery"]').getAttribute('aria-pressed') === 'true');
-            assert.match((await tab.textContent('#tournament-poll')).replace(/\s+/g, ' '), /Opery 75 %/);
+            await tab.waitForFunction(() => /Opery 75 %/.test(document.getElementById('tournament-poll').textContent.replace(/\s+/g, ' ')));
+            assert.match((await tab.textContent('#tournament-poll')).replace(/\s+/g, ' '), /Pravěká zvířata 25 %/);
             assert.deepEqual(await noHorizontalScroll(tab), { page: 0, content: 0, dialog: 0 });
             // Okno speciálního turnaje: téma, začátek, délka kola, pravidla
             await tab.click(`[data-tournament-row="open"][data-special] [data-action="tournament-open"]`);

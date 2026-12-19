@@ -15066,6 +15066,46 @@ revoke all on function public.challenge_offer_stake_f(text, integer, integer) fr
 grant execute on function public.challenge_offer_stake_f(text, integer, integer) to authenticated;
 -- ===== 75: Sázka o peříčka — KONEC BLOKU =====
 
+-- ===== 76: Tematický víkend každý víkend (docs/sovicka/54-vikendovy-kviz.md) — ZAČÁTEK BLOKU =====
+-- Přání hráče 19. 12. 2026: tematický víkend každý víkend, ne jen každý druhý. Od pátku 25. 12. 2026 má téma každý víkend
+-- (weekend.js EVERY_FROM): sudé víkendy od 2. 1. 2026 dál jako dosud (ohlášená témata se nemění), liché nově mají své téma. Víkendový
+-- kvíz tak běží každý víkend od pátku 18:00 do neděle 24:00 pražského času. Pravidlo dne je teď na jednom místě (weekend_quiz_day_ok);
+-- weekend_quiz_friday a weekend_quiz_board_friday z bloku 73 se jen přepíšou. Jde spustit opakovaně.
+create or replace function public.weekend_quiz_day_ok(f date) returns boolean
+language sql immutable set search_path = public as $$
+    select f is not null and extract(isodow from f) = 5 and f >= date '2026-12-18'
+        and (f >= date '2026-12-25' or ((f - date '2026-01-02') / 7) % 2 = 0)
+$$;
+create or replace function public.weekend_quiz_friday() returns date
+language plpgsql stable set search_path = public as $$
+declare
+    t timestamp := coalesce(nullif(current_setting('mudrlant.test_now', true), '')::timestamptz, now()) at time zone 'Europe/Prague';
+    dow integer := extract(isodow from t)::integer;
+    f date;
+begin
+    if dow = 5 and extract(hour from t) >= 18 then f := t::date;
+    elsif dow = 6 then f := t::date - 1;
+    elsif dow = 7 then f := t::date - 2;
+    else return null;
+    end if;
+    if not public.weekend_quiz_day_ok(f) then return null; end if;
+    return f;
+end;
+$$;
+create or replace function public.weekend_quiz_board_friday(for_friday date) returns date
+language plpgsql stable set search_path = public as $$
+declare f date := coalesce(for_friday, public.weekend_quiz_friday()); t timestamptz := coalesce(nullif(current_setting('mudrlant.test_now', true), '')::timestamptz, now());
+begin
+    if f is null then raise exception 'Víkendový kvíz teď není.' using errcode = '22023'; end if;
+    if not public.weekend_quiz_day_ok(f) or (f + time '18:00') at time zone 'Europe/Prague' > t then
+        raise exception 'Pořadí tohohle víkendu není.' using errcode = '22023';
+    end if;
+    return f;
+end;
+$$;
+revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_friday(), public.weekend_quiz_board_friday(date) from public, anon, authenticated;
+-- ===== 76: Tematický víkend každý víkend — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -15107,7 +15147,8 @@ grant execute on function public.challenge_offer_stake_f(text, integer, integer)
 -- 74: stavba hnízd za polovinu materiálu: zůstatek nest_market_wallet odečte za postavené kroky lípy a skály poloviční ceny.
 -- 75: sázka o peříčka ve výzvě (challenges.stake_unit = 'f', 5/10/25/50; challenge_offer_stake_f, stake_f_held, stake_f_void,
 --     stake_f_available; nest_market_wallet odečte peříčka v sázkách; challenge_stakes má limit_f, stake_stats balance_f).
+-- 76: tematický víkend každý víkend od 25. 12. 2026 (weekend_quiz_day_ok; weekend_quiz_friday a weekend_quiz_board_friday ho používají).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 75 $$;
+language sql immutable as $$ select 76 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

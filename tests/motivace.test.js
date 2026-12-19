@@ -25,7 +25,7 @@ const SQL = read('supabase/schema.sql');
 const block = SQL.slice(SQL.indexOf('-- ===== 32: Motivace'), SQL.indexOf('-- ===== 32: Motivace — KONEC BLOKU'));
 const noInlineStyle = (html, label) => assert.doesNotMatch(html, /\sstyle=/, `${label}: bez vložených stylů (CSP)`);
 
-test('tematický víkend: pevný rozpis každý druhý víkend, pátek 18:00 až neděle 24:00 v Praze, 2× XP jen za téma víkendu', () => {
+test('tematický víkend: pevný rozpis (do 25. 12. 2026 každý druhý víkend, pak každý), pátek 18:00 až neděle 24:00 v Praze, 2× XP jen za téma víkendu', () => {
     assert.equal(Weekend.ROTATION.length, 16);
     assert.equal(new Set(Weekend.ROTATION).size, 16);
     for (const topic of Weekend.ROTATION) assert.ok(Weekend.GENITIVE[topic], topic);
@@ -56,10 +56,28 @@ test('tematický víkend: pevný rozpis každý druhý víkend, pátek 18:00 až
     assert.equal(Weekend.multiplier('historie', new Date('2026-11-21T12:00:00Z')), 1);
     assert.equal(Weekend.multiplier('film', new Date('2026-11-20T10:00:00Z')), 1, 'v pátek dopoledne ještě ne');
     assert.deepEqual(Weekend.upcoming(new Date('2026-11-14T12:00:00Z'), 2).map(item => item.topic), ['film', 'mytologie']);
-    // Všechny víkendy roku: téma má každý druhý (v roce 2026 se pořadí opakuje po 14 tématech)
+    // Všechny víkendy roku 2026: téma má každý druhý (pořadí se opakuje po 14 tématech), navíc už i lichý víkend 25. 12.
     const year = [];
     for (let day = Date.UTC(2026, 0, 2); day < Date.UTC(2027, 0, 1); day += 7 * 86400000) year.push(Weekend.topicOf(new Date(day).toISOString().slice(0, 10)));
-    assert.equal(year.filter(Boolean).length, Math.ceil(year.length / 2));
+    assert.equal(year.filter(Boolean).length, Math.ceil(year.length / 2) + 1);
+    // Přání hráče 19. 12. 2026: od 25. 12. 2026 má téma každý víkend. Sudé víkendy zůstaly, jak byly ohlášené (1. 1. geologie,
+    // 15. 1. sport), liché mají téma o půl kola dál: dva víkendy po sobě nikdy stejné, každé téma nejpozději po 17 týdnech
+    assert.equal(Weekend.EVERY_FROM, '2026-12-25');
+    assert.equal(Weekend.topicOf('2026-12-18'), 'architektura');
+    assert.equal(Weekend.topicOf('2026-12-25'), 'fyzika');
+    assert.equal(Weekend.topicOf('2027-01-01'), 'geologie');
+    assert.equal(Weekend.topicOf('2027-01-08'), 'literatura');
+    assert.equal(Weekend.topicOf('2026-12-11'), null, 'lichý víkend před 25. 12. 2026 dál bez tématu');
+    const weeks = [];
+    for (let day = Date.UTC(2026, 11, 25); day < Date.UTC(2031, 0, 1); day += 7 * 86400000) weeks.push(Weekend.topicOf(new Date(day).toISOString().slice(0, 10)));
+    assert.ok(weeks.every(Boolean), 'každý víkend má téma');
+    weeks.forEach((topic, i) => { if (i) assert.notEqual(topic, weeks[i - 1], `víkend ${i}: ${topic} dvakrát po sobě`); });
+    for (const topic of Weekend.ROTATION) {
+        const at = weeks.map((one, i) => (one === topic ? i : -1)).filter(i => i >= 0 && i >= 6);
+        assert.ok(at.length >= 10, topic);
+        assert.ok(at.every((week, k) => !k || week - at[k - 1] <= 17), `${topic}: ${at}`);
+    }
+    assert.deepEqual(Weekend.upcoming(new Date('2026-12-19T12:00:00Z'), 3).map(item => item.friday), ['2026-12-18', '2026-12-25', '2027-01-01']);
     // Řádek na záložce Dnes kreslí app.js; modul dává název, podtitulek a popisek pro čtečku
     assert.equal(friday.title, 'Víkend filmu');
     assert.equal(Weekend.rowText({ ...friday, state: 'active' }), '2× XP · do neděle');
