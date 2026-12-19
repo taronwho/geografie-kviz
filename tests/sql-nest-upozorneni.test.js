@@ -56,7 +56,8 @@ grant execute on function auth.uid() to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant execute on functions to anon, authenticated, public;`;
 
-// Data z aplikace: mládě Pírko vylíhnuté 8. 11. (bez další péče nemoc 13. 11., odlet hrozí 21. 11.) a vejce přijaté 1. 11.
+// Data z aplikace: mládě Pírko vylíhnuté 8. 11. (bez další péče nemoc 13. 11., odlet hrozí 21. 11.) a vejce přijaté 1. 11. (od 14. 12. 2026
+// neonemocní, jen bez tepla 14. 11. vychladne)
 const D0 = '2026-11-01';
 const at = (n) => Nest.addDays(D0, n);
 const give = (state, items, key, day) => { const s = JSON.parse(JSON.stringify(state)); s.g[key] = { d: day, i: items }; return s; };
@@ -122,27 +123,26 @@ test('SQL: upozornění z Hnízda (nest_push_items, push_due, push_mark, push_hn
         assert.deepEqual(nestRows(at(22)), []);
     });
 
-    await t.test('vejce: rýma a vychladnutí bez jména', () => {
+    await t.test('vejce: jen vychladnutí, bez jména (rýmu vejce od 14. 12. 2026 nedostane)', () => {
         save(id(2), docOf(egg));
-        const sick = nestRows(at(5));
-        assert.deepEqual(sick.map(row => [row.user, row.title, row.body]), [[id(2), 'Vejce v Hnízdě má rýmu', 'Pomůže čaj s medem a teplá dečka.']]);
+        assert.deepEqual(nestRows(at(5)), [], 'vejce neonemocní');
         const away = nestRows(at(13));
-        assert.deepEqual(away.map(row => [row.title, row.body]), [['Vejce v Hnízdě brzy vychladne', 'Zahřej ho dnes dečkou, jinak vychladne.']]);
+        assert.deepEqual(away.map(row => [row.user, row.title, row.body]), [[id(2), 'Vejce v Hnízdě brzy vychladne', 'Zahřej ho dnes dečkou, jinak vychladne.']]);
     });
 
     await t.test('předvolba push_hnizdo, bez odběru nic a hodinový limit druhu', () => {
         save(id(3), docOf(egg));
-        assert.deepEqual(nestRows(at(5)).filter(row => row.user === id(3)), [], 'vypnuté upozornění z Hnízda');
+        assert.deepEqual(nestRows(at(13)).filter(row => row.user === id(3)), [], 'vypnuté upozornění z Hnízda');
         ok(as(id(3), `update profiles set push_hnizdo = true where id = '${id(3)}';`));
-        assert.equal(nestRows(at(5)).filter(row => row.user === id(3)).length, 1);
+        assert.equal(nestRows(at(13)).filter(row => row.user === id(3)).length, 1);
         // Hráč bez odběru (zařízení) nic nedostane
         save(id(8), docOf(egg));
-        assert.deepEqual(nestRows(at(5)).filter(row => row.user === id(8)), []);
+        assert.deepEqual(nestRows(at(13)).filter(row => row.user === id(8)), []);
         // Jiné upozornění z Hnízda odeslané před chvílí: další až po hodině
-        mark([`nest:sick:${id(3)}:${at(4)}`]);
-        assert.deepEqual(nestRows(at(5)).filter(row => row.user === id(3)), [], 'hodinový limit');
-        q(`update push_sent set sent_at = now() - interval '2 hours' where dedupe_key = 'nest:sick:${id(3)}:${at(4)}'`);
-        assert.equal(nestRows(at(5)).filter(row => row.user === id(3)).length, 1);
+        mark([`nest:away:${id(3)}:${at(12)}`]);
+        assert.deepEqual(nestRows(at(13)).filter(row => row.user === id(3)), [], 'hodinový limit');
+        q(`update push_sent set sent_at = now() - interval '2 hours' where dedupe_key = 'nest:away:${id(3)}:${at(12)}'`);
+        assert.equal(nestRows(at(13)).filter(row => row.user === id(3)).length, 1);
     });
 
     await t.test('cizí vstup: jedno upozornění denně (odlet má přednost), jméno se značkami nebo dlouhé se nepoužije, špatný tvar se ignoruje', () => {

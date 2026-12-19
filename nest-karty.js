@@ -10,7 +10,7 @@
     'use strict';
     const {
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
-        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isDay, isObject, isOwlSp, isPaintSp, isSuperEgg,
+        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isSuperSp, kindOf, LEGEND_CHANCE, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, hasWings, oboryOf, sbHidden, traitsOf
     } = ctl;
@@ -549,7 +549,7 @@
         const cls = cardClass(c);
         const owned = Object.keys(kr.s || {}).sort((a, b) => Cards.STYLE_NO[a] - Cards.STYLE_NO[b]);
         return {
-            id, has: Boolean(kr.r && kr.r.length), card: ctl.CARD_ID.test(c.card || '') ? c.card : '', owned, rolls: kr.r || [], unseen: Cards.unseen(kr), cls, className: isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : Cards.CLASSES[cls].name,
+            id, has: Boolean(kr.r && kr.r.length), card: ctl.CARD_ID.test(c.card || '') ? c.card : '', owned, rolls: kr.r || [], unseen: Cards.unseen(kr), cls, className: isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : isReptileSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný tvor' : Cards.CLASSES[cls].name,
             chances: Cards.chancesFor(cls), pityChances: Cards.chancesFor(cls, pity.floor), pity, milestone: !(kr.r || []).some(r => r.k === 'm'),
             polish: Cards.polishInfo(ensureSeedView(state), id, c, today, balance(state).feathers), polished: kr.l || []
         };
@@ -796,7 +796,7 @@
             // style a tier = co karta nosí (po leštění vzácnější styl), polish = leštění (egg = vejce ještě v hnízdě, jiný text úkolu)
             style, tier: Cards.tierOf(style), polished: roll.l || [],
             polish: { ...Cards.polishExtraInfo(ensureSeedView(state), id, kind, roll, today || '', balance(state).feathers), egg: kind === 'e' && !c.hatched },
-            className: kind === 'e' ? Cards.EGG_CLASS_NAME[cls] : isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : Cards.CLASSES[cls].name,
+            className: kind === 'e' ? Cards.EGG_CLASS_NAME[cls] : isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : isReptileSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný tvor' : Cards.CLASSES[cls].name,
             phaseName: kind === 'e' ? 'Vejce' : phaseNames(c.sp)[Number(kind.slice(1))]
         };
     };

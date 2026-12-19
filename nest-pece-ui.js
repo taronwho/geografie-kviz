@@ -1009,6 +1009,7 @@
             if (!owlish) return;
             const cutEl = target.querySelector('.hn-live');
             eyes(cutEl && cutEl.querySelector('.hn-happy'), 1500, 450);
+            eyes(cutEl && cutEl.querySelector('.hn-mood-happy'), 1500, 450);
             // Vydechnutí: obláček od zobáku do strany
             part(glow, 'hn-puff hn-puff-s', SVG.puff(), [a.side * a.size * 0.5, a.owlH * 0.3], [[0, 0, 0, 0, 'scale(0.3)'], [0.3, a.side * a.size * 0.5, -a.size * 0.1, 0.9, 'scale(0.9)'], [1, a.side * a.size * 1.5, -a.size * 0.45, 0, 'scale(1.35)']], 1000, { delay: 600 });
             bubble(a, 'Uf, díky!', 750, 1500);

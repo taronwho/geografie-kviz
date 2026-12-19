@@ -20,6 +20,7 @@
 - E-mail ani jiné osobní údaje uživatele nikdy neposílej externím službám.
 - Zdroj obrázků se volí podle kreditů: před dávkou zkontroluj zůstatek (ElevenLabs `account_get_usage`) a vezmi levnější cestu, na kterou kredity stačí. Primárně Gemini-obrazky, model Nano Banana 2 Lite (`lite`) v 1K.
 - Když je potřeba víc obrázků naráz (nový tvor, sada předmětů), v Gemini se primárně používá batch (`submit_image_batch`, výsledky přes `get_image_batch`): stojí polovinu, Lite asi 0,017 $ za obrázek, výsledek do 24 h. Batch nebere přiložené obrázky, takže to, co potřebuje předlohu (fáze tvora podle maskota a dospělého, výrazy jako úprava těla), jde přes `generate_image`. Dávkuj vše, co jde popsat jen textem, a obrázky s předlohou dělej jednotlivě.
+- U tvorů má přednost kvalita a stejný vzhled. **Zkouška u příštího tvora** (přání uživatele 19. 12. 2026): výchozí obrázek (dospělý, nebo vejce) normálně přes `generate_image`, část ostatních přes batch jen podle textu. Výsledek zapsat do oddílu obrázků (kolik obrázků z batche je v pořádku, kolik špatně, cena) a podle něj se rozhodne, jestli batch u tvorů používat dál.
 
 ## Souběžná práce agentů (bez konfliktů)
 1. **Slučovat hned a po malých kouscích.** Hotová práce se hned sloučí do vývojové větve a nahraje. Další agent začíná z aktuálního stavu.
@@ -56,10 +57,11 @@ Body obnovy:
 - `3c32141` (18. 12. 2026): nasazené balíčky za Platinu a Diamant a popisek barevných kuliček, stav před schématem 75 (sázka o peříčka ve výzvě; schéma 74, PR #374, živě `mudrlant-1e80f23`).
 - `035ca35` (19. 12. 2026): nasazený pestřejší Víkendový kvíz, stav před schématem 76 (tematický víkend každý víkend; schéma 75, PR #378, živě `mudrlant-bf7a3a6`).
 - `6e731bd4` (19. 12. 2026): nasazený stav před schématem 77 (legendární tvor krtník; schéma 76, PR #379, živě `mudrlant-12ed8b7`).
+- `3a29dae4` (19. 12. 2026): nasazený stav před schématem 78 (vzácný tvor chameleon pardálí; schéma 77, PR #381, živě `mudrlant-975e021`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
-- Prohlížečové testy (`tests/e2e-*`): jen ty, které se změny týkají, nejvýš dva soubory souběžně; velký `tests/e2e-nest.test.js` samostatně. Malá oprava se nasadí hned po logických a dotčených prohlížečových testech (celá sada trvá přes hodinu). Celá sada jen před nasazením velké změny (dělení souborů, přestavba modulů, změna schématu, nový režim).
+- Prohlížečové testy (`tests/e2e-*`): jen ty, které se změny týkají, nejvýš dva soubory souběžně; velký `tests/e2e-nest.test.js` samostatně. Malá oprava se nasadí hned po logických a dotčených prohlížečových testech (celá sada trvá přes hodinu). Celá sada jen před nasazením velké změny (dělení souborů, přestavba modulů, změna schématu, nový režim). Výjimka (od 19. 12. 2026): schéma, které jen přidá data do katalogu a nemění funkce ani tabulky (nový tvor v `nest_admin_catalog()`), stačí logické testy, všechny SQL testy a dotčené prohlížečové testy. Při jakékoli změně funkcí nebo tabulek dál celá sada.
 - Prohlížečové testy nesmí běžet u víc agentů zároveň (4 jádra, souběh dělá falešné pády na časový limit). Pád, který samostatně projde, je nestabilita testu, ne chyba.
 - Nasazuje se až po úspěšných testech.
 - Pozor: `.github/workflows/pages.yml` nasazuje i push do vývojové větve, takže každé běžné nahrání je hned živá aplikace (poslední push z kterékoli větve vyhrává).
@@ -69,8 +71,12 @@ Body obnovy:
 - `supabase/schema.sql` se spouští vždy celý. Nové věci jako nové číslované bloky na konci.
 - `schema.sql` má přes 1 MB a SQL Editor v Supabase ho celý nepřijme („Query is too large“). Ke každé nové verzi proto přidej `supabase/aktualizace-<stará>-na-<nová>.sql` se změnami oproti předchozí verzi (nové bloky a změněná místa výš v souboru) a ověř na zkušební databázi, že starší schéma + aktualizace dá totéž co celý `schema.sql`.
 - `schema_version()` v SQL a `REQUIRED_SCHEMA` v `app.js` se zvyšují společně.
-- Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026 se souhlasem uživatele: nejdřív ji ověří na zkušební databázi, před spuštěním se uživatele vždy zeptá a po spuštění zkontroluje `schema_version()` na serveru.
-- Pořadí (přání uživatele 19. 12. 2026): **nejdřív se nasadí aplikace** s novým `REQUIRED_SCHEMA` (PR do `main`, sloučení, ověření živého service workeru) **a až potom se spustí aktualizace v Supabase**. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
+- Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026 se souhlasem uživatele: nejdřív ji ověří na zkušební databázi a po spuštění zkontroluje `schema_version()` na serveru.
+- **Souhlas předem** (přání uživatele 19. 12. 2026): na spuštění se Claude zeptá jednou, až je schéma hotové a ověřené na zkušební databázi, ještě před nasazením, a krátce shrne, co aktualizace mění. Pak už na odpověď nečeká.
+- Pořadí (přání uživatele 19. 12. 2026): **nejdřív se nasadí aplikace** s novým `REQUIRED_SCHEMA` (PR do `main`, sloučení, ověření živého service workeru) **a hned potom se spustí aktualizace v Supabase**, ať nové funkce nečekají. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
+
+## Předávací shrnutí
+- `HANDOFF.md` je vstupní bod pro další relaci. Aktualizuje se po větším celku (nový režim, nové schéma, nový tvor, změna pravidel), ne po každé drobnosti.
 
 ## Git
 - Commity česky, zakončené řádky `Co-Authored-By` a `Claude-Session`, které určuje aktuální relace.

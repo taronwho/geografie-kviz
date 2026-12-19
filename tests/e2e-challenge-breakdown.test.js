@@ -159,7 +159,10 @@ const shot = async (tab, name) => {
 };
 const chipPoints = async (tab) => Number(((await tab.textContent('[data-score-chip]')) || '').replace(/\D+/g, ''));
 // Záhlaví otázky: čip s body (a čas, soupeř ve výzvě), štítek druhu otázky bez zalomení a bez překryvu s nimi
-const headerFits = (tab) => tab.evaluate(() => {
+// Měří se až po načtení písem a jednom snímku: při souběhu testů se písmo načítá pomaleji a záložní písmo by popisek zalomilo
+const headerFits = (tab) => tab.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const chip = document.querySelector('[data-score-chip]');
     const label = document.querySelector('#app-content [data-header-label]');
     const timer = document.querySelector('[data-tour-timer]');

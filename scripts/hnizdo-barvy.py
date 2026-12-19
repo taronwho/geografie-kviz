@@ -116,6 +116,10 @@ SPECIES = {
     'tukan': {'neutral': True, 'paint': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36},
               'slunecna': {'h': 95, 'c': 0.15, 'l': 0.95}, 'mandarinkova': {'h': 58, 'c': 0.16, 'l': 0.45}, 'tyrkysova': {'h': 195, 'c': 0.10, 'l': 0.40}, 'ruzova': {'h': 352, 'c': 0.13, 'l': 0.50}, 'cokoladova': {'h': 50, 'c': 0.09, 'l': 0.22}, 'popelava': {'h': 255, 'c': 0.02, 'l': 0.55}}},
     'plamenak': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.6, [(330, 360), (0, 40)])},
+    # Chameleon pardálí (docs/OBRAZKY.md oddíl 74): tyrkysově zelené tělo a korálové pruhy (owl s vyšším cmax: oba odstíny se posunou
+    # spolu a pruhování zůstane), bílý boční pruh zůstane světlý (nízká sytost), tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
+    # Pro původní barvu navíc 4 těla podle nálady (build_mood, hnizdo-chameleon-<1–5>-nalada-<stastne|velke|smutne|zavrene>.webp).
+    'chameleon': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'mood': True},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
     'pustovka': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'yellow': (95, 125)},
 }
@@ -355,9 +359,59 @@ def build(sp, colors=None, write=True, phases=PHASES):
     return made
 
 
+# Změna barvy kůže chameleona podle nálady (docs/OBRAZKY.md oddíl 74): jen pro původní barvu, všechny fáze 1–5.
+# Každý posun pracuje v OKLab nad přesně stejnou siluetou (bílý boční pruh, tmavé obrysy a oči zůstanou nedotčené).
+MOOD_SHIFTS = {
+    'stastne': {'dh': -6.0, 'cmul': 1.48, 'dl': 0.04},     # živá tropická tyrkysová a syté ohnivé pruhy
+    'velke': {'dh': -42.0, 'cmul': 1.38, 'dl': 0.07},     # jasně limetková a oranžová (hladový, nadšený)
+    'smutne': {'dh': -28.0, 'cmul': 0.28, 'dl': -0.10},   # tlumená olivově šedá (smutný, nemocný)
+    'zavrene': {'dh': 34.0, 'cmul': 0.34, 'dl': 0.11},    # bledá šedomodrá (spí, odpočívá)
+}
+
+
+def build_mood(sp, write=True):
+    """Těla podle nálady pro druhy s rule['mood'] = True: hnizdo-<sp>-<1..5>-nalada-<vyraz>.webp."""
+    rule = SPECIES[sp]
+    if not rule.get('mood'): return {}
+    made = {}
+    for phase in (1, 2, 3, 4, 5):
+        base = f'hnizdo-{sp}-{phase}'
+        body = load(base)
+        scene = load(f'{base}-scena')[..., 3] / 255
+        closed = over(load(f'{base}-zavrene'), body)
+        lab = to_oklab(body[..., :3])
+        L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+        C = np.hypot(a, b)
+        h = (np.degrees(np.arctan2(b, a)) + 360) % 360
+        # Chránit bílý pruh (nízká sytost), tmavý obrys (nízká světlost) a duhovku/zornici očí
+        w_body = smooth(L, 0.22, 0.30) * smooth(C, 0.032, 0.065) * scene
+        skin = skin_sample(body, closed, w_body)
+        prot = eye_protect(body, closed, body[..., :3], skin, rule.get('iris'))
+        w = (w_body * (1 - prot))[..., None]
+        for mood_id, spec in MOOD_SHIFTS.items():
+            nh = (h + spec['dh']) % 360
+            nc = np.minimum(C * spec['cmul'], 0.32)
+            nL = np.clip(L + spec['dl'], 0.04, 0.96)
+            new = np.stack([nL, nc * np.cos(np.radians(nh)), nc * np.sin(np.radians(nh))], -1)
+            for _ in range(6):
+                out = from_oklab(new)
+                bad = ((out < -0.5) | (out > 255.5)).any(-1)
+                if not bad.any(): break
+                new[bad, 1:] *= 0.85
+            rgb = body[..., :3] * (1 - w) + np.clip(from_oklab(new), 0, 255) * w
+            arr = np.dstack([rgb, body[..., 3]])
+            out_name = f'{base}-nalada-{mood_id}'
+            made[out_name] = arr
+            if write:
+                os.makedirs(OUT, exist_ok=True)
+                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=6)
+    return made
+
+
 def build_one(args):
     sp, colors, phases = args
     build(sp, colors, phases=phases)
+    if SPECIES[sp].get('mood') and tuple(phases) == tuple(PHASES): build_mood(sp)
     return sp
 
 
