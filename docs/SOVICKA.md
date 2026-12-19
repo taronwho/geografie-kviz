@@ -66,3 +66,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [55. Sázka o peříčka ve výzvě (18. 12. 2026, schéma 75)](sovicka/55-sazka-o-pericka.md)
 - [56. Vzácný tvor chameleon pardálí s barvou podle nálady (19. 12. 2026, schéma 78)](sovicka/56-chameleon.md)
 - [57. Vzácný tvor ještěrka obecná (19. 12. 2026, schéma 79)](sovicka/57-jesterka.md)
+- [58. Plánovaní tvorové k postupnému přidávání — public domain a příroda (19. 12. 2026)](sovicka/58-planovani-tvorove.md)
