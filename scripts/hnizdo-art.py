@@ -161,6 +161,10 @@ PANO_W = 1800
 PANO_MAX = 300_000
 SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (zdroj 1024)
 SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od vnějšího kraje tmavého obrysu (obrys má asi 9 px)
+# Druhy s hustými dlouhými bodlinami (krtník ve fázi 4 a 5, docs/OBRAZKY.md oddíl 73): krémový okraj samolepky vyplní mezery mezi
+# bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
+# i všechno krémové, co s okolím souvisí přes krémové pixely (do těla se tak nedostane: tělo od okraje dělí tmavý obrys)
+SCENE_CREAM_FLOOD = ('krtnik',)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
@@ -542,16 +546,24 @@ def outline(a):
     return (a.max(axis=2) < 120) & (a[..., 0] - a[..., 1] > 20)
 
 
-def scene_alpha(a, alpha, rim=None):
+def scene_alpha(a, alpha, rim=None, cream=False):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
     a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
-    silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý."""
+    silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý. cream = krémové mezery mezi bodlinami (SCENE_CREAM_FLOOD)
+    patří k okolí, i když jsou hlouběji než SCENE_REACH."""
     dark = outline(a)
     # Krémový okraj je asi 11 px široký, za ním obrys asi 9 px: výplň od okraje smí jen do SCENE_REACH pixelů od průhledného okolí,
     # takže mezerou v obrysu (bývá u peří) do těla neproteče
     reach = cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > SCENE_REACH
     barrier = dark | reach
     outside = flood_outside(barrier)
+    if cream:
+        # Krémová plocha (světlá, teplá: R ≥ G, G ≥ B; mátové bříško má G nad R) spojená s okolím přes krémové pixely
+        R, G, B = a[..., 0], a[..., 1], a[..., 2]
+        warm = ((a.min(axis=2) > 150) & (R >= G - 4) & (G >= B)).astype(np.uint8)
+        count, labels = cv2.connectedComponents(warm, connectivity=8)
+        touch = np.unique(labels[(cv2.dilate(outside.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (warm > 0)])
+        outside |= np.isin(labels, touch[touch > 0])
     # Uzavřené mezery mezi obrysy (mezi nohama, pod křídlem): krémový lem kolem průhledné díry, nebo krémový záliv okraje, který
     # rozšířená bariéra odřízla od venku (od venku ho dělí jen pár pixelů, ne celý obrys)
     count, labels, stats, _ = cv2.connectedComponentsWithStats((~barrier & ~outside).astype(np.uint8), connectivity=4)
@@ -584,7 +596,7 @@ def cream_ratio(px):
 
 def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
-    m = scene_alpha(a, alpha, rim) * 255
+    m = scene_alpha(a, alpha, rim, cream=any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD)) * 255
     base = SPARKLERS.get(name)
     if base:
         # Záře na hrotu prskavky leží mimo obrys, ve scéně se ale oříznout nemá

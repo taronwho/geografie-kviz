@@ -69,7 +69,8 @@ Body obnovy:
 - `supabase/schema.sql` se spouští vždy celý. Nové věci jako nové číslované bloky na konci.
 - `schema.sql` má přes 1 MB a SQL Editor v Supabase ho celý nepřijme („Query is too large“). Ke každé nové verzi proto přidej `supabase/aktualizace-<stará>-na-<nová>.sql` se změnami oproti předchozí verzi (nové bloky a změněná místa výš v souboru) a ověř na zkušební databázi, že starší schéma + aktualizace dá totéž co celý `schema.sql`.
 - `schema_version()` v SQL a `REQUIRED_SCHEMA` v `app.js` se zvyšují společně.
-- Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026 se souhlasem uživatele: nejdřív ji ověří na zkušební databázi, před spuštěním se uživatele vždy zeptá, spustí ji před nasazením aplikace s novým `REQUIRED_SCHEMA` a po spuštění zkontroluje `schema_version()` na serveru. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
+- Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026 se souhlasem uživatele: nejdřív ji ověří na zkušební databázi, před spuštěním se uživatele vždy zeptá a po spuštění zkontroluje `schema_version()` na serveru.
+- Pořadí (přání uživatele 19. 12. 2026): **nejdřív se nasadí aplikace** s novým `REQUIRED_SCHEMA` (PR do `main`, sloučení, ověření živého service workeru) **a až potom se spustí aktualizace v Supabase**. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
 
 ## Git
 - Commity česky, zakončené řádky `Co-Authored-By` a `Claude-Session`, které určuje aktuální relace.
