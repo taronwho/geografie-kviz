@@ -991,10 +991,11 @@
             const say = String(cd.say !== undefined ? cd.say : cd.effect || '').replace(/\.$/, '');
             const label = buy ? `${name}: ${say}. Koupit za ${item.price} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${say ? `${say}. ` : ''}${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
             const art = cd.item ? img(Nest.itemArt(cd.item), 'h-full w-full object-contain') : cd.art ? img(`${ART}/${cd.art}.webp`, 'h-full w-full object-contain') : `<span class="hn-disc flex h-full w-full items-center justify-center rounded-full"><i data-lucide="${cd.icon}" class="h-5 w-5"></i></span>`;
+            // Obrázek se u karty s dlouhým názvem i popiskem zmenší (nejmíň 1,5 rem), oba texty zůstanou v kartě (přání hráče 19. 12. 2026)
             return `<button type="button" data-action="${buy ? 'nest-buy-item' : 'nest-use'}" data-kind="${cd.kind}" data-item="${cd.item}"${cd.need ? ` data-need="${cd.need}"` : ''} data-ready="${cd.ready ? 1 : 0}"${cd.ready ? '' : ` data-why="${esc(cd.why)}"`}${drag}${cd.tip ? ' data-card-how' : ''} aria-label="${esc(cd.tip ? `${name}: ${cd.why}` : label)}" class="hn-card hn-card-${buy ? 'buy' : item ? item.tier : 'free'}${cd.hot ? ' hn-card-hot' : ''}${cd.ready || cd.tip ? '' : ' hn-card-off'} relative flex flex-col items-center rounded-xl px-1 pb-1.5 pt-1.5 text-center">
                 ${cd.n ? `<span class="hn-card-n absolute right-1.5 top-1 text-[11px] font-black leading-none tabular-nums">${cd.n}×</span>` : ''}
                 ${cd.fav ? '<span data-card-fav class="hn-card-fav absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded-full" aria-hidden="true"><i data-lucide="heart" class="h-2.5 w-2.5"></i></span>' : ''}
-                <span class="hn-card-art flex h-10 w-10 shrink-0 items-center justify-center short:h-9 short:w-9">${art}</span>
+                <span class="hn-card-art flex h-10 min-h-6 w-10 items-center justify-center short:h-9 short:w-9">${art}</span>
                 <span class="hn-ink mt-0.5 block w-full hyphens-auto wrap-anywhere text-[11.5px] font-black leading-[1.12] short:text-[11px]" lang="cs">${esc(glue(name))}</span>
                 ${buy || cd.effect ? `<span class="hn-card-fx mt-0.5 flex w-full flex-wrap items-center justify-center gap-x-0.5 text-[10px] font-extrabold leading-[1.15]" lang="cs">${buy ? `${feather('h-3.5 w-3.5')}<span class="tabular-nums">Koupit za ${item.price}</span>` : esc(glue(cd.effect))}</span>` : ''}
             </button>`;
