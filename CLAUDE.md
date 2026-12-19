@@ -5,6 +5,10 @@
 ## Komunikace
 - S uživatelem se mluví vždy česky (odpovědi, shrnutí, otázky i dotazníky).
 
+## Svolení k nasazování
+- Od 19. 12. 2026 má Claude svolení uživatele nahrávat a nasazovat bez ptaní: každá požadovaná úprava aplikace musí skončit funkční v živé aplikaci.
+- Pracuje se ve vývojové větvi `ccr-1065f6ff-x6y4mz` (z ní nasazuje `pages.yml`), i když relace dostane přidělenou jinou větev. Po testech push, PR do `main`, sloučení a ověření živého service workeru podle bodu 5 níž.
+
 ## Texty a vzhled
 - Texty česky, stručně a genderově neutrálně. Žádný text nekončí „…“ ani třemi tečkami.
 - Přísné CSP: žádné inline `style="..."` v HTML řetězcích, dynamické hodnoty přes `style.setProperty`.
