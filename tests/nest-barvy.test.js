@@ -314,8 +314,8 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // 72 MiB: od 1. 12. 2026 (rozhodnutí hráče) mají ptáci ze vzácných vajec pohádkové barvy jako super tvorové: výr Blakistonův,
     // kulíšek trpasličí a ledňáček +1 029 souborů (343 na druh), asi 11,8 MiB, celkem asi 60,6 MiB; tukan a plameňák po 28. 12. 2026
     // přidají asi 7 MiB (asi 68 MiB). Krtník (docs/SOVICKA.md oddíl 28, 19. 12. 2026, bez křídel) +300 souborů, asi 2,9 MiB.
-    // 80 MiB: od 19. 12. 2026 chameleon pardálí (docs/SOVICKA.md oddíl 56, bez křídel + 20 těl podle nálady, asi 3,5 MiB) s rezervou pro tukana a plameňáka.
+    // 84 MiB: od 19. 12. 2026 ještěrka obecná (docs/SOVICKA.md oddíl 57, bez křídel, asi 3,1 MiB) s rezervou pro tukana a plameňáka.
     // Hráč stahuje jen sadu svého tvora (fáze a barva asi 75 kB), složka zvětšuje jen nasazení (GitHub Pages do 1 GB). Zkoušené úspory nestačí a mají cenu: kvalita WebP 76 ušetří asi 18 %, nižší kvalita průhlednosti dělá
     // zubaté okraje proti masce scény a vynechané nádechy mladších fází by ptáky odlišily od ostatních tvorů (oddíl 26).
-    assert.ok(total < 80 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    assert.ok(total < 84 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

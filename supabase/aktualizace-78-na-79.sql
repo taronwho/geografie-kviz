@@ -1,0 +1,66 @@
+-- Aktualizace databáze ze schématu 78 na 79 (vzácný tvor ještěrka obecná).
+-- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
+-- oproti schématu 78 (vyjmuto ze schema.sql): katalog Hnízda (nest_admin_catalog s ještěrkou), blok 79 a verzi schématu.
+-- Spouští se jen na databázi se schématem 78 (nejdřív aktualizace-77-na-78.sql); jde spustit i opakovaně.
+-- Po spuštění: select schema_version(); musí vrátit 79.
+
+create or replace function public.nest_admin_catalog() returns jsonb
+language sql immutable set search_path = public as $$
+    select jsonb_build_object(
+        'species', (select jsonb_object_agg(s.id, jsonb_build_object('tier', s.tier, 'adult', s.adult, 'season', s.season, 'legend', s.legend,
+                'colors', case s.pal when 'sova' then '["puvodni"]'::jsonb || s.extra || '["mesicni"]'::jsonb
+                    when 'malba' then b.c14 || '["mesicni"]'::jsonb else b.c14 || s.extra end))
+            from (select '["puvodni", "pulnocni", "mechova", "koralova", "levandulova", "slunecna", "mandarinkova", "tyrkysova", "ruzova",
+                "cokoladova", "popelava", "rubinova", "ledova", "zlata"]'::jsonb as c14) b,
+            (values ('sycek', 'bezne', 70, 'sova', '[]'::jsonb, false, false), ('pustik', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
+                ('palena', 'bezne', 70, 'sova', '["tmavoprsa"]', false, false), ('kalous', 'bezne', 70, 'sova', '[]', false, false),
+                ('pustovka', 'bezne', 70, 'sova', '[]', false, false), ('vyrecek', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
+                ('kulisek', 'bezne', 70, 'sova', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
+                ('belavy', 'vzacne', 70, 'sova', '["tmava"]', false, false), ('krahujova', 'vzacne', 70, 'sova', '[]', false, false),
+                ('snezna', 'vzacne', 70, 'sova', '[]', false, false), ('bradaty', 'vzacne', 70, 'sova', '[]', false, false),
+                ('vyr', 'vzacne', 70, 'sova', '[]', false, false), ('blakiston', 'vzacne', 70, 'malba', '[]', false, false),
+                ('trpaslici', 'vzacne', 70, 'malba', '[]', false, false), ('lednacek', 'vzacne', 70, 'malba', '[]', false, false),
+                ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
+                ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
+                ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '[]', false, false),
+                ('robot', 'super', 70, 'super', '[]', false, false), ('raptor', 'super', 70, 'super', '[]', false, false),
+                ('pterodaktyl', 'super', 70, 'super', '[]', false, false), ('albatros', 'super', 70, 'super', '[]', false, false),
+                ('slepice', 'super', 70, 'super', '[]', false, false), ('pstros', 'super', 70, 'super', '[]', false, false),
+                ('ptakopysk', 'super', 70, 'super', '[]', false, false), ('hyl', 'super', 22, 'super', '[]', true, false),
+                ('zelvicka', 'super', 70, 'super', '[]', true, false), ('noh', 'super', 70, 'super', '["bourkova"]', false, true),
+                ('hipogryf', 'super', 70, 'super', '["jezdec"]', false, true), ('krtnik', 'super', 70, 'super', '["voskova"]', false, true))
+                as s (id, tier, adult, pal, extra, season, legend)),
+        'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
+            "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
+            "velke-kropenate": {"tier": "vzacne"}, "ovalne-pruhovane": {"tier": "vzacne"}, "ovalne-mramorovane": {"tier": "vzacne"},
+            "supinate": {"tier": "super", "sp": "dracek"}, "ohnive": {"tier": "super", "sp": "fenix"}, "vodni": {"tier": "super", "sp": "axolotl"},
+            "ledove": {"tier": "super", "sp": "tucnak"}, "kovove": {"tier": "super", "sp": "robot"}, "otisky": {"tier": "super", "sp": "raptor"},
+            "zkamenele": {"tier": "super", "sp": "pterodaktyl"}, "nebeske": {"tier": "super", "sp": "albatros"}, "zlate": {"tier": "super", "sp": "slepice"},
+            "obri": {"tier": "super", "sp": "pstros"}, "ricni": {"tier": "super", "sp": "ptakopysk"},
+            "vanocni": {"tier": "super", "sp": "hyl", "season": true}, "velikonocni": {"tier": "super", "sp": "slepice", "season": true},
+            "halloweenske": {"tier": "super", "sp": "dracek", "season": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
+            "balvanove": {"tier": "super", "sp": "noh", "legend": true}, "perite": {"tier": "super", "sp": "hipogryf", "legend": true},
+            "hrbolate": {"tier": "super", "sp": "krtnik", "legend": true}}'::jsonb,
+        'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
+        'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
+            "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
+            "polarni", "jantar", "geoda", "klenot", "koruna", "mlhovina", "zrcadla", "bourka", "vodopad", "strom", "hory", "more", "snih",
+            "pole", "noc", "modrotisk", "ubrus", "origami", "tabule", "lidovy", "kaleidoskop", "neon", "porcelan", "pavi", "lucerny", "opal",
+            "smaragd", "ohnostroj", "zlatylist", "hranol", "lava", "hlubina", "ledovec", "koraly", "fatamorgana", "cernadira", "zatmeni",
+            "supernova", "prstence", "kometa", "chrom", "zlato", "stribro", "platina", "obsidian", "perlet", "ruzovezlato", "karbon",
+            "mramor", "titan", "intarzie", "terakota", "sgrafito", "med", "svetr", "krajka", "filigran", "lak", "tapiserie", "hedvabi",
+            "malachit"]'::jsonb,
+        'egg_styles', '["mechove", "slamene", "snezne", "poustni", "rakosove", "krmitko", "orli", "prales", "hvezdne", "zlate", "lucni",
+            "strecha", "podzimni", "kvetinac", "mapove", "majak", "hodinove", "sopecne", "krystalove", "rajske", "koralove", "polarnizare",
+            "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb)
+$$;
+
+-- ===== 79: Vzácný tvor ještěrka obecná (docs/sovicka/57-jesterka.md) — ZAČÁTEK BLOKU =====
+-- Druhý vzácný plaz: ještěrka obecná (Lacerta agilis) ze vzácného vejce s pohádkovými barvami.
+-- Katalog Hnízda (nest_admin_catalog výš, blok 60) ji zná, takže ji Mudrlant může dát v dárku i vystavit na Burze.
+-- ===== 79: Vzácný tvor ještěrka obecná — KONEC BLOKU =====
+
+create or replace function public.schema_version() returns integer
+language sql immutable as $$ select 79 $$;
+revoke all on function public.schema_version() from public, anon;
+grant execute on function public.schema_version() to authenticated;

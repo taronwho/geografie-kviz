@@ -81,3 +81,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [72. Hnízdo – krtník: zkouška Gemini Nano Banana 2 Lite (návrhy)](obrazky/72-krtnik-gemini.md)
 - [73. Hnízdo – legendární tvor krtník a Hrbolaté vejce (č. 2082–2108)](obrazky/73-krtnik.md)
 - [74. Hnízdo – vzácný tvor chameleon pardálí a barva podle nálady (č. 2109–2133)](obrazky/74-chameleon.md)
+- [75. Hnízdo – vzácný tvor ještěrka obecná přes Gemini Batch API (č. 2134–2158)](obrazky/75-jesterka.md)
