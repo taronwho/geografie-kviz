@@ -14,8 +14,19 @@ jeden pokus s pořadím hráčů, 10 otázek, XP za dohrání a bez chyby, něco
 - **Otázky** (`planFor`): 10 známých položek okruhu (`k = 1`, bez `nq`), rozdělených podle pořadí v datech na třetiny (snadnější,
   střední, těžší). Obtížnost jako Kvíz dne: 3 snadnější, 4 střední, 3 těžší. V třetině se vezme nepoužitá položka s nejmenším
   otiskem `semínko víkendu | id` (nová položka v datech změní výběr jen tam, kde sama vyhraje). Data se berou ke dni pátku
-  (`ctxAsOf`). Otázky jsou výběr z možností, bez mapy, stabilní možnosti jako v denních módech a **zamrzlé** (semínko
+  (`ctxAsOf`). Otázky mají stabilní možnosti jako v denních módech a jsou **zamrzlé** (semínko
   `mudrlant-vikend-<pátek>:otazka:<0–9>`, blok 33): platí ta, kterou server uložil první, takže všichni hrají stejné otázky.
+- **Druhy otázek** (`kindsFor`, od víkendu 25. 12. 2026 `VARIETY_FROM`; dřív jen výběr z možností bez mapy): hráči si 19. 12. 2026
+  stěžovali, že Hrady a zámky byly skoro jen „Který hrad to je?“ a sloh. Každá z 10 otázek proto dostane druh podle toho, na co se
+  jde u položek víkendu zeptat (`weekend-quiz-ui.js kindAt`): **na mapě** nejvýš 3 (`MAP_MAX`, po jedné v každé třetině obtížnosti,
+  jako Kvíz dne, `question-map.js candidate`), **Seřaď** nejvýš 1 (`ORDER_MAX`, čtyři položky okruhu podle čísla z
+  `numeric-questions.js`, semínko `<semínko otázky>:cisla`, položka otázky je vždy mezi nimi) a druhy tématu (`topic.weekendKinds`,
+  `topic.kindQuestion`) nejvýš 2 od každého (`KIND_MAX`); zbytek je otázka na název. Architektura: sloh, architekt, **Ve kterém
+  státě stojí?** (zahraniční stavba v jednom státě, který název neprozradí; nesprávné státy blízko stavby, popis bez státu, národnosti,
+  míst ve státě i města, nápovědy sloh a doba, architekt, slepá mapa) a **Ve kterém století to vzniklo?** (rok vzniku, který není
+  kulatý a není v názvu; popis bez letopočtů, století a slohu, nápovědy místo a rozměr, architekt s roky života, nakonec sloh).
+  Geologie: tvrdost, vzorec, skupina hornin. Pořadí druhů určuje otisk `<semínko víkendu>:druhy`, takže je u všech stejné.
+  Body jako v Kvízu dne: výběr z možností 1–4 podle nápověd, mapa a Seřaď 0–4 podle přesnosti.
 - **Hra** (`weekend-quiz-ui.js`, mód `vikend`, obrazovky `vikend` a `vikend-done`): stejný postup jako Kvíz dne. Úvod s okruhem,
   pravidly a odměnami, pod ním Trénink celého tématu s 2× XP. Čas běží od prvního zobrazení otázky i po zavření aplikace, nápovědy
   zůstanou, další otázka se chystá dopředu. Nápověda parťáka ani Zlatá otázka tu nejsou (`Nest.hintAllowed`, `Gold.LOCAL_MODES`).
