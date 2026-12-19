@@ -2122,9 +2122,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-d1 .hn-blink, .hn-blink.hn-d1 { animation-delay: -2.3s; }
 .hn-d2 .hn-blink, .hn-blink.hn-d2 { animation-delay: -4.9s; }
 .hn-happy { transition: opacity 0.25s ease; }
-.hn-react .hn-happy { animation: hnHappy 1.5s ease both; }
-.hn-do-sleep .hn-happy { animation: none; }
-.hn-do-sleep .hn-doze { animation: hnDoze 3.4s ease both; }
+.hn-mood-coat { transition: opacity 0.65s ease; pointer-events: none; }
+.hn-react .hn-happy, .hn-react .hn-mood-happy { animation: hnHappy 1.5s ease both; }
+.hn-do-sleep .hn-happy, .hn-do-sleep .hn-mood-happy { animation: none; }
+.hn-do-sleep .hn-doze, .hn-do-sleep .hn-mood-doze { animation: hnDoze 3.4s ease both; }
 .hn-crack { transition: opacity 0.3s ease; }
 .hn-crack.hn-shown { opacity: 1; }
 /* Srdíčka při pohlazení: shluk nad hlavou sovy, na kterou se klepnulo (poloha a náhodný posun z nest-ui.js burst přes CSS proměnné),

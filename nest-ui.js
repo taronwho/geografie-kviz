@@ -125,7 +125,7 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', chameleon: 'chameleona', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -812,6 +812,14 @@
                                             <span class="hn-pet relative block h-full w-full">
                                                 ${liveOwlCut(Nest.lookOf(c), v.phase, `
                                                     ${img(Nest.owlArt(Nest.lookOf(c), v.phase), 'absolute inset-0 h-full w-full object-contain', '')}
+                                                    ${(() => {
+                                                        if (!Nest.moodArt) return '';
+                                                        const lk = Nest.lookOf(c);
+                                                        const mNow = Nest.moodArt(lk, v.phase, asleep ? 'zavrene' : expr);
+                                                        const mHap = Nest.moodArt(lk, v.phase, 'stastne');
+                                                        const mSlp = asleep || expr === 'zavrene' ? '' : Nest.moodArt(lk, v.phase, 'zavrene');
+                                                        return `${mNow ? img(mNow, 'hn-mood-coat absolute inset-0 h-full w-full object-contain') : ''}${mHap ? img(mHap, 'hn-mood-happy absolute inset-0 h-full w-full object-contain opacity-0') : ''}${mSlp ? img(mSlp, 'hn-mood-doze absolute inset-0 h-full w-full object-contain opacity-0') : ''}`;
+                                                    })()}
                                                     ${asleep || expr !== 'base' ? img(Nest.owlArt(Nest.lookOf(c), v.phase, asleep ? 'zavrene' : expr), 'hn-expr absolute inset-0 h-full w-full object-contain') : ''}
                                                     ${asleep || expr === 'zavrene' ? '' : img(Nest.owlArt(Nest.lookOf(c), v.phase, 'zavrene'), 'hn-blink absolute inset-0 h-full w-full object-contain')}
                                                     ${img(Nest.owlArt(Nest.lookOf(c), v.phase, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}

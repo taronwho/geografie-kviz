@@ -101,6 +101,10 @@
         lednacek: { paint: true, name: 'Ledňáček říční', short: 'Ledňáček', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Žije i u nás u čistých řek a rybníků. Číhá na větvi nad vodou a pro rybičku skočí střemhlav, hlavou napřed. Modré peří nebarví barvivo: dělá ho drobounká stavba pírek, která odráží hlavně modré světlo.' },
         tukan: { paint: true, name: 'Tukan obrovský', short: 'Tukan', tier: 'vzacne', bird: true, g: 'm', wings: true, ready: false, fact: 'Největší tukan, žije v Jižní Americe. Jeho obří oranžový zobák je uvnitř dutý a lehký. Když je horko, odvádí z těla teplo, a ve spánku si ho tukan schová pod křídlo.' },
         plamenak: { paint: true, name: 'Plameňák růžový', short: 'Plameňák', tier: 'vzacne', bird: true, g: 'm', wings: true, ready: false, fact: 'Mláďata plameňáků jsou šedá. Růžový je plameňák z potravy: drobní korýši a řasy, které cedí zobákem z vody, obsahují karotenoidy, oranžová barviva jako v mrkvi.' },
+        // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
+        // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
+        // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
+        chameleon: { paint: true, moodCol: true, name: 'Chameleon pardálí', short: 'Chameleon', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Pestrobarevný chameleon ze severu a východu Madagaskaru. Barvu mění během pár minut hlavně podle nálady, tepla a stresu, ne jen jako maskování: dělají to drobné krystalky v buňkách kůže, které odrážejí různé barvy světla. Očima umí hýbat každým zvlášť a hmyz chytá dlouhým lepkavým jazykem.' },
         // Super vzácní tvorové (docs/SOVICKA.md, kolo 5): líhnou se jen ze svého tematického (nebo svátečního) vejce, nikdy z Tržnice.
         // kind: pohádkový / pravěký tvor (štítek v okně), g: rod (texty „vyrostl“ / „vyrostla“), wings: snímek protřepání křídel
         // (bez křídel se protřepe kódem jako holátko), say: jak zní v „Je to …!“ (jinak name malými písmeny)
@@ -146,7 +150,10 @@
     const isSuperSp = (sp) => Boolean(SPECIES[sp]) && SPECIES[sp].tier === 'super';
     // Pták, který není sova (oddíl 29): ledňáček, tukan, plameňák. Texty, fáze a hlášky jako tvor (isCreatureSp), pohádkové barvy (isPaintSp).
     const isBirdSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].bird);
-    const isCreatureSp = (sp) => isSuperSp(sp) || isBirdSp(sp);
+    // Vzácný plaz (oddíl 56): chameleon pardálí. Texty, fáze a hlášky jako tvor (CREATURE_PHASES), pohádkové barvy a změna barvy podle nálady.
+    const isReptileSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].reptile);
+    const isMoodColSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].moodCol);
+    const isCreatureSp = (sp) => isSuperSp(sp) || isBirdSp(sp) || isReptileSp(sp);
     // Druh má obrázky a může se vylíhnout (ready: false = zatím ne, oddíl 29)
     const isReadySp = (sp) => Boolean(SPECIES[sp]) && SPECIES[sp].ready !== false;
     const READY_IDS = SPECIES_IDS.filter(isReadySp);
@@ -154,7 +161,7 @@
     const isPaintSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].paint);
     // Fáze ptáků, kteří nejsou sovy (holátko jako u sov, dál jako tvorové)
     const BIRD_PHASES = ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
-    const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : isSuperSp(sp) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
     // Názvy fází konkrétního tvora: dospělost podle jeho pohlaví („Dospělý“ u samečka sovy, „Dospělá“ u samičky dráčka); vejce podle druhu
     const phaseNamesOf = (c) => {
         const names = phaseNames(c && c.sp);
@@ -432,11 +439,15 @@
         trpaslici: 'Skutečný kulíšek trpasličí je šedohnědý se světlými skvrnkami a bílým obočím.',
         lednacek: 'Skutečný ledňáček září modře a oranžově, a proto se mu říká létající drahokam.',
         tukan: 'Skutečný tukan je černobílý s obřím oranžovým zobákem.',
-        plamenak: 'Skutečný plameňák je růžový z potravy a jeho mláďata jsou šedá.'
+        plamenak: 'Skutečný plameňák je růžový z potravy a jeho mláďata jsou šedá.',
+        chameleon: 'Skutečný chameleon pardálí je tyrkysově zelený s oranžovočervenými pruhy a barvu mění podle nálady pomocí drobných krystalků v kůži.'
     };
     // Mudrlant k pamlsku, který ptákovi postrčí pohádkovou barvu (poctivě, jak je to ve skutečnosti)
     const PAINT_TREAT_FACT = 'Ve skutečnosti barvu peří tomuhle ptákovi určují geny a stavba pírek a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.';
-    const PAINT_TREAT_FACTS = { plamenak: 'Plameňák je opravdu růžový z potravy, karotenoidů z korýšů a řas. Jiné pohádkové barvy než růžovou mu ale jídlo dát nemůže, ty jsou jen ve hře.' };
+    const PAINT_TREAT_FACTS = {
+        plamenak: 'Plameňák je opravdu růžový z potravy, karotenoidů z korýšů a řas. Jiné pohádkové barvy než růžovou mu ale jídlo dát nemůže, ty jsou jen ve hře.',
+        chameleon: 'Skutečný chameleon mění barvu podle nálady, tepla a světla díky drobným krystalkům v kůži, ne podle jídla. Pohádkové barvy jsou jen ve hře.'
+    };
     const COLOR_IDS = Object.keys(COLORS);
     const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     // Barevné formy sov (oddíl 27): váhy podle skutečné četnosti, kde je známá. Puštík: Zvářal 2013 (Zprávy MOS 71), 527 dospělých
@@ -488,6 +499,8 @@
         'lednacek|mesicni': 'Měsíční ledňáček je vymyšlený, jen ve hře. Skutečný ledňáček září modře a oranžově, a proto se mu říká létající drahokam.',
         'tukan|mesicni': 'Měsíční tukan je vymyšlený, jen ve hře. Skutečný tukan je černobílý s obřím oranžovým zobákem.',
         'plamenak|mesicni': 'Měsíční plameňák je vymyšlený, jen ve hře. Skutečně bledý bývá plameňák, kterému v potravě chybí karotenoidy.',
+        'chameleon|puvodni': 'Chameleon pardálí přirozeně mění sytost a odstín své kůže podle nálady: klidný je tyrkysový, spokojený září jasnými barvami, ve stresu tmavne a ve spánku bledne.',
+        'chameleon|mesicni': 'Měsíční chameleon je vymyšlený, jen ve hře. Skutečný chameleon pardálí je pestrý a ve spánku přirozeně bledne do jemných odstínů.',
         mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
     };
     // Pohádková barva ptáka ze vzácného vejce (oddíl 29): že je jen ve hře, a skutečné zbarvení
@@ -1676,7 +1689,9 @@
         noh: ['Krííí!', 'Šup do mraků!', 'Fíí-ú!', 'Mávnu a letím!'],
         hipogryf: ['Íhahá!', 'Klap-klap!', 'Krííí!', 'Cval do oblak!'],
         // Krtník (Červená tráva): ve vodě udělá plop a je citlivý na přesný čas
-        krtnik: ['Plop!', 'Tik-tak!', 'Přesně na čas!', 'Vrt-vrt!']
+        krtnik: ['Plop!', 'Tik-tak!', 'Přesně na čas!', 'Vrt-vrt!'],
+        // Vzácný chameleon pardálí (oddíl 56): tiché zvuky a proměny
+        chameleon: ['Pst!', 'Šup-šup!', 'Mmm-pohoda!', 'Hops!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -2005,7 +2020,7 @@
         seeCards, seeExtra, seeLux, setAlbumOrder, settleCards, tellLux, tradeColorOk, useLux, wearCard
     } = Karty.create({
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
-        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isDay, isObject, isOwlSp, isPaintSp, isSuperEgg,
+        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isSuperSp, kindOf, LEGEND_CHANCE, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone: (...args) => devDone(...args),
         freeHome: (...args) => freeHome(...args), hasWings: (...args) => hasWings(...args), oboryOf: (...args) => oboryOf(...args),
@@ -2736,6 +2751,7 @@
         lednacek: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Ledňáček loví malé rybky. Rybku omráčí úderem o větev a spolkne ji vždycky hlavou napřed.' },
         tukan: { hlad: 'boruvky', nalada: 'micek-z-peri', fact: 'Tukan obrovský jí hlavně šťavnaté ovoce, občas i hmyz, vejce nebo malou ještěrku.' },
         plamenak: { hlad: 'krevetky', nalada: 'zrcatko', fact: 'Plameňák jí s hlavou dolů: zobákem cedí z vody drobné korýše a řasy. Karotenoidy z nich mu barví peří do růžova.' },
+        chameleon: { hlad: 'brouci', nalada: 'siska', fact: 'Chameleon chytá brouky a cvrčky dlouhým lepkavým jazykem, který vystřelí za zlomek vteřiny a je delší než celé jeho tělo.' },
         dracek: { hlad: 'papricka', nalada: 'zvonecek', fact: 'Pálivost papriček dělá látka kapsaicin. Savce pálí, ale ptáci ji necítí, a tak semínka papriček roznášejí dál.' },
         fenix: { hlad: 'datle', nalada: 'zrcatko', fact: 'Řecké slovo phoinix znamená fénix i datlová palma. Podle starořímského básníka Ovidia se fénix živil kapkami kadidla.' },
         axolotl: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Axolotl nemá ostré zuby. Žížalu nebo larvu nasaje i s vodou jako vysavač a spolkne ji vcelku.' },
@@ -3208,6 +3224,7 @@
         lednacek: { name: 'Střemhlavý skok', text: 'Skočí z větve do vody a uloví mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         tukan: { name: 'Dlouhý zobák', text: 'Dlouhým zobákem dosáhne na ovoce i na konci tenkých větví. Přinese borůvkovou kuličku.', brings: 'borůvkovou kuličku', gift: { i: { boruvky: 1 } } },
         plamenak: { name: 'Cedič z laguny', text: 'Nacedí zobákem z vody krevetky: přinese krevetkovou kuličku.', brings: 'krevetkovou kuličku', gift: { i: { krevetky: 1 } } },
+        chameleon: { name: 'Mistr proměn', text: 'Při přechodu mezi listím a větvemi najde misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
         fenix: { name: 'Z popela', text: 'Jednou za měsíc přinese lékárničku, která vyléčí jakoukoli nemoc.', brings: 'lékárničku na každou nemoc', gift: { i: { lekarnicka: 1 } }, every: 30 },
         axolotl: { name: 'Dorůstání', text: 'Jednou za dva týdny přinese vitamíny: mládě vyroste o den navíc.', brings: 'vitamíny na rychlejší růst', gift: { i: { vitaminy: 1 } }, every: 14 },
@@ -3355,7 +3372,7 @@
     const SERIAL_RE = /^[A-Z]{3}-\d{2}-[2-9A-HJ-NP-Z]{4}$/;
     const SPECIES_CODE = {
         sycek: 'SYC', pustik: 'PUS', palena: 'PAL', kalous: 'KAL', pustovka: 'PUV', vyrecek: 'VYK', kulisek: 'KUL', rousny: 'ROU', belavy: 'BEL',
-        krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
+        krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA', chameleon: 'CHM', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT'
     };
     const serialOf = (seed, id, c) => {
@@ -3535,7 +3552,7 @@
         sycek: 'Athene noctua', pustik: 'Strix aluco', palena: 'Tyto alba', kalous: 'Asio otus', pustovka: 'Asio flammeus', vyrecek: 'Otus scops',
         kulisek: 'Glaucidium passerinum', rousny: 'Aegolius funereus', belavy: 'Strix uralensis', krahujova: 'Surnia ulula', snezna: 'Bubo scandiacus',
         bradaty: 'Strix nebulosa', vyr: 'Bubo bubo', blakiston: 'Ketupa blakistoni', trpaslici: 'Micrathene whitneyi', lednacek: 'Alcedo atthis',
-        tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
+        tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', chameleon: 'Furcifer pardalis', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
         pterodaktyl: 'Pterodactylus antiquus', albatros: 'Diomedea exulans', slepice: 'Gallus gallus domesticus', pstros: 'Struthio camelus',
         ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula'
     };
@@ -3727,6 +3744,12 @@
         const tail = `${expr && expr !== 'base' ? `-${expr}` : ''}`;
         return col ? `${ART}/barvy/hnizdo-${sp}-${p}${tail}-${col}.webp` : `${ART}/hnizdo-${sp}-${p}${tail}.webp`;
     };
+    // Tělo podle nálady pro původní barvu druhů s moodCol (chameleon, oddíl 56): mrkání (mrk) barvu kůže nemění
+    const moodArt = (look, phase, expr) => {
+        const { sp, p, col } = colorPath(look, phase);
+        if (col || !isMoodColSp(sp) || !expr || expr === 'base' || expr === 'mrk') return '';
+        return `${ART}/barvy/hnizdo-${sp}-${p}-nalada-${expr}.webp`;
+    };
     // Snímek protřepání křídel (vrstva jen s křídly a vlastní maska scény, scripts/hnizdo-art.py): od fáze mládě; holátko má jen chmýří ('')
     // Posun tvora ve scéně dolů v procentech boxu (0 = nohy na spodku obrázku); nest-ui.js třída hn-sink-<n>
     const sinkOf = (look, phase) => { const sp = parseLook(look).sp; return Math.round(((SPECIES[sp] && SPECIES[sp].sink) || [])[Math.max(0, Math.min(5, phase))] * 100 || 0); };
@@ -3765,9 +3788,9 @@
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
         sitInfo, startSit, endSit, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, moodArt, eggArt, itemArt, wingArt, sinkOf, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
-        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isBirdSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isBirdSp, isReptileSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet

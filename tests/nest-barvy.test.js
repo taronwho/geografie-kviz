@@ -286,6 +286,18 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
             }
         }
     }
+    // Těla podle nálady pro původní barvu druhů s moodCol (chameleon, oddíl 56, fáze 1–5)
+    for (const sp of Nest.SPECIES_IDS.filter(id => Nest.isReadySp(id) && Nest.isMoodColSp(id))) {
+        for (const phase of [1, 2, 3, 4, 5]) {
+            for (const expr of ['stastne', 'velke', 'smutne', 'zavrene']) {
+                const src = Nest.moodArt(sp, phase, expr);
+                const file = path.basename(src);
+                assert.ok(src.includes('/barvy/') && files.has(file), file);
+                assert.ok(header(file), file);
+                expected.add(file);
+            }
+        }
+    }
     for (const file of files) assert.ok(expected.has(file), `nečekaný soubor icons/hnizdo/barvy/${file}`);
     // Velikost: stahuje se jen to, co hráč vidí, ale celá složka se nasazuje (GitHub Pages)
     const total = [...files].reduce((sum, file) => sum + fs.statSync(path.join(dir, file)).size, 0);
@@ -301,8 +313,9 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // Noví ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29) mají jen Měsíční dospělého: +21 souborů, asi 0,2 MiB, celkem asi 48,8 MiB.
     // 72 MiB: od 1. 12. 2026 (rozhodnutí hráče) mají ptáci ze vzácných vajec pohádkové barvy jako super tvorové: výr Blakistonův,
     // kulíšek trpasličí a ledňáček +1 029 souborů (343 na druh), asi 11,8 MiB, celkem asi 60,6 MiB; tukan a plameňák po 28. 12. 2026
-    // přidají asi 7 MiB (asi 68 MiB). Krtník (docs/SOVICKA.md oddíl 28, 19. 12. 2026, bez křídel) +300 souborů, asi 2,9 MiB. Hráč stahuje jen sadu svého tvora (fáze a barva asi 75 kB), složka zvětšuje jen nasazení
-    // (GitHub Pages do 1 GB). Zkoušené úspory nestačí a mají cenu: kvalita WebP 76 ušetří asi 18 %, nižší kvalita průhlednosti dělá
+    // přidají asi 7 MiB (asi 68 MiB). Krtník (docs/SOVICKA.md oddíl 28, 19. 12. 2026, bez křídel) +300 souborů, asi 2,9 MiB.
+    // 80 MiB: od 19. 12. 2026 chameleon pardálí (docs/SOVICKA.md oddíl 56, bez křídel + 20 těl podle nálady, asi 3,5 MiB) s rezervou pro tukana a plameňáka.
+    // Hráč stahuje jen sadu svého tvora (fáze a barva asi 75 kB), složka zvětšuje jen nasazení (GitHub Pages do 1 GB). Zkoušené úspory nestačí a mají cenu: kvalita WebP 76 ušetří asi 18 %, nižší kvalita průhlednosti dělá
     // zubaté okraje proti masce scény a vynechané nádechy mladších fází by ptáky odlišily od ostatních tvorů (oddíl 26).
-    assert.ok(total < 72 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    assert.ok(total < 80 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

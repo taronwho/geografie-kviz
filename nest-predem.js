@@ -33,7 +33,8 @@
         const body = Nest.owlArt(look, phase);
         if (!full) return [body];
         const wings = Nest.wingArt(look, phase);
-        return [body, ...FACES.map(face => Nest.owlArt(look, phase, face)), Nest.maskArt(body), ...(wings ? [wings, Nest.maskArt(wings)] : [])];
+        const moods = Nest.moodArt ? FACES.map(face => Nest.moodArt(look, phase, face)).filter(Boolean) : [];
+        return [body, ...moods, ...FACES.map(face => Nest.owlArt(look, phase, face)), Nest.maskArt(body), ...(wings ? [wings, Nest.maskArt(wings)] : [])];
     };
 
     // Seznam adres v pořadí důležitosti; extra(tod, forest) = obrázky, které zná jen nest-ui.js (pozadí Sovího lesa)
