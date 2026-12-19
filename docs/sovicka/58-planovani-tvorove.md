@@ -43,7 +43,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Mořský koník** — vajíčka nosí samec, unikátní tvar
 - [ ] **Chobotnička** — velké oči, skvěle se jí hodí měnění výrazů
 - [ ] **Kapr koi** *(nebo bojovnice)* — elegantní ploutve a kresba
-- [ ] **Beruška** — výrazný kontrast a známý tvar
+- [x] **Beruška** — výrazný kontrast a známý tvar *(přidáno 19. 12. 2026, oddíl 59)*
 - [ ] **Vážka** — velká očka a duhová průsvitná křídla
 - [ ] **Světluška** — hezky by vynikla s nočním svítícím efektem
 
