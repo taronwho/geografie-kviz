@@ -22,6 +22,10 @@ výsledku, kterou vrátil nástroj.
   perfectly symmetric … absolutely no tail“ a vyšla souměrná, bez ocasu. Starý návrh zůstal jen v `branding/navrhy-gemini/`.
 - Zavřené oči fáze 1 (č. 2085) mají kolem čárek zelené víčko v barvě kůže, vrstva s očima to přenese správně; ponecháno.
 - Vejce vyšlo přesně ve velikosti ostatních vajec (obrys 198–826 × 117–904 px jako `vejce-ovalne-hladke`).
+- **Krémové zbytky mezi bodlinami ve scéně** (hlášení hráče 19. 12. 2026, fáze 4 a 5): krémový okraj samolepky vyplnil mezery mezi
+  dlouhými bodlinami hlouběji, než sahá výplň masky scény od okraje (`SCENE_REACH` 19 px), a v hnízdě zůstal vidět. Opraveno ve skriptu
+  bez nového generování: u druhů v `SCENE_CREAM_FLOOD` (`scripts/hnizdo-art.py`, zatím jen krtník) patří k okolí i všechno krémové,
+  co s ním souvisí přes krémové pixely. Masky `hnizdo-krtnik-*-scena.webp` jsou nové (platí i pro všechny barvy), těla se nezměnila.
 
 ### Vejce podle knihy
 
