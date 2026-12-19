@@ -2253,6 +2253,42 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await context.close();
     });
 
+    // Hlášení hráče 19. 12. 2026: spící hýlek měl po „Uspat znovu“ přetažením velké oči. Uspání znovu obrazovku nepřekreslí, takže
+    // vrstva očí z tažení (lookUp) zůstala viditelná. Spící tvor nad věcí jen pootevře jedno oko a po puštění oči zase zavře.
+    await t.test('spící tvor: věc přetažením pootevře jedno oko, po puštění zůstanou oči zavřené', async () => {
+        const state = seeded({ growth: 20, v: Nest.VERSION });
+        state.c['e-prvni'].done = { hlad: day, cistota: day, nalada: day, odpocinek: day, voda: day };
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: new Date(`${day}T11:20:00+01:00`), entries: withNest(state) });
+        await tab.click('#nest-row');
+        const owl = '[data-nest-stage] [data-nest-creature]';
+        await tab.waitForSelector(`${owl}.hn-asleep`);
+        await pickTab(tab, 'odpocinek');
+        const shown = (sel) => tab.$eval(sel, el => Number(getComputedStyle(el).opacity));
+        for (let round = 0; round < 2; round++) {
+            const h = await handleAt(tab, '');
+            const o = await creatureAt(tab);
+            await tab.mouse.move(h.x, h.y);
+            await tab.mouse.down();
+            await tab.mouse.move(h.x + 10, h.y - 40, { steps: 4 });
+            await tab.waitForSelector('[data-cure-ghost]');
+            await tab.mouse.move(o.x, o.y + 6, { steps: 10 });
+            await tab.waitForSelector('[data-cure-ghost].hn-drag-over');
+            await tab.waitForFunction((sel) => { const el = document.querySelector(sel); return el && Number(getComputedStyle(el).opacity) > 0.9; }, `${owl} .hn-pe-wink`);
+            assert.equal(await shown(`${owl} .hn-pe-big`), 0, 'spící tvor velké oči neotevře');
+            await tab.mouse.up();
+            await tab.waitForSelector('[data-cure-ghost]', { state: 'detached', timeout: 3000 });
+            await tab.waitForSelector(`${owl}.hn-do-sleep`);
+            await tab.waitForTimeout(400);
+            assert.ok(await tab.$(`${owl}.hn-asleep`), 'tvor dál spí (obrazovka se nepřekreslila)');
+            assert.equal(await shown(`${owl} .hn-pe-big`), 0, 'velké oči zavřené');
+            assert.equal(await shown(`${owl} .hn-pe-wink`), 0, 'pootevřené oko zase zavřené');
+            assert.deepEqual(await tab.$$eval(`${owl} *`, els => els.flatMap(el => el.getAnimations()).map(a => a.id).filter(id => /^hnCure-/.test(id))), [], 'po puštění žádná animace z tažení nezůstala');
+            await tab.waitForSelector(`${owl}.hn-do-sleep`, { state: 'detached', timeout: 5000 });
+        }
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     // Inventář pod scénou (přání hráče 30. 11., návrh 3 „Záložky potřeb“): řádek Co dnes potřebuje je přepínač zásoby
     await t.test('inventář: záložky s ukazateli, výchozí záložka, karty s účinkem, posun karet uvnitř, Zásoba jen ve Víc; v krmítku stejně', async () => {
         for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
