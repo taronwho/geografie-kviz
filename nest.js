@@ -129,7 +129,11 @@
         // Legendární tvorové (docs/SOVICKA.md oddíl 28, obrázky docs/OBRAZKY.md oddíl 56): pohádkoví, z vlastních vajec, která padají
         // ještě mnohem vzácněji než ostatní super vejce (SUPER_EGGS legend, LEGEND_CHANCE)
         noh: { name: 'Pták Noh', short: 'Pták Noh', say: 'pták Noh', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pohádkový obří pták z Tisíce a jedné noci: námořník Sindibád se k jeho noze přivázal turbanem a pták ho odnesl z pustého ostrova. Ve skutečnosti nikdy nežil. Pověst možná vznikla podle vyhynulého ptáka z Madagaskaru, který snášel vejce velká jako meloun.' },
-        hipogryf: { name: 'Hipogryf', short: 'Hipogryf', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný tvor napůl orel a napůl kůň. Proslavil ho italský básník Ludovico Ariosto v rytířském eposu Zuřivý Roland z roku 1516: rytíři na něm létali přes moře až do dalekých zemí. Ve skutečnosti nikdy nežil.' }
+        hipogryf: { name: 'Hipogryf', short: 'Hipogryf', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný tvor napůl orel a napůl kůň. Proslavil ho italský básník Ludovico Ariosto v rytířském eposu Zuřivý Roland z roku 1516: rytíři na něm létali přes moře až do dalekých zemí. Ve skutečnosti nikdy nežil.' },
+        // Krtník (oddíl 28, obrázky docs/OBRAZKY.md oddíl 73, Gemini): pohádkový tvor z románu Borise Viana Červená tráva (L'Herbe rouge,
+        // 1950, ve francouzském originálu ouapiti). Vejce kniha nepopisuje: Hrbolaté vejce vychází z kamene se čtvercovou dírkou, pod kterým
+        // krtník bydlí, z jeho kulatých bodlin a z červené trávy
+        krtnik: { name: 'Krtník', short: 'Krtník', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Pohádkový tvor z románu Borise Viana Červená tráva z roku 1950, ve francouzském originálu ouapiti. Je zelený, má kulaté bodliny, a když ho hodíš do vody, udělá plop. Bydlí pod kamenem se čtvercovou dírkou a vyleze přesně na čtvrté pípnutí. Ve skutečnosti nikdy nežil.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -346,13 +350,15 @@
         novorocni: { sp: 'zelvicka', tone: 'zelena', name: 'Novoroční vejce', hint: 'Kožovité, zelenozlaté, posázené malými čtyřlístky.', fx: '#7cc46a', season: 'novyrok' },
         // Legendární vejce (legend, docs/SOVICKA.md oddíl 28): padají jako ostatní super vejce, ale jen v LEGEND_CHANCE případů (superPick)
         balvanove: { sp: 'noh', tone: 'seda', name: 'Balvanové vejce', hint: 'Obří a těžké jako balvan, protkané zlatými žilkami.', fx: '#c9a227', legend: true },
-        perite: { sp: 'hipogryf', tone: 'modra', name: 'Peřité vejce', hint: 'Stříbřité, celé posázené jemnými peříčky.', fx: '#c9cfe6', legend: true }
+        perite: { sp: 'hipogryf', tone: 'modra', name: 'Peřité vejce', hint: 'Stříbřité, celé posázené jemnými peříčky.', fx: '#c9cfe6', legend: true },
+        hrbolate: { sp: 'krtnik', tone: 'zelena', name: 'Hrbolaté vejce', hint: 'Šedozelené s kulatými hrbolky a čtvercovou dírkou.', fx: '#6fae5c', legend: true }
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
-    // Legendární vejce (pták Noh, hipogryf): super vejce je legendární jen v 6 % případů, každé z nich tedy asi ve 3 % (ostatní
-    // celoroční super vejce každé asi v 8,5 %), tj. asi třikrát vzácněji; Kvíz dne tak dá legendární vejce asi jednou za 9 let hraní
-    const LEGEND_CHANCE = 0.06;
+    // Legendární vejce (pták Noh, hipogryf, krtník): super vejce je legendární v 9 % případů, každé z nich tedy asi ve 3 % (ostatní
+    // celoroční super vejce každé asi v 8,3 %), tj. asi třikrát vzácněji; Kvíz dne tak dá legendární vejce asi jednou za 6 let hraní.
+    // Do 19. 12. 2026 6 % pro dvě vejce: s krtníkem se šance zvedla, aby každé legendární vejce zůstalo stejně vzácné
+    const LEGEND_CHANCE = 0.09;
     const isSuperEgg = (eg) => Boolean(eg) && has(EGG_SHAPES, eg.s) && EGG_SHAPES[eg.s].tier === 'super';
     // Kde tvor bydlí (c.w): hnízdo, nebo Vánoční krmítko – hnízdo navíc jen pro Vánočního tvora (SPECIES[…].home). Vejce zná svůj druh
     // už od vzniku (c.sp), takže i vejce ví, kam patří.
@@ -403,6 +409,8 @@
         // Legendární tvorové (oddíl 28): noun = jméno je celé označení tvora („Je z něj Hvězdný jezdec!“, ne „… jezdec hipogryf“)
         bourkova: { name: 'Bouřková', loc: 'bouřkové', tier: 'vzor', only: ['noh'], hex: '#2f4a7a' },
         jezdec: { name: 'Hvězdný jezdec', loc: 'hvězdného jezdce', tier: 'vzor', only: ['hipogryf'], hex: '#1f2a5c', noun: true },
+        // Krtník: růžovočervený jako vosk, bodliny zakončené voskovými korálky (kvítky „jako kuličky voňavého vosku“ z Červené trávy)
+        voskova: { name: 'Vosková', loc: 'voskové', tier: 'vzor', only: ['krtnik'], hex: '#c45a5a' },
         // Sovy (docs/SOVICKA.md oddíl 27, výzkum se zdroji): skutečné barevné formy (tier 'forma') jen u druhů, které je v přírodě
         // mají (only, váhy OWL_FORMS), a vymyšlená Měsíční (stříbřitě bílá, třpytivá, 1,5 %) pro všechny sovy. owl: super tvorům se
         // nenabízí. Původní = jak sova vypadala dosud (puštík a výreček v přechodné šedohnědé formě, sova pálená světlá, bělavý světlý).
@@ -1666,7 +1674,9 @@
         tukan: ['Krrrk!', 'Kvrr-kvrr!', 'Ťuk-ťuk!', 'Hrrk!'],
         plamenak: ['Ga-ga!', 'Gák!', 'Na jedné noze!', 'Čvach-čvach!'],
         noh: ['Krííí!', 'Šup do mraků!', 'Fíí-ú!', 'Mávnu a letím!'],
-        hipogryf: ['Íhahá!', 'Klap-klap!', 'Krííí!', 'Cval do oblak!']
+        hipogryf: ['Íhahá!', 'Klap-klap!', 'Krííí!', 'Cval do oblak!'],
+        // Krtník (Červená tráva): ve vodě udělá plop a je citlivý na přesný čas
+        krtnik: ['Plop!', 'Tik-tak!', 'Přesně na čas!', 'Vrt-vrt!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -2740,7 +2750,8 @@
         hyl: { hlad: 'seminka', nalada: 'siska', fact: 'Hýl louská semínka krátkým silným zobákem. Na jaře rád ozobává i pupeny ovocných stromů.' },
         zelvicka: { hlad: 'pampeliska', nalada: 'siska', fact: 'Suchozemské želvy jsou hlavně býložravé: rády spásají listy a květy pampelišek, jetel i jahody. Zuby nemají, jídlo ukusují ostrým rohovitým zobákem.' },
         noh: { hlad: 'datle', nalada: 'micek-z-peri', fact: 'Datle rostou na datlovníku, palmě z pouští Arábie a severní Afriky, kde se pěstuje už tisíce let. Jsou tak sladké a výživné, že se jim říká chléb pouště.' },
-        hipogryf: { hlad: 'pampeliska', nalada: 'zvonecek', fact: 'Koně jsou býložravci a pampelišky jim chutnají. Na pastvě se pasou i 15 hodin denně, protože tráva má málo živin.' }
+        hipogryf: { hlad: 'pampeliska', nalada: 'zvonecek', fact: 'Koně jsou býložravci a pampelišky jim chutnají. Na pastvě se pasou i 15 hodin denně, protože tráva má málo živin.' },
+        krtnik: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Žížaly žijí v podzemních chodbičkách a v noci zatahují pod zem spadané listí. Půdu tím provzdušňují a hnojí.' }
     };
     const favOf = (sp, need) => (FAVS[sp] && FAVS[sp][need]) || '';
     // Jak věc zní v „má nejradši …“ (nové věci mají ITEMS[…].likes, starší tady)
@@ -3211,7 +3222,8 @@
         hyl: { name: 'Zimní zpěváček', text: 'Ze smrku přinese mláděti šišku na hraní.', brings: 'šišku', gift: { i: { siska: 1 } } },
         zelvicka: { name: 'Pro štěstí', text: 'Najde čtyřlístek pro štěstí a s ním 6 peříček.', brings: 'čtyřlístek a 6 peříček', gift: { f: 6 } },
         noh: { name: 'Z dalekých ostrovů', text: 'Přiletí z dalekých ostrovů s datlemi a 3 peříčky.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } },
-        hipogryf: { name: 'Cval oblaky', text: 'Docválá z oblak s pampeliškou a 3 peříčky.', brings: 'pampelišku a 3 peříčka', gift: { f: 3, i: { pampeliska: 1 } } }
+        hipogryf: { name: 'Cval oblaky', text: 'Docválá z oblak s pampeliškou a 3 peříčky.', brings: 'pampelišku a 3 peříčka', gift: { f: 3, i: { pampeliska: 1 } } },
+        krtnik: { name: 'Na čtvrté pípnutí', text: 'Vyleze zpod kamene přesně na čas se žížalkami a 3 peříčky.', brings: 'žížalky a 3 peříčka', gift: { f: 3, i: { zizalky: 1 } } }
     };
     const talentStars = (pouto) => (pouto >= 5 ? 3 : pouto >= 3 ? 2 : 1);
     // Talent tvora: { name, text, stars, every } (every = po kolika dnech dárek, když je strážcem)
@@ -3344,7 +3356,7 @@
     const SPECIES_CODE = {
         sycek: 'SYC', pustik: 'PUS', palena: 'PAL', kalous: 'KAL', pustovka: 'PUV', vyrecek: 'VYK', kulisek: 'KUL', rousny: 'ROU', belavy: 'BEL',
         krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
-        raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP'
+        raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT'
     };
     const serialOf = (seed, id, c) => {
         let h = hash(`${seed}|${id}|cislo`);

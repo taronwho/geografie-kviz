@@ -92,6 +92,9 @@ SPECIES = {
     # bílá hruď a hlava zůstanou světlé, nebesky modré oči a žlutý zobák chrání sytost
     'noh': {'hue': [(38, 80)], 'cmin': 0.03, 'lmin': 0.28, 'iris': (0.1, 0.55)},
     'hipogryf': {'neutral': True, 'lmin': 0.45, 'lmax': 0.9, 'cmax': 0.04},
+    # Krtník (docs/OBRAZKY.md oddíl 73): zelené tělo, bodliny a mátové bříško se přebarví jako u dráčka (odstín zelené), hnědé oči
+    # chrání odstín a iris, tmavý obrys lmin
+    'krtnik': {'hue': [(100, 170)], 'cmin': 0.04, 'iris': (0.1, 0.55), 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
     # Sovy (oddíl 27): owl = celé peří kromě obrysu (lmin), očí a zobáku (cmax, žlutá); forms = skutečné barevné formy druhu
     'pustik': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
     'vyrecek': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
