@@ -1036,7 +1036,9 @@
             return x >= r.left + r.width * 0.1 - pad && x <= r.right - r.width * 0.1 + pad && y >= r.top + r.height * 0.08 - pad && y <= r.bottom + pad * 0.5;
         };
         const ghostAt = (x, y) => `translate3d(${(x - DRAG_SIZE / 2).toFixed(1)}px, ${(y - DRAG_SIZE / 2).toFixed(1)}px, 0)`;
-        // Tvor si lék všimne: sova se natáhne a zvedne hlavu s velkýma očima, vejce se nadmout; on = false vše vrátí
+        // Tvor si lék všimne: sova se natáhne a zvedne hlavu s velkýma očima, vejce se nadmout; on = false vše vrátí. Spící tvor
+        // jen pootevře jedno oko (vrstva mrk). Po návratu do klidu se animace zruší, ať po puštění věci nezůstanou otevřené oči
+        // (hlášení hráče 19. 12. 2026: spící hýlek v krmítku měl po uspání velké oči)
         const lookUp = (el, on) => {
             const stage = el && el.closest('[data-nest-stage]');
             if (stage) stage.classList.toggle('hn-cure-hover', on);
@@ -1049,13 +1051,16 @@
                 if (body.hnLook) { try { body.hnLook.cancel(); } catch (e) { /* už doběhla */ } }
                 const pose = el.dataset.nestCreature === 'owl' ? 'translateY(-4%) scale(1.03, 1.06)' : 'scale(1.06, 1.04)';
                 body.hnLook = body.animate([{ transform: from === 'none' ? 'none' : from }, { transform: on ? pose : 'none' }], { duration: on ? 280 : 220, easing: on ? 'cubic-bezier(0.3, 0.7, 0.4, 1.4)' : 'ease-out', fill: 'forwards', id: 'hnCure-look' });
+                settle(body.hnLook, on);
             }
-            const big = cutEl && cutEl.querySelector('.hn-pe-big');
+            const big = cutEl && cutEl.querySelector(el.classList.contains('hn-asleep') ? '.hn-pe-wink' : '.hn-pe-big');
             if (big && big.animate) {
                 if (big.hnLook) { try { big.hnLook.cancel(); } catch (e) { /* už doběhla */ } }
                 big.hnLook = big.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards', id: 'hnCure-eyes' });
+                settle(big.hnLook, on);
             }
         };
+        const settle = (anim, on) => { if (!on && anim) anim.onfinish = () => { try { anim.cancel(); } catch (e) { /* už zrušená */ } }; };
         const dragListen = (on) => {
             if (typeof window === 'undefined') return;
             const method = on ? 'addEventListener' : 'removeEventListener';
@@ -1149,6 +1154,7 @@
             const stage = el.closest('[data-nest-stage]');
             const done = () => {
                 ghost.remove();
+                lookUp(el, false);
                 if (stage) stage.classList.remove('hn-cure-aiming', 'hn-cure-hover');
                 if (d.need === 'cure') giveCure(d.item, true);
                 else if (d.need === 'boost') useBoost(d.item);

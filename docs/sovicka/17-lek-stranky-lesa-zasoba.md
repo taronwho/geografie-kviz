@@ -4,8 +4,9 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
 - **Lék přetažením na tvora** (`cureDrag`): v liště nemoci jsou léky, které hráč má a které pomůžou (lék na tu nemoc a lékárnička),
   jako „úchyty“ s počtem kusů (měkké světlo, přerušovaný lem, jemně se pohupují). Lék jde chytit prstem i myší (Pointer Events,
   `touch-action: none`) a táhnout: kopie se zvedne (zvětší a nakloní, stín), jde za prstem kousek nad ním (prst ji nezakrývá),
-  kolem tvora svítí záře. Nad tvorem (obrázek tvora a kousek okolo, ať se trefí i malé dítě) sova zvedne hlavu s velkýma očima,
-  vejce se nadme, záře zesílí. Puštěný lék vletí obloukem do tvora a přijde úleva: záře se rozplyne, vyskočí srdíčka, sova
+  kolem tvora svítí záře. Nad tvorem (obrázek tvora a kousek okolo, ať se trefí i malé dítě) sova zvedne hlavu s velkýma očima
+  (spící tvor jen pootevře jedno oko), vejce se nadme, záře zesílí. Po puštění se oči z tažení vždy zase zavřou, i když se
+  obrazovka nepřekreslí (Uspat znovu; hlášení hráče 19. 12. 2026: spící hýlek zůstal s velkýma očima). Puštěný lék vletí obloukem do tvora a přijde úleva: záře se rozplyne, vyskočí srdíčka, sova
   šťastně přivře oči, vydechne obláček a řekne „Uf, díky!“ (k tomu dosavadní reakce na lék, zelené jiskry a úleva těla). Mimo tvora
   se lék s pružným překmitem vrátí do lišty. Klepnutí na lék (bez tažení) ho podá jako dřív, tlačítko **Podat lék** zůstává
   (přístupná cesta; bez léku nabídne koupi). Platí v Hnízdě i ve Vánočním krmítku. Jen transform a opacity; při „omezit pohyb“
