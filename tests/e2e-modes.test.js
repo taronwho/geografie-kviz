@@ -213,6 +213,10 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
         assert.ok(after <= before - 3 && after >= before - 4, `čas ${before} → ${after}`);
         assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.right}"]`, 'class'), /bg-emerald-600/);
         assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"]`, 'class'), /bg-rose-600/);
+        // Okamžik odpovědi jako v běžné otázce (docs/sovicka/66-pohyb-otazky.md): fajfka u správné, křížek u zvolené špatné, ta se zatřese
+        assert.equal(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.right}"] [data-answer-mark]`, 'data-answer-mark'), 'right');
+        assert.equal(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"] [data-answer-mark]`, 'data-answer-mark'), 'wrong');
+        assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"]`, 'class'), /ans-shake/);
         assert.match(await tab.textContent('[data-mode-question] [role="status"]'), new RegExp(`Správně je ${second.answer}`));
         await shot(tab, 'bleskovka-chyba-390');
         // Chyba je v Mých chybách a v kartách procvičování, správná odpověď v poznaných položkách
