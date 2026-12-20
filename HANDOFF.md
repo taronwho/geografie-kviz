@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (šest běžných ptáků, stříbřitější Měsíční a 16 nových vzácných vajec, PR #391, `mudrlant-4dedc3a`), databáze ve schématu 84.
+Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (12 ozdobných vzácných vajec, předtím šest běžných ptáků, stříbřitější Měsíční a 16 vzácných vajec v PR #391), databáze ve schématu 85.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -110,6 +110,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **12 ozdobných vzácných vajec** (schéma 85, 20. 12. 2026): krystalové, mrazivé, perlové, krajkové, vitrážové, hvězdné, pávové, mandalové, girlandové, vějířové, plamenové a měsíční. Připomínají super vzácná, ale barví se a losují tvora jako ostatní vzácná, takže šance se nemění (vzácné vejce teď losuje z 33 tvarů). Jedna dávka Gemini batch a tři opravy přes `generate_image`, celkem asi 0,30 USD (`docs/sovicka/63-ozdobna-vejce.md`, `docs/obrazky/80-ozdobna-vejce.md`). Všech 28 nových vajec z oddílů 79 a 80 je přebarvených s dolní mezí stínování 90, aby tmavé barvy nezčernaly. Strop složky `icons/hnizdo` v testu je 30 MiB. Pravidlo uživatele: vejce mají vždy oblý tvar a nic nepřesahuje přes obrys.
 - **Dalších 16 vzácných vajec a lepší Měsíční barva** (schéma 84, 20. 12. 2026): nové tvary a vzory vzácného vejce (vlnkované, puntíkaté, klikaté, hvězdičkové, květinové, lístkové, kosočtverečné, spirálové, srdíčkové a další varianty pruhovaných, mramorovaných a kropenatých), jedna dávka Gemini batch za asi 0,27 USD (`docs/sovicka/62-vzacna-vejce.md`, `docs/obrazky/79-vzacna-vejce.md`). Měsíční barva sov a ptáků je stříbřitější s uchovaným stínováním (`OWL_COLORS.mesicni` v `scripts/hnizdo-barvy.py`: `lset` 0,72, `lk` 0,85, `c` 0,03) a přebarvená u všech 26 druhů. Šance na vzácné vejce se nemění, jen se losuje z 21 tvarů místo 5.
 - **Šest běžných ptáků** z běžných vajec (schéma 83): sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká s pohádkovými barvami jako vzácní ptáci. 174 obrázků z Gemini za asi 6,4 USD (dospělí přes `generate_image`, fáze 1–4 jedním batchem, výrazy a křídla jako úprava těla, zavřené oči přegenerované tam, kde Gemini nakreslil kolečko). Běžné vejce losuje mezi 13 druhy místo 7, šance na vzácné a super vejce se nemění. Popis `docs/sovicka/61-bezni-ptaci.md`, obrázky `docs/obrazky/78-bezni-ptaci.md`. Ze seznamu deseti navržených ptáků zbývají strakapoud, brhlík, stehlík a sojka.
 - **Legendární Nága** (schéma 82, dělal agent Antigravity, `docs/sovicka/60-naga.md`).
@@ -147,11 +148,12 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- Nic rozpracovaného. Schémata 83 a 84 jsou nasazená (server spuštěním `aktualizace-83-na-84.sql`, která obsahuje i změny 83, verze 84 ověřena).
+- Schéma 85 je nasazené (server spuštěním `aktualizace-84-na-85.sql`).
+- **Nové rozvržení záložky Dnes** (návrhy z 20. 12. 2026 na plátně https://claude.ai/artifact/JBN25m4EhbMFLgPkGueaDV): uživatel vybírá z varianty C1 (řádky Soutěže dne, hry dne po dvou, dohrané v řádku Hotovo s kroužkem) a C1 s oknem Všechny hry (na stránce jen tolik nejoblíbenějších nedohraných her, kolik se vejde, zbytek a dohrané v okně zespodu). Pravidla uživatele: stránka se nikdy nesmí posouvat, vpravo nahoře profilový obrázek s rámečkem místo ozubeného kolečka, žádná karta Dnešní plán ani text, co hrát nejdřív, Soutěž dne ve výchozím pořadí Kvíz dne, Víkendový kvíz, Tajemná otázka, Boss týdne, Hry dne podle oblíbenosti (návrh: dny hraní za posledních 30 dní, nové hry na konci), kroužek hotových her (14 her celkem), dole banner Hnízda s Truhlou a Dárkem. Po výběru vlastní obrázek banneru (Gemini Lite) a stavba v `app.js` (`renderDnes`, `specialsSection`, `dnesExtrasHtml`), nejlépe jako nový modul, ověřit na 360×640 i 390×780.
 
 ## 6. Co dál
 
-1. **Neděle 20. 12. 2026: nové hry.** Až uživatel napíše, poslat podrobný český dotazník k Vahám. Po odpovědích je postavit jako nový režim (vlastní modul, nejspíš nové schéma kvůli pořadí).
+1. **Nové hry až po novém rozvržení záložky Dnes** (viz oddíl 5). Až uživatel napíše, poslat podrobný český dotazník k Vahám. Po odpovědích je postavit jako nový režim (vlastní modul, nejspíš nové schéma kvůli pořadí).
    - **Váhy:** na jedné misce je cíl (třeba počet obyvatel Německa), hráč skládá věci z dat co nejblíž, ale bez přetažení. Funguje to se vším, co má číslo.
    - Další hry v pořadí podle uživatele, ke každé zvlášť dotazník až po dokončení předchozí:
      1. **Hádej, co jsem** a **Hádej, kde jsem** (společně). U první hráč hádá věc otázkami jedním slovem. U druhé hádá jen známá místa, vidí blízkost a směr až po několika neúspěšných tipech.
