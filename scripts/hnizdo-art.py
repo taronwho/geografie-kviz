@@ -299,6 +299,11 @@ def cutout(name):
     return np.asarray(icons.cut(src(name), name, crop=False)).astype(np.float32)
 
 
+# Ptáci s ocasem delším než nohy (vlaštovka): na čáru se staví spodní kraj samolepky pod nohama (řádek ve zdrojovém obrázku), ne konec
+# ocasu, jinak by tvor visel nad hnízdem. Ocas pak přesahuje přes okraj hnízda.
+FEET_BOTTOM = {'hnizdo-vlastovka-1': 875, 'hnizdo-vlastovka-2': 864, 'hnizdo-vlastovka-3': 845, 'hnizdo-vlastovka-4': 735, 'hnizdo-vlastovka-5': 723}
+
+
 def line_shift(alpha):
     """Svislý posun (celé pixely), aby spodní kraj samolepky ležel v LINE výšky."""
     rows = np.nonzero((alpha > 127).any(axis=1))[0]
@@ -396,6 +401,10 @@ def owls(species, phase, wanted):
     if wanted and not any(n in wanted for n in names + [f'{base}-scena', wink] + ([wings, f'{wings}-scena'] if wings else [])): return []
     body = owl_cutout(base)
     dy = line_shift(body[..., 3])
+    if base in FEET_BOTTOM:
+        rows = np.nonzero((body[..., 3] > 127).any(axis=1))[0]
+        # nejvýš tak, aby se konec ocasu ještě vešel do obrázku
+        dy = min(int(round(LINE * (body.shape[0] - 1) - FEET_BOTTOM[base])), body.shape[0] - 1 - int(rows.max()))
     paths = []
     if not wanted or any(n in wanted for n in names + [f'{base}-scena']):
         paths += [save(body, base, dy), save_scene(raw(base), body[..., 3], base, dy)]
