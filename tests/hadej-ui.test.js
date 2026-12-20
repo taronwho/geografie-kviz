@@ -224,4 +224,19 @@ test('Pomocníci: popisek dne, počítadlo bez prohlížeče nic nedělá, data 
     const items = U.suggestItemsHtml([{ q: 'Q1', n: 'A <b>', label: '' }, { q: 'Q2', n: 'B', label: 'stát' }], 1);
     assert.match(items, /A &lt;b&gt;/);
     assert.match(items, /aria-selected="true" data-q="Q2" class="hadej-option hadej-option-on"/);
+    // Název ve výsledku: písmo se zmenšuje, dokud se nejdelší slovo nevejde (šířka slova úměrná velikosti), zalomení kdekoli až pod 10 px
+    const answer = (chars) => {
+        let size = 17;
+        const classes = new Set();
+        const el = { clientWidth: 100, get scrollWidth() { return Math.max(100, Math.round(chars * size * 0.62)); },
+            style: { setProperty: (name, value) => { size = parseFloat(value); } }, classList: { add: (name) => classes.add(name) } };
+        const prev = global.getComputedStyle;
+        global.getComputedStyle = () => ({ fontSize: '17px' });
+        try { U.fitAnswer({ querySelector: () => el }); } finally { global.getComputedStyle = prev; }
+        return { size, wrap: classes.has('wrap-anywhere') };
+    };
+    assert.deepEqual(answer(8), { size: 17, wrap: false }, 'Almaty se nemění');
+    assert.deepEqual(answer(12), { size: 13, wrap: false }, 'Yamoussoukro se zmenší');
+    assert.deepEqual(answer(19), { size: 10, wrap: true }, 'RheinEnergieStadion se na úzké pohlednici zalomí');
+    assert.doesNotThrow(() => U.fitAnswer(null));
 });
