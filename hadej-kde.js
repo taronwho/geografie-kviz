@@ -69,6 +69,11 @@
     const kmText = (km) => `${H.num(roundKm(km))}${NBSP}km`;
     const distance = (a, b) => core.distanceKm(a, b);
 
+    // Obsahuje text jméno (celá slova, bez diakritiky)?
+    const mentions = (text, name) => {
+        const key = core.normalizeAnswer(name);
+        return key.length >= 3 && ` ${core.normalizeAnswer(text)} `.includes(` ${key} `);
+    };
     const typeWord = (item) => {
         if (item.k === 'stat') return 'stát';
         if (item.k === 'mesto') return 'město';
@@ -144,7 +149,7 @@
         if (item.k === 'stavba' && item.c && item.c !== item.n && data.cityNames.has(item.c)) return `Stojím ve městě ${item.c}.`;
         let best = null;
         for (const city of data.cities) {
-            if (city.q === item.q || city.n === item.n) continue;
+            if (city.q === item.q || mentions(city.n, item.n) || mentions(item.n, city.n)) continue;
             const km = distance(item, city);
             if (!best || km < best.km) best = { city, km };
         }
@@ -162,13 +167,13 @@
         if (!parts.every(part => /^\p{L}+$/u.test(part))) return '';
         return `Moje jméno má ${H.plural(parts.length, 'slovo', 'slova', 'slov')}.`;
     };
-    // Nápovědy od obecných ke konkrétním
+    // Nápovědy od obecných ke konkrétním. Nápověda, ve které by bylo jméno místa (Dillí a Nové Dillí), vypadne.
     const hintsFor = (item, data) => {
         const numbers = numberHints(item);
         return [
             kindHint(item), continentHint(item), hemisphereHint(item), zoneHint(item), numbers[0] || '', pragueHint(item),
             numbers[1] || '', countryHint(item, data), nearHint(item, data), letterHint(item), wordsHint(item)
-        ].filter(Boolean);
+        ].filter(hint => hint && !mentions(hint, item.n));
     };
 
     // --- Data ---
