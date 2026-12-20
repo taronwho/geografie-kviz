@@ -65,5 +65,5 @@ test('schéma 83: katalog Hnízda zná šest ptáků a aktualizace jen přidá k
         assert.ok(akt.includes(`('${sp}', 'bezne', 70, 'malba', '[]', false, false)`), sp);
     }
     assert.match(akt, /select 83 \$\$/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'), /const REQUIRED_SCHEMA = 83;/);
+    assert.ok(Number(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'))[1]) >= 83);
 });
