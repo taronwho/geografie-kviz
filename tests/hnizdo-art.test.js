@@ -290,7 +290,8 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // Krtník (oddíl 73, 19. 12. 2026, bez křídel) přidal asi 0,4 MiB, celkem asi 22,5 MiB.
     // 25 MiB: od 19. 12. 2026 (rozhodnutí správce) i pro tukana a plameňáka (20. 12. 2026 +0,56 MiB, celkem asi 24 MiB) a další tvory. Strop hlídá jen velikost složky
     // na webu, hráč stahuje jen obrázky svého tvora a při instalaci se složka neukládá; silnější komprese by zhoršila těla tvorů.
-    assert.ok(total < 25 * 1024 * 1024, `celkem ${total} B`);
+    // 28 MiB: od 20. 12. 2026 šest běžných ptáků (sýkora, kos, vrabec, čáp, vlaštovka, kachna, oddíl 78, asi 1,8 MiB), celkem asi 26,1 MiB.
+    assert.ok(total < 28 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
