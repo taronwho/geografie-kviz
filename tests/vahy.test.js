@@ -472,6 +472,10 @@ test('uložený stav: rozehraná hra jde obnovit (i po zavření), historie 60 d
     const fresh = Vahy.homeView(Vahy.parse({}), day);
     assert.equal(fresh.status, 'new');
     assert.equal(fresh.text, Vahy.PROP_BY_ID.get(Vahy.dailySpecId(day)).title);
+    // Hrací kusy jsou pro hráče závaží s nápisem (v kódu cards)
+    assert.equal(fresh.short, '10 závaží');
+    assert.match(fresh.label, /Vyrovnej váhu závažími/);
+    for (const level of Object.values(Vahy.LEVELS)) assert.ok(level.note.includes('závaží') && !/kart/i.test(level.note), level.id);
     assert.ok(Vahy.PROPS.every(prop => prop.title.length <= 28), 'název vlastnosti se vejde do řádku');
 });
 

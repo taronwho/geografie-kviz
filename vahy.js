@@ -6,6 +6,7 @@
 // Střední 8, Těžká 10 karet. Vlastnosti jsou jen sčítatelná čísla z dat témat (obyvatelé, rozlohy, délky, hmotnosti, kapacity, díly,
 // výkon a další), roky, pořadí ani tvrdost ne. Vlastnosti, které už mají otázky Seřaď (numeric-questions.js SPECS), berou stejný výběr
 // spolehlivých položek (base), ostatní mají vlastní filtr tady.
+// Hrací kusy vidí hráč jako závaží s nápisem, která přetahuje na misku (v kódu se jim říká karty: cards, toggleCard).
 // Čistá logika bez DOMu: generátor zadání (s jistotou dobré nejlepší kombinace a hlídáním obtížnosti), zvážení, výsledek, XP s denním
 // stropem, skóre pro pořadí dne a uložený stav (mudrlant.vahy). Vykreslení a napojení na app.js přijde v dalším kroku.
 // Testy: tests/vahy.test.js (na skutečných datech). Popis: docs/sovicka/64-vahy.md.
@@ -67,10 +68,10 @@
     // (los), good = kolik kombinací smí mít odchylku do 5 % (ani moc lehké, ani náhoda), best = nejvyšší odchylka nejlepší kombinace
     // (zkouší se postupně: nejdřív do 1 %, když se zadání nesestaví, povolí se víc)
     const LEVELS = {
-        easy: { id: 'easy', title: 'Lehká', cards: 6, known: true, minRatio: 1.3, near: false, sizes: [2, 2, 3, 3, 3, 4], good: [2, 8], best: [0.01, 0.015, 0.02], xp: 6, note: '6 karet, čísla daleko od sebe' },
-        medium: { id: 'medium', title: 'Střední', cards: 8, known: true, minRatio: 1.12, near: false, sizes: [2, 3, 3, 4, 4, 5], good: [2, 14], best: [0.01, 0.015], xp: 8, note: '8 karet' },
-        hard: { id: 'hard', title: 'Těžká', cards: 10, known: false, minRatio: 1.03, near: true, sizes: [3, 3, 4, 4, 5, 5], good: [2, 20], best: [0.01, 0.015], xp: 10, note: '10 karet, méně známé, čísla blízko u sebe' },
-        daily: { id: 'daily', title: 'Váhy dne', cards: 10, known: true, minRatio: 1.08, near: false, sizes: [2, 3, 3, 4, 4, 5], good: [2, 20], best: [0.01, 0.015], xp: 0, note: '10 karet, stejné pro všechny' }
+        easy: { id: 'easy', title: 'Lehká', cards: 6, known: true, minRatio: 1.3, near: false, sizes: [2, 2, 3, 3, 3, 4], good: [2, 8], best: [0.01, 0.015, 0.02], xp: 6, note: '6 závaží, čísla daleko od sebe' },
+        medium: { id: 'medium', title: 'Střední', cards: 8, known: true, minRatio: 1.12, near: false, sizes: [2, 3, 3, 4, 4, 5], good: [2, 14], best: [0.01, 0.015], xp: 8, note: '8 závaží' },
+        hard: { id: 'hard', title: 'Těžká', cards: 10, known: false, minRatio: 1.03, near: true, sizes: [3, 3, 4, 4, 5, 5], good: [2, 20], best: [0.01, 0.015], xp: 10, note: '10 závaží, méně známé, čísla blízko u sebe' },
+        daily: { id: 'daily', title: 'Váhy dne', cards: 10, known: true, minRatio: 1.08, near: false, sizes: [2, 3, 3, 4, 4, 5], good: [2, 20], best: [0.01, 0.015], xp: 0, note: '10 závaží, stejné pro všechny' }
     };
     const LEVEL_IDS = ['easy', 'medium', 'hard'];
     // Kolik zadání (cíl a sada karet) se zkusí na jeden stupeň povolení, než se povolí další
@@ -659,7 +660,7 @@
             const left = WEIGHINGS - play.weighings.length;
             return { status: 'progress', text: `Rozehráno · zbývá ${left} ${word(left, 'zvážení', 'zvážení', 'zvážení')}`, short: 'Rozehráno', cta: 'Hrát dál', label: `Váhy dne: rozehráno (${what}), zbývají ${left} zkušební zvážení. Hrát dál` };
         }
-        return { status: 'new', text: what, short: `${LEVELS.daily.cards} karet`, cta: 'Hrát', label: `Váhy dne: ${what}. Vyrovnej váhu kartami, stejné pro všechny${series}. Hrát` };
+        return { status: 'new', text: what, short: `${LEVELS.daily.cards} závaží`, cta: 'Hrát', label: `Váhy dne: ${what}. Vyrovnej váhu závažími, stejné pro všechny${series}. Hrát` };
     };
 
     return {
