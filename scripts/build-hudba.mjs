@@ -8,6 +8,7 @@ import { assignLevels } from './lib/hudba-levels.mjs';
 import { cachedByKey } from './lib/zemepis-levels.mjs';
 import { qlever, sparql, id, values, imageFields, yearOf, compact, cached, inBatches, writeTopic, readCountries } from './lib/wikidata.mjs';
 import { fetchExtra, buildExtra, mergeExtra, extraSummary, otherTopics, HAND_TITLES, EXTRA_CATEGORIES } from './lib/hudba-rozsireni.mjs';
+import { doplnitRozmery } from './lib/rozmery.mjs';
 
 // Rozšíření (scripts/lib/hudba-rozsireni.mjs): kategorie Balet a tance a další muzikály. Jen rozšíření nad hotovým data/hudba.json
 // (ostatní položky se nestahují ani nemění): HUDBA_ONLY=rozsireni node scripts/build-hudba.mjs
@@ -19,6 +20,8 @@ async function addExtra({ collections, items }) {
     const merged = mergeExtra({ collections, items }, built);
     console.log(`Rozšíření: nových ${built.items.length}; povýšeno kvůli okruhům: ${merged.promoted.join(', ') || '–'}`);
     for (const line of extraSummary(merged.items)) console.log(line);
+    // Délka děl pro Váhy (scripts/lib/rozmery.mjs; do hotových dat ji doplní scripts/doplnit-rozmery.mjs)
+    await doplnitRozmery('hudba', merged.items);
     writeTopic('hudba', { collections: merged.collections, items: merged.items });
 }
 if (process.env.HUDBA_ONLY === 'rozsireni') {
