@@ -170,10 +170,8 @@ const solve = async (tab) => {
     await tab.waitForSelector('[data-sorting="done"]');
     return 2;
 };
-const openToday = async (tab, card) => {
-    await nav.go(tab, 'dnes');
-    await tab.click(`#${card}`);
-};
+// Minihra dne ze záložky Dnes (dnes-ui.js): dlaždice mezi Hrami dne, dohraná z okna Všechny hry
+const openToday = (tab, card) => nav.dnesGame(tab, card.replace(/-card$/, ''));
 const PUZZLE_DONE = (moves) => ({ 'mudrlant.skladacka': JSON.stringify({ v: 1, daily: { [TODAY]: { moves, v: 'outline', id: 'Q213' } } }) });
 
 test('Pořadí dne v Řazení dne a Skládačce dne', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {

@@ -257,8 +257,8 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         tab.on('console', message => { if (/Content Security Policy|Uncaught/i.test(message.text())) problems.push(message.text()); });
         await tab.clock.setFixedTime(new Date('2026-11-20T10:00:00Z'));
         await tab.goto(`${origin}/`);
-        await tab.waitForSelector('#quiz-card', { timeout: 30000 });
-        await tab.click('#quiz-card');
+        await tab.waitForSelector('#dnes-all', { timeout: 30000 });
+        await nav.dnesGame(tab, 'quiz');
         await tab.waitForSelector('#quiz-intro');
         await tab.click('[data-action="quiz-start"]');
         let found = null;
