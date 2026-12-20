@@ -845,6 +845,31 @@ test('psaná odpověď: pojistky kratšího tvaru podle položek tématu (scope)
     assert.equal(core.checkAnswer('kuřecí', { type: 'name', accepted: ['Kuřecí polévka'] }), true);
 });
 
+test('psaná odpověď: slovo nebo kratší tvar jiného názvu tématu a další názvy položek (scope.aliases) neprojdou', () => {
+    const items = [{ n: 'Botnický záliv', ty: 'záliv' }, { n: 'Botanický záliv', ty: 'záliv' }, { n: 'Desetiletá válka' }, { n: 'Devítiletá válka' },
+        { n: 'Christian Doppler' }, { n: 'Dopplerův jev', ty: 'jev' }, { n: 'Atlantský oceán', ty: 'oceán' }];
+    const aliases = (item) => item.n === 'Christian Doppler' ? ['Doppler'] : [];
+    const accepts = (name, text, withAliases = true) => {
+        const item = items.find(other => other.n === name);
+        return core.checkAnswer(text, { type: 'name', accepted: [name] }, { item, items, aliases: withAliases ? aliases : null });
+    };
+    // Překlep přívlastku, který je slovem jiného názvu, je jiná věc
+    assert.equal(accepts('Botanický záliv', 'botnický'), false);
+    assert.equal(accepts('Botanický záliv', 'botanický'), true);
+    assert.equal(accepts('Devítiletá válka', 'desetiletá'), false);
+    assert.equal(accepts('Devítiletá válka', 'devítiletá'), true);
+    // Příjmení osoby z tématu (Christian Doppler, další název Doppler) u Dopplerova jevu ne, ani bez dalších názvů (slovo jiného názvu)
+    assert.equal(accepts('Dopplerův jev', 'Doppler'), false);
+    assert.equal(accepts('Dopplerův jev', 'Doppler', false), false);
+    // Kratší tvar dalšího názvu jiné položky (Havajské ostrovy u Havaje) u Havajského království ne, bez dalších názvů ano
+    const lands = [{ n: 'Havaj' }, { n: 'Havajské království' }];
+    const kingdom = { type: 'name', accepted: ['Havajské království'] };
+    assert.equal(core.checkAnswer('havajské', kingdom, { item: lands[1], items: lands }), true);
+    assert.equal(core.checkAnswer('havajské', kingdom, { item: lands[1], items: lands, aliases: (item) => item.n === 'Havaj' ? ['Havajské ostrovy'] : [] }), false);
+    assert.equal(accepts('Dopplerův jev', 'Dopplerův'), true);
+    assert.equal(accepts('Atlantský oceán', 'Atlantský'), true);
+});
+
 test('psaná odpověď: další názvy z úvodu článku (textAliases) i v jiném pádě, ale jen celé', () => {
     const cookie = { type: 'name', accepted: ['Koláček štěstí'], textAliases: ['sušenka štěstí'] };
     for (const text of ['sušenka štěstí', 'Sušenku štěstí', 'susenka stesti', 'sušemka štěstí']) assert.equal(core.checkAnswer(text, cookie), true, text);

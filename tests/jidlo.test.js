@@ -169,7 +169,7 @@ test('jídlo: okruhy', () => {
 test('jídlo: psaná odpověď – kratší tvar bez druhu a další název (Gulášová polévka, Koláček štěstí), jiný pokrm ne', () => {
     const typed = (name) => {
         const item = find(name);
-        return { item, question: { type: 'name', accepted: core.nameAnswers(item, jidlo.nameAliases(item, ctx)) }, scope: { item, items: data.items } };
+        return { item, question: { type: 'name', accepted: core.nameAnswers(item, jidlo.nameAliases(item, ctx)) }, scope: { item, items: data.items, aliases: (other) => jidlo.nameAliases(other, ctx) } };
     };
     const accepts = (name, text) => { const { question, scope } = typed(name); return core.checkAnswer(text, question, scope); };
     // Gulášová polévka: přívlastek i hovorový tvar ano, „guláš“ ne – je to jiný pokrm tématu (Guláš)

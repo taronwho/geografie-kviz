@@ -16,7 +16,10 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
+    // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
+    const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
     const Visuals = window.MudrlantVisuals;
     // Opakování karet (review.js) a týdenní cíle (goals.js); bez skriptu se jen nezobrazí
     const Review = window.MudrlantReview || null;
@@ -965,6 +968,8 @@
             legacyPlaces: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : PLACES_FROM)) < PLACES_FROM,
             photoReady: Boolean(settled && settled.result) });
         question = composed.question;
+        // Rejstřík názvů tématu pro psanou odpověď hned teď (při načítání otázky), ne až při odeslání první odpovědi
+        if (question.type === 'name') { try { prepareAnswerScope(typedScope(ctx, item)); } catch (e) { console.error(e); } }
         const { conflict, ambiguous, typeLabel } = composed;
         const { text, questionText, moreText, origin, extra = [] } = composed.texts;
         const { hints, leadFacts, thin, visual, clue } = composed.plan;
@@ -13568,8 +13573,7 @@
             // Přesně název jiné položky tématu (Slovinsko u Slovenska) není překlep, ale jiná odpověď
             const ctx = loadedTopics.get(data.topic);
             const item = ctx && ctx.byId.get(data.id);
-            // Položka a téma zapnou pojistky kratších tvarů a dalších názvů z textu (guláš × Gulášová polévka)
-            correct = checkAnswer(text, data.question, item ? { item, items: ctx.items } : null);
+            correct = checkAnswer(text, data.question, typedScope(ctx, item));
             if (correct && item) {
                 const otherId = findAnswerItem(text, item, ctx.items);
                 const other = otherId && ctx.byId.get(otherId);
@@ -14316,7 +14320,7 @@
     const bossTypedCorrect = (answer, data) => {
         const ctx = loadedTopics.get(data.topic);
         const item = ctx && ctx.byId.get(data.id);
-        let correct = checkAnswer(answer, data.question, item ? { item, items: ctx.items } : null);
+        let correct = checkAnswer(answer, data.question, typedScope(ctx, item));
         if (correct && item) {
             let ref = ctx.topic.findAnswer ? ctx.topic.findAnswer(data.question.type, answer, item, ctx) : null;
             if (!ref && data.question.type === 'name') { const id = findAnswerItem(answer, item, ctx.items); ref = id ? { topic: data.topic, id } : null; }
@@ -17095,7 +17099,7 @@
         let answerRef = null;
         const ctx = loadedTopics.get(current.topic);
         const item = ctx && ctx.byId.get(current.id);
-        let correct = checkAnswer(answer, current.question, item ? { item, items: ctx.items } : null);
+        let correct = checkAnswer(answer, current.question, typedScope(ctx, item));
         if (item) {
             answerRef = ctx.topic.findAnswer ? ctx.topic.findAnswer(current.question.type, answer, item, ctx) : null;
             if (!answerRef && current.question.type === 'name') {
