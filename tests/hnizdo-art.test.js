@@ -17,6 +17,8 @@ const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
 const OWLS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}`, ...EXPRESSIONS.map(e => `hnizdo-${s}-${n}-${e}`)]));
 // Pootevřené jedno oko spícího tvora (odvozené z výrazu zavrene, bez vlastního zdroje): vrstva jen s levým otevřeným okem
 const WINKS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-mrk`));
+// Otevřená pusinka bezkřídlých druhů (Nága, oddíl 60)
+const MOUTHS = [1, 2, 3, 4, 5].map(n => `hnizdo-naga-${n}-pusa`);
 // Přední okraj ptačího hnízda ve Vánočním krmítku (výřez pozadí průhledný nad horní hranou sena, scripts/hnizdo-art.py front)
 const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
@@ -99,7 +101,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
-    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 37 druhů s vlastními obrázky (15 sov, ledňáček, tukan a plameňák, chameleon a ještěrka, 17 super vzácných tvorů včetně
     // Vánočního hýlka a Novoroční želvičky), bez křídel 9 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív
     // Novoroční želvička před dodáním obrázků) by tu chyběl a hra by kreslila ten zástupný. Druh s ready: false (jako tukan a plameňák
@@ -109,7 +111,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'jesterka', 'krtnik', 'naga', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });

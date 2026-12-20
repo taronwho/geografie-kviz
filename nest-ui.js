@@ -820,6 +820,11 @@
                                                         const mSlp = asleep || expr === 'zavrene' ? '' : Nest.moodArt(lk, v.phase, 'zavrene');
                                                         return `${mNow ? img(mNow, 'hn-mood-coat absolute inset-0 h-full w-full object-contain') : ''}${mHap ? img(mHap, 'hn-mood-happy absolute inset-0 h-full w-full object-contain opacity-0') : ''}${mSlp ? img(mSlp, 'hn-mood-doze absolute inset-0 h-full w-full object-contain opacity-0') : ''}`;
                                                     })()}
+                                                    ${(() => {
+                                                        if (!Nest.mouthArt || asleep || expr === 'smutne') return '';
+                                                        const m = Nest.mouthArt(Nest.lookOf(c), v.phase);
+                                                        return m ? img(m, 'hn-mouth absolute inset-0 h-full w-full object-contain opacity-0') : '';
+                                                    })()}
                                                     ${asleep || expr !== 'base' ? img(Nest.owlArt(Nest.lookOf(c), v.phase, asleep ? 'zavrene' : expr), 'hn-expr absolute inset-0 h-full w-full object-contain') : ''}
                                                     ${asleep || expr === 'zavrene' ? '' : img(Nest.owlArt(Nest.lookOf(c), v.phase, 'zavrene'), 'hn-blink absolute inset-0 h-full w-full object-contain')}
                                                     ${img(Nest.owlArt(Nest.lookOf(c), v.phase, 'stastne'), 'hn-happy absolute inset-0 h-full w-full object-contain opacity-0')}

@@ -298,6 +298,11 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
             }
         }
     }
+    // Otevřená pusinka Chrámové Nágy (oddíl 60)
+    const chMouth = Nest.mouthArt('naga~chramova', 5);
+    assert.ok(chMouth.includes('/barvy/') && files.has(path.basename(chMouth)), chMouth);
+    assert.ok(header(path.basename(chMouth)), chMouth);
+    expected.add(path.basename(chMouth));
     for (const file of files) assert.ok(expected.has(file), `nečekaný soubor icons/hnizdo/barvy/${file}`);
     // Velikost: stahuje se jen to, co hráč vidí, ale celá složka se nasazuje (GitHub Pages)
     const total = [...files].reduce((sum, file) => sum + fs.statSync(path.join(dir, file)).size, 0);
