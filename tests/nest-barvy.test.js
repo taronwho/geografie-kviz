@@ -323,5 +323,6 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // Hráč stahuje jen sadu svého tvora (fáze a barva asi 75 kB), složka zvětšuje jen nasazení (GitHub Pages do 1 GB). Zkoušené úspory nestačí a mají cenu: kvalita WebP 76 ušetří asi 18 %, nižší kvalita průhlednosti dělá
     // zubaté okraje proti masce scény a vynechané nádechy mladších fází by ptáky odlišily od ostatních tvorů (oddíl 26).
     // 100 MiB: od 20. 12. 2026 šest běžných ptáků s pohádkovými barvami (docs/SOVICKA.md oddíl 61, asi 350 souborů na druh).
-    assert.ok(total < 100 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 128 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
+    assert.ok(total < 128 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

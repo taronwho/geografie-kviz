@@ -13,18 +13,18 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 ### 1. Reální ptáci (12)
 
-- [ ] **Papuchalk** (*Fratercula arctica*) — výrazný barevný zobák, vypadá jako plyšák
-- [ ] **Kivi** (*Apteryx*) — huňatý nelétavý pták s dlouhým zobákem
-- [ ] **Páv** (*Pavo cristatus*) — vějířovitý ocas, hezký vývoj přes 5 fází
-- [ ] **Kolibřík** — drobný, duhové odlesky
-- [ ] **Kakadu** — chocholka, která může reagovat na náladu
+- [x] **Papuchalk** (*Fratercula arctica*) — výrazný barevný zobák, vypadá jako plyšák *(přidáno 20. 12. 2026)*
+- [x] **Kivi** (*Apteryx*) — huňatý nelétavý pták s dlouhým zobákem *(přidáno 20. 12. 2026)*
+- [x] **Páv** (*Pavo cristatus*) — vějířovitý ocas, hezký vývoj přes 5 fází *(přidáno 20. 12. 2026)*
+- [x] **Kolibřík** — drobný, duhové odlesky *(přidáno 20. 12. 2026)*
+- [x] **Kakadu** — chocholka, která může reagovat na náladu *(přidáno 20. 12. 2026)*
 - [ ] **Dudek chocholatý** — výrazná pruhovaná křídla a chocholka
 - [ ] **Kvesal** — dlouhá smaragdová ocasní pera
 - [ ] **Vlha pestrá** — pestrý evropský pták
 - [ ] **Krkavec** *(nebo straka)* — skvělý kontrast pro vědomostní hru
 - [ ] **Červenka** — malá, kulatá, oranžová náprsenka
-- [ ] **Labuť** — krásná proměna z „ošklivého káčátka“
-- [ ] **Pelikán** — výrazný vak pod zobákem
+- [x] **Labuť** — krásná proměna z „ošklivého káčátka“ *(přidáno 20. 12. 2026)*
+- [x] **Pelikán** — výrazný vak pod zobákem *(přidáno 20. 12. 2026)*
 
 ### 2. Reální plazi, obojživelníci a vzácní vejcorodí savci (9)
 
