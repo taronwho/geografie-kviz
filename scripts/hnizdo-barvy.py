@@ -113,7 +113,7 @@ SPECIES = {
     'blakiston': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
     'trpaslici': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
     'lednacek': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.8, [(0, 34), (350, 360)])},
-    'tukan': {'neutral': True, 'paint': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36},
+    'tukan': {'neutral': True, 'paint': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'main': True, 'rim': True, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36},
               'slunecna': {'h': 95, 'c': 0.15, 'l': 0.95}, 'mandarinkova': {'h': 58, 'c': 0.16, 'l': 0.45}, 'tyrkysova': {'h': 195, 'c': 0.10, 'l': 0.40}, 'ruzova': {'h': 352, 'c': 0.13, 'l': 0.50}, 'cokoladova': {'h': 50, 'c': 0.09, 'l': 0.22}, 'popelava': {'h': 255, 'c': 0.02, 'l': 0.55}}},
     'plamenak': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.6, [(330, 360), (0, 40)])},
     # Chameleon pardálí (docs/OBRAZKY.md oddíl 74): tyrkysově zelené tělo a korálové pruhy (owl s vyšším cmax: oba odstíny se posunou
@@ -211,14 +211,36 @@ def body_weight(rgb, rule, thick_ok=None, y=None):
     return w, lab, C, h
 
 
-def thick_mask(rgb, rule, inside):
-    """Tlusté tmavé plochy (záda tučňáka, peří pštrosa), ne tenký obrys: otevření tmavé masky kruhem o poloměru thick."""
+def thick_open(rgb, rule, inside):
     lab = to_oklab(rgb)
     dark = ((lab[..., 0] < rule['lmax'] + 0.04) & (inside > 0.5)).astype(np.uint8)
     r = rule['thick']
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
-    opened = cv2.morphologyEx(dark, cv2.MORPH_OPEN, k)
-    return cv2.GaussianBlur(cv2.dilate(opened, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.2)
+    return cv2.morphologyEx(dark, cv2.MORPH_OPEN, k)
+
+
+def main_mask(rgb, rule, inside):
+    """Jen největší souvislá tmavá plocha těla (rule 'main'): černá špička zobáku a zorničky jsou samostatné a zůstanou beze změny."""
+    opened = thick_open(rgb, rule, inside)
+    n, cc, stats, cen = cv2.connectedComponentsWithStats(opened, connectivity=8)
+    if n < 2: return None
+    best = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    rows = np.nonzero((inside > 0.5).any(axis=1))[0]
+    ylow = rows.min() + 0.6 * (rows.max() - rows.min())
+    # ocas je od těla oddělený obrysem: patří k tělu každá větší plocha v dolních 40 % výšky (špička zobáku a oko jsou nahoře)
+    keep = [best] + [i for i in range(1, n) if i != best and cen[i][1] > ylow and stats[i, cv2.CC_STAT_AREA] > 500]
+    m = np.isin(cc, keep).astype(np.uint8)
+    return cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))).astype(np.float32)
+
+
+def thick_mask(rgb, rule, inside, main=None):
+    """Tlusté tmavé plochy (záda tučňáka, peří pštrosa), ne tenký obrys: otevření tmavé masky kruhem o poloměru thick.
+    rule 'rim': maska se místo rozšíření o bod o bod zúží, takže tmavý obrys zůstane celý původní (bez střapatého okraje)."""
+    opened = thick_open(rgb, rule, inside)
+    if rule.get('rim'): grown = cv2.erode(opened, np.ones((3, 3), np.uint8))
+    else: grown = cv2.dilate(opened, np.ones((3, 3), np.uint8))
+    out = cv2.GaussianBlur(grown.astype(np.float32), (0, 0), 1.2)
+    return out * main if main is not None else out
 
 
 def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
@@ -325,7 +347,8 @@ def build(sp, colors=None, write=True, phases=PHASES):
         scene = load(f'{base}-scena')[..., 3] / 255
         closed = over(load(f'{base}-zavrene'), body)
         inside_b = scene
-        thick_b = thick_mask(body[..., :3], rule, inside_b) if rule.get('thick') else None
+        main_b = main_mask(body[..., :3], rule, inside_b) if rule.get('main') else None
+        thick_b = thick_mask(body[..., :3], rule, inside_b, main_b) if rule.get('thick') else None
         rows = np.nonzero((body[..., 3] > 127).any(axis=1))[0]
         top, height = rows.min(), rows.max() - rows.min() + 1
         y = (np.arange(body.shape[0], dtype=np.float32) - top) / height
@@ -347,7 +370,7 @@ def build(sp, colors=None, write=True, phases=PHASES):
                 inside = scene
                 # Pootevřené oko (mrk) leží přes zavřené oči, ostatní výrazy přes tělo
                 prot = eye_protect(body if name == base else over(img, closed if name.endswith('-mrk') else body), closed, img[..., :3], skin, rule.get('iris'))
-            thick = thick_mask(img[..., :3], rule, inside) if rule.get('thick') else None
+            thick = thick_mask(img[..., :3], rule, inside, None if name.endswith('-kridla') else main_b) if rule.get('thick') else None
             w, lab, C, h = body_weight(img[..., :3], rule, thick, ymap)
             w = w * inside * (1 - prot)
             for col in (colors or phase_colors(phase, sp)):
