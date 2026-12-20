@@ -1,7 +1,8 @@
 ## 64. Váhy: vyrovnej váhu kartami (20. 12. 2026, logika hry)
 
 Nová minihra z dotazníku hráče. Na levé misce je jedna věc (cíl), třeba Německo, a jeho číslo (obyvatelé) je skryté. Hráč skládá na
-pravou misku karty se stejnou vlastností (jiné státy) a snaží se, aby součet byl co nejblíž cíli. Hodnotí se jen přesnost. Tento
+pravou misku závaží s nápisem se stejnou vlastností (jiné státy) a snaží se, aby součet byl co nejblíž cíli. Hráč vidí závaží,
+která přetahuje na misku. V kódu a níž v tomto oddílu se jim říká karty (`cards`, `toggleCard`). Hodnotí se jen přesnost. Tento
 krok je čistá logika bez vykreslení (`vahy.js`, testy `tests/vahy.test.js`). Obrazovku, zapojení do aplikace a pořadí na serveru
 dělá další krok.
 
