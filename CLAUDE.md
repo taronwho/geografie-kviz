@@ -76,6 +76,9 @@ Body obnovy:
 - **Souhlas předem** (přání uživatele 19. 12. 2026): na spuštění se Claude zeptá jednou, až je schéma hotové a ověřené na zkušební databázi, ještě před nasazením, a krátce shrne, co aktualizace mění. Pak už na odpověď nečeká.
 - Pořadí (přání uživatele 19. 12. 2026): **nejdřív se nasadí aplikace** s novým `REQUIRED_SCHEMA` (PR do `main`, sloučení, ověření živého service workeru) **a hned potom se spustí aktualizace v Supabase**, ať nové funkce nečekají. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
 
+## Herní rovnováha
+- Pravděpodobnosti v Hnízdě rozhoduje Claude sám (přání uživatele 19. 12. 2026), s jedním pravidlem: celková šance na vzácné, super vzácné a legendární tvory zůstává zhruba stejná, i když tvorové přibývají. Nový tvor si podíl dělí s ostatními ve skupině (`LEGEND_CHANCE` 0,06, `SUPER_FROM_RARE`, `SUPER_DAILY` a podobné se kvůli novému tvorovi nemění).
+
 ## Předávací shrnutí
 - `HANDOFF.md` je vstupní bod pro další relaci. Aktualizuje se po větším celku (nový režim, nové schéma, nový tvor, změna pravidel), ne po každé drobnosti.
 

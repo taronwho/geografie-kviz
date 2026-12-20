@@ -369,10 +369,10 @@
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
-    // Legendární vejce (pták Noh, hipogryf, krtník): super vejce je legendární v 9 % případů, každé z nich tedy asi ve 3 % (ostatní
-    // celoroční super vejce každé asi v 8,3 %), tj. asi třikrát vzácněji; Kvíz dne tak dá legendární vejce asi jednou za 6 let hraní.
-    // Do 19. 12. 2026 6 % pro dvě vejce: s krtníkem se šance zvedla, aby každé legendární vejce zůstalo stejně vzácné
-    const LEGEND_CHANCE = 0.09;
+    // Legendární vejce (pták Noh, hipogryf, krtník): super vejce je legendární v 6 % případů, bez ohledu na počet legendárních vajec
+    // (pravidlo uživatele z 19. 12. 2026: celková šance skupiny zůstává, nový tvor si ji dělí s ostatními). Každé ze tří tedy asi ve 2 %
+    // (ostatní celoroční super vejce každé asi v 7,8 %); Kvíz dne dá legendární vejce asi jednou za 9 let hraní
+    const LEGEND_CHANCE = 0.06;
     const isSuperEgg = (eg) => Boolean(eg) && has(EGG_SHAPES, eg.s) && EGG_SHAPES[eg.s].tier === 'super';
     // Kde tvor bydlí (c.w): hnízdo, nebo Vánoční krmítko – hnízdo navíc jen pro Vánočního tvora (SPECIES[…].home). Vejce zná svůj druh
     // už od vzniku (c.sp), takže i vejce ví, kam patří.

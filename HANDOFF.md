@@ -110,7 +110,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
-- **Legendární tvor krtník** z Vianovy Červené trávy a Hrbolaté vejce (schéma 77, PR #380 a #381, databáze aktualizovaná a ověřená). 27 obrázků z Gemini Lite za asi 1,12 USD, vzor Vosková, šance na legendární vejce 9 % super vajec (každé ze tří asi 3 %; zvýšení ze 6 % čeká na potvrzení uživatele). Popis `docs/sovicka/28-legendarni-tvorove.md`, obrázky `docs/obrazky/73-krtnik.md`.
+- **Legendární tvor krtník** z Vianovy Červené trávy a Hrbolaté vejce (schéma 77, PR #380 a #381, databáze aktualizovaná a ověřená). 27 obrázků z Gemini Lite za asi 1,12 USD, vzor Vosková, šance na legendární vejce zůstala 6 % super vajec (každé ze tří asi 2 %, pravidlo uživatele: celková šance skupiny se s novými tvory nemění). Popis `docs/sovicka/28-legendarni-tvorove.md`, obrázky `docs/obrazky/73-krtnik.md`.
 - **Víkendový kvíz** (schéma 73), pak pestřejší druhy otázek:
   - až 3 otázky na mapě a nejvýš 1 na pořadí;
   - druhy podle tématu (u architektury sloh, architekt, kde leží, století);
@@ -142,7 +142,6 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- **Šance na legendární vejce:** krtník zvedl `LEGEND_CHANCE` ze 6 na 9 %. Uživatel ještě nepotvrdil, jestli ji nechat, nebo vrátit (6 % = každé legendární vejce asi 2 %).
 - **Tukan a plameňák** (`ready: false`): návrh udělat jeden zkušební obrázek dospělého tukana v Gemini Lite s ledňáčkem jako předlohou stylu a podle výsledku oba hned, nebo čekat na ElevenLabs po 28. 12. Čeká na rozhodnutí uživatele. Strop `icons/hnizdo` je už 25 MiB.
 - **Vývojová větev** má proti `main` navíc jen zálohovací commity: opravené testy `sql-nest-upozorneni` (vejce neonemocní) a `e2e-challenge-breakdown` (měření po načtení písem), pravidla v `CLAUDE.md`, strop testu a tento soubor. Do `main` půjdou s dalším nasazením. Rozdělaný kód nikde není.
 

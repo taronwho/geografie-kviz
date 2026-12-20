@@ -15,11 +15,12 @@ Přání hráče: dva nové super vzácné tvory, „hodně vzácné“. Postave
 - **Vejce**: **Balvanové vejce** (obří, kamenné, se zlatými žilkami; popis „Obří a těžké jako balvan, protkané zlatými žilkami.“,
   tón šedý) a **Peřité vejce** (stříbřité s malovanými peříčky; „Stříbřité, celé posázené jemnými peříčky.“, tón modrý). Popis jen
   o vejci, bez spoileru. Jako ostatní super vejce: nikdy nevychladne, sklad ho přijme i plný, vlastní skořápky na líhnutí.
-- **Vzácnost** (`legend: true`, `LEGEND_CHANCE` od 19. 12. 2026 0,09, dřív 0,06 pro dvě vejce): legendární vejce padají ze stejných
+- **Vzácnost** (`legend: true`, `LEGEND_CHANCE` 0,06): legendární vejce padají ze stejných
   zdrojů jako ostatní super vejce (vzácné vejce z her 1 : 6, Kvíz dne 1 : 200, série 100 a 365 dní, turnaj), ale `superPick` nejdřív
-  losuje (ze semínka a klíče odměny, na všech zařízeních stejně), jestli je vejce legendární: jen v 9 % super vajec, každé ze tří tedy
-  asi ve 3 % (ostatní celoroční super vejce každé asi v 8,3 %), tedy asi třikrát vzácněji; z Kvízu dne legendární vejce zhruba jednou
-  za 6 let hraní. Šance na každé legendární vejce se s krtníkem nezměnila (dřív 6 % / 2, teď 9 % / 3). Přednost chybějícímu tvorovi
+  losuje (ze semínka a klíče odměny, na všech zařízeních stejně), jestli je vejce legendární: jen v 6 % super vajec, každé ze tří tedy
+  asi ve 2 % (ostatní celoroční super vejce každé asi v 7,8 %); z Kvízu dne legendární vejce zhruba jednou za 9 let hraní.
+  **Pravidlo (uživatel 19. 12. 2026):** celková šance na legendární vejce zůstává 6 %, i když legendárních tvorů přibývá, nový tvor
+  si ji dělí s ostatními (s krtníkem krátce 9 %, týž den vráceno). Stejně se drží celkové šance vzácných a super vzácných vajec. Přednost chybějícímu tvorovi
   platí uvnitř skupiny (legendární, nebo ostatní): legendární los se nikdy nepřeskočí kvůli chybějícímu běžnému super tvorovi
   a naopak. Tržnice ani sváteční vejce je nedávají.
 - **Péče a hry**: hlášky při rozjaření (`PET_CALLS`: pták Noh „Krííí!“, „Šup do mraků!“, „Fíí-ú!“, „Mávnu a letím!“; hipogryf
@@ -63,4 +64,4 @@ Přání hráče: dodělat celého krtníka jako třetího legendárního tvora 
   musí sedět s `nest.js`), aby ho Mudrlant mohl dát nebo vystavit; jinak se nic nemění (výměny a Burza ho berou jako ostatní super
   tvory). Se starší databází ho Mudrlant nemůže dát ani vystavit, hra jinak funguje.
 - **Tip Mudrlanta** Legendární vejce mluví o třech vejcích (obří těžké jako balvan, stříbřité s peříčky, šedozelené s hrbolky)
-  a o šanci asi v jednom z jedenácti super vajec.
+  a o šanci asi v jednom ze sedmnácti super vajec.
