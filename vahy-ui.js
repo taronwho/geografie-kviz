@@ -121,7 +121,8 @@
     const panWeightsHtml = (round, looks, arriving = -1) => {
         const list = round.done && round.result ? round.result.picks : round.pan;
         if (!list.length) return '';
-        return `<span class="vahy-onpan">${list.slice(0, 10).map(index => `<span data-vahy-pw="${index}" class="vahy-pw${index === arriving ? ' vahy-arriving' : ''}">${weightImg(looks[index])}</span>`).join('')}</span>`;
+        // Od sedmi závaží menší, ať se kupka vejde pod vahadlo (tři řady místo čtyř)
+        return `<span class="vahy-onpan${list.length >= 7 ? ' vahy-many' : ''}">${list.slice(0, 10).map(index => `<span data-vahy-pw="${index}" class="vahy-pw${index === arriving ? ' vahy-arriving' : ''}">${weightImg(looks[index])}</span>`).join('')}</span>`;
     };
     const LIP = `<img class="vahy-lip" src="${ICONS}miska-okraj.webp" alt="" draggable="false">`;
     const sceneHtml = (round, looks, { speech = '', arriving = -1 } = {}) => {

@@ -42,6 +42,9 @@ o 20 větší než zaokrouhlená odchylka nejlepší kombinace (`isTrefa`).
   položky, data ke dni hry (`core.itemsAsOf`). Vlastnost dne je z pevného seznamu `DAILY_SPECS` den po dni dokola (19 vlastností,
   každá jednou, sousední dny vždy z různých témat, i poslední a první). **Seznam se nesmí měnit**, změnil by už hrané dny. Nové
   vlastnosti jen jako nový seznam s dnem, od kterého platí. Kdyby se vlastnost dne z dat nesestavila, vezme se další v seznamu.
+  **Od 21. 12. 2026** (přání uživatele: okruhy co nejvíc obměňovat) platí `DAILY_ROTATION`: každý den jiný okruh v pevném pořadí
+  (zeměpis, chemie, biologie, architektura, film, sport, technika), v okruhu jeho vlastnosti dokola. Okruh se zopakuje nejdřív po
+  týdnu a za sedm týdnů se vystřídají všechny vlastnosti. Nové okruhy a vlastnosti jen jako nový plán s dnem, od kterého platí.
 - **Volná hra** (`practiceRound`): téma nebo mix, obtížnost jako u Řazení. Zadání vzniká ze semínka (`practiceSeed`), takže
   rozehraná hra jde po zavření aplikace obnovit (`resumeRound`).
 
@@ -53,6 +56,11 @@ o 20 větší než zaokrouhlená odchylka nejlepší kombinace (`isTrefa`).
 | Váhy dne | 10 | jen známé | aspoň 1,08krát |
 
 Cíl je vždy známá položka, ať má hráč z čeho vycházet.
+
+Název na závaží (`nameOf`): krátký obecný název (nejvýš tři slova) dostane místo z plného názvu položky, třeba „Minaret
+(Lednicko-valtický areál)“ nebo „Starý most (Mostar)“ (přání uživatele 20. 12. 2026: samotný „Minaret“ je moc obecný). Upřesnění
+typu a čísla (řeka, ostrov, okres, 1939, BB-63) se nepřidávají, plynou z tématu. Položky, které do Vah nepatří, vynechává `LEFT_OUT`
+od daného dne: Stalinovy mrakodrapy (sedm budov, jedna výška k nim nesedí) od 21. 12. 2026.
 
 ### Vlastnosti (19, z toho 12 mimo zeměpis)
 
@@ -160,7 +168,10 @@ hotovo s hodnocením a odchylkou).
   se jménem. Každé závaží kola má jiný vzhled (11 vzhledů, pořadí podle semínka, `looksFor`). Přetažení prstem nebo myší na pravou
   misku (miska svítí, když je závaží nad ní), klepnutí nebo Enter: závaží přeletí obloukem, dosedne (krátce se přimáčkne)
   a miska pod ním pruží. Závaží leží v misce: stojí za předním okrajem (`PAN.load` 11,5 % výšky misky odspodu) a přední okraj
-  (`miska-okraj.webp`, třída `vahy-lip`) se kreslí přes jejich spodek, pod každým závažím je měkký stín. Na polici zůstane
+  (`miska-okraj.webp`, třída `vahy-lip`) se kreslí přes jejich spodek, pod každým závažím je měkký stín. Řada závaží je široká
+  jen jako dno misky (80 % šířky misky), široká závaží jdou do další řady výš, od sedmi závaží jsou menší (`vahy-many`), aby se
+  kupka vešla pod vahadlo. Královské závaží cíle je velké (90 % šířky misky na výšku) a jeho štítek je na těle závaží nad okrajem
+  misky (ve 44 % výšky), aby ho okraj nezakryl. Na polici zůstane
   stín, z misky jde závaží sundat klepnutím, přetažením mimo misku nebo klepnutím na stín. Popisek položky (země u řeky) se ukáže
   pod váhou.
 - **Zvážení:** tři ikony závaží vpravo nahoře. Zvážit uvolní vahadlo: tlumený kmit k náklonu podle rozdílu, při skoro stejné váze

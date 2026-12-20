@@ -217,7 +217,27 @@
         'zemepis-mesto-obyvatele', 'film-serialy-dily', 'architektura-mosty-delka', 'zemepis-stat-rozloha', 'biologie-ptaci-hmotnost',
         'sport-olympiady-sportovci', 'zemepis-hora-vyska', 'technika-elektrarny-vykon', 'zemepis-jezero-rozloha', 'biologie-pravek-hmotnost'
     ];
-    const dailySpecId = (day) => DAILY_SPECS[(dayNumber(day) % DAILY_SPECS.length + DAILY_SPECS.length) % DAILY_SPECS.length];
+    // Od 21. 12. 2026 (přání uživatele: okruhy co nejvíc obměňovat): každý den jiný okruh v pevném pořadí, v okruhu jeho vlastnosti
+    // dokola. Okruh se tak zopakuje nejdřív po týdnu (u sedmi okruhů), dny před 21. 12. hrají dál DAILY_SPECS. Pořadí NEMĚNIT: nové
+    // okruhy nebo vlastnosti jen jako nový plán s dnem, od kterého platí (dřívější dny dál podle tohoto)
+    const DAILY_ROTATION = {
+        from: '2026-12-21',
+        topics: [
+            ['zemepis-reka-delka', 'zemepis-stat-obyvatele', 'zemepis-ostrov-rozloha', 'zemepis-hora-vyska', 'zemepis-mesto-obyvatele', 'zemepis-jezero-rozloha', 'zemepis-stat-rozloha'],
+            ['chemie-prvky-hmotnost'],
+            ['biologie-psi-hmotnost', 'biologie-pravek-delka', 'biologie-ptaci-hmotnost', 'biologie-pravek-hmotnost'],
+            ['architektura-mrakodrapy-vyska', 'architektura-mosty-delka'],
+            ['film-serialy-dily'],
+            ['sport-sportoviste-kapacita', 'sport-olympiady-sportovci'],
+            ['technika-lode-delka', 'technika-elektrarny-vykon']
+        ]
+    };
+    const dailySpecId = (day) => {
+        const index = dayNumber(day) - dayNumber(DAILY_ROTATION.from);
+        if (index < 0) return DAILY_SPECS[(dayNumber(day) % DAILY_SPECS.length + DAILY_SPECS.length) % DAILY_SPECS.length];
+        const specs = DAILY_ROTATION.topics[index % DAILY_ROTATION.topics.length];
+        return specs[Math.floor(index / DAILY_ROTATION.topics.length) % specs.length];
+    };
     const dailySeed = (day, specId) => `vahy|${day}|${specId}`;
 
     // --- Rozbor sady karet: všechny podmnožiny (u 10 karet 1023) ---
@@ -376,10 +396,23 @@
 
     // Zadání pro vlastnost a obtížnost (seed = semínko, stejné semínko a data = stejné zadání). Když se z dat nesestaví, postupně se
     // povolí: víc odchylky nejlepší kombinace, méně známé položky (eased). Vrátí kolo, nebo null
-    const makeRound = ({ spec: specId, items, level: levelId = 'medium', seed = '', rng = null, ctx = null, mode = 'practice', day = '' }) => {
+    // Položky, které do Vah nepatří, se dnem, od kterého platí (Váhy dne, které už někdo hrál, se tím nezmění): Stalinovy mrakodrapy
+    // jsou sedm budov, jedna výška k nim nesedí
+    const LEFT_OUT = { Q521935: '2026-12-21' };
+    const leftOut = (item, day) => Boolean(item && LEFT_OUT[item.q]) && !(DAY.test(day) && day < LEFT_OUT[item.q]);
+    // Název na závaží: krátký obecný název (Minaret, Starý most, Národní stadion) dostane místo z plného názvu, třeba „Starý most
+    // (Mostar)“. Upřesnění typu nebo čísla (řeka, ostrov, 1939, BB-63) se nepřidává, plyne z tématu; víc než tři slova jsou dost určitá.
+    const nameOf = (item) => {
+        const name = String(item.n || '');
+        const full = /^(.*) \(([^()]+)\)$/.exec(String(item.t || ''));
+        if (!full || full[1] !== name || name.split(/\s+/).length > 3) return name;
+        return /^\p{Lu}/u.test(full[2]) && !/\d/.test(full[2]) ? `${name} (${full[2]})` : name;
+    };
+    const makeRound = ({ spec: specId, items: allItems, level: levelId = 'medium', seed = '', rng = null, ctx = null, mode = 'practice', day = '' }) => {
         const prop = PROP_BY_ID.get(specId);
         const level = LEVELS[levelId] || LEVELS.medium;
-        if (!prop || !Array.isArray(items)) return null;
+        if (!prop || !Array.isArray(allItems)) return null;
+        const items = allItems.filter(item => !leftOut(item, day));
         const usedSeed = seed || `vahy|${specId}|${level.id}`;
         const random = rng || createSeededRandom(usedSeed);
         const tries = level.best.map(maxBest => ({ known: level.known, maxBest }));
@@ -390,13 +423,13 @@
             // Popisek, který jen opakuje název (Stadion Wembley, Wembley), se vynechá; krátké značky (S u Síry) zůstanou
             const detailFor = (item) => {
                 const text = String((prop.detail ? prop.detail(item, ctx) : '') || '');
-                return text && (text.length < 4 || !normalizeAnswer(item.n).includes(normalizeAnswer(text))) ? text : '';
+                return text && (text.length < 4 || !normalizeAnswer(nameOf(item)).includes(normalizeAnswer(text))) ? text : '';
             };
-            const card = (entry) => ({ id: entry.item.q, name: entry.item.n, detail: detailFor(entry.item), value: entry.v, label: formatValue(prop, entry.v), known: entry.item.k === 1 });
+            const card = (entry) => ({ id: entry.item.q, name: nameOf(entry.item), detail: detailFor(entry.item), value: entry.v, label: formatValue(prop, entry.v), known: entry.item.k === 1 });
             const { best, good } = made.result;
             return {
                 v: 1, mode, day, seed: usedSeed, level: level.id, topic: prop.topic, spec: prop.id, unit: prop.unit, eased: index > 0,
-                title: prop.title, question: prop.ask(made.target.item.n),
+                title: prop.title, question: prop.ask(nameOf(made.target.item)),
                 target: card(made.target), cards: made.cards.map(card),
                 best: { picks: best.picks, sum: best.sum, dev: best.dev, label: formatValue(prop, best.sum) }, good,
                 pan: [], weighings: [], ms: 0, done: false, result: null
@@ -666,8 +699,8 @@
     return {
         KEY, ART, HISTORY_DAYS, WEIGHINGS, MAX_ANGLE, MIN_ANGLE, TREMBLE, GOOD_DEV, SINGLE_DEV, TREFA_GAP, BONUS_DEV, GRADES, LEVELS, LEVEL_IDS,
         DAILY_XP, DAILY_BONUS_XP, PRACTICE_BONUS_XP, DAILY_XP_CAP, RANK_DEV_CAP, RANK_SECONDS_CAP, RANK_SCORE_MAX, RANK_VALUE_MAX, RANK_VARIANT_RE,
-        DAILY_SPECS, PROPS, PROP_BY_ID, TOPIC_IDS, UNITS,
-        num, percentText, formatValue, propsFor, valueOf, isEligible, deviation, analyze, greedyPicks, sumOf, isTrefa,
+        DAILY_SPECS, DAILY_ROTATION, PROPS, PROP_BY_ID, TOPIC_IDS, UNITS,
+        num, percentText, formatValue, propsFor, valueOf, isEligible, nameOf, LEFT_OUT, deviation, analyze, greedyPicks, sumOf, isTrefa,
         dailySpecId, dailySeed, makeRound, dailyRound, pickSpec, practiceSeed, practiceRound,
         panSum, toggleCard, addCard, removeCard, clearPan, weighingsLeft, canWeigh, sameAsLastWeighing, tilt, weigh,
         gradeOf, rankScore, decodeRankScore, rankValue, decodeRankValue, rankVariant, confirm, setTime,

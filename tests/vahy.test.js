@@ -116,6 +116,35 @@ test('spolehlivost dat: známé položky každé vlastnosti mají skutečné hod
     }
 });
 
+test('názvy na závažích: krátký obecný název s místem, bez upřesnění typu; Stalinovy mrakodrapy od 21. 12. 2026 vynechané', () => {
+    // Přání uživatele 20. 12. 2026: samotný „Minaret“ je moc obecný
+    const name = (n, t) => Vahy.nameOf({ n, t });
+    assert.equal(name('Minaret', 'Minaret (Lednicko-valtický areál)'), 'Minaret (Lednicko-valtický areál)');
+    assert.equal(name('Starý most', 'Starý most (Mostar)'), 'Starý most (Mostar)');
+    assert.equal(name('Národní stadion', 'Národní stadion (Varšava)'), 'Národní stadion (Varšava)');
+    assert.equal(name('Kongo', 'Kongo (řeka)'), 'Kongo', 'typ plyne z tématu');
+    assert.equal(name('Příbor', 'Příbor (okres Nový Jičín)'), 'Příbor');
+    assert.equal(name('USS Missouri', 'USS Missouri (BB-63)'), 'USS Missouri', 'bez čísel trupu a roků');
+    assert.equal(name('Bismarck', 'Bismarck (1939)'), 'Bismarck');
+    assert.equal(name('Trump International Hotel and Tower', 'Trump International Hotel and Tower (Chicago)'), 'Trump International Hotel and Tower');
+    assert.equal(name('AZ Tower', 'AZ Tower'), 'AZ Tower');
+    assert.equal(name('Tokyo Sky Tree', 'Tokyo Skytree'), 'Tokyo Sky Tree');
+    const prop = Vahy.PROP_BY_ID.get('architektura-mrakodrapy-vyska');
+    const all = items('architektura');
+    const stalin = all.find(item => item.n === 'Stalinovy mrakodrapy');
+    assert.ok(stalin && Vahy.isEligible(prop, stalin) && Vahy.LEFT_OUT[stalin.q] === '2026-12-21');
+    const ids = (day) => {
+        const round = Vahy.makeRound({ spec: prop.id, items: all, level: 'easy', seed: 'nazvy', ctx, day });
+        return [round.target, ...round.cards];
+    };
+    for (let i = 0; i < 40; i++) {
+        const round = Vahy.makeRound({ spec: prop.id, items: all, level: 'medium', seed: `nazvy-${i}`, ctx, day: '2026-12-21' });
+        assert.ok(![round.target, ...round.cards].some(card => card.id === stalin.q), 'od 21. 12. Stalinovy mrakodrapy nejsou');
+        assert.ok(![round.target, ...round.cards].some(card => card.name === 'Minaret'), 'Minaret jen s místem');
+    }
+    assert.ok(ids('2026-12-21').every(card => card.name && card.id));
+});
+
 test('formátování: mezery mezi tisíci, desetinná čárka, jednotky a tvary slov', () => {
     assert.equal(Vahy.num(6650), `6${NBSP}650`);
     assert.equal(Vahy.num(1234567.891, 2), `1${NBSP}234${NBSP}567,89`);
@@ -158,9 +187,29 @@ test('Váhy dne: pevný seznam po dnech dokola, každá vlastnost jednou, soused
         assert.notEqual(topicOf(id), topicOf(next), `${id} a ${next}`);
     });
     // Seznam se nesmí měnit (změnil by hrané dny): den a pořadí jsou pevné
+    assert.equal(Vahy.dailySpecId('2026-12-20'), 'architektura-mrakodrapy-vyska');
+    assert.equal(Vahy.dailySpecId('2026-12-01'), 'architektura-mrakodrapy-vyska');
+    assert.equal(Vahy.dailySpecId('2026-12-19'), 'biologie-psi-hmotnost');
+});
+
+test('Váhy dne od 21. 12. 2026: každý den jiný okruh, okruh nejdřív po týdnu, všechny vlastnosti se vystřídají', () => {
+    // Přání uživatele 20. 12. 2026: okruhy co nejvíc obměňovat
+    const topicOf = (id) => Vahy.PROP_BY_ID.get(id).topic;
+    const rotation = Vahy.DAILY_ROTATION;
+    assert.equal(rotation.from, '2026-12-21');
+    assert.deepEqual(rotation.topics.flat().sort(), Vahy.PROPS.map(prop => prop.id).sort(), 'každá vlastnost v plánu jednou');
+    for (const specs of rotation.topics) assert.equal(new Set(specs.map(topicOf)).size, 1, `jeden okruh: ${specs}`);
+    const count = rotation.topics.length;
+    assert.equal(new Set(rotation.topics.map(specs => topicOf(specs[0]))).size, count, 'každý okruh jednou');
     assert.equal(Vahy.dailySpecId('2026-12-21'), 'zemepis-reka-delka');
     assert.equal(Vahy.dailySpecId('2026-12-22'), 'chemie-prvky-hmotnost');
-    assert.equal(Vahy.dailySpecId(dayAfter('2026-12-21', Vahy.DAILY_SPECS.length)), 'zemepis-reka-delka');
+    assert.equal(Vahy.dailySpecId(dayAfter('2026-12-21', count)), 'zemepis-stat-obyvatele', 'za týden další vlastnost zeměpisu');
+    const longest = Math.max(...rotation.topics.map(specs => specs.length));
+    const days = Array.from({ length: count * longest }, (_, i) => Vahy.dailySpecId(dayAfter('2026-12-21', i)));
+    assert.deepEqual([...new Set(days)].sort(), Vahy.PROPS.map(prop => prop.id).sort(), 'za sedm týdnů všechny vlastnosti');
+    for (let i = 0; i + count <= days.length; i++) {
+        assert.equal(new Set(days.slice(i, i + count).map(topicOf)).size, count, `${dayAfter('2026-12-21', i)}: týden bez opakování okruhu`);
+    }
 });
 
 test('Váhy dne na 120 dní: platné zadání se zárukami, stejné semínko dá stejné zadání, sousední dny jiné téma', async () => {
