@@ -165,7 +165,10 @@
     // 77 = Legendární tvor krtník v katalogu Hnízda (nest_admin_catalog; se starší databází ho Mudrlant nemůže dát ani vystavit).
     // 78 = Vzácný tvor chameleon pardálí v katalogu Hnízda.
     // 79 = Vzácný tvor ještěrka obecná v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 81;
+    // 80 = Super vzácný tvor beruška a Jantarové vejce v katalogu Hnízda.
+    // 81 = Vzácní ptáci tukan obrovský a plameňák růžový v katalogu Hnízda.
+    // 82 = Legendární tvor Nága a Nefritové vejce v katalogu Hnízda.
+    const REQUIRED_SCHEMA = 82;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

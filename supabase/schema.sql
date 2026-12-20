@@ -12012,7 +12012,8 @@ language sql immutable set search_path = public as $$
                 ('ptakopysk', 'super', 70, 'super', '[]', false, false), ('hyl', 'super', 22, 'super', '[]', true, false),
                 ('zelvicka', 'super', 70, 'super', '[]', true, false), ('noh', 'super', 70, 'super', '["bourkova"]', false, true),
                 ('hipogryf', 'super', 70, 'super', '["jezdec"]', false, true), ('krtnik', 'super', 70, 'super', '["voskova"]', false, true),
-                ('beruska', 'super', 70, 'super', '["zlatotecka", "vitrazova"]', false, false))
+                ('beruska', 'super', 70, 'super', '["zlatotecka", "vitrazova"]', false, false),
+                ('naga', 'super', 70, 'super', '["chramova"]', false, true))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
@@ -12024,7 +12025,8 @@ language sql immutable set search_path = public as $$
             "vanocni": {"tier": "super", "sp": "hyl", "season": true}, "velikonocni": {"tier": "super", "sp": "slepice", "season": true},
             "halloweenske": {"tier": "super", "sp": "dracek", "season": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
             "balvanove": {"tier": "super", "sp": "noh", "legend": true}, "perite": {"tier": "super", "sp": "hipogryf", "legend": true},
-            "hrbolate": {"tier": "super", "sp": "krtnik", "legend": true}, "jantarove": {"tier": "super", "sp": "beruska"}}'::jsonb,
+            "hrbolate": {"tier": "super", "sp": "krtnik", "legend": true}, "jantarove": {"tier": "super", "sp": "beruska"},
+            "nefritove": {"tier": "super", "sp": "naga", "legend": true}}'::jsonb,
         'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
         'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
             "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
@@ -15170,7 +15172,8 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- 79: vzácný tvor ještěrka obecná (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 80: super vzácný tvor beruška (slunéčko sedmitečné) a Jantarové vejce (jantarove) v katalogu Hnízda (nest_admin_catalog).
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
+-- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 81 $$;
+language sql immutable as $$ select 82 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
