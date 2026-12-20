@@ -12,10 +12,56 @@
     else root.MudrlantNestJmeno = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { addDays, cleanName, clone, dayNum, fail, isAdult, isDay, isObject, pragueDayOf } = ctx;
+    const { addDays, cleanName, clone, dayNum, fail, hash, isAdult, isBirdSp, isDay, isObject, isReptileSp, pragueDayOf, SPECIES } = ctx;
 
     // Kolik dní si dospělý tvor zvyká na nové jméno
     const JMENO_DNY = 14;
+
+    // --- Návrhy jmen podle druhu (20. 12. 2026): dřív dostal každý tvor jméno ze sovího seznamu (Hůhů, Sovinka) i chameleon nebo
+    // robot. Sovy mají původní seznam, ptáci a plazi svůj podle rodu (g), super tvorové vlastní. Nové jméno při vylíhnutí je
+    // nameFor (podle id, stejné na všech zařízeních), okno jména nabízí další z namesFor (tlačítko Jiné jméno). Nejvýš 16 znaků.
+    const NAMES = ['Pírko', 'Hůhů', 'Mžourek', 'Chmýří', 'Bambulka', 'Kulička', 'Sovinka', 'Puntík', 'Hvězdička', 'Lískáček', 'Mechulka', 'Šiška'];
+    const GROUP_NAMES = {
+        ptak: {
+            m: ['Zobáček', 'Čiřík', 'Peříček', 'Fifánek', 'Švihák', 'Pípálek', 'Letoušek', 'Kropáček', 'Pírko', 'Trylek'],
+            f: ['Švitorka', 'Čiperka', 'Pentlička', 'Kropenka', 'Fifinka', 'Zobinka', 'Pípalka', 'Letuška', 'Peřinka', 'Trylinka']
+        },
+        plaz: {
+            m: ['Šupínek', 'Mrštík', 'Ocásek', 'Kamínek', 'Hbitík', 'Smaragd', 'Lístek', 'Pruhoun', 'Slunílek', 'Mecháček'],
+            f: ['Šupinka', 'Mrštinka', 'Travička', 'Kapradinka', 'Jiskřička', 'Hbitka', 'Mechulka', 'Pihulka', 'Slunečnice', 'Skalinka']
+        }
+    };
+    const SPECIES_NAMES = {
+        dracek: ['Plamínek', 'Jiskřík', 'Uhlík', 'Žárek', 'Ohníček', 'Kouřík', 'Šupinák', 'Dráčík'],
+        fenix: ['Žárek', 'Plamínek', 'Popelínek', 'Ohnivák', 'Zlatoun', 'Jiskřík', 'Červánek', 'Sluneček'],
+        axolotl: ['Bublínek', 'Šplouch', 'Žblunk', 'Usměváček', 'Ploutvík', 'Vodníček', 'Růžek', 'Kapička'],
+        tucnak: ['Fráček', 'Klouzálek', 'Sněhulák', 'Kolébálek', 'Ťapík', 'Ledoušek', 'Ploutvička', 'Sněžek'],
+        robot: ['Šroubek', 'Drátek', 'Bzučík', 'Cvaček', 'Blikálek', 'Pístek', 'Čipík', 'Kolečko'],
+        raptor: ['Drápek', 'Fofr', 'Hbitoun', 'Dupálek', 'Ostrozub', 'Kostík', 'Šmik', 'Skokan'],
+        pterodaktyl: ['Plachtík', 'Větroň', 'Letoun', 'Skalák', 'Vzducháček', 'Oblačík', 'Kluzák', 'Blanáček'],
+        albatros: ['Námořník', 'Větrník', 'Kapitán', 'Pěnoušek', 'Plachtař', 'Vlnoun', 'Mořák', 'Bosman'],
+        slepice: ['Kropenka', 'Kokodka', 'Hrabalka', 'Pipka', 'Slípka', 'Kvočnička', 'Popelka', 'Kdákalka'],
+        pstros: ['Dlouhán', 'Běžec', 'Krkoun', 'Fofrník', 'Pérák', 'Cvalík', 'Čahoun', 'Sprintér'],
+        ptakopysk: ['Plácek', 'Pádlík', 'Šploucháček', 'Zobák', 'Bahňáček', 'Hrabáček', 'Bobřík', 'Ploutvák'],
+        hyl: ['Červánek', 'Šípek', 'Mrazíček', 'Vánoček', 'Cukroušek', 'Zimáček', 'Jeřabináček', 'Vloček'],
+        zelvicka: ['Štěstěnka', 'Pomalinka', 'Krunýřka', 'Pohodka', 'Prskavka', 'Kopretinka', 'Lupínka', 'Šťastinka'],
+        noh: ['Velikán', 'Vichr', 'Hromovník', 'Oblak', 'Obřík', 'Bouřín', 'Mračoun', 'Perutník'],
+        hipogryf: ['Cvalík', 'Kopýtek', 'Orlík', 'Rytíř', 'Hřívák', 'Šedivák', 'Vítr', 'Letec'],
+        krtnik: ['Hrbolek', 'Ostnáček', 'Trávníček', 'Kopeček', 'Hrabálek', 'Bodlinák', 'Ježoun', 'Kuličák'],
+        beruska: ['Tečka', 'Puntička', 'Sedmička', 'Tečkulka', 'Mašlička', 'Jahůdka', 'Kropenka', 'Krovečka'],
+        naga: ['Korunka', 'Perla', 'Vlnka', 'Nefritka', 'Smaragda', 'Tůňka', 'Lagunka', 'Šupinka']
+    };
+    // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
+    const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];
+    const isOwlName = (sp) => Boolean(SPECIES[sp]) && !SPECIES[sp].bird && !SPECIES[sp].reptile && SPECIES[sp].tier !== 'super';
+    const namesFor = (sp) => {
+        if (SPECIES_NAMES[sp]) return SPECIES_NAMES[sp];
+        if (!sp || isOwlName(sp)) return NAMES;
+        const group = isBirdSp(sp) ? GROUP_NAMES.ptak : isReptileSp(sp) ? GROUP_NAMES.plaz : null;
+        if (!group) return NEUTRAL_NAMES;
+        return SPECIES[sp].g === 'f' ? group.f : group.m;
+    };
+    const nameFor = (sp, id) => { const list = namesFor(sp); return list[hash(String(id)) % list.length]; };
     // Dospělý: dospělost zapsaná (c.adult), nebo už dorostl (zápis přijde při nejbližším usazení)
     const grownUp = (c) => Boolean(c && c.hatched) && (Boolean(c.adult) || isAdult(c));
     // Den, kdy se jméno přepne (zvykání skončí)
@@ -133,5 +179,5 @@
         return { state, ok: true };
     };
 
-    return { JMENO_DNY, grownUp, cleanJmeno, mergeJmeno, settleJmena, rename, cancelRename, nameInfo, devNameNow };
+    return { JMENO_DNY, NAMES, grownUp, cleanJmeno, mergeJmeno, settleJmena, rename, cancelRename, nameInfo, devNameNow, nameFor, namesFor };
 });
