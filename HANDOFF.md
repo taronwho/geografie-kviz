@@ -76,12 +76,14 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 
 ### Testy
 - `node --test`.
-- Logické testy (asi 1760, kolem 13 minut): `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
-- Prohlížečové testy (96 souborů `tests/e2e-*`, Playwright s předinstalovaným Chromiem, celá sada kolem 70 minut).
+- Logické testy (asi 1800, kolem 13 minut): `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
+- Prohlížečové testy (97 souborů `tests/e2e-*`, Playwright s předinstalovaným Chromiem, místně celá sada přes hodinu).
   - Nejvýš dva soubory souběžně, velký `e2e-nest` vždy samostatně.
-  - Celá sada se pouští jen před velkou změnou nebo změnou schématu. Schéma, které jen přidá data do katalogu (nový tvor), stačí s logickými, všemi SQL a dotčenými prohlížečovými testy.
-- SQL testy (43 souborů `tests/sql-*`) běží proti místnímu Postgres 16 na portu 5439.
+- SQL testy (43 souborů `tests/sql-*`) běží proti místnímu Postgres 16 na portu 5439, vždy všechny před aktualizací Supabase.
 - Testy hledající v kódu čtou rozdělené soubory spojené (`tests/source-read.js`), dokumentaci přes `tests/docs-read.js`.
+- **Před nasazením jen rychlá sada** (od 20. 12. 2026, přesný seznam v CLAUDE.md, oddíl Testy): logické testy oblasti, testy celku, prohlížečový test obrazovky, na které se pracovalo, a `e2e-ui-audit`.
+- **Celá sada běží na GitHubu:** `.github/workflows/testy.yml` (logika ve 3 částech, SQL s Postgres 16, prohlížeč v 10 částech přes `scripts/ci-testy.js` podle délek ze `scripts/ci-trvani.json`, Chromium přes `scripts/ci-chromium.sh`). Spouští se po každém push do `main`, každou noc ve 23:41 UTC a ručně. Běží vždy jen jeden běh naráz, aby nasazení stránek mělo volné úlohy.
+- **Ranní kontrola:** naplánovaná úloha Clauda „Ranní kontrola nočních testů Mudrlanta“ ve 2:37 pražského času projde noční běh, spadlé úlohy pustí znovu a skutečnou chybu opraví a nasadí do 7:00.
 
 ### Obrázky
 - Ručně kreslený styl tvorů a předmětů. Většina vznikla přes ElevenLabs: každý obrázek jen jednou, prompt, flow a kredity se zapisují do `docs/obrazky/`.
