@@ -100,7 +100,16 @@ const ANCHORS = {
     'biologie-pravek-hmotnost': [['Tyrannosaurus rex', 5000, 10000], ['Velociraptor', 10, 20]],
     'chemie-prvky-hmotnost': [['Vodík', 1, 1.01], ['Zlato', 196.9, 197], ['Uran', 238, 238.1]],
     'technika-lode-delka': [['Titanic', 268, 270], ['Queen Mary 2', 340, 346]],
-    'technika-elektrarny-vykon': [['Elektrárna Mělník', 500, 1200], ['Vodní elektrárna Lipno I', 100, 130]]
+    'technika-elektrarny-vykon': [['Elektrárna Mělník', 500, 1200], ['Vodní elektrárna Lipno I', 100, 130]],
+    // Od 22. 12. 2026 (přání uživatele 20. 12. 2026: víc vlastností)
+    'historie-staty-trvani': [['Římská říše', 421, 421], ['Byzantská říše', 1058, 1058], ['Rakousko-Uhersko', 51, 51], ['Sovětský svaz', 69, 69], ['Československo', 74, 74]],
+    'vlajky-regiony-rozloha': [['Bavorsko', 70000, 71000], ['Kalifornie', 420000, 425000], ['Anglie', 130000, 130500]],
+    'vlajky-regiony-obyvatele': [['Bavorsko', 12.5e6, 13.5e6], ['Kalifornie', 39e6, 40e6], ['Skotsko', 5.3e6, 5.5e6]],
+    'chemie-latky-hmotnost': [['Voda', 18, 18.03], ['Oxid uhličitý', 44, 44.02], ['Glukóza', 180.1, 180.2], ['Sacharóza', 342.2, 342.4]],
+    'technika-letadla-kusy': [['Concorde', 20, 20], ['Airbus A380', 251, 251], ['Supermarine Spitfire', 20000, 20500], ['Antonov An-225', 1, 1]],
+    'zemepis-more-rozloha': [['Středozemní moře', 2.45e6, 2.55e6], ['Baltské moře', 370000, 390000], ['Černé moře', 430000, 440000]],
+    'zemepis-np-rozloha': [['Krkonošský národní park', 360, 370], ['Národní park Šumava', 680, 690], ['Yellowstonský národní park', 8900, 9000]],
+    'zemepis-ostrov-obyvatele': [['Kréta', 600000, 640000], ['Irsko', 6.9e6, 7.3e6], ['Tchaj-wan', 23e6, 24e6]]
 };
 test('spolehlivost dat: známé položky každé vlastnosti mají skutečné hodnoty', () => {
     for (const prop of Vahy.PROPS) {
@@ -145,6 +154,62 @@ test('názvy na závažích: krátký obecný název s místem, bez upřesnění
     assert.ok(ids('2026-12-21').every(card => card.name && card.id));
 });
 
+test('nové vlastnosti z 20. 12. 2026: vyřazené chybné položky, rodiny se na váze nepotkají, národní parky zkráceně', () => {
+    const eligible = (id) => items(Vahy.PROP_BY_ID.get(id).topic).filter(item => Vahy.isEligible(Vahy.PROP_BY_ID.get(id), item));
+    const names = (id) => new Set(eligible(id).map(item => item.n));
+    // Mlhavá starověká data a trvání přes 1 500 let, Kaspické moře (jezero), Severovýchodní Grónsko, chybné rozlohy v datech
+    const states = names('historie-staty-trvani');
+    for (const name of ['Starověký Egypt', 'Ugarit', 'Perská říše', 'Asýrie', 'Babylonie', 'Aksumské království']) assert.ok(!states.has(name), name);
+    for (const name of ['Římská říše', 'Starověký Řím', 'Byzantská říše', 'Velkomoravská říše']) assert.ok(states.has(name), name);
+    assert.ok(eligible('historie-staty-trvani').every(item => Vahy.valueOf(Vahy.PROP_BY_ID.get('historie-staty-trvani'), item) <= 1500));
+    assert.ok(!names('zemepis-more-rozloha').has('Kaspické moře'));
+    assert.ok(!names('zemepis-np-rozloha').has('Národní park Severovýchodní Grónsko'));
+    assert.ok(!names('zemepis-np-rozloha').has('Ojcowský národní park'));
+    assert.ok(!names('vlajky-regiony-rozloha').has('Csongrád-Csanád') && names('vlajky-regiony-obyvatele').has('Csongrád-Csanád'), 'jen chybná rozloha');
+    assert.ok(!names('vlajky-regiony-rozloha').has('Ohňová země'));
+    assert.ok(eligible('chemie-latky-hmotnost').every(item => item.f.molar <= 1000));
+    assert.ok(eligible('zemepis-ostrov-obyvatele').every(item => item.ty === 'ostrov'), 'bez souostroví');
+    // Rodiny (Starověký Řím a Římská říše, Baltské moře a Finský záliv, Boeing 737 a 737 MAX): na jedné váze nejvýš jedna položka
+    for (const id of ['historie-staty-trvani', 'zemepis-more-rozloha', 'technika-letadla-kusy']) {
+        const prop = Vahy.PROP_BY_ID.get(id);
+        const byId = new Map(items(prop.topic).map(item => [item.q, item]));
+        let together = 0;
+        for (let i = 0; i < 60; i++) {
+            for (const level of ['medium', 'hard']) {
+                const round = Vahy.makeRound({ spec: id, items: items(prop.topic), level, seed: `rodiny|${i}`, ctx });
+                const families = [round.target, ...round.cards].map(card => prop.family(byId.get(card.id))).filter(Boolean);
+                together += families.length;
+                assert.equal(new Set(families).size, families.length, `${id} ${level} ${i}: dvě položky z jedné rodiny`);
+            }
+        }
+        assert.ok(together > 0, `${id}: rodiny se v zadáních vyskytují`);
+    }
+    const family = Vahy.PROP_BY_ID.get('historie-staty-trvani').family;
+    assert.equal(family({ q: 'Q1747689' }), family({ q: 'Q2277' }), 'Starověký Řím a Římská říše');
+    assert.equal(family({ q: 'Q33946' }), family({ q: 'Q853348' }), 'Československo a ČSSR');
+    // Národní parky: „NP Šumava“, „Krkonošský NP“, v otázce i na závažích
+    const parks = Vahy.PROP_BY_ID.get('zemepis-np-rozloha');
+    assert.equal(parks.short('Národní park Šumava'), 'NP Šumava');
+    assert.equal(parks.short('Krkonošský národní park'), 'Krkonošský NP');
+    assert.equal(parks.short('Tatranský národní park (Polsko)'), 'Tatranský NP (Polsko)');
+    assert.equal(parks.short('Royal National Park'), 'Royal NP');
+    assert.equal(parks.short('Salonga'), 'Salonga');
+    const shortState = Vahy.PROP_BY_ID.get('historie-staty-trvani').short;
+    assert.equal(shortState('Československá socialistická republika'), 'ČSSR');
+    assert.equal(shortState('Ruská sovětská federativní socialistická republika'), 'Ruská SFSR');
+    assert.equal(shortState('Římská říše'), 'Římská říše');
+    for (let i = 0; i < 20; i++) {
+        const round = Vahy.makeRound({ spec: parks.id, items: items('zemepis'), level: 'medium', seed: `parky|${i}`, ctx });
+        assert.ok(round.question.endsWith(`jako ${round.target.name}?`), round.question);
+        assert.ok(![round.target.name, ...round.cards.map(card => card.name)].some(text => /národní park|National Park/i.test(text)), round.question);
+    }
+    // Popisky: země u regionů, ostrovů, moří a parků, vzorec u látek, hlavní město u států, rok u letadel
+    const sample = (id) => Vahy.makeRound({ spec: id, items: items(Vahy.PROP_BY_ID.get(id).topic), level: 'easy', seed: 'popisky', ctx });
+    assert.ok(sample('chemie-latky-hmotnost').cards.every(card => /[A-Z]/.test(card.detail)), 'vzorec');
+    assert.ok(sample('technika-letadla-kusy').cards.every(card => /^\d{4}$/.test(card.detail)), 'rok prvního letu');
+    assert.ok(sample('vlajky-regiony-obyvatele').cards.every(card => card.detail), 'země');
+});
+
 test('formátování: mezery mezi tisíci, desetinná čárka, jednotky a tvary slov', () => {
     assert.equal(Vahy.num(6650), `6${NBSP}650`);
     assert.equal(Vahy.num(1234567.891, 2), `1${NBSP}234${NBSP}567,89`);
@@ -173,15 +238,38 @@ test('formátování: mezery mezi tisíci, desetinná čárka, jednotky a tvary 
     assert.equal(unit('u', 196.967), `196,97${NBSP}u`);
     assert.equal(unit('u', 1.008), `1,008${NBSP}u`);
     assert.equal(unit('mw', 13860), `13${NBSP}860${NBSP}MW`);
+    assert.equal(unit('years', 421), '421 let');
+    assert.equal(unit('years', 1058), `1${NBSP}058 let`);
+    assert.equal(unit('years', 2), '2 roky');
+    assert.equal(unit('years', 1), '1 rok');
+    assert.equal(unit('pieces', 44000), `44${NBSP}000 kusů`);
+    assert.equal(unit('pieces', 3), '3 kusy');
+    assert.equal(unit('pieces', 1), '1 kus');
+    assert.equal(unit('gmol', 18.02), `18,02${NBSP}g/mol`);
+    assert.equal(unit('gmol', 342.3), `342,3${NBSP}g/mol`);
+    assert.equal(unit('gmol', 7.95), `7,95${NBSP}g/mol`);
     assert.equal(Vahy.percentText(0.0037), `0,37${NBSP}%`);
     assert.equal(Vahy.percentText(0.125), `12,5${NBSP}%`);
     assert.equal(Vahy.percentText(0), `0${NBSP}%`);
 });
 
-test('Váhy dne: pevný seznam po dnech dokola, každá vlastnost jednou, sousední dny z různých témat', () => {
+// Vlastnosti Vah do 21. 12. 2026 (DAILY_SPECS a první plán okruhů); nové vlastnosti hrají Váhy dne až od 22. 12. 2026
+const ORIGINAL = [
+    'zemepis-stat-obyvatele', 'zemepis-stat-rozloha', 'zemepis-reka-delka', 'zemepis-ostrov-rozloha', 'zemepis-jezero-rozloha', 'zemepis-mesto-obyvatele',
+    'zemepis-hora-vyska', 'architektura-mrakodrapy-vyska', 'architektura-mosty-delka', 'sport-sportoviste-kapacita', 'sport-olympiady-sportovci',
+    'film-serialy-dily', 'biologie-psi-hmotnost', 'biologie-ptaci-hmotnost', 'biologie-pravek-delka', 'biologie-pravek-hmotnost', 'chemie-prvky-hmotnost',
+    'technika-lode-delka', 'technika-elektrarny-vykon'
+];
+// Nové vlastnosti z 20. 12. 2026, ve Vahách dne od 22. 12. 2026
+const ADDED_2212 = [
+    'historie-staty-trvani', 'vlajky-regiony-rozloha', 'vlajky-regiony-obyvatele', 'chemie-latky-hmotnost', 'technika-letadla-kusy',
+    'zemepis-more-rozloha', 'zemepis-np-rozloha', 'zemepis-ostrov-obyvatele'
+];
+const topicOf = (id) => Vahy.PROP_BY_ID.get(id).topic;
+
+test('Váhy dne: pevný seznam po dnech dokola, každá původní vlastnost jednou, sousední dny z různých témat', () => {
     assert.equal(new Set(Vahy.DAILY_SPECS).size, Vahy.DAILY_SPECS.length);
-    assert.deepEqual([...Vahy.DAILY_SPECS].sort(), Vahy.PROPS.map(prop => prop.id).sort(), 'každá vlastnost v seznamu dne');
-    const topicOf = (id) => Vahy.PROP_BY_ID.get(id).topic;
+    assert.deepEqual([...Vahy.DAILY_SPECS].sort(), [...ORIGINAL].sort(), 'každá původní vlastnost v seznamu dne');
     Vahy.DAILY_SPECS.forEach((id, index) => {
         const next = Vahy.DAILY_SPECS[(index + 1) % Vahy.DAILY_SPECS.length];
         assert.notEqual(topicOf(id), topicOf(next), `${id} a ${next}`);
@@ -190,25 +278,70 @@ test('Váhy dne: pevný seznam po dnech dokola, každá vlastnost jednou, soused
     assert.equal(Vahy.dailySpecId('2026-12-20'), 'architektura-mrakodrapy-vyska');
     assert.equal(Vahy.dailySpecId('2026-12-01'), 'architektura-mrakodrapy-vyska');
     assert.equal(Vahy.dailySpecId('2026-12-19'), 'biologie-psi-hmotnost');
+    assert.equal(Vahy.dailyPlan('2026-12-20'), null, 'před 21. 12. bez plánu okruhů');
+    // Záložní pořadí (když by se zadání nesestavilo) je do 21. 12. dál DAILY_SPECS od vlastnosti dne
+    for (const day of ['2026-12-01', '2026-12-20', '2026-12-21']) {
+        const order = Vahy.dailyOrder(day);
+        const start = Vahy.DAILY_SPECS.indexOf(Vahy.dailySpecId(day));
+        assert.deepEqual(order, Vahy.DAILY_SPECS.map((id, step) => Vahy.DAILY_SPECS[(start + step) % Vahy.DAILY_SPECS.length]), day);
+    }
 });
 
-test('Váhy dne od 21. 12. 2026: každý den jiný okruh, okruh nejdřív po týdnu, všechny vlastnosti se vystřídají', () => {
+test('Váhy dne 21. 12. 2026: první plán okruhů (sedm okruhů, původní vlastnosti) beze změny, platí jen ten den', () => {
     // Přání uživatele 20. 12. 2026: okruhy co nejvíc obměňovat
-    const topicOf = (id) => Vahy.PROP_BY_ID.get(id).topic;
     const rotation = Vahy.DAILY_ROTATION;
     assert.equal(rotation.from, '2026-12-21');
-    assert.deepEqual(rotation.topics.flat().sort(), Vahy.PROPS.map(prop => prop.id).sort(), 'každá vlastnost v plánu jednou');
+    assert.equal(Vahy.DAILY_PLANS[0], rotation);
+    assert.deepEqual(rotation.topics.flat().sort(), [...ORIGINAL].sort(), 'každá původní vlastnost v plánu jednou');
     for (const specs of rotation.topics) assert.equal(new Set(specs.map(topicOf)).size, 1, `jeden okruh: ${specs}`);
-    const count = rotation.topics.length;
-    assert.equal(new Set(rotation.topics.map(specs => topicOf(specs[0]))).size, count, 'každý okruh jednou');
+    assert.equal(new Set(rotation.topics.map(specs => topicOf(specs[0]))).size, rotation.topics.length, 'každý okruh jednou');
+    assert.deepEqual(rotation.topics.map(specs => specs[0]), ['zemepis-reka-delka', 'chemie-prvky-hmotnost', 'biologie-psi-hmotnost', 'architektura-mrakodrapy-vyska', 'film-serialy-dily', 'sport-sportoviste-kapacita', 'technika-lode-delka'], 'pořadí okruhů beze změny');
+    assert.equal(Vahy.dailyPlan('2026-12-21'), rotation);
     assert.equal(Vahy.dailySpecId('2026-12-21'), 'zemepis-reka-delka');
-    assert.equal(Vahy.dailySpecId('2026-12-22'), 'chemie-prvky-hmotnost');
-    assert.equal(Vahy.dailySpecId(dayAfter('2026-12-21', count)), 'zemepis-stat-obyvatele', 'za týden další vlastnost zeměpisu');
-    const longest = Math.max(...rotation.topics.map(specs => specs.length));
-    const days = Array.from({ length: count * longest }, (_, i) => Vahy.dailySpecId(dayAfter('2026-12-21', i)));
-    assert.deepEqual([...new Set(days)].sort(), Vahy.PROPS.map(prop => prop.id).sort(), 'za sedm týdnů všechny vlastnosti');
-    for (let i = 0; i + count <= days.length; i++) {
-        assert.equal(new Set(days.slice(i, i + count).map(topicOf)).size, count, `${dayAfter('2026-12-21', i)}: týden bez opakování okruhu`);
+    assert.notEqual(Vahy.dailyPlan('2026-12-22'), rotation, 'od 22. 12. další plán');
+});
+
+test('Váhy dne od 22. 12. 2026: všechny vlastnosti včetně nových, každý den jiný okruh, okruh nejdřív po projití všech', () => {
+    // Přání uživatele 20. 12. 2026: víc vlastností a okruhy co nejvíc obměňovat
+    const plans = Vahy.DAILY_PLANS;
+    const plan = plans[1];
+    assert.equal(plan.from, '2026-12-22');
+    assert.deepEqual(plan.topics.flat().sort(), [...ORIGINAL, ...ADDED_2212].sort(), 'každá vlastnost v plánu jednou');
+    // Pevné pořadí (změnilo by hrané dny)
+    assert.equal(Vahy.dailySpecId('2026-12-22'), 'historie-staty-trvani');
+    assert.equal(Vahy.dailySpecId('2026-12-23'), 'chemie-latky-hmotnost');
+    assert.equal(Vahy.dailySpecId('2026-12-30'), 'zemepis-ostrov-obyvatele');
+    assert.equal(Vahy.dailySpecId(dayAfter('2026-12-22', plan.topics.length)), 'historie-staty-trvani', 'po projití všech okruhů znovu historie');
+    assert.equal(Vahy.dailySpecId(dayAfter('2026-12-23', plan.topics.length)), 'chemie-prvky-hmotnost', 'v okruhu další vlastnost');
+    // Další plán (nové okruhy nebo vlastnosti) jen na konec s pozdějším dnem, poslední plán má všechny vlastnosti
+    assert.deepEqual(plans[plans.length - 1].topics.flat().sort(), Vahy.PROPS.map(prop => prop.id).sort(), 'poslední plán má všechny vlastnosti');
+    plans.forEach((one, k) => {
+        if (k > 0) assert.ok(one.from > plans[k - 1].from, `${one.from}: plány po sobě podle dne`);
+        const ids = one.topics.flat();
+        assert.equal(new Set(ids).size, ids.length, `${one.from}: každá vlastnost jednou`);
+        for (const specs of one.topics) assert.equal(new Set(specs.map(topicOf)).size, 1, `${one.from}: jeden okruh ${specs}`);
+        assert.equal(new Set(one.topics.map(specs => topicOf(specs[0]))).size, one.topics.length, `${one.from}: každý okruh jednou`);
+    });
+    // Každý plán od druhého: v každém okně délky počtu okruhů různé okruhy, i s předchozím dnem podle dřívějšího plánu (21. 12. hraje
+    // zeměpis), a za počet okruhů × nejdelší okruh dní se vystřídají všechny vlastnosti plánu
+    plans.slice(1).forEach((one, k) => {
+        const next = plans[k + 2];
+        const count = one.topics.length;
+        const full = count * Math.max(...one.topics.map(specs => specs.length));
+        let span = full * 2;
+        if (next) span = Math.min(span, Math.round((Date.parse(next.from) - Date.parse(one.from)) / 86400000));
+        const days = Array.from({ length: span + 1 }, (_, i) => Vahy.dailySpecId(dayAfter(one.from, i - 1)));
+        for (let i = 0; i + count <= days.length; i++) {
+            assert.equal(new Set(days.slice(i, i + count).map(topicOf)).size, count, `${dayAfter(one.from, i - 1)}: okno bez opakování okruhu`);
+        }
+        if (span >= full) assert.deepEqual([...new Set(days.slice(1, full + 1))].sort(), one.topics.flat().sort(), `${one.from}: všechny vlastnosti plánu`);
+    });
+    // Záložní pořadí: vlastnost dne první, pak další dny plánu, každá vlastnost plánu jednou
+    for (const day of ['2026-12-22', '2027-01-15']) {
+        const order = Vahy.dailyOrder(day);
+        assert.equal(order[0], Vahy.dailySpecId(day));
+        assert.equal(order[1], Vahy.dailySpecId(dayAfter(day, 1)));
+        assert.deepEqual([...order].sort(), Vahy.dailyPlan(day).topics.flat().sort(), `${day}: všechny vlastnosti plánu jednou`);
     }
 });
 

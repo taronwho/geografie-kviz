@@ -45,6 +45,19 @@ o 20 větší než zaokrouhlená odchylka nejlepší kombinace (`isTrefa`).
   **Od 21. 12. 2026** (přání uživatele: okruhy co nejvíc obměňovat) platí `DAILY_ROTATION`: každý den jiný okruh v pevném pořadí
   (zeměpis, chemie, biologie, architektura, film, sport, technika), v okruhu jeho vlastnosti dokola. Okruh se zopakuje nejdřív po
   týdnu a za sedm týdnů se vystřídají všechny vlastnosti. Nové okruhy a vlastnosti jen jako nový plán s dnem, od kterého platí.
+  Tento plán hraje jen 21. 12. 2026 (zeměpis, Délka řek).
+- **Od 22. 12. 2026** (přání uživatele 20. 12. 2026: víc vlastností) platí druhý plán v `DAILY_PLANS` se všemi 27 vlastnostmi
+  v devíti okruzích: historie, chemie, vlajky a znaky, biologie, technika, sport, film, architektura, zeměpis (22. 12. Trvání
+  států minulosti, 23. 12. Molární hmotnost látek, 30. 12. Obyvatelé ostrovů). Každý den jiný okruh, okruh se zopakuje nejdřív
+  po devíti dnech, v okruhu vlastnosti dokola (nové vlastnosti okruhu první). Zeměpis je v pořadí poslední, protože 21. 12. hraje
+  zeměpis podle prvního plánu, takže ani přes hranici plánů se okruh nezopakuje dřív než po devíti dnech. Zeměpis má deset
+  vlastností, všechny se vystřídají za 90 dní, film a historie s jednou vlastností hrají každý devátý den (jiné zadání podle dne).
+  Kdyby se vlastnost dne nesestavila, zkusí se vlastnosti dalších dní plánu (`dailyOrder`, do 21. 12. dál `DAILY_SPECS`).
+  `dailyPlan(den)` vrátí plán platný v daný den (poslední, který už začal).
+- **Další okruhy** (umění, literatura, hudba, jakmile budou v datech sčítatelná čísla): nový plán na konec `DAILY_PLANS` s dnem,
+  od kterého platí (nejdřív den po nasazení), a v něm všechny okruhy včetně nových. Okruh, který hraje den před začátkem plánu,
+  dát v pořadí na konec. Test hlídá, že poslední plán má všechny vlastnosti a že v každém okně délky počtu okruhů (i přes hranici
+  plánů) jsou různé okruhy.
 - **Volná hra** (`practiceRound`): téma nebo mix, obtížnost jako u Řazení. Zadání vzniká ze semínka (`practiceSeed`), takže
   rozehraná hra jde po zavření aplikace obnovit (`resumeRound`).
 
@@ -62,11 +75,17 @@ Název na závaží (`nameOf`): krátký obecný název (nejvýš tři slova) do
 typu a čísla (řeka, ostrov, okres, 1939, BB-63) se nepřidávají, plynou z tématu. Položky, které do Vah nepatří, vynechává `LEFT_OUT`
 od daného dne: Stalinovy mrakodrapy (sedm budov, jedna výška k nim nesedí) od 21. 12. 2026.
 
-### Vlastnosti (19, z toho 12 mimo zeměpis)
+### Vlastnosti (27, z toho 17 mimo zeměpis)
 
 Jen sčítatelná čísla (roky, pořadí ani tvrdost ne). Vlastnosti, které už mají otázky Seřaď, berou stejný výběr spolehlivých
 položek jako `numeric-questions.js` (`base`), ostatní mají vlastní filtr. Otázka má cíl vždy v 1. pádě (končí „jako Německo?“),
-ať se nemusí skloňovat. Ukázky jsou zadání Střední obtížnosti (semínko `ukazka`).
+ať se nemusí skloňovat. Ukázky jsou zadání Střední obtížnosti (semínko `ukazka`). Osm vlastností přibylo 20. 12. 2026 (přání
+uživatele, ve Vahách dne od 22. 12. 2026), okruhy Historie a Vlajky a znaky jsou nové a v nabídce volné hry se objeví samy
+(`TOPIC_IDS`).
+
+Volitelné části vlastnosti: `value` = odvozené číslo místo pole `key` (trvání státu „do − od“), `family` = rodiny položek, které
+jsou totéž nebo jedna obsahuje druhou, a proto se na jedné váze nepotkají (cíl ani dvě karty z jedné rodiny, `familyOf`),
+`short` = zkrácení názvu na závaží i v otázce (národní parky, dlouhé úřední názvy států).
 
 | Téma | Vlastnost | id | Položek (známých) | Ukázka: cíl ≈ nejlepší kombinace |
 |---|---|---|---|---|
@@ -77,6 +96,12 @@ ať se nemusí skloňovat. Ukázky jsou zadání Střední obtížnosti (semínk
 | zeměpis | Rozloha jezer | `zemepis-jezero-rozloha` | 223 (34) | Bajkal 31 722 km² ≈ Titicaca + Balchaš + Albertovo jezero, 0,38 % |
 | zeměpis | Obyvatelé českých měst | `zemepis-mesto-obyvatele` | 594 (181) | Příbram ≈ Valtice + Roudnice nad Labem + Dačice + Hlinsko, 0,6 % |
 | zeměpis | Výška hor (postavené na sebe) | `zemepis-hora-vyska` | 433 (91) | Etna 3 357 m ≈ Ještěd + Sněžka + Hostýn, 0,18 % |
+| zeměpis | Rozloha moří a zálivů | `zemepis-more-rozloha` | 96 (62) | Rudé moře 445 816 km² ≈ Egejské moře + Kalifornský záliv + Lamanšský průliv, 0,71 % |
+| zeměpis | Rozloha národních parků | `zemepis-np-rozloha` | 255 (63) | Yosemitský NP 3 079 km² ≈ NP Picos de Europa + NP Zion + Torres del Paine, 0,06 % |
+| zeměpis | Obyvatelé ostrovů | `zemepis-ostrov-obyvatele` | 292 (84) | Borneo 18,6 mil. ≈ Jižní ostrov + Mallorca + Kjúšú + Severní ostrov (Nový Zéland), 0,3 % |
+| vlajky a znaky | Rozloha regionů států | `vlajky-regiony-rozloha` | 719 (197) | Prefektura Akita 11 638 km² ≈ Severní Holandsko + Prefektura Kjóto + Zeeland, 0 % |
+| vlajky a znaky | Obyvatelé regionů států | `vlajky-regiony-obyvatele` | 714 (196) | Alexandrie 5,2 mil. ≈ Čečensko + Győr-Moson-Sopron + Halland + Sonora, 0,15 % |
+| historie | Trvání států minulosti | `historie-staty-trvani` | 408 (140) | Urartu 271 let ≈ Rakousko-Uhersko + Seldžucká říše + Vietnamská republika + Západní Německo, 0,74 % |
 | architektura | Výška mrakodrapů a věží | `architektura-mrakodrapy-vyska` | 211 (57) | 111 West 57th Street 435 m ≈ Torre Glòries + Herkulova věž + 30 St Mary Axe + Galatská věž, 0,23 % |
 | architektura | Délka mostů a tunelů | `architektura-mosty-delka` | 183 (43) | Brooklynský most 1,82 km ≈ pět mostů, 0,55 % |
 | sport | Kapacita stadionů | `sport-sportoviste-kapacita` | 387 (102) | Městský stadion v Poznani ≈ Bazaly + Stadio Friuli, 0,44 % |
@@ -87,12 +112,50 @@ ať se nemusí skloňovat. Ukázky jsou zadání Střední obtížnosti (semínk
 | biologie | Délka pravěkých tvorů | `biologie-pravek-delka` | 120 (36) | Stegosaurus 9 m ≈ Ichthyosaurus + Styracosaurus + Archaeopteryx, 0 % |
 | biologie | Hmotnost pravěkých tvorů | `biologie-pravek-hmotnost` | 43 (22) | Triceratops 12 t ≈ Allosaurus + Parasaurolophus + Quetzalcoatlus + Baryonyx + Carnotaurus, 0 % |
 | chemie | Atomová hmotnost prvků | `chemie-prvky-hmotnost` | 118 (59) | Železo 55,84 u ≈ Argon + Kyslík, 0,19 % |
+| chemie | Molární hmotnost látek (do 1 000 g/mol) | `chemie-latky-hmotnost` | 954 (243) | Riboflavin 376,37 g/mol ≈ Kyselina máselná + Hydroxid sodný + Kyselina citronová + Hydroxid draselný, 0,01 % |
 | technika | Délka lodí (do 500 m) | `technika-lode-delka` | 137 (52) | RMS Lusitania 240 m ≈ RV Calypso + HMS Victory + Julius Fučík, 0,42 % |
 | technika | Výkon elektráren | `technika-elektrarny-vykon` | 59 (17) | Záporožská JE 5 700 MW ≈ Chvaletice + Černobyl + Lipno I + Počerady, 0,79 % |
+| technika | Vyrobená letadla | `technika-letadla-kusy` | 213 (57) | Micubiši A6M 11 000 kusů ≈ MiG-29 + Aero L-39 Albatros + Junkers Ju 87, 0 % |
+
+Nové vlastnosti z 20. 12. 2026 podrobně (data zkontrolovaná proti skutečným hodnotám, kontrolní položky v testu):
+
+- **Trvání států minulosti** (`historie/rise`, popisek hlavní město): roky v datech jsou astronomické (rok 0 = 1 př. n. l.,
+  bitva u Marathónu 490 př. n. l. je v datech −489), takže „do − od“ je přesný počet let i přes přelom letopočtu: Římská říše
+  −26 až 395 (27 př. n. l. až 395) = 421 let, Byzantská říše 1 058, Rakousko-Uhersko 51, Sovětský svaz 69. Jen státy do 1 500 let
+  a založené nejdřív roku 1000 př. n. l. Vyřazené mlhavé starověké údaje: Ugarit, Starověký Egypt (přes 1 500 let), Perská
+  říše (−549 až 1979, v datech až do konce monarchie), Asýrie, Babylonie, Akkadská říše a další z doby bronzové, Aksumské
+  království (počátek se odhaduje od 4. století př. n. l. po 1. století n. l.). Nulové trvání (Ruská republika 1917) vypadne samo.
+  Rodiny: Řím (Římské království, Římská republika, Římská říše, Západořímská a Byzantská říše, Starověký Řím, ten je přesně
+  součtem prvních čtyř), Československo (ČSR, ČSSR, ČSFR, Česká socialistická republika), Jugoslávie, SSSR a RSFSR, habsburská
+  monarchie (Rakouské arcivévodství a císařství, Rakousko-Uhersko), Německá říše (císařství, Výmarská republika, nacistické
+  Německo), Svatá říše římská a Německé království, Prusko, Aragonie, Kastilie, Franská a Karolínská říše, Sicílie a Neapol.
+  Dlouhé úřední názvy běžnou zkratkou (`short`): ČSSR, ČSFR, NDR, Ruská SFSR, Zakavkazská SFSR.
+- **Rozloha a obyvatelé regionů států** (`vlajky/regiony`, popisek země z `co`): spolkové země, provincie, prefektury, kraje.
+  Z rozlohy vyřazené Csongrád-Csanád (v datech 426 174 km², ve skutečnosti 4 263 km²) a Ohňová země (987 168 km² i s nárokovanou
+  Antarktidou), obyvatelé obou zůstávají.
+- **Molární hmotnost látek** (`chemie/latky`, popisek vzorec): jen do 1 000 g/mol (bez polymerů a velkých biomolekul). Všech 952
+  hmotností, které jde spočítat ze vzorce, sedí na 2 % s atomovými hmotnostmi prvků.
+- **Vyrobená letadla** (`technika/letadla`, popisek rok prvního letu): od jednoho kusu (Antonov An-225, Wright Flyer) po 44 000
+  (Cessna 172). Rodiny typu a jeho verzí, které se počítají do typu: Boeing 737 a 737 MAX, 747 a 747-8, Airbus A300 a Beluga,
+  A310 a A310 MRTT, A320 a A320neo, A330 a Beluga XL, C-130, C-130J a AC-130, F-15 a F-15E, Il-76 a Il-78, AH-1 a AH-1Z, DC-3
+  a C-47, DC-9 a MD-80/MD-90, MiG-29 a MiG-35, Su-27 a Su-37.
+- **Rozloha moří a zálivů** (`zemepis/jezero`, typy moře, okrajové moře, vnitřní moře, zátoka, popisek země): bez Kaspického moře
+  (je to jezero). Rodiny moře a jeho částí: Středozemní (Jaderské, Egejské, Tyrhénské, Levantské moře,
+  Benátská laguna, Neapolský záliv), Baltské (Finský, Botnický, Rižský záliv a další), Severní (Waddenské moře, Jadebusen),
+  Barentsovo a Pečorské, Arabské a Adenský záliv, Jihočínské a Thajský záliv s Ha Long, Žluté a Pochajské, Rudé a Akabský záliv,
+  Tasmanovo a Port Jackson, Mexický záliv a Tampa Bay, Japonské moře a Záliv Petra Velikého, Mainský záliv a Záliv Fundy.
+- **Rozloha národních parků** (`zemepis/priroda`, typ národní park, popisek země): bez Severovýchodního Grónska (972 000 km², víc
+  než všechny ostatní parky dohromady) a Ojcowského parku (v datech 2 146 km², ve skutečnosti 21,46 km²). Na závaží i v otázce
+  zkráceně (`short`): „Národní park Šumava“ → „NP Šumava“, „Krkonošský národní park“ → „Krkonošský NP“, „Royal National Park“
+  → „Royal NP“.
+- **Obyvatelé ostrovů** (`zemepis/ostrov`, typ ostrov bez souostroví, popisek země): Velká Británie 65,1 mil. odpovídá Anglii,
+  Skotsku a Walesu s menšími ostrovy (bez Severního Irska, celé Spojené království má 67 mil.), od samotného ostrova se liší asi
+  o 1 %, proto zůstává. Irsko 7,2 mil. je celý ostrov (i Severní Irsko).
 
 Jednotky s českým formátem (`UNITS`, nedělitelná mezera mezi tisíci, desetinná čárka): „83,2 mil. obyvatel“, „1,4 mld. obyvatel“,
 „6 650 km“, „357 022 km²“, „81 000 diváků“, „814 dílů“, „8 849 m“, „50,45 km“ (mosty od kilometru), „3,69 kg“, „9,07 t“
-(od tuny), „196,97 u“, „13 860 MW“. Odchylka: „0,37 %“ (pod 1 % na setiny), „12,5 %“.
+(od tuny), „196,97 u“, „13 860 MW“, „421 let“, „2 roky“, „44 000 kusů“, „18,02 g/mol“. Odchylka: „0,37 %“ (pod 1 % na setiny),
+„12,5 %“.
 
 Vynechané po kontrole dat: hmotnost savců (míchané jednotky, slon indický 95, klokan obrovský 0,0008), ptáci pod 1 kg (u pěvců
 asi desetina skutečné hmotnosti), mluvčí jazyků (míchaní rodilí a všichni mluvčí), cestující na letištích (různé roky), průměry
@@ -111,6 +174,7 @@ Záruky (hlídá `tests/vahy.test.js` pro Váhy dne na 120 dní dopředu a pro k
 
 - nejlepší kombinace má odchylku nejvýš 1,5 % (Lehká 2 %), ve skutečnosti skoro vždy do 1 %, a má 2 až 5 karet,
 - žádná karta sama není blíž než 25 % od cíle, všechny karty jsou různé položky s různými názvy a cíl mezi nimi není,
+- z jedné rodiny (`family`, třeba Starověký Řím a Římská říše) je na váze nejvýš jedna položka, i s cílem,
 - mimo nejlepší kombinaci je aspoň jedna velká nebo malá návnada,
 - **ani moc lehké, ani náhoda**: kombinací s odchylkou do 5 % je u 10 karet 2 až 20, u 8 karet 2 až 14, u 6 karet 2 až 8.
   K dobrému výsledku se tak dá dojít úvahou, ale trefa nejlepší kombinace není náhoda,
@@ -118,17 +182,19 @@ Záruky (hlídá `tests/vahy.test.js` pro Váhy dne na 120 dní dopředu a pro k
   když přidání přiblíží, od nejmenší, dokud se vejde, nebo vzal všechny karty menší než cíl, trefu nedostane (`greedyPicks`),
 - stejné semínko a data dají stejné zadání, sousední Váhy dne jsou z různých témat.
 
-Čísla obtížnosti (všech 19 vlastností, 10 zadání na obtížnost, 20. 12. 2026; Váhy dne 21. 12. 2026 až 19. 4. 2027):
+Čísla obtížnosti (všech 27 vlastností, 10 zadání na obtížnost, 20. 12. 2026, Váhy dne 21. 12. 2026 až 19. 4. 2027):
 
 | | Kombinací do 5 % (průměr, rozpětí) | Nejlepší odchylka (průměr) | Karet v nejlepší kombinaci | Méně známých karet |
 |---|---|---|---|---|
-| Lehká (6 karet, 63 kombinací) | 2,7 (2–6) | 0,47 % | 2,9 | 0 % |
-| Střední (8 karet, 255) | 10,0 (2–14) | 0,31 % | 3,5 | 0 % |
-| Těžká (10 karet, 1023) | 16,4 (4–20) | 0,20 % | 3,7 | 62 % |
-| Váhy dne (10 karet, 1023) | 15,6 (2–20) | 0,23 %, nejvýš 0,91 % | 3,4 | 0 % |
+| Lehká (6 karet, 63 kombinací) | 2,8 (2–6) | 0,47 % | 2,9 | 0 % |
+| Střední (8 karet, 255) | 9,8 (2–14) | 0,30 % | 3,5 | 0 % |
+| Těžká (10 karet, 1023) | 16,5 (4–20) | 0,20 % | 3,7 | 65 % |
+| Váhy dne (10 karet, 1023) | 15,5 (2–20) | 0,23 %, nejvýš 0,83 % | 3,4 | 1 % |
 
-Za 120 dní Vah dne jediné zadání potřebovalo povolení (`eased`) a žádné nemá nejlepší kombinaci nad 1 %. Náhodně vybraná
-kombinace je dobrá jen asi v 1,5 % případů (Váhy dne), u Lehké asi ve 4 %.
+Za 120 dní Vah dne jediné zadání potřebovalo povolení (`eased`, Hmotnost pravěkých tvorů 21. 1. 2027) a žádné nemá nejlepší
+kombinaci nad 1 %. Za dva roky (730 dní) jen tři povolení, všechna u Hmotnosti pravěkých tvorů (43 položek). Každá z osmi nových
+vlastností se sestaví na všech obtížnostech i ve Vahách dne bez povolení (40 semínek na obtížnost). Náhodně vybraná kombinace je
+dobrá jen asi v 1,5 % případů (Váhy dne), u Lehké asi ve 4 %.
 
 ### XP
 
