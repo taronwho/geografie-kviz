@@ -72,4 +72,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [61. Běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (20. 12. 2026, schéma 83)](sovicka/61-bezni-ptaci.md)
 - [62. Dalších 16 vzácných vajec: nové tvary a vzory (20. 12. 2026, schéma 84)](sovicka/62-vzacna-vejce.md)
 - [63. Ozdobná vzácná vejce: 12 nových vzorů (20. 12. 2026, schéma 85)](sovicka/63-ozdobna-vejce.md)
-- [64. Váhy: vyrovnej váhu kartami, logika hry, záruky generátoru a pořadí dne (20. 12. 2026)](sovicka/64-vahy.md)
+- [64. Váhy: vyrovnej váhu závažími, logika, záruky generátoru, obrazovky s přetahováním a pořadí dne (20. 12. 2026)](sovicka/64-vahy.md)

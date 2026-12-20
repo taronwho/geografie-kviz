@@ -1,8 +1,8 @@
-## 81. Hra Váhy a banner Hnízda na záložce Dnes (č. 2416–2423)
+## 81. Hra Váhy a banner Hnízda na záložce Dnes (č. 2416–2426)
 
 Obrázky k nové hře Váhy (trh s Mudrlantem, mosazná váha složená z dílů kvůli animaci náklonu, ikona hry a závaží pro tři zkušební
 zvážení) a pozadí banneru Hnízda v novém rozvržení záložky Dnes. Všechny vznikly 20. 12. 2026 v Gemini, model Nano Banana 2 Lite (`lite`),
-1K, jednotlivě přes `generate_image` (s předlohou stylu, kterou batch nebere), každý asi 0,034 $, celkem 8 obrázků asi 0,27 $.
+1K, jednotlivě přes `generate_image` (s předlohou stylu, kterou batch nebere), každý asi 0,034 $, celkem 11 obrázků asi 0,37 $.
 ElevenLabs kredity se nepoužily. Zdroje v `branding/vahy/`, ikony v `branding/ikony/`.
 
 **Stav: všechny dodané a převedené, zapojení se hrou Váhy a novou záložkou Dnes.**
@@ -79,4 +79,53 @@ Kam: ukazatel zbývajících zkušebních zvážení ve Vahách. Přiložit: `br
 
 ```text
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 24 px icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, colors, shading); do not draw the owl. Subject: one classic shiny golden brass bell-shaped weight (a market scale weight) with a round knob handle on top, front view, chunky and simple. Square image, aspect ratio 1:1.
+```
+
+### Závaží se štítkem (č. 2424–2426)
+
+Hráč si přál místo karet krásná závaží různých vzhledů s nápisem, která se přetahují na misku. Dva archy po šesti závažích s prázdným
+krémovým štítkem (jméno se na štítek píše v aplikaci), předlohy stylu `branding/vahy/trh.jpg` a `branding/ikony/vahy-zavazi.png`.
+Rámeček karty (č. 2424) vznikl dřív, než se hráč rozhodl pro závaží, a nepoužívá se.
+
+Převod archů: vyříznutí bílého pozadí (i uzavřených bílých otvorů v uších a držadlech), oříznutí na obsah, delší strana 220 px →
+`icons/vahy/zavazi-<vzhled>.webp`. Kde je na obrázku štítek, měří střed a šířka štítku v procentech obrázku; podle nich v `src/input.css`
+třídy `.vahy-w-<vzhled>` posadí na štítek jméno. Pořadí vzhledů karet kola míchá `vahy-ui.js` (`looksFor`) podle semínka zadání.
+
+| Vzhled | Arch | Popis |
+|---|---|---|
+| `mosazne` | 1 | mosazný válec s knoflíkem |
+| `litinove` | 1 | černý litinový zvon s kroužkem |
+| `sudove` | 1 | měděný soudek s mosaznými obručemi |
+| `kamenne` | 1 | šedý kámen se železným kruhem |
+| `patinove` | 1 | zelený bronz s patinou, tvar kettlebellu |
+| `stribrne` | 1 | stříbrný šestiboký s knoflíkem |
+| `bronzove` | 2 | zdobená bronzová kopule |
+| `cervene` | 2 | vínově červené železné se zlatým lemem |
+| `pohary` | 2 | tři vnořené mosazné misky |
+| `zelezne` | 2 | tmavý železný kvádr s držadlem |
+| `pytel` | 2 | jutový pytlík převázaný zlatou šňůrkou |
+| `kralovske` | 2 | zlaté královské s korunkou, jen pro cíl na levé misce |
+
+#### 2424. `karta.jpg` – rámeček karty – ❌ nepoužito
+
+Hráč dal přednost závažím. 3 : 4. Přiložit: `branding/vahy/trh.jpg`
+
+```text
+Blank playing card front for a cozy medieval market trading game, in exactly the same flat cartoon illustration style as the reference market stall image (clean dark burgundy outlines, warm cream and burgundy colors, soft gold accents). Portrait card with rounded corners, filling almost the whole image, centered, front view, no perspective, no tilt, no drop shadow. Card design: thick burgundy (#87233f) outer frame with a thin gold inner line, small gold corner flourishes, a tiny brass scale-pan ornament centered on the top edge of the frame and a matching small ornament centered on the bottom edge. The large inner area is plain smooth cream parchment, completely empty: no text, no letters, no numbers, no symbols, no pictures. Pure flat white background outside the card.
+```
+
+#### 2425. `zavazi-sada-1.jpg` – šest závaží s prázdným štítkem – ✅ dodáno
+
+Kam: závaží na polici a na misce. 3 : 2. Přiložit: `branding/vahy/trh.jpg`, `branding/ikony/vahy-zavazi.png`
+
+```text
+Sprite sheet of 6 different beautiful antique market scale weights for a cozy cartoon market game, in exactly the same flat cartoon illustration style as the reference images (clean dark burgundy outlines, warm colors, soft shading, gold highlights). Arranged in a neat grid of 3 columns and 2 rows, each weight centered in its own cell with generous empty space around it, all weights roughly the same size, front view, no perspective, no shadows on the ground. Every weight has a large blank flat cream-colored enamel name plate (rounded rectangle, empty, no text, no letters, no numbers) on the middle of its front. The 6 weights: 1) polished brass cylinder weight with a round knob on top, 2) black cast-iron bell-shaped weight with a ring handle on top, 3) copper weight shaped like a small barrel with brass bands, 4) grey stone weight with an iron ring on top, 5) dark green patina bronze kettlebell-shaped weight with a curved handle, 6) silver hexagonal weight with a small knob. Pure flat white background, nothing else in the image, no text anywhere.
+```
+
+#### 2426. `zavazi-sada-2.jpg` – dalších pět závaží a královské závaží cíle – ✅ dodáno
+
+Kam: závaží na polici a na misce, královské na levé misce s cílem. 3 : 2. Přiložit: `branding/vahy/trh.jpg`, `branding/ikony/vahy-zavazi.png`
+
+```text
+Sprite sheet of 6 different beautiful antique market scale weights for a cozy cartoon market game, in exactly the same flat cartoon illustration style as the reference images (clean dark burgundy outlines, warm colors, soft shading, gold highlights). Arranged in a neat grid of 3 columns and 2 rows, each weight centered in its own cell with generous empty space around it, front view, no perspective, no shadows on the ground. Every weight has a large blank flat cream-colored enamel name plate (rounded rectangle, empty, no text, no letters, no numbers) on the middle of its front. The 6 weights: 1) ornate bronze dome weight with engraved swirl decorations and a knob, 2) burgundy-red painted iron weight with gold trim and a ring handle, 3) stack of three nested brass cup weights, 4) rectangular dark iron block weight with a bar handle on top, 5) small rounded jute sack tied with gold string at the top, used as a weight, 6) a noticeably larger, very ornate golden royal weight with a crown-shaped knob, burgundy ribbon and gold filigree, the most precious one. Pure flat white background, nothing else in the image, no text anywhere.
 ```

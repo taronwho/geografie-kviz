@@ -1,10 +1,10 @@
-## 64. Váhy: vyrovnej váhu kartami (20. 12. 2026, logika hry)
+## 64. Váhy: vyrovnej váhu závažími (20. 12. 2026)
 
 Nová minihra z dotazníku hráče. Na levé misce je jedna věc (cíl), třeba Německo, a jeho číslo (obyvatelé) je skryté. Hráč skládá na
 pravou misku závaží s nápisem se stejnou vlastností (jiné státy) a snaží se, aby součet byl co nejblíž cíli. Hráč vidí závaží,
-která přetahuje na misku. V kódu a níž v tomto oddílu se jim říká karty (`cards`, `toggleCard`). Hodnotí se jen přesnost. Tento
-krok je čistá logika bez vykreslení (`vahy.js`, testy `tests/vahy.test.js`). Obrazovku, zapojení do aplikace a pořadí na serveru
-dělá další krok.
+která přetahuje na misku. V kódu a níž v tomto oddílu se jim říká karty (`cards`, `toggleCard`). Hodnotí se jen přesnost.
+Logika je v `vahy.js` (testy `tests/vahy.test.js`), obrazovky v `vahy-ui.js` (testy `tests/vahy-ui.test.js` a prohlížečový
+`tests/e2e-vahy.test.js`), vzhled v `src/input.css` (oddíl Váhy), obrázky v oddílu 81 (`docs/obrazky/81-vahy.md`).
 
 ### Pravidla
 
@@ -149,8 +149,35 @@ Hotové Váhy dne jde ukázat znovu: UI vygeneruje stejné kolo (`dailyRound`) a
 a výsledek, `entryVariant(záznam)` spočítá variantu pořadí. `homeView(stav, den)` dá řádek pro záložku Dnes (nehráno, rozehráno,
 hotovo s hodnocením a odchylkou).
 
-### Co zbývá (další krok)
+### Obrazovky (`vahy-ui.js`)
 
-- Obrazovka hry (vahadlo s animací náklonu a zachvění, karty, výsledek s odhalením čísel a nejlepší kombinací), zapojení do
-  `app.js`, `index.html`, `sw.js`, `pages.yml`, `tailwind.config.js` a e2e testy na 360×640 a 390×780.
-- Pořadí Vah dne na serveru (hodnota a varianta podle oddílu výš) a obrázek režimu (`ART = 'vahy'`).
+- **Kde:** dlaždice Váhy v Režimech na záložce Hrát (úvod s Vahami dne a volnou hrou) a hra dne Váhy dne na záložce Dnes (Hry dne
+  a okno Všechny hry, `vahyToday` v `DNES_HRY`). Z Dnes se otevře rovnou kolo (nebo výsledek) a Zpět vede zpátky na Dnes.
+- **Scéna:** tržní stánek s Mudrlantem jako obchodníkem (`icons/vahy/trh.webp`), na pultu váha složená z dílů (stojan, vahadlo,
+  dvě misky), aby se vahadlo mohlo naklánět a misky houpat. Rozměry počítá `sceneGeometry` z místa, které na obrazovce zbyde;
+  na vysokém displeji, kde by scéna byla vyšší než obrázek dovolí, dostanou zbylé místo větší závaží na polici (`fitShelf`).
+- **Závaží:** na levé misce královské závaží se jménem cíle, na polici dvě řady závaží (6 → 3 + 3, 10 → 5 + 5) s krémovým štítkem
+  se jménem. Každé závaží kola má jiný vzhled (11 vzhledů, pořadí podle semínka, `looksFor`). Přetažení prstem nebo myší na pravou
+  misku (miska svítí, když je závaží nad ní), klepnutí nebo Enter: závaží přeletí obloukem a miska pod ním pruží. Na polici zůstane
+  stín, z misky jde závaží sundat klepnutím, přetažením mimo misku nebo klepnutím na stín. Popisek položky (země u řeky) se ukáže
+  pod váhou.
+- **Zvážení:** tři ikony závaží vpravo nahoře. Zvážit uvolní vahadlo: tlumený kmit k náklonu podle rozdílu, při skoro stejné váze
+  jen zachvění (`angleAt`, za 2,4 s v klidu), misky se při pohybu zhoupnou (`swingOf`). Mudrlant v bublině řekne, která miska je
+  těžší (`tiltSpeech`). Použité zvážení ukáže šipku ke klesající misce (≈ skoro stejně), klepnutím vrátí jeho závaží na misku a
+  váha ukáže jeho náklon znovu (zdarma). Stejnou misku znovu zvážit nejde. Po změně misky se vahadlo zase zajistí vodorovně.
+- **Hotovo:** vahadlo se naposledy nakloní, pak výsledek: štítky se postupně otočí a ukážou čísla (i součet nad miskou), závaží
+  hráče mají zlatou záři, nejlepší kombinace hvězdičky, trefa zlatý déšť. Hodnocení s odchylkou, nejlepší možná odchylka, počet
+  zvážení, XP a u Vah dne pruh pořadí dne.
+- **Rozehraná hra** se ukládá po každé změně (i čas hry, který běží jen na obrazovce hry a při viditelné stránce).
+- **Omezit pohyb:** bez letu, kmitání a otáčení, vše hned.
+- Telefon na prvním místě: všechny obrazovky bez posouvání na 360 × 640 i 390 × 780, světlý i tmavý režim. Na úvodu je spodní
+  lišta, při hře a na výsledku ne (jako u Seřaď to).
+- **Hnízdo:** dohrané kolo dá jednou denně odměnu `vahy` (zvoneček, hřebínek nebo polštářek, `GAME_ITEMS.vahy`) a počítá se mezi
+  minihry dne pro Hravost.
+
+### Pořadí dne na serveru (schéma 87)
+
+Tabulka `minigame_results` (blok 53) přijímá i `game = 'vahy'`: sloupec `value` je nově `integer` (hodnota Vah je až 100 003 999),
+kontrola hodnoty 0 až 100 003 999 a varianty podle `RANK_VARIANT_RE`. Trefu pro „kolik hráčů trefilo“ pozná server funkcí
+`minigame_is_best(hra, hodnota, varianta)`: u Vah `floor(hodnota / 10000) <= nejlepší z varianty + 20`, u ostatních her jako dřív.
+V aplikaci `minigame-rank.js` (`GAMES.vahy`: odchylka, zvážení a čas v řádku, Trefa). Aktualizace `supabase/aktualizace-86-na-87.sql`.
