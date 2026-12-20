@@ -50,7 +50,7 @@
         return `<div data-hadej-last aria-live="polite" class="hadej-note hadej-tone-${last.right ? 'yes' : 'miss'} min-w-0 flex-1 rounded-2xl px-3 py-2">
             <p class="wrap-anywhere text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p>
             ${last.right ? '<p class="text-[17px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Ano, tady jsem!</p>'
-                : `<p class="relative text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50"><span data-hadej-km data-km="${last.km}">${esc(last.kmText)}</span></p>
+                : `<p class="relative text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50"><span data-hadej-km data-km="${Math.round(Number(last.km) || 0)}">${esc(last.kmText)}</span></p>
                    <p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(where || side)}</p>`}
         </div>`;
     };
