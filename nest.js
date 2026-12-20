@@ -1861,17 +1861,18 @@
     };
 
     // --- Odměny z her (napojení v app.js: jedno volání na konci hry) ---
-    // game: kviz (Kvíz dne → denní balíček), dnes (Dnešní otázky, od 3 témat), retezovka, tajemna, razeni, skladacka, trenink (každá 5. odpověď
+    // game: kviz (Kvíz dne → denní balíček), dnes (Dnešní otázky, od 3 témat), retezovka, tajemna, razeni, skladacka, vahy (Váhy), trenink (každá 5. odpověď
     // nebo dohraný režim, nejvýš 3× denně). ctx: { today, count (dnes: témat), seed (hráč; jinak semínko hnízda) }
     const GAME_ITEMS = {
         retezovka: [['klubicko', 2], ['pericko-na-proutku', 2], ['zvonecek', 1]],
         tajemna: [['lampicka', 2], ['polstarek', 2]],
         razeni: [['hrebinek', 2], ['koupel', 2]],
+        vahy: [['zvonecek', 2], ['hrebinek', 1], ['polstarek', 1]],
         skladacka: [['klubicko', 1], ['zvonecek', 1], ['koupel', 2]],
         basic: [['brouci', 3], ['zizalky', 3], ['koupel', 2], ['hrebinek', 1], ['klubicko', 1], ['pericko-na-proutku', 1], ['zvonecek', 1], ['lampicka', 1], ['polstarek', 1]],
         food: [['brouci', 5], ['zizalky', 5], ['mysi-susenka', 2]]
     };
-    const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'trenink', 'vyzva', 'vikend'];
+    const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'vahy', 'trenink', 'vyzva', 'vikend'];
     // Víkendový kvíz (weekend-quiz.js): jednou za víkend balíček (peříčka, běžná věc, větvičky a kus materiálu); bez chyby jistě lepší věc,
     // jinak s šancí VIKEND_BETTER (mimo denní strop lepších věcí)
     const VIKEND_FEATHERS = 5;

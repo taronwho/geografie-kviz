@@ -33,6 +33,7 @@
     const Midnight = window.MudrlantMidnight || null;
     // Minihra Seřaď to (sorting.js): klidné řazení karet podle vlastnosti, bez časovače; bez skriptu se jen nenabídne
     const Sorting = window.MudrlantSorting || null;
+    const VahyUi = window.MudrlantVahy && window.MudrlantVahyUi ? window.MudrlantVahyUi : null;
     const Sound = window.MudrlantSound || null;
     // Jednohubka (snack.js): jedna otázka na jedno klepnutí; bez skriptu (nebo bez modes.js) se čip na záložce Hrát neukáže
     const Snack = window.MudrlantSnack || null;
@@ -172,7 +173,7 @@
     // 84 = 16 nových vzácných vajec.
     // 85 = 12 ozdobných vzácných vajec.
     // 86 = 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
-    const REQUIRED_SCHEMA = 86;
+    const REQUIRED_SCHEMA = 87;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3237,6 +3238,7 @@
         if (screen === 'conquest') return { icon: 'swords', art: 'dobyvani', text: 'Dobývání', topic: null };
         if (screen === 'chain' && chainCtl) return { ...chainCtl.place(), topic: null };
         if (screen === 'sorting' && sortingCtl) return { ...sortingCtl.place(), topic: null };
+        if (screen === 'vahy' && vahyCtl) return { ...vahyCtl.place(), topic: null };
         if (screen === 'puzzle' && puzzleCtl) return { ...puzzleCtl.place(), topic: null };
         if (screen === 'nest' && nestCtl) return { ...nestCtl.place(), topic: null };
         // Úvod: sova z loga, název a dnešní datum
@@ -3568,6 +3570,7 @@
         else if (screen === 'boss' || screen === 'boss-done') leaveBoss();
         else if (screen === 'chain' && chainCtl) chainCtl.leave();
         else if (screen === 'sorting' && sortingCtl) sortingCtl.leave();
+        else if (screen === 'vahy' && vahyCtl) vahyCtl.leave();
         else if (screen === 'puzzle' && puzzleCtl) puzzleCtl.leave();
         else if (screen === 'nest' && nestCtl) nestCtl.leave();
         else renderHome();
@@ -3578,7 +3581,7 @@
     // otázky (výsledek otázky, výsledek výzvy). Skrytá je, dokud hráč odpovídá: u jedné otázky od zadání po odpověď, v režimech
     // na čas a v sérii (Kvíz dne, Řetězovka, souboj s bossem, Bleskovka, Přežití) od první otázky po výsledek, a v běžící hře
     // Dobývání (mapa přes celou plochu a tahy na čas). Výsledek jedné otázky ji má jen na vyšším displeji (viz níž).
-    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
+    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
     const barShown = () => {
         if (screen === 'welcome' || !appContent.firstElementChild) return false;
         if (screen === 'home') return mainShown();
@@ -3766,6 +3769,7 @@
     let chainCtl = null; // ovladač Řetězovky (chain.js), založí se níž u Kvízu dne a Tajemné otázky
     let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
+    let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
     let puzzleCtl = null; // ovladač Skládačky (puzzle.js), založí se níž za Řetězovkou
     let nestCtl = null; // ovladač Hnízda (nest-ui.js), založí se níž za Skládačkou
     let giftNotice = null; // Dárek pro tebe (gift-notice.js): nevyzvednuté dárky v Hnízdě, založí se s ovladačem Hnízda
@@ -3784,6 +3788,15 @@
         return { ...view, id: 'sorting-card', key: 'sorting', title: 'Řazení dne', half: 'Řazení', done: view.status === 'done', attrs: `data-sorting-status="${view.status}"`,
             // Obrázek jako dlaždice Seřaď to na záložce Hrát (č. 1305 serad-to)
             art: (cls) => uiArt(SORTING_ART, cls) };
+    };
+    // Váhy dne (vahy.js, vahy-ui.js): vahyCtl.today() → { status, text, short, cta, label, action: 'vahy-today' }; akce otevře rovnou
+    // Váhy dne (ne úvod Vah) a Zpět vede zpátky na Dnes. Obrázek icons/topics/vahy.webp (docs/obrazky/81-vahy.md)
+    const VAHY_ART = (window.MudrlantVahy && window.MudrlantVahy.ART) || 'vahy';
+    const vahyToday = () => {
+        if (!vahyCtl) return null;
+        const view = vahyCtl.today();
+        return { ...view, id: 'vahy-card', key: 'vahy', title: 'Váhy dne', half: 'Váhy', done: view.status === 'done', attrs: `data-vahy-status="${view.status}"`,
+            art: (cls) => uiArt(VAHY_ART, cls) };
     };
     // Skládačka dne (puzzle.js): puzzleCtl.daily() → { done, moves, variant, playing, label… }; akce puzzle-today otevře rovnou
     // Skládačku dne (ne úvod Skládačky) a Zpět vede zpátky na Dnes. Bez puzzle.js (nebo jeho API) se neukáže.
@@ -3824,7 +3837,7 @@
     // Soutěž dne ve výchozím pořadí (Půlnoční výzva, je-li dnes, za ostatními) a Hry dne ve výchozím pořadí (dnes-ui.js je řadí
     // podle oblíbenosti). Nová hra dne = další položka v DNES_HRY: funkce, která vrátí popis hry, nebo null, když dnes není.
     const DNES_SOUTEZ = [() => quizHomeCard(), () => (weekendCtl ? weekendCtl.homeTile() : ''), () => weekendThemeTile(), () => mysteryHomeCard(), () => bossHomeTile(), () => midnightHomeTile()];
-    const DNES_HRY = [() => chainHomeTile(), () => sortingToday(), () => puzzleToday(), () => dailyToday()];
+    const DNES_HRY = [() => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday(), () => dailyToday()];
     // Okno Dnešní otázky: všech 14 témat se stavem dne a sérií; klepnutí spustí dnešní otázku tématu (zodpovězenou ukáže znovu).
     // Tři sloupce: do čtyř by se na telefonu nevešly celé názvy („Vlajky a znaky“, „Architektura“); na nízkém displeji bez řádku
     // se stavem (ten ukáže tečka či fajfka v rohu a popisek pro čtečku), ať se všech 16 témat vejde bez posouvání
@@ -3977,6 +3990,8 @@
             ...(MapQuestion ? [modeTile('data-action="map-tile" title="Ukaž na mapě: jen otázky na mapě, zkušební režim"', uiArt('rezim-mapa', 'h-9 w-9 short:h-8 short:w-8'), 'Na mapě')] : []),
             // Seřaď to (sorting.js): vlastní obrázek (č. 1305 serad-to)
             ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
+            // Váhy (vahy-ui.js): vyrovnej váhu závažími se skrytými čísly
+            ...(vahyCtl ? [modeTile('data-action="vahy-open" title="Váhy: vyrovnej váhu závažími, čísla uvidíš až na konci"', uiArt(VAHY_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Váhy')] : []),
             // Skládačka (puzzle.js): vlajka nebo obrys státu z dílků
             ...(puzzleCtl ? [modeTile(`data-action="puzzle-open" title="${escapeHtml(puzzleCtl.homeTile().label)}"`, puzzleCtl.homeTile().art('h-9 w-9 short:h-8 short:w-8'), 'Skládačka')] : []),
             modeTile(`data-action="open-learn" title="Učení: okruhy, atlas a chyby k zopakování" aria-label="${due ? `Učení – k procvičení: ${due}` : 'Učení'}"`, uiArt('ucit-procvicit', 'h-9 w-9 short:h-8 short:w-8'), 'Učení',
@@ -3987,7 +4002,7 @@
             <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5">${ordered.map(tile).join('')}</section>
             <section aria-label="Režimy" class="flex shrink-0 flex-col gap-2 short:gap-1.5">
                 <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2><div class="flex items-center">${nestChip()}${snackChip()}</div></div>
-                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6'][Math.min(6, modes.length)]} ${modes.length > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
+                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][Math.min(7, modes.length)]} ${modes.length > 6 ? 'gap-0.5 [&_[data-mode-title]]:text-[9px] max-[370px]:[&_[data-mode-title]]:text-[8.5px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
             </section>`;
     };
 
@@ -5369,6 +5384,7 @@
         if (screen === 'conquest') return !(ConquestUI && ConquestUI.busy());
         if (screen === 'chain') return !(chainCtl && chainCtl.isPlaying());
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
+        if (screen === 'vahy') return !(vahyCtl && vahyCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
         if (screen === 'nest') return !nestCtl || nestCtl.calm();
         if (mode === 'challenge' || mode === 'quiz' || mode === 'vikend') return false;
@@ -14614,6 +14630,17 @@
         });
     }
 
+    // --- Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s váhou, závaží se skrytými čísly, Váhy dne s pořadím a volná hra ---
+    if (VahyUi) {
+        vahyCtl = VahyUi.createController({
+            appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
+            uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
+            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl,
+            // XP jako u Seřaď to (den hraní, odznaky, cíle, sezóna); strop a výši hlídá vahy.js
+            awardXp: (xp) => { nestGame('vahy'); return awardModeXp(xp); }
+        });
+    }
+
     // --- Skládačka (puzzle.js): vlajka nebo obrys státu z dílků; obrazovky, tažení a sbírku má puzzle.js, sem patří jen napojení ---
     // Data: vlajky států z tématu Vlajky (obrázek z Commons jako blob přes photo-blob.js), obrysy z data/mapa-tvary.json pro státy Zeměpisu.
     // XP za složení s denním stropem počítá puzzle.js; tady se připíše do postupu (den hraní jako u režimů) a synchronizuje.
@@ -16813,6 +16840,8 @@
         ...(chainCtl ? chainCtl.actions : {}),
         // Seřaď to (sorting.js)
         ...(sortingCtl ? sortingCtl.actions : {}),
+        // Váhy (vahy-ui.js)
+        ...(vahyCtl ? vahyCtl.actions : {}),
         // Skládačka (puzzle.js)
         ...(puzzleCtl ? puzzleCtl.actions : {}),
         // Hnízdo (nest-ui.js)
@@ -17041,6 +17070,8 @@
             if (chainCtl) chainCtl.leave(); else renderHome();
         } else if (screen === 'sorting') {
             if (sortingCtl) sortingCtl.back(); else renderHome();
+        } else if (screen === 'vahy') {
+            if (vahyCtl) vahyCtl.back(); else renderHome();
         } else if (screen === 'puzzle') {
             if (puzzleCtl) puzzleCtl.back(); else renderHome();
         } else if (screen === 'nest') {
