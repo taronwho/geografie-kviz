@@ -14,7 +14,7 @@ const NATURE_TYPES = new Set(['vodopád', 'jeskyně', 'kaňon', 'skála', 'skaln
 const round = (value, digits) => (Number.isFinite(value) ? Math.round(value * 10 ** digits) / 10 ** digits : undefined);
 const num = (value) => (Number.isFinite(value) && value > 0 ? value : undefined);
 
-export const buildKde = async ({ topics, countries, withCountry, sitelinks, buildingInfo, placeContinent, KIND_OF_TYPE, today }) => {
+export const buildKde = async ({ photoOf, topics, countries, withCountry, sitelinks, buildingInfo, placeContinent, KIND_OF_TYPE, today }) => {
     const usable = (item) => !item.x;
     const zemepis = topics.zemepis.items.filter(usable);
     const rows = [];
@@ -26,7 +26,8 @@ export const buildKde = async ({ topics, countries, withCountry, sitelinks, buil
         let ct;
         if (kind === 'stat') ct = AMBIGUOUS_STATES.has(item.q) || !countries[item.q] ? undefined : (TWO_CONTINENTS[item.q] || countries[item.q].continent);
         else ct = placeContinent(item) || undefined;
-        rows.push({ q: item.q, n: item.n, k: kind, la: round(item.la, 3), lo: round(item.lo, 3), co, ct, known: Boolean(item.k), sl: sitelinks.get(item.q) || 0, ...extra });
+        const photo = photoOf(item);
+        rows.push({ q: item.q, n: item.n, k: kind, la: round(item.la, 3), lo: round(item.lo, 3), co, ct, known: Boolean(item.k), sl: sitelinks.get(item.q) || 0, ...(photo ? { im: photo[0], ih: photo[1] } : {}), ...extra });
     };
     for (const item of zemepis.filter(i => i.c === 'stat')) push(item, 'stat', { p: num(item.f.pop), a: num(item.f.area), cap: item.f.cap });
     for (const item of zemepis.filter(i => i.c === 'mesto')) {

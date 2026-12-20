@@ -199,7 +199,9 @@
             (order[kind] || []).forEach((id, i) => { if (Array.isArray(list) && list[i] !== null && list[i] !== undefined && QUESTIONS[id]) a[id] = list[i]; });
             return a;
         };
-        const items = rows.filter(row => Array.isArray(row) && KINDS[row[2]]).map(([q, n, kind, tier, list]) => ({ q, n, kind, tier, a: unpack(kind, list), group: KINDS[kind].group }));
+        const items = rows.filter(row => Array.isArray(row) && KINDS[row[2]]).map(([q, n, kind, tier, list, photo]) => ({
+            q, n, kind, tier, a: unpack(kind, list), group: KINDS[kind].group, ...(Array.isArray(photo) && photo.length === 2 ? { im: photo[0], ih: photo[1] } : {})
+        }));
         const byQ = new Map(items.map(item => [item.q, item]));
         const index = H.buildIndex(items.map(item => ({ q: item.q, n: item.n, label: KINDS[item.kind].label, rank: item.tier })));
         return { items, byQ, index };

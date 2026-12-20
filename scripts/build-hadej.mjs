@@ -12,6 +12,9 @@ import { buildKde } from './lib/hadej-kde-data.mjs';
 
 const require = createRequire(import.meta.url);
 const Co = require('../hadej-co.js');
+const core = require('../quiz-core.js');
+// Fotka z Wikimedia Commons do výsledku (spis s fotkou), jen skutečné fotky
+const photoOf = (item) => (item.im && item.ih && core.isRealPhoto(item.im) ? [item.im, item.ih] : null);
 const read = (topic) => JSON.parse(readFileSync(new URL(`../data/${topic}.json`, import.meta.url), 'utf8'));
 const countries = JSON.parse(readFileSync(new URL('../data/countries.json', import.meta.url), 'utf8')).countries;
 const lands = continentByName(countries);
@@ -468,7 +471,7 @@ for (const { item, kind, a } of candidates) {
     const missing = [...Co.GENERAL_REQUIRED, ...def.req].filter(qid => !(qid in answers));
     if (missing.length) { skip(`${kind}: chybí ${missing.join(', ')}`); continue; }
     if (def.qs.filter(qid => qid in answers).length < Co.MIN_KIND_QUESTIONS) { skip(`${kind}: málo otázek druhu`); continue; }
-    pool.push({ q: item.q, n: item.n, kind, known: Boolean(item.k), sl: sitelinks.get(item.q) || 0, a: answers });
+    pool.push({ q: item.q, n: item.n, kind, known: Boolean(item.k), sl: sitelinks.get(item.q) || 0, a: answers, photo: photoOf(item) });
 }
 // Stejné jméno u dvou věcí (Paříž město a film) zůstane jen u slavnější, ať tip není dvojznačný
 pool.sort((x, y) => y.sl - x.sl);
@@ -485,13 +488,13 @@ for (const group of Co.GROUPS) {
     const inGroup = unique.filter(entry => Co.KINDS[entry.kind].group === group.id);
     const known = inGroup.filter(entry => entry.known);
     const easyCount = Math.ceil(known.length * 0.45);
-    known.forEach((entry, index) => rows.push([entry.q, entry.n, entry.kind, index < easyCount ? 1 : 2, entry.a]));
-    inGroup.filter(entry => !entry.known).slice(0, Math.max(known.length, 120)).forEach(entry => rows.push([entry.q, entry.n, entry.kind, 3, entry.a]));
+    known.forEach((entry, index) => rows.push([entry.q, entry.n, entry.kind, index < easyCount ? 1 : 2, entry.a, entry.photo]));
+    inGroup.filter(entry => !entry.known).slice(0, Math.max(known.length, 120)).forEach(entry => rows.push([entry.q, entry.n, entry.kind, 3, entry.a, entry.photo]));
 }
 rows.sort((x, y) => x[0].localeCompare(y[0]));
 // Úsporný zápis: u každého druhu pořadí otázek, odpovědi v řádku jako pole (null = otázka se u věci nenabízí)
 const order = Object.fromEntries(Object.entries(Co.KINDS).map(([kind, def]) => [kind, [...Co.GENERAL, ...def.qs]]));
-const packed = rows.map(([q, n, kind, tier, a]) => [q, n, kind, tier, order[kind].map(qid => (qid in a ? a[qid] : null))]);
+const packed = rows.map(([q, n, kind, tier, a, photo]) => [q, n, kind, tier, order[kind].map(qid => (qid in a ? a[qid] : null)), ...(photo ? [photo] : [])]);
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(new URL('../data/hadej-co.json', import.meta.url), JSON.stringify({ generated: today, qs: order, items: packed }));
 const byGroup = Object.fromEntries(Co.GROUPS.map(group => [group.id, [1, 2, 3].map(tier => rows.filter(row => Co.KINDS[row[2]].group === group.id && row[3] === tier).length).join('/')]));
@@ -499,4 +502,4 @@ console.log(`Hádej, co jsem: ${rows.length} věcí (Lehká/Střední/Těžká p
 console.log('Vynechané:', Object.entries(skipped).sort((x, y) => y[1] - x[1]).slice(0, 40));
 
 // --- Hádej, kde jsem ---
-await buildKde({ topics, countries, withCountry, sitelinks, buildingInfo, placeContinent, KIND_OF_TYPE, firstLetter, today });
+await buildKde({ photoOf, topics, countries, withCountry, sitelinks, buildingInfo, placeContinent, KIND_OF_TYPE, firstLetter, today });
