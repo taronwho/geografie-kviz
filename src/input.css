@@ -582,6 +582,40 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes modeHeartLost { 0% { scale: 1.35; opacity: 1; } 60% { scale: 0.8; } 100% { scale: 1; opacity: 1; } }
 @keyframes modeUrgent { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
+/* Odpověď a oslava (app.js, docs/sovicka/66-pohyb-otazky.md): okamžik odpovědi v běžné otázce, Bossovi, Bleskovce a Přežití (zvolená
+   správná možnost nadskočí, zvolená špatná se zatřese, správná se po chybě rozsvítí, značka fajfky nebo křížku vyskočí), verdikt výsledku
+   (sova vyskočí, štítky bodů o 120 ms později, u chyby se sova skloní a rámeček Správná odpověď jednou zazáří), příchod nové otázky zprava,
+   právě odemčená nápověda a karta oslavy shora s razítkem symbolu odznaku. Animují se jen scale, translate, rotate, opacity a filter,
+   rozměry se nemění. Při „omezit pohyb“ je hned konečný stav (zůstanou jen barvy). */
+.ans-done { transition: transform 80ms ease, border-bottom-width 80ms ease, box-shadow 80ms ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.2s ease; }
+/* Nová otázka posunutá zprava nesmí na chvíli přidat vodorovný posuvník. Pohyby bez výplně po konci (bez „both“), kde není zpoždění:
+   posun, který by zůstal na obalu obrazovky, by z něj udělal rámec pro prvky s position: fixed */
+#app-content:has(> .q-in) { overflow-x: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+    .ans-hop { animation: ansHop 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    .ans-shake { animation: chainShake 0.42s ease-in-out; }
+    .ans-lit { animation: ansLit 0.55s ease-out 0.15s both; }
+    .ans-mark { animation: modePop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) 0.06s both; }
+    .verdict-hit .verdict-owl { animation: modePop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
+    .verdict-hit :is([data-xp-chip], [data-score-total]) { animation: modePop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) 0.12s both; }
+    .verdict-miss .verdict-owl { transform-origin: 50% 90%; animation: verdictBow 0.7s ease-in-out; }
+    .verdict-miss [data-correct-answer] { animation: verdictGlow 1s ease-out 0.15s both; }
+    .res-in { animation: tabIn 0.2s ease-out; }
+    .q-in { animation: qIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .hint-dot-new { animation: modePop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+    .hint-new { animation: hintNew 0.9s ease-out; }
+    .cele-in { animation: celeIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+    .cele-stamp { animation: sealStamp 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) 0.15s both; }
+    .cele-stamp::after { content: ''; position: absolute; inset: -0.25rem; border-radius: 9999px; border: 3px solid #e8ae38; animation: sealRing 0.7s ease-out 0.55s both; pointer-events: none; }
+}
+@keyframes ansHop { 0% { translate: 0 0; scale: 1; } 40% { translate: 0 -4px; scale: 1.05; } 75% { translate: 0 1px; scale: 0.99; } 100% { translate: 0 0; scale: 1; } }
+@keyframes ansLit { 0%, 100% { filter: none; } 40% { filter: brightness(1.12) drop-shadow(0 0 0.45rem rgb(16 185 129 / 0.7)); } }
+@keyframes verdictBow { 0%, 100% { rotate: 0deg; translate: 0 0; } 35% { rotate: -9deg; translate: 0 3px; } 70% { rotate: -6deg; translate: 0 2px; } }
+@keyframes verdictGlow { 0%, 100% { filter: none; } 35% { filter: drop-shadow(0 0 0.5rem rgb(16 185 129 / 0.75)); } }
+@keyframes qIn { from { opacity: 0; translate: 12px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes hintNew { 0%, 100% { scale: 1; filter: none; } 30% { scale: 1.08; filter: brightness(1.1) drop-shadow(0 0 0.35rem rgb(239 197 92 / 0.95)); } }
+@keyframes celeIn { from { opacity: 0; translate: 0 -1.25rem; } to { opacity: 1; translate: 0 0; } }
+
 /* Zlatá pečeť okruhu (obor.js sealHtml, app.js Učení): při prvním udělení dopadne jako razítko, pak jednou zazáří a kolem se rozejde kruh.
    Vlastnosti scale a rotate (ne transform); při „omezit pohyb“ pečeť rovnou stojí na místě */
 @media (prefers-reduced-motion: no-preference) {
