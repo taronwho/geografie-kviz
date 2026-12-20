@@ -4648,8 +4648,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-hint-no { display: flex; flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.05rem; align-items: center; justify-content: center; border-radius: 999px; background-image: linear-gradient(180deg, #ffe08a, #e8ae38); font-size: 11px; font-weight: 900; color: #5b3208; box-shadow: 0 1px 1px rgb(60 30 10 / 0.3); }
 .hadej-hint-locked { align-items: center; background: transparent; color: #686a6e; font-size: 12.5px; box-shadow: none; border: 1.5px dashed rgb(201 198 192); }
 /* Otázky: krátké štítky (Co jsi zač? zlatě, otázky k druhu zlatavě) */
-.hadej-questions { max-height: 8.75rem; padding: 1px; }
-@media (max-height: 770px) { .hadej-questions { max-height: 6.9rem; } }
+.hadej-questions { max-height: 10.25rem; padding: 1px; }
+.hadej-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); }
+.hadej-kind { display: inline-block; }
+.hadej-clues { min-height: 4.5rem; }
 .hadej-chip { display: inline-flex; min-height: 2.25rem; align-items: center; gap: 0.25rem; border-radius: 999px; background: #fff; padding: 0 0.8rem; font-size: 13px; font-weight: 800; line-height: 1.1; color: #41454a; box-shadow: 0 0 0 1px rgb(201 198 192), 0 2px 0 rgb(201 198 192); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .hadej-chip:active { transform: translateY(2px); box-shadow: 0 0 0 1px rgb(201 198 192); }
 .hadej-chip:focus-visible { outline: 2.5px solid #e8ae38; outline-offset: 1px; }
@@ -4678,7 +4680,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-photo { position: absolute; left: 0.3rem; right: 0.3rem; top: 0.3rem; bottom: 1rem; width: calc(100% - 0.6rem); height: calc(100% - 1.3rem); object-fit: cover; border-radius: 1px; opacity: 0; transition: opacity 0.35s ease-out; }
 .hadej-photo.hadej-loaded { opacity: 1; }
 .hadej-stamp { position: absolute; z-index: 2; display: inline-block; border: 2.5px solid currentColor; border-radius: 0.4rem; padding: 0.05rem 0.5rem; font-size: 13px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; background-color: rgb(255 255 255 / 0.3); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35); opacity: 0.9; pointer-events: none; }
-.hadej-case .hadej-stamp { right: -0.25rem; bottom: -0.35rem; transform: rotate(-9deg); }
+.hadej-case-text { padding-bottom: 1.6rem; }
+.hadej-case .hadej-stamp { right: 0; bottom: -0.15rem; transform: rotate(-7deg); }
 .hadej-stamp-ok { color: #047857; }
 .hadej-stamp-no { color: #be123c; }
 .hadej-case .hadej-sparks, .hadej-postcard .hadej-sparks { left: 70%; top: 55%; }

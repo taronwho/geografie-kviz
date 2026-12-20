@@ -74,7 +74,7 @@
     const lastDirection = (list) => [...list].reverse().find(entry => entry.side) || null;
     const playHtml = (round, list, ui) => `
         <div data-hadej="play" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
-            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Tipy: ${Kde.guessesText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: `<p class="text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">Nápověda ${Kde.shownHints(round)} z ${round.hints.length}</p>` })}
+            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Tipy: ${Kde.guessesText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: `nápověda ${Kde.shownHints(round)} z ${round.hints.length}` })}
             <div class="flex shrink-0 items-stretch gap-2.5">
                 ${compassHtml(lastDirection(list))}
                 ${lastCardHtml(round, list)}
@@ -100,7 +100,7 @@
                 ${U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 500, alt: round.item.n })}
             </div>
             <div class="hadej-postcard-text">
-                <p class="text-[10.5px] font-bold uppercase tracking-wider text-gold-900/70">Pozdrav z místa</p>
+                <p class="text-[10.5px] font-bold uppercase tracking-wider text-gold-900/70">Pozdrav</p>
                 <h3 data-hadej-answer class="wrap-anywhere text-[17px] font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
                 <p class="text-[11.5px] font-bold leading-tight text-gold-900">${esc(labelOf(round.item, ui.data))}</p>
             </div>

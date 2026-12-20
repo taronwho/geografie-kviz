@@ -30,14 +30,14 @@
     const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
     const toneOf = (answer) => (/^Ano\b/.test(answer) ? 'yes' : /^Ne\b/.test(answer) ? 'no' : 'word');
-    const TONE_ICON = { yes: 'check', no: 'x', word: 'message-circle', miss: 'x' };
+    const TONE_ICON = { yes: 'check', no: 'x', word: 'quote', miss: 'x' };
 
     const GAME = {
         id: ID, title: 'Hádej, co jsem', lead: 'Mudrlant si myslí věc. Ptej se a uhodni ji.', art: Co.ART, hero: 'detektiv', heroClass: 'hadej-hero-co',
         loadingArt: 'spis', guessIcon: 'search', levels: Co.LEVELS, xp: Co.XP, unit: (n) => Co.pointsText(n),
         dailyNote: 'Věc dne z celého světa', levelNotes: { easy: 'slavné věci', medium: 'známé věci', hard: 'méně známé' },
         rules: [
-            ['message-circle-question', 'Ptej se z nabídky. Každá otázka stojí bod, špatný tip taky.'],
+            ['circle-help', 'Ptej se z nabídky. Každá otázka stojí bod, špatný tip taky.'],
             ['search', 'Co jsi zač? prozradí druh věci a odemkne otázky k němu.'],
             ['trophy', `Méně bodů vyhrává, při shodě rychlejší čas. Do ${Co.BONUS_POINTS} bodů XP navíc.`]
         ]
@@ -46,8 +46,8 @@
     // --- HTML ---
     const counterHtml = (round) => `<i data-lucide="search" class="h-4 w-4"></i><b data-hadej-points>${round.points}</b>`;
     const kindLine = (round) => (round.revealed
-        ? `<p data-hadej-kind class="hadej-kind text-[12.5px] font-bold leading-tight text-gold-800 dark:text-gold-200">Jsem ${esc(Co.KINDS[round.item.kind].label)}</p>`
-        : '<p class="text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">Okruh je tajný</p>');
+        ? `<span data-hadej-kind class="hadej-kind font-bold text-gold-800 dark:text-gold-200">Jsem ${esc(Co.KINDS[round.item.kind].label)}</span>`
+        : 'okruh je tajný');
     // Karta s poslední odpovědí (otázka, odpověď; po špatném tipu tip a Ne)
     const lastCardHtml = (round, list, { fresh = false } = {}) => {
         const last = list[list.length - 1];
@@ -116,7 +116,7 @@
                 <img src="${U.ICONS}spis.webp" alt="" class="hadej-polaroid-art" draggable="false">
                 ${U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 330, alt: round.item.n })}
             </div>
-            <div class="relative min-w-0 flex-1">
+            <div class="hadej-case-text relative min-w-0 flex-1">
                 <p class="text-[11px] font-black uppercase tracking-wider text-gold-900/70">Spis uzavřen</p>
                 <h3 data-hadej-answer class="wrap-anywhere text-xl font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
                 <p class="text-[12.5px] font-bold leading-tight text-gold-900">${esc(Co.KINDS[round.item.kind].label)}</p>
@@ -207,6 +207,7 @@
             if (!wrap) return;
             guessUi = null;
             if (view === 'play') {
+                U.watchMore(wrap.querySelector('[data-hadej-questions]'));
                 guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
                     getIndex: () => (data ? data.index : []),
                     skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),

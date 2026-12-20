@@ -105,8 +105,8 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await nav.dnesGame(tab, 'hadej-co');
         await tab.waitForSelector('[data-hadej="play"][data-hadej-game="hadej-co"]');
         assert.equal(await tab.$('[data-hadej="intro"]'), null, 'z Dnes rovnou hádanka');
-        assert.match(await tab.textContent('[data-hadej="play"] h2'), /hádanka dne/);
-        assert.match(await tab.textContent('[data-hadej="play"]'), /Okruh je tajný/);
+        assert.match(await tab.textContent('[data-hadej-tag]'), /hádanka dne/);
+        assert.match(await tab.textContent('[data-hadej-tag]'), /okruh je tajný/);
         assert.ok(await tab.$('[data-q="zaco"]'), 'Co jsi zač? v nabídce');
         assert.equal(await tab.$('.hadej-chip-kind'), null, 'otázky k druhu až po Co jsi zač?');
         assert.ok(!(await tab.isVisible('#app-nav')), 'při hře spodní lišta není');
@@ -212,7 +212,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.equal(await tab.getAttribute('[data-level="hard"]', 'aria-pressed'), 'true');
         await tab.click('[data-hadej="intro"] [data-action="hadej-co-start"]');
         await tab.waitForSelector('[data-hadej="play"]');
-        assert.match(await tab.textContent('[data-hadej="play"] h2'), /Těžká/);
+        assert.match(await tab.textContent('[data-hadej-tag]'), /Těžká/);
         await giveUp(tab, 'hadej-co');
         assert.match(await tab.textContent('[data-hadej="done"]'), /Nevyřešeno/);
         assert.match(await tab.textContent('[data-hadej="done"]'), /\+2 XP/);
@@ -269,7 +269,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await tab.waitForSelector('[data-hadej="done"]');
         const doneText = await tab.textContent('[data-hadej="done"]');
         assert.match(doneText, /Nalezeno/);
-        assert.match(doneText, /Pozdrav z místa/);
+        assert.match(doneText, /Pozdrav/);
         assert.equal((await tab.textContent('[data-hadej-answer]')).trim(), secret.n);
         assert.equal(await tab.$$eval('[data-hadej="done"] [data-hadej-hints] .hadej-hint', list => list.length), round.hints.length, 've výsledku všechny nápovědy');
         const state = await storage(tab, 'mudrlant.hadej-kde');
@@ -290,7 +290,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await tab.click('[data-action="hadej-kde-level"][data-level="easy"]');
         await tab.click('[data-hadej="intro"] [data-action="hadej-kde-start"]');
         await tab.waitForSelector('[data-hadej="play"]');
-        assert.match(await tab.textContent('[data-hadej="play"] h2'), /Lehká/);
+        assert.match(await tab.textContent('[data-hadej-tag]'), /Lehká/);
         await giveUp(tab, 'hadej-kde');
         assert.match(await tab.textContent('[data-hadej="done"]'), /Nenalezeno/);
         await assertFits(tab, 'vzdaná pohlednice');
@@ -322,9 +322,12 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             await giveUp(tab, 'hadej-co');
             await assertFits(tab, `výsledek Co jsem ${label}`);
             await shot(tab, `co-vysledek-${label}`);
-            // Kde jsem: hádanka dne se třemi tipy a vyřešením
+            // Zpět z výsledku vede do úvodu hry (hra začala z úvodu), z úvodu na záložku
+            await tab.click('#btn-home');
+            await tab.waitForSelector('[data-hadej="intro"]');
             await tab.click('#btn-home');
             await nav.waitForHome(tab);
+            // Kde jsem: hádanka dne se třemi tipy a vyřešením
             await nav.go(tab, 'hrat');
             await tab.click('#mode-tiles [data-action="hadej-kde-open"]');
             await tab.waitForSelector('[data-hadej="intro"]');

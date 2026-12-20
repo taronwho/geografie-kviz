@@ -78,20 +78,26 @@
             <button type="button" data-action="${game.id}-intro" class="btn-3d rounded-2xl px-6 py-3 font-bold text-white ${ui.style.button}">Zpět na výběr</button>
         </div>`;
 
-    // Hlavička hry: název, štítek režimu (hra dne, archiv, obtížnost), počítadlo bodů a Vzdát
+    // Hlavička hry: název, pod ním štítek režimu (hra dne, archiv, obtížnost) a stav hry (extra), počítadlo bodů a Vzdát
     const headHtml = (game, round, { counter, counterLabel, giveUp = false, confirm = false, extra = '' }) => {
-        const tag = round.archive ? `<span data-archiv-day class="text-[12px] font-bold text-sky-700 dark:text-sky-300">archiv ${dayLabel(round.day)}</span>`
-            : round.mode === 'daily' ? '<span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">hádanka dne</span>'
-                : `<span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${esc(game.levels[round.level].title)}</span>`;
+        const tag = round.archive ? `<span data-archiv-day class="font-bold text-sky-700 dark:text-sky-300">archiv ${dayLabel(round.day)}</span>`
+            : round.mode === 'daily' ? 'hádanka dne' : esc(game.levels[round.level].title);
         return `
         <div class="flex shrink-0 items-center gap-2">
             <div class="min-w-0 flex-1">
-                <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${esc(game.title)} ${tag}</h2>
-                ${extra}
+                <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${esc(game.title)}</h2>
+                <p data-hadej-tag class="text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${tag}${extra ? ` · ${extra}` : ''}</p>
             </div>
             <span data-hadej-counter aria-label="${esc(counterLabel)}" class="hadej-counter flex h-9 shrink-0 items-center gap-1 rounded-full bg-gold-100 px-2.5 text-[15px] font-black text-gold-900 ring-1 ring-gold-300 dark:bg-gold-900/50 dark:text-gold-100 dark:ring-gold-700">${counter}</span>
             ${giveUp ? `<button type="button" data-action="${game.id}-giveup" aria-label="${confirm ? 'Opravdu vzdát? Klepni znovu' : 'Vzdát hádanku'}" class="flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-bold ${confirm ? 'bg-rose-600 text-white' : 'text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600'}"><i data-lucide="flag" class="h-4 w-4"></i> ${confirm ? 'Opravdu?' : 'Vzdát'}</button>` : ''}
         </div>`;
+    };
+    // Nabídka s posouváním: dokud je pod okrajem další obsah, spodek se ztratí do průhledna (třída hadej-more)
+    const watchMore = (el) => {
+        if (!el) return;
+        const check = () => el.classList.toggle('hadej-more', el.scrollHeight - el.clientHeight - el.scrollTop > 4);
+        check();
+        el.addEventListener('scroll', check, { passive: true });
     };
 
     // --- Tip s našeptávačem ---
@@ -258,5 +264,5 @@
         };
     };
 
-    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, guessBarHtml, suggestItemsHtml, attachGuess, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
+    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, guessBarHtml, suggestItemsHtml, attachGuess, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
 });

@@ -62,7 +62,7 @@ test('Hádej, co jsem: nabídka otázek, karta s poslední odpovědí, zápis st
     let list = Co.history(round, coData);
     let html = CoUi.playHtml(round, list, ui());
     clean(html, 'začátek');
-    assert.match(html, /Okruh je tajný/);
+    assert.match(html, /data-hadej-tag[^>]*>hádanka dne · okruh je tajný</);
     assert.match(html, /hadej-chip hadej-chip-zaco/);
     assert.doesNotMatch(html, /hadej-chip-kind/, 'otázky k druhu až po Co jsi zač?');
     assert.match(html, /hadej-clues-empty/);
@@ -138,7 +138,7 @@ test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od t
     assert.match(html, /Čti nápovědy a tipni si místo\./);
     assert.equal((html.match(/class="hadej-hint"/g) || []).length, Kde.START_HINTS);
     assert.match(html, /hadej-hint-locked/);
-    assert.match(html, new RegExp(`Nápověda ${Kde.START_HINTS} z ${round.hints.length}`));
+    assert.match(html, new RegExp(`hádanka dne · nápověda ${Kde.START_HINTS} z ${round.hints.length}`));
     for (const letter of ['s', 'v', 'j', 'z']) assert.match(html, new RegExp(`hadej-at-${letter}`));
     // Tři špatné tipy daleko od místa (města z jiného konce světa)
     const far = kdeData.cities.filter(city => city.q !== round.item.q && H.num(city.la) !== null).slice(0, 400)
@@ -166,7 +166,7 @@ test('Hádej, kde jsem: pohlednice s fotkou, razítko, všechny nápovědy, arch
     clean(html, 'výsledek');
     assert.match(html, /hadej-postcard hadej-postcard-in/);
     assert.match(html, />Nalezeno</);
-    assert.match(html, /Pozdrav z místa/);
+    assert.match(html, />Pozdrav</);
     assert.match(html, /hadej-stamp-in/);
     assert.equal((html.match(/<li class="hadej-hint/g) || []).length, round.hints.length, 've výsledku všechny nápovědy');
     assert.doesNotMatch(html, /hadej-hint-locked/);
@@ -203,6 +203,12 @@ test('Obrázky, precache a vzhled: každý obrázek hry existuje a je v sw.js, t
     const MARKS = new Set(['hadej-hero-co', 'hadej-guess', 'hadej-tone-start']);
     const missing = [...classesOf(html)].filter(name => !MARKS.has(name) && !new RegExp(`\\.${name}(?![\\w-])`).test(css));
     assert.deepEqual(missing, []);
+    // Ikony Lucide z HTML (i pravidla v úvodu obou her a značky stop) jsou v icons.js
+    const icons = read('icons.js');
+    const used = new Set([...html.matchAll(/data-lucide="([a-z0-9-]+)"/g)].map(m => m[1]));
+    U.introHtml(KdeUi.GAME, Kde.parse(null), ui()).replace(/data-lucide="([a-z0-9-]+)"/g, (m, name) => used.add(name));
+    for (const tone of ['Ano.', 'Ne.', 'Asie']) used.add(CoUi.cluesHtml([{ type: 'q', question: 'x', answer: tone }]).match(/data-lucide="([a-z0-9-]+)"/)[1]);
+    assert.deepEqual([...used].filter(name => !icons.includes(`"${name}":`)), []);
 });
 
 test('Pomocníci: popisek dne, počítadlo bez prohlížeče nic nedělá, data se po chybě načtou znovu', async () => {
