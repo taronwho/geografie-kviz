@@ -79,9 +79,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      # Bez serveru by se SQL testy jen přeskočily
-      - name: PostgreSQL je dostupný
-        run: psql -h localhost -U postgres -d postgres -Atc 'select version()'
+      # Bez serveru by se SQL testy jen přeskočily. Role Supabase jsou společné celému serveru: testy je zakládají samy („když není,
+      # založ“), ale souběžné soubory se pak předbíhají a jeden spadne na „role already exists“. Proto se založí předem.
+      - name: PostgreSQL je dostupný, role anon a authenticated
+        run: |
+          psql -h localhost -U postgres -d postgres -Atc 'select version()'
+          psql -h localhost -U postgres -d postgres -c 'create role anon nologin' -c 'create role authenticated nologin'
       - name: SQL testy
         run: node --test tests/sql-*.test.js
 
