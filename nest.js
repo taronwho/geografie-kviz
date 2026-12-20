@@ -86,6 +86,15 @@
         pustovka: { name: 'Kalous pustovka', short: 'Pustovka', tier: 'bezne', fact: 'Sova otevřené krajiny s černě „nalíčenýma“ očima. Loví i ve dne nízkým letem nad loukami.' },
         vyrecek: { name: 'Výreček malý', short: 'Výreček', tier: 'bezne', fact: 'Drobná sova zbarvená jako kůra stromu. Ozývá se tichým pískavým „tjú“ a na zimu odlétá do Afriky.' },
         kulisek: { name: 'Kulíšek nejmenší', short: 'Kulíšek', tier: 'bezne', fact: 'Nejmenší evropská sova, velká asi jako vrabec. Žije v horských jehličnatých lesích.' },
+        // Běžní ptáci z běžných vajec (docs/SOVICKA.md oddíl 61, obrázky docs/OBRAZKY.md oddíl 78, Gemini, 20. 12. 2026): skuteční ptáci,
+        // kteří nejsou sovy (bird), s pohádkovými barvami jako vzácní ptáci (paint). Dělí se o běžné vejce se sovami, šance na vzácné
+        // a super vzácné vejce se nemění.
+        sykora: { paint: true, name: 'Sýkora koňadra', short: 'Sýkora', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Naše nejhojnější sýkora s černou hlavou, bílými tvářemi a žlutým bříškem. Na jaře se ozývá zvonivým „ci-ci-be“. Hnízdí v dutinách stromů i v budkách a v zimě ráda chodí na krmítko.' },
+        kos: { paint: true, name: 'Kos černý', short: 'Kos', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Sameček je celý černý se žlutooranžovým zobákem a kroužkem kolem oka, samička je hnědá. Kosi dřív žili jen v lesích, dnes zpívají na střechách a anténách ve městech a na trávníku hledají žížaly.' },
+        vrabec: { paint: true, name: 'Vrabec domácí', short: 'Vrabec', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Žije skoro všude, kde bydlí lidé, a hnízdí ve škvírách pod střechami. Sameček má šedé temeno a černou náprsenku, samička je nenápadně hnědá. Vrabci se rádi koupou v prachu.' },
+        cap: { paint: true, name: 'Čáp bílý', short: 'Čáp', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Na zimu odlétá až do Afriky a na jaře se vrací do svého hnízda na komíně nebo na sloupu. Hnízdo každý rok přistavuje, takže staré hnízdo může vážit i stovky kilogramů. Dospělý čáp skoro nemá hlas, místo zpěvu klape zobákem.' },
+        vlastovka: { paint: true, name: 'Vlaštovka obecná', short: 'Vlaštovka', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Má dlouhý vidličkovitý ocas a rezavé hrdlo. Hnízdo si lepí z bláta uvnitř stájí a chlévů, hmyz loví jen v letu a na zimu odlétá do Afriky.' },
+        kachna: { paint: true, name: 'Kachna divoká', short: 'Kachna', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Nejběžnější divoká kachna. Kačer má lesklou zelenou hlavu a bílý obojek, samička je hnědě kropenatá. Peří si maže tukem ze žlázy u ocasu, a proto jí voda steče po zádech.' },
         rousny: { name: 'Sýc rousný', short: 'Sýc rousný', tier: 'vzacne', fact: 'Má překvapený výraz a nohy porostlé peřím až po drápky. Hnízdí v dutinách po datlech.' },
         belavy: { name: 'Puštík bělavý', short: 'Puštík bělavý', tier: 'vzacne', fact: 'Velký světlý puštík severských lesů. U hnízda dokáže být velmi odvážný.' },
         krahujova: { name: 'Sovice krahujová', short: 'Sovice krahujová', tier: 'vzacne', fact: 'Dlouhým ocasem a pruhovanou hrudí připomíná jestřába. Loví i za bílého dne.' },
@@ -458,7 +467,13 @@
         tukan: 'Skutečný tukan je černobílý s obřím oranžovým zobákem.',
         plamenak: 'Skutečný plameňák je růžový z potravy a jeho mláďata jsou šedá.',
         chameleon: 'Skutečný chameleon pardálí je tyrkysově zelený s oranžovočervenými pruhy a barvu mění podle nálady pomocí drobných krystalků v kůži.',
-        jesterka: 'Skutečná ještěrka obecná má u samečka jasně zelené boky, u samičky hnědé a na zádech hnědý pruh se světlými čárkami.'
+        jesterka: 'Skutečná ještěrka obecná má u samečka jasně zelené boky, u samičky hnědé a na zádech hnědý pruh se světlými čárkami.',
+        sykora: 'Skutečná sýkora koňadra má černou hlavu, bílé tváře, olivově zelená záda a žluté bříško s černým proužkem.',
+        kos: 'Skutečný kos je u samečka celý černý se žlutooranžovým zobákem, samička je hnědá.',
+        vrabec: 'Skutečný vrabec domácí je hnědý a šedý a sameček má černou náprsenku.',
+        cap: 'Skutečný čáp bílý je bílý s černými letkami a má červený zobák i nohy.',
+        vlastovka: 'Skutečná vlaštovka je nahoře tmavě modrá s kovovým leskem, má rezavé hrdlo a světlé bříško.',
+        kachna: 'Skutečný kačer kachny divoké má lesklou zelenou hlavu a bílý obojek, samička je hnědě kropenatá.'
     };
     // Mudrlant k pamlsku, který ptákovi postrčí pohádkovou barvu (poctivě, jak je to ve skutečnosti)
     const PAINT_TREAT_FACT = 'Ve skutečnosti barvu peří tomuhle ptákovi určují geny a stavba pírek a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.';
@@ -522,6 +537,19 @@
         'chameleon|mesicni': 'Měsíční chameleon je vymyšlený, jen ve hře. Skutečný chameleon pardálí je pestrý a ve spánku přirozeně bledne do jemných odstínů.',
         'jesterka|puvodni': 'Ještěrky obecné nemají v přírodě pohádkové barvy. Sameček je ale na jaře mnohem zelenější než po zbytek roku a samička bývá hnědá.',
         'jesterka|mesicni': 'Měsíční ještěrka je vymyšlená, jen ve hře. Skutečná ještěrka obecná má zelené nebo hnědé zbarvení, aby se mohla skrýt v trávě.',
+        // Oddíl 61: běžní ptáci barevné formy nemají
+        'sykora|puvodni': 'Sýkory koňadry barevné formy nemají. Sameček má ale černý proužek na bříšku širší než samička.',
+        'kos|puvodni': 'Kosi barevné formy nemají. Občas se ale vylíhne kos s bílými skvrnami v peří, kterému v nich chybí barvivo.',
+        'vrabec|puvodni': 'Vrabci domácí barevné formy nemají. Sameček a samička se ale liší: sameček má černou náprsenku, samička ne.',
+        'cap|puvodni': 'Čápi bílí barevné formy nemají. Mladí čápi mají zobák tmavý a do červena se jim zbarví až s věkem.',
+        'vlastovka|puvodni': 'Vlaštovky barevné formy nemají. Samička má jen o něco kratší krajní ocasní pera než sameček.',
+        'kachna|puvodni': 'Kachny divoké barevné formy nemají. Kačer ale v létě na pár týdnů přepeří do hnědého a vypadá skoro jako samička.',
+        'sykora|mesicni': 'Měsíční sýkora je vymyšlená, jen ve hře. Skutečná sýkora koňadra má žluté bříško a černou hlavu s bílými tvářemi.',
+        'kos|mesicni': 'Měsíční kos je vymyšlený, jen ve hře. Skutečný kos je u samečka celý černý se žlutooranžovým zobákem.',
+        'vrabec|mesicni': 'Měsíční vrabec je vymyšlený, jen ve hře. Skutečný vrabec domácí je hnědý a šedý.',
+        'cap|mesicni': 'Měsíční čáp je vymyšlený, jen ve hře. Skutečný čáp bílý je bílý s černými letkami.',
+        'vlastovka|mesicni': 'Měsíční vlaštovka je vymyšlená, jen ve hře. Skutečná vlaštovka je tmavě modrá s rezavým hrdlem.',
+        'kachna|mesicni': 'Měsíční kachna je vymyšlená, jen ve hře. Skutečná kachna divoká je hnědě kropenatá, kačer má zelenou hlavu.',
         mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
     };
     // Pohádková barva ptáka ze vzácného vejce (oddíl 29): že je jen ve hře, a skutečné zbarvení
@@ -1707,6 +1735,13 @@
         lednacek: ['Tít!', 'Tít-tít!', 'Žbluňk!', 'Šup pro rybku!'],
         tukan: ['Krrrk!', 'Kvrr-kvrr!', 'Ťuk-ťuk!', 'Hrrk!'],
         plamenak: ['Ga-ga!', 'Gák!', 'Na jedné noze!', 'Čvach-čvach!'],
+        // Oddíl 61: sýkora zvoní „ci-ci-be“, kos čuká, vrabec čiliká, čáp klape zobákem, vlaštovka švitoří, kachna kváká
+        sykora: ['Ci-ci-be!', 'Cink-cink!', 'Pink!', 'Ci-ci-bé!'],
+        kos: ['Čuk-čuk!', 'Tiks!', 'Fidli-fí!', 'Žížalka!'],
+        vrabec: ['Čim-čim!', 'Čiv!', 'Šilp!', 'Čiv-čiv!'],
+        cap: ['Klap-klap!', 'Klapity-klap!', 'Na komín!', 'Žabka!'],
+        vlastovka: ['Vit-vit!', 'Švitořím!', 'Fííí!', 'Cvrlik!'],
+        kachna: ['Kvák!', 'Kvák-kvák!', 'Čvachty!', 'Šplouch!'],
         noh: ['Krííí!', 'Šup do mraků!', 'Fíí-ú!', 'Mávnu a letím!'],
         hipogryf: ['Íhahá!', 'Klap-klap!', 'Krííí!', 'Cval do oblak!'],
         // Krtník (Červená tráva): ve vodě udělá plop a je citlivý na přesný čas
@@ -2778,6 +2813,12 @@
         lednacek: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Ledňáček loví malé rybky. Rybku omráčí úderem o větev a spolkne ji vždycky hlavou napřed.' },
         tukan: { hlad: 'boruvky', nalada: 'micek-z-peri', fact: 'Tukan obrovský jí hlavně šťavnaté ovoce, občas i hmyz, vejce nebo malou ještěrku.' },
         plamenak: { hlad: 'krevetky', nalada: 'zrcatko', fact: 'Plameňák jí s hlavou dolů: zobákem cedí z vody drobné korýše a řasy. Karotenoidy z nich mu barví peří do růžova.' },
+        sykora: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Sýkora koňadra krmí mláďata hlavně housenkami. V zimě jí semínka, oříšky a lojové koule z krmítka.' },
+        kos: { hlad: 'zizalky', nalada: 'siska', fact: 'Kos hledá na trávníku žížaly: zastaví se, nakloní hlavu a pak rychle klovne do země. Na podzim mu chutnají i bobule.' },
+        vrabec: { hlad: 'seminka', nalada: 'micek-z-peri', fact: 'Vrabec domácí jí hlavně semínka a zrní, mláďata ale krmí hmyzem.' },
+        cap: { hlad: 'rybicka', nalada: 'zrcatko', fact: 'Čáp bílý loví na loukách a v mokřadech žáby, hraboše, žížaly a velký hmyz, občas i rybu.' },
+        vlastovka: { hlad: 'brouci', nalada: 'pericko-na-proutku', fact: 'Vlaštovka chytá hmyz jen v letu, nízko nad loukou nebo nad vodou. V letu se umí i napít.' },
+        kachna: { hlad: 'rasy', nalada: 'bubliny', fact: 'Kachna divoká jí vodní rostliny, semínka a drobné živočichy. Pro potravu se ponoří hlavou pod vodu a ocas jí trčí nahoru.' },
         chameleon: { hlad: 'brouci', nalada: 'siska', fact: 'Chameleon chytá brouky a cvrčky dlouhým lepkavým jazykem, který vystřelí za zlomek vteřiny a je delší než celé jeho tělo.' },
         jesterka: { hlad: 'brouci', nalada: 'siska', fact: 'Ještěrka obecná je studenokrevný plaz: ráno se nejdřív vyhřívá na sluníčku, aby se zahřála a mohla rychle lovit hmyz.' },
         dracek: { hlad: 'papricka', nalada: 'zvonecek', fact: 'Pálivost papriček dělá látka kapsaicin. Savce pálí, ale ptáci ji necítí, a tak semínka papriček roznášejí dál.' },
@@ -3254,6 +3295,12 @@
         lednacek: { name: 'Střemhlavý skok', text: 'Skočí z větve do vody a uloví mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         tukan: { name: 'Dlouhý zobák', text: 'Dlouhým zobákem dosáhne na ovoce i na konci tenkých větví. Přinese borůvkovou kuličku.', brings: 'borůvkovou kuličku', gift: { i: { boruvky: 1 } } },
         plamenak: { name: 'Cedič z laguny', text: 'Nacedí zobákem z vody krevetky: přinese krevetkovou kuličku.', brings: 'krevetkovou kuličku', gift: { i: { krevetky: 1 } } },
+        sykora: { name: 'Šikovná akrobatka', text: 'Zavěšená hlavou dolů vyzobe semínka i z tenké větvičky. Přinese semínka.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        kos: { name: 'Hledač žížal', text: 'Nakloní hlavu, zaposlouchá se a vytáhne ze země žížalky pro mládě.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
+        vrabec: { name: 'Prachová koupel', text: 'Vyhrabe si důlek v písku a vykoupe se. Přinese mláděti pískovou koupel.', brings: 'pískovou koupel', gift: { i: { 'piskova-koupel': 1 } } },
+        cap: { name: 'Lovec na louce', text: 'Vykračuje po louce a u potoka uloví mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
+        vlastovka: { name: 'Lov v letu', text: 'Nízko nad loukou nachytá v letu hmyz: přinese misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
+        kachna: { name: 'Hlavou pod vodu', text: 'Ponoří hlavu pod hladinu a vyloví mláděti řasovou kuličku.', brings: 'řasovou kuličku', gift: { i: { rasy: 1 } } },
         chameleon: { name: 'Mistr proměn', text: 'Při přechodu mezi listím a větvemi najde misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         jesterka: { name: 'Sluneční vyhřívání', text: 'Na prosluněné mezi pochytá brouky pro mládě.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
@@ -3405,7 +3452,7 @@
     const SERIAL_RE = /^[A-Z]{3}-\d{2}-[2-9A-HJ-NP-Z]{4}$/;
     const SPECIES_CODE = {
         sycek: 'SYC', pustik: 'PUS', palena: 'PAL', kalous: 'KAL', pustovka: 'PUV', vyrecek: 'VYK', kulisek: 'KUL', rousny: 'ROU', belavy: 'BEL',
-        krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA', chameleon: 'CHM', jesterka: 'JES', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
+        krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA', sykora: 'SYK', kos: 'KOS', vrabec: 'VRA', cap: 'CAP', vlastovka: 'VLA', kachna: 'KAC', chameleon: 'CHM', jesterka: 'JES', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT', beruska: 'BER', naga: 'NAG'
     };
     const serialOf = (seed, id, c) => {
@@ -3585,7 +3632,8 @@
         sycek: 'Athene noctua', pustik: 'Strix aluco', palena: 'Tyto alba', kalous: 'Asio otus', pustovka: 'Asio flammeus', vyrecek: 'Otus scops',
         kulisek: 'Glaucidium passerinum', rousny: 'Aegolius funereus', belavy: 'Strix uralensis', krahujova: 'Surnia ulula', snezna: 'Bubo scandiacus',
         bradaty: 'Strix nebulosa', vyr: 'Bubo bubo', blakiston: 'Ketupa blakistoni', trpaslici: 'Micrathene whitneyi', lednacek: 'Alcedo atthis',
-        tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', chameleon: 'Furcifer pardalis', jesterka: 'Lacerta agilis', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
+        tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', sykora: 'Parus major', kos: 'Turdus merula', vrabec: 'Passer domesticus', cap: 'Ciconia ciconia', vlastovka: 'Hirundo rustica', kachna: 'Anas platyrhynchos',
+        chameleon: 'Furcifer pardalis', jesterka: 'Lacerta agilis', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
         pterodaktyl: 'Pterodactylus antiquus', albatros: 'Diomedea exulans', slepice: 'Gallus gallus domesticus', pstros: 'Struthio camelus',
         ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula', beruska: 'Coccinella septempunctata'
     };

@@ -84,3 +84,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [75. Hnízdo – vzácný tvor ještěrka obecná přes Gemini Batch API (č. 2134–2158)](obrazky/75-jesterka.md)
 - [76. Hnízdo – super vzácný tvor beruška a Jantarové vejce (č. 2159–2184)](obrazky/76-beruska.md)
 - [77. Hnízdo – legendární tvor Nága a Nefritové vejce (č. 2187–2213)](obrazky/77-naga.md)
+- [78. Hnízdo – běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna přes Gemini (č. 2214–2387)](obrazky/78-bezni-ptaci.md)
