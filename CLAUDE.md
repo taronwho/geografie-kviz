@@ -59,6 +59,7 @@ Body obnovy:
 - `6e731bd4` (19. 12. 2026): nasazený stav před schématem 77 (legendární tvor krtník; schéma 76, PR #379, živě `mudrlant-12ed8b7`).
 - `3a29dae4` (19. 12. 2026): nasazený stav před schématem 78 (vzácný tvor chameleon pardálí; schéma 77, PR #381, živě `mudrlant-975e021`).
 - `b15725d1` (19. 12. 2026): nasazený stav před schématem 79 (vzácný tvor ještěrka obecná; schéma 78, PR #382, živě `mudrlant-54ed981`).
+- `1c1e0cd3` (20. 12. 2026): nasazený stav před schématem 81 (vzácní ptáci tukan a plameňák, šance na legendární vejce zpět na 6 %; schéma 80, PR #386, živě `mudrlant-2190068`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.

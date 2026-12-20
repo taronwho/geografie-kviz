@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 19. 12. 2026 večer. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-975e021`, PR #381), databáze ve schématu 77.
+Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (tukan a plameňák, PR do `main` z 20. 12.), databáze ve schématu 81.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -144,7 +144,7 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- **Vývojová větev** má proti `main` navíc jen zálohovací commity: opravené testy `sql-nest-upozorneni` (vejce neonemocní) a `e2e-challenge-breakdown` (měření po načtení písem), pravidla v `CLAUDE.md`, strop testu a tento soubor. Do `main` půjdou s dalším nasazením. Rozdělaný kód nikde není.
+- Nic rozpracovaného. Vývojová větev je po nasazení tukana a plameňáka (schéma 81) stejná jako `main`.
 
 ## 6. Co dál
 
