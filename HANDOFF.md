@@ -188,11 +188,13 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
      3. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
      4. **Spojka:** tři slova a jedno, které je spojí.
      5. **Skrývačka** zůstává v záloze.
-2. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.
-3. **Volitelné, jen na pokyn uživatele:**
+2. **Speciální hnízda** (přání uživatele 20. 12. 2026, připomínka 21. 12. v 9:00): vlastní hnízda pro super vzácné a legendární tvory
+   a pro tvory, kteří nejsou ptáci (chameleon, axolotl, robot, krtník, beruška, Nága a další), aby bydlení dávalo smysl. Začít dotazníkem.
+3. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.
+4. **Volitelné, jen na pokyn uživatele:**
    - druhy otázek pro víkend sport a kluby (15. 1.);
    - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno).
-4. **Odložené úpravy** v `docs/ODLOZENE.md`:
+5. **Odložené úpravy** v `docs/ODLOZENE.md`:
    - otázka Mudrlanta v Dobývání s popovým albem mezi vážnou hudbou;
    - bod o testu `e2e-conquest`. Ten 19. 12. prošel 51/51, takže je nejspíš vyřízený a jde smazat.
 
