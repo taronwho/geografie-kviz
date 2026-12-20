@@ -94,7 +94,9 @@ WINK = 'mrk'
 EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
         'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
         # dalších 16 vzácných vajec (schéma 84)
-        'vejce-protahle-kropenate', 'vejce-kulate-pruhovane', 'vejce-velke-pruhovane', 'vejce-protahle-pruhovane', 'vejce-kulate-mramorovane', 'vejce-velke-mramorovane', 'vejce-protahle-mramorovane', 'vejce-ovalne-vlnkovane', 'vejce-kulate-puntikate', 'vejce-ovalne-klikate', 'vejce-ovalne-hvezdickove', 'vejce-ovalne-kvetinove', 'vejce-ovalne-listkove', 'vejce-ovalne-kosoctverne', 'vejce-ovalne-spiralove', 'vejce-velke-srdickove']
+        'vejce-protahle-kropenate', 'vejce-kulate-pruhovane', 'vejce-velke-pruhovane', 'vejce-protahle-pruhovane', 'vejce-kulate-mramorovane', 'vejce-velke-mramorovane', 'vejce-protahle-mramorovane', 'vejce-ovalne-vlnkovane', 'vejce-kulate-puntikate', 'vejce-ovalne-klikate', 'vejce-ovalne-hvezdickove', 'vejce-ovalne-kvetinove', 'vejce-ovalne-listkove', 'vejce-ovalne-kosoctverne', 'vejce-ovalne-spiralove', 'vejce-velke-srdickove',
+        # dalších 12 ozdobných vzácných vajec (schéma 85)
+        'vejce-ovalne-krystalove', 'vejce-ovalne-mrazive', 'vejce-ovalne-perlove', 'vejce-ovalne-krajkove', 'vejce-ovalne-vitrazove', 'vejce-kulate-hvezdne', 'vejce-ovalne-pavi', 'vejce-velke-mandalove', 'vejce-ovalne-girlandove', 'vejce-ovalne-vejirove', 'vejce-protahle-plamenove', 'vejce-kulate-mesicni']
 SHELLS = ['skorapka-spodni', 'skorapka-vicko']
 CRACKS = ['vejce-praskliny-1', 'vejce-praskliny-2', 'vejce-praskliny-3']
 # Super vzácná vejce (tematická a sváteční, nest.js SUPER_EGGS): každé vejce-*.png ve zdrojích, které není v EGGS ani v CRACKS

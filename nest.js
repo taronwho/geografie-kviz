@@ -351,7 +351,12 @@
         'protahle-kropenate': { tier: 'vzacne' }, 'kulate-pruhovane': { tier: 'vzacne' }, 'velke-pruhovane': { tier: 'vzacne' }, 'protahle-pruhovane': { tier: 'vzacne' },
         'kulate-mramorovane': { tier: 'vzacne' }, 'velke-mramorovane': { tier: 'vzacne' }, 'protahle-mramorovane': { tier: 'vzacne' }, 'ovalne-vlnkovane': { tier: 'vzacne' },
         'kulate-puntikate': { tier: 'vzacne' }, 'ovalne-klikate': { tier: 'vzacne' }, 'ovalne-hvezdickove': { tier: 'vzacne' }, 'ovalne-kvetinove': { tier: 'vzacne' },
-        'ovalne-listkove': { tier: 'vzacne' }, 'ovalne-kosoctverne': { tier: 'vzacne' }, 'ovalne-spiralove': { tier: 'vzacne' }, 'velke-srdickove': { tier: 'vzacne' }
+        'ovalne-listkove': { tier: 'vzacne' }, 'ovalne-kosoctverne': { tier: 'vzacne' }, 'ovalne-spiralove': { tier: 'vzacne' }, 'velke-srdickove': { tier: 'vzacne' },
+        // Dalších 12 ozdobných vzácných vajec (docs/sovicka/63-ozdobna-vejce.md, schéma 85): krystaly, mráz, perly, krajka, vitráž a další
+        'ovalne-krystalove': { tier: 'vzacne' }, 'ovalne-mrazive': { tier: 'vzacne' }, 'ovalne-perlove': { tier: 'vzacne' },
+        'ovalne-krajkove': { tier: 'vzacne' }, 'ovalne-vitrazove': { tier: 'vzacne' }, 'kulate-hvezdne': { tier: 'vzacne' },
+        'ovalne-pavi': { tier: 'vzacne' }, 'velke-mandalove': { tier: 'vzacne' }, 'ovalne-girlandove': { tier: 'vzacne' },
+        'ovalne-vejirove': { tier: 'vzacne' }, 'protahle-plamenove': { tier: 'vzacne' }, 'kulate-mesicni': { tier: 'vzacne' }
     };
     // Super vzácná vejce: každé má vlastní obrázek (bez přebarvení) a vždy se z něj vylíhne jeho tvor (sp, hráč ho do vylíhnutí nezná). Sváteční
     // vejce (season) jsou jen v daném období. fx = barva úlomků při líhnutí; hint = popis vejce
@@ -3685,7 +3690,9 @@
     const EGG_LOOK = { ovalne: 'Oválné', kulate: 'Kulaté', velke: 'Velké', protahle: 'Protáhlé' };
     const EGG_PATTERN = {
         kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké', vlnkovane: 'vlnkované', puntikate: 'puntíkaté', klikate: 'klikaté',
-        hvezdickove: 'hvězdičkové', kvetinove: 'květinové', listkove: 'lístkové', kosoctverne: 'kosočtverečné', spiralove: 'spirálové', srdickove: 'srdíčkové'
+        hvezdickove: 'hvězdičkové', kvetinove: 'květinové', listkove: 'lístkové', kosoctverne: 'kosočtverečné', spiralove: 'spirálové', srdickove: 'srdíčkové',
+        krystalove: 'krystalové', mrazive: 'mrazivé', perlove: 'perlové', krajkove: 'krajkové', vitrazove: 'vitrážové', hvezdne: 'hvězdné', pavi: 'pávové',
+        mandalove: 'mandalové', girlandove: 'girlandové', vejirove: 'vějířové', plamenove: 'plamenové', mesicni: 'měsíční'
     };
     // Karta vejce (oddíl 30): stejná data jako karta tvora (ať ji umí nakreslit každý styl), jen o vejci. Druh se neprozradí, dokud se
     // nevylíhne; pak karta zůstane jako památka a řekne, kdo se z vejce vylíhl.
