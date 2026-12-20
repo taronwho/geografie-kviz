@@ -985,7 +985,7 @@
     const stemSignature = (text) => text.split(' ').map(word => (isExactToken(word) || word.length <= 2 ? word : word.length <= 4 ? word.slice(0, -1) : choiceStem(word))).join(' ');
     const scopeIndexOf = (items) => {
         if (scopeIndexes.has(items)) return scopeIndexes.get(items);
-        const index = { names: new Map(), singles: new Map(), multi: new Map(), words: new Map(), forms: new Map(), list: [] };
+        const index = { names: new Map(), singles: new Map(), multi: new Map(), words: new Map(), forms: new Map(), list: [], byFirst: new Map() };
         const put = (map, key, name) => { if (!key) return; if (!map.has(key)) map.set(key, new Set()); map.get(key).add(name); };
         for (const item of items) {
             const own = normalizeAnswer(item.n);
@@ -995,6 +995,9 @@
                 if (!text) continue;
                 put(index.names, text, own);
                 index.list.push({ text, own });
+                const first = text.charAt(0);
+                if (!index.byFirst.has(first)) index.byFirst.set(first, []);
+                index.byFirst.get(first).push({ text, own });
                 if (text.includes(' ')) put(index.multi, stemSignature(text), own);
                 else if (text.length >= 4) put(index.singles, answerWordKey(text), own);
                 for (const word of text.split(' ')) if (word.length >= 4 && !isExactToken(word)) put(index.words, answerWordKey(word), own);
@@ -1017,7 +1020,7 @@
         if (!given.includes(' ') && given.length >= 4 && foreign(index.singles.get(answerWordKey(given)))) return true;
         if (given.includes(' ') && foreign(index.multi.get(stemSignature(given)))) return true;
         const compact = given.replace(/ /g, '');
-        if (index.list.some(entry => entry.own !== own && Math.abs(entry.text.length - given.length) <= 4 && entry.text.charAt(0) === compact.charAt(0) && matchesOne(given, entry.text))) return true;
+        if ((index.byFirst.get(compact.charAt(0)) || []).some(entry => entry.own !== own && Math.abs(entry.text.length - given.length) <= 4 && matchesOne(given, entry.text))) return true;
         if (form.kind === 'alias') return false;
         if (form.single && form.adjective) return foreign(index.words.get(answerWordKey(form.text)));
         return foreign(index.forms.get(form.single ? answerWordKey(form.text) : form.text));
@@ -1731,7 +1734,6 @@
         // Podmět s druhem na začátku („Vlajka Skotska, známá též jako Ondřejský kříž“): další názvy patří vlajce, ne položce
         if (!subject || subject.prefix || !subject.names.length || !subjectIsName(subject.names[0], ownNames)) return [];
         const own = normalizeAnswer(item.n);
-        const ownWords = new Set(names.flatMap(name => normalizeAnswer(stripBrackets(String(name || ''))).split(' ')).filter(Boolean));
         const multiword = stripBrackets(String(item.n || '')).trim().split(/\s+/).length >= 2;
         const splitAnd = !names.some(name => /\sa\s/u.test(String(name || '')));
         const taken = new Set([...names, ...accepted].map(normalizeAnswer));
@@ -1752,8 +1754,7 @@
             const words = alias.split(/\s+/);
             if (!text || text.replace(/ /g, '').length < 3 || alias.includes('[***]') || /\d/.test(alias) || /[„“”"()[\]]/u.test(alias)
                 || ALIAS_FOREIGN_SCRIPT.test(alias) || words.length > 6 || taken.has(text)) continue;
-            if (words.length === 1 && (/^\p{Ll}\p{L}*[ýáéí]$/u.test(alias) || /\p{Lu}.*\p{Lu}/u.test(alias) || (multiword && /^\p{Lu}/u.test(alias))
-                || [...ownWords].some(word => nameWordMatches(text, word)))) continue;
+            if (words.length === 1 && (/^\p{Ll}\p{L}*[ýáéí]$/u.test(alias) || /\p{Lu}.*\p{Lu}/u.test(alias) || (multiword && /^\p{Lu}/u.test(alias)))) continue;
             if (foreign(text)) continue;
             taken.add(text);
             result.push(alias);
