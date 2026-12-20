@@ -100,10 +100,10 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
-    // Všech 32 hotových druhů s vlastními obrázky (15 sov, ledňáček, 14 super vzácných tvorů, Vánoční hýlek a Novoroční želvička), bez křídel
-    // 6 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív Novoroční želvička před dodáním obrázků) by tu chyběl
-    // a hra by kreslila ten zástupný. Druh s ready: false (tukan a plameňák do 28. 12. 2026, docs/OBRAZKY.md oddíl 59) obrázky ještě nemá
-    // a nevylíhne se; až je dostane, smaže se ready: false a test je vyžaduje.
+    // Všech 37 druhů s vlastními obrázky (15 sov, ledňáček, tukan a plameňák, chameleon a ještěrka, 17 super vzácných tvorů včetně
+    // Vánočního hýlka a Novoroční želvičky), bez křídel 9 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív
+    // Novoroční želvička před dodáním obrázků) by tu chyběl a hra by kreslila ten zástupný. Druh s ready: false (jako tukan a plameňák
+    // do 20. 12. 2026, docs/OBRAZKY.md oddíl 59) obrázky ještě nemá a nevylíhne se; až je dostane, smaže se ready: false a test je vyžaduje.
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
@@ -284,7 +284,6 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 22 MiB: od 1. 12. 2026 legendární pták Noh a hipogryf (docs/OBRAZKY.md oddíl 56) a tři noví ptáci ze vzácných vajec, výr
     // Blakistonův, kulíšek trpasličí a ledňáček (oddíl 59, asi 1,4 MiB: 5 těl, výrazy jen s očima, mrk, křídla a masky scény na druh),
     // celkem asi 20,6 MiB. Do mezipaměti se při instalaci neukládá, hráč stahuje jen obrázky svého tvora; menší WebP by zhoršily těla tvorů.
-    // Tukan a plameňák (oddíl 59, po 28. 12. 2026) přidají asi 0,9 MiB, pak je potřeba strop znovu posoudit.
     // 23 MiB: od 14. 12. 2026 prázdná místa a šest etap stavby pro lípu i skálu (oddíl 71, asi 0,85 MiB), celkem asi 22,1 MiB
     // Krtník (oddíl 73, 19. 12. 2026, bez křídel) přidal asi 0,4 MiB, celkem asi 22,5 MiB.
     // 25 MiB: od 19. 12. 2026 (rozhodnutí správce) i pro tukana a plameňáka (asi 0,9 MiB) a další tvory. Strop hlídá jen velikost složky

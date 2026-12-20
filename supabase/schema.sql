@@ -12002,6 +12002,7 @@ language sql immutable set search_path = public as $$
                 ('snezna', 'vzacne', 70, 'sova', '[]', false, false), ('bradaty', 'vzacne', 70, 'sova', '[]', false, false),
                 ('vyr', 'vzacne', 70, 'sova', '[]', false, false), ('blakiston', 'vzacne', 70, 'malba', '[]', false, false),
                 ('trpaslici', 'vzacne', 70, 'malba', '[]', false, false), ('lednacek', 'vzacne', 70, 'malba', '[]', false, false),
+                ('tukan', 'vzacne', 70, 'malba', '[]', false, false), ('plamenak', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '[]', false, false),
@@ -15116,6 +15117,12 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- data ani funkce se nemění. Jde spustit opakovaně.
 -- ===== 77: Legendární tvor krtník — KONEC BLOKU =====
 
+-- ===== 81: Vzácní ptáci tukan obrovský a plameňák růžový (docs/sovicka/29-novi-ptaci.md) — ZAČÁTEK BLOKU =====
+-- Tukan a plameňák dostali obrázky (docs/obrazky/59-novi-ptaci.md) a líhnou se ze vzácných vajec jako ledňáček. Katalog Hnízda pro
+-- kontrolu obsahu od správce (nest_admin_catalog výš, blok 60) je zná (vzacne, malba), takže je Mudrlant může dát v dárku i vystavit
+-- na Burze. Jiná data ani funkce se nemění. Jde spustit opakovaně.
+-- ===== 81: Vzácní ptáci tukan a plameňák — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -15162,7 +15169,8 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- 78: vzácný tvor chameleon pardálí (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 79: vzácný tvor ještěrka obecná (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 80: super vzácný tvor beruška (slunéčko sedmitečné) a Jantarové vejce (jantarove) v katalogu Hnízda (nest_admin_catalog).
+-- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 80 $$;
+language sql immutable as $$ select 81 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

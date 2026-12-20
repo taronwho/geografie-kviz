@@ -626,7 +626,7 @@ test('napojení: moduly v index.html, sw.js, pages.yml a hooky v app.js; obrázk
     if (fs.existsSync(dir)) {
         const files = new Set(fs.readdirSync(dir));
         for (const id of Nest.ITEM_IDS) assert.ok(files.has(path.basename(Nest.itemArt(id))), id);
-        // Druh s ready: false (tukan, plameňák, docs/SOVICKA.md oddíl 29) obrázky zatím nemá a nevylíhne se
+        // Druh s ready: false by obrázky neměl a nevylíhl by se (od 20. 12. 2026 mají obrázky všechny druhy, i tukan a plameňák)
         for (const sp of Nest.READY_IDS) for (let p = 1; p <= 5; p++) for (const e of Nest.EXPRESSIONS) assert.ok(files.has(path.basename(Nest.owlArt(sp, p, e))), `${sp} ${p} ${e}`);
         for (const shape of Object.keys(Nest.EGG_SHAPES)) {
             // Super vzácná vejce se nepřebarvují: vlastní obrázek, maska scény a vlastní skořápky na líhnutí
@@ -739,13 +739,13 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
 });
 
 test('druhy: 15 sov, 3 další ptáci, 2 vzácní plazi (chameleon, ještěrka) a 17 super vzácných tvorů (i Vánoční hýlek, Novoroční želvička, beruška a legendární pták Noh, hipogryf a krtník), z běžného vejce běžný druh, ze vzácného vzácný', () => {
-    // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák zatím bez obrázků)
+    // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák s obrázky od 20. 12. 2026)
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška
     assert.equal(Nest.SPECIES_IDS.length, 37);
     assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 20);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['lednacek', 'tukan', 'plamenak']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka']);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), ['tukan', 'plamenak']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
     assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 17);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();

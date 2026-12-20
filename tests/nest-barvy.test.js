@@ -269,7 +269,7 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     const header = (file) => { const b = fs.readFileSync(path.join(dir, file)); return b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP'; };
     const expected = new Set();
     // Super tvorové a od oddílu 27 i sovy (formy s nádechy fáze 2–4, Měsíční jen dospělá)
-    // Tukan a plameňák (ready: false, docs/SOVICKA.md oddíl 29) zatím obrázky nemají
+    // Druh s ready: false by obrázky neměl (od 20. 12. 2026 je mají všechny druhy, i tukan a plameňák, docs/SOVICKA.md oddíl 29)
     for (const sp of [...SUPER, ...OWLS].filter(Nest.isReadySp)) {
         for (const col of Nest.colorsFor(sp).filter(id => id !== 'puvodni')) {
             for (const phase of [2, 3, 4, 5]) {
