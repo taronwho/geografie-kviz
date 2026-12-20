@@ -52,7 +52,7 @@ OWL_COLORS = {
     'rezava': {'h': 50, 'c': 0.085, 'l': -0.03},
     'tmavoprsa': {'h': 60, 'c': 0.06, 'l': -0.05, 'cfloor': 0.08},
     'tmava': {'h': 55, 'c': 0.04, 'l': 0.0, 'lset': 0.45, 'lk': 0.8},
-    'mesicni': {'h': 250, 'c': 0.016, 'l': 0.0, 'lset': 0.9, 'lk': 0.45, 'shine': 1},
+    'mesicni': {'h': 250, 'c': 0.03, 'l': 0.0, 'lset': 0.72, 'lk': 0.85, 'shine': 1},
 }
 OWL_TINTED = ['seda', 'rezava', 'tmavoprsa', 'tmava']
 COMMON = ['pulnocni', 'mechova', 'koralova', 'levandulova', 'slunecna', 'mandarinkova', 'tyrkysova', 'ruzova', 'cokoladova', 'popelava']
