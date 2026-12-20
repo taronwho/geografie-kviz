@@ -4036,12 +4036,14 @@
             modeTile(`data-action="open-learn" title="Učení: okruhy, atlas a chyby k zopakování" aria-label="${due ? `Učení – k procvičení: ${due}` : 'Učení'}"`, uiArt('ucit-procvicit', 'h-9 w-9 short:h-8 short:w-8'), 'Učení',
                 due ? `<span data-review-due title="K procvičení: ${due}" class="absolute right-1.5 top-1.5 ${BADGE}"><span class="sr-only">K procvičení: </span>${due}</span>` : '')
         ];
+        // Víc než 7 režimů: dvě řady (9 režimů = 5 + 4), ať názvy zůstanou čitelné
+        const cols = modes.length <= 7 ? modes.length : Math.ceil(modes.length / 2);
         return `
             ${mixRow}
             <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5">${ordered.map(tile).join('')}</section>
             <section aria-label="Režimy" class="flex shrink-0 flex-col gap-2 short:gap-1.5">
                 <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2><div class="flex items-center">${nestChip()}${snackChip()}</div></div>
-                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][Math.min(7, modes.length)]} ${modes.length > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
+                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][cols]} ${cols > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : cols > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : cols > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}${modes.length > 7 ? ' short:gap-y-1' : ''}">${modes.join('')}</div>
             </section>`;
     };
 
