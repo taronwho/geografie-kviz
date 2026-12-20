@@ -530,7 +530,9 @@ def wing_frame(base, body, dy):
         print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
     m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face)
     layer = np.dstack([frame[..., :3], frame[..., 3] * m])
-    scene = scene_alpha(body_rgb, body[..., 3]) * (1 - m) + scene_alpha(frame_rgb, frame[..., 3]) * m
+    # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
+    cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
+    scene = scene_alpha(body_rgb, body[..., 3], cream=cream) * (1 - m) + scene_alpha(frame_rgb, frame[..., 3], cream=cream) * m
     return [save(layer, name, dy, quality=82),
             save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
 

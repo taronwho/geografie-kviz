@@ -483,6 +483,8 @@
         let sellPick = null; // okno prodeje: { id, n (kolik kusů), sure }
         let forestPage = 0;
         let forestPick = '';
+        let owlProfileTimer = null; // odložené otevření profilu sovy v lese (dvojité klepnutí profil neotevře)
+        const OWL_DOUBLE_TAP = 320;
         let forestMove = ''; // sova, které hráč právě vybírá novou větev (Přestěhovat); jinak ''
         let busy = false; // běží líhnutí
         let devCrack = 0; // vývojářský náhled prasklin na vejci (0–3, jen na obrazovce)
@@ -1807,7 +1809,15 @@
                 if (forestPick !== id || !deps.appContent.querySelector('[data-forest-card]')) { forestPick = id; render(); }
                 const again = deps.appContent.querySelector(`[data-action="nest-owl"][data-id="${id}"]`);
                 if (again) { again.classList.add('hn-picked'); petOwl(again); }
-                if (!rapid) openProfile(id);
+                // Profil až po krátké pauze: dvojité a další rychlé klepnutí ho zruší, sova jen poskočí jako v hnízdě
+                // (přání hráče 20. 12. 2026). Jedno klepnutí profil otevře jako dřív.
+                clearTimeout(owlProfileTimer);
+                owlProfileTimer = null;
+                if (rapid) return;
+                owlProfileTimer = setTimeout(() => {
+                    owlProfileTimer = null;
+                    if (view === 'forest' && forestPick === id && !forestMove) openProfile(id);
+                }, OWL_DOUBLE_TAP);
             },
             'nest-gift': (button) => {
                 const result = Nest.claimGift(load(), button.dataset.id, today());
