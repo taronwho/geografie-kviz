@@ -149,10 +149,15 @@ test('SQL: pořadí dne v Řazení dne a Skládačce dne (minigame_*, schéma 53
         assert.deepEqual([alone.friends, alone.rows.length], [0, 1]);
     });
 
-    await t.test('pořadí za posledních 30 dní, bez přihlášení nic, čtení jen vlastních řádků, zápis jen funkcí', () => {
-        ok(as(A, `select minigame_board('sorting', '2026-10-28')::text;`));
-        denied(as(A, `select minigame_board('sorting', '2026-10-27')::text;`), /posledních 30 dní/);
-        denied(as(A, `select minigame_board('sorting', '2026-11-28')::text;`), /posledních 30 dní/);
+    await t.test('pořadí od 1. 11. 2026 (archiv, schéma 88), bez přihlášení nic, čtení jen vlastních řádků, zápis jen funkcí', () => {
+        ok(as(A, `select minigame_board('sorting', '2026-11-01')::text;`));
+        denied(as(A, `select minigame_board('sorting', '2026-10-31')::text;`), /od 1\. 11\. 2026/);
+        denied(as(A, `select minigame_board('sorting', '2026-11-28')::text;`), /od 1\. 11\. 2026/);
+        denied(as(A, `select minigame_friends('sorting', '2026-10-31')::text;`), /od 1\. 11\. 2026/);
+        // Den starší než 30 dní jde číst i s přáteli (archiv denních her)
+        const later = '2027-01-20T12:00:00Z';
+        assert.ok(json(as(A, `select minigame_board('puzzle', '${DAY}')::text;`, later)).players >= 1);
+        assert.ok(Array.isArray(json(as(A, `select minigame_friends('puzzle', '${DAY}')::text;`, later)).rows));
         denied(as(null, `select minigame_board('sorting', null);`), /Přihlas se/);
         denied(as(null, `select minigame_submit('sorting', '${DAY}', 1, 'rozloha');`), /Přihlas se/);
         denied(as(null, `select minigame_board('sorting', null);`, NOON, 'anon'), /permission denied/);

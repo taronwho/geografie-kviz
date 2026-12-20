@@ -660,7 +660,7 @@
     const STREAK_RARE_SUPER = 0.02;
     const SEASON_CHANCE = 0.25;
     const SEASON_PITY = 7;
-    const NAMES = ['Pírko', 'Hůhů', 'Mžourek', 'Chmýří', 'Bambulka', 'Kulička', 'Sovinka', 'Puntík', 'Hvězdička', 'Lískáček', 'Mechulka', 'Šiška'];
+    // Návrhy jmen (NAMES = sovy, nameFor a namesFor podle druhu) jsou v nest-jmeno.js
     const MAX_GRANTS = 600;
     const MAX_DEVICES = 12;
 
@@ -1730,7 +1730,7 @@
         if (!c || !hatchReady(c)) return fail(input, 'Vejce se ještě nelíhne.');
         c.hatched = today;
         c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c)));
-        c.name = cleanName(name) || NAMES[hash(id) % NAMES.length];
+        c.name = cleanName(name) || nameFor(c.sp, id);
         c.nameAt = now;
         // Líhnutí má vlastní animaci: holátko hráč právě vidí (oddíl 26)
         c.ps = 1;
@@ -2332,8 +2332,8 @@
         traitsOf: (...args) => traitsOf(...args)
     });
     // Rodné jméno a zvykání dospělého na nové jméno (docs/sovicka/41-rodne-jmeno.md; nest-jmeno.js)
-    const { JMENO_DNY, cancelRename, cleanJmeno, devNameNow, mergeJmeno, nameInfo, rename, settleJmena } = Jmeno.create({
-        addDays, cleanName, clone, dayNum, fail, isAdult, isDay, isObject, pragueDayOf: (...args) => pragueDayOf(...args)
+    const { JMENO_DNY, NAMES, cancelRename, cleanJmeno, devNameNow, mergeJmeno, nameFor, namesFor, nameInfo, rename, settleJmena } = Jmeno.create({
+        addDays, cleanName, clone, dayNum, fail, hash, isAdult, isBirdSp, isDay, isObject, isReptileSp, pragueDayOf: (...args) => pragueDayOf(...args), SPECIES
     });
     // Jednorázové nápovědy: průvodce Hnízdem a karta K čemu jsou (docs/sovicka/42-tipy-hnizdo.md; nest-napovedy.js)
     const { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor } = Napovedy.create({
@@ -2620,7 +2620,7 @@
         } else {
             const p = Math.max(1, Math.min(5, Number(phase) || 1));
             if (!c.hatched) { c.hatched = today; c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c))); }
-            if (!c.name) { c.name = NAMES[hash(id) % NAMES.length]; c.nameAt = now; }
+            if (!c.name) { c.name = nameFor(c.sp, id); c.nameAt = now; }
             c.gn = growOf(c.sp)[p];
             c.done = Object.fromEntries(OWL_NEEDS.map(need => [need, today]));
             if (p < 5) c.adult = '';
@@ -3985,7 +3985,7 @@
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
-        JMENO_DNY, cancelRename, nameInfo, devNameNow,
+        JMENO_DNY, cancelRename, nameInfo, devNameNow, nameFor, namesFor,
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
         sitInfo, startSit, endSit, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,

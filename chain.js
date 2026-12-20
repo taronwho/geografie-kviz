@@ -2365,7 +2365,7 @@
         const rescue = ask && ask.rescue;
         const source = rescue || (ask ? ask.question : null);
         const names = [attempt.chain.start.name, ...attempt.results.filter(row => row.correct).map(row => attempt.chain.questions[row.k - 1].to.name)];
-        const header = view.practice ? 'Cvičná řetězovka' : `Řetězovka dne · ${formatDay(attempt.day)}`;
+        const header = view.practice ? 'Cvičná řetězovka' : attempt.archive ? `Archiv · ${formatDay(attempt.day)}` : `Řetězovka dne · ${formatDay(attempt.day)}`;
         const status = view.practice ? `${summary.links}/${LINKS} článků` : `${summary.links}/${LINKS} · ${pointsWord(summary.score)}`;
         const options = source ? source.options.map((option, index) => `
             <button type="button" data-action="chain-choice" data-id="${esc(option.id)}" data-index="${index}" class="chain-option btn-3d-light flex min-h-[3.25rem] w-full shrink-0 items-center justify-center rounded-2xl bg-white px-3 py-2 text-center text-[16px] font-bold leading-tight text-slate-800 short:min-h-[2.75rem] short:py-1.5 short:text-[15px] dark:bg-slate-800 dark:text-slate-100">${esc(option.name)}</button>`).join('') : '';
@@ -2432,12 +2432,14 @@
         </ol>`;
     };
     // Pořadí dne: stats = null (načítá se), false (nedostupné), { players, full_pct, best, me } – podrobné pořadí v okně (chain-ranking)
-    const statsHtml = ({ stats, guest, canLogin }) => {
+    // archive = minulý den z archivu: jen jak hráli ostatní (výsledek z archivu se do pořadí nepočítá)
+    const statsHtml = ({ stats, guest, canLogin, archive = false }) => {
         let body;
         if (guest) {
-            body = `<p class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${canLogin ? 'Po přihlášení uvidíš své pořadí dne a kolik hráčů dalo celý řetěz.' : 'Pořadí dne je jen pro přihlášené hráče.'}</p>${canLogin ? `<button type="button" data-action="chain-login" class="${SECONDARY} shrink-0"><i data-lucide="log-in" class="h-4 w-4"></i> Přihlásit se</button>` : ''}`;
+            body = `<p class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${canLogin ? (archive ? 'Po přihlášení uvidíš, jak ten den hráli ostatní.' : 'Po přihlášení uvidíš své pořadí dne a kolik hráčů dalo celý řetěz.') : 'Pořadí dne je jen pro přihlášené hráče.'}</p>${canLogin ? `<button type="button" data-action="chain-login" class="${SECONDARY} shrink-0"><i data-lucide="log-in" class="h-4 w-4"></i> Přihlásit se</button>` : ''}`;
         } else if (stats === null || stats === undefined) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Načítám pořadí dne…</p>';
         else if (stats === false) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Pořadí dne teď není k dispozici.</p>';
+        else if (archive && !stats.players) body = '<p data-chain-community class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Ten den nikdo z hráčů nehrál.</p>';
         else {
             const me = stats.me && stats.me.rank ? `<b class="text-slate-900 dark:text-white">${stats.me.rank}. místo</b> z ${stats.players}` : esc(playersWord(stats.players));
             body = `<p data-chain-community class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${me} · celý řetěz dalo ${stats.full_pct} % · nejlepší ${esc(pointsWord(stats.best))}</p>
@@ -2449,7 +2451,7 @@
     const resultHtml = (view, h) => {
         const { attempt } = view;
         const summary = summaryOf(attempt);
-        const kicker = view.practice ? 'Cvičná řetězovka' : `Řetězovka dne · ${formatDay(attempt.day)}`;
+        const kicker = view.practice ? 'Cvičná řetězovka' : attempt.archive ? `Archiv · ${formatDay(attempt.day)}` : `Řetězovka dne · ${formatDay(attempt.day)}`;
         const headline = view.practice ? `${summary.links}/${LINKS} článků` : pointsWord(summary.score);
         const detail = view.practice ? (summary.full ? 'Celý řetěz!' : 'Řetěz se přetrhl') : `${summary.links}/${LINKS} článků${rescueNote(summary)}`;
         const round = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 transition-transform active:scale-95';
@@ -2463,19 +2465,21 @@
                             <p data-chain-score class="text-[26px] font-black leading-tight short:text-[23px]">${esc(headline)}</p>
                             <p class="text-[12.5px] font-bold leading-tight text-gold-100">${esc(detail)}</p>
                         </div>
-                        ${view.practice ? '' : `<div class="flex shrink-0 flex-col gap-1.5">
+                        ${view.practice || attempt.archive ? '' : `<div class="flex shrink-0 flex-col gap-1.5">
                             <button type="button" data-action="chain-share" aria-label="Sdílet výsledek" title="Sdílet výsledek" class="${round}"><i data-lucide="share-2" class="h-4 w-4"></i></button>
                             <button type="button" data-action="chain-share-image" aria-label="Sdílet obrázek" title="Sdílet obrázek" class="${round}"><i data-lucide="image" class="h-4 w-4"></i></button>
                         </div>`}
                     </div>
                     <div class="mt-1.5">${linkSvg(stripStates(attempt, { phase: 'result' }), { label: stripLabel(attempt) })}</div>
                     ${view.xp ? h.xpLine(view.xp) : ''}
+                    ${attempt.archive && view.xp && view.xp.note ? `<p data-archiv-note class="mt-0.5 text-[12px] font-semibold text-gold-100">${esc(view.xp.note)}</p>` : ''}
                     ${view.pending ? '<p class="mt-1 text-[12px] font-semibold text-gold-100">Výsledek čeká na odeslání, zkusím to znovu.</p>' : ''}
                 </div>
                 <section class="shrink-0 rounded-[1.4rem] bg-white p-1 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70" aria-label="Celý řetěz">${resultRows(attempt)}</section>
-                ${view.practice ? '' : statsHtml(view)}
+                ${view.practice ? '' : statsHtml({ ...view, archive: Boolean(attempt.archive) })}
                 <div class="mt-auto grid shrink-0 grid-cols-2 gap-2">
-                    <button type="button" data-action="chain-practice" class="${SECONDARY} py-3"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i> ${view.practice ? 'Další cvičná' : 'Cvičná řetězovka'}</button>
+                    ${attempt.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(attempt.day)}" class="${SECONDARY} py-3"><i data-lucide="calendar-range" class="h-4 w-4 shrink-0"></i> Archiv</button>`
+                        : `<button type="button" data-action="chain-practice" class="${SECONDARY} py-3"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i> ${view.practice ? 'Další cvičná' : 'Cvičná řetězovka'}</button>`}
                     <button type="button" data-action="chain-home" class="flex min-w-0 items-center justify-center gap-1.5 rounded-2xl btn-3d bg-brand-700 px-2 py-3 text-sm font-black text-white"><i data-lucide="house" class="h-4 w-4 shrink-0"></i> Zpět domů</button>
                 </div>
             </div>`;
@@ -2546,12 +2550,13 @@
         const ownerOk = (entry) => entry && (entry.owner === 'host' || (user() && entry.owner === user().id));
         // Záchrana navíc: hráč ji má (zásoba ze serveru) a jde ji v tomto pokusu použít (přihlášený vlastník dnešní hry, ne cvičná, ještě nepoužitá)
         const extraHeld = () => Boolean(ranked() && deps.rescueStock && (deps.rescueStock() || 0) > 0);
-        const extraReady = (entry = attempt) => Boolean(entry && !entry.practice && !entry.extraUsed && extraHeld() && entry.owner === user().id);
+        const extraReady = (entry = attempt) => Boolean(entry && !entry.practice && !entry.archive && !entry.extraUsed && extraHeld() && entry.owner === user().id);
         const extraSeal = (cls = 'h-7 w-7 -my-1') => (deps.itemSeal ? deps.itemSeal(cls) : '');
         // Dnešní pokus tohoto hráče (host = pokus zařízení; přihlášený si hostovský převezme)
         const todayAttempt = (state = load()) => (state.attempt && state.attempt.day === today() && ownerOk(state.attempt) ? state.attempt : null);
+        // Pokus z archivu (minulý den, attempt.archive) se neukládá: dnešní pokus zůstane
         const store = (entry) => {
-            if (!entry || entry.practice) return;
+            if (!entry || entry.practice || entry.archive) return;
             const state = load();
             state.attempt = entry;
             save(state);
@@ -2632,6 +2637,20 @@
             const fresh = load();
             fresh.cache = { day, chain };
             save(fresh);
+            return chain;
+        };
+        // Řetěz minulého dne pro archiv: jen čtení (uložený na serveru, starší dny z původního generátoru, jinak z dat); nic se neukládá
+        // na server ani do mezipaměti dnešního řetězu
+        const archiveChain = async (day) => {
+            let chain = null;
+            if (!isLegacyDay(day) && deps.frozenChain) chain = cleanChain(await deps.frozenChain(day).catch(() => null));
+            if (!chain && isLegacyDay(day)) chain = await legacyChain(day);
+            else if (!chain) {
+                const built = await graph(day);
+                await new Promise(resolve => setTimeout(resolve, 30));
+                chain = dailyChain(built, day, calendar);
+            }
+            if (!chain) throw new Error('Řetěz toho dne se nepodařilo sestavit');
             return chain;
         };
         // Fotka a úvod předchozí odpovědi (app.js chainSubject: Wikipedie a Commons s časovým limitem, bez sítě popis z dat nebo nic).
@@ -2766,6 +2785,27 @@
                 attempt = entry || newAttempt(day, user() ? user().id : 'host', chain);
                 if (!entry && !load().intro) { show(introHtml({ day }, helpers())); return; }
                 start();
+            } finally {
+                opening = false;
+            }
+        };
+        // Archiv denních her: Řetězovka minulého dne (stejný řetěz jako ten den, se Záchranou, bez Záchrany navíc); Zpět vede do okna archivu
+        const openArchive = async (day) => {
+            if (opening || deps.isLoading()) return;
+            opening = true;
+            stopTimers();
+            try {
+                practice = null;
+                show(loadingHtml(helpers(), 'Skládám řetěz toho dne'));
+                let chain;
+                try { chain = await archiveChain(day); } catch (error) {
+                    console.error(error);
+                    if (deps.getScreen() === 'chain') { deps.showToast('Řetězovku toho dne se teď nepodařilo načíst. Zkus to za chvíli.'); deps.renderHome(); }
+                    return;
+                }
+                if (deps.getScreen() !== 'chain') return;
+                attempt = { ...newAttempt(day, 'host', chain), archive: true };
+                renderPlay({ phase: 'ask' });
             } finally {
                 opening = false;
             }
@@ -3012,7 +3052,7 @@
 
         // --- Konec a výsledek ---
         const awardOnce = (entry) => {
-            if (entry.practice || entry.xp) return;
+            if (entry.practice || entry.archive || entry.xp) return;
             const state = load();
             const summary = summaryOf(entry);
             const record = state.days[entry.day];
@@ -3025,6 +3065,17 @@
         };
         const finish = () => {
             if (!attempt) return;
+            // Archiv: XP a záznam jen do archivu (dnes-archiv.js), pak jen pořadí toho dne ke čtení (nic se neposílá)
+            if (attempt.archive) {
+                const entry = attempt;
+                if (!entry.xp) {
+                    const summary = summaryOf(entry);
+                    entry.xp = deps.archive ? deps.archive.finish('chain', entry.day, { base: xpFor(summary).total, note: `${pointsWord(summary.score)} · ${summary.links}/${LINKS}`, ok: summary.full }) : { total: 0, parts: [] };
+                }
+                renderResult();
+                if (ranked()) loadStats(entry.day).then(() => { if (attempt === entry && deps.getScreen() === 'chain' && deps.appContent.querySelector('#chain-result')) renderResult(); });
+                return;
+            }
             if (!attempt.practice) {
                 const state = load();
                 const summary = summaryOf(attempt);
@@ -3046,7 +3097,7 @@
             const guest = !ranked();
             const value = stats && stats.day === entry.day ? stats.value : null;
             return { attempt: entry, practice: Boolean(entry.practice), xp: entry.xp, stats: value, guest, canLogin: Boolean(deps.auth && deps.auth.isConfigured() && deps.social) && !user(),
-                pending: !entry.practice && ranked() && entry.owner === user().id && !entry.synced && value !== null };
+                pending: !entry.practice && !entry.archive && ranked() && entry.owner === user().id && !entry.synced && value !== null };
         };
         const renderResult = () => {
             if (!attempt) return;
@@ -3055,7 +3106,7 @@
             const keep = deps.getScreen() === 'chain' && deps.appContent.querySelector('#chain-result') ? deps.appContent.scrollTop : 0;
             show(resultHtml(resultView(), helpers()));
             deps.appContent.scrollTo(0, keep);
-            if (!attempt.practice && deps.shareCard) deps.shareCard.prepare(cardFor(attempt), deps.shareCard.fileName('retezovka', attempt.day));
+            if (!attempt.practice && !attempt.archive && deps.shareCard) deps.shareCard.prepare(cardFor(attempt), deps.shareCard.fileName('retezovka', attempt.day));
         };
         const cardFor = (entry) => cardInput({ day: entry.day, attempt: entry, rank: entry.rank, robe: deps.robeNow(), url: deps.appUrl(), appName: deps.appName });
         const share = () => {
@@ -3081,8 +3132,14 @@
             deps.renderIcons(document.getElementById('dialog-overlay'));
         };
         const leave = () => { stopTimers(); busy = false; deps.renderHome(); };
+        // Šipka zpět: z Řetězovky z archivu do okna archivu, jinak domů
+        const back = () => {
+            const entry = attempt && attempt.archive && deps.getScreen() === 'chain' ? attempt : null;
+            leave();
+            if (entry && deps.archive) deps.archive.back(entry.day);
+        };
         // Popis místa v hlavičce aplikace
-        const place = () => ({ icon: 'trophy', art: 'retezovka', text: attempt && attempt.practice ? 'Cvičná řetězovka' : 'Řetězovka' }); // datum ukazuje pruh řetězu pod hlavičkou
+        const place = () => ({ icon: 'trophy', art: 'retezovka', text: attempt && attempt.practice ? 'Cvičná řetězovka' : attempt && attempt.archive && deps.archive ? deps.archive.label(attempt.day) : 'Řetězovka' }); // datum ukazuje pruh řetězu pod hlavičkou
 
         const actions = {
             'chain-open': () => open(),
@@ -3099,7 +3156,7 @@
             'chain-ranking': () => openRanking(),
             'chain-login': () => { if (deps.startLogin) deps.startLogin(); }
         };
-        return { actions, homeTile: homeTileHtml, paintTile, refresh, open, place, leave, isPlaying: () => Boolean(attempt && !attempt.done && deps.getScreen() === 'chain') };
+        return { actions, homeTile: homeTileHtml, paintTile, refresh, open, openArchive, place, leave, back, isPlaying: () => Boolean(attempt && !attempt.done && deps.getScreen() === 'chain') };
     };
 
     return {

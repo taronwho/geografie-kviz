@@ -33,6 +33,8 @@
     const Midnight = window.MudrlantMidnight || null;
     // Minihra Seřaď to (sorting.js): klidné řazení karet podle vlastnosti, bez časovače; bez skriptu se jen nenabídne
     const Sorting = window.MudrlantSorting || null;
+    // Archiv denních her (dnes-archiv.js logika, dnes-archiv-ui.js okno s kalendářem)
+    const DnesArchiv = window.DnesArchiv || null;
     const VahyUi = window.MudrlantVahy && window.MudrlantVahyUi ? window.MudrlantVahyUi : null;
     const Sound = window.MudrlantSound || null;
     // Jednohubka (snack.js): jedna otázka na jedno klepnutí; bez skriptu (nebo bez modes.js) se čip na záložce Hrát neukáže
@@ -173,6 +175,8 @@
     // 84 = 16 nových vzácných vajec.
     // 85 = 12 ozdobných vzácných vajec.
     // 86 = 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
+    // 88 = Archiv denních her a jména tvorů podle druhu.
+    // 89 = 4 noví legendární tvorové (ohnivá salamandra, kokatrice, wyverna, amfisbaena).
     const REQUIRED_SCHEMA = 89;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
@@ -3245,6 +3249,8 @@
         if (screen !== 'round' || !current) return { logo: true, text: `${APP_NAME} · ${shortDay(getDayKey())}`, date: shortDay(getDayKey()), topic: null };
         const topic = TOPIC_BY_ID[current.topic];
         // Dnešní otázky: kolikátá z dnešních (hotová témata a tahle), např. „Zeměpis · 3/16“
+        // Dnešní otázka z archivu: datum dne v záhlaví („Archiv · 3. 12.“)
+        if (mode === 'daily' && current.archive) return { icon: topic.icon, text: `Archiv · ${shortDay(current.dailyDate)}`, topic };
         if (mode === 'daily') {
             const day = current.dailyDate || getDayKey();
             const daily = loadStats().daily || {};
@@ -3775,6 +3781,7 @@
     let giftNotice = null; // Dárek pro tebe (gift-notice.js): nevyzvednuté dárky v Hnízdě, založí se s ovladačem Hnízda
     let giftsPending = false; // upozornění na dárek otevřené dřív, než je známá verze schématu (openNestFromPush)
     let minigameRankCtl = null; // pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js), založí se před nimi
+    let archiveCtl = null; // okno Archiv denních her (dnes-archiv-ui.js), založí se za minihrami dne
     const chainSnapshotSeed = (day) => `mudrlant-retezovka-${day}`;
     const chainHomeTile = () => (chainCtl ? chainCtl.homeTile() : '');
     const bossHomeTile = () => (Boss ? bossTileHtml() : '');
@@ -3861,6 +3868,8 @@
                     ${streak ? `<span class="absolute -left-1 -top-1.5 flex items-center rounded-lg bg-slate-900/85 py-px pl-0 pr-1.5 text-[10px] font-black text-white shadow ring-1 ring-white/20" title="${escapeHtml(streakRewardTitle(streak, badges))}">${uiArt('serie', 'h-4 w-4')}${streak}</span>` : ''}
                 </button>`;
         }).join('');
+        // Minulé dny (archiv, jen Dnešní otázky) v záhlaví okna vedle nadpisu
+        const archiveLink = archiveCtl ? `<button type="button" data-action="archiv-open" data-archiv-game="daily" class="-my-2 flex min-h-[2.75rem] items-center gap-1 rounded-xl px-2 text-[13px] font-bold text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>` : '';
         showDialog('Dnešní otázky', `
             <div id="daily-sheet" class="flex flex-col gap-2.5 short:gap-2">
                 <p class="flex items-center gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span>Každý den jedna otázka z každého tématu. Splněno <b class="text-slate-800 dark:text-slate-100">${answered}/${TOPICS.length}</b>.</span>${Rewards && loadRewards().freezes ? `<button type="button" data-action="freeze-info" class="ml-auto shrink-0 rounded-md">${Rewards.freezeChip(loadRewards().freezes)}</button>` : ''}</p>
@@ -3871,9 +3880,10 @@
             const button = event.target.closest('[data-action]');
             if (!button || !ACTIONS[button.dataset.action]) return;
             if (button.dataset.action === 'freeze-info') { openChild('Zpět na Dnešní otázky', openDailySheet, openFreezeHelp); return; }
+            if (button.dataset.action === 'archiv-open') { openChild('Zpět na Dnešní otázky', openDailySheet, () => ACTIONS['archiv-open'](button)); return; }
             closeDialog();
             ACTIONS[button.dataset.action](button);
-        } });
+        }, aside: archiveLink });
     };
     // Řádek s akcí (okno Co dnes čeká, Dárek pro tebe): obrázek, název, podtitulek a tlačítko ve společném sloupci vpravo.
     // Mezi názvem a podtitulkem je pro čtečku (a textContent) dvojtečka. dismiss = malý křížek v rohu řádku (skrýt), pak je řádek
@@ -3941,7 +3951,9 @@
         // Banner překreslený při měření: barva vejce (vrstva s maskou) a ikony
         afterBanner: (el) => { if (nestCtl) nestCtl.tint(el); renderIcons(el); },
         soutez: () => DNES_SOUTEZ.map(get => get()).filter(Boolean), hry: () => DNES_HRY.map(get => get()).filter(Boolean),
-        rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null)
+        rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null),
+        // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
+        get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args)
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
 
@@ -4859,6 +4871,11 @@
     };
 
     const renderStatsCard = (data) => {
+        // Archiv: místo statistik dne jen věta, co hra z archivu dala (série ani statistiky se nepočítají)
+        if (mode === 'daily' && data.archive) {
+            const note = round && round.archiveNote ? round.archiveNote : '';
+            return note ? `<p data-archiv-note class="flex items-center gap-1.5 rounded-2xl bg-sky-50 px-3 py-2 text-[13px] font-bold leading-snug text-sky-800 dark:bg-sky-900/30 dark:text-sky-200"><i data-lucide="calendar-range" class="h-4 w-4 shrink-0"></i> ${escapeHtml(note)}</p>` : '';
+        }
         const stats = loadStats();
         if (mode === 'daily' && data.dailyDate) {
             const results = Object.values(stats.daily[data.topic] || {});
@@ -4976,6 +4993,7 @@
         if (mode === 'challenge' && challenge) return challenge.index + 1 < challenge.count ? `Další otázka (${challenge.index + 2}/${challenge.count})` : (challenge.tournament ? 'Dokončit zápas' : 'Dokončit výzvu');
         if (mode === 'quiz') return quizNextLabel();
         if (mode === 'vikend' && weekendCtl) return weekendCtl.nextLabel();
+        if (mode === 'daily' && current && current.archive) return 'Zpět do archivu';
         if (mode === 'daily') {
             const next = nextDailyTopic(current && current.topic);
             return next ? `Další dnešní: ${next.shortTitle || next.title}` : 'Hotovo – zpět do menu';
@@ -5068,7 +5086,7 @@
                 <!-- U dnešní otázky vedle další dnešní otázky (jiné téma) i návrat do menu -->
                 <div class="sticky bottom-0 z-20 flex gap-2 border-t border-slate-200/70 bg-slate-50/95 px-4 pb-4 pt-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
                     ${partakRada ? partakRada.reactionHtml() : ''}
-                    ${mode === 'daily' && nextDailyTopic(data.topic) ? `
+                    ${mode === 'daily' && !data.archive && nextDailyTopic(data.topic) ? `
                         <button type="button" data-action="daily-home" class="flex shrink-0 items-center justify-center gap-1.5 rounded-[1.2rem] bg-slate-200 px-4 py-3.5 text-base font-bold text-slate-700 transition-all active:scale-95 dark:bg-slate-800 dark:text-slate-200">
                             <i data-lucide="house" class="h-5 w-5"></i> <span class="max-[389px]:sr-only">Menu</span>
                         </button>` : ''}
@@ -5292,6 +5310,8 @@
     const persistState = () => {
         // Souboj s bossem a Bleskovka s Přežitím mají vlastní uložení (mudrlant.boss), nebo se neukládají: relace běžné hry zůstane, jak byla
         if (!current || screen === 'boss' || screen === 'mode' || screen === 'snack') return;
+        // Dnešní otázka z archivu (minulý den) se neukládá: nepřepíše rozehranou dnešní otázku ani relaci
+        if (current.archive) return;
         if (mode === 'challenge' && challenge && !challenge.done) rememberOpenChallenge(challenge);
         if (mode === 'quiz') quizKeepOpen();
         if (mode === 'vikend' && weekendCtl) weekendCtl.keepOpen();
@@ -6782,6 +6802,17 @@
         };
     };
     const recordResult = () => {
+        // Dnešní otázka z archivu: jen výsledek do archivu a půlka XP se stropem (dnes-archiv.js); statistiky, série, chyby, opakování,
+        // pas, Hnízdo ani odznaky se nepočítají
+        if (mode === 'daily' && current.archive) {
+            round.dailyFirst = false;
+            const base = answerXp(round) + DAILY_XP;
+            const out = archiveFinish('daily', current.dailyDate, { topic: current.topic, base, ok: round.correct, note: round.correct ? 'správně' : 'špatně' });
+            // Zbytek stropu ukáže věta místo statistik dne (renderStatsCard), u XP jen krátký popisek
+            round.xp = { ...out, parts: out.total ? [{ label: 'za otázku z archivu', xp: out.total }] : [] };
+            round.archiveNote = out.full;
+            return;
+        }
         const stats = loadStats();
         if (mode === 'daily' && current.dailyDate) {
             const topicDaily = stats.daily[current.topic] || {};
@@ -6855,10 +6886,12 @@
         recordResult();
         // Přivolaný parťák zareaguje a otázku, ve které se spletl, si zapamatuje (partak-rada-ui.js)
         if (partakRada) partakRada.answered();
-        statsLog();
-        recordAnswerStat({ correct, answerRef, gaveUp });
+        // Archiv: bez Rozpisu odpovědí, souhrnu odpovědí na serveru i Hnízda
+        const archived = Boolean(current && current.archive);
+        if (!archived) statsLog();
+        if (!archived) recordAnswerStat({ correct, answerRef, gaveUp });
         // Hnízdo: kapka v tématu (Moudrost jen v klidných hrách: trénink, Učení, Dnešní otázky, Kvíz dne; výzva a turnaj jsou Odvaha)
-        if (correct && current) nestNote('answer', { topic: current.topic, correct: true, calm: mode !== 'challenge', fact: nestFact(current) });
+        if (correct && current && !archived) nestNote('answer', { topic: current.topic, correct: true, calm: mode !== 'challenge', fact: nestFact(current) });
         renderRound();
         // Odpověď výzvy (zápasu turnaje) hned na server; bez spojení počká v zařízení
         if (mode === 'challenge' && challenge) syncAnswers(challenge);
@@ -7227,7 +7260,7 @@
             }
             const { dailyDate } = picked;
             data = soloMapRound(data);
-            current = dailyDate ? { ...data, dailyDate } : data;
+            current = dailyDate ? { ...data, dailyDate, ...(picked.archive ? { archive: true } : {}) } : data;
             round = createRound();
             // Čas otázky do Rozpisu otázek se měří od jejího ukázání (uloží se s kolem, po obnovení stránky běží dál)
             round.shownAt = Date.now();
@@ -7243,7 +7276,7 @@
             if (partakRada) partakRada.newRound();
             isLoading = false;
             renderRound();
-            if (mode === 'daily' && current) { const shownTopic = current.topic; setTimeout(() => { const next = nextDailyTopic(shownTopic); if (next) prepareDaily(next.id); }, 300); }
+            if (mode === 'daily' && current && !current.archive) { const shownTopic = current.topic; setTimeout(() => { const next = nextDailyTopic(shownTopic); if (next) prepareDaily(next.id); }, 300); }
             perfSpan('otazka', roundStart);
             // Server neodpověděl včas: jeho pozdní odpověď otázku potvrdí, nebo vymění za platnou
             if (late) { const shown = current; const seed = picked.snapshotSeed; late.then(outcome => lateSnapshot(seed, shown, outcome)); }
@@ -7312,19 +7345,31 @@
             return picker(attempt);
         }, TOPIC_BY_ID[topicId]);
     };
+    // Dnešní otázka minulého dne z archivu (dnes-archiv.js): stejná otázka jako ten den (uložená na serveru, jinak ze semínka dne),
+    // nic se nezapisuje (slot dnešní otázky, relace, otázka na serveru), výsledek jen do archivu
+    let archiveDaily = null; // { topic, day } poslední otázky z archivu (Zkusit znovu po chybě)
+    const startDailyArchive = (topicId, day) => {
+        if (isLoading || !TOPIC_BY_ID[topicId] || !DnesArchiv || !DnesArchiv.open('daily', day, getDayKey())) return;
+        mode = 'daily';
+        archiveDaily = { topic: topicId, day };
+        const picker = dailyPicker(topicId, day, { archive: true });
+        runRound((attempt = 0) => picker(attempt), TOPIC_BY_ID[topicId]);
+    };
     // Výběr dnešní otázky tématu (attempt = kolikátá náhrada za chudý popis, jen dny před DAILY_STABLE_FROM)
-    const dailyPicker = (topicId, today) => {
+    // archive = minulý den z archivu: uloženou otázku jen čte, místní nesestaví jako novou na server (bez snapshotSeed)
+    const dailyPicker = (topicId, today, { archive = false } = {}) => {
         const snapshotSeed = dailySnapshotSeed(topicId, today);
         return async (attempt = 0) => {
             // Otázka uložená na serveru (první hráč dne): stejná pro všechny, i po nové verzi dat a bez Wikipedie
             if (!attempt) {
                 const frozen = (await timed('zamrzle', frozenQuestions([snapshotSeed])))[snapshotSeed];
-                if (frozen && frozen.topic === topicId) { await loadTopic(topicId).catch(() => null); return { frozen, snapshotSeed, dailyDate: today }; }
+                if (frozen && frozen.topic === topicId) { await loadTopic(topicId).catch(() => null); return archive ? { frozen, dailyDate: today, archive } : { frozen, snapshotSeed, dailyDate: today }; }
             }
             const ctx = ctxAsOf(await loadTopic(topicId), today);
             if (today >= DAILY_STABLE_FROM) {
                 const item = pickDailyItem(ctx.items, { seed: dailySeed(ctx.topic, today), categories: ctx.topic.categories.map(c => c.key), hardShare: DAILY_HARD_SHARE, rotation: { prefix: dailySeed(ctx.topic, ''), day: today, from: DAILY_ROTATION_FROM } });
                 const map = Boolean(item && dailyMapDue(ctx.topic, today) && MapQuestion.candidate(item, ctx));
+                if (archive) return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, stable: true, map, archive };
                 return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, snapshotSeed, stable: true, map };
             }
             const rng = createSeededRandom(attempt ? `${dailySeed(ctx.topic, today)}:r${attempt}` : dailySeed(ctx.topic, today));
@@ -7532,6 +7577,12 @@
             if (weekendCtl) weekendCtl.next(); else renderHome();
             return;
         }
+        if (mode === 'daily' && current && current.archive) {
+            const day = current.dailyDate;
+            renderHome();
+            if (archiveCtl) archiveCtl.openTopics(day);
+            return;
+        }
         if (mode === 'daily') {
             const next = nextDailyTopic(current && current.topic);
             if (next) startNextDaily(next.id);
@@ -7577,6 +7628,7 @@
         if (screen === 'learn') renderLearn();
         else if (mode === 'quiz' && quiz) playQuizQuestion(quizIndex);
         else if (mode === 'vikend' && weekendCtl) weekendCtl.retry();
+        else if (mode === 'daily' && archiveDaily) startDailyArchive(archiveDaily.topic, archiveDaily.day);
         else if (mode === 'daily') startDaily(lastDailyTopic || TOPICS[0].id);
         else startPractice();
     };
@@ -14566,6 +14618,53 @@
         const raw = fetched && fetched.description ? fetched.description : item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '';
         return { text: Chain.subjectText(raw, source, later), image: image || null };
     };
+    // --- Archiv denních her (dnes-archiv.js, přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne a Skládačky dne ---
+    // Hra z archivu dá půlku základních XP hry (bez série a bonusů), nejvýš 5 her s XP za den; den odehraný v ten den nebo už v archivu
+    // nic. Série, Hnízdo, odznaky, cíle týdne, statistiky dne ani pořadí na serveru se za archiv nepočítají (jen XP do postupu).
+    // Odehráno v ten den podle místní historie hry (statistiky Dnešních otázek, mudrlant.chain, mudrlant.sorting, mudrlant.vahy, mudrlant.skladacka)
+    const ARCHIVE_DAILY_KEYS = { sorting: 'mudrlant.sorting', vahy: 'mudrlant.vahy', puzzle: 'mudrlant.skladacka' };
+    const archivePlayed = () => {
+        const stats = loadStats();
+        const chainDays = (readJson('mudrlant.chain') || {}).days || {};
+        const daily = Object.fromEntries(Object.entries(ARCHIVE_DAILY_KEYS).map(([id, key]) => [id, (readJson(key) || {}).daily || {}]));
+        return (id, day, topic = '') => {
+            if (id === 'daily') return topic ? Boolean((stats.daily[topic] || {})[day]) : TOPICS.some(entry => (stats.daily[entry.id] || {})[day]);
+            if (id === 'chain') return Boolean(chainDays && typeof chainDays === 'object' && chainDays[day]);
+            const days = daily[id];
+            return Boolean(days && typeof days === 'object' && days[day]);
+        };
+    };
+    // Jen XP do postupu (úroveň, synchronizace): bez dne hraní, odznaků, cílů týdne a Hnízda
+    const awardArchiveXp = (xp) => {
+        const before = loadProgress();
+        const progress = { ...before, xp: before.xp + xp };
+        saveProgress(progress);
+        announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, []);
+        applyLook();
+        syncProgress();
+    };
+    // Konec hry z archivu: zápis do mudrlant.archiv a XP; vrátí XP s rozpisem pro výsledek ({ total, parts, note, full, reason }).
+    // S XP je zbytek stropu v popisku XP (note prázdná), bez XP vysvětlí note proč; full je celá věta (Dnešní otázky ji mají místo statistik)
+    const archiveFinish = (id, day, { topic = '', base = 0, note = '', ok = false } = {}) => {
+        if (!DnesArchiv) return { total: 0, parts: [], note: '', reason: 'none' };
+        const today = getDayKey();
+        const out = DnesArchiv.finish(DnesArchiv.parse(readJson(DnesArchiv.KEY)), { id, day, topic, base, today, before: archivePlayed()(id, day, topic), note, ok });
+        if (out.reason !== 'none') writeJson(DnesArchiv.KEY, out.state);
+        if (out.xp) awardArchiveXp(out.xp);
+        const left = DnesArchiv.xpLeft(out.state, today);
+        const full = DnesArchiv.xpNote(out, left);
+        return { total: out.xp, parts: out.xp ? [{ label: DnesArchiv.xpLabel(left), xp: out.xp }] : [], note: out.xp ? '' : full, full, reason: out.reason };
+    };
+    // Pro hry (chain.js, sorting.js, vahy-ui.js, puzzle.js): deps.archive
+    const archiveApi = DnesArchiv ? {
+        finish: archiveFinish,
+        open: (game = null, day = '') => { if (archiveCtl) archiveCtl.open({ game, day }); },
+        back: (day = '') => { if (archiveCtl) archiveCtl.back(day); },
+        // Odkaz Minulé dny jen u hry, která už má aspoň jeden minulý den (v první den hry ne)
+        has: (id) => Boolean(DnesArchiv.game(id)) && DnesArchiv.lastDay(getDayKey()) >= DnesArchiv.game(id).from,
+        label: (day) => `Archiv · ${DnesArchiv.formatDay(day)}`
+    } : null;
+
     if (Chain) {
         chainCtl = Chain.createController({
             loadExtra: () => loadChainExtra(), loadCalendar: () => loadChainCalendar(), loadLegacyFreeze: () => loadChainLegacyFreeze(), loadScript: (src) => loadScript(src), chainSubject,
@@ -14579,7 +14678,7 @@
             },
             appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, showToast, showDialog, closeDialog,
             uiArt, specialTile, paintHome: () => paintTab('dnes'), avatarHtml, xpLine, meRow: () => quizHelpers().meRow, loadTopic, loadCountries, readJson, writeJson, signedUser, social: Social, auth: Auth, startLogin,
-            shareCard: ShareCard, shareImageCounted, robeNow, appUrl, appName: APP_NAME, sound: Sound, isLoading: () => isLoading,
+            shareCard: ShareCard, shareImageCounted, robeNow, appUrl, appName: APP_NAME, sound: Sound, isLoading: () => isLoading, archive: archiveApi,
             // Celá Řetězovka: pomůcka 50/50 do Dobývání (blok 30); milník Řetězovky: Záchrana navíc (blok 37)
             itemGranted: (grant) => celebrateItem(grant),
             // Poražení roboti (hra s boty): počítají se do robotích postaviček (rewards.js noteRobots)
@@ -14625,7 +14724,7 @@
         sortingCtl = Sorting.createController({
             appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
-            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl,
+            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
             // XP jako u Bleskovky (den hraní, odznaky, cíle, sezóna); strop a výši hlídá sorting.js
             awardXp: (xp) => { nestGame('razeni'); return awardModeXp(xp); }
         });
@@ -14636,7 +14735,7 @@
         vahyCtl = VahyUi.createController({
             appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
-            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl,
+            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
             // XP jako u Seřaď to (den hraní, odznaky, cíle, sezóna); strop a výši hlídá vahy.js
             awardXp: (xp) => { nestGame('vahy'); return awardModeXp(xp); }
         });
@@ -14649,7 +14748,7 @@
         puzzleCtl = Puzzle.createController({
             appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, uiArt, xpLine,
             readJson, writeJson, getDayKey, loadTopic, loadCountries, loadShapes: () => loadMapData().then(data => data.shapes || {}),
-            commonsPhotoUrl, commonsFileUrl, photoBlob: PhotoBlob, sound: Sound, touchTip: (feature) => touchTip(feature), rank: minigameRankCtl,
+            commonsPhotoUrl, commonsFileUrl, photoBlob: PhotoBlob, sound: Sound, touchTip: (feature) => touchTip(feature), rank: minigameRankCtl, archive: archiveApi,
             awardXp: (xp) => {
                 const before = loadProgress();
                 const progress = { ...before, xp: before.xp + xp.total };
@@ -14663,6 +14762,27 @@
                 applyLook();
                 syncProgress();
                 return { ...xp, badges };
+            }
+        });
+    }
+
+    // Okno Archiv denních her (dnes-archiv-ui.js): kalendář, dlaždice her dne a témata Dnešních otázek; hru spustí ovladač hry s dnem
+    if (DnesArchiv && window.MudrlantDnesArchivUi) {
+        const CHAIN_ART = (Chain && Chain.ART && Chain.ART.tile) || 'sova-retez';
+        archiveCtl = window.MudrlantDnesArchivUi.create({
+            escapeHtml, showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args), openChild: (...args) => openChild(...args),
+            dialogBackButton: (extra) => dialogBackButton(extra), getDayKey: () => getDayKey(), readJson, played: () => archivePlayed(),
+            art: (id, cls) => (id === 'daily' ? uiArt('dnes', cls) : id === 'chain' ? uiArt(CHAIN_ART, cls) : id === 'sorting' ? uiArt(SORTING_ART, cls)
+                : id === 'vahy' ? uiArt(VAHY_ART, cls) : puzzleCtl ? puzzleCtl.homeTile().art(cls) : ''),
+            topics: () => TOPICS.map(topic => ({ id: topic.id, title: topic.title, short: topic.shortTitle || topic.title, icon: (cls) => topicIcon(topic, cls, `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5') })),
+            dailyResult: (topic, day) => (loadStats().daily[topic] || {})[day] || null,
+            start: (id, day, topic) => {
+                if (isLoading) return;
+                if (id === 'daily') startDailyArchive(topic, day);
+                else if (id === 'chain' && chainCtl && chainCtl.openArchive) chainCtl.openArchive(day);
+                else if (id === 'sorting' && sortingCtl && sortingCtl.startArchive) sortingCtl.startArchive(day);
+                else if (id === 'vahy' && vahyCtl && vahyCtl.startArchive) vahyCtl.startArchive(day);
+                else if (id === 'puzzle' && puzzleCtl && puzzleCtl.startArchive) puzzleCtl.startArchive(day);
             }
         });
     }
@@ -16858,6 +16978,10 @@
         // Dlaždice tématu na záložce Hrát vždy otevře okno Co hrát (kategorie, obtížnost, Bleskovka a Přežití s tématem)
         'play-topic': (button) => openChooser({ kind: 'topic', topic: button.dataset.topic }),
         'daily-sheet': () => openDailySheet(),
+        // Archiv denních her: okno s kalendářem (dlaždice v okně Všechny hry dne, odkaz Minulé dny ve hře s data-archiv-game = jen ta hra);
+        // archiv-back = tlačítko Archiv ve výsledku hry z archivu (stejné okno, vybraný den)
+        'archiv-open': (button) => { if (archiveCtl) archiveCtl.open({ game: button.dataset.archivGame || null, day: button.dataset.archivDay || '' }); },
+        'archiv-back': (button) => { if (archiveCtl) archiveCtl.back(button.dataset.archivDay || ''); },
         // Režimy na záložce Hrát: Bleskovka a Přežití s Mixem (s tématem jdou z okna Co hrát), Ukaž na mapě a rozehraná otázka tréninku
         'mode-tile': (button) => openModeIntro(button.dataset.mode, { kind: 'mix' }),
         'midnight-open': () => openMidnight(),
@@ -17059,8 +17183,10 @@
             else if (navTab !== 'dnes') goTab('dnes');
         } else if (screen === 'round') {
             const fromLearn = mode === 'practice' && (pool.kind === 'collection' || pool.kind === 'mistakes' || pool.kind === 'review' || pool.kind === 'obor');
+            // Dnešní otázka z archivu: Zpět do okna archivu s tématy toho dne
+            const archived = mode === 'daily' && current && current.archive ? current.dailyDate : '';
             if (fromLearn) openLearn(pool.kind === 'mistakes' ? 'mistakes' : pool.kind === 'review' ? 'home' : pool.kind === 'obor' ? 'obor' : learn.view);
-            else renderHome();
+            else { renderHome(); if (archived && archiveCtl) archiveCtl.openTopics(archived); }
         } else if (screen === 'challenge-done') {
             challengeHome();
         } else if (screen === 'quiz' || screen === 'quiz-done' || screen === 'vikend' || screen === 'vikend-done' || screen === 'mystery') {
@@ -17068,7 +17194,7 @@
         } else if (screen === 'conquest') {
             if (!ConquestUI || !ConquestUI.back()) renderHome();
         } else if (screen === 'chain') {
-            if (chainCtl) chainCtl.leave(); else renderHome();
+            if (chainCtl) (chainCtl.back || chainCtl.leave)(); else renderHome();
         } else if (screen === 'sorting') {
             if (sortingCtl) sortingCtl.back(); else renderHome();
         } else if (screen === 'vahy') {

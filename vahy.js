@@ -116,7 +116,24 @@
         kg: (value) => (value >= 1000 ? `${num(value / 1000, 2)}${NBSP}t` : `${num(value, value < 10 ? 2 : value < 100 ? 1 : 0)}${NBSP}kg`),
         // Relativní atomová hmotnost (u)
         u: (value) => `${num(value, value < 10 ? 3 : 2)}${NBSP}u`,
-        mw: (value) => `${num(value)}${NBSP}MW`
+        mw: (value) => `${num(value)}${NBSP}MW`,
+        // Trvání (1 rok, 2 roky, 421 let), vyrobené kusy a molární hmotnost látek
+        years: counted(['rok', 'roky', 'let']),
+        pieces: counted(['kus', 'kusy', 'kusů']),
+        gmol: (value) => `${num(value, value < 10 ? 3 : 2)}${NBSP}g/mol`,
+        // Plocha obrazů na tři platné číslice (0,0882 m², 0,424 m², 4,8 m², 67,3 m²)
+        m2: (value) => `${num(value, Math.max(0, 2 - Math.floor(Math.log10(value))))}${NBSP}m²`,
+        // Počet stran knih: medián vydání, proto přibližně (asi 310 stran)
+        pages: (value) => `asi ${counted(['strana', 'strany', 'stran'])(value)}`,
+        // Délka skladeb a alb: do hodiny v minutách a sekundách (4 min 50 s, 42 min 19 s), od hodiny v hodinách a minutách (1 h 21 min)
+        duration: (value) => {
+            const total = Math.round(value);
+            if (total >= 3600) {
+                const minutes = Math.round(total / 60);
+                return [`${Math.floor(minutes / 60)}${NBSP}h`, minutes % 60 ? `${minutes % 60}${NBSP}min` : ''].filter(Boolean).join(' ');
+            }
+            return [total >= 60 ? `${Math.floor(total / 60)}${NBSP}min` : '', total % 60 || total < 60 ? `${total % 60}${NBSP}s` : ''].filter(Boolean).join(' ');
+        }
     };
 
     // --- Vlastnosti ---
@@ -132,9 +149,34 @@
         return to !== from ? `${from}–${to}` : String(from);
     };
     const has = (list) => (item) => list.includes(item.ty);
+    // Rodiny položek, které jsou totéž nebo jedna obsahuje druhou (Starověký Řím a Římská říše, Baltské moře a Finský záliv,
+    // Boeing 737 a 737 MAX): na jedné váze se nepotkají (cíl ani dvě karty z jedné rodiny). Klíč = název rodiny, hodnota = Q-id položek
+    const familyOf = (groups) => {
+        const byId = new Map(Object.entries(groups).flatMap(([family, ids]) => ids.map(id => [id, family])));
+        return (item) => byId.get(item.q) || '';
+    };
+    // Položky s chybným číslem v datech (pro jednu vlastnost; jiné vlastnosti je dál berou)
+    const except = (...ids) => (item) => !ids.includes(item.q);
+    // Trvání státu v letech: roky v datech jsou astronomické (rok 0 = 1 př. n. l., bitva u Marathónu 490 př. n. l. je −489), takže
+    // rozdíl „do − od“ je přesný počet let i přes přelom letopočtu (Římská říše −26 až 395 = 27 př. n. l. až 395 = 421 let)
+    const lasted = (item) => (Number.isFinite(item.f.from) && Number.isFinite(item.f.to) ? item.f.to - item.f.from : null);
+    // Národní parky na závaží zkráceně: „Národní park Šumava“ → „NP Šumava“, „Krkonošský národní park“ → „Krkonošský NP“
+    const shortPark = (name) => name.replace(/^Národní park /, 'NP ').replace(/ (?:národní park|National Park)(?= \(|$)/, ' NP');
+    // Dlouhé úřední názvy států běžnou zkratkou: ČSSR, ČSFR, NDR, Ruská SFSR
+    const STATE_SHORT = [
+        [/^Československá socialistická republika$/, 'ČSSR'], [/^Česká a Slovenská Federativní Republika$/, 'ČSFR'],
+        [/^Německá demokratická republika$/, 'NDR'], [/ sovětská federativní socialistická republika$/, ' SFSR']
+    ];
+    const shortState = (name) => STATE_SHORT.reduce((text, [pattern, short]) => text.replace(pattern, short), name);
+    // Plocha obrazu v m². Poslední večeře má v datech 700 × 880 cm (i se stěnou nad malbou), malba sama má 460 × 880 cm = 40,5 m²
+    const paintingArea = (item) => (item.q === 'Q128910' ? 40.48 : item.f.m2);
+    // Knihy s dvojím názvem na závaží zkráceně: „Hobit aneb Cesta tam a zase zpátky“ → „Hobit“
+    const shortBook = (name) => name.replace(/ aneb .*$/, '');
 
     // id, téma, kategorie v datech, pole s číslem, jednotka (UNITS), krátký název, otázka (název cíle v 1. pádě: „jako Německo“),
-    // base = vlastnost z numeric-questions.js SPECS se stejným výběrem spolehlivých položek, filter = vlastní výběr, detail = popisek.
+    // base = vlastnost z numeric-questions.js SPECS se stejným výběrem spolehlivých položek, filter = vlastní výběr, detail = popisek,
+    // value = odvozené číslo (jinak pole key), family = rodiny položek (familyOf), short = zkrácení názvu na závaží a v otázce,
+    // target = které hodnoty smějí být cílem (u hudby alba od 50 minut).
     // Vynechané po kontrole dat (20. 12. 2026): hmotnost savců (míchané jednotky: slon indický 95, klokan obrovský 0,0008), ptáci pod
     // 1 kg (u pěvců asi desetina skutečné hmotnosti), mluvčí jazyků (míchaní rodilí a všichni mluvčí), cestující na letištích (různé
     // roky), průměry vesmírných těles (jen 41 položek, zadání se většinou nedá sestavit), olympijská zlata (malá celá čísla, moc
@@ -155,6 +197,46 @@
             title: 'Obyvatelé českých měst', ask: (name) => `Která česká města mají dohromady tolik obyvatel jako ${name}?` },
         { id: 'zemepis-hora-vyska', topic: 'zemepis', category: 'hora', key: 'elev', unit: 'm', base: 'zemepis-hora-vyska', detail: countriesOf,
             title: 'Výška hor', ask: (name) => `Které hory by postavené na sebe měřily tolik co ${name}?` },
+        // Od 22. 12. 2026 (přání uživatele 20. 12. 2026: víc vlastností). Moře bez Kaspického moře (je to jezero), menší moře a zálivy
+        // v rodině většího moře, jehož jsou součástí
+        { id: 'zemepis-more-rozloha', topic: 'zemepis', category: 'jezero', key: 'area', unit: 'km2', detail: countriesOf,
+            filter: (item) => has(['moře', 'okrajové moře', 'vnitřní moře', 'zátoka'])(item) && except('Q5484')(item),
+            family: familyOf({
+                stredozemni: ['Q4918', 'Q13924', 'Q34575', 'Q38882', 'Q748696', 'Q76925', 'Q201385'],
+                baltske: ['Q545', 'Q14686', 'Q122574', 'Q174731', 'Q27698', 'Q5596', 'Q317006', 'Q312433'],
+                severni: ['Q1693', 'Q26080', 'Q504571'], barentsovo: ['Q45823', 'Q217501'], arabske: ['Q58705', 'Q41837'],
+                jihocinske: ['Q37660', 'Q131217', 'Q190128'], zlute: ['Q37960', 'Q181969'], rude: ['Q23406', 'Q81611'],
+                tasmanovo: ['Q33254', 'Q54504'], mexicky: ['Q12630', 'Q1059534'], japonske: ['Q27092', 'Q494927'], mainsky: ['Q876470', 'Q181857']
+            }),
+            title: 'Rozloha moří a zálivů', ask: (name) => `Která moře a zálivy mají dohromady stejnou rozlohu jako ${name}?` },
+        // Bez Severovýchodního Grónska (972 000 km², víc než všechny ostatní parky dohromady) a Ojcowského parku (v datech 2 146 km²,
+        // ve skutečnosti 21,46 km²)
+        { id: 'zemepis-np-rozloha', topic: 'zemepis', category: 'priroda', key: 'area', unit: 'km2', detail: countriesOf, short: shortPark,
+            filter: (item) => has(['národní park'])(item) && except('Q309276', 'Q619007')(item),
+            title: 'Rozloha národních parků', ask: (name) => `Které národní parky mají dohromady stejnou rozlohu jako ${name}?` },
+        // Velká Británie 65,1 mil. jsou Anglie, Skotsko a Wales s menšími ostrovy (bez Severního Irska), od ostrova samotného asi o 1 %
+        { id: 'zemepis-ostrov-obyvatele', topic: 'zemepis', category: 'ostrov', key: 'pop', unit: 'people', detail: countriesOf, filter: has(['ostrov']),
+            title: 'Obyvatelé ostrovů', ask: (name) => `Které ostrovy mají dohromady tolik obyvatel jako ${name}?` },
+        // Vlajky a znaky: regiony států (spolkové země, provincie, kraje). Rozloha bez Csongrád-Csanádu (v datech 426 174 km²,
+        // ve skutečnosti 4 263 km²) a Ohňové země (987 168 km² i s nárokovanou Antarktidou)
+        { id: 'vlajky-regiony-rozloha', topic: 'vlajky', category: 'regiony', key: 'area', unit: 'km2', detail: countriesOf, filter: except('Q193031', 'Q44832'),
+            title: 'Rozloha regionů států', ask: (name) => `Které regiony mají dohromady stejnou rozlohu jako ${name}?` },
+        { id: 'vlajky-regiony-obyvatele', topic: 'vlajky', category: 'regiony', key: 'pop', unit: 'people', detail: countriesOf,
+            title: 'Obyvatelé regionů států', ask: (name) => `Které regiony mají dohromady tolik obyvatel jako ${name}?` },
+        // Historie: trvání států minulosti (lasted), nejvýš 1 500 let a založené nejdřív roku 1000 př. n. l. (starší data jsou mlhavá:
+        // Starověký Egypt, Ugarit, Asýrie; Perská říše −549 až 1979 je v datech až do konce monarchie), bez Aksumského království (počátek
+        // se odhaduje od 4. století př. n. l. po 1. století n. l.). Rodiny: státy, které jsou totéž nebo jeden obsahuje druhý
+        { id: 'historie-staty-trvani', topic: 'historie', category: 'rise', value: lasted, unit: 'years', detail: detailOf('cap'), short: shortState,
+            filter: (item) => lasted(item) <= 1500 && item.f.from >= -1000 && except('Q139377')(item),
+            family: familyOf({
+                rim: ['Q1747689', 'Q201038', 'Q17167', 'Q2277', 'Q42834', 'Q12544'],
+                ceskoslovensko: ['Q33946', 'Q140359', 'Q853348', 'Q1998866', 'Q1991965'],
+                jugoslavie: ['Q36704', 'Q191077', 'Q15102440'], sssr: ['Q15180', 'Q2184', 'Q545205'],
+                habsburkove: ['Q153136', 'Q131964', 'Q28513', 'Q699964'], nemecko: ['Q1206012', 'Q43287', 'Q41304', 'Q7318'],
+                svata_rise: ['Q12548', 'Q175211'], prusko: ['Q38872', 'Q27306', 'Q153091', 'Q157367'], aragonie: ['Q204920', 'Q199442'],
+                kastilie: ['Q217196', 'Q179293'], frankove: ['Q146246', 'Q31929'], sicilie: ['Q180393', 'Q173065', 'Q188586']
+            }),
+            title: 'Trvání států minulosti', ask: (name) => `Které státy minulosti trvaly dohromady tak dlouho jako ${name}?` },
         // Architektura
         { id: 'architektura-mrakodrapy-vyska', topic: 'architektura', category: 'mrakodrapy', key: 'h', unit: 'm', base: 'architektura-mrakodrapy-vyska', detail: detailOf('city'),
             title: 'Výška mrakodrapů a věží', ask: (name) => `Které stavby by postavené na sebe měřily tolik co ${name}?` },
@@ -168,6 +250,30 @@
         // Film
         { id: 'film-serialy-dily', topic: 'film', category: 'serialy', key: 'eps', unit: 'episodes', detail: yearsOf,
             title: 'Díly seriálů', ask: (name) => `Které seriály mají dohromady tolik dílů jako ${name}?` },
+        // Umění: plocha obrazů (od 20. 12. 2026 z Wikidat, rozměry v cm i plocha), bez sérií obrazů (Výkřik, Slunečnice a Lekníny mají
+        // víc verzí různé velikosti) a nad 100 m² (stropy a stěny kaplí). Popisek autor, u anonymních děl sbírka
+        { id: 'umeni-obrazy-plocha', topic: 'umeni', category: 'obrazy', value: paintingArea, unit: 'm2', detail: detailOf('by', 'coll'),
+            filter: (item) => item.ty !== 'série obrazů' && paintingArea(item) <= 100,
+            title: 'Plocha obrazů', ask: (name) => `Které obrazy mají dohromady stejnou plochu jako ${name}?` },
+        // Literatura: počet stran (medián vydání z Wikidat, proto „asi“), bez pohádek, básní a povídek. Vyřazené: Anna Kareninová (v datech
+        // 390 stran, celý román má přes 800) a Don Quijote (509, oba díly mají přes 1 000). Rodina: Pán prstenů a jeho tři svazky
+        { id: 'literatura-dila-strany', topic: 'literatura', category: 'dila', key: 'pages', unit: 'pages', detail: detailOf('by'), short: shortBook,
+            filter: (item) => !has(['pohádka', 'báseň', 'povídka'])(item) && except('Q147787', 'Q480')(item),
+            family: familyOf({ pan_prstenu: ['Q15228', 'Q208002', 'Q332388', 'Q332581'] }),
+            title: 'Počet stran knih', ask: (name) => `Které knihy mají dohromady tolik stran jako ${name}?` },
+        // Hudba: délka alb a písní (pevná nahrávka), jiné skladby jen s přesnou délkou nahrávky. Vážná hudba má v datech odhad zaokrouhlený
+        // na půl minuty (Má vlast 80 min, Louskáček 90 min) a trvání záleží na provedení, proto ne (stejně jako opery). Vyřazené chybné
+        // délky: Reputation (v datech 18 min, album má asi 56 min), Fallen a Breakaway (přes 73 min, alba mají asi 48 min), Help! (30 min
+        // 45 s, album má asi 34 min) a 4′33″ (název je délka). Rodiny: album a jeho písně. Cíl jen od 50 minut: mezi písněmi (do 9 minut)
+        // a alby (od 30 minut) nic není, takže kratší alba se z ostatních známých děl skoro nikdy složit nedají
+        { id: 'hudba-dila-delka', topic: 'hudba', category: 'dila', key: 'sec', unit: 'duration', detail: detailOf('by'), target: (value) => value >= 3000,
+            filter: (item) => (has(['album', 'píseň'])(item) || item.f.sec % 30 !== 0) && except('Q37814092', 'Q155612', 'Q1026394', 'Q201816', 'Q12030')(item),
+            family: familyOf({
+                thriller: ['Q44320', 'Q193319'], innuendo: ['Q210048', 'Q517591'], fame_monster: ['Q164621', 'Q153064'],
+                yellow_submarine: ['Q206097', 'Q176098'], teenage_dream: ['Q186188', 'Q155586', 'Q163412', 'Q650326'],
+                bollocks: ['Q457275', 'Q685575'], merry_christmas: ['Q913561', 'Q653991']
+            }),
+            title: 'Délka skladeb a alb', ask: (name) => `Které skladby a alba trvají dohromady tak dlouho jako ${name}?` },
         // Biologie
         { id: 'biologie-psi-hmotnost', topic: 'biologie', category: 'plemena', key: 'mass', unit: 'kg', filter: has(['psí plemeno']), detail: detailOf('land'),
             title: 'Hmotnost psů', ask: (name) => `Která psí plemena váží dohromady tolik co ${name}?` },
@@ -180,20 +286,31 @@
         // Chemie
         { id: 'chemie-prvky-hmotnost', topic: 'chemie', category: 'prvky', key: 'ar', unit: 'u', detail: detailOf('sym'),
             title: 'Atomová hmotnost prvků', ask: (name) => `Které prvky mají dohromady stejnou atomovou hmotnost jako ${name}?` },
+        // Látky do 1 000 g/mol (bez polymerů a velkých biomolekul), popisek vzorec. Hmotnosti v datech sedí se vzorci (kontrola 20. 12. 2026)
+        { id: 'chemie-latky-hmotnost', topic: 'chemie', category: 'latky', key: 'molar', unit: 'gmol', detail: detailOf('formula'), filter: (item) => item.f.molar <= 1000,
+            title: 'Molární hmotnost látek', ask: (name) => `Které látky mají dohromady stejnou molární hmotnost jako ${name}?` },
         // Technika
         { id: 'technika-lode-delka', topic: 'technika', category: 'lode', key: 'len', unit: 'm', base: 'technika-lode-delka', filter: (item) => item.f.len <= 500, detail: (item) => item.ty || '',
             title: 'Délka lodí', ask: (name) => `Které lodě jsou dohromady stejně dlouhé jako ${name}?` },
         { id: 'technika-elektrarny-vykon', topic: 'technika', category: 'stavby', key: 'mw', unit: 'mw', base: 'technika-elektrarny-vykon', detail: detailOf('land'),
-            title: 'Výkon elektráren', ask: (name) => `Které elektrárny mají dohromady stejný výkon jako ${name}?` }
+            title: 'Výkon elektráren', ask: (name) => `Které elektrárny mají dohromady stejný výkon jako ${name}?` },
+        // Vyrobené kusy, popisek rok prvního letu. Rodiny: typ a jeho verze, které se počítají do typu (737 a 737 MAX, C-130 a C-130J)
+        { id: 'technika-letadla-kusy', topic: 'technika', category: 'letadla', key: 'built', unit: 'pieces', detail: detailOf('year'),
+            family: familyOf({
+                b737: ['Q6387', 'Q139289'], b747: ['Q179', 'Q8791'], a300: ['Q6437', 'Q6486'], a310: ['Q6471', 'Q6490'], a320: ['Q6475', 'Q6488'],
+                a330: ['Q6478', 'Q21814460'], c130: ['Q182027', 'Q1187536', 'Q431231'], f15: ['Q29251', 'Q844500'], il76: ['Q142549', 'Q182617'],
+                ah1: ['Q219629', 'Q2419137'], dc3: ['Q190211', 'Q714326'], dc9: ['Q221414', 'Q207400'], mig29: ['Q130681', 'Q220529'], su27: ['Q173680', 'Q459133']
+            }),
+            title: 'Vyrobená letadla', ask: (name) => `Kterých letadel se vyrobilo dohromady tolik kusů jako ${name}?` }
     ];
     const PROP_BY_ID = new Map(PROPS.map(prop => [prop.id, prop]));
     const TOPIC_IDS = [...new Set(PROPS.map(prop => prop.topic))];
     const propsFor = (topicId) => PROPS.filter(prop => prop.topic === topicId);
     const BASE_SPECS = Numeric && Numeric.SPECS ? new Map(Numeric.SPECS.map(spec => [spec.id, spec])) : new Map();
 
-    // Číslo položky pro vlastnost: jen konečné kladné číslo
+    // Číslo položky pro vlastnost (pole key, nebo odvozené value): jen konečné kladné číslo
     const valueOf = (prop, item) => {
-        const value = item && item.f ? item.f[prop.key] : null;
+        const value = item && item.f ? (prop.value ? prop.value(item) : item.f[prop.key]) : null;
         return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
     };
     const isEligible = (prop, item) => {
@@ -217,7 +334,70 @@
         'zemepis-mesto-obyvatele', 'film-serialy-dily', 'architektura-mosty-delka', 'zemepis-stat-rozloha', 'biologie-ptaci-hmotnost',
         'sport-olympiady-sportovci', 'zemepis-hora-vyska', 'technika-elektrarny-vykon', 'zemepis-jezero-rozloha', 'biologie-pravek-hmotnost'
     ];
-    const dailySpecId = (day) => DAILY_SPECS[(dayNumber(day) % DAILY_SPECS.length + DAILY_SPECS.length) % DAILY_SPECS.length];
+    // Od 21. 12. 2026 (přání uživatele: okruhy co nejvíc obměňovat): každý den jiný okruh v pevném pořadí, v okruhu jeho vlastnosti
+    // dokola. Okruh se tak zopakuje nejdřív po týdnu (u sedmi okruhů), dny před 21. 12. hrají dál DAILY_SPECS. Pořadí NEMĚNIT: nové
+    // okruhy nebo vlastnosti jen jako nový plán s dnem, od kterého platí (dřívější dny dál podle tohoto). Platí jen 21. 12. 2026,
+    // od 22. 12. další plán v DAILY_PLANS
+    const DAILY_ROTATION = {
+        from: '2026-12-21',
+        topics: [
+            ['zemepis-reka-delka', 'zemepis-stat-obyvatele', 'zemepis-ostrov-rozloha', 'zemepis-hora-vyska', 'zemepis-mesto-obyvatele', 'zemepis-jezero-rozloha', 'zemepis-stat-rozloha'],
+            ['chemie-prvky-hmotnost'],
+            ['biologie-psi-hmotnost', 'biologie-pravek-delka', 'biologie-ptaci-hmotnost', 'biologie-pravek-hmotnost'],
+            ['architektura-mrakodrapy-vyska', 'architektura-mosty-delka'],
+            ['film-serialy-dily'],
+            ['sport-sportoviste-kapacita', 'sport-olympiady-sportovci'],
+            ['technika-lode-delka', 'technika-elektrarny-vykon']
+        ]
+    };
+    // Od 22. 12. 2026 (přání uživatele 20. 12. 2026: víc vlastností) dvanáct okruhů se všemi vlastnostmi včetně nových (historie,
+    // vlajky, moře, národní parky, obyvatelé ostrovů, látky, letadla, obrazy, knihy, hudba). Stejný princip: každý den jiný okruh, okruh
+    // se zopakuje nejdřív po dvanácti dnech, v okruhu vlastnosti dokola (u zeměpisu s deseti vlastnostmi se tak všechny vystřídají za
+    // 120 dní). Okruhy kultury (umění, hudba, literatura, film, architektura) jsou ob den, mezi nimi přírodní vědy, technika, sport
+    // a vlajky. Zeměpis je poslední, protože 21. 12. hraje zeměpis podle předchozího plánu. Pořadí NEMĚNIT. Nové okruhy nebo vlastnosti
+    // = další plán na konci DAILY_PLANS s dnem, od kterého platí (dřívější dny dál podle dřívějšího plánu)
+    const DAILY_PLANS = [DAILY_ROTATION, {
+        from: '2026-12-22',
+        topics: [
+            ['historie-staty-trvani'],
+            ['chemie-latky-hmotnost', 'chemie-prvky-hmotnost'],
+            ['umeni-obrazy-plocha'],
+            ['vlajky-regiony-obyvatele', 'vlajky-regiony-rozloha'],
+            ['hudba-dila-delka'],
+            ['biologie-pravek-delka', 'biologie-ptaci-hmotnost', 'biologie-psi-hmotnost', 'biologie-pravek-hmotnost'],
+            ['literatura-dila-strany'],
+            ['technika-letadla-kusy', 'technika-lode-delka', 'technika-elektrarny-vykon'],
+            ['film-serialy-dily'],
+            ['sport-sportoviste-kapacita', 'sport-olympiady-sportovci'],
+            ['architektura-mosty-delka', 'architektura-mrakodrapy-vyska'],
+            ['zemepis-ostrov-obyvatele', 'zemepis-stat-rozloha', 'zemepis-more-rozloha', 'zemepis-mesto-obyvatele', 'zemepis-np-rozloha',
+                'zemepis-stat-obyvatele', 'zemepis-hora-vyska', 'zemepis-jezero-rozloha', 'zemepis-ostrov-rozloha', 'zemepis-reka-delka']
+        ]
+    }];
+    // Plán platný v daný den (poslední, který už začal), null = dny před 21. 12. 2026 (DAILY_SPECS)
+    const dailyPlan = (day) => DAILY_PLANS.filter(plan => dayNumber(plan.from) <= dayNumber(day)).pop() || null;
+    // Vlastnost index-tého dne plánu: okruh index mod počet okruhů, v něm další vlastnost po každém kole okruhů
+    const planSpec = (plan, index) => {
+        const specs = plan.topics[index % plan.topics.length];
+        return specs[Math.floor(index / plan.topics.length) % specs.length];
+    };
+    const dailySpecId = (day) => {
+        const plan = dailyPlan(day);
+        if (!plan) return DAILY_SPECS[(dayNumber(day) % DAILY_SPECS.length + DAILY_SPECS.length) % DAILY_SPECS.length];
+        return planSpec(plan, dayNumber(day) - dayNumber(plan.from));
+    };
+    // Pořadí vlastností, které Váhy dne zkusí (první = vlastnost dne, další jen když by se zadání z dat nesestavilo). Do 21. 12. 2026
+    // včetně dál DAILY_SPECS od vlastnosti dne, od dalšího plánu vlastnosti následujících dní plánu (každá jednou)
+    const dailyOrder = (day) => {
+        const plan = dailyPlan(day);
+        if (!plan || plan === DAILY_ROTATION) {
+            const start = DAILY_SPECS.indexOf(dailySpecId(day));
+            return DAILY_SPECS.map((id, step) => DAILY_SPECS[(start + step) % DAILY_SPECS.length]);
+        }
+        const index = dayNumber(day) - dayNumber(plan.from);
+        const period = plan.topics.length * Math.max(...plan.topics.map(specs => specs.length));
+        return [...new Set(Array.from({ length: period }, (_, step) => planSpec(plan, index + step)))];
+    };
     const dailySeed = (day, specId) => `vahy|${day}|${specId}`;
 
     // --- Rozbor sady karet: všechny podmnožiny (u 10 karet 1023) ---
@@ -264,7 +444,9 @@
 
     // --- Generátor zadání ---
     const fitsRatio = (chosen, value, minRatio) => chosen.every(other => Math.max(other.v, value) >= Math.min(other.v, value) * minRatio);
-    const fitsCard = (chosen, candidate, minRatio) => !chosen.some(other => other.key === candidate.key) && fitsRatio(chosen, candidate.v, minRatio);
+    // Stejný název, nebo stejná rodina (fam, jen u vlastností s family) = na jedné váze nejvýš jednou
+    const clash = (a, b) => a.key === b.key || (Boolean(a.fam) && a.fam === b.fam);
+    const fitsCard = (chosen, candidate, minRatio) => !chosen.some(other => clash(other, candidate)) && fitsRatio(chosen, candidate.v, minRatio);
     // Index první položky s hodnotou aspoň value (pole seřazené vzestupně)
     const lowerBound = (sorted, value) => {
         let lo = 0;
@@ -293,7 +475,7 @@
         for (let i = 0; i < free.length && pairs.length < 40; i++) {
             const a = free[i];
             for (const b of within(free, Math.max(a.v, rest - a.v - tol * t), rest - a.v + tol * t + 1e-9)) {
-                if (b === a || b.key === a.key || !fitsRatio([a], b.v, minRatio)) continue;
+                if (b === a || clash(a, b) || !fitsRatio([a], b.v, minRatio)) continue;
                 pairs.push([a, b]);
                 if (pairs.length >= 40) break;
             }
@@ -351,17 +533,18 @@
 
     // Jedna sada karet pro vlastnost a obtížnost; null, když se z dat nesestaví
     const generate = (prop, items, level, rng, knownOnly, maxBest) => {
-        const entries = items.filter(item => isEligible(prop, item)).map(item => ({ item, v: valueOf(prop, item), key: normalizeAnswer(item.n) }));
+        const entries = items.filter(item => isEligible(prop, item)).map(item => ({ item, v: valueOf(prop, item), key: normalizeAnswer(item.n), fam: prop.family ? prop.family(item) : '' }));
         const cardPool = (knownOnly ? entries.filter(entry => entry.item.k === 1) : entries).sort((a, b) => a.v - b.v);
         const knownTargets = entries.filter(entry => entry.item.k === 1);
         // Cíl je vždy známá položka (když nějaké jsou), ať má hráč z čeho vycházet; musí pod sebou mít dost karet
-        const targets = (knownTargets.length ? knownTargets : entries).filter(entry => within(cardPool, entry.v * 0.05, entry.v * 0.72).length >= level.cards - 2);
+        // Vlastnost může cíle omezit (target: u hudby alba od 50 minut, kratší se ze známých písní a alb skoro nikdy složit nedají)
+        const targets = (knownTargets.length ? knownTargets : entries).filter(entry => (!prop.target || prop.target(entry.v)) && within(cardPool, entry.v * 0.05, entry.v * 0.72).length >= level.cards - 2);
         if (!targets.length) return null;
         const order = shuffle(targets, rng);
         for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
             const target = order[attempt % order.length];
             const t = target.v;
-            const pool = cardPool.filter(entry => entry.item.q !== target.item.q && entry.key !== target.key);
+            const pool = cardPool.filter(entry => entry.item.q !== target.item.q && !clash(entry, target));
             const parts = within(pool, t * 0.05, t * 0.72);
             const solution = solutionFor(parts, t, pickSize(level, rng), Math.min(0.01, maxBest), level.minRatio, rng);
             if (!solution) continue;
@@ -376,27 +559,42 @@
 
     // Zadání pro vlastnost a obtížnost (seed = semínko, stejné semínko a data = stejné zadání). Když se z dat nesestaví, postupně se
     // povolí: víc odchylky nejlepší kombinace, méně známé položky (eased). Vrátí kolo, nebo null
-    const makeRound = ({ spec: specId, items, level: levelId = 'medium', seed = '', rng = null, ctx = null, mode = 'practice', day = '' }) => {
+    // Položky, které do Vah nepatří, se dnem, od kterého platí (Váhy dne, které už někdo hrál, se tím nezmění): Stalinovy mrakodrapy
+    // jsou sedm budov, jedna výška k nim nesedí
+    const LEFT_OUT = { Q521935: '2026-12-21' };
+    const leftOut = (item, day) => Boolean(item && LEFT_OUT[item.q]) && !(DAY.test(day) && day < LEFT_OUT[item.q]);
+    // Název na závaží: krátký obecný název (Minaret, Starý most, Národní stadion) dostane místo z plného názvu, třeba „Starý most
+    // (Mostar)“. Upřesnění typu nebo čísla (řeka, ostrov, 1939, BB-63) se nepřidává, plyne z tématu; víc než tři slova jsou dost určitá.
+    const nameOf = (item) => {
+        const name = String(item.n || '');
+        const full = /^(.*) \(([^()]+)\)$/.exec(String(item.t || ''));
+        if (!full || full[1] !== name || name.split(/\s+/).length > 3) return name;
+        return /^\p{Lu}/u.test(full[2]) && !/\d/.test(full[2]) ? `${name} (${full[2]})` : name;
+    };
+    const makeRound = ({ spec: specId, items: allItems, level: levelId = 'medium', seed = '', rng = null, ctx = null, mode = 'practice', day = '' }) => {
         const prop = PROP_BY_ID.get(specId);
         const level = LEVELS[levelId] || LEVELS.medium;
-        if (!prop || !Array.isArray(items)) return null;
+        if (!prop || !Array.isArray(allItems)) return null;
+        const items = allItems.filter(item => !leftOut(item, day));
         const usedSeed = seed || `vahy|${specId}|${level.id}`;
         const random = rng || createSeededRandom(usedSeed);
         const tries = level.best.map(maxBest => ({ known: level.known, maxBest }));
         if (level.known) tries.push(...level.best.map(maxBest => ({ known: false, maxBest })));
+        // Název na závaží a v otázce (u národních parků a dlouhých úředních názvů států zkrácený, short)
+        const nameFor = (item) => (prop.short ? prop.short(nameOf(item)) : nameOf(item));
         for (const [index, attempt] of tries.entries()) {
             const made = generate(prop, items, level, random, attempt.known, attempt.maxBest);
             if (!made) continue;
             // Popisek, který jen opakuje název (Stadion Wembley, Wembley), se vynechá; krátké značky (S u Síry) zůstanou
             const detailFor = (item) => {
                 const text = String((prop.detail ? prop.detail(item, ctx) : '') || '');
-                return text && (text.length < 4 || !normalizeAnswer(item.n).includes(normalizeAnswer(text))) ? text : '';
+                return text && (text.length < 4 || !normalizeAnswer(nameFor(item)).includes(normalizeAnswer(text))) ? text : '';
             };
-            const card = (entry) => ({ id: entry.item.q, name: entry.item.n, detail: detailFor(entry.item), value: entry.v, label: formatValue(prop, entry.v), known: entry.item.k === 1 });
+            const card = (entry) => ({ id: entry.item.q, name: nameFor(entry.item), detail: detailFor(entry.item), value: entry.v, label: formatValue(prop, entry.v), known: entry.item.k === 1 });
             const { best, good } = made.result;
             return {
                 v: 1, mode, day, seed: usedSeed, level: level.id, topic: prop.topic, spec: prop.id, unit: prop.unit, eased: index > 0,
-                title: prop.title, question: prop.ask(made.target.item.n),
+                title: prop.title, question: prop.ask(nameFor(made.target.item)),
                 target: card(made.target), cards: made.cards.map(card),
                 best: { picks: best.picks, sum: best.sum, dev: best.dev, label: formatValue(prop, best.sum) }, good,
                 pan: [], weighings: [], ms: 0, done: false, result: null
@@ -406,12 +604,11 @@
     };
 
     // Váhy dne: stejné pro všechny (semínko = den a vlastnost, 10 karet); položky tak, jak byly v ten den (core.itemsAsOf).
-    // loadItems(téma) → { items, ctx } (v aplikaci z loadTopic). Když by se vlastnost dne z dat nesestavila, vezme se další ze seznamu
+    // loadItems(téma) → { items, ctx } (v aplikaci z loadTopic). Když by se vlastnost dne z dat nesestavila, vezme se další z dailyOrder
     const dailyRound = (day, loadItems) => {
-        const start = DAILY_SPECS.indexOf(dailySpecId(day));
+        const order = dailyOrder(day);
         return (async () => {
-            for (let step = 0; step < DAILY_SPECS.length; step++) {
-                const specId = DAILY_SPECS[(start + step) % DAILY_SPECS.length];
+            for (const specId of order) {
                 const prop = PROP_BY_ID.get(specId);
                 if (!prop) continue;
                 const { items, ctx } = await loadItems(prop.topic);
@@ -666,9 +863,9 @@
     return {
         KEY, ART, HISTORY_DAYS, WEIGHINGS, MAX_ANGLE, MIN_ANGLE, TREMBLE, GOOD_DEV, SINGLE_DEV, TREFA_GAP, BONUS_DEV, GRADES, LEVELS, LEVEL_IDS,
         DAILY_XP, DAILY_BONUS_XP, PRACTICE_BONUS_XP, DAILY_XP_CAP, RANK_DEV_CAP, RANK_SECONDS_CAP, RANK_SCORE_MAX, RANK_VALUE_MAX, RANK_VARIANT_RE,
-        DAILY_SPECS, PROPS, PROP_BY_ID, TOPIC_IDS, UNITS,
-        num, percentText, formatValue, propsFor, valueOf, isEligible, deviation, analyze, greedyPicks, sumOf, isTrefa,
-        dailySpecId, dailySeed, makeRound, dailyRound, pickSpec, practiceSeed, practiceRound,
+        DAILY_SPECS, DAILY_ROTATION, DAILY_PLANS, PROPS, PROP_BY_ID, TOPIC_IDS, UNITS,
+        num, percentText, formatValue, propsFor, valueOf, isEligible, nameOf, LEFT_OUT, deviation, analyze, greedyPicks, sumOf, isTrefa,
+        dailySpecId, dailyPlan, dailyOrder, dailySeed, makeRound, dailyRound, pickSpec, practiceSeed, practiceRound,
         panSum, toggleCard, addCard, removeCard, clearPan, weighingsLeft, canWeigh, sameAsLastWeighing, tilt, weigh,
         gradeOf, rankScore, decodeRankScore, rankValue, decodeRankValue, rankVariant, confirm, setTime,
         parse, forDay, xpLeftToday, dailyDone, dailyStreak, savePlay, clearPlay, restorePlay, resumeRound, doneRound, entryVariant, finish, homeView

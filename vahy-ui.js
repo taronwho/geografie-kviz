@@ -121,7 +121,8 @@
     const panWeightsHtml = (round, looks, arriving = -1) => {
         const list = round.done && round.result ? round.result.picks : round.pan;
         if (!list.length) return '';
-        return `<span class="vahy-onpan">${list.slice(0, 10).map(index => `<span data-vahy-pw="${index}" class="vahy-pw${index === arriving ? ' vahy-arriving' : ''}">${weightImg(looks[index])}</span>`).join('')}</span>`;
+        // Od sedmi závaží menší, ať se kupka vejde pod vahadlo (tři řady místo čtyř)
+        return `<span class="vahy-onpan${list.length >= 7 ? ' vahy-many' : ''}">${list.slice(0, 10).map(index => `<span data-vahy-pw="${index}" class="vahy-pw${index === arriving ? ' vahy-arriving' : ''}">${weightImg(looks[index])}</span>`).join('')}</span>`;
     };
     const LIP = `<img class="vahy-lip" src="${ICONS}miska-okraj.webp" alt="" draggable="false">`;
     const sceneHtml = (round, looks, { speech = '', arriving = -1 } = {}) => {
@@ -154,7 +155,7 @@
     const headHtml = (round) => `
         <div class="flex items-center gap-2">
             <div class="min-w-0 flex-1">
-                <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${round.mode === 'daily' ? 'Váhy dne' : 'Váhy'}${round.mode === 'practice' ? ` <span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${esc(V.LEVELS[round.level].title)}</span>` : ''}</h2>
+                <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${round.mode === 'daily' ? 'Váhy dne' : 'Váhy'}${round.archive ? ` <span data-archiv-day class="text-[12px] font-bold text-sky-700 dark:text-sky-300">archiv ${Number(round.day.slice(8, 10))}. ${Number(round.day.slice(5, 7))}.</span>` : ''}${round.mode === 'practice' ? ` <span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${esc(V.LEVELS[round.level].title)}</span>` : ''}</h2>
                 <p class="wrap-anywhere text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(round.title)}</p>
             </div>
             ${round.done ? '' : weightsHtml(round)}
@@ -215,7 +216,7 @@
         const art = r.trefa ? 'sova-vitez' : r.grade === 'priste' ? 'sova-premysleni' : 'sova-radost';
         const sameBest = r.picks.length && r.picks.join() === round.best.picks.join();
         const bestText = sameBest ? 'Lépe to s těmito závažími nešlo.' : `Nejlépe šlo ${V.percentText(round.best.dev)} (hvězdičky).`;
-        const streak = round.mode === 'daily' && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
+        const streak = round.mode === 'daily' && !round.archive && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
         return `<div data-verdict tabindex="-1" class="sort-pop flex items-center gap-2.5 rounded-2xl border px-3 py-1.5 outline-none ${good ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/30' : 'border-gold-200 bg-gold-50 dark:border-gold-800 dark:bg-gold-900/30'}">
             ${ui.uiArt(art, 'h-11 w-11 -my-1')}
             <div class="min-w-0 flex-1">
@@ -236,7 +237,8 @@
             <ul data-vahy-shelf class="vahy-shelf vahy-shelf-done" aria-label="Závaží s čísly">${order.map(row => `<li class="vahy-row"><ul class="contents">${row.map(index => resultWeightHtml(round, looks, index, delay++)).join('')}</ul></li>`).join('')}</ul>
             ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
             <div class="flex gap-2">
-                <button type="button" data-action="vahy-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="scale" class="h-5 w-5"></i> Výběr</button>
+                ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
+                    : '<button type="button" data-action="vahy-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="scale" class="h-5 w-5"></i> Výběr</button>'}
                 <button type="button" data-action="vahy-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="shuffle" class="h-5 w-5"></i> ${round.mode === 'daily' ? 'Hrát volně' : 'Další kolo'}</button>
             </div>
         </div>`;
@@ -273,6 +275,7 @@
                         <h2 id="vahy-daily-title" class="${ui.cardTitle}"><i data-lucide="calendar-days" class="h-4 w-4 ${ui.style.text}"></i> Váhy dne${streak > 1 ? ` <span class="rounded-md bg-gold-100 px-1.5 py-0.5 text-[10px] text-gold-800 dark:bg-gold-900/50 dark:text-gold-200">série ${streak}</span>` : ''}</h2>
                         <p class="mt-0.5 wrap-anywhere text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(prop ? prop.title : '')}</p>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done ? `${esc(grade.title)} · odchylka ${esc(V.percentText(done.dev))}` : `${V.LEVELS.daily.cards} závaží · stejné pro všechny`}</p>
+                        ${ui.archive ? '<button type="button" data-action="archiv-open" data-archiv-game="vahy" class="-mb-1.5 -ml-1 mt-0.5 flex min-h-[2rem] items-center gap-1 rounded-lg px-1 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>' : ''}
                     </div>
                     <button type="button" data-action="vahy-daily" class="${done ? 'btn-3d-light bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100' : `btn-3d text-white ${ui.style.button}`} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
                         <i data-lucide="${done ? 'check' : 'play'}" class="h-4 w-4"></i> ${done ? 'Ukázat' : playing ? 'Pokračovat' : 'Hrát'}
@@ -340,14 +343,16 @@
         const save = (state) => deps.writeJson(V.KEY, state);
         const today = () => deps.getDayKey();
         const topics = () => deps.topics().filter(topic => V.TOPIC_IDS.includes(topic.id));
-        const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip('vahy', round.day) : '');
-        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, live, speech, hint, deal, xpHtml, day: today(), topics: topics(), streak: V.dailyStreak(load(), today()), rankHtml: rankHtml() });
+        // Archiv (deps.archive, dnes-archiv.js): Váhy minulého dne, pořadí toho dne jen ke čtení
+        const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip('vahy', round.day, { archive: Boolean(round.archive) }) : '');
+        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, live, speech, hint, deal, xpHtml, day: today(), topics: topics(), streak: V.dailyStreak(load(), today()), rankHtml: rankHtml(), archive: Boolean(deps.archive && deps.archive.has('vahy')) });
         const root = () => deps.appContent.firstElementChild;
         const q = (sel) => deps.appContent.querySelector(sel);
         const sound = (name) => { if (deps.sound) deps.sound.play(name); };
 
         // Čas hry: běží jen na obrazovce hry a při viditelné stránce; při odchodu se přičte do kola a uloží
-        const keep = () => { if (round && !round.done) save(V.savePlay(load(), round)); };
+        // Kolo z archivu se neukládá (dnešní rozehrané Váhy zůstanou)
+        const keep = () => { if (round && !round.done && !round.archive) save(V.savePlay(load(), round)); };
         const pauseClock = () => { if (startedAt && round && !round.done) { round = V.setTime(round, round.ms + (Date.now() - startedAt)); startedAt = 0; keep(); } startedAt = 0; };
         const runClock = () => { if (!startedAt && round && !round.done && view === 'play') startedAt = Date.now(); };
         if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else runClock(); });
@@ -505,7 +510,7 @@
             if (view === 'done') {
                 const verdict = wrap.querySelector('[data-verdict]');
                 if (verdict) verdict.focus({ preventScroll: true });
-                if (round && round.mode === 'daily' && deps.rank && round.result) deps.rank.sync('vahy', round.day, { value: round.result.value, variant: round.result.variant });
+                if (round && round.mode === 'daily' && deps.rank && round.result) deps.rank.sync('vahy', round.day, { value: round.result.value, variant: round.result.variant }, { archive: Boolean(round.archive) });
             }
         };
         const render = (options = {}) => {
@@ -720,7 +725,11 @@
 
         const open = () => { pauseClock(); fromHome = false; view = 'intro'; round = null; speech = ''; render(); };
         const leave = () => { pauseClock(); stopMotion(); stopDrag(true); if (resizeOff) resizeOff(); token++; fromHome = false; view = null; round = null; busy = false; deps.renderHome(); };
-        const back = () => { if (view === 'intro' || view === null || fromHome) leave(); else open(); };
+        // Ze hry v archivu Zpět do okna archivu
+        const back = () => {
+            if (round && round.archive && view !== 'intro') { const day = round.day; leave(); if (deps.archive) deps.archive.back(day); return; }
+            if (view === 'intro' || view === null || fromHome) leave(); else open();
+        };
         const loadItems = async (topicId) => { const ctx = await deps.loadTopic(topicId); return { items: ctx.items, ctx }; };
 
         // Začátek kola: závaží dopadnou na police, vahadlo vodorovně (nebo v náklonu posledního zvážení, pokud miska sedí)
@@ -756,8 +765,9 @@
             view = 'done';
             render();
         };
-        const startDaily = async () => {
-            const day = today();
+        // archiveDay = minulý den z archivu: stejná závaží jako ten den, vždy od začátku, nic se neukládá
+        const startDaily = async (archiveDay = '') => {
+            const day = archiveDay || today();
             const mine = ++token;
             view = 'loading';
             render();
@@ -765,6 +775,7 @@
                 const made = await V.dailyRound(day, loadItems);
                 if (mine !== token) return;
                 if (!made) throw new Error('Váhy dne nejde sestavit');
+                if (archiveDay) { xpHtml = ''; begin({ ...made, archive: true }, true); return; }
                 const state = load();
                 const done = V.dailyDone(state, day);
                 if (done) showDone(made, done);
@@ -847,9 +858,12 @@
                 tremble: final.tremble,
                 done: () => {
                     busy = false;
-                    const outcome = V.finish(deps.readJson(V.KEY), round, today());
-                    save(outcome.state);
-                    const xp = outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
+                    // Archiv: XP a záznam jen do archivu (dnes-archiv.js), statistiky Vah a Váhy dne zůstanou
+                    const archived = round.archive;
+                    const outcome = archived ? null : V.finish(deps.readJson(V.KEY), round, today());
+                    if (outcome) save(outcome.state);
+                    const xp = archived ? (deps.archive ? deps.archive.finish('vahy', round.day, { base: V.DAILY_XP + (round.result.bonus ? V.DAILY_BONUS_XP : 0), note: `${round.result.gradeTitle} · odchylka ${V.percentText(round.result.dev)}`, ok: Boolean(round.result.trefa) }) : { total: 0, parts: [], note: '' })
+                        : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
                     xpHtml = deps.xpLine(xp, 'text-emerald-800 dark:text-emerald-300') + (xp.note ? `<p class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">${esc(xp.note)}</p>` : '');
                     speech = GRADE_SPEECH[round.result.grade] || '';
                     view = 'done';
@@ -889,8 +903,10 @@
         return {
             actions, open, leave, back,
             today: () => ({ ...V.homeView(load(), today()), action: 'vahy-today' }),
+            // Archiv denních her: Váhy minulého dne (Zpět vede do okna archivu)
+            startArchive: (day) => { if (deps.isLoading && deps.isLoading()) return; pauseClock(); fromHome = false; startDaily(day); },
             isPlaying: () => deps.getScreen() === 'vahy' && (view === 'play' || view === 'loading'),
-            place: () => ({ icon: 'scale', art: V.ART, text: round && view !== 'intro' && round.mode === 'daily' ? 'Váhy dne' : 'Váhy' }),
+            place: () => ({ icon: 'scale', art: V.ART, text: round && view !== 'intro' && round.archive && deps.archive ? deps.archive.label(round.day) : round && view !== 'intro' && round.mode === 'daily' ? 'Váhy dne' : 'Váhy' }),
             games: () => load().games,
             // Jen pro testy: stav kola a vahadla
             debug: () => ({ view, round, angle: motion.angle, busy, flying, speech, looks })
