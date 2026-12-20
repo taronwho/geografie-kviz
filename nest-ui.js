@@ -531,6 +531,14 @@
             return result.state;
         };
         const root = () => deps.appContent.firstElementChild;
+        let stageRo = null;
+        const watchStage = (scope) => {
+            const stage = typeof ResizeObserver === 'function' && scope && scope.querySelector('[data-nest-stage]');
+            if (!stage) return;
+            if (!stageRo) stageRo = new ResizeObserver(() => { if (isHome(view) && root()) { fitScene(root()); fitScene(root(), '[data-nest-decor], [data-nest-layer]'); } });
+            stageRo.disconnect();
+            stageRo.observe(stage);
+        };
         // Vánoční ozdoby běží podle společných hodin dokumentu (startTime 0, pak už jen zpoždění vločky): kopie obrazovky v přechodu
         // do lesa či do krmítka má vločky a světýlka přesně tam, kde byly, takže na začátku přechodu nic neposkočí. Kopie přechodu
         // do lesa se srovnají, jakmile se jeho vrstva objeví v dokumentu (přechod samotný se tím nemění).
@@ -700,7 +708,10 @@
                 if (!guide && !maybePetTip()) maybeSay();
             }
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
-            else fitScene(wrap);
+            // Přední okraj hnízda (front) je výřez z pozadí: musí mít stejný rámeček jako pozadí (object-cover 50 % 60 %), jinak ve scéně
+            // vznikne pod tvorem čára ze zmáčknutého výřezu (dřív u dubu, 20. 12. 2026). Velikost plochy se mění i bez změny okna
+            // (hlavička aplikace doroste po načtení profilu), proto ji hlídá ResizeObserver (watchStage)
+            if (name !== 'forest') { fitScene(wrap); watchStage(wrap); }
             if (name === 'nest') setTimeout(warmForestExt, 450);
             // Vánoční ozdoby i živé prostředí (listy, paprsky, prach…) sedí na obrázku pozadí: listy jsou výřezy z pozadí a na nesrovnané
             // vrstvě by ukázaly zmáčknutý kus obrázku (světlá skvrna kolem listu); přední okraj hnízda (front) zůstává, jak byl
