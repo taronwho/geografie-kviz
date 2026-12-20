@@ -10192,15 +10192,18 @@ create table if not exists public.minigame_results (
     game text not null,
     day date not null,
     user_id uuid not null references public.profiles (id) on delete cascade,
-    value smallint not null,
+    value integer not null,
     variant text not null,
     created_at timestamptz not null default now(),
     primary key (user_id, game, day)
 );
+-- Schéma 87: hodnota je integer (Váhy dne v ní mají přesnost, zvážení i čas, viz blok 87); na integeru nic neudělá
+alter table public.minigame_results alter column value type integer;
 alter table public.minigame_results drop constraint if exists minigame_results_values;
 alter table public.minigame_results add constraint minigame_results_values check (
     (game = 'sorting' and value between 1 and 200 and variant ~ '^[a-z0-9-]{1,40}$')
-    or (game = 'puzzle' and value between 16 and 2000 and variant ~ '^(flag|outline):Q[0-9]{1,12}$'));
+    or (game = 'puzzle' and value between 16 and 2000 and variant ~ '^(flag|outline):Q[0-9]{1,12}$')
+    or (game = 'vahy' and value between 0 and 100003999 and variant ~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$'));
 create index if not exists minigame_results_day on public.minigame_results (game, day, variant, value, created_at);
 alter table public.minigame_results enable row level security;
 drop policy if exists "minihry dne: vlastní řádky" on public.minigame_results;
@@ -10213,10 +10216,17 @@ create or replace function public.minigame_today() returns date
 language sql stable set search_path = public as $$
     select (public.mystery_now() at time zone 'Europe/Prague')::date
 $$;
--- Nejlepší možný výsledek (napoprvé / bez chybného tahu)
+-- Nejlepší možný výsledek (napoprvé / bez chybného tahu); Váhy ho mají v každé variantě jiný (minigame_is_best)
 create or replace function public.minigame_best_value(p_game text) returns integer
 language sql immutable as $$
     select case p_game when 'sorting' then 1 when 'puzzle' then 16 else null end
+$$;
+-- Výsledek „napoprvé“ (first v pořadí): u Váh Trefa, tedy odchylka (value / 10000 v setinách procenta) nejvýš o 0,2 procentního bodu
+-- horší než nejlepší možná odchylka dne, kterou nese varianta za dvojtečkou (schéma 87)
+create or replace function public.minigame_is_best(p_game text, p_value integer, p_variant text) returns boolean
+language sql immutable as $$
+    select case when p_game = 'vahy' then p_variant ~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$' and p_value / 10000 <= split_part(p_variant, ':', 2)::integer + 20
+        else p_value = public.minigame_best_value(p_game) end
 $$;
 -- Můj výsledek s místem mezi hráči stejné varianty (místo = počet lepších + 1, stejný výsledek = stejné místo)
 create or replace function public.minigame_json(r public.minigame_results) returns jsonb
@@ -10231,13 +10241,14 @@ language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); now_prague timestamp := public.mystery_now() at time zone 'Europe/Prague'; d date := now_prague::date; r public.minigame_results;
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
-    if p_game is null or p_game not in ('sorting', 'puzzle') then raise exception 'Neznámá minihra.' using errcode = '22023'; end if;
+    if p_game is null or p_game not in ('sorting', 'puzzle', 'vahy') then raise exception 'Neznámá minihra.' using errcode = '22023'; end if;
     if for_day is null or not (for_day = d or (for_day = d - 1 and now_prague::time < time '01:00')) then
         raise exception 'Výsledek se dá poslat jen za dnešní den.' using errcode = '22023';
     end if;
     if p_value is null or p_variant is null or length(p_variant) > 40
         or (p_game = 'sorting' and (p_value < 1 or p_value > 200 or p_variant !~ '^[a-z0-9-]{1,40}$'))
-        or (p_game = 'puzzle' and (p_value < 16 or p_value > 2000 or p_variant !~ '^(flag|outline):Q[0-9]{1,12}$')) then
+        or (p_game = 'puzzle' and (p_value < 16 or p_value > 2000 or p_variant !~ '^(flag|outline):Q[0-9]{1,12}$'))
+        or (p_game = 'vahy' and (p_value < 0 or p_value > 100003999 or p_variant !~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$')) then
         raise exception 'Neplatný výsledek.' using errcode = '22023';
     end if;
     if not exists (select 1 from public.profiles where id = uid) then raise exception 'Profil neexistuje.' using errcode = '42501'; end if;
@@ -10263,7 +10274,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare uid uuid := auth.uid(); today date := public.minigame_today(); d date := coalesce(for_day, public.minigame_today()); grp text; mine public.minigame_results; result jsonb;
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
-    if p_game is null or p_game not in ('sorting', 'puzzle') then raise exception 'Neznámá minihra.' using errcode = '22023'; end if;
+    if p_game is null or p_game not in ('sorting', 'puzzle', 'vahy') then raise exception 'Neznámá minihra.' using errcode = '22023'; end if;
     if d > today or d < today - 30 then raise exception 'Pořadí je jen za posledních 30 dní.' using errcode = '22023'; end if;
     grp := public.minigame_group(p_game, d, uid);
     select * into mine from public.minigame_results m where m.user_id = uid and m.game = p_game and m.day = d;
@@ -10277,8 +10288,8 @@ begin
         'day', d, 'game', p_game,
         'players', (select count(*) from ranked),
         'other', (select count(*) from public.minigame_results m where m.game = p_game and m.day = d and m.variant is distinct from grp),
-        'first', (select count(*) from ranked where value = public.minigame_best_value(p_game)),
-        'first_pct', coalesce((select round(100.0 * count(*) filter (where value = public.minigame_best_value(p_game)) / nullif(count(*), 0))::integer from ranked), 0),
+        'first', (select count(*) from ranked where public.minigame_is_best(p_game, value, grp)),
+        'first_pct', coalesce((select round(100.0 * count(*) filter (where public.minigame_is_best(p_game, value, grp)) / nullif(count(*), 0))::integer from ranked), 0),
         'best', (select min(value) from ranked),
         'me', public.minigame_json(mine),
         'top', coalesce((select jsonb_agg(jsonb_build_object('rank', k.place, 'id', p.id, 'display_name', p.display_name, 'avatar', p.avatar, 'color', p.color,
@@ -10295,7 +10306,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare uid uuid := auth.uid(); today date := public.minigame_today(); d date := coalesce(for_day, public.minigame_today()); grp text; result jsonb;
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
-    if p_game is null or p_game not in ('sorting', 'puzzle') then raise exception 'Neznámá minihra.' using errcode = '22023'; end if;
+    if p_game is null or p_game not in ('sorting', 'puzzle', 'vahy') then raise exception 'Neznámá minihra.' using errcode = '22023'; end if;
     if d > today or d < today - 30 then raise exception 'Pořadí je jen za posledních 30 dní.' using errcode = '22023'; end if;
     grp := public.minigame_group(p_game, d, uid);
     with circle as (
@@ -10320,7 +10331,7 @@ end;
 $$;
 
 -- Pomocné funkce jen interně; hráč volá jen odeslání a pořadí (anon nic)
-revoke all on function public.minigame_today(), public.minigame_best_value(text), public.minigame_json(public.minigame_results),
+revoke all on function public.minigame_today(), public.minigame_best_value(text), public.minigame_is_best(text, integer, text), public.minigame_json(public.minigame_results),
     public.minigame_group(text, date, uuid) from public, anon, authenticated;
 revoke all on function public.minigame_submit(text, date, integer, text), public.minigame_board(text, date), public.minigame_friends(text, date) from public, anon;
 grant execute on function public.minigame_submit(text, date, integer, text), public.minigame_board(text, date), public.minigame_friends(text, date) to authenticated;
@@ -15207,11 +15218,23 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- (shapes, vzacne), takže je Mudrlant může dát v dárku i vystavit na Burze. Jiná data ani funkce se nemění. Jde spustit opakovaně.
 -- ===== 85: Ozdobná vzácná vejce — KONEC BLOKU =====
 
+-- ===== 87: Pořadí dne ve Vahách dne (docs/sovicka/64-vahy.md) — ZAČÁTEK BLOKU =====
+-- Váhy dne ('vahy') mají pořadí dne v minigame_results jako Řazení dne a Skládačka dne (blok 53 výš je kvůli tomu upravený na místě:
+-- sloupec value je integer, omezení minigame_results_values, minigame_submit, minigame_board a minigame_friends berou i 'vahy').
+-- Hodnota (menší = lepší) skládá tři kritéria v pořadí důležitosti: value = (odchylka × 10 + zvážení) × 1000 + sekundy, kde odchylka je
+-- |součet − cíl| / cíl v setinách procenta (0 až 10000, strop 100 %), zvážení počet zkušebních zvážení (0 až 3) a sekundy čas hry (0 až 999),
+-- tedy 0 až 100 003 999 (vahy.js rankValue). Varianta 'vlastnost-dne:nejlepší' nese nejlepší možnou odchylku dne v setinách procenta:
+-- pořadí je jen mezi stejnou sadou karet a minigame_is_best podle ní pozná Trefu (nejvýš o 0,2 procentního bodu horší než nejlepší možná),
+-- kterou pořadí ukazuje jako first. Jde spustit opakovaně.
+-- ===== 87: Pořadí dne ve Vahách dne — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 -- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
 -- 84: 16 nových tvarů a vzorů vzácných vejec (shapes, vzacne) v katalogu Hnízda (nest_admin_catalog).
+-- 86: devět vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara) v katalogu Hnízda (nest_admin_catalog).
+-- 87: pořadí dne ve Vahách dne (minigame_results s hodnotou integer, hra 'vahy', minigame_is_best), viz blok 87.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 86 $$;
+language sql immutable as $$ select 87 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

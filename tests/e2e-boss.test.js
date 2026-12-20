@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
+const nav = require('./nav.js');
 const Boss = require('../boss.js');
 
 let chromium = null;
@@ -458,11 +459,16 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         // Titul u jména jde nastavit (odznak), na úvodu dlaždice Poraženo!
         assert.equal(await tab.evaluate(() => window.MudrlantLook.normalize({ title: 'boss-kapitan' }, { level: 1, badges: JSON.parse(localStorage.getItem('mudrlant.progress')).badges }).title), 'boss-kapitan');
         await tab.click('[data-action="boss-home"]');
-        await tab.waitForSelector('#boss-card[data-boss-status="defeated"]');
-        assert.equal(await compact(tab, '#boss-card'), 'Boss týdne Poraženo!');
+        // Poražený boss je dohraný: ze záložky Dnes zmizí, v okně Všechny hry má fajfku (dnes-ui.js)
+        await tab.waitForSelector('#dnes-all[data-done-games~="boss"]');
+        assert.equal(await tab.locator('#boss-card').count(), 0, 'dohraný boss na stránce není');
         await fitsScreen(tab, 'úvod po výhře (360×640)');
-        // Úvod po výhře: další souboj už ne, příští boss
-        await tab.click('[data-action="boss-open"]');
+        const defeated = await nav.dnesSheetTile(tab, 'boss');
+        assert.equal(await defeated.getAttribute('data-boss-status'), 'defeated');
+        assert.equal((await defeated.textContent()).replace(/\s+/g, ' ').trim(), 'Boss týdne Poraženo!');
+        assert.equal(await defeated.locator('[data-cta-done]').count(), 1, 'fajfka');
+        // Úvod po výhře: další souboj už ne, příští boss (otevře se z okna Všechny hry)
+        await defeated.click();
         await tab.waitForSelector('#boss-intro');
         assert.equal(await tab.$('[data-action="boss-start"]'), null);
         assert.ok((await compact(tab, '[data-boss-next]')).includes(`V pondělí přijde ${Boss.bossForWeek(NEXT_WEEK).name}`));
@@ -572,9 +578,15 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         assert.equal(await tab.$('[data-action="boss-start"]'), null);
         assert.match(await compact(tab, '#boss-intro [data-boss-status]'), /Nejlepší pokus: 300 poškození/);
         await tab.click('[data-action="boss-home"]');
-        await tab.waitForSelector('#boss-card[data-boss-status="out"]');
-        assert.equal(await compact(tab, '#boss-card'), 'Boss týdne ❤ 69 % · pokusy došly');
-        assert.equal(await tab.getAttribute('#boss-card', 'data-done'), '1', 'bez pokusů je řádek hotový (ztlumený, bez tlačítka)');
+        // Bez pokusů je boss dohraný: na stránce není, v okně Všechny hry má fajfku a celý stav
+        await tab.waitForSelector('#dnes-all[data-done-games~="boss"]');
+        assert.equal(await tab.locator('#boss-card').count(), 0);
+        const out = await nav.dnesSheetTile(tab, 'boss');
+        assert.equal(await out.getAttribute('data-boss-status'), 'out');
+        assert.equal(await out.getAttribute('data-done'), '1', 'bez pokusů je hra hotová');
+        assert.match(await out.getAttribute('aria-label'), /\(hotovo\)$/);
+        assert.equal((await out.textContent()).replace(/\s+/g, ' ').trim(), 'Boss týdne ❤ 69 % · pokusy došly');
+        await tab.keyboard.press('Escape');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();

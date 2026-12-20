@@ -33,6 +33,7 @@
     const Midnight = window.MudrlantMidnight || null;
     // Minihra Seřaď to (sorting.js): klidné řazení karet podle vlastnosti, bez časovače; bez skriptu se jen nenabídne
     const Sorting = window.MudrlantSorting || null;
+    const VahyUi = window.MudrlantVahy && window.MudrlantVahyUi ? window.MudrlantVahyUi : null;
     const Sound = window.MudrlantSound || null;
     // Jednohubka (snack.js): jedna otázka na jedno klepnutí; bez skriptu (nebo bez modes.js) se čip na záložce Hrát neukáže
     const Snack = window.MudrlantSnack || null;
@@ -172,7 +173,7 @@
     // 84 = 16 nových vzácných vajec.
     // 85 = 12 ozdobných vzácných vajec.
     // 86 = 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
-    const REQUIRED_SCHEMA = 86;
+    const REQUIRED_SCHEMA = 87;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3237,6 +3238,7 @@
         if (screen === 'conquest') return { icon: 'swords', art: 'dobyvani', text: 'Dobývání', topic: null };
         if (screen === 'chain' && chainCtl) return { ...chainCtl.place(), topic: null };
         if (screen === 'sorting' && sortingCtl) return { ...sortingCtl.place(), topic: null };
+        if (screen === 'vahy' && vahyCtl) return { ...vahyCtl.place(), topic: null };
         if (screen === 'puzzle' && puzzleCtl) return { ...puzzleCtl.place(), topic: null };
         if (screen === 'nest' && nestCtl) return { ...nestCtl.place(), topic: null };
         // Úvod: sova z loga, název a dnešní datum
@@ -3568,6 +3570,7 @@
         else if (screen === 'boss' || screen === 'boss-done') leaveBoss();
         else if (screen === 'chain' && chainCtl) chainCtl.leave();
         else if (screen === 'sorting' && sortingCtl) sortingCtl.leave();
+        else if (screen === 'vahy' && vahyCtl) vahyCtl.leave();
         else if (screen === 'puzzle' && puzzleCtl) puzzleCtl.leave();
         else if (screen === 'nest' && nestCtl) nestCtl.leave();
         else renderHome();
@@ -3578,7 +3581,7 @@
     // otázky (výsledek otázky, výsledek výzvy). Skrytá je, dokud hráč odpovídá: u jedné otázky od zadání po odpověď, v režimech
     // na čas a v sérii (Kvíz dne, Řetězovka, souboj s bossem, Bleskovka, Přežití) od první otázky po výsledek, a v běžící hře
     // Dobývání (mapa přes celou plochu a tahy na čas). Výsledek jedné otázky ji má jen na vyšším displeji (viz níž).
-    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
+    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
     const barShown = () => {
         if (screen === 'welcome' || !appContent.firstElementChild) return false;
         if (screen === 'home') return mainShown();
@@ -3681,50 +3684,23 @@
         const wrap = appContent.firstElementChild;
         if (!mainShown() || !wrap) return;
         const wasShort = root.classList.contains(FIT_SHORT);
-        // Příležitostné pruhy záložky Dnes: v dokumentu je vždy jen jedna podoba (celé pruhy, nebo čipy), druhá čeká v <template>.
-        // Zpět na pruhy se přepne, až když by se podle naposledy změřené výšky pruhů vešly (ať se při každém měření nepřepisuje obsah).
-        const extras = wrap.querySelector('#dnes-extras');
-        const setExtras = (mode) => {
-            if (!extras || extras.dataset.mode === mode) return;
-            const live = extras.querySelector(':scope > [data-live]');
-            const store = extras.querySelector(':scope > template');
-            const html = live.innerHTML;
-            live.innerHTML = store.innerHTML;
-            store.innerHTML = html;
-            live.className = mode === 'chips' ? EXTRAS_CHIPS : EXTRAS_STRIPS;
-            extras.dataset.mode = mode;
-            renderIcons(live);
-            applyProgress(live);
-        };
+        // Záložka Dnes (dnes-ui.js): relax ukáže všechno (všechny dlaždice, plný banner), squeeze ubírá řady dlaždic, zúží banner
+        // na tenký pruh a nakonec schová řádky Soutěže od konce (vše zůstane v okně Všechny hry)
+        const dnes = dnesCtl && wrap.dataset.tabRoot === 'dnes' ? dnesCtl : null;
         // Bloky navíc (data-optional: nejbližší odznaky na záložce Postup) se ukážou, jen když se vejdou; schovávají se od posledního
         const optional = [...wrap.querySelectorAll('[data-optional]')];
-        // Minihry dne (Řazení dne, Skládačka dne): celý řádek, nebo (když se nevejde ani s čipy místo pruhů) čipy v nadpisu Dnešních výzev
-        const minisRow = wrap.querySelector('[data-minis-row]');
-        const minisChips = wrap.querySelector('[data-minis-pills]');
-        const setMinis = (compact) => {
-            if (!minisRow || !minisChips) return;
-            minisRow.classList.toggle('hidden', compact);
-            minisChips.classList.toggle('hidden', !compact);
-        };
         // Dlaždice záložky Postup (Odznaky, Album, Pas…) mají obrázky; menší (postup-smallart) a bez obrázků (postup-noart) jen jako poslední krok, když se
         // záložka nevejde ani bez bloků navíc. Dřív je na nízkém displeji schovávalo CSS natvrdo od 10 dlaždic, i když místo zbývalo
         // (prohlížeč s adresním řádkem, přání hráče 14. 12. 2026).
         const postupTiles = wrap.querySelector('#postup-tiles');
         const over = () => wrap.scrollHeight > appContent.clientHeight + 1;
         const relax = () => {
-            setMinis(false);
+            if (dnes) dnes.relax(wrap);
             if (postupTiles) postupTiles.classList.remove('postup-smallart', 'postup-noart');
             optional.forEach(block => block.classList.remove('hidden'));
-            if (extras && extras.dataset.mode === 'chips' && appContent.clientHeight - wrap.scrollHeight + extras.offsetHeight >= Number(extras.dataset.stripsHeight || Infinity)) setExtras('strips');
         };
         const squeeze = () => {
-            if (extras && extras.dataset.mode === 'strips') {
-                extras.dataset.stripsHeight = String(extras.offsetHeight);
-                // Celé pruhy mají přednost před celým řádkem Miniher dne (ty zůstanou jako čipy v nadpisu); až když nestačí ani to, čipy
-                if (over()) setMinis(true);
-                if (over()) { setMinis(false); setExtras('chips'); }
-            }
-            if (over()) setMinis(true);
+            if (dnes) dnes.squeeze(wrap, over);
             for (let index = optional.length - 1; index >= 0 && over(); index--) optional[index].classList.add('hidden');
             // Nejdřív menší obrázky (stačí na pár chybějících pixelů, okno prohlížeče 385×690 s 10 dlaždicemi), až pak bez obrázků
             if (postupTiles && over()) postupTiles.classList.add('postup-smallart');
@@ -3783,25 +3759,17 @@
     const ctaHtml = (label, cls = CTA_SOFT, icon = 'play') => `<span data-cta class="${cls}">${ctaInner(label, icon)}</span>`;
     const ctaDone = (icon = 'circle-check', attrs = 'data-special-done', label = '') => `<span ${attrs} data-cta-done class="flex ${CTA_SLOT} items-center justify-center text-emerald-600 dark:text-emerald-400"><i data-lucide="${icon}" class="h-6 w-6"></i>${label ? `<span class="sr-only">${escapeHtml(label)}</span>` : ''}</span>`;
 
-    // ----- Záložka Dnes: to, co se dá dnes splnit -----
-    // Řádek dnešní výzvy (Kvíz dne, Řetězovka, Tajemná otázka, Boss týdne): obrázek, název, krátký stav a vpravo akce; celý stav
-    // v popisku pro čtečku. done = dnes už není co hrát (ztlumený řádek s fajfkou), cta = popisek tlačítka, dot = atribut značky
-    // „dnes ještě nehráno“ (zlatá tečka jen s dotShown: nová nápověda Tajemné otázky; jinak to říká tlačítko Hrát), extra = obsah navíc pod stavem (lišta životů bosse). První nehotový řádek zvýrazní specialsSection (data-hot).
-    // artHtml = hotový obrázek místo uiArt(art) (Řazení dne: kolečko s ikonou jako dlaždice Seřaď to na záložce Hrát)
-    const specialTile = ({ id, action, art, artHtml = '', title, text, label = '', dot = '', dotShown = false, attrs = '', extra = '', done = false, cta = 'Hrát', doneIcon = 'circle-check', textAttr = '' }) => `
-            <button type="button" id="${id}" data-action="${action}" data-special-tile data-done="${done ? 1 : 0}" ${attrs} aria-label="${escapeHtml(label || `${title}: ${text}`)}" class="${HOME_ROW} ${HOME_ROW_HOT} min-h-[3.75rem] short:min-h-[3.1rem] short:py-1.5 tiny:min-h-[2.75rem] tiny:py-1${done ? ' opacity-60' : ''}">
-                <span class="relative flex shrink-0">${artHtml || uiArt(art, 'h-10 w-10 short:h-9 short:w-9 tiny:h-8 tiny:w-8')}${dot ? `<span aria-hidden="true" ${dot} class="${dotShown ? 'absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold-500 ring-2 ring-white dark:ring-slate-800' : 'hidden'}"></span>` : ''}</span>
-                <span class="min-w-0 flex-1">
-                    <span class="${ROW_TITLE}">${escapeHtml(title)}</span>
-                    <span data-special-text ${textAttr} class="${ROW_SUB}">${escapeHtml(text)}</span>
-                    ${extra}
-                </span>
-                ${done ? ctaDone(doneIcon) : ctaHtml(cta)}
-            </button>`;
-    // Řádky Řetězovky dne a Bosse týdne (doplní je jejich moduly; prázdný řetězec = řádek se nevykreslí)
+    // ----- Záložka Dnes: to, co se dá dnes splnit (dnes-ui.js: Soutěž dne, Hry dne, Všechny hry a banner Hnízda) -----
+    // Popis hry dne pro dnes-ui.js: obrázek (název, nebo funkce cls → HTML), název, krátký stav, celý stav pro čtečku (label), tlačítko,
+    // done = dnes už není co hrát (ze stránky zmizí, v okně Všechny hry má fajfku), dot = atribut značky „dnes ještě nehráno“ (zlatá tečka
+    // jen s dotShown: nová nápověda Tajemné otázky), extra = obsah navíc pod stavem (lišta životů bosse). Moduly (chain.js,
+    // weekend-quiz-ui.js) dostávají specialTile v ctx a vrací jeho výsledek; vykreslí ho dnes-ui.js.
+    const specialTile = (item) => ({ ...item });
+    // Řádky Řetězovky dne a Bosse týdne (doplní je jejich moduly; prázdný řetězec = hra dnes není)
     let chainCtl = null; // ovladač Řetězovky (chain.js), založí se níž u Kvízu dne a Tajemné otázky
     let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
+    let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
     let puzzleCtl = null; // ovladač Skládačky (puzzle.js), založí se níž za Řetězovkou
     let nestCtl = null; // ovladač Hnízda (nest-ui.js), založí se níž za Skládačkou
     let giftNotice = null; // Dárek pro tebe (gift-notice.js): nevyzvednuté dárky v Hnízdě, založí se s ovladačem Hnízda
@@ -3811,20 +3779,24 @@
     const chainHomeTile = () => (chainCtl ? chainCtl.homeTile() : '');
     const bossHomeTile = () => (Boss ? bossTileHtml() : '');
     // Minihry dne (stejné pro všechny, jednou denně, dají se odškrtnout): Řazení dne (sorting.js) a Skládačka dne (puzzle.js).
-    // Jedna minihra = běžný řádek dnešní výzvy (název, stav, tlačítko vpravo, hotová s fajfkou). Dvě = jeden řádek rozdělený na dvě
-    // poloviny (#daily-minis: obrázek, název, krátký stav, vpravo fajfka nebo šipka), ať se záložka Dnes i s oběma vejde na 360×640.
-    // Každá polovina je samostatná dnešní výzva (data-special-tile, počítá se do „x/N hotovo“). Bez modulu (nebo jeho API) se minihra
-    // neukáže. Položka: { id, action, art(třídy velikosti) → HTML, title, half (název v polovině řádku), text, short, label, cta, status, done }.
-    const MINI_ART = 'h-10 w-10 short:h-9 short:w-9 tiny:h-8 tiny:w-8';
+    // Na Dnes jsou dlaždice mezi Hrami dne (half = krátký název, short = krátký stav). Bez modulu (nebo jeho API) se minihra neukáže.
     // Obrázek Seřaď to a Řazení dne (sorting.js ART, docs/OBRAZKY.md č. 1305; icons/topics, scripts/topic-icons.py)
     const SORTING_ART = (Sorting && Sorting.ART) || 'serad-to';
-    const HALF_ART = 'h-9 w-9 short:h-8 short:w-8 max-[379px]:h-8 max-[379px]:w-8';
     const sortingToday = () => {
         if (!sortingCtl) return null;
         const view = sortingCtl.today();
-        return { ...view, id: 'sorting-card', title: 'Řazení dne', half: 'Řazení', done: view.status === 'done', attrs: `data-sorting-status="${view.status}"`,
+        return { ...view, id: 'sorting-card', key: 'sorting', title: 'Řazení dne', half: 'Řazení', done: view.status === 'done', attrs: `data-sorting-status="${view.status}"`,
             // Obrázek jako dlaždice Seřaď to na záložce Hrát (č. 1305 serad-to)
             art: (cls) => uiArt(SORTING_ART, cls) };
+    };
+    // Váhy dne (vahy.js, vahy-ui.js): vahyCtl.today() → { status, text, short, cta, label, action: 'vahy-today' }; akce otevře rovnou
+    // Váhy dne (ne úvod Vah) a Zpět vede zpátky na Dnes. Obrázek icons/topics/vahy.webp (docs/obrazky/81-vahy.md)
+    const VAHY_ART = (window.MudrlantVahy && window.MudrlantVahy.ART) || 'vahy';
+    const vahyToday = () => {
+        if (!vahyCtl) return null;
+        const view = vahyCtl.today();
+        return { ...view, id: 'vahy-card', key: 'vahy', title: 'Váhy dne', half: 'Váhy', done: view.status === 'done', attrs: `data-vahy-status="${view.status}"`,
+            art: (cls) => uiArt(VAHY_ART, cls) };
     };
     // Skládačka dne (puzzle.js): puzzleCtl.daily() → { done, moves, variant, playing, label… }; akce puzzle-today otevře rovnou
     // Skládačku dne (ne úvod Skládačky) a Zpět vede zpátky na Dnes. Bez puzzle.js (nebo jeho API) se neukáže.
@@ -3835,84 +3807,38 @@
         const moves = Number(daily.moves) || 0;
         const result = moves ? plural(moves, 'tah', 'tahy', 'tahů') : '';
         const status = done ? 'done' : daily.playing ? 'progress' : 'new';
-        return { id: 'puzzle-card', action: 'puzzle-today', title: 'Skládačka dne', half: 'Skládačka', done, status, attrs: `data-puzzle-status="${status}"`,
+        return { id: 'puzzle-card', key: 'puzzle', action: 'puzzle-today', title: 'Skládačka dne', half: 'Skládačka', done, status, attrs: `data-puzzle-status="${status}"`,
             text: done ? `Složeno${result ? ` · ${result}` : ''}` : daily.playing ? 'Rozehráno' : daily.label, short: done ? (result || 'Složeno') : daily.playing ? 'Rozehráno' : String(daily.label || '').split(' · ')[0],
             cta: done ? 'Ukázat' : daily.playing ? 'Hrát dál' : 'Hrát',
             label: `Skládačka dne: ${done ? `hotovo${result ? `, ${result}` : ''}. Ukázat výsledek` : `${daily.playing ? 'rozehráno' : `${daily.label}, stejná pro všechny`}. ${daily.playing ? 'Hrát dál' : 'Hrát'}`}`,
             art: (cls) => puzzleCtl.homeTile().art(cls) };
-    };
-    // Polovina řádku Miniher dne: místo tlačítka vpravo fajfka (hotovo), nebo šipka (zvýrazněná jako ostatní řádky přes data-hot)
-    const miniHalf = (item) => `
-            <button type="button" id="${item.id}" data-action="${item.action}" data-special-tile data-done="${item.done ? 1 : 0}" ${item.attrs || ''} aria-label="${escapeHtml(item.label)}" class="${MINI_ROW} ${HOME_ROW_HOT} min-h-[3.75rem] short:min-h-[3.1rem] short:py-1.5 tiny:min-h-[2.75rem] tiny:py-1${item.done ? ' opacity-60' : ''}">
-                <span class="flex shrink-0">${item.art(HALF_ART)}</span>
-                <span class="min-w-0 flex-1">
-                    <span class="block wrap-anywhere text-[14px] font-extrabold leading-tight text-slate-800 max-[379px]:text-[13px] dark:text-slate-100">${escapeHtml(item.half)}</span>
-                    <span data-special-text class="${ROW_SUB}">${escapeHtml(item.short)}</span>
-                </span>
-                ${item.done ? '<span data-cta-done class="flex shrink-0 text-emerald-600 dark:text-emerald-400"><i data-lucide="circle-check" class="h-5 w-5"></i></span>'
-                    : '<span aria-hidden="true" class="flex shrink-0 text-brand-700 dark:text-cream"><i data-lucide="chevron-right" class="h-5 w-5"></i></span>'}
-            </button>`;
-    // Jako HOME_ROW, jen s menšími mezerami (polovina šířky)
-    const MINI_ROW = `group relative flex w-full min-w-0 items-center gap-2 ${CARD_R} ${SURFACE} px-2.5 py-2 text-left max-[379px]:gap-1.5 max-[379px]:px-2 transition-transform active:scale-[0.985]`;
-    const minisToday = () => [sortingToday(), puzzleToday()].filter(Boolean);
-    const minisHomeRow = () => {
-        const items = minisToday();
-        if (items.length === 1) return specialTile({ ...items[0], art: '', artHtml: items[0].art(MINI_ART), attrs: `${items[0].attrs || ''} data-minis-row` });
-        return items.length ? `<div id="daily-minis" data-minis-row aria-label="Minihry dne" role="group" class="grid grid-cols-2 gap-2 short:gap-1.5">${items.map(miniHalf).join('')}</div>` : '';
-    };
-    // Úsporná podoba Miniher dne: malé čipy vpravo v nadpisu Dnešních výzev (obrázek a fajfka, nebo šipka; dotyková plocha 44 px,
-    // řádek nadpisu nezvětší; na 320 px nadpis vynechá slovo „hotovo“). fitHome ji zapne, jen když se záložka nevejde ani s příležitostnými pruhy jako čipy (malý displej,
-    // hodně pruhů najednou); v dokumentu jsou obě podoby, vidět je vždy jen jedna
-    const minisPills = () => {
-        const items = minisToday();
-        if (!items.length) return '';
-        const pill = (item) => `<button type="button" id="${item.id.replace(/-card$/, '-pill')}" data-action="${item.action}" data-minis-pill data-done="${item.done ? 1 : 0}" aria-label="${escapeHtml(item.label)}" title="${escapeHtml(item.title)}" class="-my-3 flex min-h-[2.75rem] min-w-[2.75rem] shrink-0 items-center justify-center active:scale-95">
-                <span class="flex items-center gap-1 rounded-full bg-white py-0.5 pl-0.5 pr-1.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700/70${item.done ? ' opacity-70' : ''}">${item.art('h-6 w-6')}${item.done
-                    ? '<i data-lucide="circle-check" class="h-4 w-4 text-emerald-600 dark:text-emerald-400"></i>' : '<i data-lucide="chevron-right" class="h-4 w-4 text-brand-700 dark:text-cream"></i>'}</span></button>`;
-        return `<div data-minis-pills role="group" aria-label="Minihry dne" class="ml-auto flex hidden shrink-0 items-center">${items.map(pill).join('')}</div>`;
-    };
-    const specialsSection = () => {
-        // Minihry dne mezi denními hrami, před týdenním Bossem
-        // Půlnoční výzva (jen 31. 12. a 1. 1.) nahoře, ať je vidět
-        const rows = [midnightHomeTile(), quizHomeCard(), weekendCtl ? weekendCtl.homeTile() : '', chainHomeTile(), mysteryHomeCard(), minisHomeRow(), bossHomeTile()].filter(Boolean);
-        if (!rows.length) return '';
-        // Výzvy se počítají po řádcích i polovinách řádku (Minihry dne); zvýrazní se první nehotová
-        const count = (html, text) => html.split(text).length - 1;
-        const total = rows.reduce((sum, html) => sum + count(html, 'data-special-tile'), 0);
-        const done = rows.reduce((sum, html) => sum + count(html, 'data-special-tile data-done="1"'), 0);
-        const hot = rows.findIndex(html => html.includes('data-done="0"'));
-        return `
-            <section id="home-specials" aria-label="Dnešní výzvy" data-specials-done="${done}" class="flex flex-col gap-2 short:gap-1.5">
-                <div class="flex items-center gap-1"><h2 class="${SEC_LABEL} whitespace-nowrap">Dnešní výzvy <span class="font-bold">· ${done}/${total}<span class="max-[339px]:hidden"> hotovo</span></span></h2>${minisPills()}</div>
-                ${rows.map((html, index) => (index === hot ? html.replace('data-special-tile data-done="0"', 'data-special-tile data-hot data-done="0"').replace(`data-cta class="${CTA_SOFT}"`, `data-cta class="${CTA_BRAND}"`) : html)).join('')}
-            </section>`;
     };
     const dailyStats = () => {
         const stats = loadStats();
         const today = getDayKey();
         return { stats, today, answered: TOPICS.filter(topic => (stats.daily[topic.id] || {})[today]).length };
     };
-    // Karta Dnešní otázky: kolik témat je hotových a Hrát vše (další neodehrané téma); klepnutí na kartu otevře výběr tématu.
-    // Popisek „Vybrat téma“ se na úzkém displeji, kam se vedle tlačítka nevejde, sám schová (zalomí se pod řádek mimo výšku); šipka zůstává
-    const dailyCardHtml = () => {
+    // Dnešní otázky jako hra dne: klepnutí otevře okno s tématy (Hrát vše / Hrát dál je v něm); hotovo, když jsou zodpovězená všechna témata
+    const dailyToday = () => {
+        if (!TOPICS.length) return null;
         const { answered } = dailyStats();
         const left = TOPICS.length - answered;
-        return `
-            <section aria-label="Dnešní otázky" class="flex flex-col gap-2 short:gap-1.5">
-                <h2 class="${SEC_LABEL}">Dnešní otázky</h2>
-                <div id="daily-card" data-daily-done="${answered}" class="flex min-h-[3.75rem] items-center gap-3 ${CARD_R} ${SURFACE} px-3 py-2 max-[379px]:gap-2 max-[379px]:px-2.5 short:min-h-[3.1rem] short:py-1.5 tiny:min-h-[2.75rem] tiny:py-1">
-                    <button type="button" data-action="daily-sheet" aria-label="Dnešní otázky: splněno ${answered} ze ${TOPICS.length} témat. Vybrat téma" class="flex min-w-0 flex-1 items-center gap-3 text-left active:scale-[0.99] max-[379px]:gap-2">
-                        ${uiArt('dnes', 'h-10 w-10 short:h-9 short:w-9 tiny:h-8 tiny:w-8')}
-                        <span class="min-w-0 flex-1">
-                            <span class="flex items-center gap-1.5"><span class="whitespace-nowrap text-[15px] font-extrabold leading-tight text-slate-800 dark:text-slate-100">${answered}/${TOPICS.length} témat</span><span data-daily-pick class="flex h-4 min-w-0 flex-1 flex-wrap justify-end overflow-hidden text-[11.5px] font-black leading-4 text-brand-700 dark:text-cream"><span class="h-4 w-px"></span><span class="whitespace-nowrap">Vybrat téma</span></span><i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0 text-brand-700 dark:text-cream"></i></span>
-                            <span class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-brand-600 dark:bg-brand-400" data-progress="${Math.round(answered / Math.max(1, TOPICS.length) * 100)}"></span></span>
-                        </span>
-                    </button>
-                    ${left ? `<button type="button" data-action="play-daily" data-cta aria-label="${answered ? 'Hrát dál' : 'Hrát vše'}: zbývá ${left}" class="${CTA_BRAND}">${ctaInner(answered ? 'Hrát dál' : 'Hrát vše')}</button>`
-                        : ctaDone('circle-check', 'data-daily-all title="Dnes máš všechno hotové"', 'Vše hotové')}
-                </div>
-            </section>`;
+        return { id: 'daily-card', key: 'daily', action: 'daily-sheet', art: 'dnes', title: 'Dnešní otázky', text: `${answered}/${TOPICS.length} témat`, done: !left,
+            attrs: `data-daily-done="${answered}"`, label: `Dnešní otázky: splněno ${answered} ze ${TOPICS.length} témat. ${left ? 'Vybrat téma' : 'Vše hotové'}` };
     };
+    // Tematický víkend bez běžícího Víkendového kvízu (pátek před 18:00): řádek v Soutěži dne se štítkem 2× XP, do hotových her se nepočítá
+    const weekendThemeTile = () => {
+        const weekend = weekendNow();
+        if (!weekend || (weekendCtl && weekendCtl.live())) return null;
+        const label = Weekend.bannerLabel(weekend, { topicTitle: (id) => TOPIC_BY_ID[id].title });
+        return { id: 'weekend-banner', key: 'tema-vikend', action: 'weekend-play', art: 'vikend', title: weekend.title, text: Weekend.rowText(weekend), label, cta: 'Hrát', badge: '2× XP', count: false,
+            attrs: `data-topic="${escapeHtml(weekend.topic)}" data-weekend-state="${weekend.state}" title="${escapeHtml(label)}"` };
+    };
+    // Soutěž dne ve výchozím pořadí (Půlnoční výzva, je-li dnes, za ostatními) a Hry dne ve výchozím pořadí (dnes-ui.js je řadí
+    // podle oblíbenosti, při shodě rozhoduje toto pořadí: Dnešní otázky první, hned pod Bossem). Nová hra dne = další položka
+    // v DNES_HRY: funkce, která vrátí popis hry, nebo null, když dnes není.
+    const DNES_SOUTEZ = [() => quizHomeCard(), () => (weekendCtl ? weekendCtl.homeTile() : ''), () => weekendThemeTile(), () => mysteryHomeCard(), () => bossHomeTile(), () => midnightHomeTile()];
+    const DNES_HRY = [() => dailyToday(), () => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday()];
     // Okno Dnešní otázky: všech 14 témat se stavem dne a sérií; klepnutí spustí dnešní otázku tématu (zodpovězenou ukáže znovu).
     // Tři sloupce: do čtyř by se na telefonu nevešly celé názvy („Vlajky a znaky“, „Architektura“); na nízkém displeji bez řádku
     // se stavem (ten ukáže tečka či fajfka v rohu a popisek pro čtečku), ať se všech 16 témat vejde bez posouvání
@@ -3949,10 +3875,10 @@
             ACTIONS[button.dataset.action](button);
         } });
     };
-    // Řádek s akcí (Truhla, příležitostné řádky záložky Dnes): obrázek, název, podtitulek a tlačítko ve společném sloupci vpravo.
+    // Řádek s akcí (okno Co dnes čeká, Dárek pro tebe): obrázek, název, podtitulek a tlačítko ve společném sloupci vpravo.
     // Mezi názvem a podtitulkem je pro čtečku (a textContent) dvojtečka. dismiss = malý křížek v rohu řádku (skrýt), pak je řádek
-    // v obalu s id a wrapAttrs. hot = zlatě zvýrazněný řádek se zlatým tlačítkem (to nejbližší, co je na řadě); gold = jen zlaté
-    // tlačítko (čeká odměna: truhla, Sezóna), řádek sám zůstává klidný, ať je zvýrazněný vždy jen jeden. wrap = podtitulek smí na dva řádky.
+    // v obalu s id a wrapAttrs. hot = zvýrazněný řádek s tlačítkem v barvě tématu; gold = jen zlaté tlačítko (čeká odměna: truhla,
+    // Sezóna), řádek sám zůstává klidný. wrap = podtitulek smí na dva řádky.
     const ROW_ART = 'h-10 w-10 short:h-9 short:w-9 tiny:h-8 tiny:w-8';
     const dismissHtml = ({ action, label }) => `<button type="button" data-action="${action}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" class="group/x absolute -right-2 -top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full active:scale-95"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-slate-600 shadow ring-2 ring-slate-50 dark:bg-slate-600 dark:text-slate-100 dark:ring-slate-900"><i data-lucide="x" class="h-3.5 w-3.5"></i></span></button>`;
     const ROW_SUB_WRAP = 'wrap-anywhere text-[12px] font-semibold leading-tight text-slate-500 max-[379px]:text-[11.5px] dark:text-slate-400';
@@ -3965,91 +3891,59 @@
             </button>`;
         return dismiss ? `<div ${id ? `id="${id}" ` : ''}${wrapAttrs} class="relative">${row}${dismissHtml(dismiss)}</div>` : row;
     };
-    // Truhla Mudrlanta čeká: zlatý řádek s Otevřít (jen když nějaká čeká)
-    const chestRowHtml = () => (Rewards && Rewards.pendingChest(loadRewards()) ? actionRow({
-        id: 'chest-row', attrs: 'data-action="chest-open" data-chest-ready title="Všechny cíle týdne jsou splněné. Otevři ji!"', art: `<span class="chest-mini flex">${uiArt('truhla', ROW_ART)}</span>`,
-        title: 'Truhla Mudrlanta', text: 'Čeká za splněné cíle týdne', cta: 'Otevřít', icon: 'chevron-right', gold: true }) : '');
-    // Příležitostné řádky na záložce Dnes: včerejší Tajemná otázka, odměna Sezóny, Kronika týdne, Zlatá truhla a tematický víkend.
-    // Vypadají jako ostatní řádky (stejná plocha, stejné tlačítko ve sloupci vpravo). Každý má i malý čip; fitHome ukáže celé řádky,
-    // jen když se vejdou, jinak řadu čipů (nikdy kvůli nim obrazovka neposouvá). V dokumentu je vždy jen jedna podoba (druhá čeká
-    // v <template>), ať je každá akce na záložce právě jednou.
-    const EXTRAS_STRIPS = 'flex flex-col gap-2 short:gap-1.5';
-    const EXTRAS_CHIPS = 'flex flex-wrap gap-x-1.5 gap-y-2 py-0.5 tiny:flex-nowrap tiny:overflow-x-auto';
+    // Čip (Dárek pro tebe v gift-notice.js má i celý řádek a čip; na Dnes se kreslí jen popis z item())
     const HOME_CHIP = CHIP_TAP;
     const CHIP_ART = 'h-6 w-6 -my-1 -ml-1';
-    const dnesExtrasHtml = () => {
+    // Čekající odměny a upozornění (čipy na banneru Hnízda, všechny v okně Co dnes čeká): Truhla, Dárek, Zlatá truhla, odměna Sezóny,
+    // Záchrana série, Kronika týdne a včerejší Tajemná otázka. id jsou stejná jako dřív u celých řádků na Dnes.
+    const dnesRewards = () => {
         const items = [];
-        // Hnízdo (nest-ui.js): sovička, nálada a „Co dnes potřebuje“, nebo Mudrlantova nabídka vejce
-        const nest = nestCtl ? nestCtl.home() : null;
-        if (nest) {
-            items.push({
-                strip: actionRow({ id: 'nest-row', attrs: `data-action="nest-open"${nest.offer ? ' data-nest-offer' : ''} data-nest-done="${nest.done ? 1 : 0}"`, art: nest.art(ROW_ART), title: escapeHtml(nest.title), text: escapeHtml(nest.text),
-                    cta: nest.cta, icon: 'chevron-right', gold: Boolean(nest.offer), hot: false }),
-                chip: `<button type="button" data-action="nest-open" data-nest-chip class="${HOME_CHIP}">${nest.art(CHIP_ART)}<span class="wrap-anywhere">${escapeHtml(nest.offer ? 'Vejce od Mudrlanta' : nest.title.split(' · ')[0])}</span>${nest.done ? '' : '<span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span>'}</button>`
-            });
+        if (Rewards && Rewards.pendingChest(loadRewards())) {
+            items.push({ id: 'chest-row', attrs: 'data-action="chest-open" data-chest-ready', art: (cls) => `<span class="chest-mini flex">${uiArt('truhla', cls)}</span>`, chip: 'Truhla',
+                title: 'Truhla Mudrlanta', text: 'Čeká za splněné cíle týdne', cta: 'Otevřít', gold: true });
         }
         // Dárek pro tebe (gift-notice.js): nevyzvednutý dárek od Mudrlanta nebo kamaráda, Ukázat otevře Burzu › Kamarádi › Dárky
         const gift = giftNotice ? giftNotice.item() : null;
-        if (gift) items.push(gift);
-        const reveal = Mystery ? mysteryRevealView() : null;
-        if (reveal) {
-            items.push({
-                strip: actionRow({ id: 'mystery-reveal', wrapAttrs: 'data-mystery-kind="reveal"', attrs: 'data-action="mystery-reveal"', art: uiArt('sova-dalekohled', ROW_ART), title: 'Včerejší záhada', text: escapeHtml(Mystery.homeText(reveal)),
-                    cta: 'Zobrazit', icon: 'chevron-right', wrap: true, dismiss: { action: 'mystery-dismiss', label: 'Skrýt včerejší tajemnou otázku' } }),
-                chip: `<button type="button" data-action="mystery-reveal" title="Včerejší tajemná otázka: odpověď" class="${HOME_CHIP}">${uiArt('sova-dalekohled', CHIP_ART)}<span class="wrap-anywhere">Včerejší záhada</span></button>`
-            });
+        if (gift && gift.reward) items.push(gift.reward);
+        if (Gold && Rewards && loadGold().ready > 0) {
+            items.push({ id: 'gold-chest-row', attrs: 'data-action="gold-chest"', art: 'zlata-truhla', chip: 'Zlatá truhla', title: 'Zlatá truhla', text: 'Čeká za pět zlatých střípků', cta: 'Otevřít', gold: true });
         }
         const season = seasonStripView();
         if (season) {
-            items.push({
-                strip: actionRow({ id: 'season-strip', attrs: 'data-action="season-claim" data-season-ready', art: Season.emblemHtml(season.id, 'mx-1 h-8 w-8 season-mini tiny:h-7 tiny:w-7', 'text-[1.2rem]'), title: escapeHtml(season.title), text: escapeHtml(season.text),
-                    cta: 'Vzít', icon: 'chevron-right', gold: true }),
-                chip: `<button type="button" data-action="season-claim" data-season-ready data-chip class="${HOME_CHIP}">${Season.artHtml(season.id, CHIP_ART)}<span class="wrap-anywhere">Odměna Sezóny</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
-            });
-        }
-        const chronicle = chronicleStripView();
-        if (chronicle) {
-            items.push({
-                strip: actionRow({ id: 'chronicle-strip', wrapAttrs: `data-chronicle-strip="${escapeHtml(chronicle.week)}"`, attrs: `data-action="chronicle-open" aria-label="${escapeHtml(`Tvůj týden v kostce je hotový: ${chronicle.title}. Otevřít kroniku týdne`)}"`,
-                    art: uiArt('sova-kronika', ROW_ART), title: 'Kronika týdne', text: escapeHtml(`${chronicle.title} · ${chronicle.label}`), cta: 'Otevřít', icon: 'chevron-right', wrap: true, dismiss: { action: 'chronicle-dismiss', label: 'Skrýt kroniku týdne' } }),
-                chip: `<button type="button" data-action="chronicle-open" class="${HOME_CHIP}">${uiArt('sova-kronika', CHIP_ART)}<span class="wrap-anywhere">Kronika týdne</span></button>`
-            });
-        }
-        if (Gold && Rewards && loadGold().ready > 0) {
-            items.push({
-                strip: actionRow({ id: 'gold-chest-row', attrs: 'data-action="gold-chest"', art: uiArt('zlata-truhla', ROW_ART), title: 'Zlatá truhla', text: 'Čeká za pět zlatých střípků', cta: 'Otevřít', icon: 'chevron-right', gold: true }),
-                chip: `<button type="button" data-action="gold-chest" class="${HOME_CHIP}">${uiArt('zlata-truhla', CHIP_ART)}<span class="wrap-anywhere">Zlatá truhla</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
-            });
+            items.push({ id: 'season-strip', attrs: 'data-action="season-claim" data-season-ready', art: (cls) => Season.artHtml(season.id, cls), rowArt: () => Season.emblemHtml(season.id, 'mx-1 h-8 w-8 season-mini tiny:h-7 tiny:w-7', 'text-[1.2rem]'),
+                chip: 'Sezóna', title: season.title, text: season.text, cta: 'Vzít', gold: true });
         }
         // Včera nevyšla série tématu Dnešních otázek a hráč má ochranu: nabídka Zachránit sérii (ochrana se u Dnešních otázek sama nepoužije)
         const rescue = Rewards ? rescuableTopics() : [];
         if (rescue.length) {
             const names = rescue.slice(0, 2).map(item => `${TOPIC_BY_ID[item.id].shortTitle || TOPIC_BY_ID[item.id].title} (${plural(item.length, 'den', 'dny', 'dní')})`).join(', ') + (rescue.length > 2 ? ` a další ${rescue.length - 2}` : '');
-            items.push({
-                strip: actionRow({ id: 'streak-rescue-row', attrs: 'data-action="streak-rescue"', art: Rewards.freezeArt(ROW_ART), title: 'Zachránit sérii?', text: escapeHtml(`Včera nevyšla série: ${names}`),
-                    cta: 'Zachránit', icon: 'chevron-right', gold: true, wrap: true }),
-                chip: `<button type="button" data-action="streak-rescue" data-chip class="${HOME_CHIP}">${Rewards.freezeArt(CHIP_ART)}<span class="wrap-anywhere">Zachránit sérii</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
-            });
+            items.push({ id: 'streak-rescue-row', attrs: 'data-action="streak-rescue"', art: (cls) => Rewards.freezeArt(cls), chip: 'Záchrana série', title: 'Zachránit sérii?', text: `Včera nevyšla série: ${names}`,
+                cta: 'Zachránit', gold: true, wrap: true });
         }
-        // O víkendu s Víkendovým kvízem pruh vynechá: jeho řádek mezi Dnešními výzvami má štítek 2× XP a trénink tématu na úvodu
-        // (dva řádky se stejným obrázkem a „do neděle“ by se pletly a ubraly místo ostatním pruhům)
-        const weekend = weekendNow();
-        if (weekend && !(weekendCtl && weekendCtl.live())) {
-            const label = escapeHtml(Weekend.bannerLabel(weekend, { topicTitle: (id) => TOPIC_BY_ID[id].title }));
-            const attrs = `data-action="weekend-play" data-topic="${escapeHtml(weekend.topic)}" data-weekend-state="${weekend.state}" aria-label="${label}" title="${label}"`;
-            items.push({
-                strip: actionRow({ id: 'weekend-banner', attrs, art: uiArt('vikend', ROW_ART), title: escapeHtml(weekend.title), text: escapeHtml(Weekend.rowText(weekend)), cta: 'Hrát' }),
-                chip: `<button type="button" id="weekend-chip" ${attrs} class="${HOME_CHIP}">${topicIcon(TOPIC_BY_ID[weekend.topic], CHIP_ART)}<span class="wrap-anywhere">${escapeHtml(weekend.title)}</span><span class="shrink-0 rounded-md bg-gold-400 px-1 py-0.5 text-[10px] font-black leading-none text-brand-950">2×</span></button>`
-            });
+        const chronicle = chronicleStripView();
+        if (chronicle) {
+            items.push({ id: 'chronicle-strip', attrs: `data-action="chronicle-open" data-chronicle-strip="${escapeHtml(chronicle.week)}"`, art: 'sova-kronika', chip: 'Kronika',
+                title: 'Kronika týdne', text: `${chronicle.title} · ${chronicle.label}`, cta: 'Otevřít', wrap: true, dismiss: { action: 'chronicle-dismiss', label: 'Skrýt kroniku týdne' } });
         }
-        if (!items.length) return '';
-        return `
-            <div id="dnes-extras" data-mode="strips" class="flex shrink-0 flex-col">
-                <div data-live class="${EXTRAS_STRIPS}">${items.map(item => item.strip).join('')}</div>
-                <template>${items.map(item => item.chip).join('')}</template>
-            </div>`;
+        const reveal = Mystery ? mysteryRevealView() : null;
+        if (reveal) {
+            items.push({ id: 'mystery-reveal', attrs: 'data-action="mystery-reveal" data-mystery-kind="reveal"', art: 'sova-dalekohled', chip: 'Záhada', title: 'Včerejší záhada', text: Mystery.homeText(reveal),
+                cta: 'Zobrazit', wrap: true, dismiss: { action: 'mystery-dismiss', label: 'Skrýt včerejší tajemnou otázku' } });
+        }
+        return items;
     };
-    const renderDnes = () => `${specialsSection()}${dailyCardHtml()}${chestRowHtml()}${dnesExtrasHtml()}`;
+    const DnesUi = window.MudrlantDnesUi || null;
+    const dnesCtl = DnesUi ? DnesUi.create({
+        escapeHtml, uiArt, renderIcons, readJson, writeJson, getDayKey: () => getDayKey(), appContent,
+        showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args),
+        runAction: (button) => { if (ACTIONS[button.dataset.action]) ACTIONS[button.dataset.action](button); },
+        actionRow, ROW_ART, SEC_LABEL, CTA_BRAND, CTA_SOFT, CTA_GOLD,
+        // Banner překreslený při měření: barva vejce (vrstva s maskou) a ikony
+        afterBanner: (el) => { if (nestCtl) nestCtl.tint(el); renderIcons(el); },
+        soutez: () => DNES_SOUTEZ.map(get => get()).filter(Boolean), hry: () => DNES_HRY.map(get => get()).filter(Boolean),
+        rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null)
+    }) : null;
+    const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
 
     // ----- Záložka Hrát: volná hra podle chuti (Mix, 14 témat, režimy) -----
     // Rozehraná otázka tréninku (Domů uprostřed otázky, obnovená relace) jde dohrát tlačítkem vedle Mixu
@@ -4097,6 +3991,8 @@
             ...(MapQuestion ? [modeTile('data-action="map-tile" title="Ukaž na mapě: jen otázky na mapě, zkušební režim"', uiArt('rezim-mapa', 'h-9 w-9 short:h-8 short:w-8'), 'Na mapě')] : []),
             // Seřaď to (sorting.js): vlastní obrázek (č. 1305 serad-to)
             ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
+            // Váhy (vahy-ui.js): vyrovnej váhu závažími se skrytými čísly
+            ...(vahyCtl ? [modeTile('data-action="vahy-open" title="Váhy: vyrovnej váhu závažími, čísla uvidíš až na konci"', uiArt(VAHY_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Váhy')] : []),
             // Skládačka (puzzle.js): vlajka nebo obrys státu z dílků
             ...(puzzleCtl ? [modeTile(`data-action="puzzle-open" title="${escapeHtml(puzzleCtl.homeTile().label)}"`, puzzleCtl.homeTile().art('h-9 w-9 short:h-8 short:w-8'), 'Skládačka')] : []),
             modeTile(`data-action="open-learn" title="Učení: okruhy, atlas a chyby k zopakování" aria-label="${due ? `Učení – k procvičení: ${due}` : 'Učení'}"`, uiArt('ucit-procvicit', 'h-9 w-9 short:h-8 short:w-8'), 'Učení',
@@ -4107,7 +4003,7 @@
             <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5">${ordered.map(tile).join('')}</section>
             <section aria-label="Režimy" class="flex shrink-0 flex-col gap-2 short:gap-1.5">
                 <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2><div class="flex items-center">${nestChip()}${snackChip()}</div></div>
-                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6'][Math.min(6, modes.length)]} ${modes.length > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
+                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][Math.min(7, modes.length)]} ${modes.length > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
             </section>`;
     };
 
@@ -4115,6 +4011,8 @@
     const tabBody = () => (navTab === 'hrat' ? renderHrat() : navTab === 'souperi' ? renderSouperi() : navTab === 'postup' ? renderPostup() : navTab === 'ja' ? renderJa() : renderDnes());
     // Okno přes celou plochu (Výzvy, Turnaje) má pevnou výšku a posouvá se jen seznam uvnitř; záložka sama se neposouvá
     const TAB_WRAP = 'flex w-full flex-col gap-2.5 bg-slate-50 p-3 pb-3 short:gap-2 short:p-2.5 dark:bg-slate-900';
+    // Záložka Dnes (dnes-ui.js) má hustší rozložení podle návrhu: mezery 6 px, okraj 8 px nahoře a dole
+    const DNES_WRAP = 'flex w-full flex-col gap-1.5 bg-slate-50 px-3 py-2 dark:bg-slate-900';
     const tabRootKey = () => `${navTab}${navSub ? `:${navSub}` : ''}`;
     const afterTabPaint = (wrap) => {
         applyProgress(wrap);
@@ -4152,7 +4050,7 @@
         notePushHomeTab();
         if (navTab === 'postup') touchTip('progress');
         if (navTab === 'ja' && pushState === null) refreshPush();
-        appContent.innerHTML = `<div id="tab-${navTab}" data-tab-root="${tabRootKey()}" class="${tabSwitched ? 'tab-in' : 'tab-first'} ${TAB_WRAP} ${navSub ? 'h-full min-h-0' : 'min-h-full'}">${tabBody()}</div>`;
+        appContent.innerHTML = `<div id="tab-${navTab}" data-tab-root="${tabRootKey()}" class="${tabSwitched ? 'tab-in' : 'tab-first'} ${navTab === 'dnes' && !navSub ? DNES_WRAP : TAB_WRAP} ${navSub ? 'h-full min-h-0' : 'min-h-full'}">${tabBody()}</div>`;
         tabSwitched = false;
         afterTabPaint(appContent.firstElementChild);
         if (homeFitObserver) { homeFitObserver.disconnect(); homeFitObserver.observe(appContent.firstElementChild, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'src'] }); }
@@ -5487,6 +5385,7 @@
         if (screen === 'conquest') return !(ConquestUI && ConquestUI.busy());
         if (screen === 'chain') return !(chainCtl && chainCtl.isPlaying());
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
+        if (screen === 'vahy') return !(vahyCtl && vahyCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
         if (screen === 'nest') return !nestCtl || nestCtl.calm();
         if (mode === 'challenge' || mode === 'quiz' || mode === 'vikend') return false;
@@ -10162,7 +10061,8 @@
     const backLabel = () => (dialogTrail.length ? dialogTrail[dialogTrail.length - 1].label : '');
     const dialogBackButton = (extra = '') => (dialogTrail.length ? `<button type="button" data-dialog-back class="${SECONDARY_BUTTON} !py-2.5 text-sm ${extra}"><i data-lucide="chevron-left" class="h-4 w-4"></i> ${escapeHtml(backLabel())}</button>` : '');
     // aside = drobný údaj v záhlaví vedle nadpisu (Můj postup: celkové XP)
-    const showDialog = (title, body, { onClick = null, onSubmit = null, onInput = null, aside = '' } = {}) => {
+    // sheet = okno zespodu přes celou šířku se zaoblenými horními rohy a úchytem (Všechny hry dne na záložce Dnes)
+    const showDialog = (title, body, { onClick = null, onSubmit = null, onInput = null, aside = '', sheet = false } = {}) => {
         closeChooser();
         closeSettings();
         let overlay = document.getElementById('dialog-overlay');
@@ -10189,6 +10089,7 @@
         dialogHandler = onClick;
         dialogSubmit = onSubmit;
         dialogInput = onInput;
+        overlay.classList.toggle('dialog-sheet', Boolean(sheet));
         const scroll = overlay.firstElementChild ? overlay.firstElementChild.scrollTop : 0;
         // Překreslení po klepnutí nesmí hodit okno nahoru: zachová se posun i zaměřené pole
         const activeId = !created && overlay.contains(document.activeElement) ? document.activeElement.id : '';
@@ -13746,11 +13647,11 @@
         const view = bossView();
         const tile = Boss.homeTile(view);
         const status = bossTileStatus(view);
-        const bar = view.used && !view.defeated ? `<span aria-hidden="true" class="mt-1 block h-1 w-full max-w-[9rem] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"><span class="boss-tile-hp block h-full w-0 rounded-full" data-progress="${tile.percent}"></span></span>` : '';
+        const bar = view.used && !view.defeated ? `<span aria-hidden="true" class="mt-0.5 block h-1 w-full max-w-[9rem] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"><span class="boss-tile-hp block h-full w-0 rounded-full" data-progress="${tile.percent}"></span></span>` : '';
         // Portrét bosse se nepřebarví podle obleku Mudrlanta (data-keep, look-robes.js)
         return specialTile({ id: 'boss-card', action: 'boss-open', art: tile.art, title: 'Boss týdne', text: status === 'out' ? `${tile.text} · pokusy došly` : tile.text, label: tile.label, dot: tile.fresh ? 'data-boss-new' : '',
             attrs: `data-boss-status="${status}" data-boss-stage="${tile.stage}"${tile.standIn ? ' data-boss-standin' : ''}`, extra: bar,
-            done: status === 'defeated' || status === 'out', doneIcon: status === 'defeated' ? 'circle-check' : 'moon', cta: status === 'open' ? 'Hrát dál' : 'Souboj' }).replace('<img src=', '<img data-keep src=');
+            done: status === 'defeated' || status === 'out', doneIcon: status === 'defeated' ? 'circle-check' : 'moon', cta: status === 'open' ? 'Hrát dál' : 'Souboj', keepArt: true });
     };
     const paintBossCard = () => paintTab('dnes');
     const bossCommunity = (week) => Boss.communityHtml({
@@ -14727,6 +14628,17 @@
             style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl,
             // XP jako u Bleskovky (den hraní, odznaky, cíle, sezóna); strop a výši hlídá sorting.js
             awardXp: (xp) => { nestGame('razeni'); return awardModeXp(xp); }
+        });
+    }
+
+    // --- Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s váhou, závaží se skrytými čísly, Váhy dne s pořadím a volná hra ---
+    if (VahyUi) {
+        vahyCtl = VahyUi.createController({
+            appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
+            uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
+            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl,
+            // XP jako u Seřaď to (den hraní, odznaky, cíle, sezóna); strop a výši hlídá vahy.js
+            awardXp: (xp) => { nestGame('vahy'); return awardModeXp(xp); }
         });
     }
 
@@ -16897,6 +16809,9 @@
         // Tajemná otázka dne (mystery.js)
         'mystery-open': () => openMystery(),
         'mystery-reveal': () => openMystery({ past: true }),
+        // Záložka Dnes (dnes-ui.js): okno Všechny hry dne a okno Co dnes čeká (čip +N na banneru)
+        'dnes-all': () => { if (dnesCtl) dnesCtl.openAll(); },
+        'dnes-odmeny': () => { if (dnesCtl) dnesCtl.openRewards(); },
         'mystery-dismiss': () => dismissMysteryReveal(),
         'mystery-home': () => renderHome(),
         'mystery-choice': (button) => submitMysteryTip({ choice: Number(button.dataset.index) }),
@@ -16926,6 +16841,8 @@
         ...(chainCtl ? chainCtl.actions : {}),
         // Seřaď to (sorting.js)
         ...(sortingCtl ? sortingCtl.actions : {}),
+        // Váhy (vahy-ui.js)
+        ...(vahyCtl ? vahyCtl.actions : {}),
         // Skládačka (puzzle.js)
         ...(puzzleCtl ? puzzleCtl.actions : {}),
         // Hnízdo (nest-ui.js)
@@ -17154,6 +17071,8 @@
             if (chainCtl) chainCtl.leave(); else renderHome();
         } else if (screen === 'sorting') {
             if (sortingCtl) sortingCtl.back(); else renderHome();
+        } else if (screen === 'vahy') {
+            if (vahyCtl) vahyCtl.back(); else renderHome();
         } else if (screen === 'puzzle') {
             if (puzzleCtl) puzzleCtl.back(); else renderHome();
         } else if (screen === 'nest') {

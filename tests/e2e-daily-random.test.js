@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
+const nav = require('./nav.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -46,8 +47,10 @@ test('další dnešní téma je náhodné z neodehraných', { skip: !chromium &&
         }, random);
         const tab = await context.newPage();
         await tab.goto(`${origin}/`);
-        await tab.waitForSelector('[data-action="play-daily"]');
-        await tab.click('[data-action="play-daily"]');
+        await nav.waitForHome(tab);
+        // „Hrát vše“ je v okně Dnešní otázky (hra dne na záložce Dnes)
+        await nav.dailySheet(tab);
+        await tab.click('#daily-sheet [data-action="play-daily"]');
         await tab.waitForSelector('[data-action="choice"], #app-content [data-topic-title], #status-text', { timeout: 30000 });
         await tab.waitForFunction(() => /·/.test(document.getElementById('status-text').textContent), null, { timeout: 30000 });
         const label = (await tab.textContent('#status-text')).trim();

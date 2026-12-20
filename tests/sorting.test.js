@@ -205,7 +205,7 @@ test('napojení: index.html, service worker, nasazení, Tailwind, ikony, styly, 
     const app = read('app.js');
     assert.match(app, /\.\.\.\(sortingCtl \? sortingCtl\.actions : \{\}\)/);
     assert.match(app, /data-action="sorting-open"/);
-    assert.match(app, /mysteryHomeCard\(\), minisHomeRow\(\), bossHomeTile\(\)/, 'Minihry dne (Řazení dne) mezi dnešními výzvami');
+    assert.match(app, /const DNES_HRY = \[\(\) => dailyToday\(\), \(\) => chainHomeTile\(\), \(\) => sortingToday\(\), [^\]]*\(\) => puzzleToday\(\)[^\]]*\];/, 'Minihry dne (Řazení dne, Skládačka dne) mezi Hrami dne na záložce Dnes, Dnešní otázky ve výchozím pořadí první');
     const Tips = require('../tips.js');
     const tip = Tips.TIPS.find(one => one.id === 'serad-to');
     assert.ok(tip && tip.text.length < 260);

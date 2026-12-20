@@ -1601,7 +1601,7 @@
         // Kam vede řádek na Dnes: tam, kde dnes něco čeká (krmítko, další hnízdo), jinak do hnízda v dubu
         const rowPlace = () => { const row = home(); return row && isHome(row.place) ? row.place : 'nest'; };
 
-        const MINIGAMES = ['retezovka', 'skladacka', 'razeni', 'tajemna'];
+        const MINIGAMES = ['retezovka', 'skladacka', 'razeni', 'vahy', 'tajemna'];
         // Záznam z her pro schopnosti (app.js nestNote): správná odpověď (kapky v tématu, Moudrost), dohraná odvážná hra (Odvaha)
         const note = (kind, ctx = {}) => {
             try {

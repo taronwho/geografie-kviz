@@ -247,8 +247,9 @@ test('napojení: modul v index.html, service workeru, nasazení a Tailwindu; sch
     assert.equal(core.EMPTY_COUNTERS.mysterySolved, 0);
     const Tips = require('../tips.js');
     assert.equal(Tips.BY_ID.get('tajemna').action.kind, 'mystery');
-    // Řádek mezi dnešními výzvami na záložce Dnes (třetí, mezi Řetězovkou a Bossem); včerejší odpověď je zvlášť mezi příležitostnými pruhy
-    assert.match(read('app.js'), /\[(?:midnightHomeTile\(\), )?quizHomeCard\(\), (?:weekendCtl \? weekendCtl\.homeTile\(\) : '', )?chainHomeTile\(\), mysteryHomeCard\(\), minisHomeRow\(\), bossHomeTile\(\)\]/);
+    // Řádek v Soutěži dne na záložce Dnes (dnes-ui.js; za Kvízem dne a víkendem, před Bossem týdne); včerejší odpověď je zvlášť
+    // mezi čekajícími odměnami (čip Záhada)
+    assert.match(read('app.js'), /const DNES_SOUTEZ = \[\(\) => quizHomeCard\(\), (?:\(\) => [^\]]*?weekend[^\]]*?, )*\(\) => mysteryHomeCard\(\), \(\) => bossHomeTile\(\)(?:, \(\) => midnightHomeTile\(\))?\];/);
     assert.match(read('app.js'), /const reveal = Mystery \? mysteryRevealView\(\) : null;/);
     assert.match(read('app.js'), /id: 'mystery-reveal'[\s\S]{0,400}Mystery\.homeText\(reveal\)/, 'řádek Včerejší záhada na záložce Dnes');
     assert.match(read('docs/SUPABASE.md'), /## Tajemná otázka dne \(schéma 19\)/);

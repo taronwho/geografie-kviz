@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
+const nav = require('./nav.js');
 const M = require('../mystery.js');
 
 let chromium = null;
@@ -260,9 +261,14 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await tab.click('#place-info [data-close]');
         await tab.waitForSelector('#place-info', { state: 'detached' });
         await tab.click('[data-action="mystery-home"]');
-        await tab.waitForSelector('#mystery-card[data-mystery-status="solved"]');
-        assert.match(await compact(tab, '#mystery-card'), /Vyřešeno v 20:\d\d s 8 nápovědami/);
+        // Vyřešená záhada je dohraná: ze záložky Dnes zmizí, v okně Všechny hry má fajfku a výsledek
+        await tab.waitForSelector('#dnes-all[data-done-games~="mystery"]');
+        assert.equal(await tab.locator('#mystery-card').count(), 0);
         await fitsScreen(tab, 'úvod po vyřešení (360×640)');
+        const solved = await nav.dnesSheetTile(tab, 'mystery');
+        assert.equal(await solved.getAttribute('data-mystery-status'), 'solved');
+        assert.match((await solved.textContent()).replace(/\s+/g, ' '), /Vyřešeno v 20:\d\d s 8 nápovědami/);
+        await tab.keyboard.press('Escape');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
@@ -291,9 +297,11 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         db.dayOver = true;
         await tab.clock.setFixedTime(prague('11:00', TOMORROW));
         await tab.goto(`${ORIGIN}/`);
+        // Včerejší odpověď je čip Záhada mezi čekajícími odměnami (dnes-ui.js); celý text má pro čtečku
         await tab.waitForSelector('#dnes-extras #mystery-reveal[data-mystery-kind="reveal"]');
-        await tab.waitForFunction(() => /uhodlo 34 %/.test(document.querySelector('#mystery-reveal').textContent));
-        assert.equal(await compact(tab, '#mystery-reveal'), `Včerejší záhada: Odpověď: ${round.name} · uhodlo 34 % Zobrazit`);
+        await tab.waitForFunction(() => /uhodlo 34 %/.test(document.querySelector('#mystery-reveal').getAttribute('aria-label')));
+        assert.equal(await compact(tab, '#mystery-reveal'), 'Záhada');
+        assert.equal(await tab.getAttribute('#mystery-reveal', 'aria-label'), `Včerejší záhada: Odpověď: ${round.name} · uhodlo 34 %`);
         // Dnešní záhada je přitom dál mezi dnešními výzvami
         assert.equal(await compact(tab, '#mystery-card [data-mystery-text]'), 'Nápověda 4/8 · další v 13:00');
         await fitsScreen(tab, 'úvod se včerejší odpovědí (390×780)');
@@ -323,11 +331,15 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
     await t.test('druhý den skrytí křížkem přímo na úvodu (360×640, tmavý režim)', async () => {
         const solved = M.addTip(M.newEntry({ topic: 'zemepis', q: 'Q4242', name: 'Testovací hora' }), { text: 'Testovací hora', correct: true, clues: 3, at: prague('10:05').getTime() });
         const { context, tab, log } = await open(browser, { 'mudrlant.mystery': JSON.stringify({ days: { [TODAY]: { ...solved, xp: 26 } }, rounds: {} }) }, { colorScheme: 'dark', time: prague('11:00', TOMORROW) });
-        assert.equal(await compact(tab, '#mystery-reveal'), 'Včerejší záhada: Odpověď: Testovací hora Zobrazit');
+        assert.equal(await tab.getAttribute('#mystery-reveal', 'aria-label'), 'Včerejší záhada: Odpověď: Testovací hora');
         await fitsScreen(tab, 'úvod se včerejší odpovědí (360×640, tmavý)');
         await shot(tab, 'vcerejsi-odpoved-tmavy-360x640');
         await audit(tab, 'úvod se včerejší odpovědí (360×640, tmavý)');
-        await tab.click('[data-action="mystery-dismiss"]');
+        // Křížek je v okně Co dnes čeká (seznam čekajících odměn, čip +N) a na obrazovce záhady
+        await nav.action(tab, 'dnes-odmeny');
+        await tab.waitForSelector('#dnes-odmeny [data-reward-row="mystery-reveal"]');
+        await tab.click('#dnes-odmeny [data-action="mystery-dismiss"]');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await tab.waitForSelector('#mystery-reveal', { state: 'detached' });
         assert.equal(await tab.$('#app-content [data-action="mystery-reveal"]'), null);
         assert.equal(await compact(tab, '#mystery-card [data-mystery-text]'), 'Nápověda 4/8 · další v 13:00');

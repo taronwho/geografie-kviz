@@ -89,3 +89,21 @@ test('createController: výsledek se pošle jednou, pořadí se načte, starší
     await ctl.sync('sorting', '2026-11-28', { value: 1, variant: 'rozloha' });
     assert.equal(calls.filter(c => c[0] === 'submit').length, 2);
 });
+
+test('Váhy dne: hodnota s odchylkou, zvážením a časem, Trefa podle varianty, řádek s rozkladem (schéma 87)', () => {
+    const v = (dev, weighings, seconds) => (dev * 10 + weighings) * 1000 + seconds;
+    const variant = 'zemepis-stat-obyvatele:35';
+    assert.deepEqual(MR.submission('vahy', { value: v(37, 2, 45), variant }), { value: 372045, variant });
+    assert.deepEqual(MR.submission('vahy', { value: 0, variant: 'chemie-prvky-hmotnost:0' }), { value: 0, variant: 'chemie-prvky-hmotnost:0' }, 'nula je přesná trefa');
+    assert.equal(MR.submission('vahy', { value: 5, variant: 'zemepis-stat-obyvatele' }), null, 'varianta bez nejlepší odchylky');
+    assert.equal(MR.submission('vahy', { value: 999999999, variant }).value, 100003999, 'nad strop se ořízne');
+    const vahy = board({ best: v(12, 1, 40), first_pct: 67, me: { value: v(37, 2, 45), rank: 2, variant },
+        top: [{ rank: 1, id: 'b', display_name: 'Bára', value: v(12, 1, 40) }, { rank: 2, id: 'a', display_name: 'Ája', value: v(37, 2, 45), me: true }, { rank: 3, id: 'c', display_name: 'Cyril', value: v(120, 0, 30) }] });
+    assert.deepEqual(MR.summary('vahy', vahy), ['2. místo z 12', 'Trefa 67 %', 'nejlepší odchylka 0,12\u00a0%']);
+    const html = MR.dialogHtml({ game: 'vahy', board: vahy }, {});
+    // Trefa: nejlepší 0,35 % + 0,2 bodu → 0,12 % i 0,37 % ano, 1,2 % ne
+    assert.equal((html.match(/✓/g) || []).length, 2);
+    assert.match(html, /1,2\u00a0%/);
+    assert.match(html, /2 zvážení · 45 s/);
+    assert.match(html, /0 zvážení · 30 s/);
+});

@@ -1,5 +1,5 @@
 // Společné kroky e2e testů pro hlavní navigaci aplikace: spodní lišta s pěti záložkami (Dnes, Hrát, Soupeři, Postup, Já),
-// okna Výzvy a Turnaje na záložce Soupeři, Nastavení ze záložky Já a výběr dnešní otázky z karty Dnešní otázky.
+// okna Výzvy a Turnaje na záložce Soupeři, Nastavení ze záložky Já, hry dne na záložce Dnes a výběr dnešní otázky.
 // tab = stránka Playwrightu. Kroky jsou napsané tak, aby šly volat odkudkoli z hlavních obrazovek (samy přepnou záložku).
 
 // Hlavní obrazovka je vidět (kterákoli záložka)
@@ -62,20 +62,33 @@ const settings = async (tab, which = '') => {
     if (which) await tab.click(`#settings-overlay [data-me-tab="${which}"]`);
 };
 
-// Dnešní otázka tématu: karta Dnešní otázky na záložce Dnes otevře okno s tématy (bez tématu první téma v okně)
-const daily = async (tab, topic = '') => {
-    if (!(await tab.$('#daily-sheet'))) {
+// Hra dne na záložce Dnes (dnes-ui.js): řádek Soutěže dne nebo dlaždice Her dne podle data-game (quiz, weekend-quiz, mystery, boss,
+// midnight, chain, sorting, puzzle, daily…). Dohraná hra na stránce není a ta, co se nevešla, je schovaná: obě se otevřou z okna Všechny hry
+const dnesGame = async (tab, game) => {
+    await go(tab, 'dnes');
+    const onPage = tab.locator(`#app-content > [data-tab-root="dnes"] [data-game="${game}"]`);
+    if ((await onPage.count()) && (await onPage.first().isVisible())) return onPage.first().click();
+    await tab.click('#dnes-all');
+    await tab.waitForSelector('#dnes-all-sheet');
+    await tab.click(`#dnes-all-sheet [data-all-tile][data-game="${game}"]`);
+};
+// Dlaždice hry v okně Všechny hry na záložce Dnes (i dohraná, která na stránce už není); okno zůstane otevřené (zavře ho Esc)
+const dnesSheetTile = async (tab, game) => {
+    if (!(await tab.$('#dnes-all-sheet'))) {
         await go(tab, 'dnes');
-        await tab.click('[data-action="daily-sheet"]');
+        await tab.click('#dnes-all');
+        await tab.waitForSelector('#dnes-all-sheet');
     }
+    return tab.locator(`#dnes-all-sheet [data-all-tile][data-game="${game}"]`);
+};
+// Dnešní otázka tématu: hra dne Dnešní otázky na záložce Dnes otevře okno s tématy (bez tématu první téma v okně)
+const daily = async (tab, topic = '') => {
+    if (!(await tab.$('#daily-sheet'))) await dnesGame(tab, 'daily');
     await tab.click(`#daily-sheet [data-action="daily"]${topic ? `[data-topic="${topic}"]` : ''}`);
 };
 // Okno Dnešní otázky (pro kontrolu stavu témat)
 const dailySheet = async (tab) => {
-    if (!(await tab.$('#daily-sheet'))) {
-        await go(tab, 'dnes');
-        await tab.click('[data-action="daily-sheet"]');
-    }
+    if (!(await tab.$('#daily-sheet'))) await dnesGame(tab, 'daily');
     await tab.waitForSelector('#daily-sheet');
 };
 
@@ -103,4 +116,4 @@ const learn = async (tab) => {
     await tab.click('[data-action="open-learn"]');
 };
 
-module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, daily, dailySheet, topic, mix, learn };
+module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn };

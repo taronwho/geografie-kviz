@@ -240,7 +240,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
     await t.test('sovička: péče s předmětem i zdarma, nemoc a lék, pohlazení', async () => {
         const state = seeded({ growth: 20, items: { brouci: 2, koupel: 1 }, sickDays: 5 });
         const { context, tab, problems } = await open({ entries: withNest(state) });
-        assert.match(await tab.textContent('#nest-row'), /Co dnes potřebuje 0\/5/);
+        assert.match(await tab.textContent('#nest-row'), /péče 0\/5/);
+        assert.match(await tab.getAttribute('#nest-row', 'aria-label'), /Co dnes potřebuje 0\/5/);
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="2"]');
         // Hlad 6 dní: bolení bříška; výchozí záložka Léky, lék chybí → výzva s koupí rovnou v záložce
@@ -1572,7 +1573,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         await tab.waitForSelector('#nest-row');
         const row = await tab.textContent('#nest-row');
         assert.match(row, /Pírko a Červánek/);
-        assert.match(row, /Co dnes potřebuje 0\/10/);
+        assert.match(row, /péče 0\/10/);
         assert.equal(await tab.$$eval('#nest-row img', imgs => imgs.filter(i => /hnizdo-(pustik|hyl)-/.test(i.getAttribute('src'))).length), 2);
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"]');

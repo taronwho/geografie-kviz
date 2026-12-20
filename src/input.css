@@ -84,6 +84,17 @@
 @keyframes tabIn { from { opacity: 0; } to { opacity: 1; } }
 /* Okna zarovnaná ke spodku: tlačítka nesmí zajet pod systémovou lištu telefonu (iPhone, gesta Androidu) */
 #settings-overlay, #play-chooser, #place-info, #dialog-overlay { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+/* Okno zespodu (showDialog sheet: Všechny hry dne na záložce Dnes): přes celou šířku u spodního okraje, zaoblené jen nahoře,
+   s úchytem v záhlaví; bez prefers-reduced-motion vyjede zdola */
+#dialog-overlay.dialog-sheet { align-items: flex-end; padding: 0; }
+#dialog-overlay.dialog-sheet > div { border-radius: 1.5rem 1.5rem 0 0; max-height: 94dvh; padding-top: 1.5rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+#dialog-overlay.dialog-sheet [data-dialog-head] { margin-top: -1.5rem; padding-top: 1.5rem; top: -1.5rem; }
+#dialog-overlay.dialog-sheet [data-dialog-head]::before { content: ''; position: absolute; top: 0.5rem; left: 50%; width: 2.5rem; height: 0.3125rem; margin-left: -1.25rem; border-radius: 9999px; background: rgb(201 198 192); }
+@media (prefers-color-scheme: dark) { #dialog-overlay.dialog-sheet [data-dialog-head]::before { background: rgb(65 69 74); } }
+@media (prefers-reduced-motion: no-preference) {
+    #dialog-overlay.dialog-sheet > div.tab-in { animation: sheetUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
 /* Otevřená klávesnice (app.js nastaví --kb a třídu kb-open): okno se zvedne nad ni a zkrátí se, obsah se pak posouvá uvnitř okna */
 html.kb-open #settings-overlay, html.kb-open #dialog-overlay { padding-bottom: calc(0.75rem + var(--kb, 0px)); }
 html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-height: calc(100dvh - var(--kb, 0px) - 1.5rem); }
@@ -4482,3 +4493,121 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hn-burza-price { background-color: rgb(0 0 0 / 0.26); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 230 190 / 0.05); }
     .hn-burza-modeicon, .hn-burza-seal { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.7)); }
 }
+
+/* ===== Váhy (vahy-ui.js): tržní stánek s váhou, závaží se štítky, police, let a pružení ===== */
+/* Scéna: rozměry dílů nastavuje vahy-ui.js (layout) přes style.setProperty, --pan = šířka misky v px */
+.vahy-scene { position: relative; width: 100%; margin-block: auto; overflow: hidden; border-radius: 1.125rem; flex: none; box-shadow: 0 1px 3px rgb(0 0 0 / 0.16), 0 0 0 1px rgb(120 80 40 / 0.12); --pan: 70px; }
+.vahy-bg, .vahy-part, .vahy-bowl { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+.vahy-bowl { position: static; display: block; width: 100%; height: auto; }
+.vahy-beam { transform-origin: 50% 50%; filter: drop-shadow(0 2px 1.5px rgb(40 20 5 / 0.35)); }
+.vahy-pan { position: absolute; transform-origin: 50% 2.5%; pointer-events: none; }
+.vahy-pan-in { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 0; }
+.vahy-pan .vahy-bowl { filter: drop-shadow(0 3px 2px rgb(40 20 5 / 0.3)); transition: filter 0.15s; }
+.vahy-pan.vahy-ready .vahy-bowl { filter: drop-shadow(0 0 7px rgb(255 205 90)) drop-shadow(0 0 2px rgb(255 240 190)) brightness(1.08); }
+/* Přední okraj misky přes spodek nákladu: závaží leží v misce, ne na jejím zadním okraji */
+.vahy-lip { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; max-width: none; pointer-events: none; user-select: none; transition: filter 0.15s; }
+.vahy-pan.vahy-ready .vahy-lip { filter: brightness(1.08); }
+.vahy-load { position: absolute; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.vahy-target { position: relative; display: block; height: calc(var(--pan) * 0.72); filter: drop-shadow(0 1px 1px rgb(40 20 5 / 0.35)); }
+/* Stín pod každým závažím (na dně misky, u horní řady na závaží pod ním) */
+.vahy-target::before, .vahy-pw::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -8%; width: 125%; height: 30%; transform: translateX(-50%); border-radius: 50%; background-image: radial-gradient(closest-side, rgb(45 22 4 / 0.6), rgb(45 22 4 / 0.3) 55%, rgb(45 22 4 / 0)); pointer-events: none; }
+.vahy-target::before { bottom: -4%; width: 118%; height: 16%; }
+.vahy-target > img { display: block; height: 100%; width: auto; max-width: none; }
+.vahy-target .vahy-plaque { max-width: calc(var(--pan) * 1.2); font-size: 8.5px; padding: 1px 4px; }
+.vahy-target .vahy-plaque.vahy-sm { font-size: 8px; }
+.vahy-target .vahy-plaque.vahy-xs { font-size: 7.5px; }
+.vahy-onpan { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; width: calc(var(--pan) * 0.96); }
+.vahy-pw { position: relative; display: block; height: calc(var(--pan) * 0.36); margin: calc(var(--pan) * -0.07) -2px 0; pointer-events: auto; cursor: grab; touch-action: none; filter: drop-shadow(0 1.5px 1px rgb(40 20 5 / 0.45)); }
+.vahy-pw > img { display: block; height: 100%; width: auto; max-width: none; }
+.vahy-pw.vahy-arriving, .vahy-pw.vahy-lifted { opacity: 0; }
+.vahy-sum { order: -1; margin-bottom: 2px; border-radius: 0.5rem; background-color: #fff8e6; padding: 1px 6px; font-size: 10px; font-weight: 900; line-height: 1.25; color: #6b3d0c; white-space: nowrap; box-shadow: 0 0 0 1.5px #b8832c, 0 2px 3px rgb(40 20 5 / 0.35); }
+.vahy-bubble { position: absolute; z-index: 2; margin: 0; border-radius: 0.875rem; background-color: #fff; padding: 0.3rem 0.55rem; font-size: 12px; font-weight: 800; line-height: 1.2; color: #1e293b; box-shadow: 0 2px 6px rgb(0 0 0 / 0.28); transform-origin: 70% 100%; transition: opacity 0.2s, transform 0.2s; }
+.vahy-bubble::after { content: ""; position: absolute; bottom: -6px; left: 66%; border: 6px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.vahy-bubble.vahy-hidden { opacity: 0; transform: scale(0.6); }
+.vahy-sparks { position: absolute; left: 50%; top: 45%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.vahy-spark { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px; background: radial-gradient(circle at 35% 30%, #fff6c8, #f5c542 55%, #c98a1c); opacity: 0; transform: rotate(45deg); }
+.vahy-spark:nth-child(3n) { width: 6px; height: 6px; border-radius: 999px; }
+.vahy-spark:nth-child(4n) { background: radial-gradient(circle at 35% 30%, #fff, #ffe08a 60%, #e8ae38); }
+
+/* Štítek se jménem: krémová destička s nýty, střed na místě, kde je na obrázku závaží prázdný štítek (třídy vzhledů níž) */
+.vahy-plaque { position: absolute; left: 50%; top: 66%; z-index: 1; display: flex; width: max-content; min-width: var(--pw, 56%); max-width: 4.1rem; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px; background-color: #fbf1d6; background-image: linear-gradient(180deg, #fffaf0, #f3e2b8); padding: 1px 5px; text-align: center; font-size: 10px; font-weight: 900; line-height: 1.08; color: #3d250e; transform: translate(-50%, -50%); box-shadow: 0 0 0 1px #6b4520, inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1.5px 2px rgb(40 20 5 / 0.4); }
+.vahy-plaque::before, .vahy-plaque::after { content: ""; position: absolute; top: 50%; width: 2px; height: 2px; margin-top: -1px; border-radius: 999px; background-color: #8a5a2e; }
+.vahy-plaque::before { left: 1.5px; }
+.vahy-plaque::after { right: 1.5px; }
+.vahy-plaque > b { display: block; overflow-wrap: anywhere; hyphens: auto; font-weight: 900; }
+.vahy-plaque > small { margin-top: 1px; border-top: 1px solid rgb(107 69 32 / 0.35); padding-top: 1px; font-size: 0.95em; font-weight: 900; color: #87233f; white-space: nowrap; }
+.vahy-plaque.vahy-sm { font-size: 9px; }
+.vahy-plaque.vahy-xs { font-size: 8px; }
+.vahy-w-mosazne { --pw: 56%; } .vahy-w-mosazne .vahy-plaque { left: 45.8%; top: 64.8%; }
+.vahy-w-litinove { --pw: 58%; } .vahy-w-litinove .vahy-plaque { left: 46.8%; top: 67%; }
+.vahy-w-sudove { --pw: 63%; } .vahy-w-sudove .vahy-plaque { left: 45.8%; top: 61.7%; }
+.vahy-w-kamenne { --pw: 52%; } .vahy-w-kamenne .vahy-plaque { left: 46.6%; top: 65.1%; }
+.vahy-w-patinove { --pw: 56%; } .vahy-w-patinove .vahy-plaque { left: 46.7%; top: 69.5%; }
+.vahy-w-stribrne { --pw: 61%; } .vahy-w-stribrne .vahy-plaque { left: 45.1%; top: 63.9%; }
+.vahy-w-bronzove { --pw: 57%; } .vahy-w-bronzove .vahy-plaque { left: 50%; top: 76.4%; }
+.vahy-w-cervene { --pw: 66%; } .vahy-w-cervene .vahy-plaque { left: 50%; top: 70%; }
+.vahy-w-pohary { --pw: 65%; } .vahy-w-pohary .vahy-plaque { left: 49.6%; top: 71.2%; }
+.vahy-w-zelezne { --pw: 58%; } .vahy-w-zelezne .vahy-plaque { left: 50%; top: 68.2%; }
+.vahy-w-pytel { --pw: 61%; } .vahy-w-pytel .vahy-plaque { left: 50%; top: 66.8%; }
+.vahy-w-kralovske { --pw: 72%; } .vahy-w-kralovske .vahy-plaque { left: 50%; top: 70.5%; }
+
+/* Police: dvě řady závaží na dřevěných prknech; závaží na misce zůstane na polici jako stín */
+.vahy-shelf { --wh: 3.35rem; display: flex; flex: none; flex-direction: column; gap: 0.2rem; border-radius: 1rem; background-color: rgb(140 95 50 / 0.09); padding: 0.25rem 0.375rem 0.125rem; user-select: none; -webkit-user-select: none; box-shadow: inset 0 0 0 1px rgb(140 95 50 / 0.14); }
+.vahy-row { position: relative; display: flex; align-items: flex-end; justify-content: space-around; gap: 0.125rem; padding-bottom: 7px; }
+.vahy-row::after { content: ""; position: absolute; left: -0.125rem; right: -0.125rem; bottom: 0; height: 8px; border-radius: 3px; background-image: linear-gradient(180deg, #d19a5e 0%, #a8703c 45%, #7d4d24 100%); box-shadow: 0 2px 2px -1px rgb(40 20 5 / 0.45), inset 0 1px 0 rgb(255 230 190 / 0.55); }
+.vahy-weight { position: relative; z-index: 1; display: flex; min-width: 0; flex: 1 1 0; justify-content: center; border-radius: 0.75rem; padding: 0.375rem 0 1px; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.vahy-weight:focus-visible { outline: 2.5px solid #e8ae38; outline-offset: -1px; }
+.vahy-wbox { position: relative; display: block; height: var(--fit-wh, var(--wh)); filter: drop-shadow(0 2px 1.5px rgb(40 20 5 / 0.38)); transition: opacity 0.18s, filter 0.18s, transform 0.18s; }
+.vahy-wbox > img { display: block; height: 100%; width: auto; max-width: none; }
+.vahy-away .vahy-wbox { opacity: 0.26; filter: grayscale(0.7); }
+.vahy-away .vahy-plaque { box-shadow: 0 0 0 1px rgb(107 69 32 / 0.6); }
+.vahy-weight.vahy-arriving .vahy-wbox { opacity: 0; }
+.vahy-weight.vahy-lifted .vahy-wbox { opacity: 0.26; filter: grayscale(0.7); transform: scale(0.94); }
+@media (hover: hover) { .vahy-weight:not(.vahy-away):hover .vahy-wbox { transform: translateY(-3px); filter: drop-shadow(0 5px 3px rgb(40 20 5 / 0.35)); } }
+/* Na displeji vyšším než 770 px větší závaží */
+@media (min-height: 771px) { .vahy-shelf:not(.fit-short *) { --wh: 3.85rem; } .vahy-plaque { font-size: 10.5px; } }
+/* Výsledek: na polici i čísla, moje závaží se zlatou září, nejlepší kombinace s hvězdičkou */
+.vahy-shelf-done { --wh: 3.1rem; margin: 0; list-style: none; }
+.vahy-shelf-done .vahy-weight { cursor: default; touch-action: auto; padding-top: 0.25rem; }
+.vahy-shelf-done .vahy-plaque { max-width: 4.3rem; }
+.vahy-mine .vahy-wbox { filter: drop-shadow(0 0 4px rgb(255 196 60 / 0.95)) drop-shadow(0 2px 1.5px rgb(40 20 5 / 0.38)); }
+.vahy-mine .vahy-plaque { background-image: linear-gradient(180deg, #fff6d0, #f5d77e); box-shadow: 0 0 0 1.5px #b8832c, inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1.5px 2px rgb(40 20 5 / 0.4); }
+.vahy-star { position: absolute; right: -6px; top: -4px; z-index: 2; display: flex; height: 1.125rem; width: 1.125rem; align-items: center; justify-content: center; border-radius: 999px; background-image: linear-gradient(180deg, #ffe08a, #e8ae38); color: #6b3d0c; box-shadow: 0 0 0 1.5px #fff, 0 1px 2px rgb(40 20 5 / 0.45); }
+.vahy-star svg { fill: currentColor; }
+@media (min-height: 771px) { .vahy-shelf-done:not(.fit-short *) { --wh: 3.5rem; } }
+/* Létající a přetahované závaží (klon nad obrazovkou) */
+.vahy-ghost { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; transform-origin: 50% 50%; will-change: transform; filter: drop-shadow(0 10px 7px rgb(40 20 5 / 0.32)); }
+.vahy-ghost > .vahy-wbox { height: 100%; filter: none; }
+.vahy-token { flex: none; }
+
+@media (prefers-color-scheme: dark) {
+    .vahy-scene { box-shadow: 0 1px 3px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 220 170 / 0.08); }
+    .vahy-bg { filter: brightness(0.82) saturate(0.95); }
+    .vahy-shelf { background-color: rgb(0 0 0 / 0.22); box-shadow: inset 0 0 0 1px rgb(255 220 170 / 0.07); }
+    .vahy-row::after { background-image: linear-gradient(180deg, #a87745 0%, #7d5129 45%, #55331a 100%); box-shadow: 0 2px 3px -1px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 220 170 / 0.3); }
+    .vahy-away .vahy-wbox { opacity: 0.3; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .vahy-deal .vahy-wbox { animation: vahyDeal 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) var(--vd, 0ms) both; }
+    .vahy-flip { animation: vahyFlip 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) var(--vd, 0ms) both; }
+    .vahy-sum.vahy-flip { animation-name: vahyPop; }
+    .vahy-bump { animation: vahyBump 0.42s ease-out; }
+    .vahy-pw.vahy-land > img { transform-origin: 50% 100%; animation: vahyLand 0.36s cubic-bezier(0.3, 1.4, 0.5, 1); }
+    .vahy-pop { animation: vahyPop 0.34s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    .vahy-spark { animation: vahySpark 1.1s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+    .vahy-shelf-done .vahy-mine .vahy-wbox { animation: vahyHop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) var(--vd, 0ms) both; }
+}
+.vahy-d0 { --vd: 0ms; } .vahy-d1 { --vd: 70ms; } .vahy-d2 { --vd: 140ms; } .vahy-d3 { --vd: 210ms; } .vahy-d4 { --vd: 280ms; } .vahy-d5 { --vd: 350ms; }
+.vahy-d6 { --vd: 420ms; } .vahy-d7 { --vd: 490ms; } .vahy-d8 { --vd: 560ms; } .vahy-d9 { --vd: 630ms; } .vahy-d10 { --vd: 700ms; } .vahy-d11 { --vd: 770ms; }
+@keyframes vahyDeal { 0% { opacity: 0; transform: translateY(-2.5rem) rotate(-10deg) scale(0.9); } 55% { opacity: 1; transform: translateY(3px) rotate(3deg) scale(1.02); } 78% { transform: translateY(-2px) rotate(-1deg); } 100% { opacity: 1; transform: none; } }
+@keyframes vahyFlip { 0% { opacity: 0; transform: translate(-50%, -50%) perspective(200px) rotateX(90deg); } 100% { opacity: 1; transform: translate(-50%, -50%) perspective(200px) rotateX(0deg); } }
+@keyframes vahyBump { 0% { transform: translateY(0); } 28% { transform: translateY(5px) scaleY(0.97); } 60% { transform: translateY(-2px); } 100% { transform: none; } }
+@keyframes vahyPop { 0% { opacity: 0; transform: scale(0.5); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+@keyframes vahySpark { 0% { opacity: 0; transform: translate(0, 0) rotate(45deg) scale(0.4); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) rotate(225deg) scale(0.9); } }
+@keyframes vahyLand { 0% { transform: translateY(-4px) scale(0.96, 1.05); } 38% { transform: translateY(1px) scale(1.07, 0.9); } 70% { transform: translateY(0) scale(0.98, 1.03); } 100% { transform: none; } }
+@keyframes vahyHop { 0% { transform: none; } 40% { transform: translateY(-6px); } 100% { transform: none; } }
+/* Úvod Vah: stánek s Mudrlantem nahoře v kartě Váhy dne */
+.vahy-hero { display: block; width: calc(100% + 1.5rem); max-width: none; height: 7rem; margin: -0.75rem -0.75rem 0.625rem; object-fit: cover; object-position: 50% 42%; }
+/* Nízký displej: bez obrázku, ať se úvod vejde i se spodní lištou */
+@media (max-height: 770px) { .vahy-hero { display: none; } }
+@media (prefers-color-scheme: dark) { .vahy-hero { filter: brightness(0.85); } }

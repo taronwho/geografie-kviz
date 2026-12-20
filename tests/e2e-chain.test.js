@@ -126,7 +126,7 @@ const open = async (browser, storage, { viewport = { width: 360, height: 640 }, 
     await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: CONFIG }));
     await tab.clock.setFixedTime(now);
     await tab.goto(`${ORIGIN}/`);
-    await tab.waitForSelector('#chain-card', { timeout: 30000 });
+    await tab.waitForSelector('#dnes-all', { timeout: 30000 }); // záložka Dnes (Řetězovka mezi Hrami dne, dohraná v okně Všechny hry)
     return { context, tab, log };
 };
 const compact = async (tab, selector) => ((await tab.innerText(selector)) || '').replace(/\s+/g, ' ').trim();
@@ -170,8 +170,9 @@ const nextQuestion = async (tab, k) => tab.waitForFunction((n) => {
     const screen = document.querySelector('#chain-screen[data-chain-phase="ask"]');
     return screen && /Článek (\d)/.exec(screen.querySelector('#chain-question').textContent)[1] === String(n);
 }, k, { timeout: 15000 });
+// Řetězovka ze záložky Dnes: dlaždice mezi Hrami dne, dohraná z okna Všechny hry (nav.dnesGame)
 const openChain = async (tab) => {
-    await tab.click('#chain-card');
+    await nav.dnesGame(tab, 'chain');
     await tab.waitForSelector('#chain-intro, #chain-screen, #chain-result', { timeout: 60000 });
     await tab.waitForTimeout(250);
 };
@@ -184,9 +185,12 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         const { context, tab, log } = await open(browser, {});
         // Řádek mezi dnešními výzvami: 7 článků, zlatá tečka, záložka Dnes se vejde
         assert.equal(await tab.getAttribute('#chain-card', 'data-chain-status'), 'new');
-        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka 7 článků Hrát');
-        assert.ok(await tab.$('#chain-card [data-chain-new]'), 'zlatá tečka: dnes ještě nehráno');
-        assert.equal(await tab.$$eval('#home-specials [data-special-tile]', tiles => tiles.map(tile => tile.id).sort().join(' ')), 'boss-card chain-card mystery-card puzzle-card quiz-card sorting-card', 'dnešní výzvy: Kvíz dne, Řetězovka, Tajemná otázka, Řazení dne, Skládačka dne, Boss týdne');
+        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka 7 článků');
+        assert.ok(await tab.$('#chain-card [data-chain-new]'), 'značka: dnes ještě nehráno');
+        // Soutěž dne (řádky) a Hry dne (dlaždice, Řetězovka mezi nimi); další hry dne (Váhy) mohou přibýt
+        assert.equal(await tab.$$eval('#home-specials [data-special-tile]', tiles => tiles.map(tile => tile.id).join(' ')), 'quiz-card mystery-card boss-card', 'Soutěž dne: Kvíz dne, Tajemná otázka, Boss týdne');
+        const hry = await tab.$$eval('#dnes-hry-grid [data-special-tile]', tiles => tiles.map(tile => tile.id));
+        for (const id of ['chain-card', 'sorting-card', 'puzzle-card', 'daily-card']) assert.ok(hry.includes(id), `Hry dne: ${id} (${hry})`);
         await tab.waitForTimeout(600);
         await fitsScreen(tab, 'úvod s dlaždicí Řetězovky (360×640)');
         await audit(tab, 'úvod s dlaždicí Řetězovky');
@@ -258,7 +262,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // Zavření aplikace a návrat: rozhodnutí čeká
         await tab.click('#btn-home');
         await tab.waitForSelector('#chain-card');
-        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka Článek 3/7 Hrát dál');
+        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka Článek 3/7');
         assert.equal(await tab.$('#chain-card [data-chain-new]'), null);
         await openChain(tab);
         await tab.waitForSelector('[data-chain-decide]');
@@ -320,8 +324,14 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
 
         // Na úvodu výsledek; znovu otevřít = výsledek, XP podruhé ne
         await tab.click('[data-action="chain-home"]');
-        await tab.waitForSelector('#chain-card[data-chain-status="done"]');
-        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka 3 body · 3/7');
+        // Dohraná Řetězovka: ze záložky Dnes zmizí, v okně Všechny hry má fajfku a výsledek
+        await tab.waitForSelector('#dnes-all[data-done-games~="chain"]');
+        assert.equal(await tab.locator('#chain-card').count(), 0);
+        const done = await nav.dnesSheetTile(tab, 'chain');
+        assert.equal(await done.getAttribute('data-chain-status'), 'done');
+        assert.equal((await done.textContent()).replace(/\s+/g, ' ').trim(), 'Řetězovka 3 body · 3/7');
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await openChain(tab);
         assert.ok(await tab.$('#chain-result'));
         assert.equal((await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.progress')))).xp, 6);
@@ -513,15 +523,18 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         await shot(tab, 'retezovka-poradi-360x640-light');
         await tab.keyboard.press('Escape');
         await tab.click('[data-action="chain-home"]');
-        await tab.waitForSelector('#chain-card[data-chain-status="done"]');
-        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka 3 body · 2.');
+        await tab.waitForSelector('#dnes-all[data-done-games~="chain"]');
+        assert.equal((await (await nav.dnesSheetTile(tab, 'chain')).textContent()).replace(/\s+/g, ' ').trim(), 'Řetězovka 3 body · 2.');
+        await tab.keyboard.press('Escape');
         assert.deepEqual(log.errors, []);
         await context.close();
 
         // Jiné zařízení (bez místního pokusu): server ví, že hráč dnes dohrál → rovnou výsledek a dlaždice s místem
         const other = await open(browser, { ...login, 'mudrlant.chain': JSON.stringify({ intro: true }) }, { db });
-        await other.tab.waitForSelector('#chain-card[data-chain-status="done"]', { timeout: 15000 });
-        assert.equal(await compact(other.tab, '#chain-card'), 'Řetězovka 3 body · 2.');
+        await other.tab.waitForSelector('#dnes-all[data-done-games~="chain"]', { timeout: 15000 });
+        assert.equal((await (await nav.dnesSheetTile(other.tab, 'chain')).textContent()).replace(/\s+/g, ' ').trim(), 'Řetězovka 3 body · 2.');
+        await other.tab.keyboard.press('Escape');
+        await other.tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await openChain(other.tab);
         await other.tab.waitForSelector('#chain-result');
         assert.match(await compact(other.tab, '#chain-result'), /3 body 2\/7 článků/);
@@ -552,7 +565,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         const { context, tab, log } = await open(browser, { ...login, 'mudrlant.chain': JSON.stringify({ intro: true }) }, { db });
         // Dlaždice: pomůcka v zásobě
         await tab.waitForFunction(() => /Záchrana navíc ✓/.test((document.getElementById('chain-card') || {}).textContent || ''), null, { timeout: 20000 });
-        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka 7 článků · Záchrana navíc ✓ Hrát');
+        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka 7 článků · Záchrana navíc ✓');
         await openChain(tab);
         await nextQuestion(tab, 1);
         const chain = (await store(tab)).attempt.chain;
@@ -655,7 +668,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // Starší databáze (bez pomůcky): po použité Záchraně druhá chyba přetrhne, bez nabídky
         const old = newDb();
         const legacy = await open(browser, { ...login, 'mudrlant.chain': JSON.stringify({ intro: true }) }, { db: old });
-        assert.equal(await compact(legacy.tab, '#chain-card'), 'Řetězovka 7 článků Hrát');
+        assert.equal(await compact(legacy.tab, '#chain-card'), 'Řetězovka 7 článků');
         await openChain(legacy.tab);
         await nextQuestion(legacy.tab, 1);
         assert.equal(await legacy.tab.$('#chain-question [data-chain-extra]'), null);

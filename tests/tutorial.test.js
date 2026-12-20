@@ -32,6 +32,7 @@ test('kroky: prohlídka a pak zkoušení, jedinečná id, texty česky a zvýraz
     // Prohlídka na záložce Dnes: hlavička, dnešní výzvy a otázky, pak čtyři další záložky spodní lišty (jen se vysvětlí, nepřepíná se)
     assert.equal(Tutorial.STEPS.find(step => step.id === 'quiz').target, '#home-specials');
     assert.equal(Tutorial.STEPS.find(step => step.id === 'daily').target, '#daily-card');
+    assert.equal(Tutorial.STEPS.find(step => step.id === 'daily').alt, '#dnes-all', 'dlaždice se nevešla: řádek Všechny hry');
     for (const [id, tab, title] of [['play', 'hrat', 'Hrát'], ['multi', 'souperi', 'Soupeři'], ['progress', 'postup', 'Postup'], ['settings', 'ja', 'Já']]) {
         const step = Tutorial.STEPS.find(item => item.id === id);
         assert.equal(step.target, `[data-nav="${tab}"]`, id);
@@ -58,9 +59,11 @@ test('kroky: prohlídka a pak zkoušení, jedinečná id, texty česky a zvýraz
     for (const step of Tutorial.STEPS.filter(item => item.phase === 'tour' && item.id !== 'fact')) assert.ok(step.text.length <= 130, `krátký text prohlídky: ${step.id}`);
     for (const step of Tutorial.STEPS) assert.ok(step.text.length <= 230, `krátký text: ${step.id}`);
     for (const step of Tutorial.STEPS) assert.doesNotMatch(`${step.text} ${step.intro || ''} ${step.wait} ${step.waitLong || ''}`, /Více hráčů|Jeden hráč|úvodní obrazovk/, `texty podle spodní lišty: ${step.id}`);
-    // Zkoušení: klepnutí na kartu Dnešní otázky (Hrát vše, nebo výběr tématu)
+    // Zkoušení: klepnutí na dlaždici Dnešní otázky (dnes-ui.js) otevře okno s tématy a Hrát vše; nevešla-li se, řádek Všechny hry
     assert.equal(Tutorial.STEPS.find(step => step.id === 'try').target, '#daily-card');
-    assert.equal(Tutorial.STEPS.find(step => step.id === 'try').hit, '#daily-card button');
+    assert.equal(Tutorial.STEPS.find(step => step.id === 'try').alt, '#dnes-all');
+    assert.equal(Tutorial.STEPS.find(step => step.id === 'try').hit, '#daily-card, #dnes-all');
+    assert.match(Tutorial.STEPS.find(step => step.id === 'try').text, /Dnešní otázky a pak na Hrát vše/);
     assert.match(Tutorial.STEPS.find(step => step.id === 'try').title, /Teď si to zkusíme doopravdy/);
     assert.match(Tutorial.STEPS.find(step => step.id === 'hint').target, /data-action="hint"/);
     assert.equal(Tutorial.STEPS.find(step => step.id === 'hint').soft, true);

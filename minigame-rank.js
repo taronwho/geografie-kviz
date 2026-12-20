@@ -1,4 +1,5 @@
-// Pořadí dne v minihrách dne: Řazení dne (sorting.js, počet pokusů do správného pořadí) a Skládačka dne (puzzle.js, počet tahů).
+// Pořadí dne v minihrách dne: Řazení dne (sorting.js, počet pokusů do správného pořadí), Skládačka dne (puzzle.js, počet tahů)
+// a Váhy dne (vahy.js rankValue: odchylka, zkušební zvážení a čas v jednom čísle, varianta s nejlepší možnou odchylkou dne).
 // Stejně jako u ostatních denních her: přihlášený hráč po dohrání (i při opětovném otevření hotové hry) pošle výsledek na server
 // (blok 53 v supabase/schema.sql, social.js minigameSubmit; jeden výsledek na hráče a den, první platí, den počítá server) a ve výsledku
 // uvidí pruh „3. místo z 12 · napoprvé 40 %“ (vzhled jako pruh Řetězovky) s tlačítkem Pořadí: okno s nejlepšími hráči a přáteli
@@ -16,6 +17,14 @@
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const playersWord = (count) => plural(count, 'hráč', 'hráči', 'hráčů');
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
+    // Váhy dne: rozklad hodnoty pro pořadí (odchylka v procentech česky jako vahy.js, počet zvážení, sekundy)
+    const VAHY_VARIANT = /^[a-z0-9-]{1,30}:[0-9]{1,5}$/;
+    const percentOf = (n) => {
+        const pct = Math.floor(Number(n) / 10000) / 100;
+        return `${pct.toFixed(pct < 1 ? 2 : 1).replace('.', ',')}\u00a0%`;
+    };
+    const weighingsOf = (n) => Math.floor(Number(n) / 1000) % 10;
+    const secondsOf = (n) => Number(n) % 1000;
 
     // Hry: meze hodnot stejné jako na serveru (minigame_results_values), nejlepší možný výsledek (best) a texty
     const GAMES = {
@@ -28,6 +37,15 @@
             id: 'puzzle', title: 'Skládačka dne', min: 16, max: 2000, best: 16, variant: /^(flag|outline):Q\d{1,12}$/,
             word: (n) => plural(n, 'tah', 'tahy', 'tahů'), first: 'bez chyby', firstLong: 'Složilo bez chybného tahu',
             other: 'jiný obrázek, třeba obrys místo vlajky', login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů složilo obrázek bez chybného tahu.'
+        },
+        // Váhy dne: value = (odchylka v setinách procenta × 10 + zvážení) × 1000 + sekundy (vahy.js rankValue, blok 87), varianta
+        // 'vlastnost:nejlepší odchylka'; Trefa = nejvýš o 0,2 procentního bodu horší než nejlepší možná (jako minigame_is_best)
+        vahy: {
+            id: 'vahy', title: 'Váhy dne', min: 0, max: 100003999, best: null, variant: /^[a-z0-9-]{1,30}:[0-9]{1,5}$/,
+            word: (n) => `odchylka ${percentOf(n)}`, cell: (n) => percentOf(n), sub: (n) => `${plural(weighingsOf(n), 'zvážení', 'zvážení', 'zvážení')} · ${secondsOf(n)} s`,
+            isBest: (n, variant) => VAHY_VARIANT.test(String(variant || '')) && Math.floor(n / 10000) <= Number(String(variant).split(':')[1]) + 20,
+            first: 'Trefa', firstLong: 'Trefilo', other: 'jiná sada karet',
+            login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů váhu trefilo.'
         }
     };
     const DIALOG_TITLE = 'Pořadí dne';
@@ -52,7 +70,7 @@
         if (me && board.me && board.me.rank) parts.push(`${board.me.rank}. místo z ${board.players}`);
         else parts.push(playersWord(board.players));
         parts.push(`${spec.first} ${board.first_pct} %`);
-        if (board.best) parts.push(`nejlepší ${spec.word(board.best)}`);
+        if (board.best || (board.best === 0 && spec.isBest)) parts.push(`nejlepší ${spec.word(board.best)}`);
         return parts;
     };
     const otherNote = (game, count) => (count ? `Mimo toto pořadí (${GAMES[game].other}): ${playersWord(count)}.` : '');
@@ -77,12 +95,14 @@
     };
 
     // Řádek pořadí (jako v okně pořadí Řetězovky): místo, obrázek, přezdívka, výsledek; moje řádka zvýrazněná
-    const rowHtml = (game, row, h) => `
+    const isBest = (game, value, variant) => (GAMES[game].isBest ? GAMES[game].isBest(value, variant) : value === GAMES[game].best);
+    const cellText = (game, value) => (GAMES[game].cell ? GAMES[game].cell(value) : GAMES[game].word(value));
+    const rowHtml = (game, row, h, variant) => `
         <li data-mg-row="${esc(row.id)}" class="flex min-h-[2rem] items-center gap-2 rounded-xl px-1.5 py-0.5 ${row.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}">
             <span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${row.rank === 1 ? '🏆' : `${row.rank}.`}</span>
             ${h && h.avatarHtml ? h.avatarHtml(row, 'h-6 w-6 text-xs', !row.me) : ''}
             <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
-            <span class="shrink-0 text-right text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(row.value === GAMES[game].best ? `${GAMES[game].word(row.value)} ✓` : GAMES[game].word(row.value))}</span>
+            <span class="shrink-0 text-right text-[13px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(isBest(game, row.value, variant) ? `${cellText(game, row.value)} ✓` : cellText(game, row.value))}${GAMES[game].sub ? `<span class="block text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${esc(GAMES[game].sub(row.value))}</span>` : ''}</span>
         </li>`;
     const note = (text) => `<p class="rounded-2xl bg-white px-3 py-3 text-center text-sm font-semibold text-slate-500 shadow-sm dark:bg-slate-800 dark:text-slate-400">${esc(text)}</p>`;
     // Okno pořadí: záložky Všichni / Přátelé (jako Kvíz dne), shrnutí, seznam, poznámka o jiné variantě (zavírá se křížkem v nadpisu okna,
@@ -92,12 +112,14 @@
         const toggle = (id, label) => `<button type="button" role="tab" data-mg-tab="${id}" aria-selected="${tab === id}" class="flex min-h-[2.5rem] flex-1 items-center justify-center rounded-xl px-2 text-[13px] font-black ${tab === id ? 'btn-3d bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`;
         let body;
         let other = 0;
+        // Varianta, ve které se pořadí ukazuje (moje): podle ní Váhy poznají Trefu
+        const variant = board && board.me ? board.me.variant : null;
         if (tab === 'friends') {
             if (friends === null || friends === undefined) body = note('Načítám přátele…');
             else if (!friends) body = note('Přátele se teď nepodařilo načíst.');
             else {
                 other = friends.other;
-                const list = friends.rows.length ? `<ol class="flex flex-col gap-0.5">${friends.rows.map(row => rowHtml(game, row, h)).join('')}</ol>` : '';
+                const list = friends.rows.length ? `<ol class="flex flex-col gap-0.5">${friends.rows.map(row => rowHtml(game, row, h, variant)).join('')}</ol>` : '';
                 if (!friends.friends) body = note('Zatím nemáš přátele. Najdeš je na záložce Soupeři: u Přátel klepni na plus.');
                 else if (!friends.rows.some(row => !row.me)) body = `${list}${note('Z přátel dnes ještě nikdo nehrál.')}`;
                 else body = list;
@@ -107,8 +129,8 @@
         else {
             other = board.other;
             const mine = board.me && board.me.rank && !board.top.some(row => row.me)
-                ? `<li aria-hidden="true" class="text-center text-sm font-black leading-none text-slate-400">⋯</li>${rowHtml(game, { ...(h && h.meRow ? h.meRow : {}), id: 'me', rank: board.me.rank, value: board.me.value, me: true }, h)}` : '';
-            body = board.top.length ? `<ol class="flex flex-col gap-0.5">${board.top.map(row => rowHtml(game, row, h)).join('')}${mine}</ol>` : note('Zatím nikdo nedohrál. Budeš první!');
+                ? `<li aria-hidden="true" class="text-center text-sm font-black leading-none text-slate-400">⋯</li>${rowHtml(game, { ...(h && h.meRow ? h.meRow : {}), id: 'me', rank: board.me.rank, value: board.me.value, me: true }, h, variant)}` : '';
+            body = board.top.length ? `<ol class="flex flex-col gap-0.5">${board.top.map(row => rowHtml(game, row, h, variant)).join('')}${mine}</ol>` : note('Zatím nikdo nedohrál. Budeš první!');
         }
         const head = board ? `${summary(game, board, { me: false }).join(' · ')}` : '';
         return `
