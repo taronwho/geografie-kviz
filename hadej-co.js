@@ -15,6 +15,8 @@
 
     const KEY = 'mudrlant.hadej-co';
     const DATA_URL = 'data/hadej-co.json';
+    // Obrázek hry (icons/topics/hadej-co.webp, docs/obrazky/84-hadej.md)
+    const ART = 'hadej-co';
 
     // --- Odpovědi: surová hodnota z dat → věta ---
     const YES = 'Ano.';
@@ -275,7 +277,7 @@
     )).map(entry => (entry[0] === 'x' ? ['x'] : [entry[0], entry[1]])) : []);
 
     const store = H.make({
-        key: KEY, dailyName: 'Hádej dne', levels: LEVELS, xp: XP, parseLog, bonusLabel: `za vyřešení do ${BONUS_POINTS} bodů`,
+        key: KEY, dailyName: 'hádanku dne', levels: LEVELS, xp: XP, parseLog, bonusLabel: `za vyřešení do ${BONUS_POINTS} bodů`,
         isBonus: (points) => points <= BONUS_POINTS
     });
     // Rozehraná hra zpět: stejná věc ze stejného semínka a kroky ze zápisu
@@ -296,7 +298,7 @@
         const done = replay(round, entry.log);
         return done.done ? { ...done, ms: entry.ms } : { ...done, done: true, won: entry.won, gaveUp: !entry.won, ms: entry.ms };
     };
-    const rankValue = (round) => H.rankValue(round.points, round.ms);
+    const rankValue = (round) => H.rankValue(round.points, round.ms, round.won);
     const rankVariant = (round) => round.item.q;
     const pointsText = (points) => H.plural(points, 'bod', 'body', 'bodů');
     const resultTitle = (round) => (!round.won ? 'Tentokrát nevyřešeno' : round.points <= 3 ? 'Mistrovská dedukce' : round.points <= BONUS_POINTS ? 'Skvělé pátrání' : 'Vyřešeno');
@@ -319,7 +321,7 @@
     };
 
     return {
-        KEY, DATA_URL, QUESTIONS, GENERAL, GENERAL_REQUIRED, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
+        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
         YES, NO, UNSURE, centuryText, decadeText, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound,
         practiceRound, questionsFor, canAsk, step, ask, guess, giveUp, replay, setTime, history, parseLog, resumeRound, doneRound,
         rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,

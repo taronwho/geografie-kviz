@@ -31,6 +31,22 @@
         return { ...entry, key, words: key.split(' ') };
     };
     const buildIndex = (entries) => entries.map(indexEntry);
+    // Levenshteinova vzdálenost se stropem: nad most vrátí most + 1 (rychlé odmítnutí vzdálených jmen)
+    const editDistance = (a, b, most = 2) => {
+        if (Math.abs(a.length - b.length) > most) return most + 1;
+        let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+        for (let i = 1; i <= a.length; i++) {
+            const row = [i];
+            let low = i;
+            for (let j = 1; j <= b.length; j++) {
+                row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                if (row[j] < low) low = row[j];
+            }
+            if (low > most) return most + 1;
+            prev = row;
+        }
+        return prev[b.length];
+    };
     const suggest = (index, text, limit = 6, skip = new Set()) => {
         const query = normalizeAnswer(text);
         if (!query) return [];
@@ -44,6 +60,15 @@
             else if (query.length >= 3 && entry.key.includes(query)) score = 3;
             if (score >= 0) scored.push({ entry, score });
         }
+        // Překlep (nic jiného nesedí): jméno nebo jeho začátek stejně dlouhý jako dotaz se liší nejvýš o jedno písmeno (od 8 znaků o dvě)
+        if (!scored.length && query.length >= 4) {
+            const most = query.length >= 8 ? 2 : 1;
+            for (const entry of index) {
+                if (skip.has(entry.q)) continue;
+                const near = Math.min(editDistance(query, entry.key, most), editDistance(query, entry.key.slice(0, query.length), most));
+                if (near <= most) scored.push({ entry, score: 4 + near });
+            }
+        }
         scored.sort((a, b) => a.score - b.score || (a.entry.rank || 0) - (b.entry.rank || 0) || a.entry.n.length - b.entry.n.length || a.entry.n.localeCompare(b.entry.n, 'cs'));
         return scored.slice(0, limit).map(item => item.entry);
     };
@@ -55,14 +80,16 @@
         return exact.length === 1 ? exact[0] : null;
     };
 
-    // --- Skóre pro pořadí dne: méně bodů (otázek a tipů) vyhrává, při shodě rychlejší čas ---
+    // --- Skóre pro pořadí dne: vyřešené před nevyřešeným (vzdaným), pak méně bodů (otázek a tipů), při shodě rychlejší čas ---
+    // value = (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy (body nejvýš 999, sekundy nejvýš 999), tedy 0 až 1 999 999
     const RANK_SECONDS_CAP = 999;
     const RANK_POINTS_MAX = 999;
-    const RANK_VALUE_MAX = RANK_POINTS_MAX * 1000 + RANK_SECONDS_CAP;
+    const RANK_UNSOLVED = 1000000;
+    const RANK_VALUE_MAX = RANK_UNSOLVED + RANK_POINTS_MAX * 1000 + RANK_SECONDS_CAP;
     const RANK_VARIANT_RE = /^Q[0-9]{1,10}$/;
     const seconds = (ms) => Math.min(RANK_SECONDS_CAP, Math.max(0, Math.round((Number(ms) || 0) / 1000)));
-    const rankValue = (points, ms) => Math.min(RANK_POINTS_MAX, Math.max(0, Math.floor(Number(points) || 0))) * 1000 + seconds(ms);
-    const decodeRankValue = (value) => ({ points: Math.floor(value / 1000), seconds: value % 1000 });
+    const rankValue = (points, ms, solved = true) => (solved ? 0 : RANK_UNSOLVED) + Math.min(RANK_POINTS_MAX, Math.max(0, Math.floor(Number(points) || 0))) * 1000 + seconds(ms);
+    const decodeRankValue = (value) => ({ solved: value < RANK_UNSOLVED, points: Math.floor((value % RANK_UNSOLVED) / 1000), seconds: value % 1000 });
 
     const count = (value, max = 1e7) => (Number.isFinite(value) && value > 0 ? Math.min(max, Math.floor(value)) : 0);
     const QID = /^Q\d{1,10}$/;
@@ -181,8 +208,8 @@
     const sideOf = (degrees) => SIDES[Math.round(((degrees % 360) + 360) % 360 / 45) % 8];
 
     return {
-        HISTORY_DAYS, DAY, LEVEL_IDS, ROTATION_FROM, RANK_SECONDS_CAP, RANK_POINTS_MAX, RANK_VALUE_MAX, RANK_VARIANT_RE, SIDES,
-        dayNumber, shiftDay, rotationIndex, num, word, plural, buildIndex, suggest, resolve, rankValue, decodeRankValue, seconds,
+        HISTORY_DAYS, DAY, LEVEL_IDS, ROTATION_FROM, RANK_SECONDS_CAP, RANK_POINTS_MAX, RANK_UNSOLVED, RANK_VALUE_MAX, RANK_VARIANT_RE, SIDES,
+        dayNumber, shiftDay, rotationIndex, num, word, plural, buildIndex, editDistance, suggest, resolve, rankValue, decodeRankValue, seconds,
         make, pickSeeded, practiceSeed, bearing, sideOf, shuffle
     };
 });

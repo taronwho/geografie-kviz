@@ -23,6 +23,12 @@ test('našeptávač: přesná shoda, začátek jména, začátek slova, část j
     assert.equal(H.resolve(index, 'NOVÝ ZÉLAND').q, 'Q1');
     assert.equal(H.resolve(index, 'Nov'), null);
     assert.deepEqual(H.suggest(index, ''), []);
+    // Překlep: když nic jiného nesedí, nabídne jméno o písmeno jinak (od 8 znaků o dvě)
+    assert.deepEqual(H.suggest(index, 'novi zel').map(e => e.q), ['Q1']);
+    assert.deepEqual(H.suggest(index, 'zelamd').map(e => e.q), ['Q3']);
+    assert.deepEqual(H.suggest(index, 'xyzw'), []);
+    assert.equal(H.editDistance('pariz', 'paris'), 1);
+    assert.equal(H.editDistance('abcdef', 'uvwxyz', 2), 3);
 });
 
 test('hodnota pro pořadí: body × 1000 + sekundy se stropem', () => {
@@ -30,6 +36,9 @@ test('hodnota pro pořadí: body × 1000 + sekundy se stropem', () => {
     assert.equal(H.rankValue(0, 1000), 1);
     assert.equal(H.rankValue(5, 5e6), 5999);
     assert.equal(H.rankValue(5000, 0), 999000);
+    assert.equal(H.rankValue(4, 12000, false), 1004012, 'nevyřešené je za všemi vyřešenými');
+    assert.equal(H.RANK_VALUE_MAX, 1999999);
+    assert.deepEqual(H.decodeRankValue(1004012), { solved: false, points: 4, seconds: 12 });
     assert.ok(H.RANK_VARIANT_RE.test('Q90') && !H.RANK_VARIANT_RE.test('x:1'));
 });
 

@@ -285,7 +285,8 @@ test('pořadí dne: body × 1000 + sekundy, varianta je věc dne', () => {
     round = Co.setTime(Co.guess(Co.ask(Co.ask(round, 'mapa'), 'zaco'), round.item.q), 61500);
     assert.equal(Co.rankValue(round), 2 * 1000 + 62);
     assert.match(Co.rankVariant(round), H.RANK_VARIANT_RE);
-    assert.deepEqual(H.decodeRankValue(2062), { points: 2, seconds: 62 });
+    assert.deepEqual(H.decodeRankValue(2062), { solved: true, points: 2, seconds: 62 });
+    assert.equal(Co.rankValue(Co.giveUp(Co.setTime(Co.ask(Co.dailyRound(data, FROM), 'mapa'), 3000))), 1001003);
 });
 
 test('řádek na záložce Dnes neprozradí okruh', () => {

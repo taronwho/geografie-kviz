@@ -14,6 +14,8 @@
 
     const KEY = 'mudrlant.hadej-kde';
     const DATA_URL = 'data/hadej-kde.json';
+    // Obrázek hry (icons/topics/hadej-kde.webp, docs/obrazky/84-hadej.md)
+    const ART = 'hadej-kde';
     const START_HINTS = 2;
     const DIRECTION_FROM = 3;
     const BONUS_GUESSES = 3;
@@ -260,7 +262,7 @@
     const parseLog = (list) => (Array.isArray(list) ? list.slice(0, 400).filter(entry => Array.isArray(entry) && ((entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) || entry[0] === 'x'))
         .map(entry => (entry[0] === 'x' ? ['x'] : ['g', entry[1]])) : []);
     const store = H.make({
-        key: KEY, dailyName: 'Hádej dne', levels: LEVELS, xp: XP, parseLog, bonusLabel: `za uhodnutí do ${BONUS_GUESSES} tipů`,
+        key: KEY, dailyName: 'hádanku dne', levels: LEVELS, xp: XP, parseLog, bonusLabel: `za uhodnutí do ${BONUS_GUESSES} tipů`,
         isBonus: (points) => points <= BONUS_GUESSES
     });
     const resumeRound = (state, data, today) => {
@@ -279,7 +281,7 @@
         const done = replay(round, entry.log, data);
         return done.done ? { ...done, ms: entry.ms } : { ...done, done: true, won: entry.won, gaveUp: !entry.won, ms: entry.ms };
     };
-    const rankValue = (round) => H.rankValue(round.points, round.ms);
+    const rankValue = (round) => H.rankValue(round.points, round.ms, round.won);
     const rankVariant = (round) => round.item.q;
     const guessesText = (n) => H.plural(n, 'tip', 'tipy', 'tipů');
     const resultTitle = (round) => (!round.won ? 'Tentokrát nenalezeno' : round.points === 1 ? 'Trefa na první pokus' : round.points <= BONUS_GUESSES ? 'Skvělý cestovatelský čich' : 'Nalezeno');
@@ -301,7 +303,7 @@
     };
 
     return {
-        KEY, DATA_URL, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
+        KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
         amount, kmText, roundKm, typeWord, hintsFor, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, practiceRound, feedback,
         step, guess, giveUp, replay, setTime, shownHints, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store

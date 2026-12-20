@@ -1,0 +1,391 @@
+// Hádej, co jsem (logika hadej-co.js): obrazovky úvod, hra a výsledek. Mudrlant je detektiv s lupou (scéna icons/hadej/detektiv.webp
+// v úvodu). Ve hře nahoře karta s poslední odpovědí (při nové odpovědi se otočí a přejede ji lupa), pod ní zápis stop (otázky
+// s odpověďmi, nejnovější nahoře, i špatné tipy), dole nabídka otázek jako krátké štítky (plné znění je v popisku) a řádek s tipem
+// a našeptávačem. Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
+// Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Při „omezit pohyb“ bez animací. Čisté HTML nahoře (testy v Node:
+// tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej). Popis: docs/sovicka/66-hadej.md.
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(isNode ? require('./hadej-co.js') : root.MudrlantHadejCo, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej);
+    if (isNode) module.exports = api;
+    else root.MudrlantHadejCoUi = api;
+})(typeof self !== 'undefined' ? self : this, (Co, U, H) => {
+    'use strict';
+    const { esc } = U;
+    const ID = 'hadej-co';
+
+    // Krátké štítky otázek do nabídky (plné znění je v popisku a v zápisu stop)
+    const SHORT = {
+        zaco: 'Co jsi zač?', clovek: 'Člověk?', zvire: 'Zvíře?', mapa: 'Místo na mapě?', stavba: 'Stavba?', dilo: 'Film, kniha, obraz?',
+        jidlo: 'Jídlo, pití?', dnes: 'Ještě dnes?', stari: 'Před rokem 1900?', evropa: 'Z Evropy?', pismeno: 'První písmeno', slova: 'Počet slov',
+        zena: 'Žena?', odkud: 'Kontinent původu', rodiste: 'Stát rodiště', stoleti: 'Století narození', nobel: 'Nobelova cena?',
+        oscar: 'Oscar za výkon?', sport: 'Sport', rad: 'Řád', celed: 'Čeleď', velky: 'Větší než člověk?', ohrozeny: 'Ohrožený?',
+        kontinent: 'Kontinent', stat: 'Stát', more: 'U moře?', obyv10: 'Přes 10 milionů lidí?', vetsiCesko: 'Větší než Česko?',
+        hlavniPismeno: 'Hlavní město na písmeno', jazyk: 'Úřední jazyk', hlavni: 'Hlavní město?', milion: 'Přes milion lidí?',
+        vyska4: 'Přes 4 000 m?', hloubka: 'Hlubší než 100 m?', mesto: 'Město', vyska100: 'Přes 100 m?', desetileti: 'Desetiletí',
+        zeme: 'Země původu', delka: 'Přes dvě hodiny?', oscarFilm: 'Oscar za film?', stoletiDila: 'Století', jazykDila: 'Původní jazyk',
+        sbirka: 'Kde k vidění', technika: 'Technika', mleko: 'Mléko', skupenstvi: 'Skupenství', kov: 'Kov?', z20: 'Protonové číslo nad 20?',
+        znacka: 'Značka na písmeno'
+    };
+    const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
+    // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
+    const toneOf = (answer) => (/^Ano\b/.test(answer) ? 'yes' : /^Ne\b/.test(answer) ? 'no' : 'word');
+    const TONE_ICON = { yes: 'check', no: 'x', word: 'message-circle', miss: 'x' };
+
+    const GAME = {
+        id: ID, title: 'Hádej, co jsem', lead: 'Mudrlant si myslí věc. Ptej se a uhodni ji.', art: Co.ART, hero: 'detektiv', heroClass: 'hadej-hero-co',
+        loadingArt: 'spis', guessIcon: 'search', levels: Co.LEVELS, xp: Co.XP, unit: (n) => Co.pointsText(n),
+        dailyNote: 'Věc dne z celého světa', levelNotes: { easy: 'slavné věci', medium: 'známé věci', hard: 'méně známé' },
+        rules: [
+            ['message-circle-question', 'Ptej se z nabídky. Každá otázka stojí bod, špatný tip taky.'],
+            ['search', 'Co jsi zač? prozradí druh věci a odemkne otázky k němu.'],
+            ['trophy', `Méně bodů vyhrává, při shodě rychlejší čas. Do ${Co.BONUS_POINTS} bodů XP navíc.`]
+        ]
+    };
+
+    // --- HTML ---
+    const counterHtml = (round) => `<i data-lucide="search" class="h-4 w-4"></i><b data-hadej-points>${round.points}</b>`;
+    const kindLine = (round) => (round.revealed
+        ? `<p data-hadej-kind class="hadej-kind text-[12.5px] font-bold leading-tight text-gold-800 dark:text-gold-200">Jsem ${esc(Co.KINDS[round.item.kind].label)}</p>`
+        : '<p class="text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">Okruh je tajný</p>');
+    // Karta s poslední odpovědí (otázka, odpověď; po špatném tipu tip a Ne)
+    const lastCardHtml = (round, list, { fresh = false } = {}) => {
+        const last = list[list.length - 1];
+        let body;
+        let tone = 'start';
+        if (!last) body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Mudrlant si myslí něco z celého světa.</p><p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Ptej se, nebo rovnou tipni.</p>`;
+        else if (last.type === 'g') {
+            tone = last.right ? 'yes' : 'miss';
+            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p><p class="text-[17px] font-black leading-tight ${last.right ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-700 dark:text-rose-300'}">${last.right ? 'Ano, to jsem já!' : 'Ne, to nejsem.'}</p>`;
+        } else if (last.type === 'q') {
+            tone = toneOf(last.answer);
+            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(last.question)}</p><p class="wrap-anywhere text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">${esc(last.answer)}</p>`;
+        } else body = '<p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Spis je uzavřený.</p>';
+        return `<div data-hadej-last aria-live="polite" class="hadej-note hadej-tone-${tone}${fresh ? ' hadej-flip' : ''} relative flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-2">
+            <img src="${U.ICONS}lupa.webp" alt="" class="hadej-lupa${fresh ? ' hadej-sweep' : ''} h-11 w-auto shrink-0" draggable="false">
+            <div class="min-w-0 flex-1">${body}</div>
+        </div>`;
+    };
+    // Zápis stop: nejnovější nahoře, poslední položka s animací příchodu
+    const clueHtml = (entry, fresh) => {
+        if (entry.type === 'g') {
+            return `<li class="hadej-clue hadej-tone-${entry.right ? 'yes' : 'miss'}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${entry.right ? 'check' : 'x'}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>Tip</small><b>${esc(entry.name)}</b></span></li>`;
+        }
+        if (entry.type === 'q') {
+            const tone = toneOf(entry.answer);
+            return `<li class="hadej-clue hadej-tone-${tone}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${TONE_ICON[tone]}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>${esc(entry.question)}</small><b>${esc(entry.answer)}</b></span></li>`;
+        }
+        return '';
+    };
+    const cluesHtml = (list, { fresh = false, label = 'Stopy' } = {}) => {
+        const shown = list.filter(entry => entry.type !== 'x');
+        if (!shown.length) return `<div data-hadej-clues class="hadej-clues hadej-clues-empty flex min-h-0 flex-1 items-center justify-center rounded-2xl px-4 text-center text-[12.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400"><p>Odpovědi se tu budou skládat jako stopy v detektivním spisu.</p></div>`;
+        return `<ol data-hadej-clues aria-label="${esc(label)}" class="hadej-clues flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto rounded-2xl p-1.5">${shown.map((entry, index) => clueHtml(entry, fresh && index === shown.length - 1)).reverse().join('')}</ol>`;
+    };
+    // Nabídka otázek: Co jsi zač? zlatě, po odhalení nejdřív otázky k druhu (nově odemčené s příchodem po krocích)
+    const questionsHtml = (round, { unlocked = false } = {}) => {
+        const open = Co.questionsFor(round).filter(q => !q.asked);
+        const ordered = [...open.filter(q => q.kind), ...open.filter(q => !q.kind && q.id !== 'zaco')];
+        const zaco = open.find(q => q.id === 'zaco');
+        let step = 0;
+        const chip = (q) => {
+            const delay = unlocked && q.kind ? ` hadej-chip-in hadej-d${Math.min(9, step++)}` : '';
+            return `<button type="button" data-action="hadej-co-ask" data-q="${q.id}" aria-label="${esc(q.text)}" title="${esc(q.text)}" class="hadej-chip${q.kind ? ' hadej-chip-kind' : ''}${delay}">${esc(shortOf(q.id))}</button>`;
+        };
+        return `<div data-hadej-questions role="group" aria-label="Otázky pro Mudrlanta" class="hadej-questions flex shrink-0 flex-wrap gap-1.5 overflow-y-auto">
+            ${zaco ? `<button type="button" data-action="hadej-co-ask" data-q="zaco" aria-label="Co jsi zač? Prozradí druh věci a odemkne otázky k němu" class="hadej-chip hadej-chip-zaco"><i data-lucide="search" class="h-3.5 w-3.5"></i> Co jsi zač?</button>` : ''}
+            ${ordered.map(chip).join('')}
+            ${!ordered.length && !zaco ? '<p class="text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Otázky došly. Teď už jen tipnout.</p>' : ''}
+        </div>`;
+    };
+    const playHtml = (round, list, ui) => `
+        <div data-hadej="play" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
+            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Body: ${Co.pointsText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: kindLine(round) })}
+            ${lastCardHtml(round, list, { fresh: ui.fresh })}
+            ${cluesHtml(list, { fresh: ui.fresh })}
+            ${questionsHtml(round, { unlocked: ui.unlocked })}
+            <p data-hadej-msg aria-live="polite" class="min-h-[1rem] shrink-0 text-center text-[12px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(ui.msg || '')}</p>
+            ${U.guessBarHtml(GAME, ui, { placeholder: 'Tipni si, co jsem', label: 'Tvůj tip: co si Mudrlant myslí' })}
+        </div>`;
+
+    // Výsledek: uzavřený spis s fotkou a razítkem
+    const caseHtml = (round, ui) => {
+        const won = round.won;
+        return `<div data-hadej-case class="hadej-case relative flex shrink-0 items-center gap-3 rounded-2xl p-2.5 pr-3">
+            <div data-hadej-photo-box class="hadej-polaroid relative shrink-0">
+                <img src="${U.ICONS}spis.webp" alt="" class="hadej-polaroid-art" draggable="false">
+                ${U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 330, alt: round.item.n })}
+            </div>
+            <div class="relative min-w-0 flex-1">
+                <p class="text-[11px] font-black uppercase tracking-wider text-gold-900/70">Spis uzavřen</p>
+                <h3 data-hadej-answer class="wrap-anywhere text-xl font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
+                <p class="text-[12.5px] font-bold leading-tight text-gold-900">${esc(Co.KINDS[round.item.kind].label)}</p>
+                <span class="hadej-stamp ${won ? 'hadej-stamp-ok' : 'hadej-stamp-no'}${ui.celebrate ? ' hadej-stamp-in' : ''}" aria-hidden="true">${won ? 'Vyřešeno' : 'Nevyřešeno'}</span>
+            </div>
+            <div class="vahy-sparks hadej-sparks" data-hadej-sparks></div>
+        </div>`;
+    };
+    const timeText = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`; };
+    const verdictHtml = (round, ui) => {
+        const good = round.won && round.points <= Co.BONUS_POINTS;
+        const art = !round.won ? 'sova-premysleni' : round.points <= 3 ? 'sova-vitez' : 'sova-radost';
+        const streak = round.mode === 'daily' && !round.archive && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
+        const facts = round.won ? `Otázky: ${round.questions} · špatné tipy: ${round.wrong} · ${timeText(round.ms)}` : `Otázky: ${round.questions} · tipy: ${round.wrong}`;
+        return `<div data-verdict tabindex="-1" class="sort-pop flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-1.5 outline-none ${good ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/30' : 'border-gold-200 bg-gold-50 dark:border-gold-800 dark:bg-gold-900/30'}">
+            ${ui.uiArt(art, 'h-11 w-11 -my-1')}
+            <div class="min-w-0 flex-1">
+                <p class="font-black leading-tight ${good ? 'text-emerald-800 dark:text-emerald-200' : 'text-gold-900 dark:text-gold-100'}">${esc(Co.resultTitle(round))}${round.won ? ` <span class="text-[13px]">· ${esc(Co.pointsText(round.points))}${esc(streak)}</span>` : ''}</p>
+                <p class="text-[12px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(facts)}</p>
+                ${ui.xpHtml || ''}
+            </div>
+        </div>`;
+    };
+    const doneHtml = (round, list, ui) => `
+        <div data-hadej="done" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
+            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Body: ${Co.pointsText(round.points)}` })}
+            ${caseHtml(round, ui)}
+            ${verdictHtml(round, ui)}
+            ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
+            ${cluesHtml(list, { label: 'Zápis hádanky' })}
+            <div class="flex shrink-0 gap-2">
+                ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
+                    : `<button type="button" data-action="${ID}-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="search" class="h-5 w-5"></i> Výběr</button>`}
+                <button type="button" data-action="${ID}-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="shuffle" class="h-5 w-5"></i> ${round.mode === 'daily' ? 'Hrát volně' : 'Další hádanka'}</button>
+            </div>
+        </div>`;
+
+    // --- Ovladač (prohlížeč) ---
+    // deps: appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, uiArt, readJson, writeJson,
+    // getDayKey, xpLine, isLoading, awardXp(xp) → xp, style, card, cardTitle, sound, rank (minigame-rank.js), archive (dnes-archiv),
+    // loadData(url) → Promise s JSON, core (MudrlantCore: commonsPhotoUrl, commonsFileUrl), reducedMotion
+    const createController = (deps) => {
+        let view = null; // 'intro' | 'loading' | 'play' | 'done' | 'error'
+        let round = null;
+        let data = null;
+        let token = 0;
+        let fromHome = false;
+        let startedAt = 0;
+        let msg = '';
+        let msgTimer = 0;
+        let confirm = false;
+        let confirmTimer = 0;
+        let xpHtml = '';
+        let celebrate = false;
+        let guessUi = null;
+        const calm = () => U.calmOf(deps);
+        const load = () => Co.parse(deps.readJson(Co.KEY));
+        const save = (state) => deps.writeJson(Co.KEY, state);
+        const today = () => deps.getDayKey();
+        const loadData = U.dataLoader(() => deps.loadData(Co.DATA_URL), Co.prepare);
+        const sound = (name) => { if (deps.sound) deps.sound.play(name); };
+        const q = (sel) => deps.appContent.querySelector(sel);
+        const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip(ID, round.day, { archive: Boolean(round.archive) }) : '');
+        const ui = (extra = {}) => {
+            const state = load();
+            return {
+                uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, day: today(), core: deps.core,
+                streak: Co.dailyStreak(state, today()), xpLeft: Co.xpLeftToday(state, today()), archive: Boolean(deps.archive && deps.archive.has(ID)),
+                rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, ...extra
+            };
+        };
+        const history = () => (round && data ? Co.history(round, data) : []);
+
+        // Čas hry: běží jen na obrazovce hry při viditelné stránce
+        const keep = () => { if (round && !round.done && !round.archive) save(Co.savePlay(load(), round)); };
+        const pauseClock = () => { if (startedAt && round && !round.done) { round = Co.setTime(round, round.ms + (Date.now() - startedAt)); keep(); } startedAt = 0; };
+        const runClock = () => { if (!startedAt && round && !round.done && view === 'play') startedAt = Date.now(); };
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else runClock(); });
+
+        const paint = (html, { focus = null, top = true } = {}) => {
+            deps.setScreen(ID);
+            if (deps.closePlaceInfo) deps.closePlaceInfo();
+            deps.appContent.innerHTML = html;
+            deps.renderIcons(deps.appContent);
+            if (top) deps.appContent.scrollTo(0, 0);
+            deps.updateControlsUI();
+            const wrap = deps.appContent.firstElementChild;
+            if (!wrap) return;
+            guessUi = null;
+            if (view === 'play') {
+                guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
+                    getIndex: () => (data ? data.index : []),
+                    skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),
+                    onGuess: (qid) => guessNow(qid),
+                    onReject: (text) => note(text),
+                    calm
+                });
+            }
+            if (view === 'done') {
+                U.wirePhotos(wrap);
+                const verdict = wrap.querySelector('[data-verdict]');
+                if (verdict) verdict.focus({ preventScroll: true });
+                if (round && round.mode === 'daily' && deps.rank) deps.rank.sync(ID, round.day, { value: Co.rankValue(round), variant: Co.rankVariant(round) }, { archive: Boolean(round.archive) });
+            }
+            if (focus) { const el = wrap.querySelector(focus); if (el) el.focus({ preventScroll: true }); }
+        };
+        const render = (options = {}, extra = {}) => {
+            if (view !== 'play') pauseClock();
+            if (view === 'intro') paint(U.introHtml(GAME, load(), ui()), options);
+            else if (view === 'loading') paint(U.loadingHtml(GAME, ui(), 'Zakládám spis'), options);
+            else if (view === 'error') paint(U.errorHtml(GAME, ui()), options);
+            else if (view === 'done' && round) paint(doneHtml(round, history(), ui(extra)), options);
+            else if (round) { paint(playHtml(round, history(), ui(extra)), { top: false, ...options }); runClock(); }
+        };
+        const note = (text) => {
+            msg = text;
+            const el = q('[data-hadej-msg]');
+            if (el) el.textContent = text;
+            if (msgTimer) clearTimeout(msgTimer);
+            msgTimer = text ? setTimeout(() => { msg = ''; const again = q('[data-hadej-msg]'); if (again) again.textContent = ''; }, 2800) : 0;
+        };
+
+        const open = () => { pauseClock(); fromHome = false; view = 'intro'; round = null; render(); };
+        const leave = () => { pauseClock(); token++; fromHome = false; view = null; round = null; confirm = false; deps.renderHome(); };
+        const back = () => {
+            if (round && round.archive && view !== 'intro') { const day = round.day; leave(); if (deps.archive) deps.archive.back(day); return; }
+            if (view === 'intro' || view === null || fromHome) leave(); else open();
+        };
+        const begin = (made) => {
+            round = made;
+            msg = '';
+            confirm = false;
+            xpHtml = '';
+            celebrate = false;
+            view = round.done ? 'done' : 'play';
+            render();
+            if (view === 'play' && !round.log.length) sound('stamp');
+        };
+        // archiveDay = minulý den z archivu: stejná věc jako ten den, vždy od začátku, nic se neukládá
+        const startDaily = async (archiveDay = '') => {
+            const day = archiveDay || today();
+            const mine = ++token;
+            view = 'loading';
+            render();
+            try {
+                data = await loadData();
+                if (mine !== token) return;
+                const made = Co.dailyRound(data, day);
+                if (!made) throw new Error('Hádanku dne nejde sestavit');
+                if (archiveDay) { begin({ ...made, archive: true }); return; }
+                const state = load();
+                const done = Co.dailyDone(state, day);
+                const shown = done ? Co.doneRound(done, data, day) : null;
+                if (done && shown) begin(shown);
+                else begin(Co.resumeRound(state, data, day) || made);
+            } catch (error) {
+                if (mine !== token) return;
+                view = 'error';
+                render();
+            }
+        };
+        const startPractice = async (resume = false) => {
+            fromHome = false;
+            const mine = ++token;
+            view = 'loading';
+            render();
+            try {
+                data = await loadData();
+                if (mine !== token) return;
+                const state = load();
+                const made = (resume && state.play && state.play.mode === 'practice' ? Co.resumeRound(state, data, today()) : null)
+                    || Co.practiceRound(data, state.last.level, H.practiceSeed(), state.recent);
+                if (!made) throw new Error('Hádanku nejde sestavit');
+                begin(made);
+                keep();
+            } catch (error) {
+                if (mine !== token) return;
+                view = 'error';
+                render();
+            }
+        };
+
+        // Konec hry: zápis, XP (archiv jen do archivu), výsledek s razítkem
+        const finishNow = () => {
+            pauseClock();
+            const archived = round.archive;
+            const outcome = archived ? null : Co.finish(deps.readJson(Co.KEY), round, today());
+            if (outcome) save(outcome.state);
+            const bonus = round.won && round.points <= Co.BONUS_POINTS;
+            const xp = archived
+                ? (deps.archive ? deps.archive.finish(ID, round.day, { base: round.won ? Co.XP.daily + (bonus ? Co.XP.bonus : 0) : Co.XP.giveUp, note: round.won ? `${Co.resultTitle(round)} · ${Co.pointsText(round.points)}` : 'Nevyřešeno', ok: round.won }) : { total: 0, parts: [], note: '' })
+                : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
+            xpHtml = U.xpHtmlOf(deps, xp);
+            celebrate = !calm();
+            view = 'done';
+            render();
+            sound(round.won ? (round.points <= 3 ? 'record' : 'correct') : 'wrong');
+            if (round.won && round.points <= Co.BONUS_POINTS) U.sparks(q('[data-hadej-sparks]'), calm());
+            celebrate = false;
+        };
+        const ask = (id) => {
+            if (!round || round.done || view !== 'play' || !Co.canAsk(round, id)) return;
+            const wasRevealed = round.revealed;
+            round = Co.ask(round, id);
+            keep();
+            confirm = false;
+            msg = '';
+            render({ focus: null }, { fresh: !calm(), unlocked: id === 'zaco' && !wasRevealed && !calm() });
+            sound(id === 'zaco' ? 'stamp' : 'correct');
+            const counter = q('[data-hadej-counter]');
+            if (counter && !calm()) { counter.classList.remove('hadej-bump'); void counter.offsetWidth; counter.classList.add('hadej-bump'); }
+        };
+        const guessNow = (qid) => {
+            if (!round || round.done || view !== 'play') return;
+            const before = round.points;
+            round = Co.guess(round, qid);
+            if (round.done) { finishNow(); return; }
+            keep();
+            confirm = false;
+            msg = '';
+            render({ focus: '[data-hadej-input]' }, { fresh: !calm() });
+            sound('wrong');
+            if (round.points > before && !calm()) {
+                const card = q('[data-hadej-last]');
+                if (card) card.classList.add('hadej-shake');
+            }
+        };
+        const giveUpNow = () => {
+            if (!round || round.done || view !== 'play') return;
+            if (!confirm) {
+                confirm = true;
+                render({ focus: `[data-action="${ID}-giveup"]` });
+                if (confirmTimer) clearTimeout(confirmTimer);
+                confirmTimer = setTimeout(() => { if (confirm && view === 'play') { confirm = false; render({ focus: null }); } }, 3500);
+                return;
+            }
+            confirm = false;
+            round = Co.giveUp(round);
+            finishNow();
+        };
+
+        const actions = {
+            [`${ID}-open`]: () => { if (!deps.isLoading || !deps.isLoading()) open(); },
+            [`${ID}-intro`]: () => open(),
+            [`${ID}-daily`]: () => startDaily(),
+            // Řádek na záložce Dnes: rovnou hádanka dne (nebo výsledek), Zpět vede zpátky na Dnes
+            [`${ID}-today`]: () => { if (deps.isLoading && deps.isLoading()) return; fromHome = true; startDaily(); },
+            [`${ID}-start`]: () => startPractice(false),
+            [`${ID}-resume`]: () => startPractice(true),
+            [`${ID}-level`]: (button) => {
+                if (!Co.LEVELS[button.dataset.level]) return;
+                const state = load();
+                save({ ...state, last: { ...state.last, level: button.dataset.level } });
+                render({ focus: `[data-level="${button.dataset.level}"]`, top: false });
+            },
+            [`${ID}-ask`]: (button) => ask(button.dataset.q),
+            [`${ID}-giveup`]: () => giveUpNow()
+        };
+        return {
+            actions, open, leave, back,
+            today: () => ({ ...Co.homeView(load(), today()), action: `${ID}-today` }),
+            startArchive: (day) => { if (deps.isLoading && deps.isLoading()) return; pauseClock(); fromHome = false; startDaily(day); },
+            isPlaying: () => deps.getScreen() === ID && (view === 'play' || view === 'loading'),
+            place: () => ({ icon: 'search', art: Co.ART, text: round && view !== 'intro' && round.archive && deps.archive ? deps.archive.label(round.day) : 'Hádej, co jsem' }),
+            games: () => load().games,
+            // Jen pro testy
+            debug: () => ({ view, round, data, guess: guessUi ? guessUi.debug() : null })
+        };
+    };
+
+    return { GAME, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
+});

@@ -1,0 +1,262 @@
+// Hádej: společné části obrazovek her Hádej, co jsem (hadej-co-ui.js) a Hádej, kde jsem (hadej-kde-ui.js). Úvod s hrou dne a volnou
+// hrou (scéna s Mudrlantem v roli nahoře jako stánek ve Vahách), řádek s tipem a našeptávačem (seznam nad polem, šipky a Enter, klepnutí
+// vyplní pole, Tipnout pošle), fotka věci z Commons s náhradou při chybě, počítadlo a zlaté jiskry při skvělém výsledku.
+// Jen HTML a malé pomocníky bez stavu hry; ovladače her jsou v hadej-co-ui.js a hadej-kde-ui.js. Vzhled: src/input.css (oddíl Hádej).
+// Testy v Node: tests/hadej-ui.test.js. Popis: docs/sovicka/66-hadej.md, obrázky docs/obrazky/84-hadej.md.
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(isNode ? require('./hadej.js') : root.MudrlantHadej);
+    if (isNode) module.exports = api;
+    else root.MudrlantHadejUi = api;
+})(typeof self !== 'undefined' ? self : this, (H) => {
+    'use strict';
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const ICONS = 'icons/hadej/';
+    const SUGGEST_LIMIT = 6;
+    const calmOf = (deps) => Boolean(deps && deps.reducedMotion ? deps.reducedMotion() : (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
+    const dayLabel = (day) => `${Number(day.slice(8, 10))}. ${Number(day.slice(5, 7))}.`;
+
+    // --- Úvod ---
+    // game: { id (hadej-co), title, lead, art, hero (obrázek scény), heroClass, dailyNote, rules: [[ikona, text]], unit(n) },
+    // state z hadej.js make (parse), ui: { uiArt, style, card, cardTitle, day, archive, doneText, playing }
+    const introHtml = (game, state, ui) => {
+        const done = state.daily[ui.day] || null;
+        const playing = state.play && state.play.mode === 'daily' && state.play.day === ui.day && !done;
+        const practice = state.play && state.play.mode === 'practice' ? state.play : null;
+        const streak = ui.streak || 0;
+        const level = state.last.level;
+        const left = ui.xpLeft;
+        return `
+        <div data-hadej="intro" data-hadej-game="${game.id}" class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 short:gap-2 dark:bg-slate-900">
+            <div class="flex items-center gap-3">
+                ${ui.uiArt(game.art, 'h-12 w-12 -my-1')}
+                <div class="min-w-0">
+                    <h1 class="text-2xl font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${esc(game.title)}</h1>
+                    <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(game.lead)}</p>
+                </div>
+            </div>
+            <section class="${ui.card} shrink-0 overflow-hidden p-3" aria-labelledby="${game.id}-daily-title">
+                <img src="${ICONS}${game.hero}.webp" alt="" class="hadej-hero ${game.heroClass || ''}" draggable="false">
+                <div class="flex items-center gap-3">
+                    <div class="min-w-0 flex-1">
+                        <h2 id="${game.id}-daily-title" class="${ui.cardTitle}"><i data-lucide="calendar-days" class="h-4 w-4 ${ui.style.text}"></i> Hádanka dne${streak > 1 ? ` <span class="rounded-md bg-gold-100 px-1.5 py-0.5 text-[10px] text-gold-800 dark:bg-gold-900/50 dark:text-gold-200">série ${streak}</span>` : ''}</h2>
+                        <p class="mt-0.5 text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(done ? (done.won ? `Vyřešeno · ${game.unit(done.points)}` : 'Tentokrát nevyřešeno') : game.dailyNote)}</p>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done ? `${Math.max(1, Math.round(done.ms / 1000))} s · stejné pro všechny` : 'Stejná hádanka pro všechny · méně je lépe'}</p>
+                        ${ui.archive ? `<button type="button" data-action="archiv-open" data-archiv-game="${game.id}" class="-mb-1.5 -ml-1 mt-0.5 flex min-h-[2rem] items-center gap-1 rounded-lg px-1 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>` : ''}
+                    </div>
+                    <button type="button" data-action="${game.id}-daily" class="${done ? 'btn-3d-light bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100' : `btn-3d text-white ${ui.style.button}`} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
+                        <i data-lucide="${done ? 'check' : 'play'}" class="h-4 w-4"></i> ${done ? 'Ukázat' : playing ? 'Pokračovat' : 'Hrát'}
+                    </button>
+                </div>
+            </section>
+            <section class="${ui.card} flex shrink-0 flex-col gap-2 p-3 short:gap-1.5 short:py-2.5" aria-labelledby="${game.id}-free-title">
+                <h2 id="${game.id}-free-title" class="${ui.cardTitle}"><i data-lucide="shuffle" class="h-4 w-4 ${ui.style.text}"></i> Volná hra</h2>
+                <div role="group" aria-label="Obtížnost" class="grid grid-cols-3 gap-1.5">
+                    ${H.LEVEL_IDS.map(id => `<button type="button" data-action="${game.id}-level" data-level="${id}" aria-pressed="${level === id}" class="flex min-h-[2.75rem] flex-col items-center justify-center rounded-xl border-2 px-1 py-1 text-center ${level === id ? ui.style.on : 'border-slate-200 bg-white text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200'}"><span class="text-sm font-black leading-tight">${esc(game.levels[id].title)}</span><span class="text-[11px] font-semibold leading-tight opacity-80">${esc(game.levelNotes[id])}</span></button>`).join('')}
+                </div>
+                <div class="flex gap-2">
+                    ${practice ? `<button type="button" data-action="${game.id}-resume" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-3 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="undo-2" class="h-5 w-5"></i> Rozehraná</button>` : ''}
+                    <button type="button" data-action="${game.id}-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="play" class="h-5 w-5"></i> Hrát</button>
+                </div>
+            </section>
+            <section class="${ui.card} shrink-0 p-3 short:py-2" aria-label="Jak se hraje">
+                <ul class="flex flex-col gap-1.5 short:gap-1">${game.rules.map(([icon, text]) => `<li class="flex items-start gap-2 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><i data-lucide="${icon}" class="mt-px h-4 w-4 shrink-0 ${ui.style.text}"></i><span>${esc(text)}</span></li>`).join('')}</ul>
+            </section>
+            <p class="text-center text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${left > 0 ? `Hádanka dne ${game.xp.daily} XP, za skvělý výsledek +${game.xp.bonus} XP · volná hra dnes ještě až ${left} XP` : `Dnešní strop ${game.xp.cap} XP za volnou hru je vyčerpaný, hádanka dne XP dá.`}</p>
+        </div>`;
+    };
+    const loadingHtml = (game, ui, text) => `
+        <div data-hadej="loading" data-hadej-game="${game.id}" class="flex min-h-full w-full flex-col items-center justify-center gap-3 bg-slate-50 p-6 dark:bg-slate-900">
+            <img src="${ICONS}${game.loadingArt}.webp" alt="" class="bob h-24 w-auto" draggable="false">
+            <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">${esc(text)}</p>
+        </div>`;
+    const errorHtml = (game, ui) => `
+        <div data-hadej="error" data-hadej-game="${game.id}" class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
+            <i data-lucide="wifi-off" class="mb-2 h-14 w-14 text-slate-300 dark:text-slate-600"></i>
+            <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200">Hádanku se nepodařilo připravit</h2>
+            <p class="mb-3 text-slate-500 dark:text-slate-400">Zkontroluj připojení k internetu a zkus to znovu.</p>
+            <button type="button" data-action="${game.id}-intro" class="btn-3d rounded-2xl px-6 py-3 font-bold text-white ${ui.style.button}">Zpět na výběr</button>
+        </div>`;
+
+    // Hlavička hry: název, štítek režimu (hra dne, archiv, obtížnost), počítadlo bodů a Vzdát
+    const headHtml = (game, round, { counter, counterLabel, giveUp = false, confirm = false, extra = '' }) => {
+        const tag = round.archive ? `<span data-archiv-day class="text-[12px] font-bold text-sky-700 dark:text-sky-300">archiv ${dayLabel(round.day)}</span>`
+            : round.mode === 'daily' ? '<span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">hádanka dne</span>'
+                : `<span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${esc(game.levels[round.level].title)}</span>`;
+        return `
+        <div class="flex shrink-0 items-center gap-2">
+            <div class="min-w-0 flex-1">
+                <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${esc(game.title)} ${tag}</h2>
+                ${extra}
+            </div>
+            <span data-hadej-counter aria-label="${esc(counterLabel)}" class="hadej-counter flex h-9 shrink-0 items-center gap-1 rounded-full bg-gold-100 px-2.5 text-[15px] font-black text-gold-900 ring-1 ring-gold-300 dark:bg-gold-900/50 dark:text-gold-100 dark:ring-gold-700">${counter}</span>
+            ${giveUp ? `<button type="button" data-action="${game.id}-giveup" aria-label="${confirm ? 'Opravdu vzdát? Klepni znovu' : 'Vzdát hádanku'}" class="flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-bold ${confirm ? 'bg-rose-600 text-white' : 'text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600'}"><i data-lucide="flag" class="h-4 w-4"></i> ${confirm ? 'Opravdu?' : 'Vzdát'}</button>` : ''}
+        </div>`;
+    };
+
+    // --- Tip s našeptávačem ---
+    const guessBarHtml = (game, ui, { placeholder, label }) => `
+        <form data-hadej-form class="hadej-guess relative flex shrink-0 gap-2" autocomplete="off" novalidate>
+            <ul data-hadej-suggest id="${game.id}-list" role="listbox" aria-label="Návrhy" class="hadej-suggest hidden"></ul>
+            <label class="sr-only" for="${game.id}-input">${esc(label)}</label>
+            <input id="${game.id}-input" data-hadej-input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${game.id}-list" placeholder="${esc(placeholder)}"
+                class="min-h-[3rem] min-w-0 flex-1 rounded-2xl border-2 border-slate-200 bg-white px-3 text-[16px] font-bold text-slate-800 placeholder:font-semibold placeholder:text-slate-400 focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+            <button type="submit" data-hadej-submit class="btn-3d flex min-h-[3rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="${game.guessIcon}" class="h-5 w-5"></i> Tipnout</button>
+        </form>`;
+    const suggestItemsHtml = (list, active) => list.map((entry, index) => `<li id="hadej-opt-${index}" role="option" aria-selected="${index === active}" data-q="${esc(entry.q)}" class="hadej-option${index === active ? ' hadej-option-on' : ''}"><b>${esc(entry.n)}</b>${entry.label ? `<span>${esc(entry.label)}</span>` : ''}</li>`).join('');
+
+    // Řádek s tipem v prohlížeči: getIndex() → index našeptávače, skip() → Set už tipnutých q, onGuess(q), onReject(text)
+    const attachGuess = (form, { getIndex, skip, onGuess, onReject, calm }) => {
+        if (!form) return { focus: () => {}, clear: () => {} };
+        const input = form.querySelector('[data-hadej-input]');
+        const list = form.querySelector('[data-hadej-suggest]');
+        let items = [];
+        let active = -1;
+        let picked = null;
+        const close = () => {
+            items = [];
+            active = -1;
+            list.innerHTML = '';
+            list.classList.add('hidden');
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+        };
+        const draw = () => {
+            if (!items.length) { close(); return; }
+            list.innerHTML = suggestItemsHtml(items, active);
+            list.classList.remove('hidden');
+            input.setAttribute('aria-expanded', 'true');
+            if (active >= 0) input.setAttribute('aria-activedescendant', `hadej-opt-${active}`);
+            else input.removeAttribute('aria-activedescendant');
+        };
+        const refresh = () => { items = input.value.trim() ? H.suggest(getIndex(), input.value, SUGGEST_LIMIT, skip()) : []; active = -1; draw(); };
+        const choose = (entry) => {
+            if (!entry) return;
+            picked = entry;
+            input.value = entry.n;
+            close();
+            const submit = form.querySelector('[data-hadej-submit]');
+            if (submit && !calm()) { submit.classList.remove('hadej-ready'); void submit.offsetWidth; submit.classList.add('hadej-ready'); }
+        };
+        const shake = () => {
+            if (calm()) return;
+            input.classList.remove('hadej-shake');
+            void input.offsetWidth;
+            input.classList.add('hadej-shake');
+        };
+        input.addEventListener('input', () => { picked = null; refresh(); });
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                if (!items.length) return;
+                event.preventDefault();
+                active = event.key === 'ArrowDown' ? (active + 1) % items.length : active <= 0 ? items.length - 1 : active - 1;
+                draw();
+            } else if (event.key === 'Enter' && active >= 0 && items[active]) {
+                event.preventDefault();
+                choose(items[active]);
+            } else if (event.key === 'Escape' && items.length) {
+                event.preventDefault();
+                close();
+            }
+        });
+        input.addEventListener('blur', () => setTimeout(() => { if (typeof document === 'undefined' || document.activeElement !== input) close(); }, 150));
+        input.addEventListener('focus', () => { if (input.value.trim() && !picked) refresh(); });
+        // Klepnutí do seznamu nesmí vzít poli fokus (klávesnice telefonu by zajela)
+        list.addEventListener('pointerdown', (event) => event.preventDefault());
+        list.addEventListener('click', (event) => {
+            const option = event.target.closest('[data-q]');
+            if (option) choose(items.find(entry => entry.q === option.dataset.q));
+        });
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const text = input.value.trim();
+            if (!text) { shake(); onReject('Napiš tip, nabídka pod rukou pomůže.'); return; }
+            const entry = picked && picked.n === input.value ? picked : H.resolve(getIndex(), text);
+            if (!entry) {
+                if (!items.length) refresh();
+                shake();
+                onReject(items.length ? 'Vyber tip z nabídky.' : 'Tohle neznám. Zkus jiný název.');
+                return;
+            }
+            if (skip().has(entry.q)) { shake(); onReject('Tenhle tip už padl.'); return; }
+            picked = null;
+            input.value = '';
+            close();
+            onGuess(entry.q);
+        });
+        return {
+            focus: () => input.focus({ preventScroll: true }),
+            clear: () => { picked = null; input.value = ''; close(); },
+            debug: () => ({ items, active, picked })
+        };
+    };
+
+    // --- Fotka z Commons: náhled, při chybě původní soubor, pak nic (rámeček zůstane s obrázkem hry) ---
+    const photoHtml = (item, core, { cls = '', width = 500, alt = '' } = {}) => (item && item.im && item.ih && core && core.commonsPhotoUrl
+        ? `<img data-hadej-photo src="${esc(core.commonsPhotoUrl(item.im, item.ih, width))}" data-alt-src="${esc(core.commonsFileUrl(item.im, item.ih))}" alt="${esc(alt)}" class="${cls}" decoding="async" draggable="false">` : '');
+    const wirePhotos = (rootEl) => {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('img[data-hadej-photo]').forEach(img => {
+            const box = img.closest('[data-hadej-photo-box]');
+            const settle = () => { img.classList.add('hadej-loaded'); if (box) box.classList.add('hadej-has-photo'); };
+            if (img.complete && img.naturalWidth) settle();
+            img.addEventListener('load', settle);
+            img.addEventListener('error', () => {
+                const next = img.dataset.altSrc;
+                if (next) { img.dataset.altSrc = ''; img.src = next; return; }
+                img.remove();
+                if (box) box.classList.add('hadej-no-photo');
+            });
+        });
+    };
+
+    // --- Počítadlo (vzdálenost): skutečný text zůstává v HTML (čtečka, testy), jen se po dobu běhu skryje (opacity) a přes něj
+    // doběhne překryv aria-hidden z nuly do konečné hodnoty (ms, ease-out), pak zmizí. Při omezeném pohybu nic.
+    const countUp = (el, to, { ms = 750, format = (n) => String(Math.round(n)), calm = false } = {}) => {
+        if (!el || calm || typeof requestAnimationFrame !== 'function' || typeof document === 'undefined' || !el.parentNode) return;
+        const run = document.createElement('span');
+        run.setAttribute('aria-hidden', 'true');
+        run.className = 'hadej-count-run';
+        run.textContent = format(0);
+        el.classList.add('hadej-counting');
+        el.parentNode.insertBefore(run, el.nextSibling);
+        let start = 0;
+        const frame = (now) => {
+            if (!start) start = now;
+            const t = Math.min(1, (now - start) / ms);
+            run.textContent = format(to * (1 - Math.pow(1 - t, 3)));
+            if (t < 1 && run.isConnected) { requestAnimationFrame(frame); return; }
+            run.remove();
+            el.classList.remove('hadej-counting');
+        };
+        requestAnimationFrame(frame);
+    };
+
+    // --- Zlaté jiskry (třídy vahy-sparks a vahy-spark z Vah, jednotný pohyb v aplikaci) ---
+    const sparks = (box, calm) => {
+        if (!box || calm) return;
+        box.innerHTML = Array.from({ length: 18 }, () => '<i class="vahy-spark"></i>').join('');
+        box.querySelectorAll('.vahy-spark').forEach((el, index) => {
+            const angle = (index / 18) * Math.PI * 2 + Math.random() * 0.3;
+            const dist = 50 + Math.random() * 55;
+            el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+            el.style.setProperty('--dy', `${Math.sin(angle) * dist - 30}px`);
+            el.style.setProperty('animation-delay', `${Math.round(Math.random() * 160)}ms`);
+        });
+    };
+
+    // XP pod výsledkem (jako ve Vahách)
+    const xpHtmlOf = (deps, xp) => deps.xpLine(xp, 'text-emerald-800 dark:text-emerald-300') + (xp && xp.note ? `<p class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">${esc(xp.note)}</p>` : '');
+
+    // Data hry (data/hadej-co.json, data/hadej-kde.json): stáhne se jednou, při chybě se zkusí znovu příště
+    const dataLoader = (load, prepare) => {
+        let ready = null;
+        return () => {
+            if (!ready) ready = Promise.resolve().then(load).then(prepare).catch(error => { ready = null; throw error; });
+            return ready;
+        };
+    };
+
+    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, guessBarHtml, suggestItemsHtml, attachGuess, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
+});

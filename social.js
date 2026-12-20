@@ -1416,8 +1416,9 @@
             throw error;
         }
     };
-    // --- Řazení dne a Skládačka dne (blok 53, minigame-rank.js): odeslání výsledku a pořadí dne (Všichni / Přátelé) ---
-    // game = 'sorting' (value = pokusy, variant = vlastnost dne) | 'puzzle' (value = tahy, variant = 'flag:Q…' / 'outline:Q…').
+    // --- Minihry dne (blok 53, minigame-rank.js): odeslání výsledku a pořadí dne (Všichni / Přátelé) ---
+    // game = 'sorting' (value = pokusy, variant = vlastnost dne) | 'puzzle' (value = tahy, variant = 'flag:Q…' / 'outline:Q…')
+    // | 'vahy' (blok 87) | 'hadej-co', 'hadej-kde' (blok 89, value z hadej.js rankValue, variant = věc nebo místo dne Q…).
     // Databáze bez funkcí (starší schéma, 404): null a dál se o ně nežádá (srovnání se neukáže); jiné chyby se vyhodí
     let minigameMissing = false;
     const guardMinigame = async (run) => {
@@ -1427,28 +1428,32 @@
             throw error;
         }
     };
-    const MINIGAMES = ['sorting', 'puzzle'];
-    const cleanGame = (game) => (MINIGAMES.includes(game) ? game : 'sorting');
-    const cleanMinigameMe = (row) => (row && typeof row === 'object' && row.value
-        ? { value: wholeNumber(row.value, 2000), rank: wholeNumber(row.rank, 10000000) || null, variant: typeof row.variant === 'string' ? row.variant.slice(0, 40) : '' } : null);
-    const cleanMinigameRow = (row) => ({
+    // Hry a nejvyšší hodnota výsledku (meze jako na serveru: minigame_results_values). Váhy dne (blok 87) a hádanky dne (blok 89) mají
+    // hodnotu větší než 2000 a výsledek 0 je platný (dřív se Váhy posílaly jako Řazení s hodnotou oříznutou na 2000 a server je odmítl)
+    const MINIGAMES = { sorting: 2000, puzzle: 2000, vahy: 100003999, 'hadej-co': 1999999, 'hadej-kde': 1999999 };
+    const cleanGame = (game) => (Object.prototype.hasOwnProperty.call(MINIGAMES, game) ? game : 'sorting');
+    const valueMax = (game) => MINIGAMES[cleanGame(game)];
+    const hasValue = (value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
+    const cleanMinigameMe = (row, game) => (row && typeof row === 'object' && hasValue(row.value)
+        ? { value: wholeNumber(row.value, valueMax(game)), rank: wholeNumber(row.rank, 10000000) || null, variant: typeof row.variant === 'string' ? row.variant.slice(0, 40) : '' } : null);
+    const cleanMinigameRow = (row, game) => ({
         rank: wholeNumber(row.rank, 10000000) || 1, id: String(row.id), display_name: String(row.display_name || 'Hráč'), avatar: row.avatar, color: row.color,
         frame: cleanFrame(row.frame), title_pref: cleanTitlePref(row.title_pref), owl: cleanOwl(row.owl), prestige: cleanPrestigeLevel(row.prestige),
-        value: wholeNumber(row.value, 2000), me: row.me === true
+        value: wholeNumber(row.value, valueMax(game)), me: row.me === true
     });
     const minigameSubmit = (game, day, value, variant) => guardMinigame(async () => cleanMinigameMe(await request('POST', 'rpc/minigame_submit', {
-        body: { p_game: cleanGame(game), for_day: cleanDay(day), p_value: wholeNumber(value, 2000), p_variant: String(variant || '').slice(0, 40) }
-    })));
+        body: { p_game: cleanGame(game), for_day: cleanDay(day), p_value: wholeNumber(value, valueMax(game)), p_variant: String(variant || '').slice(0, 40) }
+    }), game));
     const minigameBoard = (game, day = null) => guardMinigame(async () => {
         const data = (await request('POST', 'rpc/minigame_board', { body: { p_game: cleanGame(game), for_day: cleanDay(day) } })) || {};
         return { day: cleanDay(data.day), players: wholeNumber(data.players, 10000000), other: wholeNumber(data.other, 10000000), first: wholeNumber(data.first, 10000000),
-            first_pct: wholeNumber(data.first_pct, 100), best: wholeNumber(data.best, 2000) || null, me: cleanMinigameMe(data.me),
-            top: (Array.isArray(data.top) ? data.top : []).filter(row => row && row.id).map(cleanMinigameRow) };
+            first_pct: wholeNumber(data.first_pct, 100), best: hasValue(data.best) ? wholeNumber(data.best, valueMax(game)) : null, me: cleanMinigameMe(data.me, game),
+            top: (Array.isArray(data.top) ? data.top : []).filter(row => row && row.id).map(row => cleanMinigameRow(row, game)) };
     });
     const minigameFriends = (game, day = null) => guardMinigame(async () => {
         const data = (await request('POST', 'rpc/minigame_friends', { body: { p_game: cleanGame(game), for_day: cleanDay(day) } })) || {};
         return { day: cleanDay(data.day), friends: wholeNumber(data.friends, 100000), other: wholeNumber(data.other, 100000),
-            rows: (Array.isArray(data.rows) ? data.rows : []).filter(row => row && row.id).map(cleanMinigameRow) };
+            rows: (Array.isArray(data.rows) ? data.rows : []).filter(row => row && row.id).map(row => cleanMinigameRow(row, game)) };
     });
     // --- Skupiny (schéma 8, groups.js): moje skupiny, detail s pořadím, založení, přidání kódem a správa zakladatelem ---
     // Databáze bez funkcí (404): seznam vrací null (aplikace Skupiny nenabídne) a dál se o ně nežádá; ostatní volání skončí srozumitelnou chybou.
