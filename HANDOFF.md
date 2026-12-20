@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (po nasazení: šest běžných ptáků, stříbřitější Měsíční a 16 nových vzácných vajec), databáze po spuštění aktualizací ve schématu 84.
+Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (šest běžných ptáků, stříbřitější Měsíční a 16 nových vzácných vajec, PR #391, `mudrlant-4dedc3a`), databáze ve schématu 84.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -147,7 +147,7 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- Schémata 83 (běžní ptáci) a 84 (vzácná vejce) čekají na nasazení aplikace a spuštění `aktualizace-82-na-83.sql` a `aktualizace-83-na-84.sql` v Supabase (po souhlasu uživatele).
+- Nic rozpracovaného. Schémata 83 a 84 jsou nasazená (server spuštěním `aktualizace-83-na-84.sql`, která obsahuje i změny 83, verze 84 ověřena).
 
 ## 6. Co dál
 
