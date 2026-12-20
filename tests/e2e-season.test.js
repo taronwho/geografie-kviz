@@ -89,14 +89,22 @@ test('sezóna: pruh, odhalení odměn, cesta, Sezónní truhla, dovybrání a od
             const tag = `${viewport.width}-${colorScheme}`;
             const strip = tab.locator('[data-season-ready]');
             await strip.waitFor();
-            assert.match(await strip.textContent(), /Sezóna Listopad: čekají 8 odměn/);
-            assert.equal(await tab.locator('#dnes-extras #season-strip').count(), 1, 'pruh mezi příležitostnými pruhy záložky Dnes (jeden řádek)');
+            // Čip Sezóna mezi čekajícími odměnami záložky Dnes (dnes-ui.js) s obrázkem cesty měsíce; celý text má pro čtečku
+            assert.match(await strip.getAttribute('aria-label'), /Sezóna Listopad: čekají 8 odměn/);
+            assert.equal((await strip.textContent()).replace(/\s+/g, ' ').trim(), 'Sezóna');
+            assert.equal(await tab.locator('#dnes-extras #season-strip').count(), 1, 'čip mezi čekajícími odměnami záložky Dnes');
+            assert.equal(await tab.locator('#season-strip img[data-season-art="11"]').count(), 1, 'čip: obrázek cesty listopadu');
             assert.equal((await tab.textContent('#app-nav [data-nav="postup"] [data-nav-badge]')).trim(), '1', 'odměna čeká: odznak u záložky Postup');
             assert.ok(await noScroll(tab), 'záložka Dnes bez posouvání');
-            assert.equal(await tab.locator('[data-season-ready] .frame-art.frame-sezona-11').count(), 1, 'znak sezóny: logo v obrázkovém rámečku měsíce');
-            // Zablýsknutí znaku drží zmenšení obrázkového rámečku (0,8, při zablýsknutí o 8 % víc), prsten nepřeteče pruh
-            const scale = Number(await tab.evaluate(() => getComputedStyle(document.querySelector('[data-season-ready] .season-mini')).scale));
+            // V seznamu Co dnes čeká (čip +N) má řádek znak sezóny: logo v obrázkovém rámečku měsíce
+            await nav.action(tab, 'dnes-odmeny');
+            await tab.waitForSelector('#dnes-odmeny [data-reward-row="season-strip"]');
+            assert.equal(await tab.locator('#dnes-odmeny [data-season-ready] .frame-art.frame-sezona-11').count(), 1, 'znak sezóny: logo v obrázkovém rámečku měsíce');
+            // Zablýsknutí znaku drží zmenšení obrázkového rámečku (0,8, při zablýsknutí o 8 % víc), prsten nepřeteče řádek
+            const scale = Number(await tab.evaluate(() => getComputedStyle(document.querySelector('#dnes-odmeny [data-season-ready] .season-mini')).scale));
             assert.ok(scale >= 0.79 && scale <= 0.87, `měřítko znaku ${scale}`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             await shot(tab, `sezona-uvod-${tag}`);
             await strip.click();
             await tab.waitForSelector('#season-overlay [data-season-go]');
