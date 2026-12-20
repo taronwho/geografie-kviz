@@ -69,3 +69,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [58. Plánovaní tvorové k postupnému přidávání — public domain a příroda (19. 12. 2026)](sovicka/58-planovani-tvorove.md)
 - [59. Super vzácný tvor beruška / slunéčko sedmitečné a Jantarové vejce (19. 12. 2026, schéma 80)](sovicka/59-beruska.md)
 - [60. Legendární tvor Nága a Nefritové vejce (19. 12. 2026, schéma 81)](sovicka/60-naga.md)
+- [61. Běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (20. 12. 2026, schéma 83)](sovicka/61-bezni-ptaci.md)
+- [62. Dalších 16 vzácných vajec: nové tvary a vzory (20. 12. 2026, schéma 84)](sovicka/62-vzacna-vejce.md)

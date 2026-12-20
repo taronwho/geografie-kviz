@@ -322,5 +322,6 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // Tukan a plameňák (20. 12. 2026, oddíl 29) +700 souborů, asi 4,7 MiB, celkem asi 76 MiB i s beruškou (limit beze změny).
     // Hráč stahuje jen sadu svého tvora (fáze a barva asi 75 kB), složka zvětšuje jen nasazení (GitHub Pages do 1 GB). Zkoušené úspory nestačí a mají cenu: kvalita WebP 76 ušetří asi 18 %, nižší kvalita průhlednosti dělá
     // zubaté okraje proti masce scény a vynechané nádechy mladších fází by ptáky odlišily od ostatních tvorů (oddíl 26).
-    assert.ok(total < 84 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 100 MiB: od 20. 12. 2026 šest běžných ptáků s pohádkovými barvami (docs/SOVICKA.md oddíl 61, asi 350 souborů na druh).
+    assert.ok(total < 100 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

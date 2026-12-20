@@ -52,7 +52,7 @@ OWL_COLORS = {
     'rezava': {'h': 50, 'c': 0.085, 'l': -0.03},
     'tmavoprsa': {'h': 60, 'c': 0.06, 'l': -0.05, 'cfloor': 0.08},
     'tmava': {'h': 55, 'c': 0.04, 'l': 0.0, 'lset': 0.45, 'lk': 0.8},
-    'mesicni': {'h': 250, 'c': 0.016, 'l': 0.0, 'lset': 0.9, 'lk': 0.45, 'shine': 1},
+    'mesicni': {'h': 250, 'c': 0.03, 'l': 0.0, 'lset': 0.72, 'lk': 0.85, 'shine': 1},
 }
 OWL_TINTED = ['seda', 'rezava', 'tmavoprsa', 'tmava']
 COMMON = ['pulnocni', 'mechova', 'koralova', 'levandulova', 'slunecna', 'mandarinkova', 'tyrkysova', 'ruzova', 'cokoladova', 'popelava']
@@ -130,6 +130,20 @@ SPECIES = {
     # Legendární Nága (docs/OBRAZKY.md oddíl 77): tyrkysovo-smaragdové šupiny a kobří límec se přebarví přes hue;
     # zlatá korunka, krémové bříško, korálové drahokamy a tmavý obrys zůstanou.
     'naga': {'hue': [(135, 225)], 'cmin': 0.05, 'lmin': 0.22, 'iris': (0.1, 0.55)},
+    # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
+    #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
+    #  - kos: jen černé peří jako tukan (neutral, main, rim); žlutooranžový zobák a kroužek kolem oka zůstanou
+    #  - vrabec: hnědé a šedé peří (owl s vyšším cmax), černá náprsenka lmin, růžové nožky feet
+    #  - čáp: bílé peří (neutral ve světlé části), černé letky, červený zobák a nohy zůstanou
+    #  - vlaštovka: modrá záda a rezavé hrdlo se posunou spolu (owl s vyšším cmax), světlé bříško zůstane světlé
+    #  - kachna: zelená hlava, hnědá hruď a šedé tělo (owl s vyšším cmax); žlutozelený zobák chrání yellow, oranžové nohy feet
+    'sykora': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    'kos': {'neutral': True, 'paint': True, 'lmin': 0.0, 'lmax': 0.42, 'cmax': 0.05, 'thick': 4, 'main': True, 'rim': True, 'over': {'zlata': {'h': 86, 'c': 0.16, 'l': 0.55}, 'ledova': {'h': 215, 'c': 0.06, 'l': 0.36},
+            'slunecna': {'h': 95, 'c': 0.15, 'l': 0.95}, 'mandarinkova': {'h': 58, 'c': 0.16, 'l': 0.45}, 'tyrkysova': {'h': 195, 'c': 0.10, 'l': 0.40}, 'ruzova': {'h': 352, 'c': 0.13, 'l': 0.50}, 'cokoladova': {'h': 50, 'c': 0.09, 'l': 0.22}, 'popelava': {'h': 255, 'c': 0.02, 'l': 0.55}}},
+    'vrabec': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.78, [(0, 40), (340, 360)])},
+    'cap': {'neutral': True, 'paint': True, 'lmin': 0.55, 'lmax': 1.1, 'cmax': 0.04, 'over': {'popelava': {'h': 255, 'c': 0.025, 'l': -0.2}}},
+    'vlastovka': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    'kachna': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (85, 125), 'feet': (0.78, [(35, 80)])},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
     'pustovka': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'yellow': (95, 125)},
 }
