@@ -173,7 +173,7 @@
     // 84 = 16 nových vzácných vajec.
     // 85 = 12 ozdobných vzácných vajec.
     // 86 = 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
-    const REQUIRED_SCHEMA = 87;
+    const REQUIRED_SCHEMA = 88;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

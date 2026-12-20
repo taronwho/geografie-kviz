@@ -116,8 +116,10 @@ test('SQL: Řetězovka dne', { skip: !available && 'PostgreSQL není dostupný' 
         q(`insert into auth.users (id, email) values ('${id(99)}', 'u99@example.com')`);
         const outsider = json(as(id(99), 'select chain_day_stats();', at('21:00')));
         assert.deepEqual([outsider.players, outsider.me], [13, null]);
-        denied(as(A, `select chain_day_stats('2026-11-13');`, at('21:00')), /30 dní/);
-        denied(as(A, `select chain_day_stats('2026-10-01');`, at('21:00')), /30 dní/);
+        denied(as(A, `select chain_day_stats('2026-11-13');`, at('21:00')), /od 1\. 11\. 2026/);
+        denied(as(A, `select chain_day_stats('2026-10-01');`, at('21:00')), /od 1\. 11\. 2026/);
+        // Schéma 88 (archiv denních her): starší dny než 30 dní zpět jdou číst taky
+        assert.equal(json(as(A, `select chain_day_stats('${DAY}');`, at('12:00', '2027-01-20'))).players, 13);
         const empty = json(as(A, `select chain_day_stats('2026-11-11');`, at('21:00')));
         assert.deepEqual([empty.players, empty.full, empty.full_pct, empty.best, empty.me, empty.top], [0, 0, 0, 0, null, []]);
         // Druhý den: včerejšek pořád jde, dnešek je nový (prázdný)
