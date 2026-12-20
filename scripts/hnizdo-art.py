@@ -169,7 +169,7 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 # bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
 # i všechno krémové, co s okolím souvisí přes krémové pixely (do těla se tak nedostane: tělo od okraje dělí tmavý obrys)
 SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
-                     'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara')
+                     'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara')
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
@@ -369,6 +369,7 @@ def one_eye(m):
     return out
 
 
+HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara')  # oči ve světlých skvrnách se nesmí vyříznout
 HOLE_CREAM = 0.8  # skutečná mezera (mezi nohama) má kolem sebe celý krémový okraj samolepky; díra v peří ne
 
 
@@ -384,9 +385,16 @@ def owl_cutout(name):
     h, w = alpha.shape
     a = raw(name)
     holes = []
+    rows = np.nonzero((alpha > 127).any(axis=1))[0]
+    top, bottom = rows.min(), rows.max()
     for i in range(1, count):
         x, y, ww, hh, _ = stats[i]
         if x == 0 or y == 0 or x + ww >= w or y + hh >= h: continue
+        # Oko ve světlé skvrně (papuchalk, kakadu) má kolem sebe krémovou barvu jako mezera mezi nohama: malá uzavřená plocha
+        # v horní polovině tvora je vždycky oko nebo kresba na hlavě, ne mezera, a vyplní se
+        if any(f'-{sp}-' in name for sp in HEAD_HOLE_FILL) and y + hh / 2 < top + 0.5 * (bottom - top) and ww * hh < 9000:
+            holes.append(i)
+            continue
         y0, y1, x0, x1 = max(0, y - 8), min(h, y + hh + 8), max(0, x - 8), min(w, x + ww + 8)
         comp = (labels[y0:y1, x0:x1] == i).astype(np.uint8)
         ring = (cv2.dilate(comp, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) > 0) & (cv2.dilate(comp, np.ones((3, 3), np.uint8)) == 0)
@@ -424,9 +432,10 @@ def owls(species, phase, wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
             paths.append(save(np.dstack([body[..., :3], one_eye(m) * body[..., 3]]), wink, dy, quality=84))
         if wanted and name not in wanted and base not in wanted: continue
-        expr = owl_cutout(name)
-        # Vrstva jen s očima (přes tělo dá totéž co tělo s vloženýma očima); barva mimo oči z těla, ať okraj masky nemá lem
-        rgb = body[..., :3] * (1 - m[..., None]) + expr[..., :3] * m[..., None]
+        expr_rgb = raw(name)
+        # Vrstva jen s očima (přes tělo dá totéž co tělo s vloženýma očima); barva mimo oči z těla, ať okraj masky nemá lem.
+        # Používá se raw(name), ne owl_cutout(name), jinak by vyříznutá díra v tmavém oku vyrobila červený/růžový okraj při alpha-unpremultiply.
+        rgb = body[..., :3] * (1 - m[..., None]) + expr_rgb * m[..., None]
         paths.append(save(np.dstack([rgb, m * body[..., 3]]), name, dy, quality=84))
     return paths
 
@@ -546,7 +555,8 @@ def wing_frame(base, body, dy):
     layer = np.dstack([frame[..., :3], frame[..., 3] * m])
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
-    scene = scene_alpha(body_rgb, body[..., 3], cream=cream) * (1 - m) + scene_alpha(frame_rgb, frame[..., 3], cream=cream) * m
+    da = base in DARK_OUTLINE
+    scene = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da) * (1 - m) + scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da) * m
     return [save(layer, name, dy, quality=82),
             save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
 
@@ -562,12 +572,16 @@ def outline(a):
     return (a.max(axis=2) < 120) & (a[..., 0] - a[..., 1] > 20)
 
 
-def scene_alpha(a, alpha, rim=None, cream=False):
+# Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
+DARK_OUTLINE = ('hnizdo-kolibrik-2',)
+
+
+def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
     a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
     silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý. cream = krémové mezery mezi bodlinami (SCENE_CREAM_FLOOD)
     patří k okolí, i když jsou hlouběji než SCENE_REACH."""
-    dark = outline(a)
+    dark = ((a.max(axis=2) < 120) & (alpha > 128)) if dark_any else outline(a)
     # Krémový okraj je asi 11 px široký, za ním obrys asi 9 px: výplň od okraje smí jen do SCENE_REACH pixelů od průhledného okolí,
     # takže mezerou v obrysu (bývá u peří) do těla neproteče
     reach = cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > SCENE_REACH
@@ -612,7 +626,7 @@ def cream_ratio(px):
 
 def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
-    m = scene_alpha(a, alpha, rim, cream=any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD)) * 255
+    m = scene_alpha(a, alpha, rim, cream=any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE) * 255
     base = SPARKLERS.get(name)
     if base:
         # Záře na hrotu prskavky leží mimo obrys, ve scéně se ale oříznout nemá
