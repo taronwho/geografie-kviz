@@ -10,6 +10,7 @@ import { repsQuery, repOfRow, pickReps, architectIds, czechWorkName } from './li
 import { assignLevels, levelSummary, fameOf, fameQuantiles, czechPageviewsBatch } from './lib/umeni-levels.mjs';
 import { cachedByKey } from './lib/zemepis-levels.mjs';
 import { buildExtra, mergeExtra, extraSummary, isExtraItem } from './lib/umeni-rozsireni.mjs';
+import { doplnitRozmery } from './lib/rozmery.mjs';
 
 // Rozšíření o užité umění: nové položky a okruhy nad položkami tématu; pak zápis data/umeni.json
 async function writeWithExtra({ collections, items }) {
@@ -17,6 +18,8 @@ async function writeWithExtra({ collections, items }) {
     const merged = await mergeExtra({ collections, items }, extra);
     console.log(`Rozšíření: nových ${extra.items.length}, povýšeno kvůli okruhům ${merged.promoted.length}`);
     extraSummary(merged.items, extra.skipped);
+    // Rozměry obrazů pro Váhy (scripts/lib/rozmery.mjs; do hotových dat je doplní scripts/doplnit-rozmery.mjs)
+    await doplnitRozmery('umeni', merged.items);
     writeTopic('umeni', { collections: merged.collections, items: merged.items });
 }
 if (process.env.UMENI_ONLY === 'rozsireni') {
