@@ -286,7 +286,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // celkem asi 20,6 MiB. Do mezipaměti se při instalaci neukládá, hráč stahuje jen obrázky svého tvora; menší WebP by zhoršily těla tvorů.
     // 23 MiB: od 14. 12. 2026 prázdná místa a šest etap stavby pro lípu i skálu (oddíl 71, asi 0,85 MiB), celkem asi 22,1 MiB
     // Krtník (oddíl 73, 19. 12. 2026, bez křídel) přidal asi 0,4 MiB, celkem asi 22,5 MiB.
-    // 25 MiB: od 19. 12. 2026 (rozhodnutí správce) i pro tukana a plameňáka (asi 0,9 MiB) a další tvory. Strop hlídá jen velikost složky
+    // 25 MiB: od 19. 12. 2026 (rozhodnutí správce) i pro tukana a plameňáka (20. 12. 2026 +0,56 MiB, celkem asi 24 MiB) a další tvory. Strop hlídá jen velikost složky
     // na webu, hráč stahuje jen obrázky svého tvora a při instalaci se složka neukládá; silnější komprese by zhoršila těla tvorů.
     assert.ok(total < 25 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons

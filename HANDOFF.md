@@ -87,7 +87,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ### Obrázky
 - Ručně kreslený styl tvorů a předmětů. Většina vznikla přes ElevenLabs: každý obrázek jen jednou, prompt, flow a kredity se zapisují do `docs/obrazky/`.
 - Zdroj se volí podle kreditů. Primárně Gemini-obrazky, model Nano Banana 2 Lite (`gemini-3.1-flash-lite-image`) v 1K, asi 0,034 USD za obrázek. ElevenLabs má do 28. 12. 2026 skoro nulové kredity.
-- Batch v Gemini (`submit_image_batch`, poloviční cena) nebere přiložené obrázky, proto jde jen na sady popsatelné textem (předměty, ikony, pozadí). U příštího tvora se zkusí výchozí obrázek normálně a část přes batch a zapíše se, kolik obrázků vyšlo dobře (`CLAUDE.md`, Obrázky).
+- Batch v Gemini (`submit_image_batch`, poloviční cena) nebere přiložené obrázky, proto jde na sady popsatelné textem (předměty, ikony, pozadí) a u tvorů na těla fází 1–4 (zkouška 20. 12. 2026 u tukana a plameňáka: 8 z 8 použitelných, `docs/obrazky/59-novi-ptaci.md`). Dospělý přes `generate_image` s maskotem a hotovým tvorem jako vzorem stylu, výrazy a křídla přes `generate_image` s tělem jako předlohou (`CLAUDE.md`, Obrázky).
 - Postup u tvora (krtník, `docs/obrazky/73-krtnik.md`): vejce s šedým vejcem jako předlohou velikosti, dospělý, fáze 1–4 podle maskota a dospělého, výrazy (zavřené, šťastné, smutné, velké oči) jako úprava jen očí, vzor jako úprava těla. Pak `scripts/hnizdo-art.py` (webp, masky scény, skořápky, mrk) a `scripts/hnizdo-barvy.py <druh>` (přebarvení, pravidlo druhu v `SPECIES`). Druhy s hustými bodlinami patří do `SCENE_CREAM_FLOOD`, jinak ve scéně zůstane krémový okraj mezi trny.
 
 ## 3. Důležitá rozhodnutí
@@ -110,6 +110,8 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Tukan obrovský a plameňák růžový** ze vzácných vajec (schéma 81): 58 obrázků z Gemini za asi 1,87 USD (dospělí přes `generate_image`, fáze 1–4 přes batch, výrazy a křídla jako úprava těla), všechny pohádkové barvy, Mudrlant je může dát v dárku i na Burze. Šance na vzácné vejce se nemění, druh se z něj losuje mezi 13 místo 11 druhy.
+- **Chameleon pardálí, ještěrka obecná a beruška** (schémata 78–80, PR #382 až #386, dělal agent Antigravity, popis v `docs/sovicka/56-59`).
 - **Legendární tvor krtník** z Vianovy Červené trávy a Hrbolaté vejce (schéma 77, PR #380 a #381, databáze aktualizovaná a ověřená). 27 obrázků z Gemini Lite za asi 1,12 USD, vzor Vosková, šance na legendární vejce zůstala 6 % super vajec (každé ze tří asi 2 %, pravidlo uživatele: celková šance skupiny se s novými tvory nemění). Popis `docs/sovicka/28-legendarni-tvorove.md`, obrázky `docs/obrazky/73-krtnik.md`.
 - **Víkendový kvíz** (schéma 73), pak pestřejší druhy otázek:
   - až 3 otázky na mapě a nejvýš 1 na pořadí;
@@ -142,7 +144,6 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- **Tukan a plameňák** (`ready: false`): návrh udělat jeden zkušební obrázek dospělého tukana v Gemini Lite s ledňáčkem jako předlohou stylu a podle výsledku oba hned, nebo čekat na ElevenLabs po 28. 12. Čeká na rozhodnutí uživatele. Strop `icons/hnizdo` je už 25 MiB.
 - **Vývojová větev** má proti `main` navíc jen zálohovací commity: opravené testy `sql-nest-upozorneni` (vejce neonemocní) a `e2e-challenge-breakdown` (měření po načtení písem), pravidla v `CLAUDE.md`, strop testu a tento soubor. Do `main` půjdou s dalším nasazením. Rozdělaný kód nikde není.
 
 ## 6. Co dál
@@ -169,5 +170,6 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 - Cloudový kontejner se může kdykoli vyměnit. Rozdělanou práci je potřeba commitovat se značkou `[zaloha]` a nahrávat aspoň každou hodinu a před dlouhými testy. `git stash` ani worktree se nepoužívají.
 - GitHub funguje jen přes `gh api` (REST), síť občas vypadává, push a fetch se opakují ve smyčce.
 - Zkušební Postgres pro SQL testy: data v `/var/lib/postgresql/mudr5439`, start přes `pg_ctl` s `-p 5439 -k /tmp`.
-- Naplánovaná pětihodinová kontrola (`trig_01TTAoFg6G7qmYsozsgUmWaf`) hlídá práci přerušenou limitem. Nikdy ji neměnit a nezakládat další naplánované úlohy.
+- Pětihodinové kontroly přerušené práce: `trig_01TTAoFg6G7qmYsozsgUmWaf` (do původní relace) a od 20. 12. 2026 na přání uživatele `trig_01QNE9hVyxjQrQ8wmpJ1bbNU` (do relace s tukanem a plameňákem). Neměnit je a další naplánované úlohy zakládat jen na pokyn uživatele.
+- Od 19. 12. 2026 v repozitáři pracuje i agent Antigravity, na stejné vývojové větvi i v `main`. Před každým pushem `git fetch` a `git merge`, čísla schémat a obrázků brát podle aktuálního stavu větve.
 - S uživatelem se mluví vždy česky.
