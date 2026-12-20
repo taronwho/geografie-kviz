@@ -4014,7 +4014,7 @@
         const mixRow = `
             <div class="flex shrink-0 gap-2">
                 <button type="button" data-action="play-mix" title="${escapeHtml(`Mix · ${mixScope}`)}" class="btn-3d relative flex min-h-[4.25rem] min-w-0 flex-1 items-center justify-center gap-3 overflow-hidden rounded-[1.4rem] bg-gradient-to-br px-3 py-2 text-left text-white short:min-h-[3.5rem] tiny:min-h-[3rem] ${styleOf(MIX).tile}">
-                    ${topicIcon(MIX, 'h-12 w-12 short:h-10 short:w-10')}
+                    ${topicIcon(MIX, 'h-12 w-12 short:h-10 short:w-10 tiny:h-8 tiny:w-8')}
                     <span class="min-w-0"><span class="block wrap-anywhere text-xl font-black leading-tight short:text-lg">${resume || settings.topics.length !== TOPICS.length ? 'Mix' : 'Mix všech témat'}</span>${settings.topics.length === TOPICS.length ? '' : `<span class="block wrap-anywhere text-[11.5px] font-bold leading-tight text-white/85">${escapeHtml(mixScope)}</span>`}</span>
                 </button>
                 ${resume ? `<button type="button" data-action="resume-practice" title="Dohrát rozehranou otázku" class="flex min-h-[4.25rem] w-[6.5rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.4rem] btn-3d bg-gradient-to-b from-gold-300 to-gold-500 px-2 text-center text-brand-950 short:min-h-[3.5rem] tiny:min-h-[3rem]"><span class="flex items-center gap-1 text-[13.5px] font-black leading-tight"><i data-lucide="play" class="h-4 w-4"></i>Pokračovat</span><span class="block max-w-full wrap-anywhere text-[10.5px] font-bold leading-tight">${escapeHtml(TOPIC_BY_ID[current.topic].shortTitle || TOPIC_BY_ID[current.topic].title)}</span></button>` : ''}
@@ -4036,14 +4036,16 @@
             modeTile(`data-action="open-learn" title="Učení: okruhy, atlas a chyby k zopakování" aria-label="${due ? `Učení – k procvičení: ${due}` : 'Učení'}"`, uiArt('ucit-procvicit', 'h-9 w-9 short:h-8 short:w-8'), 'Učení',
                 due ? `<span data-review-due title="K procvičení: ${due}" class="absolute right-1.5 top-1.5 ${BADGE}"><span class="sr-only">K procvičení: </span>${due}</span>` : '')
         ];
-        // Víc než 7 režimů: dvě řady (9 režimů = 5 + 4), ať názvy zůstanou čitelné
+        // Víc než 7 režimů: dvě řady (9 režimů = 5 + 4), ať názvy zůstanou čitelné. Na velmi nízkém displeji (320×568) menší obrázky
+        // a nižší dlaždice, ať se obě řady vejdou bez posouvání
         const cols = modes.length <= 7 ? modes.length : Math.ceil(modes.length / 2);
+        const MODE_ROWS_TINY = 'tiny:[&>button]:min-h-[2.5rem] tiny:[&>button]:py-0.5 tiny:[&>button>img]:h-6 tiny:[&>button>img]:w-6 tiny:[&>button>span:first-child]:h-6 tiny:[&>button>span:first-child]:w-6';
         return `
             ${mixRow}
-            <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5">${ordered.map(tile).join('')}</section>
+            <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5 tiny:gap-1">${ordered.map(tile).join('')}</section>
             <section aria-label="Režimy" class="flex shrink-0 flex-col gap-2 short:gap-1.5">
                 <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2><div class="flex items-center">${nestChip()}${snackChip()}</div></div>
-                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][cols]} ${cols > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : cols > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : cols > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}${modes.length > 7 ? ' short:gap-y-1' : ''}">${modes.join('')}</div>
+                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][cols]} ${cols > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : cols > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : cols > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}${modes.length > 7 ? ` short:gap-y-1 ${MODE_ROWS_TINY}` : ''}">${modes.join('')}</div>
             </section>`;
     };
 

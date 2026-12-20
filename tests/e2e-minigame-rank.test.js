@@ -43,10 +43,10 @@ const NAMES = ['Petr Svoboda', 'Eva Malá', 'Karel Dlouhý', 'Lucie Bílá', 'To
 
 // Databáze miniher (zjednodušeně, pravidla hlídá tests/sql-minigame-rank.test.js); missing = starší databáze bez bloku 53 (404)
 const newDb = ({ missing = false } = {}) => ({ calls: [], missing, rows: {}, profiles: { 'u-1': player('u-1', 'Jana Nováková', '🦊') } });
-// Hádanky Hádej: (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy, poslední dva hráči hádanku vzdali
+// Hádanky Hádej: (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy, poslední tři hráči hádanku vzdali (desátý je ještě v první desítce okna)
 const HADEJ = (game) => /^hadej-/.test(game);
 const others = (game) => NAMES.map((name, i) => ({ id: `u-${i + 2}`, display_name: name, avatar: '🐼', color: 'sky',
-    value: game === 'sorting' ? 1 + Math.floor(i / 3) : HADEJ(game) ? (i >= 9 ? 1000000 : 0) + (2 + i) * 1000 + 30 : 16 + i * 2 }));
+    value: game === 'sorting' ? 1 + Math.floor(i / 3) : HADEJ(game) ? (i >= 8 ? 1000000 : 0) + (2 + i) * 1000 + 30 : 16 + i * 2 }));
 const boardOf = (db, game) => {
     const mine = db.rows[game];
     const list = [...others(game), ...(mine ? [{ ...db.profiles['u-1'], value: mine.value, mine: true }] : [])].sort((a, b) => a.value - b.value || (a.mine ? 1 : -1));
@@ -273,7 +273,7 @@ test('Pořadí dne v Řazení dne a Skládačce dne', { skip: !chromium && 'Play
         for (const [viewport, scheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
             const label = `${viewport.width}x${viewport.height}-${scheme}`;
             const { context, tab, log } = await open(browser, { ...LOGIN, ...seed }, { db, viewport, colorScheme: scheme });
-            for (const [game, value, variant, word] of [['hadej-co', 1041, co, /^1\. místo z 12 · vyřešilo 83 % · nejlepší 1 bod/], ['hadej-kde', 1012, kde, /^1\. místo z 12 · vyřešilo 83 % · nejlepší 1 tip/]]) {
+            for (const [game, value, variant, word] of [['hadej-co', 1041, co, /^1\. místo z 12 · vyřešilo 75 % · nejlepší 1 bod/], ['hadej-kde', 1012, kde, /^1\. místo z 12 · vyřešilo 75 % · nejlepší 1 tip/]]) {
                 await openToday(tab, `${game}-card`);
                 await tab.waitForSelector(`[data-hadej="done"] [data-mg-rank="${game}"] [data-mg-summary]`, { timeout: 30000 });
                 const submit = db.calls.filter(call => call.name === 'minigame_submit' && call.body.p_game === game).pop();

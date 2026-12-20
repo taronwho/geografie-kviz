@@ -117,7 +117,7 @@
                 ${U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 330, alt: round.item.n })}
             </div>
             <div class="hadej-case-text relative min-w-0 flex-1">
-                <p class="text-[11px] font-black uppercase tracking-wider text-gold-900/70">Spis uzavřen</p>
+                <p class="text-[11px] font-black uppercase tracking-wider text-gold-800">Spis uzavřen</p>
                 <h3 data-hadej-answer class="wrap-anywhere text-xl font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
                 <p class="text-[12.5px] font-bold leading-tight text-gold-900">${esc(Co.KINDS[round.item.kind].label)}</p>
                 <span class="hadej-stamp ${won ? 'hadej-stamp-ok' : 'hadej-stamp-no'}${ui.celebrate ? ' hadej-stamp-in' : ''}" aria-hidden="true">${won ? 'Vyřešeno' : 'Nevyřešeno'}</span>
