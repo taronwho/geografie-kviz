@@ -883,6 +883,8 @@
         if (marks.target) { pins.target = targetMark(Boolean(motion)); overlay.appendChild(pins.target); }
         // Štítek se vzdáleností (prvek data-map-distance z resultPane) se přesune na konec čáry u cíle a jezdí s mapou
         const label = marks.label && line ? marks.label : null;
+        // Původní místo štítku (rožek s legendou) zůstává překážkou, stejně jako tlačítka přiblížení
+        const labelHome = label ? label.parentElement : null;
         let labelSize = null;
         if (label) {
             label.classList.add('map-tag');
@@ -917,26 +919,49 @@
         let view = clampView(frame.width / 2, frame.height / 2, 1);
         const zoomButtons = container.parentElement ? container.parentElement.querySelectorAll('[data-map-zoom]') : [];
         // Štítek u cíle (v pixelech kontejneru): na opačné straně, než odkud přichází čára (tip výš = štítek pod špendlíkem),
-        // když se tam nevejde, na druhé straně; vodorovně u okraje přisunutý dovnitř, ale pořád nad špendlíkem
+        // když se tam nevejde, na druhé straně; vodorovně u okraje přisunutý dovnitř, ale pořád nad špendlíkem.
+        // Nepřekryje tlačítka přiblížení ani legendu: odsune se vedle nich, jinak na druhou stranu špendlíku.
         const LABEL_GAP = 6;
         const PIN_HEIGHT = 26;
+        const blockersOf = () => {
+            const own = container.getBoundingClientRect();
+            return [zoomButtons.length ? zoomButtons[0].parentElement : null, labelHome]
+                .filter(element => element && element.isConnected && !element.contains(container))
+                .map(element => element.getBoundingClientRect())
+                .filter(rect => rect.width > 0 && rect.height > 0)
+                .map(rect => ({ l: rect.left - own.left, t: rect.top - own.top, r: rect.right - own.left, b: rect.bottom - own.top }));
+        };
         const placeLabel = () => {
-            if (!labelSize) labelSize = { w: label.offsetWidth, h: label.offsetHeight };
-            const { w, h } = labelSize;
+            if (!labelSize) labelSize = { w: label.offsetWidth, h: label.offsetHeight, blockers: blockersOf() };
+            const { w, h, blockers } = labelSize;
             const width = box.rect.width;
             const height = box.rect.height;
             const [tx, ty] = project(marks.target);
             const sx = (tx - view.x) / view.w * width;
             const sy = (ty - view.y) / view.h * height;
-            const [, gy] = state.guess ? project(state.guess) : [0, ty];
+            const [gx, gy] = state.guess ? project(state.guess) : [tx, ty];
             const above = sy - PIN_HEIGHT - LABEL_GAP - h;
             const below = sy + LABEL_GAP;
             let under = gy < ty;
             if (under && below + h > height - LABEL_GAP && above >= LABEL_GAP) under = false;
             else if (!under && above < LABEL_GAP && below + h <= height - LABEL_GAP) under = true;
-            const left = Math.min(Math.max(sx - w / 2, LABEL_GAP, sx - w + 14), width - w - LABEL_GAP, sx - 14);
-            label.style.setProperty('translate', `${left.toFixed(1)}px ${(under ? below : above).toFixed(1)}px`);
-            label.style.setProperty('transform-origin', `${(sx - left).toFixed(1)}px ${under ? '0' : '100%'}`);
+            const minLeft = Math.max(LABEL_GAP, sx - w + 14);
+            const maxLeft = Math.min(width - w - LABEL_GAP, sx - 14);
+            const start = Math.min(Math.max(sx - w / 2, minLeft), maxLeft);
+            const clear = (x, y) => !blockers.some(b => x < b.r + LABEL_GAP && x + w > b.l - LABEL_GAP && y < b.b + LABEL_GAP && y + h > b.t - LABEL_GAP);
+            const fits = (y) => y >= LABEL_GAP && y + h <= height - LABEL_GAP;
+            const sides = under ? [below, above] : [above, below];
+            let spot = { x: start, y: sides[0] };
+            // Když musí na stranu, odkud přichází čára, nejdřív vodorovně pryč od ní
+            const away = gx < tx ? maxLeft : minLeft;
+            for (const y of sides.filter(fits)) {
+                const toward = (y === below) === (gy > ty);
+                const x = [...(toward ? [away] : []), start, ...blockers.flatMap(b => [b.l - LABEL_GAP - w, b.r + LABEL_GAP])]
+                    .find(left => left >= minLeft - 0.5 && left <= maxLeft + 0.5 && clear(left, y));
+                if (x !== undefined) { spot = { x, y }; break; }
+            }
+            label.style.setProperty('translate', `${spot.x.toFixed(1)}px ${spot.y.toFixed(1)}px`);
+            label.style.setProperty('transform-origin', `${(sx - spot.x).toFixed(1)}px ${spot.y === below ? '0' : '100%'}`);
         };
         const draw = () => {
             svg.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`);
