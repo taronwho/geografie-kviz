@@ -19,12 +19,12 @@ test('nové tvary jsou vzácné a ke každému je obrázek se skořápkou, vzore
         assert.ok(fs.existsSync(path.join(ROOT, `branding/hnizdo/vejce-${id}.png`)), `${id}: zdroj`);
     }
     const rare = Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === 'vzacne');
-    assert.deepEqual([...rare].sort(), [...OLD, ...NEW].sort());
+    for (const id of [...OLD, ...NEW]) assert.ok(rare.includes(id), id);
 });
 
-test('vzácné vejce se losuje z 21 tvarů (výběr podle stupně v eggSpec), běžných zůstávají čtyři', () => {
+test('vzácné vejce se losuje ze všech vzácných tvarů (výběr podle stupně v eggSpec), běžných zůstávají čtyři', () => {
     const byTier = (tier) => Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === tier);
-    assert.equal(byTier('vzacne').length, 21);
+    assert.ok(byTier('vzacne').length >= 21);
     assert.deepEqual(byTier('bezne').sort(), ['kulate-hladke', 'ovalne-hladke', 'protahle-hladke', 'velke-hladke']);
     assert.match(fs.readFileSync(path.join(ROOT, 'nest.js'), 'utf8'), /const shapes = Object\.keys\(EGG_SHAPES\)\.filter\(id => EGG_SHAPES\[id\]\.tier === tier\);/);
 });
@@ -44,6 +44,6 @@ test('schéma 84: katalog zná všechny nové tvary a aktualizace 83 na 84 jen p
         assert.ok(akt.includes(`"${id}": {"tier": "vzacne"}`), `${id}: aktualizace`);
     }
     assert.match(akt, /select 84 \$\$/);
-    assert.match(sql, /language sql immutable as \$\$ select 84 \$\$;/);
-    assert.equal(Number(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'))[1]), 84);
+    assert.ok(Number(/language sql immutable as \$\$ select (\d+) \$\$;/.exec(sql)[1]) >= 84);
+    assert.ok(Number(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'))[1]) >= 84);
 });

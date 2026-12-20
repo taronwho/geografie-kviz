@@ -86,3 +86,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [77. Hnízdo – legendární tvor Nága a Nefritové vejce (č. 2187–2213)](obrazky/77-naga.md)
 - [78. Hnízdo – běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna přes Gemini (č. 2214–2387)](obrazky/78-bezni-ptaci.md)
 - [79. Hnízdo – 16 nových vzácných vajec přes Gemini (č. 2388–2403)](obrazky/79-vzacna-vejce.md)
+- [80. Hnízdo – 12 ozdobných vzácných vajec přes Gemini (č. 2404–2415)](obrazky/80-ozdobna-vejce.md)

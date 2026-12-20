@@ -12027,6 +12027,10 @@ language sql immutable set search_path = public as $$
             "ovalne-klikate": {"tier": "vzacne"}, "ovalne-hvezdickove": {"tier": "vzacne"}, "ovalne-kvetinove": {"tier": "vzacne"},
             "ovalne-listkove": {"tier": "vzacne"}, "ovalne-kosoctverne": {"tier": "vzacne"}, "ovalne-spiralove": {"tier": "vzacne"},
             "velke-srdickove": {"tier": "vzacne"},
+            "ovalne-krystalove": {"tier": "vzacne"}, "ovalne-mrazive": {"tier": "vzacne"}, "ovalne-perlove": {"tier": "vzacne"},
+            "ovalne-krajkove": {"tier": "vzacne"}, "ovalne-vitrazove": {"tier": "vzacne"}, "kulate-hvezdne": {"tier": "vzacne"},
+            "ovalne-pavi": {"tier": "vzacne"}, "velke-mandalove": {"tier": "vzacne"}, "ovalne-girlandove": {"tier": "vzacne"},
+            "ovalne-vejirove": {"tier": "vzacne"}, "protahle-plamenove": {"tier": "vzacne"}, "kulate-mesicni": {"tier": "vzacne"},
             "supinate": {"tier": "super", "sp": "dracek"}, "ohnive": {"tier": "super", "sp": "fenix"}, "vodni": {"tier": "super", "sp": "axolotl"},
             "ledove": {"tier": "super", "sp": "tucnak"}, "kovove": {"tier": "super", "sp": "robot"}, "otisky": {"tier": "super", "sp": "raptor"},
             "zkamenele": {"tier": "super", "sp": "pterodaktyl"}, "nebeske": {"tier": "super", "sp": "albatros"}, "zlate": {"tier": "super", "sp": "slepice"},
@@ -15192,11 +15196,17 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- Jiná data ani funkce se nemění. Jde spustit opakovaně.
 -- ===== 84: Vzácná vejce — KONEC BLOKU =====
 
+-- ===== 85: Ozdobná vzácná vejce, 12 nových vzorů (docs/sovicka/63-ozdobna-vejce.md) — ZAČÁTEK BLOKU =====
+-- Vzácné vejce má dalších 12 ozdobných vzorů (krystalové, mrazivé, perlové, krajkové, vitrážové, hvězdné, pávové, mandalové, girlandové,
+-- vějířové, plamenové a měsíční, obrázky docs/obrazky/80-ozdobna-vejce.md). Katalog Hnízda (nest_admin_catalog výš, blok 60) je zná
+-- (shapes, vzacne), takže je Mudrlant může dát v dárku i vystavit na Burze. Jiná data ani funkce se nemění. Jde spustit opakovaně.
+-- ===== 85: Ozdobná vzácná vejce — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 -- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
 -- 84: 16 nových tvarů a vzorů vzácných vejec (shapes, vzacne) v katalogu Hnízda (nest_admin_catalog).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 84 $$;
+language sql immutable as $$ select 85 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
