@@ -23,7 +23,9 @@
             const info = c ? Nest.nameInfo(c, today()) : null;
             // Dospělý s rodným jménem: přejmenování přes zvykání
             const adult = Boolean(info && info.adult) && !fresh;
-            const suggestion = info && info.next ? info.next : c && c.name ? c.name : Nest.NAMES[Nest.hash(id) % Nest.NAMES.length];
+            const suggestion = info && info.next ? info.next : c && c.name ? c.name : Nest.nameFor(c && c.sp, id);
+            // Tlačítko Jiné jméno: další návrh z jmen pro tento druh (Nest.namesFor, sova, pták, plaz nebo vlastní seznam tvora)
+            const ideas = Nest.namesFor(c && c.sp);
             const creature = Boolean(c) && Nest.isCreatureSp(c.sp);
             const said = c && c.sp ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].name.toLowerCase() : '';
             const dev = adult && info.next && deps.dev && deps.dev();
@@ -44,7 +46,10 @@
                     ${fresh && sleep ? `<p data-hatch-sleep class="flex items-center gap-2 text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300"><span class="flex shrink-0">${Nest.SLEEP_ITEMS.map(item => img(Nest.itemArt(item), 'h-8 w-8 object-contain')).join('')}</span>Mudrlant přidal lampičku a polštářek. Na první uspání za den je potřeba jedno z nich.</p>` : ''}
                     ${zvyka}
                     <label class="flex flex-col gap-1 text-[13px] font-bold text-slate-600 dark:text-slate-300">${adult ? 'Nové jméno' : 'Jak se bude jmenovat?'}
-                        <input id="nest-name" data-autofocus name="name" maxlength="16" autocomplete="off" value="${esc(suggestion)}" class="min-h-[2.75rem] rounded-xl border border-slate-300 bg-white px-3 text-base font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+                        <span class="flex items-center gap-2">
+                            <input id="nest-name" data-autofocus name="name" maxlength="16" autocomplete="off" value="${esc(suggestion)}" class="min-h-[2.75rem] min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+                            <button type="button" data-name-idea aria-label="Jiné jméno" title="Jiné jméno" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-600 active:scale-95 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="dices" class="h-5 w-5"></i></button>
+                        </span>
                     </label>
                     ${note}
                     <button type="submit" class="${BTN} w-full">Uložit jméno</button>
@@ -58,6 +63,12 @@
                     done();
                 },
                 onClick: (event) => {
+                    if (event.target.closest('[data-name-idea]')) {
+                        const input = event.target.closest('form').querySelector('#nest-name');
+                        const at = ideas.indexOf(input.value.trim());
+                        input.value = ideas[(at < 0 ? Nest.hash(`${id}:${input.value}`) : at + 1) % ideas.length];
+                        return;
+                    }
                     if (event.target.closest('[data-name-cancel]')) {
                         const result = Nest.cancelRename(load(), id, now());
                         if (!result.ok) { deps.showToast(result.reason); return; }
