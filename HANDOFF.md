@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (tukan a plameňák, PR do `main` z 20. 12.), databáze ve schématu 81.
+Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (šest běžných ptáků, PR do `main` z 20. 12.), databáze ve schématu 83.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -110,6 +110,8 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Šest běžných ptáků** z běžných vajec (schéma 83): sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká s pohádkovými barvami jako vzácní ptáci. 174 obrázků z Gemini za asi 6,4 USD (dospělí přes `generate_image`, fáze 1–4 jedním batchem, výrazy a křídla jako úprava těla, zavřené oči přegenerované tam, kde Gemini nakreslil kolečko). Běžné vejce losuje mezi 13 druhy místo 7, šance na vzácné a super vejce se nemění. Popis `docs/sovicka/61-bezni-ptaci.md`, obrázky `docs/obrazky/78-bezni-ptaci.md`. Ze seznamu deseti navržených ptáků zbývají strakapoud, brhlík, stehlík a sojka.
+- **Legendární Nága** (schéma 82, dělal agent Antigravity, `docs/sovicka/60-naga.md`).
 - **Tukan obrovský a plameňák růžový** ze vzácných vajec (schéma 81): 58 obrázků z Gemini za asi 1,87 USD (dospělí přes `generate_image`, fáze 1–4 přes batch, výrazy a křídla jako úprava těla), všechny pohádkové barvy, Mudrlant je může dát v dárku i na Burze. Šance na vzácné vejce se nemění, druh se z něj losuje mezi 13 místo 11 druhy.
 - **Chameleon pardálí, ještěrka obecná a beruška** (schémata 78–80, PR #382 až #386, dělal agent Antigravity, popis v `docs/sovicka/56-59`).
 - **Legendární tvor krtník** z Vianovy Červené trávy a Hrbolaté vejce (schéma 77, PR #380 a #381, databáze aktualizovaná a ověřená). 27 obrázků z Gemini Lite za asi 1,12 USD, vzor Vosková, šance na legendární vejce zůstala 6 % super vajec (každé ze tří asi 2 %, pravidlo uživatele: celková šance skupiny se s novými tvory nemění). Popis `docs/sovicka/28-legendarni-tvorove.md`, obrázky `docs/obrazky/73-krtnik.md`.
@@ -144,7 +146,7 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- Nic rozpracovaného. Vývojová větev je po nasazení tukana a plameňáka (schéma 81) stejná jako `main`.
+- Nic rozpracovaného. Vývojová větev je po nasazení běžných ptáků (schéma 83) stejná jako `main`.
 
 ## 6. Co dál
 
