@@ -533,6 +533,12 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 C = h = None
             else:
                 w, lab, C, h = body_weight(img[..., :3], rule, ymap)
+            # Tmavé zorničky a duhovky v místě očí (kde se vrstva liší od zavřených očí): barvy s pevnou světlostí (lset, Měsíční)
+            # by je zesvětlily do šedé a v těle i ve výrazech by oko vypadalo vybledle, mrkací vrstva s tmavším okem by pak problikla
+            eye_dark = None
+            if not dark and not name.endswith('-kridla'):
+                eye = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
+                eye_dark = cv2.GaussianBlur(cv2.dilate((eye * (1 - smooth(lab[..., 0], 0.3, 0.42))).astype(np.float32), np.ones((3, 3), np.uint8)), (0, 0), 0.8)
             w = w * inside * (1 - prot)
             for col in (colors or phase_colors(phase, sp)):
                 if col not in phase_colors(phase, sp): continue
@@ -543,7 +549,8 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 else:
                     target = {**color_def(col), **rule.get('over', {}).get(col, {})}
                     if 'cfloor' in target: target['yk'] = smooth(y, rule.get('cy', 0.4) - 0.06, rule.get('cy', 0.4) + 0.06)[:, None]
-                    rgb = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
+                    wc = w * (1 - eye_dark) if 'lset' in target and eye_dark is not None else w
+                    rgb = recolor(img[..., :3], wc, lab, C, h, rule, target, ref, strength)
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'
                 made[out_name] = arr

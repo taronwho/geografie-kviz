@@ -15,7 +15,9 @@ skvrny na křídle. Příčina byla ve starém pravidle pro černé peří (`neu
 
 Nově má černé a tmavě šedé peří vlastní pravidlo `dark`. Přegenerované druhy: papuchalk, tukan, kos, tučňák, albatros, pštros (všechny
 fáze, vrstvy a barvy), pelikán (šmouhy na černých letkách), Měsíční u labutě, kakadu a čápa (stříbřitě bílá místo šedé) a mrkací vrstvy
-(`-mrk`) kivi, páva, kolibříka, husy, labutě, kakadu a ary (zdroj se změnil 20. 12. 2026, přebarvení zůstalo staré).
+(`-mrk`) kivi, páva, kolibříka, husy, labutě, kakadu a ary (zdroj se změnil 20. 12. 2026, přebarvení zůstalo staré). Měsíční kivi, páva,
+kolibříka, husy a ary byla ještě ze starší, bělejší definice (před úpravou Měsíční na stříbřitější s obrysy) a nová mrkací vrstva
+k ní neseděla (při mrknutí problikla šedá skvrna kolem oka), proto se přegenerovala celá dospělá Měsíční těchto pěti ptáků.
 
 ### Jak přebarvení funguje
 
@@ -30,6 +32,9 @@ fáze, vrstvy a barvy), pelikán (šmouhy na černých letkách), Měsíční u 
   - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.
 - **Oči** u `hue`, `owl` a `neutral` chrání rozdíl proti zavřeným očím (duhovka a zornička se liší, víčka ne). U `dark` je chrání
   barva: zorničky jsou vínové jako obrys a čáry víček a obočí tmavší než peří (kritérium `line`), takže zůstanou původní.
+- **Barvy s pevnou světlostí** (`lset`, Měsíční a tmavá forma sov) by tmavé zorničky zesvětlily do šedé (vybledlé oko). V místě
+  očí (kde se vrstva liší od zavřených očí) proto tmavé body do světlosti asi 0,36 zůstanou původní (`eye_dark` v `build`), v těle,
+  výrazech i mrkací vrstvě stejně.
 - **Mladší fáze** (2–4) mají jen nádech (`TINT_PHASE`, `TINT_RARE`, od hlavy dolů odezní), holátko (fáze 1) zůstává původní.
 
 ### Pravidlo `dark` (černé peří)
@@ -75,9 +80,16 @@ fáze, vrstvy a barvy), pelikán (šmouhy na černých letkách), Měsíční u 
 - Hledat: fleky a skvrny, nepřebarvené ostrůvky (temeno, ocas, druhé křídlo, odlesky), zasažené oči, zobák a nohy, světlé nebo tmavé
   halo na okrajích, šmouhy u obrysu, rozdíl barvy mezi tělem, výrazy, křídly a mrkací vrstvou.
 - Měsíční u bílého ptáka musí zůstat stříbřitě bílá (ne šedá), Slunečná u černého ptáka čistě žlutá (ne olivová), Půlnoční modrá (ne černá).
+- Všechny vrstvy jedné barvy musí být ze stejné verze skriptu: po změně definice barvy (`COLORS`, `OWL_COLORS`, `DARK_COLORS`) se ta
+  barva přegeneruje u všech druhů a všech vrstev, jinak vrstva udělaná později (třeba nová mrkací) nesedí k tělu.
 - Opravuje se, dokud to nevypadá čistě. Co nejde opravit pravidlem (chyba ve zdrojové kresbě), se zapíše sem a řeší novým zdrojovým obrázkem.
 
-### Známé chyby zdrojových obrázků
+### Známé chyby a náměty na později
+
+- **Měsíční u starších ptáků s pravidlem `owl`** (sýkora, vrabec, vlaštovka, kachna a další): oči jsou z doby před ochranou `eye_dark`,
+  takže duhovka je v Měsíční zabarvená nebo vybledlá. Vrstvy spolu sedí, oprava je `--colors=mesicni --phases=5` u daného druhu.
+- **Husa:** pravidlo `owl` přebarví i obrys, zobák a nohy (ve všech barvách). Vrstvy spolu sedí, ale odporuje to pravidlu, že obrys,
+  zobák a nohy zůstávají. Oprava chce vyšší `lmin` a ochranu zobáku a nohou (`feet`, `yellow`) a přegenerování celé husy.
 
 - **Tučňák, fáze 5, zavřené oči:** vrstva `hnizdo-tucnak-5-zavrene.webp` zakrývá jen horní polovinu oka. Na černé hlavě to nebylo vidět,
   na přebarvené vypadá zavřené oko jako přivřené (spodní polovina zorničky zůstane). Platí i pro `stastne` a mrkání. Oprava chce nový
