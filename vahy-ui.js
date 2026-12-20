@@ -41,10 +41,11 @@
     const FOOT = 14;
     const MAX_ZOOM = 1.68;
     // Díly váhy (px obrázků): stojan 160×391 s čepem v 5 % výšky, vahadlo 600×63 s očky na koncích (±46,5 % šířky od středu),
-    // miska 300×403 visí za očko nahoře uprostřed (2,5 % výšky), náklad stojí v 79 % výšky (dno misky)
+    // miska 300×403 visí za očko nahoře uprostřed (2,5 % výšky), náklad stojí v 88,5 % výšky: uvnitř misky za předním okrajem
+    // (miska-okraj.webp = přední okraj misky, kreslí se přes spodek závaží, takže závaží leží v misce)
     const STAND = { w: 160, h: 391, pivot: 0.05 };
     const BEAM = { w: 600, h: 63, arm: 0.465 };
-    const PAN = { w: 300, h: 403, hook: 0.025, load: 0.21 };
+    const PAN = { w: 300, h: 403, hook: 0.025, load: 0.115 };
     const maxSceneHeight = (width) => Math.round(FOOT + BG.counter * (BG.h / BG.w) * Math.max(200, Number(width) || 0) * MAX_ZOOM);
     const sceneGeometry = (width, height) => {
         const W = Math.max(200, Number(width) || 0);
@@ -122,6 +123,7 @@
         if (!list.length) return '';
         return `<span class="vahy-onpan">${list.slice(0, 10).map(index => `<span data-vahy-pw="${index}" class="vahy-pw${index === arriving ? ' vahy-arriving' : ''}">${weightImg(looks[index])}</span>`).join('')}</span>`;
     };
+    const LIP = `<img class="vahy-lip" src="${ICONS}miska-okraj.webp" alt="" draggable="false">`;
     const sceneHtml = (round, looks, { speech = '', arriving = -1 } = {}) => {
         const done = Boolean(round.done && round.result);
         const sum = done ? `<span class="vahy-sum vahy-flip vahy-d1">${esc(round.result.picks.length ? round.result.label : 'Prázdná miska')}</span>` : '';
@@ -129,8 +131,8 @@
             <div data-vahy-scene class="vahy-scene" aria-hidden="true">
                 <img class="vahy-bg" data-vahy-bg src="${ICONS}trh.webp" alt="" draggable="false">
                 <img class="vahy-part" data-vahy-stand src="${ICONS}stojan.webp" alt="" draggable="false">
-                <div class="vahy-pan" data-vahy-pan="0"><span class="vahy-pan-in"><img class="vahy-bowl" src="${ICONS}miska.webp" alt="" draggable="false"><span class="vahy-load" data-vahy-load="0"><span class="vahy-target vahy-w-${TARGET_LOOK}">${weightImg(TARGET_LOOK)}${plaqueHtml(round.target.name, done ? round.target.label : '', 0)}</span></span></span></div>
-                <div class="vahy-pan" data-vahy-pan="1"><span class="vahy-pan-in"><img class="vahy-bowl" src="${ICONS}miska.webp" alt="" draggable="false"><span class="vahy-load" data-vahy-load="1">${panWeightsHtml(round, looks, arriving)}${sum}</span></span></div>
+                <div class="vahy-pan" data-vahy-pan="0"><span class="vahy-pan-in"><img class="vahy-bowl" src="${ICONS}miska.webp" alt="" draggable="false"><span class="vahy-load" data-vahy-load="0"><span class="vahy-target vahy-w-${TARGET_LOOK}">${weightImg(TARGET_LOOK)}${plaqueHtml(round.target.name, done ? round.target.label : '', 0)}</span></span>${LIP}</span></div>
+                <div class="vahy-pan" data-vahy-pan="1"><span class="vahy-pan-in"><img class="vahy-bowl" src="${ICONS}miska.webp" alt="" draggable="false"><span class="vahy-load" data-vahy-load="1">${panWeightsHtml(round, looks, arriving)}${sum}</span>${LIP}</span></div>
                 <img class="vahy-part vahy-beam" data-vahy-beam src="${ICONS}rameno.webp" alt="" draggable="false">
                 <p class="vahy-bubble${speech ? '' : ' vahy-hidden'}" data-vahy-bubble>${esc(speech)}</p>
                 <div class="vahy-sparks" data-vahy-sparks></div>
@@ -586,7 +588,7 @@
             if (!g || !target) { if (g) g.el.remove(); const pw = q(`[data-vahy-pw="${index}"]`); if (pw) pw.classList.remove('vahy-arriving'); return; }
             fly(g, source, target, () => {
                 const pw = q(`[data-vahy-pw="${index}"]`);
-                if (pw) pw.classList.remove('vahy-arriving');
+                if (pw) { pw.classList.remove('vahy-arriving'); pw.classList.add('vahy-land'); }
                 bump();
                 sound('snap');
             });

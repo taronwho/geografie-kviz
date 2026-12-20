@@ -27,6 +27,10 @@ test('Vzhledy závaží: podle semínka stejné, v kole různé, cíl královsk�
         assert.match(css, new RegExp(`\\.vahy-w-${look} \\.vahy-plaque \\{ left: [\\d.]+%; top: [\\d.]+%; \\}`), `štítek ${look}`);
     }
     assert.ok(!Ui.LOOKS.includes(Ui.TARGET_LOOK));
+    // Přední okraj misky (kreslí se přes spodek závaží) je v obrázcích, v precache i ve scéně
+    assert.ok(fs.existsSync(path.join(ROOT, 'icons/vahy/miska-okraj.webp')), 'přední okraj misky');
+    assert.match(read('sw.js'), /'miska-okraj'/);
+    assert.match(css, /\.vahy-lip \{/);
     const a = Ui.looksFor('vahy|den|2026-12-21', 10);
     assert.deepEqual(a, Ui.looksFor('vahy|den|2026-12-21', 10));
     assert.equal(new Set(a).size, 10, 'deset různých vzhledů');
@@ -121,6 +125,8 @@ test('HTML: hra, výsledek a úvod bez inline stylů, se štítky a čísly až 
     let on = Vahy.addCard(Vahy.addCard(round, round.best.picks[0]), round.best.picks[1]);
     const withPan = Ui.playHtml(on, looks, { ...ui, deal: false });
     assert.equal((withPan.match(/data-vahy-pw="/g) || []).length, 2, 'dvě závaží na misce');
+    assert.equal((withPan.match(/class="vahy-lip"/g) || []).length, 2, 'obě misky mají přední okraj přes náklad');
+    assert.ok(withPan.indexOf('data-vahy-load="1"') < withPan.lastIndexOf('class="vahy-lip"'), 'okraj až po nákladu (kreslí se přes něj)');
     assert.equal((withPan.match(/vahy-away/g) || []).length, 2, 'na polici zůstane stín');
     on = Vahy.weigh(on).round;
     const weighed = Ui.playHtml(on, looks, ui);

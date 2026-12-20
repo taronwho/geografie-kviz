@@ -4504,14 +4504,20 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vahy-pan-in { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 0; }
 .vahy-pan .vahy-bowl { filter: drop-shadow(0 3px 2px rgb(40 20 5 / 0.3)); transition: filter 0.15s; }
 .vahy-pan.vahy-ready .vahy-bowl { filter: drop-shadow(0 0 7px rgb(255 205 90)) drop-shadow(0 0 2px rgb(255 240 190)) brightness(1.08); }
+/* Přední okraj misky přes spodek nákladu: závaží leží v misce, ne na jejím zadním okraji */
+.vahy-lip { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; max-width: none; pointer-events: none; user-select: none; transition: filter 0.15s; }
+.vahy-pan.vahy-ready .vahy-lip { filter: brightness(1.08); }
 .vahy-load { position: absolute; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
-.vahy-target { position: relative; display: block; height: calc(var(--pan) * 0.72); filter: drop-shadow(0 2px 1.5px rgb(40 20 5 / 0.4)); }
+.vahy-target { position: relative; display: block; height: calc(var(--pan) * 0.72); filter: drop-shadow(0 1px 1px rgb(40 20 5 / 0.35)); }
+/* Stín pod každým závažím (na dně misky, u horní řady na závaží pod ním) */
+.vahy-target::before, .vahy-pw::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -8%; width: 125%; height: 30%; transform: translateX(-50%); border-radius: 50%; background-image: radial-gradient(closest-side, rgb(45 22 4 / 0.6), rgb(45 22 4 / 0.3) 55%, rgb(45 22 4 / 0)); pointer-events: none; }
+.vahy-target::before { bottom: -4%; width: 118%; height: 16%; }
 .vahy-target > img { display: block; height: 100%; width: auto; max-width: none; }
 .vahy-target .vahy-plaque { max-width: calc(var(--pan) * 1.2); font-size: 8.5px; padding: 1px 4px; }
 .vahy-target .vahy-plaque.vahy-sm { font-size: 8px; }
 .vahy-target .vahy-plaque.vahy-xs { font-size: 7.5px; }
 .vahy-onpan { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; width: calc(var(--pan) * 0.96); }
-.vahy-pw { display: block; height: calc(var(--pan) * 0.36); margin: calc(var(--pan) * -0.07) -2px 0; pointer-events: auto; cursor: grab; touch-action: none; filter: drop-shadow(0 1.5px 1px rgb(40 20 5 / 0.45)); }
+.vahy-pw { position: relative; display: block; height: calc(var(--pan) * 0.36); margin: calc(var(--pan) * -0.07) -2px 0; pointer-events: auto; cursor: grab; touch-action: none; filter: drop-shadow(0 1.5px 1px rgb(40 20 5 / 0.45)); }
 .vahy-pw > img { display: block; height: 100%; width: auto; max-width: none; }
 .vahy-pw.vahy-arriving, .vahy-pw.vahy-lifted { opacity: 0; }
 .vahy-sum { order: -1; margin-bottom: 2px; border-radius: 0.5rem; background-color: #fff8e6; padding: 1px 6px; font-size: 10px; font-weight: 900; line-height: 1.25; color: #6b3d0c; white-space: nowrap; box-shadow: 0 0 0 1.5px #b8832c, 0 2px 3px rgb(40 20 5 / 0.35); }
@@ -4586,6 +4592,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .vahy-flip { animation: vahyFlip 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) var(--vd, 0ms) both; }
     .vahy-sum.vahy-flip { animation-name: vahyPop; }
     .vahy-bump { animation: vahyBump 0.42s ease-out; }
+    .vahy-pw.vahy-land > img { transform-origin: 50% 100%; animation: vahyLand 0.36s cubic-bezier(0.3, 1.4, 0.5, 1); }
     .vahy-pop { animation: vahyPop 0.34s cubic-bezier(0.3, 1.5, 0.5, 1); }
     .vahy-spark { animation: vahySpark 1.1s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
     .vahy-shelf-done .vahy-mine .vahy-wbox { animation: vahyHop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) var(--vd, 0ms) both; }
@@ -4597,6 +4604,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 @keyframes vahyBump { 0% { transform: translateY(0); } 28% { transform: translateY(5px) scaleY(0.97); } 60% { transform: translateY(-2px); } 100% { transform: none; } }
 @keyframes vahyPop { 0% { opacity: 0; transform: scale(0.5); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
 @keyframes vahySpark { 0% { opacity: 0; transform: translate(0, 0) rotate(45deg) scale(0.4); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) rotate(225deg) scale(0.9); } }
+@keyframes vahyLand { 0% { transform: translateY(-4px) scale(0.96, 1.05); } 38% { transform: translateY(1px) scale(1.07, 0.9); } 70% { transform: translateY(0) scale(0.98, 1.03); } 100% { transform: none; } }
 @keyframes vahyHop { 0% { transform: none; } 40% { transform: translateY(-6px); } 100% { transform: none; } }
 /* Úvod Vah: stánek s Mudrlantem nahoře v kartě Váhy dne */
 .vahy-hero { display: block; width: calc(100% + 1.5rem); max-width: none; height: 7rem; margin: -0.75rem -0.75rem 0.625rem; object-fit: cover; object-position: 50% 42%; }
