@@ -70,4 +70,12 @@ Logika `nest-jmeno.js` (část `nest.js`, `create(ctx)`), okno jména `nest-jmen
 - `c.nz = { n, d }`: `n` jako jméno (jiné než současné), `d` den `RRRR-MM-DD`; jen u tvora s rodným jménem, jinak se při čištění
   zahodí. Zkušební režim (záloha stavu), uložení do účtu (`forAccount`) i export dat (Moje data) pole drží beze změny.
 - Veřejné API: `Nest.JMENO_DNY`, `Nest.rename(state, id, jméno, now, today)` (`{ ok, now | next + left | cancel | same }`),
-  `Nest.cancelRename`, `Nest.nameInfo(c, today)` (`{ name, born, next, left, at, adult }`), `Nest.devNameNow`.
+  `Nest.cancelRename`, `Nest.nameInfo(c, today)` (`{ name, born, next, left, at, adult }`), `Nest.devNameNow`, `Nest.namesFor(druh)` a `Nest.nameFor(druh, id)` (návrhy jmen).
+
+### Návrhy jmen podle druhu (20. 12. 2026)
+Dřív dostal každý vylíhnutý tvor jméno ze sovího seznamu (Hůhů, Sovinka, Mžourek), i chameleon nebo robot, což uživateli přišlo divné.
+Teď má každý druh vlastní návrhy (`nest-jmeno.js`): sovy původní seznam `NAMES`, ptáci a plazi svůj podle rodu (`g`, Zobáček a Švitorka,
+Šupínek a Šupinka), každý super tvor vlastní (dráček Plamínek, robot Šroubek, tučňák Fráček, beruška Tečka). Nový druh bez seznamu
+dostane jména bez sového nádechu. Jméno při vylíhnutí vybere `nameFor` podle id tvora (stejné na všech zařízeních). V okně jména je
+vedle pole tlačítko s kostkou (Jiné jméno), které nabídne další jméno ze seznamu druhu. Už pojmenovaní tvorové se nepřejmenují.
+

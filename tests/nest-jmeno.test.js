@@ -276,3 +276,27 @@ test('zkušební režim: +1 den posune i zvykání, vývojář ho dokončí hned
     assert.equal(Nest.settle(now, DAY, NOW).state.c.a.name, 'Šiška');
     assert.equal(Nest.devNameNow(make({ a: adult() }), 'a', DAY).ok, false);
 });
+
+// Návrhy jmen podle druhu (20. 12. 2026): sovy mají sový seznam, ostatní tvorové jména bez sového nádechu, podle rodu a druhu
+test('návrhy jmen podle druhu: sovy sově, ptáci, plazi a super tvorové vlastní, vše platné a stálé', () => {
+    const OWLISH = ['Hůhů', 'Sovinka', 'Mžourek', 'Chmýří'];
+    assert.deepEqual(Nest.namesFor('pustik'), Nest.NAMES);
+    for (const sp of Object.keys(Nest.SPECIES)) {
+        const list = Nest.namesFor(sp);
+        assert.ok(list.length >= 6, sp);
+        for (const name of list) {
+            assert.equal(Nest.cleanName(name), name, `${sp}: ${name} projde čištěním jména`);
+            assert.ok(!/…|\.\.\./.test(name), name);
+        }
+        const owl = !Nest.isCreatureSp(sp);
+        if (!owl) for (const name of OWLISH) assert.ok(!list.includes(name), `${sp} nemá sové jméno ${name}`);
+        assert.equal(Nest.nameFor(sp, 'abc'), Nest.nameFor(sp, 'abc'), 'stejné id = stejné jméno');
+        assert.ok(list.includes(Nest.nameFor(sp, 'x1')));
+    }
+    // Rod: samička dostane ženská jména, sameček mužská
+    assert.ok(Nest.namesFor('jesterka').includes('Šupinka'));
+    assert.ok(Nest.namesFor('chameleon').includes('Šupínek'));
+    assert.ok(Nest.namesFor('husa').includes('Švitorka'));
+    assert.ok(Nest.namesFor('tukan').includes('Zobáček'));
+    assert.ok(Nest.namesFor('robot').includes('Šroubek'));
+});
