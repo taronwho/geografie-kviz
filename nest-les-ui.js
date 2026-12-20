@@ -251,8 +251,9 @@
         const rnd = (a, b) => a + Math.random() * (b - a);
         const deg = (v) => `${v.toFixed(1)}deg`;
         const IDLE = {
-            blink: (o) => [[o.blink, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 180]],
-            blink2: (o) => [[o.blink, [0, 1, 1, 0, 0, 1, 1, 0].map((opacity, i) => ({ opacity, offset: [0, 0.12, 0.3, 0.42, 0.58, 0.7, 0.88, 1][i] })), 520]],
+            // Mrknutí skokem (steps), ne prolnutím: při prolnutí by přes zavřené oči na chvilku prosvítalo otevřené oko (hlavně u světlých obličejů)
+            blink: (o) => [[o.blink, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }].map(f => ({ ...f, easing: 'steps(1, end)' })), 180, 'linear']],
+            blink2: (o) => [[o.blink, [0, 1, 1, 0, 0, 1, 1, 0].map((opacity, i) => ({ opacity, offset: [0, 0.12, 0.3, 0.42, 0.58, 0.7, 0.88, 1][i], easing: 'steps(1, end)' })), 520, 'linear']],
             lookL: (o) => [[o.look, [{ rotate: '0deg' }, { rotate: deg(-8 * o.k), offset: 0.22 }, { rotate: deg(-7 * o.k), offset: 0.72 }, { rotate: '0deg' }], rnd(1500, 2400), 'ease-in-out']],
             lookR: (o) => [[o.look, [{ rotate: '0deg' }, { rotate: deg(8 * o.k), offset: 0.22 }, { rotate: deg(7 * o.k), offset: 0.72 }, { rotate: '0deg' }], rnd(1500, 2400), 'ease-in-out']],
             around: (o) => [[o.look, [{ rotate: '0deg' }, { rotate: deg(-7 * o.k), offset: 0.16 }, { rotate: deg(-7 * o.k), offset: 0.38 }, { rotate: deg(6 * o.k), offset: 0.54 }, { rotate: deg(6 * o.k), offset: 0.82 }, { rotate: '0deg' }], rnd(2600, 3400), 'ease-in-out']],
