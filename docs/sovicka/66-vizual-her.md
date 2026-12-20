@@ -11,9 +11,11 @@ Přání hráče (20. 12. 2026): starší hry ať vypadají profesionálně a kr
   Mudrlanta ve Skládačce a Bleskovce). Karta má `overflow-hidden`, obrázek je jejím prvním dítětem s `alt=""` (jen ozdoba).
 - Okraj obrázku ruší vnitřní odsazení karty: vodorovně `--hero-x`, nahoře `--hero-y`, výchozí 0,75 rem (`p-3`). Karta s jiným odsazením
   dá obrázku třídu, např. Skládačka `[--hero-y:0.625rem]` (karta `py-2.5`).
-- **Nikdy nezpůsobí posouvání:** na nízkém displeji (do 770 px výšky) a při zhuštění `fit-short` je schovaná. Kdyby se úvod se scénou přesto
-  nevešel (úzký a vysoký displej), ovladač hry pruh po vykreslení odebere (`sorting.js` `paint`, `puzzle.js` `afterRender`: výška obalu
-  úvodu proti výšce `#app-content`). V tmavém režimu `brightness(0.85)`.
+- **Nikdy nezpůsobí posouvání ani neschová spodní lištu:** na nízkém displeji (do 770 px výšky) a při zhuštění `fit-short` je schovaná.
+  Kdyby se úvod se scénou přesto nevešel, nebo by kvůli ní `app.js` (`placeBar`) schoval spodní lištu, ovladač hry pruh po vykreslení
+  odebere a lištu vrátí (`sorting.js` `paint`, `puzzle.js` `afterRender`: `scrollHeight` obalu úvodu proti výšce `#app-content`).
+  Seřaď to má scénu od 390×780, Skládačka (delší úvod) až na vyšším displeji (412×915), na 390×780 má přednost lišta.
+  V tmavém režimu `brightness(0.85)`.
 - Zapojené: **Seřaď to** (`icons/uvody/serad-to.webp`, karta Řazení dne) a **Skládačka** (`icons/uvody/skladacka.webp`, karta Skládačka dne).
   Ostatní scény (uvítání, Kvíz dne, Víkendový kvíz, Bleskovka, Přežití) čekají na zapojení v `app.js`, `daily-quiz.js` a `weekend-quiz.js`
   stejnou třídou.

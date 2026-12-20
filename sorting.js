@@ -453,7 +453,7 @@
                     <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Bez časovače, opravuj, kolikrát chceš.</p>
                 </div>
             </div>
-            <section class="${ui.card} overflow-hidden p-3" aria-labelledby="sorting-daily-title">
+            <section class="${ui.card} shrink-0 overflow-hidden p-3" aria-labelledby="sorting-daily-title">
                 <img src="${HERO}" alt="" class="hra-hero" draggable="false">
                 <div class="flex items-center gap-3">
                     <div class="min-w-0 flex-1">
@@ -542,9 +542,15 @@
             glide(before);
             const wrap = root();
             if (!wrap) return;
-            // Scéna v úvodu (hra-hero): když by se úvod s ní nevešel bez posouvání (úzký a vysoký displej), pruh se odebere
+            // Scéna v úvodu (hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
+            // (app.js placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí. Obal úvodu je vysoký
+            // jako #app-content a obsah navíc přetéká: měří se scrollHeight obalu, ne posunutý náběh fade-in.
             const hero = view === 'intro' ? wrap.querySelector('.hra-hero') : null;
-            if (hero && hero.offsetHeight && wrap.offsetHeight > deps.appContent.clientHeight + 1) hero.remove();
+            const bar = document.getElementById('app-nav');
+            if (hero && hero.offsetHeight && (wrap.scrollHeight > deps.appContent.clientHeight + 1 || (bar && bar.classList.contains('hidden')))) {
+                hero.remove();
+                deps.updateControlsUI();
+            }
             if (view === 'intro') wrap.addEventListener('change', onChange);
             if (view === 'play') {
                 const list = wrap.querySelector('[data-sort-list]');

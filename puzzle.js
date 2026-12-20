@@ -644,7 +644,7 @@
                 ? 'btn-3d-light bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100'
                 : 'btn-3d bg-gradient-to-b from-teal-500 to-teal-700 text-white';
             return `
-                <section data-puzzle-daily="${info.done ? 'done' : 'open'}" class="${CARD} overflow-hidden px-3 py-2.5 short:py-2" aria-labelledby="puzzle-daily-title">
+                <section data-puzzle-daily="${info.done ? 'done' : 'open'}" class="${CARD} shrink-0 overflow-hidden px-3 py-2.5 short:py-2" aria-labelledby="puzzle-daily-title">
                     <img src="${HERO}" alt="" class="hra-hero [--hero-y:0.625rem]" draggable="false">
                     <div class="flex items-center gap-3">
                         <div class="min-w-0 flex-1">
@@ -1092,10 +1092,16 @@
             icons();
             deps.updateControlsUI();
             if (!playing) deps.appContent.scrollTo(0, 0);
-            // Scéna v úvodu (hra-hero): když by se úvod s ní nevešel bez posouvání (úzký a vysoký displej), pruh se odebere
+            // Scéna v úvodu (hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
+            // (app.js placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí. Obal úvodu je vysoký
+            // jako #app-content a obsah navíc přetéká: měří se scrollHeight obalu, ne posunutý náběh fade-in.
             const wrap = phase === 'intro' ? deps.appContent.querySelector(':scope > #puzzle-intro') : null;
             const hero = wrap ? wrap.querySelector('.hra-hero') : null;
-            if (hero && hero.offsetHeight && wrap.offsetHeight > deps.appContent.clientHeight + 1) hero.remove();
+            const bar = root.document.getElementById('app-nav');
+            if (hero && hero.offsetHeight && (wrap.scrollHeight > deps.appContent.clientHeight + 1 || (bar && bar.classList.contains('hidden')))) {
+                hero.remove();
+                deps.updateControlsUI();
+            }
         };
 
         // --- Akce ---

@@ -618,7 +618,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    je jejím prvním dítětem; okraj obrázku ruší vnitřní odsazení karty: vodorovně --hero-x, nahoře --hero-y (výchozí 0,75 rem = p-3, jiné
    odsazení třídou na obrázku, např. [--hero-y:0.625rem] u py-2.5). Poloha 35 % výšky nechá celou čepici Mudrlanta u všech sedmi scén
    (při 42 % jako u Vah by se na šířce 448 px uřízla). Na nízkém displeji (do 770 px) i se zhuštěním fit-short schovaná, v tmavém režimu
-   ztlumená. Kdyby se úvod přesto nevešel (úzký a vysoký displej), ovladač hry pruh odebere, ať se nikdy neposouvá. */
+   ztlumená. Kdyby se úvod přesto nevešel nebo kvůli pruhu zmizela spodní lišta, ovladač hry pruh odebere (sorting.js paint, puzzle.js
+   afterRender). */
 .hra-hero { display: block; width: calc(100% + 2 * var(--hero-x, 0.75rem)); max-width: none; height: 7rem; margin: calc(-1 * var(--hero-y, 0.75rem)) calc(-1 * var(--hero-x, 0.75rem)) 0.625rem; object-fit: cover; object-position: 50% 35%; }
 @media (max-height: 770px) { .hra-hero { display: none; } }
 .fit-short .hra-hero { display: none; }
