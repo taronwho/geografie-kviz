@@ -10,16 +10,18 @@ on:
     branches: [main]
   # Ve vývojové větvi jen při změně nastavení testů (vyzkoušení před sloučením do main)
   pull_request:
-    paths: ['.github/workflows/testy.yml', 'scripts/ci-testy.js', 'scripts/ci-trvani.json']
+    paths: ['.github/workflows/testy.yml', 'scripts/ci-testy.js', 'scripts/ci-trvani.json', 'scripts/ci-chromium.sh']
   schedule:
     # 23:41 UTC = 0:41 v zimě a 1:41 v létě pražského času (mimo celou hodinu, kdy má GitHub nejvíc plánovaných běhů a zpožďuje je).
     # Ranní kontrola Clauda začíná ve 2:37 pražského času, aby případná oprava i nasazení stihly 7:00.
     - cron: '41 23 * * *'
   workflow_dispatch:
 
+# Jen jeden běh naráz (14 úloh): GitHub zdarma pouští nejvýš 20 úloh souběžně a nasazení stránek (pages.yml) musí mít volno.
+# Další běh počká, novější čekající nahradí staršího.
 concurrency:
-  group: testy-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: testy
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -37,19 +39,19 @@ jobs:
       matrix:
         cast: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       # Kontroly obrázků: Pillow a numpy (sovy titulů), Playwright s Chromiem (snímky křídel pixel po pixelu); bez nich by se přeskočily
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Pillow, numpy, Playwright a Chromium
         run: |
           python -m pip install --quiet pillow numpy
           npm install --no-save --no-package-lock --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
-          npx playwright install --with-deps chromium
+          bash scripts/ci-chromium.sh
       - name: Logické testy (vše kromě tests/e2e* a tests/sql-*)
         run: node --test --test-shard=${{ matrix.cast }}/3 $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)
 
@@ -73,13 +75,16 @@ jobs:
       PGHOST: localhost
       PGPORT: '5432'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      # Bez serveru by se SQL testy jen přeskočily
-      - name: PostgreSQL je dostupný
-        run: psql -h localhost -U postgres -d postgres -Atc 'select version()'
+      # Bez serveru by se SQL testy jen přeskočily. Role Supabase jsou společné celému serveru: testy je zakládají samy („když není,
+      # založ“), ale souběžné soubory se pak předbíhají a jeden spadne na „role already exists“. Proto se založí předem.
+      - name: PostgreSQL je dostupný, role anon a authenticated
+        run: |
+          psql -h localhost -U postgres -d postgres -Atc 'select version()'
+          psql -h localhost -U postgres -d postgres -c 'create role anon nologin' -c 'create role authenticated nologin'
       - name: SQL testy
         run: node --test tests/sql-*.test.js
 
@@ -92,13 +97,13 @@ jobs:
       matrix:
         cast: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Playwright a Chromium
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
-          npx playwright install --with-deps chromium
+          bash scripts/ci-chromium.sh
       - name: Prohlížečové testy
         run: node scripts/ci-testy.js ${{ matrix.cast }} 10

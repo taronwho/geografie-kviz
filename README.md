@@ -361,6 +361,7 @@ npm run build:reky      # data/zemepis.json, pole ca: další státy řek (průb
 npm run build:fotky     # náhrady fotek z PHOTO_REPLACEMENTS v hotových datech (mapa či PNG místo fotky); pak node scripts/build-licenses.mjs
 npm run build:jidlo     # data/jidlo.json (ruční seznamy scripts/lib/jidlo-lists.mjs + třídy Wikidat; známost ze seznamu a počtu jazykových verzí)
 npm run build:clanky    # pole w: článek Wikipedie po přesměrování (Boson W → Boson W a Z); položky téhož článku nejsou mezi možnostmi jedné otázky
+node scripts/doplnit-rozmery.mjs  # rozměry děl pro Váhy do hotových dat (obrazy cm a m2, knihy pages, skladby a alba sec; pravidla v lib/rozmery.mjs, ostatní údaje beze změny)
 ```
 
 Logo je sova v talároku (`branding/sova-original.jpg`). Z tmavého pozadí ji vyřízne `python3 scripts/logo-cutout.py branding/sova-original.jpg branding/sova.png` (Pillow, numpy) a ikony aplikace, favicon i průhledné logo `icons/logo.webp` z ní vykreslí `node scripts/render-app-icons.js` (Playwright). Barvy aplikace podle loga (vínová `brand`, zlatá `gold`, grafitová šedá místo `slate`) jsou v `tailwind.config.js`. Náhled sdíleného odkazu (Open Graph, 1200×630, `icons/og-mudrlant.png`, značky `og:` a `twitter:` v `index.html` i v přesměrování `pages-root/index.html`) vykreslí `python3 scripts/og-image.py` (Pillow) ze stejné sovy.

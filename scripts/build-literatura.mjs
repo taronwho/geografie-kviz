@@ -9,6 +9,7 @@ import { sparql, qlever, id, values, imageFields, yearOf, compact, cached, inBat
 import { CHARACTERS } from './lib/literatura-postavy.mjs';
 import { MOVEMENTS, MOVEMENT_YEARS } from './lib/literatura-smery.mjs';
 import { buildExtra, mergeExtra, extraSummary, isExtraItem } from './lib/literatura-rozsireni.mjs';
+import { doplnitRozmery } from './lib/rozmery.mjs';
 
 // Rozšíření: nové kategorie a okruhy na konec, existující položky beze změny; pak zápis data/literatura.json
 async function addExtra({ collections, items }) {
@@ -16,6 +17,8 @@ async function addExtra({ collections, items }) {
     console.log(`Rozšíření: nových ${extra.items.length}, vyřazeno kvůli jiným tématům ${extra.skippedOther.length}`);
     const merged = mergeExtra({ collections, items }, extra);
     extraSummary(merged.items);
+    // Počet stran pro Váhy (scripts/lib/rozmery.mjs; do hotových dat ho doplní scripts/doplnit-rozmery.mjs)
+    await doplnitRozmery('literatura', merged.items);
     writeTopic('literatura', merged);
 }
 const previousData = () => JSON.parse(readFileSync(new URL('../data/literatura.json', import.meta.url), 'utf8'));
