@@ -120,7 +120,20 @@
         // Trvání (1 rok, 2 roky, 421 let), vyrobené kusy a molární hmotnost látek
         years: counted(['rok', 'roky', 'let']),
         pieces: counted(['kus', 'kusy', 'kusů']),
-        gmol: (value) => `${num(value, value < 10 ? 3 : 2)}${NBSP}g/mol`
+        gmol: (value) => `${num(value, value < 10 ? 3 : 2)}${NBSP}g/mol`,
+        // Plocha obrazů na tři platné číslice (0,0882 m², 0,424 m², 4,8 m², 67,3 m²)
+        m2: (value) => `${num(value, Math.max(0, 2 - Math.floor(Math.log10(value))))}${NBSP}m²`,
+        // Počet stran knih: medián vydání, proto přibližně (asi 310 stran)
+        pages: (value) => `asi ${counted(['strana', 'strany', 'stran'])(value)}`,
+        // Délka skladeb a alb: do hodiny v minutách a sekundách (4 min 50 s, 42 min 19 s), od hodiny v hodinách a minutách (1 h 21 min)
+        duration: (value) => {
+            const total = Math.round(value);
+            if (total >= 3600) {
+                const minutes = Math.round(total / 60);
+                return [`${Math.floor(minutes / 60)}${NBSP}h`, minutes % 60 ? `${minutes % 60}${NBSP}min` : ''].filter(Boolean).join(' ');
+            }
+            return [total >= 60 ? `${Math.floor(total / 60)}${NBSP}min` : '', total % 60 || total < 60 ? `${total % 60}${NBSP}s` : ''].filter(Boolean).join(' ');
+        }
     };
 
     // --- Vlastnosti ---
@@ -155,10 +168,15 @@
         [/^Německá demokratická republika$/, 'NDR'], [/ sovětská federativní socialistická republika$/, ' SFSR']
     ];
     const shortState = (name) => STATE_SHORT.reduce((text, [pattern, short]) => text.replace(pattern, short), name);
+    // Plocha obrazu v m². Poslední večeře má v datech 700 × 880 cm (i se stěnou nad malbou), malba sama má 460 × 880 cm = 40,5 m²
+    const paintingArea = (item) => (item.q === 'Q128910' ? 40.48 : item.f.m2);
+    // Knihy s dvojím názvem na závaží zkráceně: „Hobit aneb Cesta tam a zase zpátky“ → „Hobit“
+    const shortBook = (name) => name.replace(/ aneb .*$/, '');
 
     // id, téma, kategorie v datech, pole s číslem, jednotka (UNITS), krátký název, otázka (název cíle v 1. pádě: „jako Německo“),
     // base = vlastnost z numeric-questions.js SPECS se stejným výběrem spolehlivých položek, filter = vlastní výběr, detail = popisek,
-    // value = odvozené číslo (jinak pole key), family = rodiny položek (familyOf), short = zkrácení názvu na závaží a v otázce.
+    // value = odvozené číslo (jinak pole key), family = rodiny položek (familyOf), short = zkrácení názvu na závaží a v otázce,
+    // target = které hodnoty smějí být cílem (u hudby alba od 50 minut).
     // Vynechané po kontrole dat (20. 12. 2026): hmotnost savců (míchané jednotky: slon indický 95, klokan obrovský 0,0008), ptáci pod
     // 1 kg (u pěvců asi desetina skutečné hmotnosti), mluvčí jazyků (míchaní rodilí a všichni mluvčí), cestující na letištích (různé
     // roky), průměry vesmírných těles (jen 41 položek, zadání se většinou nedá sestavit), olympijská zlata (malá celá čísla, moc
@@ -232,6 +250,30 @@
         // Film
         { id: 'film-serialy-dily', topic: 'film', category: 'serialy', key: 'eps', unit: 'episodes', detail: yearsOf,
             title: 'Díly seriálů', ask: (name) => `Které seriály mají dohromady tolik dílů jako ${name}?` },
+        // Umění: plocha obrazů (od 20. 12. 2026 z Wikidat, rozměry v cm i plocha), bez sérií obrazů (Výkřik, Slunečnice a Lekníny mají
+        // víc verzí různé velikosti) a nad 100 m² (stropy a stěny kaplí). Popisek autor, u anonymních děl sbírka
+        { id: 'umeni-obrazy-plocha', topic: 'umeni', category: 'obrazy', value: paintingArea, unit: 'm2', detail: detailOf('by', 'coll'),
+            filter: (item) => item.ty !== 'série obrazů' && paintingArea(item) <= 100,
+            title: 'Plocha obrazů', ask: (name) => `Které obrazy mají dohromady stejnou plochu jako ${name}?` },
+        // Literatura: počet stran (medián vydání z Wikidat, proto „asi“), bez pohádek, básní a povídek. Vyřazené: Anna Kareninová (v datech
+        // 390 stran, celý román má přes 800) a Don Quijote (509, oba díly mají přes 1 000). Rodina: Pán prstenů a jeho tři svazky
+        { id: 'literatura-dila-strany', topic: 'literatura', category: 'dila', key: 'pages', unit: 'pages', detail: detailOf('by'), short: shortBook,
+            filter: (item) => !has(['pohádka', 'báseň', 'povídka'])(item) && except('Q147787', 'Q480')(item),
+            family: familyOf({ pan_prstenu: ['Q15228', 'Q208002', 'Q332388', 'Q332581'] }),
+            title: 'Počet stran knih', ask: (name) => `Které knihy mají dohromady tolik stran jako ${name}?` },
+        // Hudba: délka alb a písní (pevná nahrávka), jiné skladby jen s přesnou délkou nahrávky. Vážná hudba má v datech odhad zaokrouhlený
+        // na půl minuty (Má vlast 80 min, Louskáček 90 min) a trvání záleží na provedení, proto ne (stejně jako opery). Vyřazené chybné
+        // délky: Reputation (v datech 18 min, album má asi 56 min), Fallen a Breakaway (přes 73 min, alba mají asi 48 min), Help! (30 min
+        // 45 s, album má asi 34 min) a 4′33″ (název je délka). Rodiny: album a jeho písně. Cíl jen od 50 minut: mezi písněmi (do 9 minut)
+        // a alby (od 30 minut) nic není, takže kratší alba se z ostatních známých děl skoro nikdy složit nedají
+        { id: 'hudba-dila-delka', topic: 'hudba', category: 'dila', key: 'sec', unit: 'duration', detail: detailOf('by'), target: (value) => value >= 3000,
+            filter: (item) => (has(['album', 'píseň'])(item) || item.f.sec % 30 !== 0) && except('Q37814092', 'Q155612', 'Q1026394', 'Q201816', 'Q12030')(item),
+            family: familyOf({
+                thriller: ['Q44320', 'Q193319'], innuendo: ['Q210048', 'Q517591'], fame_monster: ['Q164621', 'Q153064'],
+                yellow_submarine: ['Q206097', 'Q176098'], teenage_dream: ['Q186188', 'Q155586', 'Q163412', 'Q650326'],
+                bollocks: ['Q457275', 'Q685575'], merry_christmas: ['Q913561', 'Q653991']
+            }),
+            title: 'Délka skladeb a alb', ask: (name) => `Které skladby a alba trvají dohromady tak dlouho jako ${name}?` },
         // Biologie
         { id: 'biologie-psi-hmotnost', topic: 'biologie', category: 'plemena', key: 'mass', unit: 'kg', filter: has(['psí plemeno']), detail: detailOf('land'),
             title: 'Hmotnost psů', ask: (name) => `Která psí plemena váží dohromady tolik co ${name}?` },
@@ -308,21 +350,25 @@
             ['technika-lode-delka', 'technika-elektrarny-vykon']
         ]
     };
-    // Od 22. 12. 2026 (přání uživatele 20. 12. 2026: víc vlastností) devět okruhů se všemi vlastnostmi včetně nových (historie, vlajky,
-    // moře, národní parky, obyvatelé ostrovů, látky, letadla). Stejný princip: každý den jiný okruh, okruh se zopakuje nejdřív po
-    // devíti dnech, v okruhu vlastnosti dokola (u zeměpisu s deseti vlastnostmi se tak všechny vystřídají za 90 dní). Zeměpis je
-    // poslední, protože 21. 12. hraje zeměpis podle předchozího plánu. Pořadí NEMĚNIT. Nové okruhy (umění, literatura, hudba) nebo
-    // vlastnosti = další plán na konci DAILY_PLANS s dnem, od kterého platí (dřívější dny dál podle dřívějšího plánu)
+    // Od 22. 12. 2026 (přání uživatele 20. 12. 2026: víc vlastností) dvanáct okruhů se všemi vlastnostmi včetně nových (historie,
+    // vlajky, moře, národní parky, obyvatelé ostrovů, látky, letadla, obrazy, knihy, hudba). Stejný princip: každý den jiný okruh, okruh
+    // se zopakuje nejdřív po dvanácti dnech, v okruhu vlastnosti dokola (u zeměpisu s deseti vlastnostmi se tak všechny vystřídají za
+    // 120 dní). Okruhy kultury (umění, hudba, literatura, film, architektura) jsou ob den, mezi nimi přírodní vědy, technika, sport
+    // a vlajky. Zeměpis je poslední, protože 21. 12. hraje zeměpis podle předchozího plánu. Pořadí NEMĚNIT. Nové okruhy nebo vlastnosti
+    // = další plán na konci DAILY_PLANS s dnem, od kterého platí (dřívější dny dál podle dřívějšího plánu)
     const DAILY_PLANS = [DAILY_ROTATION, {
         from: '2026-12-22',
         topics: [
             ['historie-staty-trvani'],
             ['chemie-latky-hmotnost', 'chemie-prvky-hmotnost'],
+            ['umeni-obrazy-plocha'],
             ['vlajky-regiony-obyvatele', 'vlajky-regiony-rozloha'],
+            ['hudba-dila-delka'],
             ['biologie-pravek-delka', 'biologie-ptaci-hmotnost', 'biologie-psi-hmotnost', 'biologie-pravek-hmotnost'],
+            ['literatura-dila-strany'],
             ['technika-letadla-kusy', 'technika-lode-delka', 'technika-elektrarny-vykon'],
-            ['sport-sportoviste-kapacita', 'sport-olympiady-sportovci'],
             ['film-serialy-dily'],
+            ['sport-sportoviste-kapacita', 'sport-olympiady-sportovci'],
             ['architektura-mosty-delka', 'architektura-mrakodrapy-vyska'],
             ['zemepis-ostrov-obyvatele', 'zemepis-stat-rozloha', 'zemepis-more-rozloha', 'zemepis-mesto-obyvatele', 'zemepis-np-rozloha',
                 'zemepis-stat-obyvatele', 'zemepis-hora-vyska', 'zemepis-jezero-rozloha', 'zemepis-ostrov-rozloha', 'zemepis-reka-delka']
@@ -491,7 +537,8 @@
         const cardPool = (knownOnly ? entries.filter(entry => entry.item.k === 1) : entries).sort((a, b) => a.v - b.v);
         const knownTargets = entries.filter(entry => entry.item.k === 1);
         // Cíl je vždy známá položka (když nějaké jsou), ať má hráč z čeho vycházet; musí pod sebou mít dost karet
-        const targets = (knownTargets.length ? knownTargets : entries).filter(entry => within(cardPool, entry.v * 0.05, entry.v * 0.72).length >= level.cards - 2);
+        // Vlastnost může cíle omezit (target: u hudby alba od 50 minut, kratší se ze známých písní a alb skoro nikdy složit nedají)
+        const targets = (knownTargets.length ? knownTargets : entries).filter(entry => (!prop.target || prop.target(entry.v)) && within(cardPool, entry.v * 0.05, entry.v * 0.72).length >= level.cards - 2);
         if (!targets.length) return null;
         const order = shuffle(targets, rng);
         for (let attempt = 0; attempt < ATTEMPTS; attempt++) {

@@ -109,7 +109,11 @@ const ANCHORS = {
     'technika-letadla-kusy': [['Concorde', 20, 20], ['Airbus A380', 251, 251], ['Supermarine Spitfire', 20000, 20500], ['Antonov An-225', 1, 1]],
     'zemepis-more-rozloha': [['Středozemní moře', 2.45e6, 2.55e6], ['Baltské moře', 370000, 390000], ['Černé moře', 430000, 440000]],
     'zemepis-np-rozloha': [['Krkonošský národní park', 360, 370], ['Národní park Šumava', 680, 690], ['Yellowstonský národní park', 8900, 9000]],
-    'zemepis-ostrov-obyvatele': [['Kréta', 600000, 640000], ['Irsko', 6.9e6, 7.3e6], ['Tchaj-wan', 23e6, 24e6]]
+    'zemepis-ostrov-obyvatele': [['Kréta', 600000, 640000], ['Irsko', 6.9e6, 7.3e6], ['Tchaj-wan', 23e6, 24e6]],
+    // Z nových dat 20. 12. 2026: plocha obrazů (Poslední večeře opravená na 460 × 880 cm), stran knih (medián vydání), délka hudby v s
+    'umeni-obrazy-plocha': [['Mona Lisa', 0.42, 0.43], ['Poslední večeře', 40.4, 40.6], ['Guernica', 27, 27.2], ['Dívka s perlou', 0.17, 0.18], ['Noční hlídka', 15.8, 16]],
+    'literatura-dila-strany': [['Hobit aneb Cesta tam a zase zpátky', 300, 320], ['R.U.R.', 90, 110], ['Vojna a mír', 1200, 1600], ['Pán prstenů', 1100, 1300]],
+    'hudba-dila-delka': [['Thriller', 2535, 2545], ['The Dark Side of the Moon', 2570, 2590], ['Billie Jean', 285, 300], ['Stairway to Heaven', 475, 490], ['The Wall', 4860, 4880]]
 };
 test('spolehlivost dat: známé položky každé vlastnosti mají skutečné hodnoty', () => {
     for (const prop of Vahy.PROPS) {
@@ -210,6 +214,54 @@ test('nové vlastnosti z 20. 12. 2026: vyřazené chybné položky, rodiny se na
     assert.ok(sample('vlajky-regiony-obyvatele').cards.every(card => card.detail), 'země');
 });
 
+test('vlastnosti z nových dat 20. 12. 2026: obrazy, knihy a hudba bez chybných údajů, cíle hudby od 50 minut, rodiny a zkrácené názvy', () => {
+    const prop = (id) => Vahy.PROP_BY_ID.get(id);
+    const eligible = (id) => items(prop(id).topic).filter(item => Vahy.isEligible(prop(id), item));
+    const names = (id) => new Set(eligible(id).map(item => item.n));
+    // Obrazy: bez sérií obrazů (víc verzí) a nad 100 m², Poslední večeře jen malba (v datech 700 × 880 cm, správně 460 × 880 cm)
+    const paintings = names('umeni-obrazy-plocha');
+    for (const name of ['Výkřik', 'Slunečnice', 'Lekníny', 'Poslední soud', 'Stropní fresky v Sixtinské kapli']) assert.ok(!paintings.has(name), name);
+    for (const name of ['Mona Lisa', 'Stvoření Adama', 'Zahrada pozemských rozkoší']) assert.ok(paintings.has(name), name);
+    const supper = items('umeni').find(item => item.n === 'Poslední večeře');
+    assert.equal(supper.f.m2, 61.6, 'data témat beze změny');
+    assert.equal(Vahy.valueOf(prop('umeni-obrazy-plocha'), supper), 40.48);
+    assert.ok(eligible('umeni-obrazy-plocha').every(item => item.ty !== 'série obrazů' && Vahy.valueOf(prop('umeni-obrazy-plocha'), item) <= 100));
+    // Knihy: bez pohádek, básní a povídek, bez Anny Kareninové (390 stran) a Dona Quijota (509 stran)
+    const books = names('literatura-dila-strany');
+    assert.ok(!books.has('Anna Kareninová') && !books.has('Důmyslný rytíř Don Quijote de la Mancha'));
+    assert.ok(eligible('literatura-dila-strany').every(item => !['pohádka', 'báseň', 'povídka'].includes(item.ty)));
+    assert.equal(prop('literatura-dila-strany').short('Hobit aneb Cesta tam a zase zpátky'), 'Hobit');
+    assert.equal(prop('literatura-dila-strany').short('Proces'), 'Proces');
+    // Hudba: alba a písně, vážná hudba s odhadem délky ne, chybné délky ne, 4′33″ ne (název je délka)
+    const music = names('hudba-dila-delka');
+    for (const name of ['Reputation', 'Fallen', 'Breakaway', 'Help!', '4\'33"', 'Má vlast', 'Louskáček', 'Čtvero ročních dob']) assert.ok(!music.has(name), name);
+    for (const name of ['Thriller', 'Billie Jean', 'Believe']) assert.ok(music.has(name), name);
+    // Rodiny (Pán prstenů a jeho svazky, album a jeho písně) se na váze nepotkají, cíl hudby je album od 50 minut
+    for (const id of ['literatura-dila-strany', 'hudba-dila-delka']) {
+        const byId = new Map(items(prop(id).topic).map(item => [item.q, item]));
+        let together = 0;
+        for (let i = 0; i < 60; i++) {
+            for (const level of ['medium', 'hard']) {
+                const round = Vahy.makeRound({ spec: id, items: items(prop(id).topic), level, seed: `rodiny|${i}`, ctx });
+                const families = [round.target, ...round.cards].map(card => prop(id).family(byId.get(card.id))).filter(Boolean);
+                together += families.length;
+                assert.equal(new Set(families).size, families.length, `${id} ${level} ${i}: dvě položky z jedné rodiny`);
+                if (id === 'hudba-dila-delka') assert.ok(round.target.value >= 3000, `${id} ${level} ${i}: cíl ${round.target.label}`);
+                if (id === 'literatura-dila-strany') assert.ok(![round.target.name, ...round.cards.map(card => card.name)].some(text => / aneb /.test(text)), round.question);
+            }
+        }
+        assert.ok(together > 0, `${id}: rodiny se v zadáních vyskytují`);
+    }
+    assert.equal(prop('hudba-dila-delka').family({ q: 'Q44320' }), prop('hudba-dila-delka').family({ q: 'Q193319' }), 'Thriller a Billie Jean');
+    // Popisky: autor nebo interpret (u anonymních obrazů sbírka), nikdy s hledaným číslem
+    const sample = (id) => Vahy.makeRound({ spec: id, items: items(prop(id).topic), level: 'easy', seed: 'popisky', ctx });
+    for (const id of ['umeni-obrazy-plocha', 'literatura-dila-strany', 'hudba-dila-delka']) {
+        const round = sample(id);
+        assert.ok(round.cards.every(card => !/\d/.test(card.detail)), `${id}: popisek bez čísla`);
+        assert.ok(round.cards.filter(card => card.detail).length >= round.cards.length - 1, `${id}: popisky`);
+    }
+});
+
 test('formátování: mezery mezi tisíci, desetinná čárka, jednotky a tvary slov', () => {
     assert.equal(Vahy.num(6650), `6${NBSP}650`);
     assert.equal(Vahy.num(1234567.891, 2), `1${NBSP}234${NBSP}567,89`);
@@ -248,6 +300,19 @@ test('formátování: mezery mezi tisíci, desetinná čárka, jednotky a tvary 
     assert.equal(unit('gmol', 18.02), `18,02${NBSP}g/mol`);
     assert.equal(unit('gmol', 342.3), `342,3${NBSP}g/mol`);
     assert.equal(unit('gmol', 7.95), `7,95${NBSP}g/mol`);
+    assert.equal(unit('m2', 0.424), `0,424${NBSP}m²`);
+    assert.equal(unit('m2', 0.0882), `0,0882${NBSP}m²`);
+    assert.equal(unit('m2', 4.8041), `4,8${NBSP}m²`);
+    assert.equal(unit('m2', 67.2938), `67,3${NBSP}m²`);
+    assert.equal(unit('pages', 310), 'asi 310 stran');
+    assert.equal(unit('pages', 1424), `asi 1${NBSP}424 stran`);
+    assert.equal(unit('pages', 3), 'asi 3 strany');
+    assert.equal(unit('duration', 2539), `42${NBSP}min 19${NBSP}s`);
+    assert.equal(unit('duration', 290), `4${NBSP}min 50${NBSP}s`);
+    assert.equal(unit('duration', 180), `3${NBSP}min`);
+    assert.equal(unit('duration', 45), `45${NBSP}s`);
+    assert.equal(unit('duration', 4869), `1${NBSP}h 21${NBSP}min`);
+    assert.equal(unit('duration', 7200), `2${NBSP}h`);
     assert.equal(Vahy.percentText(0.0037), `0,37${NBSP}%`);
     assert.equal(Vahy.percentText(0.125), `12,5${NBSP}%`);
     assert.equal(Vahy.percentText(0), `0${NBSP}%`);
@@ -263,7 +328,7 @@ const ORIGINAL = [
 // Nové vlastnosti z 20. 12. 2026, ve Vahách dne od 22. 12. 2026
 const ADDED_2212 = [
     'historie-staty-trvani', 'vlajky-regiony-rozloha', 'vlajky-regiony-obyvatele', 'chemie-latky-hmotnost', 'technika-letadla-kusy',
-    'zemepis-more-rozloha', 'zemepis-np-rozloha', 'zemepis-ostrov-obyvatele'
+    'zemepis-more-rozloha', 'zemepis-np-rozloha', 'zemepis-ostrov-obyvatele', 'umeni-obrazy-plocha', 'literatura-dila-strany', 'hudba-dila-delka'
 ];
 const topicOf = (id) => Vahy.PROP_BY_ID.get(id).topic;
 
@@ -310,7 +375,16 @@ test('Váhy dne od 22. 12. 2026: všechny vlastnosti včetně nových, každý d
     // Pevné pořadí (změnilo by hrané dny)
     assert.equal(Vahy.dailySpecId('2026-12-22'), 'historie-staty-trvani');
     assert.equal(Vahy.dailySpecId('2026-12-23'), 'chemie-latky-hmotnost');
-    assert.equal(Vahy.dailySpecId('2026-12-30'), 'zemepis-ostrov-obyvatele');
+    assert.equal(Vahy.dailySpecId('2026-12-24'), 'umeni-obrazy-plocha');
+    assert.equal(Vahy.dailySpecId('2026-12-26'), 'hudba-dila-delka');
+    assert.equal(Vahy.dailySpecId('2026-12-28'), 'literatura-dila-strany');
+    assert.equal(Vahy.dailySpecId('2027-01-02'), 'zemepis-ostrov-obyvatele');
+    // Okruhy kultury (umění, hudba, literatura, film, architektura) nikdy dva dny po sobě
+    const culture = new Set(['umeni', 'hudba', 'literatura', 'film', 'architektura']);
+    for (let i = 0; i < plan.topics.length; i++) {
+        const [a, b] = [plan.topics[i], plan.topics[(i + 1) % plan.topics.length]].map(specs => topicOf(specs[0]));
+        assert.ok(!(culture.has(a) && culture.has(b)), `${a} a ${b} po sobě`);
+    }
     assert.equal(Vahy.dailySpecId(dayAfter('2026-12-22', plan.topics.length)), 'historie-staty-trvani', 'po projití všech okruhů znovu historie');
     assert.equal(Vahy.dailySpecId(dayAfter('2026-12-23', plan.topics.length)), 'chemie-prvky-hmotnost', 'v okruhu další vlastnost');
     // Další plán (nové okruhy nebo vlastnosti) jen na konec s pozdějším dnem, poslední plán má všechny vlastnosti

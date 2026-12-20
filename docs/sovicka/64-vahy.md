@@ -46,18 +46,19 @@ o 20 větší než zaokrouhlená odchylka nejlepší kombinace (`isTrefa`).
   (zeměpis, chemie, biologie, architektura, film, sport, technika), v okruhu jeho vlastnosti dokola. Okruh se zopakuje nejdřív po
   týdnu a za sedm týdnů se vystřídají všechny vlastnosti. Nové okruhy a vlastnosti jen jako nový plán s dnem, od kterého platí.
   Tento plán hraje jen 21. 12. 2026 (zeměpis, Délka řek).
-- **Od 22. 12. 2026** (přání uživatele 20. 12. 2026: víc vlastností) platí druhý plán v `DAILY_PLANS` se všemi 27 vlastnostmi
-  v devíti okruzích: historie, chemie, vlajky a znaky, biologie, technika, sport, film, architektura, zeměpis (22. 12. Trvání
-  států minulosti, 23. 12. Molární hmotnost látek, 30. 12. Obyvatelé ostrovů). Každý den jiný okruh, okruh se zopakuje nejdřív
-  po devíti dnech, v okruhu vlastnosti dokola (nové vlastnosti okruhu první). Zeměpis je v pořadí poslední, protože 21. 12. hraje
-  zeměpis podle prvního plánu, takže ani přes hranici plánů se okruh nezopakuje dřív než po devíti dnech. Zeměpis má deset
-  vlastností, všechny se vystřídají za 90 dní, film a historie s jednou vlastností hrají každý devátý den (jiné zadání podle dne).
-  Kdyby se vlastnost dne nesestavila, zkusí se vlastnosti dalších dní plánu (`dailyOrder`, do 21. 12. dál `DAILY_SPECS`).
-  `dailyPlan(den)` vrátí plán platný v daný den (poslední, který už začal).
-- **Další okruhy** (umění, literatura, hudba, jakmile budou v datech sčítatelná čísla): nový plán na konec `DAILY_PLANS` s dnem,
-  od kterého platí (nejdřív den po nasazení), a v něm všechny okruhy včetně nových. Okruh, který hraje den před začátkem plánu,
-  dát v pořadí na konec. Test hlídá, že poslední plán má všechny vlastnosti a že v každém okně délky počtu okruhů (i přes hranici
-  plánů) jsou různé okruhy.
+- **Od 22. 12. 2026** (přání uživatele 20. 12. 2026: víc vlastností) platí druhý plán v `DAILY_PLANS` se všemi 30 vlastnostmi
+  ve dvanácti okruzích v pořadí historie, chemie, umění, vlajky a znaky, hudba, biologie, literatura, technika, film, sport,
+  architektura, zeměpis (22. 12. Trvání států minulosti, 23. 12. Molární hmotnost látek, 24. 12. Plocha obrazů, 26. 12. Délka
+  skladeb a alb, 28. 12. Počet stran knih, 2. 1. 2027 Obyvatelé ostrovů). Každý den jiný okruh, okruh se zopakuje nejdřív po
+  dvanácti dnech, v okruhu vlastnosti dokola (nové vlastnosti okruhu první). Okruhy kultury (umění, hudba, literatura, film,
+  architektura) jsou ob den, mezi nimi vědy, technika, sport a vlajky. Zeměpis je v pořadí poslední, protože 21. 12. hraje
+  zeměpis podle prvního plánu, takže ani přes hranici plánů se okruh nezopakuje dřív než po dvanácti dnech. Zeměpis má deset
+  vlastností, všechny se vystřídají za 120 dní, okruhy s jednou vlastností (historie, umění, hudba, literatura, film) hrají každý
+  dvanáctý den (jiné zadání podle dne). Kdyby se vlastnost dne nesestavila, zkusí se vlastnosti dalších dní plánu (`dailyOrder`,
+  do 21. 12. dál `DAILY_SPECS`). `dailyPlan(den)` vrátí plán platný v daný den (poslední, který už začal).
+- **Další okruhy nebo vlastnosti**: nový plán na konec `DAILY_PLANS` s dnem, od kterého platí (nejdřív den po nasazení), a v něm
+  všechny okruhy včetně nových. Okruh, který hraje den před začátkem plánu, dát v pořadí na konec. Test hlídá, že poslední plán
+  má všechny vlastnosti a že v každém okně délky počtu okruhů (i přes hranici plánů) jsou různé okruhy.
 - **Volná hra** (`practiceRound`): téma nebo mix, obtížnost jako u Řazení. Zadání vzniká ze semínka (`practiceSeed`), takže
   rozehraná hra jde po zavření aplikace obnovit (`resumeRound`).
 
@@ -75,17 +76,19 @@ Název na závaží (`nameOf`): krátký obecný název (nejvýš tři slova) do
 typu a čísla (řeka, ostrov, okres, 1939, BB-63) se nepřidávají, plynou z tématu. Položky, které do Vah nepatří, vynechává `LEFT_OUT`
 od daného dne: Stalinovy mrakodrapy (sedm budov, jedna výška k nim nesedí) od 21. 12. 2026.
 
-### Vlastnosti (27, z toho 17 mimo zeměpis)
+### Vlastnosti (30, z toho 20 mimo zeměpis)
 
 Jen sčítatelná čísla (roky, pořadí ani tvrdost ne). Vlastnosti, které už mají otázky Seřaď, berou stejný výběr spolehlivých
 položek jako `numeric-questions.js` (`base`), ostatní mají vlastní filtr. Otázka má cíl vždy v 1. pádě (končí „jako Německo?“),
-ať se nemusí skloňovat. Ukázky jsou zadání Střední obtížnosti (semínko `ukazka`). Osm vlastností přibylo 20. 12. 2026 (přání
-uživatele, ve Vahách dne od 22. 12. 2026), okruhy Historie a Vlajky a znaky jsou nové a v nabídce volné hry se objeví samy
-(`TOPIC_IDS`).
+ať se nemusí skloňovat. Ukázky jsou zadání Střední obtížnosti (semínko `ukazka`). Jedenáct vlastností přibylo 20. 12. 2026
+(přání uživatele, ve Vahách dne od 22. 12. 2026): osm z dat, která už aplikace měla, a tři z nových údajů z Wikidat (plocha obrazů,
+počet stran knih, délka skladeb a alb). Okruhy Historie, Vlajky a znaky, Umění, Literatura a Hudba jsou ve Vahách nové a v nabídce
+volné hry se objeví samy (`TOPIC_IDS`).
 
 Volitelné části vlastnosti: `value` = odvozené číslo místo pole `key` (trvání státu „do − od“), `family` = rodiny položek, které
 jsou totéž nebo jedna obsahuje druhou, a proto se na jedné váze nepotkají (cíl ani dvě karty z jedné rodiny, `familyOf`),
-`short` = zkrácení názvu na závaží i v otázce (národní parky, dlouhé úřední názvy států).
+`short` = zkrácení názvu na závaží i v otázce (národní parky, dlouhé úřední názvy států, knihy s „aneb“), `target` = omezení
+cílů (u hudby jen od 50 minut).
 
 | Téma | Vlastnost | id | Položek (známých) | Ukázka: cíl ≈ nejlepší kombinace |
 |---|---|---|---|---|
@@ -101,6 +104,9 @@ jsou totéž nebo jedna obsahuje druhou, a proto se na jedné váze nepotkají (
 | zeměpis | Obyvatelé ostrovů | `zemepis-ostrov-obyvatele` | 292 (84) | Borneo 18,6 mil. ≈ Jižní ostrov + Mallorca + Kjúšú + Severní ostrov (Nový Zéland), 0,3 % |
 | vlajky a znaky | Rozloha regionů států | `vlajky-regiony-rozloha` | 719 (197) | Prefektura Akita 11 638 km² ≈ Severní Holandsko + Prefektura Kjóto + Zeeland, 0 % |
 | vlajky a znaky | Obyvatelé regionů států | `vlajky-regiony-obyvatele` | 714 (196) | Alexandrie 5,2 mil. ≈ Čečensko + Győr-Moson-Sopron + Halland + Sonora, 0,15 % |
+| umění | Plocha obrazů | `umeni-obrazy-plocha` | 313 (87) | Sabinky 20,1 m² ≈ Urbinská Venuše + Odpověď záporožských kozáků sultánovi Mehmetovi IV. + Povolání svatého Matouše, 0,2 % |
+| literatura | Počet stran knih | `literatura-dila-strany` | 654 (248) | Plechový bubínek asi 707 stran ≈ Kocour v klobouku + Cesta do středu Země + R.U.R. + Dobrodružství Sherlocka Holmese, 0 % |
+| hudba | Délka skladeb a alb | `hudba-dila-delka` | 315 (87) | The Wall 1 h 21 min ≈ News of the World + November Rain + Please Please Me, 0,06 % |
 | historie | Trvání států minulosti | `historie-staty-trvani` | 408 (140) | Urartu 271 let ≈ Rakousko-Uhersko + Seldžucká říše + Vietnamská republika + Západní Německo, 0,74 % |
 | architektura | Výška mrakodrapů a věží | `architektura-mrakodrapy-vyska` | 211 (57) | 111 West 57th Street 435 m ≈ Torre Glòries + Herkulova věž + 30 St Mary Axe + Galatská věž, 0,23 % |
 | architektura | Délka mostů a tunelů | `architektura-mosty-delka` | 183 (43) | Brooklynský most 1,82 km ≈ pět mostů, 0,55 % |
@@ -151,10 +157,29 @@ Nové vlastnosti z 20. 12. 2026 podrobně (data zkontrolovaná proti skutečným
 - **Obyvatelé ostrovů** (`zemepis/ostrov`, typ ostrov bez souostroví, popisek země): Velká Británie 65,1 mil. odpovídá Anglii,
   Skotsku a Walesu s menšími ostrovy (bez Severního Irska, celé Spojené království má 67 mil.), od samotného ostrova se liší asi
   o 1 %, proto zůstává. Irsko 7,2 mil. je celý ostrov (i Severní Irsko).
+- **Plocha obrazů** (`umeni/obrazy`, pole `m2` z rozměrů v cm, popisek autor, u anonymních děl sbírka): od 0,015 m² (kresby) po
+  67,3 m² (Svatba v Káni galilejské). Bez sérií obrazů (Výkřik, Slunečnice, Lekníny, Napoleon překračující Alpy: víc verzí různé
+  velikosti) a nad 100 m² (Poslední soud, stropy Sixtinské kaple a paláce Barberini). Poslední večeře má v datech 700 × 880 cm
+  (61,6 m², i se stěnou nad malbou), samotná malba má 460 × 880 cm, proto se ve Vahách počítá 40,5 m² (data témat beze změny).
+  Rozměry ostatních známých obrazů sedí (Mona Lisa 79,4 × 53,4 cm = 0,424 m², Guernica 27,1 m², Noční hlídka 15,9 m²).
+- **Počet stran knih** (`literatura/dila`, pole `pages`, popisek autor): medián stran z vydání ve Wikidatech, proto se ukazuje
+  přibližně („asi 310 stran“). Bez pohádek, básní a povídek (jen jednotlivé texty), vyřazené Anna Kareninová (390 stran, celý
+  román má přes 800) a Don Quijote (509 stran, oba díly mají přes 1 000). Rodina: Pán prstenů a jeho tři svazky. Dvojí název
+  zkráceně (`short`): „Hobit aneb Cesta tam a zase zpátky“ → „Hobit“, „Večer tříkrálový aneb Cokoli chcete“ → „Večer tříkrálový“.
+- **Délka skladeb a alb** (`hudba/dila`, pole `sec`, popisek interpret nebo autor): alba a písně mají pevnou délku nahrávky
+  (Thriller 42 min 19 s, Billie Jean 4 min 50 s, The Wall 1 h 21 min). Vážná hudba má v datech odhad zaokrouhlený na půl minuty
+  (Má vlast 80 min, Louskáček 90 min, Čtvero ročních dob 40 min) a trvání záleží na provedení, proto ve Vahách není (stejně jako
+  opery). Vyřazené chybné délky: Reputation (v datech 18 min, album má asi 56 min), Fallen a Breakaway (přes 73 min, alba mají asi
+  48 min), Help! (30 min 45 s, album má asi 34 min) a 4′33″ (název je sama délka). Rodiny alba a jeho písní: Thriller a Billie Jean,
+  Innuendo a The Show Must Go On, The Fame Monster a Bad Romance, Yellow Submarine a All You Need Is Love, Teenage Dream a jeho
+  tři písně, Never Mind the Bollocks a God Save the Queen, Merry Christmas a All I Want for Christmas Is You. Cíl jen od 50 minut
+  (`target`): mezi písněmi (do 9 minut) a alby (od 30 minut) nic není, takže kratší alba se z ostatních známých děl skoro nikdy
+  složit nedají (bez omezení by Váhy dne asi v desetině případů potřebovaly povolení).
 
 Jednotky s českým formátem (`UNITS`, nedělitelná mezera mezi tisíci, desetinná čárka): „83,2 mil. obyvatel“, „1,4 mld. obyvatel“,
 „6 650 km“, „357 022 km²“, „81 000 diváků“, „814 dílů“, „8 849 m“, „50,45 km“ (mosty od kilometru), „3,69 kg“, „9,07 t“
-(od tuny), „196,97 u“, „13 860 MW“, „421 let“, „2 roky“, „44 000 kusů“, „18,02 g/mol“. Odchylka: „0,37 %“ (pod 1 % na setiny),
+(od tuny), „196,97 u“, „13 860 MW“, „421 let“, „2 roky“, „44 000 kusů“, „18,02 g/mol“, „0,424 m²“ (tři platné číslice),
+„asi 310 stran“, „42 min 19 s“, „1 h 21 min“ (od hodiny bez sekund). Odchylka: „0,37 %“ (pod 1 % na setiny),
 „12,5 %“.
 
 Vynechané po kontrole dat: hmotnost savců (míchané jednotky, slon indický 95, klokan obrovský 0,0008), ptáci pod 1 kg (u pěvců
@@ -182,18 +207,19 @@ Záruky (hlídá `tests/vahy.test.js` pro Váhy dne na 120 dní dopředu a pro k
   když přidání přiblíží, od nejmenší, dokud se vejde, nebo vzal všechny karty menší než cíl, trefu nedostane (`greedyPicks`),
 - stejné semínko a data dají stejné zadání, sousední Váhy dne jsou z různých témat.
 
-Čísla obtížnosti (všech 27 vlastností, 10 zadání na obtížnost, 20. 12. 2026, Váhy dne 21. 12. 2026 až 19. 4. 2027):
+Čísla obtížnosti (všech 30 vlastností, 10 zadání na obtížnost, 20. 12. 2026, Váhy dne 21. 12. 2026 až 19. 4. 2027):
 
 | | Kombinací do 5 % (průměr, rozpětí) | Nejlepší odchylka (průměr) | Karet v nejlepší kombinaci | Méně známých karet |
 |---|---|---|---|---|
-| Lehká (6 karet, 63 kombinací) | 2,8 (2–6) | 0,47 % | 2,9 | 0 % |
-| Střední (8 karet, 255) | 9,8 (2–14) | 0,30 % | 3,5 | 0 % |
-| Těžká (10 karet, 1023) | 16,5 (4–20) | 0,20 % | 3,7 | 65 % |
-| Váhy dne (10 karet, 1023) | 15,5 (2–20) | 0,23 %, nejvýš 0,83 % | 3,4 | 1 % |
+| Lehká (6 karet, 63 kombinací) | 2,8 (2–6) | 0,48 % | 3,0 | 0 % |
+| Střední (8 karet, 255) | 9,7 (2–14) | 0,30 % | 3,5 | 0 % |
+| Těžká (10 karet, 1023) | 16,3 (4–20) | 0,21 % | 3,6 | 66 % |
+| Váhy dne (10 karet, 1023) | 15,2 (2–20) | 0,22 %, nejvýš 0,93 % | 3,3 | 0 % |
 
-Za 120 dní Vah dne jediné zadání potřebovalo povolení (`eased`, Hmotnost pravěkých tvorů 21. 1. 2027) a žádné nemá nejlepší
-kombinaci nad 1 %. Za dva roky (730 dní) jen tři povolení, všechna u Hmotnosti pravěkých tvorů (43 položek). Každá z osmi nových
-vlastností se sestaví na všech obtížnostech i ve Vahách dne bez povolení (40 semínek na obtížnost). Náhodně vybraná kombinace je
+Za 120 dní Vah dne žádné zadání nepotřebovalo povolení (`eased`) a žádné nemá nejlepší kombinaci nad 1 %. Za dva roky (730 dní)
+jen tři povolení, všechna u Hmotnosti pravěkých tvorů (43 položek). Každá z jedenácti nových vlastností se sestaví na všech
+obtížnostech i ve Vahách dne bez povolení (40 až 60 semínek na obtížnost), jen Délka skladeb a alb potřebuje ve Vahách dne asi v 1 %
+semínek druhý stupeň (nejlepší kombinace i tak do 0,6 %, ve skutečném plánu za dva roky ani jednou). Náhodně vybraná kombinace je
 dobrá jen asi v 1,5 % případů (Váhy dne), u Lehké asi ve 4 %.
 
 ### XP
