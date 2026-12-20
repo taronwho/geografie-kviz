@@ -666,11 +666,10 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector('[data-action="nest-gifts"]');
             await tab.evaluate(() => window.dispatchEvent(new Event('resize')));
             await tab.waitForTimeout(300);
-            const strip = await tab.$('#gift-row');
-            if (strip) {
-                assert.match(await tab.textContent('#gift-row'), /3 dárky pro tebe[^]*Nejnovější od: Mudrlant · čekají v Burze[^]*Ukázat/);
-                assert.equal(await tab.getAttribute('#gift-row', 'data-gift-count'), '3');
-            } else assert.match(await tab.textContent('[data-gift-chip]'), /3 dárky/);
+            // Dárek je čip mezi čekajícími odměnami záložky Dnes (dnes-ui.js): na úzkém displeji jen obrázek, celý text má pro čtečku
+            assert.equal(await tab.getAttribute('#gift-row', 'data-gift-count'), '3');
+            if (await tab.$('#gift-row[data-gift-chip]')) assert.match(await tab.getAttribute('#gift-row', 'aria-label'), /3 dárky pro tebe: Nejnovější od: Mudrlant · čekají v Burze/);
+            else assert.match(await tab.textContent('#gift-row'), /3 dárky pro tebe[^]*Nejnovější od: Mudrlant · čekají v Burze[^]*Ukázat/);
             const fit = await tab.evaluate(() => { const main = document.getElementById('app-content'); return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
             assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${label}: Dnes se vejde (${JSON.stringify(fit)})`);
             await noDots(tab, `${label}: Dnes`);
@@ -693,7 +692,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#btn-home');
             await nav.waitForHome(tab);
             await nav.go(tab, 'dnes');
-            await tab.waitForFunction(() => /2 dárky/.test((document.querySelector('[data-action="nest-gifts"]') || {}).textContent || ''));
+            await tab.waitForFunction(() => { const el = document.querySelector('[data-action="nest-gifts"]'); return Boolean(el) && el.dataset.giftCount === '2' && /2 dárky/.test(el.getAttribute('aria-label') || el.textContent); });
             assert.deepEqual(problems, [], label);
             await context.close();
         });
