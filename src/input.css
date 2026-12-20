@@ -1678,25 +1678,26 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .mys-focus { --mys-blur: 16px; }
 .mys-focus-soft { --mys-blur: 6px; }
 .mys-focus-heavy { --mys-blur: 24px; }
-/* Zlatý déšť: jiskry vyletí zpoza sovy a padají dolů (dráha --dx, vrchol --dy, zpoždění --gd); stejný vzhled jako .vahy-spark */
+/* Zlatý déšť: jiskry vyletí zpoza sovy, rozletí se do šířky a padají přes jméno odpovědi (dráha --dx, vrchol --dy, pád --fall, zpoždění
+   --gd); karta je při dešti overflow-hidden, nic nepřesáhne. Stejný vzhled jako .vahy-spark */
 .gold-rain { position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; }
 .gold-rain-spark { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px; background: radial-gradient(circle at 35% 30%, #fff6c8, #f5c542 55%, #c98a1c); opacity: 0; rotate: 45deg; }
 .gold-rain-spark:nth-child(3n) { left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 999px; }
 .gold-rain-spark:nth-child(4n) { background: radial-gradient(circle at 35% 30%, #fff, #ffe08a 60%, #e8ae38); }
-.gold-rain-spark:nth-child(1) { --dx: -96px; --dy: -46px; --gd: 0ms; }
-.gold-rain-spark:nth-child(2) { --dx: -70px; --dy: -74px; --gd: 40ms; }
-.gold-rain-spark:nth-child(3) { --dx: -40px; --dy: -88px; --gd: 90ms; }
-.gold-rain-spark:nth-child(4) { --dx: -12px; --dy: -70px; --gd: 20ms; }
-.gold-rain-spark:nth-child(5) { --dx: 18px; --dy: -92px; --gd: 60ms; }
-.gold-rain-spark:nth-child(6) { --dx: 46px; --dy: -80px; --gd: 0ms; }
-.gold-rain-spark:nth-child(7) { --dx: 78px; --dy: -62px; --gd: 100ms; }
-.gold-rain-spark:nth-child(8) { --dx: 104px; --dy: -40px; --gd: 30ms; }
-.gold-rain-spark:nth-child(9) { --dx: -112px; --dy: -24px; --gd: 80ms; }
-.gold-rain-spark:nth-child(10) { --dx: -54px; --dy: -52px; --gd: 110ms; }
-.gold-rain-spark:nth-child(11) { --dx: 0px; --dy: -100px; --gd: 50ms; }
-.gold-rain-spark:nth-child(12) { --dx: 60px; --dy: -46px; --gd: 120ms; }
-.gold-rain-spark:nth-child(13) { --dx: 116px; --dy: -20px; --gd: 70ms; }
-.gold-rain-spark:nth-child(14) { --dx: -26px; --dy: -36px; --gd: 10ms; }
+.gold-rain-spark:nth-child(1) { --dx: -118px; --dy: -22px; --fall: 115px; --gd: 0ms; }
+.gold-rain-spark:nth-child(2) { --dx: -86px; --dy: -30px; --fall: 130px; --gd: 40ms; }
+.gold-rain-spark:nth-child(3) { --dx: -52px; --dy: -27px; --fall: 105px; --gd: 90ms; }
+.gold-rain-spark:nth-child(4) { --dx: -20px; --dy: -32px; --fall: 138px; --gd: 20ms; }
+.gold-rain-spark:nth-child(5) { --dx: 22px; --dy: -30px; --fall: 120px; --gd: 60ms; }
+.gold-rain-spark:nth-child(6) { --dx: 54px; --dy: -26px; --fall: 110px; --gd: 0ms; }
+.gold-rain-spark:nth-child(7) { --dx: 88px; --dy: -28px; --fall: 132px; --gd: 100ms; }
+.gold-rain-spark:nth-child(8) { --dx: 120px; --dy: -20px; --fall: 112px; --gd: 30ms; }
+.gold-rain-spark:nth-child(9) { --dx: -140px; --dy: -10px; --fall: 100px; --gd: 80ms; }
+.gold-rain-spark:nth-child(10) { --dx: -66px; --dy: -16px; --fall: 125px; --gd: 110ms; }
+.gold-rain-spark:nth-child(11) { --dx: 4px; --dy: -22px; --fall: 108px; --gd: 50ms; }
+.gold-rain-spark:nth-child(12) { --dx: 72px; --dy: -14px; --fall: 128px; --gd: 120ms; }
+.gold-rain-spark:nth-child(13) { --dx: 142px; --dy: -9px; --fall: 105px; --gd: 70ms; }
+.gold-rain-spark:nth-child(14) { --dx: -36px; --dy: -12px; --fall: 135px; --gd: 10ms; }
 .mys-skip-1 { --mys-skip: 100ms; } .mys-skip-2 { --mys-skip: 200ms; } .mys-skip-3 { --mys-skip: 300ms; } .mys-skip-4 { --mys-skip: 400ms; } .mys-skip-5 { --mys-skip: 500ms; } .mys-skip-6 { --mys-skip: 600ms; } .mys-skip-7 { --mys-skip: 700ms; } .mys-skip-8 { --mys-skip: 800ms; } .mys-skip-9 { --mys-skip: 900ms; } .mys-skip-10 { --mys-skip: 1000ms; } .mys-skip-11 { --mys-skip: 1100ms; } .mys-skip-12 { --mys-skip: 1200ms; } .mys-skip-13 { --mys-skip: 1300ms; } .mys-skip-14 { --mys-skip: 1400ms; } .mys-skip-15 { --mys-skip: 1500ms; } .mys-skip-16 { --mys-skip: 1600ms; }
 @media (prefers-reduced-motion: no-preference) {
     .mys-focus { animation: mysFocus 0.9s cubic-bezier(0.25, 0.8, 0.3, 1) backwards; animation-delay: calc(0ms - var(--mys-skip, 0ms)); }
@@ -1716,8 +1717,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes goldRain {
     0% { opacity: 0; translate: 0 0; scale: 0.4; rotate: 45deg; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
     10% { opacity: 1; }
-    45% { translate: calc(var(--dx, 0px) * 0.75) var(--dy, -60px); scale: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
-    100% { opacity: 0; translate: var(--dx, 0px) calc(var(--dy, -60px) + 70px); scale: 0.7; rotate: 225deg; }
+    55% { opacity: 1; }
+    40% { translate: calc(var(--dx, 0px) * 0.7) var(--dy, -30px); scale: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    100% { opacity: 0; translate: var(--dx, 0px) calc(var(--dy, -30px) + var(--fall, 90px)); scale: 0.7; rotate: 225deg; }
 }
 
 /* ===== Mapa: výsledek (question-map.js createMapView s motion, docs/MAPA.md) =====

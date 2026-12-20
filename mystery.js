@@ -2047,7 +2047,7 @@
         const settled = Boolean(view.notice) || entry.tips.some(tip => Math.abs(Date.now() - tip.at) < MOTION_FRESH);
         return `
             <div id="mystery-screen" data-mystery-status="${status}" class="${settled ? '' : 'fade-in '}flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-4 pb-6 short:gap-2 short:p-3 dark:bg-slate-900${skipClass(motion.tip)}">
-                <div class="rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-indigo-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
+                <div class="${motion.rain ? 'shrink-0 overflow-hidden ' : ''}rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-indigo-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
                     ${motion.solve ? owlSwapHtml(motion.rain) : art(status === 'solved' ? 'sova-oslava' : ART, 'mx-auto h-16 w-16 short:h-12 short:w-12')}
                     <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">${esc(header)}</p>
                     ${reveal}
