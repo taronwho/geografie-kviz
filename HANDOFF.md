@@ -130,6 +130,7 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
   po tipu vzdálenost, od 3. špatného tipu i směr na kompasu. Obě mají hádanku dne (pořadí dne v `minigame_results`, vyřešené před vzdanými,
   pak body a čas, varianta je QID), archiv a volnou hru L/S/T. Odpovědi a nápovědy jsou předem spočítané v `data/hadej-co.json`
   a `data/hadej-kde.json` (`scripts/build-hadej.mjs`, jen nesporné hodnoty). Logika `hadej*.js`, obrazovky `hadej-*-ui.js`.
+  Hnízdo dá za každou z her jednou denně předmět (`GAME_ITEMS` v `nest.js`) a jiskru Hravosti jako ostatní minihry dne.
   Zároveň opravené odesílání výsledku Vah do pořadí dne v `social.js` (dřív se poslalo jako Řazení s oříznutou hodnotou).
 - **Jména tvorů podle druhu** (20. 12. 2026, `nest-jmeno.js`): sovy sový seznam, ptáci a plazi podle rodu, super tvorové vlastní, kostka Jiné jméno.
 - **Oči 9 vzácných ptáků** (20. 12. 2026): mrkání skokem místo prolnutí (nic neprosvítá), pootevřené oko z profilu celé (`WINK_MAIN_EYE` v `scripts/hnizdo-art.py`).

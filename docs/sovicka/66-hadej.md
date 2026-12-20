@@ -90,7 +90,9 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   hráčů, kteří hádanku uhodli. Hodnoty 0 až 1 999 999, varianta `^Q[0-9]{1,10}$`.
 - **Archiv denních her** (`dnes-archiv.js`): obě hry od 20. 12. 2026, minulý den za půlku XP, nic se neukládá ani neposílá.
 - **Záložka Dnes a Hrát**: řádky `hadej-co-card` a `hadej-kde-card` (krátce Co jsem a Kde jsem), dlaždice v Hrát.
-- Hnízdo za tyto hry zatím nic nedává (nejsou v `GAMES` v `nest.js`).
+- **Hnízdo:** dohrané kolo (hádanka dne i volná hra, ne archiv) dá jednou denně odměnu za každou hru zvlášť: Co jsem `hadej-co`
+  (lampička, klubíčko nebo zvoneček), Kde jsem `hadej-kde` (peříčko na proutku, koupel nebo polštářek), `GAME_ITEMS` v `nest.js`.
+  Obě hry se počítají mezi minihry dne pro Hravost (`MINIGAMES` v `nest-ui.js`).
 
 ### Obrazovky a pohyb
 

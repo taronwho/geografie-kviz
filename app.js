@@ -14773,16 +14773,16 @@
 
     // --- Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanka dne s pořadím a volná hra; data data/hadej-co.json
     // a data/hadej-kde.json (scripts/build-hadej.mjs) se stáhnou až při otevření hry ---
-    const hadejDeps = () => ({
+    const hadejDeps = (game) => ({
         appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
         uiArt, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading, core: window.MudrlantCore, reducedMotion: () => reducedMotion(),
         style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
         loadData: (url) => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); }),
-        // XP jako u Vah (den hraní, odznaky, cíle, sezóna); strop a výši hlídá hadej.js
-        awardXp: (xp) => awardModeXp(xp)
+        // XP jako u Vah (den hraní, odznaky, cíle, sezóna) a předmět do Hnízda jednou za den; strop a výši hlídá hadej.js
+        awardXp: (xp) => { nestGame(game); return awardModeXp(xp); }
     });
-    if (HadejCoUi) hadejCoCtl = HadejCoUi.createController(hadejDeps());
-    if (HadejKdeUi) hadejKdeCtl = HadejKdeUi.createController(hadejDeps());
+    if (HadejCoUi) hadejCoCtl = HadejCoUi.createController(hadejDeps('hadej-co'));
+    if (HadejKdeUi) hadejKdeCtl = HadejKdeUi.createController(hadejDeps('hadej-kde'));
 
     // --- Skládačka (puzzle.js): vlajka nebo obrys státu z dílků; obrazovky, tažení a sbírku má puzzle.js, sem patří jen napojení ---
     // Data: vlajky států z tématu Vlajky (obrázek z Commons jako blob přes photo-blob.js), obrysy z data/mapa-tvary.json pro státy Zeměpisu.
