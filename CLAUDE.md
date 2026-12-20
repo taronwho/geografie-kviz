@@ -20,7 +20,7 @@
 - E-mail ani jiné osobní údaje uživatele nikdy neposílej externím službám.
 - Zdroj obrázků se volí podle kreditů: před dávkou zkontroluj zůstatek (ElevenLabs `account_get_usage`) a vezmi levnější cestu, na kterou kredity stačí. Primárně Gemini-obrazky, model Nano Banana 2 Lite (`lite`) v 1K.
 - Když je potřeba víc obrázků naráz (nový tvor, sada předmětů), v Gemini se primárně používá batch (`submit_image_batch`, výsledky přes `get_image_batch`): stojí polovinu, Lite asi 0,017 $ za obrázek, výsledek do 24 h. Batch nebere přiložené obrázky, takže to, co potřebuje předlohu (fáze tvora podle maskota a dospělého, výrazy jako úprava těla), jde přes `generate_image`. Dávkuj vše, co jde popsat jen textem, a obrázky s předlohou dělej jednotlivě.
-- U tvorů má přednost kvalita a stejný vzhled. **Zkouška u příštího tvora** (přání uživatele 19. 12. 2026): výchozí obrázek (dospělý, nebo vejce) normálně přes `generate_image`, část ostatních přes batch jen podle textu. Výsledek zapsat do oddílu obrázků (kolik obrázků z batche je v pořádku, kolik špatně, cena) a podle něj se rozhodne, jestli batch u tvorů používat dál.
+- U tvorů má přednost kvalita a stejný vzhled. Zkouška batche u tvora (přání uživatele 19. 12. 2026, provedená 20. 12. 2026 u tukana a plameňáka, `docs/obrazky/59-novi-ptaci.md`): 8 z 8 těl fází 1–4 z batche jen podle textu bylo použitelných a sedělo k dospělému. Proto u tvorů dál: výchozí obrázek (dospělý, nebo vejce) přes `generate_image` (s maskotem a hotovým tvorem stejného druhu jako vzorem stylu), těla ostatních fází přes batch podle textu (popis dospělého slovy v každém promptu), výrazy a křídla přes `generate_image` s tělem jako předlohou. Kdyby batch u některého tvora nevyšel, chybné obrázky se udělají přes `generate_image`.
 
 ## Souběžná práce agentů (bez konfliktů)
 1. **Slučovat hned a po malých kouscích.** Hotová práce se hned sloučí do vývojové větve a nahraje. Další agent začíná z aktuálního stavu.
@@ -59,6 +59,7 @@ Body obnovy:
 - `6e731bd4` (19. 12. 2026): nasazený stav před schématem 77 (legendární tvor krtník; schéma 76, PR #379, živě `mudrlant-12ed8b7`).
 - `3a29dae4` (19. 12. 2026): nasazený stav před schématem 78 (vzácný tvor chameleon pardálí; schéma 77, PR #381, živě `mudrlant-975e021`).
 - `b15725d1` (19. 12. 2026): nasazený stav před schématem 79 (vzácný tvor ještěrka obecná; schéma 78, PR #382, živě `mudrlant-54ed981`).
+- `1c1e0cd3` (20. 12. 2026): nasazený stav před schématem 81 (vzácní ptáci tukan a plameňák, šance na legendární vejce zpět na 6 %; schéma 80, PR #386, živě `mudrlant-2190068`).
 
 ## Testy
 - Testy logiky (vše kromě `tests/e2e*` a `tests/sql-*`) se pouštějí najednou: `node --test $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)`.
@@ -75,6 +76,9 @@ Body obnovy:
 - Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026 se souhlasem uživatele: nejdřív ji ověří na zkušební databázi a po spuštění zkontroluje `schema_version()` na serveru.
 - **Souhlas předem** (přání uživatele 19. 12. 2026): na spuštění se Claude zeptá jednou, až je schéma hotové a ověřené na zkušební databázi, ještě před nasazením, a krátce shrne, co aktualizace mění. Pak už na odpověď nečeká.
 - Pořadí (přání uživatele 19. 12. 2026): **nejdřív se nasadí aplikace** s novým `REQUIRED_SCHEMA` (PR do `main`, sloučení, ověření živého service workeru) **a hned potom se spustí aktualizace v Supabase**, ať nové funkce nečekají. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
+
+## Herní rovnováha
+- Pravděpodobnosti v Hnízdě rozhoduje Claude sám (přání uživatele 19. 12. 2026), s jedním pravidlem: celková šance na vzácné, super vzácné a legendární tvory zůstává zhruba stejná, i když tvorové přibývají. Nový tvor si podíl dělí s ostatními ve skupině (`LEGEND_CHANCE` 0,06, `SUPER_FROM_RARE`, `SUPER_DAILY` a podobné se kvůli novému tvorovi nemění).
 
 ## Předávací shrnutí
 - `HANDOFF.md` je vstupní bod pro další relaci. Aktualizuje se po větším celku (nový režim, nové schéma, nový tvor, změna pravidel), ne po každé drobnosti.

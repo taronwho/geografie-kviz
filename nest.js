@@ -94,13 +94,13 @@
         vyr: { name: 'Výr velký', short: 'Výr', tier: 'vzacne', fact: 'Největší sova Evropy s oranžovýma očima a velkými oušky. Jeho hluboké „hú-ó“ je slyšet daleko.' },
         // Další skuteční ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29, každý údaj ze dvou zdrojů): dvě sovy jako ostatní sovy a tři
         // ptáci, kteří nejsou sovy (bird: texty, fáze a hlášky jako u tvorů, g rod, wings křídla). Skutečné barevné formy nemají; paint:
-        // od 1. 12. 2026 pohádkové barvy jako super tvorové (rozhodnutí hráče, PAINT_CHANCE), fakt o skutečném zbarvení zůstane. ready: false = obrázky ještě nejsou (vygenerují se po obnově kreditů 28. 12. 2026, docs/OBRAZKY.md oddíl 59):
-        // z vajec nepadá, ve vývojářských nástrojích není a do Alba se nedostane (hráč ho nemůže mít).
+        // od 1. 12. 2026 pohádkové barvy jako super tvorové (rozhodnutí hráče, PAINT_CHANCE), fakt o skutečném zbarvení zůstane. Obrázky
+        // docs/OBRAZKY.md oddíl 59 (tukan a plameňák od 20. 12. 2026 z Gemini, schéma 81). Druh bez obrázků by dostal ready: false (isReadySp).
         blakiston: { paint: true, name: 'Výr Blakistonův', short: 'Výr Blakistonův', tier: 'vzacne', fact: 'Největší sova světa: váží až 4,6 kilogramu a rozpětí křídel má skoro 2 metry. Žije u řek na Dálném východě, v Japonsku a Rusku, a loví hlavně ryby. Pro rybu se vrhne z břehu do mělké vody, nebo do ní rovnou vejde.' },
         trpaslici: { paint: true, name: 'Kulíšek trpasličí', short: 'Kulíšek trpasličí', tier: 'vzacne', fact: 'Nejmenší sova světa: měří asi 14 centimetrů a váží kolem 40 gramů. Hnízdí na pouštích na jihu USA a v Mexiku, často v dutinách, které do obřích kaktusů saguaro vyklovali datlové. Anglicky se jmenuje elf owl, sova skřítek.' },
         lednacek: { paint: true, name: 'Ledňáček říční', short: 'Ledňáček', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Žije i u nás u čistých řek a rybníků. Číhá na větvi nad vodou a pro rybičku skočí střemhlav, hlavou napřed. Modré peří nebarví barvivo: dělá ho drobounká stavba pírek, která odráží hlavně modré světlo.' },
-        tukan: { paint: true, name: 'Tukan obrovský', short: 'Tukan', tier: 'vzacne', bird: true, g: 'm', wings: true, ready: false, fact: 'Největší tukan, žije v Jižní Americe. Jeho obří oranžový zobák je uvnitř dutý a lehký. Když je horko, odvádí z těla teplo, a ve spánku si ho tukan schová pod křídlo.' },
-        plamenak: { paint: true, name: 'Plameňák růžový', short: 'Plameňák', tier: 'vzacne', bird: true, g: 'm', wings: true, ready: false, fact: 'Mláďata plameňáků jsou šedá. Růžový je plameňák z potravy: drobní korýši a řasy, které cedí zobákem z vody, obsahují karotenoidy, oranžová barviva jako v mrkvi.' },
+        tukan: { paint: true, name: 'Tukan obrovský', short: 'Tukan', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Největší tukan, žije v Jižní Americe. Jeho obří oranžový zobák je uvnitř dutý a lehký. Když je horko, odvádí z těla teplo, a ve spánku si ho tukan schová pod křídlo.' },
+        plamenak: { paint: true, name: 'Plameňák růžový', short: 'Plameňák', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Mláďata plameňáků jsou šedá. Růžový je plameňák z potravy: drobní korýši a řasy, které cedí zobákem z vody, obsahují karotenoidy, oranžová barviva jako v mrkvi.' },
         // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
@@ -369,10 +369,10 @@
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
-    // Legendární vejce (pták Noh, hipogryf, krtník): super vejce je legendární v 9 % případů, každé z nich tedy asi ve 3 % (ostatní
-    // celoroční super vejce každé asi v 8,3 %), tj. asi třikrát vzácněji; Kvíz dne tak dá legendární vejce asi jednou za 6 let hraní.
-    // Do 19. 12. 2026 6 % pro dvě vejce: s krtníkem se šance zvedla, aby každé legendární vejce zůstalo stejně vzácné
-    const LEGEND_CHANCE = 0.09;
+    // Legendární vejce (pták Noh, hipogryf, krtník): super vejce je legendární v 6 % případů, bez ohledu na počet legendárních vajec
+    // (pravidlo uživatele z 19. 12. 2026: celková šance skupiny zůstává, nový tvor si ji dělí s ostatními). Každé ze tří tedy asi ve 2 %
+    // (ostatní celoroční super vejce každé asi v 7,8 %); Kvíz dne dá legendární vejce asi jednou za 9 let hraní
+    const LEGEND_CHANCE = 0.06;
     const isSuperEgg = (eg) => Boolean(eg) && has(EGG_SHAPES, eg.s) && EGG_SHAPES[eg.s].tier === 'super';
     // Kde tvor bydlí (c.w): hnízdo, nebo Vánoční krmítko – hnízdo navíc jen pro Vánočního tvora (SPECIES[…].home). Vejce zná svůj druh
     // už od vzniku (c.sp), takže i vejce ví, kam patří.

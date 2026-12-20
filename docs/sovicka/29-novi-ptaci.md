@@ -3,7 +3,8 @@
 Přání hráče: ze vzácných vajec (tier `vzacne`, stejně jako vzácné sovy) se můžou vylíhnout i další skuteční ptáci: výr Blakistonův,
 nejmenší sova světa, ledňáček říční, tukan a plameňák. Fakta pravdivá a srozumitelná dětem, každé aspoň ze dvou zdrojů; barvy jen
 skutečné formy (pravidla oddílu 27). Obrázky hráč schválil pro výra Blakistonova, nejmenší sovu a ledňáčka hned, pro tukana a plameňáka
-až po obnově kreditů 28. 12. 2026 (do té doby `ready: false`). (Logika `nest.js` `SPECIES`, `isBirdSp`, `isCreatureSp`, `isReadySp`,
+až po obnově kreditů 28. 12. 2026 (do té doby `ready: false`). Nakonec vznikli dřív, 20. 12. 2026 v Gemini, a líhnou se od
+schématu 81 (`docs/OBRAZKY.md` oddíl 59, část „Tukan a plameňák v Gemini“). (Logika `nest.js` `SPECIES`, `isBirdSp`, `isCreatureSp`, `isReadySp`,
 `READY_IDS`, `BIRD_PHASES`, `FORM_FACTS`, `FAVS`, `PET_CALLS`, `TALENTS`, `SPECIES_CODE`, `LATIN`; texty `nest-ui.js`, `nest-promena.js`;
 obrázky `docs/OBRAZKY.md` oddíl 59, `scripts/hnizdo-art.py`, `scripts/hnizdo-barvy.py`; testy
 `tests/nest-novi-ptaci.test.js`.)
@@ -31,7 +32,7 @@ obrázky `docs/OBRAZKY.md` oddíl 59, `scripts/hnizdo-art.py`, `scripts/hnizdo-b
 ### Pravidla ve hře
 
 - **Z vejce**: všech pět je `tier: 'vzacne'`, padají ze vzácného vejce jako vzácné sovy (`speciesFor`, rovnoměrně mezi hotovými druhy
-  tieru). Druh s `ready: false` (tukan, plameňák) do výběru nevstupuje (`READY_IDS`), není ve vývojářských nástrojích a do Alba se
+  tieru). Druh s `ready: false` (tukan a plameňák do 20. 12. 2026) do výběru nevstupuje (`READY_IDS`), není ve vývojářských nástrojích a do Alba se
   nedostane. Hotové vzácné vejce, které ještě není vylíhnuté, se po aktualizaci může vylíhnout i v nový druh (druh je překvapení).
 - **Sovy** (výr Blakistonův, kulíšek trpasličí) se chovají přesně jako ostatní sovy (fáze holátko až dospělá, „Hú!“, texty „sova“).
 - **Ptáci, kteří nejsou sovy** (`bird: true`, `g: 'm'`, `wings: true`): fáze Holátko, Mládě, Odrostlé mládě, Dospívající, Dospělý
@@ -71,11 +72,15 @@ obrázky `docs/OBRAZKY.md` oddíl 59, `scripts/hnizdo-art.py`, `scripts/hnizdo-b
   výr Blakistonův a kulíšek trpasličí celé peří jako sovy (žluté oči a zobák chrání sytost); ledňáček modré i oranžové peří (odstíny se
   posunou spolu, zůstane dvoubarevný), bílé skvrny zůstanou světlé, černý zobák chrání světlost, červené nožky odstín ve spodní pětině
   (`feet`); tukan jen černé peří (jako tučňák), bílé hrdlo, oranžový zobák a modrý kroužek kolem oka zůstanou; plameňák růžové (u mláděte
-  šedé) peří, černá špička zobáku zůstane, růžové nohy chrání `feet` (spodní 40 %). Po dodání obrázků tukana a plameňáka (po 28. 12.)
-  stačí `python3 scripts/hnizdo-art.py` a `python3 scripts/hnizdo-barvy.py tukan plamenak --preview=nahled.png` a zkontrolovat náhled.
+  šedé) peří, černá špička zobáku zůstane, růžové nohy chrání `feet` (spodní 40 %). Tukan a plameňák (20. 12. 2026, Gemini, 58 obrázků
+  za asi 1,87 $): `python3 scripts/hnizdo-art.py hnizdo-tukan-1 … hnizdo-plamenak-5` a `python3 scripts/hnizdo-barvy.py tukan plamenak
+  --preview=nahled.png`, náhled zkontrolovaný (pravidla přebarvení beze změny). Kreslení jako ledňáček: poloprofil se zobákem doprava,
+  vidět je jedno oko, výrazy a mrk mění jen to. Katalog Hnízda na serveru je zná od schématu 81 (`nest_admin_catalog`, vzacne, malba),
+  takže je Mudrlant může dát v dárku i vystavit na Burze. Šance: vzácné vejce dál dává vzácný druh rovnoměrně mezi hotovými druhy, nově
+  13 místo 11, celková šance na vzácné vejce se nemění (pravidlo `CLAUDE.md` oddíl Herní rovnováha).
 - **Oprava holátka ledňáčka** (1. 12. 2026, hlášení hráče): holátko mělo kromě křidélek na hrudi dvě ručky (prompt chtěl „tiny stubby
   limbs“). Prohlédnuté všechny fáze, výrazy, mrk, křídla a vzory ledňáčka, výra Blakistonova, kulíška trpasličího, ptáka Noha
   a hipogryfa: jinde chyba není. Přegenerované tělo holátka a jeho 4 výrazy (mrk vzniká z nich skriptem), 539 kreditů, prompty
   `docs/OBRAZKY.md` oddíl 59 (č. 1661 a výrazy holátka).
-- **Velikost**: `icons/hnizdo/barvy` +1 029 souborů (343 na druh: 14 barev dospělého, 12 nádechů ve fázích 2–4, vždy tělo, 5 výrazů a křídla), asi 11,8 MiB, celkem asi 60,6 MiB; tukan a plameňák přidají asi 7 MiB. Limit testu `nest-barvy` zvýšený z 50 na 72 MiB: hráč stahuje jen sadu svého tvora, složka zvětšuje jen nasazení; kvalita WebP 76 by ušetřila jen asi 18 %, nižší kvalita průhlednosti dělá zubaté okraje proti masce scény a bez nádechů mladších fází by se ptáci chovali jinak než ostatní tvorové.
+- **Velikost**: `icons/hnizdo/barvy` +1 029 souborů (343 na druh: 14 barev dospělého, 12 nádechů ve fázích 2–4, vždy tělo, 5 výrazů a křídla), asi 11,8 MiB, celkem asi 60,6 MiB. Tukan a plameňák (20. 12. 2026) +700 souborů, asi 4,7 MiB, celá složka pak asi 76 MiB (limit 84 MiB beze změny), v `icons/hnizdo` +86 souborů, asi 0,6 MiB, celkem asi 24 MiB (limit 25 MiB). Limit testu `nest-barvy` zvýšený z 50 na 72 MiB: hráč stahuje jen sadu svého tvora, složka zvětšuje jen nasazení; kvalita WebP 76 by ušetřila jen asi 18 %, nižší kvalita průhlednosti dělá zubaté okraje proti masce scény a bez nádechů mladších fází by se ptáci chovali jinak než ostatní tvorové.
 - **Tip Mudrlanta**: Rekordmani ze vzácných vajec (kdo má Hnízdo).
