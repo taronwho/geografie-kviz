@@ -6806,8 +6806,9 @@
             round.dailyFirst = false;
             const base = answerXp(round) + DAILY_XP;
             const out = archiveFinish('daily', current.dailyDate, { topic: current.topic, base, ok: round.correct, note: round.correct ? 'správně' : 'špatně' });
-            round.xp = out;
-            round.archiveNote = out.note;
+            // Zbytek stropu ukáže věta místo statistik dne (renderStatsCard), u XP jen krátký popisek
+            round.xp = { ...out, parts: out.total ? [{ label: 'za otázku z archivu', xp: out.total }] : [] };
+            round.archiveNote = out.full;
             return;
         }
         const stats = loadStats();
@@ -14640,14 +14641,17 @@
         applyLook();
         syncProgress();
     };
-    // Konec hry z archivu: zápis do mudrlant.archiv a XP; vrátí XP s rozpisem pro výsledek ({ total, parts, note, reason })
+    // Konec hry z archivu: zápis do mudrlant.archiv a XP; vrátí XP s rozpisem pro výsledek ({ total, parts, note, full, reason }).
+    // S XP je zbytek stropu v popisku XP (note prázdná), bez XP vysvětlí note proč; full je celá věta (Dnešní otázky ji mají místo statistik)
     const archiveFinish = (id, day, { topic = '', base = 0, note = '', ok = false } = {}) => {
         if (!DnesArchiv) return { total: 0, parts: [], note: '', reason: 'none' };
         const today = getDayKey();
         const out = DnesArchiv.finish(DnesArchiv.parse(readJson(DnesArchiv.KEY)), { id, day, topic, base, today, before: archivePlayed()(id, day, topic), note, ok });
         if (out.reason !== 'none') writeJson(DnesArchiv.KEY, out.state);
         if (out.xp) awardArchiveXp(out.xp);
-        return { total: out.xp, parts: out.xp ? [{ label: 'za hru z archivu', xp: out.xp }] : [], note: DnesArchiv.xpNote(out, DnesArchiv.xpLeft(out.state, today)), reason: out.reason };
+        const left = DnesArchiv.xpLeft(out.state, today);
+        const full = DnesArchiv.xpNote(out, left);
+        return { total: out.xp, parts: out.xp ? [{ label: DnesArchiv.xpLabel(left), xp: out.xp }] : [], note: out.xp ? '' : full, full, reason: out.reason };
     };
     // Pro hry (chain.js, sorting.js, vahy-ui.js, puzzle.js): deps.archive
     const archiveApi = DnesArchiv ? {

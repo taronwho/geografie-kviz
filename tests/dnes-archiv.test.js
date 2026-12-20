@@ -88,6 +88,14 @@ test('XP za archiv: půlka základu, nejvýš 5 her s XP za den, opakování a h
     assert.equal(out.state, state);
     assert.equal(A.half(1), 1);
     assert.equal(A.half(0), 0);
+    // Hra bez bodů (Řetězovka přetržená hned): bez XP, ale den se zapíše a do stropu se nepočítá
+    const fresh = A.parse(null);
+    out = A.finish(fresh, { id: 'chain', day: '2026-12-03', base: 0, today: TODAY });
+    assert.equal(out.reason, 'zero');
+    assert.equal(out.xp, 0);
+    assert.equal(out.state.days['2026-12-03'].chain.xp, 0);
+    assert.equal(A.xpLeft(out.state, TODAY), 5);
+    assert.equal(A.xpNote(out, 3), 'Bez bodů, takže bez XP');
 });
 
 test('stav mudrlant.archiv: čtení přežije nesmysly a zachová platné záznamy', () => {

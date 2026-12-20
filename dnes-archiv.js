@@ -97,13 +97,14 @@
     const half = (base) => (base > 0 ? Math.max(1, Math.round(base / 2)) : 0);
 
     // Konec hry v archivu: zapíše výsledek a spočítá XP. before = den hráč odehrál už v ten den (místní historie hry),
-    // pak XP nedostane. Opakovaná hra v archivu taky ne. reason: 'xp' | 'before' | 'again' | 'cap' | 'none'.
+    // pak XP nedostane. Opakovaná hra v archivu taky ne. reason: 'xp' | 'before' | 'again' | 'cap' | 'zero' (bez bodů, zapíše se)
+    // | 'none' (mimo rozsah hry, nic se nezapíše).
     const finish = (state, { id, day, topic = '', base = 0, today, before = false, note = '', ok = false }) => {
         if (!game(id) || !open(id, day, today)) return { state, xp: 0, reason: 'none' };
         const key = slot(id, topic);
         const had = entry(state, id, day, topic);
         const left = xpLeft(state, today);
-        const reason = before ? 'before' : had ? 'again' : !left ? 'cap' : half(base) ? 'xp' : 'none';
+        const reason = before ? 'before' : had ? 'again' : !half(base) ? 'zero' : !left ? 'cap' : 'xp';
         const xp = reason === 'xp' ? half(base) : 0;
         const games = (state.xp.day === today ? state.xp.games : 0) + (xp ? 1 : 0);
         const kept = had && had.xp ? had.xp : 0;
@@ -116,7 +117,10 @@
         : reason === 'before' ? 'Tenhle den už máš odehraný, teď jen pro radost'
         : reason === 'again' ? 'Už odehráno v archivu, teď jen pro radost'
         : reason === 'cap' ? `Dnes už ${XP_GAMES} her z archivu s XP, další jen pro radost`
+        : reason === 'zero' ? 'Bez bodů, takže bez XP'
         : 'Hra z archivu');
+    // Popisek u XP z archivu (výsledek hry: „+10 XP z archivu, dnes ještě 4 hry s XP“), ať se vejde na řádek s XP
+    const xpLabel = (left = 0) => (left > 0 ? `z archivu, dnes ještě ${left} ${gamesWord(left)} s XP` : 'z archivu, další hry dnes už bez XP');
 
     // Značky dne v kalendáři: u každé hry dne 'day' (odehráno v ten den), 'archiv' (odehráno v archivu), '' (nehráno).
     // local(id, day) říká, jestli místní historie hry ten den má (u Dnešních otázek aspoň jedno téma).
@@ -132,5 +136,5 @@
         return from && from <= last ? last : '';
     };
 
-    return { KEY, XP_GAMES, GAMES, gamesWord, game, isDay, addDays, lastDay, firstDay, open, gamesOn, formatDay, longDay, monthTitle, shiftMonth, monthGrid, monthRange, parse, entry, xpLeft, half, finish, xpNote, marks, defaultDay, slot };
+    return { KEY, XP_GAMES, GAMES, gamesWord, game, isDay, addDays, lastDay, firstDay, open, gamesOn, formatDay, longDay, monthTitle, shiftMonth, monthGrid, monthRange, parse, entry, xpLeft, half, finish, xpNote, xpLabel, marks, defaultDay, slot };
 });
