@@ -58,7 +58,8 @@
     //   showDialog(title, body, opts), closeDialog(), runAction(button) (akce aplikace podle data-action), actionRow({…}), afterBanner(el)
     //   (obarvení vejce a ikony po překreslení banneru), SEC_LABEL, CTA_BRAND, CTA_SOFT, CTA_GOLD,
     //   soutez(): popisy řádků Soutěže dne ve výchozím pořadí, hry(): popisy Her dne ve výchozím pořadí, rewards(): čekající odměny,
-    //   nest(): řádek Hnízda (nest-ui.js home()) nebo null.
+    //   nest(): řádek Hnízda (nest-ui.js home()) nebo null, archive: true = v okně Všechny hry je dlaždice Archiv (akce archiv-open),
+    //   openChild(label, reopen, open): okno otevřené z okna Všechny hry (Zpět vede zpátky).
     // Popis hry (z app.js specialTile a minihry): { id, key, action, art (název obrázku, nebo funkce cls → HTML), title, half (krátký
     //   název na dlaždici), text, short (krátký stav na dlaždici), label (celý stav pro čtečku), cta, done, attrs, dot, dotShown, extra,
     //   badge ('2× XP'), isNew (štítek Nové, dokud hráč hru nehrál), count (false = nepočítá se do hotových: tematický víkend), keepArt }
@@ -314,6 +315,16 @@
         };
 
         // --- Okno Všechny hry dne (zespodu): Soutěž dne a Hry dne po dvou, dohrané s fajfkou; klepnutí spustí hru ---
+        // Dlaždice Archiv (dnes-archiv-ui.js, ctx.archive): minulé dny denních her; bez data-game (oblíbenost počítá jen dnešní hry)
+        const archiveTileHtml = () => (ctx.archive ? `
+                <button type="button" data-action="archiv-open" data-all-archiv aria-label="Archiv: minulé dny denních her" class="${TILE} min-h-[2.5rem] py-1 ${ROW_CALM}">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200"><i data-lucide="calendar-range" class="h-5 w-5"></i></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block wrap-anywhere text-[13px] font-extrabold leading-tight text-slate-800 max-[379px]:text-[12.5px] dark:text-slate-100">Archiv</span>
+                        <span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">Minulé dny</span>
+                    </span>
+                    <span aria-hidden="true" class="flex shrink-0 text-brand-700 dark:text-cream"><i data-lucide="chevron-right" class="h-4 w-4"></i></span>
+                </button>` : '');
         const openAll = () => {
             const state = collect();
             const firstOpen = state.soutez.find(item => !item.done);
@@ -322,13 +333,15 @@
                     ${state.soutez.length ? `<h3 class="${ctx.SEC_LABEL}">Soutěž dne</h3>
                     <div data-all-group="soutez" class="grid grid-cols-2 gap-1.5">${state.soutez.map(item => tileHtml(item, { sheet: true, hot: item === firstOpen })).join('')}</div>` : ''}
                     ${state.hry.length ? `<div class="mt-1 flex items-center justify-between gap-2"><h3 class="${ctx.SEC_LABEL}">Hry dne</h3><span class="pr-1 text-[11.5px] font-bold text-slate-500 dark:text-slate-400">podle oblíbenosti</span></div>
-                    <div data-all-group="hry" class="grid grid-cols-2 gap-1.5">${state.hry.map(item => tileHtml(item, { sheet: true })).join('')}</div>` : ''}
+                    <div data-all-group="hry" class="grid grid-cols-2 gap-1.5">${state.hry.map(item => tileHtml(item, { sheet: true })).join('')}${archiveTileHtml()}</div>` : ''}
                 </div>`;
             const aside = `<span data-all-ring class="flex items-center gap-1.5 text-[12px] font-extrabold tabular-nums text-slate-500 dark:text-slate-400">${ringHtml(state.done.length, state.total, 'h-[1.375rem] w-[1.375rem]')}${state.done.length}/${state.total} hotovo</span>`;
             ctx.showDialog('Všechny hry dne', body, {
                 aside, sheet: true, onClick: (event) => {
                     const button = event.target.closest('[data-action]');
                     if (!button) return;
+                    // Archiv jako další okno: Zpět vede sem
+                    if (button.hasAttribute('data-all-archiv') && ctx.openChild) { ctx.openChild('Zpět na Všechny hry dne', openAll, () => ctx.runAction(button)); return; }
                     if (button.dataset.game) noteGame(button.dataset.game);
                     ctx.closeDialog();
                     ctx.runAction(button);

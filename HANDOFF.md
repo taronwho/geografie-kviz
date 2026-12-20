@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (nová záložka Dnes a hra Váhy s pořadím dne, předtím devět vzácných ptáků od agenta Antigravity), databáze ve schématu 87.
+Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (archiv denních her, předtím nová záložka Dnes a hra Váhy s pořadím dne), databáze ve schématu 88.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -119,6 +119,13 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
     od konce). Vše schované je v okně Všechny hry.
   - Dnešní plán je zrušený. Pruhy Truhla, Zlatá truhla, Sezóna, Záchrana série, Kronika, Záhada a Dárek jsou čipy v banneru a okno Co dnes čeká.
   - Testy `tests/e2e-dnes.test.js` a `nav.dnesGame(tab, hra)` v `tests/nav.js` (otevře hru z Dnes, i když je jen v okně).
+- **Archiv denních her** (schéma 88, 20. 12. 2026, `docs/sovicka/65-archiv-dennich-her.md`, moduly `dnes-archiv.js` a `dnes-archiv-ui.js`).
+  Minulé dny Dnešních otázek, Řetězovky, Řazení, Vah a Skládačky od začátku každé hry do včerejška: dlaždice Archiv v okně Všechny hry
+  a odkaz Minulé dny v úvodech her. Kalendář s tečkami (hráno v den, v archivu, nehráno), po dohrání pořadí toho dne jen ke čtení.
+  XP polovina základu, nejvýš 5 her s XP za den, nepočítá se do sérií, odměn Hnízda, odznaků, cílů ani statistik dne. Schéma 88 jen
+  ruší třicetidenní omezení čtení pořadí (`chain_day_stats`, `minigame_board`, `minigame_friends`).
+- **Jména tvorů podle druhu** (20. 12. 2026, `nest-jmeno.js`): sovy sový seznam, ptáci a plazi podle rodu, super tvorové vlastní, kostka Jiné jméno.
+- **Oči 9 vzácných ptáků** (20. 12. 2026): mrkání skokem místo prolnutí (nic neprosvítá), pootevřené oko z profilu celé (`WINK_MAIN_EYE` v `scripts/hnizdo-art.py`).
 - **Hra Váhy** (schéma 87, 20. 12. 2026, `docs/sovicka/64-vahy.md`, obrázky `docs/obrazky/81-vahy.md`). Na levé misce královské závaží
   s jednou věcí (cíl, třeba Německo a jeho počet obyvatel, číslo skryté), hráč přetahuje na pravou misku závaží s nápisy (jiné státy)
   a snaží se o co nejpřesnější součet. Tři zkušební zvážení ukážou jen náklon (podle rozdílu, skoro stejně = zachvění), hodnotí se jen
@@ -167,7 +174,10 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- Nic rozpracovaného. Schéma 87 je nasazené (server spuštěním `aktualizace-86-na-87.sql`).
+- Schéma 88 je nasazené (server spuštěním `aktualizace-87-na-88.sql`).
+- Běží agenti (20. 12. 2026 večer): hry Hádej, co jsem a Hádej, kde jsem (oddíl 66, obrázky oddíl 84), nové vlastnosti Vah, oprava
+  přebarvení tmavých tvorů (pravidla do `CLAUDE.md`, oddíl obrázků 83), tolerance psaných odpovědí (guláš, sušenka štěstí), obrázky
+  a animace pro starší hry podle návrhu se stylovým průvodcem (oddíl obrázků 85, vlny 2 až 4 až po sloučení archivu).
 
 ## 6. Co dál
 
@@ -178,11 +188,13 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
      3. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
      4. **Spojka:** tři slova a jedno, které je spojí.
      5. **Skrývačka** zůstává v záloze.
-2. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.
-3. **Volitelné, jen na pokyn uživatele:**
+2. **Speciální hnízda** (přání uživatele 20. 12. 2026, připomínka 21. 12. v 9:00): vlastní hnízda pro super vzácné a legendární tvory
+   a pro tvory, kteří nejsou ptáci (chameleon, axolotl, robot, krtník, beruška, Nága a další), aby bydlení dávalo smysl. Začít dotazníkem.
+3. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.
+4. **Volitelné, jen na pokyn uživatele:**
    - druhy otázek pro víkend sport a kluby (15. 1.);
    - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno).
-4. **Odložené úpravy** v `docs/ODLOZENE.md`:
+5. **Odložené úpravy** v `docs/ODLOZENE.md`:
    - otázka Mudrlanta v Dobývání s popovým albem mezi vážnou hudbou;
    - bod o testu `e2e-conquest`. Ten 19. 12. prošel 51/51, takže je nejspíš vyřízený a jde smazat.
 
