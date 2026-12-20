@@ -89,3 +89,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [80. Hnízdo – 12 ozdobných vzácných vajec přes Gemini (č. 2404–2415)](obrazky/80-ozdobna-vejce.md)
 - [81. Hra Váhy a banner Hnízda na záložce Dnes přes Gemini (č. 2416–2426)](obrazky/81-vahy.md)
 - [82. Hnízdo – oprava oka ary a křídel labutě (č. 2427)](obrazky/82-oprava-ary-a-labute.md)
+- [83. Hnízdo – pravidla přebarvování tvorů: černé peří a Měsíční u bílých ptáků](obrazky/83-prebarveni.md)
