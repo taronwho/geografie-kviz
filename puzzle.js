@@ -643,6 +643,7 @@
                     <div class="min-w-0 flex-1">
                         <h3 id="puzzle-daily-title" class="flex items-center gap-1.5 text-[15px] font-black leading-tight text-slate-800 dark:text-slate-50"><i data-lucide="${info.done ? 'circle-check' : 'calendar-days'}" class="h-4 w-4 shrink-0 ${info.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-teal-600 dark:text-teal-400'}"></i> Skládačka dne</h3>
                         <p data-puzzle-daily-label class="mt-0.5 wrap-anywhere text-[13px] font-bold leading-snug ${info.done ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}">${esc(info.done ? info.label : `${info.label} · +${DAILY_XP} XP`)}</p>
+                        ${deps.archive && deps.archive.has('puzzle') ? '<button type="button" data-action="archiv-open" data-archiv-game="puzzle" class="-mb-1.5 -ml-1 mt-0.5 flex min-h-[2rem] items-center gap-1 rounded-lg px-1 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>' : ''}
                     </div>
                     <button type="button" data-action="puzzle-daily" class="${button} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
                         <i data-lucide="${info.done ? 'eye' : 'play'}" class="h-4 w-4"></i> ${info.done ? 'Ukázat' : info.playing ? 'Pokračovat' : 'Hrát'}
@@ -833,6 +834,15 @@
             doneTimer = setTimeout(() => { if (game === g && live()) completeGame(); }, stillMotion() ? 400 : 750);
         };
         const completeGame = () => {
+            // Skládačka dne z archivu: XP a záznam jen do archivu (dnes-archiv.js), sbírka ani Skládačka dne se nemění
+            if (game.archive) {
+                const guessed = Boolean(game.guess && game.guess.correct);
+                const xp = deps.archive ? deps.archive.finish('puzzle', game.daily, { base: DAILY_XP + (guessed ? GUESS_XP : 0), note: plural(game.moves, 'tah', 'tahy', 'tahů'), ok: game.moves === game.size }) : { total: 0, parts: [], note: '' };
+                outcome = { fresh: false, guessed, already: false, xp };
+                phase = 'done';
+                render();
+                return;
+            }
             // Stav znovu ze zařízení: Skládačku dne mohl mezitím dohrát jiné zařízení (synchronizace účtu)
             state = parse(deps.readJson(STORAGE_KEY));
             const result = finish(state, game, today());
@@ -1004,7 +1014,7 @@
                         ${wholeSvg(g.item.art, 'pz-reveal max-h-[34dvh] w-full max-w-[20rem] rounded-lg drop-shadow-md short:max-h-[28dvh]')}
                     </div>
                     <div data-verdict tabindex="-1" class="flex flex-col gap-1 outline-none">
-                        <p class="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${esc(g.daily ? 'Skládačka dne' : variant.title)} · ${plural(g.size, 'dílek', 'dílky', 'dílků')} · ${plural(g.moves, 'tah', 'tahy', 'tahů')}</p>
+                        <p class="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${esc(g.archive && deps.archive ? deps.archive.label(g.daily) : g.daily ? 'Skládačka dne' : variant.title)} · ${plural(g.size, 'dílek', 'dílky', 'dílků')} · ${plural(g.moves, 'tah', 'tahy', 'tahů')}</p>
                         <div class="flex items-center gap-2.5">
                             <span data-pz-flag aria-hidden="true" class="hidden h-6 max-w-[3.25rem] shrink-0 overflow-hidden rounded-[5px] bg-white ring-1 ring-slate-300 dark:ring-slate-500"></span>
                             <h2 data-pz-name class="min-w-0 text-2xl font-black leading-tight text-slate-800 dark:text-slate-50">${esc(g.item.name)}</h2>
@@ -1014,12 +1024,13 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         ${g.review ? `<span data-pz-daily-done class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-[13px] font-black text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200"><i data-lucide="circle-check" class="h-4 w-4"></i> Skládačka dne je hotová</span>` : ''}
-                        <span data-pz-collection class="inline-flex items-center gap-1.5 rounded-full ${outcome && outcome.fresh ? 'bg-gold-400 text-brand-950' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200'} px-3 py-1 text-[13px] font-black"><i data-lucide="${outcome && outcome.fresh ? 'sparkles' : 'layers'}" class="h-4 w-4"></i> ${outcome && outcome.fresh ? (stats.full ? 'Celá sbírka je složená' : 'Nové ve sbírce') : 'Už ve sbírce'} · ${stats.have} / ${stats.total}</span>
+                        ${g.archive ? '' : `<span data-pz-collection class="inline-flex items-center gap-1.5 rounded-full ${outcome && outcome.fresh ? 'bg-gold-400 text-brand-950' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200'} px-3 py-1 text-[13px] font-black"><i data-lucide="${outcome && outcome.fresh ? 'sparkles' : 'layers'}" class="h-4 w-4"></i> ${outcome && outcome.fresh ? (stats.full ? 'Celá sbírka je složená' : 'Nové ve sbírce') : 'Už ve sbírce'} · ${stats.have} / ${stats.total}</span>`}
                     </div>
-                    ${g.daily && deps.rank ? deps.rank.strip('puzzle', g.daily) : ''}
+                    ${g.daily && deps.rank ? deps.rank.strip('puzzle', g.daily, { archive: Boolean(g.archive) }) : ''}
                     ${outcome && (outcome.xp.total || outcome.xp.note) ? `<div data-pz-xp class="rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70">${deps.xpLine(outcome.xp, 'text-slate-700 dark:text-slate-200')}${outcome.xp.note ? `<p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">${esc(outcome.xp.note)}</p>` : ''}</div>` : ''}
                     <div class="flex items-center gap-2">
-                        <button type="button" data-action="puzzle-intro" class="flex min-h-[3.25rem] shrink-0 items-center justify-center gap-1.5 rounded-[1.2rem] bg-slate-200 px-4 text-base font-bold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="${g.daily ? 'chevron-left' : 'settings-2'}" class="h-5 w-5"></i> ${g.daily ? 'Zpět' : 'Změnit'}</button>
+                        ${g.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(g.daily)}" class="flex min-h-[3.25rem] shrink-0 items-center justify-center gap-1.5 rounded-[1.2rem] bg-slate-200 px-4 text-base font-bold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
+                            : `<button type="button" data-action="puzzle-intro" class="flex min-h-[3.25rem] shrink-0 items-center justify-center gap-1.5 rounded-[1.2rem] bg-slate-200 px-4 text-base font-bold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="${g.daily ? 'chevron-left' : 'settings-2'}" class="h-5 w-5"></i> ${g.daily ? 'Zpět' : 'Změnit'}</button>`}
                         ${g.daily
                             ? `<button type="button" data-action="puzzle-start" class="${BUTTON} min-h-[3.25rem] min-w-0 flex-1">Hrát volně <i data-lucide="arrow-right" class="h-6 w-6"></i></button>`
                             : `<button type="button" data-action="puzzle-next" class="${BUTTON} min-h-[3.25rem] min-w-0 flex-1 text-xl">Další <i data-lucide="arrow-right" class="h-6 w-6"></i></button>`}
@@ -1029,7 +1040,7 @@
             const verdict = deps.appContent.querySelector('[data-verdict]');
             if (verdict) verdict.focus({ preventScroll: true });
             // Pořadí dne (minigame-rank.js): výsledek Skládačky dne na server (server vezme první) a pořadí mezi hráči stejného obrázku
-            if (g.daily && deps.rank) deps.rank.sync('puzzle', g.daily, { value: g.moves, variant: `${g.variant}:${g.item.id}` });
+            if (g.daily && deps.rank) deps.rank.sync('puzzle', g.daily, { value: g.moves, variant: `${g.variant}:${g.item.id}` }, { archive: Boolean(g.archive) });
         };
         // Malá vlajka státu u názvu: u vlajky ze skládačky samé, u obrysu z tématu Vlajky (náhled z Commons přes photo-blob.js).
         // Když se nenačte, zůstane skrytá. Rámeček, aby byla vidět i bílá vlajka v tmavém režimu.
@@ -1137,18 +1148,20 @@
                 label: entry ? `Hotovo · ${plural(entry.moves, 'tah', 'tahy', 'tahů')}` : `${VARIANTS[variant].title} · ${plural(DAILY_SIZE, 'dílek', 'dílky', 'dílků')}`
             };
         };
-        const startDaily = async () => {
+        // archiveDay = minulý den z archivu: stejný obrázek jako ten den, vždy od začátku; rozehraná Skládačka dne zůstane
+        const startDaily = async (archiveDay = '') => {
             if (deps.sound && deps.sound.unlock) deps.sound.unlock();
             clearTimeout(doneTimer);
             const token = ++loadToken;
-            const day = today();
+            const archive = Boolean(archiveDay);
+            const day = archiveDay || today();
             state = parse(deps.readJson(STORAGE_KEY));
-            const entry = dailyDone(state, day);
+            const entry = archive ? null : dailyDone(state, day);
             selected = null; message = ''; guessing = false; outcome = null; snapSlot = -1;
             deps.setScreen('puzzle');
             if (deps.touchTip) deps.touchTip('puzzleDaily');
             // Rozehraná Skládačka dne pokračuje
-            if (!entry && dailyGame && dailyGame.daily === day && !dailyGame.done) {
+            if (!archive && !entry && dailyGame && dailyGame.daily === day && !dailyGame.done) {
                 game = dailyGame;
                 phase = 'play';
                 render();
@@ -1178,7 +1191,12 @@
                 const item = { ...made.candidate, art: made.art, flagImage: flagItem ? flagItem.image : null };
                 const created = createGame({ variant: made.variant, size: DAILY_SIZE, item, groups: made.groups, rng: seeded(plan.seed), daily: day });
                 created.options = guessOptions(made.candidate, made.variant === 'flag' ? flags : outlines, seeded(`${plan.seed}|tip`));
-                if (entry) {
+                if (archive) {
+                    created.archive = true;
+                    setGame(created, '');
+                    if (plan.variant === 'flag' && made.variant === 'outline') message = 'Vlajka se teď nenačetla, skládá se obrys státu.';
+                    phase = 'play';
+                } else if (entry) {
                     // Už dohraná: jen výsledek (bez XP)
                     created.slots = created.slots.map((_, index) => index);
                     created.tray = created.tray.map(() => null);
@@ -1200,10 +1218,10 @@
                 render();
             }
         };
-        const openDaily = () => {
+        const openDaily = (archiveDay = '') => {
             deps.setScreen('puzzle');
             watchLayout();
-            startDaily();
+            startDaily(archiveDay);
             refreshCounts();
         };
 
@@ -1246,11 +1264,13 @@
             }
         };
         // Popis místa v hlavičce aplikace
-        const placeLabel = () => ({ icon: 'puzzle', ...(deps.uiArt ? { art: ART } : {}), text: game && phase !== 'intro' ? (game.daily ? 'Skládačka dne' : `Skládačka · ${VARIANTS[game.variant].title}`) : 'Skládačka' });
+        const placeLabel = () => ({ icon: 'puzzle', ...(deps.uiArt ? { art: ART } : {}), text: game && phase !== 'intro' ? (game.archive && deps.archive ? deps.archive.label(game.daily) : game.daily ? 'Skládačka dne' : `Skládačka · ${VARIANTS[game.variant].title}`) : 'Skládačka' });
         const homeTile = () => ({ title: 'Skládačka', label: 'Skládačka: slož vlajku nebo obrys státu z dílků', art: (cls) => badge(cls, 'h-5 w-5', deps.uiArt) });
         // Šipka zpět: ze hry (načítání, chyby, výsledku) na úvod Skládačky (rozehraná skládačka zůstane), z úvodu domů
         const back = () => {
             if (phase === 'intro') { leave(); return; }
+            // Ze Skládačky z archivu Zpět do okna archivu
+            if (game && game.archive && phase !== 'intro') { const day = game.daily; leave(); if (deps.archive) deps.archive.back(day); return; }
             loadToken++;
             clearTimeout(doneTimer);
             if (game && game.done && phase === 'play') { completeGame(); return; }
@@ -1264,7 +1284,9 @@
         // openDaily() nebo akce data-action="puzzle-daily" otevře rovnou Skládačku dne (dohranou jako výsledek); puzzle-today totéž ze záložky
         // Dnes (Zpět pak vede na Dnes)
         const daily = () => { if (phase !== 'play') state = parse(deps.readJson(STORAGE_KEY)); return dailyInfo(); };
-        return { actions, open, openDaily, daily, leave, back, place: placeLabel, homeTile, isPlaying: () => live() && phase === 'play', calm: () => phase !== 'play' && phase !== 'loading' };
+        // Archiv denních her: Skládačka minulého dne (Zpět vede do okna archivu)
+        const startArchive = (day) => { fromHome = false; openDaily(day); };
+        return { actions, open, openDaily: () => openDaily(), daily, leave, back, place: placeLabel, homeTile, startArchive, isPlaying: () => live() && phase === 'play', calm: () => phase !== 'play' && phase !== 'loading' };
     };
 
     return {

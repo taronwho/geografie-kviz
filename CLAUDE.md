@@ -66,6 +66,7 @@ Body obnovy:
 - `f9733b67` (20. 12. 2026): nasazený stav před schématem 85 (12 ozdobných vzácných vajec; schéma 84, sloučení PR #391, živě `mudrlant-4dedc3a`).
 - `6863c46c` (20. 12. 2026): nasazený stav před schématem 87 (nová záložka Dnes a hra Váhy s pořadím dne; schéma 86 s devíti vzácnými ptáky, PR #393, živě `mudrlant-0c1176c`).
 - `10c5ea05` (20. 12. 2026): nasazená nová záložka Dnes a hra Váhy (schéma 87, PR #394, živě `mudrlant-2ebbac4`).
+- `8c99f481` (20. 12. 2026): nasazené opravy Vah a oči vzácných ptáků, stav před schématem 88 (archiv denních her) a před hrami Hádej, co jsem a Hádej, kde jsem (schéma 87, PR #397, živě `mudrlant-511b074`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
