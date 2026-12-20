@@ -118,7 +118,7 @@
             </div>
             <div class="hadej-case-text relative min-w-0 flex-1">
                 <p class="text-[11px] font-black uppercase tracking-wider text-gold-800">Spis uzavřen</p>
-                <h3 data-hadej-answer class="wrap-anywhere text-xl font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
+                <h3 data-hadej-answer class="hadej-answer text-xl font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
                 <p class="text-[12.5px] font-bold leading-tight text-gold-900">${esc(Co.KINDS[round.item.kind].label)}</p>
                 <span class="hadej-stamp ${won ? 'hadej-stamp-ok' : 'hadej-stamp-no'}${ui.celebrate ? ' hadej-stamp-in' : ''}" aria-hidden="true">${won ? 'Vyřešeno' : 'Nevyřešeno'}</span>
             </div>
@@ -218,6 +218,7 @@
             }
             if (view === 'done') {
                 U.wirePhotos(wrap);
+                U.fitAnswer(wrap);
                 const verdict = wrap.querySelector('[data-verdict]');
                 if (verdict) verdict.focus({ preventScroll: true });
                 if (round && round.mode === 'daily' && deps.rank) deps.rank.sync(ID, round.day, { value: Co.rankValue(round), variant: Co.rankVariant(round) }, { archive: Boolean(round.archive) });

@@ -100,6 +100,19 @@
         el.addEventListener('scroll', check, { passive: true });
     };
 
+    // Název věci nebo místa ve výsledku (spis, pohlednice): dlouhé slovo (Yamoussoukro, RheinEnergieStadion) se neláme uprostřed,
+    // písmo se zmenší, až se nejdelší slovo vejde; nejmenší velikost 10 px, pak teprve zalomení kdekoli
+    const fitAnswer = (rootEl, min = 10) => {
+        const el = rootEl && rootEl.querySelector('[data-hadej-answer]');
+        if (!el || !el.clientWidth) return;
+        let size = parseFloat(getComputedStyle(el).fontSize) || 17;
+        while (el.scrollWidth > el.clientWidth + 1 && size > min) {
+            size -= 1;
+            el.style.setProperty('font-size', `${size}px`);
+        }
+        if (el.scrollWidth > el.clientWidth + 1) el.classList.add('wrap-anywhere');
+    };
+
     // --- Tip s našeptávačem ---
     const guessBarHtml = (game, ui, { placeholder, label }) => `
         <form data-hadej-form class="hadej-guess relative flex shrink-0 gap-2" autocomplete="off" novalidate>
@@ -264,5 +277,5 @@
         };
     };
 
-    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, guessBarHtml, suggestItemsHtml, attachGuess, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
+    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, fitAnswer, guessBarHtml, suggestItemsHtml, attachGuess, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
 });

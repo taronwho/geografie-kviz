@@ -99,11 +99,11 @@
                 <img src="icons/topics/${Kde.ART}.webp" alt="" class="hadej-postcard-fallback" draggable="false">
                 ${U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 500, alt: round.item.n })}
             </div>
-            <div class="hadej-postcard-text">
+            <div class="hadej-postcard-text"><div class="hadej-postcard-label">
                 <p class="text-[10.5px] font-bold uppercase tracking-wider text-gold-800">Pozdrav</p>
-                <h3 data-hadej-answer class="wrap-anywhere text-[17px] font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
+                <h3 data-hadej-answer class="hadej-answer text-[17px] font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
                 <p class="text-[11.5px] font-bold leading-tight text-gold-900">${esc(labelOf(round.item, ui.data))}</p>
-            </div>
+            </div></div>
             <span class="hadej-stamp hadej-stamp-card ${won ? 'hadej-stamp-ok' : 'hadej-stamp-no'}${ui.celebrate ? ' hadej-stamp-in' : ''}" aria-hidden="true">${won ? 'Nalezeno' : 'Nenalezeno'}</span>
             <div class="vahy-sparks hadej-sparks" data-hadej-sparks></div>
         </div>`;
@@ -218,6 +218,7 @@
             }
             if (view === 'done') {
                 U.wirePhotos(wrap);
+                U.fitAnswer(wrap);
                 const verdict = wrap.querySelector('[data-verdict]');
                 if (verdict) verdict.focus({ preventScroll: true });
                 if (round && round.mode === 'daily' && deps.rank) deps.rank.sync(ID, round.day, { value: Kde.rankValue(round), variant: Kde.rankVariant(round) }, { archive: Boolean(round.archive) });

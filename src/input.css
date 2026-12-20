@@ -4651,6 +4651,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-questions { max-height: 10.25rem; padding: 1px; }
 .hadej-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); }
 .hadej-kind { display: inline-block; }
+/* Název ve výsledku: slovo se neláme uprostřed, písmo zmenší hadej-ui.js fitAnswer */
+.hadej-answer { min-width: 0; overflow-wrap: normal; word-break: normal; }
 .hadej-clues { min-height: 4.5rem; }
 .hadej-chip { display: inline-flex; min-height: 2.25rem; align-items: center; gap: 0.25rem; border-radius: 999px; background: #fff; padding: 0 0.8rem; font-size: 13px; font-weight: 800; line-height: 1.1; color: #41454a; box-shadow: 0 0 0 1px rgb(201 198 192), 0 2px 0 rgb(201 198 192); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .hadej-chip:active { transform: translateY(2px); box-shadow: 0 0 0 1px rgb(201 198 192); }
@@ -4672,7 +4674,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-option-on, .hadej-option:active { background: #faeecb; }
 @media (hover: hover) { .hadej-option:hover { background: #fdf9ec; } }
 /* Spis (výsledek Hádej, co jsem): manilová složka s fotkou na kartičce a razítkem */
-.hadej-case { background-image: linear-gradient(180deg, #f6d48f, #ebbd6b); box-shadow: 0 0 0 1.5px #8a4b2a, 0 6px 14px -8px rgb(60 30 10 / 0.6), inset 0 1px 0 rgb(255 246 220 / 0.7); }
+.hadej-case { margin-top: 0.5rem; background-image: linear-gradient(180deg, #f6d48f, #ebbd6b); box-shadow: 0 0 0 1.5px #8a4b2a, 0 6px 14px -8px rgb(60 30 10 / 0.6), inset 0 1px 0 rgb(255 246 220 / 0.7); }
 .hadej-case::before { content: ''; position: absolute; left: 0.9rem; top: -0.45rem; width: 4.5rem; height: 0.6rem; border-radius: 0.4rem 0.4rem 0 0; background: #f6d48f; box-shadow: 0 0 0 1.5px #8a4b2a; clip-path: inset(-3px -3px 0 -3px); }
 .hadej-polaroid { width: 5.75rem; aspect-ratio: 4 / 5; border-radius: 0.2rem; background: #fff; padding: 0.3rem 0.3rem 1rem; box-shadow: 0 3px 8px -3px rgb(60 30 10 / 0.55), 0 0 0 1px rgb(60 30 10 / 0.12); transform: rotate(-4deg); }
 .hadej-polaroid-art { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -4694,6 +4696,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-postcard-fallback { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; object-fit: contain; }
 .hadej-has-photo .hadej-postcard-fallback { visibility: hidden; }
 .hadej-postcard-text { position: absolute; left: 55%; right: 7%; top: 48%; bottom: 9%; display: flex; flex-direction: column; justify-content: flex-end; }
+/* Papírový podklad pod textem: linky adresy pod písmem vyblednou, text je čitelný na pohlednici ve světlém i tmavém režimu */
+.hadej-postcard-label { min-width: 0; border-radius: 0.35rem; background-color: rgb(250 238 214 / 0.92); box-shadow: 0 0 6px 4px rgb(250 238 214 / 0.92); }
 .hadej-stamp-card { left: 54%; top: 25%; font-size: 11.5px; transform: rotate(-10deg); }
 @media (max-height: 770px) { .hadej-postcard-text h3 { font-size: 15px; } .hadej-stamp-card { font-size: 10px; } }
 /* Kompas se střelkou (písmena S, V, J, Z na místě vymazaných písmen z obrázku, scripts/hadej-art.py) */
