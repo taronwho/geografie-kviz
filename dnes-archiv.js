@@ -110,8 +110,9 @@
         const row = { ...(state.days[day] || {}), [key]: { at: today, xp: Math.max(kept, xp), note: text(note, 80), ok: Boolean(ok) || Boolean(had && had.ok) } };
         return { state: { v: 1, days: { ...state.days, [day]: row }, xp: { day: today, games } }, xp, reason };
     };
-    // Krátká věta pod výsledkem hry v archivu
-    const xpNote = ({ xp, reason }) => (reason === 'xp' ? `Archiv: +${xp} XP`
+    // Krátká věta pod výsledkem hry v archivu (left = kolik her z archivu dnes ještě dá XP)
+    const gamesWord = (n) => (n === 1 ? 'hra' : n >= 2 && n <= 4 ? 'hry' : 'her');
+    const xpNote = ({ reason }, left = 0) => (reason === 'xp' ? (left > 0 ? `Archiv za půlku XP, dnes ještě ${left} ${gamesWord(left)} s XP` : 'Archiv za půlku XP, další hry dnes už jen pro radost')
         : reason === 'before' ? 'Tenhle den už máš odehraný, teď jen pro radost'
         : reason === 'again' ? 'Už odehráno v archivu, teď jen pro radost'
         : reason === 'cap' ? `Dnes už ${XP_GAMES} her z archivu s XP, další jen pro radost`
@@ -131,5 +132,5 @@
         return from && from <= last ? last : '';
     };
 
-    return { KEY, XP_GAMES, GAMES, game, isDay, addDays, lastDay, firstDay, open, gamesOn, formatDay, longDay, monthTitle, shiftMonth, monthGrid, monthRange, parse, entry, xpLeft, half, finish, xpNote, marks, defaultDay, slot };
+    return { KEY, XP_GAMES, GAMES, gamesWord, game, isDay, addDays, lastDay, firstDay, open, gamesOn, formatDay, longDay, monthTitle, shiftMonth, monthGrid, monthRange, parse, entry, xpLeft, half, finish, xpNote, marks, defaultDay, slot };
 });

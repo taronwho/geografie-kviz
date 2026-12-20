@@ -73,7 +73,10 @@ test('XP za archiv: půlka základu, nejvýš 5 her s XP za den, opakování a h
     assert.equal(out.reason, 'cap');
     assert.equal(out.xp, 0);
     assert.match(A.xpNote(out), /jen pro radost/);
-    assert.equal(A.xpNote({ xp: 7, reason: 'xp' }), 'Archiv: +7 XP');
+    assert.equal(A.xpNote({ xp: 7, reason: 'xp' }, 3), 'Archiv za půlku XP, dnes ještě 3 hry s XP');
+    assert.equal(A.xpNote({ xp: 7, reason: 'xp' }, 1), 'Archiv za půlku XP, dnes ještě 1 hra s XP');
+    assert.match(A.xpNote({ xp: 7, reason: 'xp' }, 0), /už jen pro radost/);
+    assert.match(A.xpNote({ xp: 0, reason: 'before' }), /už máš odehraný/);
     // Další den se strop obnoví
     out = A.finish(out.state, { id: 'chain', day: '2026-12-02', base: 40, today: '2026-12-24' });
     assert.equal(out.reason, 'xp');

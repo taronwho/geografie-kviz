@@ -400,7 +400,7 @@
                     </button>
                 </li>`;
         }).join('');
-        const streak = round.mode === 'daily' && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
+        const streak = round.mode === 'daily' && !round.archive && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
         // Na nízkém displeji (short:) věta „Klepnutím na kartu…“ chybí, ať se výsledek s pořadím dne a tlačítky vejde bez posouvání
         // (karty ji mají v aria-label)
         return `
@@ -417,7 +417,8 @@
             <p class="text-center text-[11px] font-semibold text-slate-500 short:hidden dark:text-slate-400">Klepnutím na kartu se o ní dozvíš víc.</p>
             ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
             <div class="mt-auto flex gap-2">
-                <button type="button" data-action="sorting-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="list-ordered" class="h-5 w-5"></i> Výběr</button>
+                ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${escapeHtml(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
+                    : `<button type="button" data-action="sorting-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="list-ordered" class="h-5 w-5"></i> Výběr</button>`}
                 <button type="button" data-action="sorting-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="shuffle" class="h-5 w-5"></i> ${round.mode === 'daily' ? 'Hrát volně' : 'Další karty'}</button>
             </div>
         </div>`;
@@ -453,6 +454,7 @@
                         <h2 id="sorting-daily-title" class="${ui.cardTitle}"><i data-lucide="calendar-days" class="h-4 w-4 ${ui.style.text}"></i> Řazení dne${streak > 1 ? ` <span class="rounded-md bg-gold-100 px-1.5 py-0.5 text-[10px] text-gold-800 dark:bg-gold-900/50 dark:text-gold-200">série ${streak}</span>` : ''}</h2>
                         <p class="mt-0.5 wrap-anywhere text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(spec ? specLabel(spec) : '')}</p>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done ? `Hotovo · ${attemptsText(done.attempts)}` : `${LEVELS[DAILY_LEVEL].cards} karet · stejné pro všechny`}</p>
+                        ${ui.archive ? '<button type="button" data-action="archiv-open" data-archiv-game="sorting" class="-mb-1.5 -ml-1 mt-0.5 flex min-h-[2rem] items-center gap-1 rounded-lg px-1 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>' : ''}
                     </div>
                     <button type="button" data-action="sorting-daily" class="${done ? 'btn-3d-light bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100' : `btn-3d text-white ${ui.style.button}`} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
                         <i data-lucide="${done ? 'check' : 'play'}" class="h-4 w-4"></i> ${done ? 'Ukázat' : playing ? 'Pokračovat' : 'Hrát'}
@@ -506,8 +508,9 @@
         const today = () => deps.getDayKey();
         const topics = () => deps.topics().filter(topic => TOPIC_IDS.includes(topic.id));
         // Pořadí dne (minigame-rank.js, deps.rank): pruh ve výsledku Řazení dne; výsledek se pošle na server při každém zobrazení (server vezme první)
-        const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip('sorting', round.day) : '');
-        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, picked, live, xpHtml, day: today(), topics: topics(), streak: dailyStreak(load(), today()), rankHtml: rankHtml() });
+        // Archiv (deps.archive, dnes-archiv.js): Řazení minulého dne, pořadí toho dne jen ke čtení
+        const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip('sorting', round.day, { archive: Boolean(round.archive) }) : '');
+        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, picked, live, xpHtml, day: today(), topics: topics(), streak: dailyStreak(load(), today()), rankHtml: rankHtml(), archive: Boolean(deps.archive) });
         const root = () => deps.appContent.firstElementChild;
 
         // FLIP: karty se z původního místa plynule přesunou na nové (při „omezit pohyb“ hned)
@@ -541,7 +544,7 @@
             }
             if (focus) { const el = wrap.querySelector(focus); if (el) el.focus({ preventScroll: true }); }
             if (view === 'done') { const verdict = wrap.querySelector('[data-verdict]'); if (verdict) verdict.focus({ preventScroll: true }); }
-            if (view === 'done' && round && round.mode === 'daily' && deps.rank) deps.rank.sync('sorting', round.day, { value: round.attempts, variant: round.spec });
+            if (view === 'done' && round && round.mode === 'daily' && deps.rank) deps.rank.sync('sorting', round.day, { value: round.attempts, variant: round.spec }, { archive: Boolean(round.archive) });
         };
         const render = (options = {}) => {
             if (view === 'intro') paint(introHtml(load(), ui()), options);
@@ -553,14 +556,19 @@
 
         const open = () => { stopDrag(); fromHome = false; view = 'intro'; round = null; picked = null; render(); };
         const leave = () => { stopDrag(); token++; fromHome = false; view = null; round = null; deps.renderHome(); };
-        const back = () => { if (view === 'intro' || view === null || fromHome) leave(); else open(); };
+        // Ze hry v archivu Zpět do okna archivu (rozehrané kolo z archivu se neukládá)
+        const back = () => {
+            if (round && round.archive && view !== 'intro') { const day = round.day; leave(); if (deps.archive) deps.archive.back(day); return; }
+            if (view === 'intro' || view === null || fromHome) leave(); else open();
+        };
 
-        // Uloží rozehrané Řazení dne (po každém přesunu i kontrole)
-        const keep = () => { if (round && round.mode === 'daily') save(savePlay(load(), round)); };
+        // Uloží rozehrané Řazení dne (po každém přesunu i kontrole); kolo z archivu ne (dnešní rozehrané zůstane)
+        const keep = () => { if (round && round.mode === 'daily' && !round.archive) save(savePlay(load(), round)); };
         const loadItems = async (topicId) => { const ctx = await deps.loadTopic(topicId); return { items: ctx.items, ctx }; };
 
-        const startDaily = async () => {
-            const day = today();
+        // archiveDay = minulý den z archivu: stejné karty jako ten den, vždy od začátku, nic se neukládá
+        const startDaily = async (archiveDay = '') => {
+            const day = archiveDay || today();
             const mine = ++token;
             view = 'loading';
             render();
@@ -568,6 +576,7 @@
                 const made = await dailyRound(day, loadItems);
                 if (mine !== token) return;
                 if (!made) throw new Error('Řazení dne nejde sestavit');
+                if (archiveDay) { round = { ...made, archive: true }; xpHtml = ''; view = 'play'; picked = null; live = ''; render(); return; }
                 const state = load();
                 round = restorePlay(state, made);
                 const done = dailyDone(state, day);
@@ -650,6 +659,16 @@
             const result = check(round);
             round = result.round;
             picked = null;
+            if (result.done && round.archive) {
+                // Archiv: XP a záznam jen do archivu (dnes-archiv.js), statistiky Řazení a Řazení dne zůstanou
+                const first = round.attempts === 1;
+                const xp = deps.archive ? deps.archive.finish('sorting', round.day, { base: DAILY_XP + (first ? DAILY_FIRST_XP : 0), note: attemptsText(round.attempts), ok: first }) : { total: 0, parts: [], note: '' };
+                xpHtml = deps.xpLine(xp, 'text-emerald-800 dark:text-emerald-300') + (xp.note ? `<p data-archiv-note class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">${escapeHtml(xp.note)}</p>` : '');
+                if (deps.sound) deps.sound.play(first ? 'record' : 'correct');
+                view = 'done';
+                render();
+                return;
+            }
             if (result.done) {
                 const outcome = finish(deps.readJson(KEY), round, today());
                 save(outcome.state);
@@ -760,9 +779,11 @@
             actions, open, leave, back,
             // Řazení dne pro záložku Dnes (Minihry dne v app.js): stav a texty; akce sorting-today otevře rovnou kolo
             today: () => ({ ...homeView(load(), today()), action: 'sorting-today' }),
+            // Archiv denních her: Řazení minulého dne (Zpět vede do okna archivu)
+            startArchive: (day) => { if (deps.isLoading && deps.isLoading()) return; stopDrag(); fromHome = false; startDaily(day); },
             // Rozehrané kolo (oslavy úrovně počkají na výsledek); spodní lišta je jen na úvodu (app.js CALM_SCREENS), ať se 7 karet vejde
             isPlaying: () => deps.getScreen() === 'sorting' && (view === 'play' || view === 'loading'),
-            place: () => ({ icon: 'list-ordered', art: ART, text: round && view !== 'intro' && round.mode === 'daily' ? 'Řazení dne' : 'Seřaď to' }),
+            place: () => ({ icon: 'list-ordered', art: ART, text: round && view !== 'intro' && round.archive && deps.archive ? deps.archive.label(round.day) : round && view !== 'intro' && round.mode === 'daily' ? 'Řazení dne' : 'Seřaď to' }),
             games: () => load().games,
             // Jen pro testy: stav kola
             debug: () => ({ view, round })
