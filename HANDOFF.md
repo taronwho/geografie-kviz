@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (šest běžných ptáků, PR do `main` z 20. 12.), databáze ve schématu 83.
+Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (po nasazení: šest běžných ptáků, stříbřitější Měsíční a 16 nových vzácných vajec), databáze po spuštění aktualizací ve schématu 84.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -110,6 +110,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Dalších 16 vzácných vajec a lepší Měsíční barva** (schéma 84, 20. 12. 2026): nové tvary a vzory vzácného vejce (vlnkované, puntíkaté, klikaté, hvězdičkové, květinové, lístkové, kosočtverečné, spirálové, srdíčkové a další varianty pruhovaných, mramorovaných a kropenatých), jedna dávka Gemini batch za asi 0,27 USD (`docs/sovicka/62-vzacna-vejce.md`, `docs/obrazky/79-vzacna-vejce.md`). Měsíční barva sov a ptáků je stříbřitější s uchovaným stínováním (`OWL_COLORS.mesicni` v `scripts/hnizdo-barvy.py`: `lset` 0,72, `lk` 0,85, `c` 0,03) a přebarvená u všech 26 druhů. Šance na vzácné vejce se nemění, jen se losuje z 21 tvarů místo 5.
 - **Šest běžných ptáků** z běžných vajec (schéma 83): sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká s pohádkovými barvami jako vzácní ptáci. 174 obrázků z Gemini za asi 6,4 USD (dospělí přes `generate_image`, fáze 1–4 jedním batchem, výrazy a křídla jako úprava těla, zavřené oči přegenerované tam, kde Gemini nakreslil kolečko). Běžné vejce losuje mezi 13 druhy místo 7, šance na vzácné a super vejce se nemění. Popis `docs/sovicka/61-bezni-ptaci.md`, obrázky `docs/obrazky/78-bezni-ptaci.md`. Ze seznamu deseti navržených ptáků zbývají strakapoud, brhlík, stehlík a sojka.
 - **Legendární Nága** (schéma 82, dělal agent Antigravity, `docs/sovicka/60-naga.md`).
 - **Tukan obrovský a plameňák růžový** ze vzácných vajec (schéma 81): 58 obrázků z Gemini za asi 1,87 USD (dospělí přes `generate_image`, fáze 1–4 přes batch, výrazy a křídla jako úprava těla), všechny pohádkové barvy, Mudrlant je může dát v dárku i na Burze. Šance na vzácné vejce se nemění, druh se z něj losuje mezi 13 místo 11 druhy.
@@ -146,7 +147,7 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- Nic rozpracovaného. Vývojová větev je po nasazení běžných ptáků (schéma 83) stejná jako `main`.
+- Schémata 83 (běžní ptáci) a 84 (vzácná vejce) čekají na nasazení aplikace a spuštění `aktualizace-82-na-83.sql` a `aktualizace-83-na-84.sql` v Supabase (po souhlasu uživatele).
 
 ## 6. Co dál
 
