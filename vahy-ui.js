@@ -345,7 +345,7 @@
         const topics = () => deps.topics().filter(topic => V.TOPIC_IDS.includes(topic.id));
         // Archiv (deps.archive, dnes-archiv.js): Váhy minulého dne, pořadí toho dne jen ke čtení
         const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip('vahy', round.day, { archive: Boolean(round.archive) }) : '');
-        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, live, speech, hint, deal, xpHtml, day: today(), topics: topics(), streak: V.dailyStreak(load(), today()), rankHtml: rankHtml(), archive: Boolean(deps.archive) });
+        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, live, speech, hint, deal, xpHtml, day: today(), topics: topics(), streak: V.dailyStreak(load(), today()), rankHtml: rankHtml(), archive: Boolean(deps.archive && deps.archive.has('vahy')) });
         const root = () => deps.appContent.firstElementChild;
         const q = (sel) => deps.appContent.querySelector(sel);
         const sound = (name) => { if (deps.sound) deps.sound.play(name); };

@@ -510,7 +510,7 @@
         // Pořadí dne (minigame-rank.js, deps.rank): pruh ve výsledku Řazení dne; výsledek se pošle na server při každém zobrazení (server vezme první)
         // Archiv (deps.archive, dnes-archiv.js): Řazení minulého dne, pořadí toho dne jen ke čtení
         const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip('sorting', round.day, { archive: Boolean(round.archive) }) : '');
-        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, picked, live, xpHtml, day: today(), topics: topics(), streak: dailyStreak(load(), today()), rankHtml: rankHtml(), archive: Boolean(deps.archive) });
+        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, picked, live, xpHtml, day: today(), topics: topics(), streak: dailyStreak(load(), today()), rankHtml: rankHtml(), archive: Boolean(deps.archive && deps.archive.has('sorting')) });
         const root = () => deps.appContent.firstElementChild;
 
         // FLIP: karty se z původního místa plynule přesunou na nové (při „omezit pohyb“ hned)

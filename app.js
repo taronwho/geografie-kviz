@@ -14658,6 +14658,8 @@
         finish: archiveFinish,
         open: (game = null, day = '') => { if (archiveCtl) archiveCtl.open({ game, day }); },
         back: (day = '') => { if (archiveCtl) archiveCtl.back(day); },
+        // Odkaz Minulé dny jen u hry, která už má aspoň jeden minulý den (v první den hry ne)
+        has: (id) => Boolean(DnesArchiv.game(id)) && DnesArchiv.lastDay(getDayKey()) >= DnesArchiv.game(id).from,
         label: (day) => `Archiv · ${DnesArchiv.formatDay(day)}`
     } : null;
 
