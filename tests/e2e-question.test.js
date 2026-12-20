@@ -142,7 +142,7 @@ test('okno otázky: nápovědy z úvodu článku a vzhled na malých telefonech'
     const shot = (tab, name) => (SHOTS ? tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
     // Záznam okamžiku odpovědi: čas klepnutí, stav možností hned po obarvení a čas, kdy se objeví verdikt
     const recordAnswer = (tab) => tab.evaluate(() => {
-        const log = window.__answer = { clicked: 0, marked: null, verdict: 0 };
+        const log = window.__answer = { clicked: 0, marked: null, verdict: 0, verdictMoves: null };
         document.addEventListener('click', (event) => { if (event.target.closest('[data-action="choice"], #answer-form [type="submit"]')) log.clicked = performance.now(); }, true);
         document.addEventListener('submit', () => { log.clicked = log.clicked || performance.now(); }, true);
         new MutationObserver(() => {
@@ -157,7 +157,13 @@ test('okno otázky: nápovědy z úvodu článku a vzhled na malých telefonech'
                     verdict: Boolean(document.querySelector('[data-verdict]'))
                 };
             }
-            if (!log.verdict && document.querySelector('[data-verdict]')) log.verdict = performance.now();
+            if (!log.verdict && document.querySelector('[data-verdict]')) {
+                log.verdict = performance.now();
+                // Pohyb verdiktu hned při vykreslení (sova vyskočí za 300 ms, pozdější čtení by ho už nezastihlo)
+                const moves = (selector) => [...document.querySelectorAll(selector)]
+                    .flatMap(element => element.getAnimations().filter(animation => animation.animationName).map(animation => `${animation.animationName}@${animation.effect.getTiming().delay}`));
+                log.verdictMoves = { owl: moves('.verdict-owl'), chip: moves('[data-verdict] [data-xp-chip]'), box: moves('[data-verdict] [data-correct-answer]') };
+            }
         }).observe(document.getElementById('app-content'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     });
 
@@ -198,14 +204,11 @@ test('okno otázky: nápovědy z úvodu článku a vzhled na malých telefonech'
                 assert.deepEqual(log.marked.choices.length, boxesBefore.length);
                 // Verdikt: sova se skloní, rámeček správné odpovědi zazáří (jen s pohybem)
                 assert.equal(await tab.locator('[data-verdict].verdict-miss .verdict-owl').count(), 1, `verdikt poprvé s pohybem ${label}`);
-                const moving = await tab.evaluate(() => ({
-                    owl: document.querySelector('.verdict-owl').getAnimations().map(animation => animation.animationName).filter(Boolean),
-                    box: document.querySelector('[data-verdict] [data-correct-answer]').getAnimations().map(animation => animation.animationName).filter(Boolean)
-                }));
+                const moving = log.verdictMoves;
                 if (still) assert.deepEqual([...moving.owl, ...moving.box], [], 'verdikt bez pohybu');
                 else {
-                    assert.deepEqual(moving.owl, ['verdictBow']);
-                    assert.deepEqual(moving.box, ['verdictGlow']);
+                    assert.deepEqual(moving.owl, ['verdictBow@0']);
+                    assert.deepEqual(moving.box, ['verdictGlow@150']);
                     await tab.waitForTimeout(150);
                     await shot(tab, `verdikt-spatne-pohyb-${colorScheme}`);
                 }
@@ -245,9 +248,9 @@ test('okno otázky: nápovědy z úvodu článku a vzhled na malých telefonech'
             if (still) assert.ok(wait >= 150 && wait < 450, `výsledek po 200 ms (${Math.round(wait)} ms)`);
             else assert.ok(wait >= 400 && wait < 1000, `výsledek po 450 ms (${Math.round(wait)} ms)`);
             assert.equal(await tab.locator('[data-verdict].verdict-hit .verdict-owl').count(), 1, 'sova verdiktu');
-            const chips = await tab.evaluate(() => [...document.querySelectorAll('[data-verdict] [data-xp-chip], .verdict-owl')].map(element => element.getAnimations().filter(animation => animation.animationName).map(animation => `${animation.animationName}@${animation.effect.getTiming().delay}`)));
-            if (still) assert.deepEqual(chips.flat(), []);
-            else assert.deepEqual(chips.flat().sort(), ['modePop@0', 'modePop@120'], 'sova hned, štítek XP o 120 ms později');
+            const moves = [...log.verdictMoves.owl, ...log.verdictMoves.chip];
+            if (still) assert.deepEqual(moves, []);
+            else assert.deepEqual(moves, ['modePop@0', 'modePop@120'], 'sova hned, štítek XP o 120 ms později');
             if (!still) { await tab.waitForTimeout(60); await shot(tab, 'verdikt-spravne-pohyb'); }
             // Nový odznak: symbol odznaku v medaili místo sovy, dopadne jako razítko
             const card = await tab.waitForSelector('#celebration', { timeout: 5000 }).then(() => true).catch(() => false);
