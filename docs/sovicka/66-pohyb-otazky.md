@@ -28,12 +28,13 @@ a v bloku „Odpověď a oslava“ v `src/input.css`.
 - Špatně (i Nevím): sova se jemně skloní a vrátí (`verdictBow` 700 ms), rámeček Správná odpověď jednou měkce zazáří zeleně (1 s). Bez
   třesení, chyba už se ukázala na tlačítku.
 - Pohyb jen při prvním vykreslení po odpovědi (`freshVerdicts`): překreslení výsledku (popis z Wikipedie, téma načtené později) ani
-  znovu otevřený výsledek nic nepřehraje.
+  znovu otevřený výsledek nic nepřehraje. Totéž platí pro značky fajfky a křížku na tlačítkách.
 
 ### Příchod otázky a nápověda
 
 - Nová otázka přijede o 12 px zprava za 220 ms (`q-in`) místo obecného `fade-in`, i v Bleskovce a Přežití (tam jen poprvé, překreslení
-  kvůli zlaté otázce nic nepřehraje). Překreslení po nápovědě stojí.
+  kvůli zlaté otázce nic nepřehraje). Překreslení po nápovědě stojí. Během příjezdu má `#app-content` skrytý vodorovný přesah, takže
+  se neukáže posuvník. Testy, které měří přesah obrazovky, proto měří až po doběhnutí příjezdu (jako po `fade-in`).
 - Právě odemčená nápověda: její zlatá tečka v počítadle „Nápovědy 2/4“ vyskočí a záložka jednou zazáří zlatě (900 ms), i v Bossovi.
 
 ### Oslava nového odznaku

@@ -6913,8 +6913,9 @@
     // 'right' správná, 'wrong' zvolená špatná, 'dim' ostatní; pohyb: zvolená správná nadskočí, zvolená špatná se zatřese, správná po chybě se rozsvítí
     const answerToneOf = (choice, index, picked) => (choice && choice.correct ? 'right' : index === picked ? 'wrong' : 'dim');
     const answerMotionOf = (tone, index, picked) => (tone === 'right' ? (index === picked ? 'ans-hop' : 'ans-lit') : tone === 'wrong' ? 'ans-shake' : '');
-    // Značka fajfky nebo křížku v rohu tlačítka (absolutně, rozměry tlačítka se nemění; tvar pomůže i bez rozlišení barev)
-    const answerMarkHtml = (right) => `<span data-answer-mark="${right ? 'right' : 'wrong'}" aria-hidden="true" class="ans-mark pointer-events-none absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow ring-2 dark:bg-slate-900 ${right ? 'text-emerald-700 ring-emerald-600 dark:text-emerald-300 dark:ring-emerald-500' : 'text-rose-700 ring-rose-600 dark:text-rose-300 dark:ring-rose-500'}"><i data-lucide="${right ? 'check' : 'x'}" class="h-3.5 w-3.5"></i></span>`;
+    // Značka fajfky nebo křížku v rohu tlačítka (absolutně, rozměry tlačítka se nemění; tvar pomůže i bez rozlišení barev).
+    // Naskočí jen při prvním vykreslení po odpovědi (pop), překreslení ji ukáže hned
+    const answerMarkHtml = (right, pop = false) => `<span data-answer-mark="${right ? 'right' : 'wrong'}" aria-hidden="true" class="${pop ? 'ans-mark ' : ''}pointer-events-none absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow ring-2 dark:bg-slate-900 ${right ? 'text-emerald-700 ring-emerald-600 dark:text-emerald-300 dark:ring-emerald-500' : 'text-rose-700 ring-rose-600 dark:text-rose-300 dark:ring-rose-500'}"><i data-lucide="${right ? 'check' : 'x'}" class="h-3.5 w-3.5"></i></span>`;
     // Obarvení vykreslených tlačítek možností (běžná otázka, Boss); odebraná možnost (parťák, 50/50) zůstane, jak je
     const markChoiceButtons = (buttons, choices, picked, fresh) => {
         buttons.forEach(button => {
@@ -6926,7 +6927,7 @@
             button.classList.add('relative', 'ans-done', ...ANSWER_TONE[tone]);
             const motion = fresh ? answerMotionOf(tone, index, picked) : '';
             if (motion) button.classList.add(motion);
-            if (tone !== 'dim') button.insertAdjacentHTML('beforeend', answerMarkHtml(tone === 'right'));
+            if (tone !== 'dim') button.insertAdjacentHTML('beforeend', answerMarkHtml(tone === 'right', fresh));
             button.setAttribute('aria-disabled', 'true');
         });
     };
@@ -8703,7 +8704,7 @@
             return `${BASE} ${feedback ? 'ans-done ' : ''}${ANSWER_TONE[tone].join(' ')}${motion ? ` ${motion}` : ''}`;
         };
         const choices = data.question.choices.map((choice, index) => `
-            <button type="button" data-action="mode-choice" data-index="${index}"${feedback ? ' disabled' : ''} class="${choiceClass(choice, index)}">${escapeHtml(choice.label)}${choiceTone(choice, index) === 'right' || choiceTone(choice, index) === 'wrong' ? answerMarkHtml(choiceTone(choice, index) === 'right') : ''}</button>`).join('');
+            <button type="button" data-action="mode-choice" data-index="${index}"${feedback ? ' disabled' : ''} class="${choiceClass(choice, index)}">${escapeHtml(choice.label)}${choiceTone(choice, index) === 'right' || choiceTone(choice, index) === 'wrong' ? answerMarkHtml(choiceTone(choice, index) === 'right', fresh) : ''}</button>`).join('');
         const verdict = !feedback ? '' : round.correct ? 'Správně!' : `Špatně. Správně je ${data.question.answerLabel}.`;
         // Přežití po odpovědi: karta odpovědi místo panelu otázky a vedle Ukončit hru tlačítko Další otázka (po posledním životě Výsledek hry)
         const reading = feedback && modeReads(game);
