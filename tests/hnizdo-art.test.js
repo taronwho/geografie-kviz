@@ -27,7 +27,8 @@ const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings ==
 const WINGS = SPECIES.filter(s => !WINGLESS.includes(s)).flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla`));
 const WING_SCENES = WINGS.map(name => `${name}-scena`);
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
-    'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke'];
+    'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
+    ...Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === 'vzacne' && !['ovalne-kropenate', 'kulate-kropenate', 'velke-kropenate', 'ovalne-pruhovane', 'ovalne-mramorovane'].includes(id)).map(id => `vejce-${id}`)];
 const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
 // Super vzácná vejce (barevná, bez masek přebarvení) a jejich skořápky na líhnutí, vyříznuté z vejce
 // (vejce, které má zatím jen zástupný obrázek jiného vejce, SUPER_EGGS[…].stand, tu chybí: přibude se svým obrázkem, docs/OBRAZKY.md oddíl 51)
@@ -288,9 +289,12 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // celkem asi 20,6 MiB. Do mezipaměti se při instalaci neukládá, hráč stahuje jen obrázky svého tvora; menší WebP by zhoršily těla tvorů.
     // 23 MiB: od 14. 12. 2026 prázdná místa a šest etap stavby pro lípu i skálu (oddíl 71, asi 0,85 MiB), celkem asi 22,1 MiB
     // Krtník (oddíl 73, 19. 12. 2026, bez křídel) přidal asi 0,4 MiB, celkem asi 22,5 MiB.
-    // 29 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara; celkem asi 27,2 MB).
-    // Strop hlídá jen velikost složky na webu, hráč stahuje jen obrázky svého tvora a při instalaci se složka neukládá.
-    assert.ok(total < 29 * 1024 * 1024, `celkem ${total} B`);
+    // 25 MiB: od 19. 12. 2026 (rozhodnutí správce) i pro tukana a plameňáka (20. 12. 2026 +0,56 MiB, celkem asi 24 MiB) a další tvory. Strop hlídá jen velikost složky
+    // na webu, hráč stahuje jen obrázky svého tvora a při instalaci se složka neukládá; silnější komprese by zhoršila těla tvorů.
+    // 28 MiB: od 20. 12. 2026 šest běžných ptáků (sýkora, kos, vrabec, čáp, vlaštovka, kachna, oddíl 78, asi 1,8 MiB), celkem asi 26,1 MiB.
+    // 30 MiB: od 20. 12. 2026 28 nových vzácných vajec (oddíly 79 a 80, vždy vejce, skořápka, vzor a scéna, asi 1,9 MiB), celkem asi 28,6 MiB.
+    // 34 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara; +2,8 MiB, celkem asi 31,4 MiB).
+    assert.ok(total < 34 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });

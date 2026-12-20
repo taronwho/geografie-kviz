@@ -11997,7 +11997,10 @@ language sql immutable set search_path = public as $$
             (values ('sycek', 'bezne', 70, 'sova', '[]'::jsonb, false, false), ('pustik', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
                 ('palena', 'bezne', 70, 'sova', '["tmavoprsa"]', false, false), ('kalous', 'bezne', 70, 'sova', '[]', false, false),
                 ('pustovka', 'bezne', 70, 'sova', '[]', false, false), ('vyrecek', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
-                ('kulisek', 'bezne', 70, 'sova', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
+                ('kulisek', 'bezne', 70, 'sova', '[]', false, false), ('sykora', 'bezne', 70, 'malba', '[]', false, false),
+                ('kos', 'bezne', 70, 'malba', '[]', false, false), ('vrabec', 'bezne', 70, 'malba', '[]', false, false),
+                ('cap', 'bezne', 70, 'malba', '[]', false, false), ('vlastovka', 'bezne', 70, 'malba', '[]', false, false),
+                ('kachna', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
                 ('belavy', 'vzacne', 70, 'sova', '["tmava"]', false, false), ('krahujova', 'vzacne', 70, 'sova', '[]', false, false),
                 ('snezna', 'vzacne', 70, 'sova', '[]', false, false), ('bradaty', 'vzacne', 70, 'sova', '[]', false, false),
                 ('vyr', 'vzacne', 70, 'sova', '[]', false, false), ('blakiston', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12023,6 +12026,16 @@ language sql immutable set search_path = public as $$
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
             "velke-kropenate": {"tier": "vzacne"}, "ovalne-pruhovane": {"tier": "vzacne"}, "ovalne-mramorovane": {"tier": "vzacne"},
+            "protahle-kropenate": {"tier": "vzacne"}, "kulate-pruhovane": {"tier": "vzacne"}, "velke-pruhovane": {"tier": "vzacne"},
+            "protahle-pruhovane": {"tier": "vzacne"}, "kulate-mramorovane": {"tier": "vzacne"}, "velke-mramorovane": {"tier": "vzacne"},
+            "protahle-mramorovane": {"tier": "vzacne"}, "ovalne-vlnkovane": {"tier": "vzacne"}, "kulate-puntikate": {"tier": "vzacne"},
+            "ovalne-klikate": {"tier": "vzacne"}, "ovalne-hvezdickove": {"tier": "vzacne"}, "ovalne-kvetinove": {"tier": "vzacne"},
+            "ovalne-listkove": {"tier": "vzacne"}, "ovalne-kosoctverne": {"tier": "vzacne"}, "ovalne-spiralove": {"tier": "vzacne"},
+            "velke-srdickove": {"tier": "vzacne"},
+            "ovalne-krystalove": {"tier": "vzacne"}, "ovalne-mrazive": {"tier": "vzacne"}, "ovalne-perlove": {"tier": "vzacne"},
+            "ovalne-krajkove": {"tier": "vzacne"}, "ovalne-vitrazove": {"tier": "vzacne"}, "kulate-hvezdne": {"tier": "vzacne"},
+            "ovalne-pavi": {"tier": "vzacne"}, "velke-mandalove": {"tier": "vzacne"}, "ovalne-girlandove": {"tier": "vzacne"},
+            "ovalne-vejirove": {"tier": "vzacne"}, "protahle-plamenove": {"tier": "vzacne"}, "kulate-mesicni": {"tier": "vzacne"},
             "supinate": {"tier": "super", "sp": "dracek"}, "ohnive": {"tier": "super", "sp": "fenix"}, "vodni": {"tier": "super", "sp": "axolotl"},
             "ledove": {"tier": "super", "sp": "tucnak"}, "kovove": {"tier": "super", "sp": "robot"}, "otisky": {"tier": "super", "sp": "raptor"},
             "zkamenele": {"tier": "super", "sp": "pterodaktyl"}, "nebeske": {"tier": "super", "sp": "albatros"}, "zlate": {"tier": "super", "sp": "slepice"},
@@ -15130,6 +15143,12 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- na Burze. Jiná data ani funkce se nemění. Jde spustit opakovaně.
 -- ===== 81: Vzácní ptáci tukan a plameňák — KONEC BLOKU =====
 
+-- ===== 83: Běžní ptáci (docs/sovicka/61-bezni-ptaci.md) — ZAČÁTEK BLOKU =====
+-- Sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (obrázky docs/obrazky/78-bezni-ptaci.md) se líhnou
+-- z běžných vajec se sovami a mají pohádkové barvy jako vzácní ptáci. Katalog Hnízda (nest_admin_catalog výš, blok 60) je zná
+-- (bezne, malba), takže je Mudrlant může dát v dárku i vystavit na Burze. Jiná data ani funkce se nemění. Jde spustit opakovaně.
+-- ===== 83: Běžní ptáci — KONEC BLOKU =====
+
 -- ===== Verze schématu (pokračování seznamu výš, funkce patří na konec souboru) =====
 -- 55: dárky mezi přáteli v Hnízdě (nest_gifts; export_my_data má i 'hnizdo_darky').
 -- 56: výměna dvou tvorů mezi přáteli (nest_trades; export_my_data má i 'hnizdo_vymeny').
@@ -15176,9 +15195,23 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- 78: vzácný tvor chameleon pardálí (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 79: vzácný tvor ještěrka obecná (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 80: super vzácný tvor beruška (slunéčko sedmitečné) a Jantarové vejce (jantarove) v katalogu Hnízda (nest_admin_catalog).
+-- ===== 84: Vzácná vejce, 16 nových tvarů a vzorů (docs/sovicka/62-vzacna-vejce.md) — ZAČÁTEK BLOKU =====
+-- Vzácné vejce má dalších 16 tvarů a vzorů (vlnkované, puntíkaté, hvězdičkové, květinové a další, obrázky docs/obrazky/79-vzacna-vejce.md).
+-- Katalog Hnízda (nest_admin_catalog výš, blok 60) je zná (shapes, vzacne), takže je Mudrlant může dát v dárku i vystavit na Burze.
+-- Jiná data ani funkce se nemění. Jde spustit opakovaně.
+-- ===== 84: Vzácná vejce — KONEC BLOKU =====
+
+-- ===== 85: Ozdobná vzácná vejce, 12 nových vzorů (docs/sovicka/63-ozdobna-vejce.md) — ZAČÁTEK BLOKU =====
+-- Vzácné vejce má dalších 12 ozdobných vzorů (krystalové, mrazivé, perlové, krajkové, vitrážové, hvězdné, pávové, mandalové, girlandové,
+-- vějířové, plamenové a měsíční, obrázky docs/obrazky/80-ozdobna-vejce.md). Katalog Hnízda (nest_admin_catalog výš, blok 60) je zná
+-- (shapes, vzacne), takže je Mudrlant může dát v dárku i vystavit na Burze. Jiná data ani funkce se nemění. Jde spustit opakovaně.
+-- ===== 85: Ozdobná vzácná vejce — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
+-- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
+-- 84: 16 nových tvarů a vzorů vzácných vejec (shapes, vzacne) v katalogu Hnízda (nest_admin_catalog).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 83 $$;
+language sql immutable as $$ select 86 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

@@ -1,7 +1,7 @@
--- Aktualizace databáze ze schématu 82 na 83 (9 nových vzácných ptáků: papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
+-- Aktualizace databáze ze schématu 82 na 83 (běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 82: katalog Hnízda (nest_admin_catalog s 47 druhy) a verzi schématu.
--- Spouští se na databázi se schématem 82; jde spustit i opakovaně.
+-- oproti schématu 82 (vyjmuto ze schema.sql): katalog Hnízda (nest_admin_catalog se šesti běžnými ptáky) a verzi schématu.
+-- Spouští se jen na databázi se schématem 82 (nejdřív aktualizace-81-na-82.sql); jde spustit i opakovaně.
 -- Po spuštění: select schema_version(); musí vrátit 83.
 
 create or replace function public.nest_admin_catalog() returns jsonb
@@ -15,17 +15,15 @@ language sql immutable set search_path = public as $$
             (values ('sycek', 'bezne', 70, 'sova', '[]'::jsonb, false, false), ('pustik', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
                 ('palena', 'bezne', 70, 'sova', '["tmavoprsa"]', false, false), ('kalous', 'bezne', 70, 'sova', '[]', false, false),
                 ('pustovka', 'bezne', 70, 'sova', '[]', false, false), ('vyrecek', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
-                ('kulisek', 'bezne', 70, 'sova', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
+                ('kulisek', 'bezne', 70, 'sova', '[]', false, false), ('sykora', 'bezne', 70, 'malba', '[]', false, false),
+                ('kos', 'bezne', 70, 'malba', '[]', false, false), ('vrabec', 'bezne', 70, 'malba', '[]', false, false),
+                ('cap', 'bezne', 70, 'malba', '[]', false, false), ('vlastovka', 'bezne', 70, 'malba', '[]', false, false),
+                ('kachna', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
                 ('belavy', 'vzacne', 70, 'sova', '["tmava"]', false, false), ('krahujova', 'vzacne', 70, 'sova', '[]', false, false),
                 ('snezna', 'vzacne', 70, 'sova', '[]', false, false), ('bradaty', 'vzacne', 70, 'sova', '[]', false, false),
                 ('vyr', 'vzacne', 70, 'sova', '[]', false, false), ('blakiston', 'vzacne', 70, 'malba', '[]', false, false),
                 ('trpaslici', 'vzacne', 70, 'malba', '[]', false, false), ('lednacek', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tukan', 'vzacne', 70, 'malba', '[]', false, false), ('plamenak', 'vzacne', 70, 'malba', '[]', false, false),
-                ('papuchalk', 'vzacne', 70, 'malba', '[]', false, false), ('kivi', 'vzacne', 70, 'malba', '[]', false, false),
-                ('pav', 'vzacne', 70, 'malba', '[]', false, false), ('kolibrik', 'vzacne', 70, 'malba', '[]', false, false),
-                ('husa', 'vzacne', 70, 'malba', '[]', false, false), ('labut', 'vzacne', 70, 'malba', '[]', false, false),
-                ('pelikan', 'vzacne', 70, 'malba', '[]', false, false), ('kakadu', 'vzacne', 70, 'malba', '[]', false, false),
-                ('ara', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '[]', false, false),
@@ -63,11 +61,6 @@ language sql immutable set search_path = public as $$
             "strecha", "podzimni", "kvetinac", "mapove", "majak", "hodinove", "sopecne", "krystalove", "rajske", "koralove", "polarnizare",
             "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb)
 $$;
-
--- ===== 83: 9 nových vzácných ptáků — ZAČÁTEK BLOKU =====
--- Vzácní ptáci: papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara ararauna.
--- Katalog Hnízda (nest_admin_catalog výš) je zná, takže je Mudrlant může dát v dárku i vystavit na Burze.
--- ===== 83: 9 nových vzácných ptáků — KONEC BLOKU =====
 
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 83 $$;
