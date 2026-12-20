@@ -6,6 +6,7 @@
 // (záložky Všichni / Přátelé jako u Kvízu dne, moje řádka zvýrazněná). Pořadí je jen mezi hráči stejné varianty: u Skládačky stejný
 // obrázek (bez internetu se místo vlajky skládá obrys, ten není stejně těžký), u Řazení stejná vlastnost; ostatní se jen spočítají.
 // Nepřihlášený hráč vidí výzvu k přihlášení; databáze bez bloku 53 (starší schéma) srovnání neukáže vůbec.
+// Archiv denních her (dnes-archiv.js): minulý den jen čte pořadí toho dne (sync s archive: true nic neposílá), pruh ukáže, jak hráli ostatní.
 // Čistá logika a HTML nahoře (testy v Node: tests/minigame-rank.test.js), napojení na server a okno v createController.
 (function (root, factory) {
     const api = factory();
@@ -76,15 +77,17 @@
     const otherNote = (game, count) => (count ? `Mimo toto pořadí (${GAMES[game].other}): ${playersWord(count)}.` : '');
 
     // Pruh ve výsledku: state = { board } (null = načítá se, false = nedostupné), guest (nepřihlášený), canLogin; '' = nic (starší databáze)
-    const stripHtml = ({ game, board, guest = false, canLogin = false, missing = false }) => {
+    const ARCHIVE_LOGIN = 'Po přihlášení uvidíš, jak ten den hráli ostatní.';
+    const stripHtml = ({ game, board, guest = false, canLogin = false, missing = false, archive = false }) => {
         const spec = GAMES[game];
         if (!spec || missing) return '';
         let body;
         if (guest) {
             if (!canLogin) return '';
-            body = `<p class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(spec.login)}</p><button type="button" data-action="mg-rank-login" class="${SECONDARY} shrink-0"><i data-lucide="log-in" class="h-4 w-4"></i> Přihlásit se</button>`;
+            body = `<p class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(archive ? ARCHIVE_LOGIN : spec.login)}</p><button type="button" data-action="mg-rank-login" class="${SECONDARY} shrink-0"><i data-lucide="log-in" class="h-4 w-4"></i> Přihlásit se</button>`;
         } else if (board === null || board === undefined) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Načítám pořadí dne…</p>';
         else if (board === false) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Pořadí dne teď není k dispozici.</p>';
+        else if (archive && !board.players) body = '<p data-mg-summary class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Ten den nikdo z hráčů nehrál.</p>';
         else {
             const [first, ...rest] = summary(game, board);
             const lead = board.me && board.me.rank ? `<b class="text-slate-900 dark:text-white">${esc(first)}</b>` : esc(first);
@@ -107,7 +110,7 @@
     const note = (text) => `<p class="rounded-2xl bg-white px-3 py-3 text-center text-sm font-semibold text-slate-500 shadow-sm dark:bg-slate-800 dark:text-slate-400">${esc(text)}</p>`;
     // Okno pořadí: záložky Všichni / Přátelé (jako Kvíz dne), shrnutí, seznam, poznámka o jiné variantě (zavírá se křížkem v nadpisu okna,
     // ať se deset řádek vejde i na 360×640)
-    const dialogHtml = ({ game, tab = 'all', board, friends }, h) => {
+    const dialogHtml = ({ game, tab = 'all', board, friends, archive = false }, h) => {
         const spec = GAMES[game];
         const toggle = (id, label) => `<button type="button" role="tab" data-mg-tab="${id}" aria-selected="${tab === id}" class="flex min-h-[2.5rem] flex-1 items-center justify-center rounded-xl px-2 text-[13px] font-black ${tab === id ? 'btn-3d bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`;
         let body;
@@ -121,7 +124,7 @@
                 other = friends.other;
                 const list = friends.rows.length ? `<ol class="flex flex-col gap-0.5">${friends.rows.map(row => rowHtml(game, row, h, variant)).join('')}</ol>` : '';
                 if (!friends.friends) body = note('Zatím nemáš přátele. Najdeš je na záložce Soupeři: u Přátel klepni na plus.');
-                else if (!friends.rows.some(row => !row.me)) body = `${list}${note('Z přátel dnes ještě nikdo nehrál.')}`;
+                else if (!friends.rows.some(row => !row.me)) body = `${list}${note(archive ? 'Z přátel ten den nikdo nehrál.' : 'Z přátel dnes ještě nikdo nehrál.')}`;
                 else body = list;
             }
         } else if (board === null || board === undefined) body = note('Načítám pořadí…');
@@ -130,7 +133,7 @@
             other = board.other;
             const mine = board.me && board.me.rank && !board.top.some(row => row.me)
                 ? `<li aria-hidden="true" class="text-center text-sm font-black leading-none text-slate-400">⋯</li>${rowHtml(game, { ...(h && h.meRow ? h.meRow : {}), id: 'me', rank: board.me.rank, value: board.me.value, me: true }, h, variant)}` : '';
-            body = board.top.length ? `<ol class="flex flex-col gap-0.5">${board.top.map(row => rowHtml(game, row, h, variant)).join('')}${mine}</ol>` : note('Zatím nikdo nedohrál. Budeš první!');
+            body = board.top.length ? `<ol class="flex flex-col gap-0.5">${board.top.map(row => rowHtml(game, row, h, variant)).join('')}${mine}</ol>` : note(archive ? 'Ten den nikdo z hráčů nehrál.' : 'Zatím nikdo nedohrál. Budeš první!');
         }
         const head = board ? `${summary(game, board, { me: false }).join(' · ')}` : '';
         return `
@@ -153,30 +156,34 @@
         const viewFor = (game, day) => {
             const user = deps.signedUser();
             const owner = user ? user.id : '';
-            if (!views[game] || views[game].day !== day || views[game].owner !== owner) views[game] = { day, owner, board: null, friends: null, tab: 'all', sent: false, missing: false, at: 0, busy: null };
+            if (!views[game] || views[game].day !== day || views[game].owner !== owner) views[game] = { day, owner, board: null, friends: null, tab: 'all', sent: false, missing: false, at: 0, busy: null, archive: false };
             return views[game];
         };
         const helpers = () => ({ avatarHtml: deps.avatarHtml, meRow: deps.meRow ? deps.meRow() : {} });
-        const strip = (game, day) => {
+        // archive = minulý den z archivu: jen čtení, výsledek se neposílá
+        const strip = (game, day, { archive = false } = {}) => {
             if (!GAMES[game] || !DAY.test(String(day || ''))) return '';
-            if (!ranked()) return stripHtml({ game, guest: true, canLogin: canLogin() });
+            if (!ranked()) return stripHtml({ game, guest: true, canLogin: canLogin(), archive });
             const view = viewFor(game, day);
-            return stripHtml({ game, board: view.board, missing: view.missing });
+            if (archive) view.archive = true;
+            return stripHtml({ game, board: view.board, missing: view.missing, archive: view.archive });
         };
         const dialogOpen = () => { const overlay = typeof document !== 'undefined' ? document.getElementById('dialog-overlay') : null; return Boolean(overlay && overlay.dataset.title === DIALOG_TITLE && overlay.querySelector('[data-mg-dialog]')); };
         const repaint = (game, day) => {
             const el = deps.appContent && deps.appContent.querySelector(`[data-mg-rank="${game}"]`);
             if (el) {
-                const html = strip(game, day);
+                const html = strip(game, day, { archive: Boolean(views[game] && views[game].archive) });
                 if (html) { el.outerHTML = html; const fresh = deps.appContent.querySelector(`[data-mg-rank="${game}"]`); if (fresh) deps.renderIcons(fresh); } else el.remove();
             }
             const overlay = dialogOpen() ? document.querySelector(`#dialog-overlay [data-mg-dialog="${game}"]`) : null;
             if (overlay) showRanking(game);
         };
         // Odeslání (jednou za den a hru; server přijme jen první výsledek) a načtení pořadí; volá se při každém zobrazení výsledku
-        const sync = (game, day, result) => {
+        const sync = (game, day, result, { archive = false } = {}) => {
             if (!GAMES[game] || !DAY.test(String(day || '')) || !ranked()) return Promise.resolve();
             const view = viewFor(game, day);
+            // Archiv: nic se neposílá (do pořadí dne se počítá jen hra v ten den), jen se načte pořadí
+            if (archive) { view.archive = true; view.sent = true; }
             if (view.missing) return Promise.resolve();
             if (view.busy) return view.busy;
             if (view.sent && view.board && Date.now() - view.at < REFRESH_MS) return Promise.resolve();
@@ -203,7 +210,7 @@
         const showRanking = (game) => {
             const view = views[game];
             if (!view || !deps.showDialog) return;
-            deps.showDialog(DIALOG_TITLE, dialogHtml({ game, tab: view.tab, board: view.board, friends: view.friends }, helpers()), {
+            deps.showDialog(DIALOG_TITLE, dialogHtml({ game, tab: view.tab, board: view.board, friends: view.friends, archive: view.archive }, helpers()), {
                 onClick: (event) => {
                     const tab = event.target.closest('[data-mg-tab]');
                     if (!tab) return;

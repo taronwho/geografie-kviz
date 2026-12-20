@@ -6091,7 +6091,7 @@ grant execute on function public.dev_conquest_bots_play(uuid), public.dev_conque
 -- článek za 0 bodů). Jeden řádek na hráče a den: první odeslaný výsledek platí, další se jen vrátí. Body a články musí sedět: bez Záchrany
 -- přesně 1 + 2 + … + články, se Záchranou o jeden zachráněný článek méně (nebo stejně, když Záchrana nevyšla), s pomůckou Záchrana navíc
 -- (blok 37, extra_rescue: použitá ten den přes chain_use_rescue) o dva zachráněné články méně. Tabulku hráč jen čte
--- (svůj řádek); zapisuje jen chain_submit. Pořadí dne (chain_day_stats) za posledních 30 dní: hráči, podíl celých řetězů, nejlepší
+-- (svůj řádek); zapisuje jen chain_submit. Pořadí dne (chain_day_stats) za kterýkoli den od 1. 11. 2026 (archiv, blok 88): hráči, podíl celých řetězů, nejlepší
 -- výsledek, moje místo a nejlepší hráči (jen veřejné údaje profilu).
 create table if not exists public.chain_results (
     day date not null,
@@ -6167,14 +6167,14 @@ begin
 end;
 $$;
 
--- Jak si vedli ostatní za den (dnešek nebo nejvýš 30 dní zpět): počet hráčů, kolik dalo celý řetěz (a procenta), nejlepší body,
+-- Jak si vedli ostatní za den (dnešek nebo kterýkoli minulý den od 1. 11. 2026, schéma 88 kvůli archivu denních her): počet hráčů, kolik dalo celý řetěz (a procenta), nejlepší body,
 -- můj výsledek s místem a nejlepších 10 hráčů (místo podle bodů, při shodě dřívější odeslání výš)
 create or replace function public.chain_day_stats(for_day date default null) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare uid uuid := auth.uid(); today date := public.chain_today(); d date := coalesce(for_day, public.chain_today()); mine public.chain_results; result jsonb;
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
-    if d > today or d < today - 30 then raise exception 'Pořadí Řetězovky je jen za posledních 30 dní.' using errcode = '22023'; end if;
+    if d > today or d < date '2026-11-01' then raise exception 'Pořadí Řetězovky je jen od 1. 11. 2026.' using errcode = '22023'; end if;
     select * into mine from public.chain_results c where c.user_id = uid and c.day = d;
     with ranked as (
         select c.user_id, c.links, c.score, c.rescued, c.created_at,
@@ -10186,7 +10186,7 @@ grant execute on function public.bonus_progress_save(jsonb, integer) to authenti
 -- jen mezi hráči se stejnou variantou (jiný obrázek není stejně těžký), ostatní se jen spočítají ('other'). Jeden řádek na hráče, hru a den:
 -- první odeslaný výsledek platí, další (druhé zařízení, synchronizace bonus-sync.js) se jen vrátí. Den určuje server (Praha): dnešek,
 -- po půlnoci do 1:00 ještě včerejšek (hra dohraná těsně před půlnocí). Tabulku hráč jen čte (svůj řádek), zapisuje jen minigame_submit.
--- Pořadí dne (minigame_board, minigame_friends) za posledních 30 dní jen s veřejnými údaji profilu. Smazání účtu řádky smaže s profilem
+-- Pořadí dne (minigame_board, minigame_friends) za kterýkoli den od 1. 11. 2026 (archiv, blok 88) jen s veřejnými údaji profilu. Smazání účtu řádky smaže s profilem
 -- (on delete cascade), export_my_data je má v 'minihry_dne'.
 create table if not exists public.minigame_results (
     game text not null,
@@ -10275,7 +10275,7 @@ declare uid uuid := auth.uid(); today date := public.minigame_today(); d date :=
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
     if p_game is null or p_game not in ('sorting', 'puzzle', 'vahy') then raise exception 'Neznámá minihra.' using errcode = '22023'; end if;
-    if d > today or d < today - 30 then raise exception 'Pořadí je jen za posledních 30 dní.' using errcode = '22023'; end if;
+    if d > today or d < date '2026-11-01' then raise exception 'Pořadí je jen od 1. 11. 2026.' using errcode = '22023'; end if;
     grp := public.minigame_group(p_game, d, uid);
     select * into mine from public.minigame_results m where m.user_id = uid and m.game = p_game and m.day = d;
     with ranked as (
@@ -10307,7 +10307,7 @@ declare uid uuid := auth.uid(); today date := public.minigame_today(); d date :=
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
     if p_game is null or p_game not in ('sorting', 'puzzle', 'vahy') then raise exception 'Neznámá minihra.' using errcode = '22023'; end if;
-    if d > today or d < today - 30 then raise exception 'Pořadí je jen za posledních 30 dní.' using errcode = '22023'; end if;
+    if d > today or d < date '2026-11-01' then raise exception 'Pořadí je jen od 1. 11. 2026.' using errcode = '22023'; end if;
     grp := public.minigame_group(p_game, d, uid);
     with circle as (
         select case when f.user_id = uid then f.friend_id else f.user_id end as id
@@ -15228,13 +15228,21 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- kterou pořadí ukazuje jako first. Jde spustit opakovaně.
 -- ===== 87: Pořadí dne ve Vahách dne — KONEC BLOKU =====
 
+-- ===== 88: Archiv denních her (docs/sovicka/65-archiv-dennich-her.md) — ZAČÁTEK BLOKU =====
+-- Hráč si může zahrát minulé dny denních her (dnes-archiv.js) a po dohrání vidí, jak si ten den vedli ostatní. Pořadí dne Řetězovky
+-- (chain_day_stats, blok 21 výš) a minihry dne (minigame_board a minigame_friends, blok 53 výš) proto čtou kterýkoli den od 1. 11. 2026
+-- do dneška, dřív jen 30 dní zpět (obě místa jsou upravená na místě, data se nemažou). Odeslání výsledků (chain_submit, minigame_submit)
+-- se nemění: výsledek z archivu se na server neposílá. Jde spustit opakovaně.
+-- ===== 88: Archiv denních her — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 -- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
 -- 84: 16 nových tvarů a vzorů vzácných vejec (shapes, vzacne) v katalogu Hnízda (nest_admin_catalog).
 -- 86: devět vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara) v katalogu Hnízda (nest_admin_catalog).
 -- 87: pořadí dne ve Vahách dne (minigame_results s hodnotou integer, hra 'vahy', minigame_is_best), viz blok 87.
+-- 88: archiv denních her: chain_day_stats, minigame_board a minigame_friends čtou kterýkoli den od 1. 11. 2026 (dřív 30 dní), viz blok 88.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 87 $$;
+language sql immutable as $$ select 88 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
