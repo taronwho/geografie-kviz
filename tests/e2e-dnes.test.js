@@ -23,8 +23,8 @@ const DAY = '2026-12-16';
 const NOW = `${DAY}T10:00:00`;
 const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const ago = (n) => addDays(DAY, -n);
-// Hry dne ve výchozím pořadí (app.js DNES_HRY); další hry (Váhy) test bere, jak jsou
-const HRY = ['chain', 'sorting', 'puzzle', 'daily'];
+// Hry dne ve výchozím pořadí (app.js DNES_HRY: Dnešní otázky první); další hry (Váhy) test bere, jak jsou
+const HRY = ['daily', 'chain', 'sorting', 'puzzle'];
 
 const startServer = () => new Promise(resolve => {
     const server = http.createServer((request, response) => {
@@ -236,9 +236,13 @@ test('záložka Dnes: Soutěž dne, Hry dne, Všechny hry a banner Hnízda', { s
     });
 
     await t.test('Hry dne podle oblíbenosti: víc dní hraná hra je první, klepnutí se zapíše', async () => {
-        const seed = { 'mudrlant.dnesHry': { v: 1, days: { puzzle: [ago(1), ago(2), ago(3)], daily: [ago(1)] } } };
+        const fresh = await open({});
+        assert.deepEqual((await pageState(fresh.tab)).hryAll.slice(0, 3), ['daily', 'chain', 'sorting'], 'bez historie výchozí pořadí: Dnešní otázky první');
+        assert.deepEqual(fresh.problems, []);
+        await fresh.context.close();
+        const seed = { 'mudrlant.dnesHry': { v: 1, days: { puzzle: [ago(1), ago(2), ago(3)], sorting: [ago(1)] } } };
         const { context, tab, problems } = await open({ seed });
-        assert.deepEqual((await pageState(tab)).hryAll.slice(0, 4), ['puzzle', 'daily', 'chain', 'sorting'], 'Skládačka (3 dny), Dnešní otázky (1 den), pak výchozí pořadí');
+        assert.deepEqual((await pageState(tab)).hryAll.slice(0, 4), ['puzzle', 'sorting', 'daily', 'chain'], 'Skládačka (3 dny), Řazení dne (1 den), pak výchozí pořadí (Dnešní otázky, Řetězovka)');
         await tab.click('#dnes-hry-grid [data-game="chain"]');
         await tab.waitForFunction(() => { const state = JSON.parse(localStorage.getItem('mudrlant.dnesHry') || '{}'); return Boolean(state.days && state.days.chain); });
         const saved = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.dnesHry')));

@@ -3835,9 +3835,10 @@
             attrs: `data-topic="${escapeHtml(weekend.topic)}" data-weekend-state="${weekend.state}" title="${escapeHtml(label)}"` };
     };
     // Soutěž dne ve výchozím pořadí (Půlnoční výzva, je-li dnes, za ostatními) a Hry dne ve výchozím pořadí (dnes-ui.js je řadí
-    // podle oblíbenosti). Nová hra dne = další položka v DNES_HRY: funkce, která vrátí popis hry, nebo null, když dnes není.
+    // podle oblíbenosti, při shodě rozhoduje toto pořadí: Dnešní otázky první, hned pod Bossem). Nová hra dne = další položka
+    // v DNES_HRY: funkce, která vrátí popis hry, nebo null, když dnes není.
     const DNES_SOUTEZ = [() => quizHomeCard(), () => (weekendCtl ? weekendCtl.homeTile() : ''), () => weekendThemeTile(), () => mysteryHomeCard(), () => bossHomeTile(), () => midnightHomeTile()];
-    const DNES_HRY = [() => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday(), () => dailyToday()];
+    const DNES_HRY = [() => dailyToday(), () => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday()];
     // Okno Dnešní otázky: všech 14 témat se stavem dne a sérií; klepnutí spustí dnešní otázku tématu (zodpovězenou ukáže znovu).
     // Tři sloupce: do čtyř by se na telefonu nevešly celé názvy („Vlajky a znaky“, „Architektura“); na nízkém displeji bez řádku
     // se stavem (ten ukáže tečka či fajfka v rohu a popisek pro čtečku), ať se všech 16 témat vejde bez posouvání

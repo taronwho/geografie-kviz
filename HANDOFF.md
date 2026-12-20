@@ -16,7 +16,7 @@ Otázky se nepíšou ručně. Skládají se automaticky z dat (Wikidata, Wikiped
 Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobnosti se otevírají v oknech.
 - **Dnes** (`dnes-ui.js`, bez posouvání):
   - Soutěž dne: celé řádky nedohraných her (Kvíz dne, Víkendový kvíz, tematický víkend s „2× XP“, Tajemná otázka, Boss týdne, Půlnoční), všechna tlačítka stejně velká;
-  - Hry dne po dvou podle oblíbenosti (Řetězovka, Řazení dne, Váhy dne, Skládačka dne, Dnešní otázky);
+  - Hry dne po dvou podle oblíbenosti, při shodě ve výchozím pořadí (Dnešní otázky, Řetězovka, Řazení dne, Váhy dne, Skládačka dne);
   - řádek s kroužkem „x/y hotovo“ a okno Všechny hry dne (i dohrané s fajfkou);
   - dole banner Hnízda s tvorem a čipy odměn (truhla, sezóna, kronika, dárek), okno Co dnes čeká.
 - **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
