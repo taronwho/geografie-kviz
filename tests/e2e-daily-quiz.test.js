@@ -163,10 +163,22 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
     else await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: CONFIG }));
     await tab.clock.setFixedTime(new Date(`${TODAY}T10:00:00Z`));
     await tab.goto(`${ORIGIN}/`);
-    await tab.waitForSelector('#quiz-card', { timeout: 30000 });
+    await tab.waitForSelector('#dnes-all', { timeout: 30000 }); // záložka Dnes (Kvíz dne v Soutěži dne, dohraný v okně Všechny hry)
     return { context, tab, log };
 };
 const compact = async (tab, selector) => ((await tab.textContent(selector)) || '').replace(/\s+/g, ' ').trim();
+// Kvíz dne na záložce Dnes (dnes-ui.js): nedohraný je řádek Soutěže dne, dohraný ze stránky zmizí a je v okně Všechny hry
+// (s fajfkou a výsledkem). openQuiz klepne na řádek, nebo na dlaždici v okně; quizText vrátí text řádku, nebo dlaždice v okně
+const QUIZ_DONE = '#dnes-all[data-done-games~="quiz"]';
+const openQuiz = (tab) => nav.dnesGame(tab, 'quiz');
+const quizText = async (tab) => {
+    if (await tab.locator('#quiz-card').count()) return compact(tab, '#quiz-card');
+    const tile = await nav.dnesSheetTile(tab, 'quiz');
+    const text = ((await tile.textContent()) || '').replace(/\s+/g, ' ').trim();
+    await tab.keyboard.press('Escape');
+    await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+    return text;
+};
 // Otázka uložená na serveru jiným hráčem (zamrzlé otázky): tvar jako createRoundData v app.js, položka, kterou tohle zařízení v datech nemá
 const frozenQuestion = (title, labels, correct) => ({
     topic: 'zemepis', id: 'Q999001', title: labels[correct], name: labels[correct], category: 'stat', known: true, typeLabel: 'stát',
@@ -216,9 +228,9 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         const { context, tab, log } = await setup(browser, { 'mudrlant.variant': 'typed' }, { viewport: { width: 360, height: 640 } });
         assert.equal(await tab.getAttribute('#quiz-card', 'data-quiz-status'), 'new');
         assert.ok(await tab.$('#quiz-card [data-quiz-new]'), 'zlatá tečka: dnes ještě nehráno');
-        assert.match(await compact(tab, '#quiz-card'), /Kvíz dne 10 otázek/);
+        assert.match(await quizText(tab), /Kvíz dne 10 otázek/);
         await fitsScreen(tab, 'úvod s kartou Kvízu dne (360×640)');
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('#quiz-intro');
         const intro = await compact(tab, '#quiz-intro');
         assert.match(intro, /Kvíz dne · 8\. 11\. 2026/);
@@ -281,10 +293,10 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         assert.equal(store.attempt.xp.total, 30);
         // Znovu z úvodu: rovnou výsledek (jeden pokus za den)
         await tab.click('[data-action="quiz-home"]');
-        await tab.waitForSelector('#quiz-card[data-quiz-status="done"]');
-        assert.match(await compact(tab, '#quiz-card'), /9\/10/);
+        await tab.waitForSelector(QUIZ_DONE);
+        assert.match(await quizText(tab), /9\/10/);
         await fitsScreen(tab, 'úvod po dohrání (360×640)');
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('#quiz-result');
         assert.equal(await tab.$('[data-action="quiz-start"]'), null);
         assert.deepEqual(log.errors, []);
@@ -294,7 +306,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
 
     await t.test('pokračování po zavření: stejná otázka, nápovědy zůstanou, čas běží dál', async () => {
         const { context, tab, log } = await setup(browser, {}, { colorScheme: 'dark' });
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.click('[data-action="quiz-start"]');
         await answer(tab, { correct: true });
         await answer(tab, { correct: false });
@@ -306,8 +318,8 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         // Zavření aplikace uprostřed otázky
         await tab.reload();
         await tab.waitForSelector('#quiz-card[data-quiz-status="progress"]');
-        assert.match(await compact(tab, '#quiz-card'), /Otázka 3\/10/);
-        await tab.click('#quiz-card');
+        assert.match(await quizText(tab), /Otázka 3\/10/);
+        await openQuiz(tab);
         await tab.waitForSelector('#quiz-intro');
         assert.match(await compact(tab, '[data-action="quiz-start"]'), /Pokračovat · otázka 3\/10/);
         await tab.click('[data-action="quiz-start"]');
@@ -324,13 +336,13 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
 
     await t.test('úvod jde vypnout: příště kvíz začne rovnou, v Nastavení → Hra se zase zapne', async () => {
         const { context, tab, log } = await setup(browser, {}, {});
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('#quiz-intro [data-action="quiz-skip-intro"][aria-checked="false"]');
         await tab.click('[data-action="quiz-skip-intro"]');
         await tab.waitForSelector('#quiz-intro [data-action="quiz-skip-intro"][aria-checked="true"]');
         assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.quizSkipIntro')), '1');
         await tab.reload();
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
         assert.equal(await tab.locator('#quiz-intro').count(), 0, 'bez úvodu rovnou první otázka');
         // Nastavení → Hra: řádek Úvod Kvízu dne (jen když je vypnutý) ho zase zapne
@@ -349,7 +361,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         db.quiz[`u-1|2026-11-07`] = { user_id: 'u-1', day: '2026-11-07', answered: 10, correct: 7, score: 20, time_ms: 90000, bitmap: 127, finished: true };
         const { context, tab, log } = await setup(browser, login('tok-u1'), { db });
         await tab.waitForFunction(() => document.querySelector('#quiz-card'));
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('#quiz-intro');
         assert.equal(await tab.$('[data-quiz-guest]'), null, 'přihlášený nevidí poznámku pro hosta');
         await tab.click('[data-action="quiz-start"]');
@@ -384,9 +396,9 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         await audit(tab, 'výsledek s pořadím přátel (390×780)');
         // Karta na úvodu: hotovo s místem
         await tab.click('[data-action="quiz-home"]');
-        await tab.waitForSelector('#quiz-card[data-quiz-status="done"]');
+        await tab.waitForSelector(QUIZ_DONE);
         // 8 správně bez nápověd = 32 bodů: za Evou (40), před Petrem (30)
-        assert.match(await compact(tab, '#quiz-card'), /2\. místo · 8\/10/);
+        assert.match(await quizText(tab), /2\. místo · 8\/10/);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
@@ -397,7 +409,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         const seed = (index) => DQ.questionSeed(TODAY, index);
         db.snapshots = { [seed(0)]: frozenQuestion('Zamrzlá otázka dne', ['Alfa', 'Beta', 'Gama', 'Delta'], 2) };
         const { context, tab, log } = await setup(browser, login('tok-u1'), { db });
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.click('[data-action="quiz-start"]');
         await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
         assert.equal(await compact(tab, '#app-content h2'), 'Zamrzlá otázka dne');
@@ -428,7 +440,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
     await t.test('host dohraje, přihlásí se a výsledek se zapíše na účet; jinde dohraný pokus platí ze serveru', async () => {
         const db = newDb();
         const guest = await setup(browser, {}, { db, viewport: { width: 360, height: 640 } });
-        await guest.tab.click('#quiz-card');
+        await openQuiz(guest.tab);
         await guest.tab.click('[data-action="quiz-start"]');
         for (let i = 0; i < 10; i++) await answer(guest.tab, { correct: i % 2 === 0 });
         await guest.tab.waitForSelector('[data-action="quiz-login"]');
@@ -447,8 +459,8 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
 
         // Jiné zařízení (bez místních dat): pokus už je na serveru dohraný, hraje se jen výsledek
         const other = await setup(browser, login('tok-u1'), { db });
-        await other.tab.waitForSelector('#quiz-card[data-quiz-status="done"]', { timeout: 30000 });
-        await other.tab.click('#quiz-card');
+        await other.tab.waitForSelector(QUIZ_DONE, { timeout: 30000 });
+        await openQuiz(other.tab);
         await other.tab.waitForSelector('#quiz-result');
         assert.equal(await other.tab.$('[data-action="quiz-start"]'), null);
         assert.match(await compact(other.tab, '#quiz-result'), /5\/10/);
@@ -462,7 +474,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         db.quiz[`u-1|${TODAY}`] = { user_id: 'u-1', day: TODAY, answered: 3, correct: 2, score: 7, time_ms: 20000, bitmap: 5, finished: false };
         const { context, tab, log } = await setup(browser, login('tok-u1'), { db });
         await tab.waitForSelector('#quiz-card[data-quiz-status="progress"]', { timeout: 30000 });
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('#quiz-intro');
         assert.match(await compact(tab, '[data-action="quiz-start"]'), /Pokračovat · otázka 4\/10/);
         await tab.click('[data-action="quiz-start"]');
@@ -482,7 +494,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
     await t.test('výpadek spojení při hře: neodeslané odpovědi se dopošlou samy po obnovení spojení i po novém spuštění', async () => {
         const db = newDb();
         const { context, tab, log } = await setup(browser, login('tok-u1'), { db });
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('#quiz-intro');
         db.down = true;
         await tab.click('[data-action="quiz-start"]');
@@ -492,7 +504,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         assert.equal(db.quiz[`u-1|${TODAY}`], undefined, 'server zatím nic nemá');
         assert.equal((await quizStore(tab)).days[TODAY].correct, 7, 'v zařízení je den uložený');
         await tab.click('[data-action="quiz-home"]');
-        await tab.waitForSelector('#quiz-card[data-quiz-status="done"]');
+        await tab.waitForSelector(QUIZ_DONE);
         // Spojení je zpět: bez otevření Kvízu dne
         db.down = false;
         await tab.evaluate(() => window.dispatchEvent(new Event('online')));
@@ -506,7 +518,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         // Nové spuštění (třeba obnovení stránky novou verzí uprostřed hry): rozehrané odpovědi se pošlou hned po přihlášení
         const db2 = newDb();
         const second = await setup(browser, login('tok-u1'), { db: db2 });
-        await second.tab.click('#quiz-card');
+        await openQuiz(second.tab);
         await second.tab.waitForSelector('#quiz-intro');
         db2.down = true;
         await second.tab.click('[data-action="quiz-start"]');
@@ -527,7 +539,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         await tab.clock.setFixedTime(new Date('2026-12-08T10:00:00Z'));
         await tab.reload();
         await tab.waitForSelector('#quiz-card', { timeout: 30000 });
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('[data-action="quiz-start"]');
         await tab.click('[data-action="quiz-start"]');
         // Otázky témat, jejichž položka na mapu nejde, zůstanou s možnostmi; první vhodná je na mapě
@@ -565,7 +577,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         const db = newDb();
         db.missing = true;
         const { context, tab, log } = await setup(browser, login('tok-u1'), { db, viewport: { width: 360, height: 640 }, colorScheme: 'dark' });
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.waitForSelector('#quiz-intro');
         assert.match(await compact(tab, '#quiz-intro'), /Pořadí teď není dostupné/);
         await tab.click('[data-action="quiz-start"]');
@@ -641,7 +653,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         await tab.evaluate(value => localStorage.setItem('mudrlant.hnizdo', value), nest);
         await tab.reload();
         await tab.waitForSelector('#quiz-card[data-quiz-status="progress"]', { timeout: 30000 });
-        await tab.click('#quiz-card');
+        await openQuiz(tab);
         await tab.click('[data-action="quiz-start"]');
         await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
     };
@@ -651,7 +663,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         await t.test(`parťák v Kvízu dne (${size}): jen téma oboru, jednou za kvíz, o bod méně i na serveru`, async () => {
             const db = newDb();
             const { context, tab, log } = await setup(browser, { ...login('tok-u1'), 'mudrlant.hnizdo': nestWith('film') }, { db, viewport, colorScheme });
-            await tab.click('#quiz-card');
+            await openQuiz(tab);
             await tab.click('[data-action="quiz-start"]');
             await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
             const first = await session(tab);

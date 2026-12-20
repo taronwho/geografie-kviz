@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
+const nav = require('./nav.js');
 const DQ = require('../daily-quiz.js');
 
 let chromium = null;
@@ -105,7 +106,8 @@ const setup = async (browser, storage, { viewport = SIZES[0], colorScheme = 'lig
     else await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: CONFIG }));
     await tab.clock.setFixedTime(new Date(time));
     await tab.goto(`${ORIGIN}/`);
-    await tab.waitForSelector('#quiz-card', { timeout: 30000 });
+    // Záložka Dnes (dnes-ui.js): Kvíz dne je řádek Soutěže dne, dohraný je v okně Všechny hry
+    await tab.waitForSelector('#dnes-all', { timeout: 30000 });
     return { context, tab, log };
 };
 const compact = async (tab, selector) => ((await tab.textContent(selector)) || '').replace(/\s+/g, ' ').trim();
@@ -130,7 +132,7 @@ const fits = async (tab, what, tolerance = 0) => {
 };
 const shot = async (tab, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); } };
 const openStreak = async (tab) => {
-    await tab.click('#quiz-card');
+    await nav.dnesGame(tab, 'quiz');
     await tab.waitForSelector('[data-quiz-streak]', { timeout: 30000 });
     await tab.click('[data-quiz-streak]');
     await tab.waitForFunction(title => (document.getElementById('dialog-overlay') || { dataset: {} }).dataset.title === title, TITLE);
