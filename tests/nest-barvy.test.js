@@ -324,5 +324,6 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // zubaté okraje proti masce scény a vynechané nádechy mladších fází by ptáky odlišily od ostatních tvorů (oddíl 26).
     // 100 MiB: od 20. 12. 2026 šest běžných ptáků s pohádkovými barvami (docs/SOVICKA.md oddíl 61, asi 350 souborů na druh).
     // 128 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
-    assert.ok(total < 128 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 148 MiB: od 20. 12. 2026 i pro 4 nové legendární tvory (salamandra, kokatrice, wyverna, amfisbaena).
+    assert.ok(total < 148 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

@@ -75,18 +75,18 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 ### 6. Mytologie — draci, hadi a bájní plazi (9)
 
 - [ ] **Opeřený had** *(Quetzalcoatl)* — smaragdově zlatý s ptačími křídly
-- [ ] **Kokatrice** — drobný bájný tvor s křídly a hadím ocasem
+- [x] **Kokatrice** — drobný bájný tvor s křídly a hadím ocasem *(přidáno 20. 12. 2026)*
 - [ ] **Východní / čínský drak** — dlouhý, bez křídel, vodní a oblačný (jiná silueta než `dracek`)
-- [ ] **Wyverna** *(středověké erby)* — menší dvounohý okřídlený dráček
+- [x] **Wyverna** *(středověké erby)* — menší dvounohý okřídlený dráček *(přidáno 20. 12. 2026)*
 - [ ] **Lindworm** *(severské a německé legendy)* — dlouhý hadí drak se dvěma packami
 - [ ] **Hydra** *(řecké báje)* — roztomilá verze třeba jako maličký tříhlavý dráček
 - [ ] **Mytologický bazilišek** *(středověký bestiář)* — korunka, z kohoutího vejce vyseděného ropuchou
 - [x] **Nága** *(Indie / jihovýchodní Asie)* — pestrobarevný had s korunkou či chocholkou *(přidáno 19. 12. 2026, oddíl 60)*
-- [ ] **Amfisbaena** *(antický bestiář)* — malý dvouhlavý ještěr / had
+- [x] **Amfisbaena** *(antický bestiář)* — malý dvouhlavý ještěr / had s křídly a nohama *(přidáno 20. 12. 2026)*
 
 ### 7. Pohádky, středověké bestiáře, klasika a vlastní nápady (5)
 
-- [ ] **Ohnivá salamandra** *(středověký bestiář)* — mlok žijící v plamenech (protiklad vodního `axolotl`)
+- [x] **Ohnivá salamandra** *(středověký bestiář)* — mlok žijící v plamenech (protiklad vodního `axolotl`) *(přidáno 20. 12. 2026)*
 - [ ] **Zlatá husa** *(bratři Grimmové)* — pohádková klasika se zlatým peřím
 - [ ] **Pták Dodo** *(vyhynulý i z public domain Alenky v říši divů)* — baculatý, komický, bezkřídlý
 - [ ] **Kouzelná labuť / „Ošklivé káčátko“** *(H. Ch. Andersen)* — proměna přes 5 růstových fází
