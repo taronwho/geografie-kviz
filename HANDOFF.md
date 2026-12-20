@@ -82,7 +82,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 - SQL testy (43 souborů `tests/sql-*`) běží proti místnímu Postgres 16 na portu 5439, vždy všechny před aktualizací Supabase.
 - Testy hledající v kódu čtou rozdělené soubory spojené (`tests/source-read.js`), dokumentaci přes `tests/docs-read.js`.
 - **Před nasazením jen rychlá sada** (od 20. 12. 2026, přesný seznam v CLAUDE.md, oddíl Testy): logické testy oblasti, testy celku, prohlížečový test obrazovky, na které se pracovalo, a `e2e-ui-audit`.
-- **Celá sada běží na GitHubu:** `.github/workflows/testy.yml` (logika ve 3 částech, SQL s Postgres 16, prohlížeč v 10 částech přes `scripts/ci-testy.js` podle délek ze `scripts/ci-trvani.json`, Chromium přes `scripts/ci-chromium.sh`). Spouští se po každém push do `main`, každou noc ve 23:41 UTC a ručně. Běží vždy jen jeden běh naráz, aby nasazení stránek mělo volné úlohy.
+- **Celá sada běží na GitHubu:** `.github/workflows/testy.yml` (logika ve 3 částech, SQL s Postgres 16, prohlížeč v 10 částech přes `scripts/ci-testy.js` podle délek ze `scripts/ci-trvani.json`, Chromium a písmo Inter jako v kontejneru přes `scripts/ci-chromium.sh`). Spouští se po každém push do `main`, každou noc ve 23:41 UTC a ručně. Běží vždy jen jeden běh naráz, aby nasazení stránek mělo volné úlohy.
 - **Ranní kontrola:** naplánovaná úloha Clauda „Ranní kontrola nočních testů Mudrlanta“ ve 2:37 pražského času projde noční běh, spadlé úlohy pustí znovu a skutečnou chybu opraví a nasadí do 7:00.
 
 ### Obrázky
