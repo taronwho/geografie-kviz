@@ -121,7 +121,7 @@
                         ${item.extra || ''}
                     </span>
                     ${ctaHtml(item.cta || 'Hrát', hot)}
-                    ${item.badge ? `<span class="${BADGE} left-7">${esc(item.badge)}</span>` : ''}
+                    ${item.badge ? `<span data-badge class="${BADGE} left-7">${esc(item.badge)}</span>` : ''}
                 </button>`;
         };
 
@@ -143,7 +143,7 @@
                         <span data-special-text class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(sheet ? (done ? item.text : item.short || String(item.text || '').split(' · ')[0]) : item.short || item.text)}</span>
                     </span>
                     ${mark}
-                    ${item.badge && !done ? `<span class="${BADGE} right-2">${esc(item.badge)}</span>` : ''}
+                    ${item.badge && !done ? `<span data-badge class="${BADGE} right-2">${esc(item.badge)}</span>` : ''}
                 </button>`;
         };
 

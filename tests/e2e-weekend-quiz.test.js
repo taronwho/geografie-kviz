@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
+const nav = require('./nav.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -115,7 +116,7 @@ const backend = async (context, db) => {
 };
 
 // real = soubory dat, které se místo zkrácených (tests/fixtures.js) vezmou skutečné (všechny státy pro otázku „Ve kterém státě stojí?“)
-const setup = async (browser, storage, { viewport = { width: 390, height: 780 }, colorScheme = 'light', db = null, now = SAT, wait = '#weekend-quiz-card', real = [] } = {}) => {
+const setup = async (browser, storage, { viewport = { width: 390, height: 780 }, colorScheme = 'light', db = null, now = SAT, wait = '#dnes-all', real = [] } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, reducedMotion: 'reduce' });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
     await context.addInitScript(entries => {
@@ -144,6 +145,17 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
     return { context, tab, log };
 };
 const compact = async (tab, selector) => ((await tab.textContent(selector)) || '').replace(/\s+/g, ' ').trim();
+// Víkendový kvíz na záložce Dnes (dnes-ui.js): nedohraný je řádek Soutěže dne, dohraný ze stránky zmizí a je v okně Všechny hry
+const WEEKEND_DONE = '#dnes-all[data-done-games~="weekend-quiz"]';
+const openWeekend = (tab) => nav.dnesGame(tab, 'weekend-quiz');
+const weekendText = async (tab) => {
+    if (await tab.locator('#weekend-quiz-card').count()) return compact(tab, '#weekend-quiz-card');
+    const tile = await nav.dnesSheetTile(tab, 'weekend-quiz');
+    const text = ((await tile.textContent()) || '').replace(/\s+/g, ' ').trim();
+    await tab.keyboard.press('Escape');
+    await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+    return text;
+};
 const weekendStore = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.weekendQuiz') || 'null'));
 const session = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.session')).data);
 // Případná oslava (nová úroveň, odznak) se zavře, ať nezakrývá obrazovku
@@ -183,13 +195,13 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
     await t.test('host: řádek, úvod s okruhem, 10 otázek z hradů a zámků, výsledek, XP, sdílení, jeden pokus', async () => {
         const { context, tab, log } = await setup(browser, { 'mudrlant.variant': 'typed' }, { viewport: { width: 360, height: 640 } });
         assert.equal(await tab.getAttribute('#weekend-quiz-card', 'data-weekend-status'), 'new');
-        assert.match(await compact(tab, '#weekend-quiz-card'), /Víkendový kvíz Hrady a zámky · do neděle/);
-        // Řádek zastoupí pruh tematického víkendu: štítek 2× XP na obrázku, pruh ani čip víkendu na záložce Dnes nejsou
-        assert.equal(await tab.locator('#weekend-quiz-card [data-weekend-double]').count(), 1);
+        assert.match(await weekendText(tab), /Víkendový kvíz Hrady a zámky · do neděle/);
+        // Řádek zastoupí pruh tematického víkendu: zlatý štítek 2× XP přes horní okraj řádku (dnes-ui.js), řádek tematického víkendu není
+        assert.equal((await tab.textContent('#weekend-quiz-card [data-badge]')).trim(), '2× XP');
         assert.match(await tab.getAttribute('#weekend-quiz-card', 'aria-label'), /Tematický víkend: 2× XP$/);
         assert.equal(await tab.locator('#weekend-banner, #weekend-chip, #dnes-extras [data-action="weekend-play"]').count(), 0, 'bez pruhu tematického víkendu');
         await fitsScreen(tab, 'úvod s řádkem Víkendového kvízu (360×640)');
-        await tab.click('#weekend-quiz-card');
+        await openWeekend(tab);
         await tab.waitForSelector('#weekend-intro');
         const intro = await compact(tab, '#weekend-intro');
         assert.match(intro, /Víkend architektury · 18\.–20\. 12\./);
@@ -239,10 +251,10 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         // Znovu z úvodu: rovnou výsledek (jeden pokus za víkend)
         await closeCelebration(tab);
         await tab.click('[data-action="vikend-home"]');
-        await tab.waitForSelector('#weekend-quiz-card[data-weekend-status="done"]');
-        assert.match(await compact(tab, '#weekend-quiz-card'), /9\/10 · 36 bodů/);
+        await tab.waitForSelector(WEEKEND_DONE);
+        assert.match(await weekendText(tab), /9\/10 · 36 bodů/);
         await fitsScreen(tab, 'úvod po dohrání (360×640)');
-        await tab.click('#weekend-quiz-card');
+        await openWeekend(tab);
         await tab.waitForSelector('#weekend-result');
         assert.equal(await tab.$('[data-action="vikend-start"]'), null);
         assert.deepEqual(log.errors, []);
@@ -254,8 +266,8 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
     // (weekend-quiz.js kindsFor): Víkend architektury 19.–21. 3. 2027 (Mrakodrapy) má otázky na mapě, Seřaď, sloh, stát i název
     await t.test('od 25. 12. pestré druhy otázek: na mapě, Seřaď, sloh, stát i název (Mrakodrapy 19. 3. 2027)', async () => {
         const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 }, now: '2027-03-20T09:00:00Z', real: ['/data/countries.json'] });
-        assert.match(await compact(tab, '#weekend-quiz-card'), /Víkendový kvíz Mrakodrapy/);
-        await tab.click('#weekend-quiz-card');
+        assert.match(await weekendText(tab), /Víkendový kvíz Mrakodrapy/);
+        await openWeekend(tab);
         await tab.waitForSelector('#weekend-intro');
         await tab.click('[data-action="vikend-start"]');
         const types = [];
@@ -314,7 +326,7 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
 
     await t.test('pokračování po zavření: stejná otázka, nápovědy zůstanou, čas běží dál (tmavý režim)', async () => {
         const { context, tab, log } = await setup(browser, {}, { colorScheme: 'dark' });
-        await tab.click('#weekend-quiz-card');
+        await openWeekend(tab);
         await tab.waitForSelector('#weekend-intro');
         await audit(tab, 'úvod Víkendového kvízu (390×780, tmavý)');
         await tab.click('[data-action="vikend-start"]');
@@ -327,8 +339,8 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         assert.equal(open.index, 2);
         await tab.reload();
         await tab.waitForSelector('#weekend-quiz-card[data-weekend-status="progress"]');
-        assert.match(await compact(tab, '#weekend-quiz-card'), /Otázka 3\/10/);
-        await tab.click('#weekend-quiz-card');
+        assert.match(await weekendText(tab), /Otázka 3\/10/);
+        await openWeekend(tab);
         await tab.waitForSelector('#weekend-intro');
         assert.match(await compact(tab, '[data-action="vikend-start"]'), /Pokračovat · otázka 3\/10/);
         await tab.click('[data-action="vikend-start"]');
@@ -346,7 +358,7 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
     await t.test('přihlášený: odpovědi na serveru, pořadí víkendu a přátel, bez chyby +80 XP, místo na úvodu', async () => {
         const db = newDb();
         const { context, tab, log } = await setup(browser, login('tok-u1'), { db });
-        await tab.click('#weekend-quiz-card');
+        await openWeekend(tab);
         await tab.waitForSelector('#weekend-intro');
         assert.equal(await tab.$('[data-weekend-guest]'), null, 'přihlášený nemá upozornění pro hosta');
         await tab.click('[data-action="vikend-start"]');
@@ -373,8 +385,8 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         assert.equal(progress.counters.weekendPerfect, 1);
         await closeCelebration(tab);
         await tab.click('[data-action="vikend-home"]');
-        await tab.waitForSelector('#weekend-quiz-card[data-weekend-status="done"]');
-        assert.match(await compact(tab, '#weekend-quiz-card'), /\d\. místo · 10\/10/);
+        await tab.waitForSelector(WEEKEND_DONE);
+        assert.match(await weekendText(tab), /\d\. místo · 10\/10/);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
@@ -385,7 +397,7 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
             const { context, tab, log } = await setup(browser, {}, { now, wait: '[data-special-tile]' });
             assert.equal(await tab.$('#weekend-quiz-card'), null, now);
             // V pátek před 18:00 zůstává pruh tematického víkendu („dnes od 18:00“), řádek kvízu ho zastoupí až od začátku víkendu
-            if (now === '2026-12-18T16:00:00Z') assert.equal(await tab.locator('#dnes-extras [data-action="weekend-play"][data-weekend-state="soon"]').count(), 1, 'pruh před začátkem víkendu');
+            if (now === '2026-12-18T16:00:00Z') assert.equal(await tab.locator('#home-specials [data-action="weekend-play"][data-weekend-state="soon"]').count(), 1, 'řádek tematického víkendu před začátkem Víkendového kvízu');
             assert.deepEqual(log.errors, []);
             await context.close();
         }
