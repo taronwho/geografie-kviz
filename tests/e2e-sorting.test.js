@@ -119,7 +119,7 @@ test('Seřaď to: úvod, Řazení dne, přesuny, kontrola, výsledek a volná hr
     // --- Světlý režim 360×640: záložka Hrát, úvod, Řazení dne ---
     const { context, tab, problems } = await open();
     await nav.go(tab, 'hrat');
-    assert.equal(await tab.$$eval('#mode-tiles > button', tiles => tiles.length), 6); // Bleskovka, Přežití, Na mapě, Seřaď to, Skládačka, Učení
+    assert.equal(await tab.$$eval('#mode-tiles > button', tiles => tiles.length), 7); // Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Skládačka, Učení
     assert.match(await tab.textContent('#mode-tiles [data-action="sorting-open"]'), /Seřaď to/);
     await assertFits(tab, 'záložka Hrát se šesti režimy');
     await shot(tab, 'hrat-svetly-360');

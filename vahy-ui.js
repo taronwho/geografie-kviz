@@ -323,12 +323,13 @@
         let xpHtml = '';
         let token = 0;
         let fromHome = false; // Váhy dne otevřené ze záložky Dnes: Zpět vede zpátky tam
-        let busy = false; // vahadlo se hýbe po zvážení / Hotovo
+        let busy = false; // Hotovo: vahadlo se naposledy naklání, pak výsledek
+        let weighToken = 0; // zvážení, jehož větu Mudrlant ještě řekne (změna misky během kmitání ji zruší)
         let flying = 0; // kolik závaží právě letí
         let deal = false; // první vykreslení kola: závaží dopadnou na police
         let startedAt = 0;
         let drag = null;
-        let draggedAt = 0;
+        let draggedAt = -1000;
         const motion = { angle: 0, from: 0, to: 0, tremble: false, start: 0, raf: 0, prev: 0, swing: 0 };
         let geo = null;
         let resizeOff = null;
@@ -614,6 +615,7 @@
         };
         // Po změně misky: vahadlo se zase zajistí (vodorovně) a Mudrlant mlčí; stejná závaží jako při posledním zvážení ukážou jeho náklon
         const afterChange = (index, added) => {
+            weighToken++;
             const card = round.cards[index];
             if (added && card && card.detail) showHint(`${card.name} · ${card.detail}`);
             const lastWeighing = round.weighings[round.weighings.length - 1];
@@ -685,7 +687,7 @@
             if (!drag) return;
             const current = drag;
             if (!current.started) { stopDrag(); return; }
-            draggedAt = Date.now();
+            draggedAt = performance.now();
             const over = onPan(event.clientX, event.clientY);
             const from = current.ghost.el.getBoundingClientRect();
             const ghost = current.ghost;
@@ -706,7 +708,7 @@
             const shelfItem = event.target.closest('[data-vahy-weight]');
             const panItem = event.target.closest('[data-vahy-pw]');
             if (!shelfItem && !panItem) return;
-            if (Date.now() - draggedAt < 400 || busy || !round || round.done) return;
+            if (performance.now() - draggedAt < 400 || busy || !round || round.done) return;
             const index = Number(shelfItem ? shelfItem.dataset.vahyWeight : panItem.dataset.vahyPw);
             const keyboard = event.detail === 0;
             if (round.pan.includes(index)) takeOff(index);
@@ -801,6 +803,8 @@
             if (!entry) return;
             round = { ...round, pan: [...entry.pan] };
             keep();
+            weighToken++;
+            showHint('');
             const text = tiltSpeech(entry, !entry.pan.length);
             live = `${index + 1}. zvážení: závaží zpátky na misce. ${text}`;
             refresh({ focus: `[data-action="vahy-recall"][data-index="${index}"]` });
@@ -814,7 +818,8 @@
             if (!weighed) return;
             round = weighed.round;
             keep();
-            busy = true;
+            const mine = ++weighToken;
+            showHint('');
             say('');
             const text = tiltSpeech(weighed.tilt, !round.pan.length);
             live = `${round.weighings.length}. zvážení: ${text}`;
@@ -824,13 +829,14 @@
             sound('stamp');
             moveBeam(weighed.tilt.angle, {
                 tremble: weighed.tilt.tremble,
-                done: () => { busy = false; say(text); if (weighed.tilt.tremble) sound('correct'); }
+                done: () => { if (mine === weighToken) { say(text); if (weighed.tilt.tremble) sound('correct'); } }
             });
-            setTimeout(() => { if (busy && view === 'play') say(text); }, calm() ? 0 : 700);
+            setTimeout(() => { if (mine === weighToken && view === 'play' && round && !round.done) say(text); }, calm() ? 0 : 700);
         };
         const confirmNow = () => {
             if (!round || round.done || busy || flying) return;
             pauseClock();
+            weighToken++;
             round = V.confirm(round, round.ms);
             busy = true;
             say('Tak se podíváme!');
