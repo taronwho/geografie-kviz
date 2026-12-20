@@ -1728,7 +1728,8 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.goto(`${ORIGIN}/`);
         const strip = tab.locator('[data-season-ready]');
         await strip.waitFor({ timeout: 15000 });
-        assert.match(await strip.textContent(), /Sezóna Listopad: čeká odměna/);
+        // Čip Sezóna mezi čekajícími odměnami záložky Dnes: celý text má pro čtečku
+        assert.match(await strip.getAttribute('aria-label'), /Sezóna Listopad: čeká odměna/);
         await strip.click();
         await tab.waitForSelector('#season-overlay [data-season-go]');
         await tab.click('#season-overlay [data-season-go]');
