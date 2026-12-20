@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (12 ozdobných vzácných vajec, předtím šest běžných ptáků, stříbřitější Měsíční a 16 vzácných vajec v PR #391), databáze ve schématu 85.
+Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (nová záložka Dnes a hra Váhy s pořadím dne, předtím devět vzácných ptáků od agenta Antigravity), databáze ve schématu 87.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -14,13 +14,12 @@ Mudrlant je česká vědomostní kvízová PWA. Původně to byl kvíz ze zeměp
 Otázky se nepíšou ručně. Skládají se automaticky z dat (Wikidata, Wikipedie, Commons) s postupnými nápovědami (fakta, mapa, časová osa, obrázek, periodická tabulka). Hra jde hrát bez účtu. Přihlášení účtem Google přes Supabase přidá hru s ostatními a ukládání postupu.
 
 Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobnosti se otevírají v oknech.
-- **Dnes**:
-  - Dnešní otázky (jedna otázka denně z každého tématu);
-  - Kvíz dne (10 stejných otázek pro všechny, pořadí, série, sdílení);
-  - Víkendový kvíz (od pátku 18:00 do neděle, 10 otázek z okruhu tématu víkendu, pořadí víkendu);
-  - Řetězovka, Tajemná otázka (hádání osobnosti s dějem);
-  - Minihry dne (Řazení dne, Skládačka dne), Boss týdne, truhla Mudrlanta.
-- **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
+- **Dnes** (`dnes-ui.js`, bez posouvání):
+  - Soutěž dne: celé řádky nedohraných her (Kvíz dne, Víkendový kvíz, tematický víkend s „2× XP“, Tajemná otázka, Boss týdne, Půlnoční), všechna tlačítka stejně velká;
+  - Hry dne po dvou podle oblíbenosti (Řetězovka, Řazení dne, Váhy dne, Skládačka dne, Dnešní otázky);
+  - řádek s kroužkem „x/y hotovo“ a okno Všechny hry dne (i dohrané s fajfkou);
+  - dole banner Hnízda s tvorem a čipy odměn (truhla, sezóna, kronika, dárek), okno Co dnes čeká.
+- **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
 - **Soupeři**:
   - výzvy (i se sázkou o XP nebo peříčka);
   - Dobývání (mapa s útoky a stavbami);
@@ -110,6 +109,24 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Nová záložka Dnes** (20. 12. 2026, varianta „C1 s oknem Všechny hry“ z plátna https://claude.ai/artifact/JBN25m4EhbMFLgPkGueaDV):
+  - Modul `dnes-ui.js` (`MudrlantDnesUi.create(ctx)`), `app.js` mu dává seznamy `DNES_SOUTEZ`, `DNES_HRY` a `dnesRewards()`.
+  - Nová hra dne = jedna položka v `DNES_HRY` (`{ id, key, action, art, title, text, short, done }`). Oblíbenost = počet různých dní hraní za 30 dní
+    (`mudrlant.dnesHry`), při shodě pořadí v `DNES_HRY`.
+  - Bez posouvání: `fitHome` volá `dnes.relax` a `dnes.squeeze` (nejdřív schová řady dlaždic, pak zúží banner Hnízda na pruh, nakonec řádky Soutěže
+    od konce). Vše schované je v okně Všechny hry.
+  - Dnešní plán je zrušený. Pruhy Truhla, Zlatá truhla, Sezóna, Záchrana série, Kronika, Záhada a Dárek jsou čipy v banneru a okno Co dnes čeká.
+  - Testy `tests/e2e-dnes.test.js` a `nav.dnesGame(tab, hra)` v `tests/nav.js` (otevře hru z Dnes, i když je jen v okně).
+- **Hra Váhy** (schéma 87, 20. 12. 2026, `docs/sovicka/64-vahy.md`, obrázky `docs/obrazky/81-vahy.md`). Na levé misce královské závaží
+  s jednou věcí (cíl, třeba Německo a jeho počet obyvatel, číslo skryté), hráč přetahuje na pravou misku závaží s nápisy (jiné státy)
+  a snaží se o co nejpřesnější součet. Tři zkušební zvážení ukážou jen náklon (podle rozdílu, skoro stejně = zachvění), hodnotí se jen
+  přesnost vůči nejlepší možné kombinaci. Váhy dne (10 závaží, stejné pro všechny, pořadí dne na serveru, při shodě méně zvážení a pak čas)
+  a volná hra (témata, lehká, střední a těžká). Tržní stánek s Mudrlantem jako obchodníkem, 11 vzhledů závaží se štítkem, let závaží
+  obloukem, pružení misky, závaží leží v misce za předním okrajem (`miska-okraj.webp`). Logika `vahy.js`, obrazovky `vahy-ui.js`,
+  pořadí přes `minigame_results` (hodnota je teď integer, `minigame_is_best` rozhoduje o trefě).
+- **Devět vzácných ptáků** (schéma 86, dělal agent Antigravity, PR #393): papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu
+  a ara. Při kontrole 20. 12. se opravila průhledná duhovka ary ve fázi 2 a zrcadlově otočený snímek křídel labutě ve fázi 4
+  (`docs/obrazky/82-oprava-ary-a-labute.md`).
 - **12 ozdobných vzácných vajec** (schéma 85, 20. 12. 2026): krystalové, mrazivé, perlové, krajkové, vitrážové, hvězdné, pávové, mandalové, girlandové, vějířové, plamenové a měsíční. Připomínají super vzácná, ale barví se a losují tvora jako ostatní vzácná, takže šance se nemění (vzácné vejce teď losuje z 33 tvarů). Jedna dávka Gemini batch a tři opravy přes `generate_image`, celkem asi 0,30 USD (`docs/sovicka/63-ozdobna-vejce.md`, `docs/obrazky/80-ozdobna-vejce.md`). Všech 28 nových vajec z oddílů 79 a 80 je přebarvených s dolní mezí stínování 90, aby tmavé barvy nezčernaly. Strop složky `icons/hnizdo` v testu je 30 MiB. Pravidlo uživatele: vejce mají vždy oblý tvar a nic nepřesahuje přes obrys.
 - **Dalších 16 vzácných vajec a lepší Měsíční barva** (schéma 84, 20. 12. 2026): nové tvary a vzory vzácného vejce (vlnkované, puntíkaté, klikaté, hvězdičkové, květinové, lístkové, kosočtverečné, spirálové, srdíčkové a další varianty pruhovaných, mramorovaných a kropenatých), jedna dávka Gemini batch za asi 0,27 USD (`docs/sovicka/62-vzacna-vejce.md`, `docs/obrazky/79-vzacna-vejce.md`). Měsíční barva sov a ptáků je stříbřitější s uchovaným stínováním (`OWL_COLORS.mesicni` v `scripts/hnizdo-barvy.py`: `lset` 0,72, `lk` 0,85, `c` 0,03) a přebarvená u všech 26 druhů. Šance na vzácné vejce se nemění, jen se losuje z 21 tvarů místo 5.
 - **Šest běžných ptáků** z běžných vajec (schéma 83): sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká s pohádkovými barvami jako vzácní ptáci. 174 obrázků z Gemini za asi 6,4 USD (dospělí přes `generate_image`, fáze 1–4 jedním batchem, výrazy a křídla jako úprava těla, zavřené oči přegenerované tam, kde Gemini nakreslil kolečko). Běžné vejce losuje mezi 13 druhy místo 7, šance na vzácné a super vejce se nemění. Popis `docs/sovicka/61-bezni-ptaci.md`, obrázky `docs/obrazky/78-bezni-ptaci.md`. Ze seznamu deseti navržených ptáků zbývají strakapoud, brhlík, stehlík a sojka.
@@ -148,14 +165,12 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- Schéma 85 je nasazené (server spuštěním `aktualizace-84-na-85.sql`).
-- **Nové rozvržení záložky Dnes** (návrhy z 20. 12. 2026 na plátně https://claude.ai/artifact/JBN25m4EhbMFLgPkGueaDV): uživatel vybírá z varianty C1 (řádky Soutěže dne, hry dne po dvou, dohrané v řádku Hotovo s kroužkem) a C1 s oknem Všechny hry (na stránce jen tolik nejoblíbenějších nedohraných her, kolik se vejde, zbytek a dohrané v okně zespodu). Pravidla uživatele: stránka se nikdy nesmí posouvat, vpravo nahoře profilový obrázek s rámečkem místo ozubeného kolečka, žádná karta Dnešní plán ani text, co hrát nejdřív, Soutěž dne ve výchozím pořadí Kvíz dne, Víkendový kvíz, Tajemná otázka, Boss týdne, Hry dne podle oblíbenosti (návrh: dny hraní za posledních 30 dní, nové hry na konci), kroužek hotových her (14 her celkem), dole banner Hnízda s Truhlou a Dárkem. Po výběru vlastní obrázek banneru (Gemini Lite) a stavba v `app.js` (`renderDnes`, `specialsSection`, `dnesExtrasHtml`), nejlépe jako nový modul, ověřit na 360×640 i 390×780.
+- Nic rozpracovaného. Schéma 87 je nasazené (server spuštěním `aktualizace-86-na-87.sql`).
 
 ## 6. Co dál
 
-1. **Nové hry až po novém rozvržení záložky Dnes** (viz oddíl 5). Až uživatel napíše, poslat podrobný český dotazník k Vahám. Po odpovědích je postavit jako nový režim (vlastní modul, nejspíš nové schéma kvůli pořadí).
-   - **Váhy:** na jedné misce je cíl (třeba počet obyvatel Německa), hráč skládá věci z dat co nejblíž, ale bez přetažení. Funguje to se vším, co má číslo.
-   - Další hry v pořadí podle uživatele, ke každé zvlášť dotazník až po dokončení předchozí:
+1. **Další nové hry** (Váhy jsou hotové). Ke každé zvlášť podrobný český dotazník, až uživatel napíše. Novou hru dne stačí přidat do `DNES_HRY`
+   v `app.js` a pořadí dne do `minigame-rank.js` a `minigame_results` (vzor: Váhy, schéma 87). Další hry v pořadí podle uživatele:
      1. **Hádej, co jsem** a **Hádej, kde jsem** (společně). U první hráč hádá věc otázkami jedním slovem. U druhé hádá jen známá místa, vidí blízkost a směr až po několika neúspěšných tipech.
      2. **Mezi:** jmenovat něco mezi dvěma hodnotami, rozmezí se zužuje.
      3. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
