@@ -102,12 +102,13 @@
         };
 
         // --- Soutěž dne: celý řádek s obrázkem, názvem, stavem a tlačítkem; první je zvýrazněný ---
-        const ROW = 'relative flex h-[2.875rem] w-full min-w-0 shrink-0 items-center gap-2.5 rounded-2xl px-2 text-left transition-transform active:scale-[0.985] max-[379px]:gap-2';
+        const ROW = 'relative flex h-12 w-full min-w-0 shrink-0 items-center gap-2.5 rounded-2xl px-2 text-left transition-transform active:scale-[0.985] short:h-[2.875rem] max-[379px]:gap-2';
         const ROW_CALM = 'bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/70';
         const ROW_HOT = 'bg-gradient-to-r from-brand-100 to-white shadow-sm ring-2 ring-brand-500 dark:from-brand-900/60 dark:to-slate-800/80 dark:ring-brand-400';
         const BADGE = 'pointer-events-none absolute -top-1.5 whitespace-nowrap rounded-md bg-gold-400 px-1.5 py-px text-[9.5px] font-black leading-tight text-brand-950 shadow-sm';
-        // Tlačítko akce: všechna stejně široká i vysoká (sloupec vpravo jako na ostatních záložkách), plný trojúhelníček vlevo, popisek na střed
-        const ctaHtml = (label, hot) => `<span data-cta class="${hot ? ctx.CTA_BRAND : ctx.CTA_SOFT} !h-9"><i data-lucide="play" class="h-3.5 w-3.5 shrink-0 fill-current"></i><span data-cta-label class="min-w-0 flex-1 text-center">${esc(label)}</span></span>`;
+        // Tlačítko akce: všechna stejně široká i vysoká jako na ostatních záložkách (96 × 40 px, na nízkém displeji 36 px, app.js CTA_SLOT),
+        // plný trojúhelníček vlevo, popisek na střed. Řádek je o 8 px vyšší než tlačítko (48 px, na nízkém displeji 46 px)
+        const ctaHtml = (label, hot) => `<span data-cta class="${hot ? ctx.CTA_BRAND : ctx.CTA_SOFT}"><i data-lucide="play" class="h-4 w-4 shrink-0 fill-current"></i><span data-cta-label class="min-w-0 flex-1 text-center">${esc(label)}</span></span>`;
         const rowHtml = (item, hot) => {
             const dot = item.dot ? `<span aria-hidden="true" ${item.dot} class="${item.dotShown ? 'absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold-500 ring-2 ring-white dark:ring-slate-800' : 'hidden'}"></span>` : '';
             return `
@@ -337,10 +338,10 @@
         const openRewards = () => {
             const items = ctx.rewards().filter(Boolean);
             if (!items.length) { ctx.closeDialog(); return; }
-            const rows = items.map(item => ctx.actionRow({
+            const rows = items.map(item => `<div data-reward-row="${esc(item.id)}">${ctx.actionRow({
                 attrs: item.attrs, art: artOf({ ...item, art: item.rowArt || item.art }, ctx.ROW_ART), title: esc(item.title), text: esc(item.text), cta: item.cta || 'Otevřít',
-                icon: 'chevron-right', gold: Boolean(item.gold), wrap: Boolean(item.wrap), dismiss: item.dismiss || null, wrapAttrs: 'data-reward-row'
-            })).join('');
+                icon: 'chevron-right', gold: Boolean(item.gold), wrap: Boolean(item.wrap), dismiss: item.dismiss || null
+            })}</div>`).join('');
             ctx.showDialog('Co dnes čeká', `<div id="dnes-odmeny" class="flex flex-col gap-2">${rows}</div>`, {
                 onClick: (event) => {
                     const button = event.target.closest('[data-action]');
