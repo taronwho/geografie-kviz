@@ -13,6 +13,9 @@ ElevenLabs kredity se nepoužily. Zdroje v `branding/vahy/`, ikony v `branding/i
 - Díly váhy (`stojan`, `rameno`, `miska`): vyříznutí tmavého pozadí #2d3034 podle barvy a odstínu (obrys je tmavě vínový, od pozadí se liší
   odstínem, ne jasem), oříznutí na obsah, zmenšení na šířku 160, 600 a 300 px → `icons/vahy/*.webp`. Otočný bod ramene je střed obrázku,
   kroužky na koncích jsou asi 0,468 šířky ramene od středu, miska visí za kroužek nahoře uprostřed.
+- Přední okraj misky (`icons/vahy/miska-okraj.webp`, 20. 12. 2026, bez generování a bez kreditů): z `miska.webp` zůstane jen část
+  pod horním obrysem předního okraje (tmavý pruh, po kterém do 6 px přijde světlý lem, jinak elipsa se středem 150/322 a poloosami
+  150 a 22 px), hrana vyhlazená. Ve hře se kreslí přes spodek závaží, takže závaží leží v misce.
 - Scéna trhu: zmenšení na 960 × 644 → `icons/vahy/trh.webp`. Střed pultu je prázdný pro váhu (pult nahoře asi v 66 % výšky).
 - Banner lesa: oříznutí bílých pruhů nahoře a dole, zmenšení na 1100 × 417 → `icons/dnes/banner-les.webp`.
 

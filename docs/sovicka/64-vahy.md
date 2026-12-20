@@ -158,7 +158,9 @@ hotovo s hodnocením a odchylkou).
   na vysokém displeji, kde by scéna byla vyšší než obrázek dovolí, dostanou zbylé místo větší závaží na polici (`fitShelf`).
 - **Závaží:** na levé misce královské závaží se jménem cíle, na polici dvě řady závaží (6 → 3 + 3, 10 → 5 + 5) s krémovým štítkem
   se jménem. Každé závaží kola má jiný vzhled (11 vzhledů, pořadí podle semínka, `looksFor`). Přetažení prstem nebo myší na pravou
-  misku (miska svítí, když je závaží nad ní), klepnutí nebo Enter: závaží přeletí obloukem a miska pod ním pruží. Na polici zůstane
+  misku (miska svítí, když je závaží nad ní), klepnutí nebo Enter: závaží přeletí obloukem, dosedne (krátce se přimáčkne)
+  a miska pod ním pruží. Závaží leží v misce: stojí za předním okrajem (`PAN.load` 11,5 % výšky misky odspodu) a přední okraj
+  (`miska-okraj.webp`, třída `vahy-lip`) se kreslí přes jejich spodek, pod každým závažím je měkký stín. Na polici zůstane
   stín, z misky jde závaží sundat klepnutím, přetažením mimo misku nebo klepnutím na stín. Popisek položky (země u řeky) se ukáže
   pod váhou.
 - **Zvážení:** tři ikony závaží vpravo nahoře. Zvážit uvolní vahadlo: tlumený kmit k náklonu podle rozdílu, při skoro stejné váze
