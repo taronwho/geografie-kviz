@@ -162,9 +162,10 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         const { context, tab, log } = await setup(browser);
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
-        // Záložka Dnes: karta Dnešní otázky s počtem hotových témat a Hrát vše; jednotlivá témata jsou v okně po klepnutí na kartu
+        // Záložka Dnes: hra dne Dnešní otázky s počtem hotových témat; témata a Hrát vše jsou v okně po klepnutí na dlaždici
         assert.equal(await nav.currentTab(tab), 'dnes');
-        assert.match(await tab.textContent('#daily-card'), /0\/16 témat[\s\S]*Hrát vše/);
+        await tab.waitForSelector('#dnes-all');
+        assert.match(await tab.textContent('#daily-card'), /0\/16 témat/);
         await nav.dailySheet(tab);
         assert.match(await tab.textContent('#daily-sheet [data-action="daily"][data-topic="zemepis"]'), /čeká/);
         assert.match(await tab.textContent('#daily-sheet [data-action="play-daily"]'), /Hrát vše\s*· zbývá 16/);
@@ -277,8 +278,9 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(await tab.textContent('[data-action="next"]'), /Další dnešní: (?!Zeměpis)\S/, 'další dnešní téma je jiné než odehrané');
         await tab.click('[data-action="daily-home"]');
         await waitForHome(tab);
-        // Zeměpis je odehraný a série běží (čip v hlavičce); karta pokračuje ve zbývajících dnešních otázkách
-        assert.match(await tab.textContent('#daily-card'), /1\/16 témat[\s\S]*Hrát dál/);
+        // Zeměpis je odehraný a série běží (čip v hlavičce); okno pokračuje ve zbývajících dnešních otázkách
+        await tab.waitForSelector('#dnes-all');
+        assert.match(await tab.textContent('#daily-card'), /1\/16 témat/);
         // Čip série v hlavičce: plamen s počtem dní (zlatý při běžící sérii) a štít s počtem ochran série
         assert.equal(await tab.getAttribute('#streak-chip', 'data-streak'), '1');
         assert.equal((await tab.textContent('#streak-chip [data-streak-part]')).trim(), '1');

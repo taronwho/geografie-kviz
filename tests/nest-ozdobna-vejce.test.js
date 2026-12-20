@@ -36,6 +36,7 @@ test('schéma 85: katalog zná všechna ozdobná vejce a aktualizace 84 na 85 je
         assert.ok(akt.includes(`"${id}": {"tier": "vzacne"}`), `${id}: aktualizace`);
     }
     assert.match(akt, /select 85 \$\$/);
-    assert.match(sql, /language sql immutable as \$\$ select 85 \$\$;/);
-    assert.equal(Number(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'))[1]), 85);
+    // Pozdější schémata verzi zvyšují: stačí aspoň 85
+    assert.ok(Number(/schema_version\(\) returns integer\nlanguage sql immutable as \$\$ select (\d+) \$\$;/.exec(sql)[1]) >= 85);
+    assert.ok(Number(/const REQUIRED_SCHEMA = (\d+);/.exec(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'))[1]) >= 85);
 });

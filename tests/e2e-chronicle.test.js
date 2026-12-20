@@ -101,11 +101,12 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
             const tag = `${viewport.width}x${viewport.height}-${colorScheme}`;
             const strip = tab.locator(`[data-chronicle-strip="${WEEK}"]`);
             await strip.waitFor();
-            assert.match((await strip.textContent()).replace(/\s+/g, ' '), /Kronika týdne: Zeměpisný cestovatel týdne · 9\. – 15\. 11\.\s*Otevřít/);
-            assert.match(await strip.locator('[data-action="chronicle-open"]').getAttribute('aria-label'), /^Tvůj týden v kostce je hotový: Zeměpisný cestovatel týdne\. Otevřít kroniku týdne$/);
-            // Pruh je mezi příležitostnými pruhy záložky Dnes (cíle týdne má záložka Postup); vejde se celý
+            // Čip Kronika mezi čekajícími odměnami záložky Dnes (dnes-ui.js; cíle týdne má záložka Postup); celý text má pro čtečku
+            assert.equal((await strip.textContent()).replace(/\s+/g, ' ').trim(), 'Kronika');
+            assert.equal(await strip.getAttribute('aria-label'), 'Kronika týdne: Zeměpisný cestovatel týdne · 9. – 15. 11.');
+            assert.equal(await strip.getAttribute('data-action'), 'chronicle-open');
             assert.equal(await tab.locator('#dnes-extras #chronicle-strip').count(), 1);
-            assert.equal(await strip.isVisible(), true, 'pruh se vejde celý, ne jako čip');
+            assert.equal(await strip.isVisible(), true, 'čip je vidět');
             assert.ok(await noScroll(tab), 'záložka Dnes bez posouvání');
             await shot(tab, `kronika-uvod-${tag}`);
 
@@ -171,7 +172,7 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
             await tab.waitForSelector('[data-chronicle-strip]', { state: 'detached' });
             assert.equal(await tab.locator('#dnes-extras').count(), 0, 'žádný jiný pruh nečeká');
             await tab.reload();
-            await tab.waitForSelector('#daily-card');
+            await tab.waitForSelector('#dnes-all');
             assert.equal(await tab.locator('[data-chronicle-strip]').count(), 0, 'jednou za týden');
             assert.deepEqual(problems, []);
             await context.close();
@@ -195,22 +196,24 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
         await context.close();
     });
 
-    await t.test('skrytí pruhu křížkem; pondělí ukáže minulý týden; ve středu pruh není', async () => {
+    await t.test('skrytí kroniky křížkem v okně Co dnes čeká; pondělí ukáže minulý týden; ve středu kronika není', async () => {
         const monday = await open({ now: MONDAY, viewport: { width: 360, height: 640 } });
         await monday.tab.waitForSelector(`[data-chronicle-strip="${WEEK}"]`);
-        await monday.tab.click('[data-action="chronicle-dismiss"]');
+        await nav.action(monday.tab, 'dnes-odmeny');
+        await monday.tab.waitForSelector('#dnes-odmeny [data-reward-row="chronicle-strip"]');
+        await monday.tab.click('#dnes-odmeny [data-action="chronicle-dismiss"]');
         await monday.tab.waitForSelector('[data-chronicle-strip]', { state: 'detached' });
         assert.equal((await storage(monday.tab, 'mudrlant.week')).seen, WEEK);
         assert.equal(await monday.tab.locator('#dialog-overlay').count(), 0, 'skrytí okno neotevře');
         assert.deepEqual(monday.problems, []);
         await monday.context.close();
         const wednesday = await open({ now: WEDNESDAY });
-        await wednesday.tab.waitForSelector('#daily-card');
+        await wednesday.tab.waitForSelector('#dnes-all');
         assert.equal(await wednesday.tab.locator('[data-chronicle-strip]').count(), 0);
         await wednesday.context.close();
         // Neděle večer, ale týden s jediným dnem hraní: pruh se nenabízí
         const thin = await open({ seed: { 'mudrlant.week': { v: 1, days: { '2026-11-15': { a: 3, c: 2 } } } } });
-        await thin.tab.waitForSelector('#daily-card');
+        await thin.tab.waitForSelector('#dnes-all');
         assert.equal(await thin.tab.locator('[data-chronicle-strip]').count(), 0);
         await thin.context.close();
     });

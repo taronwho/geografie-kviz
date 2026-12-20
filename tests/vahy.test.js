@@ -1,0 +1,488 @@
+// Váhy (vahy.js): zadání na skutečných datech témat (Váhy dne na 120 dní dopředu, volná hra pro všechny vlastnosti a obtížnosti)
+// se zárukami generátoru (nejlepší kombinace do 1,5 %, z 2 až 5 karet, rozumný počet dobrých kombinací, žádná karta sama blízko cíle,
+// návnady, triviální postupy nedají trefu), zvážení nejvýš třikrát s náklonem podle rozdílu, hodnocení vůči nejlepší kombinaci,
+// skóre a hodnota pro pořadí dne, XP s denním stropem, uložený stav a české formátování čísel. Obrazovky přijdou s UI v dalším kroku.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const core = require('../quiz-core.js');
+const Vahy = require('../vahy.js');
+
+const ROOT = path.join(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const cache = {};
+const items = (topic) => cache[topic] || (cache[topic] = JSON.parse(read(`data/${topic}.json`)).items);
+const countries = JSON.parse(read('data/countries.json')).countries;
+const ctx = { countries };
+const loadItems = async (topic) => ({ items: items(topic), ctx });
+const NBSP = '\u00a0';
+const FROM = '2026-12-21';
+const dayAfter = (day, count) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d) + count * 86400000).toISOString().slice(0, 10);
+};
+const norm = (text) => core.normalizeAnswer(text);
+
+// Záruky jednoho zadání; vrátí rozbor
+const checkRound = (round, label, { maxBest = 0.015 } = {}) => {
+    assert.ok(round, `${label}: zadání vzniklo`);
+    const level = Vahy.LEVELS[round.level];
+    const t = round.target.value;
+    const values = round.cards.map(card => card.value);
+    assert.equal(round.cards.length, level.cards, `${label}: počet karet`);
+    assert.ok(round.question.includes(round.target.name) && round.question.endsWith('?'), `${label}: otázka s cílem`);
+    // Všechny karty různé položky a různé názvy, cíl mezi nimi není
+    const ids = round.cards.map(card => card.id);
+    assert.equal(new Set(ids).size, ids.length, `${label}: různé položky`);
+    assert.ok(!ids.includes(round.target.id), `${label}: cíl není mezi kartami`);
+    const names = round.cards.map(card => norm(card.name));
+    assert.equal(new Set([...names, norm(round.target.name)]).size, names.length + 1, `${label}: různé názvy`);
+    assert.ok(values.every(value => Number.isFinite(value) && value > 0), `${label}: kladná čísla`);
+    assert.ok(round.cards.every(card => card.label && card.name), `${label}: popisky`);
+    // Žádná karta sama do 25 % od cíle
+    for (const card of round.cards) assert.ok(Vahy.deviation(card.value, t) > Vahy.SINGLE_DEV, `${label}: ${card.name} je moc blízko cíli`);
+    // Nejlepší kombinace spočítaná přesně (všechny podmnožiny) a uložená v kole
+    const analysis = Vahy.analyze(values, t);
+    assert.deepEqual(round.best.picks, analysis.best.picks, `${label}: uložená nejlepší kombinace`);
+    assert.equal(round.good, analysis.good, `${label}: počet dobrých kombinací`);
+    assert.ok(analysis.best.dev <= maxBest, `${label}: nejlepší kombinace ${analysis.best.dev}`);
+    assert.ok(analysis.best.picks.length >= 2 && analysis.best.picks.length <= 5, `${label}: nejlepší kombinace z ${analysis.best.picks.length} karet`);
+    assert.ok(analysis.good >= level.good[0] && analysis.good <= level.good[1], `${label}: dobrých kombinací ${analysis.good}`);
+    // Triviální postupy (od největší, dokud se vejde, a další) nedají trefu
+    for (const [name, picks] of Object.entries(Vahy.greedyPicks(values, t))) {
+        const dev = Vahy.deviation(Vahy.sumOf(values, picks), t);
+        assert.ok(!Vahy.isTrefa(dev, analysis.best.dev) && picks.join() !== analysis.best.picks.join(), `${label}: ${name} by dal trefu`);
+    }
+    // Návnady: mimo nejlepší kombinaci je aspoň jedna velká (sama přetíží) nebo malá karta
+    const inBest = new Set(analysis.best.picks);
+    assert.ok(values.some((value, index) => !inBest.has(index) && (value > t * 1.25 || value < t * 0.1)), `${label}: návnada`);
+    for (let i = 0; i < values.length; i++) {
+        for (let j = 0; j < i; j++) assert.ok(Math.max(values[i], values[j]) >= Math.min(values[i], values[j]) * level.minRatio * 0.9999, `${label}: čísla ${values[i]} a ${values[j]} moc blízko`);
+    }
+    if (!round.eased && level.known) assert.ok(round.cards.every(card => card.known), `${label}: jen známé položky`);
+    return analysis;
+};
+
+test('vlastnosti: aspoň 14, aspoň polovina mimo zeměpis, sčítatelná čísla s jednotkou a otázkou, dost položek', () => {
+    assert.ok(Vahy.PROPS.length >= 14, `${Vahy.PROPS.length} vlastností`);
+    const outside = Vahy.PROPS.filter(prop => prop.topic !== 'zemepis');
+    assert.ok(outside.length * 2 >= Vahy.PROPS.length, 'aspoň polovina mimo zeměpis');
+    assert.ok(new Set(outside.map(prop => prop.topic)).size >= 6, 'mimo zeměpis aspoň šest témat');
+    for (const prop of Vahy.PROPS) {
+        assert.match(prop.id, /^[a-z0-9-]{1,30}$/, prop.id);
+        assert.ok(Vahy.UNITS[prop.unit], `${prop.id}: jednotka`);
+        assert.ok(prop.title && prop.ask('X').includes('X') && prop.ask('X').endsWith('?'), `${prop.id}: otázka`);
+        assert.ok(!/rok|pořad|tvrdost/i.test(prop.title), `${prop.id}: jen sčítatelné veličiny`);
+        const eligible = items(prop.topic).filter(item => Vahy.isEligible(prop, item));
+        assert.ok(eligible.length >= 40, `${prop.id}: ${eligible.length} položek`);
+        assert.ok(eligible.filter(item => item.k === 1).length >= 15, `${prop.id}: známé položky`);
+    }
+});
+
+// Spolehlivost dat: u každé vlastnosti pár známých položek se skutečnou hodnotou (rozpětí kvůli zdrojům a zaokrouhlení)
+const ANCHORS = {
+    'zemepis-stat-obyvatele': [['Německo', 80e6, 86e6], ['Česko', 10.4e6, 11e6], ['Čína', 1.38e9, 1.42e9]],
+    'zemepis-stat-rozloha': [['Česko', 78000, 79500], ['Rusko', 17e6, 17.2e6]],
+    'zemepis-reka-delka': [['Nil', 6500, 6900], ['Vltava', 420, 440]],
+    'zemepis-ostrov-rozloha': [['Nová Guinea', 780000, 790000], ['Borneo', 740000, 750000]],
+    'zemepis-jezero-rozloha': [['Bajkal', 31000, 32000], ['Hořejší jezero', 82000, 82500]],
+    'zemepis-mesto-obyvatele': [['Brno', 380000, 410000], ['Olomouc', 95000, 105000]],
+    'zemepis-hora-vyska': [['Mount Everest', 8840, 8850], ['Sněžka', 1600, 1610]],
+    'architektura-mrakodrapy-vyska': [['Burdž Chalífa', 828, 830], ['Eiffelova věž', 300, 331]],
+    'architektura-mosty-delka': [['Karlův most', 500, 520], ['Eurotunel', 50000, 51000]],
+    'sport-sportoviste-kapacita': [['Camp Nou', 99000, 106000], ['Stadion Wembley', 90000, 90000]],
+    'sport-olympiady-sportovci': [['Letní olympijské hry 1896', 170, 250], ['Letní olympijské hry 2020', 11000, 11700]],
+    'film-serialy-dily': [['Simpsonovi', 700, 850], ['Přátelé', 236, 236]],
+    'biologie-psi-hmotnost': [['Čivava', 1.5, 3], ['Německá doga', 50, 90]],
+    'biologie-ptaci-hmotnost': [['Pštros dvouprstý', 90, 160], ['Labuť velká', 9, 13]],
+    'biologie-pravek-delka': [['Tyrannosaurus rex', 11, 13], ['Velociraptor', 1.5, 2.1]],
+    'biologie-pravek-hmotnost': [['Tyrannosaurus rex', 5000, 10000], ['Velociraptor', 10, 20]],
+    'chemie-prvky-hmotnost': [['Vodík', 1, 1.01], ['Zlato', 196.9, 197], ['Uran', 238, 238.1]],
+    'technika-lode-delka': [['Titanic', 268, 270], ['Queen Mary 2', 340, 346]],
+    'technika-elektrarny-vykon': [['Elektrárna Mělník', 500, 1200], ['Vodní elektrárna Lipno I', 100, 130]]
+};
+test('spolehlivost dat: známé položky každé vlastnosti mají skutečné hodnoty', () => {
+    for (const prop of Vahy.PROPS) {
+        const anchors = ANCHORS[prop.id];
+        assert.ok(anchors, `${prop.id}: kontrolní položky`);
+        const eligible = items(prop.topic).filter(item => Vahy.isEligible(prop, item));
+        for (const [name, min, max] of anchors) {
+            const item = eligible.find(other => other.n === name);
+            assert.ok(item, `${prop.id}: ${name} v datech`);
+            const value = Vahy.valueOf(prop, item);
+            assert.ok(value >= min && value <= max, `${prop.id}: ${name} = ${value}`);
+        }
+    }
+});
+
+test('formátování: mezery mezi tisíci, desetinná čárka, jednotky a tvary slov', () => {
+    assert.equal(Vahy.num(6650), `6${NBSP}650`);
+    assert.equal(Vahy.num(1234567.891, 2), `1${NBSP}234${NBSP}567,89`);
+    assert.equal(Vahy.num(2.5, 2), '2,5');
+    assert.equal(Vahy.num(999), '999');
+    const unit = (name, value) => Vahy.UNITS[name](value);
+    assert.equal(unit('people', 83237124), '83,2 mil. obyvatel');
+    assert.equal(unit('people', 1404890000), '1,4 mld. obyvatel');
+    assert.equal(unit('people', 402739), `402${NBSP}739 obyvatel`);
+    assert.equal(unit('people', 3), '3 obyvatelé');
+    assert.equal(unit('km', 6650), `6${NBSP}650${NBSP}km`);
+    assert.equal(unit('km', 8.3), `8,3${NBSP}km`);
+    assert.equal(unit('seats', 81000), `81${NBSP}000 diváků`);
+    assert.equal(unit('athletes', 176), '176 sportovců');
+    assert.equal(unit('episodes', 814), '814 dílů');
+    assert.equal(unit('episodes', 4), '4 díly');
+    assert.equal(unit('km2', 357022), `357${NBSP}022${NBSP}km²`);
+    assert.equal(unit('km2', 0.44), `0,44${NBSP}km²`);
+    assert.equal(unit('m', 8849), `8${NBSP}849${NBSP}m`);
+    assert.equal(unit('m', 2.07), `2,1${NBSP}m`);
+    assert.equal(unit('mkm', 516), `516${NBSP}m`);
+    assert.equal(unit('mkm', 50450), `50,45${NBSP}km`);
+    assert.equal(unit('kg', 68), `68${NBSP}kg`);
+    assert.equal(unit('kg', 3.69), `3,69${NBSP}kg`);
+    assert.equal(unit('kg', 9070), `9,07${NBSP}t`);
+    assert.equal(unit('u', 196.967), `196,97${NBSP}u`);
+    assert.equal(unit('u', 1.008), `1,008${NBSP}u`);
+    assert.equal(unit('mw', 13860), `13${NBSP}860${NBSP}MW`);
+    assert.equal(Vahy.percentText(0.0037), `0,37${NBSP}%`);
+    assert.equal(Vahy.percentText(0.125), `12,5${NBSP}%`);
+    assert.equal(Vahy.percentText(0), `0${NBSP}%`);
+});
+
+test('Váhy dne: pevný seznam po dnech dokola, každá vlastnost jednou, sousední dny z různých témat', () => {
+    assert.equal(new Set(Vahy.DAILY_SPECS).size, Vahy.DAILY_SPECS.length);
+    assert.deepEqual([...Vahy.DAILY_SPECS].sort(), Vahy.PROPS.map(prop => prop.id).sort(), 'každá vlastnost v seznamu dne');
+    const topicOf = (id) => Vahy.PROP_BY_ID.get(id).topic;
+    Vahy.DAILY_SPECS.forEach((id, index) => {
+        const next = Vahy.DAILY_SPECS[(index + 1) % Vahy.DAILY_SPECS.length];
+        assert.notEqual(topicOf(id), topicOf(next), `${id} a ${next}`);
+    });
+    // Seznam se nesmí měnit (změnil by hrané dny): den a pořadí jsou pevné
+    assert.equal(Vahy.dailySpecId('2026-12-21'), 'zemepis-reka-delka');
+    assert.equal(Vahy.dailySpecId('2026-12-22'), 'chemie-prvky-hmotnost');
+    assert.equal(Vahy.dailySpecId(dayAfter('2026-12-21', Vahy.DAILY_SPECS.length)), 'zemepis-reka-delka');
+});
+
+test('Váhy dne na 120 dní: platné zadání se zárukami, stejné semínko dá stejné zadání, sousední dny jiné téma', async () => {
+    let previous = null;
+    let eased = 0;
+    let over = 0;
+    for (let i = 0; i < 120; i++) {
+        const day = dayAfter(FROM, i);
+        const round = await Vahy.dailyRound(day, loadItems);
+        checkRound(round, day);
+        assert.equal(round.mode, 'daily');
+        assert.equal(round.day, day);
+        assert.equal(round.seed, Vahy.dailySeed(day, round.spec));
+        assert.equal(round.spec, Vahy.dailySpecId(day), `${day}: vlastnost dne`);
+        if (round.eased) eased++;
+        if (round.best.dev > 0.01) over++;
+        if (previous) assert.notEqual(round.topic, previous.topic, `${day}: jiné téma než včera`);
+        previous = round;
+        if (i % 10 === 0) assert.deepEqual(await Vahy.dailyRound(day, loadItems), round, `${day}: stejné zadání`);
+    }
+    assert.ok(eased <= 6, `povolená zadání: ${eased}`);
+    assert.ok(over <= 3, `nejlepší kombinace nad 1 %: ${over}`);
+});
+
+test('volná hra: každá vlastnost na všech obtížnostech, stejné semínko = stejné zadání, Lehká má čísla daleko od sebe', () => {
+    for (const prop of Vahy.PROPS) {
+        for (const level of Vahy.LEVEL_IDS) {
+            for (const seed of ['a', 'b', 'c']) {
+                const round = Vahy.makeRound({ spec: prop.id, items: items(prop.topic), level, seed: `test|${seed}`, ctx });
+                checkRound(round, `${prop.id} ${level} ${seed}`, { maxBest: level === 'easy' ? 0.02 : 0.015 });
+                assert.equal(round.mode, 'practice');
+                assert.deepEqual(Vahy.makeRound({ spec: prop.id, items: items(prop.topic), level, seed: `test|${seed}`, ctx }), round);
+            }
+        }
+    }
+    assert.deepEqual([Vahy.LEVELS.easy.cards, Vahy.LEVELS.medium.cards, Vahy.LEVELS.hard.cards, Vahy.LEVELS.daily.cards], [6, 8, 10, 10]);
+    assert.equal(Vahy.LEVELS.easy.minRatio, 1.3);
+    assert.equal(Vahy.makeRound({ spec: 'neni', items: [], level: 'easy' }), null);
+    assert.equal(Vahy.pickSpec({ spec: 'film-serialy-dily' }), 'film-serialy-dily');
+    assert.equal(Vahy.PROP_BY_ID.get(Vahy.pickSpec({ topic: 'biologie' }, core.createSeededRandom('t'))).topic, 'biologie');
+});
+
+test('obtížnost: dobré kombinace i nejlepší odchylka v rozumném rozmezí, Těžká bere méně známé a čísla blíž u sebe', () => {
+    const stats = {};
+    for (const level of [...Vahy.LEVEL_IDS, 'daily']) {
+        const sum = { good: 0, best: 0, unknown: 0, spread: 0, rounds: 0 };
+        for (const prop of Vahy.PROPS) {
+            for (let i = 0; i < 4; i++) {
+                const round = Vahy.makeRound({ spec: prop.id, items: items(prop.topic), level, seed: `stat|${i}`, ctx });
+                sum.good += round.good;
+                sum.best += round.best.dev;
+                sum.unknown += round.cards.filter(card => !card.known).length / round.cards.length;
+                // Prostřední logaritmický krok mezi sousedními čísly karet (menší = čísla blíž u sebe)
+                const logs = round.cards.map(card => Math.log(card.value)).sort((a, b) => a - b);
+                const gaps = logs.slice(1).map((value, index) => value - logs[index]).sort((a, b) => a - b);
+                sum.spread += gaps[Math.floor(gaps.length / 2)];
+                sum.rounds++;
+            }
+        }
+        stats[level] = Object.fromEntries(['good', 'best', 'unknown', 'spread'].map(key => [key, sum[key] / sum.rounds]));
+    }
+    // Ani moc lehké (moc kombinací do 5 %), ani náhoda (aspoň dvě)
+    assert.ok(stats.easy.good >= 2 && stats.easy.good <= 5, `Lehká: ${stats.easy.good}`);
+    assert.ok(stats.medium.good >= 5 && stats.medium.good <= 14, `Střední: ${stats.medium.good}`);
+    assert.ok(stats.hard.good >= 8 && stats.hard.good <= 20, `Těžká: ${stats.hard.good}`);
+    assert.ok(stats.daily.good >= 8 && stats.daily.good <= 20, `Váhy dne: ${stats.daily.good}`);
+    for (const level of Object.keys(stats)) assert.ok(stats[level].best < 0.008, `${level}: průměrná nejlepší odchylka ${stats[level].best}`);
+    assert.ok(stats.hard.unknown > 0.4 && stats.daily.unknown < 0.1 && stats.medium.unknown < 0.1, 'Těžká z méně známých');
+    assert.ok(stats.hard.spread < stats.daily.spread && stats.hard.spread < stats.medium.spread && stats.medium.spread < stats.easy.spread, `Těžká má čísla blíž u sebe, Lehká dál: ${JSON.stringify(stats)}`);
+});
+
+test('zvážení: nejvýš třikrát, i prázdná miska, náklon podle rozdílu se správným znaménkem a omezený, zachvění pod 2 %', () => {
+    const round = Vahy.makeRound({ spec: 'zemepis-stat-obyvatele', items: items('zemepis'), level: 'medium', seed: 'vazeni', ctx });
+    const t = round.target.value;
+    // Prázdná miska: cíl je těžší, plný náklon doleva
+    let step = Vahy.weigh(round);
+    assert.deepEqual(step.tilt, { angle: -Vahy.MAX_ANGLE, tremble: false, side: 'left' });
+    assert.equal(Vahy.weighingsLeft(step.round), 2);
+    // Nejlepší kombinace (do 1,5 % od cíle): jen zachvění
+    let current = step.round;
+    for (const index of round.best.picks) current = Vahy.toggleCard(current, index);
+    step = Vahy.weigh(current);
+    assert.equal(step.tilt.tremble, true);
+    assert.equal(step.tilt.angle, 0);
+    assert.deepEqual(step.round.weighings[1].pan, current.pan);
+    current = step.round;
+    assert.ok(Vahy.sameAsLastWeighing(current));
+    // Třetí zvážení jde, čtvrté už ne
+    current = Vahy.clearPan(current);
+    assert.ok(!Vahy.sameAsLastWeighing(current));
+    step = Vahy.weigh(current);
+    assert.ok(step);
+    assert.equal(Vahy.weighingsLeft(step.round), 0);
+    assert.equal(Vahy.canWeigh(step.round), false);
+    assert.equal(Vahy.weigh(step.round), null);
+    assert.equal(Vahy.WEIGHINGS, 3);
+    // Náklon: znaménko podle strany, roste s rozdílem, nejvýš 18°, zachvění pod 2 %, nad tím aspoň 1,5°
+    assert.ok(Vahy.tilt(t * 1.5, t).angle > 0 && Vahy.tilt(t * 1.5, t).side === 'right');
+    assert.ok(Vahy.tilt(t * 0.6, t).angle < 0 && Vahy.tilt(t * 0.6, t).side === 'left');
+    assert.equal(Vahy.tilt(t * 1.019, t).tremble, true);
+    assert.equal(Vahy.tilt(t * 0.981, t).tremble, true);
+    assert.equal(Vahy.tilt(t * 1.021, t).tremble, false);
+    assert.ok(Vahy.tilt(t * 1.021, t).angle >= Vahy.MIN_ANGLE && Vahy.tilt(t * 1.021, t).angle < 2);
+    let last = 0;
+    for (const ratio of [1.03, 1.1, 1.25, 1.5, 2, 4, 100, 1e6]) {
+        const angle = Vahy.tilt(t * ratio, t).angle;
+        assert.ok(angle >= last && angle <= Vahy.MAX_ANGLE, `${ratio}: ${angle}`);
+        assert.equal(Vahy.tilt(t / ratio, t).angle, -angle, `${ratio}: souměrně`);
+        last = angle;
+    }
+    assert.ok(Vahy.tilt(t * 2, t).angle > 15, 'dvojnásobek skoro naplno');
+    assert.ok(Vahy.tilt(t * 1.1, t).angle < 6, 'o desetinu jen trochu');
+});
+
+test('karty na misce: přidat, sundat, vyprázdnit; po potvrzení se nic nemění', () => {
+    const round = Vahy.makeRound({ spec: 'biologie-psi-hmotnost', items: items('biologie'), level: 'easy', seed: 'miska', ctx });
+    let current = Vahy.toggleCard(round, 2);
+    current = Vahy.toggleCard(current, 0);
+    assert.deepEqual(current.pan, [2, 0]);
+    assert.equal(Vahy.panSum(current), round.cards[2].value + round.cards[0].value);
+    current = Vahy.addCard(current, 2);
+    assert.deepEqual(current.pan, [2, 0], 'každá karta nejvýš jednou');
+    current = Vahy.removeCard(current, 2);
+    assert.deepEqual(current.pan, [0]);
+    assert.equal(Vahy.toggleCard(current, 99), current, 'neplatná karta');
+    assert.deepEqual(Vahy.clearPan(current).pan, []);
+    const done = Vahy.confirm(current, 1234);
+    assert.equal(done.done, true);
+    assert.deepEqual(done.result.picks, [0]);
+    assert.equal(Vahy.toggleCard(done, 1), done);
+    assert.equal(Vahy.clearPan(done), done);
+    assert.equal(Vahy.weigh(done), null);
+    assert.equal(Vahy.confirm(done), done);
+});
+
+test('výsledek: odchylka hráče i nejlepší kombinace, trefa, stupně hodnocení, bonus a hodnota pro pořadí', () => {
+    const round = Vahy.makeRound({ spec: 'zemepis-reka-delka', items: items('zemepis'), level: 'hard', seed: 'vysledek', ctx });
+    const t = round.target.value;
+    // Nejlepší kombinace = trefa
+    let current = round;
+    for (const index of round.best.picks) current = Vahy.toggleCard(current, index);
+    current = Vahy.weigh(current).round;
+    const best = Vahy.confirm(current, 61400);
+    assert.equal(best.result.grade, 'trefa');
+    assert.equal(best.result.gradeTitle, 'Trefa!');
+    assert.equal(best.result.trefa, true);
+    assert.equal(best.result.bonus, true);
+    assert.ok(Math.abs(best.result.dev - round.best.dev) < 1e-12);
+    assert.equal(best.result.bestDev, round.best.dev);
+    assert.equal(best.result.weighings, 1);
+    assert.equal(best.result.ms, 61400);
+    assert.equal(best.result.score, Vahy.rankScore(round.best.dev, 1));
+    assert.equal(best.result.value, best.result.score * 1000 + 61);
+    assert.equal(best.result.variant, `zemepis-reka-delka:${Math.round(round.best.dev * 10000)}`);
+    assert.match(best.result.variant, Vahy.RANK_VARIANT_RE);
+    assert.equal(best.result.label, Vahy.UNITS.km(best.result.sum));
+    // Prázdná miska: odchylka 100 %, nejhorší stupeň, bez bonusu
+    const empty = Vahy.confirm(round);
+    assert.equal(empty.result.dev, 1);
+    assert.equal(empty.result.grade, 'priste');
+    assert.equal(empty.result.bonus, false);
+    assert.equal(empty.result.score, Vahy.RANK_DEV_CAP * 10);
+    // Stupně podle toho, o kolik procentních bodů je výsledek horší než nejlepší kombinace
+    assert.equal(Vahy.gradeOf(0.004, 0.003).id, 'trefa');
+    assert.equal(Vahy.gradeOf(0.005, 0.003).id, 'trefa', 'o 0,2 p. b. horší je ještě trefa');
+    assert.equal(Vahy.gradeOf(0.006, 0.003).id, 'skoro');
+    assert.equal(Vahy.gradeOf(0.04, 0.003).id, 'blizko');
+    assert.equal(Vahy.gradeOf(0.1, 0.003).id, 'odhad');
+    assert.equal(Vahy.gradeOf(0.3, 0.003).id, 'priste');
+    assert.equal(Vahy.gradeOf(0.3, 0.003, true).id, 'trefa', 'stejné karty jako nejlepší kombinace');
+    assert.deepEqual(Vahy.GRADES.map(grade => grade.title), ['Trefa!', 'Skoro trefa', 'Blízko', 'Slušný odhad', 'Příště líp']);
+    // Bonus: trefa, nebo odchylka do 2 % i bez trefy
+    const close = Vahy.confirm({ ...round, best: { ...round.best, dev: 0.001 }, cards: [...round.cards, { id: 'x', name: 'x', value: t * 1.015, label: '' }], pan: [round.cards.length] });
+    assert.equal(close.result.trefa, false);
+    assert.equal(close.result.bonus, true);
+    // Trefa podle serveru (floor(hodnota / 10000) <= nejlepší + 20) sedí s trefou v aplikaci
+    const bestUnits = Number(Vahy.rankVariant('x', 0.003).split(':')[1]);
+    for (const dev of [0.001, 0.0029, 0.003, 0.0031, 0.005, 0.00504, 0.0051, 0.02, 0.5]) {
+        const value = Vahy.rankValue(Vahy.rankScore(dev, 3), 999000);
+        assert.equal(Math.floor(value / 10000) <= bestUnits + 20, Vahy.gradeOf(dev, 0.003).id === 'trefa', `odchylka ${dev}`);
+    }
+});
+
+test('pořadí dne: skóre a hodnota řadí podle přesnosti, pak zvážení, pak času; strop, dekódování a varianta', () => {
+    assert.equal(Vahy.rankScore(0.0037, 2), 372);
+    assert.deepEqual(Vahy.decodeRankScore(372), { dev: 0.0037, weighings: 2 });
+    assert.equal(Vahy.rankScore(5, 0), Vahy.RANK_DEV_CAP * 10, 'strop odchylky 100 %');
+    assert.equal(Vahy.rankScore(0, 7), 3, 'nejvýš tři zvážení');
+    assert.equal(Vahy.rankScore(NaN, 1), Vahy.RANK_DEV_CAP * 10 + 1);
+    const entries = [
+        { dev: 0.002, weighings: 3, ms: 90000 }, { dev: 0.002, weighings: 1, ms: 200000 }, { dev: 0.002, weighings: 1, ms: 30000 },
+        { dev: 0.0001, weighings: 3, ms: 999999 }, { dev: 0.05, weighings: 0, ms: 1000 }, { dev: 1, weighings: 0, ms: 0 }
+    ];
+    const valueOf = (entry) => Vahy.rankValue(Vahy.rankScore(entry.dev, entry.weighings), entry.ms);
+    const sorted = [...entries].sort((a, b) => valueOf(a) - valueOf(b));
+    assert.deepEqual(sorted, [entries[3], entries[2], entries[1], entries[0], entries[4], entries[5]]);
+    assert.equal(Vahy.rankValue(372, 61400), 372061);
+    assert.equal(Vahy.rankValue(372, 5e6), 372999, 'čas nejvýš 999 s');
+    assert.equal(Vahy.rankValue(372, -5), 372000);
+    assert.deepEqual(Vahy.decodeRankValue(372061), { dev: 0.0037, weighings: 2, seconds: 61 });
+    assert.equal(Vahy.RANK_VALUE_MAX, 100003999);
+    assert.equal(Vahy.rankValue(Vahy.rankScore(9, 3), 1e9), Vahy.RANK_VALUE_MAX);
+    assert.equal(Vahy.rankValue(1e12, 0), Vahy.RANK_SCORE_MAX * 1000, 'strop skóre');
+    assert.ok(Number.isInteger(Vahy.RANK_VALUE_MAX) && Vahy.RANK_VALUE_MAX < 2 ** 31, 'vejde se do integer');
+    assert.equal(Vahy.rankVariant('zemepis-stat-obyvatele', 0.0037), 'zemepis-stat-obyvatele:37');
+    assert.equal(Vahy.rankVariant('zemepis-stat-obyvatele', 3), 'zemepis-stat-obyvatele:10000');
+    for (const prop of Vahy.PROPS) assert.match(Vahy.rankVariant(prop.id, 0.0149), Vahy.RANK_VARIANT_RE);
+    assert.doesNotMatch('Zeměpis:1', Vahy.RANK_VARIANT_RE);
+});
+
+test('XP: Váhy dne 20 a 10 za trefu nebo do 2 % jen poprvé, volná hra podle obtížnosti s bonusem a denním stropem 60', () => {
+    const day = '2026-12-21';
+    const daily = Vahy.makeRound({ spec: 'zemepis-stat-obyvatele', items: items('zemepis'), level: 'daily', seed: Vahy.dailySeed(day, 'zemepis-stat-obyvatele'), ctx, mode: 'daily', day });
+    let won = daily;
+    for (const index of [...daily.best.picks].reverse()) won = Vahy.toggleCard(won, index);
+    won = Vahy.confirm(won, 45000);
+    const first = Vahy.finish({}, won, day);
+    assert.equal(first.xp.total, Vahy.DAILY_XP + Vahy.DAILY_BONUS_XP);
+    assert.deepEqual(first.xp.parts.map(part => part.label), ['za Váhy dne', 'za trefu']);
+    const entry = first.state.daily[day];
+    assert.equal(entry.grade, 'trefa');
+    assert.equal(entry.weighings, 0);
+    assert.equal(entry.ms, 45000);
+    assert.equal(entry.score, won.result.score);
+    assert.deepEqual(entry.picks, daily.best.picks, 'karty hráče (seřazené)');
+    assert.equal(Vahy.entryVariant(entry), won.result.variant);
+    assert.equal(first.state.trefy, 1);
+    assert.equal(Vahy.finish(first.state, won, day).xp.total, 0, 'Váhy dne jen jednou');
+    // Hotové Váhy dne znovu: stejné kolo s kartami hráče a výsledkem
+    const again = Vahy.doneRound(Vahy.parse(JSON.parse(JSON.stringify(first.state))).daily[day], daily);
+    assert.equal(again.done, true);
+    assert.deepEqual(again.result.picks, daily.best.picks);
+    assert.equal(again.result.score, won.result.score);
+    assert.equal(again.result.grade, 'trefa');
+    assert.equal(Vahy.doneRound({ ...entry, spec: 'technika-lode-delka' }, daily), null);
+    const miss = Vahy.finish({}, Vahy.confirm(daily), day);
+    assert.equal(miss.xp.total, Vahy.DAILY_XP);
+    // Volná hra
+    let state = {};
+    const practice = Vahy.makeRound({ spec: 'chemie-prvky-hmotnost', items: items('chemie'), level: 'hard', seed: 'xp', ctx });
+    let hit = practice;
+    for (const index of practice.best.picks) hit = Vahy.toggleCard(hit, index);
+    hit = Vahy.confirm(hit);
+    const one = Vahy.finish(state, hit, day);
+    assert.equal(one.xp.total, Vahy.LEVELS.hard.xp + Vahy.PRACTICE_BONUS_XP);
+    assert.deepEqual(one.state.last, { topic: 'mix', spec: 'chemie-prvky-hmotnost', level: 'hard' });
+    state = one.state;
+    let total = one.xp.total;
+    for (let i = 0; i < 6; i++) { const next = Vahy.finish(state, hit, day); total += next.xp.total; state = next.state; }
+    assert.equal(total, Vahy.DAILY_XP_CAP, 'denní strop');
+    assert.equal(Vahy.xpLeftToday(state, day), 0);
+    const over = Vahy.finish(state, hit, day);
+    assert.equal(over.xp.total, 0);
+    assert.match(over.xp.note, /vyčerpaný/);
+    assert.equal(Vahy.xpLeftToday(state, '2026-12-22'), Vahy.DAILY_XP_CAP, 'další den znovu');
+    assert.equal(Vahy.finish({}, practice, day).xp.total, 0, 'nedohraná hra nic');
+});
+
+test('uložený stav: rozehraná hra jde obnovit (i po zavření), historie 60 dní, série a řádek na záložce Dnes', async () => {
+    const day = '2026-12-23';
+    const round = await Vahy.dailyRound(day, loadItems);
+    let current = Vahy.toggleCard(Vahy.toggleCard(round, 1), 4);
+    current = Vahy.weigh(current).round;
+    current = Vahy.setTime(current, 52000);
+    const state = Vahy.parse(JSON.parse(JSON.stringify(Vahy.savePlay(Vahy.parse({}), current))));
+    assert.equal(state.play.mode, 'daily');
+    const restored = Vahy.restorePlay(state, round);
+    assert.deepEqual(restored.pan, [1, 4]);
+    assert.equal(restored.weighings.length, 1);
+    assert.equal(restored.ms, 52000);
+    assert.equal(Vahy.homeView(state, day).status, 'progress');
+    assert.deepEqual(await Vahy.resumeRound(state, loadItems, day), restored);
+    assert.equal(await Vahy.resumeRound(state, loadItems, '2026-12-24'), null, 'jiný den se neobnoví');
+    // Volná hra se obnoví ze semínka
+    const practice = await Vahy.practiceRound({ topic: 'sport', level: 'easy', seed: 'vahy|volna|test', loadItems });
+    assert.equal(practice.topic, 'sport');
+    assert.equal(practice.level, 'easy');
+    const playing = Vahy.toggleCard(practice, 0);
+    const practiceState = Vahy.parse(JSON.parse(JSON.stringify(Vahy.savePlay(Vahy.parse({}), playing))));
+    const resumed = await Vahy.resumeRound(practiceState, loadItems, day);
+    assert.deepEqual(resumed.pan, [0]);
+    assert.equal(resumed.target.id, practice.target.id);
+    // Jiné karty (změněná data) = nic k obnovení
+    assert.equal(Vahy.restorePlay({ play: { ...practiceState.play, cards: ['Q1'] } }, practice), practice);
+    assert.equal(Vahy.savePlay(practiceState, Vahy.confirm(playing)).play, null, 'dohraná hra se nepamatuje');
+    // Neplatný stav
+    const broken = Vahy.parse({ xp: -5, daily: { nic: {}, '2026-12-01': { dev: 'x' }, '2026-12-02': { dev: 0.01, weighings: 9, grade: 'zlato', spec: 'neni', picks: [3, 3, -1, 1.5, 12, 0] } }, play: { spec: 'neni' }, last: { level: 'daily' } });
+    assert.equal(broken.xp, 0);
+    assert.deepEqual(Object.keys(broken.daily), ['2026-12-02']);
+    assert.equal(broken.daily['2026-12-02'].weighings, 3);
+    assert.equal(broken.daily['2026-12-02'].grade, 'priste');
+    assert.deepEqual(broken.daily['2026-12-02'].picks, [0, 3]);
+    assert.equal(broken.play, null);
+    assert.equal(broken.last.level, 'medium');
+    assert.deepEqual(Vahy.parse(null).daily, {});
+    // Historie 60 dní a série
+    let history = Vahy.parse({});
+    for (let i = 0; i <= 70; i++) {
+        const playDay = dayAfter('2026-10-01', i);
+        const played = Vahy.confirm(Vahy.makeRound({ spec: 'technika-lode-delka', items: items('technika'), level: 'daily', seed: `h|${i}`, ctx, mode: 'daily', day: playDay }));
+        history = Vahy.finish(history, played, playDay).state;
+    }
+    const lastDay = dayAfter('2026-10-01', 70);
+    assert.ok(Object.keys(history.daily).length <= Vahy.HISTORY_DAYS + 1);
+    assert.equal(Vahy.dailyStreak(history, lastDay), Vahy.HISTORY_DAYS);
+    const view = Vahy.homeView(history, lastDay);
+    assert.equal(view.status, 'done');
+    assert.match(view.text, /^Příště líp · odchylka 100/);
+    const fresh = Vahy.homeView(Vahy.parse({}), day);
+    assert.equal(fresh.status, 'new');
+    assert.equal(fresh.text, Vahy.PROP_BY_ID.get(Vahy.dailySpecId(day)).title);
+    // Hrací kusy jsou pro hráče závaží s nápisem (v kódu cards)
+    assert.equal(fresh.short, '10 závaží');
+    assert.match(fresh.label, /Vyrovnej váhu závažími/);
+    for (const level of Object.values(Vahy.LEVELS)) assert.ok(level.note.includes('závaží') && !/kart/i.test(level.note), level.id);
+    assert.ok(Vahy.PROPS.every(prop => prop.title.length <= 28), 'název vlastnosti se vejde do řádku');
+});
+
+test('modul: čistá logika bez DOMu a úložiště, rozhraní v prohlížeči i v Node, texty bez tří teček', () => {
+    const source = read('vahy.js');
+    assert.ok(!/document\.|window\.|localStorage/.test(source), 'stav ukládá aplikace');
+    assert.match(source, /root\.MudrlantVahy = api/);
+    assert.ok(!/…|\.\.\.['`"]/.test(source), 'texty nekončí třemi tečkami');
+    assert.equal(Vahy.KEY, 'mudrlant.vahy');
+});

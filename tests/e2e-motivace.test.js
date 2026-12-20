@@ -112,16 +112,18 @@ test('motivace: tematický víkend, prestiž, pozvi kamarády, reakce a efekty, 
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(() => browser.close());
 
-    await t.test('tematický víkend: pruh (nebo čip, když se nevejde) na záložce Dnes, štítek 2× XP na záložce Hrát; bez posouvání', async () => {
+    await t.test('tematický víkend: řádek v Soutěži dne na záložce Dnes, štítek 2× XP na záložce Hrát; bez posouvání', async () => {
         for (const [viewport, colorScheme, name] of [[{ width: 390, height: 780 }, 'light', 'vikend-390'], [{ width: 360, height: 640 }, 'light', 'vikend-360'], [{ width: 360, height: 640 }, 'dark', 'vikend-360-tmavy']]) {
             const { context, tab, log } = await setup(browser, progress(3000), { viewport, colorScheme, now: WEEKEND });
             await tab.goto(`${ORIGIN}/`);
             await waitForHome(tab);
             await tab.waitForTimeout(400);
-            // Záložka Dnes: víkend je mezi příležitostnými pruhy, a to právě jednou: jako pruh, když se vejde (390×780 vždy), jinak jako čip
-            assert.equal(await tab.locator('#dnes-extras [data-action="weekend-play"]').count(), 1, 'víkend je na záložce Dnes právě jednou');
-            if (viewport.height > 700) assert.equal(await visible(tab, '#weekend-banner'), true, 'na 390×780 jako pruh');
-            const label = await tab.getAttribute('#dnes-extras #weekend-banner, #dnes-extras #weekend-chip', 'aria-label');
+            // Záložka Dnes: víkend je řádek v Soutěži dne se štítkem 2× XP (dnes-ui.js), a to právě jednou; do hotových her se nepočítá
+            assert.equal(await tab.locator('#app-content [data-action="weekend-play"]').count(), 1, 'víkend je na záložce Dnes právě jednou');
+            assert.equal(await tab.locator('#home-specials #weekend-banner').count(), 1, 'řádek v Soutěži dne');
+            assert.equal(await visible(tab, '#weekend-banner'), true, 'řádek je vidět');
+            assert.match(await tab.textContent('#weekend-banner'), /2× XP/);
+            const label = await tab.getAttribute('#weekend-banner', 'aria-label');
             assert.match(label, /Víkend filmu: do neděle 24:00 dvojnásobek XP za otázky z tématu Film/);
             let size = await fits(tab);
             assert.ok(size.page <= 0 && size.wide <= 0 && size.content <= 0, `${name}: ${JSON.stringify(size)}`);

@@ -93,7 +93,7 @@ test('robustnost v prohlížeči', { skip: !chromium && 'Playwright není nainst
         await tab.waitForSelector(ready);
         return { context, tab, problems };
     };
-    const KEYS = ['variant', 'settings', 'stats', 'daily', 'session', 'history', 'mistakes', 'learned', 'pendingChallenge', 'homeTab', 'progress', 'account', 'look', 'tutorial', 'fakt', 'auth', 'dev', 'dev.backup'];
+    const KEYS = ['variant', 'settings', 'stats', 'daily', 'session', 'history', 'mistakes', 'learned', 'pendingChallenge', 'homeTab', 'progress', 'account', 'look', 'tutorial', 'fakt', 'auth', 'dev', 'dev.backup', 'dnesHry'];
 
     for (const [label, garbage] of [['řetězec', '"abc"'], ['číslo', '12345'], ['pole', '[1,2,3]'], ['null', 'null'], ['rozbitý JSON', '{"a":'], ['obrovská čísla', '{"xp":1e999,"counters":{"answered":-5,"run":"x"},"badges":{"__proto__":1,"nenalezeno":"2020-01-01"},"daily":{"zemepis":5},"practice":"x","topics":"mix","categories":7,"known":1}']]) {
         await t.test(`poškozená data v localStorage (${label}) aplikaci nerozbijí`, async () => {
@@ -105,6 +105,7 @@ test('robustnost v prohlížeči', { skip: !chromium && 'Playwright není nainst
             // Poškozená data nerozbijí ani spodní lištu: všechny záložky se vykreslí
             for (const id of ['hrat', 'postup', 'ja', 'dnes']) await nav.go(tab, id);
             assert.ok(await tab.isVisible('#daily-card'));
+            assert.ok(await tab.isVisible('#dnes-all'), 'záložka Dnes s řádkem Všechny hry (poškozené pořadí her dne mudrlant.dnesHry)');
             // hra jde spustit a odpovědět
             await nav.topic(tab, 'zemepis', { play: false });
             assert.ok(await tab.isVisible('#play-chooser [data-chooser-play]'));

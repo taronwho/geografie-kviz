@@ -1,4 +1,4 @@
-// Pořadí dne v Řazení dne a Skládačce dne (PostgreSQL 16, schéma 53): minigame_results, minigame_submit, minigame_board, minigame_friends.
+// Pořadí dne v Řazení dne, Skládačce dne a Vahách dne (PostgreSQL 16, schéma 53 a 87): minigame_results, minigame_submit, minigame_board, minigame_friends.
 // Jeden výsledek na hráče, hru a den (druhé zařízení nic nepřidá), den počítá server (Praha; po půlnoci do 1:00 ještě včerejšek), meze hodnot
 // a tvar varianty, pořadí jen ve stejné variantě (vlajka / obrys), přátelé, čtení jen vlastních řádků, export_my_data a smazání účtu.
 // Spouští se jen s psql a serverem (viz tests/sql-rating.test.js).
@@ -112,6 +112,30 @@ test('SQL: pořadí dne v Řazení dne a Skládačce dne (minigame_*, schéma 53
         ok(submit(B, 'sorting', DAY, 1, 'rozloha'));
         const sorting = json(as(B, `select minigame_board('sorting', '${DAY}')::text;`));
         assert.deepEqual([sorting.players, sorting.first, sorting.first_pct, sorting.best, sorting.me.rank], [3, 1, 33, 1, 1]);
+    });
+
+    await t.test('Váhy dne (schéma 87): hodnota integer s přesností, zvážením a časem, Trefa podle varianty', () => {
+        assert.equal(q(`select data_type from information_schema.columns where table_name = 'minigame_results' and column_name = 'value'`), 'integer');
+        // (odchylka v setinách procenta × 10 + zvážení) × 1000 + sekundy; nejlepší možná odchylka dne 0,35 % je ve variantě
+        const v = (dev, weighings, seconds) => (dev * 10 + weighings) * 1000 + seconds;
+        assert.equal(json(submit(C, 'vahy', DAY, v(37, 2, 45), 'rozloha:35')).value, 372045);
+        ok(submit(D, 'vahy', DAY, v(120, 0, 30), 'rozloha:35'));
+        ok(submit(E, 'vahy', DAY, v(37, 1, 300), 'rozloha:35'));
+        const board = json(as(C, `select minigame_board('vahy', '${DAY}')::text;`));
+        assert.deepEqual([board.players, board.other, board.first, board.first_pct, board.best], [3, 0, 2, 67, v(37, 1, 300)]);
+        assert.deepEqual(board.top.map(row => [row.display_name, row.rank, row.value]), [['Hráč E', 1, 371300], ['Hráč C', 2, 372045], ['Hráč D', 3, 1200030]]);
+        assert.equal(board.me.rank, 2, 'stejná přesnost, víc zvážení: níž');
+        // Trefa: nejvýš o 0,2 procentního bodu horší než nejlepší možná (35 + 20 = 55 ještě ano, 56 už ne)
+        assert.equal(q(`select minigame_is_best('vahy', ${v(55, 3, 999)}, 'rozloha:35')`), 't');
+        assert.equal(q(`select minigame_is_best('vahy', ${v(56, 0, 0)}, 'rozloha:35')`), 'f');
+        assert.equal(q(`select minigame_is_best('sorting', 1, 'rozloha')`), 't');
+        denied(submit(B, 'vahy', DAY, 100004000, 'rozloha:35'), /Neplatný výsledek/);
+        denied(submit(B, 'vahy', DAY, -1, 'rozloha:35'), /Neplatný výsledek/);
+        denied(submit(B, 'vahy', DAY, 1000, 'rozloha'), /Neplatný výsledek/, 'varianta bez nejlepší odchylky');
+        denied(submit(B, 'vahy', DAY, 1000, 'Rozloha:35'), /Neplatný výsledek/);
+        assert.equal(q(`select count(*) from minigame_results where user_id = '${B}' and game = 'vahy'`), '0');
+        const friends = json(as(C, `select minigame_friends('vahy', '${DAY}')::text;`));
+        assert.deepEqual(friends.rows.map(row => [row.display_name, row.value]), [['Hráč C', 372045]]);
     });
 
     await t.test('přátelé: jen přijatá přátelství, já a přátelé ve stejné variantě', () => {

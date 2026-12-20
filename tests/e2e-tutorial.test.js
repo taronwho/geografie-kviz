@@ -8,7 +8,11 @@ const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
 // Zkušební otázka jako v tutoriálu: Hrát vše (od 7. 12. 2026 bývá první téma dne otázka na mapě, kterou Hrát vše v tutoriálu přeskočí)
-const playAll = (tab) => tab.click('#daily-card [data-action="play-daily"]');
+// Hrát vše: dlaždice Dnešní otázky na záložce Dnes otevře okno s tématy a v něm Hrát vše (okno tutoriál na chvíli schová)
+const playAll = async (tab) => {
+    await tab.click('#daily-card');
+    await tab.click('#daily-sheet [data-action="play-daily"]');
+};
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -104,7 +108,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
     });
     // Prohlídka od kroku s hlavičkou po poslední vysvětlující krok (záložka Já) až k výzvě zkusit otázku
     const tourFromBadge = async (tab, prefix = '') => {
-        for (const [wanted, name, target] of [['Úroveň a XP', '2-hlavicka', '#status-badge'], ['Dnešní výzvy', '3-vyzvy', '#home-specials'], ['Dnešní otázky', '3b-dnes', '#daily-card'],
+        for (const [wanted, name, target] of [['Úroveň a XP', '2-hlavicka', '#status-badge'], ['Soutěž dne', '3-vyzvy', '#home-specials'], ['Dnešní otázky', '3b-dnes', '#daily-card'],
             ['Hrát', '4-hrat', '[data-nav="hrat"]'], ['Soupeři', '4b-souperi', '[data-nav="souperi"]'], ['Postup', '4c-postup', '[data-nav="postup"]'], ['Já', '5-ja', '[data-nav="ja"]']]) {
             await waitTitle(tab, wanted);
             assert.equal(await inside(tab), true, wanted);
@@ -169,7 +173,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         assert.equal(await tab.getAttribute('[data-tut-bubble]', 'role'), 'dialog');
         assert.equal(await tab.getAttribute('[data-tut-bubble] [aria-live]', 'aria-live'), 'polite');
         assert.equal(await blocked(tab, '#btn-settings'), true, 'ostatní prvky jsou zablokované');
-        assert.equal(await blocked(tab, '#daily-card [data-action="play-daily"]'), true);
+        assert.equal(await blocked(tab, '#daily-card'), true);
         assert.equal(await blocked(tab, '#app-nav [data-nav="hrat"]'), true, 'ani spodní lišta se během prohlídky nepřepíná');
         assert.equal(await blocked(tab, '#fact-hint'), false, 'žárovka zůstává klikatelná (nepovinně)');
         await shot(tab, '1-zarovka');
@@ -186,11 +190,13 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await tourFromBadge(tab, '');
         assert.equal(await tab.locator('#settings-overlay').count(), 0, 'Nastavení se neotevřelo');
         assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.progress')), null, 'prohlídka nic nehraje');
-        // Zkoušení: klepnout jde jen na kartu Dnešní otázky (Hrát vše i výběr tématu), lišta zůstává zakrytá
-        assert.equal(await blocked(tab, '#daily-card [data-action="play-daily"]'), false);
-        assert.equal(await blocked(tab, '#daily-card [data-action="daily-sheet"]'), false);
+        // Zkoušení: klepnout jde jen na dlaždici Dnešní otázky (okno s tématy a Hrát vše), lišta zůstává zakrytá
+        assert.equal(await blocked(tab, '#daily-card[data-action="daily-sheet"]'), false);
         assert.equal(await blocked(tab, '#app-nav [data-nav="hrat"]'), true);
-        await tab.click('#daily-card [data-action="play-daily"]');
+        await tab.click('#daily-card');
+        await tab.waitForSelector('#daily-sheet [data-action="play-daily"]');
+        assert.equal(await tab.isVisible('#tutorial'), false, 'u okna s tématy tutoriál ustoupí');
+        await tab.click('#daily-sheet [data-action="play-daily"]');
         await waitTitle(tab, 'Nápověda');
         assert.equal(await stepOf(tab), 10);
         assert.equal(await tab.locator('#app-nav.hidden').count(), 1, 'při otázce je spodní lišta skrytá');
@@ -253,7 +259,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         assert.match(await tab.textContent('[data-tut-text]'), /Ahoj, jsem Mudrlant/);
         assert.match(await tab.textContent('[data-tut-count]'), /Krok 1 z 12/);
         await next(tab);
-        await waitTitle(tab, 'Dnešní výzvy');
+        await waitTitle(tab, 'Soutěž dne');
         assert.match(await tab.textContent('[data-tut-count]'), /Krok 2 z 12/);
         await context.close();
     });
@@ -461,13 +467,14 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await waitTitle(first.tab, 'Úroveň a XP');
         await first.tab.waitForTimeout(500);
         await first.tab.dblclick('[data-tut-next]');
-        await waitTitle(first.tab, 'Dnešní výzvy');
+        await waitTitle(first.tab, 'Soutěž dne');
         await first.tab.waitForTimeout(900);
-        assert.equal(await title(first.tab), 'Dnešní výzvy', 'dvojklik posunul jen o jeden krok');
+        assert.equal(await title(first.tab), 'Soutěž dne', 'dvojklik posunul jen o jeden krok');
         await first.context.close();
         const page = await open({ stored: RUNNING(9) });
         await waitTitle(page.tab, 'Teď si to zkusíme doopravdy');
-        await page.tab.dblclick('#daily-card [data-action="play-daily"]');
+        await page.tab.click('#daily-card');
+        await page.tab.dblclick('#daily-sheet [data-action="play-daily"]');
         await waitTitle(page.tab, 'Nápověda');
         await page.tab.waitForTimeout(1200);
         assert.equal(await title(page.tab), 'Nápověda', 'dvojklik na Hrát vše nepřeskočil nápovědu');
@@ -531,9 +538,9 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         const { context, tab, problems } = await open();
         await waitTitle(tab, 'Úroveň a XP');
         await next(tab);
-        await waitTitle(tab, 'Dnešní výzvy');
+        await waitTitle(tab, 'Soutěž dne');
         await tab.reload();
-        await waitTitle(tab, 'Dnešní výzvy');
+        await waitTitle(tab, 'Soutěž dne');
         assert.match(await tab.textContent('[data-tut-count]'), /Krok 2 z 12/);
         for (const wanted of ['Dnešní otázky', 'Hrát', 'Soupeři', 'Postup', 'Já']) {
             await next(tab);

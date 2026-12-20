@@ -320,12 +320,13 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
             const { context, tab, problems } = await open(scheme, { viewport });
             const scene = `záložky ${viewport.width}×${viewport.height}`;
             const side = (selector) => tab.evaluate((s) => Math.min(...[...document.querySelectorAll(s)].map(el => { const r = el.getBoundingClientRect(); return Math.min(r.width, r.height); })), selector);
-            // Dnes: šest dnešních výzev a karta Dnešní otázky
+            // Dnes: řádky Soutěže dne, dlaždice Her dne (jen celé řady, které se vejdou) a řádek Všechny hry
             await check(tab, `${scene}: Dnes`, scheme);
             await fitsScreen(tab, `${scene}: Dnes`, scheme);
-            assert.equal(await tab.locator('#home-specials [data-special-tile]').count(), 6); // Kvíz dne, Řetězovka, Tajemná otázka, Řazení dne, Skládačka dne, Boss týdne
-            assert.ok(await side('#home-specials [data-special-tile]') >= 40, `${scheme} / ${scene}: řádek dnešní výzvy`);
-            assert.ok(await side('#daily-card [data-action="play-daily"]') >= 36, `${scheme} / ${scene}: tlačítko Hrát vše`);
+            assert.ok(await tab.locator('#home-specials > [data-special-tile]:visible').count() >= 1, 'aspoň jeden řádek Soutěže dne');
+            assert.ok(await side('#home-specials > [data-special-tile]:not(.hidden)') >= 40, `${scheme} / ${scene}: řádek Soutěže dne`);
+            assert.ok(await side('#dnes-hry-grid > [data-hry-tile]:not(.hidden)') >= 40, `${scheme} / ${scene}: dlaždice hry dne`);
+            assert.ok(await side('#dnes-all') >= 36, `${scheme} / ${scene}: řádek Všechny hry`);
             assert.ok(await side('#app-nav [data-nav]') >= 44, `${scheme} / ${scene}: tlačítka spodní lišty`);
             assert.deepEqual(await tab.$$eval('#app-nav [data-nav]', buttons => buttons.map(button => button.textContent.replace(/\s+/g, ' ').trim())), ['Dnes', 'Hrát', 'Soupeři', 'Postup', 'Já']);
             // Okno Dnešní otázky: 16 témat, dlaždice aspoň 40 px
