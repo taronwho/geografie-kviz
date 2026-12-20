@@ -124,6 +124,7 @@
         };
 
         // --- Dlaždice (Hry dne na stránce, všechny hry v okně): obrázek, název, krátký stav, šipka nebo fajfka, štítek v rohu ---
+        // V okně má dlaždice bez krátkého stavu (short) jen první část stavu („Nápověda 4/8 · další v 13:00“ → „Nápověda 4/8“), ať se vejde
         const TILE = 'relative flex min-w-0 items-center gap-2 rounded-[0.875rem] pl-1.5 pr-2 text-left transition-transform active:scale-[0.98] max-[379px]:gap-1.5';
         const tileHtml = (item, { sheet = false, hot = false } = {}) => {
             const done = Boolean(item.done);
@@ -136,7 +137,7 @@
                     <span class="relative flex shrink-0${done ? ' opacity-45' : ''}">${artOf(item, 'h-8 w-8')}</span>
                     <span class="min-w-0 flex-1${done ? ' opacity-70' : ''}">
                         <span class="block wrap-anywhere text-[13px] font-extrabold leading-tight text-slate-800 max-[379px]:text-[12.5px] dark:text-slate-100">${esc(item.half || item.title)}</span>
-                        <span data-special-text class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(item.short || item.text)}</span>
+                        <span data-special-text class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(item.short || (sheet ? String(item.text || '').split(' · ')[0] : item.text))}</span>
                     </span>
                     ${mark}
                     ${item.badge && !done ? `<span class="${BADGE} right-2">${esc(item.badge)}</span>` : ''}
@@ -165,13 +166,20 @@
         const CHIP_ICON = 'relative flex h-[1.875rem] w-[1.875rem] shrink-0 items-center justify-center rounded-full bg-white/95 shadow-md active:scale-95 dark:bg-slate-800/95';
         const DOT = '<span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-400"></span>';
         const chipHtml = (item, slim) => (slim
-            ? `<button type="button" id="${item.id}" data-reward-chip ${item.attrs} aria-label="${esc(`${item.title}: ${item.text}`)}" title="${esc(item.title)}" class="${CHIP_ICON}">${artOf(item, 'h-6 w-6')}<span aria-hidden="true" class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold-400 ring-2 ring-white dark:ring-slate-800"></span></button>`
+            ? `<button type="button" id="${item.id}" data-reward-chip ${item.attrs} aria-label="${esc(`${item.title}: ${item.text}`)}" title="${esc(item.title)}" class="${CHIP_ICON}">${artOf(item, 'h-6 w-6')}<span aria-hidden="true" class="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-gold-400 ring-2 ring-white dark:ring-slate-800"></span></button>`
             : `<button type="button" id="${item.id}" data-reward-chip ${item.attrs} aria-label="${esc(`${item.title}: ${item.text}`)}" class="${CHIP_FULL}">${artOf(item, 'h-6 w-6')}<span>${esc(item.chip)}</span>${DOT}</button>`);
         const moreChip = (count, slim) => `<button type="button" data-action="dnes-odmeny" data-reward-more aria-label="${esc(`Další čekající odměny: ${count}. Zobrazit všechny`)}" class="${slim ? CHIP_ICON : `${CHIP_FULL} !px-2.5`} text-[12.5px] font-black text-slate-800 dark:text-slate-100">+${count}</button>`;
+        // Tenký pruh má místo jen na jeden čip: víc odměn = obrázek první s počtem v rohu, klepnutí ukáže seznam všech
+        const stackChip = (items) => `<button type="button" data-action="dnes-odmeny" data-reward-more aria-label="${esc(`Čekající odměny: ${items.length}. Zobrazit všechny`)}" class="${CHIP_ICON}">${artOf(items[0], 'h-6 w-6')}<span aria-hidden="true" class="absolute right-0 top-0 flex h-3.5 min-w-[0.875rem] items-center justify-center rounded-full bg-gold-400 px-0.5 text-[9.5px] font-black leading-none text-brand-950 ring-2 ring-white dark:ring-slate-800">${items.length}</span></button>`;
         // Vykreslí čipy do řady a ubírá od konce, dokud se nevejdou (zbytek ukáže čip +N)
         const fitChips = (row, slim) => {
             if (!row) return;
             const items = lastRewards;
+            if (slim) {
+                row.innerHTML = items.length > 1 ? stackChip(items) : items.map(item => chipHtml(item, true)).join('');
+                if (ctx.afterBanner) ctx.afterBanner(row);
+                return;
+            }
             row.innerHTML = items.map(item => chipHtml(item, slim)).join('');
             const over = () => row.scrollWidth > row.clientWidth + 0.5;
             if (over()) {
@@ -204,17 +212,17 @@
                     <span data-banner-art class="flex h-11 w-11 shrink-0 items-center justify-center">${nest.art('h-11 w-11 object-contain drop-shadow-md')}</span>
                     ${text}<span data-chips-gap aria-hidden="true" class="w-[var(--dnes-chips,0px)] shrink-0"></span>${pill}</button>`
                 : `<button type="button" id="nest-row" data-action="nest-open"${nest.offer ? ' data-nest-offer' : ''} data-nest-done="${nest.done ? 1 : 0}" aria-label="${esc(label)}" class="absolute inset-0 flex items-end gap-2 pb-2.5 pl-3 pr-[6.25rem] text-left">
-                    <span data-banner-art class="pointer-events-none absolute bottom-0.5 right-1 flex aspect-square h-[94%] max-h-[7.5rem] items-end justify-center">${nest.art('h-full w-full object-contain drop-shadow-lg')}</span>
+                    <span data-banner-art class="pointer-events-none absolute bottom-0.5 right-1 flex aspect-square h-[94%] max-h-[8.5rem] items-end justify-center">${nest.art('h-full w-full object-contain drop-shadow-lg')}</span>
                     ${text}<span class="relative">${pill}</span></button>`;
-            const chips = `<div id="dnes-extras" role="group" aria-label="Čekající odměny" class="${slim ? 'absolute right-[5.75rem] top-1/2 flex -translate-y-1/2 gap-1' : 'absolute left-2.5 right-[6.5rem] top-2 flex gap-1.5'} overflow-hidden"></div>`;
+            const chips = `<div id="dnes-extras" role="group" aria-label="Čekající odměny" class="${slim ? 'absolute right-[5.75rem] top-1/2 flex -translate-y-1/2' : 'absolute left-2.5 right-[6.5rem] top-2 flex gap-1.5'} overflow-hidden"></div>`;
             return `<img src="${BANNER_BG}" alt="" draggable="false" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_80%]">
                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#121608]/75 via-[#121608]/40 via-40% to-transparent to-75%"></span>
                 ${button}${lastRewards.length ? chips : ''}`;
         };
-        const BANNER_FULL = 'relative mt-auto min-h-[6.5rem] max-h-[9.5rem] w-full flex-grow overflow-hidden rounded-[1.25rem] shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700/70';
+        const BANNER_FULL = 'relative mt-auto min-h-[6.5rem] max-h-[11.5rem] w-full flex-grow overflow-hidden rounded-[1.25rem] shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700/70';
         const BANNER_SLIM = 'relative mt-auto h-[3.25rem] w-full shrink-0 overflow-hidden rounded-2xl shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700/70';
         const bannerHtml = (nest, rewards) => {
-            if (nest) return `<div id="dnes-banner" data-banner="full" class="${BANNER_FULL}">${bannerInner(nest, 'full')}</div>`;
+            if (nest) return `<div id="dnes-banner" data-banner="full" data-ready="1" class="${BANNER_FULL}">${bannerInner(nest, 'full')}</div>`;
             // Bez Hnízda: čipy odměn v obyčejné řadě dole
             if (rewards.length) return `<div id="dnes-banner" data-banner="none" class="mt-auto w-full shrink-0 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/70"><div id="dnes-extras" role="group" aria-label="Čekající odměny" class="flex gap-1.5 overflow-hidden"></div></div>`;
             return '';
