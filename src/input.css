@@ -84,6 +84,17 @@
 @keyframes tabIn { from { opacity: 0; } to { opacity: 1; } }
 /* Okna zarovnaná ke spodku: tlačítka nesmí zajet pod systémovou lištu telefonu (iPhone, gesta Androidu) */
 #settings-overlay, #play-chooser, #place-info, #dialog-overlay { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+/* Okno zespodu (showDialog sheet: Všechny hry dne na záložce Dnes): přes celou šířku u spodního okraje, zaoblené jen nahoře,
+   s úchytem v záhlaví; bez prefers-reduced-motion vyjede zdola */
+#dialog-overlay.dialog-sheet { align-items: flex-end; padding: 0; }
+#dialog-overlay.dialog-sheet > div { border-radius: 1.5rem 1.5rem 0 0; max-height: 94dvh; padding-top: 1.5rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+#dialog-overlay.dialog-sheet [data-dialog-head] { margin-top: -1.5rem; padding-top: 1.5rem; top: -1.5rem; }
+#dialog-overlay.dialog-sheet [data-dialog-head]::before { content: ''; position: absolute; top: 0.5rem; left: 50%; width: 2.5rem; height: 0.3125rem; margin-left: -1.25rem; border-radius: 9999px; background: rgb(201 198 192); }
+@media (prefers-color-scheme: dark) { #dialog-overlay.dialog-sheet [data-dialog-head]::before { background: rgb(65 69 74); } }
+@media (prefers-reduced-motion: no-preference) {
+    #dialog-overlay.dialog-sheet > div.tab-in { animation: sheetUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
 /* Otevřená klávesnice (app.js nastaví --kb a třídu kb-open): okno se zvedne nad ni a zkrátí se, obsah se pak posouvá uvnitř okna */
 html.kb-open #settings-overlay, html.kb-open #dialog-overlay { padding-bottom: calc(0.75rem + var(--kb, 0px)); }
 html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-height: calc(100dvh - var(--kb, 0px) - 1.5rem); }

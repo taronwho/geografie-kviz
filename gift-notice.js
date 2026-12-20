@@ -70,7 +70,7 @@
             ctx.changed();
         };
         const count = () => { const s = ctx.live() ? load() : null; return s ? s.n : 0; };
-        // Položka pro příležitostné řádky na Dnes (dnesExtrasHtml): celý řádek a čip
+        // Položka na Dnes: celý řádek (okno Co dnes čeká), čip a popis pro čip na banneru Hnízda (reward, dnes-ui.js)
         const item = () => {
             const s = ctx.live() ? load() : null;
             const v = view(s);
@@ -79,7 +79,8 @@
             const art = (cls) => `<img src="${ART}" alt="" class="${cls} shrink-0 object-contain drop-shadow-sm">`;
             return {
                 strip: ctx.actionRow({ id: 'gift-row', attrs: `data-action="nest-gifts" data-gift-count="${s.n}"`, art: art(ctx.ROW_ART), title: esc(v.title), text: esc(v.text), cta: 'Ukázat', icon: 'chevron-right', gold: true }),
-                chip: `<button type="button" data-action="nest-gifts" data-gift-chip class="${ctx.HOME_CHIP}">${art(ctx.CHIP_ART)}<span class="wrap-anywhere">${esc(v.chip)}</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`
+                chip: `<button type="button" data-action="nest-gifts" data-gift-chip class="${ctx.HOME_CHIP}">${art(ctx.CHIP_ART)}<span class="wrap-anywhere">${esc(v.chip)}</span><span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-500"></span></button>`,
+                reward: { id: 'gift-row', attrs: `data-action="nest-gifts" data-gift-chip data-gift-count="${s.n}"`, art, chip: s.n === 1 ? 'Dárek' : `${s.n} ${plural(s.n)}`, title: v.title, text: v.text, cta: 'Ukázat', gold: true }
             };
         };
         return { feed, check, done, count, item };

@@ -163,7 +163,7 @@
             const homeState = homeView(now.friday);
             const tile = W.homeTile({ ...homeState, okruh: okruhOf(now.friday, now.topic).label });
             return ctx.specialTile({
-                id: 'weekend-quiz-card', action: 'vikend-open', art: 'vikend', artHtml: tile.artHtml, title: 'Víkendový kvíz', text: tile.text, label: tile.label, dot: tile.fresh ? 'data-weekend-new' : '',
+                id: 'weekend-quiz-card', key: 'weekend-quiz', action: 'vikend-open', art: 'vikend', artHtml: tile.artHtml, badge: '2× XP', title: 'Víkendový kvíz', text: tile.text, label: tile.label, dot: tile.fresh ? 'data-weekend-new' : '',
                 attrs: `data-weekend-status="${homeState.status}"`, done: homeState.status === 'done', cta: homeState.status === 'progress' ? 'Hrát dál' : 'Hrát'
             });
         };
