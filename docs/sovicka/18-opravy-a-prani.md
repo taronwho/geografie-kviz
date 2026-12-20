@@ -19,3 +19,6 @@
   takže se vznášel. Ve scéně (hnízdo, Soví les) se obrázek posune o 17–20 % boxu dolů: nohy stojí na mechu či bidýlku, ocas leží
   přes okraj; efekty u hlavy se posunou s ním.
 - **Tipy Mudrlanta**: Péče přetažením a Stěhování prstem.
+- **Dvojité klepnutí v Sovím lese** (přání hráče 20. 12. 2026, `nest-owl` v `nest-ui.js`): profil tvora se otevře až po krátké
+  pauze (`OWL_DOUBLE_TAP`, 320 ms). Dvojité a další rychlé klepnutí profil neotevře, tvor jen poskočí a reaguje jako při hlazení
+  v hnízdě. Jedno klepnutí profil otevře jako dřív.

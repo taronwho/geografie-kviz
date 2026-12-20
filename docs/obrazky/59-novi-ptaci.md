@@ -630,3 +630,9 @@ Křídla (`-kridla`):
 Edit the attached creature image. Keep absolutely everything identical – the same toucan, pose, size, position, head, face, eye, beak, body, legs, feet, tail, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the wings: both wings slightly lifted away from the body and spread a little outward, as in the middle of a quick happy shake. The wings stay attached at the same shoulders and keep their colors and markings; the thick dark outline and the thin cream sticker border follow the new wing outline. Do not move, resize, crop or redraw anything else: the head, face, eye, beak, chest, legs, feet and tail stay exactly in place, pixel for pixel. No text, no letters, no watermark. Square image, aspect ratio 1:1, the same framing as the attached image.
 ```
 
+
+#### Opravy po hlášení hráče (20. 12. 2026)
+
+- **Oči tukana ve fázích 1–4:** zavřená oka měla kolem sebe kotouček a ve fázi 3 se oko neotevřelo. Opravené `-zavrene` vznikly přes `generate_image` z obrázku `-stastne` daného tvora: „the upward arc ^ becomes a gentle downward-curved line like a peacefully sleeping closed eye, drawn directly on the … feathers with nothing around it, no circle, no disc, no socket“. Stejný postup se od té doby používá u všech nových ptáků.
+- **Dospělý tukan v pohádkových barvách:** přebarvení černého peří (`scripts/hnizdo-barvy.py`, pravidlo `tukan` s `main` a `rim`) už nezasahuje do obrysu, takže dospělý v barvách nevypadá rozmazaně.
+- **Bílé skvrny kolem holátek tukana a plameňáka:** maska scény teď krémové mezery vyplňuje stejně u těla i u křídel (`wing_frame` v `scripts/hnizdo-art.py` používá `SCENE_CREAM_FLOOD` jako `save_scene`), znovu sestavené `-kridla-scena.webp` fází 2–5.

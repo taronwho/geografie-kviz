@@ -164,7 +164,7 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 # Druhy s hustými dlouhými bodlinami (krtník ve fázi 4 a 5, docs/OBRAZKY.md oddíl 73): krémový okraj samolepky vyplní mezery mezi
 # bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
 # i všechno krémové, co s okolím souvisí přes krémové pixely (do těla se tak nedostane: tělo od okraje dělí tmavý obrys)
-SCENE_CREAM_FLOOD = ('krtnik',)
+SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna')
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
@@ -530,7 +530,9 @@ def wing_frame(base, body, dy):
         print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
     m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face)
     layer = np.dstack([frame[..., :3], frame[..., 3] * m])
-    scene = scene_alpha(body_rgb, body[..., 3]) * (1 - m) + scene_alpha(frame_rgb, frame[..., 3]) * m
+    # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
+    cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
+    scene = scene_alpha(body_rgb, body[..., 3], cream=cream) * (1 - m) + scene_alpha(frame_rgb, frame[..., 3], cream=cream) * m
     return [save(layer, name, dy, quality=82),
             save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
 

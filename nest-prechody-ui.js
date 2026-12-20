@@ -591,7 +591,7 @@
             el.classList.add('absolute', 'inset-0');
             el.style.transform = PRE_PARK(p.W);
             p.host.appendChild(el);
-            if (place !== 'nest') fitScene(el);
+            fitScene(el);
             fitScene(el, '[data-nest-decor], [data-nest-layer], .hn-amb[data-nest-scene]');
             stripGhost(el);
             const decodes = [...el.querySelectorAll('img')].map(i => (i.decode ? i.decode().catch(() => {}) : null)).filter(Boolean);

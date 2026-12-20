@@ -710,7 +710,14 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             // hladí; proto se tu klepá přímo, ne přes tapOwl (ten by čekal na profil, který se znovu neukáže)
             const forest = [];
             for (let i = 0; i < 9; i++) { await tab.click(perch); forest.push(await petInfo(tab, perch)); }
+            // Profil se otevírá až po krátké pauze (dvojité klepnutí ho zruší, přání hráče 20. 12. 2026): počkat déle než ta pauza
+            await tab.waitForTimeout(600);
             assert.equal(await tab.$('#dialog-overlay'), null, 'rychlé klepání v lese profil znovu neotevírá');
+            // Dvojité klepnutí po delší pauze: sova poskočí, profil se neotevře
+            await tab.waitForTimeout(1700);
+            await tab.dblclick(perch);
+            await tab.waitForTimeout(600);
+            assert.equal(await tab.$('#dialog-overlay'), null, 'dvojité klepnutí v lese profil neotevírá');
             assert.ok(await tab.evaluate((perch) => document.querySelector(perch).__same === true, perch), 'les se nepřekreslil');
             assert.deepEqual(forest.map(f => f.n), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
             assert.ok(new Set(forest.map(f => f.pet)).size >= 3, `různé reakce v lese: ${forest.map(f => f.pet)}`);
