@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
     const Visuals = window.MudrlantVisuals;
     // Opakování karet (review.js) a týdenní cíle (goals.js); bez skriptu se jen nezobrazí
     const Review = window.MudrlantReview || null;
@@ -775,6 +775,14 @@
         let texts = null;
         if (item && data.question) {
             try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText) }); } catch (e) { console.error(e); }
+        }
+        // Další názvy odpovědi z úvodu článku načteného později platí jako psaná odpověď (sušenka štěstí u Koláčku štěstí)
+        const question = data.question;
+        if (unanswered && item && question && question.type === 'name' && !question.showName && !question.match && !question.textAliases) {
+            try {
+                const textAliases = textAnswerAliases(fetched, item, ctx, question.accepted || []);
+                if (textAliases.length) question.textAliases = textAliases;
+            } catch (e) { console.error(e); }
         }
         const text = texts ? texts.text : fetched;
         const extra = texts ? texts.extra || [] : [];
@@ -13507,10 +13515,11 @@
             correct = Boolean(option.correct);
         } else {
             if (!text) return;
-            correct = checkAnswer(text, data.question);
             // Přesně název jiné položky tématu (Slovinsko u Slovenska) není překlep, ale jiná odpověď
             const ctx = loadedTopics.get(data.topic);
             const item = ctx && ctx.byId.get(data.id);
+            // Položka a téma zapnou pojistky kratších tvarů a dalších názvů z textu (guláš × Gulášová polévka)
+            correct = checkAnswer(text, data.question, item ? { item, items: ctx.items } : null);
             if (correct && item) {
                 const otherId = findAnswerItem(text, item, ctx.items);
                 const other = otherId && ctx.byId.get(otherId);
@@ -14255,9 +14264,9 @@
     };
     // Psaná odpověď: stejné porovnání jako v běžné hře (překlepy, přijímané názvy); přesně název jiné položky ze sady se nepočítá
     const bossTypedCorrect = (answer, data) => {
-        let correct = checkAnswer(answer, data.question);
         const ctx = loadedTopics.get(data.topic);
         const item = ctx && ctx.byId.get(data.id);
+        let correct = checkAnswer(answer, data.question, item ? { item, items: ctx.items } : null);
         if (correct && item) {
             let ref = ctx.topic.findAnswer ? ctx.topic.findAnswer(data.question.type, answer, item, ctx) : null;
             if (!ref && data.question.type === 'name') { const id = findAnswerItem(answer, item, ctx.items); ref = id ? { topic: data.topic, id } : null; }
@@ -16960,11 +16969,11 @@
         if (!round || round.variant !== 'typed') return;
         const answer = event.target.elements.answer.value.trim();
         if (!answer || !current) return;
-        let correct = checkAnswer(answer, current.question);
         // Napsal hráč jinou položku ze sady (nebo jiný stát)? Pak k ní výsledek nabídne popis
         let answerRef = null;
         const ctx = loadedTopics.get(current.topic);
         const item = ctx && ctx.byId.get(current.id);
+        let correct = checkAnswer(answer, current.question, item ? { item, items: ctx.items } : null);
         if (item) {
             answerRef = ctx.topic.findAnswer ? ctx.topic.findAnswer(current.question.type, answer, item, ctx) : null;
             if (!answerRef && current.question.type === 'name') {

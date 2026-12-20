@@ -871,31 +871,80 @@
         const beforeChrist = /(^|\s)(pr|pred|pnl|bc)(\s|$)/.test(text) || /^-/.test(String(input).trim());
         return number === Math.abs(century) && beforeChrist === (century < 0);
     };
-    // Psaná odpověď bez obecného slova na začátku názvu: „Bitva na Bílé hoře“ uzná i „na Bílé hoře“ a „Bílé hoře“, „Hrad Karlštejn“
-    // i „Karlštejn“, „Válka o Falklandy“ i „Falklandy“. Obecné slovo je jen první slovo názvu z HEAD_WORDS, předložka za ním smí
-    // zůstat i chybět; zbytek musí mít aspoň jedno slovo o třech písmenech.
-    const HEAD_WORDS = new Set(['bitva', 'valka', 'valky', 'revoluce', 'povstani', 'obleheni', 'bombardovani', 'invaze', 'masakr', 'tazeni', 'operace', 'krize',
-        'hrad', 'zamek', 'jezero', 'reka', 'ostrov', 'ostrovy', 'poloostrov', 'pohori', 'zaliv', 'vodopad', 'vodopady', 'katedrala', 'chram', 'kostel',
-        'bazilika', 'klaster', 'palac', 'most', 'muzeum', 'pevnost', 'narodni park']);
+    // --- Psaná odpověď: kratší tvar názvu bez obecného slova druhu ---
+    // Obecné slovo druhu (bitva, hrad, jezero, polévka…) na začátku nebo na konci názvu jde vynechat: „Bitva na Bílé hoře“ uzná i „na Bílé
+    // hoře“ a „Bílé hoře“, „Hrad Karlštejn“ i „Karlštejn“, „Hořejší jezero“ i „Hořejší“, „Gulášová polévka“ i „gulášová“ a „gulášovka“.
+    // Druh je slovo z pevného seznamu (HEAD_WORDS na začátku, TAIL_WORDS na konci) nebo slovo druhu položky (item.ty: „Salát Caesar“
+    // s druhem salát uzná „Caesar“). Pevný seznam neplatí u děl a pojmů jiného druhu (film Prokletý ostrov, souhvězdí Tabulová hora).
+    // Předložka za druhem smí zůstat i chybět jen u událostí a přírody (Bitva u Lipan, Lipany), u staveb uvádí místo („Katedrála
+    // v Barceloně“: Barcelona stavbou není), proto se tam kratší tvar nedělá. Zbytek na konci musí být jedno slovo aspoň o pěti
+    // písmenech a ne obecný přívlastek (Velké, Horní, Černé, Zimní), slovo druhu musí být malým písmenem (Kráter Jezero, Thomas More ne).
+    // Pojistky proti jiné věci (shortFormBlocked) platí, když checkAnswer zná položku a téma (scope).
+    const EVENT_HEADS = ['bitva', 'valka', 'valky', 'revoluce', 'povstani', 'obleheni', 'bombardovani', 'invaze', 'masakr', 'tazeni', 'operace', 'krize'];
+    const BUILDING_HEADS = new Set(['hrad', 'zamek', 'katedrala', 'chram', 'kostel', 'bazilika', 'klaster', 'palac', 'most', 'muzeum', 'pevnost']);
+    const HEAD_WORDS = new Set([...EVENT_HEADS, ...BUILDING_HEADS, 'jezero', 'reka', 'ostrov', 'ostrovy', 'poloostrov', 'pohori', 'zaliv', 'vodopad', 'vodopady', 'narodni park']);
     const HEAD_PREPOSITIONS = new Set(['u', 'na', 'pod', 'o', 'v', 've', 'pred', 'pri', 'za', 'nad', 'mezi', 'proti', 'k', 'ke', 'od', 'do', 'z', 'ze', 'pro']);
-    // Obecné slovo na konci názvu: „Hořejší jezero“ uzná i „Hořejší“, „Lipno přehrada“ i „Lipno“. Zbytek nesmí být obecný přívlastek
-    // (Velké, Horní, Černé jezero) ani číslo.
-    const TAIL_WORDS = new Set(['jezero', 'rybnik', 'ostrov', 'moře', 'more', 'prehrada', 'nadrz', 'pohori', 'hora', 'reka', 'potok', 'vrch']);
-    const tailForm = (words) => {
-        if (words.length < 2 || !TAIL_WORDS.has(words[words.length - 1])) return null;
-        const rest = words.slice(0, -1);
-        return rest.length === 1 && rest[0].length >= 4 && !isExactToken(rest[0]) && !COMMON_NAME_WORD.test(rest[0]) ? rest[0] : null;
-    };
-    const headlessForms = (answer) => {
-        let words = normalizeAnswer(answer).split(' ').filter(Boolean);
-        const head = words.length > 2 && HEAD_WORDS.has(`${words[0]} ${words[1]}`) ? 2 : words.length > 1 && HEAD_WORDS.has(words[0]) ? 1 : 0;
-        if (!head) { const tail = tailForm(words); return tail ? [tail] : []; }
-        words = words.slice(head);
+    const TAIL_WORDS = new Set(['jezero', 'rybnik', 'ostrov', 'ostrovy', 'more', 'prehrada', 'nadrz', 'pohori', 'hora', 'reka', 'potok', 'vrch', 'poloostrov', 'zaliv',
+        'zatoka', 'pruliv', 'poust', 'udoli', 'vodopad', 'vodopady', 'jeskyne', 'sopka', 'ledovec', 'hrad', 'zamek', 'palac', 'most', 'katedrala', 'chram', 'kostel', 'bazilika',
+        'klaster', 'mesita', 'synagoga', 'vez', 'muzeum', 'divadlo', 'radnice', 'brana', 'pevnost', 'tunel', 'stadion', 'valka', 'revoluce', 'povstani', 'rise', 'kralovstvi',
+        'cisarstvi', 'vevodstvi', 'knizectvi', 'polevka', 'omacka', 'dort', 'kolac', 'susenka', 'salat', 'chleb', 'syr', 'vino', 'pivo', 'caj', 'kava']);
+    // Druh položky, u kterého slovo z pevného seznamu není druhem, ale částí jména (dílo, pořad, pojem z astronomie)
+    const NAMED_TYPES = /(?:^|\s)(?:film|filmy|seriál|pořad|román|kniha|novela|povídka|báseň|píseň|singl|album|skladba|opera|muzikál|obraz|socha|hra|videohra|komiks|souhvězdí|útvar|postava)(?:\s|$)/u;
+    // Obecné přívlastky, které samy jménem nejsou (vedle COMMON_NAME_WORD)
+    const PLAIN_ADJECTIVE = /^(?:zimn|letn|jarn|podzimn|vysok|nizk|dlouh|kratk|sirok|uzk|hlubok|obecn|verejn|vnitrn|vnejs|ustredn|stredn|hlavn)/u;
+    // Kratší tvary odvozené od přívlastku -ová u polévky a omáčky: „gulášovka“ a slovo, od kterého je přívlastek („guláš“)
+    const DERIVED_KINDS = new Set(['polevka', 'omacka']);
+    const ADJECTIVE_WORD = /(?:[ýáéí]|ův|ova|ovo|ovy|ovu|ových)$/u;
+    // Kmen slova pro jiný pád a rod (gulášová × gulášovou, Karlův × Karlova, Karlštejn × Karlštejně): bez koncovky, -ův jako -ov;
+    // přípona přívlastku zůstane (gulášová × guláš se liší)
+    const answerWordKey = (word) => String(word || '').replace(/uv$/, 'ov').replace(/(?:ymi|imi|ych|ich|eho|iho|emu|imu|ym|im|ou|em|y|a|e|i|o|u)$/, '');
+    const typeWordsOf = (item) => new Set(normalizeAnswer((item && item.ty) || '').split(' ').filter(word => word.length >= 3));
+    // Kratší tvary jednoho názvu: [{ text (normalizované), single (jedno slovo), adjective (přívlastek, Gulášová), kind: 'head' | 'tail' | 'derived' }]
+    const shortAnswerForms = (answer, item = null) => {
+        const original = stripBrackets(String(answer ?? '')).trim().split(/\s+/).filter(Boolean);
+        const words = normalizeAnswer(answer).split(' ').filter(Boolean);
+        if (words.length < 2) return [];
+        const typeWords = typeWordsOf(item);
+        // Pevný seznam jen u položek bez druhu nebo s druhem, u kterého slovo opravdu druhem je (ne film Prokletý ostrov)
+        const fixedOk = !item || !item.ty || !NAMED_TYPES.test(String(item.ty).toLocaleLowerCase('cs'));
         const forms = [];
-        if (words.length > 1 && HEAD_PREPOSITIONS.has(words[0])) { forms.push(words.join(' ')); words = words.slice(1); }
-        if (words.some(word => word.length >= 3 && !isExactToken(word))) forms.push(words.join(' '));
-        return forms.filter(form => form.replace(/ /g, '').length >= 3);
+        const add = (text, kind, adjective = false) => {
+            const value = String(text || '').trim();
+            if (value && !forms.some(form => form.text === value)) forms.push({ text: value, single: !value.includes(' '), adjective, kind });
+        };
+        // Druh na začátku: pevný seznam (i se dvěma slovy, Národní park), nebo druh položky před jménem velkým písmenem (Salát Caesar)
+        const fixedHead = !fixedOk ? 0 : words.length > 2 && HEAD_WORDS.has(`${words[0]} ${words[1]}`) ? 2 : HEAD_WORDS.has(words[0]) ? 1 : 0;
+        const typeHead = !fixedHead && typeWords.has(words[0]) && original.length > 1 && normalizeAnswer(original[0]) === words[0] && /^\p{Lu}/u.test(original[1]) ? 1 : 0;
+        if (fixedHead || typeHead) {
+            let rest = words.slice(fixedHead || typeHead);
+            if (rest.length > 1 && HEAD_PREPOSITIONS.has(rest[0])) {
+                // Předložka: u událostí a přírody zbytek jménem je (u Lipan), u staveb jen místo (v Barceloně) a u druhu položky také ne
+                if (!fixedHead || BUILDING_HEADS.has(words[0])) return forms;
+                add(rest.join(' '), 'head');
+                rest = rest.slice(1);
+            }
+            if (rest.some(word => word.length >= 3 && !isExactToken(word))) add(rest.join(' '), 'head', rest.length === 1 && ADJECTIVE_WORD.test(original[original.length - 1] || ''));
+            return forms.filter(form => form.text.replace(/ /g, '').length >= 3);
+        }
+        // Druh na konci: jedno slovo před ním (Hořejší jezero, Gulášová polévka), druh malým písmenem
+        const last = words[words.length - 1];
+        const lastOriginal = original[original.length - 1] || '';
+        const kindTail = original.length === 2 && words.length === 2 && /^\p{Ll}/u.test(lastOriginal) && ((fixedOk && TAIL_WORDS.has(last)) || typeWords.has(last));
+        if (!kindTail) return forms;
+        const [rest] = words;
+        if (rest.length < 5 || isExactToken(rest) || COMMON_NAME_WORD.test(rest) || PLAIN_ADJECTIVE.test(rest)) return forms;
+        const adjective = ADJECTIVE_WORD.test(original[0]);
+        add(rest, 'tail', adjective);
+        // Gulášová polévka: i „gulášovka“ a „guláš“ (od přívlastku -ová, -ový, -ové s kmenem aspoň o čtyřech písmenech)
+        const relational = /(?:ová|ový|ové)$/u.test(original[0]) ? rest.slice(0, -3) : '';
+        if (DERIVED_KINDS.has(last) && relational.length >= 4) {
+            add(`${relational}ovka`, 'derived');
+            add(relational, 'derived');
+        }
+        return forms;
     };
+    // Kratší tvary bez položky (Tajemná otázka: skoro správně, testy)
+    const headlessForms = (answer) => shortAnswerForms(answer).map(form => form.text);
     // Jiný pád nebo tvar stejných slov („Bílá hora“ × „Bílé hoře“, „Karel IV.“ × „Karla IV.“): slova ve stejném počtu se shodují
     // v kmeni (choiceStem, aspoň 3 písmena), čísla a římské číslice přesně
     const stemsMatch = (input, answers) => {
@@ -918,6 +967,78 @@
     // překlepem nebo pádem (Slovinsko × Slovensko, Irák × Irán)
     const rivalNames = new Set();
     const registerNames = (names) => (names || []).forEach(name => { const key = normalizeAnswer(name); if (key.length >= 3) rivalNames.add(key); });
+    // Psaná odpověď proti kratšímu tvaru: víceslovný jako celý název (překlep, jiný pád), jedno slovo s překlepem nebo v jiném pádě
+    // a rodě téhož slova (answerWordKey s kmenem aspoň o čtyřech písmenech: gulášovou, Karlštejně), ne jen podle začátku slova
+    // (Svatovítská × Svatováclavská)
+    const matchesShortForm = (input, given, form) => {
+        if (!form.single) return isAnswerMatch(input, [form.text]) || stemsMatch(input, [form.text]);
+        if (given.includes(' ')) return false;
+        if (matchesOne(given, form.text)) return true;
+        const key = answerWordKey(form.text);
+        return key.length >= 4 && answerWordKey(given) === key;
+    };
+    // Rejstřík názvů tématu pro pojistky kratších tvarů (podle pole položek, spočítá se jednou): names = normalizovaný název → názvy
+    // položek, singles = kmen jednoslovného názvu, multi = kmeny víceslovného názvu (jiný pád: Bílé hoře × Bílá hora), words = kmen
+    // každého slova názvů, forms = kratší tvary všech položek; list = názvy k porovnání s překlepem. Položka se stejným názvem jako
+    // otázka (stejná věc ve dvou okruzích) soupeřem není.
+    const scopeIndexes = new WeakMap();
+    const stemSignature = (text) => text.split(' ').map(word => (isExactToken(word) || word.length <= 2 ? word : word.length <= 4 ? word.slice(0, -1) : choiceStem(word))).join(' ');
+    const scopeIndexOf = (items) => {
+        if (scopeIndexes.has(items)) return scopeIndexes.get(items);
+        const index = { names: new Map(), singles: new Map(), multi: new Map(), words: new Map(), forms: new Map(), list: [] };
+        const put = (map, key, name) => { if (!key) return; if (!map.has(key)) map.set(key, new Set()); map.get(key).add(name); };
+        for (const item of items) {
+            const own = normalizeAnswer(item.n);
+            if (!own) continue;
+            for (const name of new Set([item.n, displayName(item.t || '')].filter(Boolean))) {
+                const text = normalizeAnswer(name);
+                if (!text) continue;
+                put(index.names, text, own);
+                index.list.push({ text, own });
+                if (text.includes(' ')) put(index.multi, stemSignature(text), own);
+                else if (text.length >= 4) put(index.singles, answerWordKey(text), own);
+                for (const word of text.split(' ')) if (word.length >= 4 && !isExactToken(word)) put(index.words, answerWordKey(word), own);
+                for (const form of shortAnswerForms(name, item)) put(index.forms, form.single ? answerWordKey(form.text) : form.text, own);
+            }
+        }
+        scopeIndexes.set(items, index);
+        return index;
+    };
+    // Pojistky kratšího tvaru a dalšího názvu z textu (scope = { item, items }: položka otázky na název a položky jejího tématu).
+    // Neuzná se: 1. název jiné položky tématu, i s překlepem nebo v jiném pádě („guláš“ u Gulášové polévky, když je v tématu Guláš),
+    // 2. přívlastek, který mají i jiné názvy tématu („kuřecí“ u Kuřecí polévky i Kuřecí nugety, „tatarská“ u Tatarské omáčky
+    // i Tatarského biftečku), 3. kratší tvar, který má i jiná položka. Další název z textu hlídá jen bod 1.
+    const shortFormBlocked = (input, given, form, scope) => {
+        if (!scope || !scope.item || !Array.isArray(scope.items)) return false;
+        const own = normalizeAnswer(scope.item.n);
+        const index = scopeIndexOf(scope.items);
+        const foreign = (names) => Boolean(names) && [...names].some(name => name !== own);
+        if (foreign(index.names.get(given))) return true;
+        if (!given.includes(' ') && given.length >= 4 && foreign(index.singles.get(answerWordKey(given)))) return true;
+        if (given.includes(' ') && foreign(index.multi.get(stemSignature(given)))) return true;
+        const compact = given.replace(/ /g, '');
+        if (index.list.some(entry => entry.own !== own && Math.abs(entry.text.length - given.length) <= 4 && entry.text.charAt(0) === compact.charAt(0) && matchesOne(given, entry.text))) return true;
+        if (form.kind === 'alias') return false;
+        if (form.single && form.adjective) return foreign(index.words.get(answerWordKey(form.text)));
+        return foreign(index.forms.get(form.single ? answerWordKey(form.text) : form.text));
+    };
+    // Další přijímané tvary otázky kromě accepted: další názvy z úvodu článku (question.textAliases, composeRound) a kratší tvary bez
+    // obecného slova druhu ze všech názvů. Druh položky (item.ty) se bere jen u otázky na název.
+    const looseAnswerForms = (question, scope = null) => {
+        const item = question.type === 'name' && scope && scope.item ? scope.item : null;
+        const accepted = question.accepted || [];
+        const aliases = (Array.isArray(question.textAliases) ? question.textAliases : []).filter(alias => typeof alias === 'string' && alias.trim());
+        const seen = new Set(accepted.map(normalizeAnswer));
+        const forms = [];
+        for (const alias of aliases) {
+            const text = normalizeAnswer(alias);
+            if (text && !seen.has(text)) { seen.add(text); forms.push({ text, raw: alias, single: !text.includes(' '), adjective: false, kind: 'alias' }); }
+        }
+        for (const answer of [...accepted, ...aliases]) {
+            for (const form of shortAnswerForms(answer, item)) if (!seen.has(form.text)) { seen.add(form.text); forms.push({ ...form, raw: form.text }); }
+        }
+        return forms;
+    };
     // Skoro správně (Tajemná otázka): špatná psaná odpověď o kousek dál, než překlepy dovolí („Sfinga“, „Sphinx“ u Sfinx).
     // Bez mezer porovná s každým přijímaným názvem: nejvýš o 1 víc úprav než tolerance (aspoň 2), méně než polovina délky.
     const isNearMiss = (input, question) => {
@@ -925,7 +1046,7 @@
         const given = normalizeAnswer(input).replace(/ /g, '');
         if (given.length < 4) return false;
         const accepted = question.accepted || [];
-        return [...accepted, ...accepted.flatMap(headlessForms)].some(answer => {
+        return [...accepted, ...looseAnswerForms(question).map(form => form.text)].some(answer => {
             const expected = normalizeAnswer(answer).replace(/ /g, '');
             if (expected.length < 4 || expected === given) return false;
             const distance = levenshtein(given, expected);
@@ -933,20 +1054,25 @@
         });
     };
     // Odpověď podle druhu otázky: match = 'century' | 'symbol' | 'formula', jinak názvy s tolerancí překlepů a jiného pádu
-    // (i bez obecného slova na začátku, headlessForms) a případně i přesné značky
-    const checkAnswer = (input, question) => {
+    // a případně i přesné značky. Navíc další názvy z textu a kratší tvary bez obecného slova druhu (looseAnswerForms); scope =
+    // { item, items } (položka otázky a položky tématu) zapne jejich pojistky proti jiné věci (shortFormBlocked)
+    const checkAnswer = (input, question, scope = null) => {
         if (question.match === 'century') return isCenturyMatch(input, question.century);
         if (question.match === 'formula') return isFormulaMatch(input, question.accepted);
         if (question.match === 'symbol') return isSymbolMatch(input, question.accepted, question.caseSensitive);
         const accepted = question.accepted || [];
-        const answers = [...accepted, ...accepted.flatMap(headlessForms)];
         if (isSymbolMatch(input, question.symbols || [], question.caseSensitive)) return true;
         const given = normalizeAnswer(input);
         if (!given) return false;
         const arabic = withArabicNumbers(input);
-        if (answers.some(answer => normalizeAnswer(answer) === given || withArabicNumbers(answer) === arabic)) return true;
+        if (accepted.some(answer => normalizeAnswer(answer) === given || withArabicNumbers(answer) === arabic)) return true;
+        const guarded = question.type === 'name' ? scope : null;
+        const forms = looseAnswerForms(question, scope);
+        const allowed = (form) => !shortFormBlocked(input, given, form, guarded);
+        if (forms.some(form => (form.text === given || withArabicNumbers(form.raw) === arabic) && allowed(form))) return true;
         if (rivalNames.has(given)) return false;
-        return isAnswerMatch(input, answers) || stemsMatch(input, answers);
+        if (isAnswerMatch(input, accepted) || stemsMatch(input, accepted)) return true;
+        return forms.some(form => (form.kind === 'alias' ? isAnswerMatch(input, [form.raw]) || stemsMatch(input, [form.raw]) : matchesShortForm(input, given, form)) && allowed(form));
     };
 
     // Náhled fotky z Wikimedia Commons přímo z upload.wikimedia.org (bez přesměrování na plné rozlišení);
@@ -1413,7 +1539,12 @@
         const listed = (index) => orIndex > 0 && index <= orIndex && segments.slice(1, index + 1).every(part => part.split(/\s+(?:nebo|či)\s+/u).every(shortWords));
         segments.forEach((segment, index) => (index === 0 || aliasMarked(segment) || nameLike(segment) || relates(segment) || PRONUNCIATION.test(segment) || listed(index) ? masked : kept).push(segment));
         const aliases = masked.flatMap(segment => unmarked(segment).split(INNER_ALIAS)).map(unmarked).filter(part => /\p{Lu}/u.test(part.replaceAll('[***]', '')));
-        return { text: `${prefix ? `${prefix} ` : ''}[***]${kept.map(part => `, ${part}`).join('')}${kept.length ? ',' : ''} ${value.slice(verb.index)}`, aliases };
+        // names = názvy z podmětu i malým písmenem pro psanou odpověď (textAnswerAliases): název, části se značkou jiného názvu
+        // (též, také, neboli, zvaný, lidově…), jména velkým písmenem a výčet „X, Y nebo Z“; ne výslovnost a ne část, která se k názvu
+        // jen vztahuje („od roku 1696 psán z Erlachu“)
+        const typedNames = segments.filter((segment, index) => (index === 0 || aliasMarked(segment) || nameLike(segment) || listed(index)) && !PRONUNCIATION.test(segment))
+            .flatMap(segment => unmarked(segment).split(INNER_ALIAS)).map(unmarked);
+        return { text: `${prefix ? `${prefix} ` : ''}[***]${kept.map(part => `, ${part}`).join('')}${kept.length ? ',' : ''} ${value.slice(verb.index)}`, aliases, names: typedNames, prefix };
     };
     // --- Shoda přísudku se zakrytým podmětem (od AGREEMENT_FROM) ---
     // Přísudek hned za zakrytým podmětem na začátku věty prozradí číslo a v minulém čase i rod odpovědi: „[***] jsou město v okrese
@@ -1564,6 +1695,71 @@
         return groups.flatMap(group => stripBrackets(group).split(/\s*[,;]\s*/)).filter(aliasMarked)
             .flatMap(part => unmarked(part).split(INNER_ALIAS)).map(name => name.replace(/^[„“”"'\s]+|[„“”"'\s]+$/g, '').replace(/\s{2,}/g, ' '))
             .filter(name => /^\p{Lu}/u.test(name) && !/\d/.test(name) && name.split(/\s+/).length <= 6);
+    };
+    // Další názvy odpovědi z úvodu článku jako přijímaná psaná odpověď (composeRound → question.textAliases): názvy ze závorky úvodní
+    // věty (polsky Wisła) a z jejího podmětu se značkou jiného názvu, i malým písmenem („Koláček štěstí, také sušenka štěstí, je…“,
+    // „Sulfan čili sirovodík“, „Hřib žlutomasý neboli babka“). Jen když je článek o položce samé (název článku i podmět úvodní věty
+    // odpovídají názvu: ne „Dánská vlajka“ u Dánska, ne povídka Proměna u Řehoře Samsy). Ne zlomek výčtu (samotný přívlastek „perský“
+    // z „krokodýl íránský nebo perský“), ne samotné křestní jméno nebo přezdívka víceslovného jména (Josip, Chromý), ne zkratka titulu
+    // (CBE), ne „špatně přeloženo“, ne cizí písmo, ne údaj s číslem, ne delší než šest slov a ne název jiné položky tématu.
+    const MAX_TEXT_ALIASES = 8;
+    const ALIAS_LEADING = /^(?:(?:ne)?přechýleně|jako|jen|též|také|zkráceně|lidově|nyní|dnes)\s+/iu;
+    const ALIAS_WRONG = /^(?:špatně|chybně|nesprávně|mylně|nepřesně)\s/iu;
+    const ALIAS_CUT = /\s+(?:rozen[áý]|roz\.|z\s+rodu|z\s+dynastie)\s.*$/u;
+    const ALIAS_FOREIGN_SCRIPT = /[^\p{Script=Latin}\p{M}\s\d'’.\-&]/u;
+    const nameWordMatches = (word, other) => word === other || typoDistance(word, other) <= wordTolerance(word)
+        || (word.length >= 5 && other.length >= 5 && choiceStem(word) === choiceStem(other));
+    // Každé delší slovo názvu b je i v textu a (Christopher Lee v „Sir Christopher Frank Carandini Lee“, Marie v „Maria Salomea“)
+    const coversName = (a, b) => {
+        const words = normalizeAnswer(stripBrackets(String(a || ''))).split(' ').filter(Boolean);
+        const own = normalizeAnswer(stripBrackets(String(b || ''))).split(' ').filter(word => word.length >= 3 || isExactToken(word));
+        return own.length > 0 && own.every(word => words.some(other => isExactToken(word) ? word === other : nameWordMatches(word, other)));
+    };
+    // Podmět úvodní věty je položka (smí mít slova navíc, celé jméno osoby), název článku je přímo název položky (Dánská vlajka u Dánska ne)
+    const subjectIsName = (subjectName, names) => String(subjectName || '').includes('[***]') || names.some(name => coversName(subjectName, name));
+    const articleIsName = (article, names) => names.some(name => coversName(article, name) && coversName(name, article));
+    const textAnswerAliases = (fetched, item, ctx, accepted = []) => {
+        if (!fetched || fetched.fallback || !item || !ctx || !ctx.topic) return [];
+        const topicAliases = ctx.topic.nameAliases ? ctx.topic.nameAliases(item, ctx) : [];
+        const names = answerNamesOf({ type: 'name' }, item, topicAliases);
+        const ownNames = [item.n, ...topicAliases].filter(Boolean);
+        const article = stripBrackets(String(item.w || item.t || '')).replace(/#.*$/, '').replace(/_/g, ' ').trim();
+        if (article && !articleIsName(article, ownNames)) return [];
+        const parenthesised = Array.isArray(fetched.aliases) ? fetched.aliases : [];
+        const extra = genericWordsOf(ctx);
+        const subject = leadSubject(fetched.description, [...names, ...parenthesised], { isGeneric: (word) => isGenericWord(word, extra), label: item.n });
+        // Podmět s druhem na začátku („Vlajka Skotska, známá též jako Ondřejský kříž“): další názvy patří vlajce, ne položce
+        if (!subject || subject.prefix || !subject.names.length || !subjectIsName(subject.names[0], ownNames)) return [];
+        const own = normalizeAnswer(item.n);
+        const ownWords = new Set(names.flatMap(name => normalizeAnswer(stripBrackets(String(name || ''))).split(' ')).filter(Boolean));
+        const multiword = stripBrackets(String(item.n || '')).trim().split(/\s+/).length >= 2;
+        const splitAnd = !names.some(name => /\sa\s/u.test(String(name || '')));
+        const taken = new Set([...names, ...accepted].map(normalizeAnswer));
+        const index = Array.isArray(ctx.items) ? scopeIndexOf(ctx.items) : null;
+        const foreign = (text) => Boolean(index) && (([...(index.names.get(text) || [])].some(name => name !== own))
+            || index.list.some(entry => entry.own !== own && Math.abs(entry.text.length - text.length) <= 4 && matchesOne(text, entry.text)));
+        const separators = splitAnd ? /\s+(?:anebo|nebo|či|a\s+původně|původně|dříve|a)\s+/u : /\s+(?:anebo|nebo|či|a\s+původně|původně|dříve)\s+/u;
+        const result = [];
+        for (const part of [...parenthesised, ...subject.names.slice(1)].flatMap(value => String(value || '').split(separators))) {
+            if (ALIAS_WRONG.test(part.trim())) continue;
+            let alias = part.replace(/^[„“”"'\s]+|[„“”"'\s,]+$/gu, '').replace(ALIAS_CUT, '');
+            while (ALIAS_LEADING.test(alias)) alias = alias.replace(ALIAS_LEADING, '');
+            // Zkratky titulů na konci (Sir Brian Harold May CBE), římské číslice zůstanou (Leo XIV)
+            const tokens = alias.replace(/\s{2,}/g, ' ').trim().split(' ');
+            while (tokens.length > 1 && /^[A-Z][A-Za-z]*[A-Z]$/.test(tokens[tokens.length - 1]) && !/^[IVXLCDM]+$/.test(tokens[tokens.length - 1])) tokens.pop();
+            alias = tokens.join(' ');
+            const text = normalizeAnswer(alias);
+            const words = alias.split(/\s+/);
+            if (!text || text.replace(/ /g, '').length < 3 || alias.includes('[***]') || /\d/.test(alias) || /[„“”"()[\]]/u.test(alias)
+                || ALIAS_FOREIGN_SCRIPT.test(alias) || words.length > 6 || taken.has(text)) continue;
+            if (words.length === 1 && (/^\p{Ll}\p{L}*[ýáéí]$/u.test(alias) || /\p{Lu}.*\p{Lu}/u.test(alias) || (multiword && /^\p{Lu}/u.test(alias))
+                || [...ownWords].some(word => nameWordMatches(text, word)))) continue;
+            if (foreign(text)) continue;
+            taken.add(text);
+            result.push(alias);
+            if (result.length >= MAX_TEXT_ALIASES) break;
+        }
+        return result;
     };
     // Slova další podoby názvu, která nemá žádná nesprávná možnost (Miejski, INEA): obecná slova (Stadion) a slova jiných možností
     // (Městský u dvou městských stadionů) ne
@@ -4352,6 +4548,11 @@
             if (article) plan = { ...plan, definitionOnly: true };
             else ambiguous = true;
         }
+        // Další názvy odpovědi z úvodu článku platí jako psaná odpověď (textAnswerAliases; jen otázka na název, kterou hráč nevidí)
+        if (question.type === 'name' && !question.showName && !question.match) {
+            const textAliases = textAnswerAliases(fetched, item, ctx, question.accepted || []);
+            if (textAliases.length) question = { ...question, textAliases };
+        }
         // looseText = text načtený později (retextRound) smí zakrývat přívlastek nesprávné možnosti jen ve spojení (od SCANT_TEXT_FROM)
         return { question, special: isSpecial, texts, plan, typeLabel: typeLabelOf(), conflict, ambiguous, swapped, swaps: swapList, converted, leadPhoto, rescue,
             looseText: !legacyScant && !fixed };
@@ -4410,6 +4611,7 @@
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
         composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
         setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isNearMiss, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
+        shortAnswerForms, headlessForms, looseAnswerForms, textAnswerAliases, answerWordKey,
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,
         distanceKm, nearness, STATE_STEPS, sharesGroup, eraNearness, personSimilarity, rankBySimilarity, takeDistinct, isNamePart, nameStems, sameNameStem,
         buildItemChoices, buildCountryChoices, sameArticle, namedIn, choiceConflict, replaceConflicts, findAnswerItem, findAnswerCountry, updateMistakes, nameAnswers, countryAnswers,
