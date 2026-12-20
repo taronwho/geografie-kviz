@@ -501,6 +501,26 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
         });
     }
 
+    // Archiv denních her (dnes-archiv-ui.js): kalendář, vybraný den a témata Dnešních otázek bez překryvů, s kontrastem a bez posouvání
+    for (const scheme of ['light', 'dark']) {
+        await t.test(`archiv denních her (360×640, ${scheme})`, async () => {
+            const { context, tab, problems } = await open(scheme, { now: '2026-12-23T10:00:00' });
+            await nav.go(tab, 'dnes');
+            await tab.click('#dnes-all');
+            await tab.click('[data-all-archiv]');
+            await tab.waitForSelector('[data-archiv-cal="vse"]');
+            await check(tab, 'archiv: kalendář', scheme);
+            await tab.click('[data-archiv-day="2026-12-21"]');
+            await tab.waitForSelector('[data-archiv-pick="2026-12-21"]');
+            await check(tab, 'archiv: vybraný den', scheme);
+            await tab.click('[data-archiv-play="daily"]');
+            await tab.waitForSelector('[data-archiv-topics="2026-12-21"]');
+            await check(tab, 'archiv: témata Dnešních otázek', scheme);
+            assert.deepEqual(problems, [], 'bez chyb v konzoli a bez porušení CSP');
+            await context.close();
+        });
+    }
+
     // Obrazové nápovědy v nejmenším panelu otázky (7 rem na 360×640) i ve větším: popisky uvnitř plochy, popisky stupnice
     // se nepřekrývají a čárky je nepřeškrtnou, periodická tabulka plochu využije
     await t.test('časová osa, stupnice a periodická tabulka v malém panelu', async () => {
