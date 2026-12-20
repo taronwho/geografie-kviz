@@ -109,8 +109,9 @@
         // Tlačítko akce: všechna stejně široká i vysoká jako na ostatních záložkách (96 × 40 px, na nízkém displeji 36 px, app.js CTA_SLOT),
         // plný trojúhelníček vlevo, popisek na střed. Řádek je o 8 px vyšší než tlačítko (48 px, na nízkém displeji 46 px)
         const ctaHtml = (label, hot) => `<span data-cta class="${hot ? ctx.CTA_BRAND : ctx.CTA_SOFT}"><i data-lucide="play" class="h-4 w-4 shrink-0 fill-current"></i><span data-cta-label class="min-w-0 flex-1 text-center">${esc(label)}</span></span>`;
+        const dotHtml = (item) => (item.dot ? `<span aria-hidden="true" ${item.dot} class="${item.dotShown ? 'absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold-500 ring-2 ring-white dark:ring-slate-800' : 'hidden'}"></span>` : '');
         const rowHtml = (item, hot) => {
-            const dot = item.dot ? `<span aria-hidden="true" ${item.dot} class="${item.dotShown ? 'absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold-500 ring-2 ring-white dark:ring-slate-800' : 'hidden'}"></span>` : '';
+            const dot = dotHtml(item);
             return `
                 <button type="button" id="${item.id}" data-action="${item.action}" data-game="${esc(item.key)}" data-special-tile data-done="0"${hot ? ' data-hot' : ''} ${item.attrs || ''} aria-label="${esc(item.label || `${item.title}: ${item.text}`)}" class="${ROW} ${hot ? ROW_HOT : ROW_CALM}">
                     <span class="relative flex shrink-0">${artOf(item, 'h-9 w-9')}${dot}</span>
@@ -125,7 +126,8 @@
         };
 
         // --- Dlaždice (Hry dne na stránce, všechny hry v okně): obrázek, název, krátký stav, šipka nebo fajfka, štítek v rohu ---
-        // V okně má dlaždice bez krátkého stavu (short) jen první část stavu („Nápověda 4/8 · další v 13:00“ → „Nápověda 4/8“), ať se vejde
+        // V okně má nedohraná dlaždice bez krátkého stavu (short) jen první část stavu („Nápověda 4/8 · další v 13:00“ → „Nápověda 4/8“), ať se vejde;
+        // dohraná ukáže celý výsledek („3 body · 2.“). dot = značka „dnes ještě nehráno“ jako u řádku (zlatá tečka jen s dotShown)
         const TILE = 'relative flex min-w-0 items-center gap-2 rounded-[0.875rem] pl-1.5 pr-2 text-left transition-transform active:scale-[0.98] max-[379px]:gap-1.5';
         const tileHtml = (item, { sheet = false, hot = false } = {}) => {
             const done = Boolean(item.done);
@@ -135,10 +137,10 @@
                 : '<span aria-hidden="true" class="flex shrink-0 text-brand-700 dark:text-cream"><i data-lucide="chevron-right" class="h-4 w-4"></i></span>';
             return `
                 <button type="button" ${sheet ? '' : `id="${item.id}" `}data-action="${item.action}" data-game="${esc(item.key)}" ${sheet ? 'data-all-tile' : 'data-special-tile data-hry-tile'} data-done="${done ? 1 : 0}"${hot ? ' data-hot' : ''} ${item.attrs || ''} aria-label="${esc(label)}" class="${TILE} ${sheet ? 'min-h-[2.5rem] py-1' : 'h-[2.625rem]'} ${hot ? ROW_HOT : ROW_CALM}">
-                    <span class="relative flex shrink-0${done ? ' opacity-45' : ''}">${artOf(item, 'h-8 w-8')}</span>
+                    <span class="relative flex shrink-0"><span class="flex${done ? ' opacity-45' : ''}">${artOf(item, 'h-8 w-8')}</span>${sheet ? '' : dotHtml(item)}</span>
                     <span class="min-w-0 flex-1${done ? ' opacity-70' : ''}">
                         <span class="block wrap-anywhere text-[13px] font-extrabold leading-tight text-slate-800 max-[379px]:text-[12.5px] dark:text-slate-100">${esc(item.half || item.title)}</span>
-                        <span data-special-text class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(item.short || (sheet ? String(item.text || '').split(' · ')[0] : item.text))}</span>
+                        <span data-special-text class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(sheet ? (done ? item.text : item.short || String(item.text || '').split(' · ')[0]) : item.short || item.text)}</span>
                     </span>
                     ${mark}
                     ${item.badge && !done ? `<span class="${BADGE} right-2">${esc(item.badge)}</span>` : ''}

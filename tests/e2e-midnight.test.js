@@ -190,12 +190,18 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         await play(tab, 12);
         if ((await tab.getAttribute('[data-mode-result]', 'data-midnight-pass')) === '1') assert.match(await tab.textContent('[data-midnight-verdict]'), /už letos máš/);
         assert.equal(Object.values((await storage(tab, 'mudrlant.hnizdo')).c).filter(c => c.eg.s === 'novorocni').length, 1);
-        // Karta na Dnes: hotovo; v Hnízdě Novoroční vejce s vlastním obrázkem
+        // Na Dnes je výzva hotová: ze stránky zmizí, v okně Všechny hry má fajfku; v Hnízdě Novoroční vejce s vlastním obrázkem
         await tab.click('[data-action="mode-home"]');
         await nav.waitForHome(tab);
         await nav.go(tab, 'dnes');
-        assert.equal(await tab.getAttribute('#midnight-card', 'data-midnight-status'), 'done');
+        await tab.waitForSelector('#dnes-all[data-done-games~="midnight"]');
+        assert.equal(await tab.locator('#midnight-card').count(), 0, 'dohraná výzva na stránce není');
+        const done = await nav.dnesSheetTile(tab, 'midnight');
+        assert.equal(await done.getAttribute('data-midnight-status'), 'done');
+        assert.equal(await done.locator('[data-cta-done]').count(), 1, 'fajfka');
         await shot(tab, 'pulnoc-karta-hotovo-390');
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-super-egg="novorocni"] img');
         assert.match(await tab.$eval('[data-super-egg="novorocni"] img', el => el.getAttribute('src')), /vejce-novorocni\.webp/);

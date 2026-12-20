@@ -72,6 +72,15 @@ const dnesGame = async (tab, game) => {
     await tab.waitForSelector('#dnes-all-sheet');
     await tab.click(`#dnes-all-sheet [data-all-tile][data-game="${game}"]`);
 };
+// Dlaždice hry v okně Všechny hry na záložce Dnes (i dohraná, která na stránce už není); okno zůstane otevřené (zavře ho Esc)
+const dnesSheetTile = async (tab, game) => {
+    if (!(await tab.$('#dnes-all-sheet'))) {
+        await go(tab, 'dnes');
+        await tab.click('#dnes-all');
+        await tab.waitForSelector('#dnes-all-sheet');
+    }
+    return tab.locator(`#dnes-all-sheet [data-all-tile][data-game="${game}"]`);
+};
 // Dnešní otázka tématu: hra dne Dnešní otázky na záložce Dnes otevře okno s tématy (bez tématu první téma v okně)
 const daily = async (tab, topic = '') => {
     if (!(await tab.$('#daily-sheet'))) await dnesGame(tab, 'daily');
@@ -107,4 +116,4 @@ const learn = async (tab) => {
     await tab.click('[data-action="open-learn"]');
 };
 
-module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, daily, dailySheet, topic, mix, learn };
+module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn };
