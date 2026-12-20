@@ -203,7 +203,8 @@ def body_weight(rgb, rule, thick_ok=None, y=None):
             yy = y if y is not None else np.repeat((np.arange(rgb.shape[0], dtype=np.float32) / rgb.shape[0])[:, None], rgb.shape[1], axis=1)
             w = w * (1 - smooth(yy, y0 - 0.03, y0 + 0.03) * hue_weight(h, ranges) * smooth(C, 0.05, 0.08))
     elif rule.get('neutral'):
-        w = (1 - smooth(C, rule['cmax'] * 0.7, rule['cmax'] * 1.3)) * smooth(L, rule['lmin'] - 0.03, rule['lmin'] + 0.03) * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
+        w = (1 - smooth(C, rule['cmax'] * 0.7, rule['cmax'] * 1.3)) * smooth(L, rule['lmin'] - 0.03, rule['lmin'] + 0.03)
+        if not (rule.get('rim') and thick_ok is not None): w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
         if thick_ok is not None: w = w * thick_ok
     else:
         w = hue_weight(h, rule['hue']) * smooth(C, rule['cmin'] * 0.6, rule['cmin'] * 1.4)
@@ -237,9 +238,16 @@ def thick_mask(rgb, rule, inside, main=None):
     """Tlusté tmavé plochy (záda tučňáka, peří pštrosa), ne tenký obrys: otevření tmavé masky kruhem o poloměru thick.
     rule 'rim': maska se místo rozšíření o bod o bod zúží, takže tmavý obrys zůstane celý původní (bez střapatého okraje)."""
     opened = thick_open(rgb, rule, inside)
-    if rule.get('rim'): grown = cv2.erode(opened, np.ones((3, 3), np.uint8))
-    else: grown = cv2.dilate(opened, np.ones((3, 3), np.uint8))
-    out = cv2.GaussianBlur(grown.astype(np.float32), (0, 0), 1.2)
+    if rule.get('rim'):
+        # Malé díry (odlesk na křídle) se zalepí, jinak by zůstaly šedé skvrny, a okraj se zúží o dva body, aby obrys zůstal celý původní
+        n, cc, st, _ = cv2.connectedComponentsWithStats(1 - opened, connectivity=4)
+        small = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] < 700]
+        filled = np.maximum(opened, np.isin(cc, small).astype(np.uint8))
+        grown = cv2.erode(filled, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+        out = cv2.GaussianBlur(grown.astype(np.float32), (0, 0), 1.6)
+    else:
+        grown = cv2.dilate(opened, np.ones((3, 3), np.uint8))
+        out = cv2.GaussianBlur(grown.astype(np.float32), (0, 0), 1.2)
     return out * main if main is not None else out
 
 
