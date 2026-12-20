@@ -164,7 +164,8 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 # Druhy s hustými dlouhými bodlinami (krtník ve fázi 4 a 5, docs/OBRAZKY.md oddíl 73): krémový okraj samolepky vyplní mezery mezi
 # bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
 # i všechno krémové, co s okolím souvisí přes krémové pixely (do těla se tak nedostane: tělo od okraje dělí tmavý obrys)
-SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna')
+SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
+                     'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara')
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka

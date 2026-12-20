@@ -109,7 +109,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
-    assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'jesterka', 'krtnik', 'naga', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
+    assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'jesterka', 'kivi', 'krtnik', 'naga', 'ptakopysk', 'raptor', 'robot', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
@@ -288,9 +288,9 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // celkem asi 20,6 MiB. Do mezipaměti se při instalaci neukládá, hráč stahuje jen obrázky svého tvora; menší WebP by zhoršily těla tvorů.
     // 23 MiB: od 14. 12. 2026 prázdná místa a šest etap stavby pro lípu i skálu (oddíl 71, asi 0,85 MiB), celkem asi 22,1 MiB
     // Krtník (oddíl 73, 19. 12. 2026, bez křídel) přidal asi 0,4 MiB, celkem asi 22,5 MiB.
-    // 25 MiB: od 19. 12. 2026 (rozhodnutí správce) i pro tukana a plameňáka (20. 12. 2026 +0,56 MiB, celkem asi 24 MiB) a další tvory. Strop hlídá jen velikost složky
-    // na webu, hráč stahuje jen obrázky svého tvora a při instalaci se složka neukládá; silnější komprese by zhoršila těla tvorů.
-    assert.ok(total < 25 * 1024 * 1024, `celkem ${total} B`);
+    // 29 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara; celkem asi 27,2 MB).
+    // Strop hlídá jen velikost složky na webu, hráč stahuje jen obrázky svého tvora a při instalaci se složka neukládá.
+    assert.ok(total < 29 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
