@@ -326,7 +326,7 @@ test('sezóna: pruh, odhalení odměn, cesta, Sezónní truhla, dovybrání a od
         let { context, tab, problems } = await open({ seed, now: '2026-12-03T10:00:00Z' });
         const strip = tab.locator('[data-season-ready]');
         await strip.waitFor();
-        assert.match(await strip.textContent(), /Sezóna Listopad: 12 odměn jen do 7\. 12\./);
+        assert.match(await strip.getAttribute('aria-label'), /Sezóna Listopad: 12 odměn jen do 7\. 12\./);
         await shot(tab, 'sezona-minula-uvod');
         await strip.click();
         await tab.waitForSelector('#season-overlay [data-season-go]');
