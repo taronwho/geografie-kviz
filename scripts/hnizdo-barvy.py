@@ -144,6 +144,15 @@ SPECIES = {
     # Legendární Nága (docs/OBRAZKY.md oddíl 77): tyrkysovo-smaragdové šupiny a kobří límec se přebarví přes hue;
     # zlatá korunka, krémové bříško, korálové drahokamy a tmavý obrys zůstanou.
     'naga': {'hue': [(135, 225)], 'cmin': 0.05, 'lmin': 0.22, 'iris': (0.1, 0.55)},
+    # 4 noví legendární tvorové (20. 12. 2026, schéma 88):
+    # - salamandra: obsidiánové tělo (neutral + main + rim) proti žhavým zlatým skvrnám
+    'salamandra': {'neutral': True, 'lmin': 0.0, 'lmax': 0.38, 'cmax': 0.08, 'thick': 3, 'main': True, 'rim': True, 'iris': (0.1, 0.55)},
+    # - kokatrice: zlatohnědé peří i smaragdový hadí ocas se přebarví přes hue; karmínový hřeben a obrys zůstanou
+    'kokatrice': {'hue': [(15, 70), (120, 195)], 'cmin': 0.08, 'lmin': 0.25, 'iris': (0.1, 0.55)},
+    # - wyverna: safírovo-tyrkysové šupiny přes hue; krémové bříško, zlaté rohy a obrys zůstanou
+    'wyverna': {'hue': [(165, 255)], 'cmin': 0.06, 'lmin': 0.20, 'iris': (0.1, 0.55)},
+    # - amfisbaena: nefritovo-smaragdové šupiny přes hue (stejně jako Nága); perlové bříško a zlaté prvky zůstanou
+    'amfisbaena': {'hue': [(130, 215)], 'cmin': 0.06, 'lmin': 0.24, 'iris': (0.1, 0.55)},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
     #  - kos: jen černé peří jako tukan (neutral, main, rim); žlutooranžový zobák a kroužek kolem oka zůstanou
