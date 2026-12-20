@@ -81,7 +81,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Lindworm** *(severské a německé legendy)* — dlouhý hadí drak se dvěma packami
 - [ ] **Hydra** *(řecké báje)* — roztomilá verze třeba jako maličký tříhlavý dráček
 - [ ] **Mytologický bazilišek** *(středověký bestiář)* — korunka, z kohoutího vejce vyseděného ropuchou
-- [ ] **Nága** *(Indie / jihovýchodní Asie)* — pestrobarevný had s korunkou či chocholkou
+- [x] **Nága** *(Indie / jihovýchodní Asie)* — pestrobarevný had s korunkou či chocholkou *(přidáno 19. 12. 2026, oddíl 60)*
 - [ ] **Amfisbaena** *(antický bestiář)* — malý dvouhlavý ještěr / had
 
 ### 7. Pohádky, středověké bestiáře, klasika a vlastní nápady (5)

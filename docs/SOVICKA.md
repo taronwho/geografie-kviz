@@ -68,3 +68,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [57. Vzácný tvor ještěrka obecná (19. 12. 2026, schéma 79)](sovicka/57-jesterka.md)
 - [58. Plánovaní tvorové k postupnému přidávání — public domain a příroda (19. 12. 2026)](sovicka/58-planovani-tvorove.md)
 - [59. Super vzácný tvor beruška / slunéčko sedmitečné a Jantarové vejce (19. 12. 2026, schéma 80)](sovicka/59-beruska.md)
+- [60. Legendární tvor Nága a Nefritové vejce (19. 12. 2026, schéma 81)](sovicka/60-naga.md)

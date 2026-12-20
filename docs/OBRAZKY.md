@@ -83,3 +83,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [74. Hnízdo – vzácný tvor chameleon pardálí a barva podle nálady (č. 2109–2133)](obrazky/74-chameleon.md)
 - [75. Hnízdo – vzácný tvor ještěrka obecná přes Gemini Batch API (č. 2134–2158)](obrazky/75-jesterka.md)
 - [76. Hnízdo – super vzácný tvor beruška a Jantarové vejce (č. 2159–2184)](obrazky/76-beruska.md)
+- [77. Hnízdo – legendární tvor Nága a Nefritové vejce (č. 2187–2213)](obrazky/77-naga.md)
