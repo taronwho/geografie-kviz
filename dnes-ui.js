@@ -102,7 +102,7 @@
         };
 
         // --- Soutěž dne: celý řádek s obrázkem, názvem, stavem a tlačítkem; první je zvýrazněný ---
-        const ROW = 'relative flex h-12 w-full min-w-0 shrink-0 items-center gap-2.5 rounded-2xl px-2 text-left transition-transform active:scale-[0.985] short:h-[2.875rem] max-[379px]:gap-2';
+        const ROW = 'relative flex h-12 w-full min-w-0 shrink-0 items-center gap-2.5 rounded-2xl pl-2 pr-3 text-left transition-transform active:scale-[0.985] short:h-[2.875rem] max-[379px]:gap-2 max-[379px]:pr-2';
         const ROW_CALM = 'bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/70';
         const ROW_HOT = 'bg-gradient-to-r from-brand-100 to-white shadow-sm ring-2 ring-brand-500 dark:from-brand-900/60 dark:to-slate-800/80 dark:ring-brand-400';
         const BADGE = 'pointer-events-none absolute -top-1.5 whitespace-nowrap rounded-md bg-gold-400 px-1.5 py-px text-[9.5px] font-black leading-tight text-brand-950 shadow-sm';

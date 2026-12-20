@@ -1026,13 +1026,15 @@ test('stránka se neposouvá: obrazovky a okna ve světlém i tmavém režimu', 
                 await tab.waitForTimeout(800);
                 await closeOverlays(tab);
                 await tabScenes(tab, key);
-                // Záložka Dnes: řádek Truhla čeká a dnešní výzvy; Soupeři: to nejnaléhavější a „+N další“; lišta má odznak u Soupeřů
+                // Záložka Dnes: Soutěž dne, Hry dne, řádek Všechny hry a čip Truhla (nebo +N); Soupeři: to nejnaléhavější a „+N další“; lišta má odznak u Soupeřů
                 await nav.go(tab, 'dnes');
-                assert.equal(await tab.locator('#home-specials [data-special-tile]').count(), 6, 'šest dnešních výzev (s Řazením a Skládačkou dne)');
+                await tab.waitForSelector('#dnes-all');
+                assert.ok(await tab.locator('#home-specials > [data-special-tile]:visible').count() >= 1, 'aspoň jeden řádek Soutěže dne');
                 assert.equal(await tab.locator('#home-specials [data-special-tile][data-hot]').count(), 1, 'jeden zvýrazněný řádek');
-                assert.equal(await tab.locator('#chest-row[data-chest-ready]').count(), 1, 'Truhla čeká');
+                assert.ok(await tab.locator('#dnes-extras #chest-row[data-chest-ready], #dnes-extras [data-reward-more]').count() >= 1, 'Truhla čeká (čip, nebo +N)');
                 assert.ok(Number(await tab.textContent('#app-nav [data-nav="souperi"] [data-nav-badge]')) >= 2, 'odznak s počtem čekajících u Soupeřů');
-                await scene(tab, 'Dnešní otázky', key, async () => { await tab.click('[data-action="daily-sheet"]'); await tab.waitForSelector('#daily-sheet [data-action="daily"]'); });
+                await scene(tab, 'Všechny hry dne', key, async () => { await tab.click('#dnes-all'); await tab.waitForSelector('#dnes-all-sheet [data-all-tile]'); });
+                await scene(tab, 'Dnešní otázky', key, async () => { await nav.dnesGame(tab, 'daily'); await tab.waitForSelector('#daily-sheet [data-action="daily"]'); });
                 await scene(tab, 'Čeká na tebe', key, async () => { await nav.go(tab, 'souperi'); await tab.click('[data-action="waiting-all"]'); await tab.waitForSelector('#waiting-list'); });
                 await scene(tab, 'Přátelé', key, async () => { await nav.go(tab, 'souperi'); await tab.click('[data-friends-add]'); await tab.waitForSelector('#friends-list'); }, size.height < 700 ? ['dialog'] : []);
                 await scene(tab, 'Účet', key, async () => { await nav.go(tab, 'ja'); await tab.click('#ja-rows [data-ja="account"]'); await tab.waitForSelector('#account-dialog'); });
@@ -1121,10 +1123,10 @@ test('stránka se neposouvá: obrazovky a okna ve světlém i tmavém režimu', 
             }
         });
     }
-    // Záložka Dnes se vším najednou: Truhla čeká, Zlatá truhla, odměna Sezóny, včerejší Tajemná otázka a tematický víkend. Příležitostné
-    // pruhy se ukážou celé, jen když se vejdou; jinak z nich zbydou čipy v jedné řadě. Posouvat se nesmí nikdy a nic nesmí zmizet:
-    // když nestačí ani to, z řádku Minihry dne (Řazení dne) zbude čip v nadpisu Dnešních výzev.
-    await t.test('záložka Dnes s příležitostnými pruhy: celé pruhy, nebo čipy, nikdy posouvání', async () => {
+    // Záložka Dnes se vším najednou: Truhla čeká, Zlatá truhla, odměna Sezóny, včerejší Tajemná otázka a tematický víkend. Odměny jsou čipy
+    // v banneru Hnízda (bez Hnízda v řadě dole); co se nevejde, je za čipem +N v okně Co dnes čeká. Posouvat se nesmí nikdy a nic nesmí zmizet:
+    // řádky Soutěže dne a dlaždice her, které se nevejdou, zůstávají v okně Všechny hry.
+    await t.test('záložka Dnes se všemi odměnami: čipy a okno Co dnes čeká, nikdy posouvání', async () => {
         const Weekend = require('../weekend.js');
         // Nejbližší sobota po TODAY, na kterou připadá tematický víkend
         let day = new Date(`${TODAY}T11:00:00Z`);
@@ -1132,34 +1134,51 @@ test('stránka se neposouvá: obrazovky a okna ve světlém i tmavém režimu', 
         const iso = day.toISOString().slice(0, 10);
         const yesterday = new Date(day.getTime() - 86400000).toISOString().slice(0, 10);
         const storage = { 'mudrlant.mystery': JSON.stringify({ v: 1, days: { [yesterday]: { topic: 'zemepis', q: 'Q213', name: 'Matterhorn', tips: [] } } }) };
+        const REWARDS = ['chest-open', 'gold-chest', 'mystery-reveal', 'season-claim'];
         for (const size of [...SIZES, { width: 320, height: 568 }, { width: 412, height: 915 }]) {
             const key = `${size.width}×${size.height}`;
             const { context, tab, log } = await setup(browser, { viewport: size, storage, now: day.toISOString(), start: '' });
             await tab.waitForSelector('#dnes-extras');
             await tab.waitForTimeout(500);
             await closeOverlays(tab);
-            await measure(tab, 'Dnes se všemi pruhy', key, [], true);
+            await measure(tab, 'Dnes se všemi odměnami', key, [], true);
             const state = await tab.evaluate(() => {
                 const shown = (el) => Boolean(el) && el.getBoundingClientRect().height > 0;
-                // V dokumentu je jen jedna podoba (data-mode), druhá čeká v <template>
-                const extras = document.getElementById('dnes-extras');
-                const actions = (root) => [...root.querySelectorAll('[data-action]')].map(el => el.dataset.action).filter(name => name !== 'mystery-dismiss' && name !== 'chronicle-dismiss').sort();
-                const live = extras.querySelector(':scope > [data-live]');
-                return { mode: extras.dataset.mode, shown: shown(live), live: actions(live), stored: actions(extras.querySelector(':scope > template').content), chest: shown(document.getElementById('chest-row')),
-                    minis: [shown(document.querySelector('[data-minis-row]')), shown(document.querySelector('[data-minis-pills]'))],
-                    twice: [...document.querySelectorAll('#app-content [data-action]')].map(el => el.dataset.action).filter((name, index, all) => ['gold-chest', 'mystery-reveal', 'season-claim', 'weekend-play'].includes(name) && all.indexOf(name) !== index) };
+                const actions = (selector) => [...document.querySelectorAll(selector)].filter(shown).map(el => el.dataset.action);
+                return {
+                    chips: actions('#dnes-extras [data-reward-chip]'), more: actions('#dnes-extras [data-reward-more]').length,
+                    specials: actions('#home-specials > [data-special-tile]'), all: shown(document.getElementById('dnes-all')),
+                    over: [...document.querySelectorAll('#dnes-extras, #dnes-banner')].map(el => el.scrollWidth - el.clientWidth).filter(gap => gap > 0),
+                    twice: actions('#app-content [data-action]').filter((name, index, all) => ['gold-chest', 'mystery-reveal', 'season-claim', 'weekend-play', 'chest-open'].includes(name) && all.indexOf(name) !== index)
+                };
             });
-            assert.equal(state.chest, true, `${key}: řádek Truhla čeká je vidět vždy`);
-            // Řazení dne (Minihry dne): celý řádek, nebo (když se nevejde) čip v nadpisu Dnešních výzev – vždy právě jedno
-            assert.equal(state.minis.filter(Boolean).length, 1, `${key}: Minihry dne jako řádek, nebo čip (${state.minis})`);
-            assert.equal(state.shown, true, `${key}: pruhy nebo čipy jsou vidět`);
-            assert.deepEqual(state.stored, state.live, `${key}: čipy vedou na stejná místa jako pruhy`);
+            assert.equal(state.all, true, `${key}: řádek Všechny hry je vidět vždy`);
+            assert.ok(state.specials.length >= 1, `${key}: aspoň jeden řádek Soutěže dne`);
+            assert.ok(state.chips.length + state.more >= 1, `${key}: čipy odměn jsou vidět`);
+            assert.deepEqual(state.over, [], `${key}: čipy nepřetékají z banneru`);
             assert.deepEqual(state.twice, [], `${key}: každá akce je na záložce jen jednou`);
-            for (const name of ['gold-chest', 'mystery-reveal', 'season-claim', 'weekend-play']) assert.ok(state.live.includes(name), `${key}: ${name} (${iso})`);
-            if (size.height <= 640) assert.equal(state.mode, 'chips', `${key}: na nízkém displeji čipy`);
-            if (size.height >= 900) assert.equal(state.mode, 'strips', `${key}: na vysokém displeji celé pruhy`);
-            // Čip jde klepnout (Zlatá truhla se otevře)
-            if (state.mode === 'chips') { await tab.click('#dnes-extras [data-action="gold-chest"]'); await tab.waitForSelector('#chest-overlay'); }
+            // Čipy a okno Co dnes čeká (čip +N) mají dohromady všechny odměny
+            let listed = [];
+            if (state.more) {
+                await tab.click('#dnes-extras [data-reward-more]');
+                await tab.waitForSelector('#dnes-odmeny');
+                listed = await tab.$$eval('#dnes-odmeny [data-reward-row] [data-action]', els => els.map(el => el.dataset.action).filter(name => !/-dismiss$/.test(name)));
+                await tab.keyboard.press('Escape');
+                await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            }
+            for (const name of REWARDS) assert.ok(state.chips.includes(name) || listed.includes(name), `${key}: ${name} (${iso}) v čipech nebo v okně Co dnes čeká`);
+            // Tematický víkend: řádek Soutěže dne, nebo (když se nevejde) v okně Všechny hry
+            if (!state.specials.includes('weekend-play')) {
+                await tab.click('#dnes-all');
+                await tab.waitForSelector('#dnes-all-sheet');
+                assert.equal(await tab.locator('#dnes-all-sheet [data-action="weekend-play"]').count(), 1, `${key}: tematický víkend v okně Všechny hry`);
+                await tab.keyboard.press('Escape');
+                await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            }
+            // Zlatá truhla jde otevřít z čipu, nebo z okna Co dnes čeká
+            if (state.chips.includes('gold-chest')) await tab.click('#dnes-extras [data-action="gold-chest"]');
+            else { await tab.click('#dnes-extras [data-reward-more]'); await tab.click('#dnes-odmeny [data-action="gold-chest"]'); }
+            await tab.waitForSelector('#chest-overlay');
             assert.deepEqual(log.csp, []);
             assert.deepEqual(log.errors, []);
             await context.close();
@@ -1204,17 +1223,16 @@ test('jednotný vzhled: tlačítka akcí v řádcích a čip série v hlavičce'
 
     for (const [size, scheme] of [[{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
         await t.test(`tlačítka akcí ${size.width}×${size.height} (${scheme}): Dnes, Čeká na tebe, Výzvy, Turnaje`, async () => {
-            // Tři dnešní otázky hotové (Hrát dál), Kvíz dne hotový (fajfka), Truhla, odměna Sezóny, Zlatá truhla, dnes zápas turnaje,
-            // dvě pozvánky do výzev, tahy v Dobývání a žádost o přátelství
+            // Tři dnešní otázky hotové, Truhla, odměna Sezóny, Zlatá truhla, dnes zápas turnaje, dvě pozvánky do výzev, tahy v Dobývání
+            // a žádost o přátelství; na záložce Dnes mají tlačítko akce řádky Soutěže dne (dohrané tam už nejsou, jsou s fajfkou v okně Všechny hry)
             const stats = { daily: Object.fromEntries(['zemepis', 'historie', 'vlajky'].map(topic => [topic, { [TODAY]: { correct: true, points: 3, hintLevel: 1, levelCount: 5 } }])), practice: { played: 10, correct: 8, points: 20 } };
             const { context, tab, log } = await setup(browser, { viewport: size, scheme, start: 'dnes', storage: { 'mudrlant.stats': JSON.stringify(stats) } });
             const expected = size.height <= 770 ? [96, 36] : [96, 40];
             await tab.waitForSelector('#home-specials [data-special-tile]');
             await tab.waitForTimeout(500);
             const dnes = await ctas(tab, '#tab-dnes');
-            assert.ok(dnes.length >= 5, `Dnes: ${JSON.stringify(dnes.map(item => item.text))}`);
-            assert.ok(dnes.some(item => item.done), 'Dnes: hotový řádek s fajfkou');
-            assert.ok(dnes.some(item => item.text === 'Hrát dál'), 'Dnes: Dnešní otázky s Hrát dál');
+            assert.ok(dnes.length >= 2, `Dnes: ${JSON.stringify(dnes.map(item => item.text))}`);
+            assert.ok(dnes.every(item => !item.done), 'Dnes: dohrané řádky Soutěže dne na stránce nejsou');
             uniform(dnes, 'Dnes', expected);
             sameColumn(dnes, 'Dnes');
             for (const item of dnes) assert.ok(item.vertical <= 1, `Dnes: „${item.text}“ je svisle uprostřed řádku`);
