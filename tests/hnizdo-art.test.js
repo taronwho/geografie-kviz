@@ -27,7 +27,8 @@ const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings ==
 const WINGS = SPECIES.filter(s => !WINGLESS.includes(s)).flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla`));
 const WING_SCENES = WINGS.map(name => `${name}-scena`);
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
-    'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke'];
+    'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
+    ...Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === 'vzacne' && !['ovalne-kropenate', 'kulate-kropenate', 'velke-kropenate', 'ovalne-pruhovane', 'ovalne-mramorovane'].includes(id)).map(id => `vejce-${id}`)];
 const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
 // Super vzácná vejce (barevná, bez masek přebarvení) a jejich skořápky na líhnutí, vyříznuté z vejce
 // (vejce, které má zatím jen zástupný obrázek jiného vejce, SUPER_EGGS[…].stand, tu chybí: přibude se svým obrázkem, docs/OBRAZKY.md oddíl 51)

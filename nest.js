@@ -346,7 +346,12 @@
     const EGG_SHAPES = {
         'ovalne-hladke': { tier: 'bezne' }, 'kulate-hladke': { tier: 'bezne' }, 'velke-hladke': { tier: 'bezne' }, 'protahle-hladke': { tier: 'bezne' },
         'ovalne-kropenate': { tier: 'vzacne' }, 'kulate-kropenate': { tier: 'vzacne' }, 'velke-kropenate': { tier: 'vzacne' },
-        'ovalne-pruhovane': { tier: 'vzacne' }, 'ovalne-mramorovane': { tier: 'vzacne' }
+        'ovalne-pruhovane': { tier: 'vzacne' }, 'ovalne-mramorovane': { tier: 'vzacne' },
+        // Dalších 16 vzácných vajec (docs/sovicka/62-vzacna-vejce.md, schéma 84): nové tvary a vzory, vzácné vejce se losuje mezi všemi
+        'protahle-kropenate': { tier: 'vzacne' }, 'kulate-pruhovane': { tier: 'vzacne' }, 'velke-pruhovane': { tier: 'vzacne' }, 'protahle-pruhovane': { tier: 'vzacne' },
+        'kulate-mramorovane': { tier: 'vzacne' }, 'velke-mramorovane': { tier: 'vzacne' }, 'protahle-mramorovane': { tier: 'vzacne' }, 'ovalne-vlnkovane': { tier: 'vzacne' },
+        'kulate-puntikate': { tier: 'vzacne' }, 'ovalne-klikate': { tier: 'vzacne' }, 'ovalne-hvezdickove': { tier: 'vzacne' }, 'ovalne-kvetinove': { tier: 'vzacne' },
+        'ovalne-listkove': { tier: 'vzacne' }, 'ovalne-kosoctverne': { tier: 'vzacne' }, 'ovalne-spiralove': { tier: 'vzacne' }, 'velke-srdickove': { tier: 'vzacne' }
     };
     // Super vzácná vejce: každé má vlastní obrázek (bez přebarvení) a vždy se z něj vylíhne jeho tvor (sp, hráč ho do vylíhnutí nezná). Sváteční
     // vejce (season) jsou jen v daném období. fx = barva úlomků při líhnutí; hint = popis vejce
@@ -3678,7 +3683,10 @@
         fialova: ['#c8b0e6', '#6a4a9a'], hneda: ['#c9a27a', '#6a4428'], zlata: ['#f0cf72', '#a8741a'], seda: ['#c9c9cd', '#565a62']
     };
     const EGG_LOOK = { ovalne: 'Oválné', kulate: 'Kulaté', velke: 'Velké', protahle: 'Protáhlé' };
-    const EGG_PATTERN = { kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké' };
+    const EGG_PATTERN = {
+        kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké', vlnkovane: 'vlnkované', puntikate: 'puntíkaté', klikate: 'klikaté',
+        hvezdickove: 'hvězdičkové', kvetinove: 'květinové', listkove: 'lístkové', kosoctverne: 'kosočtverečné', spiralove: 'spirálové', srdickove: 'srdíčkové'
+    };
     // Karta vejce (oddíl 30): stejná data jako karta tvora (ať ji umí nakreslit každý styl), jen o vejci. Druh se neprozradí, dokud se
     // nevylíhne; pak karta zůstane jako památka a řekne, kdo se z vejce vylíhl.
     const eggCardData = (state, id, c) => {
