@@ -74,3 +74,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [63. Ozdobná vzácná vejce: 12 nových vzorů (20. 12. 2026, schéma 85)](sovicka/63-ozdobna-vejce.md)
 - [64. Váhy: vyrovnej váhu závažími, logika, záruky generátoru, obrazovky s přetahováním a pořadí dne (20. 12. 2026)](sovicka/64-vahy.md)
 - [65. Archiv denních her: minulé dny za půlku XP a porovnání s ostatními (20. 12. 2026, schéma 88)](sovicka/65-archiv-dennich-her.md)
+- [66. Pohyb otázky: okamžik odpovědi, verdikt, příchod otázky a razítko odznaku (20. 12. 2026)](sovicka/66-pohyb-otazky.md)

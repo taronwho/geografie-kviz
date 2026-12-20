@@ -587,11 +587,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    (sova vyskočí, štítky bodů o 120 ms později, u chyby se sova skloní a rámeček Správná odpověď jednou zazáří), příchod nové otázky zprava,
    právě odemčená nápověda a karta oslavy shora s razítkem symbolu odznaku. Animují se jen scale, translate, rotate, opacity a filter,
    rozměry se nemění. Při „omezit pohyb“ je hned konečný stav (zůstanou jen barvy). */
-.ans-done { transition: transform 80ms ease, border-bottom-width 80ms ease, box-shadow 80ms ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.2s ease; }
 /* Nová otázka posunutá zprava nesmí na chvíli přidat vodorovný posuvník. Pohyby bez výplně po konci (bez „both“), kde není zpoždění:
    posun, který by zůstal na obalu obrazovky, by z něj udělal rámec pro prvky s position: fixed */
 #app-content:has(> .q-in) { overflow-x: hidden; }
 @media (prefers-reduced-motion: no-preference) {
+    .ans-done { transition: transform 80ms ease, border-bottom-width 80ms ease, box-shadow 80ms ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.2s ease; }
     .ans-hop { animation: ansHop 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); }
     .ans-shake { animation: chainShake 0.42s ease-in-out; }
     .ans-lit { animation: ansLit 0.55s ease-out 0.15s both; }
