@@ -1825,8 +1825,76 @@
         day, robe, pose: entry.solved ? (entry.points >= 8 ? 'vitez' : 'radost') : 'premysleni', url, appName
     });
 
+    // --- Pohyb na obrazovce (třídy mys-* a gold-rain ze src/input.css, blok „Tajemná otázka: pohyb“) ---
+    // Čerstvý tip (mladší než MOTION_FRESH podle tip.at) se rozehraje: vyřešení zaostří rozmazanou fotku, vymění sovu, vyskočí jméno
+    // a za 1. nebo 2. nápovědu krátce zaprší zlato; špatný tip zatřese hláškou a nový čip tipu vyskočí. Nápověda, která přibyla od
+    // poslední návštěvy, jednou zazáří. Pohyb je funkcí času od prvního vykreslení (monotónní hodiny, ne Date.now), takže překreslení
+    // během pohybu ho jen dovede dál (třída mys-skip-N posune začátek o N × 100 ms) a pozdější překreslení ukáže rovnou konečný stav.
+    // Konečný stav (jméno, souhrn, tipy) je v HTML hned; při „omezit pohyb“ se žádné třídy pohybu nepřidají.
+    const G = typeof globalThis !== 'undefined' ? globalThis : {};
+    const MOTION_FRESH = 4000;
+    const MOTION_MS = 1600;
+    const SKIP_STEP = 100;
+    const GLOW_KEY = 'mudrlant.mystery-zare';
+    const monotonic = () => (G.performance && typeof G.performance.now === 'function' ? G.performance.now() : Date.now());
+    const calmMotion = () => { try { return Boolean(G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (error) { return false; } };
+    const motionStarts = new Map(); // klíč pohybu → okamžik prvního vykreslení
+    // Kolik ms pohyb běží (0 = začíná teď), nebo null, když už doběhl
+    const motionPhase = (key) => {
+        const now = monotonic();
+        if (!motionStarts.has(key)) {
+            motionStarts.set(key, now);
+            if (motionStarts.size > 40) motionStarts.delete(motionStarts.keys().next().value);
+        }
+        const elapsed = now - motionStarts.get(key);
+        return elapsed >= 0 && elapsed < MOTION_MS ? elapsed : null;
+    };
+    const skipClass = (elapsed) => {
+        const steps = Math.min(Math.round((elapsed || 0) / SKIP_STEP), MOTION_MS / SKIP_STEP);
+        return steps > 0 ? ` mys-skip-${steps}` : '';
+    };
+    // Která nápověda už zazářila (den a číslo); v zařízení, ať se po návratu na obrazovku nebo restartu aplikace neopakuje
+    let glowMemory = null;
+    const readGlow = () => {
+        try { if (G.localStorage) return JSON.parse(G.localStorage.getItem(GLOW_KEY) || 'null'); } catch (error) { /* bez úložiště jen v paměti */ }
+        return glowMemory;
+    };
+    const writeGlow = (value) => {
+        glowMemory = value;
+        try { if (G.localStorage) G.localStorage.setItem(GLOW_KEY, JSON.stringify(value)); } catch (error) { /* bez úložiště jen v paměti */ }
+    };
+    const glowPhase = (view) => {
+        if (view.past || view.finished || !(view.shown >= 1)) return null;
+        const key = `glow|${view.day}|${view.shown}`;
+        if (!motionStarts.has(key)) {
+            const done = readGlow();
+            if (done && done.day === view.day && Number(done.n) >= view.shown) return null;
+            writeGlow({ day: view.day, n: view.shown });
+        }
+        return motionPhase(key);
+    };
+    // { tip: ms od začátku pohybu tipu | null, solve, miss, rain, glow: ms | null }
+    const motionOf = (view, entry, status) => {
+        const none = { tip: null, solve: false, miss: false, rain: false, glow: null };
+        if (calmMotion()) return none;
+        const glow = glowPhase(view);
+        const index = entry.tips.length - 1;
+        const last = index >= 0 ? entry.tips[index] : null;
+        const age = last ? Date.now() - last.at : Infinity;
+        const tip = !view.past && last && age > -1000 && age < MOTION_FRESH ? motionPhase(`tip|${view.day}|${index}|${last.at}`) : null;
+        const solve = tip !== null && last.correct && status === 'solved';
+        return { tip, solve, miss: tip !== null && !last.correct, rain: solve && entry.clues <= 2, glow };
+    };
+    // Sova se vymění (dalekohled zmizí, oslava vyskočí) a zpoza ní krátce zaprší zlato
+    const RAIN_SPARKS = 14;
+    const owlSwapHtml = (rain) => `<div data-mystery-owl class="relative mx-auto h-16 w-16 short:h-12 short:w-12">
+                        ${rain ? `<div data-mystery-rain class="gold-rain" aria-hidden="true">${'<i class="gold-rain-spark"></i>'.repeat(RAIN_SPARKS)}</div>` : ''}
+                        <img src="icons/topics/sova-dalekohled.webp" alt="" class="mys-owl-old absolute inset-0 h-full w-full object-contain drop-shadow-sm">
+                        <img src="icons/topics/sova-oslava.webp" alt="" class="mys-owl-new absolute inset-0 h-full w-full object-contain drop-shadow-sm">
+                    </div>`;
+
     // --- Vykreslení (HTML; h = pomocné funkce z app.js: topicIcon, photoFrame, visualFrame, avatarHtml, xpLine) ---
-    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const esc =(value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     const art = (name, cls) => `<img src="icons/topics/${name}.webp" alt="" class="${cls} shrink-0 object-contain drop-shadow-sm">`;
     const ART = 'sova-dalekohled';
     const LABEL = 'text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
@@ -1900,7 +1968,11 @@
             // Ostrá fotka, až když je odkrytá i poslední nápověda; dřív (a v rozmazané nápovědě) rozmazaná
             // Hodně rozmazaná (heavy, záložní nápověda) ukáže jen barvy a obrys
             const blur = part.blur && !view.finished;
-            return `<div class="relative h-44 overflow-hidden rounded-2xl">${blur ? `<div data-mystery-photo="blur" data-url="${esc(part.url)}" class="absolute -inset-4 scale-110 bg-cover bg-center ${part.heavy ? 'blur-xl' : part.soft ? 'blur-[6px]' : 'blur-lg'}" aria-hidden="true"></div><span class="absolute bottom-2 left-2 rounded-lg bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white">${part.heavy ? 'Hodně rozmazaná fotka' : 'Rozmazaná fotka'}</span>` : h.photoFrame ? h.photoFrame(`id="mystery-photo-${clue.n}" data-mystery-photo="sharp" data-url="${esc(part.url)}"`) : ''}</div>`;
+            // Právě vyřešeno: dřív rozmazaná fotka se plynule zaostří (z rozmazání, jaké hráč viděl)
+            const focus = !blur && part.blur && view.motion && view.motion.solve;
+            const sharp = h.photoFrame ? h.photoFrame(`id="mystery-photo-${clue.n}" data-mystery-photo="sharp" data-url="${esc(part.url)}"`) : '';
+            if (focus) return `<div class="relative h-44 overflow-hidden rounded-2xl"><div data-mystery-focus class="mys-focus${part.heavy ? ' mys-focus-heavy' : part.soft ? ' mys-focus-soft' : ''} absolute inset-0">${sharp}</div></div>`;
+            return `<div class="relative h-44 overflow-hidden rounded-2xl">${blur ?`<div data-mystery-photo="blur" data-url="${esc(part.url)}" class="absolute -inset-4 scale-110 bg-cover bg-center ${part.heavy ? 'blur-xl' : part.soft ? 'blur-[6px]' : 'blur-lg'}" aria-hidden="true"></div><span class="absolute bottom-2 left-2 rounded-lg bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white">${part.heavy ? 'Hodně rozmazaná fotka' : 'Rozmazaná fotka'}</span>` : h.photoFrame ? h.photoFrame(`id="mystery-photo-${clue.n}" data-mystery-photo="sharp" data-url="${esc(part.url)}"`) : ''}</div>`;
         }
         if (part.type === 'choices') {
             if (!view.canGuess) return '';
@@ -1914,8 +1986,10 @@
             return `<li data-mystery-clue="${clue.n}" data-locked class="flex items-center gap-2.5 rounded-2xl border-2 border-dashed border-slate-300 px-3 py-2 text-[13px] font-bold text-slate-500 dark:border-slate-600 dark:text-slate-400"><i data-lucide="lock" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">${clue.n}. nápověda</span><span class="shrink-0">v ${esc(hourLabel(clue.n))}</span></li>`;
         }
         const newest = clue.n === view.shown && !view.finished;
+        // Nápověda, která přibyla od poslední návštěvy, jednou zazáří
+        const glow = newest && view.motion && view.motion.glow !== null ? ` mys-glow${skipClass(view.motion.glow)}` : '';
         return `
-            <li data-mystery-clue="${clue.n}" class="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ${newest ? 'ring-2 ring-violet-500 dark:ring-violet-400' : 'ring-slate-200/70 dark:ring-slate-700/70'} dark:bg-slate-800/70">
+            <li data-mystery-clue="${clue.n}" class="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ${newest ? 'ring-2 ring-violet-500 dark:ring-violet-400' : 'ring-slate-200/70 dark:ring-slate-700/70'} dark:bg-slate-800/70${glow}">
                 <h3 class="flex items-center gap-2 text-[12px] font-black uppercase tracking-wider text-violet-800 dark:text-violet-200"><i data-lucide="${clue.icon}" class="h-4 w-4"></i><span class="min-w-0 flex-1">${clue.n}. ${esc(clue.title)}</span><span class="shrink-0 font-bold normal-case tracking-normal text-slate-500 dark:text-slate-400">${esc(hourLabel(clue.n))}</span></h3>
                 ${clue.parts.map(part => partHtml(part, clue, h, view)).join('')}
             </li>`;
@@ -1951,10 +2025,13 @@
         const summary = status === 'solved' ? `Vyřešeno v ${formatClock(entry.at)} ${withClues(entry.clues)} · ${pointsWord(entry.points)}`
             : status === 'failed' ? (view.past ? 'Tentokrát nevyřešeno' : 'Tipy došly. Odpověď se dozvíš zítra.')
                 : view.past ? 'Nevyřešeno' : `Nápověda ${view.shown}/${CLUES}${view.next ? ` · další v ${view.next.label}` : ''}`;
-        const tips = entry.tips.length ? `<ul data-mystery-tips class="flex flex-wrap justify-center gap-1.5">${entry.tips.map(tip => `<li class="flex items-center gap-1 rounded-lg ${tip.correct ? 'bg-emerald-400/25' : 'bg-rose-400/25'} px-2 py-0.5 text-[12px] font-bold text-white"><i data-lucide="${tip.correct ? 'check' : 'x'}" class="h-3.5 w-3.5"></i>${esc(tip.text || 'tip')}</li>`).join('')}</ul>` : '';
+        const motion = motionOf(view, entry, status);
+        // Nový čip tipu vyskočí (u vyřešení až po jménu odpovědi)
+        const chipMotion = (index) => (motion.tip !== null && index === entry.tips.length - 1 ? ` mys-chip-pop${motion.solve ? ' mys-chip-late' : ''}` : '');
+        const tips = entry.tips.length ? `<ul data-mystery-tips class="flex flex-wrap justify-center gap-1.5">${entry.tips.map((tip, index) => `<li class="flex items-center gap-1 rounded-lg ${tip.correct ? 'bg-emerald-400/25' : 'bg-rose-400/25'} px-2 py-0.5 text-[12px] font-bold text-white${chipMotion(index)}"><i data-lucide="${tip.correct ? 'check' : 'x'}" class="h-3.5 w-3.5"></i>${esc(tip.text || 'tip')}</li>`).join('')}</ul>` : '';
         // Odpověď (vyřešená dnes, nebo minulý den) a k ní popis z Wikipedie s fotkou v okně položky (app.js item-info), jako po odpovědi v běžné hře
         const info = view.info && view.info.topic && view.info.id ? `<button type="button" data-action="item-info" data-mystery-info data-topic="${esc(view.info.topic)}" data-id="${esc(view.info.id)}" class="mt-1.5 inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl bg-white/15 px-3 text-[13px] font-bold text-white ring-1 ring-white/25 hover:bg-white/25"><i data-lucide="book-open" class="h-4 w-4"></i> Popis z Wikipedie</button>` : '';
-        const reveal = (view.past || status === 'solved') && view.name ? `<p data-mystery-answer class="mt-1 text-2xl font-black leading-tight text-gold-200">${esc(view.name)}</p>${info}` : '';
+        const reveal = (view.past || status === 'solved') && view.name ? `<p data-mystery-answer class="mt-1 text-2xl font-black leading-tight text-gold-200${motion.solve ? ' mys-answer-pop' : ''}">${esc(view.name)}</p>${info}` : '';
         const form = view.canGuess ? `
             <form id="mystery-form" class="flex flex-col gap-1.5" autocomplete="off">
                 <label for="mystery-input" class="${LABEL} px-1">Tvůj tip · ${esc(tipsWord(left))} na celý den · teď za ${esc(pointsWord(view.pointsNow))}</label>
@@ -1963,19 +2040,22 @@
                     <button type="submit" aria-label="Odeslat tip" class="btn-3d flex items-center justify-center rounded-xl bg-violet-700 px-4 text-white shadow-md"><i data-lucide="send" class="h-5 w-5"></i></button>
                 </div>
             </form>` : '';
+        const moving = { ...view, motion };
         const clues = (view.clues || []).slice().sort((a, b) => b.n - a.n).filter(clue => clue.n <= view.shown);
         const locked = view.past || view.finished ? [] : (view.clues || []).filter(clue => clue.n > view.shown).slice(0, 1);
+        // Obrazovka najede jen při otevření: překreslení po tipu nebo hlášce (a dočtení výsledků ostatních hned po něm) stojí
+        const settled = Boolean(view.notice) || entry.tips.some(tip => Math.abs(Date.now() - tip.at) < MOTION_FRESH);
         return `
-            <div id="mystery-screen" data-mystery-status="${status}" class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-4 pb-6 short:gap-2 short:p-3 dark:bg-slate-900">
+            <div id="mystery-screen" data-mystery-status="${status}" class="${settled ? '' : 'fade-in '}flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-4 pb-6 short:gap-2 short:p-3 dark:bg-slate-900${skipClass(motion.tip)}">
                 <div class="rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-indigo-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
-                    ${art(status === 'solved' ? 'sova-oslava' : ART, 'mx-auto h-16 w-16 short:h-12 short:w-12')}
+                    ${motion.solve ? owlSwapHtml(motion.rain) : art(status === 'solved' ? 'sova-oslava' : ART, 'mx-auto h-16 w-16 short:h-12 short:w-12')}
                     <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">${esc(header)}</p>
                     ${reveal}
                     <p data-mystery-summary class="mt-0.5 text-[14px] font-bold text-violet-100">${esc(summary)}</p>
                     ${tips ? `<div class="mt-2">${tips}</div>` : ''}
                     ${view.xp ? h.xpLine(view.xp) : ''}
                 </div>
-                ${view.notice ? `<p data-mystery-notice role="status" class="rounded-2xl bg-rose-50 px-3 py-2 text-center text-[13px] font-bold text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/50 dark:text-rose-100 dark:ring-rose-800">${esc(view.notice)}</p>` : ''}
+                ${view.notice ? `<p data-mystery-notice role="status" class="${motion.miss ? 'mys-shake ' : ''}rounded-2xl bg-rose-50 px-3 py-2 text-center text-[13px] font-bold text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/50 dark:text-rose-100 dark:ring-rose-800">${esc(view.notice)}</p>` : ''}
                 ${form}
                 ${status === 'solved' || status === 'failed' || view.past ? `
                     <div class="grid grid-cols-2 gap-2">
@@ -1983,7 +2063,7 @@
                         <button type="button" data-action="mystery-share-image" class="${SECONDARY}"><i data-lucide="image" class="h-4 w-4 shrink-0"></i> Sdílet obrázek</button>
                     </div>` : ''}
                 ${status === 'solved' || status === 'failed' || view.past ? statsHtml(view, h) : ''}
-                <ol class="flex flex-col gap-2" aria-label="Nápovědy">${clues.map(clue => clueHtml(clue, view, h)).join('')}${locked.map(clue => clueHtml(clue, view, h)).join('')}</ol>
+                <ol class="flex flex-col gap-2" aria-label="Nápovědy">${clues.map(clue => clueHtml(clue, moving, h)).join('')}${locked.map(clue => clueHtml(clue, moving, h)).join('')}</ol>
                 ${!view.past && !view.finished ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Stejná tajemná otázka pro všechny. Nápovědy přibývají během dne (${CLUE_HOURS.map(hour => `${hour}:00`).join(', ')}). Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere.</p>` : ''}
                 <div class="sticky bottom-0 z-10 -mx-4 -mb-6 mt-auto flex flex-col gap-2 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur short:-mx-3 short:px-3 dark:bg-slate-900/95">
                     ${view.past ? `<div class="grid grid-cols-2 gap-2"><button type="button" data-action="mystery-dismiss" class="${SECONDARY}"><i data-lucide="eye-off" class="h-4 w-4 shrink-0"></i> Skrýt z úvodu</button><button type="button" data-action="mystery-open" class="${SECONDARY}"><i data-lucide="telescope" class="h-4 w-4 shrink-0"></i> Dnešní otázka</button></div>` : ''}
@@ -2000,6 +2080,6 @@
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
         FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
-        homeText, statsHtml, screenHtml, MARK
+        homeText, statsHtml, screenHtml, MARK, MOTION_FRESH, MOTION_MS, GLOW_KEY
     };
 });

@@ -662,12 +662,36 @@
         && typeof question.map.region === 'string' && Number.isFinite(question.map.lat) && Number.isFinite(question.map.lon)
         && Number.isFinite(question.map.full) && Number.isFinite(question.map.zero) && question.map.full >= 0 && question.map.zero >= question.map.full);
 
+    // Pohyb výsledku (blok „Mapa: výsledek“ v src/input.css): jen u výsledku, který právě vznikl (evaluate před méně než
+    // RESULT_FRESH ms). Čas běží od prvního vykreslení mapy výsledku na monotónních hodinách; další vykreslení (přepnutí záložky,
+    // překreslení obrazovky) pohyb jen dovede dál a po RESULT_MOTION_MS ukáže rovnou konečný stav. Obnovené kolo (jiný objekt) se nehýbe.
+    const RESULT_FRESH = 4000;
+    const RESULT_MOTION_MS = 1300;
+    const G = typeof globalThis !== 'undefined' ? globalThis : root || {};
+    const monotonic = () => (G.performance && typeof G.performance.now === 'function' ? G.performance.now() : Date.now());
+    const calmMotion = () => { try { return Boolean(G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (error) { return false; } };
+    const resultBorn = new WeakMap(); // výsledek → kdy vznikl
+    const resultShown = new WeakMap(); // výsledek → kdy se poprvé vykreslil s pohybem
+    // { skip: ms od začátku pohybu } nebo null (bez pohybu)
+    const resultMotion = (result) => {
+        if (!result || typeof result !== 'object' || !resultBorn.has(result) || calmMotion()) return null;
+        const now = monotonic();
+        if (!resultShown.has(result)) {
+            if (now - resultBorn.get(result) > RESULT_FRESH) return null;
+            resultShown.set(result, now);
+        }
+        const skip = now - resultShown.get(result);
+        return skip >= 0 && skip < RESULT_MOTION_MS ? { skip } : null;
+    };
+
     // Výsledek odpovědi pro uložení do kola (round.map): kam hráč klepl, jak daleko to bylo a za kolik bodů
     const evaluate = (question, guess, typed) => {
         if (!question || !question.map || !guess || !Number.isFinite(guess.lat) || !Number.isFinite(guess.lon)) return null;
         const max = maxPoints(typed);
         const { km, points } = scoreGuess(question.map, guess, max);
-        return { lat: guess.lat, lon: guess.lon, km: Math.round(km * 10) / 10, points, max };
+        const result = { lat: guess.lat, lon: guess.lon, km: Math.round(km * 10) / 10, points, max };
+        resultBorn.set(result, monotonic());
+        return result;
     };
 
     // Body velkého kruhu mezi dvěma místy (čára mezi tipem a správným místem)
@@ -733,16 +757,20 @@
         group.appendChild(svgElement('circle', { r: 2, class: 'fill-white' }));
         return group;
     };
-    const targetMark = () => {
+    // Špendlík má vnitřní skupinu: vnější nese polohu a měřítko (atribut transform), vnitřní při dopadu posun (vlastnost translate v pixelech)
+    const targetMark = (drop = false) => {
         const group = svgElement('g', { 'data-mark': 'target' });
-        group.appendChild(svgElement('path', { d: 'M0 0C-2-6-9-9.5-9-16.5a9 9 0 1 1 18 0C9-9.5 2-6 0 0z', 'stroke-width': 2, class: 'fill-emerald-600 stroke-white dark:stroke-slate-900' }));
-        group.appendChild(svgElement('circle', { cy: -16.5, r: 3.2, class: 'fill-white' }));
+        const body = svgElement('g', drop ? { 'data-pin-drop': '', class: 'map-pin-drop' } : {});
+        body.appendChild(svgElement('path', { d: 'M0 0C-2-6-9-9.5-9-16.5a9 9 0 1 1 18 0C9-9.5 2-6 0 0z', 'stroke-width': 2, class: 'fill-emerald-600 stroke-white dark:stroke-slate-900' }));
+        body.appendChild(svgElement('circle', { cy: -16.5, r: 3.2, class: 'fill-white' }));
+        group.appendChild(body);
         return group;
     };
 
     // Mapa oblasti v kontejneru: posun tažením, přiblížení tlačítky (data-map-zoom), kolečkem a dvěma prsty; s onPlace
     // klepnutí položí tip (hráč ho může přesunout dalším klepnutím). marks = { guess, target, full } ve stupních a km.
-    const createMapView = (container, regionData, frame, { interactive = false, marks = {}, onPlace = null, onConfirm = null, focus = null, focusPad = 0.35 } = {}) => {
+    // motion = { skip } (výsledek právě vznikl: špendlík dopadne, čára se nakreslí, štítek vyskočí; skip = kolik ms už pohyb běží)
+    const createMapView = (container, regionData, frame, { interactive = false, marks = {}, onPlace = null, onConfirm = null, focus = null, focusPad = 0.35, motion = null } = {}) => {
         container.textContent = '';
         const svg = svgElement('svg', { class: 'absolute inset-0 h-full w-full touch-none select-none', 'aria-hidden': 'true', focusable: 'false' });
         const layers = svgElement('g');
@@ -852,7 +880,17 @@
             line = svgElement('path', { d, 'data-map-line': '', 'stroke-width': 2.5, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke', class: 'fill-none stroke-slate-800 dark:stroke-white' });
             overlay.appendChild(line);
         }
-        if (marks.target) { pins.target = targetMark(); overlay.appendChild(pins.target); }
+        if (marks.target) { pins.target = targetMark(Boolean(motion)); overlay.appendChild(pins.target); }
+        // Štítek se vzdáleností (prvek data-map-distance z resultPane) se přesune na konec čáry u cíle a jezdí s mapou
+        const label = marks.label && line ? marks.label : null;
+        let labelSize = null;
+        if (label) {
+            label.classList.add('map-tag');
+            label.classList.toggle('map-tag-pop', Boolean(motion));
+            container.appendChild(label);
+        }
+        if (motion) container.style.setProperty('--map-skip', `${Math.max(0, Math.round(motion.skip || 0))}ms`);
+        else container.style.removeProperty('--map-skip');
 
         // Výřez při přiblížení 1: celý rámec oblasti vepsaný do kontejneru (u vyššího displeje je vidět víc nad a pod ním)
         const measure = () => {
@@ -878,6 +916,28 @@
         };
         let view = clampView(frame.width / 2, frame.height / 2, 1);
         const zoomButtons = container.parentElement ? container.parentElement.querySelectorAll('[data-map-zoom]') : [];
+        // Štítek u cíle (v pixelech kontejneru): na opačné straně, než odkud přichází čára (tip výš = štítek pod špendlíkem),
+        // když se tam nevejde, na druhé straně; vodorovně u okraje přisunutý dovnitř, ale pořád nad špendlíkem
+        const LABEL_GAP = 6;
+        const PIN_HEIGHT = 26;
+        const placeLabel = () => {
+            if (!labelSize) labelSize = { w: label.offsetWidth, h: label.offsetHeight };
+            const { w, h } = labelSize;
+            const width = box.rect.width;
+            const height = box.rect.height;
+            const [tx, ty] = project(marks.target);
+            const sx = (tx - view.x) / view.w * width;
+            const sy = (ty - view.y) / view.h * height;
+            const [, gy] = state.guess ? project(state.guess) : [0, ty];
+            const above = sy - PIN_HEIGHT - LABEL_GAP - h;
+            const below = sy + LABEL_GAP;
+            let under = gy < ty;
+            if (under && below + h > height - LABEL_GAP && above >= LABEL_GAP) under = false;
+            else if (!under && above < LABEL_GAP && below + h <= height - LABEL_GAP) under = true;
+            const left = Math.min(Math.max(sx - w / 2, LABEL_GAP, sx - w + 14), width - w - LABEL_GAP, sx - 14);
+            label.style.setProperty('translate', `${left.toFixed(1)}px ${(under ? below : above).toFixed(1)}px`);
+            label.style.setProperty('transform-origin', `${(sx - left).toFixed(1)}px ${under ? '0' : '100%'}`);
+        };
         const draw = () => {
             svg.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`);
             const perPixel = view.w / box.rect.width;
@@ -887,6 +947,7 @@
                 const [x, y] = project(point);
                 pin.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${perPixel.toFixed(4)})`);
             }
+            if (label) placeLabel();
             zoomButtons.forEach(button => { button.disabled = button.dataset.mapZoom === 'in' ? view.zoom >= frame.maxZoom - 1e-6 : view.zoom <= 1 + 1e-6; });
         };
         let frameRequest = 0;
@@ -924,6 +985,19 @@
             const spanH = Math.max(...ys) - Math.min(...ys) + 2 * pad;
             const zoom = Math.min(box.base.w / spanW, box.base.h / spanH, frame.maxZoom / 8);
             view = clampView((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, zoom);
+        }
+        // Čára se nakreslí od tipu k cíli: maska z téže cesty (pathLength 1, stroke-dashoffset 1 → 0 v CSS) ji postupně odkryje.
+        // Přerušovaná čára zůstává, jak je; maska po doběhnutí zmizí. Bez CSS animace je maska celá odkrytá (atribut dashoffset 0).
+        if (motion && line) {
+            const id = `mapa-cara-${Math.random().toString(36).slice(2, 9)}`;
+            const mask = svgElement('mask', { id, maskUnits: 'userSpaceOnUse', x: -frame.width, y: -frame.height, width: 3 * frame.width, height: 3 * frame.height });
+            const reveal = svgElement('path', { d: line.getAttribute('d'), fill: 'none', stroke: '#fff', 'stroke-width': (24 * view.w / box.rect.width).toFixed(3), pathLength: 1, 'stroke-dasharray': '1 2', 'stroke-dashoffset': 0, 'data-line-reveal': '', class: 'map-line-reveal' });
+            mask.appendChild(reveal);
+            overlay.insertBefore(mask, line);
+            line.setAttribute('mask', `url(#${id})`);
+            const done = () => { if (mask.isConnected) { line.removeAttribute('mask'); mask.remove(); } };
+            reveal.addEventListener('animationend', done);
+            root.setTimeout(done, RESULT_MOTION_MS + 400);
         }
 
         // Ovládání: jeden prst klepne (tip) nebo táhne (posun), dva prsty přibližují; tlačítka, kolečko, klávesy
@@ -1010,6 +1084,7 @@
                 if (!svg.isConnected) { observer.disconnect(); return; }
                 const center = [view.x + view.w / 2, view.y + view.h / 2];
                 box = measure();
+                labelSize = null;
                 view = clampView(center[0], center[1], view.zoom);
                 redraw();
             });
@@ -1182,8 +1257,11 @@
             // U plochy nebo řeky vede čára k nejbližšímu místu (břeh, řeka), tam je i zelený špendlík; tip uvnitř plochy čáru nemá
             const nearest = shape && guess ? nearestOnShape(shape, guess) : null;
             const pin = nearest && !nearest.inside ? { lat: nearest.lat, lon: nearest.lon } : target;
+            // Vzdálenost z rohu výsledku se přesune ke konci čáry (když čára je); bez mapy zůstane v rohu
+            const label = guess && element.parentElement ? element.parentElement.querySelector('[data-map-distance]') : null;
             return createMapView(element, regionData, frame, {
-                marks: { guess, target: pin, full: question.map.full, shape, outline, noLine: Boolean(nearest && nearest.inside),
+                motion: resultMotion(result),
+                marks: { guess, target: pin, full: question.map.full, shape, outline, noLine: Boolean(nearest && nearest.inside), label,
                     // Na mapě světa se plocha ořízne podle pobřeží podkladové mapy: moře a zálivy na vodu, ostatní na pevninu
                     clip: !shown.projection || !shape || shape.line ? null : question.map.kind === 'more' ? 'water' : ['ostrovy', 'priroda', 'pohori', 'regiony', 'staty'].includes(question.map.kind) ? 'land' : null },
                 // Tip za 180. poledníkem by výřez roztáhl přes celý svět: pak jen správné místo (čára vede k okraji mapy)
@@ -1237,7 +1315,7 @@
         REGIONS, REGION_BY_ID, WORLD, MAP_REGIONS, mapRegionOf, FRAME_UNITS, KINDS, GAP_KEY, MIN_GAP, MAX_GAP, MAX_ZOOM, WORLD_MAX_ZOOM,
         FULL_SHARE, ZERO_SHARE, COAST_TOLERANCE_KM, projector, equalEarth, projectionOf, frameOf, roundKm, pointTiers, destination, insideFrame, regionFor, candidate, isAmbiguous, radiiFor, maxPoints, pointsForDistance, scoreGuess, formatKm,
         titleFor, ringsOf, onDrawnLand, areaAt, decodeShape, isLine, shapeOf, distanceToShapeKm, nearestOnShape, mercator, viewFor, SHAPE_ONLY, needsShape, MAP_GROUPS, MAP_TOPICS, groupOf, buildQuestion, isDue, nextQuestion, evaluate, greatCircle,
-        questionScreen, mountQuestion, resultPane, mountResult, resultBanner,
+        questionScreen, mountQuestion, resultPane, mountResult, resultBanner, RESULT_FRESH, RESULT_MOTION_MS,
         MULTIPLAYER_SHARE, multiplayerShare: START_SHARE, MULTIPLAYER_SEED_MARK, MULTIPLAYER_TOURNAMENTS_FROM, seedAllowsMaps, tournamentAllowsMaps, multiplayerDue,
         multiplayerQuestion, playableMap
     };

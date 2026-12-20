@@ -1666,6 +1666,72 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes chainLoad { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes chainFade { from { opacity: 0; } to { opacity: 1; } }
 
+/* ===== Tajemná otázka: pohyb (mystery.js motionOf, docs/sovicka/50-tajemna-otazka-dej.md) =====
+   Vyřešení: dřív rozmazaná fotka se zaostří (0,9 s), sova s dalekohledem zmizí a sova oslava vyskočí, jméno odpovědi vyskočí (modePop)
+   a nový čip tipu po něm; za vyřešení s 1. nebo 2. nápovědou krátký zlatý déšť zpoza sovy (do 1,2 s). Špatný tip: řádek hlášky
+   se zatřese (cqShake, nejvýš ±5 px) a nový čip tipu vyskočí. Nápověda, která přibyla od poslední návštěvy, jednou zazáří.
+   Výchozí vzhled je konečný stav, animují se jen opacity, scale, translate, rotate a filter. Překreslení během pohybu ho dovede dál:
+   mys-skip-N posune začátek o N × 100 ms (--mys-skip). Při „omezit pohyb“ mystery.js třídy pohybu vůbec nepřidá. */
+.mys-owl-old { opacity: 0; }
+.mys-glow { position: relative; --mys-skip: 0ms; }
+.mys-glow::after { content: ''; position: absolute; inset: -3px; border-radius: calc(1rem + 3px); pointer-events: none; opacity: 0; box-shadow: 0 0 0 3px rgb(167 139 250 / 0.85), 0 0 1.25rem 0.25rem rgb(139 92 246 / 0.5); }
+.mys-focus { --mys-blur: 16px; }
+.mys-focus-soft { --mys-blur: 6px; }
+.mys-focus-heavy { --mys-blur: 24px; }
+/* Zlatý déšť: jiskry vyletí zpoza sovy a padají dolů (dráha --dx, vrchol --dy, zpoždění --gd); stejný vzhled jako .vahy-spark */
+.gold-rain { position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; }
+.gold-rain-spark { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px; background: radial-gradient(circle at 35% 30%, #fff6c8, #f5c542 55%, #c98a1c); opacity: 0; rotate: 45deg; }
+.gold-rain-spark:nth-child(3n) { left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 999px; }
+.gold-rain-spark:nth-child(4n) { background: radial-gradient(circle at 35% 30%, #fff, #ffe08a 60%, #e8ae38); }
+.gold-rain-spark:nth-child(1) { --dx: -96px; --dy: -46px; --gd: 0ms; }
+.gold-rain-spark:nth-child(2) { --dx: -70px; --dy: -74px; --gd: 40ms; }
+.gold-rain-spark:nth-child(3) { --dx: -40px; --dy: -88px; --gd: 90ms; }
+.gold-rain-spark:nth-child(4) { --dx: -12px; --dy: -70px; --gd: 20ms; }
+.gold-rain-spark:nth-child(5) { --dx: 18px; --dy: -92px; --gd: 60ms; }
+.gold-rain-spark:nth-child(6) { --dx: 46px; --dy: -80px; --gd: 0ms; }
+.gold-rain-spark:nth-child(7) { --dx: 78px; --dy: -62px; --gd: 100ms; }
+.gold-rain-spark:nth-child(8) { --dx: 104px; --dy: -40px; --gd: 30ms; }
+.gold-rain-spark:nth-child(9) { --dx: -112px; --dy: -24px; --gd: 80ms; }
+.gold-rain-spark:nth-child(10) { --dx: -54px; --dy: -52px; --gd: 110ms; }
+.gold-rain-spark:nth-child(11) { --dx: 0px; --dy: -100px; --gd: 50ms; }
+.gold-rain-spark:nth-child(12) { --dx: 60px; --dy: -46px; --gd: 120ms; }
+.gold-rain-spark:nth-child(13) { --dx: 116px; --dy: -20px; --gd: 70ms; }
+.gold-rain-spark:nth-child(14) { --dx: -26px; --dy: -36px; --gd: 10ms; }
+.mys-skip-1 { --mys-skip: 100ms; } .mys-skip-2 { --mys-skip: 200ms; } .mys-skip-3 { --mys-skip: 300ms; } .mys-skip-4 { --mys-skip: 400ms; } .mys-skip-5 { --mys-skip: 500ms; } .mys-skip-6 { --mys-skip: 600ms; } .mys-skip-7 { --mys-skip: 700ms; } .mys-skip-8 { --mys-skip: 800ms; } .mys-skip-9 { --mys-skip: 900ms; } .mys-skip-10 { --mys-skip: 1000ms; } .mys-skip-11 { --mys-skip: 1100ms; } .mys-skip-12 { --mys-skip: 1200ms; } .mys-skip-13 { --mys-skip: 1300ms; } .mys-skip-14 { --mys-skip: 1400ms; } .mys-skip-15 { --mys-skip: 1500ms; } .mys-skip-16 { --mys-skip: 1600ms; }
+@media (prefers-reduced-motion: no-preference) {
+    .mys-focus { animation: mysFocus 0.9s cubic-bezier(0.25, 0.8, 0.3, 1) backwards; animation-delay: calc(0ms - var(--mys-skip, 0ms)); }
+    .mys-owl-old { animation: mysOwlOut 0.24s ease-in both; animation-delay: calc(0ms - var(--mys-skip, 0ms)); }
+    .mys-owl-new { animation: mysOwlHop 0.56s ease-out both; animation-delay: calc(120ms - var(--mys-skip, 0ms)); }
+    .mys-answer-pop { animation: modePop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(220ms - var(--mys-skip, 0ms)); }
+    .mys-chip-pop { animation: modePop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(60ms - var(--mys-skip, 0ms)); }
+    .mys-chip-late { animation-delay: calc(400ms - var(--mys-skip, 0ms)); }
+    .mys-shake { animation: cqShake 0.45s ease-in-out; animation-delay: calc(0ms - var(--mys-skip, 0ms)); }
+    .mys-glow::after { animation: mysGlow 1.4s ease-in-out both; animation-delay: calc(150ms - var(--mys-skip, 0ms)); }
+    .gold-rain-spark { animation: goldRain 0.95s linear both; animation-delay: calc(var(--gd, 0ms) + 120ms - var(--mys-skip, 0ms)); }
+}
+@keyframes mysFocus { from { filter: blur(var(--mys-blur, 16px)) saturate(0.85); scale: 1.1; } to { filter: blur(0) saturate(1); scale: 1; } }
+@keyframes mysOwlOut { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 0.6; } }
+@keyframes mysOwlHop { 0% { opacity: 0; scale: 0.55; translate: 0 6px; } 40% { opacity: 1; scale: 1.08; translate: 0 -12px; } 70% { scale: 0.96; translate: 0 0; } 85% { scale: 1.02; translate: 0 -2px; } 100% { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes mysGlow { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes goldRain {
+    0% { opacity: 0; translate: 0 0; scale: 0.4; rotate: 45deg; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    10% { opacity: 1; }
+    45% { translate: calc(var(--dx, 0px) * 0.75) var(--dy, -60px); scale: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    100% { opacity: 0; translate: var(--dx, 0px) calc(var(--dy, -60px) + 70px); scale: 0.7; rotate: 225deg; }
+}
+
+/* ===== Mapa: výsledek (question-map.js createMapView s motion, docs/MAPA.md) =====
+   Po odpovědi cílový špendlík dopadne (cqPinDrop z Dobývání, 0,6 s), přerušovaná čára se nakreslí od tipu k cíli (maska z téže cesty,
+   stroke-dashoffset 1 → 0, 0,5 s) a štítek se vzdáleností (data-map-distance, přesunutý z rohu) vyskočí na konci čáry (modePop).
+   Překreslení během pohybu ho dovede dál (--map-skip z question-map.js), pozdější ukáže konečný stav; při „omezit pohyb“ bez animací. */
+.map-tag { position: absolute; left: 0; top: 0; z-index: 2; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.55); }
+@media (prefers-reduced-motion: no-preference) {
+    .map-pin-drop { animation: cqPinDrop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(0ms - var(--map-skip, 0ms)); }
+    .map-line-reveal { animation: mapLineDraw 0.5s ease-out both; animation-delay: calc(380ms - var(--map-skip, 0ms)); }
+    .map-tag-pop { animation: modePop 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(820ms - var(--map-skip, 0ms)); }
+}
+@keyframes mapLineDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
 /* ===== Motivace (blok 32): rámečky za pozvané kamarády a prestiž, tematický víkend, prestiž, Pozvi kamarády, vítězné efekty, vlastní barva obleku ===== */
 /* Rámečky (look.js PERK_FRAMES, art: true): obrázkové prsteny č. 312–314 (scripts/frame-images.py) jako ostatní obrázkové rámečky */
 .frame-pratelsky::after { background-image: url(icons/frames/pratelsky.webp); }
