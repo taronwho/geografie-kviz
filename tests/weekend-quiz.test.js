@@ -295,7 +295,9 @@ test('weekend-quiz.js a weekend-quiz-ui.js jsou zapojené: index.html, service w
     assert.ok(pos('weekend.js') < pos('weekend-quiz.js') && pos('daily-quiz.js') < pos('weekend-quiz.js'), 'po weekend.js a daily-quiz.js');
     assert.ok(pos('weekend-quiz.js') < pos('weekend-quiz-ui.js') && pos('weekend-quiz-ui.js') < pos('app.js'), 'ovladač před app.js');
     assert.ok(Number(/const REQUIRED_SCHEMA = (\d+);/.exec(read('app.js'))[1]) >= 73, 'aplikace potřebuje aspoň schéma 73');
-    // O víkendu s kvízem app.js pruh tematického víkendu nevykreslí (zastoupí ho řádek kvízu)
-    assert.match(read('app.js'), /if \(weekend && !\(weekendCtl && weekendCtl\.live\(\)\)\) \{/);
+    // O víkendu s kvízem app.js řádek tematického víkendu v Soutěži dne nevykreslí (zastoupí ho řádek kvízu se štítkem 2× XP)
+    assert.match(read('app.js'), /const weekendThemeTile = \(\) => \{\s+const weekend = weekendNow\(\);\s+if \(!weekend \|\| \(weekendCtl && weekendCtl\.live\(\)\)\) return null;/);
+    assert.match(read('app.js'), /const DNES_SOUTEZ = \[\(\) => quizHomeCard\(\), \(\) => \(weekendCtl \? weekendCtl\.homeTile\(\) : ''\), \(\) => weekendThemeTile\(\),/);
+    assert.match(read('weekend-quiz-ui.js'), /badge: '2× XP'/, 'štítek 2× XP na řádku Víkendového kvízu');
     assert.ok(Number(/schema_version\(\) returns integer\s+language sql immutable as \$\$ select (\d+) \$\$/.exec(read('supabase/schema.sql'))[1]) >= 73, 'schéma aspoň 73');
 });
