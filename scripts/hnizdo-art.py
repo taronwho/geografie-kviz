@@ -356,19 +356,33 @@ def eye_mask(body, expr, alpha):
 
 # Ptáci z profilu (od 20. 12. 2026): je vidět jedno oko, takže řez napůl by na zavřené oko položil půlku otevřeného. Pootevřené je
 # u nich vždy celé největší (nejbližší) oko, ostatní zůstane zavřené. Starší tvorové mají původní řez (obrázky se nemění).
-WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara')
+# Mytičtí tvorové (20. 12. 2026) po fázích (<druh>-<fáze>): z profilu je vidět jedno oko a řez napůl (nebo mezi okem a změnou
+# u hřebínku či na druhé hlavě) nechal pootevřené oko zavřené. Salamandra ve fázi 1 má obě oči a pusu v jednom celku: řez jen v něm.
+WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara',
+                 'salamandra-2', 'salamandra-4', 'salamandra-5', 'kokatrice-3', 'kokatrice-4', 'kokatrice-5',
+                 'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5')
+WINK_ONE_PART = ('salamandra-1',)
 
 
-def one_eye(m, main=False):
+def wink_main(species, phase):
+    return species in WINK_MAIN_EYE or f'{species}-{phase}' in WINK_MAIN_EYE
+
+
+def one_eye(m, main=False, one_part=False):
     """Maska jen levého oka (na obrázku) z masky zavřených očí: ostrý svislý řez ve sloupci s nejmenší maskou mezi středy očí.
     Oči z profilu nebo blízko sebe můžou mít masku spojenou v jeden celek: pak se hledá mezi 30 a 70 % jeho šířky.
-    S main=True (WINK_MAIN_EYE) se vezme celé největší oko s měkkým okrajem a nic se neřeže."""
+    S main=True (WINK_MAIN_EYE) se vezme celé největší oko s měkkým okrajem a nic se neřeže. S one_part=True (WINK_ONE_PART) se řeže
+    jen největší celek (obě oči spojené pusou), drobné změny vedle něj (žábry) se neberou."""
     count, labels, stats, cents = cv2.connectedComponentsWithStats((m > 0.5).astype(np.uint8))
     if main:
         big = max(range(1, count), key=lambda i: stats[i, cv2.CC_STAT_AREA])
         keep = cv2.dilate((labels == big).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17)))
         return m * keep
     comps = sorted((i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 200), key=lambda i: cents[i][0])
+    if one_part:
+        big = max(comps, key=lambda i: stats[i, cv2.CC_STAT_AREA])
+        comps = [big]
+        m = m * cv2.dilate((labels == big).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17)))
     if len(comps) >= 2: lo, hi = int(cents[comps[0]][0]), int(cents[comps[1]][0])
     else:
         x, w = stats[comps[0], cv2.CC_STAT_LEFT], stats[comps[0], cv2.CC_STAT_WIDTH]
@@ -441,7 +455,7 @@ def owls(species, phase, wanted):
         m = eye_mask(raw(base), raw(name), body[..., 3])
         if name.endswith('-zavrene') and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
-            paths.append(save(np.dstack([body[..., :3], one_eye(m, species in WINK_MAIN_EYE) * body[..., 3]]), wink, dy, quality=84))
+            paths.append(save(np.dstack([body[..., :3], one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART) * body[..., 3]]), wink, dy, quality=84))
         if wanted and name not in wanted and base not in wanted: continue
         expr_rgb = raw(name)
         # Vrstva jen s očima (přes tělo dá totéž co tělo s vloženýma očima); barva mimo oči z těla, ať okraj masky nemá lem.
@@ -482,7 +496,7 @@ def patterns(wanted):
             e_rgb = move(raw(ename))
             mask = eye_mask(pat_rgb, e_rgb, alpha)
             if e == 'zavrene':
-                paths.append(save(np.dstack([pat_rgb, one_eye(mask, sp in WINK_MAIN_EYE) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
+                paths.append(save(np.dstack([pat_rgb, one_eye(mask, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
             rgb = pat_rgb * (1 - mask[..., None]) + e_rgb * mask[..., None]
             paths.append(save(np.dstack([rgb, mask * alpha]), ename, dy, quality=84))
         if wings:
