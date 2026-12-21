@@ -470,12 +470,16 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
         const { feather, pts } = edges[domov];
         const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
         for (let i = 1; i < xs.length; i++) assert.ok(xs[i] > xs[i - 1], `${domov}: hrana zleva doprava`);
-        // Pelíšek je uprostřed: hrana kryje střed šířky a pod nohama tvora (y 1147) nejde hlouběji než o 100 px
+        // Pelíšek je uprostřed: hrana kryje střed šířky a uprostřed (x 540) nejde hlouběji než 100 px pod nohy v dubu (y 1147)
         assert.ok(xs[0] < 540 && xs[xs.length - 1] > 540, `${domov}: hrana přes střed`);
-        assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1170, `${domov}: vršek hrany ${Math.min(...ys)}`);
+        assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1200, `${domov}: vršek hrany ${Math.min(...ys)}`);
+        const mid = pts.findIndex(p => p[0] >= 540);
+        assert.ok(pts[mid][1] <= 1247 && pts[mid - 1][1] <= 1247, `${domov}: hrana uprostřed ${pts[mid][1]}`);
         const box = [Math.trunc(Math.min(...xs)), Math.trunc(Math.min(...ys) - feather - (wobble[domov] || 0) - 2), Math.ceil(Math.max(...xs)), bottoms[domov] || Math.max(1260, Math.max(...ys))];
         // Hra klade vrstvu přesně na tenhle výřez (nest-domovy-ui.js FRONT_PX)
         assert.deepEqual(DomovyUi.FRONT_PX[domov], box, `${domov}: výřez přední vrstvy ve hře`);
+        // Tvor usazený v pelíšku (BED_PX): vrstva sahá aspoň 100 px pod jeho nohy (ocasy, rámeček tvora ve fázi 5)
+        assert.ok(DomovyUi.BED_PX[domov] >= 0 && 1147 + DomovyUi.BED_PX[domov] + 100 <= box[3], `${domov}: spodní kraj vrstvy ${box[3]} pod nohama v ${1147 + DomovyUi.BED_PX[domov]}`);
         for (const tod of ['den', 'soumrak', 'noc']) {
             const bg = webp(`domov-${domov}-${tod}`);
             assert.deepEqual(bg.size, [1080, 1912], `domov-${domov}-${tod}: ${bg.size}`);
