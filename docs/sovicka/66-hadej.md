@@ -169,7 +169,7 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
 - **Pořadí dne** (`minigame-rank.js`, blok 53 a 90 v `supabase/schema.sql`): hodnota = (nevyřešeno ? 1 000 000 : 0) + body × 1000
   + sekundy (nejvýš 999), varianta je QID tajné věci nebo místa. Vyřešené jsou vždy před vzdanými. „Vyřešilo“ v pruhu = podíl
   hráčů, kteří hádanku uhodli. Hodnoty 0 až 1 999 999, varianta `^Q[0-9]{1,10}$`.
-- **Archiv denních her** (`dnes-archiv.js`): obě hry od 20. 12. 2026, minulý den za půlku XP, nic se neukládá ani neposílá.
+- **Archiv denních her** (`dnes-archiv.js`): obě hry od 13. 11. 2026 (hádanka dne ze semínka jde i před spuštěním 20. 12.), minulý den za půlku XP, nic se neukládá ani neposílá.
 - **Záložka Dnes a Hrát**: řádky `hadej-co-card` a `hadej-kde-card` (krátce Co jsem a Kde jsem), dlaždice v Hrát.
 - **Hnízdo:** dohrané kolo (hádanka dne i volná hra, ne archiv) dá jednou denně odměnu za každou hru zvlášť: Co jsem `hadej-co`
   (lampička, klubíčko nebo zvoneček), Kde jsem `hadej-kde` (peříčko na proutku, koupel nebo polštářek), `GAME_ITEMS` v `nest.js`.
@@ -187,6 +187,12 @@ Hra Co jsem: karta s poslední odpovědí (při nové odpovědi se otočí a př
 Hra Kde jsem: kompas (české S, V, J, Z) se střelkou, která se od 3. špatného tipu otočí s mírným zákmitem, karta s tipem
 (vzdálenost naběhne počítadlem), nápovědy s číslem (nová přijede, další je zamčená s počtem zbývajících) a tipy jako štítky
 se vzdáleností a šipkou.
+
+**Rozvržení při klávesnici** (přání hráče 21. 12. 2026: „všechno se to jaksi překrývá“): tipy jsou v jednom vodorovném řádku,
+nejnovější vlevo, starší se posunou prstem do strany (`hadej-guesses-row`), takže se pod nápovědami neukazuje useknutá řada štítků.
+Okraj posuvných nápověd a tipů, za kterým je další obsah, se ztratí do průhledna (`watchEdges` v `hadej-kde-ui.js`, třídy
+`hadej-fade-start` a `hadej-fade-end`). Na obrazovce nižší než 620 px (telefon s otevřenou klávesnicí) je kompas menší (3,6 rem)
+a karta tipu má menší písmo, nápovědy tak mají asi o 40 % víc místa (390×552: 234 px místo 167 px).
 
 Výsledek: Co jsem uzavřený spis (manilová složka, fotka věci na kartičce, razítko Vyřešeno nebo Nevyřešeno), Kde jsem
 pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno. Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
