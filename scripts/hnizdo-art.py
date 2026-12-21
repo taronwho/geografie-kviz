@@ -25,8 +25,10 @@
 #        'destination-in' + drawImage(maska); výsledek nakreslit přes vejce (nejdřív skořápka, pak vzor).
 #    Hard-light s šedí 128 dá přesně zvolenou barvu, tmavší šeď ji ztmaví (násobení), světlejší zesvětlí (screen), takže stínování zůstane.
 #  - Praskliny vejce-praskliny-<1–3>.png → vejce-praskliny-<n>.webp (celé prasklé oválné vejce) a vejce-praskliny-<n>-vrstva.webp: jen
-#    praskliny (rozdíl proti vejce-ovalne-hladke, barva očištěná od skořápky pod nimi) a odlétající úlomky, k položení přes libovolné vejce.
-#    Prasklé vejce se nejdřív zarovná na oválné vejce (vejce-praskliny-3 je nakreslené o kousek větší), rozdíl se bere jen uvnitř obrysu.
+#    praskliny (rozdíl proti vejce-ovalne-hladke, barva očištěná od skořápky pod nimi), k položení přes libovolné vejce. Prasklé vejce
+#    se nejdřív zarovná na oválné vejce (vejce-praskliny-3 je nakreslené o kousek větší), rozdíl se bere jen uvnitř obrysu a kousek od
+#    něj (stopa obrysu prasklého vejce ani úlomky mimo vejce do vrstvy nepatří). Hra vrstvu natáhne na obrys každého vejce a ořízne ji
+#    jeho maskou scény (nest-lihnuti-ui.js, docs/sovicka/76-praskani-a-lihnuti.md); vlastní maska scény vrstva nemá.
 #  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
 #    ikona-trznice, mudrlant-vejce, ikona-fotak a ikony profilu ikona-<id> z PROFILE_ICONS): oříznuté a vycentrované ve čtverci 256 × 256
 #    (jako ikony témat).
@@ -50,7 +52,7 @@
 #    bezešvá dlaždice (posun o polovinu a prolnutí švů, seamless()), zmenší se s opakováním okrajů (wrap_resize) na TEXTURES px
 #    a uloží jako neprůhledný WebP v kvalitě TEX_Q (pár desítek kB).
 #  - Ozdoby (ozdoba-vetvicka, ozdoba-list): průhledné obrázky z generátoru oříznuté na obsah, delší strana DECOR_SIZE px.
-#  - Masky pro scénu <název>-scena.webp (sovy hnizdo-<druh>-<fáze>, vejce, skořápky a vrstvy prasklin): ve scéně (Hnízdo, Sovi les) sova
+#  - Masky pro scénu <název>-scena.webp (sovy hnizdo-<druh>-<fáze>, vejce a skořápky): ve scéně (Hnízdo, Sovi les) sova
 #    a vejce nemají vypadat jako nalepená samolepka, proto se samolepka ořízne maskou bez krémového okraje (CSS mask-image, nest-ui.js
 #    data-cut). Maska = plocha uvnitř vnějšího kraje tmavého obrysu (krémový okraj a mezery jím lemované jsou venku), zúžená o SCENE_INSET
 #    pixelů zdroje (obrys je pak o kousek tenčí a na kraji masky je čistá barva obrysu bez příměsi krémové), s hladkým (vyhlazeným)
@@ -164,21 +166,27 @@ DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 
 # a poslední bod je vnější kraj pelíšku dole, mezi nimi vršek předního okraje pelíšku, po bocích stoupá k bočním okrajům), proložená
 # monotónní kubickou křivkou; první číslo je šířka přechodu v px. U pelíšků s okrajem (seno, větvičky, kapradí, vřes, tráva, listí,
 # mech, kameny, stužky, písek, mince) vede hrana po vršku předního okraje a tvor je usazený níž (nest-domovy-ui.js BED_PX), takže stojí
-# uprostřed pelíšku a okraj mu kryje prsty asi 5–15 px nad nohama jako mech v dubu; měkký přechod (u vláknitých 8–10 px). Polštář,
-# mechová větev a kra mají hranu těsně nad nohama bez usazení. Lotos má ostrou hranu po okraji dvou předních okvětních lístků (naga sedí
-# v květu), horská louka po vršcích květů věnce. Tvrdé rovné plochy (leknín, list lopuchu, kámen zídky) mají ostrou hranu pod nohama
-# a tvora nezakryjí. Pod hranou vrstva kryje celé sloupce až do spodního kraje (DOMOV_BOTTOM, jinak 1260 px nebo nejnižší bod hrany:
-# aspoň 100 px pod nohama usazeného tvora, spodní kraj rámečku tvora ve fázi 5, fénix sedí o 0,2 rámečku níž).
+# uprostřed pelíšku a okraj mu kryje prsty asi 5–15 px nad nohama jako mech v dubu; měkký přechod (u vláknitých 8–10 px). Mechová
+# větev má hranu těsně nad nohama bez usazení. Lotos má ostrou hranu po okraji dvou předních okvětních lístků (naga sedí v květu),
+# horská louka po vršcích květů věnce. Rovné plochy (list lopuchu, leknín, kra, polštář) mají hranu až pod stínem tvora, na skutečném
+# předním kraji plochy (ohyb listu, kraj leknínu, šev polštáře; kra v závěji asi 80 px pod nohama): hrana uprostřed souvislé plochy
+# by stín pod nohama usekla rovnou čarou (přání hráče 21. 12. 2026, beruška na louce). Zídka má hranu po předním kraji horní desky
+# a tvor stojí na desce (nest-domovy-ui.js BED_Y). Pod hranou vrstva kryje celé sloupce až do spodního kraje (DOMOV_BOTTOM, jinak
+# 1260 px nebo nejnižší bod hrany: aspoň 100 px pod nohama usazeného tvora, spodní kraj rámečku tvora ve fázi 5, tvor s ocasem pod
+# nohama sedí až o 0,2 rámečku níž).
 DOMOV_EDGE = {
     'pravek': (8, [(190, 1300), (215, 1225), (260, 1168), (320, 1155), (350, 1170), (380, 1180), (420, 1184), (450, 1197), (490, 1222), (540, 1230),
                (580, 1227), (620, 1221), (660, 1214), (700, 1203), (740, 1192), (790, 1180), (840, 1170), (885, 1225), (900, 1300)]),
-    'jezirko': (1, [(300, 1210), (318, 1165), (380, 1156), (540, 1155), (800, 1155), (848, 1165), (862, 1210)]),
+    'jezirko': (1, [(300, 1230), (306, 1182), (330, 1173), (380, 1172), (410, 1178), (440, 1205), (480, 1222), (540, 1233), (620, 1237), (700, 1231),
+                (770, 1216), (825, 1196), (850, 1172), (862, 1230)]),
     'prales': (10, [(250, 1230), (275, 1165), (340, 1142), (540, 1140), (740, 1142), (805, 1165), (830, 1230)]),
-    'zidka': (1, [(250, 1230), (290, 1180), (370, 1163), (540, 1160), (760, 1160), (860, 1163), (905, 1185), (940, 1230)]),
+    'zidka': (1, [(250, 1150), (278, 1078), (330, 1068), (400, 1068), (460, 1069), (500, 1066), (547, 1057), (600, 1049), (650, 1035), (700, 1025),
+              (750, 1019), (800, 1021), (850, 1038), (895, 1045), (940, 1110)]),
     'dvorek': (10, [(250, 1270), (262, 1185), (300, 1150), (340, 1165), (380, 1175), (430, 1180), (480, 1185), (540, 1187), (600, 1185), (650, 1180),
                (700, 1168), (740, 1152), (770, 1150), (788, 1175), (795, 1270)]),
-    'louka': (1, [(160, 1250), (195, 1175), (280, 1157), (540, 1156), (820, 1157), (910, 1175), (960, 1250)]),
-    'dilna': (4, [(250, 1240), (262, 1162), (312, 1141), (540, 1138), (768, 1141), (818, 1162), (832, 1240)]),
+    'louka': (1, [(160, 1300), (190, 1258), (260, 1246), (540, 1245), (820, 1245), (900, 1252), (960, 1300)]),
+    'dilna': (4, [(250, 1240), (262, 1176), (300, 1164), (350, 1177), (430, 1199), (490, 1215), (546, 1224), (600, 1222), (651, 1214), (700, 1203),
+              (756, 1187), (790, 1173), (812, 1167), (826, 1192), (832, 1240)]),
     'hrad': (6, [(285, 1260), (290, 1180), (330, 1148), (400, 1141), (460, 1145), (540, 1147), (600, 1149), (650, 1145), (710, 1136), (760, 1122),
                (790, 1142), (800, 1230)]),
     'sopka': (5, [(300, 1250), (316, 1180), (340, 1150), (380, 1160), (420, 1165), (460, 1176), (485, 1196), (510, 1192), (540, 1190), (575, 1195),
@@ -188,7 +196,7 @@ DOMOV_EDGE = {
                (800, 1160), (850, 1160), (870, 1200), (880, 1240)]),
     'laguna': (8, [(180, 1240), (230, 1180), (300, 1175), (360, 1195), (420, 1225), (480, 1238), (540, 1240), (600, 1236), (660, 1225), (720, 1205),
                (780, 1190), (830, 1180), (858, 1200), (865, 1240)]),
-    'kra': (8, [(180, 1230), (230, 1168), (330, 1145), (540, 1140), (800, 1145), (860, 1175), (900, 1230)]),
+    'kra': (8, [(180, 1260), (230, 1236), (330, 1227), (540, 1225), (800, 1227), (860, 1236), (900, 1260)]),
     'utes': (10, [(290, 1220), (310, 1135), (360, 1112), (400, 1135), (450, 1143), (540, 1145), (660, 1145), (710, 1132), (750, 1112), (790, 1122),
                (810, 1220)]),
     'nebesa': (6, [(160, 1330), (185, 1225), (240, 1165), (290, 1150), (330, 1185), (370, 1205), (420, 1213), (480, 1214), (540, 1218), (600, 1219),
@@ -939,8 +947,13 @@ def cracks(wanted):
         paths.append(save(img, name, dy))
         a = aligned(raw(name))
         d = cv2.GaussianBlur(np.abs(a - egg).max(axis=2), (0, 0), 0.6)
-        # Jen uvnitř tmavého obrysu obou vajec (prasklé vejce 3 je nahoře o kousek nižší, jeho obrys do vrstvy nepatří)
-        alpha = np.clip((d - 22) / 45, 0, 1) * (interior(egg) & interior(a))
+        # Jen uvnitř tmavého obrysu obou vajec (prasklé vejce 3 je nahoře o kousek nižší, jeho obrys do vrstvy nepatří) a kousek od něj:
+        # obrys prasklého vejce 3 leží po zarovnání asi 42 px zdroje od kraje oválného vejce (těsně uvnitř jeho obrysu) a ve vrstvě by
+        # zůstal jako tenký oblouk, který na jiném tvaru vejce (hra vrstvu natáhne na každé vejce) kreslí čáru uvnitř vejce. Praskliny
+        # proto končí asi 48 px zdroje od kraje vejce (kousek před obrysem). Odlétající úlomky mimo vejce do vrstvy nepatří: hra vrstvu
+        # ořízne maskou vejce, na kterém leží (nest-lihnuti-ui.js), a úlomky při líhnutí kreslí sama v barvě vejce.
+        edge = cv2.distanceTransform((egg_alpha > 128).astype(np.uint8), cv2.DIST_L2, 5)
+        alpha = np.clip((d - 22) / 45, 0, 1) * (interior(egg) & interior(a)) * np.clip((edge - 44) / 4, 0, 1)
         keep = (alpha > 0.5).astype(np.uint8)
         count, labels, stats, _ = cv2.connectedComponentsWithStats(keep)
         big = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 40]).astype(np.uint8)
@@ -949,17 +962,7 @@ def cracks(wanted):
         rgb = a.copy()
         m = alpha > 0.05
         rgb[m] = np.clip((a[m] - (1 - alpha[m])[:, None] * egg[m]) / alpha[m][:, None], 0, 255)
-        # Úlomky mimo vejce (praskliny 3) zůstanou celé z vyříznutého obrázku
-        far = cv2.dilate((egg_alpha > 8).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45))) == 0
-        count, labels, stats, _ = cv2.connectedComponentsWithStats(((img[..., 3] > 128) & far).astype(np.uint8))
-        pieces = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 30]).astype(np.uint8)
-        out = far & (cv2.dilate(pieces, np.ones((5, 5), np.uint8)) > 0)
-        alpha[out] = img[..., 3][out] / 255
-        rgb[out] = img[..., :3][out]
         paths.append(save(np.dstack([rgb, alpha * 255]), f'{name}-vrstva', dy))
-        # Maska scény vrstvy: na vejci celá, odlétající úlomky bez krémového okraje
-        scene = np.where(far, scene_alpha(a, img[..., 3]), 1) * 255
-        paths.append(save(np.dstack([np.full_like(scene, 255)] * 3 + [scene]), f'{name}-vrstva-scena', dy, quality=80))
     return paths
 
 

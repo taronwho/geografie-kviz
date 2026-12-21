@@ -478,8 +478,10 @@
             return `<svg viewBox="0 0 32 30" aria-hidden="true" focusable="false" class="block h-full w-full"><defs><linearGradient id="${id}" x1="0.15" y1="0" x2="0.55" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset="0.5" stop-color="#ff6b96"/><stop offset="1" stop-color="#d4245c"/></linearGradient></defs><path d="M16 28.6C14.5 27.3 2 19.7 2 10.5 2 5.9 5.4 2.6 9.6 2.6c2.7 0 4.9 1.4 6.4 3.6 1.5-2.2 3.7-3.6 6.4-3.6 4.2 0 7.6 3.3 7.6 7.9 0 9.2-12.5 16.8-14 18.1z" fill="url(#${id})" stroke="#a3123f" stroke-opacity="0.35" stroke-width="1"/><ellipse cx="9.4" cy="8.8" rx="4.3" ry="2.5" transform="rotate(-32 9.4 8.8)" fill="#fff" fill-opacity="0.78"/><circle cx="14.1" cy="6.2" r="1.15" fill="#fff" fill-opacity="0.85"/><path d="M22.5 22.5c2.6-2.3 4.6-4.9 5.6-7.6" fill="none" stroke="#fff" stroke-opacity="0.28" stroke-width="1.6" stroke-linecap="round"/></svg>`;
         };
         const HEART_LIFE = 2700;
-        // Tvor posazený níž (hn-sink-<n>, fénix): hlava je o tolik níž, efekty u hlavy taky
+        // Tvor posazený níž (hn-sink-<n>, fénix) nebo do strany (hn-dx-<n>, doleva hn-dx-m<n>, raptor): hlava je o tolik níž či vedle,
+        // efekty u hlavy taky (podíl boxu tvora)
         const sinkIn = (target) => { const el = target && target.querySelector('.hn-live'); const m = el && /\bhn-sink-(\d+)/.exec(el.className); return m ? Number(m[1]) / 100 : 0; };
+        const dxIn = (target) => { const el = target && target.querySelector('.hn-live'); const m = el && /\bhn-dx-(m?)(\d+)/.exec(el.className); return m ? (m[1] ? -1 : 1) * Number(m[2]) / 100 : 0; };
         const burst = (fx, target, kind) => {
             if (!fx || !target || typeof document === 'undefined') return;
             const box = fx.getBoundingClientRect();
@@ -491,7 +493,7 @@
             wrap.className = 'hn-hearts pointer-events-none absolute';
             wrap.setAttribute('aria-hidden', 'true');
             wrap.dataset.hearts = kind;
-            wrap.style.left = `${rect.left - box.left + rect.width / 2}px`;
+            wrap.style.left = `${rect.left - box.left + rect.width * (0.5 + dxIn(target) * scale)}px`;
             wrap.style.top = `${rect.top - box.top + rect.height * (0.88 - 0.8 * scale + sinkIn(target) * scale) - size * 0.15}px`;
             wrap.style.setProperty('--hs', `${size}px`);
             const heal = kind === 'cure';
@@ -672,7 +674,7 @@
             const scaleEl = target.querySelector('[data-scale]');
             const scale = scaleEl ? Number(scaleEl.dataset.scale) || 1 : 1;
             const size = Math.max(14, Math.min(30, rect.width * scale * 0.17));
-            const x = rect.left - box.left + rect.width / 2;
+            const x = rect.left - box.left + rect.width * (0.5 + dxIn(target) * scale);
             return {
                 fx, size, x, head: rect.top - box.top + rect.height * (0.88 - 0.8 * scale + sinkIn(target) * scale), owlH: rect.height * 0.78 * scale, owlW: rect.width * scale,
                 // V hnízdě a krmítku vždy vlevo: vpravo nahoře je cedulka Krmítko / Hnízdo, bublina by se schovala za ni
