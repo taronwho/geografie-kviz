@@ -132,7 +132,8 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
   - Dnešní plán je zrušený. Pruhy Truhla, Zlatá truhla, Sezóna, Záchrana série, Kronika, Záhada a Dárek jsou čipy v banneru a okno Co dnes čeká.
   - Testy `tests/e2e-dnes.test.js` a `nav.dnesGame(tab, hra)` v `tests/nav.js` (otevře hru z Dnes, i když je jen v okně).
 - **Archiv denních her** (schéma 88, 20. 12. 2026, `docs/sovicka/65-archiv-dennich-her.md`, moduly `dnes-archiv.js` a `dnes-archiv-ui.js`).
-  Minulé dny Dnešních otázek, Řetězovky, Řazení, Vah, Skládačky a obou hádanek Hádej od začátku každé hry do včerejška: dlaždice Archiv v okně Všechny hry
+  Minulé dny Dnešních otázek, Kvízu dne (od 23. 11. 2026, `daily-quiz-archiv.js`), Řetězovky, Řazení, Vah, Skládačky, obou hádanek Hádej a Tajemné otázky
+  od začátku každé hry do včerejška: dlaždice Archiv v okně Všechny hry
   a odkaz Minulé dny v úvodech her. Kalendář s tečkami (hráno v den, v archivu, nehráno), po dohrání pořadí toho dne jen ke čtení.
   XP polovina základu, nejvýš 5 her s XP za den, nepočítá se do sérií, odměn Hnízda, odznaků, cílů ani statistik dne. Schéma 88 jen
   ruší třicetidenní omezení čtení pořadí (`chain_day_stats`, `minigame_board`, `minigame_friends`).

@@ -6,7 +6,7 @@ const A = require('../dnes-archiv.js');
 const TODAY = '2026-12-23';
 
 test('rozsah dnů: od začátku hry do včerejška, dnešek a budoucnost ne', () => {
-    assert.deepEqual(A.GAMES.map(g => [g.id, g.from]), [['daily', '2026-11-17'], ['chain', '2026-11-13'], ['sorting', '2026-11-13'], ['vahy', '2026-11-13'], ['puzzle', '2026-11-13'], ['hadej-co', '2026-11-13'], ['hadej-kde', '2026-11-13'], ['mystery', '2026-11-17']]);
+    assert.deepEqual(A.GAMES.map(g => [g.id, g.from]), [['daily', '2026-11-17'], ['quiz', '2026-11-23'], ['chain', '2026-11-13'], ['sorting', '2026-11-13'], ['vahy', '2026-11-13'], ['puzzle', '2026-11-13'], ['hadej-co', '2026-11-13'], ['hadej-kde', '2026-11-13'], ['mystery', '2026-11-17']]);
     assert.equal(A.open('chain', '2026-11-13', TODAY), true);
     assert.equal(A.open('chain', '2026-11-12', TODAY), false);
     assert.equal(A.open('daily', '2026-11-16', TODAY), false);
@@ -25,7 +25,14 @@ test('rozsah dnů: od začátku hry do včerejška, dnešek a budoucnost ne', ()
     assert.equal(A.lastDay(TODAY), '2026-12-22');
     assert.deepEqual(A.gamesOn('2026-11-20', TODAY).map(g => g.id), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
     assert.deepEqual(A.gamesOn('2026-11-14', TODAY).map(g => g.id), ['chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde']);
-    assert.deepEqual(A.gamesOn('2026-12-21', TODAY).map(g => g.id), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
+    assert.deepEqual(A.gamesOn('2026-12-21', TODAY).map(g => g.id), ['daily', 'quiz', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
+    // Kvíz dne: od 23. 11. 2026 (22. 11. večer přibyla dvě témata, dřívější dny by měly jiná témata dne), dnešek ne
+    assert.equal(A.open('quiz', '2026-11-22', TODAY), false);
+    assert.equal(A.open('quiz', '2026-11-23', TODAY), true);
+    assert.equal(A.open('quiz', '2026-12-22', TODAY), true);
+    assert.equal(A.open('quiz', TODAY, TODAY), false);
+    assert.equal(A.game('quiz').label, 'Kvíz dne');
+    assert.deepEqual(A.gamesOn('2026-11-23', TODAY).map(g => g.id).slice(0, 3), ['daily', 'quiz', 'chain']);
     // Tajemná otázka: kolo dne jde sestavit znovu od 17. 11. 2026 (stabilní možnosti jako Dnešní otázky), dnešek ne
     assert.equal(A.open('mystery', '2026-11-16', TODAY), false);
     assert.equal(A.open('mystery', '2026-11-17', TODAY), true);
@@ -132,7 +139,7 @@ test('značky kalendáře: odehráno v ten den má přednost před archivem', ()
     state = A.finish(state, { id: 'daily', day: '2026-12-21', topic: 'zeme', base: 20, today: TODAY }).state;
     const local = (id, day) => id === 'chain' && day === '2026-12-21';
     assert.deepEqual(A.marks(state, '2026-12-21', TODAY, local), [
-        { id: 'daily', mark: 'archiv' }, { id: 'chain', mark: 'day' }, { id: 'sorting', mark: 'archiv' }, { id: 'vahy', mark: '' }, { id: 'puzzle', mark: '' },
+        { id: 'daily', mark: 'archiv' }, { id: 'quiz', mark: '' }, { id: 'chain', mark: 'day' }, { id: 'sorting', mark: 'archiv' }, { id: 'vahy', mark: '' }, { id: 'puzzle', mark: '' },
         { id: 'hadej-co', mark: '' }, { id: 'hadej-kde', mark: '' }, { id: 'mystery', mark: '' }
     ]);
     assert.deepEqual(A.marks(state, '2026-12-21', TODAY, () => true, ['sorting']), [{ id: 'sorting', mark: 'day' }]);
@@ -153,4 +160,17 @@ test('Tajemná otázka v archivu: půlka základu běžné hry (10 + 2 × body),
     assert.deepEqual([failed.reason, failed.xp, A.xpLeft(failed.state, TODAY)], ['zero', 0, 5]);
     assert.equal(A.finish(A.parse(null), { id: 'mystery', day: '2026-11-16', base: 30, today: TODAY }).reason, 'none', 'před 17. 11. archiv Tajemné otázky není');
     assert.deepEqual(A.marks(out.state, '2026-12-01', TODAY, () => false, ['mystery']), [{ id: 'mystery', mark: 'archiv' }]);
+});
+
+test('Kvíz dne v archivu: půlka základu (XP za odpovědi + 30 za dokončení), záznam se nezahodí při čtení', () => {
+    // 9 správně za 4 body (9 × 30) a jedna špatně (2): odpovědi 272 + 30 za dokončení = 302, z archivu 151
+    let out = A.finish(A.parse(null), { id: 'quiz', day: '2026-12-01', base: 302, today: TODAY, note: '9/10 · 36 bodů', ok: false });
+    assert.deepEqual([out.reason, out.xp], ['xp', 151]);
+    assert.deepEqual(A.entry(out.state, 'quiz', '2026-12-01'), { at: TODAY, xp: 151, note: '9/10 · 36 bodů', ok: false });
+    assert.deepEqual(A.parse(JSON.parse(JSON.stringify(out.state))), out.state, 'záznam Kvízu dne se při čtení neztratí');
+    assert.deepEqual(A.marks(out.state, '2026-12-01', TODAY, () => false, ['quiz']), [{ id: 'quiz', mark: 'archiv' }]);
+    // Znovu stejný den, den hraný v ten den a den před 23. 11.
+    assert.equal(A.finish(out.state, { id: 'quiz', day: '2026-12-01', base: 302, today: TODAY }).reason, 'again');
+    assert.equal(A.finish(out.state, { id: 'quiz', day: '2026-12-02', base: 302, today: TODAY, before: true }).reason, 'before');
+    assert.equal(A.finish(A.parse(null), { id: 'quiz', day: '2026-11-22', base: 302, today: TODAY }).reason, 'none');
 });

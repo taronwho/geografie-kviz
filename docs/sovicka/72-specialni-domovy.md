@@ -91,7 +91,21 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
 - **Usazení v pelíšku** (`BED_PX` v `nest-domovy-ui.js`, 21. 12. 2026): tvor stojí uprostřed pelíšku (vodorovně uprostřed scény, u pelíšků
   mimo střed posunutý `BED_X`: `potok` 50 px a `jezirko` 40 px doprava, `--hn-bed-x`) a přední okraj mu kryje prsty jako mech v dubu. Dospělý je o `BED_PX` pixelů pozadí níž než v dubu (`pravek` 82, `laguna` 100,
   `oaza` 98, `nebesa` 78 a další, tabulka v oddílu 87), mládě a vejce se zanoří úměrně své velikosti (`--hn-bed`, `--hn-bed-k`,
-  `nest-ui.js` `fitScene`). Rovné plochy (leknín, list, kámen), polštář, větev, kra, lotos, květinové a ohnivé hnízdo zůstávají beze změny.
+  `nest-ui.js` `fitScene`). Rovné plochy (leknín, list, kámen, polštář, kra), větev, lotos, květinové a ohnivé hnízdo zůstávají na 0.
+- **Rovné plochy bez useknutého stínu** (přání hráče 21. 12. 2026: „beruška má pod sebou nějakou divnou čáru a přerušený stín“):
+  hrana přední vrstvy uprostřed souvislé plochy usekla stín pod nohama rovnou čarou. U listu (`louka`), leknínu (`jezirko`),
+  kry (`kra`) a polštáře (`dilna`) proto vede až pod stínem dospělého, po skutečném předním kraji plochy (ohyb listu, kraj leknínu,
+  šev polštáře, v kře asi 80 px pod nohama). Tvor na ploše stojí celý i se stínem, nic ho nezakrývá. U pelíšků s okrajem
+  (seno, mech, větvičky) končí stín na okraji, to vypadá přirozeně. Hlídá `tests/hnizdo-art.test.js` (stín na telefonu 390 × 780).
+- **Zídka** (přání hráče 21. 12. 2026: „Ještěrka je mimo zídku“): nohy v 1147 px pozadí byly na přední stěně kamene, takže
+  ještěrka stála ve vzduchu před zídkou. `BED_Y` (`nest-domovy-ui.js`, `--hn-bed-y`) posune dospělého, mládě i vejce stejně
+  o 87 px pozadí výš na horní desku a hrana přední vrstvy vede po jejím šikmém předním kraji (asi 1068 px vlevo, 1020 px vpravo):
+  zadní nohy stojí na desce, přední prsty schová kraj desky. Stín leží na desce a končí na jejím kraji.
+- **Dílna** (přání hráče 21. 12. 2026: „Robot ještě není uprostřed hnízda“): robot stál vodorovně uprostřed, ale nohy v 1147 px
+  pozadí byly u předního švu polštáře. Horní plocha polštáře sahá asi od 997 (zadní obrys) do 1224 px (přední šev), `BED_Y` −37
+  posune dospělého, mládě i vejce stejně doprostřed (nohy v 1110). Tvor mimo střed obrázku se navíc posune do strany (`dxOf`, oddíl 18).
+- **Tvorové s ocasem pod nohama** (oddíl 18, `sinkOf`) sedí o kus níž i v domově, ocas leží přes přední okraj pelíšku (tukan,
+  kolibřík a ara v pralese, ledňáček na leknínu).
 - **Ozdoby** na místech `DOMOV_DECO_AT` z oddílu 87 (`vlevo`, `vpravo`, `mech-l`, `mech-r`). Pozici nahoře (vlaječky, hvězdičky,
   girlanda) domovy nemají, útes nemá místo vpravo dole (za římsou je moře). Výzdoba v domově nabídne jen jeho pozice,
   ozdoba na pozici, kterou domov nemá, se neukáže a hráči zůstane.
