@@ -239,8 +239,9 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 # bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
 # i všechno krémové, co s okolím souvisí přes krémové pixely (do těla se tak nedostane: tělo od okraje dělí tmavý obrys)
 # Kokatrice: vějíř zvednutého křídla ve fázi 5 má mezi špičkami per krémové zátoky hlubší než SCENE_REACH.
+# Wyverna a amfisbaina (21. 12. 2026): krémové zálivy mezi zvednutým křídlem a krkem a mezi bříškem a nohama jsou hlubší.
 SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
-                     'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara', 'kokatrice')
+                     'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara', 'kokatrice', 'wyverna', 'amfisbaena')
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
@@ -431,8 +432,35 @@ def eye_mask(body, expr, alpha):
 # u hřebínku či na druhé hlavě) nechal pootevřené oko zavřené. Salamandra ve fázi 1 má obě oči a pusu v jednom celku: řez jen v něm.
 WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara',
                  'salamandra-2', 'salamandra-4', 'salamandra-5', 'kokatrice-3', 'kokatrice-4', 'kokatrice-5',
-                 'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5')
+                 'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5',
+                 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna')
 WINK_ONE_PART = ('salamandra-1',)
+# Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
+# oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
+WINK_ABOVE = {'hnizdo-naga-4': 372}
+# Vzdálené oko z profilu na okraji hlavy (21. 12. 2026): na těle je otevřené (vyboulený obrys s odleskem), u amfisbainy ve fázi 2
+# ho nechal otevřené i zdroj zavřených očí (u wyverny ve fázi 2 a 4 ho zdroj zavřel a maska ho pokryje celé).
+# Střed a poloměr (px zdroje 1024) a výraz, ze kterého se zavřené oko vezme (None = zdroj zavřených očí ho už zavřel).
+# Kruh patří celý do vrstvy zavřených očí a nikdy do pootevřeného oka.
+FAR_EYE = {'hnizdo-amfisbaena-2': ((774, 218), 17, 'stastne')}
+
+
+def far_eye(base, shape, grow=0):
+    """Měkký kruh vzdáleného oka z FAR_EYE (0–1, 1024²), nebo None."""
+    if base not in FAR_EYE: return None
+    (cx, cy), r, _ = FAR_EYE[base]
+    disk = np.zeros(shape, np.uint8)
+    cv2.circle(disk, (cx, cy), r + grow, 1, -1)
+    return cv2.GaussianBlur(disk.astype(np.float32), (0, 0), 3)
+
+
+def closed_src(base):
+    """Zdroj zavřených očí; vzdálené oko z FAR_EYE zavřené podle jiného výrazu (stejný rám, liší se jen oči)."""
+    a = raw(f'{base}-zavrene')
+    if FAR_EYE.get(base, (0, 0, None))[2]:
+        w = far_eye(base, a.shape[:2])[..., None]
+        a = a * (1 - w) + raw(f'{base}-{FAR_EYE[base][2]}') * w
+    return a
 
 
 def wink_main(species, phase):
@@ -469,6 +497,22 @@ HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'peli
 HOLE_CREAM = 0.8  # skutečná mezera (mezi nohama) má kolem sebe celý krémový okraj samolepky; díra v peří ne
 
 
+def real_gap(a, comp, x, y, ww, hh):
+    """Skutečná mezera v horní polovině tvora (smyčka ocasu amfisbainy, mezera mezi zvednutým křídlem a tělem): uvnitř barva pozadí
+    (#2d3034), kolem dokola krémový okraj samolepky (prstenec 1–6 px) a za ním tmavý obrys (12–27 px). Chřípí ary nebo oko
+    v bílé skvrně má kolem sebe bílé peří bez obrysu, tmavá zornice v krémovém peří nemá celý krémový prstenec."""
+    h, w = comp.shape
+    y0, y1, x0, x1 = max(0, y - 30), min(h, y + hh + 30), max(0, x - 30), min(w, x + ww + 30)
+    c = comp[y0:y1, x0:x1].astype(np.uint8)
+    px = a[y0:y1, x0:x1]
+    grow = lambda k: cv2.dilate(c, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))) > 0
+    ring = grow(13) & ~(cv2.dilate(c, np.ones((3, 3), np.uint8)) > 0)
+    bg = np.median(np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)]), axis=0)
+    inside = float(np.median(np.abs(px[c > 0] - bg).max(axis=1)))
+    dark = float((px[grow(55) & ~grow(25)].mean(axis=1) < 90).mean())
+    return cream_ratio(px[ring]) >= 0.95 and inside <= 16 and dark >= 0.25
+
+
 def owl_cutout(name):
     """Vyříznutá sova bez děr v peří: cut() z topic-icons.py dělá průhledné uzavřené plochy barvy pozadí lemované krémovou
     barvou (mezera mezi nohama), jenže šedý závoj sýce rousného a šedé peří puštíka bradatého s bílými lemy vypadá podobně.
@@ -487,9 +531,9 @@ def owl_cutout(name):
         x, y, ww, hh, _ = stats[i]
         if x == 0 or y == 0 or x + ww >= w or y + hh >= h: continue
         # Oko ve světlé skvrně (papuchalk, kakadu) má kolem sebe krémovou barvu jako mezera mezi nohama: malá uzavřená plocha
-        # v horní polovině tvora je vždycky oko nebo kresba na hlavě, ne mezera, a vyplní se
+        # v horní polovině tvora je oko nebo kresba na hlavě a vyplní se; průhledná zůstane jen skutečná mezera (real_gap)
         if any(f'-{sp}-' in name for sp in HEAD_HOLE_FILL) and y + hh / 2 < top + 0.5 * (bottom - top) and ww * hh < 9000:
-            holes.append(i)
+            if not real_gap(a, labels == i, x, y, ww, hh): holes.append(i)
             continue
         y0, y1, x0, x1 = max(0, y - 8), min(h, y + hh + 8), max(0, x - 8), min(w, x + ww + 8)
         comp = (labels[y0:y1, x0:x1] == i).astype(np.uint8)
@@ -523,12 +567,22 @@ def owls(species, phase, wanted):
     if wanted and not any(n in wanted for n in names + [wink]): return paths
     for name in names[1:]:
         if wanted and name not in wanted and not (name.endswith('-zavrene') and wink in wanted) and base not in wanted: continue
-        m = eye_mask(raw(base), raw(name), body[..., 3])
-        if name.endswith('-zavrene') and (not wanted or wink in wanted or name in wanted or base in wanted):
+        closed = name.endswith('-zavrene')
+        expr_rgb = closed_src(base) if closed else raw(name)
+        m = eye_mask(raw(base), expr_rgb, body[..., 3])
+        far = far_eye(base, m.shape) if closed else None
+        if far is not None:
+            # Celé vzdálené oko do masky, jen uvnitř samolepky výrazu (krémový okraj kolem vyboulení oka na těle zůstane z těla)
+            bg = np.median(np.concatenate([expr_rgb[:8].reshape(-1, 3), expr_rgb[-8:].reshape(-1, 3)]), axis=0)
+            m = np.maximum(m, far * (np.abs(expr_rgb - bg).max(axis=2) > 40) * (body[..., 3] / 255))
+        if closed and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
-            paths.append(save(np.dstack([body[..., :3], one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART) * body[..., 3]]), wink, dy, quality=84))
+            w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART)
+            if far is not None: w = w * (1 - far_eye(base, m.shape, grow=6))
+            if base in WINK_ABOVE:
+                w = w * np.clip((WINK_ABOVE[base] - np.arange(m.shape[0], dtype=np.float32)) / 8 + 0.5, 0, 1)[:, None]
+            paths.append(save(np.dstack([body[..., :3], w * body[..., 3]]), wink, dy, quality=84))
         if wanted and name not in wanted and base not in wanted: continue
-        expr_rgb = raw(name)
         # Vrstva jen s očima (přes tělo dá totéž co tělo s vloženýma očima); barva mimo oči z těla, ať okraj masky nemá lem.
         # Používá se raw(name), ne owl_cutout(name), jinak by vyříznutá díra v tmavém oku vyrobila červený/růžový okraj při alpha-unpremultiply.
         rgb = body[..., :3] * (1 - m[..., None]) + expr_rgb * m[..., None]
