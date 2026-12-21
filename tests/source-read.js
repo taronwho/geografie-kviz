@@ -11,6 +11,8 @@ const PARTS = {
     'app.js': ['app.js', 'gold-ui.js', 'dnes-ui.js', 'dnes-archiv.js', 'dnes-archiv-ui.js', 'gift-notice.js', 'partak-rada-ui.js', 'weekend-quiz-ui.js'],
     'chain.js': ['chain.js', 'chain-pestrost.js', 'chain-doplneni.js'],
     'season.js': ['season.js', 'season-vzhled.js'],
+    // Medaile pořadí (medaile.js) používá i Řetězovka, Kvíz dne, Víkendový kvíz a skupiny: načte se dřív než všechny
+    'minigame-rank.js': ['minigame-rank.js', 'medaile.js'],
 };
 
 const readSource = (file) => (PARTS[file] || [file]).map(name => fs.readFileSync(path.join(ROOT, name), 'utf8')).join('\n');

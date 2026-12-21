@@ -1,4 +1,4 @@
-## 66. Hádej, co jsem a Hádej, kde jsem: dvě hádanky s Mudrlantem (20. 12. 2026, schéma 89)
+## 66. Hádej, co jsem a Hádej, kde jsem: dvě hádanky s Mudrlantem (20. 12. 2026, schéma 90)
 
 Dvě nové hry z návrhu hráče. Každá má hádanku dne (stejnou pro všechny, s pořadím dne na serveru a v archivu denních her)
 a volnou hru se třemi úrovněmi. Na záložce Dnes i v Hrát jsou to dvě samostatné hry (Co jsem a Kde jsem). Vzorem byly Váhy
@@ -85,7 +85,7 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   Volná hra 6/8/10 XP podle úrovně, za skvělý výsledek +4 XP, strop 60 XP za den.
 - **Uložení**: `mudrlant.hadej-co` a `mudrlant.hadej-kde` (hry dne 60 dní zpět s celým zápisem, rozehraná hra se obnoví,
   posledních 40 věcí se ve volné hře neopakuje).
-- **Pořadí dne** (`minigame-rank.js`, blok 53 a 89 v `supabase/schema.sql`): hodnota = (nevyřešeno ? 1 000 000 : 0) + body × 1000
+- **Pořadí dne** (`minigame-rank.js`, blok 53 a 90 v `supabase/schema.sql`): hodnota = (nevyřešeno ? 1 000 000 : 0) + body × 1000
   + sekundy (nejvýš 999), varianta je QID tajné věci nebo místa. Vyřešené jsou vždy před vzdanými. „Vyřešilo“ v pruhu = podíl
   hráčů, kteří hádanku uhodli. Hodnoty 0 až 1 999 999, varianta `^Q[0-9]{1,10}$`.
 - **Archiv denních her** (`dnes-archiv.js`): obě hry od 20. 12. 2026, minulý den za půlku XP, nic se neukládá ani neposílá.

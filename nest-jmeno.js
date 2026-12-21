@@ -49,7 +49,11 @@
         hipogryf: ['Cvalík', 'Kopýtek', 'Orlík', 'Rytíř', 'Hřívák', 'Šedivák', 'Vítr', 'Letec'],
         krtnik: ['Hrbolek', 'Ostnáček', 'Trávníček', 'Kopeček', 'Hrabálek', 'Bodlinák', 'Ježoun', 'Kuličák'],
         beruska: ['Tečka', 'Puntička', 'Sedmička', 'Tečkulka', 'Mašlička', 'Jahůdka', 'Kropenka', 'Krovečka'],
-        naga: ['Korunka', 'Perla', 'Vlnka', 'Nefritka', 'Smaragda', 'Tůňka', 'Lagunka', 'Šupinka']
+        naga: ['Korunka', 'Perla', 'Vlnka', 'Nefritka', 'Smaragda', 'Tůňka', 'Lagunka', 'Šupinka'],
+        salamandra: ['Jiskřička', 'Uhlinka', 'Plamenka', 'Žárinka', 'Ohnivka', 'Skvrnka', 'Krbínka', 'Svítilka'],
+        kokatrice: ['Hřebínka', 'Erbinka', 'Kokrhelka', 'Hlídečka', 'Bronzinka', 'Ostražitka', 'Zlatěnka', 'Pernatka'],
+        wyverna: ['Safírka', 'Oblačnice', 'Větrnice', 'Hradnička', 'Křidélka', 'Modřenka', 'Vichřička', 'Šupinatka'],
+        amfisbaena: ['Dvojka', 'Dvojhlávka', 'Zrcadlenka', 'Perlička', 'Nefrita', 'Kličkovka', 'Dvojčinka', 'Obratlinka']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];

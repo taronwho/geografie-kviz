@@ -41,8 +41,8 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
     t.after(async () => { await browser.close(); server.close(); });
 
     // gap = počítadlo otázek do další otázky na mapě (10 = hned další vhodná otázka je na mapě)
-    const open = async ({ width = 390, height = 780, colorScheme = 'light', variant = 'choices', gap = 10, categories = ['mesto'], storage = {}, hasTouch = false, now = '2026-11-04T12:00:00', share = null } = {}) => {
-        const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme, hasTouch });
+    const open = async ({ width = 390, height = 780, colorScheme = 'light', variant = 'choices', gap = 10, categories = ['mesto'], storage = {}, hasTouch = false, now = '2026-11-04T12:00:00', share = null, reducedMotion = 'no-preference' } = {}) => {
+        const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme, hasTouch, reducedMotion });
         await context.clock.setFixedTime(new Date(now));
         if (share !== null) await context.addInitScript((value) => { window.MUDRLANT_MAP_SHARE = value; }, share);
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
@@ -397,6 +397,91 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
                 assert.deepEqual(problems, []);
                 await context.close();
             }
+        }
+    });
+
+    // Pohyb výsledku: špendlík dopadne (0,6 s), čára se nakreslí od tipu k cíli (0,5 s od 0,38 s) a štítek se vzdáleností
+    // vyskočí na jejím konci (od 0,82 s). Text i poloha štítku jsou v HTML hned, překreslení pohyb nepřehraje,
+    // bez pohybu (prefers-reduced-motion) je hned konečný stav.
+    const MOTION = ['cqPinDrop', 'mapLineDraw', 'modePop'];
+    const running = (tab) => tab.evaluate((names) => [...document.querySelectorAll('#map-guess, #map-guess *')]
+        .flatMap(element => element.getAnimations()).map(animation => animation.animationName).filter(name => names.includes(name)), MOTION);
+    const rects = (tab) => tab.evaluate(() => {
+        const box = (element) => { if (!element) return null; const r = element.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+        const zoom = document.querySelector('[data-map-zoom]');
+        return { label: box(document.querySelector('[data-map-distance]')), pin: box(document.querySelector('#map-guess [data-mark="target"]')), zoom: box(zoom && zoom.parentElement), map: box(document.getElementById('map-guess')) };
+    });
+    const labelAtTarget = async (tab, where) => {
+        const { label, pin, zoom, map } = await rects(tab);
+        assert.ok(label && pin, `štítek a cíl ${where}`);
+        const pinX = (pin.l + pin.r) / 2;
+        assert.ok(label.l <= pinX && label.r >= pinX, `štítek je nad špendlíkem nebo pod ním ${where}`);
+        assert.ok(label.b <= pin.t + 2 || label.t >= pin.b - 2, `štítek nezakryje špendlík ${where}`);
+        assert.ok(label.t - pin.b < 20 && pin.t - label.b < 20, `štítek nejvýš kousek od špendlíku ${where}`);
+        assert.ok(label.l >= map.l - 1 && label.r <= map.r + 1, `štítek uvnitř mapy ${where}`);
+        assert.ok(label.r <= zoom.l || label.l >= zoom.r || label.b <= zoom.t || label.t >= zoom.b, `štítek nepřekryje tlačítka přiblížení ${where}`);
+    };
+    const answerAside = async (tab) => {
+        const { data } = await session(tab);
+        const target = await screenPoint(tab, data.question.map.lat, data.question.map.lon);
+        const map = await tab.locator('[data-map-question]').boundingBox();
+        await tab.mouse.click(Math.max(map.x + 30, Math.min(map.x + map.width - 70, target.x - 50)), Math.max(map.y + 60, Math.min(map.y + map.height - 20, target.y + 35)));
+        await tab.click('[data-action="map-confirm"]');
+        await waitForMap(tab, '#map-guess');
+    };
+    const otherTab = async (tab) => {
+        await tab.click('[data-action="result-tab"]:not([data-step="guess"])');
+        await tab.click('[data-action="result-tab"][data-step="guess"]');
+        await waitForMap(tab, '#map-guess');
+    };
+    await t.test('výsledek: špendlík dopadne, čára se nakreslí a štítek se vzdáleností vyskočí u cíle; po překreslení nic znovu, bez pohybu hned konečný stav', async () => {
+        const shots = process.env.MAP_SHOTS;
+        for (const [width, height, colorScheme, reducedMotion] of [[390, 780, 'light', 'no-preference'], [360, 640, 'dark', 'no-preference'], [360, 640, 'light', 'reduce'], [390, 780, 'dark', 'reduce']]) {
+            const where = `${width}×${height} ${colorScheme} ${reducedMotion}`;
+            const { context, tab, problems } = await open({ width, height, colorScheme, reducedMotion });
+            await startZemepis(tab);
+            await waitForMap(tab);
+            await tab.waitForTimeout(700);
+            await answerAside(tab);
+            // Konečný text i poloha štítku hned po vykreslení
+            assert.match(await tab.textContent('[data-map-distance]'), /^Vedle o \d[\d\s\u00a0]* km/, where);
+            assert.equal(await tab.locator('#map-guess > [data-map-distance].map-tag').count(), 1, `štítek je v mapě ${where}`);
+            assert.match(await tab.getAttribute('[data-map-distance]', 'style'), /translate: -?[\d.]+px -?[\d.]+px/, `štítek má polohu ${where}`);
+            if (reducedMotion === 'reduce') {
+                assert.equal(await tab.locator('#map-guess .map-pin-drop, #map-guess .map-tag-pop, #map-guess [data-line-reveal]').count(), 0, `bez pohybu nic nedopadá ${where}`);
+                assert.equal(await tab.getAttribute('#map-guess [data-map-line]', 'mask'), null, `čára je celá hned ${where}`);
+                assert.deepEqual(await running(tab), [], where);
+                await labelAtTarget(tab, where);
+                if (shots) await tab.screenshot({ path: path.join(shots, `vysledek-bez-pohybu-${width}x${height}-${colorScheme}.png`) });
+            } else {
+                assert.equal(await tab.locator('#map-guess [data-pin-drop].map-pin-drop').count(), 1, `špendlík dopadá ${where}`);
+                assert.equal(await tab.locator('#map-guess [data-line-reveal]').count(), 1, `čára se kreslí ${where}`);
+                assert.equal(await tab.locator('#map-guess > .map-tag-pop').count(), 1, `štítek vyskočí ${where}`);
+                assert.deepEqual([...new Set(await running(tab))].sort(), [...MOTION].sort(), where);
+                if (width === 360) {
+                    // Překreslení v půlce pohybu (jiná záložka a zpět) naváže, nezačne znovu
+                    await otherTab(tab);
+                    const skip = await tab.evaluate(() => parseFloat(document.getElementById('map-guess').style.getPropertyValue('--map-skip')));
+                    assert.ok(skip > 0 && skip < 1300, `pohyb naváže (${skip} ms) ${where}`);
+                    assert.equal(await tab.locator('#map-guess .map-pin-drop').count(), 1, where);
+                }
+                await tab.waitForTimeout(450);
+                if (shots) await tab.screenshot({ path: path.join(shots, `vysledek-pohyb-${width}x${height}-${colorScheme}-pulka.png`) });
+                await tab.waitForTimeout(1200);
+                assert.deepEqual(await running(tab), [], `pohyb doběhl ${where}`);
+                assert.equal(await tab.locator('#map-guess [data-line-reveal]').count(), 0, `maska čáry po doběhnutí zmizí ${where}`);
+                assert.equal(await tab.getAttribute('#map-guess [data-map-line]', 'mask'), null, where);
+                await labelAtTarget(tab, where);
+                if (shots) await tab.screenshot({ path: path.join(shots, `vysledek-pohyb-${width}x${height}-${colorScheme}-konec.png`) });
+                // Po doběhnutí se překreslením (jiná záložka a zpět) nic nepřehraje
+                await otherTab(tab);
+                assert.equal(await tab.locator('#map-guess .map-pin-drop, #map-guess .map-tag-pop, #map-guess [data-line-reveal]').count(), 0, `překreslení bez pohybu ${where}`);
+                assert.deepEqual(await running(tab), [], where);
+                assert.match(await tab.textContent('[data-map-distance]'), /^Vedle o /, where);
+                await labelAtTarget(tab, where);
+            }
+            assert.deepEqual(problems, []);
+            await context.close();
         }
     });
 });

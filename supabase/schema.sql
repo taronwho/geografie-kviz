@@ -10180,7 +10180,7 @@ grant execute on function public.bonus_progress_save(jsonb, integer) to authenti
 -- ===== 52: Postup bonusových funkcí — KONEC BLOKU =====
 
 -- ===== 53: Pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js) =====
--- (Od schématu 87 i Váhy dne, blok 87, od schématu 89 i hádanky dne Hádej, co jsem a Hádej, kde jsem, blok 89.)
+-- (Od schématu 87 i Váhy dne, blok 87, od schématu 90 i hádanky dne Hádej, co jsem a Hádej, kde jsem, blok 90.)
 -- Obě minihry dne jsou stejné pro všechny; přihlášený hráč po dohrání pošle jedno číslo: Řazení dne počet pokusů do správného pořadí
 -- (1–200), Skládačka dne počet tahů (4 × 4 dílky: 16–2000, každé položení je tah). variant = co přesně hrál: u Řazení vlastnost dne
 -- (id ze sorting.js), u Skládačky varianta a stát ('flag:Q…' / 'outline:Q…'; bez internetu se místo vlajky skládá obrys). Pořadí se počítá
@@ -10224,7 +10224,7 @@ language sql immutable as $$
     select case p_game when 'sorting' then 1 when 'puzzle' then 16 else null end
 $$;
 -- Výsledek „napoprvé“ (first v pořadí): u Váh Trefa, tedy odchylka (value / 10000 v setinách procenta) nejvýš o 0,2 procentního bodu
--- horší než nejlepší možná odchylka dne, kterou nese varianta za dvojtečkou (schéma 87); u hádanek dne vyřešeno (hodnota pod 1 000 000, schéma 89)
+-- horší než nejlepší možná odchylka dne, kterou nese varianta za dvojtečkou (schéma 87); u hádanek dne vyřešeno (hodnota pod 1 000 000, schéma 90)
 create or replace function public.minigame_is_best(p_game text, p_value integer, p_variant text) returns boolean
 language sql immutable as $$
     select case when p_game = 'vahy' then p_variant ~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$' and p_value / 10000 <= split_part(p_variant, ':', 2)::integer + 20
@@ -12036,7 +12036,11 @@ language sql immutable set search_path = public as $$
                 ('zelvicka', 'super', 70, 'super', '[]', true, false), ('noh', 'super', 70, 'super', '["bourkova"]', false, true),
                 ('hipogryf', 'super', 70, 'super', '["jezdec"]', false, true), ('krtnik', 'super', 70, 'super', '["voskova"]', false, true),
                 ('beruska', 'super', 70, 'super', '["zlatotecka", "vitrazova"]', false, false),
-                ('naga', 'super', 70, 'super', '["chramova"]', false, true))
+                ('naga', 'super', 70, 'super', '["chramova"]', false, true),
+                ('salamandra', 'super', 70, 'super', '["solarna"]', false, true),
+                ('kokatrice', 'super', 70, 'super', '["kralovska"]', false, true),
+                ('wyverna', 'super', 70, 'super', '["astralni"]', false, true),
+                ('amfisbaena', 'super', 70, 'super', '["porcelanova"]', false, true))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
@@ -12059,7 +12063,11 @@ language sql immutable set search_path = public as $$
             "halloweenske": {"tier": "super", "sp": "dracek", "season": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
             "balvanove": {"tier": "super", "sp": "noh", "legend": true}, "perite": {"tier": "super", "sp": "hipogryf", "legend": true},
             "hrbolate": {"tier": "super", "sp": "krtnik", "legend": true}, "jantarove": {"tier": "super", "sp": "beruska"},
-            "nefritove": {"tier": "super", "sp": "naga", "legend": true}}'::jsonb,
+            "nefritove": {"tier": "super", "sp": "naga", "legend": true},
+            "magmaticke": {"tier": "super", "sp": "salamandra", "legend": true},
+            "erbovni": {"tier": "super", "sp": "kokatrice", "legend": true},
+            "safirove": {"tier": "super", "sp": "wyverna", "legend": true},
+            "dvojhlave": {"tier": "super", "sp": "amfisbaena", "legend": true}}'::jsonb,
         'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
         'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
             "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
@@ -15239,14 +15247,14 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- se nemění: výsledek z archivu se na server neposílá. Jde spustit opakovaně.
 -- ===== 88: Archiv denních her — KONEC BLOKU =====
 
--- ===== 89: Pořadí dne v hádankách Hádej, co jsem a Hádej, kde jsem (docs/sovicka/66-hadej.md) — ZAČÁTEK BLOKU =====
+-- ===== 90: Pořadí dne v hádankách Hádej, co jsem a Hádej, kde jsem (docs/sovicka/66-hadej.md) — ZAČÁTEK BLOKU =====
 -- Hádanky dne ('hadej-co', 'hadej-kde') mají pořadí dne v minigame_results jako ostatní minihry dne (blok 53 výš je kvůli tomu upravený
 -- na místě: omezení minigame_results_values, minigame_submit, minigame_board, minigame_friends a minigame_is_best berou i obě hádanky).
 -- Hodnota (menší = lepší) skládá tři kritéria v pořadí důležitosti: value = (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy, kde body
 -- jsou u Hádej, co jsem otázky a špatné tipy, u Hádej, kde jsem všechny tipy (0 až 999) a sekundy čas hry (0 až 999), tedy 0 až 1 999 999
 -- (hadej.js rankValue). Varianta je věc nebo místo dne (Q…): pořadí je jen mezi hráči stejné hádanky. minigame_is_best u nich znamená
 -- vyřešeno (pořadí to ukazuje jako first, „vyřešilo 40 %“). Jde spustit opakovaně.
--- ===== 89: Pořadí dne v hádankách — KONEC BLOKU =====
+-- ===== 90: Pořadí dne v hádankách — KONEC BLOKU =====
 
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
@@ -15255,8 +15263,10 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- 86: devět vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara) v katalogu Hnízda (nest_admin_catalog).
 -- 87: pořadí dne ve Vahách dne (minigame_results s hodnotou integer, hra 'vahy', minigame_is_best), viz blok 87.
 -- 88: archiv denních her: chain_day_stats, minigame_board a minigame_friends čtou kterýkoli den od 1. 11. 2026 (dřív 30 dní), viz blok 88.
--- 89: pořadí dne v hádankách Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde'), viz blok 89.
+-- 89: legendární tvorové ohnivá salamandra (Magmatické vejce), kokatrice (Erbovní), wyverna (Safírové) a amfisbaena (Dvojhlavé vejce)
+--     se vzory Solární, Královská, Astrální a Porcelánová v katalogu Hnízda (nest_admin_catalog).
+-- 90: pořadí dne v hádankách Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde'), viz blok 90.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 89 $$;
+language sql immutable as $$ select 90 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

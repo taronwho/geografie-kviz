@@ -19,6 +19,9 @@
     // Obrázek čipu a štítku v hlavičce: icons/topics/jednohubka.webp (docs/OBRAZKY.md č. 1306); ikona Lucide jen jako záloha bez obrázku
     const ART = 'jednohubka';
     const ICON = 'cookie';
+    // Chybová obrazovka (docs/obrazky/85-vizual-her.md): bez spojení sova s vytaženým kabelem (č. 2516), jinak sova s klíčem u ozubeného
+    // kola (č. 2517); obrázek sova-* se přebarví podle obleku (look-robes.js)
+    const ERROR_ART = { offline: 'sova-bez-signalu', other: 'sova-oprava' };
     // XP: záměrně méně než v běžné hře (10 + 5 za bod) i než Bleskovka (3 za správnou), jen za pokus 1 XP, ať se nic neztrácí
     const XP_CORRECT = 3;
     const XP_TRY = 1;
@@ -171,7 +174,7 @@
             const offline = deps.offline(g.error);
             appContent.innerHTML = `
                 <div id="snack-screen" data-snack-phase="error" class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
-                    <i data-lucide="${offline ? 'wifi-off' : 'search-x'}" class="mb-2 h-14 w-14 text-slate-300 dark:text-slate-600"></i>
+                    <img src="icons/topics/${offline ? ERROR_ART.offline : ERROR_ART.other}.webp" alt="" class="mb-1 h-28 w-28 shrink-0 object-contain drop-shadow-sm">
                     <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200">${offline ? 'Chyba spojení' : 'Něco se pokazilo'}</h2>
                     <p class="mb-4 text-slate-500 dark:text-slate-400">${offline ? 'Otázku se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu.' : 'Otázku se nepodařilo připravit. Zkus to prosím znovu.'}</p>
                     <button type="button" data-action="snack-retry" class="rounded-2xl bg-brand-700 px-6 py-3 font-bold text-white shadow-lg active:scale-95">Zkusit znovu</button>

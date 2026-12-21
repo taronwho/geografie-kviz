@@ -165,3 +165,39 @@ test('jídlo: okruhy', () => {
         if (members.length >= 8) assert.ok(members.filter(item => item.k === 1).length >= Math.ceil(members.length * 0.15), `${collection.id}: známých ${members.filter(item => item.k === 1).length}/${members.length}`);
     }
 });
+
+test('jídlo: psaná odpověď – kratší tvar bez druhu a další název (Gulášová polévka, Koláček štěstí), jiný pokrm ne', () => {
+    const typed = (name) => {
+        const item = find(name);
+        return { item, question: { type: 'name', accepted: core.nameAnswers(item, jidlo.nameAliases(item, ctx)) }, scope: { item, items: data.items, aliases: (other) => jidlo.nameAliases(other, ctx) } };
+    };
+    const accepts = (name, text) => { const { question, scope } = typed(name); return core.checkAnswer(text, question, scope); };
+    // Gulášová polévka: přívlastek i hovorový tvar ano, „guláš“ ne – je to jiný pokrm tématu (Guláš)
+    for (const text of ['Gulášová polévka', 'gulášová', 'Gulášovou', 'gulasova', 'gulášovka', 'gulášová polívka']) assert.equal(accepts('Gulášová polévka', text), true, text);
+    for (const text of ['guláš', 'gulaš', 'guláše', 'polévka', 'segedínský']) assert.equal(accepts('Gulášová polévka', text), false, text);
+    for (const text of ['gulášová', 'gulášovka', 'Gulášová polévka']) assert.equal(accepts('Guláš', text), false, `${text} u Guláše`);
+    // Koláček štěstí: i sušenka štěstí (jiný český název), samotná „sušenka“ je jiná položka
+    for (const text of ['sušenka štěstí', 'Sušenku štěstí', 'susenka stesti', 'koláček štěstí']) assert.equal(accepts('Koláček štěstí', text), true, text);
+    for (const text of ['sušenka', 'koláček', 'štěstí', 'koláč']) assert.equal(accepts('Koláček štěstí', text), false, text);
+    // Přívlastek, který má i jiná položka, nestačí (kuřecí: Kuřecí polévka i Kuřecí nugeta, tatarská: omáčka i biftek)
+    assert.equal(accepts('Kuřecí polévka', 'kuřecí'), false);
+    assert.equal(accepts('Tatarská omáčka', 'tatarská'), false);
+    assert.equal(accepts('Tatarská omáčka', 'tatarská omáčka'), true);
+    // Název jiné položky jako kratší tvar ne (Hrách u Hrachové polévky), vlastní přívlastek a hovorový tvar ano
+    assert.equal(accepts('Hrachová polévka', 'hrách'), false);
+    assert.equal(accepts('Hrachová polévka', 'hrachovka'), true);
+    assert.equal(accepts('Česneková polévka', 'česneková'), true);
+    assert.equal(accepts('Rajská omáčka', 'rajská'), true);
+    assert.equal(accepts('Koprová omáčka', 'koprovka'), true);
+    assert.equal(accepts('Sacherův dort', 'Sacherův'), true);
+    assert.equal(accepts('Schwarzwaldský dort', 'schwarzwaldský'), true);
+    // Další název z úvodu článku (textAnswerAliases) jen u článku o položce samé
+    const fortune = find('Koláček štěstí');
+    const fetched = core.processWikiText('Koláček štěstí, také sušenka štěstí, je křupavá a sladká sušenka, uvnitř které se nachází proužek papíru s věštbou.');
+    assert.deepEqual(core.textAnswerAliases(fetched, fortune, { ...ctx, topic: { ...jidlo, nameAliases: () => [] } }, []), ['sušenka štěstí']);
+    assert.deepEqual(core.textAnswerAliases(fetched, fortune, ctx, []), [], 'sušenku štěstí už má téma mezi názvy');
+    const soup = find('Gulášová polévka');
+    assert.deepEqual(core.textAnswerAliases(core.processWikiText('Gulášová polévka, také gulášovka, je hustá polévka z hovězího masa.'), soup, ctx, []), ['gulášovka']);
+    const fake = core.processWikiText('Gulášová polévka, také guláš, je hustá polévka z hovězího masa.');
+    assert.deepEqual(core.textAnswerAliases(fake, soup, ctx, []), [], 'guláš je jiný pokrm tématu');
+});

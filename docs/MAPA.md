@@ -78,3 +78,15 @@ Od `DAILY_MAPS_FROM` (`app.js`, 7. 12. 2026) bývá dnešní otázka tématu ob�
 tutoriál ji obchází: Hrát vše během tutoriálu vezme první nehrané téma, jehož dnešní otázka na mapě není (`nextDailyTopic`), a když
 hráč otázku na mapě otevře sám z okna Dnešní otázky, tutoriál se schová jako u okna (`tutorial.js` `EXTERNAL`) a vrátí se až
 u výsledku.
+
+## Výsledek: pohyb (20. 12. 2026)
+
+Po odpovědi na mapě cílový špendlík dopadne (`cqPinDrop` z Dobývání, 0,6 s), přerušovaná čára se od tipu k cíli nakreslí
+(maska z téže cesty, `stroke-dashoffset` 1 → 0, 0,5 s od 0,38 s) a štítek se vzdáleností („Vedle o 312 km“, `data-map-distance`
+z `resultPane`) vyskočí na konci čáry u cíle (od 0,82 s). Štítek se přesune z rohu do mapy, jezdí s ní při posunu i přiblížení
+a sedí na opačné straně špendlíku, než odkud čára přichází; tlačítka přiblížení ani legendu nepřekryje. Bez čáry (bez tipu, tip
+uvnitř plochy) zůstává v rohu. Pohyb dostane jen výsledek čerstvě spočítaný v `evaluate` (do 4 s), obnovený výsledek ani pozdější
+překreslení (jiná záložka a zpět) ho nepřehraje a překreslení během pohybu ho dovede dál (`--map-skip`). Text i poloha štítku
+jsou v HTML hned, při „omezit pohyb“ je hned konečný stav. Kód: `question-map.js` (`resultMotion`, `createMapView` s `motion`),
+`src/input.css` blok „Mapa: výsledek“. Test: `tests/e2e-map-question.test.js` (výsledek na 360×640 a 390×780, světle i tmavě,
+s pohybem i bez).

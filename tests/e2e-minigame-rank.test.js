@@ -261,7 +261,7 @@ test('Pořadí dne v Řazení dne a Skládačce dne', { skip: !chromium && 'Play
         }
     });
 
-    await t.test('Hádej, co jsem a Hádej, kde jsem (schéma 89): vyřešená hádanka dne se pošle s body, časem a věcí dne, pruh a okno', async () => {
+    await t.test('Hádej, co jsem a Hádej, kde jsem (schéma 90): vyřešená hádanka dne se pošle s body, časem a věcí dne, pruh a okno', async () => {
         const db = newDb();
         const co = Co.dailyRound(Co.prepare(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hadej-co.json'), 'utf8'))), TODAY).item.q;
         const kde = Kde.dailyRound(Kde.prepare(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hadej-kde.json'), 'utf8'))), TODAY).item.q;

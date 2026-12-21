@@ -26,10 +26,10 @@
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./chain-pestrost.js') : root.MudrlantChainPestrost,
-        isNode ? require('./chain-doplneni.js') : root.MudrlantChainDoplneni);
+        isNode ? require('./chain-doplneni.js') : root.MudrlantChainDoplneni, isNode ? require('./medaile.js') : root.MudrlantMedaile);
     if (isNode) module.exports = api;
     else root.MudrlantChain = api;
-})(typeof self !== 'undefined' ? self : this, (core, pestrost, doplneni) => {
+})(typeof self !== 'undefined' ? self : this, (core, pestrost, doplneni, Medaile) => {
     'use strict';
     // Obrázky (icons/topics/<název>.webp, docs/OBRAZKY.md č. 212–214); vyměnit stačí tady
     const ART = {
@@ -2508,10 +2508,11 @@
                 <p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">${esc(verdict)}</p>
             </div>`;
     };
-    // Okno s pořadím dne (nejlepší hráči a moje místo); stejně jako okno článku se zavírá křížkem v nadpisu okna
+    // Okno s pořadím dne (nejlepší hráči a moje místo, 1. až 3. místo s medailí z medaile.js); stejně jako okno článku se zavírá křížkem
+    // v nadpisu okna
     const rankingHtml = (stats, h) => {
         if (!stats || !Array.isArray(stats.top)) return '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Pořadí se nepodařilo načíst.</p>';
-        const row = (entry) => { const lost = Math.max(0, triangle(entry.links || 0) - (entry.score || 0)); return `<li data-chain-row="${esc(entry.id)}" class="flex items-center gap-2 rounded-xl px-1.5 py-1 ${entry.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}"><span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${entry.rank === 1 ? '🏆' : `${entry.rank}.`}</span>${h.avatarHtml ? h.avatarHtml(entry, 'h-7 w-7 text-sm', !entry.me) : ''}<span class="flex min-w-0 flex-1 flex-col"><span data-player-name class="wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(entry.display_name || 'Hráč')}${entry.me ? ' (ty)' : ''}</span><span data-chain-links class="wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(`${linksWord(entry.links)} z ${LINKS}`)}${lost > 0 ? ` · Záchrana −${esc(pointsWord(lost))}` : ''}</span></span><span class="shrink-0 text-right text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(pointsWord(entry.score))}</span></li>`; };
+        const row = (entry) => { const lost = Math.max(0, triangle(entry.links || 0) - (entry.score || 0)); return `<li data-chain-row="${esc(entry.id)}" class="flex items-center gap-2 rounded-xl px-1.5 py-1 ${entry.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}"><span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${Medaile ? Medaile.html(entry.rank, { me: entry.me }) : `${entry.rank}.`}</span>${h.avatarHtml ? h.avatarHtml(entry, 'h-7 w-7 text-sm', !entry.me) : ''}<span class="flex min-w-0 flex-1 flex-col"><span data-player-name class="wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(entry.display_name || 'Hráč')}${entry.me ? ' (ty)' : ''}</span><span data-chain-links class="wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(`${linksWord(entry.links)} z ${LINKS}`)}${lost > 0 ? ` · Záchrana −${esc(pointsWord(lost))}` : ''}</span></span><span class="shrink-0 text-right text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(pointsWord(entry.score))}</span></li>`; };
         const mine = stats.me && stats.me.rank && !stats.top.some(entry => entry.me) ? `<li aria-hidden="true" class="text-center text-sm font-black leading-none text-slate-400">⋯</li>${row({ ...stats.me, ...(h.meRow || {}), me: true })}` : '';
         return `
             <div data-chain-ranking class="flex flex-col gap-2">

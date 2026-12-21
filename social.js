@@ -1418,7 +1418,7 @@
     };
     // --- Minihry dne (blok 53, minigame-rank.js): odeslání výsledku a pořadí dne (Všichni / Přátelé) ---
     // game = 'sorting' (value = pokusy, variant = vlastnost dne) | 'puzzle' (value = tahy, variant = 'flag:Q…' / 'outline:Q…')
-    // | 'vahy' (blok 87) | 'hadej-co', 'hadej-kde' (blok 89, value z hadej.js rankValue, variant = věc nebo místo dne Q…).
+    // | 'vahy' (blok 87) | 'hadej-co', 'hadej-kde' (blok 90, value z hadej.js rankValue, variant = věc nebo místo dne Q…).
     // Databáze bez funkcí (starší schéma, 404): null a dál se o ně nežádá (srovnání se neukáže); jiné chyby se vyhodí
     let minigameMissing = false;
     const guardMinigame = async (run) => {
@@ -1428,7 +1428,7 @@
             throw error;
         }
     };
-    // Hry a nejvyšší hodnota výsledku (meze jako na serveru: minigame_results_values). Váhy dne (blok 87) a hádanky dne (blok 89) mají
+    // Hry a nejvyšší hodnota výsledku (meze jako na serveru: minigame_results_values). Váhy dne (blok 87) a hádanky dne (blok 90) mají
     // hodnotu větší než 2000 a výsledek 0 je platný (dřív se Váhy posílaly jako Řazení s hodnotou oříznutou na 2000 a server je odmítl)
     const MINIGAMES = { sorting: 2000, puzzle: 2000, vahy: 100003999, 'hadej-co': 1999999, 'hadej-kde': 1999999 };
     const cleanGame = (game) => (Object.prototype.hasOwnProperty.call(MINIGAMES, game) ? game : 'sorting');

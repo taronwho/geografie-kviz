@@ -51,6 +51,13 @@ const APP_SHELL = [
     'puzzle.js',
     // Pořadí dne v Řazení dne, Skládačce dne a Vahách dne (minigame-rank.js)
     'minigame-rank.js',
+    // Vizuál starších her (docs/obrazky/85-vizual-her.md): medaile za 1. až 3. místo v pořadích (medaile.js), scény v pruhu úvodu
+    // Seřaď to a Skládačky (třída hra-hero) a sova na chybových obrazovkách. Sova bez signálu ve všech barvách obleku, protože se ukazuje
+    // právě bez internetu (ostatní pózy v jiných barvách se uloží až při použití)
+    'medaile.js',
+    ...['medaile-zlato', 'medaile-stribro', 'medaile-bronz', 'sova-oprava', 'sova-bez-signalu',
+        ...['zelena', 'modra', 'ruzova', 'fialova', 'cerna', 'zlata', 'bila'].map(robe => `sova-bez-signalu-${robe}`)].map(id => `icons/topics/${id}.webp`),
+    ...['serad-to', 'skladacka'].map(id => `icons/uvody/${id}.webp`),
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),

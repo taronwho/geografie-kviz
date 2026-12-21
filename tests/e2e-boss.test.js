@@ -305,6 +305,11 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         assert.equal(await tab.getAttribute('[data-boss-bubble]', 'data-boss-bubble'), 'taunt');
         assert.ok(Boss.BY_ID.kapitan.taunt[1].includes(await compact(tab, '[data-boss-bubble] p:last-child')), 'posměšek ve stupni 1');
         assert.equal(await hp(tab), 840);
+        // Okamžik odpovědi jako v běžné otázce (docs/sovicka/68-pohyb-otazky.md): správná zeleně a plně vidět, zvolená špatná červeně, značky
+        if (await tab.$('[data-boss-answers] [data-action="boss-choice"]')) {
+            assert.deepEqual(await tab.$$eval('[data-boss-answers] [data-answer-mark]', marks => marks.map(mark => mark.dataset.answerMark).sort()), ['right', 'wrong']);
+            assert.equal(await tab.$eval('[data-boss-answers] [data-answer-mark="right"]', mark => getComputedStyle(mark.closest('button')).opacity), '1', 'správná možnost není ztlumená');
+        }
         await shot(tab, 'chyba-360x640');
         await goNext(tab);
         // Pomalejší odpověď (13 s) s nápovědou: nápověda stojí jen čas (menší bonus za rychlost, do 20 s klesá k nule), čas při ní běží dál

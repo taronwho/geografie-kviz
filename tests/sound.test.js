@@ -161,7 +161,8 @@ test('app.js přehrává jen existující zvuky a vibrace', () => {
     const vibrated = [...app.matchAll(/Sound\.vibrate\('([a-zA-Z]+)'\)/g)].map(match => match[1]);
     // Zvuky oslav: poslední argument showCelebration (nová úroveň, titul, odznak)
     const celebrations = [...app.matchAll(/newTitle \? '([a-z]+)' : '([a-z]+)'\)/g)].flatMap(match => [match[1], match[2]]);
-    const badges = [...app.matchAll(/'Nový odznak', title, '([a-z]+)'\)/g)].map(match => match[1]);
+    // (za zvukem může být ještě symbol odznaku do karty)
+    const badges = [...app.matchAll(/'Nový odznak', title, '([a-z]+)'[,)]/g)].map(match => match[1]);
     for (const name of [...played, ...celebrations, ...badges]) assert.ok(Sound.SOUNDS[name], `zvuk ${name}`);
     for (const name of vibrated) assert.ok(name in Sound.VIBRATIONS, `vibrace ${name}`);
     assert.deepEqual([...new Set(celebrations)].sort(), ['level', 'title']);

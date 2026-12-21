@@ -1,4 +1,4 @@
-// Pořadí dne v Řazení dne, Skládačce dne, Vahách dne a hádankách Hádej (PostgreSQL 16, schéma 53, 87 a 89): minigame_results, minigame_submit, minigame_board, minigame_friends.
+// Pořadí dne v Řazení dne, Skládačce dne, Vahách dne a hádankách Hádej (PostgreSQL 16, schéma 53, 87 a 90): minigame_results, minigame_submit, minigame_board, minigame_friends.
 // Jeden výsledek na hráče, hru a den (druhé zařízení nic nepřidá), den počítá server (Praha; po půlnoci do 1:00 ještě včerejšek), meze hodnot
 // a tvar varianty, pořadí jen ve stejné variantě (vlajka / obrys), přátelé, čtení jen vlastních řádků, export_my_data a smazání účtu.
 // Spouští se jen s psql a serverem (viz tests/sql-rating.test.js).
@@ -138,7 +138,7 @@ test('SQL: pořadí dne v Řazení dne a Skládačce dne (minigame_*, schéma 53
         assert.deepEqual(friends.rows.map(row => [row.display_name, row.value]), [['Hráč C', 372045]]);
     });
 
-    await t.test('Hádej, co jsem a Hádej, kde jsem (schéma 89): vyřešené před nevyřešeným, body a čas, varianta je QID', () => {
+    await t.test('Hádej, co jsem a Hádej, kde jsem (schéma 90): vyřešené před nevyřešeným, body a čas, varianta je QID', () => {
         // (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy; varianta je tajná věc nebo místo dne
         const v = (points, seconds, solved = true) => (solved ? 0 : 1000000) + points * 1000 + seconds;
         for (const game of ['hadej-co', 'hadej-kde']) {

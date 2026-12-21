@@ -11,10 +11,11 @@
 // Archiv denních her (dnes-archiv.js): minulý den jen čte pořadí toho dne (sync s archive: true nic neposílá), pruh ukáže, jak hráli ostatní.
 // Čistá logika a HTML nahoře (testy v Node: tests/minigame-rank.test.js), napojení na server a okno v createController.
 (function (root, factory) {
-    const api = factory();
-    if (typeof module === 'object' && module.exports) module.exports = api;
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(isNode ? require('./medaile.js') : root.MudrlantMedaile);
+    if (isNode) module.exports = api;
     else root.MudrlantMinigameRank = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (Medaile) => {
     'use strict';
     const plural = (count, one, few, many) => `${count} ${count === 1 ? one : count >= 2 && count <= 4 ? few : many}`;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -28,7 +29,7 @@
     };
     const weighingsOf = (n) => Math.floor(Number(n) / 1000) % 10;
     const secondsOf = (n) => Number(n) % 1000;
-    // Hádanky dne: value = (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy (hadej.js rankValue, blok 89)
+    // Hádanky dne: value = (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy (hadej.js rankValue, blok 90)
     const HADEJ_UNSOLVED = 1000000;
     const hadejSolved = (n) => Number(n) < HADEJ_UNSOLVED;
     const hadejPoints = (n) => Math.floor((Number(n) % HADEJ_UNSOLVED) / 1000);
@@ -112,12 +113,12 @@
         return `<section data-mg-rank="${game}" class="flex shrink-0 items-center gap-2 rounded-2xl bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70">${body}</section>`;
     };
 
-    // Řádek pořadí (jako v okně pořadí Řetězovky): místo, obrázek, přezdívka, výsledek; moje řádka zvýrazněná
+    // Řádek pořadí (jako v okně pořadí Řetězovky): místo (1. až 3. medaile z medaile.js), obrázek, přezdívka, výsledek; moje řádka zvýrazněná
     const isBest = (game, value, variant) => (GAMES[game].isBest ? GAMES[game].isBest(value, variant) : value === GAMES[game].best);
     const cellText = (game, value) => (GAMES[game].cell ? GAMES[game].cell(value) : GAMES[game].word(value));
     const rowHtml = (game, row, h, variant) => `
         <li data-mg-row="${esc(row.id)}" class="flex min-h-[2rem] items-center gap-2 rounded-xl px-1.5 py-0.5 ${row.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}">
-            <span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${row.rank === 1 ? '🏆' : `${row.rank}.`}</span>
+            <span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${Medaile ? Medaile.html(row.rank, { me: row.me }) : `${row.rank}.`}</span>
             ${h && h.avatarHtml ? h.avatarHtml(row, 'h-6 w-6 text-xs', !row.me) : ''}
             <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
             <span class="shrink-0 text-right text-[13px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(isBest(game, row.value, variant) ? `${cellText(game, row.value)} ✓` : cellText(game, row.value))}${GAMES[game].sub ? `<span class="block text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${esc(GAMES[game].sub(row.value))}</span>` : ''}</span>

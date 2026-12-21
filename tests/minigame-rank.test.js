@@ -108,7 +108,7 @@ test('Váhy dne: hodnota s odchylkou, zvážením a časem, Trefa podle varianty
     assert.match(html, /0 zvážení · 30 s/);
 });
 
-test('Hádanky dne: vyřešené před nevyřešeným, body a čas, varianta je tajná věc nebo místo (schéma 89)', () => {
+test('Hádanky dne: vyřešené před nevyřešeným, body a čas, varianta je tajná věc nebo místo (schéma 90)', () => {
     const v = (points, seconds, solved = true) => (solved ? 0 : 1000000) + points * 1000 + seconds;
     for (const game of ['hadej-co', 'hadej-kde']) {
         assert.deepEqual(MR.submission(game, { value: v(4, 75), variant: 'Q90' }), { value: 4075, variant: 'Q90' });

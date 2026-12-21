@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (hry Hádej, co jsem a Hádej, kde jsem, předtím archiv denních her, záložka Dnes a hra Váhy), databáze ve schématu 89 (aktualizace `supabase/aktualizace-88-na-89.sql` se spouští hned po nasazení).
+Stav k 21. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (hry Hádej, co jsem a Hádej, kde jsem, předtím archiv denních her, záložka Dnes a hra Váhy), databáze ve schématu 90 (aktualizace `supabase/aktualizace-89-na-90.sql` se spouští hned po nasazení, schéma 89 jsou čtyři legendární tvorové od Antigravity).
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -124,7 +124,7 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
   a odkaz Minulé dny v úvodech her. Kalendář s tečkami (hráno v den, v archivu, nehráno), po dohrání pořadí toho dne jen ke čtení.
   XP polovina základu, nejvýš 5 her s XP za den, nepočítá se do sérií, odměn Hnízda, odznaků, cílů ani statistik dne. Schéma 88 jen
   ruší třicetidenní omezení čtení pořadí (`chain_day_stats`, `minigame_board`, `minigame_friends`).
-- **Hry Hádej, co jsem a Hádej, kde jsem** (schéma 89, 20. 12. 2026, `docs/sovicka/66-hadej.md`, obrázky `docs/obrazky/84-hadej.md`).
+- **Hry Hádej, co jsem a Hádej, kde jsem** (schéma 90, 20. 12. 2026, `docs/sovicka/66-hadej.md`, obrázky `docs/obrazky/84-hadej.md`).
   Co jsem: Mudrlant (detektiv) si myslí věc z dat (osobnost, zvíře, stát, město, příroda, stavba, dílo, jídlo, prvek), hráč se ptá z nabídky,
   okruh je tajný, dokud se nezeptá Co jsi zač?. Kde jsem: Mudrlant (cestovatel) je na místě, slovní nápovědy od obecných ke konkrétním,
   po tipu vzdálenost, od 3. špatného tipu i směr na kompasu. Obě mají hádanku dne (pořadí dne v `minigame_results`, vyřešené před vzdanými,
@@ -182,10 +182,13 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- Schéma 88 je nasazené (server spuštěním `aktualizace-87-na-88.sql`).
-- Běží agenti (20. 12. 2026 večer): hry Hádej, co jsem a Hádej, kde jsem (oddíl 66, obrázky oddíl 84), nové vlastnosti Vah, oprava
-  přebarvení tmavých tvorů (pravidla do `CLAUDE.md`, oddíl obrázků 83), tolerance psaných odpovědí (guláš, sušenka štěstí), obrázky
-  a animace pro starší hry podle návrhu se stylovým průvodcem (oddíl obrázků 85, vlny 2 až 4 až po sloučení archivu).
+- Schéma 89 (čtyři legendární tvorové od Antigravity, PR #400) je na serveru. `schema.sql` ho od 21. 12. 2026 obsahuje taky
+  (Antigravity přidal jen `aktualizace-88-na-89.sql`, testy na `main` kvůli tomu padaly).
+- 21. 12. 2026 v noci: restart kontejneru přerušil šest agentů, jejich hotové commity jsou sloučené do vývojové větve (přebarvení
+  tmavých tvorů, tolerance psaných odpovědí oddíl 67, okamžik odpovědi oddíl 68, pohyb Tajemné otázky a mapy, scény, medaile a sova
+  na chybových obrazovkách oddíl 69). Hry Hádej (oddíl 66, obrázky 84) mají schéma 90 (89 obsadil Antigravity).
+- Známá chyba: kokatrice ve fázi 5 má ve vrstvě křídel vidět složené křídlo z těla (vypadá jako tři křídla), salamandra má staré
+  pravidlo přebarvení černého těla (ocas zůstává černý). Opravuje agent.
 
 ## 6. Co dál
 

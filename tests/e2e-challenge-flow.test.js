@@ -190,8 +190,10 @@ const answer = async (tab, { next = true, giveUp = false } = {}) => {
     await tab.waitForSelector('[data-action="next"]');
     if (next) await tab.click('[data-action="next"]');
 };
-// Soupeř vpravo nahoře v záhlaví otázky (výzva, zápas turnaje): druh, přezdívka, obrázek a rozložení záhlaví (nic se nepřekrývá ani nevyčnívá)
-const opponentHeader = (tab) => tab.evaluate(() => {
+// Soupeř vpravo nahoře v záhlaví otázky (výzva, zápas turnaje): druh, přezdívka, obrázek a rozložení záhlaví (nic se nepřekrývá ani nevyčnívá).
+// Měří se až po příchodu otázky (posun o 12 px zprava), nekonečné animace se nečekají
+const opponentHeader = (tab) => tab.evaluate(async () => {
+    await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
     const chip = document.querySelector('#app-content [data-opponent-chip]');
     if (!chip) return null;
     const box = (el) => el.getBoundingClientRect();
