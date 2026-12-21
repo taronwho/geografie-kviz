@@ -155,18 +155,16 @@
         };
 
         // --- Oslava jednou za den ---
+        // Odměna pro animaci: peříčka, balíček, nebo obojí jako pole (každý sedmý den v řadě dá server peříčka i balíček)
         const rewardOf = (got) => {
             if (!got) return null;
-            if (got.pack || got.row.pack) return { kind: 'pack', title: (got.pack && got.pack.title) || packTitle() };
-            return got.row.feathers ? { kind: 'feathers', amount: got.row.feathers } : null;
+            const list = [];
+            if (got.row.feathers) list.push({ kind: 'feathers', amount: got.row.feathers });
+            if (got.pack || got.row.pack) list.push({ kind: 'pack', title: (got.pack && got.pack.title) || packTitle() });
+            return list.length > 1 ? list : list[0] || null;
         };
-        // Přihlášený hráč, jehož zápis se nestihl (bez spojení): karta animace by s reward null napsala větu pro hosta
+        // Přihlášený hráč, jehož zápis se nestihl (bez spojení): animace místo věty pro hosta napíše tuto (parametr note)
         const PENDING_NOTE = 'Odměna se uloží, až bude spojení.';
-        const notePending = () => {
-            if (typeof document === 'undefined') return;
-            const guest = document.querySelector('[data-cdn-reward="guest"]');
-            if (guest) guest.textContent = PENDING_NOTE;
-        };
         const celebrate = async (day) => {
             const A = anim();
             let creatures = [];
@@ -186,8 +184,7 @@
             try { reduced = Boolean(ctx.reduced()); } catch (e) { reduced = false; }
             if (A && A.play) {
                 try {
-                    const run = A.play({ kind, root: typeof document !== 'undefined' ? document.body : null, creatures, reward, reduced, day });
-                    if (pending) notePending();
+                    const run = A.play({ kind, root: typeof document !== 'undefined' ? document.body : null, creatures, reward, reduced, day, note: pending ? PENDING_NOTE : undefined });
                     // Hraný druh (průvod bez tvorů nahradí dopis) je příští prevKind
                     const played = await run;
                     if (typeof played === 'string' && played && played !== kind) save(C.markSeen(load(), day, played));

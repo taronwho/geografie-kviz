@@ -68,6 +68,7 @@ test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení',
         assert.equal(plays[0].kind, 'pruvod');
         assert.equal(plays[0].day, DAY);
         assert.equal(plays[0].reward, null, 'host odměnu nemá');
+        assert.equal(plays[0].note, undefined, 'host má v animaci větu o přihlášení');
         assert.deepEqual(plays[0].creatures, []);
         assert.deepEqual(picks, [[DAY, '', { creatures: [] }]]);
         assert.deepEqual(preloads, [['pruvod', []]], 'obrázky dopředu');
@@ -123,7 +124,9 @@ test('přihlášený: zápis na server, peříčka a balíček do Hnízda, odmě
         assert.deepEqual(log.claims, [DAY]);
         assert.deepEqual(log.feathers, [{ day: DAY, feathers: 30, streak: 7, pack: true, fresh: true }]);
         assert.deepEqual(log.packs, [`cisty-${DAY}`]);
-        assert.deepEqual(plays[0].reward, { kind: 'pack', title: 'Blankytný balíček' });
+        // Sedmý den v řadě: peříčka i balíček (dárky v animaci je rozdělí)
+        assert.deepEqual(plays[0].reward, [{ kind: 'feathers', amount: 30 }, { kind: 'pack', title: 'Blankytný balíček' }]);
+        assert.equal(plays[0].note, undefined);
         const state = JSON.parse(store[C.KEY]);
         assert.deepEqual(state.days[DAY], { srv: 1, f: 30, s: 7, p: 1 });
         assert.equal(state.kind, 'konfety');
@@ -170,6 +173,7 @@ test('přihlášený bez spojení: animace bez odměny, panel slíbí uložení'
         await settle();
         assert.equal(plays.length, 1);
         assert.equal(plays[0].reward, null);
+        assert.equal(plays[0].note, 'Odměna se uloží, až bude spojení.', 'věta místo „Odměny se ukládají po přihlášení.“');
         assert.deepEqual(C.pending(JSON.parse(store[C.KEY])), [DAY], 'zápis počká na spojení');
         assert.match(ui.panelHtml(), /Odměna se uloží, až bude spojení/);
     } finally { delete global.CistyDenAnim; }
