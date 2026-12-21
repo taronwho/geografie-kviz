@@ -39,3 +39,18 @@ export const regionRows = (qids) => cached('hadej-co-oblasti', async () => {
 });
 
 export { sparql };
+
+// [[q, hmotnost v kg…], …]: hmotnost zvířete (P2067, převedená na kilogramy)
+export const massRows = (qids) => cached('hadej-co-hmotnost', async () => {
+    const byQ = new Map();
+    await inBatches(qids, 300, (batch) => `SELECT ?p ?m WHERE {
+        VALUES ?p { ${values(batch)} }
+        ?p p:P2067/psn:P2067/wikibase:quantityAmount ?m .
+    }`, (row) => {
+        const q = id(row.p.value);
+        const list = byQ.get(q) || [];
+        list.push(Number(row.m.value));
+        byQ.set(q, list);
+    }, qlever);
+    return [...byQ];
+});

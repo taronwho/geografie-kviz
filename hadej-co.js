@@ -119,6 +119,7 @@
         z20: { text: 'Je tvé protonové číslo větší než 20?', fmt: yesNo },
         znacka: { text: 'Na jaké písmeno začíná tvá chemická značka?', fmt: (v) => `Na písmeno ${v}.` },
         // --- Od 22. 12. 2026 (QUESTIONS_V2_FROM) ---
+        pismeno2: { text: 'Na jaké písmeno začíná druhé slovo tvého jména?', fmt: (v) => (v === '-' ? 'Mé jméno má jen jedno slovo.' : `Na písmeno ${v}.`) },
         cesko: { text: 'Pocházíš z Česka?', fmt: (v) => (v === 'cs' ? 'Jsem z Československa.' : v === 'cast' ? 'Zčásti, jsem z Česka i odjinud.' : yesNo(v)) },
         // Osobnosti: narození, úmrtí, věk, čím je jméno známé
         desetiletiNar: { text: 'Ve kterém desetiletí je tvůj rok narození?', fmt: decadeIn },
@@ -150,6 +151,10 @@
         domaci: { text: 'Jsi domácí zvíře?', fmt: yesNo },
         dinosaurus: { text: 'Jsi dinosaurus?', fmt: yesNo },
         delka10: { text: 'Jsi delší než 10 metrů?', fmt: yesNo },
+        domov: { text: 'Na kterém kontinentu tě lidé vídají nejčastěji?', fmt: inContinent },
+        nalez: { text: 'Na kterém kontinentu se našly tvé zkameněliny?', fmt: inContinent },
+        letani: { text: 'Umíš létat?', fmt: yesNo },
+        kg1: { text: 'Vážíš víc než 1 kilogram?', fmt: yesNo },
         // Místa a stavby
         region: { text: 'Ve které části svého státu ležíš?', fmt: name },
         obyvatele: { text: 'Kolik máš obyvatel?', fmt: (v) => POP_TEXT[v] || '' },
@@ -163,6 +168,9 @@
         typStavby: { text: 'Jaký jsi druh stavby?', fmt: (v) => `${cap(v)}.` },
         sloh: { text: 'Jaký je tvůj architektonický sloh?', fmt: (v) => `${cap(v)}.` },
         kapacita40: { text: 'Vejde se k tobě víc než 40 000 diváků?', fmt: yesNo },
+        architekt: { text: 'Kdo tě navrhl?', fmt: name },
+        vyska300: { text: 'Jsi vyšší než 300 metrů?', fmt: yesNo },
+        delka1000: { text: 'Jsi delší než 1 kilometr?', fmt: yesNo },
         sportStadionu: { text: 'Jaký sport se u tebe hraje?', fmt: (v) => `${cap(v)}.` },
         // Díla
         zanr: { text: 'Jakého jsi žánru?', fmt: (v) => `${cap(v)}.` },
@@ -182,9 +190,11 @@
     // Obecné otázky: povinné u každé věci (pismeno a slova jen když jméno začíná písmenem a má jen písmena)
     const GENERAL = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'dnes', 'stari', 'evropa', 'pismeno', 'slova'];
     const GENERAL_REQUIRED = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'dnes', 'stari', 'evropa'];
-    // Od 22. 12. 2026: obecná otázka navíc (v nabídce hned za Pocházíš z Evropy?) a otázky druhů v KINDS[druh].qs2
+    // Od 22. 12. 2026: obecné otázky navíc (v nabídce hned za Pocházíš z Evropy? a za Kolik slov má tvé jméno?) a otázky druhů
+    // v KINDS[druh].qs2
     const QUESTIONS_V2_FROM = '2026-12-22';
-    const GENERAL2 = ['cesko'];
+    const GENERAL2 = ['cesko', 'pismeno2'];
+    const GENERAL2_AFTER = { cesko: 'evropa', pismeno2: 'slova' };
 
     // Druhy: popisek po otázce Co jsi zač? (Jsem …), skupina hry dne, otázky druhu a z nich povinné
     const PERSON = ['zena', 'odkud', 'rodiste', 'stoleti', 'nobel'];
@@ -194,12 +204,12 @@
     const BUILDING_REQ = ['stat', 'kontinent'];
     // Otázky druhů od 22. 12. 2026 (qs2): u všech osobností, zvířat, staveb, děl a jídel a navíc podle druhu
     const PERSON2 = ['desetiletiNar', 'stoletiUmrti', 'vek50', 'vek80', 'umrtiJinde', 'statUmrti'];
-    const ANIMAL2 = ['priroda', 'domaci'];
+    const ANIMAL2 = ['priroda', 'domaci', 'domov'];
     const PLACE2 = ['region', 'severPraha', 'vychodPraha'];
-    const BUILDING2 = ['typStavby', 'stoletiDila', 'sloh', ...PLACE2];
+    const BUILDING2 = ['typStavby', 'stoletiDila', 'desetileti', 'sloh', 'architekt', ...PLACE2];
     const WORK2 = ['odkud', 'zanr'];
     const person = (label, extra = [], req = [], extra2 = []) => ({ label, group: 'osobnost', qs: [...PERSON, ...extra], req: [...PERSON_REQ, ...req], qs2: [...PERSON2, ...extra2] });
-    const animal = (label) => ({ label, group: 'zvire', qs: ANIMAL, req: [], qs2: ANIMAL2 });
+    const animal = (label, extra2 = []) => ({ label, group: 'zvire', qs: ANIMAL, req: [], qs2: [...ANIMAL2, ...extra2] });
     const building = (label, extra2 = []) => ({ label, group: 'stavba', qs: BUILDING, req: BUILDING_REQ, qs2: [...BUILDING2, ...extra2] });
     const food = (label, extra = []) => ({ label, group: 'jidlo', qs: ['zeme', ...extra], req: [], qs2: ['odkud', 'druhJidla'] });
     const KINDS = {
@@ -218,22 +228,22 @@
         sportovec: person('osobnost ze sportu', ['sport'], ['sport'], ['post']),
         umelec: person('osobnost z výtvarného umění', [], [], ['obor', 'smer']),
         vynalezce: person('osobnost z techniky a vynálezů', [], [], ['obor']),
-        savec: animal('zvíře, savec'),
-        ptak: animal('zvíře, pták'),
+        savec: animal('zvíře, savec', ['letani', 'kg1']),
+        ptak: animal('zvíře, pták', ['letani', 'kg1']),
         plaz: animal('zvíře, plaz'),
         obojzivelnik: animal('zvíře, obojživelník'),
         ryba: animal('zvíře, ryba'),
         hmyz: animal('zvíře, hmyz'),
-        pravek: { label: 'pravěké zvíře', group: 'zvire', qs: ['velky'], req: ['velky'], qs2: ['dinosaurus', 'delka10', 'celed'] },
+        pravek: { label: 'pravěké zvíře', group: 'zvire', qs: ['velky'], req: ['velky'], qs2: ['dinosaurus', 'delka10', 'celed', 'nalez'] },
         stat: { label: 'stát', group: 'zeme', qs: ['kontinent', 'more', 'obyv10', 'vetsiCesko', 'hlavniPismeno', 'jazyk'], req: ['kontinent', 'more'], qs2: ['eu', 'soused'] },
         mesto: { label: 'město', group: 'zeme', qs: ['stat', 'kontinent', 'hlavni', 'milion'], req: ['stat', 'kontinent', 'hlavni'], qs2: ['obyvatele', 'vyska500', ...PLACE2] },
         hora: { label: 'hora', group: 'priroda', qs: ['kontinent', 'stat', 'vyska4'], req: ['kontinent'], qs2: ['vyska2', ...PLACE2] },
         jezero: { label: 'jezero', group: 'priroda', qs: ['kontinent', 'stat', 'hloubka'], req: ['kontinent'], qs2: PLACE2 },
         ostrov: { label: 'ostrov', group: 'priroda', qs: ['kontinent', 'stat', 'milion'], req: ['kontinent'], qs2: ['rozloha1000', ...PLACE2] },
         prvek: { label: 'chemický prvek', group: 'priroda', qs: ['skupenstvi', 'kov', 'z20', 'znacka'], req: ['skupenstvi', 'z20', 'znacka'], qs2: ['skupinaPrvku', 'z50', 'stoletiObjevu'] },
-        most: building('most'),
+        most: building('most', ['delka1000']),
         hrad: building('hrad nebo zámek'),
-        vez: building('mrakodrap nebo věž'),
+        vez: building('mrakodrap nebo věž', ['vyska300']),
         chram: building('náboženská stavba'),
         palac: building('palác'),
         stadion: building('stadion nebo aréna', ['kapacita40', 'sportStadionu']),
@@ -322,7 +332,8 @@
 
     // Sada otázek kola: hádanky dne před 22. 12. 2026 (i v archivu) původní, ostatní i otázky od 22. 12. 2026
     const usesV2 = (round) => round.mode !== 'daily' || String(round.day || '') >= QUESTIONS_V2_FROM;
-    const generalIds = (round) => (usesV2(round) ? [...GENERAL.slice(0, GENERAL.indexOf('evropa') + 1), ...GENERAL2, ...GENERAL.slice(GENERAL.indexOf('evropa') + 1)] : GENERAL);
+    const GENERAL_V2 = GENERAL.flatMap(id => [id, ...GENERAL2.filter(extra => GENERAL2_AFTER[extra] === id)]);
+    const generalIds = (round) => (usesV2(round) ? GENERAL_V2 : GENERAL);
     const kindIds = (round) => {
         const def = KINDS[round.item.kind];
         return usesV2(round) ? [...def.qs, ...(def.qs2 || []).filter(id => !def.qs.includes(id))] : def.qs;

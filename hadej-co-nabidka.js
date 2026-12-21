@@ -172,13 +172,17 @@
                 const century = val('stoletiDila');
                 if (Number.isFinite(century)) put('stari', century <= 19 ? 1 : 0);
             },
-            // Výšky, obyvatelé, protonové číslo, plyny nejsou kovy
+            // Jméno o jednom slově, výšky, obyvatelé, protonové číslo, plyny nejsou kovy
             (val, put) => {
+                if (val('vyska300') === 1) put('vyska100', 1);
+                if (val('vyska100') === 0) put('vyska300', 0);
                 if (val('vyska4') === 1) put('vyska2', 1);
                 if (val('vyska2') === 0) put('vyska4', 0);
                 if (val('z50') === 1) put('z20', 1);
                 if (val('z20') === 0) put('z50', 0);
                 if (val('skupenstvi') === 'plyn') put('kov', 0);
+                if (val('slova') === 1) put('pismeno2', '-');
+                if (val('pismeno2') === '-') put('slova', 1);
                 const people = val('obyvatele');
                 if (people in POP_MILLION) put('milion', POP_MILLION[people]);
             },

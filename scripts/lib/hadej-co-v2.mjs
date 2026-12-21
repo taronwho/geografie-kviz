@@ -3,7 +3,8 @@
 // Odpovědi jen z polí, která data opravdu znají (data témat a Wikidata), sporné hodnoty a hodnoty blízko prahu otázku nedostanou.
 // Použití: scripts/build-hadej-v2.mjs (doplní hotová data) a scripts/build-hadej.mjs (nové sestavení).
 import { createRequire } from 'node:module';
-import { deathRows as fetchDeaths, regionRows as fetchRegions } from './hadej-co-wikidata.mjs';
+import { deathRows as fetchDeaths, regionRows as fetchRegions, massRows as fetchMass } from './hadej-co-wikidata.mjs';
+import { continentRows as fetchContinents } from './hadej-co-gbif.mjs';
 import { continentByName } from './hadej-misto.mjs';
 
 const require = createRequire(import.meta.url);
@@ -71,6 +72,25 @@ const CZECHIA = 'Q213';
 const PRAGUE = { lat: 50.0755, lon: 14.4378 };
 // Hranice kategorií počtu obyvatel (hadej-co.js POP_TEXT p1 až p7)
 const POP_LIMITS = [1e4, 2e4, 5e4, 1e5, 1e6, 5e6];
+// Kontinenty podle záznamů výskytu v GBIF: kde zvíře lidé vídají nejčastěji (nejčastější kontinent aspoň s polovinou záznamů,
+// druhý přibude s aspoň čtvrtinou), u pravěkých zvířat nálezy (jeden kontinent s aspoň 90 % záznamů)
+const CONTINENT_ORDER = ['EU', 'AS', 'AF', 'NA', 'SA', 'OC', 'AN'];
+const seenMostly = (counts, minTotal = 30) => {
+    const total = Object.values(counts || {}).reduce((sum, n) => sum + n, 0);
+    if (total < minTotal) return undefined;
+    const share = (code) => (counts[code] || 0) / total;
+    const top = CONTINENT_ORDER.filter(code => share(code) >= 0.25).sort((x, y) => share(y) - share(x)).slice(0, 2);
+    if (!top.length || share(top[0]) < 0.5) return undefined;
+    return CONTINENT_ORDER.filter(code => top.includes(code)).join('+');
+};
+const foundOn = (counts) => {
+    const total = Object.values(counts || {}).reduce((sum, n) => sum + n, 0);
+    const top = CONTINENT_ORDER.find(code => total >= 5 && (counts[code] || 0) / total >= 0.9);
+    return top;
+};
+// Nelétaví ptáci: řády a jednotlivé druhy (u ostatních vyhynulých ptáků se otázka nenabízí)
+const FLIGHTLESS_ORDERS = new Set(['Struthioniformes', 'kasuárové', 'kiviové', 'tučňáci', 'nanduové']);
+const FLIGHTLESS = new Set(['Kakapo soví', 'Dronte mauricijský', 'Dronte samotářský', 'Alka velká', 'Chřástal Leguatův', 'Chřástal rezavý']);
 // Rok, ke kterému se počítá věk žijících osobností (odpověď 0 musí platit ještě dva roky)
 const NOW = 2026;
 
@@ -150,12 +170,15 @@ const sourceFinder = (topics, countryByName) => {
 
 // Odpovědi na otázky od 22. 12. 2026 pro jednu věc. entry = { q, n, kind, a } (a = dosavadní odpovědi), src = položka tématu
 export const answersV2 = (entry, src, ctx) => {
-    const { countries, lands, deaths, regions, films } = ctx;
+    const { countries, lands, deaths, regions, films, continents, masses } = ctx;
     const kind = entry.kind;
     const group = Co.KINDS[kind].group;
     const a = entry.a;
     const f = (src && src.f) || {};
     const out = {};
+    // Druhé slovo jména (jen u jmen ze samých písmen, stejně jako Kolik slov má tvé jméno?), '-' u jména o jednom slově
+    const parts = String(entry.n || '').trim().split(/\s+/);
+    if (parts.every(part => /^\p{L}+$/u.test(part))) out.pismeno2 = parts.length === 1 ? '-' : /^ch/i.test(parts[1]) ? 'Ch' : parts[1].charAt(0).toLocaleUpperCase('cs');
     if (group === 'osobnost') {
         out.cesko = typeof a.rodiste === 'string' ? (a.rodiste === 'Česko' ? 1 : 0) : undefined;
         const born = Number.isInteger(f.born) ? f.born : undefined;
@@ -217,13 +240,24 @@ export const answersV2 = (entry, src, ctx) => {
     } else if (group === 'zvire') {
         const tags = (src && src.g) || [];
         out.cesko = '-';
+        const counts = continents.get(entry.q);
         if (kind === 'pravek') {
             out.dinosaurus = tags.includes('dinosauri') ? 1 : 0;
             out.delka10 = above(f.len, 10, 1.5);
             out.celed = short(f.fam, 30);
+            out.nalez = foundOn(counts);
         } else {
             out.priroda = tags.includes('nase-priroda') ? 1 : 0;
             out.domaci = tags.includes('domaci-zvirata') ? 1 : 0;
+            if (!out.domaci && !tags.includes('vyhynule')) out.domov = seenMostly(counts);
+        }
+        if (kind === 'savec') out.letani = f.ord === 'letouni' ? 1 : 0;
+        if (kind === 'ptak') out.letani = FLIGHTLESS_ORDERS.has(f.ord) || FLIGHTLESS.has(entry.n) ? 0 : tags.includes('vyhynule') ? undefined : 1;
+        if (kind === 'savec' || kind === 'ptak') {
+            // Hmotnost z dat témat i z Wikidat, jen když všechny údaje leží na stejné straně 1 kg (s okrajem)
+            const list = [f.mass, ...(masses.get(entry.q) || [])].filter(value => Number.isFinite(value) && value > 0);
+            const sides = new Set(list.map(value => above(value, 1, 0.25)));
+            out.kg1 = list.length && sides.size === 1 ? [...sides][0] : undefined;
         }
     } else if (PLACE_KINDS.has(kind)) {
         const co = (src && src.co) || [];
@@ -256,6 +290,14 @@ export const answersV2 = (entry, src, ctx) => {
         const centuries = new Set([f.y, f.year, f.opened].filter(Number.isInteger).map(century));
         const c = centuries.size === 1 ? [...centuries][0] : undefined;
         if (c !== undefined && (a.stari === 1) === (c <= 19)) out.stoletiDila = c;
+        // Desetiletí vzniku od roku 1800, jen ze shodných roků (rok se ukládá celý jako u filmů)
+        const years = new Set([f.y, f.year, f.opened].filter(Number.isInteger));
+        const year = years.size === 1 ? [...years][0] : undefined;
+        if (year !== undefined && year >= 1800 && out.stoletiDila !== undefined && (decade(year) < 1900) === (a.stari === 1)) out.desetileti = year;
+        const architects = listOf(f.arch);
+        if (architects.length && architects.length <= 2) out.architekt = short(architects.join(' a '), 60);
+        if (kind === 'vez') out.vyska300 = above(f.h, 300, 15);
+        if (kind === 'most') out.delka1000 = aboveRel(f.len, 1000, 0.05);
         out.sloh = STYLE[f.st];
         if (kind === 'stadion') {
             out.kapacita40 = aboveRel(f.capacity, 40000, 0.1);
@@ -297,7 +339,7 @@ export const answersV2 = (entry, src, ctx) => {
 };
 
 // Doplní hotová data ({ generated, qs, items }): pořadí otázek druhu = dosavadní + nové, řádky dostanou nové odpovědi na konec
-export const augmentCo = ({ raw, topics, countries, lands, deathRows, regionRows }) => {
+export const augmentCo = ({ raw, topics, countries, lands, deathRows, regionRows, continentRows = [], massRows = [] }) => {
     const countryByName = new Map(Object.entries(countries).map(([q, country]) => [country.name, q]));
     const find = sourceFinder(topics, countryByName);
     const deaths = new Map(deathRows.map(([q, states, years]) => [q, { states, years }]));
@@ -316,7 +358,9 @@ export const augmentCo = ({ raw, topics, countries, lands, deathRows, regionRows
         set.add(item.f.year);
         films.set(item.n, set);
     }
-    const ctx = { countries, lands, deaths, regions, films };
+    const continents = new Map(continentRows.map(([q, , counts]) => [q, counts]));
+    const masses = new Map(massRows);
+    const ctx = { countries, lands, deaths, regions, films, continents, masses };
     const order = {};
     for (const [kind, def] of Object.entries(Co.KINDS)) {
         const old = raw.qs[kind] || [...Co.GENERAL, ...def.qs];
@@ -348,7 +392,11 @@ export const extendCo = async ({ raw, topics, countries }) => {
     const groupOf = (row) => Co.KINDS[row[2]].group;
     const persons = raw.items.filter(row => groupOf(row) === 'osobnost' && answer(row, 'dnes') === 0).map(row => row[0]);
     const places = raw.items.filter(row => ['mesto', 'hora', 'jezero', 'ostrov'].includes(row[2]) || groupOf(row) === 'stavba').map(row => row[0]);
+    const animals = raw.items.filter(row => groupOf(row) === 'zvire').map(row => row[0]);
+    const latin = new Map(topics.biologie.items.filter(item => item.f && item.f.lat).map(item => [item.q, item.f.lat]));
     const deathRows = await fetchDeaths(persons);
     const regionRows = await fetchRegions(places);
-    return augmentCo({ raw, topics, countries, lands: continentByName(countries), deathRows, regionRows });
+    const massRows = await fetchMass(animals);
+    const continentRows = await fetchContinents(animals.filter(q => latin.has(q)).map(q => [q, latin.get(q)]));
+    return augmentCo({ raw, topics, countries, lands: continentByName(countries), deathRows, regionRows, continentRows, massRows });
 };

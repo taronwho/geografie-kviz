@@ -44,6 +44,68 @@ prahu (10 milionů obyvatel, rozloha Česka, 4 000 m), jména, která nezačína
 a povinné svého druhu, `GENERAL_REQUIRED` a `KINDS[druh].req`). Nabídka ukazuje jen otázky, na které věc odpověď má. Test
 `tests/hadej-co.test.js` odpovědi porovná s daty témat a mezi sebou (žena a člověk, kontinent a Evropa, stát a kontinent).
 
+**Nabídka bez zbytečných otázek** (od 21. 12. 2026, `hadej-co-nabidka.js`, `Co.offerFor`). Nabídka neukáže otázku, jejíž odpověď
+hráč už zná z toho, co zjistil. Usuzuje jen z odpovědí, které hráč dostal, a z významu otázek, ne z tajné věci:
+
+| Hráč zjistil | Z nabídky zmizí |
+|---|---|
+| okruh (Ano na Jsi člověk?, Jsi zvíře?, Jsi místo na mapě?, Jsi stavba?, Jsi film, kniha nebo obraz?, Jsi jídlo nebo pití?, nebo Co jsi zač?) | otázky na ostatní okruhy (stavba je i místo na mapě, Místo na mapě? po Stavba? zmizí, Stavba? po Místo na mapě? zůstane) |
+| Ne na Jsi člověk? a jiné Ne | jen okruhy, které už nepřipadají v úvahu (ostatní zůstanou) |
+| zvíře | Pocházíš z doby před rokem 1900?, Pocházíš z Evropy?, Pocházíš z Česka? (u zvířat vždy stejná odpověď), u pravěkých zvířat i Existuješ ještě dnes? |
+| místo (bez staveb), dílo, jídlo | Existuješ ještě dnes? |
+| druh stát, hora, jezero, ostrov, film, animovaný film, seriál, jídlo | i Před rokem 1900? |
+| chemický prvek | Existuješ ještě dnes?, Před rokem 1900?, Z Evropy?, Z Česka? |
+| kontinent (Ze kterého kontinentu pocházíš?, Na kterém kontinentu ležíš?) | Z Evropy?, mimo Evropu i Z Česka?, V Evropské unii?, Soused Česka? |
+| Z Evropy? Ano | kontinent, Ne: Z Česka?, V Evropské unii?, Soused Česka? |
+| Z Česka? Ano | Z Evropy?, kontinent, stát rodiště a stát |
+| stát (rodiště, stát místa, země původu díla) | Z Česka? a kontinent podle tabulky stát → kontinent ze všech věcí ve hře (jen jednoznačné dvojice) |
+| město, část státu | stát (tabulka ze všech věcí) |
+| desetiletí nebo století narození | století narození, Před rokem 1900?, u narozených před rokem 1900 i Ještě dnes? |
+| Ještě dnes? Ano (osobnost) | Před rokem 1900? a otázky na úmrtí (odpověď Pořád žiju.) |
+| rok, desetiletí nebo století vzniku (díla, stavby) | Před rokem 1900? a století |
+| čím je jméno známé | otázky ano a ne na totéž (Proslavila tě politika? a další) |
+| výška, protonové číslo, počet obyvatel | slabší práh (přes 4 000 m → přes 2 000 m, přes 300 m → přes 100 m, nad 50 → nad 20, kategorie obyvatel → přes milion) |
+| titul nebo úřad, skupina prvků (po Co jsi zač?) | Žena?, Kov?, Skupenství (tabulka v rámci druhu, jen jednoznačné hodnoty) |
+| Kolik slov má tvé jméno? = 1 | Na jaké písmeno začíná druhé slovo tvého jména? |
+
+Otázka Existuješ ještě dnes? u osobnosti znamená, zda žije, proto zůstává. Skóre a uložené hry se nemění: položenou otázku jde
+v zápisu přehrát dál (`canAsk` počítá s plnou sadou), jen se znovu nenabízí. Test `tests/hadej-co-nabidka.test.js` u všech věcí
+ve hře a ve třech pořadích otázek ověří, že každý závěr sedí s opravdovou odpovědí.
+
+**Otázky od hádanky 22. 12. 2026** (`QUESTIONS_V2_FROM`, `GENERAL2` a `KINDS[druh].qs2`). Hádanky dne do 21. 12. 2026 (i v archivu)
+mají původní sadu, volná hra nové otázky hned. Věci, úrovně ani dřívější odpovědi se nezměnily, takže hádanky dne zůstaly stejné.
+
+| Okruh | Nové otázky |
+|---|---|
+| všechny | Pocházíš z Česka? (u děl a jídel i Československo nebo zčásti), Na jaké písmeno začíná druhé slovo tvého jména? |
+| osobnosti | desetiletí narození, století úmrtí, překročený věk 50 a 80 let, stát úmrtí a úmrtí v jiném státě než rodiště |
+| osobnosti z dějin | Čím je tvé jméno známé? (politikou, válečnictvím, vírou a církví, objevitelskými cestami, lety do vesmíru a další) a ano a ne na politiku, válečnictví, víru a objevitelské cesty |
+| vládci | titul, rod, století začátku vlády, vláda přes 20 let |
+| politici | nejvyšší úřad, desetiletí začátku úřadu |
+| herci, režiséři | desetiletí nejslavnějšího filmu |
+| hudba | hudební období (skladatelé), čím je jméno známé (zpěv, rap, hra na nástroj) a hudební žánr |
+| literatura | jazyk psaní, hlavní literární žánr |
+| výtvarné umění, astronomie, technika | čím je jméno známé, u umělců umělecký směr |
+| sport | post |
+| zvířata | žije volně v české přírodě, domácí zvíře, kontinent, kde zvíře lidé vídají nejčastěji (podle záznamů GBIF), u savců a ptáků umí létat a váha přes 1 kg |
+| pravěká zvířata | dinosaurus, delší než 10 m, čeleď, kontinent nálezů |
+| státy | Evropská unie, soused Česka |
+| města | počet obyvatel (7 kategorií), výš než 500 m n. m., část státu (kraj, spolková země), severněji a východněji než Praha |
+| hory, jezera, ostrovy | část státu, severněji a východněji než Praha, hory přes 2 000 m, ostrovy přes 1 000 km² |
+| stavby | druh stavby, století a desetiletí vzniku, sloh, architekt, část státu, severněji a východněji než Praha, věže přes 300 m, mosty přes 1 km, stadiony přes 40 000 diváků a sport |
+| filmy, seriály | kontinent, žánr, režie, studio (animované), stanice a víc než 5 řad (seriály) |
+| knihy, obrazy | kontinent, žánr a desetiletí vydání, literární druh, autor, umělecký směr, malíř |
+| jídlo a pití | kontinent, druh |
+| prvky | skupina prvků, protonové číslo nad 50, století objevu |
+
+Data doplní `scripts/build-hadej-v2.mjs` do hotového `data/hadej-co.json` (nové sloupce na konec pořadí otázek druhu, staré
+odpovědi beze změny; nové sestavení přes `scripts/build-hadej.mjs` je spočítá také). Zdroje: data témat (povolání, tituly,
+rody, žánry, slohy, roky, výšky), Wikidata (místo a rok úmrtí, část státu, hmotnost zvířat) a GBIF (záznamy výskytu zvířat po
+kontinentech). Mezipaměť stažených údajů je v `BUILD_CACHE` (`.cache/hadej`, v gitu není). Hodnoty blízko prahu otázku
+nedostanou (věk ±1 rok, výšky, počet obyvatel ±10 %). **Rozlišitelnost**: u každé věci hry dne (Lehká a Střední) zbude po všech
+otázkách nejvýš 5 věcí stejného druhu se stejnými odpověďmi (test v `tests/hadej-co-nabidka.test.js`, i pro hádanky na 60 dní
+od 22. 12. 2026). Bez otázek na jméno jich zbude víc (asi 5 % věcí, hlavně malá česká města, příbuzné druhy zvířat a jídla).
+
 **Hra dne** se točí po skupinách (osobnosti, zvířata, státy a města, stavby, filmy a knihy a obrazy, příroda, jídlo a pití,
 od 21. 12. 2026), věc vybírá semínko dne ze známých věcí (úrovně 1 a 2). Okruh je ale i v hře dne až do otázky Co jsi zač? tajný.
 **Volná hra**: Lehká = nejslavnější věci (podle počtu článků ve Wikipedii), Střední = ostatní známé, Těžká = méně známé.
