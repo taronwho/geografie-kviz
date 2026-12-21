@@ -303,10 +303,12 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         await tab.waitForSelector('#dialog-overlay [data-polish-back]');
         await tab.click('#dialog-overlay [data-polish-back]');
         await tab.waitForSelector(`${profile('drak')}[data-tab="k"]`);
-        // Další: Vzít do hnízda nejde (hnízdo je obsazené), Vypustit → Nechat v lese → zpět do profilu
+        // Další: dráček má od 21. 12. 2026 vlastní domov, Dračí sluj (oddíl 72). Je volná, takže jde Vzít domů (hnízdo na stromě je
+        // obsazené, ale dospělý se vrací do svého domova); Vypustit → Nechat v lese → zpět do profilu
         await tab.click('#dialog-overlay [data-profile-act="more"]');
-        await tab.waitForSelector('#dialog-overlay [data-profile-menu="bring"][aria-disabled="true"]');
-        assert.match(await tab.textContent('#dialog-overlay [data-profile-menu="bring"]'), /Teď jsou všechna obsazená/);
+        await tab.waitForSelector('#dialog-overlay [data-profile-menu="bring"]');
+        assert.equal(await tab.getAttribute('#dialog-overlay [data-profile-menu="bring"]', 'aria-disabled'), null, 'Dračí sluj je volná');
+        assert.match(await tab.textContent('#dialog-overlay [data-profile-menu="bring"]'), /Vzít domů.*Vrátí se do dračí sluje/s);
         await assertFits(tab, 'les Další');
         await shot(tab, 'les-profil-dalsi');
         await tab.click('#dialog-overlay [data-profile-menu="release"]');
