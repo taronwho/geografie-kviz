@@ -1,4 +1,4 @@
-## 66. Psaná odpověď: kratší tvary a další názvy s pojistkami (20. 12. 2026)
+## 67. Psaná odpověď: kratší tvary a další názvy s pojistkami (20. 12. 2026)
 
 Hráč napsal v Bossovi týdne „guláš“ u Gulášové polévky a „sušenka štěstí“ u Koláčku štěstí a hra neuznala ani jedno. Příčina: psaná
 odpověď znala jen název položky, další názvy tématu a kratší tvar bez pár pevných slov (Hrad, Bitva, jezero), polévku ani omáčku ne.

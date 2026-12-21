@@ -51,9 +51,24 @@ const APP_SHELL = [
     'puzzle.js',
     // Pořadí dne v Řazení dne, Skládačce dne a Vahách dne (minigame-rank.js)
     'minigame-rank.js',
+    // Vizuál starších her (docs/obrazky/85-vizual-her.md): medaile za 1. až 3. místo v pořadích (medaile.js), scény v pruhu úvodu
+    // Seřaď to a Skládačky (třída hra-hero) a sova na chybových obrazovkách. Sova bez signálu ve všech barvách obleku, protože se ukazuje
+    // právě bez internetu (ostatní pózy v jiných barvách se uloží až při použití)
+    'medaile.js',
+    ...['medaile-zlato', 'medaile-stribro', 'medaile-bronz', 'sova-oprava', 'sova-bez-signalu',
+        ...['zelena', 'modra', 'ruzova', 'fialova', 'cerna', 'zlata', 'bila'].map(robe => `sova-bez-signalu-${robe}`)].map(id => `icons/topics/${id}.webp`),
+    ...['serad-to', 'skladacka'].map(id => `icons/uvody/${id}.webp`),
+    // Pohyb výsledků (pohyb.js, docs/sovicka/70-pohyb-vysledku.md) a scény v úvodech uvítání, Kvízu dne, Víkendového kvízu, Bleskovky
+    // a Přežití (třída hra-hero, jen na vysokém displeji)
+    'pohyb.js',
+    ...['uvitani', 'kviz-dne', 'vikend', 'bleskovka', 'preziti'].map(id => `icons/uvody/${id}.webp`),
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
+    // Hádej, co jsem a Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-ui.js, hadej-co-ui.js
+    // a hadej-kde-ui.js obrazovky), data z scripts/build-hadej.mjs a obrázky (docs/obrazky/84-hadej.md)
+    'hadej.js', 'hadej-co.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',
+    ...['detektiv', 'cestovatel', 'kompas', 'strelka', 'lupa', 'pohlednice', 'spis'].map(id => `icons/hadej/${id}.webp`),
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ a podklady mega vzácných karet icons/karty/ (asi 1 MB) se uloží
     // až při použití (minihra je dobrovolná, mega karta vzácná)
     'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-smena.js', 'nest-sazky.js', 'nest-stavba.js', 'nest-mudrlant.js', 'nest-obaly.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-par.js', 'nest-jmeno.js', 'nest-napovedy.js', 'nest-talent.js', 'nest-strazce.js', 'nest-partak.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'nest-skills.js', 'nest-talent-ui.js', 'nest-strazce-ui.js', 'nest-uceni-ui.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-predem.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-burza-karta-ui.js', 'nest-burza-filtr-ui.js', 'nest-smena-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-zasoba-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-mudrlant-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-rozbaleni-ui.js', 'nest-balicek-obsah-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js', 'nest-pruvodce-ui.js', 'nest-ohlaseni-ui.js', 'nest-zpet-ui.js', 'nest-bublina-ui.js', 'nest-schopnost-ui.js',
@@ -74,6 +89,8 @@ const APP_SHELL = [
         'skladacka', 'serad-to', 'jednohubka', 'cestovni-pas',
         // Váhy (vahy.js ART) a ikona závaží na tlačítku Zvážit (docs/obrazky/81-vahy.md)
         'vahy', 'vahy-zavazi',
+        // Hádej, co jsem a Hádej, kde jsem (hadej-co.js a hadej-kde.js ART, docs/obrazky/84-hadej.md)
+        'hadej-co', 'hadej-kde',
         // Sezóna, album sbírky a vitrína (docs/OBRAZKY.md č. 133, 148, 150; odznak Sběratel č. 149 je v BADGE_ART)
         'sezona', 'album', 'vitrina',
         // Sezónní truhly podle ročního období (season.js CHEST_READY, docs/OBRAZKY.md č. 175–176)

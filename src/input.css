@@ -582,6 +582,40 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes modeHeartLost { 0% { scale: 1.35; opacity: 1; } 60% { scale: 0.8; } 100% { scale: 1; opacity: 1; } }
 @keyframes modeUrgent { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
+/* Odpověď a oslava (app.js, docs/sovicka/68-pohyb-otazky.md): okamžik odpovědi v běžné otázce, Bossovi, Bleskovce a Přežití (zvolená
+   správná možnost nadskočí, zvolená špatná se zatřese, správná se po chybě rozsvítí, značka fajfky nebo křížku vyskočí), verdikt výsledku
+   (sova vyskočí, štítky bodů o 120 ms později, u chyby se sova skloní a rámeček Správná odpověď jednou zazáří), příchod nové otázky zprava,
+   právě odemčená nápověda a karta oslavy shora s razítkem symbolu odznaku. Animují se jen scale, translate, rotate, opacity a filter,
+   rozměry se nemění. Při „omezit pohyb“ je hned konečný stav (zůstanou jen barvy). */
+/* Nová otázka posunutá zprava nesmí na chvíli přidat vodorovný posuvník. Pohyby bez výplně po konci (bez „both“), kde není zpoždění:
+   posun, který by zůstal na obalu obrazovky, by z něj udělal rámec pro prvky s position: fixed */
+#app-content:has(> .q-in) { overflow-x: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+    .ans-done { transition: transform 80ms ease, border-bottom-width 80ms ease, box-shadow 80ms ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.2s ease; }
+    .ans-hop { animation: ansHop 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    .ans-shake { animation: chainShake 0.42s ease-in-out; }
+    .ans-lit { animation: ansLit 0.55s ease-out 0.15s both; }
+    .ans-mark { animation: modePop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) 0.06s both; }
+    .verdict-hit .verdict-owl { animation: modePop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
+    .verdict-hit :is([data-xp-chip], [data-score-total]) { animation: modePop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) 0.12s both; }
+    .verdict-miss .verdict-owl { transform-origin: 50% 90%; animation: verdictBow 0.7s ease-in-out; }
+    .verdict-miss [data-correct-answer] { animation: verdictGlow 1s ease-out 0.15s both; }
+    .res-in { animation: tabIn 0.2s ease-out; }
+    .q-in { animation: qIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .hint-dot-new { animation: modePop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+    .hint-new { animation: hintNew 0.9s ease-out; }
+    .cele-in { animation: celeIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+    .cele-stamp { animation: sealStamp 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) 0.15s both; }
+    .cele-stamp::after { content: ''; position: absolute; inset: -0.25rem; border-radius: 9999px; border: 3px solid #e8ae38; animation: sealRing 0.7s ease-out 0.55s both; pointer-events: none; }
+}
+@keyframes ansHop { 0% { translate: 0 0; scale: 1; } 40% { translate: 0 -4px; scale: 1.05; } 75% { translate: 0 1px; scale: 0.99; } 100% { translate: 0 0; scale: 1; } }
+@keyframes ansLit { 0%, 100% { filter: none; } 40% { filter: brightness(1.12) drop-shadow(0 0 0.45rem rgb(16 185 129 / 0.7)); } }
+@keyframes verdictBow { 0%, 100% { rotate: 0deg; translate: 0 0; } 35% { rotate: -9deg; translate: 0 3px; } 70% { rotate: -6deg; translate: 0 2px; } }
+@keyframes verdictGlow { 0%, 100% { filter: none; } 35% { filter: drop-shadow(0 0 0.5rem rgb(16 185 129 / 0.75)); } }
+@keyframes qIn { from { opacity: 0; translate: 12px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes hintNew { 0%, 100% { scale: 1; filter: none; } 30% { scale: 1.08; filter: brightness(1.1) drop-shadow(0 0 0.35rem rgb(239 197 92 / 0.95)); } }
+@keyframes celeIn { from { opacity: 0; translate: 0 -1.25rem; } to { opacity: 1; translate: 0 0; } }
+
 /* Zlatá pečeť okruhu (obor.js sealHtml, app.js Učení): při prvním udělení dopadne jako razítko, pak jednou zazáří a kolem se rozejde kruh.
    Vlastnosti scale a rotate (ne transform); při „omezit pohyb“ pečeť rovnou stojí na místě */
 @media (prefers-reduced-motion: no-preference) {
@@ -612,6 +646,50 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes sortSnap { 0% { scale: 1; } 40% { scale: 1.04; } 100% { scale: 1; } }
 @keyframes sortNudge { 0%, 100% { translate: 0 0; } 30% { translate: -5px 0; } 65% { translate: 4px 0; } }
 @keyframes sortReveal { 0% { opacity: 0.4; translate: 0 -8px; scale: 0.96; } 60% { opacity: 1; translate: 0 1px; scale: 1.02; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* Scéna v úvodu hry (docs/obrazky/85-vizual-her.md): pruh s Mudrlantem v roli nahoře v kartě úvodu, stejně jako trh ve Vahách (.vahy-hero
+   zůstává zvlášť). Použití: Seřaď to (sorting.js), Skládačka (puzzle.js), další úvody stejnou třídou. Karta má overflow-hidden a obrázek
+   je jejím prvním dítětem; okraj obrázku ruší vnitřní odsazení karty: vodorovně --hero-x, nahoře --hero-y (výchozí 0,75 rem = p-3, jiné
+   odsazení třídou na obrázku, např. [--hero-y:0.625rem] u py-2.5). Poloha 35 % výšky nechá celou čepici Mudrlanta u všech sedmi scén
+   (při 42 % jako u Vah by se na šířce 448 px uřízla). Na nízkém displeji (do 770 px) i se zhuštěním fit-short schovaná, v tmavém režimu
+   ztlumená. Kdyby se úvod přesto nevešel nebo kvůli pruhu zmizela spodní lišta, ovladač hry pruh odebere (sorting.js paint, puzzle.js
+   afterRender). */
+.hra-hero { display: block; width: calc(100% + 2 * var(--hero-x, 0.75rem)); max-width: none; height: 7rem; margin: calc(-1 * var(--hero-y, 0.75rem)) calc(-1 * var(--hero-x, 0.75rem)) 0.625rem; object-fit: cover; object-position: 50% 35%; }
+@media (max-height: 770px) { .hra-hero { display: none; } }
+.fit-short .hra-hero { display: none; }
+@media (prefers-color-scheme: dark) { .hra-hero { filter: brightness(0.85); } }
+/* Medaile za 1. až 3. místo v pořadích (medaile.js): samolepka na středu sloupce místa místo poháru, velikost z třídy (menší než obrázek
+   hráče, řádek nezmění výšku). Můj řádek na medailovém místě: medaile jednou dopadne jako razítko (0,5 s, jen bez omezeného pohybu). */
+.medaile { display: block; max-width: none; margin-inline: auto; object-fit: contain; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.2)); }
+@media (prefers-reduced-motion: no-preference) {
+    .medaile-ja { animation: medaileJa 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both; }
+}
+@keyframes medaileJa { 0% { opacity: 0; scale: 1.6; rotate: -16deg; } 60% { opacity: 1; scale: 0.9; rotate: 4deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+/* Scéna místo obrázku (úvod Kvízu dne, Víkendového kvízu a uvítání): ikona hned za scénou (.hra-hero-alt) se schová, když je scéna vidět
+   (vysoký displej bez zhuštění). Na nízkém displeji, se zhuštěním fit-short, nebo když ovladač scénu odebere, ikona zůstává. */
+@media (min-height: 771px) { .hra-hero + .hra-hero-alt { display: none; } }
+.fit-short .hra-hero + .hra-hero-alt { display: block; }
+
+/* Pohyb výsledků (pohyb.js, docs/sovicka/70-pohyb-vysledku.md): výsledek Kvízu dne, Víkendového kvízu, Bleskovky, Přežití a výzvy.
+   Sova a štítky vyskočí (modePop), políčka mřížky se odkryjí zleva po 60 ms (otočení kolem svislé osy), skóre doběhne od nuly
+   (pseudoprvek ::after z data-pohyb-n nad průhledným skutečným textem, chybějící řády jako číslicové mezery, číslice tabular-nums), rekord dopadne jako
+   razítko a za výjimečný výsledek krátce zaprší zlato z karty (gold-rain, karta je při dešti overflow-hidden). Zpoždění --pohyb-d
+   nastaví pohyb.js (čas od začátku pohybu minus už uběhlá část, takže překreslení pohyb jen dovede dál). Při „omezit pohyb“ pohyb.js
+   nic nepřidá a ani tyto třídy se nehýbou. */
+.pohyb-cislo { position: relative; -webkit-text-fill-color: transparent; }
+.pohyb-cislo::after { content: attr(data-pohyb-n); position: absolute; inset: 0; white-space: pre; pointer-events: none; -webkit-text-fill-color: currentColor; font-variant-numeric: tabular-nums; }
+.pohyb-hloubka { perspective: 32rem; }
+/* flex-shrink: overflow hidden by jinak ve sloupci dovolil kartu zmáčknout pod obsah */
+.pohyb-dest-karta { position: relative; overflow: hidden; flex-shrink: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .pohyb-pop { animation: modePop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; animation-delay: var(--pohyb-d, 0ms); }
+    .pohyb-razitko { animation: pohybRazitko 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; animation-delay: var(--pohyb-d, 0ms); }
+    .pohyb-odkryj { animation: pohybOdkryj 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.1) backwards; animation-delay: var(--pohyb-d, 0ms); }
+    .pohyb-dest .gold-rain-spark { animation-delay: calc(var(--gd, 0ms) + var(--pohyb-d, 0ms)); }
+}
+/* Razítko rekordu: jako sealStamp, jen menší rozjezd (štítek se nevysune za okraj displeje) */
+@keyframes pohybRazitko { 0% { opacity: 0; scale: 1.8; rotate: -14deg; } 60% { opacity: 1; scale: 0.92; rotate: 3deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+@keyframes pohybOdkryj { from { opacity: 0; rotate: y 90deg; } to { opacity: 1; rotate: y 0deg; } }
 
 /* Truhla Mudrlanta (rewards.js chestHtml, app.js openChestOverlay). Okno je ukotvené shora (ne na střed), aby truhla po otevření
    zůstala na místě, i když pod ní přibude popis a tlačítka; 31rem ≈ výška otevřené truhly s věcí, ochranou a tlačítky.
@@ -1665,6 +1743,74 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes chainPanelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes chainLoad { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes chainFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Tajemná otázka: pohyb (mystery.js motionOf, docs/sovicka/50-tajemna-otazka-dej.md) =====
+   Vyřešení: dřív rozmazaná fotka se zaostří (0,9 s), sova s dalekohledem zmizí a sova oslava vyskočí, jméno odpovědi vyskočí (modePop)
+   a nový čip tipu po něm; za vyřešení s 1. nebo 2. nápovědou krátký zlatý déšť zpoza sovy (do 1,2 s). Špatný tip: řádek hlášky
+   se zatřese (cqShake, nejvýš ±5 px) a nový čip tipu vyskočí. Nápověda, která přibyla od poslední návštěvy, jednou zazáří.
+   Výchozí vzhled je konečný stav, animují se jen opacity, scale, translate, rotate a filter. Překreslení během pohybu ho dovede dál:
+   mys-skip-N posune začátek o N × 100 ms (--mys-skip). Při „omezit pohyb“ mystery.js třídy pohybu vůbec nepřidá. */
+.mys-owl-old { opacity: 0; }
+.mys-glow { position: relative; --mys-skip: 0ms; }
+.mys-glow::after { content: ''; position: absolute; inset: -3px; border-radius: calc(1rem + 3px); pointer-events: none; opacity: 0; box-shadow: 0 0 0 3px rgb(167 139 250 / 0.85), 0 0 1.25rem 0.25rem rgb(139 92 246 / 0.5); }
+.mys-focus { --mys-blur: 16px; }
+.mys-focus-soft { --mys-blur: 6px; }
+.mys-focus-heavy { --mys-blur: 24px; }
+/* Zlatý déšť: jiskry vyletí zpoza sovy, rozletí se do šířky a padají přes jméno odpovědi (dráha --dx, vrchol --dy, pád --fall, zpoždění
+   --gd); karta je při dešti overflow-hidden, nic nepřesáhne. Stejný vzhled jako .vahy-spark */
+.gold-rain { position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; }
+.gold-rain-spark { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px; background: radial-gradient(circle at 35% 30%, #fff6c8, #f5c542 55%, #c98a1c); opacity: 0; rotate: 45deg; }
+.gold-rain-spark:nth-child(3n) { left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 999px; }
+.gold-rain-spark:nth-child(4n) { background: radial-gradient(circle at 35% 30%, #fff, #ffe08a 60%, #e8ae38); }
+.gold-rain-spark:nth-child(1) { --dx: -118px; --dy: -22px; --fall: 115px; --gd: 0ms; }
+.gold-rain-spark:nth-child(2) { --dx: -86px; --dy: -30px; --fall: 130px; --gd: 40ms; }
+.gold-rain-spark:nth-child(3) { --dx: -52px; --dy: -27px; --fall: 105px; --gd: 90ms; }
+.gold-rain-spark:nth-child(4) { --dx: -20px; --dy: -32px; --fall: 138px; --gd: 20ms; }
+.gold-rain-spark:nth-child(5) { --dx: 22px; --dy: -30px; --fall: 120px; --gd: 60ms; }
+.gold-rain-spark:nth-child(6) { --dx: 54px; --dy: -26px; --fall: 110px; --gd: 0ms; }
+.gold-rain-spark:nth-child(7) { --dx: 88px; --dy: -28px; --fall: 132px; --gd: 100ms; }
+.gold-rain-spark:nth-child(8) { --dx: 120px; --dy: -20px; --fall: 112px; --gd: 30ms; }
+.gold-rain-spark:nth-child(9) { --dx: -140px; --dy: -10px; --fall: 100px; --gd: 80ms; }
+.gold-rain-spark:nth-child(10) { --dx: -66px; --dy: -16px; --fall: 125px; --gd: 110ms; }
+.gold-rain-spark:nth-child(11) { --dx: 4px; --dy: -22px; --fall: 108px; --gd: 50ms; }
+.gold-rain-spark:nth-child(12) { --dx: 72px; --dy: -14px; --fall: 128px; --gd: 120ms; }
+.gold-rain-spark:nth-child(13) { --dx: 142px; --dy: -9px; --fall: 105px; --gd: 70ms; }
+.gold-rain-spark:nth-child(14) { --dx: -36px; --dy: -12px; --fall: 135px; --gd: 10ms; }
+.mys-skip-1 { --mys-skip: 100ms; } .mys-skip-2 { --mys-skip: 200ms; } .mys-skip-3 { --mys-skip: 300ms; } .mys-skip-4 { --mys-skip: 400ms; } .mys-skip-5 { --mys-skip: 500ms; } .mys-skip-6 { --mys-skip: 600ms; } .mys-skip-7 { --mys-skip: 700ms; } .mys-skip-8 { --mys-skip: 800ms; } .mys-skip-9 { --mys-skip: 900ms; } .mys-skip-10 { --mys-skip: 1000ms; } .mys-skip-11 { --mys-skip: 1100ms; } .mys-skip-12 { --mys-skip: 1200ms; } .mys-skip-13 { --mys-skip: 1300ms; } .mys-skip-14 { --mys-skip: 1400ms; } .mys-skip-15 { --mys-skip: 1500ms; } .mys-skip-16 { --mys-skip: 1600ms; }
+@media (prefers-reduced-motion: no-preference) {
+    .mys-focus { animation: mysFocus 0.9s cubic-bezier(0.25, 0.8, 0.3, 1) backwards; animation-delay: calc(0ms - var(--mys-skip, 0ms)); }
+    .mys-owl-old { animation: mysOwlOut 0.24s ease-in both; animation-delay: calc(0ms - var(--mys-skip, 0ms)); }
+    .mys-owl-new { animation: mysOwlHop 0.56s ease-out both; animation-delay: calc(120ms - var(--mys-skip, 0ms)); }
+    .mys-answer-pop { animation: modePop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(220ms - var(--mys-skip, 0ms)); }
+    .mys-chip-pop { animation: modePop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(60ms - var(--mys-skip, 0ms)); }
+    .mys-chip-late { animation-delay: calc(400ms - var(--mys-skip, 0ms)); }
+    .mys-shake { animation: cqShake 0.45s ease-in-out; animation-delay: calc(0ms - var(--mys-skip, 0ms)); }
+    .mys-glow::after { animation: mysGlow 1.4s ease-in-out both; animation-delay: calc(150ms - var(--mys-skip, 0ms)); }
+    .gold-rain-spark { animation: goldRain 0.95s linear both; animation-delay: calc(var(--gd, 0ms) + 120ms - var(--mys-skip, 0ms)); }
+}
+@keyframes mysFocus { from { filter: blur(var(--mys-blur, 16px)) saturate(0.85); scale: 1.1; } to { filter: blur(0) saturate(1); scale: 1; } }
+@keyframes mysOwlOut { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 0.6; } }
+@keyframes mysOwlHop { 0% { opacity: 0; scale: 0.55; translate: 0 6px; } 40% { opacity: 1; scale: 1.08; translate: 0 -12px; } 70% { scale: 0.96; translate: 0 0; } 85% { scale: 1.02; translate: 0 -2px; } 100% { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes mysGlow { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes goldRain {
+    0% { opacity: 0; translate: 0 0; scale: 0.4; rotate: 45deg; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    10% { opacity: 1; }
+    55% { opacity: 1; }
+    40% { translate: calc(var(--dx, 0px) * 0.7) var(--dy, -30px); scale: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    100% { opacity: 0; translate: var(--dx, 0px) calc(var(--dy, -30px) + var(--fall, 90px)); scale: 0.7; rotate: 225deg; }
+}
+
+/* ===== Mapa: výsledek (question-map.js createMapView s motion, docs/MAPA.md) =====
+   Po odpovědi cílový špendlík dopadne (cqPinDrop z Dobývání, 0,6 s), přerušovaná čára se nakreslí od tipu k cíli (maska z téže cesty,
+   stroke-dashoffset 1 → 0, 0,5 s) a štítek se vzdáleností (data-map-distance, přesunutý z rohu) vyskočí na konci čáry (modePop).
+   Překreslení během pohybu ho dovede dál (--map-skip z question-map.js), pozdější ukáže konečný stav; při „omezit pohyb“ bez animací. */
+.map-tag { position: absolute; left: 0; top: 0; z-index: 2; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.55); }
+@media (prefers-reduced-motion: no-preference) {
+    .map-pin-drop { animation: cqPinDrop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; animation-delay: calc(0ms - var(--map-skip, 0ms)); }
+    .map-line-reveal { animation: mapLineDraw 0.5s ease-out backwards; animation-delay: calc(380ms - var(--map-skip, 0ms)); }
+    .map-tag-pop { animation: modePop 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; animation-delay: calc(820ms - var(--map-skip, 0ms)); }
+}
+@keyframes mapLineDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* ===== Motivace (blok 32): rámečky za pozvané kamarády a prestiž, tematický víkend, prestiž, Pozvi kamarády, vítězné efekty, vlastní barva obleku ===== */
 /* Rámečky (look.js PERK_FRAMES, art: true): obrázkové prsteny č. 312–314 (scripts/frame-images.py) jako ostatní obrázkové rámečky */
@@ -4615,3 +4761,146 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Nízký displej: bez obrázku, ať se úvod vejde i se spodní lištou */
 @media (max-height: 770px) { .vahy-hero { display: none; } }
 @media (prefers-color-scheme: dark) { .vahy-hero { filter: brightness(0.85); } }
+
+/* ===== Hádej, co jsem a Hádej, kde jsem (hadej-ui.js, hadej-co-ui.js, hadej-kde-ui.js; obrázky icons/hadej, docs/obrazky/84-hadej.md) =====
+   Úvod: scéna s Mudrlantem v roli (detektiv, cestovatel) nahoře v kartě hry dne jako stánek ve Vahách. Hra: papírová karta s poslední
+   odpovědí, zápis stop a nápovědy, štítky otázek, řádek s tipem a našeptávačem, kompas se střelkou. Výsledek: spis s fotkou a razítkem,
+   pohlednice. Pohyb jen transform, opacity a filter, vše v prefers-reduced-motion: no-preference; klíčové snímky z aplikace (modePop,
+   sealStamp, cqShake, vahyPop, vahySpark), vlastní jen otočení karty, přejetí lupou, příchod stopy a nápovědy a pohlednice. */
+.hadej-hero { display: block; width: calc(100% + 1.5rem); max-width: none; height: 7rem; margin: -0.75rem -0.75rem 0.625rem; object-fit: cover; object-position: 50% 38%; }
+.hadej-hero-kde { object-position: 50% 46%; }
+@media (max-height: 770px) { .hadej-hero { display: none; } }
+@media (prefers-color-scheme: dark) { .hadej-hero { filter: brightness(0.85); } }
+.hadej-counter svg { flex: none; }
+/* Papírová karta (poslední odpověď, poslední tip) */
+.hadej-note { position: relative; background-image: linear-gradient(180deg, #fffdf8, #fdf3dc); box-shadow: 0 0 0 1px #f5dc93, 0 2px 6px -3px rgb(122 70 27 / 0.35); }
+.hadej-note.hadej-tone-yes { box-shadow: 0 0 0 1.5px #34d399, 0 2px 6px -3px rgb(6 95 70 / 0.35); }
+.hadej-note.hadej-tone-miss { box-shadow: 0 0 0 1.5px #fda4af, 0 2px 6px -3px rgb(159 18 57 / 0.3); }
+.hadej-lupa { position: relative; z-index: 1; filter: drop-shadow(0 2px 1.5px rgb(60 30 10 / 0.35)); transform: rotate(-12deg); }
+/* Zápis stop a nápovědy */
+.hadej-clues, .hadej-hints { margin: 0; list-style: none; background-color: rgb(255 255 255 / 0.65); box-shadow: inset 0 0 0 1px rgb(225 223 218); }
+.hadej-clues-empty { background-image: repeating-linear-gradient(180deg, transparent 0 1.55rem, rgb(201 198 192 / 0.45) 1.55rem calc(1.55rem + 1px)); }
+.hadej-clue { position: relative; display: flex; align-items: flex-start; gap: 0.5rem; border-radius: 0.75rem; background: #fff; padding: 0.3rem 0.6rem; box-shadow: 0 0 0 1px rgb(225 223 218); }
+.hadej-clue > * { position: relative; z-index: 1; }
+.hadej-clue small { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.25; color: #686a6e; }
+.hadej-clue b { display: block; font-size: 13.5px; font-weight: 900; line-height: 1.25; color: #2d3034; overflow-wrap: anywhere; }
+.hadej-clue-icon { flex: none; margin-top: 0.2rem; width: 1rem; height: 1rem; stroke-width: 3; }
+.hadej-clue.hadej-tone-yes .hadej-clue-icon { color: #059669; }
+.hadej-clue.hadej-tone-no .hadej-clue-icon, .hadej-clue.hadej-tone-miss .hadej-clue-icon { color: #e11d48; }
+.hadej-clue.hadej-tone-word .hadej-clue-icon { color: #b9771b; }
+.hadej-clue.hadej-tone-miss { background: #fff1f2; box-shadow: 0 0 0 1px #fecdd3; }
+.hadej-hint { position: relative; display: flex; align-items: flex-start; gap: 0.5rem; border-radius: 0.75rem; background: #fff; padding: 0.375rem 0.625rem; font-size: 13.5px; font-weight: 600; line-height: 1.3; color: #41454a; box-shadow: 0 0 0 1px rgb(225 223 218); }
+.hadej-hint > * { position: relative; z-index: 1; }
+.hadej-hint-no { display: flex; flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.05rem; align-items: center; justify-content: center; border-radius: 999px; background-image: linear-gradient(180deg, #ffe08a, #e8ae38); font-size: 11px; font-weight: 900; color: #5b3208; box-shadow: 0 1px 1px rgb(60 30 10 / 0.3); }
+.hadej-hint-locked { align-items: center; background: transparent; color: #686a6e; font-size: 12.5px; box-shadow: none; border: 1.5px dashed rgb(201 198 192); }
+/* Otázky: krátké štítky (Co jsi zač? zlatě, otázky k druhu zlatavě) */
+.hadej-questions { max-height: 10.25rem; padding: 1px; }
+.hadej-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); }
+.hadej-kind { display: inline-block; }
+/* Název ve výsledku: slovo se neláme uprostřed, písmo zmenší hadej-ui.js fitAnswer */
+.hadej-answer { min-width: 0; overflow-wrap: normal; word-break: normal; }
+.hadej-clues { min-height: 4.5rem; }
+.hadej-chip { display: inline-flex; min-height: 2.25rem; align-items: center; gap: 0.25rem; border-radius: 999px; background: #fff; padding: 0 0.8rem; font-size: 13px; font-weight: 800; line-height: 1.1; color: #41454a; box-shadow: 0 0 0 1px rgb(201 198 192), 0 2px 0 rgb(201 198 192); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.hadej-chip:active { transform: translateY(2px); box-shadow: 0 0 0 1px rgb(201 198 192); }
+.hadej-chip:focus-visible { outline: 2.5px solid #e8ae38; outline-offset: 1px; }
+.hadej-chip-kind { background: #fdf9ec; color: #673b1a; box-shadow: 0 0 0 1px #efc55c, 0 2px 0 #e8ae38; }
+.hadej-chip-zaco { background-image: linear-gradient(180deg, #ffe08a, #e8ae38); color: #4a2a08; font-weight: 900; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #94571a; }
+.hadej-chip-zaco svg { stroke-width: 3; }
+.hadej-d0 { --hd: 0ms; } .hadej-d1 { --hd: 60ms; } .hadej-d2 { --hd: 120ms; } .hadej-d3 { --hd: 180ms; } .hadej-d4 { --hd: 240ms; }
+.hadej-d5 { --hd: 300ms; } .hadej-d6 { --hd: 360ms; } .hadej-d7 { --hd: 420ms; } .hadej-d8 { --hd: 480ms; } .hadej-d9 { --hd: 540ms; }
+/* Tipy na místo (vzdálenost a směr) */
+.hadej-guesses { max-height: 4.4rem; overflow-y: auto; margin: 0; list-style: none; padding: 1px; }
+.hadej-pill { display: inline-flex; align-items: baseline; gap: 0.25rem; border-radius: 999px; background: #fff; padding: 0.2rem 0.65rem; font-size: 12.5px; font-weight: 600; color: #585b60; box-shadow: 0 0 0 1px rgb(225 223 218); }
+.hadej-pill b { font-weight: 900; color: #2d3034; }
+/* Řádek s tipem: našeptávač nad polem */
+.hadej-suggest { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.375rem); z-index: 30; margin: 0; max-height: 15.5rem; overflow-y: auto; list-style: none; border-radius: 1rem; background: #fff; padding: 0.25rem; box-shadow: 0 0 0 1px rgb(201 198 192), 0 12px 28px -10px rgb(33 35 38 / 0.45); }
+.hadej-option { display: flex; min-height: 2.6rem; cursor: pointer; align-items: center; justify-content: space-between; gap: 0.5rem; border-radius: 0.75rem; padding: 0.3rem 0.7rem; -webkit-tap-highlight-color: transparent; }
+.hadej-option b { min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.2; color: #2d3034; overflow-wrap: anywhere; }
+.hadej-option span { flex: none; max-width: 45%; text-align: right; overflow-wrap: anywhere; font-size: 12px; line-height: 1.2; font-weight: 600; color: #686a6e; }
+.hadej-option-on, .hadej-option:active { background: #faeecb; }
+@media (hover: hover) { .hadej-option:hover { background: #fdf9ec; } }
+/* Spis (výsledek Hádej, co jsem): manilová složka s fotkou na kartičce a razítkem */
+.hadej-case { margin-top: 0.5rem; background-image: linear-gradient(180deg, #f6d48f, #ebbd6b); box-shadow: 0 0 0 1.5px #8a4b2a, 0 6px 14px -8px rgb(60 30 10 / 0.6), inset 0 1px 0 rgb(255 246 220 / 0.7); }
+.hadej-case::before { content: ''; position: absolute; left: 0.9rem; top: -0.45rem; width: 4.5rem; height: 0.6rem; border-radius: 0.4rem 0.4rem 0 0; background: #f6d48f; box-shadow: 0 0 0 1.5px #8a4b2a; clip-path: inset(-3px -3px 0 -3px); }
+.hadej-polaroid { width: 5.75rem; aspect-ratio: 4 / 5; border-radius: 0.2rem; background: #fff; padding: 0.3rem 0.3rem 1rem; box-shadow: 0 3px 8px -3px rgb(60 30 10 / 0.55), 0 0 0 1px rgb(60 30 10 / 0.12); transform: rotate(-4deg); }
+.hadej-polaroid-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hadej-has-photo .hadej-polaroid-art { visibility: hidden; }
+.hadej-photo { position: absolute; left: 0.3rem; right: 0.3rem; top: 0.3rem; bottom: 1rem; width: calc(100% - 0.6rem); height: calc(100% - 1.3rem); object-fit: cover; border-radius: 1px; opacity: 0; transition: opacity 0.35s ease-out; }
+.hadej-photo.hadej-loaded { opacity: 1; }
+.hadej-stamp { position: absolute; z-index: 2; display: inline-block; border: 2.5px solid currentColor; border-radius: 0.4rem; padding: 0.05rem 0.5rem; font-size: 13px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; background-color: rgb(255 255 255 / 0.3); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35); opacity: 0.9; pointer-events: none; }
+.hadej-case-text { padding-bottom: 1.6rem; }
+.hadej-case .hadej-stamp { right: 0; bottom: -0.15rem; transform: rotate(-7deg); }
+.hadej-stamp-ok { color: #047857; }
+.hadej-stamp-no { color: #be123c; }
+.hadej-case .hadej-sparks, .hadej-postcard .hadej-sparks { left: 70%; top: 55%; }
+/* Pohlednice (výsledek Hádej, kde jsem): fotka vlevo, pozdrav vpravo dole, razítko přes poštovní značku */
+.hadej-postcard { width: 100%; max-width: 22rem; margin-inline: auto; aspect-ratio: 640 / 426; }
+@media (max-height: 770px) { .hadej-postcard { max-width: 16.5rem; } }
+.hadej-postcard-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 8px rgb(60 30 10 / 0.25)); }
+.hadej-postcard-photo { position: absolute; left: 7%; top: 11%; width: 43%; height: 74%; overflow: hidden; border-radius: 0.2rem; background: #fff; box-shadow: 0 2px 6px -2px rgb(60 30 10 / 0.5), 0 0 0 1px rgb(60 30 10 / 0.12); transform: rotate(-2deg); }
+.hadej-postcard-photo .hadej-photo { left: 0.25rem; right: 0.25rem; top: 0.25rem; bottom: 0.25rem; width: calc(100% - 0.5rem); height: calc(100% - 0.5rem); }
+.hadej-postcard-fallback { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; object-fit: contain; }
+.hadej-has-photo .hadej-postcard-fallback { visibility: hidden; }
+.hadej-postcard-text { position: absolute; left: 55%; right: 7%; top: 48%; bottom: 9%; display: flex; flex-direction: column; justify-content: flex-end; }
+/* Papírový podklad pod textem: linky adresy pod písmem vyblednou, text je čitelný na pohlednici ve světlém i tmavém režimu */
+.hadej-postcard-label { min-width: 0; border-radius: 0.35rem; background-color: rgb(250 238 214 / 0.92); box-shadow: 0 0 6px 4px rgb(250 238 214 / 0.92); }
+.hadej-stamp-card { left: 54%; top: 25%; font-size: 11.5px; transform: rotate(-10deg); }
+@media (max-height: 770px) { .hadej-postcard-text h3 { font-size: 15px; } .hadej-stamp-card { font-size: 10px; } }
+/* Kompas se střelkou (písmena S, V, J, Z na místě vymazaných písmen z obrázku, scripts/hadej-art.py) */
+.hadej-compass { width: 5.75rem; aspect-ratio: 360 / 409; align-self: center; }
+@media (max-height: 770px) { .hadej-compass { width: 5rem; } }
+.hadej-compass-dial { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgb(60 30 10 / 0.35)); }
+.hadej-compass-letter { position: absolute; transform: translate(-50%, -50%); font-size: 10.5px; font-weight: 900; line-height: 1; color: #6b2b2b; text-shadow: 0 0 2px #fff7e6; }
+.hadej-at-s { left: 49.8%; top: 27.9%; } .hadej-at-v { left: 81.2%; top: 55.6%; } .hadej-at-j { left: 49.7%; top: 83.2%; } .hadej-at-z { left: 17.9%; top: 55%; }
+.hadej-needle { position: absolute; left: 49.85%; top: 54.91%; height: 50%; width: auto; max-width: none; transform: translate(-50%, -50%) rotate(var(--needle, 0deg)); filter: drop-shadow(0 1.5px 1px rgb(60 30 10 / 0.45)); }
+.hadej-needle-idle { opacity: 0.4; filter: grayscale(0.7); }
+@media (prefers-color-scheme: dark) {
+    .hadej-note { background-image: linear-gradient(180deg, #37332c, #2f2c27); box-shadow: 0 0 0 1px rgb(232 174 56 / 0.3), 0 2px 6px -3px rgb(0 0 0 / 0.6); }
+    .hadej-note.hadej-tone-yes { box-shadow: 0 0 0 1.5px rgb(52 211 153 / 0.6); }
+    .hadej-note.hadej-tone-miss { box-shadow: 0 0 0 1.5px rgb(251 113 133 / 0.6); }
+    .hadej-clues, .hadej-hints { background-color: rgb(0 0 0 / 0.18); box-shadow: inset 0 0 0 1px rgb(65 69 74); }
+    .hadej-clues-empty { background-image: repeating-linear-gradient(180deg, transparent 0 1.55rem, rgb(88 91 96 / 0.5) 1.55rem calc(1.55rem + 1px)); }
+    .hadej-clue, .hadej-hint, .hadej-pill { background: #2d3034; box-shadow: 0 0 0 1px #41454a; color: #eeece8; }
+    .hadej-clue small { color: #9d9a95; }
+    .hadej-clue b, .hadej-pill b { color: #f7f6f3; }
+    .hadej-clue.hadej-tone-miss { background: rgb(76 5 25 / 0.55); box-shadow: 0 0 0 1px rgb(159 18 57 / 0.7); }
+    .hadej-clue.hadej-tone-yes .hadej-clue-icon { color: #34d399; }
+    .hadej-clue.hadej-tone-no .hadej-clue-icon, .hadej-clue.hadej-tone-miss .hadej-clue-icon { color: #fb7185; }
+    .hadej-clue.hadej-tone-word .hadej-clue-icon { color: #efc55c; }
+    .hadej-hint-locked { background: transparent; color: #9d9a95; border-color: #585b60; box-shadow: none; }
+    .hadej-pill { color: #c9c6c0; }
+    .hadej-chip { background: #2d3034; color: #eeece8; box-shadow: 0 0 0 1px #585b60, 0 2px 0 #41454a; }
+    .hadej-chip-kind { background: rgb(103 59 26 / 0.45); color: #faeecb; box-shadow: 0 0 0 1px #94571a, 0 2px 0 #673b1a; }
+    .hadej-chip-zaco { color: #4a2a08; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #673b1a; }
+    .hadej-suggest { background: #2d3034; box-shadow: 0 0 0 1px #585b60, 0 12px 28px -10px rgb(0 0 0 / 0.8); }
+    .hadej-option b { color: #f7f6f3; }
+    .hadej-option span { color: #9d9a95; }
+    .hadej-option-on, .hadej-option:active { background: rgb(103 59 26 / 0.55); }
+    .hadej-case, .hadej-postcard-art, .hadej-postcard-photo, .hadej-compass-dial, .hadej-needle:not(.hadej-needle-idle) { filter: brightness(0.9); }
+}
+@media (hover: hover) and (prefers-color-scheme: dark) { .hadej-option:hover { background: #41454a; } }
+@media (prefers-reduced-motion: no-preference) {
+    .hadej-flip > div { animation: hadejFlip 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) both; transform-origin: 50% 0; }
+    .hadej-sweep { animation: hadejSweep 0.75s cubic-bezier(0.45, 0, 0.3, 1) both; }
+    .hadej-shake { animation: cqShake 0.42s ease-out; }
+    .hadej-bump { animation: vahyPop 0.34s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    .hadej-ready { animation: hadejNudge 0.32s ease-out; }
+    .hadej-clue-in { animation: hadejClueIn 0.36s ease-out both; }
+    .hadej-clue-in::before, .hadej-hint-in::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: rgb(250 238 203 / 0.95); animation: hadejGlow 1.4s ease-out 0.2s both; }
+    .hadej-hint-in { animation: hadejClueIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+    .hadej-chip-in, .hadej-pill-in { animation: modePop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) var(--hd, 0ms) both; }
+    .hadej-kind { animation: modePop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both; transform-origin: 0 50%; }
+    .hadej-stamp-in { animation: sealStamp 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) 0.3s both; }
+    .hadej-postcard-in { animation: hadejPostcard 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    .hadej-needle-turn { transition: transform 1.1s cubic-bezier(0.25, 1.55, 0.45, 1), opacity 0.3s ease-out, filter 0.3s ease-out; }
+}
+@media (prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark) { .hadej-clue-in::before, .hadej-hint-in::before { background: rgb(148 87 26 / 0.55); } }
+@keyframes hadejFlip { from { opacity: 0; transform: perspective(500px) rotateX(-75deg); } to { opacity: 1; transform: none; } }
+@keyframes hadejSweep { 0% { transform: translateX(0) rotate(-12deg); } 50% { transform: translateX(14rem) rotate(6deg); } 100% { transform: translateX(0) rotate(-12deg); } }
+@keyframes hadejNudge { 0%, 100% { scale: 1; } 45% { scale: 1.07; } }
+@keyframes hadejClueIn { from { opacity: 0; translate: 0 -0.4rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes hadejGlow { from { opacity: 1; } to { opacity: 0; } }
+@keyframes hadejPostcard { from { opacity: 0; translate: 0 1.5rem; rotate: -5deg; scale: 0.9; } to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; } }
+/* Počítadlo vzdálenosti (hadej-ui.js countUp): skutečný text stojí neviditelně pod překryvem, který doběhne do konečné hodnoty */
+.hadej-counting { opacity: 0; }
+.hadej-count-run { position: absolute; left: 0; top: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }

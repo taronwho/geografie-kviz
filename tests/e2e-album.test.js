@@ -285,7 +285,8 @@ test('album sbírky: sekce, podrobnosti, Nasadit a oslava milníku', { skip: !ch
         const { context, tab, problems } = await open({ seed: collector(), reducedMotion: 'no-preference' });
         await tab.waitForSelector('#celebration');
         const seen = [];
-        for (let i = 0; i < 16 && await tab.locator('#celebration').count(); i++) {
+        // Další oslava přijde až po zavření předchozí (s příchodem shora, docs/sovicka/68-pohyb-otazky.md): čeká se na ni chvíli, ne jen okamžik
+        for (let i = 0; i < 16 && await tab.waitForSelector('#celebration', { timeout: 2000 }).then(() => true, () => false); i++) {
             seen.push((await tab.textContent('#celebration').catch(() => '')).replace(/\s+/g, ' '));
             await tab.locator('#celebration').click({ timeout: 1500 }).catch(() => {});
             await tab.waitForTimeout(350);

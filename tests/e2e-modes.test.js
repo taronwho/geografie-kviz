@@ -213,7 +213,13 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
         assert.ok(after <= before - 3 && after >= before - 4, `čas ${before} → ${after}`);
         assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.right}"]`, 'class'), /bg-emerald-600/);
         assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"]`, 'class'), /bg-rose-600/);
+        // Okamžik odpovědi jako v běžné otázce (docs/sovicka/68-pohyb-otazky.md): fajfka u správné, křížek u zvolené špatné, ta se zatřese
+        assert.equal(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.right}"] [data-answer-mark]`, 'data-answer-mark'), 'right');
+        assert.equal(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"] [data-answer-mark]`, 'data-answer-mark'), 'wrong');
+        assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"]`, 'class'), /ans-shake/);
         assert.match(await tab.textContent('[data-mode-question] [role="status"]'), new RegExp(`Správně je ${second.answer}`));
+        // Snímek až po doběhnutí pohybu odpovědi (značky naskočí za 60 ms až 360 ms)
+        if (SHOTS) await tab.evaluate(() => Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {}))));
         await shot(tab, 'bleskovka-chyba-390');
         // Chyba je v Mých chybách a v kartách procvičování, správná odpověď v poznaných položkách
         assert.ok((await storage(tab, 'mudrlant.mistakes')).includes(`zemepis:${second.item.q}`));
@@ -278,6 +284,13 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
         await tab.click('[data-action="mode-quit"]');
         await tab.waitForSelector('[data-mode-new-record]');
         assert.match(await tab.textContent('[data-mode-new-record]'), /Nový rekord!/);
+        // Pohyb výsledku (pohyb.js, docs/sovicka/70-pohyb-vysledku.md): rekord dopadne razítkem a zaprší zlato, skóre doběhne ke 2;
+        // s omezeným pohybem rovnou konečný stav
+        const calm = await tab.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+        assert.equal(/pohyb-razitko/.test(await tab.getAttribute('[data-mode-new-record]', 'class')), !calm, 'razítko rekordu');
+        assert.equal(Boolean(await tab.$('[data-mode-result] [data-verdict] [data-pohyb-dest]')), !calm, 'zlatý déšť za rekord');
+        await tab.waitForSelector('[data-mode-score]:not(.pohyb-cislo)');
+        assert.equal((await tab.textContent('[data-mode-score]')).trim(), '2');
         await tab.waitForSelector('#celebration');
         assert.match(await tab.textContent('#celebration'), /Nový rekord!.*Bleskovka · Zeměpis: 2 správné odpovědi/);
         assert.match(await tab.textContent('[data-mode-xp]'), /\+6 XP za 2 správné odpovědi/);
@@ -348,6 +361,7 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
                 await answerCard(tab, question);
                 if (asked === 2) {
                     assert.deepEqual(await tab.evaluate(() => window.__vibrations), [40], 'krátká vibrace při chybě');
+                    if (SHOTS) await fits(tab);
                     await shot(tab, `preziti-chyba-${size}-${colorScheme}`);
                 }
                 // Fotka položky v kartě odpovědi (záložka Fotka), jen skutečná fotka

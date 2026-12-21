@@ -215,6 +215,8 @@
             ctx.renderIcons(ctx.appContent);
             ctx.appContent.scrollTo(0, 0);
             ctx.updateControlsUI();
+            // Scéna v úvodu (hra-hero) jen, když se úvod s ní vejde bez posouvání
+            if (ctx.fitHero) ctx.fitHero(document.getElementById('weekend-intro'));
             // První (další) otázka se připraví, zatímco hráč čte pravidla
             const a = attempt || W.newAttempt(friday, 'host');
             const next = W.nextIndex(a);
@@ -436,6 +438,12 @@
             ctx.renderIcons(ctx.appContent);
             ctx.appContent.scrollTo(0, keep);
             ctx.updateControlsUI();
+            // Pohyb výsledku (pohyb.js) jako u Kvízu dne: jednou za pokus (víkend a hráč), za 10/10 zlatý déšť
+            if (ctx.resultMotion && ctx.Pohyb) {
+                ctx.resultMotion(document.querySelector('#weekend-result [data-weekend-card]'), {
+                    key: ctx.Pohyb.keyOf('vikend', attempt.day, attempt.owner), score: '[data-weekend-score]', cells: '[data-weekend-grid] > span', gold: summary.correct === W.QUESTIONS
+                });
+            }
         };
         const paintRanking = () => {
             const section = document.getElementById('weekend-ranking');

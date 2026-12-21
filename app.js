@@ -38,7 +38,38 @@
     const Sorting = window.MudrlantSorting || null;
     // Archiv denních her (dnes-archiv.js logika, dnes-archiv-ui.js okno s kalendářem)
     const DnesArchiv = window.DnesArchiv || null;
+    // Pohyb výsledků (pohyb.js, docs/sovicka/70-pohyb-vysledku.md): počítadlo skóre, odkrytí, razítko rekordu a zlatý déšť; bez skriptu
+    // se výsledek jen ukáže. Medaile za 1. až 3. místo v pořadí výzvy a turnaje (medaile.js); bez skriptu číslo místa.
+    const Pohyb = window.MudrlantPohyb || null;
+    const Medaile = window.MudrlantMedaile || null;
+    const placeMark = (place, cls, me = false) => (Medaile ? Medaile.html(place, { cls, me }) : `${place}.`);
+    // Scéna v úvodu (třída hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
+    // (placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí (stejně jako sorting.js a puzzle.js).
+    // Měří se scrollHeight obalu úvodu (je vysoký jako #app-content), ne posunutý náběh fade-in.
+    // Pohyb karty výsledku (Kvíz dne, Víkendový kvíz, Bleskovka a Přežití, výzva): sova = první obrázek karty, ostatní prvky podle
+    // selektorů v kartě; after = štítky, které vyskočí po doběhnutí bodů, stampEl = razítko, gold = zlatý déšť. Vrátí { skip, end }
+    // nebo null (bez pohybu: už ukázáno, omezený pohyb, bez pohyb.js)
+    const resultMotion = (card, { key, score = null, cells = null, after = [], stamp = null, gold = false }) => {
+        if (!Pohyb || !card || !key) return null;
+        const pick = (selector) => (selector ? card.querySelector(selector) : null);
+        return Pohyb.result({
+            key, card, owl: card.querySelector('img'), score: pick(score), cells: cells ? card.querySelectorAll(cells) : [],
+            after: after.map(pick).filter(Boolean), stampEl: pick(stamp), gold
+        });
+    };
+    const fitHero = (wrap) => {
+        const hero = wrap && wrap.isConnected ? wrap.querySelector('.hra-hero') : null;
+        if (!hero || !hero.offsetHeight) return;
+        const bar = document.getElementById('app-nav');
+        if (wrap.scrollHeight > appContent.clientHeight + 1 || (bar && bar.classList.contains('hidden') && barShown())) {
+            hero.remove();
+            updateControlsUI();
+        }
+    };
     const VahyUi = window.MudrlantVahy && window.MudrlantVahyUi ? window.MudrlantVahyUi : null;
+    // Hádej, co jsem a Hádej, kde jsem (hadej.js, hadej-co.js, hadej-kde.js logika, hadej-ui.js, hadej-co-ui.js, hadej-kde-ui.js obrazovky)
+    const HadejCoUi = window.MudrlantHadejCo && window.MudrlantHadejUi && window.MudrlantHadejCoUi ? window.MudrlantHadejCoUi : null;
+    const HadejKdeUi = window.MudrlantHadejKde && window.MudrlantHadejUi && window.MudrlantHadejKdeUi ? window.MudrlantHadejKdeUi : null;
     const Sound = window.MudrlantSound || null;
     // Jednohubka (snack.js): jedna otázka na jedno klepnutí; bez skriptu (nebo bez modes.js) se čip na záložce Hrát neukáže
     const Snack = window.MudrlantSnack || null;
@@ -180,7 +211,8 @@
     // 86 = 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
     // 88 = Archiv denních her a jména tvorů podle druhu.
     // 89 = 4 noví legendární tvorové (ohnivá salamandra, kokatrice, wyverna, amfisbaena).
-    const REQUIRED_SCHEMA = 89;
+    // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
+    const REQUIRED_SCHEMA = 90;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -209,6 +241,10 @@
     // Rozehraná otázka: data (current) a průběh (round); mode = 'daily' nebo 'practice'
     let current = null;
     let round = null;
+    // Okamžik odpovědi: výsledek čeká na ukázání { round, timer, held: [oslavy] } (holdResult)
+    let answerReveal = null;
+    // Kolo, ve kterém se právě odemkla nápověda (renderQuestion její tečku a záložku jednou zvýrazní)
+    let hintFresh = null;
     let mode = 'daily';
     // Rozehraná výzva (hra více hráčů): { code, topic, seed, count, index, results, creator, done }
     let challenge = null;
@@ -1060,13 +1096,15 @@
             </span>
         </button>`).join('');
 
-    // Při prvním spuštění si hráč vybere variantu hry, než uvidí první otázku
+    // Při prvním spuštění si hráč vybere variantu hry, než uvidí první otázku. Na vysokém displeji místo sovy scéna (hra-hero):
+    // Mudrlant mává ve dveřích knihovny; na nízkém displeji, nebo když by se s ní uvítání nevešlo, zůstává sova (hra-hero-alt)
     const renderVariantWelcome = () => {
         screen = 'welcome';
         appContent.innerHTML = `
-            <div class="fade-in flex min-h-full flex-col justify-center gap-4 p-6">
+            <div data-welcome class="fade-in flex min-h-full flex-col justify-center gap-4 p-6">
                 <div class="mb-2 text-center">
-                    <img src="icons/topics/sova-premysleni.webp" alt="" class="mx-auto mb-3 h-36 w-36 object-contain drop-shadow-lg [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">
+                    <img src="icons/uvody/uvitani.webp" alt="" class="hra-hero rounded-2xl shadow-md ring-1 ring-slate-200/70 [--hero-x:0rem] [--hero-y:0rem] dark:ring-slate-700/70" draggable="false">
+                    <img src="icons/topics/sova-premysleni.webp" alt="" class="hra-hero-alt mx-auto mb-3 h-36 w-36 object-contain drop-shadow-lg [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">
                     <h2 class="text-2xl font-black text-slate-800 dark:text-slate-50">Vítej v Mudrlantovi</h2>
                     <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Kvíz ze zeměpisu a dalších oborů. Jak chceš odpovídat? Změníš to kdykoli v nastavení vpravo nahoře.</p>
                 </div>
@@ -1075,6 +1113,7 @@
             </div>`;
         renderIcons(appContent);
         updateControlsUI();
+        fitHero(appContent.firstElementChild);
     };
 
     const SETTINGS_HEADING = 'text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
@@ -3256,6 +3295,8 @@
         if (screen === 'chain' && chainCtl) return { ...chainCtl.place(), topic: null };
         if (screen === 'sorting' && sortingCtl) return { ...sortingCtl.place(), topic: null };
         if (screen === 'vahy' && vahyCtl) return { ...vahyCtl.place(), topic: null };
+        if (screen === 'hadej-co' && hadejCoCtl) return { ...hadejCoCtl.place(), topic: null };
+        if (screen === 'hadej-kde' && hadejKdeCtl) return { ...hadejKdeCtl.place(), topic: null };
         if (screen === 'puzzle' && puzzleCtl) return { ...puzzleCtl.place(), topic: null };
         if (screen === 'nest' && nestCtl) return { ...nestCtl.place(), topic: null };
         // Úvod: sova z loga, název a dnešní datum
@@ -3590,6 +3631,8 @@
         else if (screen === 'chain' && chainCtl) chainCtl.leave();
         else if (screen === 'sorting' && sortingCtl) sortingCtl.leave();
         else if (screen === 'vahy' && vahyCtl) vahyCtl.leave();
+        else if (screen === 'hadej-co' && hadejCoCtl) hadejCoCtl.leave();
+        else if (screen === 'hadej-kde' && hadejKdeCtl) hadejKdeCtl.leave();
         else if (screen === 'puzzle' && puzzleCtl) puzzleCtl.leave();
         else if (screen === 'nest' && nestCtl) nestCtl.leave();
         else renderHome();
@@ -3600,14 +3643,15 @@
     // otázky (výsledek otázky, výsledek výzvy). Skrytá je, dokud hráč odpovídá: u jedné otázky od zadání po odpověď, v režimech
     // na čas a v sérii (Kvíz dne, Řetězovka, souboj s bossem, Bleskovka, Přežití) od první otázky po výsledek, a v běžící hře
     // Dobývání (mapa přes celou plochu a tahy na čas). Výsledek jedné otázky ji má jen na vyšším displeji (viz níž).
-    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
+    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], [data-hadej="intro"], [data-hadej="error"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
     const barShown = () => {
         if (screen === 'welcome' || !appContent.firstElementChild) return false;
         if (screen === 'home') return mainShown();
         if (isLoading) return false;
         // Výsledek otázky je na nízkém displeji (do 770 px) rozvržený na celou výšku (verdikt, pořadí, lepkavé Další): lišta jen na vyšším
         // Během tutoriálu se výsledek zkušební otázky nemění pod zvýrazněním (lišta by obsah posunula), lišta je tam skrytá
-        if (screen === 'round') return Boolean(round && round.answered) && !window.matchMedia('(max-height: 770px)').matches && !(Tutorial && Tutorial.isActive());
+        // Během okamžiku odpovědi je na obrazovce pořád otázka: lišta až s výsledkem
+        if (screen === 'round') return Boolean(round && round.answered) && !answerReveal && !window.matchMedia('(max-height: 770px)').matches && !(Tutorial && Tutorial.isActive());
         if (screen === 'learn' || screen === 'challenge-done') return true;
         return Boolean(appContent.querySelector(CALM_SCREENS));
     };
@@ -3789,6 +3833,8 @@
     let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
     let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
+    let hadejCoCtl = null; // ovladač Hádej, co jsem (hadej-co-ui.js), založí se níž za Vahami
+    let hadejKdeCtl = null; // ovladač Hádej, kde jsem (hadej-kde-ui.js), založí se níž za Vahami
     let puzzleCtl = null; // ovladač Skládačky (puzzle.js), založí se níž za Řetězovkou
     let nestCtl = null; // ovladač Hnízda (nest-ui.js), založí se níž za Skládačkou
     let giftNotice = null; // Dárek pro tebe (gift-notice.js): nevyzvednuté dárky v Hnízdě, založí se s ovladačem Hnízda
@@ -3817,6 +3863,22 @@
         const view = vahyCtl.today();
         return { ...view, id: 'vahy-card', key: 'vahy', title: 'Váhy dne', half: 'Váhy', done: view.status === 'done', attrs: `data-vahy-status="${view.status}"`,
             art: (cls) => uiArt(VAHY_ART, cls) };
+    };
+    // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): ctl.today() → { status, text, short, cta, label, action }; akce
+    // otevře rovnou hádanku dne (ne úvod hry) a Zpět vede zpátky na Dnes. Obrázky icons/topics/hadej-co.webp a hadej-kde.webp (docs/obrazky/84-hadej.md)
+    const HADEJ_CO_ART = (window.MudrlantHadejCo && window.MudrlantHadejCo.ART) || 'hadej-co';
+    const HADEJ_KDE_ART = (window.MudrlantHadejKde && window.MudrlantHadejKde.ART) || 'hadej-kde';
+    const hadejCoToday = () => {
+        if (!hadejCoCtl) return null;
+        const view = hadejCoCtl.today();
+        return { ...view, id: 'hadej-co-card', key: 'hadej-co', title: 'Hádej, co jsem', half: 'Co jsem', done: view.status === 'done', attrs: `data-hadej-co-status="${view.status}"`,
+            art: (cls) => uiArt(HADEJ_CO_ART, cls) };
+    };
+    const hadejKdeToday = () => {
+        if (!hadejKdeCtl) return null;
+        const view = hadejKdeCtl.today();
+        return { ...view, id: 'hadej-kde-card', key: 'hadej-kde', title: 'Hádej, kde jsem', half: 'Kde jsem', done: view.status === 'done', attrs: `data-hadej-kde-status="${view.status}"`,
+            art: (cls) => uiArt(HADEJ_KDE_ART, cls) };
     };
     // Skládačka dne (puzzle.js): puzzleCtl.daily() → { done, moves, variant, playing, label… }; akce puzzle-today otevře rovnou
     // Skládačku dne (ne úvod Skládačky) a Zpět vede zpátky na Dnes. Bez puzzle.js (nebo jeho API) se neukáže.
@@ -3858,7 +3920,7 @@
     // podle oblíbenosti, při shodě rozhoduje toto pořadí: Dnešní otázky první, hned pod Bossem). Nová hra dne = další položka
     // v DNES_HRY: funkce, která vrátí popis hry, nebo null, když dnes není.
     const DNES_SOUTEZ = [() => quizHomeCard(), () => (weekendCtl ? weekendCtl.homeTile() : ''), () => weekendThemeTile(), () => mysteryHomeCard(), () => bossHomeTile(), () => midnightHomeTile()];
-    const DNES_HRY = [() => dailyToday(), () => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday()];
+    const DNES_HRY = [() => dailyToday(), () => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday(), () => hadejCoToday(), () => hadejKdeToday()];
     // Okno Dnešní otázky: všech 14 témat se stavem dne a sérií; klepnutí spustí dnešní otázku tématu (zodpovězenou ukáže znovu).
     // Tři sloupce: do čtyř by se na telefonu nevešly celé názvy („Vlajky a znaky“, „Architektura“); na nízkém displeji bez řádku
     // se stavem (ten ukáže tečka či fajfka v rohu a popisek pro čtečku), ať se všech 16 témat vejde bez posouvání
@@ -4004,7 +4066,7 @@
         const mixRow = `
             <div class="flex shrink-0 gap-2">
                 <button type="button" data-action="play-mix" title="${escapeHtml(`Mix · ${mixScope}`)}" class="btn-3d relative flex min-h-[4.25rem] min-w-0 flex-1 items-center justify-center gap-3 overflow-hidden rounded-[1.4rem] bg-gradient-to-br px-3 py-2 text-left text-white short:min-h-[3.5rem] tiny:min-h-[3rem] ${styleOf(MIX).tile}">
-                    ${topicIcon(MIX, 'h-12 w-12 short:h-10 short:w-10')}
+                    ${topicIcon(MIX, 'h-12 w-12 short:h-10 short:w-10 tiny:h-8 tiny:w-8')}
                     <span class="min-w-0"><span class="block wrap-anywhere text-xl font-black leading-tight short:text-lg">${resume || settings.topics.length !== TOPICS.length ? 'Mix' : 'Mix všech témat'}</span>${settings.topics.length === TOPICS.length ? '' : `<span class="block wrap-anywhere text-[11.5px] font-bold leading-tight text-white/85">${escapeHtml(mixScope)}</span>`}</span>
                 </button>
                 ${resume ? `<button type="button" data-action="resume-practice" title="Dohrát rozehranou otázku" class="flex min-h-[4.25rem] w-[6.5rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.4rem] btn-3d bg-gradient-to-b from-gold-300 to-gold-500 px-2 text-center text-brand-950 short:min-h-[3.5rem] tiny:min-h-[3rem]"><span class="flex items-center gap-1 text-[13.5px] font-black leading-tight"><i data-lucide="play" class="h-4 w-4"></i>Pokračovat</span><span class="block max-w-full wrap-anywhere text-[10.5px] font-bold leading-tight">${escapeHtml(TOPIC_BY_ID[current.topic].shortTitle || TOPIC_BY_ID[current.topic].title)}</span></button>` : ''}
@@ -4018,17 +4080,24 @@
             ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
             // Váhy (vahy-ui.js): vyrovnej váhu závažími se skrytými čísly
             ...(vahyCtl ? [modeTile('data-action="vahy-open" title="Váhy: vyrovnej váhu závažími, čísla uvidíš až na konci"', uiArt(VAHY_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Váhy')] : []),
+            // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanky s Mudrlantem detektivem a cestovatelem
+            ...(hadejCoCtl ? [modeTile('data-action="hadej-co-open" title="Hádej, co jsem: ptej se Mudrlanta a uhodni, co si myslí"', uiArt(HADEJ_CO_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Co jsem')] : []),
+            ...(hadejKdeCtl ? [modeTile('data-action="hadej-kde-open" title="Hádej, kde jsem: podle nápověd najdi, kde Mudrlant je"', uiArt(HADEJ_KDE_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Kde jsem')] : []),
             // Skládačka (puzzle.js): vlajka nebo obrys státu z dílků
             ...(puzzleCtl ? [modeTile(`data-action="puzzle-open" title="${escapeHtml(puzzleCtl.homeTile().label)}"`, puzzleCtl.homeTile().art('h-9 w-9 short:h-8 short:w-8'), 'Skládačka')] : []),
             modeTile(`data-action="open-learn" title="Učení: okruhy, atlas a chyby k zopakování" aria-label="${due ? `Učení – k procvičení: ${due}` : 'Učení'}"`, uiArt('ucit-procvicit', 'h-9 w-9 short:h-8 short:w-8'), 'Učení',
                 due ? `<span data-review-due title="K procvičení: ${due}" class="absolute right-1.5 top-1.5 ${BADGE}"><span class="sr-only">K procvičení: </span>${due}</span>` : '')
         ];
+        // Víc než 7 režimů: dvě řady (9 režimů = 5 + 4), ať názvy zůstanou čitelné. Na velmi nízkém displeji (320×568) menší obrázky
+        // a nižší dlaždice, ať se obě řady vejdou bez posouvání
+        const cols = modes.length <= 7 ? modes.length : Math.ceil(modes.length / 2);
+        const MODE_ROWS_TINY = 'tiny:[&>button]:min-h-[2.5rem] tiny:[&>button]:py-0.5 tiny:[&>button>img]:h-6 tiny:[&>button>img]:w-6 tiny:[&>button>span:first-child]:h-6 tiny:[&>button>span:first-child]:w-6';
         return `
             ${mixRow}
-            <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5">${ordered.map(tile).join('')}</section>
+            <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5 tiny:gap-1">${ordered.map(tile).join('')}</section>
             <section aria-label="Režimy" class="flex shrink-0 flex-col gap-2 short:gap-1.5">
                 <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2><div class="flex items-center">${nestChip()}${snackChip()}</div></div>
-                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][Math.min(7, modes.length)]} ${modes.length > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
+                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][cols]} ${cols > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : cols > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : cols > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}${modes.length > 7 ? ` short:gap-y-1 ${MODE_ROWS_TINY}` : ''}">${modes.join('')}</div>
             </section>`;
     };
 
@@ -4640,20 +4709,23 @@
         const level = round.hintLevel;
         const typed = round.variant === 'typed';
         const category = categoryOf(topic, data.category);
+        // Právě odemčená nápověda: její zlatá tečka vyskočí a záložka jednou zazáří (jen při tomto vykreslení)
+        const freshHint = hintFresh === round;
+        hintFresh = null;
         const answerCard = `
             <section class="${CARD} p-3">
                 <div class="mb-2 flex items-center justify-between gap-2">
                     <h3 class="${CARD_TITLE} shrink-0"><i data-lucide="target" class="w-4 h-4 ${style.text}"></i> Za ${formatPoints(pointsFor(level + nestHintPoints(), typedScale(typed)))}</h3>
-                    ${data.hints.length ? `<span class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400" title="Použité nápovědy">Nápovědy ${level - 1}/${data.hints.length}<span class="flex gap-1" aria-hidden="true">${data.hints.map((_, index) => `<span class="h-2 w-2 rounded-full ${index < level - 1 ? 'bg-gold-500' : 'bg-slate-300 dark:bg-slate-600'}"></span>`).join('')}</span></span>` : ''}
+                    ${data.hints.length ? `<span class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400" title="Použité nápovědy">Nápovědy ${level - 1}/${data.hints.length}<span class="flex gap-1" aria-hidden="true">${data.hints.map((_, index) => `<span class="h-2 w-2 rounded-full ${index < level - 1 ? 'bg-gold-500' : 'bg-slate-300 dark:bg-slate-600'}${freshHint && index === level - 2 ? ' hint-dot-new' : ''}"></span>`).join('')}</span></span>` : ''}
                 </div>
                 ${renderAnswerInput(data)}
             </section>`;
 
         const timed = Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz' || mode === 'vikend');
         const header = questionHeaderTop({ timed });
-        // Při psaní je pole nahoře: otevřená klávesnice by ho jinak zakryla
+        // Při psaní je pole nahoře: otevřená klávesnice by ho jinak zakryla. Nová otázka přijede krátce zprava (q-in), překreslení stojí
         appContent.innerHTML = `
-            <div class="${keepScroll ? '' : 'fade-in '}flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 pb-3 dark:bg-slate-900">
+            <div class="${keepScroll ? '' : 'q-in '}flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 pb-3 dark:bg-slate-900">
                 <div class="relative flex flex-col items-center gap-1 text-center">
                     ${header.top}
                     <span data-header-label class="inline-flex ${header.label} items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white shadow-sm ${style.solid}">
@@ -4673,6 +4745,7 @@
 
         renderIcons(appContent);
         mountPanels();
+        if (freshHint) markFreshHintTab(appContent);
         if (partakRada) partakRada.mount(appContent);
         if (appContent.querySelector('[data-tour-timer]')) {
             if (!round.timerStart) round.timerStart = Date.now();
@@ -4814,16 +4887,19 @@
     // Řádek „+30 XP“ s rozpisem (odpověď, dnešní otázka, série…) pod výsledkem
     // xp.stamp = nové razítko do Cestovního pasu (název státu): malý čip s razítkem, celé razítko až v pasu
     const xpLine = (xp, tone) => xp && (xp.total || (xp.badges && xp.badges.length) || xp.stamp)
-        ? `<div class="mt-0.5 text-xs font-bold ${tone}">${xp.total ? `<span class="inline-block rounded-md bg-gold-500 px-1.5 py-0.5 font-black text-brand-950">+${xp.total} XP</span>` : ''}${(xp.badges || []).map(title => `<span class="ml-1 inline-flex items-center gap-1 rounded-md bg-brand-700 px-1.5 py-0.5 font-black text-white"><i data-lucide="award" class="h-3 w-3"></i>${escapeHtml(title)}</span>`).join('')}${xp.stamp && Passport ? `<span data-stamp-chip class="ml-1 inline-flex items-center gap-1 rounded-md border border-current px-1.5 py-px font-black" title="${escapeHtml(Passport.chipText(xp.stamp))}"><i data-lucide="stamp" class="h-3 w-3"></i>${escapeHtml(xp.stamp)}</span>` : ''}${xp.parts.length === 1 && !(xp.badges || []).length && xp.parts[0].xp === xp.total ? ` <span class="ml-0.5 font-semibold opacity-90">${escapeHtml(xp.parts[0].label)}</span>` : xp.parts.length ? `<ul class="mt-1 space-y-0.5 font-semibold opacity-90">${xp.parts.map(part => `<li>+${part.xp} XP ${escapeHtml(part.label)}</li>`).join('')}</ul>` : ''}</div>` : '';
+        ? `<div class="mt-0.5 text-xs font-bold ${tone}">${xp.total ? `<span data-xp-chip class="inline-block rounded-md bg-gold-500 px-1.5 py-0.5 font-black text-brand-950">+${xp.total} XP</span>` : ''}${(xp.badges || []).map(title => `<span class="ml-1 inline-flex items-center gap-1 rounded-md bg-brand-700 px-1.5 py-0.5 font-black text-white"><i data-lucide="award" class="h-3 w-3"></i>${escapeHtml(title)}</span>`).join('')}${xp.stamp && Passport ? `<span data-stamp-chip class="ml-1 inline-flex items-center gap-1 rounded-md border border-current px-1.5 py-px font-black" title="${escapeHtml(Passport.chipText(xp.stamp))}"><i data-lucide="stamp" class="h-3 w-3"></i>${escapeHtml(xp.stamp)}</span>` : ''}${xp.parts.length === 1 && !(xp.badges || []).length && xp.parts[0].xp === xp.total ? ` <span class="ml-0.5 font-semibold opacity-90">${escapeHtml(xp.parts[0].label)}</span>` : xp.parts.length ? `<ul class="mt-1 space-y-0.5 font-semibold opacity-90">${xp.parts.map(part => `<li>+${part.xp} XP ${escapeHtml(part.label)}</li>`).join('')}</ul>` : ''}</div>` : '';
 
-    const renderResultBanner = (data) => {
+    // fresh = první vykreslení po odpovědi: sova vyskočí a štítky bodů o chvíli později, u chyby se sova skloní a rámeček Správná odpověď
+    // jednou zazáří (src/input.css „Odpověď a oslava“); při překreslení výsledku se nic nepřehrává
+    const renderResultBanner = (data, fresh = false) => {
         if (data.question.type === 'map' && MapQuestion) return MapQuestion.resultBanner(data, round, { uiArt, xpLine, totalLine: scoreTotalLine });
         // Kolik nápověd hráč použil z kolika, které otázka měla
         const levels = `${round.hintLevel - 1}/${data.hints.length}`;
+        const owlMotion = fresh ? ' verdict-owl' : '';
         if (round.correct) {
             return `
-                <div data-verdict tabindex="-1" class="relative flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 outline-none dark:border-emerald-800 dark:bg-emerald-900/30">
-                    ${uiArt('sova-radost', 'h-[4.5rem] w-[4.5rem] -my-3')}
+                <div data-verdict tabindex="-1" class="${fresh ? 'verdict-hit ' : ''}relative flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 outline-none dark:border-emerald-800 dark:bg-emerald-900/30">
+                    ${uiArt('sova-radost', `h-[4.5rem] w-[4.5rem] -my-3${owlMotion}`)}
                     <div>
                         <p class="pr-10 font-black text-emerald-800 dark:text-emerald-200">Správně! +${formatPoints(round.points)}</p>
                         <p class="text-sm text-emerald-800 dark:text-emerald-300">${round.typed ? 'Napsaná odpověď' : 'Výběr z možností'}${data.hints.length ? ` · nápovědy ${levels}` : ''}</p>
@@ -4844,8 +4920,8 @@
             ? `<button type="button" data-correct-answer data-action="item-info" data-topic="${escapeHtml(correctRef.topic)}" data-id="${escapeHtml(correctRef.id)}" aria-label="Správná odpověď: ${escapeHtml(data.question.answerLabel)} – ukázat popis" class="mt-1.5 flex w-full flex-col items-start rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3 py-1.5 text-left transition-colors hover:bg-emerald-100 dark:border-emerald-500 dark:bg-emerald-900/50 dark:hover:bg-emerald-900">${correctBody}</button>`
             : `<div data-correct-answer class="mt-1.5 flex flex-col items-start rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3 py-1.5 dark:border-emerald-500 dark:bg-emerald-900/50">${correctBody}</div>`;
         return `
-            <div data-verdict tabindex="-1" class="relative flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 outline-none dark:border-rose-800 dark:bg-rose-900/30">
-                ${uiArt('sova-smutek', 'h-14 w-14 shrink-0')}
+            <div data-verdict tabindex="-1" class="${fresh ? 'verdict-miss ' : ''}relative flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 outline-none dark:border-rose-800 dark:bg-rose-900/30">
+                ${uiArt('sova-smutek', `h-14 w-14 shrink-0${owlMotion}`)}
                 <div class="min-w-0 flex-1">
                     <p class="pr-10 font-black text-rose-800 dark:text-rose-200">${round.gaveUp ? 'Tentokrát bez odpovědi' : 'Bohužel, to není ono'}</p>
                     ${correctBox}
@@ -5045,10 +5121,12 @@
             ? `<span class="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:bg-rose-900/50 dark:text-rose-300"><i data-lucide="map-pin" class="h-3 w-3"></i>${escapeHtml(topic.words.czechBadge || 'Česká stopa')}</span>`
             : `<span class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-700 dark:text-slate-300"><i data-lucide="${data.known ? 'star' : 'compass'}" class="h-3 w-3"></i>${data.known ? 'Známé' : 'Méně známé'}</span>`;
 
+        // Verdikt se pohne jen poprvé po odpovědi; výsledek se jen krátce prolne (bez posunu), ať vynikne verdikt
+        const fresh = freshVerdicts.delete(round);
         appContent.innerHTML = `
-            <div class="${keepScroll ? '' : 'fade-in '}flex min-h-full w-full flex-col bg-slate-50 dark:bg-slate-900">
+            <div class="${keepScroll ? '' : 'res-in '}flex min-h-full w-full flex-col bg-slate-50 dark:bg-slate-900">
                 <div class="flex flex-grow flex-col gap-4 p-4">
-                    ${renderResultBanner(data)}
+                    ${renderResultBanner(data, fresh)}
                     ${mode === 'daily' && data.dailyDate ? renderStatsCard(data) : ''}
 
                     <div>
@@ -5206,6 +5284,8 @@
 
     const renderRound = ({ keepScroll = false } = {}) => {
         if (!current || !round) return;
+        // Výsledek, na který se čekalo (okamžik odpovědi), se ukáže teď; oslavy, které čekaly s ním, přijdou po něm
+        const held = settleReveal();
         screen = 'round';
         closePlaceInfo();
         persistState();
@@ -5213,6 +5293,7 @@
         else renderQuestion(keepScroll);
         paintGold();
         updateControlsUI();
+        releaseHeld(held);
     };
 
     // Rozehrané výzvy a zápasy turnaje (nejvýš 6) zvlášť od relace: když hráč mezi tím začne jinou výzvu nebo zápas, ta dřívější se neztratí
@@ -5390,9 +5471,9 @@
         if (old) old.remove();
         const card = document.createElement('div');
         card.id = 'celebration';
-        // Nahoře pod hlavičkou (jako malý štítek): dole by na 4,5 s zakryla hlavní tlačítko obrazovky (Další, Pokračovat)
+        // Nahoře pod hlavičkou (jako malý štítek): dole by na 4,5 s zakryla hlavní tlačítko obrazovky (Další, Pokračovat); přijede shora (cele-in)
         card.setAttribute('role', 'status');
-        card.className = 'fade-in fixed inset-x-3 top-[4.5rem] z-[60] mx-auto flex max-w-sm cursor-pointer items-center gap-3 rounded-3xl bg-gradient-to-br from-brand-800 to-brand-950 p-3 pr-4 text-white shadow-2xl ring-2 ring-gold-400';
+        card.className = 'cele-in fixed inset-x-3 top-[4.5rem] z-[60] mx-auto flex max-w-sm cursor-pointer items-center gap-3 rounded-3xl bg-gradient-to-br from-brand-800 to-brand-950 p-3 pr-4 text-white shadow-2xl ring-2 ring-gold-400';
         card.innerHTML = `${item.art || uiArt(`sova-${item.owl}`, 'h-20 w-20 -my-4 drop-shadow-lg')}<div class="min-w-0 flex-1"><p class="text-[11px] font-black uppercase tracking-widest text-gold-300">${escapeHtml(item.title)}</p><p class="text-base font-black leading-tight">${escapeHtml(item.text)}</p></div>`;
         document.body.appendChild(card);
         // Vlastní obrázek může mít ikony (pečeť pomůcky do Dobývání) nebo obarvené vejce z Hnízda (turnaj)
@@ -5419,10 +5500,12 @@
         if (screen === 'chain') return !(chainCtl && chainCtl.isPlaying());
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
         if (screen === 'vahy') return !(vahyCtl && vahyCtl.isPlaying());
+        if (screen === 'hadej-co') return !(hadejCoCtl && hadejCoCtl.isPlaying());
+        if (screen === 'hadej-kde') return !(hadejKdeCtl && hadejKdeCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
         if (screen === 'nest') return !nestCtl || nestCtl.calm();
         if (mode === 'challenge' || mode === 'quiz' || mode === 'vikend') return false;
-        return Boolean(round && round.answered);
+        return Boolean(round && round.answered) && !answerReveal;
     };
     const MINI_CELEBRATION = 'pointer-events-none fixed right-3 top-[4.5rem] z-[60] flex max-w-[70vw] items-center gap-1.5 rounded-2xl bg-brand-900/90 px-3 py-1.5 text-xs font-black leading-tight text-gold-200 shadow-lg ring-1 ring-gold-400/60';
     const miniCelebration = (item) => {
@@ -5431,7 +5514,7 @@
         const chip = document.createElement('div');
         chip.id = 'celebration-mini';
         chip.setAttribute('role', 'status');
-        chip.className = `fade-in ${MINI_CELEBRATION}`;
+        chip.className = `cele-in ${MINI_CELEBRATION}`;
         // Krátký štítek během hry: celý text, zalomí se (celá karta se ukáže, až bude klid)
         chip.innerHTML = `<i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere">${escapeHtml(item.title)}: ${escapeHtml(item.text)}</span>`;
         document.body.appendChild(chip);
@@ -5442,6 +5525,8 @@
     let celebrationItem = null; // právě ukázaná oslava (když ji zakryje okno, ukáže se znovu, až bude klid)
     // art = vlastní obrázek místo sovy (HTML, např. nová postavička)
     const showCelebration = (owl, title, text, sound = null, art = '') => {
+        // Výsledek odpovědi teprve přijde (okamžik odpovědi): oslava počká na něj, ať nezakryje obarvené možnosti
+        if (answerReveal) { answerReveal.held.push([owl, title, text, sound, art]); return; }
         const item = { owl, title, text, sound, art };
         if (!celebrationCalm()) { deferredCelebrations.push(item); miniCelebration(item); return; }
         celebrationQueue.push(item);
@@ -5475,7 +5560,11 @@
             // Nový titul slaví sova jeho stupně (sova titulu v barvě mého obleku)
             showCelebration(newTitle ? titleOwlPose(levelNow) : 'oslava', newTitle ? 'Nový titul' : `Úroveň ${levelNow}`, newTitle ? `${titleForLevel(levelNow)} (úroveň ${levelNow})` : titleForLevel(levelNow), newTitle ? 'title' : 'level');
         }
-        badgeTitles.slice(0, 3).forEach(title => showCelebration('oslava', 'Nový odznak', title, 'badge'));
+        // Nový odznak ukáže svůj symbol (jako v Odznacích), který dopadne jako razítko (cele-stamp); bez symbolu sova
+        badgeTitles.slice(0, 3).forEach(title => {
+            const badge = freshBadgeIds.map(id => BADGE_BY_ID[id]).find(entry => entry && entry.title === title);
+            showCelebration('oslava', 'Nový odznak', title, 'badge', badge ? badgeCelebrationArt(badge) : '');
+        });
         if (badgeTitles.length > 3) showCelebration('oslava', 'Další odznaky', `a ještě ${badgeTitles.length - 3}`);
         albumFresh.forEach(celebrateAlbum);
         const kinds = Look.REWARD_KINDS;
@@ -6885,15 +6974,101 @@
         if (stamp && round.xp) round.xp.stamp = stamp;
     };
 
+    // --- Okamžik odpovědi (docs/sovicka/68-pohyb-otazky.md) ---
+    // Po klepnutí na možnost (nebo odeslání psané odpovědi) se stav hry zapíše hned (body, čas turnaje, statistiky, odeslání na server) a zvuk
+    // zazní hned; jen výsledek se ukáže po krátké chvíli, ve které hráč vidí, co zvolil. Zvolená možnost zezelená a nadskočí, nebo zčervená
+    // a zatřese se a správná se rozsvítí zeleně, ostatní ztlumí: stejné barvy jako Bleskovka a Přežití (renderModeQuestion, modes.js feedback).
+    // Při „omezit pohyb“ jen barvy a výsledek po 200 ms. Oslavy (úroveň, odznak) počkají na výsledek, ať nezakryjí obarvené možnosti.
+    const ANSWER_PAUSE = { correct: 450, wrong: 600, calm: 200 };
+    // Kola zodpovězená právě teď (ne obnovená z uložení): verdikt se pohne jen při prvním vykreslení, ne při překreslení
+    const freshVerdicts = new WeakSet();
+    // Otázky Bleskovky a Přežití, které už přijely (q-in jen poprvé)
+    const modeQuestionsShown = new WeakSet();
+    // Barvy možností po odpovědi (běžná otázka, Boss, Bleskovka a Přežití)
+    const ANSWER_TONE = {
+        base: ['bg-white', 'text-slate-700', 'dark:bg-slate-700', 'dark:text-slate-100'],
+        right: ['border-emerald-700', 'bg-emerald-600', 'text-white', 'dark:border-emerald-900', 'dark:bg-emerald-700'],
+        wrong: ['border-rose-800', 'bg-rose-600', 'text-white', 'dark:border-rose-900', 'dark:bg-rose-700'],
+        dim: ['bg-white', 'text-slate-700', 'opacity-50', 'dark:bg-slate-700', 'dark:text-slate-100']
+    };
+    // 'right' správná, 'wrong' zvolená špatná, 'dim' ostatní; pohyb: zvolená správná nadskočí, zvolená špatná se zatřese, správná po chybě se rozsvítí
+    const answerToneOf = (choice, index, picked) => (choice && choice.correct ? 'right' : index === picked ? 'wrong' : 'dim');
+    const answerMotionOf = (tone, index, picked) => (tone === 'right' ? (index === picked ? 'ans-hop' : 'ans-lit') : tone === 'wrong' ? 'ans-shake' : '');
+    // Značka fajfky nebo křížku v rohu tlačítka (absolutně, rozměry tlačítka se nemění; tvar pomůže i bez rozlišení barev).
+    // Naskočí jen při prvním vykreslení po odpovědi (pop), překreslení ji ukáže hned
+    const answerMarkHtml = (right, pop = false) => `<span data-answer-mark="${right ? 'right' : 'wrong'}" aria-hidden="true" class="${pop ? 'ans-mark ' : ''}pointer-events-none absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow ring-2 dark:bg-slate-900 ${right ? 'text-emerald-700 ring-emerald-600 dark:text-emerald-300 dark:ring-emerald-500' : 'text-rose-700 ring-rose-600 dark:text-rose-300 dark:ring-rose-500'}"><i data-lucide="${right ? 'check' : 'x'}" class="h-3.5 w-3.5"></i></span>`;
+    // Obarvení vykreslených tlačítek možností (běžná otázka, Boss); odebraná možnost (parťák, 50/50) zůstane, jak je
+    const markChoiceButtons = (buttons, choices, picked, fresh) => {
+        buttons.forEach(button => {
+            const index = Number(button.dataset.index);
+            const choice = choices[index];
+            if (!choice || button.getAttribute('aria-hidden') === 'true') return;
+            const tone = answerToneOf(choice, index, picked);
+            button.classList.remove(...ANSWER_TONE.base, 'disabled:opacity-25');
+            button.classList.add('relative', 'ans-done', ...ANSWER_TONE[tone]);
+            const motion = fresh ? answerMotionOf(tone, index, picked) : '';
+            if (motion) button.classList.add(motion);
+            if (tone !== 'dim') button.insertAdjacentHTML('beforeend', answerMarkHtml(tone === 'right', fresh));
+            button.setAttribute('aria-disabled', 'true');
+        });
+    };
+    // Psaná odpověď: okraj pole krátce zezelená, nebo zčervená a pole se zatřese; pole a odeslání do výsledku nejdou použít
+    const markTypedField = (input, correct) => {
+        if (!input) return;
+        input.readOnly = true;
+        input.classList.remove('border-slate-200', 'dark:border-slate-600', 'focus:border-slate-400', 'focus:ring-slate-400/30');
+        input.classList.add('ans-done', 'ring-2', ...(correct ? ['border-emerald-500', 'ring-emerald-500/40', 'dark:border-emerald-400'] : ['border-rose-500', 'ring-rose-500/40', 'dark:border-rose-400', 'ans-shake']));
+        const send = input.form && input.form.querySelector('[type="submit"]');
+        if (send) send.disabled = true;
+    };
+    // Výsledek přijde až po chvíli (stav je zapsaný): odpověď se ukáže na otázce a výsledek se vykreslí, jen pokud je hráč pořád u téže otázky
+    const holdResult = (show, correct) => {
+        const shown = round;
+        const data = current;
+        persistState();
+        // Čas zápasu turnaje se zastaví hned (zapsaný je od odpovědi)
+        clearInterval(tourTimer);
+        const root = appContent.firstElementChild;
+        // Během chvíle se na otázce nic dalšího nezmáčkne (Nevím, nápověda); posouvat jde dál
+        if (root) root.classList.add('pointer-events-none');
+        if (show.typed) markTypedField(document.getElementById('answer-input'), correct);
+        else markChoiceButtons(appContent.querySelectorAll('[data-action="choice"]'), data.question.choices, show.choice, true);
+        renderIcons(appContent);
+        const pending = answerReveal && answerReveal.round === shown ? answerReveal : beginReveal();
+        pending.timer = setTimeout(() => {
+            if (answerReveal !== pending) return;
+            if (screen === 'round' && round === shown && current === data) renderRound();
+            else releaseHeld(settleReveal());
+        }, reducedMotion() ? ANSWER_PAUSE.calm : correct ? ANSWER_PAUSE.correct : ANSWER_PAUSE.wrong);
+    };
+    // Začátek čekání na výsledek (před zápisem odpovědi, ať oslavy ze zápisu počkají)
+    const beginReveal = () => {
+        if (answerReveal) clearTimeout(answerReveal.timer);
+        answerReveal = { round, held: [], timer: 0 };
+        return answerReveal;
+    };
+    // Ukončí čekání na výsledek (vykreslení výsledku, odchod jinam); vrací oslavy, které čekaly
+    const settleReveal = () => {
+        if (!answerReveal) return [];
+        clearTimeout(answerReveal.timer);
+        const held = answerReveal.held;
+        answerReveal = null;
+        return held;
+    };
+    const releaseHeld = (held) => held.forEach(args => showCelebration(...args));
+
     // answerRef: položka (nebo stát) ze špatné odpovědi – výsledek k ní nabídne okno s popisem
     // points = body spočítané otázkou samou (Ukaž na mapě podle vzdálenosti, Seřaď a Odhadni číslo podle přesnosti; správně = aspoň bod),
-    // jinak podle nápověd; extra = další údaje do kola (tip na mapě)
-    const submitAnswer = ({ correct, typed, answer, answerRef = null, gaveUp = false, points: given = null, extra = null }) => {
+    // jinak podle nápověd; extra = další údaje do kola (tip na mapě); show = okamžik odpovědi na otázce ({ choice: index } nebo { typed: true }),
+    // bez něj se výsledek ukáže hned (Nevím, mapa, číselné otázky)
+    const submitAnswer = ({ correct, typed, answer, answerRef = null, gaveUp = false, points: given = null, extra = null, show = null }) => {
         if (!round || round.answered) return;
         const points = correct ? (Number.isInteger(given) ? given : pointsFor(round.hintLevel + nestHintPoints(), typedScale(typed))) : 0;
         const ref = !correct && isKnownRef(answerRef) ? answerRef : null;
         Object.assign(round, extra || {}, { answered: true, correct, typed, answer, answerRef: ref, gaveUp, points });
         mapZoom = DEFAULT_MAP_ZOOM;
+        const holding = Boolean(show && screen === 'round' && appContent.firstElementChild);
+        if (holding) beginReveal();
         // Zvuk odpovědi (Nevím = bez zvuku); oslavy nové úrovně a odznaku zazní až po něm
         if (Sound && !gaveUp) Sound.answer(correct);
         recordResult();
@@ -6905,18 +7080,26 @@
         if (!archived) recordAnswerStat({ correct, answerRef, gaveUp });
         // Hnízdo: kapka v tématu (Moudrost jen v klidných hrách: trénink, Učení, Dnešní otázky, Kvíz dne; výzva a turnaj jsou Odvaha)
         if (correct && current && !archived) nestNote('answer', { topic: current.topic, correct: true, calm: mode !== 'challenge', fact: nestFact(current) });
-        renderRound();
+        freshVerdicts.add(round);
+        if (holding) holdResult(show, correct);
+        else renderRound();
         // Odpověď výzvy (zápasu turnaje) hned na server; bez spojení počká v zařízení
         if (mode === 'challenge' && challenge) syncAnswers(challenge);
         if (mode === 'quiz' && quiz) syncQuiz(quiz);
         if (mode === 'vikend' && weekendCtl) weekendCtl.answered();
     };
 
+    // Záložka právě odemčené nápovědy jednou zazáří (běžná otázka, Boss)
+    const markFreshHintTab = (root) => {
+        const tab = root.querySelector('[data-action="hint-tab"][aria-selected="true"]');
+        if (tab) tab.classList.add('hint-new');
+    };
     const showNextHint = () => {
         if (!round || round.answered || round.hintLevel >= getLevelCount(current) || nestBlocksHint()) return;
         round.hintLevel += 1;
         // Nově odemčená nápověda se hned ukáže ve své záložce
         round.tab = current.hints[round.hintLevel - 2].key;
+        hintFresh = round;
         renderRound({ keepScroll: true });
     };
 
@@ -7618,6 +7801,9 @@
         startPractice();
     };
 
+    // Chybové obrazovky (načtení otázky, Bleskovka a Přežití, Boss): sova místo šedých ikon (docs/sovicka/69-vizual-her.md), bez spojení
+    // sova s vytaženým kabelem, jinak sova s klíčem; barvu obleku přepne look-robes.js
+    const ERROR_ART = { offline: 'sova-bez-signalu', other: 'sova-oprava' };
     const renderError = (error) => {
         console.error(error);
         const isNetworkError = error instanceof NetworkError || !navigator.onLine;
@@ -7628,7 +7814,7 @@
 
         appContent.innerHTML = `
             <div class="absolute inset-0 z-10 flex flex-col items-center justify-center p-8 text-center fade-in bg-slate-50 dark:bg-slate-900">
-                <i data-lucide="${isNetworkError ? 'wifi-off' : 'search-x'}" class="w-16 h-16 text-slate-300 dark:text-slate-600 mb-4"></i>
+                ${uiArt(isNetworkError ? ERROR_ART.offline : ERROR_ART.other, 'mb-3 h-28 w-28')}
                 <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200 mb-2">${title}</h2>
                 <p class="text-slate-500 dark:text-slate-400 mb-6">${message}</p>
                 <button type="button" data-action="retry" class="rounded-2xl bg-brand-700 px-6 py-3 font-bold text-white shadow-lg active:scale-95">Zkusit znovu</button>
@@ -8394,6 +8580,7 @@
         }
         noteModeAnswer(current, Boolean(choice.correct));
         if (Sound) Sound.answer(Boolean(choice.correct));
+        freshVerdicts.add(round);
         // Přežití (bez spěchu): místo panelu otázky karta odpovědi s popisem z Wikipedie a fotkou, dál až klepnutím na Další otázka
         round.resultTab = 'about';
         game.answeredAt = now;
@@ -8545,6 +8732,8 @@
                 ${modeScoreChip(game)}
             </div>`;
     };
+    // Scéna nahoře v kartě pravidel (třída hra-hero, jen na vysokém displeji): Mudrlant běží se stopkami, opatrně přechází lanový most
+    const MODE_HEROES = { blitz: 'icons/uvody/bleskovka.webp', survival: 'icons/uvody/preziti.webp' };
     const renderModeIntro = (game) => {
         if (game.kind === 'midnight') { renderMidnightIntro(); return; }
         const def = Modes.MODES[game.kind];
@@ -8568,9 +8757,12 @@
                         <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(topic.title)} · ${escapeHtml(modeScopeText(game))}</p>
                     </div>
                 </div>
-                <ul class="${CARD} flex flex-col gap-2.5 p-3.5 short:gap-2 short:p-3">
-                    ${Modes.rules(game.kind).map(rule => `<li class="flex items-center gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${rule.icon}" class="h-5 w-5 shrink-0 ${style.text}"></i><span>${escapeHtml(rule.text)}</span></li>`).join('')}
-                </ul>
+                <section class="${CARD} overflow-hidden p-3.5 short:p-3">
+                    ${MODE_HEROES[game.kind] ? `<img src="${MODE_HEROES[game.kind]}" alt="" class="hra-hero [--hero-x:0.875rem] [--hero-y:0.875rem]" draggable="false">` : ''}
+                    <ul class="flex flex-col gap-2.5 short:gap-2">
+                        ${Modes.rules(game.kind).map(rule => `<li class="flex items-center gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${rule.icon}" class="h-5 w-5 shrink-0 ${style.text}"></i><span>${escapeHtml(rule.text)}</span></li>`).join('')}
+                    </ul>
+                </section>
                 <div class="grid grid-cols-2 gap-2">
                     ${modeStat(game.pool.kind === 'mix' ? 'Rekord mixu' : 'Rekord tématu', records.scope || '–', 'data-mode-record-scope')}
                     ${modeStat('Celkový rekord', records.overall || '–', 'data-mode-record-overall')}
@@ -8588,13 +8780,20 @@
         const style = styleOf(topic);
         const category = categoryOf(topic, data.category);
         const feedback = game.phase === 'feedback';
-        const BASE = 'btn-3d-light min-h-[3rem] rounded-xl px-3 py-1.5 text-sm font-bold leading-tight';
-        const choiceClass = (choice, index) => !feedback ? `${BASE} bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100`
-            : choice.correct ? `${BASE} border-emerald-700 bg-emerald-600 text-white dark:border-emerald-900 dark:bg-emerald-700`
-            : index === game.picked ? `${BASE} border-rose-800 bg-rose-600 text-white dark:border-rose-900 dark:bg-rose-700`
-            : `${BASE} bg-white text-slate-700 opacity-50 dark:bg-slate-700 dark:text-slate-100`;
+        // Okamžik odpovědi (stejné barvy, značky a pohyb jako běžná otázka, ANSWER_TONE): pohyb jen při prvním vykreslení po odpovědi,
+        // nová otázka přijede zprava jen poprvé (překreslení kvůli zlaté otázce nic nepřehraje)
+        const fresh = feedback && freshVerdicts.delete(round);
+        const entering = !feedback && !modeQuestionsShown.has(round);
+        if (round) modeQuestionsShown.add(round);
+        const BASE = 'btn-3d-light relative min-h-[3rem] rounded-xl px-3 py-1.5 text-sm font-bold leading-tight';
+        const choiceTone = (choice, index) => (feedback ? answerToneOf(choice, index, game.picked) : 'base');
+        const choiceClass = (choice, index) => {
+            const tone = choiceTone(choice, index);
+            const motion = fresh ? answerMotionOf(tone, index, game.picked) : '';
+            return `${BASE} ${feedback ? 'ans-done ' : ''}${ANSWER_TONE[tone].join(' ')}${motion ? ` ${motion}` : ''}`;
+        };
         const choices = data.question.choices.map((choice, index) => `
-            <button type="button" data-action="mode-choice" data-index="${index}"${feedback ? ' disabled' : ''} class="${choiceClass(choice, index)}">${escapeHtml(choice.label)}</button>`).join('');
+            <button type="button" data-action="mode-choice" data-index="${index}"${feedback ? ' disabled' : ''} class="${choiceClass(choice, index)}">${escapeHtml(choice.label)}${choiceTone(choice, index) === 'right' || choiceTone(choice, index) === 'wrong' ? answerMarkHtml(choiceTone(choice, index) === 'right', fresh) : ''}</button>`).join('');
         const verdict = !feedback ? '' : round.correct ? 'Správně!' : `Špatně. Správně je ${data.question.answerLabel}.`;
         // Přežití po odpovědi: karta odpovědi místo panelu otázky a vedle Ukončit hru tlačítko Další otázka (po posledním životě Výsledek hry)
         const reading = feedback && modeReads(game);
@@ -8605,7 +8804,7 @@
                 <button type="button" data-action="mode-next" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white shadow-lg ${style.button}">${modeGoesOn(game) ? 'Další otázka' : 'Výsledek hry'} <i data-lucide="${modeGoesOn(game) ? 'arrow-right' : 'trophy'}" class="h-5 w-5 shrink-0"></i></button>
             </div>`;
         appContent.innerHTML = `
-            <div data-mode-question="${game.kind}" data-phase="${game.phase}" data-asked="${game.asked}" class="flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 pb-2 dark:bg-slate-900">
+            <div data-mode-question="${game.kind}" data-phase="${game.phase}" data-asked="${game.asked}" class="${entering ? 'q-in ' : ''}flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 pb-2 dark:bg-slate-900">
                 ${modeStatus(game)}
                 <div class="flex flex-col items-center gap-1 text-center">
                     <span class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white shadow-sm ${style.solid}"><i data-lucide="${category.icon}" class="h-3 w-3"></i> ${escapeHtml(data.typeLabel)}</span>
@@ -8640,7 +8839,7 @@
         const offline = game.error instanceof NetworkError || !navigator.onLine;
         appContent.innerHTML = `
             <div data-mode-error class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
-                <i data-lucide="${offline ? 'wifi-off' : 'search-x'}" class="mb-2 h-14 w-14 text-slate-300 dark:text-slate-600"></i>
+                ${uiArt(offline ? ERROR_ART.offline : ERROR_ART.other, 'mb-1 h-28 w-28')}
                 <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200">${offline ? 'Chyba spojení' : 'Něco se pokazilo'}</h2>
                 <p class="mb-4 text-slate-500 dark:text-slate-400">${offline ? 'Další otázku se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu.' : 'Další otázku se nepodařilo připravit. Zkus to prosím znovu.'}${game.kind === 'blitz' ? ' Čas mezitím stojí.' : ''}</p>
                 <button type="button" data-action="mode-retry" class="rounded-2xl bg-brand-700 px-6 py-3 font-bold text-white shadow-lg active:scale-95">Zkusit znovu</button>
@@ -8657,7 +8856,7 @@
         const owl = outcome.record ? 'sova-vitez' : game.score > 0 ? 'sova-radost' : 'sova-smutek';
         const unit = Modes.scoreLabel(game.kind, game.score).replace(/^\d+ /, '');
         const recordLine = outcome.record
-            ? `<p data-mode-new-record class="mode-pop mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3 py-1 text-sm font-black text-brand-950 shadow"><i data-lucide="trophy" class="h-4 w-4"></i> Nový rekord!${outcome.overallRecord && !outcome.scopeRecord ? ' (celkový)' : outcome.overallRecord ? ' I celkový.' : ''}</p>`
+            ? `<p data-mode-new-record class="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3 py-1 text-sm font-black text-brand-950 shadow"><i data-lucide="trophy" class="h-4 w-4"></i> Nový rekord!${outcome.overallRecord && !outcome.scopeRecord ? ' (celkový)' : outcome.overallRecord ? ' I celkový.' : ''}</p>`
             : outcome.firstRecord ? `<p class="mt-1 text-xs font-bold text-slate-600 dark:text-slate-300">${game.pool.kind === 'mix' ? 'První rekord v mixu' : 'První rekord v tématu'}</p>`
             : outcome.before.scope ? `<p class="mt-1 text-xs font-bold text-slate-600 dark:text-slate-300">Rekord je ${outcome.before.scope}, ${outcome.before.scope - game.score === 1 ? 'chyběla 1' : outcome.before.scope - game.score <= 4 ? `chyběly ${outcome.before.scope - game.score}` : `chybělo ${outcome.before.scope - game.score}`}</p>` : '';
         const missed = game.missed.filter(isKnownRef);
@@ -8718,6 +8917,11 @@
             if (game.phase !== 'loading') appContent.scrollTo(0, 0);
         }
         updateControlsUI();
+        if (game.phase === 'intro') fitHero(appContent.querySelector('[data-mode-intro]'));
+        // Výsledek (pohyb.js): sova vyskočí, skóre doběhne, pak „Nový rekord!“ dopadne razítkem a jen při rekordu zlatý déšť; jednou za hru
+        if (game.phase === 'result' && game.kind !== 'midnight' && game.outcome) {
+            resultMotion(appContent.querySelector('[data-mode-result] [data-verdict]'), { key: game, score: '[data-mode-score]', stamp: '[data-mode-new-record]', gold: Boolean(game.outcome.record) });
+        }
     };
 
     // --- Půlnoční výzva (midnight.js): silvestrovský kvíz za Novoroční vejce (docs/SOVICKA.md oddíl 21) ---
@@ -9376,7 +9580,7 @@
             const mineIn = rows.some(row => row.id === user.id);
             body = `<ol id="weekly-list" class="flex flex-col gap-1.5">${rows.map((row, index) => `
                 <li ${row.id === user.id ? 'data-me' : ''} class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800 ${row.id === user.id ? 'ring-2 ring-brand-600' : ''}">
-                    <span class="w-5 shrink-0 text-center text-sm font-black text-slate-500 dark:text-slate-400">${index === 0 ? '🏆' : index + 1}</span>
+                    <span data-place="${index + 1}" class="w-6 shrink-0 text-center text-sm font-black text-slate-500 dark:text-slate-400">${placeMark(index + 1, 'h-6 w-6', row.id === user.id)}</span>
                     ${avatarHtml(row, 'h-9 w-9 text-lg', true)}
                     <span class="min-w-0 flex-1">
                         <span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row))}${row.id === user.id ? ' (ty)' : ''}</span>
@@ -10693,11 +10897,12 @@
         render();
     };
 
-    // Místo v pořadí: hráči se stejným počtem správných i bodů ho sdílejí (při remíze mají pohár oba)
+    // Místo v pořadí: hráči se stejným počtem správných i bodů ho sdílejí (při remíze mají zlatou medaili oba). 1. až 3. místo medaile
+    // (medaile.js, 24 px, menší než obrázek hráče), od 4. místa číslo; můj řádek na medailovém místě medaile jednou dopadne
     const rankingPlace = (rows, row) => 1 + rows.filter(other => compareResults(other, row) > 0).length;
     const rankingRows = (rows, count, meId) => rows.map((row) => `
         <li class="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm dark:bg-slate-800 ${row.user_id === meId ? 'ring-2 ring-brand-600' : ''}">
-            <span data-place="${rankingPlace(rows, row)}" class="w-5 text-center text-sm font-black text-slate-500 dark:text-slate-400">${rankingPlace(rows, row) === 1 ? '🏆' : rankingPlace(rows, row)}</span>
+            <span data-place="${rankingPlace(rows, row)}" class="w-6 shrink-0 text-center text-sm font-black text-slate-500 dark:text-slate-400">${placeMark(rankingPlace(rows, row), 'h-6 w-6', row.user_id === meId)}</span>
             ${avatarHtml(row.player, 'h-9 w-9 text-lg', true)}
             <span class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row.player))}${row.user_id === meId ? ' (ty)' : ''}</span>
             <span class="text-right"><span class="block text-base font-black text-slate-800 dark:text-slate-100">${escapeHtml(formatPoints(row.points))}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.correct}/${count} správně</span></span>
@@ -10761,6 +10966,8 @@
             ? (MEDAL_TONES[badge.tone] || MEDAL_TONES.gold)
             : 'bg-slate-200 text-slate-500 ring-slate-300 dark:bg-slate-700 dark:text-slate-400 dark:ring-slate-600'} shadow-sm">${art}${lock}</span>`;
     };
+    // Symbol nového odznaku do karty oslavy: stejná medaile jako v Odznacích, velká jako sova oslavy (karta má stejnou výšku)
+    const badgeCelebrationArt = (badge) => `<span data-celebration-badge="${escapeHtml(badge.id)}" class="-my-2 flex shrink-0">${medalHtml(badge, true, 'cele-stamp h-16 w-16', 'h-8 w-8')}</span>`;
     // Co hráč za odznak dostane: „Odměna: Kompas (doplněk Mudrlanta)“; odznak jen pro slávu odměnu neuvádí (prázdný text)
     const badgeReward = (badge) => Look ? Look.badgeRewardText(badge.id) : '';
     // Další (nejbližší nezískaný) stupeň každé skupiny s postupem; nejbližší cíle nahoře
@@ -12270,19 +12477,14 @@
                     ${Friends && bestRival && bestRival.user_id ? Friends.reactionBar(bestRival.user_id, c.reaction || null, { busy: Boolean(c.reacting), name: playerName(bestRival.player), unlocked: myReactions(), more: true }) : ''}
                     <p class="text-sm text-slate-500 dark:text-slate-400">${results && results.length > 1 ? 'Porovnání s ostatními hráči.' : 'Pošli kód kamarádům, ať ti to oplatí.'}</p>`;
         if (state === 'ok') { c.lastResults = results; flushAnswerStats(); }
-        // Rozpis otázek se po dohrání otevře sám (jednou na výzvu), jakmile je s kým srovnávat; tlačítko na výsledku zůstává
-        if (state === 'ok' && !c.tournament && rivals.length && !c.breakdownShown) {
-            c.breakdownShown = true;
-            setTimeout(() => { if (challenge === c && screen === 'challenge-done' && !document.getElementById('dialog-overlay')) openChallengeBreakdown(c, results); }, c.betPour ? 2800 : 700);
-        }
         // Upozornění, že vyzvaný hráč výzvu uvidí: ne vyzvanému samotnému a ne potom, co už ji dohrál
         const invitedWaiting = Boolean(c.invited && c.invited.id && (!user || c.invited.id !== user.id) && !(results || []).some(row => row.user_id === c.invited.id));
         appContent.innerHTML = `
             <div class="fade-in flex min-h-full w-full flex-col gap-4 bg-slate-50 p-4 pb-6 dark:bg-slate-900">
-                <div class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-5 text-center text-white shadow-lg">
+                <div data-challenge-card class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-5 text-center text-white shadow-lg">
                     ${uiArt(`sova-${outcomeOwl}`, 'mx-auto -mt-1 mb-1 h-24 w-24')}${verdictHtml}
                     <p class="mt-2 text-xs font-black uppercase tracking-widest text-white/80">${escapeHtml(challengeTopicTitle(c.topic))}</p>
-                    <p data-result-points class="mt-0.5 text-4xl font-black">${escapeHtml(formatPoints(points))}</p>
+                    <p data-result-points class="mt-0.5 text-4xl font-black tabular-nums">${escapeHtml(formatPoints(points))}</p>
                     <p data-result-correct class="mt-1 text-sm font-bold text-white/90">${correct}/${c.count} správně</p>
                     ${ratingNote(c, results)}
                 </div>
@@ -12297,12 +12499,24 @@
         renderIcons(appContent);
         appContent.scrollTo(0, 0);
         updateControlsUI();
+        // Pohyb výsledku (pohyb.js): sova vyskočí, body doběhnou, pak vyskočí výsledek (výhra, remíza) a hláška; začne už při ukládání,
+        // výsledek ze serveru ho jen dovede dál. Mince sázky, vítězný efekt a rozpis otázek počkají, až výsledek doběhne (wait).
+        const motion = state === 'error' ? null : resultMotion(appContent.querySelector('[data-challenge-card]'), {
+            key: Pohyb && Pohyb.keyOf('vyzva', c.code, user ? user.id : 'host'), score: '[data-result-points]', after: ['[data-challenge-outcome]', '[data-challenge-quip]']
+        });
+        const wait = motion ? Math.max(0, motion.end + 450 - motion.skip) : 0;
+        const later = (fn) => { if (!wait) { fn(); return; } setTimeout(() => { if (challenge === c && screen === 'challenge-done') fn(); }, wait); };
+        // Rozpis otázek se po dohrání otevře sám (jednou na výzvu), jakmile je s kým srovnávat; tlačítko na výsledku zůstává
+        if (state === 'ok' && !c.tournament && rivals.length && !c.breakdownShown) {
+            c.breakdownShown = true;
+            setTimeout(() => { if (challenge === c && screen === 'challenge-done' && !document.getElementById('dialog-overlay')) openChallengeBreakdown(c, results); }, (c.betPour ? 2800 : 700) + wait);
+        }
         // Kamarádská sázka: mince se k vítězi sypou jen při prvním zobrazení výsledku
-        if (state === 'ok' && c.betPour) { c.betPour = false; requestAnimationFrame(() => betPourIn(document.getElementById('bet-result'))); }
+        if (state === 'ok' && c.betPour) { c.betPour = false; later(() => requestAnimationFrame(() => betPourIn(document.getElementById('bet-result')))); }
         // Vyhraná výzva: obrázek ke sdílení se připraví hned (share-card.js)
         if (outcome === 'vyhra' && ShareCard) { const card = challengeCardInput(c); if (card) ShareCard.prepare(card, ShareCard.fileName('vyzva', card.day)); }
         // Vítězný efekt vítěze (blok 32) uvidí vítěz i poražený
-        if (state === 'ok') victoryFxFor(c, outcome, bestRival);
+        if (state === 'ok') later(() => victoryFxFor(c, outcome, bestRival));
         // Dohraná výzva, na jejíhož soupeře se čeká (i právě založená): nabídka upozornění, ať se hráč dozví, až soupeř dohraje
         if (state === 'ok' && results && (!rivals.length || invitedWaiting)) schedulePushOffer('challenge');
     };
@@ -12980,6 +13194,7 @@
         renderIcons(appContent);
         appContent.scrollTo(0, 0);
         updateControlsUI();
+        fitHero(document.getElementById('quiz-intro'));
     };
     const startQuiz = () => {
         if (!DailyQuiz || isLoading) return;
@@ -13191,6 +13406,11 @@
         renderIcons(appContent);
         appContent.scrollTo(0, keep);
         updateControlsUI();
+        // Pohyb výsledku (pohyb.js): sova vyskočí, mřížka se odkryje zleva, body doběhnou, za 10/10 zlatý déšť; jednou za pokus (den
+        // a hráč), překreslení po načtení pořadí ho jen dovede dál
+        resultMotion(document.querySelector('#quiz-result [data-quiz-card]'), {
+            key: Pohyb && Pohyb.keyOf('kviz-dne', attempt.day, attempt.owner), score: '[data-quiz-score]', cells: '[data-quiz-grid] > span', gold: summary.correct === DailyQuiz.QUESTIONS
+        });
         // Obrázek ke sdílení se připraví hned, ať klepnutí na „Sdílet obrázek“ může sdílet bez čekání
         if (ShareCard) ShareCard.prepare(quizCardInput(attempt, summary, streak), ShareCard.fileName('kviz-dne', attempt.day));
     };
@@ -13230,7 +13450,7 @@
         appContent, Auth, Social, ShareCard, APP_NAME, TOPIC_BY_ID, readJson, writeJson, signedUser, renderIcons, renderLoading, updateControlsUI, closePlaceInfo,
         renderHome: (...args) => renderHome(...args), showToast, runRound, createRoundData, settleSnapshot, frozenQuestions, playableSnapshot, upgradeRoundData, MapQuestion, Numeric,
         ctxAsOf, loadTopic, createSeededRandom, timed, getLevelCount, answerDetails, flushPendingSnapshots, within, appUrl, helpers: quizHelpers,
-        loadProgress, saveProgress, grantBadges, announce, levelProgress, settleGoals, applyLook, syncProgress, specialTile, mainShown,
+        loadProgress, saveProgress, grantBadges, announce, levelProgress, settleGoals, applyLook, syncProgress, specialTile, mainShown, fitHero, resultMotion, Pohyb,
         nestGame: (...args) => nestGame(...args), startLogin: (...args) => startLogin(...args), paintHome: () => paintTab('dnes'),
         get isLoading() { return isLoading; }, get round() { return round; }, get current() { return current; },
         get mode() { return mode; }, set mode(value) { mode = value; }, get screen() { return screen; }, set screen(value) { screen = value; }
@@ -14164,7 +14384,7 @@
         if (!box) return;
         const offline = error instanceof NetworkError || !navigator.onLine;
         box.innerHTML = `<div data-boss-error class="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-            <i data-lucide="${offline ? 'wifi-off' : 'search-x'}" class="h-12 w-12 text-slate-300 dark:text-slate-600"></i>
+            ${uiArt(offline ? ERROR_ART.offline : ERROR_ART.other, 'h-24 w-24')}
             <p class="font-bold text-slate-700 dark:text-slate-200">${offline ? 'Otázku se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.' : 'Otázku se nepodařilo připravit. Zkus to prosím znovu.'}</p>
             <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Čas mezitím stojí.</p>
             <button type="button" data-action="boss-retry" class="${PRIMARY_BUTTON} mt-1 max-w-xs">Zkusit znovu</button>
@@ -14283,6 +14503,7 @@
         button.outerHTML = bossHintButton(current);
         renderIcons(box);
         mountPanels();
+        markFreshHintTab(box);
     };
     // Hodiny: běží od ukázání otázky; v posledních 5 sekundách tikají, po vypršení se počítá chyba
     const bossTick = () => {
@@ -14344,6 +14565,8 @@
         const typed = round.variant === 'typed';
         let correct = false;
         let answer = '';
+        // Zvolená možnost jen u odpovědi výběrem (Nevím a vypršený čas žádnou nezvolí)
+        fight.picked = null;
         if (!timeout && !late && !skip) {
             if (typed) {
                 if (!text) return;
@@ -14387,17 +14610,15 @@
         renderIcons(box);
         mountPanels();
         const right = current.question.answerLabel || (current.question.choices.find(choice => choice.correct) || {}).label || '';
+        // Okamžik odpovědi jako v běžné otázce (markChoiceButtons): zvolená správná nadskočí, špatná se zatřese a správná se rozsvítí, značky
+        // fajfky a křížku; vypršený čas nebo Nevím jen rozsvítí správnou. Odebrané možnosti (50/50) zůstanou skryté.
         if (answers && !typed) {
-            answers.querySelectorAll('[data-action="boss-choice"]').forEach(button => {
-                const choice = current.question.choices[Number(button.dataset.index)];
-                button.disabled = true;
-                button.classList.remove('bg-white', 'text-slate-700', 'dark:bg-slate-700', 'dark:text-slate-100');
-                if (choice && choice.correct) button.classList.add('border-emerald-700', 'bg-emerald-600', 'text-white', 'dark:bg-emerald-700');
-                else if (Number(button.dataset.index) === fight.picked) button.classList.add('border-rose-800', 'bg-rose-600', 'text-white', 'dark:bg-rose-700');
-                else button.classList.add('bg-white', 'text-slate-700', 'opacity-50', 'dark:bg-slate-700', 'dark:text-slate-100');
-            });
+            const buttons = answers.querySelectorAll('[data-action="boss-choice"]');
+            buttons.forEach(button => { button.disabled = true; });
+            markChoiceButtons(buttons, current.question.choices, fight.picked, true);
+            renderIcons(answers);
         } else if (answers) {
-            answers.innerHTML = `<p data-boss-typed="${correct ? 'correct' : 'wrong'}" class="flex min-h-[3rem] items-center justify-center gap-2 rounded-xl px-3 py-2 text-center text-[15px] font-black leading-tight text-white ${correct ? 'bg-emerald-600 dark:bg-emerald-700' : 'bg-rose-600 dark:bg-rose-700'}"><i data-lucide="${correct ? 'check' : 'x'}" class="h-5 w-5 shrink-0"></i><span>${correct ? `Správně: ${escapeHtml(answer)}` : `Správně je ${escapeHtml(right)}`}</span></p>`;
+            answers.innerHTML = `<p data-boss-typed="${correct ? 'correct' : 'wrong'}" class="${correct ? 'ans-hop' : 'ans-shake'} flex min-h-[3rem] items-center justify-center gap-2 rounded-xl px-3 py-2 text-center text-[15px] font-black leading-tight text-white ${correct ? 'bg-emerald-600 dark:bg-emerald-700' : 'bg-rose-600 dark:bg-rose-700'}"><i data-lucide="${correct ? 'check' : 'x'}" class="h-5 w-5 shrink-0"></i><span>${correct ? `Správně: ${escapeHtml(answer)}` : `Správně je ${escapeHtml(right)}`}</span></p>`;
             renderIcons(answers);
         }
         const verdict = box.querySelector('[data-boss-verdict]');
@@ -14635,7 +14856,7 @@
     // Hra z archivu dá půlku základních XP hry (bez série a bonusů), nejvýš 5 her s XP za den; den odehraný v ten den nebo už v archivu
     // nic. Série, Hnízdo, odznaky, cíle týdne, statistiky dne ani pořadí na serveru se za archiv nepočítají (jen XP do postupu).
     // Odehráno v ten den podle místní historie hry (statistiky Dnešních otázek, mudrlant.chain, mudrlant.sorting, mudrlant.vahy, mudrlant.skladacka)
-    const ARCHIVE_DAILY_KEYS = { sorting: 'mudrlant.sorting', vahy: 'mudrlant.vahy', puzzle: 'mudrlant.skladacka' };
+    const ARCHIVE_DAILY_KEYS = { sorting: 'mudrlant.sorting', vahy: 'mudrlant.vahy', puzzle: 'mudrlant.skladacka', 'hadej-co': 'mudrlant.hadej-co', 'hadej-kde': 'mudrlant.hadej-kde' };
     const archivePlayed = () => {
         const stats = loadStats();
         const chainDays = (readJson('mudrlant.chain') || {}).days || {};
@@ -14754,6 +14975,19 @@
         });
     }
 
+    // --- Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanka dne s pořadím a volná hra; data data/hadej-co.json
+    // a data/hadej-kde.json (scripts/build-hadej.mjs) se stáhnou až při otevření hry ---
+    const hadejDeps = (game) => ({
+        appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
+        uiArt, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading, core: window.MudrlantCore, reducedMotion: () => reducedMotion(),
+        style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
+        loadData: (url) => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); }),
+        // XP jako u Vah (den hraní, odznaky, cíle, sezóna) a předmět do Hnízda jednou za den; strop a výši hlídá hadej.js
+        awardXp: (xp) => { nestGame(game); return awardModeXp(xp); }
+    });
+    if (HadejCoUi) hadejCoCtl = HadejCoUi.createController(hadejDeps('hadej-co'));
+    if (HadejKdeUi) hadejKdeCtl = HadejKdeUi.createController(hadejDeps('hadej-kde'));
+
     // --- Skládačka (puzzle.js): vlajka nebo obrys státu z dílků; obrazovky, tažení a sbírku má puzzle.js, sem patří jen napojení ---
     // Data: vlajky států z tématu Vlajky (obrázek z Commons jako blob přes photo-blob.js), obrysy z data/mapa-tvary.json pro státy Zeměpisu.
     // XP za složení s denním stropem počítá puzzle.js; tady se připíše do postupu (den hraní jako u režimů) a synchronizuje.
@@ -14786,7 +15020,8 @@
             escapeHtml, showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args), openChild: (...args) => openChild(...args),
             dialogBackButton: (extra) => dialogBackButton(extra), getDayKey: () => getDayKey(), readJson, played: () => archivePlayed(),
             art: (id, cls) => (id === 'daily' ? uiArt('dnes', cls) : id === 'chain' ? uiArt(CHAIN_ART, cls) : id === 'sorting' ? uiArt(SORTING_ART, cls)
-                : id === 'vahy' ? uiArt(VAHY_ART, cls) : puzzleCtl ? puzzleCtl.homeTile().art(cls) : ''),
+                : id === 'vahy' ? uiArt(VAHY_ART, cls) : id === 'hadej-co' ? uiArt(HADEJ_CO_ART, cls) : id === 'hadej-kde' ? uiArt(HADEJ_KDE_ART, cls)
+                    : puzzleCtl ? puzzleCtl.homeTile().art(cls) : ''),
             topics: () => TOPICS.map(topic => ({ id: topic.id, title: topic.title, short: topic.shortTitle || topic.title, icon: (cls) => topicIcon(topic, cls, `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5') })),
             dailyResult: (topic, day) => (loadStats().daily[topic] || {})[day] || null,
             start: (id, day, topic) => {
@@ -14795,6 +15030,8 @@
                 else if (id === 'chain' && chainCtl && chainCtl.openArchive) chainCtl.openArchive(day);
                 else if (id === 'sorting' && sortingCtl && sortingCtl.startArchive) sortingCtl.startArchive(day);
                 else if (id === 'vahy' && vahyCtl && vahyCtl.startArchive) vahyCtl.startArchive(day);
+                else if (id === 'hadej-co' && hadejCoCtl) hadejCoCtl.startArchive(day);
+                else if (id === 'hadej-kde' && hadejKdeCtl) hadejKdeCtl.startArchive(day);
                 else if (id === 'puzzle' && puzzleCtl && puzzleCtl.startArchive) puzzleCtl.startArchive(day);
             }
         });
@@ -15932,7 +16169,7 @@
             const mine = entry.user_id === meId;
             const name = plainText(playerName(entry.player));
             return `<li data-rank data-names="${escapeHtml(name)}" ${mine ? 'data-me' : ''} class="flex items-center gap-2 rounded-xl px-2 py-1 ${mine ? 'bg-brand-50 ring-2 ring-brand-600 dark:bg-brand-900/40' : 'bg-white dark:bg-slate-800'}">
-                ${individual && place ? `<span class="w-6 shrink-0 text-center text-[12px] font-black ${place === 1 ? 'text-gold-600 dark:text-gold-300' : 'text-slate-500 dark:text-slate-400'}">${place}.</span>` : ''}
+                ${individual && place ? `<span data-place="${place}" class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${placeMark(place, 'h-5 w-5')}</span>` : ''}
                 ${avatarHtml(entry.player, 'h-7 w-7 text-sm')}
                 <span class="min-w-0 flex-1 wrap-anywhere text-[12.5px] ${mine ? 'font-black' : 'font-bold'} text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${mine ? ' (ty)' : ''}</span>
                 ${individual && label ? `<span class="shrink-0 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(label)}</span>` : ''}
@@ -16113,7 +16350,7 @@
                 ${state.role === 'player' || (state.phase === 'finished' && state.playing) ? `<div class="sticky top-11 z-20 -mx-1 -my-1 bg-slate-50 px-1 py-1 dark:bg-slate-900"><div id="tournament-status" class="flex items-center gap-2.5 rounded-2xl bg-gold-50 p-2.5 ring-1 ring-gold-300/70 dark:bg-gold-900/20 dark:ring-gold-700/60"><p class="min-w-0 flex-1 text-[13px] font-bold leading-snug text-slate-800 dark:text-slate-100">${state.roundName ? `<span class="font-black">${escapeHtml(state.roundName)}:</span> ` : ''}${escapeHtml(status)}</p>${state.step === 'play' || state.step === 'resume' ? `<button type="button" data-t-play class="shrink-0 rounded-xl bg-gold-500 px-3.5 py-2 text-[13px] font-black text-brand-950 shadow-sm active:scale-[0.97]">${state.step === 'resume' ? 'Pokračovat' : 'Hrát'}</button>` : ''}</div></div>` : `<p id="tournament-status" class="text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(status)}</p>`}
                 ${tourShareButtons(shareCard)}
                 ${lastBreakdown}
-                ${podium.length ? `<ol id="tournament-podium" class="flex flex-col gap-1">${podium.map(entry => `<li class="flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 shadow-sm dark:bg-slate-800 ${entry.user_id === user.id ? 'ring-2 ring-brand-600' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}"><span class="flex w-8 shrink-0 items-center justify-center gap-0.5 text-sm font-black ${medals[entry.place - 1]}">${entry.place}.${entry.place === 1 ? '<i data-lucide="trophy" class="h-3.5 w-3.5"></i>' : ''}</span>${avatarHtml(entry.player, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${entry.user_id === user.id ? ' (ty)' : ''}</span></li>`).join('')}</ol>` : ''}
+                ${podium.length ? `<ol id="tournament-podium" class="flex flex-col gap-1">${podium.map(entry => `<li class="flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 shadow-sm dark:bg-slate-800 ${entry.user_id === user.id ? 'ring-2 ring-brand-600' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}"><span data-place="${entry.place}" class="flex w-8 shrink-0 items-center justify-center text-sm font-black ${medals[entry.place - 1]}">${placeMark(entry.place, 'h-6 w-6', entry.user_id === user.id)}</span>${avatarHtml(entry.player, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${entry.user_id === user.id ? ' (ty)' : ''}</span></li>`).join('')}</ol>` : ''}
                 ${rankingHtml(view, user.id)}`;
             body += `
                 ${hasBracket ? `<div role="group" aria-label="Pohled na turnaj" class="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800">${[['rounds', 'Seznam kol'], ['bracket', 'Pavouk']].map(([mode, title]) => `<button type="button" data-t-mode="${mode}" aria-pressed="${(mode === 'bracket') === bracketOn}" class="rounded-lg px-2 py-1.5 text-[13px] font-black ${(mode === 'bracket') === bracketOn ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300'}">${title}</button>`).join('')}</div>` : ''}
@@ -16976,6 +17213,9 @@
         ...(sortingCtl ? sortingCtl.actions : {}),
         // Váhy (vahy-ui.js)
         ...(vahyCtl ? vahyCtl.actions : {}),
+        // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js)
+        ...(hadejCoCtl ? hadejCoCtl.actions : {}),
+        ...(hadejKdeCtl ? hadejKdeCtl.actions : {}),
         // Skládačka (puzzle.js)
         ...(puzzleCtl ? puzzleCtl.actions : {}),
         // Hnízdo (nest-ui.js)
@@ -17063,7 +17303,7 @@
             if (!choice) return;
             // Otázka jen s výběrem ve variantě psaní: body jako u psaní (jako u číselných otázek), napsaná odpověď to není
             const points = choicesOnly(current) && round.variant === 'typed' ? pointsFor(round.hintLevel + nestHintPoints(), roundTyped()) : null;
-            submitAnswer({ correct: choice.correct, typed: false, answer: choice.label, answerRef: choice.id ? { topic: choice.topic || current.topic, id: choice.id } : null, points });
+            submitAnswer({ correct: choice.correct, typed: false, answer: choice.label, answerRef: choice.id ? { topic: choice.topic || current.topic, id: choice.id } : null, points, show: { choice: Number(button.dataset.index) } });
         }
     };
 
@@ -17114,7 +17354,7 @@
         const other = answerRef && loadedTopics.get(answerRef.topic) && loadedTopics.get(answerRef.topic).byId.get(answerRef.id);
         const exactlyOwn = current.question.accepted.some(accepted => normalizeAnswer(accepted) === normalizeAnswer(answer));
         if (correct && other && !exactlyOwn && normalizeAnswer(other.n) === normalizeAnswer(answer)) correct = false;
-        submitAnswer({ correct, typed: true, answer, answerRef: correct ? null : answerRef });
+        submitAnswer({ correct, typed: true, answer, answerRef: correct ? null : answerRef, show: { typed: true } });
     });
 
     // Odhadni číslo: pod polem se ukazuje, jak aplikace číslo čte (dlouhá čísla, miliony)
@@ -17212,6 +17452,10 @@
             if (sortingCtl) sortingCtl.back(); else renderHome();
         } else if (screen === 'vahy') {
             if (vahyCtl) vahyCtl.back(); else renderHome();
+        } else if (screen === 'hadej-co') {
+            if (hadejCoCtl) hadejCoCtl.back(); else renderHome();
+        } else if (screen === 'hadej-kde') {
+            if (hadejKdeCtl) hadejKdeCtl.back(); else renderHome();
         } else if (screen === 'puzzle') {
             if (puzzleCtl) puzzleCtl.back(); else renderHome();
         } else if (screen === 'nest') {

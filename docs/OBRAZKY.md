@@ -90,5 +90,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [81. Hra Váhy a banner Hnízda na záložce Dnes přes Gemini (č. 2416–2426)](obrazky/81-vahy.md)
 - [82. Hnízdo – oprava oka ary a křídel labutě (č. 2427)](obrazky/82-oprava-ary-a-labute.md)
 - [83. Hnízdo – pravidla přebarvování tvorů: černé peří a Měsíční u bílých ptáků](obrazky/83-prebarveni.md)
+- [84. Hry Hádej, co jsem a Hádej, kde jsem: scény, ikony, kompas, lupa, pohlednice a spis přes Gemini (č. 2428–2436)](obrazky/84-hadej.md)
 - [85. Vizuál starších her: scény v úvodech, medaile pořadí a sova na chybových obrazovkách přes Gemini (č. 2500–2517)](obrazky/85-vizual-her.md)
 - [86. Hnízdo – kontrola mytických tvorů, křídla kokatrice přes Gemini a jejich přebarvení (č. 2518)](obrazky/86-myticti-tvorove.md)

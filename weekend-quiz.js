@@ -214,10 +214,13 @@
         return { text, label: `${label}. Tematický víkend: 2× XP`, fresh: !done && !progress, artHtml };
     };
 
-    // Hlavička úvodu: obrázek víkendu, víkend, okruh
+    // Hlavička úvodu: obrázek víkendu, víkend, okruh. Na vysokém displeji nahoře v kartě scéna (třída hra-hero,
+    // docs/sovicka/70-pohyb-vysledku.md): Mudrlant na víkendové pouti se zvonkem, místo obrázku víkendu
+    const HERO = 'icons/uvody/vikend.webp';
     const head = ({ friday, title, okruh }, inner) => `
-                <div class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
-                    ${art('vikend', 'mx-auto h-14 w-14 short:h-10 short:w-10')}
+                <div class="overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
+                    <img src="${HERO}" alt="" class="hra-hero [--hero-x:1rem]" draggable="false">
+                    ${art('vikend', 'hra-hero-alt mx-auto h-14 w-14 short:h-10 short:w-10')}
                     <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">${esc(title)} · ${esc(rangeOf(friday))}</p>
                     <h1 data-weekend-okruh class="mt-0.5 text-2xl font-black leading-tight max-[389px]:text-xl">${esc(okruh)}</h1>
                     ${inner}
@@ -245,10 +248,10 @@
             </div>`;
     };
 
-    // Řádek pořadí: místo, obrázek, přezdívka, body a pod nimi správně a čas
+    // Řádek pořadí: místo (1. až 3. medaile, stejně jako Kvíz dne), obrázek, přezdívka, body a pod nimi správně a čas
     const rowHtml = (row, h) => `
         <li data-weekend-row="${esc(row.id)}" class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800 ${row.me ? 'ring-2 ring-brand-600 dark:ring-brand-400' : ''}">
-            <span data-place="${row.rank}" class="w-7 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${row.rank === 1 ? '🏆' : `${row.rank}.`}</span>
+            <span data-place="${row.rank}" class="w-7 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${DailyQuiz.placeHtml(row)}</span>
             ${h.avatarHtml(row, 'h-8 w-8 text-base', !row.me)}
             <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
             <span class="shrink-0 text-right"><span class="block text-sm font-black text-slate-800 dark:text-slate-100">${esc(pointsWord(row.score))}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.correct}/${QUESTIONS} · ${esc(formatTime(row.time_ms))}</span></span>
@@ -289,11 +292,11 @@
         const gridLabel = `Správně: ${right.length ? `${right.join(', ')}. otázka` : 'žádná otázka'}`;
         return `
             <div id="weekend-result" class="fade-in flex min-h-full w-full flex-col gap-3 bg-slate-50 p-4 pb-6 dark:bg-slate-900">
-                <div class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-4 text-center text-white shadow-lg">
+                <div data-weekend-card class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-4 text-center text-white shadow-lg">
                     ${art(`sova-${DailyQuiz.poseFor(summary.correct)}`, 'mx-auto -mt-1 h-20 w-20')}
                     <p class="mt-1 text-xs font-black uppercase tracking-widest text-white/80">Víkendový kvíz · ${esc(title)} · ${esc(rangeOf(friday))}</p>
                     <p data-weekend-okruh class="mt-0.5 text-base font-black text-gold-300">${esc(okruh)}</p>
-                    <p data-weekend-score class="mt-0.5 text-4xl font-black">${esc(pointsWord(summary.score))}</p>
+                    <p data-weekend-score class="mt-0.5 text-4xl font-black tabular-nums">${esc(pointsWord(summary.score))}</p>
                     <p data-weekend-correct class="mt-0.5 text-sm font-bold text-white/90">${summary.correct}/${QUESTIONS} správně · čas ${esc(formatTime(summary.time_ms))}</p>
                     <div data-weekend-grid role="img" aria-label="${esc(gridLabel)}" class="mt-2.5 flex justify-center gap-1">${grid}</div>
                     ${closed ? '<p class="mt-2 text-[12px] font-semibold text-white/85">Kvíz nebyl dohraný, počítá se, jak stál.</p>' : ''}

@@ -18,6 +18,11 @@
     const STORAGE_KEY = 'mudrlant.skladacka';
     // Obrázek režimu (dlaždice, úvod, Skládačka dne): icons/topics/skladacka.webp (docs/OBRAZKY.md č. 1304); bez uiArt odznak s ikonou Lucide puzzle
     const ART = 'skladacka';
+    // Scéna v pruhu nahoře v kartě Skládačka dne (třída hra-hero, src/input.css): Mudrlant skládá poslední dílek mapy světa
+    // (docs/obrazky/85-vizual-her.md č. 2512). Chybová obrazovka: bez spojení sova s vytaženým kabelem (č. 2516), jinak sova s klíčem
+    // u ozubeného kola (č. 2517); obě se přebarví podle obleku (look-robes.js)
+    const HERO = 'icons/uvody/skladacka.webp';
+    const ERROR_ART = { offline: 'sova-bez-signalu', other: 'sova-oprava' };
     const VARIANTS = {
         flag: { id: 'flag', title: 'Vlajka', plural: 'Vlajky', icon: 'flag', topic: 'vlajky', what: 'vlajku státu' },
         outline: { id: 'outline', title: 'Obrys státu', plural: 'Obrysy států', icon: 'map', topic: 'zemepis', what: 'obrys státu' }
@@ -639,15 +644,18 @@
                 ? 'btn-3d-light bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100'
                 : 'btn-3d bg-gradient-to-b from-teal-500 to-teal-700 text-white';
             return `
-                <section data-puzzle-daily="${info.done ? 'done' : 'open'}" class="${CARD} flex items-center gap-3 px-3 py-2.5 short:py-2" aria-labelledby="puzzle-daily-title">
-                    <div class="min-w-0 flex-1">
-                        <h3 id="puzzle-daily-title" class="flex items-center gap-1.5 text-[15px] font-black leading-tight text-slate-800 dark:text-slate-50"><i data-lucide="${info.done ? 'circle-check' : 'calendar-days'}" class="h-4 w-4 shrink-0 ${info.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-teal-600 dark:text-teal-400'}"></i> Skládačka dne</h3>
-                        <p data-puzzle-daily-label class="mt-0.5 wrap-anywhere text-[13px] font-bold leading-snug ${info.done ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}">${esc(info.done ? info.label : `${info.label} · +${DAILY_XP} XP`)}</p>
-                        ${deps.archive && deps.archive.has('puzzle') ? '<button type="button" data-action="archiv-open" data-archiv-game="puzzle" class="-mb-1.5 -ml-1 mt-0.5 flex min-h-[2rem] items-center gap-1 rounded-lg px-1 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>' : ''}
+                <section data-puzzle-daily="${info.done ? 'done' : 'open'}" class="${CARD} shrink-0 overflow-hidden px-3 py-2.5 short:py-2" aria-labelledby="puzzle-daily-title">
+                    <img src="${HERO}" alt="" class="hra-hero [--hero-y:0.625rem]" draggable="false">
+                    <div class="flex items-center gap-3">
+                        <div class="min-w-0 flex-1">
+                            <h3 id="puzzle-daily-title" class="flex items-center gap-1.5 text-[15px] font-black leading-tight text-slate-800 dark:text-slate-50"><i data-lucide="${info.done ? 'circle-check' : 'calendar-days'}" class="h-4 w-4 shrink-0 ${info.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-teal-600 dark:text-teal-400'}"></i> Skládačka dne</h3>
+                            <p data-puzzle-daily-label class="mt-0.5 wrap-anywhere text-[13px] font-bold leading-snug ${info.done ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'}">${esc(info.done ? info.label : `${info.label} · +${DAILY_XP} XP`)}</p>
+                            ${deps.archive && deps.archive.has('puzzle') ? '<button type="button" data-action="archiv-open" data-archiv-game="puzzle" class="-mb-1.5 -ml-1 mt-0.5 flex min-h-[2rem] items-center gap-1 rounded-lg px-1 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>' : ''}
+                        </div>
+                        <button type="button" data-action="puzzle-daily" class="${button} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
+                            <i data-lucide="${info.done ? 'eye' : 'play'}" class="h-4 w-4"></i> ${info.done ? 'Ukázat' : info.playing ? 'Pokračovat' : 'Hrát'}
+                        </button>
                     </div>
-                    <button type="button" data-action="puzzle-daily" class="${button} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
-                        <i data-lucide="${info.done ? 'eye' : 'play'}" class="h-4 w-4"></i> ${info.done ? 'Ukázat' : info.playing ? 'Pokračovat' : 'Hrát'}
-                    </button>
                 </section>`;
         };
         const renderIntro = () => {
@@ -689,12 +697,14 @@
                     <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Chystám skládačku…</p>
                 </div>`;
         };
+        // Póza sovy na chybové obrazovce (bez uiArt stejný obrázek přímo, look-robes.js ho přebarví i tak)
+        const errorArt = (name, cls) => (deps.uiArt ? deps.uiArt(name, cls) : `<img src="icons/topics/${name}.webp" alt="" class="${cls} shrink-0 object-contain drop-shadow-sm">`);
         const renderError = () => {
             const offline = root.navigator && root.navigator.onLine === false;
             const flag = state.variant === 'flag';
             deps.appContent.innerHTML = `
                 <div id="puzzle-error" data-puzzle-phase="error" class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
-                    <i data-lucide="${offline ? 'wifi-off' : 'search-x'}" class="mb-2 h-14 w-14 text-slate-300 dark:text-slate-600"></i>
+                    ${errorArt(offline ? ERROR_ART.offline : ERROR_ART.other, 'mb-1 h-28 w-28')}
                     <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200">${offline ? 'Chyba spojení' : 'Skládačka se nepřipravila'}</h2>
                     <p class="mb-3 text-slate-500 dark:text-slate-400">${flag ? 'Vlajku se nepodařilo stáhnout. Zkontroluj připojení k internetu, nebo zkus obrys státu – ten jde i bez internetu.' : 'Zkus to prosím znovu.'}</p>
                     <button type="button" data-action="puzzle-start" class="rounded-2xl bg-teal-700 px-6 py-3 font-bold text-white shadow-lg active:scale-95">Zkusit znovu</button>
@@ -1082,6 +1092,16 @@
             icons();
             deps.updateControlsUI();
             if (!playing) deps.appContent.scrollTo(0, 0);
+            // Scéna v úvodu (hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
+            // (app.js placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí. Obal úvodu je vysoký
+            // jako #app-content a obsah navíc přetéká: měří se scrollHeight obalu, ne posunutý náběh fade-in.
+            const wrap = phase === 'intro' ? deps.appContent.querySelector(':scope > #puzzle-intro') : null;
+            const hero = wrap ? wrap.querySelector('.hra-hero') : null;
+            const bar = root.document.getElementById('app-nav');
+            if (hero && hero.offsetHeight && (wrap.scrollHeight > deps.appContent.clientHeight + 1 || (bar && bar.classList.contains('hidden')))) {
+                hero.remove();
+                deps.updateControlsUI();
+            }
         };
 
         // --- Akce ---

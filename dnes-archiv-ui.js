@@ -85,7 +85,7 @@
             const panel = pick
                 ? `<section data-archiv-pick="${pick}" class="flex flex-col gap-1.5" aria-label="${esc(cap(A.longDay(pick)))}">
                         <p class="text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(cap(A.longDay(pick)))}</p>
-                        <div class="grid ${games.length === 1 ? 'grid-cols-1' : games.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5">${games.map(entry => tileHtml(entry, pick, st, played)).join('')}</div>
+                        <div class="grid ${games.length === 1 ? 'grid-cols-1' : games.length === 2 ? 'grid-cols-2' : games.length >= 7 ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5">${games.map(entry => tileHtml(entry, pick, st, played)).join('')}</div>
                     </section>`
                 : '<p data-archiv-hint class="py-2 text-center text-[13px] font-semibold text-slate-500 dark:text-slate-400">Klepni na den a vyber hru.</p>';
             return `

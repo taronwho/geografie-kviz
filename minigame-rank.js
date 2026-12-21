@@ -6,13 +6,16 @@
 // (záložky Všichni / Přátelé jako u Kvízu dne, moje řádka zvýrazněná). Pořadí je jen mezi hráči stejné varianty: u Skládačky stejný
 // obrázek (bez internetu se místo vlajky skládá obrys, ten není stejně těžký), u Řazení stejná vlastnost; ostatní se jen spočítají.
 // Nepřihlášený hráč vidí výzvu k přihlášení; databáze bez bloku 53 (starší schéma) srovnání neukáže vůbec.
+// Hádanky dne Hádej, co jsem a Hádej, kde jsem (hadej.js rankValue): vyřešené před nevyřešeným, pak body (otázky a tipy), pak čas, varianta
+// je věc nebo místo dne (Q…); „napoprvé“ je u nich vyřešeno.
 // Archiv denních her (dnes-archiv.js): minulý den jen čte pořadí toho dne (sync s archive: true nic neposílá), pruh ukáže, jak hráli ostatní.
 // Čistá logika a HTML nahoře (testy v Node: tests/minigame-rank.test.js), napojení na server a okno v createController.
 (function (root, factory) {
-    const api = factory();
-    if (typeof module === 'object' && module.exports) module.exports = api;
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(isNode ? require('./medaile.js') : root.MudrlantMedaile);
+    if (isNode) module.exports = api;
     else root.MudrlantMinigameRank = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (Medaile) => {
     'use strict';
     const plural = (count, one, few, many) => `${count} ${count === 1 ? one : count >= 2 && count <= 4 ? few : many}`;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -26,6 +29,15 @@
     };
     const weighingsOf = (n) => Math.floor(Number(n) / 1000) % 10;
     const secondsOf = (n) => Number(n) % 1000;
+    // Hádanky dne: value = (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy (hadej.js rankValue, blok 90)
+    const HADEJ_UNSOLVED = 1000000;
+    const hadejSolved = (n) => Number(n) < HADEJ_UNSOLVED;
+    const hadejPoints = (n) => Math.floor((Number(n) % HADEJ_UNSOLVED) / 1000);
+    const hadej = (id, title, word, firstLong, other, login) => ({
+        id, title, min: 0, max: 1999999, best: null, variant: /^Q[0-9]{1,10}$/,
+        word: (n) => (hadejSolved(n) ? word(hadejPoints(n)) : 'nevyřešeno'), cell: (n) => (hadejSolved(n) ? word(hadejPoints(n)) : 'nevyřešeno'),
+        sub: (n) => `${secondsOf(n)} s`, isBest: (n) => hadejSolved(n), bestShown: (n) => hadejSolved(n), first: 'vyřešilo', firstLong, other, login
+    });
 
     // Hry: meze hodnot stejné jako na serveru (minigame_results_values), nejlepší možný výsledek (best) a texty
     const GAMES = {
@@ -47,7 +59,11 @@
             isBest: (n, variant) => VAHY_VARIANT.test(String(variant || '')) && Math.floor(n / 10000) <= Number(String(variant).split(':')[1]) + 20,
             first: 'Trefa', firstLong: 'Trefilo', other: 'jiná sada karet',
             login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů váhu trefilo.'
-        }
+        },
+        'hadej-co': hadej('hadej-co', 'Hádej, co jsem', (n) => plural(n, 'bod', 'body', 'bodů'), 'Uhodlo', 'jiná věc dne',
+            'Po přihlášení uvidíš své pořadí dne a kolik hráčů věc uhodlo.'),
+        'hadej-kde': hadej('hadej-kde', 'Hádej, kde jsem', (n) => plural(n, 'tip', 'tipy', 'tipů'), 'Našlo', 'jiné místo dne',
+            'Po přihlášení uvidíš své pořadí dne a kolik hráčů místo našlo.')
     };
     const DIALOG_TITLE = 'Pořadí dne';
     const SECONDARY = 'flex min-w-0 items-center justify-center gap-1.5 rounded-2xl btn-3d-light bg-white px-2 py-2.5 text-sm font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100';
@@ -71,7 +87,7 @@
         if (me && board.me && board.me.rank) parts.push(`${board.me.rank}. místo z ${board.players}`);
         else parts.push(playersWord(board.players));
         parts.push(`${spec.first} ${board.first_pct} %`);
-        if (board.best || (board.best === 0 && spec.isBest)) parts.push(`nejlepší ${spec.word(board.best)}`);
+        if ((board.best || (board.best === 0 && spec.isBest)) && (!spec.bestShown || spec.bestShown(board.best))) parts.push(`nejlepší ${spec.word(board.best)}`);
         return parts;
     };
     const otherNote = (game, count) => (count ? `Mimo toto pořadí (${GAMES[game].other}): ${playersWord(count)}.` : '');
@@ -97,12 +113,12 @@
         return `<section data-mg-rank="${game}" class="flex shrink-0 items-center gap-2 rounded-2xl bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70">${body}</section>`;
     };
 
-    // Řádek pořadí (jako v okně pořadí Řetězovky): místo, obrázek, přezdívka, výsledek; moje řádka zvýrazněná
+    // Řádek pořadí (jako v okně pořadí Řetězovky): místo (1. až 3. medaile z medaile.js), obrázek, přezdívka, výsledek; moje řádka zvýrazněná
     const isBest = (game, value, variant) => (GAMES[game].isBest ? GAMES[game].isBest(value, variant) : value === GAMES[game].best);
     const cellText = (game, value) => (GAMES[game].cell ? GAMES[game].cell(value) : GAMES[game].word(value));
     const rowHtml = (game, row, h, variant) => `
         <li data-mg-row="${esc(row.id)}" class="flex min-h-[2rem] items-center gap-2 rounded-xl px-1.5 py-0.5 ${row.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}">
-            <span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${row.rank === 1 ? '🏆' : `${row.rank}.`}</span>
+            <span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${Medaile ? Medaile.html(row.rank, { me: row.me }) : `${row.rank}.`}</span>
             ${h && h.avatarHtml ? h.avatarHtml(row, 'h-6 w-6 text-xs', !row.me) : ''}
             <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
             <span class="shrink-0 text-right text-[13px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(isBest(game, row.value, variant) ? `${cellText(game, row.value)} ✓` : cellText(game, row.value))}${GAMES[game].sub ? `<span class="block text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${esc(GAMES[game].sub(row.value))}</span>` : ''}</span>

@@ -4,8 +4,10 @@ Obrázky k návrhu vizuálního vylepšení starších her (balík O): sedm scé
 č. 2419), tři medaile pro 1. až 3. místo v pořadích (místo emoji 🏆 a čísel) a dvě nové pózy sovy pro chybové obrazovky (chyba spojení
 a „Něco se pokazilo“, místo ikon `wifi-off` a `search-x`). Vše vzniklo 20. 12. 2026 v Gemini, model Nano Banana 2 Lite (`lite`), 1K.
 
-**Stav: všechny dodané a převedené, zatím nezapojené** (zapojení do kódu dělají další balíky návrhu: úvody Seřaď to a Skládačky, medaile
-v minihrách a sova v Seřaď to, Skládačce a Jednohubce balík H, ostatní úvody, pořadí a chybové obrazovky v `app.js` balík J2).
+**Stav: všechny dodané a převedené, část zapojená** (20. 12. 2026, `docs/sovicka/69-vizual-her.md`): scény Seřaď to a Skládačky v úvodu
+(třída `hra-hero`), medaile ve všech pořadích mimo `app.js` (`medaile.js`: minihry dne, Řetězovka, Kvíz dne, Víkendový kvíz, skupiny) a obě
+sovy na chybových obrazovkách Seřaď to, Skládačky a Jednohubky. Zbývá: scény uvítání, Kvízu dne, Víkendu, Bleskovky a Přežití, medaile
+v pořadí výzvy a turnaje v `app.js` a sovy na chybových obrazovkách v `app.js` a ve Vahách.
 
 **Zdroj a cena:** Gemini, Nano Banana 2 Lite, 1K. Scény a pózy sovy jednotlivě přes `generate_image` s předlohou (batch obrázky nebere),
 celkem 15 obrázků po asi 0,034 $ (7 prvních scén, 3 úpravy, 3 nové prompty scén, 2 pózy sovy), asi 0,51 $. Medaile jednou dávkou
@@ -129,7 +131,7 @@ srdíčka (jedno vlevo, dvě vpravo), v pozadí vodopád.
 Cartoon illustration in exactly the same art style as the attached owl mascot image and the attached market stall illustration: thick dark maroon outline, flat bold colors with simple cel shading. Use the attached market stall illustration only as a reference for the scene style (line weight, warm colors, soft daylight, softly blurred background), do not copy the market stall itself. Wide panoramic scene: a long wooden rope bridge with plank steps and two thick rope handrails stretches horizontally across a deep lush green gorge, from a grassy cliff at the left to a grassy cliff at the right, softly blurred green forested hills and a faint waterfall in the background, soft mist deep down in the gorge. Exactly three small glowing heart-shaped lanterns in glossy coral red hang from the upper rope: one above the left half of the bridge, one directly above the owl, one above the right half of the bridge (three hearts in total, like three lives). The attached owl mascot (same owl character: wine-red scholar robe and cap with the small golden knob on top, same golden-brown face and feathers, same eyes, monocle with a golden chain) carefully walks across the middle of the bridge, shown whole from the cap down to the feet, both feet standing on the planks, stepping cautiously with both wings spread out for balance, a brave determined expression with a tiny nervous smile. Keep the owl, the bridge and the lanterns inside the middle horizontal band of the image (between 30 % and 70 % of the height): the owl is small enough that its whole body fits in that band, calm blue sky with soft clouds at the top, calm misty green depth of the gorge at the bottom (the image will be cropped to a thin strip). The wine-red color appears only on the owl's robe and cap, the rest of the scene uses warm wood browns, sage and fresh green, cream, teal, sky blue and the coral red lanterns. Warm soft daylight, adventurous yet friendly, softly blurred background. No text, no letters, no numbers, no signs with writing, no logo, no watermark, no frame. Aspect ratio 21:9.
 ```
 
-#### 2509. `serad-to.jpg` – Mudrlant na žebříku zasouvá poslední knihu do seřazené řady – ✅ dodáno
+#### 2509. `serad-to.jpg` – Mudrlant na žebříku zasouvá poslední knihu do seřazené řady – ✅ dodáno, zapojeno (karta Řazení dne v úvodu Seřaď to)
 
 Kam: úvod Seřaď to (`sorting.js`, `introHtml`). Řada knih na polici od nejmenší vlevo po největší vpravo, sova na knihovnickém žebříku
 vpravo zasouvá poslední tyrkysovou knihu. Hřbety bez nápisů.
@@ -154,7 +156,7 @@ Cartoon illustration in exactly the same art style as the attached owl mascot im
 Edit the attached image. The owl is too big and too high in the picture: redraw the owl about 75 % of its current size and sitting lower behind the table, so that the top of its cap is at about one third of the image height from the top edge and there is plain calm wall above the cap. Keep the same owl character and the same pose: sitting on the chair at the right, holding the last puzzle piece in one wing just above its empty spot in the puzzle, the other wing resting on the table, the happy concentrated smile, the cap and the monocle with its chain. Keep everything else exactly identical: the table, the world map puzzle, the magnifying glass, the teacup, the window, the plants, the bookshelf, the colors and the framing. No text, no letters, no numbers, no watermark.
 ```
 
-#### 2512. `skladacka.jpg` – Mudrlant skládá poslední dílek mapy světa – ✅ dodáno
+#### 2512. `skladacka.jpg` – Mudrlant skládá poslední dílek mapy světa – ✅ dodáno, zapojeno (karta Skládačka dne v úvodu Skládačky)
 
 Kam: úvod Skládačky (`puzzle.js`). Dlouhý stůl se skládačkou mapy světa, sova vpravo za stolem drží poslední dílek nad prázdným místem,
 vedle lupa a tyrkysový hrnek. Sova je menší a níž než u č. 2510 (čepice od 13 % výšky), pruh potřebuje `object-position` 35 %.
@@ -173,19 +175,19 @@ pomocník `medal(místo, třída)` v novém `medaile.js` (balík H).
 
 Společná část promptu (před `Subject`): `Cartoon sticker illustration: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it, readable even as a small 48 px button icon (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark.`
 
-#### 2513. `medaile-zlato.png` – zlatá medaile (1. místo) – ✅ dodáno
+#### 2513. `medaile-zlato.png` – zlatá medaile (1. místo) – ✅ dodáno, zapojeno (`medaile.js`, pořadí mimo `app.js`)
 
 ```text
 Subject: one single round shiny GOLD medal hanging from a short teal ribbon on top (the ribbon is a short V-shaped band folded at the top, only its lower part visible), front view, flat and perfectly symmetric, chunky and simple, with a thick raised rim. In the center of the medal one small simple embossed owl feather in a slightly darker gold. One bright simple highlight on the upper left of the medal. No number on the medal, no star, no laurel wreath, no engraving other than the feather. Must stay clearly readable as a tiny 20 px icon. Colors: warm shiny gold (light gold #efc55c with deeper gold #d69725 shading), teal ribbon, cream highlight. Square image, aspect ratio 1:1.
 ```
 
-#### 2514. `medaile-stribro.png` – stříbrná medaile (2. místo) – ✅ dodáno
+#### 2514. `medaile-stribro.png` – stříbrná medaile (2. místo) – ✅ dodáno, zapojeno (`medaile.js`, pořadí mimo `app.js`)
 
 ```text
 Subject: one single round shiny SILVER medal hanging from a short teal ribbon on top (the ribbon is a short V-shaped band folded at the top, only its lower part visible), front view, flat and perfectly symmetric, chunky and simple, with a thick raised rim. In the center of the medal one small simple embossed owl feather in a slightly darker silver grey. One bright simple highlight on the upper left of the medal. No number on the medal, no star, no laurel wreath, no engraving other than the feather. Must stay clearly readable as a tiny 20 px icon. Colors: cool shiny silver (very light grey with soft blue-grey shading), teal ribbon, white highlight. Square image, aspect ratio 1:1.
 ```
 
-#### 2515. `medaile-bronz.png` – bronzová medaile (3. místo) – ✅ dodáno
+#### 2515. `medaile-bronz.png` – bronzová medaile (3. místo) – ✅ dodáno, zapojeno (`medaile.js`, pořadí mimo `app.js`)
 
 ```text
 Subject: one single round shiny BRONZE medal hanging from a short teal ribbon on top (the ribbon is a short V-shaped band folded at the top, only its lower part visible), front view, flat and perfectly symmetric, chunky and simple, with a thick raised rim. In the center of the medal one small simple embossed owl feather in a slightly darker bronze. One bright simple highlight on the upper left of the medal. No number on the medal, no star, no laurel wreath, no engraving other than the feather. Must stay clearly readable as a tiny 20 px icon. Colors: warm shiny bronze (copper brown with warm orange-brown highlights and deeper brown shading), teal ribbon, pale peach highlight. Square image, aspect ratio 1:1.
@@ -196,7 +198,7 @@ Subject: one single round shiny BRONZE medal hanging from a short teal ribbon on
 Pózy podle šablony oddílu 10 (vínová jen na taláru a čepici, rekvizity v jiných barvách). Přiložit: `branding/sova-original.jpg`.
 Obě vyšly napoprvé, barvy obleku vyrobil `scripts/owl-robes.py` (obrys se přebarvuje s talárem jako u ostatních póz).
 
-#### 2516. `sova-bez-signalu.png` – sova s vytaženým kabelem a mráčkem – ✅ dodáno
+#### 2516. `sova-bez-signalu.png` – sova s vytaženým kabelem a mráčkem – ✅ dodáno, zapojeno (Seřaď to, Skládačka, Jednohubka)
 
 Kam: chyba spojení (místo ikony `wifi-off`) v `app.js`, Seřaď to, Skládačce, Jednohubce a Vahách. Sova drží tyrkysový kabel s mosaznou
 vidlicí a zkoumá ji, vedle hlavy malý šedý mráček.
@@ -205,7 +207,7 @@ vidlicí a zkoumá ji, vedle hlavy malý šedý mráček.
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl mascot as the character: keep its face, monocle with chain, white eyebrows and whiskers, golden-brown feathers and wine-red academic robe with cap exactly as they are; change only the pose and props described here. The wine-red color must appear only on the robe and cap: all props must be in other colors (no red, pink or wine-colored props). Subject: The owl mascot, shown from the cap down to the feet, holding up the loose end of a thick teal cable with an unplugged simple brass plug in one wing and looking at the plug with a curious, slightly puzzled expression, one eyebrow raised, the cable curling down in a loose loop beside it. A small soft light grey cloud floats next to the owl's head at the upper side, plain and calm (no rain, no lightning). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 2517. `sova-oprava.png` – sova opravuje klíčem dřevěné ozubené kolo – ✅ dodáno
+#### 2517. `sova-oprava.png` – sova opravuje klíčem dřevěné ozubené kolo – ✅ dodáno, zapojeno (Skládačka, Jednohubka)
 
 Kam: „Něco se pokazilo“ (místo ikony `search-x`) na stejných místech. Sova drží oběma křídly stříbrný klíč u dřevěného ozubeného kola
 s mosazným šroubem.

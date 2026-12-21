@@ -6,7 +6,7 @@ const A = require('../dnes-archiv.js');
 const TODAY = '2026-12-23';
 
 test('rozsah dnů: od začátku hry do včerejška, dnešek a budoucnost ne', () => {
-    assert.deepEqual(A.GAMES.map(g => [g.id, g.from]), [['daily', '2026-11-17'], ['chain', '2026-11-13'], ['sorting', '2026-11-26'], ['vahy', '2026-12-20'], ['puzzle', '2026-11-26']]);
+    assert.deepEqual(A.GAMES.map(g => [g.id, g.from]), [['daily', '2026-11-17'], ['chain', '2026-11-13'], ['sorting', '2026-11-26'], ['vahy', '2026-12-20'], ['puzzle', '2026-11-26'], ['hadej-co', '2026-12-20'], ['hadej-kde', '2026-12-20']]);
     assert.equal(A.open('chain', '2026-11-13', TODAY), true);
     assert.equal(A.open('chain', '2026-11-12', TODAY), false);
     assert.equal(A.open('daily', '2026-11-16', TODAY), false);
@@ -20,7 +20,9 @@ test('rozsah dnů: od začátku hry do včerejška, dnešek a budoucnost ne', ()
     assert.equal(A.open('sorting', '2026-13-01', TODAY), false);
     assert.equal(A.lastDay(TODAY), '2026-12-22');
     assert.deepEqual(A.gamesOn('2026-11-20', TODAY).map(g => g.id), ['daily', 'chain']);
-    assert.deepEqual(A.gamesOn('2026-12-21', TODAY).map(g => g.id), ['daily', 'chain', 'sorting', 'vahy', 'puzzle']);
+    assert.deepEqual(A.gamesOn('2026-12-21', TODAY).map(g => g.id), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde']);
+    assert.equal(A.open('hadej-kde', '2026-12-19', TODAY), false);
+    assert.equal(A.open('hadej-co', '2026-12-20', TODAY), true);
     assert.deepEqual(A.gamesOn('2026-12-21', TODAY, ['puzzle']).map(g => g.id), ['puzzle']);
     // Váhy dne den po spuštění ještě archiv nemají
     assert.equal(A.monthRange('2026-12-20', ['vahy']), null);
@@ -116,7 +118,8 @@ test('značky kalendáře: odehráno v ten den má přednost před archivem', ()
     state = A.finish(state, { id: 'daily', day: '2026-12-21', topic: 'zeme', base: 20, today: TODAY }).state;
     const local = (id, day) => id === 'chain' && day === '2026-12-21';
     assert.deepEqual(A.marks(state, '2026-12-21', TODAY, local), [
-        { id: 'daily', mark: 'archiv' }, { id: 'chain', mark: 'day' }, { id: 'sorting', mark: 'archiv' }, { id: 'vahy', mark: '' }, { id: 'puzzle', mark: '' }
+        { id: 'daily', mark: 'archiv' }, { id: 'chain', mark: 'day' }, { id: 'sorting', mark: 'archiv' }, { id: 'vahy', mark: '' }, { id: 'puzzle', mark: '' },
+        { id: 'hadej-co', mark: '' }, { id: 'hadej-kde', mark: '' }
     ]);
     assert.deepEqual(A.marks(state, '2026-12-21', TODAY, () => true, ['sorting']), [{ id: 'sorting', mark: 'day' }]);
     assert.deepEqual(A.marks(state, TODAY, TODAY, local), [], 'dnešek v archivu není');
