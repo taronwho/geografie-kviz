@@ -176,13 +176,14 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
             passed = (await tab.getAttribute('[data-mode-result]', 'data-midnight-pass')) === '1';
         }
         assert.ok(passed, 'výzva splněná');
-        assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je v hnízdě/);
+        // Od 21. 12. 2026 jde Novoroční vejce (želvička) rovnou do jejího domova, na písečnou pláž (oddíl 72)
+        assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je na písečné pláži/);
         // Snímek až po oslavách (vejce, úroveň), které se na chvíli ukážou přes výsledek
         if (SHOTS) { await tab.waitForTimeout(9000); await shot(tab, 'pulnoc-vysledek-390'); }
         const nest = await storage(tab, 'mudrlant.hnizdo');
         const eggs = Object.values(nest.c).filter(c => c.eg.s === 'novorocni');
         assert.equal(eggs.length, 1);
-        assert.equal(eggs[0].w, 'nest');
+        assert.equal(eggs[0].w, 'laguna');
         assert.equal(eggs[0].sp, 'zelvicka');
         assert.ok(nest.g['pulnoc|2026'], 'odměna pod klíčem Silvestra');
         // Druhé splnění: rekord, ale žádné další vejce
@@ -210,10 +211,12 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         await context.close();
     });
 
-    await t.test('želvička v hnízdě: vlastní obrázek, scéna se vejde', async () => {
+    await t.test('želvička na písečné pláži: vlastní obrázek, scéna se vejde', async () => {
         const day = '2027-01-02';
         let state = Nest.devEgg(Nest.emptyState('dev1'), day, { s: 'novorocni' }, 100).state;
-        state = Nest.devPhase(state, day, 3, 101).state;
+        // Novoroční vejce je od 21. 12. 2026 rovnou v domově želvičky (laguna, oddíl 72)
+        assert.equal(Object.values(state.c)[0].w, 'laguna');
+        state = Nest.devPhase(state, day, 3, 101, 'laguna').state;
         const { context, tab, problems } = await open({ time: `${day}T10:00:00+01:00`, seed: { 'mudrlant.hnizdo': state } });
         assert.equal(await tab.$('#midnight-card'), null, '2. 1. už karta není');
         await tab.click('#nest-row');

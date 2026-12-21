@@ -6,28 +6,42 @@ const A = require('../dnes-archiv.js');
 const TODAY = '2026-12-23';
 
 test('rozsah dnů: od začátku hry do včerejška, dnešek a budoucnost ne', () => {
-    assert.deepEqual(A.GAMES.map(g => [g.id, g.from]), [['daily', '2026-11-17'], ['chain', '2026-11-13'], ['sorting', '2026-11-26'], ['vahy', '2026-12-20'], ['puzzle', '2026-11-26'], ['hadej-co', '2026-12-20'], ['hadej-kde', '2026-12-20']]);
+    assert.deepEqual(A.GAMES.map(g => [g.id, g.from]), [['daily', '2026-11-17'], ['chain', '2026-11-13'], ['sorting', '2026-11-13'], ['vahy', '2026-11-13'], ['puzzle', '2026-11-13'], ['hadej-co', '2026-11-13'], ['hadej-kde', '2026-11-13'], ['mystery', '2026-11-17']]);
     assert.equal(A.open('chain', '2026-11-13', TODAY), true);
     assert.equal(A.open('chain', '2026-11-12', TODAY), false);
     assert.equal(A.open('daily', '2026-11-16', TODAY), false);
     assert.equal(A.open('daily', '2026-11-17', TODAY), true);
-    assert.equal(A.open('sorting', '2026-11-25', TODAY), false);
-    assert.equal(A.open('vahy', '2026-12-19', TODAY), false);
+    // Řazení, Skládačka, Váhy a obě hádanky vznikly později, ale den jde sestavit ze semínka i zpětně (přání hráče 21. 12. 2026)
+    assert.equal(A.open('sorting', '2026-11-12', TODAY), false);
+    assert.equal(A.open('sorting', '2026-11-25', TODAY), true);
+    assert.equal(A.open('vahy', '2026-12-19', TODAY), true);
+    assert.equal(A.open('hadej-co', '2026-11-13', TODAY), true);
+    assert.equal(A.open('hadej-kde', '2026-11-12', TODAY), false);
     assert.equal(A.open('vahy', '2026-12-22', TODAY), true);
     assert.equal(A.open('vahy', TODAY, TODAY), false, 'dnešek patří běžné hře');
     assert.equal(A.open('puzzle', '2026-12-24', TODAY), false);
     assert.equal(A.open('neznama', '2026-12-01', TODAY), false);
     assert.equal(A.open('sorting', '2026-13-01', TODAY), false);
     assert.equal(A.lastDay(TODAY), '2026-12-22');
-    assert.deepEqual(A.gamesOn('2026-11-20', TODAY).map(g => g.id), ['daily', 'chain']);
-    assert.deepEqual(A.gamesOn('2026-12-21', TODAY).map(g => g.id), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde']);
-    assert.equal(A.open('hadej-kde', '2026-12-19', TODAY), false);
+    assert.deepEqual(A.gamesOn('2026-11-20', TODAY).map(g => g.id), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
+    assert.deepEqual(A.gamesOn('2026-11-14', TODAY).map(g => g.id), ['chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde']);
+    assert.deepEqual(A.gamesOn('2026-12-21', TODAY).map(g => g.id), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
+    // Tajemná otázka: kolo dne jde sestavit znovu od 17. 11. 2026 (stabilní možnosti jako Dnešní otázky), dnešek ne
+    assert.equal(A.open('mystery', '2026-11-16', TODAY), false);
+    assert.equal(A.open('mystery', '2026-11-17', TODAY), true);
+    assert.equal(A.open('mystery', '2026-12-22', TODAY), true);
+    assert.equal(A.open('mystery', TODAY, TODAY), false);
+    assert.equal(A.game('mystery').short, 'Záhada');
+    assert.deepEqual(A.monthRange(TODAY, ['mystery']), { from: '2026-11', to: '2026-12' });
+    assert.equal(A.open('hadej-kde', '2026-12-19', TODAY), true);
     assert.equal(A.open('hadej-co', '2026-12-20', TODAY), true);
     assert.deepEqual(A.gamesOn('2026-12-21', TODAY, ['puzzle']).map(g => g.id), ['puzzle']);
-    // Váhy dne den po spuštění ještě archiv nemají
-    assert.equal(A.monthRange('2026-12-20', ['vahy']), null);
+    // Den, kdy archiv začíná, ještě archiv nemá (jen dnešní hra)
+    assert.equal(A.monthRange('2026-11-13', ['vahy']), null);
+    assert.deepEqual(A.monthRange('2026-12-20', ['vahy']), { from: '2026-11', to: '2026-12' });
     assert.deepEqual(A.monthRange(TODAY), { from: '2026-11', to: '2026-12' });
-    assert.equal(A.defaultDay('2026-12-20', ['vahy']), '');
+    assert.equal(A.defaultDay('2026-11-13', ['vahy']), '');
+    assert.equal(A.defaultDay('2026-12-20', ['vahy']), '2026-12-19');
     assert.equal(A.defaultDay(TODAY), '2026-12-22');
 });
 
@@ -85,7 +99,7 @@ test('XP za archiv: půlka základu, nejvýš 5 her s XP za den, opakování a h
     assert.equal(out.xp, 20);
     assert.equal(A.xpLeft(out.state, '2026-12-24'), 4);
     // Mimo rozsah hry se nic nezapíše
-    out = A.finish(state, { id: 'vahy', day: '2026-12-10', base: 20, today: TODAY });
+    out = A.finish(state, { id: 'vahy', day: '2026-11-10', base: 20, today: TODAY });
     assert.equal(out.reason, 'none');
     assert.equal(out.state, state);
     assert.equal(A.half(1), 1);
@@ -119,8 +133,24 @@ test('značky kalendáře: odehráno v ten den má přednost před archivem', ()
     const local = (id, day) => id === 'chain' && day === '2026-12-21';
     assert.deepEqual(A.marks(state, '2026-12-21', TODAY, local), [
         { id: 'daily', mark: 'archiv' }, { id: 'chain', mark: 'day' }, { id: 'sorting', mark: 'archiv' }, { id: 'vahy', mark: '' }, { id: 'puzzle', mark: '' },
-        { id: 'hadej-co', mark: '' }, { id: 'hadej-kde', mark: '' }
+        { id: 'hadej-co', mark: '' }, { id: 'hadej-kde', mark: '' }, { id: 'mystery', mark: '' }
     ]);
     assert.deepEqual(A.marks(state, '2026-12-21', TODAY, () => true, ['sorting']), [{ id: 'sorting', mark: 'day' }]);
     assert.deepEqual(A.marks(state, TODAY, TODAY, local), [], 'dnešek v archivu není');
+});
+
+test('Tajemná otázka v archivu: půlka základu běžné hry (10 + 2 × body), nevyřešeno bez XP, záznam přežije čtení', () => {
+    // Vyřešeno se 3. nápovědou bez špatného tipu: 8 bodů, v běžné hře 26 XP, z archivu 13
+    let out = A.finish(A.parse(null), { id: 'mystery', day: '2026-12-01', base: 26, today: TODAY, note: 'Vyřešeno s 3 nápovědami · 8 bodů', ok: true });
+    assert.deepEqual([out.reason, out.xp], ['xp', 13]);
+    assert.deepEqual(A.entry(out.state, 'mystery', '2026-12-01'), { at: TODAY, xp: 13, note: 'Vyřešeno s 3 nápovědami · 8 bodů', ok: true });
+    assert.deepEqual(A.parse(JSON.parse(JSON.stringify(out.state))), out.state, 'záznam Tajemné otázky se při čtení neztratí');
+    // Den hraný v ten den (záznam v mudrlant.mystery): bez XP
+    out = A.finish(out.state, { id: 'mystery', day: '2026-12-02', base: 30, today: TODAY, before: true });
+    assert.equal(out.reason, 'before');
+    // Nevyřešeno: zapíše se, bez XP, do stropu se nepočítá
+    const failed = A.finish(A.parse(null), { id: 'mystery', day: '2026-12-03', base: 0, today: TODAY, note: 'Nevyřešeno' });
+    assert.deepEqual([failed.reason, failed.xp, A.xpLeft(failed.state, TODAY)], ['zero', 0, 5]);
+    assert.equal(A.finish(A.parse(null), { id: 'mystery', day: '2026-11-16', base: 30, today: TODAY }).reason, 'none', 'před 17. 11. archiv Tajemné otázky není');
+    assert.deepEqual(A.marks(out.state, '2026-12-01', TODAY, () => false, ['mystery']), [{ id: 'mystery', mark: 'archiv' }]);
 });

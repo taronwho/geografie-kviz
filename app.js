@@ -3289,7 +3289,7 @@
         if (weekendCtl && weekendCtl.isScreen(screen)) return weekendCtl.place();
         if (screen === 'mode' && modeGame) return modePlace(modeGame);
         if (screen === 'snack' && snackCtl) return snackCtl.place();
-        if (screen === 'mystery') return { icon: 'telescope', art: 'sova-dalekohled', text: 'Tajemná otázka', topic: null };
+        if (screen === 'mystery') return { icon: 'telescope', art: 'sova-dalekohled', text: mysteryView && mysteryView.archive ? mysteryView.archive.label : 'Tajemná otázka', topic: null };
         if ((screen === 'boss' || screen === 'boss-done') && Boss) return { icon: 'swords', art: Boss.artFor(Boss.bossForWeek(Boss.weekOf()).id, 1), text: 'Boss týdne', topic: null };
         if (screen === 'conquest') return { icon: 'swords', art: 'dobyvani', text: 'Dobývání', topic: null };
         if (screen === 'chain' && chainCtl) return { ...chainCtl.place(), topic: null };
@@ -13462,7 +13462,9 @@
     // po dořešení (a za minulé dny) ukáže, kolik hráčů otázku uhodlo, nejrychlejší vyřešení, průměr nápověd a výsledky přátel.
     // Starší databáze bez funkcí: hraje se jen v zařízení, bez výsledků ostatních.
     const Mystery = window.MudrlantMystery || null;
-    let mysteryView = null; // obrazovka: { day, past, stats, friends, notice } – stats/friends null = načítá se, false = nedostupné
+    // obrazovka: { day, past, stats, friends, notice, archive } – stats/friends null = načítá se, false = nedostupné; archive = hra z Archivu
+    // denních her: { label, data, play, shown, entry, near, xp, note, painted } (play = den hraný v archivu, jinak výsledek dne z mudrlant.mystery)
+    let mysteryView = null;
     let mysteryTimer = 0;
     let mysteryBusy = false;
     const mysteryRanked = () => Boolean(Mystery && Social && Auth && Auth.isConfigured() && signedUser());
@@ -13476,26 +13478,28 @@
         const ctx = ctxAsOf(await loadTopic(topicId), day);
         return { ctx, item: Mystery.pickItem(day, topicId, ctx.items) };
     };
+    // Otázka dne bez zápisu do zařízení: uložená na serveru (zamrzlé denní módy, schéma 33) má přednost, jinak se sestaví ze semínka dne
+    // a dat, jak vypadala ten den. claim = sestavenou uložit na server, platí ta, kterou server uložil první (archiv neukládá nic)
+    const composeMysteryRound = async (day, { claim = true } = {}) => {
+        const seed = Mystery.seedFor(day);
+        const frozen = (await frozenQuestions([seed]))[seed];
+        const stored = frozen && TOPIC_BY_ID[frozen.topic] ? upgradeRoundData(frozen) : null;
+        if (stored) {
+            const ctx = await loadTopic(stored.topic);
+            return { data: stored, ctx, item: ctx.byId.get(stored.id) || { q: stored.id, n: stored.name } };
+        }
+        const { ctx, item } = await mysteryPick(day);
+        if (!item) throw new Error('Tajemná otázka nemá položku');
+        const built = await createRoundData(item, ctx, createSeededRandom(seed), { plain: true, year: Number(day.slice(0, 4)), stableChoices: day >= DAILY_STABLE_FROM, day });
+        const data = claim ? (await settleSnapshot(seed, built)).data : built;
+        return { data, ctx, item: data.id !== item.q ? ctx.byId.get(data.id) || { q: data.id, n: data.name } : item };
+    };
     // Otázka dne (zakrytý popis, fakta, fotka, obrazová nápověda, možnosti a přijímané odpovědi); jednou sestavená se pamatuje.
     // Otázka uložená na serveru (zamrzlé denní módy, schéma 33) má přednost; sestavená se uloží a platí ta, kterou server uložil první.
     const mysteryRoundFor = async (day) => {
         const state = loadMystery();
         if (state.rounds[day]) return state.rounds[day];
-        const seed = Mystery.seedFor(day);
-        const frozen = (await frozenQuestions([seed]))[seed];
-        let data = frozen && TOPIC_BY_ID[frozen.topic] ? upgradeRoundData(frozen) : null;
-        let ctx = null;
-        let item = null;
-        if (data) {
-            ctx = await loadTopic(data.topic);
-            item = ctx.byId.get(data.id) || { q: data.id, n: data.name };
-        } else {
-            ({ ctx, item } = await mysteryPick(day));
-            if (!item) throw new Error('Tajemná otázka nemá položku');
-            const built = await createRoundData(item, ctx, createSeededRandom(Mystery.seedFor(day)), { plain: true, year: Number(day.slice(0, 4)), stableChoices: day >= DAILY_STABLE_FROM, day });
-            data = (await settleSnapshot(seed, built)).data;
-            if (data.id !== item.q) item = ctx.byId.get(data.id) || { q: data.id, n: data.name };
-        }
+        const { data, ctx, item } = await composeMysteryRound(day);
         const fresh = loadMystery();
         fresh.rounds[day] = data;
         if (!fresh.days[day] && day === mysteryToday()) fresh.days[day] = Mystery.newEntry({ topic: ctx.topic.id, q: item.q, name: item.n });
@@ -13506,6 +13510,8 @@
     // Odpověď je pro hráče ještě tajná (zdroj fotky neprozradí autora ani název souboru): dnešní, nevyřešená
     const mysteryHidden = () => {
         if (!Mystery || !mysteryView || mysteryView.past) return false;
+        // Den hraný v archivu: tajná, dokud kolo neskončí
+        if (mysteryView.archive) return !Mystery.archiveDone(mysteryView.archive);
         const entry = loadMystery().days[mysteryView.day];
         return !entry || !entry.solved;
     };
@@ -13625,8 +13631,7 @@
     // MudrlantMystery.FILL_FROM, i rozehraný 30. 11. 2026): doplní hodiny, kterým by jinak nápověda chyběla. Jen v paměti, uložená otázka
     // dne zůstává, jak byla
     const mysteryExtras = new Map(); // den → { names, extra }
-    const prepareMysteryExtras = async (day) => {
-        const data = loadMystery().rounds[day];
+    const prepareMysteryExtras = async (day, data = loadMystery().rounds[day]) => {
         if (!data || mysteryExtras.has(day)) return;
         const riddle = data.riddle || {};
         const wantsNames = Boolean(Mystery.relatedNames) && day >= Mystery.SHOWN_NAMES_FROM && !(Array.isArray(riddle.names) && riddle.names.length);
@@ -13674,29 +13679,41 @@
         if (!Mystery || !mysteryView) return;
         const view = mysteryView;
         const state = loadMystery();
-        const stored = state.rounds[view.day];
+        // Hra z archivu: otázka jen v paměti (archive.data), den hraný v archivu má i záznam tipů jen v paměti (archive.entry)
+        const archive = view.archive || null;
+        const playing = Boolean(archive && archive.play);
+        const stored = archive ? archive.data : state.rounds[view.day];
         if (!stored) return;
         const more = mysteryExtras.get(view.day) || {};
         const data = (more.names && more.names.length) || more.extra ? { ...stored, ...(more.names && more.names.length ? { shownNames: more.names } : {}), ...(more.extra ? { extra: more.extra } : {}) } : stored;
         const now = Date.now();
-        const entry = state.days[view.day] || Mystery.newEntry({ name: data.name });
+        const entry = playing ? archive.entry : state.days[view.day] || Mystery.newEntry({ name: data.name });
         const status = Mystery.statusOf(entry);
-        const shown = view.past ? Mystery.CLUES : Mystery.cluesAt(now);
+        const done = playing && Mystery.archiveDone(archive);
+        const shown = playing ? archive.shown : view.past ? Mystery.CLUES : Mystery.cluesAt(now);
         const keep = screen === 'mystery' ? appContent.scrollTop : 0;
         screen = 'mystery';
         closePlaceInfo();
         const topic = TOPIC_BY_ID[data.topic];
+        // Výsledek dne v archivu: otázka sestavená znovu (zamrzlá na serveru, nebo ze semínka dne) musí být ta, kterou hráč ten den viděl,
+        // jinak se nápovědy neukážou (odpověď, tipy a popis jsou ze záznamu dne)
+        const same = !archive || playing || !entry.q || entry.q === data.id;
         // Stejné nápovědy pro výpis i dokreslení obrazových nápověd (záložní nápovědy berou v úvahu i název tématu)
-        const clues = Mystery.buildClues(data, { topicTitle: topic ? topic.title : '', day: view.day });
+        const clues = same ? Mystery.buildClues(data, { topicTitle: topic ? topic.title : '', day: view.day }) : [];
         appContent.innerHTML = Mystery.screenHtml({
-            day: view.day, past: view.past, shown, next: view.past ? null : Mystery.nextClue(now),
-            clues, entry, name: entry.name || data.name, info: { topic: data.topic, id: data.id },
-            canGuess: !view.past && (status === 'new' || status === 'open'), finished: view.past || status === 'solved',
+            day: view.day, past: view.past, shown, next: view.past || archive ? null : Mystery.nextClue(now),
+            clues, entry, name: entry.name || data.name, info: same ? { topic: data.topic, id: data.id } : { topic: entry.topic, id: entry.q },
+            canGuess: playing ? !done : !view.past && (status === 'new' || status === 'open'), finished: view.past || status === 'solved' || done,
             guest: !mysteryRanked(), canLogin: Boolean(Auth && Auth.isConfigured() && Social) && !signedUser(),
-            stats: view.stats, friends: view.friends, notice: view.notice,
-            xp: entry.xp && !view.past ? { total: entry.xp, parts: [{ label: 'za Tajemnou otázku dne', xp: entry.xp }] } : null,
+            stats: view.stats, friends: view.friends, notice: view.notice, statsOld: !Mystery.statsOpen(view.day, mysteryToday()),
+            xp: playing ? archive.xp : entry.xp && !view.past ? { total: entry.xp, parts: [{ label: 'za Tajemnou otázku dne', xp: entry.xp }] } : null,
+            xpNote: playing ? archive.note : '',
+            archive: archive ? { play: playing } : null, settled: Boolean(archive && archive.painted),
+            // Odkaz Minulé dny (archiv jen Tajemné otázky) na dnešní i včerejší záhadě, jakmile má Tajemná otázka aspoň jeden minulý den
+            pastLink: !archive && Boolean(archiveApi && archiveApi.has('mystery')),
             placeholder: data.question.placeholder, pointsNow: Mystery.pointsFor(shown, Mystery.wrongTips(entry))
         }, mysteryHelpers());
+        if (archive) archive.painted = true;
         renderIcons(appContent);
         // Adresa fotky (název souboru bývá názvem místa) v atributu ani ve stylu nezůstane: rozmazaná fotka je také blob (photo-blob.js)
         appContent.querySelectorAll('[data-mystery-photo="blur"]').forEach(element => {
@@ -13713,9 +13730,9 @@
         });
         appContent.scrollTo(0, keep);
         updateControlsUI();
-        // Další nápověda se odkryje sama, když hráč zůstane na obrazovce
+        // Další nápověda se odkryje sama, když hráč zůstane na obrazovce (v archivu tlačítkem)
         clearTimeout(mysteryTimer);
-        if (!view.past && shown < Mystery.CLUES && status !== 'solved') {
+        if (!view.past && !archive && shown < Mystery.CLUES && status !== 'solved') {
             const wait = Math.max(1000, Mystery.clueTime(view.day, shown + 1) - now + 500);
             if (wait < 2 ** 31 - 1) mysteryTimer = setTimeout(() => { if (screen === 'mystery' && mysteryView === view) { view.notice = ''; markMysterySeen(view.day); renderMystery(); } }, wait);
         }
@@ -13726,14 +13743,15 @@
         const shown = Mystery.cluesAt(Date.now());
         if (entry && day === Mystery.pragueDay(Date.now()) && entry.seen < shown) { entry.seen = shown; saveMystery(state); }
     };
-    // Statistiky a přátelé (po dořešení nebo za minulý den)
+    // Statistiky a přátelé (po dořešení nebo za minulý den); server je dává jen za posledních 30 dní (Mystery.STATS_DAYS)
     const loadMysteryStats = async () => {
         const view = mysteryView;
-        if (!view || !mysteryRanked()) return;
-        const entry = loadMystery().days[view.day];
+        if (!view || !mysteryRanked() || !Mystery.statsOpen(view.day, mysteryToday())) return;
+        const playing = Boolean(view.archive && view.archive.play);
+        const entry = playing ? view.archive.entry : loadMystery().days[view.day];
         const status = Mystery.statusOf(entry);
         if (!view.past && status !== 'solved' && status !== 'failed') return;
-        await within(mysterySync, 8000);
+        if (!playing) await within(mysterySync, 8000);
         const [stats, friends] = await Promise.all([Social.mysteryStats(view.day).catch(() => false), Social.mysteryFriends(view.day).catch(() => false)]);
         if (mysteryView !== view) return;
         view.stats = stats === null ? false : stats;
@@ -13751,7 +13769,7 @@
             mysteryView = { day, past: Boolean(reveal), stats: null, friends: null, notice: '' };
             screen = 'mystery';
             closePlaceInfo();
-            appContent.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">${uiArt(Mystery.ART, 'h-24 w-24')}<p class="text-sm font-bold text-slate-600 dark:text-slate-300">Načítám tajemnou otázku…</p></div>`;
+            appContent.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">${uiArt(Mystery.ART, 'h-24 w-24')}<p class="text-sm font-bold text-slate-600 dark:text-slate-300">Načítám tajemnou otázku</p></div>`;
             updateControlsUI();
             try { await mysteryRoundFor(day); if (!reveal) await upgradeMysteryStory(day); await prepareMysteryExtras(day); } catch (error) {
                 console.error(error);
@@ -13778,10 +13796,39 @@
             mysteryBusy = false;
         }
     };
-    // Tip: psaný (stejné porovnání jako psaná odpověď: diakritika, překlepy, přijímané názvy) nebo výběr z možností v poslední nápovědě
+    // Posouzení tipu: psaný (stejné porovnání jako psaná odpověď: diakritika, překlepy, přijímané názvy) nebo výběr z možností v poslední
+    // nápovědě (jen když je vidět, shown = počet odkrytých nápověd). Vrátí { label, correct, near } (near = skoro správně, tip se nepočítá),
+    // nebo null (není co posoudit). nearUsed = kolikrát už dnes (v archivu v tomto kole) zaznělo „velmi blízko“
+    const judgeMysteryTip = (data, { text = '', choice = null, shown, nearUsed = 0 }) => {
+        if (choice !== null) {
+            const option = shown >= Mystery.CLUES ? data.question.choices[choice] : null;
+            return option ? { label: option.label, correct: Boolean(option.correct), near: false } : null;
+        }
+        if (!text) return null;
+        // Přesně název jiné položky tématu (Slovinsko u Slovenska) není překlep, ale jiná odpověď
+        const ctx = loadedTopics.get(data.topic);
+        const item = ctx && ctx.byId.get(data.id);
+        let correct = checkAnswer(text, data.question, typedScope(ctx, item));
+        if (correct && item) {
+            const otherId = findAnswerItem(text, item, ctx.items);
+            const other = otherId && ctx.byId.get(otherId);
+            const exactlyOwn = data.question.accepted.some(accepted => normalizeAnswer(accepted) === normalizeAnswer(text));
+            if (other && !exactlyOwn && normalizeAnswer(other.n) === normalizeAnswer(text)) correct = false;
+        }
+        // Skoro správně („Sfinga“ u Sfinx): tip se nepočítá a hra upozorní na chybu (nejvýš Mystery.NEAR_MISSES× za den).
+        // Přesně název jiné položky (Slovinsko u Slovenska) je jiná odpověď a upozornění nedostane.
+        const otherExact = !correct && item && (() => { const otherId = findAnswerItem(text, item, ctx.items); const other = otherId && ctx.byId.get(otherId); return Boolean(other && normalizeAnswer(other.n) === normalizeAnswer(text)); })();
+        const near = !correct && !otherExact && nearUsed < Mystery.NEAR_MISSES && isNearMiss(text, data.question);
+        return { label: text, correct, near };
+    };
+    const mysteryNearNotice = (text) => `„${text}“ je velmi blízko, ale něco tam nesedí. Zkontroluj pravopis – tenhle tip se nepočítá.`;
+    const mysteryRepeatNotice = (label) => `„${label}“ už jsi zkoušel(a). Zkus něco jiného.`;
+    const mysteryWrongNotice = (label, left, over) => `„${label}“ to není. ${left ? (left === 1 ? 'Zbývá poslední tip.' : `${Mystery.leftWord(left).replace(/^z/, 'Z')}.`) : over}`;
+    // Tip na dnešní otázku
     const submitMysteryTip = async ({ text = '', choice = null }) => {
         const view = mysteryView;
         if (!Mystery || !view || view.past || screen !== 'mystery') return;
+        if (view.archive) { submitArchiveMysteryTip({ text, choice }); return; }
         const state = loadMystery();
         const data = state.rounds[view.day];
         const entry = state.days[view.day];
@@ -13790,39 +13837,19 @@
         if (view.day !== mysteryToday()) { showToast('Tahle tajemná otázka už skončila. Dnes je nová.'); openMystery(); return; }
         const now = Date.now();
         const shown = Mystery.cluesAt(now);
-        let label = text;
-        let correct;
-        if (choice !== null) {
-            const option = shown >= Mystery.CLUES ? data.question.choices[choice] : null;
-            if (!option) return;
-            label = option.label;
-            correct = Boolean(option.correct);
-        } else {
-            if (!text) return;
-            // Přesně název jiné položky tématu (Slovinsko u Slovenska) není překlep, ale jiná odpověď
-            const ctx = loadedTopics.get(data.topic);
-            const item = ctx && ctx.byId.get(data.id);
-            correct = checkAnswer(text, data.question, typedScope(ctx, item));
-            if (correct && item) {
-                const otherId = findAnswerItem(text, item, ctx.items);
-                const other = otherId && ctx.byId.get(otherId);
-                const exactlyOwn = data.question.accepted.some(accepted => normalizeAnswer(accepted) === normalizeAnswer(text));
-                if (other && !exactlyOwn && normalizeAnswer(other.n) === normalizeAnswer(text)) correct = false;
-            }
-            // Skoro správně („Sfinga“ u Sfinx): tip se nepočítá a hra upozorní na chybu (nejvýš Mystery.NEAR_MISSES× za den).
-            // Přesně název jiné položky (Slovinsko u Slovenska) je jiná odpověď a upozornění nedostane.
-            const otherExact = !correct && item && (() => { const otherId = findAnswerItem(text, item, ctx.items); const other = otherId && ctx.byId.get(otherId); return Boolean(other && normalizeAnswer(other.n) === normalizeAnswer(text)); })();
-            if (!correct && !otherExact && (entry.near || 0) < Mystery.NEAR_MISSES && isNearMiss(text, data.question)) {
-                state.days[view.day] = { ...entry, near: (entry.near || 0) + 1 };
-                saveMystery(state);
-                view.notice = `„${text}“ je velmi blízko, ale něco tam nesedí. Zkontroluj pravopis – tenhle tip se nepočítá.`;
-                renderMystery();
-                return;
-            }
+        const judged = judgeMysteryTip(data, { text, choice, shown, nearUsed: entry.near || 0 });
+        if (!judged) return;
+        const { label, correct } = judged;
+        if (judged.near) {
+            state.days[view.day] = { ...entry, near: (entry.near || 0) + 1 };
+            saveMystery(state);
+            view.notice = mysteryNearNotice(text);
+            renderMystery();
+            return;
         }
         // Stejný špatný tip podruhé se nepočítá
         if (!correct && entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) {
-            view.notice = `„${label}“ už jsi zkoušel(a). Zkus něco jiného.`;
+            view.notice = mysteryRepeatNotice(label);
             renderMystery();
             return;
         }
@@ -13830,13 +13857,90 @@
         saveMystery(state);
         const after = state.days[view.day];
         const left = Mystery.tipsLeft(after);
-        view.notice = correct ? '' : left ? `„${label}“ to není. ${left === 1 ? 'Zbývá poslední tip.' : `${Mystery.leftWord(left).replace(/^z/, 'Z')}.`}` : `„${label}“ to není. Tipy na dnešek došly, odpověď se dozvíš zítra.`;
+        view.notice = correct ? '' : mysteryWrongNotice(label, left, 'Tipy na dnešek došly, odpověď se dozvíš zítra.');
         if (Sound) Sound.play(correct ? 'correct' : 'wrong');
         if (!correct && Sound) Sound.vibrate('wrong');
         if (correct) awardMysteryXp(view.day);
         renderMystery();
         if (mysteryRanked()) syncMystery(view.day);
         if (correct || !left) loadMysteryStats();
+    };
+
+    // --- Tajemná otázka v Archivu denních her (dnes-archiv.js, docs/sovicka/73-tajemna-otazka-archiv.md) ---
+    // Den, který hráč v ten den hrál nebo otevřel (záznam v mudrlant.mystery, 40 dní), ukáže výsledek jako včerejší záhada. Ostatní dny
+    // od 17. 11. 2026 se hrají: nápovědy tlačítkem Další nápověda, 3 tipy a body jako v běžné hře. Na server nic nejde (mystery_guess,
+    // uložení otázky, pořadí), nepočítá se série, Hnízdo, odznaky ani cíle týdne: XP jen přes archiv (archiveFinish: půlka základu
+    // 10 + 2 × body, nejvýš 5 her s XP za den), výsledek do mudrlant.archiv. Otázka a rozehrané kolo jsou jen v paměti.
+    const mysteryArchiveRounds = new Map(); // den → otázka sestavená pro archiv
+    const mysteryArchiveRound = async (day) => {
+        const kept = loadMystery().rounds[day];
+        if (kept) return kept;
+        if (!mysteryArchiveRounds.has(day)) mysteryArchiveRounds.set(day, (await composeMysteryRound(day, { claim: false })).data);
+        return mysteryArchiveRounds.get(day);
+    };
+    const openMysteryArchive = async (day) => {
+        if (!Mystery || !archiveApi || mysteryBusy || !DnesArchiv.open('mystery', day, getDayKey())) return;
+        mysteryBusy = true;
+        try {
+            const played = Boolean(loadMystery().days[day]);
+            const view = { day, past: played, stats: null, friends: null, notice: '', archive: { label: archiveApi.label(day), data: null, play: !played, ...Mystery.archiveRound(), xp: null, note: '', painted: false } };
+            mysteryView = view;
+            screen = 'mystery';
+            closePlaceInfo();
+            appContent.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">${uiArt(Mystery.ART, 'h-24 w-24')}<p class="text-sm font-bold text-slate-600 dark:text-slate-300">Načítám tajemnou otázku</p></div>`;
+            updateControlsUI();
+            try {
+                const data = await mysteryArchiveRound(day);
+                // Téma kvůli porovnání psaných tipů s položkami tématu (jako u dnešní otázky)
+                await loadTopic(data.topic).catch(() => null);
+                await prepareMysteryExtras(day, data);
+                view.archive.data = data;
+                if (!played) view.archive.entry = Mystery.newEntry({ topic: data.topic, q: data.id, name: data.name });
+            } catch (error) {
+                console.error(error);
+                if (screen === 'mystery' && mysteryView === view) { showToast('Tajemnou otázku se teď nepodařilo načíst.'); renderHome(); if (archiveCtl) archiveCtl.back(day); }
+                return;
+            }
+            if (screen !== 'mystery' || mysteryView !== view) return;
+            renderMystery();
+            // Výsledek včerejška v archivu: štítek Záhada na úvodu zmizí stejně jako po otevření ze záložky Dnes
+            if (played) { seenMysteryReveal(day); loadMysteryStats(); }
+        } finally {
+            mysteryBusy = false;
+        }
+    };
+    const nextArchiveMysteryClue = () => {
+        const view = mysteryView;
+        if (!Mystery || !view || !view.archive || !view.archive.play || !view.archive.data || screen !== 'mystery') return;
+        Object.assign(view.archive, Mystery.archiveClue(view.archive));
+        view.notice = '';
+        // Nová nápověda je nahoře v seznamu, hned pod tlačítkem (obrazovka zůstane, kde je)
+        renderMystery();
+    };
+    const submitArchiveMysteryTip = ({ text = '', choice = null }) => {
+        const view = mysteryView;
+        const play = view.archive;
+        if (!play.play || !play.data || Mystery.archiveDone(play)) return;
+        const judged = judgeMysteryTip(play.data, { text, choice, shown: play.shown, nearUsed: play.near });
+        if (!judged) return;
+        const { label, correct } = judged;
+        if (judged.near) { play.near += 1; view.notice = mysteryNearNotice(text); renderMystery(); return; }
+        if (!correct && play.entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) { view.notice = mysteryRepeatNotice(label); renderMystery(); return; }
+        Object.assign(play, Mystery.archiveTip(play, { text: label, correct, at: Date.now() }));
+        const left = Mystery.tipsLeft(play.entry);
+        view.notice = correct ? '' : mysteryWrongNotice(label, left, 'Tipy došly, odpověď je nahoře.');
+        if (Sound) Sound.play(correct ? 'correct' : 'wrong');
+        if (!correct && Sound) Sound.vibrate('wrong');
+        const over = Mystery.archiveDone(play);
+        if (over) {
+            // Konec kola: odpověď a všechny nápovědy, XP z archivu (bez Hnízda, odznaků a cílů), výsledek do mudrlant.archiv
+            play.shown = Mystery.CLUES;
+            const xp = archiveFinish('mystery', view.day, { base: Mystery.archiveBase(play.entry), note: Mystery.archiveNote(play.entry), ok: play.entry.solved });
+            play.xp = xp.total ? xp : null;
+            play.note = xp.note;
+        }
+        renderMystery();
+        if (over) loadMysteryStats();
     };
     const mysteryShareEntry = () => {
         if (!mysteryView) return null;
@@ -14859,18 +14963,22 @@
         const raw = fetched && fetched.description ? fetched.description : item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '';
         return { text: Chain.subjectText(raw, source, later), image: image || null };
     };
-    // --- Archiv denních her (dnes-archiv.js, přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne a Skládačky dne ---
+    // --- Archiv denních her (dnes-archiv.js, přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne, Skládačky dne,
+    // obou her Hádej a Tajemné otázky (openMysteryArchive) ---
     // Hra z archivu dá půlku základních XP hry (bez série a bonusů), nejvýš 5 her s XP za den; den odehraný v ten den nebo už v archivu
     // nic. Série, Hnízdo, odznaky, cíle týdne, statistiky dne ani pořadí na serveru se za archiv nepočítají (jen XP do postupu).
-    // Odehráno v ten den podle místní historie hry (statistiky Dnešních otázek, mudrlant.chain, mudrlant.sorting, mudrlant.vahy, mudrlant.skladacka)
+    // Odehráno v ten den podle místní historie hry (statistiky Dnešních otázek, mudrlant.chain, mudrlant.sorting, mudrlant.vahy, mudrlant.skladacka,
+    // u Tajemné otázky záznam dne v mudrlant.mystery: hráno nebo aspoň otevřeno, 40 dní)
     const ARCHIVE_DAILY_KEYS = { sorting: 'mudrlant.sorting', vahy: 'mudrlant.vahy', puzzle: 'mudrlant.skladacka', 'hadej-co': 'mudrlant.hadej-co', 'hadej-kde': 'mudrlant.hadej-kde' };
     const archivePlayed = () => {
         const stats = loadStats();
         const chainDays = (readJson('mudrlant.chain') || {}).days || {};
+        const mysteryDays = Mystery ? loadMystery().days : {};
         const daily = Object.fromEntries(Object.entries(ARCHIVE_DAILY_KEYS).map(([id, key]) => [id, (readJson(key) || {}).daily || {}]));
         return (id, day, topic = '') => {
             if (id === 'daily') return topic ? Boolean((stats.daily[topic] || {})[day]) : TOPICS.some(entry => (stats.daily[entry.id] || {})[day]);
             if (id === 'chain') return Boolean(chainDays && typeof chainDays === 'object' && chainDays[day]);
+            if (id === 'mystery') return Boolean(mysteryDays[day]);
             const days = daily[id];
             return Boolean(days && typeof days === 'object' && days[day]);
         };
@@ -15028,7 +15136,7 @@
             dialogBackButton: (extra) => dialogBackButton(extra), getDayKey: () => getDayKey(), readJson, played: () => archivePlayed(),
             art: (id, cls) => (id === 'daily' ? uiArt('dnes', cls) : id === 'chain' ? uiArt(CHAIN_ART, cls) : id === 'sorting' ? uiArt(SORTING_ART, cls)
                 : id === 'vahy' ? uiArt(VAHY_ART, cls) : id === 'hadej-co' ? uiArt(HADEJ_CO_ART, cls) : id === 'hadej-kde' ? uiArt(HADEJ_KDE_ART, cls)
-                    : puzzleCtl ? puzzleCtl.homeTile().art(cls) : ''),
+                    : id === 'mystery' ? uiArt(Mystery ? Mystery.ART : 'sova-dalekohled', cls) : puzzleCtl ? puzzleCtl.homeTile().art(cls) : ''),
             topics: () => TOPICS.map(topic => ({ id: topic.id, title: topic.title, short: topic.shortTitle || topic.title, icon: (cls) => topicIcon(topic, cls, `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5') })),
             dailyResult: (topic, day) => (loadStats().daily[topic] || {})[day] || null,
             start: (id, day, topic) => {
@@ -15040,6 +15148,7 @@
                 else if (id === 'hadej-co' && hadejCoCtl) hadejCoCtl.startArchive(day);
                 else if (id === 'hadej-kde' && hadejKdeCtl) hadejKdeCtl.startArchive(day);
                 else if (id === 'puzzle' && puzzleCtl && puzzleCtl.startArchive) puzzleCtl.startArchive(day);
+                else if (id === 'mystery') openMysteryArchive(day);
             }
         });
     }
@@ -17192,6 +17301,7 @@
         'mystery-dismiss': () => dismissMysteryReveal(),
         'mystery-home': () => renderHome(),
         'mystery-choice': (button) => submitMysteryTip({ choice: Number(button.dataset.index) }),
+        'mystery-archiv-clue': () => nextArchiveMysteryClue(),
         'mystery-share': () => shareMystery(),
         'mystery-share-image': () => shareMysteryImage(),
         'mystery-login': () => { if (Auth) startLogin(); },
@@ -17449,6 +17559,11 @@
             else { renderHome(); if (archived && archiveCtl) archiveCtl.openTopics(archived); }
         } else if (screen === 'challenge-done') {
             challengeHome();
+        } else if (screen === 'mystery' && mysteryView && mysteryView.archive) {
+            // Tajemná otázka z archivu: Zpět do okna archivu s tím dnem
+            const day = mysteryView.day;
+            renderHome();
+            if (archiveCtl) archiveCtl.back(day);
         } else if (screen === 'quiz' || screen === 'quiz-done' || screen === 'vikend' || screen === 'vikend-done' || screen === 'mystery') {
             renderHome();
         } else if (screen === 'conquest') {

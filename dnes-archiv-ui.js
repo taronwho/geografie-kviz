@@ -14,6 +14,7 @@
     const TITLE = 'Archiv denních her';
     const WEEK = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
     const DOT = { day: 'bg-emerald-500', archiv: 'bg-sky-500', '': 'bg-slate-300 dark:bg-slate-600' };
+    const DOT_COLS = { 5: 'grid-cols-3', 6: 'grid-cols-3', 7: 'grid-cols-4', 8: 'grid-cols-4' };
     const STATUS = { day: 'Hráno v ten den', archiv: 'V archivu', '': 'Hrát' };
     const TONE = { day: 'text-emerald-700 dark:text-emerald-300', archiv: 'text-sky-700 dark:text-sky-300', '': 'text-slate-500 dark:text-slate-400' };
     const NAV = 'flex h-9 w-9 short:h-8 short:w-8 shrink-0 items-center justify-center rounded-xl bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/70 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70';
@@ -45,8 +46,10 @@
             const done = marks.filter(entry => entry.mark).length;
             const size = only ? 'h-1.5 w-1.5' : 'h-1 w-1';
             const dots = marks.map(entry => `<span class="${size} rounded-full ${DOT[entry.mark]}"></span>`).join('');
+            // Víc než čtyři hry: tečky ve dvou řádcích, aby se vešly do úzké dlaždice (osm her by na 360 px přetekly)
+            const dotRow = marks.length > 4 ? `grid ${DOT_COLS[marks.length] || 'grid-cols-4'} gap-0.5` : 'flex gap-0.5';
             const label = `${cap(A.longDay(day))}: ${only ? (done ? STATUS[marks[0].mark] : 'nehráno') : `hotovo ${done} z ${marks.length} her`}`;
-            return `<button type="button" data-archiv-day="${day}" aria-pressed="${selected}" aria-label="${esc(label)}" class="flex h-10 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-black leading-none transition-transform active:scale-95 short:h-8 short:gap-0.5 ${selected ? 'btn-3d bg-brand-700 text-white' : 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70'}"><span>${number}</span><span class="flex gap-0.5" aria-hidden="true">${dots}</span></button>`;
+            return `<button type="button" data-archiv-day="${day}" aria-pressed="${selected}" aria-label="${esc(label)}" class="flex h-10 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-black leading-none transition-transform active:scale-95 short:h-8 short:gap-0.5 ${selected ? 'btn-3d bg-brand-700 text-white' : 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70'}"><span>${number}</span><span class="${dotRow}" aria-hidden="true">${dots}</span></button>`;
         };
         const tileHtml = (entry, day, st, played) => {
             const g = A.game(entry.id);
