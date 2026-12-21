@@ -34,7 +34,7 @@
     // Liga vínová (původní), mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá;
     // nižší ligové balíčky (Nest.packView look): za Platinu stříbrný, za Diamant tyrkysový
     const PACK_ART = 'icons/hnizdo/balicek-obal.webp';
-    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant'];
+    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant', 'cisty'];
     const tint = (kind) => `hn-pack-tint-${TINTS.includes(kind) ? kind : 'liga'}`;
     const packArt = () => `<img src="${PACK_ART}" alt="" draggable="false" decoding="async"><span class="hn-pack-paint"></span>`;
     // Malý obal (ikonka na cedulce v Hnízdě, v oslavě, v okně Mistrovství a Ligových sezón): jen obrázek bez roztržení

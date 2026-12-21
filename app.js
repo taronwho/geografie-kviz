@@ -212,7 +212,9 @@
     // 88 = Archiv denních her a jména tvorů podle druhu.
     // 89 = 4 noví legendární tvorové (ohnivá salamandra, kokatrice, wyverna, amfisbaena).
     // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
-    const REQUIRED_SCHEMA = 91;
+    // 91 = Speciální domovy tvorů v Hnízdě.
+    // 92 = Čistý den (clean_days, claim_clean_day, clean_days_list) a odznaky Čistý měsíc.
+    const REQUIRED_SCHEMA = 92;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3842,6 +3844,7 @@
     let giftsPending = false; // upozornění na dárek otevřené dřív, než je známá verze schématu (openNestFromPush)
     let minigameRankCtl = null; // pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js), založí se před nimi
     let archiveCtl = null; // okno Archiv denních her (dnes-archiv-ui.js), založí se za minihrami dne
+    let cistyCtl = null; // Čistý den (cisty-den-ui.js): čip a panel na Dnes, oslava, kalendář; založí se u archivu
     const chainSnapshotSeed = (day) => `mudrlant-retezovka-${day}`;
     const chainHomeTile = () => (chainCtl ? chainCtl.homeTile() : '');
     const bossHomeTile = () => (Boss ? bossTileHtml() : '');
@@ -4029,7 +4032,9 @@
         soutez: () => DNES_SOUTEZ.map(get => get()).filter(Boolean), hry: () => DNES_HRY.map(get => get()).filter(Boolean),
         rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null),
         // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
-        get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args)
+        get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
+        // Čistý den (cisty-den-ui.js): čip se třemi ikonkami u Všech her, panel Čistý den a věta, co do něj chybí
+        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null)
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
 
@@ -4116,6 +4121,8 @@
         renderIcons(wrap);
         fitHome();
         watchRecentEnd();
+        // Čistý den: oslava jednou za den a razítka ze serveru (cisty-den-ui.js)
+        if (cistyCtl && navTab === 'dnes' && screen === 'home') cistyCtl.afterPaint();
     };
     // Překreslí obsah zobrazené záložky na místě (doplněná data: Kvíz dne, turnaj, přátelé, cíle…), bez náběhové animace; posun seznamu zůstane
     const paintTab = (tab = navTab) => {
@@ -5446,7 +5453,9 @@
             // Boss týdne: poražení bossové pro emblémy boss-<id> (boss.js)
             bosses: Boss ? Boss.emblemsOf(Boss.parseState(readJson(Boss.KEY))) : {},
             // Řetězovka dne: dohrané dny a celé řetězy bez Záchrany z historie v zařízení (chain.js badgeCounts)
-            chain: Chain ? Chain.badgeCounts(Chain.parseState(readJson(Chain.KEY))) : null
+            chain: Chain ? Chain.badgeCounts(Chain.parseState(readJson(Chain.KEY))) : null,
+            // Čistý den: celé čisté měsíce pro odznaky Čistý měsíc (cisty-den.js fullMonths)
+            clean: cistyCtl ? cistyCtl.badgeContext() : null
         };
     };
     // Získané odznaky podle počítadel; vrátí názvy nově získaných (a uloží je s dnešním dnem)
@@ -5492,6 +5501,8 @@
     const celebrationCalm = () => {
         // Otevřené okno (třeba rozpis otázek po výzvě, nebo Nastavení, kde hráč obléká Mudrlanta) má přednost: oslavy počkají, až se zavře
         if (document.getElementById('dialog-overlay') || document.getElementById('settings-overlay')) return false;
+        // Oslava Čistého dne (cisty-den-anim.js) má celou obrazovku: ostatní oslavy počkají, až se zavře
+        if (typeof CistyDenAnim !== 'undefined' && CistyDenAnim && CistyDenAnim.isOpen && CistyDenAnim.isOpen()) return false;
         if (screen === 'snack') return !snackCtl || snackCtl.calm();
         if (mode === 'blitz' || mode === 'survival' || mode === 'midnight') return !modeGame || modeGame.phase === 'result' || screen !== 'mode';
         // Boss týdne: během souboje ne, na úvodu a výsledku ano
@@ -15222,6 +15233,50 @@
         });
     }
 
+    // Čistý den (cisty-den-ui.js, docs/sovicka/77-cisty-den.md): všechny hry dne, péče v Hnízdě a žádné čekající upozornění. Upozornění =
+    // čipy odměn na Dnes (Truhla, Dárek, Zlatá truhla, Sezóna, Kronika, Včerejší záhada; Záchrana série ne, ta je volba), čekající věci
+    // u Soupeřů (tečka na liště: zápas turnaje, rozehraná výzva, pozvánky, Dobývání na tahu, žádosti o přátelství), žárovka u sovy
+    // (zajímavost dne, tip, pozvánka do turnaje už ukázaná) a neotevřené balíčky karet v Hnízdě
+    const CLEAN_SCHEMA = 92;
+    const cleanAlerts = () => {
+        let n = 0;
+        try { n += dnesRewards().filter(item => item && item.id !== 'streak-rescue-row').length; } catch (error) { /* bez odměn */ }
+        try { n += waitingRows().length; } catch (error) { /* bez Soupeřů */ }
+        try { if ((Boolean(dailyFact) && !factRead()) || (tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip())) n += 1; } catch (error) { /* bez žárovky */ }
+        try { n += nestCtl && nestCtl.packCount ? nestCtl.packCount() : 0; } catch (error) { /* bez Hnízda */ }
+        return n;
+    };
+    const cleanBadges = () => {
+        const progress = loadProgress();
+        const titles = grantBadges(progress);
+        if (!titles.length) return;
+        saveProgress(progress);
+        const level = levelProgress(progress.xp).level;
+        announce(level, level, titles);
+        applyLook();
+        updateControlsUI();
+        syncProgress();
+    };
+    if (window.CistyDenUi && window.CistyDen) {
+        cistyCtl = window.CistyDenUi.create({
+            escapeHtml, uiArt, renderIcons, readJson, writeJson, getDayKey: () => getDayKey(),
+            showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args), dialogBackButton: (extra) => dialogBackButton(extra),
+            userId: () => { const user = signedUser(); return user ? user.id : ''; },
+            serverOn: () => Boolean(Social && Social.cleanDayClaim && signedUser() && typeof schemaHave === 'number' && schemaHave >= CLEAN_SCHEMA),
+            claim: (day) => Social.cleanDayClaim(day), list: (from, to) => Social.cleanDaysList(from, to),
+            alerts: cleanAlerts,
+            nestCleanDays: (rows) => (nestCtl && nestCtl.cleanDays ? nestCtl.cleanDays(rows) : null),
+            grantPack: (id) => (nestCtl && nestCtl.grantPack ? nestCtl.grantPack({ kind: 'liga', id }) : null),
+            celebratePack: (pack) => celebratePack(pack),
+            nestState: () => (Nest ? Nest.parse(readJson(Nest.KEY)) : null), Nest,
+            calm: () => mainShown() && navTab === 'dnes' && celebrationCalm() && !celebrating && !document.getElementById('celebration'),
+            showCelebration: (...args) => showCelebration(...args),
+            repaint: () => paintTab('dnes'),
+            badges: cleanBadges,
+            reduced: () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        });
+    }
+
     // Okno Archiv denních her (dnes-archiv-ui.js): kalendář, dlaždice her dne a témata Dnešních otázek; hru spustí ovladač hry s dnem
     if (DnesArchiv && window.MudrlantDnesArchivUi) {
         const CHAIN_ART = (Chain && Chain.ART && Chain.ART.tile) || 'sova-retez';
@@ -17393,6 +17448,7 @@
         // Záložka Dnes (dnes-ui.js): okno Všechny hry dne a okno Co dnes čeká (čip +N na banneru)
         'dnes-all': () => { if (dnesCtl) dnesCtl.openAll(); },
         'dnes-odmeny': () => { if (dnesCtl) dnesCtl.openRewards(); },
+        'cisty-kalendar': () => { if (cistyCtl) cistyCtl.openCalendar(); },
         'mystery-dismiss': () => dismissMysteryReveal(),
         'mystery-home': () => renderHome(),
         'mystery-choice': (button) => submitMysteryTip({ choice: Number(button.dataset.index) }),
