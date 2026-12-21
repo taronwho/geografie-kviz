@@ -1116,15 +1116,16 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.waitForSelector('#dialog-overlay [data-nest-dev]');
             // Vrátit můj postup v Nastavení vrátí Hnízdo. Po zavření panelu může přijít čekající okno (novinka o stěhování
             // do domova, karta za dospělost): zavřít
+            const closePending = async () => {
+                for (let i = 0; i < 3 && await tab.waitForSelector('#dialog-overlay', { timeout: 2500 }).catch(() => null); i++) await closeDialog(tab);
+            };
             await closeDialog(tab);
-            for (let i = 0; i < 3 && await tab.waitForSelector('#dialog-overlay', { timeout: 2500 }).catch(() => null); i++) {
-                await closeDialog(tab);
-                await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
-            }
-            // Zpět z domova (dráček je v Dračí sluji) vede nejdřív do hnízda v dubu, odtud domů
+            await closePending();
+            // Zpět z domova (dráček je v Dračí sluji) vede nejdřív do hnízda v dubu (tam může čekat okno Nová karta), odtud domů
             if (!(await tab.$('#app-content [data-nest-screen="nest"]'))) {
                 await tab.click('#btn-home');
                 await tab.waitForSelector('#app-content [data-nest-screen="nest"]');
+                await closePending();
             }
             await tab.click('#btn-home');
             await nav.waitForHome(tab);
