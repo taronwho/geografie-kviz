@@ -51,6 +51,15 @@ test('sloučení přes bonus-sync: zkušební Hnízdo v zařízení nepřimích�
     assert.equal(out.doc.hnizdo.g['dev|mxak18ze'], undefined);
 });
 
+test('poznané položky: vymyšlené ze zkoušky (dev0, dev1…) do účtu nejdou a z účtu zmizí, skutečné zůstanou', () => {
+    const remote = { v: 1, learned: { zemepis: ['cz-praha', 'dev0', 'dev319'], film: ['dev5'] } };
+    const out = Sync.sync({ local: { learned: { zemepis: ['cz-brno', 'dev7'] } }, remote, user: 'u1', today: D0 });
+    assert.deepEqual([...out.doc.learned.zemepis].sort(), ['cz-brno', 'cz-praha']);
+    assert.equal(out.doc.learned.film, undefined, 'téma jen se zkušebními položkami zmizí celé');
+    assert.ok(!out.local.learned.zemepis.some(id => /^dev\d+$/.test(id)), 'ani zpátky do zařízení');
+    assert.ok(out.local.learned.zemepis.includes('cz-praha'));
+});
+
 test('obnova v účtu (rs): novější obnova vyhraje celá, stejná obnova se slučuje jako dřív', () => {
     const real = fresh();
     const { st } = trialOf(real);
