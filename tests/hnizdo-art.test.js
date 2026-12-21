@@ -21,6 +21,12 @@ const WINKS = SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-mr
 const MOUTHS = [1, 2, 3, 4, 5].map(n => `hnizdo-naga-${n}-pusa`);
 // Přední okraj ptačího hnízda ve Vánočním krmítku (výřez pozadí průhledný nad horní hranou sena, scripts/hnizdo-art.py front)
 const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
+// Speciální domovy tvorů (docs/OBRAZKY.md oddíl 87): zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg, pozadí domov-<domov>-<doba>
+// (1080 × 1912 jako ostatní pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez pozadí průhledný nad hranou pelíšku)
+const DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
+    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok'];
+const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domov-${d}-${tod}`));
+const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
 // Tvorové bez křídel (axolotl, robot, raptor, ptakopysk, želvička; nest.js wingArt) snímek nemají, protřepou se kódem v každé fázi.
 const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings === false);
@@ -102,7 +108,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
-    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 37 druhů s vlastními obrázky (15 sov, ledňáček, tukan a plameňák, chameleon a ještěrka, 17 super vzácných tvorů včetně
     // Vánočního hýlka a Novoroční želvičky), bez křídel 9 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív
     // Novoroční želvička před dodáním obrázků) by tu chyběl a hra by kreslila ten zástupný. Druh s ready: false (jako tukan a plameňák
@@ -112,7 +118,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'jesterka', 'kivi', 'krtnik', 'naga', 'ptakopysk', 'raptor', 'robot', 'salamandra', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
@@ -295,7 +301,9 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 30 MiB: od 20. 12. 2026 28 nových vzácných vajec (oddíly 79 a 80, vždy vejce, skořápka, vzor a scéna, asi 1,9 MiB), celkem asi 28,6 MiB.
     // 34 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara; +2,8 MiB, celkem asi 31,4 MiB).
     // 36 MiB: od 20. 12. 2026 i pro 4 nové legendární tvory (salamandra, kokatrice, wyverna, amfisbaena).
-    assert.ok(total < 36 * 1024 * 1024, `celkem ${total} B`);
+    // 46 MiB: od 21. 12. 2026 speciální domovy tvorů (oddíl 87): 22 domovů po třech pozadích 1080 × 1912 a třech předních vrstvách
+    // (asi 11,6 MiB), celkem asi 44,2 MiB. Hráč stahuje jen domov svého tvora (tři pozadí asi po 200 kB), při instalaci se nic neukládá.
+    assert.ok(total < 46 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
@@ -440,6 +448,45 @@ test('Vánoční krmítko: přední okraj hnízda je vrstva z obrázku (výřez 
     // Žádná eliptická maska přes pozadí (hranice musí kopírovat seno)
     const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
     assert.doesNotMatch(css.match(/\.hn-front-krm \{[^}]*\}/)[0], /mask/);
+});
+
+// Speciální domovy (docs/OBRAZKY.md oddíl 87): každý domov má tři denní doby se stejnou kompozicí ze zdrojů v branding/hnizdo/domovy,
+// pozadí jako ostatní (1080 × 1912, bez průhlednosti, do 260 kB) a přední vrstvu přesně ve výřezu domov_box() ze scripts/hnizdo-art.py
+// (hra ji klade na x0, y0 v pixelech pozadí: x0 = nejmenší x hrany, y0 = nejmenší y hrany − přechod − zvlnění − 2, x1 = největší x,
+// y1 = DOMOV_BOTTOM, jinak nejnižší bod hrany, nejmíň 1260)
+test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrstva ve výřezu podle hrany pelíšku', () => {
+    const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8');
+    const list = script.match(/^DOMOVY = \[([^\]]+)\]/m)[1].match(/'([a-z]+)'/g).map(x => x.slice(1, -1));
+    assert.deepEqual(list, DOMOVY, 'seznam domovů v testu odpovídá scripts/hnizdo-art.py');
+    const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo', 'domovy')).sort();
+    assert.deepEqual(sources, DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `${d}-${tod}.jpg`)).sort(), 'zdroje domovů');
+    const block = script.slice(script.indexOf('DOMOV_EDGE = {'), script.indexOf('\n}\n', script.indexOf('DOMOV_EDGE = {')));
+    const wobble = Object.fromEntries([...script.match(/^DOMOV_WOBBLE = \{[^}]+\}/m)[0].matchAll(/'([a-z]+)': (\d+)/g)].map(m => [m[1], Number(m[2])]));
+    const bottoms = Object.fromEntries([...script.match(/^DOMOV_BOTTOM = \{[^}]*\}/m)[0].matchAll(/'([a-z]+)': (\d+)/g)].map(m => [m[1], Number(m[2])]));
+    const edges = Object.fromEntries([...block.matchAll(/'([a-z]+)': \(([\d.]+), \[([^\]]+)\]\)/g)].map(m => [m[1], { feather: Number(m[2]), pts: [...m[3].matchAll(/\((\d+), (\d+)\)/g)].map(p => [Number(p[1]), Number(p[2])]) }]));
+    assert.deepEqual(Object.keys(edges).sort(), [...DOMOVY].sort(), 'každý domov má hranu přední vrstvy');
+    for (const domov of DOMOVY) {
+        const { feather, pts } = edges[domov];
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        for (let i = 1; i < xs.length; i++) assert.ok(xs[i] > xs[i - 1], `${domov}: hrana zleva doprava`);
+        // Pelíšek je uprostřed: hrana kryje střed šířky a pod nohama tvora (y 1147) nejde hlouběji než o 100 px
+        assert.ok(xs[0] < 540 && xs[xs.length - 1] > 540, `${domov}: hrana přes střed`);
+        assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1170, `${domov}: vršek hrany ${Math.min(...ys)}`);
+        const box = [Math.trunc(Math.min(...xs)), Math.trunc(Math.min(...ys) - feather - (wobble[domov] || 0) - 2), Math.ceil(Math.max(...xs)), bottoms[domov] || Math.max(1260, Math.max(...ys))];
+        for (const tod of ['den', 'soumrak', 'noc']) {
+            const bg = webp(`domov-${domov}-${tod}`);
+            assert.deepEqual(bg.size, [1080, 1912], `domov-${domov}-${tod}: ${bg.size}`);
+            assert.ok(!bg.alpha, `domov-${domov}-${tod}: bez průhlednosti`);
+            assert.ok(bg.bytes <= 260000, `domov-${domov}-${tod}: ${bg.bytes} B`);
+            const front = webp(`domov-${domov}-${tod}-predek`);
+            assert.deepEqual(front.size, [box[2] - box[0], box[3] - box[1]], `domov-${domov}-${tod}-predek: ${front.size}, výřez ${box}`);
+            assert.ok(front.alpha, `domov-${domov}-${tod}-predek: průhlednost`);
+            assert.ok(front.bytes < 60000, `domov-${domov}-${tod}-predek: ${front.bytes} B`);
+        }
+    }
+    // Obrázky Hnízda se ukládají až při použití, ne při instalaci
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    assert.doesNotMatch(sw, /hnizdo\/domov-/, 'domovy nejsou v předběžné mezipaměti sw.js');
 });
 
 // Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, scripts/hnizdo-art.py SPARKLERS): statické paprsky a jiskry jsou z těla, výrazů,

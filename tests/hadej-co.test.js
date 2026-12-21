@@ -48,7 +48,7 @@ test('spolehlivost: každá věc má povinné otázky a na každou nabízenou ot
         const kindQs = def.qs.filter(id => id in item.a);
         assert.ok(kindQs.length >= Co.MIN_KIND_QUESTIONS, `${item.n}: žádná otázka druhu`);
         for (const id of Object.keys(item.a)) {
-            assert.ok(Co.GENERAL.includes(id) || def.qs.includes(id), `${item.n}: otázka ${id} nepatří k druhu ${item.kind}`);
+            assert.ok(Co.GENERAL_ALL.includes(id) || def.qs.includes(id) || def.qs2.includes(id), `${item.n}: otázka ${id} nepatří k druhu ${item.kind}`);
             const text = Co.answerText(item, id);
             assert.ok(text && !/undefined|null|NaN/.test(text), `${item.n}: ${id} → ${text}`);
             assert.ok(!text.includes('…') && !text.includes('...') && !text.includes(';'), `${item.n}: ${text}`);
