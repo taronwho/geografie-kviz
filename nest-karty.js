@@ -46,12 +46,16 @@
     // vzhled (look) dává vlastní barvu obalu, název, podtitul a šance. Za Mistra zůstává Vínový balíček (PACK_ODDS, aspoň jeden vzácný).
     const LEAGUE_PACKS = {
         platina: { name: 'Stříbrný balíček', from: 'Za Platinu v ligové sezóně', odds: [['bezne', 0.8], ['vzacne', 0.18], ['super', 0.02]], min: 'bezne' },
-        diamant: { name: 'Tyrkysový balíček', from: 'Za Diamant v ligové sezóně', odds: [['bezne', 0.7], ['vzacne', 0.26], ['super', 0.04]], min: 'vzacne' }
+        diamant: { name: 'Tyrkysový balíček', from: 'Za Diamant v ligové sezóně', odds: [['bezne', 0.7], ['vzacne', 0.26], ['super', 0.04]], min: 'vzacne' },
+        // Čistý den (docs/sovicka/76-cisty-den.md): za 7 čistých dnů v řadě, šance jako Stříbrný za Platinu; klíč liga|cisty-RRRR-MM-DD
+        cisty: { name: 'Blankytný balíček', from: 'Za 7 čistých dnů v řadě', odds: [['bezne', 0.8], ['vzacne', 0.18], ['super', 0.02]], min: 'bezne' }
     };
     const LEAGUE_PACK_ID = /^\d{4}-(0[1-9]|1[0-2])-(platina|diamant)$/;
-    // Vzhled balíčku podle klíče: platina, diamant, jinak druh (liga, mistr…)
+    const CLEAN_PACK_ID = /^cisty-\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+    // Vzhled balíčku podle klíče: platina, diamant, cisty (Čistý den), jinak druh (liga, mistr…)
     const packLook = (key) => {
         const [kind, id = ''] = String(key).split('|');
+        if (kind === 'liga' && CLEAN_PACK_ID.test(id)) return 'cisty';
         const m = kind === 'liga' ? LEAGUE_PACK_ID.exec(id) : null;
         return m ? m[2] : kind;
     };

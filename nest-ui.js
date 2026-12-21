@@ -584,32 +584,38 @@
         }
 
         // ----- Řádek na záložce Dnes -----
-        // { art, title, text, cta, hot, label } nebo null (hráč ještě nemá hnízdo a nabídka nečeká)
+        // { art, title, text, cta, hot, label } nebo null (hráč ještě nemá hnízdo a nabídka nečeká). Pro Čistý den (cisty-den.js) navíc
+        // care = { done, total } (péče dne) a clean = tvorové dnes nic nepotřebují (péče hotová, bez nemoci, žádné vejce se nelíhne;
+        // bez tvora, s hlídáním babičkou sovou a s dospělým tvorem splněno)
         const home = () => {
+            const row = homeRow();
+            return row ? { ...row, clean: row.clean !== undefined ? row.clean : Boolean(row.done) } : row;
+        };
+        const homeRow = () => {
             try {
                 const state = current();
                 const view = Nest.homeView(state, today(), deps.playDays ? deps.playDays() : 0);
                 if (!view) return null;
-                if (view.kind === 'offer') return { art: (cls) => img(`${ART}/mudrlant-vejce.webp`, `${cls} object-contain`), title: 'Mudrlant něco našel', text: 'Vejce v lese. Postaráš se o něj?', cta: 'Ukázat', hot: true, offer: true };
+                if (view.kind === 'offer') return { art: (cls) => img(`${ART}/mudrlant-vejce.webp`, `${cls} object-contain`), title: 'Mudrlant něco našel', text: 'Vejce v lese. Postaráš se o něj?', cta: 'Ukázat', hot: true, offer: true, clean: true };
                 // Oddíl 25: tvorové i v dalších hnízdech (lípa, skála): všichni na jednom řádku, společný seznam péče
                 if (view.others && view.others.length) return multiRow(view, state);
                 const k = view.krmitko;
                 // Tvor ve Vánočním krmítku: co dnes potřebuje (seznam péče hnízda a krmítka se sčítá)
                 const leftOf = (x) => (x ? x.list.total - x.list.done : 0);
                 if (view.kind === 'empty' && k) {
-                    if (view.sit) return { art: (cls) => thumb(k.c, cls, 'zavrene'), title: `Krmítko · ${k.name}`, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít', place: 'krmitko' };
+                    if (view.sit) return { art: (cls) => thumb(k.c, cls, 'zavrene'), title: `Krmítko · ${k.name}`, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít', place: 'krmitko', clean: true };
                     if (k.hatchReady) return { art: (cls) => thumb(k.c, cls), title: 'Vánoční krmítko', text: 'Vejce se líhne!', cta: 'Otevřít', hot: true, place: 'krmitko' };
                     const kLeft = leftOf(k);
-                    return { art: (cls) => thumb(k.c, cls, k.mood.expr || 'base'), title: `Krmítko · ${k.name}`, text: `${kLeft ? `Co dnes potřebuje ${k.list.done}/${k.list.total}` : k.adult ? 'Nic nepotřebuje' : 'Na dnes hotovo'} · Hnízdo je prázdné`, cta: kLeft ? 'Pečovat' : 'Otevřít', done: !kLeft && !k.sick.length, hot: Boolean(kLeft) && k.sick.length > 0, place: 'krmitko' };
+                    return { art: (cls) => thumb(k.c, cls, k.mood.expr || 'base'), title: `Krmítko · ${k.name}`, text: `${kLeft ? `Co dnes potřebuje ${k.list.done}/${k.list.total}` : k.adult ? 'Nic nepotřebuje' : 'Na dnes hotovo'} · Hnízdo je prázdné`, cta: kLeft ? 'Pečovat' : 'Otevřít', done: !kLeft && !k.sick.length, hot: Boolean(kLeft) && k.sick.length > 0, place: 'krmitko', care: { done: k.list.done, total: k.list.total } };
                 }
-                if (view.kind === 'empty') return { art: (cls) => img(`${ART}/ikona-hnizdo.webp`, `${cls} object-contain`), title: 'Hnízdo', text: 'Hnízdo je prázdné · Vložit vejce', cta: 'Vložit', empty: true };
+                if (view.kind === 'empty') return { art: (cls) => img(`${ART}/ikona-hnizdo.webp`, `${cls} object-contain`), title: 'Hnízdo', text: 'Hnízdo je prázdné · Vložit vejce', cta: 'Vložit', empty: true, clean: true };
                 const v = view.view;
                 const c = v.c;
                 if (k) {
                     // Hnízdo i Vánoční krmítko: oba obrázky (krmítko menší v rohu), jeden společný seznam péče
                     const art = (cls) => `<span class="relative inline-block ${cls}">${thumb(c, 'absolute inset-0 h-full w-full', view.sit ? 'zavrene' : 'base')}<span class="absolute -bottom-1 -right-1.5 h-[62%] w-[62%]">${thumb(k.c, 'absolute inset-0 h-full w-full', view.sit ? 'zavrene' : 'base')}</span></span>`;
                     const title = `Hnízdo · ${v.name} a ${k.name}`;
-                    if (view.sit) return { art, title, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít' };
+                    if (view.sit) return { art, title, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít', clean: true };
                     if (v.hatchReady || k.hatchReady) return { art, title, text: 'Vejce se líhne!', cta: 'Otevřít', hot: true, place: v.hatchReady ? 'nest' : 'krmitko' };
                     const nLeft = leftOf(v);
                     const kLeft = leftOf(k);
@@ -618,14 +624,14 @@
                     const sick = v.sick.length > 0 || k.sick.length > 0;
                     const where = nLeft && kLeft ? 'hnízdo i krmítko' : kLeft ? `krmítko: ${k.mood.text.toLowerCase()}` : nLeft ? v.mood.text : 'hnízdo i krmítko';
                     const status = nLeft + kLeft ? `Co dnes potřebuje ${done}/${total}` : total ? 'Na dnes hotovo' : 'Nic nepotřebují';
-                    return { art, title, text: `${status} · ${where}`, cta: nLeft + kLeft ? 'Pečovat' : 'Otevřít', done: !(nLeft + kLeft) && !sick, hot: Boolean(nLeft + kLeft) && sick, place: !nLeft && kLeft ? 'krmitko' : 'nest' };
+                    return { art, title, text: `${status} · ${where}`, cta: nLeft + kLeft ? 'Pečovat' : 'Otevřít', done: !(nLeft + kLeft) && !sick, hot: Boolean(nLeft + kLeft) && sick, place: !nLeft && kLeft ? 'krmitko' : 'nest', care: { done, total } };
                 }
-                if (view.sit) return { art: (cls) => thumb(c, cls, 'zavrene'), title: `Hnízdo · ${v.name}`, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít' };
+                if (view.sit) return { art: (cls) => thumb(c, cls, 'zavrene'), title: `Hnízdo · ${v.name}`, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít', clean: true };
                 if (v.adult) return { art: (cls) => thumb(c, cls), title: `Hnízdo · ${v.name}`, text: `${adultWord(c)} · nic nepotřebuje`, cta: 'Otevřít', done: true };
                 if (v.hatchReady) return { art: (cls) => thumb(c, cls), title: 'Hnízdo', text: 'Vejce se líhne!', cta: 'Otevřít', hot: true };
                 const left = v.list.total - v.list.done;
                 const status = left ? `Co dnes potřebuje ${v.list.done}/${v.list.total}` : 'Na dnes hotovo';
-                return { art: (cls) => thumb(c, cls, v.mood.expr || 'base'), title: `Hnízdo · ${v.name}`, text: `${status} · ${v.mood.text}`, cta: left ? 'Pečovat' : 'Otevřít', done: !left && !v.sick.length, hot: Boolean(left) && v.sick.length > 0 };
+                return { art: (cls) => thumb(c, cls, v.mood.expr || 'base'), title: `Hnízdo · ${v.name}`, text: `${status} · ${v.mood.text}`, cta: left ? 'Pečovat' : 'Otevřít', done: !left && !v.sick.length, hot: Boolean(left) && v.sick.length > 0, care: { done: v.list.done, total: v.list.total } };
             } catch (error) { return null; }
         };
 
@@ -643,7 +649,7 @@
             const named = names.length > 2 ? `${names[0]} a ${more(names.length - 1)}` : names.join(' a ');
             const title = `Hnízda · ${named.charAt(0).toUpperCase()}${named.slice(1)}`;
             const placesText = (places) => (places.length > 3 ? `${places.slice(0, 2).join(', ')} a ${more(places.length - 2)}` : places.join(', '));
-            if (view.sit) return { art, title, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít', place: list[0].place };
+            if (view.sit) return { art, title, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít', place: list[0].place, clean: true };
             const ready = list.find(h => h.view.hatchReady);
             if (ready) return { art, title, text: 'Vejce se líhne!', cta: 'Otevřít', hot: true, place: ready.place };
             const total = list.reduce((n, h) => n + h.view.list.total, 0);
@@ -656,7 +662,7 @@
             const where = left.length ? placesText(left.map(h => short(h.place))) : view.empty.length ? `prázdné hnízdo: ${placesText(view.empty.map(short))}` : '';
             return {
                 art, title, text: where ? `${status} · ${where}` : status, cta: left.length ? 'Pečovat' : view.empty.length ? 'Vložit' : 'Otevřít',
-                done: !left.length && !sick, hot: left.length > 0 && sick, place: grown ? grown.place : left.length ? left[0].place : view.empty.length ? view.empty[0] : list[0].place
+                done: !left.length && !sick, hot: left.length > 0 && sick, care: { done, total }, place: grown ? grown.place : left.length ? left[0].place : view.empty.length ? view.empty[0] : list[0].place
             };
         };
 
@@ -1995,6 +2001,19 @@
                 return r;
             } catch (error) { return null; }
         };
+        // Čistý den (docs/sovicka/76-cisty-den.md, nest-cisty.js): peříčka za čisté dny ze serveru do Hnízda (odměna cisty|RRRR-MM-DD);
+        // null = Hnízdo ještě nezačalo (odměna počká), jinak { got: [{ day, f }] }
+        const cleanDays = (rows) => {
+            try {
+                const state = load();
+                if (!Nest.started(state)) return null;
+                const r = Nest.reconcileCleanDays(state, rows);
+                if (!r.changed) return r;
+                save(r.state);
+                if (isHome(view) && root() && !busy) render();
+                return r;
+            } catch (error) { return null; }
+        };
         // Volná peříčka na sázku (null = Hnízdo ještě nezačalo)
         const freeFeathers = () => { try { const state = load(); return Nest.started(state) ? Nest.balance(state).feathers : null; } catch (error) { return null; } };
         // Nenápadný čip u Režimů na záložce Hrát: hráč, který vejce odmítl, si ho může vzít později (true = ukázat)
@@ -2004,7 +2023,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };
