@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { sparql, values, cached, inBatches, id, parsePoint } from './lib/wikidata.mjs';
 import { continentOfPoint, continentByName, europeOfLands, TWO_CONTINENTS, AMBIGUOUS_STATES } from './lib/hadej-misto.mjs';
 import { buildKde } from './lib/hadej-kde-data.mjs';
+import { extendCo } from './lib/hadej-co-v2.mjs';
 
 const require = createRequire(import.meta.url);
 const Co = require('../hadej-co.js');
@@ -496,7 +497,9 @@ rows.sort((x, y) => x[0].localeCompare(y[0]));
 const order = Object.fromEntries(Object.entries(Co.KINDS).map(([kind, def]) => [kind, [...Co.GENERAL, ...def.qs]]));
 const packed = rows.map(([q, n, kind, tier, a, photo]) => [q, n, kind, tier, order[kind].map(qid => (qid in a ? a[qid] : null)), ...(photo ? [photo] : [])]);
 const today = new Date().toISOString().slice(0, 10);
-writeFileSync(new URL('../data/hadej-co.json', import.meta.url), JSON.stringify({ generated: today, qs: order, items: packed }));
+// Otázky od 22. 12. 2026 (hadej-co.js GENERAL2, KINDS[druh].qs2): nové sloupce na konec, stejně jako scripts/build-hadej-v2.mjs
+const { result: extended } = await extendCo({ raw: { generated: today, qs: order, items: packed }, topics, countries });
+writeFileSync(new URL('../data/hadej-co.json', import.meta.url), JSON.stringify(extended));
 const byGroup = Object.fromEntries(Co.GROUPS.map(group => [group.id, [1, 2, 3].map(tier => rows.filter(row => Co.KINDS[row[2]].group === group.id && row[3] === tier).length).join('/')]));
 console.log(`Hádej, co jsem: ${rows.length} věcí (Lehká/Střední/Těžká po skupinách)`, byGroup);
 console.log('Vynechané:', Object.entries(skipped).sort((x, y) => y[1] - x[1]).slice(0, 40));

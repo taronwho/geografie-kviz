@@ -13,6 +13,8 @@ const PARTS = {
     'season.js': ['season.js', 'season-vzhled.js'],
     // Medaile pořadí (medaile.js) používá i Řetězovka, Kvíz dne, Víkendový kvíz a skupiny: načte se dřív než všechny
     'minigame-rank.js': ['minigame-rank.js', 'medaile.js'],
+    // Hádej, co jsem: nabídka otázek (co už plyne z odpovědí) se načte před hrou
+    'hadej-co.js': ['hadej-co.js', 'hadej-co-nabidka.js'],
 };
 
 const readSource = (file) => (PARTS[file] || [file]).map(name => fs.readFileSync(path.join(ROOT, name), 'utf8')).join('\n');
