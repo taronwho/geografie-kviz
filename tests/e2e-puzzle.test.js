@@ -375,8 +375,8 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
             // Karta Skládačka dne nahoře: nesplněná, tlačítko Hrát; úvod se vejde
             const card = tab.locator('[data-puzzle-daily="open"]');
             assert.equal(await card.count(), 1);
-            // Odkaz Minulé dny (archiv denních her) až od druhého dne Skládačky dne
-            assert.match((await card.textContent()).replace(/\s+/g, ' '), new RegExp(`Skládačka dne ${variant === 'flag' ? 'Vlajka' : 'Obrys státu'} · 16 dílků · \\+15 XP ${day > '2026-11-26' ? 'Minulé dny ' : ''}Hrát`));
+            // Odkaz Minulé dny (archiv denních her): od 21. 12. 2026 jsou v archivu všechny hry od 13. 11. 2026, takže i u první Skládačky dne
+            assert.match((await card.textContent()).replace(/\s+/g, ' '), new RegExp(`Skládačka dne ${variant === 'flag' ? 'Vlajka' : 'Obrys státu'} · 16 dílků · \\+15 XP ${day > '2026-11-13' ? 'Minulé dny ' : ''}Hrát`));
             const order = await tab.$$eval('#puzzle-intro > *', list => list.map(el => (el.dataset.puzzleDaily ? 'daily' : el.getAttribute('role') || el.tagName.toLowerCase())));
             assert.equal(order[1], 'daily', `karta hned pod nadpisem: ${order.join(', ')}`);
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
@@ -424,7 +424,7 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
             // Zpět na úvod: splněná karta s fajfkou a počtem tahů; Ukázat ukáže výsledek bez XP
             await tab.click('[data-action="puzzle-intro"]');
             await tab.waitForSelector('[data-puzzle-daily="done"]');
-            assert.match((await tab.textContent('[data-puzzle-daily="done"]')).replace(/\s+/g, ' '), new RegExp(`Hotovo · ${entry.moves} tahů ${day > '2026-11-26' ? 'Minulé dny ' : ''}Ukázat`));
+            assert.match((await tab.textContent('[data-puzzle-daily="done"]')).replace(/\s+/g, ' '), new RegExp(`Hotovo · ${entry.moves} tahů ${day > '2026-11-13' ? 'Minulé dny ' : ''}Ukázat`));
             assert.equal(await tab.locator('[data-puzzle-daily="done"] .lucide-circle-check, [data-puzzle-daily="done"] [data-lucide="circle-check"]').count(), 1, 'fajfka');
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
             await shot(tab, `skladacka-dne-uvod-hotovo-${size}-${colorScheme}-${variant}`);

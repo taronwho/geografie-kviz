@@ -83,8 +83,9 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         return { context, tab, problems };
     };
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
+    // Čeká jen na běžící konečné animace (pozastavené, např. v předem připravených kopiích dalších míst, by čekání nikdy neskončily)
     const fits = (tab) => tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState === 'running' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const main = document.getElementById('app-content');
         return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
@@ -219,10 +220,14 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         state = Nest.devPhase(state, day, 3, 101, 'laguna').state;
         const { context, tab, problems } = await open({ time: `${day}T10:00:00+01:00`, seed: { 'mudrlant.hnizdo': state } });
         assert.equal(await tab.$('#midnight-card'), null, '2. 1. už karta není');
+        // Řádek na Dnes vede do prázdného dubu (Vložit), na pláž se přejde cedulkou
         await tab.click('#nest-row');
-        await tab.waitForSelector('[data-owl^="zelvicka"] img');
-        assert.match(await tab.$eval('[data-owl^="zelvicka"] img', el => el.getAttribute('src')), /hnizdo-zelvicka-3/);
-        assert.equal(await tab.$eval('[data-owl^="zelvicka"] img', el => getComputedStyle(el).filter), 'none');
+        await tab.waitForSelector('[data-nest-screen]');
+        // (přes okno odhalení karty vzácného vejce, které se v Hnízdě otevře samo)
+        if (!(await tab.$('[data-nest-screen="laguna"]'))) await tab.$eval('[data-nest-screen="nest"] [data-action="nest-switch"][data-to="laguna"]', el => el.click());
+        await tab.waitForSelector('[data-nest-screen="laguna"] [data-owl^="zelvicka"] img');
+        assert.match(await tab.$eval('[data-nest-screen="laguna"] [data-owl^="zelvicka"] img', el => el.getAttribute('src')), /hnizdo-zelvicka-3/);
+        assert.equal(await tab.$eval('[data-nest-screen="laguna"] [data-owl^="zelvicka"] img', el => getComputedStyle(el).filter), 'none');
         assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
         if (SHOTS) { await tab.waitForTimeout(1500); await shot(tab, 'pulnoc-zelvicka-390'); }
         assert.deepEqual(problems, []);

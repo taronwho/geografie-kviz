@@ -165,13 +165,14 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
     }
 
     await t.test('dospívající s nádechem a nápovědou, krmení pamlskem s faktem od Mudrlanta', async () => {
-        const teen = creature({ gn: 50, adult: '', tr: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [ago(20 + i), 'boruvky'])) });
+        // Mladý dráček bydlí od 21. 12. 2026 ve svém domově, Dračí sluji (oddíl 72); řádek na Dnes vede tam, kde čeká péče
+        const teen = creature({ gn: 50, adult: '', w: 'sluj', tr: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [ago(20 + i), 'boruvky'])) });
         const { context, tab, problems } = await open({ entries: withNest(seeded(teen)) });
         await tab.click('#nest-row');
-        await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.waitForSelector('[data-nest-screen="sluj"]');
         assert.match(await tab.getAttribute('[data-nest-creature] img', 'src'), /barvy\/hnizdo-dracek-4-pulnocni\.webp$/, 'nádech půlnoční');
         assert.equal(await tab.$('[data-nest-creature] [data-nest-sparkle]'), null);
-        await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
+        await tab.click('[data-nest-screen="sluj"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-color-hint="pulnocni"]');
         assert.match(await tab.textContent('#dialog-overlay [data-nest-color-hint]'), /Pomalu se barví do půlnoční modři/);
         await closeDialog(tab);
@@ -198,12 +199,12 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
     for (const [viewport, colorScheme] of [VIEWS[0], VIEWS[1]]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
         await t.test(`pamlsek podruhé bez bubliny s faktem, fakt v Zásobě (${label})`, async () => {
-            const teen = creature({ gn: 50, adult: '' });
+            const teen = creature({ gn: 50, adult: '', w: 'sluj' });
             const st = seeded(teen);
             st.nap = { 'fakt:krevetky': ago(3) };
             const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(st) });
             await tab.click('#nest-row');
-            await tab.waitForSelector('[data-nest-screen="nest"]');
+            await tab.waitForSelector('[data-nest-screen="sluj"]');
             await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
             const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="krevetky"]';
             await tab.waitForSelector(card);
@@ -269,7 +270,10 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             assert.match(await tab.getAttribute(card, 'aria-label'), /sově trochu postrčí rezavou formu/);
             await shot(tab, `sovy-pamlsek-${viewport.width}-${colorScheme}`);
             await tab.click(card);
-            await tab.waitForFunction(() => /určují geny/.test(document.body.textContent));
+            // Fakt v bublině Mudrlanta; na úzké scéně (a s cedulkami domovů vpravo) má víc částí, listuje se šipkou
+            await tab.waitForFunction(() => /Ve skutečnosti barevnou formu/.test(document.body.textContent));
+            for (let i = 0; i < 5 && !/určují geny/.test(await tab.textContent('[data-nest-bublina]')); i++) await tab.click('[data-nest-bublina] [data-bublina-next]');
+            assert.match(await tab.textContent('[data-nest-bublina]'), /určují geny/);
             const state = await nestState(tab);
             assert.equal(state.c[rustyId].tr[day], 'kastany');
             await assertFits(tab, `Hnízdo po pamlsku ${label}`);

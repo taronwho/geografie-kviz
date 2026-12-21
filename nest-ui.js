@@ -592,7 +592,7 @@
                 if (!view) return null;
                 if (view.kind === 'offer') return { art: (cls) => img(`${ART}/mudrlant-vejce.webp`, `${cls} object-contain`), title: 'Mudrlant něco našel', text: 'Vejce v lese. Postaráš se o něj?', cta: 'Ukázat', hot: true, offer: true };
                 // Oddíl 25: tvorové i v dalších hnízdech (lípa, skála): všichni na jednom řádku, společný seznam péče
-                if (view.others && view.others.length) return multiRow(view);
+                if (view.others && view.others.length) return multiRow(view, state);
                 const k = view.krmitko;
                 // Tvor ve Vánočním krmítku: co dnes potřebuje (seznam péče hnízda a krmítka se sčítá)
                 const leftOf = (x) => (x ? x.list.total - x.list.done : 0);
@@ -630,9 +630,10 @@
         };
 
         // Řádek na Dnes s více hnízdy (oddíl 25): obrázek prvního tvora a v rozích malí ostatní, jména všech, jeden společný seznam
-        // „Co dnes potřebuje X/Y“ a kde ještě něco čeká (dub, lípa, skála, krmítko); vede tam, kde čeká péče, líhnutí, nebo prázdné hnízdo
+        // „Co dnes potřebuje X/Y“ a kde ještě něco čeká (dub, lípa, skála, krmítko); vede tam, kde čeká líhnutí, proměna do další fáze
+        // (tvor v domově nebo v lípě povyrostl: proměna a okno dospělosti se ukážou u něj, ne v prázdném dubu), péče, nebo prázdné hnízdo
         const MINI = ['-bottom-1 -right-1.5 h-[55%] w-[55%]', '-bottom-1 -left-1.5 h-[50%] w-[50%]', '-right-1.5 -top-1 h-[46%] w-[46%]'];
-        const multiRow = (view) => {
+        const multiRow = (view, state) => {
             const list = view.homes.filter(h => h.view);
             const sitExpr = view.sit ? 'zavrene' : '';
             const art = (cls) => `<span data-row-multi class="relative inline-block ${cls}">${thumb(list[0].view.c, 'absolute inset-0 h-full w-full', sitExpr || list[0].view.mood.expr || 'base')}${list.slice(1, 4).map((h, i) => `<span class="absolute ${MINI[i]}">${thumb(h.view.c, 'absolute inset-0 h-full w-full', sitExpr || 'base')}</span>`).join('')}</span>`;
@@ -644,13 +645,14 @@
             const total = list.reduce((n, h) => n + h.view.list.total, 0);
             const done = list.reduce((n, h) => n + h.view.list.done, 0);
             const left = list.filter(h => h.view.list.done < h.view.list.total);
+            const grown = Promena && !view.sit ? list.find(h => h.id && Nest.growStep(state, h.id)) : null;
             const sick = list.some(h => h.view.sick.length > 0);
             const short = (p) => Nest.SITE_INFO[p].short.toLowerCase();
             const status = left.length ? `Co dnes potřebuje ${done}/${total}` : total ? 'Na dnes hotovo' : 'Nic nepotřebují';
             const where = left.length ? left.map(h => short(h.place)).join(', ') : view.empty.length ? `prázdné hnízdo: ${view.empty.map(short).join(', ')}` : '';
             return {
                 art, title, text: where ? `${status} · ${where}` : status, cta: left.length ? 'Pečovat' : view.empty.length ? 'Vložit' : 'Otevřít',
-                done: !left.length && !sick, hot: left.length > 0 && sick, place: left.length ? left[0].place : view.empty.length ? view.empty[0] : list[0].place
+                done: !left.length && !sick, hot: left.length > 0 && sick, place: grown ? grown.place : left.length ? left[0].place : view.empty.length ? view.empty[0] : list[0].place
             };
         };
 

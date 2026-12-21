@@ -1,7 +1,7 @@
 {
     "name": "Mudrlant",
     "short_name": "Mudrlant",
-    "description": "Vědomostní kvíz ze zeměpisu, historie, přírodních věd, umění, kultury a sportu – dnešní otázky, trénink a učení po okruzích.",
+    "description": "Kvíz o všem v 16 okruzích od zeměpisu a dějin po vědu, film, hudbu a sport. Každý den nové otázky a hry, výzvy s kamarády a tvorové v Hnízdě.",
     "lang": "cs",
     "id": "/mudrlant/app/",
     "start_url": "./",
